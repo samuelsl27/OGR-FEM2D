@@ -132,7 +132,7 @@ class TestWhereNewtonAloneFailed:
         mesh = ft.mesh_for(30.0, 30.0, 0.5, 1.5 ** 0.5)
         delta_e = ft.elastic_settlement(mesh, RUST)
         settlements = [f * delta_e for f in (0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0)]
-        settings = dict(ft.STUDY, steps=5, max_cuts=8)
+        settings = dict(ft.STUDY, steps=5, max_cuts=8, line_search=None)
         out, err = ft.stages(ft.rigid(mesh, settlements, settings), RUST)
         assert out == [] and err is not None              # without it: not the first stage
         out, err = ft.stages(ft.rigid(mesh, settlements, dict(settings, line_search=LS)), RUST)
@@ -153,6 +153,13 @@ class TestAFailedSearch:
             assert "twice" in err.reason, err.reason
         else:
             raise AssertionError("case 002 on 16 x 64 with psi = 0 converged: update the changelog")
+
+    def test_the_program_stops_the_stage_and_says_why(self):
+        """A failed search is a stage that stops (RF-2), not a crash of the
+        calculation: every failure of an increment is one of calculate's."""
+        from ogr_fem2d.results import calculate
+        assert set(solver.INCREMENT_FAILURES) <= set(calculate.STAGE_FAILURES)
+        assert solver.LineSearchError in calculate.STAGE_FAILURES
 
 
 class TestUphill:

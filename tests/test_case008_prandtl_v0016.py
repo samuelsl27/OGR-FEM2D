@@ -18,6 +18,16 @@ Invariants protected (T5):
   yield at the edge of the strip) and a flexible one at 0.7 (2 + pi) c give
   the same displacements, stresses and reactions to 1e-12 relative, and the
   same increments.
+
+Invariants protected (T6):
+
+* **the case passes** (variant a): on the domain and the mesh its studies
+  fixed, with the settings of the studies, every stage converges to 32
+  delta_e; P(32 delta_e) is within the 2 % of the case of (2 + pi) c and
+  above it (the displacement method bounds the collapse load from above,
+  de Souza Neto et al. 2008, §7.5.4: 1.4 % when it was fixed), and the curve
+  has stopped rising, |P32 - P24| / P32 <= 0.005; the curve rises
+  monotonically on the way.
 """
 from __future__ import annotations
 
@@ -61,6 +71,15 @@ class TestTheModelIsTheCase:
         for n in mesh.boundary["right"]:
             assert held[n][0]
 
+    def test_the_settings_of_the_studies_are_the_case_s(self):
+        s = _expected()["modelo"]["fases_de_los_estudios"]
+        ls = s["busqueda_lineal"]
+        assert ft.STUDY == dict(tolerance=s["tolerancia"], max_iterations=s["iteraciones_max"],
+                                steps=s["escalones"], max_cuts=s["particiones_max"],
+                                line_search=solver.LineSearch(ls["beta_ls"], ls["amp"],
+                                                              ls["eta_max"], ls["eta_min"],
+                                                              ls["busquedas"]))
+
     def test_the_flexible_load_is_q_over_b(self):
         from ogr_fem2d.engine import analysis
         mesh = ft.mesh_for(*COARSE)
@@ -99,3 +118,21 @@ class TestRustIsTheReference:
                 assert np.abs(ra - rb).max() <= 1e-12 * np.abs(ra).max()
                 assert [(i.start, i.end, i.status) for i in a.increments] == \
                     [(i.start, i.end, i.status) for i in b.increments]
+
+
+class TestTheCase:
+    def test_variant_a_reaches_the_plateau_within_its_tolerance(self):
+        e = _expected()
+        g, mesh_spec = e["modelo"]["geometria"], e["modelo"]["malla"]
+        mesh = ft.mesh_for(g["W"], g["D"], mesh_spec["h0"], mesh_spec["crecimiento"])
+        delta_e = ft.elastic_settlement(mesh, RUST)
+        f = e["variantes"][0]["asientos"]["f"]
+        out, err = ft.stages(ft.rigid(mesh, [k * delta_e for k in f]), RUST)
+        assert err is None and len(out) == len(f), err
+        p = [ft.pressure(mesh, o) for o in out]
+        assert all(b > a for a, b in zip(p, p[1:])), p
+        comparisons = {c["magnitud"]: c for c in e["variantes"][0]["comparaciones"]}
+        target = e["valor_esperado"]["valor"]
+        error = p[-1] / target - 1.0
+        assert 0.0 < error <= comparisons["P_lim"]["tolerancia_relativa"], error
+        assert abs(p[-1] - p[-2]) / p[-1] <= comparisons["meseta"]["tolerancia_relativa"]

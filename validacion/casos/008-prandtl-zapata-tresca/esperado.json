@@ -27,16 +27,22 @@
     "analisis": "deformacion_plana",
     "geometria": {"b": 3.0, "unidad": "m",
                   "seccion": "medio dominio por simetria, 0 <= x <= W, -D <= y <= 0 (y hacia arriba, superficie en y = 0)",
-                  "W": null, "D": null},
+                  "W": 30.0, "D": 30.0,
+                  "estudio": "variante (a), h0 = 0.25 m, g = 1.5^(1/4), ajustes de los estudios: P_lim/((2 + pi) c) = 1.01390 con W = D = 30 m y 1.01646 con 60 m (con 40 escalones: con 20 la de 60 m no pasa de 16 delta_e); cambia 0.0025 < 0.005, el caso usa 30 m (changelog v0.0.16, T6)"},
     "material": {"ley": "mohr_coulomb", "E": 250.0, "nu": 0.2, "c": 0.1, "phi": 0.0, "psi": 0.0, "unidad": "MPa y grados"},
     "peso_y_tension_inicial": "ninguno",
     "contorno": "x = 0: u = 0 (simetria); x = W: u = 0; y = -D: u = v = 0",
     "malla": {"generador": "tests/_footing.py (sobre ogr_fem2d.engine.mesh_structured.rectangle, diagonales alternas, como el caso 004)",
               "elemento": "T6",
               "lineas": "x: celdas de h0 en 0 <= x <= b y geometricas de razon g desde b hasta W; y: geometricas de razon g desde h0 en la superficie hasta D",
-              "h0": null, "crecimiento": null},
-    "fases_de_los_estudios": {"tolerancia": 1e-10, "iteraciones_max": 25, "escalones": 5, "particiones_max": 8,
-                              "por_que": "ajustes estrictos, para que los estudios de dominio y de malla no midan el solver; los del programa los fija el estudio de valores por defecto"}
+              "h0": 0.25, "crecimiento": 1.1066819197003217,
+              "estudio": "familia anidada h0 = 0.5, 0.25, 0.125 m con g = 1.5^(1/2), 1.5^(1/4), 1.5^(1/8), W = D = 30 m, ajustes de los estudios: error de P_lim +2.708 % y +1.390 %, meseta 0.003 % y 0.000 %; la de 0.125 no llega al colapso (con 20 escalones falla en 6 delta_e y con 40 en 4: hallazgo de robustez, RF-8), pero donde converge el error baja: P(4 delta_e) = 1.00659 frente a 1.01355 y 1.02599. La de 0.25 es la primera que cumple el 2 % y la meseta (changelog v0.0.16, T6)"},
+    "fases_de_los_estudios": {"tolerancia": 1e-10, "iteraciones_max": 25, "escalones": 20, "particiones_max": 8,
+                              "busqueda_lineal": {"beta_ls": 0.8, "amp": 5.0, "eta_max": 25.0, "eta_min": 0.01, "busquedas": 6,
+                                                  "fuente": "Crisfield (1991), §9.2, con los valores de sus ejemplos (§9.9)"},
+                              "por_que": "ajustes estrictos, para que los estudios de dominio y de malla no midan el solver; los del programa los fija el estudio de valores por defecto",
+                              "enmienda": "2026-11-28, antes de la primera medida de los estudios: se anade la busqueda lineal. Sin ella estos ajustes no pasan de la primera fase (changelog v0.0.16, T5b y T9). Ningun criterio cambia",
+                              "enmienda_2": "2026-11-28, tras las primeras medidas del estudio de malla: con 5 escalones por fase, las fases profundas de las mallas de h0 = 0.25 y 0.125 no convergen ni con 16 particiones ni con 40 iteraciones (incrementos de hasta 1.6 delta_e); con 20 la de 0.25 llega a 32 delta_e. Se pasa a 20 escalones y se repiten las tres mallas y los dos dominios. Ningun criterio cambia (changelog v0.0.16, T6)"}
   },
   "estudios": {
     "dominio": {

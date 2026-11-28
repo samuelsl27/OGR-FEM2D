@@ -87,7 +87,10 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   (Hecho el 2026-11-28: con los valores del libro, el anillo de 16 × 48 con ψ = 0 converge sin
   particiones (0.117 % frente a la solución exacta) y la zapata gruesa hasta 4 δ_e; el 002 de
   16 × 64 sigue sin converger. Sin búsqueda, bit a bit. 10 tests; 13 mutaciones, 13 cazadas.)
-- [ ] T6. **Los estudios de dominio y de malla** de la variante (a) (D7).
+- [x] T6. **Los estudios de dominio y de malla** de la variante (a) (D7).
+  (Hecho el 2026-11-28: W = D = 30 m, h0 = 0.25 m, g = 1.5^(1/4); P_lim = 1.0139 (2 + π) c, +1.39 %,
+  meseta 0.000 %; 60 m cambia un 0.25 %. Con 20 escalones por fase, segunda enmienda de los ajustes
+  de los estudios. Hallazgo de RF-8: la malla de 0.125 no llega al colapso.)
 
   *Hecho cuando:* la curva carga–asiento de tres mallas anidadas y de dos dominios está en el
   changelog; la malla y el dominio del caso son los primeros que cumplen el protocolo; la meseta
@@ -96,6 +99,9 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
 - [ ] T7. **El estudio de los valores por defecto** (D1, D3): tolerancia, escalones, iteraciones
   máximas y particiones, con el protocolo de la T5. Los valores elegidos, en `engine/model.py` y en
   `docs/motor/convergencia.md`.
+  (En curso, 2026-11-28: la tolerancia sale 1e-7. En los escalones, ningún candidato cumple el
+  protocolo (changelog, «T7 (en curso)»), y está pendiente de decisión. Las identidades de la T8 ya
+  están en `tests/test_solver_settings_v0016.py`.)
 
   *Hecho cuando:* las tablas del barrido están en el changelog; los valores salen del protocolo sin
   retocarlo; los casos 001 a 007 siguen bit a bit; cada ajuste tiene su test que mueve el número en

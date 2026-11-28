@@ -28,7 +28,7 @@ in depth, geometric from h0 at the surface to D; alternate diagonals, as
 case 004.
 
 The solver settings of a stage come as a dict of engine Stage fields
-(tolerance, max_iterations, steps, max_cuts, factors, automatic).
+(tolerance, max_iterations, steps, max_cuts, factors, automatic, line_search).
 """
 from __future__ import annotations
 
@@ -47,7 +47,8 @@ E, NU, C = 250.0, 0.2, 0.1                # MPa
 P_LIM = (2.0 + math.pi) * C               # de Souza Neto et al. 2008, Eq. (7.178)
 TRESCA = MohrCoulomb(E, NU, C, 0.0, 0.0)
 #: the settings of the studies (esperado.json, "fases_de_los_estudios")
-STUDY = dict(tolerance=1e-10, max_iterations=25, steps=5, max_cuts=8)
+STUDY = dict(tolerance=1e-10, max_iterations=25, steps=20, max_cuts=8,
+             line_search=solver.LineSearch(0.8, 5.0, 25.0, 0.01, 6))
 
 
 def mesh_for(w: float, d: float, h0: float, growth: float):

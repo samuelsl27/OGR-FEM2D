@@ -55,9 +55,7 @@ from ogr_fem2d.engine.reference.elastic import Elastic
 CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 
 #: Cases written but not runnable yet, with the reason (tasks.md, T9).
-PENDING: dict[str, str] = {
-    "008-prandtl-zapata-tresca": "spec 007, T6: el dominio y la malla los fija su estudio",
-}
+PENDING: dict[str, str] = {}
 
 
 def _cases():
@@ -80,10 +78,17 @@ def _material(model, variant=None):
 
 
 def _meshes(case):
-    """The mesh of the model, or of each variant."""
-    if "variantes" in case:
+    """The mesh of each variant, or of the model when the variants have none
+    of their own (case 008)."""
+    if "variantes" in case and any("malla" in v for v in case["variantes"]):
         return [v.get("malla") for v in case["variantes"]]
     return [case["modelo"]["malla"]]
+
+
+def _unfixed(mesh) -> bool:
+    """A mesh not fixed yet: null, or a parameter of it still null (case 008
+    was written with h0 and the growth at null, its T5)."""
+    return mesh is None or any(v is None for v in mesh.values())
 
 
 def _check_geometry_and_field(model):
@@ -133,7 +138,7 @@ class TestValidationCases:
         cases = _cases()
         assert set(PENDING) <= set(cases)
         for name, case in cases.items():
-            pending = any(m is None for m in _meshes(case))
+            pending = any(_unfixed(m) for m in _meshes(case))
             assert pending == (name in PENDING), name
 
     def test_001_kirsch(self):

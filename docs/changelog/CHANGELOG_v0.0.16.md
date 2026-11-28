@@ -388,3 +388,101 @@ dos de la cuesta arriba y el recuento.
 
 **La tercera vuelta de la CI de la rama** (run 46160455081, sobre `67081e4` con la T5b): **en verde en
 Linux, Windows y macOS**, construcción, congelado y los nueve trabajos de test.
+
+## T6 — Los estudios de dominio y de malla del caso 008 (2026-11-28)
+
+`spec/features/007-convergencia-y-colapso/comprobaciones/estudio_zapata.py`; variante (a), zapata
+rígida y lisa, asientos f·δ_e con f = 0.25 … 32, Rust. Con los ajustes de los estudios del
+`esperado.json`, tras sus dos enmiendas.
+
+**Las dos enmiendas de los ajustes de los estudios**, sin cambiar ningún criterio:
+
+1. **La búsqueda lineal** (antes de medir): sin ella, esos ajustes no pasan de la primera fase (T5b,
+   T9).
+2. **20 escalones por fase en lugar de 5** (después de las primeras medidas, y por eso se anota
+   aparte). Con 5 escalones, la malla gruesa llega a 32 δ_e, pero la de 0.25 no pasa de 8 δ_e, ni
+   con 16 particiones (falla en 24 δ_e) ni con 40 iteraciones (en 16 δ_e). En las fases profundas,
+   5 escalones son incrementos de hasta 1.6 δ_e. Con 20, la de 0.25 llega a 32 δ_e. Las tres mallas
+   y los dos dominios se repitieron con 20 escalones.
+
+**La familia de mallas** (W = D = 30 m, g = 1.5^(1/2^k)), P/((2 + π) c) en cada asiento:
+
+| f (×δ_e) | h0 = 0.5 (532 T6) | h0 = 0.25 (1924 T6) | h0 = 0.125 (7696 T6) |
+|---|---|---|---|
+| 1 | 0.740 | 0.730 | 0.725 |
+| 2 | 0.906 | 0.895 | 0.888 |
+| 4 | 1.02599 | 1.01355 | 1.00659 |
+| 8 | 1.02681 | 1.01383 | — |
+| 16 | 1.02699 | 1.01388 | — |
+| 24 | 1.02705 | 1.01390 | — |
+| 32 | **1.02708** | **1.01390** | — |
+| error de P_lim | +2.708 % | **+1.390 %** | — |
+| meseta |P32 − P24|/P32 | 0.003 % | 0.000 % | — |
+
+- **Malla del caso: h0 = 0.25 m, g = 1.5^(1/4)**, la primera que cumple el 2 % y la meseta. El error
+  baja al refinar: a la mitad de un nivel al siguiente (2.71 → 1.39 %). Por encima de (2 + π) c,
+  como debe dar un método en desplazamientos. De Souza Neto et al. dan menos del 1 % con 135 Q8.
+- **Hallazgo de robustez (RF-8): la malla de 0.125 no llega al colapso**. Con 5 escalones falla en
+  6 δ_e (NotConverged, residuo 2.6e-7 frente a 1e-10). Con 20, en 6 δ_e (2.4e-8). Con 40, en 4 δ_e,
+  por la búsqueda lineal. Donde converge, el error sigue bajando: en 4 δ_e es 1.00659, frente a
+  1.01355 y 1.02599. Queda para el cierre de la T9.
+
+**El dominio** (h0 = 0.25 m): con W = D = 60 m (2904 T6), 20 escalones convergen hasta 16 δ_e
+(1.01643) y fallan en 24 δ_e. Con 40 escalones llega a 32 δ_e: **P_lim = 1.01646**, un 0.25 % sobre
+el de 30 m. Cambia menos de 0.005, así que **el caso usa 30 m** (el criterio dice P_lim, y por eso
+se repitió con 40 escalones: en 16 δ_e la diferencia era la misma, 0.25 %).
+
+El caso deja de estar pendiente. `test_validation_cases_v001` ya no lo tiene en `PENDING`: lee como
+pendiente una malla con algún parámetro a `null`, porque las variantes del 008 no tienen malla
+propia. `test_case008_prandtl_v0016` corre la variante (a) del caso: en 30 m y h0 = 0.25, con los
+ajustes de los estudios, las 14 fases convergen, P sube en cada una, el error queda en (0, 2 %] y la
+meseta en ≤ 0.5 %. Tarda unos 5 minutos. Otro test comprueba que `tests/_footing.STUDY` son los
+ajustes del `esperado.json`.
+
+## T7 (en curso) — El estudio de los valores por defecto (2026-11-28)
+
+`spec/features/007-convergencia-y-colapso/comprobaciones/estudio_defectos.py` (parte `run`, una
+corrida por proceso, y `compare`), con la malla del caso 008 que fijó la T6 (30 m, h0 = 0.25) y el
+protocolo de su `esperado.json`. El resto de ajustes son los de los estudios (20 escalones, 8
+particiones, 25 iteraciones, búsqueda lineal), también para el caso 002.
+
+**Tolerancia.** (i): las fases de 0.4 a 0.95 de la variante (b) convergen y la de 1.05 no. (ii):
+P_lim y u_r(a) del 002 a menos de 0.002 de los de 1e-10.
+
+| Tolerancia | (a) | (b): fase 1.05, factor alcanzado | Δ P_lim | Δ u_r 002 ψ = 0 | Δ ψ = 30 | Iteraciones |
+|---|---|---|---|---|---|---|
+| 1e-3 | falla en 12 δ_e (búsqueda) | 0.540 | — | 9.5e-3 | 3.4e-5 | 1387 |
+| 1e-4 | 14 fases, P_lim = 1.00114 | 0.539 | **1.26e-2** | 1.3e-6 | 1.5e-5 | 2612 |
+| 1e-5 | 1.01386 | 0.539 | 4.6e-5 | 8.8e-7 | 1.4e-7 | 3291 |
+| 1e-6 | 1.01390 | 0.539 | 6.5e-8 | 3.9e-8 | 4.2e-9 | 3526 |
+| 1e-7 … 1e-9 | 1.01390 | 0.539 | < 1e-7 | < 4e-9 | < 5e-9 | — |
+| 1e-10 (referencia) | 1.01390 | 0.539 | — | — | — | 4394 |
+
+La mayor tolerancia que cumple es 1e-5, y **el valor por defecto sale 1e-7** (dividida por 100,
+D1). El factor alcanzado en la fase de 1.05 es 0.539: la fase para en q ≈ 1.004 (2 + π) c, por
+debajo del 1.0139 de la variante (a) en esa malla (lo trata la T8).
+
+**Escalones** (tolerancia 1e-7). Criterio: los candidatos que convergen en (a), en las cuatro
+primeras fases de (b) y en el 002, con P_lim y u_r(a) a menos de 0.005 de los de 40 iguales.
+
+| Candidato | (a) | Δ P_lim | Δ u_r 002 ψ = 0 | Δ ψ = 30 | Iteraciones (a, b, 002) | Tiempo |
+|---|---|---|---|---|---|---|
+| 5 iguales | falla en 10 δ_e (NotConverged) | — | 6.6e-3 | 1.2e-3 | 872 | 111 s |
+| 10 iguales | falla en 12 δ_e (búsqueda) | — | 7.6e-3 | 9.3e-4 | 1890 | 200 s |
+| 20 iguales | 14 fases, 1.01390 | 1.4e-7 | **1.0e-2** | 3.3e-4 | 3690 (3220, 354, 116) | 333 s |
+| 40 iguales (referencia) | 1.01390 | — | — | — | 6299 | 522 s |
+| auto (3, 0.1, 0.5) | parado a los 35 min sin terminar | | | | | |
+| auto (3, 0.05, 0.25) | parado a las 2 h 35 min sin terminar | | | | | |
+
+**Hallazgo: ningún candidato cumple el protocolo.** El único que llega al colapso, 20 iguales, se
+aparta un 1.0 % en u_r(a) del 002 con ψ = 0 (8 × 32), y el criterio pedía 0.5 %. La diferencia
+frente a 40 no baja con los escalones (5: 0.66 %, 10: 0.76 %, 20: 1.0 %). u_r(a) varía a lo largo
+del hueco (0.00820 a 0.00840 m, frente a 0.0083175 exacto) y todos los valores quedan dentro del 2 %
+del caso. Los automáticos sin mínimo encogen el incremento en cada fase plástica (con I > I_d), y
+por eso no acaban. No pueden tener menos iteraciones que 20 iguales. **Pendiente de decisión**: la
+propietaria lo pasa a otra sesión. El código queda como está y los valores por defecto del motor no
+cambian todavía (steps = 1, tolerancia 1e-8, 25 iteraciones, sin particiones, sin búsqueda).
+
+Los números en bruto de las 12 corridas que terminaron (P, fases, u_r de cada nudo del hueco,
+iteraciones), en `comprobaciones/estudio_defectos_t7.jsonl`. Se leen con `estudio_defectos.py
+compare <archivo>`.

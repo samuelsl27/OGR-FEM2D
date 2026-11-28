@@ -228,7 +228,8 @@ class TestSingularTangent:
         from ogr_fem2d.engine.compiled import RUST
         mesh = ft.mesh_for(30.0, 30.0, 0.5, 1.5 ** 0.5)
         delta_e = ft.elastic_settlement(mesh, RUST)
-        out, err = ft.stages(ft.rigid(mesh, [0.25 * delta_e], dict(ft.STUDY, max_cuts=0)), RUST)
+        out, err = ft.stages(ft.rigid(mesh, [0.25 * delta_e],
+                                      dict(ft.STUDY, steps=5, max_cuts=0, line_search=None)), RUST)
         assert out == [] and isinstance(err, solver.INCREMENT_FAILURES), err
         if isinstance(err, solver.SingularTangentError):
             assert "no stiffness" not in err.reason, err.reason    # SuperLU said it
