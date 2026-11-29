@@ -35,8 +35,8 @@ Invariants protected:
   calculation that ends before it is read once has them all the same;
 * **the window does not stand still**: sixty thousand iterations read in
   three hundred readings, none of them over 0.25 s, the log's box given
-  only its new lines (the heap the tests before left alive set apart while
-  it is measured: found in the CI);
+  only its new lines (the window's first painting is not one of the
+  readings: found in the CI);
 * **a stage that did not converge is said with how far it got** (D2), in
   the summary of the calculation and beside the field in the interpretation;
   the interpretation says how the stage shown was solved (D11).
@@ -377,17 +377,18 @@ class TestTheCalculationWindow:
             assert win.log.toPlainText().splitlines()[-1] == "    step 10, iteration 0: residual 5.000e-02"
 
     def test_it_does_not_stand_still_with_thousands_of_iterations(self):
-        """What is measured is the window's work. The objects the tests before
-        left alive are set apart while it is measured (``gc.freeze``): a full
-        collection of the garbage walks every object alive, and the suite's
-        process, 215 tests in, has millions (measured: 0.3 s with six
-        million alive, 1 ms with them set apart). It is the likely cause,
-        not a proven one, of the CI of cb0424b (2026-11-29): one reading of
-        300 at 0.257 s on Windows with Python 3.12 and at 0.258 s on macOS
-        with 3.13, the other 13 jobs under it, against 2 ms a reading here.
-        The program's own process has the heap of one window. The garbage
-        the readings make is still collected, and a failure says which
-        reading it was, how many collections there were and the longest."""
+        """What is measured is a reading of a window that has painted before:
+        it shows another calculation first, text and all. In the CI of
+        cb0424b and of 5786d4d (2026-11-29) one reading of the 300 took 0.26
+        to 0.28 s on Windows and on macOS, against 2 ms a reading here; the
+        second time the failure said which: the first, which had in it the
+        first painting of the window (here 6 to 9 ms of that reading's 7 to
+        10 are its painting, and 2 to 3 once the window has painted before).
+        Four collections of the garbage, the longest of 0.1 ms: a first
+        guess, that it was a full collection over the suite's heap, was
+        wrong. A failure says which reading it was and what of it was the
+        hearing, the showing and the painting, how many collections there
+        were while it was measured, and the longest."""
         with _Open(_results.excavated_tunnel(3)) as o:
             win = self._followed(o)
             win.show()
@@ -401,9 +402,15 @@ class TestTheCalculationWindow:
                 else:
                     collections.append(time.perf_counter() - began[0])
 
-            longest, at, seen = 0.0, -1, 0
-            gc.collect()
-            gc.freeze()
+            # the window's first painting is not a reading: another calculation, shown first
+            win._stages["before"] = win._stages["j"]
+            win.followed = "before"
+            win._heard("before", _iteration(0, 3, [[0, 1, k, 0.1] for k in range(3)]))
+            win._show_followed()
+            APP.processEvents()
+            win.followed = "j"
+            whole.clear()
+            longest, at, parts, seen = 0.0, -1, (), 0
             gc.callbacks.append(collected)
             try:
                 for reading in range(300):
@@ -412,16 +419,17 @@ class TestTheCalculationWindow:
                     seen += 200
                     t0 = time.perf_counter()
                     win._heard("j", _iteration(0, seen, recent))
+                    t1 = time.perf_counter()
                     win._show_followed()
+                    t2 = time.perf_counter()
                     APP.processEvents()
                     took = time.perf_counter() - t0
                     if took > longest:
-                        longest, at = took, reading
+                        longest, at, parts = took, reading, (t1 - t0, t2 - t1, t0 + took - t2)
             finally:
                 gc.callbacks.remove(collected)
-                gc.unfreeze()
-            assert longest < 0.25, (longest, at, len(collections), max(collections, default=0.0))
-            assert gc.get_freeze_count() == 0 and collected not in gc.callbacks
+            assert longest < 0.25, (longest, at, parts, len(collections),
+                                    max(collections, default=0.0))
             assert len(win.log_text("j").splitlines()) == 60_001
             assert win.log.document().blockCount() == 60_001
             # the box was written whole once, when this job came to be the one shown; after

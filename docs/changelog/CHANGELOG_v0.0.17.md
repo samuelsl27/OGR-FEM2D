@@ -407,3 +407,41 @@ El test sigue teniendo dientes, comprobado con dos mutaciones: una lectura que s
 (y el mensaje dice cuál: la 149), y el cuadro del registro reescrito entero en cada lectura, también.
 
 El programa no cambia: su proceso tiene los objetos de una ventana, no los de una suite.
+
+## La CI de `5786d4d`: la hipótesis de arriba era falsa (2026-11-29)
+
+La segunda corrida (run 46287684879) salió igual: 13 trabajos en verde de 15, y el mismo test en
+rojo en dos, esta vez los dos de Windows (Python 3.11 y 3.12). Pero ahora el test decía qué había
+medido, y **no era la basura**:
+
+| Trabajo | Lectura más lenta | Cuál | Recolecciones mientras medía | La más larga |
+|---|---|---|---|---|
+| Windows, Python 3.12 | 0.267 s | la primera (0) | 4 | 0.1 ms |
+| Windows, Python 3.11 | 0.277 s | la primera (0) | 4 | 0.1 ms |
+
+**La causa: la primera lectura llevaba dentro el primer pintado de la ventana.** El test mostraba
+la ventana y empezaba a medir sin dejarla pintarse; el primer `processEvents`, que está dentro de la
+primera lectura, pagaba ese pintado. Medido aquí, por partes:
+
+| | Primera lectura | De ella, pintar | Media de las 300 |
+|---|---|---|---|
+| Como estaba el test | 7 a 10 ms | 6 a 9 ms | 1.7 ms |
+| Con la ventana ya pintada antes, con texto | 3 a 4 ms | 2 a 3 ms | 1.6 ms |
+
+Ya era la lectura más lenta en mis medidas locales, y no lo relacioné. En las máquinas de la CI, sin
+pantalla ni tarjeta gráfica, ese primer pintado es un cuarto de segundo. **Que con el cambio baje
+allí en la misma proporción no lo sé**: lo dirá la CI.
+
+**Lo que se cambió**: otra vez solo el test.
+
+- Antes de medir, la ventana muestra otro cálculo y se pinta, con texto. Después se miden las 300
+  lecturas del cálculo de la prueba, la primera incluida.
+- Se quita lo de apartar los objetos (`gc.freeze`), que respondía a una causa que no era.
+- El mensaje de un fallo dice además cuánto de la lectura fue oír, mostrar y pintar.
+
+**Lo que esto no es**: una ventana de cálculo que se pare mientras calcula. Pintarse por primera
+vez es una vez, y el test de la spec 006 que mide que la ventana no se para durante un cálculo de
+verdad (`test_gui_compute_v0015`) pasó las dos veces en los nueve trabajos de tests.
+
+**Lo que hice mal**: subí un arreglo sobre una causa «probable, sin comprobar» en lugar de añadir
+primero el diagnóstico y subir solo eso. Costó una corrida de la CI.
