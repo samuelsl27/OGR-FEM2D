@@ -377,3 +377,33 @@ resuelve sobre el desequilibrio que dejó la anterior. Es para la spec 008.
   ajustes). No hay nada que migrar: se vuelve a calcular.
 - `stash@{0}` («T11 en curso») es el trabajo de la T11 de antes de las decisiones de la T7. Ya está
   dentro de la T11, rehecho; no lo he borrado.
+
+## La CI de `cb0424b`: un rojo del test, no de la ventana (2026-11-29)
+
+Subidos los doce commits pendientes, la CI (run 46279989410) salió con 13 trabajos en verde de 15.
+Los dos rojos, el mismo test en los dos, y un solo fallo de 967 en cada uno:
+`test_it_does_not_stand_still_with_thousands_of_iterations` (T14), que mide que ninguna de 300
+lecturas de la ventana de cálculo pase de 0.25 s. Una lectura dio 0.257 s en Windows con Python
+3.12 y 0.258 s en macOS con Python 3.13.
+
+**Lo que mide en local**: 1.7 ms de media por lectura y 9 ms la peor (la primera). Una lectura de
+0.257 s es 150 veces la media: no es trabajo de la ventana.
+
+**La causa más probable, y lo que está comprobado de ella.** Una recolección completa de basura
+recorre todos los objetos vivos del proceso, y el proceso de la suite, con 215 tests ya corridos,
+tiene muchos. Medido aquí: con 6 millones de objetos vivos, una recolección completa tarda 0.3 s;
+con esos objetos apartados (`gc.freeze`), 1 ms. El test crea 60 000 listas, lo justo para
+provocar una. **No está comprobado que la lectura lenta de la CI fuera una recolección**: no lo
+puedo reproducir con el Python de aquí (3.14, que no llegó a hacer ninguna completa en la prueba),
+y los dos rojos fueron con 3.12 y 3.13.
+
+**Lo que se cambió**: solo el test. Aparta los objetos que dejaron vivos los tests anteriores
+mientras mide, y los devuelve al terminar. El umbral (0.25 s), las 300 lecturas y las 60 000
+iteraciones son los mismos; la basura que hace la propia ventana se sigue recogiendo. Si vuelve a
+fallar, el mensaje dice qué lectura fue, cuántas recolecciones hubo y cuánto duró la más larga, y
+con eso se sabrá si era esto.
+
+El test sigue teniendo dientes, comprobado con dos mutaciones: una lectura que se para 0.3 s falla
+(y el mensaje dice cuál: la 149), y el cuadro del registro reescrito entero en cada lectura, también.
+
+El programa no cambia: su proceso tiene los objetos de una ventana, no los de una suite.
