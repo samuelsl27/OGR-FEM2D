@@ -198,13 +198,22 @@ malla de Q8, y aquí el valor esperado es (2 + π) c.
   15–20: la fuente original de (2 + π) c, y la que diría si la zapata flexible con carga uniforme
   tiene la misma carga límite que la rígida y lisa (D6). Mientras no estén, el valor se cita por dSN
   (ec. 7.178), como los demás casos citan por un libro.
+- **Flujo no asociado** (RF-8; changelog v0.0.16, «RF-8 — Por qué no converge con ψ = 0»).
+  Conseguidas el 2026-11-29 de repositorios abiertos y leídas: de Borst (1988) y su tesis (1986),
+  Vermeer y de Borst (1984), Sabet y de Borst (2019, dos artículos), Hageman, Sabet y de Borst
+  (2021), Duretz, de Borst y Le Pourhiet (2019), de Borst y Duretz (2020), Sloan, Sheng y Abbo
+  (2000), Sheng, Sloan y Abbo (2002). **Por conseguir**: van Langen y Vermeer (1990) y Krabbenhoft,
+  Karim, Lyamin y Sloan (2012), *Int. J. Numer. Methods Eng.* 90, 1089–1117 (de los dos, solo el
+  resumen); **Zienkiewicz y Cormeau (1974)**, *Int. J. Numer. Methods Eng.* 8, 821–845 (cita de memoria, por comprobar), la fuente
+  de la relajación viscoplástica hasta el estado estacionario, y una fuente para el término viscoso
+  en las aristas del Mohr-Coulomb: sin ellas no se programa el remedio.
 - **Sloan y Randolph (1982)**, *Int. J. Numer. Anal. Methods Geomech.* 6, 47–76, sobre las cargas
   de colapso con triángulos de seis nudos en deformación plana: el riesgo de bloqueo del T6 con flujo
   incompresible (plan, «Riesgos»).
 - **van Langen y Vermeer (1990)**, «Automatic step size correction for non-associated plasticity
   problems», *Int. J. Numer. Methods Eng.* 29, 579–598, y **de Borst (1988)**, «Bifurcations in
   finite-element models with a non-associated flow law», *Int. J. Numer. Anal. Methods Geomech.*
-  12(1), 99–116: las que cita Clausen (2007) para la inestabilidad del flujo no asociado, que es lo
+  12(1), 99–116 (**este, conseguido y leído el 2026-11-29**, arriba): las que cita Clausen (2007) para la inestabilidad del flujo no asociado, que es lo
   que deja sin converger el caso 002 con 16 × 64 y ψ = 0 (RF-8, hallazgo aceptado el 2026-11-29). No
   hacen falta para cerrar esta spec. Pueden hacer falta para la 009, que usa la no convergencia como
   criterio de rotura: ese caso no converge sin estar en colapso.

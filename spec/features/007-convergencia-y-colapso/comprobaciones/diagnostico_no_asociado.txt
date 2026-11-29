@@ -1,0 +1,92 @@
+The output of diagnostico_no_asociado.py (spec 007, RF-8), 2026-11-29. The parts, in this order:
+ellipticity; barrier ring; barrier ring previous; barrier 002; barrier 002 previous; apparent ringc
+20 80 320; apparent ring 20 80; picard ringc 20; picard ring 20; spectrum ring 0 0.8 0.9 0.95;
+spectrum ring 30 0.95; viscous ring 20 0.2; viscous ring 80 0.2; viscous ring 20 0.5; viscous ring
+20 0.05; viscous 002 20 0.2; viscous 002 80 0.2; viscous 002 5 0.2; steps 0.2; steps 0 30; steps
+0.2 30. The times depend on the load of the machine (four runs at once).
+
+== ellipticity: min over the directions of det Q / (G (lambda + 2G)) at a plastic point (sigma_3 along x), and where it is negative (degrees from x)
+  psi = 30: min +0.00000, never negative (45 + psi/2 = 60, 45 + phi/2 = 60); h_crit / mu of Eq. 11 = 0.00000; smallest eigenvalue of sym(D_ep) / G = +0.0000
+  psi = 20: min -0.00303, negative from 55.0 to 59.9 (45 + psi/2 = 55, 45 + phi/2 = 60); h_crit / mu of Eq. 11 = 0.00390; smallest eigenvalue of sym(D_ep) / G = -0.0138
+  psi = 10: min -0.01454, negative from 50.0 to 59.9 (45 + psi/2 = 50, 45 + phi/2 = 60); h_crit / mu of Eq. 11 = 0.01664; smallest eigenvalue of sym(D_ep) / G = -0.0698
+  psi =  5: min -0.02483, negative from 47.5 to 59.9 (45 + psi/2 = 47.5, 45 + phi/2 = 60); h_crit / mu of Eq. 11 = 0.02663; smallest eigenvalue of sym(D_ep) / G = -0.1223
+  psi =  0: min -0.03906, negative from 45.0 to 59.9 (45 + psi/2 = 45, 45 + phi/2 = 60); h_crit / mu of Eq. 11 = 0.03906; smallest eigenvalue of sym(D_ep) / G = -0.1967
+  with the viscous term ETA = eta / dt in the return, psi = 0: ETA / G -> min det Q
+    0: -0.0391   0.05: -0.0262   0.1: -0.0137   0.15: -0.0015   0.156: -0.0001   0.16: +0.0009   0.2: +0.0104   0.5: +0.0764
+== barrier: ring, psi = 0, 20 equal steps, plain Newton, the elastic stiffness first: stops at 0.9602203 after 34 halvings; 434 plastic points (38 s)
+  the failed increment, 9.5e-08 of the stage (not converged): the plastic points go [436, 376, 413, 413, 387, 398, 397, 410] ... between 325 and 436; residual from 9.5e-08 to 2.0e-05; det K_T < 0 at 2 of 25 iterates
+  from that state, plain Newton, increments of: 1e-07: not converged; 1e-06: not converged; 1e-05: not converged; 1e-04: not converged; 1e-03: a point asks for the apex; 1e-02: a point asks for the apex; 4e-02: a point asks for the apex
+  from that state, backtracking on ||r||, increments of: 1e-07: converges in 14 (3 points unload); 1e-06: backtracking stalled; 1e-05: converges in 10 (3 points unload); 1e-04: backtracking stalled; 1e-03: converges in 9 (2 points unload); 1e-02: backtracking stalled; 4e-02: backtracking stalled
+  from that state, the elastic-stiffness iteration: 1e-05: no, residual 1.0e-05 -> 5.7e-06 after 5000; 1e-03: no, residual 1.0e-03 -> 4.9e-04 after 5000; 4e-02: no, residual 4.0e-02 -> 2.2e-02 after 5000
+== barrier: ring, psi = 0, 20 equal steps, plain Newton, the previous tangent first: stops at 0.9791016 after 20 halvings; 453 plastic points (28 s)
+== barrier: 002, psi = 0, 20 equal steps, plain Newton, the elastic stiffness first: stops at 0.9596041 after 95 halvings; 381 plastic points (140 s)
+  the failed increment, 9.5e-08 of the stage (not converged): the plastic points go [381, 381, 378, 381, 381, 379, 381, 381] ... between 378 and 381; residual from 9.5e-08 to 4.1e-08; det K_T < 0 at 8 of 25 iterates
+  from that state, plain Newton, increments of: 1e-07: not converged; 1e-06: not converged; 1e-05: not converged; 1e-04: not converged; 1e-03: not converged; 1e-02: a point asks for the apex; 4e-02: a point asks for the apex
+  from that state, backtracking on ||r||, increments of: 1e-07: backtracking stalled; 1e-06: backtracking stalled; 1e-05: backtracking stalled; 1e-04: backtracking stalled; 1e-03: backtracking stalled; 1e-02: backtracking stalled; 4e-02: backtracking stalled
+  from that state, the elastic-stiffness iteration: 1e-05: no, residual 1.0e-05 -> 1.0e-06 after 5000; 1e-03: no, residual 1.0e-03 -> 1.9e-04 after 5000; 4e-02: no, residual 4.0e-02 -> 1.3e-02 after 5000
+== barrier: 002, psi = 0, 20 equal steps, plain Newton, the previous tangent first: stops at 0.9016897 after 34 halvings; 285 plastic points (40 s)
+== apparent cohesion: ringc, psi = 0
+  20 steps: converges, 48 iterations, 20 passes; u_r(a): mean error -29.968 %, worst node 30.814 %; true yield function at the end up to +4.278 MPa
+  80 steps: converges, 180 iterations, 80 passes; u_r(a): mean error -13.540 %, worst node 14.283 %; true yield function at the end up to +1.607 MPa
+  320 steps: converges, 640 iterations, 320 passes; u_r(a): mean error -4.162 %, worst node 5.177 %; true yield function at the end up to +0.675 MPa
+== apparent cohesion: ring, psi = 0
+  20 steps: converges, 50 iterations, 20 passes; u_r(a): mean error -29.894 %, worst node 30.303 %; true yield function at the end up to +4.443 MPa
+  80 steps: converges, 197 iterations, 80 passes; u_r(a): mean error -13.042 %, worst node 13.250 %; true yield function at the end up to +1.900 MPa
+== apparent cohesion (repeated: picard): ringc, psi = 0
+  20 steps: converges, 1779 iterations, 391 passes; u_r(a): mean error +0.268 %, worst node 1.152 %; true yield function at the end up to +0.000 MPa
+== apparent cohesion (repeated: picard): ring, psi = 0
+  20 steps: stops in the increment to 0.8000 (the passes do not settle: change 3.4e+00 MPa after 400, factor per pass 1.002)
+== spectrum: ring, psi = 0, 6144 free dofs, 20 equal steps (plain Newton)
+  lam = 0.8000000: plastic 176; eigenvalues of Ke^-1 K_T with Re < 0: 0, complex: 184; the two with the smallest real part 0.0190-0.0272j, 0.0190+0.0272j; max |1 - mu| = 0.9814; negative eigenvalues of sym(K_T): 28 (28 s)
+  lam = 0.9000000: plastic 304; eigenvalues of Ke^-1 K_T with Re < 0: 2, complex: 218; the two with the smallest real part -0.0008+0.0141j, -0.0008-0.0141j; max |1 - mu| = 1.0009; negative eigenvalues of sym(K_T): 42 (27 s)
+  lam = 0.9500000: plastic 400; eigenvalues of Ke^-1 K_T with Re < 0: 8, complex: 292; the two with the smallest real part -0.0061-0.0083j, -0.0061+0.0083j; max |1 - mu| = 1.0061; negative eigenvalues of sym(K_T): 59 (28 s)
+  stops at 0.9601562 (not converged)
+  lam = 0.9601562: plastic 435; eigenvalues of Ke^-1 K_T with Re < 0: 8, complex: 406; the two with the smallest real part -0.0102-0.0087j, -0.0102+0.0087j; max |1 - mu| = 1.0103; negative eigenvalues of sym(K_T): 44 (28 s)
+== spectrum: ring, psi = 30, 6144 free dofs, 20 equal steps (plain Newton)
+  lam = 0.9500000: plastic 401; eigenvalues of Ke^-1 K_T with Re < 0: 0, complex: 0; the two with the smallest real part 0.0036+0.0000j, 0.0037+0.0000j; max |1 - mu| = 0.9964; negative eigenvalues of sym(K_T): 0 (27 s)
+  lam = 1.0000000: plastic 560; eigenvalues of Ke^-1 K_T with Re < 0: 0, complex: 0; the two with the smallest real part 0.0018+0.0000j, 0.0019+0.0000j; max |1 - mu| = 0.9982; negative eigenvalues of sym(K_T): 0 (28 s)
+== viscous path, then relaxation at constant load (Python reference)
+  ring, psi = 0, 20 load steps, eta / dt = 0.2 G: loaded: 49 iterations, overstress 1.43 MPa, u_r(a): mean error -12.893 %, worst node 12.960 %
+      relaxed in 34 steps, 201 iterations in all; overstress 2.8e-05 MPa; residual of the inviscid model 5.2e-07; u_r(a): mean error +0.110 %, worst node 0.190 % (109 s)
+== viscous path, then relaxation at constant load (Python reference)
+  ring, psi = 0, 80 load steps, eta / dt = 0.2 G: loaded: 185 iterations, overstress 0.49 MPa, u_r(a): mean error -5.010 %, worst node 5.080 %
+      relaxed in 36 steps, 351 iterations in all; overstress 2.3e-05 MPa; residual of the inviscid model 4.5e-07; u_r(a): mean error +0.243 %, worst node 0.374 % (172 s)
+== viscous path, then relaxation at constant load (Python reference)
+  ring, psi = 0, 20 load steps, eta / dt = 0.5 G: loaded: 49 iterations, overstress 2.90 MPa, u_r(a): mean error -22.802 %, worst node 22.900 %
+      relaxed in 105 steps, 468 iterations in all; overstress 2.8e-05 MPa; residual of the inviscid model 4.2e-07; u_r(a): mean error +0.075 %, worst node 0.147 % (218 s)
+== viscous path, then relaxation at constant load (Python reference)
+  ring, psi = 0, 20 load steps, eta / dt = 0.05 G: loaded: 50 iterations, overstress 0.44 MPa, u_r(a): mean error -4.533 %, worst node 4.604 %
+      relaxed in 13 steps, 124 iterations in all; overstress 2.3e-05 MPa; residual of the inviscid model 3.9e-07; u_r(a): mean error +0.132 %, worst node 0.254 % (50 s)
+== viscous path, then relaxation at constant load (Python reference)
+  002, psi = 0, 20 load steps, eta / dt = 0.2 G: loaded: 51 iterations, overstress 1.43 MPa, u_r(a): mean error -13.454 %, worst node 13.499 %
+      relaxed in 71 steps, 346 iterations in all; overstress 2.8e-05 MPa; residual of the inviscid model 5.0e-07; u_r(a): mean error +0.297 %, worst node 0.392 % (239 s)
+== viscous path, then relaxation at constant load (Python reference)
+  002, psi = 0, 80 load steps, eta / dt = 0.2 G: loaded: 183 iterations, overstress 0.62 MPa, u_r(a): mean error -5.077 %, worst node 5.212 %
+      relaxed in 63 steps, 436 iterations in all; overstress 2.7e-05 MPa; residual of the inviscid model 3.8e-07; u_r(a): mean error +0.977 %, worst node 1.563 % (259 s)
+== viscous path, then relaxation at constant load (Python reference)
+  002, psi = 0, 5 load steps, eta / dt = 0.2 G: loaded: 14 iterations, overstress 3.50 MPa, u_r(a): mean error -23.901 %, worst node 23.948 %
+      relaxed in 70 steps, 312 iterations in all; overstress 2.7e-05 MPa; residual of the inviscid model 3.9e-07; u_r(a): mean error +0.419 %, worst node 0.646 % (157 s)
+== steps: case 002, psi = 0, 8 x 32, eta / dt = 0.2 G then relaxed; the measure of T7
+  5 steps: 162 iterations, 38 relaxation steps; u_r(a): mean error +0.130 %, worst node 0.899 %
+  10 steps: 168 iterations, 35 relaxation steps; u_r(a): mean error +0.089 %, worst node 0.963 %
+  20 steps: 196 iterations, 37 relaxation steps; u_r(a): mean error +0.134 %, worst node 1.156 %
+  40 steps: 240 iterations, 36 relaxation steps; u_r(a): mean error +0.142 %, worst node 1.300 %
+  80 steps: 334 iterations, 37 relaxation steps; u_r(a): mean error +0.213 %, worst node 1.421 %
+  the measure against 40 steps, %: 5: 0.430, 10: 0.332, 20: 0.142, 80: 0.273
+  the measure against 80 steps, %: 5: 0.549, 10: 0.451, 20: 0.343, 40: 0.272
+== steps: case 002, psi = 30, 8 x 32, eta / dt = 0 G then relaxed; the measure of T7
+  5 steps: 15 iterations, 0 relaxation steps; u_r(a): mean error -0.710 %, worst node 6.931 %
+  10 steps: 32 iterations, 0 relaxation steps; u_r(a): mean error -0.702 %, worst node 6.810 %
+  20 steps: 57 iterations, 0 relaxation steps; u_r(a): mean error -0.714 %, worst node 6.753 %
+  40 steps: 106 iterations, 0 relaxation steps; u_r(a): mean error -0.748 %, worst node 6.692 %
+  80 steps: 204 iterations, 0 relaxation steps; u_r(a): mean error -0.765 %, worst node 6.648 %
+  the measure against 40 steps, %: 5: 0.270, 10: 0.219, 20: 0.115, 80: 0.066
+  the measure against 80 steps, %: 5: 0.336, 10: 0.285, 20: 0.180, 40: 0.066
+== steps: case 002, psi = 30, 8 x 32, eta / dt = 0.2 G then relaxed; the measure of T7
+  5 steps: 295 iterations, 63 relaxation steps; u_r(a): mean error -0.819 %, worst node 5.494 %
+  10 steps: 301 iterations, 62 relaxation steps; u_r(a): mean error -0.798 %, worst node 5.472 %
+  20 steps: 324 iterations, 61 relaxation steps; u_r(a): mean error -0.794 %, worst node 5.662 %
+  40 steps: 379 iterations, 61 relaxation steps; u_r(a): mean error -0.783 %, worst node 5.769 %
+  80 steps: 453 iterations, 59 relaxation steps; u_r(a): mean error -0.780 %, worst node 5.930 %
+  the measure against 40 steps, %: 5: 0.664, 10: 0.404, 20: 0.225, 80: 0.217
+  the measure against 80 steps, %: 5: 0.879, 10: 0.620, 20: 0.441, 40: 0.216

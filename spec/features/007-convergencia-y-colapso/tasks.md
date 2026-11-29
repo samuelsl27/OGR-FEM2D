@@ -146,6 +146,14 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   de 16 × 48 con ψ = 0 no converge con ellos; con la búsqueda lineal converge con 5 y 10 escalones y
   no con 15 a 80. Las dos zapatas llegan a 16 δ_e y fallan en 24 δ_e por falta de particiones. El
   coste A/B, hecho (T10). **Pendiente de decisión.**)
+  (Investigado a fondo el 2026-11-29, changelog, «RF-8 — Por qué no converge con ψ = 0»,
+  `comprobaciones/diagnostico_no_asociado.py`: la causa es la pérdida de elipticidad del modelo con
+  ψ < φ (Sabet y de Borst 2019; medida con el tensor acústico de la tangente del motor), que deja
+  equilibrios inestables y un problema de complementariedad que Newton recorre en círculo. Ningún
+  remedio de solver lo arregla (búsqueda lineal, retroceso, tangente anterior, rigidez elástica,
+  tolerancia). Un prototipo fuera del motor sí converge en los dos casos: un término viscoso en el
+  retorno y relajación a carga constante (anillo, +0.11 %; 002, +0.30 %). Se propone cerrar RF-8
+  como hallazgo con esta causa y llevar el remedio a una spec propia. **Pendiente de decisión.**)
 
   *Hecho cuando:* el caso 002 con 16 × 64 y el anillo con 16 × 48, ψ = 0°, convergen con los valores
   por defecto y cumplen su tolerancia; o el hallazgo está en el changelog con el diagnóstico, y la

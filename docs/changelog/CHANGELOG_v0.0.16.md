@@ -887,3 +887,192 @@ unos 5 minutos con Rust.
 **La ficha VER-STR-05** tiene su «Seguimiento» y su estado, «REPRODUCIDO en el motor»: el caso 008,
 sus dos variantes, los estudios, y lo que no se trasladó del programa de referencia (con su
 tolerancia, una fase por encima del colapso «convergía»; aquí no converge con ninguna).
+
+## RF-8 — Por qué no converge con ψ = 0, y qué remedios hay (2026-11-29)
+
+`spec/features/007-convergencia-y-colapso/comprobaciones/diagnostico_no_asociado.py`, y su salida en
+`diagnostico_no_asociado.txt`. A petición de la propietaria: la causa a fondo, la bibliografía e
+internet. **No cambia ningún código del programa**: mira el motor desde fuera, y los remedios son
+prototipos que solo viven en ese script. **Todo lo que se propone está pendiente de decisión.**
+
+Los dos problemas: el anillo de 21 m con 16 × 48 y el caso 002 con 16 × 64, ψ = 0, φ = 30°.
+
+### La causa, en tres niveles, medida
+
+**1. El material: con ψ < φ y plasticidad perfecta, las ecuaciones dejan de ser elípticas.** El
+tensor acústico Q(n) = Nᵀ D_ep N de la tangente del propio motor, en un punto plástico, para todas
+las direcciones n del plano:
+
+| ψ | mín det Q / elástico | Direcciones con det Q < 0 (desde σ₃) | h_crit / μ, ec. (11) |
+|---|---|---|---|
+| 30° (asociado) | 0.00000 | ninguna | 0 |
+| 20° | −0.0030 | 55.0° a 60° | 0.0039 |
+| 10° | −0.0145 | 50.0° a 60° | 0.0166 |
+| 5° | −0.0248 | 47.5° a 60° | 0.0266 |
+| 0° | −0.0391 | 45.0° a 60° | 0.0391 |
+
+El abanico va de 45° + ψ/2 a 45° + φ/2 en los cinco casos: las inclinaciones de banda de corte de
+Roscoe y de Coulomb. Es la condición de Sabet y de Borst (2019), ec. (10), det(n · D · n) = 0, y su
+módulo crítico de endurecimiento, ec. (11) (de Mandel; también de Borst 1988, ec. 6): h_crit / μ =
+(sin φ − sin ψ)² / (8 (1 − ν)). «For non-hardening plasticity h = 0, and consequently, h < h_crit,
+implying that the governing equations are not elliptic». Con ψ = 0 el mínimo de det Q coincide con
+−h_crit / μ hasta la quinta cifra (con los otros ψ no: no lo doy por identidad). **La tangente del
+motor reproduce la teoría: no hay defecto, el problema de contorno está mal planteado.**
+
+**2. La estructura: los estados convergidos son equilibrios inestables.** Los valores propios de
+K_e⁻¹ K_T en estados convergidos del anillo, con 20 escalones:
+
+| Malla, ψ | Factor de carga | Valores propios con parte real < 0 | Complejos | máx \|1 − μ\| | Negativos de la parte simétrica |
+|---|---|---|---|---|---|
+| 16 × 48, ψ = 0 | 0.80 | 0 | 184 | 0.981 | 28 |
+| | 0.90 | **2** (−0.0008 ± 0.0141 i) | 218 | **1.0009** | 42 |
+| | 0.95 | **8** | 292 | 1.0061 | 59 |
+| | 0.9602 (donde se para) | **8** (−0.0102 ± 0.0087 i) | 406 | 1.0103 | 44 |
+| 8 × 24, ψ = 0 | 1.00 | 0 (el menor, +0.0013 ± 0.0106 i) | 108 | 0.9988 | 25 |
+| 16 × 48, ψ = 30° | 0.95 y 1.00 | 0 | **0** | 0.996, 0.998 | 0 |
+
+Con el flujo asociado todos son reales y positivos. Con ψ = 0 aparecen pares complejos, y en la
+malla fina cruzan a parte real negativa hacia 0.90; en la gruesa se quedan a 0.0013 del eje. Por eso
+la gruesa converge y la fina no. Un valor propio μ multiplica su modo por (1 − μ) en una iteración
+con la rigidez elástica: con |1 − μ| > 1 esa iteración **diverge** de la solución, y se ha medido
+(abajo). De Borst (tesis, 1986, págs. 29–30) lo anticipa: con K no simétrica la condición de
+estabilidad puede anularse «while all eigenvalues are still positive».
+
+**3. El incremento: en la barrera es un problema de complementariedad, y Newton lo recorre en
+círculo.** El anillo, con Newton completo y partiendo el incremento sin límite, se para en 0.9602203
+tras 34 particiones, con 434 puntos plásticos. En el incremento que falla, de 9.5e-8 de la fase:
+
+- los puntos plásticos van 436, 376, 413, 413, 387, 398… entre 325 y 436: en cada iteración unas
+  decenas de puntos cambian entre cargar y descargar, y el residuo sube de 9.5e-8 a 2.0e-5;
+- det K_T < 0 en 2 de los 25 iterados (en el 002, en 8 de 25). Un determinante negativo es un menor
+  principal negativo de la matriz del problema en velocidades: no es una P-matriz, y entonces la
+  solución no está garantizada ni es única (resultado clásico de complementariedad lineal; **no
+  leído**, citado de memoria: Samelson, Thrall y Wesler 1958);
+- **partir no puede ayudar**: el problema en velocidades es homogéneo, igual a cualquier escala del
+  incremento. Es la «barrera de nivel de carga, no de tamaño» de la T2, explicada;
+- **la solución existe**: con un retroceso sobre la norma del residuo, desde ese mismo estado
+  convergen los incrementos de 1e-7, 1e-5 y 1e-3, con 2 o 3 puntos que descargan. Los de 1e-6, 1e-4,
+  1e-2 y el resto hasta 1 se atascan. En el 002 se atascan todos. No es un remedio;
+- la iteración con la rigidez elástica, desde ese estado, no converge en 5000 iteraciones con
+  ningún tamaño (el residuo se queda en la mitad del inicial): lo que predice el espectro.
+
+El 002, igual: con particiones sin límite llega a 0.9596 (95 particiones) y allí son 3 puntos, de
+381, los que cambian en cada iteración.
+
+**Por qué con 5 o 10 escalones converge y con 15 a 80 no.** Interpretación, apoyada en de Borst
+(1986, §5.2.3, págs. 89–90): un incremento grande salta por encima de esos estados, a través de
+iterados sin equilibrio, hasta otro equilibrio; uno pequeño aterriza en ellos. Lo medido lo apoya:
+la barrera es un estado, no una carga.
+
+### Lo que dicen las fuentes
+
+Leídas el 2026-11-29 (texto completo, de repositorios abiertos; copiadas a
+`Referencias/Bibliografia/Flujo_no_asociado_2026-11-29`):
+
+- Sabet y de Borst (2019), *Int. J. Numer. Anal. Methods Geomech.* 43, 2170–2183, con triángulos de
+  seis nudos, Mohr-Coulomb ideal y tangente consistente, como aquí: «loss of ellipticity in
+  quasi-static analyses is the fundamental cause of the observed mesh dependence», y es ella, «rather
+  than the non-symmetry of the tangential stiffness matrix», la que impide converger. En su otro
+  artículo de 2019 (*Arch. Appl. Mech.* 89), la malla fina diverge «even for extremely small load
+  steps».
+- De Borst (1988), *Int. J. Numer. Anal. Methods Geomech.* 12, 99–116 (escaneado, leído sobre la
+  página). Pág. 103: «we have to investigate all possible combinations of loading and unloading
+  […] since for a non-associated flow rule it is not sufficient to investigate only the case that
+  all plastic points remain on the loading branch due to loss of the variational structure of the
+  field equations». Es el problema de complementariedad del nivel 3. Pág. 102: en el límite
+  elíptico-hiperbólico quedan disponibles modos difusos «with an arbitrarily short wavelength», que
+  es por lo que la malla fina es peor. Pág. 113: «for the triangles a lower bifurcation load was
+  obtained for the finer mesh».
+- Sheng, Sloan y Abbo (2002), *Int. J. Geomech.* 2, 471–502: «The line search, however, does not
+  seem to improve the robustness of the Newton–Raphson scheme».
+- Hageman, Sabet y de Borst (2021), *Int. J. Numer. Methods Eng.* 122, 777–795: sin viscosidad su
+  cálculo «does not converge. Adding viscosity reduces the oscillations, and results in a quadratic
+  convergence rate». Pero en cuasiestático la viscosidad «only weakly regularizes the problem and an
+  ill-posed problem is retrieved in the rate-independent limit».
+- Duretz, de Borst y Le Pourhiet (2019), *Geochem. Geophys. Geosyst.* 20, 5598–5616: con ψ = 0 y
+  φ = 30°, sin viscosidad no obtienen resultado por encima de cierta resolución «even when reducing
+  the strain increment»; con ella, convergencia hasta 801² nudos.
+- Krabbenhoft, Karim, Lyamin y Sloan (2012), *Int. J. Numer. Methods Eng.* 90, 1089–1117: **solo el
+  resumen**. Su esquema, leído en un texto de teoría de 2016 del mismo primer autor: cada incremento
+  se resuelve como uno asociado con una cohesión aparente evaluada en la tensión del inicio. El mismo
+  texto dice que con flujo no asociado «standard Newton-Raphson based procedures are likely to fail»
+  y que la no unicidad «persists».
+- Van Langen y Vermeer (1990): **solo el resumen** (rigidez inicial acelerada y tamaño de paso
+  automático). Sloan, Sheng y Abbo (2000), *Int. J. Numer. Anal. Methods Geomech.* 24, 579–599, dan
+  las aceleraciones con sus ecuaciones.
+
+**Ninguna fuente dice que algún método haga único o convergente con la malla el problema con ψ = 0
+independiente de la velocidad.** Todas atribuyen la no unicidad al modelo.
+
+### Los remedios, probados aquí
+
+| Remedio | Fuente | Anillo 16 × 48 | 002 16 × 64 | Qué pasa |
+|---|---|---|---|---|
+| Búsqueda lineal (la que hay) | Crisfield (1991) | no (0.9625) | no | lo dice Sheng et al. (2002) |
+| Retroceso sobre la norma del residuo | — | no | no | se atasca en la mayoría de los tamaños |
+| Primera corrección con la tangente del incremento anterior | Hageman et al. (2021), §3.3 | no: 0.9791 en vez de 0.9602 | no: 0.9017 en vez de 0.9596 | mueve la barrera (en el 002, hacia atrás), no la quita |
+| Iteración con la rigidez elástica | Sloan et al. (2000) | no | no | diverge de la solución (\|1 − μ\| > 1) |
+| Tolerancia más floja (1e-3 a 1e-5), con `solve_stage` y sus valores por defecto (medido aparte, no está en el script) | — | no (0.9625–0.967) | no (0.86–0.90) | falla por un punto que pide el vértice o por la búsqueda lineal, no por el residuo |
+| Cohesión aparente explícita | Krabbenhoft et al. (2012) | **converge**, error −29.9 % con 20 escalones, −13.0 % con 80 | — | robusto, pero la superficie va retrasada un escalón; en la malla gruesa, −4.2 % con 320 |
+| La misma, repetida hasta que no cambie | — | no: se para en 0.80 | — | en la malla gruesa converge (391 pasadas) al resultado de Newton |
+| **Término viscoso y relajación a carga constante** | Hageman et al. (2021), Duretz et al. (2019); la relajación, **sin fuente leída** | **converge**: +0.110 % de media, 0.190 % el peor nudo | **converge**: +0.297 %, 0.392 % | abajo |
+
+**El que funciona.** En el retorno, 0 = f − (η/Δt) Δγ (Hageman et al. 2021, ec. 17b; Duretz et al.
+2019, ec. 15): el punto vuelve a un estado con f > 0. Con η/Δt ≥ 0.156 G (= 4 h_crit; medido con el
+tensor acústico: det Q pasa a positivo entre 0.156 y 0.16 G) cada incremento vuelve a ser elíptico,
+y Newton converge sin partir nada, con unas 2.5 iteraciones por escalón de media. Cargado así, el resultado va retrasado
+(−12.9 % con 20 escalones). Después, incrementos **a carga constante** hasta que la sobretensión
+desaparece: el estado final está sobre la superficie de fluencia verdadera y en equilibrio, es
+decir, es una solución del problema sin viscosidad, alcanzada por un camino viscoso.
+
+| Caso, ψ = 0 | Escalones | η/Δt | Relajación | Iteraciones | Residuo del modelo sin viscosidad | Error de u_r(a): media, peor nudo |
+|---|---|---|---|---|---|---|
+| Anillo 16 × 48 | 20 | 0.2 G | 34 pasos | 201 | 5.2e-7 | +0.110 %, 0.190 % |
+| | 80 | 0.2 G | 36 | 351 | 4.5e-7 | +0.243 %, 0.374 % |
+| | 20 | 0.5 G | 105 | 468 | 4.2e-7 | +0.075 %, 0.147 % |
+| 002, 16 × 64 | 20 | 0.2 G | 71 | 346 | 5.0e-7 | +0.297 %, 0.392 % |
+| | 80 | 0.2 G | 63 | 436 | 3.8e-7 | +0.977 %, 1.563 % |
+| | 5 | 0.2 G | 70 | 312 | 3.9e-7 | +0.419 %, 0.646 % |
+| Anillo 16 × 48 | 20 | 0.05 G (por debajo del umbral) | 13 | 124 | 3.9e-7 | +0.132 %, 0.254 % |
+
+Lo que hay que saber de él antes de decidir:
+
+- **Es un prototipo en la referencia en Python**, con el retorno sustituido desde el script. En las
+  aristas del Mohr-Coulomb cada uno de los dos mecanismos lleva su término viscoso: **eso es mío, no
+  de una fuente** (Hageman y Duretz usan Drucker-Prager). Programarlo pide su prueba en un punto de
+  Gauss contra una fuente (regla 8).
+- **La relajación a carga constante no tiene fuente leída.** Es la idea del algoritmo viscoplástico
+  clásico (Zienkiewicz y Cormeau 1974), que no está en la bibliografía. Por conseguir.
+- **No quita la no unicidad**, como avisan las fuentes: en el 002 fino el resultado sigue moviéndose
+  con los escalones (+0.30 % con 20, +0.98 % con 80), dentro del 2 % del caso. En el 002 de
+  8 × 32, la medida de la T7 frente a 40 escalones baja de 0.66, 0.76 y 1.00 % (5, 10 y 20
+  escalones, con Newton) a 0.43, 0.33 y 0.14 %: por debajo del 0.5 % del protocolo.
+- **Cuesta de 2.5 a 9 veces** las iteraciones de un cálculo que converge sin él (124 a 468 frente a
+  unas 50). Con 0.05 G, por debajo del umbral de elipticidad, el anillo también converge, y es el
+  más barato; no se ha probado en el 002.
+- **Con flujo asociado no hace falta y no es neutro**: en el 002 con ψ = 30° y 8 × 32 el resultado
+  por la vía viscosa se aparta del normal (peor nudo −5.7 % frente a −6.8 % con 20 escalones), y
+  su medida frente a 40 escalones sube de 0.12 a 0.23 %. Si entra, que sea solo
+  para ψ < φ, o como opción.
+- η/Δt y el criterio de relajación serían ajustes nuevos que cambian el resultado: con su test
+  (regla 7) y a la vista junto al resultado (regla 12).
+
+### Las dos zapatas
+
+No tienen que ver con esto: son Tresca asociado (det Q ≥ 0), y lo suyo es que agotan las particiones
+en la meseta, con el asiento impuesto más allá del colapso (arriba, «T9»).
+
+### Lo que se propone (sin aplicar)
+
+1. **Cerrar la T9 con RF-8 como hallazgo aceptado, ahora con su causa**: el anillo de 16 × 48 y el
+   002 de 16 × 64 con ψ = 0 no convergen porque el problema está mal planteado (pérdida de
+   elipticidad), no por un defecto del motor ni por falta de ajustes. Un test que lo documente: la
+   identidad del tensor acústico (el abanico de 45° + ψ/2 a 45° + φ/2 y h_crit) y que el anillo se
+   para con los valores por defecto.
+2. **Una spec propia para el remedio** (la regularización viscosa con relajación), antes de que el
+   Mohr-Coulomb llegue al modelo del programa (spec 008): con sus fuentes conseguidas (Zienkiewicz y
+   Cormeau 1974; el tratamiento de las aristas), la ley probada en un punto de Gauss, la rama `dev/`
+   para `rust/`, y RF-8 como su caso de validación.
+3. **Un aviso al usuario cuando ψ < φ**, en la línea de la regla 12: el resultado depende de la malla
+   y de los escalones, y puede no converger. Es lo que dicen todas las fuentes, y ningún remedio lo
+   quita.
