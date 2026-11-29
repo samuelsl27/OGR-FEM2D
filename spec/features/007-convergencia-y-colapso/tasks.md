@@ -228,7 +228,11 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   se resolvió la fase que se ve; la ayuda, al día. `tests/test_gui_solver_v0017.py`, 12 tests.
   Cancelar en mitad de una fase larga no se prueba en la ventana (el modelo es elástico): está en
   la T13, una capa más abajo. La lista por componente, en el changelog.)
-- [ ] T15. **El cierre de la spec**: el barrido de las reglas 7 y 12 sobre lo nuevo; los casos 001 a
+- [x] T15. **El cierre de la spec**: el barrido de las reglas 7 y 12 sobre lo nuevo; los casos 001 a
   008; `CHANGELOG_v0.0.17.md`; la hoja de ruta al día.
 
   *Hecho cuando:* todos los criterios de finalización de `spec.md` están marcados.
+  (Hecho el 2026-11-29. El barrido de la regla 12 encontró una cosa: los valores de la búsqueda
+  lineal cambian el resultado y no iban con él; ahora van. El de la regla 7, nada. La tabla de los
+  RF con su test, las decisiones por confirmar y el hallazgo sin corregir, en el changelog de la
+  v0.0.17, «T15». Sin subir: la CI no se ha mirado.)

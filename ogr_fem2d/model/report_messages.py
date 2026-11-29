@@ -201,7 +201,9 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.solver_mode", "solver: steps mode"),
     _spec("fem.deciding.solver_line_search", "solver: line search"),
     _spec("fem.deciding.solver_line_search.why",
-          "Crisfield (1991), 9.2, with the values of his examples"),
+          "Crisfield (1991), 9.2, with the values of his examples: tolerance {tolerance}, "
+          "amplification {amplification}, step length from {smallest} to {largest}, {searches} "
+          "searches"),
     _spec("fem.deciding.point_loads", "point loads"),
     _spec("fem.deciding.point_loads.value", "the force of the whole ring"),
     _spec("fem.deciding.point_loads.why",

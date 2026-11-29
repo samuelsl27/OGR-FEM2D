@@ -5,6 +5,11 @@
 > **qué** y el **porqué**; el cómo, en `plan.md`. Las dudas del borrador (2026-11-23) son ahora las
 > decisiones D1–D14 (abajo). Versiones: **v0.0.16** (parte A, el motor y STR-05) y
 > **v0.0.17** (parte B, el modelo, las operaciones y la interfaz).
+>
+> **Tareas terminadas el 2026-11-29** (T0 a T15), con todos los criterios de finalización marcados.
+> Queda a la propietaria darla por cerrada: hay decisiones tomadas al programar que tiene que
+> confirmar y un hallazgo sin corregir (`docs/changelog/CHANGELOG_v0.0.17.md`, «T15»), y la CI no
+> se ha mirado porque no se ha subido nada.
 
 ## La revisión (2026-11-28)
 
@@ -256,15 +261,21 @@ malla de Q8, y aquí el valor esperado es (2 + π) c.
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde
-- [ ] STR-05 dentro de la tolerancia fijada antes de medir, con su estudio de dominio y de malla
+- [x] Todos los RF con su test en verde (2026-11-29: la tabla, en el changelog de la v0.0.17, «T15»;
+      RF-8, por su segunda rama)
+- [x] STR-05 dentro de la tolerancia fijada antes de medir, con su estudio de dominio y de malla
+      (caso 008: P_lim = 1.0139 (2 + π) c, +1.39 % frente al 2 %; changelog de la v0.0.16, T6)
 - [x] Los dos casos de robustez convergen o el incumplimiento queda reportado como hallazgo (2026-11-29: hallazgo aceptado, con su causa)
-- [ ] Valores por defecto fijados por su estudio, documentados y mostrados con el resultado (regla 12)
-- [ ] Cada ajuste con su test que mueve el número (regla 7)
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Los casos 001 a 007, dentro de su tolerancia (bit a bit los que no usan los valores por
-      defecto nuevos)
-- [ ] Un changelog por parte registrando qué se encontró; la ficha STR-05 con su «Seguimiento»
+- [x] Valores por defecto fijados por su estudio, documentados y mostrados con el resultado (regla 12)
+      (T7; `docs/motor/convergencia.md`; desde la T11 salen del modelo y van en el `.h5`, el informe
+      y la interpretación; la búsqueda lineal, con sus valores, desde la T15)
+- [x] Cada ajuste con su test que mueve el número (regla 7) (en el motor, T7; desde el modelo, T11)
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú (los censos de
+      `test_gui_window_v0014`, en verde con el diálogo y la ventana nuevos)
+- [x] Los casos 001 a 007, dentro de su tolerancia (bit a bit los que no usan los valores por
+      defecto nuevos) (y el 008; la suite entera, en verde)
+- [x] Un changelog por parte registrando qué se encontró; la ficha STR-05 con su «Seguimiento»
+      (`CHANGELOG_v0.0.16.md` y `CHANGELOG_v0.0.17.md`; la ficha, en la T10)
 
 ## Decisiones (2026-11-28)
 

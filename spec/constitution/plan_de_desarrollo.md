@@ -41,7 +41,7 @@ numeración 004–019 es la de este plan; desde la 020 son specs nuevas.
 | 004 | `004-modelo-y-proyecto` | 1 | |
 | 005 | `005-resultados` | 1 | |
 | 006 | `006-interfaz-y-calculo` | 1 | En cuatro partes, una versión cada una (D2, 2026-11-24): A, lo que falta sin Qt; B, operaciones y transporte; C, modelador; D, cálculo e interpretación y el cierre de la fase |
-| 007 | `007-convergencia-y-colapso` | 2 | |
+| 007 | `007-convergencia-y-colapso` | 2 | Tareas terminadas el 2026-11-29, en dos partes: A, el motor y STR-05 (v0.0.16); B, el modelo, las operaciones y la interfaz (v0.0.17). La robustez con flujo no asociado, hallazgo aceptado, pasa a la 011 |
 | 008 | `008-leyes-plasticas` | 2 | Con el contrato común de ley constitutiva y el del modelo de usuario |
 | 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF |
 | 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático |
@@ -223,6 +223,15 @@ colapso).
   cap. 4, Box 4.4; búsqueda lineal: la remiten a Crisfield 1991, que hay que conseguir) y validarla
   con el caso que fallaba.
 - Fases de carga (STR-05 tiene ocho) y el gráfico de la historia por fase.
+- **Tareas terminadas el 2026-11-29** (v0.0.16 y v0.0.17). Lo que salió distinto de lo previsto
+  aquí:
+  - la búsqueda lineal entró, con Crisfield (1991); la longitud de arco quedó fuera (D5);
+  - los escalones automáticos se programaron (Crisfield 1991, ec. 9.40) pero no van por defecto:
+    sin un incremento mínimo no terminan. Por defecto, 20 escalones iguales;
+  - la robustez con ψ = 0 en mallas finas no se consiguió: es del modelo (pérdida de elipticidad
+    con ψ < φ), hallazgo aceptado, y su remedio pasa a la spec 011;
+  - el gráfico de la historia por fase es la consulta por fases de la spec 005; lo nuevo es que el
+    `.h5` guarda los incrementos de cada fase.
 
 ### Spec 008 — Leyes de la fase 2
 - Mohr-Coulomb completo: tracción límite, residual y frágil-plástico (MC-RES), dilatancia.

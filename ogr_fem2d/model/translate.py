@@ -318,11 +318,16 @@ def solver_values(sv: md.SolverSettings, elastic: bool) -> list[tuple[str, objec
                  "automatic": list(sv.automatic or ())}[sv.mode]
         steps = [(say("fem.deciding.solver_mode"), sv.mode, why("factors", "automatic")),
                  (say("fem.deciding.solver_steps"), value, why("steps", "factors", "automatic"))]
+    # the line search the engine is given: its values are not the model's to set, and they
+    # change the result, so they go with it (rule 12; spec 007, T15)
+    search = sv.engine()["line_search"]
     return steps + [
         (say("fem.deciding.solver_tolerance"), sv.tolerance, why("tolerance")),
         (say("fem.deciding.solver_max_iterations"), sv.max_iterations, why("max_iterations")),
         (say("fem.deciding.solver_max_cuts"), sv.max_cuts, why("max_cuts")),
         (say("fem.deciding.solver_line_search"), sv.line_search,
-         say("fem.deciding.solver_line_search.why") if sv.line_search
-         else say("fem.deciding.solver_user")),
+         say("fem.deciding.solver_user") if search is None else
+         say("fem.deciding.solver_line_search.why", tolerance=search.tolerance,
+             amplification=search.amplification, smallest=search.smallest,
+             largest=search.largest, searches=search.searches)),
     ]

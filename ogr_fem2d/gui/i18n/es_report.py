@@ -196,8 +196,12 @@ ES = {
     "set by the user": "dado por el usuario",
     "solver: steps mode": "resolución: modo de los escalones",
     "solver: line search": "resolución: búsqueda lineal",
-    "Crisfield (1991), 9.2, with the values of his examples":
-        "Crisfield (1991), 9.2, con los valores de sus ejemplos",
+    "Crisfield (1991), 9.2, with the values of his examples: tolerance {tolerance}, "
+    "amplification {amplification}, step length from {smallest} to {largest}, {searches} "
+    "searches":
+        "Crisfield (1991), 9.2, con los valores de sus ejemplos: tolerancia {tolerance}, "
+        "amplificación {amplification}, longitud de paso de {smallest} a {largest}, {searches} "
+        "búsquedas",
     "point loads": "cargas puntuales",
     "the force of the whole ring": "la fuerza de todo el anillo",
     "the engine's convention in axisymmetry (spec 002, D2)":

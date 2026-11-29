@@ -12,6 +12,24 @@ defecto. Todos estos ajustes **cambian el resultado** de un cálculo plástico y
 (regla 12). En un cálculo elástico no lo mueven: una iteración por incremento, con cualquier
 tolerancia y cualquier número de escalones.
 
+## Dónde se cambian y dónde se ven
+
+Desde la v0.0.17 (spec 007, parte B) los ajustes son del modelo, los mismos para todas sus fases:
+
+- **en el archivo**, la sección `solver` del `.ogrfem2d` (`docs/modelo/formato.md`);
+- **en las operaciones**, `analysis_configure` (`docs/operaciones/catalogo.md`), también desde la
+  línea de órdenes y el servidor MCP;
+- **en la ventana**, Análisis → Ajustes del cálculo.
+
+Y van con el resultado: en «Lo que decide el resultado» (el `.h5`, el informe y la interpretación),
+cada uno con si es el valor por defecto del programa o lo dio el usuario, y la búsqueda lineal con
+sus valores. Cómo se resolvió cada fase (sus incrementos, los partidos, los que convergieron por el
+suelo de redondeo) y hasta dónde llegó la que no convergió están en el `.h5`
+(`docs/resultados/formato.md`), en el informe y en la interpretación.
+
+**En un modelo con todos los materiales elásticos cada fase se resuelve con un escalón**, diga lo
+que diga el modelo: no mueve el número y ahorra 19 actualizaciones de cada punto por fase.
+
 ## Los valores por defecto
 
 Los de `Stage` (`engine/model.py`). El modelo del programa los toma de ahí, salvo los escalones de

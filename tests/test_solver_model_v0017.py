@@ -27,9 +27,10 @@ Invariants protected:
   translation gives the engine for two models that differ in one setting;
 * **what goes with the result is what the engine was given** (rule 12):
   ``deciding_values`` says one step in an elastic model, the values of the
-  model, and whether each is the program's default or the user's; with a
-  plastic law, the way of stepping and its values; and the results file
-  carries it;
+  model, and whether each is the program's default or the user's; the
+  values of the line search, which the model cannot set and which change
+  the result (T15); with a plastic law, the way of stepping and its
+  values; and the results file carries it;
 * **the edit is checked with the engine's rules, and the way of stepping
   given is the one taken**: a setting that does not exist or is not valid
   is refused naming it; giving ``steps``, ``factors`` or ``automatic``
@@ -243,7 +244,14 @@ class TestWhatGoesWithTheResult:
         assert "solver: steps mode" not in said
         default = {str(what): str(why) for what, _v, why in translate.deciding_values(base)}
         assert "default" in default["solver: tolerance"]
-        assert "Crisfield (1991)" in default["solver: line search"]
+        # the values of the line search are not the model's to set: they go with the result
+        search = translate.em.Stage(active=()).line_search
+        assert default["solver: line search"] == (
+            "Crisfield (1991), 9.2, with the values of his examples: tolerance "
+            f"{search.tolerance}, amplification {search.amplification}, step length from "
+            f"{search.smallest} to {search.largest}, {search.searches} searches")
+        assert "tolerance 0.8, amplification 5.0, step length from 0.01 to 25.0, 6 searches" \
+            in default["solver: line search"]                      # the book's, pp. 316 and 322
 
     def test_with_a_plastic_law_the_way_of_stepping(self):
         def said(sv):

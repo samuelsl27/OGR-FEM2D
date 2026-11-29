@@ -287,3 +287,93 @@ la fase que no convergió.
 **La que sobrevivía**: el cuadro del registro reescrito entero en cada lectura. Con 60 000 líneas
 seguía por debajo de 0.25 s por lectura (la corrida tardaba el triple), así que el test de «no se
 para» no la veía. Ahora el test cuenta cuántas veces se escribe el cuadro entero: una.
+
+## T15 — El cierre de la spec 007 (2026-11-29)
+
+### El barrido de la regla 12: lo que cambia el resultado va con él
+
+| Qué | Dónde se ve |
+|---|---|
+| Tolerancia, iteraciones máximas, particiones máximas | «Lo que decide el resultado», con si es el valor por defecto o lo dio el usuario (T11) |
+| Los escalones: uno en un modelo elástico; con una ley plástica, el modo y sus valores | Lo mismo (T11) |
+| La búsqueda lineal, puesta o quitada | Lo mismo (T11) |
+| **Los valores de la búsqueda lineal** (tolerancia 0.8, amplificación 5, longitud de paso de 0.01 a 25, 6 búsquedas) | **No se veían: encontrado en este barrido.** El modelo no los puede cambiar, pero cambian el resultado. Ahora van en el motivo de la fila de la búsqueda lineal, leídos de lo que recibe el motor |
+| El suelo de redondeo (1e-12 de las fuerzas en juego) | Solo cuando actúa: los incrementos que convergieron por él se cuentan en el informe, en la operación y en la interpretación (T13) |
+| Cómo se resolvió cada fase: incrementos, partidos, máximo de iteraciones | El `.h5`, el informe, `results_open` y la interpretación (T13, T14) |
+| Hasta dónde llegó una fase que no converge | El `.h5` (`/failed`), el informe, `results_open`, el resumen del cálculo y la interpretación (T13, T14) |
+| La variante del motor | Ya iba con el resultado (spec 006) |
+
+### Lo que cambió en el código
+
+Solo la fila de la búsqueda lineal de `translate.solver_values`, que ahora dice sus valores, con
+su texto y su traducción. `test_solver_model_v0017` lo comprueba contra lo que recibe el motor y
+contra los valores del libro. Dos mutaciones, las dos cazadas: otro de sus valores en el sitio de
+la tolerancia, y una búsqueda quitada dicha todavía con sus valores.
+
+### El barrido de la regla 7: ninguna opción que no haga nada
+
+| Opción nueva | El test que demuestra que hace algo |
+|---|---|
+| Los siete ajustes de `Stage` | `test_solver_settings_v0016`, `test_steps_v0016`, `test_line_search_v0016`: cada uno mueve la presión de la zapata del caso 008 |
+| Los siete de `SolverSettings` | `test_solver_model_v0017`: cada uno llega al `Stage`; y tres modelos que difieren en uno dan tres presiones |
+| Los siete argumentos de `analysis_configure` | `test_solver_model_v0017`: cada uno llega al modelo |
+| Los campos del diálogo | `test_gui_solver_v0017`: cada uno llega al modelo por su operación |
+| `progress` y `should_stop` | No mueven ningún número, y eso es lo que se prueba (bit a bit con y sin ellos); `should_stop` cambia qué fases quedan escritas |
+| El ritmo de escritura del trabajo (0.1 s) y las 200 últimas iteraciones | No mueven ningún número; `test_results_increments_v0017` prueba lo que hacen |
+
+No se encontró ninguna opción sin efecto. **Con un matiz que hay que saber**: en un modelo elástico,
+que hoy son todos, ningún ajuste del cálculo mueve el número. Están expuestos porque la 008 los
+necesita (D9), y el diálogo lo dice.
+
+### Cada requisito con su test
+
+| RF | Test |
+|---|---|
+| RF-1, los valores por defecto y su estudio | `test_solver_settings_v0016`; `docs/motor/convergencia.md` |
+| RF-2, por encima del colapso no converge | `test_case008_prandtl_v0016` (la variante de carga, a 1.05 (2 + π) c) |
+| RF-3, la fase no convergida dice hasta dónde llegó | `test_stage_loop_v0016`; `test_results_increments_v0017` |
+| RF-4, el suelo de redondeo se dice | `test_stage_loop_v0016`; `test_results_increments_v0017` |
+| RF-5 y RF-6, los escalones | `test_steps_v0016`; `test_solver_model_v0017` |
+| RF-7, la estrategia de robustez y lo que dice | `test_stage_loop_v0016`; `test_line_search_v0016` |
+| RF-8, los dos casos de robustez | No convergen: hallazgo aceptado, con su causa. `test_nonassociated_v0016` |
+| RF-9, los incrementos y la historia por fase | `test_results_increments_v0017` |
+| RF-10, el progreso por iteración y cancelar | `test_stage_loop_v0016`; `test_results_increments_v0017`; `test_gui_solver_v0017` |
+| RF-11, cada ajuste mueve el número | `test_solver_settings_v0016`; `test_solver_model_v0017` |
+| RF-12, Tresca en un punto de Gauss | `test_tresca_point_v0016` |
+| RF-13, la referencia primero y la identidad con Rust | `test_case008_prandtl_v0016`; `test_tresca_point_v0016` |
+
+### Los casos
+
+Los casos 001 a 008 pasan dentro de su tolerancia con la suite entera: 967 de 967 tests. Ningún caso de
+validación se ha tocado en la parte B: ni sus `esperado.json`, ni sus modelos (los `modelo.ogrfem2d`
+de los casos 005 a 007 siguen siendo archivos de la versión 1 y se leen así; abajo, la decisión 5).
+
+### Lo que queda a la propietaria
+
+**Decisiones tomadas al programar, por confirmar:**
+
+1. **Un modelo elástico se resuelve con un escalón diga lo que diga el modelo** (T11). Es la
+   decisión del 2026-11-29 llevada a los ajustes nuevos. La alternativa, respetar siempre lo que
+   diga el modelo, cuesta 20 actualizaciones por punto y fase sin mover el número.
+2. **`SolverSettings` lleva siete ajustes**, no los cuatro que nombraba D9: entran el tamaño
+   automático y la búsqueda lineal, que el motor ya tenía.
+3. **El `.h5` no cambia de versión de formato** (T13): los incrementos y `/failed` son opcionales.
+   Y `/failed` va más allá de la letra de D11, que pedía los incrementos por fase: guarda también
+   hasta dónde llegó la fase que no se escribe. Para eso el error del motor lleva dos datos más.
+4. **La operación se llama `analysis_configure`**, como la de OGR Slip2D que configura su análisis.
+5. **Los `modelo.ogrfem2d` de los casos 005 a 007 siguen en la versión 1**, y el test que pedía
+   «leído y escrito, los mismos bytes» pide ahora «los mismos salvo lo que añade la versión 2»
+   (T11). La alternativa es reescribir esos tres archivos en la versión 2: es tocar los casos de
+   validación, aunque no cambie ningún número, y por eso no lo he hecho sin preguntar.
+
+**Hallazgo sin corregir** (T13): una fase que no cambia nada, después de una fase plástica, se
+resuelve sobre el desequilibrio que dejó la anterior. Es para la spec 008.
+
+**Sin hacer:**
+
+- **Nada se ha subido.** La CI (Linux, Windows y macOS) no ha corrido estos cambios; la suite local
+  es de Windows.
+- **Los resultados de versiones anteriores quedan obsoletos** con esta (la huella incluye los
+  ajustes). No hay nada que migrar: se vuelve a calcular.
+- `stash@{0}` («T11 en curso») es el trabajo de la T11 de antes de las decisiones de la T7. Ya está
+  dentro de la T11, rehecho; no lo he borrado.

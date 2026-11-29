@@ -8,7 +8,8 @@ What goes in it is what the engine gave and what follows from it with
 nothing chosen (D6): per stage, the displacements, the stresses, the strains
 (B u), the plastic flags, the active elements, the removed nodes and those
 of the axis, the reactions, the convergence history, the increments (spec
-007, D11) and the settings; a copy of the mesh with the coordinates of the integration points; the
+007, D11) and the settings; a copy of the mesh with the coordinates of the
+integration points; the
 fingerprint of the model, the versions, the variant of the engine and what
 decided the result (rule 12). In the ENGINE'S sign (tension positive), as
 the attribute ``sign_convention`` says (D1). Nothing that depends on a
@@ -153,8 +154,9 @@ def from_node_table(table, at) -> np.ndarray:
 
 
 def _write_increments(group, increments) -> None:
-    rows = [(i.start, i.end, i.iterations, i.searches) for i in increments]
-    group.create_dataset("increments", data=np.asarray(rows, dtype=float).reshape(len(rows), 4))
+    rows = [tuple(getattr(i, name) for name in INCREMENT_COLUMNS) for i in increments]
+    group.create_dataset("increments", data=np.asarray(rows, dtype=float)
+                         .reshape(len(rows), len(INCREMENT_COLUMNS)))
     text = [(i.status, i.reason) for i in increments]
     group.create_dataset("increment_status", data=np.array(text, dtype=h5py.string_dtype())
                          .reshape(len(text), 2))
@@ -177,7 +179,7 @@ def _increment_problems(group, where: str) -> list[str]:
     if len(have) != len(INCREMENTS):
         return [f"{where}: '{have[0]}' without the other of {INCREMENTS}"]
     n, t = group["increments"], group["increment_status"]
-    if n.ndim != 2 or n.shape[1] != 4 or t.shape != (n.shape[0], 2):
+    if n.ndim != 2 or n.shape[1] != len(INCREMENT_COLUMNS) or t.shape != (n.shape[0], 2):
         return [f"{where}: 'increments' has shape {n.shape} and 'increment_status' {t.shape}"]
     return []
 
