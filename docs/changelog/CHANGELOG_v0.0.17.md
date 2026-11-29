@@ -445,3 +445,13 @@ verdad (`test_gui_compute_v0015`) pasó las dos veces en los nueve trabajos de t
 
 **Lo que hice mal**: subí un arreglo sobre una causa «probable, sin comprobar» en lugar de añadir
 primero el diagnóstico y subir solo eso. Costó una corrida de la CI.
+
+## La CI de `bbd37de`: en verde en las tres plataformas (2026-11-29)
+
+Run 46295194415: los 15 trabajos en verde. Compilación y congelado en Linux, Windows y macOS, y la
+suite entera (967 tests, casos de validación incluidos) en las tres con Python 3.11, 3.12 y 3.13.
+El test de la ventana de cálculo pasó en los nueve: con la ventana ya pintada antes de medir, la
+primera lectura queda por debajo de 0.25 s también en las máquinas de la CI.
+
+Fueron tres corridas para una spec: dos en rojo por el mismo test nuevo (13 de 15 las dos veces) y
+esta. El programa no cambió entre ellas.

@@ -8,8 +8,9 @@
 >
 > **Tareas terminadas el 2026-11-29** (T0 a T15), con todos los criterios de finalización marcados.
 > Queda a la propietaria darla por cerrada: hay decisiones tomadas al programar que tiene que
-> confirmar y un hallazgo sin corregir (`docs/changelog/CHANGELOG_v0.0.17.md`, «T15»), y la CI no
-> se ha mirado porque no se ha subido nada.
+> confirmar y un hallazgo sin corregir (`docs/changelog/CHANGELOG_v0.0.17.md`, «T15»). Subida el
+> mismo día: la CI, en verde en las tres plataformas a la tercera (run 46295194415, `bbd37de`); las
+> dos primeras, en rojo por un test nuevo de la ventana de cálculo, no por el programa.
 
 ## La revisión (2026-11-28)
 
