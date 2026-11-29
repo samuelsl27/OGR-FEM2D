@@ -255,6 +255,9 @@ colapso).
   el oráculo.
 - *Confirmado por la propietaria el 2026-11-28*: va en la fase 2. Desde ese día, el motor por defecto
   del programa es el de Rust (los tiempos de los casos, en la spec 011).
+- *Ampliada por la propietaria el 2026-11-29*: lleva también la robustez del bucle con flujo no
+  asociado (ψ < φ), que la spec 007 dejó como hallazgo (su RF-8): un término viscoso en el retorno y
+  relajación a carga constante. El orden respecto de las specs 008 y 009, por decidir al abrirla.
 
 ---
 
