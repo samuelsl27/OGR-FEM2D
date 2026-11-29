@@ -86,12 +86,23 @@ ES = {
     # calculating
     "Analysis > Compute (F9) calculates the saved model (it asks to save it first if it has "
     "changes) in a process of its own: the window goes on, and Window > Calculation shows the "
-    "queue, the stage being solved, the log and the summary. Cancel stops it between two "
-    "stages, or stops the process.":
+    "queue, the stage being solved with its step, its iteration and its residual, the log and "
+    "the summary. Cancel stops it at its next iteration, or stops the process.":
         "Análisis > Calcular (F9) calcula el modelo guardado (si tiene cambios, pide guardarlo "
         "antes) en un proceso propio: la ventana sigue, y Ventana > Cálculo muestra la cola, "
-        "la fase que se resuelve, el registro y el resumen. Cancelar lo para entre dos fases, "
-        "o para el proceso.",
+        "la fase que se resuelve con su escalón, su iteración y su residuo, el registro y el "
+        "resumen. Cancelar lo para en su próxima iteración, o para el proceso.",
+    "Analysis > Calculation Settings sets how every stage is solved: the tolerance, the "
+    "iterations of an increment, the steps of a stage (equal, by load factors or of automatic "
+    "size), the cuts of an increment that does not converge and the line search. They change "
+    "the result once a material yields, and are written with it; in a model whose materials "
+    "are all elastic every stage is solved in one step and they change nothing.":
+        "Análisis > Ajustes del cálculo fija cómo se resuelve cada fase: la tolerancia, las "
+        "iteraciones de un incremento, los escalones de una fase (iguales, por factores de "
+        "carga o de tamaño automático), las particiones de un incremento que no converge y la "
+        "búsqueda lineal. Cambian el resultado en cuanto un material plastifica, y se escriben "
+        "con él; en un modelo con todos los materiales elásticos cada fase se resuelve con un "
+        "escalón y no cambian nada.",
     "The results go to a file next to the model, with the same name and .h5. It carries the "
     "fingerprint of the model it is of: results of a model that changed since are said to be "
     "of another model, and shown as such, never as valid. A calculation that stopped keeps "

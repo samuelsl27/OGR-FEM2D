@@ -32,6 +32,7 @@ MAPPED = {
     "delete_vertex": "boundary_edit",
     "delete_boundary": "boundary_edit",
     "project_settings": "project_settings",
+    "solver_settings": "analysis_configure",
     "stage_insert": "stage_add",
     "stage_rename": "stage_rename",
     "stage_delete": "stage_delete",

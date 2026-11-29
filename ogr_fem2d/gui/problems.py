@@ -40,7 +40,7 @@ RULE_TEXT = {
     "condition": "A condition is not well given: Displacements.",
     "load": "A load is not well given: Loading.",
     "mesh": "The mesh is not well formed: Mesh > Discretize and Mesh.",
-    "solver": "A calculation setting is not well given.",
+    "solver": "A calculation setting is not well given: Analysis > Calculation Settings.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "

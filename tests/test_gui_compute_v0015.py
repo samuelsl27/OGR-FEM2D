@@ -11,8 +11,9 @@ Invariants protected:
   the model and its stages are the engine's, bit for bit;
 * **every stage is in the log, once**, even those that started and ended
   between two readings; the summary says what was solved and where;
-* **Cancel stops the process**, within D9's grace between stages (the
-  results say ``cancelled``), and the window does not wait for it;
+* **Cancel stops the process**, within D9's grace (at its next iteration
+  since spec 007, D10; the results say ``cancelled``), and the window does
+  not wait for it;
 * **closing with a calculation running asks once**: no leaves it running,
   yes stops it for real;
 * **a failure names the object**: a stage that cannot be solved, by its
@@ -197,7 +198,7 @@ class TestCancelAnsweredLate:
             finally:
                 cw.api.call = real
             assert o.job().status()["state"] == "cancelled"
-            assert win.summary_text().startswith("Cancelled between two stages"), \
+            assert win.summary_text().startswith("Cancelled: the stages solved before"), \
                 win.summary_text()
 
 
@@ -213,7 +214,7 @@ class TestCancel:
             win.wait()
             assert o.job().proc.poll() is not None
             assert o.job().status()["state"] == "cancelled"
-            assert win.summary_text().startswith("Cancelled between two stages"), \
+            assert win.summary_text().startswith("Cancelled: the stages solved before"), \
                 win.summary_text()
             h = calc.open_results(o.path).read_anyway().header
             assert h.status == store.CANCELLED

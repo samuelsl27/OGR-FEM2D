@@ -13,20 +13,25 @@ runs, and this one follows it by asking ``job_get`` every
   with its model, its kind, its state and its time; the one chosen is the
   one followed below. The core runs one job at a time: a second
   calculation while one runs is refused with its reason (``Busy``);
-* **the progress**: the stage (of how many, with its name), and of a stage
-  solved its steps and its last iteration (D9: in elasticity, one step of
-  one iteration);
-* **Cancel**, which stops it as D9 says: between two stages within the
-  grace (the stages solved are written, and the results say
+* **the progress**: the stage (of how many, with its name) and, while it
+  is being solved, the step, its load factors, the iteration of how many
+  allowed, the residual and the cuts (spec 007, D10); of a stage solved,
+  its steps and its last iteration (D9: in elasticity, one step of one
+  iteration);
+* **Cancel**, which stops it at its next iteration within the grace (spec
+  007, D10: the stages solved before are written, and the results say
   ``cancelled``), or by killing its process tree. The cancel waits for the
   grace off the window's thread, so the window does not stand still;
-* **the log**: each stage as it starts and as it ends, kept for every job
-  of the session (RF-11). The progress is read, not heard, so a stage that
-  started and ended between two readings is written with what is known of
-  it (solved), never left out;
+* **the log**: each stage as it starts and as it ends, and every iteration
+  with its residual (spec 007, D10), kept for every job of the session
+  (RF-11). The progress is read, not heard: it carries the last
+  iterations the job heard and how many it heard in all, so those between
+  two readings are written too; a stage that started and ended between two
+  readings is written with what is known of it (solved), never left out;
 * **the summary** at the end (guide §5): what was solved and where it was
   written; of a stage that could not be solved, which stage, by its name,
-  and what the engine said (RF-11); of a cancel, what stayed.
+  what the engine said (RF-11) and, when it did not converge, the load
+  factor it reached (spec 007, D2); of a cancel, what stayed.
 
 Every text of the window is said through ``tr()``; the engine's own words
 in a failure are quoted as they are.
@@ -84,6 +89,10 @@ class ComputeWindow(QDialog):
         self._logged_done: dict[str, int] = {}
         self._started: dict[str, set] = {}
         self._progress: dict[str, dict] = {}
+        #: job -> how many of its iterations are in the log
+        self._seen: dict[str, int] = {}
+        #: the job whose log is shown, and how many of its lines
+        self._shown_log: tuple = (None, 0)
         #: job -> its final status, its summary text, whether its cancel killed it
         self._ended: dict[str, dict] = {}
         self._summary: dict[str, str] = {}
@@ -221,7 +230,8 @@ class ComputeWindow(QDialog):
         if job is None or job in self._ended or job in self._cancelling:
             return
         self._cancelling.add(job)
-        self._say(job, tr("Cancelling: the stage being solved ends, or the process is stopped."))
+        self._say(job, tr("Cancelling: the calculation stops at its next iteration, or its "
+                          "process is stopped."))
         ws = self.session.ws
 
         def stop():
@@ -269,31 +279,56 @@ class ComputeWindow(QDialog):
                 self._say(job, tr("Stage %s solved.") % self.stage_name(job, k))
         self._logged_done[job] = max(done, self._logged_done.get(job, 0))
 
+    def _begin(self, job: str, k: int, total: int) -> None:
+        """Log that stage ``k`` is being solved, once, after those before it."""
+        self._done_up_to(job, k)
+        if k not in self._started.setdefault(job, set()):
+            self._started[job].add(k)
+            self._say(job, tr("Stage %s of %d: solving...") % (self.stage_name(job, k), total))
+
+    def _iterations(self, job: str, prog: dict) -> None:
+        """Log the iterations heard since the last reading (spec 007, D10):
+        the progress carries the last ones (``recent``: stage, step,
+        iteration, residual) and how many were heard in all (``seen``).
+        Those that fell out between two readings are counted, not made up."""
+        seen = int(prog.get("seen", 0))
+        new = seen - self._seen.get(job, 0)
+        if new <= 0:
+            return
+        recent = prog.get("recent") or []
+        total = int(prog.get("total") or len(self._stages.get(job, ())))
+        if new > len(recent):
+            self._say(job, tr("(%d iterations between two readings are not in this log: the "
+                              "results keep them all.)") % (new - len(recent)))
+        for stage, step, iteration, residual in recent[-new:]:
+            self._begin(job, int(stage), total)
+            self._say(job, tr("    step %d, iteration %d: residual %.3e")
+                      % (step, iteration, residual))
+        self._seen[job] = seen
+
     def _heard(self, job: str, prog: dict) -> None:
         self._progress[job] = prog
         event, done = prog.get("event"), int(prog.get("done", 0))
+        self._iterations(job, prog)
         if event == calc.DONE:
             self._done_up_to(job, done, prog)
-        elif event == calc.STARTED:
-            self._done_up_to(job, done)
-            if done not in self._started.setdefault(job, set()):
-                self._started[job].add(done)
-                self._say(job, tr("Stage %s of %d: solving...") % (
-                    self.stage_name(job, done), int(prog.get("total", 0))))
+        elif event in (calc.STARTED, calc.ITERATION):
+            self._begin(job, done, int(prog.get("total", 0)))
 
     def _end(self, job: str, st: dict) -> None:
         self._ended[job] = st
         state, s = st["state"], st.get("summary") or {}
         if state == "done":
             written = int(s.get("stages", 0))
+            self._iterations(job, self._heard_in_all(job))
             self._done_up_to(job, written)
             text = self._summary_done(job, s)
         elif state == "cancelled":
             killed = self._killed.get(job)
             text = (tr("Cancelled: its process was stopped during a stage, and the results "
                        "before it stay as they were.") if killed else
-                    tr("Cancelled between two stages: the stages solved are written, and "
-                       "the results say they are cancelled.") if killed is False else
+                    tr("Cancelled: the stages solved before are written, and the results say "
+                       "they are cancelled.") if killed is False else
                     tr("Cancelled."))
         elif state == "failed":
             text = tr("The calculation failed: %s") % (st.get("error") or "")
@@ -306,6 +341,15 @@ class ComputeWindow(QDialog):
         self._say(job, text)
         self._cancelling.discard(job)
         self.job_ended.emit(job, state)
+
+    def _heard_in_all(self, job: str) -> dict:
+        """What a job that ended heard to its end (its result: the summary
+        and the last iterations), for those after the last reading."""
+        try:
+            got = self.session.ws.jobs.get(job).load_results()
+        except Exception:                       # noqa: BLE001 - a job with no result kept
+            return {}
+        return got if isinstance(got, dict) else {}
 
     def _summary_done(self, job: str, s: dict) -> str:
         status, written = s.get("status"), int(s.get("stages", 0))
@@ -320,13 +364,18 @@ class ComputeWindow(QDialog):
             engine = reason.split(": ", 1)[1] if reason.startswith("stage ") and ": " in reason \
                 else reason
             name = self.stage_name(job, int(stopped or 0))
+            # of a stage that did not converge: how far it got (spec 007, D2)
+            reached = "" if s.get("reached") is None else " " + tr(
+                "It reached %.4g of the stage's load; the smallest increment tried was %.4g "
+                "of it.") % (s["reached"], s.get("smallest") or 0.0)
             if written == 1:
                 return tr("Incomplete: stage %s could not be solved; the stage before it is "
-                          "written in %s. The engine says: %s") % (name, where, engine)
+                          "written in %s. The engine says: %s") % (name, where, engine) + reached
             return tr("Incomplete: stage %s could not be solved; the %d stages before it are "
-                      "written in %s. The engine says: %s") % (name, written, where, engine)
-        return tr("Cancelled between two stages: the stages solved are written, and the "
-                  "results say they are cancelled.")
+                      "written in %s. The engine says: %s") % (name, written, where,
+                                                               engine) + reached
+        return tr("Cancelled: the stages solved before are written, and the results say they "
+                  "are cancelled.")
 
     # ------------------------------------------------------------ showing
     def _fill_queue(self, jobs: list) -> None:
@@ -370,7 +419,7 @@ class ComputeWindow(QDialog):
             self.bar.setRange(0, 1)
             self.bar.setValue(0)
             self.step_label.setText("")
-            self.log.setPlainText("")
+            self._show_log(None)
             self.summary.setText("")
             return
         prog = self._progress.get(job, {})
@@ -382,7 +431,7 @@ class ComputeWindow(QDialog):
         self.bar.setValue(min(done, total))
         if going and job in self._cancelling:
             self.stage_label.setText(tr("Cancelling..."))
-        elif going and prog.get("event") == calc.STARTED:
+        elif going and prog.get("event") in (calc.STARTED, calc.ITERATION):
             self.stage_label.setText(tr("Stage %s of %d: solving...") % (
                 self.stage_name(job, done), total))
         elif going:
@@ -392,10 +441,36 @@ class ComputeWindow(QDialog):
         if prog.get("event") == calc.DONE and prog.get("solved"):
             self.step_label.setText(tr("Stage %s: %d steps, last iteration %d.") % (
                 self.stage_name(job, done - 1), prog.get("step", 0), prog.get("iteration", 0)))
+        elif going and prog.get("event") == calc.ITERATION:
+            self.step_label.setText(self.iteration_text(prog))
         else:
             self.step_label.setText("")
-        self.log.setPlainText("\n".join(self._log.get(job, [])))
+        self._show_log(job)
         self.summary.setText(self._summary.get(job, ""))
+
+    @staticmethod
+    def iteration_text(prog: dict) -> str:
+        """Where a stage being solved is (spec 007, D10): the step (of how
+        many it will try at least, when it plans them), the load factors of
+        the step, the iteration of how many allowed, the residual and the
+        cuts made."""
+        step = (tr("Step %d of %d") % (prog.get("increment", 0), prog["increments"])
+                if prog.get("increments") else tr("Step %d") % prog.get("increment", 0))
+        return tr("%s (load %.4g to %.4g of the stage's); iteration %d of %d; residual %.3e; "
+                  "cuts: %d") % (step, prog.get("load_from", 0.0), prog.get("load_to", 0.0),
+                                 prog.get("iteration", 0), prog.get("max_iterations", 0),
+                                 prog.get("residual", 0.0), prog.get("cuts", 0))
+
+    def _show_log(self, job: Optional[str]) -> None:
+        """The log of ``job`` in its box: only its new lines when it is the
+        one shown already (a calculation of many iterations has thousands)."""
+        lines = self._log.get(job, []) if job is not None else []
+        shown_job, shown = self._shown_log
+        if shown_job != job or shown > len(lines):
+            self.log.setPlainText("\n".join(lines))
+        elif shown < len(lines):
+            self.log.appendPlainText("\n".join(lines[shown:]))
+        self._shown_log = (job, len(lines))
 
     def log_text(self, job: Optional[str] = None) -> str:
         return "\n".join(self._log.get(job or self.followed, []))

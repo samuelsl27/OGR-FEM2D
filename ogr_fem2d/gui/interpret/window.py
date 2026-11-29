@@ -483,7 +483,9 @@ class InterpretWindow(QMainWindow):
 
     def decided_parts(self) -> list[tuple[str, list[tuple[str, str]]]]:
         """What decided what is drawn (RF-20, rule 12), by part: the
-        results (their state, who wrote them, the engine), the mesh (the
+        results (their state, who wrote them, the engine, how the stage
+        shown was solved and, of a stage that did not converge, how far it
+        got: spec 007, D11), the mesh (the
         bound B and what the mesher noted, the nodes the engine restrained
         on the axis), what decides the result as it was written with the
         results, and the drawing (its subdivision, its range, its bands)."""
@@ -495,6 +497,18 @@ class InterpretWindow(QMainWindow):
         if o.get("other_version"):
             results.append((tr("Written by"), o["other_version"]))
         results.append((tr("Engine"), str(o.get("engine", ""))))
+        k = self.stage_tabs.currentIndex()
+        if 0 <= k < len(self.stages) and self.stages[k].get("solved"):
+            results.append((tr("Solution of the stage"), said(info.solution(self.stages[k]))))
+        failed = o.get("failed")
+        if failed:
+            at = failed.get("stage")
+            stage = m.stages[at] if m is not None and at is not None and at < len(m.stages) \
+                else None
+            name = str((at or 0) + 1) + (f" ({stage.name or stage.id})" if stage is not None
+                                         else "")
+            results.append((tr("Stage %s: not converged") % name, said(info.not_converged(
+                failed["reached"], failed["smallest"], failed["increments"], failed["cuts"]))))
         mesh_section, deciding_now = info.decided(m)
         mesh = [(said(a), said(b)) for a, b in mesh_section.rows]
         # the values written with the results; each said in the reader's

@@ -162,6 +162,7 @@ class MainWindow(QMainWindow):
         self._mk("about", "About OGR FEM2D...", self.act_about, "about")
         self._mk("project_settings", "Project Settings...", self.act_project_settings,
                  "project_settings")
+        self._mk("solver_settings", "Calculation Settings...", self.act_solver_settings, None)
         self._mk("stage_insert", "Add Stage", self.act_stage_insert, None)
         self._mk("stage_rename", "Rename Stage...", self.act_stage_rename, None)
         self._mk("stage_delete", "Delete Stage", self.act_stage_delete, None)
@@ -269,7 +270,8 @@ class MainWindow(QMainWindow):
             disabled_reasons.gate(self._actions[key], has, tr("There is no model: File > New."))
         m = self.session.model
         self.analysis_label.setText(self.analysis_text())
-        for key in ("project_settings", "report", "stage_insert", "stage_rename", "field_stress",
+        for key in ("project_settings", "solver_settings", "report", "stage_insert",
+                    "stage_rename", "field_stress",
                     "mesh_setup", "mesh_discretize", "mesh_generate", "define_materials",
                     "assign", "restrain_x", "restrain_y", "restrain_xy", "release",
                     "impose", "default_restraint", "delete_condition", "add_distributed",
@@ -559,6 +561,17 @@ class MainWindow(QMainWindow):
     def act_project_settings(self) -> None:
         if self.session.model is not None:
             self.project_settings_dialog().exec()
+
+    def solver_settings_dialog(self):
+        """The dialog, connected: what it gives is one ``analysis_configure``
+        (spec 007, D9)."""
+        from .dialogs.solver_settings import SolverSettingsDialog
+        return SolverSettingsDialog(self.session.model, self._applying("analysis_configure"),
+                                    self)
+
+    def act_solver_settings(self) -> None:
+        if self.session.model is not None:
+            self.solver_settings_dialog().exec()
 
     def field_stress_dialog(self):
         """The dialog, connected: what it gives is one ``field_set``."""

@@ -191,3 +191,99 @@ revés. En el trabajo: todas las iteraciones escritas; todas guardadas; el archi
 en cada iteración; el resumen sin el factor alcanzado. En el informe y la operación: el suelo de
 redondeo sin decir; la fase no convergida sin decir (en los dos); un archivo anterior diciendo
 incrementos que no tiene.
+
+## T14 — La interfaz: los ajustes del cálculo y la ventana de cálculo por iteración (2026-11-29)
+
+**Análisis → Ajustes del cálculo** (`gui/dialogs/solver_settings.py`), justo después de los ajustes
+del proyecto. Dos bloques:
+
+- **Convergencia**: la tolerancia (sin unidad, y el diálogo dice de qué es cociente), las
+  iteraciones permitidas en un incremento y la búsqueda lineal.
+- **Escalones de una fase**: escalones iguales, factores de carga o tamaño automático, y solo se
+  puede escribir en la manera elegida; debajo, las particiones permitidas.
+
+Lo que muestra sale del modelo, y lo que da es una sola `analysis_configure` con lo que cambió: un
+paso de deshacer. Un rechazo (lo que no es un número, la coma incluida; lo que el modelo no admite)
+se dice en el diálogo, que sigue abierto.
+
+- **Sin valor por defecto donde no lo hay** (guía, §10): los cuatro números del tamaño automático y
+  los factores de carga empiezan vacíos, «(por dar)», y aplicar sin ellos se rechaza diciendo qué
+  falta. El estudio de la T7 no dio valores para el tamaño automático: sin mínimo no termina.
+- **Los valores por defecto del programa, a la vista**, leídos de `model.SolverSettings` y no
+  escritos aparte, con un botón que los escribe en el diálogo (Aplicar los pone en el modelo).
+- **La nota de que en elástico no cambian el resultado**, y que cada fase se resuelve con un
+  escalón, siempre visible: hoy todo modelo es elástico.
+
+**La ventana de cálculo** dice, mientras una fase se resuelve, «Escalón 7 de 22 (carga de 0.3 a
+0.325 de la de la fase); iteración 3 de 50; residuo 1.000e-06; particiones: 1». Sin «de 22» cuando
+el tamaño es automático, que no prevé ninguno.
+
+**El registro, por iteración.** La ventana lee el progreso cada 0.1 s, no lo oye, así que escribe
+las iteraciones que el progreso trae (las últimas 200) sin repetir ninguna:
+
+- las que cayeron entre dos lecturas porque hubo más de 200 se cuentan en una línea, no se
+  inventan; el `.h5` las guarda todas;
+- al terminar, las que quedaron después de la última lectura salen del resultado del trabajo. Un
+  cálculo elástico termina antes de la primera lectura y aun así tiene su registro entero;
+- el cuadro del registro ya no se reescribe entero en cada lectura: se añaden las líneas nuevas.
+  Con 60 000 iteraciones leídas en 300 lecturas, ninguna lectura pasa de 0.25 s.
+
+**Cancelar** para el cálculo en su próxima iteración (T13). Los textos lo dicen: «Cancelando: el
+cálculo se para en su próxima iteración, o se para su proceso», y «Cancelado: las fases resueltas
+antes están escritas» en lugar de «Cancelado entre dos fases».
+
+**Una fase que no converge** se dice en el resumen con hasta dónde llegó: «Llegó a 0.4906 de la
+carga de la fase; el incremento más pequeño probado fue 0.003125 de ella».
+
+**La interpretación** dice, junto al campo, cómo se resolvió la fase que se ve (incrementos,
+partidos, máximo de iteraciones, tolerancia) y, si el cálculo se paró en una fase que no convergió,
+hasta dónde llegó (D11).
+
+**La ayuda** del programa: la página «Calcular» dice lo de la ventana y lo de cancelar como son
+ahora, y gana un párrafo con los ajustes del cálculo.
+
+**El test**, `tests/test_gui_solver_v0017.py`, 12 tests. `test_gui_compute_v0015` se adaptó en el
+texto de la cancelación.
+
+**No comprobado en la ventana: cancelar en mitad de una fase larga.** Un modelo elástico resuelve
+cada fase en milisegundos, y el proceso del cálculo no se puede hacer plástico desde un test. Está
+comprobado una capa más abajo (`calculate` y el trabajo, T13, con una fase plástica de verdad); en
+la ventana, el camino es el mismo que el de cancelar entre fases, que sí se prueba.
+
+**Lista por componente** (guía de interfaz):
+
+- *Acción.* En el menú Análisis; con `tr()` y su traducción; deshabilitada sin modelo, con su
+  porqué. Sin atajo: no es frecuente. Sin icono: Slip2D no tiene una acción igual (sus ajustes del
+  análisis son una página de los ajustes del proyecto).
+- *Diálogo.* Título que dice qué se edita; dos bloques con título; los valores salen del modelo;
+  los que mueven el número, señalados en la primera línea y en la nota; el botón principal dice
+  «Aplicar»; Esc cierra sin aplicar; el foco sigue la lectura; probado sin `exec()`.
+  - La tolerancia no lleva unidad porque no la tiene, y el diálogo lo dice.
+  - La validación es al aplicar, no al escribir, como en los demás diálogos del programa.
+  - «Toda opción tiene su test que mueve el número»: en la ventana ningún ajuste lo mueve, porque
+    el modelo es elástico. El test comprueba que cada campo llega al modelo; que el modelo llega al
+    motor y que el motor mueve el número está en la T11 y en la T7.
+- *Proceso largo.* Progreso con lo que se hace (fase, escalón, iteración, residuo); Cancelar que
+  para de verdad; la ventana no se congela (medido); un final con su resumen; el fallo nombra la
+  fase y dice hasta dónde llegó.
+- *Resultado.* Los ajustes que decidieron el resultado, a la vista en la interpretación y en el
+  informe (T11); cómo se resolvió cada fase, también.
+- *Mensaje.* Cada rechazo dice qué falta y cómo se escribe («como 1e-7», «como 0.25 0.5 1»).
+- *Lienzo.* No aplica: no se toca.
+
+Mutaciones, 26 de 26 cazadas, una de ellas después de reforzar el test. En el diálogo: sin dar
+las particiones; sin dar los escalones iguales; los factores sin el último; el tamaño automático
+dado vacío; los factores dados vacíos; el botón de los valores por defecto escribiendo los del
+modelo; los valores por defecto a la vista escritos aparte; los factores siempre editables; el
+diálogo cerrándose con un rechazo; la tolerancia leída siempre de lo escrito, con la coma admitida.
+En la ventana principal: la acción fuera del menú; apuntada a otra operación; el diálogo aplicando
+por otra operación; la acción ofrecida sin modelo. En la ventana de cálculo: cada lectura
+registrando todo lo que trae; sin recordar cuántas iteraciones registró; sin decir las que se
+cayeron; el final sin leer las que faltaban; las particiones sin decir; «de cuántos» dicho siempre;
+la fase sin decir mientras llegan iteraciones; el resumen sin decir hasta dónde llegó. En la
+interpretación: sin decir cómo se resolvió la fase; diciéndolo de una fase no resuelta; sin decir
+la fase que no convergió.
+
+**La que sobrevivía**: el cuadro del registro reescrito entero en cada lectura. Con 60 000 líneas
+seguía por debajo de 0.25 s por lectura (la corrida tardaba el triple), así que el test de «no se
+para» no la veía. Ahora el test cuenta cuántas veces se escribe el cuadro entero: una.

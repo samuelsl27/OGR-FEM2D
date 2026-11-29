@@ -35,6 +35,59 @@ ES = {
     "Date": "Fecha",
     "Notes": "Notas",
     "Apply": "Aplicar",
+    # the calculation settings (spec 007, T14)
+    "Calculation Settings...": "Ajustes del cálculo...",
+    "Calculation Settings": "Ajustes del cálculo",
+    "How every stage of the model is solved. These settings change the result once a material "
+    "yields, and go with it.":
+        "Cómo se resuelve cada fase del modelo. Estos ajustes cambian el resultado en cuanto un "
+        "material plastifica, y van con él.",
+    "Convergence": "Convergencia",
+    "Tolerance": "Tolerancia",
+    "The unbalanced force over the load of the stage (no unit).":
+        "La fuerza desequilibrada entre la carga de la fase (sin unidad).",
+    "Iterations allowed in one increment": "Iteraciones permitidas en un incremento",
+    "Line search (Crisfield 1991)": "Búsqueda lineal (Crisfield 1991)",
+    "Steps of a stage": "Escalones de una fase",
+    "Equal steps": "Escalones iguales",
+    "Load factors": "Factores de carga",
+    "Increasing, between 0 and 1, the last one 1, with spaces between them: 0.25 0.5 1":
+        "Crecientes, entre 0 y 1, el último 1, separados por espacios: 0.25 0.5 1",
+    "Automatic size (Crisfield 1991)": "Tamaño automático (Crisfield 1991)",
+    "Iterations desired in an increment": "Iteraciones deseadas en un incremento",
+    "First increment": "Primer incremento",
+    "Largest increment": "Mayor incremento",
+    "Smallest increment": "Menor incremento",
+    "The increments, as fractions of the load of the stage. Each one is sized by the "
+    "iterations the one before took.":
+        "Los incrementos, como fracciones de la carga de la fase. El tamaño de cada uno sale "
+        "de las iteraciones que tomó el anterior.",
+    "Cuts allowed in a stage": "Particiones permitidas en una fase",
+    "An increment that does not converge is cut in two, this many times at most in the whole "
+    "stage.":
+        "Un incremento que no converge se parte en dos, como mucho este número de veces en "
+        "toda la fase.",
+    "In a model whose materials are all elastic, every stage is solved in one step and none "
+    "of these settings changes the result.":
+        "En un modelo con todos los materiales elásticos, cada fase se resuelve con un escalón "
+        "y ninguno de estos ajustes cambia el resultado.",
+    "Defaults of the program: tolerance %s, %d iterations, %d equal steps, %d cuts, line "
+    "search %s.":
+        "Valores por defecto del programa: tolerancia %s, %d iteraciones, %d escalones iguales, "
+        "%d particiones, búsqueda lineal %s.",
+    "on": "activada",
+    "off": "desactivada",
+    "Restore Defaults": "Restaurar los valores por defecto",
+    "Writes the defaults of the program in the dialog; Apply puts them in the model.":
+        "Escribe en el diálogo los valores por defecto del programa; Aplicar los pone en el "
+        "modelo.",
+    "The tolerance must be a number, as 1e-7.": "La tolerancia tiene que ser un número, como 1e-7.",
+    "The load factors must be numbers with spaces between them, as 0.25 0.5 1.":
+        "Los factores de carga tienen que ser números separados por espacios, como 0.25 0.5 1.",
+    "The load factors are still to be given.": "Faltan por dar los factores de carga.",
+    "The automatic size needs its desired iterations and its first and largest increments.":
+        "El tamaño automático necesita sus iteraciones deseadas y sus incrementos primero y "
+        "mayor.",
     # the field stress
     "Field Stress...": "Tensión de campo...",
     "Field Stress": "Tensión de campo",
@@ -268,7 +321,8 @@ ES = {
     "A condition is not well given: Displacements.":
         "Una condición está mal dada: Desplazamientos.",
     "A load is not well given: Loading.": "Una carga está mal dada: Cargas.",
-    "A calculation setting is not well given.": "Un ajuste del cálculo está mal dado.",
+    "A calculation setting is not well given: Analysis > Calculation Settings.":
+        "Un ajuste del cálculo está mal dado: Análisis > Ajustes del cálculo.",
     "The mesh is not well formed: Mesh > Discretize and Mesh.":
         "La malla está mal formada: Malla > Discretizar y mallar.",
     "An arc is not well given: its centre must make an arc of its segment.":
@@ -322,8 +376,8 @@ ES = {
     "Cancel the Calculation": "Cancelar el cálculo",
     "Closes this window; a calculation goes on: Window > Calculation shows it again.":
         "Cierra esta ventana; el cálculo sigue: Ventana > Cálculo la vuelve a mostrar.",
-    "Cancelling: the stage being solved ends, or the process is stopped.":
-        "Cancelando: termina la fase que se está resolviendo, o se para el proceso.",
+    "Cancelling: the calculation stops at its next iteration, or its process is stopped.":
+        "Cancelando: el cálculo se para en su próxima iteración, o se para su proceso.",
     "Calculation started (%d stages).": "Cálculo empezado (%d fases).",
     "Calculation started (1 stage).": "Cálculo empezado (1 fase).",
     "Complete: the %d stages are solved, written in %s.":
@@ -344,10 +398,23 @@ ES = {
     "they were.":
         "Cancelado: su proceso se paró durante una fase, y los resultados de antes quedan como "
         "estaban.",
-    "Cancelled between two stages: the stages solved are written, and the results say they "
-    "are cancelled.":
-        "Cancelado entre dos fases: las fases resueltas están escritas, y los resultados dicen "
-        "que están cancelados.",
+    "Cancelled: the stages solved before are written, and the results say they are "
+    "cancelled.":
+        "Cancelado: las fases resueltas antes están escritas, y los resultados dicen que están "
+        "cancelados.",
+    # the progress by iteration and the stage that did not converge (spec 007, T14)
+    "Step %d of %d": "Escalón %d de %d",
+    "Step %d": "Escalón %d",
+    "%s (load %.4g to %.4g of the stage's); iteration %d of %d; residual %.3e; cuts: %d":
+        "%s (carga de %.4g a %.4g de la de la fase); iteración %d de %d; residuo %.3e; "
+        "particiones: %d",
+    "    step %d, iteration %d: residual %.3e": "    escalón %d, iteración %d: residuo %.3e",
+    "(%d iterations between two readings are not in this log: the results keep them all.)":
+        "(%d iteraciones entre dos lecturas no están en este registro: los resultados las "
+        "guardan todas.)",
+    "It reached %.4g of the stage's load; the smallest increment tried was %.4g of it.":
+        "Llegó a %.4g de la carga de la fase; el incremento más pequeño probado fue %.4g de "
+        "ella.",
     "Stage %s: %d steps, last iteration %d.": "Fase %s: %d escalones, última iteración %d.",
     "Stage %s solved.": "Fase %s resuelta.",
     "Stage %s solved: %d steps, last iteration %d.":
@@ -444,6 +511,8 @@ ES = {
     "Text": "Texto",
     "What decided it": "Lo que lo decidió",
     "The results": "Los resultados",
+    "Solution of the stage": "Resolución de la fase",
+    "Stage %s: not converged": "Fase %s: no convergida",
     "The mesh": "La malla",
     "What decides the result": "Lo que decide el resultado",
     "The drawing": "El dibujo",

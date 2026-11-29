@@ -216,12 +216,18 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   corregir**: una fase que no cambia nada después de una fase plástica se resuelve sobre el
   desequilibrio que dejó la anterior, con todos sus incrementos «por el suelo de redondeo»; hoy no
   le pasa a ningún modelo, y es para la 008 (changelog).)
-- [ ] T14. La interfaz: Análisis → Ajustes del cálculo; la ventana de cálculo con escalón, iteración
+- [x] T14. La interfaz: Análisis → Ajustes del cálculo; la ventana de cálculo con escalón, iteración
   y residuo, el registro por iteración y Cancelar dentro de la fase.
 
   *Hecho cuando:* pasan los censos (todo texto por `tr()` y traducido; toda acción en un menú); el
   diálogo lee del modelo y aplica por su operación; la ventana no se para más de 0.25 s con el
   progreso por iteración.
+  (Hecho el 2026-11-29: el diálogo, con los valores por defecto del programa a la vista y sin
+  valor por defecto para el tamaño automático ni para los factores; la ventana dice escalón,
+  iteración, residuo y particiones, y registra cada iteración una vez; la interpretación dice cómo
+  se resolvió la fase que se ve; la ayuda, al día. `tests/test_gui_solver_v0017.py`, 12 tests.
+  Cancelar en mitad de una fase larga no se prueba en la ventana (el modelo es elástico): está en
+  la T13, una capa más abajo. La lista por componente, en el changelog.)
 - [ ] T15. **El cierre de la spec**: el barrido de las reglas 7 y 12 sobre lo nuevo; los casos 001 a
   008; `CHANGELOG_v0.0.17.md`; la hoja de ruta al día.
 
