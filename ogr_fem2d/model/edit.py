@@ -21,7 +21,8 @@ The boundaries and their vertices (T2):
 The rest (T5): ``add_material``, ``set_material``, ``delete_material``;
 ``set_field``; ``add_condition``, ``set_condition``, ``delete_condition``,
 ``set_default_restraint``; ``add_distributed_load``, ``add_point_load``,
-``set_load``, ``delete_load``; ``set_mesh_settings``; ``set_analysis``,
+``set_load``, ``delete_load``; ``set_mesh_settings``; ``set_solver`` (spec
+007, D9); ``set_analysis``,
 ``set_units``, ``set_summary``; and the free ids of what is new. The stages
 and the assignments are ``stages``'s. These are refused when they add a
 problem to the model (``model.refuse_new_problems``), not because the model
@@ -624,6 +625,31 @@ def set_mesh_settings(m: md.Model, **changes) -> md.Model:
     if found:
         raise md.ModelError(found)
     return replace(m, mesh_settings=st)
+
+
+# ----------------------------------------------------- solver settings
+#: the three ways of stepping a stage (spec 007, D3)
+STEPPING = ("steps", "factors", "automatic")
+
+
+def set_solver(m: md.Model, **changes) -> md.Model:
+    """The settings of the solution (spec 007, D9), checked with the
+    engine's rules. A stage is stepped in one of three ways, and the one
+    given is the one taken: ``steps`` (that many equal ones), ``factors``
+    (the load factors) or ``automatic`` (desired iterations, first, largest
+    and smallest increment). Giving one clears the other two; two at once
+    are refused."""
+    given = [k for k in STEPPING if changes.get(k) is not None]
+    if len(given) > 1:
+        _fail("argument", "solver settings",
+              f"{' and '.join(given)} are different ways of stepping a stage: give one")
+    for name in ("factors", "automatic"):
+        if isinstance(changes.get(name), list):
+            changes[name] = tuple(changes[name])
+        if given and name != given[0]:
+            changes[name] = None
+    sv = _changed(m.solver, changes, "solver settings", _fields(md.SolverSettings))
+    return md.refuse_new_problems(m, replace(m, solver=sv))
 
 
 # ------------------------------------------------------------ the project

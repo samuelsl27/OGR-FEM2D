@@ -178,16 +178,29 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
 
 ## Parte B — v0.0.17: el modelo, las operaciones y la interfaz
 
-- [ ] T11. **v0.0.17**, los ajustes del cálculo en el modelo (D9): `SolverSettings`, el archivo
+- [x] T11. **v0.0.17**, los ajustes del cálculo en el modelo (D9): `SolverSettings`, el archivo
   versión 2 (que lee la 1), la edición pura, la traducción y `deciding_values` desde el modelo.
 
   *Hecho cuando:* un archivo de la v0.0.15 se abre con los valores por defecto; la huella cambia con
   cada ajuste; cada ajuste llega al `Stage` del motor; deshacer lo devuelve.
-- [ ] T12. La operación de los ajustes (con el nombre de Slip2D si hace lo mismo), en la línea de
+  (Hecho el 2026-11-29, en un commit con la T12: el censo de las operaciones pide la de cada edición.
+  `SolverSettings` lleva además el tamaño automático y la búsqueda lineal. **Decisión tomada al
+  programar, por confirmar**: en un modelo con todos los materiales elásticos cada fase se resuelve
+  con un escalón diga lo que diga el modelo (la decisión de la T7 llevada a los ajustes nuevos): los
+  escalones se guardan y cambian la huella, pero no llegan al motor mientras el modelo sea elástico,
+  y con el resultado va el 1. Con una ley plástica llegan los siete (probado en la función; el
+  modelo plástico es de la 008). La huella incluye los ajustes: los resultados de una versión
+  anterior quedan obsoletos. `tests/test_solver_model_v0017.py`, 19 tests con los de la T12; 18
+  mutaciones, 18 cazadas.)
+- [x] T12. La operación de los ajustes (con el nombre de Slip2D si hace lo mismo), en la línea de
   órdenes y en el servidor MCP; el catálogo al día.
 
   *Hecho cuando:* un argumento desconocido o inválido da su error con su nombre; las herramientas
   siguen siendo exactamente el catálogo.
+  (Hecho el 2026-11-29: `analysis_configure`, el nombre de la de OGR Slip2D que configura su
+  análisis en una llamada tipada. Sin argumentos devuelve los ajustes; devuelve también lo que irá
+  con el resultado. El catálogo, regenerado; la línea de órdenes y el servidor MCP la toman del
+  registro.)
 - [ ] T13. El `.h5` con los incrementos (D11), el progreso por iteración y la cancelación dentro de
   la fase en `calculate` y en el trabajo (D10), y el informe (H2).
 

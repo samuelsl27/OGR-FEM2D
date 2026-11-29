@@ -66,6 +66,8 @@ _ENTRIES = [
     _spec("fem.mesh.model_changed", "Model {model} changed while it was being meshed."),
     _spec("fem.mesh.model_changed.hint", "Mesh it again (mesh_generate)."),
     _spec("fem.windows.shape", "windows[{index}] must be {{\"polygon\": [[x, y], ...], \"size\": h}}."),
+    _spec("fem.solver.automatic", "automatic must be {{\"desired_iterations\", \"first\", "
+                                  "\"largest\", \"smallest\"}}."),
     _spec("fem.run.no_file", "Model {model} has no file: the results are written beside it."),
     _spec("fem.run.no_file.hint", "Save it first (project_save)."),
     _spec("fem.run.unsaved", "Model {model} has changes that are not in its file."),
@@ -107,6 +109,7 @@ _ENTRIES = [
     _spec("fem.step.mesh_settings", "Mesh settings"),
     _spec("fem.step.mesh_generate", "Mesh"),
     _spec("fem.step.mesh_reset", "Remove mesh"),
+    _spec("fem.step.analysis_configure", "Calculation settings"),
 ]
 
 #: Every message of the operations of this program, by code.

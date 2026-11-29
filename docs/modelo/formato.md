@@ -92,6 +92,29 @@ donde no se dice otra cosa. Cómo se llevan a los nudos, en «La traducción».
 (el mapa segmento → nudos y lados del mallador), `notes`, `warnings` y `source`, la huella de la
 entrada del mallador de la que salió.
 
+### Ajustes del cálculo (`SolverSettings`)
+
+Cómo se resuelve cada fase (spec 007, D9): un bloque por modelo, el mismo para todas sus fases. Los
+valores por defecto son los del motor (`engine.model.Stage`), fijados por el estudio de la spec 007
+(`docs/motor/convergencia.md`).
+
+| Campo | Qué es | Por defecto |
+|---|---|---|
+| `tolerance` | la norma de la fuerza desequilibrada entre la de la carga de la fase | 1e-7 |
+| `max_iterations` | las iteraciones de un incremento | 50 |
+| `max_cuts` | cuántas veces se parte en dos un incremento que falla, en toda la fase | 4 |
+| `steps` | el número de escalones iguales | 20 |
+| `factors` | la lista de factores de carga, creciente y terminada en 1 (de Souza Neto et al. 2008, §5.4.1), o `None` | `None` |
+| `automatic` | (iteraciones deseadas, primer incremento, el mayor, el menor): el tamaño automático de Crisfield (1991), ec. (9.40), o `None` | `None` |
+| `line_search` | la búsqueda lineal de Crisfield (1991), §9.2, con los valores de sus ejemplos | `True` |
+
+Una fase se reparte de una de tres maneras: `factors` si se da, `automatic` si se da, y si no,
+`steps` escalones iguales. `edit.set_solver` toma la que se le da y quita las otras dos.
+
+**En un modelo con todos los materiales elásticos cada fase se resuelve con un escalón**, diga lo que
+diga el modelo (spec 007, T7): en elasticidad los escalones no mueven el número. Lo que va con el
+resultado es lo que recibió el motor.
+
 ## El archivo `.ogrfem2d`
 
 JSON en UTF-8, con estas secciones en este orden (`ogr_file.to_dict`). Todas las claves se escriben
@@ -99,7 +122,7 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `1`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `2`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
@@ -111,8 +134,14 @@ siempre (`null` cuando no hay nada).
 | `default_restraint` | `x`, `y`, `xy` o `free` |
 | `conditions` | `kind`, `name`, `span` (`{boundary, start, end}` o `null`), `vertex`, `active` (`{id: bool}`, o `null` en un impuesto), `ux`, `uy`, `factors` (`{id: número o null}`, o `null` en una restricción) |
 | `loads` | `{"type": "distributed", name, span, start_value, end_value, orientation, angle, factors}` o `{"type": "point", name, vertex, magnitude, orientation, angle, factors}` |
+| `solver` | `tolerance`, `max_iterations`, `max_cuts`, `steps`, `factors` (lista o `null`), `automatic` (`{desired_iterations, first, largest, smallest}` o `null`), `line_search` |
 | `mesh_settings` | `kind`, `nodes_per_element`, `quality_bound`, `boundary_nodes`, `max_size`, `size`, `elements`, `windows` (`[{polygon, size}]`) |
 | `mesh` | `null`, o `source`, `nodes`, `elements`, `element_region`, `boundaries` (`[{name, nodes, sides, mids}]`), `warnings`, `notes` |
+
+**Versiones.** La 2 (v0.0.17, spec 007, D9) añade `solver`, escrito siempre con sus valores. Un
+archivo de la versión 1 no tiene esa clave: se lee con los valores por defecto del programa que lo
+lee y se guarda como 2. La huella del modelo incluye los ajustes, así que los resultados calculados
+con un programa anterior quedan obsoletos.
 
 **Escritura** determinista: un objeto con una clave por línea, una lista de números en una línea y
 una lista de esas listas una por línea (vértices, nudos y elementos: el archivo se puede comparar con
@@ -160,7 +189,8 @@ depende de los materiales (D3).
   asignación de su región. La tensión inicial y el peso propio, según el modo de carga inicial (D11);
   si ningún punto empieza con tensión, el motor recibe `None`.
 - Por fase: los elementos activos (los de las regiones no excavadas), las condiciones y las cargas.
-  Los ajustes del solver son los del motor (D9).
+  Los ajustes del cálculo, los del modelo (`translate.stage_settings`; spec 007, D9), con un
+  escalón si todos los materiales son elásticos.
 
 **Condiciones a nudos** (`conditions.py`, D16):
 
@@ -183,9 +213,10 @@ componentes globales en cada esquina. Una carga puntual da un `NodalLoad` en el 
 
 La lista de cada valor que decide el resultado y no se dibujó (regla 12): las unidades (y que el
 sistema mostrado no cambia los valores), el tipo de análisis, la condición por defecto del externo, la
-carga inicial de cada material, cada ajuste de la malla, los ajustes del solver que la traducción toma
-del motor (D9) y, en axisimetría con cargas puntuales, que son las del anillo entero. Los resultados
-(spec 005) la llevarán con ellos.
+carga inicial de cada material, cada ajuste de la malla, los ajustes del cálculo que la traducción da
+al motor (los escalones, la tolerancia, las iteraciones, las particiones y la búsqueda lineal, cada uno
+con si es el valor por defecto del programa o lo dio el usuario; spec 007, D9) y, en axisimetría con
+cargas puntuales, que son las del anillo entero. Los resultados (spec 005) la llevan con ellos.
 
 ## Huellas (`fingerprint.py`)
 
@@ -228,6 +259,7 @@ SHA-256 de un JSON canónico (claves ordenadas, separadores fijos, ASCII, sin Na
 | `default_restraint`, `condition` | condición por defecto desconocida; condición sin sitio o con dos, en un tramo o vértice que no existe, con banderas o factores que no le corresponden (regla 7) | `model` |
 | `load` | tramo o vértice que no existe, orientación desconocida (o normal en una puntual), ángulo que no hace nada (regla 7), factores que no son uno por fase | `model` |
 | `mesh` | una malla guardada mal formada | `model` |
+| `solver` | escalones < 1, iteraciones < 1, particiones < 0, tolerancia ≤ 0; factores que no crecen, fuera de (0, 1] o que no terminan en 1; un tamaño automático fuera de sus límites; los factores y el tamaño automático a la vez | `model` |
 | `arc`, `segment_conflict`, `crossing`, `dangling`, `outside_external`, `region_unassigned`, `region_twice`, `assignment_outside` | arco que no es arco; el mismo lado con atributos distintos; contornos que se cortan fuera de un vértice compartido; extremo suelto; contornos fuera del externo; región sin asignación o con dos; asignación fuera de toda región | `regions` |
 | `material_change` | cambiar el material de una región entre fases (RF-4) | `stages` |
 | `mesh`, `mesh_stale`, `material_incomplete`, `condition_conflict`, `condition_inactive`, `load_not_on_boundary` | sin malla; malla de otro modelo (RF-11); material sin E o ν (D16); dos impuestos distintos en un grado de libertad; impuesto en un nudo sin elementos activos; carga sobre un lado sin un único elemento activo (RF-10) | `translate`, `conditions`, `loads` |

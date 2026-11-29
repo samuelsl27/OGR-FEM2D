@@ -268,6 +268,7 @@ ES = {
     "A condition is not well given: Displacements.":
         "Una condición está mal dada: Desplazamientos.",
     "A load is not well given: Loading.": "Una carga está mal dada: Cargas.",
+    "A calculation setting is not well given.": "Un ajuste del cálculo está mal dado.",
     "The mesh is not well formed: Mesh > Discretize and Mesh.":
         "La malla está mal formada: Malla > Discretizar y mallar.",
     "An arc is not well given: its centre must make an arc of its segment.":
@@ -295,6 +296,8 @@ ES = {
     "point %s": "el punto %s",
     "the model": "el modelo",
     "the mesh settings": "los ajustes de la malla",
+    "the calculation settings": "los ajustes del cálculo",
+    "the calculation settings, %s": "los ajustes del cálculo, %s",
     "the field stress": "la tensión de campo",
     "the mesh": "la malla",
     # meshing in a child process

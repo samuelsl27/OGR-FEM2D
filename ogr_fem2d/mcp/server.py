@@ -58,6 +58,8 @@ default) -> material_assign at a point of each region -> field_set ->
 condition_set, load_set -> mesh_settings (a graded mesh needs boundary_nodes)
 -> mesh_generate -> project_save -> analysis_run (wait seconds, or job_get) ->
 results_open -> results_query / results_summary / results_report.
+analysis_configure changes how every stage is solved (tolerance, iterations, steps,
+cuts); in a model whose materials are all elastic the steps change nothing.
 project_validate says why a model cannot be calculated. Every edit is one step
 of project_history. Results that are not valid (stale, incomplete) are read only
 with allow_invalid=true, and then every answer says their state."""

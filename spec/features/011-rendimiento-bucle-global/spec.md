@@ -8,7 +8,8 @@
 > **Ampliada el 2026-11-29, por decisión de la propietaria**, al cerrar la T9 de la spec 007: además
 > del rendimiento, esta spec lleva **la robustez del bucle con flujo no asociado** (ψ < φ), que la
 > 007 dejó como hallazgo aceptado (su RF-8). Lo añadido va marcado «(ampliación)» y sigue siendo
-> alcance, sin decisiones.
+> alcance, sin decisiones. **La propietaria dio por buena la ampliación el 2026-11-29**; la spec
+> sigue sin abrir, con sus dudas por decidir.
 
 ## Antes de abrirla: reevaluar esta spec
 

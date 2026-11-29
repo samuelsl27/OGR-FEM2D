@@ -49,6 +49,7 @@ EDITS = {
     "delete_condition": "condition_delete", "set_default_restraint": "condition_default",
     "add_distributed_load": "load_set", "add_point_load": "load_set", "set_load": "load_set",
     "delete_load": "load_delete", "set_mesh_settings": "mesh_settings",
+    "set_solver": "analysis_configure",
     "set_analysis": "project_settings", "set_units": "project_settings",
     "set_summary": "project_settings",
     "next_id": "boundary_add", "next_material_id": "material_set", "next_stage_id": "stage_add",

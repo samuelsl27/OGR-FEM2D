@@ -37,6 +37,7 @@ from ogr_fem2d.engine import initial_stress as ini
 from ogr_fem2d.engine import model as em
 from ogr_fem2d.engine.reference.elastic import Elastic
 from ogr_fem2d.mesh import mesher
+from ogr_fem2d.model import model as md
 from ogr_fem2d.model import ogr_file, translate
 
 C005 = "005-kirsch-malla-general"
@@ -102,14 +103,31 @@ class TestTheFiles:
         """The same bytes but the line of ``written_by``: the files were written
         by the version of their spec, and a later version writes its own name
         (found when v0.0.10 raised the pin: the content is the identity, not
-        who wrote it, D12)."""
+        who wrote it, D12).
+
+        Since the v0.0.17 the file is of version 2 (spec 007, D9), and the
+        files of the cases are of version 1, as the v0.0.15 wrote them: read
+        and written again they are the same but for what the version 2 adds,
+        its number and the settings of the solution, at their defaults."""
         def body(text):
             return [line for line in text.splitlines() if not line.startswith('  "written_by": ')]
 
+        def as_version_1(lines):
+            """The lines of a file of version 2 without what the version 2 adds."""
+            start = lines.index('  "solver": {')
+            end = lines.index("  },", start)
+            return [line.replace('"format_version": 2', '"format_version": 1')
+                    for line in lines[:start] + lines[end + 1:]]
+
         for name in (C005, C006, C007):
             written = cm.path(name).read_bytes().decode("utf-8")
-            again = ogr_file.dumps(_opened(name))
-            assert body(again) == body(written), name
+            m = _opened(name)
+            again = body(ogr_file.dumps(m))
+            if '  "format_version": 1,' in written.splitlines():
+                assert m.solver == md.SolverSettings(), name
+                assert again != body(written) and '  "format_version": 2,' in again, name
+                again = as_version_1(again)
+            assert again == body(written), name
             assert sum(line.startswith('  "written_by": "OGR FEM2D ') for line in written.splitlines()) == 1
 
     def test_built_again_the_same_model(self):

@@ -71,7 +71,7 @@ class TestTheShape:
     def test_the_sections_in_their_order(self):
         d = json.loads(ogr_file.dumps(MODELS["rich"]))
         assert tuple(d) == ogr_file._TOP
-        assert d["format"] == "ogr-fem2d" and d["format_version"] == 1
+        assert d["format"] == "ogr-fem2d" and d["format_version"] == 2      # spec 007, D9
         assert d["written_by"].startswith("OGR FEM2D ")
         assert d["conditions"][-1]["active"] is None and d["conditions"][0]["factors"] is None
         assert d["assignments"][0]["excavated"] == {"1": False, "2": False}
@@ -105,7 +105,7 @@ class TestNothingDroppedInSilence:
             raise AssertionError(f"{rule} at {where} was read")
 
     def test_a_later_version(self):
-        self._refused(_broken(lambda d: d.update(format_version=2)), "format_version", "file")
+        self._refused(_broken(lambda d: d.update(format_version=3)), "format_version", "file")
 
     def test_another_format(self):
         self._refused(_broken(lambda d: d.update(format="ogr")), "format", "file")

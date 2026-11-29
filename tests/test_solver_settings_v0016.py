@@ -243,5 +243,7 @@ class TestTheElasticModel:
 
     def test_a_plastic_law_takes_the_engine_s_default(self):
         plastic = MohrCoulomb(ft.E, ft.NU, ft.C, 0.0, 0.0)
-        assert translate.solver_steps([ELASTIC, plastic]) == m.Stage(active=()).steps == 20
-        assert translate.solver_steps([ELASTIC, ELASTIC]) == 1
+        default = translate.md.SolverSettings()
+        assert (translate.stage_settings(default, [ELASTIC, plastic])["steps"]
+                == m.Stage(active=()).steps == 20)
+        assert translate.stage_settings(default, [ELASTIC, ELASTIC])["steps"] == 1

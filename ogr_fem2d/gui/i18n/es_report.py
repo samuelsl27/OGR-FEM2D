@@ -164,8 +164,6 @@ ES = {
     "uniform mesh": "malla uniforme",
     "size bounds (spec 003, D9)": "límites de tamaño (spec 003, D9)",
     "solver: steps": "resolución: escalones",
-    "the engine's default (D9: in elasticity it does not move the number)":
-        "el defecto del motor (D9: en elasticidad no mueve el número)",
     "one: the model is elastic, and in elasticity the steps do not move the number "
     "(spec 007, T7)":
         "uno: el modelo es elástico, y en elasticidad los escalones no mueven el número "
@@ -173,7 +171,13 @@ ES = {
     "solver: tolerance": "resolución: tolerancia",
     "solver: max_iterations": "resolución: iteraciones máximas",
     "solver: max_cuts": "resolución: cortes máximos",
-    "the engine's default (D9)": "el defecto del motor (D9)",
+    "the program's default (spec 007, T7 study)":
+        "el defecto del programa (spec 007, estudio de la T7)",
+    "set by the user": "dado por el usuario",
+    "solver: steps mode": "resolución: modo de los escalones",
+    "solver: line search": "resolución: búsqueda lineal",
+    "Crisfield (1991), 9.2, with the values of his examples":
+        "Crisfield (1991), 9.2, con los valores de sus ejemplos",
     "point loads": "cargas puntuales",
     "the force of the whole ring": "la fuerza de todo el anillo",
     "the engine's convention in axisymmetry (spec 002, D2)":

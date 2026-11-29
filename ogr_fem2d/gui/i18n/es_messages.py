@@ -50,6 +50,8 @@ ES = {
     "{name} is both given and cleared.": "{name} se da y se borra a la vez.",
     'windows[{index}] must be {{"polygon": [[x, y], ...], "size": h}}.':
         'windows[{index}] tiene que ser {{"polygon": [[x, y], ...], "size": h}}.',
+    'automatic must be {{"desired_iterations", "first", "largest", "smallest"}}.':
+        'automatic tiene que ser {{"desired_iterations", "first", "largest", "smallest"}}.',
     "Model {model} has no file: the results are written beside it.":
         "El modelo {model} no tiene archivo: los resultados se escriben junto a él.",
     "Save it first (project_save).": "Guárdalo antes (project_save).",

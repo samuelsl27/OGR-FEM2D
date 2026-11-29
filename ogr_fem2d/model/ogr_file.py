@@ -8,7 +8,7 @@ JSON in UTF-8 with these sections, in this order: ``format`` ("ogr-fem2d"),
 ``format_version``, ``written_by``, ``summary``, ``units``, ``analysis``,
 ``boundaries``, ``materials``, ``stages``, ``assignments``,
 ``field_stress``, ``default_restraint``, ``conditions``, ``loads``,
-``mesh_settings``, ``mesh``. Everything that depends on the stage is written
+``solver``, ``mesh_settings``, ``mesh``. Everything that depends on the stage is written
 as an object keyed by the stage ids, so a file says which stage each value
 belongs to. Every key is always written (null when it has nothing).
 
@@ -23,6 +23,11 @@ cross, a region without its material) is written and read back, and
 (spec 004, modified by spec 006, T11: until then a file had to hold a
 model ready to calculate, and the engineer could not save the work of an
 afternoon until the model was finished).
+
+Versions: 2 (spec 007, D9) adds ``solver``, the settings of the solution,
+always written with their values; a file of version 1 has no such key and is
+read with the defaults (those of the program that reads it, which the
+results then carry), and written back as version 2.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -46,7 +51,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -117,6 +122,7 @@ def to_dict(m: md.Model) -> dict:
                         "factors": _stage_map(m, c.factors) if c.kind == md.DISPLACEMENT else None}
                        for c in m.conditions],
         "loads": [_load(m, ld) for ld in m.loads],
+        "solver": solver_dict(m.solver),
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -135,6 +141,19 @@ def to_dict(m: md.Model) -> dict:
         },
     }
     return out
+
+
+#: the four numbers of the automatic size, as the file names them
+AUTOMATIC = ("desired_iterations", "first", "largest", "smallest")
+
+
+def solver_dict(s: md.SolverSettings) -> dict:
+    """The settings of the solution as the file writes them."""
+    return {"tolerance": s.tolerance, "max_iterations": s.max_iterations,
+            "max_cuts": s.max_cuts, "steps": s.steps,
+            "factors": None if s.factors is None else list(s.factors),
+            "automatic": None if s.automatic is None else dict(zip(AUTOMATIC, s.automatic)),
+            "line_search": s.line_search}
 
 
 def _load(m: md.Model, ld) -> dict:
@@ -263,7 +282,9 @@ class _Reader:
 
 _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis", "boundaries",
         "materials", "stages", "assignments", "field_stress", "default_restraint",
-        "conditions", "loads", "mesh_settings", "mesh")
+        "conditions", "loads", "solver", "mesh_settings", "mesh")
+#: the keys of version 1, which had no ``solver``
+_TOP_1 = tuple(k for k in _TOP if k != "solver")
 _NUM = (int, float)
 
 
@@ -285,7 +306,7 @@ def from_dict(data) -> md.Model:
                                        f"({FORMAT_VERSION}): open it with a later OGR FEM2D")])
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
-    top = r.obj(data, "file", _TOP)
+    top = r.obj(data, "file", _TOP if version >= 2 else _TOP_1)
     if top is None:
         raise FileFormatError(r.problems)
     model = _model(r, top)
@@ -321,7 +342,38 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
         conditions=tuple(_conditions(r, d["conditions"], ids)),
         loads=tuple(_loads(r, d["loads"], ids)),
         mesh_settings=_mesh_settings(r, d["mesh_settings"]),
-        mesh=_mesh(r, d["mesh"]))
+        mesh=_mesh(r, d["mesh"]),
+        solver=_solver(r, d["solver"]) if "solver" in d else md.SolverSettings())
+
+
+def _solver(r, value):
+    o = r.obj(value, "solver", ("tolerance", "max_iterations", "max_cuts", "steps", "factors",
+                                "automatic", "line_search"))
+    if o is None:
+        return md.SolverSettings()
+    ok = (r.typed(o["tolerance"], "solver, tolerance", _NUM)
+          & r.typed(o["max_iterations"], "solver, max_iterations", int)
+          & r.typed(o["max_cuts"], "solver, max_cuts", int)
+          & r.typed(o["steps"], "solver, steps", int)
+          & r.typed(o["line_search"], "solver, line_search", bool))
+    factors = None
+    if o["factors"] is not None:
+        values = r.lst(o["factors"], "solver, factors")
+        if all(r.typed(v, f"solver, factors, {k}", _NUM) for k, v in enumerate(values)):
+            factors = tuple(values)
+        else:
+            ok = False
+    automatic = None
+    if o["automatic"] is not None:
+        a = r.obj(o["automatic"], "solver, automatic", AUTOMATIC)
+        if a is not None and all(r.typed(a[k], f"solver, automatic, {k}", _NUM) for k in AUTOMATIC):
+            automatic = tuple(a[k] for k in AUTOMATIC)
+        else:
+            ok = False
+    if not ok:
+        return md.SolverSettings()
+    return md.SolverSettings(o["tolerance"], o["max_iterations"], o["max_cuts"], o["steps"],
+                             factors, automatic, o["line_search"])
 
 
 def _boundaries(r, value):

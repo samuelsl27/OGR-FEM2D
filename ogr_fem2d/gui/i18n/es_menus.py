@@ -92,4 +92,5 @@ ES = {
     "Load in a stage": "Carga en una fase",
     "Mesh settings": "Ajustes de la malla",
     "Remove mesh": "Quitar la malla",
+    "Calculation settings": "Ajustes del cálculo",
 }

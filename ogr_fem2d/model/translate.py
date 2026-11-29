@@ -17,12 +17,13 @@ RF-11, RF-12, D3).
   material per material of the model (in its order), the material of every
   element from its region's assignment, the stages (``conditions``,
   ``loads``), the initial stresses and self weights (``field``). The solver
-  settings of every stage are the engine's defaults (D9), but for the steps
-  of a model whose materials are all elastic: one (spec 007, T7, decision
-  of the owner of 2026-11-29). In elasticity the steps do not move the
-  number (tests/test_solver_settings_v0016.py: 1, 5 and 20 steps end at the
-  same place to 1e-12), and the 20 of the engine would cost 20 updates of
-  every point for nothing. It refuses:
+  settings of every stage are those of the model (``Model.solver``, spec
+  007, D9), but for the steps of a model whose materials are all elastic:
+  one, whatever the model says (spec 007, T7, decision of the owner of
+  2026-11-29). In elasticity the steps do not move the number
+  (tests/test_solver_settings_v0016.py: 1, 5 and 20 steps end at the same
+  place to 1e-12), and the 20 of the default would cost 20 updates of every
+  point for nothing. It refuses:
 
   - a model without a mesh, or with the mesh of another model (its
     ``source`` is not the fingerprint of the mesher input of the model
@@ -142,22 +143,30 @@ def _materials(m: md.Model) -> tuple[em.Material, ...]:
 
 
 #: The steps of every stage of a model whose materials are all elastic
-#: (spec 007, T7): one. A model with any plastic material takes the
-#: engine's default.
+#: (spec 007, T7): one. A model with any plastic material takes the steps
+#: of its settings.
 ELASTIC_STEPS = 1
 
 
-def solver_steps(laws) -> int:
-    """The steps of every stage of a model with these constitutive laws."""
-    if all(isinstance(law, Elastic) for law in laws):
-        return ELASTIC_STEPS
-    return em.Stage(active=()).steps
+def all_elastic(laws) -> bool:
+    return all(isinstance(law, Elastic) for law in laws)
+
+
+def stage_settings(solver: md.SolverSettings, laws) -> dict:
+    """The settings of the solution of every stage (the fields of the
+    engine's ``Stage``) of a model with these settings and these
+    constitutive laws: those of the model, with one step when every law is
+    elastic."""
+    out = solver.engine()
+    if all_elastic(laws):
+        out.update(steps=ELASTIC_STEPS, factors=None, automatic=None)
+    return out
 
 
 def to_engine(m: md.Model) -> em.EngineModel:
     ctx = context(m)
     materials = _materials(m)
-    steps = solver_steps(mat.law for mat in materials)
+    settings = stage_settings(m.solver, [mat.law for mat in materials])
     index = {mat.id: k for k, mat in enumerate(m.materials)}
     region_material = [index[m.assignments[r.assignment].material] for r in ctx.geometry.regions]
     element_material = tuple(region_material[r] for r in ctx.mesh.element_region)
@@ -167,7 +176,7 @@ def to_engine(m: md.Model) -> em.EngineModel:
         restraints, imposed = conditions.stage_conditions(ctx, k, active)
         edge, nodal = loads.stage_loads(ctx, k, active)
         stages.append(em.Stage(active=active, restraints=restraints, imposed=imposed,
-                               nodal_loads=nodal, edge_loads=edge, steps=steps))
+                               nodal_loads=nodal, edge_loads=edge, **settings))
     base = em.EngineModel(m.analysis, ctx.mesh.nodes, ctx.mesh.elements, materials,
                           element_material, tuple(stages))
     stresses = field.initial_stresses(m, base)
@@ -252,13 +261,12 @@ def mesh_problem_named(p: em.Problem, m: md.Model) -> em.Problem:
 def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     """Every value that decides the result of the model and was not drawn
     (rule 12): the defaults written in the model, the settings of the mesh,
-    and the solver settings the translation takes from the engine (D9), as
-    (what, value, why). The results of spec 005 carry it. ``what`` and
+    and the solver settings the translation gives the engine (spec 007,
+    D9), as (what, value, why). The results of spec 005 carry it. ``what`` and
     ``why`` are coded (``report_messages``, spec 006 T33): they are the same
     English text, and the window says them in the reader's language."""
     from .report_messages import say
     st = m.mesh_settings
-    stage = em.Stage(active=())
     out = [
         (say("fem.deciding.units"), say("fem.deciding.units.value"),
          say("fem.deciding.units.why", units=repr(m.units))),
@@ -271,7 +279,6 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
                     mat.initial_loading, say("fem.deciding.initial_loading.why")))
     spec003, graded, uniform = (say("fem.deciding.spec003"), say("fem.deciding.graded"),
                                 say("fem.deciding.uniform"))
-    default = say("fem.deciding.engine_default")
     out += [
         (say("fem.deciding.mesh_kind"), st.kind, spec003),
         (say("fem.deciding.mesh_nodes_per_element"), st.nodes_per_element, spec003),
@@ -283,14 +290,39 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
         (say("fem.deciding.mesh_size"), st.size, uniform),
         (say("fem.deciding.mesh_elements"), st.elements, uniform),
         (say("fem.deciding.mesh_windows"), len(st.windows), say("fem.deciding.windows.why")),
-        # every material of the model is elastic (spec 004, D9): one step
-        (say("fem.deciding.solver_steps"), solver_steps([Elastic(1.0, 0.0)]),
-         say("fem.deciding.solver_steps.elastic")),
-        (say("fem.deciding.solver_tolerance"), stage.tolerance, default),
-        (say("fem.deciding.solver_max_iterations"), stage.max_iterations, default),
-        (say("fem.deciding.solver_max_cuts"), stage.max_cuts, default),
     ]
+    # every material of the model is elastic (spec 004, D9) until spec 008
+    out += solver_values(m.solver, elastic=True)
     if m.analysis == md.AXISYMMETRIC and any(isinstance(ld, md.PointLoad) for ld in m.loads):
         out.append((say("fem.deciding.point_loads"), say("fem.deciding.point_loads.value"),
                     say("fem.deciding.point_loads.why")))
     return out
+
+
+def solver_values(sv: md.SolverSettings, elastic: bool) -> list[tuple[str, object, str]]:
+    """The settings of the solution every stage is solved with, as (what,
+    value, why): what ``stage_settings`` gives the engine. ``elastic``:
+    every material of the model is elastic, and the steps are one."""
+    from .report_messages import say
+    default = md.SolverSettings()
+
+    def why(*names):
+        same = all(getattr(sv, n) == getattr(default, n) for n in names)
+        return say("fem.deciding.solver_default" if same else "fem.deciding.solver_user")
+
+    if elastic:
+        steps = [(say("fem.deciding.solver_steps"), ELASTIC_STEPS,
+                  say("fem.deciding.solver_steps.elastic"))]
+    else:
+        value = {"equal": sv.steps, "factors": list(sv.factors or ()),
+                 "automatic": list(sv.automatic or ())}[sv.mode]
+        steps = [(say("fem.deciding.solver_mode"), sv.mode, why("factors", "automatic")),
+                 (say("fem.deciding.solver_steps"), value, why("steps", "factors", "automatic"))]
+    return steps + [
+        (say("fem.deciding.solver_tolerance"), sv.tolerance, why("tolerance")),
+        (say("fem.deciding.solver_max_iterations"), sv.max_iterations, why("max_iterations")),
+        (say("fem.deciding.solver_max_cuts"), sv.max_cuts, why("max_cuts")),
+        (say("fem.deciding.solver_line_search"), sv.line_search,
+         say("fem.deciding.solver_line_search.why") if sv.line_search
+         else say("fem.deciding.solver_user")),
+    ]

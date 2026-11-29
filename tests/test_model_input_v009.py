@@ -65,6 +65,7 @@ CASES = {
                                                        active=(True,)),)), "condition 0"),
     "load": (replace(S, loads=(md.PointLoad((3.0, 0.0), 10.0, factors=(1.0,)),)), "load 0"),
     "mesh": (replace(T, mesh=md.StoredMesh(((0.0, 0.0),), ((0, 1, 2),), (0,), ())), "mesh"),
+    "solver": (replace(T, solver=md.SolverSettings(steps=0)), "solver"),
 }
 
 

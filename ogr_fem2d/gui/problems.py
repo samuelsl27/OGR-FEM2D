@@ -40,6 +40,7 @@ RULE_TEXT = {
     "condition": "A condition is not well given: Displacements.",
     "load": "A load is not well given: Loading.",
     "mesh": "The mesh is not well formed: Mesh > Discretize and Mesh.",
+    "solver": "A calculation setting is not well given.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "
@@ -66,9 +67,11 @@ _WHERE = (
     (re.compile(r"^load (.*)$"), "load %s"),
     (re.compile(r"^stratum (.*)$"), "stratum %s"),
     (re.compile(r"^point (.*)$"), "point %s"),
+    (re.compile(r"^solver, (.*)$"), "the calculation settings, %s"),
 )
 _PLAIN = {"model": "the model", "settings": "the mesh settings",
-          "field stress": "the field stress", "mesh": "the mesh"}
+          "field stress": "the field stress", "mesh": "the mesh",
+          "solver": "the calculation settings"}
 
 
 def where_text(where: str) -> str:

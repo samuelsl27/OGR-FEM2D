@@ -112,4 +112,5 @@ material.
 | `add_distributed_load(m, span, inicio, fin=None, orientation=NORMAL, angle=0, name="")`, `add_point_load(…)` | Una carga con factor 1 en todas las fases; la repartida es uniforme si no se da el fin |
 | `set_load`, `delete_load` | Cambiarla, borrarla |
 | `set_mesh_settings(m, **cambios)` | Los ajustes del mallador, comprobados con sus reglas |
+| `set_solver(m, **cambios)` | Los ajustes del cálculo (spec 007, D9), comprobados con las reglas del motor. `steps`, `factors` y `automatic` son tres maneras de repartir una fase: la que se da quita las otras dos, y dos a la vez se rechazan |
 | `set_analysis`, `set_units`, `set_summary` | El tipo de análisis (rechazado si la geometría no lo admite), el sistema de unidades que se muestra (los valores no cambian) y el resumen |

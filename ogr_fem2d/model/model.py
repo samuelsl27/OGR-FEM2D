@@ -57,7 +57,9 @@ from ogr_core.loads.loads import LoadOrientation
 from ogr_core.units.unit_system import SYSTEMS
 
 from ..engine.initial_stress import Stratum
+from ..engine import model as _engine
 from ..engine.model import Problem
+from ..engine.reference import solver as _solver
 from ..engine.reference.quadrature import AXISYMMETRIC, PLANE_STRAIN
 from ..mesh import geometry as g
 from ..mesh.mesher import Boundary as MeshBoundary
@@ -284,6 +286,47 @@ class Summary:
     notes: str = ""
 
 
+# ----------------------------------------------------------------- solver
+_DEFAULT = _engine.Stage(active=())
+
+
+@dataclass(frozen=True)
+class SolverSettings:
+    """How each stage is solved (spec 007, D9): the same for every stage of
+    the model. Its defaults are the engine's (``engine.model.Stage``), fixed
+    by the study of spec 007 (T7) and written in the file (rule 12).
+
+    The steps of a stage, one of three (D3): ``steps`` equal ones; the load
+    factors ``factors`` (de Souza Neto et al. 2008, §5.4.1); or ``automatic``,
+    (desired iterations, first, largest, smallest increment), the automatic
+    size of Crisfield (1991), Eq. (9.40). ``line_search``: Crisfield's line
+    search (§9.2) with the values of his examples (spec 007, T9)."""
+    tolerance: float = _DEFAULT.tolerance
+    max_iterations: int = _DEFAULT.max_iterations
+    max_cuts: int = _DEFAULT.max_cuts
+    steps: int = _DEFAULT.steps
+    factors: tuple[float, ...] | None = _DEFAULT.factors
+    automatic: tuple[float, float, float, float] | None = (
+        None if _DEFAULT.automatic is None else
+        (_DEFAULT.automatic.desired_iterations, _DEFAULT.automatic.first,
+         _DEFAULT.automatic.largest, _DEFAULT.automatic.smallest))
+    line_search: bool = _DEFAULT.line_search is not None
+
+    @property
+    def mode(self) -> str:
+        """``equal``, ``factors`` or ``automatic``."""
+        return "factors" if self.factors is not None else (
+            "automatic" if self.automatic is not None else "equal")
+
+    def engine(self) -> dict:
+        """The fields of the engine's Stage."""
+        return dict(tolerance=self.tolerance, max_iterations=self.max_iterations,
+                    max_cuts=self.max_cuts, steps=self.steps,
+                    factors=None if self.factors is None else tuple(self.factors),
+                    automatic=None if self.automatic is None else _solver.Automatic(*self.automatic),
+                    line_search=_solver.LineSearch() if self.line_search else None)
+
+
 # ------------------------------------------------------------------ model
 @dataclass(frozen=True)
 class Model:
@@ -303,6 +346,8 @@ class Model:
     loads: tuple[DistributedLoad | PointLoad, ...] = ()
     mesh_settings: g.MeshSettings = g.MeshSettings()
     mesh: StoredMesh | None = None
+    #: how every stage is solved (spec 007, D9)
+    solver: SolverSettings = SolverSettings()
 
     def boundary(self, boundary_id: str) -> Boundary | None:
         for b in self.boundaries:
@@ -334,7 +379,7 @@ def every_stage(model: Model, value=True) -> tuple:
 RULES = (
     "analysis", "units", "boundary", "boundary_id", "segment_attr", "external",
     "left_of_axis", "material", "material_id", "stage", "assignment",
-    "reactivated", "field", "default_restraint", "condition", "load", "mesh",
+    "reactivated", "field", "default_restraint", "condition", "load", "mesh", "solver",
 )
 
 
@@ -626,6 +671,40 @@ def _mesh_problems(m: Model, add) -> None:
         add("mesh", "mesh", "the fingerprint of its mesher input is missing")
 
 
+def _solver_problems(m: Model, add) -> None:
+    """The settings of the solution, judged by the engine's own rules."""
+    s = m.solver
+    if not isinstance(s, SolverSettings):
+        add("solver", "solver", f"{s!r} is not the settings of the solution")
+        return
+    ints = (s.max_iterations, s.max_cuts, s.steps)
+    if not (all(isinstance(v, int) and not isinstance(v, bool) for v in ints)
+            and s.steps >= 1 and s.max_iterations >= 1 and s.max_cuts >= 0
+            and isinstance(s.tolerance, (int, float)) and math.isfinite(s.tolerance)
+            and s.tolerance > 0.0):
+        add("solver", "solver", "needs steps >= 1, max_iterations >= 1, max_cuts >= 0 "
+                                "and tolerance > 0")
+    if s.factors is not None and s.automatic is not None:
+        add("solver", "solver, steps", "the load factors or the automatic size, not both")
+    elif s.factors is not None:
+        if not isinstance(s.factors, (tuple, list)):
+            add("solver", "solver, factors", f"{s.factors!r} is not a list of load factors")
+        else:
+            for why in _solver.factor_problems(s.factors):
+                add("solver", "solver, factors", why)
+    elif s.automatic is not None:
+        if (not isinstance(s.automatic, (tuple, list)) or len(s.automatic) != 4
+                or not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                           for v in s.automatic)):
+            add("solver", "solver, automatic", "needs four numbers: desired iterations, "
+                                               "first, largest and smallest increment")
+        else:
+            for why in _solver.Automatic(*s.automatic).problems():
+                add("solver", "solver, automatic", why)
+    if not isinstance(s.line_search, bool):
+        add("solver", "solver, line_search", f"{s.line_search!r} is not true or false")
+
+
 def problems(m: Model) -> list[Problem]:
     """Every problem of the model as a document, in the order found (empty
     when valid). The regions are checked when the rest allows it."""
@@ -644,6 +723,7 @@ def problems(m: Model) -> list[Problem]:
     _condition_problems(m, add)
     _load_problems(m, add)
     _mesh_problems(m, add)
+    _solver_problems(m, add)
     if not out:
         from . import regions
         out.extend(regions.problems(m))

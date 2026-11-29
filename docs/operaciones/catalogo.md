@@ -12,6 +12,33 @@ deshacer (`project_history`).
 
 ## analysis
 
+### `analysis_configure` (edita)
+
+Change how every stage is solved (the same for all the stages):
+tolerance (the norm of the unbalanced force over that of the stage's
+load), max_iterations (of one increment), max_cuts (how many times an
+increment that fails is halved, in the whole stage), line_search (true
+or false), and the way a stage is stepped, one of three: steps (that
+many equal increments), factors (the load factors, increasing and
+ending at 1) or automatic ({desired_iterations, first, largest,
+smallest}: each increment sized by the iterations the one before
+took). Giving one of the three takes that way. Without arguments it
+changes nothing and returns the settings. In a model whose materials
+are all elastic every stage is solved in one step whatever the steps
+say: there they do not move the result. ``deciding`` is what the
+results will carry.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `tolerance` | `float o None` | `None` |
+| `max_iterations` | `int o None` | `None` |
+| `max_cuts` | `int o None` | `None` |
+| `steps` | `int o None` | `None` |
+| `factors` | `list o None` | `None` |
+| `automatic` | `dict o None` | `None` |
+| `line_search` | `bool o None` | `None` |
+
 ### `analysis_run`
 
 Calculate the model in a child process that can be cancelled; it
