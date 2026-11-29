@@ -131,7 +131,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   +1.39 y +0.67 % en las tres mallas. `comprobaciones/estudio_flexible.py`; 1 test; 3 de 5
   mutaciones cazadas, las 2 que sobreviven explicadas. Las identidades, ya en
   `test_solver_settings_v0016.py` desde la T7.)
-- [ ] T9. **La robustez** (RF-8, D5), con lo que dijo la T2: la búsqueda lineal de Crisfield (1991),
+- [x] T9. **La robustez** (RF-8, D5), con lo que dijo la T2: la búsqueda lineal de Crisfield (1991),
   §9.2, medida A/B. (La búsqueda ya está, arriba; aquí, el cierre de RF-8 con los valores por
   defecto de la T7 y el coste A/B.)
   (Diagnóstico, 2026-11-29, changelog, «T7 y RF-8»: las dos zapatas agotan iteraciones y
@@ -154,14 +154,25 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   tolerancia). Un prototipo fuera del motor sí converge en los dos casos: un término viscoso en el
   retorno y relajación a carga constante (anillo, +0.11 %; 002, +0.30 %). Se propone cerrar RF-8
   como hallazgo con esta causa y llevar el remedio a una spec propia. **Pendiente de decisión.**)
+  (**Cerrada el 2026-11-29, por decisión de la propietaria**: RF-8 queda como hallazgo aceptado, con
+  su causa. El anillo de 16 × 48 y el 002 de 16 × 64 con ψ = 0 no convergen con los valores por
+  defecto porque con ψ < φ el problema pierde la elipticidad; no es un defecto del motor. Las dos
+  zapatas quedan como están: llegan a la meseta en 16 δ_e y agotan las 4 particiones en 24 δ_e. El
+  remedio medido, el término viscoso con relajación, pasa a la spec 011, que la propietaria amplía
+  con la robustez del bucle con flujo no asociado. Test:
+  `tests/test_nonassociated_v0016.py`, 8 tests: la tangente del motor contra Vermeer y de Borst
+  (1984), ecs. (8.7) y (8.9), y los dos casos que se paran. 5 mutaciones, 4 cazadas; la que
+  sobrevive es equivalente.)
 
   *Hecho cuando:* el caso 002 con 16 × 64 y el anillo con 16 × 48, ψ = 0°, convergen con los valores
   por defecto y cumplen su tolerancia; o el hallazgo está en el changelog con el diagnóstico, y la
   propietaria decide (la búsqueda lineal, con Crisfield, o otra spec).
-- [ ] T10. **Cierre de la parte A**: el coste A/B del bucle nuevo frente al de la v0.0.15, en el
+- [x] T10. **Cierre de la parte A**: el coste A/B del bucle nuevo frente al de la v0.0.15, en el
   mismo proceso; la ficha STR-05 con su «Seguimiento»; `CHANGELOG_v0.0.16.md` con lo encontrado.
   (2026-11-29: el coste A/B, el mismo, de 0.97 a 1.02 y bit a bit, en `comprobaciones/coste_ab.py`;
   la ficha, con su «Seguimiento». Falta cerrar la T9.)
+  (Cerrada el 2026-11-29 con la T9: la parte A, v0.0.16, está completa, con la suite entera en verde
+  y los casos 001 a 008 dentro de su tolerancia.)
 
   *Hecho cuando:* todo lo de la parte A está en verde y los casos 001 a 008 dentro de su tolerancia.
 

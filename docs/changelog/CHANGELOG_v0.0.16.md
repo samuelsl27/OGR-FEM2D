@@ -1076,3 +1076,48 @@ en la meseta, con el asiento impuesto más allá del colapso (arriba, «T9»).
 3. **Un aviso al usuario cuando ψ < φ**, en la línea de la regla 12: el resultado depende de la malla
    y de los escalones, y puede no converger. Es lo que dicen todas las fuentes, y ningún remedio lo
    quita.
+
+## T9 y T10 — El cierre de la parte A (2026-11-29)
+
+**Decisión de la propietaria**, con el diagnóstico de arriba delante: la T9 se cierra con RF-8 como
+**hallazgo aceptado, con su causa**.
+
+- El anillo de 16 × 48 y el caso 002 de 16 × 64, con ψ = 0, no convergen con los valores por defecto.
+  La causa es del modelo: con ψ < φ y sin endurecimiento las ecuaciones pierden la elipticidad. No
+  es un defecto del motor ni falta de ajustes.
+- Las dos zapatas del caso 008 de RF-8 quedan como están: llegan a la meseta en 16 δ_e y agotan las
+  4 particiones en la fase de 24 δ_e. Las particiones por defecto no cambian.
+- El remedio medido (el término viscoso con relajación) no entra en esta spec: **pasa a la spec 011**,
+  «Rendimiento del bucle global», que la propietaria amplía con la robustez del bucle con flujo no
+  asociado. Su borrador queda ampliado (alcance, requisitos RF-9 a RF-15, fuentes por conseguir y
+  dudas), sin aprobar y sin abrir.
+
+**El test**, `tests/test_nonassociated_v0016.py`, 8 tests, 11 s:
+
+- La tangente consistente del motor contra Vermeer y de Borst (1984), *HERON* 29(3), §8.2, págs.
+  50–51, leído sobre la página. Con dos materiales (el de los casos, y E = 500, ν = 0.35, φ = 40°) y
+  ψ = 20°, 10° y 0°:
+  - ec. (8.9): sin endurecimiento, det Q = 0 en 45° + ψ/2 y en 45° + φ/2 (a 1e-8 del elástico),
+    negativo entre los dos y positivo fuera;
+  - ec. (8.7): el módulo crítico h_c = E (sin φ − sin ψ)² / (16 (1 − ν²)). A 0.999 h_c hay una
+    dirección con det Q < 0 y a 1.001 h_c ninguna;
+  - pág. 50: en h = h_c la banda está en cos 2θ = −(sin φ + sin ψ) / 2, a menos de 0.05°;
+  - con ψ = φ, det Q no es negativo en ninguna dirección.
+- El motor no tiene endurecimiento. La familia con módulo h se construye en el test con la tangente
+  del motor, que es un cambio de rango uno de la elástica: D − (D − D_ep) a / (a + 4h), con
+  a = n : D : N. El 4 sale de las definiciones, no de un ajuste: Vermeer y de Borst escriben f y g
+  sobre el radio del círculo de Mohr (su ec. 6.11), la mitad de la Φ del motor, y su h es el de su
+  ec. (8.1).
+- El hallazgo: con los valores por defecto, el anillo de 16 × 48 y el 002 de 16 × 64 con ψ = 0 se
+  paran (más allá de 0.90 y de 0.80 de la excavación), y el anillo con ψ = φ converge sin partir
+  nada. Si un remedio posterior los hace converger, este es el test que hay que cambiar, a propósito.
+
+Mutaciones, 4 de 5 cazadas: el flujo con φ en lugar de ψ; el denominador de las derivadas del plano
+un 5 % mayor; la parte volumétrica del cambio de tensión al 90 %; y el factor alcanzado de una fase
+que falla, siempre cero. Sobrevive el término de corte de la tangente puesto en elástico, y es lo
+esperado: el test usa un incremento infinitesimal, donde los dos coinciden. Ese término lo prueba
+`test_mohr_coulomb_tangent_v001` contra la derivada numérica.
+
+**La T10 queda cerrada con ella**: el coste A/B y la ficha VER-STR-05 ya estaban. La parte A
+(v0.0.16) está completa: la suite entera en verde (921 de 921 tests) y los casos 001 a 008 dentro de su
+tolerancia. Queda la parte B (v0.0.17): los ajustes en el modelo, las operaciones y la interfaz.

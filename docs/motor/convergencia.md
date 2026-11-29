@@ -2,7 +2,8 @@
 
 > Spec 007, RF-1 a RF-7. Código: `ogr_fem2d/engine/reference/solver.py` (`solve_stage`) y
 > `ogr_fem2d/engine/model.py` (`Stage`). Tests: `tests/test_solver_settings_v0016.py`,
-> `tests/test_stage_loop_v0016.py`, `tests/test_steps_v0016.py`, `tests/test_line_search_v0016.py`.
+> `tests/test_stage_loop_v0016.py`, `tests/test_steps_v0016.py`, `tests/test_line_search_v0016.py`,
+> `tests/test_nonassociated_v0016.py`.
 > El estudio que fija los valores por defecto: `validacion/casos/008-prandtl-zapata-tresca/`
 > (`esperado.json`, «estudios») y `docs/changelog/CHANGELOG_v0.0.16.md`.
 
@@ -99,10 +100,33 @@ elástica no busca nunca.
   la referencia son los que más se apartan (0.92 %) del límite de escalones finos. La media de
   u_r(a) sí converge (−0.15 % con 5 escalones, −0.02 % con 320). Se eligen 20 iguales, el único
   candidato que lleva la zapata del caso 008 al colapso, y el 1.0 % queda como hallazgo.
-- **El caso 002 con ψ = 0 en la malla de 16 × 64 no converge** con ninguna tolerancia: se para entre
-  0.86 y 0.90 de la excavación. Hallazgo aceptado (RF-8).
+- **El caso 002 con ψ = 0 en la malla de 16 × 64 y el anillo de 21 m en la de 16 × 48 no convergen**
+  con los valores por defecto, ni con ninguna tolerancia: se paran entre 0.86 y 0.96 de la
+  excavación. Hallazgo aceptado (RF-8).
 
-La causa de los dos, según Clausen (2007), apéndice B, pág. 151: la no unicidad de las soluciones
-con flujo no asociado, que empeora con el ángulo de rozamiento, con ψ = 0 y con las mallas densas.
-**Con ψ muy por debajo de φ, el resultado de un cálculo depende de los escalones más de lo que
-sugiere la tolerancia, y una malla más fina puede no converger.**
+## Por qué: el flujo no asociado
+
+**Con ψ < φ y sin endurecimiento, el problema está mal planteado.** No es un defecto del motor ni
+se arregla con sus ajustes.
+
+- **El material.** Una banda de corte, una discontinuidad estacionaria, es posible cuando el módulo
+  de endurecimiento no pasa del crítico, h_c = E (sin φ − sin ψ)² / (16 (1 − ν²)) (Vermeer y de
+  Borst 1984, ec. 8.7, de Mandel). La plasticidad perfecta tiene h = 0, por debajo de h_c siempre
+  que ψ < φ: las ecuaciones dejan de ser elípticas, con bandas posibles entre 45° + ψ/2 y
+  45° + φ/2 (ec. 8.9). `tests/test_nonassociated_v0016.py` comprueba las dos ecuaciones con la
+  tangente consistente del motor. Con ψ = φ, h_c = 0 y no pasa.
+- **La estructura.** En la malla fina, los estados convergidos pasan a ser equilibrios inestables
+  hacia el 90 % de la excavación (valores propios de K_e⁻¹ K_T con parte real negativa); en la
+  gruesa se quedan en el lado estable. Los modos disponibles son de longitud de onda tan corta como
+  deje la malla (de Borst 1988, pág. 102): por eso refinar empeora.
+- **El incremento.** Donde se para, hay que decidir qué puntos plásticos siguen cargando y cuáles
+  descargan (de Borst 1988, pág. 103), y Newton recorre las combinaciones en círculo. Ese problema
+  es el mismo a cualquier escala del incremento: **partir no ayuda**. Con pocos escalones grandes
+  puede saltar por encima; con muchos pequeños, no.
+
+**Lo que significa para quien calcula.** Con ψ muy por debajo de φ, el resultado depende de los
+escalones y de la malla más de lo que sugiere la tolerancia (hasta un 1 % en el caso 002), y una
+malla más fina puede no converger. Ninguna fuente da un método que lo evite sin cambiar el modelo.
+Lo medido, las fuentes y un remedio que converge fuera del motor (un término viscoso en el retorno
+y relajación a carga constante), en el changelog de la v0.0.16, «RF-8 — Por qué no converge con
+ψ = 0». Ese remedio está en el alcance de la spec 011.

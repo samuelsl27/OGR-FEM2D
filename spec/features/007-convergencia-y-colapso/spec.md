@@ -153,6 +153,11 @@ fallan, o que se sepa por qué no.
 - RF-8: EL SISTEMA resuelve el caso 002 con ψ = 0° en la malla de 16 × 64 y el anillo de 21 m con
   16 × 48 divisiones, que hoy no convergen, o el changelog documenta por qué no puede, con el
   diagnóstico de D5.
+  *Al cerrar la T9 (2026-11-29): se cumple por la segunda rama. No convergen, y el changelog de la
+  v0.0.16 documenta por qué («RF-8 — Por qué no converge con ψ = 0»): con ψ < φ y sin
+  endurecimiento las ecuaciones pierden la elipticidad (Vermeer y de Borst 1984, ecs. 8.7 y 8.9;
+  Sabet y de Borst 2019), y `tests/test_nonassociated_v0016.py` lo comprueba con la tangente del
+  motor. Hallazgo aceptado por la propietaria.*
 
 **Fases e historia**
 
@@ -253,7 +258,7 @@ malla de Q8, y aquí el valor esperado es (2 + π) c.
 
 - [ ] Todos los RF con su test en verde
 - [ ] STR-05 dentro de la tolerancia fijada antes de medir, con su estudio de dominio y de malla
-- [ ] Los dos casos de robustez convergen o el incumplimiento queda reportado como hallazgo
+- [x] Los dos casos de robustez convergen o el incumplimiento queda reportado como hallazgo (2026-11-29: hallazgo aceptado, con su causa)
 - [ ] Valores por defecto fijados por su estudio, documentados y mostrados con el resultado (regla 12)
 - [ ] Cada ajuste con su test que mueve el número (regla 7)
 - [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
