@@ -138,7 +138,8 @@ class TestTheTargetInProcess:
             self.heard, self._stop = [], stop
 
         def progress(self, done, total, **extra):
-            self.heard.append((done, total, extra["event"]))
+            if extra["event"] != calc.ITERATION:       # spec 007, D10: heard since the v0.0.17
+                self.heard.append((done, total, extra["event"]))
 
         def should_stop(self):
             return self._stop
@@ -151,10 +152,15 @@ class TestTheTargetInProcess:
             ogr_file.write(_three(), path)
             ctx = self._Ctx(_three(), path)
             payload, summary = worker.run_calculation(ctx)
-            assert summary["status"] == store.COMPLETE and payload == summary
+            assert summary["status"] == store.COMPLETE
+            # the job's result: its summary and the iterations heard (spec 007, T13)
+            assert {k: payload[k] for k in summary} == summary
+            assert set(payload) - set(summary) == {"seen", "recent"} and payload["seen"] == 2
             assert ctx.heard == [(0, 3, calc.STARTED), (1, 3, calc.DONE), (1, 3, calc.STARTED),
                                  (2, 3, calc.DONE), (2, 3, calc.STARTED), (3, 3, calc.DONE),
                                  (3, 3, calc.FINISHED)]
+            # the first stage changes nothing and has no iteration to stop at; since
+            # spec 007 (D10) a stage being solved stops at its next iteration
             _refused(lambda: worker.run_calculation(self._Ctx(_three(), path, stop=True)),
                      JobCancelled, "stopped before stage '2'")
 

@@ -15,16 +15,22 @@ Calculate a model and write its results; open them, with their state (spec
     point could not be updated, the restraints left the model free, a load
     fell outside its element). The stages before it are written, and the
     file says which stage stopped it and the engine's error (D7);
-  - ``cancelled``: ``should_stop()``, asked between stages, said so. The
-    interface (006) asks it; it does not interrupt a stage.
+  - ``cancelled``: ``should_stop()`` said so. It is asked between two
+    stages and, since spec 007 (D10), before every correction of a stage:
+    the stage being solved is not written, the stages before it are.
+
+  A stage that did not converge leaves in the file how far it got (spec
+  007, D2 and D11): the load factor reached, the smallest increment tried,
+  its increments and its history (``store.Results.failed``).
 
   ``progress(p)``, if given, hears each step of the way (spec 006, D9): a
-  stage started, done or failed, and the end, as a ``Progress``. It is
+  stage started, done or failed, and the end, as a ``Progress``; and,
+  since spec 007 (D10), every iteration of a stage being solved, with its
+  increment, its load factors, its residual and the cuts so far. It is
   told, it decides nothing: the numbers are the same with it and without
   it, bit for bit. A stage's steps and iterations are those its outcome
   reports; in elasticity, one step of one iteration (of none, in a stage
-  that changes nothing). Iteration by iteration, as a stage goes, comes
-  with spec 007.
+  that changes nothing).
 
   An error of the input (the engine's ``InputError``) or of a program's own
   fault is not a stage that failed: it raises, and the previous ``.h5``
@@ -86,6 +92,7 @@ def results_path(model_path) -> Path:
 
 #: the events of ``Progress``
 STARTED, DONE, FAILED, FINISHED = "stage_started", "stage_done", "stage_failed", "finished"
+ITERATION = "iteration"
 
 
 @dataclass(frozen=True)
@@ -95,7 +102,15 @@ class Progress:
     stages were written; of a stage done, whether it was solved (a stage
     that changes nothing is not, spec 002) and its steps and last
     iteration; and the status and its reason at the end (and the reason of
-    a stage that failed)."""
+    a stage that failed, with the load factor it reached and the smallest
+    increment it tried when it did not converge, spec 007, D2).
+
+    Of an iteration (spec 007, D10): the increment (its number in the
+    stage, counting the cuts), how many increments the stage will try at
+    least (``increments``: those planned and two more for every cut so far;
+    0 with the automatic size, which plans none), its load factors, the
+    iteration (0 is the increment's start) of how many allowed, the
+    relative residual and the cuts made so far in the stage."""
     event: str
     stage: int
     stages: int
@@ -106,6 +121,15 @@ class Progress:
     iteration: int = 0
     status: str = ""
     reason: str = ""
+    increment: int = 0
+    increments: int = 0
+    load_from: float = 0.0
+    load_to: float = 0.0
+    max_iterations: int = 0
+    residual: float = 0.0
+    cuts: int = 0
+    reached: float | None = None
+    smallest: float | None = None
 
 
 @dataclass(frozen=True)
@@ -115,6 +139,10 @@ class Calculated:
     stages: int                  # how many were written
     stopped_at: int | None
     reason: str
+    #: of a stage that did not converge: the load factor it reached and the
+    #: smallest increment it tried (spec 007, D2)
+    reached: float | None = None
+    smallest: float | None = None
 
 
 def mesh_data(m: md.Model, engine, g: st.PointGeometry) -> store.MeshData:
@@ -137,6 +165,7 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
     path = results_path(model_path)
     n = len(m.stages)
     status, stopped, reason, k = store.COMPLETE, None, "", 0
+    reached = smallest = None
 
     def tell(event: str, stage: int, **more) -> None:
         if progress is not None:
@@ -144,12 +173,22 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
             progress(Progress(event, stage, n, m.stages[stage].id if named else "",
                               m.stages[stage].name if named else "", **more))
 
+    def heard(stage: int, it: solver.Iteration) -> None:
+        s = engine.stages[stage]
+        planned = len(s.factors) if s.factors is not None else (
+            0 if s.automatic is not None else s.steps)
+        tell(ITERATION, stage, increment=it.increment,
+             increments=planned + 2 * it.cuts if planned else 0, load_from=it.start,
+             load_to=it.end, iteration=it.iteration, max_iterations=s.max_iterations,
+             residual=it.residual, cuts=it.cuts)
+
     mesh = mesh_data(m, engine, g)
     with store.Writer(path, written_by=written_by(), core=core_version(),
                       engine_variant=variant.name, model_fingerprint=fingerprint.model_fingerprint(m),
                       analysis=m.analysis, mesh=mesh,
                       deciding=translate.deciding_values(m), level=level) as w:
-        solving = analysis.stages(engine, variant)
+        solving = analysis.stages(engine, variant, heard if progress is not None else None,
+                                  should_stop)
         try:
             while k < n:
                 tell(STARTED, k)
@@ -167,13 +206,19 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                     status, stopped = store.CANCELLED, k
                     reason = f"stopped before stage {m.stages[k].id!r}"
                     break
+        except solver.Cancelled as err:
+            status, stopped = store.CANCELLED, k
+            reason = f"stopped in stage {m.stages[k].id!r}: {err}"
         except STAGE_FAILURES as err:
             status, stopped = store.INCOMPLETE, k
             reason = f"stage {m.stages[k].id!r}: {type(err).__name__}: {err}"
-            tell(FAILED, k, reason=reason)
+            reached, smallest = getattr(err, "reached", None), getattr(err, "smallest", None)
+            if reached is not None:
+                w.add_failed(reached, smallest, err.increments, err.stage_history)
+            tell(FAILED, k, reason=reason, reached=reached, smallest=smallest)
         w.finish(status, stopped, reason)
     tell(FINISHED, k, status=status, reason=reason)
-    return Calculated(path, status, k, stopped, reason)
+    return Calculated(path, status, k, stopped, reason, reached, smallest)
 
 
 def _recovered(w: store.Writer, analysis_kind: str, mesh: store.MeshData, outcome, strain) -> None:

@@ -11,22 +11,35 @@ module so that it travels to the child by name. It receives the model
 
 * ``progress``: each step of the way as the job's progress (``done`` of
   ``total`` stages, and the event, the stage, its steps and its iteration
-  as extra fields), which ``job_get`` shows while it runs;
+  as extra fields), which ``job_get`` shows while it runs. Since spec 007
+  (D10) every iteration of a stage is heard: the progress then says the
+  increment, its load factors, the iteration and its residual, and
+  carries the last iterations heard (``recent``, with ``seen``, how many
+  were heard in all), so that who reads it now and then can keep the whole
+  record. An iteration is written at most every ``ITERATION_EVERY_S``, not
+  to write the file at every one; a stage's start and end, always;
 * ``should_stop``: the job's ``stop`` file, which a cancel with a grace
-  writes; asked between stages, it ends the calculation ``cancelled``
-  with the stages solved written (spec 005, D7), and the job too. A stage
-  that does not end within the grace is killed with its process tree, and
-  then the ``.h5`` before stays, as the results file is written to a
-  temporary and moved at the end (spec 005, D13); ``on_end`` removes that
-  temporary.
+  writes. It is asked between stages and before every correction of a
+  stage (spec 007, D10; the file is looked for at most every
+  ``ITERATION_EVERY_S``): the calculation ends ``cancelled`` with the
+  stages solved before written (spec 005, D7), and the job too. A
+  calculation that does not stop within the grace is killed with its
+  process tree, and then the ``.h5`` before stays, as the results file is
+  written to a temporary and moved at the end (spec 005, D13); ``on_end``
+  removes that temporary.
 
 The job ends ``done`` also when a stage could not be solved (``incomplete``):
-its summary says which stage and the engine's error (RF-11).
+its summary says which stage, the engine's error (RF-11) and, of a stage
+that did not converge, the load factor it reached and the smallest increment
+it tried (spec 007, D2). Its result is the summary and the iterations heard
+to its end (``seen``, ``recent``): those after the last progress anybody
+read.
 
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import ogr_fem2d
@@ -35,9 +48,16 @@ from ogr_core.api.jobs import JobCancelled
 from ..results import calculate as calc
 from ..results import store
 
-#: The time a cancelled calculation has to stop by itself, between two
-#: stages, before its process tree is killed (D9). It moves no number.
+#: The time a cancelled calculation has to stop by itself, at its next
+#: iteration, before its process tree is killed (D9). It moves no number.
 CANCEL_GRACE_S = 5.0
+
+#: How often, at most, an iteration is written to the job's progress and
+#: the stop file is looked for (spec 007, plan, D10). It moves no number.
+ITERATION_EVERY_S = 0.1
+
+#: How many of the last iterations heard the progress carries.
+RECENT = 200
 
 
 def variant(name: str):
@@ -52,19 +72,46 @@ def run_calculation(ctx):
     data = ctx.data
     m, path = data["model"], Path(data["model_path"])
 
+    recent: list = []                 # [stage, increment, iteration, residual], the last RECENT
+    state = {"seen": 0, "written": float("-inf"), "asked": float("-inf"), "stop": False}
+
     def progress(p: calc.Progress) -> None:
         done = p.stage + 1 if p.event == calc.DONE else p.stage
+        if p.event == calc.ITERATION:
+            state["seen"] += 1
+            recent.append([p.stage, p.increment, p.iteration, p.residual])
+            del recent[:-RECENT]
+            now = time.monotonic()
+            if now - state["written"] < ITERATION_EVERY_S:
+                return
+            state["written"] = now
+            ctx.progress(done, p.stages, event=p.event, stage=p.stage_id,
+                         stage_name=p.stage_name, increment=p.increment,
+                         increments=p.increments, load_from=p.load_from, load_to=p.load_to,
+                         iteration=p.iteration, max_iterations=p.max_iterations,
+                         residual=p.residual, cuts=p.cuts, seen=state["seen"],
+                         recent=list(recent))
+            return
         ctx.progress(done, p.stages, event=p.event, stage=p.stage_id, stage_name=p.stage_name,
-                     solved=p.solved, step=p.steps, iteration=p.iteration, status=p.status)
+                     solved=p.solved, step=p.steps, iteration=p.iteration, status=p.status,
+                     seen=state["seen"], recent=list(recent))
+
+    def should_stop() -> bool:
+        now = time.monotonic()
+        if not state["stop"] and now - state["asked"] >= ITERATION_EVERY_S:
+            state["asked"] = now
+            state["stop"] = bool(ctx.should_stop())
+        return state["stop"]
 
     from .ops.analysis import DEFAULT_VARIANT
     done = calc.calculate(m, path, variant(ctx.params.get("variant", DEFAULT_VARIANT)),
-                          should_stop=ctx.should_stop, progress=progress)
+                          should_stop=should_stop, progress=progress)
     if done.status == store.CANCELLED:
         raise JobCancelled(done.reason)
     summary = {"results": str(done.path), "status": done.status, "stages": done.stages,
-               "stopped_at": done.stopped_at, "reason": done.reason}
-    return summary, summary
+               "stopped_at": done.stopped_at, "reason": done.reason,
+               "reached": done.reached, "smallest": done.smallest}
+    return dict(summary, seen=state["seen"], recent=list(recent)), summary
 
 
 def run_mesh(ctx):

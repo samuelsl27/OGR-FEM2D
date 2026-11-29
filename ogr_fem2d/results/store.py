@@ -7,8 +7,8 @@ ADR-0003). Its layout, field by field, is in docs/resultados/formato.md.
 What goes in it is what the engine gave and what follows from it with
 nothing chosen (D6): per stage, the displacements, the stresses, the strains
 (B u), the plastic flags, the active elements, the removed nodes and those
-of the axis, the reactions, the convergence history and the settings; a
-copy of the mesh with the coordinates of the integration points; the
+of the axis, the reactions, the convergence history, the increments (spec
+007, D11) and the settings; a copy of the mesh with the coordinates of the integration points; the
 fingerprint of the model, the versions, the variant of the engine and what
 decided the result (rule 12). In the ENGINE'S sign (tension positive), as
 the attribute ``sign_convention`` says (D1). Nothing that depends on a
@@ -22,6 +22,16 @@ that of its own method, and recovers again otherwise, so a better method
 is still seen on old results (D6's reason). They are written when
 calculating so that the first drawing of a stage does not wait for them
 (D15). Optional: a file without them is read as before.
+
+Since v0.0.17 (spec 007, D11) a stage carries its increments: of each, its
+load factors, how it ended (converged, converged at the rounding floor, cut)
+and why it was cut, its iterations and the extra residuals of the line
+search. And a calculation stopped by a stage that did not converge carries,
+in ``failed``, how far that stage got (the load factor reached and the
+smallest increment tried, spec 007, D2), its increments and its history: the
+stage itself is not written. Both are optional, as the recovered values: a
+file of before has none, is read as before, and says so (``increments`` is
+None).
 
 * ``Writer``: writes to ``<path>.tmp`` and, at ``finish``, moves it over
   ``<path>`` with ``os.replace`` (D13, the pattern of OGR Slip2D's results
@@ -52,6 +62,7 @@ import h5py
 import numpy as np
 
 from ..engine.analysis import StageOutcome
+from ..engine.reference.solver import Increment
 
 FORMAT = "ogr-fem2d-results"
 FORMAT_VERSION = 1
@@ -71,6 +82,10 @@ STAGE_FIELDS = ("displacement", "stress", "strain", "plastic", "active", "remove
                 "axis_held", "reaction_nodes", "reactions", "history")
 #: the tensors whose recovered values a stage may carry (optional)
 RECOVERED = ("stress", "strain")
+#: the increments of a stage (optional; spec 007, D11): the numbers of each
+#: (INCREMENT_COLUMNS) and its status and reason as text
+INCREMENTS = ("increments", "increment_status")
+INCREMENT_COLUMNS = ("start", "end", "iterations", "searches")
 
 
 class ResultsError(ValueError):
@@ -137,6 +152,45 @@ def from_node_table(table, at) -> np.ndarray:
     return out
 
 
+def _write_increments(group, increments) -> None:
+    rows = [(i.start, i.end, i.iterations, i.searches) for i in increments]
+    group.create_dataset("increments", data=np.asarray(rows, dtype=float).reshape(len(rows), 4))
+    text = [(i.status, i.reason) for i in increments]
+    group.create_dataset("increment_status", data=np.array(text, dtype=h5py.string_dtype())
+                         .reshape(len(text), 2))
+
+
+def _text(value) -> str:
+    return value.decode() if isinstance(value, bytes) else str(value)
+
+
+def _read_increments(group) -> tuple[Increment, ...]:
+    return tuple(Increment(float(n[0]), float(n[1]), _text(t[0]), _text(t[1]), int(n[2]), int(n[3]))
+                 for n, t in zip(group["increments"][()], group["increment_status"][()]))
+
+
+def _increment_problems(group, where: str) -> list[str]:
+    """The increments of a stage, when it has them, are as written."""
+    have = [name for name in INCREMENTS if name in group]
+    if not have:
+        return []
+    if len(have) != len(INCREMENTS):
+        return [f"{where}: '{have[0]}' without the other of {INCREMENTS}"]
+    n, t = group["increments"], group["increment_status"]
+    if n.ndim != 2 or n.shape[1] != 4 or t.shape != (n.shape[0], 2):
+        return [f"{where}: 'increments' has shape {n.shape} and 'increment_status' {t.shape}"]
+    return []
+
+
+@dataclass(frozen=True)
+class Failed:
+    """How far the stage that stopped a calculation got (spec 007, D2)."""
+    reached: float
+    smallest: float
+    increments: tuple[Increment, ...]
+    history: tuple[tuple[int, int, float], ...]
+
+
 class Writer:
     """``with Writer(path, ...) as w: w.add_stage(...); w.finish(status)``."""
 
@@ -190,8 +244,17 @@ class Writer:
                                                       dtype=float).reshape(len(nodes), 2))
         g.create_dataset("history", data=np.asarray(outcome.history, dtype=float)
                          .reshape(len(outcome.history), 3))
+        _write_increments(g, outcome.increments)
         self.n += 1
         self.f.attrs["n_stages"] = self.n
+
+    def add_failed(self, reached: float, smallest: float, increments, history) -> None:
+        """How far the stage that did not converge got (the one ``finish``
+        will name): the stage itself is not written."""
+        g = self.f.create_group("failed")
+        g.attrs["reached"], g.attrs["smallest"] = float(reached), float(smallest)
+        _write_increments(g, increments)
+        g.create_dataset("history", data=np.asarray(history, dtype=float).reshape(len(history), 3))
 
     def add_recovered(self, kind: str, values, source, notes: dict, method: str,
                       element_material, elements) -> None:
@@ -278,6 +341,13 @@ def _shape_problems(f, n_stages: int) -> list[str]:
             out.append(f"mesh: '{name}' has shape {m[name].shape}, not {shape}")
     if "stages" not in f:
         return out + ["no group 'stages'"]
+    if "failed" in f:
+        g = f["failed"]
+        if any(a not in g.attrs for a in ("reached", "smallest")) or "history" not in g \
+                or any(name not in g for name in INCREMENTS):
+            out.append("'failed' is not as written")
+        else:
+            out += _increment_problems(g, "failed")
     for k in range(n_stages):
         key = f"{k:04d}"
         if key not in f["stages"]:
@@ -294,6 +364,7 @@ def _shape_problems(f, n_stages: int) -> list[str]:
         for name, shape in want.items():
             if g[name].shape != shape:
                 out.append(f"stage {key}: '{name}' has shape {g[name].shape}, not {shape}")
+        out += _increment_problems(g, f"stage {key}")
         if g["strain"].shape[0] != n_pt or g["strain"].shape[1:] not in ((3,), (4,)):
             out.append(f"stage {key}: 'strain' has shape {g['strain'].shape}")
         n_per = m["elements"].shape[1]
@@ -339,6 +410,41 @@ class Results:
                     "steps": int(a["steps"]), "tolerance": float(a["tolerance"]),
                     "cuts": int(a["cuts"])}
 
+    def increments(self, k: int) -> tuple[Increment, ...] | None:
+        """Every increment tried in stage ``k`` (spec 007, D11); None in a
+        file of before the v0.0.17, which did not keep them."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f["stages"][f"{k:04d}"]
+            return _read_increments(g) if "increments" in g else None
+
+    def solution(self, k: int) -> dict:
+        """How stage ``k`` was solved: its ``stage_info`` and, when the file
+        keeps its increments, how many converged (``increments``), how many
+        of them at the rounding floor and not within the tolerance
+        (``at_floor``, spec 007, D12), the most iterations one took
+        (``most_iterations``) and the extra residuals of the line search
+        (``searches``); ``increments`` is None in a file of before."""
+        out = dict(self.stage_info(k), increments=None, at_floor=0, most_iterations=0, searches=0)
+        tried = self.increments(k)
+        if tried is not None:
+            kept = [i for i in tried if i.status in ("converged", "floor")]
+            out.update(increments=len(kept), at_floor=sum(i.status == "floor" for i in kept),
+                       most_iterations=max((i.iterations for i in tried), default=0),
+                       searches=sum(i.searches for i in tried))
+        return out
+
+    def failed(self) -> Failed | None:
+        """How far the stage that stopped the calculation got, when it was a
+        stage that did not converge; None otherwise."""
+        with self._open() as f:
+            if "failed" not in f:
+                return None
+            g = f["failed"]
+            return Failed(float(g.attrs["reached"]), float(g.attrs["smallest"]),
+                          _read_increments(g),
+                          tuple((int(i), int(j), float(r)) for i, j, r in g["history"][()]))
+
     def field(self, k: int, name: str) -> np.ndarray:
         """One field of stage ``k`` (STAGE_FIELDS), read alone."""
         self._check_stage(k)
@@ -381,7 +487,7 @@ class Results:
             tuple(int(n) for n in self.field(k, "axis_held")), info["solved"],
             [(int(i), int(j), float(r)) for i, j, r in self.field(k, "history")],
             info["steps"], info["tolerance"], info["cuts"], tuple(bool(v) for v in active),
-            tuple(int(n) for n in self.field(k, "removed_nodes")))
+            tuple(int(n) for n in self.field(k, "removed_nodes")), self.increments(k) or ())
 
     def _check_stage(self, k: int) -> None:
         if not 0 <= k < self.n_stages:

@@ -103,11 +103,9 @@ class StageOutcome:
     #: the elements of the stage, and the nodes left without any (T9)
     active: tuple[bool, ...] = ()
     removed_nodes: tuple[int, ...] = ()
-    #: every increment tried, the cut ones included (spec 007, D2). Out of
-    #: the comparison until the .h5 keeps them (spec 007, T13: then
-    #: compare=True again), so that a stage read back from the file still
-    #: equals the engine's
-    increments: tuple[solver.Increment, ...] = field(default=(), compare=False)
+    #: every increment tried, the cut ones included (spec 007, D2); the
+    #: results file keeps them (spec 007, D11)
+    increments: tuple[solver.Increment, ...] = ()
 
 
 def _not_yet(m: EngineModel) -> None:

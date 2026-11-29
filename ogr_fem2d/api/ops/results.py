@@ -116,7 +116,14 @@ def _query_dict(q: queries.Query, opened) -> dict:
 def results_open(ws, project_id: Optional[str] = None) -> dict:
     """The state of the results beside the model's file (valid, stale,
     incomplete, cancelled, missing, damaged), who wrote them, their stages
-    and what decided them (the values written with them, rule 12)."""
+    and what decided them (the values written with them, rule 12). Of each
+    stage, how it was solved: its increments (None in results of before
+    the v0.0.17, which did not keep them), how many converged at the
+    rounding floor and not within the tolerance, the most iterations one
+    took and the cuts. ``failed``: of a calculation stopped by a stage that
+    did not converge, the load factor that stage reached, the smallest
+    increment it tried, and how many increments converged and were cut
+    before it stopped."""
     handle = ws.get(project_id)
     if handle.path is None:
         raise InvalidArgument(say("fem.run.no_file", model=handle.id),
@@ -128,8 +135,16 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
         r = opened.read_anyway()
     except calc.NotValidError:
         return out
-    out["stages"] = [{k: r.stage_info(i)[k] for k in ("id", "name", "solved", "steps")}
-                     for i in range(r.n_stages)]
+    out["stages"] = [{k: r.solution(i)[k] for k in (
+        "id", "name", "solved", "steps", "tolerance", "cuts", "increments", "at_floor",
+        "most_iterations")} for i in range(r.n_stages)]
+    failed = r.failed()
+    if failed is not None:
+        out["failed"] = {"stage": r.header.stopped_at, "reached": failed.reached,
+                         "smallest": failed.smallest,
+                         "increments": sum(i.status in ("converged", "floor")
+                                           for i in failed.increments),
+                         "cuts": sum(i.status == "cut" for i in failed.increments)}
     out["engine"] = r.header.engine_variant
     # what decided these results, as they were written with them (rule 12;
     # spec 006, T33: the interpretation shows it beside the field)

@@ -163,6 +163,26 @@ ES = {
     "graded mesh": "malla graduada",
     "uniform mesh": "malla uniforme",
     "size bounds (spec 003, D9)": "límites de tamaño (spec 003, D9)",
+    "{stage}: solution": "{stage}: resolución",
+    "increments: {increments}; cut: {cuts}; most iterations in one increment: "
+    "{iterations}; tolerance: {tolerance}":
+        "incrementos: {increments}; partidos: {cuts}; máximo de iteraciones en un incremento: "
+        "{iterations}; tolerancia: {tolerance}",
+    "increments: {increments}; cut: {cuts}; most iterations in one increment: "
+    "{iterations}; tolerance: {tolerance}; converged at the rounding floor and not "
+    "within the tolerance: {floor}":
+        "incrementos: {increments}; partidos: {cuts}; máximo de iteraciones en un incremento: "
+        "{iterations}; tolerancia: {tolerance}; convergidos por el suelo de redondeo y no por "
+        "la tolerancia: {floor}",
+    "steps: {steps}; cuts: {cuts}; tolerance: {tolerance} (the version that wrote these "
+    "results did not keep the increments)":
+        "escalones: {steps}; particiones: {cuts}; tolerancia: {tolerance} (la versión que "
+        "escribió estos resultados no guardaba los incrementos)",
+    "{stage}: not converged": "{stage}: no convergida",
+    "load factor reached: {reached}; smallest increment tried: {smallest}; increments "
+    "converged: {increments}; cut: {cuts}":
+        "factor de carga alcanzado: {reached}; menor incremento probado: {smallest}; "
+        "incrementos convergidos: {increments}; partidos: {cuts}",
     "solver: steps": "resolución: escalones",
     "one: the model is elastic, and in elasticity the steps do not move the number "
     "(spec 007, T7)":

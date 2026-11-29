@@ -201,13 +201,21 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   análisis en una llamada tipada. Sin argumentos devuelve los ajustes; devuelve también lo que irá
   con el resultado. El catálogo, regenerado; la línea de órdenes y el servidor MCP la toman del
   registro.)
-- [ ] T13. El `.h5` con los incrementos (D11), el progreso por iteración y la cancelación dentro de
+- [x] T13. El `.h5` con los incrementos (D11), el progreso por iteración y la cancelación dentro de
   la fase en `calculate` y en el trabajo (D10), y el informe (H2).
 
   *Hecho cuando:* los incrementos del `.h5` son los del motor; un `.h5` de la v0.0.15 se sigue
   leyendo; cancelar dentro de una fase deja `cancelled` con las fases anteriores; el informe dice los
   ajustes, las particiones y el factor alcanzado de una fase no convergida; `StageOutcome.increments`
   vuelve a entrar en la comparación (`compare=True`, lo dejó fuera la T3).
+  (Hecho el 2026-11-29. Los incrementos por fase y, de la fase que no converge, `/failed` con el
+  factor alcanzado, el menor incremento, sus incrementos y su historia; el error del motor lleva
+  ahora `increments` y `stage_history`. El `.h5` no cambia de versión: son opcionales, como los
+  recuperados. El trabajo escribe una iteración como mucho cada 0.1 s y lleva las últimas 200.
+  `tests/test_results_increments_v0017.py`, 15 tests; 24 mutaciones, 24 cazadas. **Hallazgo, sin
+  corregir**: una fase que no cambia nada después de una fase plástica se resuelve sobre el
+  desequilibrio que dejó la anterior, con todos sus incrementos «por el suelo de redondeo»; hoy no
+  le pasa a ningún modelo, y es para la 008 (changelog).)
 - [ ] T14. La interfaz: Análisis → Ajustes del cálculo; la ventana de cálculo con escalón, iteración
   y residuo, el registro por iteración y Cancelar dentro de la fase.
 

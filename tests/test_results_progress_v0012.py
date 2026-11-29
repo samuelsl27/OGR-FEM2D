@@ -7,6 +7,8 @@ Invariants protected:
 
 * **the events come in order**: a stage started, then done, stage by
   stage, and the end with the status and how many stages were written;
+  since the v0.0.17 (spec 007, D10), between the start and the end of a
+  stage that is solved, its iterations;
 * **also when it stops**: a stage that fails says so with its reason, and
   the end says ``incomplete``; a cancellation ends after the last stage
   solved, ``cancelled``;
@@ -56,7 +58,10 @@ def _events(heard):
 class TestEvents:
     def test_in_order(self):
         done, heard, _ = _run(_three())
+        # the second stage is the one solved (the others change nothing): one step of one
+        # iteration, heard at its start and after its correction (spec 007, D10)
         assert _events(heard) == [(calc.STARTED, 0), (calc.DONE, 0), (calc.STARTED, 1),
+                                  (calc.ITERATION, 1), (calc.ITERATION, 1),
                                   (calc.DONE, 1), (calc.STARTED, 2), (calc.DONE, 2),
                                   (calc.FINISHED, 3)]
         assert [p.stage_id for p in heard[:2]] == ["1", "1"] and heard[0].stages == 3

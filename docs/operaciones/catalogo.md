@@ -523,7 +523,14 @@ are (for the interface, in the same process); otherwise as lists.
 
 The state of the results beside the model's file (valid, stale,
 incomplete, cancelled, missing, damaged), who wrote them, their stages
-and what decided them (the values written with them, rule 12).
+and what decided them (the values written with them, rule 12). Of each
+stage, how it was solved: its increments (None in results of before
+the v0.0.17, which did not keep them), how many converged at the
+rounding floor and not within the tolerance, the most iterations one
+took and the cuts. ``failed``: of a calculation stopped by a stage that
+did not converge, the load factor that stage reached, the smallest
+increment it tried, and how many increments converged and were cut
+before it stopped.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|

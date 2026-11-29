@@ -147,6 +147,22 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.message.no_results", "no results: calculate the model"),
     _spec("fem.report.message.changed", "the model changed after the calculation"),
     # what decides the result (translate.deciding_values): what, and why
+    # how a stage was solved (spec 007, D2, D11, D12)
+    _spec("fem.report.solution", "{stage}: solution"),
+    _spec("fem.report.solution.value",
+          "increments: {increments}; cut: {cuts}; most iterations in one increment: "
+          "{iterations}; tolerance: {tolerance}"),
+    _spec("fem.report.solution.floor",
+          "increments: {increments}; cut: {cuts}; most iterations in one increment: "
+          "{iterations}; tolerance: {tolerance}; converged at the rounding floor and not "
+          "within the tolerance: {floor}"),
+    _spec("fem.report.solution.old",
+          "steps: {steps}; cuts: {cuts}; tolerance: {tolerance} (the version that wrote these "
+          "results did not keep the increments)"),
+    _spec("fem.report.failed", "{stage}: not converged"),
+    _spec("fem.report.failed.value",
+          "load factor reached: {reached}; smallest increment tried: {smallest}; increments "
+          "converged: {increments}; cut: {cuts}"),
     _spec("fem.deciding.units", "units"),
     _spec("fem.deciding.units.value", "m, kN, kPa, kN/m3"),
     _spec("fem.deciding.units.why",

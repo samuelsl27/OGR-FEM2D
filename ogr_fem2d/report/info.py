@@ -21,9 +21,13 @@ D17), without Qt.
    every value that was not drawn, with why;
 9. the results: their state (valid, stale, incomplete, cancelled, missing,
    damaged), who wrote them and with which engine, and by stage whether it
-   was solved, the greatest displacement, the extremes of sigma_1 and
-   sigma_3 at the points and at the nodes, and the reactions, in total and
-   (with valid results) by boundary (spec 005, D14).
+   was solved, how (its increments, those cut, the most iterations one
+   took, the tolerance, and those that converged at the rounding floor and
+   not within it; spec 007, D11 and D12), the greatest displacement, the
+   extremes of sigma_1 and sigma_3 at the points and at the nodes, and the
+   reactions, in total and (with valid results) by boundary (spec 005,
+   D14); and of a stage that did not converge, the load factor it reached
+   and the smallest increment it tried (spec 007, D2).
 
 A section is a key, a title and its rows (a label and a value); the titles,
 the labels and the fixed words are coded lines (``model/report_messages``,
@@ -290,6 +294,8 @@ def _results(m, u, opened) -> Section:
                      say("fem.report.stage.value",
                          solved=word("solved" if info["solved"] else "not_solved"),
                          u=u(s.max_displacement, Q.LENGTH), node=s.max_displacement_node)))
+        if info["solved"]:
+            rows.append((say("fem.report.solution", stage=label), solution(r.solution(k))))
         for e in s.extremes:
             rows.append((say("fem.report.extreme", stage=label, quantity=e.quantity,
                              at=word(e.at)),
@@ -302,7 +308,37 @@ def _results(m, u, opened) -> Section:
         for bid, rx, ry in s.reactions_by_boundary:
             rows.append((say("fem.report.reactions_on", stage=label, boundary=bid),
                          f"({u(rx, Q.FORCE)}, {u(ry, Q.FORCE)})"))
+    failed = r.failed()
+    if failed is not None:
+        k = h.stopped_at
+        stage = m.stages[k] if k is not None and k < len(m.stages) else None
+        label = (part("fem.report.stage_named", stage=stage.id, name=stage.name) if stage.name
+                 else part("fem.report.stage", stage=stage.id)) if stage is not None \
+            else part("fem.report.stage_n", n=(k or 0) + 1)
+        rows.append((say("fem.report.failed", stage=label),
+                     not_converged(failed.reached, failed.smallest,
+                                   sum(i.status in ("converged", "floor")
+                                       for i in failed.increments),
+                                   sum(i.status == "cut" for i in failed.increments))))
     return Section("results", title, tuple(rows))
+
+
+def not_converged(reached: float, smallest: float, increments: int, cuts: int):
+    """How far a stage that did not converge got, as the report says it."""
+    return say("fem.report.failed.value", reached=_n(reached), smallest=_n(smallest),
+               increments=increments, cuts=cuts)
+
+
+def solution(s: dict):
+    """How a stage was solved (``store.Results.solution``), as the report
+    says it."""
+    if s["increments"] is None:
+        return say("fem.report.solution.old", steps=s["steps"], cuts=s["cuts"],
+                   tolerance=_n(s["tolerance"]))
+    code = "fem.report.solution.floor" if s["at_floor"] else "fem.report.solution.value"
+    return say(code, increments=s["increments"], cuts=s["cuts"],
+               iterations=s["most_iterations"], tolerance=_n(s["tolerance"]),
+               floor=s["at_floor"])
 
 
 def report(m: md.Model, opened=None) -> tuple[Section, ...]:

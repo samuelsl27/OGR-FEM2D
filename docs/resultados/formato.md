@@ -23,6 +23,10 @@ los recupera otra vez, así que un método mejor se sigue viendo en los resultad
 de D6). Se escriben al calcular para que el primer dibujo de una fase no los espere (D15). Son
 opcionales: un archivo sin ellos se lee como antes, y no cambian `format_version`.
 
+**Desde la v0.0.17 cada fase lleva sus incrementos** (spec 007, D11), y un cálculo que se paró porque
+una fase no convergió lleva, en `/failed`, hasta dónde llegó esa fase (D2). También son opcionales y
+no cambian `format_version`: un archivo anterior no los tiene, se lee como antes y lo dice.
+
 ### Atributos de la raíz
 
 | Atributo | Qué es |
@@ -36,8 +40,8 @@ opcionales: un archivo sin ellos se lee como antes, y no cambian `format_version
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `units_stored` | `"m, kN, kPa"` |
 | `sign_convention` | `"tension positive, lengthening positive (the engine's)"` |
-| `status` | `complete`, `incomplete` (una fase no se resolvió) o `cancelled` (se paró entre fases) |
-| `stopped_at` | la fase (desde 0) que no se resolvió; −1 si `complete` |
+| `status` | `complete`, `incomplete` (una fase no se resolvió) o `cancelled` (se paró entre dos fases o, desde la v0.0.17, dentro de una) |
+| `stopped_at` | la fase (desde 0) que no se resolvió o en la que se paró; −1 si `complete` |
 | `reason` | por qué se paró; vacío si `complete` |
 | `n_stages` | cuántas fases hay escritas |
 
@@ -75,9 +79,24 @@ se resolvió), `steps`, `tolerance` y `cuts` (los ajustes del motor y los cortes
 | `axis_held` | i8 | nudos del eje sujetos en u_r por el motor (axisimetría; spec 002, D1 bis) |
 | `reaction_nodes` | R, i8 | nudos con alguna componente restringida o impuesta |
 | `reactions` | R × 2, f8 | R = f_int − f_ext en cada uno (kN por metro de espesor; en axisimetría, del anillo entero) |
-| `history` | H × 3, f8 | escalón, iteración y residuo relativo de cada iteración |
+| `history` | H × 3, f8 | incremento (contando los partidos), iteración y residuo relativo de cada iteración |
+| `increments` | I × 4, f8 | opcional (v0.0.17). De cada incremento probado, en orden: factor de carga inicial y final (de 0 a 1 de la carga de la fase), iteraciones, y residuos de más evaluados por la búsqueda lineal |
+| `increment_status` | I × 2, texto | opcional (v0.0.17). El estado de cada incremento y el motivo: `converged`; `floor`, convergió por el suelo de redondeo y no por la tolerancia (spec 007, D12); `cut`, no convergió y se partió en dos, con el motivo que dio el motor |
 
 Los campos grandes van con gzip y el filtro *shuffle*, los dos de cualquier HDF5.
+
+### `/failed` (opcional, v0.0.17)
+
+Solo cuando el cálculo se paró porque una fase no convergió (`status` es `incomplete` y `stopped_at`
+dice cuál). **Esa fase no se escribe**: no hay estado válido que guardar. Aquí queda hasta dónde
+llegó (spec 007, D2):
+
+| Qué | Forma | Qué es |
+|---|---|---|
+| atributo `reached` | f8 | el factor de carga de la fase que alcanzó, de 0 a 1: el último incremento convergido. Acota la carga que el modelo no aguanta |
+| atributo `smallest` | f8 | el incremento más pequeño que se probó: lo «suficientemente pequeño» del criterio de colapso (de Souza Neto et al. 2008, §7.5.3) |
+| `increments`, `increment_status` | como en una fase | todos los incrementos probados; el último, `failed`: falló sin particiones que gastar |
+| `history` | H × 3, f8 | el residuo de cada iteración de la fase |
 
 ### `/stages/NNNN/recovered/<tensor>` (opcional; `stress` y `strain`)
 
@@ -101,7 +120,13 @@ caso 005 el archivo pasa de 6.1 MB a 8.9 MB (12.6 MB si se guardaran por nudo de
   - `complete`;
   - `incomplete`: una fase no se resolvió (no convergió, un punto no se actualizó, las restricciones
     dejan libre el modelo, una carga cae fuera de su elemento). Las fases anteriores quedan escritas;
-  - `cancelled`: `should_stop()`, consultado entre fases, lo pidió.
+  - `cancelled`: `should_stop()` lo pidió. Se consulta entre dos fases y, desde la v0.0.17 (spec
+    007, D10), antes de cada corrección de una fase: la fase a medias no se escribe, las anteriores
+    sí.
+
+  `progress`, si se da, oye el camino: cada fase al empezar y al terminar y, desde la v0.0.17, cada
+  iteración (el incremento, sus factores de carga, la iteración, el residuo y las particiones). No
+  decide nada: los números son los mismos con él y sin él.
 
   Un modelo que no se traduce, o una entrada que el motor rechaza, no escribe nada.
 - `open_results(ruta)` da el estado:
@@ -114,6 +139,11 @@ caso 005 el archivo pasa de 6.1 MB a 8.9 MB (12.6 MB si se guardaran por nudo de
   Solo los válidos se entregan tal cual (`.results`); los demás que se pueden leer, con
   `.read_anyway()`. Otra versión del programa o del núcleo no los hace obsoletos, pero se dice
   (`other_version`).
+
+`Results.solution(k)` resume cómo se resolvió una fase (los incrementos que convergieron, los que
+lo hicieron por el suelo de redondeo, el máximo de iteraciones de uno, las particiones), y
+`Results.failed()`, hasta dónde llegó la que no convergió. El informe y la operación `results_open`
+los dicen.
 
 ## Lo que se interpreta
 

@@ -189,6 +189,8 @@ class StateUpdateError(mc.ReturnMappingError):
     #: set when it leaves solve_stage (INCREMENT_FAILURES)
     reached: float | None = None
     smallest: float | None = None
+    increments: tuple = ()
+    stage_history: tuple = ()
 
     def __init__(self, element: int, point: int, step: int | None,
                  iteration: int | None, reason: str):
@@ -219,6 +221,8 @@ class NotConvergedError(RuntimeError):
     #: set when it leaves solve_stage (INCREMENT_FAILURES)
     reached: float | None = None
     smallest: float | None = None
+    increments: tuple = ()
+    stage_history: tuple = ()
 
     def __init__(self, step: int, history: list[tuple[int, int, float]]):
         self.step, self.history = step, history
@@ -236,6 +240,8 @@ class SingularTangentError(RuntimeError):
     #: set when it leaves solve_stage (INCREMENT_FAILURES)
     reached: float | None = None
     smallest: float | None = None
+    increments: tuple = ()
+    stage_history: tuple = ()
 
     def __init__(self, step: int, iteration: int, reason: str):
         self.step, self.iteration, self.reason = step, iteration, reason
@@ -250,6 +256,8 @@ class LineSearchError(RuntimeError):
     #: set when it leaves solve_stage (INCREMENT_FAILURES)
     reached: float | None = None
     smallest: float | None = None
+    increments: tuple = ()
+    stage_history: tuple = ()
 
     def __init__(self, step: int, iteration: int, reason: str):
         self.step, self.iteration, self.reason = step, iteration, reason
@@ -266,20 +274,24 @@ class Cancelled(Exception):
 #: singular tangent. Once the cuts allowed are used up, the last one leaves
 #: solve_stage with ``reached`` (the load factor of the stage converged so
 #: far, from 0 to 1) and ``smallest`` (the smallest increment tried) set on it
-#: (spec 007, D2).
+#: (spec 007, D2), and with what the stage did until then: ``increments``
+#: (every increment tried, the last one FAILED) and ``stage_history`` (the
+#: residual of every iteration), which the results keep (spec 007, D11).
 INCREMENT_FAILURES = (NotConvergedError, StateUpdateError, SingularTangentError,
                       LineSearchError)
 
 #: Status of an increment (spec 007, D2 and D12): converged within the
 #: tolerance, converged at the rounding floor (NO_LOAD) and not within the
-#: tolerance, or cut.
-CONVERGED, FLOOR, CUT = "converged", "floor", "cut"
+#: tolerance, or cut. And FAILED, the increment that ended a stage that did
+#: not converge: it failed with no cut left (only on the error's increments).
+CONVERGED, FLOOR, CUT, FAILED = "converged", "floor", "cut", "failed"
 
 
 class Increment(NamedTuple):
     """One increment tried in a stage: its load factors, how it ended (one
-    of CONVERGED, FLOOR, CUT), why it was cut, and the iterations it took
-    (the corrections solved)."""
+    of CONVERGED, FLOOR, CUT; FAILED on a stage that did not converge), why
+    it was cut or failed, and the iterations it took (the corrections
+    solved)."""
     start: float
     end: float
     status: str
@@ -993,6 +1005,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 err.reached = factor
                 err.smallest = min([pending[0] - factor]
                                    + [inc.end - inc.start for inc in increments])
+                err.increments = tuple(increments) + (Increment(
+                    factor, pending[0], FAILED, str(err), tried,
+                    searched[0] - searched_before),)
+                err.stage_history = tuple(history)
                 raise
             increments.append(Increment(factor, pending[0], CUT, str(err), tried,
                                         searched[0] - searched_before))

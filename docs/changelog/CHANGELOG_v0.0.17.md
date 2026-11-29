@@ -101,3 +101,93 @@ modelo elástico diciendo los escalones del modelo; la manera de repartir dada s
 dos maneras a la vez aceptadas; cero escalones aceptados; el modelo sin comprobar sus ajustes; la
 operación sin la tolerancia; el paso de deshacer con otro nombre; y las claves de `automatic` sin
 comprobar.
+
+## T13 — Los incrementos en el `.h5`, el progreso por iteración y cancelar dentro de la fase (2026-11-29)
+
+**El `.h5` guarda los incrementos de cada fase** (D11): de cada uno, el factor de carga inicial y
+final, cómo terminó (`converged`; `floor`, por el suelo de redondeo y no por la tolerancia; `cut`,
+partido, con el motivo que dio el motor), sus iteraciones y los residuos de más de la búsqueda
+lineal. `StageOutcome.increments` vuelve a entrar en la comparación: una fase leída del archivo es
+igual a la del motor, incrementos incluidos.
+
+**Una fase que no converge deja escrito hasta dónde llegó** (D2, RF-3). La fase no se escribe, como
+antes; el archivo gana `/failed`, con el factor de carga alcanzado, el incremento más pequeño
+probado, todos sus incrementos (el último, `failed`) y la historia del residuo. Para eso el error
+del motor lleva ahora `increments` y `stage_history`: cuatro líneas en `solver.py`, que no mueven
+ningún número.
+
+**El formato del `.h5` no cambia de versión.** Los incrementos y `/failed` son opcionales, como los
+valores recuperados de la v0.0.15: un archivo anterior se lee como antes y dice que no los tiene
+(`Results.increments(k)` es `None`), y un programa anterior lee los archivos nuevos.
+
+**El progreso, por iteración** (D10, RF-10). `calculate` oye cada iteración del motor y la cuenta:
+el incremento, los que la fase va a probar como mínimo, sus factores de carga, la iteración de
+cuántas, el residuo y las particiones. Con él y sin él los resultados son los mismos.
+
+**Cancelar dentro de una fase** (D10). `should_stop` se pregunta antes de cada corrección, además de
+entre dos fases. La fase a medias no se escribe, las anteriores quedan, y el `.h5` dice `cancelled`
+y en qué fase.
+
+**El trabajo en subproceso** escribe una iteración como mucho cada 0.1 s, y mira el archivo de
+parada al mismo ritmo. No se pierde ninguna: el progreso lleva las últimas 200 iteraciones oídas
+(`recent`) y cuántas van (`seen`), y quien lo lee de vez en cuando puede reconstruir el registro
+entero. El resumen del trabajo dice el factor alcanzado, y su resultado lleva además las últimas
+iteraciones oídas, para quien no llegó a leerlas mientras corría.
+
+**El informe** dice, por fase resuelta, sus incrementos, los partidos, el máximo de iteraciones de
+uno y la tolerancia; los que convergieron por el suelo de redondeo (D12, RF-4), solo cuando los
+hay; y de la fase que no convergió, el factor de carga alcanzado y el incremento más pequeño
+probado. La operación `results_open` devuelve lo mismo.
+
+**El test**, `tests/test_results_increments_v0017.py`, 15 tests. El modelo del programa es elástico
+hasta la spec 008, así que una fase que plastifica, se parte o no converge se alcanza poniendo en
+la entrada del motor el material de Tresca que el motor ya tiene (`_Plastic`, en el propio test).
+La faja de `_models.strip` (b = 1 m) a 30 kPa y después a 100 kPa, con c = 10 kPa:
+
+- la carga de Prandtl es (2 + π) c = 51.4 kPa (de Souza Neto et al. 2008, ec. 7.178). La primera
+  fase plastifica y converge; la segunda no se puede aguantar y se para en el 49 % de su carga, a
+  **1.25 veces la de Prandtl**. Queda por encima porque la malla es muy gruesa (un lado de elemento
+  bajo la faja), y una solución en desplazamientos no subestima la carga de colapso. El test pide
+  que esté entre 1.0 y 1.5 veces: es una comprobación de que el factor alcanzado tiene sentido
+  físico, no una validación (la validación es el caso 008);
+- los incrementos y la historia del archivo son los del error del motor, uno a uno;
+- las iteraciones que oye `progress` son la historia de cada fase, una a una;
+- un archivo sin incrementos se lee y lo dice; unos incrementos a medio escribir se rechazan;
+- con una tolerancia que ninguna aritmética alcanza (1e-300), una fase elástica converge por el
+  suelo de redondeo, y el archivo, la operación y el informe lo dicen;
+- parar en la primera consulta, entre dos fases, dentro de la segunda fase y en mitad de una fase
+  larga: cada una deja escritas las fases que debe.
+
+Se adaptaron dos tests de la spec 006 que listaban los avisos de un cálculo y no esperaban las
+iteraciones: `test_api_analysis_v0013` (su contexto de prueba las deja pasar) y
+`test_results_progress_v0012` (la lista lleva ahora las dos iteraciones de la fase que se resuelve).
+El segundo lo encontró la suite entera, no yo.
+
+**Hallazgo, sin corregir (regla 6): una fase que no cambia nada, después de una fase plástica, se
+resuelve.** Lo encontré al montar el test, con las dos fases a la misma carga por error:
+
+- la primera fase converge con la tolerancia de 1e-7, y deja un desequilibrio de ese orden;
+- el motor decide que una fase «no cambia nada» cuando su desequilibrio es menor que 1e-12 de las
+  fuerzas en juego (`NO_LOAD`). El que dejó la fase anterior es cien mil veces mayor, así que la
+  segunda fase se resuelve: 20 incrementos de dos iteraciones, **todos convergidos por el suelo de
+  redondeo**;
+- el resultado es bueno (el equilibrio queda mejor que antes), pero cuesta 20 incrementos, la fase
+  sale como «resuelta» y el informe dice «convergidos por el suelo de redondeo: 20».
+
+Hoy no le pasa a ningún modelo del programa, que es elástico: una fase elástica converge hasta el
+redondeo. Le pasará al primer modelo plástico de la spec 008 con una fase sin cambios. No lo he
+tocado: decidir cuándo una fase no cambia nada es del motor (spec 002) y mueve qué fases salen como
+resueltas. Propuesta para la 008: que el umbral de «no cambia nada» tenga en cuenta la tolerancia
+con la que convergió la fase anterior.
+
+Mutaciones, 24 de 24 cazadas. En el archivo: las iteraciones y las búsquedas de un incremento
+cambiadas de sitio; el motivo de una partición sin escribir; unos incrementos a medias leídos; una
+tabla de otra forma leída; una fase leída sin sus incrementos; el estado «por el suelo» contado al
+revés. En el motor: los incrementos fuera de la comparación; el error sin el incremento que falló;
+el error sin su historia. En el cálculo: sin escribir hasta dónde llegó la fase; sin decir el factor
+alcanzado; el motor sin preguntar si para; una parada dentro de la fase dicha «incompleta»; las
+particiones sin oír; los incrementos previstos sin contar las particiones; los factores de carga al
+revés. En el trabajo: todas las iteraciones escritas; todas guardadas; el archivo de parada mirado
+en cada iteración; el resumen sin el factor alcanzado. En el informe y la operación: el suelo de
+redondeo sin decir; la fase no convergida sin decir (en los dos); un archivo anterior diciendo
+incrementos que no tiene.
