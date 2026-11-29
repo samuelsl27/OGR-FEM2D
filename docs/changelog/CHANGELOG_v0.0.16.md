@@ -671,10 +671,11 @@ en 0.868), y la búsqueda lineal tampoco (llega dos veces a la cota del paso, T9
    como candidato pide una enmienda del protocolo.
 3. **Iteraciones y particiones**: por el protocolo saldrían 25 y 4 (20 iguales no parte ningún
    incremento, así que el barrido de 4, 8 y 16 particiones daría lo mismo; no se ha corrido).
-   Hallazgo: 25 está en el límite en el propio caso, y las dos zapatas de RF-8 convergen con 50.
-   Subirlo a 50 es una enmienda, y la decide la propietaria.
-4. **RF-8**: las dos zapatas convergen con tolerancia 1e-7 y 50 iteraciones; quedan explicadas. El
-   002 de 16 × 64 con ψ = 0, hallazgo aceptado si no se consigue van Langen y Vermeer (1990).
+   Hallazgo: 25 está en el límite en el propio caso, y las dos zapatas de RF-8 convergen con 50 (y
+   8 particiones). Subirlo a 50 es una enmienda, y la decide la propietaria.
+4. **RF-8**: las dos zapatas convergen con tolerancia 1e-7, 50 iteraciones y 8 particiones; quedan
+   explicadas. El 002 de 16 × 64 con ψ = 0, hallazgo aceptado si no se consigue van Langen y Vermeer
+   (1990).
 
 ## T7 — Los valores por defecto del motor (2026-11-29)
 
@@ -830,3 +831,59 @@ cazadas: la presión de la variante al 90 %, `smallest` como el mayor, y una fas
 agotadas las particiones (el cálculo no termina). Sobreviven dos, y es lo esperado: aceptar el
 residuo a 1e-2 (la fase de 1.05 tampoco converge así, arriba) y quitar la búsqueda lineal (la
 variante (b) converge hasta 0.95 sin ella; su efecto lo prueba `test_solver_settings_v0016`).
+
+## T9 — RF-8 con los valores por defecto, medido (2026-11-29)
+
+Con los valores por defecto de la T7 (1e-7, 20 escalones, 50 iteraciones, 4 particiones, búsqueda
+lineal), Rust. **Anomalía** (regla 6): el anillo que la T9 había resuelto no converge con ellos.
+
+| Caso | Con los valores por defecto | Lo que se sabía |
+|---|---|---|
+| Anillo de 21 m, 16 × 48, ψ = 0 | **no converge**: un punto pide el vértice en 0.9625 de la excavación | converge con la búsqueda lineal y 5 escalones (T9, 0.117 % de la solución exacta) |
+| Caso 002, 16 × 64, ψ = 0 | no converge, 0.859 | hallazgo aceptado (2026-11-29) |
+| Zapata del 008, 60 m | llega a 16 δ_e (P = 1.016435) y falla en 24 δ_e, a 0.7 de la fase | converge con 8 particiones y 50 iteraciones |
+| Zapata del 008, h0 = 0.125 | llega a 16 δ_e (P = 1.006689) y falla en 24 δ_e, a 0.8 de la fase | lo mismo |
+
+**El anillo depende del número de escalones, y al revés de lo esperable**: con la búsqueda lineal
+converge con 5 y con 10 escalones (0.117 y 0.126 %), y no con 15, 20, 25, 30, 40 ni 80, con 0, 4 ni
+16 particiones, con tolerancia 1e-10 y 25 iteraciones ni con 1e-7 y 50. Siempre se para entre 0.93 y
+0.99, la barrera de la T2 (0.96). Con incrementos grandes el último salta la barrera y encuentra una
+solución; con incrementos pequeños la trayectoria llega a un estado desde el que no la encuentra. Es
+la misma familia que el 002 de 16 × 64: ψ = 0, malla densa, la dependencia de la trayectoria del
+flujo no asociado (Clausen 2007, apéndice B). El test de la T9 lo resuelve con 5 escalones, y por
+eso pasa.
+
+**Las zapatas** se quedan sin particiones en la fase de 16 a 24 δ_e, con la meseta ya hecha: P(16
+δ_e) se aparta un 0.002 % del P(32 δ_e) que dan con 8 particiones. Más allá del colapso, con el
+asiento impuesto, cada incremento toma de 15 a 33 iteraciones y algunos fallan. El criterio de las
+particiones del estudio era convergir **por debajo** de la carga límite, y 4 lo cumple.
+
+**Pendiente de decisión de la propietaria.** Lo que propongo: el anillo de 16 × 48 con ψ = 0, hallazgo
+aceptado como el 002 de 16 × 64 (las dos son la misma causa), con un test que lo documente; y las
+zapatas, aceptadas tal como están, porque la meseta se alcanza en 16 δ_e. Subir las particiones a 8
+por defecto las llevaría a 32 δ_e, pero sería una enmienda que solo sirve a un asiento impuesto muy
+por encima del colapso.
+
+## T10 — El coste A/B del bucle (2026-11-29)
+
+`spec/features/007-convergencia-y-colapso/comprobaciones/coste_ab.py`. A, el `solver.py` de la
+v0.0.15 (`c719eae`, el último cambio antes de la spec 007), leído de git y cargado como módulo del
+mismo paquete; B, el de ahora. Los dos con la variante de Rust, en el mismo proceso, alternados, con
+los ajustes que la v0.0.15 podía usar (escalones iguales, sin búsqueda, sin progreso). El menor de 7
+tiempos:
+
+| Problema | A | B | B / A | Desplazamientos |
+|---|---|---|---|---|
+| 002, ψ = 0, 8 × 32, 5 escalones | 0.248 s | 0.252 s | 1.018 | bit a bit |
+| 002, ψ = 30, 16 × 64, 5 escalones | 1.294 s | 1.291 s | 0.998 | bit a bit |
+| Anillo de 21 m, ψ = 30, 12 × 4, 5 escalones, 3 particiones | 0.031 s | 0.030 s | 0.970 | bit a bit |
+| Hueco del 002 en elasticidad, 16 × 64, 1 escalón | 0.662 s | 0.657 s | 0.993 | bit a bit |
+
+**El bucle nuevo cuesta lo mismo** (dentro de ±3 %, el ruido de la medida) y da los mismos números.
+Lo que sí cuesta más son los valores por defecto: 20 escalones y la búsqueda lineal en un cálculo
+plástico. Lo mide el estudio de la T7: en la malla del caso 008, 3690 iteraciones y 1455 búsquedas,
+unos 5 minutos con Rust.
+
+**La ficha VER-STR-05** tiene su «Seguimiento» y su estado, «REPRODUCIDO en el motor»: el caso 008,
+sus dos variantes, los estudios, y lo que no se trasladó del programa de referencia (con su
+tolerancia, una fase por encima del colapso «convergía»; aquí no converge con ninguna).

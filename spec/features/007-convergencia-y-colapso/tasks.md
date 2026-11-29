@@ -135,19 +135,25 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   §9.2, medida A/B. (La búsqueda ya está, arriba; aquí, el cierre de RF-8 con los valores por
   defecto de la T7 y el coste A/B.)
   (Diagnóstico, 2026-11-29, changelog, «T7 y RF-8»: las dos zapatas agotan iteraciones y
-  particiones en la meseta y convergen con tolerancia 1e-7 y 50 iteraciones (la de h0 = 0.125,
+  particiones en la meseta y convergen con tolerancia 1e-7, 50 iteraciones y 8 particiones (la de h0 = 0.125,
   P_lim = 1.006697, +0.67 %); el 002 de 16 × 64 con ψ = 0 no converge
   con ninguna tolerancia y no hay remedio con fuente en la bibliografía. Por conseguir: van Langen y
   Vermeer (1990).)
   (Decisión de la propietaria, 2026-11-29: el 002 de 16 × 64 con ψ = 0 queda como **hallazgo
   aceptado** de RF-8. Falta para cerrar la tarea: el anillo de 16 × 48 y las dos zapatas con los
   valores por defecto de la T7, en un test, y el coste A/B.)
+  (Medido el 2026-11-29, changelog, «T9 — RF-8 con los valores por defecto»: **anomalía**, el anillo
+  de 16 × 48 con ψ = 0 no converge con ellos; con la búsqueda lineal converge con 5 y 10 escalones y
+  no con 15 a 80. Las dos zapatas llegan a 16 δ_e y fallan en 24 δ_e por falta de particiones. El
+  coste A/B, hecho (T10). **Pendiente de decisión.**)
 
   *Hecho cuando:* el caso 002 con 16 × 64 y el anillo con 16 × 48, ψ = 0°, convergen con los valores
   por defecto y cumplen su tolerancia; o el hallazgo está en el changelog con el diagnóstico, y la
   propietaria decide (la búsqueda lineal, con Crisfield, o otra spec).
 - [ ] T10. **Cierre de la parte A**: el coste A/B del bucle nuevo frente al de la v0.0.15, en el
   mismo proceso; la ficha STR-05 con su «Seguimiento»; `CHANGELOG_v0.0.16.md` con lo encontrado.
+  (2026-11-29: el coste A/B, el mismo, de 0.97 a 1.02 y bit a bit, en `comprobaciones/coste_ab.py`;
+  la ficha, con su «Seguimiento». Falta cerrar la T9.)
 
   *Hecho cuando:* todo lo de la parte A está en verde y los casos 001 a 008 dentro de su tolerancia.
 
