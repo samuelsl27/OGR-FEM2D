@@ -8,9 +8,11 @@ by the protocol of validacion/casos/008-prandtl-zapata-tresca/esperado.json
     .venv/Scripts/python spec/features/007-convergencia-y-colapso/comprobaciones/estudio_defectos.py <part> <W> <D> <h0> <k>
 
 <part>: "tolerance", "steps" <tolerance>, "cuts" <tolerance> <steps-candidate>;
-or "run" <tolerance> <steps-candidate or "-"> <cuts or "-">, one run whose
-raw numbers go to stdout as one JSON line (to run the sweeps in parallel),
-and "compare" <files of JSON lines>, the criteria of the protocol on them.
+or "run" <tolerance> <steps-candidate or "-"> <cuts or "-"> [<max iterations>],
+one run whose raw numbers go to stdout as one JSON line (to run the sweeps
+in parallel), and "compare" <files of JSON lines>, the criteria of the
+protocol on them. The max iterations, if given, replace the 25 of the
+studies (the amendment of 2026-11-29: 50).
 The mesh of case 008, (W, D, h0, g = 1.5^(1/2^k)), is the one its T6 study
 chose. Case 002 with its own meshes and steps (psi = 0 on 8 x 32, psi = 30 on
 16 x 64). The other settings, those of the studies of case 008 (with the
@@ -186,6 +188,9 @@ def main(part, w, d, h0, k, extra):
             settings["max_cuts"] = int(cuts)
         label = (f"tol {tol:g}" if name == "-" and cuts == "-" else
                  name if cuts == "-" else f"{name}, {cuts} cuts")
+        if len(extra) > 3:
+            settings["max_iterations"] = int(extra[3])
+            label += f", {extra[3]} its"
         print(json.dumps(_raw(label, *run_all(mesh, de, settings))), flush=True)
     elif part == "tolerance":
         ref = run_all(mesh, de, BASE)

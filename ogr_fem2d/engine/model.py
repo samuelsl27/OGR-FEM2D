@@ -125,23 +125,35 @@ class EdgeLoad:
 class Stage:
     """One stage: which elements exist, how the boundary is held, what acts
     on the model at its end (totals), and the settings of its solution,
-    which change the result and go with it (rule 12)."""
+    which change the result and go with it (rule 12).
+
+    The defaults of the settings are those of the study of spec 007 (T7),
+    by the protocol of case 008 (validacion/casos/008-prandtl-zapata-tresca/
+    esperado.json, "valores_por_defecto"; docs/motor/convergencia.md): the
+    tolerance, the largest that meets its criterion (1e-5) over 100; 20
+    equal steps, the only candidate that takes the strip to collapse (its
+    criterion on case 002 with psi = 0 is met by none: a finding); 50
+    iterations, an amendment of the owner (the criterion gave 25, reached
+    in the case itself); 4 cuts, the least of the sweep; and the line
+    search the studies run with, without which the strip does not pass its
+    first stage. In an elastic stage none of them moves the number."""
     active: tuple[bool, ...]
     restraints: tuple[Restraint, ...] = ()
     imposed: tuple[ImposedDisplacement, ...] = ()
     nodal_loads: tuple[NodalLoad, ...] = ()
     point_loads: tuple[PointLoad, ...] = ()
     edge_loads: tuple[EdgeLoad, ...] = ()
-    steps: int = 1
-    tolerance: float = 1e-8
-    max_iterations: int = 25
-    max_cuts: int = 0
+    steps: int = 20
+    tolerance: float = 1e-7
+    max_iterations: int = 50
+    max_cuts: int = 4
     #: instead of ``steps`` equal increments, the load factors given, or the
     #: automatic size (spec 007, D3; solver.solve_stage)
     factors: tuple[float, ...] | None = None
     automatic: Automatic | None = None
-    #: Crisfield's line search (spec 007, T9), or none
-    line_search: LineSearch | None = None
+    #: Crisfield's line search (spec 007, T9) with the values of the book's
+    #: examples, or none
+    line_search: LineSearch | None = LineSearch()
 
 
 @dataclass(frozen=True)

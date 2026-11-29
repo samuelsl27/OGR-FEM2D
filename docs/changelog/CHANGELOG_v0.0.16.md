@@ -675,3 +675,87 @@ en 0.868), y la búsqueda lineal tampoco (llega dos veces a la cota del paso, T9
    Subirlo a 50 es una enmienda, y la decide la propietaria.
 4. **RF-8**: las dos zapatas convergen con tolerancia 1e-7 y 50 iteraciones; quedan explicadas. El
    002 de 16 × 64 con ψ = 0, hallazgo aceptado si no se consigue van Langen y Vermeer (1990).
+
+## T7 — Los valores por defecto del motor (2026-11-29)
+
+**Decisiones de la propietaria** (2026-11-29), con el diagnóstico de arriba: **20 escalones
+iguales**, con el 1.0 % del caso 002 con ψ = 0 como hallazgo; **50 iteraciones** en lugar de las 25
+del criterio (enmienda); y el 002 de 16 × 64 con ψ = 0, **hallazgo aceptado** de RF-8.
+
+`engine/model.py`, `Stage`:
+
+| Ajuste | Antes | Ahora | De dónde |
+|---|---|---|---|
+| `tolerance` | 1e-8 | **1e-7** | el estudio: la mayor que cumple es 1e-5, dividida por 100 (D1) |
+| `steps` | 1 | **20** iguales | el estudio y la decisión |
+| `max_iterations` | 25 | **50** | la enmienda |
+| `max_cuts` | 0 | **4** | el estudio: la menor del barrido |
+| `line_search` | ninguna | la de Crisfield (1991), §9.2, con los valores de sus ejemplos | la de los ajustes de los estudios: sin ella la zapata no pasa de su primera fase |
+
+`solver.solve_stage` no cambia: sus argumentos los da quien llama. Con la búsqueda lineal puesta por
+defecto queda elegida la estrategia de RF-7 (la partición y la búsqueda).
+
+**El barrido de particiones**, con los ajustes elegidos (1e-7, 20 iguales, 50 iteraciones): 4, 8 y
+16 dan lo mismo por debajo de la carga límite, porque ningún incremento se parte (P_lim = 1.0139043,
+3690 iteraciones, el 002 igual). La fase de 1.05 de la variante (b) no converge con ninguna, y llega
+a 0.5375, 0.5393 y 0.5394 de la fase: q ≈ 1.0039 (2 + π) c, sea cual sea el presupuesto. Sale 4. Las
+tres corridas, añadidas a `estudio_defectos_t7.jsonl` (`estudio_defectos.py run` admite ahora las
+iteraciones máximas).
+
+**El caso 008** (`esperado.json`, «valores_por_defecto»): cada ajuste lleva su `elegido` y de dónde
+sale; los escalones, el hallazgo y la decisión; las iteraciones, la enmienda. **Ningún criterio
+cambia** (comprobado campo a campo al escribirlo).
+
+**Documentación**: `docs/motor/convergencia.md` (nuevo): el criterio, qué significa que una fase no
+converja, los tres modos de los escalones, la búsqueda lineal, los valores por defecto con su
+origen y lo que el estudio no pudo cerrar. `docs/motor/entrada.md`, al día.
+
+**Los casos 001 a 007.** Los 001 a 004 dan sus ajustes y llaman a `solve_stage`, que no cambia: bit
+a bit. Los 005 a 007 pasan por el modelo, que todavía no tiene ajustes propios y toma los del motor:
+ahora se resuelven en 20 incrementos de una iteración. Su desplazamiento cambia 1.2e-13, 7.3e-13 y
+2.6e-14 en relativo (la suma de 20 incrementos elásticos en lugar de uno: redondeo), dentro de su
+tolerancia.
+
+**Tests** (`tests/test_solver_settings_v0016.py`, 9 nuevos):
+
+- los valores por defecto de `Stage` son los `elegido` del `esperado.json` del caso 008, y una fase
+  sin ajustes se resuelve con ellos;
+- **cada ajuste mueve el número** (regla 7, RF-11), en la zapata rígida del caso 008 con la malla
+  gruesa, llevada a 2 δ_e (P = 0.9057 (2 + π) c con los valores por defecto):
+
+| Ajuste | Cambio | Lo que mueve |
+|---|---|---|
+| Tolerancia | 1e-2 | cada incremento se queda en su primera corrección: P = 0.9589, **+5.3 %** de (2 + π) c |
+| | 1e-4 | −4.6e-4 |
+| Escalones | 5 y 40 | −8.0e-4 y +2.0e-4 |
+| Factores | (0.5, 1) | −1.0e-3 |
+| Automático | (3, 0.1, 0.5, mínimo 0.05) | +7.5e-6 |
+| Iteraciones | 3, sin particiones | no converge: se queda en 0 |
+| Particiones | 0, 4 y 16 (con 3 iteraciones) | llega a 0, 0.025 y 0.0875 de la fase |
+| Búsqueda lineal | sin ella | no converge (aquí, tangente singular en 0.025 de la fase) |
+
+Tres tests fijaban el escalón único de antes y se pusieron al día: el del progreso de `calculate`
+(ahora los 20 del motor) y dos del bucle de la fase, que cuentan con un solo incremento y ahora lo
+piden (`steps=1`).
+
+Mutaciones (`{etiqueta: (archivo, texto, sustituto)}`), 12 de 12 cazadas: los cinco valores por
+defecto de `Stage` cambiados (20 por 10 escalones, 1e-7 por 1e-6, 50 por 25 iteraciones, 4 por 8
+particiones, sin búsqueda lineal), y `analysis` pasando un valor fijo en lugar del de la fase
+(escalones, tolerancia, iteraciones, particiones, búsqueda lineal, factores y tamaño automático).
+
+**Hallazgo, sin corregir (regla 6): la suite tarda cuatro veces más.** De unos 13 minutos a 53.
+Con 20 escalones, una fase elástica hace 20 actualizaciones en lugar de una, y los tests que
+resuelven mallas grandes con la referencia en Python lo pagan entero:
+
+| Test | Antes | Ahora |
+|---|---|---|
+| `test_results_progress_v0012`, caso 007 desde su archivo | menos de un minuto | unos 10 min |
+| `test_validation_cases_v001`, caso 005 con la malla general | menos de un minuto | unos 9 min |
+| `test_validation_queries_v0011`, caso 007 | menos de un minuto | unos 12 min |
+| `test_validation_cases_v009`, casos 005 a 007 | menos de un minuto | unos 5 min |
+
+**En el programa apenas se nota**: con Rust, los casos 005, 006 y 007 pasan de 12.1 a 14.3 s, de 8.3
+a 9.4 s y de 5.4 a 6.0 s (del 10 al 20 % más), porque lo que domina es el ensamblaje, no las
+actualizaciones. Pendiente de decisión de la propietaria: dejarlo así; que un modelo solo elástico
+se traduzca con un escalón (el resultado no depende de los escalones, identidad probada a 1e-12, y
+los casos 005 a 007 volverían a ser bit a bit); o pasar esos tests a la variante de Rust.

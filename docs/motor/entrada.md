@@ -49,7 +49,8 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `nodal_loads` | `NodalLoad(node, fx, fy)`: fuerza **total** en un nudo |
 | `point_loads` | `PointLoad(element, x, y, fx, fy)`: fuerza **total** en un punto de un elemento; el motor la reparte con las funciones de forma, fᵢ = Nᵢ(x, y)·(fx, fy) |
 | `edge_loads` | `EdgeLoad(element, side, start, end, normal)`: tracción **total** por unidad de longitud a lo largo del lado `side`, lineal de su primera esquina a la segunda (uniforme: `start == end`; triangular: una de las dos nula). En ejes globales (x, y) o, con `normal=True`, como (normal, tangencial): normal positiva hacia fuera del elemento, que es tirar (tracción positiva); tangencial positiva de la primera esquina a la segunda. En axisimetría, por unidad de longitud del meridiano; el anillo lo pone el motor |
-| `steps`, `tolerance`, `max_iterations`, `max_cuts` | escalones, tolerancia del residuo relativo, iteraciones por escalón y particiones permitidas en la fase. **Cambian el resultado** y van con él (regla 12) |
+| `steps`, `tolerance`, `max_iterations`, `max_cuts` | escalones, tolerancia del residuo relativo, iteraciones por escalón y particiones permitidas en la fase. **Cambian el resultado** y van con él (regla 12). Por defecto 20, 1e-7, 50 y 4, del estudio de la spec 007 (`convergencia.md`) |
+| `factors`, `automatic`, `line_search` | en lugar de `steps`, la lista de factores de carga o el tamaño automático; y la búsqueda lineal, que va puesta por defecto (`convergencia.md`) |
 
 ## Reglas de validación
 

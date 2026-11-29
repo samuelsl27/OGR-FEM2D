@@ -127,7 +127,8 @@ class TestStop:
         b = v002._blocks.block(True)
         loads = v002.random_loads(b, random.Random(4))
         twice = tuple(em.NodalLoad(f.node, 2 * f.fx, 2 * f.fy) for f in loads)
-        _, model = v002.block_model(True, [v002.stage(b, restraints=v002.rollers(b), nodal_loads=f)
+        _, model = v002.block_model(True, [v002.stage(b, restraints=v002.rollers(b), nodal_loads=f,
+                                                      steps=1)
                                            for f in (loads, twice)])
         calls = []
 
@@ -181,8 +182,10 @@ class TestRoundingFloor:
         loads = v002.random_loads(b, random.Random(2))
         twice = tuple(em.NodalLoad(f.node, 2 * f.fx, 2 * f.fy) for f in loads)
         nudge = tuple(em.NodalLoad(f.node, f.fx * (1 + 1e-9), f.fy * (1 + 1e-9)) for f in twice)
-        _, small = v002.block_model(True, [v002.stage(b, restraints=v002.rollers(b), nodal_loads=twice),
-                                           v002.stage(b, restraints=v002.rollers(b), nodal_loads=nudge)])
+        _, small = v002.block_model(True, [v002.stage(b, restraints=v002.rollers(b), nodal_loads=twice,
+                                                      steps=1),
+                                           v002.stage(b, restraints=v002.rollers(b), nodal_loads=nudge,
+                                                      steps=1)])
         first, second = analysis.run(small)
         assert [inc.status for inc in first.increments] == [solver.CONVERGED]
         assert [inc.status for inc in second.increments] == [solver.FLOOR]

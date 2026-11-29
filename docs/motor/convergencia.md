@@ -1,0 +1,105 @@
+# Convergencia, colapso y escalones
+
+> Spec 007, RF-1 a RF-7. Código: `ogr_fem2d/engine/reference/solver.py` (`solve_stage`) y
+> `ogr_fem2d/engine/model.py` (`Stage`). Tests: `tests/test_solver_settings_v0016.py`,
+> `tests/test_stage_loop_v0016.py`, `tests/test_steps_v0016.py`, `tests/test_line_search_v0016.py`.
+> El estudio que fija los valores por defecto: `validacion/casos/008-prandtl-zapata-tresca/`
+> (`esperado.json`, «estudios») y `docs/changelog/CHANGELOG_v0.0.16.md`.
+
+Cómo resuelve el motor una fase, qué significa que no converja y de dónde sale cada valor por
+defecto. Todos estos ajustes **cambian el resultado** de un cálculo plástico y van con él
+(regla 12). En un cálculo elástico no lo mueven: una iteración por incremento, con cualquier
+tolerancia y cualquier número de escalones.
+
+## Los valores por defecto
+
+Los de `Stage` (`engine/model.py`). El modelo del programa los toma de ahí.
+
+| Ajuste | Valor | De dónde |
+|---|---|---|
+| Criterio de convergencia | ‖residuo‖ / ‖carga de la fase‖ ≤ tolerancia | de Souza Neto et al. (2008), ec. (4.77), con el denominador de abajo |
+| `tolerance` | **1e-7** | el estudio: la mayor tolerancia que cumple su criterio es 1e-5, y el valor es esa dividida por 100 (spec 007, D1) |
+| `steps` | **20** escalones iguales | el estudio y la decisión de la propietaria del 2026-11-29 (abajo, «Lo que el estudio no pudo cerrar») |
+| `max_iterations` | **50** por incremento | enmienda de la propietaria del 2026-11-29: el criterio del estudio daba 25 |
+| `max_cuts` | **4** particiones por fase | el estudio: la menor de 4, 8 y 16 con la que convergen sus cálculos |
+| `line_search` | la búsqueda lineal de Crisfield (1991), §9.2, con β_ls = 0.8, amp = 5, η entre 0.01 y 25 y 6 búsquedas | los valores de los ejemplos del libro (§9.9); sin ella, la zapata del caso 008 no pasa de su primera fase |
+| `factors`, `automatic` | ninguno | alternativas a `steps`, a elección de quien llama |
+
+Ninguna fuente da una tolerancia ni un número de escalones por defecto: de Souza Neto et al. (2008)
+piden «a sufficiently small specified tolerance» y dan los factores de carga como dato (§5.4.1);
+Crisfield (1991), §2.4, da una tolerancia típica de 0.001 a 0.01 para estructuras; Clausen (2007),
+«usually around 1e-3». Por eso salen de un estudio con su protocolo escrito antes de medir.
+
+## El criterio de convergencia
+
+En cada iteración de un incremento, el residuo r = f_ext − f_int sobre los grados de libertad libres
+se divide por la norma de **la carga de la fase**, ‖f_final − f_inicial‖ (más, si hay
+desplazamientos impuestos, el desequilibrio que causan con la rigidez elástica). La ec. (4.77) de
+de Souza Neto et al. (2008, pág. 98) divide por ‖f_ext‖, que al final de una excavación es cero.
+
+No hay criterio de energía ni de desplazamiento (spec 007, D1): Crisfield (1991), §9.5.4,
+desaconseja el de desplazamiento solo, y de los de energía dice que «should be used with great
+caution».
+
+**El suelo de redondeo.** Un residuo por debajo de 1e-12 de la mayor fuerza en juego también se da
+por convergido: es redondeo. El incremento queda marcado `floor`, y el resultado lo dice (D12).
+
+## Qué significa que una fase no converja
+
+La carga de colapso es «the load above which equilibrium iterations can no longer converge for a
+sufficiently small load increment» (de Souza Neto et al. 2008, §7.5.3, pág. 251). En el motor:
+
+- un incremento **falla** si no alcanza la tolerancia en `max_iterations`, si un punto no se puede
+  actualizar, si la tangente es singular o si la búsqueda lineal fracasa;
+- un incremento que falla **se parte en dos** y se reintenta desde el último estado convergido
+  (§5.4.3 y fig. 5.2), hasta `max_cuts` particiones en toda la fase;
+- agotadas las particiones, **la fase no converge**. El error lleva `reached`, el factor de carga
+  de la fase convergido hasta entonces, que acota la carga de colapso por debajo, y `smallest`, el
+  incremento más pequeño que se probó: el «suficientemente pequeño» de la definición.
+
+No se da ningún resultado de una fase que no converge.
+
+**Lo que `reached` no es.** Es una cota con los ajustes dados, no la carga de colapso. Con el
+asiento impuesto más allá del colapso (la meseta), los incrementos toman muchas iteraciones, y una
+fase puede agotar las particiones sin que falte equilibrio: con más iteraciones o más particiones
+llega más lejos (changelog v0.0.16, «Los tres casos de RF-8»).
+
+## Los escalones
+
+Tres maneras, una cada vez:
+
+- **`steps` escalones iguales** (de Souza Neto et al. 2008, Box 4.1). La de por defecto.
+- **`factors`**, la lista de factores de carga del final de cada incremento: creciente, en (0, 1] y
+  terminada en 1 (§5.4.1).
+- **`automatic`**, el tamaño automático de Crisfield (1991), §9.5, ec. (9.40), pág. 287:
+  Δλ_nuevo = Δλ_anterior (I_d / I_anterior)^(1/2), con las iteraciones deseadas I_d, el primer
+  incremento, un máximo y, si se quiere, un mínimo.
+
+**El automático necesita su mínimo.** Con I_d = 3 el incremento solo crece si el anterior tomó 2
+iteraciones o menos. Con Newton completo y esta tolerancia, un incremento plástico casi nunca baja
+de 3, así que el tamaño encoge hasta 1e-4 o 1e-5 de la fase y el cálculo no termina. Con un mínimo
+termina, y entonces es el mínimo el que manda en las fases plásticas.
+
+## La búsqueda lineal
+
+Sobre la dirección de Newton completo, con la pendiente s(η) = δp · g(η): se acepta η cuando
+|s(η) / s(0)| < β_ls; si no, se interpola o se extrapola dentro de sus cotas (Crisfield 1991, §9.2,
+subrutinas SEARCH y LSLOOP). Si la dirección va cuesta arriba se toma η = 1. Si se agotan las
+búsquedas o se llega dos veces seguidas a una cota, el incremento falla y se parte. En una fase
+elástica no busca nunca.
+
+## Lo que el estudio no pudo cerrar
+
+- **Ningún número de escalones cumple su criterio en el caso 002 con ψ = 0.** El criterio compara
+  con 40 escalones iguales y pide menos de 0.5 % en el peor nudo del hueco. Con el flujo no
+  asociado, ese nudo se mueve hasta un 1 % sin orden entre 5 y 100 escalones, y los 40 escalones de
+  la referencia son los que más se apartan (0.92 %) del límite de escalones finos. La media de
+  u_r(a) sí converge (−0.15 % con 5 escalones, −0.02 % con 320). Se eligen 20 iguales, el único
+  candidato que lleva la zapata del caso 008 al colapso, y el 1.0 % queda como hallazgo.
+- **El caso 002 con ψ = 0 en la malla de 16 × 64 no converge** con ninguna tolerancia: se para entre
+  0.86 y 0.90 de la excavación. Hallazgo aceptado (RF-8).
+
+La causa de los dos, según Clausen (2007), apéndice B, pág. 151: la no unicidad de las soluciones
+con flujo no asociado, que empeora con el ángulo de rozamiento, con ψ = 0 y con las mallas densas.
+**Con ψ muy por debajo de φ, el resultado de un cálculo depende de los escalones más de lo que
+sugiere la tolerancia, y una malla más fina puede no converger.**

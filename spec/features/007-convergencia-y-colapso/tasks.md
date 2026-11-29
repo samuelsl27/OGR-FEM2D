@@ -96,7 +96,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   changelog; la malla y el dominio del caso son los primeros que cumplen el protocolo; la meseta
   está dentro del 2 %. Si no hay meseta o no cumple, es un hallazgo (plan, «Anomalías»): se para y
   se reporta.
-- [ ] T7. **El estudio de los valores por defecto** (D1, D3): tolerancia, escalones, iteraciones
+- [x] T7. **El estudio de los valores por defecto** (D1, D3): tolerancia, escalones, iteraciones
   máximas y particiones, con el protocolo de la T5. Los valores elegidos, en `engine/model.py` y en
   `docs/motor/convergencia.md`.
   (En curso, 2026-11-28: la tolerancia sale 1e-7. En los escalones, ningún candidato cumple el
@@ -105,8 +105,15 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   (Diagnóstico, 2026-11-29, en `comprobaciones/diagnostico_escalones.py` y en el changelog, «T7 y
   RF-8»: sin indicio de defecto. Con ψ = 0 el 002 se mueve hasta un 1 % con los escalones sin orden,
   por el flujo no asociado (Clausen 2007), y la referencia de 40 escalones es la que más se aparta
-  del límite de escalones finos. El automático sin mínimo solo puede encoger. **Sigue pendiente de
-  decisión**: 20 iguales con el hallazgo anotado, o una enmienda razonada del criterio.)
+  del límite de escalones finos. El automático sin mínimo solo puede encoger.)
+  (Hecho el 2026-11-29, con las decisiones de la propietaria: tolerancia 1e-7, **20 escalones
+  iguales** (el 1.0 % del 002 con ψ = 0, hallazgo), **50 iteraciones** (enmienda: el criterio daba
+  25), 4 particiones y la búsqueda lineal de los estudios. El protocolo no se retocó: las tablas, el
+  hallazgo y la enmienda están en el changelog y en el `esperado.json` del caso 008. Los casos 001 a
+  004, bit a bit; los 005 a 007 cambian 1e-13 (20 incrementos elásticos en lugar de uno). 9 tests;
+  12 mutaciones, 12 cazadas. **Hallazgo sin corregir**: la suite pasa de unos 13 a 53 minutos, porque los
+  tests con la referencia en Python hacen 20 actualizaciones por fase elástica; pendiente de
+  decisión.)
 
   *Hecho cuando:* las tablas del barrido están en el changelog; los valores salen del protocolo sin
   retocarlo; los casos 001 a 007 siguen bit a bit; cada ajuste tiene su test que mueve el número en
@@ -124,7 +131,10 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   particiones en la meseta y convergen con tolerancia 1e-7 y 50 iteraciones (la de h0 = 0.125,
   P_lim = 1.006697, +0.67 %); el 002 de 16 × 64 con ψ = 0 no converge
   con ninguna tolerancia y no hay remedio con fuente en la bibliografía. Por conseguir: van Langen y
-  Vermeer (1990). Pendiente de decisión.)
+  Vermeer (1990).)
+  (Decisión de la propietaria, 2026-11-29: el 002 de 16 × 64 con ψ = 0 queda como **hallazgo
+  aceptado** de RF-8. Falta para cerrar la tarea: el anillo de 16 × 48 y las dos zapatas con los
+  valores por defecto de la T7, en un test, y el coste A/B.)
 
   *Hecho cuando:* el caso 002 con 16 × 64 y el anillo con 16 × 48, ψ = 0°, convergen con los valores
   por defecto y cumplen su tolerancia; o el hallazgo está en el changelog con el diagnóstico, y la
