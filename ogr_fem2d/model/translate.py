@@ -17,8 +17,12 @@ RF-11, RF-12, D3).
   material per material of the model (in its order), the material of every
   element from its region's assignment, the stages (``conditions``,
   ``loads``), the initial stresses and self weights (``field``). The solver
-  settings of every stage are the engine's defaults (D9: in elasticity they
-  do not move the number). It refuses:
+  settings of every stage are the engine's defaults (D9), but for the steps
+  of a model whose materials are all elastic: one (spec 007, T7, decision
+  of the owner of 2026-11-29). In elasticity the steps do not move the
+  number (tests/test_solver_settings_v0016.py: 1, 5 and 20 steps end at the
+  same place to 1e-12), and the 20 of the engine would cost 20 updates of
+  every point for nothing. It refuses:
 
   - a model without a mesh, or with the mesh of another model (its
     ``source`` is not the fingerprint of the mesher input of the model
@@ -137,9 +141,23 @@ def _materials(m: md.Model) -> tuple[em.Material, ...]:
     return tuple(em.Material(Elastic(mat.E, mat.nu), field.unit_weight(mat)) for mat in m.materials)
 
 
+#: The steps of every stage of a model whose materials are all elastic
+#: (spec 007, T7): one. A model with any plastic material takes the
+#: engine's default.
+ELASTIC_STEPS = 1
+
+
+def solver_steps(laws) -> int:
+    """The steps of every stage of a model with these constitutive laws."""
+    if all(isinstance(law, Elastic) for law in laws):
+        return ELASTIC_STEPS
+    return em.Stage(active=()).steps
+
+
 def to_engine(m: md.Model) -> em.EngineModel:
     ctx = context(m)
     materials = _materials(m)
+    steps = solver_steps(mat.law for mat in materials)
     index = {mat.id: k for k, mat in enumerate(m.materials)}
     region_material = [index[m.assignments[r.assignment].material] for r in ctx.geometry.regions]
     element_material = tuple(region_material[r] for r in ctx.mesh.element_region)
@@ -149,7 +167,7 @@ def to_engine(m: md.Model) -> em.EngineModel:
         restraints, imposed = conditions.stage_conditions(ctx, k, active)
         edge, nodal = loads.stage_loads(ctx, k, active)
         stages.append(em.Stage(active=active, restraints=restraints, imposed=imposed,
-                               nodal_loads=nodal, edge_loads=edge))
+                               nodal_loads=nodal, edge_loads=edge, steps=steps))
     base = em.EngineModel(m.analysis, ctx.mesh.nodes, ctx.mesh.elements, materials,
                           element_material, tuple(stages))
     stresses = field.initial_stresses(m, base)
@@ -265,7 +283,9 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
         (say("fem.deciding.mesh_size"), st.size, uniform),
         (say("fem.deciding.mesh_elements"), st.elements, uniform),
         (say("fem.deciding.mesh_windows"), len(st.windows), say("fem.deciding.windows.why")),
-        (say("fem.deciding.solver_steps"), stage.steps, say("fem.deciding.solver_steps.why")),
+        # every material of the model is elastic (spec 004, D9): one step
+        (say("fem.deciding.solver_steps"), solver_steps([Elastic(1.0, 0.0)]),
+         say("fem.deciding.solver_steps.elastic")),
         (say("fem.deciding.solver_tolerance"), stage.tolerance, default),
         (say("fem.deciding.solver_max_iterations"), stage.max_iterations, default),
         (say("fem.deciding.solver_max_cuts"), stage.max_cuts, default),

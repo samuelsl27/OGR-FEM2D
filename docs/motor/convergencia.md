@@ -13,7 +13,10 @@ tolerancia y cualquier número de escalones.
 
 ## Los valores por defecto
 
-Los de `Stage` (`engine/model.py`). El modelo del programa los toma de ahí.
+Los de `Stage` (`engine/model.py`). El modelo del programa los toma de ahí, salvo los escalones de
+un modelo con todos sus materiales elásticos, que se traduce con **uno** (`model/translate.py`,
+decisión de la propietaria del 2026-11-29): en elasticidad los escalones no mueven el número, y el
+resultado lo dice.
 
 | Ajuste | Valor | De dónde |
 |---|---|---|

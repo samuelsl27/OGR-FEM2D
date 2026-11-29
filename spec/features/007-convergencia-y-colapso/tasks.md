@@ -111,19 +111,26 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   25), 4 particiones y la búsqueda lineal de los estudios. El protocolo no se retocó: las tablas, el
   hallazgo y la enmienda están en el changelog y en el `esperado.json` del caso 008. Los casos 001 a
   004, bit a bit; los 005 a 007 cambian 1e-13 (20 incrementos elásticos en lugar de uno). 9 tests;
-  12 mutaciones, 12 cazadas. **Hallazgo sin corregir**: la suite pasa de unos 13 a 53 minutos, porque los
-  tests con la referencia en Python hacen 20 actualizaciones por fase elástica; pendiente de
-  decisión.)
+  12 mutaciones, 12 cazadas. Hallazgo: con 20 escalones la suite pasaba de unos 13 a 53 minutos;
+  por decisión de la propietaria, un modelo elástico se traduce con un escalón (`translate`), los
+  casos 005 a 007 vuelven a ser bit a bit y la suite tarda 24 minutos.)
 
   *Hecho cuando:* las tablas del barrido están en el changelog; los valores salen del protocolo sin
   retocarlo; los casos 001 a 007 siguen bit a bit; cada ajuste tiene su test que mueve el número en
   STR-05 (RF-11).
-- [ ] T8. **La variante (b) y las identidades** (RF-2, D2).
+- [x] T8. **La variante (b) y las identidades** (RF-2, D2).
 
   *Hecho cuando:* con los valores por defecto, las fases a 0.4, 0.8, 0.9 y 0.95 (2 + π) c convergen y
   la de 1.05 no, y dice hasta qué factor llegó; las identidades de la tabla (una iteración en
   elástico, independencia de escalones en elástico, descarga en una iteración, equilibrio de
   reacciones) en verde.
+  (Hecho el 2026-11-29: en la malla del caso, 0.4 a 0.95 convergen y 1.05 no, y llega a q = 1.00375
+  (2 + π) c; la meseta es de verdad (pendiente del asiento 1271 veces la elástica en 1.0035) y la
+  fase de 1.05 no converge con ninguna tolerancia. Queda por debajo de la variante (a) porque las
+  dos convergen a (2 + π) c y la flexible desde más cerca: +0.89, +0.39 y +0.17 % frente a +2.71,
+  +1.39 y +0.67 % en las tres mallas. `comprobaciones/estudio_flexible.py`; 1 test; 3 de 5
+  mutaciones cazadas, las 2 que sobreviven explicadas. Las identidades, ya en
+  `test_solver_settings_v0016.py` desde la T7.)
 - [ ] T9. **La robustez** (RF-8, D5), con lo que dijo la T2: la búsqueda lineal de Crisfield (1991),
   §9.2, medida A/B. (La búsqueda ya está, arriba; aquí, el cierre de RF-8 con los valores por
   defecto de la T7 y el coste A/B.)

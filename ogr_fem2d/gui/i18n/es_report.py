@@ -166,6 +166,10 @@ ES = {
     "solver: steps": "resolución: escalones",
     "the engine's default (D9: in elasticity it does not move the number)":
         "el defecto del motor (D9: en elasticidad no mueve el número)",
+    "one: the model is elastic, and in elasticity the steps do not move the number "
+    "(spec 007, T7)":
+        "uno: el modelo es elástico, y en elasticidad los escalones no mueven el número "
+        "(spec 007, T7)",
     "solver: tolerance": "resolución: tolerancia",
     "solver: max_iterations": "resolución: iteraciones máximas",
     "solver: max_cuts": "resolución: cortes máximos",

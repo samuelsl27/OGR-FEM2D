@@ -58,12 +58,14 @@ def _hand_mesh_005():
 def _hand_engine_005():
     """The engine input of case 005 as its caso.md describes it, in kPa: the
     hand-made mesh, one elastic material, the hydrostatic field of 30 MPa,
-    the outer square fixed, the hole's elements inactive."""
+    the outer square fixed, the hole's elements inactive; one step, as an
+    elastic model is solved (spec 007, T7)."""
     mesh = _hand_mesh_005()
     c = cm.case(C005)["modelo"]
     law = Elastic(cm.KPA * c["material"]["E"], c["material"]["nu"])
     restraints = tuple(em.Restraint(n, True, True) for n in km._nodes_of(mesh, km.OUTER))
-    stage = em.Stage(active=tuple(r == 0 for r in mesh.element_region), restraints=restraints)
+    stage = em.Stage(active=tuple(r == 0 for r in mesh.element_region), restraints=restraints,
+                     steps=1)
     base = em.EngineModel("plane_strain", mesh.nodes, mesh.elements, (em.Material(law),),
                           (0,) * len(mesh.elements), (stage,))
     p0 = cm.KPA * c["tension_inicial"]["p0"]

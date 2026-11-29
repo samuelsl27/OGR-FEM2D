@@ -712,9 +712,8 @@ origen y lo que el estudio no pudo cerrar. `docs/motor/entrada.md`, al día.
 
 **Los casos 001 a 007.** Los 001 a 004 dan sus ajustes y llaman a `solve_stage`, que no cambia: bit
 a bit. Los 005 a 007 pasan por el modelo, que todavía no tiene ajustes propios y toma los del motor:
-ahora se resuelven en 20 incrementos de una iteración. Su desplazamiento cambia 1.2e-13, 7.3e-13 y
-2.6e-14 en relativo (la suma de 20 incrementos elásticos en lugar de uno: redondeo), dentro de su
-tolerancia.
+con 20 incrementos de una iteración su desplazamiento cambiaba 1.2e-13, 7.3e-13 y 2.6e-14 en
+relativo (redondeo). Desde que un modelo elástico se traduce con un escalón (abajo), bit a bit.
 
 **Tests** (`tests/test_solver_settings_v0016.py`, 9 nuevos):
 
@@ -756,6 +755,78 @@ resuelven mallas grandes con la referencia en Python lo pagan entero:
 
 **En el programa apenas se nota**: con Rust, los casos 005, 006 y 007 pasan de 12.1 a 14.3 s, de 8.3
 a 9.4 s y de 5.4 a 6.0 s (del 10 al 20 % más), porque lo que domina es el ensamblaje, no las
-actualizaciones. Pendiente de decisión de la propietaria: dejarlo así; que un modelo solo elástico
-se traduzca con un escalón (el resultado no depende de los escalones, identidad probada a 1e-12, y
-los casos 005 a 007 volverían a ser bit a bit); o pasar esos tests a la variante de Rust.
+actualizaciones.
+
+### Un modelo elástico se traduce con un escalón (2026-11-29)
+
+**Decisión de la propietaria**, sobre el hallazgo de arriba: un modelo cuyos materiales son todos
+elásticos se resuelve con un escalón. En elasticidad los escalones no mueven el número (1, 5 y 20
+escalones acaban en el mismo sitio a 1e-12, `test_solver_settings_v0016`), y los 20 del motor
+costaban 20 actualizaciones de cada punto para nada.
+
+- `model/translate.py`: `solver_steps(leyes)` da 1 si todas son elásticas y el valor por defecto del
+  motor si alguna es plástica; `to_engine` lo pone en cada fase. El motor no cambia: quien le da
+  las fases decide (regla 11). Hoy el modelo es solo elástico (spec 004, D9), así que todas sus fases
+  van con un escalón; cuando la 008 traiga el Mohr-Coulomb, sus modelos tomarán los 20.
+- **Se muestra con el resultado** (regla 12): `deciding_values` dice «solver: steps = 1» con el
+  motivo «one: the model is elastic, and in elasticity the steps do not move the number (spec 007,
+  T7)», con su traducción al español.
+- **Los casos 005 a 007 vuelven a ser bit a bit**, y la suite baja de 53 a 24 minutos.
+- Tests: dos nuevos en `test_solver_settings_v0016` (un modelo elástico se traduce con un escalón y
+  lo dice; una ley plástica toma el valor del motor). El del progreso de `calculate` vuelve a su
+  escalón único, y el modelo del caso 005 escrito a mano (`test_validation_cases_v009`) lo pide.
+  Mutaciones, 4 de 4 cazadas: el escalón elástico a 20, siempre un escalón, la fase sin el escalón
+  calculado, y el valor mostrado sacado del motor.
+
+## T8 — La variante (b) del caso 008 con los valores por defecto (2026-11-29)
+
+`spec/features/007-convergencia-y-colapso/comprobaciones/estudio_flexible.py`; el test,
+`test_case008_prandtl_v0016.py` (RF-2, D2). La zapata flexible con presión uniforme, en fases en
+totales de 0.4, 0.8, 0.9, 0.95 y 1.05 (2 + π) c, con los valores por defecto del motor.
+
+**El criterio del caso se cumple**: en la malla del caso, las cuatro primeras fases convergen y la de
+1.05 no (`LineSearchError` agotadas las 4 particiones). El error dice hasta dónde llegó: 0.5375 de
+la fase, **q = 1.00375 (2 + π) c**, con el incremento más pequeño en 3.1e-3 de la fase. Con 16
+particiones, 1.00394 (incremento de 7.6e-7): con 4 la cota está a 2e-4 del colapso numérico.
+
+**La meseta es de verdad.** La curva carga–asiento en la malla del caso, con fases de q creciente:
+la pendiente del asiento en el eje, frente a la elástica, es 2.6 en 0.95, 20 en 1.00, 94 en 1.003 y
+**1271 en 1.0035**; en 1.004 ya no hay equilibrio. Y la fase de 1.05 no converge **con ninguna
+tolerancia**: ni con 1e-3 (el estudio de la T7) ni aceptando el residuo a 1e-2 (una mutación del
+test). Donde no hay equilibrio, Newton no baja el residuo: es lo que D1 suponía, y ahora está medido.
+
+**Por qué para por debajo de la variante (a)**: las dos convergen a (2 + π) c al refinar, y la
+flexible lo hace desde más cerca. En las tres mallas anidadas del caso, con los valores por defecto:
+
+| h0 | (b) flexible: q alcanzado, 16 particiones | (a) rígida: P(4 δ_e) | (a) rígida: P_lim (T6) |
+|---|---|---|---|
+| 0.5 m | 1.00887 (+0.89 %) | 1.02604 | 1.02708 (+2.71 %) |
+| 0.25 m (el caso) | 1.00394 (+0.39 %) | 1.01359 | 1.01390 (+1.39 %) |
+| 0.125 m | 1.00172 (+0.17 %) | 1.00659 | 1.00670 (+0.67 %) |
+
+- Los dos errores bajan a menos de la mitad en cada nivel (0.44 y 0.44 en la flexible, 0.51 y 0.48
+  en la rígida), y la diferencia entre ellas también (1.8, 1.0 y 0.5 %). Es la discretización, no
+  dos cargas límite distintas. Que las dos tengan la misma, (2 + π) c, es lo que el caso supone
+  (Prandtl para la presión uniforme, Hill para la zapata rígida y lisa); **sigue por comprobar en
+  la fuente** (Prandtl 1921 o Hill 1950, no conseguidos). De Souza Neto et al. (2008) solo tratan la
+  rígida (§7.5.4 y §8.4.3).
+- **Por qué la flexible queda más baja en la misma malla** (razonamiento propio, no de una fuente):
+  la zapata rígida obliga a que todos los nudos bajo ella bajen lo mismo; la flexible admite esos
+  desplazamientos y otros. Con más campos admisibles, un método en desplazamientos da una carga de
+  colapso igual o menor. Lo que se ve lo apoya: en la malla del caso, el último incremento que
+  converge (de 1.003 a 1.0035) baja el eje 13.7 mm y el borde de la zapata nada (−0.1 mm); el
+  mecanismo discreto de la flexible no es el de un bloque rígido.
+- **No es la cota de `reached`**: es una cota inferior del colapso numérico, pero con 16 particiones
+  se mueve 2e-4, y la diferencia con la rígida es de un 1 %.
+
+**RF-2 queda cumplido** en el caso: con los valores por defecto, la carga por encima de la banda no
+se da por convergida, y el error acota el colapso por debajo (q = 1.00375 (2 + π) c, a +0.4 % del
+valor exacto).
+
+**El test** (`TestTheCase.test_variant_b_with_the_defaults`, 35 s): las cuatro fases convergen con
+los valores por defecto, la de 1.05 no, `reached` y `smallest` tienen sentido, la carga alcanzada
+está entre 0.95 y 1.05 y el asiento en 0.95 pasa del doble del elástico. Mutaciones, 3 de 5
+cazadas: la presión de la variante al 90 %, `smallest` como el mayor, y una fase que no falla nunca
+agotadas las particiones (el cálculo no termina). Sobreviven dos, y es lo esperado: aceptar el
+residuo a 1e-2 (la fase de 1.05 tampoco converge así, arriba) y quitar la búsqueda lineal (la
+variante (b) converge hasta 0.95 sin ella; su efecto lo prueba `test_solver_settings_v0016`).

@@ -28,6 +28,16 @@ Invariants protected (T6):
   de Souza Neto et al. 2008, §7.5.4: 1.4 % when it was fixed), and the curve
   has stopped rising, |P32 - P24| / P32 <= 0.005; the curve rises
   monotonically on the way.
+
+Invariants protected (T8; RF-2, D2):
+
+* **the stage above collapse does not converge, with the engine's
+  defaults** (variant b, the protocol of esperado.json): on the mesh of the
+  case, the uniform pressure at 0.4, 0.8, 0.9 and 0.95 (2 + pi) c converges
+  and at 1.05 it does not; the failure says how far the stage got
+  (``reached``), and that load is inside the band of the case, between the
+  last pressure that converged and the one asked for. The settlement under
+  the strip at 0.95 is past the elastic one (the stages are plastic).
 """
 from __future__ import annotations
 
@@ -37,8 +47,11 @@ from pathlib import Path
 import numpy as np
 
 import _footing as ft
+from ogr_fem2d.engine import analysis
+from ogr_fem2d.engine import model as m
 from ogr_fem2d.engine.compiled import RUST
 from ogr_fem2d.engine.reference import solver
+from ogr_fem2d.engine.reference.elastic import Elastic
 
 CASE = Path(__file__).resolve().parents[1] / "validacion" / "casos" / "008-prandtl-zapata-tresca"
 COARSE = (30.0, 30.0, 0.5, 1.5 ** 0.5)          # W, D, h0, g: the first mesh of the study
@@ -136,3 +149,21 @@ class TestTheCase:
         error = p[-1] / target - 1.0
         assert 0.0 < error <= comparisons["P_lim"]["tolerancia_relativa"], error
         assert abs(p[-1] - p[-2]) / p[-1] <= comparisons["meseta"]["tolerancia_relativa"]
+
+
+    def test_variant_b_with_the_defaults(self):
+        e = _expected()
+        g, mesh_spec = e["modelo"]["geometria"], e["modelo"]["malla"]
+        mesh = ft.mesh_for(g["W"], g["D"], mesh_spec["h0"], mesh_spec["crecimiento"])
+        q = e["variantes"][1]["fases"]["q_sobre_P"]
+        assert q == [0.4, 0.8, 0.9, 0.95, 1.05]
+        out, err = ft.stages(ft.flexible(mesh, [x * ft.P_LIM for x in q], {}), RUST)
+        assert len(out) == 4 and isinstance(err, solver.INCREMENT_FAILURES), (len(out), err)
+        assert all(o.solved for o in out)
+        defaults = m.Stage(active=())
+        assert all((o.steps, o.tolerance) == (defaults.steps, defaults.tolerance) for o in out)
+        assert 0.0 < err.reached < 1.0 and 0.0 < err.smallest < 1.0 / defaults.steps
+        reached = q[3] + err.reached * (q[4] - q[3])
+        assert q[3] < reached < q[4], reached
+        elastic = ft.flexible(mesh, [0.95 * ft.P_LIM], dict(steps=1), Elastic(ft.E, ft.NU))
+        assert ft.settlement(mesh, out[3]) > 2.0 * ft.settlement(mesh, analysis.run(elastic, RUST)[0])

@@ -11,9 +11,8 @@ Invariants protected:
   the end says ``incomplete``; a cancellation ends after the last stage
   solved, ``cancelled``;
 * **a stage done says whether it was solved, its steps and its last
-  iteration**, those of its outcome (in elasticity the steps of the
-  engine's default, each of one iteration, or of none in a stage that
-  changes nothing);
+  iteration**, those of its outcome (in elasticity one step of one
+  iteration, or of none in a stage that changes nothing);
 * **it is told, it decides nothing**: the results with ``progress`` are the
   engine's, bit for bit, on a model of three stages and on case 007 opened
   from its ``modelo.ogrfem2d``.
@@ -67,17 +66,15 @@ class TestEvents:
     def test_steps_and_iterations_of_the_outcome(self):
         # stage 1 is the field stress in equilibrium, and stage 3 repeats
         # stage 2: neither changes anything, and neither is solved (spec 002);
-        # stage 2 excavates, the steps of the engine's default (20 since spec
-        # 007, T7; the model has no settings of its own yet), each of one iteration
+        # stage 2 excavates, one step of one iteration (an elastic model is
+        # solved in one step: spec 007, T7)
         _, heard, outcomes = _run(_three())
         done = [p for p in heard if p.event == calc.DONE]
         assert [p.solved for p in done] == [out.solved for out in outcomes] == [False, True, False]
         for p, out in zip(done, outcomes):
             last = max((it for step, it, _r in out.history if step == out.steps), default=0)
             assert (p.steps, p.iteration) == (out.steps, last)
-        steps = translate.to_engine(_three()).stages[0].steps
-        assert steps == 20
-        assert [(p.steps, p.iteration) for p in done] == [(steps, 0), (steps, 1), (steps, 0)]
+        assert [(p.steps, p.iteration) for p in done] == [(1, 0), (1, 1), (1, 0)]
 
     def test_a_stage_that_fails(self):
         free = md.Condition(md.FREE, md.Span("ext"), active=(False, True, True), name="Suelto")

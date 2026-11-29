@@ -176,6 +176,9 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.solver_steps", "solver: steps"),
     _spec("fem.deciding.solver_steps.why",
           "the engine's default (D9: in elasticity it does not move the number)"),
+    _spec("fem.deciding.solver_steps.elastic",
+          "one: the model is elastic, and in elasticity the steps do not move the number "
+          "(spec 007, T7)"),
     _spec("fem.deciding.solver_tolerance", "solver: tolerance"),
     _spec("fem.deciding.solver_max_iterations", "solver: max_iterations"),
     _spec("fem.deciding.solver_max_cuts", "solver: max_cuts"),

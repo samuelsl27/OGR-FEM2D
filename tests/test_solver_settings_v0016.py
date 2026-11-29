@@ -34,6 +34,11 @@ Invariants protected:
   converge, and how far it gets and the smallest increment it tries follow
   the cuts allowed; without the line search it does not converge (T5b).
 
+* **an elastic model is translated with one step** (spec 007, T7, decision
+  of the owner): every stage of ``translate.to_engine`` of a meshed model,
+  and the value said with the result; a model with a plastic law takes the
+  engine's default.
+
 Mutations (spec 007, tasks.md, T7): the five defaults of ``Stage`` changed,
 and ``analysis`` passing a fixed value instead of the stage's steps,
 tolerance, iterations, cuts and line search.
@@ -46,11 +51,14 @@ from pathlib import Path
 import numpy as np
 
 import _footing as ft
+import _models
 from ogr_fem2d.engine import analysis
 from ogr_fem2d.engine import model as m
 from ogr_fem2d.engine.compiled import RUST
 from ogr_fem2d.engine.reference import solver
 from ogr_fem2d.engine.reference.elastic import Elastic
+from ogr_fem2d.engine.reference.mohr_coulomb import MohrCoulomb
+from ogr_fem2d.model import translate
 
 COARSE = (30.0, 30.0, 0.5, 1.5 ** 0.5)          # the first mesh of the study of case 008
 ELASTIC = Elastic(ft.E, ft.NU)
@@ -217,3 +225,23 @@ class TestEverySettingMovesTheNumber:
         without, err = _strip(line_search=None)
         assert without is None and isinstance(err, solver.INCREMENT_FAILURES)
         assert err.reached < 1.0
+
+
+class TestTheElasticModel:
+    def test_it_is_translated_with_one_step(self):
+        m = translate.mesh(_models.with_stages(_models.tunnel(), 3))
+        engine = translate.to_engine(m)
+        assert all(isinstance(mat.law, Elastic) for mat in engine.materials)
+        assert [st.steps for st in engine.stages] == [1, 1, 1]
+        said = {what: value for what, value, _why in translate.deciding_values(m)}
+        assert said["solver: steps"] == 1
+        # the rest are the engine's
+        default = translate.em.Stage(active=())
+        assert all((st.tolerance, st.max_iterations, st.max_cuts, st.line_search)
+                   == (default.tolerance, default.max_iterations, default.max_cuts,
+                       default.line_search) for st in engine.stages)
+
+    def test_a_plastic_law_takes_the_engine_s_default(self):
+        plastic = MohrCoulomb(ft.E, ft.NU, ft.C, 0.0, 0.0)
+        assert translate.solver_steps([ELASTIC, plastic]) == m.Stage(active=()).steps == 20
+        assert translate.solver_steps([ELASTIC, ELASTIC]) == 1
