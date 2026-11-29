@@ -486,3 +486,192 @@ cambian todavía (steps = 1, tolerancia 1e-8, 25 iteraciones, sin particiones, s
 Los números en bruto de las 12 corridas que terminaron (P, fases, u_r de cada nudo del hueco,
 iteraciones), en `comprobaciones/estudio_defectos_t7.jsonl`. Se leen con `estudio_defectos.py
 compare <archivo>`.
+
+## T7 y RF-8 — El diagnóstico de los escalones y de la robustez (2026-11-29)
+
+`spec/features/007-convergencia-y-colapso/comprobaciones/diagnostico_escalones.py` (regla 6). Mira
+el motor desde fuera, como el de la T2: no cambia código, casos, criterios ni valores por defecto.
+Su salida, en `comprobaciones/diagnostico_escalones_t7.txt`. **Todo lo de abajo está pendiente de
+decisión de la propietaria.**
+
+### Por qué u_r(a) del 002 con ψ = 0 depende de los escalones
+
+Caso 002, ψ = 0, malla 8 × 32, la excavación en n escalones iguales (tolerancia 1e-10; con 1e-7
+cambia 3e-6 %). «Medida» es la del protocolo: la mayor diferencia de u_r en un nudo del hueco.
+
+| Escalones | Media de u_r(a), error | Peor nudo, error | Medida frente a 40 | Medida frente a 320 | Puntos que descargan |
+|---|---|---|---|---|---|
+| 5 | −0.149 % | −1.10 % | 0.66 % | 0.70 % | 0 |
+| 10 | −0.145 % | −1.20 % | 0.76 % | 0.55 % | 0 |
+| 20 | −0.144 % | −1.45 % | 1.00 % | 0.26 % | 0 |
+| 40 (la referencia del protocolo) | −0.113 % | +0.94 % | — | **0.92 %** | 9 |
+| 80 | −0.048 % | +1.03 % | 0.47 % | 0.46 % | 19 |
+| 160 | −0.023 % | −1.29 % | 0.85 % | 0.07 % | 21 |
+| 320 | −0.020 % | −1.36 % | 0.92 % | — | 26 |
+| 640, 1280, 2560 | +0.004, +0.005, +0.011 % | −1.32, −1.40, −1.36 % | 0.88–0.96 % | 0.07–0.09 % | 30–40 |
+
+Lo encontrado:
+
+- **No hay indicio de defecto.** La referencia en Python y Rust dan lo mismo (2e-17 m en u, 4e-13 MPa
+  en las tensiones, con 5, 10 y 20 escalones). El retorno ya estaba probado contra su fuente (spec
+  001 y T1), y cada incremento converge a 1e-10.
+- **Cada incremento tiene una sola solución.** El último incremento de las corridas de 10, 20 y 40
+  escalones, desde el mismo estado convergido, resuelto con Newton completo desde 48 iterados de
+  partida (cero, los campos finales de las corridas con otros escalones, la solución con un 1 % de
+  ruido): los que convergen (42, 44 y 32) van todos a la misma. La función constitutiva incremental
+  no depende de la trayectoria dentro del incremento (de Souza Neto et al. 2008, ec. 4.60, pág. 95),
+  así que dos soluciones serían dos raíces del mismo sistema. No las hay: **lo que cambia con los
+  escalones es la trayectoria, no el solver**.
+- **Lo que cambia es el reparto de u_r a lo largo del hueco, no su media.** La media va al valor
+  exacto: −0.15 % con 5 escalones y −0.02 % con 320. El reparto (0.0082 a 0.0084 m, de −1.4 % a
+  +1.1 %) es el error de esta malla, y lo tienen todas las dilatancias: con ψ = 5° el peor nudo está
+  a −1.3 %, y con ψ = 30° en esta malla a −6.6 % (por eso su variante usa 16 × 64).
+- **Con ψ = 0 ese reparto no se asienta al añadir escalones; con ψ ≥ 5° sí.** La medida de 20
+  escalones frente a 320: 0.26 % (ψ = 0), 0.28 % (ψ = 2°), 0.07 % (ψ = 5°), 0.24 % (ψ = 30°). Pero con
+  ψ = 30° baja a la mitad cada vez que se doblan los escalones (0.24, 0.13, 0.06, 0.02 %: el error de
+  primer orden del Euler implícito), y con ψ = 0 va sin orden: 0.70, 0.55, 0.26, **0.92**, 0.46,
+  0.07 %. Con 15, 25, 30, 50, 60 y 100 escalones da 0.33, 0.78, 0.73, 0.79, 0.16 y 0.38 %.
+- **Lo que acompaña al desorden: puntos de la zona plástica que descargan en elástico.** En la
+  solución exacta ningún punto descarga. Con ψ = 30° tampoco aquí (0 en todas las corridas). Con
+  ψ = 5° descargan hasta 12 y con ψ = 2° hasta 15, y la medida se asienta igual. Con ψ = 0 descargan
+  entre 9 y 40, a r = 1.11, 1.33 y 1.59 m, dentro de la zona plástica (R0 = 1.735 m), en unos
+  sectores sí y en otros no, y cuáles depende de los escalones. Los estados finales de 20 y de 320
+  escalones se distinguen por 6 puntos de 1536, plásticos en uno y elásticos en el otro. **No es el
+  cambio de región del retorno**: los puntos en la arista σ_z = σ_θ son 56 en las corridas de 5 a
+  320 escalones.
+- **El último 5 % de la carga decide.** Con 19 escalones iguales hasta 0.95 y el resto en 2, 4, 8,
+  16 y 32 partes, la medida frente a una sola parte es 0.12, 0.18, 0.22, 0.24, 0.25 % con ψ = 30°
+  (se cierra por mitades, sin descargas) y 0.96, 0.37, 0.26, 0.25, 0.30 % con ψ = 0 (9 a 19
+  descargas). Con ψ = 0, mover cada factor de carga de 20 escalones un 1 % de un escalón cambia el
+  resultado un 0.95 % en 2 de 5 pruebas: aquellas en las que un incremento se parte (en la que se
+  miró por dentro, el último, de 0.95 a 1). Con ψ = 2°, 5° y 30°, 0.003 % o menos.
+- **La tangente lo anuncia.** Con ψ = 30° K_T es simétrica y definida positiva en todos los estados.
+  Con ψ = 0 no es simétrica y su parte simétrica es indefinida desde el factor 0.75 (de 7 a 27
+  valores propios negativos, hasta −76 veces el menor del elástico); con ψ = 5°, desde 0.85. No es
+  singular (el valor singular menor baja de 0.98 a 0.47 del elástico), pero en el estado final de 20
+  escalones con ψ = 0 tiene un valor propio de parte real negativa.
+- **Lo dice la fuente.** Clausen (2007), apéndice B, §6.1, pág. 151 (PDF 165): «With the denser
+  meshes the calculation with the non-associated material needs an increased number of load steps to
+  avoid numerical instability. This problem is more outspoken with higher friction angles, if the
+  dilation angle is kept as ψ = 0. This problem is related to the non-uniqueness of the solutions
+  for a non-associated material and is therefore not related to the stress return in each Gauss
+  point». Y en la pág. 82 (PDF 96), con Vermeer (1990): la carga de un material no asociado «is less
+  certain because of the non-uniqueness of the solutions». De Souza Neto et al. (2008), §7.2.10,
+  págs. 212–213: el retorno implícito es de primer orden y estable (Ortiz y Popov 1985, que
+  incluyen el flujo no asociado), así que el integrador no es la causa. Sus mapas de isoerror del
+  Mohr-Coulomb (§8.2.3, págs. 315–316) son solo del flujo asociado.
+
+**Consecuencia para el protocolo.** El criterio de los escalones compara con 40 escalones iguales,
+y esa referencia no está convergida en el 002 con ψ = 0: se aparta un 0.92 % del límite de
+escalones finos (160 a 2560 coinciden entre sí al 0.1 %), más que los candidatos. Frente a ese
+límite, 20 iguales queda a 0.26–0.31 %, 10 a 0.53–0.61 % y 5 a 0.68–0.77 %. Que 20 quede por debajo
+de 0.5 % es en parte suerte (25 y 30 quedan a 0.78 y 0.73 %): **entre 5 y 100 escalones, este caso
+se mueve hasta un 1 % sin orden, y no hay número de escalones que lo evite**. Todos los valores
+quedan dentro del 2 % del caso (el peor, 1.45 %).
+
+### Por qué el tamaño automático no termina
+
+Variante (a) del caso 008, malla gruesa (30 m, h0 = 0.5 m), tolerancia 1e-7, 8 particiones,
+búsqueda lineal:
+
+| Escalones | Fases | Incrementos | Iteraciones | Tiempo |
+|---|---|---|---|---|
+| 20 iguales | 14 de 14 | 280 | 2550 | 29 s |
+| ec. (9.40), (3, 0.1, 0.5), sin mínimo | 4 de 14 en 120 s | 1142 (3132 con la quinta fase a medias) | 3563 | parado |
+| lo mismo con I_d = 6 | 13 de 14 en 120 s | 1269 | 7942 | parado |
+| (3, 0.1, 0.5) con mínimo 0.05 | 14 de 14 | 263 | 2426 | 35 s |
+
+- **No hay defecto en `solver.py`.** Los tamaños siguen la ec. (9.40) al pie de la letra: 0.1,
+  0.0866 (tras 4 iteraciones), 0.0671 (tras 5), y así. `Automatic.next_size` y el bucle de `pending`
+  hacen lo que dice Crisfield (1991), pág. 287.
+- **La regla solo puede encoger.** Con I_d = 3, el incremento crece si el anterior tomó 2
+  iteraciones o menos, se queda igual con 3 y encoge con 4 o más. Con Newton completo y tolerancia
+  1e-7, un incremento plástico casi nunca baja de 3: de 3132 incrementos, 106 tomaron 2 iteraciones,
+  2764 tomaron 3 y 261 tomaron 4 o más. El tamaño baja hasta 1.1e-5 de la fase (en la cuarta). La
+  regla busca el tamaño con el que Newton converge en I_d iteraciones, y con esta tolerancia ese
+  tamaño es de 1e-4 a 1e-5 de la fase.
+- **En la meseta es peor**: un incremento de 0.05 toma allí de 12 a 17 iteraciones. Con I_d = 6, el
+  tamaño encoge hasta que toma 6, y eso son de 115 a 448 incrementos por fase.
+- **Le falta el mínimo**, que Crisfield deja a elección («a maximum and, possibly, a minimum
+  increment size») y el protocolo excluyó («sin mínimo»). Con mínimo 0.05 termina, y es el mínimo el
+  que manda: 19 incrementos por fase y casi las mismas iteraciones que 20 iguales.
+- En la malla del caso, fuera del protocolo y solo como medida: (3, 0.1, 0.5) con mínimo 0.05 da
+  P_lim = 1.013904 con 3544 iteraciones, frente a las 3690 de 20 iguales, y en el 002 con ψ = 0 se
+  aparta un 0.57 % de 40 escalones. Tampoco cumple el 0.5 %.
+
+### Los tres casos de RF-8
+
+**Las dos zapatas no se rompen: agotan las iteraciones y las particiones en la meseta.** Con el
+asiento impuesto más allá del colapso, en las fases que fallan los incrementos que convergen toman
+de 14 a 25 iteraciones, y los demás pasan de 25. El residuo se queda entre 1e-3 y 1e-5 durante unas
+15 iteraciones (la firma de la T5b) y después cae. Un incremento que no llega se parte, sus mitades convergen en 14 a 23 iteraciones, y
+las particiones de la fase se acaban. La tangente en la meseta no es singular: en la malla gruesa,
+su valor singular menor es el 2.4–3.8 % del elástico.
+
+| Caso, 20 escalones | Ajustes | Resultado |
+|---|---|---|
+| 60 m, h0 = 0.25 | 1e-10, 8 particiones, 25 iteraciones | falla en 24 δ_e (llega a 0.45 de la fase) |
+| | 1e-7, 8 particiones, 25 iteraciones | falla en 24 δ_e (0.50) |
+| | 1e-7, 16 particiones | falla en 24 δ_e (0.95) |
+| | 1e-7, 32 particiones | **converge**: P_lim = 1.016456 (17 y 16 particiones en las dos últimas fases) |
+| | 1e-7, 8 particiones, **50 iteraciones** | **converge**: 1.016456 (8 y 7 particiones; 32 iteraciones como mucho) |
+| 30 m, h0 = 0.125 | 1e-10, 8 particiones, 25 iteraciones | falla en 6 δ_e (residuo 2.4e-8 en la iteración 25) |
+| | 1e-7, 8 particiones, 25 iteraciones | pasa 6 y 8 δ_e (1.006660, 1.006674), falla en 12 δ_e (0.50) |
+| | 1e-7, 8 particiones, **50 iteraciones** | **converge**: P_lim = 1.006697 (8 y 7 particiones en las dos últimas fases; 40 iteraciones como mucho; 37 min) |
+
+Con esa corrida, la familia de mallas del caso 008 queda completa: el error de P_lim es +2.71, +1.39
+y **+0.67 %** con h0 = 0.5, 0.25 y 0.125, a la mitad en cada nivel, y la meseta de la fina es
+0.0003 %. Las dos que convergen con 50 iteraciones gastan las 8 particiones en la fase de 24 δ_e:
+pasan sin holgura.
+
+El «residuo 2.4e-8 frente a 1e-10» de la T6 era eso: la iteración 22 ya estaba en 4.8e-8, y con
+1e-7 ese incremento converge. **En la malla del caso el margen es nulo**: con 20 iguales y 1e-7, el
+incremento que más tarda toma 25 iteraciones, justo el máximo (`estudio_defectos_t7.jsonl`,
+`most`). El criterio de `iteraciones_max` se cumple, sin holgura.
+
+**El 002 con 16 × 64 y ψ = 0 es otra cosa.** No converge con 1e-10, 1e-7 ni 1e-5 (se para entre
+0.86 y 0.90 con 5, 20, 40 y 80 escalones). La barrera sube con la dilatancia: 0.90–0.91 con ψ = 1°,
+0.95 con ψ = 2°. Con ψ = 5° converge con 5 y 20 escalones (peor nudo, −0.17 %) y **falla con 40**, en
+0.98. Siguiendo el camino con escalones de 0.0125 y partiendo a mano, los estados convergidos tienen
+una tangente sana (valor singular menor, 0.81–0.84 del elástico en 52 de 53; uno, en 0.8609, con
+0.013): no se ve un punto límite. La casi singularidad aparece dentro de las iteraciones: en el
+incremento de 0.85 a 0.8625, la iteración 3 tiene 292 puntos plásticos, residuo 8e-4 y una tangente
+con valor singular **0.008** del elástico; la corrección siguiente manda un punto al vértice. Es el
+mecanismo de la T2, medido. Partir no ayuda (con incrementos de 2e-5 de la fase sigue sin converger,
+en 0.868), y la búsqueda lineal tampoco (llega dos veces a la cota del paso, T9).
+
+**Lo que hay con fuente**, sin inventar:
+
+- La búsqueda lineal (Crisfield 1991, §9.2): ya está, y no basta para el 002.
+- La tangente consistente en aristas y vértice (de Souza Neto et al. 2008, §8.2.4, págs. 316–319):
+  es la que hay, y la T1 la comprobó contra la derivada numérica. No ofrece otra.
+- Clausen (2007), cap. 8, págs. 93–100 (PDF 107–114): añadir una rigidez pequeña en las direcciones
+  singulares de la matriz constitutiva del vértice (ec. 8.8) y de las aristas (ec. 8.13). Cambia la
+  matriz de la iteración, no el residuo ni la solución. Lo presenta para materiales **asociados** de
+  fricción alta, con parámetros α y β que «seem to be problem dependent», y concluye que «requires
+  further work before it is fully justified» (pág. 102). No se ha probado aquí.
+- La longitud de arco (Crisfield 1991, cap. 9; de Souza Neto et al. 2008, §4.4): fuera por D5 (4).
+  Lo medido no apunta a un punto límite.
+- **Por conseguir**, las que cita Clausen para este problema: van Langen y Vermeer (1990),
+  «Automatic step size correction for non-associated plasticity problems», *Int. J. Numer. Methods
+  Eng.* 29, 579–598 (según Clausen, pág. 8, lo que hace eficiente un cálculo «even for a high degree
+  of non-associativity»); de Borst (1988), «Bifurcations in finite-element models with a
+  non-associated flow law», *Int. J. Numer. Anal. Methods Geomech.* 12(1), 99–116; Vermeer (1990),
+  «The orientation of shear bands in biaxial tests», *Géotechnique* 40(2), 223–236.
+
+### Lo que se propone (sin aplicar)
+
+1. **Escalones por defecto: 20 iguales**, el único candidato que lleva la zapata al colapso. El
+   1.0 % del 002 con ψ = 0 queda como hallazgo: el criterio no lo puede cumplir ningún candidato,
+   porque su referencia no está convergida. Como alternativa, una enmienda razonada: en esa variante
+   comparar la media de u_r(a) sobre el hueco (20 frente a 40 escalones: 0.03 %), que es lo que
+   converge. El valor elegido es el mismo con las dos.
+2. **El automático, no por defecto.** Sin mínimo no termina; con mínimo equivale a los escalones
+   iguales de ese mínimo en las fases plásticas. Solo ahorraría en las fases elásticas, y probarlo
+   como candidato pide una enmienda del protocolo.
+3. **Iteraciones y particiones**: por el protocolo saldrían 25 y 4 (20 iguales no parte ningún
+   incremento, así que el barrido de 4, 8 y 16 particiones daría lo mismo; no se ha corrido).
+   Hallazgo: 25 está en el límite en el propio caso, y las dos zapatas de RF-8 convergen con 50.
+   Subirlo a 50 es una enmienda, y la decide la propietaria.
+4. **RF-8**: las dos zapatas convergen con tolerancia 1e-7 y 50 iteraciones; quedan explicadas. El
+   002 de 16 × 64 con ψ = 0, hallazgo aceptado si no se consigue van Langen y Vermeer (1990).

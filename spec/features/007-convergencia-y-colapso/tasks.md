@@ -102,6 +102,11 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   (En curso, 2026-11-28: la tolerancia sale 1e-7. En los escalones, ningún candidato cumple el
   protocolo (changelog, «T7 (en curso)»), y está pendiente de decisión. Las identidades de la T8 ya
   están en `tests/test_solver_settings_v0016.py`.)
+  (Diagnóstico, 2026-11-29, en `comprobaciones/diagnostico_escalones.py` y en el changelog, «T7 y
+  RF-8»: sin indicio de defecto. Con ψ = 0 el 002 se mueve hasta un 1 % con los escalones sin orden,
+  por el flujo no asociado (Clausen 2007), y la referencia de 40 escalones es la que más se aparta
+  del límite de escalones finos. El automático sin mínimo solo puede encoger. **Sigue pendiente de
+  decisión**: 20 iguales con el hallazgo anotado, o una enmienda razonada del criterio.)
 
   *Hecho cuando:* las tablas del barrido están en el changelog; los valores salen del protocolo sin
   retocarlo; los casos 001 a 007 siguen bit a bit; cada ajuste tiene su test que mueve el número en
@@ -115,6 +120,11 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
 - [ ] T9. **La robustez** (RF-8, D5), con lo que dijo la T2: la búsqueda lineal de Crisfield (1991),
   §9.2, medida A/B. (La búsqueda ya está, arriba; aquí, el cierre de RF-8 con los valores por
   defecto de la T7 y el coste A/B.)
+  (Diagnóstico, 2026-11-29, changelog, «T7 y RF-8»: las dos zapatas agotan iteraciones y
+  particiones en la meseta y convergen con tolerancia 1e-7 y 50 iteraciones (la de h0 = 0.125,
+  P_lim = 1.006697, +0.67 %); el 002 de 16 × 64 con ψ = 0 no converge
+  con ninguna tolerancia y no hay remedio con fuente en la bibliografía. Por conseguir: van Langen y
+  Vermeer (1990). Pendiente de decisión.)
 
   *Hecho cuando:* el caso 002 con 16 × 64 y el anillo con 16 × 48, ψ = 0°, convergen con los valores
   por defecto y cumplen su tolerancia; o el hallazgo está en el changelog con el diagnóstico, y la

@@ -1,0 +1,343 @@
+The output of diagnostico_escalones.py (spec 007, T7 and RF-8), 2026-11-29, Rust variant.
+First, the part 'all'. Then the runs of variant (a) of case 008 for RF-8, made with the first
+version of the part 'footing' (the same calls; its lines also give the line searches and the
+time; one line per stage, the lines of the increments left out), and one run of estudio_defectos.py
+with a candidate that is NOT in the protocol of case 008 (a measure, not a choice).
+The parts stopped by a time limit (automatic) depend on the load of the machine.
+
+== steps: case 002, 8 x 32; errors of u_r(a) against the exact solution, %
+psi = 0: steps | mean | worst node | spread | measure vs 40 steps, vs 320 | plastic at the end | plastic -> elastic | iterations, cuts, searches
+      5 | -0.149 | -1.097 (node 0) | 2.183 | 0.658, 0.700 | 150 | 0 | 14, 0, 0
+     10 | -0.145 | -1.195 (node 0) | 2.271 | 0.755, 0.547 | 150 | 0 | 29, 0, 1
+     15 | -0.141 | -1.259 (node 0) | 2.278 | 0.818, 0.333 | 150 | 0 | 40, 0, 1
+     20 | -0.144 | -1.446 (node 0) | 2.432 | 1.004, 0.262 | 148 | 0 | 69, 0, 20
+     25 | -0.179 | -1.168 (node 0) | 2.031 | 0.729, 0.783 | 144 | 0 | 69, 0, 2
+     30 | -0.034 | +0.999 (node 14) | 1.755 | 0.418, 0.728 | 145 | 6 | 103, 1, 22
+     40 | -0.113 | +0.936 (node 14) | 1.755 | 0.000, 0.921 | 143 | 9 | 106, 0, 3
+     50 | -0.062 | +0.985 (node 14) | 1.754 | 0.302, 0.787 | 144 | 16 | 128, 0, 3
+     60 | -0.048 | -1.278 (node 0) | 2.298 | 0.838, 0.160 | 147 | 15 | 155, 0, 7
+     80 | -0.048 | +1.033 (node 14) | 1.936 | 0.465, 0.456 | 145 | 19 | 227, 1, 34
+    100 | -0.033 | +1.071 (node 14) | 2.050 | 0.541, 0.380 | 145 | 20 | 267, 0, 26
+    160 | -0.023 | -1.294 (node 0) | 2.387 | 0.853, 0.069 | 146 | 21 | 408, 1, 22
+    320 | -0.020 | -1.364 (node 0) | 2.471 | 0.922, 0.000 | 146 | 26 | 737, 0, 11
+    640 | +0.004 | -1.317 (node 0) | 2.453 | 0.876, 0.068 | 145 | 30 | 1370, 0, 48
+   1280 | +0.005 | -1.397 (node 0) | 2.541 | 0.955, 0.076 | 145 | 37 | 2659, 0, 100
+   2560 | +0.011 | -1.357 (node 0) | 2.509 | 0.916, 0.090 | 143 | 40 | 5242, 3, 119
+  by node, theta = 0 ... 90:
+      5: -1.10 -0.39 -0.44 +0.01 -0.46 +0.05 -0.63 +0.05 -0.58 +0.02 +0.19 -0.13 +0.76 -0.36 +1.09 -0.74 +0.12
+     20: -1.45 -0.44 -0.55 +0.14 -0.61 +0.13 -0.58 +0.02 -0.15 -0.06 +0.66 -0.17 +0.75 -0.40 +0.99 -0.78 +0.06
+     40: -0.43 -0.41 -0.18 -0.25 -0.21 -0.17 -0.33 -0.12 -0.36 -0.19 +0.59 -0.24 +0.68 -0.42 +0.94 -0.82 +0.01
+    320: -1.36 -0.33 -0.28 +0.27 -0.57 +0.32 -0.84 +0.18 -0.11 +0.19 +0.90 +0.01 +0.85 -0.23 +1.11 -0.63 +0.19
+  20 steps against 320, points plastic in one and elastic in the other, r = 1.332, 1.332, 1.332, 1.591, 1.728, 1.728 (R0 = 1.735)
+  the Python reference against Rust, 5 steps: largest difference of u 2.6e-17 m, of the stresses 3.8e-13 MPa
+  the Python reference against Rust, 10 steps: largest difference of u 1.9e-17 m, of the stresses 1.7e-13 MPa
+  the Python reference against Rust, 20 steps: largest difference of u 2.0e-17 m, of the stresses 1.4e-13 MPa
+psi = 2: steps | mean | worst node | spread | measure vs 40 steps, vs 320 | plastic at the end | plastic -> elastic | iterations, cuts, searches
+      5 | -0.200 | -1.131 (node 0) | 2.096 | 0.303, 0.171 | 148 | 0 | 15, 0, 0
+     10 | -0.196 | -1.157 (node 0) | 2.129 | 0.328, 0.196 | 148 | 0 | 29, 0, 1
+     20 | -0.197 | -1.240 (node 0) | 2.187 | 0.411, 0.279 | 149 | 0 | 60, 0, 4
+     40 | -0.201 | +0.916 (node 14) | 1.741 | 0.000, 0.132 | 146 | 1 | 104, 0, 4
+     80 | -0.201 | +0.923 (node 14) | 1.819 | 0.070, 0.062 | 146 | 8 | 196, 0, 2
+    160 | -0.201 | -0.935 (node 0) | 1.860 | 0.108, 0.023 | 147 | 15 | 382, 0, 2
+    320 | -0.200 | -0.958 (node 0) | 1.886 | 0.132, 0.000 | 147 | 15 | 704, 0, 3
+  by node, theta = 0 ... 90:
+      5: -1.13 -0.49 -0.46 -0.07 -0.43 -0.04 -0.51 -0.04 -0.61 +0.04 -0.19 -0.09 +0.45 -0.30 +0.97 -0.70 +0.22
+     20: -1.24 -0.51 -0.48 -0.05 -0.43 -0.03 -0.54 -0.01 -0.61 +0.02 -0.06 -0.10 +0.47 -0.28 +0.95 -0.68 +0.24
+     40: -0.83 -0.49 -0.43 -0.18 -0.42 -0.14 -0.45 -0.10 -0.57 -0.04 -0.12 -0.19 +0.41 -0.30 +0.92 -0.69 +0.21
+    320: -0.96 -0.48 -0.50 -0.15 -0.46 -0.10 -0.47 -0.09 -0.55 -0.02 -0.09 -0.18 +0.41 -0.28 +0.93 -0.66 +0.23
+psi = 5: steps | mean | worst node | spread | measure vs 40 steps, vs 320 | plastic at the end | plastic -> elastic | iterations, cuts, searches
+      5 | -0.255 | -1.311 (node 0) | 2.107 | 0.055, 0.079 | 145 | 0 | 14, 0, 0
+     10 | -0.251 | -1.311 (node 0) | 2.116 | 0.053, 0.070 | 145 | 0 | 29, 0, 1
+     20 | -0.253 | -1.345 (node 0) | 2.139 | 0.065, 0.073 | 145 | 0 | 58, 0, 1
+     40 | -0.253 | -1.280 (node 0) | 2.089 | 0.000, 0.024 | 145 | 0 | 99, 0, 0
+     80 | -0.253 | -1.272 (node 0) | 2.087 | 0.015, 0.009 | 145 | 2 | 196, 0, 1
+    160 | -0.252 | -1.270 (node 0) | 2.085 | 0.021, 0.004 | 145 | 7 | 377, 0, 0
+    320 | -0.252 | -1.272 (node 0) | 2.087 | 0.024, 0.000 | 145 | 12 | 698, 0, 0
+  by node, theta = 0 ... 90:
+      5: -1.31 -0.63 -0.50 -0.12 -0.48 -0.08 -0.51 -0.09 -0.53 +0.02 -0.40 -0.06 +0.13 -0.26 +0.80 -0.67 +0.37
+     20: -1.35 -0.65 -0.51 -0.12 -0.48 -0.08 -0.48 -0.11 -0.54 +0.02 -0.39 -0.06 +0.12 -0.24 +0.79 -0.64 +0.40
+     40: -1.28 -0.64 -0.52 -0.14 -0.49 -0.10 -0.49 -0.13 -0.52 +0.01 -0.40 -0.11 +0.12 -0.21 +0.81 -0.61 +0.41
+    320: -1.27 -0.62 -0.53 -0.13 -0.50 -0.10 -0.50 -0.13 -0.53 -0.00 -0.41 -0.12 +0.12 -0.20 +0.82 -0.59 +0.42
+psi = 30: steps | mean | worst node | spread | measure vs 40 steps, vs 320 | plastic at the end | plastic -> elastic | iterations, cuts, searches
+      5 | -0.710 | -6.931 (node 0) | 12.086 | 0.270, 0.395 | 138 | 0 | 15, 0, 0
+     10 | -0.702 | -6.810 (node 0) | 11.912 | 0.219, 0.344 | 138 | 0 | 32, 0, 0
+     20 | -0.714 | -6.753 (node 0) | 11.744 | 0.114, 0.238 | 138 | 0 | 57, 0, 0
+     40 | -0.748 | -6.692 (node 0) | 11.565 | 0.000, 0.125 | 138 | 0 | 106, 0, 0
+     80 | -0.765 | -6.648 (node 0) | 11.451 | 0.066, 0.059 | 138 | 0 | 204, 0, 0
+    160 | -0.773 | -6.621 (node 0) | 11.384 | 0.104, 0.020 | 138 | 0 | 382, 0, 0
+    320 | -0.776 | -6.604 (node 0) | 11.345 | 0.125, 0.000 | 138 | 0 | 726, 0, 0
+  by node, theta = 0 ... 90:
+      5: -6.93 -2.47 -1.98 +0.06 -1.89 +0.30 -1.96 +0.40 -1.89 +0.55 -1.51 +0.75 -0.98 +0.36 -0.83 +0.79 +5.16
+     20: -6.75 -2.49 -1.91 -0.02 -1.79 +0.21 -1.86 +0.28 -1.79 +0.44 -1.37 +0.68 -0.89 +0.30 -0.85 +0.70 +4.99
+     40: -6.69 -2.52 -1.92 -0.09 -1.80 +0.12 -1.89 +0.16 -1.85 +0.35 -1.35 +0.67 -0.82 +0.28 -0.87 +0.63 +4.87
+    320: -6.60 -2.53 -1.90 -0.14 -1.79 +0.05 -1.90 +0.06 -1.89 +0.26 -1.32 +0.65 -0.78 +0.25 -0.89 +0.56 +4.74
+== last: 19 equal steps to 0.95, then the last 5 % of the load in equal parts (no cuts)
+psi = 0: parts | mean error, % | measure against 1 part, % | plastic -> elastic
+      1 | -0.144 | 0.000 | 0
+      2 | -0.113 | 0.957 | 9
+      4 | -0.048 | 0.370 | 12
+      8 | -0.020 | 0.264 | 12
+     16 | -0.019 | 0.254 | 17
+     32 | +0.009 | 0.301 | 19
+psi = 1: parts | mean error, % | measure against 1 part, % | plastic -> elastic
+      1 | -0.173 | 0.000 | 0
+      2 | -0.173 | 0.913 | 5
+      4 | -0.163 | 0.558 | 12
+      8 | -0.160 | 0.512 | 15
+     16 | -0.155 | 0.469 | 16
+     32 | -0.143 | 0.404 | 19
+psi = 2: parts | mean error, % | measure against 1 part, % | plastic -> elastic
+      1 | -0.197 | 0.000 | 0
+      2 | -0.200 | 0.394 | 1
+      4 | -0.200 | 0.322 | 7
+      8 | -0.200 | 0.282 | 8
+     16 | -0.200 | 0.261 | 9
+     32 | -0.199 | 0.251 | 10
+psi = 5: parts | mean error, % | measure against 1 part, % | plastic -> elastic
+      1 | -0.253 | 0.000 | 0
+      2 | -0.253 | 0.059 | 0
+      4 | -0.252 | 0.061 | 2
+      8 | -0.252 | 0.062 | 5
+     16 | -0.251 | 0.059 | 7
+     32 | -0.251 | 0.058 | 7
+psi = 30: parts | mean error, % | measure against 1 part, % | plastic -> elastic
+      1 | -0.714 | 0.000 | 0
+      2 | -0.755 | 0.115 | 0
+      4 | -0.776 | 0.183 | 0
+      8 | -0.785 | 0.219 | 0
+     16 | -0.790 | 0.238 | 0
+     32 | -0.792 | 0.247 | 0
+== unique: the last increment of the n-step run of case 002 (psi = 0, 8 x 32), from different starting iterates
+  n = 10: from the state at 0.9000, 48 starting iterates, 6 without convergence, the others to 1 distinct solution(s)
+  n = 20: from the state at 0.9500, 48 starting iterates, 4 without convergence, the others to 1 distinct solution(s)
+  n = 40: from the state at 0.9750, 48 starting iterates, 16 without convergence, the others to 1 distinct solution(s)
+== sensitive: 20 equal steps against 20 steps with every load factor moved at random by up to a fraction of a step; the measure, %, in five trials
+psi = 0 (cuts 0):  0.0001: 0.0000, 0.0000, 0.0000, 0.0000, 0.0000  0.01: 0.9469 (1 cuts), 0.0024, 0.9456 (1 cuts), 0.0014, 0.0022  0.1: 0.1085, 1.0597 (1 cuts), 0.0527, 0.0557, 0.0741
+psi = 2 (cuts 0):  0.0001: 0.0000, 0.0000, 0.0000, 0.0000, 0.0000  0.01: 0.0011, 0.0006, 0.0018, 0.0004, 0.0012  0.1: 0.0105, 0.0145, 0.0149, 0.0039, 0.0052
+psi = 5 (cuts 0):  0.0001: 0.0000, 0.0000, 0.0000, 0.0000, 0.0000  0.01: 0.0021, 0.0006, 0.0024, 0.0003, 0.0007  0.1: 0.0209, 0.0087, 0.0069, 0.0082, 0.0192
+psi = 30 (cuts 0):  0.0001: 0.0000, 0.0000, 0.0000, 0.0000, 0.0000  0.01: 0.0014, 0.0016, 0.0015, 0.0018, 0.0025  0.1: 0.0222, 0.0375, 0.0296, 0.0204, 0.0122
+== tangent: K_T at the converged end of each increment, 8 x 32, 20 steps; over the smallest eigenvalue of the elastic stiffness
+psi = 0: factor | plastic points | smallest singular value | smallest real part of an eigenvalue | smallest eigenvalue of the symmetric part (how many < 0)
+  0.65 |    8 | 0.984 | +0.984 | +0.98 (0)
+  0.70 |   18 | 0.940 | +0.942 | +0.88 (0)
+  0.75 |   39 | 0.900 | +0.904 | -11.79 (7)
+  0.80 |   56 | 0.871 | +0.880 | -14.39 (10)
+  0.85 |   64 | 0.846 | +0.865 | -38.11 (13)
+  0.90 |   88 | 0.802 | +0.851 | -60.86 (14)
+  0.95 |  105 | 0.761 | +0.869 | -45.95 (14)
+  1.00 |  148 | 0.466 | -2.344 | -75.86 (27)
+psi = 5: factor | plastic points | smallest singular value | smallest real part of an eigenvalue | smallest eigenvalue of the symmetric part (how many < 0)
+  0.65 |    8 | 0.985 | +0.985 | +0.98 (0)
+  0.70 |   26 | 0.924 | +0.925 | +0.88 (0)
+  0.75 |   40 | 0.900 | +0.903 | +0.84 (0)
+  0.80 |   56 | 0.874 | +0.882 | +0.64 (0)
+  0.85 |   64 | 0.854 | +0.869 | -16.01 (6)
+  0.90 |   88 | 0.807 | +0.849 | -23.41 (12)
+  0.95 |  106 | 0.763 | +0.848 | -20.24 (13)
+  1.00 |  145 | 0.434 | +0.456 | -34.83 (17)
+psi = 30: factor | plastic points | smallest singular value | smallest real part of an eigenvalue | smallest eigenvalue of the symmetric part (how many < 0)
+  0.65 |    8 | 0.992 | +0.992 | +0.99 (0)
+  0.70 |   36 | 0.927 | +0.927 | +0.93 (0)
+  0.75 |   40 | 0.912 | +0.912 | +0.91 (0)
+  0.80 |   55 | 0.897 | +0.897 | +0.90 (0)
+  0.85 |   67 | 0.879 | +0.879 | +0.88 (0)
+  0.90 |   88 | 0.668 | +0.668 | +0.67 (0)
+  0.95 |  112 | 0.411 | +0.411 | +0.41 (0)
+  1.00 |  138 | 0.207 | +0.207 | +0.21 (0)
+16 x 64, psi = 0: 68 steps of 0.0125 to 0.85 (own Newton), then the increment to 0.8625
+  iteration 0: residual 1.25e-02, plastic 0 (changed 0), smallest singular value / elastic 1.0000, largest |du| 0.00e+00 m
+  iteration 1: residual 1.48e-02, plastic 272 (changed 272), smallest singular value / elastic 0.8380, largest |du| 4.50e-05 m
+  iteration 2: residual 4.15e-02, plastic 281 (changed 55), smallest singular value / elastic 0.8262, largest |du| 2.05e-04 m
+  iteration 3: residual 8.15e-04, plastic 292 (changed 11), smallest singular value / elastic 0.0079, largest |du| 2.13e-04 m
+  StateUpdateError: element 38, integration point 2, step None, iteration None: return to the apex with psi = 
+  on from 0.85 halving by hand: 53 converged states, 10 halvings, stopped at 0.868213 with the increment at 1.2e-05; smallest singular value / elastic: the lowest 0.0133 (at 0.860938), the next 0.8118, the highest 0.8384
+== barrier: case 002 on 16 x 64, the excavation with the line search and 8 cuts: the load factor reached, or the largest error of u_r(a) at a node, %
+  psi = 0, tolerance 1e-10: 5 steps: LineSearchError at 0.9; 20 steps: StateUpdateError at 0.875; 40 steps: StateUpdateError at 0.8875; 80 steps: LineSearchError at 0.861377
+  psi = 0, tolerance 1e-07: 5 steps: LineSearchError at 0.9; 20 steps: StateUpdateError at 0.875; 40 steps: StateUpdateError at 0.8875; 80 steps: LineSearchError at 0.861377
+  psi = 0, tolerance 1e-05: 5 steps: LineSearchError at 0.9; 20 steps: LineSearchError at 0.860938; 40 steps: StateUpdateError at 0.8875; 80 steps: LineSearchError at 0.861719
+  psi = 1, tolerance 1e-10: 5 steps: NotConvergedError at 0.909375; 20 steps: NotConvergedError at 0.913281; 40 steps: LineSearchError at 0.898828
+  psi = 2, tolerance 1e-10: 5 steps: LineSearchError at 0.95; 20 steps: LineSearchError at 0.95; 40 steps: NotConvergedError at 0.95
+  psi = 5, tolerance 1e-10: 5 steps: converges, 0.168; 20 steps: converges, 0.175; 40 steps: NotConvergedError at 0.982031
+== automatic: variant (a) of case 008, W = D = 30 m, h0 = 0.5 m, tolerance 1e-7, 8 cuts, the line search
+20 equal steps
+  f =  0.25: P/((2 + pi) c) = 0.249556; 20 increments, 0 cuts, 72 iterations (most 5), smallest increment 5.0e-02
+  f =   0.5: P/((2 + pi) c) = 0.488233; 20 increments, 0 cuts, 89 iterations (most 5), smallest increment 5.0e-02
+  f =  0.75: P/((2 + pi) c) = 0.659597; 20 increments, 0 cuts, 98 iterations (most 5), smallest increment 5.0e-02
+  f =     1: P/((2 + pi) c) = 0.740201; 20 increments, 0 cuts, 99 iterations (most 5), smallest increment 5.0e-02
+  f =   1.5: P/((2 + pi) c) = 0.841017; 20 increments, 0 cuts, 103 iterations (most 6), smallest increment 5.0e-02
+  f =     2: P/((2 + pi) c) = 0.906004; 20 increments, 0 cuts, 95 iterations (most 5), smallest increment 5.0e-02
+  f =     3: P/((2 + pi) c) = 0.988715; 20 increments, 0 cuts, 162 iterations (most 10), smallest increment 5.0e-02
+  f =     4: P/((2 + pi) c) = 1.026045; 20 increments, 0 cuts, 209 iterations (most 16), smallest increment 5.0e-02
+  f =     6: P/((2 + pi) c) = 1.026667; 20 increments, 0 cuts, 276 iterations (most 17), smallest increment 5.0e-02
+  f =     8: P/((2 + pi) c) = 1.026817; 20 increments, 0 cuts, 257 iterations (most 17), smallest increment 5.0e-02
+  f =    12: P/((2 + pi) c) = 1.026936; 20 increments, 0 cuts, 250 iterations (most 14), smallest increment 5.0e-02
+  f =    16: P/((2 + pi) c) = 1.026994; 20 increments, 0 cuts, 253 iterations (most 14), smallest increment 5.0e-02
+  f =    24: P/((2 + pi) c) = 1.027053; 20 increments, 0 cuts, 295 iterations (most 15), smallest increment 5.0e-02
+  f =    32: P/((2 + pi) c) = 1.027083; 20 increments, 0 cuts, 292 iterations (most 15), smallest increment 5.0e-02
+  14 of 14 stages, 280 increments, 2550 iterations, 29 s; increments by their iterations: 3: 12, 4: 23, 5: 82, 6: 3, 7: 9, 8: 5, 9: 8, 10: 13, 11: 15, 12: 19, 13: 22, 14: 33, 15: 30, 16: 4, 17: 2
+Eq. (9.40), (I_d, first, largest) = (3, 0.1, 0.5), no smallest
+  f =  0.25: P/((2 + pi) c) = 0.249556; 20 increments, 0 cuts, 73 iterations (most 5), smallest increment 1.1e-02
+  f =   0.5: P/((2 + pi) c) = 0.488240; 86 increments, 0 cuts, 278 iterations (most 6), smallest increment 3.7e-03
+  f =  0.75: P/((2 + pi) c) = 0.659644; 375 increments, 0 cuts, 1160 iterations (most 5), smallest increment 2.2e-04
+  f =     1: P/((2 + pi) c) = 0.740247; 661 increments, 0 cuts, 2052 iterations (most 5), smallest increment 1.1e-05
+  STOPPED after 120 s in the stage of f = 1.5, 3132 increments tried in all
+  4 of 14 stages, 1142 increments, 3563 iterations, 120 s; increments by their iterations: 0: 1, 2: 106, 3: 2764, 4: 234, 5: 24, 6: 3
+the same with I_d = 6
+  f =  0.25: P/((2 + pi) c) = 0.249556; 7 increments, 0 cuts, 38 iterations (most 7), smallest increment 9.0e-02
+  f =   0.5: P/((2 + pi) c) = 0.488226; 11 increments, 0 cuts, 64 iterations (most 7), smallest increment 2.2e-02
+  f =  0.75: P/((2 + pi) c) = 0.659549; 10 increments, 0 cuts, 59 iterations (most 7), smallest increment 4.8e-02
+  f =     1: P/((2 + pi) c) = 0.740112; 9 increments, 0 cuts, 50 iterations (most 7), smallest increment 2.7e-02
+  f =   1.5: P/((2 + pi) c) = 0.840925; 11 increments, 0 cuts, 71 iterations (most 8), smallest increment 3.9e-02
+  f =     2: P/((2 + pi) c) = 0.905939; 14 increments, 0 cuts, 90 iterations (most 8), smallest increment 3.9e-02
+  f =     3: P/((2 + pi) c) = 0.988680; 16 increments, 0 cuts, 112 iterations (most 9), smallest increment 2.6e-02
+  f =     4: P/((2 + pi) c) = 1.026053; 30 increments, 0 cuts, 211 iterations (most 11), smallest increment 1.2e-02
+  f =     6: P/((2 + pi) c) = 1.026669; 126 increments, 0 cuts, 803 iterations (most 13), smallest increment 3.1e-03
+  f =     8: P/((2 + pi) c) = 1.026818; 115 increments, 0 cuts, 735 iterations (most 13), smallest increment 5.2e-03
+  f =    12: P/((2 + pi) c) = 1.026937; 242 increments, 0 cuts, 1510 iterations (most 14), smallest increment 5.6e-04
+  f =    16: P/((2 + pi) c) = 1.026994; 230 increments, 0 cuts, 1437 iterations (most 14), smallest increment 7.9e-04
+  f =    24: P/((2 + pi) c) = 1.027054; 448 increments, 0 cuts, 2762 iterations (most 23), smallest increment 7.5e-04
+  STOPPED after 120 s in the stage of f = 32, 1276 increments tried in all
+  13 of 14 stages, 1269 increments, 7942 iterations, 120 s; increments by their iterations: 4: 6, 5: 18, 6: 1112, 7: 72, 8: 17, 9: 9, 10: 8, 11: 12, 12: 8, 13: 7, 14: 2, 15: 1, 18: 2, 19: 1, 23: 1
+(3, 0.1, 0.5) with the smallest increment 0.05
+  f =  0.25: P/((2 + pi) c) = 0.249556; 16 increments, 0 cuts, 62 iterations (most 5), smallest increment 3.5e-02
+  f =   0.5: P/((2 + pi) c) = 0.488233; 19 increments, 0 cuts, 84 iterations (most 6), smallest increment 2.5e-02
+  f =  0.75: P/((2 + pi) c) = 0.659598; 19 increments, 0 cuts, 93 iterations (most 5), smallest increment 1.3e-02
+  f =     1: P/((2 + pi) c) = 0.740196; 19 increments, 0 cuts, 95 iterations (most 6), smallest increment 1.3e-02
+  f =   1.5: P/((2 + pi) c) = 0.841011; 19 increments, 0 cuts, 100 iterations (most 6), smallest increment 2.9e-02
+  f =     2: P/((2 + pi) c) = 0.905996; 19 increments, 0 cuts, 90 iterations (most 7), smallest increment 3.4e-02
+  f =     3: P/((2 + pi) c) = 0.988711; 19 increments, 0 cuts, 153 iterations (most 10), smallest increment 2.9e-02
+  f =     4: P/((2 + pi) c) = 1.026045; 19 increments, 0 cuts, 202 iterations (most 14), smallest increment 4.8e-02
+  f =     6: P/((2 + pi) c) = 1.026667; 19 increments, 0 cuts, 258 iterations (most 17), smallest increment 5.0e-02
+  f =     8: P/((2 + pi) c) = 1.026817; 19 increments, 0 cuts, 240 iterations (most 17), smallest increment 5.0e-02
+  f =    12: P/((2 + pi) c) = 1.026935; 19 increments, 0 cuts, 242 iterations (most 16), smallest increment 5.0e-02
+  f =    16: P/((2 + pi) c) = 1.026993; 19 increments, 0 cuts, 238 iterations (most 14), smallest increment 5.0e-02
+  f =    24: P/((2 + pi) c) = 1.027053; 19 increments, 0 cuts, 288 iterations (most 23), smallest increment 5.0e-02
+  f =    32: P/((2 + pi) c) = 1.027083; 19 increments, 0 cuts, 281 iterations (most 18), smallest increment 5.0e-02
+  14 of 14 stages, 263 increments, 2426 iterations, 35 s; increments by their iterations: 3: 7, 4: 26, 5: 70, 6: 9, 7: 6, 8: 4, 9: 9, 10: 12, 11: 16, 12: 18, 13: 25, 14: 28, 15: 26, 16: 3, 17: 2, 18: 1, 23: 1
+
+== footing: variant (a) of case 008, the runs of RF-8 (the line search of the studies)
+W = D = 60 m, h0 = 0.25, tolerance 1e-10, 20 steps, 8 cuts, 25 iterations
+  f =  0.25: P/((2+pi)c) = 0.248926; 20 increments converged, 0 cuts, 178 iterations (most 12), 118 searches; smallest increment 5.00e-02 (19 s)
+  f =   0.5: P/((2+pi)c) = 0.489122; 20 increments converged, 0 cuts, 190 iterations (most 12), 57 searches; smallest increment 5.00e-02 (41 s)
+  f =  0.75: P/((2+pi)c) = 0.673381; 20 increments converged, 0 cuts, 159 iterations (most 8), 20 searches; smallest increment 5.00e-02 (58 s)
+  f =     1: P/((2+pi)c) = 0.759756; 20 increments converged, 0 cuts, 150 iterations (most 8), 20 searches; smallest increment 5.00e-02 (76 s)
+  f =   1.5: P/((2+pi)c) = 0.858790; 20 increments converged, 0 cuts, 127 iterations (most 7), 0 searches; smallest increment 5.00e-02 (91 s)
+  f =     2: P/((2+pi)c) = 0.919516; 20 increments converged, 0 cuts, 134 iterations (most 7), 0 searches; smallest increment 5.00e-02 (106 s)
+  f =     3: P/((2+pi)c) = 0.993200; 20 increments converged, 0 cuts, 144 iterations (most 9), 0 searches; smallest increment 5.00e-02 (123 s)
+  f =     4: P/((2+pi)c) = 1.016240; 20 increments converged, 0 cuts, 167 iterations (most 10), 0 searches; smallest increment 5.00e-02 (140 s)
+  f =     6: P/((2+pi)c) = 1.016360; 20 increments converged, 0 cuts, 205 iterations (most 11), 0 searches; smallest increment 5.00e-02 (162 s)
+  f =     8: P/((2+pi)c) = 1.016393; 20 increments converged, 0 cuts, 201 iterations (most 11), 0 searches; smallest increment 5.00e-02 (183 s)
+  f =    12: P/((2+pi)c) = 1.016422; 20 increments converged, 0 cuts, 325 iterations (most 17), 157 searches; smallest increment 5.00e-02 (216 s)
+  f =    16: P/((2+pi)c) = 1.016435; 20 increments converged, 0 cuts, 309 iterations (most 18), 124 searches; smallest increment 5.00e-02 (248 s)
+  FAILED at stage 12 (f = 24): NotConvergedError: step 26 did not converge: relative residual 4.793e-06 after 25 iterations (reached 0.45, smallest 0.024999999999999967)
+      residuals of the failed increment: 2.5e-02 5.8e-04 8.4e-04 9.4e-04 8.3e-04 8.6e-04 7.4e-04 7.4e-04 7.3e-04 5.5e-04 5.4e-04 4.8e-04 4.5e-04 4.3e-04 2.6e-04 2.4e-04 2.3e-04 1.5e-04 1.3e-04 1.1e-04 5.1e-05 3.4e-05 1.9e-05 9.5e-06 5.0e-06 4.8e-06
+total 295 s
+W = D = 60 m, h0 = 0.25, tolerance 1e-7, 20 steps, 8 cuts, 25 iterations
+  f =  0.25: P/((2+pi)c) = 0.248926; 20 increments converged, 0 cuts, 168 iterations (most 12), 118 searches; smallest increment 5.00e-02 (19 s)
+  f =   0.5: P/((2+pi)c) = 0.489122; 20 increments converged, 0 cuts, 175 iterations (most 11), 57 searches; smallest increment 5.00e-02 (40 s)
+  f =  0.75: P/((2+pi)c) = 0.673381; 20 increments converged, 0 cuts, 140 iterations (most 7), 20 searches; smallest increment 5.00e-02 (58 s)
+  f =     1: P/((2+pi)c) = 0.759756; 20 increments converged, 0 cuts, 140 iterations (most 7), 20 searches; smallest increment 5.00e-02 (75 s)
+  f =   1.5: P/((2+pi)c) = 0.858790; 20 increments converged, 0 cuts, 117 iterations (most 6), 0 searches; smallest increment 5.00e-02 (89 s)
+  f =     2: P/((2+pi)c) = 0.919516; 20 increments converged, 0 cuts, 120 iterations (most 6), 0 searches; smallest increment 5.00e-02 (105 s)
+  f =     3: P/((2+pi)c) = 0.993200; 20 increments converged, 0 cuts, 130 iterations (most 8), 0 searches; smallest increment 5.00e-02 (121 s)
+  f =     4: P/((2+pi)c) = 1.016240; 20 increments converged, 0 cuts, 148 iterations (most 9), 0 searches; smallest increment 5.00e-02 (138 s)
+  f =     6: P/((2+pi)c) = 1.016360; 20 increments converged, 0 cuts, 181 iterations (most 10), 0 searches; smallest increment 5.00e-02 (159 s)
+  f =     8: P/((2+pi)c) = 1.016393; 20 increments converged, 0 cuts, 180 iterations (most 9), 0 searches; smallest increment 5.00e-02 (180 s)
+  f =    12: P/((2+pi)c) = 1.016422; 20 increments converged, 0 cuts, 300 iterations (most 16), 157 searches; smallest increment 5.00e-02 (214 s)
+  f =    16: P/((2+pi)c) = 1.016435; 20 increments converged, 0 cuts, 286 iterations (most 17), 124 searches; smallest increment 5.00e-02 (245 s)
+  FAILED at stage 12 (f = 24): LineSearchError: step 27, iteration 16: line search: 6 searches used up (reached 0.5, smallest 0.024999999999999967)
+total 296 s
+W = D = 60 m, h0 = 0.25, tolerance 1e-7, 20 steps, 16 cuts, 25 iterations
+  f =  0.25: P/((2+pi)c) = 0.248926; 20 increments converged, 0 cuts, 168 iterations (most 12), 118 searches; smallest increment 5.00e-02 (18 s)
+  f =   0.5: P/((2+pi)c) = 0.489122; 20 increments converged, 0 cuts, 175 iterations (most 11), 57 searches; smallest increment 5.00e-02 (36 s)
+  f =  0.75: P/((2+pi)c) = 0.673381; 20 increments converged, 0 cuts, 140 iterations (most 7), 20 searches; smallest increment 5.00e-02 (52 s)
+  f =     1: P/((2+pi)c) = 0.759756; 20 increments converged, 0 cuts, 140 iterations (most 7), 20 searches; smallest increment 5.00e-02 (68 s)
+  f =   1.5: P/((2+pi)c) = 0.858790; 20 increments converged, 0 cuts, 117 iterations (most 6), 0 searches; smallest increment 5.00e-02 (81 s)
+  f =     2: P/((2+pi)c) = 0.919516; 20 increments converged, 0 cuts, 120 iterations (most 6), 0 searches; smallest increment 5.00e-02 (96 s)
+  f =     3: P/((2+pi)c) = 0.993200; 20 increments converged, 0 cuts, 130 iterations (most 8), 0 searches; smallest increment 5.00e-02 (114 s)
+  f =     4: P/((2+pi)c) = 1.016240; 20 increments converged, 0 cuts, 148 iterations (most 9), 0 searches; smallest increment 5.00e-02 (135 s)
+  f =     6: P/((2+pi)c) = 1.016360; 20 increments converged, 0 cuts, 181 iterations (most 10), 0 searches; smallest increment 5.00e-02 (158 s)
+  f =     8: P/((2+pi)c) = 1.016393; 20 increments converged, 0 cuts, 180 iterations (most 9), 0 searches; smallest increment 5.00e-02 (185 s)
+  f =    12: P/((2+pi)c) = 1.016422; 20 increments converged, 0 cuts, 300 iterations (most 16), 157 searches; smallest increment 5.00e-02 (219 s)
+  f =    16: P/((2+pi)c) = 1.016435; 20 increments converged, 0 cuts, 286 iterations (most 17), 124 searches; smallest increment 5.00e-02 (247 s)
+  FAILED at stage 12 (f = 24): NotConvergedError: step 52 did not converge: relative residual 6.828e-06 after 25 iterations (reached 0.95, smallest 0.02499999999999991)
+      residuals of the failed increment: 2.5e-02 5.9e-04 8.4e-04 9.3e-04 8.2e-04 8.6e-04 5.6e-04 5.4e-04 5.2e-04 3.8e-04 3.7e-04 3.0e-04 2.0e-04 2.5e-04 2.6e-04 2.7e-04 1.1e-04 1.7e-04 1.8e-04 2.5e-04 1.8e-04 1.3e-04 1.2e-04 1.3e-04 1.7e-05 6.8e-06
+total 348 s
+W = D = 60 m, h0 = 0.25, tolerance 1e-7, 20 steps, 32 cuts, 25 iterations
+  f =  0.25: P/((2+pi)c) = 0.248926; 20 increments converged, 0 cuts, 168 iterations (most 12), 118 searches; smallest increment 5.00e-02 (18 s)
+  f =   0.5: P/((2+pi)c) = 0.489122; 20 increments converged, 0 cuts, 175 iterations (most 11), 57 searches; smallest increment 5.00e-02 (38 s)
+  f =  0.75: P/((2+pi)c) = 0.673381; 20 increments converged, 0 cuts, 140 iterations (most 7), 20 searches; smallest increment 5.00e-02 (54 s)
+  f =     1: P/((2+pi)c) = 0.759756; 20 increments converged, 0 cuts, 140 iterations (most 7), 20 searches; smallest increment 5.00e-02 (69 s)
+  f =   1.5: P/((2+pi)c) = 0.858790; 20 increments converged, 0 cuts, 117 iterations (most 6), 0 searches; smallest increment 5.00e-02 (83 s)
+  f =     2: P/((2+pi)c) = 0.919516; 20 increments converged, 0 cuts, 120 iterations (most 6), 0 searches; smallest increment 5.00e-02 (97 s)
+  f =     3: P/((2+pi)c) = 0.993200; 20 increments converged, 0 cuts, 130 iterations (most 8), 0 searches; smallest increment 5.00e-02 (113 s)
+  f =     4: P/((2+pi)c) = 1.016240; 20 increments converged, 0 cuts, 148 iterations (most 9), 0 searches; smallest increment 5.00e-02 (132 s)
+  f =     6: P/((2+pi)c) = 1.016360; 20 increments converged, 0 cuts, 181 iterations (most 10), 0 searches; smallest increment 5.00e-02 (154 s)
+  f =     8: P/((2+pi)c) = 1.016393; 20 increments converged, 0 cuts, 180 iterations (most 9), 0 searches; smallest increment 5.00e-02 (175 s)
+  f =    12: P/((2+pi)c) = 1.016422; 20 increments converged, 0 cuts, 300 iterations (most 16), 157 searches; smallest increment 5.00e-02 (207 s)
+  f =    16: P/((2+pi)c) = 1.016435; 20 increments converged, 0 cuts, 286 iterations (most 17), 124 searches; smallest increment 5.00e-02 (237 s)
+  f =    24: P/((2+pi)c) = 1.016448; 37 increments converged, 17 cuts, 868 iterations (most 25), 830 searches; smallest increment 2.50e-02 (329 s)
+  f =    32: P/((2+pi)c) = 1.016456; 36 increments converged, 16 cuts, 829 iterations (most 25), 756 searches; smallest increment 2.50e-02 (413 s)
+total 413 s
+W = D = 60 m, h0 = 0.25, tolerance 1e-7, 20 steps, 8 cuts, 50 iterations
+  f =  0.25: P/((2+pi)c) = 0.248926; 20 increments converged, 0 cuts, 168 iterations (most 12), 118 searches; smallest increment 5.00e-02 (19 s)
+  f =   0.5: P/((2+pi)c) = 0.489122; 20 increments converged, 0 cuts, 175 iterations (most 11), 57 searches; smallest increment 5.00e-02 (38 s)
+  f =  0.75: P/((2+pi)c) = 0.673381; 20 increments converged, 0 cuts, 140 iterations (most 7), 20 searches; smallest increment 5.00e-02 (54 s)
+  f =     1: P/((2+pi)c) = 0.759756; 20 increments converged, 0 cuts, 140 iterations (most 7), 20 searches; smallest increment 5.00e-02 (70 s)
+  f =   1.5: P/((2+pi)c) = 0.858790; 20 increments converged, 0 cuts, 117 iterations (most 6), 0 searches; smallest increment 5.00e-02 (84 s)
+  f =     2: P/((2+pi)c) = 0.919516; 20 increments converged, 0 cuts, 120 iterations (most 6), 0 searches; smallest increment 5.00e-02 (98 s)
+  f =     3: P/((2+pi)c) = 0.993200; 20 increments converged, 0 cuts, 130 iterations (most 8), 0 searches; smallest increment 5.00e-02 (113 s)
+  f =     4: P/((2+pi)c) = 1.016240; 20 increments converged, 0 cuts, 148 iterations (most 9), 0 searches; smallest increment 5.00e-02 (132 s)
+  f =     6: P/((2+pi)c) = 1.016360; 20 increments converged, 0 cuts, 181 iterations (most 10), 0 searches; smallest increment 5.00e-02 (155 s)
+  f =     8: P/((2+pi)c) = 1.016393; 20 increments converged, 0 cuts, 180 iterations (most 9), 0 searches; smallest increment 5.00e-02 (176 s)
+  f =    12: P/((2+pi)c) = 1.016422; 20 increments converged, 0 cuts, 300 iterations (most 16), 157 searches; smallest increment 5.00e-02 (207 s)
+  f =    16: P/((2+pi)c) = 1.016435; 20 increments converged, 0 cuts, 286 iterations (most 17), 124 searches; smallest increment 5.00e-02 (238 s)
+  f =    24: P/((2+pi)c) = 1.016448; 28 increments converged, 8 cuts, 629 iterations (most 32), 729 searches; smallest increment 2.50e-02 (304 s)
+  f =    32: P/((2+pi)c) = 1.016456; 27 increments converged, 7 cuts, 583 iterations (most 28), 635 searches; smallest increment 2.50e-02 (365 s)
+total 365 s
+W = D = 30 m, h0 = 0.125, tolerance 1e-10, 20 steps, 8 cuts, 25 iterations
+  f =  0.25: P/((2+pi)c) = 0.248677; 20 increments converged, 0 cuts, 203 iterations (most 13), 171 searches; smallest increment 5.00e-02 (87 s)
+  f =   0.5: P/((2+pi)c) = 0.484764; 20 increments converged, 0 cuts, 163 iterations (most 10), 21 searches; smallest increment 5.00e-02 (158 s)
+  f =  0.75: P/((2+pi)c) = 0.646787; 20 increments converged, 0 cuts, 158 iterations (most 9), 17 searches; smallest increment 5.00e-02 (227 s)
+  f =     1: P/((2+pi)c) = 0.724581; 20 increments converged, 0 cuts, 149 iterations (most 9), 0 searches; smallest increment 5.00e-02 (292 s)
+  f =   1.5: P/((2+pi)c) = 0.823215; 20 increments converged, 0 cuts, 173 iterations (most 12), 20 searches; smallest increment 5.00e-02 (362 s)
+  f =     2: P/((2+pi)c) = 0.888357; 20 increments converged, 0 cuts, 171 iterations (most 11), 7 searches; smallest increment 5.00e-02 (430 s)
+  f =     3: P/((2+pi)c) = 0.970831; 20 increments converged, 0 cuts, 293 iterations (most 19), 151 searches; smallest increment 5.00e-02 (539 s)
+  f =     4: P/((2+pi)c) = 1.006585; 20 increments converged, 0 cuts, 331 iterations (most 23), 196 searches; smallest increment 5.00e-02 (659 s)
+  FAILED at stage 8 (f = 6): NotConvergedError: step 28 did not converge: relative residual 2.433e-08 after 25 iterations (reached 0.55, smallest 0.024999999999999967)
+      residuals of the failed increment: 2.6e-02 1.5e-03 5.9e-04 4.7e-04 4.8e-04 4.1e-04 3.3e-04 1.7e-04 1.1e-04 7.4e-05 5.3e-05 4.0e-05 2.6e-05 2.1e-05 4.5e-05 1.2e-05 1.5e-05 1.5e-05 1.2e-05 6.0e-06 8.7e-07 1.9e-07 4.8e-08 6.5e-08 3.4e-08 2.4e-08
+total 894 s
+W = D = 30 m, h0 = 0.125, tolerance 1e-7, 20 steps, 8 cuts, 25 iterations
+  f =  0.25: P/((2+pi)c) = 0.248677; 20 increments converged, 0 cuts, 193 iterations (most 12), 171 searches; smallest increment 5.00e-02 (82 s)
+  f =   0.5: P/((2+pi)c) = 0.484764; 20 increments converged, 0 cuts, 147 iterations (most 9), 21 searches; smallest increment 5.00e-02 (148 s)
+  f =  0.75: P/((2+pi)c) = 0.646787; 20 increments converged, 0 cuts, 148 iterations (most 9), 17 searches; smallest increment 5.00e-02 (213 s)
+  f =     1: P/((2+pi)c) = 0.724581; 20 increments converged, 0 cuts, 134 iterations (most 8), 0 searches; smallest increment 5.00e-02 (273 s)
+  f =   1.5: P/((2+pi)c) = 0.823215; 20 increments converged, 0 cuts, 155 iterations (most 11), 20 searches; smallest increment 5.00e-02 (337 s)
+  f =     2: P/((2+pi)c) = 0.888357; 20 increments converged, 0 cuts, 157 iterations (most 10), 7 searches; smallest increment 5.00e-02 (402 s)
+  f =     3: P/((2+pi)c) = 0.970831; 20 increments converged, 0 cuts, 274 iterations (most 18), 151 searches; smallest increment 5.00e-02 (504 s)
+  f =     4: P/((2+pi)c) = 1.006585; 20 increments converged, 0 cuts, 309 iterations (most 21), 196 searches; smallest increment 5.00e-02 (617 s)
+  f =     6: P/((2+pi)c) = 1.006660; 24 increments converged, 4 cuts, 604 iterations (most 25), 335 searches; smallest increment 2.50e-02 (848 s)
+  f =     8: P/((2+pi)c) = 1.006674; 20 increments converged, 0 cuts, 343 iterations (most 23), 81 searches; smallest increment 5.00e-02 (979 s)
+  FAILED at stage 10 (f = 12): NotConvergedError: step 27 did not converge: relative residual 6.628e-06 after 25 iterations (reached 0.5, smallest 0.024999999999999967)
+      residuals of the failed increment: 2.5e-02 7.9e-04 6.5e-04 6.3e-04 4.8e-04 3.9e-04 2.5e-04 2.6e-04 1.9e-04 1.7e-04 1.4e-04 1.3e-04 1.1e-04 9.9e-05 8.2e-05 7.1e-05 6.4e-05 4.5e-05 2.8e-05 4.3e-05 1.1e-05 7.6e-06 8.9e-06 9.5e-06 7.8e-06 6.6e-06
+total 1222 s
+W = D = 30 m, h0 = 0.125, tolerance 1e-7, 20 steps, 8 cuts, 50 iterations
+  f =  0.25: P/((2+pi)c) = 0.248677; 20 increments converged, 0 cuts, 193 iterations (most 12), 171 searches; smallest increment 5.00e-02 (93 s)
+  f =   0.5: P/((2+pi)c) = 0.484764; 20 increments converged, 0 cuts, 147 iterations (most 9), 21 searches; smallest increment 5.00e-02 (165 s)
+  f =  0.75: P/((2+pi)c) = 0.646787; 20 increments converged, 0 cuts, 148 iterations (most 9), 17 searches; smallest increment 5.00e-02 (237 s)
+  f =     1: P/((2+pi)c) = 0.724581; 20 increments converged, 0 cuts, 134 iterations (most 8), 0 searches; smallest increment 5.00e-02 (299 s)
+  f =   1.5: P/((2+pi)c) = 0.823215; 20 increments converged, 0 cuts, 155 iterations (most 11), 20 searches; smallest increment 5.00e-02 (358 s)
+  f =     2: P/((2+pi)c) = 0.888357; 20 increments converged, 0 cuts, 157 iterations (most 10), 7 searches; smallest increment 5.00e-02 (419 s)
+  f =     3: P/((2+pi)c) = 0.970831; 20 increments converged, 0 cuts, 274 iterations (most 18), 151 searches; smallest increment 5.00e-02 (554 s)
+  f =     4: P/((2+pi)c) = 1.006585; 20 increments converged, 0 cuts, 309 iterations (most 21), 196 searches; smallest increment 5.00e-02 (730 s)
+  f =     6: P/((2+pi)c) = 1.006660; 20 increments converged, 0 cuts, 483 iterations (most 28), 308 searches; smallest increment 5.00e-02 (936 s)
+  f =     8: P/((2+pi)c) = 1.006674; 20 increments converged, 0 cuts, 339 iterations (most 22), 78 searches; smallest increment 5.00e-02 (1084 s)
+  f =    12: P/((2+pi)c) = 1.006685; 20 increments converged, 0 cuts, 552 iterations (most 33), 398 searches; smallest increment 5.00e-02 (1321 s)
+  f =    16: P/((2+pi)c) = 1.006689; 21 increments converged, 1 cuts, 592 iterations (most 29), 390 searches; smallest increment 2.50e-02 (1538 s)
+  f =    24: P/((2+pi)c) = 1.006694; 28 increments converged, 8 cuts, 918 iterations (most 40), 1006 searches; smallest increment 2.50e-02 (1883 s)
+  f =    32: P/((2+pi)c) = 1.006697; 27 increments converged, 7 cuts, 862 iterations (most 38), 957 searches; smallest increment 2.50e-02 (2225 s)
+total 2225 s
+
+== a candidate outside the protocol, on the mesh of the case (estudio_defectos.run_all, tolerance 1e-7):
+iguales 20: P_lim/((2 + pi) c) = 1.0139043, (a) 14 stages, (b) 4 of 5 (reached 0.5393), iterations 3690 [3220, 354, 116], cuts 0, most in an increment 25; against 40 equal steps: P_lim 1.4e-07, 002 psi = 0 1.00e-02, psi = 30 3.31e-04
+auto (3, 0.1, 0.5, min 0.05): P_lim/((2 + pi) c) = 1.0139043, (a) 14 stages, (b) 4 of 5 (reached 0.5393), iterations 3544 [3236, 289, 19], cuts 4, most in an increment 25; against 40 equal steps: P_lim 1.5e-07, 002 psi = 0 5.72e-03, psi = 30 1.45e-03
