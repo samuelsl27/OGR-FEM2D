@@ -24,6 +24,12 @@ OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
       `ogr_core/materials/builtin_models.py` (`HoekBrown`, `GeneralizedHoekBrown`, `PowerCurve`:
       criterios de equilibrio límite, sin regla de flujo), `ogr_core/materials/strength_model.py`
       (el registro de criterios de Slip2D, un posible modelo para el contrato).
+- [ ] Resolver el hallazgo que dejó la spec 007 (`docs/changelog/CHANGELOG_v0.0.17.md`, «T13» y
+      «El cierre»): **una fase que no cambia nada, después de una fase plástica, no se reconoce como
+      tal**. Se resuelve sobre el desequilibrio que dejó la anterior, del orden de la tolerancia
+      (1e-7) y cien mil veces mayor que el umbral de «no cambia nada» (`NO_LOAD`, 1e-12): 20
+      incrementos, todos «convergidos por el suelo de redondeo», y la fase sale como resuelta. Con
+      un modelo solo elástico no le pasa a ninguno; con las leyes plásticas en el modelo, sí.
 - [ ] Leer y comprobar las fuentes de «Validación numérica» y de «Fuentes por conseguir»; las fichas
       de los casos no son fuente.
 - [ ] Releer las fichas de los casos que la cierran y su «Seguimiento».

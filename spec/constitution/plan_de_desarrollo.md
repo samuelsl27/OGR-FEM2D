@@ -41,7 +41,7 @@ numeración 004–019 es la de este plan; desde la 020 son specs nuevas.
 | 004 | `004-modelo-y-proyecto` | 1 | |
 | 005 | `005-resultados` | 1 | |
 | 006 | `006-interfaz-y-calculo` | 1 | En cuatro partes, una versión cada una (D2, 2026-11-24): A, lo que falta sin Qt; B, operaciones y transporte; C, modelador; D, cálculo e interpretación y el cierre de la fase |
-| 007 | `007-convergencia-y-colapso` | 2 | Tareas terminadas el 2026-11-29, en dos partes: A, el motor y STR-05 (v0.0.16); B, el modelo, las operaciones y la interfaz (v0.0.17). La robustez con flujo no asociado, hallazgo aceptado, pasa a la 011 |
+| 007 | `007-convergencia-y-colapso` | 2 | **Cerrada el 2026-11-29**, en dos partes: A, el motor y STR-05 (v0.0.16); B, el modelo, las operaciones y la interfaz (v0.0.17). La robustez con flujo no asociado, hallazgo aceptado, pasa a la 011 |
 | 008 | `008-leyes-plasticas` | 2 | Con el contrato común de ley constitutiva y el del modelo de usuario |
 | 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF |
 | 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático |

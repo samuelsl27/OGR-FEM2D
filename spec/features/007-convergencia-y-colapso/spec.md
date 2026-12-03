@@ -6,11 +6,13 @@
 > decisiones D1–D14 (abajo). Versiones: **v0.0.16** (parte A, el motor y STR-05) y
 > **v0.0.17** (parte B, el modelo, las operaciones y la interfaz).
 >
-> **Tareas terminadas el 2026-11-29** (T0 a T15), con todos los criterios de finalización marcados.
-> Queda a la propietaria darla por cerrada: hay decisiones tomadas al programar que tiene que
-> confirmar y un hallazgo sin corregir (`docs/changelog/CHANGELOG_v0.0.17.md`, «T15»). Subida el
-> mismo día: la CI, en verde en las tres plataformas a la tercera (run 46295194415, `bbd37de`); las
-> dos primeras, en rojo por un test nuevo de la ventana de cálculo, no por el programa.
+> **Cerrada el 2026-11-29 por la propietaria**, con las tareas T0 a T15 hechas y todos los criterios
+> de finalización marcados. Confirmó las dos decisiones principales tomadas al programar: el escalón
+> único de los modelos elásticos y los archivos de los casos 005 a 007 en la versión 1 del formato
+> (`docs/changelog/CHANGELOG_v0.0.17.md`, «El cierre»). El hallazgo sin corregir de la T13 pasa al
+> borrador de la spec 008. Subida el mismo día: la CI, en verde en las tres plataformas a la tercera
+> (run 46295194415, `bbd37de`, y otra vez con `e8b410e`); las dos primeras, en rojo por un test
+> nuevo de la ventana de cálculo, no por el programa.
 
 ## La revisión (2026-11-28)
 

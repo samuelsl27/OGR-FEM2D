@@ -455,3 +455,26 @@ primera lectura queda por debajo de 0.25 s también en las máquinas de la CI.
 
 Fueron tres corridas para una spec: dos en rojo por el mismo test nuevo (13 de 15 las dos veces) y
 esta. El programa no cambió entre ellas.
+
+## El cierre: la spec 007, cerrada (2026-11-29)
+
+La CI de `e8b410e` (run 46313769583, solo documentación), en verde en los 15 trabajos.
+
+La propietaria da la spec por cerrada y **confirma las dos decisiones principales** de «Lo que queda
+a la propietaria» (T15):
+
+- la 1: un modelo con todos los materiales elásticos se resuelve con un escalón diga lo que diga el
+  modelo;
+- la 5: los `modelo.ogrfem2d` de los casos 005 a 007 siguen en la versión 1 del formato, y el test
+  que los lee y los vuelve a escribir pide los mismos bytes salvo lo que añade la versión 2. Los
+  casos no se tocan.
+
+Las otras tres (los siete ajustes de `SolverSettings`, el `.h5` sin cambio de versión con
+`/failed`, y el nombre `analysis_configure`) se cierran con la spec, tal como están programadas.
+
+**El hallazgo de la T13** (una fase que no cambia nada, después de una fase plástica, se resuelve
+sobre el desequilibrio que dejó la anterior) va al borrador de la spec 008, en la lista de lo que hay
+que reevaluar antes de abrirla.
+
+`stash@{0}` («T11 en curso») sigue sin borrar: su trabajo está ya dentro de la T11, y no se borra
+sin el OK de la propietaria.

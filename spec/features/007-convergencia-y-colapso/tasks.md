@@ -239,3 +239,6 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`.
   (Subida el 2026-11-29, a petición de la propietaria. La CI, en verde en las tres plataformas a la
   tercera: run 46295194415, `bbd37de`. Las dos primeras, en rojo por un test de la T14 que medía el
   primer pintado de la ventana como si fuera una lectura; corregido el test, no el programa.)
+  (**Spec cerrada el 2026-11-29 por la propietaria**, con las dos decisiones principales
+  confirmadas: el escalón único de los modelos elásticos (T11) y los casos 005 a 007 en la versión 1
+  del formato. El hallazgo de la T13, al borrador de la 008.)
