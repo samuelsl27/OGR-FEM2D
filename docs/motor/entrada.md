@@ -27,7 +27,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `analysis` | `"plane_strain"` (deformación plana) o `"axisymmetric"` |
 | `nodes` | coordenadas (x, y) de cada nudo; el índice de la lista es el número del nudo |
 | `elements` | nudos de cada elemento: **todos** de 3 nudos o **todos** de 6 (un tipo por modelo) |
-| `materials` | `Material(law, unit_weight)`: la ley (`Elastic` o `MohrCoulomb`) y el peso específico (0 = sin peso propio) |
+| `materials` | `Material(law, unit_weight)`: la ley (`Elastic` o `MohrCoulomb`, con el contrato de `docs/motor/leyes.md`) y el peso específico (0 = sin peso propio) |
 | `element_material` | índice del material de cada elemento |
 | `stages` | la secuencia de fases (al menos una) |
 | `initial_stresses` | un tensor por punto de integración, elemento a elemento y en el orden de la regla del elemento; `None` es cero. Los campos constante y gravitatorio se calculan fuera del motor, con `initial_stress.constant_field` y `initial_stress.gravitational_field`, que reciben compresión positiva (spec 002, D3 y su enmienda) |

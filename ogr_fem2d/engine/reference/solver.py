@@ -109,6 +109,15 @@ that cannot be updated at a trial eta fails the increment, as at eta = 1:
 the book does not say what to do then, and nothing is invented here. Every
 extra evaluation of the residual is counted in the increment.
 
+State variables (spec 008, D2): a law may keep variables at every point
+(laws.py), the brittle drop to residual its mark. Every iteration
+integrates them, like the stresses, from the converged start of the step
+(Box 4.2), and only a step that converges keeps what they became: an
+iteration, an increment that is cut or a stage that fails leaves no mark.
+The variants receive them only when a law of the model has any; a model
+with none is solved exactly as before. With the stresses, every point gives
+its mode of failure (laws.SHEAR, TENSION, RESIDUAL; spec 008, D11).
+
 Progress and cancelling (spec 007, D10): ``progress`` hears every iteration
 and ``should_stop`` is asked before every correction. Neither changes a
 number.
@@ -155,7 +164,7 @@ The linear solve is SciPy's SuperLU (spec 001, "Fuera de alcance").
 Everything per integration point is plain Python, written to be read: this
 module is the oracle of the other variants (ADR-0001). Through the interface
 of ogr_fem2d.engine.interface (spec 001, T10), solve_stage() drives any
-variant; ReferenceVariant is this module's, and update_points() is its one
+variant; ReferenceVariant is this module's, and update_laws() is its one
 call per global iteration.
 
 Author: Samuel Sáez López (UPCT)
@@ -176,9 +185,8 @@ from . import element_t3 as t3
 from . import element_t6 as t6
 from . import mohr_coulomb as mc
 from . import triangle
-from .elastic import (Elastic, axisymmetric_matrix,
-                      axisymmetric_stress_increment, plane_strain_matrix,
-                      stress_increment)
+from .laws import SHEAR, state_width
+from .elastic import Elastic, axisymmetric_matrix, plane_strain_matrix
 from .quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
 
 Stress = tuple[float, float, float, float]      # sigma_xx, yy, zz, tau_xy
@@ -506,6 +514,11 @@ class StageResult:
     cuts: int = 0
     #: R = f_int - f_ext on each restrained or imposed dof (spec 002, RF-5)
     reactions: dict[int, float] = field(default_factory=dict)
+    #: the state variables of every point at the end (spec 008, D2), as
+    #: many per point as the model's laws keep (laws.state_width), and the
+    #: mode of failure of every point in the last step (D11)
+    states: list[tuple[float, ...]] = field(default_factory=list)
+    modes: list[int] = field(default_factory=list)
 
 
 def element_kind(model: Model):
@@ -633,25 +646,12 @@ def tangent_stiffness(points: list[IntegrationPoint],
 def update_stress(material: Elastic | mc.MohrCoulomb, stress: Stress,
                   strain_increment: tuple[float, ...]
                   ) -> tuple[Stress, bool, list[list[float]]]:
-    """The incremental constitutive function (Eq. 4.60) of one point: the
-    stress at the end of the increment, whether it is plastic, and the
-    consistent tangent of that update (Eq. 4.81). Four strain components
-    are axisymmetry, elastic only (spec 002, D6)."""
-    if len(strain_increment) == 4:
-        if isinstance(material, mc.MohrCoulomb):
-            raise ValueError("Mohr-Coulomb is not validated in axisymmetry "
-                             "(spec 002, D6)")
-        d = axisymmetric_stress_increment(material.young, material.poisson,
-                                          strain_increment)
-        return (tuple(s + ds for s, ds in zip(stress, d)), False,
-                axisymmetric_matrix(material.young, material.poisson))
-    if isinstance(material, mc.MohrCoulomb):
-        result = mc.update(material, stress, strain_increment, tangent=True)
-        return result.stress, result.region != "elastic", result.tangent
-    d = stress_increment(material.young, material.poisson, strain_increment)
-    return ((stress[0] + d[0], stress[1] + d[1], stress[2] + d[2],
-             stress[3] + d[3]), False,
-            plane_strain_matrix(material.young, material.poisson))
+    """The incremental constitutive function (Eq. 4.60) of one point with
+    no state: the stress at the end of the increment, whether it is
+    plastic, and the consistent tangent of that update (Eq. 4.81); the law's
+    own ``integrate`` (laws.py). Four strain components are axisymmetry."""
+    result = material.integrate(stress, (), strain_increment)
+    return result.stress, result.mode != 0, result.tangent
 
 
 def internal_forces(points: list[IntegrationPoint], stresses: list[Stress],
@@ -671,37 +671,62 @@ def internal_forces(points: list[IntegrationPoint], stresses: list[Stress],
     return f
 
 
+def integrate_laws(points: list[IntegrationPoint], materials: list,
+                   start: list[Stress], states: list[tuple[float, ...]],
+                   strains: list[tuple[float, ...]]
+                   ) -> tuple[list[Stress], list[tuple[float, ...]], list[int], list]:
+    """The constitutive integration of every point (Eq. 4.60) by its law's
+    contract (laws.py): ``materials`` one per point, ``states`` the state
+    of each at the start (each law reads its first ``n_state`` values; the
+    row keeps its width). Returns (stresses, states, modes, tangents)."""
+    stresses, out_states, modes, tangents = [], [], [], []
+    for p, material, s0, a0, strain in zip(points, materials, start, states, strains):
+        own = material.n_state
+        try:
+            result = material.integrate(s0, tuple(a0[:own]), strain)
+        except mc.ReturnMappingError as err:
+            raise StateUpdateError(p.element, p.index, None, None,
+                                   str(err)) from None
+        stresses.append(result.stress)
+        out_states.append(tuple(result.state) + tuple(a0[own:]))
+        modes.append(result.mode)
+        tangents.append(result.tangent)
+    return stresses, out_states, modes, tangents
+
+
 def integrate_points(points: list[IntegrationPoint], materials: list,
                      start: list[Stress],
                      strains: list[tuple[float, float, float]]
                      ) -> tuple[list[Stress], list[bool], list]:
-    """The constitutive integration of every point (Eq. 4.60): ``materials``
-    one per point. Returns (stresses, plastic, tangents)."""
-    stresses, plastic, tangents = [], [], []
-    for p, material, s0, strain in zip(points, materials, start, strains):
-        try:
-            s, is_plastic, d = update_stress(material, s0, strain)
-        except mc.ReturnMappingError as err:
-            raise StateUpdateError(p.element, p.index, None, None,
-                                   str(err)) from None
-        stresses.append(s)
-        plastic.append(is_plastic)
-        tangents.append(d)
-    return stresses, plastic, tangents
+    """integrate_laws() for laws with no state. Returns (stresses, plastic,
+    tangents)."""
+    stresses, _states, modes, tangents = integrate_laws(
+        points, materials, start, [()] * len(points), strains)
+    return stresses, [m != 0 for m in modes], tangents
+
+
+def update_laws(points: list[IntegrationPoint], materials: list,
+                start: list[Stress], states: list[tuple[float, ...]], du: list[float]
+                ) -> tuple[list[Stress], list[tuple[float, ...]], list[int], list[float], list]:
+    """THE call per global iteration (ADR-0001): given the displacement
+    increment of the step, the stress and the state of every point from the
+    converged state of the step start (Box 4.2, vi-vii), the internal forces
+    (viii-ix) and the consistent tangent of every point (ii). ``materials``
+    one per point. Returns (stresses, states, modes, f_int, tangents)."""
+    stresses, out_states, modes, tangents = integrate_laws(
+        points, materials, start, states, [p.strain(du) for p in points])
+    return (stresses, out_states, modes, internal_forces(points, stresses, len(du)),
+            tangents)
 
 
 def update_points(points: list[IntegrationPoint], materials: list,
                   start: list[Stress], du: list[float]
                   ) -> tuple[list[Stress], list[float], list[bool], list]:
-    """THE call per global iteration (ADR-0001): given the displacement
-    increment of the step, the stress of every point from the converged
-    state of the step start (Box 4.2, vi-vii), the internal forces
-    (viii-ix) and the consistent tangent of every point (ii). ``materials``
-    one per point. Returns (stresses, f_int, plastic, tangents)."""
-    stresses, plastic, tangents = integrate_points(
-        points, materials, start, [p.strain(du) for p in points])
-    return (stresses, internal_forces(points, stresses, len(du)), plastic,
-            tangents)
+    """update_laws() for laws with no state. Returns (stresses, f_int,
+    plastic, tangents)."""
+    stresses, _states, modes, f_int, tangents = update_laws(
+        points, materials, start, [()] * len(points), du)
+    return stresses, f_int, [m != 0 for m in modes], tangents
 
 
 # ------------------------------------------------ the reference as a variant
@@ -754,21 +779,30 @@ class _ReferencePrepared:
         return np.array(internal_forces(self.points, self._stresses(stresses),
                                         self.n_dofs))
 
-    def integrate(self, start, strains):
-        stresses, plastic, tangents = integrate_points(
-            self.points, self.materials, self._stresses(start),
-            [tuple(float(x) for x in row) for row in strains])
-        return interface.Integration(np.array(stresses), np.array(plastic),
-                                     np.array(tangents))
+    def _states(self, states) -> list[tuple[float, ...]]:
+        if states is None:
+            return [()] * len(self.points)
+        return [tuple(float(x) for x in row) for row in states]
 
-    def update(self, start, du):
-        stresses, f_int, plastic, tangents = update_points(
-            self.points, self.materials, self._stresses(start),
+    def integrate(self, start, strains, states=None):
+        stresses, out_states, modes, tangents = integrate_laws(
+            self.points, self.materials, self._stresses(start), self._states(states),
+            [tuple(float(x) for x in row) for row in strains])
+        return interface.Integration(
+            np.array(stresses), np.array([m != 0 for m in modes]), np.array(tangents),
+            None if states is None else np.array(out_states, dtype=np.float64).reshape(
+                np.shape(states)), np.array(modes, dtype=np.uint8))
+
+    def update(self, start, du, states=None):
+        stresses, out_states, modes, f_int, tangents = update_laws(
+            self.points, self.materials, self._stresses(start), self._states(states),
             [float(x) for x in du])
         k = [point_stiffness(p, d) for p, d in zip(self.points, tangents)]
-        return interface.PointsUpdate(np.array(stresses), np.array(f_int),
-                                      np.array(plastic), np.array(tangents),
-                                      np.array(k))
+        return interface.PointsUpdate(
+            np.array(stresses), np.array(f_int), np.array([m != 0 for m in modes]),
+            np.array(tangents), np.array(k),
+            None if states is None else np.array(out_states, dtype=np.float64).reshape(
+                np.shape(states)), np.array(modes, dtype=np.uint8))
 
 
 class ReferenceVariant:
@@ -795,7 +829,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 should_stop: Callable[[], bool] | None = None,
                 factors: list[float] | None = None,
                 automatic: Automatic | None = None,
-                line_search: LineSearch | None = None) -> StageResult:
+                line_search: LineSearch | None = None,
+                initial_states=None) -> StageResult:
     """Solve one stage from ``initial_stresses`` (one per integration point,
     in integration_points() order; the displacements start at zero) to the
     TOTAL ``external_load`` (one value per dof; on the restrained and imposed
@@ -808,6 +843,11 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     ``factors`` or ``automatic``, if one is given, replaces the ``steps``
     equal increments (D3; see the module's notes); the result's ``steps`` is
     then the number of increments that converged.
+
+    ``initial_states``, the state variables of every point at the start
+    (one row of laws.state_width values each; None is zero everywhere),
+    are carried as the module's notes say; the result gives them at the
+    end, with the mode of every point.
 
     ``progress``, if given, hears every iteration (an ``Iteration``); it
     decides nothing, and the numbers are the same with it and without it.
@@ -848,6 +888,26 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         du_imposed[dof] = value
     g = geometry(model, points)
     prepared = variant.prepare(g)
+    width = state_width(model.materials)
+    states0 = (np.zeros((len(points), width)) if initial_states is None
+               else np.array(initial_states, dtype=np.float64).reshape(len(points), width))
+
+    def update(start, states, du, number, iteration):
+        """The variant's call of an iteration, with the state only when a
+        law keeps one; its result, with the states and the modes always."""
+        try:
+            result = (prepared.update(start, du, states) if width
+                      else prepared.update(start, du))
+        except StateUpdateError as err:
+            raise StateUpdateError(err.element, err.point, number, iteration,
+                                   err.reason) from None
+        if width and result.states is None:
+            raise TypeError(f"the {variant.name} variant does not carry the state "
+                            "variables a law of the model keeps (spec 008, D2)")
+        new_states = result.states if width else states
+        modes = (result.modes if result.modes is not None
+                 else np.where(result.plastic, SHEAR, 0).astype(np.uint8))
+        return result, new_states, modes
     rows, cols = interface.stiffness_pattern(g)
 
     def factorise(matrix: coo_matrix):
@@ -895,27 +955,26 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     cuts = 0
     searched = [0]                  # line-search evaluations, all the stage's
 
-    def increment(number: int, start: np.ndarray, before: float, factor: float):
-        """One increment from the converged ``start``, at load factor
-        ``before``, to the load factor ``factor`` (Box 4.2). Returns (du,
-        stresses, plastic, iterations, whether it converged by the rounding
-        floor only, extra residuals of the line search)."""
+    def increment(number: int, start: np.ndarray, start_states: np.ndarray,
+                  before: float, factor: float):
+        """One increment from the converged ``start`` and ``start_states``,
+        at load factor ``before``, to the load factor ``factor`` (Box 4.2).
+        Returns (du, stresses, plastic, states, modes, iterations, whether it
+        converged by the rounding floor only, extra residuals of the line
+        search)."""
         searches_before = searched[0]
         target = f_start + factor * load
         du = np.zeros(n_dofs)
         # Iteration 0 is the increment's start: its residual is the load added.
         f_int = prepared.internal_forces(start)
         stresses, plastic = start, np.zeros(len(points), dtype=bool)
+        states, modes = start_states, np.zeros(len(points), dtype=np.uint8)
         solver = elastic            # the tangent with no strain increment
         if imposed:
             # the imposed share of the increment goes in first; the residual
             # of iteration 0 is then what it and the load leave unbalanced
             du += (factor - before) * du_imposed
-            try:
-                result = prepared.update(start, du)
-            except StateUpdateError as err:
-                raise StateUpdateError(err.element, err.point, number, 0,
-                                       err.reason) from None
+            result, states, modes = update(start, start_states, du, number, 0)
             stresses, f_int, plastic = (result.stresses,
                                         result.internal_forces, result.plastic)
             if plastic.any():
@@ -931,8 +990,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 progress(Iteration(number, before, factor, iteration, relative, cuts))
             if iteration > 0 and (relative <= tolerance
                                   or _norm(r, free) <= NO_LOAD * level):
-                return (du, stresses, plastic, iteration, relative > tolerance,
-                        searched[0] - searches_before)
+                return (du, stresses, plastic, states, modes, iteration,
+                        relative > tolerance, searched[0] - searches_before)
             if iteration == max_iterations:
                 raise NotConvergedError(number, history)
             if should_stop is not None and should_stop():
@@ -943,12 +1002,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             base = du.copy()
 
             def trial(eta: float):
-                try:
-                    return prepared.update(start, base + eta * step)
-                except StateUpdateError as err:
-                    raise StateUpdateError(err.element, err.point, number,
-                                           iteration + 1, err.reason) from None
-            result, eta = trial(1.0), 1.0
+                return update(start, start_states, base + eta * step, number,
+                              iteration + 1)
+            (result, trial_states, trial_modes), eta = trial(1.0), 1.0
             if line_search is not None:
                 # s(eta) = dp . g(eta), g = -(target - f_int), on the free dofs
                 s0 = -float(step[free] @ r[free])
@@ -964,7 +1020,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                             raise LineSearchError(number, iteration + 1,
                                                   "the bound of the step length reached twice")
                         etas.append(eta)
-                        result = trial(eta)
+                        result, trial_states, trial_modes = trial(eta)
                         searched[0] += 1
                     else:
                         raise LineSearchError(number, iteration + 1,
@@ -972,6 +1028,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             du = base + eta * step
             stresses, f_int, plastic = (result.stresses,
                                         result.internal_forces, result.plastic)
+            states, modes = trial_states, trial_modes
             if plastic.any():
                 solver = factorise_tangent(coo_matrix(
                     (result.stiffness.ravel(), (rows, cols)),
@@ -981,8 +1038,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         raise AssertionError("unreachable")
 
     displacement = np.zeros(n_dofs)
-    converged = start0
+    converged, converged_states = start0, states0
     plastic = np.zeros(len(points), dtype=bool)
+    modes = np.zeros(len(points), dtype=np.uint8)
     increments: list[Increment] = []
     # Load factors still to reach, in order (Box 4.1); a cut inserts the
     # midpoint of the failed increment in front (§5.4.3).
@@ -997,8 +1055,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         number += 1
         searched_before = searched[0]
         try:
-            du, stresses, step_plastic, its, floor, extra = increment(
-                number, converged, factor, pending[0])
+            du, stresses, step_plastic, step_states, step_modes, its, floor, extra = (
+                increment(number, converged, converged_states, factor, pending[0]))
         except INCREMENT_FAILURES as err:
             tried = sum(1 for n, it, _r in history if n == number and it > 0)
             if cuts == max_cuts:
@@ -1023,6 +1081,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             # Eq. (9.40) from the increment just converged
             pending.append(min(1.0, factor + automatic.next_size(size, its)))
         converged, plastic = stresses, step_plastic
+        converged_states, modes = step_states, step_modes
         displacement = displacement + du
 
     f_int = prepared.internal_forces(converged)
@@ -1033,4 +1092,6 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                        increments,
                        steps if factors is None and automatic is None
                        else sum(1 for inc in increments if inc.status != CUT),
-                       tolerance, cuts, reactions)
+                       tolerance, cuts, reactions,
+                       [tuple(float(x) for x in row) for row in converged_states],
+                       [int(m) for m in modes])

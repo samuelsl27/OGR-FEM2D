@@ -35,12 +35,27 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .laws import LawParameters, LawUpdate
+
 
 @dataclass(frozen=True)
-class Elastic:
-    """Material: Young's modulus E and Poisson's ratio nu."""
+class Elastic(LawParameters):
+    """Material: Young's modulus E and Poisson's ratio nu. A law of the
+    common contract (laws.py) with no state: it never yields."""
     young: float
     poisson: float
+
+    def integrate(self, stress, state, strain_increment) -> LawUpdate:
+        """The stress after the strain increment, and D: Eq. (4.16) with
+        sigma_z of Eq. (4.15) for three components, Eq. (5.12) for four."""
+        if len(strain_increment) == 4:
+            d = axisymmetric_stress_increment(self.young, self.poisson, strain_increment)
+            return LawUpdate(tuple(s + ds for s, ds in zip(stress, d)), tuple(state), 0,
+                             axisymmetric_matrix(self.young, self.poisson))
+        d = stress_increment(self.young, self.poisson, strain_increment)
+        return LawUpdate((stress[0] + d[0], stress[1] + d[1], stress[2] + d[2],
+                          stress[3] + d[3]), tuple(state), 0,
+                         plane_strain_matrix(self.young, self.poisson))
 
 
 def plane_strain_matrix(young: float, poisson: float) -> list[list[float]]:

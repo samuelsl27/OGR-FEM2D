@@ -31,13 +31,17 @@ componente de `spec/constitution/guia-de-interfaz.md`.
 
 ## Parte A — v0.0.18: el contrato y el Mohr-Coulomb completo (rama `dev/…`)
 
-- [ ] T1. **v0.0.18**, el contrato y el estado en la referencia (D1, D2): `engine/reference/laws.py`,
+- [x] T1. **v0.0.18**, el contrato y el estado en la referencia (D1, D2): `engine/reference/laws.py`,
   el MC de hoy pasado al contrato (`n_state = 0`), `solve_stage` con el estado del principio del
   escalón y su confirmación al converger, `analysis` pasándolo de fase en fase. Empieza
   `CHANGELOG_v0.0.18.md` y `docs/motor/leyes.md`.
 
   *Hecho cuando:* los casos 001 a 008, bit a bit, con la referencia; un estado de prueba (una ley de
   test que cuenta escalones) se confirma solo al converger y no en un incremento partido.
+  (Hecho el 2026-12-04: 60 de 60 resultados bit a bit con `main` (`comprobaciones/huella_casos.py`);
+  el estado pasa a la variante solo si una ley lo guarda, así que Rust y NumPy siguen igual hasta la
+  T3; el estado y el modo, fuera de la comparación de `StageOutcome` hasta la T19.
+  `tests/test_law_contract_v0018.py`, 12 tests; 7 mutaciones, 7 cazadas.)
 - [ ] T2. **El hallazgo de la 007** (D14, RF-12): «no cambia nada» por los datos de la fase.
 
   *Hecho cuando:* la fase repetida después de una plástica (el montaje de la T13 de la 007) no se

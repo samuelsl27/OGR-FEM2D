@@ -60,6 +60,7 @@ import math
 from dataclasses import dataclass
 
 from .elastic import stress_increment
+from .laws import SHEAR, LawParameters, LawUpdate
 
 #: Relative tolerance of the yield check and of the sextant check. The returns
 #: are closed-form, exact up to rounding, so the tolerance only has to absorb
@@ -73,14 +74,26 @@ class ReturnMappingError(ValueError):
 
 
 @dataclass(frozen=True)
-class MohrCoulomb:
+class MohrCoulomb(LawParameters):
     """Material: E, nu, cohesion c, friction phi and dilatancy psi (radians),
-    with 0 <= psi <= phi as in the source."""
+    with 0 <= psi <= phi as in the source. A law of the common contract
+    (laws.py) with no state: perfectly plastic."""
     young: float
     poisson: float
     cohesion: float
     phi: float
     psi: float
+
+    def integrate(self, stress, state, strain_increment) -> LawUpdate:
+        """update() with its consistent tangent; every return is to a shear
+        surface (mode SHEAR). Plane strain only (spec 002, D6)."""
+        if len(strain_increment) != 3:
+            raise ValueError("Mohr-Coulomb is not validated in axisymmetry "
+                             "(spec 002, D6)")
+        result = update(self, stress, strain_increment, tangent=True)
+        return LawUpdate(result.stress, tuple(state),
+                         0 if result.region == "elastic" else SHEAR,
+                         result.tangent, result.region)
 
     @property
     def shear_modulus(self) -> float:

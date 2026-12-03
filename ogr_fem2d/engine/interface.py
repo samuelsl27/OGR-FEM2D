@@ -33,6 +33,14 @@ so the solver assembles K_T with one sparse constructor.
 A point whose stress cannot be updated raises solver.StateUpdateError with
 its element and point, in every variant (RF-4).
 
+State variables (spec 008, D2): when a law of the model keeps any
+(reference/laws.py), the solver passes them as a third argument, (n, m)
+float64, the state of every point at the step start, and the variant gives
+back the state at the end in ``states``; ``modes`` (n,) uint8 is the mode of
+failure of every point (laws.SHEAR, TENSION, RESIDUAL). A model whose laws
+keep none is called as before, with two arguments, and a variant that does
+not give ``modes`` has them made from ``plastic`` (SHEAR where plastic).
+
 ``integrate`` is the constitutive integration alone, for the identity at a
 material point and for the measure of criterion 5 of ADR-0001.
 
@@ -77,6 +85,10 @@ class PointsUpdate:
     plastic: np.ndarray        # (n,) bool
     tangents: np.ndarray       # (n, 3, 3); (n, 4, 4) in axisymmetry
     stiffness: np.ndarray      # (n, 4 k^2)
+    #: (n, m) the state at the end, when the call had one (spec 008, D2)
+    states: np.ndarray | None = None
+    #: (n,) uint8 the mode of failure (spec 008, D11), when the variant gives it
+    modes: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
@@ -85,6 +97,8 @@ class Integration:
     stresses: np.ndarray       # (n, 4)
     plastic: np.ndarray        # (n,) bool
     tangents: np.ndarray       # (n, 3, 3); (n, 4, 4) in axisymmetry
+    states: np.ndarray | None = None
+    modes: np.ndarray | None = None
 
 
 class Prepared(Protocol):
@@ -98,8 +112,10 @@ class Prepared(Protocol):
         increments ``strains`` (n, 3) = (d_eps_xx, d_eps_yy, d_gamma_xy);
         in axisymmetry (n, 4) = (d_eps_r, d_eps_z, d_eps_theta, d_gamma_rz)."""
 
-    def update(self, start: np.ndarray, du: np.ndarray) -> PointsUpdate:
-        """THE call per global iteration."""
+    def update(self, start: np.ndarray, du: np.ndarray,
+               states: np.ndarray | None = None) -> PointsUpdate:
+        """THE call per global iteration; ``states`` only when a law keeps
+        any (see the module's notes)."""
 
 
 class Variant(Protocol):

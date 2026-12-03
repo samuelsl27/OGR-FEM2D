@@ -60,6 +60,7 @@ import numpy as np
 from . import interface
 from .model import AXISYMMETRIC, EngineModel, validate
 from .reference import loads, solver
+from .reference.laws import state_width
 from .reference.quadrature import rule_for
 
 Stress = tuple[float, float, float, float]
@@ -106,6 +107,13 @@ class StageOutcome:
     #: every increment tried, the cut ones included (spec 007, D2); the
     #: results file keeps them (spec 007, D11)
     increments: tuple[solver.Increment, ...] = ()
+    #: per integration point, its state variables (spec 008, D2; None for
+    #: the points of inactive elements) and its mode of failure in the last
+    #: step (D11; 0 elastic and in a stage that was not solved). Out of the
+    #: comparison until the results file keeps them (spec 008, T19), as the
+    #: increments were until spec 007, T13
+    states: tuple[tuple[float, ...] | None, ...] = field(default=(), compare=False)
+    modes: tuple[int, ...] = field(default=(), compare=False)
 
 
 def _not_yet(m: EngineModel) -> None:
@@ -244,6 +252,8 @@ def stages(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
     axis = set(axis_nodes(m))
     stresses: list[Stress | None] = (list(m.initial_stresses) if m.initial_stresses is not None
                                      else [(0.0, 0.0, 0.0, 0.0)] * m.n_points)
+    width = state_width(law for law in laws)
+    states: list[tuple[float, ...] | None] = [(0.0,) * width] * m.n_points
     displacement = np.zeros(2 * len(m.nodes))
     for i, stage in enumerate(m.stages):
         # the stage's system: its active elements and their nodes, renumbered
@@ -279,7 +289,8 @@ def stages(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
                                         stage.max_cuts, variant, increments,
                                         heard, should_stop,
                                         None if stage.factors is None else list(stage.factors),
-                                        stage.automatic, stage.line_search)
+                                        stage.automatic, stage.line_search,
+                                        [states[g] for g in points])
         except solver.NoLoadError:
             # nothing changes: the state stays; its reactions are recomputed
             f_int = solver.internal_forces(solver.integration_points(engine_model), start,
@@ -287,22 +298,29 @@ def stages(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
             reactions = {d: f_int[d] - load[d] for d in sorted(constrained)}
             stresses = [stresses[g] if stage.active[g // per_element] else None
                         for g in range(m.n_points)]
+            states = [states[g] if stage.active[g // per_element] else None
+                      for g in range(m.n_points)]
             outcome = StageOutcome(
                 [float(u) for u in displacement], list(stresses), _reactions(reactions, used),
                 [False] * m.n_points, tuple(sorted(axis & set(used))), False,
                 steps=stage.steps, tolerance=stage.tolerance,
-                active=tuple(stage.active), removed_nodes=removed)
+                active=tuple(stage.active), removed_nodes=removed,
+                states=tuple(states), modes=(0,) * m.n_points)
             yield outcome
             continue
         displacement[dofs] += np.array(result.displacement)
         new: list[Stress | None] = [None] * m.n_points
+        new_states: list[tuple[float, ...] | None] = [None] * m.n_points
         plastic = [False] * m.n_points
-        for g, s, yielded in zip(points, result.stresses, result.plastic):
-            new[g], plastic[g] = s, yielded
-        stresses = new
+        modes = [0] * m.n_points
+        for g, s, a, yielded, mode in zip(points, result.stresses, result.states,
+                                          result.plastic, result.modes):
+            new[g], new_states[g], plastic[g], modes[g] = s, a, yielded, mode
+        stresses, states = new, new_states
         outcome = StageOutcome(
             [float(u) for u in displacement], list(stresses),
             _reactions(result.reactions, used), plastic, tuple(sorted(axis & set(used))),
             True, result.history, result.steps, result.tolerance, result.cuts,
-            tuple(stage.active), removed, tuple(result.increments))
+            tuple(stage.active), removed, tuple(result.increments),
+            tuple(states), tuple(modes))
         yield outcome
