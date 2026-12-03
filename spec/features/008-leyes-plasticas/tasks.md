@@ -1,0 +1,141 @@
+# Tareas — Spec 008, leyes de la fase 2
+
+Pequeñas y verificables, ordenadas por dependencia. Al terminar cada una:
+- este archivo y el changelog de su parte, al día;
+- la suite entera en verde (`QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py`);
+- el commit (en la rama de la parte A o B, o en `main` en la parte C), sin push hasta que la
+  propietaria lo pida.
+
+Cada test lleva su cabecera y tiene dientes: mutaciones sistemáticas
+(`{etiqueta: (archivo, texto, sustituto)}`), anotadas aquí. Cada ley se prueba en un punto de Gauss
+antes de usarse en un modelo (regla 8). Las tareas de interfaz cierran además con la lista por
+componente de `spec/constitution/guia-de-interfaz.md`.
+
+## Antes de programar
+
+- [x] T0. **Spec, plan y tareas aprobados**, con D1–D16. Va en un commit propio. A la propietaria,
+  las fuentes que faltan (spec, «Fuentes por conseguir»). La rama de la parte A, elegida por ella
+  (D2, D16).
+  (2026-12-03: las fuentes de fuera de la carpeta, copiadas y registradas en
+  `Referencias/Bibliografia/00_LEEME.md` con el OK de la propietaria; las que faltan, buscadas en la
+  red: todas de pago salvo Hoek y Martin (2014), abierta pero sin descarga automática. Pedidas a la
+  propietaria, con su cita y su DOI.)
+  (Hecho el 2026-12-03: la propietaria consiguió Hoek y Brown (1980), Sharan (2003), Carranza-Torres
+  (2004), Park y Kim (2006) y Hoek y Martin (2014), y aprobó D1–D16 tal como se propusieron («haz
+  commit y empezamos»); la bibliografía, ordenada por temas con su índice al día. La rama de la parte
+  A, la propuesta en D2: `dev/leyes-plasticas`.)
+
+  *Hecho cuando:* la propietaria ha dado el OK y las decisiones están anotadas como aprobadas en
+  `spec.md` y `plan.md`; `plan_de_desarrollo.md` («Spec 008») dice lo que sale (el modelo de usuario
+  externo, D1; la conversión, D9).
+
+## Parte A — v0.0.18: el contrato y el Mohr-Coulomb completo (rama `dev/…`)
+
+- [ ] T1. **v0.0.18**, el contrato y el estado en la referencia (D1, D2): `engine/reference/laws.py`,
+  el MC de hoy pasado al contrato (`n_state = 0`), `solve_stage` con el estado del principio del
+  escalón y su confirmación al converger, `analysis` pasándolo de fase en fase. Empieza
+  `CHANGELOG_v0.0.18.md` y `docs/motor/leyes.md`.
+
+  *Hecho cuando:* los casos 001 a 008, bit a bit, con la referencia; un estado de prueba (una ley de
+  test que cuenta escalones) se confirma solo al converger y no en un incremento partido.
+- [ ] T2. **El hallazgo de la 007** (D14, RF-12): «no cambia nada» por los datos de la fase.
+
+  *Hecho cuando:* la fase repetida después de una plástica (el montaje de la T13 de la 007) no se
+  resuelve y lo dice; una que cambia una carga, se resuelve; los casos, bit a bit.
+- [ ] T3. **La interfaz y Rust con el estado** (D2): `update(start, state, du)`,
+  `integrate(start, state, strains)`, la tabla de ancho fijo y el modo, en `interface.py`,
+  `compiled.py` y `rust/src/lib.rs`.
+
+  *Hecho cuando:* Rust igual a la referencia en los casos 001 a 008 (bit a bit los que ya lo eran) y
+  en la ley de test; el coste A/B en el 002 y el 008, en el mismo proceso, anotado.
+- [ ] T4. **MC en axisimetría** (D12, RF-10): SUMC leído sobre la página (líneas 57 y 65); cuatro
+  componentes en la referencia y en Rust; `plasticity_not_validated` deja pasar MC en axisimetría.
+
+  *Hecho cuando:* triaxiales de compresión y de extensión en un punto llegan a la superficie de
+  dSN (6.116); la tangente 4 × 4 frente a la derivada numérica; Rust igual; en deformación plana,
+  bit a bit.
+- [ ] T5. **El corte a tracción** (D3): Clausen §5.5 leído sobre la página (las nueve regiones de la
+  tabla 5.4 y la tangente de §5.5.2); `T` en el MC, referencia y Rust; el rango 0 ≤ T < c cot φ.
+
+  *Hecho cuando:* cada región contra sus ecuaciones escritas en el test; ensayo de tracción uniforme
+  hasta σ1 = T; con T ≥ c cot φ rechazado y sin T bit a bit; tangente; Rust igual.
+- [ ] T6. **El residual** (D5): c_r, φ_r, T_r, la marca en el estado, ψ ≤ φ_r; referencia y Rust.
+
+  *Hecho cuando:* un ensayo de corte salta a residual en el incremento que viola el pico y se queda;
+  residual igual a pico bit a bit con el perfecto; el rechazo de RF-7 con el parámetro; Rust igual.
+  El residual se da por validado en la T9, con el caso.
+- [ ] T7. **Los casos 009 y 010, escritos antes de medir** (D13), en un commit propio: `caso.md`,
+  `esperado.json` con la tolerancia, el estudio de malla y la variante DP del 009 (para la parte B);
+  el modelo en `tests/_footing.py` (corrida con φ > 0, circular en axisimetría).
+
+  *Hecho cuando:* el commit está antes de la primera medida, y la malla más gruesa de cada caso se
+  resuelve con la referencia y con Rust, iguales a 1e-10.
+- [ ] T8. **Los estudios de malla de los casos 009 y 010** con MC asociado (y ψ = 10° anotado, no
+  como criterio).
+
+  *Hecho cuando:* las curvas carga–asiento de tres mallas están en el changelog; la meseta, dentro de
+  la tolerancia; o el hallazgo (plan, «Anomalías»), parado y reportado.
+- [ ] T9. **STR-30** (D5, D13), con Park y Kim (2006): la solución leída sobre la página, el caso
+  escrito antes de medir con parámetros que plastifiquen, el estudio de dominio y de malla, la ficha
+  con su «Seguimiento» y la incoherencia encontrada.
+
+  *Hecho cuando:* σr, σθ, ur y el radio plástico dentro de la tolerancia.
+- [ ] T10. **Cierre de la parte A**: el barrido de las reglas 7 y 12 sobre lo nuevo; el coste A/B;
+  `CHANGELOG_v0.0.18.md`; la CI de la rama en verde en las tres plataformas; la fusión en `main`.
+
+  *Hecho cuando:* los casos 001 a 010 dentro de su tolerancia y la rama fusionada y borrada.
+
+## Parte B — v0.0.19: Drucker-Prager y Hoek-Brown generalizado (rama `dev/…`)
+
+- [ ] T11. **v0.0.19**, Drucker-Prager en la referencia (D7): dSN §6.4.4 y §8.3 leídos sobre la
+  página (con las erratas de p. 327, Box 8.10 y p. 349); los tres ajustes; SUDP y CTDP.
+
+  *Hecho cuando:* superficie lisa y vértice contra sus ecuaciones; cada ajuste contra (6.122)–(6.124);
+  DP ajustado = MC en su meridiano; la tangente frente a la derivada numérica; ψ > φ rechazado.
+- [ ] T12. **Drucker-Prager en Rust**, y la variante DP del caso 009.
+
+  *Hecho cuando:* Rust igual a la referencia; la zapata con el ajuste en deformación plana dentro de
+  la tolerancia del caso; los tres ajustes dan tres cargas distintas (regla 7).
+- [ ] T13. **GHB en la referencia** (D8): Clausen cap. 6 y apéndice E sobre la página; superficie,
+  arista, vértice, potencial (6.13), residual.
+
+  *Hecho cuando:* cada retorno contra sus ecuaciones con a = 0.5 y a ≠ 0.5, y con s = 0; el vértice
+  en σt = s σci/mb; la tangente; GHB con a = 0.5 frente al clásico; mg > mb rechazado.
+- [ ] T14. **GHB en Rust.**
+
+  *Hecho cuando:* Rust igual a la referencia en un punto y en un anillo grueso.
+- [ ] T15. **STR-03** (D13), con Hoek y Brown (1980), ecs. (93)–(109), y Park y Kim (2006): como la
+  T9; y la identidad de GHB con a ≥ 0.5 en un anillo, con Carranza-Torres (2004).
+- [ ] T16. **Cierre de la parte B**: reglas 7 y 12; el coste A/B (que las leyes nuevas no hagan más
+  lento el MC); `CHANGELOG_v0.0.19.md`; la CI de la rama; la fusión.
+
+## Parte C — v0.0.20: el modelo, los resultados y la interfaz (`main`)
+
+- [ ] T17. **v0.0.20**, el material con su ley en el modelo (D15): `Material.law` y sus parámetros,
+  la versión 3 del archivo, la edición pura, la traducción (grados a radianes, GSI con el núcleo) y
+  `deciding_values` (la tracción, el ajuste de DP, el residual, el aviso de ψ < φ, RF-13).
+
+  *Hecho cuando:* un archivo de la versión 1 y de la 2 se abre como elástico; la huella cambia con
+  cada parámetro; cada parámetro llega al motor; con un material plástico los ajustes del cálculo
+  llegan enteros (007, T11).
+- [ ] T18. **La operación `material_set`** con los argumentos de cada ley, y **la importación de
+  Slip2D** con la resistencia (RF-15).
+
+  *Hecho cuando:* argumento desconocido o fuera de rango, error con su nombre; un `.ogr` con MC, GHB
+  y un criterio sin ley aquí se abre trayendo los dos primeros y diciendo el tercero; el catálogo al
+  día.
+- [ ] T19. **El estado y el modo en el `.h5`, el factor de resistencia y el estado de plastificación
+  en las consultas** (D10, D11).
+
+  *Hecho cuando:* el modo del `.h5` es el del motor; un `.h5` de la v0.0.17 se sigue leyendo; el
+  factor da 1 en la superficie, > 1 dentro, y ningún número en tracción ni en hidrostático; su signo
+  probado.
+- [ ] T20. **La interfaz**: el diálogo de materiales por ley, la calculadora de GSI, las marcas de
+  corte y tracción en la interpretación, el factor de resistencia en sus magnitudes, la ayuda.
+
+  *Hecho cuando:* pasan los censos (todo texto por `tr()` y traducido; toda acción en un menú); el
+  diálogo lee del modelo y aplica por su operación; los valores por defecto, a la vista.
+- [ ] T21. **Los casos 008 a 010 desde el modelo** (`modelo.ogrfem2d`) y **el cierre de la spec**:
+  el barrido de las reglas 7 y 12; `CHANGELOG_v0.0.20.md`; la hoja de ruta al día.
+
+  *Hecho cuando:* todos los criterios de finalización de `spec.md` están marcados.

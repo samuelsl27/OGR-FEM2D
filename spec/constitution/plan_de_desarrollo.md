@@ -42,7 +42,7 @@ numeración 004–019 es la de este plan; desde la 020 son specs nuevas.
 | 005 | `005-resultados` | 1 | |
 | 006 | `006-interfaz-y-calculo` | 1 | En cuatro partes, una versión cada una (D2, 2026-11-24): A, lo que falta sin Qt; B, operaciones y transporte; C, modelador; D, cálculo e interpretación y el cierre de la fase |
 | 007 | `007-convergencia-y-colapso` | 2 | **Cerrada el 2026-11-29**, en dos partes: A, el motor y STR-05 (v0.0.16); B, el modelo, las operaciones y la interfaz (v0.0.17). La robustez con flujo no asociado, hallazgo aceptado, pasa a la 011 |
-| 008 | `008-leyes-plasticas` | 2 | Con el contrato común de ley constitutiva y el del modelo de usuario |
+| 008 | `008-leyes-plasticas` | 2 | Con el contrato común de ley constitutiva y el material plástico en el modelo. **Abierta el 2026-12-03**, en tres partes (D16): A, el contrato y el Mohr-Coulomb completo (v0.0.18); B, Drucker-Prager y GHB (v0.0.19); C, el modelo, los resultados y la interfaz (v0.0.20). Sin el modelo de usuario como código externo (D1) y sin la conversión a GHB, que pasa a la 020 (D9) |
 | 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF |
 | 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático |
 | 011 | `011-rendimiento-bucle-global` | 2 | |
@@ -235,11 +235,15 @@ colapso).
 
 ### Spec 008 — Leyes de la fase 2
 - Mohr-Coulomb completo: tracción límite, residual y frágil-plástico (MC-RES), dilatancia.
-- Drucker-Prager y Hoek-Brown generalizado (con la conversión a GHB como preproceso), cada uno con
-  oráculo en Python, tangente consistente, prueba en punto material contra su fuente, identidad con
-  Rust y su caso.
-- Contrato común de ley constitutiva, pensado ya para los modelos de la fase 5 (T00 §4 propone el del
-  modelo de usuario).
+- Drucker-Prager y Hoek-Brown generalizado, cada uno con oráculo en Python, tangente consistente,
+  prueba en punto material contra su fuente, identidad con Rust y su caso. *La conversión a GHB pasa
+  a la 020 (spec 008, D9, 2026-12-03).*
+- Contrato común de ley constitutiva, pensado ya para los modelos de la fase 5. *T00 §4 proponía el
+  del modelo de usuario (código externo): no entra (spec 008, D1); el contrato documentado es donde
+  se añade una ley en el código.*
+- *Añadido al abrirla (2026-12-03)*: el material plástico en el modelo, el archivo, la importación de
+  la resistencia de OGR Slip2D, el estado de plastificación y la interfaz; Mohr-Coulomb en
+  axisimetría (zapata circular de dSN §8.4.4); el hallazgo de la T13 de la 007.
 - El factor de resistencia (T05) de cada ley, que viene de la spec 005 (D4); Mohr-Coulomb en
   invariantes, de Souza Neto, Perić y Owen (2008), ec. (6.119).
 

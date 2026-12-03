@@ -216,7 +216,7 @@ tolerancias y el protocolo de cada estudio se escriben antes de medir, como en l
   1089–1117, y **van Langen y Vermeer (1990)**, *Int. J. Numer. Methods Eng.* 29, 579–598: de los
   dos, solo el resumen. La cohesión aparente del primero se probó y converge con un error de primer
   orden (−30 % con 20 escalones); el artículo diría si hay una variante mejor.
-- (ampliación) Ya leídas, en `Referencias/Bibliografia/Flujo_no_asociado_2026-11-29`: de Borst (1988)
+- (ampliación) Ya leídas, en `Referencias/Bibliografia/02_Flujo_no_asociado` (antes `Flujo_no_asociado_2026-11-29`): de Borst (1988)
   y su tesis (1986), Vermeer y de Borst (1984), Sabet y de Borst (2019), Hageman et al. (2021),
   Duretz et al. (2019), de Borst y Duretz (2020), Sloan et al. (2000), Sheng et al. (2002).
 
