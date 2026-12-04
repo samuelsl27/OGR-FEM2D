@@ -305,10 +305,16 @@ def _model_problems(m: EngineModel) -> list[Problem]:
             for why in (drucker_prager_problems(law) if isinstance(law, DruckerPrager)
                         else hoek_brown_problems(law)):
                 add("material", where, why)
-            if (m.nodes_per_element, m.analysis) != (6, PLANE_STRAIN):
-                add("plasticity_not_validated", where,
-                    f"{type(law).__name__} is validated only with six-node triangles in "
-                    "plane strain (spec 008, D12)")
+        if isinstance(law, DruckerPrager) and (m.nodes_per_element, m.analysis) != (6, PLANE_STRAIN):
+            add("plasticity_not_validated", where,
+                "DruckerPrager is validated only with six-node triangles in plane strain "
+                "(spec 008, D12)")
+        if isinstance(law, HoekBrown) and m.nodes_per_element != 6:
+            # axisymmetry since case 012, the brittle hole with the axial
+            # symmetry imposed (spec 008, D12 as amended on 2026-12-04)
+            add("plasticity_not_validated", where,
+                "HoekBrown is validated only with six-node triangles, in plane strain and "
+                "in axisymmetry (spec 008, D12)")
 
     if m.initial_stresses is not None:
         if len(m.initial_stresses) != m.n_points:

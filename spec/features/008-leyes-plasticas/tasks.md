@@ -126,6 +126,12 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   A/B, medido: hallazgo.** La llamada por iteración de Rust es un 12 % más lenta en el anillo del
   caso 002 y un 9 % en la zapata del 008 desde las T2 a T6; sin corregir, a la espera de saber de
   dónde sale (changelog v0.0.21). La CI de la rama, en verde en las tres plataformas.)
+  (2026-12-04, v0.0.22: **el coste, buscado y recuperado a medias.** No eran las leyes, ni la tabla
+  de 16 columnas, ni el estado: la mitad era la función del punto de `rust/src/lib.rs`, que servía a
+  todo; partida (el camino elástico y de Mohr-Coulomb en deformación plana, solo), queda en +6 a +8 %
+  en el anillo y +5 a +6 % en la zapata, con la huella de los casos 001 a 008 bit a bit con `main`. Lo
+  que falta no se ha podido atribuir a ninguna operación: **el requisito sigue sin cumplirse, por la
+  mitad** (changelog v0.0.22). Los casos 001 a 012, dentro de su tolerancia.)
 
 ## Parte B — v0.0.19: Drucker-Prager y Hoek-Brown generalizado (rama `dev/…`)
 
@@ -155,7 +161,7 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   *Hecho cuando:* Rust igual a la referencia en un punto y en un anillo grueso.
   (Hecho el 2026-12-04: `rust/src/hoek_brown.rs`, a 7e-15 de la referencia punto a punto; el
   anillo grueso, con y sin caída a residual, a 1e-10.)
-- [ ] T15. **STR-03** (D13), con Hoek y Brown (1980), ecs. (93)–(109), y Park y Kim (2006): como la
+- [x] T15. **STR-03** (D13), con Hoek y Brown (1980), ecs. (93)–(109), y Park y Kim (2006): como la
   T9; y la identidad de GHB con a ≥ 0.5 en un anillo, con Carranza-Torres (2004).
   (2026-12-04: el caso 012, escrito antes de medir; **no hecho: hallazgo**, el de la T9 (20–59 % de q,
   y la malla más fina no converge), más dos cosas propias: el residual casi sin resistencia en la
@@ -170,11 +176,26 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   19.3, 5.5, 1.37 y 2.03 % con 8 a 64 elementos; la de 32 cumple, pero el error no baja de 32 a 64, y
   por el criterio del estudio sigue siendo un hallazgo, sin malla; con 128 y 256, 0.39 y 0.40 %.
   **Queda una decisión de la propietaria**: ampliar la familia del estudio y fijar la malla de 128.)
+  (**Hecho el 2026-12-04, v0.0.22**, con el «fija la malla en 128» de la propietaria: la familia,
+  ampliada con 128 y 256 elementos; la malla del caso, la de 128 (0.389 % de q, c entre las marcas, lo
+  mismo con 1 a 160 escalones); el caso sale de `PENDING`, que queda vacío. **Que el error no baje de
+  32 a 64 queda como hallazgo, con su causa**: el frente del modelo es un borde de celda, entre 0.2
+  celdas antes de c y una después según dónde caigan los bordes; con los bordes en otro sitio la de
+  128 es la primera que cumple siempre (0.13 a 1.52 %; la de 64, 0.33 a 2.89 %). **Hoek-Brown en
+  axisimetría, abierto a un modelo** (D12 enmendada). `tests/test_case_012_v0022.py`, 14 tests, y
+  `tests/test_brittle_variant_v0022.py`, 2; 17 mutaciones, 17 cazadas al final. **Dos cosas más que se encontraron** (changelog v0.0.22): la malla de 32 del
+  caso 011 cumple por dónde caen sus bordes (1.07 a 6.13 % con otros crecimientos; el caso no se ha
+  tocado y queda a la decisión de la propietaria si pasa a 128); y con mallas muy finas (256
+  elementos) rompe una celda de más y el frente cambia con los escalones, así que lo de «sea cual sea
+  el número de escalones» de D5 bis era de más y está corregido.)
 - [ ] T16. **Cierre de la parte B**: reglas 7 y 12; el coste A/B (que las leyes nuevas no hagan más
   lento el MC); `CHANGELOG_v0.0.19.md`; la CI de la rama; la fusión.
   (2026-12-04: el coste A/B, medido: Drucker-Prager y Hoek-Brown no hacen más lento el Mohr-Coulomb
   (lo que hay de más viene de la parte A, T10). Queda el caso 012, a falta de la decisión de la
   propietaria sobre su malla.)
+  (2026-12-04, v0.0.22: el caso 012, con su malla (T15). El coste: con Drucker-Prager y Hoek-Brown en
+  la función del punto, el Mohr-Coulomb cuesta un 3 % más, dentro del ruido de la medida, ±1.5 %
+  (T10; changelog v0.0.22).)
 
 ## Parte C — v0.0.20: el modelo, los resultados y la interfaz (`main`)
 
@@ -214,3 +235,9 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   el barrido de las reglas 7 y 12; `CHANGELOG_v0.0.20.md`; la hoja de ruta al día.
 
   *Hecho cuando:* todos los criterios de finalización de `spec.md` están marcados.
+  (2026-12-04, v0.0.22: **sin hacer; necesita el visto bueno de la propietaria.** El plan pedía los
+  `modelo.ogrfem2d` «como los 005 a 007», que son casos nuevos con la malla general (spec 004, D4:
+  la malla de un caso guardada en el modelo tiene que ser la del mallador, y cambiar la malla de un
+  caso es cambiar el caso). Son tres casos nuevos (la zapata de Tresca, la de c–φ y la circular), cada
+  uno con su protocolo escrito antes de medir y su estudio de carga de colapso, de los que tardan y
+  van al banco.)

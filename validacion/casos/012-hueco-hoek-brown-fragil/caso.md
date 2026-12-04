@@ -43,7 +43,7 @@ Mohr-Coulomb (su ec. 22), que no es el potencial de esta ley (Clausen 2007, ec. 
 
 En `esperado.json`, escritos antes de la primera medida (spec 008, T15).
 
-## El hallazgo, la enmienda del modelo y lo que queda (2026-12-04)
+## El hallazgo, la enmienda del modelo y la malla (2026-12-04)
 
 Con el cuarto de anillo en deformación plana ninguna malla cumplía (21.8, 19.7 y 58.7 % de q, y la de
 64 × 32 no convergía): el hallazgo del caso 011 (la caída instantánea no fija una solución única, y en
@@ -52,24 +52,55 @@ v0.0.19, T15). Por decisión de la propietaria el modelo pasa a ser el que impon
 la solución, como en el caso 011; la ley de Hoek-Brown se amplió a axisimetría para ello (spec 008, D12;
 `tests/test_hoek_brown_hole_v0021.py`). **La tolerancia y las comparaciones no han cambiado.**
 
-**El estudio con la franja:**
+**El estudio con la franja** (20 escalones; c = 2.1453 m):
 
-| Elementos | Tensiones (% de q) | c entre las marcas |
+| Elementos | Tensiones (% de q) | Frente: última marca y primer punto sin marcar (m) | c entre las marcas |
+|---|---|---|---|
+| 8 | 19.251 | 2.075 y 2.167 | sí |
+| 16 | 5.487 | 2.090 y 2.134 | sí |
+| 32 | 1.372 | 2.099 y 2.121 | sí |
+| 64 | 2.030 | 2.199 y 2.210 | sí |
+| **128** | **0.389** | 2.153 y 2.159 | sí |
+| 256 | 0.400 | 2.155 y 2.157 | sí |
+
+**El error no baja de 32 a 64, y se sabe por qué.** El frente del modelo es siempre un borde de celda:
+dentro de una celda el desplazamiento es cuadrático y sus puntos no pueden quedar a los dos lados del
+salto de σθ, así que la celda de c rompe entera o no rompe (rompe cuando c entra en ella más de entre
+una décima y una cuarta parte, según la malla). El frente queda entonces entre 0.2 celdas antes de c y una después, según
+dónde caigan los bordes, y las tensiones de fuera de la banda lo siguen: su error es unas tres cuartas
+partes del error relativo del frente. Con 32 elementos c cae al principio de su celda, que no rompe, y
+el frente queda cerca; con 64 cae a un tercio, la celda rompe y el frente queda 0.6 celdas más allá.
+
+**Con los bordes en otro sitio** (el mismo número de elementos con otro crecimiento, 40 mallas por
+número, 20 y 40 escalones: `comprobaciones/barrido_hueco_franja.py`, salida en
+`comprobaciones/estudios_2026-12-04/barrido_012_franja.txt`):
+
+| Elementos | Tensiones, de la mejor malla a la peor (% de q) | Dentro de la tolerancia |
 |---|---|---|
-| 8 | 19.251 | sí |
-| 16 | 5.487 | sí |
-| 32 | 1.372 | sí (frente entre 2.099 y 2.121 m; c = 2.1453 m) |
-| 64 | 2.030 | sí (frente entre 2.199 y 2.210 m) |
-| 128 | 0.389 | sí (2.153 a 2.159 m) |
-| 256 | 0.400 | sí (2.155 a 2.157 m) |
+| 32 | 1.25 a 4.96 | solo en algunas |
+| 64 | 0.33 a 2.89 | solo en algunas |
+| **128** | **0.13 a 1.52** | **en todas** |
+| 256 | 0.03 a 0.88, y en 4 de las 40 mallas rompe una celda de más (abajo) | no en todas |
 
-**Sigue siendo un hallazgo, mucho menor, y el caso sigue sin malla**: la de 32 elementos cumple las
-dos comparaciones, pero el error no baja de 32 a 64 (2.03 %, tres centésimas por encima de la
-tolerancia), y el criterio del estudio pide que baje. El frente del modelo queda siempre a menos de
-un elemento de c, pero por debajo con 32 y por encima con 64, y con un salto de σθ del 82 % de q las
-tensiones de fuera de la banda lo siguen. Con mallas más finas el resultado se queda quieto: 0.34 % con
-96, 0.39 % con 128, 0.57 % con 192 y 0.40 % con 256. Lo mismo con 3, 20, 40 y 80 escalones.
-**Pendiente de la decisión de la propietaria**: ampliar la familia del estudio y fijar la malla de 128.
+**La malla del caso: 128 elementos, fijada por la propietaria** (2026-12-04, ampliando la familia del
+estudio después de medir; la enmienda está en `esperado.json`). Es la primera de la familia a partir de
+la cual cumplen ella y todas las más finas, y la primera que cumple caigan donde caigan sus bordes. La
+de 32 cumple, pero por dónde caen los suyos. **El criterio del estudio (que el error baje en cada
+malla) no se cumple, y queda como hallazgo con su causa. Ni la tolerancia ni las comparaciones han
+cambiado.**
+
+**Los escalones.** Con la malla del caso el frente y el error de las tensiones son los mismos con 1,
+2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100 y 160 escalones (y las marcas, punto a punto, con 3,
+20 y 40). **No es así en todas las mallas**: con 256
+elementos, en 6 de las 40 mallas del barrido el frente cambia en una celda de 20 a 40 escalones, y en 5
+corridas rompe una celda más que la de c, con lo que las marcas dejan de encerrar c y la comparación de
+las tensiones falla (78 % de q en la celda de más). Pasa cuando una repetición del incremento deja una
+celda a medio romper: sus últimos puntos y los primeros de la celda siguiente llegan al pico a la vez.
+Y pasa con celdas pequeñas porque junto al salto de σθ los primeros puntos de la celda siguiente ven
+una tensión algo mayor que la exacta, sea cual sea el tamaño de la celda, mientras que el margen del
+lado elástico bajo el pico crece con la distancia al frente: una celda pequeña no da margen. Es otro
+equilibrio que la ley admite (hay muchos: spec 008, D5 bis), una celda más allá. Con 64 y con 128
+elementos no pasa en ninguna de las 40 mallas. **Refinar más allá de 128 no mejora.**
 
 **El flujo.** Con la simetría axial impuesta las tensiones y las marcas no dependen de mg (las mismas
 con mg = 0, 0.02, 0.1, 0.25 y 0.5), como dice la solución. El desplazamiento sí, y **mg = mb_r, elegido

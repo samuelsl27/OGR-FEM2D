@@ -30,7 +30,10 @@ Invariants protected:
   strip of tests/_brittle_hole.py ends with the same marks with 3, 20 and 80
   steps, and they bracket the plastic radius of the closed form (Park and
   Kim 2006) within one element. (Before D5 bis the front ended up to 5 %
-  beyond it, by the mesh and the steps: changelog v0.0.18, T9.);
+  beyond it, by the mesh and the steps: changelog v0.0.18, T9. It is so on
+  this mesh and on those of cases 011 and 012, not on every mesh: on very
+  fine ones the front moves by one cell with the steps, changelog
+  v0.0.22.);
 * **a law that is not brittle is never repeated**: the perfectly plastic
   Mohr-Coulomb and the brittle one with residual equal to peak give the
   same stresses, and the first has no repeats;

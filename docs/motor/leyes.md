@@ -61,8 +61,23 @@ Con la marca decidida dentro de las iteraciones se llegaba a uno u otro según e
 iteraciones, que no es un camino de equilibrio (de Borst 1986, nota de la pág. 27): en el hueco frágil
 con la simetría axial impuesta el frente acababa entre un 0.5 % y un 5 % más allá de la solución
 cerrada, según la malla y los escalones (changelog v0.0.18, T9). Con las marcas fijas, y donde romper
-un punto nunca descarga a otro (las coronas de un hueco, que cargan en paralelo), las marcas alcanzadas
-son las menos que la ley admite y no dependen de los escalones.
+un punto nunca descarga a otro (las coronas de un hueco, que cargan en paralelo), las marcas suben
+hacia las menos que la ley admite.
+
+**Con la precisión de una celda** (lo que se midió en la v0.0.22, con los casos 011 y 012; changelog
+v0.0.22). El frente del modelo es un borde de celda: dentro de una celda el desplazamiento es
+cuadrático y sus puntos no pueden quedar a los dos lados del salto de tensión, así que la celda del
+frente rompe entera o no rompe. Queda entre 0.2 celdas antes del frente de la solución y una después,
+según dónde caigan los bordes, y las tensiones de fuera lo siguen (su error es unas tres cuartas
+partes del error relativo del frente). **Refinar no lo arregla del todo, y no siempre da lo mismo con
+otro número de escalones.** Junto al salto, los primeros puntos de la celda siguiente ven una tensión
+algo mayor que la exacta (un 2 % del salto en el caso 011, sea cual sea el tamaño de la celda), y el
+margen del lado elástico bajo el pico crece con la distancia al frente: con celdas pequeñas no hay
+margen, y si una repetición del incremento deja una celda a medio romper, sus últimos puntos y los
+primeros de la siguiente llegan al pico a la vez y rompe una celda más. Con las mallas de los casos
+011 y 012 el frente es el mismo con 1 a 160 escalones; con 256 elementos rompe una celda o dos de
+más en 8 de 40 mallas en el caso 011 y en 4 de 40 en el 012, y el frente cambia con los escalones en 3
+y en 6. Es otro de los equilibrios que la ley admite, una celda más allá.
 
 **Lo que no arregla: en dos dimensiones el resultado frágil depende de la malla.** Un material que
 pierde resistencia al romper no tiene solución única, y el resultado no es objetivo al refinar la
@@ -95,7 +110,7 @@ estado para una ley que lo guarda se rechaza por su nombre.
 | — frágil, con residual (`residual_cohesion`, `residual_phi`, `residual_tension`) | `mohr_coulomb.py` | 1: la marca de rotura, que escribe el solver | Sin fuente del algoritmo (D5 y D5 bis); lo valida el hueco frágil de Park y Kim (2006) con la simetría axial impuesta, el caso 011 | spec 008, T6 y T9 |
 | Drucker-Prager perfecto, deformación plana, con tres ajustes a Mohr-Coulomb (`fit`) | `drucker_prager.py` | 0 | de Souza Neto et al. (2008), ecs. (6.121)–(6.124), (6.162)–(6.165), §8.3 y SUDP | spec 008, T11 |
 | Hoek-Brown generalizado, deformación plana, con potencial (`mg`) | `hoek_brown.py` | 0 | Clausen (2007), cap. 6 | spec 008, T13 |
-| — en axisimetría (la ley; un modelo de usuario la rechaza hasta que un caso lo abra, D12) | `hoek_brown.py` | 0 | El retorno de deformación plana con la dirección circunferencial en el lugar de zz, como SUMC (de Souza Neto et al. 2008, p. 311); lo comprueba el hueco de Carranza-Torres (2004) con la simetría axial impuesta | spec 008, T15 |
+| — en axisimetría (abierta a un modelo desde la v0.0.22, con el caso 012; D12 enmendada) | `hoek_brown.py` | 0 | El retorno de deformación plana con la dirección circunferencial en el lugar de zz, como SUMC (de Souza Neto et al. 2008, p. 311); lo validan el hueco frágil de Hoek y Brown (1980), caso 012, y el de Carranza-Torres (2004), los dos con la simetría axial impuesta | spec 008, T15 |
 | — frágil, con residual (`residual_mb`, `residual_s`, `residual_a`) | `hoek_brown.py` | 1: la marca de rotura, que escribe el solver | La regla del Mohr-Coulomb (D5 y D5 bis) | spec 008, T13 |
 
 ## La tabla de materiales

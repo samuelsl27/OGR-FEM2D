@@ -8,8 +8,9 @@ imposed (the strip of tests/_brittle_hole.py).
 
 The law in axisymmetry is the plane-strain return with the hoop direction
 in the place of zz, as the Mohr-Coulomb one (de Souza Neto et al. 2008,
-SUMC, p. 311). A model of the user still refuses Hoek-Brown in axisymmetry
-(engine/model.py, D12): this file is what would let it be opened.
+SUMC, p. 311). A model of the user refused Hoek-Brown in axisymmetry
+(engine/model.py, D12) until case 012 opened it, in v0.0.22 (tests/test_case_
+012_v0022.py).
 
 Invariants protected:
 

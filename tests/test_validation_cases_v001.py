@@ -54,11 +54,10 @@ from ogr_fem2d.engine.reference.elastic import Elastic
 
 CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 
-#: Cases written but not runnable yet, with the reason (tasks.md, T9).
-PENDING: dict[str, str] = {
-    "012-hueco-hoek-brown-fragil": "no mesh of its study meets it, as case 011 before its model "
-                                   "was amended (spec 008, T15; changelog v0.0.19, the finding)",
-}
+#: Cases written but not runnable yet, with the reason (tasks.md, T9). None
+#: since v0.0.22: case 012, the last, has the mesh the owner fixed after its
+#: study (tests/test_case_012_v0022.py).
+PENDING: dict[str, str] = {}
 
 
 def _cases():

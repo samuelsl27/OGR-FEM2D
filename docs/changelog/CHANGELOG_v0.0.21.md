@@ -94,6 +94,13 @@ punto sin marcar; c = 3.8503 m):
 
 Con D5 bis las marcas son las mismas con 3, 20, 40 y 80 escalones.
 
+> **Corregido en la v0.0.22**: el párrafo que sigue leyó mal lo medido. Las mallas de la tabla son
+> anidadas y comparten el borde de celda de 3.8746 m: por eso el frente no se movía. El frente del
+> modelo es un borde de celda, a un lado o a otro de c según dónde caigan los bordes; la sobretensión
+> junto al salto existe, y su efecto es otro (con mallas muy finas rompe una celda de más). Y las
+> marcas no son las mismas con cualquier número de escalones en todas las mallas. Está en el changelog
+> v0.0.22.
+
 **El frente del modelo converge a 3.875 m, un 0.6 % más allá de c, y eso no se va al refinar.** En el
 elemento que contiene el salto de σθ, los puntos vecinos del lado elástico ven una tensión algo mayor
 que la exacta y llegan al pico; el frente avanza hasta que el lado elástico queda por debajo del pico

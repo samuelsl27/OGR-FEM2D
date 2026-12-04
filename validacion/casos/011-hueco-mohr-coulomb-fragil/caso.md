@@ -87,8 +87,43 @@ puntos marcados (los de r > 3.70 m); en el resto la tensión está en la arista 
 fluye también fuera del plano, cosa que la solución de Park y Kim no contempla. El motor da
 u(a) = 0.08896 m, un 8.5 % más que sus 0.08200 m. De ese 8.5 %, un 6.8 % es la arista (integrando su
 ec. 23 con los dos mecanismos de la arista sale 0.08755 m; es nuestro y no un valor esperado) y el
-resto es que el frente del modelo queda un 0.6 % más allá de c: se detiene donde el lado elástico está
-unos 1.7 MPa por debajo del pico (un 2 % del salto de σθ), y u(a) va con c a la cuarta.
+resto es que el frente del modelo queda un 0.6 % más allá de c, y u(a) va con c a la cuarta. (Ese
+0.6 % es el borde de la celda de c, 3.8746 m, que rompe entera; las mallas de la familia son anidadas y
+comparten ese borde. Aquí se dijo primero que el frente se detenía ahí porque el lado elástico tiene
+que quedar un 2 % del salto por debajo del pico, a una distancia de c que no dependía de la malla. Esa
+sobretensión junto al salto existe, pero no fija el frente: con los bordes en otro sitio queda a un
+lado o a otro de c. Abajo.)
+
+## Lo que se encontró después: la malla de 32 cumple por dónde caen sus bordes (2026-12-04, v0.0.22)
+
+Al fijar la malla del caso 012 se midió dónde cae el frente del modelo según dónde caigan los bordes de
+las celdas (`comprobaciones/barrido_hueco_franja.py`; salida en
+`comprobaciones/estudios_2026-12-04/barrido_011_franja.txt`). **El frente es siempre un borde de
+celda** (la celda de c rompe entera o no rompe), entre 0.2 celdas antes de c y una después, y el error
+de las tensiones lo sigue. Con el mismo número de elementos y otro crecimiento (40 mallas por número,
+20 y 40 escalones):
+
+| Elementos | Tensiones, de la mejor malla a la peor (% de q) | Dentro de la tolerancia |
+|---|---|---|
+| 32 | 1.07 a 6.13 | solo en algunas |
+| 64 | 0.26 a 2.76 | solo en algunas |
+| 128 | 0.08 a 1.55 | en todas |
+| 256 | 0.03 a 0.90, y en 8 de las 40 mallas rompe una o dos celdas de más | no en todas |
+
+**Refinar más allá de 128 no mejora.** Junto al salto de σθ los primeros puntos de la celda siguiente
+ven una tensión algo mayor que la exacta (unos 1.7 MPa, un 2 % del salto, sea cual sea el tamaño de la
+celda), y el margen del lado elástico bajo el pico crece con la distancia al frente: una celda pequeña
+no da margen, y rompe también. Con 256 elementos pasa en 8 de las 40 mallas (las marcas dejan de
+encerrar c y la comparación falla), y en 3 depende de si son 20 o 40 escalones.
+
+En la malla del caso c cae al final de su celda (a 0.92) y el borde queda a 0.024 m de c: por eso da
+1.79 %. Con los bordes en otro sitio la misma cantidad de elementos da hasta un 6 %. La familia del
+estudio es anidada y todas sus mallas comparten ese borde, así que el error bajó limpio (36, 8.8, 1.79,
+0.52 %) sin que eso dijera cuánto depende de la posición de los bordes.
+
+**El caso no se ha tocado**: su malla, su tolerancia y sus comparaciones son las de arriba, fijadas
+por su estudio como estaba escrito. **Queda a la decisión de la propietaria** si la malla pasa a ser la
+de 128 elementos, como la del caso 012, que es la primera que cumple caigan donde caigan sus bordes.
 
 **En un modelo de dos dimensiones el resultado frágil depende de la malla.** Este caso valida la ley y
 el solver donde la solución cerrada vale; no dice que un túnel mallado en dos dimensiones dé esta

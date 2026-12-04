@@ -88,109 +88,122 @@ fn padded(d: [[f64; 3]; 3]) -> [[f64; 4]; 4] {
     out
 }
 
-/// Stress update of one point with the material of its row: (stress, mode,
-/// tangent), or Err when the return has no solution. Three strains are
-/// plane strain, four axisymmetry (spec 008, D12). The
-/// state of the step start comes in ``state`` and leaves in the same slice.
-/// The brittle laws keep their mark in the first value and only READ it
-/// (spec 008, D5 bis; mohr_coulomb.py, integrate): unmarked, the peak law;
-/// marked, the residual one. The solver writes the mark (solver.py).
-fn integrate_point(row: &[f64], start: [f64; 4], strain: &[f64], state: &mut [f64])
-                   -> Result<([f64; 4], u8, [[f64; 4]; 4]), ()> {
+/// What one point gives: its stress, its mode of failure and its tangent
+/// (4 x 4; in plane strain, the 3 x 3 one in its top-left corner), or Err
+/// when the return has no solution.
+type Point = Result<([f64; 4], u8, [[f64; 4]; 4]), ()>;
+
+/// Whether a point of a brittle law is marked. The mark is the first value
+/// of the state of the step start, which comes in ``state`` and leaves in
+/// the same slice; the law only READS it (spec 008, D5 bis; mohr_coulomb.py,
+/// integrate): unmarked, the peak law; marked, the residual one. The solver
+/// writes the mark (solver.py). A law without residual values, or a call
+/// without states, has no mark.
+fn marked(row: &[f64], state: &mut [f64]) -> bool {
+    if row[8] == 0.0 || state.is_empty() {
+        return false;
+    }
+    let marked = state[0] != 0.0;
+    state[0] = if marked { 1.0 } else { 0.0 };
+    marked
+}
+
+/// The Mohr-Coulomb law of a point by its mark, and RESIDUAL for its mode
+/// when it is the residual one (c_r, phi_r, sigma_t_r).
+fn mohr_coulomb_at(row: &[f64], state: &mut [f64]) -> (MohrCoulomb, u8) {
+    let peak = mohr_coulomb_of(row);
+    if !marked(row, state) {
+        return (peak, 0);
+    }
+    (MohrCoulomb { cohesion: row[9], phi: row[10],
+                   tension: if row[6] != 0.0 { Some(row[11]) } else { None }, ..peak }, RESIDUAL)
+}
+
+/// The Hoek-Brown law of a point by its mark, as mohr_coulomb_at (m_b_r,
+/// s_r, a_r).
+fn hoek_brown_at(row: &[f64], state: &mut [f64]) -> (hoek_brown::HoekBrown, u8) {
+    let peak = hoek_brown::HoekBrown { young: row[1], poisson: row[2], sigma_ci: row[3], mb: row[4],
+                                       s: row[5], a: row[6], mg: row[7] };
+    if !marked(row, state) {
+        return (peak, 0);
+    }
+    (hoek_brown::HoekBrown { mb: row[9], s: row[10], a: row[11], ..peak }, RESIDUAL)
+}
+
+/// The mode of failure of a Hoek-Brown region (hoek_brown.py, MODES).
+fn hoek_brown_mode(region: hoek_brown::HbRegion) -> u8 {
+    match region {
+        hoek_brown::HbRegion::Elastic => 0,
+        hoek_brown::HbRegion::Apex => TENSION,
+        _ => SHEAR,
+    }
+}
+
+/// Stress update of one point with the material of its row. Three strains
+/// are plane strain, four axisymmetry (spec 008, D12).
+fn integrate_point(row: &[f64], start: [f64; 4], strain: &[f64], state: &mut [f64]) -> Point {
+    if strain.len() == 4 {
+        return integrate_axisymmetric(row, start, [strain[0], strain[1], strain[2], strain[3]], state);
+    }
+    integrate_plane_strain(row, start, [strain[0], strain[1], strain[2]], state)
+}
+
+/// integrate_point() in plane strain. The elastic and the Mohr-Coulomb
+/// points are here and nothing else: the other laws and axisymmetry go
+/// apart, in functions that are not inlined, so that this path costs what
+/// it did before them (spec 008, the A/B cost: changelog v0.0.22).
+fn integrate_plane_strain(row: &[f64], start: [f64; 4], strain: [f64; 3], state: &mut [f64]) -> Point {
     let (young, poisson) = (row[1], row[2]);
     if row[0] == ELASTIC {
-        if strain.len() == 4 {
-            let strain = [strain[0], strain[1], strain[2], strain[3]];
-            let d = elastic::axisymmetric_stress_increment(young, poisson, strain);
-            let stress = [start[0] + d[0], start[1] + d[1], start[2] + d[2], start[3] + d[3]];
-            return Ok((stress, 0, elastic::axisymmetric_matrix(young, poisson)));
-        }
-        let strain = [strain[0], strain[1], strain[2]];
         let d = elastic::stress_increment(young, poisson, strain);
         let stress = [start[0] + d[0], start[1] + d[1], start[2] + d[2], start[3] + d[3]];
         return Ok((stress, 0, padded(elastic::plane_strain_matrix(young, poisson))));
     }
+    if row[0] == DRUCKER_PRAGER || row[0] == HOEK_BROWN {
+        return integrate_other_plane_strain(row, start, strain, state);
+    }
+    let (m, residual) = mohr_coulomb_at(row, state);
+    let u = mohr_coulomb::update(&m, start, strain).map_err(|_| ())?;
+    Ok((u.stress, mode_of(u.region) | residual, padded(u.tangent)))
+}
+
+/// integrate_plane_strain() for Drucker-Prager and Hoek-Brown.
+#[inline(never)]
+fn integrate_other_plane_strain(row: &[f64], start: [f64; 4], strain: [f64; 3], state: &mut [f64]) -> Point {
     if row[0] == DRUCKER_PRAGER {
-        // plane strain only (spec 008, D12): the engine refuses it in
-        // axisymmetry before it gets here
-        if strain.len() != 3 {
-            return Err(());
-        }
-        let m = drucker_prager::DruckerPrager { young, poisson, cohesion: row[3], phi: row[4],
-                                                psi: row[5], fit: row[6] as u8 };
-        let (s, region, d) = drucker_prager::update(&m, start, [strain[0], strain[1], strain[2]])
-            .map_err(|_| ())?;
+        let m = drucker_prager::DruckerPrager { young: row[1], poisson: row[2], cohesion: row[3],
+                                                phi: row[4], psi: row[5], fit: row[6] as u8 };
+        let (s, region, d) = drucker_prager::update(&m, start, strain).map_err(|_| ())?;
         return Ok((s, if region == drucker_prager::DpRegion::Elastic { 0 } else { SHEAR }, padded(d)));
     }
+    let (m, residual) = hoek_brown_at(row, state);
+    let (s, region, d) = hoek_brown::update(&m, start, strain).map_err(|_| ())?;
+    Ok((s, hoek_brown_mode(region) | residual, padded(d)))
+}
+
+/// integrate_point() in axisymmetry: the elastic law, Mohr-Coulomb and
+/// Hoek-Brown (spec 008, D12 as amended with case 012). Drucker-Prager is
+/// plane strain only: the engine refuses it in axisymmetry before it gets
+/// here, and its point fails.
+#[inline(never)]
+fn integrate_axisymmetric(row: &[f64], start: [f64; 4], strain: [f64; 4], state: &mut [f64]) -> Point {
+    let (young, poisson) = (row[1], row[2]);
+    if row[0] == ELASTIC {
+        let d = elastic::axisymmetric_stress_increment(young, poisson, strain);
+        let stress = [start[0] + d[0], start[1] + d[1], start[2] + d[2], start[3] + d[3]];
+        return Ok((stress, 0, elastic::axisymmetric_matrix(young, poisson)));
+    }
+    if row[0] == DRUCKER_PRAGER {
+        return Err(());
+    }
     if row[0] == HOEK_BROWN {
-        let peak = hoek_brown::HoekBrown { young, poisson, sigma_ci: row[3], mb: row[4], s: row[5],
-                                           a: row[6], mg: row[7] };
-        // three strains, plane strain; four, axisymmetry (spec 008, D12 as
-        // amended with case 012), as the Mohr-Coulomb law below
-        let law = |m: &hoek_brown::HoekBrown|
-                   -> Result<([f64; 4], hoek_brown::HbRegion, [[f64; 4]; 4]), ()> {
-            if strain.len() == 4 {
-                hoek_brown::update_axisymmetric(m, start, [strain[0], strain[1], strain[2], strain[3]])
-                    .map_err(|_| ())
-            } else {
-                let (s, r, d) = hoek_brown::update(m, start, [strain[0], strain[1], strain[2]])
-                    .map_err(|_| ())?;
-                Ok((s, r, padded(d)))
-            }
-        };
-        let mode = |r: hoek_brown::HbRegion| match r {
-            hoek_brown::HbRegion::Elastic => 0,
-            hoek_brown::HbRegion::Apex => TENSION,
-            _ => SHEAR,
-        };
-        if row[8] == 0.0 {
-            let (s, r, d) = law(&peak)?;
-            return Ok((s, mode(r), d));
-        }
-        // the brittle law (spec 008, D5 bis), as the Mohr-Coulomb one
-        let marked = !state.is_empty() && state[0] != 0.0;
-        if !marked {
-            let (s, r, d) = law(&peak)?;
-            if !state.is_empty() {
-                state[0] = 0.0;
-            }
-            return Ok((s, mode(r), d));
-        }
-        let residual = hoek_brown::HoekBrown { mb: row[9], s: row[10], a: row[11], ..peak };
-        let (s, r, d) = law(&residual)?;
-        state[0] = 1.0;
-        return Ok((s, mode(r) | RESIDUAL, d));
+        let (m, residual) = hoek_brown_at(row, state);
+        let (s, region, d) = hoek_brown::update_axisymmetric(&m, start, strain).map_err(|_| ())?;
+        return Ok((s, hoek_brown_mode(region) | residual, d));
     }
-    let law = |m: &MohrCoulomb| -> Result<([f64; 4], Region, [[f64; 4]; 4]), ()> {
-        if strain.len() == 4 {
-            let u = mohr_coulomb::update_axisymmetric(m, start, [strain[0], strain[1], strain[2], strain[3]])
-                .map_err(|_| ())?;
-            Ok((u.stress, u.region, u.tangent))
-        } else {
-            let u = mohr_coulomb::update(m, start, [strain[0], strain[1], strain[2]]).map_err(|_| ())?;
-            Ok((u.stress, u.region, padded(u.tangent)))
-        }
-    };
-    let peak = mohr_coulomb_of(row);
-    if row[8] == 0.0 {
-        let (s, region, d) = law(&peak)?;
-        return Ok((s, mode_of(region), d));
-    }
-    // the brittle law (spec 008, D5 bis): the mark is read, never written
-    // here; an unmarked point is the peak law, a marked one the residual
-    let marked = !state.is_empty() && state[0] != 0.0;
-    if !marked {
-        let (s, region, d) = law(&peak)?;
-        if !state.is_empty() {
-            state[0] = 0.0;
-        }
-        return Ok((s, mode_of(region), d));
-    }
-    let residual = MohrCoulomb { cohesion: row[9], phi: row[10],
-                                 tension: if row[6] != 0.0 { Some(row[11]) } else { None }, ..peak };
-    let (s, region, d) = law(&residual)?;
-    state[0] = 1.0;
-    Ok((s, mode_of(region) | RESIDUAL, d))
+    let (m, residual) = mohr_coulomb_at(row, state);
+    let u = mohr_coulomb::update_axisymmetric(&m, start, strain).map_err(|_| ())?;
+    Ok((u.stress, mode_of(u.region) | residual, u.tangent))
 }
 
 /// The data of a C-contiguous array as a slice (the Python side,

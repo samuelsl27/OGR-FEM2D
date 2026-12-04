@@ -34,7 +34,8 @@ Invariants protected:
 * **Rust gives what the reference gives**, point by point and in a coarse
   ring, with the mark;
 * **the domain** (RF-7): a out of [0.5, 1), m_g > m_b, residual above
-  peak, m_g > m_b_r, axisymmetry, refused by name.
+  peak, m_g > m_b_r, refused by name. (Axisymmetry was refused too until
+  v0.0.22: tests/test_case_012_v0022.py.)
 
 Mutations (T13): the potential taken as the criterion (m_g ignored); the
 neighbour potential of l_1 that of l_2; the step back of Eq. (6.24) removed;

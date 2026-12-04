@@ -246,6 +246,23 @@ colapso).
   axisimetría (zapata circular de dSN §8.4.4); el hallazgo de la T13 de la 007.
 - El factor de resistencia (T05) de cada ley, que viene de la spec 005 (D4); Mohr-Coulomb en
   invariantes, de Souza Neto, Perić y Owen (2008), ec. (6.119).
+- **Tareas terminadas el 2026-12-04 (v0.0.18 a v0.0.22), menos la T21.** Lo que salió distinto de
+  lo previsto aquí:
+  - **el frágil-plástico no tiene solución única.** La caída a residual se decidía dentro de la
+    integración del punto y el resultado dependía del camino de las iteraciones; ahora la marca la
+    pone el solver, fuera de las iteraciones, repitiendo el incremento (D5 bis). En un modelo de dos
+    dimensiones el resultado frágil depende de la malla, y el programa lo dice junto al resultado;
+  - **los huecos frágiles (STR-30 y STR-03) se validan con la simetría axial impuesta**, una franja
+    en axisimetría, que es como se comprobaron las soluciones cerradas; con el anillo en deformación
+    plana no salen. El frente del modelo es un borde de celda, y refinar más allá de 128 elementos
+    no mejora;
+  - Hoek-Brown entró también en axisimetría, que no estaba previsto, para el caso de STR-03;
+  - las zapatas c–φ y circular tardan de 25 a 45 minutos con su malla y se miden en un banco
+    (`validacion/banco.py`), no en la suite;
+  - el coste por iteración del Mohr-Coulomb subió un 12 % y se recuperó la mitad: el requisito de
+    «el mismo coste» no se cumple del todo;
+  - **la T21, sin hacer**: las zapatas desde el modelo son casos nuevos con la malla general (spec
+    004, D4), y esperan el plan y el visto bueno de la propietaria.
 
 ### Spec 009 — Reducción de resistencia al corte (SSR)
 - Algoritmo (sin manual de teoría: fuente por conseguir; el análisis cita Dawson et al. 1999), con

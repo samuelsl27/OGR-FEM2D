@@ -138,11 +138,19 @@ front ended anywhere from 0.5 % to 5 % beyond the closed form, by the mesh
 and the number of steps (changelog v0.0.18, T9). With the marks frozen each
 solve has no softening, the marks only grow, and where breaking a point
 never unloads another (the rings of the hole, which carry the load side by
-side) the marks reached are the fewest the law admits, whatever the steps.
+side) the marks go up towards the fewest the law admits. To one cell of the
+mesh, as measured with cases 011 and 012 (changelog v0.0.22): the points of
+a cell cannot stay on the two sides of the stress jump, so the cell of the
+front breaks whole or does not break, and when a repeat leaves a cell half
+broken its last points and the first of the next one can reach the peak
+together, which on very fine meshes moves the front by one cell with the
+number of steps.
 It does not make a brittle problem well posed: where the points share a
 load in series (around a ring of a two-dimensional mesh) the first that
 break still shield the rest, and the result depends on the mesh (ibid.).
-``repeats`` in the result counts the solves repeated in the stage.
+``repeats`` in the result counts the solves repeated in the stage. A variant
+that gives back unmarked a point that was marked would have the increment
+repeated for ever: it is refused by its name (TypeError).
 
 Progress and cancelling (spec 007, D10): ``progress`` hears every iteration
 and ``should_stop`` is asked before every correction. Neither changes a
@@ -1102,6 +1110,12 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 if not reached.any():
                     break
                 start_states = np.array(start_states, dtype=np.float64)
+                if start_states[reached, 0].any():
+                    # a point that was marked came back unmarked: the variant
+                    # does not read the mark, and the increment would be
+                    # repeated for ever
+                    raise TypeError(f"the {variant.name} variant gave back unmarked a point "
+                                    "that was marked (spec 008, D5 bis)")
                 start_states[reached, 0] = 1.0
                 again += 1
         except INCREMENT_FAILURES as err:
