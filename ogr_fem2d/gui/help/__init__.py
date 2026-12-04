@@ -105,10 +105,11 @@ def _start() -> str:
     return (f"<h1>{NAME}</h1>"
             + _p(tr("2-D geotechnical analysis by finite elements: stresses and displacements "
                     "in plane strain or axisymmetry, by stages of construction."),
-                 tr("In this phase the materials are linear elastic and isotropic and the "
-                    "elements are triangles of three or six nodes. Plasticity, water, supports "
-                    "and joints come in later phases: their menus are there, disabled, saying "
-                    "when."))
+                 tr("The materials are linear elastic and isotropic, or plastic: Mohr-Coulomb "
+                    "with a tension cut-off and a brittle drop to residual values, "
+                    "Drucker-Prager, and the generalized Hoek-Brown. The elements are triangles "
+                    "of three or six nodes. Water, supports and joints come in later phases: "
+                    "their menus are there, disabled, saying when."))
             + f"<h2>{tr('The work, in order')}</h2>"
             + _ul(f"<a href='page:model'>{tr('Drawing the model')}</a>",
                   f"<a href='page:mesh'>{tr('Meshing')}</a>",
@@ -137,6 +138,13 @@ def _model() -> str:
                     "loading of each material; Assign Properties puts one in a region by a "
                     "click, or excavates or fills a region, from the stage shown on or in that "
                     "stage only."),
+                 tr("Each material has its law, chosen in the same dialog, with its parameters "
+                    "and their defaults written: the dilatancy 0 (below the associated flow the "
+                    "result says it can depend on the steps and the mesh), no tension cut-off, "
+                    "the plane strain match of Drucker-Prager. Hoek-Brown is given by mb, s and a "
+                    "or by GSI, mi and D. In the interpretation, View > Yielded Points marks the "
+                    "points that yielded, a cross for shear and a circle for tension, and the "
+                    "strength factor is one more quantity."),
                  tr("Analysis > Add Stage, Rename Stage and Delete Stage make the stages; the "
                     "tabs below the canvas choose the one shown."),
                  tr("Loading > Field Stress gives the initial stresses; Add Distributed Load and "

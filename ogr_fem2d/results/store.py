@@ -24,6 +24,12 @@ is still seen on old results (D6's reason). They are written when
 calculating so that the first drawing of a stage does not wait for them
 (D15). Optional: a file without them is read as before.
 
+Since v0.0.20 (spec 008, D11, D2) a stage carries the mode of failure of
+every integration point (``mode``, bits: 1 shear, 2 tension, 4 residual)
+and its state variables (``state``, as many per point as the model's laws
+keep, NaN for the points of inactive elements). Optional too: a file of
+before is read as before, with no mode (``modes`` is None).
+
 Since v0.0.17 (spec 007, D11) a stage carries its increments: of each, its
 load factors, how it ended (converged, converged at the rounding floor, cut)
 and why it was cut, its iterations and the extra residuals of the line
@@ -198,7 +204,8 @@ class Writer:
 
     def __init__(self, path, *, written_by: str, core: str, engine_variant: str,
                  model_fingerprint: str, analysis: str, mesh: MeshData,
-                 deciding: list[tuple[str, object, str]], level: int = GZIP_LEVEL):
+                 deciding: list[tuple[str, object, str]], level: int = GZIP_LEVEL,
+                 materials=None):
         self.path = Path(path)
         self.tmp = self.path.with_name(self.path.name + ".tmp")
         self.level = level
@@ -216,6 +223,10 @@ class Writer:
                     for what, value, why in deciding]
             self.f.create_dataset("deciding", data=np.array(rows, dtype=h5py.string_dtype())
                                   .reshape(len(rows), 3))
+            if materials is not None:
+                # the engine's material table (interface.MATERIAL_COLUMNS), one row
+                # per material: the laws the results compute with (spec 008, D10)
+                self.f.create_dataset("materials", data=np.asarray(materials, dtype=float))
             g = self.f.create_group("mesh")
             _big(g, "nodes", np.asarray(mesh.nodes, dtype=float), level)
             _big(g, "elements", np.asarray(mesh.elements, dtype=np.int64), level)
@@ -247,6 +258,12 @@ class Writer:
         g.create_dataset("history", data=np.asarray(outcome.history, dtype=float)
                          .reshape(len(outcome.history), 3))
         _write_increments(g, outcome.increments)
+        if outcome.modes:
+            _big(g, "mode", np.asarray(outcome.modes, dtype=np.uint8), lvl)
+            width = max((len(s) for s in outcome.states if s is not None), default=0)
+            _big(g, "state", np.asarray([s if s is not None else (np.nan,) * width
+                                         for s in outcome.states], dtype=float)
+                 .reshape(len(outcome.states), width), lvl)
         self.n += 1
         self.f.attrs["n_stages"] = self.n
 
@@ -367,6 +384,10 @@ def _shape_problems(f, n_stages: int) -> list[str]:
             if g[name].shape != shape:
                 out.append(f"stage {key}: '{name}' has shape {g[name].shape}, not {shape}")
         out += _increment_problems(g, f"stage {key}")
+        if ("mode" in g) != ("state" in g):
+            out.append(f"stage {key}: 'mode' and 'state' go together")
+        elif "mode" in g and (g["mode"].shape != (n_pt,) or g["state"].shape[0] != n_pt):
+            out.append(f"stage {key}: 'mode' or 'state' is not one per integration point")
         if g["strain"].shape[0] != n_pt or g["strain"].shape[1:] not in ((3,), (4,)):
             out.append(f"stage {key}: 'strain' has shape {g['strain'].shape}")
         n_per = m["elements"].shape[1]
@@ -403,6 +424,16 @@ class Results:
                 m = f["mesh"]
                 self._mesh = MeshData(*(m[name][()] for name in MESH))
         return self._mesh
+
+    def laws(self) -> list | None:
+        """The engine's law of every material (spec 008, D10), from the
+        material table the calculation wrote; None for a file of before
+        v0.0.20."""
+        from ..engine.reference import solver
+        with self._open() as f:
+            if "materials" not in f:
+                return None
+            return [solver._material_of(row) for row in f["materials"][()]]
 
     def stage_info(self, k: int) -> dict:
         self._check_stage(k)
@@ -455,6 +486,22 @@ class Results:
         with self._open() as f:
             return f["stages"][f"{k:04d}"][name][()]
 
+    def modes(self, k: int) -> np.ndarray | None:
+        """The mode of failure of every point of stage ``k`` (spec 008,
+        D11), or None for a file of before v0.0.20."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f["stages"][f"{k:04d}"]
+            return g["mode"][()] if "mode" in g else None
+
+    def states(self, k: int) -> np.ndarray | None:
+        """The state variables of every point of stage ``k`` (spec 008,
+        D2), NaN where inactive, or None for a file of before v0.0.20."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f["stages"][f"{k:04d}"]
+            return g["state"][()] if "state" in g else None
+
     def recovered(self, k: int, kind: str, method: str):
         """``(values, source, notes)`` recovered when calculating, if stage
         ``k`` has them for ``kind`` by ``method``; None otherwise."""
@@ -489,7 +536,16 @@ class Results:
             tuple(int(n) for n in self.field(k, "axis_held")), info["solved"],
             [(int(i), int(j), float(r)) for i, j, r in self.field(k, "history")],
             info["steps"], info["tolerance"], info["cuts"], tuple(bool(v) for v in active),
-            tuple(int(n) for n in self.field(k, "removed_nodes")), self.increments(k) or ())
+            tuple(int(n) for n in self.field(k, "removed_nodes")), self.increments(k) or (),
+            *self._modes_and_states(k, element, active))
+
+    def _modes_and_states(self, k, element, active) -> tuple:
+        modes, states = self.modes(k), self.states(k)
+        if modes is None:
+            return (), ()
+        return (tuple(None if not active[e] else tuple(float(v) for v in row)
+                      for row, e in zip(states, element)),
+                tuple(int(v) for v in modes))
 
     def _check_stage(self, k: int) -> None:
         if not 0 <= k < self.n_stages:

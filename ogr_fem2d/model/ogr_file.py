@@ -27,7 +27,10 @@ afternoon until the model was finished).
 Versions: 2 (spec 007, D9) adds ``solver``, the settings of the solution,
 always written with their values; a file of version 1 has no such key and is
 read with the defaults (those of the program that reads it, which the
-results then carry), and written back as version 2.
+results then carry), and written back as version 2. 3 (spec 008, D15) adds
+to every material its ``law`` and its ``parameters`` (those of the law,
+model.LAW_PARAMETERS, null where not given, all written); a material of a
+file of version 1 or 2 is elastic, and is written back as version 3.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -51,7 +54,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 2
+FORMAT_VERSION = 3
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -108,7 +111,9 @@ def to_dict(m: md.Model) -> dict:
                                       "divisions": s.divisions} for s in b.segments]}
                        for b in m.boundaries],
         "materials": [{"id": x.id, "name": x.name, "color": x.color, "E": x.E, "nu": x.nu,
-                       "unit_weight": x.unit_weight, "initial_loading": x.initial_loading}
+                       "unit_weight": x.unit_weight, "initial_loading": x.initial_loading,
+                       "law": x.law,
+                       "parameters": {k: getattr(x, k) for k in md.LAW_PARAMETERS.get(x.law, ())}}
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name} for s in m.stages],
         "assignments": [{"point": _pt(a.point), "material": a.material,
@@ -306,6 +311,7 @@ def from_dict(data) -> md.Model:
                                        f"({FORMAT_VERSION}): open it with a later OGR FEM2D")])
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
+    r.version = version
     top = r.obj(data, "file", _TOP if version >= 2 else _TOP_1)
     if top is None:
         raise FileFormatError(r.problems)
@@ -402,9 +408,11 @@ def _boundaries(r, value):
 
 def _materials(r, value):
     out = []
+    keys = ("id", "name", "color", "E", "nu", "unit_weight", "initial_loading")
+    with_law = getattr(r, "version", FORMAT_VERSION) >= 3
     for k, x in enumerate(r.lst(value, "materials")):
         w = f"materials, {k}"
-        o = r.obj(x, w, ("id", "name", "color", "E", "nu", "unit_weight", "initial_loading"))
+        o = r.obj(x, w, keys + (("law", "parameters") if with_law else ()))
         if o is None:
             continue
         if (r.typed(o["id"], f"{w}, id", str) & r.typed(o["name"], f"{w}, name", str)
@@ -413,8 +421,26 @@ def _materials(r, value):
                 & r.typed(o["nu"], f"{w}, nu", _NUM, nullable=True)
                 & r.typed(o["unit_weight"], f"{w}, unit_weight", _NUM)
                 & r.typed(o["initial_loading"], f"{w}, initial_loading", str)):
+            values = {}
+            if with_law:
+                if not r.typed(o["law"], f"{w}, law", str):
+                    continue
+                law = o["law"]
+                if law not in md.LAW_PARAMETERS:
+                    r.add("type", f"{w}, law", f"{law!r} is not one of {md.LAWS}")
+                    continue
+                params = r.obj(o["parameters"], f"{w}, parameters", md.LAW_PARAMETERS[law])
+                if params is None:
+                    continue
+                ok = True
+                for name, v in params.items():
+                    ok &= r.typed(v, f"{w}, parameters, {name}", str if name == "fit" else _NUM,
+                                  nullable=name not in ("psi", "mg", "fit"))
+                if not ok:
+                    continue
+                values = dict(params, law=law)
             out.append(md.Material(o["id"], o["name"], o["E"], o["nu"], o["unit_weight"],
-                                   o["initial_loading"], o["color"]))
+                                   o["initial_loading"], o["color"], **values))
     return out
 
 

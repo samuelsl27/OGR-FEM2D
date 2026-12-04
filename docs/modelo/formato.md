@@ -127,7 +127,7 @@ siempre (`null` cuando no hay nada).
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
-| `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading` |
+| `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `law` y `parameters` (desde la versión 3) |
 | `stages` | `id`, `name` |
 | `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`) |
 | `field_stress` | `{"kind": "constant", sigma_1, sigma_3, sigma_z, angle}` o `{"kind": "gravitational", surface, strata: [{bottom, unit_weight, k, kz}]}` |
@@ -141,7 +141,19 @@ siempre (`null` cuando no hay nada).
 **Versiones.** La 2 (v0.0.17, spec 007, D9) añade `solver`, escrito siempre con sus valores. Un
 archivo de la versión 1 no tiene esa clave: se lee con los valores por defecto del programa que lo
 lee y se guarda como 2. La huella del modelo incluye los ajustes, así que los resultados calculados
-con un programa anterior quedan obsoletos.
+con un programa anterior quedan obsoletos. **La 3** (v0.0.20, spec 008, D15) añade a cada material su
+ley, `law` (`elastic`, `mohr_coulomb`, `drucker_prager` o `hoek_brown`), y sus parámetros,
+`parameters`, todos los de la ley escritos (`null` donde no se dieron), en kPa y grados:
+
+| Ley | `parameters` |
+|---|---|
+| `elastic` | ninguno |
+| `mohr_coulomb` | `cohesion`, `phi`, `psi` (0 por defecto), `tension` (`null`: sin límite, D4), `residual_cohesion`, `residual_phi`, `residual_tension` (D5) |
+| `drucker_prager` | `cohesion`, `phi`, `psi`, `fit` (`plane_strain` por defecto, `outer` o `inner`; D7) |
+| `hoek_brown` | `sigma_ci`, `mb`, `s`, `a` o `gsi`, `mi`, `disturbance` (la conversión, con el núcleo; D8), `mg` (0 por defecto), `residual_mb`, `residual_s`, `residual_a` o `residual_gsi` |
+
+Un material de un archivo de la versión 1 o 2 es elástico y se guarda como 3. Un parámetro de otra
+ley, o una ley que el formato no conoce, se rechazan por su nombre.
 
 **Escritura** determinista: un objeto con una clave por línea, una lista de números en una línea y
 una lista de esas listas una por línea (vértices, nudos y elementos: el archivo se puede comparar con

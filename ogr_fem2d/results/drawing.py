@@ -104,7 +104,8 @@ def field(view: View, quantity: str, level: int = DEFAULT_LEVEL,
     else:
         at_nodes = view.recovered(q.kind).values[elements]             # (E, nn, 4)
     tensor = np.einsum("sn,enc->esc", n, at_nodes)
-    values = qt.of(quantity, tensor.reshape(-1, tensor.shape[-1]))
+    values = view.value(quantity, tensor.reshape(-1, tensor.shape[-1]),
+                        np.repeat(elements, len(bary)))
     if absolute:
         values = np.abs(values)
     s = len(bary)

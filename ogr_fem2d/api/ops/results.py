@@ -325,3 +325,24 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
     else:
         out.update({k: np.asarray(v).tolist() for k, v in arrays.items()})
     return out
+
+
+@OPERATIONS.operation("results_yielded", toolset="results")
+def results_yielded(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
+                    allow_invalid: bool = False) -> dict:
+    """The integration points that yielded in the last step of a stage
+    (spec 008, D11), with their mode: bits 1 shear, 2 tension, 4 residual;
+    and the points at their residual strength, yielding now or not. Counts
+    by mode. Results of before v0.0.20 have no mode: refused by name."""
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    view = _view(r, views, stage)
+    modes = r.modes(view.stage)
+    if modes is None:
+        raise InvalidArgument(say("fem.yielded.none"))
+    m = view.mesh
+    on = np.flatnonzero(modes != 0)
+    counts = {"shear": int(np.count_nonzero(modes & 1)), "tension": int(np.count_nonzero(modes & 2)),
+              "residual": int(np.count_nonzero(modes & 4))}
+    return {"state": opened.status, "stage": view.info["id"],
+            "points": m.points[on].tolist(), "modes": modes[on].astype(int).tolist(),
+            "counts": counts, "total": int(len(modes))}

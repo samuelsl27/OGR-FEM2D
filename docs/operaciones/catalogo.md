@@ -439,7 +439,13 @@ Delete a material no region has.
 
 Create a material (without ``material``) or change one: name, E and
 nu (kPa; none until given), unit weight (kN/m3), initial loading
-(field_stress, field_stress_and_body_force, body_force, none), colour.
+(field_stress, field_stress_and_body_force, body_force, none), colour;
+and its law (spec 008, D15): elastic, mohr_coulomb (cohesion kPa, phi,
+psi degrees; tension kPa, none = no limit; residual_cohesion,
+residual_phi, residual_tension), drucker_prager (cohesion, phi, psi;
+fit plane_strain, outer or inner) or hoek_brown (sigma_ci kPa; mb, s, a
+or gsi, mi, disturbance; mg; residual_mb, residual_s, residual_a or
+residual_gsi). ``clear``: parameters to set back to none.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -451,6 +457,28 @@ nu (kPa; none until given), unit weight (kN/m3), initial loading
 | `unit_weight` | `float o None` | `None` |
 | `initial_loading` | `str o None` | `None` |
 | `color` | `str o None` | `None` |
+| `law` | `str o None` | `None` |
+| `cohesion` | `float o None` | `None` |
+| `phi` | `float o None` | `None` |
+| `psi` | `float o None` | `None` |
+| `tension` | `float o None` | `None` |
+| `residual_cohesion` | `float o None` | `None` |
+| `residual_phi` | `float o None` | `None` |
+| `residual_tension` | `float o None` | `None` |
+| `fit` | `str o None` | `None` |
+| `sigma_ci` | `float o None` | `None` |
+| `mb` | `float o None` | `None` |
+| `s` | `float o None` | `None` |
+| `a` | `float o None` | `None` |
+| `gsi` | `float o None` | `None` |
+| `mi` | `float o None` | `None` |
+| `disturbance` | `float o None` | `None` |
+| `mg` | `float o None` | `None` |
+| `residual_mb` | `float o None` | `None` |
+| `residual_s` | `float o None` | `None` |
+| `residual_a` | `float o None` | `None` |
+| `residual_gsi` | `float o None` | `None` |
+| `clear` | `list o None` | `None` |
 
 ### `region_excavate` (edita)
 
@@ -605,4 +633,17 @@ shows; another existing file is not replaced unless ``overwrite``.
 | `x` | `float o None` | `None` |
 | `y` | `float o None` | `None` |
 | `overwrite` | `bool` | `False` |
+| `allow_invalid` | `bool` | `False` |
+
+### `results_yielded`
+
+The integration points that yielded in the last step of a stage
+(spec 008, D11), with their mode: bits 1 shear, 2 tension, 4 residual;
+and the points at their residual strength, yielding now or not. Counts
+by mode. Results of before v0.0.20 have no mode: refused by name.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
 | `allow_invalid` | `bool` | `False` |

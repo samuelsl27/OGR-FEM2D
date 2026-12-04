@@ -17,7 +17,13 @@ chosen on the right, as the reference program's dialog had them.
   enabled only with an initial loading that has the body force, and says
   why when it is not;
 * the values are shown in the model's units and kept in kPa and kN/m³
-  (``dialogs.fields``).
+  (``dialogs.fields``);
+* **the law** (spec 008, RF-17, D15): elastic, Mohr-Coulomb, Drucker-Prager
+  or generalized Hoek-Brown, each with its parameters on a page of its
+  own; the defaults written (dilatancy 0, no tension cut-off, the plane
+  strain match), an empty optional value says «none»; Hoek-Brown by m_b, s
+  and a or by GSI, m_i and D, the latter showing the m_b, s and a the core
+  gives (Hoek, Carranza-Torres and Corkum 2002), for peak and residual.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -29,7 +35,9 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
-                               QListWidgetItem, QPushButton, QVBoxLayout, QWidget)
+                               QListWidgetItem, QPushButton, QStackedWidget, QVBoxLayout, QWidget)
+
+from ogr_core.materials import calculate_hoek_brown
 
 from ogr_core.units import Quantity as Q
 from ogr_ui.dialog_size import open_at_content_size
@@ -44,6 +52,12 @@ LOADINGS = ((md.FIELD_STRESS, "Field stress only"),
             (md.BODY_FORCE, "Body force only"),
             (md.NO_LOADING, "None"))
 WITH_WEIGHT = (md.FIELD_AND_BODY, md.BODY_FORCE)
+
+#: the laws (spec 008, D15) and the matches of Drucker-Prager, as shown
+LAW_NAMES = ((md.ELASTIC_LAW, "Elastic"), (md.MOHR_COULOMB, "Mohr-Coulomb"),
+             (md.DRUCKER_PRAGER, "Drucker-Prager"), (md.HOEK_BROWN, "Generalized Hoek-Brown"))
+FIT_NAMES = (("plane_strain", "Plane strain match"), ("outer", "Outer cone (compression)"),
+             ("inner", "Inner cone (extension)"))
 
 
 def swatch(colour: str) -> QIcon:
@@ -106,6 +120,7 @@ class MaterialsDialog(QDialog):
         ef.addRow(tr("Young's modulus E"), self.E.box)
         ef.addRow(tr("Poisson's ratio ν"), self.nu.box)
         right.addWidget(elastic)
+        right.addWidget(self._strength_group(m))
         self.error = QLabel("")
         self.error.setWordWrap(True)
         right.addWidget(self.error)
@@ -127,6 +142,103 @@ class MaterialsDialog(QDialog):
         self.fill(material)
         self.list.currentRowChanged.connect(self._chosen)
         open_at_content_size(self, QSize(560, 360))
+
+    # ------------------------------------------------------------ the law
+    def _strength_group(self, m) -> QGroupBox:
+        """The law and its pages (spec 008, RF-17)."""
+        box = QGroupBox(tr("Strength"))
+        lay = QVBoxLayout(box)
+        self.law = QComboBox()
+        for key, text in LAW_NAMES:
+            self.law.addItem(tr(text), key)
+        row = QFormLayout()
+        row.addRow(tr("Material type"), self.law)
+        lay.addLayout(row)
+        self.pages = QStackedWidget()
+        none, nolimit = tr("(none)"), tr("(no limit)")
+        p = lambda q, **kw: Number(m, None, q, **kw)                       # noqa: E731
+        self.f: dict[str, dict[str, Number]] = {}
+        # elastic
+        page = QLabel(tr("No strength: the material stays elastic."))
+        page.setWordWrap(True)
+        self.pages.addWidget(page)
+        # Mohr-Coulomb
+        mc = {"cohesion": p(Q.PRESSURE, lo=-1.0, none_text=none),
+              "phi": p(Q.ANGLE, decimals=2, lo=-1.0, hi=89.99, none_text=none),
+              "psi": Number(m, 0.0, Q.ANGLE, decimals=2, lo=0.0, hi=89.99),
+              "tension": p(Q.PRESSURE, lo=-1.0, none_text=nolimit),
+              "residual_cohesion": p(Q.PRESSURE, lo=-1.0, none_text=none),
+              "residual_phi": p(Q.ANGLE, decimals=2, lo=-1.0, hi=89.99, none_text=none),
+              "residual_tension": p(Q.PRESSURE, lo=-1.0, none_text=none)}
+        self.pages.addWidget(self._page(mc, (("cohesion", "Cohesion c"), ("phi", "Friction angle φ"),
+                                             ("psi", "Dilation angle ψ"),
+                                             ("tension", "Tensile strength σt"),
+                                             ("residual_cohesion", "Residual cohesion"),
+                                             ("residual_phi", "Residual friction angle"),
+                                             ("residual_tension", "Residual tensile strength"))))
+        self.f[md.MOHR_COULOMB] = mc
+        # Drucker-Prager
+        dp = {"cohesion": p(Q.PRESSURE, lo=-1.0, none_text=none),
+              "phi": p(Q.ANGLE, decimals=2, lo=-1.0, hi=89.99, none_text=none),
+              "psi": Number(m, 0.0, Q.ANGLE, decimals=2, lo=0.0, hi=89.99)}
+        self.fit = QComboBox()
+        for key, text in FIT_NAMES:
+            self.fit.addItem(tr(text), key)
+        dp_page = self._page(dp, (("cohesion", "Cohesion c"), ("phi", "Friction angle φ"),
+                                  ("psi", "Dilation angle ψ")))
+        dp_page.layout().addRow(tr("Match to Mohr-Coulomb"), self.fit)
+        self.pages.addWidget(dp_page)
+        self.f[md.DRUCKER_PRAGER] = dp
+        # generalized Hoek-Brown
+        hb = {"sigma_ci": p(Q.PRESSURE, lo=-1.0, none_text=none),
+              "mb": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0, none_text=none),
+              "s": p(Q.DIMENSIONLESS, decimals=6, lo=-1.0, hi=1.0, none_text=none),
+              "a": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0, hi=0.9999, none_text=none),
+              "gsi": p(Q.DIMENSIONLESS, decimals=1, lo=-1.0, hi=100.0, none_text=none),
+              "mi": p(Q.DIMENSIONLESS, decimals=2, lo=-1.0, none_text=none),
+              "disturbance": p(Q.DIMENSIONLESS, decimals=2, lo=-1.0, hi=1.0, none_text=none),
+              "mg": Number(m, 0.0, Q.DIMENSIONLESS, decimals=4, lo=0.0),
+              "residual_mb": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0, none_text=none),
+              "residual_s": p(Q.DIMENSIONLESS, decimals=6, lo=-1.0, hi=1.0, none_text=none),
+              "residual_a": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0, hi=0.9999, none_text=none),
+              "residual_gsi": p(Q.DIMENSIONLESS, decimals=1, lo=-1.0, hi=100.0, none_text=none)}
+        hb_page = self._page(hb, (("sigma_ci", "Intact uniaxial compressive strength σci"),
+                                  ("mb", "mb"), ("s", "s"), ("a", "a"),
+                                  ("gsi", "GSI (instead of mb, s, a)"), ("mi", "mi"),
+                                  ("disturbance", "Disturbance factor D"),
+                                  ("mg", "Dilation parameter mg"),
+                                  ("residual_mb", "Residual mb"), ("residual_s", "Residual s"),
+                                  ("residual_a", "Residual a"), ("residual_gsi", "Residual GSI")))
+        self.from_gsi = QLabel("")
+        self.from_gsi.setWordWrap(True)
+        hb_page.layout().addRow(self.from_gsi)
+        for name in ("gsi", "mi", "disturbance", "residual_gsi"):
+            hb[name].box.valueChanged.connect(self._show_gsi)
+        self.pages.addWidget(hb_page)
+        self.f[md.HOEK_BROWN] = hb
+        lay.addWidget(self.pages)
+        self.law.currentIndexChanged.connect(self.pages.setCurrentIndex)
+        return box
+
+    def _page(self, fields: dict, rows) -> QWidget:
+        page = QWidget()
+        form = QFormLayout(page)
+        for name, text in rows:
+            form.addRow(tr(text), fields[name].box)
+        return page
+
+    def _show_gsi(self) -> None:
+        """The m_b, s and a the core gives for the GSI shown (Hoek,
+        Carranza-Torres and Corkum 2002, Eqs. 3-5): said, not written."""
+        hb = self.f[md.HOEK_BROWN]
+        gsi, mi, d = hb["gsi"].value(), hb["mi"].value(), hb["disturbance"].value()
+        lines = []
+        for label, g in ((tr("Peak values"), gsi), (tr("Residual values"), hb["residual_gsi"].value())):
+            if g is not None and mi is not None and d is not None:
+                r = calculate_hoek_brown(g, mi, d)
+                lines.append(tr("%s from GSI: mb = %.4g, s = %.4g, a = %.4g")
+                             % (label, r.mb, r.s, r.a))
+        self.from_gsi.setText("\n".join(lines))
 
     # ------------------------------------------------------------ the list
     def fill(self, choose: Optional[str] = None) -> None:
@@ -157,7 +269,7 @@ class MaterialsDialog(QDialog):
         self._shown_id = None if mat is None else mat.id
         on = mat is not None
         for w in (self.name, self.colour, self.loading, self.E.box, self.nu.box,
-                  self.apply_button, self.delete_button):
+                  self.apply_button, self.delete_button, self.law, self.pages):
             w.setEnabled(on)
         if mat is None:
             self.unit_weight.box.setEnabled(False)
@@ -168,6 +280,13 @@ class MaterialsDialog(QDialog):
         self.unit_weight.set(mat.unit_weight)
         self.E.set(mat.E)
         self.nu.set(mat.nu)
+        self.law.setCurrentIndex(max(self.law.findData(mat.law), 0))
+        self.pages.setCurrentIndex(self.law.currentIndex())
+        for fields in self.f.values():
+            for name, box in fields.items():
+                box.set(getattr(mat, name))
+        self.fit.setCurrentIndex(max(self.fit.findData(mat.fit), 0))
+        self._show_gsi()
         self._show_weight()
         self.error.setText("")
 
@@ -199,8 +318,21 @@ class MaterialsDialog(QDialog):
         now = {"name": self.name.text(), "color": self._colour,
                "initial_loading": self.loading.currentData(),
                "unit_weight": self.unit_weight.value(), "E": self.E.value(),
-               "nu": self.nu.value()}
-        return {k: v for k, v in now.items() if v is not None and v != getattr(mat, k)}
+               "nu": self.nu.value(), "law": self.law.currentData()}
+        out = {k: v for k, v in now.items() if v is not None and v != getattr(mat, k)}
+        law = self.law.currentData()
+        clear = []
+        for name, box in self.f.get(law, {}).items():
+            v = box.value()
+            if v is None and getattr(mat, name) is not None and name not in ("psi", "mg"):
+                clear.append(name)
+            elif v is not None and v != getattr(mat, name):
+                out[name] = v
+        if law == md.DRUCKER_PRAGER and self.fit.currentData() != mat.fit:
+            out["fit"] = self.fit.currentData()
+        if clear:
+            out["clear"] = clear
+        return out
 
     def apply_shown(self) -> bool:
         mat = self.shown()

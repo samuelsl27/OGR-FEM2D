@@ -163,9 +163,12 @@ class TestTheCatalogue:
 
     def test_every_id_computes(self):
         s, e, u = TENSORS[:3], qt.strain4(TENSORS[:3, :3], "plane_strain"), TENSORS[:3, :2]
+        from ogr_fem2d.engine.reference.elastic import Elastic
         for q in qt.CATALOGUE:
             tensor = {qt.STRESS: s, qt.STRAIN: e, qt.DISPLACEMENT: u}[q.kind]
-            assert qt.of(q.id, tensor).shape == (3,), q.id
+            # the strength factor needs the law of each point (spec 008, D10)
+            laws = [(Elastic(1.0, 0.2), ())] * 3 if q.id in qt.NEEDS_LAW else None
+            assert qt.of(q.id, tensor, laws).shape == (3,), q.id
 
     def test_an_unknown_id_is_named(self):
         try:

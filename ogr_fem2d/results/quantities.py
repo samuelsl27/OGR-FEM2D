@@ -124,6 +124,12 @@ CATALOGUE: tuple[Quantity, ...] = (
              "de Souza Neto, Perić and Owen (2008), Eq. (6.111); " f"{_JCZ}, Eq. (2.163)"),
     Quantity("sigma_diff", STRESS, PRESSURE, "Differential stress", "Differential stress",
              "sigma_I - sigma_III", f"{_JCZ}, ch. 6, p. 151"),
+    Quantity("strength_factor", STRESS, DIMENSIONLESS, "Strength factor", "Strength factor",
+             "sqrt(J2) the yield surface of the point's law admits at the same p and Lode "
+             "angle, over the point's sqrt(J2): 1 on the surface; none where elastic, "
+             "hydrostatic or beyond the tension limit",
+             "this program's definition (spec 008, D10), from de Souza Neto, Perić and Owen "
+             "(2008), Eqs. (6.119), (6.121), and Clausen (2007), Eq. (6.7)"),
     Quantity("u_x", DISPLACEMENT, LENGTH, "Horizontal displacement", "Radial displacement",
              "the displacement along +x", "-"),
     Quantity("u_y", DISPLACEMENT, LENGTH, "Vertical displacement", "Axial displacement",
@@ -256,9 +262,26 @@ def displacement_quantity(quantity_id: str, u) -> np.ndarray:
     raise KeyError(f"{quantity_id!r} is not a displacement quantity")
 
 
-def of(quantity_id: str, tensor) -> np.ndarray:
+#: The quantities that need the law of every point besides its tensor
+#: (spec 008, D10): ``of`` takes them with ``laws``.
+NEEDS_LAW = ("strength_factor",)
+
+
+def of(quantity_id: str, tensor, laws=None) -> np.ndarray:
     """The quantity of the tensor of its kind (stress, strain or
-    displacement), in the user's convention."""
+    displacement), in the user's convention. A quantity of NEEDS_LAW takes
+    ``laws``, one (law, state) of the engine per tensor of ``tensor``
+    (its leading axes flattened)."""
+    if quantity_id in NEEDS_LAW:
+        from ..model import conventions
+        from . import strength
+        t = np.asarray(tensor, dtype=float)
+        flat = conventions.engine_stress(t.reshape(-1, t.shape[-1]))
+        if laws is None or len(laws) != len(flat):
+            raise ValueError(f"{quantity_id!r} needs the law of each of its {len(flat)} points")
+        values = np.array([strength.factor(law, tuple(s), state)[0]
+                           for (law, state), s in zip(laws, flat)])
+        return values.reshape(t.shape[:-1])
     kind = get(quantity_id).kind
     if kind == STRESS:
         return stress_quantity(quantity_id, tensor)

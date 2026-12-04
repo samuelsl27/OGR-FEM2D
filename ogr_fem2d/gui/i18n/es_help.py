@@ -19,12 +19,15 @@ ES = {
     "or axisymmetry, by stages of construction.":
         "Análisis geotécnico 2D por elementos finitos: tensiones y desplazamientos en "
         "deformación plana o en axisimetría, por fases de construcción.",
-    "In this phase the materials are linear elastic and isotropic and the elements are "
-    "triangles of three or six nodes. Plasticity, water, supports and joints come in later "
-    "phases: their menus are there, disabled, saying when.":
-        "En esta fase los materiales son elásticos lineales e isótropos y los elementos son "
-        "triángulos de tres o seis nudos. La plasticidad, el agua, el sostenimiento y las "
-        "juntas llegan en fases posteriores: sus menús están, deshabilitados, diciendo cuándo.",
+    "The materials are linear elastic and isotropic, or plastic: Mohr-Coulomb with a tension "
+    "cut-off and a brittle drop to residual values, Drucker-Prager, and the generalized "
+    "Hoek-Brown. The elements are triangles of three or six nodes. Water, supports and joints "
+    "come in later phases: their menus are there, disabled, saying when.":
+        "Los materiales son elásticos lineales e isótropos, o plásticos: Mohr-Coulomb con límite "
+        "de tracción y caída frágil a valores residuales, Drucker-Prager y Hoek-Brown "
+        "generalizado. Los elementos son triángulos de tres o seis nudos. El agua, el "
+        "sostenimiento y las juntas llegan en fases posteriores: sus menús están, "
+        "deshabilitados, diciendo cuándo.",
     # the model
     "Analysis > Project Settings sets the analysis (plane strain or axisymmetry), the units "
     "shown and the title. Every value is kept in m, kN and kPa; the units shown only change "
@@ -51,6 +54,19 @@ ES = {
         "Propiedades > Definir materiales da E, nu, el peso específico y la carga inicial de "
         "cada material; Asignar propiedades pone uno en una región con un clic, o excava o "
         "rellena una región, desde la fase que se muestra o solo en esa fase.",
+    "Each material has its law, chosen in the same dialog, with its parameters and their "
+    "defaults written: the dilatancy 0 (below the associated flow the result says it can "
+    "depend on the steps and the mesh), no tension cut-off, the plane strain match of "
+    "Drucker-Prager. Hoek-Brown is given by mb, s and a or by GSI, mi and D. In the "
+    "interpretation, View > Yielded Points marks the points that yielded, a cross for shear "
+    "and a circle for tension, and the strength factor is one more quantity.":
+        "Cada material tiene su ley, que se elige en el mismo diálogo, con sus parámetros y sus "
+        "valores por defecto escritos: la dilatancia 0 (por debajo del flujo asociado el "
+        "resultado dice que puede depender de los escalones y de la malla), sin límite de "
+        "tracción, el ajuste en deformación plana de Drucker-Prager. Hoek-Brown se da por mb, s "
+        "y a o por GSI, mi y D. En la interpretación, Ver > Puntos plastificados marca los "
+        "puntos que plastificaron, una cruz el corte y un círculo la tracción, y el factor de "
+        "resistencia es una magnitud más.",
     "Analysis > Add Stage, Rename Stage and Delete Stage make the stages; the tabs below the "
     "canvas choose the one shown.":
         "Análisis > Añadir fase, Renombrar fase y Borrar fase hacen las fases; las pestañas "

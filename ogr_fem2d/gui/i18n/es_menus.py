@@ -10,6 +10,7 @@ ES = {
     "Analysis": "Análisis",
     "Boundaries": "Contornos",
     "Mesh": "Malla",
+    "Yielded Points": "Puntos plastificados",
     "Loading": "Cargas",
     "Displacements": "Desplazamientos",
     "Support": "Soporte",

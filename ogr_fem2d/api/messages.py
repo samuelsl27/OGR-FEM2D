@@ -79,6 +79,8 @@ _ENTRIES = [
                                         "they are with allow_invalid=true: every answer then says "
                                         "their state."),
     _spec("fem.field.refused", "The field cannot be drawn so: {what}"),
+    _spec("fem.yielded.none",
+          "These results have no mode of failure (they are of before v0.0.20): calculate again"),
     _spec("fem.query.refused", "The query cannot be made so: {what}"),
     _spec("fem.bridge.busy",
           "A calculation is running in the window ({job}): {op} would change the model it "

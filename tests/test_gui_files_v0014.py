@@ -206,7 +206,8 @@ class TestTheReportInSpanish:
                 text = w.report_window.text.toPlainText()
                 for spanish in ("Lo que vino", "1 material (nombre, color, peso específico)",
                                 "condiciones: los lados y la base del contorno externo",
-                                "la resistencia de los materiales"):
+                                "su resistencia mohr_coulomb",          # spec 008, RF-15
+                                "ajustes de presión intersticial"):
                     assert spanish in text, spanish
                 assert "materials (name" not in text and "the strength" not in text
                 dxf = Path(d) / "plano.dxf"

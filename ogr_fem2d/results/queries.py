@@ -153,6 +153,35 @@ class View:
                 self._cache[key] = recover(self.mesh, self.active, self.tensor(kind))
         return self._cache[key]
 
+    # ------------------------------------------------ the laws (spec 008, D10)
+    def laws_of(self, elements) -> list:
+        """(law, state) of each element of ``elements``, for the quantities
+        that need it (quantities.NEEDS_LAW): the engine's law of its
+        material and, where any point of the element is marked (the brittle
+        drop, spec 008, D5), the mark. Without the laws in the file (before
+        v0.0.20), ValueError."""
+        if "laws" not in self._cache:
+            laws = self.results.laws()
+            if laws is None:
+                raise ValueError("these results have no material table (before v0.0.20): "
+                                 "calculate again for the strength factor")
+            states = self.results.states(self.stage)
+            marked = np.zeros(len(self.mesh.elements), dtype=bool)
+            if states is not None and states.shape[1]:
+                hit = np.nan_to_num(states[:, 0]) != 0.0
+                np.logical_or.at(marked, self.mesh.point_element, hit)
+            self._cache["laws"] = (laws, marked)
+        laws, marked = self._cache["laws"]
+        mat = self.mesh.element_material
+        return [(laws[int(mat[e])], (1.0,) if marked[e] else ()) for e in np.ravel(elements)]
+
+    def value(self, quantity: str, tensor, elements) -> np.ndarray:
+        """``quantities.of`` with the laws of ``elements`` (one per tensor)
+        when the quantity needs them."""
+        if quantity in qt.NEEDS_LAW:
+            return qt.of(quantity, tensor, self.laws_of(elements))
+        return qt.of(quantity, tensor)
+
     # ------------------------------------------------ values at a point
     def at(self, quantity: str, x: float, y: float):
         """[(value, element, material, source)] at (x, y), one per material
@@ -179,7 +208,8 @@ class View:
                 present = {int(s) for s in rec.source[e]}
                 source = "+".join(recovery.SOURCES[s] for s in (recovery.SPR, recovery.ELEMENT)
                                   if s in present)
-            out.append((float(qt.of(quantity, tensor)), int(e), mat, source))
+            out.append((float(self.value(quantity, tensor[None, :], [e])[0]), int(e), mat,
+                        source))
             if kind == qt.DISPLACEMENT:
                 break
         return out
@@ -268,7 +298,9 @@ def all_nodes(view: View, quantity: str) -> Query:
             rows.append(Row(i, float(x), float(y), None, float(values[i]), source=FE))
         return Query(quantity, view.stage, view.info["id"], tuple(rows), "nodes", method_of(quantity))
     rec = view.recovered(kind)
-    value = qt.of(quantity, rec.values)                         # (E, n)
+    n_per = rec.values.shape[1]
+    value = view.value(quantity, rec.values,
+                       np.repeat(np.arange(len(rec.values)), n_per))   # (E, n)
     first: dict = {}
     for e in np.flatnonzero(view.active):
         mat = int(m.element_material[e])
@@ -298,7 +330,7 @@ def all_points(view: View, quantity: str) -> Query:
     if kind == qt.DISPLACEMENT:
         raise ValueError(f"{quantity!r} is a displacement: it is at the nodes (all_nodes)")
     m = view.mesh
-    values = qt.of(quantity, view.tensor(kind))
+    values = view.value(quantity, view.tensor(kind), m.point_element)
     rows = []
     for i, ((x, y), e) in enumerate(zip(m.points, m.point_element)):
         if view.active[e]:
@@ -528,11 +560,15 @@ def summary(view: View, m=None, quantities=None) -> Summary:
             got = _extreme(qid, "nodes", qt.of(qid, view.displacement()), mesh.nodes)
             extremes += [got] if got else []
             continue
-        points = qt.of(qid, view.tensor(kind))
+        rec = view.recovered(kind)
+        try:
+            points = view.value(qid, view.tensor(kind), mesh.point_element)
+            at_nodes = view.value(qid, rec.values, np.repeat(np.arange(len(rec.values)),
+                                                             rec.values.shape[1])).reshape(-1)
+        except ValueError:
+            continue          # a quantity that needs the laws, on results that have none
         got = _extreme(qid, "points", points, mesh.points)
         extremes += [got] if got else []
-        rec = view.recovered(kind)
-        at_nodes = qt.of(qid, rec.values).reshape(-1)
         where = mesh.nodes[mesh.elements].reshape(-1, 2)
         got = _extreme(qid, "nodes", at_nodes, where)
         extremes += [got] if got else []

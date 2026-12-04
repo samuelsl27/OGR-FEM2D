@@ -73,7 +73,9 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         "Sigma xx", "Sigma r (radial)", "Sigma yy", "Sigma z (axial)", "Tau xy", "Tau rz",
         # the report's lines that are the same in Spanish (T33)
         "m, kN, kPa, kN/m3", "material", "no", "spec 003", "{stage}: {value}", "{state}",
-        "{state}: {message}", "{value} ({why})"}
+        "{state}: {message}", "{value} ({why})",
+        # the names of the laws and the symbols of Hoek-Brown (spec 008, T20)
+        "Mohr-Coulomb", "Drucker-Prager", "mb", "s", "a", "mi"}
 
 _WINDOWS = []
 

@@ -45,8 +45,15 @@ import json
 import re
 from dataclasses import dataclass, replace
 
+import math
+
+from ogr_core.materials import calculate_hoek_brown
+
 from ..engine import model as em
+from ..engine.reference.drucker_prager import DruckerPrager
 from ..engine.reference.elastic import Elastic
+from ..engine.reference.hoek_brown import HoekBrown
+from ..engine.reference.mohr_coulomb import MohrCoulomb
 from ..mesh import geometry as g
 from ..mesh import mesher
 from . import conditions, field, fingerprint, loads
@@ -132,14 +139,74 @@ def context(m: md.Model) -> Context:
 
 
 # -------------------------------------------------------------- the engine
-def _materials(m: md.Model) -> tuple[em.Material, ...]:
-    missing = [mat for mat in m.materials if mat.E is None or mat.nu is None]
-    if missing:
+#: The parameters each plastic law needs before it reaches the engine (spec
+#: 008, D15); Hoek-Brown needs m_b, s and a or GSI, m_i and D.
+REQUIRED = {md.MOHR_COULOMB: ("cohesion", "phi"), md.DRUCKER_PRAGER: ("cohesion", "phi"),
+            md.HOEK_BROWN: ("sigma_ci",)}
+
+
+def _hoek_brown_values(mat: md.Material, gsi, mb, s, a, where: str) -> tuple:
+    """(m_b, s, a): given, or from GSI with the material's m_i and D by the
+    core (Hoek, Carranza-Torres and Corkum 2002, Eqs. 3-5; spec 008, D8). A
+    value the core would clamp is refused, not used (RF-7)."""
+    if gsi is None:
+        if None in (mb, s, a):
+            raise md.ModelError([em.Problem("material_incomplete", where,
+                                            "Hoek-Brown needs m_b, s and a, or GSI, m_i and D")])
+        return mb, s, a
+    if mat.mi is None or mat.disturbance is None:
+        raise md.ModelError([em.Problem("material_incomplete", where,
+                                        "Hoek-Brown by GSI needs m_i and D too")])
+    out = calculate_hoek_brown(gsi, mat.mi, mat.disturbance)
+    if out.notes or not (0.0 <= gsi <= 100.0 and 0.0 <= mat.disturbance <= 1.0):
+        raise md.ModelError([em.Problem("material", where,
+                                        f"GSI = {gsi!r}, D = {mat.disturbance!r}: out of the "
+                                        "range of Hoek et al. (2002); nothing is clamped")])
+    return out.mb, out.s, out.a
+
+
+def engine_law(mat: md.Material):
+    """The engine's law of a model material (spec 008, D15): degrees to
+    radians and GSI to m_b, s, a here, in one place. ModelError when a
+    parameter the law needs is missing."""
+    where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+    if mat.E is None or mat.nu is None:
         raise md.ModelError([em.Problem(
-            "material_incomplete", f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else ""),
-            "has no E or no nu: the engine needs both (D16: they are not invented)")
-            for mat in missing])
-    return tuple(em.Material(Elastic(mat.E, mat.nu), field.unit_weight(mat)) for mat in m.materials)
+            "material_incomplete", where,
+            "has no E or no nu: the engine needs both (D16: they are not invented)")])
+    if mat.law == md.ELASTIC_LAW:
+        return Elastic(mat.E, mat.nu)
+    missing = [name for name in REQUIRED[mat.law] if getattr(mat, name) is None]
+    if missing:
+        raise md.ModelError([em.Problem("material_incomplete", where,
+                                        f"the {mat.law} law needs {missing}")])
+    rad = math.radians
+    if mat.law == md.MOHR_COULOMB:
+        return MohrCoulomb(mat.E, mat.nu, mat.cohesion, rad(mat.phi), rad(mat.psi), mat.tension,
+                           mat.residual_cohesion,
+                           None if mat.residual_phi is None else rad(mat.residual_phi),
+                           mat.residual_tension)
+    if mat.law == md.DRUCKER_PRAGER:
+        return DruckerPrager(mat.E, mat.nu, mat.cohesion, rad(mat.phi), rad(mat.psi), mat.fit)
+    mb, s, a = _hoek_brown_values(mat, mat.gsi, mat.mb, mat.s, mat.a, where)
+    residual = (None, None, None)
+    if mat.residual_gsi is not None or mat.residual_mb is not None:
+        residual = _hoek_brown_values(mat, mat.residual_gsi, mat.residual_mb, mat.residual_s,
+                                      mat.residual_a, where)
+    return HoekBrown(mat.E, mat.nu, mat.sigma_ci, mb, s, a, mat.mg, *residual)
+
+
+def _materials(m: md.Model) -> tuple[em.Material, ...]:
+    problems: list[em.Problem] = []
+    out = []
+    for mat in m.materials:
+        try:
+            out.append(em.Material(engine_law(mat), field.unit_weight(mat)))
+        except md.ModelError as err:
+            problems.extend(err.problems)
+    if problems:
+        raise md.ModelError(problems)
+    return tuple(out)
 
 
 #: The steps of every stage of a model whose materials are all elastic
@@ -277,6 +344,7 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     for mat in m.materials:
         out.append((say("fem.deciding.initial_loading", material=repr(mat.id)),
                     mat.initial_loading, say("fem.deciding.initial_loading.why")))
+        out += law_values(mat)
     spec003, graded, uniform = (say("fem.deciding.spec003"), say("fem.deciding.graded"),
                                 say("fem.deciding.uniform"))
     out += [
@@ -291,11 +359,63 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
         (say("fem.deciding.mesh_elements"), st.elements, uniform),
         (say("fem.deciding.mesh_windows"), len(st.windows), say("fem.deciding.windows.why")),
     ]
-    # every material of the model is elastic (spec 004, D9) until spec 008
-    out += solver_values(m.solver, elastic=True)
+    # with a plastic material the steps of the settings reach the engine
+    out += solver_values(m.solver, elastic=not any(mat.plastic for mat in m.materials))
     if m.analysis == md.AXISYMMETRIC and any(isinstance(ld, md.PointLoad) for ld in m.loads):
         out.append((say("fem.deciding.point_loads"), say("fem.deciding.point_loads.value"),
                     say("fem.deciding.point_loads.why")))
+    return out
+
+
+#: The source of each law, said with the result (spec 008, D15).
+LAW_SOURCES = {
+    md.ELASTIC_LAW: "Zienkiewicz and Taylor (2000), Eqs. (4.15)-(4.16), (5.12)",
+    md.MOHR_COULOMB: "de Souza Neto, Peric and Owen (2008), 8.2",
+    md.DRUCKER_PRAGER: "de Souza Neto, Peric and Owen (2008), 6.4.4 and 8.3",
+    md.HOEK_BROWN: "Clausen (2007), chapter 6",
+}
+
+
+def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
+    """The law of a material and the values of it that decide the result
+    with no drawing of their own (rule 12; spec 008, D4-D8, RF-13)."""
+    from .report_messages import say
+    name = repr(mat.id)
+    out = [(say("fem.deciding.law", material=name), mat.law,
+            say("fem.deciding.law.why", source=LAW_SOURCES.get(mat.law, mat.law)))]
+    if mat.law == md.MOHR_COULOMB:
+        out.append((say("fem.deciding.tension", material=name),
+                    say("fem.deciding.tension.none") if mat.tension is None else mat.tension,
+                    say("fem.deciding.tension.why")))
+        if mat.residual_cohesion is not None:
+            out.append((say("fem.deciding.residual", material=name),
+                        [mat.residual_cohesion, mat.residual_phi, mat.residual_tension],
+                        say("fem.deciding.residual.why")))
+    if mat.law in (md.MOHR_COULOMB, md.DRUCKER_PRAGER) and mat.phi is not None:
+        out.append((say("fem.deciding.dilatancy", material=name), mat.psi,
+                    say("fem.deciding.dilatancy.why") if mat.psi < mat.phi
+                    else say("fem.deciding.dilatancy.associated")))
+    if mat.law == md.DRUCKER_PRAGER and mat.phi is not None:
+        law = DruckerPrager(1.0, 0.0, 1.0, math.radians(mat.phi), math.radians(mat.psi), mat.fit)
+        out.append((say("fem.deciding.fit", material=name), mat.fit,
+                    say("fem.deciding.fit.why", eta=f"{law.eta:.6g}", xi=f"{law.xi:.6g}",
+                        eta_bar=f"{law.eta_bar:.6g}")))
+    if mat.law == md.HOEK_BROWN:
+        try:
+            values = list(_hoek_brown_values(mat, mat.gsi, mat.mb, mat.s, mat.a, name))
+        except md.ModelError:
+            values = None
+        out.append((say("fem.deciding.hoek_brown", material=name), values,
+                    say("fem.deciding.hoek_brown.gsi") if mat.gsi is not None
+                    else say("fem.deciding.hoek_brown.given")))
+        if values is not None:
+            out.append((say("fem.deciding.dilatancy", material=name), mat.mg,
+                        say("fem.deciding.dilatancy.why") if mat.mg < values[0]
+                        else say("fem.deciding.dilatancy.associated")))
+        if mat.residual_mb is not None or mat.residual_gsi is not None:
+            out.append((say("fem.deciding.residual", material=name),
+                        [mat.residual_mb, mat.residual_s, mat.residual_a, mat.residual_gsi],
+                        say("fem.deciding.residual.why")))
     return out
 
 

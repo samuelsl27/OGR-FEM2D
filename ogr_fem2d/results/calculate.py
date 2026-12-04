@@ -186,7 +186,8 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
     with store.Writer(path, written_by=written_by(), core=core_version(),
                       engine_variant=variant.name, model_fingerprint=fingerprint.model_fingerprint(m),
                       analysis=m.analysis, mesh=mesh,
-                      deciding=translate.deciding_values(m), level=level) as w:
+                      deciding=translate.deciding_values(m), level=level,
+                      materials=[interface.material_row(x.law) for x in engine.materials]) as w:
         solving = analysis.stages(engine, variant, heard if progress is not None else None,
                                   should_stop)
         try:

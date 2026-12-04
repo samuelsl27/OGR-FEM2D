@@ -138,30 +138,38 @@ componente de `spec/constitution/guia-de-interfaz.md`.
 
 ## Parte C — v0.0.20: el modelo, los resultados y la interfaz (`main`)
 
-- [ ] T17. **v0.0.20**, el material con su ley en el modelo (D15): `Material.law` y sus parámetros,
+- [x] T17. **v0.0.20**, el material con su ley en el modelo (D15): `Material.law` y sus parámetros,
   la versión 3 del archivo, la edición pura, la traducción (grados a radianes, GSI con el núcleo) y
   `deciding_values` (la tracción, el ajuste de DP, el residual, el aviso de ψ < φ, RF-13).
 
   *Hecho cuando:* un archivo de la versión 1 y de la 2 se abre como elástico; la huella cambia con
   cada parámetro; cada parámetro llega al motor; con un material plástico los ajustes del cálculo
   llegan enteros (007, T11).
-- [ ] T18. **La operación `material_set`** con los argumentos de cada ley, y **la importación de
+  (Hecho el 2026-12-04: `model/model.py`, `ogr_file.py` (versión 3), `translate.py`;
+  `tests/test_model_laws_v0020.py`.)
+- [x] T18. **La operación `material_set`** con los argumentos de cada ley, y **la importación de
   Slip2D** con la resistencia (RF-15).
 
   *Hecho cuando:* argumento desconocido o fuera de rango, error con su nombre; un `.ogr` con MC, GHB
   y un criterio sin ley aquí se abre trayendo los dos primeros y diciendo el tercero; el catálogo al
   día.
-- [ ] T19. **El estado y el modo en el `.h5`, el factor de resistencia y el estado de plastificación
+  (Hecho el 2026-12-04: `api/ops/model.py`, `model/import_slip2d.py`; el Hoek-Brown clásico llega
+  con a = 1/2; `tests/test_model_laws_v0020.py`, 15 tests con los de la T17.)
+- [x] T19. **El estado y el modo en el `.h5`, el factor de resistencia y el estado de plastificación
   en las consultas** (D10, D11).
 
   *Hecho cuando:* el modo del `.h5` es el del motor; un `.h5` de la v0.0.17 se sigue leyendo; el
   factor da 1 en la superficie, > 1 dentro, y ningún número en tracción ni en hidrostático; su signo
   probado.
-- [ ] T20. **La interfaz**: el diálogo de materiales por ley, la calculadora de GSI, las marcas de
+  (Hecho el 2026-12-04: `results/strength.py`, `store.py`, la operación `results_yielded`;
+  `tests/test_results_laws_v0020.py`, 8 tests.)
+- [x] T20. **La interfaz**: el diálogo de materiales por ley, la calculadora de GSI, las marcas de
   corte y tracción en la interpretación, el factor de resistencia en sus magnitudes, la ayuda.
 
   *Hecho cuando:* pasan los censos (todo texto por `tr()` y traducido; toda acción en un menú); el
   diálogo lee del modelo y aplica por su operación; los valores por defecto, a la vista.
+  (Hecho el 2026-12-04: `gui/dialogs/materials.py`, Ver › Puntos plastificados, la ayuda;
+  `tests/test_gui_laws_v0020.py`, 4 tests.)
 - [ ] T21. **Los casos 008 a 010 desde el modelo** (`modelo.ogrfem2d`) y **el cierre de la spec**:
   el barrido de las reglas 7 y 12; `CHANGELOG_v0.0.20.md`; la hoja de ruta al día.
 

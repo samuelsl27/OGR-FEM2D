@@ -24,6 +24,11 @@ session, and are read only through the operations (``results_open``,
   peak of a stress (T19), and the range is the one the drawing takes;
 * **the value under the cursor** is the query's (``results_query``, kind
   ``at``), interpolated exactly, not read off the colours (D11);
+* **the yielded points** (spec 008, D11; I02 §11 of the interface analysis):
+  in View, «Yielded Points» marks the integration points that yielded in
+  the last step of the stage, a cross for shear, a circle for tension
+  (both where both), in a darker colour those at their residual strength;
+  from ``results_yielded``;
 * **results that are not valid are said**, above the canvas and in the
   legend and the title: stale (of another model), incomplete or cancelled
   (only the stages written). They are shown, as the operations show them
@@ -95,6 +100,8 @@ STATE_WORD = {"valid": "Valid", "stale": "Stale", "incomplete": "Incomplete",
               "cancelled": "Cancelled"}
 #: the queries drawn on the canvas
 QUERY_PEN = "#111111"
+#: the marks of the yielded points, and of those at their residual strength
+YIELD_PEN, RESIDUAL_PEN = "#b00020", "#4a0010"
 #: what a query picks on the canvas, said on the status bar
 PICK_TEXT = {"line": "Click the two ends of the line (Esc: cancel).",
              "polyline": "Click the vertices of the polyline; right click or Enter ends it "
@@ -119,6 +126,10 @@ class ResultsView(ModelView):
         #: the queries drawn: polylines of model points
         self.queries: list[list] = []
         self.query_items: list[QGraphicsPathItem] = []
+        #: the yielded points shown, ((x, y), mode), and their marks
+        self.yielded: list = []
+        self.yielded_items: list[QGraphicsPathItem] = []
+        self.mark_size = 0.0
 
     def _draw(self) -> None:
         super()._draw()
@@ -129,6 +140,7 @@ class ResultsView(ModelView):
         self.query_items = []
         if self.model is None:
             return
+        self._draw_yielded()
         pen = QPen(QColor(QUERY_PEN), 2.0)
         pen.setCosmetic(True)
         for points in self.queries:
@@ -140,6 +152,33 @@ class ResultsView(ModelView):
             item.setZValue(3)
             self.scene().addItem(item)
             self.query_items.append(item)
+
+    def _draw_yielded(self) -> None:
+        """A cross for shear, a circle for tension (spec 008, D11), darker
+        for the points at their residual strength."""
+        self.yielded_items = []
+        if not self.yielded:
+            return
+        r = self.mark_size
+        for residual, colour in ((False, YIELD_PEN), (True, RESIDUAL_PEN)):
+            path = QPainterPath()
+            for (x, y), mode in self.yielded:
+                if bool(mode & 4) != residual:
+                    continue
+                if mode & 1:
+                    path.moveTo(x - r, y - r)
+                    path.lineTo(x + r, y + r)
+                    path.moveTo(x - r, y + r)
+                    path.lineTo(x + r, y - r)
+                if mode & 2:
+                    path.addEllipse(QPointF(x, y), r, r)
+            pen = QPen(QColor(colour), 1.5)
+            pen.setCosmetic(True)
+            item = QGraphicsPathItem(path)
+            item.setPen(pen)
+            item.setZValue(2.5)
+            self.scene().addItem(item)
+            self.yielded_items.append(item)
 
     def show_field(self, drawn: Optional[Drawn], opacity: float = 1.0) -> None:
         self.drawn, self.opacity = drawn, opacity
@@ -261,6 +300,7 @@ class InterpretWindow(QMainWindow):
         self._actions["range_" + drawing.AUTO_STAGE].setChecked(True)
         self._mk("zoom_all", "Zoom All", self.view.zoom_all, "F2")
         self._mk("show_mesh", "Mesh", self.act_show_mesh).setCheckable(True)
+        self._mk("show_yielded", "Yielded Points", self.act_show_yielded).setCheckable(True)
         self._mk("refresh", "Read the Results Again", self.open, "F5")
         self._mk("query_line", "Line...", lambda: self.pick("line"))
         self._mk("query_polyline", "Polyline...", lambda: self.pick("polyline"))
@@ -277,7 +317,7 @@ class InterpretWindow(QMainWindow):
                               "refresh", "report", "-", "close")),
                  ("Query", ("query_line", "query_polyline", "query_boundary", "query_nodes",
                             "-", "query_history", "-", "query_clear")),
-                 ("View", ("zoom_all", "show_mesh")),
+                 ("View", ("zoom_all", "show_mesh", "show_yielded")),
                  ("Window", ("window_model",)))
         for title, keys in menus:
             m = self.menuBar().addMenu(tr(title))
@@ -391,6 +431,24 @@ class InterpretWindow(QMainWindow):
         self.view.show_mesh = bool(on)
         self.view.show_field(self.view.drawn, self.view.opacity)
 
+    def act_show_yielded(self, on: bool) -> Optional[str]:
+        """Mark the yielded points of the stage shown (or take them away).
+        The refusal's text, or None."""
+        self.view.yielded = []
+        said = None
+        if on and self.stage_id is not None:
+            try:
+                got = self.session.call("results_yielded", stage=self.stage_id,
+                                        allow_invalid=True)
+                self.view.yielded = list(zip(map(tuple, got["points"]), got["modes"]))
+            except OgrApiError as err:
+                said = self._said(err)
+            nodes = np.asarray(self.session.model.mesh.nodes) if self.session.model.mesh else None
+            span = float(np.ptp(nodes, axis=0).max()) if nodes is not None and len(nodes) else 1.0
+            self.view.mark_size = 0.004 * span
+        self.view.show_field(self.view.drawn, self.view.opacity)
+        return said
+
     def act_model(self) -> None:
         self.main.raise_()
         self.main.activateWindow()
@@ -476,6 +534,8 @@ class InterpretWindow(QMainWindow):
                      self._merges[key])
         k = self.stage_tabs.currentIndex()
         self.view.set_model(self.session.model, k)
+        if self._actions["show_yielded"].isChecked():
+            self.act_show_yielded(True)
         self.view.show_field(drawn, s.opacity)
         self._legend(s)
         self.decided.setHtml(self.decided_html())

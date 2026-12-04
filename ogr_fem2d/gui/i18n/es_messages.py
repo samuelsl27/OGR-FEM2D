@@ -68,6 +68,8 @@ ES = {
         "Calcula otra vez el modelo (analysis_run), o léelos como están con allow_invalid=true: "
         "cada respuesta dice entonces su estado.",
     "The field cannot be drawn so: {what}": "El campo no se puede dibujar así: {what}",
+    "These results have no mode of failure (they are of before v0.0.20): calculate again":
+        "Estos resultados no tienen modo de rotura (son de antes de la v0.0.20): calcula otra vez",
     "The query cannot be made so: {what}": "La consulta no se puede hacer así: {what}",
     "A calculation is running in the window ({job}): {op} would change the model it "
     "calculates.":
@@ -131,10 +133,14 @@ ES = {
     "1 region with its material": "1 región con su material",
     "{count} loads": "{count} cargas",
     "1 load": "1 carga",
-    "the strength of the materials (no law of this version uses it, spec 008) and their pore "
-    "pressure settings":
-        "la resistencia de los materiales (ninguna ley de esta versión la usa, spec 008) y sus "
-        "ajustes de presión intersticial",
+    "the pore pressure settings of the materials":
+        "los ajustes de presión intersticial de los materiales",
+    "material {material}: its {criterion} strength, as the {law} law (spec 008, RF-15)":
+        "material {material}: su resistencia {criterion}, como la ley {law} (spec 008, RF-15)",
+    "material {material}: its strength ({criterion}) has no law here: it comes elastic":
+        "material {material}: su resistencia ({criterion}) no tiene ley aquí: llega elástico",
+    "material {material}: dilatancy 0 and no tension cut-off (spec 008, D4), as Slip2D":
+        "material {material}: dilatancia 0 y sin límite de tracción (spec 008, D4), como Slip2D",
     "{count} boundaries of type {kind}": "{count} contornos del tipo {kind}",
     "1 boundary of type {kind}": "1 contorno del tipo {kind}",
     "{count} supports": "{count} soportes",

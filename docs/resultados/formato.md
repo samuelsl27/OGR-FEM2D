@@ -82,6 +82,13 @@ se resolvió), `steps`, `tolerance` y `cuts` (los ajustes del motor y los cortes
 | `history` | H × 3, f8 | incremento (contando los partidos), iteración y residuo relativo de cada iteración |
 | `increments` | I × 4, f8 | opcional (v0.0.17). De cada incremento probado, en orden: factor de carga inicial y final (de 0 a 1 de la carga de la fase), iteraciones, y residuos de más evaluados por la búsqueda lineal |
 | `increment_status` | I × 2, texto | opcional (v0.0.17). El estado de cada incremento y el motivo: `converged`; `floor`, convergió por el suelo de redondeo y no por la tolerancia (spec 007, D12); `cut`, no convergió y se partió en dos, con el motivo que dio el motor |
+| `mode` | P, u1 | opcional (v0.0.20, spec 008, D11). El modo de rotura de cada punto en el último escalón, en bits: 1 corte, 2 tracción, 4 residual; 0 elástico |
+| `state` | P × m, f8 | opcional (v0.0.20, spec 008, D2). Las variables de estado de cada punto (m, las de la ley que más guarde; la marca de rotura del frágil); NaN en los inactivos |
+
+Desde la v0.0.20 el archivo lleva además **`/materials`** (M × 16, f8, opcional): la tabla de
+materiales del motor (`interface.MATERIAL_COLUMNS`), una fila por material, con la que los
+resultados calculan el factor de resistencia (spec 008, D10). Un archivo de antes no la tiene, y
+entonces el factor no se calcula (se dice).
 
 Los campos grandes van con gzip y el filtro *shuffle*, los dos de cualquier HDF5.
 

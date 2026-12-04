@@ -147,6 +147,30 @@ ES = {
     "the external boundary where no condition says otherwise (D16)":
         "el contorno externo donde ninguna condición dice otra cosa (D16)",
     "material {material}: initial_loading": "material {material}: carga inicial",
+    "material {material}: law": "material {material}: ley",
+    "after {source}": "según {source}",
+    "material {material}: tension cut-off": "material {material}: límite de tracción",
+    "none: the Mohr-Coulomb of de Souza Neto et al. (2008) and of OGR Slip2D (spec 008, D4)":
+        "ninguno: el Mohr-Coulomb de de Souza Neto et al. (2008) y de OGR Slip2D (spec 008, D4)",
+    "Clausen (2007), Eq. (5.25), sigma_1 <= sigma_t (spec 008, D3)":
+        "Clausen (2007), ec. (5.25), sigma_1 <= sigma_t (spec 008, D3)",
+    "material {material}: residual values": "material {material}: valores residuales",
+    "the brittle drop on the first yield of the peak surface, by shear or by tension (spec 008, D5)":
+        "la caída frágil en la primera plastificación de la superficie de pico, por corte o por "
+        "tracción (spec 008, D5)",
+    "material {material}: dilatancy": "material {material}: dilatancia",
+    "below the associated flow: the result can depend on the steps and on the mesh (spec 007, RF-8; spec 008, RF-13)":
+        "por debajo del flujo asociado: el resultado puede depender de los escalones y de la "
+        "malla (spec 007, RF-8; spec 008, RF-13)",
+    "associated flow": "flujo asociado",
+    "material {material}: Drucker-Prager match": "material {material}: ajuste de Drucker-Prager",
+    "de Souza Neto et al. (2008), Eqs. (6.122)-(6.124): eta = {eta}, xi = {xi}, eta_bar = {eta_bar} (spec 008, D7)":
+        "de Souza Neto et al. (2008), ecs. (6.122)-(6.124): eta = {eta}, xi = {xi}, "
+        "eta_bar = {eta_bar} (spec 008, D7)",
+    "material {material}: Hoek-Brown m_b, s, a": "material {material}: m_b, s, a de Hoek-Brown",
+    "from GSI, m_i and D by Hoek, Carranza-Torres and Corkum (2002), Eqs. (3)-(5)":
+        "de GSI, m_i y D por Hoek, Carranza-Torres y Corkum (2002), ecs. (3)-(5)",
+    "given": "dados",
     "what its elements start with (D11)": "con lo que empiezan sus elementos (D11)",
     "mesh: kind": "malla: tipo",
     "mesh: nodes_per_element": "malla: nudos por elemento",

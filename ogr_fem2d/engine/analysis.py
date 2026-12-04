@@ -115,11 +115,10 @@ class StageOutcome:
     increments: tuple[solver.Increment, ...] = ()
     #: per integration point, its state variables (spec 008, D2; None for
     #: the points of inactive elements) and its mode of failure in the last
-    #: step (D11; 0 elastic and in a stage that was not solved). Out of the
-    #: comparison until the results file keeps them (spec 008, T19), as the
-    #: increments were until spec 007, T13
-    states: tuple[tuple[float, ...] | None, ...] = field(default=(), compare=False)
-    modes: tuple[int, ...] = field(default=(), compare=False)
+    #: step (D11; 0 elastic and in a stage that was not solved); the results
+    #: file keeps them since v0.0.20 (spec 008, T19)
+    states: tuple[tuple[float, ...] | None, ...] = ()
+    modes: tuple[int, ...] = ()
 
 
 def _not_yet(m: EngineModel) -> None:

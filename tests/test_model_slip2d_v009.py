@@ -154,7 +154,12 @@ class TestTheConditions:
 class TestTheReport:
     def test_what_came_what_did_not_what_was_put(self):
         assert any("1 boundary of type WATER_TABLE" in x for x in REPORT.not_brought)
-        assert any("strength" in x for x in REPORT.not_brought)
+        # since spec 008 (RF-15) the Mohr-Coulomb strength comes, and is said
+        assert sum("strength" in x for x in REPORT.brought) == 2
+        assert [(m.law, m.cohesion, m.phi, m.psi, m.tension) for m in MODEL.materials] == [
+            ("mohr_coulomb", 10.0, 25.0, 0.0, None), ("mohr_coulomb", 50.0, 40.0, 0.0, None)]
+        assert sum("dilatancy 0" in x for x in REPORT.defaults) == 2
+        assert any("pore pressure" in x for x in REPORT.not_brought)
         assert any("analysis settings" in x for x in REPORT.not_brought)
         assert any("E and nu not given" in x for x in REPORT.defaults)
         assert any("sides and the bottom" in x for x in REPORT.defaults)

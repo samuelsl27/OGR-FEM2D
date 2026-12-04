@@ -105,19 +105,30 @@ class TestTheFiles:
         (found when v0.0.10 raised the pin: the content is the identity, not
         who wrote it, D12).
 
-        Since the v0.0.17 the file is of version 2 (spec 007, D9), and the
-        files of the cases are of version 1, as the v0.0.15 wrote them: read
-        and written again they are the same but for what the version 2 adds,
-        its number and the settings of the solution, at their defaults."""
+        Since the v0.0.17 the file is of version 2 (spec 007, D9), and since
+        the v0.0.20 of version 3 (spec 008, D15); the files of the cases are
+        of version 1, as the v0.0.15 wrote them: read and written again they
+        are the same but for what the versions 2 and 3 add, the number, the
+        settings of the solution at their defaults, and to every material its
+        law, elastic, with no parameters."""
         def body(text):
             return [line for line in text.splitlines() if not line.startswith('  "written_by": ')]
 
         def as_version_1(lines):
-            """The lines of a file of version 2 without what the version 2 adds."""
+            """The lines of a file of version 3 without what the versions 2
+            and 3 add."""
             start = lines.index('  "solver": {')
             end = lines.index("  },", start)
-            return [line.replace('"format_version": 2', '"format_version": 1')
-                    for line in lines[:start] + lines[end + 1:]]
+            lines = lines[:start] + lines[end + 1:]
+            out = []
+            for line in lines:
+                if line == '      "law": "elastic",':
+                    out[-1] = out[-1].rstrip(",")
+                    continue
+                if line == '      "parameters": {}':
+                    continue
+                out.append(line.replace('"format_version": 3', '"format_version": 1'))
+            return out
 
         for name in (C005, C006, C007):
             written = cm.path(name).read_bytes().decode("utf-8")
@@ -125,7 +136,7 @@ class TestTheFiles:
             again = body(ogr_file.dumps(m))
             if '  "format_version": 1,' in written.splitlines():
                 assert m.solver == md.SolverSettings(), name
-                assert again != body(written) and '  "format_version": 2,' in again, name
+                assert again != body(written) and '  "format_version": 3,' in again, name
                 again = as_version_1(again)
             assert again == body(written), name
             assert sum(line.startswith('  "written_by": "OGR FEM2D ') for line in written.splitlines()) == 1

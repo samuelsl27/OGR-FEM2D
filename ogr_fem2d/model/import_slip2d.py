@@ -17,8 +17,12 @@ that core cannot open gives the core's error. Then:
   regions of the FEM model are then those of Slip2D, the same areas;
 * **the materials**: id, name, colour and unit weight. **No E nor nu** (D16):
   they are not invented, and the model is not translated to the engine until
-  they are given. Their strength (c, phi, Hoek-Brown...) does not come: no
-  law of this version uses it (spec 008);
+  they are given. Since spec 008 (RF-15, D15) their strength comes where it
+  has a law here: Slip2D's Mohr-Coulomb (cohesion, friction angle) as
+  mohr_coulomb, its generalized Hoek-Brown (sigma_ci, m_b, s, a) and its
+  classic one (sigma_ci, m, s; a = 1/2) as hoek_brown, with dilatancy 0 and
+  no tension cut-off, said as defaults; any other criterion comes elastic,
+  said material by material;
 * **the assignments**: a point inside every region, with the material
   Slip2D gives it (by a click of its own, inherited, or the first material
   by Slip2D's default: the report says which regions had no click of their
@@ -220,6 +224,36 @@ def _scale(loop) -> float:
     return math.hypot(max(xs) - min(xs), max(ys) - min(ys)) or 1.0
 
 
+def _material(mat, report) -> md.Material:
+    """A Slip2D material as this program's (spec 008, RF-15): its strength
+    where a law here has it, said in the report; elastic otherwise."""
+    base = md.Material(mat.id, mat.name, None, None, float(mat.unit_weight), md.FIELD_STRESS,
+                       mat.color)
+    strength = getattr(mat, "strength", None)
+    if strength is None:
+        return base
+    params = strength.to_dict().get("params", {})
+    kind = strength.MODEL_ID
+    name = repr(mat.id)
+    if kind == "mohr_coulomb":
+        out = replace(base, law=md.MOHR_COULOMB, cohesion=float(params["cohesion"]),
+                      phi=float(params["friction_angle"]))
+    elif kind == "hoek_brown":                                 # generalized
+        out = replace(base, law=md.HOEK_BROWN, sigma_ci=float(params["sigci"]),
+                      mb=float(params["mb"]), s=float(params["s"]), a=float(params["a"]))
+    elif kind == "hoek_brown_classic":
+        out = replace(base, law=md.HOEK_BROWN, sigma_ci=float(params["sigci"]),
+                      mb=float(params["m"]), s=float(params["s"]), a=0.5)
+    else:
+        report.not_brought.append(say("fem.import.strength_not_brought", material=name,
+                                      criterion=kind))
+        return base
+    report.brought.append(say("fem.import.strength_brought", material=name, criterion=kind,
+                              law=out.law))
+    report.defaults.append(say("fem.import.strength_defaults", material=name))
+    return out
+
+
 def open_slip2d(path) -> tuple[md.Model, Report]:
     """The FEM model of a ``.ogr`` of OGR Slip2D, and what was done."""
     project = Project.load(Path(path))
@@ -263,8 +297,7 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
         points_in.append((ld, seg, q))
     n = len(loop)
 
-    materials = tuple(md.Material(mat.id, mat.name, None, None, float(mat.unit_weight),
-                                  md.FIELD_STRESS, mat.color) for mat in project.materials)
+    materials = tuple(_material(mat, report) for mat in project.materials)
     clicks = [(a["x"], a["y"]) for a in project.region_assignments]
     assignments = []
     for r in regions:

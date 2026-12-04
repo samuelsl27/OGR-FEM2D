@@ -16,10 +16,11 @@ undoing is going back to the one before (``history``). It holds:
   (its centre: the minor arc, as in the mesher, spec 003, D3 and D4) and a
   forced number of divisions (RF-2, D2). Boundaries meet only at vertices
   they share (D15); ``regions`` resolves the regions from them;
-* the materials (RF-6): elastic and isotropic (D9), E and nu (None until
-  given: a model opened from OGR Slip2D has none, and is not translated to
-  the engine until they are, D16), the unit weight, and the mode of initial
-  loading (D11);
+* the materials (RF-6): E and nu (None until given: a model opened from
+  OGR Slip2D has none, and is not translated to the engine until they are,
+  D16), the unit weight, the mode of initial loading (D11), and since spec
+  008 (D15) the law, elastic or plastic (LAWS), with its parameters in kPa
+  and degrees (LAW_PARAMETERS);
 * the stages (RF-3, D10): an ordered list, each with a stable id and a name;
 * the assignments (D15, D10): a point of each region, its material, and
   whether it is excavated in each stage. The material is the region's for
@@ -101,6 +102,22 @@ POINT_ORIENTATIONS = (VERTICAL, HORIZONTAL, ANGLE_FROM_HORIZONTAL)
 
 DEFAULT_UNITS = "metric_kpa"
 
+#: The laws of a material (spec 008, D15) and the parameters of each, in
+#: kPa and degrees (the engine's in radians, converted in translate).
+ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN = (
+    "elastic", "mohr_coulomb", "drucker_prager", "hoek_brown")
+LAWS = (ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN)
+LAW_PARAMETERS = {
+    ELASTIC_LAW: (),
+    MOHR_COULOMB: ("cohesion", "phi", "psi", "tension", "residual_cohesion", "residual_phi",
+                   "residual_tension"),
+    DRUCKER_PRAGER: ("cohesion", "phi", "psi", "fit"),
+    HOEK_BROWN: ("sigma_ci", "mb", "s", "a", "gsi", "mi", "disturbance", "mg", "residual_mb",
+                 "residual_s", "residual_a", "residual_gsi"),
+}
+#: The matches of Drucker-Prager to Mohr-Coulomb (engine, drucker_prager.FITS).
+DP_FITS = ("plane_strain", "outer", "inner")
+
 Point = tuple[float, float]
 
 
@@ -155,9 +172,18 @@ class Span:
 # --------------------------------------------------------------- materials
 @dataclass(frozen=True)
 class Material:
-    """An elastic isotropic material (D9). E and nu are None until given
-    (D16); the unit weight acts only with a mode of initial loading that
-    has the self weight (D11)."""
+    """A material: elastic and isotropic (D9) or, since spec 008 (D15), one
+    of the plastic laws (LAWS). E and nu are None until given (D16); the
+    unit weight acts only with a mode of initial loading that has the self
+    weight (D11).
+
+    The parameters of the plastic laws, in kPa and degrees, None where not
+    given (LAW_PARAMETERS says which belong to which law): Mohr-Coulomb c,
+    phi, psi, the tension cut-off sigma_t (None: no limit, spec 008, D4) and
+    the residual values (D5); Drucker-Prager c, phi, psi and the match (D7);
+    the generalized Hoek-Brown sigma_ci, m_b, s, a or GSI, m_i and D (D8),
+    the dilatancy parameter m_g, and the residual m_b, s, a or GSI. psi and
+    m_g are 0 until given, a value that is said with the result (rule 12)."""
     id: str
     name: str = ""
     E: float | None = None
@@ -165,6 +191,31 @@ class Material:
     unit_weight: float = 0.0
     initial_loading: str = FIELD_STRESS
     color: str = "#d4a373"
+    law: str = ELASTIC_LAW
+    cohesion: float | None = None
+    phi: float | None = None
+    psi: float = 0.0
+    tension: float | None = None
+    residual_cohesion: float | None = None
+    residual_phi: float | None = None
+    residual_tension: float | None = None
+    fit: str = "plane_strain"
+    sigma_ci: float | None = None
+    mb: float | None = None
+    s: float | None = None
+    a: float | None = None
+    gsi: float | None = None
+    mi: float | None = None
+    disturbance: float | None = None
+    mg: float = 0.0
+    residual_mb: float | None = None
+    residual_s: float | None = None
+    residual_a: float | None = None
+    residual_gsi: float | None = None
+
+    @property
+    def plastic(self) -> bool:
+        return self.law != ELASTIC_LAW
 
 
 @dataclass(frozen=True)
@@ -501,6 +552,23 @@ def _material_problems(m: Model, add) -> None:
         if mat.initial_loading not in INITIAL_LOADINGS:
             add("material", where, f"initial loading {mat.initial_loading!r} is not one "
                                    f"of {INITIAL_LOADINGS}")
+        if mat.law not in LAWS:
+            add("material", where, f"law {mat.law!r} is not one of {LAWS}")
+            continue
+        foreign = [name for law, names in LAW_PARAMETERS.items() if law != mat.law
+                   for name in names if name not in LAW_PARAMETERS[mat.law]
+                   and name not in ("psi", "mg", "fit")
+                   and getattr(mat, name) is not None]
+        if foreign:
+            add("material", where, f"parameters {sorted(set(foreign))} do not belong to "
+                                   f"the law {mat.law!r}")
+        for name in LAW_PARAMETERS[mat.law]:
+            value = getattr(mat, name)
+            if name == "fit":
+                if value not in DP_FITS:
+                    add("material", where, f"match {value!r} is not one of {DP_FITS}")
+            elif value is not None and not _finite(value):
+                add("material", where, f"{name} = {value!r} is not a finite number")
 
 
 def _stage_problems(m: Model, add) -> None:

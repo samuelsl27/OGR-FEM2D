@@ -67,6 +67,13 @@ def user_stress(engine):
     return -np.asarray(engine, dtype=float)
 
 
+def engine_stress(user):
+    """The engine's stresses (tension positive) of the user's: the inverse
+    of user_stress, for what the results compute with the engine's laws
+    (the strength factor, spec 008, D10)."""
+    return -np.asarray(user, dtype=float)
+
+
 def user_strain(engine):
     """The user's strains (shortening positive) of the engine's B u
     (lengthening positive), engineering shear included."""

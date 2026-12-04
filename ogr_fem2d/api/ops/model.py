@@ -188,30 +188,70 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
 
 # ------------------------------------------------------------- materials
 _MATERIAL = {"name": str, "E": float, "nu": float, "unit_weight": float,
-             "initial_loading": str, "color": str}
+             "initial_loading": str, "color": str, "law": str, "fit": str}
+#: the parameters of the plastic laws (spec 008, D15), all numbers
+_LAW_NUMBERS = tuple(sorted({n for names in md.LAW_PARAMETERS.values() for n in names} - {"fit"}))
 
 
 @OPERATIONS.operation("material_set", toolset="model", mutates=True)
 def material_set(ws, project_id: Optional[str] = None, material: Optional[str] = None,
                  name: Optional[str] = None, E: Optional[float] = None,
                  nu: Optional[float] = None, unit_weight: Optional[float] = None,
-                 initial_loading: Optional[str] = None, color: Optional[str] = None) -> dict:
+                 initial_loading: Optional[str] = None, color: Optional[str] = None,
+                 law: Optional[str] = None, cohesion: Optional[float] = None,
+                 phi: Optional[float] = None, psi: Optional[float] = None,
+                 tension: Optional[float] = None, residual_cohesion: Optional[float] = None,
+                 residual_phi: Optional[float] = None, residual_tension: Optional[float] = None,
+                 fit: Optional[str] = None, sigma_ci: Optional[float] = None,
+                 mb: Optional[float] = None, s: Optional[float] = None, a: Optional[float] = None,
+                 gsi: Optional[float] = None, mi: Optional[float] = None,
+                 disturbance: Optional[float] = None, mg: Optional[float] = None,
+                 residual_mb: Optional[float] = None, residual_s: Optional[float] = None,
+                 residual_a: Optional[float] = None, residual_gsi: Optional[float] = None,
+                 clear: Optional[list] = None) -> dict:
     """Create a material (without ``material``) or change one: name, E and
     nu (kPa; none until given), unit weight (kN/m3), initial loading
-    (field_stress, field_stress_and_body_force, body_force, none), colour."""
-    given = {k: coerce_value(v, _MATERIAL[k], k) for k, v in
-             (("name", name), ("E", E), ("nu", nu), ("unit_weight", unit_weight),
-              ("initial_loading", initial_loading), ("color", color)) if v is not None}
+    (field_stress, field_stress_and_body_force, body_force, none), colour;
+    and its law (spec 008, D15): elastic, mohr_coulomb (cohesion kPa, phi,
+    psi degrees; tension kPa, none = no limit; residual_cohesion,
+    residual_phi, residual_tension), drucker_prager (cohesion, phi, psi;
+    fit plane_strain, outer or inner) or hoek_brown (sigma_ci kPa; mb, s, a
+    or gsi, mi, disturbance; mg; residual_mb, residual_s, residual_a or
+    residual_gsi). ``clear``: parameters to set back to none."""
+    args = dict(name=name, E=E, nu=nu, unit_weight=unit_weight, initial_loading=initial_loading,
+                color=color, law=law, cohesion=cohesion, phi=phi, psi=psi, tension=tension,
+                residual_cohesion=residual_cohesion, residual_phi=residual_phi,
+                residual_tension=residual_tension, fit=fit, sigma_ci=sigma_ci, mb=mb, s=s, a=a,
+                gsi=gsi, mi=mi, disturbance=disturbance, mg=mg, residual_mb=residual_mb,
+                residual_s=residual_s, residual_a=residual_a, residual_gsi=residual_gsi)
+    given = {k: coerce_value(v, _MATERIAL.get(k, float), k) for k, v in args.items()
+             if v is not None}
     if "initial_loading" in given and given["initial_loading"] not in md.INITIAL_LOADINGS:
         raise unknown("initial loading", given["initial_loading"], list(md.INITIAL_LOADINGS))
+    if "law" in given and given["law"] not in md.LAWS:
+        raise unknown("law", given["law"], list(md.LAWS))
+    if "fit" in given and given["fit"] not in md.DP_FITS:
+        raise unknown("fit", given["fit"], list(md.DP_FITS))
+    for item in clear or []:
+        if item not in _LAW_NUMBERS or item in ("psi", "mg"):
+            raise unknown("parameter to clear", item,
+                          [n for n in _LAW_NUMBERS if n not in ("psi", "mg")])
+        given[item] = None
     out: dict = {}
 
     def change(m):
+        values = dict(given)
+        if "law" in values:
+            # another law: the parameters of the others go (spec 008, D15)
+            keep = set(md.LAW_PARAMETERS[values["law"]]) | {"psi", "mg", "fit"}
+            for name in _LAW_NUMBERS:
+                if name not in keep:
+                    values.setdefault(name, None)
         if material is None:
             out["material"] = ed.next_material_id(m)
-            return ed.add_material(m, out["material"], **given)
+            return ed.add_material(m, out["material"], **values)
         out["material"] = material
-        return ed.set_material(m, material, **given)
+        return ed.set_material(m, material, **values)
 
     handle, _m = edit(ws, project_id, say("fem.step.material_set"), change)
     return {"project_id": handle.id, "material": out["material"]}
