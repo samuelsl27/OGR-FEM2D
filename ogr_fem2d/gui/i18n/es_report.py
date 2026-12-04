@@ -155,9 +155,9 @@ ES = {
     "Clausen (2007), Eq. (5.25), sigma_1 <= sigma_t (spec 008, D3)":
         "Clausen (2007), ec. (5.25), sigma_1 <= sigma_t (spec 008, D3)",
     "material {material}: residual values": "material {material}: valores residuales",
-    "the brittle drop on the first yield of the peak surface, by shear or by tension (spec 008, D5)":
-        "la caída frágil en la primera plastificación de la superficie de pico, por corte o por "
-        "tracción (spec 008, D5)",
+    "the brittle drop when a point reaches its peak surface, by shear or by tension: with it the result depends on the mesh (spec 008, D5 and D5 bis)":
+        "la caída frágil cuando un punto llega a su superficie de pico, por corte o por tracción: "
+        "con ella el resultado depende de la malla (spec 008, D5 y D5 bis)",
     "material {material}: dilatancy": "material {material}: dilatancia",
     "below the associated flow: the result can depend on the steps and on the mesh (spec 007, RF-8; spec 008, RF-13)":
         "por debajo del flujo asociado: el resultado puede depender de los escalones y de la "

@@ -26,8 +26,11 @@ Invariants protected:
   sigma_3 = sqrt(s sigma_ci^2 - m sigma_ci sigma_1) on the surface;
 * **m_g = 0 cannot reach the apex**: refused, as Mohr-Coulomb with psi = 0;
 * **the tangent** is the numerical derivative on the surface and the edges;
-* **the brittle drop** (D5): an unmarked point breaks the peak surface and
-  lands on the residual one, marked, with RESIDUAL in its mode;
+* **the brittle law** (D5 and D5 bis: the law reads the mark, the solver
+  writes it, tests/test_brittle_drop_v0021.py): an unmarked point yields on
+  the PEAK surface and its mark comes back 0; marked, from the stress that
+  step started with, it lands on the residual one, with RESIDUAL in its
+  mode;
 * **Rust gives what the reference gives**, point by point and in a coarse
   ring, with the mark;
 * **the domain** (RF-7): a out of [0.5, 1), m_g > m_b, residual above
@@ -209,18 +212,31 @@ class TestTheDrop:
     def test_peak_then_residual(self):
         law = hb.HoekBrown(E, NU, 50.0, 2.0, 0.004, 0.55, 0.5, residual_mb=1.0, residual_s=0.0005,
                            residual_a=0.6)
-        stress, state, path = (-2.0, -2.0, -2.0, 0.0), (0.0,), []
+        eps = (2e-4, -4e-4, 0.0)
+
+        def on(m, stress):
+            hi, lo, _ = mc.principal_in_plane(stress[0], stress[1], stress[3])
+            s = sorted((hi, lo, stress[2]), reverse=True)
+            return _f(m, s[0], s[2])
+
+        stress, path = (-2.0, -2.0, -2.0, 0.0), []
         for _ in range(15):
-            u = law.integrate(stress, state, (2e-4, -4e-4, 0.0))
-            stress, state = u.stress, u.state
-            path.append(u)
-        first = next(k for k, u in enumerate(path) if u.state == (1.0,))
-        assert all(u.mode == 0 for u in path[:first])
-        for u in path[first:]:
+            u = law.integrate(stress, (0.0,), eps)
+            path.append((stress, u))
+            stress = u.stress
+        first = next(k for k, (_s, u) in enumerate(path) if u.mode)
+        assert 0 < first < 14 and all(u.mode == 0 for _s, u in path[:first])
+        for _s, u in path[first:]:
+            # unmarked: on the PEAK surface, no RESIDUAL, and not marked by the law
+            assert u.state == (0.0,) and u.mode == SHEAR
+            assert abs(on(law.peak(), u.stress)) < 1e-9 * law.sigma_ci
+        # marked in the step that reached the peak: the drop to the residual surface
+        stress, state = path[first][0], (1.0,)
+        for _ in range(4):
+            u = law.integrate(stress, state, eps)
             assert u.state == (1.0,) and u.mode & RESIDUAL and u.mode & SHEAR
-            hi, lo, _ = mc.principal_in_plane(u.stress[0], u.stress[1], u.stress[3])
-            s = sorted((hi, lo, u.stress[2]), reverse=True)
-            assert abs(_f(law.residual(), s[0], s[2])) < 1e-9 * law.sigma_ci
+            assert abs(on(law.residual(), u.stress)) < 1e-9 * law.sigma_ci
+            stress, state = u.stress, u.state
 
 def _ring(law, variant):
     """The coarse ring of tests/test_mc_residual_v0018.py, solved."""

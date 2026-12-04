@@ -106,10 +106,13 @@ Rust es de la 011.
   ordenadas, con el retorno de Rankine asociado y el de MC no asociado ya existente; las regiones
   mixtas (línea y vértice MC–Rankine) con sus ecuaciones lineales, como hoy las aristas. Sin límite
   (`T = None`), el código es el de hoy, bit a bit.
-- **El residual (D5).** Si el punto no está marcado y el tanteo viola la superficie de pico, el
-  retorno se hace con los parámetros residuales y el estado se marca; marcado, siempre con los
-  residuales. La tangente es la de la superficie residual. Residual igual a pico da los mismos
-  números que el perfecto (identidad bit a bit).
+- **El residual (D5, como quedó con D5 bis el 2026-12-04).** La ley lee la marca y no la escribe:
+  sin marcar, los parámetros de pico (perfectamente plástica); marcada, los residuales, desde la
+  tensión del principio del incremento. El solver marca, al converger un incremento, los puntos sin
+  marcar que acaban en fluencia, todos a la vez, y resuelve otra vez ese incremento; hasta que ninguno
+  fluye. Residual igual a pico da los mismos números que el perfecto. (Como se escribió primero, la
+  marca se ponía dentro de la integración del punto: el resultado dependía del camino de las
+  iteraciones; changelog v0.0.18, T9.)
 - **MC en axisimetría (D12).** La deformación fuera del plano (εθ) entra en el tanteo; σθ es la
   tercera principal, como en SUMC (dSN p. 311, líneas 57 y 65); la tangente es 4 × 4 (la del plano
   ampliada con la fila y la columna de θ, desde las mismas derivadas principales).

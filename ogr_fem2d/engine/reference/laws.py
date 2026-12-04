@@ -19,6 +19,12 @@ A law is an immutable object with its parameters. Every law of the engine
   solver calls it in every iteration from the converged start of the step
   (Box 4.2), so the state it returns is only kept when the step converges
   (spec 008, D2);
+* ``brittle``: whether its first state variable is the MARK of a point that
+  has failed, which the law reads and the SOLVER writes (spec 008, D5 bis):
+  ``integrate`` never changes it. An unmarked point is the law's peak
+  strength, perfectly plastic; when a step converges with unmarked points
+  yielding (they have reached their peak), the solver marks them and solves
+  the step again from its start (solver.py, "The brittle drop");
 * ``replace(**changes)``: a copy with other parameters, the same law (for
   the strength reduction of spec 009, whose rule per law is that spec's).
 
@@ -65,6 +71,7 @@ class Law(Protocol):
     young: float
     poisson: float
     n_state: int
+    brittle: bool
 
     def integrate(self, stress: Stress, state: tuple[float, ...],
                   strain_increment: tuple[float, ...]) -> LawUpdate:
@@ -78,6 +85,7 @@ class LawParameters:
     """What every law of the engine shares: no state unless it says so, and
     the copy with other parameters (the laws are frozen dataclasses)."""
     n_state = 0
+    brittle = False
 
     def replace(self, **changes):
         """The same law with the parameters ``changes`` changed; unknown

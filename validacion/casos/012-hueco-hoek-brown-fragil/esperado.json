@@ -12,7 +12,8 @@
             "unidad": "MPa y m",
             "por_que_b": "la ficha pone el contorno a 5 m con elementos infinitos, que el programa no tiene; b/a = 20, como el caso 011, y la solucion es la del anillo finito, que no depende de esa eleccion",
             "por_que_s_r": "la tabla de la ficha dice 1e10^-5; se lee 1e-5, con lo que salen los valores de control de la ficha (c = 2.17 m, sigma_r(c) = 7.73 MPa en el medio infinito)",
-            "por_que_mg": "las tensiones y el radio plastico no dependen del flujo; mg = mb_r, asociado en la zona residual, como el caso 011 (que no dependa de la robustez del flujo no asociado, spec 007, RF-8)"},
+            "por_que_mg": "las tensiones y el radio plastico no dependen del flujo; mg = mb_r, asociado en la zona residual, como el caso 011 (que no dependa de la robustez del flujo no asociado, spec 007, RF-8)",
+            "lo_que_se_encontro_con_mg": "2026-12-04: con la simetria axial impuesta las tensiones y las marcas son las mismas con mg = 0, 0.02, 0.1, 0.25 y 0.5 (a 0.002 % de q con 128 elementos). El desplazamiento no: con mg = mb_r la dilatancia llega a 80 en la pared (1 + a mg (mg sigma_3/sigma_ci + s)^(a - 1) con sigma_3 = 0 y s_r = 1e-5) y u(a) sale de 0.8 m con a = 1 m, y cambia con los escalones; con mg = 0, u(a) = 0.0176 m. El caso no compara el desplazamiento"},
   "valor_esperado": {"c": 2.145285052542395, "sigma_r_c": 7.523678065836528,
                      "sigma_theta_c_elastico": 51.4651736429562, "sigma_theta_c_plastico": 26.921716711279622,
                      "c_infinito": 2.1683423708460823,
@@ -23,9 +24,13 @@
   ],
   "no_se_compara": "el desplazamiento: la ficha no lo compara, y el de Park y Kim supone un flujo de Mohr-Coulomb (beta constante, su ec. 22) que no es el potencial de esta ley (Clausen 2007, ec. 6.13)",
   "modelo": {
-    "analisis": "deformacion_plana",
-    "malla": {"generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus", "elemento": "T6",
-              "n_radial": null, "n_theta": null, "crecimiento": null},
+    "analisis": "axisimetria",
+    "geometria": "la franja a <= r <= b, 0 <= z <= h, de una fila de elementos, con h la longitud radial del primero; el eje del hueco es el eje de revolucion (x el radio, y el eje), como el caso 011",
+    "contorno": "v = 0 en todos los nudos (eps_z = 0, la deformacion plana del hueco); u = 0 en r = b",
+    "malla": {"generador": "tests/_brittle_hole.py: ogr_fem2d.engine.mesh_structured.rectangle sobre ogr_fem2d.engine.mesh_radial.graded_radii", "elemento": "T6",
+              "n_radial": null, "crecimiento": null,
+              "estudio": "con la franja (2026-12-04), 20 escalones: tensiones a 19.251 %, 5.487 %, 1.372 % y 2.030 % de q con 8, 16, 32 y 64 elementos, y c entre las marcas en las cuatro. La de 32 cumple las dos comparaciones, pero el error NO baja de 32 a 64 (el frente del modelo queda a menos de un elemento de c, por debajo con 32 y por encima con 64, y las tensiones de fuera lo siguen): segun el criterio del estudio, hallazgo, y la malla sigue sin fijar. Fuera de la familia: 0.657 % con 48, 0.340 % con 96, 0.389 % con 128, 0.573 % con 192 y 0.400 % con 256. Los mismos numeros con 3, 20, 40 y 80 escalones, y con mg de 0 a 0.5 (changelog v0.0.21). Pendiente de la decision de la propietaria: ampliar la familia y fijar la malla de 128"},
+    "enmienda": "2026-12-04, despues de medir y por decision de la propietaria, como el caso 011: el modelo era el cuarto de anillo en deformacion plana (quarter_annulus, T6, mallas de 8 x 4 a 64 x 32), con el que ninguna malla cumple (21.8, 19.7 y 58.7 % de q, y la de 64 x 32 no converge): hallazgo (changelog v0.0.19, T15). El modelo pasa a ser el que impone la simetria axial de la solucion. Ni la tolerancia ni las comparaciones cambian",
     "fase": {"tolerancia": 1e-10, "iteraciones_max": 25, "escalones": 20, "particiones_max": 8,
              "busqueda_lineal": {"beta_ls": 0.8, "amp": 5.0, "eta_max": 25.0, "eta_min": 0.01, "busquedas": 6},
              "por_que": "los del caso 011"}
@@ -38,5 +43,5 @@
       "que": "con la malla del caso, 20 y 40 escalones",
       "criterio": "ninguno de criterio de la tolerancia: se anota cuanto cambia"}
   },
-  "notas": "Escrito antes de la primera medida (spec 008, T15): la malla esta a null y la rellena el estudio sin cambiar los criterios."
+  "notas": "Escrito antes de la primera medida (spec 008, T15), con la malla a null. El estudio del modelo de entonces fue un hallazgo; con la enmienda del modelo (2026-12-04) el estudio de la franja deja otro, mucho menor (el error no baja de 32 a 64 elementos), y la malla sigue a null hasta que la propietaria decida."
 }

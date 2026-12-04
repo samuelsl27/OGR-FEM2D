@@ -61,19 +61,21 @@ l_R1 it is Clausen's Eqs. (5.28) and (5.29). The cut-off needs
 0 <= sigma_t < c cot(phi) (above it the Mohr-Coulomb apex already limits the
 tension; spec 008, D3).
 
-The brittle drop to residual (spec 008, D5; "MC-RES"): with residual values
-(c_r, phi_r and, with a cut-off, sigma_t_r) the law keeps one state variable,
-the mark of the point that has failed. No source gives an algorithm for the
-instantaneous drop (de Souza Neto et al. 2008 and Clausen 2007 have none;
-Cai et al. 2007, p. 250, describe it); the closed-form solutions of the
-brittle hole that validate it (Park and Kim 2006, after Brown et al. 1983)
-have a peak elastic zone and a plastic zone wholly at residual strength,
-and that is what this does: an unmarked point whose trial stress breaks the
-PEAK surface (by shear or by tension) is returned to the RESIDUAL surface in
-that same step, with the residual return's consistent tangent, and is
-marked; a marked point is always the residual law. The mark is kept only
-when the step converges (spec 008, D2). One dilatancy psi for peak and
-residual (D6), psi <= phi_r.
+The brittle drop to residual (spec 008, D5 and D5 bis; "MC-RES"): with
+residual values (c_r, phi_r and, with a cut-off, sigma_t_r) the law keeps
+one state variable, the mark of the point that has failed. The closed-form
+solutions of the brittle hole that validate it (Park and Kim 2006, after
+Brown et al. 1983) have a peak elastic zone and a plastic zone wholly at
+residual strength. The law READS the mark and never writes it (laws.py,
+``brittle``): a marked point is the residual law, from the stress the step
+started with (so the step in which it is marked is the one in which it
+drops to the residual surface); an unmarked point is the PEAK law,
+perfectly plastic. The solver marks the unmarked points that end a
+converged step yielding, by shear or by tension, and solves that step again
+(solver.py, "The brittle drop"), until none yields: the step that is kept
+has every unmarked point inside the peak surface and every marked one on
+the residual law. One dilatancy psi for peak and residual (D6),
+psi <= phi_r.
 
 Axisymmetry (spec 008, D12): the same return with the hoop direction in the
 place of zz, as subroutine SUMC does (p. 311, lines 57-65: the hoop trial
@@ -145,6 +147,11 @@ class MohrCoulomb(LawParameters):
         """One variable, the mark of failure, with residual values."""
         return 0 if self.residual_cohesion is None else 1
 
+    @property
+    def brittle(self) -> bool:
+        """With residual values: the solver writes the mark (laws.py)."""
+        return self.residual_cohesion is not None
+
     def table_row(self) -> tuple[float, ...]:
         res = self.residual_cohesion is not None
         return (self.young, self.poisson, self.cohesion, self.phi, self.psi,
@@ -178,17 +185,16 @@ class MohrCoulomb(LawParameters):
     def integrate(self, stress, state, strain_increment) -> LawUpdate:
         """update() with its consistent tangent and the mode of its region
         (MODES). Plane strain or axisymmetry (spec 008, D12). With residual
-        values, the brittle drop of the module's notes: the state is the
-        mark (1.0 failed), and RESIDUAL joins the mode of a marked point."""
+        values, the state is the mark (1.0 failed), read and given back as
+        it came (the module's notes): the peak law unmarked, the residual
+        one marked, with RESIDUAL in its mode."""
         if self.residual_cohesion is None:
             result = update(self, stress, strain_increment, tangent=True)
             return LawUpdate(result.stress, tuple(state), MODES[result.region],
                              result.tangent, result.region)
-        failed = bool(state) and bool(state[0])
-        if not failed:
+        if not (bool(state) and bool(state[0])):
             peak = update(self.peak(), stress, strain_increment, tangent=True)
-            if peak.region == "elastic":
-                return LawUpdate(peak.stress, (0.0,), 0, peak.tangent, "elastic")
+            return LawUpdate(peak.stress, (0.0,), MODES[peak.region], peak.tangent, peak.region)
         result = update(self.residual(), stress, strain_increment, tangent=True)
         return LawUpdate(result.stress, (1.0,), MODES[result.region] | RESIDUAL,
                          result.tangent, result.region)

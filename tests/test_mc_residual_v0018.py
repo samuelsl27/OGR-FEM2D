@@ -5,19 +5,24 @@ v0.0.18 (spec 008, T6; RF-1, RF-7, D5, D6) — the brittle drop of the
 Mohr-Coulomb law to its residual strength ("MC-RES"), at a Gauss point and
 in a model.
 
-No source gives the algorithm (spec 008, D5); what is protected here is
-the rule of D5, and the validation is the brittle hole of case 011 (T9,
-Park and Kim 2006, after Brown et al. 1983).
+What is protected here is the rule of D5 as D5 bis left it (v0.0.21: the
+law reads the mark and the solver writes it; tests/test_brittle_drop_
+v0021.py has the solver's part), and the validation is the brittle hole of
+case 011 (Park and Kim 2006, after Brown et al. 1983).
 
 Invariants protected:
 
-* **the drop**: an unmarked point is elastic until its trial breaks the
-  PEAK surface; in that step it returns to the RESIDUAL surface (its stress
-  on c_r, phi_r) and is marked; marked, it is always the residual law (it
-  yields at the residual surface although the peak one is far), and its
-  mode carries RESIDUAL;
-* **by tension too** (D5): a point that breaks the peak tension cut-off
-  drops all three values; its shear strength is the residual one after;
+* **the law reads the mark and never writes it**: an unmarked point is the
+  PEAK law, perfectly plastic (it yields on the peak surface, with no
+  RESIDUAL in its mode, and its mark comes back 0), bit for bit the law
+  without residual values; marked, it is always the residual law (it yields
+  at the residual surface although the peak one is far), its mode carries
+  RESIDUAL and its mark comes back 1;
+* **the drop is the step in which a point is marked**: from a stress inside
+  the peak surface, the step that takes the unmarked point to the peak
+  surface takes the marked one to the RESIDUAL surface (c_r, phi_r);
+* **by tension too** (D5): the same with the tension cut-off, all three
+  values; the shear strength of a marked point is the residual one;
 * **residual equal to peak is perfectly plastic**: the same stresses, bit
   for bit, step by step, as the law without residual values;
 * **the tangent** of a residual return is that of the residual law;
@@ -29,9 +34,10 @@ Invariants protected:
   psi <= phi_r, a residual tension exactly with a cut-off and in its
   range; refused by name, nothing corrected.
 
-Mutations (T6): the mark not set; the marked point back to the peak law;
-the drop judged against the residual surface instead of the peak one;
-RESIDUAL not in the mode; psi > phi_r accepted; Rust's mark not written.
+Mutations (T6, and v0.0.21): the marked point back to the peak law; the
+law writing the mark when the unmarked point yields (D5 as it was); the
+unmarked point on the residual surface; RESIDUAL not in the mode; psi >
+phi_r accepted; Rust dropping inside the law.
 """
 from __future__ import annotations
 
@@ -74,16 +80,37 @@ def _path(law, steps, eps):
 
 
 class TestTheDrop:
-    def test_elastic_then_residual_and_it_stays(self):
-        path = _path(BRITTLE, 12, (2e-4, -2e-4, 1e-4))
-        first = next(k for k, u in enumerate(path) if u.state == (1.0,))
-        assert all(u.region == "elastic" and u.mode == 0 for u in path[:first])
+    def test_unmarked_is_the_peak_law_and_the_mark_is_not_written(self):
+        eps = (2e-4, -2e-4, 1e-4)
+        path, perfect = _path(BRITTLE, 12, eps), _path(BRITTLE.peak(), 12, eps)
+        first = next(k for k, u in enumerate(path) if u.mode)
+        assert 0 < first < 11
+        assert all(u.region == "elastic" for u in path[:first])
+        for u in path:
+            assert u.state == (0.0,)                       # never written
         for u in path[first:]:
-            assert u.state == (1.0,) and u.mode == SHEAR | RESIDUAL
-            assert abs(_on(BRITTLE.residual(), u.stress)) < 1e-12 * max(1.0, *map(abs, u.stress))
-        # just before, inside the peak surface but outside the residual one
+            assert u.mode == SHEAR                         # no RESIDUAL: it is on its peak
+            assert abs(_on(BRITTLE.peak(), u.stress)) < 1e-12 * max(1.0, *map(abs, u.stress))
+        assert [u.stress for u in path] == [u.stress for u in perfect]
+        assert [u.tangent for u in path] == [u.tangent for u in perfect]
+
+    def test_the_step_in_which_it_is_marked_is_the_drop(self):
+        eps = (2e-4, -2e-4, 1e-4)
+        path = _path(BRITTLE, 12, eps)
+        first = next(k for k, u in enumerate(path) if u.mode)
+        # the stress the step started with: inside the peak surface, outside
+        # the residual one
         before = path[first - 1].stress
         assert _on(BRITTLE.peak(), before) < 0.0 < _on(BRITTLE.residual(), before)
+        stress, state = before, (1.0,)
+        for _ in range(4):
+            u = BRITTLE.integrate(stress, state, eps)
+            assert u.state == (1.0,) and u.mode == SHEAR | RESIDUAL
+            assert abs(_on(BRITTLE.residual(), u.stress)) < 1e-12 * max(1.0, *map(abs, u.stress))
+            stress, state = u.stress, u.state
+        ref = mc.update(BRITTLE.residual(), before, eps, tangent=True)
+        dropped = BRITTLE.integrate(before, (1.0,), eps)
+        assert dropped.stress == ref.stress and dropped.tangent == ref.tangent
 
     def test_a_marked_point_is_the_residual_law(self):
         stress = (-0.5, -2.0, -1.0, 0.3)
@@ -98,12 +125,20 @@ class TestTheDrop:
         assert marked.stress == ref.stress and marked.tangent == ref.tangent
 
     def test_by_tension_too(self):
-        path = _path(BRITTLE_T, 10, (2e-4, 0.0, 0.0))
-        first = next(k for k, u in enumerate(path) if u.state == (1.0,))
-        assert path[first].mode & TENSION and path[first].mode & RESIDUAL
-        stress = path[first].stress
-        top = max(mc.principal_in_plane(stress[0], stress[1], stress[3])[0], stress[2])
-        assert abs(top - BRITTLE_T.residual_tension) < 1e-12     # sigma_t_r = 0
+        eps = (2e-4, 0.0, 0.0)
+        path = _path(BRITTLE_T, 10, eps)
+        first = next(k for k, u in enumerate(path) if u.mode)
+
+        def top(stress):
+            return max(mc.principal_in_plane(stress[0], stress[1], stress[3])[0], stress[2])
+
+        # unmarked, on the peak cut-off, and not marked by the law
+        assert path[first].mode == TENSION and path[first].state == (0.0,)
+        assert abs(top(path[first].stress) - BRITTLE_T.tension) < 1e-12
+        # marked in that step, on the residual one (sigma_t_r = 0)
+        dropped = BRITTLE_T.integrate(path[first - 1].stress, (1.0,), eps)
+        assert dropped.mode & TENSION and dropped.mode & RESIDUAL
+        assert abs(top(dropped.stress) - BRITTLE_T.residual_tension) < 1e-12
         # after a tension failure the shear strength is the residual one
         shear = BRITTLE_T.integrate((-1.0, -1.0, -1.0, 0.0), (1.0,), (-2e-3, 2e-3, 0.0))
         assert abs(_on(BRITTLE_T.residual(), shear.stress)) < 1e-12 * 3.0

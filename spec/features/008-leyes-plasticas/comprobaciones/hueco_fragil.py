@@ -23,6 +23,22 @@ Min. Sci.* 43, 616-622, read on the page (Bibliografia/06_Cavidades_y_tuneles):
   for Mohr-Coulomb (the source of ficha VER-STR-30) and of Yu [7] for
   Hoek-Brown; the closed form of u for Mohr-Coulomb, Eqs. (38)-(39).
 
+The generalized Hoek-Brown criterion, sigma_theta = sigma_r + sigma_c
+(m sigma_r / sigma_c + s)^a with a >= 0.5 (``a_exp`` at peak, ``a_r``
+residual): Carranza-Torres, C. (2004), «Elasto-plastic solution of tunnel
+problems using the generalized form of the Hoek-Brown failure criterion»,
+read on the page (Bibliografia/06_Cavidades_y_tuneles, PDF 5): the critical
+pressure, his Eq. (20), mu P^a + 2 P - 2 S_o = 0 in his transformed
+stresses, which in the original ones is 2 p + sigma_c (m p / sigma_c + s)^a
+= 2 p_o (the peak criterion met by the elastic stresses at the boundary);
+the plastic radius, Eq. (23), and the radial stress of the plastic zone,
+Eq. (24), S_r = [P_cr^(1-a) + (1-a) mu ln(r / R_pl)]^(1/(1-a)), which in the
+original variables is X^(1-a) = X_i^(1-a) + (1-a) m ln(r / a_hole) with
+X = m sigma_r / sigma_c + s and X_i its value at the wall; the hoop stress,
+Eq. (25), the criterion. With a = 1/2 they are Park and Kim's Eqs. (8)-(12)
+(a check below and in the tests). Residual equal to peak is the perfectly
+plastic material (his note under Eq. 19).
+
 What is ours (as soluciones_cerradas.salencon_finite of spec 001): the same
 problem on a FINITE ring a <= r <= b with u(b) = 0, the model as it is
 meshed. The plastic stresses do not depend on b; the elastic ring c <= r <= b
@@ -64,6 +80,10 @@ class Hole:
     s: float | None = None
     m_r: float | None = None
     s_r: float | None = None
+    #: the exponents of the generalized Hoek-Brown criterion, peak and
+    #: residual (Carranza-Torres 2004); 1/2 is the criterion of 1980
+    a_exp: float = 0.5
+    a_r: float = 0.5
 
     @property
     def G(self) -> float:
@@ -85,7 +105,14 @@ def peak_theta(h: Hole, s_r: float) -> float:
     if h.mohr_coulomb:
         alpha, y = _alpha_y(h.c, h.phi)
         return alpha * s_r + y
-    return s_r + math.sqrt(h.m * h.sigma_c * s_r + h.s * h.sigma_c ** 2)
+    if h.a_exp == 0.5:
+        return s_r + math.sqrt(h.m * h.sigma_c * s_r + h.s * h.sigma_c ** 2)
+    return s_r + h.sigma_c * (h.m * s_r / h.sigma_c + h.s) ** h.a_exp
+
+
+def _generalized(h: Hole) -> bool:
+    """A Hoek-Brown hole with an exponent other than 1/2 somewhere."""
+    return not h.mohr_coulomb and (h.a_exp != 0.5 or h.a_r != 0.5)
 
 
 def plastic_stress(h: Hole, r: float) -> tuple[float, float]:
@@ -97,6 +124,13 @@ def plastic_stress(h: Hole, r: float) -> tuple[float, float]:
         b_mc = h.pi + y_r / (alpha_r - 1.0)
         x = (r / h.a) ** (alpha_r - 1.0)
         return a_mc + b_mc * x, a_mc + b_mc * alpha_r * x
+    if h.a_r != 0.5:
+        # Carranza-Torres (2004), Eqs. (24)-(25), in the original variables
+        x_wall = h.m_r * h.pi / h.sigma_c + h.s_r
+        x = (x_wall ** (1.0 - h.a_r) + (1.0 - h.a_r) * h.m_r * math.log(r / h.a)) ** (
+            1.0 / (1.0 - h.a_r))
+        s_r = (x - h.s_r) * h.sigma_c / h.m_r
+        return s_r, s_r + h.sigma_c * x ** h.a_r
     a_hb = math.sqrt(h.m_r * h.sigma_c * h.pi + h.s_r * h.sigma_c ** 2)
     b_hb = h.m_r * h.sigma_c / 4.0
     ln = math.log(r / h.a)
@@ -110,6 +144,11 @@ def p1y(h: Hole) -> float:
     if h.mohr_coulomb:
         alpha, y = _alpha_y(h.c, h.phi)
         return (2.0 * h.p0 - y) / (alpha + 1.0)
+    if h.a_exp != 0.5:
+        # Carranza-Torres (2004), Eq. (20), in the original variables: the
+        # elastic stresses of the infinite medium, sigma_theta = 2 p_o -
+        # sigma_r, on the peak criterion
+        return brentq(lambda p: peak_theta(h, p) - (2.0 * h.p0 - p), 0.0, h.p0)
     return h.p0 - h.sigma_c * (0.5 * math.sqrt((h.m / 4.0) ** 2 + h.m * h.p0 / h.sigma_c + h.s)
                                - h.m / 8.0)
 
@@ -120,6 +159,12 @@ def radius_infinite(h: Hole) -> float:
         alpha_r, y_r = _alpha_y(h.c_r, h.phi_r)
         a_mc, b_mc = -y_r / (alpha_r - 1.0), h.pi + y_r / (alpha_r - 1.0)
         return h.a * ((p1y(h) - a_mc) / b_mc) ** (1.0 / (alpha_r - 1.0))
+    if h.a_r != 0.5:
+        # Carranza-Torres (2004), Eq. (23), in the original variables
+        x_wall = h.m_r * h.pi / h.sigma_c + h.s_r
+        x_cr = h.m_r * p1y(h) / h.sigma_c + h.s_r
+        return h.a * math.exp((x_cr ** (1.0 - h.a_r) - x_wall ** (1.0 - h.a_r))
+                              / ((1.0 - h.a_r) * h.m_r))
     a_hb = math.sqrt(h.m_r * h.sigma_c * h.pi + h.s_r * h.sigma_c ** 2)
     b_hb = h.m_r * h.sigma_c / 4.0
     return h.a * math.exp((-a_hb + math.sqrt(a_hb ** 2 - 4.0 * b_hb * (h.pi - p1y(h))))

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """
-The generalized Hoek-Brown law in plane strain, perfectly plastic, with an
-optional brittle drop to residual values (spec 008, RF-3, D8; D5 for the
-drop).
+The generalized Hoek-Brown law in plane strain and in axisymmetry,
+perfectly plastic, with an optional brittle drop to residual values (spec
+008, RF-3, D8; D5 and D5 bis for the drop).
 
 Source: Clausen, J. (2007), *Efficient Non-Linear Finite Element
 Implementation of Elasto-Plasticity for Geotechnical Problems*, PhD thesis,
@@ -37,16 +37,21 @@ Damkilde), read on the page:
   on its Jacobian), the rotation term of Eq. (4.44) is the one of the
   Mohr-Coulomb law (its shear term), and the apex gives zero.
 
-The drop to residual is the rule of the Mohr-Coulomb law (spec 008, D5):
-one state variable, the mark; an unmarked point that breaks the peak
-surface returns to the residual one (m_b_r, s_r, a_r, the same m_g) in that
-step and is marked. The residual values need m_g <= m_b_r and not above the
-peak (spec 008, RF-7).
+The drop to residual is the rule of the Mohr-Coulomb law (spec 008, D5 and
+D5 bis): one state variable, the mark, which the law reads and the solver
+writes; an unmarked point is the peak law and a marked one the residual one
+(m_b_r, s_r, a_r, the same m_g), from the stress the step started with. The
+residual values need m_g <= m_b_r and not above the peak (spec 008, RF-7).
 
 Parameters: sigma_ci, m_b, s, a, m_g in consistent units; GSI, m_i and D
 stay in the model, converted by ogr_core.materials.calculate_hoek_brown
 (Hoek, Carranza-Torres and Corkum 2002, Eqs. 3-5; spec 008, D8).
-Axisymmetry is refused until a case validates it (D12).
+Axisymmetry (D12, as amended with case 012): the same return with the hoop
+direction in the place of zz, as the Mohr-Coulomb law does (de Souza Neto et
+al. 2008, subroutine SUMC, p. 311): the stress is (sigma_r, sigma_z,
+sigma_theta, tau_rz), the hoop strain is a variable of the problem and the
+tangent is 4 x 4 on (eps_r, eps_z, eps_theta, gamma_rz), with the hoop row
+and column that plane strain drops.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -55,7 +60,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from .elastic import stress_increment
+from .elastic import axisymmetric_stress_increment, stress_increment
 from .laws import RESIDUAL, SHEAR, TENSION, LawParameters, LawUpdate
 from .mohr_coulomb import TOLERANCE, ReturnMappingError, principal_in_plane
 
@@ -87,6 +92,11 @@ class HoekBrown(LawParameters):
     @property
     def n_state(self) -> int:
         return 0 if self.residual_mb is None else 1
+
+    @property
+    def brittle(self) -> bool:
+        """With residual values: the solver writes the mark (laws.py)."""
+        return self.residual_mb is not None
 
     def table_row(self) -> tuple[float, ...]:
         res = self.residual_mb is not None
@@ -125,16 +135,14 @@ class HoekBrown(LawParameters):
 
     def integrate(self, stress, state, strain_increment) -> LawUpdate:
         """The update with its consistent tangent and mode; with residual
-        values, the brittle drop of the module's notes."""
-        if len(strain_increment) != 3:
-            raise ValueError("Hoek-Brown is not validated in axisymmetry (spec 008, D12)")
+        values, the peak law unmarked and the residual one marked (the
+        module's notes); the mark goes back as it came."""
         if self.residual_mb is None:
             s, region, d = update(self, stress, strain_increment)
             return LawUpdate(s, tuple(state), MODES[region], d, region)
         if not (bool(state) and bool(state[0])):
             s, region, d = update(self.peak(), stress, strain_increment)
-            if region == "elastic":
-                return LawUpdate(s, (0.0,), 0, d, region)
+            return LawUpdate(s, (0.0,), MODES[region], d, region)
         s, region, d = update(self.residual(), stress, strain_increment)
         return LawUpdate(s, (1.0,), MODES[region] | RESIDUAL, d, region)
 
@@ -370,8 +378,12 @@ def principal_derivatives(m: HoekBrown, region: str, trial, y=None):
 def update(m: HoekBrown, stress, strain_increment):
     """Elastic predictor, spectral decomposition, return, assembly and the
     consistent tangent on (eps_xx, eps_yy, gamma_xy), as mohr_coulomb.update
-    (whose rotation term it shares)."""
-    d = stress_increment(m.young, m.poisson, strain_increment)
+    (whose rotation term it shares); with four strains, axisymmetry: the
+    third stress is the hoop one and the tangent is 4 x 4 on (eps_r, eps_z,
+    eps_theta, gamma_rz)."""
+    axisymmetric = len(strain_increment) == 4
+    d = (axisymmetric_stress_increment(m.young, m.poisson, strain_increment) if axisymmetric
+         else stress_increment(m.young, m.poisson, strain_increment))
     t = tuple(s + ds for s, ds in zip(stress, d))
     p_hi, p_lo, theta = principal_in_plane(t[0], t[1], t[3])
     values = sorted([("hi", p_hi), ("lo", p_lo), ("zz", t[2])], key=lambda kv: kv[1], reverse=True)
@@ -385,7 +397,7 @@ def update(m: HoekBrown, stress, strain_increment):
         y = None
     p = principal_derivatives(m, region, trial, y)
     names = [n for n, _ in values]
-    tangent = _tangent(m, names, trial, returned, p, theta)
+    tangent = _tangent(m, names, trial, returned, p, theta, axisymmetric)
     if region == "elastic":
         return t, region, tangent
     new = {name: s for (name, _), s in zip(values, returned)}
@@ -395,10 +407,12 @@ def update(m: HoekBrown, stress, strain_increment):
             region, tangent)
 
 
-def _tangent(m: HoekBrown, names, trial, returned, p, theta):
+def _tangent(m: HoekBrown, names, trial, returned, p, theta, axisymmetric=False):
     """d sigma / d eps on (xx, yy, xy) from P: the assembly of
     mohr_coulomb._tangent (de Souza Neto et al. 2008, Appendix A, Box A.3;
-    Clausen 2007, Eq. 4.44 for the shear term)."""
+    Clausen 2007, Eq. 4.44 for the shear term). In axisymmetry the hoop
+    direction keeps its row and column of C = P De and does not rotate:
+    4 x 4 on (r, z, theta, rz), as mohr_coulomb._tangent."""
     g, k = m.shear_modulus, m.bulk_modulus
     lam = k - 2.0 * g / 3.0
     where = {name: i for i, name in enumerate(names)}
@@ -413,6 +427,14 @@ def _tangent(m: HoekBrown, names, trial, returned, p, theta):
     else:
         shear = g * (p[h][h] - p[h][l_])
     cs, sn = math.cos(theta), math.sin(theta)
+    if axisymmetric:
+        z = where["zz"]
+        a = [[cs * cs, sn * sn, 0.0, -2.0 * sn * cs], [sn * sn, cs * cs, 0.0, 2.0 * sn * cs],
+             [0.0, 0.0, 1.0, 0.0], [sn * cs, -sn * cs, 0.0, cs * cs - sn * sn]]
+        cp = [[c(h, h), c(h, l_), c(h, z), 0.0], [c(l_, h), c(l_, l_), c(l_, z), 0.0],
+              [c(z, h), c(z, l_), c(z, z), 0.0], [0.0, 0.0, 0.0, shear]]
+        ac = [[sum(a[i][q] * cp[q][j] for q in range(4)) for j in range(4)] for i in range(4)]
+        return [[sum(ac[i][q] * a[j][q] for q in range(4)) for j in range(4)] for i in range(4)]
     a = [[cs * cs, sn * sn, -2.0 * sn * cs], [sn * sn, cs * cs, 2.0 * sn * cs],
          [sn * cs, -sn * cs, cs * cs - sn * sn]]
     cp = [[c(h, h), c(h, l_), 0.0], [c(l_, h), c(l_, l_), 0.0], [0.0, 0.0, shear]]

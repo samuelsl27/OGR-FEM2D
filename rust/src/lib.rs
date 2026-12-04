@@ -26,10 +26,10 @@
 //! in `integrate` axisymmetry is the four columns of `strains`. Plane strain
 //! has three strains and 3 x 3 tangents, axisymmetry four and 4 x 4.
 //!
-//! Mohr-Coulomb in axisymmetry raises ValueError (spec 002, D6), as the
-//! reference does. With three-node triangles in plane strain it computes
-//! what the reference computes; the engine refuses that model before it
-//! gets here (ogr_fem2d/engine/model.py).
+//! Mohr-Coulomb and Hoek-Brown run in plane strain and in axisymmetry
+//! (spec 008, D12); Drucker-Prager in plane strain only: with four strains
+//! its point fails. What is validated is the engine's business: it refuses
+//! the model before it gets here (ogr_fem2d/engine/model.py).
 //!
 //! The inputs are read as C-contiguous slices and the outputs written into
 //! vectors allocated once: nothing is allocated per point (the review before
@@ -91,9 +91,10 @@ fn padded(d: [[f64; 3]; 3]) -> [[f64; 4]; 4] {
 /// Stress update of one point with the material of its row: (stress, mode,
 /// tangent), or Err when the return has no solution. Three strains are
 /// plane strain, four axisymmetry (spec 008, D12). The
-/// state of the step start comes in ``state`` and leaves, changed by the
-/// law where it keeps one, in the same slice: the brittle Mohr-Coulomb keeps
-/// its mark in the first value (mohr_coulomb.py, integrate).
+/// state of the step start comes in ``state`` and leaves in the same slice.
+/// The brittle laws keep their mark in the first value and only READ it
+/// (spec 008, D5 bis; mohr_coulomb.py, integrate): unmarked, the peak law;
+/// marked, the residual one. The solver writes the mark (solver.py).
 fn integrate_point(row: &[f64], start: [f64; 4], strain: &[f64], state: &mut [f64])
                    -> Result<([f64; 4], u8, [[f64; 4]; 4]), ()> {
     let (young, poisson) = (row[1], row[2]);
@@ -122,38 +123,43 @@ fn integrate_point(row: &[f64], start: [f64; 4], strain: &[f64], state: &mut [f6
         return Ok((s, if region == drucker_prager::DpRegion::Elastic { 0 } else { SHEAR }, padded(d)));
     }
     if row[0] == HOEK_BROWN {
-        if strain.len() != 3 {
-            return Err(());
-        }
-        let strain = [strain[0], strain[1], strain[2]];
         let peak = hoek_brown::HoekBrown { young, poisson, sigma_ci: row[3], mb: row[4], s: row[5],
                                            a: row[6], mg: row[7] };
+        // three strains, plane strain; four, axisymmetry (spec 008, D12 as
+        // amended with case 012), as the Mohr-Coulomb law below
+        let law = |m: &hoek_brown::HoekBrown|
+                   -> Result<([f64; 4], hoek_brown::HbRegion, [[f64; 4]; 4]), ()> {
+            if strain.len() == 4 {
+                hoek_brown::update_axisymmetric(m, start, [strain[0], strain[1], strain[2], strain[3]])
+                    .map_err(|_| ())
+            } else {
+                let (s, r, d) = hoek_brown::update(m, start, [strain[0], strain[1], strain[2]])
+                    .map_err(|_| ())?;
+                Ok((s, r, padded(d)))
+            }
+        };
         let mode = |r: hoek_brown::HbRegion| match r {
             hoek_brown::HbRegion::Elastic => 0,
             hoek_brown::HbRegion::Apex => TENSION,
             _ => SHEAR,
         };
         if row[8] == 0.0 {
-            let (s, r, d) = hoek_brown::update(&peak, start, strain).map_err(|_| ())?;
-            return Ok((s, mode(r), padded(d)));
+            let (s, r, d) = law(&peak)?;
+            return Ok((s, mode(r), d));
         }
-        // the brittle drop (spec 008, D5), as the Mohr-Coulomb one
+        // the brittle law (spec 008, D5 bis), as the Mohr-Coulomb one
         let marked = !state.is_empty() && state[0] != 0.0;
         if !marked {
-            let (s, r, d) = hoek_brown::update(&peak, start, strain).map_err(|_| ())?;
-            if r == hoek_brown::HbRegion::Elastic {
-                if !state.is_empty() {
-                    state[0] = 0.0;
-                }
-                return Ok((s, 0, padded(d)));
+            let (s, r, d) = law(&peak)?;
+            if !state.is_empty() {
+                state[0] = 0.0;
             }
+            return Ok((s, mode(r), d));
         }
         let residual = hoek_brown::HoekBrown { mb: row[9], s: row[10], a: row[11], ..peak };
-        let (s, r, d) = hoek_brown::update(&residual, start, strain).map_err(|_| ())?;
-        if !state.is_empty() {
-            state[0] = 1.0;
-        }
-        return Ok((s, mode(r) | RESIDUAL, padded(d)));
+        let (s, r, d) = law(&residual)?;
+        state[0] = 1.0;
+        return Ok((s, mode(r) | RESIDUAL, d));
     }
     let law = |m: &MohrCoulomb| -> Result<([f64; 4], Region, [[f64; 4]; 4]), ()> {
         if strain.len() == 4 {
@@ -170,24 +176,20 @@ fn integrate_point(row: &[f64], start: [f64; 4], strain: &[f64], state: &mut [f6
         let (s, region, d) = law(&peak)?;
         return Ok((s, mode_of(region), d));
     }
-    // the brittle drop (spec 008, D5): an unmarked point is the peak law
-    // until it yields; then, and once marked, the residual law
+    // the brittle law (spec 008, D5 bis): the mark is read, never written
+    // here; an unmarked point is the peak law, a marked one the residual
     let marked = !state.is_empty() && state[0] != 0.0;
     if !marked {
         let (s, region, d) = law(&peak)?;
-        if region == Region::Elastic {
-            if !state.is_empty() {
-                state[0] = 0.0;
-            }
-            return Ok((s, 0, d));
+        if !state.is_empty() {
+            state[0] = 0.0;
         }
+        return Ok((s, mode_of(region), d));
     }
     let residual = MohrCoulomb { cohesion: row[9], phi: row[10],
                                  tension: if row[6] != 0.0 { Some(row[11]) } else { None }, ..peak };
     let (s, region, d) = law(&residual)?;
-    if !state.is_empty() {
-        state[0] = 1.0;
-    }
+    state[0] = 1.0;
     Ok((s, mode_of(region) | RESIDUAL, d))
 }
 

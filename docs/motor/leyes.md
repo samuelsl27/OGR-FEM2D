@@ -39,6 +39,44 @@ El solver integra en cada iteración desde la tensión y el estado **del princip
 iteración, un incremento partido o una fase que no converge no dejan marca. El estado del final de
 cada fase es el del principio de la siguiente (`analysis.py`).
 
+### La caída frágil: la marca la pone el solver (D5 bis)
+
+Una ley frágil (`brittle`: Mohr-Coulomb o Hoek-Brown con valores residuales) guarda una variable, la
+**marca** del punto que ha roto. **La ley la lee y nunca la escribe**: sin marcar es su resistencia de
+pico, perfectamente plástica; marcada, la residual, integrada desde la tensión con la que empezó el
+incremento. El solver hace lo demás (`solver.py`, «The brittle drop»):
+
+1. Resuelve el incremento con las marcas **fijas**: un problema perfectamente plástico, sin
+   ablandamiento dentro de las iteraciones.
+2. Al converger, los puntos sin marcar que acaban **en fluencia** han llegado a su pico: los marca,
+   **todos a la vez**, y resuelve otra vez **el mismo incremento** desde su principio.
+3. Repite hasta que ningún punto sin marcar fluye. Solo entonces se queda con el incremento: todo punto
+   sin marcar está dentro de su superficie de pico y todo punto marcado ha caído a la residual.
+
+`StageResult.repeats` cuenta los incrementos repetidos de la fase.
+
+**Por qué fuera de las iteraciones.** Con una caída instantánea el incremento tiene muchos estados de
+equilibrio que la ley admite (cualquier conjunto de puntos rotos cuyos vecinos sigan dentro del pico).
+Con la marca decidida dentro de las iteraciones se llegaba a uno u otro según el camino de las
+iteraciones, que no es un camino de equilibrio (de Borst 1986, nota de la pág. 27): en el hueco frágil
+con la simetría axial impuesta el frente acababa entre un 0.5 % y un 5 % más allá de la solución
+cerrada, según la malla y los escalones (changelog v0.0.18, T9). Con las marcas fijas, y donde romper
+un punto nunca descarga a otro (las coronas de un hueco, que cargan en paralelo), las marcas alcanzadas
+son las menos que la ley admite y no dependen de los escalones.
+
+**Lo que no arregla: en dos dimensiones el resultado frágil depende de la malla.** Un material que
+pierde resistencia al romper no tiene solución única, y el resultado no es objetivo al refinar la
+malla: la deformación se concentra en los elementos que rompen primero y los demás se descargan (de
+Borst 1986, §4.4.2, págs. 67–69, y §6.1, págs. 98–101; Sabet y de Borst 2019; Cai et al. 2007, pág.
+264). Alrededor de un hueco, los puntos de una misma corona comparten la fuerza circunferencial en
+serie: los primeros que rompen descargan a sus vecinos, que quedan intactos dentro de la zona rota
+(esto último es lo que se midió aquí; ninguna fuente lo describe para el hueco). Las soluciones
+cerradas del hueco frágil suponen la simetría axial (Hoek y Brown 1980, pág. 249: «in the interests of
+simplicity, it is assumed that the strength reduces suddenly»), y quien las ha comprobado con
+elementos finitos lo ha hecho con un modelo en axisimetría de un elemento de espesor (Sharan 2003,
+pág. 820). Así se monta el caso 011; y el programa avisa, junto al resultado, de que un modelo con una
+ley frágil depende de la malla (regla 12).
+
 Cada punto lleva tantas variables como la ley del modelo que más guarde (`laws.state_width`); cada ley
 lee sus primeras `n_state` y deja las demás como estaban. A la variante (`interface.py`) se le pasa el
 estado como tercer argumento de `update` **solo si alguna ley del modelo guarda alguna**; un modelo
@@ -54,10 +92,11 @@ estado para una ley que lo guarda se rechaza por su nombre.
 | Mohr-Coulomb perfecto, deformación plana | `mohr_coulomb.py` | 0 | de Souza Neto et al. (2008), §8.2 | spec 001 |
 | — en axisimetría | `mohr_coulomb.py` | 0 | de Souza Neto et al. (2008), SUMC (p. 311, líneas 57–65) | spec 008, T4 |
 | — con corte a tracción (`tension`) | `mohr_coulomb.py` | 0 | Clausen (2007), §5.5, ecs. (5.25)–(5.29), tabla 5.4 | spec 008, T5 |
-| — frágil, con residual (`residual_cohesion`, `residual_phi`, `residual_tension`) | `mohr_coulomb.py` | 1: la marca de rotura | Sin fuente del algoritmo (D5); lo valida el hueco frágil de Park y Kim (2006) | spec 008, T6 |
+| — frágil, con residual (`residual_cohesion`, `residual_phi`, `residual_tension`) | `mohr_coulomb.py` | 1: la marca de rotura, que escribe el solver | Sin fuente del algoritmo (D5 y D5 bis); lo valida el hueco frágil de Park y Kim (2006) con la simetría axial impuesta, el caso 011 | spec 008, T6 y T9 |
 | Drucker-Prager perfecto, deformación plana, con tres ajustes a Mohr-Coulomb (`fit`) | `drucker_prager.py` | 0 | de Souza Neto et al. (2008), ecs. (6.121)–(6.124), (6.162)–(6.165), §8.3 y SUDP | spec 008, T11 |
 | Hoek-Brown generalizado, deformación plana, con potencial (`mg`) | `hoek_brown.py` | 0 | Clausen (2007), cap. 6 | spec 008, T13 |
-| — frágil, con residual (`residual_mb`, `residual_s`, `residual_a`) | `hoek_brown.py` | 1: la marca de rotura | La regla del Mohr-Coulomb (D5) | spec 008, T13 |
+| — en axisimetría (la ley; un modelo de usuario la rechaza hasta que un caso lo abra, D12) | `hoek_brown.py` | 0 | El retorno de deformación plana con la dirección circunferencial en el lugar de zz, como SUMC (de Souza Neto et al. 2008, p. 311); lo comprueba el hueco de Carranza-Torres (2004) con la simetría axial impuesta | spec 008, T15 |
+| — frágil, con residual (`residual_mb`, `residual_s`, `residual_a`) | `hoek_brown.py` | 1: la marca de rotura, que escribe el solver | La regla del Mohr-Coulomb (D5 y D5 bis) | spec 008, T13 |
 
 ## La tabla de materiales
 

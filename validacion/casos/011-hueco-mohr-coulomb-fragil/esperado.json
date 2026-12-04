@@ -18,20 +18,27 @@
      "condicion": "la solucion supone sigma_z intermedia en la zona plastica (Park y Kim, ec. 22; plane strain sigma_3 < sigma_2 < sigma_1). Se comprueba en los puntos marcados; si no se cumple en alguno, u_a pasa a informativa y es un hallazgo, como la zona de arista del caso 002 (spec 001, D8)"}
   ],
   "modelo": {
-    "analisis": "deformacion_plana",
-    "malla": {"generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus", "elemento": "T6",
-              "n_radial": null, "n_theta": null, "crecimiento": null},
+    "analisis": "axisimetria",
+    "geometria": "la franja a <= r <= b, 0 <= z <= h, de una fila de elementos, con h la longitud radial del primero; el eje del hueco es el eje de revolucion (x el radio, y el eje)",
+    "contorno": "v = 0 en todos los nudos (eps_z = 0, la deformacion plana del hueco); u = 0 en r = b",
+    "malla": {"generador": "tests/_brittle_hole.py: ogr_fem2d.engine.mesh_structured.rectangle sobre ogr_fem2d.engine.mesh_radial.graded_radii", "elemento": "T6",
+              "n_radial": 32, "crecimiento": 1.140175425099138,
+              "estudio": "familia anidada de 8, 16, 32 y 64 elementos con crecimiento 1.69^(1/2^k), 20 escalones: tensiones a 36.018 %, 8.803 %, 1.791 % y 0.515 % de q, y c entre las marcas en las cuatro (3.8566 a 3.8952 m con 32, c = 3.8503 m). La de 32 es la primera que cumple (changelog v0.0.21)"},
+    "enmienda": "2026-12-04, despues de medir y por decision de la propietaria: el modelo era el cuarto de anillo en deformacion plana (ogr_fem2d.engine.mesh_radial.quarter_annulus, T6, mallas de 8 x 4 a 64 x 32). Con el ninguna malla cumple (tensiones a 83, 85, 102 y 107 % de q) y el error no baja: hallazgo (changelog v0.0.18, T9). La caida instantanea no fija una solucion unica; la solucion cerrada supone la simetria axial, y en una malla de dos dimensiones los puntos de una corona comparten la fuerza circunferencial en serie, el primero que rompe descarga a los demas y se llega a otro equilibrio. El modelo pasa a ser el que impone la hipotesis de la solucion. Ni la tolerancia ni las comparaciones cambian",
     "fase": {"tolerancia": 1e-10, "iteraciones_max": 25, "escalones": 20, "particiones_max": 8,
              "busqueda_lineal": {"beta_ls": 0.8, "amp": 5.0, "eta_max": 25.0, "eta_min": 0.01, "busquedas": 6},
              "por_que": "los ajustes de los estudios del caso 008"}
   },
   "estudios": {
     "malla": {
-      "que": "familia anidada n_radial x n_theta = 8 x 4, 16 x 8, 32 x 16, 64 x 32, con crecimiento 1.69^(1/2^k) (k = 0, 1, 2, 3), como el caso 002",
+      "que": "familia anidada n_radial x n_theta = 8 x 4, 16 x 8, 32 x 16, 64 x 32, con crecimiento 1.69^(1/2^k) (k = 0, 1, 2, 3), como el caso 002; con la enmienda del modelo, las mismas n_radial y crecimientos en la franja",
       "criterio": "el error de las tensiones y de u_a tiene que bajar al refinar; la malla del caso es la primera que cumple las tres comparaciones. Si ninguna cumple, o el error no baja, es un hallazgo (la caida fragil es un ablandamiento instantaneo: spec 008, plan, «Anomalias») y no se afloja la tolerancia"},
     "escalones": {
       "que": "con la malla del caso, 20 y 40 escalones",
-      "criterio": "ninguno de criterio de la tolerancia: se anota cuanto cambia (spec 007, D4: los escalones del caso los fija el caso)"}
+      "criterio": "ninguno de criterio de la tolerancia: se anota cuanto cambia (spec 007, D4: los escalones del caso los fija el caso)",
+      "resultado": "1.791 % con 20 y 1.789 % con 40, con las mismas marcas (y las mismas con 3 y con 80: con la simetria axial impuesta no dependen de los escalones, spec 008, D5 bis)"}
   },
-  "notas": "Escrito antes de la primera medida (spec 008, T9): la malla esta a null y la rellena el estudio sin cambiar los criterios."
+  "u_a": {"estado": "informativa",
+          "por_que": "la condicion de su comparacion no se cumple: sigma_z solo es estrictamente intermedia en 16 de los 154 puntos marcados (los de r > 3.70 m); en el resto la tension esta en la arista sigma_z = sigma_theta, como en la zona de arista del caso 002. El motor da u(a) = 0.08896 m, un 8.5 % mas que los 0.08200 m de Park y Kim"},
+  "notas": "Escrito antes de la primera medida (spec 008, T9), con la malla a null. El estudio del modelo de entonces fue un hallazgo; con la enmienda del modelo (2026-12-04) la malla la fija el estudio de la franja, sin cambiar los criterios."
 }

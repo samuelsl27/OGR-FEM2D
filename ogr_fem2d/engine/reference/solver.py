@@ -118,6 +118,32 @@ The variants receive them only when a law of the model has any; a model
 with none is solved exactly as before. With the stresses, every point gives
 its mode of failure (laws.SHEAR, TENSION, RESIDUAL; spec 008, D11).
 
+The brittle drop (spec 008, D5 bis). The mark of a brittle law (laws.py,
+``brittle``) does not change inside the iterations of an increment: they
+solve a perfectly plastic problem, the marked points on their residual
+strength and the unmarked ones on their peak one. When the increment has
+converged, the unmarked points that end it yielding have reached their
+peak: they are marked, all of them together, and the SAME increment is
+solved again from its converged start, with the marks added; and so on
+until no unmarked point yields. Only then is the increment kept: every
+unmarked point is inside its peak surface and every marked one has been
+integrated with the residual law from the stress the increment started
+with, which is the drop. Why not inside the iterations (as D5 was first
+written): with an instantaneous drop the increment has many equilibrium
+states that the law admits (any set of broken points whose unbroken
+neighbours stay inside the peak surface), a point dropped in an iteration
+stays dropped (its own strain grows), and the state reached depended on the
+path of the iterations: in the brittle hole with axial symmetry imposed the
+front ended anywhere from 0.5 % to 5 % beyond the closed form, by the mesh
+and the number of steps (changelog v0.0.18, T9). With the marks frozen each
+solve has no softening, the marks only grow, and where breaking a point
+never unloads another (the rings of the hole, which carry the load side by
+side) the marks reached are the fewest the law admits, whatever the steps.
+It does not make a brittle problem well posed: where the points share a
+load in series (around a ring of a two-dimensional mesh) the first that
+break still shield the rest, and the result depends on the mesh (ibid.).
+``repeats`` in the result counts the solves repeated in the stage.
+
 Progress and cancelling (spec 007, D10): ``progress`` hears every iteration
 and ``should_stop`` is asked before every correction. Neither changes a
 number.
@@ -521,6 +547,9 @@ class StageResult:
     #: mode of failure of every point in the last step (D11)
     states: list[tuple[float, ...]] = field(default_factory=list)
     modes: list[int] = field(default_factory=list)
+    #: the increments solved again because unmarked points of a brittle law
+    #: had reached their peak (the module's notes, "The brittle drop")
+    repeats: int = 0
 
 
 def element_kind(model: Model):
@@ -894,6 +923,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     width = state_width(model.materials)
     states0 = (np.zeros((len(points), width)) if initial_states is None
                else np.array(initial_states, dtype=np.float64).reshape(len(points), width))
+    # the points whose law has a mark that this solver writes (D5 bis)
+    brittle = np.array([model.materials[p.element].brittle for p in points], dtype=bool)
 
     def update(start, states, du, number, iteration):
         """The variant's call of an iteration, with the state only when a
@@ -1053,13 +1084,26 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         pending = [min(automatic.first, 1.0)]
     else:
         pending = [i / steps for i in range(1, steps + 1)]
-    factor, number = 0.0, 0
+    factor, number, repeats = 0.0, 0, 0
     while pending:
         number += 1
         searched_before = searched[0]
         try:
-            du, stresses, step_plastic, step_states, step_modes, its, floor, extra = (
-                increment(number, converged, converged_states, factor, pending[0]))
+            start_states, its, extra, again = converged_states, 0, 0, 0
+            while True:
+                du, stresses, step_plastic, step_states, step_modes, pass_its, floor, pass_extra = (
+                    increment(number, converged, start_states, factor, pending[0]))
+                its, extra = its + pass_its, extra + pass_extra
+                # the brittle drop: the unmarked points that end the
+                # increment yielding have reached their peak; marked, and
+                # the increment solved again from its start
+                reached = (brittle & (step_states[:, 0] == 0.0) & (np.asarray(step_modes) != 0)
+                           if brittle.any() else brittle)
+                if not reached.any():
+                    break
+                start_states = np.array(start_states, dtype=np.float64)
+                start_states[reached, 0] = 1.0
+                again += 1
         except INCREMENT_FAILURES as err:
             tried = sum(1 for n, it, _r in history if n == number and it > 0)
             if cuts == max_cuts:
@@ -1086,6 +1130,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         converged, plastic = stresses, step_plastic
         converged_states, modes = step_states, step_modes
         displacement = displacement + du
+        repeats += again
 
     f_int = prepared.internal_forces(converged)
     reactions = {dof: float(f_int[dof] - f_end[dof]) for dof in sorted(constrained)}
@@ -1097,4 +1142,4 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                        else sum(1 for inc in increments if inc.status != CUT),
                        tolerance, cuts, reactions,
                        [tuple(float(x) for x in row) for row in converged_states],
-                       [int(m) for m in modes])
+                       [int(m) for m in modes], repeats)

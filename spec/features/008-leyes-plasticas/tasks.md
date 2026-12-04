@@ -99,7 +99,7 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   +2.074 %; las curvas, en el changelog v0.0.18. Decisión de la propietaria: los dos se miden con su
   malla **en el banco**, `validacion/banco.py`, no en la suite (el 010 tarda 45 minutos);
   `tests/test_bench_v0020.py`, 13 tests. Hallazgo de robustez con flujo asociado, a la spec 011.)
-- [ ] T9. **STR-30** (D5, D13), con Park y Kim (2006): la solución leída sobre la página, el caso
+- [x] T9. **STR-30** (D5, D13), con Park y Kim (2006): la solución leída sobre la página, el caso
   escrito antes de medir con parámetros que plastifiquen, el estudio de dominio y de malla, la ficha
   con su «Seguimiento» y la incoherencia encontrada.
 
@@ -111,6 +111,13 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   otro equilibrio, con puntos intactos dentro de la zona rota. **Pendiente de la decisión de la
   propietaria**: (a) el caso como franja en axisimetría; (b) las marcas congeladas dentro de las
   iteraciones, en el motor; (c) el aviso de que el frágil depende de la malla en un modelo general.)
+  (**Hecho el 2026-12-04, v0.0.21**, con el «adelante» de la propietaria a las tres: (a) el caso 011
+  es la franja en axisimetría, la de Sharan (2003, pág. 820), con 32 elementos: tensiones a 1.791 %
+  de q y c entre las marcas; u(a), informativa, como preveía el caso; `tests/test_case_011_v0021.py`.
+  (b) **D5 bis**: la ley lee la marca y el solver la escribe, fuera de las iteraciones, repitiendo el
+  incremento; referencia y Rust; `tests/test_brittle_drop_v0021.py`; 10 mutaciones, 10 cazadas.
+  (c) Los valores residuales salen junto al resultado diciendo que con ellos depende de la malla.
+  Lo que dicen las fuentes y el porqué, en el changelog v0.0.21.)
 - [ ] T10. **Cierre de la parte A**: el barrido de las reglas 7 y 12 sobre lo nuevo; el coste A/B;
   `CHANGELOG_v0.0.18.md`; la CI de la rama en verde en las tres plataformas; la fusión en `main`.
 
@@ -151,6 +158,14 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   pared desplaza el frente (2.2–2.4 m frente a 2.145 m incluso sin ablandamiento) y mg = mb_r da una
   dilatancia de hasta 80 en la pared; changelog v0.0.19. La ley no está en axisimetría (D12).
   **Pendiente de la decisión de la propietaria**, con la T9. La identidad de GHB, sin hacer.)
+  (2026-12-04, v0.0.21: **la ley de Hoek-Brown, en axisimetría**, referencia y Rust (un modelo de
+  usuario la sigue rechazando, D12). **La identidad de GHB, hecha**: el hueco con a = 0.55,
+  perfectamente plástico y frágil (a 0.60), frente a Carranza-Torres (2004), ecs. (20) y (23)–(25),
+  con la simetría axial impuesta: 1.3 % y 1.4 % de q con 32 elementos, 0.3 % y 0.4 % con 64;
+  `tests/test_hoek_brown_hole_v0021.py`; 3 mutaciones, 3 cazadas. **El caso 012, con la franja:**
+  19.3, 5.5, 1.37 y 2.03 % con 8 a 64 elementos; la de 32 cumple, pero el error no baja de 32 a 64, y
+  por el criterio del estudio sigue siendo un hallazgo, sin malla; con 128 y 256, 0.39 y 0.40 %.
+  **Queda una decisión de la propietaria**: ampliar la familia del estudio y fijar la malla de 128.)
 - [ ] T16. **Cierre de la parte B**: reglas 7 y 12; el coste A/B (que las leyes nuevas no hagan más
   lento el MC); `CHANGELOG_v0.0.19.md`; la CI de la rama; la fusión.
 

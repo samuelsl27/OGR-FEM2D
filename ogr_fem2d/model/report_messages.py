@@ -182,8 +182,8 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.tension.why", "Clausen (2007), Eq. (5.25), sigma_1 <= sigma_t (spec 008, D3)"),
     _spec("fem.deciding.residual", "material {material}: residual values"),
     _spec("fem.deciding.residual.why",
-          "the brittle drop on the first yield of the peak surface, by shear or by tension "
-          "(spec 008, D5)"),
+          "the brittle drop when a point reaches its peak surface, by shear or by tension: "
+          "with it the result depends on the mesh (spec 008, D5 and D5 bis)"),
     _spec("fem.deciding.dilatancy", "material {material}: dilatancy"),
     _spec("fem.deciding.dilatancy.why",
           "below the associated flow: the result can depend on the steps and on the mesh "

@@ -314,10 +314,19 @@ fn principal_derivatives(m: &HoekBrown, region: HbRegion, trial: [f64; 3], y: [f
 
 /// Predictor, return, assembly and tangent on (xx, yy, xy) (the
 /// reference's update).
-pub fn update(m: &HoekBrown, stress: [f64; 4], strain: [f64; 3])
-              -> Result<([f64; 4], HbRegion, [[f64; 3]; 3]), ReturnMappingError> {
-    let d = crate::elastic::stress_increment(m.young, m.poisson, strain);
-    let t = [stress[0] + d[0], stress[1] + d[1], stress[2] + d[2], stress[3] + d[3]];
+/// What the return of a trial stress gives, for the two assemblies: the
+/// stress, the region, C = P De on the axes (hi, lo, third) with the third
+/// the out-of-plane direction (zz in plane strain, the hoop in axisymmetry),
+/// the shear term and the angle of the in-plane principal axes.
+struct Returned {
+    stress: [f64; 4],
+    region: HbRegion,
+    c: [[f64; 3]; 3],
+    shear: f64,
+    theta: f64,
+}
+
+fn returned_from(m: &HoekBrown, t: [f64; 4]) -> Result<Returned, ReturnMappingError> {
     let (p_hi, p_lo, theta) = principal_in_plane(t[0], t[1], t[3]);
     let named = [p_hi, p_lo, t[2]];
     let mut order = [0usize, 1, 2];
@@ -327,6 +336,7 @@ pub fn update(m: &HoekBrown, stress: [f64; 4], strain: [f64; 3])
     let p = principal_derivatives(m, region, trial, y);
     let h = order.iter().position(|&n| n == 0).unwrap();
     let l = order.iter().position(|&n| n == 1).unwrap();
+    let z = order.iter().position(|&n| n == 2).unwrap();
     let (g, k) = (m.g(), m.k());
     let lam = k - 2.0 * g / 3.0;
     let c = |i: usize, j: usize| -> f64 {
@@ -338,10 +348,38 @@ pub fn update(m: &HoekBrown, stress: [f64; 4], strain: [f64; 3])
     } else {
         g * (p[h][h] - p[h][l])
     };
+    let axes = [h, l, z];
+    let mut cm = [[0.0; 3]; 3];
+    for i in 0..3 {
+        for j in 0..3 {
+            cm[i][j] = c(axes[i], axes[j]);
+        }
+    }
+    if region == HbRegion::Elastic {
+        return Ok(Returned { stress: t, region, c: cm, shear, theta });
+    }
     let (cs, sn) = (theta.cos(), theta.sin());
+    let mut new = [0.0; 3];
+    for (kk_, &n) in order.iter().enumerate() {
+        new[n] = returned[kk_];
+    }
+    let (hi, lo) = (new[0], new[1]);
+    Ok(Returned { stress: [hi * cs * cs + lo * sn * sn, hi * sn * sn + lo * cs * cs, new[2],
+                           (hi - lo) * sn * cs],
+                  region, c: cm, shear, theta })
+}
+
+/// Plane strain: (stress, region, d sigma / d eps on (xx, yy, xy)); the
+/// out-of-plane strain is zero and only its column is dropped.
+pub fn update(m: &HoekBrown, stress: [f64; 4], strain: [f64; 3])
+              -> Result<([f64; 4], HbRegion, [[f64; 3]; 3]), ReturnMappingError> {
+    let d = crate::elastic::stress_increment(m.young, m.poisson, strain);
+    let t = [stress[0] + d[0], stress[1] + d[1], stress[2] + d[2], stress[3] + d[3]];
+    let r = returned_from(m, t)?;
+    let (cs, sn) = (r.theta.cos(), r.theta.sin());
     let a = [[cs * cs, sn * sn, -2.0 * sn * cs], [sn * sn, cs * cs, 2.0 * sn * cs],
              [sn * cs, -sn * cs, cs * cs - sn * sn]];
-    let cp = [[c(h, h), c(h, l), 0.0], [c(l, h), c(l, l), 0.0], [0.0, 0.0, shear]];
+    let cp = [[r.c[0][0], r.c[0][1], 0.0], [r.c[1][0], r.c[1][1], 0.0], [0.0, 0.0, r.shear]];
     let mut ac = [[0.0; 3]; 3];
     let mut tangent = [[0.0; 3]; 3];
     for i in 0..3 {
@@ -354,14 +392,35 @@ pub fn update(m: &HoekBrown, stress: [f64; 4], strain: [f64; 3])
             tangent[i][j] = (0..3).map(|q| ac[i][q] * a[j][q]).sum();
         }
     }
-    if region == HbRegion::Elastic {
-        return Ok((t, region, tangent));
+    Ok((r.stress, r.region, tangent))
+}
+
+/// Axisymmetry (spec 008, D12 as amended with case 012): the stress is
+/// (sigma_r, sigma_z, sigma_theta, tau_rz) and the strain (eps_r, eps_z,
+/// eps_theta, gamma_rz); the hoop direction is the third principal one, as
+/// zz in plane strain, and its strain is a variable: C keeps its row and
+/// column and the tangent is 4 x 4 (the assembly of the Mohr-Coulomb law).
+pub fn update_axisymmetric(m: &HoekBrown, stress: [f64; 4], strain: [f64; 4])
+                           -> Result<([f64; 4], HbRegion, [[f64; 4]; 4]), ReturnMappingError> {
+    let d = crate::elastic::axisymmetric_stress_increment(m.young, m.poisson, strain);
+    let t = [stress[0] + d[0], stress[1] + d[1], stress[2] + d[2], stress[3] + d[3]];
+    let r = returned_from(m, t)?;
+    let (cs, sn) = (r.theta.cos(), r.theta.sin());
+    let a = [[cs * cs, sn * sn, 0.0, -2.0 * sn * cs], [sn * sn, cs * cs, 0.0, 2.0 * sn * cs],
+             [0.0, 0.0, 1.0, 0.0], [sn * cs, -sn * cs, 0.0, cs * cs - sn * sn]];
+    let cp = [[r.c[0][0], r.c[0][1], r.c[0][2], 0.0], [r.c[1][0], r.c[1][1], r.c[1][2], 0.0],
+              [r.c[2][0], r.c[2][1], r.c[2][2], 0.0], [0.0, 0.0, 0.0, r.shear]];
+    let mut ac = [[0.0; 4]; 4];
+    let mut tangent = [[0.0; 4]; 4];
+    for i in 0..4 {
+        for j in 0..4 {
+            ac[i][j] = (0..4).map(|q| a[i][q] * cp[q][j]).sum();
+        }
     }
-    let mut new = [0.0; 3];
-    for (kk_, &n) in order.iter().enumerate() {
-        new[n] = returned[kk_];
+    for i in 0..4 {
+        for j in 0..4 {
+            tangent[i][j] = (0..4).map(|q| ac[i][q] * a[j][q]).sum();
+        }
     }
-    let (hi, lo) = (new[0], new[1]);
-    Ok(([hi * cs * cs + lo * sn * sn, hi * sn * sn + lo * cs * cs, new[2], (hi - lo) * sn * cs],
-        region, tangent))
+    Ok((r.stress, r.region, tangent))
 }
