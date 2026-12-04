@@ -107,23 +107,30 @@ componente de `spec/constitution/guia-de-interfaz.md`.
 
 ## Parte B — v0.0.19: Drucker-Prager y Hoek-Brown generalizado (rama `dev/…`)
 
-- [ ] T11. **v0.0.19**, Drucker-Prager en la referencia (D7): dSN §6.4.4 y §8.3 leídos sobre la
+- [x] T11. **v0.0.19**, Drucker-Prager en la referencia (D7): dSN §6.4.4 y §8.3 leídos sobre la
   página (con las erratas de p. 327, Box 8.10 y p. 349); los tres ajustes; SUDP y CTDP.
 
   *Hecho cuando:* superficie lisa y vértice contra sus ecuaciones; cada ajuste contra (6.122)–(6.124);
   DP ajustado = MC en su meridiano; la tangente frente a la derivada numérica; ψ > φ rechazado.
+  (Hecho el 2026-12-04: `engine/reference/drucker_prager.py`; las erratas de p. 327 y p. 349 en el
+  changelog; `tests/test_drucker_prager_v0019.py`, 9 tests.)
 - [ ] T12. **Drucker-Prager en Rust**, y la variante DP del caso 009.
 
   *Hecho cuando:* Rust igual a la referencia; la zapata con el ajuste en deformación plana dentro de
   la tolerancia del caso; los tres ajustes dan tres cargas distintas (regla 7).
-- [ ] T13. **GHB en la referencia** (D8): Clausen cap. 6 y apéndice E sobre la página; superficie,
+  (Rust hecho el 2026-12-04, igual bit a bit punto a punto y en un anillo; la variante del caso 009,
+  después de la T8.)
+- [x] T13. **GHB en la referencia** (D8): Clausen cap. 6 y apéndice E sobre la página; superficie,
   arista, vértice, potencial (6.13), residual.
 
   *Hecho cuando:* cada retorno contra sus ecuaciones con a = 0.5 y a ≠ 0.5, y con s = 0; el vértice
   en σt = s σci/mb; la tangente; GHB con a = 0.5 frente al clásico; mg > mb rechazado.
-- [ ] T14. **GHB en Rust.**
+  (Hecho el 2026-12-04: `engine/reference/hoek_brown.py`; `tests/test_hoek_brown_v0019.py`, 10 tests.)
+- [x] T14. **GHB en Rust.**
 
   *Hecho cuando:* Rust igual a la referencia en un punto y en un anillo grueso.
+  (Hecho el 2026-12-04: `rust/src/hoek_brown.rs`, a 7e-15 de la referencia punto a punto; el
+  anillo grueso, con y sin caída a residual, a 1e-10.)
 - [ ] T15. **STR-03** (D13), con Hoek y Brown (1980), ecs. (93)–(109), y Park y Kim (2006): como la
   T9; y la identidad de GHB con a ≥ 0.5 en un anillo, con Carranza-Torres (2004).
 - [ ] T16. **Cierre de la parte B**: reglas 7 y 12; el coste A/B (que las leyes nuevas no hagan más

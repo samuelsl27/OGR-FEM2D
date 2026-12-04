@@ -183,6 +183,8 @@ from scipy.sparse.linalg import splu
 from .. import interface
 from . import element_t3 as t3
 from . import element_t6 as t6
+from . import drucker_prager as dp
+from . import hoek_brown as hb
 from . import mohr_coulomb as mc
 from . import triangle
 from .laws import SHEAR, state_width
@@ -748,7 +750,7 @@ def geometry(model: Model, points: list[IntegrationPoint]) -> interface.Geometry
 
 
 #: The law of each kind of the material table (interface.py).
-LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb)}
+LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb, dp.DruckerPrager, hb.HoekBrown)}
 
 
 def _material_of(row):

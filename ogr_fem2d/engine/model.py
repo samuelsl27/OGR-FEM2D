@@ -36,7 +36,9 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from .reference.drucker_prager import FITS, DruckerPrager
 from .reference.elastic import Elastic
+from .reference.hoek_brown import HoekBrown
 from .reference.mohr_coulomb import MohrCoulomb
 from .reference.solver import Automatic, LineSearch, factor_problems
 from .reference.quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
@@ -62,7 +64,7 @@ Stress = tuple[float, float, float, float]
 class Material:
     """A material: its constitutive law and its unit weight (force per unit
     volume, along -y; 0 for no self weight)."""
-    law: Elastic | MohrCoulomb
+    law: Elastic | MohrCoulomb | DruckerPrager | HoekBrown
     unit_weight: float = 0.0
 
 
@@ -275,7 +277,7 @@ def _model_problems(m: EngineModel) -> list[Problem]:
     for k, mat in enumerate(m.materials):
         law = mat.law
         where = f"material {k}"
-        if not isinstance(law, (Elastic, MohrCoulomb)):
+        if not isinstance(law, (Elastic, MohrCoulomb, DruckerPrager, HoekBrown)):
             add("material", where, f"unknown law {type(law).__name__}")
             continue
         if not (_finite(law.young, law.poisson, mat.unit_weight) and law.young > 0.0
@@ -299,6 +301,14 @@ def _model_problems(m: EngineModel) -> list[Problem]:
                 add("plasticity_not_validated", where,
                     "Mohr-Coulomb is validated only with six-node triangles, in plane "
                     "strain and in axisymmetry (spec 002, D6; spec 008, D12)")
+        if isinstance(law, (DruckerPrager, HoekBrown)):
+            for why in (drucker_prager_problems(law) if isinstance(law, DruckerPrager)
+                        else hoek_brown_problems(law)):
+                add("material", where, why)
+            if (m.nodes_per_element, m.analysis) != (6, PLANE_STRAIN):
+                add("plasticity_not_validated", where,
+                    f"{type(law).__name__} is validated only with six-node triangles in "
+                    "plane strain (spec 008, D12)")
 
     if m.initial_stresses is not None:
         if len(m.initial_stresses) != m.n_points:
@@ -418,6 +428,43 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
                 f"side {q.side!r} is not 0, 1 or 2")
         if not (len(q.start) == 2 and len(q.end) == 2 and _finite(*q.start, *q.end)):
             add("finite", f"edge load on element {q.element}", "traction not two finite numbers")
+    return out
+
+
+def drucker_prager_problems(law: DruckerPrager) -> list[str]:
+    """Why a Drucker-Prager is not valid (spec 008, RF-7, D7): c >= 0,
+    0 <= psi <= phi < 90 degrees, a known match."""
+    out = []
+    if not (_finite(law.cohesion, law.phi, law.psi) and law.cohesion >= 0.0
+            and 0.0 <= law.psi <= law.phi < 0.5 * math.pi):
+        out.append("Drucker-Prager needs c >= 0 and 0 <= psi <= phi < 90 degrees")
+    if law.fit not in FITS:
+        out.append(f"the match {law.fit!r} is not one of {FITS}")
+    return out
+
+
+def hoek_brown_problems(law: HoekBrown) -> list[str]:
+    """Why a generalized Hoek-Brown is not valid (spec 008, RF-7, D8):
+    sigma_ci > 0, m_b > 0, 0 <= s <= 1, 0.5 <= a < 1 (Hoek, Carranza-Torres
+    and Corkum 2002: a from 1/2 for GSI = 100 up), 0 <= m_g <= m_b; the
+    residual values, all three or none, not above the peak, m_g <= m_b_r.
+    Nothing is corrected."""
+    out = []
+    if not (_finite(law.sigma_ci, law.mb, law.s, law.a, law.mg) and law.sigma_ci > 0.0
+            and law.mb > 0.0 and 0.0 <= law.s <= 1.0 and 0.5 <= law.a < 1.0):
+        return ["Hoek-Brown needs sigma_ci > 0, m_b > 0, 0 <= s <= 1 and 0.5 <= a < 1"]
+    if not 0.0 <= law.mg <= law.mb:
+        out.append("the dilatancy parameter needs 0 <= m_g <= m_b (D8)")
+    res = (law.residual_mb, law.residual_s, law.residual_a)
+    if any(x is not None for x in res):
+        if any(x is None for x in res):
+            out.append("the residual values need m_b_r, s_r and a_r together")
+        elif not (_finite(*res) and 0.0 < res[0] <= law.mb and 0.0 <= res[1] <= law.s
+                  and 0.5 <= res[2] < 1.0):
+            out.append("the residual values need 0 < m_b_r <= m_b, 0 <= s_r <= s and "
+                       "0.5 <= a_r < 1 (not above the peak)")
+        elif law.mg > res[0]:
+            out.append("the dilatancy parameter is above the residual m_b (m_g <= m_b_r, D6)")
     return out
 
 

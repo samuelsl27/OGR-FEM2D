@@ -27,7 +27,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `analysis` | `"plane_strain"` (deformación plana) o `"axisymmetric"` |
 | `nodes` | coordenadas (x, y) de cada nudo; el índice de la lista es el número del nudo |
 | `elements` | nudos de cada elemento: **todos** de 3 nudos o **todos** de 6 (un tipo por modelo) |
-| `materials` | `Material(law, unit_weight)`: la ley (`Elastic` o `MohrCoulomb`, con el contrato de `docs/motor/leyes.md`) y el peso específico (0 = sin peso propio) |
+| `materials` | `Material(law, unit_weight)`: la ley (`Elastic`, `MohrCoulomb`, `DruckerPrager` o `HoekBrown`, con el contrato de `docs/motor/leyes.md`) y el peso específico (0 = sin peso propio) |
 | `element_material` | índice del material de cada elemento |
 | `stages` | la secuencia de fases (al menos una) |
 | `initial_stresses` | un tensor por punto de integración, elemento a elemento y en el orden de la regla del elemento; `None` es cero. Los campos constante y gravitatorio se calculan fuera del motor, con `initial_stress.constant_field` y `initial_stress.gravitational_field`, que reciben compresión positiva (spec 002, D3 y su enmienda) |
@@ -69,8 +69,8 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `repeated_node` | un elemento que repite un nudo | — |
 | `degenerate_element` | esquinas con área nula o en sentido horario (área por debajo de 10⁻¹⁰ veces el cuadrado del lado mayor) | el jacobiano sería nulo o negativo. La posición de los nudos intermedios del T6 la comprueba el elemento (det J > 0 en cada punto) |
 | `element_material` | un índice de material que no existe, o un número de índices distinto del de elementos | — |
-| `material` | E ≤ 0, ν fuera de (−1, 0.5), peso negativo; en Mohr-Coulomb, c < 0 o fuera de 0 ≤ ψ ≤ φ < 90°; un corte a tracción fuera de 0 ≤ σt < c cot φ; unos valores residuales incompletos, por encima del pico, con ψ > φ_r o con un σt_r sin corte o fuera de su rango | los límites de la ley (de Souza Neto et al. 2008, §8.2; spec 008, D3, D5, D6, RF-7) |
-| `plasticity_not_validated` | Mohr-Coulomb con T3 | no está validado (spec 002, D6; desde la spec 008, D12, sí en axisimetría con T6) |
+| `material` | E ≤ 0, ν fuera de (−1, 0.5), peso negativo; en Mohr-Coulomb, c < 0 o fuera de 0 ≤ ψ ≤ φ < 90°; un corte a tracción fuera de 0 ≤ σt < c cot φ; unos valores residuales incompletos, por encima del pico, con ψ > φ_r o con un σt_r sin corte o fuera de su rango; en Drucker-Prager, c < 0, fuera de 0 ≤ ψ ≤ φ < 90° o un ajuste desconocido; en Hoek-Brown, σci ≤ 0, mb ≤ 0, s fuera de [0, 1], a fuera de [0.5, 1), mg fuera de [0, mb], o unos residuales incompletos, por encima del pico o con mg > mb_r | los límites de la ley (de Souza Neto et al. 2008, §6.4.4 y §8.2; Clausen 2007, cap. 6; Hoek, Carranza-Torres y Corkum 2002; spec 008, D3, D5–D8, RF-7) |
+| `plasticity_not_validated` | Mohr-Coulomb con T3; Drucker-Prager o Hoek-Brown con T3 o en axisimetría | no está validado (spec 002, D6; desde la spec 008, D12, el Mohr-Coulomb sí en axisimetría con T6) |
 | `initial_stresses` | un número de tensiones distinto del de puntos de integración, o una que no son cuatro números finitos | — |
 | `no_stage` | ninguna fase | — |
 | `active` | un número de indicadores distinto del de elementos | — |

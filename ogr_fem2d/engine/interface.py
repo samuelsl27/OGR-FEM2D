@@ -56,11 +56,11 @@ import numpy as np
 #: The material table (spec 008, D2): one row of fixed width per point, the
 #: kind of law, E, nu, and then the law's own parameters in its order
 #: (``table_row`` of the law; docs/motor/leyes.md), the rest at 0. Kinds:
-#: 0 elastic; 1 Mohr-Coulomb (cohesion, phi, psi in radians).
+#: 0 elastic; 1 Mohr-Coulomb; 2 Drucker-Prager; 3 Hoek-Brown.
 MATERIAL_WIDTH = 16
 MATERIAL_COLUMNS = ("kind", "young", "poisson") + tuple(
     f"p{k}" for k in range(3, MATERIAL_WIDTH))
-ELASTIC, MOHR_COULOMB = 0, 1
+ELASTIC, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN = 0, 1, 2, 3
 
 
 @dataclass(frozen=True)

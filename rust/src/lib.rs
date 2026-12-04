@@ -42,7 +42,9 @@
 //!
 //! One thread (spec 001, "Fuera de alcance").
 
+mod drucker_prager;
 mod elastic;
+mod hoek_brown;
 mod mohr_coulomb;
 mod triangle;
 
@@ -53,8 +55,10 @@ use pyo3::prelude::*;
 
 use mohr_coulomb::{MohrCoulomb, Region};
 
-/// Kind of a row of the material table (interface.MATERIAL_COLUMNS).
+/// Kinds of a row of the material table (interface.MATERIAL_COLUMNS).
 const ELASTIC: f64 = 0.0;
+const DRUCKER_PRAGER: f64 = 2.0;
+const HOEK_BROWN: f64 = 3.0;
 /// Columns of the material table (interface.MATERIAL_WIDTH).
 const WIDTH: usize = 16;
 /// The bits of the mode of failure (laws.py).
@@ -104,6 +108,52 @@ fn integrate_point(row: &[f64], start: [f64; 4], strain: &[f64], state: &mut [f6
         let d = elastic::stress_increment(young, poisson, strain);
         let stress = [start[0] + d[0], start[1] + d[1], start[2] + d[2], start[3] + d[3]];
         return Ok((stress, 0, padded(elastic::plane_strain_matrix(young, poisson))));
+    }
+    if row[0] == DRUCKER_PRAGER {
+        // plane strain only (spec 008, D12): the engine refuses it in
+        // axisymmetry before it gets here
+        if strain.len() != 3 {
+            return Err(());
+        }
+        let m = drucker_prager::DruckerPrager { young, poisson, cohesion: row[3], phi: row[4],
+                                                psi: row[5], fit: row[6] as u8 };
+        let (s, region, d) = drucker_prager::update(&m, start, [strain[0], strain[1], strain[2]])
+            .map_err(|_| ())?;
+        return Ok((s, if region == drucker_prager::DpRegion::Elastic { 0 } else { SHEAR }, padded(d)));
+    }
+    if row[0] == HOEK_BROWN {
+        if strain.len() != 3 {
+            return Err(());
+        }
+        let strain = [strain[0], strain[1], strain[2]];
+        let peak = hoek_brown::HoekBrown { young, poisson, sigma_ci: row[3], mb: row[4], s: row[5],
+                                           a: row[6], mg: row[7] };
+        let mode = |r: hoek_brown::HbRegion| match r {
+            hoek_brown::HbRegion::Elastic => 0,
+            hoek_brown::HbRegion::Apex => TENSION,
+            _ => SHEAR,
+        };
+        if row[8] == 0.0 {
+            let (s, r, d) = hoek_brown::update(&peak, start, strain).map_err(|_| ())?;
+            return Ok((s, mode(r), padded(d)));
+        }
+        // the brittle drop (spec 008, D5), as the Mohr-Coulomb one
+        let marked = !state.is_empty() && state[0] != 0.0;
+        if !marked {
+            let (s, r, d) = hoek_brown::update(&peak, start, strain).map_err(|_| ())?;
+            if r == hoek_brown::HbRegion::Elastic {
+                if !state.is_empty() {
+                    state[0] = 0.0;
+                }
+                return Ok((s, 0, padded(d)));
+            }
+        }
+        let residual = hoek_brown::HoekBrown { mb: row[9], s: row[10], a: row[11], ..peak };
+        let (s, r, d) = hoek_brown::update(&residual, start, strain).map_err(|_| ())?;
+        if !state.is_empty() {
+            state[0] = 1.0;
+        }
+        return Ok((s, mode(r) | RESIDUAL, padded(d)));
     }
     let law = |m: &MohrCoulomb| -> Result<([f64; 4], Region, [[f64; 4]; 4]), ()> {
         if strain.len() == 4 {

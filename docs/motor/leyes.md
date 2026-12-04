@@ -55,6 +55,9 @@ estado para una ley que lo guarda se rechaza por su nombre.
 | — en axisimetría | `mohr_coulomb.py` | 0 | de Souza Neto et al. (2008), SUMC (p. 311, líneas 57–65) | spec 008, T4 |
 | — con corte a tracción (`tension`) | `mohr_coulomb.py` | 0 | Clausen (2007), §5.5, ecs. (5.25)–(5.29), tabla 5.4 | spec 008, T5 |
 | — frágil, con residual (`residual_cohesion`, `residual_phi`, `residual_tension`) | `mohr_coulomb.py` | 1: la marca de rotura | Sin fuente del algoritmo (D5); lo valida el hueco frágil de Park y Kim (2006) | spec 008, T6 |
+| Drucker-Prager perfecto, deformación plana, con tres ajustes a Mohr-Coulomb (`fit`) | `drucker_prager.py` | 0 | de Souza Neto et al. (2008), ecs. (6.121)–(6.124), (6.162)–(6.165), §8.3 y SUDP | spec 008, T11 |
+| Hoek-Brown generalizado, deformación plana, con potencial (`mg`) | `hoek_brown.py` | 0 | Clausen (2007), cap. 6 | spec 008, T13 |
+| — frágil, con residual (`residual_mb`, `residual_s`, `residual_a`) | `hoek_brown.py` | 1: la marca de rotura | La regla del Mohr-Coulomb (D5) | spec 008, T13 |
 
 ## La tabla de materiales
 
@@ -64,6 +67,8 @@ estado para una ley que lo guarda se rechaza por su nombre.
 |---|---|---|
 | 0 | Elástica | — |
 | 1 | Mohr-Coulomb | c, φ, ψ, si hay corte, σt, si hay residual, c_r, φ_r, σt_r |
+| 2 | Drucker-Prager | c, φ, ψ, el ajuste (0 deformación plana, 1 exterior, 2 interior) |
+| 3 | Hoek-Brown | σci, mb, s, a, mg, si hay residual, mb_r, s_r, a_r |
 
 ## Cómo se añade una ley
 
