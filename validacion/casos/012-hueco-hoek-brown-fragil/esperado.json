@@ -1,0 +1,42 @@
+{
+  "id": "012-hueco-hoek-brown-fragil",
+  "ficha": "VER-STR-03",
+  "fuente": "Hoek y Brown (1980), Underground Excavations in Rock, ecs. (92)-(106), PDF 127-128 (la zona rota alrededor del tunel, a partir de Ladanyi); las mismas, en la notacion de Park y Kim (2006), Int. J. Rock Mech. Min. Sci. 43, 616-622, ecs. (3)-(4) y (7)-(12); el anillo finito con u(b) = 0, nuestro, como spec 001 (comprobaciones/hueco_fragil.py, finite)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.02,
+  "datos": {"E": 10000.0, "nu": 0.25, "q": 30.0, "p_i": 0.0, "a": 1.0, "b": 20.0,
+            "sigma_ci": 100.0,
+            "pico": {"mb": 2.515, "s": 0.003865, "a": 0.5},
+            "residual": {"mb": 0.5, "s": 1e-5, "a": 0.5},
+            "mg": 0.5,
+            "unidad": "MPa y m",
+            "por_que_b": "la ficha pone el contorno a 5 m con elementos infinitos, que el programa no tiene; b/a = 20, como el caso 011, y la solucion es la del anillo finito, que no depende de esa eleccion",
+            "por_que_s_r": "la tabla de la ficha dice 1e10^-5; se lee 1e-5, con lo que salen los valores de control de la ficha (c = 2.17 m, sigma_r(c) = 7.73 MPa en el medio infinito)",
+            "por_que_mg": "las tensiones y el radio plastico no dependen del flujo; mg = mb_r, asociado en la zona residual, como el caso 011 (que no dependa de la robustez del flujo no asociado, spec 007, RF-8)"},
+  "valor_esperado": {"c": 2.145285052542395, "sigma_r_c": 7.523678065836528,
+                     "sigma_theta_c_elastico": 51.4651736429562, "sigma_theta_c_plastico": 26.921716711279622,
+                     "c_infinito": 2.1683423708460823,
+                     "unidad": "m y MPa, compresion positiva"},
+  "comparaciones": [
+    {"magnitud": "tensiones", "como": "sigma_r y sigma_theta en todos los puntos de integracion con |r - c| mayor que la longitud radial de su elemento, frente a la solucion en su r: el mayor error, relativo a q", "tolerancia_relativa": 0.02},
+    {"magnitud": "c", "como": "el radio del punto de integracion marcado (residual) mas alejado y el del no marcado mas cercano al hueco encierran c, con la longitud radial del elemento que contiene c como tolerancia (como el caso 011)", "tolerancia": {"tipo": "tamano_de_elemento", "valor": 1}}
+  ],
+  "no_se_compara": "el desplazamiento: la ficha no lo compara, y el de Park y Kim supone un flujo de Mohr-Coulomb (beta constante, su ec. 22) que no es el potencial de esta ley (Clausen 2007, ec. 6.13)",
+  "modelo": {
+    "analisis": "deformacion_plana",
+    "malla": {"generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus", "elemento": "T6",
+              "n_radial": null, "n_theta": null, "crecimiento": null},
+    "fase": {"tolerancia": 1e-10, "iteraciones_max": 25, "escalones": 20, "particiones_max": 8,
+             "busqueda_lineal": {"beta_ls": 0.8, "amp": 5.0, "eta_max": 25.0, "eta_min": 0.01, "busquedas": 6},
+             "por_que": "los del caso 011"}
+  },
+  "estudios": {
+    "malla": {
+      "que": "familia anidada n_radial x n_theta = 8 x 4, 16 x 8, 32 x 16, 64 x 32, con crecimiento 1.69^(1/2^k) (k = 0, 1, 2, 3), como el caso 011",
+      "criterio": "el error de las tensiones tiene que bajar al refinar; la malla del caso es la primera que cumple las dos comparaciones. Si ninguna cumple, o el error no baja, es un hallazgo y no se afloja la tolerancia"},
+    "escalones": {
+      "que": "con la malla del caso, 20 y 40 escalones",
+      "criterio": "ninguno de criterio de la tolerancia: se anota cuanto cambia"}
+  },
+  "notas": "Escrito antes de la primera medida (spec 008, T15): la malla esta a null y la rellena el estudio sin cambiar los criterios."
+}

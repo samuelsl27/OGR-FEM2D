@@ -62,6 +62,8 @@ PENDING: dict[str, str] = {
                                "study (spec 008, T8)",
     "011-hueco-mohr-coulomb-fragil": "written before measuring; its mesh is fixed by its study "
                                      "(spec 008, T9)",
+    "012-hueco-hoek-brown-fragil": "written before measuring; its mesh is fixed by its study "
+                                   "(spec 008, T15)",
 }
 
 
