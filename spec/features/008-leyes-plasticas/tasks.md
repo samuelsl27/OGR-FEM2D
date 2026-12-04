@@ -111,6 +111,10 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   otro equilibrio, con puntos intactos dentro de la zona rota. **Pendiente de la decisión de la
   propietaria**: (a) el caso como franja en axisimetría; (b) las marcas congeladas dentro de las
   iteraciones, en el motor; (c) el aviso de que el frágil depende de la malla en un modelo general.)
+  (2026-12-04, v0.0.24, **la malla del caso 011 pasa a 128 elementos** por decisión de la
+  propietaria, como la del 012: la de 32 cumplía por dónde caen sus bordes (1.07 a 6.13 % con otros
+  crecimientos; con 128, 0.08 a 1.55 %). Con ella, tensiones a 0.516 % de q y el mismo frente con 1 a
+  160 escalones; `tests/test_case_011_v0021.py`, 9 tests.)
   (**Hecho el 2026-12-04, v0.0.21**, con el «adelante» de la propietaria a las tres: (a) el caso 011
   es la franja en axisimetría, la de Sharan (2003, pág. 820), con 32 elementos: tensiones a 1.791 %
   de q y c entre las marcas; u(a), informativa, como preveía el caso; `tests/test_case_011_v0021.py`.
@@ -137,6 +141,7 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   el 010 a +2.074 %, `comprobaciones/estudios_2026-12-04/banco_v0022_2026-12-04.txt`). El barrido de
   las reglas 7 y 12, en el changelog v0.0.22. **Queda dicho que el requisito del coste se cumple a
   medias**, a la espera de lo que decida la propietaria.)
+  (2026-12-04: **la propietaria acepta el coste como queda** («Coste ok»), anotado en el requisito.)
 
 ## Parte B — v0.0.19: Drucker-Prager y Hoek-Brown generalizado (rama `dev/…`)
 

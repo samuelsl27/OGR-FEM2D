@@ -5,7 +5,8 @@ v0.0.21 (spec 008, T9; D5 bis, D13) — case 011, the circular hole in an
 elastic-brittle-plastic Mohr-Coulomb medium (ficha VER-STR-30), against the
 closed form of Park and Kim (2006) on the finite ring, with the model its
 esperado.json fixes: the strip in axisymmetry that imposes the axial
-symmetry the closed form supposes (tests/_brittle_hole.py).
+symmetry the closed form supposes (tests/_brittle_hole.py). Since v0.0.24
+on the mesh of 128 elements the owner fixed, as that of case 012.
 
 Invariants protected:
 
@@ -21,9 +22,16 @@ Invariants protected:
 * **the case passes**: sigma_r and sigma_theta at every integration point
   farther from c than the radial length of its element within the 2 % of
   the case, relative to q; the marks bracket c within one element;
-* **the mesh study**: on the family of the case (8, 16, 32 and 64 elements)
-  the error of the stresses goes down with every refinement, and the mesh
-  of the case is the first inside the tolerance;
+* **the mesh study, as the case tells it** (amended in v0.0.24): on the
+  family of 8 to 256 elements the marks bracket c in every mesh and the
+  error of the stresses goes down to 64 elements, the first inside the
+  tolerance being that of 32; from 64 on it stays where the front leaves
+  it. The mesh of the case is that of 128, which the owner fixed: the front
+  of the model is an edge of the mesh's cells, so the error depends on
+  where the edges fall, and with the edges moved (other gradings with the
+  same number of elements) the mesh of 128 stays inside the tolerance and
+  those of 32 and of 64 do not (tests/test_case_012_v0022.py, the same for
+  case 012; comprobaciones/barrido_hueco_franja.py);
 * **u(a) is informative, for the reason the case gives**: the closed-form
   displacement supposes sigma_z strictly between the in-plane pair in the
   plastic zone, and here most marked points are on the edge sigma_z =
@@ -93,7 +101,7 @@ class TestTheModelIsTheCase:
         d, m = case.data, case.case["modelo"]
         assert m["analisis"] == "axisimetria"
         n_radial, growth = case.mesh()
-        assert (n_radial, growth) == (32, 1.69 ** 0.25)
+        assert (n_radial, growth) == (128, 1.69 ** 0.0625)
         radii, mesh, model = bh.model(case.law, d["a"], d["b"], n_radial, growth)
         assert model.analysis == AXISYMMETRIC
         assert radii[0] == d["a"] and radii[-1] == d["b"] and len(radii) == n_radial + 1
@@ -121,13 +129,39 @@ class TestTheCase:
         case = bh.Case("011")
         tolerance = _tolerance(case, "tensiones")
         errors = []
-        for k, n_radial in enumerate((8, 16, 32, 64)):
+        for k, n_radial in enumerate((8, 16, 32, 64, 128, 256)):
             radii, mesh, result = bh.solve(case, n_radial, 1.69 ** (1.0 / 2 ** k), RUST)
             out = bh.compare(case, radii, mesh, result)
             assert out["c_ok"], n_radial
+            # the front is an edge of the mesh's cells
+            assert any(out["marked_far"] < edge < out["unmarked_near"] for edge in radii), n_radial
             errors.append(out["stress_error"])
         assert errors[0] > errors[1] > errors[2] > errors[3], errors
-        assert [e <= tolerance for e in errors] == [False, False, True, True], errors
+        assert [e <= tolerance for e in errors] == [False, False, True, True, True, True], errors
+        # from 64 elements on, the error is that of the front, on the same edge in the three
+        assert max(errors[3:]) - min(errors[3:]) < 0.1 * tolerance, errors
+
+    def test_128_is_not_inside_by_where_its_edges_fall(self):
+        # other gradings with the same number of elements move the edges of the cells, and
+        # with them the front: s is the exponent of the growth, 1 that of the family. The
+        # gradings are those of the sweep (comprobaciones/barrido_hueco_franja.py, --ns 40):
+        # the four with the largest error with 128 elements at 20 steps, and one of those
+        # outside with 32 and with 64 (c well into its cell, which breaks)
+        case = bh.Case("011")
+        tolerance = _tolerance(case, "tensiones")
+        sweep = [0.80 + 0.45 * k / 39 for k in range(40)]
+
+        def error(n_radial, s):
+            k = math.log2(n_radial / 8)
+            radii, mesh, result = bh.solve(case, n_radial, 1.69 ** (s / 2 ** k), RUST)
+            out = bh.compare(case, radii, mesh, result)
+            assert out["c_ok"], (n_radial, s)
+            return out["stress_error"]
+
+        fine = [error(128, sweep[k]) for k in (1, 15, 23, 33)]
+        assert max(fine) <= tolerance, fine
+        assert max(fine) > 2.0 * error(128, 1.0)        # the edges do move the error
+        assert error(64, sweep[39]) > tolerance and error(32, sweep[1]) > 2.0 * tolerance
 
     def test_u_a_is_informative_for_the_reason_the_case_gives(self):
         case = bh.Case("011")

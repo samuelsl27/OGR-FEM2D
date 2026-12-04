@@ -76,16 +76,22 @@ tolerancia y las comparaciones no han cambiado.**
 |---|---|---|
 | 8 | 36.018 | sí |
 | 16 | 8.803 | sí |
-| **32** | **1.791** | sí (3.8566 a 3.8952 m; c = 3.8503 m) |
+| 32 | 1.791 | sí (3.8566 a 3.8952 m; c = 3.8503 m) |
 | 64 | 0.515 | sí |
+| **128** | **0.516** | sí (3.8699 a 3.8796 m) |
+| 256 | 0.535 | sí |
 
-La malla del caso es la de 32 elementos, la primera que cumple. Con 40 escalones, 1.789 %, y las
-mismas marcas con 3, 20, 40 y 80.
+**La malla del caso es la de 128 elementos, fijada por la propietaria el 2026-12-04** (la enmienda del
+estudio, en `esperado.json`). La primera que cumple es la de 32, y fue la del caso unas horas; cumple
+por dónde caen sus bordes (abajo), y la de 128 es la primera que cumple caigan donde caigan. Con ella,
+el mismo frente y el mismo error con 1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100 y 160
+escalones. De 64 elementos en adelante el error ya no baja: es el del frente, que en las tres mallas
+queda en el mismo borde de celda.
 
-**u(a) es informativa**, como preveía el caso: σz solo es estrictamente intermedia en 16 de los 154
+**u(a) es informativa**, como preveía el caso: σz solo es estrictamente intermedia en 32 de los 616
 puntos marcados (los de r > 3.70 m); en el resto la tensión está en la arista σz = σθ y el material
 fluye también fuera del plano, cosa que la solución de Park y Kim no contempla. El motor da
-u(a) = 0.08896 m, un 8.5 % más que sus 0.08200 m. De ese 8.5 %, un 6.8 % es la arista (integrando su
+u(a) = 0.08898 m, un 8.5 % más que sus 0.08200 m. De ese 8.5 %, un 6.8 % es la arista (integrando su
 ec. 23 con los dos mecanismos de la arista sale 0.08755 m; es nuestro y no un valor esperado) y el
 resto es que el frente del modelo queda un 0.6 % más allá de c, y u(a) va con c a la cuarta. (Ese
 0.6 % es el borde de la celda de c, 3.8746 m, que rompe entera; las mallas de la familia son anidadas y
@@ -94,7 +100,7 @@ que quedar un 2 % del salto por debajo del pico, a una distancia de c que no dep
 sobretensión junto al salto existe, pero no fija el frente: con los bordes en otro sitio queda a un
 lado o a otro de c. Abajo.)
 
-## Lo que se encontró después: la malla de 32 cumple por dónde caen sus bordes (2026-12-04, v0.0.22)
+## Por qué 128 elementos: la malla de 32 cumple por dónde caen sus bordes (2026-12-04, v0.0.22 y v0.0.24)
 
 Al fijar la malla del caso 012 se midió dónde cae el frente del modelo según dónde caigan los bordes de
 las celdas (`comprobaciones/barrido_hueco_franja.py`; salida en
@@ -116,14 +122,13 @@ celda), y el margen del lado elástico bajo el pico crece con la distancia al fr
 no da margen, y rompe también. Con 256 elementos pasa en 8 de las 40 mallas (las marcas dejan de
 encerrar c y la comparación falla), y en 3 depende de si son 20 o 40 escalones.
 
-En la malla del caso c cae al final de su celda (a 0.92) y el borde queda a 0.024 m de c: por eso da
-1.79 %. Con los bordes en otro sitio la misma cantidad de elementos da hasta un 6 %. La familia del
-estudio es anidada y todas sus mallas comparten ese borde, así que el error bajó limpio (36, 8.8, 1.79,
-0.52 %) sin que eso dijera cuánto depende de la posición de los bordes.
+En la malla de 32 elementos c cae al final de su celda (a 0.92) y el borde queda a 0.024 m de c: por
+eso da 1.79 %. Con los bordes en otro sitio la misma cantidad de elementos da hasta un 6 %. La familia
+del estudio es anidada y todas sus mallas comparten ese borde, así que el error bajó limpio (36, 8.8,
+1.79, 0.52 %) sin que eso dijera cuánto depende de la posición de los bordes.
 
-**El caso no se ha tocado**: su malla, su tolerancia y sus comparaciones son las de arriba, fijadas
-por su estudio como estaba escrito. **Queda a la decisión de la propietaria** si la malla pasa a ser la
-de 128 elementos, como la del caso 012, que es la primera que cumple caigan donde caigan sus bordes.
+**Por eso la propietaria pasó la malla del caso a 128 elementos**, como la del caso 012: es la primera
+que cumple caigan donde caigan sus bordes. **La tolerancia y las comparaciones no han cambiado.**
 
 **En un modelo de dos dimensiones el resultado frágil depende de la malla.** Este caso valida la ley y
 el solver donde la solución cerrada vale; no dice que un túnel mallado en dos dimensiones dé esta

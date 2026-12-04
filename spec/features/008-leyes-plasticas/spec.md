@@ -252,6 +252,9 @@ ya no bloquean:
 
 - Una ley nueva no debe hacer más lenta la integración de las demás: medida A/B antes de cerrar cada
   parte, como en la spec 001; el Mohr-Coulomb de los casos 002 y 008, con el mismo coste.
+  *No se cumple del todo, y la propietaria lo aceptó el 2026-12-04: la llamada por iteración de Rust
+  cuesta de un 6 a un 8 % más en el anillo del caso 002 y de un 5 a un 6 % más en la zapata del 008
+  (era un 12 % y un 10 %; lo que queda no se pudo atribuir a ninguna operación; changelog v0.0.22).*
 - El Mohr-Coulomb de Rust y el de Python se leen lado a lado (spec 001, criterio 4).
 - **Se toca `rust/`** (D2): cada parte que lo toca va en una rama corta `dev/…` elegida por la
   propietaria, con la CI en verde en las tres plataformas antes de fusionar (`AGENTS.md`).
@@ -286,8 +289,9 @@ ya no bloquean:
 - [x] Las zapatas corrida y circular dentro de la tolerancia fijada antes de medir, con su estudio de
       malla (casos 009 y 010, en el banco con el motor de la v0.0.22: +1.471 % y +2.074 %)
 - [x] STR-03 y STR-30 dentro de la tolerancia fijada antes de medir, con su estudio de malla (casos
-      012 y 011, con la simetría axial impuesta; el estudio del 012, enmendado por la propietaria
-      después de medir, y el hallazgo de que el error no baja de 32 a 64, con su causa)
+      012 y 011, con la simetría axial impuesta y la malla de 128 elementos; los dos estudios,
+      enmendados por la propietaria después de medir: el error depende de dónde caen los bordes de
+      las celdas, y la de 128 es la primera que cumple caigan donde caigan)
 - [x] Cada ley probada en un punto de Gauss contra su fuente y con identidad Python–Rust
 - [x] Cada fórmula comprobada contra su fuente original (autor, año, ecuación)
 - [x] Los casos 001 a 008, bit a bit (la huella, 60 de 60 con `main` de antes de la spec, con el
