@@ -192,3 +192,38 @@ perfectamente plástico, bit a bit**; en el anillo grueso, la marca está justo 
 marca. Mutaciones, 6 de 6 cazadas.
 
 La mutación de Rust que quedó pendiente en la T4 (la fila circunferencial de su tangente), cazada.
+
+## T7 — Los casos 009 y 010, escritos antes de medir (2026-12-04)
+
+D13. **El valor esperado del caso 009 tiene fuente directa**, que el borrador no tenía: Davis y
+Selvadurai (2002), ecs. (5.32)–(5.35), págs. 134–135, N_c = (N_q − 1) cot φ con N_q = N e^{π tan φ}, la
+solución exacta del medio sin peso (pág. 177); con φ = 20°, 14.8347 c (su ec. 5.35 imprime 14.84, un
+0.04 % más). De Souza Neto et al. (2008, ec. 8.150) dan «≈ 14.8». El caso 010 cita Cox et al. (1961)
+por de Souza Neto et al. (ec. 8.153): 20.1 c.
+
+- `validacion/casos/009-prandtl-zapata-c-phi/`: la zapata rígida y lisa del caso 008 con el material
+  de de Souza Neto et al. §8.4.3 (E = 10⁴ MPa, ν = 0.48, c = 0.49 MPa, φ = ψ = 20°, asociado), asiento
+  impuesto hasta 64 δ_e; **tolerancia del 2 %** (la del caso 008; de Souza Neto et al. quedan a
+  +1.4 %) y la meseta; la variante de Drucker-Prager con el ajuste en deformación plana, para la parte
+  B; los estudios de dominio (30 y 60 m) y de malla (h0 = 0.5, 0.25, 0.125 m), con sus criterios; el
+  no asociado (ψ = 10°) se anota sin criterio.
+- `validacion/casos/010-zapata-circular-cox/`: su análogo axisimétrico, radio a = 3 m; la presión
+  media es la suma de las reacciones sobre π a² (las fuerzas del anillo entero); **tolerancia del 3 %**,
+  porque la referencia viene con tres cifras y de Souza Neto et al. quedan a +2 %.
+- `tests/_footing.py`: el material, la P_lim y el análisis, dados.
+
+**El test**, `tests/test_cases_009_010_v0018.py` (en la T7, 3 tests): los valores esperados de los dos
+casos; las dos variantes, iguales a 1e-10 en la malla más gruesa de cada estudio, un asiento de
+2 δ_e en cuatro escalones, ya plástico.
+
+**El caso 011 (STR-30), escrito también antes de medir**, para la T9: la fuente del hueco frágil es
+Park y Kim (2006), leída sobre la página: las tensiones y el radio plástico, ecs. (13)–(17), y el
+desplazamiento de su «caso 3», ecs. (34)–(39), que según ellos es el de Reed (1986), la fuente de la
+ficha. `comprobaciones/hueco_fragil.py` lo escribe, con el anillo finito de u(b) = 0 como la spec 001
+(lo nuestro: el anillo elástico de Lamé y la integración de su ec. 23); comprobado: en el medio
+infinito la integración da su ec. (39) a 2.5e-14, y el radio del anillo finito tiende al del infinito
+(3.8503, 3.8794, 3.8847, 3.8851 m con b = 40, 100, 400 y 4000 m, frente a 3.8851). **La ficha es
+incoherente** y el caso usa q = 100 MPa, la de sus gráficas: con ella c/a = 1.94 y σθ salta en c de
+87.6 a 174.2 MPa, lo de las gráficas. Tolerancias: 2 % en las tensiones lejos del salto, c con la
+longitud de un elemento, y u(a) al 2 % solo si σz es intermedia en la zona plástica (si no, como la
+zona de arista del caso 002, informativa).

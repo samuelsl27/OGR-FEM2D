@@ -1,0 +1,37 @@
+{
+  "id": "011-hueco-mohr-coulomb-fragil",
+  "ficha": "VER-STR-30",
+  "fuente": "Park y Kim (2006), Int. J. Rock Mech. Min. Sci. 43, 616-622: ecs. (5)-(7), (13)-(17) (tensiones y radio plastico) y (20)-(26), (34)-(39) (desplazamiento del caso 3, el de Reed 1986); el anillo finito con u(b) = 0, nuestro, como spec 001 (comprobaciones/hueco_fragil.py, finite)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.02,
+  "datos": {"E": 40000.0, "nu": 0.2, "q": 100.0, "p_i": 0.0, "a": 2.0, "b": 40.0,
+            "pico": {"c": 30.0, "phi": 30.0}, "residual": {"c": 5.0, "phi": 30.0}, "psi": 30.0,
+            "unidad": "MPa, m y grados",
+            "por_que_q": "con la q = 30 MPa de la tabla de la ficha el hueco no plastifica (sigma_c = 103.9 MPa > 2 q); q = 100 MPa es la de sus graficas (caso.md)"},
+  "valor_esperado": {"c": 3.850339169439721, "u_a": 0.08199656139603011, "sigma_r_c": 23.43705437020924,
+                     "sigma_theta_c_elastico": 174.23419648505052, "sigma_theta_c_plastico": 87.63165192793242,
+                     "unidad": "m y MPa, compresion positiva, u hacia el centro"},
+  "comparaciones": [
+    {"magnitud": "tensiones", "como": "sigma_r y sigma_theta en todos los puntos de integracion con |r - c| mayor que la longitud radial de su elemento, frente a la solucion en su r: el mayor error, relativo a q", "tolerancia_relativa": 0.02},
+    {"magnitud": "c", "como": "el radio del punto de integracion marcado (residual) mas alejado y el del no marcado mas cercano al hueco encierran c, con la longitud radial del elemento que contiene c como tolerancia (como R0 en el caso 002)", "tolerancia": {"tipo": "tamano_de_elemento", "valor": 1}},
+    {"magnitud": "u_a", "como": "el mayor error de los nudos sobre r = a", "tolerancia_relativa": 0.02,
+     "condicion": "la solucion supone sigma_z intermedia en la zona plastica (Park y Kim, ec. 22; plane strain sigma_3 < sigma_2 < sigma_1). Se comprueba en los puntos marcados; si no se cumple en alguno, u_a pasa a informativa y es un hallazgo, como la zona de arista del caso 002 (spec 001, D8)"}
+  ],
+  "modelo": {
+    "analisis": "deformacion_plana",
+    "malla": {"generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus", "elemento": "T6",
+              "n_radial": null, "n_theta": null, "crecimiento": null},
+    "fase": {"tolerancia": 1e-10, "iteraciones_max": 25, "escalones": 20, "particiones_max": 8,
+             "busqueda_lineal": {"beta_ls": 0.8, "amp": 5.0, "eta_max": 25.0, "eta_min": 0.01, "busquedas": 6},
+             "por_que": "los ajustes de los estudios del caso 008"}
+  },
+  "estudios": {
+    "malla": {
+      "que": "familia anidada n_radial x n_theta = 8 x 4, 16 x 8, 32 x 16, 64 x 32, con crecimiento 1.69^(1/2^k) (k = 0, 1, 2, 3), como el caso 002",
+      "criterio": "el error de las tensiones y de u_a tiene que bajar al refinar; la malla del caso es la primera que cumple las tres comparaciones. Si ninguna cumple, o el error no baja, es un hallazgo (la caida fragil es un ablandamiento instantaneo: spec 008, plan, «Anomalias») y no se afloja la tolerancia"},
+    "escalones": {
+      "que": "con la malla del caso, 20 y 40 escalones",
+      "criterio": "ninguno de criterio de la tolerancia: se anota cuanto cambia (spec 007, D4: los escalones del caso los fija el caso)"}
+  },
+  "notas": "Escrito antes de la primera medida (spec 008, T9): la malla esta a null y la rellena el estudio sin cambiar los criterios."
+}

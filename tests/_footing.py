@@ -29,6 +29,12 @@ case 004.
 
 The solver settings of a stage come as a dict of engine Stage fields
 (tolerance, max_iterations, steps, max_cuts, factors, automatic, line_search).
+
+Spec 008 (T7): the same rigid footing for cases 009 (Mohr-Coulomb with
+friction, plane strain) and 010 (its axisymmetric analogue, a circular
+footing of radius b): ``material`` and ``analysis`` given, and the mean
+pressure over b in plane strain, over pi b^2 in axisymmetry, where the
+engine's forces are those of the whole ring (spec 002, D2).
 """
 from __future__ import annotations
 
@@ -76,12 +82,13 @@ def _restraints(mesh, free_top: set[int] = frozenset()) -> tuple[m.Restraint, ..
     return tuple(m.Restraint(n, x, y) for n, (x, y) in sorted(held.items()))
 
 
-def _model(mesh, material, stages) -> m.EngineModel:
-    return m.EngineModel(m.PLANE_STRAIN, tuple(mesh.nodes), tuple(mesh.elements),
+def _model(mesh, material, stages, analysis_kind=m.PLANE_STRAIN) -> m.EngineModel:
+    return m.EngineModel(analysis_kind, tuple(mesh.nodes), tuple(mesh.elements),
                          (m.Material(material),), (0,) * len(mesh.elements), tuple(stages))
 
 
-def rigid(mesh, settlements, settings=None, material=TRESCA) -> m.EngineModel:
+def rigid(mesh, settlements, settings=None, material=TRESCA,
+          analysis_kind=m.PLANE_STRAIN) -> m.EngineModel:
     """Variant (a): one stage per TOTAL settlement (positive downward)."""
     settings = dict(STUDY if settings is None else settings)
     restraints, top = _restraints(mesh), footing_nodes(mesh)
@@ -90,7 +97,7 @@ def rigid(mesh, settlements, settings=None, material=TRESCA) -> m.EngineModel:
                       imposed=tuple(m.ImposedDisplacement(n, 1, -delta) for n in top),
                       **settings)
               for delta in settlements]
-    return _model(mesh, material, stages)
+    return _model(mesh, material, stages, analysis_kind)
 
 
 def flexible(mesh, pressures, settings=None, material=TRESCA) -> m.EngineModel:
@@ -109,10 +116,12 @@ def flexible(mesh, pressures, settings=None, material=TRESCA) -> m.EngineModel:
     return _model(mesh, material, stages)
 
 
-def pressure(mesh, outcome) -> float:
-    """The mean pressure under the rigid strip, positive downward: minus the
-    vertical reactions of its nodes, over b."""
-    return -sum(outcome.reactions[n][1] for n in footing_nodes(mesh)) / B
+def pressure(mesh, outcome, analysis_kind=m.PLANE_STRAIN) -> float:
+    """The mean pressure under the rigid footing, positive downward: minus
+    the vertical reactions of its nodes, over b (a strip) or over pi b^2 (a
+    circle, axisymmetry: the reactions are those of the whole ring)."""
+    area = math.pi * B ** 2 if analysis_kind == m.AXISYMMETRIC else B
+    return -sum(outcome.reactions[n][1] for n in footing_nodes(mesh)) / area
 
 
 def settlement(mesh, outcome) -> float:
@@ -122,12 +131,14 @@ def settlement(mesh, outcome) -> float:
     return -outcome.displacement[2 * axis + 1]
 
 
-def elastic_settlement(mesh, variant) -> float:
-    """delta_e: the settlement of the rigid strip under P = (2 + pi) c in
-    elasticity (esperado.json, variant a), from one elastic stage with a unit
+def elastic_settlement(mesh, variant, p_lim=P_LIM, young=E, poisson=NU,
+                       analysis_kind=m.PLANE_STRAIN) -> float:
+    """delta_e: the settlement of the rigid footing under P = p_lim in
+    elasticity (esperado.json), from one elastic stage with a unit
     settlement: the response is linear in it."""
-    outcome = analysis.run(rigid(mesh, [1.0], dict(STUDY, steps=1), Elastic(E, NU)), variant)[0]
-    return P_LIM / pressure(mesh, outcome)
+    outcome = analysis.run(rigid(mesh, [1.0], dict(STUDY, steps=1), Elastic(young, poisson),
+                                 analysis_kind), variant)[0]
+    return p_lim / pressure(mesh, outcome, analysis_kind)
 
 
 def stages(model: m.EngineModel, variant, **kw):

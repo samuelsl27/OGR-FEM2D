@@ -81,12 +81,15 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   El residual se da por validado en la T9, con el caso.
   (Hecho el 2026-12-04: `n_state` = 1 solo con valores residuales; la caída por tracción lleva los tres
   valores. `tests/test_mc_residual_v0018.py`, 7 tests; 6 mutaciones, 6 cazadas.)
-- [ ] T7. **Los casos 009 y 010, escritos antes de medir** (D13), en un commit propio: `caso.md`,
+- [x] T7. **Los casos 009 y 010, escritos antes de medir** (D13), en un commit propio: `caso.md`,
   `esperado.json` con la tolerancia, el estudio de malla y la variante DP del 009 (para la parte B);
   el modelo en `tests/_footing.py` (corrida con φ > 0, circular en axisimetría).
 
   *Hecho cuando:* el commit está antes de la primera medida, y la malla más gruesa de cada caso se
   resuelve con la referencia y con Rust, iguales a 1e-10.
+  (Hecho el 2026-12-04: el valor del 009, de Davis y Selvadurai (2002), ec. (5.33), con fuente directa;
+  el 010, 20.1 c, por de Souza Neto et al.; tolerancias del 2 % y del 3 %.
+  `tests/test_cases_009_010_v0018.py`, 3 tests.)
 - [ ] T8. **Los estudios de malla de los casos 009 y 010** con MC asociado (y ψ = 10° anotado, no
   como criterio).
 

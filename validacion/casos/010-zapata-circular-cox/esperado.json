@@ -1,0 +1,44 @@
+{
+  "id": "010-zapata-circular-cox",
+  "ficha": "ninguna: el ejemplo de de Souza Neto, Peric y Owen (2008), §8.4.4",
+  "fuente": "Cox, Eason y Hopkins (1961), Phil. Trans. R. Soc. Lond. A 254, 1-45, a traves de de Souza Neto, Peric y Owen (2008), §8.4.4, ecs. (8.152)-(8.153), pags. 350-351",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.03,
+  "por_que_la_tolerancia": "el valor de la fuente se da con tres cifras (20.1: +-0.25 %) y de Souza Neto et al. quedan a +2 % con su malla; el 2 % de los casos 008 y 009 dejaria sin margen la cifra de la referencia",
+  "valor_esperado": {"magnitud": "P_lim", "expresion": "20.1 c", "valor": 9.849, "unidad": "MPa"},
+  "variantes": [
+    {"nombre": "mohr_coulomb",
+     "ley": {"ley": "mohr_coulomb", "phi": 20.0, "psi": 20.0},
+     "descripcion": "zapata circular rigida y lisa: v impuesto en los nudos de la superficie con 0 <= r <= a, u libre; una fase por asiento, en totales",
+     "presion": "P = -(suma de las reacciones verticales de esos nudos, fuerzas del anillo entero) / (pi a^2), positiva hacia abajo",
+     "asientos": {"como": "delta_k = f_k * delta_e, con delta_e el asiento elastico bajo la zapata rigida cargada con P_lim",
+                  "f": [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 32.0, 48.0, 64.0]},
+     "comparaciones": [
+       {"magnitud": "P_lim", "como": "la presion media de la ultima fase (64 delta_e)", "tolerancia_relativa": 0.03},
+       {"magnitud": "meseta", "como": "|P(64 delta_e) - P(48 delta_e)| / P(64 delta_e) <= 0.005", "tolerancia_relativa": 0.005}
+     ]}
+  ],
+  "modelo": {
+    "analisis": "axisimetria",
+    "geometria": {"a": 3.0, "unidad": "m",
+                  "seccion": "semiplano meridiano 0 <= r <= W, -D <= z <= 0, eje en r = 0",
+                  "W": null, "D": null},
+    "material": {"E": 10000.0, "nu": 0.48, "c": 0.49, "phi": 20.0, "psi": 20.0, "unidad": "MPa y grados"},
+    "peso_y_tension_inicial": "ninguno",
+    "contorno": "r = 0: u = 0 (el eje, spec 002, D1 bis); r = W: u = 0; z = -D: u = v = 0",
+    "malla": {"generador": "tests/_footing.py, la del caso 008 en axisimetria", "elemento": "T6",
+              "h0": null, "crecimiento": null},
+    "fases_de_los_estudios": {"tolerancia": 1e-10, "iteraciones_max": 25, "escalones": 20, "particiones_max": 8,
+                              "busqueda_lineal": {"beta_ls": 0.8, "amp": 5.0, "eta_max": 25.0, "eta_min": 0.01, "busquedas": 6},
+                              "por_que": "los del caso 008"}
+  },
+  "estudios": {
+    "dominio": {
+      "que": "con la malla de h0 = 0.25 m y g = 1.5^(1/4): el dominio del caso 009 y el doble",
+      "criterio": "si P_lim cambia menos de 1/4 de la tolerancia (0.0075), el del caso 009; si no, el doble y se prueba el cuadruple con el mismo criterio. Si no basta, es un hallazgo"},
+    "malla": {
+      "que": "con el dominio elegido, familia anidada h0 = 0.5, 0.25, 0.125 m con g = 1.5^(1/2), 1.5^(1/4), 1.5^(1/8)",
+      "criterio": "el error de P_lim frente a 20.1 c tiene que bajar al refinar; la malla del caso es la primera que cumple el 3 % y la meseta. Si ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia"}
+  },
+  "notas": "Escrito antes de la primera medida (spec 008, T7): el dominio y la malla estan a null y los rellenan los estudios de la T8 sin cambiar los criterios."
+}

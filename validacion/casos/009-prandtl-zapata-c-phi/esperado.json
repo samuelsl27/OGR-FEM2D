@@ -1,0 +1,56 @@
+{
+  "id": "009-prandtl-zapata-c-phi",
+  "ficha": "ninguna: el ejemplo de de Souza Neto, Peric y Owen (2008), §8.4.3",
+  "fuente": "Prandtl (1921), a traves de Davis y Selvadurai (2002), Plasticity and Geomechanics, ecs. (5.32)-(5.35), pags. 134-135, y pag. 177; el montaje, de Souza Neto, Peric y Owen (2008), §8.4.3, ecs. (8.148)-(8.151), pags. 347-350",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.02,
+  "valor_esperado": {"magnitud": "P_lim", "expresion": "N_c c, N_c = (N_q - 1) cot phi, N_q = N exp(pi tan phi), N = (1 + sin phi)/(1 - sin phi)",
+                     "N_c": 14.834711777931204, "valor": 7.26900877118629, "unidad": "MPa"},
+  "variantes": [
+    {"nombre": "mohr_coulomb",
+     "ley": {"ley": "mohr_coulomb", "phi": 20.0, "psi": 20.0},
+     "descripcion": "zapata rigida y lisa: v impuesto en los nudos de la superficie con 0 <= x <= b, u libre; una fase por asiento, en totales",
+     "presion": "P = -(suma de las reacciones verticales de esos nudos) / b, positiva hacia abajo",
+     "asientos": {"como": "delta_k = f_k * delta_e, con delta_e el asiento elastico bajo la zapata rigida cargada con P_lim (una fase elastica con la misma malla, lineal en la carga)",
+                  "f": [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 32.0, 48.0, 64.0]},
+     "comparaciones": [
+       {"magnitud": "P_lim", "como": "la presion media de la ultima fase (64 delta_e)", "tolerancia_relativa": 0.02},
+       {"magnitud": "meseta", "como": "|P(64 delta_e) - P(48 delta_e)| / P(64 delta_e) <= 0.005", "tolerancia_relativa": 0.005}
+     ]},
+    {"nombre": "drucker_prager",
+     "ley": {"ley": "drucker_prager", "phi": 20.0, "psi": 20.0, "ajuste": "deformacion_plana"},
+     "descripcion": "la misma zapata con Drucker-Prager ajustado en deformacion plana (de Souza Neto et al., ec. 6.124; Drucker y Prager 1952, ec. 10): se mide en la parte B (spec 008, T12), con la malla y el dominio que fije la variante de Mohr-Coulomb",
+     "comparaciones": [
+       {"magnitud": "P_lim", "como": "la presion media de la ultima fase", "tolerancia_relativa": 0.02},
+       {"magnitud": "meseta", "como": "como la de Mohr-Coulomb", "tolerancia_relativa": 0.005},
+       {"magnitud": "ajustes", "como": "el cono exterior (6.122) y el interior (6.123) dan, con la misma malla, cargas distintas de la del ajuste en deformacion plana y por encima de ella (regla 7); sus numeros (35.7 y 17.3 en de Souza Neto et al.) no son valor esperado"}
+     ]}
+  ],
+  "modelo": {
+    "analisis": "deformacion_plana",
+    "geometria": {"b": 3.0, "unidad": "m",
+                  "seccion": "medio dominio por simetria, 0 <= x <= W, -D <= y <= 0",
+                  "W": null, "D": null},
+    "material": {"E": 10000.0, "nu": 0.48, "c": 0.49, "unidad": "MPa y grados"},
+    "peso_y_tension_inicial": "ninguno",
+    "contorno": "x = 0: u = 0 (simetria); x = W: u = 0; y = -D: u = v = 0",
+    "malla": {"generador": "tests/_footing.py, la del caso 008",
+              "elemento": "T6",
+              "h0": null, "crecimiento": null},
+    "fases_de_los_estudios": {"tolerancia": 1e-10, "iteraciones_max": 25, "escalones": 20, "particiones_max": 8,
+                              "busqueda_lineal": {"beta_ls": 0.8, "amp": 5.0, "eta_max": 25.0, "eta_min": 0.01, "busquedas": 6},
+                              "por_que": "los del caso 008 (sus estudios), para que los estudios no midan el solver"}
+  },
+  "estudios": {
+    "dominio": {
+      "que": "variante mohr_coulomb con la malla de h0 = 0.25 m y g = 1.5^(1/4): W = D = 30 m y W = D = 60 m",
+      "criterio": "si P_lim cambia menos de 0.005 (1/4 de la tolerancia), el caso usa 30 m; si no, 60 m y se prueba 120 m con el mismo criterio. Si 120 m no basta, es un hallazgo"},
+    "malla": {
+      "que": "variante mohr_coulomb, con el dominio elegido, familia anidada h0 = 0.5, 0.25, 0.125 m con g = 1.5^(1/2), 1.5^(1/4), 1.5^(1/8)",
+      "criterio": "el error de P_lim frente a N_c c tiene que bajar al refinar; la malla del caso es la primera que cumple el 2 % y la meseta. Si ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo (el bloqueo del T6 con flujo asociado friccional) y no se afloja la tolerancia"},
+    "no_asociado": {
+      "que": "con la malla y el dominio del caso, psi = 10 grados (el segundo calculo de de Souza Neto et al., §8.4.3)",
+      "criterio": "ninguno: se anota la carga, o hasta donde llega si no converge (spec 007, RF-8; spec 011)"}
+  },
+  "notas": "Escrito antes de la primera medida (spec 008, T7): el dominio y la malla estan a null y los rellenan los estudios de la T8 sin cambiar los criterios. La tolerancia del 2 % es la del caso 008; de Souza Neto et al. dan +1.4 % con 135 Q8 (15.0 frente a 14.8)."
+}
