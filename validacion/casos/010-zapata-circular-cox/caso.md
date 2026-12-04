@@ -37,4 +37,18 @@ is less than 2 %») no es valor esperado.
 
 ## Tolerancia y estudios
 
-En `esperado.json`, escritos antes de la primera medida (spec 008, T7).
+En `esperado.json`, escritos antes de la primera medida (spec 008, T7). Lo que dieron los estudios
+(T8, 2026-12-04; `spec/features/008-leyes-plasticas/comprobaciones/estudios_2026-12-04/`), con los
+criterios como estaban:
+
+- **Dominio**: W = D = 30 m, el del caso 009. Con 60 m, P_lim cambia un 0.71 %, menos del 0.75 % del
+  criterio (y sube: con 60 m la malla del caso quedaría algo más arriba, dentro del 3 %).
+- **Malla**: h0 = 0.125 m, g = 1.5^(1/8), 7696 T6: **P_lim a +2.074 %** de 20.1 c, meseta 0.017 %. Con
+  h0 = 0.5 m, +10.157 %; con 0.25 m, +4.717 %. La de 0.125 es la primera que cumple el 3 %.
+
+## Dónde se corre
+
+**En el banco** (`validacion/banco.py`, `validacion/README.md`), no en la suite: con su malla la curva
+son unos 45 minutos. En la suite queda lo barato del caso (`tests/test_cases_009_010_v0018.py`,
+`tests/test_bench_v0020.py`): lo que dice su `esperado.json` y que Rust da lo de la referencia en la
+malla gruesa.

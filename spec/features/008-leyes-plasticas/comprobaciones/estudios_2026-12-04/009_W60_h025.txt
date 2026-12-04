@@ -1,0 +1,16 @@
+caso 009, mc  psi = 20.0, W = D = 60/60, h0 = 0.25, g = 1.106682: 2904 T6, delta_e = 5.481303e-03 m
+    0.25 delta_e  P = 1.803408 MPa  P/P_lim = 0.248095  (11 s, 0 particiones)
+    0.50 delta_e  P = 3.391786 MPa  P/P_lim = 0.466609  (29 s, 0 particiones)
+    0.75 delta_e  P = 4.467944 MPa  P/P_lim = 0.614657  (49 s, 0 particiones)
+    1.00 delta_e  P = 5.297646 MPa  P/P_lim = 0.728799  (67 s, 0 particiones)
+    1.50 delta_e  P = 6.530921 MPa  P/P_lim = 0.898461  (89 s, 0 particiones)
+    2.00 delta_e  P = 7.324654 MPa  P/P_lim = 1.007655  (112 s, 0 particiones)
+    3.00 delta_e  P = 7.401000 MPa  P/P_lim = 1.018158  (147 s, 0 particiones)
+    4.00 delta_e  P = 7.402277 MPa  P/P_lim = 1.018334  (184 s, 0 particiones)
+    6.00 delta_e  P = 7.403570 MPa  P/P_lim = 1.018512  (222 s, 0 particiones)
+    8.00 delta_e  P = 7.404290 MPa  P/P_lim = 1.018611  (263 s, 0 particiones)
+   12.00 delta_e  P = 7.405123 MPa  P/P_lim = 1.018725  (303 s, 0 particiones)
+   16.00 delta_e  P = 7.405592 MPa  P/P_lim = 1.018790  (344 s, 0 particiones)
+   24.00 delta_e  P = 7.406133 MPa  P/P_lim = 1.018864  (401 s, 0 particiones)
+   32.00 delta_e  P = 7.406461 MPa  P/P_lim = 1.018909  (483 s, 6 particiones)
+  NO CONVERGE en la fase 14 (48.0 delta_e): llega a 0.3000 de la fase; LineSearchError

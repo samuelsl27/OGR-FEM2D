@@ -1,0 +1,228 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+The bench: the validation cases that do not run in the test suite.
+
+    .venv/Scripts/python validacion/banco.py              # every bench case
+    .venv/Scripts/python validacion/banco.py 009          # those whose name contains it
+    .venv/Scripts/python validacion/banco.py --lista      # name them, run nothing
+
+A case says where it runs in its esperado.json: with ``"se_corre_en":
+"banco"`` it is measured here, with the domain, the mesh and the settings
+its studies fixed, and not in the suite, because of what it takes (minutes
+to an hour; the reason is in ``"por_que_en_el_banco"``). The suite keeps
+what is cheap of the same case: what its esperado.json says and that the two
+variants of the engine agree on a coarse mesh (tests/test_cases_009_010_
+v0018.py). The bench is run from time to time, when the engine has changed
+enough, and always before a specification that touches the laws or the
+solver is closed; what it prints goes to the changelog of that version.
+
+It decides nothing the case does not say: the expected value, the
+tolerances and the comparisons are read from esperado.json; a case that
+fails here is a finding, and the case is not touched (validacion/README.md).
+It exits with 1 if a case fails or does not converge.
+
+Author: Samuel Sáez López (UPCT)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CASES = ROOT / "validacion" / "casos"
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+
+import _footing as ft                                               # noqa: E402
+from ogr_fem2d.engine import analysis                               # noqa: E402
+from ogr_fem2d.engine import model as em                            # noqa: E402
+from ogr_fem2d.engine.compiled import RUST                          # noqa: E402
+from ogr_fem2d.engine.reference import solver                       # noqa: E402
+from ogr_fem2d.engine.reference.drucker_prager import DruckerPrager  # noqa: E402
+from ogr_fem2d.engine.reference.mohr_coulomb import MohrCoulomb     # noqa: E402
+
+#: The word of esperado.json for a case measured here.
+BENCH = "banco"
+ANALYSES = {"deformacion_plana": em.PLANE_STRAIN, "axisimetria": em.AXISYMMETRIC}
+#: The matches of Drucker-Prager by their name in the cases.
+FITS = {"deformacion_plana": "plane_strain", "exterior": "outer", "interior": "inner"}
+
+
+@dataclass(frozen=True)
+class Check:
+    """One comparison of a case: what was measured, its limit and whether
+    it is met."""
+    name: str
+    value: float
+    limit: float
+    met: bool
+    text: str
+
+
+def bench_cases() -> dict[str, dict]:
+    """The cases that say they are measured here, by folder name."""
+    out = {}
+    for path in sorted(CASES.glob("*/esperado.json")):
+        case = json.loads(path.read_text(encoding="utf-8"))
+        if case.get("se_corre_en") == BENCH:
+            out[path.parent.name] = case
+    return out
+
+
+def study_settings(case: dict) -> dict:
+    """The stage settings of the case's studies (``fases_de_los_estudios``)."""
+    s = case["modelo"]["fases_de_los_estudios"]
+    ls = s["busqueda_lineal"]
+    return dict(tolerance=s["tolerancia"], max_iterations=s["iteraciones_max"], steps=s["escalones"],
+                max_cuts=s["particiones_max"],
+                line_search=solver.LineSearch(ls["beta_ls"], ls["amp"], ls["eta_max"], ls["eta_min"],
+                                              ls["busquedas"]))
+
+
+def case_mesh(case: dict) -> tuple[float, float, float, float]:
+    """(W, D, h0, growth) of the case: what its studies fixed."""
+    g, m = case["modelo"]["geometria"], case["modelo"]["malla"]
+    values = (g["W"], g["D"], m["h0"], m["crecimiento"])
+    if any(v is None for v in values):
+        raise ValueError(f"{case['id']}: its domain or its mesh is not fixed yet")
+    return values
+
+
+def footing_law(case: dict, variant: dict, fit: str | None = None):
+    """The law of a variant of a footing case: its ``ley`` on the case's
+    material; ``fit`` replaces the match of a Drucker-Prager variant."""
+    m, law = case["modelo"]["material"], variant["ley"]
+    phi, psi = math.radians(law["phi"]), math.radians(law["psi"])
+    if law["ley"] == "mohr_coulomb":
+        return MohrCoulomb(m["E"], m["nu"], m["c"], phi, psi)
+    if law["ley"] == "drucker_prager":
+        return DruckerPrager(m["E"], m["nu"], m["c"], phi, psi, fit or FITS[law["ajuste"]])
+    raise ValueError(f"{case['id']}: no law {law['ley']!r} in the bench")
+
+
+def footing_curve(case: dict, law, mesh=None, factors=None, say=None):
+    """The rigid smooth footing of ``case`` with ``law``: the mean pressure
+    after each settlement f delta_e, and the failure that stopped it (None
+    if every stage converged). ``mesh`` (W, D, h0, growth) and ``factors``
+    default to the case's; a test gives cheaper ones."""
+    kind = ANALYSES[case["modelo"]["analisis"]]
+    material = case["modelo"]["material"]
+    p_lim = case["valor_esperado"]["valor"]
+    factors = list(case["variantes"][0]["asientos"]["f"] if factors is None else factors)
+    grid = ft.mesh_for(*(case_mesh(case) if mesh is None else mesh))
+    delta_e = ft.elastic_settlement(grid, RUST, p_lim, material["E"], material["nu"], kind)
+    model = ft.rigid(grid, [f * delta_e for f in factors], study_settings(case), law, kind)
+    pressures, failure, t0 = [], None, time.perf_counter()
+    try:
+        for f, outcome in zip(factors, analysis.stages(model, RUST)):
+            pressures.append(ft.pressure(grid, outcome, kind))
+            if say is not None:
+                say(f"    {f:6.2f} delta_e  P/P_lim = {pressures[-1] / p_lim:.6f}  "
+                    f"({time.perf_counter() - t0:.0f} s, {outcome.cuts} particiones)")
+    except solver.INCREMENT_FAILURES as err:
+        failure = (f"no converge en {factors[len(pressures)]:g} delta_e: llega a {err.reached:.4f} "
+                   f"de la fase ({type(err).__name__})")
+    return pressures, failure
+
+
+def _tolerance(variant: dict, magnitude: str) -> float:
+    return next(c["tolerancia_relativa"] for c in variant["comparaciones"] if c["magnitud"] == magnitude)
+
+
+def plateau_checks(case: dict, variant: dict, pressures: list[float], failure: str | None) -> list[Check]:
+    """P_lim and the plateau of a variant, as its ``comparaciones`` say: the
+    last pressure against the expected value, and the last two against each
+    other. A curve that stopped short meets neither."""
+    p_lim, name = case["valor_esperado"]["valor"], variant["nombre"]
+    tol, flat = _tolerance(variant, "P_lim"), _tolerance(variant, "meseta")
+    if failure is not None or len(pressures) < 2:
+        return [Check(f"{name}: P_lim", math.nan, tol, False, failure or "sin curva")]
+    error = pressures[-1] / p_lim - 1.0
+    plateau = abs(pressures[-1] - pressures[-2]) / pressures[-1]
+    return [Check(f"{name}: P_lim", error, tol, abs(error) <= tol,
+                  f"error {100 * error:+.3f} % (tolerancia {100 * tol:g} %)"),
+            Check(f"{name}: meseta", plateau, flat, plateau <= flat,
+                  f"{100 * plateau:.3f} % (hasta {100 * flat:g} %)")]
+
+
+def fit_checks(pressures_by_fit: dict[str, tuple[list[float], str | None]]) -> list[Check]:
+    """The three matches of Drucker-Prager on the same mesh (case 009,
+    «ajustes»): the outer and the inner cone give loads different from that
+    of the plane-strain match, and above it."""
+    base, failure = pressures_by_fit["plane_strain"]
+    out = []
+    for fit in ("outer", "inner"):
+        curve, stopped = pressures_by_fit[fit]
+        if failure is not None or not base or not curve:
+            out.append(Check(f"drucker_prager: {fit}", math.nan, 0.0, False, failure or stopped or "sin curva"))
+            continue
+        # a cone that stops short is compared where it stopped: its load is
+        # already above the plane-strain one there, or it is not
+        ratio = curve[-1] / base[len(curve) - 1]
+        out.append(Check(f"drucker_prager: {fit}", ratio, 1.0, ratio > 1.0,
+                         f"{ratio:.3f} veces la del ajuste de deformacion plana"
+                         + (f" ({stopped})" if stopped else "")))
+    return out
+
+
+def run_footing(case: dict, mesh=None, factors=None, say=print) -> list[Check]:
+    """A footing case (009, 010): every variant with its comparisons."""
+    checks = []
+    for variant in case["variantes"]:
+        say(f"  variante {variant['nombre']}")
+        curve = footing_curve(case, footing_law(case, variant), mesh, factors, say)
+        checks += plateau_checks(case, variant, *curve)
+        if variant["ley"]["ley"] == "drucker_prager":
+            by_fit = {"plane_strain": curve}
+            for fit in ("outer", "inner"):
+                say(f"  variante {variant['nombre']}, ajuste {fit}")
+                by_fit[fit] = footing_curve(case, footing_law(case, variant, fit), mesh, factors, say)
+            checks += fit_checks(by_fit)
+    return checks
+
+
+#: What measures each bench case. A case that says it runs here and has no
+#: entry is an error (the suite checks it: tests/test_bench_v0020.py).
+RUNNERS = {
+    "009-prandtl-zapata-c-phi": run_footing,
+    "010-zapata-circular-cox": run_footing,
+}
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="The validation cases that do not run in the suite.")
+    parser.add_argument("filtro", nargs="*", help="run the cases whose name contains any of these")
+    parser.add_argument("--lista", action="store_true", help="name the bench cases and run nothing")
+    args = parser.parse_args(argv)
+    cases = {name: case for name, case in bench_cases().items()
+             if not args.filtro or any(f in name for f in args.filtro)}
+    if args.lista:
+        for name, case in cases.items():
+            print(f"{name}: {case.get('por_que_en_el_banco', '')}")
+        return 0
+    if not cases:
+        print("ningun caso del banco con ese filtro")
+        return 1
+    failed = []
+    for name, case in cases.items():
+        print(f"{name}", flush=True)
+        t0 = time.perf_counter()
+        checks = RUNNERS[name](case, say=lambda text: print(text, flush=True))
+        for check in checks:
+            print(f"  {'CUMPLE' if check.met else 'NO CUMPLE'}  {check.name}: {check.text}")
+        print(f"  {time.perf_counter() - t0:.0f} s", flush=True)
+        if not all(check.met for check in checks):
+            failed.append(name)
+    print(f"banco: {len(cases) - len(failed)} de {len(cases)} casos cumplen"
+          + (f"; NO CUMPLEN: {', '.join(failed)}" if failed else ""))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,1 @@
+caso 011, 64 x 32, g = 1.067790, escalones del caso: tensiones 106.626 % de q; c entre 4.5097 y 2.0000 frente a 3.8503 (h = 0.1558, NO cumple); u(a) 51.531 %; sigma_z intermedia en los marcados: False; 3 particiones

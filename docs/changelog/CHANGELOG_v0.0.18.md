@@ -227,3 +227,144 @@ incoherente** y el caso usa q = 100 MPa, la de sus gráficas: con ella c/a = 1.9
 87.6 a 174.2 MPa, lo de las gráficas. Tolerancias: 2 % en las tensiones lejos del salto, c con la
 longitud de un elemento, y u(a) al 2 % solo si σz es intermedia en la zona plástica (si no, como la
 zona de arista del caso 002, informativa).
+
+## T8 — Los estudios de los casos 009 y 010, y el banco (2026-12-04)
+
+Con el protocolo de sus `esperado.json`, escrito antes de medir (T7), y sin tocar un criterio. Las
+salidas, en `spec/features/008-leyes-plasticas/comprobaciones/estudios_2026-12-04/`.
+
+**Caso 009** (Prandtl con φ = 20°, deformación plana; tolerancia 2 %). P/(N_c c) por asiento:
+
+| δ/δe | h0 = 0.5 m | h0 = 0.25 m | h0 = 0.125 m | 0.25 m, W = D = 60 m |
+|---|---|---|---|---|
+| 1 | 0.74693 | 0.74139 | 0.73781 | 0.72879 |
+| 2 | 1.02492 | 1.01353 | 1.00663 | 1.00765 |
+| 4 | 1.02707 | 1.01409 | 1.00681 | 1.01833 |
+| 8 | 1.02783 | 1.01431 | 1.00687 | 1.01861 |
+| 16 | 1.02839 | 1.01448 | no converge (12 δe) | 1.01879 |
+| 32 | 1.02878 | 1.01461 | — | 1.01890 |
+| 64 | 1.02900 | 1.01470 | — | no converge (48 δe) |
+
+- **Dominio**: de 30 a 60 m, P(32 δe) cambia un 0.42 % (< 0.5 %): **W = D = 30 m**.
+- **Malla**: +2.901 % y **+1.471 %** (mesetas 0.008 % y 0.003 %); la de 0.125 m baja a +0.69 % en 8 δe
+  y no converge en 12 δe. **La del caso, h0 = 0.25 m, g = 1.5^(1/4)**, 1924 T6: la primera que cumple.
+- **No asociado** (ψ = 10°, sin criterio): no converge en 1 δe (llega a 0.375 de esa fase); en
+  0.75 δe, 0.587 N_c c.
+
+**Caso 010** (Cox et al., axisimetría; tolerancia 3 %). P/(20.1 c):
+
+| δ/δe | h0 = 0.5 m | h0 = 0.25 m | h0 = 0.125 m | 0.25 m, W = D = 60 m |
+|---|---|---|---|---|
+| 1 | 0.73661 | 0.72357 | 0.71553 | 0.73115 |
+| 2 | 1.04345 | 1.01481 | 0.99870 | 1.02519 |
+| 4 | 1.08539 | 1.04131 | 1.01896 | 1.04914 |
+| 8 | 1.09151 | 1.04324 | 1.01943 | 1.05073 |
+| 16 | 1.09594 | 1.04464 | 1.01984 | 1.05219 |
+| 32 | 1.09922 | 1.04605 | 1.02028 | 1.05353 |
+| 64 | 1.10157 | 1.04717 | 1.02073 | 1.05462 |
+
+- **Dominio**: de 30 a 60 m cambia un 0.71 % (< 0.75 %): **W = D = 30 m**, el del caso 009.
+- **Malla**: +10.157 %, +4.717 % y **+2.074 %** (mesetas 0.073 %, 0.041 % y 0.017 %). **La del caso,
+  h0 = 0.125 m, g = 1.5^(1/8)**, 7696 T6: la primera que cumple el 3 %. Tarda unos 45 minutos.
+
+Lo que se encontró:
+
+- **Con flujo asociado también falla la convergencia sobre la meseta**: la zapata corrida con 60 m en
+  48 δe (`LineSearchError`) y con h0 = 0.125 m en 12 δe (`NotConvergedError`). Es la robustez que la
+  spec 007 pasó a la 011, ahora con ψ = φ.
+- **Dos censos solo fallaban en la suite entera** y se corrigieron con las partes B y C: un caso con
+  la malla a `null` tiene que estar en la lista de pendientes, y los modelos de los casos 005 a 007
+  se reescriben en el formato 3.
+
+**El banco** (decisión de la propietaria del 2026-12-04: un caso de 45 minutos no puede ir en los
+tests; los ejemplos se corren enteros cada cierto tiempo, como en OGR Slip2D, y los tests de la suite
+no tienen que ser los ejemplos). Un caso dice dónde se mide con su malla: `"se_corre_en": "banco"` en
+su `esperado.json`, con el motivo. Los corre `validacion/banco.py`, que lee del caso el valor
+esperado, las tolerancias y las comparaciones y sale con 1 si alguno no cumple; se corre cuando el
+programa ha avanzado mucho y antes de cerrar una spec que toque las leyes o el solver
+(`validacion/README.md`). Van al banco el 009 (unos 20 minutos con sus dos variantes y los tres
+ajustes) y el 010. En la suite queda lo barato: lo que dicen los casos, las dos variantes del motor en
+la malla gruesa y, nuevo, `tests/test_bench_v0020.py` (13 tests): los casos que dicen ir al banco son
+los que el banco corre; el banco lee del caso los ajustes, la ley y las tolerancias; su veredicto
+sigue a los números (dentro, fuera, curva que sigue subiendo, curva que se paró) y su código de salida
+también; y mide: la malla gruesa no cumple, y lo dice. 10 mutaciones del banco, 10 cazadas.
+
+**Primera pasada del banco** (2026-12-04, `estudios_2026-12-04/banco_009_2026-12-04.txt`), solo el
+caso 009, con su malla: cumple todo (Mohr-Coulomb +1.471 %, meseta 0.003 %; Drucker-Prager en
+deformación plana +1.470 %, meseta 0.003 %; el cono exterior 2.388 veces esa carga y el interior
+1.155), en 1067 s. **El 010 no se ha corrido todavía con el banco**: su +2.074 % es el del estudio,
+medido con las mismas funciones (45 minutos); queda para la pasada del cierre de la spec.
+
+## T9 — El caso 011 (STR-30) no sale: el hallazgo y su porqué (2026-12-04)
+
+**El estudio del caso** (cuarto de anillo en deformación plana, T6, 20 escalones):
+
+| Malla | Error de las tensiones | u(a) | c entre marcas |
+|---|---|---|---|
+| 8 × 4 | 83.3 % de q | 83 % | no |
+| 16 × 8 | 85.2 % | 83 % | no |
+| 32 × 16 | 102.1 % | 44 % | no |
+| 64 × 32 | 106.6 % | 52 % | no |
+
+Ninguna cumple y el error no baja: según el caso, es un hallazgo. No se afloja nada y el caso sigue
+en la lista de pendientes, con su motivo. La propietaria pidió investigarlo y releer el caso. Las
+pruebas, en `comprobaciones/estudios_2026-12-04/` (`diag_huecos_bateria.sh` las repite todas;
+`diag_huecos_salida.txt`).
+
+**Lo que está bien.** La solución cerrada (las tensiones de Park y Kim son las de Reed que cita la
+ficha, releída sobre la página; el anillo finito, comprobado en la T7) y los datos (con la q = 100 MPa
+de las gráficas). Y la ley en el punto de Gauss, con sus tests.
+
+**Lo que el caso suponía y no es verdad**: que el cuarto de anillo del caso 002, con las diagonales
+de todos los triángulos hacia el mismo lado, seguiría la solución con simetría axial. El modelo de la
+ficha es el círculo entero con una malla radial de cuadriláteros de 4 nudos (12 060, y 90 divisiones en
+el perímetro): todos los elementos de una corona son iguales.
+
+**Por qué no sale**, de lo más firme a lo más fino:
+
+1. **Con la simetría axial impuesta, la ley y el solver dan la solución.** El mismo problema como
+   franja en axisimetría (el hueco es el eje, ε_z = 0, una fila de elementos): tensiones a 36.0 %,
+   8.8 %, **1.79 %** y **0.52 %** de q con 8, 16, 32 y 64 elementos, y c entre las marcas. Con 32
+   elementos da lo mismo con 1, 5, 20, 40 y 80 escalones (1.79–1.80 %).
+2. **El equilibrio de la solución cerrada existe en la malla del caso.** Con los puntos de r < c
+   marcados desde el principio (un problema perfectamente plástico, sin ablandamiento), el anillo
+   32 × 16 del caso queda a 1.61 % de q, con u(a) uniforme (16 puntos más, junto a c, caen durante el
+   cálculo); al final los marcados están en la superficie residual y los no marcados dentro de la de
+   pico: cumple todo lo que la ley frágil pide.
+3. **Lo que falla es a cuál de los equilibrios se llega: hay muchos.** Con la caída instantánea,
+   cualquier conjunto de puntos rotos es admisible si los rotos están en la residual y los demás
+   dentro del pico. En una corona, el primer punto que cae baja la tensión circunferencial de sus
+   vecinos en θ (están en serie: transmiten la misma fuerza), que así no llegan nunca al pico: quedan
+   intactos dentro de la zona rota, y la deformación se concentra en los que cayeron. En la malla
+   32 × 16 del caso quedan sin marcar 350 de los 944 puntos de r < c − h, y u(a) va de 0.046 a 0.100 m
+   según el ángulo. Es la localización de un ablandamiento sin regularizar; la bibliografía no tiene
+   una fuente para citarla.
+4. **Lo decide la malla, y los escalones al revés de lo normal.** Con las diagonales alternas (malla
+   simétrica respecto de cada línea radial) u(a) sale uniforme (0.0888–0.0893 m con 32 × 16), pero
+   siguen quedando puntos intactos y las tensiones a 36 %. Con esa malla y 1 escalón, 0.98 %; con 5,
+   8.3 %; con 20, 35.8 %: cuantos más escalones, peor, porque los puntos caen de uno en uno. Y con la
+   caída más pequeña el error baja de forma continua (c_r = 30, 25, 15 y 5 MPa: 2.7 %, 3.6 %, 30.5 % y
+   81 % en 16 × 8).
+5. **Ni en una dimensión es firme tal como está programado.** La marca se decide dentro de las
+   iteraciones, y un punto que cae en una iteración se queda caído (su propia deformación crece). En la
+   franja, el frente acaba en 4.03, 3.95, 3.91 y 3.87 m con 64 elementos y 320 escalones, 128 y 20,
+   256 y 20, y 256 y 80, frente a c = 3.850 m; con 512 elementos no converge.
+6. **Un prototipo con las marcas congeladas dentro de las iteraciones** (fuera del motor: se excava
+   con las marcas fijas, se marcan los puntos que han llegado al pico y se repite) arregla la franja:
+   mismo frente con 2 y con 20 escalones, y 3.865–3.885, 3.870–3.880 y 3.872–3.877 m con 64, 128 y 256
+   elementos. En el anillo no basta: con la marca en el punto siguen quedando intactos (22.8 % con
+   diagonales alternas, 57.7 % con la malla del caso); con la marca en el elemento y diagonales
+   alternas, 16.9 %, 4.2 % y 1.1 % con 8 × 4, 16 × 8 y 32 × 16 (1.0–1.2 % con 1, 20 y 80 escalones).
+7. **u(a) no puede dar la de Park y Kim con estos datos**, como preveía el caso: σz no es intermedia
+   en casi toda la zona rota (para σr < 21.0 MPa, r < 3.70 m, la tensión está en la arista σz = σθ del
+   caso 002). Integrando su ec. (23) con los dos mecanismos de la arista (lo nuestro, un diagnóstico),
+   u(a) = 0.08755 m en vez de 0.08200 m. El motor da 0.08898 m, un 1.6 % más: su frente converge a
+   3.875 m, un 0.6 % más allá de c (el salto de σθ deja pasar del pico a los puntos vecinos), y u(a) va
+   con c a la cuarta.
+
+**Qué significa.** No es un error de la ley en el punto ni del equilibrio: es que la caída instantánea
+(D5), tal como está, no fija una solución única, y el caso se escribió para un modelo en el que la de
+simetría axial no es la que se alcanza. Qué hacer es decisión de la propietaria (spec 008, tasks.md,
+T9): la franja en axisimetría valida la caída con lo que el motor ya tiene; las marcas congeladas la
+harían independiente de los escalones; y en un modelo general de dos dimensiones el resultado frágil
+depende de la malla, cosa que el programa tendría que decir junto al resultado (regla 12).

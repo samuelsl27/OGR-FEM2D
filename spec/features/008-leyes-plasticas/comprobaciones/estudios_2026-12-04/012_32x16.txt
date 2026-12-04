@@ -1,0 +1,1 @@
+caso 012, 32 x 16, g = 1.140175, escalones del caso: tensiones 58.745 % de q; c entre 2.5291 y 1.4363 frente a 2.1453 (h = 0.1961, NO cumple); 2 particiones

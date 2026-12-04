@@ -48,6 +48,32 @@ analítica, se cita por su fuente científica original.
 La distinción es de copyright: el `.ogrfem2d` es propio y el número esperado es un hecho citable; el
 archivo nativo y el manual de otro programa son material de terceros.
 
+## Dónde se corre cada caso: la suite y el banco
+
+Un caso se mide **con su malla** en uno de dos sitios, y lo dice su `esperado.json`:
+
+- **En la suite** (lo normal): un test lo corre en cada pasada, con la malla, el dominio y los ajustes
+  que fijaron sus estudios.
+- **En el banco**, con `"se_corre_en": "banco"` y su motivo en `"por_que_en_el_banco"`: los casos que
+  con su malla tardan demasiado para la suite (minutos, hasta una hora). Los corre
+  `validacion/banco.py`, que lee del caso el valor esperado, las tolerancias y las comparaciones, y
+  sale con 1 si alguno no cumple:
+
+  ```bash
+  .venv/Scripts/python validacion/banco.py           # todos los del banco
+  .venv/Scripts/python validacion/banco.py 009       # los que contengan eso
+  .venv/Scripts/python validacion/banco.py --lista   # los nombra y no corre nada
+  ```
+
+El banco se corre **cada cierto tiempo, cuando el programa ha avanzado mucho**, y siempre antes de
+cerrar una spec que toque las leyes o el solver; lo que imprime va al changelog de esa versión. Los
+tests de la suite **no tienen que ser los casos enteros**: de un caso del banco, la suite guarda lo
+barato (lo que dice su `esperado.json`, que las dos variantes del motor coinciden en una malla gruesa,
+las identidades que se puedan medir en ella). Un test comprueba que los casos que dicen ir al banco son
+los que el banco corre, para que ninguno salga de la suite sin que quede escrito
+(`tests/test_bench_v0020.py`). Decisión de la propietaria del 2026-12-04, como el banco de
+verificación de OGR Slip2D.
+
 ## Reglas
 
 - **La tolerancia va en el caso, no en el test**, porque depende de la calidad de la fuente y de la

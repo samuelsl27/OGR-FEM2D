@@ -1,0 +1,2 @@
+anillo 012 alterno 64 x 32, g = 1.067790, 20 escalones: tensiones 71.440 % de q; marcas entre 2.3596 y 2.3055, c = 2.1453, h = 0.0949 (NO cumple); sin marcar dentro de c - h: 0 de 4448; u(a) de 0.69274 a 0.80173 (solucion 0.01708; dispersion 637.926 %); 1 particiones
+escalonado 012 alterno 64 x 32, g = 1.067790, 20 escalones, 9 pasadas (88 s): tensiones 69.846 % de q; marcas entre 2.3596 y 2.3596, c = 2.1453, h = 0.0949 (NO cumple); sin marcar dentro de c - h: 0 de 4448; u(a) de 0.71098 a 0.82505; 0 particiones

@@ -4,6 +4,8 @@
   "fuente": "Cox, Eason y Hopkins (1961), Phil. Trans. R. Soc. Lond. A 254, 1-45, a traves de de Souza Neto, Peric y Owen (2008), §8.4.4, ecs. (8.152)-(8.153), pags. 350-351",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.03,
+  "se_corre_en": "banco",
+  "por_que_en_el_banco": "con su malla (7696 T6) la curva son unos 45 minutos: no va en la suite (decision de la propietaria, 2026-12-04); se mide con validacion/banco.py",
   "por_que_la_tolerancia": "el valor de la fuente se da con tres cifras (20.1: +-0.25 %) y de Souza Neto et al. quedan a +2 % con su malla; el 2 % de los casos 008 y 009 dejaria sin margen la cifra de la referencia",
   "valor_esperado": {"magnitud": "P_lim", "expresion": "20.1 c", "valor": 9.849, "unidad": "MPa"},
   "variantes": [
@@ -22,12 +24,14 @@
     "analisis": "axisimetria",
     "geometria": {"a": 3.0, "unidad": "m",
                   "seccion": "semiplano meridiano 0 <= r <= W, -D <= z <= 0, eje en r = 0",
-                  "W": null, "D": null},
+                  "W": 30.0, "D": 30.0,
+                  "estudio": "h0 = 0.25 m, g = 1.5^(1/4), ajustes de los estudios: P_lim/(20.1 c) = 1.047171 con W = D = 30 m y 1.054626 con 60 m; cambia 0.0071 < 0.0075, el caso usa 30 m, el del caso 009 (changelog v0.0.18, T8)"},
     "material": {"E": 10000.0, "nu": 0.48, "c": 0.49, "phi": 20.0, "psi": 20.0, "unidad": "MPa y grados"},
     "peso_y_tension_inicial": "ninguno",
     "contorno": "r = 0: u = 0 (el eje, spec 002, D1 bis); r = W: u = 0; z = -D: u = v = 0",
     "malla": {"generador": "tests/_footing.py, la del caso 008 en axisimetria", "elemento": "T6",
-              "h0": null, "crecimiento": null},
+              "h0": 0.125, "crecimiento": 1.0519895055086441,
+              "estudio": "familia anidada h0 = 0.5, 0.25, 0.125 m con g = 1.5^(1/2), 1.5^(1/4), 1.5^(1/8), W = D = 30 m, ajustes de los estudios: error de P_lim +10.157 %, +4.717 % y +2.074 %, meseta 0.073 %, 0.041 % y 0.017 %. La de 0.125 es la primera que cumple el 3 % y la meseta (changelog v0.0.18, T8)"},
     "fases_de_los_estudios": {"tolerancia": 1e-10, "iteraciones_max": 25, "escalones": 20, "particiones_max": 8,
                               "busqueda_lineal": {"beta_ls": 0.8, "amp": 5.0, "eta_max": 25.0, "eta_min": 0.01, "busquedas": 6},
                               "por_que": "los del caso 008"}
@@ -40,5 +44,5 @@
       "que": "con el dominio elegido, familia anidada h0 = 0.5, 0.25, 0.125 m con g = 1.5^(1/2), 1.5^(1/4), 1.5^(1/8)",
       "criterio": "el error de P_lim frente a 20.1 c tiene que bajar al refinar; la malla del caso es la primera que cumple el 3 % y la meseta. Si ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia"}
   },
-  "notas": "Escrito antes de la primera medida (spec 008, T7): el dominio y la malla estan a null y los rellenan los estudios de la T8 sin cambiar los criterios."
+  "notas": "Escrito antes de la primera medida (spec 008, T7): el dominio y la malla estaban a null y los rellenaron los estudios de la T8 (2026-12-04) sin cambiar los criterios."
 }

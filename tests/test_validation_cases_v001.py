@@ -56,14 +56,11 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 
 #: Cases written but not runnable yet, with the reason (tasks.md, T9).
 PENDING: dict[str, str] = {
-    "009-prandtl-zapata-c-phi": "written before measuring; its domain and mesh are fixed by its "
-                                "study (spec 008, T8)",
-    "010-zapata-circular-cox": "written before measuring; its domain and mesh are fixed by its "
-                               "study (spec 008, T8)",
-    "011-hueco-mohr-coulomb-fragil": "written before measuring; its mesh is fixed by its study "
-                                     "(spec 008, T9)",
-    "012-hueco-hoek-brown-fragil": "written before measuring; its mesh is fixed by its study "
-                                   "(spec 008, T15)",
+    "011-hueco-mohr-coulomb-fragil": "no mesh of its study meets it: the brittle drop does not "
+                                     "reach the closed form on the quarter ring (spec 008, T9; "
+                                     "changelog v0.0.18, the finding)",
+    "012-hueco-hoek-brown-fragil": "no mesh of its study meets it, as case 011 (spec 008, T15; "
+                                   "changelog v0.0.19, the finding)",
 }
 
 

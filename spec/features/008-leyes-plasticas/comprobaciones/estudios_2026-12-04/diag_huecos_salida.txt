@@ -1,0 +1,99 @@
+== 1. Caso 011 con la simetria axial impuesta: la franja en axisimetria (la ley y el solver del motor)
+franja axisimetrica 011, 8 elementos, g = 1.690000, 20 escalones: tensiones 36.018 % de q; marcas entre 4.1505 y 4.3340, c = 3.8503, h = 1.1426 (cumple); u(a) de 0.104936 a 0.106341 (solucion 0.081997; error 29.690 %); sigma_z = sigma_theta (arista) en 0 de 42 marcados; 0 particiones
+franja axisimetrica 011, 16 elementos, g = 1.300000, 20 escalones: tensiones 8.804 % de q; marcas entre 4.1802 y 4.2689, c = 3.8503, h = 0.6458 (cumple); u(a) de 0.108267 a 0.108429 (solucion 0.081997; error 32.236 %); sigma_z = sigma_theta (arista) en 2 de 84 marcados; 0 particiones
+franja axisimetrica 011, 32 elementos, g = 1.140175, 20 escalones: tensiones 1.791 % de q; marcas entre 3.8567 y 3.8952, c = 3.8503, h = 0.3018 (cumple); u(a) de 0.088957 a 0.088971 (solucion 0.081997; error 8.506 %); sigma_z = sigma_theta (arista) en 11 de 154 marcados; 0 particiones
+franja axisimetrica 011, 64 elementos, g = 1.067790, 20 escalones: tensiones 0.515 % de q; marcas entre 3.8654 y 3.8846, c = 3.8503, h = 0.1558 (cumple); u(a) de 0.088983 a 0.088984 (solucion 0.081997; error 8.522 %); sigma_z = sigma_theta (arista) en 69 de 308 marcados; 0 particiones
+== 2. La franja y los escalones (el motor: la marca se decide dentro de las iteraciones)
+franja axisimetrica 011, 32 elementos, g = 1.140175, 1 escalones: tensiones 1.797 % de q; marcas entre 3.8567 y 3.8952, c = 3.8503, h = 0.3018 (cumple); u(a) de 0.088956 a 0.088972 (solucion 0.081997; error 8.506 %); sigma_z = sigma_theta (arista) en 11 de 154 marcados; 0 particiones
+franja axisimetrica 011, 32 elementos, g = 1.140175, 5 escalones: tensiones 1.798 % de q; marcas entre 3.8567 y 3.8952, c = 3.8503, h = 0.3018 (cumple); u(a) de 0.088956 a 0.088971 (solucion 0.081997; error 8.506 %); sigma_z = sigma_theta (arista) en 11 de 154 marcados; 0 particiones
+franja axisimetrica 011, 32 elementos, g = 1.140175, 80 escalones: tensiones 1.788 % de q; marcas entre 3.8567 y 3.8952, c = 3.8503, h = 0.3018 (cumple); u(a) de 0.088958 a 0.088970 (solucion 0.081997; error 8.505 %); sigma_z = sigma_theta (arista) en 9 de 154 marcados; 0 particiones
+franja axisimetrica 011, 64 elementos, g = 1.067790, 320 escalones: tensiones 71.182 % de q; marcas entre 4.0311 y 4.0517, c = 3.8503, h = 0.1558 (NO cumple); u(a) de 0.098703 a 0.098704 (solucion 0.081997; error 20.376 %); sigma_z = sigma_theta (arista) en 70 de 322 marcados; 0 particiones
+franja axisimetrica 011, 128 elementos, g = 1.033339, 20 escalones: tensiones 78.670 % de q; marcas entre 3.9516 y 3.9616, c = 3.8503, h = 0.0792 (NO cumple); u(a) de 0.093790 a 0.093790 (solucion 0.081997; error 14.383 %); sigma_z = sigma_theta (arista) en 416 de 630 marcados; 0 particiones
+franja axisimetrica 011, 256 elementos, g = 1.016533, 20 escalones: tensiones 82.761 % de q; marcas entre 3.9128 y 3.9177, c = 3.8503, h = 0.0399 (NO cumple); u(a) de 0.091368 a 0.091368 (solucion 0.081997; error 11.429 %); sigma_z = sigma_theta (arista) en 1162 de 1246 marcados; 1 particiones
+franja axisimetrica 011, 256 elementos, g = 1.016533, 80 escalones: tensiones 0.534 % de q; marcas entre 3.8723 y 3.8771, c = 3.8503, h = 0.0399 (cumple); u(a) de 0.088982 a 0.088982 (solucion 0.081997; error 8.519 %); sigma_z = sigma_theta (arista) en 1162 de 1232 marcados; 4 particiones
+== 3. La franja con las marcas congeladas dentro de las iteraciones (prototipo, marca en el punto)
+marcas congeladas (punto), franja axisimetrica 011, 32 elementos, g = 1.140175, 2 escalones, 8 pasadas (11 s): tensiones 1.797 % de q; marcas entre 3.8567 y 3.8952, c = 3.8503, h = 0.3018 (cumple); u(a) de 0.088956 a 0.088972; 0 particiones
+marcas congeladas (punto), franja axisimetrica 011, 64 elementos, g = 1.067790, 2 escalones, 10 pasadas (27 s): tensiones 0.515 % de q; marcas entre 3.8654 y 3.8846, c = 3.8503, h = 0.1558 (cumple); u(a) de 0.088983 a 0.088984; 0 particiones
+marcas congeladas (punto), franja axisimetrica 011, 128 elementos, g = 1.033339, 2 escalones, 11 pasadas (61 s): tensiones 0.517 % de q; marcas entre 3.8700 y 3.8796, c = 3.8503, h = 0.0792 (cumple); u(a) de 0.088985 a 0.088985; 0 particiones
+marcas congeladas (punto), franja axisimetrica 011, 256 elementos, g = 1.016533, 2 escalones, 13 pasadas (141 s): tensiones 0.534 % de q; marcas entre 3.8723 y 3.8771, c = 3.8503, h = 0.0399 (cumple); u(a) de 0.088982 a 0.088982; 0 particiones
+== 4. Caso 011, el cuarto de anillo en deformacion plana, por patron de diagonales (el motor, 20 escalones)
+anillo 011 quiral 8 x 4, g = 1.690000, 20 escalones: tensiones 83.346 % de q; marcas entre 4.2187 y 2.2000, c = 3.8503, h = 1.1426 (NO cumple); sin marcar dentro de c - h: 6 de 28; u(a) de 0.01402 a 0.10840 (solucion 0.08200; dispersion 115.110 %); 0 particiones
+anillo 011 quiral 16 x 8, g = 1.300000, 20 escalones: tensiones 85.201 % de q; marcas entre 3.8958 y 2.0870, c = 3.8503, h = 0.6458 (NO cumple); sin marcar dentro de c - h: 77 de 200; u(a) de 0.01382 a 0.09262 (solucion 0.08200; dispersion 96.094 %); 1 particiones
+anillo 011 quiral 32 x 16, g = 1.140175, 20 escalones: tensiones 102.124 % de q; marcas entre 4.4149 y 2.0406, c = 3.8503, h = 0.3018 (NO cumple); sin marcar dentro de c - h: 350 de 944; u(a) de 0.04607 a 0.10049 (solucion 0.08200; dispersion 66.373 %); 1 particiones
+anillo 011 alterno 8 x 4, g = 1.690000, 20 escalones: tensiones 17.274 % de q; marcas entre 3.6474 y 2.7381, c = 3.8503, h = 1.1426 (cumple); sin marcar dentro de c - h: 0 de 28; u(a) de 0.07961 a 0.09951 (solucion 0.08200; dispersion 24.275 %); 0 particiones
+anillo 011 alterno 16 x 8, g = 1.300000, 20 escalones: tensiones 38.217 % de q; marcas entre 3.8958 y 2.0870, c = 3.8503, h = 0.6458 (NO cumple); sin marcar dentro de c - h: 24 de 200; u(a) de 0.09976 a 0.11559 (solucion 0.08200; dispersion 19.306 %); 0 particiones
+anillo 011 alterno 32 x 16, g = 1.140175, 20 escalones: tensiones 35.787 % de q; marcas entre 3.8747 y 2.2268, c = 3.8503, h = 0.3018 (NO cumple); sin marcar dentro de c - h: 32 de 944; u(a) de 0.08881 a 0.08929 (solucion 0.08200; dispersion 0.593 %); 0 particiones
+anillo 011 cruz 8 x 4, g = 1.690000, 20 escalones: tensiones 6.570 % de q; marcas entre 3.6474 y 3.9331, c = 3.8503, h = 1.1426 (cumple); sin marcar dentro de c - h: 0 de 68; u(a) de 0.08437 a 0.08487 (solucion 0.08200; dispersion 0.611 %); 0 particiones
+anillo 011 cruz 16 x 8, g = 1.300000, 20 escalones: tensiones 47.334 % de q; marcas entre 3.8958 y 2.3435, c = 3.8503, h = 0.6458 (NO cumple); sin marcar dentro de c - h: 48 de 424; u(a) de 0.08893 a 0.09047 (solucion 0.08200; dispersion 1.886 %); 0 particiones
+anillo 011 cruz 32 x 16, g = 1.140175, 20 escalones: tensiones 37.414 % de q; marcas entre 3.9607 y 2.3699, c = 3.8503, h = 0.3018 (NO cumple); sin marcar dentro de c - h: 192 de 1904; u(a) de 0.08873 a 0.09255 (solucion 0.08200; dispersion 4.658 %); 0 particiones
+== 5. El anillo 32 x 16 y los escalones (el motor)
+anillo 011 quiral 32 x 16, g = 1.140175, 1 escalones: tensiones 46.731 % de q; marcas entre 4.6110 y 2.3398, c = 3.8503, h = 0.3018 (NO cumple); sin marcar dentro de c - h: 22 de 944; u(a) de 0.10500 a 0.10988 (solucion 0.08200; dispersion 5.953 %); 0 particiones
+anillo 011 quiral 32 x 16, g = 1.140175, 5 escalones: tensiones 53.326 % de q; marcas entre 4.6110 y 2.0406, c = 3.8503, h = 0.3018 (NO cumple); sin marcar dentro de c - h: 59 de 944; u(a) de 0.09661 a 0.12004 (solucion 0.08200; dispersion 28.582 %); 0 particiones
+anillo 011 alterno 32 x 16, g = 1.140175, 1 escalones: tensiones 0.976 % de q; marcas entre 3.8747 y 3.8747, c = 3.8503, h = 0.3018 (cumple); sin marcar dentro de c - h: 0 de 944; u(a) de 0.08886 a 0.08900 (solucion 0.08200; dispersion 0.174 %); 0 particiones
+anillo 011 alterno 32 x 16, g = 1.140175, 5 escalones: tensiones 8.320 % de q; marcas entre 3.8747 y 2.4687, c = 3.8503, h = 0.3018 (NO cumple); sin marcar dentro de c - h: 16 de 944; u(a) de 0.08858 a 0.08910 (solucion 0.08200; dispersion 0.637 %); 0 particiones
+== 6. El anillo con los puntos de r < c marcados desde el principio (el equilibrio de la solucion cerrada existe en la malla)
+premarcado 011 quiral 16 x 8: tensiones 9.197 % de q; marcas que cambian en la fase: 29; no marcados, sigma_theta - pico = -20.587 % de q en el peor (negativo: dentro del pico); marcados, |sigma_theta - residual| <= 4.741 % de q; u(a) de 0.09749 a 0.10232; 0 particiones
+premarcado 011 quiral 32 x 16: tensiones 1.611 % de q; marcas que cambian en la fase: 16; no marcados, sigma_theta - pico = -2.068 % de q en el peor (negativo: dentro del pico); marcados, |sigma_theta - residual| <= 0.013 % de q; u(a) de 0.08879 a 0.08905; 0 particiones
+premarcado 012 quiral 32 x 16: tensiones 17.710 % de q; marcas que cambian en la fase: 48; no marcados, sigma_theta - pico = -8.883 % de q en el peor (negativo: dentro del pico); marcados, |sigma_theta - residual| <= 1.423 % de q; u(a) de 0.40594 a 1.18109; 0 particiones
+premarcado 012 alterno 32 x 16: tensiones 4.842 % de q; marcas que cambian en la fase: 64; no marcados, sigma_theta - pico = -17.593 % de q en el peor (negativo: dentro del pico); marcados, |sigma_theta - residual| <= 0.218 % de q; u(a) de 0.41521 a 0.86329; 0 particiones
+== 7. El anillo con las marcas congeladas (prototipo, marca en el elemento)
+escalonado 011 quiral 8 x 4, g = 1.690000, 20 escalones, 5 pasadas (0 s): tensiones 17.316 % de q; marcas entre 4.2187 y 4.2187, c = 3.8503, h = 1.1426 (cumple); sin marcar dentro de c - h: 0 de 28; u(a) de 0.09807 a 0.11994; 0 particiones
+escalonado 011 quiral 16 x 8, g = 1.300000, 20 escalones, 6 pasadas (2 s): tensiones 11.072 % de q; marcas entre 4.2187 y 3.5729, c = 3.8503, h = 0.6458 (cumple); sin marcar dentro de c - h: 0 de 200; u(a) de 0.10055 a 0.11143; 0 particiones
+escalonado 011 quiral 32 x 16, g = 1.140175, 20 escalones, 11 pasadas (15 s): tensiones 48.528 % de q; marcas entre 4.6110 y 2.8726, c = 3.8503, h = 0.3018 (NO cumple); sin marcar dentro de c - h: 8 de 944; u(a) de 0.09842 a 0.11054; 0 particiones
+escalonado 011 alterno 8 x 4, g = 1.690000, 20 escalones, 3 pasadas (0 s): tensiones 16.893 % de q; marcas entre 3.6474 y 3.6474, c = 3.8503, h = 1.1426 (cumple); sin marcar dentro de c - h: 0 de 28; u(a) de 0.07529 a 0.09072; 0 particiones
+escalonado 011 alterno 16 x 8, g = 1.300000, 20 escalones, 6 pasadas (2 s): tensiones 4.197 % de q; marcas entre 4.2187 y 4.2187, c = 3.8503, h = 0.6458 (cumple); sin marcar dentro de c - h: 0 de 200; u(a) de 0.10799 a 0.10914; 0 particiones
+escalonado 011 alterno 32 x 16, g = 1.140175, 20 escalones, 5 pasadas (6 s): tensiones 1.110 % de q; marcas entre 3.8747 y 3.8747, c = 3.8503, h = 0.3018 (cumple); sin marcar dentro de c - h: 0 de 944; u(a) de 0.08887 a 0.08900; 0 particiones
+escalonado 011 alterno 32 x 16, g = 1.140175, 1 escalones, 5 pasadas (2 s): tensiones 0.976 % de q; marcas entre 3.8747 y 3.8747, c = 3.8503, h = 0.3018 (cumple); sin marcar dentro de c - h: 0 de 944; u(a) de 0.08886 a 0.08900; 0 particiones
+escalonado 011 alterno 32 x 16, g = 1.140175, 80 escalones, 5 pasadas (17 s): tensiones 1.160 % de q; marcas entre 3.8747 y 3.8747, c = 3.8503, h = 0.3018 (cumple); sin marcar dentro de c - h: 0 de 944; u(a) de 0.08888 a 0.08900; 0 particiones
+== 8. El anillo con las marcas congeladas (prototipo, marca en el punto)
+marcas congeladas (punto) 011 quiral 16 x 8, g = 1.300000, 2 escalones, 9 pasadas (6 s): tensiones 45.274 % de q; marcas entre 3.8958 y 2.5470, c = 3.8503, h = 0.6458 (NO cumple); sin marcar dentro de c - h: 9 de 200; u(a) de 0.08215 a 0.10916; 0 particiones
+marcas congeladas (punto) 011 quiral 32 x 16, g = 1.140175, 2 escalones, 20 pasadas (65 s): tensiones 57.749 % de q; marcas entre 4.4149 y 3.1922, c = 3.8503, h = 0.3018 (NO cumple); sin marcar dentro de c - h: 30 de 944; u(a) de 0.09105 a 0.11484; 0 particiones
+marcas congeladas (punto) 011 alterno 16 x 8, g = 1.300000, 2 escalones, 9 pasadas (5 s): tensiones 12.428 % de q; marcas entre 3.8958 y 2.5470, c = 3.8503, h = 0.6458 (NO cumple); sin marcar dentro de c - h: 16 de 200; u(a) de 0.10073 a 0.10286; 0 particiones
+marcas congeladas (punto) 011 alterno 32 x 16, g = 1.140175, 2 escalones, 8 pasadas (17 s): tensiones 22.828 % de q; marcas entre 3.7238 y 3.4406, c = 3.8503, h = 0.3018 (NO cumple); sin marcar dentro de c - h: 16 de 944; u(a) de 0.08493 a 0.08507; 0 particiones
+== 9. Caso 012, el anillo (el motor y el prototipo de elemento)
+anillo 012 quiral 16 x 8, g = 1.300000, 20 escalones: tensiones 19.678 % de q; marcas entre 2.3192 y 1.4425, c = 2.1453, h = 0.4198 (NO cumple); sin marcar dentro de c - h: 3 de 232; u(a) de 0.26910 a 1.64511 (solucion 0.01708; dispersion 8054.396 %); 0 particiones
+anillo 012 quiral 32 x 16, g = 1.140175, 20 escalones: tensiones 58.744 % de q; marcas entre 2.5291 y 1.4363, c = 2.1453, h = 0.1961 (NO cumple); sin marcar dentro de c - h: 48 de 1072; u(a) de 0.36169 a 0.98537 (solucion 0.01708; dispersion 3650.628 %); 2 particiones
+anillo 012 alterno 16 x 8, g = 1.300000, 20 escalones: tensiones 7.960 % de q; marcas entre 2.3192 y 2.3192, c = 2.1453, h = 0.4198 (cumple); sin marcar dentro de c - h: 0 de 232; u(a) de 0.22690 a 1.32548 (solucion 0.01708; dispersion 6430.442 %); 0 particiones
+anillo 012 alterno 32 x 16, g = 1.140175, 20 escalones: tensiones 4.815 % de q; marcas entre 2.2074 y 2.3055, c = 2.1453, h = 0.1961 (cumple); sin marcar dentro de c - h: 0 de 1072; u(a) de 0.53250 a 1.11804 (solucion 0.01708; dispersion 3427.427 %); 0 particiones
+escalonado 012 alterno 16 x 8, g = 1.300000, 20 escalones, 5 pasadas (2 s): tensiones 12.370 % de q; marcas entre 2.3192 y 2.3192, c = 2.1453, h = 0.4198 (cumple); sin marcar dentro de c - h: 0 de 232; u(a) de 0.19918 a 1.11077; 0 particiones
+escalonado 012 alterno 32 x 16, g = 1.140175, 20 escalones, 7 pasadas (12 s): tensiones 4.703 % de q; marcas entre 2.3055 y 2.3055, c = 2.1453, h = 0.1961 (cumple); sin marcar dentro de c - h: 0 de 1072; u(a) de 0.43225 a 0.89977; 0 particiones
+== 10. Caso 011, u(a): la zona de arista
+c = 3.85034 m; arista sigma_z = sigma_theta para r < 3.6997 m (sigma_r < 20.974 MPa)
+u(a): Park y Kim (sigma_z intermedia) 0.081997 m; con la zona de arista 0.087551 m (+6.77 %)
+== 11. Caso 011, las tensiones medias por corona y los puntos sin marcar (alterno 32 x 16, el motor)
+anillo 011 alterno 32 x 16, g = 1.140175, 20 escalones: tensiones 35.787 % de q; marcas entre 3.8747 y 2.2268, c = 3.8503, h = 0.3018 (NO cumple); sin marcar dentro de c - h: 32 de 944; u(a) de 0.08881 a 0.08929 (solucion 0.08200; dispersion 0.593 %); 0 particiones
+corona r0-r1 | puntos, marcados | media sigma_r, sigma_theta | solucion en el centro de masas | error % de q
+  2.000-2.081 |   80,   80 |    0.284   18.163 |    0.286   18.177 |  -0.001  -0.014
+  2.081-2.174 |  128,  128 |    1.036   20.339 |    1.161   20.804 |  -0.125  -0.465
+  2.174-2.280 |   64,   48 |    2.581   31.630 |    2.075   23.546 |   0.505   8.084
+  2.280-2.400 |   96,   96 |    2.799   23.641 |    3.004   26.333 |  -0.205  -2.692
+  2.400-2.537 |  128,  128 |    4.981   32.262 |    4.574   31.044 |   0.407   1.218
+  2.537-2.694 |   96,   96 |    6.761   37.569 |    6.473   36.738 |   0.288   0.831
+  2.694-2.873 |   96,   96 |    8.435   41.880 |    8.501   42.822 |  -0.065  -0.942
+  2.873-3.076 |   64,   48 |   10.665   57.690 |   10.494   48.801 |   0.172   8.889
+  3.076-3.308 |  128,  128 |   14.074   58.663 |   13.499   57.816 |   0.576   0.847
+  3.308-3.573 |   64,   64 |   17.558   69.964 |   16.969   68.228 |   0.589   1.736
+  3.573-3.875 |   96,   96 |   21.264   81.110 |   20.622   79.188 |   0.641   1.923
+  3.875-4.219 |   96,   16 |   28.844  156.988 |   28.657  169.014 |   0.187 -12.026
+  4.219-4.611 |  128,    0 |   41.771  155.935 |   41.597  156.074 |   0.173  -0.139
+  4.611-5.058 |   96,    0 |   52.622  145.059 |   52.497  145.174 |   0.125  -0.116
+  5.058-5.568 |   96,    0 |   60.617  137.062 |   60.513  137.158 |   0.104  -0.095
+  5.568-6.150 |   64,    0 |   66.315  131.306 |   66.273  131.398 |   0.042  -0.092
+  6.150-6.813 |   96,    0 |   71.391  126.285 |   71.318  126.353 |   0.073  -0.068
+sin marcar con r < c - h: r, sigma_r, sigma_theta | residual y pico para su sigma_r
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+  r = 2.2268:    4.978   59.333 |   32.255  118.858
+== 12. Caso 011, la franja de 32 elementos: los puntos marcados frente a la arista sigma_z = sigma_theta
+franja axisimetrica 011, 32 elementos: de 154 puntos marcados, sigma_z frente a sigma_theta: {'a menos de 1e-06 q': 127, 'a menos de 1e-09 q': 11, 'a menos de 0.001 q': 9, 'sigma_z menor (plano principal)': 7}; los de sigma_z menor, entre r = 3.733 y 3.857 m (la solucion pone la arista en r < 3.700 m)
+== 13. La franja de 512 elementos (el motor, 20 escalones)
+ogr_fem2d.engine.reference.solver.NotConvergedError: step 29 did not converge: relative residual 2.120e-01 after 25 iterations

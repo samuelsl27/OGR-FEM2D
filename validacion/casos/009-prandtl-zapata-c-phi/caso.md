@@ -42,4 +42,26 @@ conos de Drucker-Prager) **no** es valor esperado: es su discretización. Se ano
 
 ## Tolerancia y estudios
 
-En `esperado.json`, escritos antes de la primera medida (spec 008, T7).
+En `esperado.json`, escritos antes de la primera medida (spec 008, T7). Lo que dieron los estudios
+(T8 y T12, 2026-12-04; `spec/features/008-leyes-plasticas/comprobaciones/estudios_2026-12-04/`), con
+los criterios como estaban:
+
+- **Dominio**: W = D = 30 m. Con 60 m, P(32 δe) cambia un 0.42 %, menos del 0.5 % del criterio (la de
+  60 m no pasa de 32 δe: en 48 no converge, hallazgo de robustez).
+- **Malla**: h0 = 0.25 m, g = 1.5^(1/4), 1924 T6: **P_lim a +1.471 %** de N_c c, meseta 0.003 %. Con
+  h0 = 0.5 m, +2.901 %; con 0.125 m el error sigue bajando (+0.69 % en 8 δe) pero no converge en 12 δe
+  (robustez, spec 011). La de 0.25 es la primera que cumple.
+- **Drucker-Prager**, con esa malla: el ajuste en deformación plana, **+1.470 %** y meseta 0.003 %, la
+  carga del Mohr-Coulomb; el cono exterior da 2.4227 N_c c y el interior 1.1724 N_c c, los dos por
+  encima (35.9 c y 17.4 c; de Souza Neto et al. dan 35.7 y 17.3 con su malla, que no son valor
+  esperado).
+- **No asociado** (ψ = 10°, sin criterio): no converge en 1 δe (llega a 0.375 de esa fase,
+  `LineSearchError`); anotado para la spec 011.
+
+## Dónde se corre
+
+**En el banco** (`validacion/banco.py`, `validacion/README.md`), no en la suite: con su malla, las dos
+variantes y los tres ajustes son unos 20 minutos. En la suite queda lo barato del caso
+(`tests/test_cases_009_010_v0018.py`, `tests/test_bench_v0020.py`): lo que dice su `esperado.json`,
+que Rust da lo de la referencia en la malla gruesa, y que en ella Drucker-Prager ajustado en
+deformación plana da la carga del Mohr-Coulomb y los conos más.

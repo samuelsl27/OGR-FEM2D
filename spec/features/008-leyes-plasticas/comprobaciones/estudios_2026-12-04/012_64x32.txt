@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "C:\Desarrollo\OGR_Suite\FEM2D\OGR-FEM2D\spec\features\008-leyes-plasticas\comprobaciones\estudio_hueco_fragil.py", line 147, in <module>
+    mesh, points, result = solve(a.n_radial, a.n_theta, a.growth, a.escalones,
+                           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 solver.REFERENCE if a.referencia else RUST, case)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Desarrollo\OGR_Suite\FEM2D\OGR-FEM2D\spec\features\008-leyes-plasticas\comprobaciones\estudio_hueco_fragil.py", line 86, in solve
+    result = solver.solve_stage(model, [(-q, -q, -q, 0.0)] * len(points), [0.0] * (2 * len(mesh.nodes)),
+                                steps or f["escalones"], f["tolerancia"], f["iteraciones_max"],
+                                f["particiones_max"], variant,
+                                line_search=solver.LineSearch(0.8, 5.0, 25.0, 0.01, 6))
+  File "C:\Desarrollo\OGR_Suite\FEM2D\OGR-FEM2D\ogr_fem2d\engine\reference\solver.py", line 1062, in solve_stage
+    increment(number, converged, converged_states, factor, pending[0]))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Desarrollo\OGR_Suite\FEM2D\OGR-FEM2D\ogr_fem2d\engine\reference\solver.py", line 999, in increment
+    raise NotConvergedError(number, history)
+ogr_fem2d.engine.reference.solver.NotConvergedError: step 34 did not converge: relative residual 1.260e-01 after 25 iterations

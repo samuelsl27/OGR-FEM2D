@@ -37,8 +37,14 @@ Mutaciones, 5 de 5 cazadas: el exterior y el interior cambiados; η̄ tomado com
 el vértice del texto impreso; el término volumétrico de la tangente sin η̄; Rust sin el índice del
 ajuste.
 
-**La variante Drucker-Prager del caso 009** (T12) se mide con la malla y el dominio que fije la de
-Mohr-Coulomb (T8): pendiente.
+**La variante Drucker-Prager del caso 009** (T12, 2026-12-04), con la malla y el dominio que fijó la
+de Mohr-Coulomb (T8: W = D = 30 m, h0 = 0.25 m): con el ajuste en deformación plana, **P_lim a
++1.470 %** de N_c c y meseta 0.003 % (el Mohr-Coulomb, +1.471 %): dentro del 2 %. El cono exterior da
+2.4227 N_c c y el interior 1.1724 N_c c (mesetas 0.006 % y 0.004 %), los dos por encima: tres ajustes,
+tres cargas (35.9 c, 17.4 c y 15.05 c; de Souza Neto et al. dan 35.7, 17.3 y 15.0 con su malla). El
+caso va al banco (`validacion/banco.py`, changelog v0.0.18, T8), que mide las dos variantes y los
+tres ajustes; en la suite, `tests/test_bench_v0020.py` comprueba en la malla gruesa que el ajuste en
+deformación plana da la carga del Mohr-Coulomb dentro de la tolerancia de la meseta, y los conos más.
 
 ## T13 y T14 — Hoek-Brown generalizado (2026-12-04)
 
@@ -82,7 +88,34 @@ rechazados por su nombre). Mutaciones, 6 de 6 cazadas y una equivalente (arriba)
 como el criterio; el vecino de l1 el de l2; sin el paso atrás de (6.24); la normal del plano p_IV-III sin
 orientar; la caída juzgada con el residual; Rust sin la fila residual.
 
-**STR-03** (T15) y la identidad de GHB con a ≥ 0.5 en un anillo: pendientes.
+## T15 — El caso 012 (STR-03) no sale: el hallazgo (2026-12-04)
+
+El caso se escribió antes de medir (commit `dfcf0c6`): Hoek y Brown (1980), ecs. (92)–(106), leídas
+sobre la página, en el anillo finito; a = 1 m, b = 20 m, σci = 100 MPa, pico mb = 2.515, s = 0.003865,
+residual 0.5 y 1·10⁻⁵, mg = mb_r; c = 2.1453 m. **El estudio**: tensiones a 21.8 %, 19.7 % y 58.7 % de
+q con 8 × 4, 16 × 8 y 32 × 16, y la de 64 × 32 no converge (escalón 34). Ninguna cumple y el error no
+baja: hallazgo; el caso sigue en la lista de pendientes.
+
+Es el mismo del caso 011 (changelog v0.0.18, T9: la caída instantánea no fija una solución única y en
+el cuarto de anillo la de simetría axial no es la que se alcanza), y aquí hay dos cosas más, que se
+ven con una malla de diagonales alternas, donde no queda ningún punto intacto dentro de la zona rota:
+
+- **El frente acaba entre 2.2 y 2.4 m y no en 2.145 m**, con el motor y con el prototipo de marcas
+  congeladas, y lo mismo pasa con los puntos de r < c marcados desde el principio (4.7–4.8 % de q con
+  32 × 16 en los tres; con 64 × 32 el frente está en 2.31–2.36 m). El residual casi no tiene resistencia sin confinamiento (s_r = 10⁻⁵: 0.32 MPa en la pared
+  sin presión interior), y la tensión radial arranca desde la pared con pendiente casi nula: con
+  s_r = 0, dσr/d ln r = √(m_r σci σr) tiene dos soluciones desde σr = 0. Lo que la malla retrasa ese
+  arranque en la pared desplaza toda la zona rota hacia fuera.
+- **mg = mb_r fue una mala elección mía**: «asociado» en esa superficie residual es una dilatancia de
+  hasta 80 en la pared (1 + a mg (mg σ3/σci + s)^(a − 1) con σ3 = 0), y u(a) sale del orden del radio
+  (0.4–1.4 m con a = 1 m) y distinta según el ángulo. Las tensiones de la solución no dependen del
+  flujo; lo que el modelo es capaz de aproximar, sí. Con mg = 0.02 el flujo no asociado no converge
+  (robustez, spec 011). La ficha da «0°, 30°» sin decir a cuál corresponden sus figuras.
+
+Además, la ley de Hoek-Brown solo está en deformación plana (D12): la franja en axisimetría que da la
+solución del caso 011 no se puede montar para este sin ampliarla.
+
+**La identidad de GHB con a ≥ 0.5 en un anillo** (Carranza-Torres 2004): pendiente.
 
 ## El motor y la interfaz de las variantes
 

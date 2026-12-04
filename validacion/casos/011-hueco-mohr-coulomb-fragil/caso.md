@@ -44,3 +44,14 @@ reproducida por la integración a 1e-13).
 ## Tolerancia y estudios
 
 En `esperado.json`, escritos antes de la primera medida (spec 008, T9).
+
+## Estado: hallazgo (2026-12-04)
+
+El estudio de malla no encontró ninguna que cumpla (tensiones a 83–107 % de q, sin bajar al refinar),
+y según el protocolo es un hallazgo: **el caso no tiene malla y no se corre**; sus criterios no se han
+tocado. Investigado (changelog v0.0.18, T9): la caída instantánea a residual no fija una solución
+única. Con la simetría axial impuesta (el mismo problema como franja en axisimetría) el motor da esta
+solución, a 1.79 % con 32 elementos y a 0.52 % con 64; en el cuarto de anillo llega a otro equilibrio,
+con puntos intactos dentro de la zona rota. u(a) quedaría en informativa, como preveía el caso: σz no
+es intermedia para r < 3.70 m. Qué modelo lleva el caso es decisión de la propietaria (spec 008,
+tasks.md, T9).

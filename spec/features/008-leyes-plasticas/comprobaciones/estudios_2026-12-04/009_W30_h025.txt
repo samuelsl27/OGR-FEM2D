@@ -1,0 +1,18 @@
+caso 009, mc  psi = 20.0, W = D = 30/30, h0 = 0.25, g = 1.106682: 1924 T6, delta_e = 4.019460e-03 m
+    0.25 delta_e  P = 1.798053 MPa  P/P_lim = 0.247359  (6 s, 0 particiones)
+    0.50 delta_e  P = 3.355161 MPa  P/P_lim = 0.461571  (17 s, 0 particiones)
+    0.75 delta_e  P = 4.470974 MPa  P/P_lim = 0.615073  (29 s, 0 particiones)
+    1.00 delta_e  P = 5.389224 MPa  P/P_lim = 0.741397  (40 s, 0 particiones)
+    1.50 delta_e  P = 6.793150 MPa  P/P_lim = 0.934536  (54 s, 0 particiones)
+    2.00 delta_e  P = 7.367380 MPa  P/P_lim = 1.013533  (69 s, 0 particiones)
+    3.00 delta_e  P = 7.370626 MPa  P/P_lim = 1.013980  (91 s, 0 particiones)
+    4.00 delta_e  P = 7.371485 MPa  P/P_lim = 1.014098  (113 s, 0 particiones)
+    6.00 delta_e  P = 7.372466 MPa  P/P_lim = 1.014233  (134 s, 0 particiones)
+    8.00 delta_e  P = 7.373074 MPa  P/P_lim = 1.014316  (156 s, 0 particiones)
+   12.00 delta_e  P = 7.373832 MPa  P/P_lim = 1.014421  (180 s, 0 particiones)
+   16.00 delta_e  P = 7.374301 MPa  P/P_lim = 1.014485  (202 s, 0 particiones)
+   24.00 delta_e  P = 7.374879 MPa  P/P_lim = 1.014565  (229 s, 0 particiones)
+   32.00 delta_e  P = 7.375242 MPa  P/P_lim = 1.014615  (258 s, 0 particiones)
+   48.00 delta_e  P = 7.375675 MPa  P/P_lim = 1.014674  (290 s, 0 particiones)
+   64.00 delta_e  P = 7.375922 MPa  P/P_lim = 1.014708  (320 s, 0 particiones)
+P_lim: error +1.471 %, meseta 0.003 %

@@ -90,16 +90,27 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   (Hecho el 2026-12-04: el valor del 009, de Davis y Selvadurai (2002), ec. (5.33), con fuente directa;
   el 010, 20.1 c, por de Souza Neto et al.; tolerancias del 2 % y del 3 %.
   `tests/test_cases_009_010_v0018.py`, 3 tests.)
-- [ ] T8. **Los estudios de malla de los casos 009 y 010** con MC asociado (y ψ = 10° anotado, no
+- [x] T8. **Los estudios de malla de los casos 009 y 010** con MC asociado (y ψ = 10° anotado, no
   como criterio).
 
   *Hecho cuando:* las curvas carga–asiento de tres mallas están en el changelog; la meseta, dentro de
   la tolerancia; o el hallazgo (plan, «Anomalías»), parado y reportado.
+  (Hecho el 2026-12-04: el 009 con W = D = 30 m y h0 = 0.25 m, +1.471 %; el 010 con h0 = 0.125 m,
+  +2.074 %; las curvas, en el changelog v0.0.18. Decisión de la propietaria: los dos se miden con su
+  malla **en el banco**, `validacion/banco.py`, no en la suite (el 010 tarda 45 minutos);
+  `tests/test_bench_v0020.py`, 13 tests. Hallazgo de robustez con flujo asociado, a la spec 011.)
 - [ ] T9. **STR-30** (D5, D13), con Park y Kim (2006): la solución leída sobre la página, el caso
   escrito antes de medir con parámetros que plastifiquen, el estudio de dominio y de malla, la ficha
   con su «Seguimiento» y la incoherencia encontrada.
 
   *Hecho cuando:* σr, σθ, ur y el radio plástico dentro de la tolerancia.
+  (2026-12-04, **no hecho: hallazgo**. Ninguna malla del estudio cumple (83–107 % de q) y el error no
+  baja. Investigado a petición de la propietaria (changelog v0.0.18, T9): la caída instantánea no
+  fija una solución única; con la simetría axial impuesta (la franja en axisimetría) la ley y el
+  solver dan la solución (1.79 % con 32 elementos, 0.52 % con 64), y en el cuarto de anillo se llega a
+  otro equilibrio, con puntos intactos dentro de la zona rota. **Pendiente de la decisión de la
+  propietaria**: (a) el caso como franja en axisimetría; (b) las marcas congeladas dentro de las
+  iteraciones, en el motor; (c) el aviso de que el frágil depende de la malla en un modelo general.)
 - [ ] T10. **Cierre de la parte A**: el barrido de las reglas 7 y 12 sobre lo nuevo; el coste A/B;
   `CHANGELOG_v0.0.18.md`; la CI de la rama en verde en las tres plataformas; la fusión en `main`.
 
@@ -114,12 +125,14 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   DP ajustado = MC en su meridiano; la tangente frente a la derivada numérica; ψ > φ rechazado.
   (Hecho el 2026-12-04: `engine/reference/drucker_prager.py`; las erratas de p. 327 y p. 349 en el
   changelog; `tests/test_drucker_prager_v0019.py`, 9 tests.)
-- [ ] T12. **Drucker-Prager en Rust**, y la variante DP del caso 009.
+- [x] T12. **Drucker-Prager en Rust**, y la variante DP del caso 009.
 
   *Hecho cuando:* Rust igual a la referencia; la zapata con el ajuste en deformación plana dentro de
   la tolerancia del caso; los tres ajustes dan tres cargas distintas (regla 7).
-  (Rust hecho el 2026-12-04, igual bit a bit punto a punto y en un anillo; la variante del caso 009,
-  después de la T8.)
+  (Rust hecho el 2026-12-04, igual bit a bit punto a punto y en un anillo. La variante del caso 009,
+  el mismo día con la malla de la T8: el ajuste en deformación plana a +1.470 %, el cono exterior
+  2.4227 N_c c y el interior 1.1724 N_c c; changelog v0.0.19. Se mide en el banco; en la suite, la
+  identidad en la malla gruesa.)
 - [x] T13. **GHB en la referencia** (D8): Clausen cap. 6 y apéndice E sobre la página; superficie,
   arista, vértice, potencial (6.13), residual.
 
@@ -133,6 +146,11 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   anillo grueso, con y sin caída a residual, a 1e-10.)
 - [ ] T15. **STR-03** (D13), con Hoek y Brown (1980), ecs. (93)–(109), y Park y Kim (2006): como la
   T9; y la identidad de GHB con a ≥ 0.5 en un anillo, con Carranza-Torres (2004).
+  (2026-12-04: el caso 012, escrito antes de medir; **no hecho: hallazgo**, el de la T9 (20–59 % de q,
+  y la malla más fina no converge), más dos cosas propias: el residual casi sin resistencia en la
+  pared desplaza el frente (2.2–2.4 m frente a 2.145 m incluso sin ablandamiento) y mg = mb_r da una
+  dilatancia de hasta 80 en la pared; changelog v0.0.19. La ley no está en axisimetría (D12).
+  **Pendiente de la decisión de la propietaria**, con la T9. La identidad de GHB, sin hacer.)
 - [ ] T16. **Cierre de la parte B**: reglas 7 y 12; el coste A/B (que las leyes nuevas no hagan más
   lento el MC); `CHANGELOG_v0.0.19.md`; la CI de la rama; la fusión.
 

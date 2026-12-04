@@ -42,3 +42,14 @@ Mohr-Coulomb (su ec. 22), que no es el potencial de esta ley (Clausen 2007, ec. 
 ## Tolerancia y estudios
 
 En `esperado.json`, escritos antes de la primera medida (spec 008, T15).
+
+## Estado: hallazgo (2026-12-04)
+
+El estudio de malla no encontró ninguna que cumpla (tensiones a 20–59 % de q; la de 64 × 32 no
+converge), y según el protocolo es un hallazgo: **el caso no tiene malla y no se corre**; sus
+criterios no se han tocado. Es el del caso 011 (la caída instantánea no fija una solución única), con
+dos cosas propias (changelog v0.0.19, T15): el residual casi no tiene resistencia en la pared sin
+presión interior y el frente queda en 2.2–2.4 m en vez de 2.145 m incluso sin ablandamiento; y mg = mb_r,
+elegido arriba, es una dilatancia de hasta 80 en la pared. La ley no está en axisimetría (D12), así que
+la franja que resuelve el caso 011 no se puede montar aquí. Decisión de la propietaria (spec 008,
+tasks.md, T15).
