@@ -69,8 +69,8 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `repeated_node` | un elemento que repite un nudo | — |
 | `degenerate_element` | esquinas con área nula o en sentido horario (área por debajo de 10⁻¹⁰ veces el cuadrado del lado mayor) | el jacobiano sería nulo o negativo. La posición de los nudos intermedios del T6 la comprueba el elemento (det J > 0 en cada punto) |
 | `element_material` | un índice de material que no existe, o un número de índices distinto del de elementos | — |
-| `material` | E ≤ 0, ν fuera de (−1, 0.5), peso negativo; en Mohr-Coulomb, c < 0 o fuera de 0 ≤ ψ ≤ φ < 90° | los límites de la ley (de Souza Neto et al. 2008, §8.2) |
-| `plasticity_not_validated` | Mohr-Coulomb con T3 o en axisimetría | no está validado (spec 002, D6) |
+| `material` | E ≤ 0, ν fuera de (−1, 0.5), peso negativo; en Mohr-Coulomb, c < 0 o fuera de 0 ≤ ψ ≤ φ < 90°; un corte a tracción fuera de 0 ≤ σt < c cot φ; unos valores residuales incompletos, por encima del pico, con ψ > φ_r o con un σt_r sin corte o fuera de su rango | los límites de la ley (de Souza Neto et al. 2008, §8.2; spec 008, D3, D5, D6, RF-7) |
+| `plasticity_not_validated` | Mohr-Coulomb con T3 | no está validado (spec 002, D6; desde la spec 008, D12, sí en axisimetría con T6) |
 | `initial_stresses` | un número de tensiones distinto del de puntos de integración, o una que no son cuatro números finitos | — |
 | `no_stage` | ninguna fase | — |
 | `active` | un número de indicadores distinto del de elementos | — |

@@ -42,32 +42,45 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   el estado pasa a la variante solo si una ley lo guarda, así que Rust y NumPy siguen igual hasta la
   T3; el estado y el modo, fuera de la comparación de `StageOutcome` hasta la T19.
   `tests/test_law_contract_v0018.py`, 12 tests; 7 mutaciones, 7 cazadas.)
-- [ ] T2. **El hallazgo de la 007** (D14, RF-12): «no cambia nada» por los datos de la fase.
+- [x] T2. **El hallazgo de la 007** (D14, RF-12): «no cambia nada» por los datos de la fase.
 
   *Hecho cuando:* la fase repetida después de una plástica (el montaje de la T13 de la 007) no se
   resuelve y lo dice; una que cambia una carga, se resuelve; los casos, bit a bit.
-- [ ] T3. **La interfaz y Rust con el estado** (D2): `update(start, state, du)`,
+  (Hecho el 2026-12-04: `analysis.same_data`, antes de resolver; los ajustes del cálculo no cuentan.
+  `tests/test_unchanged_stage_v0018.py`, 5 tests; 5 mutaciones, 5 cazadas.)
+- [x] T3. **La interfaz y Rust con el estado** (D2): `update(start, state, du)`,
   `integrate(start, state, strains)`, la tabla de ancho fijo y el modo, en `interface.py`,
   `compiled.py` y `rust/src/lib.rs`.
 
   *Hecho cuando:* Rust igual a la referencia en los casos 001 a 008 (bit a bit los que ya lo eran) y
   en la ley de test; el coste A/B en el 002 y el 008, en el mismo proceso, anotado.
-- [ ] T4. **MC en axisimetría** (D12, RF-10): SUMC leído sobre la página (líneas 57 y 65); cuatro
+  (Hecho el 2026-12-04: la tabla de 16 columnas; Rust lleva el estado y da el modo; la huella, 60 de
+  60 bit a bit; el coste A/B, el mismo dentro del ruido (en dos procesos alternados: el `.pyd` de antes
+  y el de ahora no caben en uno). `tests/test_rust_state_v0018.py`, 6 tests; 4 mutaciones, 4 cazadas.)
+- [x] T4. **MC en axisimetría** (D12, RF-10): SUMC leído sobre la página (líneas 57 y 65); cuatro
   componentes en la referencia y en Rust; `plasticity_not_validated` deja pasar MC en axisimetría.
 
   *Hecho cuando:* triaxiales de compresión y de extensión en un punto llegan a la superficie de
   dSN (6.116); la tangente 4 × 4 frente a la derivada numérica; Rust igual; en deformación plana,
   bit a bit.
-- [ ] T5. **El corte a tracción** (D3): Clausen §5.5 leído sobre la página (las nueve regiones de la
+  (Hecho el 2026-12-04: la deformación plana es la axisimetría sin deformación circunferencial;
+  `tests/test_mc_axisymmetric_v0018.py`, 7 tests; 5 mutaciones de la referencia, 5 cazadas; la
+  huella de deformación plana, bit a bit.)
+- [x] T5. **El corte a tracción** (D3): Clausen §5.5 leído sobre la página (las nueve regiones de la
   tabla 5.4 y la tangente de §5.5.2); `T` en el MC, referencia y Rust; el rango 0 ≤ T < c cot φ.
 
   *Hecho cuando:* cada región contra sus ecuaciones escritas en el test; ensayo de tracción uniforme
   hasta σ1 = T; con T ≥ c cot φ rechazado y sin T bit a bit; tangente; Rust igual.
-- [ ] T6. **El residual** (D5): c_r, φ_r, T_r, la marca en el estado, ψ ≤ φ_r; referencia y Rust.
+  (Hecho el 2026-12-04: las regiones por sus multiplicadores (Kuhn-Tucker), únicas por fuerza bruta
+  en 10 000 tanteos; las tangentes de Rankine, las ecs. (5.28) y (5.29). `tests/test_mc_tension_v0018.py`,
+  10 tests; 6 mutaciones, 6 cazadas.)
+- [x] T6. **El residual** (D5): c_r, φ_r, T_r, la marca en el estado, ψ ≤ φ_r; referencia y Rust.
 
   *Hecho cuando:* un ensayo de corte salta a residual en el incremento que viola el pico y se queda;
   residual igual a pico bit a bit con el perfecto; el rechazo de RF-7 con el parámetro; Rust igual.
   El residual se da por validado en la T9, con el caso.
+  (Hecho el 2026-12-04: `n_state` = 1 solo con valores residuales; la caída por tracción lleva los tres
+  valores. `tests/test_mc_residual_v0018.py`, 7 tests; 6 mutaciones, 6 cazadas.)
 - [ ] T7. **Los casos 009 y 010, escritos antes de medir** (D13), en un commit propio: `caso.md`,
   `esperado.json` con la tolerancia, el estudio de malla y la variante DP del 009 (para la parte B);
   el modelo en `tests/_footing.py` (corrida con φ > 0, circular en axisimetría).

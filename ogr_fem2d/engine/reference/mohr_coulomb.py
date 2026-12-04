@@ -38,6 +38,50 @@ Plane strain: the trial stress is three-dimensional with eps_zz = 0, so
 sigma_zz is a principal stress and the plastic strain may have a zz
 component (the elastic one then cancels it).
 
+The tension cut-off (spec 008, D3): the "Modified Mohr-Coulomb" of Clausen,
+J. (2007), *Efficient Non-Linear Finite Element Implementation of
+Elasto-Plasticity for Geotechnical Problems*, PhD thesis, Aalborg
+Universitet, §5.5, pp. 53-58: the Rankine plane f_R = sigma_1 - sigma_t = 0
+(Eq. 5.25), sigma_1 the greatest principal stress and tension positive,
+with an associated flow, beside the Mohr-Coulomb planes with their
+non-associated one; its lines l_R1 (sigma_1 = sigma_2 = sigma_t) and l_R3
+(the Rankine plane on the main Mohr-Coulomb plane), and its points, the
+apex (sigma_t, sigma_t, sigma_t) and sigma_R1, sigma_R2 (Eqs. 5.26-5.27):
+nine regions (Fig. 5.9, Table 5.4). Clausen gives the regions by the
+boundary planes that the plastic directions of their neighbours span
+(§4.2, Eq. 4.14); here each candidate return is solved from its linear
+consistency equations, and the region is the one whose multipliers are all
+non-negative and whose stress is admissible and ordered: the same
+condition, written as Kuhn-Tucker. With no cut-off (``tension`` None) the
+return is the one above, unchanged; with it, that return is kept when it
+leaves sigma_1 <= sigma_t, and the Rankine ones are tried otherwise. The
+tangent of every return, P = I - D_A (G D_A)^-1 G on its active surfaces
+(the edges' formula above), and zero on a point; on the Rankine plane and on
+l_R1 it is Clausen's Eqs. (5.28) and (5.29). The cut-off needs
+0 <= sigma_t < c cot(phi) (above it the Mohr-Coulomb apex already limits the
+tension; spec 008, D3).
+
+The brittle drop to residual (spec 008, D5; "MC-RES"): with residual values
+(c_r, phi_r and, with a cut-off, sigma_t_r) the law keeps one state variable,
+the mark of the point that has failed. No source gives an algorithm for the
+instantaneous drop (de Souza Neto et al. 2008 and Clausen 2007 have none;
+Cai et al. 2007, p. 250, describe it); the closed-form solutions of the
+brittle hole that validate it (Park and Kim 2006, after Brown et al. 1983)
+have a peak elastic zone and a plastic zone wholly at residual strength,
+and that is what this does: an unmarked point whose trial stress breaks the
+PEAK surface (by shear or by tension) is returned to the RESIDUAL surface in
+that same step, with the residual return's consistent tangent, and is
+marked; a marked point is always the residual law. The mark is kept only
+when the step converges (spec 008, D2). One dilatancy psi for peak and
+residual (D6), psi <= phi_r.
+
+Axisymmetry (spec 008, D12): the same return with the hoop direction in the
+place of zz, as subroutine SUMC does (p. 311, lines 57-65: the hoop trial
+strain STRAT(4) enters the trial pressure, the in-plane pair is decomposed
+and the hoop stress is the third principal one, PSTRS(3)); the hoop strain
+is a variable of the problem, so the tangent is 4 x 4, on (eps_r, eps_z,
+eps_theta, gamma_rz), with the hoop row and column that plane strain drops.
+
 The consistent tangent (§8.2.4, pp. 316-319, and subroutine CTMC, pp.
 319-323), for the Newton iterations of the stage (spec 001, D7). It is the
 derivative of the update with respect to the strain, built as the source
@@ -59,8 +103,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from .elastic import stress_increment
-from .laws import SHEAR, LawParameters, LawUpdate
+from .elastic import axisymmetric_stress_increment, stress_increment
+from .laws import RESIDUAL, SHEAR, TENSION, LawParameters, LawUpdate
 
 #: Relative tolerance of the yield check and of the sextant check. The returns
 #: are closed-form, exact up to rounding, so the tolerance only has to absorb
@@ -83,16 +127,70 @@ class MohrCoulomb(LawParameters):
     cohesion: float
     phi: float
     psi: float
+    #: the tension cut-off sigma_t (Clausen 2007, Eq. 5.25), or None
+    tension: float | None = None
+    #: the residual values (spec 008, D5), or None: c_r and phi_r together,
+    #: and sigma_t_r when there is a cut-off
+    residual_cohesion: float | None = None
+    residual_phi: float | None = None
+    residual_tension: float | None = None
+
+    #: its kind and its parameters in the material table (interface.py):
+    #: E, nu, c, phi, psi, whether there is a cut-off, sigma_t, whether there
+    #: are residual values, c_r, phi_r, sigma_t_r
+    KIND = 1
+
+    @property
+    def n_state(self) -> int:
+        """One variable, the mark of failure, with residual values."""
+        return 0 if self.residual_cohesion is None else 1
+
+    def table_row(self) -> tuple[float, ...]:
+        res = self.residual_cohesion is not None
+        return (self.young, self.poisson, self.cohesion, self.phi, self.psi,
+                0.0 if self.tension is None else 1.0,
+                0.0 if self.tension is None else self.tension,
+                1.0 if res else 0.0,
+                self.residual_cohesion if res else 0.0,
+                self.residual_phi if res else 0.0,
+                self.residual_tension if res and self.residual_tension is not None else 0.0)
+
+    @classmethod
+    def from_row(cls, row) -> "MohrCoulomb":
+        res = bool(row[8])
+        return cls(*(float(x) for x in row[1:6]),
+                   tension=float(row[7]) if row[6] else None,
+                   residual_cohesion=float(row[9]) if res else None,
+                   residual_phi=float(row[10]) if res else None,
+                   residual_tension=float(row[11]) if res and row[6] else None)
+
+    def peak(self) -> "MohrCoulomb":
+        """The law with the peak values and no residual ones."""
+        return MohrCoulomb(self.young, self.poisson, self.cohesion, self.phi, self.psi,
+                           self.tension)
+
+    def residual(self) -> "MohrCoulomb":
+        """The law with the residual values (D5): c_r, phi_r, the same psi,
+        sigma_t_r."""
+        return MohrCoulomb(self.young, self.poisson, self.residual_cohesion,
+                           self.residual_phi, self.psi, self.residual_tension)
 
     def integrate(self, stress, state, strain_increment) -> LawUpdate:
-        """update() with its consistent tangent; every return is to a shear
-        surface (mode SHEAR). Plane strain only (spec 002, D6)."""
-        if len(strain_increment) != 3:
-            raise ValueError("Mohr-Coulomb is not validated in axisymmetry "
-                             "(spec 002, D6)")
-        result = update(self, stress, strain_increment, tangent=True)
-        return LawUpdate(result.stress, tuple(state),
-                         0 if result.region == "elastic" else SHEAR,
+        """update() with its consistent tangent and the mode of its region
+        (MODES). Plane strain or axisymmetry (spec 008, D12). With residual
+        values, the brittle drop of the module's notes: the state is the
+        mark (1.0 failed), and RESIDUAL joins the mode of a marked point."""
+        if self.residual_cohesion is None:
+            result = update(self, stress, strain_increment, tangent=True)
+            return LawUpdate(result.stress, tuple(state), MODES[result.region],
+                             result.tangent, result.region)
+        failed = bool(state) and bool(state[0])
+        if not failed:
+            peak = update(self.peak(), stress, strain_increment, tangent=True)
+            if peak.region == "elastic":
+                return LawUpdate(peak.stress, (0.0,), 0, peak.tangent, "elastic")
+        result = update(self.residual(), stress, strain_increment, tangent=True)
+        return LawUpdate(result.stress, (1.0,), MODES[result.region] | RESIDUAL,
                          result.tangent, result.region)
 
     @property
@@ -161,12 +259,122 @@ def _in_order(s: tuple[float, float, float], scale: float) -> bool:
     return s[0] + delta >= s[1] and s[1] + delta >= s[2]
 
 
-def return_principal(m: MohrCoulomb, trial: tuple[float, float, float]
-                     ) -> tuple[tuple[float, float, float], str, tuple[float, float]]:
-    """Return mapping of principal trial stresses ordered s1 >= s2 >= s3.
+#: The mode of failure of each region (laws.py, spec 008, D11).
+MODES = {"elastic": 0, "plane": SHEAR, "right edge": SHEAR, "left edge": SHEAR,
+         "apex": SHEAR, "tension plane": TENSION, "tension edge": TENSION,
+         "tension apex": TENSION, "tension and plane": SHEAR | TENSION,
+         "tension corner": SHEAR | TENSION, "tension and edge": SHEAR | TENSION}
 
-    Returns the updated principal stresses (same order and directions), the
-    region and the multipliers. Box 8.4, steps (iii) and (iv)."""
+#: The Rankine returns (Clausen 2007, Table 5.4), in the order they are
+#: tried, each with its active surfaces: VII the plane, VIII the line l_R1,
+#: IX the apex, IV the line l_R3, V the point sigma_R1 and VI the point
+#: sigma_R2. At sigma_R1 four surfaces meet (the main plane and the left
+#: one coincide there, sigma_1 = sigma_2): the cone of their four plastic
+#: directions is the union of the cones of three of them (Caratheodory), so
+#: the point is tried with each set of three.
+TENSION_RETURNS = (
+    ("tension plane", (("R1",),)),
+    ("tension edge", (("R1", "R2"),)),
+    ("tension apex", (("R1", "R2", "R3"),)),
+    ("tension and plane", (("M", "R1"),)),
+    ("tension corner", (("M", "R1", "R2"), ("ML", "R1", "R2"),
+                        ("M", "ML", "R1"), ("M", "ML", "R2"))),
+    ("tension and edge", (("M", "MR", "R1"),)),
+)
+
+
+def _surfaces(m: MohrCoulomb) -> dict[str, tuple[tuple[float, float, float], float,
+                                                 tuple[float, float, float]]]:
+    """Every plane of the sextant s1 >= s2 >= s3, as (gradient g, value r,
+    flow n): f = g . s - r <= 0. The Mohr-Coulomb ones (p. 297 and the
+    edges' planes) with the flow of Eqs. 8.54-8.59; the Rankine ones on each
+    principal stress (Clausen 2007, Eq. 5.25) with the associated flow."""
+    sf = math.sin(m.phi)
+    r = 2.0 * m.cohesion * math.cos(m.phi)
+    flows = _flows(m)
+    out = {"M": ((1.0 + sf, 0.0, -(1.0 - sf)), r, flows["N1"]),
+           "MR": ((1.0 + sf, -(1.0 - sf), 0.0), r, flows["N6"]),
+           "ML": ((0.0, 1.0 + sf, -(1.0 - sf)), r, flows["N2"])}
+    if m.tension is not None:
+        for k, name in enumerate(("R1", "R2", "R3")):
+            e = tuple(1.0 if i == k else 0.0 for i in range(3))
+            out[name] = (e, m.tension, e)
+    return out
+
+
+def _solve(a: list[list[float]], b: list[float]) -> list[float] | None:
+    """a x = b by Gaussian elimination with partial pivoting (n <= 3);
+    None when a is singular."""
+    n = len(b)
+    rows = [list(r) + [v] for r, v in zip(a, b)]
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda i: abs(rows[i][col]))
+        if rows[pivot][col] == 0.0:
+            return None
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        for i in range(col + 1, n):
+            f = rows[i][col] / rows[col][col]
+            rows[i] = [x - f * y for x, y in zip(rows[i], rows[col])]
+    x = [0.0] * n
+    for i in reversed(range(n)):
+        x[i] = (rows[i][n] - sum(rows[i][j] * x[j] for j in range(i + 1, n))) / rows[i][i]
+    return x
+
+
+def _active_return(m: MohrCoulomb, trial, active: tuple[str, ...]):
+    """The return to the surfaces ``active`` together: sigma = trial -
+    sum lambda_k d_k (Eq. 8.68), d_k the stress change of flow k, with every
+    active f = 0. Returns (sigma, lambdas, d), or None when singular."""
+    surfaces = _surfaces(m)
+    g = [surfaces[k][0] for k in active]
+    d = [_stress_change(m, surfaces[k][2]) for k in active]
+    a = [[sum(x * y for x, y in zip(gj, dk)) for dk in d] for gj in g]
+    rhs = [sum(x * y for x, y in zip(surfaces[k][0], trial)) - surfaces[k][1] for k in active]
+    lam = _solve(a, rhs)
+    if lam is None:
+        return None
+    sigma = tuple(t - sum(lk * dk[i] for lk, dk in zip(lam, d)) for i, t in enumerate(trial))
+    return sigma, lam, d
+
+
+def return_principal(m: MohrCoulomb, trial: tuple[float, float, float]):
+    """Return mapping of principal trial stresses ordered s1 >= s2 >= s3:
+    the updated principal stresses (same order and directions), the region
+    and the multipliers. Without a tension cut-off, Box 8.4 (iii) and (iv);
+    with one, the regions of Clausen (2007), Table 5.4 (see the notes)."""
+    if m.tension is None:
+        return _return_mohr_coulomb(m, trial)
+    scale = max(abs(m.cohesion), abs(m.tension), *(abs(x) for x in trial), 1.0)
+    try:
+        returned, region, dgamma = _return_mohr_coulomb(m, trial)
+    except ReturnMappingError:
+        region = None
+    if region not in (None, "apex") and returned[0] <= m.tension + TOLERANCE * scale:
+        return returned, region, dgamma
+    for region, sets in TENSION_RETURNS:
+        for active in sets:
+            found = _active_return(m, trial, active)
+            if found is None:
+                continue
+            sigma, lam, d = found
+            if (all(lk * max(abs(x) for x in dk) >= -TOLERANCE * scale for lk, dk in zip(lam, d))
+                    and _admissible(m, sigma, scale)):
+                return sigma, region, tuple(lam)
+    raise ReturnMappingError("no return of the Mohr-Coulomb with a tension cut-off "
+                             "satisfies its conditions (Clausen 2007, Table 5.4)")
+
+
+def _admissible(m: MohrCoulomb, s, scale: float) -> bool:
+    """Inside every surface and ordered: the main Mohr-Coulomb plane and the
+    Rankine plane of sigma_1 bound the others when s1 >= s2 >= s3."""
+    return (yield_function(m, s[0], s[2]) <= TOLERANCE * scale
+            and s[0] - m.tension <= TOLERANCE * scale and _in_order(s, scale))
+
+
+def _return_mohr_coulomb(m: MohrCoulomb, trial: tuple[float, float, float]
+                         ) -> tuple[tuple[float, float, float], str, tuple[float, float]]:
+    """The return without a tension cut-off. Box 8.4, steps (iii) and
+    (iv)."""
     s1, s2, s3 = trial
     scale = max(abs(m.cohesion), *(abs(x) for x in trial), 1.0)
     phi_trial = yield_function(m, s1, s3)
@@ -232,10 +440,27 @@ def principal_derivatives(m: MohrCoulomb, region: str) -> list[list[float]]:
     trial stresses (gradient g), so P = I - d1 g^T / a (Eqs. 8.93-8.94 with
     H = 0). Edges: sigma = trial - d1 dgamma_a - db dgamma_b with
     R (dgamma_a, dgamma_b) = (Phi_a, Phi_b), so P = I - [d1 db] R^-1 [ga; gb].
-    Apex: sigma is fixed at c cot(phi), P = 0 (Remark 8.3)."""
+    Apex: sigma is fixed at c cot(phi), P = 0 (Remark 8.3).
+
+    The Rankine regions (Clausen 2007, §5.5.2): the same formula on their
+    active surfaces, P = I - D_A (G D_A)^-1 G; zero on a point."""
     identity = [[1.0 if i == j else 0.0 for j in range(3)] for i in range(3)]
     if region == "elastic":
         return identity
+    tension = dict(TENSION_RETURNS)
+    if region in tension:
+        active = tension[region][0]
+        if len(active) == 3:
+            return [[0.0] * 3 for _ in range(3)]
+        surfaces = _surfaces(m)
+        g = [surfaces[k][0] for k in active]
+        d = [_stress_change(m, surfaces[k][2]) for k in active]
+        a = [[sum(x * y for x, y in zip(gj, dk)) for dk in d] for gj in g]
+        cols = []
+        for j in range(3):          # d lambda / d trial_j = A^-1 (column j of G)
+            cols.append(_solve(a, [gj[j] for gj in g]))
+        return [[identity[i][j] - sum(d[k][i] * cols[j][k] for k in range(len(active)))
+                 for j in range(3)] for i in range(3)]
     if region == "apex":
         return [[0.0] * 3 for _ in range(3)]
     sf = math.sin(m.phi)
@@ -270,7 +495,7 @@ def principal_derivatives(m: MohrCoulomb, region: str) -> list[list[float]]:
 
 def _tangent(m: MohrCoulomb, names: list[str], trial: tuple[float, float, float],
              returned: tuple[float, float, float], region: str,
-             theta: float) -> list[list[float]]:
+             theta: float, axisymmetric: bool = False) -> list[list[float]]:
     """Assemble d sigma / d eps on (xx, yy, xy) from the principal
     derivatives: Appendix A, §A.3, Box A.3 and Eqs. (A.28)-(A.33), pp.
     736-738 (subroutine DGISO2), for the in-plane pair; the out-of-plane
@@ -284,7 +509,12 @@ def _tangent(m: MohrCoulomb, names: list[str], trial: tuple[float, float, float]
     ENGINEERING shear it is G (s_hi - s_lo)/(t_hi - t_lo). For equal trial
     values, Eq. (A.30): (dy1/dx1 - dy1/dx2) on IS, that is G (P_hh - P_hl).
     Then the rotation to (x, y): D = A C A^T, with A the stress
-    transformation from the principal axes and A^T the strain one."""
+    transformation from the principal axes and A^T the strain one.
+
+    In axisymmetry the hoop direction is the third principal one and its
+    strain is a variable: C keeps its row and column, (P De)[i][j] for i, j
+    in (hi, lo, hoop), and A gains the hoop as an identity (it does not
+    rotate). Then D is 4 x 4 on (eps_r, eps_z, eps_theta, gamma_rz)."""
     g, k = m.shear_modulus, m.bulk_modulus
     lam = k - 2.0 * g / 3.0
     p = principal_derivatives(m, region)
@@ -304,6 +534,18 @@ def _tangent(m: MohrCoulomb, names: list[str], trial: tuple[float, float, float]
     else:
         shear = g * (p[h][h] - p[h][l_])
     cs, sn = math.cos(theta), math.sin(theta)
+    if axisymmetric:
+        z = where["zz"]
+        a = [[cs * cs, sn * sn, 0.0, -2.0 * sn * cs],
+             [sn * sn, cs * cs, 0.0, 2.0 * sn * cs],
+             [0.0, 0.0, 1.0, 0.0],
+             [sn * cs, -sn * cs, 0.0, cs * cs - sn * sn]]
+        cp = [[c_hh, c_hl, c(h, z), 0.0], [c_lh, c_ll, c(l_, z), 0.0],
+              [c(z, h), c(z, l_), c(z, z), 0.0], [0.0, 0.0, 0.0, shear]]
+        ac = [[sum(a[i][q] * cp[q][j] for q in range(4)) for j in range(4)]
+              for i in range(4)]
+        return [[sum(ac[i][q] * a[j][q] for q in range(4)) for j in range(4)]
+                for i in range(4)]
     a = [[cs * cs, sn * sn, -2.0 * sn * cs],
          [sn * sn, cs * cs, 2.0 * sn * cs],
          [sn * cs, -sn * cs, cs * cs - sn * sn]]
@@ -315,15 +557,19 @@ def _tangent(m: MohrCoulomb, names: list[str], trial: tuple[float, float, float]
 
 
 def update(m: MohrCoulomb, stress: tuple[float, float, float, float],
-           strain_increment: tuple[float, float, float],
+           strain_increment: tuple[float, ...],
            tangent: bool = False) -> Update:
     """Box 8.4: elastic predictor, spectral decomposition, return, assembly.
 
     ``stress`` is (sigma_xx, sigma_yy, sigma_zz, tau_xy) at the start of the
     increment and ``strain_increment`` (d_eps_xx, d_eps_yy, d_gamma_xy) with
-    d_eps_zz = 0 (plane strain). With ``tangent``, the consistent tangent of
-    this update too (§8.2.4)."""
-    d = stress_increment(m.young, m.poisson, strain_increment)
+    d_eps_zz = 0 (plane strain); or, in axisymmetry, (sigma_r, sigma_z,
+    sigma_theta, tau_rz) and (d_eps_r, d_eps_z, d_eps_theta, d_gamma_rz)
+    (SUMC, lines 57-65). With ``tangent``, the consistent tangent of this
+    update too (§8.2.4): 3 x 3, or 4 x 4 in axisymmetry."""
+    axisymmetric = len(strain_increment) == 4
+    d = (axisymmetric_stress_increment(m.young, m.poisson, strain_increment)
+         if axisymmetric else stress_increment(m.young, m.poisson, strain_increment))
     t_xx, t_yy, t_zz, t_xy = (stress[0] + d[0], stress[1] + d[1],
                               stress[2] + d[2], stress[3] + d[3])
     # (ii) spectral decomposition: two in-plane principal stresses and zz
@@ -333,7 +579,7 @@ def update(m: MohrCoulomb, stress: tuple[float, float, float, float],
     trial = tuple(v for _, v in values)
     returned, region, dgamma = return_principal(m, trial)
     names = [name for name, _ in values]
-    d_tangent = (_tangent(m, names, trial, returned, region, theta)
+    d_tangent = (_tangent(m, names, trial, returned, region, theta, axisymmetric)
                  if tangent else None)
     if region == "elastic":
         return Update((t_xx, t_yy, t_zz, t_xy), region, dgamma, d_tangent)

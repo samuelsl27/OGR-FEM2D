@@ -28,9 +28,15 @@ the next:
   freedom; a motion they do not stop is reported by name, and no result is
   given. A mechanism of the mesh itself would only show as a singular
   matrix, which the linear solver reports;
-* a stage that changes nothing (no load, nothing imposed beyond the
-  starting state) is not solved: its state is the previous one, and the
-  result says so (``solved``);
+* a stage that changes nothing is not solved: its state is the previous
+  one, and the result says so (``solved``). Two ways (spec 008, D14): its
+  data (active elements, restraints, imposed displacements, loads) are
+  those of the stage before, decided before solving, exactly; or its
+  out-of-balance is rounding (solver.NoLoadError). The first is needed
+  after a plastic stage: it ends converged within its tolerance, and the
+  out-of-balance it leaves, of the order of the tolerance, is far above the
+  rounding floor, so a repeated stage was solved again on it, with every
+  increment "converged at the rounding floor" (spec 007, T13);
 * excavation (RF-8, T9): each stage is solved on its ACTIVE elements only.
   The stresses of the elements that stay are those at the end of the
   previous stage, and their internal forces no longer balance the external
@@ -228,6 +234,16 @@ def _reactions(result_reactions: dict[int, float], used: list[int]
     return {n: (r[0], r[1]) for n, r in sorted(out.items())}
 
 
+def same_data(a, b) -> bool:
+    """Whether two stages ask for the same state: the same active elements,
+    restraints, imposed displacements and loads (spec 008, D14). The
+    settings of the solution do not count: they say how to reach the state,
+    not which one."""
+    return (a.active == b.active and a.restraints == b.restraints and a.imposed == b.imposed
+            and a.nodal_loads == b.nodal_loads and a.point_loads == b.point_loads
+            and a.edge_loads == b.edge_loads)
+
+
 def run(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
         progress: Callable[[int, solver.Iteration], None] | None = None,
         should_stop: Callable[[], bool] | None = None) -> list[StageOutcome]:
@@ -283,6 +299,28 @@ def stages(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
         increments = {local_dof[d]: value - displacement[d] for d, value in imposed_total.items()}
         removed = tuple(n for n in range(len(m.nodes)) if n not in local)
         heard = None if progress is None else (lambda it, i=i: progress(i, it))
+
+        def unsolved() -> StageOutcome:
+            """The stage changes nothing: the state stays; its reactions
+            are recomputed."""
+            nonlocal stresses, states
+            f_int = solver.internal_forces(solver.integration_points(engine_model), start,
+                                           len(dofs))
+            reactions = {d: f_int[d] - load[d] for d in sorted(constrained)}
+            stresses = [stresses[g] if stage.active[g // per_element] else None
+                        for g in range(m.n_points)]
+            states = [states[g] if stage.active[g // per_element] else None
+                      for g in range(m.n_points)]
+            return StageOutcome(
+                [float(u) for u in displacement], list(stresses), _reactions(reactions, used),
+                [False] * m.n_points, tuple(sorted(axis & set(used))), False,
+                steps=stage.steps, tolerance=stage.tolerance,
+                active=tuple(stage.active), removed_nodes=removed,
+                states=tuple(states), modes=(0,) * m.n_points)
+
+        if i > 0 and same_data(stage, m.stages[i - 1]):
+            yield unsolved()
+            continue
         try:
             result = solver.solve_stage(engine_model, start, list(load), stage.steps,
                                         stage.tolerance, stage.max_iterations,
@@ -292,21 +330,7 @@ def stages(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
                                         stage.automatic, stage.line_search,
                                         [states[g] for g in points])
         except solver.NoLoadError:
-            # nothing changes: the state stays; its reactions are recomputed
-            f_int = solver.internal_forces(solver.integration_points(engine_model), start,
-                                           len(dofs))
-            reactions = {d: f_int[d] - load[d] for d in sorted(constrained)}
-            stresses = [stresses[g] if stage.active[g // per_element] else None
-                        for g in range(m.n_points)]
-            states = [states[g] if stage.active[g // per_element] else None
-                      for g in range(m.n_points)]
-            outcome = StageOutcome(
-                [float(u) for u in displacement], list(stresses), _reactions(reactions, used),
-                [False] * m.n_points, tuple(sorted(axis & set(used))), False,
-                steps=stage.steps, tolerance=stage.tolerance,
-                active=tuple(stage.active), removed_nodes=removed,
-                states=tuple(states), modes=(0,) * m.n_points)
-            yield outcome
+            yield unsolved()
             continue
         displacement[dofs] += np.array(result.displacement)
         new: list[Stress | None] = [None] * m.n_points

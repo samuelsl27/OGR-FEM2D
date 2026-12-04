@@ -45,6 +45,16 @@ class Elastic(LawParameters):
     young: float
     poisson: float
 
+    #: its kind and its parameters in the material table (interface.py)
+    KIND = 0
+
+    def table_row(self) -> tuple[float, ...]:
+        return (self.young, self.poisson)
+
+    @classmethod
+    def from_row(cls, row) -> "Elastic":
+        return cls(float(row[1]), float(row[2]))
+
     def integrate(self, stress, state, strain_increment) -> LawUpdate:
         """The stress after the strain increment, and D: Eq. (4.16) with
         sigma_z of Eq. (4.15) for three components, Eq. (5.12) for four."""

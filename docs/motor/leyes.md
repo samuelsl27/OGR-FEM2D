@@ -52,6 +52,18 @@ estado para una ley que lo guarda se rechaza por su nombre.
 |---|---|---|---|---|
 | Elástica isótropa | `elastic.py` | 0 | Zienkiewicz y Taylor (2000), ecs. (4.15)–(4.16) y (5.12) | spec 001 |
 | Mohr-Coulomb perfecto, deformación plana | `mohr_coulomb.py` | 0 | de Souza Neto et al. (2008), §8.2 | spec 001 |
+| — en axisimetría | `mohr_coulomb.py` | 0 | de Souza Neto et al. (2008), SUMC (p. 311, líneas 57–65) | spec 008, T4 |
+| — con corte a tracción (`tension`) | `mohr_coulomb.py` | 0 | Clausen (2007), §5.5, ecs. (5.25)–(5.29), tabla 5.4 | spec 008, T5 |
+| — frágil, con residual (`residual_cohesion`, `residual_phi`, `residual_tension`) | `mohr_coulomb.py` | 1: la marca de rotura | Sin fuente del algoritmo (D5); lo valida el hueco frágil de Park y Kim (2006) | spec 008, T6 |
+
+## La tabla de materiales
+
+16 columnas (`interface.MATERIAL_WIDTH`): el tipo, E, ν y los parámetros de la ley, el resto a cero.
+
+| Tipo | Ley | Columnas 3 en adelante |
+|---|---|---|
+| 0 | Elástica | — |
+| 1 | Mohr-Coulomb | c, φ, ψ, si hay corte, σt, si hay residual, c_r, φ_r, σt_r |
 
 ## Cómo se añade una ley
 

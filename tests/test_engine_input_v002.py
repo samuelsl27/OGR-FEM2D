@@ -26,8 +26,8 @@ Invariants protected:
 * **the axis** (spec 002, D1 bis): in axisymmetry a radial force or a
   non-zero radial displacement on a node of the axis is refused (u_r = 0
   there by symmetry), and the same input in plane strain is accepted;
-* **D6**: Mohr-Coulomb is accepted only with six-node triangles in plane
-  strain.
+* **D6**: Mohr-Coulomb is accepted only with six-node triangles (in plane
+  strain and, since spec 008, D12, in axisymmetry).
 """
 from __future__ import annotations
 
@@ -201,6 +201,8 @@ class TestAxisAndPlasticity:
             model, nodal_loads=(m.NodalLoad(3, 0.0, -1.0),)))} == {"inactive_node"}
 
     def test_mohr_coulomb_only_where_validated(self):
-        for kind, analysis in ((3, m.PLANE_STRAIN), (3, m.AXISYMMETRIC), (6, m.AXISYMMETRIC)):
+        # T6 in plane strain and, since spec 008 (D12), in axisymmetry; T3 never
+        for kind, analysis in ((3, m.PLANE_STRAIN), (3, m.AXISYMMETRIC)):
             found = {p.rule for p in m.problems(replace(square(kind, analysis), materials=(MC,)))}
             assert found == {"plasticity_not_validated"}, (kind, analysis, found)
+        assert m.problems(replace(square(6, m.AXISYMMETRIC), materials=(MC,))) == []

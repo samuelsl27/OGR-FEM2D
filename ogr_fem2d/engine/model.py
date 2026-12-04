@@ -286,10 +286,19 @@ def _model_problems(m: EngineModel) -> list[Problem]:
                     and 0.0 <= law.psi <= law.phi < 0.5 * math.pi):
                 add("material", where,
                     "Mohr-Coulomb needs c >= 0 and 0 <= psi <= phi < 90 degrees")
-            if (m.nodes_per_element, m.analysis) != (6, PLANE_STRAIN):
+            elif law.tension is not None and not (
+                    _finite(law.tension) and law.tension >= 0.0
+                    and (law.phi == 0.0 or law.tension < law.cohesion / math.tan(law.phi))):
+                add("material", where,
+                    "the tension cut-off needs 0 <= sigma_t < c cot(phi): above it the "
+                    "Mohr-Coulomb apex already limits the tension (spec 008, D3)")
+            else:
+                for why in residual_problems(law):
+                    add("material", where, why)
+            if m.nodes_per_element != 6:
                 add("plasticity_not_validated", where,
-                    "Mohr-Coulomb is validated only with six-node triangles in plane "
-                    "strain (spec 002, D6)")
+                    "Mohr-Coulomb is validated only with six-node triangles, in plane "
+                    "strain and in axisymmetry (spec 002, D6; spec 008, D12)")
 
     if m.initial_stresses is not None:
         if len(m.initial_stresses) != m.n_points:
@@ -409,6 +418,33 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
                 f"side {q.side!r} is not 0, 1 or 2")
         if not (len(q.start) == 2 and len(q.end) == 2 and _finite(*q.start, *q.end)):
             add("finite", f"edge load on element {q.element}", "traction not two finite numbers")
+    return out
+
+
+def residual_problems(law: MohrCoulomb) -> list[str]:
+    """Why the residual values of a Mohr-Coulomb are not valid (spec 008,
+    RF-7, D5, D6): both c_r and phi_r or neither; c_r >= 0 and
+    psi <= phi_r; not above the peak (c_r <= c, phi_r <= phi, sigma_t_r <=
+    sigma_t); a residual tension exactly when there is a cut-off, in its
+    range (D3). Nothing is corrected."""
+    c_r, phi_r, t_r = law.residual_cohesion, law.residual_phi, law.residual_tension
+    if c_r is None and phi_r is None:
+        return [] if t_r is None else ["a residual tension without residual c and phi"]
+    if c_r is None or phi_r is None:
+        return ["the residual values need both c_r and phi_r"]
+    if not (_finite(c_r, phi_r) and c_r >= 0.0 and 0.0 <= phi_r < 0.5 * math.pi):
+        return ["the residual values need c_r >= 0 and 0 <= phi_r < 90 degrees"]
+    out = []
+    if c_r > law.cohesion or phi_r > law.phi:
+        out.append("the residual values are above the peak ones (c_r <= c, phi_r <= phi)")
+    if law.psi > phi_r:
+        out.append("the dilatancy is above the residual friction (psi <= phi_r, D6)")
+    if (law.tension is None) != (t_r is None):
+        out.append("a residual tension exactly when there is a tension cut-off")
+    elif t_r is not None and not (_finite(t_r) and 0.0 <= t_r <= law.tension
+                                  and (phi_r == 0.0 or t_r < c_r / math.tan(phi_r))):
+        out.append("the residual tension needs 0 <= sigma_t_r <= sigma_t and "
+                   "sigma_t_r < c_r cot(phi_r)")
     return out
 
 

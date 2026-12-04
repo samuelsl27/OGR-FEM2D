@@ -747,11 +747,12 @@ def geometry(model: Model, points: list[IntegrationPoint]) -> interface.Geometry
                   if model.axisymmetric else None))
 
 
-def _material_of(row) -> Elastic | mc.MohrCoulomb:
-    kind, young, poisson, cohesion, phi, psi = (float(x) for x in row)
-    if kind == interface.MOHR_COULOMB:
-        return mc.MohrCoulomb(young, poisson, cohesion, phi, psi)
-    return Elastic(young, poisson)
+#: The law of each kind of the material table (interface.py).
+LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb)}
+
+
+def _material_of(row):
+    return LAWS[int(row[0])].from_row(row)
 
 
 class _ReferencePrepared:

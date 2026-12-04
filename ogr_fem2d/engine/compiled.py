@@ -56,19 +56,23 @@ class _Prepared:
                                        self.weight, _f64(stresses),
                                        self.g.n_dofs, self.n_over_r)
 
-    def integrate(self, start, strains):
-        stresses, plastic, tangents, failed = _engine.integrate(
-            self.materials, _f64(start), _f64(strains))
+    def integrate(self, start, strains, states=None):
+        stresses, plastic, tangents, failed, out_states, modes = _engine.integrate(
+            self.materials, _f64(start), _f64(strains),
+            None if states is None else _f64(states))
         self._check(failed)
-        return interface.Integration(stresses, plastic, tangents)
+        return interface.Integration(stresses, plastic, tangents,
+                                     None if states is None else out_states, modes)
 
-    def update(self, start, du):
-        stresses, f_int, plastic, tangents, stiffness, failed = _engine.update(
-            self.nodes, self.dndx, self.dndy, self.weight, self.materials,
-            _f64(start), _f64(du), self.n_over_r)
+    def update(self, start, du, states=None):
+        (stresses, f_int, plastic, tangents, stiffness, failed, out_states,
+         modes) = _engine.update(self.nodes, self.dndx, self.dndy, self.weight,
+                                 self.materials, _f64(start), _f64(du), self.n_over_r,
+                                 None if states is None else _f64(states))
         self._check(failed)
         return interface.PointsUpdate(stresses, f_int, plastic, tangents,
-                                      stiffness)
+                                      stiffness, None if states is None else out_states,
+                                      modes)
 
 
 class RustVariant:

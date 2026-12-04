@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-//! Perfectly plastic Mohr-Coulomb in plane strain: the twin of
+//! Perfectly plastic Mohr-Coulomb in plane strain and in axisymmetry (spec
+//! 008, D12: the hoop direction in the place of zz, as SUMC, lines 57-65,
+//! with a 4 x 4 tangent): the twin of
 //! ogr_fem2d/engine/reference/mohr_coulomb.py, function by function and with
 //! the same names, so that the two can be read side by side (spec 001, T16).
 //!
@@ -21,6 +23,11 @@
 //!   trial ones, constant in each region, and the rotation term of the
 //!   in-plane pair.
 //!
+//! The tension cut-off (spec 008, D3): the Modified Mohr-Coulomb of Clausen
+//! (2007), §5.5, Eqs. (5.25)-(5.27), Table 5.4: the Rankine regions solved
+//! from their consistency equations and chosen by their multipliers, as the
+//! reference's return_principal (see its notes).
+//!
 //! Each return is built from Eq. (8.68) and the flow vectors, not copied
 //! from the boxes (the text of Box 8.6 has dgamma_b where Eq. (8.78) has
 //! dgamma_a for sigma_1 at the left edge).
@@ -37,9 +44,12 @@ pub struct MohrCoulomb {
     pub cohesion: f64,
     pub phi: f64,
     pub psi: f64,
+    /// The tension cut-off sigma_t (Clausen 2007, Eq. 5.25), if any.
+    pub tension: Option<f64>,
 }
 
-/// The region a return lands in.
+/// The region a return lands in; the last six are the Rankine ones of
+/// Clausen (2007), Table 5.4 (VII, VIII, IX, IV, V, VI).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Region {
     Elastic,
@@ -47,7 +57,51 @@ pub enum Region {
     RightEdge,
     LeftEdge,
     Apex,
+    TensionPlane,
+    TensionEdge,
+    TensionApex,
+    TensionAndPlane,
+    TensionCorner,
+    TensionAndEdge,
 }
+
+impl Region {
+    /// Whether the return is to a Mohr-Coulomb (shear) surface and whether
+    /// to a Rankine (tension) one.
+    pub fn shear_and_tension(self) -> (bool, bool) {
+        match self {
+            Region::Elastic => (false, false),
+            Region::Plane | Region::RightEdge | Region::LeftEdge | Region::Apex => (true, false),
+            Region::TensionPlane | Region::TensionEdge | Region::TensionApex => (false, true),
+            _ => (true, true),
+        }
+    }
+}
+
+/// The planes of the sextant s1 >= s2 >= s3 (the reference's `_surfaces`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Surface {
+    M,
+    MR,
+    ML,
+    R1,
+    R2,
+    R3,
+}
+
+/// The Rankine returns in the order they are tried, each with its sets of
+/// active surfaces (the reference's TENSION_RETURNS).
+const TENSION_RETURNS: [(Region, &[&[Surface]]); 6] = [
+    (Region::TensionPlane, &[&[Surface::R1]]),
+    (Region::TensionEdge, &[&[Surface::R1, Surface::R2]]),
+    (Region::TensionApex, &[&[Surface::R1, Surface::R2, Surface::R3]]),
+    (Region::TensionAndPlane, &[&[Surface::M, Surface::R1]]),
+    (Region::TensionCorner, &[&[Surface::M, Surface::R1, Surface::R2],
+                              &[Surface::ML, Surface::R1, Surface::R2],
+                              &[Surface::M, Surface::ML, Surface::R1],
+                              &[Surface::M, Surface::ML, Surface::R2]]),
+    (Region::TensionAndEdge, &[&[Surface::M, Surface::MR, Surface::R1]]),
+];
 
 /// The return to the apex with psi = 0 has no solution (p. 300).
 #[derive(Debug)]
@@ -59,6 +113,13 @@ pub struct Update {
     pub region: Region,
     /// d sigma / d eps on (xx, yy, xy), consistent with this update.
     pub tangent: [[f64; 3]; 3],
+}
+
+/// The update in axisymmetry: the tangent on (r, z, theta, rz).
+pub struct UpdateAxisymmetric {
+    pub stress: [f64; 4],
+    pub region: Region,
+    pub tangent: [[f64; 4]; 4],
 }
 
 impl MohrCoulomb {
@@ -120,9 +181,138 @@ fn dot(u: [f64; 3], v: [f64; 3]) -> f64 {
     u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
 }
 
-/// Return mapping of principal trial stresses ordered s1 >= s2 >= s3, Box
-/// 8.4, steps (iii) and (iv): the updated principal stresses and the region.
+/// (gradient g, value r, flow n) of a plane: f = g . s - r <= 0.
+fn surface(m: &MohrCoulomb, s: Surface) -> ([f64; 3], f64, [f64; 3]) {
+    let sf = m.phi.sin();
+    let r = 2.0 * m.cohesion * m.phi.cos();
+    let (n1, n6, n2) = flows(m);
+    let t = m.tension.unwrap_or(0.0);
+    match s {
+        Surface::M => ([1.0 + sf, 0.0, -(1.0 - sf)], r, n1),
+        Surface::MR => ([1.0 + sf, -(1.0 - sf), 0.0], r, n6),
+        Surface::ML => ([0.0, 1.0 + sf, -(1.0 - sf)], r, n2),
+        Surface::R1 => ([1.0, 0.0, 0.0], t, [1.0, 0.0, 0.0]),
+        Surface::R2 => ([0.0, 1.0, 0.0], t, [0.0, 1.0, 0.0]),
+        Surface::R3 => ([0.0, 0.0, 1.0], t, [0.0, 0.0, 1.0]),
+    }
+}
+
+/// a x = b, n <= 3, Gaussian elimination with partial pivoting (the
+/// reference's `_solve`); None when singular.
+fn solve(a: &[[f64; 3]; 3], b: &[f64; 3], n: usize) -> Option<[f64; 3]> {
+    let mut rows = [[0.0; 4]; 3];
+    for i in 0..n {
+        rows[i][..n].copy_from_slice(&a[i][..n]);
+        rows[i][n] = b[i];
+    }
+    for col in 0..n {
+        let mut pivot = col;
+        for i in col..n {
+            if rows[i][col].abs() > rows[pivot][col].abs() {
+                pivot = i;
+            }
+        }
+        if rows[pivot][col] == 0.0 {
+            return None;
+        }
+        rows.swap(col, pivot);
+        for i in col + 1..n {
+            let f = rows[i][col] / rows[col][col];
+            for j in 0..=n {
+                rows[i][j] -= f * rows[col][j];
+            }
+        }
+    }
+    let mut x = [0.0; 3];
+    for i in (0..n).rev() {
+        let mut s = rows[i][n];
+        for j in i + 1..n {
+            s -= rows[i][j] * x[j];
+        }
+        x[i] = s / rows[i][i];
+    }
+    Some(x)
+}
+
+/// The return to the surfaces `active` together (the reference's
+/// `_active_return`): (sigma, multipliers, stress changes), or None.
+fn active_return(m: &MohrCoulomb, trial: [f64; 3], active: &[Surface])
+                 -> Option<([f64; 3], [f64; 3], [[f64; 3]; 3])> {
+    let n = active.len();
+    let mut g = [[0.0; 3]; 3];
+    let mut d = [[0.0; 3]; 3];
+    let mut a = [[0.0; 3]; 3];
+    let mut rhs = [0.0; 3];
+    for (k, &s) in active.iter().enumerate() {
+        let (gk, rk, nk) = surface(m, s);
+        g[k] = gk;
+        d[k] = stress_change(m, nk);
+        rhs[k] = dot(gk, trial) - rk;
+    }
+    for j in 0..n {
+        for k in 0..n {
+            a[j][k] = dot(g[j], d[k]);
+        }
+    }
+    let lam = solve(&a, &rhs, n)?;
+    let mut sigma = trial;
+    for i in 0..3 {
+        let mut change = 0.0;
+        for k in 0..n {
+            change += lam[k] * d[k][i];
+        }
+        sigma[i] = trial[i] - change;
+    }
+    Some((sigma, lam, d))
+}
+
+/// Inside the main Mohr-Coulomb plane and the Rankine plane of sigma_1,
+/// and ordered (the reference's `_admissible`).
+fn admissible(m: &MohrCoulomb, s: [f64; 3], scale: f64) -> bool {
+    yield_function(m, s[0], s[2]) <= TOLERANCE * scale
+        && s[0] - m.tension.unwrap_or(f64::INFINITY) <= TOLERANCE * scale
+        && in_order(s, scale)
+}
+
+/// Return mapping of principal trial stresses ordered s1 >= s2 >= s3: the
+/// updated principal stresses and the region. Without a tension cut-off,
+/// Box 8.4, steps (iii) and (iv); with one, Clausen (2007), Table 5.4.
 pub fn return_principal(
+    m: &MohrCoulomb,
+    trial: [f64; 3],
+) -> Result<([f64; 3], Region), ReturnMappingError> {
+    let t = match m.tension {
+        None => return return_mohr_coulomb(m, trial),
+        Some(t) => t,
+    };
+    let largest = trial[0].abs().max(trial[1].abs()).max(trial[2].abs());
+    let scale = m.cohesion.abs().max(t.abs()).max(largest).max(1.0);
+    if let Ok((returned, region)) = return_mohr_coulomb(m, trial) {
+        if region != Region::Apex && returned[0] <= t + TOLERANCE * scale {
+            return Ok((returned, region));
+        }
+    }
+    for (region, sets) in TENSION_RETURNS.iter() {
+        for active in sets.iter() {
+            if let Some((sigma, lam, d)) = active_return(m, trial, active) {
+                let mut ok = true;
+                for k in 0..active.len() {
+                    let size = d[k][0].abs().max(d[k][1].abs()).max(d[k][2].abs());
+                    if lam[k] * size < -TOLERANCE * scale {
+                        ok = false;
+                    }
+                }
+                if ok && admissible(m, sigma, scale) {
+                    return Ok((sigma, *region));
+                }
+            }
+        }
+    }
+    Err(ReturnMappingError)
+}
+
+/// The return without a tension cut-off: Box 8.4, steps (iii) and (iv).
+fn return_mohr_coulomb(
     m: &MohrCoulomb,
     trial: [f64; 3],
 ) -> Result<([f64; 3], Region), ReturnMappingError> {
@@ -193,6 +383,38 @@ pub fn principal_derivatives(m: &MohrCoulomb, region: Region) -> [[f64; 3]; 3] {
     let (n1, n6, n2) = flows(m);
     let d1 = stress_change(m, n1);
     let ga = [1.0 + sf, 0.0, -(1.0 - sf)]; // gradient of the main plane
+    if let Some((_, sets)) = TENSION_RETURNS.iter().find(|(r, _)| *r == region) {
+        // P = I - D_A (G D_A)^-1 G on the active surfaces; zero on a point
+        let active = sets[0];
+        let n = active.len();
+        if n == 3 {
+            return zero;
+        }
+        let mut g = [[0.0; 3]; 3];
+        let mut d = [[0.0; 3]; 3];
+        let mut a = [[0.0; 3]; 3];
+        for (k, &s) in active.iter().enumerate() {
+            let (gk, _, nk) = surface(m, s);
+            g[k] = gk;
+            d[k] = stress_change(m, nk);
+        }
+        for j in 0..n {
+            for k in 0..n {
+                a[j][k] = dot(g[j], d[k]);
+            }
+        }
+        let mut p = identity;
+        for j in 0..3 {
+            let column = [g[0][j], g[1][j], g[2][j]];
+            let dl = solve(&a, &column, n).unwrap_or([0.0; 3]);
+            for i in 0..3 {
+                for k in 0..n {
+                    p[i][j] -= d[k][i] * dl[k];
+                }
+            }
+        }
+        return p;
+    }
     match region {
         Region::Elastic => identity,
         Region::Apex => zero,
@@ -206,6 +428,9 @@ pub fn principal_derivatives(m: &MohrCoulomb, region: Region) -> [[f64; 3]; 3] {
             }
             p
         }
+        // the Rankine regions returned above
+        Region::TensionPlane | Region::TensionEdge | Region::TensionApex
+        | Region::TensionAndPlane | Region::TensionCorner | Region::TensionAndEdge => zero,
         Region::RightEdge | Region::LeftEdge => {
             let (db, gb) = if region == Region::RightEdge {
                 (stress_change(m, n6), [1.0 + sf, -(1.0 - sf), 0.0]) // sigma_1 - sigma_2
@@ -275,6 +500,106 @@ fn tangent(
         }
     }
     d
+}
+
+/// The tangent in axisymmetry (the reference's _tangent with
+/// axisymmetric): C keeps the hoop row and column, (P De)[i][j] for i, j in
+/// (hi, lo, hoop) at sorted positions `h`, `l`, `z`, and the rotation leaves
+/// the hoop direction as it is.
+#[allow(clippy::too_many_arguments)]
+fn tangent_axisymmetric(
+    m: &MohrCoulomb,
+    h: usize,
+    l: usize,
+    z: usize,
+    trial: [f64; 3],
+    returned: [f64; 3],
+    region: Region,
+    theta: f64,
+) -> [[f64; 4]; 4] {
+    let (g, k) = (m.shear_modulus(), m.bulk_modulus());
+    let lam = k - 2.0 * g / 3.0;
+    let p = principal_derivatives(m, region);
+    let de = |i: usize, j: usize| lam + if i == j { 2.0 * g } else { 0.0 };
+    let c = |i: usize, j: usize| (0..3).map(|q| p[i][q] * de(q, j)).sum::<f64>();
+    let gap = trial[h] - trial[l];
+    let shear = if gap.abs() > TOLERANCE * trial[h].abs().max(trial[l].abs()).max(1.0) {
+        g * (returned[h] - returned[l]) / gap // (A.28)
+    } else {
+        g * (p[h][h] - p[h][l]) // (A.30)
+    };
+    let (cs, sn) = (theta.cos(), theta.sin());
+    let a = [
+        [cs * cs, sn * sn, 0.0, -2.0 * sn * cs],
+        [sn * sn, cs * cs, 0.0, 2.0 * sn * cs],
+        [0.0, 0.0, 1.0, 0.0],
+        [sn * cs, -sn * cs, 0.0, cs * cs - sn * sn],
+    ];
+    let cp = [
+        [c(h, h), c(h, l), c(h, z), 0.0],
+        [c(l, h), c(l, l), c(l, z), 0.0],
+        [c(z, h), c(z, l), c(z, z), 0.0],
+        [0.0, 0.0, 0.0, shear],
+    ];
+    let mut ac = [[0.0; 4]; 4];
+    for i in 0..4 {
+        for j in 0..4 {
+            ac[i][j] = (0..4).map(|q| a[i][q] * cp[q][j]).sum();
+        }
+    }
+    let mut d = [[0.0; 4]; 4];
+    for i in 0..4 {
+        for j in 0..4 {
+            d[i][j] = (0..4).map(|q| ac[i][q] * a[j][q]).sum();
+        }
+    }
+    d
+}
+
+/// The trial stress returned: (order, trial, returned, region, theta), with
+/// the in-plane pair named 0 = hi, 1 = lo and the out-of-plane direction 2
+/// (zz in plane strain, the hoop one in axisymmetry), sorted descending
+/// (stable, as Python's).
+fn returned_from(m: &MohrCoulomb, t: [f64; 4])
+                 -> Result<([usize; 3], [f64; 3], [f64; 3], Region, f64), ReturnMappingError> {
+    let (p_hi, p_lo, theta) = principal_in_plane(t[0], t[1], t[3]);
+    let named = [p_hi, p_lo, t[2]];
+    let mut order = [0usize, 1, 2];
+    order.sort_by(|&a, &b| named[b].partial_cmp(&named[a]).unwrap());
+    let trial = [named[order[0]], named[order[1]], named[order[2]]];
+    let (returned, region) = return_principal(m, trial)?;
+    Ok((order, trial, returned, region, theta))
+}
+
+/// (v) assembly: sigma = sum sigma_i e_i x e_i, same directions.
+fn assembled(order: [usize; 3], returned: [f64; 3], theta: f64) -> [f64; 4] {
+    let mut new = [0.0; 3];
+    for (k, &n) in order.iter().enumerate() {
+        new[n] = returned[k];
+    }
+    let (c, s) = (theta.cos(), theta.sin());
+    let (hi, lo) = (new[0], new[1]);
+    [hi * c * c + lo * s * s, hi * s * s + lo * c * c, new[2], (hi - lo) * s * c]
+}
+
+/// update() in axisymmetry: `stress` (sigma_r, sigma_z, sigma_theta,
+/// tau_rz) and `strain_increment` (d_eps_r, d_eps_z, d_eps_theta,
+/// d_gamma_rz).
+pub fn update_axisymmetric(
+    m: &MohrCoulomb,
+    stress: [f64; 4],
+    strain_increment: [f64; 4],
+) -> Result<UpdateAxisymmetric, ReturnMappingError> {
+    let d = crate::elastic::axisymmetric_stress_increment(m.young, m.poisson, strain_increment);
+    let t = [stress[0] + d[0], stress[1] + d[1], stress[2] + d[2], stress[3] + d[3]];
+    let (order, trial, returned, region, theta) = returned_from(m, t)?;
+    let position = |name: usize| order.iter().position(|&n| n == name).unwrap();
+    let tangent = tangent_axisymmetric(m, position(0), position(1), position(2), trial, returned,
+                                       region, theta);
+    if region == Region::Elastic {
+        return Ok(UpdateAxisymmetric { stress: t, region, tangent });
+    }
+    Ok(UpdateAxisymmetric { stress: assembled(order, returned, theta), region, tangent })
 }
 
 /// Box 8.4: elastic predictor, spectral decomposition, return, assembly,

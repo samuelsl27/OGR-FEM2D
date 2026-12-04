@@ -36,9 +36,8 @@ vol. 1, §5.2, pp. 112-119, or identities that need no source:
 * **the axis** (D1): no integration point of an element with a side on the
   axis is at r = 0, while the quadratic rule of plane strain would put one
   there, and the engine says so instead of dividing by zero;
-* **D6**: Mohr-Coulomb in axisymmetry is refused, in the reference and in
-  Rust (since T13; its identity with the reference is in
-  test_rust_variant_v002.py).
+* (D6, Mohr-Coulomb in axisymmetry refused, was lifted by spec 008, D12:
+  its tests are in test_mc_axisymmetric_v0018.py.)
 """
 from __future__ import annotations
 
@@ -281,28 +280,3 @@ class TestStageThroughTheEngine:
         f = solver.internal_forces(points, [(0.0, 0.0, 3.0, 0.0)] * len(points), 2 * len(b.nodes))
         assert abs(sum(f[0::2]) - 3.0 * 2 * math.pi * 1.0) < 1e-12
         assert max(abs(x) for x in f[1::2]) < 1e-15
-
-
-class TestRefused:
-
-    def test_mohr_coulomb_and_rust(self):
-        law = mc.MohrCoulomb(E, NU, 1.0, math.radians(30.0), 0.0)
-        try:
-            solver.update_stress(law, (0.0,) * 4, (1e-4, 0.0, 0.0, 0.0))
-        except ValueError as exc:
-            assert "D6" in str(exc)
-        else:
-            raise AssertionError("Mohr-Coulomb ran in axisymmetry")
-        nodes, elements, _ = _patch(True)
-        m = solver.Model(nodes, elements, [law] * len(elements), frozenset(), analysis=AXI)
-        points = solver.integration_points(m)
-        prepared = RUST.prepare(solver.geometry(m, points))
-        start, du = np.zeros((len(points), 4)), np.full(2 * len(nodes), 1e-4)
-        for call in (lambda: prepared.update(start, du),
-                     lambda: prepared.integrate(start, np.full((len(points), 4), 1e-4))):
-            try:
-                call()
-            except ValueError as exc:
-                assert "D6" in str(exc)
-            else:
-                raise AssertionError("Rust ran Mohr-Coulomb in axisymmetry")

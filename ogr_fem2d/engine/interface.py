@@ -53,9 +53,13 @@ from typing import Protocol
 
 import numpy as np
 
-#: Columns of the material table: kind (0 elastic, 1 Mohr-Coulomb), E, nu,
-#: cohesion, phi and psi (radians). Elastic rows leave the last three at 0.
-MATERIAL_COLUMNS = ("kind", "young", "poisson", "cohesion", "phi", "psi")
+#: The material table (spec 008, D2): one row of fixed width per point, the
+#: kind of law, E, nu, and then the law's own parameters in its order
+#: (``table_row`` of the law; docs/motor/leyes.md), the rest at 0. Kinds:
+#: 0 elastic; 1 Mohr-Coulomb (cohesion, phi, psi in radians).
+MATERIAL_WIDTH = 16
+MATERIAL_COLUMNS = ("kind", "young", "poisson") + tuple(
+    f"p{k}" for k in range(3, MATERIAL_WIDTH))
 ELASTIC, MOHR_COULOMB = 0, 1
 
 
@@ -70,7 +74,7 @@ class Geometry:
     element: np.ndarray        # (n,) int64, the element of each point
     index: np.ndarray          # (n,) int64, its place in the element's rule
     xy: np.ndarray             # (n, 2), where the point is
-    materials: np.ndarray      # (n, 6), one row of MATERIAL_COLUMNS per point
+    materials: np.ndarray      # (n, MATERIAL_WIDTH), one row of MATERIAL_COLUMNS per point
     #: (n, k) N_a / r of each point in axisymmetry (spec 002, T5), None in
     #: plane strain; then strains are (n, 4), tangents (n, 4, 4), and the
     #: weight includes 2 pi r
@@ -126,12 +130,12 @@ class Variant(Protocol):
 
 
 def material_row(material) -> tuple[float, ...]:
-    """The row of MATERIAL_COLUMNS of a material object of the reference
-    (elastic.Elastic or mohr_coulomb.MohrCoulomb)."""
-    if hasattr(material, "cohesion"):
-        return (float(MOHR_COULOMB), material.young, material.poisson,
-                material.cohesion, material.phi, material.psi)
-    return (float(ELASTIC), material.young, material.poisson, 0.0, 0.0, 0.0)
+    """The row of MATERIAL_COLUMNS of a law of the reference: its KIND and
+    its ``table_row()``, padded with zeros."""
+    row = (float(material.KIND),) + tuple(float(x) for x in material.table_row())
+    if len(row) > MATERIAL_WIDTH:
+        raise ValueError(f"{type(material).__name__} has more parameters than the table")
+    return row + (0.0,) * (MATERIAL_WIDTH - len(row))
 
 
 def stiffness_pattern(geometry: Geometry) -> tuple[np.ndarray, np.ndarray]:

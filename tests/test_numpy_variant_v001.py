@@ -46,7 +46,9 @@ def _cloud(n=3000, seed=3):
     psi = rng.choice([0.0, 15.0, 30.0], n)
     kind = np.where(rng.random(n) < 0.1, interface.ELASTIC, interface.MOHR_COULOMB)
     materials = np.array([[k, E, NU, C if k else 0.0, PHI if k else 0.0,
-                           math.radians(p) if k else 0.0] for k, p in zip(kind, psi)])
+                           math.radians(p) if k else 0.0]
+                          + [0.0] * (interface.MATERIAL_WIDTH - 6)       # spec 008, D2
+                          for k, p in zip(kind, psi)])
     start = np.column_stack([rng.uniform(-40.0, 5.0, (n, 3)), rng.uniform(-10.0, 10.0, n)])
     strains = rng.uniform(-3e-3, 3e-3, (n, 3))
     return materials, start, strains

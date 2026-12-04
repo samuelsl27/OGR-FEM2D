@@ -6,12 +6,19 @@
 //!
 //! Three functions, all on NumPy arrays of float64 (int64 for node numbers):
 //!
-//! * `integrate(materials, start, strains)`: the constitutive integration of
-//!   every point;
+//! * `integrate(materials, start, strains, states)`: the constitutive
+//!   integration of every point;
 //! * `internal_forces(nodes, dndx, dndy, weight, stresses, n_dofs, n_over_r)`;
-//! * `update(nodes, dndx, dndy, weight, materials, start, du, n_over_r)`: THE
-//!   call per global iteration: strains, stresses, internal forces, tangents
-//!   and the stiffness weight B^T D B of every point.
+//! * `update(nodes, dndx, dndy, weight, materials, start, du, n_over_r,
+//!   states)`: THE call per global iteration: strains, stresses, internal
+//!   forces, tangents and the stiffness weight B^T D B of every point.
+//!
+//! The material table has MATERIAL_WIDTH columns (interface.py): the kind
+//! of law, E, nu and the law's parameters. The state variables of every
+//! point (spec 008, D2), (n, m) with m from 0 up, come in at the step start
+//! and go out at its end; every law reads and writes its own first ones and
+//! leaves the rest as they came. With the stress, every point gives its
+//! mode of failure (bits: 1 shear, 2 tension, 4 residual; spec 008, D11).
 //!
 //! The elements are triangles of k nodes, k = 3 or 6, read from the width
 //! of `nodes` (spec 002, T4). `n_over_r`, the N_a / r of every point, is
@@ -48,6 +55,25 @@ use mohr_coulomb::{MohrCoulomb, Region};
 
 /// Kind of a row of the material table (interface.MATERIAL_COLUMNS).
 const ELASTIC: f64 = 0.0;
+/// Columns of the material table (interface.MATERIAL_WIDTH).
+const WIDTH: usize = 16;
+/// The bits of the mode of failure (laws.py).
+const SHEAR: u8 = 1;
+const TENSION: u8 = 2;
+const RESIDUAL: u8 = 4;
+
+/// The Mohr-Coulomb of a row: E, nu, c, phi, psi, whether there is a
+/// tension cut-off and sigma_t (mohr_coulomb.py, table_row).
+fn mohr_coulomb_of(row: &[f64]) -> MohrCoulomb {
+    MohrCoulomb { young: row[1], poisson: row[2], cohesion: row[3], phi: row[4], psi: row[5],
+                  tension: if row[6] != 0.0 { Some(row[7]) } else { None } }
+}
+
+/// The mode of failure of a region (mohr_coulomb.py, MODES).
+fn mode_of(region: Region) -> u8 {
+    let (shear, tension) = region.shear_and_tension();
+    (if shear { SHEAR } else { 0 }) | (if tension { TENSION } else { 0 })
+}
 
 /// A 3 x 3 tangent in the top-left corner of a 4 x 4 one.
 fn padded(d: [[f64; 3]; 3]) -> [[f64; 4]; 4] {
@@ -58,34 +84,61 @@ fn padded(d: [[f64; 3]; 3]) -> [[f64; 4]; 4] {
     out
 }
 
-/// Stress update of one point with the material of its row: (stress,
-/// plastic, tangent), or Err when the return has no solution. Three strains
-/// are plane strain, four axisymmetry (elastic only: refuse_plasticity).
-fn integrate_point(row: &[f64], start: [f64; 4], strain: &[f64]) -> Result<([f64; 4], bool, [[f64; 4]; 4]), ()> {
+/// Stress update of one point with the material of its row: (stress, mode,
+/// tangent), or Err when the return has no solution. Three strains are
+/// plane strain, four axisymmetry (spec 008, D12). The
+/// state of the step start comes in ``state`` and leaves, changed by the
+/// law where it keeps one, in the same slice: the brittle Mohr-Coulomb keeps
+/// its mark in the first value (mohr_coulomb.py, integrate).
+fn integrate_point(row: &[f64], start: [f64; 4], strain: &[f64], state: &mut [f64])
+                   -> Result<([f64; 4], u8, [[f64; 4]; 4]), ()> {
     let (young, poisson) = (row[1], row[2]);
-    if strain.len() == 4 {
-        let d = elastic::axisymmetric_stress_increment(young, poisson, [strain[0], strain[1], strain[2], strain[3]]);
-        let stress = [start[0] + d[0], start[1] + d[1], start[2] + d[2], start[3] + d[3]];
-        return Ok((stress, false, elastic::axisymmetric_matrix(young, poisson)));
-    }
-    let strain = [strain[0], strain[1], strain[2]];
     if row[0] == ELASTIC {
+        if strain.len() == 4 {
+            let strain = [strain[0], strain[1], strain[2], strain[3]];
+            let d = elastic::axisymmetric_stress_increment(young, poisson, strain);
+            let stress = [start[0] + d[0], start[1] + d[1], start[2] + d[2], start[3] + d[3]];
+            return Ok((stress, 0, elastic::axisymmetric_matrix(young, poisson)));
+        }
+        let strain = [strain[0], strain[1], strain[2]];
         let d = elastic::stress_increment(young, poisson, strain);
         let stress = [start[0] + d[0], start[1] + d[1], start[2] + d[2], start[3] + d[3]];
-        return Ok((stress, false, padded(elastic::plane_strain_matrix(young, poisson))));
+        return Ok((stress, 0, padded(elastic::plane_strain_matrix(young, poisson))));
     }
-    let m = MohrCoulomb { young, poisson, cohesion: row[3], phi: row[4], psi: row[5] };
-    let u = mohr_coulomb::update(&m, start, strain).map_err(|_| ())?;
-    Ok((u.stress, u.region != Region::Elastic, padded(u.tangent)))
-}
-
-/// Mohr-Coulomb is not validated in axisymmetry (spec 002, D6): the same
-/// error as the reference's update_stress.
-fn refuse_plasticity(materials: &[f64]) -> PyResult<()> {
-    if materials.chunks(6).any(|row| row[0] != ELASTIC) {
-        return Err(PyValueError::new_err("Mohr-Coulomb is not validated in axisymmetry (spec 002, D6)"));
+    let law = |m: &MohrCoulomb| -> Result<([f64; 4], Region, [[f64; 4]; 4]), ()> {
+        if strain.len() == 4 {
+            let u = mohr_coulomb::update_axisymmetric(m, start, [strain[0], strain[1], strain[2], strain[3]])
+                .map_err(|_| ())?;
+            Ok((u.stress, u.region, u.tangent))
+        } else {
+            let u = mohr_coulomb::update(m, start, [strain[0], strain[1], strain[2]]).map_err(|_| ())?;
+            Ok((u.stress, u.region, padded(u.tangent)))
+        }
+    };
+    let peak = mohr_coulomb_of(row);
+    if row[8] == 0.0 {
+        let (s, region, d) = law(&peak)?;
+        return Ok((s, mode_of(region), d));
     }
-    Ok(())
+    // the brittle drop (spec 008, D5): an unmarked point is the peak law
+    // until it yields; then, and once marked, the residual law
+    let marked = !state.is_empty() && state[0] != 0.0;
+    if !marked {
+        let (s, region, d) = law(&peak)?;
+        if region == Region::Elastic {
+            if !state.is_empty() {
+                state[0] = 0.0;
+            }
+            return Ok((s, 0, d));
+        }
+    }
+    let residual = MohrCoulomb { cohesion: row[9], phi: row[10],
+                                 tension: if row[6] != 0.0 { Some(row[11]) } else { None }, ..peak };
+    let (s, region, d) = law(&residual)?;
+    if !state.is_empty() {
+        state[0] = 1.0;
+    }
+    Ok((s, mode_of(region) | RESIDUAL, d))
 }
 
 /// The data of a C-contiguous array as a slice (the Python side,
@@ -102,16 +155,40 @@ fn stress_at(start: &[f64], p: usize) -> [f64; 4] {
     [start[4 * p], start[4 * p + 1], start[4 * p + 2], start[4 * p + 3]]
 }
 
-/// Writes the stress, the c x c tangent and the flag of point p into the
-/// outputs.
+/// Writes the stress, the c x c tangent, the flag and the mode of point p
+/// into the outputs.
 #[allow(clippy::too_many_arguments)]
-fn store(p: usize, s: [f64; 4], d: &[[f64; 4]; 4], c: usize, is_plastic: bool,
-         stresses: &mut [f64], tangents: &mut [f64], plastic: &mut [bool]) {
+fn store(p: usize, s: [f64; 4], d: &[[f64; 4]; 4], c: usize, mode: u8,
+         stresses: &mut [f64], tangents: &mut [f64], plastic: &mut [bool], modes: &mut [u8]) {
     stresses[4 * p..4 * p + 4].copy_from_slice(&s);
     for i in 0..c {
         tangents[c * c * p + c * i..c * c * p + c * i + c].copy_from_slice(&d[i][..c]);
     }
-    plastic[p] = is_plastic;
+    plastic[p] = mode != 0;
+    modes[p] = mode;
+}
+
+/// The state variables of the step start, (n, m), copied into the output
+/// that every law then changes in place; (n, 0) when none is given.
+fn check_width(materials: &numpy::ndarray::ArrayView2<'_, f64>) -> PyResult<()> {
+    if materials.ncols() != WIDTH {
+        return Err(PyValueError::new_err(format!(
+            "the material table has {} columns, not {WIDTH}", materials.ncols())));
+    }
+    Ok(())
+}
+
+fn states_in(states: &Option<PyReadonlyArray2<'_, f64>>, n: usize) -> PyResult<(Vec<f64>, usize)> {
+    match states {
+        Some(a) => {
+            let a = a.as_array();
+            if a.nrows() != n {
+                return Err(PyValueError::new_err(format!("{} rows of states for {n} points", a.nrows())));
+            }
+            Ok((data(&a, "states")?.to_vec(), a.ncols()))
+        }
+        None => Ok((Vec::new(), 0)),
+    }
 }
 
 type Integrated<'py> = (
@@ -119,29 +196,34 @@ type Integrated<'py> = (
     Bound<'py, PyArray1<bool>>,
     Bound<'py, PyArray3<f64>>,
     i64,
+    Bound<'py, PyArray2<f64>>,
+    Bound<'py, PyArray1<u8>>,
 );
 
 /// The constitutive integration of every point.
 #[pyfunction]
+#[pyo3(signature = (materials, start, strains, states=None))]
 fn integrate<'py>(
     py: Python<'py>,
     materials: PyReadonlyArray2<'py, f64>,
     start: PyReadonlyArray2<'py, f64>,
     strains: PyReadonlyArray2<'py, f64>,
+    states: Option<PyReadonlyArray2<'py, f64>>,
 ) -> PyResult<Integrated<'py>> {
     let (materials, start, strains) = (materials.as_array(), start.as_array(), strains.as_array());
+    check_width(&materials)?;
     let (n, c) = (start.nrows(), strains.ncols());
     let (m, s0, eps) = (data(&materials, "materials")?, data(&start, "start")?, data(&strains, "strains")?);
-    if c == 4 {
-        refuse_plasticity(m)?;
-    }
+    let (mut a, w) = states_in(&states, n)?;
     let mut stresses = vec![0.0; 4 * n];
     let mut tangents = vec![0.0; c * c * n];
     let mut plastic = vec![false; n];
+    let mut modes = vec![0u8; n];
     let mut failed = -1i64;
     for p in 0..n {
-        match integrate_point(&m[6 * p..6 * p + 6], stress_at(s0, p), &eps[c * p..c * p + c]) {
-            Ok((s, is_plastic, d)) => store(p, s, &d, c, is_plastic, &mut stresses, &mut tangents, &mut plastic),
+        match integrate_point(&m[WIDTH * p..WIDTH * p + WIDTH], stress_at(s0, p), &eps[c * p..c * p + c],
+                              &mut a[w * p..w * p + w]) {
+            Ok((s, mode, d)) => store(p, s, &d, c, mode, &mut stresses, &mut tangents, &mut plastic, &mut modes),
             Err(()) => {
                 failed = p as i64;
                 break;
@@ -153,6 +235,8 @@ fn integrate<'py>(
         Array1::from(plastic).into_pyarray(py),
         Array3::from_shape_vec((n, c, c), tangents).unwrap().into_pyarray(py),
         failed,
+        Array2::from_shape_vec((n, w), a).unwrap().into_pyarray(py),
+        Array1::from(modes).into_pyarray(py),
     ))
 }
 
@@ -196,11 +280,13 @@ type Updated<'py> = (
     Bound<'py, PyArray3<f64>>,
     Bound<'py, PyArray2<f64>>,
     i64,
+    Bound<'py, PyArray2<f64>>,
+    Bound<'py, PyArray1<u8>>,
 );
 
 /// THE call per global iteration (ADR-0001).
 #[pyfunction]
-#[pyo3(signature = (nodes, dndx, dndy, weight, materials, start, du, n_over_r=None))]
+#[pyo3(signature = (nodes, dndx, dndy, weight, materials, start, du, n_over_r=None, states=None))]
 #[allow(clippy::too_many_arguments)]
 fn update<'py>(
     py: Python<'py>,
@@ -212,9 +298,11 @@ fn update<'py>(
     start: PyReadonlyArray2<'py, f64>,
     du: PyReadonlyArray1<'py, f64>,
     n_over_r: Option<PyReadonlyArray2<'py, f64>>,
+    states: Option<PyReadonlyArray2<'py, f64>>,
 ) -> PyResult<Updated<'py>> {
     let (nodes, dndx, dndy, weight) = (nodes.as_array(), dndx.as_array(), dndy.as_array(), weight.as_array());
     let (materials, start, du) = (materials.as_array(), start.as_array(), du.as_array());
+    check_width(&materials)?;
     let hoop = n_over_r.as_ref().map(|a| a.as_array());
     let (nd, dx, dy, w) = (data(&nodes, "nodes")?, data(&dndx, "dndx")?, data(&dndy, "dndy")?, data(&weight, "weight")?);
     let (m, s0, du) = (data(&materials, "materials")?, data(&start, "start")?, data(&du, "du")?);
@@ -222,15 +310,14 @@ fn update<'py>(
         Some(a) => Some(data(a, "n_over_r")?),
         None => None,
     };
-    if nr.is_some() {
-        refuse_plasticity(m)?;
-    }
     let (n, k) = (w.len(), nodes.ncols());
     let c = if nr.is_some() { 4 } else { 3 };
     let size = 4 * k * k;
     let mut stresses = vec![0.0; 4 * n];
     let mut tangents = vec![0.0; c * c * n];
     let mut plastic = vec![false; n];
+    let mut modes = vec![0u8; n];
+    let (mut a, wa) = states_in(&states, n)?;
     let mut stiffness = vec![0.0; size * n];
     let mut f = vec![0.0; du.len()];
     let mut failed = -1i64;
@@ -239,14 +326,15 @@ fn update<'py>(
         let (pn, px, py_) = (&nd[r.clone()], &dx[r.clone()], &dy[r.clone()]);
         let ph = nr.map(|h| &h[r]);
         let eps = triangle::strain(pn, px, py_, ph, du);
-        let (s, is_plastic, d) = match integrate_point(&m[6 * p..6 * p + 6], stress_at(s0, p), &eps[..c]) {
+        let (s, mode, d) = match integrate_point(&m[WIDTH * p..WIDTH * p + WIDTH], stress_at(s0, p), &eps[..c],
+                                                 &mut a[wa * p..wa * p + wa]) {
             Ok(result) => result,
             Err(()) => {
                 failed = p as i64;
                 break;
             }
         };
-        store(p, s, &d, c, is_plastic, &mut stresses, &mut tangents, &mut plastic);
+        store(p, s, &d, c, mode, &mut stresses, &mut tangents, &mut plastic, &mut modes);
         triangle::add_internal_forces(pn, px, py_, ph, w[p], s, &mut f);
         let kp = &mut stiffness[size * p..size * p + size];
         match ph {
@@ -261,6 +349,8 @@ fn update<'py>(
         Array3::from_shape_vec((n, c, c), tangents).unwrap().into_pyarray(py),
         Array2::from_shape_vec((n, size), stiffness).unwrap().into_pyarray(py),
         failed,
+        Array2::from_shape_vec((n, wa), a).unwrap().into_pyarray(py),
+        Array1::from(modes).into_pyarray(py),
     ))
 }
 
