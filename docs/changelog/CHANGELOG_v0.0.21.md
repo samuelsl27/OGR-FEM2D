@@ -190,3 +190,24 @@ para Hoek-Brown con p_i = 0 y s_r = 0.
 `comprobaciones/estudios_2026-12-04/diag_huecos_salida.txt` se obtuvo con el motor del commit `248227f`
 (D5 como estaba). Con este motor, los apartados «el motor» de `diag_huecos_bateria.sh` dan lo del
 prototipo de marcas congeladas con la marca en el punto.
+
+## El coste A/B de las partes A y B (T10 y T16): un hallazgo
+
+`comprobaciones/coste_ab.py`, la mediana de 40 llamadas a `update` de Rust, alternando los árboles,
+cinco veces cada uno, con la máquina sin otra carga (2026-12-04):
+
+| Árbol | Anillo del caso 002 (1536 puntos) | Zapata del caso 008 (1596 puntos) |
+|---|---|---|
+| `main` (`a5ee0d3`, antes de la spec) | 0.541–0.561 ms | 0.505–0.537 ms |
+| `b77468d` (T2 a T6) | 0.599–0.631 ms | 0.560–0.587 ms |
+| `8a29179` (Drucker-Prager y Hoek-Brown) | 0.623–0.642 ms | 0.560–0.588 ms |
+| `248227f` (antes de D5 bis) | 0.618–0.629 ms | 0.565–0.589 ms |
+| `e8f47d7` (D5 bis y Hoek-Brown en axisimetría) | 0.596–0.636 ms | 0.544–0.581 ms |
+
+**El requisito («el Mohr-Coulomb de los casos 002 y 008, con el mismo coste») no se cumple**: la
+llamada por iteración es un 12 % más lenta en el anillo y un 9 % en la zapata (unos 40 ns por punto),
+**desde las T2 a T6** (el Mohr-Coulomb en axisimetría, el corte a tracción, el residual y el estado en
+Rust). La medida de la T1 daba el mismo coste, y después no se repitió hasta ahora. Las leyes nuevas
+(parte B) y D5 bis no añaden nada medible. No se ha corregido: falta saber de dónde sale (lo primero
+que mirar, la tangente de deformación plana rellenada a 4 × 4 y el retorno con las regiones del corte
+a tracción aunque no haya corte). Queda abierto en las T10 y T16.

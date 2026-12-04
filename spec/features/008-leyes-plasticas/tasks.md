@@ -122,6 +122,10 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   `CHANGELOG_v0.0.18.md`; la CI de la rama en verde en las tres plataformas; la fusión en `main`.
 
   *Hecho cuando:* los casos 001 a 010 dentro de su tolerancia y la rama fusionada y borrada.
+  (2026-12-04: los casos 001 a 011 dentro de su tolerancia (el 009 y el 010, en el banco). **El coste
+  A/B, medido: hallazgo.** La llamada por iteración de Rust es un 12 % más lenta en el anillo del
+  caso 002 y un 9 % en la zapata del 008 desde las T2 a T6; sin corregir, a la espera de saber de
+  dónde sale (changelog v0.0.21). La CI de la rama, en verde en las tres plataformas.)
 
 ## Parte B — v0.0.19: Drucker-Prager y Hoek-Brown generalizado (rama `dev/…`)
 
@@ -168,6 +172,9 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   **Queda una decisión de la propietaria**: ampliar la familia del estudio y fijar la malla de 128.)
 - [ ] T16. **Cierre de la parte B**: reglas 7 y 12; el coste A/B (que las leyes nuevas no hagan más
   lento el MC); `CHANGELOG_v0.0.19.md`; la CI de la rama; la fusión.
+  (2026-12-04: el coste A/B, medido: Drucker-Prager y Hoek-Brown no hacen más lento el Mohr-Coulomb
+  (lo que hay de más viene de la parte A, T10). Queda el caso 012, a falta de la decisión de la
+  propietaria sobre su malla.)
 
 ## Parte C — v0.0.20: el modelo, los resultados y la interfaz (`main`)
 
