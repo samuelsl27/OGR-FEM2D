@@ -587,6 +587,8 @@ class InterpretWindow(QMainWindow):
             from ...api.messages import FEM_MESSAGES
             why_text = render(FEM_MESSAGES, w["code"], w["args"], w["text"], translate=tr) \
                 if w else why
+            if isinstance(value, (list, tuple)):
+                value = info.listed(value)                 # several numbers, as the report
             deciding.append((label, f"{value} ({why_text})"))
         s = self.settings_of(self.quantity)
         f = self.field or {}

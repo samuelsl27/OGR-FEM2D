@@ -281,15 +281,19 @@ ya no bloquean:
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde
-- [ ] Las zapatas corrida y circular dentro de la tolerancia fijada antes de medir, con su estudio de
-      malla
-- [ ] STR-03 y STR-30 dentro de la tolerancia fijada antes de medir, con su estudio de malla
-- [ ] Cada ley probada en un punto de Gauss contra su fuente y con identidad Python–Rust
-- [ ] Cada fórmula comprobada contra su fuente original (autor, año, ecuación)
-- [ ] Los casos 001 a 008, bit a bit
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Un changelog por parte registrando qué se encontró; las fichas STR-03 y STR-30 con su
+- [x] Todos los RF con su test en verde (repasados uno a uno el 2026-12-04: RF-16 no estaba en el
+      informe, y se hizo en la v0.0.23; RF-10, modificado con el caso 012)
+- [x] Las zapatas corrida y circular dentro de la tolerancia fijada antes de medir, con su estudio de
+      malla (casos 009 y 010, en el banco con el motor de la v0.0.22: +1.471 % y +2.074 %)
+- [x] STR-03 y STR-30 dentro de la tolerancia fijada antes de medir, con su estudio de malla (casos
+      012 y 011, con la simetría axial impuesta; el estudio del 012, enmendado por la propietaria
+      después de medir, y el hallazgo de que el error no baja de 32 a 64, con su causa)
+- [x] Cada ley probada en un punto de Gauss contra su fuente y con identidad Python–Rust
+- [x] Cada fórmula comprobada contra su fuente original (autor, año, ecuación)
+- [x] Los casos 001 a 008, bit a bit (la huella, 60 de 60 con `main` de antes de la spec, con el
+      motor de la v0.0.22)
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Un changelog por parte registrando qué se encontró; las fichas STR-03 y STR-30 con su
       «Seguimiento»
 
 ## Decisiones (2026-12-03)

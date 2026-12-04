@@ -34,6 +34,8 @@ _WORDS = {
     "plane_strain": "plane_strain", "axisymmetric": "axisymmetric",
     "external": "external", "excavation": "excavation", "material": "material",
     "stage": "stage", "graded": "graded", "uniform": "uniform",
+    # the matches of Drucker-Prager (plane_strain is above)
+    "outer": "outer", "inner": "inner",
     # the states of the results
     "valid": "valid", "stale": "stale", "incomplete": "incomplete",
     "cancelled": "cancelled", "missing": "missing", "damaged": "damaged",
@@ -82,6 +84,20 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.materials", "Materials"),
     _spec("fem.report.material.value",
           "E {E}, nu {nu}, unit weight {gamma}, initial loading {loading}"),
+    # the law of a plastic material and its parameters (spec 008, RF-16)
+    _spec("fem.report.material.law", "{material}: law"),
+    _spec("fem.report.material.residual", "{material}: residual values"),
+    _spec("fem.report.law.mohr_coulomb",
+          "Mohr-Coulomb: c {c}, phi {phi} deg, psi {psi} deg, tension cut-off {tension}"),
+    _spec("fem.report.law.mohr_coulomb.residual", "c {c}, phi {phi} deg, tension cut-off {tension}"),
+    _spec("fem.report.law.drucker_prager",
+          "Drucker-Prager: c {c}, phi {phi} deg, psi {psi} deg, match {fit}"),
+    _spec("fem.report.law.hoek_brown",
+          "Hoek-Brown: sigma_ci {sigma_ci}, m_b {mb}, s {s}, a {a} and m_g {mg}"),
+    _spec("fem.report.law.hoek_brown.gsi",
+          "Hoek-Brown: sigma_ci {sigma_ci}, GSI {gsi}, m_i {mi}, D {d} and m_g {mg}"),
+    _spec("fem.report.law.hoek_brown.residual", "m_b {mb}, s {s} and a {a}"),
+    _spec("fem.report.law.hoek_brown.residual_gsi", "a GSI of {gsi}"),
     _spec("fem.report.region_at", "Region at {point}"),
     _spec("fem.report.region.value", "{material}; excavated: {stages}"),
     _spec("fem.report.by_stage", "{stage}: {value}"),
@@ -144,6 +160,14 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.reactions", "{stage}: reactions"),
     _spec("fem.report.reactions.value", "({rx}, {ry}) per metre out of plane"),
     _spec("fem.report.reactions_on", "{stage}: reactions on {boundary}"),
+    # the yield state of the points and their strength factor (spec 008, RF-16, D10, D11)
+    _spec("fem.report.yielded", "{stage}: yielded points"),
+    _spec("fem.report.yielded.value",
+          "{yielded} of {total} ({shear} by shear, {tension} by tension); at their residual "
+          "strength, yielding or not: {residual}"),
+    _spec("fem.report.strength", "{stage}: strength factor at the points"),
+    _spec("fem.report.strength.value",
+          "least {least} at {at}; with no number (in tension or hydrostatic): {none}"),
     _spec("fem.report.message.no_results", "no results: calculate the model"),
     _spec("fem.report.message.changed", "the model changed after the calculation"),
     # what decides the result (translate.deciding_values): what, and why

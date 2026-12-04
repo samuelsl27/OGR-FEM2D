@@ -261,6 +261,10 @@ colapso).
     (`validacion/banco.py`), no en la suite;
   - el coste por iteración del Mohr-Coulomb subió un 12 % y se recuperó la mitad: el requisito de
     «el mismo coste» no se cumple del todo;
+  - al repasar los requisitos para el cierre aparecieron tres cosas de la parte C, arregladas en la
+    v0.0.23: la interpretación y el informe fallaban con Hoek-Brown o con valores residuales; el
+    informe no decía ni las leyes ni los puntos plastificados (RF-16); y el factor de resistencia
+    de un punto se juzgaba con la marca de su elemento;
   - **la T21, sin hacer**: las zapatas desde el modelo son casos nuevos con la malla general (spec
     004, D4), y esperan el plan y el visto bueno de la propietaria.
 

@@ -118,9 +118,10 @@ llamadas, alternando los árboles de 8 a 12 veces; el ruido entre tandas es de �
 |---|---|---|
 | `main` (`a5ee0d3`) | 0.54 ms | 0.50 ms |
 | `main` con la ley de Mohr-Coulomb de la rama (corte a tracción, residual, axisimetría) | igual | igual |
-| lo anterior con la tabla de materiales de 16 columnas y las dos salidas nuevas | igual | igual |
-| lo anterior con el estado como argumento | +1 % | +1 a +3 % |
-| lo anterior con Drucker-Prager y Hoek-Brown en la función del punto | +3 a +5 % | +2 a +4 % |
+| lo anterior con la tabla de materiales de 16 columnas, el modo y las dos salidas nuevas | igual | igual |
+| lo anterior con el estado como argumento (siempre vacío) | +1 % | +1 a +3 % |
+| lo anterior con Drucker-Prager y Hoek-Brown en la función del punto | +3 a +4 % | +3 a +4 % |
+| lo anterior con el estado leído en cada llamada y el cambio a la ley residual | +3 a +5 % | +2 a +4 % |
 | la rama (`7e67074`) | +10 a +13 % | +9 a +14 % |
 | **la rama con la función del punto partida** (esta versión) | **+6 a +8 %** | **+5 a +6 %** |
 

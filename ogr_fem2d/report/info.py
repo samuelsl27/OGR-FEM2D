@@ -10,8 +10,9 @@ D17), without Qt.
 2. the analysis: its kind, the units shown and those kept, the stages;
 3. the field stress, compression positive (spec 004, D6);
 4. the boundaries: their kind, vertices, arcs and forced divisions;
-5. the materials: E, nu, unit weight, initial loading; and the
-   assignments, region by region and stage by stage;
+5. the materials: E, nu, unit weight, initial loading, and of a plastic
+   one its law with its parameters and its residual values (spec 008,
+   RF-16); and the assignments, region by region and stage by stage;
 6. the conditions and the loads, with their state in every stage;
 7. the mesh: its settings, nodes and elements, the bound B and the angle it
    guarantees, the worst angles, the nodes the mesher added on the
@@ -24,10 +25,13 @@ D17), without Qt.
    was solved, how (its increments, those cut, the most iterations one
    took, the tolerance, and those that converged at the rounding floor and
    not within it; spec 007, D11 and D12), the greatest displacement, the
-   extremes of sigma_1 and sigma_3 at the points and at the nodes, and the
-   reactions, in total and (with valid results) by boundary (spec 005,
-   D14); and of a stage that did not converge, the load factor it reached
-   and the smallest increment it tried (spec 007, D2).
+   extremes of sigma_1 and sigma_3 at the points and at the nodes, the
+   points that yielded (by shear, by tension, at their residual strength)
+   and the least strength factor, when a material is plastic (spec 008,
+   RF-16, D10, D11), and the reactions, in total and (with valid results)
+   by boundary (spec 005, D14); and of a stage that did not converge, the
+   load factor it reached and the smallest increment it tried (spec 007,
+   D2).
 
 A section is a key, a title and its rows (a label and a value); the titles,
 the labels and the fixed words are coded lines (``model/report_messages``,
@@ -49,6 +53,7 @@ from ogr_core.units.unit_system import get_system
 
 from ogr_core.messages import as_nested
 
+from ..engine.reference.elastic import Elastic
 from ..model import model as md
 from ..model import translate
 from ..model.report_messages import part, say, word
@@ -66,14 +71,23 @@ class Section:
 
 
 def _n(v) -> str:
-    """A number as a person reads it: six significant figures."""
+    """A number as a person reads it: six significant figures; several (the
+    residual values of a law, the m_b, s, a of Hoek-Brown), each so."""
     if v is None:
         return "-"
+    if isinstance(v, (list, tuple)):
+        return ", ".join(_n(x) for x in v)
     if isinstance(v, bool):
         return "yes" if v else "no"
     if isinstance(v, (int, np.integer)):
         return str(int(v))
     return f"{float(v):.6g}"
+
+
+def listed(values) -> str:
+    """Several numbers of one value (the residual values of a law, the m_b,
+    s, a of Hoek-Brown) as the report writes them."""
+    return _n(list(values))
 
 
 class _Units:
@@ -157,6 +171,7 @@ def _materials(m, u) -> Section:
         rows.append((f"{mat.id}" + (f" ({mat.name})" if mat.name else ""),
                      say("fem.report.material.value", E=u(mat.E, Q.PRESSURE), nu=_n(mat.nu),
                          gamma=u(mat.unit_weight, Q.UNIT_WEIGHT), loading=mat.initial_loading)))
+        rows += _law(mat, u)
     for a in m.assignments:
         rows.append((say("fem.report.region_at", point=u.point(a.point)),
                      say("fem.report.region.value", material=a.material,
@@ -164,6 +179,41 @@ def _materials(m, u) -> Section:
     return Section("materials", say("fem.report.title.materials"),
                    tuple(rows) or ((say("fem.report.materials"),
                                     say("fem.report.state.value", state=word("none"))),))
+
+
+def _law(mat, u) -> list:
+    """The law of a plastic material with its parameters, and its residual
+    values if it has them, as the model keeps them (spec 008, D15)."""
+    def stress(value):
+        return word("none") if value is None else u(value, Q.PRESSURE)
+
+    law, residual = None, None
+    if mat.law == md.MOHR_COULOMB:
+        law = say("fem.report.law.mohr_coulomb", c=stress(mat.cohesion), phi=_n(mat.phi),
+                  psi=_n(mat.psi), tension=stress(mat.tension))
+        if mat.residual_cohesion is not None:
+            residual = say("fem.report.law.mohr_coulomb.residual",
+                           c=stress(mat.residual_cohesion), phi=_n(mat.residual_phi),
+                           tension=stress(mat.residual_tension))
+    elif mat.law == md.DRUCKER_PRAGER:
+        law = say("fem.report.law.drucker_prager", c=stress(mat.cohesion), phi=_n(mat.phi),
+                  psi=_n(mat.psi), fit=word(mat.fit))
+    elif mat.law == md.HOEK_BROWN:
+        if mat.gsi is not None:
+            law = say("fem.report.law.hoek_brown.gsi", sigma_ci=stress(mat.sigma_ci),
+                      gsi=_n(mat.gsi), mi=_n(mat.mi), d=_n(mat.disturbance), mg=_n(mat.mg))
+        else:
+            law = say("fem.report.law.hoek_brown", sigma_ci=stress(mat.sigma_ci), mb=_n(mat.mb),
+                      s=_n(mat.s), a=_n(mat.a), mg=_n(mat.mg))
+        if mat.residual_gsi is not None:
+            residual = say("fem.report.law.hoek_brown.residual_gsi", gsi=_n(mat.residual_gsi))
+        elif mat.residual_mb is not None:
+            residual = say("fem.report.law.hoek_brown.residual", mb=_n(mat.residual_mb),
+                           s=_n(mat.residual_s), a=_n(mat.residual_a))
+    rows = [] if law is None else [(say("fem.report.material.law", material=mat.id), law)]
+    if residual is not None:
+        rows.append((say("fem.report.material.residual", material=mat.id), residual))
+    return rows
 
 
 def _where(c, u):
@@ -284,6 +334,8 @@ def _results(m, u, opened) -> Section:
     rows += [(say("fem.report.engine"), h.engine_variant),
              (say("fem.report.kept_as"), f"{h.units_stored}; {h.sign_convention}")]
     valid = opened.status == "valid"
+    # the laws the results were calculated with, not those of the model now
+    plastic = any(not isinstance(law, Elastic) for law in r.laws() or ())
     for k in range(r.n_stages):
         view = queries.View(r, k)
         info = view.info
@@ -296,6 +348,8 @@ def _results(m, u, opened) -> Section:
                          u=u(s.max_displacement, Q.LENGTH), node=s.max_displacement_node)))
         if info["solved"]:
             rows.append((say("fem.report.solution", stage=label), solution(r.solution(k))))
+            if plastic:
+                rows += _yield_state(r, view, label, u)
         for e in s.extremes:
             rows.append((say("fem.report.extreme", stage=label, quantity=e.quantity,
                              at=word(e.at)),
@@ -321,6 +375,36 @@ def _results(m, u, opened) -> Section:
                                        for i in failed.increments),
                                    sum(i.status == "cut" for i in failed.increments))))
     return Section("results", title, tuple(rows))
+
+
+def _yield_state(r, view, label, u) -> list:
+    """The points of the active elements of a stage that yielded in its
+    last step, by their mode, and those at their residual strength, which
+    are the marked ones, yielding or not (spec 008, D11); and the least
+    strength factor at the points (D10), with how many have no number.
+    Nothing for results that kept no mode (before v0.0.20)."""
+    modes = r.modes(view.stage)
+    if modes is None:
+        return []
+    mesh = view.mesh
+    active = view.active[mesh.point_element]
+    rows = [(say("fem.report.yielded", stage=label),
+             say("fem.report.yielded.value", yielded=int(np.count_nonzero(modes & 3)),
+                 total=int(np.count_nonzero(active)), shear=int(np.count_nonzero(modes & 1)),
+                 tension=int(np.count_nonzero(modes & 2)),
+                 residual=int(np.count_nonzero(modes & 4))))]
+    try:
+        factor = np.asarray(view.point_values("strength_factor"), dtype=float)
+    except ValueError:
+        return rows                                    # results without the laws
+    with_number = np.flatnonzero(active & ~np.isnan(factor))
+    if len(with_number):
+        least = with_number[np.argmin(factor[with_number])]
+        rows.append((say("fem.report.strength", stage=label),
+                     say("fem.report.strength.value", least=_n(factor[least]),
+                         at=u.point(mesh.points[least]),
+                         none=int(np.count_nonzero(active & np.isnan(factor))))))
+    return rows
 
 
 def not_converged(reached: float, smallest: float, increments: int, cuts: int):

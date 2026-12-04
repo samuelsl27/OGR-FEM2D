@@ -90,6 +90,13 @@ materiales del motor (`interface.MATERIAL_COLUMNS`), una fila por material, con 
 resultados calculan el factor de resistencia (spec 008, D10). Un archivo de antes no la tiene, y
 entonces el factor no se calcula (se dice).
 
+**Con qué resistencia se juzga cada sitio** (v0.0.23). En un punto de integración, con la suya: la
+residual si el punto está marcado (`state`), la de pico si no. En los nudos y en un punto cualquiera de
+un elemento no hay un punto de integración al que preguntar, y se juzga con la marca del elemento:
+residual si alguno de sus puntos está marcado. Por eso el factor dibujado, que va por los nudos, puede
+bajar de 1 en los elementos del frente de rotura de un material frágil, mientras que en los puntos
+ninguna tensión guardada da menos de 1.
+
 Los campos grandes van con gzip y el filtro *shuffle*, los dos de cualquier HDF5.
 
 ### `/failed` (opcional, v0.0.17)

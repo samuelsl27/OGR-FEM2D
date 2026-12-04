@@ -19,6 +19,8 @@ ES = {
     "excavation": "excavación",
     "material": "material",
     "stage": "fase",
+    "outer": "exterior",
+    "inner": "interior",
     "graded": "graduada",
     "uniform": "uniforme",
     "valid": "válidos",
@@ -67,6 +69,20 @@ ES = {
     "Materials": "Materiales",
     "E {E}, nu {nu}, unit weight {gamma}, initial loading {loading}":
         "E {E}, nu {nu}, peso específico {gamma}, carga inicial {loading}",
+    "{material}: law": "{material}: ley",
+    "{material}: residual values": "{material}: valores residuales",
+    "Mohr-Coulomb: c {c}, phi {phi} deg, psi {psi} deg, tension cut-off {tension}":
+        "Mohr-Coulomb: c {c}, phi {phi}°, psi {psi}°, límite de tracción {tension}",
+    "c {c}, phi {phi} deg, tension cut-off {tension}":
+        "c {c}, phi {phi}°, límite de tracción {tension}",
+    "Drucker-Prager: c {c}, phi {phi} deg, psi {psi} deg, match {fit}":
+        "Drucker-Prager: c {c}, phi {phi}°, psi {psi}°, ajuste {fit}",
+    "Hoek-Brown: sigma_ci {sigma_ci}, m_b {mb}, s {s}, a {a} and m_g {mg}":
+        "Hoek-Brown: sigma_ci {sigma_ci}, m_b {mb}, s {s}, a {a} y m_g {mg}",
+    "Hoek-Brown: sigma_ci {sigma_ci}, GSI {gsi}, m_i {mi}, D {d} and m_g {mg}":
+        "Hoek-Brown: sigma_ci {sigma_ci}, GSI {gsi}, m_i {mi}, D {d} y m_g {mg}",
+    "m_b {mb}, s {s} and a {a}": "m_b {mb}, s {s} y a {a}",
+    "a GSI of {gsi}": "un GSI de {gsi}",
     "Region at {point}": "Región en {point}",
     "{material}; excavated: {stages}": "{material}; excavada: {stages}",
     "{stage}: {value}": "{stage}: {value}",
@@ -134,6 +150,14 @@ ES = {
     "{stage}: reactions": "{stage}: reacciones",
     "({rx}, {ry}) per metre out of plane": "({rx}, {ry}) por metro fuera del plano",
     "{stage}: reactions on {boundary}": "{stage}: reacciones en {boundary}",
+    "{stage}: yielded points": "{stage}: puntos plastificados",
+    "{yielded} of {total} ({shear} by shear, {tension} by tension); at their residual strength, "
+    "yielding or not: {residual}":
+        "{yielded} de {total} ({shear} por corte, {tension} por tracción); en su resistencia "
+        "residual, plastifiquen o no: {residual}",
+    "{stage}: strength factor at the points": "{stage}: factor de resistencia en los puntos",
+    "least {least} at {at}; with no number (in tension or hydrostatic): {none}":
+        "el menor, {least} en {at}; sin número (en tracción o hidrostáticos): {none}",
     "no results: calculate the model": "no hay resultados: calcula el modelo",
     "the model changed after the calculation": "el modelo cambió después del cálculo",
     # what decides the result: what, and why

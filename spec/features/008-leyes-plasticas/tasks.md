@@ -118,7 +118,7 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   incremento; referencia y Rust; `tests/test_brittle_drop_v0021.py`; 10 mutaciones, 10 cazadas.
   (c) Los valores residuales salen junto al resultado diciendo que con ellos depende de la malla.
   Lo que dicen las fuentes y el porqué, en el changelog v0.0.21.)
-- [ ] T10. **Cierre de la parte A**: el barrido de las reglas 7 y 12 sobre lo nuevo; el coste A/B;
+- [x] T10. **Cierre de la parte A**: el barrido de las reglas 7 y 12 sobre lo nuevo; el coste A/B;
   `CHANGELOG_v0.0.18.md`; la CI de la rama en verde en las tres plataformas; la fusión en `main`.
 
   *Hecho cuando:* los casos 001 a 010 dentro de su tolerancia y la rama fusionada y borrada.
@@ -132,6 +132,11 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   en el anillo y +5 a +6 % en la zapata, con la huella de los casos 001 a 008 bit a bit con `main`. Lo
   que falta no se ha podido atribuir a ninguna operación: **el requisito sigue sin cumplirse, por la
   mitad** (changelog v0.0.22). Los casos 001 a 012, dentro de su tolerancia.)
+  (**Cerrada el 2026-12-04**: la CI de `4e1ae05` en verde en las tres plataformas; la rama, fusionada
+  en `main`, subida y borrada en GitHub y en local; el banco con ese motor, 2 de 2 (el 009 a +1.471 %,
+  el 010 a +2.074 %, `comprobaciones/estudios_2026-12-04/banco_v0022_2026-12-04.txt`). El barrido de
+  las reglas 7 y 12, en el changelog v0.0.22. **Queda dicho que el requisito del coste se cumple a
+  medias**, a la espera de lo que decida la propietaria.)
 
 ## Parte B — v0.0.19: Drucker-Prager y Hoek-Brown generalizado (rama `dev/…`)
 
@@ -188,7 +193,7 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   tocado y queda a la decisión de la propietaria si pasa a 128); y con mallas muy finas (256
   elementos) rompe una celda de más y el frente cambia con los escalones, así que lo de «sea cual sea
   el número de escalones» de D5 bis era de más y está corregido.)
-- [ ] T16. **Cierre de la parte B**: reglas 7 y 12; el coste A/B (que las leyes nuevas no hagan más
+- [x] T16. **Cierre de la parte B**: reglas 7 y 12; el coste A/B (que las leyes nuevas no hagan más
   lento el MC); `CHANGELOG_v0.0.19.md`; la CI de la rama; la fusión.
   (2026-12-04: el coste A/B, medido: Drucker-Prager y Hoek-Brown no hacen más lento el Mohr-Coulomb
   (lo que hay de más viene de la parte A, T10). Queda el caso 012, a falta de la decisión de la
@@ -196,6 +201,7 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   (2026-12-04, v0.0.22: el caso 012, con su malla (T15). El coste: con Drucker-Prager y Hoek-Brown en
   la función del punto, el Mohr-Coulomb cuesta un 3 % más, dentro del ruido de la medida, ±1.5 %
   (T10; changelog v0.0.22).)
+  (**Cerrada el 2026-12-04**, con la T10: la parte B iba en la misma rama, ya fusionada.)
 
 ## Parte C — v0.0.20: el modelo, los resultados y la interfaz (`main`)
 
@@ -224,6 +230,12 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   probado.
   (Hecho el 2026-12-04: `results/strength.py`, `store.py`, la operación `results_yielded`;
   `tests/test_results_laws_v0020.py`, 8 tests.)
+  (2026-12-04, v0.0.23, encontrado al repasar los requisitos para el cierre: **RF-16 pedía también
+  el informe, y no estaba**; y **el factor de resistencia de un punto se juzgaba con la marca de su
+  elemento**, no con la suya (D10), con lo que un punto intacto de un elemento con puntos rotos
+  salía por debajo de 1. Hechas las dos cosas: el informe dice la ley de cada material plástico,
+  los puntos plastificados por fase y el menor factor de resistencia; en los puntos de integración
+  el factor va con la marca del punto. `tests/test_report_laws_v0023.py`, 14 tests.)
 - [x] T20. **La interfaz**: el diálogo de materiales por ley, la calculadora de GSI, las marcas de
   corte y tracción en la interpretación, el factor de resistencia en sus magnitudes, la ayuda.
 
@@ -231,6 +243,10 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   diálogo lee del modelo y aplica por su operación; los valores por defecto, a la vista.
   (Hecho el 2026-12-04: `gui/dialogs/materials.py`, Ver › Puntos plastificados, la ayuda;
   `tests/test_gui_laws_v0020.py`, 4 tests.)
+  (2026-12-04, v0.0.23, encontrado al repasar los requisitos para el cierre: **con un material de
+  Hoek-Brown o con valores residuales, la interpretación y el informe daban un error** desde la
+  v0.0.20 (un valor de varios números entre lo que decide el resultado, que el informe no sabía
+  escribir). Arreglado, y con su test: la interpretación se abre con esas leyes.)
 - [ ] T21. **Los casos 008 a 010 desde el modelo** (`modelo.ogrfem2d`) y **el cierre de la spec**:
   el barrido de las reglas 7 y 12; `CHANGELOG_v0.0.20.md`; la hoja de ruta al día.
 

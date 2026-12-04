@@ -175,6 +175,30 @@ class View:
         mat = self.mesh.element_material
         return [(laws[int(mat[e])], (1.0,) if marked[e] else ()) for e in np.ravel(elements)]
 
+    def laws_of_points(self) -> list:
+        """(law, state) of every integration point, with ITS OWN mark: at a
+        point the strength is the one the point has (spec 008, D10). The
+        mark of the element (``laws_of``) is for the values at the nodes
+        and at any place of an element, where there is no point to ask; at
+        an unmarked point of an element that has marked ones it would judge
+        an intact point against the residual strength."""
+        self.laws_of(())                                  # the laws, or the refusal
+        laws, _marked = self._cache["laws"]
+        states = self.results.states(self.stage)
+        elements = self.mesh.point_element
+        own = (np.nan_to_num(states[:, 0]) != 0.0 if states is not None and states.shape[1]
+               else np.zeros(len(elements), dtype=bool))
+        mat = self.mesh.element_material
+        return [(laws[int(mat[e])], (1.0,) if hit else ()) for e, hit in zip(elements, own)]
+
+    def point_values(self, quantity: str) -> np.ndarray:
+        """The quantity at every integration point of the stage, the
+        engine's stress or strain with the point's own state."""
+        tensor = self.tensor(qt.get(quantity).kind)
+        if quantity in qt.NEEDS_LAW:
+            return qt.of(quantity, tensor, self.laws_of_points())
+        return qt.of(quantity, tensor)
+
     def value(self, quantity: str, tensor, elements) -> np.ndarray:
         """``quantities.of`` with the laws of ``elements`` (one per tensor)
         when the quantity needs them."""
@@ -330,7 +354,7 @@ def all_points(view: View, quantity: str) -> Query:
     if kind == qt.DISPLACEMENT:
         raise ValueError(f"{quantity!r} is a displacement: it is at the nodes (all_nodes)")
     m = view.mesh
-    values = view.value(quantity, view.tensor(kind), m.point_element)
+    values = view.point_values(quantity)
     rows = []
     for i, ((x, y), e) in enumerate(zip(m.points, m.point_element)):
         if view.active[e]:
@@ -562,7 +586,7 @@ def summary(view: View, m=None, quantities=None) -> Summary:
             continue
         rec = view.recovered(kind)
         try:
-            points = view.value(qid, view.tensor(kind), mesh.point_element)
+            points = view.point_values(qid)
             at_nodes = view.value(qid, rec.values, np.repeat(np.arange(len(rec.values)),
                                                              rec.values.shape[1])).reshape(-1)
         except ValueError:
