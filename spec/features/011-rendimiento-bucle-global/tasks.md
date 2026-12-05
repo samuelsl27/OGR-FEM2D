@@ -1,0 +1,42 @@
+# Tareas — Spec 011, la parte del solver
+
+> **Propuesta del 2026-12-05, PENDIENTE DEL OK de la propietaria** (`spec.md`, D1–D12;
+> `plan.md`). Una tarea a la vez, cada una con la suite entera en verde y su commit.
+
+## Paso A — en `main`, sin cambiar un bit
+
+- [ ] A1. **La medida de partida.** El método A/B de la spec 001 sobre la prueba del caso 017 con
+  h = 0.25 y la del talud del caso 018 con h = 1 (D5), con el equipo sin carga y sus controles. Lo
+  medido, en el changelog, **antes de cambiar nada**.
+- [ ] A2. **Montar con un mapa** (D2). El mapa a la CSC de los grados libres, una vez por fase, y la
+  suma en cada iteración.
+
+  *Hecho cuando:* la matriz, las factorizaciones y los incrementos son bit a bit los de hoy en la
+  suite y en las pruebas del SSR (test que compara los dos montajes en el mismo proceso); la A/B
+  dice la ganancia. Mutaciones: el mapa sin los duplicados; el orden de la suma cambiado.
+- [ ] A3. **La rigidez elástica, una vez** (D3). Se guarda por geometría y por propiedades
+  elásticas, para las pruebas del SSR.
+
+  *Hecho cuando:* bit a bit como sin caché; otra geometría u otros E y ν no la reutilizan; la A/B
+  dice la ganancia del SSR de los dos modelos de A1.
+
+## Paso B — rama `dev/011-solver` (toca `rust/`)
+
+- [ ] B1. **`faer` en `rust/`** (D6): la dependencia (MIT, la versión fijada), el simbólico por
+  patrón y la factorización numérica, y resolver; la rigidez elástica en Rust (D3). Leer antes la
+  documentación de `faer` sobre la reproducibilidad con hilos.
+
+  *Hecho cuando:* resuelve lo que SuperLU en matrices simétricas y no simétricas de la suite, a la
+  tolerancia de identidad; las ruedas se construyen en las tres plataformas.
+- [ ] B2. **La variante Rust lo usa** (`interface`, `compiled`); la referencia sigue con SuperLU.
+
+  *Hecho cuando:* la identidad de D7 (las respuestas del SSR de la suite, los casos 005 a 015, las
+  iteraciones contadas); los hilos, medidos (D8).
+- [ ] B3. **La medida y la decisión** (D4). La A/B con el umbral fijado; lo medido, en el
+  changelog y en ADR-0001. **La decide la propietaria con la medida delante**, y fusiona la rama si
+  se adopta.
+
+## La vuelta
+
+- [ ] C1. La 009, parte D, con el solver que quede. El plan de desarrollo y la fila de la 011, al
+  día.

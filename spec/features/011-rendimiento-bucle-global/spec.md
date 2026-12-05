@@ -1,5 +1,10 @@
 # Spec 011 — Rendimiento del bucle global
 
+> **Revisada el 2026-12-05 para su parte del solver, que se adelanta entre las partes C y D de la
+> spec 009 (D17 de la 009, decisión de la propietaria): la revisión y las decisiones propuestas,
+> en «Revisión del 2026-12-05», PENDIENTES DEL OK.** Lo de abajo de esa sección es el borrador de
+> alcance de siempre.
+>
 > **Borrador de alcance (2026-11-23), sin aprobar.** Fase 2 del plan de desarrollo
 > (`spec/constitution/plan_de_desarrollo.md`, «Spec 011 — Rendimiento del bucle global (P4)»).
 > Solo el **qué** y el **porqué**, sin fórmulas ni decisiones tomadas. **Antes de abrirla hay que
@@ -58,6 +63,71 @@ OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
 - [ ] Releer las fichas de los casos que la cierran y su «Seguimiento».
 - [ ] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
       la propietaria.
+
+## Revisión del 2026-12-05: la parte del solver
+
+### Lo que se contrastó
+
+- **El código de hoy** (v0.0.28). Cada iteración de una fase plástica hace en Python, en
+  `solve_stage`, lo siguiente:
+  - monta la tangente desde la rigidez de cada punto que da la variante (COO → CSR, ordena los
+    índices y corta los grados de libertad libres);
+  - la factoriza con `splu` de SuperLU (Newton completo: una factorización por iteración);
+  - resuelve.
+
+  Rust solo integra las leyes (`update`). La rigidez **elástica** de cada fase (la de la primera
+  corrección de cada escalón) se monta con la referencia en Python (`solver.stiffness`), también
+  con el motor de Rust. El bucle de escalones e iteraciones sigue en Python.
+- **El perfil de hoy**, medido el 2026-12-05 en una prueba del SSR del modelo del caso 017 (2940 T6,
+  12 062 grados de libertad, F = 1.1, motor Rust, 20 escalones, 95 iteraciones y 89
+  factorizaciones, 9.8 s):
+
+  | Qué | Segundos | Parte |
+  |---|---|---|
+  | Factorizar con SuperLU (`gstrf`, 49 ms cada una) | 4.35 | 45 % |
+  | La rigidez elástica, en Python (`triangle.stiffness`, una vez por fase) | 2.10 | 21 % |
+  | Montar la tangente: COO → CSR, ordenar, CSC, cortar | ~1.5 | ~15 % |
+  | Integrar las leyes en Rust (`update`) | 0.29 | 3 % |
+  | Resolver con la factorización | 0.22 | 2 % |
+  | El resto (el bucle en Python, las fuerzas) | ~1.3 | ~14 % |
+
+  La 009 midió lo mismo en una fase plástica del caso 014: factorizar, un 51 %; montar, un 17 %;
+  integrar, un 3.5 %. **Llevar el bucle a Rust (RF-6) ganaría como mucho el 14 %**; lo que pesa
+  es factorizar, montar y la rigidez elástica.
+- **El núcleo** (`ogr_core` v0.2.20) no tiene solver disperso propio: su filtración usa SciPy.
+  Nada que pedirle para esta parte.
+- **`faer`** (crates.io, v0.24.4): licencia **MIT**, compatible con AGPL. Tiene LU y Cholesky
+  dispersas (`sparse-linalg`) y reparto en hilos con `rayon` (por defecto). Comprobado con
+  `cargo info`; la documentación de su reproducibilidad entre números de hilos, **por leer** antes
+  de la T2.
+- **Lo que cambió desde el borrador**:
+  - el motor por defecto es Rust;
+  - el ajuste «Procesadores a usar» de la 009 (D18) ya existe, y la 009 promete que no cambia
+    ningún número: es lo que permite dejarlo fuera de la huella;
+  - la variante NumPy no se mantiene (spec 002, D4).
+
+### Alcance de esta vez
+
+**Solo la parte del solver: RF-1 a RF-8.** La robustez con ψ < φ (RF-9 a RF-15) y la convergencia
+sobre la meseta con flujo asociado (la lista de arriba) siguen en la 011, para después de la parte
+D de la 009. Su orden se decide entonces, con lo que hayan medido los casos del SSR.
+
+### Decisiones propuestas (para el OK de la propietaria)
+
+| # | Duda | Propuesta | Por qué |
+|---|---|---|---|
+| D1 | Alcance | Solo RF-1 a RF-8, en dos pasos: **A**, sin dependencias nuevas y sin cambiar un bit; **B**, el solver en Rust con `faer` | Lo de A no se discute, porque el resultado es el mismo. Lo de B cambia los últimos bits y añade una dependencia: va después, con su medida |
+| D2 | Paso A: montar la tangente | Un **mapa precalculado** de las entradas de cada punto a la matriz CSC de los grados libres (el patrón es fijo, `stiffness_pattern`), y en cada iteración una suma en ese orden (`np.bincount` o `np.add.at`). **Se adopta si da los mismos bits que hoy** (sumar los duplicados en el mismo orden que `coo_tocsr`) y gana algo medible | Se quita la conversión de formato, que hoy es un 15–20 %, sin cambiar ningún número |
+| D3 | La rigidez elástica | **Paso A**: se guarda la de una fase para las demás pruebas del SSR que la resuelven con la misma geometría y los mismos E y ν (reducir no cambia E ni ν), con la misma aritmética: los mismos bits. **Paso B**: en la variante Rust, una función nueva que la monte en Rust desde E y ν; la referencia sigue con la suya | Es un 21 % de cada prueba y hoy se repite en cada prueba del SSR con los mismos datos. Montarla en Rust cambia los últimos bits frente a hoy, dentro de la identidad de ADR-0001 (Rust y la referencia ya no coinciden bit a bit), así que va con la medida del paso B |
+| D4 | Umbrales, antes de medir (RF-2) | Paso A: se adopta con **cualquier ganancia medible** fuera del ruido de los controles, porque no cambia ningún bit. Paso B: se adopta si una prueba plástica de 2940 T6 (la del perfil) es **al menos ×1.5 más rápida** con un hilo, en A/B en el mismo proceso, con el método de la spec 001 (controles repetidos, el equipo sin carga) | ×1.5 es lo que justifica una dependencia nueva en `rust/`. La ×10 de ADR-0001 era para la integración, que ya no pesa |
+| D5 | Mallas de la medida (RF-1) | La prueba del modelo del caso 017 con h = 0.25 (2940 T6, la del perfil) y la de un talud (el modelo del caso 018 con h = 1, 4633 T6), y la identidad en los casos 005 a 015 y en las de la suite | El 017 es el tamaño de los casos de la parte D; el talud, la forma |
+| D6 | Paso B: qué factoriza `faer` | **LU siempre** (RF-4: la tangente con ψ < φ no es simétrica), con el análisis simbólico **hecho una vez por fase** (el patrón no cambia) y la factorización numérica en cada iteración. Cholesky para la tangente simétrica, solo si la medida de la LU no llega al umbral | Una sola forma de resolver; reutilizar el simbólico es lo que SuperLU de SciPy no deja hacer |
+| D7 | Identidad del paso B (RF-7) | La referencia en Python sigue con SuperLU y es el oráculo. Con `faer`, la variante Rust debe dar: las mismas respuestas en cada prueba del SSR de las identidades de la suite (la misma tabla de factores y convergencias); los casos 005 a 015 dentro de su tolerancia sin tocar su `esperado.json`; desplazamientos y tensiones a la tolerancia de identidad de los tests de hoy. **Las iteraciones pueden diferir en ±1** en un incremento que converge en el límite de la tolerancia: se cuentan y se dicen | Otro solver da otros bits; exigir las mismas iteraciones siempre sería exigir los mismos bits |
+| D8 | Hilos (RF-5) | El solver usa **hilos solo si da el mismo resultado bit a bit con cualquier número de hilos**: se mide en la T2. Si es así, cada proceso usa `max(1, n // W)` hilos, con n los procesadores del ajuste y W los procesos del SSR, y en una fase normal n. Si no lo es, un hilo por proceso, y el reparto sigue siendo el de los procesos del SSR | La 009 promete que «Procesadores a usar» no cambia ningún número (D18), y por eso está fuera de la huella. Un solver que dependa de los hilos rompería esa promesa |
+| D9 | El bucle a Rust (RF-6) | **No ahora**: según el perfil gana como mucho un 14 % | La medida no lo pide |
+| D10 | Reutilizar la factorización entre iteraciones (Newton modificado) | **No ahora**: cambia las iteraciones y el resultado dentro de la tolerancia, y la no convergencia es el criterio de rotura del SSR (009, D3) | Sería un cambio del criterio, no del solver |
+| D11 | Rama | El paso A, en `main` (solo Python). El paso B toca `rust/` y la CI de ruedas: **rama corta `dev/011-solver`**, que fusiona la propietaria cuando las tres plataformas y el congelado estén en verde (AGENTS.md) | La regla del repositorio para `rust/` |
+| D12 | Variante NumPy | No se usa: las medidas son Python de referencia, Rust con SuperLU y Rust con `faer` | La spec 002 (D4) la dejó de mantener |
 
 ## Depende de
 
