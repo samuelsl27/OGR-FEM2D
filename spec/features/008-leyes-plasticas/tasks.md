@@ -262,3 +262,10 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   caso es cambiar el caso). Son tres casos nuevos (la zapata de Tresca, la de c–φ y la circular), cada
   uno con su protocolo escrito antes de medir y su estudio de carga de colapso, de los que tardan y
   van al banco.)
+  (2026-12-05, v0.0.25, con el «T21, adelante» de la propietaria del día 4: **los casos 013, 014 y
+  015, escritos antes de medir**, en un commit propio: `caso.md` y `esperado.json` con la tolerancia,
+  el dominio, el material, los asientos y los ajustes de sus casos hermanos (008, 009 y 010), la malla
+  a `null` y su estudio (h = 0.5, 0.25 y 0.125 m; tres ventanas anidadas con el reparto de tamaños de
+  la malla hermana); el modelo, en `tests/_cases_model.py` (`model_footing`); los tres, en `PENDING`.
+  `tests/test_cases_013_015_v0025.py`, 5 tests, sin resolver nada: el modelo es el caso, y llega al
+  motor como la zapata rígida y lisa.)

@@ -1,0 +1,101 @@
+{
+  "id": "013-prandtl-zapata-tresca-malla-general",
+  "ficha": "VER-STR-05",
+  "fuente": "Prandtl (1921), ZAMM 1(1), 15-20, y Hill (1950), The Mathematical Theory of Plasticity, a traves de de Souza Neto, Peric y Owen (2008), Computational Methods for Plasticity, §7.5.4, ec. (7.178), pags. 252-255, y §8.4.3, pags. 346-349 (la del caso 008)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.02,
+  "valor_esperado": {
+    "magnitud": "P_lim",
+    "expresion": "(2 + pi) c",
+    "valor": 0.5141592653589793,
+    "unidad": "MPa"
+  },
+  "comparaciones": [
+    {
+      "magnitud": "P_lim",
+      "como": "la presion media de la ultima fase (32 delta): menos la suma de las reacciones verticales de los nudos del tramo de la zapata, entre b",
+      "tolerancia_relativa": 0.02
+    },
+    {
+      "magnitud": "meseta",
+      "como": "|P(32 delta) - P(24 delta)| / P(32 delta) <= 0.005: la curva ha dejado de subir",
+      "tolerancia_relativa": 0.005
+    }
+  ],
+  "modelo": {
+    "archivo": "modelo.ogrfem2d",
+    "caso_hermano": "008-prandtl-zapata-tresca",
+    "analisis": "deformacion_plana",
+    "geometria": {
+      "b": 3.0,
+      "W": 30.0,
+      "D": 30.0,
+      "unidad": "m",
+      "seccion": "medio dominio por simetria, 0 <= x <= W, -D <= y <= 0, con un vertice en (b, 0), el borde de la zapata",
+      "por_que": "el dominio que fijo el estudio del caso 008 (con 60 m, P_lim cambia un 0.25 %)"
+    },
+    "material": {
+      "ley": "mohr_coulomb",
+      "E": 250.0,
+      "nu": 0.2,
+      "c": 0.1,
+      "phi": 0.0,
+      "psi": 0.0,
+      "unidad": "MPa y grados",
+      "en_el_modelo": "en kPa: E = 250000, c = 100"
+    },
+    "peso_y_tension_inicial": "ninguno",
+    "contorno": "tramo x = 0: restriccion en x (simetria); tramo x = W: restriccion en x; superficie: libre; fondo: el defecto del externo, fijo en x e y",
+    "zapata": {
+      "donde": "el tramo (b, 0) -> (0, 0) del contorno externo: desplazamiento impuesto en y, libre en x (lisa)",
+      "delta": 0.0191,
+      "unidad": "m",
+      "f": [
+        0.25,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        4.0,
+        6.0,
+        8.0,
+        12.0,
+        16.0,
+        24.0,
+        32.0
+      ],
+      "como": "una fase por asiento, en totales: en la fase k el asiento es f_k * delta, hacia abajo",
+      "por_que_delta": "delta es una escala del asiento, no una comparacion: el asiento elastico de la zapata rigida bajo P = (2 + pi) c que da el caso 008 con su malla (0.019141 m), con tres cifras. Los factores f son los del caso 008"
+    },
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh (spec 003, mesher.mesh), desde tests/_cases_model.py (model_footing)",
+      "tipo": "graduada",
+      "elemento": "T6",
+      "B": 1.4142135623730951,
+      "h": null,
+      "ventanas": "tres, anidadas, desde el eje y la superficie: 0 <= x <= 1.5 b y 0 <= z <= 0.5 b con cota h; 0 <= x <= 3 b y 0 <= z <= 1.5 b con cota 2 h; 0 <= x <= 6 b y 0 <= z <= 3 b con cota 4 h",
+      "cota_maxima": "8 h",
+      "divisiones_zapata": "ceil(b / h): el tramo de la zapata, en piezas de h",
+      "nudos_contorno": 4,
+      "por_que": "es el reparto de tamanos de la malla del caso hermano (celdas de h0 bajo la zapata que crecen con la distancia d a su borde, h0 + 0.107 d con h0 = 0.25 m), dicho con las ventanas del mallador general: cota h hasta 1.5 m del borde, 2 h hasta 6 m (4.5 m de profundidad), 4 h hasta 15 m (9 m de profundidad) y 8 h despues. Con h = h0, igual de fina o mas que aquella donde esta el mecanismo; solo es mas gruesa lejos y en profundidad, de 9 a 16 m. La primera ventana cubre la zapata y la cuna de debajo (el mecanismo de Hill de media zapata: profundidad b / 2). Medido antes de escribir esto, solo la geometria: 811, 2940 y 11488 elementos con h = 0.5, 0.25 y 0.125 m (el caso hermano, 532, 1924 y 7696)",
+      "estudio": null
+    },
+    "fase": {
+      "tolerancia": 1e-10,
+      "iteraciones_max": 25,
+      "escalones": 20,
+      "particiones_max": 8,
+      "busqueda_lineal": true,
+      "por_que": "los ajustes de los estudios del caso 008 (estrictos, para que el estudio de malla no mida el solver), que el modelo guarda en sus ajustes del calculo; la busqueda lineal, con los valores del motor, que son los de aquellos estudios (Crisfield 1991, §9.9)"
+    }
+  },
+  "estudios": {
+    "malla": {
+      "que": "la familia h = 0.5, 0.25 y 0.125 m (las ventanas, la cota maxima y las piezas de la zapata van con h), con el dominio del caso hermano",
+      "criterio": "el error de P_lim frente a (2 + pi) c tiene que bajar al refinar; la malla del caso es la primera que cumple el 2 % y la meseta. Si ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia. Una malla que no llega al colapso (no converge) se anota con lo que dio hasta donde llego, como en el caso hermano"
+    }
+  },
+  "notas": "El caso 008 (variante a, la zapata rigida y lisa) con la malla general de la spec 003 y por el modelo (spec 008, T21; spec 004, D4: cambiar la malla de un caso es cambiar el caso). Escrito antes de la primera medida (2026-12-05), con la malla a null: la fija su estudio sin cambiar los criterios. Tolerancia, dominio, material, asientos y ajustes del caso 008."
+}

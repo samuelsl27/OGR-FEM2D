@@ -199,3 +199,94 @@ def errors_007(m: md.Model, engine, outcome) -> tuple[float, float, int, int]:
         inward = -(outcome.displacement[2 * n] * x + outcome.displacement[2 * n + 1] * y) / r
         u = max(u, abs(inward / u_want - 1.0))
     return sigma_t, u, count, len(nodes)
+
+
+# ------------------------------------------------- 013, 014, 015: the footing
+FOOTINGS = ("013-prandtl-zapata-tresca-malla-general", "014-prandtl-zapata-c-phi-malla-general",
+            "015-zapata-circular-malla-general")
+_FOOTING_TITLES = {
+    FOOTINGS[0]: "Caso 013: zapata en faja de Tresca con malla general",
+    FOOTINGS[1]: "Caso 014: zapata en faja con cohesión y rozamiento, con malla general",
+    FOOTINGS[2]: "Caso 015: zapata circular con malla general",
+}
+#: the segment of the external boundary under the footing: (b, 0) -> (0, 0)
+FOOTING_SEGMENT = 3
+
+
+def footing_mesh_settings(b: float, h: float, boundary_nodes: int = 4) -> g.MeshSettings:
+    """The mesh of the footing cases (their esperado.json, "malla"): three
+    nested windows from the axis and the surface, of bounds h, 2 h and 4 h,
+    and 8 h beyond."""
+    def box(x, y):
+        return ((0.0, 0.0), (0.0, -y), (x, -y), (x, 0.0))
+
+    return g.MeshSettings(boundary_nodes=boundary_nodes, max_size=8.0 * h,
+                          windows=(g.Window(box(1.5 * b, 0.5 * b), h),
+                                   g.Window(box(3.0 * b, 1.5 * b), 2.0 * h),
+                                   g.Window(box(6.0 * b, 3.0 * b), 4.0 * h)))
+
+
+def model_footing(name: str, h: float | None = None) -> md.Model:
+    """The rigid smooth footing of case 013 (Tresca), 014 (cohesion and
+    friction) or 015 (circular, in axisymmetry) as a model, not meshed: the
+    half of the medium with a vertex at the edge of the footing; the surface
+    free, the sides restrained in x (the axis, in axisymmetry, free: the
+    engine holds it), the bottom the default of the external boundary; the
+    settlement an imposed displacement on the footing's segment, in y only
+    (smooth), one stage per settlement in totals; the settings of the
+    solution, those of the case. ``h``: the size of its mesh; None is the
+    case's."""
+    c = case(name)["modelo"]
+    geo, mat, foot, stage = c["geometria"], c["material"], c["zapata"], c["fase"]
+    axisymmetric = c["analisis"] == "axisimetria"
+    b, w, d = geo["a" if axisymmetric else "b"], geo["W"], geo["D"]
+    h = c["malla"]["h"] if h is None else h
+    if h is None:
+        raise ValueError(f"{name}: its mesh is not fixed yet")
+    factors = tuple(foot["f"])
+    every = (True,) * len(factors)
+    ext = B("ext", md.EXTERNAL, ((0.0, -d), (w, -d), (w, 0.0), (b, 0.0), (0.0, 0.0)), True,
+            (md.SegmentAttr(FOOTING_SEGMENT, divisions=math.ceil(b / h)),), name="Exterior")
+    side = (md.Condition(md.FREE, md.Span("ext", (0.0, 0.0), (0.0, -d)), active=every, name="Eje")
+            if axisymmetric else
+            md.Condition(md.X, md.Span("ext", (0.0, 0.0), (0.0, -d)), active=every, name="Simetría"))
+    return md.Model(
+        analysis=md.AXISYMMETRIC if axisymmetric else md.PLANE_STRAIN,
+        summary=md.Summary(_FOOTING_TITLES[name], "", "2026-12-05", f"validacion/casos/{name}"),
+        units="metric_mpa",
+        boundaries=(ext,),
+        materials=(md.Material("soil", "Terreno", KPA * mat["E"], mat["nu"], law=md.MOHR_COULOMB,
+                               cohesion=KPA * mat["c"], phi=mat["phi"], psi=mat["psi"]),),
+        stages=tuple(md.Stage(str(k + 1), f"{f:g} delta") for k, f in enumerate(factors)),
+        assignments=(md.Assignment((0.5 * w, -0.5 * d), "soil", (False,) * len(factors)),),
+        conditions=(md.Condition(md.FREE, md.Span("ext", (w, 0.0), (0.0, 0.0)), active=every,
+                                 name="Superficie"),
+                    md.Condition(md.X, md.Span("ext", (w, -d), (w, 0.0)), active=every,
+                                 name="Lateral"),
+                    side,
+                    md.Condition(md.DISPLACEMENT, md.Span("ext", (b, 0.0), (0.0, 0.0)),
+                                 uy=-foot["delta"], factors=factors, name="Zapata")),
+        solver=md.SolverSettings(tolerance=stage["tolerancia"],
+                                 max_iterations=stage["iteraciones_max"],
+                                 max_cuts=stage["particiones_max"], steps=stage["escalones"],
+                                 line_search=stage["busqueda_lineal"]),
+        mesh_settings=footing_mesh_settings(b, h, c["malla"]["nudos_contorno"]))
+
+
+def footing_nodes(m: md.Model) -> list[int]:
+    """The nodes of the mesh on the footing's segment, corners and
+    mid-sides."""
+    ctx = translate.context(m)
+    bd = ctx.mesh_boundary[ctx.segment_of[("ext", FOOTING_SEGMENT)]]
+    return list(bd.nodes) + list(bd.mids)
+
+
+def footing_pressure(m: md.Model, outcome, nodes=None) -> float:
+    """The mean pressure under the footing at the end of a stage, in MPa and
+    positive downward: minus the vertical reactions of the nodes of its
+    segment, over b (a strip, per metre out of the plane) or over pi a^2 (a
+    circle: in axisymmetry the reactions are those of the whole ring)."""
+    b = m.boundaries[0].vertices[FOOTING_SEGMENT][0]
+    area = math.pi * b ** 2 if m.analysis == md.AXISYMMETRIC else b
+    nodes = footing_nodes(m) if nodes is None else nodes
+    return -sum(outcome.reactions[n][1] for n in nodes) / area / KPA
