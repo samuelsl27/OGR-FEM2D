@@ -22,7 +22,9 @@ or false), and the way a stage is stepped, one of three: steps (that
 many equal increments), factors (the load factors, increasing and
 ending at 1) or automatic ({desired_iterations, first, largest,
 smallest}: each increment sized by the iterations the one before
-took). Giving one of the three takes that way. Without arguments it
+took). Giving one of the three takes that way. cpu_percent: the share
+of the logical processors, 1 to 100, the trials of the strength
+reduction may use (it changes no number). Without arguments it
 changes nothing and returns the settings. In a model whose materials
 are all elastic every stage is solved in one step whatever the steps
 say: there they do not move the result. ``deciding`` is what the
@@ -38,6 +40,7 @@ results will carry.
 | `factors` | `list o None` | `None` |
 | `automatic` | `dict o None` | `None` |
 | `line_search` | `bool o None` | `None` |
+| `cpu_percent` | `int o None` | `None` |
 
 ### `analysis_run`
 
@@ -78,6 +81,58 @@ cancelled or crashed (with the end of its log).
 ### `job_list`
 
 Every job of this workspace, newest last.
+
+### `ssr_area_delete` (edita)
+
+Delete an area of the strength reduction.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `area` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `ssr_area_set` (edita)
+
+Add an area of the strength reduction (without ``area``) or change
+one: kind "search" (the elements wholly outside every area are elastic
+in the trials) or "exclusion" (those wholly inside one are), and its
+vertices ([[x, y], ...], a closed polygon that does not cross itself).
+The areas of a model are all of one kind. They do not enter the
+mesh.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `area` | `str o None` | `None` |
+| `kind` | `str o None` | `None` |
+| `vertices` | `list o None` | `None` |
+
+### `ssr_configure` (edita)
+
+Change the strength reduction (SSR) of the model: active (true or
+false), the stage it is done on (its id; last_stage true sets it back
+to the last), and how the critical factor is searched: mode "search"
+(from initial up by step while the trials converge, then halving
+between the largest that converges and the smallest that does not,
+down to tolerance) or "sweep" (from initial to final by step), f_min
+and f_max (the limits of the factor) and max_trials. Without arguments
+it changes nothing and returns the settings. ``deciding`` is what the
+results will carry.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `active` | `bool o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `mode` | `str o None` | `None` |
+| `initial` | `float o None` | `None` |
+| `step` | `float o None` | `None` |
+| `tolerance` | `float o None` | `None` |
+| `final` | `float o None` | `None` |
+| `f_min` | `float o None` | `None` |
+| `f_max` | `float o None` | `None` |
+| `max_trials` | `int o None` | `None` |
+| `last_stage` | `bool` | `False` |
 
 ## core
 
@@ -446,7 +501,9 @@ psi degrees; tension kPa, none = no limit; residual_cohesion,
 residual_phi, residual_tension), drucker_prager (cohesion, phi, psi;
 fit plane_strain, outer or inner) or hoek_brown (sigma_ci kPa; mb, s, a
 or gsi, mi, disturbance; mg; residual_mb, residual_s, residual_a or
-residual_gsi). ``clear``: parameters to set back to none.
+residual_gsi). ``clear``: parameters to set back to none. ``ssr``:
+whether the strength reduction reduces it (true by default; an elastic
+material is never reduced; Hoek-Brown cannot be, spec 009, D9).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -480,6 +537,7 @@ residual_gsi). ``clear``: parameters to set back to none.
 | `residual_a` | `float o None` | `None` |
 | `residual_gsi` | `float o None` | `None` |
 | `clear` | `list o None` | `None` |
+| `ssr` | `bool o None` | `None` |
 
 ### `region_excavate` (edita)
 
@@ -534,6 +592,7 @@ A quantity ready to be drawn: the triangles of every active element
 subdivided (level), their values and the range of the legend
 (auto_stage, auto_all or custom). With ``as_arrays`` the arrays as they
 are (for the interface, in the same process); otherwise as lists.
+``trial``: of a trial of the strength reduction instead of a stage.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -547,6 +606,7 @@ are (for the interface, in the same process); otherwise as lists.
 | `high` | `float o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 | `as_arrays` | `bool` | `False` |
+| `trial` | `int o None` | `None` |
 
 ### `results_open`
 
@@ -559,7 +619,11 @@ rounding floor and not within the tolerance, the most iterations one
 took and the cuts. ``failed``: of a calculation stopped by a stage that
 did not converge, the load factor that stage reached, the smallest
 increment it tried, and how many increments converged and were cut
-before it stopped.
+before it stopped. ``ssr``: the strength reduction (None without it):
+its stage, status, factor, interval, why the search stopped, and its
+table of trials, each with its index (``trial`` in the other results
+operations), factor, whether it converged, how far it got and whether
+it has fields.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -570,7 +634,8 @@ before it stopped.
 A quantity along a line or polyline (points_xy; n points along it, or
 its vertices), on a boundary (at distance to a side), at every node, at
 every integration point, at (x, y) in the stage (at), or at (x, y)
-through the stages (history).
+through the stages (history). ``trial``: of a trial of the strength
+reduction instead of a stage (its index in results_open's ssr).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -586,6 +651,7 @@ through the stages (history).
 | `x` | `float o None` | `None` |
 | `y` | `float o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
+| `trial` | `int o None` | `None` |
 
 ### `results_report`
 
@@ -605,7 +671,8 @@ language, each line carries its code).
 
 The extremes of each quantity at the points and at the nodes, where
 they are; the greatest displacement; the reactions, in total and (with
-valid results) by boundary.
+valid results) by boundary. ``trial``: of a trial of the strength
+reduction instead of a stage.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -613,11 +680,13 @@ valid results) by boundary.
 | `stage` | `str o None` | `None` |
 | `quantities` | `list o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
+| `trial` | `int o None` | `None` |
 
 ### `results_table`
 
 Write a query as a CSV table (spec 005, D15), in the units the model
 shows; another existing file is not replaced unless ``overwrite``.
+``trial``: of a trial of the strength reduction instead of a stage.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -635,6 +704,7 @@ shows; another existing file is not replaced unless ``overwrite``.
 | `y` | `float o None` | `None` |
 | `overwrite` | `bool` | `False` |
 | `allow_invalid` | `bool` | `False` |
+| `trial` | `int o None` | `None` |
 
 ### `results_yielded`
 
@@ -642,9 +712,11 @@ The integration points that yielded in the last step of a stage
 (spec 008, D11), with their mode: bits 1 shear, 2 tension, 4 residual;
 and the points at their residual strength, yielding now or not. Counts
 by mode. Results of before v0.0.20 have no mode: refused by name.
+``trial``: of a trial of the strength reduction instead of a stage.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
 | `project_id` | `str o None` | `None` |
 | `stage` | `str o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
+| `trial` | `int o None` | `None` |

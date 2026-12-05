@@ -160,25 +160,32 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
   *Hecho (2026-12-05)*: `ssr` y `ssr_area` en el modelo; lo que no se puede reducir, `ssr_material`,
   como un material sin E (lo pide el cálculo, no el documento: si no, no se podía mallar).
-- [ ] T9. **La traducción** (RF-6, RF-8, RF-9): la máscara de reducción por material, la de las
+- [x] T9. **La traducción** (RF-6, RF-8, RF-9): la máscara de reducción por material, la de las
   áreas por elemento sobre la malla guardada, y `deciding_values` del SSR (ajustes, reglas,
   reducidos y no, elementos que pasan a elásticos, avisos de ψ < φ y de los residuales).
 
   *Hecho cuando:* un elemento cortado por el área sigue plástico, uno entero fuera pasa a elástico,
   la exclusión al revés (en T6 y con lados curvos); cada valor del SSR que decide el resultado sale
   en `deciding_values` con su porqué; los censos de avisos pasan.
-- [ ] T10. **Las operaciones** (RF-12): `ssr_configure`, `ssr_area_set`, `ssr_area_delete`,
+
+  *Hecho (2026-12-05)*: `area_mask`, `ssr_input` y `ssr_values`; el lado curvo cuenta.
+- [x] T10. **Las operaciones** (RF-12): `ssr_configure`, `ssr_area_set`, `ssr_area_delete`,
   `material_set` con `ssr`; `docs/operaciones/catalogo.md`; también por la línea de órdenes y el
   MCP.
 
   *Hecho cuando:* cada argumento desconocido o fuera de rango da su error con su nombre; cada
   edición es un paso de deshacer; el censo de operaciones (`test_api_model_v0013`) pasa.
-- [ ] T11. **El `.h5` con `/ssr`** (D14): `results/store.py`, `docs/resultados/formato.md`.
+
+  *Hecho (2026-12-05)*: `ssr_configure`, `ssr_area_set`, `ssr_area_delete`; `material_set` con
+  `ssr` y `analysis_configure` con `cpu_percent`.
+- [x] T11. **El `.h5` con `/ssr`** (D14): `results/store.py`, `docs/resultados/formato.md`.
 
   *Hecho cuando:* la tabla de pruebas y los campos de cada prueba convergida se escriben y se leen;
   un `.h5` de la v0.0.25 se lee como antes y lo dice; la recuperación de una prueba es la de una
   fase.
-- [ ] T12. **El SSR en `calculate`** (RF-10, RF-13): después de las fases, desde el estado guardado
+
+  *Hecho (2026-12-05)*: `/ssr` y `/ssr/trials/NNNN`; `Results.trial(j)` lee una prueba como una fase.
+- [x] T12. **El SSR en `calculate`** (RF-10, RF-13): después de las fases, desde el estado guardado
   de la anterior a la del SSR; progreso por prueba; parada; estado del resultado; consultas, tabla
   y `results_summary` de una prueba; **las pruebas en los procesos que diga el ajuste (D18)**, con
   el pool del núcleo, y la parada que llega a todos.
@@ -188,10 +195,16 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   la tabla, bit a bit con progreso y sin él;
   un SSR cancelado deja las fases escritas y lo dice; las consultas de una prueba dan lo de sus
   campos; los censos de avisos del cálculo pasan.
-- [ ] T13. **El informe** (regla 12): `report/info.py` con el factor, el intervalo, la razón de
+
+  *Hecho (2026-12-05)*: el SSR después de las fases, con F < 1 si su fase no converge; `trial` en
+  las operaciones de resultados.
+- [x] T13. **El informe** (regla 12): `report/info.py` con el factor, el intervalo, la razón de
   parar, la tabla de pruebas y lo que lo decide; sus textos en español.
 
   *Hecho cuando:* el informe de un modelo con SSR lo lleva todo, y el de uno sin SSR no cambia.
+
+  *Hecho (2026-12-05)*: la sección del SSR; dos valores mal formados (de la T9 y de la T13),
+  encontrados por su test y corregidos.
 - [ ] T14. **Los modelos de los casos** (D16): sus constructores en `tests/_cases_model.py`, sin
   medir.
 

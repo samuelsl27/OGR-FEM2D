@@ -652,6 +652,48 @@ def set_solver(m: md.Model, **changes) -> md.Model:
     return md.refuse_new_problems(m, replace(m, solver=sv))
 
 
+# ------------------------------------------------- the strength reduction
+def set_ssr(m: md.Model, **changes) -> md.Model:
+    """The settings of the strength reduction (spec 009, D15): whether it
+    is done, its stage (an id, or None for the last) and how the factor is
+    searched, checked with the engine's rules."""
+    s = _changed(m.ssr, changes, "strength reduction", _fields(md.SsrSettings))
+    return md.refuse_new_problems(m, replace(m, ssr=s))
+
+
+def next_ssr_area_id(m: md.Model) -> str:
+    """A free id for a new area of the strength reduction."""
+    taken = {a.id for a in m.ssr_areas}
+    k = 1
+    while f"a{k}" in taken:
+        k += 1
+    return f"a{k}"
+
+
+def set_ssr_area(m: md.Model, area_id: str | None, kind: str | None = None,
+                 vertices=None) -> md.Model:
+    """A new area of the strength reduction (``area_id`` None: the next
+    free id, of search by default) or one changed: its kind, its vertices
+    (spec 009, D12). Areas of the two kinds at once are refused."""
+    vs = None if vertices is None else tuple(_pt(v) for v in vertices)
+    if area_id is None or all(a.id != area_id for a in m.ssr_areas):
+        if vs is None:
+            _fail("ssr_area", "ssr area", "a new area needs its vertices")
+        area = md.SsrArea(next_ssr_area_id(m) if area_id is None else area_id,
+                          md.SSR_SEARCH if kind is None else kind, vs)
+        return md.refuse_new_problems(m, replace(m, ssr_areas=m.ssr_areas + (area,)))
+    changes = {k: v for k, v in (("kind", kind), ("vertices", vs)) if v is not None}
+    areas = tuple(replace(a, **changes) if a.id == area_id else a for a in m.ssr_areas)
+    return md.refuse_new_problems(m, replace(m, ssr_areas=areas))
+
+
+def delete_ssr_area(m: md.Model, area_id: str) -> md.Model:
+    if all(a.id != area_id for a in m.ssr_areas):
+        known = ", ".join(repr(a.id) for a in m.ssr_areas) or "none"
+        _fail("ssr_area", f"ssr area {area_id!r}", f"does not exist (the areas are: {known})")
+    return replace(m, ssr_areas=tuple(a for a in m.ssr_areas if a.id != area_id))
+
+
 # ------------------------------------------------------------ the project
 def set_analysis(m: md.Model, analysis: str) -> md.Model:
     """Plane strain or axisymmetry. Refused if the geometry does not allow

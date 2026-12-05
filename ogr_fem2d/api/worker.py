@@ -28,6 +28,11 @@ module so that it travels to the child by name. It receives the model
   written to a temporary and moved at the end (spec 005, D13); ``on_end``
   removes that temporary.
 
+Since spec 009 (T12) the strength reduction too: each trial as it ends
+(``ssr_trial``: its factor, whether it converged, the trials so far and the
+interval), and a cancel stops it and ends the job cancelled, with the
+stages written.
+
 The job ends ``done`` also when a stage could not be solved (``incomplete``):
 its summary says which stage, the engine's error (RF-11) and, of a stage
 that did not converge, the load factor it reached and the smallest increment
@@ -92,6 +97,12 @@ def run_calculation(ctx):
                          residual=p.residual, cuts=p.cuts, seen=state["seen"],
                          recent=list(recent))
             return
+        if p.event in (calc.SSR_STARTED, calc.SSR_TRIAL, calc.SSR_DONE):
+            ctx.progress(p.stages, p.stages, event=p.event, stage=p.stage_id,
+                         stage_name=p.stage_name, factor=p.factor, converged=p.converged,
+                         trials=p.trials, lower=p.lower, upper=p.upper, status=p.status,
+                         reason=p.reason, seen=state["seen"], recent=list(recent))
+            return
         ctx.progress(done, p.stages, event=p.event, stage=p.stage_id, stage_name=p.stage_name,
                      solved=p.solved, step=p.steps, iteration=p.iteration, status=p.status,
                      seen=state["seen"], recent=list(recent))
@@ -108,9 +119,13 @@ def run_calculation(ctx):
                           should_stop=should_stop, progress=progress)
     if done.status == store.CANCELLED:
         raise JobCancelled(done.reason)
+    if done.ssr_status == store.CANCELLED:
+        raise JobCancelled(done.ssr_reason)
     summary = {"results": str(done.path), "status": done.status, "stages": done.stages,
                "stopped_at": done.stopped_at, "reason": done.reason,
-               "reached": done.reached, "smallest": done.smallest}
+               "reached": done.reached, "smallest": done.smallest,
+               "ssr_status": done.ssr_status, "ssr_factor": done.ssr_factor,
+               "ssr_reason": done.ssr_reason}
     return dict(summary, seen=state["seen"], recent=list(recent)), summary
 
 

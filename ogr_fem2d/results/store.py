@@ -40,6 +40,17 @@ stage itself is not written. Both are optional, as the recovered values: a
 file of before has none, is read as before, and says so (``increments`` is
 None).
 
+Since v0.0.27 (spec 009, D14) a file MAY carry the strength reduction, in
+``/ssr`` (the format's version does not change: optional, like the rest):
+its stage, its settings, the factor, the interval, why it stopped, and the
+trials, each in ``/ssr/trials/NNNN`` in the order of the search: its row
+(factor, converged, how far it got, its increments...) and, when it
+converged, its fields, as those of a stage (``Results.trial`` reads them as
+one, so that what reads a stage reads a trial). **The displacement of a
+trial is from the start of its stage** (D14; Griffiths and Lane's delta
+max of each analysis): the writer subtracts the displacement it started
+from. A file without ``/ssr`` is read as before (``ssr`` is None).
+
 * ``Writer``: writes to ``<path>.tmp`` and, at ``finish``, moves it over
   ``<path>`` with ``os.replace`` (D13, the pattern of OGR Slip2D's results
   writer). Stages are added as they come; a write that fails or is left
@@ -62,7 +73,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import h5py
@@ -93,6 +104,13 @@ RECOVERED = ("stress", "strain")
 #: (INCREMENT_COLUMNS) and its status and reason as text
 INCREMENTS = ("increments", "increment_status")
 INCREMENT_COLUMNS = ("start", "end", "iterations", "searches")
+#: the attributes of ``/ssr`` (spec 009, D14) and of each of its trials
+SSR_ATTRS = ("stage", "stage_id", "settings", "status", "factor", "lower", "upper", "reason",
+             "computed", "batches", "workers", "reduced_elements", "elastic_elements",
+             "n_trials")
+TRIAL_ATTRS = ("factor", "converged", "solved", "reached", "smallest", "displacement",
+               "iterations", "seconds", "failure", "fields")
+SSR_STATUSES = (COMPLETE, INCOMPLETE, CANCELLED)
 
 
 class ResultsError(ValueError):
@@ -199,6 +217,42 @@ class Failed:
     history: tuple[tuple[int, int, float], ...]
 
 
+@dataclass(frozen=True)
+class SsrTrial:
+    """A trial of ``/ssr``, its row (strength_reduction.Row, the number
+    of its increments instead of them) and whether it has fields."""
+    index: int
+    factor: float
+    converged: bool
+    solved: bool
+    reached: float
+    smallest: float | None
+    displacement: float | None
+    iterations: int
+    increments: int
+    seconds: float
+    failure: str
+    fields: bool
+
+
+@dataclass(frozen=True)
+class Ssr:
+    """The strength reduction of a results file (spec 009, D14)."""
+    stage: int
+    stage_id: str
+    settings: dict
+    status: str
+    factor: float | None
+    interval: tuple[float | None, float | None]
+    reason: str
+    computed: int
+    batches: int
+    workers: int
+    reduced_elements: int
+    elastic_elements: int
+    trials: tuple[SsrTrial, ...]
+
+
 class Writer:
     """``with Writer(path, ...) as w: w.add_stage(...); w.finish(status)``."""
 
@@ -211,6 +265,7 @@ class Writer:
         self.level = level
         self.n = 0
         self.done = False
+        self._last = None
         self.f = h5py.File(self.tmp, "w")
         try:
             a = self.f.attrs
@@ -240,11 +295,22 @@ class Writer:
 
     def add_stage(self, stage_id: str, name: str, outcome: StageOutcome, strain) -> None:
         g = self.f["stages"].create_group(f"{self.n:04d}")
+        self._write_stage(g, stage_id, name, outcome, strain)
+        self._last = g
+        self.n += 1
+        self.f.attrs["n_stages"] = self.n
+
+    def _write_stage(self, g, stage_id, name, outcome: StageOutcome, strain, start=None) -> None:
+        """The fields of a stage (or of a trial of the SSR, with its
+        displacement from ``start``) in the group ``g``."""
         g.attrs["id"], g.attrs["name"] = stage_id, name
         g.attrs["solved"], g.attrs["steps"] = int(outcome.solved), int(outcome.steps)
         g.attrs["tolerance"], g.attrs["cuts"] = float(outcome.tolerance), int(outcome.cuts)
         lvl = self.level
-        _big(g, "displacement", np.asarray(outcome.displacement, dtype=float).reshape(-1, 2), lvl)
+        u = np.asarray(outcome.displacement, dtype=float)
+        if start is not None:
+            u = u - np.asarray(start, dtype=float)
+        _big(g, "displacement", u.reshape(-1, 2), lvl)
         _big(g, "stress", stress_array(outcome), lvl)
         _big(g, "strain", np.asarray(strain, dtype=float), lvl)
         _big(g, "plastic", np.asarray(outcome.plastic, dtype=np.uint8), lvl)
@@ -264,8 +330,63 @@ class Writer:
             _big(g, "state", np.asarray([s if s is not None else (np.nan,) * width
                                          for s in outcome.states], dtype=float)
                  .reshape(len(outcome.states), width), lvl)
-        self.n += 1
-        self.f.attrs["n_stages"] = self.n
+
+    def add_ssr(self, stage: int, stage_id: str, settings: dict, workers: int,
+                reduced_elements: int, elastic_elements: int) -> None:
+        """Open ``/ssr`` (spec 009, D14): the stage it was done on and its
+        settings; ``incomplete`` until ``finish_ssr``."""
+        g = self.f.create_group("ssr")
+        a = g.attrs
+        a["stage"], a["stage_id"], a["settings"] = int(stage), stage_id, json.dumps(settings)
+        a["status"], a["factor"], a["lower"], a["upper"], a["reason"] = (
+            INCOMPLETE, np.nan, np.nan, np.nan, "")
+        a["computed"], a["batches"], a["workers"] = 0, 0, int(workers)
+        a["reduced_elements"], a["elastic_elements"] = int(reduced_elements), int(elastic_elements)
+        a["n_trials"] = 0
+        g.create_group("trials")
+
+    def add_ssr_trial(self, stage_id: str, row, seconds: float, outcome=None, strain=None,
+                      start=None, materials=None, element_material=None) -> int:
+        """One trial of ``/ssr`` (``strength_reduction.Row``) and, when it
+        converged, its fields: its displacement from ``start``, the
+        displacement its stage started from; and the laws it was solved
+        with (the engine's material table of the trial, its reduced laws
+        and elastic copies, and the material of every element), which its
+        strength factor needs. Returns its index."""
+        s = self.f["ssr"]
+        j = int(s.attrs["n_trials"])
+        g = s["trials"].create_group(f"{j:04d}")
+        if outcome is not None:
+            self._write_stage(g, stage_id, f"F = {row.factor:.6g}", outcome, strain, start)
+        else:
+            _write_increments(g, row.increments)
+        a = g.attrs
+        a["factor"], a["converged"], a["solved"] = float(row.factor), int(row.converged), int(row.solved)
+        a["reached"] = float(row.reached)
+        a["smallest"] = np.nan if row.smallest is None else float(row.smallest)
+        a["displacement"] = np.nan if row.displacement is None else float(row.displacement)
+        a["iterations"], a["seconds"] = int(row.iterations), float(seconds)
+        a["failure"], a["fields"] = row.failure, int(outcome is not None)
+        if materials is not None:
+            g.create_dataset("materials", data=np.asarray(materials, dtype=float))
+            g.create_dataset("element_material", data=np.asarray(element_material,
+                                                                 dtype=np.int64))
+        self._last = g
+        s.attrs["n_trials"] = j + 1
+        return j
+
+    def finish_ssr(self, status: str, factor=None, interval=(None, None), reason: str = "",
+                   computed: int = 0, batches: int = 0) -> None:
+        """Close ``/ssr``: the factor (None when there is none), the
+        interval, why the search stopped (strength_reduction's reasons), how
+        many trials were computed in how many batches; or cancelled."""
+        if status not in SSR_STATUSES:
+            raise ValueError(f"status {status!r} is not one of {SSR_STATUSES}")
+        a = self.f["ssr"].attrs
+        nan = lambda v: np.nan if v is None else float(v)
+        a["status"], a["factor"], a["reason"] = status, nan(factor), reason
+        a["lower"], a["upper"] = nan(interval[0]), nan(interval[1])
+        a["computed"], a["batches"] = int(computed), int(batches)
 
     def add_failed(self, reached: float, smallest: float, increments, history) -> None:
         """How far the stage that did not converge got (the one ``finish``
@@ -287,7 +408,7 @@ class Writer:
         if kind not in RECOVERED:
             raise ValueError(f"no recovered {kind!r}; a stage may have {', '.join(RECOVERED)}")
         table, at = node_table(values, element_material, elements)
-        g = self.f["stages"][f"{self.n - 1:04d}"].require_group("recovered").create_group(kind)
+        g = self._last.require_group("recovered").create_group(kind)
         g.attrs["method"], g.attrs["notes"] = method, json.dumps(notes)
         _big(g, "table", table, self.level)
         _big(g, "at", at, self.level)
@@ -367,39 +488,74 @@ def _shape_problems(f, n_stages: int) -> list[str]:
             out.append("'failed' is not as written")
         else:
             out += _increment_problems(g, "failed")
+    sizes = (n_nodes, n_el, n_pt, m["elements"].shape[1])
     for k in range(n_stages):
         key = f"{k:04d}"
         if key not in f["stages"]:
             out.append(f"no stage {key}")
             continue
-        g = f["stages"][key]
-        out += [f"stage {key}: no attribute '{a}'" for a in STAGE_ATTRS if a not in g.attrs]
-        missing = [name for name in STAGE_FIELDS if name not in g]
-        out += [f"stage {key}: no '{name}'" for name in missing]
-        if missing:
+        out += _stage_problems(f["stages"][key], f"stage {key}", sizes)
+    if "ssr" in f:
+        out += _ssr_problems(f["ssr"], sizes)
+    return out
+
+
+def _stage_problems(g, where: str, sizes) -> list[str]:
+    """The fields of a stage, or of a trial of the SSR, as written."""
+    n_nodes, n_el, n_pt, n_per = sizes
+    out = [f"{where}: no attribute '{a}'" for a in STAGE_ATTRS if a not in g.attrs]
+    missing = [name for name in STAGE_FIELDS if name not in g]
+    out += [f"{where}: no '{name}'" for name in missing]
+    if missing:
+        return out
+    want = {"displacement": (n_nodes, 2), "stress": (n_pt, 4), "plastic": (n_pt,),
+            "active": (n_el,)}
+    for name, shape in want.items():
+        if g[name].shape != shape:
+            out.append(f"{where}: '{name}' has shape {g[name].shape}, not {shape}")
+    out += _increment_problems(g, where)
+    if ("mode" in g) != ("state" in g):
+        out.append(f"{where}: 'mode' and 'state' go together")
+    elif "mode" in g and (g["mode"].shape != (n_pt,) or g["state"].shape[0] != n_pt):
+        out.append(f"{where}: 'mode' or 'state' is not one per integration point")
+    if g["strain"].shape[0] != n_pt or g["strain"].shape[1:] not in ((3,), (4,)):
+        out.append(f"{where}: 'strain' has shape {g['strain'].shape}")
+    for kind in (g["recovered"] if "recovered" in g else ()):
+        r = g["recovered"][kind]
+        if kind not in RECOVERED or "method" not in r.attrs or "notes" not in r.attrs \
+                or any(name not in r for name in ("table", "at", "source")):
+            out.append(f"{where}: 'recovered/{kind}' is not as written")
+        elif r["at"].shape != (n_el, n_per) or r["source"].shape != (n_el, n_per) \
+                or r["table"].ndim != 2 or r["table"].shape[1] != 4:
+            out.append(f"{where}: 'recovered/{kind}' has shape {r['table'].shape}, "
+                       f"{r['at'].shape}")
+    return out
+
+
+def _ssr_problems(s, sizes) -> list[str]:
+    """``/ssr`` as written (spec 009, D14)."""
+    out = [f"ssr: no attribute '{a}'" for a in SSR_ATTRS if a not in s.attrs]
+    if out or "trials" not in s:
+        return out + ([] if "trials" in s else ["ssr: no group 'trials'"])
+    if str(s.attrs["status"]) not in SSR_STATUSES:
+        out.append(f"ssr: status {s.attrs['status']!r} is not one of {SSR_STATUSES}")
+    for j in range(int(s.attrs["n_trials"])):
+        key = f"{j:04d}"
+        if key not in s["trials"]:
+            out.append(f"ssr: no trial {key}")
             continue
-        want = {"displacement": (n_nodes, 2), "stress": (n_pt, 4), "plastic": (n_pt,),
-                "active": (n_el,)}
-        for name, shape in want.items():
-            if g[name].shape != shape:
-                out.append(f"stage {key}: '{name}' has shape {g[name].shape}, not {shape}")
-        out += _increment_problems(g, f"stage {key}")
-        if ("mode" in g) != ("state" in g):
-            out.append(f"stage {key}: 'mode' and 'state' go together")
-        elif "mode" in g and (g["mode"].shape != (n_pt,) or g["state"].shape[0] != n_pt):
-            out.append(f"stage {key}: 'mode' or 'state' is not one per integration point")
-        if g["strain"].shape[0] != n_pt or g["strain"].shape[1:] not in ((3,), (4,)):
-            out.append(f"stage {key}: 'strain' has shape {g['strain'].shape}")
-        n_per = m["elements"].shape[1]
-        for kind in (g["recovered"] if "recovered" in g else ()):
-            r = g["recovered"][kind]
-            if kind not in RECOVERED or "method" not in r.attrs or "notes" not in r.attrs \
-                    or any(name not in r for name in ("table", "at", "source")):
-                out.append(f"stage {key}: 'recovered/{kind}' is not as written")
-            elif r["at"].shape != (n_el, n_per) or r["source"].shape != (n_el, n_per) \
-                    or r["table"].ndim != 2 or r["table"].shape[1] != 4:
-                out.append(f"stage {key}: 'recovered/{kind}' has shape {r['table'].shape}, "
-                           f"{r['at'].shape}")
+        g = s["trials"][key]
+        where = f"ssr, trial {key}"
+        missing = [a for a in TRIAL_ATTRS if a not in g.attrs]
+        if missing:
+            out += [f"{where}: no attribute '{a}'" for a in missing]
+            continue
+        if int(g.attrs["fields"]):
+            out += _stage_problems(g, where, sizes)
+        elif any(name not in g for name in INCREMENTS):
+            out.append(f"{where}: no increments")
+        else:
+            out += _increment_problems(g, where)
     return out
 
 
@@ -435,10 +591,14 @@ class Results:
                 return None
             return [solver._material_of(row) for row in f["materials"][()]]
 
+    def law_index(self) -> np.ndarray:
+        """The row of ``laws()`` of every element: its material."""
+        return self.mesh().element_material
+
     def stage_info(self, k: int) -> dict:
         self._check_stage(k)
         with self._open() as f:
-            a = f["stages"][f"{k:04d}"].attrs
+            a = f[self._key(k)].attrs
             return {"id": str(a["id"]), "name": str(a["name"]), "solved": bool(a["solved"]),
                     "steps": int(a["steps"]), "tolerance": float(a["tolerance"]),
                     "cuts": int(a["cuts"])}
@@ -448,7 +608,7 @@ class Results:
         file of before the v0.0.17, which did not keep them."""
         self._check_stage(k)
         with self._open() as f:
-            g = f["stages"][f"{k:04d}"]
+            g = f[self._key(k)]
             return _read_increments(g) if "increments" in g else None
 
     def solution(self, k: int) -> dict:
@@ -484,14 +644,14 @@ class Results:
         if name not in STAGE_FIELDS:
             raise KeyError(f"no field {name!r}; a stage has {', '.join(STAGE_FIELDS)}")
         with self._open() as f:
-            return f["stages"][f"{k:04d}"][name][()]
+            return f[self._key(k)][name][()]
 
     def modes(self, k: int) -> np.ndarray | None:
         """The mode of failure of every point of stage ``k`` (spec 008,
         D11), or None for a file of before v0.0.20."""
         self._check_stage(k)
         with self._open() as f:
-            g = f["stages"][f"{k:04d}"]
+            g = f[self._key(k)]
             return g["mode"][()] if "mode" in g else None
 
     def states(self, k: int) -> np.ndarray | None:
@@ -499,7 +659,7 @@ class Results:
         D2), NaN where inactive, or None for a file of before v0.0.20."""
         self._check_stage(k)
         with self._open() as f:
-            g = f["stages"][f"{k:04d}"]
+            g = f[self._key(k)]
             return g["state"][()] if "state" in g else None
 
     def recovered(self, k: int, kind: str, method: str):
@@ -507,7 +667,7 @@ class Results:
         ``k`` has them for ``kind`` by ``method``; None otherwise."""
         self._check_stage(k)
         with self._open() as f:
-            g = f["stages"][f"{k:04d}"]
+            g = f[self._key(k)]
             if "recovered" not in g or kind not in g["recovered"]:
                 return None
             r = g["recovered"][kind]
@@ -550,6 +710,81 @@ class Results:
     def _check_stage(self, k: int) -> None:
         if not 0 <= k < self.n_stages:
             raise IndexError(f"stage {k}: the file has {self.n_stages}")
+
+    def _key(self, k: int) -> str:
+        return f"stages/{k:04d}"
+
+    def ssr(self) -> Ssr | None:
+        """The strength reduction of the file (spec 009, D14), or None
+        when it has none."""
+        with self._open() as f:
+            if "ssr" not in f:
+                return None
+            s = f["ssr"]
+            a = s.attrs
+            num = lambda v: None if np.isnan(float(v)) else float(v)
+            trials = []
+            for j in range(int(a["n_trials"])):
+                g = s["trials"][f"{j:04d}"]
+                t = g.attrs
+                trials.append(SsrTrial(
+                    j, float(t["factor"]), bool(t["converged"]), bool(t["solved"]),
+                    float(t["reached"]), num(t["smallest"]), num(t["displacement"]),
+                    int(t["iterations"]), g["increments"].shape[0], float(t["seconds"]),
+                    _text(t["failure"]), bool(t["fields"])))
+            return Ssr(int(a["stage"]), _text(a["stage_id"]), json.loads(_text(a["settings"])),
+                       _text(a["status"]), num(a["factor"]), (num(a["lower"]), num(a["upper"])),
+                       _text(a["reason"]), int(a["computed"]), int(a["batches"]),
+                       int(a["workers"]), int(a["reduced_elements"]),
+                       int(a["elastic_elements"]), tuple(trials))
+
+    def trial_increments(self, j: int) -> tuple[Increment, ...]:
+        """Every increment tried in trial ``j`` of the SSR."""
+        with self._open() as f:
+            return _read_increments(f["ssr/trials"][f"{j:04d}"])
+
+    def trial(self, j: int) -> "Results":
+        """The fields of trial ``j`` of the SSR as the one stage (0) of a
+        results file: what reads a stage reads a trial (its recovery, its
+        queries, its drawing). Its displacement is from the start of its
+        stage (D14). ValueError for a trial without fields (it did not
+        converge)."""
+        ssr = self.ssr()
+        if ssr is None or not 0 <= j < len(ssr.trials):
+            raise IndexError(f"trial {j}: the file has {0 if ssr is None else len(ssr.trials)}")
+        if not ssr.trials[j].fields:
+            raise ValueError(f"trial {j} (F = {ssr.trials[j].factor:.6g}) did not converge: "
+                             "it has no fields")
+        return _TrialResults(self, j)
+
+
+class _TrialResults(Results):
+    """A trial of the SSR read as the one stage of a results file."""
+
+    def __init__(self, results: Results, j: int):
+        super().__init__(results.path, replace(results.header, n_stages=1), results.deciding)
+        self._mesh = results._mesh
+        self.trial_index = j
+
+    def _key(self, k: int) -> str:
+        return f"ssr/trials/{self.trial_index:04d}"
+
+    def laws(self) -> list | None:
+        """The laws the trial was solved with: reduced, and the elastic
+        copies of the elements the areas left out."""
+        from ..engine.reference import solver
+        with self._open() as f:
+            g = f[self._key(0)]
+            if "materials" not in g:
+                return super().laws()
+            return [solver._material_of(row) for row in g["materials"][()]]
+
+    def law_index(self) -> np.ndarray:
+        with self._open() as f:
+            g = f[self._key(0)]
+            if "element_material" not in g:
+                return super().law_index()
+            return g["element_material"][()]
 
 
 def read(path) -> Results:

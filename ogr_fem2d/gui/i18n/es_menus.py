@@ -94,4 +94,7 @@ ES = {
     "Mesh settings": "Ajustes de la malla",
     "Remove mesh": "Quitar la malla",
     "Calculation settings": "Ajustes del cálculo",
+    "Strength reduction": "Reducción de resistencia",
+    "Strength reduction area": "Área de la reducción de resistencia",
+    "Delete strength reduction area": "Borrar área de la reducción de resistencia",
 }

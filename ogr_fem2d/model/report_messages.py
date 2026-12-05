@@ -40,6 +40,8 @@ _WORDS = {
     "valid": "valid", "stale": "stale", "incomplete": "incomplete",
     "cancelled": "cancelled", "missing": "missing", "damaged": "damaged",
     "not_opened": "not opened", "none": "none",
+    # the kinds of the areas of the strength reduction (spec 009, D12)
+    "search": "search", "exclusion": "exclusion",
 }
 
 _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
@@ -183,6 +185,38 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.solution.old",
           "steps: {steps}; cuts: {cuts}; tolerance: {tolerance} (the version that wrote these "
           "results did not keep the increments)"),
+    # the strength reduction (spec 009, T13)
+    _spec("fem.report.title.ssr", "Strength reduction (SSR)"),
+    _spec("fem.report.ssr.not_calculated", "not calculated: calculate the model"),
+    _spec("fem.report.ssr.stage", "Stage of the SSR"),
+    _spec("fem.report.ssr.factor", "Critical factor"),
+    _spec("fem.report.ssr.factor.value", "F = {factor}, in [{lower}, {upper}]"),
+    _spec("fem.report.ssr.no_factor", "none: no trial converged"),
+    _spec("fem.report.ssr.reason", "Why the search stopped"),
+    _spec("fem.report.ssr.found",
+          "found: the largest factor that converges, the interval within the tolerance"),
+    _spec("fem.report.ssr.upper_bound",
+          "every trial converged up to the largest factor: F is a lower bound"),
+    _spec("fem.report.ssr.none_converged",
+          "no trial converged down to the smallest factor: there is no factor"),
+    _spec("fem.report.ssr.trials_exhausted",
+          "the trials allowed were used up: F is the interval reached"),
+    _spec("fem.report.ssr.cancelled", "stopped before the end: there is no factor"),
+    _spec("fem.report.ssr.trials", "Trials"),
+    _spec("fem.report.ssr.trials.value",
+          "{trials} in the table; {computed} computed in {batches} batches, in {workers} "
+          "processes"),
+    _spec("fem.report.ssr.elements", "Elements"),
+    _spec("fem.report.ssr.elements.value",
+          "with their strength reduced: {reduced}; elastic in the trials (areas): {elastic}"),
+    _spec("fem.report.ssr.trial", "Trial {trial}: F = {factor}"),
+    _spec("fem.report.ssr.trial.converged",
+          "converged; greatest displacement during the trial {u}; iterations {iterations}"),
+    _spec("fem.report.ssr.trial.unsolved",
+          "converged without solving anything (the stage changes nothing)"),
+    _spec("fem.report.ssr.trial.failed",
+          "not converged: load factor reached {reached}; smallest increment tried "
+          "{smallest}; iterations {iterations}"),
     _spec("fem.report.failed", "{stage}: not converged"),
     _spec("fem.report.failed.value",
           "load factor reached: {reached}; smallest increment tried: {smallest}; increments "
@@ -255,6 +289,50 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.point_loads.value", "the force of the whole ring"),
     _spec("fem.deciding.point_loads.why",
           "the engine's convention in axisymmetry (spec 002, D2)"),
+    # the strength reduction (spec 009, T9)
+    _spec("fem.deciding.ssr_stage", "SSR: stage"),
+    _spec("fem.deciding.ssr_stage.last", "the last, {stage}"),
+    _spec("fem.deciding.ssr_stage.why",
+          "every trial solves it again from the end of the stage before (spec 009, D4)"),
+    _spec("fem.deciding.ssr_mode", "SSR: search mode"),
+    _spec("fem.deciding.ssr_initial", "SSR: first factor"),
+    _spec("fem.deciding.ssr_step", "SSR: step"),
+    _spec("fem.deciding.ssr_tolerance", "SSR: tolerance of the factor"),
+    _spec("fem.deciding.ssr_final", "SSR: last factor of the sweep"),
+    _spec("fem.deciding.ssr_f_min", "SSR: smallest factor"),
+    _spec("fem.deciding.ssr_f_max", "SSR: largest factor"),
+    _spec("fem.deciding.ssr_max_trials", "SSR: most trials"),
+    _spec("fem.deciding.ssr_default", "the program's default (spec 009, D1 and D2)"),
+    _spec("fem.deciding.ssr_criterion", "SSR: failure of a trial"),
+    _spec("fem.deciding.ssr_criterion.value",
+          "the stage does not converge with the calculation settings"),
+    _spec("fem.deciding.ssr_criterion.why",
+          "the criterion of spec 007 (de Souza Neto et al. 2008, 7.5.3; Griffiths and Lane "
+          "1999, p. 391): spec 009, D3"),
+    _spec("fem.deciding.ssr_rules", "SSR: what is reduced"),
+    _spec("fem.deciding.ssr_rules.value",
+          "c / F, tan(phi) / F, tan(psi) / F; sigma_t / max(F, 1); the residual values by the "
+          "same F; Drucker-Prager matched again"),
+    _spec("fem.deciding.ssr_rules.why",
+          "Griffiths and Lane (1999), Eqs. 4-5; Sysala et al. (2021), Eq. 2.1; the tension cut-off "
+          "and the residual values, no source (spec 009, D5, D6, D8, D10)"),
+    _spec("fem.deciding.ssr_material", "material {material}: reduced in the SSR"),
+    _spec("fem.deciding.ssr_material.why", "its mark (spec 009, D11)"),
+    _spec("fem.deciding.ssr_material.elastic",
+          "elastic: it has no strength to reduce (spec 009, D11)"),
+    _spec("fem.deciding.ssr_dilatancy", "material {material}: SSR with psi < phi"),
+    _spec("fem.deciding.ssr_dilatancy.why",
+          "the factor may not be unique and depends on the mesh, and a trial may fail without "
+          "a collapse: it can be below the real one (spec 009, D7)"),
+    _spec("fem.deciding.ssr_residual", "material {material}: SSR with residual values"),
+    _spec("fem.deciding.ssr_residual.why",
+          "reduced by the same F, with no source read; the factor depends on the mesh and on "
+          "the path (spec 009, D10)"),
+    _spec("fem.deciding.ssr_areas", "SSR: elements elastic in the trials ({areas} areas of {kind})"),
+    _spec("fem.deciding.ssr_areas.why",
+          "with areas of search, the elements wholly outside every one; with areas of "
+          "exclusion, those wholly inside one: the factor is that of the zone, with the rest "
+          "elastic (spec 009, D12)"),
 ]
 
 REPORT_MESSAGES = {s.code: s for s in _ENTRIES}

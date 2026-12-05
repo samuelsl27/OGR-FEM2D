@@ -68,6 +68,7 @@ _ENTRIES = [
     _spec("fem.windows.shape", "windows[{index}] must be {{\"polygon\": [[x, y], ...], \"size\": h}}."),
     _spec("fem.solver.automatic", "automatic must be {{\"desired_iterations\", \"first\", "
                                   "\"largest\", \"smallest\"}}."),
+    _spec("fem.ssr.stage_twice", "Give the stage or last_stage, not both."),
     _spec("fem.run.no_file", "Model {model} has no file: the results are written beside it."),
     _spec("fem.run.no_file.hint", "Save it first (project_save)."),
     _spec("fem.run.unsaved", "Model {model} has changes that are not in its file."),
@@ -75,6 +76,11 @@ _ENTRIES = [
                                   "fingerprint, and would be stale at once."),
     _spec("fem.results.not_valid", "The results are {status} ({message})."),
     _spec("fem.results.at_needs_xy", "A value at a point needs x and y."),
+    _spec("fem.results.stage_or_trial", "Give the stage or the trial, not both."),
+    _spec("fem.results.no_ssr", "These results have no strength reduction: activate it "
+                                "(ssr_configure) and calculate again."),
+    _spec("fem.results.trial_failed", "Trial {trial} (F = {factor}) did not converge: it has "
+                                      "no fields, only its row (results_open)."),
     _spec("fem.results.not_valid.hint", "Calculate the model again (analysis_run), or read them as "
                                         "they are with allow_invalid=true: every answer then says "
                                         "their state."),
@@ -112,6 +118,9 @@ _ENTRIES = [
     _spec("fem.step.mesh_generate", "Mesh"),
     _spec("fem.step.mesh_reset", "Remove mesh"),
     _spec("fem.step.analysis_configure", "Calculation settings"),
+    _spec("fem.step.ssr_configure", "Strength reduction"),
+    _spec("fem.step.ssr_area_set", "Strength reduction area"),
+    _spec("fem.step.ssr_area_delete", "Delete strength reduction area"),
 ]
 
 #: Every message of the operations of this program, by code.

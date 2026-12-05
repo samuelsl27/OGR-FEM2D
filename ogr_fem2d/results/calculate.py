@@ -48,6 +48,23 @@ Calculate a model and write its results; open them, with their state (spec
 A ``.h5`` with no model is read with ``store.read``: nothing checks its
 fingerprint then, and the reader knows it.
 
+**The strength reduction** (spec 009, T12; RF-10, RF-13). With the SSR of
+the model active, ``calculate`` solves every stage as always, writes them,
+and then does the SSR (``strength_reduction.run``) from the state at the
+end of the stage before the SSR's, kept in memory as it passed, with what
+``translate.ssr_input`` gives (refused before anything is written, as a
+model that cannot be translated). It is done **also when the SSR's stage
+(or a later one) did not converge unreduced**: its factor is then below 1
+(D4, case 016 b). It is not done when an earlier stage did not converge or
+the calculation was stopped: there is no state to start from, and
+``Calculated.ssr_reason`` says so. The trials run in the processes the
+model's share gives (D18). The progress hears each trial as it ends (its
+factor, whether it converged, the interval so far); a stop reaches the
+trials (between and within them, in every process) and leaves the stages
+written, valid, and ``/ssr`` ``cancelled``; the calculation says it
+(``ssr_status``). The table of trials and the factor are the same, bit for
+bit, with progress and without it.
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
@@ -62,6 +79,8 @@ import ogr_core
 import ogr_fem2d
 from ..engine import analysis
 from ..engine import interface
+from ..engine import strength_reduction as sr
+from ..engine.model import Problem
 from ..engine.reference import solver
 from ..model import fingerprint, ogr_file, translate
 from ..model import model as md
@@ -93,6 +112,8 @@ def results_path(model_path) -> Path:
 #: the events of ``Progress``
 STARTED, DONE, FAILED, FINISHED = "stage_started", "stage_done", "stage_failed", "finished"
 ITERATION = "iteration"
+#: the events of the strength reduction (spec 009, T12)
+SSR_STARTED, SSR_TRIAL, SSR_DONE = "ssr_started", "ssr_trial", "ssr_done"
 
 
 @dataclass(frozen=True)
@@ -130,6 +151,15 @@ class Progress:
     cuts: int = 0
     reached: float | None = None
     smallest: float | None = None
+    #: of a trial of the strength reduction (spec 009): its factor, whether
+    #: it converged, how many trials so far, and the interval they bracket
+    #: (the largest that converged and the smallest that did not, None
+    #: where there is none)
+    factor: float | None = None
+    converged: bool = False
+    trials: int = 0
+    lower: float | None = None
+    upper: float | None = None
 
 
 @dataclass(frozen=True)
@@ -143,6 +173,12 @@ class Calculated:
     #: smallest increment it tried (spec 007, D2)
     reached: float | None = None
     smallest: float | None = None
+    #: the strength reduction (spec 009): its status in the file (complete,
+    #: cancelled; empty when it was not done), its factor, why the search
+    #: stopped, or why it was not done
+    ssr_status: str = ""
+    ssr_factor: float | None = None
+    ssr_reason: str = ""
 
 
 def mesh_data(m: md.Model, engine, g: st.PointGeometry) -> store.MeshData:
@@ -161,11 +197,13 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
     ``recovered`` (the default), each stage with its values recovered at the
     nodes, so that drawing it does not wait for them (spec 006, T36)."""
     engine = translate.to_engine(m)
+    ssr = _ssr_input(m, engine)
     g = st.geometry(engine.nodes, engine.elements, engine.analysis)
     path = results_path(model_path)
     n = len(m.stages)
     status, stopped, reason, k = store.COMPLETE, None, "", 0
     reached = smallest = None
+    before_ssr = None                       # the end of the stage before the SSR's
 
     def tell(event: str, stage: int, **more) -> None:
         if progress is not None:
@@ -197,6 +235,8 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                 stage = m.stages[k]
                 strain = st.strains(g, outcome.displacement, outcome.active)
                 w.add_stage(stage.id, stage.name, outcome, strain)
+                if ssr is not None and k == ssr.stage - 1:
+                    before_ssr = outcome
                 if recovered:
                     _recovered(w, m.analysis, mesh, outcome, strain)
                 last = max((it for step, it, _r in outcome.history if step == outcome.steps),
@@ -217,9 +257,81 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
             if reached is not None:
                 w.add_failed(reached, smallest, err.increments, err.stage_history)
             tell(FAILED, k, reason=reason, reached=reached, smallest=smallest)
+        done = ("", None, "")
+        if ssr is not None:
+            if status == store.CANCELLED:
+                done = ("", None, "not done: the calculation was stopped before it")
+            elif k < ssr.stage:
+                done = ("", None, f"not done: stage {m.stages[k].id!r}, before the stage of the "
+                                  "strength reduction, did not converge, and its trials start "
+                                  "from the end of the stage before theirs")
+            else:
+                done = _strength_reduction(w, m, engine, ssr, before_ssr, variant, g, mesh,
+                                           recovered, tell, should_stop)
         w.finish(status, stopped, reason)
     tell(FINISHED, k, status=status, reason=reason)
-    return Calculated(path, status, k, stopped, reason, reached, smallest)
+    return Calculated(path, status, k, stopped, reason, reached, smallest, *done)
+
+
+def _ssr_input(m: md.Model, engine):
+    """What the strength reduction of ``m`` gives the engine, or None when
+    it has none; refused (ModelError) before anything is written."""
+    if not m.ssr.active:
+        return None
+    ssr = translate.ssr_input(m)
+    try:
+        sr.reducible(engine, ssr.reduce, ssr.elastic)
+    except sr.NothingToReduce as err:
+        raise md.ModelError([Problem("ssr_material", "ssr", str(err))]) from None
+    return ssr
+
+
+def _strength_reduction(w, m, engine, ssr, before, variant, g, mesh, recovered, tell,
+                        should_stop) -> tuple:
+    """The SSR of the model written in ``/ssr``: (status, factor, why)."""
+    stage = m.stages[ssr.stage]
+    heard: list[tuple[float, bool]] = []
+    tell(SSR_STARTED, ssr.stage)
+
+    def on_trial(run) -> None:
+        heard.append((run.row.factor, run.row.converged))
+        ok = [f for f, c in heard if c]
+        bad = [f for f, c in heard if not c]
+        tell(SSR_TRIAL, ssr.stage, factor=run.row.factor, converged=run.row.converged,
+             trials=len(heard), lower=max(ok) if ok else None, upper=min(bad) if bad else None)
+
+    elastic = sum(ssr.elastic)
+    try:
+        red = sr.run(engine, ssr.stage, ssr.settings, ssr.reduce, ssr.elastic, variant, before,
+                     ssr.workers, on_trial, should_stop)
+    except solver.Cancelled as err:
+        w.add_ssr(ssr.stage, stage.id, ogr_file.ssr_dict(m.ssr), ssr.workers, 0, elastic)
+        why = f"stopped in the strength reduction: {err}"
+        w.finish_ssr(store.CANCELLED, reason=why)
+        tell(SSR_DONE, ssr.stage, status=store.CANCELLED, reason=why, trials=len(heard))
+        return store.CANCELLED, None, why
+    res = red.result
+    w.add_ssr(ssr.stage, stage.id, ogr_file.ssr_dict(m.ssr), red.workers,
+              red.reduced_elements, elastic)
+    start = (before.displacement if before is not None
+             else [0.0] * (2 * len(engine.nodes)))
+    for t in res.trials:
+        run = t.payload
+        if run.outcome is None:
+            w.add_ssr_trial(stage.id, run.row, run.seconds)
+            continue
+        trial = sr.trial_model(engine, t.factor, ssr.reduce, ssr.elastic)
+        strain = st.strains(g, [a - b for a, b in zip(run.outcome.displacement, start)],
+                            run.outcome.active)
+        w.add_ssr_trial(stage.id, run.row, run.seconds, run.outcome, strain, start,
+                        [interface.material_row(x.law) for x in trial.materials],
+                        trial.element_material)
+        if recovered:
+            _recovered(w, m.analysis, mesh, run.outcome, strain)
+    w.finish_ssr(store.COMPLETE, res.factor, res.interval, res.reason, res.computed, res.batches)
+    tell(SSR_DONE, ssr.stage, status=store.COMPLETE, reason=res.reason, factor=res.factor,
+         trials=len(res.trials), lower=res.interval[0], upper=res.interval[1])
+    return store.COMPLETE, res.factor, res.reason
 
 
 def _recovered(w: store.Writer, analysis_kind: str, mesh: store.MeshData, outcome, strain) -> None:

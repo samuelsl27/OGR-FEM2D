@@ -20,6 +20,12 @@ A stage is given by its id, the last one by default. The values a query
 recovers at the nodes are worked out once per stage and kept with the
 results while the model does not change.
 
+Since spec 009 (T12) a trial of the strength reduction is asked like a
+stage, by ``trial`` (its index in the table of trials, ``results_open``):
+a query, the summary, the table, the field and the yielded points of a
+trial are those of its fields, as of a stage (its displacement from the
+start of its stage, D14).
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
@@ -81,7 +87,9 @@ def _results_of(ws, project_id, allow_invalid: bool):
     return handle, opened, r, entry["views"]
 
 
-def _view(r, views, stage):
+def _view(r, views, stage, trial=None):
+    if trial is not None:
+        return _trial_view(r, views, stage, trial)
     ids = [r.stage_info(k)["id"] for k in range(r.n_stages)]
     if stage is None:
         k = r.n_stages - 1
@@ -92,6 +100,41 @@ def _view(r, views, stage):
     if k not in views:
         views[k] = queries.View(r, k)
     return views[k]
+
+
+def _trial_view(r, views, stage, trial):
+    """The view of trial ``trial`` of the strength reduction."""
+    if stage is not None:
+        raise InvalidArgument(say("fem.results.stage_or_trial"))
+    j = coerce_value(trial, int, "trial")
+    ssr = r.ssr()
+    if ssr is None:
+        raise InvalidArgument(say("fem.results.no_ssr"))
+    if not 0 <= j < len(ssr.trials):
+        raise unknown("trial of the strength reduction", j, list(range(len(ssr.trials))))
+    if not ssr.trials[j].fields:
+        raise InvalidArgument(say("fem.results.trial_failed", trial=j,
+                                  factor=f"{ssr.trials[j].factor:.6g}"))
+    key = ("trial", j)
+    if key not in views:
+        views[key] = queries.View(r.trial(j), 0)
+    return views[key]
+
+
+def _ssr_dict(r) -> dict | None:
+    """The strength reduction of the results (spec 009, D14), or None."""
+    s = r.ssr()
+    if s is None:
+        return None
+    return {"stage": s.stage_id, "status": s.status, "factor": s.factor,
+            "interval": list(s.interval), "reason": s.reason, "settings": s.settings,
+            "computed": s.computed, "batches": s.batches, "workers": s.workers,
+            "reduced_elements": s.reduced_elements, "elastic_elements": s.elastic_elements,
+            "trials": [{"trial": t.index, "factor": t.factor, "converged": t.converged,
+                        "solved": t.solved, "reached": t.reached, "smallest": t.smallest,
+                        "max_displacement": t.displacement, "iterations": t.iterations,
+                        "increments": t.increments, "seconds": t.seconds,
+                        "failure": t.failure, "fields": t.fields} for t in s.trials]}
 
 
 def _quantity(quantity: str) -> str:
@@ -123,7 +166,11 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
     took and the cuts. ``failed``: of a calculation stopped by a stage that
     did not converge, the load factor that stage reached, the smallest
     increment it tried, and how many increments converged and were cut
-    before it stopped."""
+    before it stopped. ``ssr``: the strength reduction (None without it):
+    its stage, status, factor, interval, why the search stopped, and its
+    table of trials, each with its index (``trial`` in the other results
+    operations), factor, whether it converged, how far it got and whether
+    it has fields."""
     handle = ws.get(project_id)
     if handle.path is None:
         raise InvalidArgument(say("fem.run.no_file", model=handle.id),
@@ -146,6 +193,7 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
                                            for i in failed.increments),
                          "cuts": sum(i.status == "cut" for i in failed.increments)}
     out["engine"] = r.header.engine_variant
+    out["ssr"] = _ssr_dict(r)
     # what decided these results, as they were written with them (rule 12;
     # spec 006, T33: the interpretation shows it beside the field)
     out["deciding"] = [[what, value, why] for what, value, why in r.deciding]
@@ -194,11 +242,12 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
                   n: Optional[int] = None, boundary: Optional[str] = None,
                   distance: float = 0.0, side: Optional[str] = None,
                   x: Optional[float] = None, y: Optional[float] = None,
-                  allow_invalid: bool = False) -> dict:
+                  allow_invalid: bool = False, trial: Optional[int] = None) -> dict:
     """A quantity along a line or polyline (points_xy; n points along it, or
     its vertices), on a boundary (at distance to a side), at every node, at
     every integration point, at (x, y) in the stage (at), or at (x, y)
-    through the stages (history)."""
+    through the stages (history). ``trial``: of a trial of the strength
+    reduction instead of a stage (its index in results_open's ssr)."""
     quantity = _quantity(quantity)
     if kind not in QUERY_KINDS:
         raise unknown("query kind", kind, list(QUERY_KINDS))
@@ -211,19 +260,21 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
                 "convention": q.convention, "x": h.x, "y": h.y,
                 "stages": [{"stage": s.stage_id, "name": s.name, "solved": s.solved,
                             "rows": [_row(row) for row in s.rows]} for s in h.stages]}
-    view = _view(r, views, stage)
+    view = _view(r, views, stage, trial)
     q = _query(handle, view, r, quantity, kind, points_xy, n, boundary, distance, side, x, y)
     return _query_dict(q, opened)
 
 
 @OPERATIONS.operation("results_summary", toolset="results")
 def results_summary(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
-                    quantities: Optional[list] = None, allow_invalid: bool = False) -> dict:
+                    quantities: Optional[list] = None, allow_invalid: bool = False,
+                    trial: Optional[int] = None) -> dict:
     """The extremes of each quantity at the points and at the nodes, where
     they are; the greatest displacement; the reactions, in total and (with
-    valid results) by boundary."""
+    valid results) by boundary. ``trial``: of a trial of the strength
+    reduction instead of a stage."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage)
+    view = _view(r, views, stage, trial)
     ids = None if quantities is None else [_quantity(q) for q in quantities]
     s = queries.summary(view, handle.project.model if opened.status == calc.VALID else None, ids)
     return {"state": opened.status, "stage": s.stage_id,
@@ -241,9 +292,11 @@ def results_table(ws, path: str, quantity: str, kind: str, project_id: Optional[
                   n: Optional[int] = None, boundary: Optional[str] = None,
                   distance: float = 0.0, side: Optional[str] = None,
                   x: Optional[float] = None, y: Optional[float] = None,
-                  overwrite: bool = False, allow_invalid: bool = False) -> dict:
+                  overwrite: bool = False, allow_invalid: bool = False,
+                  trial: Optional[int] = None) -> dict:
     """Write a query as a CSV table (spec 005, D15), in the units the model
-    shows; another existing file is not replaced unless ``overwrite``."""
+    shows; another existing file is not replaced unless ``overwrite``.
+    ``trial``: of a trial of the strength reduction instead of a stage."""
     quantity = _quantity(quantity)
     if kind not in QUERY_KINDS:
         raise unknown("query kind", kind, list(QUERY_KINDS))
@@ -251,7 +304,7 @@ def results_table(ws, path: str, quantity: str, kind: str, project_id: Optional[
                                                                          "overwrite"),
                              suffix=".csv")
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = None if kind == "history" else _view(r, views, stage)
+    view = None if kind == "history" else _view(r, views, stage, trial)
     q = _query(handle, view, r, quantity, kind, points_xy, n, boundary, distance, side, x, y)
     m = handle.project.model
     table.write(target, q, units=m.units, analysis=m.analysis,
@@ -296,14 +349,16 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
                   stage: Optional[str] = None, level: int = drawing.DEFAULT_LEVEL,
                   absolute: bool = False, range_mode: str = drawing.AUTO_STAGE,
                   low: Optional[float] = None, high: Optional[float] = None,
-                  allow_invalid: bool = False, as_arrays: bool = False) -> dict:
+                  allow_invalid: bool = False, as_arrays: bool = False,
+                  trial: Optional[int] = None) -> dict:
     """A quantity ready to be drawn: the triangles of every active element
     subdivided (level), their values and the range of the legend
     (auto_stage, auto_all or custom). With ``as_arrays`` the arrays as they
-    are (for the interface, in the same process); otherwise as lists."""
+    are (for the interface, in the same process); otherwise as lists.
+    ``trial``: of a trial of the strength reduction instead of a stage."""
     quantity = _quantity(quantity)
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage)
+    view = _view(r, views, stage, trial)
     lvl = coerce_value(level, int, "level")
     ab = coerce_value(absolute, bool, "absolute")
     try:
@@ -316,6 +371,7 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
         raise InvalidArgument(say("fem.field.refused", what=str(err))) from None
     q = qt.get(quantity)
     out = {"state": opened.status, "quantity": quantity, "stage": view.info["id"],
+           "trial": None if trial is None else coerce_value(trial, int, "trial"),
            "unit": q.unit, "convention": q.convention, "level": lvl, "absolute": ab,
            "range": list(rng), "range_mode": range_mode}
     arrays = {"xy": f.xy, "triangles": f.triangles, "values": f.values,
@@ -329,14 +385,15 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
 
 @OPERATIONS.operation("results_yielded", toolset="results")
 def results_yielded(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
-                    allow_invalid: bool = False) -> dict:
+                    allow_invalid: bool = False, trial: Optional[int] = None) -> dict:
     """The integration points that yielded in the last step of a stage
     (spec 008, D11), with their mode: bits 1 shear, 2 tension, 4 residual;
     and the points at their residual strength, yielding now or not. Counts
-    by mode. Results of before v0.0.20 have no mode: refused by name."""
+    by mode. Results of before v0.0.20 have no mode: refused by name.
+    ``trial``: of a trial of the strength reduction instead of a stage."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage)
-    modes = r.modes(view.stage)
+    view = _view(r, views, stage, trial)
+    modes = view.results.modes(view.stage)
     if modes is None:
         raise InvalidArgument(say("fem.yielded.none"))
     m = view.mesh

@@ -429,8 +429,54 @@ def report(m: md.Model, opened=None) -> tuple[Section, ...]:
     """The sections of the report of ``m`` and, with ``opened`` (what
     ``results.calculate.open_results`` gives), of its results."""
     u = _Units(m)
-    return (_summary(m), _analysis(m, u), _field(m, u), _boundaries(m, u), _materials(m, u),
-            _conditions_loads(m, u), _mesh(m, u), _deciding(m), _results(m, u, opened))
+    out = (_summary(m), _analysis(m, u), _field(m, u), _boundaries(m, u), _materials(m, u),
+           _conditions_loads(m, u), _mesh(m, u), _deciding(m), _results(m, u, opened))
+    ssr = _ssr(m, u, opened)
+    return out if ssr is None else out + (ssr,)
+
+
+def _ssr(m: md.Model, u, opened) -> Section | None:
+    """The strength reduction (spec 009, T13; rule 12): the factor, the
+    interval, why the search stopped, the counts and the table of trials;
+    what decides it is in ``deciding``. None for a model without SSR whose
+    results have none: its report does not change."""
+    s = None
+    try:
+        s = opened.read_anyway().ssr() if opened is not None else None
+    except Exception:                                          # missing, damaged
+        s = None
+    if s is None and not m.ssr.active:
+        return None
+    title = say("fem.report.title.ssr")
+    if s is None:
+        return Section("ssr", title, ((say("fem.report.state"),
+                                       say("fem.report.ssr.not_calculated")),))
+    rows = [(say("fem.report.ssr.stage"), say("fem.report.stage", stage=s.stage_id))]
+    if s.status == "cancelled":
+        rows.append((say("fem.report.ssr.reason"), say("fem.report.ssr.cancelled")))
+        return Section("ssr", title, tuple(rows))
+    rows += [(say("fem.report.ssr.factor"),
+              say("fem.report.ssr.no_factor") if s.factor is None else
+              say("fem.report.ssr.factor.value", factor=_n(s.factor),
+                  lower=_n(s.interval[0]), upper=_n(s.interval[1]))),
+             (say("fem.report.ssr.reason"), say(f"fem.report.ssr.{s.reason}")),
+             (say("fem.report.ssr.trials"),
+              say("fem.report.ssr.trials.value", trials=len(s.trials), computed=s.computed,
+                  batches=s.batches, workers=s.workers)),
+             (say("fem.report.ssr.elements"),
+              say("fem.report.ssr.elements.value", reduced=s.reduced_elements,
+                  elastic=s.elastic_elements))]
+    for t in s.trials:
+        if t.converged and not t.solved:
+            value = say("fem.report.ssr.trial.unsolved")
+        elif t.converged:
+            value = say("fem.report.ssr.trial.converged", u=u(t.displacement, Q.LENGTH),
+                        iterations=t.iterations)
+        else:
+            value = say("fem.report.ssr.trial.failed", reached=_n(t.reached),
+                        smallest=_n(t.smallest), iterations=t.iterations)
+        rows.append((say("fem.report.ssr.trial", trial=t.index, factor=_n(t.factor)), value))
+    return Section("ssr", title, tuple(rows))
 
 
 def decided(m: md.Model) -> tuple[Section, Section]:

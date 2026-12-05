@@ -30,6 +30,11 @@ RF-11, RF-12, D3).
     now; RF-11). Changing a material, a stage, a condition or a load does
     not make the mesh another model's;
   - a material without E or nu (D16).
+* ``ssr_input(m)`` (spec 009, T9): what the strength reduction of the
+  model gives the engine's ``strength_reduction.run``: its stage, its
+  settings, which material is reduced (D11) and which element is elastic
+  in the trials (``area_mask``, D12), and how many processes (D18). It
+  refuses what the SSR cannot reduce (``model.ssr_material_problems``).
 
 Errors name the objects of the model (RF-12): the problems of the mesher
 (points, segments, regions by their indices) and of the engine (elements,
@@ -163,6 +168,69 @@ def _hoek_brown_values(mat: md.Material, gsi, mb, s, a, where: str) -> tuple:
                                         f"GSI = {gsi!r}, D = {mat.disturbance!r}: out of the "
                                         "range of Hoek et al. (2002); nothing is clamped")])
     return out.mb, out.s, out.a
+
+
+# ------------------------------------------------- the strength reduction
+@dataclass(frozen=True)
+class SsrInput:
+    """What ``strength_reduction.run`` needs of a model with SSR (spec
+    009): the index of its stage, the settings of its search, one mark per
+    material of the engine (the model's, in its order: reduced or not,
+    D11) and one per element (elastic in the trials, D12), and the
+    processes its trials run in (D18)."""
+    stage: int
+    settings: object
+    reduce: tuple[bool, ...]
+    elastic: tuple[bool, ...]
+    workers: int
+
+
+def area_mask(mesh: md.StoredMesh, areas) -> tuple[bool, ...]:
+    """Which elements the areas leave elastic in the trials (spec 009,
+    D12): with areas of search, those wholly outside every one; with areas
+    of exclusion, those wholly inside one. An element is its triangle, its
+    curved sides by its six nodes in T6 (the polygon through corners and
+    mid-side nodes); wholly outside, when it does not meet the interior of
+    the area; wholly inside, when the area covers it. An element cut by an
+    area stays plastic either way. No areas, none."""
+    if not areas:
+        return (False,) * len(mesh.elements)
+    from shapely.geometry import Polygon
+    from shapely.prepared import prep
+    polygons = [Polygon(a.vertices) for a in areas]
+    prepared = [prep(p) for p in polygons]
+    search = areas[0].kind == md.SSR_SEARCH
+    out = []
+    for element in mesh.elements:
+        ring = (element if len(element) == 3 else
+                (element[0], element[3], element[1], element[4], element[2], element[5]))
+        shape = Polygon([mesh.nodes[n] for n in ring])
+        if search:
+            out.append(all(p.relate(shape)[0] == "F" for p in polygons))
+        else:
+            out.append(any(p.covers(shape) for p in prepared))
+    return tuple(out)
+
+
+def ssr_stage(m: md.Model) -> int:
+    """The index of the stage of the SSR: its id, or the last (D4)."""
+    return len(m.stages) - 1 if m.ssr.stage is None else m.stage_index(m.ssr.stage)
+
+
+def ssr_input(m: md.Model) -> SsrInput:
+    """The strength reduction of ``m`` for the engine (the module's
+    notes). ModelError when the model is not valid, has no mesh of its own,
+    or its SSR cannot reduce what it marks; ValueError when it has no SSR
+    to do."""
+    from ogr_core.processes import workers_for_share
+    if not m.ssr.active:
+        raise ValueError("the model has no strength reduction to do (ssr.active is false)")
+    ctx = context(m)
+    found = md.ssr_material_problems(m)
+    if found:
+        raise md.ModelError(found)
+    return SsrInput(ssr_stage(m), m.ssr.engine(), tuple(bool(x.ssr) for x in m.materials),
+                    area_mask(ctx.mesh, m.ssr_areas), workers_for_share(m.solver.cpu_percent))
 
 
 def engine_law(mat: md.Material):
@@ -364,6 +432,65 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     if m.analysis == md.AXISYMMETRIC and any(isinstance(ld, md.PointLoad) for ld in m.loads):
         out.append((say("fem.deciding.point_loads"), say("fem.deciding.point_loads.value"),
                     say("fem.deciding.point_loads.why")))
+    out += ssr_values(m)
+    return out
+
+
+def ssr_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the factor of the strength reduction (rule 12; spec
+    009, RF-3, RF-6, RF-8, RF-9), when it is done: its stage, the settings
+    of the search (the program's default or the user's), the criterion of
+    failure, the rules of the reduction, which material is reduced, how
+    many elements the areas leave elastic, and the warnings of a reduced
+    material with psi < phi (D7) or with residual values (D10)."""
+    from .report_messages import say, word
+    s = m.ssr
+    if not s.active:
+        return []
+    default = md.SsrSettings()
+
+    def why(name):
+        return say("fem.deciding.ssr_default" if getattr(s, name) == getattr(default, name)
+                   else "fem.deciding.solver_user")
+
+    stage = (say("fem.deciding.ssr_stage.last", stage=repr(m.stages[-1].id)) if s.stage is None
+             else s.stage)
+    out = [(say("fem.deciding.ssr_stage"), stage, say("fem.deciding.ssr_stage.why")),
+           (say("fem.deciding.ssr_mode"), s.mode, why("mode"))]
+    names = (("initial", "tolerance", "step", "f_min", "f_max", "max_trials") if s.mode == "search"
+             else ("initial", "step", "final", "max_trials"))
+    out += [(say(f"fem.deciding.ssr_{n}"), getattr(s, n), why(n)) for n in names]
+    out += [(say("fem.deciding.ssr_criterion"), say("fem.deciding.ssr_criterion.value"),
+             say("fem.deciding.ssr_criterion.why")),
+            (say("fem.deciding.ssr_rules"), say("fem.deciding.ssr_rules.value"),
+             say("fem.deciding.ssr_rules.why"))]
+    used = {a.material for a in m.assignments}
+    for x in m.materials:
+        if x.id not in used:
+            continue
+        name = repr(x.id)
+        if not x.plastic:
+            out.append((say("fem.deciding.ssr_material", material=name),
+                        say("fem.report.word.no"), say("fem.deciding.ssr_material.elastic")))
+            continue
+        out.append((say("fem.deciding.ssr_material", material=name),
+                    say("fem.report.word.yes" if x.ssr else "fem.report.word.no"),
+                    say("fem.deciding.ssr_material.why")))
+        if not x.ssr:
+            continue
+        psi, phi = (x.mg, None) if x.law == md.HOEK_BROWN else (x.psi, x.phi)
+        if phi is not None and psi < phi:
+            out.append((say("fem.deciding.ssr_dilatancy", material=name), psi,
+                        say("fem.deciding.ssr_dilatancy.why")))
+        if x.residual_cohesion is not None:
+            out.append((say("fem.deciding.ssr_residual", material=name),
+                        [x.residual_cohesion, x.residual_phi, x.residual_tension],
+                        say("fem.deciding.ssr_residual.why")))
+    if m.ssr_areas:
+        count = (None if m.mesh is None else sum(area_mask(m.mesh, m.ssr_areas)))
+        out.append((say("fem.deciding.ssr_areas", kind=word(m.ssr_areas[0].kind),
+                        areas=len(m.ssr_areas)),
+                    count, say("fem.deciding.ssr_areas.why")))
     return out
 
 

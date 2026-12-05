@@ -127,6 +127,39 @@ del elemento).
 Los valores por nudo de elemento son `table[at]`, los mismos bits que dio la recuperación. En el
 caso 005 el archivo pasa de 6.1 MB a 8.9 MB (12.6 MB si se guardaran por nudo de elemento).
 
+### `/ssr` (opcional, v0.0.27: la reducción de resistencia)
+
+Spec 009, D14. Sin cambiar `format_version`: un archivo sin él se lee como antes (`Results.ssr()` es
+`None`). Atributos:
+
+| Qué | Qué es |
+|---|---|
+| `stage`, `stage_id` | la fase del SSR: su índice y su id |
+| `settings` | los ajustes de la búsqueda, en JSON (`ogr_file.ssr_dict`) |
+| `status` | `complete`, `incomplete` (abierto y sin cerrar) o `cancelled` |
+| `factor`, `lower`, `upper` | el factor crítico y el intervalo final (NaN donde no hay) |
+| `reason` | por qué paró: `found`, `upper_bound`, `none_converged` o `trials_exhausted` (RF-4) |
+| `computed`, `batches`, `workers` | las pruebas calculadas (con las descartadas, D18), en cuántas tandas y en cuántos procesos |
+| `reduced_elements`, `elastic_elements` | los elementos con la resistencia reducida y los que dejaron elásticos las áreas |
+| `n_trials` | las pruebas de la tabla: las del camino de la búsqueda, en su orden |
+
+`/ssr/trials/NNNN` (desde `0000`), una por prueba. Sus atributos:
+- `factor`, `converged`, `solved` (si se resolvió; una prueba que no cambia nada no se resuelve);
+- `reached`, `smallest` (NaN si convergió);
+- `displacement`: el mayor desplazamiento de un nudo durante la prueba, NaN si no convergió;
+- `iterations`, `seconds`;
+- `failure`: por qué no convergió;
+- `fields`: si tiene campos.
+
+**Una prueba convergida tiene los campos de una fase** (los de `/stages/NNNN`, con su `recovered`).
+Su desplazamiento es el de la fase del SSR desde su principio (D14: el δmax de cada análisis de
+Griffiths y Lane). Lleva también `materials` y `element_material`: la tabla de leyes de la prueba
+(las reducidas y las copias elásticas) y el material de cada elemento, que pide el factor de
+resistencia. Una prueba que no convergió solo tiene sus `increments`.
+
+`Results.trial(j)` lee los campos de la prueba `j` como la única fase de un archivo, así que lo que
+lee una fase lee una prueba: su recuperación, sus consultas y su dibujo.
+
 ## Calcular y abrir (`results.calculate`)
 
 - `calculate(modelo, ruta_del_ogrfem2d)` traduce el modelo (spec 004), resuelve fase a fase
@@ -143,6 +176,24 @@ caso 005 el archivo pasa de 6.1 MB a 8.9 MB (12.6 MB si se guardaran por nudo de
   decide nada: los números son los mismos con él y sin él.
 
   Un modelo que no se traduce, o una entrada que el motor rechaza, no escribe nada.
+
+  **Con el SSR activo** (spec 009, T12), después de las fases hace la reducción de resistencia
+  (`strength_reduction.run`):
+  - parte del estado del final de la fase anterior a la del SSR, que guarda en memoria al pasar;
+  - **la hace también si la fase del SSR (o una posterior) no converge sin reducir**: el factor
+    queda entonces por debajo de 1;
+  - no la hace si no convergió una fase anterior o si se paró el cálculo, porque no hay estado del
+    que partir, y `Calculated.ssr_reason` lo dice;
+  - las pruebas corren en los procesos que da el porcentaje del modelo (D18);
+  - el progreso oye `ssr_started`, cada prueba (`ssr_trial`: su factor, si converge, las pruebas
+    hasta ahora y el intervalo que acotan) y `ssr_done`;
+  - una parada llega a las pruebas, entre ellas y dentro de una, en todos los procesos. Deja las
+    fases escritas y válidas, y `/ssr` con `status = cancelled`. El trabajo del cálculo acaba
+    cancelado.
+
+  Lo que el SSR no puede reducir (`ssr_material`, también si las áreas dejan todo elástico) se
+  rechaza antes de escribir nada. La tabla y el factor son los mismos bit a bit con el progreso o
+  sin él, y con cualquier número de procesos.
 - `open_results(ruta)` da el estado:
   - `valid`;
   - `stale`: otra huella; el modelo cambió después de calcular;

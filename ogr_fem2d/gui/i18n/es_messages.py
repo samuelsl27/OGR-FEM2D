@@ -52,6 +52,15 @@ ES = {
         'windows[{index}] tiene que ser {{"polygon": [[x, y], ...], "size": h}}.',
     'automatic must be {{"desired_iterations", "first", "largest", "smallest"}}.':
         'automatic tiene que ser {{"desired_iterations", "first", "largest", "smallest"}}.',
+    "Give the stage or last_stage, not both.": "Da la fase o last_stage, no las dos.",
+    "Give the stage or the trial, not both.": "Da la fase o la prueba, no las dos.",
+    "These results have no strength reduction: activate it (ssr_configure) and calculate again.":
+        "Estos resultados no tienen reducción de resistencia: actívala (ssr_configure) y calcula "
+        "otra vez.",
+    "Trial {trial} (F = {factor}) did not converge: it has no fields, only its row "
+    "(results_open).":
+        "La prueba {trial} (F = {factor}) no convergió: no tiene campos, solo su fila "
+        "(results_open).",
     "Model {model} has no file: the results are written beside it.":
         "El modelo {model} no tiene archivo: los resultados se escriben junto a él.",
     "Save it first (project_save).": "Guárdalo antes (project_save).",

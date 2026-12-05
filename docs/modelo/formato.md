@@ -267,6 +267,32 @@ al motor (los escalones, la tolerancia, las iteraciones, las particiones y la b�
 con si es el valor por defecto del programa o lo dio el usuario; spec 007, D9) y, en axisimetría con
 cargas puntuales, que son las del anillo entero. Los resultados (spec 005) la llevan con ellos.
 
+Con el SSR activo (spec 009, T9; `translate.ssr_values`) añade:
+- la fase del SSR;
+- cada ajuste de la búsqueda del modo que se usa, con si es el valor por defecto o el del usuario;
+- el criterio de rotura de una prueba y las reglas de reducción con su fuente;
+- si se reduce cada material;
+- los avisos de ψ < φ (D7) y de los valores residuales (D10) en los reducidos;
+- cuántos elementos dejan elásticos las áreas.
+
+## El SSR para el motor (`translate.ssr_input`, `translate.area_mask`)
+
+`ssr_input` da lo que recibe `strength_reduction.run`:
+- la fase (su id, o la última);
+- los ajustes de la búsqueda;
+- una marca por material, en el orden del modelo (los materiales del motor son los del modelo);
+- una marca por elemento, elástico o no en las pruebas;
+- los procesos, por la regla del núcleo (`workers_for_share(cpu_percent)`).
+
+Rechaza lo que el SSR no puede reducir (`model.ssr_material_problems`).
+
+`area_mask` toma un elemento como el polígono que pasa por sus esquinas y, en T6, por sus nudos
+intermedios, así que el lado curvo cuenta:
+- con áreas de búsqueda, es elástico el elemento que no toca el interior de ninguna;
+- con áreas de exclusión, el que cubre alguna.
+
+Uno cortado sigue plástico (D12).
+
 ## Huellas (`fingerprint.py`)
 
 SHA-256 de un JSON canónico (claves ordenadas, separadores fijos, ASCII, sin NaN ni infinitos).

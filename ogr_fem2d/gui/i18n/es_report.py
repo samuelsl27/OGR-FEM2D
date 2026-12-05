@@ -31,6 +31,8 @@ ES = {
     "damaged": "dañados",
     "not opened": "sin abrir",
     "none": "ninguno",
+    "search": "búsqueda",
+    "exclusion": "exclusión",
     # the sections
     "Project summary": "Resumen del proyecto",
     "Field stress": "Tensión de campo",
@@ -254,4 +256,87 @@ ES = {
     "the force of the whole ring": "la fuerza de todo el anillo",
     "the engine's convention in axisymmetry (spec 002, D2)":
         "el convenio del motor en axisimetría (spec 002, D2)",
+    # the strength reduction (spec 009, T13: the report)
+    "Strength reduction (SSR)": "Reducción de resistencia (SSR)",
+    "not calculated: calculate the model": "sin calcular: calcula el modelo",
+    "Stage of the SSR": "Fase del SSR",
+    "Critical factor": "Factor crítico",
+    "F = {factor}, in [{lower}, {upper}]": "F = {factor}, en [{lower}, {upper}]",
+    "none: no trial converged": "ninguno: no convergió ninguna prueba",
+    "Why the search stopped": "Por qué paró la búsqueda",
+    "found: the largest factor that converges, the interval within the tolerance":
+        "encontrado: el mayor factor que converge, con el intervalo dentro de la tolerancia",
+    "every trial converged up to the largest factor: F is a lower bound":
+        "todas las pruebas convergieron hasta el factor máximo: F es una cota inferior",
+    "no trial converged down to the smallest factor: there is no factor":
+        "ninguna prueba convergió hasta el factor mínimo: no hay factor",
+    "the trials allowed were used up: F is the interval reached":
+        "se agotaron las pruebas permitidas: F es el intervalo alcanzado",
+    "stopped before the end: there is no factor": "parado antes del final: no hay factor",
+    "Trials": "Pruebas",
+    "{trials} in the table; {computed} computed in {batches} batches, in {workers} processes":
+        "{trials} en la tabla; {computed} calculadas en {batches} tandas, en {workers} procesos",
+    "Elements": "Elementos",
+    "with their strength reduced: {reduced}; elastic in the trials (areas): {elastic}":
+        "con la resistencia reducida: {reduced}; elásticos en las pruebas (áreas): {elastic}",
+    "Trial {trial}: F = {factor}": "Prueba {trial}: F = {factor}",
+    "converged; greatest displacement during the trial {u}; iterations {iterations}":
+        "convergió; mayor desplazamiento durante la prueba {u}; iteraciones {iterations}",
+    "converged without solving anything (the stage changes nothing)":
+        "convergió sin resolver nada (la fase no cambia nada)",
+    "not converged: load factor reached {reached}; smallest increment tried {smallest}; "
+    "iterations {iterations}":
+        "no convergió: factor de carga alcanzado {reached}; menor incremento probado "
+        "{smallest}; iteraciones {iterations}",
+    # the strength reduction (spec 009, T9)
+    "SSR: stage": "SSR: fase",
+    "the last, {stage}": "la última, {stage}",
+    "every trial solves it again from the end of the stage before (spec 009, D4)":
+        "cada prueba la resuelve otra vez desde el final de la fase anterior (spec 009, D4)",
+    "SSR: search mode": "SSR: modo de búsqueda",
+    "SSR: first factor": "SSR: primer factor",
+    "SSR: step": "SSR: paso",
+    "SSR: tolerance of the factor": "SSR: tolerancia del factor",
+    "SSR: last factor of the sweep": "SSR: último factor del barrido",
+    "SSR: smallest factor": "SSR: factor mínimo",
+    "SSR: largest factor": "SSR: factor máximo",
+    "SSR: most trials": "SSR: pruebas máximas",
+    "the program's default (spec 009, D1 and D2)": "el defecto del programa (spec 009, D1 y D2)",
+    "SSR: failure of a trial": "SSR: rotura de una prueba",
+    "the stage does not converge with the calculation settings":
+        "la fase no converge con los ajustes del cálculo",
+    "the criterion of spec 007 (de Souza Neto et al. 2008, 7.5.3; Griffiths and Lane 1999, "
+    "p. 391): spec 009, D3":
+        "el criterio de la spec 007 (de Souza Neto et al. 2008, 7.5.3; Griffiths y Lane 1999, "
+        "pág. 391): spec 009, D3",
+    "SSR: what is reduced": "SSR: qué se reduce",
+    "c / F, tan(phi) / F, tan(psi) / F; sigma_t / max(F, 1); the residual values by the same F; "
+    "Drucker-Prager matched again":
+        "c / F, tan(phi) / F, tan(psi) / F; sigma_t / max(F, 1); los valores residuales por el "
+        "mismo F; Drucker-Prager ajustado otra vez",
+    "Griffiths and Lane (1999), Eqs. 4-5; Sysala et al. (2021), Eq. 2.1; the tension cut-off and "
+    "the residual values, no source (spec 009, D5, D6, D8, D10)":
+        "Griffiths y Lane (1999), ecs. 4-5; Sysala et al. (2021), ec. 2.1; el corte a tracción y "
+        "los valores residuales, sin fuente (spec 009, D5, D6, D8, D10)",
+    "material {material}: reduced in the SSR": "material {material}: reducido en el SSR",
+    "its mark (spec 009, D11)": "su marca (spec 009, D11)",
+    "elastic: it has no strength to reduce (spec 009, D11)":
+        "elástico: no tiene resistencia que reducir (spec 009, D11)",
+    "material {material}: SSR with psi < phi": "material {material}: SSR con psi < phi",
+    "the factor may not be unique and depends on the mesh, and a trial may fail without a "
+    "collapse: it can be below the real one (spec 009, D7)":
+        "el factor puede no ser único y depende de la malla, y una prueba puede no converger sin "
+        "colapso: puede quedar por debajo del real (spec 009, D7)",
+    "material {material}: SSR with residual values": "material {material}: SSR con valores residuales",
+    "reduced by the same F, with no source read; the factor depends on the mesh and on the path "
+    "(spec 009, D10)":
+        "reducidos por el mismo F, sin fuente leída; el factor depende de la malla y del camino "
+        "(spec 009, D10)",
+    "SSR: elements elastic in the trials ({areas} areas of {kind})":
+        "SSR: elementos elásticos en las pruebas ({areas} áreas de {kind})",
+    "with areas of search, the elements wholly outside every one; with areas of exclusion, those "
+    "wholly inside one: the factor is that of the zone, with the rest elastic (spec 009, D12)":
+        "con áreas de búsqueda, los elementos enteros fuera de todas; con áreas de exclusión, los "
+        "enteros dentro de alguna: el factor es el de esa zona, con el resto elástico "
+        "(spec 009, D12)",
 }

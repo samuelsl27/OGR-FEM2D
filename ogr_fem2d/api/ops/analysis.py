@@ -9,7 +9,12 @@ it, ``job_list`` lists them. The names are OGR Slip2D's.
 ``analysis_configure`` (spec 007, T12; D9) changes how every stage is
 solved: the settings of the solution kept in the model, the same for all its
 stages. OGR Slip2D's operation of that name sets its analysis the same way,
-in one typed call.
+in one typed call. Since spec 009 (D18) it also takes the share of the
+processors the trials of the strength reduction may use.
+
+``ssr_configure``, ``ssr_area_set`` and ``ssr_area_delete`` (spec 009, T10;
+D15) edit the strength reduction: its settings, and its areas of search or
+exclusion.
 
 Before a job starts, what would make it fail at once is refused here,
 saying why (RF-12): a model whose file is not its state (never saved, or
@@ -24,10 +29,12 @@ from __future__ import annotations
 from typing import Optional
 
 from ogr_core.api import Conflict, InvalidArgument, unknown
-from ogr_core.api.coerce import coerce_value
+from ogr_core.api.coerce import coerce_value, points
 
 from ...model import edit as ed
+from ...engine.strength_reduction import MODES
 from ...model import ogr_file, translate
+from ...model.model import SSR_AREA_KINDS
 from ...results import calculate as calc
 from ..messages import say
 from ..registry import OPERATIONS
@@ -45,7 +52,8 @@ def analysis_configure(ws, project_id: Optional[str] = None, tolerance: Optional
                        max_iterations: Optional[int] = None, max_cuts: Optional[int] = None,
                        steps: Optional[int] = None, factors: Optional[list] = None,
                        automatic: Optional[dict] = None,
-                       line_search: Optional[bool] = None) -> dict:
+                       line_search: Optional[bool] = None,
+                       cpu_percent: Optional[int] = None) -> dict:
     """Change how every stage is solved (the same for all the stages):
     tolerance (the norm of the unbalanced force over that of the stage's
     load), max_iterations (of one increment), max_cuts (how many times an
@@ -54,7 +62,9 @@ def analysis_configure(ws, project_id: Optional[str] = None, tolerance: Optional
     many equal increments), factors (the load factors, increasing and
     ending at 1) or automatic ({desired_iterations, first, largest,
     smallest}: each increment sized by the iterations the one before
-    took). Giving one of the three takes that way. Without arguments it
+    took). Giving one of the three takes that way. cpu_percent: the share
+    of the logical processors, 1 to 100, the trials of the strength
+    reduction may use (it changes no number). Without arguments it
     changes nothing and returns the settings. In a model whose materials
     are all elastic every stage is solved in one step whatever the steps
     say: there they do not move the result. ``deciding`` is what the
@@ -62,7 +72,8 @@ def analysis_configure(ws, project_id: Optional[str] = None, tolerance: Optional
     given = {k: coerce_value(v, kind, k) for k, v, kind in (
         ("tolerance", tolerance, float), ("max_iterations", max_iterations, int),
         ("max_cuts", max_cuts, int), ("steps", steps, int), ("factors", factors, list[float]),
-        ("line_search", line_search, bool)) if v is not None}
+        ("line_search", line_search, bool), ("cpu_percent", cpu_percent, int))
+        if v is not None}
     if automatic is not None:
         if not isinstance(automatic, dict) or set(automatic) != set(ogr_file.AUTOMATIC):
             raise InvalidArgument(say("fem.solver.automatic"))
@@ -75,6 +86,79 @@ def analysis_configure(ws, project_id: Optional[str] = None, tolerance: Optional
             "settings": {**ogr_file.solver_dict(m.solver), "mode": m.solver.mode},
             "deciding": [{"what": str(what), "value": value, "why": str(why)}
                          for what, value, why in translate.solver_values(m.solver, elastic=True)]}
+
+
+#: the settings of ssr_configure and their types
+_SSR_ARGS = {"active": bool, "stage": str, "mode": str, "initial": float, "step": float,
+             "tolerance": float, "final": float, "f_min": float, "f_max": float,
+             "max_trials": int}
+
+
+@OPERATIONS.operation("ssr_configure", toolset="analysis", mutates=True)
+def ssr_configure(ws, project_id: Optional[str] = None, active: Optional[bool] = None,
+                  stage: Optional[str] = None, mode: Optional[str] = None,
+                  initial: Optional[float] = None, step: Optional[float] = None,
+                  tolerance: Optional[float] = None, final: Optional[float] = None,
+                  f_min: Optional[float] = None, f_max: Optional[float] = None,
+                  max_trials: Optional[int] = None, last_stage: bool = False) -> dict:
+    """Change the strength reduction (SSR) of the model: active (true or
+    false), the stage it is done on (its id; last_stage true sets it back
+    to the last), and how the critical factor is searched: mode "search"
+    (from initial up by step while the trials converge, then halving
+    between the largest that converges and the smallest that does not,
+    down to tolerance) or "sweep" (from initial to final by step), f_min
+    and f_max (the limits of the factor) and max_trials. Without arguments
+    it changes nothing and returns the settings. ``deciding`` is what the
+    results will carry."""
+    given = {k: coerce_value(v, _SSR_ARGS[k], k) for k, v in (
+        ("active", active), ("stage", stage), ("mode", mode), ("initial", initial),
+        ("step", step), ("tolerance", tolerance), ("final", final), ("f_min", f_min),
+        ("f_max", f_max), ("max_trials", max_trials)) if v is not None}
+    if coerce_value(last_stage, bool, "last_stage"):
+        if "stage" in given:
+            raise InvalidArgument(say("fem.ssr.stage_twice"))
+        given["stage"] = None
+    if "mode" in given and given["mode"] not in MODES:
+        raise unknown("mode", given["mode"], list(MODES))
+    handle, m = edit(ws, project_id, say("fem.step.ssr_configure"),
+                     lambda m: ed.set_ssr(m, **given))
+    return {"project_id": handle.id, "settings": ogr_file.ssr_dict(m.ssr),
+            "deciding": [{"what": str(what), "value": value, "why": str(why)}
+                         for what, value, why in translate.ssr_values(m)]}
+
+
+@OPERATIONS.operation("ssr_area_set", toolset="analysis", mutates=True)
+def ssr_area_set(ws, project_id: Optional[str] = None, area: Optional[str] = None,
+                 kind: Optional[str] = None, vertices: Optional[list] = None) -> dict:
+    """Add an area of the strength reduction (without ``area``) or change
+    one: kind "search" (the elements wholly outside every area are elastic
+    in the trials) or "exclusion" (those wholly inside one are), and its
+    vertices ([[x, y], ...], a closed polygon that does not cross itself).
+    The areas of a model are all of one kind. They do not enter the
+    mesh."""
+    k = None if kind is None else coerce_value(kind, str, "kind")
+    if k is not None and k not in SSR_AREA_KINDS:
+        raise unknown("kind", k, list(SSR_AREA_KINDS))
+    vs = None if vertices is None else points(vertices, "vertices")
+    a = None if area is None else coerce_value(area, str, "area")
+    out: dict = {}
+
+    def change(m):
+        new = ed.set_ssr_area(m, a, k, vs)
+        out["area"] = a if a is not None else new.ssr_areas[-1].id
+        return new
+
+    handle, _m = edit(ws, project_id, say("fem.step.ssr_area_set"), change)
+    return {"project_id": handle.id, "area": out["area"]}
+
+
+@OPERATIONS.operation("ssr_area_delete", toolset="analysis", mutates=True)
+def ssr_area_delete(ws, area: str, project_id: Optional[str] = None) -> dict:
+    """Delete an area of the strength reduction."""
+    a = coerce_value(area, str, "area")
+    handle, _m = edit(ws, project_id, say("fem.step.ssr_area_delete"),
+                      lambda m: ed.delete_ssr_area(m, a))
+    return {"project_id": handle.id, "area": a}
 
 
 @OPERATIONS.operation("analysis_run", toolset="analysis")
@@ -99,6 +183,8 @@ def analysis_run(ws, project_id: Optional[str] = None, variant: str = DEFAULT_VA
         m = held.model
         with model_errors():
             translate.to_engine(m)                  # what would fail at once
+            if m.ssr.active:
+                translate.ssr_input(m)              # and what the SSR cannot reduce
         results = str(calc.results_path(handle.path))
         job = ws.jobs.start("analysis", {"model": m, "model_path": str(handle.path)}, handle.id,
                             handle.document_hash(), {"variant": variant, "results": results})

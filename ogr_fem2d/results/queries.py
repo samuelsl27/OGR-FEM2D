@@ -172,8 +172,15 @@ class View:
                 np.logical_or.at(marked, self.mesh.point_element, hit)
             self._cache["laws"] = (laws, marked)
         laws, marked = self._cache["laws"]
-        mat = self.mesh.element_material
+        mat = self._law_index()
         return [(laws[int(mat[e])], (1.0,) if marked[e] else ()) for e in np.ravel(elements)]
+
+    def _law_index(self) -> np.ndarray:
+        """The law of every element: its material, or in a trial of the
+        strength reduction its row of the trial's table (spec 009)."""
+        if "law_index" not in self._cache:
+            self._cache["law_index"] = self.results.law_index()
+        return self._cache["law_index"]
 
     def laws_of_points(self) -> list:
         """(law, state) of every integration point, with ITS OWN mark: at a
@@ -188,7 +195,7 @@ class View:
         elements = self.mesh.point_element
         own = (np.nan_to_num(states[:, 0]) != 0.0 if states is not None and states.shape[1]
                else np.zeros(len(elements), dtype=bool))
-        mat = self.mesh.element_material
+        mat = self._law_index()
         return [(laws[int(mat[e])], (1.0,) if hit else ()) for e, hit in zip(elements, own)]
 
     def point_values(self, quantity: str) -> np.ndarray:
