@@ -144,3 +144,22 @@ porque el modelo es elástico y las dos variantes compartían SuperLU. Ahora se 
 `analysis.run(…, RUST)`, el motor con el que corrió, que es lo que querían probar. Y la envoltura de
 `test_brittle_variant_v0022`, que solo debe distinguirse de Rust en los estados, da también su
 solver.
+
+### El banco con `faer` (D7)
+
+Los casos del banco, con la variante Rust y `faer`
+(`spec/features/011-rendimiento-bucle-global/banco_faer_2026-12-05.txt`), dan **los mismos errores
+que con SuperLU**:
+
+| Caso | Error en P_lim | Tolerancia | Segundos |
+|---|---|---|---|
+| 009 | dentro de su tolerancia, en sus variantes | 3 % | — |
+| 013 | +1.884 % | 2 % | 41 |
+| 014 | +1.182 % | 2 % | 287 |
+| 015 | +1.287 % | 3 % | 1595 |
+| 010 | +2.074 % | 3 % | 930, solo |
+
+**El 010 se cayó la primera vez por memoria**: «memory allocation of 62060544 bytes failed», con el
+banco en 5 procesos y la suite entera en 8 a la vez. Solo cumple, y su proceso se queda en 700–780 MB,
+estable entre fases: no hay fuga. Es la memoria del equipo con todo a la vez. Queda anotado para el
+SSR en muchos procesos de una malla fina: cada proceso tiene su factorización.
