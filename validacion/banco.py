@@ -6,6 +6,13 @@ The bench: the validation cases that do not run in the test suite.
     .venv/Scripts/python validacion/banco.py              # every bench case
     .venv/Scripts/python validacion/banco.py 009          # those whose name contains it
     .venv/Scripts/python validacion/banco.py --lista      # name them, run nothing
+    .venv/Scripts/python validacion/banco.py --jobs 8     # every case, eight at once
+
+With ``--jobs N`` (2026-12-05, the owner's plan for the cores) each case runs
+in a process of its own, N at a time: the cases are independent, and each is
+the same calculation it is alone (the engine runs in one thread), so only the
+clock changes. What each case prints comes out whole when it ends, in the
+order they end; the exit code is that of the whole bench.
 
 A case says where it runs in its esperado.json: with ``"se_corre_en":
 "banco"`` it is measured here, with the domain, the mesh and the settings
@@ -29,7 +36,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
+import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -234,13 +244,56 @@ RUNNERS = {
 }
 
 
+def _command(name: str) -> list[str]:
+    """How a case is run in a process of its own: this script, for that case
+    alone (``--uno``, the exact name)."""
+    return [sys.executable, str(Path(__file__).resolve()), "--uno", name]
+
+
+def run_in_processes(names: list[str], jobs: int, command=_command, say=print) -> list[str]:
+    """Run each case of ``names`` in a process of its own, ``jobs`` at a
+    time (``command(name)`` is its command line); say what each printed, whole,
+    when it ends. The names of those that ended with a code other than 0.
+
+    Each process writes to a file and not to a pipe: a case prints for an
+    hour, and a pipe nobody reads while it runs would fill and stop it."""
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    pending, running, failed = list(names), {}, []
+    with tempfile.TemporaryDirectory(prefix="ogr_banco_") as folder:
+        while pending or running:
+            while pending and len(running) < jobs:
+                name = pending.pop(0)
+                log = Path(folder) / f"{len(running)}_{time.perf_counter_ns()}.txt"
+                out = open(log, "w", encoding="utf-8")
+                running[name] = (subprocess.Popen(command(name), stdout=out,
+                                                  stderr=subprocess.STDOUT, env=env), out, log)
+            for name, (proc, out, log) in list(running.items()):
+                if proc.poll() is None:
+                    continue
+                out.close()
+                say(log.read_text(encoding="utf-8", errors="replace").rstrip())
+                if proc.returncode != 0:
+                    failed.append(name)
+                del running[name]
+            if running:
+                time.sleep(0.2)
+    return failed
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="The validation cases that do not run in the suite.")
     parser.add_argument("filtro", nargs="*", help="run the cases whose name contains any of these")
     parser.add_argument("--lista", action="store_true", help="name the bench cases and run nothing")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="run the cases in this many processes at once (1: one after another, here)")
+    parser.add_argument("--uno", help=argparse.SUPPRESS)        # one case by its exact name
     args = parser.parse_args(argv)
+    if args.jobs < 1:
+        print(f"--jobs toma un numero de procesos, 1 o mas; no {args.jobs}")
+        return 2
     cases = {name: case for name, case in bench_cases().items()
-             if not args.filtro or any(f in name for f in args.filtro)}
+             if (name == args.uno if args.uno is not None else
+                 not args.filtro or any(f in name for f in args.filtro))}
     if args.lista:
         for name, case in cases.items():
             print(f"{name}: {case.get('por_que_en_el_banco', '')}")
@@ -248,6 +301,13 @@ def main(argv=None) -> int:
     if not cases:
         print("ningun caso del banco con ese filtro")
         return 1
+    if args.jobs > 1 and len(cases) > 1:
+        t0 = time.perf_counter()
+        failed = run_in_processes(list(cases), args.jobs)
+        print(f"banco: {len(cases) - len(failed)} de {len(cases)} casos cumplen"
+              + (f"; NO CUMPLEN: {', '.join(failed)}" if failed else "")
+              + f" ({args.jobs} procesos, {time.perf_counter() - t0:.0f} s)")
+        return 1 if failed else 0
     failed = []
     for name, case in cases.items():
         print(f"{name}", flush=True)

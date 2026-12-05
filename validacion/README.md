@@ -63,7 +63,11 @@ Un caso se mide **con su malla** en uno de dos sitios, y lo dice su `esperado.js
   .venv/Scripts/python validacion/banco.py           # todos los del banco
   .venv/Scripts/python validacion/banco.py 009       # los que contengan eso
   .venv/Scripts/python validacion/banco.py --lista   # los nombra y no corre nada
+  .venv/Scripts/python validacion/banco.py --jobs 8  # todos, ocho a la vez, cada uno en su proceso
   ```
+
+  Con `--jobs N` cada caso corre en un proceso suyo, N a la vez: los casos son independientes y
+  cada uno es el mismo cálculo que solo, así que solo cambia el reloj (2026-12-05).
 
 Un caso con `modelo.ogrfem2d` que va al banco (las zapatas de los casos 013 a 015) se mide **por su
 modelo**: el banco abre el archivo, lo traduce a la entrada del motor y lo resuelve, como haría el

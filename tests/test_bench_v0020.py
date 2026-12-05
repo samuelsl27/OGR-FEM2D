@@ -19,6 +19,8 @@ Invariants protected:
   tolerances is met, a load outside the tolerance is not, a curve that is
   still rising is not, and a curve that stopped short is not, whatever it
   reached; the exit code is 1 when a case does not meet;
+* **in processes** (``--jobs N``, 2026-12-05): each case in a process of its
+  own, N at a time, what each printed whole, and the exit code of the whole;
 * **it measures**: on the coarsest mesh of the studies (h0 = 0.5 m), to 4
   delta_e, the cases do NOT meet their tolerances (the studies say so: that
   mesh is at +2.9 % and +10.2 %), and the bench says so;
@@ -36,6 +38,7 @@ import importlib.util
 import io
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -177,6 +180,73 @@ class TestItsVerdictFollowsTheNumbers:
         finally:
             banco.RUNNERS.clear()
             banco.RUNNERS.update(runners)
+
+
+#: A case for run_in_processes, as a child Python: it leaves its mark in the
+#: folder, waits (2 s at most) until it sees another case's, and says whether
+#: it met one; then it ends with the code its name asks for.
+_CHILD = r"""
+import pathlib, sys, time
+name, folder = sys.argv[1], pathlib.Path(sys.argv[2])
+(folder / name).write_text("")
+met, end = False, time.time() + 2.0
+while time.time() < end and not met:
+    met = (folder / "met").exists() or len(list(folder.glob("case_*"))) > 1
+    time.sleep(0.02)
+if met:
+    (folder / "met").write_text("")
+print(f"{name}: {'met' if met else 'alone'}")
+print(f"{name}: second line")
+(folder / name).unlink()
+sys.exit(1 if name.endswith("bad") else 0)
+"""
+
+
+class TestInProcesses:
+    """``--jobs N`` (2026-12-05): each case in a process of its own, N at a
+    time; what each printed, whole; the exit code of the whole bench."""
+
+    def test_they_run_at_once_and_the_failures_are_named(self):
+        said = []
+        with tempfile.TemporaryDirectory() as folder:
+            failed = banco.run_in_processes(
+                ["case_a", "case_bad"], 2,
+                command=lambda name: [sys.executable, "-c", _CHILD, name, folder],
+                say=said.append)
+        assert failed == ["case_bad"]
+        # both met the other (they ran at once), and each said its two lines together
+        assert sorted(said) == ["case_a: met\ncase_a: second line",
+                                "case_bad: met\ncase_bad: second line"], said
+
+    def test_main_hands_them_over_and_takes_their_verdict(self):
+        # the cases themselves are replaced too: a main that ran them here
+        # would take an hour, and says so in ``here``
+        calls, here, run, runners = [], [], banco.run_in_processes, dict(banco.RUNNERS)
+        try:
+            for name in runners:
+                banco.RUNNERS[name] = lambda case, say=None: here.append(case["id"]) or []
+            for failed, code in (([], 0), (["x"], 1)):
+                banco.run_in_processes = lambda names, jobs, failed=failed: (
+                    calls.append((tuple(names), jobs)) or list(failed))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    assert banco.main(["--jobs", "3"]) == code
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert banco.main(["--jobs", "0"]) == 2
+        finally:
+            banco.run_in_processes = run
+            banco.RUNNERS.clear()
+            banco.RUNNERS.update(runners)
+        assert calls == [(tuple(banco.bench_cases()), 3)] * 2 and here == []
+
+    def test_a_child_runs_its_case_alone(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert banco.main(["--uno", CASE_009, "--lista"]) == 0
+        assert out.getvalue().startswith(CASE_009) and CASE_010 not in out.getvalue()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):                   # the exact name, not a part
+            assert banco.main(["--uno", "prandtl", "--lista"]) == 0
+        assert out.getvalue() == ""
 
 
 class TestItMeasures:
