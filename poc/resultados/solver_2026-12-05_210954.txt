@@ -1,0 +1,17 @@
+OGR FEM2D, the solver of spec 011, 2026-12-05 21:09
+before: the other programs 7.9 % of 32 cores, 28.5 GB free
+after: the other programs 5.9 % of 32 cores, 29.2 GB free
+
+017 a, h = 0.25: 2940 elements, 95 iterations
+  today           3.330 s, control    3.220 s (CPU share 1.00, 1.00)  today / this = 1.000
+  superlu         7.471 s, control    7.275 s (CPU share 1.00, 1.00)  today / this = 0.444
+  faer_2          4.829 s, control    4.584 s (CPU share 3.23, 3.03)  today / this = 0.696
+  faer_8          7.824 s, control    7.440 s (CPU share 7.95, 8.04)  today / this = 0.429
+
+018, h = 1: 4633 elements, 90 iterations
+  today           5.031 s, control    5.007 s (CPU share 1.00, 1.00)  today / this = 1.000
+  superlu        10.835 s, control   10.847 s (CPU share 1.00, 1.00)  today / this = 0.463
+  faer_2          7.271 s, control    7.229 s (CPU share 3.43, 3.33)  today / this = 0.692
+  faer_8         11.903 s, control   11.788 s (CPU share 8.45, 8.27)  today / this = 0.424
+
+NOT VALID: the machine was loaded or a block lost its core

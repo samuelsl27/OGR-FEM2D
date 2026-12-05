@@ -661,7 +661,8 @@ def _elastic_of(model: Model, free, factorise):
     the same geometry, the same E and nu of every element and the same free
     dofs; or made now."""
     kept = _KEPT.get()
-    key = (model.analysis, tuple(model.nodes), tuple(model.elements),
+    key = (getattr(factorise, "variant", ""), model.analysis, tuple(model.nodes),
+           tuple(model.elements),
            tuple((law.young, law.poisson) for law in model.materials),
            free.tobytes())
     got = None if kept is None else kept.get(key)
@@ -1013,9 +1014,35 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                  else np.where(result.plastic, SHEAR, 0).astype(np.uint8))
         return result, new_states, modes
     rows, cols = interface.stiffness_pattern(g)
+    # the variant's own linear solver, if it has one (spec 011, B2): the Rust one assembles
+    # the free part with a map and factorises with faer's sparse LU; else SuperLU, here
+    own = getattr(variant, "linear_solver", None)
+    tangent_solver = None if own is None else own(rows, cols, n_dofs, free)
 
     def factorise(matrix: coo_matrix):
-        return splu(matrix.tocsr()[free][:, free].tocsc())
+        if own is None:
+            return splu(matrix.tocsr()[free][:, free].tocsc())
+        ls = own(matrix.row, matrix.col, n_dofs, free)
+        if ls.factorize(matrix.data):
+            raise RuntimeError("the elastic stiffness has degrees of freedom with no stiffness")
+        return ls
+    # the key of the elastic stiffness kept: a factorisation is of its solver
+    factorise.variant = f"{variant.name}:{'superlu' if own is None else 'own'}"
+
+    def factorise_values(values, number: int, iteration: int):
+        """The tangent of an iteration from the stiffness of every point
+        (the pattern ``rows``, ``cols``)."""
+        if tangent_solver is None:
+            return factorise_tangent(coo_matrix((values, (rows, cols)),
+                                                shape=(n_dofs, n_dofs)), number, iteration)
+        try:
+            empty = tangent_solver.factorize(values)
+        except RuntimeError as err:
+            raise SingularTangentError(number, iteration, str(err)) from None
+        if empty:
+            raise SingularTangentError(number, iteration,
+                                       f"{empty} degrees of freedom with no stiffness")
+        return tangent_solver
 
     def factorise_tangent(matrix: coo_matrix, number: int, iteration: int):
         """The tangent of an iteration; singular, the increment fails (T2).
@@ -1084,9 +1111,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             stresses, f_int, plastic = (result.stresses,
                                         result.internal_forces, result.plastic)
             if plastic.any():
-                solver = factorise_tangent(coo_matrix(
-                    (result.stiffness.ravel(), (rows, cols)),
-                    shape=(n_dofs, n_dofs)), number, 0)
+                solver = factorise_values(result.stiffness.ravel(), number, 0)
         for iteration in range(0, max_iterations + 1):
             # r = f_ext - f_int with the sign of the right-hand side of (4.71)
             r = target - f_int
@@ -1104,7 +1129,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 raise Cancelled(f"stopped in increment {number} ({before:.6g} to "
                                 f"{factor:.6g} of the stage's load), iteration {iteration}")
             step = np.zeros(n_dofs)
-            step[free] = solver.solve(r[free])
+            try:
+                step[free] = solver.solve(r[free])
+            except RuntimeError as err:          # faer: a solution that is not finite
+                raise SingularTangentError(number, iteration, str(err)) from None
             base = du.copy()
 
             def trial(eta: float):
@@ -1136,9 +1164,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                                         result.internal_forces, result.plastic)
             states, modes = trial_states, trial_modes
             if plastic.any():
-                solver = factorise_tangent(coo_matrix(
-                    (result.stiffness.ravel(), (rows, cols)),
-                    shape=(n_dofs, n_dofs)), number, iteration + 1)
+                solver = factorise_values(result.stiffness.ravel(), number, iteration + 1)
             else:
                 solver = elastic
         raise AssertionError("unreachable")

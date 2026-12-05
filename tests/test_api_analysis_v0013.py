@@ -34,6 +34,7 @@ from ogr_core.api import Busy, Conflict, InvalidArgument, NotFound
 from ogr_fem2d import api
 from ogr_fem2d.api.workspace import Held
 from ogr_fem2d.engine import analysis
+from ogr_fem2d.engine.compiled import RUST  # the engine of a job (spec 011: its own solver)
 from ogr_fem2d.model import model as md
 from ogr_fem2d.model import ogr_file, translate
 from ogr_fem2d.results import calculate as calc
@@ -88,7 +89,7 @@ class TestTheChildsResults:
             assert got["summary"]["stages"] == 3 and got["provenance"]["program"].startswith("OGR")
             assert calc.open_results(c.path).status == calc.VALID
             _h, outs = c.outcomes()
-            assert outs == analysis.run(translate.to_engine(c.m))
+            assert outs == analysis.run(translate.to_engine(c.m), RUST)
             last = c.call("job_get", job_id=got["job_id"])
             prog = json.loads((c.ws.jobs.get(got["job_id"]).folder / "progress.json")
                               .read_text(encoding="utf-8"))
@@ -105,11 +106,11 @@ class TestCancel:
             assert (st["state"], st["killed"]) == ("cancelled", False), st
             h, outs = c.outcomes()
             assert h.status == store.CANCELLED and 1 <= len(outs) < 3
-            assert outs == analysis.run(translate.to_engine(c.m))[:len(outs)]
+            assert outs == analysis.run(translate.to_engine(c.m), RUST)[:len(outs)]
             # calculating again is calculating once
             again = c.call("analysis_run", project_id=c.pid, wait=120)
             assert again["summary"]["status"] == store.COMPLETE
-            assert c.outcomes()[1] == analysis.run(translate.to_engine(c.m))
+            assert c.outcomes()[1] == analysis.run(translate.to_engine(c.m), RUST)
 
     def test_the_default_grace_stops_between_stages(self):
         with _Case(_three()) as c:

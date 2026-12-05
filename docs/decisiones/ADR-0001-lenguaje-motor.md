@@ -81,3 +81,12 @@ palabras: «9,6 veces para mí es más que suficiente, es prácticamente 10 y ju
 diferencia con ×9.6 queda dentro de lo que la medida distingue en este equipo; en la llamada por
 iteración, que es lo que el motor hace de verdad, la ventaja es de unas 16 veces. El ADR pasa de
 «aceptada con condición» a **aceptada**.
+
+## Seguimiento: el solver lineal (spec 011, 2026-12-05)
+
+«`faer` solo tras medirlo»: medido en la spec 011, con el método A/B de la spec 001. En una prueba del
+SSR, la LU dispersa de `faer` con un hilo (montaje con un mapa, simbólico una vez por patrón) es
+×2.56 y ×2.46 más rápida que SuperLU de SciPy, con 2940 y 4633 T6. El umbral, fijado antes de medir
+por la propietaria, era ×1.5. La variante Rust usa `faer` (MIT, `=0.24.4`). **La referencia en Python
+sigue con SuperLU y es el oráculo.** Con varios hilos no cambia ningún bit, pero va más lenta: un hilo
+por proceso. El detalle, en `docs/changelog/CHANGELOG_v0.0.29.md`.

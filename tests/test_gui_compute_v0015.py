@@ -43,6 +43,7 @@ import _models  # noqa: E402
 import _results  # noqa: E402
 from _settings import recent_kept  # noqa: E402
 from ogr_fem2d.engine import analysis  # noqa: E402
+from ogr_fem2d.engine.compiled import RUST  # noqa: E402
 from ogr_fem2d.gui.main_window import MainWindow  # noqa: E402
 from ogr_fem2d.model import model as md  # noqa: E402
 from ogr_fem2d.model import ogr_file, translate  # noqa: E402
@@ -103,7 +104,7 @@ class TestCalculating:
             r = opened.results
             assert r.header.engine_variant == "rust"         # the compiled engine, by default
             assert [r.outcome(k) for k in range(r.n_stages)] == \
-                analysis.run(translate.to_engine(o.m))
+                analysis.run(translate.to_engine(o.m), RUST)     # the engine it ran on
             log = win.log_text()
             for k, s in enumerate(o.m.stages, 1):
                 said = f"{k} ({s.name})"

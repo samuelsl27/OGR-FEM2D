@@ -4,6 +4,9 @@
 //! ADR-0001). The Python side is ogr_fem2d/engine/compiled.py, which puts it
 //! behind the common interface (ogr_fem2d/engine/interface.py).
 //!
+//! The linear solver since spec 011 (B1): `SparseLu`, the sparse LU of faer
+//! on the free degrees of freedom (rust/src/sparse.rs), and `set_threads`.
+//!
 //! Three functions, all on NumPy arrays of float64 (int64 for node numbers):
 //!
 //! * `integrate(materials, start, strains, states)`: the constitutive
@@ -46,6 +49,7 @@ mod drucker_prager;
 mod elastic;
 mod hoek_brown;
 mod mohr_coulomb;
+mod sparse;
 mod triangle;
 
 use numpy::ndarray::{Array1, Array2, Array3};
@@ -424,5 +428,9 @@ fn _engine(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(integrate, m)?)?;
     m.add_function(wrap_pyfunction!(internal_forces, m)?)?;
     m.add_function(wrap_pyfunction!(update, m)?)?;
+    // the linear solver (spec 011, B1): faer's sparse LU, sequential by default
+    faer::set_global_parallelism(faer::Par::Seq);
+    m.add_class::<sparse::SparseLu>()?;
+    m.add_function(wrap_pyfunction!(sparse::set_threads, m)?)?;
     Ok(())
 }

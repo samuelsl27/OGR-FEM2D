@@ -10,7 +10,7 @@
   medido, en el changelog, **antes de cambiar nada**.
 
   *Hecho (2026-12-05)*: `poc/medida_solver.py`; 8.2 s y 12.1 s, válida.
-- [ ] A2. **Montar con un mapa** (D2). El mapa a la CSC de los grados libres, una vez por fase, y la
+- [x] A2. **Montar con un mapa** (D2). *Pasada al paso B el 2026-12-05* (decisión de la propietaria): SciPy suma los repetidos en un orden no reproducible, y el mapa no puede dar los mismos bits; va en B1, en Rust, con `faer`. Lo que decía: El mapa a la CSC de los grados libres, una vez por fase, y la
   suma en cada iteración.
 
   *Hecho cuando:* la matriz, las factorizaciones y los incrementos son bit a bit los de hoy en la
@@ -26,16 +26,21 @@
 
 ## Paso B — rama `dev/011-solver` (toca `rust/`)
 
-- [ ] B1. **`faer` en `rust/`** (D6): la dependencia (MIT, la versión fijada), el simbólico por
-  patrón y la factorización numérica, y resolver; la rigidez elástica en Rust (D3). Leer antes la
+- [x] B1. **`faer` en `rust/`** (D6): la dependencia (MIT, la versión fijada), el simbólico por
+  patrón y la factorización numérica, y resolver; la rigidez elástica en Rust (D3); **y el montaje
+  de la tangente con un mapa del patrón a la CSC de los grados libres (D2, desde la A2)**. Leer antes la
   documentación de `faer` sobre la reproducibilidad con hilos.
 
   *Hecho cuando:* resuelve lo que SuperLU en matrices simétricas y no simétricas de la suite, a la
   tolerancia de identidad; las ruedas se construyen en las tres plataformas.
-- [ ] B2. **La variante Rust lo usa** (`interface`, `compiled`); la referencia sigue con SuperLU.
+- [x] B2. **La variante Rust lo usa** (`interface`, `compiled`); la referencia sigue con SuperLU.
 
   *Hecho cuando:* la identidad de D7 (las respuestas del SSR de la suite, los casos 005 a 015, las
   iteraciones contadas); los hilos, medidos (D8).
+
+  *Hecho (2026-12-05, rama `dev/011-solver`)*: las mismas respuestas y factores; un hilo (los hilos no
+  cambian bits, pero van más lentos); un NaN de `faer` ante una matriz singular, tratado como tangente
+  singular.
 - [ ] B3. **La medida y la decisión** (D4). La A/B con el umbral fijado; lo medido, en el
   changelog y en ADR-0001. **La decide la propietaria con la medida delante**, y fusiona la rama si
   se adopta.

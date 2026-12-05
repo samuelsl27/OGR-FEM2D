@@ -73,8 +73,32 @@ def no_elastic_kept():
     yield
 
 
+@contextlib.contextmanager
+def superlu():
+    """The Rust variant with SuperLU (the code before task B2): its own linear
+    solver switched off."""
+    from ogr_fem2d.engine.compiled import RUST
+    RUST.linear_solver = None
+    try:
+        yield
+    finally:
+        del RUST.linear_solver
+
+
+@contextlib.contextmanager
+def threads(n):
+    """faer with ``n`` threads (D8)."""
+    from ogr_fem2d import _engine
+    _engine.set_threads(n)
+    try:
+        yield
+    finally:
+        _engine.set_threads(1)
+
+
 #: variant name -> a context that switches it in (the steps of spec 011 add theirs)
-VARIANTS = {"today": today, "before_A3": no_elastic_kept}
+VARIANTS = {"today": today, "before_A3": no_elastic_kept, "superlu": superlu,
+            "faer_2": lambda: threads(2), "faer_8": lambda: threads(8)}
 
 
 def measure(repeats: int, names) -> dict:

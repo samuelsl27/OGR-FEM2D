@@ -38,6 +38,10 @@ class _Wrapped:
         self.name = "forgetful" if forgetful else "faithful"
         self.forgetful = forgetful
 
+    def linear_solver(self, *args):
+        # its linear solver too (spec 011, B2): the wrapper differs from Rust only in the states
+        return RUST.linear_solver(*args)
+
     def prepare(self, geometry):
         inner, forgetful = RUST.prepare(geometry), self.forgetful
 

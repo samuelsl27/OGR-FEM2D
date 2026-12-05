@@ -76,11 +76,21 @@ class _Prepared:
 
 
 class RustVariant:
-    """The Rust variant behind the common interface (spec 001, T12)."""
+    """The Rust variant behind the common interface (spec 001, T12); since
+    spec 011 (B2) with its own linear solver: the free part assembled with a
+    map and factorised by faer's sparse LU (rust/src/sparse.rs)."""
     name = "rust"
 
     def prepare(self, g: interface.Geometry) -> _Prepared:
         return _Prepared(g)
+
+    def linear_solver(self, rows, cols, n_dofs: int, free):
+        """The solver of the pattern (``rows``, ``cols``) on the ``free``
+        dofs: ``factorize(values)`` (the number of free dofs with no
+        stiffness, or 0; RuntimeError on a zero pivot) and ``solve(rhs)``."""
+        return _engine.SparseLu(np.ascontiguousarray(rows, dtype=np.int64),
+                                np.ascontiguousarray(cols, dtype=np.int64), int(n_dofs),
+                                np.ascontiguousarray(free, dtype=np.int64))
 
 
 RUST = RustVariant()
