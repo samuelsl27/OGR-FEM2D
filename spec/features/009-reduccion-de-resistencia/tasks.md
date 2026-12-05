@@ -68,8 +68,11 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   hasta ≤ tolerancia, da el mayor que converge y el intervalo; F* > f_max (cota inferior), F* <
   f_min (sin factor), pruebas agotadas (el intervalo alcanzado), cada una con su razón; el barrido
   da todas sus pruebas; la misma secuencia de respuestas, la misma de factores; cada uno de los
-  siete ajustes mueve la secuencia (regla 7). Mutaciones: el crítico como el menor que no converge,
-  la parada con < en vez de ≤, la bajada con un paso fijo, el límite de pruebas sin mirar.
+  siete ajustes mueve la secuencia (regla 7). **Con anchura W (D18)**: la búsqueda pide las pruebas
+  por tandas de como mucho W, adelantando su árbol; para W de 1 a 16 y oráculos de umbral al azar, el
+  camino, el factor, el intervalo y la razón son los de W = 1, y las rondas bajan con W. Mutaciones:
+  el crítico como el menor que no converge, la parada con < en vez de ≤, la bajada con un paso fijo,
+  el límite de pruebas sin mirar, una tanda mayor que W, una prueba adelantada que entra en la tabla.
 - [ ] T3. **Resolver una fase desde un estado dado** (D4): en `analysis`, una fase sola desde las
   tensiones, desplazamientos y estado guardados, aunque sus datos sean los de la anterior.
 
@@ -89,7 +92,8 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   Tresca con su presión ya aplicada en una fase anterior).
 
   *Hecho cuando:* F = 1 de una fase con carga es bit a bit la fase normal; el orden de las pruebas
-  no cambia ninguna; una prueba que no converge deja `reached` y `smallest` y no deja campos; las
+  no cambia ninguna; **con 1 y con 4 procesos (D18), el mismo resultado bit a bit** y los procesos
+  que se dicen (con el pool del núcleo si ya está; si no, la parte A lo deja para la B y lo dice); una prueba que no converge deja `reached` y `smallest` y no deja campos; las
   pruebas se paran entre una y otra y dentro de una (`should_stop`); el progreso no cambia ningún
   número. La medida de la norma, en el changelog, con lo que se propone si hace falta otra (regla 6:
   se reporta antes de cambiar nada).
@@ -106,12 +110,19 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Parte B — v0.0.27: el modelo, los resultados y las operaciones
 
+- [ ] T6b. **La fijación del núcleo con el pool** (D18): cuando OGR-Core etiquete el conjunto de
+  procesos, `pyproject.toml`, el `.venv` y lo que pidan los changelog de v0.2.14 en adelante, en
+  un commit propio; la fila de `docs/consumidores.md`, a la propietaria. Si no ha llegado al
+  empezar la T12, se para y se dice.
+
+  *Hecho cuando:* la cabecera de la suite nombra la versión nueva y la suite entera está en verde.
 - [ ] T7. **El SSR en el modelo y en el archivo** (D11, D12, D15): `Material.ssr`, `SsrSettings`,
   `SsrArea`; formato versión 4; la huella; `docs/modelo/formato.md`. Empieza
   `CHANGELOG_v0.0.27.md`.
 
   *Hecho cuando:* la versión 3 se lee con el SSR inactivo y todo marcado; la 4 guarda y lee todo;
-  la huella cambia con cada campo; los modelos de los casos 005 a 015 se leen y se reescriben
+  la huella cambia con cada campo, **salvo «Procesadores a usar» (D18), que se guarda (por defecto
+  50) y no la cambia**; los modelos de los casos 005 a 015 se leen y se reescriben
   iguales salvo la versión (censo de la suite).
 - [ ] T8. **La validación** (RF-7, D9, D12): reglas `ssr` y `ssr_area` con su frase en
   `gui/problems.py` y su traducción.
@@ -139,7 +150,8 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   fase.
 - [ ] T12. **El SSR en `calculate`** (RF-10, RF-13): después de las fases, desde el estado guardado
   de la anterior a la del SSR; progreso por prueba; parada; estado del resultado; consultas, tabla
-  y `results_summary` de una prueba.
+  y `results_summary` de una prueba; **las pruebas en los procesos que diga el ajuste (D18)**, con
+  el pool del núcleo, y la parada que llega a todos.
 
   *Hecho cuando:* un modelo con SSR escribe su `/ssr`; uno cuya fase del SSR no converge sin
   reducir (F < 1) hace el SSR igual, y uno con una fase anterior sin converger dice que no puede;
@@ -163,7 +175,9 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   resistencia…; «Aplicar el SSR» en el diálogo de materiales. Empieza `CHANGELOG_v0.0.28.md`.
 
   *Hecho cuando:* el diálogo lee del modelo y aplica por su operación; cada ajuste con su defecto a
-  la vista; los censos de traducción y de menús pasan; la lista de la guía de interfaz, repasada.
+  la vista; **«Procesadores a usar» en Análisis › Ajustes del cálculo, con «En este equipo: n de
+  N» por la regla del núcleo (D18)**; los censos de traducción y de menús pasan; la lista de la guía
+  de interfaz, repasada.
 - [ ] T16. **Las áreas en el lienzo** (RF-9): dibujar, editar y borrar áreas de búsqueda o de
   exclusión, desde un menú.
 
@@ -185,6 +199,12 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
   *Hecho cuando:* la curva lleva todas las pruebas de la tabla; la ayuda y las traducciones, al día.
   Cierra la parte C.
+
+## Entre C y D: la parte del solver de la spec 011
+
+Decisión de la propietaria del 2026-12-05 (D17): los casos se miden con el solver que va a quedar.
+Se abre la 011 (su spec, revisada, y su plan), se hace su parte del solver con su rama corta si
+toca `rust/`, y se vuelve aquí.
 
 ## Parte D — v0.0.29: los casos y el cierre
 

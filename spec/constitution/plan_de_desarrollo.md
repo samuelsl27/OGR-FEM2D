@@ -308,6 +308,12 @@ colapso).
 - *Ampliada por la propietaria el 2026-11-29*: lleva también la robustez del bucle con flujo no
   asociado (ψ < φ), que la spec 007 dejó como hallazgo (su RF-8): un término viscoso en el retorno y
   relajación a carga constante. El orden respecto de las specs 008 y 009, por decidir al abrirla.
+- *Decidido por la propietaria el 2026-12-05*: **la parte del solver se adelanta** y va entre las
+  partes C y D de la 009 (su D17), para medir los casos del SSR con el solver que va a quedar. El
+  perfil de una fase plástica (caso 014, 2940 T6, motor Rust) da la factorización de SuperLU en el
+  51 % del tiempo, montar la matriz dispersa en el 17 % y la integración en Rust en el 3.5 %: el
+  reparto por hilos que compensa es el del solver. Lee el ajuste «Procesadores a usar» de la 009
+  (D18), por defecto el 50 %, como OGR Slip2D.
 
 ---
 

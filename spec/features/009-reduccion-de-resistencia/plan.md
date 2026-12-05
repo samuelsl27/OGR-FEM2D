@@ -112,6 +112,14 @@ una llamada por iteración); el bucle en Rust es de la 011.
   mitades de D1 sin redondear (el programa de referencia redondea a 0.01; aquí no hace falta), y la
   misma secuencia de respuestas da la misma secuencia de factores. El barrido (D2) es otra función
   con la misma salida.
+- **Varios procesos (D18).** `search(converges_many, settings, width=W)`: el oráculo recibe una
+  tanda de factores y devuelve sus respuestas. La búsqueda recorre su propio árbol de decisión: con
+  el estado actual (los dos extremos conocidos y la fase, acotar o bisecar), enumera las pruebas de
+  los siguientes niveles hasta llenar W, las pide juntas y avanza por el camino de las respuestas;
+  las que quedaron fuera del camino se descartan. La tabla son las del camino, en el orden de la
+  serie: con W = 1 es la búsqueda de siempre, y el resultado no depende de W. `run` hace el oráculo
+  con un pool del núcleo (cada prueba, su proceso; el estado de partida y la entrada del motor, una
+  vez por proceso). El ajuste es `Settings.cpu_percent = 50` del modelo, fuera de la huella.
 - **La prueba en el motor (D4).** `strength_reduction.run` resuelve las fases anteriores a la del
   SSR una vez (en el programa, ya las resolvió `calculate`, que le pasa el estado), y para cada F:
   copia la entrada del motor con una lista de materiales ampliada (por cada material, su copia
@@ -151,7 +159,9 @@ una llamada por iteración); el bucle en Rust es de la 011.
 - **El modelo (D15).** `Material.ssr: bool = True`; `SsrSettings(active=False, stage=None, mode,
   initial=1.0, step=0.5, tolerance=0.01, final=2.0, f_min=0.01, f_max=100.0, max_trials=40)`, con
   `stage=None` la última; `SsrArea(id, kind, vertices)`. Los valores por defecto se escriben en el
-  archivo (regla 12). La versión 3 se lee con el SSR inactivo y todo marcado.
+  archivo (regla 12). La versión 3 se lee con el SSR inactivo y todo marcado. «Procesadores a usar»
+  (D18), un entero de 1 a 100 con los ajustes del cálculo, por defecto 50, guardado y fuera de la
+  huella.
 
 ## Formulación
 
