@@ -114,7 +114,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   *Hecho (2026-12-05)*: `trial_model`, `trial` y `run`, con el pool de `ogr_core.processes`. La
   norma, medida en la zapata del caso 008: con la presión en la fase del SSR o repetida, el mismo F
   y las mismas 9 respuestas; solo cuesta más la prueba con F = 1. No se propone otra.
-- [ ] T6. **Las identidades en el motor** (RF-6, D8, D11, D12): en una zapata de Tresca gruesa sin
+- [x] T6. **Las identidades en el motor** (RF-6, D8, D11, D12): en una zapata de Tresca gruesa sin
   peso y en un talud grueso con peso desde cero, en la suite.
 
   *Hecho cuando:* escala (c/k y tan φ/k dan F/k, dentro de la tolerancia de la búsqueda);
@@ -124,6 +124,9 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   Mutaciones: un material no marcado reducido igual; la copia elástica con la ley plástica; el
   estado de partida de la prueba anterior en vez del guardado. Cierra la parte A: changelog con lo
   medido y el coste de un SSR en esos modelos.
+
+  *Hecho (2026-12-05)*: en un talud grueso (`tests/_slope.py`) y en la zapata del caso 008, todas
+  las identidades se cumplen; la parte A, cerrada en `CHANGELOG_v0.0.26.md`.
 
 ## Parte B — v0.0.27: el modelo, los resultados y las operaciones
 

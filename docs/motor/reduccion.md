@@ -151,3 +151,17 @@ estricto, y cuesta más iteraciones (de 100 a 256, frente a 59–218), pero no c
 
 **No se propone otra norma**: no mueve el factor. Su coste se nota solo en la prueba con F = 1, que
 es la primera de la búsqueda por defecto.
+
+## Las identidades (spec 009, T6)
+
+`tests/test_ssr_identities_v0026.py`, en un talud grueso con el peso desde cero y en la zapata del
+caso 008:
+- escala;
+- semejanza;
+- Mohr-Coulomb asociado = Drucker-Prager con el ajuste de deformación plana;
+- el peso en 1 o 20 escalones;
+- los materiales no marcados o elásticos, y las áreas, fuera y dentro del mecanismo;
+- Rust = la referencia;
+- cada prueba desde el estado guardado.
+
+Lo medido y el coste de un SSR, en `docs/changelog/CHANGELOG_v0.0.26.md`.

@@ -179,3 +179,64 @@ Las 6 mutaciones se detectan todas:
 - las respuestas del pool en el orden en que acaban;
 - el estado dado, sin usar;
 - la parada sin preguntar entre pruebas.
+
+## T6: las identidades en el motor (cierra la parte A)
+
+Las identidades se comprueban en dos modelos:
+- **un talud grueso**, `tests/_slope.py`: la geometría de Griffiths y Lane (1999, fig. 2), H = 10 m a
+  2:1 con 5 m bajo el pie, 130 T6, Mohr-Coulomb asociado, φ = 20° y c/γH = 0.05, con el peso desde
+  cero en la fase del SSR;
+- **la zapata flexible del caso 008** (532 T6, Tresca, 0.9 (2 + π) c).
+
+Cada identidad compara dos búsquedas con tolerancia 0.01. Las dos acotan el F* de su problema
+discreto, así que la identidad se cumple cuando los intervalos se solapan (con el factor k que toque).
+
+| Identidad | Lo medido |
+|---|---|
+| Escala: c/k y tan φ/k dan F/k | Talud, k = 2: (0.7031, 0.7109) frente a (1.4141, 1.4219)/2. Zapata, c/2: (0.5547, 0.5625) frente a (1.1172, 1.125)/2 |
+| Semejanza: γ, c y E por 3 dan el mismo F | El mismo intervalo |
+| MC asociado = DP con el ajuste de deformación plana | El mismo intervalo, en el talud y en la zapata (φ = 0) |
+| El peso en 1, 10 o 20 escalones da el mismo F | El mismo intervalo (222, 529 y 826 iteraciones) |
+| Un material no marcado, elástico o fuera del área, en los extremos del talud, no mueve F | El mismo intervalo |
+| Lo mismo en la cara del talud sube F | 1.633 (no marcado), 1.758 (elástico, y fuera del área) |
+| Rust = la referencia | Las mismas pruebas y respuestas; los desplazamientos, a 1e-7 |
+
+**Los extremos están fuera del mecanismo**, y no se da por supuesto: entre la prueba con F = 1 y la
+crítica se mueven menos del 3.4 % que la cara. En la crítica plastifican 20 de sus 35 elementos, pero
+no forman parte del mecanismo, y por eso reforzarlos no mueve F.
+
+### El coste de un SSR
+
+Con tolerancia 0.01, 8 pruebas en el camino:
+
+| Modelo | Motor | Segundos |
+|---|---|---|
+| Talud, 130 T6 | Rust | 1.2 |
+| Talud, 130 T6 | Referencia | 15.9 |
+| Zapata, 532 T6 | Rust | 12.5 |
+
+La zapata en varios procesos (D18), con el mismo F:
+
+| Procesos | Pruebas calculadas | Tandas | Segundos |
+|---|---|---|---|
+| 1 | 8 | 8 | 12.5 |
+| 4 | 13 | 4 | 9.9 |
+| 8 | 19 | 3 | 8.3 |
+| 16 | 31 | 2 | 7.8 |
+
+La ganancia es menor que la de las tandas. Tres causas:
+- arrancar el pool, que el `pool_scope` de `calculate` (T12) paga una vez por cálculo;
+- en cada tanda se espera a la prueba más lenta, y las que no convergen tardan hasta 3 veces más;
+- las pruebas adelantadas que se descartan.
+
+Se mide otra vez en los casos (parte D), con el solver de la 011.
+
+### Tests
+
+`tests/test_ssr_identities_v0026.py`, 12 tests.
+
+Las 3 mutaciones se detectan:
+- un material no marcado, reducido igual;
+- la copia elástica con la ley plástica: se ve porque la cara fuera del área tiene que ser la de un
+  material elástico;
+- cada prueba desde el estado de la anterior.

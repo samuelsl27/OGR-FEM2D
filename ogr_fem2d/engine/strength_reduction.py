@@ -343,8 +343,7 @@ def reducible(m: EngineModel, reduce: Optional[Sequence[bool]] = None,
     a marked material in use cannot be reduced (D9)."""
     probe = trial_model(m, 2.0, reduce, elastic)
     count = sum(1 for k in probe.element_material
-                if not isinstance(probe.materials[k].law, Elastic)
-                and probe.materials[k].law is not m.materials[k].law)
+                if k < len(m.materials) and probe.materials[k].law is not m.materials[k].law)
     if not count:
         raise NothingToReduce("no element has a strength to reduce: every one is elastic, "
                               "not marked or out of the areas, and the model is stable "
