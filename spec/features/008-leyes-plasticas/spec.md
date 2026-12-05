@@ -8,9 +8,15 @@
 > Drucker-Prager y Hoek-Brown generalizado) y **v0.0.20** (parte C, el modelo, los resultados y la
 > interfaz).
 >
-> **Tareas terminadas el 2026-12-05 (v0.0.18 a v0.0.25)**, con los criterios de finalización
-> marcados; a la espera de que la propietaria la cierre. Lo que salió distinto de lo previsto, en
-> `plan_de_desarrollo.md` («Spec 008») y en los changelog de esas versiones.
+> **Cerrada el 2026-12-05 por la propietaria**, con las tareas T0 a T21 hechas (v0.0.18 a v0.0.25)
+> y todos los criterios de finalización marcados. Lo que se decidió con ella durante la spec, fuera
+> de D1–D16: la caída frágil la decide el solver (D5 bis); los huecos frágiles, con la simetría
+> axial impuesta y la malla de 128 elementos (casos 011 y 012); Hoek-Brown en axisimetría, abierto
+> a un modelo (D12 enmendada); las zapatas desde el modelo, como tres casos nuevos (013 a 015); y
+> el coste por iteración, aceptado como quedó. Lo que la spec deja a otras, en
+> `docs/changelog/CHANGELOG_v0.0.25.md` («El cierre»); lo que salió distinto de lo previsto, en
+> `plan_de_desarrollo.md` («Spec 008») y en los changelog de esas versiones. Subida el mismo día:
+> la CI de `9bd87f6`, en verde en las tres plataformas (run 47494514842).
 
 ## La revisión (2026-12-03)
 

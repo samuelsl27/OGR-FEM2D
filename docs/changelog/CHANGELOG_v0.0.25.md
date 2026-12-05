@@ -108,3 +108,42 @@ Lo que la spec deja para otras: la robustez del solver sobre la meseta de colaps
 con flujo no asociado (spec 011); el coste por iteración de Rust, de un 5 a un 8 % por encima del de
 antes de la spec, aceptado; y dos tests de la interfaz que alguna vez fallan por tiempo en la CI
 (`test_an_edit_while_calculating` y el primer dibujo del caso 005), dichos y sin tocar.
+
+## El cierre: la spec 008, cerrada (2026-12-05)
+
+Subida a petición de la propietaria, con la v0.0.24 (`fe26f10`, `b5656a6` y `9bd87f6`). La CI de
+`9bd87f6` (run 47494514842), en verde en las tres plataformas.
+
+**La propietaria da la spec por cerrada.** Lo que se decidió con ella durante la spec y no estaba
+en D1–D16:
+
+- la caída frágil la decide el solver y no la ley (D5 bis), y los huecos frágiles se validan con
+  la simetría axial impuesta (casos 011 y 012, enmendados después de medir);
+- la malla de 128 elementos de esos dos casos: la primera que cumple caigan donde caigan sus
+  bordes, y no la primera que cumple de una familia anidada;
+- Hoek-Brown en axisimetría, abierto a un modelo (D12 enmendada);
+- los casos que tardan (009 y 010, y con ellos los 013 a 015), medidos en el banco y no en la
+  suite;
+- las zapatas desde el modelo, como tres casos nuevos (013 a 015) y no como los 008 a 010 con
+  otra malla;
+- el coste de la llamada por iteración de Rust, aceptado de un 5 a un 8 % por encima del de antes
+  de la spec.
+
+Lo que la spec deja abierto, y dónde queda:
+
+- **La convergencia sobre la meseta de colapso con flujo asociado.** Las zapatas en faja con
+  mallas finas no llegan a su última fase (casos 008 y 009 con 0.125 m; 013 con 0.25 y 0.125 m;
+  014 con 0.125 m). Los changelog y las tareas de esta spec lo daban por «de la spec 011», y **el
+  borrador de la 011 no lo tenía**: su ampliación es la robustez con flujo no asociado (ψ < φ), y
+  su RF-12 deja el flujo asociado como está. Ahora está en su lista de lo que hay que reevaluar
+  antes de abrirla, como algo por decidir.
+- **El resultado frágil depende de la malla**, y un material con valores residuales no tiene
+  solución única: al borrador de la spec 009, que reduce la resistencia de esas leyes, en la misma
+  lista.
+- **Cuántos incrementos repitió la caída frágil** no sale junto al resultado (changelog v0.0.22):
+  anotado, sin hacer.
+- **El caso 013 cumple con poco margen** (+1.884 % de un 2 %): su malla es la única de su familia
+  que llega a la última fase.
+- **Dos tests de la interfaz que alguna vez fallan por tiempo en la CI**
+  (`test_an_edit_while_calculating` y el primer dibujo del caso 005): dichos y sin tocar. No han
+  fallado en las cuatro corridas de la CI del 4 y el 5 de diciembre.

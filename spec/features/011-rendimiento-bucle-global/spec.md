@@ -40,6 +40,21 @@ OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
 - [ ] (ampliación) Comprobar si para entonces la spec 008 ha traído ya el Mohr-Coulomb al modelo del
       programa y la 009 usa la no convergencia como criterio de rotura: de eso depende el orden
       («Dudas abiertas»).
+- [ ] (del cierre de la spec 008, 2026-12-05) Lo que la 008 ya hizo de la ampliación: las leyes
+      plásticas están en el modelo del programa, con ψ < φ al alcance del usuario, y **el aviso de
+      RF-14 está hecho** (su RF-13, D6). Y lo que cambió en lo que aquí se mide: la llamada por
+      iteración de Rust cuesta de un 5 a un 8 % más que antes de la 008, aceptado
+      (`docs/changelog/CHANGELOG_v0.0.24.md`), y el solver repite el incremento cuando un material
+      frágil rompe (008, D5 bis), que es bucle global.
+- [ ] (del cierre de la spec 008, 2026-12-05) Decidir si entra aquí **la convergencia sobre la
+      meseta de colapso con flujo asociado**, que la ampliación no cubre (es de ψ < φ, y RF-12 deja
+      el flujo asociado como está). Las zapatas en faja con mallas finas, con el asiento impuesto y
+      la curva ya en su meseta, no llegan a su última fase: un incremento agota las iteraciones y
+      las particiones. Casos 008 y 009 con h0 = 0.125 m (`docs/changelog/CHANGELOG_v0.0.16.md`,
+      «Las dos zapatas»; `CHANGELOG_v0.0.18.md`, «T8»), 013 con h = 0.25 y 0.125 m y 014 con
+      0.125 m (`CHANGELOG_v0.0.25.md`, «Lo que dio el estudio de malla»). Las specs 007 y 008 lo
+      anotaron como «de la 011» sin que este borrador lo recogiera. Por eso la malla del caso 013
+      es la de 0.5 m, con el error a +1.884 % de un 2 %.
 - [ ] Releer las fichas de los casos que la cierran y su «Seguimiento».
 - [ ] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
       la propietaria.

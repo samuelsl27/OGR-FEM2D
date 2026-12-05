@@ -23,6 +23,14 @@ OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
       spec 002). Para guardar las pruebas: `ogr_core/project/results_io.py` (ADR-0003).
 - [ ] Leer y comprobar las fuentes de «Validación numérica» y de «Fuentes por conseguir»; las fichas
       de los casos no son fuente.
+- [ ] (del cierre de la spec 008, 2026-12-05) Decidir qué hace el SSR con **un material con
+      valores residuales**. La 008 encontró que la caída frágil no tiene solución única y que en un
+      modelo de dos dimensiones el resultado depende de la malla (su D5 bis; `docs/motor/leyes.md`,
+      «La caída frágil»), y la marca de rotura de cada punto es estado del cálculo: qué se reduce
+      (pico, residual o los dos) y de qué estado parte cada prueba son dudas de esta spec. Y, para
+      el criterio de rotura de cada prueba: con flujo asociado y mallas finas, las zapatas en faja
+      dejan de converger con la carga ya en su meseta (casos 013 y 014,
+      `docs/changelog/CHANGELOG_v0.0.25.md`); está por decidir en la 011.
 - [ ] Releer las fichas de los casos que la cierran y su «Seguimiento».
 - [ ] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
       la propietaria.

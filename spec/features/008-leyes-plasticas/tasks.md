@@ -280,3 +280,7 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   El barrido de las reglas 7 y 12, en el changelog v0.0.22; el repaso de los requisitos, en el
   v0.0.23; la hoja de ruta y el plan de desarrollo, al día. **Todos los criterios de finalización de
   `spec.md`, marcados: queda que la propietaria cierre la spec.**)
+  (**Spec cerrada el 2026-12-05 por la propietaria**, y subida ese día a petición suya: la CI de
+  `9bd87f6`, en verde en las tres plataformas (run 47494514842). Lo que deja a otras va a sus
+  borradores: la convergencia sobre la meseta de colapso con flujo asociado, al de la 011; el
+  resultado frágil, que depende de la malla, al de la 009.)
