@@ -78,6 +78,7 @@ def run_calculation(ctx):
     m, path = data["model"], Path(data["model_path"])
 
     recent: list = []                 # [stage, increment, iteration, residual], the last RECENT
+    trials: list = []                 # [factor, converged] of every trial of the SSR heard
     state = {"seen": 0, "written": float("-inf"), "asked": float("-inf"), "stop": False}
 
     def progress(p: calc.Progress) -> None:
@@ -98,7 +99,9 @@ def run_calculation(ctx):
                          recent=list(recent))
             return
         if p.event in (calc.SSR_STARTED, calc.SSR_TRIAL, calc.SSR_DONE):
-            ctx.progress(p.stages, p.stages, event=p.event, stage=p.stage_id,
+            if p.event == calc.SSR_TRIAL:
+                trials.append([p.factor, p.converged])
+            ctx.progress(p.stages, p.stages, event=p.event, stage=p.stage_id, ssr=list(trials),
                          stage_name=p.stage_name, factor=p.factor, converged=p.converged,
                          trials=p.trials, lower=p.lower, upper=p.upper, status=p.status,
                          reason=p.reason, seen=state["seen"], recent=list(recent))
@@ -126,7 +129,7 @@ def run_calculation(ctx):
                "reached": done.reached, "smallest": done.smallest,
                "ssr_status": done.ssr_status, "ssr_factor": done.ssr_factor,
                "ssr_reason": done.ssr_reason}
-    return dict(summary, seen=state["seen"], recent=list(recent)), summary
+    return dict(summary, seen=state["seen"], recent=list(recent), ssr=list(trials)), summary
 
 
 def run_mesh(ctx):

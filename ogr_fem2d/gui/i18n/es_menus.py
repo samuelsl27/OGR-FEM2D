@@ -97,4 +97,30 @@ ES = {
     "Strength reduction": "Reducción de resistencia",
     "Strength reduction area": "Área de la reducción de resistencia",
     "Delete strength reduction area": "Borrar área de la reducción de resistencia",
+    # the trials of the strength reduction in the interpretation (spec 009, T18)
+    "Displacement Vectors": "Vectores de desplazamiento",
+    "Trial:": "Prueba:",
+    "Stages": "Fases",
+    "Trial %d: F = %.6g": "Prueba %d: F = %.6g",
+    "(critical)": "(crítica)",
+    "These results have no strength reduction with fields: Analysis > Strength Reduction, then "
+    "Compute.":
+        "Estos resultados no tienen una reducción de resistencia con campos: Análisis > Reducción "
+        "de resistencia, y después Calcular.",
+    "Trial %d of the strength reduction: F = %.6g, stage %s":
+        "Prueba %d de la reducción de resistencia: F = %.6g, fase %s",
+    "Displacement from the start of the stage": "Desplazamiento desde el principio de la fase",
+    "Vectors: the largest, %s %s, drawn %s times its size":
+        "Vectores: el mayor, %s %s, dibujado %s veces su tamaño",
+    # the curve of the strength reduction (spec 009, T19)
+    "Strength Reduction Curve...": "Curva de la reducción de resistencia...",
+    "Strength Reduction Curve": "Curva de la reducción de resistencia",
+    "These results have no strength reduction: Analysis > Strength Reduction, then Compute.":
+        "Estos resultados no tienen reducción de resistencia: Análisis > Reducción de "
+        "resistencia, y después Calcular.",
+    "Converged": "Convergidas",
+    "Not converged: F = %.6g": "No convergió: F = %.6g",
+    "Critical: F = %.6g": "Crítica: F = %.6g",
+    "Largest displacement during the trial (%s)": "Mayor desplazamiento durante la prueba (%s)",
+    "Factor of safety F": "Factor de seguridad F",
 }

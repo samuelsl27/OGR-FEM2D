@@ -217,34 +217,48 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Parte C — v0.0.28: la interfaz
 
-- [ ] T15. **El diálogo del SSR y la casilla por material** (RF-12): Análisis › Reducción de
+- [x] T15. **El diálogo del SSR y la casilla por material** (RF-12): Análisis › Reducción de
   resistencia…; «Aplicar el SSR» en el diálogo de materiales. Empieza `CHANGELOG_v0.0.28.md`.
 
   *Hecho cuando:* el diálogo lee del modelo y aplica por su operación; cada ajuste con su defecto a
   la vista; **«Procesadores a usar» en Análisis › Ajustes del cálculo, con «En este equipo: n de
   N» por la regla del núcleo (D18)**; los censos de traducción y de menús pasan; la lista de la guía
   de interfaz, repasada.
-- [ ] T16. **Las áreas en el lienzo** (RF-9): dibujar, editar y borrar áreas de búsqueda o de
+
+  *Hecho (2026-12-05)*: `gui/dialogs/ssr_settings.py`, la casilla en Definir materiales y los
+  procesadores en Ajustes del cálculo.
+- [x] T16. **Las áreas en el lienzo** (RF-9): dibujar, editar y borrar áreas de búsqueda o de
   exclusión, desde un menú.
 
   *Hecho cuando:* un área dibujada llega al modelo por su operación y se deshace; la clase se ve en
   el dibujo; los censos pasan.
-- [ ] T17. **El progreso por prueba** (RF-13): en la ventana de cálculo, el factor de cada prueba,
+
+  *Hecho (2026-12-05)*: dibujar, mover un vértice y borrar, desde Análisis; una clase por modelo.
+- [x] T17. **El progreso por prueba** (RF-13): en la ventana de cálculo, el factor de cada prueba,
   si converge y el intervalo.
 
   *Hecho cuando:* lo que se ve es lo que dice el progreso del cálculo, y parar funciona entre
   pruebas y dentro de una.
-- [ ] T18. **La interpretación de una prueba** (RF-11, D14): el selector de prueba (por defecto la
+
+  *Hecho (2026-12-05)*: el registro, la última prueba con el intervalo y el resumen; el progreso
+  lleva todas las pruebas, y ninguna se pierde entre dos lecturas.
+- [x] T18. **La interpretación de una prueba** (RF-11, D14): el selector de prueba (por defecto la
   del crítico), `gamma_max` por defecto, los vectores de desplazamiento y las áreas con el
   resultado.
 
   *Hecho cuando:* cada prueba convergida se dibuja con sus campos; los vectores salen de sus
   desplazamientos con su escala dicha; un resultado sin SSR se ve como antes.
-- [ ] T19. **La curva** (RF-11): F frente al desplazamiento máximo, las convergidas y las que no, el
+
+  *Hecho (2026-12-05)*: el selector «Prueba», la crítica por defecto con `gamma_max`, los vectores
+  (también para las fases) y las áreas con el resultado.
+- [x] T19. **La curva** (RF-11): F frente al desplazamiento máximo, las convergidas y las que no, el
   crítico marcado; desde un menú. Con `ogr_ui.xy_chart`; si no basta, se pide a OGR-GUI.
 
   *Hecho cuando:* la curva lleva todas las pruebas de la tabla; la ayuda y las traducciones, al día.
   Cierra la parte C.
+
+  *Hecho (2026-12-05)*: con `ogr_ui.xy_chart`, que basta; las que no convergen, como líneas a su
+  factor; la página de ayuda del SSR.
 
 ## Entre C y D: la parte del solver de la spec 011
 

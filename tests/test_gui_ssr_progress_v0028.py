@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+v0.0.28 (spec 009, T17; RF-13) — the progress of the strength reduction in
+the calculation's window, trial by trial, and its stop.
+
+The model: the strip of tests/test_ssr_calculate_v0027.py (Tresca, a coarse
+mesh, the search with a tolerance of 0.05), calculated through the window,
+in a job of its own process.
+
+Invariants protected:
+
+* **what is seen is what the calculation's progress says**: the log has,
+  after the stages, the start of the SSR and one line per trial with its
+  factor and whether it converged, in their order, as many as the file's
+  table, none lost between two readings (the progress carries every one);
+  the summary says the factor and why the search stopped; while a trial is
+  heard, the window says the last one and the interval the trials so far
+  bracket;
+* **a stop during the SSR stops it**: the job ends cancelled, the stages
+  are written and valid, the file's ``/ssr`` says cancelled;
+* every text in Spanish too (the translation census).
+"""
+from __future__ import annotations
+
+import os
+import tempfile
+import time
+from pathlib import Path
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+from _settings import recent_kept  # noqa: E402
+import test_ssr_calculate_v0027 as ssr_case  # noqa: E402
+from ogr_fem2d.gui.compute_window import ComputeWindow  # noqa: E402
+from ogr_fem2d.gui.main_window import MainWindow  # noqa: E402
+from ogr_fem2d.model import ogr_file  # noqa: E402
+from ogr_fem2d.results import calculate as calc  # noqa: E402
+from ogr_fem2d.results import store  # noqa: E402
+
+APP = QApplication.instance() or QApplication([])
+
+
+class _Open:
+    def __init__(self, m):
+        self.m = m
+
+    def __enter__(self):
+        self._recent = recent_kept()
+        self._recent.__enter__()
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = Path(self.dir.name) / "modelo.ogrfem2d"
+        ogr_file.write(self.m, self.path)
+        self.w = MainWindow()
+        self.w.open_path(str(self.path))
+        return self
+
+    def __exit__(self, *exc):
+        self.w.confirm_discard = lambda: True
+        self.w.confirm_stop_calculation = lambda: True
+        self.w.close()
+        self.dir.cleanup()
+        self._recent.__exit__(*exc)
+
+
+class TestTheTrialsSeen:
+    def test_every_trial_in_the_log(self):
+        with _Open(ssr_case._strip()) as o:
+            assert o.w.compute() is None
+            win = o.w.compute_window
+            win.wait()
+            s = store.read(calc.results_path(o.path)).ssr()
+            log = win.log_text().splitlines()
+            start = next(k for k, line in enumerate(log)
+                         if line.startswith("Strength reduction on stage"))
+            assert any(line.startswith("Stage 1") for line in log[:start])
+            said = [line.strip() for line in log[start + 1:] if line.strip().startswith("trial")]
+            want = [f"trial {k}: F = {t.factor:.6g} " + ("converges" if t.converged
+                                                         else "does not converge")
+                    for k, t in enumerate(s.trials, 1)]
+            assert said == want, (said, want)
+            assert f"Strength reduction: F = {s.factor:.4g} (found)." in win.summary_text()
+
+    def test_the_last_trial_and_the_interval(self):
+        prog = {"event": calc.SSR_TRIAL, "factor": 1.25, "converged": False, "lower": 1.0,
+                "upper": 1.25, "ssr": [[1.0, True], [1.5, False], [1.25, False]]}
+        assert ComputeWindow.trial_text(prog) == (
+            "Last trial: F = 1.25 does not converge. Interval: [1, 1.25].")
+        assert ComputeWindow.trial_text(dict(prog, converged=True, upper=None)) == (
+            "Last trial: F = 1.25 converges. Interval: [1, -].")
+
+
+class TestTheStop:
+    def test_during_the_ssr(self):
+        with _Open(ssr_case._strip(tolerance=0.001)) as o:
+            o.w.compute()
+            win = o.w.compute_window
+            job = o.w.session.ws.jobs.get(win.followed)
+            deadline = time.monotonic() + 120.0
+            while time.monotonic() < deadline:
+                APP.processEvents()
+                win.poll()
+                prog = win._progress.get(win.followed, {})
+                if prog.get("event") == calc.SSR_TRIAL or job.status()["state"] != "running":
+                    break
+                time.sleep(0.05)
+            assert win._progress[win.followed].get("event") == calc.SSR_TRIAL, \
+                win._progress[win.followed]
+            win.cancel()
+            win.wait()
+            assert job.status()["state"] == "cancelled"
+            opened = calc.open_results(o.path, o.m)
+            assert opened.status == calc.VALID and opened.results.ssr().status == "cancelled"

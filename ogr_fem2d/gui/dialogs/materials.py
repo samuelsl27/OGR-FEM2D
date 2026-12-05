@@ -23,7 +23,11 @@ chosen on the right, as the reference program's dialog had them.
   own; the defaults written (dilatancy 0, no tension cut-off, the plane
   strain match), an empty optional value says «none»; Hoek-Brown by m_b, s
   and a or by GSI, m_i and D, the latter showing the m_b, s and a the core
-  gives (Hoek, Carranza-Torres and Corkum 2002), for peak and residual.
+  gives (Hoek, Carranza-Torres and Corkum 2002), for peak and residual;
+* **«Apply the strength reduction»** (spec 009, D11): marked by default;
+  disabled in an elastic material, which has no strength to reduce; with
+  Hoek-Brown, the dialog says it cannot be reduced (D9) and that the
+  calculation refuses it marked.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -33,7 +37,8 @@ from typing import Callable, Optional
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QPixmap
-from PySide6.QtWidgets import (QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
+from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox,
+                               QFormLayout,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
@@ -217,8 +222,25 @@ class MaterialsDialog(QDialog):
         self.pages.addWidget(hb_page)
         self.f[md.HOEK_BROWN] = hb
         lay.addWidget(self.pages)
+        self.ssr = QCheckBox(tr("Apply the strength reduction (SSR)"))
+        lay.addWidget(self.ssr)
+        self.ssr_note = QLabel("")
+        self.ssr_note.setWordWrap(True)
+        lay.addWidget(self.ssr_note)
         self.law.currentIndexChanged.connect(self.pages.setCurrentIndex)
+        self.law.currentIndexChanged.connect(self._show_ssr)
         return box
+
+    def _show_ssr(self) -> None:
+        """The mark of the SSR: only a plastic law has a strength to reduce
+        (spec 009, D11); Hoek-Brown is not reduced (D9)."""
+        law = self.law.currentData()
+        on = self._shown_id is not None and law != md.ELASTIC_LAW
+        self.ssr.setEnabled(on)
+        self.ssr.setToolTip("" if on else tr("An elastic material has no strength to reduce."))
+        self.ssr_note.setText(tr("Hoek-Brown is not reduced (Benz et al. 2008 is not read yet): "
+                                 "leave it unmarked; the calculation refuses it marked.")
+                              if law == md.HOEK_BROWN else "")
 
     def _page(self, fields: dict, rows) -> QWidget:
         page = QWidget()
@@ -273,7 +295,9 @@ class MaterialsDialog(QDialog):
             w.setEnabled(on)
         if mat is None:
             self.unit_weight.box.setEnabled(False)
+            self._show_ssr()
             return
+        self.ssr.setChecked(mat.ssr)
         self.name.setText(mat.name)
         self._set_colour(mat.color)
         self.loading.setCurrentIndex(max(self.loading.findData(mat.initial_loading), 0))
@@ -288,6 +312,7 @@ class MaterialsDialog(QDialog):
         self.fit.setCurrentIndex(max(self.fit.findData(mat.fit), 0))
         self._show_gsi()
         self._show_weight()
+        self._show_ssr()
         self.error.setText("")
 
     def _show_weight(self) -> None:
@@ -330,6 +355,8 @@ class MaterialsDialog(QDialog):
                 out[name] = v
         if law == md.DRUCKER_PRAGER and self.fit.currentData() != mat.fit:
             out["fit"] = self.fit.currentData()
+        if self.ssr.isChecked() != mat.ssr:
+            out["ssr"] = self.ssr.isChecked()
         if clear:
             out["clear"] = clear
         return out

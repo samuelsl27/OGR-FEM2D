@@ -29,6 +29,20 @@ session, and are read only through the operations (``results_open``,
   the last step of the stage, a cross for shear, a circle for tension
   (both where both), in a darker colour those at their residual strength;
   from ``results_yielded``;
+* **a trial of the strength reduction** (spec 009, T18; RF-11, D14): with
+  results that have an SSR, the selector «Trial» chooses one of the trials
+  that converged (or the stages); by default, the critical one, with the
+  maximum shear strain. A trial is asked as a stage is (the operations'
+  ``trial``), its displacement from the start of its stage, and the legend
+  says which trial it is and its factor; the areas are drawn with it;
+* **the curve of the strength reduction** (Results > Strength Reduction
+  Curve, spec 009, T19; RF-11): the factor of every trial against the
+  largest displacement of a node during it, the trials that converged as a
+  line, each that did not as a horizontal line at its factor (it has no
+  displacement: no state was found), the critical marked; OGR GUI's XY
+  chart, not modal;
+* **the displacement vectors** (View): an arrow per node, the largest drawn
+  as a twentieth of the model, its scale said in the legend;
 * **results that are not valid are said**, above the canvas and in the
   legend and the title: stale (of another model), incomplete or cancelled
   (only the stages written). They are shown, as the operations show them
@@ -102,6 +116,9 @@ STATE_WORD = {"valid": "Valid", "stale": "Stale", "incomplete": "Incomplete",
 QUERY_PEN = "#111111"
 #: the marks of the yielded points, and of those at their residual strength
 YIELD_PEN, RESIDUAL_PEN = "#b00020", "#4a0010"
+#: the displacement vectors (spec 009, T18), and the size of the largest, of the model's
+VECTOR_PEN = "#1a1a1a"
+VECTOR_SHARE = 0.05
 #: what a query picks on the canvas, said on the status bar
 PICK_TEXT = {"line": "Click the two ends of the line (Esc: cancel).",
              "polyline": "Click the vertices of the polyline; right click or Enter ends it "
@@ -130,6 +147,9 @@ class ResultsView(ModelView):
         self.yielded: list = []
         self.yielded_items: list[QGraphicsPathItem] = []
         self.mark_size = 0.0
+        #: the displacement vectors shown: ((x, y), (dx, dy)) already scaled (spec 009, T18)
+        self.vectors: list = []
+        self.vector_item: Optional[QGraphicsPathItem] = None
 
     def _draw(self) -> None:
         super()._draw()
@@ -141,6 +161,7 @@ class ResultsView(ModelView):
         if self.model is None:
             return
         self._draw_yielded()
+        self._draw_vectors()
         pen = QPen(QColor(QUERY_PEN), 2.0)
         pen.setCosmetic(True)
         for points in self.queries:
@@ -152,6 +173,32 @@ class ResultsView(ModelView):
             item.setZValue(3)
             self.scene().addItem(item)
             self.query_items.append(item)
+
+    def _draw_vectors(self) -> None:
+        """An arrow per node, from the node along its displacement (scaled):
+        its head two short strokes at its end."""
+        self.vector_item = None
+        if not self.vectors:
+            return
+        path = QPainterPath()
+        for (x, y), (dx, dy) in self.vectors:
+            length = (dx * dx + dy * dy) ** 0.5
+            if length == 0.0:
+                continue
+            ex, ey = x + dx, y + dy
+            path.moveTo(x, y)
+            path.lineTo(ex, ey)
+            hx, hy = -dx / length * 0.3 * length, -dy / length * 0.3 * length
+            for s in (0.5, -0.5):
+                path.moveTo(ex, ey)
+                path.lineTo(ex + hx - s * hy, ey + hy + s * hx)
+        pen = QPen(QColor(VECTOR_PEN), 1.2)
+        pen.setCosmetic(True)
+        item = QGraphicsPathItem(path)
+        item.setPen(pen)
+        item.setZValue(2.8)
+        self.scene().addItem(item)
+        self.vector_item = item
 
     def _draw_yielded(self) -> None:
         """A cross for shear, a circle for tension (spec 008, D11), darker
@@ -216,6 +263,13 @@ class InterpretWindow(QMainWindow):
         #: what the canvas is picking for a query: {"kind", "points"}, or None
         self.picking: Optional[dict] = None
         self.query_windows: list = []
+        #: the strength reduction of the results (results_open's ``ssr``), the trial shown
+        #: (None: the stages), whether the critical one was put by default (spec 009, T18)
+        self.ssr: Optional[dict] = None
+        self.trial: Optional[int] = None
+        self._defaulted = False
+        #: the scale of the vectors drawn (model length per unit of displacement), or None
+        self.vector_scale: Optional[float] = None
 
         self.view = ResultsView()
         self.view.cursor_moved.connect(self.show_value)
@@ -262,6 +316,8 @@ class InterpretWindow(QMainWindow):
         for mode, text in RANGES:
             self.range_box.addItem(tr(text), mode)
         self.range_box.currentIndexChanged.connect(self._range_chosen)
+        self.trial_box = QComboBox()
+        self.trial_box.currentIndexChanged.connect(self._trial_chosen)
         self.value_label = QLabel()
         self.statusBar().addPermanentWidget(self.value_label, 1)
         self._build_actions()
@@ -274,6 +330,9 @@ class InterpretWindow(QMainWindow):
         bar.addWidget(self.range_box)
         bar.addAction(self._actions["absolute"])
         bar.addAction(self._actions["contour_options"])
+        bar.addSeparator()
+        bar.addWidget(QLabel(tr("Trial:") + " "))
+        bar.addWidget(self.trial_box)
         self.resize(1100, 720)
 
     # ------------------------------------------------------------ actions
@@ -301,7 +360,9 @@ class InterpretWindow(QMainWindow):
         self._mk("zoom_all", "Zoom All", self.view.zoom_all, "F2")
         self._mk("show_mesh", "Mesh", self.act_show_mesh).setCheckable(True)
         self._mk("show_yielded", "Yielded Points", self.act_show_yielded).setCheckable(True)
+        self._mk("show_vectors", "Displacement Vectors", self.act_show_vectors).setCheckable(True)
         self._mk("refresh", "Read the Results Again", self.open, "F5")
+        self._mk("ssr_curve", "Strength Reduction Curve...", self.act_ssr_curve)
         self._mk("query_line", "Line...", lambda: self.pick("line"))
         self._mk("query_polyline", "Polyline...", lambda: self.pick("polyline"))
         self._mk("query_boundary", "On a Boundary...", self.act_query_boundary)
@@ -314,10 +375,10 @@ class InterpretWindow(QMainWindow):
         self._mk("close", "Close", self.close)
         menus = (("Results", ("contour_options", "absolute", "-", "range_" + drawing.AUTO_STAGE,
                               "range_" + drawing.AUTO_ALL, "range_" + drawing.CUSTOM, "-",
-                              "refresh", "report", "-", "close")),
+                              "refresh", "report", "-", "ssr_curve", "-", "close")),
                  ("Query", ("query_line", "query_polyline", "query_boundary", "query_nodes",
                             "-", "query_history", "-", "query_clear")),
-                 ("View", ("zoom_all", "show_mesh", "show_yielded")),
+                 ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors")),
                  ("Window", ("window_model",)))
         for title, keys in menus:
             m = self.menuBar().addMenu(tr(title))
@@ -338,7 +399,9 @@ class InterpretWindow(QMainWindow):
         self.state = got["state"]
         self.stages = got["stages"]
         self.opened_info = got
+        self.ssr = got.get("ssr")
         self._merges.clear()                       # the results may be others
+        self._fill_trials()
         if not self.stages:
             text = tr("No results to show: %s") % (got.get("message") or self.state)
             self.statusBar().showMessage(text, 15000)
@@ -354,6 +417,13 @@ class InterpretWindow(QMainWindow):
         self.stage_tabs.setCurrentIndex(keep if 0 <= keep < len(self.stages)
                                         else len(self.stages) - 1)
         self.stage_tabs.blockSignals(False)
+        if self.ssr is not None and not self._defaulted:
+            self._defaulted = True                 # the critical trial, by default (D14)
+            critical = self.critical_trial()
+            if critical is not None:
+                self.quantity = "gamma_max"
+                self.quantity_box.setCurrentIndex(self.quantity_box.findData("gamma_max"))
+                self.set_trial(critical)
         said = STATE_TEXT.get(self.state)
         self.banner.setText(tr(said) if said else "")
         self.banner.setVisible(said is not None)
@@ -397,6 +467,127 @@ class InterpretWindow(QMainWindow):
         self.quantity_box.setCurrentIndex(self.quantity_box.findData(self.quantity))
         self.quantity_box.blockSignals(False)
 
+    # ------------------------------------------------------------ the trials
+    def _fill_trials(self) -> None:
+        """The selector of the trials (spec 009, T18): the stages, then each
+        trial that converged (the others have no fields); disabled, saying
+        why, for results without SSR."""
+        self.trial_box.blockSignals(True)
+        self.trial_box.clear()
+        self.trial_box.addItem(tr("Stages"), None)
+        ssr = self.ssr or {}
+        for t in ssr.get("trials", ()):
+            if t["fields"]:
+                text = tr("Trial %d: F = %.6g") % (t["trial"], t["factor"])
+                if t["factor"] == ssr.get("factor"):
+                    text += " " + tr("(critical)")
+                self.trial_box.addItem(text, t["trial"])
+        on = self.trial_box.count() > 1
+        self.trial_box.setEnabled(on)
+        from ogr_ui import disabled_reasons
+        disabled_reasons.gate(self._actions["ssr_curve"], bool(ssr.get("trials")), tr(
+            "These results have no strength reduction: Analysis > Strength Reduction, then "
+            "Compute."))
+        self.trial_box.setToolTip("" if on else tr(
+            "These results have no strength reduction with fields: Analysis > Strength "
+            "Reduction, then Compute."))
+        if self.trial is not None and self.trial_box.findData(self.trial) < 0:
+            self.trial = None
+        self.trial_box.setCurrentIndex(max(self.trial_box.findData(self.trial), 0)
+                                       if self.trial is not None else 0)
+        self.trial_box.blockSignals(False)
+        self.stage_tabs.setEnabled(self.trial is None)
+
+    def ssr_curve_series(self) -> list:
+        """The series of the curve (the module's notes): [(label, xs, ys)],
+        the displacements in the units shown."""
+        ssr = self.ssr or {}
+        m = self.session.model
+        f = units.to_user_value(m, 1.0, UNIT_Q[qt.LENGTH])
+        ok = sorted((t for t in ssr.get("trials", ()) if t["converged"]
+                     and t["max_displacement"] is not None), key=lambda t: t["factor"])
+        series = [(tr("Converged"), [t["max_displacement"] * f for t in ok],
+                   [t["factor"] for t in ok])]
+        right = max((t["max_displacement"] * f for t in ok), default=1.0) or 1.0
+        for t in sorted((t for t in ssr.get("trials", ()) if not t["converged"]),
+                        key=lambda t: t["factor"]):
+            series.append((tr("Not converged: F = %.6g") % t["factor"], [0.0, right],
+                           [t["factor"], t["factor"]]))
+        crit = next((t for t in ok if t["factor"] == ssr.get("factor")), None)
+        if crit is not None:
+            series.append((tr("Critical: F = %.6g") % crit["factor"],
+                           [crit["max_displacement"] * f], [crit["factor"]]))
+        return series
+
+    def act_ssr_curve(self):
+        """The curve of the strength reduction in its own window (not
+        modal); None without a curve to draw."""
+        if not (self.ssr or {}).get("trials"):
+            return None
+        from ogr_ui.xy_chart import show_xy_chart
+        m = self.session.model
+        return show_xy_chart(self, tr("Strength Reduction Curve"), self.ssr_curve_series(),
+                             tr("Largest displacement during the trial (%s)")
+                             % units.length_label(m), tr("Factor of safety F"))
+
+    def critical_trial(self) -> Optional[int]:
+        """The index of the trial of the critical factor, or None."""
+        ssr = self.ssr or {}
+        return next((t["trial"] for t in ssr.get("trials", ())
+                     if t["fields"] and t["factor"] == ssr.get("factor")), None)
+
+    def set_trial(self, trial: Optional[int]) -> None:
+        self.trial_box.setCurrentIndex(max(self.trial_box.findData(trial), 0)
+                                       if trial is not None else 0)
+        self._trial_chosen(self.trial_box.currentIndex())
+
+    def _trial_chosen(self, _k: int) -> None:
+        self.trial = self.trial_box.currentData()
+        self.stage_tabs.setEnabled(self.trial is None)
+        self.redraw()
+
+    def where(self) -> dict:
+        """What the operations are asked of: the trial shown, or the
+        stage."""
+        return {"trial": self.trial} if self.trial is not None else {"stage": self.stage_id}
+
+    def _drawn_stage(self) -> int:
+        """The stage whose regions are drawn: that of the trial's SSR."""
+        if self.trial is not None and self.ssr is not None:
+            ids = [s.id for s in self.session.model.stages]
+            if self.ssr["stage"] in ids:
+                return ids.index(self.ssr["stage"])
+        return self.stage_tabs.currentIndex()
+
+    def act_show_vectors(self, on: bool) -> Optional[str]:
+        """The displacement vectors of what is shown (or take them away):
+        the largest drawn as ``VECTOR_SHARE`` of the model. The refusal's
+        text, or None."""
+        self.view.vectors, self.vector_scale = [], None
+        said = None
+        if on and self.stages:
+            try:
+                ux = self.session.call("results_query", quantity="u_x", kind="nodes",
+                                       allow_invalid=True, **self.where())["rows"]
+                uy = self.session.call("results_query", quantity="u_y", kind="nodes",
+                                       allow_invalid=True, **self.where())["rows"]
+            except OgrApiError as err:
+                said = self._said(err)
+            else:
+                nodes = np.asarray(self.session.model.mesh.nodes)
+                span = float(np.ptp(nodes, axis=0).max()) if len(nodes) else 1.0
+                u = [(a["value"] or 0.0, b["value"] or 0.0) for a, b in zip(ux, uy)]
+                largest = max((float(np.hypot(*v)) for v in u), default=0.0)
+                if largest > 0.0:
+                    self.vector_scale = VECTOR_SHARE * span / largest
+                    self.view.vectors = [((a["x"], a["y"]), (v[0] * self.vector_scale,
+                                                             v[1] * self.vector_scale))
+                                         for a, v in zip(ux, u)]
+                self.largest_vector = largest
+        self.view.show_field(self.view.drawn, self.view.opacity)
+        self._legend(self.settings_of(self.quantity))
+        return said
+
     # ------------------------------------------------------------ choosing
     @property
     def stage_id(self) -> Optional[str]:
@@ -438,8 +629,8 @@ class InterpretWindow(QMainWindow):
         said = None
         if on and self.stage_id is not None:
             try:
-                got = self.session.call("results_yielded", stage=self.stage_id,
-                                        allow_invalid=True)
+                got = self.session.call("results_yielded", allow_invalid=True,
+                                        **self.where())
                 self.view.yielded = list(zip(map(tuple, got["points"]), got["modes"]))
             except OgrApiError as err:
                 said = self._said(err)
@@ -513,8 +704,9 @@ class InterpretWindow(QMainWindow):
             return None
         s = self.settings_of(self.quantity)
         f = self.factor()
-        kw = {"quantity": self.quantity, "stage": self.stage_id, "absolute": self.absolute,
-              "range_mode": self.range_mode, "allow_invalid": True, "as_arrays": True}
+        kw = {"quantity": self.quantity, "absolute": self.absolute,
+              "range_mode": self.range_mode, "allow_invalid": True, "as_arrays": True,
+              **self.where()}
         if self.range_mode == drawing.CUSTOM:
             lo, hi = sorted((s.vmin / f, s.vmax / f))
             kw.update(low=lo, high=hi)
@@ -527,15 +719,17 @@ class InterpretWindow(QMainWindow):
         if hi <= lo:                                     # a field of one value
             hi = lo + max(abs(lo) * 0.01, 1e-9)
         s.vmin, s.vmax = (min(lo, hi), max(lo, hi))
-        key = (got["stage"], got["level"])
+        key = (got["stage"], got.get("trial"), got["level"])
         if key not in self._merges:
             self._merges[key] = merging(got["xy"], got["triangles"], got["material"])
         drawn = draw(got["xy"], got["triangles"], got["values"] * f, got["material"], s,
                      self._merges[key])
-        k = self.stage_tabs.currentIndex()
+        k = self._drawn_stage()
         self.view.set_model(self.session.model, k)
         if self._actions["show_yielded"].isChecked():
             self.act_show_yielded(True)
+        if self._actions["show_vectors"].isChecked():
+            self.act_show_vectors(True)
         self.view.show_field(drawn, s.opacity)
         self._legend(s)
         self.decided.setHtml(self.decided_html())
@@ -620,9 +814,21 @@ class InterpretWindow(QMainWindow):
         if self.absolute:
             lines.append(tr("Absolute value"))
         lines.append(tr(CONVENTION_TEXT[q.convention]))
-        lines.append(tr("Stage: %s") % (st["name"] or st["id"]))
+        trial = None if self.trial is None else next(
+            (t for t in (self.ssr or {}).get("trials", ()) if t["trial"] == self.trial), None)
+        if trial is not None:
+            lines.append(tr("Trial %d of the strength reduction: F = %.6g, stage %s") % (
+                trial["trial"], trial["factor"], self.ssr["stage"]))
+            if q.kind == qt.DISPLACEMENT:
+                lines.append(tr("Displacement from the start of the stage"))
+        else:
+            lines.append(tr("Stage: %s") % (st["name"] or st["id"]))
         lines.append(tr(SOURCE_TEXT[q.kind]))
         lines.append(tr("Range: %s") % tr(dict(RANGES)[self.range_mode]))
+        if self.view.vectors and self.vector_scale:
+            lines.append(tr("Vectors: the largest, %s %s, drawn %s times its size") % (
+                units.number(units.to_user_value(m, self.largest_vector, UNIT_Q[qt.LENGTH])),
+                units.length_label(m), units.number(self.vector_scale)))
         said = STATE_TEXT.get(self.state)
         if said:
             lines.insert(0, tr("NOT VALID: %s") % tr(self.state.capitalize()))
@@ -686,7 +892,7 @@ class InterpretWindow(QMainWindow):
         window; or the refusal's text."""
         args = {"quantity": self.quantity, "kind": kind, **args}
         if kind != "history":
-            args["stage"] = self.stage_id
+            args.update(self.where())
         try:
             got = self.session.call("results_query", allow_invalid=True, **args)
         except OgrApiError as err:
@@ -743,7 +949,7 @@ class InterpretWindow(QMainWindow):
             return ""
         try:
             got = self.session.call("results_query", quantity=self.quantity, kind="at",
-                                    stage=self.stage_id, x=x, y=y, allow_invalid=True)
+                                    x=x, y=y, allow_invalid=True, **self.where())
         except OgrApiError as err:
             return fem_i18n.say(getattr(err, "message", str(err)))
         m = self.session.model

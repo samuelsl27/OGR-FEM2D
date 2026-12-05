@@ -18,7 +18,12 @@ operations.
   a click that picks nothing says so on the status bar (P13);
 * **finishing calls the operation** (``boundary_add`` with its cuts,
   ``boundary_circle``, ``boundary_edit``), one step of the history, and the
-  status bar says the cuts it put; a refusal is said there too.
+  status bar says the cuts it put; a refusal is said there too;
+* **the areas of the strength reduction** (spec 009, T16; D12): drawn as a
+  boundary is, of straight sides only (``draw`` with the kind
+  ``ssr_search`` or ``ssr_exclusion``), given by ``ssr_area_set``; a vertex
+  of one moved (``move_area_vertex``) and one deleted (``delete_area``, a
+  click on it or inside it).
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -43,6 +48,8 @@ ASSIGN = "assign"
 PLACE = "place"
 MOVE, INSERT, DELETE_VERTEX, DELETE_BOUNDARY = ("move_vertex", "insert_vertex", "delete_vertex",
                                                 "delete_boundary")
+#: the areas of the strength reduction (spec 009, T16)
+MOVE_AREA_VERTEX, DELETE_AREA = "move_area_vertex", "delete_area"
 
 
 class ToolController:
@@ -69,6 +76,10 @@ class ToolController:
             self.drawing = tools.BoundaryDrawing(kind)
             self.say(tr("Click or type the first vertex [Enter: finish, Esc: cancel, "
                         "Backspace: undo]."))
+        elif mode == MOVE_AREA_VERTEX:
+            self.say(tr("Click the vertex of the area to move."))
+        elif mode == DELETE_AREA:
+            self.say(tr("Click the area to delete."))
         elif mode == CIRCLE:
             self.circle_kind = kind or md.EXCAVATION
             self.say(tr("Click or type the centre of the circle."))
@@ -173,6 +184,8 @@ class ToolController:
             return
         if self.mode in (DRAW, CIRCLE):
             self.point(self.snapped(x, y))
+        elif self.mode in (MOVE_AREA_VERTEX, DELETE_AREA):
+            self._area_at((x, y))
         else:
             self._edit_at((x, y))
 
@@ -191,12 +204,17 @@ class ToolController:
     def typed_point(self, x: float, y: float) -> None:
         """A point typed in the status bar's field, read there (absolute,
         relative or polar, from the reference given) in the units shown."""
-        if self.mode not in (DRAW, CIRCLE, MOVE):
+        if self.mode not in (DRAW, CIRCLE, MOVE, MOVE_AREA_VERTEX):
             self.say(tr("Typed points are for drawing: Boundaries > Add."))
             return
         p = units.from_user(self.w.session.model, (x, y))     # kept in metres (gui.units)
         if self.mode == MOVE:
             self._edit_at(p, typed=True)
+        elif self.mode == MOVE_AREA_VERTEX:
+            if self.picked is None:
+                self.say(tr("Click the vertex of the area to move."))
+            else:
+                self._area_at(p)
         else:
             self.point(p)
 
@@ -255,6 +273,9 @@ class ToolController:
     def start_arc(self) -> None:
         if self.drawing is None:
             return
+        if self.drawing.kind in tools.AREA_KINDS:
+            self.say(tr("An area has straight sides: no arcs."))
+            return
         try:
             self.drawing.start_arc()
         except tools.EntryError as err:
@@ -264,6 +285,17 @@ class ToolController:
 
     def finish(self) -> None:
         if self.drawing is None:
+            return
+        if self.drawing.kind in tools.AREA_KINDS:
+            try:
+                args = tools.area_result(self.drawing)
+            except tools.EntryError as err:
+                self.say(tr(str(err)))
+                return
+            self.cancel(quiet=True)
+            if self.w.do("ssr_area_set", **args) is not None:
+                self.say(tr("Area added: it does not enter the mesh."))
+            self.w.refresh_tools()
             return
         try:
             args = self.drawing.result()
@@ -280,6 +312,39 @@ class ToolController:
         n = len({tuple(c["point"]) for c in got.get("cuts", ())})
         self.say(tr("Boundary added.") if not n else
                  tr("Boundary added; vertices put where it cuts others: %d") % n)
+
+    # ------------------------------------------------------------ the areas
+    def _area_at(self, p) -> None:
+        """A click of the tools of the areas: the vertex to move and where
+        it goes, or the area to delete."""
+        m = self.w.session.model
+        if m is None:
+            return
+        if self.mode == MOVE_AREA_VERTEX and self.picked is not None:
+            aid, i, _v = self.picked
+            self.picked, self.mode = None, NONE
+            area = next(a for a in m.ssr_areas if a.id == aid)
+            vs = [list(v) for v in area.vertices]
+            vs[i] = list(p)
+            self.w.do("ssr_area_set", area=aid, vertices=vs)
+            self.w.refresh_tools()
+            return
+        if self.mode == MOVE_AREA_VERTEX:
+            hit = tools.pick_area_vertex(m, p, self.tol)
+            if hit is None:
+                self.say(tr("No vertex of an area within %d pixels of the click.")
+                         % int(tools.PICK_PX))
+                return
+            self.picked = hit
+            self.say(tr("Click or type where the vertex goes."))
+            return
+        aid = tools.area_at(m, p, self.tol)
+        if aid is None:
+            self.say(tr("No area under the click."))
+            return
+        self.mode = NONE
+        self.w.do("ssr_area_delete", area=aid)
+        self.w.refresh_tools()
 
     # ------------------------------------------------------------ editing
     def _edit_at(self, p, typed: bool = False) -> None:

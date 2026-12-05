@@ -181,3 +181,58 @@ def pick_segment(m: md.Model, p: Point, tol: float):
             if got is not None and got[0] <= tol and (best is None or got[0] < best[0]):
                 best = (got[0], b.id, k, got[1])
     return None if best is None else best[1:]
+
+
+# ------------------------------------------------- the areas of the strength reduction
+#: the kinds a drawing may have for an area of the SSR (spec 009, T16), and the area's kind
+AREA_KINDS = {"ssr_search": md.SSR_SEARCH, "ssr_exclusion": md.SSR_EXCLUSION}
+
+
+def area_result(drawing: BoundaryDrawing) -> dict:
+    """The arguments of ``ssr_area_set`` for an area drawn: a closed polygon
+    of straight sides (spec 009, D12)."""
+    d = drawing.drawn
+    if d is None:
+        raise EntryError("Nothing is drawn yet.")
+    if len(d.vertices) < 3:
+        raise EntryError("An area needs three vertices.")
+    return {"kind": AREA_KINDS[drawing.kind], "vertices": [list(v) for v in d.vertices]}
+
+
+def pick_area_vertex(m: md.Model, p: Point, tol: float):
+    """(area id, index, vertex) of the vertex of an area nearest ``p``
+    within ``tol``, or None."""
+    best = None
+    for a in m.ssr_areas:
+        for i, v in enumerate(a.vertices):
+            d = math.dist(v, p)
+            if d <= tol and (best is None or d < best[0]):
+                best = (d, a.id, i, v)
+    return None if best is None else best[1:]
+
+
+def _inside(poly, p: Point) -> bool:
+    """Whether ``p`` is inside the polygon (crossing number)."""
+    inside = False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 > p[1]) != (y1 > p[1]):
+            if p[0] < x0 + (p[1] - y0) * (x1 - x0) / (y1 - y0):
+                inside = not inside
+    return inside
+
+
+def _area(poly) -> float:
+    return 0.5 * abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])))
+
+
+def area_at(m: md.Model, p: Point, tol: float):
+    """The id of the area under ``p``: on its outline within ``tol``, or
+    inside it (the smallest that has it); None."""
+    for a in m.ssr_areas:
+        vs = list(a.vertices)
+        for q, r in zip(vs, vs[1:] + vs[:1]):
+            got = _on_segment(q, r, None, p)
+            if (got is not None and got[0] <= tol) or math.dist(q, p) <= tol:
+                return a.id
+    holding = [a for a in m.ssr_areas if _inside(list(a.vertices), p)]
+    return min(holding, key=lambda a: _area(list(a.vertices))).id if holding else None

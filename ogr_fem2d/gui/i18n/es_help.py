@@ -219,4 +219,45 @@ ES = {
     "The help follows no link out of it: %s": "La ayuda no sigue enlaces fuera de ella: %s",
     # the menu entry
     "Help Topics": "Temas de ayuda",
+    # the strength reduction (spec 009, T19)
+    "The strength reduction (SSR)": "La reducción de resistencia (SSR)",
+    "The factor of safety by strength reduction (Griffiths and Lane 1999): the largest factor F "
+    "with which the strengths c / F, tan φ / F and tan ψ / F still carry the stage. Each trial "
+    "solves the stage of the SSR again, from the end of the stage before it, with the strengths "
+    "reduced; a trial that does not converge is a failure, with the calculation settings of the "
+    "model.":
+        "El factor de seguridad por reducción de resistencia (Griffiths y Lane 1999): el mayor "
+        "factor F con el que las resistencias c / F, tan φ / F y tan ψ / F todavía aguantan la "
+        "fase. Cada prueba resuelve otra vez la fase del SSR, desde el final de la fase "
+        "anterior, con las resistencias reducidas; una prueba que no converge es una rotura, con "
+        "los ajustes del cálculo del modelo.",
+    "Analysis > Strength Reduction turns it on, chooses its stage (the last by default) and how "
+    "the factor is searched: up by the step and then halving down to the tolerance, or a sweep "
+    "from the first factor to the last. Properties > Define Materials marks which materials are "
+    "reduced; an elastic material is never reduced, and Hoek-Brown cannot be.":
+        "Análisis > Reducción de resistencia la activa, elige su fase (por defecto la última) y "
+        "cómo se busca el factor: subir con el paso y luego partir en dos hasta la tolerancia, o "
+        "un barrido del primer factor al último. Propiedades > Definir materiales marca qué "
+        "materiales se reducen; un material elástico no se reduce nunca, y Hoek-Brown no se "
+        "puede reducir.",
+    "Analysis > Add Search Area draws an area: the elements wholly outside every area are "
+    "elastic in the trials, so the factor is that of the zone. An area of exclusion is the "
+    "other way round. The areas do not enter the mesh.":
+        "Análisis > Añadir área de búsqueda dibuja un área: los elementos enteros fuera de todas "
+        "las áreas son elásticos en las pruebas, así que el factor es el de esa zona. Un área de "
+        "exclusión es al revés. Las áreas no entran en la malla.",
+    "Analysis > Calculation Settings > Processors to use: the trials run at once in that many "
+    "processes; it changes no number, only the time.":
+        "Análisis > Ajustes del cálculo > Procesadores a usar: las pruebas corren a la vez en esos "
+        "procesos; no cambia ningún número, solo el tiempo.",
+    "Compute does the stages and then the SSR: the window of the calculation shows each trial "
+    "and the interval. In Interpret, the selector Trial shows the critical trial with the "
+    "maximum shear strain by default; View > Displacement Vectors and Results > Strength "
+    "Reduction Curve show its mechanism and the factor against the largest displacement of "
+    "each trial.":
+        "Calcular hace las fases y después el SSR: la ventana del cálculo enseña cada prueba y el "
+        "intervalo. En Interpretar, el selector Prueba enseña por defecto la prueba crítica con "
+        "la deformación de corte máxima; Ver > Vectores de desplazamiento y Resultados > Curva "
+        "de la reducción de resistencia enseñan su mecanismo y el factor frente al mayor "
+        "desplazamiento de cada prueba.",
 }

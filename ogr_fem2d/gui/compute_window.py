@@ -91,6 +91,10 @@ class ComputeWindow(QDialog):
         self._progress: dict[str, dict] = {}
         #: job -> how many of its iterations are in the log
         self._seen: dict[str, int] = {}
+        #: the jobs whose strength reduction began in the log, and how many of its trials are
+        #: in it (spec 009, T17)
+        self._ssr_begun: set = set()
+        self._ssr_logged: dict[str, int] = {}
         #: the job whose log is shown, and how many of its lines
         self._shown_log: tuple = (None, 0)
         #: job -> its final status, its summary text, whether its cancel killed it
@@ -306,10 +310,29 @@ class ComputeWindow(QDialog):
                       % (step, iteration, residual))
         self._seen[job] = seen
 
+    def _trials(self, job: str, prog: dict) -> None:
+        """Log the trials of the strength reduction heard since the last
+        reading (spec 009, T17): the progress carries every one (``ssr``:
+        factor, converged), so none falls out between two readings."""
+        heard = prog.get("ssr") or []
+        if prog.get("event") == calc.SSR_STARTED or heard:
+            if job not in self._ssr_begun:
+                self._ssr_begun.add(job)
+                total = int(prog.get("total") or len(self._stages.get(job, ())))
+                self._done_up_to(job, total)
+                self._say(job, tr("Strength reduction on stage %s: searching the factor...")
+                          % (prog.get("stage_name") or prog.get("stage", "")))
+        logged = self._ssr_logged.get(job, 0)
+        for k, (factor, converged) in enumerate(heard[logged:], logged + 1):
+            self._say(job, tr("    trial %d: F = %.6g converges") % (k, factor) if converged
+                      else tr("    trial %d: F = %.6g does not converge") % (k, factor))
+        self._ssr_logged[job] = max(logged, len(heard))
+
     def _heard(self, job: str, prog: dict) -> None:
         self._progress[job] = prog
         event, done = prog.get("event"), int(prog.get("done", 0))
         self._iterations(job, prog)
+        self._trials(job, prog)
         if event == calc.DONE:
             self._done_up_to(job, done, prog)
         elif event in (calc.STARTED, calc.ITERATION):
@@ -320,8 +343,10 @@ class ComputeWindow(QDialog):
         state, s = st["state"], st.get("summary") or {}
         if state == "done":
             written = int(s.get("stages", 0))
-            self._iterations(job, self._heard_in_all(job))
+            heard = self._heard_in_all(job)
+            self._iterations(job, heard)
             self._done_up_to(job, written)
+            self._trials(job, heard)
             text = self._summary_done(job, s)
         elif state == "cancelled":
             killed = self._killed.get(job)
@@ -356,8 +381,10 @@ class ComputeWindow(QDialog):
         where = s.get("results", "")
         if status == store.COMPLETE:
             if written == 1:                    # the singular, whole (a count is not pasted on)
-                return tr("Complete: the stage is solved, written in %s.") % where
-            return tr("Complete: the %d stages are solved, written in %s.") % (written, where)
+                text = tr("Complete: the stage is solved, written in %s.") % where
+            else:
+                text = tr("Complete: the %d stages are solved, written in %s.") % (written, where)
+            return text + self._ssr_summary(s)
         if status == store.INCOMPLETE:
             stopped = s.get("stopped_at")
             reason = str(s.get("reason", ""))
@@ -376,6 +403,24 @@ class ComputeWindow(QDialog):
                                                                engine) + reached
         return tr("Cancelled: the stages solved before are written, and the results say they "
                   "are cancelled.")
+
+    @staticmethod
+    def _ssr_summary(s: dict) -> str:
+        """The strength reduction of a calculation done (spec 009, T17)."""
+        why = {"found": tr("found"),
+               "upper_bound": tr("a lower bound: every trial converged up to the largest factor"),
+               "none_converged": tr("no trial converged down to the smallest factor"),
+               "trials_exhausted": tr("the trials allowed were used up")}
+        reason = s.get("ssr_reason", "")
+        if s.get("ssr_status") == store.COMPLETE:
+            if s.get("ssr_factor") is None:
+                return " " + tr("Strength reduction: no factor (%s).") % why.get(reason, reason)
+            return " " + tr("Strength reduction: F = %.4g (%s).") % (s["ssr_factor"],
+                                                                     why.get(reason, reason))
+        if reason:
+            return " " + tr("Strength reduction not done: an earlier stage did not converge, "
+                            "and its trials start from the end of the stage before theirs.")
+        return ""
 
     # ------------------------------------------------------------ showing
     def _fill_queue(self, jobs: list) -> None:
@@ -431,6 +476,9 @@ class ComputeWindow(QDialog):
         self.bar.setValue(min(done, total))
         if going and job in self._cancelling:
             self.stage_label.setText(tr("Cancelling..."))
+        elif going and prog.get("event") in (calc.SSR_STARTED, calc.SSR_TRIAL):
+            self.stage_label.setText(tr("Strength reduction: trial %d...")
+                                     % (len(prog.get("ssr") or []) + 1))
         elif going and prog.get("event") in (calc.STARTED, calc.ITERATION):
             self.stage_label.setText(tr("Stage %s of %d: solving...") % (
                 self.stage_name(job, done), total))
@@ -438,7 +486,9 @@ class ComputeWindow(QDialog):
             self.stage_label.setText(tr("Starting the calculation..."))
         else:
             self.stage_label.setText(tr(STATE_TEXT.get(self._ended[job]["state"], "")))
-        if prog.get("event") == calc.DONE and prog.get("solved"):
+        if going and prog.get("event") == calc.SSR_TRIAL:
+            self.step_label.setText(self.trial_text(prog))
+        elif prog.get("event") == calc.DONE and prog.get("solved"):
             self.step_label.setText(tr("Stage %s: %d steps, last iteration %d.") % (
                 self.stage_name(job, done - 1), prog.get("step", 0), prog.get("iteration", 0)))
         elif going and prog.get("event") == calc.ITERATION:
@@ -447,6 +497,16 @@ class ComputeWindow(QDialog):
             self.step_label.setText("")
         self._show_log(job)
         self.summary.setText(self._summary.get(job, ""))
+
+    @staticmethod
+    def trial_text(prog: dict) -> str:
+        """The last trial heard of the strength reduction, and the interval
+        the trials so far bracket (spec 009, T17)."""
+        said = (tr("Last trial: F = %.6g converges.") if prog.get("converged")
+                else tr("Last trial: F = %.6g does not converge.")) % prog.get("factor", 0.0)
+        lo, hi = prog.get("lower"), prog.get("upper")
+        return said + " " + tr("Interval: [%s, %s].") % (
+            "-" if lo is None else "%.6g" % lo, "-" if hi is None else "%.6g" % hi)
 
     @staticmethod
     def iteration_text(prog: dict) -> str:

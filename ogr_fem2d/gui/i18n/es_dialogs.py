@@ -679,4 +679,72 @@ ES = {
     "Imperial, stress as tons/ft²": "Imperial, tensiones en toneladas cortas/ft²",
     "Imperial, stress as ksf": "Imperial, tensiones en ksf",
     "Imperial, stress as psf": "Imperial, tensiones en psf",
+    # the strength reduction in the calculation's window (spec 009, T17)
+    "Last trial: F = %.6g converges.": "Última prueba: F = %.6g converge.",
+    "Last trial: F = %.6g does not converge.": "Última prueba: F = %.6g no converge.",
+    "Interval: [%s, %s].": "Intervalo: [%s, %s].",
+    "Strength reduction: F = %.4g (%s).": "Reducción de resistencia: F = %.4g (%s).",
+    "found": "encontrado",
+    "a lower bound: every trial converged up to the largest factor":
+        "una cota inferior: todas las pruebas convergieron hasta el factor máximo",
+    "no trial converged down to the smallest factor":
+        "ninguna prueba convergió hasta el factor mínimo",
+    "the trials allowed were used up": "se agotaron las pruebas permitidas",
+    "Strength reduction not done: an earlier stage did not converge, and its trials start from "
+    "the end of the stage before theirs.":
+        "Reducción de resistencia sin hacer: una fase anterior no convergió, y sus pruebas parten "
+        "del final de la fase anterior a la suya.",
+    "Strength reduction on stage %s: searching the factor...":
+        "Reducción de resistencia en la fase %s: buscando el factor...",
+    "    trial %d: F = %.6g converges": "    prueba %d: F = %.6g converge",
+    "    trial %d: F = %.6g does not converge": "    prueba %d: F = %.6g no converge",
+    "Strength reduction: no factor (%s).": "Reducción de resistencia: sin factor (%s).",
+    "Strength reduction: trial %d...": "Reducción de resistencia: prueba %d...",
+    # the strength reduction (spec 009, T15)
+    "Strength Reduction...": "Reducción de resistencia...",
+    "Strength Reduction": "Reducción de resistencia",
+    "The factor of safety by strength reduction: the largest factor F that the strengths c / F, "
+    "tan φ / F and tan ψ / F still carry, where a trial that does not converge is a failure.":
+        "El factor de seguridad por reducción de resistencia: el mayor factor F que todavía "
+        "aguantan las resistencias c / F, tan φ / F y tan ψ / F, donde una prueba que no converge "
+        "es una rotura.",
+    "Do the strength reduction when computing": "Hacer la reducción de resistencia al calcular",
+    "The last stage (%s)": "La última fase (%s)",
+    "Every trial solves this stage again, with the strengths reduced, from the end of the stage "
+    "before it.":
+        "Cada prueba resuelve otra vez esta fase, con las resistencias reducidas, desde el final "
+        "de la fase anterior.",
+    "How the factor is searched": "Cómo se busca el factor",
+    "Search: up by the step, then halving": "Búsqueda: subir con el paso y luego partir en dos",
+    "Sweep: every factor from the first to the last":
+        "Barrido: todos los factores del primero al último",
+    "First factor": "Primer factor",
+    "Step": "Paso",
+    "Tolerance of the factor": "Tolerancia del factor",
+    "Last factor of the sweep": "Último factor del barrido",
+    "Smallest factor": "Factor mínimo",
+    "Largest factor": "Factor máximo",
+    "Trials allowed": "Pruebas permitidas",
+    "Materials reduced: %d of %d plastic (Properties > Define Materials). Areas: %d.":
+        "Materiales reducidos: %d de %d plásticos (Propiedades > Definir materiales). Áreas: %d.",
+    "Defaults of the program: first factor %g, step %g, tolerance %g, factors from %g to %g, "
+    "%d trials.":
+        "Valores por defecto del programa: primer factor %g, paso %g, tolerancia %g, factores de "
+        "%g a %g, %d pruebas.",
+    "Only the search halves the interval.": "Solo la búsqueda parte el intervalo en dos.",
+    "Only the sweep has a last factor.": "Solo el barrido tiene un último factor.",
+    "Processors": "Procesadores",
+    "Processors to use": "Procesadores a usar",
+    "On this computer: %d of %d": "En este equipo: %d de %d",
+    "The trials of the strength reduction run at once in that many processes. It changes no "
+    "number, only the time.":
+        "Las pruebas de la reducción de resistencia corren a la vez en esos procesos. No cambia "
+        "ningún número, solo el tiempo.",
+    "Apply the strength reduction (SSR)": "Aplicar la reducción de resistencia (SSR)",
+    "An elastic material has no strength to reduce.":
+        "Un material elástico no tiene resistencia que reducir.",
+    "Hoek-Brown is not reduced (Benz et al. 2008 is not read yet): leave it unmarked; the "
+    "calculation refuses it marked.":
+        "Hoek-Brown no se reduce (Benz et al. 2008 aún no se ha leído): déjalo sin marcar; el "
+        "cálculo lo rechaza marcado.",
 }

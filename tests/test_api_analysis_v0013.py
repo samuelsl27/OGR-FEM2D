@@ -153,9 +153,13 @@ class TestTheTargetInProcess:
             ctx = self._Ctx(_three(), path)
             payload, summary = worker.run_calculation(ctx)
             assert summary["status"] == store.COMPLETE
-            # the job's result: its summary and the iterations heard (spec 007, T13)
+            # the job's result: its summary, the iterations heard (spec 007, T13) and the trials
+            # of the strength reduction heard (spec 009, T17; none here: the model has no SSR)
             assert {k: payload[k] for k in summary} == summary
-            assert set(payload) - set(summary) == {"seen", "recent"} and payload["seen"] == 2
+            assert set(payload) - set(summary) == {"seen", "recent", "ssr"}
+            assert payload["seen"] == 2 and payload["ssr"] == []
+            assert (summary["ssr_status"], summary["ssr_factor"], summary["ssr_reason"]) == (
+                "", None, "")
             assert ctx.heard == [(0, 3, calc.STARTED), (1, 3, calc.DONE), (1, 3, calc.STARTED),
                                  (2, 3, calc.DONE), (2, 3, calc.STARTED), (3, 3, calc.DONE),
                                  (3, 3, calc.FINISHED)]

@@ -115,6 +115,7 @@ def _start() -> str:
                   f"<a href='page:mesh'>{tr('Meshing')}</a>",
                   f"<a href='page:compute'>{tr('Calculating')}</a>",
                   f"<a href='page:interpret'>{tr('Interpreting the results')}</a>",
+                  f"<a href='page:ssr'>{tr('The strength reduction (SSR)')}</a>",
                   f"<a href='page:conventions'>{tr('Units, signs and what decided a result')}</a>",
                   f"<a href='page:bridge'>{tr('The agent bridge')}</a>",
                   f"<a href='page:cases'>{tr('The validation cases')}</a>"))
@@ -210,6 +211,31 @@ def _interpret() -> str:
                     "and the results, and saves them as HTML or text.")))
 
 
+def _ssr() -> str:
+    return (f"<h1>{tr('The strength reduction (SSR)')}</h1>"
+            + _p(tr("The factor of safety by strength reduction (Griffiths and Lane 1999): the "
+                    "largest factor F with which the strengths c / F, tan φ / F and tan ψ / F "
+                    "still carry the stage. Each trial solves the stage of the SSR again, from "
+                    "the end of the stage before it, with the strengths reduced; a trial that "
+                    "does not converge is a failure, with the calculation settings of the "
+                    "model."),
+                 tr("Analysis > Strength Reduction turns it on, chooses its stage (the last by "
+                    "default) and how the factor is searched: up by the step and then halving "
+                    "down to the tolerance, or a sweep from the first factor to the last. "
+                    "Properties > Define Materials marks which materials are reduced; an "
+                    "elastic material is never reduced, and Hoek-Brown cannot be."),
+                 tr("Analysis > Add Search Area draws an area: the elements wholly outside every "
+                    "area are elastic in the trials, so the factor is that of the zone. An area "
+                    "of exclusion is the other way round. The areas do not enter the mesh."),
+                 tr("Analysis > Calculation Settings > Processors to use: the trials run at once "
+                    "in that many processes; it changes no number, only the time."),
+                 tr("Compute does the stages and then the SSR: the window of the calculation "
+                    "shows each trial and the interval. In Interpret, the selector Trial shows "
+                    "the critical trial with the maximum shear strain by default; View > "
+                    "Displacement Vectors and Results > Strength Reduction Curve show its "
+                    "mechanism and the factor against the largest displacement of each trial.")))
+
+
 def _conventions() -> str:
     return (f"<h1>{tr('Units, signs and what decided a result')}</h1>"
             + _ul(tr("Units: kept in m, kN and kPa; shown in the units of Project Settings."),
@@ -261,6 +287,7 @@ def _cases() -> str:
 PAGES = (("start", NAME, _start), ("model", "Drawing the model", _model),
          ("mesh", "Meshing", _mesh), ("compute", "Calculating", _compute),
          ("interpret", "Interpreting the results", _interpret),
+         ("ssr", "The strength reduction (SSR)", _ssr),
          ("conventions", "Units, signs and what decided a result", _conventions),
          ("bridge", "The agent bridge", _bridge), ("cases", "The validation cases", _cases))
 

@@ -27,11 +27,20 @@ model whose materials are all elastic none does, and every stage is solved
 in one step whatever the steps say. The dialog says so, and the results
 carry what the engine was given (rule 12).
 
+**Processors to use** (spec 009, D18): the share of the computer's logical
+processors the trials of the strength reduction may use, 50 % by default,
+with how many that is on this computer by the core's rule
+(``ogr_core.processes.workers_for_share``). It changes no number, and the
+dialog says so.
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+import os
 from typing import Callable, Optional
+
+from ogr_core.processes import workers_for_share
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QGridLayout,
@@ -122,6 +131,20 @@ class SolverSettingsDialog(QDialog):
                                 "times at most in the whole stage.")), 5, 1)
         lay.addWidget(box)
 
+        # ---- the processors (spec 009, D18)
+        box = QGroupBox(tr("Processors"))
+        pf = QFormLayout(box)
+        self.cpu_percent = QSpinBox()
+        self.cpu_percent.setRange(1, 100)
+        self.cpu_percent.setSuffix(" %")
+        pf.addRow(tr("Processors to use"), self.cpu_percent)
+        self.cpu_count = QLabel("")
+        pf.addRow("", self.cpu_count)
+        pf.addRow("", _note(tr("The trials of the strength reduction run at once in that many "
+                               "processes. It changes no number, only the time.")))
+        self.cpu_percent.valueChanged.connect(self._show_cpus)
+        lay.addWidget(box)
+
         self.elastic_note = _note(tr("In a model whose materials are all elastic, every stage is "
                                      "solved in one step and none of these settings changes the "
                                      "result."))
@@ -174,12 +197,21 @@ class SolverSettingsDialog(QDialog):
         for box, value in zip(boxes, s.automatic or (0.0,) * 4):
             box.setValue(value)
         self.max_cuts.setValue(s.max_cuts)
+        self.cpu_percent.setValue(s.cpu_percent)
+        self._show_cpus()
         {"equal": self.by_steps, "factors": self.by_factors,
          "automatic": self.by_automatic}[s.mode].setChecked(True)
         #: what was written, to give back untouched what the user did not touch
         self._written = (s, self.tolerance.text(), self.factors.text(),
                          tuple(box.value() for box in boxes))
         self._show_mode()
+
+    def _show_cpus(self) -> None:
+        """How many processes the share is on this computer (the core's
+        rule)."""
+        total = os.cpu_count() or 1
+        self.cpu_count.setText(tr("On this computer: %d of %d")
+                               % (workers_for_share(self.cpu_percent.value(), total), total))
 
     def _show_mode(self) -> None:
         self.steps.setEnabled(self.by_steps.isChecked())
@@ -227,13 +259,15 @@ class SolverSettingsDialog(QDialog):
                 automatic = values
         return md.SolverSettings(tolerance, self.max_iterations.value(), self.max_cuts.value(),
                                  self.steps.value() if mode == "equal" else was.steps,
-                                 factors, automatic, self.line_search.isChecked())
+                                 factors, automatic, self.line_search.isChecked(),
+                                 self.cpu_percent.value())
 
     def changes(self) -> dict:
         """The arguments of ``analysis_configure`` that the user changed."""
         was, now = self.model.solver, self.settings()
         out = {k: getattr(now, k) for k in ("tolerance", "max_iterations", "max_cuts",
-                                            "line_search") if getattr(now, k) != getattr(was, k)}
+                                            "line_search", "cpu_percent")
+               if getattr(now, k) != getattr(was, k)}
         if (now.mode, now.steps, now.factors, now.automatic) != (was.mode, was.steps, was.factors,
                                                                 was.automatic):
             if now.mode == "factors":

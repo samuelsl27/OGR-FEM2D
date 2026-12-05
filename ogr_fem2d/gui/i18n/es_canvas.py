@@ -64,4 +64,27 @@ ES = {
     "Nothing is drawn yet.": "Todavía no hay nada dibujado.",
     "A closed boundary needs three vertices, an open one two.":
         "Un contorno cerrado necesita tres vértices; uno abierto, dos.",
+    # the areas of the strength reduction (spec 009, T16)
+    "Add Search Area": "Añadir área de búsqueda",
+    "Add Exclusion Area": "Añadir área de exclusión",
+    "Move Area Vertex": "Mover vértice de un área",
+    "Delete Area": "Borrar área",
+    "An area has straight sides: no arcs.": "Un área tiene lados rectos: sin arcos.",
+    "An area needs three vertices.": "Un área necesita tres vértices.",
+    "No area under the click.": "No hay ningún área bajo el clic.",
+    "Click the vertex of the area to move.": "Haz clic en el vértice del área que se mueve.",
+    "Area added: it does not enter the mesh.": "Área añadida: no entra en la malla.",
+    "Click the area to delete.": "Haz clic en el área que se borra.",
+    "No vertex of an area within %d pixels of the click.":
+        "No hay ningún vértice de un área a menos de %d píxeles del clic.",
+    "Area of search %s: the elements wholly outside every area are elastic in the trials":
+        "Área de búsqueda %s: los elementos enteros fuera de todas las áreas son elásticos en "
+        "las pruebas",
+    "Area of exclusion %s: the elements wholly inside it are elastic in the trials":
+        "Área de exclusión %s: los elementos enteros dentro de ella son elásticos en las pruebas",
+    "The areas of a model are of one kind: delete the others first (Analysis > Delete Area).":
+        "Las áreas de un modelo son de una sola clase: borra antes las otras (Análisis > Borrar "
+        "área).",
+    "There are no areas: Analysis > Add Search Area.":
+        "No hay áreas: Análisis > Añadir área de búsqueda.",
 }

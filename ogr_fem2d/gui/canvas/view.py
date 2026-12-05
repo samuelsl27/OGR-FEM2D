@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (QGraphicsItem, QGraphicsLineItem, QGraphicsPathIt
                                QGraphicsScene, QGraphicsView)
 
 from ogr_core.numbers import nice_step
+from ogr_ui.i18n import tr
 from ogr_ui.themes import current_theme, theme_color
 
 from ...model import model as md
@@ -58,6 +59,8 @@ MARK_PX = 7.0
 DISCRETIZATION_PEN = ("#1f78b4", "#7fb8e6")
 #: the field stress's block, surface and strata (light, dark)
 FIELD_PEN = ("#6a3d9a", "#c3a5e6")
+#: the areas of the strength reduction (spec 009, D12; light, dark): of search, of exclusion
+SSR_AREA_PENS = {md.SSR_SEARCH: ("#00838f", "#4dd0e1"), md.SSR_EXCLUSION: ("#ad1457", "#f48fb1")}
 REGION_ALPHA = 0.55
 ZOOM_STEP = 1.15
 #: what the canvas shows of a model with nothing drawn yet, in metres
@@ -200,6 +203,7 @@ class ModelView(QGraphicsView):
         self.field_item = None
         self.discretization_item = None
         self.condition_items, self.load_items = [], []
+        self.ssr_area_items = {}
         m = self.model
         if m is None:
             return
@@ -241,6 +245,30 @@ class ModelView(QGraphicsView):
         self._draw_field()
         self._draw_conditions()
         self._draw_loads()
+        self._draw_ssr_areas()
+
+    def _draw_ssr_areas(self) -> None:
+        """The areas of the strength reduction (spec 009, D12): a dashed
+        outline in the colour of its kind, a light hatch inside, and its kind
+        written at its first vertex. They are not boundaries: they do not
+        enter the mesh."""
+        for a in self.model.ssr_areas:
+            colours = SSR_AREA_PENS.get(a.kind, SSR_AREA_PENS[md.SSR_SEARCH])
+            pen = self._pen(colours, 1.5)
+            pen.setStyle(Qt.PenStyle.DashDotLine)
+            item = QGraphicsPathItem(_path(a.vertices, True))
+            item.setPen(pen)
+            c = QColor(pen.color())
+            item.setBrush(QBrush(c, Qt.BrushStyle.BDiagPattern if a.kind == md.SSR_SEARCH
+                                 else Qt.BrushStyle.DiagCrossPattern))
+            item.setData(0, ("ssr_area", a.id, a.kind))
+            item.setToolTip(tr("Area of search %s: the elements wholly outside every area are "
+                               "elastic in the trials") % a.id if a.kind == md.SSR_SEARCH else
+                            tr("Area of exclusion %s: the elements wholly inside it are elastic "
+                               "in the trials") % a.id)
+            item.setZValue(3)
+            self.scene().addItem(item)
+            self.ssr_area_items[a.id] = item
 
     def _pen(self, colours, width: float = 1.5) -> QPen:
         pen = QPen(QColor(colours[1] if current_theme() == "dark" else colours[0]), width)
