@@ -6,14 +6,14 @@
 | Fuente científica | Cox, A. D., Eason, G. y Hopkins, H. G. (1961), *Phil. Trans. R. Soc. Lond. A* 254, 1–45, a través de de Souza Neto, Perić y Owen (2008), §8.4.4, ecs. (8.152)–(8.153), págs. 350–351 (la del caso 010) |
 | Tipo de referencia | analítica |
 | Tipo de análisis | axisimetría; Mohr-Coulomb asociado con φ = ψ = 20°; asiento impuesto por fases en totales |
-| Modelo | `modelo.ogrfem2d` (spec 004), cuando su estudio fije la malla |
+| Modelo | `modelo.ogrfem2d` (spec 004) |
 
 El caso 010 con la **malla general** de la spec 003 y **por el modelo** (spec 008, T21; spec 004, D4).
 El caso 010 no cambia (regla 9).
 
-> **Estado (2026-12-05): escrito antes de la primera medida, con la malla a `null`.** La tolerancia, las
-> comparaciones, el dominio, los asientos y el estudio de malla están en `esperado.json`; la malla la
-> fija ese estudio sin cambiar los criterios.
+> **Estado (2026-12-05): la malla, fijada por su estudio (h = 0.125 m, 11488 elementos); el caso, dentro
+> de su tolerancia: P_lim a +1.287 %.** La tolerancia y el estudio se escribieron antes de medir (commit
+> `b5656a6`) y no han cambiado.
 
 ## Geometría, material y condiciones
 
@@ -59,3 +59,25 @@ caso 010 es la de h0 = 0.125 m).
 **Estudio**, escrito antes de la primera medida: la familia h = 0.5, 0.25 y 0.125 m. El error de P_lim
 tiene que bajar al refinar; la malla del caso es la primera que cumple la tolerancia y la meseta. Si
 ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia.
+
+## Lo que dio el estudio (2026-12-05)
+
+| h (m) | Elementos | P_lim (error) | Meseta | Llega a 64 δ |
+|---|---|---|---|---|
+| 0.5 | 811 | +7.377 % | 0.065 % | sí |
+| 0.25 | 2940 | +3.247 % | 0.032 % | sí |
+| **0.125** | **11488** | **+1.287 %** | 0.012 % | sí |
+
+**La malla del caso es la de h = 0.125 m**, la primera que cumple el 3 % y la meseta; la de 0.25 se
+queda fuera por un cuarto de punto. El error baja al refinar, y las tres mallas llegan a la última
+fase. Es el mismo tamaño que pidió el caso 010 (h0 = 0.125 m, +2.07 %).
+
+La malla general da menos error que la estructurada del caso 010 con el mismo tamaño (+4.7 % con
+h0 = 0.25 m y +2.07 % con 0.125).
+
+## Dónde se corre
+
+**En el banco** (`validacion/banco.py`), por su `modelo.ogrfem2d`: lo abre, lo traduce a la entrada del
+motor y lo resuelve, cincuenta minutos. En la suite queda lo barato (`tests/test_cases_013_015_v0025.py`): que el
+modelo es el caso, que el archivo es el que escribe el programa y el que sale de construirlo otra vez,
+y que en una malla gruesa Rust da lo de la referencia y el banco dice que no cumple.

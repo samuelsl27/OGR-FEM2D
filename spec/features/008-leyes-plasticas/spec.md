@@ -7,6 +7,10 @@
 > **v0.0.18** (parte A, el contrato y el Mohr-Coulomb completo en el motor), **v0.0.19** (parte B,
 > Drucker-Prager y Hoek-Brown generalizado) y **v0.0.20** (parte C, el modelo, los resultados y la
 > interfaz).
+>
+> **Tareas terminadas el 2026-12-05 (v0.0.18 a v0.0.25)**, con los criterios de finalización
+> marcados; a la espera de que la propietaria la cierre. Lo que salió distinto de lo previsto, en
+> `plan_de_desarrollo.md` («Spec 008») y en los changelog de esas versiones.
 
 ## La revisión (2026-12-03)
 

@@ -4,6 +4,8 @@
   "fuente": "Prandtl (1921), a traves de Davis y Selvadurai (2002), Plasticity and Geomechanics, ecs. (5.32)-(5.35), pags. 134-135, y pag. 177; el montaje, de Souza Neto, Peric y Owen (2008), §8.4.3, ecs. (8.148)-(8.151), pags. 347-350 (la del caso 009)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.02,
+  "se_corre_en": "banco",
+  "por_que_en_el_banco": "con su malla tarda ocho minutos (dieciseis fases plasticas): no va en la suite; se mide con validacion/banco.py, por su modelo.ogrfem2d",
   "valor_esperado": {
     "magnitud": "P_lim",
     "expresion": "N_c c, N_c = (N_q - 1) cot phi, N_q = N exp(pi tan phi), N = (1 + sin phi)/(1 - sin phi)",
@@ -77,13 +79,13 @@
       "tipo": "graduada",
       "elemento": "T6",
       "B": 1.4142135623730951,
-      "h": null,
+      "h": 0.25,
       "ventanas": "tres, anidadas, desde el eje y la superficie: 0 <= x <= 1.5 b y 0 <= z <= 0.5 b con cota h; 0 <= x <= 3 b y 0 <= z <= 1.5 b con cota 2 h; 0 <= x <= 6 b y 0 <= z <= 3 b con cota 4 h",
       "cota_maxima": "8 h",
       "divisiones_zapata": "ceil(b / h): el tramo de la zapata, en piezas de h",
       "nudos_contorno": 4,
       "por_que": "es el reparto de tamanos de la malla del caso hermano (celdas de h0 bajo la zapata que crecen con la distancia d a su borde, h0 + 0.107 d con h0 = 0.25 m), dicho con las ventanas del mallador general: cota h hasta 1.5 m del borde, 2 h hasta 6 m (4.5 m de profundidad), 4 h hasta 15 m (9 m de profundidad) y 8 h despues. Con h = h0, igual de fina o mas que aquella donde esta el mecanismo; solo es mas gruesa lejos y en profundidad, de 9 a 16 m. La primera ventana cubre la zapata y la cuna de debajo (el mecanismo de Hill de media zapata: profundidad b / 2). Medido antes de escribir esto, solo la geometria: 811, 2940 y 11488 elementos con h = 0.5, 0.25 y 0.125 m (el caso hermano, 532, 1924 y 7696)",
-      "estudio": null
+      "estudio": "la familia h = 0.5, 0.25 y 0.125 m (811, 2940 y 11488 elementos), 2026-12-05: con 0.5, P_lim a +2.279 % (no cumple) y meseta 0.002 %; con 0.25, +1.182 % y meseta 0.000 %, todas las fases; con 0.125, P(4 delta) = 1.004222 P_lim y no converge en 6 delta (NotConvergedError a 0.75 de la fase), como la malla de 0.125 del caso 009. Donde convergen el error baja: P(4 delta) = 1.022322, 1.011726 y 1.004222 P_lim. La de 0.25 es la primera que cumple el 2 % y la meseta: es la del caso"
     },
     "fase": {
       "tolerancia": 1e-10,
@@ -100,5 +102,5 @@
       "criterio": "el error de P_lim frente a N_c c tiene que bajar al refinar; la malla del caso es la primera que cumple el 2 % y la meseta. Si ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia. Una malla que no llega al colapso (no converge) se anota con lo que dio hasta donde llego, como en el caso hermano"
     }
   },
-  "notas": "El caso 009 (variante mohr_coulomb, asociado) con la malla general de la spec 003 y por el modelo (spec 008, T21; spec 004, D4). Escrito antes de la primera medida (2026-12-05), con la malla a null: la fija su estudio sin cambiar los criterios. Tolerancia, dominio, material, asientos y ajustes del caso 009. Drucker-Prager no se repite aqui: es del caso 009."
+  "notas": "El caso 009 (variante mohr_coulomb, asociado) con la malla general de la spec 003 y por el modelo (spec 008, T21; spec 004, D4). Escrito antes de la primera medida (2026-12-05), con la malla a null; la fijo su estudio el mismo dia, sin cambiar los criterios. Tolerancia, dominio, material, asientos y ajustes del caso 009. Drucker-Prager no se repite aqui: es del caso 009. Lo que dio el estudio esta en modelo.malla.estudio y en caso.md."
 }

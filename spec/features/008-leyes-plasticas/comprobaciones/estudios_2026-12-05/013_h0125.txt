@@ -1,0 +1,11 @@
+013-prandtl-zapata-tresca-malla-general, h = 0.125 m: 11488 elementos, 23269 nudos, 83 nudos bajo la zapata (2.4 s)
+      0.25 delta  P/P_lim = 0.247314  (142 s, 0 particiones)
+      0.50 delta  P/P_lim = 0.482295  (319 s, 0 particiones)
+      0.75 delta  P/P_lim = 0.643334  (501 s, 0 particiones)
+      1.00 delta  P/P_lim = 0.721029  (675 s, 0 particiones)
+      1.50 delta  P/P_lim = 0.819780  (857 s, 0 particiones)
+      2.00 delta  P/P_lim = 0.885095  (1027 s, 0 particiones)
+      3.00 delta  P/P_lim = 0.968103  (1231 s, 0 particiones)
+      4.00 delta  P/P_lim = 1.004453  (1466 s, 0 particiones)
+  no converge en 6 delta: llega a 0.3500 de la fase (LineSearchError)
+exit 0

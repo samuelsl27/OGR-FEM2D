@@ -4,6 +4,8 @@
   "fuente": "Prandtl (1921), ZAMM 1(1), 15-20, y Hill (1950), The Mathematical Theory of Plasticity, a traves de de Souza Neto, Peric y Owen (2008), Computational Methods for Plasticity, §7.5.4, ec. (7.178), pags. 252-255, y §8.4.3, pags. 346-349 (la del caso 008)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.02,
+  "se_corre_en": "banco",
+  "por_que_en_el_banco": "con su malla tarda un minuto (catorce fases plasticas): no va en la suite; se mide con validacion/banco.py, por su modelo.ogrfem2d",
   "valor_esperado": {
     "magnitud": "P_lim",
     "expresion": "(2 + pi) c",
@@ -74,13 +76,13 @@
       "tipo": "graduada",
       "elemento": "T6",
       "B": 1.4142135623730951,
-      "h": null,
+      "h": 0.5,
       "ventanas": "tres, anidadas, desde el eje y la superficie: 0 <= x <= 1.5 b y 0 <= z <= 0.5 b con cota h; 0 <= x <= 3 b y 0 <= z <= 1.5 b con cota 2 h; 0 <= x <= 6 b y 0 <= z <= 3 b con cota 4 h",
       "cota_maxima": "8 h",
       "divisiones_zapata": "ceil(b / h): el tramo de la zapata, en piezas de h",
       "nudos_contorno": 4,
       "por_que": "es el reparto de tamanos de la malla del caso hermano (celdas de h0 bajo la zapata que crecen con la distancia d a su borde, h0 + 0.107 d con h0 = 0.25 m), dicho con las ventanas del mallador general: cota h hasta 1.5 m del borde, 2 h hasta 6 m (4.5 m de profundidad), 4 h hasta 15 m (9 m de profundidad) y 8 h despues. Con h = h0, igual de fina o mas que aquella donde esta el mecanismo; solo es mas gruesa lejos y en profundidad, de 9 a 16 m. La primera ventana cubre la zapata y la cuna de debajo (el mecanismo de Hill de media zapata: profundidad b / 2). Medido antes de escribir esto, solo la geometria: 811, 2940 y 11488 elementos con h = 0.5, 0.25 y 0.125 m (el caso hermano, 532, 1924 y 7696)",
-      "estudio": null
+      "estudio": "la familia h = 0.5, 0.25 y 0.125 m (811, 2940 y 11488 elementos), 2026-12-05: con 0.5, P_lim a +1.884 % y meseta 0.002 %, todas las fases; con 0.25 la curva llega a su meseta (P = 1.010941 P_lim en 16 delta) y no converge en 24 delta (NotConvergedError a 0.40 de la fase); con 0.125, P(4 delta) = 1.004453 P_lim y no converge en 6 delta (LineSearchError a 0.35 de la fase), como la malla de 0.125 del caso 008. Donde convergen el error baja: P(4 delta) = 1.018075, 1.010542 y 1.004453 P_lim. La de 0.5 es la primera que cumple el 2 % y la meseta, y la unica que llega a la ultima fase: es la del caso. Cumple con poco margen (0.12 de 2 puntos); las mas finas no se pueden medir en la ultima fase por la robustez del solver en la meseta (hallazgo conocido, spec 011)"
     },
     "fase": {
       "tolerancia": 1e-10,
@@ -97,5 +99,5 @@
       "criterio": "el error de P_lim frente a (2 + pi) c tiene que bajar al refinar; la malla del caso es la primera que cumple el 2 % y la meseta. Si ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia. Una malla que no llega al colapso (no converge) se anota con lo que dio hasta donde llego, como en el caso hermano"
     }
   },
-  "notas": "El caso 008 (variante a, la zapata rigida y lisa) con la malla general de la spec 003 y por el modelo (spec 008, T21; spec 004, D4: cambiar la malla de un caso es cambiar el caso). Escrito antes de la primera medida (2026-12-05), con la malla a null: la fija su estudio sin cambiar los criterios. Tolerancia, dominio, material, asientos y ajustes del caso 008."
+  "notas": "El caso 008 (variante a, la zapata rigida y lisa) con la malla general de la spec 003 y por el modelo (spec 008, T21; spec 004, D4: cambiar la malla de un caso es cambiar el caso). Escrito antes de la primera medida (2026-12-05), con la malla a null; la fijo su estudio el mismo dia, sin cambiar los criterios. Tolerancia, dominio, material, asientos y ajustes del caso 008. Lo que dio el estudio esta en modelo.malla.estudio y en caso.md."
 }

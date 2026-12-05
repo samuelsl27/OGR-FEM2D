@@ -1,0 +1,64 @@
+banco, casos 013 a 015 por su modelo.ogrfem2d, motor de la v0.0.22 (4e1ae05), 2026-12-05
+013-prandtl-zapata-tresca-malla-general
+  por el modelo
+      0.25 delta  P/P_lim = 0.248280  (3 s, 0 particiones)
+      0.50 delta  P/P_lim = 0.485163  (6 s, 0 particiones)
+      0.75 delta  P/P_lim = 0.650832  (10 s, 0 particiones)
+      1.00 delta  P/P_lim = 0.729374  (13 s, 0 particiones)
+      1.50 delta  P/P_lim = 0.829263  (16 s, 0 particiones)
+      2.00 delta  P/P_lim = 0.895546  (19 s, 0 particiones)
+      3.00 delta  P/P_lim = 0.979960  (23 s, 0 particiones)
+      4.00 delta  P/P_lim = 1.018075  (26 s, 0 particiones)
+      6.00 delta  P/P_lim = 1.018601  (30 s, 0 particiones)
+      8.00 delta  P/P_lim = 1.018676  (35 s, 0 particiones)
+     12.00 delta  P/P_lim = 1.018742  (40 s, 0 particiones)
+     16.00 delta  P/P_lim = 1.018777  (45 s, 0 particiones)
+     24.00 delta  P/P_lim = 1.018815  (52 s, 0 particiones)
+     32.00 delta  P/P_lim = 1.018836  (58 s, 0 particiones)
+  CUMPLE  modelo: P_lim: error +1.884 % (tolerancia 2 %)
+  CUMPLE  modelo: meseta: 0.002 % (hasta 0.5 %)
+  58 s
+014-prandtl-zapata-c-phi-malla-general
+  por el modelo
+      0.25 delta  P/P_lim = 0.247065  (13 s, 0 particiones)
+      0.50 delta  P/P_lim = 0.461240  (30 s, 0 particiones)
+      0.75 delta  P/P_lim = 0.614084  (49 s, 0 particiones)
+      1.00 delta  P/P_lim = 0.739695  (67 s, 0 particiones)
+      1.50 delta  P/P_lim = 0.932115  (87 s, 0 particiones)
+      2.00 delta  P/P_lim = 1.011496  (111 s, 0 particiones)
+      3.00 delta  P/P_lim = 1.011698  (145 s, 0 particiones)
+      4.00 delta  P/P_lim = 1.011726  (181 s, 0 particiones)
+      6.00 delta  P/P_lim = 1.011751  (218 s, 0 particiones)
+      8.00 delta  P/P_lim = 1.011764  (253 s, 0 particiones)
+     12.00 delta  P/P_lim = 1.011781  (284 s, 0 particiones)
+     16.00 delta  P/P_lim = 1.011790  (313 s, 0 particiones)
+     24.00 delta  P/P_lim = 1.011802  (343 s, 0 particiones)
+     32.00 delta  P/P_lim = 1.011810  (373 s, 0 particiones)
+     48.00 delta  P/P_lim = 1.011818  (420 s, 3 particiones)
+     64.00 delta  P/P_lim = 1.011823  (466 s, 0 particiones)
+  CUMPLE  modelo: P_lim: error +1.182 % (tolerancia 2 %)
+  CUMPLE  modelo: meseta: 0.000 % (hasta 0.5 %)
+  466 s
+015-zapata-circular-malla-general
+  por el modelo
+      0.25 delta  P/P_lim = 0.241877  (88 s, 0 particiones)
+      0.50 delta  P/P_lim = 0.439494  (204 s, 0 particiones)
+      0.75 delta  P/P_lim = 0.591681  (325 s, 0 particiones)
+      1.00 delta  P/P_lim = 0.711453  (465 s, 0 particiones)
+      1.50 delta  P/P_lim = 0.888893  (616 s, 0 particiones)
+      2.00 delta  P/P_lim = 0.992793  (782 s, 0 particiones)
+      3.00 delta  P/P_lim = 1.011561  (991 s, 0 particiones)
+      4.00 delta  P/P_lim = 1.011802  (1202 s, 0 particiones)
+      6.00 delta  P/P_lim = 1.012001  (1400 s, 0 particiones)
+      8.00 delta  P/P_lim = 1.012113  (1596 s, 0 particiones)
+     12.00 delta  P/P_lim = 1.012249  (1804 s, 0 particiones)
+     16.00 delta  P/P_lim = 1.012342  (2006 s, 0 particiones)
+     24.00 delta  P/P_lim = 1.012482  (2251 s, 0 particiones)
+     32.00 delta  P/P_lim = 1.012588  (2506 s, 0 particiones)
+     48.00 delta  P/P_lim = 1.012748  (2814 s, 0 particiones)
+     64.00 delta  P/P_lim = 1.012871  (3099 s, 0 particiones)
+  CUMPLE  modelo: P_lim: error +1.287 % (tolerancia 3 %)
+  CUMPLE  modelo: meseta: 0.012 % (hasta 0.5 %)
+  3099 s
+banco: 3 de 3 casos cumplen
+exit 0

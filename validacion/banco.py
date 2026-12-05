@@ -31,7 +31,7 @@ import json
 import math
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +39,7 @@ CASES = ROOT / "validacion" / "casos"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
+import _cases_model as cm                                           # noqa: E402
 import _footing as ft                                               # noqa: E402
 from ogr_fem2d.engine import analysis                               # noqa: E402
 from ogr_fem2d.engine import model as em                            # noqa: E402
@@ -46,6 +47,7 @@ from ogr_fem2d.engine.compiled import RUST                          # noqa: E402
 from ogr_fem2d.engine.reference import solver                       # noqa: E402
 from ogr_fem2d.engine.reference.drucker_prager import DruckerPrager  # noqa: E402
 from ogr_fem2d.engine.reference.mohr_coulomb import MohrCoulomb     # noqa: E402
+from ogr_fem2d.model import ogr_file, translate                     # noqa: E402
 
 #: The word of esperado.json for a case measured here.
 BENCH = "banco"
@@ -187,11 +189,48 @@ def run_footing(case: dict, mesh=None, factors=None, say=print) -> list[Check]:
     return checks
 
 
+def model_curve(case: dict, model=None, stages=None, say=None):
+    """A footing measured through its model (cases 013 to 015): the
+    ``modelo.ogrfem2d`` of the case, with its mesh, translated to the
+    engine's input and solved stage by stage; the mean pressure under the
+    footing after each settlement f delta, and the failure that stopped it
+    (None if every stage converged). ``model`` and ``stages`` are for a
+    test: another model of the same case, and only its first stages."""
+    m = ogr_file.read(CASES / case["id"] / case["modelo"]["archivo"]) if model is None else model
+    engine = translate.to_engine(m)
+    if stages is not None:
+        engine = replace(engine, stages=engine.stages[:stages])
+    p_lim, factors = case["valor_esperado"]["valor"], case["modelo"]["zapata"]["f"]
+    nodes = cm.footing_nodes(m)
+    pressures, failure, t0 = [], None, time.perf_counter()
+    try:
+        for f, outcome in zip(factors, analysis.stages(engine, RUST)):
+            pressures.append(cm.footing_pressure(m, outcome, nodes))
+            if say is not None:
+                say(f"    {f:6.2f} delta  P/P_lim = {pressures[-1] / p_lim:.6f}  "
+                    f"({time.perf_counter() - t0:.0f} s, {outcome.cuts} particiones)")
+    except solver.INCREMENT_FAILURES as err:
+        failure = (f"no converge en {factors[len(pressures)]:g} delta: llega a {err.reached:.4f} "
+                   f"de la fase ({type(err).__name__})")
+    return pressures, failure
+
+
+def run_model_footing(case: dict, model=None, stages=None, say=print) -> list[Check]:
+    """A footing case through its model (013, 014, 015): its two
+    comparisons, the load of the last stage and the plateau."""
+    say("  por el modelo")
+    curve = model_curve(case, model, stages, say)
+    return plateau_checks(case, {"nombre": "modelo", "comparaciones": case["comparaciones"]}, *curve)
+
+
 #: What measures each bench case. A case that says it runs here and has no
 #: entry is an error (the suite checks it: tests/test_bench_v0020.py).
 RUNNERS = {
     "009-prandtl-zapata-c-phi": run_footing,
     "010-zapata-circular-cox": run_footing,
+    "013-prandtl-zapata-tresca-malla-general": run_model_footing,
+    "014-prandtl-zapata-c-phi-malla-general": run_model_footing,
+    "015-zapata-circular-malla-general": run_model_footing,
 }
 
 

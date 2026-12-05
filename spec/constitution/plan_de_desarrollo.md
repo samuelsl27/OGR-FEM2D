@@ -246,8 +246,8 @@ colapso).
   axisimetría (zapata circular de dSN §8.4.4); el hallazgo de la T13 de la 007.
 - El factor de resistencia (T05) de cada ley, que viene de la spec 005 (D4); Mohr-Coulomb en
   invariantes, de Souza Neto, Perić y Owen (2008), ec. (6.119).
-- **Tareas terminadas el 2026-12-04 (v0.0.18 a v0.0.22), menos la T21.** Lo que salió distinto de
-  lo previsto aquí:
+- **Tareas terminadas el 2026-12-05 (v0.0.18 a v0.0.25).** Lo que salió distinto de lo previsto
+  aquí:
   - **el frágil-plástico no tiene solución única.** La caída a residual se decidía dentro de la
     integración del punto y el resultado dependía del camino de las iteraciones; ahora la marca la
     pone el solver, fuera de las iteraciones, repitiendo el incremento (D5 bis). En un modelo de dos
@@ -265,8 +265,11 @@ colapso).
     v0.0.23: la interpretación y el informe fallaban con Hoek-Brown o con valores residuales; el
     informe no decía ni las leyes ni los puntos plastificados (RF-16); y el factor de resistencia
     de un punto se juzgaba con la marca de su elemento;
-  - **la T21, sin hacer**: las zapatas desde el modelo son casos nuevos con la malla general (spec
-    004, D4), y esperan el plan y el visto bueno de la propietaria.
+  - **las zapatas desde el modelo son tres casos nuevos** (013, 014 y 015), hermanos de los 008,
+    009 y 010: el modelo guarda la malla del mallador general, y cambiar la malla de un caso es
+    cambiar el caso (spec 004, D4). Con el mismo tamaño, la malla general da menos error que la
+    estructurada; en las zapatas en faja las mallas más finas no llegan a la última fase (la
+    robustez del solver sobre la meseta de colapso, que es de la spec 011).
 
 ### Spec 009 — Reducción de resistencia al corte (SSR)
 - Algoritmo (sin manual de teoría: fuente por conseguir; el análisis cita Dawson et al. 1999), con

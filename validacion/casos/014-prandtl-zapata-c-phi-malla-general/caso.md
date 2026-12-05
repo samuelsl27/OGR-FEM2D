@@ -6,15 +6,15 @@
 | Fuente científica | Prandtl (1921), a través de Davis, R. O. y Selvadurai, A. P. S. (2002), *Plasticity and Geomechanics*, Cambridge University Press, ecs. (5.32)–(5.35), págs. 134–135, y pág. 177; el montaje, de Souza Neto, Perić y Owen (2008), §8.4.3, ecs. (8.148)–(8.151), págs. 347–350 (la del caso 009) |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; Mohr-Coulomb asociado con φ = ψ = 20°; asiento impuesto por fases en totales |
-| Modelo | `modelo.ogrfem2d` (spec 004), cuando su estudio fije la malla |
+| Modelo | `modelo.ogrfem2d` (spec 004) |
 
 El caso 009 (su variante de Mohr-Coulomb asociado) con la **malla general** de la spec 003 y **por el
 modelo** (spec 008, T21; spec 004, D4). El caso 009 no cambia (regla 9). Drucker-Prager no se repite
 aquí: es del caso 009.
 
-> **Estado (2026-12-05): escrito antes de la primera medida, con la malla a `null`.** La tolerancia, las
-> comparaciones, el dominio, los asientos y el estudio de malla están en `esperado.json`; la malla la
-> fija ese estudio sin cambiar los criterios.
+> **Estado (2026-12-05): la malla, fijada por su estudio (h = 0.25 m, 2940 elementos); el caso, dentro de
+> su tolerancia: P_lim a +1.182 %.** La tolerancia y el estudio se escribieron antes de medir (commit
+> `b5656a6`) y no han cambiado.
 
 ## Geometría, material y condiciones
 
@@ -60,3 +60,26 @@ contada antes de escribir esto: 811, 2940 y 11488 elementos con h = 0.5, 0.25 y 
 **Estudio**, escrito antes de la primera medida: la familia h = 0.5, 0.25 y 0.125 m. El error de P_lim
 tiene que bajar al refinar; la malla del caso es la primera que cumple la tolerancia y la meseta. Si
 ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia.
+
+## Lo que dio el estudio (2026-12-05)
+
+| h (m) | Elementos | P(4 δ) / P_lim | P_lim (error) | Meseta | Llega a 64 δ |
+|---|---|---|---|---|---|
+| 0.5 | 811 | 1.022322 | +2.279 % | 0.002 % | sí |
+| **0.25** | **2940** | 1.011726 | **+1.182 %** | 0.000 % | sí |
+| 0.125 | 11488 | 1.004222 | — | — | no: no converge en 6 δ |
+
+**La malla del caso es la de h = 0.25 m**, la primera que cumple el 2 % y la meseta. El error baja al
+refinar (2.28, 1.18 y, en 4 δ, 0.42 %). Con la de 0.125 el incremento de 6 δ no converge, como le pasaba
+a la malla de 0.125 del caso 009: la robustez del solver sobre la meseta de colapso con mallas finas,
+hallazgo conocido que va a la spec 011.
+
+La malla general da menos error que la estructurada del caso 009 con el mismo tamaño (+2.90 % con
+h0 = 0.5 m y +1.47 % con 0.25).
+
+## Dónde se corre
+
+**En el banco** (`validacion/banco.py`), por su `modelo.ogrfem2d`: lo abre, lo traduce a la entrada del
+motor y lo resuelve, ocho minutos. En la suite queda lo barato (`tests/test_cases_013_015_v0025.py`):
+que el modelo es el caso, que el archivo es el que escribe el programa y el que sale de construirlo
+otra vez, y que en una malla gruesa Rust da lo de la referencia y el banco dice que no cumple.

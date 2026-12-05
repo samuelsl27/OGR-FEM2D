@@ -49,6 +49,10 @@ _spec.loader.exec_module(banco)
 COARSE = (30.0, 30.0, 0.5, 1.5 ** 0.5)       # the first mesh of the studies
 CASE_009 = "009-prandtl-zapata-c-phi"
 CASE_010 = "010-zapata-circular-cox"
+#: the footings measured through their model, since v0.0.25 (spec 008, T21;
+#: tests/test_cases_013_015_v0025.py)
+BY_MODEL = ("013-prandtl-zapata-tresca-malla-general", "014-prandtl-zapata-c-phi-malla-general",
+            "015-zapata-circular-malla-general")
 
 
 def _cheap(case):
@@ -75,10 +79,15 @@ def _refused(call, text):
 class TestTheBenchKnowsItsCases:
     def test_the_cases_that_say_bench_are_those_it_runs(self):
         cases = banco.bench_cases()
-        assert set(cases) == set(banco.RUNNERS) == {CASE_009, CASE_010}
+        assert set(cases) == set(banco.RUNNERS) == {CASE_009, CASE_010, *BY_MODEL}
         for name, case in cases.items():
             assert case["por_que_en_el_banco"].strip(), name
-            assert all(v is not None for v in banco.case_mesh(case)), name
+            if name in BY_MODEL:
+                # its mesh is in its model, which the bench opens
+                assert case["modelo"]["malla"]["h"] is not None, name
+                assert (banco.CASES / name / case["modelo"]["archivo"]).exists(), name
+            else:
+                assert all(v is not None for v in banco.case_mesh(case)), name
 
     def test_a_case_without_its_mesh_is_refused(self):
         case = copy.deepcopy(banco.bench_cases()[CASE_010])
@@ -160,8 +169,9 @@ class TestItsVerdictFollowsTheNumbers:
         runners = dict(banco.RUNNERS)
         try:
             for met, code in ((True, 0), (False, 1)):
-                banco.RUNNERS[CASE_009] = banco.RUNNERS[CASE_010] = (
-                    lambda case, say=None, met=met: [banco.Check("x", 0.0, 1.0, met, "")])
+                for name in runners:
+                    banco.RUNNERS[name] = (
+                        lambda case, say=None, met=met: [banco.Check("x", 0.0, 1.0, met, "")])
                 with contextlib.redirect_stdout(io.StringIO()):
                     assert banco.main([]) == code
         finally:

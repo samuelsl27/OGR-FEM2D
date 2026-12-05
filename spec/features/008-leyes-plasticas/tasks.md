@@ -252,7 +252,7 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   Hoek-Brown o con valores residuales, la interpretación y el informe daban un error** desde la
   v0.0.20 (un valor de varios números entre lo que decide el resultado, que el informe no sabía
   escribir). Arreglado, y con su test: la interpretación se abre con esas leyes.)
-- [ ] T21. **Los casos 008 a 010 desde el modelo** (`modelo.ogrfem2d`) y **el cierre de la spec**:
+- [x] T21. **Los casos 008 a 010 desde el modelo** (`modelo.ogrfem2d`) y **el cierre de la spec**:
   el barrido de las reglas 7 y 12; `CHANGELOG_v0.0.20.md`; la hoja de ruta al día.
 
   *Hecho cuando:* todos los criterios de finalización de `spec.md` están marcados.
@@ -269,3 +269,14 @@ componente de `spec/constitution/guia-de-interfaz.md`.
   la malla hermana); el modelo, en `tests/_cases_model.py` (`model_footing`); los tres, en `PENDING`.
   `tests/test_cases_013_015_v0025.py`, 5 tests, sin resolver nada: el modelo es el caso, y llega al
   motor como la zapata rígida y lisa.)
+  (**Hecho el 2026-12-05, v0.0.25.** El estudio, con los criterios como estaban: el 013 con h = 0.5 m
+  (+1.884 % de (2 + π) c), el 014 con 0.25 m (+1.182 % de N_c c) y el 015 con 0.125 m (+1.287 % de
+  20.1 c), cada uno la primera malla de su familia que cumple; los tres con su `modelo.ogrfem2d`, en
+  el banco (`validacion/banco.py`, `run_model_footing`), y `PENDING` vacío otra vez. **Lo que se
+  encontró**: la malla general da menos error que la estructurada de los casos hermanos con el mismo
+  tamaño; en las zapatas en faja las mallas más finas no llegan a la última fase (un incremento no
+  converge con la curva ya en su meseta, como en los casos 008 y 009: robustez, spec 011); y el 013
+  cumple con poco margen. `tests/test_cases_013_015_v0025.py`, 12 tests; 14 mutaciones, 14 cazadas.
+  El barrido de las reglas 7 y 12, en el changelog v0.0.22; el repaso de los requisitos, en el
+  v0.0.23; la hoja de ruta y el plan de desarrollo, al día. **Todos los criterios de finalización de
+  `spec.md`, marcados: queda que la propietaria cierre la spec.**)

@@ -1,0 +1,11 @@
+014-prandtl-zapata-c-phi-malla-general, h = 0.125 m: 11488 elementos, 23269 nudos, 83 nudos bajo la zapata (2.4 s)
+      0.25 delta  P/P_lim = 0.246208  (91 s, 0 particiones)
+      0.50 delta  P/P_lim = 0.458740  (203 s, 0 particiones)
+      0.75 delta  P/P_lim = 0.610539  (331 s, 0 particiones)
+      1.00 delta  P/P_lim = 0.735242  (457 s, 0 particiones)
+      1.50 delta  P/P_lim = 0.926247  (590 s, 0 particiones)
+      2.00 delta  P/P_lim = 1.004146  (767 s, 0 particiones)
+      3.00 delta  P/P_lim = 1.004211  (1056 s, 0 particiones)
+      4.00 delta  P/P_lim = 1.004222  (1314 s, 0 particiones)
+  no converge en 6 delta: llega a 0.7500 de la fase (NotConvergedError)
+exit 0

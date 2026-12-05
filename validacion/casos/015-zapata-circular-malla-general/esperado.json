@@ -4,6 +4,8 @@
   "fuente": "Cox, Eason y Hopkins (1961), Phil. Trans. R. Soc. Lond. A 254, 1-45, a traves de de Souza Neto, Peric y Owen (2008), §8.4.4, ecs. (8.152)-(8.153), pags. 350-351 (la del caso 010)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.03,
+  "se_corre_en": "banco",
+  "por_que_en_el_banco": "con su malla tarda cincuenta minutos (dieciseis fases plasticas en axisimetria, 11488 elementos): no va en la suite; se mide con validacion/banco.py, por su modelo.ogrfem2d",
   "valor_esperado": {
     "magnitud": "P_lim",
     "expresion": "20.1 c",
@@ -76,13 +78,13 @@
       "tipo": "graduada",
       "elemento": "T6",
       "B": 1.4142135623730951,
-      "h": null,
+      "h": 0.125,
       "ventanas": "tres, anidadas, desde el eje y la superficie: 0 <= x <= 1.5 a y 0 <= z <= 0.5 a con cota h; 0 <= x <= 3 a y 0 <= z <= 1.5 a con cota 2 h; 0 <= x <= 6 a y 0 <= z <= 3 a con cota 4 h",
       "cota_maxima": "8 h",
       "divisiones_zapata": "ceil(a / h): el tramo de la zapata, en piezas de h",
       "nudos_contorno": 4,
       "por_que": "es el reparto de tamanos de la malla del caso hermano (celdas de h0 bajo la zapata que crecen con la distancia d a su borde, h0 + 0.107 d con h0 = 0.25 m), dicho con las ventanas del mallador general: cota h hasta 1.5 m del borde, 2 h hasta 6 m (4.5 m de profundidad), 4 h hasta 15 m (9 m de profundidad) y 8 h despues. Con h = h0, igual de fina o mas que aquella donde esta el mecanismo; solo es mas gruesa lejos y en profundidad, de 9 a 16 m. La primera ventana cubre la zapata y la cuna de debajo (el mecanismo de Hill de media zapata: profundidad a / 2). Medido antes de escribir esto, solo la geometria: 811, 2940 y 11488 elementos con h = 0.5, 0.25 y 0.125 m (el caso hermano, 532, 1924 y 7696; su malla es la de h0 = 0.125 m)",
-      "estudio": null
+      "estudio": "la familia h = 0.5, 0.25 y 0.125 m (811, 2940 y 11488 elementos), 2026-12-05: con 0.5, P_lim a +7.377 % (no cumple) y meseta 0.065 %; con 0.25, +3.247 % (no cumple, por un cuarto de punto) y meseta 0.032 %; con 0.125, +1.287 % y meseta 0.012 %. Las tres llegan a la ultima fase y el error baja al refinar. La de 0.125 es la primera que cumple el 3 % y la meseta: es la del caso, como en el caso 010 (h0 = 0.125 m)"
     },
     "fase": {
       "tolerancia": 1e-10,
@@ -99,5 +101,5 @@
       "criterio": "el error de P_lim frente a 20.1 c tiene que bajar al refinar; la malla del caso es la primera que cumple el 3 % y la meseta. Si ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia. Una malla que no llega al colapso (no converge) se anota con lo que dio hasta donde llego, como en el caso hermano"
     }
   },
-  "notas": "El caso 010 con la malla general de la spec 003 y por el modelo (spec 008, T21; spec 004, D4). Escrito antes de la primera medida (2026-12-05), con la malla a null: la fija su estudio sin cambiar los criterios. Tolerancia, dominio, material, asientos y ajustes del caso 010."
+  "notas": "El caso 010 con la malla general de la spec 003 y por el modelo (spec 008, T21; spec 004, D4). Escrito antes de la primera medida (2026-12-05), con la malla a null; la fijo su estudio el mismo dia, sin cambiar los criterios. Tolerancia, dominio, material, asientos y ajustes del caso 010. Lo que dio el estudio esta en modelo.malla.estudio y en caso.md."
 }

@@ -65,6 +65,10 @@ Un caso se mide **con su malla** en uno de dos sitios, y lo dice su `esperado.js
   .venv/Scripts/python validacion/banco.py --lista   # los nombra y no corre nada
   ```
 
+Un caso con `modelo.ogrfem2d` que va al banco (las zapatas de los casos 013 a 015) se mide **por su
+modelo**: el banco abre el archivo, lo traduce a la entrada del motor y lo resuelve, como haría el
+programa.
+
 El banco se corre **cada cierto tiempo, cuando el programa ha avanzado mucho**, y siempre antes de
 cerrar una spec que toque las leyes o el solver; lo que imprime va al changelog de esa versión. Los
 tests de la suite **no tienen que ser los casos enteros**: de un caso del banco, la suite guarda lo

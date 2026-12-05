@@ -54,15 +54,11 @@ from ogr_fem2d.engine.reference.elastic import Elastic
 
 CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 
-#: Cases written but not runnable yet, with the reason (tasks.md, T9). Case
-#: 012 has had its mesh since v0.0.22; the footings from the model (spec 008,
-#: T21) were written before measuring and wait for their mesh study.
-_WRITTEN_BEFORE_MEASURING = "written before its first measure (spec 008, T21): its study fixes its mesh"
-PENDING: dict[str, str] = {
-    "013-prandtl-zapata-tresca-malla-general": _WRITTEN_BEFORE_MEASURING,
-    "014-prandtl-zapata-c-phi-malla-general": _WRITTEN_BEFORE_MEASURING,
-    "015-zapata-circular-malla-general": _WRITTEN_BEFORE_MEASURING,
-}
+#: Cases written but not runnable yet, with the reason (tasks.md, T9). None:
+#: case 012 has had its mesh since v0.0.22, and the footings from the model
+#: (cases 013 to 015, written before measuring) since their study of
+#: v0.0.25 (tests/test_cases_013_015_v0025.py).
+PENDING: dict[str, str] = {}
 
 
 def _cases():

@@ -47,3 +47,64 @@ no se construye. Mutaciones del constructor del modelo, 10 de 10 cazadas: la zap
 superficie sin liberar; el asiento hacia arriba; la segunda ventana con h; la presión de la circular
 entre a; la presión con el otro signo; la cohesión en MPa; el eje sujeto en el modelo; los ajustes del
 programa en lugar de los del caso; una fase menos.
+
+## Lo que dio el estudio de malla (2026-12-05)
+
+Las nueve corridas, por el modelo: construir el modelo del caso con su h, mallarlo con el mallador
+general, traducirlo a la entrada del motor y resolverlo con Rust
+(`comprobaciones/estudio_zapatas_modelo.py`; las salidas, en `comprobaciones/estudios_2026-12-05/`).
+
+| h (elementos) | 013, Tresca (2 %) | 014, c–φ (2 %) | 015, circular (3 %) |
+|---|---|---|---|
+| 0.5 m (811) | **+1.884 %** | +2.279 % | +7.377 % |
+| 0.25 m (2940) | no llega: no converge en 24 δ (1.0109 P_lim en 16 δ) | **+1.182 %** | +3.247 % |
+| 0.125 m (11488) | no llega: no converge en 6 δ (1.0045 P_lim en 4 δ) | no llega: no converge en 6 δ (1.0042 P_lim en 4 δ) | **+1.287 %** |
+
+En negrita, la malla de cada caso: la primera que cumple su tolerancia y la meseta, como estaba
+escrito. Las mesetas, entre 0.000 % y 0.065 %. Donde las mallas convergen el error baja siempre al
+refinar (en 4 δ: 1.81, 1.05 y 0.45 % en el 013; 2.23, 1.17 y 0.42 % en el 014).
+
+**Lo que se encontró:**
+
+- **La malla general da menos error que la estructurada de los casos hermanos con el mismo tamaño**:
+  +1.88 % frente a +2.71 % (008, h = 0.5); +1.18 % frente a +1.47 % (009, h = 0.25); +1.29 % frente a
+  +2.07 % (010, h = 0.125). Tiene una vez y media sus elementos, y los tiene iguales alrededor del
+  borde de la zapata.
+- **En las zapatas en faja las mallas finas no llegan a la última fase**: con la curva ya en su
+  meseta, un incremento no converge (013 con 0.25 m en 24 δ y con 0.125 m en 6 δ; 014 con 0.125 m en
+  6 δ). Les pasaba igual a las mallas de 0.125 m de los casos 008 y 009: es la robustez del solver
+  sobre la meseta de colapso, hallazgo conocido que está en la spec 011. La circular llega con las
+  tres.
+- **El caso 013 cumple con poco margen**: +1.884 % frente al 2 %. Su malla es la de 0.5 m porque es la
+  primera que cumple y la única de su familia que llega a 32 δ; la de 0.25 m daría +1.09 % si llegara.
+  Queda dicho en el caso: un cambio del motor que mueva esa carga una décima lo sacaría de la
+  tolerancia.
+
+## Los modelos y el banco
+
+Cada caso tiene ya su `modelo.ogrfem2d`, con su malla: es el que sale de construirlo con
+`tests/_cases_model.py` y mallarlo, y el que el programa escribe al leerlo y volverlo a guardar. Se
+abren desde Ayuda › Casos de validación, como los de los casos 005 a 007.
+
+Los tres se miden **en el banco** (`validacion/banco.py`, `run_model_footing`), que abre el modelo, lo
+traduce y lo resuelve. **El banco con los tres, desde sus archivos: 3 de 3 cumplen**, con los números
+del estudio (+1.884 %, +1.182 % y +1.287 %), en un minuto, ocho minutos y cincuenta y dos
+(`comprobaciones/estudios_2026-12-05/banco_013_015.txt`). `PENDING` vuelve a estar vacío. En la suite queda lo barato (`tests/test_cases_013_015_v0025.py`, 12 tests): el archivo
+es el que se construye y el que el programa escribe; el banco los corre con su función; en una malla
+gruesa el banco dice que no cumplen, y una curva que se queda corta no cumple nada; y Rust da lo de la
+referencia. Mutaciones de esta parte, 4 de 4 cazadas: el corredor de un caso, el de los casos sin
+modelo; una curva corta dada por entera; la malla de un caso, otra de su familia; un valor de su
+archivo, cambiado.
+
+## El cierre de las tareas de la spec 008
+
+Con la T21 están hechas todas las tareas, y los criterios de finalización de `spec.md`, marcados. El
+barrido de las reglas 7 y 12 está en el changelog v0.0.22; el repaso de los requisitos uno a uno, en
+el v0.0.23 (de él salieron el informe y el fallo de la interpretación con Hoek-Brown). La hoja de ruta
+y el plan de desarrollo dicen lo que salió distinto de lo previsto. **Queda que la propietaria cierre
+la spec.**
+
+Lo que la spec deja para otras: la robustez del solver sobre la meseta de colapso con mallas finas y
+con flujo no asociado (spec 011); el coste por iteración de Rust, de un 5 a un 8 % por encima del de
+antes de la spec, aceptado; y dos tests de la interfaz que alguna vez fallan por tiempo en la CI
+(`test_an_edit_while_calculating` y el primer dibujo del caso 005), dichos y sin tocar.
