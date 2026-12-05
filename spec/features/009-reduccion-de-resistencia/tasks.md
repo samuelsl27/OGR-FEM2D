@@ -51,7 +51,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Parte A — v0.0.26: el SSR en el motor
 
-- [ ] T1. **Las reglas de reducción** (D5, D6, D8, D9, D10): `engine/reference/reduction.py`.
+- [x] T1. **Las reglas de reducción** (D5, D6, D8, D9, D10): `engine/reference/reduction.py`.
   Antes, Sysala et al. (2021), ecs. (2.1) y (2.2), sobre la página. Empieza
   `CHANGELOG_v0.0.26.md` y `docs/motor/reduccion.md`.
 
@@ -60,6 +60,13 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   reducida pasa la validación del motor en un barrido de F de 0.01 a 100; Hoek-Brown, rechazado con
   su motivo. Mutaciones: cada regla con otra (c sin dividir, φ dividido en vez de tan φ, ψ sin
   reducir, σt sin reducir, residual sin reducir, DP con η dividido).
+
+  *Hecho (2026-12-05, v0.0.26)*: `reduced(ley, F)`, `docs/motor/reduccion.md`; 11 tests, 12
+  mutaciones detectadas. Sysala ec. (2.1), sobre la página (pág. 5 de arXiv). **Hallado**: con
+  F < 1, σt/F quedaba por encima del vértice, que no se mueve ((c/F) cot φ_F = c cot φ), y el motor
+  rechazaba la copia; reportado antes de corregir, y la propietaria eligió σt / max(F, 1) (D5,
+  corregido). DP con η dividido no se puede escribir como mutación (η es una propiedad de φ): el
+  test compara η, ξ y η̄ con (6.124) a mano y con η/F.
 - [ ] T2. **La búsqueda y el barrido** (D1, D2): `search` y `sweep` puras en
   `engine/strength_reduction.py`, con `Settings` y sus valores por defecto. Antes, el lema 3.1 de
   Sysala et al. (2021) sobre la página.

@@ -1,0 +1,52 @@
+# OGR FEM2D v0.0.26
+
+**Spec 009, parte A: el SSR en el motor.** En `main`, con la spec, el plan y las tareas aprobados por
+la propietaria el 2026-12-05 (D1–D18).
+
+## Antes de la parte A (2026-12-05)
+
+- **T0**: la spec revisada contra el código de la v0.0.25 y las fuentes, con su plan y sus tareas.
+  Las fuentes bajadas, en `Referencias/Bibliografia/07_Reduccion_de_resistencia/` (fuera del
+  repositorio).
+- **T0b**: los casos 016 a 021, escritos antes de medir y en `PENDING`.
+- **La suite en paralelo** (`tests/_runner.py --jobs N`, como OGR Slip2D): 26 min en serie y
+  14 min 20 s con `--jobs 8`. Los archivos que comparan con el reloj corren solos al final
+  (`SERIAL_LANE`).
+- **El banco en paralelo** (`validacion/banco.py --jobs N`): cada caso en su proceso. 013 y 014 dan
+  lo de sus estudios en 540 s, frente a 615 s en serie.
+- **D18**: las pruebas del SSR en varios procesos, con el resultado idéntico bit a bit al de un solo
+  proceso, y el ajuste «Procesadores a usar» (por defecto el 50 %). El pool, pedido a OGR-Core.
+- **D17**: la parte del solver de la spec 011, entre las partes C y D. El perfil de una fase plástica
+  del caso 014 (2940 T6, motor Rust): la factorización de SuperLU, el 51 %; montar la matriz
+  dispersa, el 17 %; la integración en Rust, el 3.5 %.
+
+## T1: las reglas de reducción
+
+`engine/reference/reduction.py`, `reduced(ley, F)`; la documentación, en `docs/motor/reduccion.md`.
+
+- Mohr-Coulomb: c/F, arctan(tan φ/F) (Griffiths y Lane 1999, ecs. 4 y 5) y arctan(tan ψ/F)
+  (Sysala et al. 2021, ec. 2.1, leída sobre la página: pág. 5 de la copia de arXiv). Los residuales,
+  por el mismo F. Drucker-Prager: c, φ y ψ igual, y el ajuste rehecho. La elástica, ella misma.
+  Hoek-Brown, rechazado con su motivo (D9). Con F = 1, la ley misma, bit a bit.
+
+### Lo que se encontró
+
+**El corte a tracción dividido por F < 1 quedaba por encima del vértice.** El vértice de
+Mohr-Coulomb no se mueve con la reducción, porque (c/F) cot φ_F = c cot φ. D5 decía «σt/F siempre» y
+daba por hecho que el corte seguía en su rango, pero eso solo es cierto con F ≥ 1. Con F < 1, que la
+búsqueda prueba cuando el modelo es inestable sin reducir, σt/F crece. Por debajo de F =
+σt/(c cot φ), la copia queda fuera del rango de la spec 008 (D3) y el motor la rechaza. El test de
+validez lo vio en el barrido: con σt = 5, c = 10 y φ = 30°, falla ya con F = 0.1. **Se reportó antes
+de corregirlo** (regla 6). La propietaria eligió **σt / max(F, 1)**: con F < 1 el corte se queda
+como está, también el residual. D5 está corregido en la spec.
+
+### Tests
+
+`tests/test_reduction_rules_v0026.py`, 11 tests:
+- cada regla contra su expresión, escrita en el test;
+- el ajuste de Drucker-Prager frente a la ec. (6.124) de de Souza Neto et al., a mano;
+- F = 1 es la ley misma;
+- toda copia es una ley válida del motor entre F = 0.01 y 100;
+- la elástica, Hoek-Brown y un factor que no vale.
+
+Las 12 mutaciones a mano en `reduction.py` se detectan todas.
