@@ -67,7 +67,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   rechazaba la copia; reportado antes de corregir, y la propietaria eligió σt / max(F, 1) (D5,
   corregido). DP con η dividido no se puede escribir como mutación (η es una propiedad de φ): el
   test compara η, ξ y η̄ con (6.124) a mano y con η/F.
-- [ ] T2. **La búsqueda y el barrido** (D1, D2): `search` y `sweep` puras en
+- [x] T2. **La búsqueda y el barrido** (D1, D2): `search` y `sweep` puras en
   `engine/strength_reduction.py`, con `Settings` y sus valores por defecto. Antes, el lema 3.1 de
   Sysala et al. (2021) sobre la página.
 
@@ -80,6 +80,9 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   camino, el factor, el intervalo y la razón son los de W = 1, y las rondas bajan con W. Mutaciones:
   el crítico como el menor que no converge, la parada con < en vez de ≤, la bajada con un paso fijo,
   el límite de pruebas sin mirar, una tanda mayor que W, una prueba adelantada que entra en la tabla.
+
+  *Hecho (2026-12-05, v0.0.26)*: `engine/strength_reduction.py`; 17 tests, 7 mutaciones
+  detectadas. El lema 3.1 de Sysala, sobre la página (pág. 6), demostrado para la ley asociada.
 - [ ] T3. **Resolver una fase desde un estado dado** (D4): en `analysis`, una fase sola desde las
   tensiones, desplazamientos y estado guardados, aunque sus datos sean los de la anterior.
 

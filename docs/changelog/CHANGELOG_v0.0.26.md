@@ -50,3 +50,28 @@ como está, también el residual. D5 está corregido en la spec.
 - la elástica, Hoek-Brown y un factor que no vale.
 
 Las 12 mutaciones a mano en `reduction.py` se detectan todas.
+
+## T2: la búsqueda y el barrido
+
+`engine/strength_reduction.py`: `Settings` (los valores de D1 por defecto, con su validación),
+`search`, `sweep`, `run_mode`, `Result` y `Trial`. Son puras, sobre un oráculo que contesta tandas
+de factores. **Con anchura W (D18) el resultado es el de la búsqueda en serie**: se adelanta el
+árbol de decisiones y solo cuenta el camino. Sysala et al. (2021), lema 3.1, leído sobre la página
+(pág. 6 de arXiv). Lo prueba para la ley asociada, y su observación 3.1 dice que el vértice no
+depende de λ, que es lo que encontró la T1.
+
+### Tests
+
+`tests/test_ssr_search_v0026.py`, 17 tests:
+- las secuencias de D1 escritas a mano (subir y bisecar; bajar por debajo de 1);
+- la parada con ≤ la tolerancia;
+- las cuatro razones de parar;
+- el barrido y su crítico;
+- cada ajuste mueve la secuencia (regla 7);
+- con anchuras de 1 a 16 y 65 umbrales, lo mismo que en serie, ninguna tanda mayor que W y menos
+  tandas con más procesos;
+- los ajustes que no valen, rechazados por su nombre.
+
+Las 7 mutaciones se detectan todas: el crítico como el menor que no converge, la parada con <, la
+bajada con un paso fijo, el límite de pruebas sin mirar, una tanda mayor que W, una prueba fuera del
+camino en la tabla, y el crítico del barrido después de un fallo.

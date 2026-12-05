@@ -35,3 +35,39 @@ como está. Lo mismo para el residual, que sigue por debajo del de pico y de su 
 Con estas reglas, ψ_F ≤ φ_F, ψ_F ≤ φ_r,F y σt_F < c_F cot φ_F se cumplen solas. Un test pasa la
 validación del motor (`engine/model.py`) a cada copia en un barrido de F de 0.01 a 100, con corte,
 con residuales y con ψ = φ (`tests/test_reduction_rules_v0026.py`).
+
+## La búsqueda del factor y el barrido (spec 009, D1, D2, D18)
+
+`engine/strength_reduction.py`: `search(oráculo, ajustes, anchura)` y `sweep(…)`, **puras**. El
+oráculo recibe una tanda de factores y dice de cada uno si su prueba converge (y lo que se guarde de
+ella). No saben nada del motor: la prueba de verdad es la T5.
+
+**La búsqueda (D1).** La primera prueba, en la estimación (1.0). Mientras convergen, se sube el paso
+(0.5); mientras no, se baja a la mitad. Después se biseca entre el mayor factor que converge y el
+menor que no, hasta que distan como mucho la tolerancia (0.01, absoluta). **El factor crítico es el
+mayor que converge**, y el resultado da además el intervalo. Los factores son las sumas y las mitades
+mismas, sin redondear. F va entre f_min y f_max (0.01 y 100), con 40 pruebas como mucho. Para por
+una de cuatro razones (RF-4):
+
+| Razón | Qué quiere decir | Factor |
+|---|---|---|
+| `found` | El intervalo es como mucho la tolerancia | El mayor que converge |
+| `upper_bound` | Todas convergen hasta f_max | f_max, como cota inferior |
+| `none_converged` | Ninguna converge hasta f_min | Ninguno |
+| `trials_exhausted` | Se acabaron las pruebas | El mayor que converge, con el intervalo alcanzado |
+
+La bisección se apoya en que el problema es monótono en F: un factor con solución la tiene en todo
+factor menor. Es el lema 3.1 de Sysala et al. (2021, pág. 6 de la copia de arXiv), demostrado para la
+ley asociada. Con ψ < φ no hay demostración (D7). El algoritmo es el de Farnsworth (2015, pág. 14).
+
+**El barrido (D2).** Todos los factores de la estimación al final, de paso en paso, cada uno
+calculado desde la estimación y no sumando. El crítico es el mayor que converge antes del primero
+que no converge.
+
+**Varios procesos (D18).** Con una anchura W > 1, la búsqueda pide en una tanda las pruebas
+siguientes de su árbol de decisiones: las dos respuestas posibles de la prueba que toca, y las de
+esas, nivel a nivel, hasta W. Después recorre el camino que dicen las respuestas. **Solo cuentan las
+pruebas del camino de la búsqueda en serie**, así que las pruebas, el factor, el intervalo y la razón
+no dependen de W. Las de fuera del camino se descartan y se cuentan (`computed`, `discarded`). El
+barrido pide todos sus factores, W a la vez. Con la tolerancia de los casos (0.002), una búsqueda
+de 10 tandas en serie (F* = 1.37) baja a 4 o menos con W = 15.
