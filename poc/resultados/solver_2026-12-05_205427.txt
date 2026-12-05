@@ -1,0 +1,13 @@
+OGR FEM2D, the solver of spec 011, 2026-12-05 20:54
+before: the other programs 5.0 % of 32 cores, 32.6 GB free
+after: the other programs 7.0 % of 32 cores, 32.2 GB free
+
+017 a, h = 0.25: 2940 elements, 95 iterations
+  today           7.357 s, control    7.259 s (CPU share 1.00, 1.00)  today / this = 1.000
+  before_A3       8.172 s, control    8.041 s (CPU share 1.00, 1.00)  today / this = 0.902
+
+018, h = 1: 4633 elements, 90 iterations
+  today          11.078 s, control   10.973 s (CPU share 1.00, 1.00)  today / this = 1.000
+  before_A3      12.729 s, control   12.222 s (CPU share 1.00, 1.00)  today / this = 0.884
+
+VALID

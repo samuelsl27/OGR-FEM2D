@@ -5,20 +5,24 @@
 
 ## Paso A — en `main`, sin cambiar un bit
 
-- [ ] A1. **La medida de partida.** El método A/B de la spec 001 sobre la prueba del caso 017 con
+- [x] A1. **La medida de partida.** El método A/B de la spec 001 sobre la prueba del caso 017 con
   h = 0.25 y la del talud del caso 018 con h = 1 (D5), con el equipo sin carga y sus controles. Lo
   medido, en el changelog, **antes de cambiar nada**.
+
+  *Hecho (2026-12-05)*: `poc/medida_solver.py`; 8.2 s y 12.1 s, válida.
 - [ ] A2. **Montar con un mapa** (D2). El mapa a la CSC de los grados libres, una vez por fase, y la
   suma en cada iteración.
 
   *Hecho cuando:* la matriz, las factorizaciones y los incrementos son bit a bit los de hoy en la
   suite y en las pruebas del SSR (test que compara los dos montajes en el mismo proceso); la A/B
   dice la ganancia. Mutaciones: el mapa sin los duplicados; el orden de la suma cambiado.
-- [ ] A3. **La rigidez elástica, una vez** (D3). Se guarda por geometría y por propiedades
+- [x] A3. **La rigidez elástica, una vez** (D3). Se guarda por geometría y por propiedades
   elásticas, para las pruebas del SSR.
 
   *Hecho cuando:* bit a bit como sin caché; otra geometría u otros E y ν no la reutilizan; la A/B
   dice la ganancia del SSR de los dos modelos de A1.
+
+  *Hecho (2026-12-05)*: ×1.11 y ×1.13 por prueba, los mismos bits.
 
 ## Paso B — rama `dev/011-solver` (toca `rust/`)
 

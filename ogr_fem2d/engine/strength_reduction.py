@@ -431,13 +431,19 @@ def _variant_named(name: str):
     raise ValueError(f"no variant of the engine called {name!r}")
 
 
+#: in a worker of the pool, the elastic stiffnesses kept from one trial to the next (spec
+#: 011, A3); never filled in the process that runs the search
+_WORKER_KEPT: dict = {}
+
+
 def _work(task) -> TrialRun:
     """A trial in a worker of the pool (module level: the pool pickles it
     by name); it stops when the pool's event is set."""
     from ogr_core.processes import stop_requested
     m, stage, before, factor, reduce, elastic, variant = task
-    return trial(m, stage, before, factor, reduce, elastic, _variant_named(variant),
-                 stop_requested)
+    with solver.elastic_kept(_WORKER_KEPT):
+        return trial(m, stage, before, factor, reduce, elastic, _variant_named(variant),
+                     stop_requested)
 
 
 def _here(m, stage, before, reduce, elastic, variant, progress, should_stop) -> Oracle:
@@ -504,7 +510,8 @@ def run(m: EngineModel, stage: Optional[int] = None, settings: Settings = Settin
                 break
     if workers == 1:
         oracle = _here(m, stage, before, reduce, elastic, variant, progress, should_stop)
-        result = run_mode(oracle, settings, 1)
+        with solver.elastic_kept():                  # the trials share it (spec 011, A3)
+            result = run_mode(oracle, settings, 1)
     else:
         from ogr_core.processes import BatchStopped, current_pool_scope, pool_scope
         with pool_scope():

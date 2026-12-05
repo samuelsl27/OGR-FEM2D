@@ -41,6 +41,15 @@ so the elastic stiffness is factorised once and reused there. Every later
 correction assembles and factorises K_T anew; with non-associated flow it is
 not symmetric, and SuperLU solves it as it is.
 
+Since spec 011 (A3, D3), inside a scope of ``elastic_kept`` (the trials of a
+strength reduction open one), the elastic stiffness and its factorisation
+are kept for the next solve with the same geometry, the same E and nu and
+the same free degrees of freedom (``_elastic_of``): the trials solve one
+stage again and again with reduced laws, whose E and nu are those of the
+stage, and assembled it each time in Python (a fifth of a trial). The same
+arithmetic, so the same bits; only the last two are kept, and nothing
+outside a scope.
+
 Automatic increment cutting (§5.4.3, pp. 123-124, and Fig. 5.2): when an
 increment does not converge in the iterations allowed, a point cannot be
 updated (an iterate far from equilibrium can send a point to the apex, which
@@ -205,6 +214,8 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -623,6 +634,47 @@ def stiffness(model: Model) -> coo_matrix:
     return coo_matrix((values, (rows, cols)), shape=(n, n))
 
 
+#: where the elastic stiffnesses are kept while a scope of ``elastic_kept`` is open, and how
+#: many (spec 011, A3): key -> (K, its factorisation); outside a scope, nothing is kept
+_KEPT: contextvars.ContextVar = contextvars.ContextVar("ogr_fem2d_elastic_kept", default=None)
+ELASTIC_KEEP = 2
+
+
+@contextlib.contextmanager
+def elastic_kept(kept: dict | None = None):
+    """While the block runs, keep the elastic stiffness of every solve (and
+    its factorisation) for the next with the same geometry, the same E and
+    nu and the same free dofs, in ``kept`` (a new dict when None), which it
+    yields: the trials of a strength reduction (spec 011, A3). The same
+    arithmetic, the same bits; the last ``ELASTIC_KEEP`` kept."""
+    kept = {} if kept is None else kept
+    token = _KEPT.set(kept)
+    try:
+        yield kept
+    finally:
+        _KEPT.reset(token)
+
+
+def _elastic_of(model: Model, free, factorise):
+    """(K, its factorisation on the ``free`` dofs) of ``model``'s elastic
+    stiffness: kept, inside a scope of ``elastic_kept``, from a solve with
+    the same geometry, the same E and nu of every element and the same free
+    dofs; or made now."""
+    kept = _KEPT.get()
+    key = (model.analysis, tuple(model.nodes), tuple(model.elements),
+           tuple((law.young, law.poisson) for law in model.materials),
+           free.tobytes())
+    got = None if kept is None else kept.get(key)
+    if got is None:
+        k = stiffness(model)
+        got = (k, factorise(k))
+        if kept is not None and ELASTIC_KEEP > 0:
+            while len(kept) >= ELASTIC_KEEP:
+                kept.pop(next(iter(kept)))
+            kept[key] = got
+    return got
+
+
 def point_stiffness(p: IntegrationPoint, d: list[list[float]]) -> list[float]:
     """weight B^T D B of one point (Eq. 4.80), 2n x 2n row-major in the
     dofs (u1, v1, ..., un, vn) of its n nodes: the layout of
@@ -986,8 +1038,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         except RuntimeError as err:
             raise SingularTangentError(number, iteration, str(err)) from None
 
-    k_elastic = stiffness(model)
-    elastic = factorise(k_elastic)
+    k_elastic, elastic = _elastic_of(model, free, factorise)
 
     start0 = np.array(initial_stresses, dtype=np.float64)
     if project_start:
