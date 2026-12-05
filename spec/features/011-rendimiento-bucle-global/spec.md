@@ -2,7 +2,7 @@
 
 > **Revisada el 2026-12-05 para su parte del solver, que se adelanta entre las partes C y D de la
 > spec 009 (D17 de la 009, decisión de la propietaria): la revisión y las decisiones propuestas,
-> en «Revisión del 2026-12-05», PENDIENTES DEL OK.** Lo de abajo de esa sección es el borrador de
+> en «Revisión del 2026-12-05», **APROBADAS por la propietaria el 2026-12-05** («me parece bien»), con el umbral de D4 y la regla de los hilos de D8.** Lo de abajo de esa sección es el borrador de
 > alcance de siempre.
 >
 > **Borrador de alcance (2026-11-23), sin aprobar.** Fase 2 del plan de desarrollo
@@ -112,7 +112,7 @@ OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
 sobre la meseta con flujo asociado (la lista de arriba) siguen en la 011, para después de la parte
 D de la 009. Su orden se decide entonces, con lo que hayan medido los casos del SSR.
 
-### Decisiones propuestas (para el OK de la propietaria)
+### Decisiones (aprobadas por la propietaria el 2026-12-05)
 
 | # | Duda | Propuesta | Por qué |
 |---|---|---|---|

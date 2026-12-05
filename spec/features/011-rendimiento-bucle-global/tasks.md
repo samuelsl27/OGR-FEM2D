@@ -1,6 +1,6 @@
 # Tareas — Spec 011, la parte del solver
 
-> **Propuesta del 2026-12-05, PENDIENTE DEL OK de la propietaria** (`spec.md`, D1–D12;
+> **Aprobadas por la propietaria el 2026-12-05** (`spec.md`, D1–D12;
 > `plan.md`). Una tarea a la vez, cada una con la suite entera en verde y su commit.
 
 ## Paso A — en `main`, sin cambiar un bit

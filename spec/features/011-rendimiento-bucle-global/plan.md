@@ -1,6 +1,6 @@
 # Plan de implementación — Spec 011, la parte del solver
 
-> **Propuesta del 2026-12-05, PENDIENTE DEL OK de la propietaria**, con las decisiones D1–D12 de
+> **Aprobado por la propietaria el 2026-12-05**, con las decisiones D1–D12 de
 > `spec.md` («Revisión del 2026-12-05»). Va entre las partes C y D de la spec 009 (su D17): los
 > casos del SSR se miden con el solver que va a quedar. La robustez con ψ < φ y la convergencia
 > sobre la meseta siguen en la 011, para después.
