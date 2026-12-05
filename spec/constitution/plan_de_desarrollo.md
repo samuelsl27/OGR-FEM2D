@@ -74,7 +74,9 @@ Las diferencias finitas y los elementos discretos («Después del FEM») no tien
 borrador correspondiente; se deciden al abrir la spec):
 
 - La **tensión gravitatoria con la superficie real del terreno** la piden 118 casos de SSR y no
-  tenía sitio: la spec 002 (D3) la mandó a la 004, que no tiene fuente para ella (004, duda 14; 009).
+  tenía sitio: la spec 002 (D3) la mandó a la 004, que no tiene fuente para ella (004, duda 14). La
+  009 no la necesita (su D13: los taludes cargan el peso desde cero, como Griffiths y Lane 1999) y
+  **pasa a la 010** (decidido con la propietaria el 2026-12-05).
 - Los **geosintéticos** (010) necesitan un elemento de tracción y su interfaz, de la fase 3: sin
   ellos la fase 2 desbloquea unos 34 casos, no 41 (P3).
 - **SLP-01 y SLP-12** solo tienen un factor de seguridad de equilibrio límite como referencia:
@@ -272,16 +274,27 @@ colapso).
     robustez del solver sobre la meseta de colapso, que es de la spec 011).
 
 ### Spec 009 — Reducción de resistencia al corte (SSR)
-- Algoritmo (sin manual de teoría: fuente por conseguir; el análisis cita Dawson et al. 1999), con
-  búsqueda del factor crítico, área de búsqueda y de exclusión (15 casos la piden) y aplicación por
-  material.
+- Algoritmo, con búsqueda del factor crítico, área de búsqueda y de exclusión (15 casos la piden) y
+  aplicación por material.
 - Resultados: deformación de corte máxima, vectores de desplazamiento, gráfico del SRF.
 - Casos SLP-01 y SLP-12: los mismos que valida Slip2D, que da una comparación independiente (no una
   validación) en el mismo modelo.
+- *Revisada y aprobada por la propietaria el 2026-12-05* (D1–D17 de su `spec.md`):
+  - la fuente es Griffiths y Lane (1999), conseguida y leída; Dawson et al. (1999) sigue por
+    conseguir y no bloquea;
+  - **SLP-12 pasa a la 010** (necesita el nivel freático); en su lugar, **SLP-10** (Arai y Tagyo,
+    ej. 1, sin agua). **La tensión gravitatoria con la superficie real (`TI-GRAV`) pasa a la 010**;
+  - **Hoek-Brown en el SSR queda fuera** hasta conseguir Benz et al. (2008) (D9);
+  - la cierran seis casos nuevos, 016 a 021: dos zapatas analíticas, los ejemplos 1 y 3 de
+    Griffiths y Lane frente a Bishop y Morgenstern y a Taylor, y SLP-01 y SLP-10 como
+    comparaciones; todos con flujo asociado o Tresca (D7: con ψ < φ el factor no es único);
+  - cuatro versiones, v0.0.26 a v0.0.29, todas en `main`: no toca `rust/`.
 
 ### Spec 010 — Presiones intersticiales hidrostáticas (si se aprueba P3)
 - Nivel freático y líneas piezométricas, Hu, Ru, rejilla de presiones (los siete interpoladores de
   `ogr-core`), agua embalsada como carga, tensiones efectivas, peso por encima y por debajo del nivel.
+- *Desde la revisión de la 009 (2026-12-05)*: la tensión gravitatoria con la superficie real del
+  terreno (`TI-GRAV`) y el caso SLP-12 con el SSR.
 - Geosintéticos para los terraplenes reforzados (GEOSINT, 12 casos; duda 13: falta la rigidez del
   caso SLP-24).
 

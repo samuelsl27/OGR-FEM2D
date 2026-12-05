@@ -1,0 +1,200 @@
+# Tareas — Spec 009, reducción de resistencia al corte (SSR)
+
+> **Aprobadas por la propietaria (2026-12-05)**, con D1–D17 de `spec.md` y el plan de `plan.md`.
+
+Pequeñas y verificables, ordenadas por dependencia. Al terminar cada una:
+- este archivo y el changelog de su parte, al día;
+- la suite entera en verde (`QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py`);
+- el commit en `main`, sin push hasta que la propietaria lo pida.
+
+Cada test lleva su cabecera y tiene dientes: mutaciones sistemáticas
+(`{etiqueta: (archivo, texto, sustituto)}`), anotadas aquí. Las tareas de interfaz cierran además
+con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una tarea pide tocar
+`rust/`, se para y se propone la rama corta (AGENTS.md).
+
+## Antes de programar
+
+- [x] T0. **Spec, plan y tareas aprobados**, con D1–D17, en un commit propio. Las fuentes bajadas el
+  2026-12-05 (`Referencias/Bibliografia/Por ordenar/`, 13 archivos), identificadas, movidas a
+  `07_Reduccion_de_resistencia/` y anotadas en `00_LEEME.md`, con el OK de la propietaria. A la
+  propietaria, las que faltan (spec, «Fuentes por conseguir»), con su cita y su DOI.
+
+  *Hecho cuando:* la propietaria ha dado el OK y las decisiones están anotadas como aprobadas en
+  `spec.md` y `plan.md`; `plan_de_desarrollo.md` («Spec 009») dice lo que sale y lo que se mueve
+  (SLP-12 y `TI-GRAV` a la 010; Hoek-Brown fuera, D9).
+
+  *Hecho (2026-12-05)*: OK de la propietaria; las 13 fuentes, en
+  `Bibliografia/07_Reduccion_de_resistencia/` con su ficha en `00_LEEME.md` («07» y «Por conseguir
+  (spec 009)»); `plan_de_desarrollo.md` al día.
+- [ ] T0b. **Los seis casos escritos antes de medir** (D16): `caso.md` y `esperado.json` de 016 a
+  021, con la fuente, el valor esperado y cómo se calcula, la tolerancia y su porqué, las
+  comparaciones (el intervalo final entero dentro), el dominio, el material, los ajustes del
+  cálculo y del SSR (tolerancia de búsqueda 0.002), la malla a `null` y el estudio por hacer
+  (dos familias). En `PENDING`. Antes, sobre la página: la expresión de N_c(φ) (Davis y Selvadurai
+  2002, cap. 5) para la F del 017; las figuras 7 y 10 y la tabla 2 de G&L para 018 y 019; los
+  `caso.md` de los casos 001 y 004 de Slip2D para 020 y 021.
+
+  *Hecho cuando:* los seis casos están en un commit propio, antes de cualquier medida, y el test de
+  los casos los reconoce como pendientes.
+
+## Parte A — v0.0.26: el SSR en el motor
+
+- [ ] T1. **Las reglas de reducción** (D5, D6, D8, D9, D10): `engine/reference/reduction.py`.
+  Antes, Sysala et al. (2021), ecs. (2.1) y (2.2), sobre la página. Empieza
+  `CHANGELOG_v0.0.26.md` y `docs/motor/reduccion.md`.
+
+  *Hecho cuando:* cada regla contra su expresión escrita en el test (MC pico y residual, tracción,
+  dilatancia, DP reajustado frente a (6.124) a mano); F = 1, la misma ley bit a bit; toda copia
+  reducida pasa la validación del motor en un barrido de F de 0.01 a 100; Hoek-Brown, rechazado con
+  su motivo. Mutaciones: cada regla con otra (c sin dividir, φ dividido en vez de tan φ, ψ sin
+  reducir, σt sin reducir, residual sin reducir, DP con η dividido).
+- [ ] T2. **La búsqueda y el barrido** (D1, D2): `search` y `sweep` puras en
+  `engine/strength_reduction.py`, con `Settings` y sus valores por defecto. Antes, el lema 3.1 de
+  Sysala et al. (2021) sobre la página.
+
+  *Hecho cuando:* con oráculos de umbral F* conocido: sube de 0.5 en 0.5, baja a la mitad, biseca
+  hasta ≤ tolerancia, da el mayor que converge y el intervalo; F* > f_max (cota inferior), F* <
+  f_min (sin factor), pruebas agotadas (el intervalo alcanzado), cada una con su razón; el barrido
+  da todas sus pruebas; la misma secuencia de respuestas, la misma de factores; cada uno de los
+  siete ajustes mueve la secuencia (regla 7). Mutaciones: el crítico como el menor que no converge,
+  la parada con < en vez de ≤, la bajada con un paso fijo, el límite de pruebas sin mirar.
+- [ ] T3. **Resolver una fase desde un estado dado** (D4): en `analysis`, una fase sola desde las
+  tensiones, desplazamientos y estado guardados, aunque sus datos sean los de la anterior.
+
+  *Hecho cuando:* una fase resuelta así es bit a bit la de `analysis.stages` (casos 002 y 008, con
+  la referencia y con Rust); una fase sin cambios se resuelve si se pide; las fases normales, bit
+  a bit como antes (huella de los casos 001 a 015).
+- [ ] T4. **Las tensiones de partida, a la superficie reducida** (D4): `solve_stage(…,
+  project_start=True)`. Antes, la figura 1 de Ugai (1989).
+
+  *Hecho cuando:* un punto fuera de la superficie reducida vuelve a ella (f = 0 a 1e-10 de la
+  escala); uno dentro no cambia (bit a bit); la carga de la fase se mide desde las tensiones
+  devueltas; con todo dentro, la fase es bit a bit la de sin proyectar; las marcas frágiles no
+  cambian. Mutaciones: proyectar sin medir la carga desde ahí; proyectar con la ley sin reducir.
+- [ ] T5. **La prueba y el SSR en el motor** (D4, RF-1 a RF-5): `strength_reduction.run`, con la
+  lista de materiales ampliada (reducidos, copias elásticas) y la tabla de pruebas. **Y la medida
+  de la norma del criterio** en una fase sin carga propia (un campo constante en una zapata de
+  Tresca con su presión ya aplicada en una fase anterior).
+
+  *Hecho cuando:* F = 1 de una fase con carga es bit a bit la fase normal; el orden de las pruebas
+  no cambia ninguna; una prueba que no converge deja `reached` y `smallest` y no deja campos; las
+  pruebas se paran entre una y otra y dentro de una (`should_stop`); el progreso no cambia ningún
+  número. La medida de la norma, en el changelog, con lo que se propone si hace falta otra (regla 6:
+  se reporta antes de cambiar nada).
+- [ ] T6. **Las identidades en el motor** (RF-6, D8, D11, D12): en una zapata de Tresca gruesa sin
+  peso y en un talud grueso con peso desde cero, en la suite.
+
+  *Hecho cuando:* escala (c/k y tan φ/k dan F/k, dentro de la tolerancia de la búsqueda);
+  semejanza; MC asociado = DP con el ajuste de deformación plana; un material no marcado o elástico
+  fuera del mecanismo no mueve F y dentro lo sube; un área que contiene el mecanismo no mueve F; el
+  peso en 1 o en 20 escalones da el mismo F; Rust igual a la referencia (la misma tabla de pruebas).
+  Mutaciones: un material no marcado reducido igual; la copia elástica con la ley plástica; el
+  estado de partida de la prueba anterior en vez del guardado. Cierra la parte A: changelog con lo
+  medido y el coste de un SSR en esos modelos.
+
+## Parte B — v0.0.27: el modelo, los resultados y las operaciones
+
+- [ ] T7. **El SSR en el modelo y en el archivo** (D11, D12, D15): `Material.ssr`, `SsrSettings`,
+  `SsrArea`; formato versión 4; la huella; `docs/modelo/formato.md`. Empieza
+  `CHANGELOG_v0.0.27.md`.
+
+  *Hecho cuando:* la versión 3 se lee con el SSR inactivo y todo marcado; la 4 guarda y lee todo;
+  la huella cambia con cada campo; los modelos de los casos 005 a 015 se leen y se reescriben
+  iguales salvo la versión (censo de la suite).
+- [ ] T8. **La validación** (RF-7, D9, D12): reglas `ssr` y `ssr_area` con su frase en
+  `gui/problems.py` y su traducción.
+
+  *Hecho cuando:* Hoek-Brown marcado, áreas de las dos clases a la vez, una fase que no existe, un
+  área que no es un polígono simple y ningún material que reducir dan cada uno su problema; el
+  censo de reglas (`test_gui_files_v0014`) pasa.
+- [ ] T9. **La traducción** (RF-6, RF-8, RF-9): la máscara de reducción por material, la de las
+  áreas por elemento sobre la malla guardada, y `deciding_values` del SSR (ajustes, reglas,
+  reducidos y no, elementos que pasan a elásticos, avisos de ψ < φ y de los residuales).
+
+  *Hecho cuando:* un elemento cortado por el área sigue plástico, uno entero fuera pasa a elástico,
+  la exclusión al revés (en T6 y con lados curvos); cada valor del SSR que decide el resultado sale
+  en `deciding_values` con su porqué; los censos de avisos pasan.
+- [ ] T10. **Las operaciones** (RF-12): `ssr_configure`, `ssr_area_set`, `ssr_area_delete`,
+  `material_set` con `ssr`; `docs/operaciones/catalogo.md`; también por la línea de órdenes y el
+  MCP.
+
+  *Hecho cuando:* cada argumento desconocido o fuera de rango da su error con su nombre; cada
+  edición es un paso de deshacer; el censo de operaciones (`test_api_model_v0013`) pasa.
+- [ ] T11. **El `.h5` con `/ssr`** (D14): `results/store.py`, `docs/resultados/formato.md`.
+
+  *Hecho cuando:* la tabla de pruebas y los campos de cada prueba convergida se escriben y se leen;
+  un `.h5` de la v0.0.25 se lee como antes y lo dice; la recuperación de una prueba es la de una
+  fase.
+- [ ] T12. **El SSR en `calculate`** (RF-10, RF-13): después de las fases, desde el estado guardado
+  de la anterior a la del SSR; progreso por prueba; parada; estado del resultado; consultas, tabla
+  y `results_summary` de una prueba.
+
+  *Hecho cuando:* un modelo con SSR escribe su `/ssr`; uno cuya fase del SSR no converge sin
+  reducir (F < 1) hace el SSR igual, y uno con una fase anterior sin converger dice que no puede;
+  la tabla, bit a bit con progreso y sin él;
+  un SSR cancelado deja las fases escritas y lo dice; las consultas de una prueba dan lo de sus
+  campos; los censos de avisos del cálculo pasan.
+- [ ] T13. **El informe** (regla 12): `report/info.py` con el factor, el intervalo, la razón de
+  parar, la tabla de pruebas y lo que lo decide; sus textos en español.
+
+  *Hecho cuando:* el informe de un modelo con SSR lo lleva todo, y el de uno sin SSR no cambia.
+- [ ] T14. **Los modelos de los casos** (D16): sus constructores en `tests/_cases_model.py`, sin
+  medir.
+
+  *Hecho cuando:* cada constructor da el problema de su `caso.md` (geometría, material, contornos,
+  cargas, ajustes), comprobado sin resolver nada; mutaciones del constructor, como en la v0.0.25.
+  Cierra la parte B.
+
+## Parte C — v0.0.28: la interfaz
+
+- [ ] T15. **El diálogo del SSR y la casilla por material** (RF-12): Análisis › Reducción de
+  resistencia…; «Aplicar el SSR» en el diálogo de materiales. Empieza `CHANGELOG_v0.0.28.md`.
+
+  *Hecho cuando:* el diálogo lee del modelo y aplica por su operación; cada ajuste con su defecto a
+  la vista; los censos de traducción y de menús pasan; la lista de la guía de interfaz, repasada.
+- [ ] T16. **Las áreas en el lienzo** (RF-9): dibujar, editar y borrar áreas de búsqueda o de
+  exclusión, desde un menú.
+
+  *Hecho cuando:* un área dibujada llega al modelo por su operación y se deshace; la clase se ve en
+  el dibujo; los censos pasan.
+- [ ] T17. **El progreso por prueba** (RF-13): en la ventana de cálculo, el factor de cada prueba,
+  si converge y el intervalo.
+
+  *Hecho cuando:* lo que se ve es lo que dice el progreso del cálculo, y parar funciona entre
+  pruebas y dentro de una.
+- [ ] T18. **La interpretación de una prueba** (RF-11, D14): el selector de prueba (por defecto la
+  del crítico), `gamma_max` por defecto, los vectores de desplazamiento y las áreas con el
+  resultado.
+
+  *Hecho cuando:* cada prueba convergida se dibuja con sus campos; los vectores salen de sus
+  desplazamientos con su escala dicha; un resultado sin SSR se ve como antes.
+- [ ] T19. **La curva** (RF-11): F frente al desplazamiento máximo, las convergidas y las que no, el
+  crítico marcado; desde un menú. Con `ogr_ui.xy_chart`; si no basta, se pide a OGR-GUI.
+
+  *Hecho cuando:* la curva lleva todas las pruebas de la tabla; la ayuda y las traducciones, al día.
+  Cierra la parte C.
+
+## Parte D — v0.0.29: los casos y el cierre
+
+- [ ] T20. **Los casos 016 y 017** (sin peso): el estudio de malla con las dos familias, la malla
+  del caso, su `modelo.ogrfem2d` y el banco. Empieza `CHANGELOG_v0.0.29.md`.
+
+  *Hecho cuando:* la malla de cada caso es la primera que cumple con el intervalo entero dentro de
+  su tolerancia en las dos familias; la identidad F · q = q_lim del 016 con su malla; si no cumple
+  ninguna, hallazgo y no se afloja la tolerancia.
+- [ ] T21. **Los casos 018 y 019** (taludes con peso, asociados), y **las medidas de D7**: 019 y el
+  talud de Tschuchnigg con ψ = 0, y F con 50 y 200 iteraciones y con 4 y 8 particiones.
+
+  *Hecho cuando:* los dos casos cumplen con su malla (o el hallazgo, dicho); las medidas, en el
+  changelog, con lo que significan para la 011.
+- [ ] T22. **Los casos 020 y 021** (SLP-01 y SLP-10), con OGR Slip2D en el mismo modelo.
+
+  *Hecho cuando:* los dos cumplen con su malla; el factor de Slip2D, anotado como comparación
+  independiente.
+- [ ] T23. **El cierre**: el barrido de las reglas 7 y 12 (cada ajuste nuevo mueve el número y va
+  con el resultado); los RF uno a uno; las fichas (SLP-01, 10, 12, 21, 47 y 87) con su
+  «Seguimiento»; la 010 con `TI-GRAV` y SLP-12; el plan de desarrollo y la hoja de ruta al día; el
+  coste de los casos, para la 011.
+
+  *Hecho cuando:* los criterios de finalización de `spec.md`, marcados, y la spec, en manos de la
+  propietaria para cerrarla.
