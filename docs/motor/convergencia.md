@@ -66,6 +66,11 @@ caution».
 **El suelo de redondeo.** Un residuo por debajo de 1e-12 de la mayor fuerza en juego también se da
 por convergido: es redondeo. El incremento queda marcado `floor`, y el resultado lo dice (D12).
 
+**En una prueba del SSR** (spec 009, D4), la carga de la fase se mide desde las tensiones devueltas
+a la superficie reducida. Si la fase no trae carga propia, es solo ese desequilibrio. Medido en la
+T5 (`reduccion.md`): no cambia el factor ni ninguna decisión. Lo que cuesta es la prueba con F = 1,
+que persigue hasta el suelo de redondeo el resto de la fase anterior.
+
 ## Qué significa que una fase no converja
 
 La carga de colapso es «the load above which equilibrium iterations can no longer converge for a

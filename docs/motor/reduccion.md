@@ -81,3 +81,73 @@ tensiones de partida pasan antes por las leyes (las reducidas) con deformación 
 fuera de la superficie vuelven a ella (Ugai 1989, fig. 1). El desequilibrio que eso deja forma parte
 de la carga de la fase y se quita en sus escalones: sin ello, una prueba con c reducido no arranca.
 Con las leyes de la fase no cambia nada, bit a bit.
+
+## La prueba y el SSR en el motor (spec 009, T5)
+
+`strength_reduction.py`:
+
+- **`trial_model(modelo, F, reduce, elastic)`**, el modelo de una prueba. Los materiales que marca
+  `reduce` (uno por material; None, todos) se reducen por F. Los elementos que marca `elastic` (uno
+  por elemento; None, ninguno; lo que dejan fuera las áreas, D12) pasan a una copia elástica de su
+  material, con su E, su ν y su peso, añadida al final de la tabla. Solo se reducen los materiales
+  que usa algún elemento que no es elástico. Uno que no se puede reducir (Hoek-Brown, D9) lo
+  rechaza. Con F = 1 y ningún elemento elástico, son las mismas leyes.
+- **`trial(modelo, fase, antes, F, …)`**, una prueba: esa fase del modelo de la prueba, desde `antes`,
+  con `project_start` (D4). Su fila (`Row`):
+  - el factor y si converge;
+  - si converge: si se resolvió (no se resuelve si no cambia nada, `NoLoadError`) y el mayor
+    desplazamiento de un nudo durante la prueba;
+  - si no converge: `reached`, `smallest` y por qué;
+  - siempre: las iteraciones y los incrementos.
+
+  La fila es la misma con cualquier proceso, orden o progreso. Aparte quedan los campos (si
+  converge), los segundos y el proceso que la calculó. La prueba es una función del modelo, del
+  estado y de F, y nada más: el orden en que se calculan las pruebas no cambia ninguna.
+- **`run(modelo, fase, ajustes, reduce, elastic, variante, antes, workers, progress, should_stop)`**,
+  el SSR:
+  - `fase` es por defecto la última;
+  - con `antes` = None, las fases anteriores se calculan aquí una vez;
+  - con `workers` = 1, las pruebas se calculan en este proceso;
+  - con más, en un pool de `ogr_core.processes` (el del `pool_scope` abierto en el hilo, o uno
+    propio), y el resultado es el mismo bit a bit (D18).
+
+  Antes de la primera prueba, `run` rechaza lo que no se puede reducir. Si ningún elemento tiene
+  resistencia que reducir (`NothingToReduce`), el modelo es estable con cualquier factor y no hay
+  SSR que hacer.
+- **El progreso y la parada.** `progress` oye cada prueba calculada al acabar, también las
+  descartadas. `should_stop` se pregunta entre las pruebas y, en este proceso, antes de cada
+  corrección. En el pool, la parada levanta el evento del pool, que las pruebas en curso leen antes
+  de cada corrección (`stop_requested`). Una parada sale de `run` con `solver.Cancelled`.
+- **Lo que viaja a cada proceso.** Cada tarea lleva consigo el modelo y el estado de partida (el
+  `pool_scope` no guarda nada). Medido: con 1702 T6 son 0.4 MB, y empaquetarlos cuesta 2 ms, frente a
+  segundos por prueba.
+
+### La norma del criterio en una prueba (medida en la T5)
+
+En una prueba, la carga de la fase, por la que se divide el residuo, es ‖f_final − f_inicial‖ con
+las tensiones de partida ya devueltas. Si la fase del SSR no trae carga propia (repite la anterior),
+esa carga es solo el desequilibrio de devolverlas. Se midió en la zapata flexible del caso 008
+(malla gruesa, 532 T6, Tresca, q = 0.9 (2 + π) c, motor Rust, tolerancia de la búsqueda 0.005), de
+dos maneras:
+
+| | A: la presión desde cero en la fase del SSR | B: la fase del SSR repite la presión de la anterior |
+|---|---|---|
+| F | 1.1171875 | 1.1171875 |
+| Intervalo | (1.1172, 1.1211) | (1.1172, 1.1211) |
+| Pruebas | las 9 con la misma respuesta | las 9 con la misma respuesta |
+| La carga, frente a ‖f_ext‖ | 1 | de 4.6e-2 a 0.19 con F > 1; 1.9e-8 con F ≤ 1 |
+| Segundos | 11.6 | 16.2 |
+
+Con Tresca la carga límite es única, así que las dos deben dar el mismo F, y lo dan.
+
+Con F > 1, la carga de B es entre el 5 % y el 19 % de la de A: el criterio es de 5 a 20 veces más
+estricto, y cuesta más iteraciones (de 100 a 256, frente a 59–218), pero no cambia ninguna decisión.
+
+- **Por debajo de F = 1**, nada sale de la superficie, y la carga es lo que dejó sin equilibrar la
+  fase anterior al converger (1.9e-8 de ‖f_ext‖). Todo es elástico: 20 iteraciones, una por escalón.
+- **Con F = 1**, los puntos plásticos persiguen ese resto hasta el suelo de redondeo: 234
+  iteraciones, 17 de los 20 escalones `floor`, 2.5 s frente a 0.2 s.
+- **Justo por encima de 1** (F = 1.0001 a 1.03), la carga es de 1e-4 a 2.5e-2 y converge normal.
+
+**No se propone otra norma**: no mueve el factor. Su coste se nota solo en la prueba con F = 1, que
+es la primera de la búsqueda por defecto.

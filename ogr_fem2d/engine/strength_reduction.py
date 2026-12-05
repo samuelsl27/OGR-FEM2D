@@ -35,13 +35,45 @@ of the search in series count: the trials, the factor, the interval and the
 reason are the same with any width; those off the path are discarded, and
 counted. The sweep asks all its factors, W at a time.
 
+**The trial (D4, RF-5).** ``trial`` solves the stage of the SSR again from
+the state at the end of the stage before it (``analysis.stage_from``), with
+the model of the trial (``trial_model``): every material marked to be
+reduced, reduced by F (``reference/reduction.py``), and the elements the
+areas leave out (D12) on an elastic copy of their material, appended to the
+table. The starting stresses go back to the reduced surfaces first
+(``project_start``, Ugai 1989). The trial is a function of the model, the
+state and F alone: the order in which the trials are computed changes none
+of them. One that does not converge (the criterion of spec 007, D3) leaves
+its row (``reached``, ``smallest``, its increments), not its fields.
+
+**The run** (``run``): the stages before that of the SSR once, unless their
+state is given (the program's ``calculate`` gives it, spec 009, T12), then
+the search or the sweep with the trials as the oracle: in this process with
+one worker; with W > 1, in a pool of W processes of ``ogr_core.processes``
+(borrowed from the ``pool_scope`` open on the thread, or one of its own),
+each trial in its own task with the model and the state sent with it (the
+scope caches nothing). ``progress`` hears every trial computed, as it ends;
+``should_stop`` is asked between the trials and, in this process, before
+every correction of a trial; in the pool, the stop sets the pool's event,
+which the running trials read before every correction
+(``processes.stop_requested``). A stop leaves ``run`` with
+``solver.Cancelled``. Neither changes a number.
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+import os
+import time
+from dataclasses import dataclass, replace
 from typing import Any, Callable, NamedTuple, Optional, Sequence
+
+from . import analysis
+from .model import EngineModel, Material
+from .reference import solver
+from .reference.elastic import Elastic
+from .reference.reduction import reduced
 
 SEARCH, SWEEP = "search", "sweep"
 MODES = (SEARCH, SWEEP)
@@ -258,3 +290,231 @@ def _check(settings: Settings, width: int) -> None:
         raise ValueError("; ".join(found))
     if not (isinstance(width, int) and width >= 1):
         raise ValueError(f"the width needs a whole number >= 1, not {width!r}")
+
+
+# ---------------------------------------------------------------- the trial
+
+class NothingToReduce(ValueError):
+    """No element of the trials has a strength to reduce: every one is
+    elastic, not marked or left out by the areas. The model is stable for
+    any factor, and there is no SSR to do (spec 009, edge cases)."""
+
+
+def trial_model(m: EngineModel, factor: float, reduce: Optional[Sequence[bool]] = None,
+                elastic: Optional[Sequence[bool]] = None) -> EngineModel:
+    """The model of the trial with ``factor`` (D4, D11, D12): the material
+    ``k`` reduced by ``factor`` where ``reduce[k]`` (None: all of them), the
+    element ``e`` on an elastic copy of its material where ``elastic[e]``
+    (None: none), appended to the table after the materials of ``m``, with
+    the same unit weight. Only the materials in use by an element that is
+    not elastic are reduced; one that cannot be raises
+    ``reduction.NotReducible``. With factor 1 and no element elastic it is
+    ``m`` with the same laws, bit for bit."""
+    n_materials, n_elements = len(m.materials), len(m.elements)
+    reduce = (True,) * n_materials if reduce is None else tuple(bool(x) for x in reduce)
+    elastic = (False,) * n_elements if elastic is None else tuple(bool(x) for x in elastic)
+    if len(reduce) != n_materials:
+        raise ValueError(f"one mark per material: {len(reduce)} for {n_materials}")
+    if len(elastic) != n_elements:
+        raise ValueError(f"one mark per element: {len(elastic)} for {n_elements}")
+    plastic_use = {k for k, out in zip(m.element_material, elastic) if not out}
+    materials = [Material(reduced(mat.law, factor), mat.unit_weight)
+                 if reduce[k] and k in plastic_use else mat
+                 for k, mat in enumerate(m.materials)]
+    copies: dict[int, int] = {}
+    element_material = list(m.element_material)
+    for e, out in enumerate(elastic):
+        if not out:
+            continue
+        k = m.element_material[e]
+        if k not in copies:
+            law, weight = m.materials[k].law, m.materials[k].unit_weight
+            copies[k] = len(materials)
+            materials.append(Material(law if isinstance(law, Elastic)
+                                      else Elastic(law.young, law.poisson), weight))
+        element_material[e] = copies[k]
+    return replace(m, materials=tuple(materials), element_material=tuple(element_material))
+
+
+def reducible(m: EngineModel, reduce: Optional[Sequence[bool]] = None,
+              elastic: Optional[Sequence[bool]] = None) -> int:
+    """How many elements of the trials have a strength to reduce; raises
+    ``NothingToReduce`` when none has, and ``reduction.NotReducible`` when
+    a marked material in use cannot be reduced (D9)."""
+    probe = trial_model(m, 2.0, reduce, elastic)
+    count = sum(1 for k in probe.element_material
+                if not isinstance(probe.materials[k].law, Elastic)
+                and probe.materials[k].law is not m.materials[k].law)
+    if not count:
+        raise NothingToReduce("no element has a strength to reduce: every one is elastic, "
+                              "not marked or out of the areas, and the model is stable "
+                              "for any factor")
+    return count
+
+
+class Row(NamedTuple):
+    """A trial of the table (RF-10): the factor; whether it converged; when
+    it converged, whether the stage was solved (False: it changed nothing,
+    ``solver.NoLoadError``) and the largest displacement of a node during
+    the trial; when it did not, the fraction of the stage's load it reached,
+    the smallest increment tried and why it failed; and in both, the
+    iterations and the increments tried. The same with any process, order
+    or progress."""
+    factor: float
+    converged: bool
+    solved: bool
+    reached: float
+    smallest: Optional[float]
+    displacement: Optional[float]
+    iterations: int
+    increments: tuple
+    failure: str = ""
+
+
+@dataclass(frozen=True)
+class TrialRun:
+    """A trial computed: its row, its fields when it converged (the stage's
+    outcome; None when it did not), and what changes from run to run: the
+    seconds it took and the process that computed it."""
+    row: Row
+    outcome: Optional[analysis.StageOutcome]
+    seconds: float
+    process: int
+
+
+def trial(m: EngineModel, stage: int, before: Optional[analysis.StageOutcome], factor: float,
+          reduce: Optional[Sequence[bool]] = None, elastic: Optional[Sequence[bool]] = None,
+          variant=solver.REFERENCE, should_stop: Optional[Callable[[], bool]] = None
+          ) -> TrialRun:
+    """The trial with ``factor``: stage ``stage`` of the model of the trial
+    solved from ``before`` (the module's notes)."""
+    clock = time.perf_counter()
+    model = trial_model(m, factor, reduce, elastic)
+    try:
+        out = analysis.stage_from(model, stage, before, variant, None, should_stop,
+                                  project_start=True)
+    except solver.INCREMENT_FAILURES as err:
+        increments = tuple(err.increments)
+        row = Row(factor, False, False, float(err.reached), float(err.smallest), None,
+                  sum(inc.iterations for inc in increments), increments,
+                  f"{type(err).__name__}: {err}")
+        return TrialRun(row, None, time.perf_counter() - clock, os.getpid())
+    start = (before.displacement if before is not None else [0.0] * len(out.displacement))
+    moved = [a - b for a, b in zip(out.displacement, start)]
+    largest = max((math.hypot(moved[2 * n], moved[2 * n + 1])
+                   for n in range(len(moved) // 2)), default=0.0)
+    row = Row(factor, True, out.solved, 1.0, None, largest,
+              sum(inc.iterations for inc in out.increments), tuple(out.increments))
+    return TrialRun(row, out, time.perf_counter() - clock, os.getpid())
+
+
+# ---------------------------------------------------------------- the run
+
+@dataclass(frozen=True)
+class Reduction:
+    """A strength reduction: the stage it was done on, its settings, the
+    processes its trials ran in, how many elements had their strength
+    reduced, and the search's result, whose trials carry a ``TrialRun``
+    each."""
+    stage: int
+    settings: Settings
+    workers: int
+    reduced_elements: int
+    result: Result
+
+
+def _variant_named(name: str):
+    if name == solver.REFERENCE.name:
+        return solver.REFERENCE
+    from .compiled import RUST
+    if name == RUST.name:
+        return RUST
+    raise ValueError(f"no variant of the engine called {name!r}")
+
+
+def _work(task) -> TrialRun:
+    """A trial in a worker of the pool (module level: the pool pickles it
+    by name); it stops when the pool's event is set."""
+    from ogr_core.processes import stop_requested
+    m, stage, before, factor, reduce, elastic, variant = task
+    return trial(m, stage, before, factor, reduce, elastic, _variant_named(variant),
+                 stop_requested)
+
+
+def _here(m, stage, before, reduce, elastic, variant, progress, should_stop) -> Oracle:
+    def oracle(factors):
+        answers = []
+        for f in factors:
+            if should_stop is not None and should_stop():
+                raise solver.Cancelled(f"stopped before the trial with F = {f:.6g}")
+            run_ = trial(m, stage, before, f, reduce, elastic, variant, should_stop)
+            if progress is not None:
+                progress(run_)
+            answers.append(Answer(run_.row.converged, run_))
+        return answers
+    return oracle
+
+
+def _in_pool(pool, drop, m, stage, before, reduce, elastic, variant, progress,
+             should_stop) -> Oracle:
+    from ogr_core.processes import wait_or_stop
+
+    def oracle(factors):
+        futures = {pool.submit(_work, (m, stage, before, f, reduce, elastic, variant.name)): k
+                   for k, f in enumerate(factors)}
+        answers: list[Any] = [None] * len(factors)
+        pending = set(futures)
+        try:
+            while pending:
+                done, pending = wait_or_stop(pending, should_stop=should_stop, drop=drop)
+                for future in done:
+                    run_ = future.result()
+                    if progress is not None:
+                        progress(run_)
+                    answers[futures[future]] = Answer(run_.row.converged, run_)
+        except BaseException:
+            for future in pending:
+                future.cancel()
+            drop()
+            raise
+        return answers
+    return oracle
+
+
+def run(m: EngineModel, stage: Optional[int] = None, settings: Settings = Settings(),
+        reduce: Optional[Sequence[bool]] = None, elastic: Optional[Sequence[bool]] = None,
+        variant=solver.REFERENCE, before: Optional[analysis.StageOutcome] = None,
+        workers: int = 1, progress: Optional[Callable[[TrialRun], None]] = None,
+        should_stop: Optional[Callable[[], bool]] = None) -> Reduction:
+    """The strength reduction of stage ``stage`` of ``m`` (None: the last),
+    with the materials ``reduce`` marks reduced and the elements ``elastic``
+    marks elastic (``trial_model``), from ``before``, the state at the end
+    of the stage before (None: computed here, or the initial state for the
+    first stage), in ``workers`` processes (the module's notes)."""
+    stage = len(m.stages) - 1 if stage is None else stage
+    if not 0 <= stage < len(m.stages):
+        raise ValueError(f"the model has no stage {stage}")
+    if not (isinstance(workers, int) and workers >= 1):
+        raise ValueError(f"the processes need a whole number >= 1, not {workers!r}")
+    _check(settings, workers)
+    count = reducible(m, reduce, elastic)
+    if before is None and stage > 0:
+        for k, outcome in enumerate(analysis.stages(m, variant, None, should_stop)):
+            if k == stage - 1:
+                before = outcome
+                break
+    if workers == 1:
+        oracle = _here(m, stage, before, reduce, elastic, variant, progress, should_stop)
+        result = run_mode(oracle, settings, 1)
+    else:
+        from ogr_core.processes import BatchStopped, current_pool_scope, pool_scope
+        with pool_scope():
+            scope = current_pool_scope()
+            pool = scope.borrow(workers)
+            oracle = _in_pool(pool, scope.discard, m, stage, before, reduce, elastic,
+                              variant, progress, should_stop)
+            try:
+                result = run_mode(oracle, settings, workers)
+            except BatchStopped:
+                raise solver.Cancelled("the strength reduction was stopped") from None
+    return Reduction(stage, settings, workers, count, result)

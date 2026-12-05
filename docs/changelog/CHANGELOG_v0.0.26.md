@@ -124,3 +124,58 @@ las regiones de un modelo con dos contactos finos pueden cambiar, y que la suite
 - `pyproject.toml`, el `.venv` (`pip install --no-deps --force-reinstall`, la etiqueta) y AGENTS.md
   (Stack y la línea `shared:`), a la v0.2.20.
 - La fila de FEM2D en `docs/consumidores.md` de OGR-Core se corrige allí.
+
+## T5: la prueba y el SSR en el motor
+
+`engine/strength_reduction.py` (la documentación, en `docs/motor/reduccion.md`):
+- **`trial_model`**, el modelo de una prueba: los materiales marcados, reducidos; los elementos que
+  dejan fuera las áreas, en una copia elástica de su material, añadida a la tabla (D11, D12).
+- **`trial`**, una prueba: la fase desde el estado de la anterior, con `project_start`. Deja su fila
+  (`Row`). Si no converge, quedan `reached`, `smallest`, por qué y sus incrementos, y no sus campos.
+- **`run`**, el SSR:
+  - las fases anteriores, una vez, si no se le da el estado;
+  - la búsqueda o el barrido, con las pruebas como oráculo, en este proceso o en un pool de
+    `ogr_core.processes` (D18);
+  - el progreso, por prueba;
+  - la parada, entre las pruebas y dentro de una, también en el pool;
+  - `NothingToReduce`, si no hay nada que reducir.
+- **Lo que viaja a cada proceso.** El plan decía «una vez por proceso». Va con cada tarea, que es lo
+  que pide el `pool_scope` del núcleo. Medido: con 1702 T6, 0.4 MB y 2 ms, frente a segundos por
+  prueba.
+
+### Lo que se midió: la norma del criterio en una fase sin carga propia
+
+Es la anomalía vigilada de D4. Se midió en la zapata flexible del caso 008 (532 T6, Tresca,
+0.9 (2 + π) c), con el SSR de dos maneras:
+- **A**, en la fase que aplica la presión desde cero;
+- **B**, en una fase que repite la anterior, donde la carga es solo el desequilibrio de devolver las
+  tensiones.
+
+Las dos dan **F = 1.1171875 con el mismo intervalo, y las 9 pruebas, la misma respuesta**. En B, la
+carga es el 5–19 % de ‖f_ext‖ con F > 1, que cuesta más iteraciones, pero no cambia ninguna decisión.
+Con F ≤ 1 es el resto de la fase anterior (1.9e-8 de ‖f_ext‖):
+- con F < 1 todo es elástico, y se resuelve en una iteración por escalón;
+- con F = 1, los puntos plásticos lo persiguen hasta el suelo de redondeo: 234 iteraciones, 17
+  escalones `floor`, 2.5 s frente a 0.2 s.
+
+**No se propone otra norma.** La tabla, en `docs/motor/reduccion.md`.
+
+### Tests
+
+`tests/test_ssr_run_v0026.py`, 11 tests:
+- F = 1 es la fase calculada, bit a bit, también la primera;
+- el orden de las pruebas no cambia ninguna;
+- la fila de una prueba que no converge;
+- el modelo de una prueba, con sus marcas y lo que rechaza; las marcas mueven la prueba (regla 7);
+- **con 1 y con 4 procesos, el mismo resultado bit a bit**, en procesos distintos (más de uno y como
+  mucho 4), en menos tandas, y lo mismo con el barrido;
+- con el progreso y con el estado dado, lo mismo; con otro estado, otra tabla;
+- la parada entre pruebas, dentro de una y en el pool.
+
+Las 6 mutaciones se detectan todas:
+- la prueba sin `project_start`;
+- la copia elástica con la ley plástica;
+- un material no marcado, reducido;
+- las respuestas del pool en el orden en que acaban;
+- el estado dado, sin usar;
+- la parada sin preguntar entre pruebas.

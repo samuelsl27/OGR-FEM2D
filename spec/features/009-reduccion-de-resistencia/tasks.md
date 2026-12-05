@@ -99,7 +99,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   *T3 y T4 hechas (2026-12-05, v0.0.26)*: `analysis.stage_from` y `solve_stage(…, project_start)`;
   sin devolver las tensiones, la prueba con c/1.05 sobre 0.9 (2 + π) c no arranca (`reached` = 0), y
   devolviéndolas converge en sus 20 escalones. Mutaciones: 5 de 5 y 2 de 2.
-- [ ] T5. **La prueba y el SSR en el motor** (D4, RF-1 a RF-5): `strength_reduction.run`, con la
+- [x] T5. **La prueba y el SSR en el motor** (D4, RF-1 a RF-5): `strength_reduction.run`, con la
   lista de materiales ampliada (reducidos, copias elásticas) y la tabla de pruebas. **Y la medida
   de la norma del criterio** en una fase sin carga propia (un campo constante en una zapata de
   Tresca con su presión ya aplicada en una fase anterior).
@@ -110,6 +110,10 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   pruebas se paran entre una y otra y dentro de una (`should_stop`); el progreso no cambia ningún
   número. La medida de la norma, en el changelog, con lo que se propone si hace falta otra (regla 6:
   se reporta antes de cambiar nada).
+
+  *Hecho (2026-12-05)*: `trial_model`, `trial` y `run`, con el pool de `ogr_core.processes`. La
+  norma, medida en la zapata del caso 008: con la presión en la fase del SSR o repetida, el mismo F
+  y las mismas 9 respuestas; solo cuesta más la prueba con F = 1. No se propone otra.
 - [ ] T6. **Las identidades en el motor** (RF-6, D8, D11, D12): en una zapata de Tresca gruesa sin
   peso y en un talud grueso con peso desde cero, en la suite.
 
