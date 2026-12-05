@@ -4,10 +4,18 @@
 The test runner of OGR FEM2D: the suite's runner (``ogr_core.testing.runner``),
 pointed at this repository.
 
-    python tests/_runner.py            # everything; what CI runs
+    python tests/_runner.py --jobs 8   # everything, in 8 processes: before a commit
+    python tests/_runner.py            # everything, in one process: what CI runs
     python tests/_runner.py t6         # files whose name contains it
     python tests/_runner.py -k patch   # tests whose name contains it
     python tests/_runner.py --list     # show the selection, run nothing
+
+``--jobs N`` splits the files into N chunks, each its own process, balanced by
+what every file took the last time on this machine (kept under ``LABEL``, in
+the temporary folder); the files with ``SERIAL_LANE = True`` (they compare with
+the clock) run alone at the end. A chunk whose process dies, or that runs
+fewer tests than the source has, turns the run red. ``--fast`` leaves out the
+files of ``tests/_slow.txt`` and says ``FILTERED RUN``: not a whole run.
 
 Run it with the project's environment (``.venv``), where ``ogr-core`` is
 installed from the tag ``pyproject.toml`` pins, as in CI. Another Python may
@@ -57,6 +65,9 @@ except ImportError:
 #: The packages this repository contains, and the one it takes from the core.
 OWN = ("ogr_fem2d",)
 SHARED = ("ogr_core",)
+#: The name this repository's durations are kept under on the machine: what
+#: ``--jobs`` balances its chunks with and ``--write-slow-list`` reads.
+LABEL = "ogr-fem2d"
 
 
 from ogr_core.testing import leaks  # noqa: E402
@@ -136,7 +147,7 @@ def pinned() -> dict:
 
 def config() -> dict:
     return {"own": OWN, "shared": SHARED, "pinned": pinned(), "hooks": HOOKS,
-            "allowed": ALLOWED, "run_folders": RUN_FOLDERS}
+            "allowed": ALLOWED, "run_folders": RUN_FOLDERS, "label": LABEL}
 
 
 def main(patterns=(), k=None, list_only=False) -> int:

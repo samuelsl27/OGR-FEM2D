@@ -60,7 +60,8 @@ Autor y titular del copyright: Samuel Sáez López (UPCT). Licencia AGPL-3.0-or-
 ## Comandos
 
 ```bash
-QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py          # toda la suite (lo que corre la CI)
+QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py --jobs 8 # toda la suite en 8 procesos (antes de cada commit)
+QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py          # toda la suite en serie (lo que corre la CI)
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py t6       # archivos que contengan eso
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py -k patch # tests con ese nombre
 ```
@@ -72,6 +73,15 @@ normal, `shared: ogr_core 0.2.13 …\.venv\Lib\site-packages\ogr_core (installed
 instalar algo más en el `.venv`, `--no-deps`: con sus dependencias, pip volvería a resolver el
 núcleo por su cuenta. Una ejecución filtrada no es evidencia para cerrar una tarea: antes, la suite
 entera.
+
+**En paralelo** (decisión de la propietaria del 2026-12-05, como OGR Slip2D): `--jobs N` reparte
+los archivos en N procesos, equilibrados con lo que tardó cada uno la última vez en este equipo, y
+deja para el final, solos, los que comparan con el reloj (`SERIAL_LANE = True` en el archivo, con su
+porqué). Es la suite entera y vale para un commit; verde es `Failed: 0` sin fugas ni tramos muertos.
+Medido el 2026-12-05 (16 núcleos, 32 hilos): 26 min en serie y 14 min 20 s con `--jobs 8` (1147
+tests); el archivo más lento, `test_validation_cases_v001.py`, tarda 7.5 min solo y pone el suelo.
+La CI sigue corriendo en serie. Un test que compara con el reloj lleva `SERIAL_LANE = True`; uno que
+escribe archivos, en una carpeta temporal (dos tramos chocarían en una ruta fija).
 
 ## Un núcleo y varios programas
 

@@ -12,6 +12,10 @@ element thick and inactive elements.
 """
 from __future__ import annotations
 
+#: It compares with the clock: in a run with --jobs it runs alone, at the end
+#: (ogr_core.testing.runner, SERIAL_LANE), so no other chunk shares its cores.
+SERIAL_LANE = True
+
 import time
 
 import numpy as np
