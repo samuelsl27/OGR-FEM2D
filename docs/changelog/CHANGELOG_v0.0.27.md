@@ -238,3 +238,39 @@ informe se rompía:
 
 `tests/test_ssr_report_v0027.py`, 4 tests. Las 2 mutaciones se detectan: la sección sin las
 pruebas, y la sección en un modelo sin SSR.
+
+## T14: los modelos de los casos (cierra la parte B)
+
+`tests/_cases_model.py`. Los constructores leen su `esperado.json` y no miden nada:
+- **`model_ssr_footing(caso, variante, h, familia)`**, para 016 y 017: la geometría, el material y
+  los ajustes del caso hermano (013 y 014), con una presión normal hacia el terreno en el tramo de
+  la carga, en una fase, y el SSR de esa fase. Las familias de malla son A (crecimiento 2, la del
+  hermano) y B (1.5).
+- **`model_slope(caso, h)`**, para 018 a 021: su contorno; su material con el peso cargado desde cero
+  (`body_force`, sin tensión inicial, D13); los lados verticales sujetos en x, la base fija y el resto
+  libre; malla uniforme.
+
+Un caso sin su malla fijada no se construye con ella.
+
+**Las presiones y los F de las variantes se comprobaron otra vez contra sus fórmulas**, escritas en
+el test: (2 + π) c, y c N_c(φ) con la N_c de Davis y Selvadurai. El F de cada variante es la raíz de
+(c/F) N_c(φ_F) = q por bisección, y en 016 es q_c/q exacto. Coinciden con los `esperado.json` del
+T0b a 1e-9.
+
+### Tests
+
+`tests/test_ssr_cases_model_v0027.py`, 8 tests:
+- lo que dice cada `esperado.json` frente al de su hermano y a la fórmula;
+- el modelo de cada caso;
+- las dos familias de malla;
+- en el motor: las fuerzas de la presión suman q b, y las del peso, γ por el área; las restricciones
+  nudo a nudo;
+- la negativa sin malla.
+
+Las 6 mutaciones de los constructores se detectan:
+- la presión en MPa;
+- la presión con el otro signo;
+- los lados del talud libres;
+- el peso sin cargar;
+- la tolerancia de la búsqueda, la del programa;
+- la familia B con el crecimiento de la A.

@@ -290,3 +290,134 @@ def footing_pressure(m: md.Model, outcome, nodes=None) -> float:
     area = math.pi * b ** 2 if m.analysis == md.AXISYMMETRIC else b
     nodes = footing_nodes(m) if nodes is None else nodes
     return -sum(outcome.reactions[n][1] for n in nodes) / area / KPA
+
+
+# --------------------------------------------- 016 to 021: the strength reduction
+SSR_FOOTINGS = ("016-prandtl-presion-tresca-ssr", "017-prandtl-presion-c-phi-ssr")
+SLOPES = ("018-talud-arcilla-griffiths-lane-ssr", "019-talud-c-phi-griffiths-lane-ssr",
+          "020-acads-1a-ssr", "021-arai-tagyo-ej1-ssr")
+_SSR_TITLES = {
+    SSR_FOOTINGS[0]: "Caso 016: presión de Prandtl en Tresca, por reducción de resistencia",
+    SSR_FOOTINGS[1]: "Caso 017: presión de Prandtl con c y phi, por reducción de resistencia",
+    SLOPES[0]: "Caso 018: talud de arcilla de Griffiths y Lane (ej. 3), por reducción de resistencia",
+    SLOPES[1]: "Caso 019: talud c-phi de Griffiths y Lane (ej. 1), por reducción de resistencia",
+    SLOPES[2]: "Caso 020: ACADS 1(a), por reducción de resistencia",
+    SLOPES[3]: "Caso 021: Arai y Tagyo (1985), ej. 1, por reducción de resistencia",
+}
+#: the growth of the bounds beyond the first window, by family (the esperado.json, "familias")
+FAMILY_GROWTH = {"A": 2.0, "B": 1.5}
+
+
+def _ssr_settings(c: dict) -> md.SsrSettings:
+    s = c["ssr"]
+    return md.SsrSettings(active=True, stage=None, mode={"busqueda": "search",
+                                                         "barrido": "sweep"}[s["modo"]],
+                          initial=s["inicial"], step=s["paso"], tolerance=s["tolerancia"],
+                          f_min=s["f_min"], f_max=s["f_max"], max_trials=s["pruebas_max"])
+
+
+def _solver(stage: dict) -> md.SolverSettings:
+    return md.SolverSettings(tolerance=stage["tolerancia"], max_iterations=stage["iteraciones_max"],
+                             max_cuts=stage["particiones_max"], steps=stage["escalones"],
+                             line_search=stage["busqueda_lineal"])
+
+
+def ssr_footing_mesh_settings(b: float, h: float, family: str = "A",
+                              boundary_nodes: int = 4) -> g.MeshSettings:
+    """The mesh of cases 016 and 017: the three nested windows of the
+    footing cases with bounds h, k h and k^2 h, k^3 h beyond; k = 2 in
+    family A (that of cases 013 and 014), 1.5 in family B."""
+    k = FAMILY_GROWTH[family]
+    if family == "A":
+        return footing_mesh_settings(b, h, boundary_nodes)
+
+    def box(x, y):
+        return ((0.0, 0.0), (0.0, -y), (x, -y), (x, 0.0))
+
+    return g.MeshSettings(boundary_nodes=boundary_nodes, max_size=k ** 3 * h,
+                          windows=(g.Window(box(1.5 * b, 0.5 * b), h),
+                                   g.Window(box(3.0 * b, 1.5 * b), k * h),
+                                   g.Window(box(6.0 * b, 3.0 * b), k ** 2 * h)))
+
+
+def model_ssr_footing(name: str, variant: str, h: float | None = None,
+                      family: str = "A") -> md.Model:
+    """Case 016 or 017, variant ``variant`` ("a" or "b"), as a model, not
+    meshed: the geometry, the material and the boundary of its sibling (013
+    or 014), a uniform pressure q (normal, into the ground: on the flat
+    surface, vertical and downward) on the footing's segment in one stage,
+    the settings of the solution of the case, and its strength reduction on
+    that stage. ``h``: the size of its mesh; None is the case's."""
+    case_ = case(name)
+    c = case_["modelo"]
+    geo, mat = c["geometria"], c["material"]
+    b, w, d = geo["b"], geo["W"], geo["D"]
+    h = c["malla"]["h"] if h is None else h
+    if h is None:
+        raise ValueError(f"{name}: its mesh is not fixed yet")
+    q = KPA * next(v["q"] for v in case_["variantes"] if v["id"] == variant)
+    ext = B("ext", md.EXTERNAL, ((0.0, -d), (w, -d), (w, 0.0), (b, 0.0), (0.0, 0.0)), True,
+            (md.SegmentAttr(FOOTING_SEGMENT, divisions=math.ceil(b / h)),), name="Exterior")
+    every = (True,)
+    return md.Model(
+        summary=md.Summary(f"{_SSR_TITLES[name]}, variante {variant}", "", "2026-12-05",
+                           f"validacion/casos/{name}"),
+        units="metric_mpa",
+        boundaries=(ext,),
+        materials=(md.Material("soil", "Terreno", KPA * mat["E"], mat["nu"], law=md.MOHR_COULOMB,
+                               cohesion=KPA * mat["c"], phi=mat["phi"], psi=mat["psi"],
+                               ssr=mat["ssr"]),),
+        stages=(md.Stage("1", "Presión"),),
+        assignments=(md.Assignment((0.5 * w, -0.5 * d), "soil", (False,)),),
+        conditions=(md.Condition(md.FREE, md.Span("ext", (w, 0.0), (0.0, 0.0)), active=every,
+                                 name="Superficie"),
+                    md.Condition(md.X, md.Span("ext", (w, -d), (w, 0.0)), active=every,
+                                 name="Lateral"),
+                    md.Condition(md.X, md.Span("ext", (0.0, 0.0), (0.0, -d)), active=every,
+                                 name="Simetría")),
+        loads=(md.DistributedLoad(md.Span("ext", (b, 0.0), (0.0, 0.0)), q, q, md.NORMAL,
+                                  factors=(1.0,), name="Presión"),),
+        solver=_solver(c["fase"]),
+        ssr=_ssr_settings(c),
+        mesh_settings=ssr_footing_mesh_settings(b, h, family, c["malla"]["nudos_contorno"]))
+
+
+def model_slope(name: str, h: float | None = None) -> md.Model:
+    """Case 018, 019, 020 or 021 as a model, not meshed: its contour, its
+    material with its unit weight loaded from zero in the stage (body
+    force, no initial stress: spec 009, D13), the vertical sides held in x,
+    the base (the lowest side) fixed by the default of the external
+    boundary, the rest free; the settings of the solution of the case
+    (the program's) and its strength reduction on its one stage; a uniform
+    mesh of bound ``h`` (None: the case's)."""
+    c = case(name)["modelo"]
+    mat = c["material"]
+    h = c["malla"]["h"] if h is None else h
+    if h is None:
+        raise ValueError(f"{name}: its mesh is not fixed yet")
+    pts = tuple((float(x), float(y)) for x, y in c["geometria"]["contorno"])
+    ext = B("ext", md.EXTERNAL, pts, True, name="Exterior")
+    base = min(y for _x, y in pts)
+    conditions = []
+    for k, (p, q) in enumerate(zip(pts, pts[1:] + pts[:1])):
+        span = md.Span("ext", p, q)
+        if p[0] == q[0]:
+            conditions.append(md.Condition(md.X, span, active=(True,), name=f"Lado {k}"))
+        elif not (p[1] == q[1] == base):
+            conditions.append(md.Condition(md.FREE, span, active=(True,), name=f"Superficie {k}"))
+    xs = [x for x, _y in pts]
+    inside = (0.5 * (min(xs) + max(xs)), base + 0.5)
+    return md.Model(
+        summary=md.Summary(_SSR_TITLES[name], "", "2026-12-05", f"validacion/casos/{name}"),
+        units="metric_kpa",
+        boundaries=(ext,),
+        materials=(md.Material("soil", "Terreno", mat["E"], mat["nu"], unit_weight=mat["gamma"],
+                               initial_loading=md.BODY_FORCE, law=md.MOHR_COULOMB,
+                               cohesion=mat["c"], phi=mat["phi"], psi=mat["psi"],
+                               ssr=mat["ssr"]),),
+        stages=(md.Stage("1", "Peso propio"),),
+        assignments=(md.Assignment(inside, "soil", (False,)),),
+        conditions=tuple(conditions),
+        solver=_solver(c["fase"]),
+        ssr=_ssr_settings(c),
+        mesh_settings=g.MeshSettings(kind=g.UNIFORM, size=h))

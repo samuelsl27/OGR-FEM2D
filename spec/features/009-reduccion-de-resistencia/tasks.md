@@ -205,12 +205,15 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
   *Hecho (2026-12-05)*: la sección del SSR; dos valores mal formados (de la T9 y de la T13),
   encontrados por su test y corregidos.
-- [ ] T14. **Los modelos de los casos** (D16): sus constructores en `tests/_cases_model.py`, sin
+- [x] T14. **Los modelos de los casos** (D16): sus constructores en `tests/_cases_model.py`, sin
   medir.
 
   *Hecho cuando:* cada constructor da el problema de su `caso.md` (geometría, material, contornos,
   cargas, ajustes), comprobado sin resolver nada; mutaciones del constructor, como en la v0.0.25.
   Cierra la parte B.
+
+  *Hecho (2026-12-05)*: `model_ssr_footing` y `model_slope`; las presiones y los F de las variantes,
+  comprobados otra vez contra sus fórmulas.
 
 ## Parte C — v0.0.28: la interfaz
 
