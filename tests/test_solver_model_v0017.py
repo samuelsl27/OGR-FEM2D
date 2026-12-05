@@ -56,6 +56,7 @@ from pathlib import Path
 
 import _cases_model
 import _footing as ft
+import _format
 import _models
 import _results
 from ogr_core.api import InvalidArgument, NotFound
@@ -115,7 +116,7 @@ class TestTheFile:
             m = edit.set_solver(base, **{name: value})
             text = ogr_file.dumps(m)
             d = json.loads(text)
-            assert d["format_version"] == 3 and set(d["solver"]) == {f.name for f in
+            assert d["format_version"] == 4 and set(d["solver"]) == {f.name for f in
                                                                      fields(md.SolverSettings)}
             back = ogr_file.loads(text)
             assert back == m and back.solver == m.solver != base.solver, name
@@ -126,16 +127,16 @@ class TestTheFile:
 
     def test_a_file_of_version_1_is_read_with_the_defaults(self):
         m = translate.mesh(_models.tunnel())
-        d = json.loads(ogr_file.dumps(m))
+        d = _format.as_version_3(json.loads(ogr_file.dumps(m)))
         del d["solver"]
         for x in d["materials"]:            # version 3 (spec 008, D15) added them
             del x["law"], x["parameters"]
         d["format_version"] = 1
         old = ogr_file.loads(json.dumps(d))
         assert old == m and old.solver == md.SolverSettings()
-        assert json.loads(ogr_file.dumps(old))["format_version"] == 3
+        assert json.loads(ogr_file.dumps(old))["format_version"] == 4
         # it does not matter what the model written had: a version 1 has none
-        other = json.loads(ogr_file.dumps(edit.set_solver(m, tolerance=1e-3)))
+        other = _format.as_version_3(json.loads(ogr_file.dumps(edit.set_solver(m, tolerance=1e-3))))
         del other["solver"]
         for x in other["materials"]:
             del x["law"], x["parameters"]

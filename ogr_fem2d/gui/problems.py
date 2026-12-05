@@ -41,6 +41,12 @@ RULE_TEXT = {
     "load": "A load is not well given: Loading.",
     "mesh": "The mesh is not well formed: Mesh > Discretize and Mesh.",
     "solver": "A calculation setting is not well given: Analysis > Calculation Settings.",
+    "ssr": "The strength reduction is not well given: Analysis > Strength Reduction.",
+    "ssr_area": "An area of the strength reduction is not well given: a closed polygon that "
+                "does not cross itself, and areas of one kind only.",
+    "ssr_material": "The strength reduction has nothing it can reduce: mark a plastic material "
+                    "that is not Hoek-Brown, and leave Hoek-Brown unmarked: Properties > Define "
+                    "Materials.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "
@@ -68,10 +74,13 @@ _WHERE = (
     (re.compile(r"^stratum (.*)$"), "stratum %s"),
     (re.compile(r"^point (.*)$"), "point %s"),
     (re.compile(r"^solver, (.*)$"), "the calculation settings, %s"),
+    (re.compile(r"^ssr, (.*)$"), "the strength reduction, %s"),
+    (re.compile(r"^ssr area (.*)$"), "the strength reduction area %s"),
 )
 _PLAIN = {"model": "the model", "settings": "the mesh settings",
           "field stress": "the field stress", "mesh": "the mesh",
-          "solver": "the calculation settings"}
+          "solver": "the calculation settings", "ssr": "the strength reduction",
+          "ssr areas": "the strength reduction areas"}
 
 
 def where_text(where: str) -> str:

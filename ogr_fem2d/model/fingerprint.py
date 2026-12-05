@@ -18,7 +18,10 @@ writes them (the shortest text that reads back to the same number).
   the model), so renaming an id everywhere does not move it. A refinement
   window is taken in one form (``mesh.geometry.canonical_polygon``): the
   same rectangle written from another corner, or the other way round, is
-  the same model (spec 006, T29). The results of
+  the same model (spec 006, T29); so is an area of the strength reduction
+  (spec 009, D15), named by its place. The share of processors of the
+  trials (``solver.cpu_percent``, spec 009, D18) is out: it changes how
+  many trials run at once, never a number. The results of
   spec 005 will carry it (ADR-0003).
 * ``document_fingerprint``: everything in the file but ``written_by``, which
   is who wrote it, not what it holds.
@@ -96,6 +99,10 @@ def _by_place(d: dict) -> dict:
         if "span" in ld:
             ld["span"] = span(ld["span"])
         ld["factors"] = per_stage(ld["factors"])
+    place = {s: k for k, s in enumerate(stages)}
+    d["ssr"]["stage"] = place.get(d["ssr"]["stage"], d["ssr"]["stage"])
+    for a in d["ssr_areas"]:
+        a.pop("id")
     return d
 
 
@@ -115,6 +122,9 @@ def model_fingerprint(m) -> str:
     from ..mesh.geometry import canonical_polygon
     for w in d["mesh_settings"]["windows"]:
         w["polygon"] = [list(p) for p in canonical_polygon(w["polygon"])]
+    for a in d["ssr_areas"]:
+        a["vertices"] = [list(p) for p in canonical_polygon(a["vertices"])]
+    d["solver"].pop("cpu_percent")
     return digest(_by_place(d))
 
 

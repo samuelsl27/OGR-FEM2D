@@ -191,11 +191,13 @@ def project_summary(ws, project_id: Optional[str] = None) -> dict:
 @OPERATIONS.operation("project_validate", toolset="core")
 def project_validate(ws, project_id: Optional[str] = None) -> dict:
     """Whether the model can be calculated, and every reason it cannot:
-    its problems, the state of its mesh, the materials without E or nu."""
+    its problems, what its strength reduction cannot reduce, the state of
+    its mesh, the materials without E or nu."""
     handle = ws.get(project_id)
     with ws.reading(handle.id, "validate") as held:
         m = held.model
-        found = [{"rule": p.rule, "where": p.where, "message": p.message} for p in md.problems(m)]
+        found = [{"rule": p.rule, "where": p.where, "message": p.message}
+                 for p in md.problems(m) + md.ssr_material_problems(m)]
         mesh = mesh_state(m)
         missing = [x.id for x in m.materials if x.E is None or x.nu is None]
         return {"project_id": handle.id, "ready": not found and mesh == "current" and not missing,

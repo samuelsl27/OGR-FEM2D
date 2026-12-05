@@ -61,6 +61,7 @@ from dataclasses import replace
 import numpy as np
 
 import _cases_model as cm
+import _format
 from ogr_fem2d.engine import analysis
 from ogr_fem2d.engine import model as em
 from ogr_fem2d.engine.compiled import RUST
@@ -228,7 +229,10 @@ class TestTheFiles:
 
         for name in cm.FOOTINGS:
             written = cm.path(name).read_bytes().decode("utf-8")
-            assert body(ogr_file.dumps(_opened(name))) == body(written), name
+            # written by the v0.0.25 in version 3; version 4 (spec 009, D15) adds the SSR
+            again = body(ogr_file.dumps(_opened(name)))
+            assert '  "format_version": 4,' in again, name
+            assert _format.lines_as_version_3(again) == body(written), name
             assert '  "format_version": 3,' in written.splitlines(), name
 
     def test_built_again_the_same_model(self):

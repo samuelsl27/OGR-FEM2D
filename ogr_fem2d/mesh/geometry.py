@@ -525,18 +525,26 @@ def _settings_problems(m: MeshInput, add) -> None:
         poly = window.polygon
         if not (_finite(window.size) and window.size > 0.0):
             add("window", where, f"size {window.size!r} is not a length > 0")
-        if len(poly) < 3 or not all(len(q) == 2 and _finite(*q) for q in poly):
-            add("window", where, "needs at least three points of two finite numbers")
-            continue
-        area = 0.5 * sum(poly[k][0] * poly[(k + 1) % len(poly)][1]
-                         - poly[(k + 1) % len(poly)][0] * poly[k][1]
-                         for k in range(len(poly)))
-        idx = list(range(len(poly)))
-        edges = _ring_edges(tuple(idx))
-        simple = all(not _straight_meet(e, f, poly)
-                     for x, e in enumerate(edges) for f in edges[x + 1:])
-        if area == 0.0 or not simple:
-            add("window", where, "the polygon has no area or crosses itself")
+        why = polygon_problem(poly)
+        if why:
+            add("window", where, why)
+
+
+def polygon_problem(poly) -> str:
+    """Why ``poly`` is not a simple polygon with an area (empty when it
+    is): a refinement window (D9), an area of the strength reduction (spec
+    009, D12)."""
+    if len(poly) < 3 or not all(len(q) == 2 and _finite(*q) for q in poly):
+        return "needs at least three points of two finite numbers"
+    area = 0.5 * sum(poly[k][0] * poly[(k + 1) % len(poly)][1]
+                     - poly[(k + 1) % len(poly)][0] * poly[k][1]
+                     for k in range(len(poly)))
+    edges = _ring_edges(tuple(range(len(poly))))
+    simple = all(not _straight_meet(e, f, poly)
+                 for x, e in enumerate(edges) for f in edges[x + 1:])
+    if area == 0.0 or not simple:
+        return "the polygon has no area or crosses itself"
+    return ""
 
 
 def _point_problems(m: MeshInput, add) -> bool:

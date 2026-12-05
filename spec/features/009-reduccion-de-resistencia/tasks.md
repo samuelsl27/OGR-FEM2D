@@ -139,7 +139,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
   *Hecho (2026-12-05)*: a la v0.2.20; los changelog de la v0.2.14 a la v0.2.19 no piden nada a FEM2D.
   La sesión de OGR-Core corrió la regla 8 con esta suite sobre `7e29fc2`: 1188 de 1188.
-- [ ] T7. **El SSR en el modelo y en el archivo** (D11, D12, D15): `Material.ssr`, `SsrSettings`,
+- [x] T7. **El SSR en el modelo y en el archivo** (D11, D12, D15): `Material.ssr`, `SsrSettings`,
   `SsrArea`; formato versión 4; la huella; `docs/modelo/formato.md`. Empieza
   `CHANGELOG_v0.0.27.md`.
 
@@ -147,12 +147,19 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   la huella cambia con cada campo, **salvo «Procesadores a usar» (D18), que se guarda (por defecto
   50) y no la cambia**; los modelos de los casos 005 a 015 se leen y se reescriben
   iguales salvo la versión (censo de la suite).
-- [ ] T8. **La validación** (RF-7, D9, D12): reglas `ssr` y `ssr_area` con su frase en
+
+  *Hecho (2026-12-05)*: versión 4; los archivos de antes, con el SSR inactivo, todo marcado y el
+  50 %. Hallazgo: con la huella nueva, los resultados de antes quedan obsoletos (como en la
+  versión 2).
+- [x] T8. **La validación** (RF-7, D9, D12): reglas `ssr` y `ssr_area` con su frase en
   `gui/problems.py` y su traducción.
 
   *Hecho cuando:* Hoek-Brown marcado, áreas de las dos clases a la vez, una fase que no existe, un
   área que no es un polígono simple y ningún material que reducir dan cada uno su problema; el
   censo de reglas (`test_gui_files_v0014`) pasa.
+
+  *Hecho (2026-12-05)*: `ssr` y `ssr_area` en el modelo; lo que no se puede reducir, `ssr_material`,
+  como un material sin E (lo pide el cálculo, no el documento: si no, no se podía mallar).
 - [ ] T9. **La traducción** (RF-6, RF-8, RF-9): la máscara de reducción por material, la de las
   áreas por elemento sobre la malla guardada, y `deciding_values` del SSR (ajustes, reglas,
   reducidos y no, elementos que pasan a elásticos, avisos de ψ < φ y de los residuales).

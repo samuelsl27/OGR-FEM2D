@@ -47,6 +47,7 @@ from ogr_core.materials import Material as CoreMaterial
 from ogr_core.materials.builtin_models import (GeneralizedHoekBrown, HoekBrown as ClassicHB,
                                                MohrCoulomb as CoreMC, PowerCurve)
 
+import _format
 import _models
 from ogr_fem2d import api
 from ogr_fem2d.engine.reference.drucker_prager import DruckerPrager
@@ -76,19 +77,19 @@ class TestTheFile:
             m = _with(**values)
             text = ogr_file.dumps(m)
             d = json.loads(text)
-            assert d["format_version"] == 3 and d["materials"][0]["law"] == values["law"], name
+            assert d["format_version"] == 4 and d["materials"][0]["law"] == values["law"], name
             assert set(d["materials"][0]["parameters"]) == set(md.LAW_PARAMETERS[values["law"]])
             back = ogr_file.loads(text)
             assert back == m and ogr_file.dumps(back) == text, name
 
     def test_a_version_2_is_elastic(self):
-        d = json.loads(ogr_file.dumps(_models.tunnel()))
+        d = _format.as_version_3(json.loads(ogr_file.dumps(_models.tunnel())))
         for x in d["materials"]:
             del x["law"], x["parameters"]
         d["format_version"] = 2
         old = ogr_file.loads(json.dumps(d))
         assert old.materials[0].law == md.ELASTIC_LAW
-        assert json.loads(ogr_file.dumps(old))["format_version"] == 3
+        assert json.loads(ogr_file.dumps(old))["format_version"] == 4
 
     def test_unknown_law_and_foreign_parameter(self):
         d = json.loads(ogr_file.dumps(_with(**LAWS["mc"])))

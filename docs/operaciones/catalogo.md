@@ -151,7 +151,8 @@ What the model holds, the state of its mesh, and its problems.
 ### `project_validate`
 
 Whether the model can be calculated, and every reason it cannot:
-its problems, the state of its mesh, the materials without E or nu.
+its problems, what its strength reduction cannot reduce, the state of
+its mesh, the materials without E or nu.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|

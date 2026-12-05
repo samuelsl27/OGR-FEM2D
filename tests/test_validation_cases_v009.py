@@ -31,6 +31,7 @@ from dataclasses import replace
 from functools import lru_cache
 
 import _cases_model as cm
+import _format
 import _kirsch_mesh as km
 from ogr_fem2d.engine import analysis
 from ogr_fem2d.engine import initial_stress as ini
@@ -106,7 +107,8 @@ class TestTheFiles:
         who wrote it, D12).
 
         Since the v0.0.17 the file is of version 2 (spec 007, D9), and since
-        the v0.0.20 of version 3 (spec 008, D15); the files of the cases are
+        the v0.0.20 of version 3 (spec 008, D15), and since the v0.0.27 of
+        version 4 (spec 009, D15); the files of the cases are
         of version 1, as the v0.0.15 wrote them: read and written again they
         are the same but for what the versions 2 and 3 add, the number, the
         settings of the solution at their defaults, and to every material its
@@ -136,8 +138,8 @@ class TestTheFiles:
             again = body(ogr_file.dumps(m))
             if '  "format_version": 1,' in written.splitlines():
                 assert m.solver == md.SolverSettings(), name
-                assert again != body(written) and '  "format_version": 3,' in again, name
-                again = as_version_1(again)
+                assert again != body(written) and '  "format_version": 4,' in again, name
+                again = as_version_1(_format.lines_as_version_3(again))
             assert again == body(written), name
             assert sum(line.startswith('  "written_by": "OGR FEM2D ') for line in written.splitlines()) == 1
 

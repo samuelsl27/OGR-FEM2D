@@ -38,7 +38,13 @@ undoing is going back to the one before (``history``). It holds:
   None makes an imposed displacement not act). The default condition of the
   external boundary is written explicitly (rule 12);
 * the settings of the mesh (those of the mesher, spec 003) and the mesh
-  itself (D3), with the fingerprint of the mesher input it came from.
+  itself (D3), with the fingerprint of the mesher input it came from;
+* since spec 009 (D15): the strength reduction (SSR), its settings
+  (``SsrSettings``: whether it is done, on which stage, how the factor is
+  searched), whether each material is reduced (``Material.ssr``, D11) and
+  the areas of search or exclusion (``SsrArea``, D12: closed polygons that
+  do not enter the mesh); and how many processors the trials may use
+  (``SolverSettings.cpu_percent``, D18: it changes no number).
 
 problems() checks everything the model can say about itself and returns
 every problem found, each with its rule and its site; validate() raises
@@ -62,6 +68,7 @@ from ..engine import model as _engine
 from ..engine.model import Problem
 from ..engine.reference import solver as _solver
 from ..engine.reference.quadrature import AXISYMMETRIC, PLANE_STRAIN
+from ..engine import strength_reduction as _ssr
 from ..mesh import geometry as g
 from ..mesh.mesher import Boundary as MeshBoundary
 
@@ -183,7 +190,11 @@ class Material:
     the residual values (D5); Drucker-Prager c, phi, psi and the match (D7);
     the generalized Hoek-Brown sigma_ci, m_b, s, a or GSI, m_i and D (D8),
     the dilatancy parameter m_g, and the residual m_b, s, a or GSI. psi and
-    m_g are 0 until given, a value that is said with the result (rule 12)."""
+    m_g are 0 until given, a value that is said with the result (rule 12).
+
+    ``ssr`` (spec 009, D11): whether the strength reduction reduces it,
+    marked by default; an elastic material is never reduced, marked or
+    not."""
     id: str
     name: str = ""
     E: float | None = None
@@ -212,6 +223,7 @@ class Material:
     residual_s: float | None = None
     residual_a: float | None = None
     residual_gsi: float | None = None
+    ssr: bool = True
 
     @property
     def plastic(self) -> bool:
@@ -362,6 +374,10 @@ class SolverSettings:
         (_DEFAULT.automatic.desired_iterations, _DEFAULT.automatic.first,
          _DEFAULT.automatic.largest, _DEFAULT.automatic.smallest))
     line_search: bool = _DEFAULT.line_search is not None
+    #: the share of the logical processors the trials of the strength
+    #: reduction may use, 1 to 100 (spec 009, D18): it decides how many run
+    #: at once, never a number, and is out of the fingerprint
+    cpu_percent: int = 50
 
     @property
     def mode(self) -> str:
@@ -376,6 +392,46 @@ class SolverSettings:
                     factors=None if self.factors is None else tuple(self.factors),
                     automatic=None if self.automatic is None else _solver.Automatic(*self.automatic),
                     line_search=_solver.LineSearch() if self.line_search else None)
+
+
+# ------------------------------------------------- strength reduction
+_SSR = _ssr.Settings()
+SSR_SEARCH, SSR_EXCLUSION = "search", "exclusion"
+SSR_AREA_KINDS = (SSR_SEARCH, SSR_EXCLUSION)
+
+
+@dataclass(frozen=True)
+class SsrSettings:
+    """The strength reduction of the model (spec 009, D15): whether it is
+    done, on which stage (its id; None, the last, D4), and how the factor
+    is searched (D1, D2; their meaning in engine/strength_reduction.py).
+    The defaults are the engine's, written in the file (rule 12)."""
+    active: bool = False
+    stage: str | None = None
+    mode: str = _SSR.mode
+    initial: float = _SSR.initial
+    step: float = _SSR.step
+    tolerance: float = _SSR.tolerance
+    final: float = _SSR.final
+    f_min: float = _SSR.f_min
+    f_max: float = _SSR.f_max
+    max_trials: int = _SSR.max_trials
+
+    def engine(self) -> _ssr.Settings:
+        """The settings of the engine's search."""
+        return _ssr.Settings(self.mode, self.initial, self.step, self.tolerance, self.final,
+                             self.f_min, self.f_max, self.max_trials)
+
+
+@dataclass(frozen=True)
+class SsrArea:
+    """An area of the strength reduction (spec 009, D12): a closed polygon,
+    apart from the boundaries and out of the mesh, of search (the elements
+    wholly outside every one are elastic in the trials) or of exclusion
+    (those wholly inside one are)."""
+    id: str
+    kind: str = SSR_SEARCH
+    vertices: tuple[Point, ...] = ()
 
 
 # ------------------------------------------------------------------ model
@@ -399,6 +455,9 @@ class Model:
     mesh: StoredMesh | None = None
     #: how every stage is solved (spec 007, D9)
     solver: SolverSettings = SolverSettings()
+    #: the strength reduction and its areas (spec 009, D15)
+    ssr: SsrSettings = SsrSettings()
+    ssr_areas: tuple[SsrArea, ...] = ()
 
     def boundary(self, boundary_id: str) -> Boundary | None:
         for b in self.boundaries:
@@ -431,6 +490,7 @@ RULES = (
     "analysis", "units", "boundary", "boundary_id", "segment_attr", "external",
     "left_of_axis", "material", "material_id", "stage", "assignment",
     "reactivated", "field", "default_restraint", "condition", "load", "mesh", "solver",
+    "ssr", "ssr_area",
 )
 
 
@@ -771,6 +831,68 @@ def _solver_problems(m: Model, add) -> None:
                 add("solver", "solver, automatic", why)
     if not isinstance(s.line_search, bool):
         add("solver", "solver, line_search", f"{s.line_search!r} is not true or false")
+    if not (isinstance(s.cpu_percent, int) and not isinstance(s.cpu_percent, bool)
+            and 1 <= s.cpu_percent <= 100):
+        add("solver", "solver, cpu_percent",
+            f"{s.cpu_percent!r} is not a whole percentage from 1 to 100 (spec 009, D18)")
+
+
+def _ssr_problems(m: Model, add) -> None:
+    """The strength reduction (spec 009): its settings by the engine's
+    rules and their stage (``ssr``); its areas, simple polygons of one
+    kind (``ssr_area``, D12)."""
+    s = m.ssr
+    if not isinstance(s, SsrSettings):
+        add("ssr", "ssr", f"{s!r} is not the settings of the strength reduction")
+        return
+    if not isinstance(s.active, bool):
+        add("ssr", "ssr, active", f"{s.active!r} is not true or false")
+    if s.stage is not None and s.stage not in [st.id for st in m.stages]:
+        add("ssr", "ssr, stage", f"the stage {s.stage!r} does not exist")
+    if not (isinstance(s.max_trials, int) and not isinstance(s.max_trials, bool)):
+        add("ssr", "ssr, max_trials", f"{s.max_trials!r} is not a whole number")
+    else:
+        for why in s.engine().problems():
+            add("ssr", "ssr", why)
+    kinds, ids = set(), set()
+    for k, a in enumerate(m.ssr_areas):
+        where = f"ssr area {a.id!r}"
+        if not isinstance(a.id, str) or not a.id or a.id in ids:
+            add("ssr_area", where, "an area needs an id of its own (a non-empty string)")
+        ids.add(a.id)
+        if a.kind not in SSR_AREA_KINDS:
+            add("ssr_area", where, f"kind {a.kind!r} is not one of {SSR_AREA_KINDS}")
+        else:
+            kinds.add(a.kind)
+        why = g.polygon_problem(a.vertices)
+        if why:
+            add("ssr_area", where, why)
+    if len(kinds) > 1:
+        add("ssr_area", "ssr areas", "areas of search and of exclusion are not mixed in a "
+                                     "model (spec 009, D12)")
+
+
+def ssr_material_problems(m: Model) -> list[Problem]:
+    """What the strength reduction cannot reduce, when it is done (spec
+    009, RF-7; rule ``ssr_material``): a Hoek-Brown material marked (D9),
+    or no plastic material that a region uses marked. Like a material
+    without E (``translate``, ``material_incomplete``), it is not a problem
+    of the model as a document (it is drawn, meshed and saved with it), but
+    the calculation refuses it."""
+    out: list[Problem] = []
+    if m.ssr.active is not True:
+        return out
+    used = {a.material for a in m.assignments}
+    marked = [x for x in m.materials if x.id in used and x.ssr and x.plastic]
+    for x in marked:
+        if x.law == HOEK_BROWN:
+            out.append(Problem("ssr_material",
+                               f"material {x.id!r}" + (f" ({x.name})" if x.name else ""),
+                               "Hoek-Brown is not reduced (spec 009, D9): leave it unmarked"))
+    if not marked:
+        out.append(Problem("ssr_material", "ssr", "no plastic material in the model is "
+                                                  "marked: there is nothing to reduce"))
+    return out
 
 
 def problems(m: Model) -> list[Problem]:
@@ -795,6 +917,7 @@ def problems(m: Model) -> list[Problem]:
     if not out:
         from . import regions
         out.extend(regions.problems(m))
+    _ssr_problems(m, add)
     return out
 
 

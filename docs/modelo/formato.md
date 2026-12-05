@@ -107,6 +107,7 @@ valores por defecto son los del motor (`engine.model.Stage`), fijados por el est
 | `factors` | la lista de factores de carga, creciente y terminada en 1 (de Souza Neto et al. 2008, §5.4.1), o `None` | `None` |
 | `automatic` | (iteraciones deseadas, primer incremento, el mayor, el menor): el tamaño automático de Crisfield (1991), ec. (9.40), o `None` | `None` |
 | `line_search` | la búsqueda lineal de Crisfield (1991), §9.2, con los valores de sus ejemplos | `True` |
+| `cpu_percent` | el porcentaje de los procesadores lógicos que pueden usar las pruebas del SSR, de 1 a 100 (spec 009, D18): decide cuántas corren a la vez, nunca un número, y queda fuera de la huella | 50 |
 
 Una fase se reparte de una de tres maneras: `factors` si se da, `automatic` si se da, y si no,
 `steps` escalones iguales. `edit.set_solver` toma la que se le da y quita las otras dos.
@@ -115,6 +116,30 @@ Una fase se reparte de una de tres maneras: `factors` si se da, `automatic` si s
 diga el modelo (spec 007, T7): en elasticidad los escalones no mueven el número. Lo que va con el
 resultado es lo que recibió el motor.
 
+### La reducción de resistencia (`SsrSettings`, `SsrArea`, `Material.ssr`)
+
+Desde la spec 009 (D15). `SsrSettings` es un bloque por modelo, y sus valores por defecto son los del
+motor (`engine/strength_reduction.Settings`, D1 y D2; qué significa cada uno, en
+`docs/motor/reduccion.md`):
+
+| Campo | Qué es | Por defecto |
+|---|---|---|
+| `active` | si se hace el SSR | `False` |
+| `stage` | el id de la fase del SSR, o `None`: la última (D4) | `None` |
+| `mode` | `search` (subir y bisecar, D1) o `sweep` (barrido con paso fijo, D2) | `search` |
+| `initial` | la estimación: el factor de la primera prueba | 1.0 |
+| `step` | el paso hacia arriba, y el del barrido | 0.5 |
+| `tolerance` | la tolerancia de la bisección (absoluta) | 0.01 |
+| `final` | el último factor del barrido | 2.0 |
+| `f_min`, `f_max` | los límites del factor | 0.01 y 100 |
+| `max_trials` | el número máximo de pruebas | 40 |
+
+`Material.ssr`: si el SSR reduce ese material. Por defecto, marcado (D11). Un material elástico no
+se reduce nunca, marcado o no.
+
+`SsrArea(id, kind, vertices)`: un polígono cerrado de búsqueda (`search`) o de exclusión
+(`exclusion`), guardado aparte de los contornos, que no entra en la malla (D12).
+
 ## El archivo `.ogrfem2d`
 
 JSON en UTF-8, con estas secciones en este orden (`ogr_file.to_dict`). Todas las claves se escriben
@@ -122,19 +147,21 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `2`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `4`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
-| `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `law` y `parameters` (desde la versión 3) |
+| `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3) |
 | `stages` | `id`, `name` |
 | `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`) |
 | `field_stress` | `{"kind": "constant", sigma_1, sigma_3, sigma_z, angle}` o `{"kind": "gravitational", surface, strata: [{bottom, unit_weight, k, kz}]}` |
 | `default_restraint` | `x`, `y`, `xy` o `free` |
 | `conditions` | `kind`, `name`, `span` (`{boundary, start, end}` o `null`), `vertex`, `active` (`{id: bool}`, o `null` en un impuesto), `ux`, `uy`, `factors` (`{id: número o null}`, o `null` en una restricción) |
 | `loads` | `{"type": "distributed", name, span, start_value, end_value, orientation, angle, factors}` o `{"type": "point", name, vertex, magnitude, orientation, angle, factors}` |
-| `solver` | `tolerance`, `max_iterations`, `max_cuts`, `steps`, `factors` (lista o `null`), `automatic` (`{desired_iterations, first, largest, smallest}` o `null`), `line_search` |
+| `solver` | `cpu_percent` (desde la versión 4), `tolerance`, `max_iterations`, `max_cuts`, `steps`, `factors` (lista o `null`), `automatic` (`{desired_iterations, first, largest, smallest}` o `null`), `line_search` |
+| `ssr` | desde la versión 4: `active`, `stage` (id o `null`), `mode`, `initial`, `step`, `tolerance`, `final`, `f_min`, `f_max`, `max_trials` |
+| `ssr_areas` | desde la versión 4: `[{id, kind, vertices}]` |
 | `mesh_settings` | `kind`, `nodes_per_element`, `quality_bound`, `boundary_nodes`, `max_size`, `size`, `elements`, `windows` (`[{polygon, size}]`) |
 | `mesh` | `null`, o `source`, `nodes`, `elements`, `element_region`, `boundaries` (`[{name, nodes, sides, mids}]`), `warnings`, `notes` |
 
@@ -154,6 +181,16 @@ ley, `law` (`elastic`, `mohr_coulomb`, `drucker_prager` o `hoek_brown`), y sus p
 
 Un material de un archivo de la versión 1 o 2 es elástico y se guarda como 3. Un parámetro de otra
 ley, o una ley que el formato no conoce, se rechazan por su nombre.
+
+**La 4** (v0.0.27, spec 009, D15) añade la reducción de resistencia:
+- `ssr`, con sus ajustes, escritos siempre con sus valores;
+- `ssr_areas`, las áreas;
+- `ssr` en cada material;
+- `cpu_percent` en `solver`.
+
+Un archivo anterior se lee con el SSR inactivo, todos los materiales marcados y el 50 %, y se guarda
+como 4. Como en la versión 2, la huella del modelo cambia (incluye el SSR), así que un resultado
+calculado con un programa anterior queda obsoleto.
 
 **Escritura** determinista: un objeto con una clave por línea, una lista de números en una línea y
 una lista de esas listas una por línea (vértices, nudos y elementos: el archivo se puede comparar con
@@ -238,7 +275,9 @@ SHA-256 de un JSON canónico (claves ordenadas, separadores fijos, ASCII, sin Na
   `units`, los nombres, los colores, ni las notas y avisos de la malla, y con los ids de contornos,
   materiales y fases cambiados por su lugar (su orden es parte del modelo): renombrar un id en todas
   partes no la mueve. Cambia con todo lo que cambia el resultado, malla incluida, y con nada más
-  (RF-16, ADR-0003).
+  (RF-16, ADR-0003). Las áreas del SSR se toman como sus polígonos, sin su id y en una sola forma
+  (`canonical_polygon`), y la fase del SSR, por su lugar. `solver.cpu_percent` queda fuera: decide
+  cuántas pruebas corren a la vez, no un número (spec 009, D18).
 - **Del documento**: todo menos `written_by`.
 
 ## Abrir otros formatos

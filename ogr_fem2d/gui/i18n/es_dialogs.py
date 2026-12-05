@@ -323,6 +323,16 @@ ES = {
     "A load is not well given: Loading.": "Una carga está mal dada: Cargas.",
     "A calculation setting is not well given: Analysis > Calculation Settings.":
         "Un ajuste del cálculo está mal dado: Análisis > Ajustes del cálculo.",
+    "The strength reduction is not well given: Analysis > Strength Reduction.":
+        "La reducción de resistencia está mal dada: Análisis > Reducción de resistencia.",
+    "An area of the strength reduction is not well given: a closed polygon that does not cross "
+    "itself, and areas of one kind only.":
+        "Un área de la reducción de resistencia está mal dada: un polígono cerrado que no se "
+        "cruce, y áreas de una sola clase.",
+    "The strength reduction has nothing it can reduce: mark a plastic material that is not "
+    "Hoek-Brown, and leave Hoek-Brown unmarked: Properties > Define Materials.":
+        "La reducción de resistencia no tiene nada que pueda reducir: marca un material plástico "
+        "que no sea Hoek-Brown, y deja Hoek-Brown sin marcar: Propiedades > Definir materiales.",
     "The mesh is not well formed: Mesh > Discretize and Mesh.":
         "La malla está mal formada: Malla > Discretizar y mallar.",
     "An arc is not well given: its centre must make an arc of its segment.":
@@ -352,6 +362,10 @@ ES = {
     "the mesh settings": "los ajustes de la malla",
     "the calculation settings": "los ajustes del cálculo",
     "the calculation settings, %s": "los ajustes del cálculo, %s",
+    "the strength reduction": "la reducción de resistencia",
+    "the strength reduction, %s": "la reducción de resistencia, %s",
+    "the strength reduction areas": "las áreas de la reducción de resistencia",
+    "the strength reduction area %s": "el área de la reducción de resistencia %s",
     "the field stress": "la tensión de campo",
     "the mesh": "la malla",
     # meshing in a child process

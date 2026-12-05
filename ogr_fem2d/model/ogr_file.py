@@ -8,7 +8,7 @@ JSON in UTF-8 with these sections, in this order: ``format`` ("ogr-fem2d"),
 ``format_version``, ``written_by``, ``summary``, ``units``, ``analysis``,
 ``boundaries``, ``materials``, ``stages``, ``assignments``,
 ``field_stress``, ``default_restraint``, ``conditions``, ``loads``,
-``solver``, ``mesh_settings``, ``mesh``. Everything that depends on the stage is written
+``solver``, ``ssr``, ``ssr_areas``, ``mesh_settings``, ``mesh``. Everything that depends on the stage is written
 as an object keyed by the stage ids, so a file says which stage each value
 belongs to. Every key is always written (null when it has nothing).
 
@@ -30,7 +30,13 @@ read with the defaults (those of the program that reads it, which the
 results then carry), and written back as version 2. 3 (spec 008, D15) adds
 to every material its ``law`` and its ``parameters`` (those of the law,
 model.LAW_PARAMETERS, null where not given, all written); a material of a
-file of version 1 or 2 is elastic, and is written back as version 3.
+file of version 1 or 2 is elastic, and is written back as version 3. 4
+(spec 009, D15) adds the strength reduction: ``ssr`` (its settings, always
+written with their values), ``ssr_areas`` (the areas of search or
+exclusion), to every material whether it is reduced (``ssr``) and to the
+solver the share of processors its trials may use (``cpu_percent``, D18); a
+file of an earlier version is read with the SSR inactive, every material
+marked and 50 %, and is written back as version 4.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -54,7 +60,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 3
+FORMAT_VERSION = 4
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -112,7 +118,7 @@ def to_dict(m: md.Model) -> dict:
                        for b in m.boundaries],
         "materials": [{"id": x.id, "name": x.name, "color": x.color, "E": x.E, "nu": x.nu,
                        "unit_weight": x.unit_weight, "initial_loading": x.initial_loading,
-                       "law": x.law,
+                       "ssr": x.ssr, "law": x.law,
                        "parameters": {k: getattr(x, k) for k in md.LAW_PARAMETERS.get(x.law, ())}}
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name} for s in m.stages],
@@ -128,6 +134,9 @@ def to_dict(m: md.Model) -> dict:
                        for c in m.conditions],
         "loads": [_load(m, ld) for ld in m.loads],
         "solver": solver_dict(m.solver),
+        "ssr": ssr_dict(m.ssr),
+        "ssr_areas": [{"id": a.id, "kind": a.kind, "vertices": [_pt(v) for v in a.vertices]}
+                      for a in m.ssr_areas],
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -154,11 +163,22 @@ AUTOMATIC = ("desired_iterations", "first", "largest", "smallest")
 
 def solver_dict(s: md.SolverSettings) -> dict:
     """The settings of the solution as the file writes them."""
-    return {"tolerance": s.tolerance, "max_iterations": s.max_iterations,
+    return {"cpu_percent": s.cpu_percent,
+            "tolerance": s.tolerance, "max_iterations": s.max_iterations,
             "max_cuts": s.max_cuts, "steps": s.steps,
             "factors": None if s.factors is None else list(s.factors),
             "automatic": None if s.automatic is None else dict(zip(AUTOMATIC, s.automatic)),
             "line_search": s.line_search}
+
+
+#: the settings of the strength reduction, as the file names them
+SSR_KEYS = ("active", "stage", "mode", "initial", "step", "tolerance", "final", "f_min",
+            "f_max", "max_trials")
+
+
+def ssr_dict(s: md.SsrSettings) -> dict:
+    """The settings of the strength reduction as the file writes them."""
+    return {k: getattr(s, k) for k in SSR_KEYS}
 
 
 def _load(m: md.Model, ld) -> dict:
@@ -287,9 +307,11 @@ class _Reader:
 
 _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis", "boundaries",
         "materials", "stages", "assignments", "field_stress", "default_restraint",
-        "conditions", "loads", "solver", "mesh_settings", "mesh")
-#: the keys of version 1, which had no ``solver``
-_TOP_1 = tuple(k for k in _TOP if k != "solver")
+        "conditions", "loads", "solver", "ssr", "ssr_areas", "mesh_settings", "mesh")
+#: the keys of versions 2 and 3, which had no strength reduction
+_TOP_3 = tuple(k for k in _TOP if k not in ("ssr", "ssr_areas"))
+#: the keys of version 1, which had no ``solver`` either
+_TOP_1 = tuple(k for k in _TOP_3 if k != "solver")
 _NUM = (int, float)
 
 
@@ -312,7 +334,7 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 2 else _TOP_1)
+    top = r.obj(data, "file", _TOP if version >= 4 else _TOP_3 if version >= 2 else _TOP_1)
     if top is None:
         raise FileFormatError(r.problems)
     model = _model(r, top)
@@ -349,14 +371,49 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
         loads=tuple(_loads(r, d["loads"], ids)),
         mesh_settings=_mesh_settings(r, d["mesh_settings"]),
         mesh=_mesh(r, d["mesh"]),
-        solver=_solver(r, d["solver"]) if "solver" in d else md.SolverSettings())
+        solver=_solver(r, d["solver"]) if "solver" in d else md.SolverSettings(),
+        ssr=_ssr(r, d["ssr"]) if "ssr" in d else md.SsrSettings(),
+        ssr_areas=tuple(_ssr_areas(r, d["ssr_areas"])) if "ssr_areas" in d else ())
+
+
+def _ssr(r, value):
+    o = r.obj(value, "ssr", SSR_KEYS)
+    if o is None:
+        return md.SsrSettings()
+    ok = (r.typed(o["active"], "ssr, active", bool)
+          & r.typed(o["stage"], "ssr, stage", str, nullable=True)
+          & r.typed(o["mode"], "ssr, mode", str)
+          & r.typed(o["max_trials"], "ssr, max_trials", int))
+    for k in ("initial", "step", "tolerance", "final", "f_min", "f_max"):
+        ok &= r.typed(o[k], f"ssr, {k}", _NUM)
+    return md.SsrSettings(**o) if ok else md.SsrSettings()
+
+
+def _ssr_areas(r, value):
+    out = []
+    for k, a in enumerate(r.lst(value, "ssr_areas")):
+        w = f"ssr_areas, {k}"
+        o = r.obj(a, w, ("id", "kind", "vertices"))
+        if o is None:
+            continue
+        ok = r.typed(o["id"], f"{w}, id", str) & r.typed(o["kind"], f"{w}, kind", str)
+        vertices = tuple(r.point(v, f"{w}, vertex {i}")
+                         for i, v in enumerate(r.lst(o["vertices"], f"{w}, vertices")))
+        if ok and all(v is not None for v in vertices):
+            out.append(md.SsrArea(o["id"], o["kind"], vertices))
+    return out
 
 
 def _solver(r, value):
-    o = r.obj(value, "solver", ("tolerance", "max_iterations", "max_cuts", "steps", "factors",
-                                "automatic", "line_search"))
+    with_cpu = getattr(r, "version", FORMAT_VERSION) >= 4
+    o = r.obj(value, "solver", (("cpu_percent",) if with_cpu else ())
+              + ("tolerance", "max_iterations", "max_cuts", "steps", "factors",
+                 "automatic", "line_search"))
     if o is None:
         return md.SolverSettings()
+    cpu = 50
+    if with_cpu and r.typed(o["cpu_percent"], "solver, cpu_percent", int):
+        cpu = o["cpu_percent"]
     ok = (r.typed(o["tolerance"], "solver, tolerance", _NUM)
           & r.typed(o["max_iterations"], "solver, max_iterations", int)
           & r.typed(o["max_cuts"], "solver, max_cuts", int)
@@ -379,7 +436,7 @@ def _solver(r, value):
     if not ok:
         return md.SolverSettings()
     return md.SolverSettings(o["tolerance"], o["max_iterations"], o["max_cuts"], o["steps"],
-                             factors, automatic, o["line_search"])
+                             factors, automatic, o["line_search"], cpu)
 
 
 def _boundaries(r, value):
@@ -410,9 +467,11 @@ def _materials(r, value):
     out = []
     keys = ("id", "name", "color", "E", "nu", "unit_weight", "initial_loading")
     with_law = getattr(r, "version", FORMAT_VERSION) >= 3
+    with_ssr = getattr(r, "version", FORMAT_VERSION) >= 4
     for k, x in enumerate(r.lst(value, "materials")):
         w = f"materials, {k}"
-        o = r.obj(x, w, keys + (("law", "parameters") if with_law else ()))
+        o = r.obj(x, w, keys + (("ssr",) if with_ssr else ())
+                  + (("law", "parameters") if with_law else ()))
         if o is None:
             continue
         if (r.typed(o["id"], f"{w}, id", str) & r.typed(o["name"], f"{w}, name", str)
@@ -422,6 +481,10 @@ def _materials(r, value):
                 & r.typed(o["unit_weight"], f"{w}, unit_weight", _NUM)
                 & r.typed(o["initial_loading"], f"{w}, initial_loading", str)):
             values = {}
+            if with_ssr:
+                if not r.typed(o["ssr"], f"{w}, ssr", bool):
+                    continue
+                values["ssr"] = o["ssr"]
             if with_law:
                 if not r.typed(o["law"], f"{w}, law", str):
                     continue
@@ -438,7 +501,7 @@ def _materials(r, value):
                                   nullable=name not in ("psi", "mg", "fit"))
                 if not ok:
                     continue
-                values = dict(params, law=law)
+                values = dict(params, law=law, **values)
             out.append(md.Material(o["id"], o["name"], o["E"], o["nu"], o["unit_weight"],
                                    o["initial_loading"], o["color"], **values))
     return out
