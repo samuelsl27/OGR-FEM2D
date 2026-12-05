@@ -71,3 +71,13 @@ pruebas del camino de la búsqueda en serie**, así que las pruebas, el factor, 
 no dependen de W. Las de fuera del camino se descartan y se cuentan (`computed`, `discarded`). El
 barrido pide todos sus factores, W a la vez. Con la tolerancia de los casos (0.002), una búsqueda
 de 10 tandas en serie (F* = 1.37) baja a 4 o menos con W = 15.
+
+## La prueba: una fase desde el estado de la anterior (spec 009, D4)
+
+`analysis.stage_from(modelo, i, antes, variante, …, project_start=True)` resuelve la fase del SSR
+desde el estado del final de la anterior: desplazamientos, tensiones y variables de estado, con las
+marcas frágiles. La resuelve aunque sus datos sean los de la anterior. Con `project_start`, las
+tensiones de partida pasan antes por las leyes (las reducidas) con deformación nula, y las que quedan
+fuera de la superficie vuelven a ella (Ugai 1989, fig. 1). El desequilibrio que eso deja forma parte
+de la carga de la fase y se quita en sus escalones: sin ello, una prueba con c reducido no arranca.
+Con las leyes de la fase no cambia nada, bit a bit.

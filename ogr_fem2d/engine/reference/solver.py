@@ -870,7 +870,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 factors: list[float] | None = None,
                 automatic: Automatic | None = None,
                 line_search: LineSearch | None = None,
-                initial_states=None) -> StageResult:
+                initial_states=None, project_start: bool = False) -> StageResult:
     """Solve one stage from ``initial_stresses`` (one per integration point,
     in integration_points() order; the displacements start at zero) to the
     TOTAL ``external_load`` (one value per dof; on the restrained and imposed
@@ -888,6 +888,16 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     (one row of laws.state_width values each; None is zero everywhere),
     are carried as the module's notes say; the result gives them at the
     end, with the mode of every point.
+
+    ``project_start`` (spec 009, D4): the starting stresses are first sent
+    through the laws with no strain (one update with du = 0), which returns
+    those outside a law's surface to it (Ugai 1989, Fig. 1: a trial of the
+    strength reduction starts from stresses the reduced laws may not
+    admit); the out-of-balance that leaves is part of the stage's load, and
+    is taken off in its increments like the rest. The state variables are
+    not changed (the brittle marks are the solver's, spec 008, D5 bis).
+    Without it nothing is done: the stresses inside every surface come back
+    as they were, so for them it changes nothing either.
 
     ``progress``, if given, hears every iteration (an ``Iteration``); it
     decides nothing, and the numbers are the same with it and without it.
@@ -980,6 +990,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     elastic = factorise(k_elastic)
 
     start0 = np.array(initial_stresses, dtype=np.float64)
+    if project_start:
+        start0 = np.array(update(start0, states0, np.zeros(n_dofs), 0, 0)[0].stresses,
+                          dtype=np.float64)
     f_start = prepared.internal_forces(start0)
     f_end = np.asarray(external_load, dtype=np.float64)
     load = f_end - f_start

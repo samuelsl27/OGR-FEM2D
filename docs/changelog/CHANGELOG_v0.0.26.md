@@ -75,3 +75,34 @@ depende de λ, que es lo que encontró la T1.
 Las 7 mutaciones se detectan todas: el crítico como el menor que no converge, la parada con <, la
 bajada con un paso fijo, el límite de pruebas sin mirar, una tanda mayor que W, una prueba fuera del
 camino en la tabla, y el crítico del barrido después de un fallo.
+
+## T3 y T4: una fase desde un estado dado, y sus tensiones de partida sobre la superficie reducida
+
+- **T3**: `analysis.stage_from(modelo, i, antes, …)`. Resuelve la fase i otra vez desde el estado del
+  final de la anterior: desplazamientos, tensiones y variables de estado, con las marcas frágiles. Se
+  resuelve aunque sus datos sean los de la anterior, porque una prueba del SSR es esa fase con otras
+  leyes (D4). Es el mismo código que `stages` (`_stages`, desde `first`, con `force`), y `stages` no
+  cambia.
+- **T4**: `solver.solve_stage(…, project_start=True)`. Las tensiones de partida pasan antes por las
+  leyes con deformación nula (una actualización con du = 0), y eso devuelve a la superficie las que
+  quedan fuera de ella (Ugai 1989, fig. 1). El desequilibrio resultante entra en la carga de la fase
+  y se quita en sus escalones. Las variables de estado no se tocan.
+
+### Lo que se midió
+
+En la zapata flexible del caso 008 (malla gruesa, 532 T6), con 0.9 (2 + π) c dos veces y c/1.05 en la
+segunda fase:
+- **sin devolver las tensiones**, el primer incremento no se lleva con ningún tamaño (`reached` = 0);
+- **devolviéndolas**, la fase converge en sus 20 escalones, con las tensiones dentro de la superficie
+  reducida.
+
+Con las leyes de la fase, devolverlas no cambia nada, bit a bit, también con residuales y sus marcas:
+la prueba con F = 1 es la fase tal como se calculó.
+
+### Tests
+
+- `tests/test_stage_from_v0026.py`, 6 tests. Las 5 mutaciones se detectan: los datos comparados
+  también con `force`, las tensiones, los estados o los desplazamientos de partida sin usar, y `first`
+  sin mirar.
+- `tests/test_ssr_start_v0026.py`, 4 tests. Las 2 mutaciones se detectan: la proyección sin hacer, y
+  la carga medida desde las tensiones sin proyectar.

@@ -260,17 +260,61 @@ def stages(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
     (its error comes out of the generator after them) or when it stops
     asking. The same code as ``run``, which is this list: the numbers are
     the same, bit for bit."""
+    return _stages(m, variant, progress, should_stop)
+
+
+def stage_from(m: EngineModel, i: int, before: StageOutcome | None,
+               variant: interface.Variant = solver.REFERENCE,
+               progress: Callable[[int, solver.Iteration], None] | None = None,
+               should_stop: Callable[[], bool] | None = None, *,
+               project_start: bool = False) -> StageOutcome:
+    """Stage ``i`` of ``m`` solved again from ``before``, the state at the
+    end of the stage before it (its displacements, stresses and state
+    variables, the brittle marks among them); None is the initial state, and
+    only for the first stage. It is solved even when its data are those of
+    the stage before: a trial of the strength reduction is that stage with
+    other laws (spec 009, D4). ``project_start`` sends the starting stresses
+    through the laws first (solver.solve_stage). The same code as
+    ``stages``: with the laws of ``m`` and the state ``stages`` left, stage
+    ``i`` comes out as ``stages`` gives it when that one solves it."""
+    if not 0 <= i < len(m.stages):
+        raise ValueError(f"the model has no stage {i}")
+    if (before is None) != (i == 0):
+        raise ValueError("the state to start from is that of the stage before: "
+                         "None only for the first stage")
+    return next(_stages(m, variant, progress, should_stop, first=i, before=before,
+                        force=True, project_start=project_start))
+
+
+def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
+            before: StageOutcome | None = None, force: bool = False,
+            project_start: bool = False) -> Iterator[StageOutcome]:
+    """``stages`` from stage ``first`` on, starting from ``before`` (None:
+    the initial state); with ``force``, a stage with the data of the one
+    before is solved all the same."""
     validate(m)
     _not_yet(m)
     laws = [m.materials[k].law for k in m.element_material]
     per_element = m.n_points // len(m.elements)
     axis = set(axis_nodes(m))
-    stresses: list[Stress | None] = (list(m.initial_stresses) if m.initial_stresses is not None
-                                     else [(0.0, 0.0, 0.0, 0.0)] * m.n_points)
     width = state_width(law for law in laws)
-    states: list[tuple[float, ...] | None] = [(0.0,) * width] * m.n_points
-    displacement = np.zeros(2 * len(m.nodes))
+    if before is None:
+        stresses: list[Stress | None] = (list(m.initial_stresses)
+                                         if m.initial_stresses is not None
+                                         else [(0.0, 0.0, 0.0, 0.0)] * m.n_points)
+        states: list[tuple[float, ...] | None] = [(0.0,) * width] * m.n_points
+        displacement = np.zeros(2 * len(m.nodes))
+    else:
+        if len(before.stresses) != m.n_points or len(before.displacement) != 2 * len(m.nodes):
+            raise ValueError("the state to start from is not of this model")
+        stresses = list(before.stresses)
+        states = ([(0.0,) * width] * m.n_points if not before.states
+                  else [None if a is None else (tuple(a) + (0.0,) * width)[:width]
+                        for a in before.states])
+        displacement = np.array(before.displacement, dtype=np.float64)
     for i, stage in enumerate(m.stages):
+        if i < first:
+            continue
         # the stage's system: its active elements and their nodes, renumbered
         active = [e for e in range(len(m.elements)) if stage.active[e]]
         used = sorted({n for e in active for n in m.elements[e]})
@@ -317,7 +361,7 @@ def stages(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
                 active=tuple(stage.active), removed_nodes=removed,
                 states=tuple(states), modes=(0,) * m.n_points)
 
-        if i > 0 and same_data(stage, m.stages[i - 1]):
+        if not force and i > 0 and same_data(stage, m.stages[i - 1]):
             yield unsolved()
             continue
         try:
@@ -327,7 +371,8 @@ def stages(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
                                         heard, should_stop,
                                         None if stage.factors is None else list(stage.factors),
                                         stage.automatic, stage.line_search,
-                                        [states[g] for g in points])
+                                        [states[g] for g in points],
+                                        project_start=project_start)
         except solver.NoLoadError:
             yield unsolved()
             continue

@@ -83,19 +83,22 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
   *Hecho (2026-12-05, v0.0.26)*: `engine/strength_reduction.py`; 17 tests, 7 mutaciones
   detectadas. El lema 3.1 de Sysala, sobre la página (pág. 6), demostrado para la ley asociada.
-- [ ] T3. **Resolver una fase desde un estado dado** (D4): en `analysis`, una fase sola desde las
+- [x] T3. **Resolver una fase desde un estado dado** (D4): en `analysis`, una fase sola desde las
   tensiones, desplazamientos y estado guardados, aunque sus datos sean los de la anterior.
 
   *Hecho cuando:* una fase resuelta así es bit a bit la de `analysis.stages` (casos 002 y 008, con
   la referencia y con Rust); una fase sin cambios se resuelve si se pide; las fases normales, bit
   a bit como antes (huella de los casos 001 a 015).
-- [ ] T4. **Las tensiones de partida, a la superficie reducida** (D4): `solve_stage(…,
+- [x] T4. **Las tensiones de partida, a la superficie reducida** (D4): `solve_stage(…,
   project_start=True)`. Antes, la figura 1 de Ugai (1989).
 
   *Hecho cuando:* un punto fuera de la superficie reducida vuelve a ella (f = 0 a 1e-10 de la
   escala); uno dentro no cambia (bit a bit); la carga de la fase se mide desde las tensiones
   devueltas; con todo dentro, la fase es bit a bit la de sin proyectar; las marcas frágiles no
   cambian. Mutaciones: proyectar sin medir la carga desde ahí; proyectar con la ley sin reducir.
+  *T3 y T4 hechas (2026-12-05, v0.0.26)*: `analysis.stage_from` y `solve_stage(…, project_start)`;
+  sin devolver las tensiones, la prueba con c/1.05 sobre 0.9 (2 + π) c no arranca (`reached` = 0), y
+  devolviéndolas converge en sus 20 escalones. Mutaciones: 5 de 5 y 2 de 2.
 - [ ] T5. **La prueba y el SSR en el motor** (D4, RF-1 a RF-5): `strength_reduction.run`, con la
   lista de materiales ampliada (reducidos, copias elásticas) y la tabla de pruebas. **Y la medida
   de la norma del criterio** en una fase sin carga propia (un campo constante en una zapata de
