@@ -1,0 +1,120 @@
+{
+  "id": "017-prandtl-presion-c-phi-ssr",
+  "ficha": "ninguna: la zapata de de Souza Neto, Peric y Owen (2008), §8.4.3, con presion (la geometria y el material del caso 014)",
+  "fuente": "Prandtl (1921), a traves de Davis y Selvadurai (2002), Plasticity and Geomechanics, ecs. (5.32)-(5.35), pags. 134-135 (la N_c del caso 014); la reduccion, c/F y arctan(tan phi/F), de Griffiths y Lane (1999), Geotechnique 49(3), ecs. (4) y (5), pag. 390. La F es la combinacion de las dos, sin formula nueva",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.02,
+  "se_correra_en": "banco (cuando tenga su malla y su runner: hasta entonces, en PENDING de la suite y fuera del banco)",
+  "por_que_en_el_banco": "el caso 014 tarda 8 minutos con 16 fases; una busqueda son de 8 a 12 pruebas de una fase plastica",
+  "valor_esperado": {
+    "magnitud": "F",
+    "expresion": "F resuelve (c/F) N_c(phi_F) = q, phi_F = arctan(tan phi / F), N_c(phi) = (N_q - 1) cot phi, N_q = N exp(pi tan phi), N = (1 + sin phi)/(1 - sin phi)",
+    "N_c": 14.834711777931204,
+    "q_lim": 7.26900877118629,
+    "unidad": "MPa"
+  },
+  "variantes": [
+    {
+      "id": "a",
+      "q": 4.846005847457527,
+      "q_sobre_q_lim": 0.6666666666666666,
+      "F": 1.219548071790836,
+      "solo_c": 1.5,
+      "por_que": "reducir solo c daria 1.5 (un 23 % mas): el caso distingue que se reducen c y tan phi a la vez (regla 7)"
+    },
+    {
+      "id": "b",
+      "q": 5.815207016949032,
+      "q_sobre_q_lim": 0.8,
+      "F": 1.1122432857651479,
+      "solo_c": 1.25
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "F",
+      "como": "el factor critico (el mayor que converge) y el menor que no converge, los dos: el intervalo final entero dentro de la tolerancia (D16), en cada variante",
+      "tolerancia_relativa": 0.02
+    },
+    {
+      "magnitud": "razon",
+      "como": "la busqueda para porque encontro el factor (found), no por el limite de F ni por el de pruebas",
+      "valor": "found"
+    }
+  ],
+  "modelo": {
+    "archivo": "modelo_a.ogrfem2d y modelo_b.ogrfem2d (por hacer, spec 009, T14)",
+    "caso_hermano": "014-prandtl-zapata-c-phi-malla-general",
+    "analisis": "deformacion_plana",
+    "geometria": {
+      "b": 3.0,
+      "W": 30.0,
+      "D": 30.0,
+      "unidad": "m",
+      "seccion": "la del caso 014",
+      "por_que": "el dominio que fijo el estudio del caso 009 (con 60 m, P cambia un 0.42 %)"
+    },
+    "material": {
+      "ley": "mohr_coulomb",
+      "E": 10000.0,
+      "nu": 0.48,
+      "c": 0.49,
+      "phi": 20.0,
+      "psi": 20.0,
+      "unidad": "MPa y grados",
+      "en_el_modelo": "en kPa: E = 10000000, c = 490",
+      "ssr": true,
+      "por_que_asociado": "con psi < phi el factor no es unico ni independiente de la malla (spec 009, D7; Sysala et al. 2021, tabla 1): la referencia analitica es la del flujo asociado. La dilatancia se reduce como phi (D6): sigue asociado en cada prueba"
+    },
+    "peso_y_tension_inicial": "ninguno",
+    "contorno": "el del caso 014",
+    "carga": {
+      "donde": "el tramo (b, 0) -> (0, 0): presion uniforme q, vertical, hacia abajo",
+      "como": "una fase, la carga entera en sus escalones; el SSR en esa fase, desde el estado inicial"
+    },
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh (spec 003, mesher.mesh), desde tests/_cases_model.py",
+      "tipo": "graduada",
+      "elemento": "T6",
+      "B": 1.4142135623730951,
+      "familia": null,
+      "h": null,
+      "ventanas": "las del caso hermano (014): tres, anidadas, desde el eje y la superficie: 0 <= x <= 1.5 b y 0 <= z <= 0.5 b; 0 <= x <= 3 b y 0 <= z <= 1.5 b; 0 <= x <= 6 b y 0 <= z <= 3 b",
+      "familias": {
+        "A": "las cotas del caso hermano: h, 2 h y 4 h en las ventanas y 8 h despues (crecimiento 2)",
+        "B": "las mismas ventanas con h, 1.5 h y 2.25 h y 3.375 h despues (crecimiento 1.5)"
+      },
+      "divisiones_zapata": "ceil(b / h): el tramo de la zapata, en piezas de h",
+      "nudos_contorno": 4,
+      "estudio": null
+    },
+    "fase": {
+      "tolerancia": 1e-10,
+      "iteraciones_max": 25,
+      "escalones": 20,
+      "particiones_max": 8,
+      "busqueda_lineal": true,
+      "por_que": "los del caso hermano (los de los estudios del caso 008), que el modelo guarda en sus ajustes del calculo"
+    },
+    "ssr": {
+      "fase": "la unica (la 1)",
+      "modo": "busqueda",
+      "inicial": 1.0,
+      "paso": 0.5,
+      "tolerancia": 0.002,
+      "f_min": 0.01,
+      "f_max": 100.0,
+      "pruebas_max": 40,
+      "materiales": "el unico, marcado",
+      "areas": "ninguna",
+      "por_que": "los defectos de D1 salvo la tolerancia de la busqueda, 0.002 (D16), cinco veces menor que la de defecto para que el intervalo final quepa holgado en la tolerancia del caso"
+    }
+  },
+  "estudios": {
+    "malla": {
+      "que": "las familias A y B de modelo.malla.familias, con h = 0.5, 0.25 y 0.125 m en A y h = 0.5 y 0.25 m en B, con el dominio del caso 014",
+      "criterio": "como el caso 016: el error de F tiene que bajar al refinar; la malla del caso es la primera de A que cumple el 2 % con el intervalo entero en las dos variantes; la de B con el mismo h, a menos de la mitad de la tolerancia. Si no, es un hallazgo y no se afloja la tolerancia"
+    }
+  },
+  "notas": "Escrito antes de la primera medida (2026-12-05), con la malla a null. F de cada variante, calculada con la expresion de valor_esperado (biseccion, 200 pasos) y comprobada aparte: 1.219548 y 1.112243 (y 0.904997 con 1.25 q_lim, que no es variante). El FE sobrestima q_lim (caso 014: +1.182 % con h = 0.25 y la zapata rigida), y con la reduccion eso da un F algo por encima."
+}

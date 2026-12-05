@@ -1,0 +1,124 @@
+{
+  "id": "016-prandtl-presion-tresca-ssr",
+  "ficha": "VER-SLP-21 (y su pareja VER-SLP-87, con el area de busqueda): de la ficha solo la idea, la presion de Prandtl sobre un material sin rozamiento; la geometria es la del caso 013",
+  "fuente": "Prandtl (1921), ZAMM 1(1), 15-20, y Hill (1950), a traves de de Souza Neto, Peric y Owen (2008), Computational Methods for Plasticity, §7.5.4, ec. (7.178), pags. 252-255, y §8.4.3, pags. 346-349 (la del caso 013); la reduccion, c/F y arctan(tan phi/F), de Griffiths y Lane (1999), Geotechnique 49(3), ecs. (4) y (5), pag. 390",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.02,
+  "se_correra_en": "banco (cuando tenga su malla y su runner: hasta entonces, en PENDING de la suite y fuera del banco)",
+  "por_que_en_el_banco": "cada prueba es el calculo plastico entero de la fase con la carga, y una busqueda son de 8 a 12 pruebas: varios minutos con la malla del caso hermano",
+  "valor_esperado": {
+    "magnitud": "F",
+    "expresion": "con phi = 0 la carga limite es lineal en c: q_lim(c/F) = (2 + pi) c / F, asi que F = (2 + pi) c / q, exacto",
+    "q_c": 0.5141592653589794,
+    "unidad": "MPa"
+  },
+  "variantes": [
+    {
+      "id": "a",
+      "q": 0.5141592653589794,
+      "q_sobre_q_c": 1.0,
+      "F": 1.0
+    },
+    {
+      "id": "b",
+      "q": 0.6426990816987243,
+      "q_sobre_q_c": 1.25,
+      "F": 0.8,
+      "por_que": "F < 1: el modelo es inestable sin reducir y la busqueda tiene que bajar (D1; casos limite de la spec)"
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "F",
+      "como": "el factor critico (el mayor que converge) y el menor que no converge, los dos: el intervalo final entero dentro de la tolerancia (D16), en cada variante",
+      "tolerancia_relativa": 0.02
+    },
+    {
+      "magnitud": "F q",
+      "como": "la identidad F_a q_a = F_b q_b: con phi = 0 el problema con c/F y q es el de c y F q escalado, asi que el producto no depende de q",
+      "tolerancia_relativa": 0.005,
+      "por_que_la_tolerancia": "la de la busqueda: dos intervalos de 0.002 sobre F de 1 y 0.8 dan como mucho un 0.45 %"
+    },
+    {
+      "magnitud": "razon",
+      "como": "la busqueda para porque encontro el factor (found), no por el limite de F ni por el de pruebas",
+      "valor": "found"
+    }
+  ],
+  "modelo": {
+    "archivo": "modelo_a.ogrfem2d y modelo_b.ogrfem2d (por hacer, spec 009, T14)",
+    "caso_hermano": "013-prandtl-zapata-tresca-malla-general",
+    "analisis": "deformacion_plana",
+    "geometria": {
+      "b": 3.0,
+      "W": 30.0,
+      "D": 30.0,
+      "unidad": "m",
+      "seccion": "la del caso 013: medio dominio por simetria, 0 <= x <= W, -D <= y <= 0, con un vertice en (b, 0), el borde de la carga",
+      "por_que": "el dominio que fijo el estudio del caso 008 (con 60 m, P_lim cambia un 0.25 %)"
+    },
+    "material": {
+      "ley": "mohr_coulomb",
+      "E": 250.0,
+      "nu": 0.2,
+      "c": 0.1,
+      "phi": 0.0,
+      "psi": 0.0,
+      "unidad": "MPa y grados",
+      "en_el_modelo": "en kPa: E = 250000, c = 100",
+      "ssr": true
+    },
+    "peso_y_tension_inicial": "ninguno",
+    "contorno": "el del caso 013: tramo x = 0, restriccion en x (simetria); tramo x = W, restriccion en x; superficie, libre; fondo, el defecto del externo, fijo en x e y",
+    "carga": {
+      "donde": "el tramo (b, 0) -> (0, 0) del contorno externo: presion uniforme q, vertical, hacia abajo (carga repartida, spec 004)",
+      "como": "una fase: la carga entera en sus escalones; el SSR en esa fase, desde el estado inicial (sin tension)",
+      "por_que": "una presion, no un asiento: el SSR necesita la carga entera fija y la resistencia reducida. La carga flexible y la zapata rigida tienen la misma carga limite teorica (lisa, sin peso), pero no tienen por que tener el mismo error de malla: por eso es un caso nuevo (regla 9)"
+    },
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh (spec 003, mesher.mesh), desde tests/_cases_model.py",
+      "tipo": "graduada",
+      "elemento": "T6",
+      "B": 1.4142135623730951,
+      "familia": null,
+      "h": null,
+      "ventanas": "las del caso hermano (013): tres, anidadas, desde el eje y la superficie: 0 <= x <= 1.5 b y 0 <= z <= 0.5 b; 0 <= x <= 3 b y 0 <= z <= 1.5 b; 0 <= x <= 6 b y 0 <= z <= 3 b",
+      "familias": {
+        "A": "las cotas del caso hermano: h, 2 h y 4 h en las ventanas y 8 h despues (crecimiento 2)",
+        "B": "las mismas ventanas con h, 1.5 h y 2.25 h y 3.375 h despues (crecimiento 1.5)"
+      },
+      "divisiones_zapata": "ceil(b / h): el tramo de la zapata, en piezas de h",
+      "nudos_contorno": 4,
+      "estudio": null
+    },
+    "fase": {
+      "tolerancia": 1e-10,
+      "iteraciones_max": 25,
+      "escalones": 20,
+      "particiones_max": 8,
+      "busqueda_lineal": true,
+      "por_que": "los del caso hermano (los de los estudios del caso 008), que el modelo guarda en sus ajustes del calculo"
+    },
+    "ssr": {
+      "fase": "la unica (la 1)",
+      "modo": "busqueda",
+      "inicial": 1.0,
+      "paso": 0.5,
+      "tolerancia": 0.002,
+      "f_min": 0.01,
+      "f_max": 100.0,
+      "pruebas_max": 40,
+      "materiales": "el unico, marcado",
+      "areas": "ninguna",
+      "por_que": "los defectos de D1 salvo la tolerancia de la busqueda, 0.002 (D16), cinco veces menor que la de defecto para que el intervalo final quepa holgado en la tolerancia del caso"
+    },
+    "con_la_carga_sin_reducir": "en la variante b la fase sin reducir no converge (la carga pasa de la limite): el SSR tiene que hacerse igual, porque solo necesita el estado del final de la fase anterior (aqui, el inicial); el resultado de la fase, no convergido, se da como en la spec 007"
+  },
+  "estudios": {
+    "malla": {
+      "que": "las familias A y B de modelo.malla.familias, con h = 0.5, 0.25 y 0.125 m en A y h = 0.5 y 0.25 m en B, con el dominio del caso 013",
+      "criterio": "el error de F frente a q_c / q tiene que bajar al refinar; la malla del caso es la primera de A que cumple el 2 % con el intervalo entero en las dos variantes y la identidad; la de B con el mismo h no puede separarse de ella mas de la mitad de la tolerancia. Si ninguna cumple, o el error no baja, o las familias se separan, es un hallazgo y no se afloja la tolerancia. Con las mallas finas, una prueba puede no converger sobre la meseta por robustez y no por rotura (casos 013 y 014; spec 011): F saldria bajo; se anota con su razon (reached, smallest)"
+    }
+  },
+  "notas": "Escrito antes de la primera medida (2026-12-05), con la malla a null: la fija su estudio sin cambiar los criterios. El FE sobrestima la carga limite (el caso 013, +1.884 % con h = 0.5 con la zapata rigida), y con la reduccion eso es un F por encima del exacto. Lo que no se compara aqui y va en la suite (spec 009, T6): que una prueba con F y q converge si y solo si converge la fase sin reducir con la carga F q (la identidad de escala)."
+}

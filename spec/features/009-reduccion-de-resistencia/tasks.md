@@ -26,7 +26,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   *Hecho (2026-12-05)*: OK de la propietaria; las 13 fuentes, en
   `Bibliografia/07_Reduccion_de_resistencia/` con su ficha en `00_LEEME.md` («07» y «Por conseguir
   (spec 009)»); `plan_de_desarrollo.md` al día.
-- [ ] T0b. **Los seis casos escritos antes de medir** (D16): `caso.md` y `esperado.json` de 016 a
+- [x] T0b. **Los seis casos escritos antes de medir** (D16): `caso.md` y `esperado.json` de 016 a
   021, con la fuente, el valor esperado y cómo se calcula, la tolerancia y su porqué, las
   comparaciones (el intervalo final entero dentro), el dominio, el material, los ajustes del
   cálculo y del SSR (tolerancia de búsqueda 0.002), la malla a `null` y el estudio por hacer
@@ -36,6 +36,18 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
   *Hecho cuando:* los seis casos están en un commit propio, antes de cualquier medida, y el test de
   los casos los reconoce como pendientes.
+
+  *Hecho (2026-12-05)*: `validacion/casos/016` a `021`, en `PENDING` de
+  `tests/test_validation_cases_v001.py` (mutaciones: quitar uno de `PENDING` o fijarle la malla,
+  2 de 2 detectadas). Sobre la página: las figs. 1, 6 y 7 de G&L renderizadas (el ej. 1 no tiene
+  pie: D = 1; el ej. 3 no dice sus contornos, y se toman los del ej. 1); la N_c del 017, la del
+  caso 014 (Davis y Selvadurai, ecs. 5.32–5.35), y su F por bisección (1.219548 y 1.112243); los
+  `caso.md` de los casos 001 y 004 de Slip2D. Decidido al escribirlos: los taludes, con los ajustes
+  del cálculo de defecto del modelo (el resultado del usuario) y su sensibilidad medida sin
+  criterio; malla uniforme en dos familias intercaladas; 018 con su estudio de dominio (Taylor es
+  para plataformas sin fin); en 016, la identidad F_a q_a = F_b q_b (0.5 %) en lugar de la carga
+  límite por escalones, que va a la suite (T6). No dicen `"se_corre_en": "banco"` hasta tener
+  malla y runner (`test_bench_v0020` exige que el banco corra todo caso que lo diga).
 
 ## Parte A — v0.0.26: el SSR en el motor
 

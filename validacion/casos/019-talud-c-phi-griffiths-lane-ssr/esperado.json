@@ -1,0 +1,118 @@
+{
+  "id": "019-talud-c-phi-griffiths-lane-ssr",
+  "ficha": "ninguna: el ejemplo 1 de Griffiths y Lane (1999)",
+  "fuente": "Bishop y Morgenstern (1960), Stability coefficients for earth slopes, Geotechnique 10(4) (citado por Griffiths y Lane; no esta en la biblioteca), a traves de Griffiths y Lane (1999), Geotechnique 49(3), 387-403: ejemplo 1, pags. 391-392, fig. 1 (la geometria) y fig. 2 (FOS = 1.380 de Bishop y Morgenstern)",
+  "tipo_referencia": "publicada",
+  "tolerancia_relativa": 0.03,
+  "por_que_la_tolerancia": "la referencia es de equilibrio limite (los abacos de Bishop y Morgenstern), no una cota: el SSR asociado y Bishop no tienen por que coincidir. Griffiths y Lane dan 1.35 convergido y 1.40 sin converger (con psi = 0), a un 2.2 % y un 1.4 %; un 3 % cubre la diferencia de metodo y el error de malla (caso 014: +1.2 %)",
+  "se_correra_en": "banco (cuando tenga su malla y su runner: hasta entonces, en PENDING de la suite y fuera del banco)",
+  "por_que_en_el_banco": "como el caso 018",
+  "valor_esperado": {
+    "magnitud": "F",
+    "valor": 1.38,
+    "como": "Bishop y Morgenstern (1960), beta = 26.57 grados (2:1), c/(gamma H) = 0.05, phi = 20 grados, D = 1, sin agua"
+  },
+  "comparaciones": [
+    {
+      "magnitud": "F",
+      "como": "el factor critico (el mayor que converge) y el menor que no converge, los dos: el intervalo final entero dentro de la tolerancia (D16)",
+      "tolerancia_relativa": 0.03
+    },
+    {
+      "magnitud": "razon",
+      "como": "la busqueda para porque encontro el factor (found), no por el limite de F ni por el de pruebas",
+      "valor": "found"
+    }
+  ],
+  "modelo": {
+    "archivo": "modelo.ogrfem2d (por hacer, spec 009, T14)",
+    "analisis": "deformacion_plana",
+    "geometria": {
+      "H": 10.0,
+      "unidad": "m",
+      "contorno": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          32.0,
+          0.0
+        ],
+        [
+          12.0,
+          10.0
+        ],
+        [
+          0.0,
+          10.0
+        ]
+      ],
+      "como": "fig. 1 de Griffiths y Lane: coronacion de 1.2H, talud 2:1 (2H en horizontal), el pie en la base (D = 1: sin cimiento)"
+    },
+    "material": {
+      "ley": "mohr_coulomb",
+      "E": 100000.0,
+      "nu": 0.3,
+      "c": 10.0,
+      "phi": 20.0,
+      "psi": 20.0,
+      "gamma": 20.0,
+      "unidad": "kPa, grados y kN/m3",
+      "ssr": true,
+      "por_que": "c = 0.05 gamma H con H = 10 m y gamma = 20; E y nu, los nominales de Griffiths y Lane, pag. 390. Asociado (D7): Griffiths y Lane usan psi = 0, pero con psi < phi el factor no es unico (Sysala et al. 2021); psi = 0 se mide aparte, sin criterio (estudios.psi_0)"
+    },
+    "peso_y_tension_inicial": "el peso propio desde cero en la fase del SSR (body_force), sin tension inicial (D13)",
+    "contorno": "el izquierdo, restriccion en x (rodillos verticales); la base, fija; la coronacion y el talud, libres (Griffiths y Lane, pag. 391)",
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh (spec 003, mesher.mesh), desde tests/_cases_model.py",
+      "tipo": "uniforme: cota h en todo el dominio, sin ventanas",
+      "elemento": "T6",
+      "B": 1.4142135623730951,
+      "familia": null,
+      "h": null,
+      "familias": {
+        "A": "h = 2, 1 y 0.5 m (H/5, H/10 y H/20)",
+        "B": "h = 1.4 y 0.7 m, intercaladas con las de A (otra sucesion, no anidada con ella)"
+      },
+      "por_que": "el mecanismo de un talud no se sabe de antemano (es lo que el SSR busca): una malla uniforme no lo favorece; las dos familias, por la memoria de barrer los bordes de la malla (una familia anidada puede converger limpia por suerte)",
+      "estudio": null
+    },
+    "fase": {
+      "tolerancia": 1e-07,
+      "iteraciones_max": 50,
+      "escalones": 20,
+      "particiones_max": 4,
+      "busqueda_lineal": true,
+      "por_que": "los defectos del modelo (spec 007, T7; engine.model.Stage): el resultado que daria el programa a quien no toca los ajustes. En el SSR la rotura es la no convergencia (D3), asi que estos ajustes forman parte del criterio: su efecto se mide aparte (estudios.sensibilidad), sin criterio"
+    },
+    "ssr": {
+      "fase": "la unica (la 1)",
+      "modo": "busqueda",
+      "inicial": 1.0,
+      "paso": 0.5,
+      "tolerancia": 0.002,
+      "f_min": 0.01,
+      "f_max": 100.0,
+      "pruebas_max": 40,
+      "materiales": "el unico, marcado",
+      "areas": "ninguna",
+      "por_que": "los defectos de D1 salvo la tolerancia de la busqueda, 0.002 (D16), cinco veces menor que la de defecto para que el intervalo final quepa holgado en la tolerancia del caso"
+    }
+  },
+  "estudios": {
+    "malla": {
+      "que": "las familias A y B de modelo.malla.familias, con el dominio del caso",
+      "criterio": "F tiene que bajar o estabilizarse al refinar en cada familia; la malla del caso es la primera de A que cumple la tolerancia con el intervalo entero; la de B mas cercana en tamano no puede separarse de ella mas de la mitad de la tolerancia. Si ninguna cumple, si F no se estabiliza o si las dos familias se separan, es un hallazgo (regla 6) y no se afloja la tolerancia"
+    },
+    "sensibilidad": {
+      "que": "con la malla del caso, F con 50 y 200 iteraciones y con 4 y 8 particiones",
+      "criterio": "ninguno: se anota cuanto mueve F (spec 009, Validacion numerica; regla 12)"
+    },
+    "psi_0": {
+      "que": "con la malla del caso y con la siguiente de A, psi = 0 (lo del articulo, que da 1.35 convergido y 1.40 sin converger)",
+      "criterio": "ninguno (D7): se anota F, la razon de parar y si cambia con la malla; con eso se decide el orden de la spec 011"
+    }
+  },
+  "notas": "Escrito antes de la primera medida (2026-12-05), con la malla a null. Griffiths y Lane dan el primer FOS que no converge (1.4); aqui, el mayor que converge y el intervalo (D1)."
+}
