@@ -123,12 +123,15 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Parte B — v0.0.27: el modelo, los resultados y las operaciones
 
-- [ ] T6b. **La fijación del núcleo con el pool** (D18): cuando OGR-Core etiquete el conjunto de
+- [x] T6b. **La fijación del núcleo con el pool** (D18): cuando OGR-Core etiquete el conjunto de
   procesos, `pyproject.toml`, el `.venv` y lo que pidan los changelog de v0.2.14 en adelante, en
   un commit propio; la fila de `docs/consumidores.md`, a la propietaria. Si no ha llegado al
   empezar la T12, se para y se dice.
 
   *Hecho cuando:* la cabecera de la suite nombra la versión nueva y la suite entera está en verde.
+
+  *Hecho (2026-12-05)*: a la v0.2.20; los changelog de la v0.2.14 a la v0.2.19 no piden nada a FEM2D.
+  La sesión de OGR-Core corrió la regla 8 con esta suite sobre `7e29fc2`: 1188 de 1188.
 - [ ] T7. **El SSR en el modelo y en el archivo** (D11, D12, D15): `Material.ssr`, `SsrSettings`,
   `SsrArea`; formato versión 4; la huella; `docs/modelo/formato.md`. Empieza
   `CHANGELOG_v0.0.27.md`.

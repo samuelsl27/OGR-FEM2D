@@ -106,3 +106,21 @@ la prueba con F = 1 es la fase tal como se calculó.
   sin mirar.
 - `tests/test_ssr_start_v0026.py`, 4 tests. Las 2 mutaciones se detectan: la proyección sin hacer, y
   la carga medida desde las tensiones sin proyectar.
+
+## T6b: la fijación del núcleo, de v0.2.13 a v0.2.20
+
+OGR-Core etiquetó la v0.2.20 con `ogr_core.processes`, lo que se le pidió el 2026-12-05 (D18):
+- `workers_for_share(percent)`;
+- `stoppable_pool(n)` y `pool_scope().borrow(n)`;
+- `wait_or_stop(pendientes, should_stop=…, drop=…)`;
+- en el trabajador, `stop_requested()`.
+
+**El límite que hay que saber:** el evento de parada es uno para todo el pool. Una prueba que ya
+corre no se para sola: termina, o se para el pool entero. Una que aún está en cola se cancela con su
+`Future`.
+
+Los changelog de la v0.2.14 a la v0.2.19 no piden nada a FEM2D. El de la v0.2.14 (D449) avisa de que
+las regiones de un modelo con dos contactos finos pueden cambiar, y que la suite lo diría.
+- `pyproject.toml`, el `.venv` (`pip install --no-deps --force-reinstall`, la etiqueta) y AGENTS.md
+  (Stack y la línea `shared:`), a la v0.2.20.
+- La fila de FEM2D en `docs/consumidores.md` de OGR-Core se corrige allí.
