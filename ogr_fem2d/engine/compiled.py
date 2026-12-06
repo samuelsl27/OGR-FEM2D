@@ -31,6 +31,24 @@ from ogr_fem2d.engine.reference.solver import StateUpdateError
 _REFUSED = ("return to the apex with psi = 0 (or phi = 0): the flow rule "
             "produces no volumetric plastic strain, so no state satisfies it "
             "(de Souza Neto et al. 2008, p. 300)")
+#: the same refusal with the viscous term in the row (spec 011, D16)
+_REFUSED_VISCOUS = ("return to the apex with the viscous term, or to more surfaces "
+                    "than without it: it has no source (spec 011, D16)")
+
+
+def _check_viscous(materials: np.ndarray) -> None:
+    """The viscous term only where the reference takes it (spec 011, D15):
+    Mohr-Coulomb without the brittle drop and Drucker-Prager; the same
+    refusals and words as the laws of the reference."""
+    viscous = materials[:, interface.VISCOSITY] != 0.0
+    if np.any(materials[:, interface.VISCOSITY] < 0.0):
+        raise ValueError("the viscous term cannot be negative (spec 011, D16)")
+    kinds = materials[viscous, 0]
+    if np.any(kinds == interface.HOEK_BROWN):
+        raise ValueError("Hoek-Brown has no viscous term: it is out of spec 011 (D15)")
+    if np.any((kinds == interface.MOHR_COULOMB) & (materials[viscous, 8] != 0.0)):
+        raise ValueError("the viscous term is not for a law with the brittle drop to "
+                         "residual values (spec 011, D15)")
 
 
 def _f64(a) -> np.ndarray:
@@ -44,15 +62,15 @@ class _Prepared:
         self.dndx, self.dndy = _f64(g.dndx), _f64(g.dndy)
         self.weight, self.materials = _f64(g.weight), _f64(g.materials)
         if interface.viscous_rows(self.materials):
-            raise ValueError("the Rust variant does not have the viscous term of the "
-                             "returns yet (spec 011, part F): use the reference")
+            _check_viscous(self.materials)
         self.n_over_r = None if g.n_over_r is None else _f64(g.n_over_r)
 
     def _check(self, failed: int) -> None:
         if failed >= 0:
+            viscous = self.materials[failed, interface.VISCOSITY] != 0.0
             raise StateUpdateError(int(self.g.element[failed]),
                                    int(self.g.index[failed]), None, None,
-                                   _REFUSED)
+                                   _REFUSED_VISCOUS if viscous else _REFUSED)
 
     def internal_forces(self, stresses):
         return _engine.internal_forces(self.nodes, self.dndx, self.dndy,

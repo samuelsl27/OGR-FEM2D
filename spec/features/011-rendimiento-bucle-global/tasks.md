@@ -129,13 +129,17 @@
 
 ### Parte F — Rust (v0.0.36, rama `dev/011-viscoso`)
 
-- [ ] F1. **Lo mismo en Rust**: `rust/src/mohr_coulomb.rs`, `drucker_prager.rs`, y la lectura de la
+- [x] F1. **Lo mismo en Rust**: `rust/src/mohr_coulomb.rs`, `drucker_prager.rs`, y la lectura de la
   columna en `lib.rs`. `compiled.py` deja de rechazar η̄ > 0.
 
   *Hecho cuando:*
   - E1 a E4 pasan también con la variante de Rust;
   - Rust y la referencia coinciden a la tolerancia de identidad (ADR-0001);
   - con η̄ = 0, los mismos bits que antes de la rama.
+
+  *Hecho (2026-12-07)*: Rust frente a la referencia a 1e-10, con los mismos puntos rechazados, en
+  más de 5000 puntos y en una fase. Con η̄ = 0, 25 de 25 nubes bit a bit frente al Rust de `main`.
+  Mutaciones, 5 de 5.
 - [ ] F2. **La CI y la fusión**: las ruedas y el congelado en las tres plataformas, en verde. La
   propietaria fusiona la rama, y después se borra (en GitHub y en local).
 

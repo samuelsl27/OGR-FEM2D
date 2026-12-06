@@ -17,7 +17,8 @@
 //!   forces, tangents and the stiffness weight B^T D B of every point.
 //!
 //! The material table has MATERIAL_WIDTH columns (interface.py): the kind
-//! of law, E, nu and the law's parameters. The state variables of every
+//! of law, E, nu and the law's parameters, and in the last one the viscous
+//! term of spec 011 (D16). The state variables of every
 //! point (spec 008, D2), (n, m) with m from 0 up, come in at the step start
 //! and go out at its end; every law reads and writes its own first ones and
 //! leaves the rest as they came. With the stress, every point gives its
@@ -65,6 +66,9 @@ const DRUCKER_PRAGER: f64 = 2.0;
 const HOEK_BROWN: f64 = 3.0;
 /// Columns of the material table (interface.MATERIAL_WIDTH).
 const WIDTH: usize = 16;
+/// Its last column: the viscous term of spec 011 (interface.VISCOSITY, D16),
+/// read by Mohr-Coulomb and Drucker-Prager; 0 for every other law.
+const VISCOSITY: usize = WIDTH - 1;
 /// The bits of the mode of failure (laws.py).
 const SHEAR: u8 = 1;
 const TENSION: u8 = 2;
@@ -74,7 +78,8 @@ const RESIDUAL: u8 = 4;
 /// tension cut-off and sigma_t (mohr_coulomb.py, table_row).
 fn mohr_coulomb_of(row: &[f64]) -> MohrCoulomb {
     MohrCoulomb { young: row[1], poisson: row[2], cohesion: row[3], phi: row[4], psi: row[5],
-                  tension: if row[6] != 0.0 { Some(row[7]) } else { None } }
+                  tension: if row[6] != 0.0 { Some(row[7]) } else { None },
+                  viscosity: row[VISCOSITY] }
 }
 
 /// The mode of failure of a region (mohr_coulomb.py, MODES).
@@ -176,7 +181,8 @@ fn integrate_plane_strain(row: &[f64], start: [f64; 4], strain: [f64; 3], state:
 fn integrate_other_plane_strain(row: &[f64], start: [f64; 4], strain: [f64; 3], state: &mut [f64]) -> Point {
     if row[0] == DRUCKER_PRAGER {
         let m = drucker_prager::DruckerPrager { young: row[1], poisson: row[2], cohesion: row[3],
-                                                phi: row[4], psi: row[5], fit: row[6] as u8 };
+                                                phi: row[4], psi: row[5], fit: row[6] as u8,
+                                                viscosity: row[VISCOSITY] };
         let (s, region, d) = drucker_prager::update(&m, start, strain).map_err(|_| ())?;
         return Ok((s, if region == drucker_prager::DpRegion::Elastic { 0 } else { SHEAR }, padded(d)));
     }

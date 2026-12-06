@@ -28,6 +28,17 @@
 //! from their consistency equations and chosen by their multipliers, as the
 //! reference's return_principal (see its notes).
 //!
+//! The viscous term (spec 011, D16; the reference's notes): with
+//! `viscosity` eta_bar = eta / dt > 0, every active surface satisfies
+//! Phi_k = eta_bar dgamma_k (Hageman et al. 2021, Eq. 17b; de Souza Neto,
+//! Eq. 11.97 with epsilon = 1; Duretz et al. 2019, Eq. 15): eta_bar on the
+//! diagonal of each return's equations and of the tangent's. The edges and
+//! the Rankine surfaces, one term per mechanism, have NO source; the apex
+//! with the viscous term is refused. With it the return checks Kuhn-Tucker
+//! (the inactive surfaces one by one, the edge's multipliers, the other
+//! edge), and the tangent of the corner uses the set the return chose. With
+//! eta_bar = 0, the same code as before.
+//!
 //! Each return is built from Eq. (8.68) and the flow vectors, not copied
 //! from the boxes (the text of Box 8.6 has dgamma_b where Eq. (8.78) has
 //! dgamma_a for sigma_1 at the left edge).
@@ -46,6 +57,9 @@ pub struct MohrCoulomb {
     pub psi: f64,
     /// The tension cut-off sigma_t (Clausen 2007, Eq. 5.25), if any.
     pub tension: Option<f64>,
+    /// The viscous term eta_bar = eta / dt of spec 011 (D16); 0 is the law
+    /// of the source.
+    pub viscosity: f64,
 }
 
 /// The region a return lands in; the last six are the Rankine ones of
@@ -253,6 +267,7 @@ fn active_return(m: &MohrCoulomb, trial: [f64; 3], active: &[Surface])
         for k in 0..n {
             a[j][k] = dot(g[j], d[k]);
         }
+        a[j][j] += m.viscosity; // Phi_k = eta_bar dgamma_k (D16)
     }
     let lam = solve(&a, &rhs, n)?;
     let mut sigma = trial;
@@ -272,6 +287,50 @@ fn admissible(m: &MohrCoulomb, s: [f64; 3], scale: f64) -> bool {
     yield_function(m, s[0], s[2]) <= TOLERANCE * scale
         && s[0] - m.tension.unwrap_or(f64::INFINITY) <= TOLERANCE * scale
         && in_order(s, scale)
+}
+
+/// With the viscous term (D16): ordered, and every surface that is not
+/// `active` not violated (the reference's `_viscous_admissible`).
+fn viscous_admissible(m: &MohrCoulomb, s: [f64; 3], scale: f64, active: &[Surface]) -> bool {
+    if !in_order(s, scale) {
+        return false;
+    }
+    let all: &[Surface] = if m.tension.is_some() {
+        &[Surface::M, Surface::MR, Surface::ML, Surface::R1, Surface::R2, Surface::R3]
+    } else {
+        &[Surface::M, Surface::MR, Surface::ML]
+    };
+    all.iter().filter(|x| !active.contains(x)).all(|&x| {
+        let (g, r, _) = surface(m, x);
+        dot(g, s) - r <= TOLERANCE * scale
+    })
+}
+
+/// The multipliers of a Rankine set non-negative, as stress changes.
+fn loading_set(lam: &[f64; 3], d: &[[f64; 3]; 3], n: usize, scale: f64) -> bool {
+    (0..n).all(|k| {
+        let size = d[k][0].abs().max(d[k][1].abs()).max(d[k][2].abs());
+        lam[k] * size >= -TOLERANCE * scale
+    })
+}
+
+/// The set of surfaces the return of `region` used from `trial` (the
+/// reference's `_active_set`): the corner has four.
+fn active_set(m: &MohrCoulomb, region: Region, trial: [f64; 3]) -> &'static [Surface] {
+    let sets = TENSION_RETURNS.iter().find(|(r, _)| *r == region).unwrap().1;
+    if sets.len() == 1 || m.viscosity == 0.0 {
+        return sets[0];
+    }
+    let largest = trial[0].abs().max(trial[1].abs()).max(trial[2].abs());
+    let scale = m.cohesion.abs().max(m.tension.unwrap_or(0.0).abs()).max(largest).max(1.0);
+    for active in sets.iter() {
+        if let Some((sigma, lam, d)) = active_return(m, trial, active) {
+            if loading_set(&lam, &d, active.len(), scale) && viscous_admissible(m, sigma, scale, active) {
+                return active;
+            }
+        }
+    }
+    sets[0]
 }
 
 /// Return mapping of principal trial stresses ordered s1 >= s2 >= s3: the
@@ -302,7 +361,12 @@ pub fn return_principal(
                         ok = false;
                     }
                 }
-                if ok && admissible(m, sigma, scale) {
+                let inside = if m.viscosity != 0.0 {
+                    viscous_admissible(m, sigma, scale, active)
+                } else {
+                    admissible(m, sigma, scale)
+                };
+                if ok && inside {
                     return Ok((sigma, *region));
                 }
             }
@@ -325,21 +389,69 @@ fn return_mohr_coulomb(
     }
 
     let sf = m.phi.sin();
-    let two_c_cos = 2.0 * m.cohesion * m.phi.cos();
-    let (n1, n6, n2) = flows(m);
-    let d1 = stress_change(m, n1);
+    let d1 = stress_change(m, flows(m).0);
+    let eta = m.viscosity;
 
-    // (iv.a) main plane: Phi(trial) - a dgamma = 0, a = Eq. (8.72)
+    // (iv.a) main plane: Phi(trial) - a dgamma = eta_bar dgamma, a = Eq. (8.72)
     let a = (d1[0] - d1[2]) + (d1[0] + d1[2]) * sf;
-    let dg = phi_trial / a;
+    let dg = phi_trial / (a + eta);
     let plane = [trial[0] - dg * d1[0], trial[1] - dg * d1[1], trial[2] - dg * d1[2]];
-    if in_order(plane, scale) {
+    let plane_ok = if eta != 0.0 {
+        viscous_admissible(m, plane, scale, &[Surface::M])
+    } else {
+        in_order(plane, scale)
+    };
+    if plane_ok {
         return Ok((plane, Region::Plane));
     }
 
-    // (iv.c) edge: SUMC, p. 311, line 97
+    // (iv.c) edge: SUMC, p. 311, line 97; with the viscous term, the other
+    // edge too when that one's multipliers or order fail (D16)
     let sp = m.psi.sin();
     let right = (1.0 - sp) * s1 - 2.0 * s2 + (1.0 + sp) * s3 >= 0.0;
+    if eta == 0.0 {
+        let (edge, _, _, _) = edge_return(m, trial, right, phi_trial, d1);
+        if in_order(edge, scale) {
+            return Ok((edge, if right { Region::RightEdge } else { Region::LeftEdge }));
+        }
+    } else {
+        for side in [right, !right] {
+            let (edge, dga, dgb, db) = edge_return(m, trial, side, phi_trial, d1);
+            let other = if side { Surface::MR } else { Surface::ML };
+            if loading(dga, d1, dgb, db, scale)
+                && viscous_admissible(m, edge, scale, &[Surface::M, other]) {
+                return Ok((edge, if side { Region::RightEdge } else { Region::LeftEdge }));
+            }
+        }
+        return Err(ReturnMappingError); // the viscous apex: no source (D16)
+    }
+
+    // (iv.e) apex
+    if m.psi.sin() == 0.0 || m.phi.sin() == 0.0 {
+        return Err(ReturnMappingError);
+    }
+    let p = m.cohesion / m.phi.tan(); // Eq. (8.81)
+    Ok(([p, p, p], Region::Apex))
+}
+
+/// Both multipliers of an edge non-negative, as stress changes (the
+/// reference's `_loading`).
+fn loading(dga: f64, da: [f64; 3], dgb: f64, db: [f64; 3], scale: f64) -> bool {
+    dga * da[0].abs().max(da[1].abs()).max(da[2].abs()) >= -TOLERANCE * scale
+        && dgb * db[0].abs().max(db[1].abs()).max(db[2].abs()) >= -TOLERANCE * scale
+}
+
+/// The return to the right (sigma_1 = sigma_2) or the left (sigma_2 =
+/// sigma_3) edge: (stress, dgamma_a, dgamma_b, the stress change of the
+/// second flow), with eta_bar on the diagonal of its two equations (the
+/// reference's `_edge_return`).
+fn edge_return(m: &MohrCoulomb, trial: [f64; 3], right: bool, phi_trial: f64, d1: [f64; 3])
+               -> ([f64; 3], f64, f64, [f64; 3]) {
+    let [s1, s2, s3] = trial;
+    let sf = m.phi.sin();
+    let two_c_cos = 2.0 * m.cohesion * m.phi.cos();
+    let (_, n6, n2) = flows(m);
+    let eta = m.viscosity;
     let (db, phi_b, row_a, row_b);
     if right {
         db = stress_change(m, n6);
@@ -354,7 +466,9 @@ fn return_mohr_coulomb(
         row_a = ((d1[0] - d1[2]) + (d1[0] + d1[2]) * sf, (db[0] - db[2]) + (db[0] + db[2]) * sf);
         row_b = ((d1[1] - d1[2]) + (d1[1] + d1[2]) * sf, (db[1] - db[2]) + (db[1] + db[2]) * sf);
     }
-    // Two linear equations: Phi_k(trial) - row_k . (dgamma_a, dgamma_b) = 0
+    // Two linear equations: Phi_k(trial) - row_k . (dgamma_a, dgamma_b) = eta_bar dgamma_k
+    let row_a = (row_a.0 + eta, row_a.1);
+    let row_b = (row_b.0, row_b.1 + eta);
     let det = row_a.0 * row_b.1 - row_a.1 * row_b.0;
     let dga = (phi_trial * row_b.1 - row_a.1 * phi_b) / det;
     let dgb = (row_a.0 * phi_b - row_b.0 * phi_trial) / det;
@@ -362,21 +476,13 @@ fn return_mohr_coulomb(
     for j in 0..3 {
         edge[j] = trial[j] - dga * d1[j] - dgb * db[j];
     }
-    if in_order(edge, scale) {
-        return Ok((edge, if right { Region::RightEdge } else { Region::LeftEdge }));
-    }
-
-    // (iv.e) apex
-    if m.psi.sin() == 0.0 || m.phi.sin() == 0.0 {
-        return Err(ReturnMappingError);
-    }
-    let p = m.cohesion / m.phi.tan(); // Eq. (8.81)
-    Ok(([p, p, p], Region::Apex))
+    (edge, dga, dgb, db)
 }
 
 /// P[i][j] = d sigma_i / d sigma_trial_j for the return of `region`, in the
 /// sorted order (Eqs. 8.93-8.94 with H = 0; the edges; Remark 8.3).
-pub fn principal_derivatives(m: &MohrCoulomb, region: Region) -> [[f64; 3]; 3] {
+pub fn principal_derivatives(m: &MohrCoulomb, region: Region, trial: Option<[f64; 3]>)
+                             -> [[f64; 3]; 3] {
     let identity = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
     let zero = [[0.0; 3]; 3];
     let sf = m.phi.sin();
@@ -385,9 +491,12 @@ pub fn principal_derivatives(m: &MohrCoulomb, region: Region) -> [[f64; 3]; 3] {
     let ga = [1.0 + sf, 0.0, -(1.0 - sf)]; // gradient of the main plane
     if let Some((_, sets)) = TENSION_RETURNS.iter().find(|(r, _)| *r == region) {
         // P = I - D_A (G D_A)^-1 G on the active surfaces; zero on a point
-        let active = sets[0];
+        let active = match trial {
+            Some(t) => active_set(m, region, t),
+            None => sets[0],
+        };
         let n = active.len();
-        if n == 3 {
+        if n == 3 && m.viscosity == 0.0 {
             return zero;
         }
         let mut g = [[0.0; 3]; 3];
@@ -402,6 +511,7 @@ pub fn principal_derivatives(m: &MohrCoulomb, region: Region) -> [[f64; 3]; 3] {
             for k in 0..n {
                 a[j][k] = dot(g[j], d[k]);
             }
+            a[j][j] += m.viscosity;
         }
         let mut p = identity;
         for j in 0..3 {
@@ -419,7 +529,7 @@ pub fn principal_derivatives(m: &MohrCoulomb, region: Region) -> [[f64; 3]; 3] {
         Region::Elastic => identity,
         Region::Apex => zero,
         Region::Plane => {
-            let a = dot(ga, d1); // = Eq. (8.72)
+            let a = dot(ga, d1) + m.viscosity; // = Eq. (8.72), and eta_bar (D16)
             let mut p = identity;
             for i in 0..3 {
                 for j in 0..3 {
@@ -437,7 +547,8 @@ pub fn principal_derivatives(m: &MohrCoulomb, region: Region) -> [[f64; 3]; 3] {
             } else {
                 (stress_change(m, n2), [0.0, 1.0 + sf, -(1.0 - sf)]) // sigma_2 - sigma_3
             };
-            let r = [[dot(ga, d1), dot(ga, db)], [dot(gb, d1), dot(gb, db)]];
+            let r = [[dot(ga, d1) + m.viscosity, dot(ga, db)],
+                     [dot(gb, d1), dot(gb, db) + m.viscosity]];
             let det = r[0][0] * r[1][1] - r[0][1] * r[1][0];
             let inv = [[r[1][1] / det, -r[0][1] / det], [-r[1][0] / det, r[0][0] / det]];
             let mut p = identity;
@@ -468,7 +579,7 @@ fn tangent(
 ) -> [[f64; 3]; 3] {
     let (g, k) = (m.shear_modulus(), m.bulk_modulus());
     let lam = k - 2.0 * g / 3.0;
-    let p = principal_derivatives(m, region);
+    let p = principal_derivatives(m, region, if m.viscosity != 0.0 { Some(trial) } else { None });
     let de = |i: usize, j: usize| lam + if i == j { 2.0 * g } else { 0.0 };
     // (P De)[i][j], j in-plane
     let c = |i: usize, j: usize| (0..3).map(|q| p[i][q] * de(q, j)).sum::<f64>();
@@ -519,7 +630,7 @@ fn tangent_axisymmetric(
 ) -> [[f64; 4]; 4] {
     let (g, k) = (m.shear_modulus(), m.bulk_modulus());
     let lam = k - 2.0 * g / 3.0;
-    let p = principal_derivatives(m, region);
+    let p = principal_derivatives(m, region, if m.viscosity != 0.0 { Some(trial) } else { None });
     let de = |i: usize, j: usize| lam + if i == j { 2.0 * g } else { 0.0 };
     let c = |i: usize, j: usize| (0..3).map(|q| p[i][q] * de(q, j)).sum::<f64>();
     let gap = trial[h] - trial[l];

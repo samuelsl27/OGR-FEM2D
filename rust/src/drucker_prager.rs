@@ -24,6 +24,9 @@ pub struct DruckerPrager {
     pub phi: f64,
     pub psi: f64,
     pub fit: u8,
+    /// The viscous term eta / dt of spec 011 (D16): Duretz et al. (2019),
+    /// Eq. (15) with H = 0, and in A of the tangent; 0 is the source's law.
+    pub viscosity: f64,
 }
 
 /// The region a return lands in.
@@ -70,15 +73,17 @@ pub fn update(m: &DruckerPrager, stress: [f64; 4], strain: [f64; 3])
         return Ok((trial, DpRegion::Elastic,
                    [[lam + 2.0 * g, lam, 0.0], [lam, lam + 2.0 * g, 0.0], [0.0, 0.0, g]]));
     }
-    let dgamma = phi_trial / (g + k * eta * eta_bar);
+    let dgamma = phi_trial / (g + k * eta * eta_bar + m.viscosity);
     if root - g * dgamma >= 0.0 {
         let factor = 1.0 - g * dgamma / root;
         let p_new = p - k * eta_bar * dgamma;
         let new = [factor * dev[0] + p_new, factor * dev[1] + p_new, factor * dev[2] + p_new,
                    factor * dev[3]];
-        return Ok((new, DpRegion::Cone, cone_tangent(g, k, eta, eta_bar, dev, root, dgamma)));
+        return Ok((new, DpRegion::Cone,
+                   cone_tangent(g, k, eta, eta_bar, dev, root, dgamma, m.viscosity)));
     }
-    if eta_bar == 0.0 || eta == 0.0 {
+    if m.viscosity != 0.0 || eta_bar == 0.0 || eta == 0.0 {
+        // the apex with psi = 0, or with the viscous term (no source, D16)
         return Err(ReturnMappingError);
     }
     let p_apex = m.cohesion * xi / eta;
@@ -87,10 +92,11 @@ pub fn update(m: &DruckerPrager, stress: [f64; 4], strain: [f64; 3])
 
 /// Eq. (8.132) with H = 0 on (xx, yy, zz, xy), the zz column dropped (the
 /// reference's _cone_tangent).
-fn cone_tangent(g: f64, k: f64, eta: f64, eta_bar: f64, dev: [f64; 4], root: f64, dgamma: f64)
-                -> [[f64; 3]; 3] {
+#[allow(clippy::too_many_arguments)]
+fn cone_tangent(g: f64, k: f64, eta: f64, eta_bar: f64, dev: [f64; 4], root: f64, dgamma: f64,
+                viscous: f64) -> [[f64; 3]; 3] {
     let q = g * dgamma / root;
-    let a = 1.0 / (g + k * eta * eta_bar);
+    let a = 1.0 / (g + k * eta * eta_bar + viscous);
     let norm = 2.0f64.sqrt() * root;
     let n = [dev[0] / norm, dev[1] / norm, dev[2] / norm, dev[3] / norm];
     let normal = [1.0, 1.0, 1.0, 0.0];

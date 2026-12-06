@@ -41,8 +41,8 @@ the same law.
 Invariants protected (the table and the refusals, E3; D15): the viscous
 term crosses in the LAST column of the material table, the same for every
 law, and back; the reference prepared from such a table integrates the
-viscous law; Rust refuses it until part F (and the NumPy variant, which is
-not maintained, always); a negative term, Hoek-Brown with one and a
+viscous law; Rust takes it since part F (v0.0.36; the NumPy variant, which
+is not maintained, refuses it always); a negative term, Hoek-Brown with one and a
 Mohr-Coulomb with the brittle drop and one are refused by name.
 
 Invariants protected at a Gauss point (E4; rule 8):
@@ -446,15 +446,10 @@ class TestTheColumn:
             plastic += u.region != "elastic"
         assert plastic > 50
 
-    def test_rust_refuses_it_until_part_f(self):
-        g = _geometry(np.tile(interface.material_row(_law(0.0, 0.2 * G)), (3, 1)))
-        try:
-            RUST.prepare(g)
-        except ValueError as err:
-            assert "part F" in str(err)
-        else:
-            raise AssertionError("Rust took a viscous row")
-        RUST.prepare(_geometry(np.tile(interface.material_row(_law(0.0, 0.0)), (3, 1))))
+    def test_rust_takes_it_since_part_f(self):
+        # until v0.0.35 Rust refused a viscous row; since part F (v0.0.36) it
+        # integrates it, held to the reference in test_viscous_rust_v0036
+        RUST.prepare(_geometry(np.tile(interface.material_row(_law(0.0, 0.2 * G)), (3, 1))))
 
 
 class TestTheRefusals:
