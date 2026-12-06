@@ -59,14 +59,9 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: 013 to 015) since their study of v0.0.25 (tests/test_cases_013_015_v0025.py).
 #: The six of the strength reduction (spec 009, T0b) were written before
 #: measuring: their meshes are fixed by their studies, in part D (T20 to T22);
-#: 016 and 017 since v0.0.30 (tests/test_cases_016_017_v0030.py).
-_SSR = "spec 009: written before measuring (T0b); the mesh, by its study in part D"
-PENDING: dict[str, str] = {
-    "018-talud-arcilla-griffiths-lane-ssr": _SSR,
-    "019-talud-c-phi-griffiths-lane-ssr": _SSR,
-    "020-acads-1a-ssr": _SSR,
-    "021-arai-tagyo-ej1-ssr": _SSR,
-}
+#: all of them since v0.0.30 (tests/test_cases_016_017_v0030.py and
+#: tests/test_cases_018_021_v0030.py). None is pending.
+PENDING: dict[str, str] = {}
 
 
 def _cases():

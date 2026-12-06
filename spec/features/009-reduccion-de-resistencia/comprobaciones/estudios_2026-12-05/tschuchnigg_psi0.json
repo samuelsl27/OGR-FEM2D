@@ -1,0 +1,295 @@
+[
+ {
+  "case": "tschuchnigg",
+  "h": 2.0,
+  "elements": 773,
+  "iterations": 50,
+  "cuts": 4,
+  "psi": 0.0,
+  "phi": 45.0,
+  "wide": false,
+  "factor": 1.576171875,
+  "interval": [
+   1.576171875,
+   1.578125
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    true,
+    48,
+    1.0,
+    ""
+   ],
+   [
+    1.5,
+    true,
+    81,
+    1.0,
+    ""
+   ],
+   [
+    2.0,
+    false,
+    54,
+    0.4,
+    "StateUpdateError"
+   ],
+   [
+    1.75,
+    false,
+    74,
+    0.6375,
+    "StateUpdateError"
+   ],
+   [
+    1.625,
+    false,
+    97,
+    0.8625,
+    "StateUpdateError"
+   ],
+   [
+    1.5625,
+    true,
+    82,
+    1.0,
+    ""
+   ],
+   [
+    1.59375,
+    false,
+    117,
+    0.94375,
+    "StateUpdateError"
+   ],
+   [
+    1.578125,
+    false,
+    114,
+    0.9875,
+    "StateUpdateError"
+   ],
+   [
+    1.5703125,
+    true,
+    88,
+    1.0,
+    ""
+   ],
+   [
+    1.57421875,
+    true,
+    89,
+    1.0,
+    ""
+   ],
+   [
+    1.576171875,
+    true,
+    90,
+    1.0,
+    ""
+   ]
+  ],
+  "computed": 39,
+  "batches": 3,
+  "workers": 16,
+  "memory_gib": 0.1223297119140625,
+  "seconds": 4.308307300001616
+ },
+ {
+  "case": "tschuchnigg",
+  "h": 1.0,
+  "elements": 3093,
+  "iterations": 50,
+  "cuts": 4,
+  "psi": 0.0,
+  "phi": 45.0,
+  "wide": false,
+  "factor": 1.5,
+  "interval": [
+   1.5,
+   1.501953125
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    true,
+    60,
+    1.0,
+    ""
+   ],
+   [
+    1.5,
+    true,
+    115,
+    1.0,
+    ""
+   ],
+   [
+    2.0,
+    false,
+    88,
+    0.35624999999999996,
+    "StateUpdateError"
+   ],
+   [
+    1.75,
+    false,
+    62,
+    0.55,
+    "StateUpdateError"
+   ],
+   [
+    1.625,
+    false,
+    100,
+    0.7,
+    "StateUpdateError"
+   ],
+   [
+    1.5625,
+    false,
+    103,
+    0.78125,
+    "StateUpdateError"
+   ],
+   [
+    1.53125,
+    false,
+    111,
+    0.85,
+    "LineSearchError"
+   ],
+   [
+    1.515625,
+    false,
+    114,
+    0.85,
+    "StateUpdateError"
+   ],
+   [
+    1.5078125,
+    false,
+    153,
+    0.9,
+    "LineSearchError"
+   ],
+   [
+    1.50390625,
+    false,
+    126,
+    0.8875,
+    "LineSearchError"
+   ],
+   [
+    1.501953125,
+    false,
+    134,
+    0.8875,
+    "StateUpdateError"
+   ]
+  ],
+  "computed": 39,
+  "batches": 3,
+  "workers": 16,
+  "memory_gib": 0.2506217956542969,
+  "seconds": 27.769896000012523
+ },
+ {
+  "case": "tschuchnigg",
+  "h": 0.5,
+  "elements": 12213,
+  "iterations": 50,
+  "cuts": 4,
+  "psi": 0.0,
+  "phi": 45.0,
+  "wide": false,
+  "factor": 1.13671875,
+  "interval": [
+   1.13671875,
+   1.138671875
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    true,
+    79,
+    1.0,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    159,
+    0.7124999999999999,
+    "StateUpdateError"
+   ],
+   [
+    1.25,
+    false,
+    214,
+    0.6156250000000001,
+    "NotConvergedError"
+   ],
+   [
+    1.125,
+    true,
+    109,
+    1.0,
+    ""
+   ],
+   [
+    1.1875,
+    false,
+    252,
+    0.85,
+    "StateUpdateError"
+   ],
+   [
+    1.15625,
+    false,
+    230,
+    0.875,
+    "NotConvergedError"
+   ],
+   [
+    1.140625,
+    false,
+    363,
+    0.9,
+    "NotConvergedError"
+   ],
+   [
+    1.1328125,
+    true,
+    105,
+    1.0,
+    ""
+   ],
+   [
+    1.13671875,
+    true,
+    218,
+    1.0,
+    ""
+   ],
+   [
+    1.138671875,
+    false,
+    266,
+    0.9562499999999999,
+    "NotConvergedError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "memory_gib": 0.8605537414550781,
+  "seconds": 403.0135028999939
+ }
+]

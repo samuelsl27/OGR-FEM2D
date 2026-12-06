@@ -1,0 +1,11 @@
+020-acads-1a-ssr h = 0.5 (11223 T6), 200 it., 4 particiones, psi = 19.6 (phi = 19.6): F = 0.986328125, [0.986328125, 0.98828125] found; 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 272 s
+    F = 1: no converge (215 it) LineSearchError, llega a 0.938
+    F = 0.5: converge (36 it)
+    F = 0.75: converge (85 it)
+    F = 0.875: converge (142 it)
+    F = 0.9375: converge (160 it)
+    F = 0.96875: converge (156 it)
+    F = 0.984375: converge (163 it)
+    F = 0.992188: no converge (222 it) LineSearchError, llega a 0.975
+    F = 0.988281: no converge (257 it) LineSearchError, llega a 0.997
+    F = 0.986328: converge (163 it)

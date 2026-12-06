@@ -1,0 +1,188 @@
+[
+ {
+  "case": "019-talud-c-phi-griffiths-lane-ssr",
+  "h": 0.5,
+  "elements": 4500,
+  "iterations": 50,
+  "cuts": 4,
+  "psi": 0.0,
+  "phi": 20.0,
+  "wide": false,
+  "factor": 0.978515625,
+  "interval": [
+   0.978515625,
+   0.98046875
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    false,
+    86,
+    0.975,
+    "LineSearchError"
+   ],
+   [
+    0.5,
+    true,
+    20,
+    1.0,
+    ""
+   ],
+   [
+    0.75,
+    true,
+    20,
+    1.0,
+    ""
+   ],
+   [
+    0.875,
+    true,
+    20,
+    1.0,
+    ""
+   ],
+   [
+    0.9375,
+    true,
+    24,
+    1.0,
+    ""
+   ],
+   [
+    0.96875,
+    true,
+    105,
+    1.0,
+    ""
+   ],
+   [
+    0.984375,
+    false,
+    83,
+    0.95,
+    "LineSearchError"
+   ],
+   [
+    0.9765625,
+    true,
+    54,
+    1.0,
+    ""
+   ],
+   [
+    0.98046875,
+    false,
+    74,
+    0.9875,
+    "LineSearchError"
+   ],
+   [
+    0.978515625,
+    true,
+    63,
+    1.0,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "memory_gib": 0.3606376647949219,
+  "seconds": 40.848316100018565
+ },
+ {
+  "case": "019-talud-c-phi-griffiths-lane-ssr",
+  "h": 0.25,
+  "elements": 17867,
+  "iterations": 50,
+  "cuts": 4,
+  "psi": 0.0,
+  "phi": 20.0,
+  "wide": false,
+  "factor": 0.9609375,
+  "interval": [
+   0.9609375,
+   0.962890625
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    false,
+    167,
+    0.85,
+    "NotConvergedError"
+   ],
+   [
+    0.5,
+    true,
+    20,
+    1.0,
+    ""
+   ],
+   [
+    0.75,
+    true,
+    20,
+    1.0,
+    ""
+   ],
+   [
+    0.875,
+    true,
+    20,
+    1.0,
+    ""
+   ],
+   [
+    0.9375,
+    true,
+    26,
+    1.0,
+    ""
+   ],
+   [
+    0.96875,
+    false,
+    160,
+    0.975,
+    "LineSearchError"
+   ],
+   [
+    0.953125,
+    true,
+    95,
+    1.0,
+    ""
+   ],
+   [
+    0.9609375,
+    true,
+    101,
+    1.0,
+    ""
+   ],
+   [
+    0.96484375,
+    false,
+    86,
+    0.98125,
+    "LineSearchError"
+   ],
+   [
+    0.962890625,
+    false,
+    158,
+    0.95,
+    "StateUpdateError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "memory_gib": 1.3370552062988281,
+  "seconds": 344.2066463000083
+ }
+]

@@ -1,0 +1,35 @@
+tschuchnigg h = 2.0 (773 T6), 50 it., 4 particiones, psi = 0 (phi = 45): F = 1.576171875, [1.576171875, 1.578125] found; 11 pruebas (39 calculadas en 3 tandas, 16 procesos), 4 s
+    F = 1: converge (48 it)
+    F = 1.5: converge (81 it)
+    F = 2: no converge (54 it) StateUpdateError, llega a 0.400
+    F = 1.75: no converge (74 it) StateUpdateError, llega a 0.637
+    F = 1.625: no converge (97 it) StateUpdateError, llega a 0.863
+    F = 1.5625: converge (82 it)
+    F = 1.59375: no converge (117 it) StateUpdateError, llega a 0.944
+    F = 1.57812: no converge (114 it) StateUpdateError, llega a 0.988
+    F = 1.57031: converge (88 it)
+    F = 1.57422: converge (89 it)
+    F = 1.57617: converge (90 it)
+tschuchnigg h = 1.0 (3093 T6), 50 it., 4 particiones, psi = 0 (phi = 45): F = 1.5, [1.5, 1.501953125] found; 11 pruebas (39 calculadas en 3 tandas, 16 procesos), 28 s
+    F = 1: converge (60 it)
+    F = 1.5: converge (115 it)
+    F = 2: no converge (88 it) StateUpdateError, llega a 0.356
+    F = 1.75: no converge (62 it) StateUpdateError, llega a 0.550
+    F = 1.625: no converge (100 it) StateUpdateError, llega a 0.700
+    F = 1.5625: no converge (103 it) StateUpdateError, llega a 0.781
+    F = 1.53125: no converge (111 it) LineSearchError, llega a 0.850
+    F = 1.51562: no converge (114 it) StateUpdateError, llega a 0.850
+    F = 1.50781: no converge (153 it) LineSearchError, llega a 0.900
+    F = 1.50391: no converge (126 it) LineSearchError, llega a 0.887
+    F = 1.50195: no converge (134 it) StateUpdateError, llega a 0.887
+tschuchnigg h = 0.5 (12213 T6), 50 it., 4 particiones, psi = 0 (phi = 45): F = 1.13671875, [1.13671875, 1.138671875] found; 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 403 s
+    F = 1: converge (79 it)
+    F = 1.5: no converge (159 it) StateUpdateError, llega a 0.712
+    F = 1.25: no converge (214 it) NotConvergedError, llega a 0.616
+    F = 1.125: converge (109 it)
+    F = 1.1875: no converge (252 it) StateUpdateError, llega a 0.850
+    F = 1.15625: no converge (230 it) NotConvergedError, llega a 0.875
+    F = 1.14062: no converge (363 it) NotConvergedError, llega a 0.900
+    F = 1.13281: converge (105 it)
+    F = 1.13672: converge (218 it)
+    F = 1.13867: no converge (266 it) NotConvergedError, llega a 0.956

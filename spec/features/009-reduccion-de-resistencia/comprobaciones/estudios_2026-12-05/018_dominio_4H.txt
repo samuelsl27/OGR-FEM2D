@@ -1,0 +1,11 @@
+018-talud-arcilla-griffiths-lane-ssr h = 0.5 (30733 T6), 50 it., 4 particiones, psi = 0 (phi = 0), dominio de 4H: F = 1.455078125, [1.455078125, 1.45703125] found; 10 pruebas (35 calculadas en 3 tandas, 10 procesos), 827 s
+    F = 1: converge (90 it)
+    F = 1.5: no converge (197 it) LineSearchError, llega a 0.969
+    F = 1.25: converge (108 it)
+    F = 1.375: converge (124 it)
+    F = 1.4375: converge (128 it)
+    F = 1.46875: no converge (205 it) LineSearchError, llega a 0.991
+    F = 1.45312: converge (148 it)
+    F = 1.46094: no converge (235 it) LineSearchError, llega a 0.997
+    F = 1.45703: no converge (279 it) LineSearchError, llega a 0.997
+    F = 1.45508: converge (143 it)

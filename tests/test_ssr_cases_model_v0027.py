@@ -202,9 +202,19 @@ class TestTheSlopes:
 
 class TestNotBuiltWithoutItsMesh:
     def test_slopes(self):
+        # the case as it was written, before its study (v0.0.27): h at null
+        real = cm.case
+
+        def unfixed(name):
+            c = real(name)
+            c["modelo"]["malla"]["h"] = None
+            return c
+        cm.case = unfixed
         try:
             cm.model_slope(cm.SLOPES[0])
         except ValueError as err:
             assert "not fixed" in str(err)
         else:
             raise AssertionError("built with no mesh")
+        finally:
+            cm.case = real

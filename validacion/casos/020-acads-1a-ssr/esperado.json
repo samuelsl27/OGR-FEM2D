@@ -6,7 +6,7 @@
   "por_que_comparacion": "la referencia es de equilibrio limite (33 programas y un arbitro), no una solucion del problema plastico: el SSR y el equilibrio limite no tienen por que coincidir. Es el caso del plan (spec 009) y el de OGR Slip2D, que da en el mismo modelo una comparacion independiente",
   "tolerancia_relativa": 0.05,
   "por_que_la_tolerancia": "la de OGR Slip2D en su caso 001 (2 %: el arbitro y la media difieren un 0.9 %) mas la diferencia de metodo y de malla que admiten los casos 018 y 019 (3 %)",
-  "se_correra_en": "banco (cuando tenga su malla y su runner: hasta entonces, en PENDING de la suite y fuera del banco)",
+  "se_corre_en": "banco",
   "por_que_en_el_banco": "como el caso 018",
   "valor_esperado": {
     "magnitud": "F",
@@ -27,11 +27,16 @@
     {
       "magnitud": "F_slip2d",
       "como": "el factor de OGR Slip2D en la misma geometria (Bishop simplificado y Spencer, su busqueda del caso 001), con la version de Slip2D que lo da",
-      "criterio": "ninguno: se anota la diferencia"
+      "criterio": "ninguno: se anota la diferencia",
+      "valores": {
+        "bishop_simplified": 0.9885,
+        "spencer": 0.988
+      },
+      "version": "OGR Slip2D 0.1.546 (d8506cf, 2026-12-06), su modelo.ogr de validacion y su busqueda, en una copia limpia de su HEAD"
     }
   ],
   "modelo": {
-    "archivo": "modelo.ogrfem2d (por hacer, spec 009, T14)",
+    "archivo": "modelo.ogrfem2d",
     "analisis": "deformacion_plana",
     "geometria": {
       "unidad": "m",
@@ -82,14 +87,14 @@
       "tipo": "uniforme: cota h en todo el dominio, sin ventanas",
       "elemento": "T6",
       "B": 1.4142135623730951,
-      "familia": null,
-      "h": null,
+      "familia": "A",
+      "h": 0.5,
       "familias": {
         "A": "h = 2, 1 y 0.5 m (H/5, H/10 y H/20, H = 10 m)",
         "B": "h = 1.4 y 0.7 m, intercaladas con las de A (otra sucesion, no anidada con ella)"
       },
       "por_que": "el mecanismo de un talud no se sabe de antemano (es lo que el SSR busca): una malla uniforme no lo favorece; las dos familias, por la memoria de barrer los bordes de la malla (una familia anidada puede converger limpia por suerte)",
-      "estudio": null
+      "estudio": "A: h = 2 (695 T6) [1.01562, 1.01758], +2.485 y +2.682 %; h = 1 (2832 T6) [0.994141, 0.996094], +0.317 y +0.514 %; h = 0.5 (11223 T6) [0.986328, 0.988281], -0.471 y -0.274 %. B: h = 1.4 (1389 T6) [1.00586, 1.00781]; h = 0.7 (5708 T6) [0.990234, 0.992188]. Todas cumplen el 5 % y paran por found; F baja al refinar en las dos familias; la B de 0.7 se separa de la A de 0.5 un 0.40 %. 2026-12-06, 16 procesos (020_estudio.*). La del caso, A con h = 0.5 (H/20)"
     },
     "fase": {
       "tolerancia": 1e-07,
@@ -116,11 +121,13 @@
   "estudios": {
     "malla": {
       "que": "las familias A y B de modelo.malla.familias, con el dominio del caso",
-      "criterio": "F tiene que bajar o estabilizarse al refinar en cada familia; la malla del caso es la primera de A que cumple la tolerancia con el intervalo entero; la de B mas cercana en tamano no puede separarse de ella mas de la mitad de la tolerancia. Si ninguna cumple, si F no se estabiliza o si las dos familias se separan, es un hallazgo (regla 6) y no se afloja la tolerancia"
+      "criterio": "F tiene que bajar o estabilizarse al refinar en cada familia; la malla del caso es la primera de A que cumple la tolerancia con el intervalo entero; la de B mas cercana en tamano no puede separarse de ella mas de la mitad de la tolerancia. Si ninguna cumple, si F no se estabiliza o si las dos familias se separan, es un hallazgo (regla 6) y no se afloja la tolerancia",
+      "decision": "Decision de la propietaria del 2026-12-06, despues de medir: la malla del caso es la mas fina de A, no la mas gruesa que cumple como decia el criterio escrito antes; en esta y en las de los otros taludes F seguia bajando al refinar, y en 018 y 021 la malla gruesa acercaba F a la referencia de equilibrio limite por el error de la malla (regla 1)"
     },
     "sensibilidad": {
       "que": "con la malla del caso, F con 50 y 200 iteraciones y con 4 y 8 particiones",
-      "criterio": "ninguno: se anota cuanto mueve F (spec 009, Validacion numerica; regla 12)"
+      "criterio": "ninguno: se anota cuanto mueve F (spec 009, Validacion numerica; regla 12)",
+      "resultado": "con 200 iteraciones y con 8 particiones, el mismo intervalo [0.986328, 0.988281]: no mueven F (020_sensibilidad_*)"
     }
   },
   "notas": "Escrito antes de la primera medida (2026-12-05), con la malla a null. Con c = 3 kPa el mecanismo es somero: la malla mas fina puede hacer falta cerca de la cara. Solo hay 5 m de suelo bajo el pie."

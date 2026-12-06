@@ -1,0 +1,11 @@
+019-talud-c-phi-griffiths-lane-ssr h = 0.5 (4500 T6), 200 it., 4 particiones, psi = 20 (phi = 20): F = 1.390625, [1.390625, 1.392578125] found; 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 55 s
+    F = 1: converge (48 it)
+    F = 1.5: no converge (143 it) LineSearchError, llega a 0.816
+    F = 1.25: converge (90 it)
+    F = 1.375: converge (108 it)
+    F = 1.4375: no converge (149 it) LineSearchError, llega a 0.913
+    F = 1.40625: no converge (160 it) LineSearchError, llega a 0.969
+    F = 1.39062: converge (123 it)
+    F = 1.39844: no converge (190 it) SingularTangentError, llega a 0.984
+    F = 1.39453: no converge (186 it) LineSearchError, llega a 0.991
+    F = 1.39258: no converge (179 it) LineSearchError, llega a 0.994

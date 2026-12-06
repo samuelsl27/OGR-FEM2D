@@ -141,3 +141,89 @@ Salen de `PENDING` de la suite.
   el banco, el constructor sin malla probado con el caso como se escribió, y `PENDING` sin ellos.
 - Mutaciones (en `banco.py`): solo la cota inferior; sin la razón; la identidad con las cotas
   superiores; la identidad sin su tolerancia. Cada una hace fallar un test.
+
+## T21 y T22: los taludes 018 a 021, con su malla y en el banco
+
+**Los estudios de malla** (`comprobaciones/estudios_2026-12-05/018_estudio.*` a `021_estudio.*`):
+malla uniforme, familia A con H/5, H/10 y H/20 y familia B intercalada. Todas paran por `found`, y
+F baja al refinar en las dos familias.
+
+| Caso | Referencia (tolerancia) | A, H/5 | A, H/10 | A, H/20 | B, la más cercana a H/20 |
+|---|---|---|---|---|---|
+| 018 | 1,47 Taylor (3 %) | 1,46094 | 1,45508 | **1,45117** (−1,28 / −1,15 %) | 1,45117 |
+| 019 | 1,38 Bishop y Morgenstern (3 %) | 1,43945, **no cumple** | 1,40625 | **1,39062** (+0,77 / +0,91 %) | 1,39648 |
+| 020 | 0,991 ACADS 1(a) (5 %) | 1,01562 | 0,99414 | **0,98633** (−0,47 / −0,27 %) | 0,99023 |
+| 021 | 1,451 Arai y Tagyo (6,5 %) | 1,43945 | 1,41406 | **1,40625** (−3,08 / −2,95 %) | 1,41016 |
+
+**Lo que se encontró y decidió la propietaria (2026-12-06).** El criterio escrito antes de medir
+elegía la malla más gruesa de A que cumplía: H/5 en 018, 020 y 021, y H/10 en 019. Pero en esas
+mallas F todavía bajaba al refinar (hasta un 2,9 % en el 020). En 018 y 021, además, la malla gruesa
+acercaba F a la referencia, que es de equilibrio límite: con H/5 el 021 quedaba a −0,8 % de 1,451 y
+con H/20 a −3,1 %, así que acertaba en parte por el error de la malla (regla 1). **La malla de cada
+talud es la más fina de A (H/20)**, y cada caso lo anota en `estudios.malla.decision`. La B más
+cercana se separa de ella como mucho un 0,42 %.
+
+**Las medidas sin criterio** (`estudio_variantes.py`):
+
+- **Sensibilidad** (los cuatro, con su malla): 200 iteraciones en lugar de 50, y 8 particiones en
+  lugar de 4, **dan el mismo intervalo, bit a bit en el factor**. En estos taludes asociados los
+  ajustes del programa no mueven F.
+- **El dominio del 018**: con coronación y pie de 4H (30 733 T6), [1,45508, 1,45703]. F sube un
+  0,27 %, menos del 0,5 % que fijaba el caso, así que el caso se queda con el dominio de la fig. 6.
+- **Hallazgo de D7, para la 011: con ψ = 0, el SSR no da un factor.**
+  - **019 con ψ = 0** (ψ = φ = 20° en el caso): [0,97852, 0,98047] con H/20 y [0,96094, 0,96289]
+    con H/40, frente a 1,35 de Griffiths y Lane con ψ = 0 y 1,39 asociado. Ya F = 1 no converge
+    (LineSearchError a 0,975 de la fase con H/20; NotConvergedError a 0,85 con H/40), y F baja con la
+    malla.
+  - **El talud de Tschuchnigg** (45°, φ = 45°, c = 6 kPa; geometría de Sysala et al. 2021, §8.2 y
+    fig. 1, con las cotas verticales leídas de las etiquetas de la figura):
+    - asociado: 1,66406, 1,58398 y 1,55273 con h = 2, 1 y 0,5 m. Baja hacia el 1,51–1,52 de su
+      tabla 1, obtenido con elementos de 15 nudos;
+    - con ψ = 0: 1,57617, 1,5 y **1,13672**. Su tabla da 1,27–1,35 «sin determinar» con el método
+      habitual, y 1,21–1,27 con una malla muy fina.
+
+  Es lo que avisaba D7: con ψ < φ una prueba deja de converger sin estar en colapso. El «factor»
+  depende de la malla y queda por debajo de los publicados. Con la malla fina cae más que en las
+  fuentes, porque el motor no converge con ψ < φ en mallas finas (007, RF-8). **Para la 011:** la
+  regularización del flujo no asociado, o el enfoque de Davis de las fuentes, es lo que haría falta
+  para dar un número con ψ < φ. Hasta entonces, los casos que cierran la 009 son asociados, como
+  decidió D7.
+
+**Con OGR Slip2D** (T22, comparación sin criterio): una copia limpia de su `HEAD`, la 0.1.546
+(`d8506cf`), con los `modelo.ogr` de sus casos 001 y 004. Su geometría y su material son los mismos
+que los del 020 y el 021. Se usó su búsqueda y su línea de comandos (`ogr_cli compute`), porque el
+servidor MCP necesita su ventana.
+
+| Caso | Bishop | Spencer | FEM2D, factor crítico | Diferencia |
+|---|---|---|---|---|
+| 020 | 0,9885 | 0,9880 | 0,98633 | −0,22 % y −0,17 % |
+| 021 | 1,4123 | 1,4092 | 1,40625 | −0,43 % y −0,21 % |
+
+En el 021, Slip2D encuentra un círculo más crítico que el publicado (1,451), y el SSR coincide con
+él, no con la publicación. Las dos cifras van en el «F_slip2d» de cada caso con la versión que las
+dio, y el banco las dice sin juzgarlas.
+
+**En el banco**, los seis casos del SSR (`banco.py 016 017 018 019 020 021`, 16 procesos):
+
+| Caso | Intervalo | Errores | Tolerancia | Segundos |
+|---|---|---|---|---|
+| 016 a / b | [1,00586, 1,00781] / [0,804688, 0,806641] | +0,59 a +0,83 % | 2 % | 20 |
+| 017 a / b | [1,22656, 1,22852] / [1,11719, 1,11914] | +0,45 a +0,74 % | 2 % | 19 |
+| 018 | [1,45117, 1,45312] | −1,281 / −1,148 % | 3 % | 312 |
+| 019 | [1,39062, 1,39258] | +0,770 / +0,911 % | 3 % | 54 |
+| 020 | [0,986328, 0,988281] | −0,471 / −0,274 % | 5 % | 243 |
+| 021 | [1,40625, 1,4082] | −3,084 / −2,949 % | 6,5 % | 126 |
+
+`banco: 6 de 6 casos cumplen`. **`PENDING` de la suite queda vacía**: todos los casos de validación
+tienen su malla.
+
+### Tests
+
+- `test_cases_018_021_v0030.py`:
+  - la malla es la más fina de A del estudio, cumple y para por `found`; F no sube al refinar en
+    ninguna familia; la B más cercana queda a menos de media tolerancia;
+  - el 018 se queda con su dominio;
+  - cada archivo es su modelo, con los mismos bytes;
+  - el banco usa su runner y sus comprobaciones en una malla gruesa;
+  - Slip2D se dice y no se juzga, solo en 020 y 021.
+- Mutación: la diferencia con Slip2D desde la cota superior. Hace fallar un test.

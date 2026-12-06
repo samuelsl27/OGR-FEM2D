@@ -1,0 +1,302 @@
+[
+ {
+  "case": "tschuchnigg",
+  "h": 2.0,
+  "elements": 773,
+  "iterations": 50,
+  "cuts": 4,
+  "psi": 45.0,
+  "phi": 45.0,
+  "wide": false,
+  "factor": 1.6640625,
+  "interval": [
+   1.6640625,
+   1.666015625
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    true,
+    57,
+    1.0,
+    ""
+   ],
+   [
+    1.5,
+    true,
+    80,
+    1.0,
+    ""
+   ],
+   [
+    2.0,
+    false,
+    125,
+    0.475,
+    "LineSearchError"
+   ],
+   [
+    1.75,
+    false,
+    172,
+    0.8031250000000001,
+    "LineSearchError"
+   ],
+   [
+    1.625,
+    true,
+    93,
+    1.0,
+    ""
+   ],
+   [
+    1.6875,
+    false,
+    166,
+    0.9375,
+    "LineSearchError"
+   ],
+   [
+    1.65625,
+    true,
+    102,
+    1.0,
+    ""
+   ],
+   [
+    1.671875,
+    false,
+    161,
+    0.9781249999999999,
+    "LineSearchError"
+   ],
+   [
+    1.6640625,
+    true,
+    104,
+    1.0,
+    ""
+   ],
+   [
+    1.66796875,
+    false,
+    170,
+    0.9875,
+    "SingularTangentError"
+   ],
+   [
+    1.666015625,
+    false,
+    179,
+    0.99375,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 39,
+  "batches": 3,
+  "workers": 16,
+  "memory_gib": 0.12338638305664062,
+  "seconds": 6.505116699991049
+ },
+ {
+  "case": "tschuchnigg",
+  "h": 1.0,
+  "elements": 3093,
+  "iterations": 50,
+  "cuts": 4,
+  "psi": 45.0,
+  "phi": 45.0,
+  "wide": false,
+  "factor": 1.583984375,
+  "interval": [
+   1.583984375,
+   1.5859375
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    true,
+    68,
+    1.0,
+    ""
+   ],
+   [
+    1.5,
+    true,
+    100,
+    1.0,
+    ""
+   ],
+   [
+    2.0,
+    false,
+    128,
+    0.42187500000000006,
+    "LineSearchError"
+   ],
+   [
+    1.75,
+    false,
+    132,
+    0.6656250000000001,
+    "LineSearchError"
+   ],
+   [
+    1.625,
+    false,
+    204,
+    0.8968750000000001,
+    "LineSearchError"
+   ],
+   [
+    1.5625,
+    true,
+    108,
+    1.0,
+    ""
+   ],
+   [
+    1.59375,
+    false,
+    194,
+    0.975,
+    "LineSearchError"
+   ],
+   [
+    1.578125,
+    true,
+    111,
+    1.0,
+    ""
+   ],
+   [
+    1.5859375,
+    false,
+    225,
+    0.99375,
+    "LineSearchError"
+   ],
+   [
+    1.58203125,
+    true,
+    117,
+    1.0,
+    ""
+   ],
+   [
+    1.583984375,
+    true,
+    117,
+    1.0,
+    ""
+   ]
+  ],
+  "computed": 39,
+  "batches": 3,
+  "workers": 16,
+  "memory_gib": 0.25431060791015625,
+  "seconds": 35.500444300007075
+ },
+ {
+  "case": "tschuchnigg",
+  "h": 0.5,
+  "elements": 12213,
+  "iterations": 50,
+  "cuts": 4,
+  "psi": 45.0,
+  "phi": 45.0,
+  "wide": false,
+  "factor": 1.552734375,
+  "interval": [
+   1.552734375,
+   1.5546875
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    true,
+    79,
+    1.0,
+    ""
+   ],
+   [
+    1.5,
+    true,
+    122,
+    1.0,
+    ""
+   ],
+   [
+    2.0,
+    false,
+    98,
+    0.403125,
+    "LineSearchError"
+   ],
+   [
+    1.75,
+    false,
+    152,
+    0.621875,
+    "LineSearchError"
+   ],
+   [
+    1.625,
+    false,
+    140,
+    0.825,
+    "LineSearchError"
+   ],
+   [
+    1.5625,
+    false,
+    183,
+    0.975,
+    "LineSearchError"
+   ],
+   [
+    1.53125,
+    true,
+    124,
+    1.0,
+    ""
+   ],
+   [
+    1.546875,
+    true,
+    126,
+    1.0,
+    ""
+   ],
+   [
+    1.5546875,
+    false,
+    235,
+    0.996875,
+    "LineSearchError"
+   ],
+   [
+    1.55078125,
+    true,
+    129,
+    1.0,
+    ""
+   ],
+   [
+    1.552734375,
+    true,
+    139,
+    1.0,
+    ""
+   ]
+  ],
+  "computed": 39,
+  "batches": 3,
+  "workers": 16,
+  "memory_gib": 0.8684501647949219,
+  "seconds": 213.5481962999911
+ }
+]

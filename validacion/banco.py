@@ -325,8 +325,25 @@ def run_ssr_case(case: dict, models=None, say=print) -> list[Check]:
             f"{red.workers} procesos de {red.asked})")
         checks += ssr_checks(case, variant, res)
         factors[key] = res.factor
+        for line in noted(case, res):
+            say(line)
     checks += identity_checks(case, factors)
     return checks
+
+
+def noted(case: dict, result) -> list[str]:
+    """What a case compares without a criterion (020 and 021: the factor
+    of OGR Slip2D on the same geometry, «F_slip2d»): the difference of the
+    critical factor from each value noted, said and not judged."""
+    out = []
+    for c in case["comparaciones"]:
+        values = c.get("valores")
+        if c["magnitud"] != "F_slip2d" or not values or result.factor is None:
+            continue
+        for method, value in values.items():
+            out.append(f"    sin criterio: F frente a {c['magnitud']} {method} = {value:g} "
+                       f"({c.get('version', '')}): {100 * (result.factor / value - 1.0):+.2f} %")
+    return out
 
 
 #: What measures each bench case. A case that says it runs here and has no
@@ -339,6 +356,10 @@ RUNNERS = {
     "015-zapata-circular-malla-general": run_model_footing,
     "016-prandtl-presion-tresca-ssr": run_ssr_case,
     "017-prandtl-presion-c-phi-ssr": run_ssr_case,
+    "018-talud-arcilla-griffiths-lane-ssr": run_ssr_case,
+    "019-talud-c-phi-griffiths-lane-ssr": run_ssr_case,
+    "020-acads-1a-ssr": run_ssr_case,
+    "021-arai-tagyo-ej1-ssr": run_ssr_case,
 }
 
 

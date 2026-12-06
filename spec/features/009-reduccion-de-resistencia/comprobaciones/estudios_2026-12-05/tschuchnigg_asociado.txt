@@ -1,0 +1,36 @@
+tschuchnigg h = 2.0 (773 T6), 50 it., 4 particiones, psi = 45 (phi = 45): F = 1.6640625, [1.6640625, 1.666015625] found; 11 pruebas (39 calculadas en 3 tandas, 16 procesos), 7 s
+    F = 1: converge (57 it)
+    F = 1.5: converge (80 it)
+    F = 2: no converge (125 it) LineSearchError, llega a 0.475
+    F = 1.75: no converge (172 it) LineSearchError, llega a 0.803
+    F = 1.625: converge (93 it)
+    F = 1.6875: no converge (166 it) LineSearchError, llega a 0.938
+    F = 1.65625: converge (102 it)
+    F = 1.67188: no converge (161 it) LineSearchError, llega a 0.978
+    F = 1.66406: converge (104 it)
+    F = 1.66797: no converge (170 it) SingularTangentError, llega a 0.988
+    F = 1.66602: no converge (179 it) LineSearchError, llega a 0.994
+tschuchnigg h = 1.0 (3093 T6), 50 it., 4 particiones, psi = 45 (phi = 45): F = 1.583984375, [1.583984375, 1.5859375] found; 11 pruebas (39 calculadas en 3 tandas, 16 procesos), 36 s
+    F = 1: converge (68 it)
+    F = 1.5: converge (100 it)
+    F = 2: no converge (128 it) LineSearchError, llega a 0.422
+    F = 1.75: no converge (132 it) LineSearchError, llega a 0.666
+    F = 1.625: no converge (204 it) LineSearchError, llega a 0.897
+    F = 1.5625: converge (108 it)
+    F = 1.59375: no converge (194 it) LineSearchError, llega a 0.975
+    F = 1.57812: converge (111 it)
+    F = 1.58594: no converge (225 it) LineSearchError, llega a 0.994
+    F = 1.58203: converge (117 it)
+    F = 1.58398: converge (117 it)
+tschuchnigg h = 0.5 (12213 T6), 50 it., 4 particiones, psi = 45 (phi = 45): F = 1.552734375, [1.552734375, 1.5546875] found; 11 pruebas (39 calculadas en 3 tandas, 16 procesos), 214 s
+    F = 1: converge (79 it)
+    F = 1.5: converge (122 it)
+    F = 2: no converge (98 it) LineSearchError, llega a 0.403
+    F = 1.75: no converge (152 it) LineSearchError, llega a 0.622
+    F = 1.625: no converge (140 it) LineSearchError, llega a 0.825
+    F = 1.5625: no converge (183 it) LineSearchError, llega a 0.975
+    F = 1.53125: converge (124 it)
+    F = 1.54688: converge (126 it)
+    F = 1.55469: no converge (235 it) LineSearchError, llega a 0.997
+    F = 1.55078: converge (129 it)
+    F = 1.55273: converge (139 it)

@@ -56,8 +56,11 @@ CASE_010 = "010-zapata-circular-cox"
 #: tests/test_cases_013_015_v0025.py)
 BY_MODEL = ("013-prandtl-zapata-tresca-malla-general", "014-prandtl-zapata-c-phi-malla-general",
             "015-zapata-circular-malla-general")
-#: the cases of the strength reduction in the bench (spec 009, part D), one file per variant
-BY_SSR = ("016-prandtl-presion-tresca-ssr", "017-prandtl-presion-c-phi-ssr")
+#: the cases of the strength reduction in the bench (spec 009, part D): one file per variant
+#: (016, 017) or the case's (the slopes)
+BY_SSR = ("016-prandtl-presion-tresca-ssr", "017-prandtl-presion-c-phi-ssr",
+          "018-talud-arcilla-griffiths-lane-ssr", "019-talud-c-phi-griffiths-lane-ssr",
+          "020-acads-1a-ssr", "021-arai-tagyo-ej1-ssr")
 
 
 def _cheap(case):
@@ -89,8 +92,10 @@ class TestTheBenchKnowsItsCases:
             assert case["por_que_en_el_banco"].strip(), name
             if name in BY_SSR:
                 assert case["modelo"]["malla"]["h"] is not None, name
-                for v in case["variantes"]:
-                    assert (banco.CASES / name / v["archivo"]).exists(), (name, v["id"])
+                files = [v["archivo"] for v in case.get("variantes", [])] or [
+                    case["modelo"]["archivo"]]
+                for f in files:
+                    assert (banco.CASES / name / f).exists(), (name, f)
             elif name in BY_MODEL:
                 # its mesh is in its model, which the bench opens
                 assert case["modelo"]["malla"]["h"] is not None, name

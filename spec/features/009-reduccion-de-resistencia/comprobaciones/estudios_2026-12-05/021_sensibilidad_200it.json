@@ -1,0 +1,95 @@
+[
+ {
+  "case": "021-arai-tagyo-ej1-ssr",
+  "h": 1.0,
+  "elements": 8417,
+  "iterations": 200,
+  "cuts": 4,
+  "psi": 15.0,
+  "phi": 15.0,
+  "wide": false,
+  "factor": 1.40625,
+  "interval": [
+   1.40625,
+   1.408203125
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    true,
+    89,
+    1.0,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    182,
+    0.890625,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    111,
+    1.0,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    116,
+    1.0,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    161,
+    0.9624999999999999,
+    "SingularTangentError"
+   ],
+   [
+    1.40625,
+    true,
+    131,
+    1.0,
+    ""
+   ],
+   [
+    1.421875,
+    false,
+    162,
+    0.98125,
+    "LineSearchError"
+   ],
+   [
+    1.4140625,
+    false,
+    204,
+    0.9906250000000001,
+    "LineSearchError"
+   ],
+   [
+    1.41015625,
+    false,
+    190,
+    0.99375,
+    "LineSearchError"
+   ],
+   [
+    1.408203125,
+    false,
+    208,
+    0.996875,
+    "SingularTangentError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "memory_gib": 0.6520805358886719,
+  "seconds": 127.1623663000064
+ }
+]

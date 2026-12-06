@@ -1,0 +1,11 @@
+021-arai-tagyo-ej1-ssr h = 1.0 (8417 T6), 50 it., 8 particiones, psi = 15 (phi = 15): F = 1.40625, [1.40625, 1.408203125] found; 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 181 s
+    F = 1: converge (89 it)
+    F = 1.5: no converge (277 it) LineSearchError, llega a 0.894
+    F = 1.25: converge (111 it)
+    F = 1.375: converge (116 it)
+    F = 1.4375: no converge (214 it) LineSearchError, llega a 0.963
+    F = 1.40625: converge (131 it)
+    F = 1.42188: no converge (267 it) LineSearchError, llega a 0.982
+    F = 1.41406: no converge (283 it) SingularTangentError, llega a 0.992
+    F = 1.41016: no converge (269 it) LineSearchError, llega a 0.996
+    F = 1.4082: no converge (290 it) SingularTangentError, llega a 0.999

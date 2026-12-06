@@ -1,0 +1,95 @@
+[
+ {
+  "case": "018-talud-arcilla-griffiths-lane-ssr",
+  "h": 0.5,
+  "elements": 18426,
+  "iterations": 200,
+  "cuts": 4,
+  "psi": 0.0,
+  "phi": 0.0,
+  "wide": false,
+  "factor": 1.451171875,
+  "interval": [
+   1.451171875,
+   1.453125
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    true,
+    93,
+    1.0,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    202,
+    0.965625,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    111,
+    1.0,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    126,
+    1.0,
+    ""
+   ],
+   [
+    1.4375,
+    true,
+    129,
+    1.0,
+    ""
+   ],
+   [
+    1.46875,
+    false,
+    186,
+    0.9875,
+    "LineSearchError"
+   ],
+   [
+    1.453125,
+    false,
+    220,
+    0.996875,
+    "LineSearchError"
+   ],
+   [
+    1.4453125,
+    true,
+    132,
+    1.0,
+    ""
+   ],
+   [
+    1.44921875,
+    true,
+    131,
+    1.0,
+    ""
+   ],
+   [
+    1.451171875,
+    true,
+    144,
+    1.0,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 13,
+  "memory_gib": 1.5207061767578125,
+  "seconds": 377.65717459999723
+ }
+]

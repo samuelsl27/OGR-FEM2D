@@ -290,15 +290,25 @@ verde en los tres sistemas). La parte D empieza en la v0.0.30.
   *Hecho (2026-12-06)*: los dos, familia A con h = 0,5 (811 T6); todas las mallas de los dos
   estudios cumplen y el error baja; la identidad, exacta. Un archivo por variante y `run_ssr_case`
   en el banco; fuera de `PENDING`. `CHANGELOG_v0.0.30.md`.
-- [ ] T21. **Los casos 018 y 019** (taludes con peso, asociados), y **las medidas de D7**: 019 y el
+- [x] T21. **Los casos 018 y 019** (taludes con peso, asociados), y **las medidas de D7**: 019 y el
   talud de Tschuchnigg con ψ = 0, y F con 50 y 200 iteraciones y con 4 y 8 particiones.
 
   *Hecho cuando:* los dos casos cumplen con su malla (o el hallazgo, dicho); las medidas, en el
   changelog, con lo que significan para la 011.
-- [ ] T22. **Los casos 020 y 021** (SLP-01 y SLP-10), con OGR Slip2D en el mismo modelo.
+
+  *Hecho (2026-12-06)*: con la malla más fina de A (decisión de la propietaria: la más gruesa que
+  cumplía aún no tenía F estable), 018 a −1,28 % y 019 a +0,77 %; el 018 se queda con su dominio
+  (+0,27 % con 4H); 200 iteraciones y 8 particiones no mueven F. **Hallazgo de D7**: con ψ = 0 el
+  019 da 0,98 y 0,96 (H/20 y H/40) frente a 1,35, y Tschuchnigg 1,58, 1,50 y 1,14 con la malla;
+  para la 011. `CHANGELOG_v0.0.30.md`.
+- [x] T22. **Los casos 020 y 021** (SLP-01 y SLP-10), con OGR Slip2D en el mismo modelo.
 
   *Hecho cuando:* los dos cumplen con su malla; el factor de Slip2D, anotado como comparación
   independiente.
+
+  *Hecho (2026-12-06)*: 020 a −0,47 % y 021 a −3,08 % (tolerancias 5 y 6,5 %), con H/20; Slip2D
+  0.1.546 da 0,9885 y 0,9880, y 1,4123 y 1,4092 (Bishop y Spencer): el SSR, a −0,2 a −0,4 % de
+  ellos. El banco, 6 de 6; `PENDING`, vacía.
 - [ ] T23. **El cierre**: el barrido de las reglas 7 y 12 (cada ajuste nuevo mueve el número y va
   con el resultado); los RF uno a uno; las fichas (SLP-01, 10, 12, 21, 47 y 87) con su
   «Seguimiento»; la 010 con `TI-GRAV` y SLP-12; el plan de desarrollo y la hoja de ruta al día; el
