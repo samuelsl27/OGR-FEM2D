@@ -107,10 +107,14 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Parte B — v0.0.32: el modelo y el preproceso
 
-- [ ] T4. **La fijación del núcleo con la capa del agua** (D2): `pyproject.toml`, el `.venv`
+- [x] T4. **La fijación del núcleo con la capa del agua** (D2): `pyproject.toml`, el `.venv`
   (`pip install --no-deps --force-reinstall`) y lo que pida su changelog, en un commit propio; la
   suite entera con la versión nueva en su cabecera. **Si la etiqueta no existe, la parte B se para
   aquí y se dice.** A la propietaria, la fila de `docs/consumidores.md` de OGR-Core.
+
+  *Hecho (2026-12-06, v0.0.32)*: OGR-Core v0.2.23 (`ogr_core.hydraulic.water_rules`). Su changelog no
+  pide nada obligatorio. Cambian `pyproject.toml`, el `.venv`, `AGENTS.md` y las listas de
+  `test_project_setup_v001` y `test_gui_window_v0014`.
 - [ ] T5. **El agua en el modelo y en el archivo** (D3, D5, D6, D10, D11):
   - `WaterSurface`; el agua de cada material y de cada fase; γsat, K y Kz por material;
   - `WaterSettings` (γw = 9.81); `WaterGrid`; el campo gravitatorio con la superficie real;
