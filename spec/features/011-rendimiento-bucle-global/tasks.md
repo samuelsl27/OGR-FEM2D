@@ -114,7 +114,8 @@
   7 de 7.
 - [x] E4. **El punto de Gauss** (regla 8; RF-15; D20):
   - la relajación con la deformación fija baja la sobretensión según la ecuación del retorno y
-    termina en el retorno sin viscosidad del mismo trial, en el plano, en la arista y en el corte;
+    termina en el retorno sin viscosidad del mismo trial, en el plano, en la arista y en el corte
+    (*corregido*: si el punto no cambia de región; si cambia, en otro estado admisible, E4);
   - el tensor acústico da det Q ≥ 0 en todas las direcciones con η̄ ≥ η̄_c = 4 h_c, y negativo por
     debajo (Vermeer y de Borst 1984, ec. 8.7; amplía `test_nonassociated_v0016`).
 
@@ -150,6 +151,7 @@
   - casos: el anillo de 16 × 48 y el 002 de 16 × 64 y de 8 × 32 con el camino forzado, todos con
     ψ = 0, y los dos de RF-11;
   - criterios, en orden: RF-10, el cierre, RF-11 y el coste;
+  - la medida del desvío de la E4 con cada κ, en un punto y en cada caso (añadida el 2026-12-07);
   - la regla de cada valor.
 - [ ] G2. **`solve_stage(…, regularized=None)`** (D14, D18, D23):
   - entra solo cuando el camino normal no converge, en una fase con un material no asociado de una

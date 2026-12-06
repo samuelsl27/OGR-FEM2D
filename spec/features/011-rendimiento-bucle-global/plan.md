@@ -133,7 +133,7 @@ robustez con ψ < φ (partes E a I, abajo).
 | E | Con η̄ = 0, cada región de MC (plano, aristas, corte, axisimetría) y de DP da los mismos bits que hoy | El código de hoy, en el mismo proceso |
 | E | Plano y cono: Φ(σ) = η̄ Δγ; la tangente de DP es la de Duretz (18) con H = 0 | Hageman (17b); Duretz (15) y (18) |
 | E | Las tangentes viscosas, frente a la derivada numérica de `update` | Identidad |
-| E | La relajación con la deformación fija: la sobretensión baja según la ecuación del retorno y termina en el retorno sin viscosidad del mismo trial (plano, arista y corte) | El retorno validado (de Souza Neto, Box 8.4; Clausen 2007); la relajación de un punto, de Souza Neto (11.33) |
+| E | La relajación con la deformación fija: la sobretensión baja según la ecuación del retorno y, si el punto no cambia de región, termina en el retorno sin viscosidad del mismo trial (plano, arista y corte); si cambia, en otro estado admisible (hallazgo de la E4) | El retorno validado (de Souza Neto, Box 8.4; Clausen 2007); la relajación de un punto, de Souza Neto (11.33) |
 | E | El tensor acústico: det Q ≥ 0 en todas las direcciones con η̄ ≥ η̄_c, y negativo por debajo | Vermeer y de Borst (1984), ec. (8.7); `test_nonassociated_v0016` |
 | F | Rust frente a la referencia, en un punto y en una fase | ADR-0001 |
 | G | RF-10: el 002 de 16 × 64 y el anillo de 21 m de 16 × 48 con ψ = 0, en el 2 % | La solución del caso (spec 001, D8) y la del anillo finito |
