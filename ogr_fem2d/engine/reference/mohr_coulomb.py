@@ -131,6 +131,7 @@ from dataclasses import dataclass
 
 from .elastic import axisymmetric_stress_increment, stress_increment
 from .laws import RESIDUAL, SHEAR, TENSION, LawParameters, LawUpdate
+from ..interface import viscosity_of
 
 #: Relative tolerance of the yield check and of the sextant check. The returns
 #: are closed-form, exact up to rounding, so the tolerance only has to absorb
@@ -189,6 +190,13 @@ class MohrCoulomb(LawParameters):
                 self.residual_phi if res else 0.0,
                 self.residual_tension if res and self.residual_tension is not None else 0.0)
 
+    def __post_init__(self):
+        if self.viscosity < 0.0:
+            raise ValueError("the viscous term cannot be negative (spec 011, D16)")
+        if self.viscosity and self.residual_cohesion is not None:
+            raise ValueError("the viscous term is not for a law with the brittle drop to "
+                             "residual values (spec 011, D15)")
+
     @classmethod
     def from_row(cls, row) -> "MohrCoulomb":
         res = bool(row[8])
@@ -196,7 +204,8 @@ class MohrCoulomb(LawParameters):
                    tension=float(row[7]) if row[6] else None,
                    residual_cohesion=float(row[9]) if res else None,
                    residual_phi=float(row[10]) if res else None,
-                   residual_tension=float(row[11]) if res and row[6] else None)
+                   residual_tension=float(row[11]) if res and row[6] else None,
+                   viscosity=viscosity_of(row))
 
     def peak(self) -> "MohrCoulomb":
         """The law with the peak values and no residual ones."""

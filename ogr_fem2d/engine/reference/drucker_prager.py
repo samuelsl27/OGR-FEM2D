@@ -69,6 +69,7 @@ import math
 from dataclasses import dataclass
 
 from .elastic import stress_increment
+from ..interface import viscosity_of
 from .laws import SHEAR, LawParameters, LawUpdate
 from .mohr_coulomb import ReturnMappingError, TOLERANCE
 
@@ -111,9 +112,14 @@ class DruckerPrager(LawParameters):
         return (self.young, self.poisson, self.cohesion, self.phi, self.psi,
                 float(FITS.index(self.fit)))
 
+    def __post_init__(self):
+        if self.viscosity < 0.0:
+            raise ValueError("the viscous term cannot be negative (spec 011, D16)")
+
     @classmethod
     def from_row(cls, row) -> "DruckerPrager":
-        return cls(*(float(x) for x in row[1:6]), fit=FITS[int(row[6])])
+        return cls(*(float(x) for x in row[1:6]), fit=FITS[int(row[6])],
+                   viscosity=viscosity_of(row))
 
     @property
     def eta(self) -> float:

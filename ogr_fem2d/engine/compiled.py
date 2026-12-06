@@ -43,6 +43,9 @@ class _Prepared:
         self.nodes = np.ascontiguousarray(g.nodes, dtype=np.int64)
         self.dndx, self.dndy = _f64(g.dndx), _f64(g.dndy)
         self.weight, self.materials = _f64(g.weight), _f64(g.materials)
+        if interface.viscous_rows(self.materials):
+            raise ValueError("the Rust variant does not have the viscous term of the "
+                             "returns yet (spec 011, part F): use the reference")
         self.n_over_r = None if g.n_over_r is None else _f64(g.n_over_r)
 
     def _check(self, failed: int) -> None:

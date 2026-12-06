@@ -38,6 +38,13 @@ eta_bar + eta_v)), the stress outside by eta_v dgamma, with the pressure of
 Eq. (8.105); its tangent is the derivative; the viscous apex refused; 0 is
 the same law.
 
+Invariants protected (the table and the refusals, E3; D15): the viscous
+term crosses in the LAST column of the material table, the same for every
+law, and back; the reference prepared from such a table integrates the
+viscous law; Rust refuses it until part F (and the NumPy variant, which is
+not maintained, always); a negative term, Hoek-Brown with one and a
+Mohr-Coulomb with the brittle drop and one are refused by name.
+
 Mutations (E1), 6 of 6 caught: eta_bar added twice on the plane; eta_bar on
 only one mechanism of the edges; the tangent of the plane without eta_bar;
 the other edge not tried; the active surfaces of the cut-off checked as if
@@ -52,8 +59,13 @@ import random
 
 import numpy as np
 
+from ogr_fem2d.engine import interface
+from ogr_fem2d.engine.compiled import RUST
 from ogr_fem2d.engine.reference import drucker_prager as dp
+from ogr_fem2d.engine.reference import hoek_brown as hb
 from ogr_fem2d.engine.reference import mohr_coulomb as mc
+from ogr_fem2d.engine.reference import solver
+from test_numpy_variant_v001 import _geometry
 
 E, NU, C, PHI = 10000.0, 0.2, 3.45, math.radians(30.0)
 G = E / (2.0 * (1.0 + NU))
@@ -388,3 +400,69 @@ class TestDruckerPrager:
                 except mc.ReturnMappingError:
                     continue
                 assert ua == dp.update(b, start, inc)
+
+
+
+# ------------------------------------------------------- the table and the refusals (E3)
+class TestTheColumn:
+    def test_the_last_column_of_every_law(self):
+        assert interface.MATERIAL_COLUMNS[interface.VISCOSITY] == "viscosity"
+        assert interface.VISCOSITY == interface.MATERIAL_WIDTH - 1 == len(interface.MATERIAL_COLUMNS) - 1
+        for law in (_law(0.0, 0.2 * G, TENSION), _dp(0.0, 0.2 * G)):
+            row = interface.material_row(law)
+            assert len(row) == interface.MATERIAL_WIDTH and row[-1] == 0.2 * G
+            assert type(law).from_row(row) == law
+        h = hb.HoekBrown(E, NU, 50.0, 2.0, 0.004, 0.5, 0.0)
+        assert interface.material_row(h)[-1] == 0.0
+        assert interface.material_row(_law(0.0, 0.0))[-1] == 0.0
+
+    def test_the_reference_integrates_the_viscous_row(self):
+        rng = random.Random(51)
+        law = _law(0.0, 0.2 * G)
+        n = 200
+        starts = np.array([[rng.uniform(-40, -15) for _ in range(3)] + [rng.uniform(-8, 8)] for _ in range(n)])
+        strains = np.array([[rng.uniform(-3e-3, 3e-3) for _ in range(3)] for _ in range(n)])
+        g = _geometry(np.tile(interface.material_row(law), (n, 1)))
+        got = solver.REFERENCE.prepare(g).integrate(starts, strains)
+        plastic = 0
+        for i in range(n):
+            u = mc.update(law, tuple(starts[i]), tuple(strains[i]))
+            assert tuple(got.stresses[i]) == u.stress
+            plastic += u.region != "elastic"
+        assert plastic > 50
+
+    def test_rust_refuses_it_until_part_f(self):
+        g = _geometry(np.tile(interface.material_row(_law(0.0, 0.2 * G)), (3, 1)))
+        try:
+            RUST.prepare(g)
+        except ValueError as err:
+            assert "part F" in str(err)
+        else:
+            raise AssertionError("Rust took a viscous row")
+        RUST.prepare(_geometry(np.tile(interface.material_row(_law(0.0, 0.0)), (3, 1))))
+
+
+class TestTheRefusals:
+    def _refused(self, make, words):
+        try:
+            make()
+        except ValueError as err:
+            assert words in str(err), str(err)
+        else:
+            raise AssertionError(f"not refused: {words}")
+
+    def test_a_negative_term(self):
+        self._refused(lambda: _law(0.0, -1.0), "negative")
+        self._refused(lambda: _dp(0.0, -1.0), "negative")
+
+    def test_the_brittle_drop(self):
+        self._refused(lambda: mc.MohrCoulomb(E, NU, C, PHI, 0.0, residual_cohesion=1.0,
+                                             residual_phi=math.radians(25.0), viscosity=10.0),
+                      "brittle")
+        mc.MohrCoulomb(E, NU, C, PHI, 0.0, residual_cohesion=1.0, residual_phi=math.radians(25.0))
+
+    def test_hoek_brown(self):
+        row = list(interface.material_row(hb.HoekBrown(E, NU, 50.0, 2.0, 0.004, 0.5, 0.0)))
+        hb.HoekBrown.from_row(row)
+        row[-1] = 10.0
+        self._refused(lambda: hb.HoekBrown.from_row(row), "Hoek-Brown")

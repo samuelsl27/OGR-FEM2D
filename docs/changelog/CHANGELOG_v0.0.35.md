@@ -98,3 +98,23 @@ tres ajustes y ψ = 0, 10° y 30°.
 
 Mutaciones, 4 de 4 cazadas: Δγ sin el término o con él dos veces; la tangente sin él; el vértice
 viscoso tomado como el de sin viscosidad.
+
+## E3: la columna y los rechazos (2026-12-06)
+
+- **La columna**: η̄ cruza en la **última columna** de la tabla de materiales (`interface.VISCOSITY`,
+  la 15 de 16), la misma para todas las leyes. La frontera no cambia, y la de una ley sin término
+  vale 0. `material_row` la escribe, y `from_row` de Mohr-Coulomb y Drucker-Prager la lee.
+  `MATERIAL_COLUMNS` la llama `viscosity`.
+- **Los rechazos de D15**, con su mensaje:
+  - un término negativo (MC y DP);
+  - un Mohr-Coulomb con caída frágil y término viscoso;
+  - una fila de Hoek-Brown con término viscoso.
+- **Rust** rechaza una tabla con término viscoso hasta la parte F. Lo comprueba en `compiled.py`,
+  sin tocar `rust/`. La variante NumPy, que no se mantiene (spec 002, D4), lo rechaza siempre. Una
+  tabla de otra anchura sigue rechazándose por la anchura, como antes.
+- La referencia, preparada con una tabla con término viscoso, integra la ley viscosa: las mismas
+  tensiones que `mohr_coulomb.update`, bit a bit.
+
+**El test**: 6 tests más en `test_viscous_return_v0035.py`. Mutaciones, 7 de 7 cazadas: la fila sin
+el término; `from_row` de MC y de DP sin él; Rust lo acepta; Hoek-Brown lo acepta; la caída frágil lo
+acepta; un término negativo aceptado.

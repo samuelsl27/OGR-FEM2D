@@ -102,12 +102,16 @@
   *Hecho (2026-12-06)*: Δγ = Φ_trial / (G + K η η̄ + η_v), Duretz (15) con H = 0, y la A de la ec.
   (8.132) con el término (Duretz, ec. 18). Con η_v = 0, 180 000 de 180 000 bit a bit; mutaciones,
   4 de 4. El vértice con viscosidad, rechazado (sin fuente).
-- [ ] E3. **La columna y los rechazos** (D15):
+- [x] E3. **La columna y los rechazos** (D15):
   - `interface.MATERIAL_COLUMNS` documenta η̄;
   - Hoek-Brown y las leyes con caída frágil rechazan η̄ > 0 con su mensaje;
   - la variante de Rust lo rechaza desde `compiled.py` hasta la parte F.
 
   *Hecho cuando:* cada rechazo tiene su test.
+
+  *Hecho (2026-12-06)*: la columna 15 (`interface.VISCOSITY`) para todas las leyes; los rechazos,
+  con su mensaje (negativo, caída frágil, Hoek-Brown, Rust hasta la F, NumPy siempre); mutaciones,
+  7 de 7.
 - [ ] E4. **El punto de Gauss** (regla 8; RF-15; D20):
   - la relajación con la deformación fija baja la sobretensión según la ecuación del retorno y
     termina en el retorno sin viscosidad del mismo trial, en el plano, en la arista y en el corte;

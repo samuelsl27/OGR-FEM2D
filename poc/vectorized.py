@@ -295,6 +295,9 @@ class NumpyVariant:
     name = "numpy"
 
     def prepare(self, g: interface.Geometry) -> _Prepared:
+        if interface.viscous_rows(g.materials):
+            raise ValueError("the NumPy variant has no viscous term (spec 011, D16; "
+                             "it is not maintained, spec 002, D4)")
         return _Prepared(g)
 
 

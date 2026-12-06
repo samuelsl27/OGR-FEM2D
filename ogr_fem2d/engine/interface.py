@@ -57,9 +57,13 @@ import numpy as np
 #: kind of law, E, nu, and then the law's own parameters in its order
 #: (``table_row`` of the law; docs/motor/leyes.md), the rest at 0. Kinds:
 #: 0 elastic; 1 Mohr-Coulomb; 2 Drucker-Prager; 3 Hoek-Brown.
+#: The LAST column is the same for every law: the viscous term eta_bar =
+#: eta / dt of spec 011 (D16), 0 for the law of the source; only
+#: Mohr-Coulomb and Drucker-Prager take it (D15).
 MATERIAL_WIDTH = 16
+VISCOSITY = MATERIAL_WIDTH - 1
 MATERIAL_COLUMNS = ("kind", "young", "poisson") + tuple(
-    f"p{k}" for k in range(3, MATERIAL_WIDTH))
+    f"p{k}" for k in range(3, VISCOSITY)) + ("viscosity",)
 ELASTIC, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN = 0, 1, 2, 3
 
 
@@ -131,11 +135,26 @@ class Variant(Protocol):
 
 def material_row(material) -> tuple[float, ...]:
     """The row of MATERIAL_COLUMNS of a law of the reference: its KIND and
-    its ``table_row()``, padded with zeros."""
+    its ``table_row()``, padded with zeros, and its viscous term (0 for a
+    law without one) in the last column."""
     row = (float(material.KIND),) + tuple(float(x) for x in material.table_row())
-    if len(row) > MATERIAL_WIDTH:
+    if len(row) > VISCOSITY:
         raise ValueError(f"{type(material).__name__} has more parameters than the table")
-    return row + (0.0,) * (MATERIAL_WIDTH - len(row))
+    return (row + (0.0,) * (VISCOSITY - len(row))
+            + (float(getattr(material, "viscosity", 0.0)),))
+
+
+def viscosity_of(row) -> float:
+    """The viscous term of a row of the table, its last column (0 for a row
+    shorter than the table)."""
+    return float(row[VISCOSITY]) if len(row) > VISCOSITY else 0.0
+
+
+def viscous_rows(materials: np.ndarray) -> bool:
+    """Whether some row of the table has the viscous term (spec 011, D16); a
+    table of another width has none (whoever reads it refuses the width)."""
+    table = np.asarray(materials)
+    return table.ndim == 2 and table.shape[1] > VISCOSITY and bool(np.any(table[:, VISCOSITY] != 0.0))
 
 
 def stiffness_pattern(geometry: Geometry) -> tuple[np.ndarray, np.ndarray]:

@@ -62,6 +62,7 @@ from dataclasses import dataclass
 
 from .elastic import axisymmetric_stress_increment, stress_increment
 from .laws import RESIDUAL, SHEAR, TENSION, LawParameters, LawUpdate
+from ..interface import viscosity_of
 from .mohr_coulomb import TOLERANCE, ReturnMappingError, principal_in_plane
 
 #: Newton: the most iterations of a return, and Clausen's step back toward
@@ -107,6 +108,8 @@ class HoekBrown(LawParameters):
 
     @classmethod
     def from_row(cls, row) -> "HoekBrown":
+        if viscosity_of(row):
+            raise ValueError("Hoek-Brown has no viscous term: it is out of spec 011 (D15)")
         res = bool(row[8])
         return cls(*(float(x) for x in row[1:8]),
                    residual_mb=float(row[9]) if res else None,
