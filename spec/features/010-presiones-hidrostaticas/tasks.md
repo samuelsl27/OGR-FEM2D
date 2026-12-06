@@ -130,7 +130,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   la interfaz y el informe, que son de ella. **Las operaciones del agua se adelantan de la T8**: el
   censo exige una operación por cada edición pública. Las de la T8 que quedan: `field_set` con la
   superficie real.
-- [ ] T6. **El preproceso** (`model/water.py`; D2, D4, D5, D7–D11):
+- [x] T6. **El preproceso** (`model/water.py`; D2, D4, D5, D7–D11):
   - p por punto y por fase con la capa del núcleo;
   - la columna con las regiones de este modelo;
   - el peso por punto (γsat bajo el nivel si se pide);
@@ -144,6 +144,17 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   γsat, interpolador, ru, u constante y la superficie de cada fase. Mutaciones: Hu sin acotar, el
   embalse con una línea piezométrica, Ru sin el agua embalsada, la columna con γsat sin pedirlo, la
   rejilla sin el recorte del nivel freático.
+
+  *Hecho (2026-12-06, v0.0.32)*: `model/water.py`, `test_water_pressure_v0032.py`; mutaciones 9 de 9.
+  - Decidido en la tarea: **los niveles freáticos de una fase son los que usan sus materiales en
+    ella**.
+  - El campo total, a efectivas, se adelanta de la T7.
+  - **Hallado**: la columna contaba dos veces los puntos en un lado vertical (4 % en los estratos).
+    Ahora se toman dos verticales a un pelo del punto.
+  - La comparación con el núcleo en el proyecto del caso 005 de Slip2D se pasa a la T9, que trae la
+    apertura.
+  - Las mutaciones del núcleo (Hu, embalse piezométrico, recorte) no se pueden escribir aquí: son del
+    núcleo, y sus tests las cubren.
 - [ ] T7. **`TI-GRAV` y el agua en el campo de estratos** (D6): σ′v = σv − u, σ′h = K σ′v, σ′z =
   Kz σ′v, con u de la primera fase. K y Kz son del material en `TI-GRAV` y del estrato en el campo de
   estratos. **El campo total del usuario, a efectivas** (σ₀ + p₁ m), solo en los materiales que

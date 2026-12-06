@@ -61,7 +61,7 @@ from ..engine.reference.hoek_brown import HoekBrown
 from ..engine.reference.mohr_coulomb import MohrCoulomb
 from ..mesh import geometry as g
 from ..mesh import mesher
-from . import conditions, field, fingerprint, loads
+from . import conditions, field, fingerprint, loads, water
 from . import model as md
 from . import regions
 
@@ -314,7 +314,20 @@ def to_engine(m: md.Model) -> em.EngineModel:
                                nodal_loads=nodal, edge_loads=edge, **settings))
     base = em.EngineModel(m.analysis, ctx.mesh.nodes, ctx.mesh.elements, materials,
                           element_material, tuple(stages))
-    stresses = field.initial_stresses(m, base)
+    first = None
+    if water.has_water(m):
+        # the water of every stage (spec 010, T6): pressures and weights per
+        # point, the ponded water as edge loads
+        from ..engine.initial_stress import integration_point_coordinates
+        xy = integration_point_coordinates(base)
+        wet = []
+        for k, s in enumerate(base.stages):
+            w = water.stage_water(m, base, k, s.active, xy)
+            wet.append(replace(s, pore_pressures=w.pressures, unit_weights=w.unit_weights,
+                               edge_loads=s.edge_loads + w.edge_loads))
+        base = replace(base, stages=tuple(wet))
+        first = base.stages[0].pore_pressures
+    stresses = field.initial_stresses(m, base, first)
     engine = replace(base, initial_stresses=stresses)
     try:
         return em.validate(engine)
@@ -433,6 +446,54 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
         out.append((say("fem.deciding.point_loads"), say("fem.deciding.point_loads.value"),
                     say("fem.deciding.point_loads.why")))
     out += ssr_values(m)
+    out += water_values(m)
+    return out
+
+
+def water_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the pore pressures (rule 12; spec 010, D3, D5, D8 to
+    D10), when the model has water: gamma_w, the default and the automatic
+    Hu, the grid and its interpolator, and the water of every material that
+    a region uses: its method, its surface in each stage, Hu, and whether it
+    weighs saturated below the water table."""
+    from .report_messages import say
+    if not water.has_water(m):
+        return []
+    w, default = m.water, md.WaterSettings()
+
+    def why(name):
+        return say("fem.deciding.water_default" if getattr(w, name) == getattr(default, name)
+                   else "fem.deciding.solver_user")
+
+    out = [(say("fem.deciding.gamma_w"), w.gamma_w, why("gamma_w")),
+           (say("fem.deciding.default_hu"), w.default_hu, why("default_hu")),
+           (say("fem.deciding.auto_hu"), say("fem.report.word.yes" if w.auto_hu
+                                             else "fem.report.word.no"),
+            say("fem.deciding.auto_hu.why")),
+           (say("fem.deciding.suction"), say("fem.deciding.suction.value"),
+            say("fem.deciding.suction.why"))]
+    if w.grid is not None:
+        out.append((say("fem.deciding.grid", kind=w.grid.kind, points=len(w.grid.points)),
+                    w.grid.interpolation, say("fem.deciding.grid.why")))
+    used = {a.material for a in m.assignments}
+    stages = [s.id for s in m.stages]
+    for x in m.materials:
+        if x.id not in used:
+            continue
+        name = repr(x.id)
+        out.append((say("fem.deciding.pore_method", material=name), x.pore_pressure,
+                    say("fem.deciding.pore_method.why")))
+        if x.water_surfaces:
+            out.append((say("fem.deciding.water_surfaces", material=name),
+                        dict(zip(stages, x.water_surfaces)),
+                        say("fem.deciding.water_surfaces.why")))
+            out.append((say("fem.deciding.hu", material=name),
+                        say("fem.deciding.hu.auto") if (x.auto_hu or w.auto_hu)
+                        else (w.default_hu if x.hu is None else x.hu),
+                        say("fem.deciding.hu.why")))
+        out.append((say("fem.deciding.saturated", material=name),
+                    x.sat_unit_weight if x.use_sat_unit_weight else say("fem.report.word.no"),
+                    say("fem.deciding.saturated.why")))
     return out
 
 

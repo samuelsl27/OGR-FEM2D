@@ -73,3 +73,67 @@ del proyecto de Slip2D las llaman con los mismos bits, según su changelog, que 
   - el método nuevo sin limpiar los valores que no lee;
   - las fases sin el agua;
   - borrar una superficie en uso.
+
+## T6: el preproceso del agua
+
+`model/water.py`; `translate.to_engine`, `translate.water_values`; `field.initial_stresses`.
+
+- **La presión de cada punto de integración, fase a fase**, con las reglas del núcleo
+  (`water_rules.pore_pressure_for`). Lo propio de este programa es cómo se encuentran los datos:
+  - la superficie de cada material es la que nombra su fase;
+  - **un punto que su superficie no cubre impide el cálculo**, con el material, la superficie y la
+    fase (D11), donde el núcleo responde None.
+- **Los niveles freáticos de una fase son los que usan sus materiales en ella.** Son los que deciden
+  el peso saturado, el embalse y el recorte de la rejilla. Un nivel que ningún material usa en una
+  fase no hace nada en ella. Es una decisión de esta tarea: el modelo del núcleo tiene un solo
+  estado, y aquí cada fase tiene su agua.
+- **La columna de suelo sobre un punto** (el σv de Ru, D7) **y el terreno sobre una x** se buscan en
+  la malla de la fase, por sus elementos activos (Shapely, con un `STRtree`). Cada tramo de la
+  vertical pesa con su material, saturado bajo el nivel si lo pide.
+- **El embalse** (D4): una presión normal γw (nivel − y) en los lados de la malla activa que dan al
+  agua. Un lado da al agua si un punto justo fuera de su mitad está sobre el terreno de su x y bajo el
+  nivel. No se cargan los lados de la frontera lateral ni el techo de un túnel. Un lado que el nivel
+  corta lleva la presión de sus extremos, una aproximación que la malla afina.
+- **El peso de cada punto** (D5): solo si algún material pide su peso saturado. Si no, ningún peso
+  por punto y los mismos números que sin agua.
+- **La succión cortada se cuenta** (D10), sin contar la de redondeo (el TPS sobre un plano).
+- **El campo total del usuario pasa a efectivas** (σ₀ + p₁ m) en los puntos que empiezan con él, como
+  decidió la propietaria en la T3. Se adelanta de la T7 porque, con agua y sin ello, el estado
+  inicial ya sería falso.
+- **Lo que decide el resultado** (regla 12): γw, la Hu por defecto y la automática, la succión, la
+  rejilla y su interpolador, y por material el método, la superficie de cada fase, la Hu y el peso
+  saturado.
+
+### Lo que se encontró
+
+**Los puntos sobre un lado vertical se contaban dos veces en la columna.** Los puntos de integración
+del T6 están en los lados del elemento. La vertical de un punto que está en un lado vertical recorre
+ese lado entero y cae dentro de los dos elementos que lo comparten. En los estratos horizontales, Ru
+salía un 4 % alto en esos puntos. Ahora la vertical se toma a 1e-9 del tamaño del modelo a cada lado
+del punto, y se promedian las dos columnas. Si el punto está en la frontera lateral, vale solo la del
+lado de dentro: el promedio a secas la dejaba en la mitad.
+
+### Tests
+
+- `test_water_pressure_v0032.py` (17 tests), cada uno contra su forma cerrada:
+  - el nivel freático, la línea piezométrica con Hu, la Hu automática (cos² α), Ru con estratos
+    horizontales (identidad 10) y con agua embalsada, y la u constante;
+  - la rejilla plana con TPS igual al nivel freático (identidad 5), y la succión contada;
+  - el embalse, solo en el terreno; la línea piezométrica no embalsa (identidad 6); un nivel que
+    nadie usa no embalsa;
+  - el peso saturado por punto, y ninguno si nadie lo pide;
+  - D11;
+  - el campo total, a efectivas;
+  - la regla 7 (diez ajustes) y la regla 12.
+- Mutaciones (9 de 9 detectadas):
+  - la superficie de la fase 0 en todas;
+  - el embalse sin mirar el terreno;
+  - la columna con una sola vertical;
+  - D11 como seco;
+  - el saturado al revés;
+  - el campo sin convertir;
+  - todas las superficies en cada fase;
+  - sin lo que decide;
+  - Ru sin el embalse.
+- La comparación con `pore_pressure_at` en el proyecto del caso 005 de Slip2D va con la apertura de
+  Slip2D (T9).

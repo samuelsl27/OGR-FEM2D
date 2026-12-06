@@ -57,10 +57,14 @@ def unit_weight(material: md.Material) -> float:
     return float(material.unit_weight) if material.initial_loading in WITH_WEIGHT else 0.0
 
 
-def initial_stresses(m: md.Model, base: EngineModel):
+def initial_stresses(m: md.Model, base: EngineModel, pressures=None):
     """The stress of every integration point of ``base`` (whose materials
     are those of ``m``, in its order), or None when every point starts at
-    zero."""
+    zero. With the pore pressures of the first stage (``pressures``, spec
+    010), the field the user gives, which is TOTAL, becomes the EFFECTIVE
+    stress the engine starts from, sigma'_0 = sigma_0 + p_1 m, at the points
+    that start with it, and only there (the engine adds nothing: the owner's
+    decision of 2026-12-06, spec 010, T3)."""
     starts = [m.materials[k].initial_loading in WITH_FIELD for k in base.element_material]
     if not any(starts):
         return None
@@ -75,6 +79,9 @@ def initial_stresses(m: md.Model, base: EngineModel):
     out = []
     for e, start in enumerate(starts):
         out.extend(field[e * per:(e + 1) * per] if start else (zero,) * per)
+    if pressures is not None:
+        out = [(s[0] + p, s[1] + p, s[2] + p, s[3]) if starts[g // per] else s
+               for g, (s, p) in enumerate(zip(out, pressures))]
     if all(s == zero for s in out):
         return None
     return tuple(out)

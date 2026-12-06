@@ -1,0 +1,320 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+The water of a model for the engine (spec 010, T6; D2, D4, D5, D7 to D11):
+the pore pressure of every integration point, the unit weight of every point
+and the ponded water on the ground, stage by stage. The engine receives
+pressures per point, never water surfaces (rule 11; docs/motor/agua.md).
+
+**The rules are the core's** (``ogr_core.hydraulic.water_rules``, v0.2.23,
+asked for by this spec, D2), with the same meaning as in OGR Slip2D (P07):
+the pressure of a material at a point (``pore_pressure_for``, None where its
+surface does not cover x), Hu and the automatic Hu, the grid and its
+clipping by the water table, the level of the water table and of the ponded
+water, the unit weight of a band. Nothing of them is copied here. What is
+this program's is how the data are FOUND:
+
+* **the water surface of a material in a stage** is the one the model names
+  for it (``Material.water_surfaces``); there is no "first of its kind"
+  (D11). A point of a material whose surface does not cover its x refuses
+  the calculation, with its reason (the core answers None there);
+* **the water tables of a stage** are those its materials use in it. They
+  are the ones that decide where the saturated unit weight applies
+  (criterion 2 of the core), where the ponded water stands (criterion 3) and
+  where the grid is clipped. A water table no material uses in the stage
+  does nothing in it (a decision of this task: the core's model has one
+  state, and here each stage has its own water);
+* **the soil column over a point** (Ru's sigma_v, D7) and **the ground over
+  an abscissa** are found on the MESH of the stage, through its active
+  elements: the vertical over the point crosses each element (its outline
+  through its corner and mid-side nodes) along a stretch, which weighs with
+  the unit weight of its material, saturated below the water table if the
+  material asks for it, split at the water table. The ground is the top of
+  the highest active element over x. It is the geometry the engine computes
+  with; with horizontal strata the column is exact. The integration points
+  of the six-node triangle lie on its sides, and a vertical side would be
+  crossed along its length by both of its elements: the vertical is taken a
+  hair (1e-9 of the size of the model) to each side of the point, and the
+  two columns averaged, or the one inside the model for a point on its
+  lateral boundary (found in T6: counted twice, 4 % too much);
+* **the ponded water** (D4) is a normal pressure gamma_w (level - y) on the
+  sides of the active mesh that face the water: a side of one active
+  element whose outward neighbourhood (a point just outside its middle)
+  stands above the ground over its x and below the level of the ponded
+  water there. A side of a lateral boundary of the model is not loaded (no
+  ground stands outside the model), nor the roof of a tunnel (the ground is
+  above it). The pressure is linear along the side between its two ends;
+  a side the level crosses gets the pressure of its ends (0 at the dry
+  end), an approximation that the mesh refines;
+* **the unit weight of each point** (D5) is given to the engine only when a
+  material uses its saturated weight: below the stage's water table the
+  saturated one, above it the natural one; a material without its weight in
+  the initial loading (D11 of spec 004) weighs nothing, as without water;
+* **suction** (D10): u >= 0 always. The core cuts it; the points of a grid
+  where it would have been negative are counted and said with the result.
+
+Author: Samuel Sáez López (UPCT)
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import shapely
+from ogr_core.geometry import BoundaryType, Polyline, Vertex
+from ogr_core.hydraulic import GridValueType, WaterPressureGrid
+from ogr_core.hydraulic import water_rules as wr
+from ogr_core.materials import PorePressureType
+
+from ..engine import model as em
+from ..engine.initial_stress import integration_point_coordinates
+from ..engine.model import Problem
+from . import field
+from . import model as md
+
+#: a model method -> the core's
+METHOD = {md.PORE_NONE: PorePressureType.NONE, md.WATER_TABLE: PorePressureType.WATER_TABLE,
+          md.PIEZOMETRIC: PorePressureType.PIEZO_LINE, md.PORE_RU: PorePressureType.RU_COEFFICIENT,
+          md.PORE_CONSTANT: PorePressureType.CONSTANT}
+SURFACE_KIND = {md.WATER_TABLE: BoundaryType.WATER_TABLE, md.PIEZOMETRIC: BoundaryType.PIEZOMETRIC}
+#: how far to each side of a point its vertical is taken (``_Mesh``), of the
+#: size of the model
+HAIR = 1e-9
+GRID_KIND = {"total_head": GridValueType.TOTAL_HEAD, "pressure_head": GridValueType.PRESSURE_HEAD,
+             "pore_pressure": GridValueType.PORE_PRESSURE}
+
+
+@dataclass(frozen=True)
+class StageWater:
+    """The water of one stage for the engine: a pressure per integration
+    point (None: no water in the stage), a unit weight per point (None: the
+    materials'), the ponded water as edge loads, and the points of a grid
+    whose suction was cut (D10)."""
+    pressures: tuple[float, ...] | None
+    unit_weights: tuple[float, ...] | None
+    edge_loads: tuple[em.EdgeLoad, ...]
+    suction_cut: int
+
+
+def has_water(m: md.Model) -> bool:
+    """Whether the model has any water to compute: a material with a method,
+    or a grid."""
+    return m.water.grid is not None or any(x.pore_pressure != md.PORE_NONE for x in m.materials)
+
+
+def polyline(s: md.WaterSurface) -> Polyline:
+    return Polyline([Vertex(float(x), float(y)) for x, y in s.vertices])
+
+
+def _grid(m: md.Model, allow_suction: bool = False) -> WaterPressureGrid | None:
+    g = m.water.grid
+    if g is None:
+        return None
+    return WaterPressureGrid(list(g.points), interpolation=g.interpolation,
+                             allow_suction=allow_suction)
+
+
+def stage_surfaces(m: md.Model, k: int) -> list[tuple[BoundaryType, Polyline]]:
+    """The water surfaces the materials use in stage ``k``, as the core
+    takes them."""
+    ids = {sid for x in m.materials if x.water_surfaces for sid in [x.water_surfaces[k]]
+           if sid is not None}
+    return [(SURFACE_KIND[s.kind], polyline(s)) for s in m.water_surfaces if s.id in ids]
+
+
+# ------------------------------------------------------------- the mesh
+class _Mesh:
+    """The active elements of a stage as polygons, for the verticals."""
+
+    def __init__(self, base: em.EngineModel, active):
+        self.index = [e for e, on in enumerate(active) if on]
+        six = base.nodes_per_element == 6
+        polys = []
+        for e in self.index:
+            el = base.elements[e]
+            order = (el[0], el[3], el[1], el[4], el[2], el[5]) if six else el
+            polys.append(shapely.Polygon([base.nodes[n] for n in order]))
+        self.polys = np.array(polys, dtype=object)
+        self.tree = shapely.STRtree(self.polys)
+        ys = [p[1] for p in base.nodes]
+        self.bottom, self.top = min(ys) - 1.0, max(ys) + 1.0
+        xs = [p[0] for p in base.nodes]
+        self.scale = max(max(xs) - min(xs), max(ys) - min(ys), 1.0)
+
+    def stretches(self, xs, y0s, y1s):
+        """For each vertical from (x, y0) to (x, y1): the (ray, element,
+        y_low, y_high) of every stretch of it inside an active element."""
+        rays = shapely.linestrings([[[x, a], [x, b]] for x, a, b in zip(xs, y0s, y1s)])
+        ray, poly = self.tree.query(rays, predicate="intersects")
+        if len(ray) == 0:
+            return ray, ray, np.zeros(0), np.zeros(0)
+        cut = shapely.intersection(rays[ray], self.polys[poly])
+        bounds = shapely.bounds(cut)
+        keep = ~np.isnan(bounds[:, 1])
+        return ray[keep], poly[keep], bounds[keep, 1], bounds[keep, 3]
+
+    def ground(self, xs) -> np.ndarray:
+        """The top of the highest active element over each x (NaN: none),
+        a hair to each side of x (the higher of the two)."""
+        n = len(xs)
+        d = HAIR * self.scale
+        both = list(np.asarray(xs) - d) + list(np.asarray(xs) + d)
+        ray, _poly, _lo, hi = self.stretches(both, [self.bottom] * 2 * n, [self.top] * 2 * n)
+        out = np.full(2 * n, np.nan)
+        np.fmax.at(out, ray, hi)
+        return np.fmax(out[:n], out[n:])
+
+
+# ------------------------------------------------------------- the stage
+def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
+                xy=None) -> StageWater:
+    """The water of stage ``k`` of ``m``, whose engine model (without water)
+    is ``base`` with the elements ``active``. ModelError when a point's
+    surface does not cover it (D11)."""
+    xy = integration_point_coordinates(base) if xy is None else xy
+    per = base.n_points // len(base.elements)
+    mats = [m.materials[i] for i in base.element_material]
+    surfaces = stage_surfaces(m, k)
+    gamma_w = m.water.gamma_w
+    grid = _grid(m)
+    grid_type = None if grid is None else GRID_KIND[m.water.grid.kind]
+    raw_grid = None if grid is None else _grid(m, allow_suction=True)
+    mesh = _Mesh(base, active)
+    by_id = {s.id: polyline(s) for s in m.water_surfaces}
+
+    # the column of every point of a material of Ru (D7), on the mesh
+    sigma_v, ground = {}, {}
+    ru_points = [g for g in range(base.n_points)
+                 if active[g // per] and mats[g // per].pore_pressure == md.PORE_RU]
+    if ru_points:
+        xs = [xy[g][0] for g in ru_points]
+        ys = [xy[g][1] for g in ru_points]
+        column = _columns(m, base, mesh, surfaces, xs, ys)
+        top = mesh.ground(xs)
+        for g, s, t in zip(ru_points, column, top):
+            sigma_v[g], ground[g] = s, (None if np.isnan(t) else float(t))
+
+    pressures, cut = [], 0
+    for g, (x, y) in enumerate(xy):
+        e = g // per
+        mat = mats[e]
+        if not active[e]:
+            pressures.append(0.0)
+            continue
+        method = METHOD[mat.pore_pressure]
+        sid = mat.water_surfaces[k] if mat.water_surfaces else None
+        wt = wr.water_table_level(surfaces, x)
+        kw = dict(gamma_w=gamma_w, grid=grid, grid_value_type=grid_type,
+                  use_grid=mat.use_grid, water_table_y=wt,
+                  surface=None if sid is None else by_id[sid], own_hu=mat.hu,
+                  auto_hu=mat.auto_hu, project_auto_hu=m.water.auto_hu,
+                  default_hu=m.water.default_hu, ru=mat.ru, constant_u=mat.constant_u)
+        if g in sigma_v:
+            level = wr.ponded_water_level(surfaces, x)
+            kw.update(sigma_v=sigma_v[g],
+                      ponded_depth=0.0 if ground[g] is None else wr.ponded_depth(level, ground[g]))
+        u = wr.pore_pressure_for(method, x, y, **kw)
+        if u is None:
+            raise md.ModelError([Problem(
+                "water", f"material {mat.id!r}",
+                f"its water surface {sid!r} does not cover x = {x:.6g} in stage "
+                f"{m.stages[k].id!r}: no pore pressure there, and the calculation is refused "
+                "(spec 010, D11)")])
+        if wr.grid_governs(grid_type, grid, mat.use_grid, method):
+            raw = raw_grid.pore_pressure_at(x, y, gamma_w, grid_type)
+            # a suction of rounding (the spline on a plane) is not one
+            if raw is not None and raw < -HAIR * gamma_w * mesh.scale and (wt is None or y <= wt):
+                cut += 1
+        pressures.append(float(u))
+
+    weights = None
+    if any(x.use_sat_unit_weight for x in m.materials):
+        weights = []
+        for g, (x, y) in enumerate(xy):
+            mat = mats[g // per]
+            if field.unit_weight(mat) == 0.0:
+                weights.append(0.0)
+                continue
+            wt = wr.water_table_level(surfaces, x)
+            below = wt is not None and wt > y
+            weights.append(float(wr.unit_weight_for(
+                mat.unit_weight, mat.sat_unit_weight if mat.sat_unit_weight is not None
+                else mat.unit_weight, mat.use_sat_unit_weight, below)))
+        weights = tuple(weights)
+    edges = _ponded(m, base, mesh, surfaces, active) if surfaces else ()
+    return StageWater(tuple(pressures), weights, edges, cut)
+
+
+def _columns(m, base, mesh: _Mesh, surfaces, xs, ys) -> list[float]:
+    """sigma_v of the soil over each point (x, y): every stretch of the
+    vertical inside an active element, split at the water table, with the
+    unit weight of its material (``water_rules.unit_weight_for``)."""
+    n = len(xs)
+    d = HAIR * mesh.scale
+    both = list(np.asarray(xs) - d) + list(np.asarray(xs) + d)
+    ray, poly, lo, hi = mesh.stretches(both, list(ys) * 2, [mesh.top] * 2 * n)
+    out = [0.0] * (2 * n)
+    found = [False] * (2 * n)
+    for r, p, a, b in zip(ray, poly, lo, hi):
+        found[r] = True
+        mat = m.materials[base.element_material[mesh.index[p]]]
+        sat = mat.sat_unit_weight if mat.sat_unit_weight is not None else mat.unit_weight
+        wt = wr.water_table_level(surfaces, xs[r % n])
+        cut = a if wt is None else min(max(wt, a), b)
+        below, above = cut - a, b - cut
+        out[r] += (wr.unit_weight_for(mat.unit_weight, sat, mat.use_sat_unit_weight, True) * below
+                   + wr.unit_weight_for(mat.unit_weight, sat, mat.use_sat_unit_weight, False)
+                   * above)
+    # the mean of the two sides, or the one inside where the other is out of
+    # the model (a point on its lateral boundary)
+    return [0.5 * (out[i] + out[n + i]) if found[i] and found[n + i]
+            else (out[i] if found[i] else out[n + i]) for i in range(n)]
+
+
+def _level_or(surfaces, x: float, level: float) -> float:
+    found = wr.ponded_water_level(surfaces, x)
+    return level if found is None else found
+
+
+def _ponded(m: md.Model, base: em.EngineModel, mesh: _Mesh, surfaces, active
+            ) -> tuple[em.EdgeLoad, ...]:
+    """The ponded water on the sides of the active mesh that face it (the
+    module's notes), as normal edge loads that push (the engine's normal
+    traction is outward, a pull: spec 004, D6)."""
+    count: dict = {}
+    for e, on in enumerate(active):
+        if not on:
+            continue
+        el = base.elements[e]
+        for k in range(3):
+            count.setdefault(frozenset((el[k], el[(k + 1) % 3])), []).append((e, k))
+    sides = [found[0] for found in count.values() if len(found) == 1]
+    if not sides:
+        return ()
+    eps = 1e-6 * mesh.scale
+    probes, ends = [], []
+    for e, k in sides:
+        el = base.elements[e]
+        a, b = base.nodes[el[k]], base.nodes[el[(k + 1) % 3]]
+        mid = base.nodes[el[k + 3]] if base.nodes_per_element == 6 else (
+            0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]))
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = (dy, -dx)                                  # outward of an anticlockwise element
+        size = (n[0] ** 2 + n[1] ** 2) ** 0.5
+        probes.append((mid[0] + eps * n[0] / size, mid[1] + eps * n[1] / size))
+        ends.append((a, b))
+    ground = mesh.ground([p[0] for p in probes])
+    gamma_w = m.water.gamma_w
+    out = []
+    for (e, k), (px, py), g, (a, b) in zip(sides, probes, ground, ends):
+        if np.isnan(g) or py < g - eps:
+            continue
+        level = wr.ponded_water_level(surfaces, px)
+        if level is None or level <= py:
+            continue
+        pa, pb = (gamma_w * wr.ponded_depth(_level_or(surfaces, q[0], level), q[1])
+                  for q in (a, b))
+        if pa == 0.0 and pb == 0.0:
+            continue
+        out.append(em.EdgeLoad(e, k, (-pa, 0.0), (-pb, 0.0), normal=True))
+    return tuple(out)

@@ -289,6 +289,37 @@ ES = {
         "no convergió: factor de carga alcanzado {reached}; menor incremento probado "
         "{smallest}; iteraciones {iterations}",
     # the strength reduction (spec 009, T9)
+    "the default of the core": "el defecto del núcleo",
+    "water: unit weight of the water": "agua: peso específico del agua",
+    "water: Hu of a material that gives none": "agua: Hu de un material que no da la suya",
+    "water: automatic Hu for every material": "agua: Hu automática para todos los materiales",
+    "cos^2 of the slope of the surface: seepage parallel to it (Duncan, Wright and Brandon 2014, "
+    "Eq. 7.15)":
+        "cos² de la pendiente de la superficie: filtración paralela a ella (Duncan, Wright y "
+        "Brandon 2014, ec. 7.15)",
+    "water: suction": "agua: succión",
+    "cut to 0": "cortada a 0",
+    "u >= 0 without the unsaturated effective stress (spec 010, D10)":
+        "u ≥ 0 sin la tensión efectiva no saturada (spec 010, D10)",
+    "water: grid of pressures ({kind}, {points} points)":
+        "agua: rejilla de presiones ({kind}, {points} puntos)",
+    "the interpolator of the core: tps reproduces a plane, idw is the inverse distance (spec 010, "
+    "D9)":
+        "el interpolador del núcleo: tps reproduce un plano, idw es el inverso de la distancia "
+        "(spec 010, D9)",
+    "material {material}: pore pressure": "material {material}: presión intersticial",
+    "the method of the core, with the meaning of OGR Slip2D (spec 010, D3)":
+        "el método del núcleo, con el significado de OGR Slip2D (spec 010, D3)",
+    "material {material}: water surface by stage": "material {material}: superficie de agua por fase",
+    "named by the model, none by default (spec 010, D11)":
+        "la que nombra el modelo, ninguna por defecto (spec 010, D11)",
+    "material {material}: Hu": "material {material}: la Hu",
+    "automatic": "automática",
+    "u = gamma_w Hu h, h the vertical distance to the surface":
+        "u = γw Hu h, h la distancia vertical a la superficie",
+    "material {material}: saturated unit weight": "material {material}: peso específico saturado",
+    "below the water table of the stage, only if the material asks (spec 010, D5)":
+        "bajo el nivel freático de la fase, solo si el material lo pide (spec 010, D5)",
     "SSR: stage": "SSR: fase",
     "the last, {stage}": "la última, {stage}",
     "every trial solves it again from the end of the stage before (spec 009, D4)":
