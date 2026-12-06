@@ -1,4 +1,6 @@
-# Tareas — Spec 011, la parte del solver
+# Tareas — Spec 011
+
+## La parte del solver (hecha)
 
 > **Aprobadas por la propietaria el 2026-12-05** (`spec.md`, D1–D12;
 > `plan.md`). Una tarea a la vez, cada una con la suite entera en verde y su commit.
@@ -57,3 +59,137 @@
   *Hecho (2026-12-06)*: la parte D de la 009 se midió con `faer` (v0.0.30); el plan de desarrollo
   y la fila de la 011 dicen lo hecho, y lo que le deja la 009: con ψ = 0 el SSR no da un factor, y
   el coste de sus casos en el banco.
+
+---
+
+## La parte de robustez con ψ < φ
+
+> **Aprobadas por la propietaria el 2026-12-06** (`spec.md`, D13–D26; `plan.md`, «La parte de
+> robustez»). Una tarea a la vez, cada una con la suite entera en verde y su commit. Las anomalías,
+> antes de corregirlas (regla 6).
+
+### Parte E — el retorno viscoso en la referencia (v0.0.35, `main`, sin tocar `rust/`)
+
+- [ ] E1. **Mohr-Coulomb** (D16): η̄ en el plano principal, en las aristas y en los retornos del
+  corte a tracción, y en sus tangentes, en deformación plana y en axisimetría. El parámetro de la
+  ley vale 0 por defecto y va en la última columna de su fila. Lo que no tiene fuente se dice en el
+  docstring.
+
+  *Hecho cuando:*
+  - con η̄ = 0, cada región da los mismos bits que hoy, en el mismo proceso;
+  - con η̄ > 0, cada superficie activa cumple Φ_k = η̄ Δγ_k con Δγ_k ≥ 0;
+  - la tangente coincide con la derivada numérica;
+  - el vértice con ψ = 0 sigue rechazado.
+
+  Mutaciones: η̄ sumado dos veces, o en una sola superficie de la arista; la tangente sin η̄.
+- [ ] E2. **Drucker-Prager** (D16): η̄ en el retorno al cono y en su tangente.
+
+  *Hecho cuando:*
+  - con η̄ = 0, bit a bit;
+  - con η̄ > 0, el Δγ de Duretz et al. (2019), ec. (15), y su tangente, ec. (18), con H = 0;
+  - el vértice con ψ = 0, rechazado.
+- [ ] E3. **La columna y los rechazos** (D15):
+  - `interface.MATERIAL_COLUMNS` documenta η̄;
+  - Hoek-Brown y las leyes con caída frágil rechazan η̄ > 0 con su mensaje;
+  - la variante de Rust lo rechaza desde `compiled.py` hasta la parte F.
+
+  *Hecho cuando:* cada rechazo tiene su test.
+- [ ] E4. **El punto de Gauss** (regla 8; RF-15; D20):
+  - la relajación con la deformación fija baja la sobretensión según la ecuación del retorno y
+    termina en el retorno sin viscosidad del mismo trial, en el plano, en la arista y en el corte;
+  - el tensor acústico da det Q ≥ 0 en todas las direcciones con η̄ ≥ η̄_c = 4 h_c, y negativo por
+    debajo (Vermeer y de Borst 1984, ec. 8.7; amplía `test_nonassociated_v0016`).
+
+  Cierre de la parte: el changelog v0.0.35 con lo que se encontró.
+
+### Parte F — Rust (v0.0.36, rama `dev/011-viscoso`)
+
+- [ ] F1. **Lo mismo en Rust**: `rust/src/mohr_coulomb.rs`, `drucker_prager.rs`, y la lectura de la
+  columna en `lib.rs`. `compiled.py` deja de rechazar η̄ > 0.
+
+  *Hecho cuando:*
+  - E1 a E4 pasan también con la variante de Rust;
+  - Rust y la referencia coinciden a la tolerancia de identidad (ADR-0001);
+  - con η̄ = 0, los mismos bits que antes de la rama.
+- [ ] F2. **La CI y la fusión**: las ruedas y el congelado en las tres plataformas, en verde. La
+  propietaria fusiona la rama, y después se borra (en GitHub y en local).
+
+### Parte G — el camino en el bucle (v0.0.37, `main`)
+
+- [ ] G1. **El protocolo del estudio** (D19), escrito en el changelog **antes de medir**:
+  - candidatos: κ ∈ {1.25, 2, 5}, ε_r ∈ {1e-4, 1e-5, 1e-6} y N_r ∈ {100, 300, 1000};
+  - casos: el anillo de 16 × 48 y el 002 de 16 × 64 y de 8 × 32 con el camino forzado, todos con
+    ψ = 0, y los dos de RF-11;
+  - criterios, en orden: RF-10, el cierre, RF-11 y el coste;
+  - la regla de cada valor.
+- [ ] G2. **`solve_stage(…, regularized=None)`** (D14, D18, D23):
+  - entra solo cuando el camino normal no converge, en una fase con un material no asociado de una
+    ley que lo admite;
+  - carga con η̄, relaja a carga constante y cierra con las leyes sin viscosidad;
+  - con N_r agotado, la fase no converge, con `reached` del camino normal y la tendencia de la
+    sobretensión;
+  - el resultado dice el camino, η̄, κ, los pasos de relajación, la sobretensión final y el residuo
+    del cierre;
+  - el progreso y la parada valen durante la relajación (007, D10);
+  - `project_start` siempre con η̄ = 0.
+
+  *Hecho cuando:* sin el argumento, todo da los mismos bits. Mutaciones: el cierre quitado; la
+  relajación sin límite; el camino también con flujo asociado; la proyección con η̄.
+- [ ] G3. **El estudio y los valores por defecto** (D19): se corre el protocolo de G1 con Rust y el
+  equipo sin carga (no a la vez que la suite). `Stage` lleva los valores elegidos y el camino
+  encendido; `analysis` los pasa. Lo medido, en el changelog y en `docs/motor/convergencia.md`.
+- [ ] G4. **Los casos y las identidades** (D20):
+  - RF-10: el 002 de 16 × 64 y el anillo de 21 m de 16 × 48, con ψ = 0 y el 2 % de cada uno, como
+    tests y en el banco, sin tocar el `esperado.json` del 002;
+  - RF-11: la variante (b) del 008 a 1.05 (2 + π) c con el camino forzado, y la presión del 017
+    con ψ = 0 a 1.05 F_asociado de la misma malla: las dos no convergen;
+  - RF-12: la suite y el banco, de los casos 001 a 023, dan los mismos bits;
+  - el agua: un modelo con ψ = 0 y presión que necesita el camino cierra con el equilibrio de las
+    totales;
+  - `test_nonassociated_v0016`, cambiado a propósito: el hallazgo sigue «sin el camino», y con el
+    camino las dos mallas convergen en tolerancia;
+  - cada ajuste nuevo, con su test que mueve el número (regla 7).
+- [ ] G5. **El diagnóstico de la meseta** (D26), sin código: los casos 009 (h0 = 0.125), 013 (0.25
+  y 0.125) y 014 (0.125), con los ajustes del programa y con 8 particiones. Lo medido, en el
+  changelog; si llegan, cualquier cambio de un caso lo decide la propietaria; si no, queda como
+  hallazgo en `convergencia.md`.
+
+  Cierre de la parte: el changelog v0.0.37.
+
+### Parte H — el modelo y la interfaz (v0.0.38, `main`)
+
+- [ ] H1. **Los ajustes** (D22): el encendido, κ, ε_r y N_r, en la sección `solver` del
+  `.ogrfem2d`, en `analysis_configure` (también en la línea de órdenes y en MCP) y en Análisis →
+  Ajustes del cálculo (regla 3), con `tr()` y su traducción (regla 2). Documentados en
+  `docs/modelo/formato.md` y `docs/operaciones/catalogo.md`.
+- [ ] H2. **El resultado** (D22, regla 12):
+  - el camino de cada fase, con η̄, κ, la relajación, la sobretensión y el cierre, en el `.h5`, en
+    «Lo que decide el resultado», en el informe, en la interpretación y en la ayuda;
+  - el aviso de la 008 completado («puede no converger…»);
+  - el test que faltaba del aviso de Hoek-Brown (anomalía 8).
+
+  Cierre de la parte: el changelog v0.0.38.
+
+### Parte I — el SSR y el cierre (v0.0.39, `main`)
+
+- [ ] I1. **El camino en el SSR** (D21), con la misma regla y la proyección sin viscosidad.
+
+  *Hecho cuando:*
+  - las pruebas que convergían dan los mismos bits;
+  - F_hoy ≤ F ≤ F_asociado en la misma malla (Radenkovic, Yu 2006, §4.5.5);
+  - una prueba por encima del asociado no converge.
+- [ ] I2. **Las medidas** (D21), con los criterios escritos antes de medir:
+  - el 019 con ψ = 0 y H/20, como comparación frente a 1.35 (Griffiths y Lane 1999) con un 5 %;
+  - con H/40 y en el talud de Tschuchnigg, medido y dicho;
+  - el coste en el banco;
+  - el aviso del SSR con ψ < φ dice si alguna prueba usó el camino.
+- [ ] I3. **El cierre**:
+  - `docs/motor/convergencia.md` y `reduccion.md`;
+  - el plan de desarrollo;
+  - las fichas y su «Seguimiento»;
+  - las cabeceras desfasadas de los `caso.md` del 016 al 021, y el hallazgo con ψ = 0 en el del
+    019 (anomalía 7);
+  - los criterios de finalización de `spec.md`;
+  - el changelog v0.0.39.
+
+  La propietaria cierra la spec.
