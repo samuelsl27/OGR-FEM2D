@@ -98,6 +98,30 @@ matrix P of each region, written from the same linear equations the return
 solves. The tests check the tangent against the numerical derivative of
 update() and against the main-plane expressions of CTMC (lines 194-214).
 
+The viscous term (spec 011, D16), a means of the calculation and not a
+property of the material: with ``viscosity`` eta_bar = eta / dt > 0 (stress
+units) every active surface k satisfies, in place of Phi_k = 0,
+
+    Phi_k(sigma) = eta_bar dgamma_k,
+
+the linear Perzyna form of Hageman, Sabet and de Borst (2021), Eq. (17b),
+p. 6 (0 = f - (eta sigma_0 / dt) dlambda), which is also de Souza Neto et
+al. (2008), Eq. (11.97), p. 466, with epsilon = 1, and Duretz, de Borst and
+Le Pourhiet (2019), Eq. (15), p. 5, with H = 0: in each linear return
+eta_bar is added to the diagonal of its equations, and in the tangent it
+enters where a hardening modulus would (Duretz, Eq. 18). The stress then
+lies outside the surface (de Souza Neto, Remark 11.3, p. 456). Those
+sources have ONE surface (Drucker-Prager, von Mises); here the main plane
+is that case, and **the edges and the Rankine surfaces take one term per
+mechanism, with no source** for Mohr-Coulomb (the only analogue read is the
+single crystal, de Souza Neto Eqs. 16.91-16.92, p. 724). The return to the
+Mohr-Coulomb apex with eta_bar > 0 has no source either and is refused, as
+the one with psi = 0 always is. With eta_bar = 0 every return is the one
+above, the same code and the same bits; where the inviscid return picks a
+region without looking at its multipliers (the edge of SUMC, the
+admissibility of the cut-off) the viscous one also checks them (Kuhn-Tucker:
+non-negative multipliers, the inactive surfaces not violated).
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
@@ -136,6 +160,9 @@ class MohrCoulomb(LawParameters):
     residual_cohesion: float | None = None
     residual_phi: float | None = None
     residual_tension: float | None = None
+    #: the viscous term eta_bar = eta / dt of spec 011 (D16), stress units:
+    #: 0 is the law of the source, bit for bit
+    viscosity: float = 0.0
 
     #: its kind and its parameters in the material table (interface.py):
     #: E, nu, c, phi, psi, whether there is a cut-off, sigma_t, whether there
@@ -335,6 +362,8 @@ def _active_return(m: MohrCoulomb, trial, active: tuple[str, ...]):
     g = [surfaces[k][0] for k in active]
     d = [_stress_change(m, surfaces[k][2]) for k in active]
     a = [[sum(x * y for x, y in zip(gj, dk)) for dk in d] for gj in g]
+    for k in range(len(active)):                # Phi_k = eta_bar dgamma_k (D16)
+        a[k][k] += m.viscosity
     rhs = [sum(x * y for x, y in zip(surfaces[k][0], trial)) - surfaces[k][1] for k in active]
     lam = _solve(a, rhs)
     if lam is None:
@@ -364,10 +393,29 @@ def return_principal(m: MohrCoulomb, trial: tuple[float, float, float]):
                 continue
             sigma, lam, d = found
             if (all(lk * max(abs(x) for x in dk) >= -TOLERANCE * scale for lk, dk in zip(lam, d))
-                    and _admissible(m, sigma, scale)):
+                    and (_viscous_admissible(m, sigma, scale, active) if m.viscosity
+                         else _admissible(m, sigma, scale))):
                 return sigma, region, tuple(lam)
     raise ReturnMappingError("no return of the Mohr-Coulomb with a tension cut-off "
                              "satisfies its conditions (Clausen 2007, Table 5.4)")
+
+
+def _active_set(m: MohrCoulomb, region: str, trial) -> tuple[str, ...]:
+    """The set of surfaces the return of ``region`` used from ``trial``: the
+    first of its sets that return_principal accepts (the corner has four)."""
+    sets = dict(TENSION_RETURNS)[region]
+    if len(sets) == 1 or not m.viscosity:
+        return sets[0]
+    scale = max(abs(m.cohesion), abs(m.tension), *(abs(x) for x in trial), 1.0)
+    for active in sets:
+        found = _active_return(m, trial, active)
+        if found is None:
+            continue
+        sigma, lam, d = found
+        if (all(lk * max(abs(x) for x in dk) >= -TOLERANCE * scale for lk, dk in zip(lam, d))
+                and _viscous_admissible(m, sigma, scale, active)):
+            return active
+    raise ValueError(f"no set of the region {region!r} returns {trial}")
 
 
 def _admissible(m: MohrCoulomb, s, scale: float) -> bool:
@@ -375,6 +423,16 @@ def _admissible(m: MohrCoulomb, s, scale: float) -> bool:
     Rankine plane of sigma_1 bound the others when s1 >= s2 >= s3."""
     return (yield_function(m, s[0], s[2]) <= TOLERANCE * scale
             and s[0] - m.tension <= TOLERANCE * scale and _in_order(s, scale))
+
+
+def _viscous_admissible(m: MohrCoulomb, s, scale: float, active) -> bool:
+    """With the viscous term (D16): ordered, and every surface that is not
+    ``active`` not violated. The active ones are outside by eta_bar dgamma,
+    so the main plane no longer bounds the others: each is checked."""
+    if not _in_order(s, scale):
+        return False
+    return all(sum(x * y for x, y in zip(g, s)) - r <= TOLERANCE * scale
+               for name, (g, r, _n) in _surfaces(m).items() if name not in active)
 
 
 def _return_mohr_coulomb(m: MohrCoulomb, trial: tuple[float, float, float]
@@ -388,20 +446,54 @@ def _return_mohr_coulomb(m: MohrCoulomb, trial: tuple[float, float, float]
         return trial, "elastic", (0.0, 0.0)
 
     sf = math.sin(m.phi)
-    two_c_cos = 2.0 * m.cohesion * math.cos(m.phi)
-    flows = _flows(m)
-    d1 = _stress_change(m, flows["N1"])
+    d1 = _stress_change(m, _flows(m)["N1"])
 
-    # (iv.a) main plane: Phi(trial) - a dgamma = 0, a = d Phi / d(dgamma)
+    eta = m.viscosity
+    # (iv.a) main plane: Phi(trial) - a dgamma = eta_bar dgamma, a = d Phi / d(dgamma)
     a = (d1[0] - d1[2]) + (d1[0] + d1[2]) * sf      # = Eq. (8.72)
-    dg = phi_trial / a
+    dg = phi_trial / (a + eta)
     plane = tuple(t - dg * d for t, d in zip(trial, d1))
-    if _in_order(plane, scale):
+    if (_viscous_admissible(m, plane, scale, ("M",)) if eta else _in_order(plane, scale)):
         return plane, "plane", (dg, 0.0)
 
-    # (iv.c) edge: SUMC, p. 311, line 97
+    # (iv.c) edge: SUMC, p. 311, line 97; with the viscous term, the other
+    # edge too when that one's multipliers or order fail (D16)
     sp = math.sin(m.psi)
     right = (1.0 - sp) * s1 - 2.0 * s2 + (1.0 + sp) * s3 >= 0.0
+    edge, dga, dgb, db = _edge_return(m, trial, right, phi_trial, d1)
+    if not eta and _in_order(edge, scale):
+        return edge, ("right edge" if right else "left edge"), (dga, dgb)
+    if eta:
+        for side in (right, not right):
+            if side != right:
+                edge, dga, dgb, db = _edge_return(m, trial, side, phi_trial, d1)
+            if (_loading(dga, d1, dgb, db, scale)
+                    and _viscous_admissible(m, edge, scale, ("M", "MR" if side else "ML"))):
+                return edge, ("right edge" if side else "left edge"), (dga, dgb)
+        raise ReturnMappingError(
+            "return to the apex with the viscous term: it has no source (spec 011, D16)")
+
+    # (iv.e) apex
+    if math.sin(m.psi) == 0.0 or math.sin(m.phi) == 0.0:
+        raise ReturnMappingError(
+            "return to the apex with psi = 0 (or phi = 0): the flow rule "
+            "produces no volumetric plastic strain, so no state satisfies it "
+            "(de Souza Neto et al. 2008, p. 300)")
+    p_trial = (s1 + s2 + s3) / 3.0
+    p = m.cohesion / math.tan(m.phi)                  # Eq. (8.81)
+    dev_volumetric = (p_trial - p) / m.bulk_modulus   # Eq. (8.82)
+    return (p, p, p), "apex", (dev_volumetric, 0.0)
+
+
+def _edge_return(m: MohrCoulomb, trial, right: bool, phi_trial: float, d1):
+    """The return to the right (sigma_1 = sigma_2) or the left (sigma_2 =
+    sigma_3) edge: (stress, dgamma_a, dgamma_b), with eta_bar on the diagonal
+    of its two equations (D16)."""
+    s1, s2, s3 = trial
+    sf = math.sin(m.phi)
+    two_c_cos = 2.0 * m.cohesion * math.cos(m.phi)
+    flows = _flows(m)
+    eta = m.viscosity
     if right:
         db = _stress_change(m, flows["N6"])
         # Phi_b of the plane on the right: sigma_1 - sigma_2 form
@@ -418,27 +510,24 @@ def _return_mohr_coulomb(m: MohrCoulomb, trial: tuple[float, float, float]
                  (db[0] - db[2]) + (db[0] + db[2]) * sf)
         row_b = ((d1[1] - d1[2]) + (d1[1] + d1[2]) * sf,
                  (db[1] - db[2]) + (db[1] + db[2]) * sf)
-    # Two linear equations: Phi_k(trial) - row_k . (dgamma_a, dgamma_b) = 0
+    # Two linear equations: Phi_k(trial) - row_k . (dgamma_a, dgamma_b) = eta_bar dgamma_k
+    row_a = (row_a[0] + eta, row_a[1])
+    row_b = (row_b[0], row_b[1] + eta)
     det = row_a[0] * row_b[1] - row_a[1] * row_b[0]
     dga = (phi_trial * row_b[1] - row_a[1] * phi_b) / det
     dgb = (row_a[0] * phi_b - row_b[0] * phi_trial) / det
     edge = tuple(t - dga * x - dgb * y for t, x, y in zip(trial, d1, db))
-    if _in_order(edge, scale):
-        return edge, ("right edge" if right else "left edge"), (dga, dgb)
-
-    # (iv.e) apex
-    if math.sin(m.psi) == 0.0 or math.sin(m.phi) == 0.0:
-        raise ReturnMappingError(
-            "return to the apex with psi = 0 (or phi = 0): the flow rule "
-            "produces no volumetric plastic strain, so no state satisfies it "
-            "(de Souza Neto et al. 2008, p. 300)")
-    p_trial = (s1 + s2 + s3) / 3.0
-    p = m.cohesion / math.tan(m.phi)                  # Eq. (8.81)
-    dev_volumetric = (p_trial - p) / m.bulk_modulus   # Eq. (8.82)
-    return (p, p, p), "apex", (dev_volumetric, 0.0)
+    return edge, dga, dgb, db
 
 
-def principal_derivatives(m: MohrCoulomb, region: str) -> list[list[float]]:
+def _loading(dga: float, da, dgb: float, db, scale: float) -> bool:
+    """Both multipliers of an edge non-negative, measured as stress
+    changes against ``scale`` (as the cut-off measures its own)."""
+    return (dga * max(abs(x) for x in da) >= -TOLERANCE * scale
+            and dgb * max(abs(x) for x in db) >= -TOLERANCE * scale)
+
+
+def principal_derivatives(m: MohrCoulomb, region: str, trial=None) -> list[list[float]]:
     """P[i][j] = d sigma_i / d sigma_trial_j for the return of ``region``,
     in the order s1 >= s2 >= s3 of return_principal.
 
@@ -447,6 +536,10 @@ def principal_derivatives(m: MohrCoulomb, region: str) -> list[list[float]]:
     H = 0). Edges: sigma = trial - d1 dgamma_a - db dgamma_b with
     R (dgamma_a, dgamma_b) = (Phi_a, Phi_b), so P = I - [d1 db] R^-1 [ga; gb].
     Apex: sigma is fixed at c cot(phi), P = 0 (Remark 8.3).
+    With the viscous term (D16), eta_bar on the diagonal of a and of R; a
+    point of three Rankine surfaces then has P = I - D_A (G D_A + eta_bar
+    I)^-1 G, no longer zero, and which set of three the corner used matters:
+    with ``trial`` it is the one return_principal chose.
 
     The Rankine regions (Clausen 2007, §5.5.2): the same formula on their
     active surfaces, P = I - D_A (G D_A)^-1 G; zero on a point."""
@@ -455,13 +548,15 @@ def principal_derivatives(m: MohrCoulomb, region: str) -> list[list[float]]:
         return identity
     tension = dict(TENSION_RETURNS)
     if region in tension:
-        active = tension[region][0]
-        if len(active) == 3:
+        active = tension[region][0] if trial is None else _active_set(m, region, trial)
+        if len(active) == 3 and not m.viscosity:
             return [[0.0] * 3 for _ in range(3)]
         surfaces = _surfaces(m)
         g = [surfaces[k][0] for k in active]
         d = [_stress_change(m, surfaces[k][2]) for k in active]
         a = [[sum(x * y for x, y in zip(gj, dk)) for dk in d] for gj in g]
+        for k in range(len(active)):
+            a[k][k] += m.viscosity
         cols = []
         for j in range(3):          # d lambda / d trial_j = A^-1 (column j of G)
             cols.append(_solve(a, [gj[j] for gj in g]))
@@ -477,8 +572,9 @@ def principal_derivatives(m: MohrCoulomb, region: str) -> list[list[float]]:
     def dot(u, v):
         return sum(x * y for x, y in zip(u, v))
 
+    eta = m.viscosity
     if region == "plane":
-        a = dot(ga, d1)                          # = Eq. (8.72)
+        a = dot(ga, d1) + eta                    # = Eq. (8.72), and eta_bar (D16)
         return [[identity[i][j] - d1[i] * ga[j] / a for j in range(3)]
                 for i in range(3)]
     if region == "right edge":
@@ -489,7 +585,7 @@ def principal_derivatives(m: MohrCoulomb, region: str) -> list[list[float]]:
         gb = (0.0, 1.0 + sf, -(1.0 - sf))        # sigma_2 - sigma_3 plane
     else:
         raise ValueError(f"unknown region {region!r}")
-    r = ((dot(ga, d1), dot(ga, db)), (dot(gb, d1), dot(gb, db)))
+    r = ((dot(ga, d1) + eta, dot(ga, db)), (dot(gb, d1), dot(gb, db) + eta))
     det = r[0][0] * r[1][1] - r[0][1] * r[1][0]
     inv = ((r[1][1] / det, -r[0][1] / det), (-r[1][0] / det, r[0][0] / det))
     # d dgamma_a / d trial_j and d dgamma_b / d trial_j
@@ -523,7 +619,7 @@ def _tangent(m: MohrCoulomb, names: list[str], trial: tuple[float, float, float]
     rotate). Then D is 4 x 4 on (eps_r, eps_z, eps_theta, gamma_rz)."""
     g, k = m.shear_modulus, m.bulk_modulus
     lam = k - 2.0 * g / 3.0
-    p = principal_derivatives(m, region)
+    p = principal_derivatives(m, region, trial if m.viscosity else None)
     where = {name: i for i, name in enumerate(names)}   # name -> sorted index
     h, l_ = where["hi"], where["lo"]
 
