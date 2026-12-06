@@ -18,7 +18,10 @@ Invariants protected:
   heard, the window says the last one and the interval the trials so far
   bracket;
 * **a stop during the SSR stops it**: the job ends cancelled, the stages
-  are written and valid, the file's ``/ssr`` says cancelled;
+  are written and valid, the file's ``/ssr`` says cancelled (on a finer
+  strip and a tighter tolerance, 15 trials of about a third of a second
+  here: on the coarse one the whole search took a tenth of a second, and on
+  macOS it ended before the stop arrived, v0.0.29);
 * every text in Spanish too (the translation census).
 """
 from __future__ import annotations
@@ -26,12 +29,14 @@ from __future__ import annotations
 import os
 import tempfile
 import time
+from dataclasses import replace
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
+from _models import meshed  # noqa: E402
 from _settings import recent_kept  # noqa: E402
 import test_ssr_calculate_v0027 as ssr_case  # noqa: E402
 from ogr_fem2d.gui.compute_window import ComputeWindow  # noqa: E402
@@ -94,7 +99,10 @@ class TestTheTrialsSeen:
 
 class TestTheStop:
     def test_during_the_ssr(self):
-        with _Open(ssr_case._strip(tolerance=0.001)) as o:
+        m = ssr_case._strip(tolerance=0.0001)
+        m = meshed(replace(m, mesh=None, mesh_settings=replace(m.mesh_settings,
+                                                                boundary_nodes=150)))
+        with _Open(m) as o:
             o.w.compute()
             win = o.w.compute_window
             job = o.w.session.ws.jobs.get(win.followed)

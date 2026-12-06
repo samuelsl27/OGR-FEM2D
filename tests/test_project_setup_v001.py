@@ -11,7 +11,7 @@ Invariants protected:
   Slip2D's old one (ADR-0002); and a Python where nothing answers for
   ``ogr_core`` is refused with the reason, not with a traceback (v0.0.3);
 * **the run measures the core its runner was held to** (v0.0.4): in an
-  ordinary run that is exactly the pinned version (``v0.2.20`` since v0.0.26; ``v0.2.13`` from v0.0.15),
+  ordinary run that is exactly the pinned version (``v0.2.22`` since v0.0.29; ``v0.2.20`` from v0.0.26; ``v0.2.13`` from v0.0.15),
   and anything else fails, a ``.devN`` too; in a run with ``--dev-core``
   (which says so in ``OGR_DEV_CORE=1``, ``runner.dev_core_run()``) it is
   the development version of a later release that the run accepted, and
@@ -53,7 +53,7 @@ _SPDX = "SPDX-License-Identifier: AGPL-3.0-or-later"
 #: ``TestWhatTheRunIsHeldTo`` are written for it: raising the pin is a
 #: commit of its own (AGENTS.md, «Un núcleo y varios programas»), and these
 #: lists move with it.
-_PIN = "0.2.20"
+_PIN = "0.2.22"
 
 
 def _problems(origins: dict, dev: bool) -> list:
@@ -180,17 +180,17 @@ class TestWhatTheRunIsHeldTo:
         assert _runner.pinned() == {"ogr_core": _PIN}
 
     def test_an_ordinary_run_takes_the_pin_and_nothing_else(self):
-        got = self._verdicts(["0.2.20", "0.2.21", "0.2.21.dev0", "0.2.20.dev0", "0.2.19"],
+        got = self._verdicts(["0.2.22", "0.2.23", "0.2.23.dev0", "0.2.22.dev0", "0.2.21"],
                              dev=False)
-        assert got == {"0.2.20": True, "0.2.21": False, "0.2.21.dev0": False,
-                       "0.2.20.dev0": False, "0.2.19": False}, got
+        assert got == {"0.2.22": True, "0.2.23": False, "0.2.23.dev0": False,
+                       "0.2.22.dev0": False, "0.2.21": False}, got
 
     def test_a_development_run_takes_a_later_dev_and_the_pin_only(self):
-        got = self._verdicts(["0.2.21.dev0", "0.2.20", "0.2.19", "0.2.20.dev0", "0.2.21rc1",
-                              "0.2.21+local", "0.2.21"], dev=True)
-        assert got == {"0.2.21.dev0": True, "0.2.20": True, "0.2.19": False,
-                       "0.2.20.dev0": False, "0.2.21rc1": False, "0.2.21+local": False,
-                       "0.2.21": False}, got
+        got = self._verdicts(["0.2.23.dev0", "0.2.22", "0.2.21", "0.2.22.dev0", "0.2.23rc1",
+                              "0.2.23+local", "0.2.23"], dev=True)
+        assert got == {"0.2.23.dev0": True, "0.2.22": True, "0.2.21": False,
+                       "0.2.22.dev0": False, "0.2.23rc1": False, "0.2.23+local": False,
+                       "0.2.23": False}, got
 
     def test_a_core_that_does_not_resolve_fails_in_both(self):
         for dev in (False, True):

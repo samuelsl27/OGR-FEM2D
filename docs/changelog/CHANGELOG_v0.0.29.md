@@ -163,3 +163,27 @@ que con SuperLU**:
 banco en 5 procesos y la suite entera en 8 a la vez. Solo cumple, y su proceso se queda en 700–780 MB,
 estable entre fases: no hay fuga. Es la memoria del equipo con todo a la vez. Queda anotado para el
 SSR en muchos procesos de una malla fina: cada proceso tiene su factorización.
+
+### La CI de la rama: la parada del SSR en macOS
+
+La primera CI de la rama (todas las ruedas y congelados en verde, y los tests de Windows y Linux)
+dio **un fallo en macOS, con Python 3.11 y 3.13**: `test_gui_ssr_progress_v0028.py`,
+`TestTheStop.test_during_the_ssr`. El trabajo acababa `done` y no `cancelled`. En `main`, con
+SuperLU, el mismo test pasaba allí.
+
+**Era una carrera del test, no del programa.** El test pide la parada en cuanto oye la primera
+prueba del SSR, pero su franja (29 T6, tolerancia 0,001) hacía la búsqueda entera, 11 pruebas, en
+una décima de segundo medida aquí: con `faer`, en macOS, la búsqueda terminaba antes de que llegara
+la parada. Ahora el test usa la franja con 150 nudos de contorno (384 T6) y tolerancia 0,0001: 15
+pruebas de un tercio de segundo cada una, unos 5 s, y la parada llega con margen. El test no
+cambia lo que comprueba.
+
+## La fijación del núcleo, de v0.2.20 a v0.2.22
+
+La v0.2.22 trae, en `ogr_core.processes`, `available_memory`, `peak_memory` y
+`workers_for_memory`, que pidió este programa por la memoria del SSR en muchos procesos (spec 009,
+parte D). Sus changelogs (v0.2.21 y v0.2.22) no piden nada obligatorio a FEM2D. Se suben
+`pyproject.toml`, el `.venv`, `AGENTS.md` y las listas de `test_project_setup_v001`. Las funciones
+nuevas se usan en la parte D de la spec 009, en su propio commit.
+
+La fila de FEM2D en `docs/consumidores.md` de OGR-Core se corrige allí.
