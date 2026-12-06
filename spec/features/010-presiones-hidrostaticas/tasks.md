@@ -229,21 +229,34 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Parte D — v0.0.34: los casos y el cierre
 
-- [ ] T14. **El caso 022** (SLP-35):
+- [x] T14. **El caso 022** (SLP-35):
   - el estudio de malla con dos familias y el del dominio;
   - la malla, la más fina de A;
   - el banco con las dos variantes y la identidad entre ellas;
   - Slip2D (Spencer) en el mismo modelo, en «F_slip2d».
-- [ ] T15. **El caso 023** (SLP-12): lo mismo, con Slip2D (Bishop y Spencer, su caso 005) y el
+- [x] T15. **El caso 023** (SLP-12): lo mismo, con Slip2D (Bishop y Spencer, su caso 005) y el
   cociente con el 021.
-- [ ] T16. **Las medidas sin criterio**:
+- [x] T16. **Las medidas sin criterio**:
   - la curva F–L/H del ej. 5 de G&L sobre el talud del 019, con γ/γw dicho;
   - SLP-14 (Ru = 0.5) con Slip2D al lado;
   - la sensibilidad a las iteraciones y a las particiones en 022 y 023.
-- [ ] T17. **El cierre**:
+- [x] T17. **El cierre**:
   - los RF, uno a uno, con sus tests;
   - el barrido de las reglas 7 y 12;
   - las fichas (SLP-12, 35, 14, 07, 104 y 48) con su «Seguimiento» y las anomalías de la revisión;
   - el plan de desarrollo, la hoja de ruta y la 011, que es la siguiente;
   - `CHANGELOG_v0.0.34.md`;
   - la spec, en manos de la propietaria para cerrarla.
+
+  *Hecho (2026-12-06, v0.0.34)*:
+  - **022**: la malla A con h = 0.4572 m da [1.59375, 1.5957] frente a 1.60 (−0.39 y −0.27 %). Las
+    dos alturas de agua dan el mismo intervalo en las cinco mallas. El dominio hondo y la
+    sensibilidad no mueven F. Slip2D: Spencer 1.5989 y 1.5970.
+  - **023**: la malla A con h = 1 m da [1.11914, 1.12109] frente a 1.138 (−1.66 y −1.49 %). La
+    sensibilidad no mueve F, y no sale embalse por redondeo. Slip2D: Bishop 1.1200. El cociente con
+    el 021 es 0.7958, frente a 0.7843 publicado y 0.7930 de Slip2D.
+  - **Las medidas sin criterio**: la curva de G&L ej. 5, con el mínimo (1.32) entre L/H = 0.6 y 0.8,
+    y con L/H = 1 igual al 019 prueba a prueba; SLP-14.
+  - En el banco con `run_ssr_case` y la identidad de las variantes; `test_cases_022_023_v0034.py`;
+    mutaciones 4 de 4. Las fichas, el plan de desarrollo y la hoja de ruta, al día.
+  - `CHANGELOG_v0.0.34.md`.

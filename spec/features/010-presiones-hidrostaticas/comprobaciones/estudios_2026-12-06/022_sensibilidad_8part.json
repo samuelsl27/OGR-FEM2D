@@ -1,0 +1,98 @@
+[
+ {
+  "case": "022-talud-sumergido-ssr",
+  "variant": "a",
+  "family": null,
+  "h": 0.4572,
+  "deeper": 0.0,
+  "iterations": 50,
+  "cuts": 8,
+  "elements": 9700,
+  "expected": 1.6,
+  "tolerance": 0.03,
+  "factor": 1.59375,
+  "interval": [
+   1.59375,
+   1.595703125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.00390625,
+   -0.002685546875
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    82,
+    ""
+   ],
+   [
+    1.5,
+    true,
+    150,
+    ""
+   ],
+   [
+    2.0,
+    false,
+    206,
+    "LineSearchError"
+   ],
+   [
+    1.75,
+    false,
+    272,
+    "LineSearchError"
+   ],
+   [
+    1.625,
+    false,
+    278,
+    "LineSearchError"
+   ],
+   [
+    1.5625,
+    true,
+    150,
+    ""
+   ],
+   [
+    1.59375,
+    true,
+    165,
+    ""
+   ],
+   [
+    1.609375,
+    false,
+    336,
+    "NotConvergedError"
+   ],
+   [
+    1.6015625,
+    false,
+    274,
+    "LineSearchError"
+   ],
+   [
+    1.59765625,
+    false,
+    312,
+    "LineSearchError"
+   ],
+   [
+    1.595703125,
+    false,
+    352,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 39,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 328.00836290000007,
+  "mesh_seconds": 2.1102820000087377
+ }
+]

@@ -1,0 +1,7 @@
+G&L ej. 5 sobre el caso 019, L/H = 0: h = 0.5 (4500 T6), F = 1.83984375, [1.83984375, 1.841796875] found; u máx 98.10000000000001, 73 lados con embalse; 11 pruebas, 16 procesos, 53 s
+G&L ej. 5 sobre el caso 019, L/H = 0.2: h = 0.5 (4500 T6), F = 1.587890625, [1.587890625, 1.58984375] found; u máx 78.48, 60 lados con embalse; 11 pruebas, 16 procesos, 63 s
+G&L ej. 5 sobre el caso 019, L/H = 0.4: h = 0.5 (4500 T6), F = 1.412109375, [1.412109375, 1.4140625] found; u máx 58.86, 45 lados con embalse; 10 pruebas, 16 procesos, 65 s
+G&L ej. 5 sobre el caso 019, L/H = 0.5: h = 0.5 (4500 T6), F = 1.357421875, [1.357421875, 1.359375] found; u máx 49.050000000000004, 37 lados con embalse; 10 pruebas, 16 procesos, 62 s
+G&L ej. 5 sobre el caso 019, L/H = 0.6: h = 0.5 (4500 T6), F = 1.32421875, [1.32421875, 1.326171875] found; u máx 39.24, 29 lados con embalse; 10 pruebas, 16 procesos, 69 s
+G&L ej. 5 sobre el caso 019, L/H = 0.8: h = 0.5 (4500 T6), F = 1.322265625, [1.322265625, 1.32421875] found; u máx 19.62, 14 lados con embalse; 10 pruebas, 16 procesos, 53 s
+G&L ej. 5 sobre el caso 019, L/H = 1: h = 0.5 (4500 T6), F = 1.390625, [1.390625, 1.392578125] found; u máx 0.0, 0 lados con embalse; 10 pruebas, 16 procesos, 59 s

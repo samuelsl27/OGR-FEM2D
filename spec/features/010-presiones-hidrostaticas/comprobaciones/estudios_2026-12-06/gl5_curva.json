@@ -1,0 +1,553 @@
+[
+ {
+  "title": "G&L ej. 5 sobre el caso 019, L/H = 0",
+  "h": 0.5,
+  "elements": 4500,
+  "factor": 1.83984375,
+  "interval": [
+   1.83984375,
+   1.841796875
+  ],
+  "reason": "found",
+  "pore_pressure_max": 98.10000000000001,
+  "ponded_sides": 73,
+  "trials": [
+   [
+    1.0,
+    true,
+    20,
+    ""
+   ],
+   [
+    1.5,
+    true,
+    69,
+    ""
+   ],
+   [
+    2.0,
+    false,
+    151,
+    "LineSearchError"
+   ],
+   [
+    1.75,
+    true,
+    90,
+    ""
+   ],
+   [
+    1.875,
+    false,
+    158,
+    "SingularTangentError"
+   ],
+   [
+    1.8125,
+    true,
+    95,
+    ""
+   ],
+   [
+    1.84375,
+    false,
+    167,
+    "LineSearchError"
+   ],
+   [
+    1.828125,
+    true,
+    99,
+    ""
+   ],
+   [
+    1.8359375,
+    true,
+    103,
+    ""
+   ],
+   [
+    1.83984375,
+    true,
+    105,
+    ""
+   ],
+   [
+    1.841796875,
+    false,
+    182,
+    "LineSearchError"
+   ]
+  ],
+  "workers": 16,
+  "seconds": 52.60906139999861
+ },
+ {
+  "title": "G&L ej. 5 sobre el caso 019, L/H = 0.2",
+  "h": 0.5,
+  "elements": 4500,
+  "factor": 1.587890625,
+  "interval": [
+   1.587890625,
+   1.58984375
+  ],
+  "reason": "found",
+  "pore_pressure_max": 78.48,
+  "ponded_sides": 60,
+  "trials": [
+   [
+    1.0,
+    true,
+    20,
+    ""
+   ],
+   [
+    1.5,
+    true,
+    92,
+    ""
+   ],
+   [
+    2.0,
+    false,
+    135,
+    "LineSearchError"
+   ],
+   [
+    1.75,
+    false,
+    149,
+    "LineSearchError"
+   ],
+   [
+    1.625,
+    false,
+    211,
+    "LineSearchError"
+   ],
+   [
+    1.5625,
+    true,
+    98,
+    ""
+   ],
+   [
+    1.59375,
+    false,
+    173,
+    "SingularTangentError"
+   ],
+   [
+    1.578125,
+    true,
+    98,
+    ""
+   ],
+   [
+    1.5859375,
+    true,
+    111,
+    ""
+   ],
+   [
+    1.58984375,
+    false,
+    182,
+    "SingularTangentError"
+   ],
+   [
+    1.587890625,
+    true,
+    118,
+    ""
+   ]
+  ],
+  "workers": 16,
+  "seconds": 63.45611780000036
+ },
+ {
+  "title": "G&L ej. 5 sobre el caso 019, L/H = 0.4",
+  "h": 0.5,
+  "elements": 4500,
+  "factor": 1.412109375,
+  "interval": [
+   1.412109375,
+   1.4140625
+  ],
+  "reason": "found",
+  "pore_pressure_max": 58.86,
+  "ponded_sides": 45,
+  "trials": [
+   [
+    1.0,
+    true,
+    35,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    153,
+    "SingularTangentError"
+   ],
+   [
+    1.25,
+    true,
+    80,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    95,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    143,
+    "LineSearchError"
+   ],
+   [
+    1.40625,
+    true,
+    102,
+    ""
+   ],
+   [
+    1.421875,
+    false,
+    153,
+    "LineSearchError"
+   ],
+   [
+    1.4140625,
+    false,
+    179,
+    "LineSearchError"
+   ],
+   [
+    1.41015625,
+    true,
+    103,
+    ""
+   ],
+   [
+    1.412109375,
+    true,
+    111,
+    ""
+   ]
+  ],
+  "workers": 16,
+  "seconds": 65.20014070000616
+ },
+ {
+  "title": "G&L ej. 5 sobre el caso 019, L/H = 0.5",
+  "h": 0.5,
+  "elements": 4500,
+  "factor": 1.357421875,
+  "interval": [
+   1.357421875,
+   1.359375
+  ],
+  "reason": "found",
+  "pore_pressure_max": 49.050000000000004,
+  "ponded_sides": 37,
+  "trials": [
+   [
+    1.0,
+    true,
+    38,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    138,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    86,
+    ""
+   ],
+   [
+    1.375,
+    false,
+    157,
+    "LineSearchError"
+   ],
+   [
+    1.3125,
+    true,
+    90,
+    ""
+   ],
+   [
+    1.34375,
+    true,
+    96,
+    ""
+   ],
+   [
+    1.359375,
+    false,
+    178,
+    "LineSearchError"
+   ],
+   [
+    1.3515625,
+    true,
+    97,
+    ""
+   ],
+   [
+    1.35546875,
+    true,
+    102,
+    ""
+   ],
+   [
+    1.357421875,
+    true,
+    110,
+    ""
+   ]
+  ],
+  "workers": 16,
+  "seconds": 62.196305999998
+ },
+ {
+  "title": "G&L ej. 5 sobre el caso 019, L/H = 0.6",
+  "h": 0.5,
+  "elements": 4500,
+  "factor": 1.32421875,
+  "interval": [
+   1.32421875,
+   1.326171875
+  ],
+  "reason": "found",
+  "pore_pressure_max": 39.24,
+  "ponded_sides": 29,
+  "trials": [
+   [
+    1.0,
+    true,
+    42,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    141,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    87,
+    ""
+   ],
+   [
+    1.375,
+    false,
+    162,
+    "SingularTangentError"
+   ],
+   [
+    1.3125,
+    true,
+    96,
+    ""
+   ],
+   [
+    1.34375,
+    false,
+    150,
+    "SingularTangentError"
+   ],
+   [
+    1.328125,
+    false,
+    168,
+    "LineSearchError"
+   ],
+   [
+    1.3203125,
+    true,
+    99,
+    ""
+   ],
+   [
+    1.32421875,
+    true,
+    103,
+    ""
+   ],
+   [
+    1.326171875,
+    false,
+    185,
+    "LineSearchError"
+   ]
+  ],
+  "workers": 16,
+  "seconds": 68.80336690001423
+ },
+ {
+  "title": "G&L ej. 5 sobre el caso 019, L/H = 0.8",
+  "h": 0.5,
+  "elements": 4500,
+  "factor": 1.322265625,
+  "interval": [
+   1.322265625,
+   1.32421875
+  ],
+  "reason": "found",
+  "pore_pressure_max": 19.62,
+  "ponded_sides": 14,
+  "trials": [
+   [
+    1.0,
+    true,
+    49,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    131,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    88,
+    ""
+   ],
+   [
+    1.375,
+    false,
+    141,
+    "LineSearchError"
+   ],
+   [
+    1.3125,
+    true,
+    97,
+    ""
+   ],
+   [
+    1.34375,
+    false,
+    158,
+    "LineSearchError"
+   ],
+   [
+    1.328125,
+    false,
+    173,
+    "LineSearchError"
+   ],
+   [
+    1.3203125,
+    true,
+    100,
+    ""
+   ],
+   [
+    1.32421875,
+    false,
+    206,
+    "LineSearchError"
+   ],
+   [
+    1.322265625,
+    true,
+    105,
+    ""
+   ]
+  ],
+  "workers": 16,
+  "seconds": 52.76715100000729
+ },
+ {
+  "title": "G&L ej. 5 sobre el caso 019, L/H = 1",
+  "h": 0.5,
+  "elements": 4500,
+  "factor": 1.390625,
+  "interval": [
+   1.390625,
+   1.392578125
+  ],
+  "reason": "found",
+  "pore_pressure_max": 0.0,
+  "ponded_sides": 0,
+  "trials": [
+   [
+    1.0,
+    true,
+    48,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    143,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    90,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    108,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    149,
+    "LineSearchError"
+   ],
+   [
+    1.40625,
+    false,
+    160,
+    "LineSearchError"
+   ],
+   [
+    1.390625,
+    true,
+    123,
+    ""
+   ],
+   [
+    1.3984375,
+    false,
+    190,
+    "SingularTangentError"
+   ],
+   [
+    1.39453125,
+    false,
+    186,
+    "LineSearchError"
+   ],
+   [
+    1.392578125,
+    false,
+    179,
+    "LineSearchError"
+   ]
+  ],
+  "workers": 16,
+  "seconds": 59.15420240000822
+ }
+]

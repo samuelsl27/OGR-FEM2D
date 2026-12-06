@@ -27,17 +27,26 @@
       "magnitud": "F_slip2d",
       "como": "el factor de OGR Slip2D en la misma geometria (Bishop simplificado y Spencer, su busqueda del caso 005), con la version que lo da",
       "criterio": "ninguno: se anota la diferencia",
-      "valores": null,
-      "version": null
+      "valores": {
+        "bishop_simplified": 1.12,
+        "spencer": 1.1191
+      },
+      "version": "OGR Slip2D 0.1.547 (bc56180, 2026-12-06), su modelo.ogr de validacion (caso 005) y su busqueda, en una copia limpia de su HEAD"
     },
     {
       "magnitud": "cociente_con_el_021",
       "como": "F_023 / F_021 (los dos con su malla), frente a 1.138 / 1.451 = 0.784 y al de OGR Slip2D",
-      "criterio": "ninguno: se anota"
+      "criterio": "ninguno: se anota",
+      "valores": {
+        "F_021": 1.40625,
+        "publicado": 0.784287,
+        "slip2d": 0.793033
+      },
+      "de_donde": "F_021, el factor critico del caso 021 con su malla (h = 1, [1.40625, 1.4082], spec 009); publicado, 1.138 / 1.451; slip2d, Bishop del caso 005 entre Bishop del 004 (1.1200 / 1.4123, 0.1.547 y 0.1.546)"
     }
   ],
   "modelo": {
-    "archivo": "modelo.ogrfem2d (por hacer, spec 010, T15)",
+    "archivo": "modelo.ogrfem2d",
     "analisis": "deformacion_plana",
     "geometria": {
       "unidad": "m",
@@ -89,13 +98,14 @@
       "tipo": "uniforme: cota h en todo el dominio, sin ventanas",
       "elemento": "T6",
       "B": 1.4142135623730951,
-      "familia": null,
-      "h": null,
+      "familia": "A",
+      "h": 1.0,
       "familias": {
         "A": "h = 4, 2 y 1 m (H/5, H/10 y H/20, H = 20 m)",
         "B": "h = 2.8 y 1.4 m, intercaladas con las de A (otra sucesion, no anidada con ella)"
       },
-      "por_que": "el mecanismo de un talud no se sabe de antemano (es lo que el SSR busca): una malla uniforme no lo favorece; las dos familias, por la memoria de barrer los bordes de la malla (una familia anidada puede converger limpia por suerte)"
+      "por_que": "el mecanismo de un talud no se sabe de antemano (es lo que el SSR busca): una malla uniforme no lo favorece; las dos familias, por la memoria de barrer los bordes de la malla (una familia anidada puede converger limpia por suerte)",
+      "estudio": "A: h = 4 (497 T6) [1.13281, 1.13477], -0.456 y -0.284 %; h = 2 (2102 T6) [1.12109, 1.12305], -1.486 y -1.314 %; h = 1 (8417 T6) [1.11914, 1.12109], -1.657 y -1.486 %. B: h = 2.8 (1053 T6) [1.12305, 1.125]; h = 1.4 (4359 T6) [1.11914, 1.12109]. Todas cumplen el 5.5 % y paran por found; F baja al refinar en las dos familias; la B de 1.4 da el mismo intervalo que la A de 1. En ninguna malla aparece agua embalsada por redondeo donde el nivel va por la cara, de (18, 15) a (30, 23): 0 lados con embalse en las cinco. 2026-12-06, 16 procesos (spec 010, comprobaciones/estudios_2026-12-06/023_estudio.*). La del caso, A con h = 1 (H/20)"
     },
     "fase": {
       "tolerancia": 1e-07,
@@ -156,9 +166,10 @@
     },
     "sensibilidad": {
       "que": "con la malla del caso, F con 50 y 200 iteraciones y con 4 y 8 particiones",
-      "criterio": "ninguno: se anota cuanto mueve F (regla 12)"
+      "criterio": "ninguno: se anota cuanto mueve F (regla 12)",
+      "resultado": "con 200 iteraciones y con 8 particiones, el mismo intervalo [1.11914, 1.12109]: no mueven F (023_sensibilidad_*)"
     }
   },
-  "notas": "Escrito antes de la primera medida (2026-12-06), con la malla a null. Spec 010, T0b.",
-  "se_correra_en": "banco (cuando tenga su malla y su runner: hasta entonces, en PENDING de la suite y fuera del banco)"
+  "notas": "Escrito antes de la primera medida (2026-12-06), con la malla a null. Spec 010, T0b. Medido el 2026-12-06 (T15): la malla, la sensibilidad, OGR Slip2D y el cociente con el 021.",
+  "se_corre_en": "banco"
 }

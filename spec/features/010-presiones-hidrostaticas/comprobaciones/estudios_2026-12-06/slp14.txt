@@ -1,0 +1,2 @@
+VER-SLP-14: talud con Ru = 0.5 (Spencer 1969; Baker 1980): h = 3.0 (1141 T6), F = 1.037109375, [1.037109375, 1.0390625] found; u máx 360.00000000000006, 0 lados con embalse; 10 pruebas, 16 procesos, 16 s
+VER-SLP-14: talud con Ru = 0.5 (Spencer 1969; Baker 1980): h = 1.5 (4609 T6), F = 1.01953125, [1.01953125, 1.021484375] found; u máx 360.0000000000001, 0 lados con embalse; 10 pruebas, 16 procesos, 117 s

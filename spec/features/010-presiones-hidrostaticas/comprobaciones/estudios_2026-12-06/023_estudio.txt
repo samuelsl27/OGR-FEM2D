@@ -1,0 +1,55 @@
+023  familia A h = 4.0 (497 T6; 50 it., 4 particiones): F = 1.1328125, [1.1328125, 1.134765625] found; errores -0.456 %, -0.284 % -> CUMPLE (5.5 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 9 s
+    F = 1: converge (61 it)
+    F = 1.5: no converge (118 it) LineSearchError
+    F = 1.25: no converge (114 it) LineSearchError
+    F = 1.125: converge (75 it)
+    F = 1.1875: no converge (134 it) LineSearchError
+    F = 1.15625: no converge (118 it) LineSearchError
+    F = 1.14062: no converge (157 it) NotConvergedError
+    F = 1.13281: converge (81 it)
+    F = 1.13672: no converge (171 it) LineSearchError
+    F = 1.13477: no converge (196 it) LineSearchError
+023  familia A h = 2.0 (2102 T6; 50 it., 4 particiones): F = 1.12109375, [1.12109375, 1.123046875] found; errores -1.486 %, -1.314 % -> CUMPLE (5.5 %); 10 pruebas (33 calculadas en 3 tandas, 16 procesos), 22 s
+    F = 1: converge (72 it)
+    F = 1.5: no converge (87 it) LineSearchError
+    F = 1.25: no converge (146 it) LineSearchError
+    F = 1.125: no converge (150 it) LineSearchError
+    F = 1.0625: converge (80 it)
+    F = 1.09375: converge (80 it)
+    F = 1.10938: converge (85 it)
+    F = 1.11719: converge (90 it)
+    F = 1.12109: converge (93 it)
+    F = 1.12305: no converge (174 it) LineSearchError
+023  familia A h = 1.0 (8417 T6; 50 it., 4 particiones): F = 1.119140625, [1.119140625, 1.12109375] found; errores -1.657 %, -1.486 % -> CUMPLE (5.5 %); 10 pruebas (33 calculadas en 3 tandas, 16 procesos), 126 s
+    F = 1: converge (86 it)
+    F = 1.5: no converge (90 it) LineSearchError
+    F = 1.25: no converge (148 it) LineSearchError
+    F = 1.125: no converge (160 it) LineSearchError
+    F = 1.0625: converge (96 it)
+    F = 1.09375: converge (101 it)
+    F = 1.10938: converge (104 it)
+    F = 1.11719: converge (108 it)
+    F = 1.12109: no converge (178 it) LineSearchError
+    F = 1.11914: converge (114 it)
+023  familia B h = 2.8 (1053 T6; 50 it., 4 particiones): F = 1.123046875, [1.123046875, 1.125] found; errores -1.314 %, -1.142 % -> CUMPLE (5.5 %); 10 pruebas (33 calculadas en 3 tandas, 16 procesos), 7 s
+    F = 1: converge (67 it)
+    F = 1.5: no converge (89 it) LineSearchError
+    F = 1.25: no converge (93 it) LineSearchError
+    F = 1.125: no converge (163 it) SingularTangentError
+    F = 1.0625: converge (73 it)
+    F = 1.09375: converge (76 it)
+    F = 1.10938: converge (76 it)
+    F = 1.11719: converge (80 it)
+    F = 1.12109: converge (83 it)
+    F = 1.12305: converge (82 it)
+023  familia B h = 1.4 (4359 T6; 50 it., 4 particiones): F = 1.119140625, [1.119140625, 1.12109375] found; errores -1.657 %, -1.486 % -> CUMPLE (5.5 %); 10 pruebas (33 calculadas en 3 tandas, 16 procesos), 61 s
+    F = 1: converge (80 it)
+    F = 1.5: no converge (86 it) LineSearchError
+    F = 1.25: no converge (151 it) LineSearchError
+    F = 1.125: no converge (142 it) LineSearchError
+    F = 1.0625: converge (86 it)
+    F = 1.09375: converge (88 it)
+    F = 1.10938: converge (90 it)
+    F = 1.11719: converge (92 it)
+    F = 1.12109: no converge (199 it) LineSearchError
+    F = 1.11914: converge (97 it)

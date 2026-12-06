@@ -1,0 +1,12 @@
+022 a familia - h = 0.4572 (9700 T6; 50 it., 8 particiones): F = 1.59375, [1.59375, 1.595703125] found; errores -0.391 %, -0.269 % -> CUMPLE (3.0 %); 11 pruebas (39 calculadas en 3 tandas, 16 procesos), 328 s
+    F = 1: converge (82 it)
+    F = 1.5: converge (150 it)
+    F = 2: no converge (206 it) LineSearchError
+    F = 1.75: no converge (272 it) LineSearchError
+    F = 1.625: no converge (278 it) LineSearchError
+    F = 1.5625: converge (150 it)
+    F = 1.59375: converge (165 it)
+    F = 1.60938: no converge (336 it) NotConvergedError
+    F = 1.60156: no converge (274 it) LineSearchError
+    F = 1.59766: no converge (312 it) LineSearchError
+    F = 1.5957: no converge (352 it) LineSearchError

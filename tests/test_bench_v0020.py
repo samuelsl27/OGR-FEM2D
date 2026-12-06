@@ -60,7 +60,9 @@ BY_MODEL = ("013-prandtl-zapata-tresca-malla-general", "014-prandtl-zapata-c-phi
 #: (016, 017) or the case's (the slopes)
 BY_SSR = ("016-prandtl-presion-tresca-ssr", "017-prandtl-presion-c-phi-ssr",
           "018-talud-arcilla-griffiths-lane-ssr", "019-talud-c-phi-griffiths-lane-ssr",
-          "020-acads-1a-ssr", "021-arai-tagyo-ej1-ssr")
+          "020-acads-1a-ssr", "021-arai-tagyo-ej1-ssr",
+          # the slopes with water, since v0.0.34 (spec 010, T14 and T15)
+          "022-talud-sumergido-ssr", "023-arai-tagyo-ej3-ssr")
 
 
 def _cheap(case):

@@ -44,7 +44,7 @@ numeración 004–019 es la de este plan; desde la 020 son specs nuevas.
 | 007 | `007-convergencia-y-colapso` | 2 | **Cerrada el 2026-11-29**, en dos partes: A, el motor y STR-05 (v0.0.16); B, el modelo, las operaciones y la interfaz (v0.0.17). La robustez con flujo no asociado, hallazgo aceptado, pasa a la 011 |
 | 008 | `008-leyes-plasticas` | 2 | Con el contrato común de ley constitutiva y el material plástico en el modelo. **Cerrada el 2026-12-05** (abierta el 2026-12-03), en tres partes (D16): A, el contrato y el Mohr-Coulomb completo (v0.0.18); B, Drucker-Prager y GHB (v0.0.19); C, el modelo, los resultados y la interfaz (v0.0.20); y lo que salió al medir los casos y al repasar los requisitos, hasta la v0.0.25. Sin el modelo de usuario como código externo (D1) y sin la conversión a GHB, que pasa a la 020 (D9) |
 | 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF. **Cerrada el 2026-12-06**: A, el motor (v0.0.26); B, el modelo, el archivo, el cálculo y el informe (v0.0.27); C, la interfaz (v0.0.28); D, los casos 016 a 021 en el banco y la memoria de los procesos (v0.0.30). La v0.0.29 fue la parte del solver de la 011 |
-| 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático y `TI-GRAV`. **Abierta el 2026-12-06** (D1–D17): A, el motor (v0.0.31); B, el modelo y el preproceso con el núcleo (v0.0.32); C, la interfaz (v0.0.33); D, los casos 022 y 023 y el cierre (v0.0.34). Sin geosintéticos, que pasan a la 016 (D14). Va antes que la robustez de la 011 |
+| 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático y `TI-GRAV`. **Hecha el 2026-12-06, en manos de la propietaria para cerrarla** (D1–D17): A, el motor (v0.0.31); B, el modelo y el preproceso con el núcleo (v0.0.32); C, la interfaz (v0.0.33); D, los casos 022 y 023 en el banco y el cierre (v0.0.34). Sin geosintéticos, que pasan a la 016 (D14). Va antes que la robustez de la 011 |
 | 011 | `011-rendimiento-bucle-global` | 2 | La parte del solver (`faer`), hecha en la v0.0.29 (su rama, fusionada el 2026-12-06). Queda la robustez con ψ < φ, con las medidas de la 009 (D7), **después de la 010** (decisión de la propietaria del 2026-12-06) |
 | 012 | `012-fases-de-construccion` | 3 | |
 | 013 | `013-revestimientos` | 3 | |
@@ -319,6 +319,18 @@ colapso).
     difieren un 7 %) y SLP-104 (ficha distinta de la fuente) no la cierran;
   - cuatro versiones, v0.0.31 a v0.0.34, todas en `main`; **después, la robustez de la 011**
     (decisión de la propietaria del 2026-12-06).
+- *Hecha el 2026-12-06 (v0.0.31 a v0.0.34), en manos de la propietaria para cerrarla*:
+  - los dos casos cumplen en el banco: **022** a −0.39 % de Spencer 1.60, con las dos alturas de agua
+    dando el mismo intervalo en todas las mallas; **023** a −1.66 % de Bishop 1.138, con OGR Slip2D a
+    −0.08 %;
+  - las mallas son la más fina de A (H/20); el dominio hondo del 022 y los ajustes del cálculo no
+    mueven F;
+  - sin criterio: la curva F–L/H de G&L ej. 5, con el mínimo entre L/H = 0.6 y 0.8, y L/H = 1 igual
+    al caso 019 prueba a prueba; SLP-14 con Slip2D al lado;
+  - se encontraron, al revisar, dos fichas que no sirven tal cual (SLP-104, distinta de la fuente;
+    SLP-07, sin los valores de la rejilla), y el estado inicial que dejaba el esqueleto en tracción,
+    que se resolvió con las tensiones iniciales efectivas (decisión de la propietaria);
+  - **la siguiente es la robustez de la 011**.
 
 ### Spec 011 — Rendimiento del bucle global (P4)
 - Ensamblaje y factorización: SuperLU frente a `faer` con A/B en el mismo proceso (método de la

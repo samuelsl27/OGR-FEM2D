@@ -6,9 +6,10 @@
 | Fuente científica | Duncan, J. M., Wright, S. G. y Brandon, T. L. (2014), *Soil Strength and Slope Stability*, 2.ª ed., Wiley: fig. 6.28 y tabla 6.4, págs. 109–110 (en la 1.ª ed., de 2005, la fig. 6.27, que cita la ficha) |
 | Tipo de referencia | **publicada** (equilibrio límite: Spencer) |
 | Tipo de análisis | deformación plana; Mohr-Coulomb asociado; tensiones efectivas con presión hidrostática y agua embalsada; el peso desde cero en una fase; SSR en esa fase |
-| Modelo | `modelo_a.ogrfem2d` y `modelo_b.ogrfem2d` (por hacer, spec 010, T14) |
+| Modelo | `modelo_a.ogrfem2d` y `modelo_b.ogrfem2d` (spec 010, T14) |
 
-> **Estado (2026-12-06): escrito antes de medir, con la malla a `null`; en `PENDING`.** Spec 010, T0b.
+> **Estado (2026-12-06): medido y en el banco** (spec 010, T14). Se escribió antes de medir, con la
+> malla a `null` (T0b); lo medido, abajo y en `esperado.json`.
 
 ## Por qué este caso
 
@@ -79,6 +80,21 @@ si cumple. El criterio y la sensibilidad (iteraciones y particiones), los del ca
 **El dominio**: con la malla del caso, el cimiento de 30 ft en lugar de 15. Si F cambia más de un
 0.5 %, el caso pasa al cimiento hondo y se anota.
 
-## Dónde se correrá
+## Dónde se corre
 
-En el banco, cuando tenga su malla.
+En el banco (`validacion/banco.py`, `run_ssr_case`), con su malla.
+
+## Lo medido (2026-12-06)
+
+- **La malla**: las dos variantes dan **el mismo intervalo en cada malla**, que es la identidad 3.
+  F baja al refinar en las dos familias, y todas cumplen el 3 % y paran por `found`. La del caso,
+  A con h = 0.4572 m (9700 T6), da [1.59375, 1.5957], con errores de −0.39 % y −0.27 %. La B de
+  0.64008 m se separa de ella un 0.25 %.
+- **El dominio**: con el cimiento de 30 ft, el mismo intervalo. Se queda el de la ficha.
+- **La sensibilidad**: con 200 iteraciones y con 8 particiones, el mismo intervalo.
+- **OGR Slip2D** 0.1.547, en el mismo modelo y con búsqueda circular: Spencer da 1.5989 (a) y
+  1.5970 (b); Bishop, 1.6022 en las dos. Spencer cambia un 0.12 % entre las variantes en el mismo
+  círculo. Se anota, sin criterio.
+- Por qué las dos variantes coinciden bit a bit en el intervalo: con p lineal y el T6, la fuerza
+  de la presión y la del embalse se integran exactas, y el problema en efectivas es el mismo
+  salvo redondeo. Así lo dicen Griffiths y Lane (pág. 399) y la tabla 6.4 del libro.

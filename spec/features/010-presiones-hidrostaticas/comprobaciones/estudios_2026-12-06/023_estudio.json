@@ -1,0 +1,452 @@
+[
+ {
+  "case": "023-arai-tagyo-ej3-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 4.0,
+  "deeper": 0.0,
+  "iterations": 50,
+  "cuts": 4,
+  "elements": 497,
+  "expected": 1.138,
+  "tolerance": 0.055,
+  "factor": 1.1328125,
+  "interval": [
+   1.1328125,
+   1.134765625
+  ],
+  "reason": "found",
+  "errors": [
+   -0.004558435852372478,
+   -0.0028421572934972383
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    61,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    118,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    114,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    true,
+    75,
+    ""
+   ],
+   [
+    1.1875,
+    false,
+    134,
+    "LineSearchError"
+   ],
+   [
+    1.15625,
+    false,
+    118,
+    "LineSearchError"
+   ],
+   [
+    1.140625,
+    false,
+    157,
+    "NotConvergedError"
+   ],
+   [
+    1.1328125,
+    true,
+    81,
+    ""
+   ],
+   [
+    1.13671875,
+    false,
+    171,
+    "LineSearchError"
+   ],
+   [
+    1.134765625,
+    false,
+    196,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 8.613314499991247,
+  "mesh_seconds": 0.14706560000195168
+ },
+ {
+  "case": "023-arai-tagyo-ej3-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 2.0,
+  "deeper": 0.0,
+  "iterations": 50,
+  "cuts": 4,
+  "elements": 2102,
+  "expected": 1.138,
+  "tolerance": 0.055,
+  "factor": 1.12109375,
+  "interval": [
+   1.12109375,
+   1.123046875
+  ],
+  "reason": "found",
+  "errors": [
+   -0.014856107205623803,
+   -0.013139828646748564
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    72,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    87,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    146,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    150,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    true,
+    80,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    80,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    85,
+    ""
+   ],
+   [
+    1.1171875,
+    true,
+    90,
+    ""
+   ],
+   [
+    1.12109375,
+    true,
+    93,
+    ""
+   ],
+   [
+    1.123046875,
+    false,
+    174,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 33,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 22.091448899998795,
+  "mesh_seconds": 0.9927725000015926
+ },
+ {
+  "case": "023-arai-tagyo-ej3-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 1.0,
+  "deeper": 0.0,
+  "iterations": 50,
+  "cuts": 4,
+  "elements": 8417,
+  "expected": 1.138,
+  "tolerance": 0.055,
+  "factor": 1.119140625,
+  "interval": [
+   1.119140625,
+   1.12109375
+  ],
+  "reason": "found",
+  "errors": [
+   -0.016572385764499042,
+   -0.014856107205623803
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    86,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    90,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    148,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    160,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    true,
+    96,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    101,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    104,
+    ""
+   ],
+   [
+    1.1171875,
+    true,
+    108,
+    ""
+   ],
+   [
+    1.12109375,
+    false,
+    178,
+    "LineSearchError"
+   ],
+   [
+    1.119140625,
+    true,
+    114,
+    ""
+   ]
+  ],
+  "computed": 33,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 126.23390069999732,
+  "mesh_seconds": 3.5976801999786403
+ },
+ {
+  "case": "023-arai-tagyo-ej3-ssr",
+  "variant": null,
+  "family": "B",
+  "h": 2.8,
+  "deeper": 0.0,
+  "iterations": 50,
+  "cuts": 4,
+  "elements": 1053,
+  "expected": 1.138,
+  "tolerance": 0.055,
+  "factor": 1.123046875,
+  "interval": [
+   1.123046875,
+   1.125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.013139828646748564,
+   -0.011423550087873324
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    67,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    89,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    93,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    163,
+    "SingularTangentError"
+   ],
+   [
+    1.0625,
+    true,
+    73,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    76,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    76,
+    ""
+   ],
+   [
+    1.1171875,
+    true,
+    80,
+    ""
+   ],
+   [
+    1.12109375,
+    true,
+    83,
+    ""
+   ],
+   [
+    1.123046875,
+    true,
+    82,
+    ""
+   ]
+  ],
+  "computed": 33,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 7.1057613999873865,
+  "mesh_seconds": 0.52578560000984
+ },
+ {
+  "case": "023-arai-tagyo-ej3-ssr",
+  "variant": null,
+  "family": "B",
+  "h": 1.4,
+  "deeper": 0.0,
+  "iterations": 50,
+  "cuts": 4,
+  "elements": 4359,
+  "expected": 1.138,
+  "tolerance": 0.055,
+  "factor": 1.119140625,
+  "interval": [
+   1.119140625,
+   1.12109375
+  ],
+  "reason": "found",
+  "errors": [
+   -0.016572385764499042,
+   -0.014856107205623803
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    80,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    86,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    151,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    142,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    true,
+    86,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    88,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    90,
+    ""
+   ],
+   [
+    1.1171875,
+    true,
+    92,
+    ""
+   ],
+   [
+    1.12109375,
+    false,
+    199,
+    "LineSearchError"
+   ],
+   [
+    1.119140625,
+    true,
+    97,
+    ""
+   ]
+  ],
+  "computed": 33,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 61.217346599994926,
+  "mesh_seconds": 2.412932000006549
+ }
+]

@@ -1,0 +1,156 @@
+[
+ {
+  "title": "VER-SLP-14: talud con Ru = 0.5 (Spencer 1969; Baker 1980)",
+  "h": 3.0,
+  "elements": 1141,
+  "factor": 1.037109375,
+  "interval": [
+   1.037109375,
+   1.0390625
+  ],
+  "reason": "found",
+  "pore_pressure_max": 360.00000000000006,
+  "ponded_sides": 0,
+  "trials": [
+   [
+    1.0,
+    true,
+    139,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    82,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    150,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    163,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    false,
+    207,
+    "LineSearchError"
+   ],
+   [
+    1.03125,
+    true,
+    142,
+    ""
+   ],
+   [
+    1.046875,
+    false,
+    205,
+    "LineSearchError"
+   ],
+   [
+    1.0390625,
+    false,
+    232,
+    "LineSearchError"
+   ],
+   [
+    1.03515625,
+    true,
+    141,
+    ""
+   ],
+   [
+    1.037109375,
+    true,
+    150,
+    ""
+   ]
+  ],
+  "workers": 16,
+  "seconds": 16.258430399990175
+ },
+ {
+  "title": "VER-SLP-14: talud con Ru = 0.5 (Spencer 1969; Baker 1980)",
+  "h": 1.5,
+  "elements": 4609,
+  "factor": 1.01953125,
+  "interval": [
+   1.01953125,
+   1.021484375
+  ],
+  "reason": "found",
+  "pore_pressure_max": 360.0000000000001,
+  "ponded_sides": 0,
+  "trials": [
+   [
+    1.0,
+    true,
+    160,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    92,
+    "SingularTangentError"
+   ],
+   [
+    1.25,
+    false,
+    161,
+    "SingularTangentError"
+   ],
+   [
+    1.125,
+    false,
+    206,
+    "SingularTangentError"
+   ],
+   [
+    1.0625,
+    false,
+    203,
+    "LineSearchError"
+   ],
+   [
+    1.03125,
+    false,
+    239,
+    "LineSearchError"
+   ],
+   [
+    1.015625,
+    true,
+    170,
+    ""
+   ],
+   [
+    1.0234375,
+    false,
+    246,
+    "SingularTangentError"
+   ],
+   [
+    1.01953125,
+    true,
+    174,
+    ""
+   ],
+   [
+    1.021484375,
+    false,
+    277,
+    "LineSearchError"
+   ]
+  ],
+  "workers": 16,
+  "seconds": 116.57745390001219
+ }
+]

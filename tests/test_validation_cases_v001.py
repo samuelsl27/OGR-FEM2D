@@ -61,13 +61,9 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: measuring: their meshes are fixed by their studies, in part D (T20 to T22);
 #: all of them since v0.0.30 (tests/test_cases_016_017_v0030.py and
 #: tests/test_cases_018_021_v0030.py). The two of the pore pressures (spec
-#: 010, T0b) were written before measuring too: their meshes come from their
-#: studies in part D (T14 and T15).
-_WATER = "spec 010: written before measuring (T0b); the mesh, by its study in part D"
-PENDING: dict[str, str] = {
-    "022-talud-sumergido-ssr": _WATER,
-    "023-arai-tagyo-ej3-ssr": _WATER,
-}
+#: 010, T0b) were written before measuring too, and have their meshes since
+#: their studies of v0.0.34 (tests/test_cases_022_023_v0034.py).
+PENDING: dict[str, str] = {}
 
 
 def _cases():

@@ -1,5 +1,8 @@
 # Spec 010 — Presiones intersticiales hidrostáticas
 
+> **Hecha el 2026-12-06 (v0.0.31 a v0.0.34), en manos de la propietaria para cerrarla.** Lo medido,
+> en `tasks.md` (T14 a T17) y en `docs/changelog/CHANGELOG_v0.0.34.md`.
+>
 > **Revisada el 2026-12-06 y aprobada por la propietaria el mismo día, con D1–D17** (sección
 > «Revisión del 2026-12-06», más abajo), y con ella la petición a OGR-Core de D2
 > (`pedido_ogr_core_agua.md`). Decidido también ese día: **la 010 va antes que la robustez de la 011

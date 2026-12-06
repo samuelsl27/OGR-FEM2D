@@ -1,0 +1,92 @@
+[
+ {
+  "case": "023-arai-tagyo-ej3-ssr",
+  "variant": null,
+  "family": null,
+  "h": 1.0,
+  "deeper": 0.0,
+  "iterations": 50,
+  "cuts": 8,
+  "elements": 8417,
+  "expected": 1.138,
+  "tolerance": 0.055,
+  "factor": 1.119140625,
+  "interval": [
+   1.119140625,
+   1.12109375
+  ],
+  "reason": "found",
+  "errors": [
+   -0.016572385764499042,
+   -0.014856107205623803
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    86,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    124,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    206,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    189,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    true,
+    96,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    101,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    104,
+    ""
+   ],
+   [
+    1.1171875,
+    true,
+    108,
+    ""
+   ],
+   [
+    1.12109375,
+    false,
+    233,
+    "LineSearchError"
+   ],
+   [
+    1.119140625,
+    true,
+    114,
+    ""
+   ]
+  ],
+  "computed": 33,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 117.97287759999745,
+  "mesh_seconds": 1.955517599999439
+ }
+]

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import _kirsch_mesh as km
@@ -296,6 +297,8 @@ def footing_pressure(m: md.Model, outcome, nodes=None) -> float:
 SSR_FOOTINGS = ("016-prandtl-presion-tresca-ssr", "017-prandtl-presion-c-phi-ssr")
 SLOPES = ("018-talud-arcilla-griffiths-lane-ssr", "019-talud-c-phi-griffiths-lane-ssr",
           "020-acads-1a-ssr", "021-arai-tagyo-ej1-ssr")
+#: the slopes with water (spec 010, D15): 022 in two variants (its "variantes"), 023 one
+WET_SLOPES = ("022-talud-sumergido-ssr", "023-arai-tagyo-ej3-ssr")
 _SSR_TITLES = {
     SSR_FOOTINGS[0]: "Caso 016: presión de Prandtl en Tresca, por reducción de resistencia",
     SSR_FOOTINGS[1]: "Caso 017: presión de Prandtl con c y phi, por reducción de resistencia",
@@ -303,6 +306,10 @@ _SSR_TITLES = {
     SLOPES[1]: "Caso 019: talud c-phi de Griffiths y Lane (ej. 1), por reducción de resistencia",
     SLOPES[2]: "Caso 020: ACADS 1(a), por reducción de resistencia",
     SLOPES[3]: "Caso 021: Arai y Tagyo (1985), ej. 1, por reducción de resistencia",
+    WET_SLOPES[0]: "Caso 022: talud sumergido de Duncan, Wright y Brandon, por reducción de "
+                   "resistencia",
+    WET_SLOPES[1]: "Caso 023: Arai y Tagyo (1985), ej. 3, con nivel freático, por reducción de "
+                   "resistencia",
 }
 #: the growth of the bounds beyond the first window, by family (the esperado.json, "familias")
 FAMILY_GROWTH = {"A": 2.0, "B": 1.5}
@@ -384,6 +391,54 @@ def model_ssr_footing(name: str, variant: str, h: float | None = None,
         mesh_settings=ssr_footing_mesh_settings(b, h, family, c["malla"]["nudos_contorno"]))
 
 
+def model_wet_slope(name: str, variant: str | None = None, h: float | None = None,
+                    deeper: float = 0.0) -> md.Model:
+    """Case 022 (variant "a" or "b") or 023 as a model, not meshed: the
+    slope of ``model_slope`` with its water (spec 010): one water table, all
+    the width of the model (022: horizontal at the level of the variant;
+    023: the polyline of the case), taken by the one material with Hu = 1 in
+    the stage; gamma_w the case's (rule 12: 022 takes the book's, not the
+    program's). The ponded water and the pore pressure come with the stage
+    from the preprocess. ``deeper``: metres added under the foundation (the
+    study of the domain of 022), the base lowered by that much."""
+    case_ = case(name)
+    c = case_["modelo"]
+    water = c["agua"]
+    m = model_slope(name, h)
+    if deeper:
+        pts = m.boundaries[0].vertices
+        base = min(y for _x, y in pts)
+        low = tuple((x, y - deeper if y == base else y) for x, y in pts)
+        m = replace(m, boundaries=(replace(m.boundaries[0], vertices=low),),
+                    conditions=tuple(replace(k, span=replace(k.span, start=_lowered(
+                        k.span.start, base, deeper), end=_lowered(k.span.end, base, deeper)))
+                                     for k in m.conditions),
+                    assignments=tuple(replace(a, point=(a.point[0], a.point[1] - deeper))
+                                      for a in m.assignments))
+    xs = [x for x, _y in m.boundaries[0].vertices]
+    if variant is not None:
+        level = next(v["nivel"] for v in case_["variantes"] if v["id"] == variant)
+        table = ((min(xs), level), (max(xs), level))
+    else:
+        table = tuple((float(x), float(y)) for x, y in water["nivel"])
+    m = replace(m, summary=replace(m.summary, title=m.summary.title + (
+        f", variante {variant}" if variant else ""), date="2026-12-06"),
+                water_surfaces=(md.WaterSurface("w1", md.WATER_TABLE, table, "Nivel freático"),),
+                water=md.WaterSettings(gamma_w=water["gamma_w"]))
+    mat = m.materials[0]
+    m = replace(m, materials=(replace(mat, pore_pressure=md.WATER_TABLE,
+                                      water_surfaces=("w1",) * len(m.stages), hu=water["hu"],
+                                      use_sat_unit_weight=c["material"]["usa_gamma_sat"]),))
+    said = md.problems(m)
+    if said:
+        raise md.ModelError(said)
+    return m
+
+
+def _lowered(p, base: float, deeper: float):
+    return (p[0], p[1] - deeper) if p[1] == base else p
+
+
 def ssr_path(name: str, variant: str | None = None) -> Path:
     """The file of a case of the strength reduction: that of its variant
     (016 and 017, one per pressure: its "archivo"), or the case's."""
@@ -396,24 +451,33 @@ def ssr_path(name: str, variant: str | None = None) -> Path:
 def ssr_model(name: str, variant: str | None = None) -> md.Model:
     """The model of a case of the strength reduction with the mesh its
     study fixed, meshed: what its file holds."""
-    m = model_ssr_footing(name, variant) if name in SSR_FOOTINGS else model_slope(name)
+    m = (model_ssr_footing(name, variant) if name in SSR_FOOTINGS else
+         model_wet_slope(name, variant) if name in WET_SLOPES else model_slope(name))
     return translate.mesh(m)
 
 
 def model_slope(name: str, h: float | None = None) -> md.Model:
-    """Case 018, 019, 020 or 021 as a model, not meshed: its contour, its
-    material with its unit weight loaded from zero in the stage (body
-    force, no initial stress: spec 009, D13), the vertical sides held in x,
-    the base (the lowest side) fixed by the default of the external
-    boundary, the rest free; the settings of the solution of the case
-    (the program's) and its strength reduction on its one stage; a uniform
+    """Case 018, 019, 020 or 021 as a model, not meshed (``slope``, with
+    the case's contour, material, solution, search and title); a uniform
     mesh of bound ``h`` (None: the case's)."""
     c = case(name)["modelo"]
-    mat = c["material"]
     h = c["malla"]["h"] if h is None else h
     if h is None:
         raise ValueError(f"{name}: its mesh is not fixed yet")
-    pts = tuple((float(x), float(y)) for x, y in c["geometria"]["contorno"])
+    return slope(c["geometria"]["contorno"], c["material"], h, c["fase"], c["ssr"],
+                 _SSR_TITLES[name], f"validacion/casos/{name}")
+
+
+def slope(contour, mat: dict, h: float, stage: dict, ssr: dict, title: str,
+          where: str = "") -> md.Model:
+    """A slope as the cases build it, not meshed: its contour, its material
+    (a dict of the cases' «material»: E, nu, c, phi, psi, gamma, ssr) with
+    its unit weight loaded from zero in the stage (body force, no initial
+    stress: spec 009, D13), the vertical sides held in x, the base (the
+    lowest side) fixed by the default of the external boundary, the rest
+    free; the settings of the solution (the cases' «fase») and the strength
+    reduction (their «ssr») on its one stage; a uniform mesh of bound h."""
+    pts = tuple((float(x), float(y)) for x, y in contour)
     ext = B("ext", md.EXTERNAL, pts, True, name="Exterior")
     base = min(y for _x, y in pts)
     conditions = []
@@ -426,7 +490,7 @@ def model_slope(name: str, h: float | None = None) -> md.Model:
     xs = [x for x, _y in pts]
     inside = (0.5 * (min(xs) + max(xs)), base + 0.5)
     return md.Model(
-        summary=md.Summary(_SSR_TITLES[name], "", "2026-12-05", f"validacion/casos/{name}"),
+        summary=md.Summary(title, "", "2026-12-05", where),
         units="metric_kpa",
         boundaries=(ext,),
         materials=(md.Material("soil", "Terreno", mat["E"], mat["nu"], unit_weight=mat["gamma"],
@@ -436,6 +500,6 @@ def model_slope(name: str, h: float | None = None) -> md.Model:
         stages=(md.Stage("1", "Peso propio"),),
         assignments=(md.Assignment(inside, "soil", (False,)),),
         conditions=tuple(conditions),
-        solver=_solver(c["fase"]),
-        ssr=_ssr_settings(c),
+        solver=_solver(stage),
+        ssr=_ssr_settings({"ssr": ssr}),
         mesh_settings=g.MeshSettings(kind=g.UNIFORM, size=h))

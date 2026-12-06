@@ -233,7 +233,7 @@ def run_model_footing(case: dict, model=None, stages=None, say=print) -> list[Ch
     return plateau_checks(case, {"nombre": "modelo", "comparaciones": case["comparaciones"]}, *curve)
 
 
-# ------------------------------------------------ the strength reduction (016 to 021)
+# ------------------------------------------------ the strength reduction (016 to 023)
 
 def ssr_reduction(m, say=None):
     """The strength reduction of a case's model (spec 009): translated to
@@ -303,13 +303,14 @@ def identity_checks(case: dict, factors: dict[str, float]) -> list[Check]:
 
 
 def run_ssr_case(case: dict, models=None, say=print) -> list[Check]:
-    """A case of the strength reduction (016 to 021) through its files (one
+    """A case of the strength reduction (016 to 023) through its files (one
     per variant, or the case's): each search with its comparisons, and the
-    identity between the variants when the case asks for it. ``models``
+    identities between the variants when the case asks for them (016: F q;
+    022: the same interval). ``models``
     (for a test): the model of each variant (key None: the case's) in place
     of its file."""
     variants = case.get("variantes") or [None]
-    checks, factors = [], {}
+    checks, factors, intervals = [], {}, {}
     for variant in variants:
         key = None if variant is None else variant["id"]
         if models is not None:
@@ -325,21 +326,50 @@ def run_ssr_case(case: dict, models=None, say=print) -> list[Check]:
             f"{red.workers} procesos de {red.asked})")
         checks += ssr_checks(case, variant, res)
         factors[key] = res.factor
-        for line in noted(case, res):
+        intervals[key] = tuple(res.interval)
+        for line in noted(case, res, key):
             say(line)
     checks += identity_checks(case, factors)
+    checks += variant_identity_checks(case, intervals)
     return checks
 
 
-def noted(case: dict, result) -> list[str]:
-    """What a case compares without a criterion (020 and 021: the factor
-    of OGR Slip2D on the same geometry, «F_slip2d»): the difference of the
-    critical factor from each value noted, said and not judged."""
+def variant_identity_checks(case: dict, intervals: dict) -> list[Check]:
+    """The identity of the variants of case 022 (its comparison
+    «identidad_variantes»; spec 010, D16, identity 3): the height of the
+    water over the slope does not change the effective stresses, so every
+    variant gives the same final interval of the search."""
+    if _comparison(case, "identidad_variantes") is None:
+        return []
+    found = {k: v for k, v in intervals.items() if None not in v}
+    same = len(found) == len(case["variantes"]) and len(set(found.values())) == 1
+    return [Check("identidad_variantes", math.nan, math.nan, same,
+                  "; ".join(f"{k}: [{v[0]}, {v[1]}]" for k, v in intervals.items())
+                  + (": el mismo intervalo" if same else ": difieren (regla 6)"))]
+
+
+def noted(case: dict, result, variant: str | None = None) -> list[str]:
+    """What a case compares without a criterion, said and not judged: the
+    factor of OGR Slip2D on the same model («F_slip2d»: 020 to 023; in
+    022 one set of values per variant), the difference of the critical
+    factor from each; and in 023 its quotient with the factor of its dry
+    twin, 021 («cociente_con_el_021»), beside that of the publication and
+    that of OGR Slip2D."""
     out = []
     for c in case["comparaciones"]:
         values = c.get("valores")
-        if c["magnitud"] != "F_slip2d" or not values or result.factor is None:
+        if result.factor is None or not values:
             continue
+        if c["magnitud"] == "cociente_con_el_021":
+            q = result.factor / values["F_021"]
+            out.append(f"    sin criterio: F / F_021 = {q:.4f} (F_021 = {values['F_021']:g}, su "
+                       f"malla); publicado {values['publicado']:.4f}, OGR Slip2D "
+                       f"{values['slip2d']:.4f}")
+            continue
+        if c["magnitud"] != "F_slip2d":
+            continue
+        if variant is not None and isinstance(values.get(variant), dict):
+            values = values[variant]
         for method, value in values.items():
             out.append(f"    sin criterio: F frente a {c['magnitud']} {method} = {value:g} "
                        f"({c.get('version', '')}): {100 * (result.factor / value - 1.0):+.2f} %")
@@ -360,6 +390,8 @@ RUNNERS = {
     "019-talud-c-phi-griffiths-lane-ssr": run_ssr_case,
     "020-acads-1a-ssr": run_ssr_case,
     "021-arai-tagyo-ej1-ssr": run_ssr_case,
+    "022-talud-sumergido-ssr": run_ssr_case,
+    "023-arai-tagyo-ej3-ssr": run_ssr_case,
 }
 
 
