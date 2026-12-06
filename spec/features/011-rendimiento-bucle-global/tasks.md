@@ -41,9 +41,13 @@
   *Hecho (2026-12-05, rama `dev/011-solver`)*: las mismas respuestas y factores; un hilo (los hilos no
   cambian bits, pero van más lentos); un NaN de `faer` ante una matriz singular, tratado como tangente
   singular.
-- [ ] B3. **La medida y la decisión** (D4). La A/B con el umbral fijado; lo medido, en el
+- [x] B3. **La medida y la decisión** (D4). La A/B con el umbral fijado; lo medido, en el
   changelog y en ADR-0001. **La decide la propietaria con la medida delante**, y fusiona la rama si
   se adopta.
+
+  *Hecho (2026-12-06)*: la propietaria eligió subir y fusionar si la CI pasaba. La primera CI dio
+  un fallo en macOS, una carrera del test de la parada del SSR (arreglada, `CHANGELOG_v0.0.29.md`);
+  la segunda, todo en verde. Fusionada en `main` y borrada la rama.
 
 ## La vuelta
 

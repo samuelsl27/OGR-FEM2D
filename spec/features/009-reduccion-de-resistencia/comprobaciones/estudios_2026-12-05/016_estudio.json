@@ -1,0 +1,872 @@
+[
+ {
+  "case": "016-prandtl-presion-tresca-ssr",
+  "variant": "a",
+  "family": "A",
+  "h": 0.5,
+  "elements": 811,
+  "expected": 1.0,
+  "tolerance": 0.02,
+  "factor": 1.005859375,
+  "interval": [
+   1.005859375,
+   1.0078125
+  ],
+  "reason": "found",
+  "errors": [
+   0.005859375,
+   0.0078125
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    94,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    205,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    241,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    240,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    false,
+    290,
+    "NotConvergedError"
+   ],
+   [
+    1.03125,
+    false,
+    227,
+    "LineSearchError"
+   ],
+   [
+    1.015625,
+    false,
+    233,
+    "LineSearchError"
+   ],
+   [
+    1.0078125,
+    false,
+    280,
+    "LineSearchError"
+   ],
+   [
+    1.00390625,
+    true,
+    96,
+    ""
+   ],
+   [
+    1.005859375,
+    true,
+    96,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 8.01016459998209,
+  "mesh_seconds": 0.11380379999172874
+ },
+ {
+  "case": "016-prandtl-presion-tresca-ssr",
+  "variant": "b",
+  "family": "A",
+  "h": 0.5,
+  "elements": 811,
+  "expected": 0.8,
+  "tolerance": 0.02,
+  "factor": 0.8046875,
+  "interval": [
+   0.8046875,
+   0.806640625
+  ],
+  "reason": "found",
+  "errors": [
+   0.005859375,
+   0.00830078125
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    false,
+    243,
+    "LineSearchError"
+   ],
+   [
+    0.5,
+    true,
+    35,
+    ""
+   ],
+   [
+    0.75,
+    true,
+    78,
+    ""
+   ],
+   [
+    0.875,
+    false,
+    220,
+    "LineSearchError"
+   ],
+   [
+    0.8125,
+    false,
+    241,
+    "LineSearchError"
+   ],
+   [
+    0.78125,
+    true,
+    81,
+    ""
+   ],
+   [
+    0.796875,
+    true,
+    87,
+    ""
+   ],
+   [
+    0.8046875,
+    true,
+    96,
+    ""
+   ],
+   [
+    0.80859375,
+    false,
+    244,
+    "LineSearchError"
+   ],
+   [
+    0.806640625,
+    false,
+    290,
+    "NotConvergedError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 9.622111999982735,
+  "mesh_seconds": 0.11030959998606704
+ },
+ {
+  "case": "016-prandtl-presion-tresca-ssr",
+  "variant": "a",
+  "family": "A",
+  "h": 0.25,
+  "elements": 2940,
+  "expected": 1.0,
+  "tolerance": 0.02,
+  "factor": 1.001953125,
+  "interval": [
+   1.001953125,
+   1.00390625
+  ],
+  "reason": "found",
+  "errors": [
+   0.001953125,
+   0.00390625
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    93,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    273,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    205,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    244,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    false,
+    225,
+    "LineSearchError"
+   ],
+   [
+    1.03125,
+    false,
+    260,
+    "LineSearchError"
+   ],
+   [
+    1.015625,
+    false,
+    242,
+    "LineSearchError"
+   ],
+   [
+    1.0078125,
+    false,
+    272,
+    "LineSearchError"
+   ],
+   [
+    1.00390625,
+    false,
+    306,
+    "LineSearchError"
+   ],
+   [
+    1.001953125,
+    true,
+    95,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 47.17997850000393,
+  "mesh_seconds": 0.3831240000145044
+ },
+ {
+  "case": "016-prandtl-presion-tresca-ssr",
+  "variant": "b",
+  "family": "A",
+  "h": 0.25,
+  "elements": 2940,
+  "expected": 0.8,
+  "tolerance": 0.02,
+  "factor": 0.80078125,
+  "interval": [
+   0.80078125,
+   0.802734375
+  ],
+  "reason": "found",
+  "errors": [
+   0.0009765625,
+   0.00341796875
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    false,
+    218,
+    "LineSearchError"
+   ],
+   [
+    0.5,
+    true,
+    36,
+    ""
+   ],
+   [
+    0.75,
+    true,
+    79,
+    ""
+   ],
+   [
+    0.875,
+    false,
+    260,
+    "LineSearchError"
+   ],
+   [
+    0.8125,
+    false,
+    250,
+    "LineSearchError"
+   ],
+   [
+    0.78125,
+    true,
+    88,
+    ""
+   ],
+   [
+    0.796875,
+    true,
+    96,
+    ""
+   ],
+   [
+    0.8046875,
+    false,
+    259,
+    "LineSearchError"
+   ],
+   [
+    0.80078125,
+    true,
+    94,
+    ""
+   ],
+   [
+    0.802734375,
+    false,
+    291,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 44.96292300001369,
+  "mesh_seconds": 0.40281680002226494
+ },
+ {
+  "case": "016-prandtl-presion-tresca-ssr",
+  "variant": "a",
+  "family": "A",
+  "h": 0.125,
+  "elements": 11488,
+  "expected": 1.0,
+  "tolerance": 0.02,
+  "factor": 1.0,
+  "interval": [
+   1.0,
+   1.001953125
+  ],
+  "reason": "found",
+  "errors": [
+   0.0,
+   0.001953125
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    158,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    264,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    256,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    300,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    false,
+    321,
+    "LineSearchError"
+   ],
+   [
+    1.03125,
+    false,
+    331,
+    "LineSearchError"
+   ],
+   [
+    1.015625,
+    false,
+    348,
+    "NotConvergedError"
+   ],
+   [
+    1.0078125,
+    false,
+    355,
+    "NotConvergedError"
+   ],
+   [
+    1.00390625,
+    false,
+    348,
+    "LineSearchError"
+   ],
+   [
+    1.001953125,
+    false,
+    374,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 332.04347390000476,
+  "mesh_seconds": 1.61585400000331
+ },
+ {
+  "case": "016-prandtl-presion-tresca-ssr",
+  "variant": "b",
+  "family": "A",
+  "h": 0.125,
+  "elements": 11488,
+  "expected": 0.8,
+  "tolerance": 0.02,
+  "factor": 0.80078125,
+  "interval": [
+   0.80078125,
+   0.802734375
+  ],
+  "reason": "found",
+  "errors": [
+   0.0009765625,
+   0.00341796875
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    false,
+    253,
+    "LineSearchError"
+   ],
+   [
+    0.5,
+    true,
+    41,
+    ""
+   ],
+   [
+    0.75,
+    true,
+    144,
+    ""
+   ],
+   [
+    0.875,
+    false,
+    324,
+    "LineSearchError"
+   ],
+   [
+    0.8125,
+    false,
+    345,
+    "NotConvergedError"
+   ],
+   [
+    0.78125,
+    true,
+    150,
+    ""
+   ],
+   [
+    0.796875,
+    true,
+    155,
+    ""
+   ],
+   [
+    0.8046875,
+    false,
+    325,
+    "NotConvergedError"
+   ],
+   [
+    0.80078125,
+    true,
+    192,
+    ""
+   ],
+   [
+    0.802734375,
+    false,
+    362,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 300.99122600001283,
+  "mesh_seconds": 1.5639813000161666
+ },
+ {
+  "case": "016-prandtl-presion-tresca-ssr",
+  "variant": "a",
+  "family": "B",
+  "h": 0.5,
+  "elements": 2323,
+  "expected": 1.0,
+  "tolerance": 0.02,
+  "factor": 1.005859375,
+  "interval": [
+   1.005859375,
+   1.0078125
+  ],
+  "reason": "found",
+  "errors": [
+   0.005859375,
+   0.0078125
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    93,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    211,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    226,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    250,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    false,
+    229,
+    "LineSearchError"
+   ],
+   [
+    1.03125,
+    false,
+    222,
+    "LineSearchError"
+   ],
+   [
+    1.015625,
+    false,
+    204,
+    "LineSearchError"
+   ],
+   [
+    1.0078125,
+    false,
+    284,
+    "LineSearchError"
+   ],
+   [
+    1.00390625,
+    true,
+    89,
+    ""
+   ],
+   [
+    1.005859375,
+    true,
+    97,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 30.117125699995086,
+  "mesh_seconds": 0.3337261000124272
+ },
+ {
+  "case": "016-prandtl-presion-tresca-ssr",
+  "variant": "b",
+  "family": "B",
+  "h": 0.5,
+  "elements": 2323,
+  "expected": 0.8,
+  "tolerance": 0.02,
+  "factor": 0.8046875,
+  "interval": [
+   0.8046875,
+   0.806640625
+  ],
+  "reason": "found",
+  "errors": [
+   0.005859375,
+   0.00830078125
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    false,
+    223,
+    "LineSearchError"
+   ],
+   [
+    0.5,
+    true,
+    34,
+    ""
+   ],
+   [
+    0.75,
+    true,
+    76,
+    ""
+   ],
+   [
+    0.875,
+    false,
+    238,
+    "LineSearchError"
+   ],
+   [
+    0.8125,
+    false,
+    204,
+    "LineSearchError"
+   ],
+   [
+    0.78125,
+    true,
+    82,
+    ""
+   ],
+   [
+    0.796875,
+    true,
+    86,
+    ""
+   ],
+   [
+    0.8046875,
+    true,
+    97,
+    ""
+   ],
+   [
+    0.80859375,
+    false,
+    245,
+    "LineSearchError"
+   ],
+   [
+    0.806640625,
+    false,
+    256,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 32.54423319999478,
+  "mesh_seconds": 0.31238079999457113
+ },
+ {
+  "case": "016-prandtl-presion-tresca-ssr",
+  "variant": "a",
+  "family": "B",
+  "h": 0.25,
+  "elements": 9133,
+  "expected": 1.0,
+  "tolerance": 0.02,
+  "factor": 1.001953125,
+  "interval": [
+   1.001953125,
+   1.00390625
+  ],
+  "reason": "found",
+  "errors": [
+   0.001953125,
+   0.00390625
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    100,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    257,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    227,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    220,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    false,
+    222,
+    "LineSearchError"
+   ],
+   [
+    1.03125,
+    false,
+    263,
+    "LineSearchError"
+   ],
+   [
+    1.015625,
+    false,
+    323,
+    "LineSearchError"
+   ],
+   [
+    1.0078125,
+    false,
+    276,
+    "LineSearchError"
+   ],
+   [
+    1.00390625,
+    false,
+    292,
+    "LineSearchError"
+   ],
+   [
+    1.001953125,
+    true,
+    100,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 226.00871480000205,
+  "mesh_seconds": 1.253246800013585
+ },
+ {
+  "case": "016-prandtl-presion-tresca-ssr",
+  "variant": "b",
+  "family": "B",
+  "h": 0.25,
+  "elements": 9133,
+  "expected": 0.8,
+  "tolerance": 0.02,
+  "factor": 0.80078125,
+  "interval": [
+   0.80078125,
+   0.802734375
+  ],
+  "reason": "found",
+  "errors": [
+   0.0009765625,
+   0.00341796875
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    false,
+    226,
+    "LineSearchError"
+   ],
+   [
+    0.5,
+    true,
+    35,
+    ""
+   ],
+   [
+    0.75,
+    true,
+    79,
+    ""
+   ],
+   [
+    0.875,
+    false,
+    240,
+    "LineSearchError"
+   ],
+   [
+    0.8125,
+    false,
+    328,
+    "LineSearchError"
+   ],
+   [
+    0.78125,
+    true,
+    84,
+    ""
+   ],
+   [
+    0.796875,
+    true,
+    89,
+    ""
+   ],
+   [
+    0.8046875,
+    false,
+    239,
+    "LineSearchError"
+   ],
+   [
+    0.80078125,
+    true,
+    93,
+    ""
+   ],
+   [
+    0.802734375,
+    false,
+    296,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "seconds": 238.52876560000004,
+  "mesh_seconds": 1.7636340000026394
+ }
+]

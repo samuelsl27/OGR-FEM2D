@@ -1,0 +1,110 @@
+016-prandtl-presion-tresca-ssr a familia A h = 0.5 (811 T6): F = 1.005859375, [1.005859375, 1.0078125] found; errores +0.586 %, +0.781 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 8 s
+    F = 1: converge (94 it)
+    F = 1.5: no converge (205 it) LineSearchError
+    F = 1.25: no converge (241 it) LineSearchError
+    F = 1.125: no converge (240 it) LineSearchError
+    F = 1.0625: no converge (290 it) NotConvergedError
+    F = 1.03125: no converge (227 it) LineSearchError
+    F = 1.01562: no converge (233 it) LineSearchError
+    F = 1.00781: no converge (280 it) LineSearchError
+    F = 1.00391: converge (96 it)
+    F = 1.00586: converge (96 it)
+016-prandtl-presion-tresca-ssr b familia A h = 0.5 (811 T6): F = 0.8046875, [0.8046875, 0.806640625] found; errores +0.586 %, +0.830 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 10 s
+    F = 1: no converge (243 it) LineSearchError
+    F = 0.5: converge (35 it)
+    F = 0.75: converge (78 it)
+    F = 0.875: no converge (220 it) LineSearchError
+    F = 0.8125: no converge (241 it) LineSearchError
+    F = 0.78125: converge (81 it)
+    F = 0.796875: converge (87 it)
+    F = 0.804688: converge (96 it)
+    F = 0.808594: no converge (244 it) LineSearchError
+    F = 0.806641: no converge (290 it) NotConvergedError
+016-prandtl-presion-tresca-ssr a familia A h = 0.25 (2940 T6): F = 1.001953125, [1.001953125, 1.00390625] found; errores +0.195 %, +0.391 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 47 s
+    F = 1: converge (93 it)
+    F = 1.5: no converge (273 it) LineSearchError
+    F = 1.25: no converge (205 it) LineSearchError
+    F = 1.125: no converge (244 it) LineSearchError
+    F = 1.0625: no converge (225 it) LineSearchError
+    F = 1.03125: no converge (260 it) LineSearchError
+    F = 1.01562: no converge (242 it) LineSearchError
+    F = 1.00781: no converge (272 it) LineSearchError
+    F = 1.00391: no converge (306 it) LineSearchError
+    F = 1.00195: converge (95 it)
+016-prandtl-presion-tresca-ssr b familia A h = 0.25 (2940 T6): F = 0.80078125, [0.80078125, 0.802734375] found; errores +0.098 %, +0.342 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 45 s
+    F = 1: no converge (218 it) LineSearchError
+    F = 0.5: converge (36 it)
+    F = 0.75: converge (79 it)
+    F = 0.875: no converge (260 it) LineSearchError
+    F = 0.8125: no converge (250 it) LineSearchError
+    F = 0.78125: converge (88 it)
+    F = 0.796875: converge (96 it)
+    F = 0.804688: no converge (259 it) LineSearchError
+    F = 0.800781: converge (94 it)
+    F = 0.802734: no converge (291 it) LineSearchError
+016-prandtl-presion-tresca-ssr a familia A h = 0.125 (11488 T6): F = 1.0, [1.0, 1.001953125] found; errores +0.000 %, +0.195 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 332 s
+    F = 1: converge (158 it)
+    F = 1.5: no converge (264 it) LineSearchError
+    F = 1.25: no converge (256 it) LineSearchError
+    F = 1.125: no converge (300 it) LineSearchError
+    F = 1.0625: no converge (321 it) LineSearchError
+    F = 1.03125: no converge (331 it) LineSearchError
+    F = 1.01562: no converge (348 it) NotConvergedError
+    F = 1.00781: no converge (355 it) NotConvergedError
+    F = 1.00391: no converge (348 it) LineSearchError
+    F = 1.00195: no converge (374 it) LineSearchError
+016-prandtl-presion-tresca-ssr b familia A h = 0.125 (11488 T6): F = 0.80078125, [0.80078125, 0.802734375] found; errores +0.098 %, +0.342 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 301 s
+    F = 1: no converge (253 it) LineSearchError
+    F = 0.5: converge (41 it)
+    F = 0.75: converge (144 it)
+    F = 0.875: no converge (324 it) LineSearchError
+    F = 0.8125: no converge (345 it) NotConvergedError
+    F = 0.78125: converge (150 it)
+    F = 0.796875: converge (155 it)
+    F = 0.804688: no converge (325 it) NotConvergedError
+    F = 0.800781: converge (192 it)
+    F = 0.802734: no converge (362 it) LineSearchError
+016-prandtl-presion-tresca-ssr a familia B h = 0.5 (2323 T6): F = 1.005859375, [1.005859375, 1.0078125] found; errores +0.586 %, +0.781 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 30 s
+    F = 1: converge (93 it)
+    F = 1.5: no converge (211 it) LineSearchError
+    F = 1.25: no converge (226 it) LineSearchError
+    F = 1.125: no converge (250 it) LineSearchError
+    F = 1.0625: no converge (229 it) LineSearchError
+    F = 1.03125: no converge (222 it) LineSearchError
+    F = 1.01562: no converge (204 it) LineSearchError
+    F = 1.00781: no converge (284 it) LineSearchError
+    F = 1.00391: converge (89 it)
+    F = 1.00586: converge (97 it)
+016-prandtl-presion-tresca-ssr b familia B h = 0.5 (2323 T6): F = 0.8046875, [0.8046875, 0.806640625] found; errores +0.586 %, +0.830 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 33 s
+    F = 1: no converge (223 it) LineSearchError
+    F = 0.5: converge (34 it)
+    F = 0.75: converge (76 it)
+    F = 0.875: no converge (238 it) LineSearchError
+    F = 0.8125: no converge (204 it) LineSearchError
+    F = 0.78125: converge (82 it)
+    F = 0.796875: converge (86 it)
+    F = 0.804688: converge (97 it)
+    F = 0.808594: no converge (245 it) LineSearchError
+    F = 0.806641: no converge (256 it) LineSearchError
+016-prandtl-presion-tresca-ssr a familia B h = 0.25 (9133 T6): F = 1.001953125, [1.001953125, 1.00390625] found; errores +0.195 %, +0.391 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 226 s
+    F = 1: converge (100 it)
+    F = 1.5: no converge (257 it) LineSearchError
+    F = 1.25: no converge (227 it) LineSearchError
+    F = 1.125: no converge (220 it) LineSearchError
+    F = 1.0625: no converge (222 it) LineSearchError
+    F = 1.03125: no converge (263 it) LineSearchError
+    F = 1.01562: no converge (323 it) LineSearchError
+    F = 1.00781: no converge (276 it) LineSearchError
+    F = 1.00391: no converge (292 it) LineSearchError
+    F = 1.00195: converge (100 it)
+016-prandtl-presion-tresca-ssr b familia B h = 0.25 (9133 T6): F = 0.80078125, [0.80078125, 0.802734375] found; errores +0.098 %, +0.342 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 239 s
+    F = 1: no converge (226 it) LineSearchError
+    F = 0.5: converge (35 it)
+    F = 0.75: converge (79 it)
+    F = 0.875: no converge (240 it) LineSearchError
+    F = 0.8125: no converge (328 it) LineSearchError
+    F = 0.78125: converge (84 it)
+    F = 0.796875: converge (89 it)
+    F = 0.804688: no converge (239 it) LineSearchError
+    F = 0.800781: converge (93 it)
+    F = 0.802734: no converge (296 it) LineSearchError

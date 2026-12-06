@@ -266,10 +266,22 @@ Decisión de la propietaria del 2026-12-05 (D17): los casos se miden con el solv
 Se abre la 011 (su spec, revisada, y su plan), se hace su parte del solver con su rama corta si
 toca `rust/`, y se vuelve aquí.
 
-## Parte D — v0.0.29: los casos y el cierre
+## Parte D — v0.0.30: los casos y el cierre
+
+La v0.0.29 fue la parte del solver de la 011 (`faer`, fusionada en `main` el 2026-12-06 con la CI en
+verde en los tres sistemas). La parte D empieza en la v0.0.30.
+
+- [x] T19b. **La memoria del SSR en muchos procesos** (hallazgo del estudio del 017 con 16
+  procesos: el pool se rompió). Decisiones de la propietaria del 2026-12-05 («limitar y
+  recuperar») y del 2026-12-06 (un hilo de BLAS en los procesos del pool).
+
+  *Hecho (2026-12-06)*: los procesos se recortan a los que caben en la memoria con el pico medido
+  (núcleo v0.2.22), un pool roto sigue en la mitad de procesos, y los procesos arrancan con un hilo
+  de BLAS (de 2,39 a 0,92 GiB de pico por proceso en el 017 fino; las mismas pruebas).
+  `CHANGELOG_v0.0.30.md`.
 
 - [ ] T20. **Los casos 016 y 017** (sin peso): el estudio de malla con las dos familias, la malla
-  del caso, su `modelo.ogrfem2d` y el banco. Empieza `CHANGELOG_v0.0.29.md`.
+  del caso, su `modelo.ogrfem2d` y el banco. Sigue en `CHANGELOG_v0.0.30.md`.
 
   *Hecho cuando:* la malla de cada caso es la primera que cumple con el intervalo entero dentro de
   su tolerancia en las dos familias; la identidad F · q = q_lim del 016 con su malla; si no cumple

@@ -52,7 +52,20 @@ the search or the sweep with the trials as the oracle: in this process with
 one worker; with W > 1, in a pool of W processes of ``ogr_core.processes``
 (borrowed from the ``pool_scope`` open on the thread, or one of its own),
 each trial in its own task with the model and the state sent with it (the
-scope caches nothing). ``progress`` hears every trial computed, as it ends;
+scope caches nothing). The processes are as many as fit in the memory
+(``_Pool``): every trial says the peak memory of the process that computed
+it, and after each batch the pool is cut, if it must be, to the processes
+that fit in the memory that was free before it was opened
+(``ogr_core.processes.workers_for_memory``); a process of the pool that dies
+anyway (out of memory, with a fine mesh) does not end the run: the batch is
+computed again in half the processes, down to one. The trials are the same
+with any number of processes (D18): only the time changes, and the result
+says the processes it ended with, the ones asked, and how many times the
+pool was cut for memory or broke. The processes of the pool start with one
+thread of BLAS (``BLAS_THREADS``, in the environment while the pool lives):
+with the threads by default each process reserved a buffer per thread of
+the machine (2.4 GiB of peak per process in case 017 on 32 threads, 0.9
+with one; the trials the same), spec 009, part D. ``progress`` hears every trial computed, as it ends;
 ``should_stop`` is asked between the trials and, in this process, before
 every correction of a trial; in the pool, the stop sets the pool's event,
 which the running trials read before every correction
@@ -63,6 +76,7 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+import contextlib
 import math
 import os
 import time
@@ -374,11 +388,14 @@ class Row(NamedTuple):
 class TrialRun:
     """A trial computed: its row, its fields when it converged (the stage's
     outcome; None when it did not), and what changes from run to run: the
-    seconds it took and the process that computed it."""
+    seconds it took, the process that computed it and, in a worker of the
+    pool, that process's peak memory in bytes so far
+    (``ogr_core.processes.peak_memory``; None here)."""
     row: Row
     outcome: Optional[analysis.StageOutcome]
     seconds: float
     process: int
+    memory: Optional[int] = None
 
 
 def trial(m: EngineModel, stage: int, before: Optional[analysis.StageOutcome], factor: float,
@@ -412,14 +429,21 @@ def trial(m: EngineModel, stage: int, before: Optional[analysis.StageOutcome], f
 @dataclass(frozen=True)
 class Reduction:
     """A strength reduction: the stage it was done on, its settings, the
-    processes its trials ran in, how many elements had their strength
-    reduced, and the search's result, whose trials carry a ``TrialRun``
-    each."""
+    processes its trials ran in (at the end), how many elements had their
+    strength reduced, and the search's result, whose trials carry a
+    ``TrialRun`` each; and the processes asked, how many times the pool
+    was cut to the memory, how many times it broke and was halved, and the
+    largest peak memory of a process, in bytes (``_Pool``; 0 and None in
+    this process)."""
     stage: int
     settings: Settings
     workers: int
     reduced_elements: int
     result: Result
+    asked: int = 0
+    cut: int = 0
+    broken: int = 0
+    memory: Optional[int] = None
 
 
 def _variant_named(name: str):
@@ -435,15 +459,37 @@ def _variant_named(name: str):
 #: 011, A3); never filled in the process that runs the search
 _WORKER_KEPT: dict = {}
 
+#: the environment the processes of the pool start with: one thread of BLAS each (spec 009,
+#: part D; the owner's decision of 2026-12-06). It must be there before a process imports
+#: NumPy, so it is set in this process while the pool lives, and its processes inherit it
+BLAS_THREADS = {"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
+
+
+@contextlib.contextmanager
+def one_blas_thread():
+    """``BLAS_THREADS`` in this process's environment while it lasts (for
+    the processes started inside), and the environment as it was after."""
+    old = {k: os.environ.get(k) for k in BLAS_THREADS}
+    os.environ.update(BLAS_THREADS)
+    try:
+        yield
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
 
 def _work(task) -> TrialRun:
     """A trial in a worker of the pool (module level: the pool pickles it
     by name); it stops when the pool's event is set."""
-    from ogr_core.processes import stop_requested
+    from ogr_core.processes import peak_memory, stop_requested
     m, stage, before, factor, reduce, elastic, variant = task
     with solver.elastic_kept(_WORKER_KEPT):
-        return trial(m, stage, before, factor, reduce, elastic, _variant_named(variant),
+        run_ = trial(m, stage, before, factor, reduce, elastic, _variant_named(variant),
                      stop_requested)
+    return replace(run_, memory=peak_memory())
 
 
 def _here(m, stage, before, reduce, elastic, variant, progress, should_stop) -> Oracle:
@@ -460,29 +506,94 @@ def _here(m, stage, before, reduce, elastic, variant, progress, should_stop) -> 
     return oracle
 
 
-def _in_pool(pool, drop, m, stage, before, reduce, elastic, variant, progress,
+class _Pool:
+    """The pool of a run's trials and how many processes it has (spec 009,
+    part D; the owner's decision of 2026-12-05: limit and recover).
+
+    * ``fit(peak)``: after a batch, the processes are cut to those that fit
+      in ``free``, the memory free before the pool was opened (its own
+      processes no longer count as free once they live), at ``peak`` bytes
+      each, the largest peak a trial has said; never more processes than
+      there are (``ogr_core.processes.workers_for_memory``, which does not
+      cut when the memory free is not known);
+    * ``halve()``: when a process dies anyway (``BrokenProcessPool``), the
+      batch is computed again in a pool of half the processes, down to one.
+
+    The trials are the same with any number of processes (D18), so nothing
+    but the time changes. ``borrow(n)`` gives a pool of n processes,
+    ``drop()`` drops the one there is; ``free`` is asked of
+    ``ogr_core.processes.available_memory`` when not given."""
+
+    def __init__(self, borrow, drop, workers: int, free: Optional[int] = None):
+        from ogr_core.processes import available_memory
+        self.borrow, self.drop, self.workers = borrow, drop, workers
+        self.asked, self.cut, self.broken, self.memory = workers, 0, 0, None
+        self.free = available_memory() if free is None else free
+        self.pool = borrow(workers)
+
+    def _resize(self, workers: int) -> None:
+        self.drop()
+        self.workers = workers
+        self.pool = self.borrow(workers)
+
+    def fit(self, peak: Optional[int]) -> None:
+        from ogr_core.processes import workers_for_memory
+        if peak is None:
+            return
+        self.memory = max(peak, self.memory or 0)
+        if self.free is None:                       # not known: not cut
+            return
+        fits = workers_for_memory(self.workers, self.memory, available=self.free)
+        if fits < self.workers:
+            self.cut += 1
+            self._resize(fits)
+
+    def halve(self) -> None:
+        self.broken += 1
+        self._resize(max(1, self.workers // 2))
+
+
+def _in_pool(held: "_Pool", m, stage, before, reduce, elastic, variant, progress,
              should_stop) -> Oracle:
+    from concurrent.futures.process import BrokenProcessPool
     from ogr_core.processes import wait_or_stop
 
-    def oracle(factors):
-        futures = {pool.submit(_work, (m, stage, before, f, reduce, elastic, variant.name)): k
+    def batch(factors):
+        futures = {held.pool.submit(_work, (m, stage, before, f, reduce, elastic,
+                                            variant.name)): k
                    for k, f in enumerate(factors)}
         answers: list[Any] = [None] * len(factors)
         pending = set(futures)
+        peaks = []
         try:
             while pending:
-                done, pending = wait_or_stop(pending, should_stop=should_stop, drop=drop)
+                done, pending = wait_or_stop(pending, should_stop=should_stop, drop=held.drop)
                 for future in done:
                     run_ = future.result()
+                    if run_.memory is not None:
+                        peaks.append(run_.memory)
                     if progress is not None:
                         progress(run_)
                     answers[futures[future]] = Answer(run_.row.converged, run_)
         except BaseException:
             for future in pending:
                 future.cancel()
-            drop()
             raise
+        held.fit(max(peaks, default=None))
         return answers
+
+    def oracle(factors):
+        while True:
+            try:
+                return batch(factors)
+            except BrokenProcessPool:
+                if held.workers == 1:
+                    held.drop()
+                    raise
+                held.halve()
+            except BaseException:
+                held.drop()
+                raise
     return oracle
 
 
@@ -514,13 +625,15 @@ def run(m: EngineModel, stage: Optional[int] = None, settings: Settings = Settin
             result = run_mode(oracle, settings, 1)
     else:
         from ogr_core.processes import BatchStopped, current_pool_scope, pool_scope
-        with pool_scope():
+        with one_blas_thread(), pool_scope():
             scope = current_pool_scope()
-            pool = scope.borrow(workers)
-            oracle = _in_pool(pool, scope.discard, m, stage, before, reduce, elastic,
-                              variant, progress, should_stop)
+            held = _Pool(scope.borrow, scope.discard, workers)
+            oracle = _in_pool(held, m, stage, before, reduce, elastic, variant, progress,
+                              should_stop)
             try:
                 result = run_mode(oracle, settings, workers)
             except BatchStopped:
                 raise solver.Cancelled("the strength reduction was stopped") from None
+        return Reduction(stage, settings, held.workers, count, result, workers, held.cut,
+                         held.broken, held.memory)
     return Reduction(stage, settings, workers, count, result)

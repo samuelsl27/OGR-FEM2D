@@ -1,0 +1,22 @@
+017-prandtl-presion-c-phi-ssr a familia A h = 0.125 (11488 T6): F = 1.21875, [1.21875, 1.220703125] found; errores -0.065 %, +0.095 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 275 s; pedidos 16, recortes 0, roturas 0, pico 0.91 GiB por proceso, hilos BLAS 1
+    F = 1: converge (87 it)
+    F = 1.5: no converge (200 it) LineSearchError
+    F = 1.25: no converge (282 it) LineSearchError
+    F = 1.125: converge (104 it)
+    F = 1.1875: converge (114 it)
+    F = 1.21875: converge (127 it)
+    F = 1.23438: no converge (242 it) LineSearchError
+    F = 1.22656: no converge (235 it) LineSearchError
+    F = 1.22266: no converge (317 it) LineSearchError
+    F = 1.2207: no converge (336 it) LineSearchError
+017-prandtl-presion-c-phi-ssr b familia A h = 0.125 (11488 T6): F = 1.111328125, [1.111328125, 1.11328125] found; errores -0.082 %, +0.093 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 268 s; pedidos 16, recortes 0, roturas 0, pico 0.93 GiB por proceso, hilos BLAS 1
+    F = 1: converge (109 it)
+    F = 1.5: no converge (241 it) LineSearchError
+    F = 1.25: no converge (230 it) LineSearchError
+    F = 1.125: no converge (250 it) LineSearchError
+    F = 1.0625: converge (120 it)
+    F = 1.09375: converge (128 it)
+    F = 1.10938: converge (130 it)
+    F = 1.11719: no converge (274 it) NotConvergedError
+    F = 1.11328: no converge (339 it) NotConvergedError
+    F = 1.11133: converge (131 it)

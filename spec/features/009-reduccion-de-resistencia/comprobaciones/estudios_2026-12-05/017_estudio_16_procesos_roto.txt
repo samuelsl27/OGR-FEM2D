@@ -1,0 +1,55 @@
+017-prandtl-presion-c-phi-ssr a familia A h = 0.5 (811 T6): F = 1.2265625, [1.2265625, 1.228515625] found; errores +0.575 %, +0.735 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 13 s
+    F = 1: converge (70 it)
+    F = 1.5: no converge (175 it) LineSearchError
+    F = 1.25: no converge (206 it) LineSearchError
+    F = 1.125: converge (82 it)
+    F = 1.1875: converge (88 it)
+    F = 1.21875: converge (92 it)
+    F = 1.23438: no converge (217 it) LineSearchError
+    F = 1.22656: converge (169 it)
+    F = 1.23047: no converge (208 it) LineSearchError
+    F = 1.22852: no converge (220 it) SingularTangentError
+017-prandtl-presion-c-phi-ssr b familia A h = 0.5 (811 T6): F = 1.1171875, [1.1171875, 1.119140625] found; errores +0.445 %, +0.620 % -> CUMPLE (2.0 %); 10 pruebas (33 calculadas en 3 tandas, 16 procesos), 15 s
+    F = 1: converge (80 it)
+    F = 1.5: no converge (180 it) LineSearchError
+    F = 1.25: no converge (204 it) LineSearchError
+    F = 1.125: no converge (252 it) NotConvergedError
+    F = 1.0625: converge (88 it)
+    F = 1.09375: converge (93 it)
+    F = 1.10938: converge (98 it)
+    F = 1.11719: converge (103 it)
+    F = 1.12109: no converge (263 it) LineSearchError
+    F = 1.11914: no converge (272 it) NotConvergedError
+017-prandtl-presion-c-phi-ssr a familia A h = 0.25 (2940 T6): F = 1.220703125, [1.220703125, 1.22265625] found; errores +0.095 %, +0.255 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 66 s
+    F = 1: converge (79 it)
+    F = 1.5: no converge (160 it) LineSearchError
+    F = 1.25: no converge (198 it) LineSearchError
+    F = 1.125: converge (95 it)
+    F = 1.1875: converge (104 it)
+    F = 1.21875: converge (111 it)
+    F = 1.23438: no converge (287 it) LineSearchError
+    F = 1.22656: no converge (251 it) LineSearchError
+    F = 1.22266: no converge (256 it) LineSearchError
+    F = 1.2207: converge (111 it)
+017-prandtl-presion-c-phi-ssr b familia A h = 0.25 (2940 T6): F = 1.11328125, [1.11328125, 1.115234375] found; errores +0.093 %, +0.269 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 52 s
+    F = 1: converge (94 it)
+    F = 1.5: no converge (190 it) LineSearchError
+    F = 1.25: no converge (237 it) LineSearchError
+    F = 1.125: no converge (205 it) LineSearchError
+    F = 1.0625: converge (101 it)
+    F = 1.09375: converge (106 it)
+    F = 1.10938: converge (106 it)
+    F = 1.11719: no converge (291 it) LineSearchError
+    F = 1.11328: converge (113 it)
+    F = 1.11523: no converge (288 it) LineSearchError
+017-prandtl-presion-c-phi-ssr a familia A h = 0.125 (11488 T6): F = 1.21875, [1.21875, 1.220703125] found; errores -0.065 %, +0.095 % -> CUMPLE (2.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 335 s
+    F = 1: converge (87 it)
+    F = 1.5: no converge (200 it) LineSearchError
+    F = 1.25: no converge (282 it) LineSearchError
+    F = 1.125: converge (104 it)
+    F = 1.1875: converge (114 it)
+    F = 1.21875: converge (127 it)
+    F = 1.23438: no converge (242 it) LineSearchError
+    F = 1.22656: no converge (235 it) LineSearchError
+    F = 1.22266: no converge (317 it) LineSearchError
+    F = 1.2207: no converge (336 it) LineSearchError

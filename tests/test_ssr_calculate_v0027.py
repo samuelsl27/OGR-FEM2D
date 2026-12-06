@@ -183,16 +183,18 @@ class TestTheProcesses:
     def test_two_the_same(self):
         m = _strip()
         two = replace(m, solver=replace(m.solver, cpu_percent=100))
-        saved = spawn.get_executable()
+        import ogr_core.processes as cp
+        saved, free = spawn.get_executable(), cp.available_memory
         try:
             with tempfile.TemporaryDirectory() as d:
                 path, _ = _calculated(m, d)
                 one, _s = _table(path)
+            cp.available_memory = lambda platform=None: 10 ** 15    # not cut for memory
             with tempfile.TemporaryDirectory() as d:
-                import ogr_core.processes as cp
                 path, _ = _calculated(two, d)
                 many, s = _table(path)
         finally:
+            cp.available_memory = free
             spawn.set_executable(saved)
         assert many == one and s.workers == cp.workers_for_share(100) > 1
 

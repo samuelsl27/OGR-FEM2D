@@ -1,0 +1,186 @@
+[
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "a",
+  "family": "A",
+  "h": 0.125,
+  "elements": 11488,
+  "expected": 1.219548071790836,
+  "tolerance": 0.02,
+  "factor": 1.21875,
+  "interval": [
+   1.21875,
+   1.220703125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.0006543996167892585,
+   0.0009471157684401987
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    87,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    200,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    282,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    true,
+    104,
+    ""
+   ],
+   [
+    1.1875,
+    true,
+    114,
+    ""
+   ],
+   [
+    1.21875,
+    true,
+    127,
+    ""
+   ],
+   [
+    1.234375,
+    false,
+    242,
+    "LineSearchError"
+   ],
+   [
+    1.2265625,
+    false,
+    235,
+    "LineSearchError"
+   ],
+   [
+    1.22265625,
+    false,
+    317,
+    "LineSearchError"
+   ],
+   [
+    1.220703125,
+    false,
+    336,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 10,
+  "asked": 16,
+  "cut": 1,
+  "broken": 0,
+  "memory_gib": 2.3908729553222656,
+  "blas_threads": "",
+  "seconds": 299.46807179998723,
+  "mesh_seconds": 1.5130265999760013
+ },
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "b",
+  "family": "A",
+  "h": 0.125,
+  "elements": 11488,
+  "expected": 1.1122432857651479,
+  "tolerance": 0.02,
+  "factor": 1.111328125,
+  "interval": [
+   1.111328125,
+   1.11328125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.0008228062842549067,
+   0.0009332169032947313
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    109,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    241,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    230,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    250,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    true,
+    120,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    128,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    130,
+    ""
+   ],
+   [
+    1.1171875,
+    false,
+    274,
+    "NotConvergedError"
+   ],
+   [
+    1.11328125,
+    false,
+    339,
+    "NotConvergedError"
+   ],
+   [
+    1.111328125,
+    true,
+    131,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 10,
+  "asked": 16,
+  "cut": 1,
+  "broken": 0,
+  "memory_gib": 2.3766632080078125,
+  "blas_threads": "",
+  "seconds": 295.9704086999991,
+  "mesh_seconds": 1.842822900012834
+ }
+]

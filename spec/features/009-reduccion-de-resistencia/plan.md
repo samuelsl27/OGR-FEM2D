@@ -3,8 +3,8 @@
 > **Aprobado por la propietaria (2026-12-05)**, con D1–D17 de `spec.md`.
 > Cuatro partes (D17), **todas en `main`**: una ley reducida es otra fila de la tabla de materiales y
 > no toca `rust/`. **A, v0.0.26**, el SSR en el motor; **B, v0.0.27**, el modelo, el archivo, las
-> operaciones, el `.h5` y el cálculo; **C, v0.0.28**, la interfaz; **D, v0.0.29**, los casos
-> medidos y el cierre. Si una tarea acaba necesitando cambiar Rust, se para y se propone la rama
+> operaciones, el `.h5` y el cálculo; **C, v0.0.28**, la interfaz; **D, v0.0.30** (la v0.0.29 fue la parte del
+> solver de la spec 011, D17), los casos medidos y el cierre. Si una tarea acaba necesitando cambiar Rust, se para y se propone la rama
 > corta `dev/…` (AGENTS.md).
 
 ## Enfoque
@@ -28,7 +28,7 @@
 3. **Parte C, v0.0.28: la interfaz.** El diálogo del SSR, la casilla en el de materiales, la
    herramienta de las áreas, el progreso por prueba, el selector de prueba, los vectores de
    desplazamiento y la curva. La lista por componente de `spec/constitution/guia-de-interfaz.md`.
-4. **Parte D, v0.0.29: los casos y el cierre.** Los estudios de malla, los casos en el banco, las
+4. **Parte D, v0.0.30: los casos y el cierre.** Los estudios de malla, los casos en el banco, las
    medidas de ψ = 0 que pide D7, el coste para la 011, las fichas, la 010 y el plan de desarrollo
    al día.
 
@@ -89,7 +89,7 @@ una llamada por iteración); el bucle en Rust es de la 011.
 | `gui/interpret/ssr_curve.py` (nuevo) | La curva F–desplazamiento máximo, convergidas y no, el crítico marcado | RF-11 |
 | `gui/i18n/*`, `gui/help/` | Textos y ayuda | regla 2 |
 
-**Parte D (v0.0.29)**
+**Parte D (v0.0.30)**
 
 | Archivo | Qué | RF / D |
 |---|---|---|

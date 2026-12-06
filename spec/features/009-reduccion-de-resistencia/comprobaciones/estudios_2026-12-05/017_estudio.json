@@ -1,0 +1,872 @@
+[
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "a",
+  "family": "A",
+  "h": 0.5,
+  "elements": 811,
+  "expected": 1.219548071790836,
+  "tolerance": 0.02,
+  "factor": 1.2265625,
+  "interval": [
+   1.2265625,
+   1.228515625
+  ],
+  "reason": "found",
+  "errors": [
+   0.0057516619241286815,
+   0.00735317730935825
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    70,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    175,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    206,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    true,
+    82,
+    ""
+   ],
+   [
+    1.1875,
+    true,
+    88,
+    ""
+   ],
+   [
+    1.21875,
+    true,
+    92,
+    ""
+   ],
+   [
+    1.234375,
+    false,
+    217,
+    "LineSearchError"
+   ],
+   [
+    1.2265625,
+    true,
+    169,
+    ""
+   ],
+   [
+    1.23046875,
+    false,
+    208,
+    "LineSearchError"
+   ],
+   [
+    1.228515625,
+    false,
+    220,
+    "SingularTangentError"
+   ]
+  ],
+  "computed": 23,
+  "batches": 3,
+  "workers": 8,
+  "seconds": 6.823829000000842,
+  "mesh_seconds": 0.11400670002331026
+ },
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "b",
+  "family": "A",
+  "h": 0.5,
+  "elements": 811,
+  "expected": 1.1122432857651479,
+  "tolerance": 0.02,
+  "factor": 1.1171875,
+  "interval": [
+   1.1171875,
+   1.119140625
+  ],
+  "reason": "found",
+  "errors": [
+   0.004445263278394007,
+   0.006201286465943756
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    80,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    180,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    204,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    252,
+    "NotConvergedError"
+   ],
+   [
+    1.0625,
+    true,
+    88,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    93,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    98,
+    ""
+   ],
+   [
+    1.1171875,
+    true,
+    103,
+    ""
+   ],
+   [
+    1.12109375,
+    false,
+    263,
+    "LineSearchError"
+   ],
+   [
+    1.119140625,
+    false,
+    272,
+    "NotConvergedError"
+   ]
+  ],
+  "computed": 25,
+  "batches": 4,
+  "workers": 8,
+  "seconds": 9.834950099990238,
+  "mesh_seconds": 0.13246849999995902
+ },
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "a",
+  "family": "A",
+  "h": 0.25,
+  "elements": 2940,
+  "expected": 1.219548071790836,
+  "tolerance": 0.02,
+  "factor": 1.220703125,
+  "interval": [
+   1.220703125,
+   1.22265625
+  ],
+  "reason": "found",
+  "errors": [
+   0.0009471157684401987,
+   0.002548631153669767
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    79,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    160,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    198,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    true,
+    95,
+    ""
+   ],
+   [
+    1.1875,
+    true,
+    104,
+    ""
+   ],
+   [
+    1.21875,
+    true,
+    111,
+    ""
+   ],
+   [
+    1.234375,
+    false,
+    287,
+    "LineSearchError"
+   ],
+   [
+    1.2265625,
+    false,
+    251,
+    "LineSearchError"
+   ],
+   [
+    1.22265625,
+    false,
+    256,
+    "LineSearchError"
+   ],
+   [
+    1.220703125,
+    true,
+    111,
+    ""
+   ]
+  ],
+  "computed": 23,
+  "batches": 3,
+  "workers": 8,
+  "seconds": 36.998798999993596,
+  "mesh_seconds": 0.3936037000094075
+ },
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "b",
+  "family": "A",
+  "h": 0.25,
+  "elements": 2940,
+  "expected": 1.1122432857651479,
+  "tolerance": 0.02,
+  "factor": 1.11328125,
+  "interval": [
+   1.11328125,
+   1.115234375
+  ],
+  "reason": "found",
+  "errors": [
+   0.0009332169032947313,
+   0.0026892400908444802
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    94,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    190,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    237,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    205,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    true,
+    101,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    106,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    106,
+    ""
+   ],
+   [
+    1.1171875,
+    false,
+    291,
+    "LineSearchError"
+   ],
+   [
+    1.11328125,
+    true,
+    113,
+    ""
+   ],
+   [
+    1.115234375,
+    false,
+    288,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 25,
+  "batches": 4,
+  "workers": 8,
+  "seconds": 48.241531700012274,
+  "mesh_seconds": 0.3973699000198394
+ },
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "a",
+  "family": "A",
+  "h": 0.125,
+  "elements": 11488,
+  "expected": 1.219548071790836,
+  "tolerance": 0.02,
+  "factor": 1.21875,
+  "interval": [
+   1.21875,
+   1.220703125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.0006543996167892585,
+   0.0009471157684401987
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    87,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    200,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    282,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    true,
+    104,
+    ""
+   ],
+   [
+    1.1875,
+    true,
+    114,
+    ""
+   ],
+   [
+    1.21875,
+    true,
+    127,
+    ""
+   ],
+   [
+    1.234375,
+    false,
+    242,
+    "LineSearchError"
+   ],
+   [
+    1.2265625,
+    false,
+    235,
+    "LineSearchError"
+   ],
+   [
+    1.22265625,
+    false,
+    317,
+    "LineSearchError"
+   ],
+   [
+    1.220703125,
+    false,
+    336,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 23,
+  "batches": 3,
+  "workers": 8,
+  "seconds": 233.20881089998875,
+  "mesh_seconds": 1.5696043999923859
+ },
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "b",
+  "family": "A",
+  "h": 0.125,
+  "elements": 11488,
+  "expected": 1.1122432857651479,
+  "tolerance": 0.02,
+  "factor": 1.111328125,
+  "interval": [
+   1.111328125,
+   1.11328125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.0008228062842549067,
+   0.0009332169032947313
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    109,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    241,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    230,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    250,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    true,
+    120,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    128,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    130,
+    ""
+   ],
+   [
+    1.1171875,
+    false,
+    274,
+    "NotConvergedError"
+   ],
+   [
+    1.11328125,
+    false,
+    339,
+    "NotConvergedError"
+   ],
+   [
+    1.111328125,
+    true,
+    131,
+    ""
+   ]
+  ],
+  "computed": 25,
+  "batches": 4,
+  "workers": 8,
+  "seconds": 267.03121799998917,
+  "mesh_seconds": 1.580340399988927
+ },
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "a",
+  "family": "B",
+  "h": 0.5,
+  "elements": 2323,
+  "expected": 1.219548071790836,
+  "tolerance": 0.02,
+  "factor": 1.224609375,
+  "interval": [
+   1.224609375,
+   1.2265625
+  ],
+  "reason": "found",
+  "errors": [
+   0.004150146538899335,
+   0.0057516619241286815
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    71,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    155,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    231,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    true,
+    82,
+    ""
+   ],
+   [
+    1.1875,
+    true,
+    92,
+    ""
+   ],
+   [
+    1.21875,
+    true,
+    94,
+    ""
+   ],
+   [
+    1.234375,
+    false,
+    219,
+    "LineSearchError"
+   ],
+   [
+    1.2265625,
+    false,
+    233,
+    "NotConvergedError"
+   ],
+   [
+    1.22265625,
+    true,
+    101,
+    ""
+   ],
+   [
+    1.224609375,
+    true,
+    102,
+    ""
+   ]
+  ],
+  "computed": 23,
+  "batches": 3,
+  "workers": 8,
+  "seconds": 25.749497299984796,
+  "mesh_seconds": 0.32638819998828694
+ },
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "b",
+  "family": "B",
+  "h": 0.5,
+  "elements": 2323,
+  "expected": 1.1122432857651479,
+  "tolerance": 0.02,
+  "factor": 1.115234375,
+  "interval": [
+   1.115234375,
+   1.1171875
+  ],
+  "reason": "found",
+  "errors": [
+   0.0026892400908444802,
+   0.004445263278394007
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    82,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    160,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    172,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    272,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    true,
+    88,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    92,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    99,
+    ""
+   ],
+   [
+    1.1171875,
+    false,
+    305,
+    "LineSearchError"
+   ],
+   [
+    1.11328125,
+    true,
+    101,
+    ""
+   ],
+   [
+    1.115234375,
+    true,
+    101,
+    ""
+   ]
+  ],
+  "computed": 25,
+  "batches": 4,
+  "workers": 8,
+  "seconds": 33.04953240000759,
+  "mesh_seconds": 0.33429009999963455
+ },
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "a",
+  "family": "B",
+  "h": 0.25,
+  "elements": 9133,
+  "expected": 1.219548071790836,
+  "tolerance": 0.02,
+  "factor": 1.220703125,
+  "interval": [
+   1.220703125,
+   1.22265625
+  ],
+  "reason": "found",
+  "errors": [
+   0.0009471157684401987,
+   0.002548631153669767
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    82,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    170,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    244,
+    "NotConvergedError"
+   ],
+   [
+    1.125,
+    true,
+    97,
+    ""
+   ],
+   [
+    1.1875,
+    true,
+    108,
+    ""
+   ],
+   [
+    1.21875,
+    true,
+    116,
+    ""
+   ],
+   [
+    1.234375,
+    false,
+    254,
+    "LineSearchError"
+   ],
+   [
+    1.2265625,
+    false,
+    241,
+    "LineSearchError"
+   ],
+   [
+    1.22265625,
+    false,
+    296,
+    "NotConvergedError"
+   ],
+   [
+    1.220703125,
+    true,
+    114,
+    ""
+   ]
+  ],
+  "computed": 23,
+  "batches": 3,
+  "workers": 8,
+  "seconds": 165.80913390000933,
+  "mesh_seconds": 1.3832225000078324
+ },
+ {
+  "case": "017-prandtl-presion-c-phi-ssr",
+  "variant": "b",
+  "family": "B",
+  "h": 0.25,
+  "elements": 9133,
+  "expected": 1.1122432857651479,
+  "tolerance": 0.02,
+  "factor": 1.11328125,
+  "interval": [
+   1.11328125,
+   1.115234375
+  ],
+  "reason": "found",
+  "errors": [
+   0.0009332169032947313,
+   0.0026892400908444802
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    97,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    187,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    226,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    258,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    true,
+    106,
+    ""
+   ],
+   [
+    1.09375,
+    true,
+    107,
+    ""
+   ],
+   [
+    1.109375,
+    true,
+    109,
+    ""
+   ],
+   [
+    1.1171875,
+    false,
+    256,
+    "LineSearchError"
+   ],
+   [
+    1.11328125,
+    true,
+    120,
+    ""
+   ],
+   [
+    1.115234375,
+    false,
+    298,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 25,
+  "batches": 4,
+  "workers": 8,
+  "seconds": 213.50270559999626,
+  "mesh_seconds": 1.2640216000145301
+ }
+]

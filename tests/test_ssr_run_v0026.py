@@ -264,3 +264,183 @@ class TestTheStop:
             else:
                 raise AssertionError("not stopped")
         assert heard == []
+
+
+class _FakeFuture:
+    def __init__(self, fn, args, broken, memory):
+        self.fn, self.args, self.broken, self.memory = fn, args, broken, memory
+
+    def result(self):
+        from concurrent.futures.process import BrokenProcessPool
+        from dataclasses import replace
+        if self.broken:
+            raise BrokenProcessPool("a process of the pool died")
+        return replace(self.fn(self.args), memory=self.memory)
+
+    def done(self):
+        return True
+
+    def cancel(self):
+        return True
+
+
+class _FakePool:
+    """A pool that runs each task here; ``breaks`` of them die, and each
+    one says ``memory`` as its process's peak."""
+
+    def __init__(self, workers, breaks, memory):
+        self.workers, self.breaks, self.memory = workers, breaks, memory
+
+    def submit(self, fn, args):
+        return _FakeFuture(fn, args, self.breaks, self.memory)
+
+
+GIB = 1024 ** 3
+
+
+class TestABrokenPool:
+    """v0.0.29 (spec 009, part D; the owner's decision of 2026-12-05): a
+    process of the pool that dies (out of memory with a fine mesh) does not
+    end the run: the batch is computed again in half the processes, down to
+    one, with the same trials; one that dies alone ends it."""
+
+    def _run(self, breaking, workers=8, free=10 ** 15, memory=GIB):
+        import concurrent.futures as cf
+        made = []
+
+        def borrow(n):
+            made.append(n)
+            return _FakePool(n, n in breaking, memory)
+
+        def fake_wait(pending, timeout=None, return_when=None):
+            return set(pending), set()
+        model = _model([0.9, 0.9])
+        before = analysis.stage_from(model, 0, None, RUST)
+        held = sr._Pool(borrow, lambda: None, workers, free)
+        oracle = sr._in_pool(held, model, 1, before, None, None, RUST, None, None)
+        real = cf.wait
+        cf.wait = fake_wait
+        try:
+            result = sr.run_mode(oracle, COARSE, workers)
+        finally:
+            cf.wait = real
+            sr._WORKER_KEPT.clear()         # the fake ran the workers' trials here (rule 5)
+        return result, held, made
+
+    def test_halved_with_the_same_trials(self):
+        result, held, made = self._run({8, 4})
+        assert made == [8, 4, 2] and held.workers == 2 and held.broken == 2
+        one = sr.run(_model([0.9, 0.9]), 1, COARSE, variant=RUST)
+        assert [t.payload.row for t in result.trials] == [t.payload.row for t in one.result.trials]
+
+    def test_one_that_dies_alone_ends_it(self):
+        from concurrent.futures.process import BrokenProcessPool
+        try:
+            self._run({2, 1}, workers=2)
+        except BrokenProcessPool:
+            pass
+        else:
+            raise AssertionError("a pool of one that died went on")
+
+
+class TestTheMemory:
+    """v0.0.29 (spec 009, part D; the owner's decision of 2026-12-05): the
+    processes are cut, after a batch, to those that fit in the memory free
+    before the pool was opened at the largest peak a trial said (with the
+    core's reserve of 20 %: 4 GiB free at 1 GiB each are 3), with the same
+    trials; the memory free and the peak each move the number (rule 7)."""
+
+    _run = TestABrokenPool._run
+
+    def test_cut_to_what_fits(self):
+        result, held, made = self._run(set(), free=4 * GIB)
+        assert made == [8, 3] and held.workers == 3 and (held.cut, held.broken) == (1, 0)
+        assert held.memory == GIB
+        one = sr.run(_model([0.9, 0.9]), 1, COARSE, variant=RUST)
+        assert [t.payload.row for t in result.trials] == [t.payload.row for t in one.result.trials]
+
+    def test_the_free_memory_and_the_peak_move_it(self):
+        assert self._run(set(), free=8 * GIB)[2] == [8, 6]
+        assert self._run(set(), free=4 * GIB, memory=GIB // 2)[2] == [8, 6]
+        assert self._run(set(), free=100 * GIB)[2] == [8]          # they all fit: not cut
+
+    def test_not_known_is_not_cut(self):
+        held = sr._Pool(lambda n: None, lambda: None, 8, None)
+        held.free = None                         # available_memory could not read it
+        held.fit(100 * GIB)
+        assert (held.workers, held.cut) == (8, 0)
+
+    def test_the_largest_peak_is_kept(self):
+        # the peak of a process is the largest of its life, but another process may say less
+        made = []
+        held = sr._Pool(lambda n: made.append(n), lambda: None, 8, 4 * GIB)
+        held.fit(GIB)
+        held.fit(GIB // 4)
+        assert held.memory == GIB and made == [8, 3] and held.cut == 1
+
+    def test_cut_then_broken(self):
+        result, held, made = self._run({3}, free=4 * GIB)
+        assert made == [8, 3, 1] and (held.cut, held.broken) == (1, 1)
+
+    def test_a_real_pool_says_its_peak(self):
+        import ogr_core.processes as proc
+        model = _model([0.9, 0.9])
+        free = sr.run(model, 1, COARSE, variant=RUST, workers=2)
+        assert free.workers == free.asked == 2 and free.cut == 0
+        peaks = [t.payload.memory for t in free.result.trials]
+        assert all(p is not None and p > 0 for p in peaks), peaks
+        assert free.memory == max(peaks)
+        real = proc.available_memory
+        proc.available_memory = lambda platform=None: 1     # nothing fits: one process
+        try:
+            tight = sr.run(model, 1, COARSE, variant=RUST, workers=2)
+        finally:
+            proc.available_memory = real
+        assert (tight.workers, tight.asked, tight.cut) == (1, 2, 1)
+        assert _rows(tight) == _rows(free)
+        here = sr.run(model, 1, COARSE, variant=RUST)
+        assert here.memory is None and all(t.payload.memory is None for t in here.result.trials)
+
+
+class TestOneBlasThread:
+    """v0.0.30 (spec 009, part D; the owner's decision of 2026-12-06): the
+    processes of the pool start with one thread of BLAS, set in this
+    process's environment while the pool lives and given back after; with
+    the threads by default, on Windows, each process reserved a buffer per
+    thread (its peak, committed memory, says it); the trials the same."""
+
+    def test_the_workers_start_with_it(self):
+        import ogr_core.processes as proc
+        keys = list(sr.BLAS_THREADS)
+        old = {k: os.environ.get(k) for k in keys}
+        os.environ[keys[0]] = "7"
+        os.environ.pop(keys[1], None)
+        try:
+            with sr.one_blas_thread():
+                assert all(os.environ[k] == "1" for k in keys)
+                with proc.pool_scope():
+                    pool = proc.current_pool_scope().borrow(1)
+                    seen = [pool.submit(os.getenv, k).result() for k in keys]
+            assert seen == ["1"] * len(keys)
+            assert os.environ[keys[0]] == "7" and keys[1] not in os.environ
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_it_lowers_the_peak(self):
+        import sys
+        model = _model([0.9, 0.9])
+        one = sr.run(model, 1, COARSE, variant=RUST, workers=2)
+        threads = sr.BLAS_THREADS
+        sr.BLAS_THREADS = {}                          # the threads by default
+        try:
+            many = sr.run(model, 1, COARSE, variant=RUST, workers=2)
+        finally:
+            sr.BLAS_THREADS = threads
+        assert _rows(one) == _rows(many)
+        if sys.platform == "win32" and (os.cpu_count() or 1) >= 8:
+            # a buffer per thread and per BLAS (NumPy's and SciPy's), committed: hundreds of MB
+            assert one.memory < many.memory - 100 * 1024 ** 2, (one.memory, many.memory)

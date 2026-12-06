@@ -1,0 +1,44 @@
+018-talud-arcilla-griffiths-lane-ssr  familia A h = 2.0 (1150 T6): F = 1.4609375, [1.4609375, 1.462890625] found; errores -0.616 %, -0.484 % -> CUMPLE (3.0 %); 10 pruebas (25 calculadas en 4 tandas, 8 procesos), 9 s
+    F = 1: converge (67 it)
+    F = 1.5: no converge (182 it) LineSearchError
+    F = 1.25: converge (79 it)
+    F = 1.375: converge (87 it)
+    F = 1.4375: converge (89 it)
+    F = 1.46875: no converge (164 it) LineSearchError
+    F = 1.45312: converge (95 it)
+    F = 1.46094: converge (100 it)
+    F = 1.46484: no converge (171 it) LineSearchError
+    F = 1.46289: no converge (183 it) LineSearchError
+018-talud-arcilla-griffiths-lane-ssr  familia A h = 1.0 (4633 T6): F = 1.455078125, [1.455078125, 1.45703125] found; errores -1.015 %, -0.882 % -> CUMPLE (3.0 %); 10 pruebas (25 calculadas en 4 tandas, 8 procesos), 55 s
+    F = 1: converge (79 it)
+    F = 1.5: no converge (174 it) LineSearchError
+    F = 1.25: converge (94 it)
+    F = 1.375: converge (104 it)
+    F = 1.4375: converge (107 it)
+    F = 1.46875: no converge (176 it) LineSearchError
+    F = 1.45312: converge (111 it)
+    F = 1.46094: no converge (183 it) LineSearchError
+    F = 1.45703: no converge (208 it) LineSearchError
+    F = 1.45508: converge (117 it)
+018-talud-arcilla-griffiths-lane-ssr  familia A h = 0.5 (18426 T6): F = 1.451171875, [1.451171875, 1.453125] found; errores -1.281 %, -1.148 % -> CUMPLE (3.0 %); 10 pruebas (25 calculadas en 4 tandas, 8 procesos), 337 s
+    F = 1: converge (93 it)
+    F = 1.5: no converge (199 it) LineSearchError
+    F = 1.25: converge (111 it)
+    F = 1.375: converge (126 it)
+    F = 1.4375: converge (129 it)
+    F = 1.46875: no converge (186 it) LineSearchError
+    F = 1.45312: no converge (229 it) LineSearchError
+    F = 1.44531: converge (132 it)
+    F = 1.44922: converge (131 it)
+    F = 1.45117: converge (144 it)
+018-talud-arcilla-griffiths-lane-ssr  familia B h = 1.4 (2334 T6): F = 1.458984375, [1.458984375, 1.4609375] found; errores -0.749 %, -0.616 % -> CUMPLE (3.0 %); 10 pruebas (25 calculadas en 4 tandas, 8 procesos), 25 s
+    F = 1: converge (75 it)
+    F = 1.5: no converge (185 it) LineSearchError
+    F = 1.25: converge (89 it)
+    F = 1.375: converge (96 it)
+    F = 1.4375: converge (100 it)
+    F = 1.46875: no converge (172 it) LineSearchError
+    F = 1.45312: converge (101 it)
+    F = 1.46094: no converge (209 it) LineSearchError
+    F = 1.45703: converge (105 it)
+    F = 1.45898: converge (111 it)
