@@ -1,0 +1,55 @@
+020-acads-1a-ssr  familia A h = 2.0 (695 T6): F = 1.015625, [1.015625, 1.017578125] found; errores +2.485 %, +2.682 % -> CUMPLE (5.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 14 s; pedidos 16, recortes 0, roturas 0, pico 0.11 GiB por proceso, hilos BLAS 1
+    F = 1: converge (114 it)
+    F = 1.5: no converge (102 it) LineSearchError
+    F = 1.25: no converge (114 it) LineSearchError
+    F = 1.125: no converge (144 it) LineSearchError
+    F = 1.0625: no converge (190 it) LineSearchError
+    F = 1.03125: no converge (189 it) LineSearchError
+    F = 1.01562: converge (131 it)
+    F = 1.02344: no converge (171 it) LineSearchError
+    F = 1.01953: no converge (176 it) LineSearchError
+    F = 1.01758: no converge (197 it) LineSearchError
+020-acads-1a-ssr  familia A h = 1.0 (2832 T6): F = 0.994140625, [0.994140625, 0.99609375] found; errores +0.317 %, +0.514 % -> CUMPLE (5.0 %); 10 pruebas (33 calculadas en 3 tandas, 16 procesos), 40 s; pedidos 16, recortes 0, roturas 0, pico 0.26 GiB por proceso, hilos BLAS 1
+    F = 1: no converge (215 it) LineSearchError
+    F = 0.5: converge (29 it)
+    F = 0.75: converge (73 it)
+    F = 0.875: converge (115 it)
+    F = 0.9375: converge (134 it)
+    F = 0.96875: converge (136 it)
+    F = 0.984375: converge (131 it)
+    F = 0.992188: converge (138 it)
+    F = 0.996094: no converge (211 it) LineSearchError
+    F = 0.994141: converge (143 it)
+020-acads-1a-ssr  familia A h = 0.5 (11223 T6): F = 0.986328125, [0.986328125, 0.98828125] found; errores -0.471 %, -0.274 % -> CUMPLE (5.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 262 s; pedidos 16, recortes 0, roturas 0, pico 0.85 GiB por proceso, hilos BLAS 1
+    F = 1: no converge (215 it) LineSearchError
+    F = 0.5: converge (36 it)
+    F = 0.75: converge (85 it)
+    F = 0.875: converge (142 it)
+    F = 0.9375: converge (160 it)
+    F = 0.96875: converge (156 it)
+    F = 0.984375: converge (163 it)
+    F = 0.992188: no converge (222 it) LineSearchError
+    F = 0.988281: no converge (257 it) LineSearchError
+    F = 0.986328: converge (163 it)
+020-acads-1a-ssr  familia B h = 1.4 (1389 T6): F = 1.005859375, [1.005859375, 1.0078125] found; errores +1.499 %, +1.697 % -> CUMPLE (5.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 13 s; pedidos 16, recortes 0, roturas 0, pico 0.16 GiB por proceso, hilos BLAS 1
+    F = 1: converge (127 it)
+    F = 1.5: no converge (89 it) LineSearchError
+    F = 1.25: no converge (87 it) LineSearchError
+    F = 1.125: no converge (152 it) LineSearchError
+    F = 1.0625: no converge (166 it) LineSearchError
+    F = 1.03125: no converge (198 it) LineSearchError
+    F = 1.01562: no converge (180 it) LineSearchError
+    F = 1.00781: no converge (218 it) LineSearchError
+    F = 1.00391: converge (131 it)
+    F = 1.00586: converge (135 it)
+020-acads-1a-ssr  familia B h = 0.7 (5708 T6): F = 0.990234375, [0.990234375, 0.9921875] found; errores -0.077 %, +0.120 % -> CUMPLE (5.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 109 s; pedidos 16, recortes 0, roturas 0, pico 0.45 GiB por proceso, hilos BLAS 1
+    F = 1: no converge (199 it) LineSearchError
+    F = 0.5: converge (33 it)
+    F = 0.75: converge (81 it)
+    F = 0.875: converge (126 it)
+    F = 0.9375: converge (143 it)
+    F = 0.96875: converge (148 it)
+    F = 0.984375: converge (147 it)
+    F = 0.992188: no converge (227 it) SingularTangentError
+    F = 0.988281: converge (153 it)
+    F = 0.990234: converge (182 it)

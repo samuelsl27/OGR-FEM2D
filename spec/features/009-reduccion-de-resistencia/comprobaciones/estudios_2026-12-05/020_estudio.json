@@ -1,0 +1,462 @@
+[
+ {
+  "case": "020-acads-1a-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 2.0,
+  "elements": 695,
+  "expected": 0.991,
+  "tolerance": 0.05,
+  "factor": 1.015625,
+  "interval": [
+   1.015625,
+   1.017578125
+  ],
+  "reason": "found",
+  "errors": [
+   0.024848637739656843,
+   0.02681950050454085
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    114,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    102,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    114,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    144,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    false,
+    190,
+    "LineSearchError"
+   ],
+   [
+    1.03125,
+    false,
+    189,
+    "LineSearchError"
+   ],
+   [
+    1.015625,
+    true,
+    131,
+    ""
+   ],
+   [
+    1.0234375,
+    false,
+    171,
+    "LineSearchError"
+   ],
+   [
+    1.01953125,
+    false,
+    176,
+    "LineSearchError"
+   ],
+   [
+    1.017578125,
+    false,
+    197,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.1111602783203125,
+  "blas_threads": "1",
+  "seconds": 14.438086400012253,
+  "mesh_seconds": 0.0945007000118494
+ },
+ {
+  "case": "020-acads-1a-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 1.0,
+  "elements": 2832,
+  "expected": 0.991,
+  "tolerance": 0.05,
+  "factor": 0.994140625,
+  "interval": [
+   0.994140625,
+   0.99609375
+  ],
+  "reason": "found",
+  "errors": [
+   0.00316914732593343,
+   0.005140010090817437
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    false,
+    215,
+    "LineSearchError"
+   ],
+   [
+    0.5,
+    true,
+    29,
+    ""
+   ],
+   [
+    0.75,
+    true,
+    73,
+    ""
+   ],
+   [
+    0.875,
+    true,
+    115,
+    ""
+   ],
+   [
+    0.9375,
+    true,
+    134,
+    ""
+   ],
+   [
+    0.96875,
+    true,
+    136,
+    ""
+   ],
+   [
+    0.984375,
+    true,
+    131,
+    ""
+   ],
+   [
+    0.9921875,
+    true,
+    138,
+    ""
+   ],
+   [
+    0.99609375,
+    false,
+    211,
+    "LineSearchError"
+   ],
+   [
+    0.994140625,
+    true,
+    143,
+    ""
+   ]
+  ],
+  "computed": 33,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.25567626953125,
+  "blas_threads": "1",
+  "seconds": 40.2543510000105,
+  "mesh_seconds": 0.9058002000092529
+ },
+ {
+  "case": "020-acads-1a-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 0.5,
+  "elements": 11223,
+  "expected": 0.991,
+  "tolerance": 0.05,
+  "factor": 0.986328125,
+  "interval": [
+   0.986328125,
+   0.98828125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.004714303733602376,
+   -0.00274344096871848
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    false,
+    215,
+    "LineSearchError"
+   ],
+   [
+    0.5,
+    true,
+    36,
+    ""
+   ],
+   [
+    0.75,
+    true,
+    85,
+    ""
+   ],
+   [
+    0.875,
+    true,
+    142,
+    ""
+   ],
+   [
+    0.9375,
+    true,
+    160,
+    ""
+   ],
+   [
+    0.96875,
+    true,
+    156,
+    ""
+   ],
+   [
+    0.984375,
+    true,
+    163,
+    ""
+   ],
+   [
+    0.9921875,
+    false,
+    222,
+    "LineSearchError"
+   ],
+   [
+    0.98828125,
+    false,
+    257,
+    "LineSearchError"
+   ],
+   [
+    0.986328125,
+    true,
+    163,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.8454017639160156,
+  "blas_threads": "1",
+  "seconds": 262.1800307999947,
+  "mesh_seconds": 3.6844808000023477
+ },
+ {
+  "case": "020-acads-1a-ssr",
+  "variant": null,
+  "family": "B",
+  "h": 1.4,
+  "elements": 1389,
+  "expected": 0.991,
+  "tolerance": 0.05,
+  "factor": 1.005859375,
+  "interval": [
+   1.005859375,
+   1.0078125
+  ],
+  "reason": "found",
+  "errors": [
+   0.014994323915237251,
+   0.016965186680121036
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    127,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    89,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    false,
+    87,
+    "LineSearchError"
+   ],
+   [
+    1.125,
+    false,
+    152,
+    "LineSearchError"
+   ],
+   [
+    1.0625,
+    false,
+    166,
+    "LineSearchError"
+   ],
+   [
+    1.03125,
+    false,
+    198,
+    "LineSearchError"
+   ],
+   [
+    1.015625,
+    false,
+    180,
+    "LineSearchError"
+   ],
+   [
+    1.0078125,
+    false,
+    218,
+    "LineSearchError"
+   ],
+   [
+    1.00390625,
+    true,
+    131,
+    ""
+   ],
+   [
+    1.005859375,
+    true,
+    135,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.15861129760742188,
+  "blas_threads": "1",
+  "seconds": 12.71674069997971,
+  "mesh_seconds": 0.18036259998916648
+ },
+ {
+  "case": "020-acads-1a-ssr",
+  "variant": null,
+  "family": "B",
+  "h": 0.7,
+  "elements": 5708,
+  "expected": 0.991,
+  "tolerance": 0.05,
+  "factor": 0.990234375,
+  "interval": [
+   0.990234375,
+   0.9921875
+  ],
+  "reason": "found",
+  "errors": [
+   -0.0007725782038344731,
+   0.001198284561049423
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    false,
+    199,
+    "LineSearchError"
+   ],
+   [
+    0.5,
+    true,
+    33,
+    ""
+   ],
+   [
+    0.75,
+    true,
+    81,
+    ""
+   ],
+   [
+    0.875,
+    true,
+    126,
+    ""
+   ],
+   [
+    0.9375,
+    true,
+    143,
+    ""
+   ],
+   [
+    0.96875,
+    true,
+    148,
+    ""
+   ],
+   [
+    0.984375,
+    true,
+    147,
+    ""
+   ],
+   [
+    0.9921875,
+    false,
+    227,
+    "SingularTangentError"
+   ],
+   [
+    0.98828125,
+    true,
+    153,
+    ""
+   ],
+   [
+    0.990234375,
+    true,
+    182,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.45316314697265625,
+  "blas_threads": "1",
+  "seconds": 108.8064629000146,
+  "mesh_seconds": 1.5775921999884304
+ }
+]

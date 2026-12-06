@@ -1,0 +1,55 @@
+021-arai-tagyo-ej1-ssr  familia A h = 4.0 (497 T6): F = 1.439453125, [1.439453125, 1.44140625] found; errores -0.796 %, -0.661 % -> CUMPLE (6.5 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 11 s; pedidos 16, recortes 0, roturas 0, pico 0.10 GiB por proceso, hilos BLAS 1
+    F = 1: converge (61 it)
+    F = 1.5: no converge (179 it) LineSearchError
+    F = 1.25: converge (75 it)
+    F = 1.375: converge (83 it)
+    F = 1.4375: converge (91 it)
+    F = 1.46875: no converge (149 it) LineSearchError
+    F = 1.45312: no converge (196 it) LineSearchError
+    F = 1.44531: no converge (165 it) LineSearchError
+    F = 1.44141: no converge (217 it) LineSearchError
+    F = 1.43945: converge (96 it)
+021-arai-tagyo-ej1-ssr  familia A h = 2.0 (2102 T6): F = 1.4140625, [1.4140625, 1.416015625] found; errores -2.546 %, -2.411 % -> CUMPLE (6.5 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 28 s; pedidos 16, recortes 0, roturas 0, pico 0.21 GiB por proceso, hilos BLAS 1
+    F = 1: converge (75 it)
+    F = 1.5: no converge (134 it) LineSearchError
+    F = 1.25: converge (86 it)
+    F = 1.375: converge (96 it)
+    F = 1.4375: no converge (172 it) LineSearchError
+    F = 1.40625: converge (104 it)
+    F = 1.42188: no converge (172 it) SingularTangentError
+    F = 1.41406: converge (109 it)
+    F = 1.41797: no converge (178 it) LineSearchError
+    F = 1.41602: no converge (209 it) LineSearchError
+021-arai-tagyo-ej1-ssr  familia A h = 1.0 (8417 T6): F = 1.40625, [1.40625, 1.408203125] found; errores -3.084 %, -2.949 % -> CUMPLE (6.5 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 125 s; pedidos 16, recortes 0, roturas 0, pico 0.65 GiB por proceso, hilos BLAS 1
+    F = 1: converge (89 it)
+    F = 1.5: no converge (182 it) LineSearchError
+    F = 1.25: converge (111 it)
+    F = 1.375: converge (116 it)
+    F = 1.4375: no converge (161 it) SingularTangentError
+    F = 1.40625: converge (131 it)
+    F = 1.42188: no converge (162 it) LineSearchError
+    F = 1.41406: no converge (204 it) LineSearchError
+    F = 1.41016: no converge (190 it) LineSearchError
+    F = 1.4082: no converge (208 it) SingularTangentError
+021-arai-tagyo-ej1-ssr  familia B h = 2.8 (1053 T6): F = 1.421875, [1.421875, 1.423828125] found; errores -2.007 %, -1.873 % -> CUMPLE (6.5 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 10 s; pedidos 16, recortes 0, roturas 0, pico 0.14 GiB por proceso, hilos BLAS 1
+    F = 1: converge (66 it)
+    F = 1.5: no converge (153 it) LineSearchError
+    F = 1.25: converge (81 it)
+    F = 1.375: converge (91 it)
+    F = 1.4375: no converge (148 it) LineSearchError
+    F = 1.40625: converge (94 it)
+    F = 1.42188: converge (101 it)
+    F = 1.42969: no converge (166 it) LineSearchError
+    F = 1.42578: no converge (165 it) LineSearchError
+    F = 1.42383: no converge (244 it) SingularTangentError
+021-arai-tagyo-ej1-ssr  familia B h = 1.4 (4359 T6): F = 1.41015625, [1.41015625, 1.412109375] found; errores -2.815 %, -2.680 % -> CUMPLE (6.5 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 57 s; pedidos 16, recortes 0, roturas 0, pico 0.39 GiB por proceso, hilos BLAS 1
+    F = 1: converge (79 it)
+    F = 1.5: no converge (178 it) LineSearchError
+    F = 1.25: converge (101 it)
+    F = 1.375: converge (105 it)
+    F = 1.4375: no converge (164 it) LineSearchError
+    F = 1.40625: converge (120 it)
+    F = 1.42188: no converge (178 it) LineSearchError
+    F = 1.41406: no converge (180 it) SingularTangentError
+    F = 1.41016: converge (127 it)
+    F = 1.41211: no converge (238 it) SingularTangentError

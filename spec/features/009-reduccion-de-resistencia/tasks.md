@@ -280,12 +280,16 @@ verde en los tres sistemas). La parte D empieza en la v0.0.30.
   de BLAS (de 2,39 a 0,92 GiB de pico por proceso en el 017 fino; las mismas pruebas).
   `CHANGELOG_v0.0.30.md`.
 
-- [ ] T20. **Los casos 016 y 017** (sin peso): el estudio de malla con las dos familias, la malla
+- [x] T20. **Los casos 016 y 017** (sin peso): el estudio de malla con las dos familias, la malla
   del caso, su `modelo.ogrfem2d` y el banco. Sigue en `CHANGELOG_v0.0.30.md`.
 
   *Hecho cuando:* la malla de cada caso es la primera que cumple con el intervalo entero dentro de
   su tolerancia en las dos familias; la identidad F · q = q_lim del 016 con su malla; si no cumple
   ninguna, hallazgo y no se afloja la tolerancia.
+
+  *Hecho (2026-12-06)*: los dos, familia A con h = 0,5 (811 T6); todas las mallas de los dos
+  estudios cumplen y el error baja; la identidad, exacta. Un archivo por variante y `run_ssr_case`
+  en el banco; fuera de `PENDING`. `CHANGELOG_v0.0.30.md`.
 - [ ] T21. **Los casos 018 y 019** (taludes con peso, asociados), y **las medidas de D7**: 019 y el
   talud de Tschuchnigg con ψ = 0, y F con 50 y 200 iteraciones y con 4 y 8 particiones.
 

@@ -56,6 +56,8 @@ CASE_010 = "010-zapata-circular-cox"
 #: tests/test_cases_013_015_v0025.py)
 BY_MODEL = ("013-prandtl-zapata-tresca-malla-general", "014-prandtl-zapata-c-phi-malla-general",
             "015-zapata-circular-malla-general")
+#: the cases of the strength reduction in the bench (spec 009, part D), one file per variant
+BY_SSR = ("016-prandtl-presion-tresca-ssr", "017-prandtl-presion-c-phi-ssr")
 
 
 def _cheap(case):
@@ -82,10 +84,14 @@ def _refused(call, text):
 class TestTheBenchKnowsItsCases:
     def test_the_cases_that_say_bench_are_those_it_runs(self):
         cases = banco.bench_cases()
-        assert set(cases) == set(banco.RUNNERS) == {CASE_009, CASE_010, *BY_MODEL}
+        assert set(cases) == set(banco.RUNNERS) == {CASE_009, CASE_010, *BY_MODEL, *BY_SSR}
         for name, case in cases.items():
             assert case["por_que_en_el_banco"].strip(), name
-            if name in BY_MODEL:
+            if name in BY_SSR:
+                assert case["modelo"]["malla"]["h"] is not None, name
+                for v in case["variantes"]:
+                    assert (banco.CASES / name / v["archivo"]).exists(), (name, v["id"])
+            elif name in BY_MODEL:
                 # its mesh is in its model, which the bench opens
                 assert case["modelo"]["malla"]["h"] is not None, name
                 assert (banco.CASES / name / case["modelo"]["archivo"]).exists(), name

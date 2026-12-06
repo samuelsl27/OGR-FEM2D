@@ -341,13 +341,14 @@ def ssr_footing_mesh_settings(b: float, h: float, family: str = "A",
 
 
 def model_ssr_footing(name: str, variant: str, h: float | None = None,
-                      family: str = "A") -> md.Model:
+                      family: str | None = None) -> md.Model:
     """Case 016 or 017, variant ``variant`` ("a" or "b"), as a model, not
     meshed: the geometry, the material and the boundary of its sibling (013
     or 014), a uniform pressure q (normal, into the ground: on the flat
     surface, vertical and downward) on the footing's segment in one stage,
     the settings of the solution of the case, and its strength reduction on
-    that stage. ``h``: the size of its mesh; None is the case's."""
+    that stage. ``h`` and ``family``: the size of its mesh and its family;
+    None is the case's (the family, A when the case has none)."""
     case_ = case(name)
     c = case_["modelo"]
     geo, mat = c["geometria"], c["material"]
@@ -355,6 +356,7 @@ def model_ssr_footing(name: str, variant: str, h: float | None = None,
     h = c["malla"]["h"] if h is None else h
     if h is None:
         raise ValueError(f"{name}: its mesh is not fixed yet")
+    family = (c["malla"]["familia"] or "A") if family is None else family
     q = KPA * next(v["q"] for v in case_["variantes"] if v["id"] == variant)
     ext = B("ext", md.EXTERNAL, ((0.0, -d), (w, -d), (w, 0.0), (b, 0.0), (0.0, 0.0)), True,
             (md.SegmentAttr(FOOTING_SEGMENT, divisions=math.ceil(b / h)),), name="Exterior")
@@ -380,6 +382,22 @@ def model_ssr_footing(name: str, variant: str, h: float | None = None,
         solver=_solver(c["fase"]),
         ssr=_ssr_settings(c),
         mesh_settings=ssr_footing_mesh_settings(b, h, family, c["malla"]["nudos_contorno"]))
+
+
+def ssr_path(name: str, variant: str | None = None) -> Path:
+    """The file of a case of the strength reduction: that of its variant
+    (016 and 017, one per pressure: its "archivo"), or the case's."""
+    c = case(name)
+    if variant is None:
+        return CASES / name / c["modelo"]["archivo"]
+    return CASES / name / next(v["archivo"] for v in c["variantes"] if v["id"] == variant)
+
+
+def ssr_model(name: str, variant: str | None = None) -> md.Model:
+    """The model of a case of the strength reduction with the mesh its
+    study fixed, meshed: what its file holds."""
+    m = model_ssr_footing(name, variant) if name in SSR_FOOTINGS else model_slope(name)
+    return translate.mesh(m)
 
 
 def model_slope(name: str, h: float | None = None) -> md.Model:

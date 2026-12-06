@@ -1,0 +1,55 @@
+019-talud-c-phi-griffiths-lane-ssr  familia A h = 2.0 (291 T6): F = 1.439453125, [1.439453125, 1.44140625] found; errores +4.308 %, +4.450 % -> NO CUMPLE (3.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 3 s; pedidos 16, recortes 0, roturas 0, pico 0.06 GiB por proceso, hilos BLAS 1
+    F = 1: converge (36 it)
+    F = 1.5: no converge (148 it) LineSearchError
+    F = 1.25: converge (64 it)
+    F = 1.375: converge (75 it)
+    F = 1.4375: converge (87 it)
+    F = 1.46875: no converge (164 it) LineSearchError
+    F = 1.45312: no converge (149 it) LineSearchError
+    F = 1.44531: no converge (144 it) SingularTangentError
+    F = 1.44141: no converge (160 it) LineSearchError
+    F = 1.43945: converge (91 it)
+019-talud-c-phi-griffiths-lane-ssr  familia A h = 1.0 (1107 T6): F = 1.40625, [1.40625, 1.408203125] found; errores +1.902 %, +2.044 % -> CUMPLE (3.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 12 s; pedidos 16, recortes 0, roturas 0, pico 0.14 GiB por proceso, hilos BLAS 1
+    F = 1: converge (40 it)
+    F = 1.5: no converge (144 it) LineSearchError
+    F = 1.25: converge (72 it)
+    F = 1.375: converge (85 it)
+    F = 1.4375: no converge (159 it) LineSearchError
+    F = 1.40625: converge (98 it)
+    F = 1.42188: no converge (157 it) LineSearchError
+    F = 1.41406: no converge (173 it) LineSearchError
+    F = 1.41016: no converge (160 it) LineSearchError
+    F = 1.4082: no converge (180 it) LineSearchError
+019-talud-c-phi-griffiths-lane-ssr  familia A h = 0.5 (4500 T6): F = 1.390625, [1.390625, 1.392578125] found; errores +0.770 %, +0.911 % -> CUMPLE (3.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 77 s; pedidos 16, recortes 0, roturas 0, pico 0.37 GiB por proceso, hilos BLAS 1
+    F = 1: converge (48 it)
+    F = 1.5: no converge (143 it) LineSearchError
+    F = 1.25: converge (90 it)
+    F = 1.375: converge (108 it)
+    F = 1.4375: no converge (149 it) LineSearchError
+    F = 1.40625: no converge (160 it) LineSearchError
+    F = 1.39062: converge (123 it)
+    F = 1.39844: no converge (190 it) SingularTangentError
+    F = 1.39453: no converge (186 it) LineSearchError
+    F = 1.39258: no converge (179 it) LineSearchError
+019-talud-c-phi-griffiths-lane-ssr  familia B h = 1.4 (559 T6): F = 1.421875, [1.421875, 1.423828125] found; errores +3.034 %, +3.176 % -> NO CUMPLE (3.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 9 s; pedidos 16, recortes 0, roturas 0, pico 0.10 GiB por proceso, hilos BLAS 1
+    F = 1: converge (38 it)
+    F = 1.5: no converge (143 it) LineSearchError
+    F = 1.25: converge (68 it)
+    F = 1.375: converge (80 it)
+    F = 1.4375: no converge (157 it) LineSearchError
+    F = 1.40625: converge (82 it)
+    F = 1.42188: converge (94 it)
+    F = 1.42969: no converge (169 it) LineSearchError
+    F = 1.42578: no converge (159 it) LineSearchError
+    F = 1.42383: no converge (175 it) LineSearchError
+019-talud-c-phi-griffiths-lane-ssr  familia B h = 0.7 (2271 T6): F = 1.396484375, [1.396484375, 1.3984375] found; errores +1.195 %, +1.336 % -> CUMPLE (3.0 %); 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 28 s; pedidos 16, recortes 0, roturas 0, pico 0.21 GiB por proceso, hilos BLAS 1
+    F = 1: converge (44 it)
+    F = 1.5: no converge (124 it) LineSearchError
+    F = 1.25: converge (79 it)
+    F = 1.375: converge (93 it)
+    F = 1.4375: no converge (152 it) SingularTangentError
+    F = 1.40625: no converge (144 it) LineSearchError
+    F = 1.39062: converge (97 it)
+    F = 1.39844: no converge (184 it) LineSearchError
+    F = 1.39453: converge (98 it)
+    F = 1.39648: converge (173 it)

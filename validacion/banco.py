@@ -233,6 +233,102 @@ def run_model_footing(case: dict, model=None, stages=None, say=print) -> list[Ch
     return plateau_checks(case, {"nombre": "modelo", "comparaciones": case["comparaciones"]}, *curve)
 
 
+# ------------------------------------------------ the strength reduction (016 to 021)
+
+def ssr_reduction(m, say=None):
+    """The strength reduction of a case's model (spec 009): translated to
+    the engine's input as the program does it (``translate.ssr_input``: its
+    stage, its settings, its materials and areas, its processes, from the
+    model's share of the processor) and run with the Rust engine; ``say``
+    hears every trial as it ends."""
+    from ogr_fem2d.engine import strength_reduction as sr
+    engine, ins = translate.to_engine(m), translate.ssr_input(m)
+
+    def heard(run):
+        row = run.row
+        say(f"    F = {row.factor:.6g}: {'converge' if row.converged else 'no converge'} "
+            f"({row.iterations} it, {run.seconds:.0f} s)"
+            + ("" if row.converged else f" {row.failure.split(':')[0]}"))
+    return sr.run(engine, ins.stage, ins.settings, ins.reduce, ins.elastic, RUST,
+                  workers=ins.workers, progress=heard if say is not None else None)
+
+
+def _comparison(case: dict, magnitude: str) -> dict | None:
+    return next((c for c in case["comparaciones"] if c["magnitud"] == magnitude), None)
+
+
+def ssr_checks(case: dict, variant: dict | None, result) -> list[Check]:
+    """The comparisons of a case of the strength reduction for one variant
+    (None: the case has none) on the search's ``result``: the final
+    interval, both ends, within the tolerance of the expected F (D16), and
+    the reason the search stopped. An interval with an end missing meets
+    nothing."""
+    name = "" if variant is None else f"{variant['id']}: "
+    want = case["valor_esperado"]["valor"] if variant is None else variant["F"]
+    tol = _comparison(case, "F")["tolerancia_relativa"]
+    lo, hi = result.interval
+    if lo is None or hi is None:
+        checks = [Check(f"{name}F", math.nan, tol, False,
+                        f"sin intervalo: [{lo}, {hi}] ({result.reason})")]
+    else:
+        errors = [x / want - 1.0 for x in (lo, hi)]
+        worst = max(errors, key=abs)
+        checks = [Check(f"{name}F", worst, tol, all(abs(e) <= tol for e in errors),
+                        f"[{lo:.6g}, {hi:.6g}] frente a {want:.6g}: errores "
+                        + ", ".join(f"{100 * e:+.3f} %" for e in errors)
+                        + f" (tolerancia {100 * tol:g} %)")]
+    reason = _comparison(case, "razon")
+    if reason is not None:
+        checks.append(Check(f"{name}razon", math.nan, math.nan, result.reason == reason["valor"],
+                            f"{result.reason} (se pide {reason['valor']})"))
+    return checks
+
+
+def identity_checks(case: dict, factors: dict[str, float]) -> list[Check]:
+    """The identity F q of case 016 (its comparison «F q»): with phi = 0
+    the critical factor of each variant times its pressure is the same."""
+    identity = _comparison(case, "F q")
+    if identity is None:
+        return []
+    products = {v["id"]: factors[v["id"]] * v["q"] for v in case["variantes"]
+                if factors.get(v["id"]) is not None}
+    tol = identity["tolerancia_relativa"]
+    if len(products) < len(case["variantes"]):
+        return [Check("F q", math.nan, tol, False, "falta el factor de una variante")]
+    values = list(products.values())
+    spread = max(values) / min(values) - 1.0
+    return [Check("F q", spread, tol, spread <= tol,
+                  ", ".join(f"{k}: {p:.6g}" for k, p in products.items())
+                  + f": separacion {100 * spread:.3f} % (hasta {100 * tol:g} %)")]
+
+
+def run_ssr_case(case: dict, models=None, say=print) -> list[Check]:
+    """A case of the strength reduction (016 to 021) through its files (one
+    per variant, or the case's): each search with its comparisons, and the
+    identity between the variants when the case asks for it. ``models``
+    (for a test): the model of each variant (key None: the case's) in place
+    of its file."""
+    variants = case.get("variantes") or [None]
+    checks, factors = [], {}
+    for variant in variants:
+        key = None if variant is None else variant["id"]
+        if models is not None:
+            m = models[key]
+        else:
+            m = ogr_file.read(CASES / case["id"] / (case["modelo"]["archivo"] if variant is None
+                                                    else variant["archivo"]))
+        if variant is not None:
+            say(f"  variante {key}")
+        red = ssr_reduction(m, say)
+        res = red.result
+        say(f"    {len(res.trials)} pruebas ({res.computed} calculadas en {res.batches} tandas, "
+            f"{red.workers} procesos de {red.asked})")
+        checks += ssr_checks(case, variant, res)
+        factors[key] = res.factor
+    checks += identity_checks(case, factors)
+    return checks
+
+
 #: What measures each bench case. A case that says it runs here and has no
 #: entry is an error (the suite checks it: tests/test_bench_v0020.py).
 RUNNERS = {
@@ -241,6 +337,8 @@ RUNNERS = {
     "013-prandtl-zapata-tresca-malla-general": run_model_footing,
     "014-prandtl-zapata-c-phi-malla-general": run_model_footing,
     "015-zapata-circular-malla-general": run_model_footing,
+    "016-prandtl-presion-tresca-ssr": run_ssr_case,
+    "017-prandtl-presion-c-phi-ssr": run_ssr_case,
 }
 
 

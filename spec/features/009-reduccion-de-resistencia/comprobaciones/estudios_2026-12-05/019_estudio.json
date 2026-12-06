@@ -1,0 +1,462 @@
+[
+ {
+  "case": "019-talud-c-phi-griffiths-lane-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 2.0,
+  "elements": 291,
+  "expected": 1.38,
+  "tolerance": 0.03,
+  "factor": 1.439453125,
+  "interval": [
+   1.439453125,
+   1.44140625
+  ],
+  "reason": "found",
+  "errors": [
+   0.04308197463768115,
+   0.04449728260869579
+  ],
+  "within": false,
+  "trials": [
+   [
+    1.0,
+    true,
+    36,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    148,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    64,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    75,
+    ""
+   ],
+   [
+    1.4375,
+    true,
+    87,
+    ""
+   ],
+   [
+    1.46875,
+    false,
+    164,
+    "LineSearchError"
+   ],
+   [
+    1.453125,
+    false,
+    149,
+    "LineSearchError"
+   ],
+   [
+    1.4453125,
+    false,
+    144,
+    "SingularTangentError"
+   ],
+   [
+    1.44140625,
+    false,
+    160,
+    "LineSearchError"
+   ],
+   [
+    1.439453125,
+    true,
+    91,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.05968475341796875,
+  "blas_threads": "1",
+  "seconds": 3.0359686999872793,
+  "mesh_seconds": 0.044038399995770305
+ },
+ {
+  "case": "019-talud-c-phi-griffiths-lane-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 1.0,
+  "elements": 1107,
+  "expected": 1.38,
+  "tolerance": 0.03,
+  "factor": 1.40625,
+  "interval": [
+   1.40625,
+   1.408203125
+  ],
+  "reason": "found",
+  "errors": [
+   0.01902173913043481,
+   0.020437047101449446
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    40,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    144,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    72,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    85,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    159,
+    "LineSearchError"
+   ],
+   [
+    1.40625,
+    true,
+    98,
+    ""
+   ],
+   [
+    1.421875,
+    false,
+    157,
+    "LineSearchError"
+   ],
+   [
+    1.4140625,
+    false,
+    173,
+    "LineSearchError"
+   ],
+   [
+    1.41015625,
+    false,
+    160,
+    "LineSearchError"
+   ],
+   [
+    1.408203125,
+    false,
+    180,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.143035888671875,
+  "blas_threads": "1",
+  "seconds": 11.905830600007903,
+  "mesh_seconds": 0.39839930000016466
+ },
+ {
+  "case": "019-talud-c-phi-griffiths-lane-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 0.5,
+  "elements": 4500,
+  "expected": 1.38,
+  "tolerance": 0.03,
+  "factor": 1.390625,
+  "interval": [
+   1.390625,
+   1.392578125
+  ],
+  "reason": "found",
+  "errors": [
+   0.007699275362318847,
+   0.009114583333333481
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    48,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    143,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    90,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    108,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    149,
+    "LineSearchError"
+   ],
+   [
+    1.40625,
+    false,
+    160,
+    "LineSearchError"
+   ],
+   [
+    1.390625,
+    true,
+    123,
+    ""
+   ],
+   [
+    1.3984375,
+    false,
+    190,
+    "SingularTangentError"
+   ],
+   [
+    1.39453125,
+    false,
+    186,
+    "LineSearchError"
+   ],
+   [
+    1.392578125,
+    false,
+    179,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.3711662292480469,
+  "blas_threads": "1",
+  "seconds": 76.75350340001751,
+  "mesh_seconds": 1.5610900000028778
+ },
+ {
+  "case": "019-talud-c-phi-griffiths-lane-ssr",
+  "variant": null,
+  "family": "B",
+  "h": 1.4,
+  "elements": 559,
+  "expected": 1.38,
+  "tolerance": 0.03,
+  "factor": 1.421875,
+  "interval": [
+   1.421875,
+   1.423828125
+  ],
+  "reason": "found",
+  "errors": [
+   0.030344202898550776,
+   0.03175951086956519
+  ],
+  "within": false,
+  "trials": [
+   [
+    1.0,
+    true,
+    38,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    143,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    68,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    80,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    157,
+    "LineSearchError"
+   ],
+   [
+    1.40625,
+    true,
+    82,
+    ""
+   ],
+   [
+    1.421875,
+    true,
+    94,
+    ""
+   ],
+   [
+    1.4296875,
+    false,
+    169,
+    "LineSearchError"
+   ],
+   [
+    1.42578125,
+    false,
+    159,
+    "LineSearchError"
+   ],
+   [
+    1.423828125,
+    false,
+    175,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.10477447509765625,
+  "blas_threads": "1",
+  "seconds": 9.056907700025477,
+  "mesh_seconds": 0.17689430000609718
+ },
+ {
+  "case": "019-talud-c-phi-griffiths-lane-ssr",
+  "variant": null,
+  "family": "B",
+  "h": 0.7,
+  "elements": 2271,
+  "expected": 1.38,
+  "tolerance": 0.03,
+  "factor": 1.396484375,
+  "interval": [
+   1.396484375,
+   1.3984375
+  ],
+  "reason": "found",
+  "errors": [
+   0.011945199275362306,
+   0.01336050724637694
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    44,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    124,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    79,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    93,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    152,
+    "SingularTangentError"
+   ],
+   [
+    1.40625,
+    false,
+    144,
+    "LineSearchError"
+   ],
+   [
+    1.390625,
+    true,
+    97,
+    ""
+   ],
+   [
+    1.3984375,
+    false,
+    184,
+    "LineSearchError"
+   ],
+   [
+    1.39453125,
+    true,
+    98,
+    ""
+   ],
+   [
+    1.396484375,
+    true,
+    173,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.21425247192382812,
+  "blas_threads": "1",
+  "seconds": 27.704115999978967,
+  "mesh_seconds": 0.7016413999954239
+ }
+]

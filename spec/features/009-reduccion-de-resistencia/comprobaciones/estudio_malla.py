@@ -88,7 +88,8 @@ def one(name, variant, family, h, expected, tol, workers) -> dict:
             "computed": res.computed, "batches": res.batches, "workers": red.workers,
             "asked": red.asked, "cut": red.cut, "broken": red.broken,
             "memory_gib": None if red.memory is None else red.memory / 1024 ** 3,
-            "blas_threads": os.environ.get("OPENBLAS_NUM_THREADS", ""),
+            "blas_threads": (os.environ.get("OPENBLAS_NUM_THREADS", "")
+                             or getattr(sr, "BLAS_THREADS", {}).get("OPENBLAS_NUM_THREADS", "")),
             "seconds": time.perf_counter() - clock, "mesh_seconds": meshed}
 
 

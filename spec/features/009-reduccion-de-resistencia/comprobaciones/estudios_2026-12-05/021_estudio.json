@@ -1,0 +1,462 @@
+[
+ {
+  "case": "021-arai-tagyo-ej1-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 4.0,
+  "elements": 497,
+  "expected": 1.451,
+  "tolerance": 0.065,
+  "factor": 1.439453125,
+  "interval": [
+   1.439453125,
+   1.44140625
+  ],
+  "reason": "found",
+  "errors": [
+   -0.007957873880082733,
+   -0.006611819434872546
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    61,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    179,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    75,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    83,
+    ""
+   ],
+   [
+    1.4375,
+    true,
+    91,
+    ""
+   ],
+   [
+    1.46875,
+    false,
+    149,
+    "LineSearchError"
+   ],
+   [
+    1.453125,
+    false,
+    196,
+    "LineSearchError"
+   ],
+   [
+    1.4453125,
+    false,
+    165,
+    "LineSearchError"
+   ],
+   [
+    1.44140625,
+    false,
+    217,
+    "LineSearchError"
+   ],
+   [
+    1.439453125,
+    true,
+    96,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.1039886474609375,
+  "blas_threads": "1",
+  "seconds": 11.496401300013531,
+  "mesh_seconds": 0.06680269999196753
+ },
+ {
+  "case": "021-arai-tagyo-ej1-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 2.0,
+  "elements": 2102,
+  "expected": 1.451,
+  "tolerance": 0.065,
+  "factor": 1.4140625,
+  "interval": [
+   1.4140625,
+   1.416015625
+  ],
+  "reason": "found",
+  "errors": [
+   -0.025456581667815392,
+   -0.024110527222605094
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    75,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    134,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    86,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    96,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    172,
+    "LineSearchError"
+   ],
+   [
+    1.40625,
+    true,
+    104,
+    ""
+   ],
+   [
+    1.421875,
+    false,
+    172,
+    "SingularTangentError"
+   ],
+   [
+    1.4140625,
+    true,
+    109,
+    ""
+   ],
+   [
+    1.41796875,
+    false,
+    178,
+    "LineSearchError"
+   ],
+   [
+    1.416015625,
+    false,
+    209,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.20580673217773438,
+  "blas_threads": "1",
+  "seconds": 28.1299140000192,
+  "mesh_seconds": 0.6195284000132233
+ },
+ {
+  "case": "021-arai-tagyo-ej1-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 1.0,
+  "elements": 8417,
+  "expected": 1.451,
+  "tolerance": 0.065,
+  "factor": 1.40625,
+  "interval": [
+   1.40625,
+   1.408203125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.030840799448656142,
+   -0.029494745003445955
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    89,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    182,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    111,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    116,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    161,
+    "SingularTangentError"
+   ],
+   [
+    1.40625,
+    true,
+    131,
+    ""
+   ],
+   [
+    1.421875,
+    false,
+    162,
+    "LineSearchError"
+   ],
+   [
+    1.4140625,
+    false,
+    204,
+    "LineSearchError"
+   ],
+   [
+    1.41015625,
+    false,
+    190,
+    "LineSearchError"
+   ],
+   [
+    1.408203125,
+    false,
+    208,
+    "SingularTangentError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.6519393920898438,
+  "blas_threads": "1",
+  "seconds": 125.27854100000695,
+  "mesh_seconds": 2.511395600013202
+ },
+ {
+  "case": "021-arai-tagyo-ej1-ssr",
+  "variant": null,
+  "family": "B",
+  "h": 2.8,
+  "elements": 1053,
+  "expected": 1.451,
+  "tolerance": 0.065,
+  "factor": 1.421875,
+  "interval": [
+   1.421875,
+   1.423828125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.02007236388697453,
+   -0.018726309441764344
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    66,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    153,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    81,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    91,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    148,
+    "LineSearchError"
+   ],
+   [
+    1.40625,
+    true,
+    94,
+    ""
+   ],
+   [
+    1.421875,
+    true,
+    101,
+    ""
+   ],
+   [
+    1.4296875,
+    false,
+    166,
+    "LineSearchError"
+   ],
+   [
+    1.42578125,
+    false,
+    165,
+    "LineSearchError"
+   ],
+   [
+    1.423828125,
+    false,
+    244,
+    "SingularTangentError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.13793563842773438,
+  "blas_threads": "1",
+  "seconds": 9.642835299979197,
+  "mesh_seconds": 0.1946190999879036
+ },
+ {
+  "case": "021-arai-tagyo-ej1-ssr",
+  "variant": null,
+  "family": "B",
+  "h": 1.4,
+  "elements": 4359,
+  "expected": 1.451,
+  "tolerance": 0.065,
+  "factor": 1.41015625,
+  "interval": [
+   1.41015625,
+   1.412109375
+  ],
+  "reason": "found",
+  "errors": [
+   -0.028148690558235767,
+   -0.02680263611302558
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    79,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    178,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    101,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    105,
+    ""
+   ],
+   [
+    1.4375,
+    false,
+    164,
+    "LineSearchError"
+   ],
+   [
+    1.40625,
+    true,
+    120,
+    ""
+   ],
+   [
+    1.421875,
+    false,
+    178,
+    "LineSearchError"
+   ],
+   [
+    1.4140625,
+    false,
+    180,
+    "SingularTangentError"
+   ],
+   [
+    1.41015625,
+    true,
+    127,
+    ""
+   ],
+   [
+    1.412109375,
+    false,
+    238,
+    "SingularTangentError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.3901252746582031,
+  "blas_threads": "1",
+  "seconds": 57.11119039999903,
+  "mesh_seconds": 0.8179479999816976
+ }
+]

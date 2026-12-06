@@ -1,0 +1,462 @@
+[
+ {
+  "case": "018-talud-arcilla-griffiths-lane-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 2.0,
+  "elements": 1150,
+  "expected": 1.47,
+  "tolerance": 0.03,
+  "factor": 1.4609375,
+  "interval": [
+   1.4609375,
+   1.462890625
+  ],
+  "reason": "found",
+  "errors": [
+   -0.006164965986394488,
+   -0.004836309523809534
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    67,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    182,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    79,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    87,
+    ""
+   ],
+   [
+    1.4375,
+    true,
+    89,
+    ""
+   ],
+   [
+    1.46875,
+    false,
+    164,
+    "LineSearchError"
+   ],
+   [
+    1.453125,
+    true,
+    95,
+    ""
+   ],
+   [
+    1.4609375,
+    true,
+    100,
+    ""
+   ],
+   [
+    1.46484375,
+    false,
+    171,
+    "LineSearchError"
+   ],
+   [
+    1.462890625,
+    false,
+    183,
+    "LineSearchError"
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.14191436767578125,
+  "blas_threads": "1",
+  "seconds": 9.482849099993473,
+  "mesh_seconds": 0.1431243999977596
+ },
+ {
+  "case": "018-talud-arcilla-griffiths-lane-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 1.0,
+  "elements": 4633,
+  "expected": 1.47,
+  "tolerance": 0.03,
+  "factor": 1.455078125,
+  "interval": [
+   1.455078125,
+   1.45703125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.010150935374149683,
+   -0.008822278911564618
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    79,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    174,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    94,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    104,
+    ""
+   ],
+   [
+    1.4375,
+    true,
+    107,
+    ""
+   ],
+   [
+    1.46875,
+    false,
+    176,
+    "LineSearchError"
+   ],
+   [
+    1.453125,
+    true,
+    111,
+    ""
+   ],
+   [
+    1.4609375,
+    false,
+    181,
+    "LineSearchError"
+   ],
+   [
+    1.45703125,
+    false,
+    210,
+    "LineSearchError"
+   ],
+   [
+    1.455078125,
+    true,
+    117,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.3995361328125,
+  "blas_threads": "1",
+  "seconds": 57.5987993000017,
+  "mesh_seconds": 0.6549771999998484
+ },
+ {
+  "case": "018-talud-arcilla-griffiths-lane-ssr",
+  "variant": null,
+  "family": "A",
+  "h": 0.5,
+  "elements": 18426,
+  "expected": 1.47,
+  "tolerance": 0.03,
+  "factor": 1.451171875,
+  "interval": [
+   1.451171875,
+   1.453125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.012808248299319702,
+   -0.011479591836734637
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    93,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    202,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    111,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    126,
+    ""
+   ],
+   [
+    1.4375,
+    true,
+    129,
+    ""
+   ],
+   [
+    1.46875,
+    false,
+    186,
+    "LineSearchError"
+   ],
+   [
+    1.453125,
+    false,
+    220,
+    "LineSearchError"
+   ],
+   [
+    1.4453125,
+    true,
+    132,
+    ""
+   ],
+   [
+    1.44921875,
+    true,
+    131,
+    ""
+   ],
+   [
+    1.451171875,
+    true,
+    144,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 1.5286979675292969,
+  "blas_threads": "1",
+  "seconds": 323.70700809999835,
+  "mesh_seconds": 2.7439588999841362
+ },
+ {
+  "case": "018-talud-arcilla-griffiths-lane-ssr",
+  "variant": null,
+  "family": "B",
+  "h": 1.4,
+  "elements": 2334,
+  "expected": 1.47,
+  "tolerance": 0.03,
+  "factor": 1.458984375,
+  "interval": [
+   1.458984375,
+   1.4609375
+  ],
+  "reason": "found",
+  "errors": [
+   -0.007493622448979553,
+   -0.006164965986394488
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    75,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    185,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    89,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    96,
+    ""
+   ],
+   [
+    1.4375,
+    true,
+    100,
+    ""
+   ],
+   [
+    1.46875,
+    false,
+    172,
+    "LineSearchError"
+   ],
+   [
+    1.453125,
+    true,
+    101,
+    ""
+   ],
+   [
+    1.4609375,
+    false,
+    209,
+    "LineSearchError"
+   ],
+   [
+    1.45703125,
+    true,
+    105,
+    ""
+   ],
+   [
+    1.458984375,
+    true,
+    111,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.22409439086914062,
+  "blas_threads": "1",
+  "seconds": 21.938668499991763,
+  "mesh_seconds": 0.4200132999976631
+ },
+ {
+  "case": "018-talud-arcilla-griffiths-lane-ssr",
+  "variant": null,
+  "family": "B",
+  "h": 0.7,
+  "elements": 9364,
+  "expected": 1.47,
+  "tolerance": 0.03,
+  "factor": 1.451171875,
+  "interval": [
+   1.451171875,
+   1.453125
+  ],
+  "reason": "found",
+  "errors": [
+   -0.012808248299319702,
+   -0.011479591836734637
+  ],
+  "within": true,
+  "trials": [
+   [
+    1.0,
+    true,
+    82,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    200,
+    "LineSearchError"
+   ],
+   [
+    1.25,
+    true,
+    107,
+    ""
+   ],
+   [
+    1.375,
+    true,
+    116,
+    ""
+   ],
+   [
+    1.4375,
+    true,
+    116,
+    ""
+   ],
+   [
+    1.46875,
+    false,
+    179,
+    "LineSearchError"
+   ],
+   [
+    1.453125,
+    false,
+    287,
+    "LineSearchError"
+   ],
+   [
+    1.4453125,
+    true,
+    122,
+    ""
+   ],
+   [
+    1.44921875,
+    true,
+    123,
+    ""
+   ],
+   [
+    1.451171875,
+    true,
+    129,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "asked": 16,
+  "cut": 0,
+  "broken": 0,
+  "memory_gib": 0.7850608825683594,
+  "blas_threads": "1",
+  "seconds": 145.36552500000107,
+  "mesh_seconds": 1.7893420000036713
+ }
+]
