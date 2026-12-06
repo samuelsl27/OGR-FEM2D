@@ -26,7 +26,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   *Hecho (2026-12-06)*: OK de la propietaria a D1–D17 y al plan; `plan_de_desarrollo.md` (la fila y
   la sección de la 010, la fila y la sección de la 016) y el «Fuera de alcance» de la spec 016, al
   día. La petición, en esta carpeta, para que la propietaria la lleve a la sesión de OGR-Core.
-- [ ] T0b. **Los casos 022 y 023 escritos antes de medir** (D15): `caso.md` y `esperado.json` con
+- [x] T0b. **Los casos 022 y 023 escritos antes de medir** (D15): `caso.md` y `esperado.json` con
   la fuente, el valor esperado, la tolerancia y su porqué, el dominio, el material, el agua, los
   ajustes del cálculo y del SSR (tolerancia de búsqueda 0.002), la malla a `null` y el estudio por
   hacer (dos familias; la más fina de A). En `PENDING`. Antes, sobre la página:
@@ -36,6 +36,19 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
   *Hecho cuando:* los dos casos están en un commit propio, antes de cualquier medida, y el test de
   los casos los reconoce como pendientes.
+
+  *Hecho (2026-12-06)*: `validacion/casos/022-talud-sumergido-ssr` y `023-arai-tagyo-ej3-ssr`, en
+  `PENDING` de `tests/test_validation_cases_v001.py`. Mutaciones (quitar uno de `PENDING`, fijarle la
+  malla): 2 de 2 detectadas. Sobre la página: la fig. 6.28 y la tabla 6.4 de DWB, renderizadas; el
+  `caso.md` y el `modelo.ogr` del caso 005 de Slip2D (el nivel, γw = 9.81, Hu = 1, γsat sin usar, la
+  superficie sin asignar, que aquí va explícita por D11); el `esperado.json` del 021, del que sale el
+  023. Decidido al escribirlos:
+  - el 022 en SI con conversión exacta y γw = 62.4 pcf, el del libro, que se dice con el resultado;
+  - el dominio de la ficha, con su estudio;
+  - la B del 022 en 0.14H y 0.07H, como la del 021;
+  - **la malla de los dos, la más fina de A**, escrita ya en el criterio (decisión de la propietaria
+    para la 009);
+  - no dicen `"se_corre_en": "banco"` hasta tener malla y runner.
 
 ## Parte A — v0.0.31: el agua en el motor
 

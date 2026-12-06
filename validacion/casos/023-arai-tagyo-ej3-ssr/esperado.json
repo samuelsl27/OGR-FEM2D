@@ -1,0 +1,164 @@
+{
+  "id": "023-arai-tagyo-ej3-ssr",
+  "ficha": "VER-SLP-12; el caso 005 de OGR Slip2D",
+  "fuente": "Arai, K. y Tagyo, K. (1985), Determination of noncircular slip surface giving the minimum factor of safety in slope stability analysis, Soils and Foundations 25(1), 43-51, ejemplo 3: Bishop simplificado 1.138",
+  "tipo_referencia": "comparacion",
+  "por_que_comparacion": "como el caso 021, su pareja seca: la referencia es de equilibrio limite",
+  "tolerancia_relativa": 0.055,
+  "por_que_la_tolerancia": "la de OGR Slip2D en su caso 005 (2.5 %: el valor de 1985 y los reanalisis modernos discrepan un 1.9 %) mas los 3 % de diferencia de metodo y de malla de los casos 018 y 019",
+  "por_que_en_el_banco": "como el caso 018",
+  "valor_esperado": {
+    "magnitud": "F",
+    "valor": 1.138,
+    "como": "el publicado (Bishop simplificado), el que usa OGR Slip2D en su caso 005"
+  },
+  "comparaciones": [
+    {
+      "magnitud": "F",
+      "como": "el factor critico (el mayor que converge) y el menor que no converge, los dos: el intervalo final entero dentro de la tolerancia (spec 009, D16)",
+      "tolerancia_relativa": 0.055
+    },
+    {
+      "magnitud": "razon",
+      "como": "la busqueda para porque encontro el factor (found), no por el limite de F ni por el de pruebas",
+      "valor": "found"
+    },
+    {
+      "magnitud": "F_slip2d",
+      "como": "el factor de OGR Slip2D en la misma geometria (Bishop simplificado y Spencer, su busqueda del caso 005), con la version que lo da",
+      "criterio": "ninguno: se anota la diferencia",
+      "valores": null,
+      "version": null
+    },
+    {
+      "magnitud": "cociente_con_el_021",
+      "como": "F_023 / F_021 (los dos con su malla), frente a 1.138 / 1.451 = 0.784 y al de OGR Slip2D",
+      "criterio": "ninguno: se anota"
+    }
+  ],
+  "modelo": {
+    "archivo": "modelo.ogrfem2d (por hacer, spec 010, T15)",
+    "analisis": "deformacion_plana",
+    "geometria": {
+      "unidad": "m",
+      "contorno": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          66.0,
+          0.0
+        ],
+        [
+          66.0,
+          35.0
+        ],
+        [
+          48.0,
+          35.0
+        ],
+        [
+          18.0,
+          15.0
+        ],
+        [
+          0.0,
+          15.0
+        ]
+      ],
+      "como": "la del modelo.ogr del caso 005 de OGR Slip2D, la del 021: talud de 20 m, 1:1.5, del pie (18, 15) a la coronacion (48, 35), sobre 15 m de suelo"
+    },
+    "material": {
+      "ley": "mohr_coulomb",
+      "E": 100000.0,
+      "nu": 0.3,
+      "c": 41.65,
+      "phi": 15.0,
+      "psi": 15.0,
+      "gamma": 18.82,
+      "unidad": "kPa, grados y kN/m3",
+      "ssr": true,
+      "por_que": "c', phi' y gamma, de Arai y Tagyo (un solo gamma, como el caso 005 de Slip2D); E y nu, los nominales de Griffiths y Lane, pag. 390; asociado (spec 009, D7)",
+      "usa_gamma_sat": false
+    },
+    "peso_y_tension_inicial": "el peso propio desde cero en la fase del SSR (body_force), con la presion en la misma fase, sin tension inicial (como el 021; spec 009, D13)",
+    "contorno": "los dos lados, restriccion en x; la base, fija; la superficie, libre (Griffiths y Lane, pag. 391)",
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh (spec 003, mesher.mesh), desde tests/_cases_model.py",
+      "tipo": "uniforme: cota h en todo el dominio, sin ventanas",
+      "elemento": "T6",
+      "B": 1.4142135623730951,
+      "familia": null,
+      "h": null,
+      "familias": {
+        "A": "h = 4, 2 y 1 m (H/5, H/10 y H/20, H = 20 m)",
+        "B": "h = 2.8 y 1.4 m, intercaladas con las de A (otra sucesion, no anidada con ella)"
+      },
+      "por_que": "el mecanismo de un talud no se sabe de antemano (es lo que el SSR busca): una malla uniforme no lo favorece; las dos familias, por la memoria de barrer los bordes de la malla (una familia anidada puede converger limpia por suerte)"
+    },
+    "fase": {
+      "tolerancia": 1e-07,
+      "iteraciones_max": 50,
+      "escalones": 20,
+      "particiones_max": 4,
+      "busqueda_lineal": true,
+      "por_que": "los defectos del modelo (spec 007, T7; engine.model.Stage): el resultado que daria el programa a quien no toca los ajustes. En el SSR la rotura es la no convergencia (D3), asi que estos ajustes forman parte del criterio: su efecto se mide aparte (estudios.sensibilidad), sin criterio"
+    },
+    "ssr": {
+      "fase": "la unica (la 1)",
+      "modo": "busqueda",
+      "inicial": 1.0,
+      "paso": 0.5,
+      "tolerancia": 0.002,
+      "f_min": 0.01,
+      "f_max": 100.0,
+      "pruebas_max": 40,
+      "materiales": "el unico, marcado",
+      "areas": "ninguna",
+      "por_que": "los defectos de D1 salvo la tolerancia de la busqueda, 0.002 (D16), cinco veces menor que la de defecto para que el intervalo final quepa holgado en la tolerancia del caso"
+    },
+    "caso_hermano": "021-arai-tagyo-ej1-ssr: la misma geometria y el mismo material, sin agua",
+    "agua": {
+      "gamma_w": 9.81,
+      "metodo": "nivel_freatico",
+      "hu": 1.0,
+      "nivel": [
+        [
+          0.0,
+          15.0
+        ],
+        [
+          18.0,
+          15.0
+        ],
+        [
+          30.0,
+          23.0
+        ],
+        [
+          48.0,
+          29.0
+        ],
+        [
+          66.0,
+          32.0
+        ]
+      ],
+      "embalse": "ninguno: el nivel va por la superficie del contorno izquierdo a (30, 23) y despues dentro del terreno",
+      "por_que": "el nivel freatico del caso 005 de OGR Slip2D (su modelo.ogr, la superficie que su material toma por ser la primera, aqui explicita: spec 010, D11); u = gamma_w h con h la distancia vertical, u = 0 encima; gamma_w = 9.81, el de Slip2D"
+    }
+  },
+  "estudios": {
+    "malla": {
+      "que": "las familias A y B de modelo.malla.familias, con el dominio del caso",
+      "criterio": "F tiene que bajar o estabilizarse al refinar en cada familia; la malla del caso es la mas fina de A (decision de la propietaria del 2026-12-06 para los taludes de la spec 009), que tiene que cumplir la tolerancia con el intervalo entero; la de B mas cercana en tamano no puede separarse de ella mas de la mitad de la tolerancia. Si no cumple, si F no se estabiliza o si las dos familias se separan, es un hallazgo (regla 6) y no se afloja la tolerancia"
+    },
+    "sensibilidad": {
+      "que": "con la malla del caso, F con 50 y 200 iteraciones y con 4 y 8 particiones",
+      "criterio": "ninguno: se anota cuanto mueve F (regla 12)"
+    }
+  },
+  "notas": "Escrito antes de la primera medida (2026-12-06), con la malla a null. Spec 010, T0b.",
+  "se_correra_en": "banco (cuando tenga su malla y su runner: hasta entonces, en PENDING de la suite y fuera del banco)"
+}

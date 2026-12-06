@@ -1,0 +1,169 @@
+{
+  "id": "022-talud-sumergido-ssr",
+  "ficha": "VER-SLP-35",
+  "fuente": "Duncan, J. M., Wright, S. G. y Brandon, T. L. (2014), Soil Strength and Slope Stability, 2.a ed., Wiley: fig. 6.28 y tabla 6.4, pags. 109-110 (en la 1.a ed., 2005, fig. 6.27): Spencer F = 1.60 con 30 y con 60 ft de agua sobre la coronacion; gamma_w = 62.4 pcf, el de los ejemplos del libro (pag. 155)",
+  "tipo_referencia": "publicada",
+  "tolerancia_relativa": 0.03,
+  "por_que_la_tolerancia": "como los casos 018 y 019: la referencia es de equilibrio limite publicado con todos los datos, no una cota; el SSR asociado y Spencer no tienen por que coincidir, y un 3 % cubre la diferencia de metodo y el error de malla",
+  "se_correra_en": "banco (cuando tenga su malla y su runner: hasta entonces, en PENDING de la suite y fuera del banco)",
+  "por_que_en_el_banco": "un SSR de un talud con la malla fina tarda minutos (spec 009: de 1 a 5 minutos con 16 procesos)",
+  "valor_esperado": {
+    "magnitud": "F",
+    "valor": 1.6,
+    "como": "Spencer, publicado, el mismo con 30 y con 60 ft de agua: talud 2.5:1, H = 30 ft, c' = 100 psf, phi' = 20 grados, gamma = 128 pcf, gamma_w = 62.4 pcf, sumergido"
+  },
+  "variantes": [
+    {
+      "id": "a",
+      "archivo": "modelo_a.ogrfem2d",
+      "agua_sobre_la_coronacion_ft": 30.0,
+      "nivel": 22.86,
+      "F": 1.6
+    },
+    {
+      "id": "b",
+      "archivo": "modelo_b.ogrfem2d",
+      "agua_sobre_la_coronacion_ft": 60.0,
+      "nivel": 32.004000000000005,
+      "F": 1.6,
+      "por_que": "la identidad 3 de la spec 010 (D16): la altura del agua sobre el talud no cambia las tensiones efectivas ni F (Griffiths y Lane 1999, pag. 399; Duncan, Wright y Brandon, tabla 6.4)"
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "F",
+      "como": "el factor critico (el mayor que converge) y el menor que no converge, los dos: el intervalo final entero dentro de la tolerancia (spec 009, D16)",
+      "tolerancia_relativa": 0.03
+    },
+    {
+      "magnitud": "razon",
+      "como": "la busqueda para porque encontro el factor (found), no por el limite de F ni por el de pruebas",
+      "valor": "found"
+    },
+    {
+      "magnitud": "identidad_variantes",
+      "como": "las dos variantes dan el mismo intervalo final",
+      "criterio": "iguales; si difieren, es un hallazgo (regla 6)"
+    },
+    {
+      "magnitud": "F_slip2d",
+      "como": "el factor de OGR Slip2D en el mismo modelo (Spencer, con su busqueda), con la version que lo da",
+      "criterio": "ninguno: se anota la diferencia",
+      "valores": null,
+      "version": null
+    }
+  ],
+  "modelo": {
+    "archivo": "modelo_a.ogrfem2d y modelo_b.ogrfem2d (por hacer, spec 010, T14)",
+    "analisis": "deformacion_plana",
+    "geometria": {
+      "unidad": "m",
+      "contorno": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          42.672000000000004,
+          0.0
+        ],
+        [
+          42.672000000000004,
+          13.716000000000001
+        ],
+        [
+          32.004000000000005,
+          13.716000000000001
+        ],
+        [
+          9.144,
+          4.572
+        ],
+        [
+          0.0,
+          4.572
+        ]
+      ],
+      "como": "en ft: (0, 0), (140, 0), (140, 45), (105, 45), (30, 15), (0, 15), por 0.3048 exacto. El talud 2.5:1 de la fig. 6.28 (H = 30 ft); la fig. no dibuja cimiento ni plataformas: las de aqui son las de la ficha (15 ft de cimiento, 30 ft de plataforma al pie y 35 ft en la coronacion)"
+    },
+    "conversion": {
+      "ft": 0.3048,
+      "psf_a_kPa": 0.047880258980335835,
+      "pcf_a_kN_m3": 0.15708746384624617,
+      "como": "1 ft = 0.3048 m y 1 lbf = 4.4482216152605 N, exactos"
+    },
+    "material": {
+      "ley": "mohr_coulomb",
+      "E": 100000.0,
+      "nu": 0.3,
+      "c": 4.788025898033584,
+      "phi": 20.0,
+      "psi": 20.0,
+      "gamma": 20.10719537231951,
+      "usa_gamma_sat": false,
+      "unidad": "kPa, grados y kN/m3",
+      "ssr": true,
+      "por_que": "c', phi' y gamma, de la fig. 6.28 (gamma es el total del suelo sumergido); E y nu, los nominales de Griffiths y Lane, pag. 390; asociado (spec 009, D7)"
+    },
+    "agua": {
+      "gamma_w": 9.802257744005761,
+      "metodo": "nivel_freatico",
+      "hu": 1.0,
+      "nivel": "horizontal, en todo el ancho, a la cota de cada variante",
+      "embalse": "gamma_w (nivel - y) normal a todo el contorno superior (spec 010, D4)",
+      "por_que": "la presion hidrostatica del talud sumergido; gamma_w, el del libro (62.4 pcf), no el defecto del programa (9.81): se dice con el resultado (regla 12)"
+    },
+    "peso_y_tension_inicial": "el peso propio desde cero en la fase del SSR (body_force), con la presion en la misma fase, sin tension inicial (spec 009, D13)",
+    "contorno": "los dos lados, restriccion en x; la base, fija; la superficie, libre, con el embalse",
+    "dominio": "el de la ficha (15 ft de cimiento); el estudio lo mide con 30 ft (estudios.dominio)",
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh (spec 003, mesher.mesh), desde tests/_cases_model.py",
+      "tipo": "uniforme: cota h en todo el dominio, sin ventanas",
+      "elemento": "T6",
+      "B": 1.4142135623730951,
+      "familia": null,
+      "h": null,
+      "familias": {
+        "A": "h = 1.8288, 0.9144 y 0.4572 m (H/5, H/10 y H/20, H = 9.144 m)",
+        "B": "h = 1.28016 y 0.64008 m (0.14H y 0.07H, como la B del 021), intercaladas con las de A"
+      },
+      "por_que": "el mecanismo de un talud no se sabe de antemano (es lo que el SSR busca): una malla uniforme no lo favorece; las dos familias, por la memoria de barrer los bordes de la malla (una familia anidada puede converger limpia por suerte)"
+    },
+    "fase": {
+      "tolerancia": 1e-07,
+      "iteraciones_max": 50,
+      "escalones": 20,
+      "particiones_max": 4,
+      "busqueda_lineal": true,
+      "por_que": "los defectos del modelo (spec 007, T7; engine.model.Stage): el resultado que daria el programa a quien no toca los ajustes. En el SSR la rotura es la no convergencia (D3), asi que estos ajustes forman parte del criterio: su efecto se mide aparte (estudios.sensibilidad), sin criterio"
+    },
+    "ssr": {
+      "fase": "la unica (la 1)",
+      "modo": "busqueda",
+      "inicial": 1.0,
+      "paso": 0.5,
+      "tolerancia": 0.002,
+      "f_min": 0.01,
+      "f_max": 100.0,
+      "pruebas_max": 40,
+      "materiales": "el unico, marcado",
+      "areas": "ninguna",
+      "por_que": "los defectos de D1 salvo la tolerancia de la busqueda, 0.002 (D16), cinco veces menor que la de defecto para que el intervalo final quepa holgado en la tolerancia del caso"
+    }
+  },
+  "estudios": {
+    "malla": {
+      "que": "las familias A y B de modelo.malla.familias, con el dominio del caso, en las dos variantes",
+      "criterio": "F tiene que bajar o estabilizarse al refinar en cada familia; la malla del caso es la mas fina de A (decision de la propietaria del 2026-12-06 para los taludes de la spec 009), que tiene que cumplir la tolerancia con el intervalo entero; la de B mas cercana en tamano no puede separarse de ella mas de la mitad de la tolerancia. Si no cumple, si F no se estabiliza o si las dos familias se separan, es un hallazgo (regla 6) y no se afloja la tolerancia"
+    },
+    "sensibilidad": {
+      "que": "con la malla del caso, F con 50 y 200 iteraciones y con 4 y 8 particiones",
+      "criterio": "ninguno: se anota cuanto mueve F (regla 12)"
+    },
+    "dominio": {
+      "que": "con la malla del caso, el cimiento de 30 ft bajo el pie en lugar de 15",
+      "criterio": "si F cambia mas de un 0.5 %, el caso pasa al cimiento de 30 ft y se anota; si no, se queda el de la ficha"
+    }
+  },
+  "notas": "Escrito antes de la primera medida (2026-12-06), con la malla a null. Spec 010, T0b."
+}
