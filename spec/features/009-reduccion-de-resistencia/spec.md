@@ -304,13 +304,18 @@ Para pedir por la biblioteca de la UPCT, en orden de utilidad:
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde
-- [ ] Los casos 016 a 021 dentro de la tolerancia fijada antes de medir, con su estudio de malla
-- [ ] Algoritmo y reglas de reducción documentados con su fuente (`docs/motor/reduccion.md`)
-- [ ] Lo que se reduce y lo que no, los ajustes y los avisos, mostrados con el resultado (regla 12)
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog de cada versión registrando qué se encontró
-- [ ] Las fichas de los casos usados, con su «Seguimiento»; la 010 con SLP-12 y `TI-GRAV`
+- [x] Todos los RF con su test en verde (uno a uno, en `CHANGELOG_v0.0.30.md`, T23; suite entera
+      en verde)
+- [x] Los casos 016 a 021 dentro de la tolerancia fijada antes de medir, con su estudio de malla (el
+      banco, 6 de 6; la malla de los taludes, la más fina de su estudio por decisión de la
+      propietaria del 2026-12-06)
+- [x] Algoritmo y reglas de reducción documentados con su fuente (`docs/motor/reduccion.md`)
+- [x] Lo que se reduce y lo que no, los ajustes y los avisos, mostrados con el resultado (regla 12)
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú (los censos de la
+      suite)
+- [x] Changelog de cada versión registrando qué se encontró (v0.0.26 a v0.0.28 y v0.0.30)
+- [x] Las fichas de los casos usados, con su «Seguimiento» (SLP-01, 10, 12, 21, 47 y 87); la 010
+      con SLP-12 y `TI-GRAV` (su «Antes de abrirla»)
 
 ## Decisiones (propuestas y aprobadas por la propietaria el 2026-12-05)
 

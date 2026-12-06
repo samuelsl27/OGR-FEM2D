@@ -227,3 +227,68 @@ tienen su malla.
   - el banco usa su runner y sus comprobaciones en una malla gruesa;
   - Slip2D se dice y no se juzga, solo en 020 y 021.
 - Mutación: la diferencia con Slip2D desde la cota superior. Hace fallar un test.
+
+## T23: el cierre de la spec 009
+
+**Los RF, uno a uno** (todos en verde en la suite entera):
+
+| RF | Qué | Tests |
+|---|---|---|
+| RF-1 | La búsqueda con las resistencias reducidas | `test_ssr_search_v0026` (`TestTheSearch`), `test_ssr_run_v0026`, `test_reduction_rules_v0026`, `test_ssr_identities_v0026`; los casos 016 a 021 en el banco |
+| RF-2 | Búsqueda y barrido; F < 1 | `test_ssr_search_v0026` (`test_down_below_one`, `TestTheSweep`); `test_ssr_calculate_v0027` (`test_the_ssrs_own_stage_below_one`); caso 016 b |
+| RF-3 | El criterio de la 007; el resultado dice criterio, ajustes y tolerancia | `test_ssr_run_v0026` (`TestTheTrial`), `test_ssr_translate_v0027` (`TestWhatDecides`), `test_ssr_report_v0027` |
+| RF-4 | Las cuatro razones de parar, dichas | `test_ssr_search_v0026` (`test_every_trial_converges_up_to_f_max`, `test_no_trial_converges_down_to_f_min`, `test_the_trials_run_out`), `test_ssr_report_v0027` |
+| RF-5 | El mismo estado de partida; el orden no cuenta | `test_ssr_identities_v0026` (`TestEveryTrialFromTheStateKept`), `test_ssr_search_v0026` (`TestSeveralProcesses`), `test_ssr_start_v0026` |
+| RF-6 | Qué se reduce y cómo, listado | `test_reduction_rules_v0026`, `test_ssr_translate_v0027` (`TestWhatTheEngineIsGiven`), `test_ssr_report_v0027` |
+| RF-7 | Hoek-Brown marcado, rechazado con su motivo | `test_ssr_validation_v0027` (`test_hoek_brown_marked`), `test_reduction_rules_v0026` |
+| RF-8 | El aviso con ψ < φ o residual | `test_ssr_translate_v0027` (`test_the_sweep_and_the_warnings`) |
+| RF-9 | Las áreas: copia elástica solo en las pruebas, dicho y dibujado | `test_ssr_translate_v0027` (`TestTheAreas`), `test_ssr_identities_v0026` (`TestMarksAndAreas`), `test_ssr_validation_v0027`, `test_gui_ssr_areas_v0028` |
+| RF-10 | El `/ssr` del `.h5` con su huella | `test_ssr_results_v0027`, `test_ssr_calculate_v0027` (`TestTheSsrWritten`) |
+| RF-11 | `gamma_max`, vectores y curva | `test_gui_ssr_interpret_v0028` |
+| RF-12 | Modelo, archivo, huella y operaciones en todos los sitios | `test_ssr_model_v0027`, `test_ssr_ops_v0027` (`TestEverywhere`), `test_gui_ssr_v0028` |
+| RF-13 | Referencia en Python, motor sin interfaz, parada y progreso | `test_ssr_identities_v0026` (`TestRustAndTheReference`), `test_ssr_calculate_v0027` (`TestTheStop`), `test_gui_ssr_progress_v0028` |
+
+**El barrido de las reglas 7 y 12.**
+
+- **Regla 7, cada ajuste nuevo mueve el número:**
+  - estimación, paso, tolerancia, pruebas, f_min, f_max, modo y factor final:
+    `test_ssr_search_v0026`, `TestEverySettingMovesIt`;
+  - la marca del material y las áreas: `TestMarksAndAreas`;
+  - la fase: `test_an_earlier_stage`;
+  - «Procesadores a usar» mueve los procesos y no el número, que es lo que dice D18:
+    `test_two_the_same`.
+  - Lo de esta versión (el recorte por memoria y el hilo de BLAS) no es un ajuste; sus tests
+    demuestran que cambia los procesos y el pico, y no las pruebas.
+- **Regla 12, los ajustes con el resultado:** los ajustes, el criterio, las reglas y los avisos van
+  en la sección de lo que decide el resultado (`translate.ssr_values`), en el informe y en la
+  ventana.
+
+**Las fichas** (fuera del repositorio, `../Referencias/Ejemplos/Casos_por_problema/VER-SLP/`), con su
+«Seguimiento»:
+
+- SLP-01 → caso 020; SLP-10 → caso 021; SLP-21 y SLP-87 → caso 016;
+- SLP-12 pasa a la 010;
+- SLP-47 no se usa: su anomalía (8–9 % por debajo de Taylor) no se reproduce en el 018 (−1,3 %).
+
+**La spec 010** anota en su «Antes de abrirla» lo que le pasa la 009: SLP-12, `TI-GRAV` con su
+identidad, las presiones fijas durante el SSR, el hallazgo con ψ < φ y el coste de los taludes.
+
+**Al día:**
+
+- el plan de desarrollo, en la fila y la sección de la 009 y de la 011;
+- la hoja de ruta;
+- `docs/motor/reduccion.md`, con los procesos y la memoria, los casos y el hallazgo con ψ < φ.
+
+**El coste de los casos, para la 011** (banco, 16 procesos, Rust con `faer`):
+
+| Caso | Segundos |
+|---|---|
+| 016 | 20 |
+| 017 | 19 |
+| 018 (18 426 T6) | 312 |
+| 019 | 54 |
+| 020 | 243 |
+| 021 | 126 |
+
+Los criterios de finalización de `spec.md` están marcados. **La spec queda en manos de la
+propietaria para cerrarla.**

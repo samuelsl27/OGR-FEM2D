@@ -165,3 +165,41 @@ caso 008:
 - cada prueba desde el estado guardado.
 
 Lo medido y el coste de un SSR, en `docs/changelog/CHANGELOG_v0.0.26.md`.
+
+## Los procesos y la memoria (spec 009, parte D; v0.0.30)
+
+`run` reparte las pruebas en un conjunto de procesos de `ogr_core.processes` (`_Pool`). Las pruebas
+son las mismas con cualquier número de procesos (D18), así que nada de lo que sigue cambia un
+número, solo el tiempo:
+
+- **Tantos procesos como quepan.** Cada prueba dice el pico de memoria de su proceso
+  (`TrialRun.memory`, `peak_memory`). Tras cada tanda, el conjunto se recorta, si hace falta, a los
+  procesos que caben en la memoria libre de antes de abrirlo, con el mayor pico visto y la reserva
+  del 20 % del núcleo (`workers_for_memory`). Nunca crece, y sin memoria libre conocida no se
+  recorta.
+- **Un conjunto roto no acaba el cálculo.** Si un proceso muere (`BrokenProcessPool`), la tanda se
+  calcula otra vez con la mitad de procesos, hasta uno.
+- **Un hilo de BLAS por proceso** (`BLAS_THREADS`): las tres variables a 1 en el entorno mientras
+  vive el conjunto, que sus procesos heredan al arrancar. Con los hilos por defecto, cada proceso
+  reservaba un búfer por hilo de la máquina: 2.39 GiB de pico en el caso 017 fino frente a 0.92 GiB
+  con uno.
+- `Reduction` dice con cuántos procesos terminó, cuántos se pidieron, cuántas veces se recortó o se
+  rompió y el mayor pico.
+
+## Los casos (spec 009, parte D)
+
+Los seis casos del SSR se miden en el banco (`validacion/banco.py`, `run_ssr_case`) con el modelo de
+su archivo, traducido como en el programa. Se compara el intervalo final entero con la tolerancia,
+la razón (`found`) y, en el 016, la identidad F·q. Las mallas salen de sus estudios con dos
+familias. En las zapatas (016 y 017) es la más gruesa que cumple, h = 0.5 m, donde F ya es estable.
+En los taludes es la más fina de A, H/20 (decisión de la propietaria del 2026-12-06): F todavía
+bajaba al refinar, y la malla gruesa acercaba F a las referencias de equilibrio límite. Lo medido y
+las tablas, en `docs/changelog/CHANGELOG_v0.0.30.md`.
+
+**Con ψ < φ el SSR no da un factor (D7, medido en la T21).** En el caso 019, con ψ = 0 y no ψ = φ,
+la búsqueda da [0.979, 0.980] con H/20 y [0.961, 0.963] con H/40, frente a 1.35 de Griffiths y Lane
+con ψ = 0. El talud de Tschuchnigg (Sysala et al. 2021, §8.2) da 1.58, 1.50 y 1.14 con h = 2, 1 y
+0.5 m, frente a 1.27–1.35 «sin determinar» en su tabla 1. Las pruebas dejan de converger sin estar
+en colapso, y el número depende de la malla. Por eso el resultado avisa junto al factor
+(`fem.deciding.ssr_dilatancy`) y los casos son asociados. La robustez con flujo no asociado es de
+la spec 011.

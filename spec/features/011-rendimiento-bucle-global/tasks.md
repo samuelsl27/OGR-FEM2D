@@ -51,5 +51,9 @@
 
 ## La vuelta
 
-- [ ] C1. La 009, parte D, con el solver que quede. El plan de desarrollo y la fila de la 011, al
+- [x] C1. La 009, parte D, con el solver que quede. El plan de desarrollo y la fila de la 011, al
   día.
+
+  *Hecho (2026-12-06)*: la parte D de la 009 se midió con `faer` (v0.0.30); el plan de desarrollo
+  y la fila de la 011 dicen lo hecho, y lo que le deja la 009: con ψ = 0 el SSR no da un factor, y
+  el coste de sus casos en el banco.

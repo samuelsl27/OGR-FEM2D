@@ -309,10 +309,15 @@ verde en los tres sistemas). La parte D empieza en la v0.0.30.
   *Hecho (2026-12-06)*: 020 a −0,47 % y 021 a −3,08 % (tolerancias 5 y 6,5 %), con H/20; Slip2D
   0.1.546 da 0,9885 y 0,9880, y 1,4123 y 1,4092 (Bishop y Spencer): el SSR, a −0,2 a −0,4 % de
   ellos. El banco, 6 de 6; `PENDING`, vacía.
-- [ ] T23. **El cierre**: el barrido de las reglas 7 y 12 (cada ajuste nuevo mueve el número y va
+- [x] T23. **El cierre**: el barrido de las reglas 7 y 12 (cada ajuste nuevo mueve el número y va
   con el resultado); los RF uno a uno; las fichas (SLP-01, 10, 12, 21, 47 y 87) con su
   «Seguimiento»; la 010 con `TI-GRAV` y SLP-12; el plan de desarrollo y la hoja de ruta al día; el
   coste de los casos, para la 011.
 
   *Hecho cuando:* los criterios de finalización de `spec.md`, marcados, y la spec, en manos de la
   propietaria para cerrarla.
+
+  *Hecho (2026-12-06)*: los RF uno a uno y el barrido de las reglas 7 y 12, en
+  `CHANGELOG_v0.0.30.md`; las seis fichas con su «Seguimiento»; la 010 con lo que le pasa la 009;
+  el plan de desarrollo, la hoja de ruta y `docs/motor/reduccion.md`, al día; el coste de los casos,
+  en la 011. **En manos de la propietaria para cerrarla.**

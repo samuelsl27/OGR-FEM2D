@@ -43,9 +43,9 @@ numeración 004–019 es la de este plan; desde la 020 son specs nuevas.
 | 006 | `006-interfaz-y-calculo` | 1 | En cuatro partes, una versión cada una (D2, 2026-11-24): A, lo que falta sin Qt; B, operaciones y transporte; C, modelador; D, cálculo e interpretación y el cierre de la fase |
 | 007 | `007-convergencia-y-colapso` | 2 | **Cerrada el 2026-11-29**, en dos partes: A, el motor y STR-05 (v0.0.16); B, el modelo, las operaciones y la interfaz (v0.0.17). La robustez con flujo no asociado, hallazgo aceptado, pasa a la 011 |
 | 008 | `008-leyes-plasticas` | 2 | Con el contrato común de ley constitutiva y el material plástico en el modelo. **Cerrada el 2026-12-05** (abierta el 2026-12-03), en tres partes (D16): A, el contrato y el Mohr-Coulomb completo (v0.0.18); B, Drucker-Prager y GHB (v0.0.19); C, el modelo, los resultados y la interfaz (v0.0.20); y lo que salió al medir los casos y al repasar los requisitos, hasta la v0.0.25. Sin el modelo de usuario como código externo (D1) y sin la conversión a GHB, que pasa a la 020 (D9) |
-| 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF |
+| 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF. **Terminada el 2026-12-06, en manos de la propietaria para cerrarla**: A, el motor (v0.0.26); B, el modelo, el archivo, el cálculo y el informe (v0.0.27); C, la interfaz (v0.0.28); D, los casos 016 a 021 en el banco y la memoria de los procesos (v0.0.30). La v0.0.29 fue la parte del solver de la 011 |
 | 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático |
-| 011 | `011-rendimiento-bucle-global` | 2 | |
+| 011 | `011-rendimiento-bucle-global` | 2 | La parte del solver (`faer`), hecha en la v0.0.29 (su rama, fusionada el 2026-12-06). Queda la robustez con ψ < φ, con las medidas de la 009 (D7) |
 | 012 | `012-fases-de-construccion` | 3 | |
 | 013 | `013-revestimientos` | 3 | |
 | 014 | `014-bulones` | 3 | Con clavos y puntales |
@@ -289,6 +289,15 @@ colapso).
     Griffiths y Lane frente a Bishop y Morgenstern y a Taylor, y SLP-01 y SLP-10 como
     comparaciones; todos con flujo asociado o Tresca (D7: con ψ < φ el factor no es único);
   - cuatro versiones, v0.0.26 a v0.0.29, todas en `main`: no toca `rust/`.
+- *Terminada el 2026-12-06* (la parte D, en la v0.0.30, porque la v0.0.29 fue el solver de la 011):
+  los seis casos cumplen en el banco (016 y 017, analíticos, a menos de +0.83 %; 018 y 019 frente a
+  Taylor y a Bishop y Morgenstern, −1.3 % y +0.8 %; 020 y 021, comparaciones, −0.5 % y −3.1 %, con
+  OGR Slip2D a −0.2 a −0.4 %). Las mallas de los taludes son la más fina de su estudio (H/20; la
+  más gruesa que cumplía aún no tenía F estable, decisión de la propietaria). Con ψ = 0 el SSR no da
+  un factor (019: 0.98 frente a 1.35; Tschuchnigg: de 1.58 a 1.14 con la malla), lo que lleva la
+  011. Hallazgo de memoria: 16 procesos con una malla fina rompían el conjunto de procesos; ahora
+  caben los que caben (núcleo v0.2.22), un conjunto roto sigue con la mitad, y cada proceso usa un
+  hilo de BLAS.
 
 ### Spec 010 — Presiones intersticiales hidrostáticas (si se aprueba P3)
 - Nivel freático y líneas piezométricas, Hu, Ru, rejilla de presiones (los siete interpoladores de
@@ -314,6 +323,12 @@ colapso).
   51 % del tiempo, montar la matriz dispersa en el 17 % y la integración en Rust en el 3.5 %: el
   reparto por hilos que compensa es el del solver. Lee el ajuste «Procesadores a usar» de la 009
   (D18), por defecto el 50 %, como OGR Slip2D.
+- *Hecha la parte del solver (v0.0.29, 2026-12-06)*: `faer` en la variante de Rust, ×2.5 frente a
+  SuperLU y con los casos del banco en su tolerancia; los hilos del solver no compensan (uno por
+  defecto). **Lo que le deja la 009**: con ψ = 0 el SSR no da un factor (019 con ψ = 0: 0.98 y 0.96
+  según la malla, frente a 1.35; el talud de Tschuchnigg: 1.58, 1.50 y 1.14), así que la robustez con
+  flujo no asociado es lo que falta para que el SSR sirva con ψ < φ; y el coste de sus casos en el
+  banco con 16 procesos: 016 y 017, 20 s; 018, 312 s (18 426 T6); 019, 54 s; 020, 243 s; 021, 126 s.
 
 ---
 

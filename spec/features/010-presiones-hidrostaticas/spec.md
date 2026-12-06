@@ -34,6 +34,23 @@ OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
 - [ ] Releer las fichas de los casos que la cierran y su «Seguimiento».
 - [ ] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
       la propietaria.
+- [ ] **Lo que le pasa la 009** (su cierre, 2026-12-06; su `spec.md`, D13 y D16, y el changelog de
+      la v0.0.30):
+      - **SLP-12** (Arai y Tagyo, ej. 3, con agua): su pareja seca, SLP-10, es el caso 021 de la 009,
+        con la malla de su estudio (uniforme, H/20) y OGR Slip2D anotado al lado; el modelo con agua
+        puede salir del mismo constructor (`tests/_cases_model.py`, `model_slope`) y medirse con el
+        mismo runner del banco (`validacion/banco.py`, `run_ssr_case`).
+      - **`TI-GRAV`** (D13 de la 009): los taludes de la 009 cargan el peso desde cero en la fase del
+        SSR; aquí entra la tensión inicial por gravedad con el nivel freático, y la **identidad «peso
+        como tensión inicial = peso desde cero»** con flujo asociado (Griffiths y Lane 1999, pág.
+        390), que se escribe aquí.
+      - Las presiones, **fijas durante las pruebas del SSR** (RF-3): cada prueba resuelve la fase
+        desde el estado de la anterior (009, D4).
+      - **Con ψ < φ el SSR no da un factor** (009, D7, medido en la T21): el caso 019 con ψ = 0 da
+        0.98 y 0.96 con la malla frente a 1.35, y el talud de Tschuchnigg 1.58, 1.50 y 1.14. Los
+        casos que cierren esta spec, asociados, o la regularización de la 011 antes.
+      - El coste: un talud de H/20 (de 4 500 a 18 426 T6) tarda de 1 a 5 minutos en el banco con 16
+        procesos.
 
 ## Depende de
 
