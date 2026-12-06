@@ -146,7 +146,10 @@ Otros con interfaz: `VER-CON-02` (placa rígida sobre una junta lisa; fase 4), `
 - **Muelles**: el índice solo los pide en `VER-DYN-08` (dinámico, fase 7). Sin caso estático, un
   muelle sería un ajuste sin test que mueva un número validado (regla 7): fuera.
 - Contornos absorbentes y de campo libre (fase 7); la presión de agua en la interfaz (fase 4).
-- El geosintético como elemento, mientras la 010 no decida dónde va (su duda 13).
+- ~~El geosintético como elemento, mientras la 010 no decida dónde va (su duda 13).~~ *Decidido en
+  la 010 (su D14, aprobada el 2026-12-06): **los geosintéticos vienen a esta spec*** (GEOSINT, 12
+  casos; SLP-24 y SLP-48), con el elemento de tracción de la 013. Al abrirla: la rigidez de SLP-24
+  (P22), Borges y Cardoso (2002) y Leshchinsky y Han (2004), que no están.
 
 ## Criterios de finalización
 

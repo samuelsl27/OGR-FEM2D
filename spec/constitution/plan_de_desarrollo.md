@@ -44,13 +44,13 @@ numeración 004–019 es la de este plan; desde la 020 son specs nuevas.
 | 007 | `007-convergencia-y-colapso` | 2 | **Cerrada el 2026-11-29**, en dos partes: A, el motor y STR-05 (v0.0.16); B, el modelo, las operaciones y la interfaz (v0.0.17). La robustez con flujo no asociado, hallazgo aceptado, pasa a la 011 |
 | 008 | `008-leyes-plasticas` | 2 | Con el contrato común de ley constitutiva y el material plástico en el modelo. **Cerrada el 2026-12-05** (abierta el 2026-12-03), en tres partes (D16): A, el contrato y el Mohr-Coulomb completo (v0.0.18); B, Drucker-Prager y GHB (v0.0.19); C, el modelo, los resultados y la interfaz (v0.0.20); y lo que salió al medir los casos y al repasar los requisitos, hasta la v0.0.25. Sin el modelo de usuario como código externo (D1) y sin la conversión a GHB, que pasa a la 020 (D9) |
 | 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF. **Cerrada el 2026-12-06**: A, el motor (v0.0.26); B, el modelo, el archivo, el cálculo y el informe (v0.0.27); C, la interfaz (v0.0.28); D, los casos 016 a 021 en el banco y la memoria de los procesos (v0.0.30). La v0.0.29 fue la parte del solver de la 011 |
-| 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático |
-| 011 | `011-rendimiento-bucle-global` | 2 | La parte del solver (`faer`), hecha en la v0.0.29 (su rama, fusionada el 2026-12-06). Queda la robustez con ψ < φ, con las medidas de la 009 (D7) |
+| 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático y `TI-GRAV`. **Abierta el 2026-12-06** (D1–D17): A, el motor (v0.0.31); B, el modelo y el preproceso con el núcleo (v0.0.32); C, la interfaz (v0.0.33); D, los casos 022 y 023 y el cierre (v0.0.34). Sin geosintéticos, que pasan a la 016 (D14). Va antes que la robustez de la 011 |
+| 011 | `011-rendimiento-bucle-global` | 2 | La parte del solver (`faer`), hecha en la v0.0.29 (su rama, fusionada el 2026-12-06). Queda la robustez con ψ < φ, con las medidas de la 009 (D7), **después de la 010** (decisión de la propietaria del 2026-12-06) |
 | 012 | `012-fases-de-construccion` | 3 | |
 | 013 | `013-revestimientos` | 3 | |
 | 014 | `014-bulones` | 3 | Con clavos y puntales |
 | 015 | `015-juntas` | 3 | Con STR-06, que es una junta discreta |
-| 016 | `016-interfaz-estructural-y-contornos-infinitos` | 3 | Con pilotes |
+| 016 | `016-interfaz-estructural-y-contornos-infinitos` | 3 | Con pilotes, y con los geosintéticos desde la 010 (su D14) |
 | 017 | `017-flujo-estacionario` | 4 | |
 | 018 | `018-flujo-no-saturado-y-transitorio` | 4 | Con la tensión efectiva no saturada |
 | 019 | `019-no-drenado-y-consolidacion` | 4 | |
@@ -306,6 +306,19 @@ colapso).
   terreno (`TI-GRAV`) y el caso SLP-12 con el SSR.
 - Geosintéticos para los terraplenes reforzados (GEOSINT, 12 casos; duda 13: falta la rigidez del
   caso SLP-24).
+- *Revisada y aprobada por la propietaria el 2026-12-06* (D1–D17 de su `spec.md`):
+  - la presión entra en el motor como la fuerza ∫ Bᵀ m p dV (Zienkiewicz y Taylor 2000, ec. 4.46)
+    y el motor trabaja en tensiones efectivas; no toca `rust/`;
+  - las reglas del agua del núcleo piden un proyecto de Slip2D: **se pide a OGR-Core una capa sin
+    proyecto** (`pedido_ogr_core_agua.md`), que la parte B necesita;
+  - **dos interpoladores** en la rejilla (TPS e IDW), sin Chugh; u ≥ 0 hasta la fase 4;
+  - `TI-GRAV` con K y Kz por material, en efectivas;
+  - la cierran **022, SLP-35** (Spencer 1.60 de Duncan, Wright y Brandon 2014, 3 %) y **023,
+    SLP-12** (Bishop 1.138, 5.5 %), asociados, y diez identidades;
+  - **los geosintéticos pasan a la 016** (D14); SLP-07 (sin la rejilla), SLP-14 (referencias que
+    difieren un 7 %) y SLP-104 (ficha distinta de la fuente) no la cierran;
+  - cuatro versiones, v0.0.31 a v0.0.34, todas en `main`; **después, la robustez de la 011**
+    (decisión de la propietaria del 2026-12-06).
 
 ### Spec 011 — Rendimiento del bucle global (P4)
 - Ensamblaje y factorización: SuperLU frente a `faer` con A/B en el mismo proceso (método de la
@@ -351,7 +364,8 @@ Carranza-Torres 2002), 4 (signo del momento de los revestimientos), 12 (dilatanc
   interacción bulón-junta (Dight 1982).
 - **Spec 016 — Interfaz estructural, elementos infinitos y resultados de soporte**: interfaz
   estructural, elementos infinitos en el contorno (5 casos; fuente por localizar), gráficos de
-  bulones, revestimientos y juntas en la interpretación.
+  bulones, revestimientos y juntas en la interpretación. *Desde la 010 (su D14, 2026-12-06)*: los
+  geosintéticos (GEOSINT; SLP-24 y SLP-48), con el elemento de tracción de la 013.
 
 ## Fase 4 — Agua
 

@@ -1,0 +1,173 @@
+# Tareas — Spec 010, presiones intersticiales hidrostáticas
+
+> **Aprobadas por la propietaria (2026-12-06)**, con D1–D17 de `spec.md` y el plan de `plan.md`.
+
+Pequeñas y verificables, ordenadas por dependencia. Al terminar cada una:
+- este archivo y el changelog de su parte, al día;
+- la suite entera en verde
+  (`QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py --jobs 8`);
+- el commit en `main`, sin push hasta que la propietaria lo pida.
+
+Cada test lleva su cabecera y tiene dientes: mutaciones sistemáticas
+(`{etiqueta: (archivo, texto, sustituto)}`), anotadas aquí. Las tareas de interfaz cierran además
+con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una tarea pide tocar
+`rust/`, se para y se propone la rama corta (AGENTS.md).
+
+## Antes de programar
+
+- [x] T0. **Spec, plan y tareas aprobados**, con D1–D17, en un commit propio, con:
+  - la petición a OGR-Core (`pedido_ogr_core_agua.md`), entregada a la propietaria para su sesión;
+  - `plan_de_desarrollo.md` al día en la fila y la sección de la 010 (los geosintéticos a la 016,
+    dos interpoladores, `TI-GRAV`, los casos 022 y 023, las cuatro versiones) y en las de la 011 y la
+    016.
+
+  *Hecho cuando:* todo eso está en el commit, y la spec 016 dice que recibe los geosintéticos.
+
+  *Hecho (2026-12-06)*: OK de la propietaria a D1–D17 y al plan; `plan_de_desarrollo.md` (la fila y
+  la sección de la 010, la fila y la sección de la 016) y el «Fuera de alcance» de la spec 016, al
+  día. La petición, en esta carpeta, para que la propietaria la lleve a la sesión de OGR-Core.
+- [ ] T0b. **Los casos 022 y 023 escritos antes de medir** (D15): `caso.md` y `esperado.json` con
+  la fuente, el valor esperado, la tolerancia y su porqué, el dominio, el material, el agua, los
+  ajustes del cálculo y del SSR (tolerancia de búsqueda 0.002), la malla a `null` y el estudio por
+  hacer (dos familias; la más fina de A). En `PENDING`. Antes, sobre la página:
+  - la fig. 6.28 y la tabla 6.4 de DWB (renderizadas);
+  - el `caso.md` y el `modelo.ogr` del caso 005 de Slip2D;
+  - el `caso.md` del 021 (sus contornos y su material).
+
+  *Hecho cuando:* los dos casos están en un commit propio, antes de cualquier medida, y el test de
+  los casos los reconoce como pendientes.
+
+## Parte A — v0.0.31: el agua en el motor
+
+- [ ] T1. **La entrada del motor** (D1, D5): `Stage.pore_pressures` y `Stage.unit_weights`, una por
+  punto de integración o None, con sus reglas en `validate()`; `docs/motor/entrada.md`. Empieza
+  `CHANGELOG_v0.0.31.md` y `docs/motor/agua.md`.
+
+  *Hecho cuando:* cada regla rechaza lo suyo con su sitio (número, finitos, γ ≥ 0); None es lo de
+  hoy. Mutaciones: quitar cada comprobación.
+- [ ] T2. **La presión y el peso por punto en la carga de la fase** (D1, D5):
+  - `stage_load` con f_int(p m) (la rutina de la referencia, una vez por fase) y con la fuerza de
+    masa de un γ por punto (`loads.body_forces` con un γ por punto de la regla);
+  - el estado inicial σ′₀ = σ₀ + p₁ m;
+  - las tensiones que entrega el motor, efectivas, con `StageOutcome.pore_pressures`.
+
+  *Hecho cuando:* sin agua, los casos 005 a 021 y la suite dan lo mismo bit a bit (se comprueba
+  sobre las tensiones y los desplazamientos de un modelo de cada clase); p = 0 explícito = None; un
+  campo constante total con agua y sin peso no se mueve en la primera fase; f_int(p m) con p
+  uniforme es la presión sobre el contorno (identidad de la divergencia). Mutaciones: el signo de
+  p m, sin la componente σzz, p sumada en las dos variantes con rutinas distintas, el estado inicial
+  sin p₁, el peso del material en lugar del del punto.
+- [ ] T3. **Las identidades del motor** (D16: 1, 2, 3, 4, 8 y 9), sobre modelos discretos con p
+  dada por el test:
+  - la columna hidrostática;
+  - el talud sumergido frente al seco con γ′;
+  - la altura sobre la coronación;
+  - el nivel bajo el modelo;
+  - el SSR asociado con p fija, con 1 y con W procesos;
+  - Rust frente a la referencia.
+
+  Antes de medir, las tolerancias en el changelog: redondeo (1e-9 relativo) en 1 a 3; bit a bit en
+  4; en el SSR, la misma tabla de respuestas.
+
+  *Hecho cuando:* todas en verde. Si una exacta no lo es, se para y se reporta (regla 6).
+  Mutaciones: ponderar p con otra regla, embalse sin la componente del lado inclinado, recalcular p
+  en cada prueba.
+
+## Parte B — v0.0.32: el modelo y el preproceso
+
+- [ ] T4. **La fijación del núcleo con la capa del agua** (D2): `pyproject.toml`, el `.venv`
+  (`pip install --no-deps --force-reinstall`) y lo que pida su changelog, en un commit propio; la
+  suite entera con la versión nueva en su cabecera. **Si la etiqueta no existe, la parte B se para
+  aquí y se dice.** A la propietaria, la fila de `docs/consumidores.md` de OGR-Core.
+- [ ] T5. **El agua en el modelo y en el archivo** (D3, D5, D6, D10, D11):
+  - `WaterSurface`; el agua de cada material y de cada fase; γsat, K y Kz por material;
+  - `WaterSettings` (γw = 9.81); `WaterGrid`; el campo gravitatorio con la superficie real;
+  - sus reglas en `problems()` con su frase;
+  - formato 5, que lee la 4; la huella; las ediciones puras.
+
+  *Hecho cuando:* la 4 se lee sin agua; la 5 guarda y lee cada campo con los mismos bytes; la huella
+  cambia con cada cosa que cambia u y no con lo que no; un material con método de superficie y sin
+  superficie no es válido. Mutaciones: un campo sin escribir, sin leer o fuera de la huella.
+- [ ] T6. **El preproceso** (`model/water.py`; D2, D4, D5, D7–D11):
+  - p por punto y por fase con la capa del núcleo;
+  - la columna con las regiones de este modelo;
+  - el peso por punto (γsat bajo el nivel si se pide);
+  - el embalse como cargas de lado normales;
+  - la negativa si la superficie no cubre;
+  - los cortes de succión contados;
+  - `to_engine` con todo, y `deciding_values` del agua.
+
+  *Hecho cuando:* cada método da la expresión escrita en el test y la misma u que `pore_pressure_at`
+  en el proyecto de Slip2D del caso 005; identidades 5, 6 y 10; regla 7 para γw, Hu, Hu automático,
+  γsat, interpolador, ru, u constante y la superficie de cada fase. Mutaciones: Hu sin acotar, el
+  embalse con una línea piezométrica, Ru sin el agua embalsada, la columna con γsat sin pedirlo, la
+  rejilla sin el recorte del nivel freático.
+- [ ] T7. **`TI-GRAV` y el agua en el campo de estratos** (D6): σ′v = σv − u, σ′h = K σ′v, σ′z =
+  Kz σ′v, con u de la primera fase. K y Kz son del material en `TI-GRAV` y del estrato en el campo de
+  estratos. La conversión, en `conventions`. Los textos viejos que decían «spec 009».
+
+  *Hecho cuando:*
+  - superficie horizontal, elástico, K = ν/(1 − ν): la primera fase no mueve nada (redondeo);
+  - **en el SSR asociado de un talud grueso, F con el peso inicial = F desde cero** dentro de la
+    tolerancia de la búsqueda. Si no, se para y se reporta (regla 6);
+  - K y Kz mueven el número.
+
+  Mutaciones: K sobre la total, u de la última fase, la columna sin el agua embalsada.
+- [ ] T8. **Las operaciones** (D3): `water_surface_set` y `water_surface_delete`, `hydraulic_set`,
+  `water_settings`, `water_grid_set` y `water_grid_delete`; `material_set` con γsat, K y Kz;
+  `field_set` con la superficie real. Desde la ventana, la línea de órdenes y el MCP; el catálogo.
+
+  *Hecho cuando:* argumentos desconocidos o fuera de rango dan un error con su nombre; un paso de
+  deshacer; el censo de operaciones en verde.
+- [ ] T9. **La apertura de Slip2D trae el agua** (D3, D10, D11): las superficies, las propiedades
+  hidráulicas, la rejilla y la superficie resuelta explícita, todo dicho en el informe. Lo que no se
+  trae (filtración, desembalse, B-bar, `allow_suction`), también dicho.
+
+  *Hecho cuando:* el caso 005 de Slip2D se abre y da, punto a punto, la u de Slip2D; el informe lo
+  dice todo.
+- [ ] T10. **Los resultados** (D12):
+  - p por fase en el `.h5` (opcional, sin cambiar `format_version`);
+  - u y las efectivas en el catálogo y en las consultas;
+  - el informe y lo que decide el resultado.
+
+  *Hecho cuando:* un `.h5` de la v0.0.30 se lee con p = 0; σ = σ′ − p m en un único sitio; el censo
+  de `deciding_values`. Cierra `CHANGELOG_v0.0.32.md`.
+
+## Parte C — v0.0.33: la interfaz
+
+- [ ] T11. **El menú *Agua* y las superficies**: añadir un nivel freático o una línea piezométrica
+  (por clic o por tabla), editarla y borrarla, con su asignación a materiales al terminar (como
+  P07), su símbolo y su número en el lienzo.
+- [ ] T12. **Los diálogos**:
+  - propiedades hidráulicas por material, con la superficie de cada fase y Hu propio o automático;
+  - ajustes del agua (γw);
+  - la rejilla, con tabla, lectura de texto y tipo;
+  - γsat, K y Kz en el de materiales;
+  - la superficie real en el de la tensión de campo.
+- [ ] T13. **El dibujo y la interpretación**: el embalse y el agua en el lienzo; σ, σ′ y u en la
+  interpretación; el informe en la ventana; traducciones.
+
+  *Hecho cuando (C entera):* los censos de traducción, de menús y de operaciones en verde; cada
+  diálogo lee del modelo y aplica por su operación; la lista de la guía de interfaz. Cierra
+  `CHANGELOG_v0.0.33.md`.
+
+## Parte D — v0.0.34: los casos y el cierre
+
+- [ ] T14. **El caso 022** (SLP-35):
+  - el estudio de malla con dos familias y el del dominio;
+  - la malla, la más fina de A;
+  - el banco con las dos variantes y la identidad entre ellas;
+  - Slip2D (Spencer) en el mismo modelo, en «F_slip2d».
+- [ ] T15. **El caso 023** (SLP-12): lo mismo, con Slip2D (Bishop y Spencer, su caso 005) y el
+  cociente con el 021.
+- [ ] T16. **Las medidas sin criterio**:
+  - la curva F–L/H del ej. 5 de G&L sobre el talud del 019, con γ/γw dicho;
+  - SLP-14 (Ru = 0.5) con Slip2D al lado;
+  - la sensibilidad a las iteraciones y a las particiones en 022 y 023.
+- [ ] T17. **El cierre**:
+  - los RF, uno a uno, con sus tests;
+  - el barrido de las reglas 7 y 12;
+  - las fichas (SLP-12, 35, 14, 07, 104 y 48) con su «Seguimiento» y las anomalías de la revisión;
+  - el plan de desarrollo, la hoja de ruta y la 011, que es la siguiente;
+  - `CHANGELOG_v0.0.34.md`;
+  - la spec, en manos de la propietaria para cerrarla.
