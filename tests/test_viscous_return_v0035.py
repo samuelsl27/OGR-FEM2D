@@ -32,10 +32,18 @@ Invariants protected (Mohr-Coulomb, E1):
 * **eta_bar = 0 is the law of the source**: the field defaults to 0, and a
   law with viscosity 0 given explicitly is the same law.
 
+Invariants protected (Drucker-Prager, E2): the return to the cone is Eq.
+(15) of Duretz et al. (2019) with H = 0 (dgamma = Phi_trial / (G + K eta
+eta_bar + eta_v)), the stress outside by eta_v dgamma, with the pressure of
+Eq. (8.105); its tangent is the derivative; the viscous apex refused; 0 is
+the same law.
+
 Mutations (E1), 6 of 6 caught: eta_bar added twice on the plane; eta_bar on
 only one mechanism of the edges; the tangent of the plane without eta_bar;
 the other edge not tried; the active surfaces of the cut-off checked as if
 inviscid; the tangent of the corner with its first set of surfaces.
+Mutations (E2), 4 of 4 caught: dgamma without the viscous term, or with it
+twice; the tangent without it; the viscous apex taken as the inviscid one.
 """
 from __future__ import annotations
 
@@ -44,6 +52,7 @@ import random
 
 import numpy as np
 
+from ogr_fem2d.engine.reference import drucker_prager as dp
 from ogr_fem2d.engine.reference import mohr_coulomb as mc
 
 E, NU, C, PHI = 10000.0, 0.2, 3.45, math.radians(30.0)
@@ -281,3 +290,101 @@ class TestNoViscosityIsTheSource:
                         continue
                     ub = mc.update(b, start, inc, tangent=True)
                     assert ua == ub
+
+
+# ------------------------------------------------------------- Drucker-Prager (E2)
+def _dp(psi, eta, fit="plane_strain"):
+    return dp.DruckerPrager(E, NU, C, PHI, psi, fit, viscosity=eta)
+
+
+def _dp_numerical(m, start, inc, h=1e-8):
+    base = dp.update(m, start, inc)
+    columns = []
+    for j in range(3):
+        plus, minus = list(inc), list(inc)
+        plus[j] += h
+        minus[j] -= h
+        up, um = dp.update(m, start, tuple(plus)), dp.update(m, start, tuple(minus))
+        if up[1] != base[1] or um[1] != base[1]:
+            return None
+        columns.append([(up[0][c] - um[0][c]) / (2 * h) for c in (0, 1, 3)])
+    return [[columns[j][i] for j in range(3)] for i in range(3)]
+
+
+class TestDruckerPrager:
+    """E2: the return to the cone of Duretz et al. (2019), Eq. (15), with
+    H = 0, in the notation of de Souza Neto (Eqs. 8.112-8.117)."""
+
+    def test_eq_15_and_the_overstress(self):
+        rng = random.Random(41)
+        seen = 0
+        for fit in dp.FITS:
+            for psi in PSIS:
+                for eta in ETAS:
+                    m = _dp(psi, eta, fit)
+                    g, k = m.shear_modulus, m.bulk_modulus
+                    for _ in range(300):
+                        start = tuple(rng.uniform(-40.0, 0.0) for _ in range(3)) + (rng.uniform(-8, 8),)
+                        inc = tuple(rng.uniform(-3e-3, 3e-3) for _ in range(3))
+                        trial = tuple(s + d for s, d in zip(start, dp.stress_increment(E, NU, inc)))
+                        try:
+                            stress, region, _tangent = dp.update(m, start, inc)
+                        except mc.ReturnMappingError:
+                            continue
+                        if region != "cone":
+                            continue
+                        phi_trial = dp.yield_function(m, trial)
+                        dgamma = phi_trial / (g + k * m.eta * m.eta_bar + eta)      # Eq. (15)
+                        assert dgamma > 0.0
+                        # Phi(sigma) = eta_v dgamma: outside the cone by the overstress
+                        f = dp.yield_function(m, stress)
+                        assert abs(f - eta * dgamma) < 1e-9 * max(40.0, phi_trial), (f, eta * dgamma)
+                        # and the stress is trial - dgamma D N (Eq. 8.105)
+                        p, dev, root = dp._invariants(trial)
+                        expected_p = p - k * m.eta_bar * dgamma
+                        assert abs(sum(stress[:3]) / 3.0 - expected_p) < 1e-9 * 40.0
+                        seen += 1
+        assert seen > 1000
+
+    def test_the_tangent_is_the_derivative(self):
+        rng = random.Random(42)
+        seen = set()
+        for _ in range(2000):
+            m = _dp(rng.choice(PSIS), rng.choice(ETAS), rng.choice(dp.FITS))
+            start = tuple(rng.uniform(-40.0, 0.0) for _ in range(3)) + (rng.uniform(-8, 8),)
+            inc = tuple(rng.uniform(-3e-3, 3e-3) for _ in range(3))
+            try:
+                stress, region, tangent = dp.update(m, start, inc)
+                numerical = _dp_numerical(m, start, inc)
+            except mc.ReturnMappingError:
+                continue
+            if numerical is None:
+                continue
+            gap = max(abs(a - b) for ra, rb in zip(tangent, numerical) for a, b in zip(ra, rb))
+            assert gap < 1e-7 * E, (region, gap)
+            seen.add(region)
+        assert seen == {"elastic", "cone"}, seen
+
+    def test_the_apex_with_the_viscous_term_is_refused(self):
+        start, inc = (20.0, 20.0, 20.0, 0.0), (0.0, 0.0, 0.0)
+        assert dp.update(_dp(math.radians(10.0), 0.0), start, inc)[1] == "apex"
+        try:
+            dp.update(_dp(math.radians(10.0), 0.2 * G), start, inc)
+        except mc.ReturnMappingError as err:
+            assert "no source" in str(err)
+        else:
+            raise AssertionError("the viscous apex was not refused")
+
+    def test_zero_given_is_the_same_law(self):
+        rng = random.Random(43)
+        for psi in PSIS:
+            a = dp.DruckerPrager(E, NU, C, PHI, psi)
+            b = dp.DruckerPrager(E, NU, C, PHI, psi, viscosity=0.0)
+            for _ in range(300):
+                start = tuple(rng.uniform(-40.0, 5.0) for _ in range(3)) + (rng.uniform(-8, 8),)
+                inc = tuple(rng.uniform(-3e-3, 3e-3) for _ in range(3))
+                try:
+                    ua = dp.update(a, start, inc)
+                except mc.ReturnMappingError:
+                    continue
+                assert ua == dp.update(b, start, inc)

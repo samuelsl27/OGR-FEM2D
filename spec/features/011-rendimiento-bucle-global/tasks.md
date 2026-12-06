@@ -70,9 +70,9 @@
 
 ### Parte E — el retorno viscoso en la referencia (v0.0.35, `main`, sin tocar `rust/`)
 
-- [ ] E1. **Mohr-Coulomb** (D16): η̄ en el plano principal, en las aristas y en los retornos del
+- [x] E1. **Mohr-Coulomb** (D16): η̄ en el plano principal, en las aristas y en los retornos del
   corte a tracción, y en sus tangentes, en deformación plana y en axisimetría. El parámetro de la
-  ley vale 0 por defecto y va en la última columna de su fila. Lo que no tiene fuente se dice en el
+  ley vale 0 por defecto (la columna de la tabla, en la E3). Lo que no tiene fuente se dice en el
   docstring.
 
   *Hecho cuando:*
@@ -82,12 +82,26 @@
   - el vértice con ψ = 0 sigue rechazado.
 
   Mutaciones: η̄ sumado dos veces, o en una sola superficie de la arista; la tangente sin η̄.
-- [ ] E2. **Drucker-Prager** (D16): η̄ en el retorno al cono y en su tangente.
+
+  *Hecho (2026-12-06, 21e44f3)*:
+  - con η̄ = 0, 240 000 de 240 000 actualizaciones dan los mismos bits que la v0.0.34;
+  - mutaciones, 6 de 6 cazadas;
+  - dos defectos del primer borrador, corregidos: con viscosidad, el plano principal ya no acota a
+    los demás; y la tangente de la esquina del corte necesita su juego de superficies.
+
+  **Hallazgo**: algunos trials piden más superficies activas que sin viscosidad (los tres planos, o
+  cuatro en la esquina del corte). No tienen fuente y se rechazan; lo mide la parte G
+  (`CHANGELOG_v0.0.35.md`).
+- [x] E2. **Drucker-Prager** (D16): η̄ en el retorno al cono y en su tangente.
 
   *Hecho cuando:*
   - con η̄ = 0, bit a bit;
   - con η̄ > 0, el Δγ de Duretz et al. (2019), ec. (15), y su tangente, ec. (18), con H = 0;
   - el vértice con ψ = 0, rechazado.
+
+  *Hecho (2026-12-06)*: Δγ = Φ_trial / (G + K η η̄ + η_v), Duretz (15) con H = 0, y la A de la ec.
+  (8.132) con el término (Duretz, ec. 18). Con η_v = 0, 180 000 de 180 000 bit a bit; mutaciones,
+  4 de 4. El vértice con viscosidad, rechazado (sin fuente).
 - [ ] E3. **La columna y los rechazos** (D15):
   - `interface.MATERIAL_COLUMNS` documenta η̄;
   - Hoek-Brown y las leyes con caída frágil rechazan η̄ > 0 con su mensaje;

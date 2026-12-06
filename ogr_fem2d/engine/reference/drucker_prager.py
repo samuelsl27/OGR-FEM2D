@@ -42,6 +42,21 @@ Source: de Souza Neto, E. A., Perić, D. and Owen, D. R. J. (2008).
       A = 1 / (G + K eta eta_bar), D = s_trial / |s_trial|;
   and of the apex, Eq. (8.140) with H = 0: zero (Remark 8.5).
 
+The viscous term (spec 011, D16), a means of the calculation: with
+``viscosity`` eta_v = eta / dt > 0 (stress units) the return to the cone
+satisfies Phi(sigma) = eta_v dgamma in place of Phi = 0: Duretz, de Borst
+and Le Pourhiet (2019), Eq. (15), p. 5, read on the page, dlambda =
+F(sigma_trial) / (G + K sin(phi) sin(psi) + eta^vp / dt + H), their
+Drucker-Prager being this one with eta = sin(phi), xi = cos(phi) and
+eta_bar = sin(psi); in the notation above and with H = 0,
+
+    dgamma = Phi(trial) / (G + K eta eta_bar + eta_v).
+
+The term enters the tangent where a hardening modulus would (Duretz, Eq.
+18: the denominator H + eta^vp / dt + ...): Eq. (8.132) with A = 1 / (G + K
+eta eta_bar + eta_v). With eta_v = 0, the same code and the same bits. The
+apex with the viscous term has no source and is refused.
+
 Plane strain: the trial stress is three-dimensional with eps_zz = 0; the
 tangent is built on (eps_xx, eps_yy, eps_zz, gamma_xy) and the zz column is
 dropped. Axisymmetry is refused until a case validates it (spec 008, D12).
@@ -84,6 +99,9 @@ class DruckerPrager(LawParameters):
     phi: float
     psi: float
     fit: str = "plane_strain"
+    #: the viscous term eta / dt of spec 011 (D16), stress units: 0 is the
+    #: law of the source, bit for bit
+    viscosity: float = 0.0
 
     #: its kind and its parameters in the material table (interface.py):
     #: E, nu, c, phi, psi and the match by its index in FITS
@@ -153,12 +171,17 @@ def update(m: DruckerPrager, stress, strain_increment):
     scale = max(1.0, abs(m.cohesion), *(abs(x) for x in trial))
     if phi_trial <= TOLERANCE * scale:
         return trial, "elastic", _elastic_tangent(g, k)
-    dgamma = phi_trial / (g + k * eta * eta_bar)          # Eq. (8.117), H = 0
+    viscous = m.viscosity
+    # Eq. (8.117), H = 0; with the viscous term, Duretz et al. (2019), Eq. (15)
+    dgamma = phi_trial / (g + k * eta * eta_bar + viscous)
     if root - g * dgamma >= 0.0:                          # Eq. (8.123)
         factor = 1.0 - g * dgamma / root
         p_new = p - k * eta_bar * dgamma
         new = tuple(factor * x + (p_new if i < 3 else 0.0) for i, x in enumerate(dev))
-        return new, "cone", _cone_tangent(g, k, eta, eta_bar, dev, root, dgamma)
+        return new, "cone", _cone_tangent(g, k, eta, eta_bar, dev, root, dgamma, viscous)
+    if viscous:
+        raise ReturnMappingError("return to the Drucker-Prager apex with the viscous term: "
+                                 "it has no source (spec 011, D16)")
     if eta_bar == 0.0 or eta == 0.0:
         raise ReturnMappingError("return to the Drucker-Prager apex with psi = 0: "
                                  "no state satisfies it (de Souza Neto et al. 2008, p. 327)")
@@ -171,11 +194,12 @@ def _elastic_tangent(g, k):
     return [[lam + 2.0 * g, lam, 0.0], [lam, lam + 2.0 * g, 0.0], [0.0, 0.0, g]]
 
 
-def _cone_tangent(g, k, eta, eta_bar, dev, root, dgamma):
+def _cone_tangent(g, k, eta, eta_bar, dev, root, dgamma, viscous=0.0):
     """Eq. (8.132) with H = 0, on (eps_xx, eps_yy, eps_zz, gamma_xy) ->
-    (sigma_xx, sigma_yy, sigma_zz, tau_xy), the zz column dropped."""
+    (sigma_xx, sigma_yy, sigma_zz, tau_xy), the zz column dropped; the
+    viscous term in A where the hardening would be (Duretz, Eq. 18)."""
     q = g * dgamma / root
-    a = 1.0 / (g + k * eta * eta_bar)                     # Eq. (8.133), H = 0
+    a = 1.0 / (g + k * eta * eta_bar + viscous)           # Eq. (8.133), H = 0
     norm = math.sqrt(2.0) * root                          # |s_trial|
     n = [x / norm for x in dev]                           # D, the unit deviator
     normal = (1.0, 1.0, 1.0, 0.0)                         # I

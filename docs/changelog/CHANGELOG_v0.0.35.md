@@ -73,3 +73,28 @@ Mutaciones, 6 de 6 cazadas: η̄ dos veces en el plano; η̄ en un solo mecanism
 tangente del plano sin η̄; no probar la otra arista; el corte comprobado como sin viscosidad; la
 tangente de la esquina con su primer juego. La de la otra arista sobrevivió a la primera versión del
 test, y por eso se añadió el trial que la necesita.
+
+## E2: Drucker-Prager (2026-12-06)
+
+`engine/reference/drucker_prager.py`. La ley lleva el mismo parámetro, `viscosity`, con 0 por
+defecto.
+
+**La fuente**: Duretz, de Borst y Le Pourhiet (2019), ec. (15), pág. 5, leída sobre la página,
+Δλ = F(σ_trial) / (G + K sin φ sin ψ + η^vp/Δt + H). Su Drucker-Prager es el del motor con η =
+sin φ, ξ = cos φ y η̄ = sin ψ. Con la notación de de Souza Neto (ecs. 8.112–8.117) y H = 0:
+**Δγ = Φ(σ_trial) / (G + K η η̄ + η_v)**. En la tangente, el término entra en la A de la ec. (8.132),
+donde iría el endurecimiento: Duretz, ec. (18), lo pone en el mismo denominador que H. El vértice
+con viscosidad se rechaza, porque no tiene fuente (ni Duretz ni Hageman lo tratan con un retorno).
+
+**Con η_v = 0, los mismos bits**: 180 000 de 180 000 actualizaciones frente a la v0.0.34, con los
+tres ajustes y ψ = 0, 10° y 30°.
+
+**El test** (4 tests más en `test_viscous_return_v0035.py`):
+- el Δγ de la ec. (15), en más de 1000 retornos al cono con los tres ajustes, dos ψ y tres η_v;
+- el estado fuera del cono por η_v Δγ, y la presión de la ec. (8.105);
+- la tangente es la derivada numérica;
+- el vértice con viscosidad se rechaza;
+- η_v = 0 es la misma ley.
+
+Mutaciones, 4 de 4 cazadas: Δγ sin el término o con él dos veces; la tangente sin él; el vértice
+viscoso tomado como el de sin viscosidad.
