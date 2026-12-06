@@ -1,7 +1,13 @@
 # Spec 010 — Presiones intersticiales hidrostáticas
 
-> **Hecha el 2026-12-06 (v0.0.31 a v0.0.34), en manos de la propietaria para cerrarla.** Lo medido,
-> en `tasks.md` (T14 a T17) y en `docs/changelog/CHANGELOG_v0.0.34.md`.
+> **Cerrada el 2026-12-06 por la propietaria**, con las tareas T0 a T17 hechas (v0.0.31 a v0.0.34) y
+> la suite entera en verde en local (1445 tests, `f9bf925`); la cierra sin esperar a la CI de ese
+> commit (run 47701709381). Lo que se decidió con ella durante la spec, fuera de D1–D17: el motor
+> recibe tensiones iniciales efectivas (T3, tras la anomalía del esqueleto en tracción); la
+> asignación de materiales al terminar de dibujar una superficie, en el mismo paso
+> (`water_surface_set` con `materials`, T11). Lo que deja: la robustez con ψ < φ a la 011; los
+> geosintéticos a la 016 (D14). Lo medido, en `tasks.md` (T14 a T17) y en
+> `docs/changelog/CHANGELOG_v0.0.34.md`.
 >
 > **Revisada el 2026-12-06 y aprobada por la propietaria el mismo día, con D1–D17** (sección
 > «Revisión del 2026-12-06», más abajo), y con ella la petición a OGR-Core de D2

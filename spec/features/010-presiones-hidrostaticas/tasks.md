@@ -260,3 +260,6 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   - En el banco con `run_ssr_case` y la identidad de las variantes; `test_cases_022_023_v0034.py`;
     mutaciones 4 de 4. Las fichas, el plan de desarrollo y la hoja de ruta, al día.
   - `CHANGELOG_v0.0.34.md`.
+
+  (**Spec cerrada el 2026-12-06 por la propietaria**, con la suite entera en verde en local en
+  `f9bf925`, sin esperar a su CI, run 47701709381.)
