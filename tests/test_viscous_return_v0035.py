@@ -45,6 +45,21 @@ viscous law; Rust refuses it until part F (and the NumPy variant, which is
 not maintained, always); a negative term, Hoek-Brown with one and a
 Mohr-Coulomb with the brittle drop and one are refused by name.
 
+Invariants protected at a Gauss point (E4; rule 8):
+
+* **the relaxation with the strain held** (de Souza Neto, Eq. 11.33 and
+  Remark 11.2): on the plane the overstress falls by Phi_{k+1} = Phi_k
+  eta_bar / (a + eta_bar), the backward Euler of the exponential of Eq.
+  (11.33), to which n steps of a fixed pseudo-time converge with first
+  order; where the points keep the region of the inviscid return the
+  relaxation ends at it, and where they change region it ends at another
+  admissible state (a finding of E4, said in the changelog);
+* **eta_bar = 4 h**: the viscous tangent of the plane is the family with a
+  hardening modulus of Vermeer and de Borst (1984), and det Q is negative
+  just below eta_bar_c = 4 h_c = E (sin phi - sin psi)^2 / (4 (1 - nu^2))
+  (their Eq. 8.7) and positive just above, for psi = 0, 10 and 20 degrees;
+  0.15625 G with the case's material, what spec 007 measured (0.156 G).
+
 Mutations (E1), 6 of 6 caught: eta_bar added twice on the plane; eta_bar on
 only one mechanism of the edges; the tangent of the plane without eta_bar;
 the other edge not tried; the active surfaces of the cut-off checked as if
@@ -466,3 +481,155 @@ class TestTheRefusals:
         hb.HoekBrown.from_row(row)
         row[-1] = 10.0
         self._refused(lambda: hb.HoekBrown.from_row(row), "Hoek-Brown")
+
+
+# ------------------------------------------------------------- at a Gauss point (E4)
+#: a start and an increment whose viscous returns stay on the plane for
+#: every eta_bar of these tests (checked by the tests themselves)
+_ON_THE_PLANE = ((-10.0, -20.0, -15.0, 0.0), (1e-3, -1e-3, 0.0))
+
+
+def _overstress(law, s4):
+    hi, lo = mc.principal_in_plane(s4[0], s4[1], s4[3])[:2]
+    s = sorted((hi, lo, s4[2]), reverse=True)
+    return mc.yield_function(law, s[0], s[2])
+
+
+def _relax(law, start, inc, steps):
+    """The update of ``inc`` from ``start``, then ``steps`` relaxations with
+    the strain held (no strain increment: the trial is the last stress)."""
+    u = mc.update(law, start, inc)
+    path = [u]
+    for _ in range(steps):
+        u = mc.update(law, u.stress, (0.0,) * len(inc))
+        path.append(u)
+    return path
+
+
+class TestTheRelaxation:
+    """With the strain held, the stress relaxes to the inviscid return: the
+    relaxation of de Souza Neto et al. (2008), Eq. (11.33), p. 445 ("relaxing
+    asymptotically to sigma_y as t -> infinity"), and Remark 11.2, p. 447 (the
+    multidimensional theory reproduces it under any state of stress)."""
+
+    def test_on_the_plane_the_overstress_falls_by_its_equation(self):
+        # Phi_{k+1} = Phi_k eta_bar / (a + eta_bar): the backward Euler of
+        # dPhi/dt = -(a / eta) Phi, with eta_bar = eta / dt
+        for psi in PSIS:
+            for eta in ETAS:
+                law = _law(psi, eta)
+                d1 = mc._stress_change(law, mc._flows(law)["N1"])
+                a = (d1[0] - d1[2]) + (d1[0] + d1[2]) * math.sin(PHI)
+                path = _relax(law, *_ON_THE_PLANE, 3)
+                f = []
+                for u in path:
+                    assert u.region == "plane", (psi, eta, u.region)
+                    f.append(_overstress(law, u.stress))
+                for before, after in zip(f, f[1:]):
+                    assert abs(after - before * eta / (a + eta)) < 1e-11 * 30.0, (psi, eta)
+
+    def test_the_continuous_relaxation_in_the_limit(self):
+        # n steps of dt = T / n: Phi_n / Phi_0 -> exp(-a T / eta) with an
+        # error of first order in dt (Eq. 11.33, with a for E and eta for mu sigma_y)
+        law0 = _law(0.0, 0.0)
+        d1 = mc._stress_change(law0, mc._flows(law0)["N1"])
+        a = (d1[0] - d1[2]) + (d1[0] + d1[2]) * math.sin(PHI)
+        eta_t = a                                 # eta / T: the exponent is 1
+        errors = []
+        for n in (10, 20, 40, 80):
+            ratio = (1.0 / (1.0 + a / (eta_t * n))) ** n          # eta_bar = eta n / T
+            errors.append(abs(ratio - math.exp(-a / eta_t)))
+            law = _law(0.0, eta_t * n)
+            path = _relax(law, *_ON_THE_PLANE, n)
+            assert {u.region for u in path} == {"plane"}, n
+            # the first step leaves Phi_0 = eta_bar dgamma; n more give the ratio
+            got = _overstress(law, path[-1].stress) / _overstress(law, path[0].stress)
+            assert abs(got - ratio) < 1e-9, (n, got, ratio)
+        for coarse, fine in zip(errors, errors[1:]):
+            assert 0.4 < fine / coarse < 0.6, errors          # first order
+
+    def test_it_ends_at_the_inviscid_return_if_it_keeps_its_region(self):
+        # The identity holds when the points of the relaxation stay in the
+        # region of the inviscid return (2200 of 2200 measured, to 2e-12).
+        # When they change region the end is another admissible state, not
+        # the inviscid return of the trial (a finding of E4, v0.0.35): only
+        # its admissibility is held here.
+        rng = random.Random(61)
+        seen, moved = set(), 0
+        for tension in (None, TENSION):
+            for psi in PSIS:
+                for eta in ETAS:
+                    law, inviscid = _law(psi, eta, tension), _law(psi, 0.0, tension)
+                    for _ in range(150):
+                        lo = -30.0 if tension else -45.0
+                        start = tuple(rng.uniform(lo, 3.0) for _ in range(3)) + (rng.uniform(-8, 8),)
+                        inc = tuple(rng.uniform(-3e-3, 3e-3) for _ in range(3))
+                        try:
+                            target = mc.update(inviscid, start, inc)
+                            path = _relax(law, start, inc, 400)
+                        except mc.ReturnMappingError:
+                            continue
+                        if target.region == "elastic":
+                            continue
+                        scale = max(1.0, *(abs(x) for x in target.stress))
+                        end = path[-1].stress
+                        regions = {u.region for u in path} - {"elastic"}
+                        if regions == {target.region}:
+                            gap = max(abs(x - y) for x, y in zip(end, target.stress))
+                            assert gap < 1e-9 * scale, (tension, psi, eta, target.region, gap)
+                            seen.add(target.region)
+                        else:
+                            moved += 1
+                        # admissible at the end, with or without the identity
+                        assert mc.update(inviscid, end, (0.0, 0.0, 0.0)).region == "elastic"
+        # the right edge keeps its region too seldom in this cloud to be required
+        assert {"plane", "left edge", "tension plane"} <= seen, seen
+        assert moved > 0
+
+
+def _acoustic_min(d: np.ndarray) -> float:
+    """The smallest det Q(n) = N^T D N over the half plane of directions."""
+    out = []
+    for t in np.linspace(0.0, math.pi, 3601):
+        nx, ny = math.cos(t), math.sin(t)
+        n = np.array([[nx, 0.0], [0.0, ny], [ny, nx]])
+        out.append(float(np.linalg.det(n.T @ d @ n)))
+    return min(out)
+
+
+class TestEllipticity:
+    """The viscous tangent of the plane is the family with a hardening
+    modulus of Vermeer and de Borst (1984) with 4 h = eta_bar, so it is
+    elliptic from eta_bar_c = 4 h_c = E (sin phi - sin psi)^2 / (4 (1 - nu^2))
+    (their Eq. 8.7; the 4, of the definitions: tests/test_nonassociated_v0016.py)."""
+
+    def _point(self, psi, eta):
+        law = _law(psi, eta)
+        s1 = -2.0
+        s3 = (s1 * (1.0 + math.sin(PHI)) - 2.0 * C * math.cos(PHI)) / (1.0 - math.sin(PHI))
+        u = mc.update(law, (s3, s1, 0.5 * (s1 + s3), 0.0), (-1e-9, 1e-9, 2e-10), tangent=True)
+        assert u.region == "plane"
+        return np.array(u.tangent)
+
+    def test_eta_bar_is_four_h(self):
+        from ogr_fem2d.engine.reference.elastic import plane_strain_matrix
+        elastic = np.array(plane_strain_matrix(E, NU))
+        for psi in PSIS:
+            law0 = _law(psi, 0.0)
+            d1 = mc._stress_change(law0, mc._flows(law0)["N1"])
+            a = (d1[0] - d1[2]) + (d1[0] + d1[2]) * math.sin(PHI)
+            inviscid = self._point(psi, 0.0)
+            for eta in ETAS:
+                family = elastic - (elastic - inviscid) * a / (a + eta)
+                assert np.abs(self._point(psi, eta) - family).max() < 1e-6 * E
+
+    def test_elliptic_from_the_threshold(self):
+        scale = G * (E * NU / ((1 + NU) * (1 - 2 * NU)) + 2 * G)
+        for psi in (0.0, math.radians(10.0), math.radians(20.0)):
+            eta_c = E * (math.sin(PHI) - math.sin(psi)) ** 2 / (4.0 * (1.0 - NU ** 2))
+            assert _acoustic_min(self._point(psi, 0.0)) / scale < -1e-4
+            assert _acoustic_min(self._point(psi, 0.98 * eta_c)) / scale < 0.0, psi
+            assert _acoustic_min(self._point(psi, 1.02 * eta_c)) / scale > 0.0, psi
+        # the case's material, psi = 0: 4 h_c = 0.15625 G, what the prototype
+        # of spec 007 measured (0.156 G)
+        assert abs(E * math.sin(PHI) ** 2 / (4.0 * (1.0 - NU ** 2)) / G - 0.15625) < 1e-12

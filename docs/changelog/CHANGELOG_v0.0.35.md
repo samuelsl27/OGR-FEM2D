@@ -118,3 +118,53 @@ viscoso tomado como el de sin viscosidad.
 **El test**: 6 tests más en `test_viscous_return_v0035.py`. Mutaciones, 7 de 7 cazadas: la fila sin
 el término; `from_row` de MC y de DP sin él; Rust lo acepta; Hoek-Brown lo acepta; la caída frágil lo
 acepta; un término negativo aceptado.
+
+## E4: el punto de Gauss (2026-12-06)
+
+La regla 8, antes de usar la ley en un modelo. Son 5 tests más en `test_viscous_return_v0035.py`.
+
+- **La relajación con la deformación fija.** En el plano, la sobretensión baja Φ_{k+1} = Φ_k η̄ /
+  (a + η̄), a 1e-11. Es el Euler implícito de la relajación exponencial de de Souza Neto, ec.
+  (11.33), pág. 445, con a en el lugar de E y η en el de μσ_y. Con n pasos de un mismo pseudotiempo,
+  el cociente converge a exp(−aT/η) con orden uno: el error baja a la mitad al doblar n.
+- **η̄ ≡ 4h en el plano.** La tangente viscosa es la familia con endurecimiento de Vermeer y de
+  Borst (1984), a 5e-16 del módulo con ψ = 0. El tensor acústico da det Q < 0 con 0.98 η̄_c y > 0
+  con 1.02 η̄_c, para ψ = 0, 10° y 20°, con η̄_c = 4 h_c = E (sin φ − sin ψ)² / (4 (1 − ν²)) (su
+  ec. 8.7). Con el material de los casos y ψ = 0 es 0.15625 G, lo que midió el prototipo de la 007.
+
+**Hallazgo (regla 6): la relajación en un punto no siempre termina en el retorno sin viscosidad.**
+La spec (D20) y el plan daban por identidad que «la relajación con la deformación fija termina en el
+retorno sin viscosidad del mismo trial». Medido con 3600 trials, sin corte y con corte, ψ = 0, 10° y
+30°, y η̄ = 0.05, 0.2 y 2 G:
+
+| Durante la relajación | Casos | Termina en el retorno sin viscosidad |
+|---|---|---|
+| Los puntos no cambian de región | 1745 | **Todos**, a 2e-12 |
+| Cambian de región (por ejemplo, de la arista al plano) | 1634 | 47 sí; **el resto, en otro estado admisible**, también con ψ = φ |
+
+El desvío, medido contra el tamaño de la corrección plástica sin viscosidad, crece con η̄:
+
+| η̄ | Sin corte: mediana, p90, máximo | Con corte: mediana, p90, máximo |
+|---|---|---|
+| 0.05 G | 0, 1.0 %, 2.1 % | 0, 2.5 %, 4.9 % |
+| 0.2 G | 0, 3.1 %, 7.8 % | 0, 8.1 %, 17 % |
+| 2 G | 0.4 %, 15 %, 29 % | 3.6 %, 21 %, 47 % |
+
+**Por qué**: con varios mecanismos, la deformación plástica de la relajación se acumula en las
+direcciones de las superficies por las que pasa, y no solo en las activas al final. El estado final
+es admisible, pero no el del retorno de un paso. De Souza Neto (Remark 11.4) da el límite: con η̄ →
+0 se recupera el retorno sin viscosidad.
+
+**Qué significa para la spec**:
+- el test de la E4 comprueba la identidad donde vale y la admisibilidad donde no;
+- el cierre de D18 (equilibrio y admisibilidad con las leyes sin viscosidad) no comprueba la
+  dirección del flujo de lo que relajó, y es así por cómo es el método;
+- el estudio de D19 debería preferir un κ pequeño.
+
+**Queda para la propietaria**, sin tocar todavía la spec.
+
+## El cierre de la parte E
+
+- `docs/motor/leyes.md`: el término viscoso, su columna y lo que se rechaza.
+- La versión pasa a 0.0.35.
+- Rust sigue sin el término: lo rechaza hasta la parte F, en la rama `dev/011-viscoso`.

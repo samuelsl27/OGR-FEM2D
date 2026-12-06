@@ -112,10 +112,36 @@ estado para una ley que lo guarda se rechaza por su nombre.
 | Hoek-Brown generalizado, deformación plana, con potencial (`mg`) | `hoek_brown.py` | 0 | Clausen (2007), cap. 6 | spec 008, T13 |
 | — en axisimetría (abierta a un modelo desde la v0.0.22, con el caso 012; D12 enmendada) | `hoek_brown.py` | 0 | El retorno de deformación plana con la dirección circunferencial en el lugar de zz, como SUMC (de Souza Neto et al. 2008, p. 311); lo validan el hueco frágil de Hoek y Brown (1980), caso 012, y el de Carranza-Torres (2004), los dos con la simetría axial impuesta | spec 008, T15 |
 | — frágil, con residual (`residual_mb`, `residual_s`, `residual_a`) | `hoek_brown.py` | 1: la marca de rotura, que escribe el solver | La regla del Mohr-Coulomb (D5 y D5 bis) | spec 008, T13 |
+| Término viscoso del retorno (`viscosity`), en Mohr-Coulomb (sin la caída frágil) y en Drucker-Prager; solo en la referencia hasta la spec 011, parte F | `mohr_coulomb.py`, `drucker_prager.py` | 0 | Hageman et al. (2021), ec. (17b); Duretz et al. (2019), ecs. (15) y (18); de Souza Neto et al. (2008), ec. (11.97). Las aristas y las superficies de Rankine, un término por mecanismo, **sin fuente**; el vértice con viscosidad, rechazado (spec 011, D16) | spec 011, E1 a E3 |
+
+### El término viscoso (spec 011, D15 y D16)
+
+Un medio del cálculo, no una propiedad del material. Con η̄ = η/Δt > 0, en cada superficie activa
+**Φ_k(σ) = η̄ Δγ_k**: el estado queda fuera de la superficie (de Souza Neto, Remark 11.3). η̄ se
+suma a la diagonal de las ecuaciones de cada retorno, y en la tangente entra donde iría un módulo de
+endurecimiento. Con η̄ = 0 es la ley de la fuente, bit a bit.
+
+- **Con viscosidad, el retorno comprueba Kuhn-Tucker**: multiplicadores no negativos y cada
+  superficie inactiva sin violar. Sin viscosidad, el plano principal acota a los demás; con ella, ya
+  no.
+- **Lo que se rechaza**: el vértice con viscosidad, y los trials que pedirían más superficies activas
+  que sin ella (los tres planos de Mohr-Coulomb, o cuatro en la esquina del corte). No tienen fuente
+  (changelog v0.0.35).
+- **En el plano principal, η̄ ≡ 4h**: la tangente viscosa es la familia con endurecimiento de
+  Vermeer y de Borst (1984), y es elíptica desde η̄_c = 4 h_c = E (sin φ − sin ψ)² / (4 (1 − ν²)),
+  su ec. (8.7).
+- **Relajación con la deformación fija**: en el plano, la sobretensión baja Φ_{k+1} = Φ_k η̄ / (a +
+  η̄), el Euler implícito de la relajación de la ec. (11.33) de de Souza Neto. Si los puntos no
+  cambian de región, termina en el retorno sin viscosidad del mismo trial. **Si cambian, termina en
+  otro estado admisible**, y su distancia al retorno sin viscosidad crece con η̄ (changelog
+  v0.0.35, E4).
 
 ## La tabla de materiales
 
 16 columnas (`interface.MATERIAL_WIDTH`): el tipo, E, ν y los parámetros de la ley, el resto a cero.
+**La última (`interface.VISCOSITY`) es el término viscoso η̄ de la spec 011**, la misma para todas
+las leyes: 0 en una ley sin él. Hoek-Brown y la caída frágil lo rechazan (D15), y la variante Rust
+también, hasta la parte F.
 
 | Tipo | Ley | Columnas 3 en adelante |
 |---|---|---|

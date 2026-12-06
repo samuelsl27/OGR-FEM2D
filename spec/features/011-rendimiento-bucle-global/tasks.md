@@ -112,13 +112,20 @@
   *Hecho (2026-12-06)*: la columna 15 (`interface.VISCOSITY`) para todas las leyes; los rechazos,
   con su mensaje (negativo, caída frágil, Hoek-Brown, Rust hasta la F, NumPy siempre); mutaciones,
   7 de 7.
-- [ ] E4. **El punto de Gauss** (regla 8; RF-15; D20):
+- [x] E4. **El punto de Gauss** (regla 8; RF-15; D20):
   - la relajación con la deformación fija baja la sobretensión según la ecuación del retorno y
     termina en el retorno sin viscosidad del mismo trial, en el plano, en la arista y en el corte;
   - el tensor acústico da det Q ≥ 0 en todas las direcciones con η̄ ≥ η̄_c = 4 h_c, y negativo por
     debajo (Vermeer y de Borst 1984, ec. 8.7; amplía `test_nonassociated_v0016`).
 
   Cierre de la parte: el changelog v0.0.35 con lo que se encontró.
+
+  *Hecho (2026-12-06)*: la relajación en el plano sigue su ecuación, y su límite continuo es el de
+  la ec. (11.33); η̄ ≡ 4h, con el umbral de elipticidad en η̄_c = 4 h_c.
+
+  **Hallazgo**: la relajación en un punto que cambia de región no termina en el retorno sin
+  viscosidad, sino en otro estado admisible. El desvío crece con η̄ (hasta el 8 % de la corrección
+  con 0.2 G sin corte). Queda para la propietaria (`CHANGELOG_v0.0.35.md`, E4). Versión 0.0.35.
 
 ### Parte F — Rust (v0.0.36, rama `dev/011-viscoso`)
 
