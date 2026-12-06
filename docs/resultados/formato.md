@@ -23,6 +23,12 @@ los recupera otra vez, así que un método mejor se sigue viendo en los resultad
 de D6). Se escriben al calcular para que el primer dibujo de una fase no los espere (D15). Son
 opcionales: un archivo sin ellos se lee como antes, y no cambian `format_version`.
 
+**Desde la v0.0.32 una fase con agua lleva su presión intersticial** (spec 010, D12), `pore_pressure`:
+una por punto de integración, en compresión positiva y NaN en los puntos de los elementos inactivos.
+Su `stress` es entonces la tensión **efectiva** que da el motor (las leyes solo ven esa), y la total
+es σ = σ′ − p m. Es opcional y no cambia `format_version`: un archivo sin ella no tenía agua, y sus
+tensiones son totales y efectivas a la vez (`Results.pore_pressure` da None).
+
 **Desde la v0.0.17 cada fase lleva sus incrementos** (spec 007, D11), y un cálculo que se paró porque
 una fase no convergió lleva, en `/failed`, hasta dónde llegó esa fase (D2). También son opcionales y
 no cambian `format_version`: un archivo anterior no los tiene, se lee como antes y lo dice.
@@ -233,6 +239,15 @@ definición y fuente:
 | `eps_xx`, `eps_yy`, `eps_z`, `gamma_xy` | deformaciones; γ ingenieril; εz = 0 en deformación plana, εθ = u/r en axisimetría | JCZ ecs. (2.181)–(2.185); Z&T ecs. (5.5)–(5.6) |
 | `eps_v` | volumétrica, εxx + εyy + εz | JCZ ec. (2.231) |
 | `gamma_max` | corte máxima ingenieril en el plano, ε1 − ε3 | JCZ ec. (2.195) y pág. 46 |
+| `sigma_xx_eff`, `sigma_yy_eff`, `sigma_z_eff`, `sigma_1_eff`, `sigma_3_eff`, `p_eff` | las efectivas, la total menos u en las normales (spec 010, D12) | Terzaghi, a través de Davis y Selvadurai (2002), ec. (1.25) |
+| `pore_pressure` | la presión intersticial u, en compresión positiva | las reglas del núcleo (spec 010) |
+
+**El agua** (spec 010, D12). Las tensiones del catálogo (`sigma_*`, `p`, `q`…) son **totales**; las
+`_eff`, las efectivas, que son las que ven las leyes. Por eso el factor de resistencia se calcula
+sobre la efectiva. Sus valores recuperados en los nudos son los que guardó el cálculo. Las totales
+se recuperan de la total, que es la efectiva más u en las normales. La conversión está en un único
+sitio, `conventions.user_total_stress`. El ángulo, q y la diferencial son los mismos en las dos, y
+no tienen gemela. Sin agua las dos son una, y el resumen no repite las efectivas ni la presión.
 
 Tres erratas del libro de JCZ, vistas sobre la página: (2.149), (2.162) y (2.195) (changelog
 v0.0.11, T1).

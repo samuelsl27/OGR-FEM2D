@@ -192,3 +192,72 @@ El caso 019, grueso y asociado, con tolerancia 0.01. Con el peso como campo de l
   - el archivo sin el campo;
   - la columna con los elementos de la fase. Esta no se detectaba al principio, y se añadió el
     test del estado inicial.
+
+## T8: las operaciones
+
+Hechas en la T5 (las del agua y `material_set` con γsat, K y Kz) y en la T7 (`field_set` con la
+superficie real). El catálogo, regenerado (`docs/operaciones/catalogo.md`).
+
+## T9: la apertura de un `.ogr` de OGR Slip2D trae el agua
+
+`model/import_slip2d.py` (`_water`), `import_messages.py`.
+
+- **Lo que se trae**:
+  - los niveles freáticos y las líneas piezométricas. Una dibujada de derecha a izquierda se da la
+    vuelta, y se dice;
+  - γw, la Hu por defecto y la automática;
+  - la rejilla, con el tipo que dice su método de agua y su interpolador;
+  - el agua de cada material: método, Hu, ru, u constante, el uso de la rejilla y el peso saturado.
+- **D11**: un material que no nombraba superficie toma la que resuelve el núcleo
+  (`resolve_water_surface`, la primera de su clase), escrita explícita, y el informe lo dice.
+- **Lo que no se trae, dicho**: la succión de una rejilla (D10), la presión por elementos finitos
+  (fase 4), el desembalse, el exceso de presión, el agua transitoria, φb y el no drenado. Los textos
+  que decían que el agua no se traía, cambiados.
+- **La misma u que OGR Slip2D**: en el talud de Arai y Tagyo ej. 3 (SLP-12), abierto, mallado y con
+  E y ν, la presión de cada punto de integración es la de `pore_pressure_at` del núcleo sobre el
+  proyecto de Slip2D en ese punto, **bit a bit**: la regla es la misma función (D2).
+
+### Tests
+
+- `test_water_import_v0032.py` (5 tests); `test_model_slip2d_v009`, al día.
+- Mutaciones (6 de 6 detectadas): sin resolver la superficie; sin dar la vuelta; la rejilla sin su
+  tipo; sin el saturado; sin decir la succión; sin γw.
+
+## T10: los resultados
+
+`results/store.py`, `results/quantities.py`, `results/queries.py`, `model/conventions.py`;
+`docs/resultados/formato.md`.
+
+- **El `.h5`**: una fase con agua guarda la presión de cada punto (`pore_pressure`, opcional, sin
+  cambiar `format_version`), y su `stress` es la efectiva. Al leerla, la fase lleva sus presiones. Un
+  archivo de antes no tiene presión: no tenía agua.
+- **Las magnitudes**:
+  - las de siempre, `sigma_*`, `p`, `q`…, son **totales**;
+  - las efectivas, nuevas, son `sigma_xx_eff`, `sigma_yy_eff`, `sigma_z_eff`, `sigma_1_eff`,
+    `sigma_3_eff` y `p_eff`;
+  - la presión, `pore_pressure`, se lee como el tensor (p, p, p, 0) para que lo lea todo lo que lee
+    una tensión;
+  - **el factor de resistencia se calcula sobre la efectiva**, que es la que ven las leyes;
+  - la conversión, en un único sitio: `conventions.user_total_stress`.
+- **Los valores en los nudos**: los que guardó el cálculo son de la efectiva. La total se recupera de
+  la total cuando hay agua.
+- **El resumen** da los extremos de la presión y de las efectivas solo cuando hay agua.
+- El informe y lo que decide el resultado ya llevaban el agua (T6). La interpretación (sus nombres en
+  castellano y de dónde sale cada valor) queda lista para la parte C.
+
+### Tests
+
+- `test_water_results_v0032.py` (4 tests):
+  - el archivo con agua y sin ella;
+  - la total igual a la efectiva más u en cada punto, y lo mismo en los nudos;
+  - sin agua, son una;
+  - el resumen;
+  - lo que decide, en el archivo.
+- En `test_results_quantities_v0011` (las clases nuevas del catálogo) y en `test_gui_files_v0014`:
+  el informe de la apertura ya no dice que el agua no se trae.
+- Mutaciones (6 de 6 detectadas):
+  - el escritor sin p y el lector sin p;
+  - la total sin p;
+  - el recuperado guardado usado con agua;
+  - el resumen sin filtrar;
+  - la presión leída de la componente de cortante.

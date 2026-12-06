@@ -145,8 +145,38 @@ ES = {
     "1 region with its material": "1 región con su material",
     "{count} loads": "{count} cargas",
     "1 load": "1 carga",
-    "the pore pressure settings of the materials":
-        "los ajustes de presión intersticial de los materiales",
+    "{count} water tables and piezometric lines": "{count} niveles freáticos y líneas piezométricas",
+    "1 water table or piezometric line": "1 nivel freático o línea piezométrica",
+    "the water surface {surface}: its vertices turned round (x growing)":
+        "la superficie de agua {surface}: sus vértices dados la vuelta (x creciente)",
+    "the water surface {surface}: its x goes back, more than one level over an x":
+        "la superficie de agua {surface}: su x vuelve atrás, más de un nivel sobre una x",
+    "the grid of pressures ({kind}, {count} points)": "la rejilla de presiones ({kind}, {count} puntos)",
+    "the grid of pressures, which its groundwater method ({method}) does not read":
+        "la rejilla de presiones, que su método de agua ({method}) no lee",
+    "the suction of the grid: here u >= 0 (spec 010, D10)":
+        "la succión de la rejilla: aquí u ≥ 0 (spec 010, D10)",
+    "the finite-element groundwater method (phase 4)":
+        "el método de agua por elementos finitos (fase 4)",
+    "the excess pore pressure (B-bar)": "el exceso de presión intersticial (B-bar)",
+    "the rapid drawdown": "el desembalse rápido",
+    "the transient groundwater": "el agua transitoria",
+    "material {material}: its finite-element pore pressure (phase 4): it comes without water":
+        "material {material}: su presión intersticial por elementos finitos (fase 4): llega sin "
+        "agua",
+    "material {material}: no water surface of its kind: it comes without water":
+        "material {material}: ninguna superficie de agua de su clase: llega sin agua",
+    "material {material}: it named no water surface; it takes {surface}, the first of its kind, "
+    "as the core resolves it, now written (spec 010, D11)":
+        "material {material}: no nombraba superficie de agua; toma {surface}, la primera de su "
+        "clase, como la resuelve el núcleo, ahora escrita (spec 010, D11)",
+    "material {material}: the unsaturated strength (phi_b)":
+        "material {material}: la resistencia no saturada (phi_b)",
+    "material {material}: the undrained behaviour": "material {material}: el comportamiento no drenado",
+    "the water of the materials: method, Hu, ru, constant u, grid switch, saturated weight; "
+    "gamma_w and Hu of the model":
+        "el agua de los materiales: método, Hu, ru, u constante, uso de la rejilla, peso saturado; "
+        "γw y Hu del modelo",
     "material {material}: its {criterion} strength, as the {law} law (spec 008, RF-15)":
         "material {material}: su resistencia {criterion}, como la ley {law} (spec 008, RF-15)",
     "material {material}: its strength ({criterion}) has no law here: it comes elastic":
@@ -157,8 +187,7 @@ ES = {
     "1 boundary of type {kind}": "1 contorno del tipo {kind}",
     "{count} supports": "{count} soportes",
     "1 support": "1 soporte",
-    "the water pressure grid, the seepage mesh and its results":
-        "la malla de presiones de agua, la malla de filtración y sus resultados",
+    "the seepage mesh and its results": "la malla de filtración y sus resultados",
     "the analysis settings: methods, searches, seismic loading, statistics":
         "los ajustes del análisis: métodos, búsquedas, carga sísmica, estadística",
     "layer {layer} ({count} entities): not one of the four kinds of boundary":

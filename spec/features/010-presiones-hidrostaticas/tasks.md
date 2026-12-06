@@ -173,25 +173,35 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   caso 019 grueso da el mismo intervalo con el campo y con el peso desde cero** (h = 4 y 2).
   **Hallado**: un punto sobre el nivel freático tomaba el peso de arriba. Ahora toma el lado de su
   elemento. `field_set` con la superficie real (lo que quedaba de la T8), hecho aquí.
-- [ ] T8. **Las operaciones** (D3): `water_surface_set` y `water_surface_delete`, `hydraulic_set`,
+- [x] T8. **Las operaciones** (D3): `water_surface_set` y `water_surface_delete`, `hydraulic_set`,
   `water_settings`, `water_grid_set` y `water_grid_delete`; `material_set` con γsat, K y Kz;
   `field_set` con la superficie real. Desde la ventana, la línea de órdenes y el MCP; el catálogo.
 
   *Hecho cuando:* argumentos desconocidos o fuera de rango dan un error con su nombre; un paso de
   deshacer; el censo de operaciones en verde.
-- [ ] T9. **La apertura de Slip2D trae el agua** (D3, D10, D11): las superficies, las propiedades
+
+  *Hecho (2026-12-06, v0.0.32)*: en la T5 (`test_water_model_v0032`, `TestTheOperations`) y en la T7
+  (`field_set`).
+- [x] T9. **La apertura de Slip2D trae el agua** (D3, D10, D11): las superficies, las propiedades
   hidráulicas, la rejilla y la superficie resuelta explícita, todo dicho en el informe. Lo que no se
   trae (filtración, desembalse, B-bar, `allow_suction`), también dicho.
 
   *Hecho cuando:* el caso 005 de Slip2D se abre y da, punto a punto, la u de Slip2D; el informe lo
   dice todo.
-- [ ] T10. **Los resultados** (D12):
+
+  *Hecho (2026-12-06, v0.0.32)*: `test_water_import_v0032.py`, con el talud del caso 005 construido con
+  el núcleo (los tests no leen el repositorio de Slip2D): la u, igual bit a bit. Mutaciones: 6 de 6.
+- [x] T10. **Los resultados** (D12):
   - p por fase en el `.h5` (opcional, sin cambiar `format_version`);
   - u y las efectivas en el catálogo y en las consultas;
   - el informe y lo que decide el resultado.
 
   *Hecho cuando:* un `.h5` de la v0.0.30 se lee con p = 0; σ = σ′ − p m en un único sitio; el censo
   de `deciding_values`. Cierra `CHANGELOG_v0.0.32.md`.
+
+  *Hecho (2026-12-06, v0.0.32)*: `test_water_results_v0032.py`; mutaciones 6 de 6. Las magnitudes de
+  siempre son las totales, y las efectivas son gemelas con `_eff`, como en el programa de referencia
+  («Effective Sigma 1»); el factor de resistencia, sobre la efectiva.
 
 ## Parte C — v0.0.33: la interfaz
 

@@ -92,11 +92,22 @@ def locator(results: store.Results) -> locate.Locator:
     return results._locator
 
 
-def tensor_of(kind: str, field: np.ndarray, analysis: str) -> np.ndarray:
-    """A stage's stored stress or strain as the user's (P, 4)."""
-    if kind == qt.STRESS:
+def tensor_of(kind: str, field: np.ndarray, analysis: str, pressures=None) -> np.ndarray:
+    """A stage's stored stress or strain as the user's (P, 4): the stored
+    stress is the effective one; the total takes the pore pressure of the
+    stage (spec 010, D12; ``conventions``, the one place); the pore pressure
+    is (p, p, p, 0)."""
+    if kind == qt.EFFECTIVE:
         return conventions.user_stress(field)
+    if kind == qt.STRESS:
+        return conventions.user_total_stress(field, pressures)
+    if kind == qt.PORE:
+        return conventions.user_pore(pressures, len(field))
     return qt.strain4(conventions.user_strain(field), analysis)
+
+
+#: the stored field each kind is read from
+STORED = {qt.STRESS: "stress", qt.EFFECTIVE: "stress", qt.PORE: "stress", qt.STRAIN: "strain"}
 
 
 def recover(mesh: store.MeshData, active, tensor) -> recovery.Recovered:
@@ -133,11 +144,18 @@ class View:
                 self.results.field(self.stage, "displacement"))
         return self._cache["u"]
 
+    def pressures(self):
+        """The pore pressure of the stage at its points (spec 010), NaN
+        where inactive, or None without water."""
+        if "p" not in self._cache:
+            self._cache["p"] = self.results.pore_pressure(self.stage)
+        return self._cache["p"]
+
     def tensor(self, kind: str) -> np.ndarray:
         """The user's stress or strain (P, 4) at the points."""
         if kind not in self._cache:
-            self._cache[kind] = tensor_of(kind, self.results.field(self.stage, kind),
-                                            self.analysis)
+            self._cache[kind] = tensor_of(kind, self.results.field(self.stage, STORED[kind]),
+                                            self.analysis, self.pressures())
         return self._cache[kind]
 
     def recovered(self, kind: str) -> recovery.Recovered:
@@ -146,7 +164,12 @@ class View:
         now (spec 006, T36)."""
         key = ("recovered", kind)
         if key not in self._cache:
-            kept = self.results.recovered(self.stage, kind, recovery.METHOD)
+            # what the calculation recovered is of the stored field: the
+            # effective stress, which is the total one only without water
+            same = kind in (qt.EFFECTIVE, qt.STRAIN) or (kind == qt.STRESS
+                                                         and self.pressures() is None)
+            kept = (self.results.recovered(self.stage, STORED[kind], recovery.METHOD)
+                    if same else None)
             if kept is not None:
                 self._cache[key] = recovery.Recovered(*kept)
             else:
@@ -583,7 +606,13 @@ def summary(view: View, m=None, quantities=None) -> Summary:
     two boundaries counts for the first in the model's order; those on none,
     under "-") (RF-15, D14)."""
     mesh = view.mesh
-    ids = [q.id for q in qt.CATALOGUE] if quantities is None else list(quantities)
+    # without water the effective stresses are the total ones and the pore
+    # pressure is nought: their extremes would say nothing new (spec 010)
+    dry = view.pressures() is None
+    ids = ([q.id for q in qt.CATALOGUE
+            if not (dry and q.kind == qt.PORE) and not (dry and q.kind == qt.EFFECTIVE
+                                                         and q.id not in qt.NEEDS_LAW)]
+           if quantities is None else list(quantities))
     extremes = []
     for qid in ids:
         kind = qt.get(qid).kind

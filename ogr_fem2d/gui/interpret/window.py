@@ -94,6 +94,8 @@ RANGES = ((drawing.AUTO_STAGE, "This stage"), (drawing.AUTO_ALL, "All stages"),
           (drawing.CUSTOM, "Custom (Contour Options)"))
 #: where the values come from, by kind
 SOURCE_TEXT = {qt.STRESS: "Recovered at the nodes (SPR, material by material)",
+               qt.EFFECTIVE: "Recovered at the nodes (SPR, material by material)",
+               qt.PORE: "Recovered at the nodes (SPR, material by material)",
                qt.STRAIN: "Recovered at the nodes (SPR, material by material)",
                qt.DISPLACEMENT: "At the nodes (the finite-element field)"}
 #: the conventions of the catalogue, said

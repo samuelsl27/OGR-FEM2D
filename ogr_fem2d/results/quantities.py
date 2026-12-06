@@ -47,6 +47,15 @@ Sources (spec 005, plan, "Formulación"; read on the page):
   Methods for Plasticity*. Wiley: the von Mises effective stress
   q = sqrt(3 J2), Eq. (6.111), p. 163.
 
+**The water** (spec 010, D12). The stresses of the kind STRESS are TOTAL;
+those of EFFECTIVE are the effective ones the laws see (sigma' = sigma +
+p m, compression positive), and PORE is the pore pressure, read as the
+tensor (p, p, p, 0) so that everything that reads a stress reads it. The
+total and the effective differ only by p on the normal components, so the
+angle, q and the differential stress are the same and have no effective
+twin. Without water the two kinds are one. The strength factor is of the
+effective stress: it is what the laws see.
+
 The out-of-plane direction is principal: in a plane problem tau_xz = tau_yz
 = 0, so z is an eigenvector of the stress (JCZ §2.5), and the three
 principal stresses are sigma_1, sigma_3 and sigma_z, ordered (D2).
@@ -60,11 +69,13 @@ from dataclasses import dataclass
 import numpy as np
 
 STRESS, STRAIN, DISPLACEMENT = "stress", "strain", "displacement"
+EFFECTIVE, PORE = "effective_stress", "pore_pressure"
 #: the core's quantities (ogr_core.units.Quantity) of each unit
 PRESSURE, LENGTH, DIMENSIONLESS, ANGLE = "pressure", "length", "dimensionless", "angle"
 
 CONVENTION = {STRESS: "compression positive", STRAIN: "shortening positive",
-              DISPLACEMENT: "along +x and +y"}
+              DISPLACEMENT: "along +x and +y", EFFECTIVE: "compression positive",
+              PORE: "compression positive"}
 
 
 @dataclass(frozen=True)
@@ -124,12 +135,31 @@ CATALOGUE: tuple[Quantity, ...] = (
              "de Souza Neto, Perić and Owen (2008), Eq. (6.111); " f"{_JCZ}, Eq. (2.163)"),
     Quantity("sigma_diff", STRESS, PRESSURE, "Differential stress", "Differential stress",
              "sigma_I - sigma_III", f"{_JCZ}, ch. 6, p. 151"),
-    Quantity("strength_factor", STRESS, DIMENSIONLESS, "Strength factor", "Strength factor",
+    Quantity("strength_factor", EFFECTIVE, DIMENSIONLESS, "Strength factor", "Strength factor",
              "sqrt(J2) the yield surface of the point's law admits at the same p and Lode "
              "angle, over the point's sqrt(J2): 1 on the surface; none where elastic, "
              "hydrostatic or beyond the tension limit",
              "this program's definition (spec 008, D10), from de Souza Neto, Perić and Owen "
              "(2008), Eqs. (6.119), (6.121), and Clausen (2007), Eq. (6.7)"),
+    # the water (spec 010, D12): the effective twins and the pore pressure
+    Quantity("sigma_xx_eff", EFFECTIVE, PRESSURE, "Effective sigma xx", "Effective sigma r",
+             "the effective normal stress along x: sigma_xx - u (compression positive)",
+             "Terzaghi, through Davis and Selvadurai (2002), Eq. (1.25)"),
+    Quantity("sigma_yy_eff", EFFECTIVE, PRESSURE, "Effective sigma yy", "Effective sigma z",
+             "the effective normal stress along y: sigma_yy - u",
+             "Terzaghi, through Davis and Selvadurai (2002), Eq. (1.25)"),
+    Quantity("sigma_z_eff", EFFECTIVE, PRESSURE, "Effective sigma z (out of plane)",
+             "Effective sigma theta", "the effective normal stress out of the plane: sigma_z - u",
+             "Terzaghi, through Davis and Selvadurai (2002), Eq. (1.25)"),
+    Quantity("sigma_1_eff", EFFECTIVE, PRESSURE, "Effective sigma 1", "Effective sigma 1",
+             "sigma_1 - u", f"{_JCZ}, Eq. (2.37), of the effective stress"),
+    Quantity("sigma_3_eff", EFFECTIVE, PRESSURE, "Effective sigma 3", "Effective sigma 3",
+             "sigma_3 - u", f"{_JCZ}, Eq. (2.38), of the effective stress"),
+    Quantity("p_eff", EFFECTIVE, PRESSURE, "Effective mean stress", "Effective mean stress",
+             "p - u", f"{_JCZ}, Eq. (2.153), of the effective stress"),
+    Quantity("pore_pressure", PORE, PRESSURE, "Pore pressure", "Pore pressure",
+             "u, the pressure of the water in the pores, compression positive",
+             "spec 010: the core's rules (ogr_core.hydraulic.water_rules)"),
     Quantity("u_x", DISPLACEMENT, LENGTH, "Horizontal displacement", "Radial displacement",
              "the displacement along +x", "-"),
     Quantity("u_y", DISPLACEMENT, LENGTH, "Vertical displacement", "Axial displacement",
@@ -285,6 +315,10 @@ def of(quantity_id: str, tensor, laws=None) -> np.ndarray:
     kind = get(quantity_id).kind
     if kind == STRESS:
         return stress_quantity(quantity_id, tensor)
+    if kind == EFFECTIVE:
+        return stress_quantity(quantity_id.removesuffix("_eff"), tensor)
+    if kind == PORE:
+        return np.asarray(tensor, dtype=float)[..., 0].copy()
     if kind == STRAIN:
         return strain_quantity(quantity_id, tensor)
     return displacement_quantity(quantity_id, tensor)

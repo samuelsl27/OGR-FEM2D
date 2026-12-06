@@ -40,6 +40,13 @@ stage itself is not written. Both are optional, as the recovered values: a
 file of before has none, is read as before, and says so (``increments`` is
 None).
 
+Since v0.0.32 (spec 010, D12) a stage MAY carry the pore pressure of every
+integration point (``pore_pressure``, compression positive, NaN at the
+points of inactive elements), when it had water: its ``stress`` is then the
+EFFECTIVE stress the engine gives (the laws see only it), and the total one
+is ``conventions.user_total_stress``. Optional: a file without it has no
+water, and its stresses are total and effective at once.
+
 Since v0.0.27 (spec 009, D14) a file MAY carry the strength reduction, in
 ``/ssr`` (the format's version does not change: optional, like the rest):
 its stage, its settings, the factor, the interval, why it stopped, and the
@@ -324,6 +331,10 @@ class Writer:
         g.create_dataset("history", data=np.asarray(outcome.history, dtype=float)
                          .reshape(len(outcome.history), 3))
         _write_increments(g, outcome.increments)
+        if outcome.pore_pressures is not None:
+            _big(g, "pore_pressure", np.asarray([np.nan if p is None else p
+                                                  for p in outcome.pore_pressures], dtype=float),
+                 lvl)
         if outcome.modes:
             _big(g, "mode", np.asarray(outcome.modes, dtype=np.uint8), lvl)
             width = max((len(s) for s in outcome.states if s is not None), default=0)
@@ -518,6 +529,8 @@ def _stage_problems(g, where: str, sizes) -> list[str]:
         out.append(f"{where}: 'mode' and 'state' go together")
     elif "mode" in g and (g["mode"].shape != (n_pt,) or g["state"].shape[0] != n_pt):
         out.append(f"{where}: 'mode' or 'state' is not one per integration point")
+    if "pore_pressure" in g and g["pore_pressure"].shape != (n_pt,):
+        out.append(f"{where}: 'pore_pressure' is not one per integration point")
     if g["strain"].shape[0] != n_pt or g["strain"].shape[1:] not in ((3,), (4,)):
         out.append(f"{where}: 'strain' has shape {g['strain'].shape}")
     for kind in (g["recovered"] if "recovered" in g else ()):
@@ -654,6 +667,14 @@ class Results:
             g = f[self._key(k)]
             return g["mode"][()] if "mode" in g else None
 
+    def pore_pressure(self, k: int) -> np.ndarray | None:
+        """The pore pressure of every point of stage ``k`` (spec 010, D12;
+        NaN where inactive), or None for a stage without water."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            return g["pore_pressure"][()] if "pore_pressure" in g else None
+
     def states(self, k: int) -> np.ndarray | None:
         """The state variables of every point of stage ``k`` (spec 008,
         D2), NaN where inactive, or None for a file of before v0.0.20."""
@@ -697,7 +718,14 @@ class Results:
             [(int(i), int(j), float(r)) for i, j, r in self.field(k, "history")],
             info["steps"], info["tolerance"], info["cuts"], tuple(bool(v) for v in active),
             tuple(int(n) for n in self.field(k, "removed_nodes")), self.increments(k) or (),
-            *self._modes_and_states(k, element, active))
+            *self._modes_and_states(k, element, active), pore_pressures=self._pressures(k, active))
+
+    def _pressures(self, k, active):
+        p = self.pore_pressure(k)
+        if p is None:
+            return None
+        element = self.mesh().point_element
+        return tuple(float(v) if active[e] else None for v, e in zip(p, element))
 
     def _modes_and_states(self, k, element, active) -> tuple:
         modes, states = self.modes(k), self.states(k)

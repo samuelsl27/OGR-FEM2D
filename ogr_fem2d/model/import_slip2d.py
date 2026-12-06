@@ -40,9 +40,23 @@ that core cannot open gives the core's error. Then:
 * one stage, the field stress constant and zero (the gravitational one of a
   slope is the real-surface one of spec 009), the mesh settings by default.
 
-What does not come is listed: water, tension cracks and the other
-boundaries of limit equilibrium, supports, seismic loading, searches and
-methods, statistics, the seepage mesh and results.
+* **the water** (spec 010, T9; D3, D10, D11): the water tables and
+  piezometric lines; gamma_w, the default Hu and the automatic Hu; the grid
+  of pressures, with the kind its groundwater method says and its
+  interpolator; and the water of every material, its method, Hu, ru, the
+  constant u, the grid switch and its saturated weight. **The surface a
+  material takes is written explicitly**: where it names none, the one the
+  core resolves (the first of its kind, ``resolve_water_surface``), said in
+  the report (D11: here there is no "first of its kind"). A polyline with x
+  going back is turned round when it is falling all along, and does not come
+  otherwise.
+
+What does not come is listed: the finite-element water (the seepage mesh,
+its results, its method), the drawdown line and the rapid drawdown, the
+excess pore pressure, the transient water, the suction of a grid (D10), the
+unsaturated strength (phi_b), tension cracks and the other boundaries of
+limit equilibrium, supports, seismic loading, searches and methods,
+statistics.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -254,6 +268,99 @@ def _material(mat, report) -> md.Material:
     return out
 
 
+#: the core's pore-pressure models that come, by their value (the model's
+#: methods have the same values, ``model.PORE_METHODS``)
+_METHODS = {"none": md.PORE_NONE, "water_table": md.WATER_TABLE, "piezometric": md.PIEZOMETRIC,
+            "ru": md.PORE_RU, "constant": md.PORE_CONSTANT}
+_GRID_METHODS = {"grid_total_head": "total_head", "grid_pressure_head": "pressure_head",
+                 "grid_pore_pressure": "pore_pressure"}
+
+
+def _water(project, materials, report):
+    """The water of a Slip2D project (spec 010, T9): the water surfaces, the
+    materials with their water, and the water settings; what does not come,
+    said."""
+    from ogr_core.hydraulic.water_surfaces import resolve_water_surface
+    gw = project.settings.groundwater
+    surfaces, ids = [], {}
+    for b in project.boundaries:
+        if b.btype not in (BoundaryType.WATER_TABLE, BoundaryType.PIEZOMETRIC):
+            continue
+        kind = md.WATER_TABLE if b.btype == BoundaryType.WATER_TABLE else md.PIEZOMETRIC
+        vs = tuple((float(v.x), float(v.y)) for v in b.polyline.vertices)
+        if len(vs) >= 2 and vs[0][0] > vs[-1][0]:
+            vs = tuple(reversed(vs))
+            report.changed.append(say("fem.import.water_reversed", surface=b.id))
+        s = md.WaterSurface(f"w{len(surfaces) + 1}", kind, vs, b.name or "")
+        if md.problems(md.Model(water_surfaces=(s,))) and any(
+                p.rule == "water_surface" for p in md.problems(md.Model(water_surfaces=(s,)))):
+            report.not_brought.append(say("fem.import.water_surface_bad", surface=b.id))
+            continue
+        ids[b.id] = s.id
+        surfaces.append(s)
+    if surfaces:
+        report.brought.append(say("fem.import.water_surfaces", count=len(surfaces)))
+    grid = None
+    if project.water_pressure_grid is not None:
+        kind = _GRID_METHODS.get(gw.method)
+        g = project.water_pressure_grid
+        if kind is None:
+            report.not_brought.append(say("fem.import.grid_unused", method=gw.method))
+        else:
+            grid = md.WaterGrid(kind, g.interpolation, tuple(
+                (float(x), float(y), float(v)) for x, y, v in g.points))
+            report.brought.append(say("fem.import.grid", kind=kind, count=len(g.points)))
+            if g.allow_suction:
+                report.not_brought.append(say("fem.import.suction"))
+    if gw.method in ("fea_steady", "fea_transient"):
+        report.not_brought.append(say("fem.import.fea_method"))
+    for flag, code in ((gw.excess_pore_pressure, "fem.import.excess"),
+                       (gw.rapid_drawdown, "fem.import.drawdown"),
+                       (gw.transient, "fem.import.transient")):
+        if flag:
+            report.not_brought.append(say(code))
+    water = md.WaterSettings(float(gw.pore_fluid_unit_weight), float(gw.default_hu),
+                             bool(gw.auto_hu), grid)
+    out = []
+    by_id = {mat.id: mat for mat in project.materials}
+    for x in materials:
+        mat = by_id[x.id]
+        name = repr(x.id)
+        method = _METHODS.get(mat.pore_pressure.value)
+        values = dict(use_grid=bool(mat.use_grid), use_sat_unit_weight=bool(mat.use_sat_unit_weight),
+                      sat_unit_weight=float(mat.sat_unit_weight) if mat.use_sat_unit_weight
+                      else None)
+        if method is None:
+            report.not_brought.append(say("fem.import.pore_fem", material=name))
+            method = md.PORE_NONE
+        if method in (md.WATER_TABLE, md.PIEZOMETRIC):
+            btype = (BoundaryType.WATER_TABLE if method == md.WATER_TABLE
+                     else BoundaryType.PIEZOMETRIC)
+            b = resolve_water_surface(project, mat.water_surface_id, btype)
+            if b is None or b.id not in ids:
+                report.not_brought.append(say("fem.import.no_surface", material=name))
+                method = md.PORE_NONE
+            else:
+                if mat.water_surface_id != b.id:
+                    report.changed.append(say("fem.import.surface_resolved", material=name,
+                                              surface=ids[b.id]))
+                values.update(water_surfaces=(ids[b.id],),
+                              hu=None if mat.hu is None else float(mat.hu),
+                              auto_hu=bool(mat.auto_hu))
+        elif method == md.PORE_RU:
+            values["ru"] = float(mat.ru)
+        elif method == md.PORE_CONSTANT:
+            values["constant_u"] = max(0.0, float(mat.constant_u))
+        if getattr(mat, "phi_b", None):
+            report.not_brought.append(say("fem.import.phi_b", material=name))
+        if getattr(mat, "undrained_behaviour", False):
+            report.not_brought.append(say("fem.import.undrained", material=name))
+        out.append(replace(x, pore_pressure=method, **values))
+    if any(x.pore_pressure != md.PORE_NONE for x in out) or grid is not None:
+        report.brought.append(say("fem.import.water_of_materials"))
+    return tuple(surfaces), tuple(out), water
+
+
 def open_slip2d(path) -> tuple[md.Model, Report]:
     """The FEM model of a ``.ogr`` of OGR Slip2D, and what was done."""
     project = Project.load(Path(path))
@@ -298,6 +405,7 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
     n = len(loop)
 
     materials = tuple(_material(mat, report) for mat in project.materials)
+    surfaces, materials, water = _water(project, materials, report)
     clicks = [(a["x"], a["y"]) for a in project.region_assignments]
     assignments = []
     for r in regions:
@@ -406,22 +514,23 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
                        say("fem.import.brought_materials", count=len(materials)),
                        say("fem.import.brought_regions", count=len(assignments)),
                        say("fem.import.brought_loads", count=len(loads))]
-    report.not_brought.append(say("fem.import.no_strength"))
     other = {}
     for b in project.boundaries:
-        if b.btype not in (BoundaryType.EXTERNAL, BoundaryType.MATERIAL):
+        if b.btype not in (BoundaryType.EXTERNAL, BoundaryType.MATERIAL, BoundaryType.WATER_TABLE,
+                           BoundaryType.PIEZOMETRIC):
             other[b.btype.name] = other.get(b.btype.name, 0) + 1
     for name, count in sorted(other.items()):
         report.not_brought.append(say("fem.import.boundaries_of_type", count=count, kind=name))
     if project.supports:
         report.not_brought.append(say("fem.import.supports", count=len(project.supports)))
-    if project.water_pressure_grid is not None or project.fem_mesh is not None:
+    if project.fem_mesh is not None or getattr(project, "seepage_result", None) is not None:
         report.not_brought.append(say("fem.import.water"))
     report.not_brought.append(say("fem.import.analysis_settings"))
 
     model = md.Model(
         summary=md.Summary(title=project.name, notes=f"Opened from the OGR Slip2D model {Path(path).name}"),
-        boundaries=tuple(boundaries), materials=materials,
+        boundaries=tuple(boundaries), materials=materials, water_surfaces=surfaces,
+        water=water,
         stages=(md.Stage("1", "Stage 1"),), assignments=tuple(assignments),
         conditions=tuple(conditions), loads=tuple(loads))
     return md.validate(model), report

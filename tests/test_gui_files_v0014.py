@@ -207,7 +207,8 @@ class TestTheReportInSpanish:
                 for spanish in ("Lo que vino", "1 material (nombre, color, peso específico)",
                                 "condiciones: los lados y la base del contorno externo",
                                 "su resistencia mohr_coulomb",          # spec 008, RF-15
-                                "ajustes de presión intersticial"):
+                                # the water comes since spec 010 (T9): the analysis does not
+                                "los ajustes del análisis"):
                     assert spanish in text, spanish
                 assert "materials (name" not in text and "the strength" not in text
                 dxf = Path(d) / "plano.dxf"

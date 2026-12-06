@@ -67,6 +67,31 @@ def user_stress(engine):
     return -np.asarray(engine, dtype=float)
 
 
+def user_total_stress(engine, pressures):
+    """The user's TOTAL stresses (compression positive) of the engine's
+    EFFECTIVE ones and the pore pressure of every point (spec 010, D1 and
+    D12): sigma = sigma' - p m in the engine's sign, m = (1, 1, 1, 0), so
+    sigma_user = sigma'_user + p m. The one place of this conversion.
+    ``pressures`` None: no water, the effective are the total."""
+    out = user_stress(engine)
+    if pressures is None:
+        return out
+    p = np.asarray(pressures, dtype=float)
+    out = out.copy()
+    out[..., :3] += p[..., None]
+    return out
+
+
+def user_pore(pressures, n: int):
+    """The pore pressure of every point as a tensor (p, p, p, 0) (P, 4),
+    compression positive, for what reads the stresses (spec 010, D12);
+    zero without water."""
+    out = np.zeros((n, 4))
+    if pressures is not None:
+        out[:, :3] = np.asarray(pressures, dtype=float)[:, None]
+    return out
+
+
 def engine_stress(user):
     """The engine's stresses (tension positive) of the user's: the inverse
     of user_stress, for what the results compute with the engine's laws

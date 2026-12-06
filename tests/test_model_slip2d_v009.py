@@ -25,8 +25,8 @@ Invariants protected:
   why;
 * **the conditions are the reference's**: the sides and the bottom fixed,
   the surface free;
-* **the report is complete**: what came, what did not (the water table, the
-  strength, the analysis settings), what was put by default, what changed.
+* **the report is complete**: what came, what did not (the analysis
+  settings), what was put by default, what changed.
 """
 from __future__ import annotations
 
@@ -153,13 +153,14 @@ class TestTheConditions:
 
 class TestTheReport:
     def test_what_came_what_did_not_what_was_put(self):
-        assert any("1 boundary of type WATER_TABLE" in x for x in REPORT.not_brought)
+        # since spec 010 (T9) the water table comes (test_water_import_v0032)
+        assert any("1 water table or piezometric line" in x for x in REPORT.brought)
+        assert not any("WATER_TABLE" in x for x in REPORT.not_brought)
         # since spec 008 (RF-15) the Mohr-Coulomb strength comes, and is said
         assert sum("strength" in x for x in REPORT.brought) == 2
         assert [(m.law, m.cohesion, m.phi, m.psi, m.tension) for m in MODEL.materials] == [
             ("mohr_coulomb", 10.0, 25.0, 0.0, None), ("mohr_coulomb", 50.0, 40.0, 0.0, None)]
         assert sum("dilatancy 0" in x for x in REPORT.defaults) == 2
-        assert any("pore pressure" in x for x in REPORT.not_brought)
         assert any("analysis settings" in x for x in REPORT.not_brought)
         assert any("E and nu not given" in x for x in REPORT.defaults)
         assert any("sides and the bottom" in x for x in REPORT.defaults)
