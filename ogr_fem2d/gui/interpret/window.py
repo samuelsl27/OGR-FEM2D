@@ -461,10 +461,17 @@ class InterpretWindow(QMainWindow):
         self.quantity_box.blockSignals(True)
         self.quantity_box.clear()
         kind = None
+        from ...model import water
+        wet = water.has_water(m)
         for q in qt.CATALOGUE:
-            if kind is not None and q.kind != kind:
+            # the effective stresses and the pore pressure only with water (spec 010,
+            # D12): without it they are the total stresses and nought
+            if not wet and q.kind in (qt.EFFECTIVE, qt.PORE) and q.id not in qt.NEEDS_LAW:
+                continue
+            group = q.kind if q.id not in qt.NEEDS_LAW else qt.STRESS
+            if kind is not None and group != kind:
                 self.quantity_box.insertSeparator(self.quantity_box.count())
-            kind = q.kind
+            kind = group
             self.quantity_box.addItem(tr(q.name(m.analysis)), q.id)
         self.quantity_box.setCurrentIndex(self.quantity_box.findData(self.quantity))
         self.quantity_box.blockSignals(False)

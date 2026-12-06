@@ -71,6 +71,9 @@ ES = {
     "Delete Area": "Borrar área",
     "An area has straight sides: no arcs.": "Un área tiene lados rectos: sin arcos.",
     "An area needs three vertices.": "Un área necesita tres vértices.",
+    "A water surface is open: undo the last step.":
+        "Una superficie de agua es abierta: deshaz el último paso.",
+    "A water surface needs two vertices.": "Una superficie de agua necesita dos vértices.",
     "No area under the click.": "No hay ningún área bajo el clic.",
     "Click the vertex of the area to move.": "Haz clic en el vértice del área que se mueve.",
     "Area added: it does not enter the mesh.": "Área añadida: no entra en la malla.",

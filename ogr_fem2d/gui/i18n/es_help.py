@@ -21,11 +21,15 @@ ES = {
         "deformación plana o en axisimetría, por fases de construcción.",
     "The materials are linear elastic and isotropic, or plastic: Mohr-Coulomb with a tension "
     "cut-off and a brittle drop to residual values, Drucker-Prager, and the generalized "
-    "Hoek-Brown. The elements are triangles of three or six nodes. Water, supports and joints "
-    "come in later phases: their menus are there, disabled, saying when.":
+    "Hoek-Brown. The elements are triangles of three or six nodes. The water is hydrostatic "
+    "(Groundwater): water tables, piezometric lines, Ru, a constant u or a grid, with the ponded "
+    "water, and the laws work in effective stresses. Supports and joints come in later phases: "
+    "their menus are there, disabled, saying when.":
         "Los materiales son elásticos lineales e isótropos, o plásticos: Mohr-Coulomb con límite "
         "de tracción y caída frágil a valores residuales, Drucker-Prager y Hoek-Brown "
-        "generalizado. Los elementos son triángulos de tres o seis nudos. El agua, el "
+        "generalizado. Los elementos son triángulos de tres o seis nudos. El agua es "
+        "hidrostática (Agua): niveles freáticos, líneas piezométricas, Ru, una u constante o una "
+        "rejilla, con el agua embalsada, y las leyes trabajan en tensiones efectivas. El "
         "sostenimiento y las juntas llegan en fases posteriores: sus menús están, "
         "deshabilitados, diciendo cuándo.",
     # the model

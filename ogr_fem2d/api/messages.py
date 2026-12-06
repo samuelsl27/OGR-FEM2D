@@ -71,6 +71,10 @@ _ENTRIES = [
     _spec("fem.ssr.stage_twice", "Give the stage or last_stage, not both."),
     _spec("fem.water.hu_twice", "Give hu or clear it, not both."),
     _spec("fem.water.grid_points", "The points of the grid are [[x, y, value], ...]."),
+    _spec("fem.water.surfaces",
+          "Give surface (one for every stage) or surfaces (a list, one per stage), not both."),
+    _spec("fem.water.materials", "materials is a list of the ids of the materials that take "
+                                 "the water surface."),
     _spec("fem.run.no_file", "Model {model} has no file: the results are written beside it."),
     _spec("fem.run.no_file.hint", "Save it first (project_save)."),
     _spec("fem.run.unsaved", "Model {model} has changes that are not in its file."),

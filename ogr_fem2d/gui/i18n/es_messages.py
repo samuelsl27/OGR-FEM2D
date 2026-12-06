@@ -54,6 +54,10 @@ ES = {
         'automatic tiene que ser {{"desired_iterations", "first", "largest", "smallest"}}.',
     "Give the stage or last_stage, not both.": "Da la fase o last_stage, no las dos.",
     "Give hu or clear it, not both.": "Da hu o bórralo, no las dos cosas.",
+    "Give surface (one for every stage) or surfaces (a list, one per stage), not both.":
+        "Da surface (una para todas las fases) o surfaces (una lista, una por fase), no las dos.",
+    "materials is a list of the ids of the materials that take the water surface.":
+        "materials es una lista con los id de los materiales que toman la superficie de agua.",
     "The points of the grid are [[x, y, value], ...].":
         "Los puntos de la rejilla son [[x, y, valor], ...].",
     "Give the stage or the trial, not both.": "Da la fase o la prueba, no las dos.",

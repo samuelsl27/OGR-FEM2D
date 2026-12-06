@@ -745,7 +745,9 @@ surface of one stage is hydraulic_stage's); hu (0 to 1; none = the
 model's default) or auto_hu (cos^2 of the slope of the surface, for
 seepage parallel to it); use_grid (false: the grid of pressures does not
 govern it). Another method puts back to their defaults the values it
-does not read. ``clear``: ["hu"] sets Hu back to the default. The
+does not read. ``clear``: ["hu"] sets Hu back to the default.
+``surfaces``: the water surface of each stage, in the order of the
+stages (an id, or none for no water in it), instead of ``surface``. The
 saturated unit weight is material_set's.
 
 | Argumento | Tipo | Por defecto |
@@ -760,6 +762,7 @@ saturated unit weight is material_set's.
 | `constant_u` | `float o None` | `None` |
 | `use_grid` | `bool o None` | `None` |
 | `clear` | `list o None` | `None` |
+| `surfaces` | `list o None` | `None` |
 
 ### `hydraulic_stage` (edita)
 
@@ -833,7 +836,9 @@ ground, and below it a material that asks for it weighs saturated) or
 nor makes anything saturated), its vertices ([[x, y], ...], an open
 polyline with x growing or falling from one to the next: one level over
 each x) and its name. A water surface is out of the mesh; a material
-takes it with hydraulic_set.
+takes it with hydraulic_set, or here: ``materials``, the ids of the
+materials that take it, in every stage, with the method of its kind
+(the same step to undo).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -842,3 +847,4 @@ takes it with hydraulic_set.
 | `kind` | `str o None` | `None` |
 | `vertices` | `list o None` | `None` |
 | `name` | `str o None` | `None` |
+| `materials` | `list o None` | `None` |

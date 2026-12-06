@@ -104,6 +104,38 @@ def region_shapes(m: md.Model, stage: int = 0) -> list[RegionShape]:
     return out
 
 
+def ponded_regions(m: md.Model) -> list[tuple[Point, ...]]:
+    """The water ponded over the ground, for the picture (spec 010, D4): of
+    every water table, what lies under it, over the external boundary and
+    within its width. Only a water table ponds (a piezometric line is a
+    pressure measured in the ground). The loads themselves are the
+    preprocess's (``model.water``), on the sides of the mesh."""
+    import shapely
+    ext = [b for b in m.boundaries if b.kind == md.EXTERNAL and b.closed]
+    tables = [s for s in m.water_surfaces if s.kind == md.WATER_TABLE and len(s.vertices) > 1]
+    if len(ext) != 1 or not tables:
+        return []
+    ground = shapely.Polygon(boundary_line(ext[0]))
+    if not ground.is_valid or ground.area <= 0.0:
+        return []
+    x0, y0, x1, _y1 = ground.bounds
+    out = []
+    for t in tables:
+        top = max(y for _x, y in t.vertices)
+        if top <= y0:
+            continue
+        a, b = t.vertices[0][0], t.vertices[-1][0]
+        under = shapely.Polygon(list(t.vertices) + [(b, y0 - 1.0), (a, y0 - 1.0)])
+        if not under.is_valid:
+            continue
+        water = under.intersection(shapely.box(x0, y0, x1, top + 1.0)).difference(ground)
+        tiny = 1e-9 * ground.area
+        for piece in getattr(water, "geoms", [water]):
+            if isinstance(piece, shapely.Polygon) and piece.area > tiny:
+                out.append(tuple(piece.exterior.coords))
+    return out
+
+
 def bounds(m: md.Model) -> tuple[float, float, float, float] | None:
     """(xmin, ymin, xmax, ymax) of every boundary drawn, arcs included."""
     pts = [p for b in m.boundaries for p in boundary_line(b)]
@@ -122,7 +154,8 @@ class FieldMarks:
     of sigma_1, with an arrow on each face, as long as its stress over the
     largest one, pointing in for compression and out for tension. A
     gravitational field is the ground surface and the bottom of each
-    stratum, across the model."""
+    stratum, across the model. The field with the real surface (spec 010)
+    has no marks: its surface is the model's ground, already drawn."""
     kind: str                   # "constant" or "gravity"
     lines: tuple
     centre: tuple | None = None
@@ -135,6 +168,8 @@ def field_marks(m: md.Model) -> FieldMarks | None:
     x0, y0, x1, y1 = box
     size = max(x1 - x0, y1 - y0, 1e-9)
     f = m.field
+    if isinstance(f, md.SurfaceGravityField):
+        return None
     if isinstance(f, md.GravityField):
         a, b = x0 - 0.05 * size, x1 + 0.05 * size
         levels = (f.surface,) + tuple(s.bottom for s in f.strata)

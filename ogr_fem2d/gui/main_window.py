@@ -27,7 +27,7 @@ from typing import Optional
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import (QFileDialog, QInputDialog, QLabel, QMainWindow, QMenu,
+from PySide6.QtWidgets import (QDialog, QFileDialog, QInputDialog, QLabel, QMainWindow, QMenu,
                                QMessageBox, QStackedWidget, QTabBar, QVBoxLayout, QWidget)
 
 from ogr_core.api import OgrApiError
@@ -171,6 +171,18 @@ class MainWindow(QMainWindow):
         self._mk("ssr_area_move", "Move Area Vertex",
                  lambda: self.tools.start(tc.MOVE_AREA_VERTEX), None)
         self._mk("ssr_area_delete", "Delete Area", lambda: self.tools.start(tc.DELETE_AREA), None)
+        # the water (spec 010, T11 and T12)
+        self._mk("water_table_add", "Add Water Table",
+                 lambda: self.tools.start(tc.DRAW, "water_table"), None)
+        self._mk("piezo_add", "Add Piezometric Line",
+                 lambda: self.tools.start(tc.DRAW, "piezometric"), None)
+        self._mk("water_move_vertex", "Move Water Surface Vertex",
+                 lambda: self.tools.start(tc.MOVE_WATER_VERTEX), None)
+        self._mk("water_delete", "Delete Water Surface",
+                 lambda: self.tools.start(tc.DELETE_WATER), None)
+        self._mk("hydraulic", "Hydraulic Properties...", self.act_hydraulic, None)
+        self._mk("water_settings", "Water Settings...", self.act_water_settings, None)
+        self._mk("water_grid", "Pore Pressure Grid...", self.act_water_grid, None)
         self._mk("stage_insert", "Add Stage", self.act_stage_insert, None)
         self._mk("stage_rename", "Rename Stage...", self.act_stage_rename, None)
         self._mk("stage_delete", "Delete Stage", self.act_stage_delete, None)
@@ -296,6 +308,15 @@ class MainWindow(QMainWindow):
                                   no_model if not has else
                                   tr("The areas of a model are of one kind: delete the others "
                                      "first (Analysis > Delete Area)."))
+        for key in ("water_table_add", "piezo_add", "water_settings", "water_grid",
+                    "hydraulic"):
+            disabled_reasons.gate(self._actions[key], has, no_model)
+        surfaces = () if m is None else m.water_surfaces
+        for key in ("water_move_vertex", "water_delete"):
+            disabled_reasons.gate(self._actions[key], bool(surfaces),
+                                  no_model if not has else
+                                  tr("There are no water surfaces: Groundwater > Add Water "
+                                     "Table."))
         for key in ("ssr_area_move", "ssr_area_delete"):
             disabled_reasons.gate(self._actions[key], bool(areas),
                                   no_model if not has else
@@ -605,6 +626,49 @@ class MainWindow(QMainWindow):
     def act_ssr_settings(self) -> None:
         if self.session.model is not None:
             self.ssr_settings_dialog().exec()
+
+    # ------------------------------------------------------------ the water
+    def hydraulic_dialog(self, material: Optional[str] = None):
+        """The dialog, connected: what it gives is one ``hydraulic_set``
+        (spec 010, T12)."""
+        from .dialogs.hydraulic import HydraulicDialog
+        return HydraulicDialog(self.session.model, self._applying("hydraulic_set"), self,
+                               material)
+
+    def ask_water_materials(self, kind: str) -> Optional[list]:
+        """The materials that take a water surface just drawn (as P07);
+        None if the dialog is cancelled (the surface goes in without
+        them)."""
+        from .dialogs.hydraulic import WaterMaterialsDialog
+        m = self.session.model
+        if m is None or not m.materials:
+            return None
+        d = WaterMaterialsDialog(m, kind, self)
+        return d.chosen() if d.exec() == QDialog.DialogCode.Accepted else None
+
+    def act_hydraulic(self) -> None:
+        if self.session.model is not None:
+            self.hydraulic_dialog().exec()
+
+    def water_settings_dialog(self):
+        """The dialog, connected: one ``water_settings``."""
+        from .dialogs.water_settings import WaterSettingsDialog
+        return WaterSettingsDialog(self.session.model, self._applying("water_settings"), self)
+
+    def act_water_settings(self) -> None:
+        if self.session.model is not None:
+            self.water_settings_dialog().exec()
+
+    def water_grid_dialog(self):
+        """The dialog, connected: one ``water_grid_set`` or
+        ``water_grid_delete``."""
+        from .dialogs.water_settings import WaterGridDialog
+        return WaterGridDialog(self.session.model,
+                               lambda op, kw: self._applying(op)(kw), self)
+
+    def act_water_grid(self) -> None:
+        if self.session.model is not None:
+            self.water_grid_dialog().exec()
 
     def field_stress_dialog(self):
         """The dialog, connected: what it gives is one ``field_set``."""

@@ -125,6 +125,20 @@ class MaterialsDialog(QDialog):
         ef.addRow(tr("Young's modulus E"), self.E.box)
         ef.addRow(tr("Poisson's ratio ν"), self.nu.box)
         right.addWidget(elastic)
+        # the water of the material that is not its pore pressure (spec 010, D5 and D6)
+        water = QGroupBox(tr("Weight below the water table and field stress"))
+        wf = QFormLayout(water)
+        self.sat_unit_weight = Number(m, None, Q.UNIT_WEIGHT, lo=0.0, none_text=tr("(not given)"))
+        wf.addRow(tr("Saturated unit weight"), self.sat_unit_weight.box)
+        self.use_sat = QCheckBox(tr("Use it below the water table"))
+        wf.addRow(self.use_sat)
+        self.k = Number(m, None, Q.DIMENSIONLESS, decimals=4, lo=0.0, hi=100.0,
+                        none_text=tr("(not given)"))
+        self.kz = Number(m, None, Q.DIMENSIONLESS, decimals=4, lo=0.0, hi=100.0,
+                         none_text=tr("(not given)"))
+        wf.addRow(tr("K (field with the real surface)"), self.k.box)
+        wf.addRow(tr("Kz (field with the real surface)"), self.kz.box)
+        right.addWidget(water)
         right.addWidget(self._strength_group(m))
         self.error = QLabel("")
         self.error.setWordWrap(True)
@@ -291,7 +305,8 @@ class MaterialsDialog(QDialog):
         self._shown_id = None if mat is None else mat.id
         on = mat is not None
         for w in (self.name, self.colour, self.loading, self.E.box, self.nu.box,
-                  self.apply_button, self.delete_button, self.law, self.pages):
+                  self.apply_button, self.delete_button, self.law, self.pages,
+                  self.sat_unit_weight.box, self.use_sat, self.k.box, self.kz.box):
             w.setEnabled(on)
         if mat is None:
             self.unit_weight.box.setEnabled(False)
@@ -302,6 +317,10 @@ class MaterialsDialog(QDialog):
         self._set_colour(mat.color)
         self.loading.setCurrentIndex(max(self.loading.findData(mat.initial_loading), 0))
         self.unit_weight.set(mat.unit_weight)
+        self.sat_unit_weight.set(mat.sat_unit_weight)
+        self.use_sat.setChecked(mat.use_sat_unit_weight)
+        self.k.set(mat.k)
+        self.kz.set(mat.kz)
         self.E.set(mat.E)
         self.nu.set(mat.nu)
         self.law.setCurrentIndex(max(self.law.findData(mat.law), 0))
@@ -357,6 +376,15 @@ class MaterialsDialog(QDialog):
             out["fit"] = self.fit.currentData()
         if self.ssr.isChecked() != mat.ssr:
             out["ssr"] = self.ssr.isChecked()
+        for name, box in (("sat_unit_weight", self.sat_unit_weight), ("k", self.k),
+                          ("kz", self.kz)):
+            v = box.value()
+            if v is None and getattr(mat, name) is not None:
+                clear.append(name)
+            elif v is not None and v != getattr(mat, name):
+                out[name] = v
+        if self.use_sat.isChecked() != mat.use_sat_unit_weight:
+            out["use_sat_unit_weight"] = self.use_sat.isChecked()
         if clear:
             out["clear"] = clear
         return out

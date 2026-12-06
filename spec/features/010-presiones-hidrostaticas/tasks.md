@@ -205,21 +205,27 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Parte C — v0.0.33: la interfaz
 
-- [ ] T11. **El menú *Agua* y las superficies**: añadir un nivel freático o una línea piezométrica
+- [x] T11. **El menú *Agua* y las superficies**: añadir un nivel freático o una línea piezométrica
   (por clic o por tabla), editarla y borrarla, con su asignación a materiales al terminar (como
   P07), su símbolo y su número en el lienzo.
-- [ ] T12. **Los diálogos**:
+- [x] T12. **Los diálogos**:
   - propiedades hidráulicas por material, con la superficie de cada fase y Hu propio o automático;
   - ajustes del agua (γw);
   - la rejilla, con tabla, lectura de texto y tipo;
   - γsat, K y Kz en el de materiales;
   - la superficie real en el de la tensión de campo.
-- [ ] T13. **El dibujo y la interpretación**: el embalse y el agua en el lienzo; σ, σ′ y u en la
+- [x] T13. **El dibujo y la interpretación**: el embalse y el agua en el lienzo; σ, σ′ y u en la
   interpretación; el informe en la ventana; traducciones.
 
   *Hecho cuando (C entera):* los censos de traducción, de menús y de operaciones en verde; cada
   diálogo lee del modelo y aplica por su operación; la lista de la guía de interfaz. Cierra
   `CHANGELOG_v0.0.33.md`.
+
+  *Hecho (2026-12-06, v0.0.33)*: `test_gui_water_v0033.py` (17 tests); mutaciones 7 de 7. La
+  asignación al terminar entra en el mismo paso que la superficie (`water_surface_set` con
+  `materials`), y si se cancela la superficie entra sola. El embalse se dibuja relleno bajo cada
+  nivel freático. Se encontraron y se corrigieron dos fallos de la propia parte: el lienzo con el
+  campo de la superficie real y el símbolo al revés.
 
 ## Parte D — v0.0.34: los casos y el cierre
 

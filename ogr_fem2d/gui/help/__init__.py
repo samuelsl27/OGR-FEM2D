@@ -108,8 +108,10 @@ def _start() -> str:
                  tr("The materials are linear elastic and isotropic, or plastic: Mohr-Coulomb "
                     "with a tension cut-off and a brittle drop to residual values, "
                     "Drucker-Prager, and the generalized Hoek-Brown. The elements are triangles "
-                    "of three or six nodes. Water, supports and joints come in later phases: "
-                    "their menus are there, disabled, saying when."))
+                    "of three or six nodes. The water is hydrostatic (Groundwater): water "
+                    "tables, piezometric lines, Ru, a constant u or a grid, with the ponded "
+                    "water, and the laws work in effective stresses. Supports and joints come "
+                    "in later phases: their menus are there, disabled, saying when."))
             + f"<h2>{tr('The work, in order')}</h2>"
             + _ul(f"<a href='page:model'>{tr('Drawing the model')}</a>",
                   f"<a href='page:mesh'>{tr('Meshing')}</a>",

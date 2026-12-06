@@ -29,7 +29,7 @@ from __future__ import annotations
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QGraphicsItem, QGraphicsLineItem, QGraphicsPathItem,
-                               QGraphicsScene, QGraphicsView)
+                               QGraphicsScene, QGraphicsSimpleTextItem, QGraphicsView)
 
 from ogr_core.numbers import nice_step
 from ogr_ui.i18n import tr
@@ -61,6 +61,10 @@ DISCRETIZATION_PEN = ("#1f78b4", "#7fb8e6")
 FIELD_PEN = ("#6a3d9a", "#c3a5e6")
 #: the areas of the strength reduction (spec 009, D12; light, dark): of search, of exclusion
 SSR_AREA_PENS = {md.SSR_SEARCH: ("#00838f", "#4dd0e1"), md.SSR_EXCLUSION: ("#ad1457", "#f48fb1")}
+#: the water surfaces (spec 010; light, dark): a water table, a piezometric line
+WATER_PENS = {md.WATER_TABLE: ("#1565c0", "#64b5f6"), md.PIEZOMETRIC: ("#00897b", "#4db6ac")}
+#: the size of the water symbol (an inverted triangle), in pixels
+WATER_MARK_PX = 7.0
 REGION_ALPHA = 0.55
 ZOOM_STEP = 1.15
 #: what the canvas shows of a model with nothing drawn yet, in metres
@@ -160,6 +164,10 @@ class ModelView(QGraphicsView):
         self.discretization_item: QGraphicsPathItem | None = None
         self.condition_items: list[QGraphicsPathItem] = []
         self.load_items: list[QGraphicsPathItem] = []
+        #: the water surfaces drawn (spec 010), by id
+        self.water_items: dict[str, QGraphicsPathItem] = {}
+        self.water_labels: dict = {}
+        self.ponded_items: list[QGraphicsPathItem] = []
         #: whether the model's mesh is of another geometry (the window says)
         self.mesh_stale = False
         #: the units shown in one metre (``gui.units``): the grid is round in them
@@ -204,6 +212,7 @@ class ModelView(QGraphicsView):
         self.discretization_item = None
         self.condition_items, self.load_items = [], []
         self.ssr_area_items = {}
+        self.water_items, self.water_labels, self.ponded_items = {}, {}, []
         m = self.model
         if m is None:
             return
@@ -246,6 +255,61 @@ class ModelView(QGraphicsView):
         self._draw_conditions()
         self._draw_loads()
         self._draw_ssr_areas()
+        self._draw_water()
+
+    def _draw_water(self) -> None:
+        """The water surfaces (spec 010): a line in the colour of its kind
+        (a piezometric line dashed), with the water symbol, an inverted
+        triangle with its tip on the middle of its first side, and its id at
+        its first vertex; the water ponded over the ground under a water
+        table (``paths.ponded_regions``), filled light. They are not
+        boundaries: they do not enter the mesh."""
+        for poly in paths.ponded_regions(self.model):
+            pond = QGraphicsPathItem(_path(poly, True))
+            colour = QColor(WATER_PENS[md.WATER_TABLE][1 if current_theme() == "dark" else 0])
+            colour.setAlphaF(0.18)
+            pond.setBrush(QBrush(colour))
+            pond.setPen(QPen(Qt.PenStyle.NoPen))
+            pond.setData(0, ("ponded",))
+            pond.setToolTip(tr("Ponded water: a normal pressure on the ground under it"))
+            pond.setZValue(1)
+            self.scene().addItem(pond)
+            self.ponded_items.append(pond)
+        for s in self.model.water_surfaces:
+            pen = self._pen(WATER_PENS.get(s.kind, WATER_PENS[md.WATER_TABLE]), 2.0)
+            if s.kind == md.PIEZOMETRIC:
+                pen.setStyle(Qt.PenStyle.DashLine)
+            item = QGraphicsPathItem(_path(s.vertices, False))
+            item.setPen(pen)
+            item.setData(0, ("water", s.id, s.kind))
+            users = [x.id for x in self.model.materials if s.id in x.water_surfaces]
+            item.setToolTip((tr("Water table %s") if s.kind == md.WATER_TABLE
+                             else tr("Piezometric line %s")) % (s.name or s.id)
+                            + "\n" + (tr("Used by: %s") % ", ".join(users) if users
+                                      else tr("No material uses it.")))
+            item.setZValue(4)
+            self.scene().addItem(item)
+            a, b = s.vertices[0], s.vertices[1]
+            mark = QPainterPath()
+            k = WATER_MARK_PX
+            mark.moveTo(-k, -k)              # in pixels, y down: the base above the tip
+            mark.lineTo(k, -k)
+            mark.lineTo(0.0, 0.0)
+            mark.closeSubpath()
+            symbol = QGraphicsPathItem(mark)
+            symbol.setPen(pen)
+            symbol.setFlag(QGraphicsPathItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
+            symbol.setPos(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]))
+            symbol.setZValue(4)
+            self.scene().addItem(symbol)
+            label = QGraphicsSimpleTextItem(s.name or s.id)
+            label.setBrush(QBrush(pen.color()))
+            label.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
+            label.setPos(*s.vertices[0])
+            label.setZValue(4)
+            self.scene().addItem(label)
+            self.water_items[s.id] = item
+            self.water_labels[s.id] = (symbol, label)
 
     def _draw_ssr_areas(self) -> None:
         """The areas of the strength reduction (spec 009, D12): a dashed

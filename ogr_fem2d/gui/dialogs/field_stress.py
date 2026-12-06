@@ -8,7 +8,10 @@ stress in the ground before the first stage.
   the angle of sigma_1 from the horizontal, anticlockwise;
 * **gravity**: the elevation of the ground surface and the horizontal
   strata from the top down, each to its bottom with its unit weight, its K
-  (in the plane) and its Kz (out of it), as ``initial_stress.Stratum``.
+  (in the plane) and its Kz (out of it), as ``initial_stress.Stratum``;
+* **gravity with the real ground surface** (spec 010, D6; ``TI-GRAV``): the
+  column of soil over each point, with K and Kz of each material (Define
+  Materials) on the effective stress; it has no values of its own here.
 
 **The convention is written next to every field** (RF-16): compression
 positive, as the model keeps it (004, D6); the conversion to the engine's
@@ -72,17 +75,30 @@ class FieldStressDialog(QDialog):
         kind = QHBoxLayout()
         self.constant = QRadioButton(tr("Constant"))
         self.gravity = QRadioButton(tr("Gravity"))
-        (self.gravity if isinstance(f, md.GravityField) else self.constant).setChecked(True)
+        self.surface_gravity = QRadioButton(tr("Gravity, real ground surface"))
+        (self.gravity if isinstance(f, md.GravityField) else self.surface_gravity
+         if isinstance(f, md.SurfaceGravityField) else self.constant).setChecked(True)
         kind.addWidget(QLabel(tr("Field stress type:")))
         kind.addWidget(self.constant)
         kind.addWidget(self.gravity)
+        kind.addWidget(self.surface_gravity)
         kind.addStretch(1)
         lay.addLayout(kind)
         self.pages = QStackedWidget()
         self.pages.addWidget(self._constant_page(m, const))
         self.pages.addWidget(self._gravity_page(m, f))
-        self.gravity.toggled.connect(lambda on: self.pages.setCurrentIndex(1 if on else 0))
-        self.pages.setCurrentIndex(1 if self.gravity.isChecked() else 0)
+        surface = QGroupBox(tr("Gravitational field with the real ground surface"))
+        QVBoxLayout(surface).addWidget(_note(tr(
+            "The vertical stress of each point is the weight of the soil column over it up to "
+            "the ground (saturated below the water table of the first stage where the material "
+            "asks for it) and of the ponded water; the horizontal ones are K and Kz of each "
+            "material times the vertical effective stress. K and Kz are given in Properties > "
+            "Define Materials. Under a slope it is not in equilibrium: the first stage, with "
+            "field and weight, solves what is left.")))
+        self.pages.addWidget(surface)
+        for b in (self.constant, self.gravity, self.surface_gravity):
+            b.toggled.connect(self._show_page)
+        self._show_page()
         lay.addWidget(self.pages)
         self.error = QLabel("")
         self.error.setWordWrap(True)
@@ -96,6 +112,10 @@ class FieldStressDialog(QDialog):
         open_at_content_size(self, QSize(520, 420))
 
     # ------------------------------------------------------------ pages
+    def _show_page(self) -> None:
+        self.pages.setCurrentIndex(1 if self.gravity.isChecked() else
+                                   2 if self.surface_gravity.isChecked() else 0)
+
     def _constant_page(self, m: md.Model, f: md.ConstantField) -> QWidget:
         page = QGroupBox(tr("Constant field (compression positive)"))
         form = QFormLayout(page)
@@ -193,6 +213,8 @@ class FieldStressDialog(QDialog):
         if self.constant.isChecked():
             return md.ConstantField(self.sigma_1.value(), self.sigma_3.value(),
                                     self.sigma_z.value(), self.angle.value())
+        if self.surface_gravity.isChecked():
+            return md.SurfaceGravityField()
         return md.GravityField(self.surface.value(), tuple(self._strata()))
 
     def changes(self) -> dict:
@@ -203,6 +225,8 @@ class FieldStressDialog(QDialog):
         if isinstance(f, md.ConstantField):
             return {"kind": "constant", "sigma_1": f.sigma_1, "sigma_3": f.sigma_3,
                     "sigma_z": f.sigma_z, "angle": f.angle}
+        if isinstance(f, md.SurfaceGravityField):
+            return {"kind": "gravity_surface"}
         return {"kind": "gravity", "surface": f.surface,
                 "strata": [{"bottom": s.bottom, "unit_weight": s.unit_weight, "k": s.k,
                             "kz": s.kz} for s in f.strata]}

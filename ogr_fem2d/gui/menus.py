@@ -7,7 +7,8 @@ The menus, in the order of the work (spec 006, RF-13; D4).
 ``tr()``) and its entries, action keys of the window's registry, ``"-"``
 for a separator. The order is the reference program's and the engineer's:
 File, Edit, View, Analysis, Boundaries, Mesh, Loading, Displacements,
-Support, Groundwater, Statistics, Properties, Tools, Window, Help.
+Support, Groundwater, Statistics, Properties, Tools, Window, Help. The
+Groundwater menu has its entries since spec 010 (T11).
 
 ``FUTURE`` are the menus whose content comes in a later phase (D4): they are
 there, in their place, with ONE entry that is disabled and says when it
@@ -32,8 +33,6 @@ ORDER = ("File", "Edit", "View", "Analysis", "Boundaries", "Mesh", "Loading", "D
 FUTURE = {
     "Support": ("soon_support", "Liners and bolts",
                 "Liners and bolts come in phase 3 (specs 013 and 014)."),
-    "Groundwater": ("soon_groundwater", "Water table and pore pressures",
-                    "Pore pressures come in phase 2 (spec 010)."),
     "Statistics": ("soon_statistics", "Probabilistic analysis",
                    "The probabilistic analysis comes in phase 6 (spec 027)."),
 }
@@ -69,6 +68,8 @@ MENUS = {
                    "insert_vertex", "delete_vertex", "delete_boundary"),
     "Window": ("window_main", "window_compute", "interpret"),
     "Tools": ("agent_bridge", "-", "soon_tools"),
+    "Groundwater": ("water_table_add", "piezo_add", "water_move_vertex", "water_delete", "-",
+                    "hydraulic", "water_settings", "water_grid"),
     "Help": ("help", "-", "about"),
     **{menu: (key,) for menu, (key, _t, _w) in FUTURE.items()},
 }

@@ -43,7 +43,7 @@ def _stage_id(m: md.Model, stage) -> str:
 @OPERATIONS.operation("water_surface_set", toolset="water", mutates=True)
 def water_surface_set(ws, project_id: Optional[str] = None, surface: Optional[str] = None,
                       kind: Optional[str] = None, vertices: Optional[list] = None,
-                      name: Optional[str] = None) -> dict:
+                      name: Optional[str] = None, materials: Optional[list] = None) -> dict:
     """Add a water surface (without ``surface``) or change one: kind
     "water_table" (a free water surface: it ponds where it stands over the
     ground, and below it a material that asks for it weighs saturated) or
@@ -51,18 +51,26 @@ def water_surface_set(ws, project_id: Optional[str] = None, surface: Optional[st
     nor makes anything saturated), its vertices ([[x, y], ...], an open
     polyline with x growing or falling from one to the next: one level over
     each x) and its name. A water surface is out of the mesh; a material
-    takes it with hydraulic_set."""
+    takes it with hydraulic_set, or here: ``materials``, the ids of the
+    materials that take it, in every stage, with the method of its kind
+    (the same step to undo)."""
     k = None if kind is None else coerce_value(kind, str, "kind")
     if k is not None and k not in md.WATER_SURFACE_KINDS:
         raise unknown("kind", k, list(md.WATER_SURFACE_KINDS))
     vs = None if vertices is None else points(vertices, "vertices")
     s = None if surface is None else coerce_value(surface, str, "surface")
     n = None if name is None else coerce_value(name, str, "name")
+    if materials is not None and not isinstance(materials, list):
+        raise InvalidArgument(say("fem.water.materials"))
+    mats = [coerce_value(x, str, "materials") for x in materials or ()]
     out: dict = {}
 
     def change(m):
         new = ed.set_water_surface(m, s, k, vs, n)
-        out["surface"] = s if s is not None else new.water_surfaces[-1].id
+        sid = s if s is not None else new.water_surfaces[-1].id
+        for x in mats:
+            new = ed.set_hydraulic(new, x, sid, pore_pressure=new.water_surface(sid).kind)
+        out["surface"] = sid
         return new
 
     handle, _m = edit(ws, project_id, say("fem.step.water_surface_set"), change)
@@ -83,7 +91,8 @@ def hydraulic_set(ws, material: str, project_id: Optional[str] = None,
                   method: Optional[str] = None, surface: Optional[str] = None,
                   hu: Optional[float] = None, auto_hu: Optional[bool] = None,
                   ru: Optional[float] = None, constant_u: Optional[float] = None,
-                  use_grid: Optional[bool] = None, clear: Optional[list] = None) -> dict:
+                  use_grid: Optional[bool] = None, clear: Optional[list] = None,
+                  surfaces: Optional[list] = None) -> dict:
     """Change the water of a material: method "none", "water_table",
     "piezometric" (u = gamma_w Hu h, h the vertical distance up to its water
     surface, 0 above it), "ru" (u = ru times the vertical stress of the soil
@@ -93,7 +102,9 @@ def hydraulic_set(ws, material: str, project_id: Optional[str] = None,
     model's default) or auto_hu (cos^2 of the slope of the surface, for
     seepage parallel to it); use_grid (false: the grid of pressures does not
     govern it). Another method puts back to their defaults the values it
-    does not read. ``clear``: ["hu"] sets Hu back to the default. The
+    does not read. ``clear``: ["hu"] sets Hu back to the default.
+    ``surfaces``: the water surface of each stage, in the order of the
+    stages (an id, or none for no water in it), instead of ``surface``. The
     saturated unit weight is material_set's."""
     args = dict(method=method, surface=surface, hu=hu, auto_hu=auto_hu, ru=ru,
                 constant_u=constant_u, use_grid=use_grid)
@@ -109,6 +120,11 @@ def hydraulic_set(ws, material: str, project_id: Optional[str] = None,
         given["hu"] = None
     changes = {("pore_pressure" if k == "method" else k): v for k, v in given.items()
                if k != "surface"}
+    if surfaces is not None:
+        if "surface" in given or not isinstance(surfaces, list):
+            raise InvalidArgument(say("fem.water.surfaces"))
+        changes["water_surfaces"] = tuple(None if s is None else coerce_value(s, str, "surfaces")
+                                          for s in surfaces)
     handle, _m = edit(ws, project_id, say("fem.step.hydraulic_set"),
                       lambda m: ed.set_hydraulic(m, mat, given.get("surface"), **changes))
     return {"project_id": handle.id, "material": mat}

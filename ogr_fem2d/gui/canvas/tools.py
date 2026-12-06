@@ -225,6 +225,51 @@ def _area(poly) -> float:
     return 0.5 * abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])))
 
 
+# ------------------------------------------------------------- the water
+#: the kinds a drawing may have for a water surface (spec 010, T11), and its kind
+WATER_KINDS = {"water_table": md.WATER_TABLE, "piezometric": md.PIEZOMETRIC}
+
+
+def water_result(drawing: BoundaryDrawing) -> dict:
+    """The arguments of ``water_surface_set`` for a water surface drawn:
+    an open polyline of straight sides, two vertices or more (spec 010,
+    D3)."""
+    d = drawing.drawn
+    if d is None:
+        raise EntryError("Nothing is drawn yet.")
+    if d.closed:
+        raise EntryError("A water surface is open: undo the last step.")
+    if len(d.vertices) < 2:
+        raise EntryError("A water surface needs two vertices.")
+    return {"kind": WATER_KINDS[drawing.kind], "vertices": [list(v) for v in d.vertices]}
+
+
+def pick_water_vertex(m: md.Model, p: Point, tol: float):
+    """(surface id, index, vertex) of the vertex of a water surface
+    nearest ``p`` within ``tol``, or None."""
+    best = None
+    for s in m.water_surfaces:
+        for i, v in enumerate(s.vertices):
+            d = math.dist(v, p)
+            if d <= tol and (best is None or d < best[0]):
+                best = (d, s.id, i, v)
+    return None if best is None else best[1:]
+
+
+def water_at(m: md.Model, p: Point, tol: float):
+    """The id of the water surface within ``tol`` of ``p`` (the nearest),
+    or None."""
+    best = None
+    for s in m.water_surfaces:
+        vs = list(s.vertices)
+        for q, r in zip(vs, vs[1:]):
+            got = _on_segment(q, r, None, p)
+            d = min([math.dist(q, p), math.dist(r, p)] + ([got[0]] if got else []))
+            if d <= tol and (best is None or d < best[0]):
+                best = (d, s.id)
+    return None if best is None else best[1]
+
+
 def area_at(m: md.Model, p: Point, tol: float):
     """The id of the area under ``p``: on its outline within ``tol``, or
     inside it (the smallest that has it); None."""
