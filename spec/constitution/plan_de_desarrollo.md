@@ -43,7 +43,7 @@ numeración 004–019 es la de este plan; desde la 020 son specs nuevas.
 | 006 | `006-interfaz-y-calculo` | 1 | En cuatro partes, una versión cada una (D2, 2026-11-24): A, lo que falta sin Qt; B, operaciones y transporte; C, modelador; D, cálculo e interpretación y el cierre de la fase |
 | 007 | `007-convergencia-y-colapso` | 2 | **Cerrada el 2026-11-29**, en dos partes: A, el motor y STR-05 (v0.0.16); B, el modelo, las operaciones y la interfaz (v0.0.17). La robustez con flujo no asociado, hallazgo aceptado, pasa a la 011 |
 | 008 | `008-leyes-plasticas` | 2 | Con el contrato común de ley constitutiva y el material plástico en el modelo. **Cerrada el 2026-12-05** (abierta el 2026-12-03), en tres partes (D16): A, el contrato y el Mohr-Coulomb completo (v0.0.18); B, Drucker-Prager y GHB (v0.0.19); C, el modelo, los resultados y la interfaz (v0.0.20); y lo que salió al medir los casos y al repasar los requisitos, hasta la v0.0.25. Sin el modelo de usuario como código externo (D1) y sin la conversión a GHB, que pasa a la 020 (D9) |
-| 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF. **Terminada el 2026-12-06, en manos de la propietaria para cerrarla**: A, el motor (v0.0.26); B, el modelo, el archivo, el cálculo y el informe (v0.0.27); C, la interfaz (v0.0.28); D, los casos 016 a 021 en el banco y la memoria de los procesos (v0.0.30). La v0.0.29 fue la parte del solver de la 011 |
+| 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF. **Cerrada el 2026-12-06**: A, el motor (v0.0.26); B, el modelo, el archivo, el cálculo y el informe (v0.0.27); C, la interfaz (v0.0.28); D, los casos 016 a 021 en el banco y la memoria de los procesos (v0.0.30). La v0.0.29 fue la parte del solver de la 011 |
 | 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático |
 | 011 | `011-rendimiento-bucle-global` | 2 | La parte del solver (`faer`), hecha en la v0.0.29 (su rama, fusionada el 2026-12-06). Queda la robustez con ψ < φ, con las medidas de la 009 (D7) |
 | 012 | `012-fases-de-construccion` | 3 | |
@@ -289,7 +289,7 @@ colapso).
     Griffiths y Lane frente a Bishop y Morgenstern y a Taylor, y SLP-01 y SLP-10 como
     comparaciones; todos con flujo asociado o Tresca (D7: con ψ < φ el factor no es único);
   - cuatro versiones, v0.0.26 a v0.0.29, todas en `main`: no toca `rust/`.
-- *Terminada el 2026-12-06* (la parte D, en la v0.0.30, porque la v0.0.29 fue el solver de la 011):
+- *Cerrada el 2026-12-06 por la propietaria* (la parte D, en la v0.0.30, porque la v0.0.29 fue el solver de la 011):
   los seis casos cumplen en el banco (016 y 017, analíticos, a menos de +0.83 %; 018 y 019 frente a
   Taylor y a Bishop y Morgenstern, −1.3 % y +0.8 %; 020 y 021, comparaciones, −0.5 % y −3.1 %, con
   OGR Slip2D a −0.2 a −0.4 %). Las mallas de los taludes son la más fina de su estudio (H/20; la

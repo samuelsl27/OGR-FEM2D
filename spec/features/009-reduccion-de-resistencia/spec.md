@@ -7,6 +7,14 @@
 > una con su porqué y, donde la hay, su fuente leída. Versiones (D17): **v0.0.26** (parte
 > A, el SSR en el motor), **v0.0.27** (parte B, el modelo, los resultados y las operaciones),
 > **v0.0.28** (parte C, la interfaz) y **v0.0.29** (parte D, los casos medidos y el cierre).
+>
+> **Cerrada el 2026-12-06 por la propietaria**, con las tareas T0 a T23 hechas (v0.0.26 a v0.0.28 y
+> v0.0.30: la v0.0.29 fue la parte del solver de la 011, entre las partes C y D) y todos los
+> criterios de finalización marcados; la CI de `3fa79ab`, en verde en las tres plataformas (run
+> 47652145592). Lo que se decidió con ella durante la spec, fuera de D1–D18: el pool de procesos que
+> cabe en la memoria, se recupera si se rompe y usa un hilo de BLAS (v0.0.30); la malla de los
+> taludes, la más fina de su estudio (H/20) y no la más gruesa que cumplía. Lo que deja a otras: la
+> robustez con ψ < φ (con ψ = 0 no hay factor), a la 011; SLP-12 y `TI-GRAV`, a la 010.
 
 ## La revisión (2026-12-05)
 

@@ -321,3 +321,5 @@ verde en los tres sistemas). La parte D empieza en la v0.0.30.
   `CHANGELOG_v0.0.30.md`; las seis fichas con su «Seguimiento»; la 010 con lo que le pasa la 009;
   el plan de desarrollo, la hoja de ruta y `docs/motor/reduccion.md`, al día; el coste de los casos,
   en la 011. **En manos de la propietaria para cerrarla.**
+  (**Spec cerrada el 2026-12-06 por la propietaria**, tras la CI de `3fa79ab` en verde en las tres
+  plataformas, run 47652145592.)
