@@ -454,8 +454,11 @@ factor of an imposed displacement there (null: it does not act).
 ### `field_set` (edita)
 
 The field stress, compression positive (kPa): constant (sigma_1,
-sigma_3, sigma_z, angle of sigma_1 from x in degrees), or gravity
-(surface, strata [{bottom, unit_weight, k, kz}] from the top down).
+sigma_3, sigma_z, angle of sigma_1 from x in degrees), gravity
+(surface, strata [{bottom, unit_weight, k, kz}] from the top down), or
+gravity_surface: the weight of the soil column of each point up to the
+real ground, with K and Kz of each material (material_set k, kz) on the
+effective stress (spec 010, D6).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|

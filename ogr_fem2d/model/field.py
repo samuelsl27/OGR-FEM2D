@@ -69,9 +69,13 @@ def initial_stresses(m: md.Model, base: EngineModel, pressures=None):
     if not any(starts):
         return None
     try:
-        field = conventions.field_stresses(base, m.field)
+        if isinstance(m.field, md.SurfaceGravityField):
+            from . import water
+            field = water.surface_field(m, base, pressures)
+        else:
+            field = conventions.field_stresses(base, m.field)
         if isinstance(m.field, md.GravityField):
-            field = _per_element_stratum(base, m.field, field)
+            field = _per_element_stratum(base, m.field, field, pressures)
     except ini.InitialStressError as err:
         raise md.ModelError([Problem("field", "field stress", str(err))]) from None
     per = POINTS_PER_ELEMENT[(base.nodes_per_element, base.analysis)]
@@ -79,7 +83,7 @@ def initial_stresses(m: md.Model, base: EngineModel, pressures=None):
     out = []
     for e, start in enumerate(starts):
         out.extend(field[e * per:(e + 1) * per] if start else (zero,) * per)
-    if pressures is not None:
+    if pressures is not None and isinstance(m.field, md.ConstantField):
         out = [(s[0] + p, s[1] + p, s[2] + p, s[3]) if starts[g // per] else s
                for g, (s, p) in enumerate(zip(out, pressures))]
     if all(s == zero for s in out):
@@ -94,15 +98,21 @@ def _stratum_of(y: float, f: md.GravityField):
     raise ini.InitialStressError(f"y = {y:.6g} is below the last stratum")
 
 
-def _per_element_stratum(base: EngineModel, f: md.GravityField, field):
+def _per_element_stratum(base: EngineModel, f: md.GravityField, field, pressures=None):
     """The gravitational field with K and Kz of the stratum of each
     element's centroid (see the module's notes); the vertical stress is the
-    preprocessor's, the column above the point."""
+    preprocessor's, the column above the point. With the pore pressures of
+    the first stage (spec 010, D6), K and Kz multiply the vertical EFFECTIVE
+    stress, sigma'_v = sigma_v - u (Davis and Selvadurai 2002, Eq. 2.29):
+    tension positive, sigma'_yy = sigma_yy + p."""
     per = POINTS_PER_ELEMENT[(base.nodes_per_element, base.analysis)]
     out = []
     for e, element in enumerate(base.elements):
         corners = [base.nodes[n] for n in element[:3]]
         s = _stratum_of(sum(p[1] for p in corners) / 3.0, f)
-        for sxx, syy, szz, txy in field[e * per:(e + 1) * per]:
+        for g in range(e * per, (e + 1) * per):
+            _sxx, syy, _szz, txy = field[g]
+            if pressures is not None:
+                syy += pressures[g]
             out.append((s.k * syy, syy, s.kz * syy, txy))
     return tuple(out)

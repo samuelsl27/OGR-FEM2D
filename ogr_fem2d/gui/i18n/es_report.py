@@ -53,6 +53,11 @@ ES = {
     "Stage {n}": "Fase {n}",
     # the field stress
     "constant (compression positive)": "constante (compresión positiva)",
+    "gravitational, the real ground surface: the column of each point, K and Kz of each material "
+    "on the effective stress (spec 010, D6)":
+        "gravitatorio, la superficie real del terreno: la columna de cada punto, K y Kz de cada "
+        "material sobre la tensión efectiva (spec 010, D6)",
+    "K {k}, Kz {kz}": "K {k}; Kz {kz}",
     "gravitational, horizontal strata (compression positive)":
         "gravitatoria, estratos horizontales (compresión positiva)",
     "Angle of sigma_1 from x": "Ángulo de sigma_1 desde x",

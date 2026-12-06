@@ -138,6 +138,12 @@ def _field(m, u) -> Section:
                 ("sigma_1", u(f.sigma_1, Q.PRESSURE)), ("sigma_3", u(f.sigma_3, Q.PRESSURE)),
                 ("sigma_z", u(f.sigma_z, Q.PRESSURE)),
                 (say("fem.report.angle_sigma1"), say("fem.report.degrees", value=_n(f.angle)))]
+    elif isinstance(f, md.SurfaceGravityField):
+        rows = [(say("fem.report.field"), say("fem.report.field.surface"))]
+        for x in m.materials:
+            rows.append((f"{x.id}" + (f" ({x.name})" if x.name else ""),
+                         say("fem.report.field.k", k=_n(x.k) if x.k is not None else "-",
+                             kz=_n(x.kz) if x.kz is not None else "-")))
     else:
         rows = [(say("fem.report.field"), say("fem.report.field.gravity")),
                 (say("fem.report.surface"), u(f.surface, Q.LENGTH))]

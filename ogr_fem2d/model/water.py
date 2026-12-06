@@ -48,7 +48,8 @@ this program's is how the data are FOUND:
   end), an approximation that the mesh refines;
 * **the unit weight of each point** (D5) is given to the engine only when a
   material uses its saturated weight: below the stage's water table the
-  saturated one, above it the natural one; a material without its weight in
+  saturated one, above it the natural one; a point ON the water table (a
+  mid-side point of a side that lies on it) takes the side of its element; a material without its weight in
   the initial loading (D11 of spec 004) weighs nothing, as without water;
 * **suction** (D10): u >= 0 always. The core cuts it; the points of a grid
   where it would have been negative are counted and said with the result.
@@ -236,13 +237,53 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
                 weights.append(0.0)
                 continue
             wt = wr.water_table_level(surfaces, x)
-            below = wt is not None and wt > y
+            # a point on the water table (a mid-side point of a side on it) is
+            # of the side its element is on (found in T7: the field moved)
+            centroid = sum(base.nodes[n][1] for n in base.elements[g // per][:3]) / 3.0
+            below = wt is not None and (wt > y or (wt == y and centroid < wt))
             weights.append(float(wr.unit_weight_for(
                 mat.unit_weight, mat.sat_unit_weight if mat.sat_unit_weight is not None
                 else mat.unit_weight, mat.use_sat_unit_weight, below)))
         weights = tuple(weights)
     edges = _ponded(m, base, mesh, surfaces, active) if surfaces else ()
     return StageWater(tuple(pressures), weights, edges, cut)
+
+
+def surface_field(m: md.Model, base: em.EngineModel, pressures=None) -> tuple:
+    """The gravitational field with the real surface (spec 010, D6;
+    ``model.SurfaceGravityField``) at every integration point of ``base``,
+    in EFFECTIVE stresses and the engine's sign: sigma'_v = the column of
+    soil over the point (every element present: the initial state is before
+    any excavation) and the ponded water over its ground, minus u of the
+    first stage; sigma'_h = K sigma'_v, sigma'_z = Kz sigma'_v with K and Kz
+    of the point's material. ModelError when a material that starts with the
+    field gives no K or Kz."""
+    from . import field as _field
+    xy = integration_point_coordinates(base)
+    per = base.n_points // len(base.elements)
+    mats = [m.materials[i] for i in base.element_material]
+    missing = sorted({x.id for x in mats if x.initial_loading in _field.WITH_FIELD
+                      and (x.k is None or x.kz is None)})
+    if missing:
+        raise md.ModelError([Problem("field", f"material {mid!r}",
+                                     "the gravitational field with the real surface needs its K "
+                                     "and Kz (spec 010, D6)") for mid in missing])
+    mesh = _Mesh(base, (True,) * len(base.elements))
+    surfaces = stage_surfaces(m, 0)
+    xs, ys = [p[0] for p in xy], [p[1] for p in xy]
+    column = _columns(m, base, mesh, surfaces, xs, ys)
+    ground = mesh.ground(xs)
+    out = []
+    for g, (x, sv) in enumerate(zip(xs, column)):
+        if not np.isnan(ground[g]):
+            sv += m.water.gamma_w * wr.ponded_depth(wr.ponded_water_level(surfaces, x),
+                                                    float(ground[g]))
+        if pressures is not None:
+            sv -= pressures[g]
+        mat = mats[g // per]
+        k, kz = (mat.k or 0.0), (mat.kz or 0.0)
+        out.append((-k * sv, -sv, -kz * sv, 0.0))
+    return tuple(out)
 
 
 def _columns(m, base, mesh: _Mesh, surfaces, xs, ys) -> list[float]:

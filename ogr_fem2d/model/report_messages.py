@@ -71,6 +71,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.field", "Field stress"),
     _spec("fem.report.field.constant", "constant (compression positive)"),
     _spec("fem.report.field.gravity", "gravitational, horizontal strata (compression positive)"),
+    _spec("fem.report.field.surface",
+          "gravitational, the real ground surface: the column of each point, K and Kz of each "
+          "material on the effective stress (spec 010, D6)"),
+    _spec("fem.report.field.k", "K {k}, Kz {kz}"),
     _spec("fem.report.angle_sigma1", "Angle of sigma_1 from x"),
     _spec("fem.report.degrees", "{value} deg"),
     _spec("fem.report.surface", "Surface"),

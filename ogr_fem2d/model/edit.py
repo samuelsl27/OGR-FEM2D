@@ -546,7 +546,8 @@ def delete_material(m: md.Model, material_id: str) -> md.Model:
 
 
 # ----------------------------------------------------- the field stress
-def set_field(m: md.Model, field: md.ConstantField | md.GravityField) -> md.Model:
+def set_field(m: md.Model, field: md.ConstantField | md.GravityField | md.SurfaceGravityField
+              ) -> md.Model:
     """The field stress: constant, or gravitational with its strata;
     compression positive, as the model keeps it (spec 004, D6)."""
     return md.refuse_new_problems(m, replace(m, field=field))

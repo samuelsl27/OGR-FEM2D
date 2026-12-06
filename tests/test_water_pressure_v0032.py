@@ -183,8 +183,15 @@ class TestTheSaturatedWeight:
         m = _both(_surface(MESHED, [(0, -2), (20, -2)]), md.WATER_TABLE, "w1")
         m = edit.set_material(m, "top", sat_unit_weight=20.0, use_sat_unit_weight=True)
         e, xy = _engine(m)
-        expected = [(20.0 if y < -2.0 else 18.0) if k == 0 else 24.0
-                    for (x, y), k in zip(xy, _material_of(e))]
+        per = e.n_points // len(e.elements)
+
+        def below(g, y):
+            # a point on the table takes the side of its element (found in T7)
+            centroid = sum(e.nodes[n][1] for n in e.elements[g // per][:3]) / 3.0
+            return y < -2.0 or (y == -2.0 and centroid < -2.0)
+
+        expected = [(20.0 if below(g, y) else 18.0) if k == 0 else 24.0
+                    for g, ((x, y), k) in enumerate(zip(xy, _material_of(e)))]
         assert e.stages[0].unit_weights == tuple(expected)
 
     def test_none_when_no_material_asks(self):
@@ -207,7 +214,10 @@ class TestRefused:
 
 class TestTheTotalField:
     def test_effective_where_the_field_starts(self):
-        base = translate.mesh(_models.layers())            # field and weight
+        # a constant field: the strata field takes K on the effective stress
+        # (test_water_field_v0032)
+        base = translate.mesh(replace(_models.layers(),
+                                      field=md.ConstantField(500.0, 300.0, 400.0, 10.0)))
         m = _both(_surface(base, [(0, -2), (20, -2)]), md.WATER_TABLE, "w1")
         dry, wet = translate.to_engine(base), translate.to_engine(m)
         p = wet.stages[0].pore_pressures

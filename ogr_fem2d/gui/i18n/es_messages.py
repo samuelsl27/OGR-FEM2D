@@ -129,9 +129,9 @@ ES = {
     "(D16)":
         "materiales: E y nu sin dar; el modelo no pasa al motor hasta que se den (D16)",
     "field stress: none (constant, zero); the gravitational field under the real ground surface "
-    "is spec 009":
+    "is Loading > Field Stress (spec 010)":
         "tensión de campo: ninguna (constante, cero); el campo gravitatorio bajo la superficie "
-        "real del terreno es la spec 009",
+        "real del terreno está en Cargas > Tensión de campo (spec 010)",
     "one stage; the mesh settings by default (graded, six-node triangles, B = sqrt 2), "
     "boundary_nodes to be given":
         "una fase; los ajustes de malla por defecto (graduada, triángulos de seis nudos, "

@@ -308,6 +308,20 @@ class GravityField:
     strata: tuple[Stratum, ...]
 
 
+@dataclass(frozen=True)
+class SurfaceGravityField:
+    """The gravitational field with the real ground surface (spec 010, D6;
+    the ``TI-GRAV`` of the cases), in plane strain. The vertical stress of a
+    point is the weight of the soil column over it up to the ground, each
+    band with the unit weight of its material (saturated below the water
+    table of the first stage if the material asks for it), and of the
+    ponded water; the horizontal ones are K and Kz of each material times
+    the vertical EFFECTIVE stress (Davis and Selvadurai 2002, Eq. 2.29), u
+    the pore pressure of the first stage. Under a slope it is not in
+    equilibrium: the first stage with field and weight solves what is left
+    (spec 004, D14). It has no values of its own."""
+
+
 # -------------------------------------------------------------------- water
 
 
@@ -525,7 +539,7 @@ class Model:
     materials: tuple[Material, ...] = ()
     stages: tuple[Stage, ...] = (Stage("1", "Stage 1"),)
     assignments: tuple[Assignment, ...] = ()
-    field: ConstantField | GravityField = ConstantField()
+    field: ConstantField | GravityField | SurfaceGravityField = ConstantField()
     #: the condition of the external boundary where nothing else is said
     #: (D16): fixed in x and y, written explicitly (rule 12)
     default_restraint: str = XY
@@ -781,6 +795,10 @@ def _field_problems(m: Model, add) -> None:
             if min(s.unit_weight, s.k, s.kz) < 0.0:
                 add("field", f"stratum {i}", "unit weight, K and Kz must be >= 0")
             top = s.bottom
+    elif isinstance(f, SurfaceGravityField):
+        if m.analysis == AXISYMMETRIC:
+            add("field", "field stress", "the gravitational field with the real surface is "
+                                         "of plane strain (spec 010, D6)")
     else:
         add("field", "field stress", f"{type(f).__name__} is not a field stress")
 

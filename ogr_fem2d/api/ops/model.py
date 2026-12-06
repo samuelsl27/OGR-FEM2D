@@ -345,11 +345,16 @@ def field_set(ws, kind: str, project_id: Optional[str] = None, sigma_1: float = 
               sigma_3: float = 0.0, sigma_z: float = 0.0, angle: float = 0.0,
               surface: Optional[float] = None, strata: Optional[list] = None) -> dict:
     """The field stress, compression positive (kPa): constant (sigma_1,
-    sigma_3, sigma_z, angle of sigma_1 from x in degrees), or gravity
-    (surface, strata [{bottom, unit_weight, k, kz}] from the top down)."""
-    if kind not in ("constant", "gravity"):
-        raise unknown("field kind", kind, ["constant", "gravity"])
-    if kind == "constant":
+    sigma_3, sigma_z, angle of sigma_1 from x in degrees), gravity
+    (surface, strata [{bottom, unit_weight, k, kz}] from the top down), or
+    gravity_surface: the weight of the soil column of each point up to the
+    real ground, with K and Kz of each material (material_set k, kz) on the
+    effective stress (spec 010, D6)."""
+    if kind not in ("constant", "gravity", "gravity_surface"):
+        raise unknown("field kind", kind, ["constant", "gravity", "gravity_surface"])
+    if kind == "gravity_surface":
+        f = md.SurfaceGravityField()
+    elif kind == "constant":
         f = md.ConstantField(*(coerce_value(v, float, k) for k, v in (
             ("sigma_1", sigma_1), ("sigma_3", sigma_3), ("sigma_z", sigma_z), ("angle", angle))))
     else:

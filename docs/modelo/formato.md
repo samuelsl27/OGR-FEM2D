@@ -60,8 +60,18 @@ la vuelta en uno cerrado); con los dos a `None` es el contorno entero.
 - `ConstantField(sigma_1, sigma_3, sigma_z, angle)`: σ1 ≥ σ3 en el plano, σz fuera, ángulo de σ1
   desde x en sentido antihorario, en grados (JCZ 2007, ecs. 2.28–2.30).
 - `GravityField(surface, strata)`: superficie horizontal y estratos horizontales, cada uno con su cota
-  inferior, γ, K y Kz (JCZ 2007, ecs. 13.1 y 13.5; spec 002, D3). La superficie real del terreno es de
-  la spec 009 (D14).
+  inferior, γ, K y Kz (JCZ 2007, ecs. 13.1 y 13.5; spec 002, D3). Con agua, K y Kz multiplican la
+  vertical efectiva, σ′v = σv − u de la primera fase (spec 010, D6).
+- `SurfaceGravityField()` (spec 010, D6; `TI-GRAV`): el campo gravitatorio con la superficie real
+  del terreno, en deformación plana, sin valores propios:
+  - σv es el peso de la columna de suelo sobre el punto hasta el terreno, buscada en la malla con
+    todos los elementos, más el agua embalsada; cada banda con su material, saturada bajo el nivel
+    freático de la primera fase si el material lo pide;
+  - σ′v = σv − u, con la u de la primera fase;
+  - σ′h = K σ′v y σ′z = Kz σ′v, con `k` y `kz` de cada material (Davis y Selvadurai 2002, ec. 2.29);
+  - bajo un talud no está en equilibrio: lo que falta lo resuelve la primera fase con campo y peso
+    (spec 004, D14);
+  - en el archivo, `{"kind": "gravitational_surface"}`.
 
 En axisimetría el campo tiene que estar en equilibrio radial: K = Kz, y en el constante σr = σθ y
 τrz = 0 (spec 002, enmienda de D3).

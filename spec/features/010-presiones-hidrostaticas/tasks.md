@@ -155,7 +155,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
     apertura.
   - Las mutaciones del núcleo (Hu, embalse piezométrico, recorte) no se pueden escribir aquí: son del
     núcleo, y sus tests las cubren.
-- [ ] T7. **`TI-GRAV` y el agua en el campo de estratos** (D6): σ′v = σv − u, σ′h = K σ′v, σ′z =
+- [x] T7. **`TI-GRAV` y el agua en el campo de estratos** (D6): σ′v = σv − u, σ′h = K σ′v, σ′z =
   Kz σ′v, con u de la primera fase. K y Kz son del material en `TI-GRAV` y del estrato en el campo de
   estratos. **El campo total del usuario, a efectivas** (σ₀ + p₁ m), solo en los materiales que
   empiezan con campo: el motor no suma nada desde la T3. La conversión, en `conventions`. Los textos
@@ -168,6 +168,11 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   - K y Kz mueven el número.
 
   Mutaciones: K sobre la total, u de la última fase, la columna sin el agua embalsada.
+
+  *Hecho (2026-12-06, v0.0.32)*: `test_water_field_v0032.py`; mutaciones 7 de 7. **El SSR asociado del
+  caso 019 grueso da el mismo intervalo con el campo y con el peso desde cero** (h = 4 y 2).
+  **Hallado**: un punto sobre el nivel freático tomaba el peso de arriba. Ahora toma el lado de su
+  elemento. `field_set` con la superficie real (lo que quedaba de la T8), hecho aquí.
 - [ ] T8. **Las operaciones** (D3): `water_surface_set` y `water_surface_delete`, `hydraulic_set`,
   `water_settings`, `water_grid_set` y `water_grid_delete`; `material_set` con γsat, K y Kz;
   `field_set` con la superficie real. Desde la ventana, la línea de órdenes y el MCP; el catálogo.

@@ -105,6 +105,8 @@ def to_dict(m: md.Model) -> dict:
     if isinstance(f, md.ConstantField):
         fd = {"kind": "constant", "sigma_1": f.sigma_1, "sigma_3": f.sigma_3,
               "sigma_z": f.sigma_z, "angle": f.angle}
+    elif isinstance(f, md.SurfaceGravityField):
+        fd = {"kind": "gravitational_surface"}
     else:
         fd = {"kind": "gravitational", "surface": f.surface,
               "strata": [{"bottom": s.bottom, "unit_weight": s.unit_weight, "k": s.k,
@@ -656,7 +658,12 @@ def _field(r, value):
                                       for x in so):
                 strata.append(Stratum(so["bottom"], so["unit_weight"], so["k"], so["kz"]))
         return md.GravityField(o["surface"], tuple(strata))
-    r.add("type", "field_stress", f"kind {value['kind']!r} is not constant nor gravitational")
+    if value["kind"] == "gravitational_surface":
+        if r.obj(value, "field_stress", ("kind",)) is not None:
+            return md.SurfaceGravityField()
+        return md.ConstantField()
+    r.add("type", "field_stress", f"kind {value['kind']!r} is not constant, gravitational nor "
+                                  "gravitational_surface")
     return md.ConstantField()
 
 

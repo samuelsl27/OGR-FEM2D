@@ -57,7 +57,7 @@ _ENTRIES = [
           "are (D16)"),
     _spec("fem.import.default_field",
           "field stress: none (constant, zero); the gravitational field under the real ground "
-          "surface is spec 009"),
+          "surface is Loading > Field Stress (spec 010)"),
     _spec("fem.import.default_stage_mesh",
           "one stage; the mesh settings by default (graded, six-node triangles, B = sqrt 2), "
           "boundary_nodes to be given"),

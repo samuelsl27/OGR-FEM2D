@@ -137,3 +137,58 @@ lado de dentro: el promedio a secas la dejaba en la mitad.
   - Ru sin el embalse.
 - La comparación con `pore_pressure_at` en el proyecto del caso 005 de Slip2D va con la apertura de
   Slip2D (T9).
+
+## T7: el campo gravitatorio con la superficie real (`TI-GRAV`) y el agua en los campos
+
+`model.SurfaceGravityField`, `water.surface_field`, `field.py`, `ogr_file.py`, `report/info.py`,
+`field_set` con `kind="gravity_surface"`.
+
+- **El campo con la superficie real** (D6), en deformación plana:
+  - σv es la columna de suelo sobre cada punto hasta el terreno, en la malla con **todos** los
+    elementos (el estado inicial es anterior a cualquier excavación), con el agua embalsada;
+  - σ′v = σv − u, con la u de la primera fase;
+  - σ′h = K σ′v y σ′z = Kz σ′v, con K y Kz de cada material (Davis y Selvadurai 2002, ec. 2.29);
+  - un material que empieza con el campo sin K o Kz se rechaza por su nombre.
+- **En el campo de estratos, con agua, K y Kz multiplican la vertical efectiva.**
+- El aviso viejo de la apertura de Slip2D, que decía «spec 009», dice ahora dónde está el campo.
+
+### Lo que se encontró
+
+**Un punto sobre el nivel freático tomaba el peso de arriba.** Con el nivel en el contacto de los dos
+estratos, los puntos de los lados que están sobre él (los del medio del lado, en un T6) tomaban el
+peso natural aunque su elemento estuviera debajo. El campo no estaba en equilibrio y la primera fase
+movía 2.5e-6 m. Ahora un punto sobre el nivel toma el lado de su elemento (por su centroide), y el
+campo con agua no se mueve.
+
+### La identidad del SSR (G&L, pág. 390; spec 009, D13), medida
+
+El caso 019, grueso y asociado, con tolerancia 0.01. Con el peso como campo de la superficie real
+(K = Kz = ν/(1 − ν)) y con el peso desde cero sale **el mismo intervalo**:
+
+| h | T6 | Peso desde cero | `TI-GRAV` |
+|---|---|---|---|
+| 4 | 59 | [1.5, 1.5078] | [1.5, 1.5078] |
+| 2 | 291 | [1.4375, 1.4453] | [1.4375, 1.4453] |
+
+### Tests
+
+- `test_water_field_v0032.py` (10 tests):
+  - en terreno horizontal, el campo con la superficie real es el de estratos;
+  - con K = ν/(1 − ν), la primera fase no mueve nada (≤ 1e-12 m): en seco, con el nivel en el
+    contacto y el saturado debajo, y con agua embalsada;
+  - K sobre la efectiva en el campo de estratos;
+  - el estado inicial, antes de excavar nada;
+  - el SSR con el campo o desde cero, el mismo intervalo;
+  - lo que necesita, el archivo, la operación y el informe;
+  - la regla 7.
+- En `test_water_pressure_v0032`: el punto sobre el nivel, y la conversión del campo total con un
+  campo constante (el de estratos toma ahora K sobre la efectiva).
+- Mutaciones (7 de 7 detectadas):
+  - sin restar u;
+  - K sobre la total en los estratos;
+  - el punto sobre el nivel sin su lado;
+  - sin el embalse;
+  - sin pedir K;
+  - el archivo sin el campo;
+  - la columna con los elementos de la fase. Esta no se detectaba al principio, y se añadió el
+    test del estado inicial.
