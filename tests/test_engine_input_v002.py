@@ -113,6 +113,9 @@ CASES = {
              "element 0"),
     "finite": (with_stage(square(), nodal_loads=(m.NodalLoad(2, math.inf, 0.0),)), "node 2"),
     "stage_settings": (with_stage(square(), steps=0), "stage 0"),
+    # the water of a stage (spec 010, T1): one value per integration point
+    "pore_pressures": (with_stage(square(), pore_pressures=(0.0,)), "stage 0"),
+    "unit_weights": (with_stage(square(), unit_weights=(1.0, -1.0)), "stage 0"),
 }
 
 

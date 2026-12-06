@@ -30,7 +30,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `materials` | `Material(law, unit_weight)`: la ley (`Elastic`, `MohrCoulomb`, `DruckerPrager` o `HoekBrown`, con el contrato de `docs/motor/leyes.md`) y el peso específico (0 = sin peso propio) |
 | `element_material` | índice del material de cada elemento |
 | `stages` | la secuencia de fases (al menos una) |
-| `initial_stresses` | un tensor por punto de integración, elemento a elemento y en el orden de la regla del elemento; `None` es cero. Los campos constante y gravitatorio se calculan fuera del motor, con `initial_stress.constant_field` y `initial_stress.gravitational_field`, que reciben compresión positiva (spec 002, D3 y su enmienda) |
+| `initial_stresses` | un tensor por punto de integración, elemento a elemento y en el orden de la regla del elemento; `None` es cero. Con agua son **efectivas**, como todas las tensiones del motor, que no les suma nada: el campo total del usuario lo convierte el preproceso (spec 010, `agua.md`). Los campos constante y gravitatorio se calculan fuera del motor, con `initial_stress.constant_field` y `initial_stress.gravitational_field`, que reciben compresión positiva (spec 002, D3 y su enmienda) |
 
 **Puntos de integración por elemento** (spec 002, D1; Zienkiewicz y Taylor 2000, tabla 9.2):
 
@@ -51,6 +51,8 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `edge_loads` | `EdgeLoad(element, side, start, end, normal)`: tracción **total** por unidad de longitud a lo largo del lado `side`, lineal de su primera esquina a la segunda (uniforme: `start == end`; triangular: una de las dos nula). En ejes globales (x, y) o, con `normal=True`, como (normal, tangencial): normal positiva hacia fuera del elemento, que es tirar (tracción positiva); tangencial positiva de la primera esquina a la segunda. En axisimetría, por unidad de longitud del meridiano; el anillo lo pone el motor |
 | `steps`, `tolerance`, `max_iterations`, `max_cuts` | escalones, tolerancia del residuo relativo, iteraciones por escalón y particiones permitidas en la fase. **Cambian el resultado** y van con él (regla 12). Por defecto 20, 1e-7, 50 y 4, del estudio de la spec 007 (`convergencia.md`) |
 | `factors`, `automatic`, `line_search` | en lugar de `steps`, la lista de factores de carga o el tamaño automático; y la búsqueda lineal, que va puesta por defecto (`convergencia.md`) |
+| `pore_pressures` | el agua de la fase (spec 010, D1): una presión intersticial p por punto de integración, en el orden de `initial_stresses`, **positiva en compresión**; `None`, sin agua. Las leyes trabajan en tensiones efectivas, σ = σ′ − p m (`agua.md`). Los valores de los puntos de elementos inactivos no se usan |
+| `unit_weights` | un peso específico por punto de integración en esta fase, en lugar del de los materiales (spec 010, D5: el saturado bajo un nivel freático); `None`, el de cada material |
 
 ## Reglas de validación
 
@@ -87,6 +89,8 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `side` | un lado que no es 0, 1 ni 2 | — |
 | `finite` | un valor de carga o de desplazamiento que no es finito | — |
 | `stage_settings` | escalones < 1, iteraciones < 1, particiones < 0 o tolerancia ≤ 0 | — |
+| `pore_pressures` | un número de presiones distinto del de puntos de integración, o una que no es finita | — |
+| `unit_weights` | un número de pesos distinto del de puntos de integración, o uno que no es finito o es negativo | — |
 
 ## Lo que hace el motor con ella
 

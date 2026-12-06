@@ -138,7 +138,21 @@ class Stage:
     iterations, an amendment of the owner (the criterion gave 25, reached
     in the case itself); 4 cuts, the least of the sweep; and the line
     search the studies run with, without which the strip does not pass its
-    first stage. In an elastic stage none of them moves the number."""
+    first stage. In an elastic stage none of them moves the number.
+
+    The water of the stage (spec 010, D1 and D5), both None when there is
+    none:
+
+    * ``pore_pressures``: the pore pressure p of every integration point of
+      the model (as ``EngineModel.initial_stresses``, element by element),
+      positive in compression. The laws work in effective stresses; the
+      total is sigma = sigma' - p m, m = (1, 1, 1, 0) (Zienkiewicz and
+      Taylor 2000, Eq. 4.44). The values of the points of inactive elements
+      are not used. The initial stresses are effective too: the engine adds
+      nothing to them (docs/motor/agua.md);
+    * ``unit_weights``: the unit weight of every integration point, in
+      place of the materials' in this stage (the saturated one below a
+      water table, D5)."""
     active: tuple[bool, ...]
     restraints: tuple[Restraint, ...] = ()
     imposed: tuple[ImposedDisplacement, ...] = ()
@@ -156,6 +170,9 @@ class Stage:
     #: Crisfield's line search (spec 007, T9) with the values of the book's
     #: examples, or none
     line_search: LineSearch | None = LineSearch()
+    #: the water of the stage (spec 010): one value per integration point
+    pore_pressures: tuple[float, ...] | None = None
+    unit_weights: tuple[float, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -191,6 +208,7 @@ RULES = (
     "node", "inactive_node", "restrained_and_imposed", "imposed_twice",
     "component", "load_on_axis", "imposed_on_axis", "element",
     "inactive_element", "side", "finite", "stage_settings",
+    "pore_pressures", "unit_weights",
 )
 
 
@@ -349,6 +367,16 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
     if s.line_search is not None:
         for why in s.line_search.problems():
             add("stage_settings", "line_search", why)
+    for name in ("pore_pressures", "unit_weights"):
+        values = getattr(s, name)
+        if values is None:
+            continue
+        if len(values) != m.n_points:
+            add(name, "integration points",
+                f"{len(values)} values for {m.n_points} integration points")
+        elif not _finite(*values) or (name == "unit_weights" and min(values) < 0.0):
+            add(name, "integration points",
+                "not all finite" + (" and >= 0" if name == "unit_weights" else ""))
     if len(s.active) != n_elements:
         add("active", "elements", f"{len(s.active)} active flags for {n_elements} elements")
         return out

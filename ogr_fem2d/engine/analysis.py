@@ -48,6 +48,23 @@ the next:
   are None. An element that becomes active again is refused: the state it
   would come back with (construction, backfill) is not defined by any spec
   yet;
+* the water (spec 010, D1 and D5; docs/motor/agua.md): a stage may carry
+  a pore pressure p per integration point (compression positive) and a
+  unit weight per point. The laws work in EFFECTIVE stresses, which are the
+  stresses the engine keeps and gives; the total is sigma = sigma' - p m,
+  m = (1, 1, 1, 0) (Zienkiewicz and Taylor 2000, Eq. 4.44). Equilibrium in
+  totals, f_int(sigma) = f_ext, is f_int(sigma') = f_ext + f_int(p m): the
+  force of the pore pressure, int B^T m p dV (Eq. 4.46), is part of the
+  TOTAL load of the stage, computed once per stage with the reference's
+  internal forces (the same numbers for every variant). A change of p
+  between stages is a load of the stage. The initial stresses the engine
+  receives are EFFECTIVE, as every stress it keeps (decision of the owner
+  of 2026-12-06, T3): it adds nothing to them. With the weight loaded from
+  zero the skeleton starts unstressed and carries the buoyant weight
+  (Zienkiewicz and Taylor 2000, Eqs. 4.45-4.46); a total field of the user
+  is turned into effective stresses by the preprocessor, in one place
+  (spec 010, part B). The reactions are those of the totals. Without water every number is the one
+  of before, bit for bit;
 * progress and cancelling (spec 007, D10): ``progress(stage, iteration)``
   hears every iteration of every stage (the stage's index and the solver's
   ``Iteration``), and ``should_stop()`` is asked before every correction; a
@@ -91,7 +108,8 @@ class InsufficientRestraintError(ValueError):
 
 @dataclass
 class StageOutcome:
-    """The state at the end of a stage, in totals."""
+    """The state at the end of a stage, in totals (not increments). The
+    stresses are effective (spec 010, D1): with no water, the total ones."""
     displacement: list[float]                  # 2 per node
     #: per integration point; None for the points of inactive elements
     stresses: list[Stress | None]
@@ -119,6 +137,10 @@ class StageOutcome:
     #: file keeps them since v0.0.20 (spec 008, T19)
     states: tuple[tuple[float, ...] | None, ...] = ()
     modes: tuple[int, ...] = ()
+    #: per integration point, the pore pressure of the stage (spec 010, D1;
+    #: compression positive), None for the points of inactive elements; None
+    #: when the stage has no water
+    pore_pressures: tuple[float | None, ...] | None = None
 
 
 def _not_yet(m: EngineModel) -> None:
@@ -183,7 +205,8 @@ def free_motions(coordinates: list[tuple[float, float]], analysis: str,
 def stage_load(m: EngineModel, i: int) -> np.ndarray:
     """The TOTAL external force of stage ``i``, one value per dof: its nodal,
     point and edge loads and the self weight of its active elements, as
-    consistent nodal forces (reference/loads.py)."""
+    consistent nodal forces (reference/loads.py); with water (spec 010), the
+    weight of each point and the force of the pore pressure, f_int(p m)."""
     stage = m.stages[i]
     axi = m.analysis == AXISYMMETRIC
     shape = solver.SHAPES[m.nodes_per_element]
@@ -200,11 +223,22 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
     # force of the whole ring (D2)
     for load in stage.nodal_loads:
         add((load.node,), ((load.fx, load.fy),))
+    per = len(rule.points)
     for e, element in enumerate(m.elements):
+        if not stage.active[e]:
+            continue
+        if stage.unit_weights is not None:
+            weights = stage.unit_weights[e * per:(e + 1) * per]
+            if any(weights):
+                xy = [m.nodes[n] for n in element]
+                add(element, loads.body_forces_at(shape, xy, list(weights), rule, axi))
+            continue
         weight = m.materials[m.element_material[e]].unit_weight
-        if stage.active[e] and weight:
+        if weight:
             xy = [m.nodes[n] for n in element]
             add(element, loads.body_forces(shape, xy, (0.0, -weight), rule, axi))
+    if stage.pore_pressures is not None:
+        f += pore_force(m, i)
     for p in stage.point_loads:
         element = m.elements[p.element]
         if axi and p.x == 0.0 and p.fx != 0.0:
@@ -220,6 +254,29 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
         nodes = [element[k] for k in loads.side_nodes(len(element), q.side)]
         add(nodes, loads.edge_forces([m.nodes[n] for n in nodes], q.start, q.end,
                                      q.normal, axi))
+    return f
+
+
+def pore_force(m: EngineModel, i: int) -> np.ndarray:
+    """f_int(p m) of stage ``i``, one value per dof: the force of its pore
+    pressure on its active elements, int B^T m p dV (Zienkiewicz and Taylor
+    2000, Eq. 4.46), with the reference's internal forces (the hoop
+    component in axisymmetry included)."""
+    stage = m.stages[i]
+    f = np.zeros(2 * len(m.nodes))
+    if stage.pore_pressures is None:
+        return f
+    engine = solver.Model(list(m.nodes), list(m.elements),
+                          [m.materials[k].law for k in m.element_material], frozenset(),
+                          m.analysis)
+    per = m.n_points // len(m.elements)
+    points, pressures = [], []
+    for g, point in enumerate(solver.integration_points(engine)):
+        if stage.active[g // per]:
+            points.append(point)
+            p = stage.pore_pressures[g]
+            pressures.append((p, p, p, 0.0))
+    f += solver.internal_forces(points, pressures, len(f))
     return f
 
 
@@ -240,7 +297,8 @@ def same_data(a, b) -> bool:
     not which one."""
     return (a.active == b.active and a.restraints == b.restraints and a.imposed == b.imposed
             and a.nodal_loads == b.nodal_loads and a.point_loads == b.point_loads
-            and a.edge_loads == b.edge_loads)
+            and a.edge_loads == b.edge_loads and a.pore_pressures == b.pore_pressures
+            and a.unit_weights == b.unit_weights)
 
 
 def run(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
@@ -341,6 +399,9 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         start = [stresses[g] for g in points]
         increments = {local_dof[d]: value - displacement[d] for d, value in imposed_total.items()}
         removed = tuple(n for n in range(len(m.nodes)) if n not in local)
+        pressures = (None if stage.pore_pressures is None else
+                     tuple(float(stage.pore_pressures[g]) if stage.active[g // per_element]
+                           else None for g in range(m.n_points)))
         heard = None if progress is None else (lambda it, i=i: progress(i, it))
 
         def unsolved() -> StageOutcome:
@@ -359,7 +420,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 [False] * m.n_points, tuple(sorted(axis & set(used))), False,
                 steps=stage.steps, tolerance=stage.tolerance,
                 active=tuple(stage.active), removed_nodes=removed,
-                states=tuple(states), modes=(0,) * m.n_points)
+                states=tuple(states), modes=(0,) * m.n_points, pore_pressures=pressures)
 
         if not force and i > 0 and same_data(stage, m.stages[i - 1]):
             yield unsolved()
@@ -390,5 +451,5 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             _reactions(result.reactions, used), plastic, tuple(sorted(axis & set(used))),
             True, result.history, result.steps, result.tolerance, result.cuts,
             tuple(stage.active), removed, tuple(result.increments),
-            tuple(states), tuple(modes))
+            tuple(states), tuple(modes), pressures)
         yield outcome

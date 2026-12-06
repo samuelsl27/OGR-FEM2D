@@ -52,16 +52,19 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Parte A — v0.0.31: el agua en el motor
 
-- [ ] T1. **La entrada del motor** (D1, D5): `Stage.pore_pressures` y `Stage.unit_weights`, una por
+- [x] T1. **La entrada del motor** (D1, D5): `Stage.pore_pressures` y `Stage.unit_weights`, una por
   punto de integración o None, con sus reglas en `validate()`; `docs/motor/entrada.md`. Empieza
   `CHANGELOG_v0.0.31.md` y `docs/motor/agua.md`.
 
   *Hecho cuando:* cada regla rechaza lo suyo con su sitio (número, finitos, γ ≥ 0); None es lo de
   hoy. Mutaciones: quitar cada comprobación.
-- [ ] T2. **La presión y el peso por punto en la carga de la fase** (D1, D5):
+
+  *Hecho (2026-12-06, v0.0.31)*, con T2: las dos reglas en el censo de `test_engine_input_v002`
+  (quitar la de longitud la hace fallar).
+- [x] T2. **La presión y el peso por punto en la carga de la fase** (D1, D5):
   - `stage_load` con f_int(p m) (la rutina de la referencia, una vez por fase) y con la fuerza de
     masa de un γ por punto (`loads.body_forces` con un γ por punto de la regla);
-  - el estado inicial σ′₀ = σ₀ + p₁ m;
+  - las tensiones iniciales, efectivas: el motor no les suma nada (corregido en la T3: abajo);
   - las tensiones que entrega el motor, efectivas, con `StageOutcome.pore_pressures`.
 
   *Hecho cuando:* sin agua, los casos 005 a 021 y la suite dan lo mismo bit a bit (se comprueba
@@ -70,7 +73,15 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   uniforme es la presión sobre el contorno (identidad de la divergencia). Mutaciones: el signo de
   p m, sin la componente σzz, p sumada en las dos variantes con rutinas distintas, el estado inicial
   sin p₁, el peso del material en lugar del del punto.
-- [ ] T3. **Las identidades del motor** (D16: 1, 2, 3, 4, 8 y 9), sobre modelos discretos con p
+
+  *Hecho (2026-12-06, v0.0.31)*: `test_water_engine_v0031.py` (16 tests); `docs/motor/agua.md`;
+  `docs/motor/entrada.md`. El «bit a bit» se comprueba con == en el talud plástico de la 009 con la
+  referencia y con Rust. f_int(p m) se calcula una vez por fase con la referencia para las dos
+  variantes, así que la mutación «rutinas distintas» no se puede escribir. Mutaciones: 8 de 8 (en el
+  changelog). Hallado al escribir el test del campo total (regla 6, sin consecuencia): la idea de un
+  bloque «sujeto todo alrededor» no lo estaba (las esquinas de arriba quedaban libres en y). El test
+  compara ahora con y sin agua, que es el invariante.
+- [x] T3. **Las identidades del motor** (D16: 1, 2, 3, 4, 8 y 9), sobre modelos discretos con p
   dada por el test:
   - la columna hidrostática;
   - el talud sumergido frente al seco con γ′;
@@ -85,6 +96,14 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   *Hecho cuando:* todas en verde. Si una exacta no lo es, se para y se reporta (regla 6).
   Mutaciones: ponderar p con otra regla, embalse sin la componente del lado inclinado, recalcular p
   en cada prueba.
+
+  *Hecho (2026-12-06, v0.0.31)*: `test_water_identities_v0031.py`. Errores de 1e-15 a 3e-15 y la
+  misma tabla del SSR en las tres variantes del talud (en el changelog). **Hallado**: la regla del
+  estado inicial del plan dejaba el esqueleto traccionado con el peso desde cero. Se reportó, y **la
+  propietaria decidió que el motor recibe la tensión inicial en efectivas** y que el preproceso
+  convierta el campo total (T7). Mutaciones: 4 de 4. «Embalse sin la componente del lado inclinado»
+  y «recalcular p» no se pueden escribir en el motor: el embalse y p los da el test, y el motor no
+  calcula p.
 
 ## Parte B — v0.0.32: el modelo y el preproceso
 
@@ -117,7 +136,9 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   rejilla sin el recorte del nivel freático.
 - [ ] T7. **`TI-GRAV` y el agua en el campo de estratos** (D6): σ′v = σv − u, σ′h = K σ′v, σ′z =
   Kz σ′v, con u de la primera fase. K y Kz son del material en `TI-GRAV` y del estrato en el campo de
-  estratos. La conversión, en `conventions`. Los textos viejos que decían «spec 009».
+  estratos. **El campo total del usuario, a efectivas** (σ₀ + p₁ m), solo en los materiales que
+  empiezan con campo: el motor no suma nada desde la T3. La conversión, en `conventions`. Los textos
+  viejos que decían «spec 009».
 
   *Hecho cuando:*
   - superficie horizontal, elástico, K = ν/(1 − ν): la primera fase no mueve nada (redondeo);

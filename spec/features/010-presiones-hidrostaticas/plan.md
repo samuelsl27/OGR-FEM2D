@@ -72,13 +72,20 @@ vez por fase, en Python y con la referencia, para las dos variantes: así ese t�
 a bit en las dos. Es parte de la carga total de la fase (spec 001, D2): un cambio de p entre fases es
 carga de la fase.
 
-**El estado inicial** (un hallazgo del plan, coherente con D1 y D6). El campo de tensión que da el
-usuario es **total**, como hoy (constante o de estratos). El motor arranca con σ′₀ = σ₀ + p₁ m, con
-p₁ la presión de la primera fase. La primera fase ve entonces el desequilibrio de los totales,
-f_ext − f_int(σ₀), y no se mueve por el agua. Un campo constante sin peso, que hoy está en
-equilibrio, lo sigue estando con agua. El campo `TI-GRAV` (D6) se define en efectivas y su total es
-σ′₀ − p₁ m. En los dos campos gravitatorios, K y Kz multiplican la vertical efectiva (D&S, ec. 2.29,
-pág. 38).
+**El estado inicial** (corregido por la propietaria el 2026-12-06, en la T3). **El motor recibe la
+tensión inicial en efectivas y no le suma nada.**
+
+- Con el peso desde cero, σ′₀ = 0, y el esqueleto lleva el peso sumergido (Z&T, ecs. 4.45–4.46).
+- El campo de tensión que da el usuario (constante o de estratos) es **total**. **El preproceso** lo
+  convierte, en un solo sitio (`model/field.py`), en σ′₀ = σ₀ + p₁ m, con p₁ la presión de la primera
+  fase, solo en los materiales que empiezan con campo. La primera fase ve entonces el desequilibrio
+  de las totales, f_ext − f_int(σ₀), y no se mueve por el agua.
+- El campo `TI-GRAV` (D6) se define en efectivas. En los dos campos gravitatorios, K y Kz multiplican
+  la vertical efectiva (D&S, ec. 2.29, pág. 38).
+
+*Antes decía que el motor sumaba p₁ m a toda tensión inicial*. Con el peso desde cero, eso dejaba el
+esqueleto traccionado (σ′h = +14.3 kPa en la base de la columna de la identidad 1). Se reportó antes de
+corregirlo (regla 6).
 
 **El peso por punto** (D5). La fuerza de masa de un elemento se integra con la regla del elemento
 (Z&T, ec. 2.13b; `loads.body_forces`). Con un peso por punto, la misma suma lleva el γ de cada punto.
@@ -130,7 +137,7 @@ en un lado recto (`EdgeLoad`, normal; G&L, pág. 397 y fig. 13).
 | Archivo | Qué | RF / D |
 |---|---|---|
 | `engine/model.py`, `docs/motor/entrada.md` | `Stage.pore_pressures` (una p por punto, o None) y `Stage.unit_weights` (un γ por punto, o None); reglas `pore_pressures` y `unit_weights` (número, finitos, γ ≥ 0) | RF-9, D1, D5 |
-| `engine/analysis.py` | `stage_load` con f_int(p m) y el peso por punto; el estado inicial σ′₀ = σ₀ + p₁ m; `StageOutcome.pore_pressures` | D1, D5 |
+| `engine/analysis.py` | `stage_load` con f_int(p m) y el peso por punto; las tensiones iniciales, efectivas, sin sumarles nada; `StageOutcome.pore_pressures` | D1, D5 |
 | `engine/reference/loads.py` | La fuerza de masa con un γ por punto de la regla | D5 |
 | `engine/strength_reduction.py` | Nada, salvo que una prueba lo pida (D13); se comprueba | D13 |
 | `docs/motor/agua.md` (nuevo) | La formulación de arriba, con sus fuentes | D1 |
@@ -145,7 +152,7 @@ en un lado recto (`EdgeLoad`, normal; G&L, pág. 397 y fig. 13).
 | `model/ogr_file.py`, `docs/modelo/formato.md` | Versión 5, que lee la 4 (sin agua); el texto viejo de `TI-GRAV` | D3 |
 | `model/edit.py`, `model/fingerprint.py` | Ediciones puras; la huella con el agua (γw y todo lo que cambia u) | D3 |
 | `model/water.py` (nuevo) | El preproceso: p por punto y fase con la capa del núcleo, la columna, el peso por punto, el embalse por lados, la negativa con su motivo (D11), los cortes de succión contados (D10) | D2, D4, D5, D7–D11 |
-| `model/field.py`, `engine/initial_stress.py`, `model/conventions.py` | `TI-GRAV` (D6) y el campo de estratos con agua, K en efectivas | D6 |
+| `model/field.py`, `engine/initial_stress.py`, `model/conventions.py` | `TI-GRAV` (D6) y el campo de estratos con agua, K en efectivas; **el campo total del usuario, a efectivas** (σ₀ + p₁ m, solo en los materiales que empiezan con campo) | D6 |
 | `model/translate.py`, `model/report_messages.py` | `to_engine` con p, pesos y embalse; `deciding_values` del agua | RF-8, D12, regla 12 |
 | `model/import_slip2d.py`, `model/import_messages.py` | Traer las superficies, las propiedades hidráulicas y la rejilla; lo que no se trae; la superficie resuelta, explícita; `allow_suction` rechazado; el texto viejo de `TI-GRAV` | D3, D10, D11 |
 | `api/ops/model.py`, `api/ops/analysis.py`, `api/registry.py`, `docs/operaciones/catalogo.md` | `water_surface_set`, `water_surface_delete`, `hydraulic_set` (material, con su superficie por fase), `water_settings`, `water_grid_set`, `water_grid_delete`; `material_set` con γsat, K y Kz; `field_set` con la superficie real | D3, D6 |
@@ -214,7 +221,7 @@ Los dos con la tolerancia de búsqueda 0.002 y la razón `found`. Al lado, sin c
 | A | La entrada: número de presiones y pesos, finitos, γ ≥ 0, cada uno con su regla | RF-9 |
 | A | **Columna hidrostática** (identidad 1): u exacta, σ′v = σv − u, σ′h = ν/(1 − ν) σ′v con el peso desde cero, reacciones = peso total | D1, D16 |
 | A | **Sumergido = seco con γ′** (2), **la altura sobre la coronación** (3), **nivel bajo el modelo = seco bit a bit** (4), en un talud grueso; elástico y SSR asociado | D16 |
-| A | El estado inicial: un campo constante total con agua y sin peso no se mueve; σ′₀ = σ₀ + p₁ m | D1 |
+| A | El estado inicial: el motor no suma nada a las tensiones iniciales; un campo total convertido por quien llama (σ₀ + p₁ m) da los desplazamientos del seco | D1 |
 | A | El SSR con p: la misma tabla con 1 y con W procesos; p no se recalcula en las pruebas (identidad 8); Rust = la referencia (9) | D13, D16 |
 | B | La capa del núcleo: cada método, contra la expresión escrita en el test, y contra `pore_pressure_at` en un proyecto de Slip2D | D2, D7, D8 |
 | B | Rejilla plana con TPS = nivel freático horizontal (5); línea piezométrica = nivel bajo el terreno, y sobre él sin embalse (6); Ru con estratos horizontales (10) | D4, D9, D7 |
