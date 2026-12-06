@@ -23,7 +23,10 @@ The rest (T5): ``add_material``, ``set_material``, ``delete_material``;
 ``set_default_restraint``; ``add_distributed_load``, ``add_point_load``,
 ``set_load``, ``delete_load``; ``set_mesh_settings``; ``set_solver`` (spec
 007, D9); ``set_analysis``,
-``set_units``, ``set_summary``; and the free ids of what is new. The stages
+``set_units``, ``set_summary``; the water (spec 010, D3):
+``set_water_surface``, ``delete_water_surface``, ``set_hydraulic`` (the
+water of a material), ``set_water``, ``set_water_grid``; and the free ids of
+what is new. The stages
 and the assignments are ``stages``'s. These are refused when they add a
 problem to the model (``model.refuse_new_problems``), not because the model
 had one before.
@@ -65,7 +68,8 @@ Point = tuple[float, float]
 #: The rules of what the edits refuse (the model's own, md.RULES, besides).
 RULES = ("boundary_unknown", "vertex_unknown", "segment_unknown", "not_on_segment",
          "vertex_taken", "shared_vertex", "shared_side", "arc_vertex", "divisions_vertex",
-         "in_use", "argument", "material_unknown", "condition_unknown", "load_unknown")
+         "in_use", "argument", "material_unknown", "condition_unknown", "load_unknown",
+         "water_surface_unknown")
 
 #: The prefix of the ids ``next_id`` gives, by kind of boundary.
 ID_PREFIX = {md.EXTERNAL: "ext", md.MATERIAL: "mat", md.EXCAVATION: "exc", md.STAGE: "stg"}
@@ -692,6 +696,113 @@ def delete_ssr_area(m: md.Model, area_id: str) -> md.Model:
         known = ", ".join(repr(a.id) for a in m.ssr_areas) or "none"
         _fail("ssr_area", f"ssr area {area_id!r}", f"does not exist (the areas are: {known})")
     return replace(m, ssr_areas=tuple(a for a in m.ssr_areas if a.id != area_id))
+
+
+# --------------------------------------------------------------- the water
+def next_water_surface_id(m: md.Model) -> str:
+    """A free id for a new water surface."""
+    taken = {s.id for s in m.water_surfaces}
+    k = 1
+    while f"w{k}" in taken:
+        k += 1
+    return f"w{k}"
+
+
+def _water_surface(m: md.Model, surface_id: str) -> md.WaterSurface:
+    s = m.water_surface(surface_id)
+    if s is None:
+        known = ", ".join(repr(x.id) for x in m.water_surfaces) or "none"
+        _fail("water_surface_unknown", f"water surface {surface_id!r}",
+              f"does not exist (the water surfaces are: {known})")
+    return s
+
+
+def set_water_surface(m: md.Model, surface_id: str | None, kind: str | None = None,
+                      vertices=None, name: str | None = None) -> md.Model:
+    """A new water surface (``surface_id`` None: the next free id; a water
+    table by default) or one changed: its kind, its vertices, its name
+    (spec 010, D3)."""
+    vs = None if vertices is None else tuple(_pt(v) for v in vertices)
+    if surface_id is None or m.water_surface(surface_id) is None:
+        if vs is None:
+            _fail("water_surface", "water surface", "a new water surface needs its vertices")
+        s = md.WaterSurface(next_water_surface_id(m) if surface_id is None else surface_id,
+                            md.WATER_TABLE if kind is None else kind, vs,
+                            "" if name is None else name)
+        return md.refuse_new_problems(m, replace(m, water_surfaces=m.water_surfaces + (s,)))
+    changes = {k: v for k, v in (("kind", kind), ("vertices", vs), ("name", name))
+               if v is not None}
+    surfaces = tuple(replace(s, **changes) if s.id == surface_id else s
+                     for s in m.water_surfaces)
+    return md.refuse_new_problems(m, replace(m, water_surfaces=surfaces))
+
+
+def delete_water_surface(m: md.Model, surface_id: str) -> md.Model:
+    """Refused while a material uses it in some stage."""
+    _water_surface(m, surface_id)
+    users = [repr(x.id) for x in m.materials if surface_id in x.water_surfaces]
+    if users:
+        _fail("in_use", f"water surface {surface_id!r}",
+              f"the materials {', '.join(users)} use it: give them another first")
+    return replace(m, water_surfaces=tuple(s for s in m.water_surfaces if s.id != surface_id))
+
+
+#: the water of a material (spec 010, D3) and what a method keeps: a change
+#: of method sets what the new one does not read back to its default
+_WATER_FIELDS = ("pore_pressure", "water_surfaces", "hu", "auto_hu", "ru", "constant_u",
+                 "use_grid", "sat_unit_weight", "use_sat_unit_weight", "k", "kz")
+
+
+def set_hydraulic(m: md.Model, material_id: str, surface: str | None = None,
+                  **changes) -> md.Model:
+    """The water of a material (spec 010, D3): its method and its values.
+    ``surface``: the water surface of every stage (one id; the surface of
+    each stage is ``stages.set_water_surface``'s). A change of method puts
+    back to their defaults the values the new method does not read (rule 7:
+    an entry that does nothing is a problem of the model)."""
+    mat = _material(m, material_id)
+    allowed = _WATER_FIELDS
+    unknown = [k for k in changes if k not in allowed]
+    if unknown:
+        _fail("argument", f"material {material_id!r}",
+              f"has no water value {', '.join(map(repr, unknown))} (it has "
+              f"{', '.join(allowed)})")
+    method = changes.get("pore_pressure", mat.pore_pressure)
+    if method != mat.pore_pressure:
+        for name, default, methods in md._WATER_DEFAULTS:
+            if method not in methods and name not in changes:
+                changes[name] = default
+    if surface is not None:
+        _water_surface(m, surface)
+        changes["water_surfaces"] = md.every_stage(m, surface)
+    new = replace(mat, **changes)
+    return md.refuse_new_problems(m, replace(m, materials=tuple(
+        new if x.id == material_id else x for x in m.materials)))
+
+
+def set_water(m: md.Model, **changes) -> md.Model:
+    """The water settings of the model: gamma_w, the default Hu, the
+    automatic Hu (spec 010, D3, D8). The grid is ``set_water_grid``'s."""
+    w = _changed(m.water, changes, "water settings", _fields(md.WaterSettings, ("grid",)))
+    return md.refuse_new_problems(m, replace(m, water=w))
+
+
+def set_water_grid(m: md.Model, points=None, kind: str | None = None,
+                   interpolation: str | None = None, delete: bool = False) -> md.Model:
+    """The grid of pressures (spec 010, D9): a new one (``points`` needed),
+    one changed, or deleted."""
+    if delete:
+        return replace(m, water=replace(m.water, grid=None))
+    pts = None if points is None else tuple((float(x), float(y), float(v))
+                                            for x, y, v in points)
+    old = m.water.grid
+    if old is None and pts is None:
+        _fail("grid", "water grid", "a new grid needs its points")
+    base = md.WaterGrid() if old is None else old
+    changes = {k: v for k, v in (("kind", kind), ("interpolation", interpolation),
+                                 ("points", pts)) if v is not None}
+    return md.refuse_new_problems(m, replace(m, water=replace(m.water,
+                                                              grid=replace(base, **changes))))
 
 
 # ------------------------------------------------------------ the project

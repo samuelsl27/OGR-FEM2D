@@ -140,6 +140,40 @@ se reduce nunca, marcado o no.
 `SsrArea(id, kind, vertices)`: un polígono cerrado de búsqueda (`search`) o de exclusión
 (`exclusion`), guardado aparte de los contornos, que no entra en la malla (D12).
 
+### El agua (`WaterSurface`, `WaterSettings`, `WaterGrid` y el agua de cada material)
+
+Desde la spec 010 (D3, D5, D8, D9, D10, D11). Cada valor significa lo mismo que en el núcleo
+(`ogr_core.hydraulic.water_rules`) y que en OGR Slip2D (P07). Lo que hace el motor con el agua, en
+`docs/motor/agua.md`.
+
+- **`WaterSurface(id, kind, vertices, name)`**: un nivel freático (`water_table`) o una línea
+  piezométrica (`piezometric`). Es una polilínea abierta con la x creciendo (o bajando)
+  estrictamente de un vértice al siguiente, un nivel sobre cada x. Va aparte de los contornos y no
+  entra en la malla. Solo el nivel freático embalsa y decide dónde pesa el saturado.
+- **`WaterSettings`**, una por modelo:
+  - `gamma_w`, por defecto 9.81 kN/m³;
+  - `default_hu`, la Hu de un material que no da la suya, por defecto 1;
+  - `auto_hu`, la Hu automática para todos;
+  - `grid`, la rejilla de presiones o `None`.
+- **`WaterGrid(kind, interpolation, points)`**:
+  - los puntos son `(x, y, valor)`;
+  - el valor es una altura total (`total_head`), una altura de presión (`pressure_head`) o una
+    presión (`pore_pressure`, kPa);
+  - el interpolador es el del núcleo, `tps` (por defecto) o `idw` (D9). Chugh no está.
+- **El agua de cada material**:
+  - `pore_pressure`, el método: `none`, `water_table`, `piezometric`, `ru` o `constant`;
+  - `water_surfaces`, el id de la superficie en cada fase (`None` en una fase: sin agua en ella).
+    Solo con los dos métodos de superficie; con los demás, `()`. **No hay «la primera de su
+    clase»**: el material la nombra (D11);
+  - `hu` (`None`: la del modelo) o `auto_hu`;
+  - `ru` y `constant_u`, cada uno con su método;
+  - `use_grid`, si la rejilla le manda;
+  - `sat_unit_weight` y `use_sat_unit_weight` (D5);
+  - `k` y `kz`, del campo gravitatorio con la superficie real (D6).
+
+  Un valor dado a un método que no lo lee es un problema (regla 7), y `edit.set_hydraulic` los
+  devuelve a su defecto al cambiar de método.
+
 ## El archivo `.ogrfem2d`
 
 JSON en UTF-8, con estas secciones en este orden (`ogr_file.to_dict`). Todas las claves se escriben
@@ -147,12 +181,12 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `4`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `5`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
-| `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3) |
+| `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3), `water` (desde la versión 5: `pore_pressure`, `water_surfaces` (`{id de fase: id o null}`, o `null`), `hu`, `auto_hu`, `ru`, `constant_u`, `use_grid`, `sat_unit_weight`, `use_sat_unit_weight`, `k`, `kz`) |
 | `stages` | `id`, `name` |
 | `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`) |
 | `field_stress` | `{"kind": "constant", sigma_1, sigma_3, sigma_z, angle}` o `{"kind": "gravitational", surface, strata: [{bottom, unit_weight, k, kz}]}` |
@@ -162,6 +196,8 @@ siempre (`null` cuando no hay nada).
 | `solver` | `cpu_percent` (desde la versión 4), `tolerance`, `max_iterations`, `max_cuts`, `steps`, `factors` (lista o `null`), `automatic` (`{desired_iterations, first, largest, smallest}` o `null`), `line_search` |
 | `ssr` | desde la versión 4: `active`, `stage` (id o `null`), `mode`, `initial`, `step`, `tolerance`, `final`, `f_min`, `f_max`, `max_trials` |
 | `ssr_areas` | desde la versión 4: `[{id, kind, vertices}]` |
+| `water_surfaces` | desde la versión 5: `[{id, kind, name, vertices}]` |
+| `water` | desde la versión 5: `gamma_w`, `default_hu`, `auto_hu`, `grid` (`null` o `{kind, interpolation, points: [[x, y, valor]]}`) |
 | `mesh_settings` | `kind`, `nodes_per_element`, `quality_bound`, `boundary_nodes`, `max_size`, `size`, `elements`, `windows` (`[{polygon, size}]`) |
 | `mesh` | `null`, o `source`, `nodes`, `elements`, `element_region`, `boundaries` (`[{name, nodes, sides, mids}]`), `warnings`, `notes` |
 
@@ -191,6 +227,10 @@ ley, o una ley que el formato no conoce, se rechazan por su nombre.
 Un archivo anterior se lee con el SSR inactivo, todos los materiales marcados y el 50 %, y se guarda
 como 4. Como en la versión 2, la huella del modelo cambia (incluye el SSR), así que un resultado
 calculado con un programa anterior queda obsoleto.
+
+**La 5** (v0.0.32, spec 010, D3) añade el agua: `water_surfaces`, `water` y `water` en cada material.
+Un archivo anterior se lee sin agua y se guarda como 5. La huella cambia otra vez (incluye el agua):
+un resultado calculado con un programa anterior queda obsoleto.
 
 **Escritura** determinista: un objeto con una clave por línea, una lista de números en una línea y
 una lista de esas listas una por línea (vértices, nudos y elementos: el archivo se puede comparar con
@@ -303,7 +343,9 @@ SHA-256 de un JSON canónico (claves ordenadas, separadores fijos, ASCII, sin Na
   partes no la mueve. Cambia con todo lo que cambia el resultado, malla incluida, y con nada más
   (RF-16, ADR-0003). Las áreas del SSR se toman como sus polígonos, sin su id y en una sola forma
   (`canonical_polygon`), y la fase del SSR, por su lugar. `solver.cpu_percent` queda fuera: decide
-  cuántas pruebas corren a la vez, no un número (spec 009, D18).
+  cuántas pruebas corren a la vez, no un número (spec 009, D18). El agua entra entera (spec 010).
+  Las superficies van sin su id ni su nombre, y la superficie de cada material en cada fase, por el
+  lugar de la superficie.
 - **Del documento**: todo menos `written_by`.
 
 ## Abrir otros formatos
@@ -340,6 +382,7 @@ SHA-256 de un JSON canónico (claves ordenadas, separadores fijos, ASCII, sin Na
 | `arc`, `segment_conflict`, `crossing`, `dangling`, `outside_external`, `region_unassigned`, `region_twice`, `assignment_outside` | arco que no es arco; el mismo lado con atributos distintos; contornos que se cortan fuera de un vértice compartido; extremo suelto; contornos fuera del externo; región sin asignación o con dos; asignación fuera de toda región | `regions` |
 | `material_change` | cambiar el material de una región entre fases (RF-4) | `stages` |
 | `mesh`, `mesh_stale`, `material_incomplete`, `condition_conflict`, `condition_inactive`, `load_not_on_boundary` | sin malla; malla de otro modelo (RF-11); material sin E o ν (D16); dos impuestos distintos en un grado de libertad; impuesto en un nudo sin elementos activos; carga sobre un lado sin un único elemento activo (RF-10) | `translate`, `conditions`, `loads` |
+| `water_surface`, `water`, `grid` | superficie con un vértice, con la x que vuelve atrás, de clase desconocida o con id repetido; método que no es del núcleo, valor que su método no lee (regla 7), superficie que no es una por fase, de otra clase o ninguna en todas las fases (D11), Hu fuera de [0, 1], ru, u constante (D10), γsat, K o Kz negativos, γsat usado sin darlo, γw ≤ 0; rejilla de otra clase, de otro interpolador o sin puntos | `model` (spec 010) |
 | `format`, `format_version`, `key`, `type` | no es un `.ogrfem2d`; versión posterior; clave que falta o sobra; valor de otro tipo | `ogr_file` |
 
 Los errores del mallador y del motor se reescriben con los nombres del modelo: el contorno y el

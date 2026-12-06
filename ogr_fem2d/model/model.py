@@ -44,7 +44,17 @@ undoing is going back to the one before (``history``). It holds:
   searched), whether each material is reduced (``Material.ssr``, D11) and
   the areas of search or exclusion (``SsrArea``, D12: closed polygons that
   do not enter the mesh); and how many processors the trials may use
-  (``SolverSettings.cpu_percent``, D18: it changes no number).
+  (``SolverSettings.cpu_percent``, D18: it changes no number);
+* since spec 010 (D3, D5, D6): the water. The water surfaces
+  (``WaterSurface``: water tables and piezometric lines, polylines out of
+  the mesh), the water of every material (its method of the core,
+  ``ogr_core.materials.PorePressureType``: none, water table, piezometric
+  line, Ru or constant; its surface in each stage; Hu or the automatic Hu;
+  ru; the constant u; whether the grid governs it; the saturated unit weight
+  and whether it is used; K and Kz of the gravitational field with the real
+  surface), the water settings of the model (``WaterSettings``: gamma_w, the
+  default Hu, the automatic Hu for every material, and the grid of pressures,
+  ``WaterGrid``).
 
 problems() checks everything the model can say about itself and returns
 every problem found, each with its rule and its site; validate() raises
@@ -124,6 +134,20 @@ LAW_PARAMETERS = {
 }
 #: The matches of Drucker-Prager to Mohr-Coulomb (engine, drucker_prager.FITS).
 DP_FITS = ("plane_strain", "outer", "inner")
+
+#: The kinds of a water surface (the core's ``BoundaryType``: only these two
+#: are assigned to materials).
+WATER_TABLE, PIEZOMETRIC = "water_table", "piezometric"
+WATER_SURFACE_KINDS = (WATER_TABLE, PIEZOMETRIC)
+#: The methods of the pore pressure of a material, with the values of the
+#: core's ``PorePressureType`` (spec 010, D3; the finite-element one is of
+#: phase 4).
+PORE_NONE, PORE_RU, PORE_CONSTANT = "none", "ru", "constant"
+PORE_METHODS = (PORE_NONE, WATER_TABLE, PIEZOMETRIC, PORE_RU, PORE_CONSTANT)
+#: what the values of a grid are (the core's ``GridValueType``) and how it is
+#: interpolated (``water_pressure_grid.INTERPOLATIONS``; D9)
+GRID_KINDS = ("total_head", "pressure_head", "pore_pressure")
+GRID_INTERPOLATIONS = ("tps", "idw")
 
 Point = tuple[float, float]
 
@@ -224,6 +248,23 @@ class Material:
     residual_a: float | None = None
     residual_gsi: float | None = None
     ssr: bool = True
+    #: the water (spec 010, D3): the method; the surface of each stage, for
+    #: the two methods of a surface (None in a stage: no water in it; () for
+    #: the other methods); Hu (None: the model's default) or the automatic
+    #: one; ru; the constant u (kPa); whether the grid governs the material
+    pore_pressure: str = PORE_NONE
+    water_surfaces: tuple[str | None, ...] = ()
+    hu: float | None = None
+    auto_hu: bool = False
+    ru: float = 0.0
+    constant_u: float = 0.0
+    use_grid: bool = True
+    #: the unit weight below a water table, used only if asked (D5)
+    sat_unit_weight: float | None = None
+    use_sat_unit_weight: bool = False
+    #: K and Kz of the gravitational field with the real surface (D6)
+    k: float | None = None
+    kz: float | None = None
 
     @property
     def plastic(self) -> bool:
@@ -265,6 +306,45 @@ class GravityField:
     weight, K in the plane and Kz out of it (spec 002, D3)."""
     surface: float
     strata: tuple[Stratum, ...]
+
+
+# -------------------------------------------------------------------- water
+
+
+@dataclass(frozen=True)
+class WaterSurface:
+    """A water table or a piezometric line (spec 010, D3): an open
+    polyline with x strictly monotonic (one level per x), out of the mesh
+    like the areas of the strength reduction. Only a water table ponds over
+    the ground and decides where the saturated unit weight applies (the
+    core's rules, D4, D5)."""
+    id: str
+    kind: str = WATER_TABLE
+    vertices: tuple[Point, ...] = ()
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class WaterGrid:
+    """The grid of pressures of the model (spec 010, D9): points (x, y,
+    value), what the values are, and the interpolator of the core. It
+    governs every material that does not switch it off, but those of Ru and
+    of a constant u (the core's ``grid_governs``)."""
+    kind: str = "total_head"
+    interpolation: str = "tps"
+    points: tuple[tuple[float, float, float], ...] = ()
+
+
+@dataclass(frozen=True)
+class WaterSettings:
+    """The water of the model (spec 010, D3, D8): the unit weight of the
+    water, the Hu of a material that gives none, the automatic Hu for every
+    material, and the grid (None: none). The defaults are the core's, shown
+    with the result (rule 12)."""
+    gamma_w: float = 9.81
+    default_hu: float = 1.0
+    auto_hu: bool = False
+    grid: WaterGrid | None = None
 
 
 # -------------------------------------------------- conditions and loads
@@ -458,6 +538,9 @@ class Model:
     #: the strength reduction and its areas (spec 009, D15)
     ssr: SsrSettings = SsrSettings()
     ssr_areas: tuple[SsrArea, ...] = ()
+    #: the water (spec 010, D3)
+    water_surfaces: tuple[WaterSurface, ...] = ()
+    water: WaterSettings = WaterSettings()
 
     def boundary(self, boundary_id: str) -> Boundary | None:
         for b in self.boundaries:
@@ -469,6 +552,12 @@ class Model:
         for m in self.materials:
             if m.id == material_id:
                 return m
+        return None
+
+    def water_surface(self, surface_id: str) -> WaterSurface | None:
+        for s in self.water_surfaces:
+            if s.id == surface_id:
+                return s
         return None
 
     def stage_index(self, stage_id: str) -> int:
@@ -490,7 +579,7 @@ RULES = (
     "analysis", "units", "boundary", "boundary_id", "segment_attr", "external",
     "left_of_axis", "material", "material_id", "stage", "assignment",
     "reactivated", "field", "default_restraint", "condition", "load", "mesh", "solver",
-    "ssr", "ssr_area",
+    "ssr", "ssr_area", "water_surface", "water", "grid",
 )
 
 
@@ -872,6 +961,104 @@ def _ssr_problems(m: Model, add) -> None:
                                      "model (spec 009, D12)")
 
 
+#: the water fields of a material and the methods they belong to: a value
+#: given to a method that does not read it is an entry that does nothing
+#: (rule 7)
+_SURFACE_METHODS = (WATER_TABLE, PIEZOMETRIC)
+_WATER_DEFAULTS = (("water_surfaces", (), _SURFACE_METHODS), ("hu", None, _SURFACE_METHODS),
+                   ("auto_hu", False, _SURFACE_METHODS), ("ru", 0.0, (PORE_RU,)),
+                   ("constant_u", 0.0, (PORE_CONSTANT,)))
+
+
+def _monotonic(xs) -> bool:
+    steps = [b - a for a, b in zip(xs, xs[1:])]
+    return all(s > 0.0 for s in steps) or all(s < 0.0 for s in steps)
+
+
+def _water_problems(m: Model, add) -> None:
+    """The water (spec 010): the surfaces (``water_surface``), the water of
+    every material and of the model (``water``), the grid (``grid``)."""
+    kinds: dict[str, str] = {}
+    for s in m.water_surfaces:
+        where = f"water surface {s.id!r}" + (f" ({s.name})" if s.name else "")
+        if not isinstance(s.id, str) or not s.id or s.id in kinds:
+            add("water_surface", where, "a water surface needs an id of its own (a non-empty "
+                                        "string)")
+        if s.kind not in WATER_SURFACE_KINDS:
+            add("water_surface", where, f"kind {s.kind!r} is not one of {WATER_SURFACE_KINDS}")
+        kinds[s.id] = s.kind
+        if not (isinstance(s.vertices, tuple) and len(s.vertices) >= 2
+                and all(_point(v) for v in s.vertices)):
+            add("water_surface", where, "needs two vertices or more, each two finite numbers")
+        elif not _monotonic([v[0] for v in s.vertices]):
+            add("water_surface", where, "its x must grow (or fall) strictly from vertex to "
+                                        "vertex: one level over each x")
+    w = m.water
+    if not isinstance(w, WaterSettings):
+        add("water", "water", f"{w!r} is not the water settings")
+        return
+    if not (_finite(w.gamma_w) and w.gamma_w > 0.0):
+        add("water", "water, gamma_w", f"{w.gamma_w!r} is not > 0")
+    if not (_finite(w.default_hu) and 0.0 <= w.default_hu <= 1.0):
+        add("water", "water, default_hu", f"{w.default_hu!r} is not in [0, 1]")
+    if not isinstance(w.auto_hu, bool):
+        add("water", "water, auto_hu", f"{w.auto_hu!r} is not true or false")
+    n = len(m.stages)
+    for mat in m.materials:
+        where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+        method = mat.pore_pressure
+        if method not in PORE_METHODS:
+            add("water", where, f"pore pressure method {method!r} is not one of {PORE_METHODS}")
+            continue
+        for name, default, methods in _WATER_DEFAULTS:
+            if method not in methods and getattr(mat, name) != default:
+                add("water", where, f"{name} does nothing with the method {method!r} (rule 7)")
+        if method in _SURFACE_METHODS:
+            if not _per_stage(mat.water_surfaces, n, lambda v: v is None or isinstance(v, str)):
+                add("water", where, f"needs one water surface (an id or None) per stage ({n})")
+            else:
+                for sid in mat.water_surfaces:
+                    if sid is not None and kinds.get(sid) != method:
+                        add("water", where, f"{sid!r} is not a water surface of kind {method!r}")
+                if all(sid is None for sid in mat.water_surfaces):
+                    add("water", where, "has no water surface in any stage: the method does "
+                                        "nothing (rule 7; spec 010, D11)")
+            if mat.hu is not None and not (_finite(mat.hu) and 0.0 <= mat.hu <= 1.0):
+                add("water", where, f"Hu = {mat.hu!r} is not in [0, 1]")
+        if not isinstance(mat.auto_hu, bool) or not isinstance(mat.use_grid, bool) \
+                or not isinstance(mat.use_sat_unit_weight, bool):
+            add("water", where, "auto_hu, use_grid and use_sat_unit_weight are true or false")
+        if not (_finite(mat.ru) and mat.ru >= 0.0):
+            add("water", where, f"ru = {mat.ru!r} is not >= 0")
+        if not (_finite(mat.constant_u) and mat.constant_u >= 0.0):
+            add("water", where, f"the constant u {mat.constant_u!r} is not >= 0 (spec 010, D10: "
+                                "no suction)")
+        if mat.sat_unit_weight is not None and not (_finite(mat.sat_unit_weight)
+                                                    and mat.sat_unit_weight >= 0.0):
+            add("water", where, f"the saturated unit weight {mat.sat_unit_weight!r} is not >= 0")
+        if mat.use_sat_unit_weight is True and mat.sat_unit_weight is None:
+            add("water", where, "uses a saturated unit weight it does not give")
+        for name in ("k", "kz"):
+            value = getattr(mat, name)
+            if value is not None and not (_finite(value) and value >= 0.0):
+                add("water", where, f"{name} = {value!r} is not >= 0")
+    g = w.grid
+    if g is None:
+        return
+    if not isinstance(g, WaterGrid):
+        add("grid", "water grid", f"{g!r} is not a grid of pressures")
+        return
+    if g.kind not in GRID_KINDS:
+        add("grid", "water grid", f"kind {g.kind!r} is not one of {GRID_KINDS}")
+    if g.interpolation not in GRID_INTERPOLATIONS:
+        add("grid", "water grid", f"interpolation {g.interpolation!r} is not one of "
+                                  f"{GRID_INTERPOLATIONS} (spec 010, D9)")
+    if not g.points or not all(isinstance(p, tuple) and len(p) == 3 and _finite(*p)
+                               for p in g.points):
+        add("grid", "water grid", "needs one point or more, each three finite numbers "
+                                  "(x, y, value)")
+
+
 def ssr_material_problems(m: Model) -> list[Problem]:
     """What the strength reduction cannot reduce, when it is done (spec
     009, RF-7; rule ``ssr_material``): a Hoek-Brown material marked (D9),
@@ -918,6 +1105,7 @@ def problems(m: Model) -> list[Problem]:
         from . import regions
         out.extend(regions.problems(m))
     _ssr_problems(m, add)
+    _water_problems(m, add)
     return out
 
 

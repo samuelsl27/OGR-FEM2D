@@ -47,6 +47,10 @@ RULE_TEXT = {
     "ssr_material": "The strength reduction has nothing it can reduce: mark a plastic material "
                     "that is not Hoek-Brown, and leave Hoek-Brown unmarked: Properties > Define "
                     "Materials.",
+    "water_surface": "A water table or piezometric line is not well given: two vertices or more, "
+                     "with x growing (or falling) from one to the next: Groundwater.",
+    "water": "The water of a material or of the model is not well given: Groundwater.",
+    "grid": "The grid of pressures is not well given: Groundwater.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "
@@ -76,11 +80,14 @@ _WHERE = (
     (re.compile(r"^solver, (.*)$"), "the calculation settings, %s"),
     (re.compile(r"^ssr, (.*)$"), "the strength reduction, %s"),
     (re.compile(r"^ssr area (.*)$"), "the strength reduction area %s"),
+    (re.compile(r"^water surface (.*)$"), "the water surface %s"),
+    (re.compile(r"^water, (.*)$"), "the water settings, %s"),
 )
 _PLAIN = {"model": "the model", "settings": "the mesh settings",
           "field stress": "the field stress", "mesh": "the mesh",
           "solver": "the calculation settings", "ssr": "the strength reduction",
-          "ssr areas": "the strength reduction areas"}
+          "ssr areas": "the strength reduction areas", "water": "the water settings",
+          "water surface": "a water surface", "water grid": "the grid of pressures"}
 
 
 def where_text(where: str) -> str:

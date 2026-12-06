@@ -115,7 +115,7 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   *Hecho (2026-12-06, v0.0.32)*: OGR-Core v0.2.23 (`ogr_core.hydraulic.water_rules`). Su changelog no
   pide nada obligatorio. Cambian `pyproject.toml`, el `.venv`, `AGENTS.md` y las listas de
   `test_project_setup_v001` y `test_gui_window_v0014`.
-- [ ] T5. **El agua en el modelo y en el archivo** (D3, D5, D6, D10, D11):
+- [x] T5. **El agua en el modelo y en el archivo** (D3, D5, D6, D10, D11):
   - `WaterSurface`; el agua de cada material y de cada fase; γsat, K y Kz por material;
   - `WaterSettings` (γw = 9.81); `WaterGrid`; el campo gravitatorio con la superficie real;
   - sus reglas en `problems()` con su frase;
@@ -124,6 +124,12 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   *Hecho cuando:* la 4 se lee sin agua; la 5 guarda y lee cada campo con los mismos bytes; la huella
   cambia con cada cosa que cambia u y no con lo que no; un material con método de superficie y sin
   superficie no es válido. Mutaciones: un campo sin escribir, sin leer o fuera de la huella.
+
+  *Hecho (2026-12-06, v0.0.32)*: `test_water_model_v0032.py`; mutaciones 9 de 9. **El campo
+  gravitatorio con la superficie real pasa a la T7**, con su cálculo, su diálogo y su operación: toca
+  la interfaz y el informe, que son de ella. **Las operaciones del agua se adelantan de la T8**: el
+  censo exige una operación por cada edición pública. Las de la T8 que quedan: `field_set` con la
+  superficie real.
 - [ ] T6. **El preproceso** (`model/water.py`; D2, D4, D5, D7–D11):
   - p por punto y por fase con la capa del núcleo;
   - la columna con las regiones de este modelo;

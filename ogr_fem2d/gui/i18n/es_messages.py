@@ -53,6 +53,9 @@ ES = {
     'automatic must be {{"desired_iterations", "first", "largest", "smallest"}}.':
         'automatic tiene que ser {{"desired_iterations", "first", "largest", "smallest"}}.',
     "Give the stage or last_stage, not both.": "Da la fase o last_stage, no las dos.",
+    "Give hu or clear it, not both.": "Da hu o bórralo, no las dos cosas.",
+    "The points of the grid are [[x, y, value], ...].":
+        "Los puntos de la rejilla son [[x, y, valor], ...].",
     "Give the stage or the trial, not both.": "Da la fase o la prueba, no las dos.",
     "These results have no strength reduction: activate it (ssr_configure) and calculate again.":
         "Estos resultados no tienen reducción de resistencia: actívala (ssr_configure) y calcula "

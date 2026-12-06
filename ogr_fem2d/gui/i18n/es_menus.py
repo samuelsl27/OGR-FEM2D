@@ -97,6 +97,13 @@ ES = {
     "Strength reduction": "Reducción de resistencia",
     "Strength reduction area": "Área de la reducción de resistencia",
     "Delete strength reduction area": "Borrar área de la reducción de resistencia",
+    "Water surface": "Superficie de agua",
+    "Delete water surface": "Borrar superficie de agua",
+    "Water of a material": "Agua de un material",
+    "Water of a material in a stage": "Agua de un material en una fase",
+    "Water settings": "Ajustes del agua",
+    "Grid of pressures": "Rejilla de presiones",
+    "Delete grid of pressures": "Borrar rejilla de presiones",
     # the trials of the strength reduction in the interpretation (spec 009, T18)
     "Displacement Vectors": "Vectores de desplazamiento",
     "Trial:": "Prueba:",

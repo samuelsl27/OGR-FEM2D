@@ -15,7 +15,9 @@ interface analysis): an edit in stage k writes stages k to N, or k alone.
   not document what an inserted stage inherits, M04a:278);
 * ``delete_stage``, ``rename_stage``;
 * ``set_excavated``, ``assign_material``: by a point inside the region;
-* ``set_condition_active``, ``set_condition_factor``, ``set_load_factor``.
+* ``set_condition_active``, ``set_condition_factor``, ``set_load_factor``;
+* ``set_water_surface``: the water surface of a material in a stage (spec
+  010, D3), None for no water in it.
 
 RF-4: an excavated region coming back, or a region changing material between
 stages, is refused with ModelError (until spec 012). The material of a
@@ -60,7 +62,10 @@ def _each_stage_table(m: md.Model, change) -> md.Model:
     conditions = tuple(replace(c, active=change(c.active)) if c.kind != md.DISPLACEMENT
                        else replace(c, factors=change(c.factors)) for c in m.conditions)
     loads = tuple(replace(ld, factors=change(ld.factors)) for ld in m.loads)
-    return replace(m, assignments=assignments, conditions=conditions, loads=loads)
+    materials = tuple(replace(x, water_surfaces=change(x.water_surfaces)) if x.water_surfaces
+                      else x for x in m.materials)
+    return replace(m, assignments=assignments, conditions=conditions, loads=loads,
+                   materials=materials)
 
 
 def insert_stage(m: md.Model, index: int, stage_id: str, name: str = "") -> md.Model:
@@ -169,3 +174,20 @@ def set_load_factor(m: md.Model, index: int, stage_id: str, factor: float,
     ld = m.loads[index]
     new = replace(ld, factors=_write(ld.factors, k, factor, this_stage_only))
     return md.refuse_new_problems(m, replace(m, loads=m.loads[:index] + (new,) + m.loads[index + 1:]))
+
+
+def set_water_surface(m: md.Model, material_id: str, stage_id: str, surface_id: str | None,
+                      this_stage_only: bool = False) -> md.Model:
+    """The water surface of a material from stage ``stage_id`` on, or in
+    that stage only (spec 010, D3, as "Stage Piezo Lines" of P07); None: no
+    water in it. The material's method must be one of a surface."""
+    k = m.stage_index(stage_id)
+    mat = m.material(material_id)
+    if mat is None:
+        raise md.ModelError([Problem("water", f"material {material_id!r}", "does not exist")])
+    if not mat.water_surfaces:
+        raise md.ModelError([Problem("water", f"material {material_id!r}",
+                                     f"its method {mat.pore_pressure!r} has no water surface")])
+    new = replace(mat, water_surfaces=_write(mat.water_surfaces, k, surface_id, this_stage_only))
+    return md.refuse_new_problems(m, replace(m, materials=tuple(
+        new if x.id == material_id else x for x in m.materials)))

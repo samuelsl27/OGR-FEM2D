@@ -38,6 +38,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import _cases_model as cm
+import _format
 from ogr_fem2d.engine import strength_reduction as sr
 from ogr_fem2d.engine.compiled import RUST
 from ogr_fem2d.model import ogr_file, translate
@@ -110,7 +111,9 @@ class TestTheFiles:
         for name in cm.SLOPES:
             path = cm.ssr_path(name)
             written = path.read_bytes().decode("utf-8")
-            assert body(ogr_file.dumps(ogr_file.read(path))) == body(written), name
+            # written by the v0.0.30 in version 4; version 5 (spec 010, D3) adds the water
+            again = body(ogr_file.dumps(ogr_file.read(path)))
+            assert _format.lines_as_version_4(again) == body(written), name
 
 
 class TestTheBench:

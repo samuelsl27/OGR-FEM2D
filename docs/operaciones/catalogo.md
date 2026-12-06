@@ -504,6 +504,10 @@ or gsi, mi, disturbance; mg; residual_mb, residual_s, residual_a or
 residual_gsi). ``clear``: parameters to set back to none. ``ssr``:
 whether the strength reduction reduces it (true by default; an elastic
 material is never reduced; Hoek-Brown cannot be, spec 009, D9).
+sat_unit_weight (kN/m3) and use_sat_unit_weight: the unit weight below a
+water table, used only if asked (spec 010, D5); k and kz: K and Kz of the
+gravitational field with the real surface (spec 010, D6). Its water is
+hydraulic_set's.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -538,6 +542,10 @@ material is never reduced; Hoek-Brown cannot be, spec 009, D9).
 | `residual_gsi` | `float o None` | `None` |
 | `clear` | `list o None` | `None` |
 | `ssr` | `bool o None` | `None` |
+| `sat_unit_weight` | `float o None` | `None` |
+| `use_sat_unit_weight` | `bool o None` | `None` |
+| `k` | `float o None` | `None` |
+| `kz` | `float o None` | `None` |
 
 ### `region_excavate` (edita)
 
@@ -720,3 +728,114 @@ by mode. Results of before v0.0.20 have no mode: refused by name.
 | `stage` | `str o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 | `trial` | `int o None` | `None` |
+
+## water
+
+### `hydraulic_set` (edita)
+
+Change the water of a material: method "none", "water_table",
+"piezometric" (u = gamma_w Hu h, h the vertical distance up to its water
+surface, 0 above it), "ru" (u = ru times the vertical stress of the soil
+column over the point and the ponded water) or "constant" (u =
+constant_u, kPa); ``surface``: its water surface in every stage (the
+surface of one stage is hydraulic_stage's); hu (0 to 1; none = the
+model's default) or auto_hu (cos^2 of the slope of the surface, for
+seepage parallel to it); use_grid (false: the grid of pressures does not
+govern it). Another method puts back to their defaults the values it
+does not read. ``clear``: ["hu"] sets Hu back to the default. The
+saturated unit weight is material_set's.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `material` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `method` | `str o None` | `None` |
+| `surface` | `str o None` | `None` |
+| `hu` | `float o None` | `None` |
+| `auto_hu` | `bool o None` | `None` |
+| `ru` | `float o None` | `None` |
+| `constant_u` | `float o None` | `None` |
+| `use_grid` | `bool o None` | `None` |
+| `clear` | `list o None` | `None` |
+
+### `hydraulic_stage` (edita)
+
+The water surface of a material from a stage on (or in that stage
+only): its id, or none for no water in it. The material's method must
+be water_table or piezometric.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `material` | `str` | obligatorio |
+| `stage` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `surface` | `str o None` | `None` |
+| `this_stage_only` | `bool` | `False` |
+
+### `water_grid_delete` (edita)
+
+Delete the grid of pressures of the model.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+
+### `water_grid_set` (edita)
+
+Set the grid of pressures of the model, or change it: its points
+([[x, y, value], ...]), what the values are (kind "total_head",
+"pressure_head" or "pore_pressure", kPa) and the interpolation ("tps",
+the thin plate spline, which reproduces a plane exactly; or "idw",
+inverse distance). The grid governs every material that does not switch
+it off (hydraulic_set use_grid) but those of Ru and of a constant u; a
+water table cuts it to 0 above itself. Suction is cut to 0.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `points_xyv` | `list o None` | `None` |
+| `kind` | `str o None` | `None` |
+| `interpolation` | `str o None` | `None` |
+
+### `water_settings` (edita)
+
+Change the water settings of the model: gamma_w (the unit weight of
+the water, kN/m3; 9.81 by default), default_hu (the Hu of a material
+that gives none, 0 to 1) and auto_hu (the automatic Hu for every
+material). Without arguments it changes nothing and returns them, with
+the grid.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `gamma_w` | `float o None` | `None` |
+| `default_hu` | `float o None` | `None` |
+| `auto_hu` | `bool o None` | `None` |
+
+### `water_surface_delete` (edita)
+
+Delete a water surface; refused while a material uses it.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `surface` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `water_surface_set` (edita)
+
+Add a water surface (without ``surface``) or change one: kind
+"water_table" (a free water surface: it ponds where it stands over the
+ground, and below it a material that asks for it weighs saturated) or
+"piezometric" (a pressure head measured in the ground: it neither ponds
+nor makes anything saturated), its vertices ([[x, y], ...], an open
+polyline with x growing or falling from one to the next: one level over
+each x) and its name. A water surface is out of the mesh; a material
+takes it with hydraulic_set.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `surface` | `str o None` | `None` |
+| `kind` | `str o None` | `None` |
+| `vertices` | `list o None` | `None` |
+| `name` | `str o None` | `None` |

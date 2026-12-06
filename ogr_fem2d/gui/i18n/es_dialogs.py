@@ -333,6 +333,14 @@ ES = {
     "Hoek-Brown, and leave Hoek-Brown unmarked: Properties > Define Materials.":
         "La reducción de resistencia no tiene nada que pueda reducir: marca un material plástico "
         "que no sea Hoek-Brown, y deja Hoek-Brown sin marcar: Propiedades > Definir materiales.",
+    "A water table or piezometric line is not well given: two vertices or more, with x growing "
+    "(or falling) from one to the next: Groundwater.":
+        "Un nivel freático o una línea piezométrica está mal dado: dos vértices o más, con la x "
+        "creciendo (o bajando) de uno al siguiente: Agua.",
+    "The water of a material or of the model is not well given: Groundwater.":
+        "El agua de un material o del modelo está mal dada: Agua.",
+    "The grid of pressures is not well given: Groundwater.":
+        "La rejilla de presiones está mal dada: Agua.",
     "The mesh is not well formed: Mesh > Discretize and Mesh.":
         "La malla está mal formada: Malla > Discretizar y mallar.",
     "An arc is not well given: its centre must make an arc of its segment.":
@@ -366,6 +374,11 @@ ES = {
     "the strength reduction, %s": "la reducción de resistencia, %s",
     "the strength reduction areas": "las áreas de la reducción de resistencia",
     "the strength reduction area %s": "el área de la reducción de resistencia %s",
+    "the water surface %s": "la superficie de agua %s",
+    "the water settings, %s": "los ajustes del agua, %s",
+    "the water settings": "los ajustes del agua",
+    "a water surface": "una superficie de agua",
+    "the grid of pressures": "la rejilla de presiones",
     "the field stress": "la tensión de campo",
     "the mesh": "la malla",
     # meshing in a child process

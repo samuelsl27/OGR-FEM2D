@@ -188,7 +188,10 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
 
 # ------------------------------------------------------------- materials
 _MATERIAL = {"name": str, "E": float, "nu": float, "unit_weight": float,
-             "initial_loading": str, "color": str, "law": str, "fit": str, "ssr": bool}
+             "initial_loading": str, "color": str, "law": str, "fit": str, "ssr": bool,
+             "use_sat_unit_weight": bool}
+#: the values of a material that may be cleared besides the laws' (spec 010)
+_CLEARED = ("sat_unit_weight", "k", "kz")
 #: the parameters of the plastic laws (spec 008, D15), all numbers
 _LAW_NUMBERS = tuple(sorted({n for names in md.LAW_PARAMETERS.values() for n in names} - {"fit"}))
 
@@ -208,7 +211,10 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                  disturbance: Optional[float] = None, mg: Optional[float] = None,
                  residual_mb: Optional[float] = None, residual_s: Optional[float] = None,
                  residual_a: Optional[float] = None, residual_gsi: Optional[float] = None,
-                 clear: Optional[list] = None, ssr: Optional[bool] = None) -> dict:
+                 clear: Optional[list] = None, ssr: Optional[bool] = None,
+                 sat_unit_weight: Optional[float] = None,
+                 use_sat_unit_weight: Optional[bool] = None, k: Optional[float] = None,
+                 kz: Optional[float] = None) -> dict:
     """Create a material (without ``material``) or change one: name, E and
     nu (kPa; none until given), unit weight (kN/m3), initial loading
     (field_stress, field_stress_and_body_force, body_force, none), colour;
@@ -219,13 +225,19 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     or gsi, mi, disturbance; mg; residual_mb, residual_s, residual_a or
     residual_gsi). ``clear``: parameters to set back to none. ``ssr``:
     whether the strength reduction reduces it (true by default; an elastic
-    material is never reduced; Hoek-Brown cannot be, spec 009, D9)."""
+    material is never reduced; Hoek-Brown cannot be, spec 009, D9).
+    sat_unit_weight (kN/m3) and use_sat_unit_weight: the unit weight below a
+    water table, used only if asked (spec 010, D5); k and kz: K and Kz of the
+    gravitational field with the real surface (spec 010, D6). Its water is
+    hydraulic_set's."""
     args = dict(name=name, E=E, nu=nu, unit_weight=unit_weight, initial_loading=initial_loading,
                 color=color, law=law, cohesion=cohesion, phi=phi, psi=psi, tension=tension,
                 residual_cohesion=residual_cohesion, residual_phi=residual_phi,
                 residual_tension=residual_tension, fit=fit, sigma_ci=sigma_ci, mb=mb, s=s, a=a,
                 gsi=gsi, mi=mi, disturbance=disturbance, mg=mg, residual_mb=residual_mb,
-                residual_s=residual_s, residual_a=residual_a, residual_gsi=residual_gsi, ssr=ssr)
+                residual_s=residual_s, residual_a=residual_a, residual_gsi=residual_gsi, ssr=ssr,
+                sat_unit_weight=sat_unit_weight, use_sat_unit_weight=use_sat_unit_weight,
+                k=k, kz=kz)
     given = {k: coerce_value(v, _MATERIAL.get(k, float), k) for k, v in args.items()
              if v is not None}
     if "initial_loading" in given and given["initial_loading"] not in md.INITIAL_LOADINGS:
@@ -234,10 +246,10 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
         raise unknown("law", given["law"], list(md.LAWS))
     if "fit" in given and given["fit"] not in md.DP_FITS:
         raise unknown("fit", given["fit"], list(md.DP_FITS))
+    clearable = [n for n in _LAW_NUMBERS if n not in ("psi", "mg")] + list(_CLEARED)
     for item in clear or []:
-        if item not in _LAW_NUMBERS or item in ("psi", "mg"):
-            raise unknown("parameter to clear", item,
-                          [n for n in _LAW_NUMBERS if n not in ("psi", "mg")])
+        if item not in clearable:
+            raise unknown("parameter to clear", item, clearable)
         given[item] = None
     out: dict = {}
 

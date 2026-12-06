@@ -21,7 +21,10 @@ writes them (the shortest text that reads back to the same number).
   the same model (spec 006, T29); so is an area of the strength reduction
   (spec 009, D15), named by its place. The share of processors of the
   trials (``solver.cpu_percent``, spec 009, D18) is out: it changes how
-  many trials run at once, never a number. The results of
+  many trials run at once, never a number. The water (spec 010, D3) is
+  in, its surfaces named by their place and without their names, the
+  surface of each material in each stage by the place of the surface. The
+  results of
   spec 005 will carry it (ADR-0003).
 * ``document_fingerprint``: everything in the file but ``written_by``, which
   is who wrote it, not what it holds.
@@ -69,7 +72,7 @@ def digest(value) -> str:
 
 #: what the model's fingerprint leaves out, by section
 _NAMES = {"boundaries": ("name",), "materials": ("name", "color"), "stages": (),
-          "conditions": ("name",), "loads": ("name",)}
+          "conditions": ("name",), "loads": ("name",), "water_surfaces": ("name",)}
 
 
 def _by_place(d: dict) -> dict:
@@ -77,6 +80,7 @@ def _by_place(d: dict) -> dict:
     stages = [s["id"] for s in d["stages"]]
     boundary = {b["id"]: k for k, b in enumerate(d["boundaries"])}
     material = {x["id"]: k for k, x in enumerate(d["materials"])}
+    surface = {s["id"]: k for k, s in enumerate(d["water_surfaces"])}
 
     def per_stage(value):
         return None if value is None else [value[s] for s in stages]
@@ -89,6 +93,11 @@ def _by_place(d: dict) -> dict:
         b.pop("id")
     for x in d["materials"]:
         x.pop("id")
+        surfaces = per_stage(x["water"]["water_surfaces"])
+        x["water"]["water_surfaces"] = (None if surfaces is None
+                                        else [surface.get(s, s) for s in surfaces])
+    for s in d["water_surfaces"]:
+        s.pop("id")
     for a in d["assignments"]:
         a["material"] = material.get(a["material"], a["material"])
         a["excavated"] = per_stage(a["excavated"])

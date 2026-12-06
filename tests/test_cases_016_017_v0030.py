@@ -44,6 +44,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import _cases_model as cm
+import _format
 from ogr_fem2d.engine import strength_reduction as sr
 from ogr_fem2d.engine.compiled import RUST
 from ogr_fem2d.model import ogr_file, translate
@@ -132,7 +133,9 @@ class TestTheFiles:
             for v in ("a", "b"):
                 path = cm.ssr_path(name, v)
                 written = path.read_bytes().decode("utf-8")
-                assert body(ogr_file.dumps(ogr_file.read(path))) == body(written), (name, v)
+                # written by the v0.0.30 in version 4; version 5 (spec 010, D3) adds the water
+                again = body(ogr_file.dumps(ogr_file.read(path)))
+                assert _format.lines_as_version_4(again) == body(written), (name, v)
 
 
 def _result(lo, hi, reason="found"):

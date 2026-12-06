@@ -52,6 +52,9 @@ EDITS = {
     "set_solver": "analysis_configure", "set_ssr": "ssr_configure",
     "set_ssr_area": "ssr_area_set", "delete_ssr_area": "ssr_area_delete",
     "next_ssr_area_id": "ssr_area_set",
+    "set_water_surface": "water_surface_set", "delete_water_surface": "water_surface_delete",
+    "next_water_surface_id": "water_surface_set", "set_hydraulic": "hydraulic_set",
+    "set_water": "water_settings", "set_water_grid": "water_grid_set",
     "set_analysis": "project_settings", "set_units": "project_settings",
     "set_summary": "project_settings",
     "next_id": "boundary_add", "next_material_id": "material_set", "next_stage_id": "stage_add",
@@ -59,7 +62,8 @@ EDITS = {
 STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "rename_stage": "stage_rename", "set_excavated": "region_excavate",
                "assign_material": "material_assign", "set_condition_active": "condition_stage",
-               "set_condition_factor": "condition_stage", "set_load_factor": "load_stage"}
+               "set_condition_factor": "condition_stage", "set_load_factor": "load_stage",
+               "set_water_surface": "hydraulic_stage"}
 
 
 def _refused(fn, kind, *words):

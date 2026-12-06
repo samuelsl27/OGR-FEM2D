@@ -70,6 +70,12 @@ CASES = {
     "ssr": (replace(T, ssr=md.SsrSettings(tolerance=0.0)), "ssr"),
     "ssr_area": (replace(T, ssr_areas=(md.SsrArea("a", md.SSR_SEARCH, ((0.0, 0.0), (1.0, 0.0))),)),
                  "ssr area 'a'"),
+    # spec 010, T5
+    "water_surface": (replace(T, water_surfaces=(md.WaterSurface("w", md.WATER_TABLE,
+                                                                 ((0.0, 0.0), (0.0, 1.0))),)),
+                      "water surface 'w'"),
+    "water": (replace(T, water=md.WaterSettings(gamma_w=0.0)), "water, gamma_w"),
+    "grid": (replace(T, water=md.WaterSettings(grid=md.WaterGrid())), "water grid"),
 }
 
 

@@ -8,7 +8,8 @@ JSON in UTF-8 with these sections, in this order: ``format`` ("ogr-fem2d"),
 ``format_version``, ``written_by``, ``summary``, ``units``, ``analysis``,
 ``boundaries``, ``materials``, ``stages``, ``assignments``,
 ``field_stress``, ``default_restraint``, ``conditions``, ``loads``,
-``solver``, ``ssr``, ``ssr_areas``, ``mesh_settings``, ``mesh``. Everything that depends on the stage is written
+``solver``, ``ssr``, ``ssr_areas``, ``water_surfaces``, ``water``, ``mesh_settings``,
+``mesh``. Everything that depends on the stage is written
 as an object keyed by the stage ids, so a file says which stage each value
 belongs to. Every key is always written (null when it has nothing).
 
@@ -36,7 +37,13 @@ written with their values), ``ssr_areas`` (the areas of search or
 exclusion), to every material whether it is reduced (``ssr``) and to the
 solver the share of processors its trials may use (``cpu_percent``, D18); a
 file of an earlier version is read with the SSR inactive, every material
-marked and 50 %, and is written back as version 4.
+marked and 50 %, and is written back as version 4. 5 (spec 010, D3) adds
+the water: ``water_surfaces`` (the water tables and piezometric lines),
+``water`` (gamma_w, the default Hu, the automatic Hu and the grid, always
+written with their values) and to every material its ``water`` (the method,
+the surface of each stage keyed by the stage ids, Hu, ru, the constant u,
+the grid switch, the saturated unit weight, K and Kz); a file of an earlier
+version is read without water, and is written back as version 5.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -60,7 +67,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 4
+FORMAT_VERSION = 5
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -119,7 +126,8 @@ def to_dict(m: md.Model) -> dict:
         "materials": [{"id": x.id, "name": x.name, "color": x.color, "E": x.E, "nu": x.nu,
                        "unit_weight": x.unit_weight, "initial_loading": x.initial_loading,
                        "ssr": x.ssr, "law": x.law,
-                       "parameters": {k: getattr(x, k) for k in md.LAW_PARAMETERS.get(x.law, ())}}
+                       "parameters": {k: getattr(x, k) for k in md.LAW_PARAMETERS.get(x.law, ())},
+                       "water": material_water_dict(m, x)}
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name} for s in m.stages],
         "assignments": [{"point": _pt(a.point), "material": a.material,
@@ -137,6 +145,10 @@ def to_dict(m: md.Model) -> dict:
         "ssr": ssr_dict(m.ssr),
         "ssr_areas": [{"id": a.id, "kind": a.kind, "vertices": [_pt(v) for v in a.vertices]}
                       for a in m.ssr_areas],
+        "water_surfaces": [{"id": s.id, "kind": s.kind, "name": s.name,
+                            "vertices": [_pt(v) for v in s.vertices]}
+                           for s in m.water_surfaces],
+        "water": water_dict(m.water),
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -179,6 +191,27 @@ SSR_KEYS = ("active", "stage", "mode", "initial", "step", "tolerance", "final", 
 def ssr_dict(s: md.SsrSettings) -> dict:
     """The settings of the strength reduction as the file writes them."""
     return {k: getattr(s, k) for k in SSR_KEYS}
+
+
+#: the water of a material, as the file names it (spec 010, D3)
+MATERIAL_WATER_KEYS = ("pore_pressure", "water_surfaces", "hu", "auto_hu", "ru", "constant_u",
+                       "use_grid", "sat_unit_weight", "use_sat_unit_weight", "k", "kz")
+
+
+def material_water_dict(m: md.Model, x: md.Material) -> dict:
+    """The water of a material as the file writes it: its surfaces keyed by
+    the stage ids (null for a method without a surface)."""
+    out = {k: getattr(x, k) for k in MATERIAL_WATER_KEYS}
+    out["water_surfaces"] = _stage_map(m, x.water_surfaces) if x.water_surfaces else None
+    return out
+
+
+def water_dict(w: md.WaterSettings) -> dict:
+    """The water settings of the model as the file writes them."""
+    g = w.grid
+    return {"gamma_w": w.gamma_w, "default_hu": w.default_hu, "auto_hu": w.auto_hu,
+            "grid": None if g is None else {"kind": g.kind, "interpolation": g.interpolation,
+                                            "points": [list(p) for p in g.points]}}
 
 
 def _load(m: md.Model, ld) -> dict:
@@ -307,9 +340,12 @@ class _Reader:
 
 _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis", "boundaries",
         "materials", "stages", "assignments", "field_stress", "default_restraint",
-        "conditions", "loads", "solver", "ssr", "ssr_areas", "mesh_settings", "mesh")
+        "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
+        "mesh_settings", "mesh")
+#: the keys of version 4, which had no water
+_TOP_4 = tuple(k for k in _TOP if k not in ("water_surfaces", "water"))
 #: the keys of versions 2 and 3, which had no strength reduction
-_TOP_3 = tuple(k for k in _TOP if k not in ("ssr", "ssr_areas"))
+_TOP_3 = tuple(k for k in _TOP_4 if k not in ("ssr", "ssr_areas"))
 #: the keys of version 1, which had no ``solver`` either
 _TOP_1 = tuple(k for k in _TOP_3 if k != "solver")
 _NUM = (int, float)
@@ -334,7 +370,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 4 else _TOP_3 if version >= 2 else _TOP_1)
+    top = r.obj(data, "file", _TOP if version >= 5 else _TOP_4 if version >= 4
+                else _TOP_3 if version >= 2 else _TOP_1)
     if top is None:
         raise FileFormatError(r.problems)
     model = _model(r, top)
@@ -361,7 +398,7 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
     return md.Model(
         analysis=d["analysis"], units=d["units"], summary=summary,
         boundaries=tuple(_boundaries(r, d["boundaries"])),
-        materials=tuple(_materials(r, d["materials"])),
+        materials=tuple(_materials(r, d["materials"], ids)),
         stages=tuple(stages),
         assignments=tuple(_assignments(r, d["assignments"], ids)),
         field=_field(r, d["field_stress"]),
@@ -373,7 +410,54 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
         mesh=_mesh(r, d["mesh"]),
         solver=_solver(r, d["solver"]) if "solver" in d else md.SolverSettings(),
         ssr=_ssr(r, d["ssr"]) if "ssr" in d else md.SsrSettings(),
-        ssr_areas=tuple(_ssr_areas(r, d["ssr_areas"])) if "ssr_areas" in d else ())
+        ssr_areas=tuple(_ssr_areas(r, d["ssr_areas"])) if "ssr_areas" in d else (),
+        water_surfaces=(tuple(_water_surfaces(r, d["water_surfaces"]))
+                        if "water_surfaces" in d else ()),
+        water=_water(r, d["water"]) if "water" in d else md.WaterSettings())
+
+
+def _water_surfaces(r, value):
+    out = []
+    for k, s in enumerate(r.lst(value, "water_surfaces")):
+        w = f"water_surfaces, {k}"
+        o = r.obj(s, w, ("id", "kind", "name", "vertices"))
+        if o is None:
+            continue
+        ok = (r.typed(o["id"], f"{w}, id", str) & r.typed(o["kind"], f"{w}, kind", str)
+              & r.typed(o["name"], f"{w}, name", str))
+        vertices = tuple(r.point(v, f"{w}, vertex {i}")
+                         for i, v in enumerate(r.lst(o["vertices"], f"{w}, vertices")))
+        if ok and all(v is not None for v in vertices):
+            out.append(md.WaterSurface(o["id"], o["kind"], vertices, o["name"]))
+    return out
+
+
+def _water(r, value):
+    o = r.obj(value, "water", ("gamma_w", "default_hu", "auto_hu", "grid"))
+    if o is None:
+        return md.WaterSettings()
+    ok = (r.typed(o["gamma_w"], "water, gamma_w", _NUM)
+          & r.typed(o["default_hu"], "water, default_hu", _NUM)
+          & r.typed(o["auto_hu"], "water, auto_hu", bool))
+    grid = None
+    if o["grid"] is not None:
+        g = r.obj(o["grid"], "water, grid", ("kind", "interpolation", "points"))
+        if g is None:
+            return md.WaterSettings()
+        ok &= r.typed(g["kind"], "water, grid, kind", str)
+        ok &= r.typed(g["interpolation"], "water, grid, interpolation", str)
+        points = []
+        for i, p in enumerate(r.lst(g["points"], "water, grid, points")):
+            if (isinstance(p, list) and len(p) == 3
+                    and all(isinstance(v, _NUM) and not isinstance(v, bool) for v in p)):
+                points.append((p[0], p[1], p[2]))
+            else:
+                r.add("type", f"water, grid, point {i}", f"{p!r} is not [x, y, value]")
+                ok = False
+        grid = md.WaterGrid(g["kind"], g["interpolation"], tuple(points))
+    if not ok:
+        return md.WaterSettings()
+    return md.WaterSettings(o["gamma_w"], o["default_hu"], o["auto_hu"], grid)
 
 
 def _ssr(r, value):
@@ -463,15 +547,40 @@ def _boundaries(r, value):
     return out
 
 
-def _materials(r, value):
+def _material_water(r, value, w, stages) -> dict | None:
+    """The water of a material (file version 5), as Material's fields."""
+    o = r.obj(value, f"{w}, water", MATERIAL_WATER_KEYS)
+    if o is None:
+        return None
+    w = f"{w}, water"
+    ok = r.typed(o["pore_pressure"], f"{w}, pore_pressure", str)
+    for k in ("auto_hu", "use_grid", "use_sat_unit_weight"):
+        ok &= r.typed(o[k], f"{w}, {k}", bool)
+    for k in ("ru", "constant_u"):
+        ok &= r.typed(o[k], f"{w}, {k}", _NUM)
+    for k in ("hu", "sat_unit_weight", "k", "kz"):
+        ok &= r.typed(o[k], f"{w}, {k}", _NUM, nullable=True)
+    surfaces = ()
+    if o["water_surfaces"] is not None:
+        surfaces = r.stage_map(o["water_surfaces"], f"{w}, water_surfaces", stages, str,
+                               nullable_values=True)
+        ok &= surfaces is not None
+    if not ok:
+        return None
+    return dict(o, water_surfaces=surfaces)
+
+
+def _materials(r, value, stages=()):
     out = []
     keys = ("id", "name", "color", "E", "nu", "unit_weight", "initial_loading")
     with_law = getattr(r, "version", FORMAT_VERSION) >= 3
     with_ssr = getattr(r, "version", FORMAT_VERSION) >= 4
+    with_water = getattr(r, "version", FORMAT_VERSION) >= 5
     for k, x in enumerate(r.lst(value, "materials")):
         w = f"materials, {k}"
         o = r.obj(x, w, keys + (("ssr",) if with_ssr else ())
-                  + (("law", "parameters") if with_law else ()))
+                  + (("law", "parameters") if with_law else ())
+                  + (("water",) if with_water else ()))
         if o is None:
             continue
         if (r.typed(o["id"], f"{w}, id", str) & r.typed(o["name"], f"{w}, name", str)
@@ -481,6 +590,11 @@ def _materials(r, value):
                 & r.typed(o["unit_weight"], f"{w}, unit_weight", _NUM)
                 & r.typed(o["initial_loading"], f"{w}, initial_loading", str)):
             values = {}
+            if with_water:
+                water = _material_water(r, o["water"], w, stages)
+                if water is None:
+                    continue
+                values.update(water)
             if with_ssr:
                 if not r.typed(o["ssr"], f"{w}, ssr", bool):
                     continue

@@ -69,6 +69,8 @@ _ENTRIES = [
     _spec("fem.solver.automatic", "automatic must be {{\"desired_iterations\", \"first\", "
                                   "\"largest\", \"smallest\"}}."),
     _spec("fem.ssr.stage_twice", "Give the stage or last_stage, not both."),
+    _spec("fem.water.hu_twice", "Give hu or clear it, not both."),
+    _spec("fem.water.grid_points", "The points of the grid are [[x, y, value], ...]."),
     _spec("fem.run.no_file", "Model {model} has no file: the results are written beside it."),
     _spec("fem.run.no_file.hint", "Save it first (project_save)."),
     _spec("fem.run.unsaved", "Model {model} has changes that are not in its file."),
@@ -121,6 +123,13 @@ _ENTRIES = [
     _spec("fem.step.ssr_configure", "Strength reduction"),
     _spec("fem.step.ssr_area_set", "Strength reduction area"),
     _spec("fem.step.ssr_area_delete", "Delete strength reduction area"),
+    _spec("fem.step.water_surface_set", "Water surface"),
+    _spec("fem.step.water_surface_delete", "Delete water surface"),
+    _spec("fem.step.hydraulic_set", "Water of a material"),
+    _spec("fem.step.hydraulic_stage", "Water of a material in a stage"),
+    _spec("fem.step.water_settings", "Water settings"),
+    _spec("fem.step.water_grid_set", "Grid of pressures"),
+    _spec("fem.step.water_grid_delete", "Delete grid of pressures"),
 ]
 
 #: Every message of the operations of this program, by code.

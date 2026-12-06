@@ -1,0 +1,181 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+The operations of the water of a model (spec 010, D3; T5 and T8): its water
+tables and piezometric lines, the water of each material, the water settings
+and the grid of pressures. Each one is an undo step.
+
+The names follow OGR Slip2D where they do the same (``hydraulic_set``,
+``water_grid_set``, ``water_grid_delete``); its water surfaces are
+boundaries there, and here they are apart from the boundaries, out of the
+mesh (``water_surface_set``, ``water_surface_delete``). The meaning of
+every value is the core's (``ogr_core.hydraulic.water_rules``), the same as
+in OGR Slip2D (P07). Values in m, kPa and kN/m3.
+
+Author: Samuel Sáez López (UPCT)
+"""
+from __future__ import annotations
+
+from typing import Optional
+
+from ogr_core.api import InvalidArgument, unknown
+from ogr_core.api.coerce import coerce_value, points
+
+from ...model import ogr_file, stages
+from ...model import edit as ed
+from ...model import model as md
+from ..messages import say
+from ..registry import OPERATIONS
+from ..workspace import edit
+
+#: the water of a material that ``hydraulic_set`` takes, and its types
+_HYDRAULIC = {"method": str, "surface": str, "hu": float, "auto_hu": bool, "ru": float,
+              "constant_u": float, "use_grid": bool}
+
+
+def _stage_id(m: md.Model, stage) -> str:
+    sid = coerce_value(stage, str, "stage")
+    if all(s.id != sid for s in m.stages):
+        raise unknown("stage", sid, [s.id for s in m.stages])
+    return sid
+
+
+@OPERATIONS.operation("water_surface_set", toolset="water", mutates=True)
+def water_surface_set(ws, project_id: Optional[str] = None, surface: Optional[str] = None,
+                      kind: Optional[str] = None, vertices: Optional[list] = None,
+                      name: Optional[str] = None) -> dict:
+    """Add a water surface (without ``surface``) or change one: kind
+    "water_table" (a free water surface: it ponds where it stands over the
+    ground, and below it a material that asks for it weighs saturated) or
+    "piezometric" (a pressure head measured in the ground: it neither ponds
+    nor makes anything saturated), its vertices ([[x, y], ...], an open
+    polyline with x growing or falling from one to the next: one level over
+    each x) and its name. A water surface is out of the mesh; a material
+    takes it with hydraulic_set."""
+    k = None if kind is None else coerce_value(kind, str, "kind")
+    if k is not None and k not in md.WATER_SURFACE_KINDS:
+        raise unknown("kind", k, list(md.WATER_SURFACE_KINDS))
+    vs = None if vertices is None else points(vertices, "vertices")
+    s = None if surface is None else coerce_value(surface, str, "surface")
+    n = None if name is None else coerce_value(name, str, "name")
+    out: dict = {}
+
+    def change(m):
+        new = ed.set_water_surface(m, s, k, vs, n)
+        out["surface"] = s if s is not None else new.water_surfaces[-1].id
+        return new
+
+    handle, _m = edit(ws, project_id, say("fem.step.water_surface_set"), change)
+    return {"project_id": handle.id, "surface": out["surface"]}
+
+
+@OPERATIONS.operation("water_surface_delete", toolset="water", mutates=True)
+def water_surface_delete(ws, surface: str, project_id: Optional[str] = None) -> dict:
+    """Delete a water surface; refused while a material uses it."""
+    s = coerce_value(surface, str, "surface")
+    handle, _m = edit(ws, project_id, say("fem.step.water_surface_delete"),
+                      lambda m: ed.delete_water_surface(m, s))
+    return {"project_id": handle.id, "surface": s}
+
+
+@OPERATIONS.operation("hydraulic_set", toolset="water", mutates=True)
+def hydraulic_set(ws, material: str, project_id: Optional[str] = None,
+                  method: Optional[str] = None, surface: Optional[str] = None,
+                  hu: Optional[float] = None, auto_hu: Optional[bool] = None,
+                  ru: Optional[float] = None, constant_u: Optional[float] = None,
+                  use_grid: Optional[bool] = None, clear: Optional[list] = None) -> dict:
+    """Change the water of a material: method "none", "water_table",
+    "piezometric" (u = gamma_w Hu h, h the vertical distance up to its water
+    surface, 0 above it), "ru" (u = ru times the vertical stress of the soil
+    column over the point and the ponded water) or "constant" (u =
+    constant_u, kPa); ``surface``: its water surface in every stage (the
+    surface of one stage is hydraulic_stage's); hu (0 to 1; none = the
+    model's default) or auto_hu (cos^2 of the slope of the surface, for
+    seepage parallel to it); use_grid (false: the grid of pressures does not
+    govern it). Another method puts back to their defaults the values it
+    does not read. ``clear``: ["hu"] sets Hu back to the default. The
+    saturated unit weight is material_set's."""
+    args = dict(method=method, surface=surface, hu=hu, auto_hu=auto_hu, ru=ru,
+                constant_u=constant_u, use_grid=use_grid)
+    given = {k: coerce_value(v, _HYDRAULIC[k], k) for k, v in args.items() if v is not None}
+    mat = coerce_value(material, str, "material")
+    if "method" in given and given["method"] not in md.PORE_METHODS:
+        raise unknown("method", given["method"], list(md.PORE_METHODS))
+    for item in clear or []:
+        if item != "hu":
+            raise unknown("value to clear", item, ["hu"])
+        if "hu" in given:
+            raise InvalidArgument(say("fem.water.hu_twice"))
+        given["hu"] = None
+    changes = {("pore_pressure" if k == "method" else k): v for k, v in given.items()
+               if k != "surface"}
+    handle, _m = edit(ws, project_id, say("fem.step.hydraulic_set"),
+                      lambda m: ed.set_hydraulic(m, mat, given.get("surface"), **changes))
+    return {"project_id": handle.id, "material": mat}
+
+
+@OPERATIONS.operation("hydraulic_stage", toolset="water", mutates=True)
+def hydraulic_stage(ws, material: str, stage: str, project_id: Optional[str] = None,
+                    surface: Optional[str] = None, this_stage_only: bool = False) -> dict:
+    """The water surface of a material from a stage on (or in that stage
+    only): its id, or none for no water in it. The material's method must
+    be water_table or piezometric."""
+    mat = coerce_value(material, str, "material")
+    s = None if surface is None else coerce_value(surface, str, "surface")
+    only = coerce_value(this_stage_only, bool, "this_stage_only")
+    handle, _m = edit(ws, project_id, say("fem.step.hydraulic_stage"),
+                      lambda m: stages.set_water_surface(m, mat, _stage_id(m, stage), s, only))
+    return {"project_id": handle.id, "material": mat}
+
+
+@OPERATIONS.operation("water_settings", toolset="water", mutates=True)
+def water_settings(ws, project_id: Optional[str] = None, gamma_w: Optional[float] = None,
+                   default_hu: Optional[float] = None, auto_hu: Optional[bool] = None) -> dict:
+    """Change the water settings of the model: gamma_w (the unit weight of
+    the water, kN/m3; 9.81 by default), default_hu (the Hu of a material
+    that gives none, 0 to 1) and auto_hu (the automatic Hu for every
+    material). Without arguments it changes nothing and returns them, with
+    the grid."""
+    given = {k: coerce_value(v, bool if k == "auto_hu" else float, k) for k, v in (
+        ("gamma_w", gamma_w), ("default_hu", default_hu), ("auto_hu", auto_hu)) if v is not None}
+    handle, m = edit(ws, project_id, say("fem.step.water_settings"),
+                     lambda m: ed.set_water(m, **given))
+    return {"project_id": handle.id, "settings": ogr_file.water_dict(m.water)}
+
+
+@OPERATIONS.operation("water_grid_set", toolset="water", mutates=True)
+def water_grid_set(ws, project_id: Optional[str] = None, points_xyv: Optional[list] = None,
+                   kind: Optional[str] = None, interpolation: Optional[str] = None) -> dict:
+    """Set the grid of pressures of the model, or change it: its points
+    ([[x, y, value], ...]), what the values are (kind "total_head",
+    "pressure_head" or "pore_pressure", kPa) and the interpolation ("tps",
+    the thin plate spline, which reproduces a plane exactly; or "idw",
+    inverse distance). The grid governs every material that does not switch
+    it off (hydraulic_set use_grid) but those of Ru and of a constant u; a
+    water table cuts it to 0 above itself. Suction is cut to 0."""
+    k = None if kind is None else coerce_value(kind, str, "kind")
+    if k is not None and k not in md.GRID_KINDS:
+        raise unknown("kind", k, list(md.GRID_KINDS))
+    i = None if interpolation is None else coerce_value(interpolation, str, "interpolation")
+    if i is not None and i not in md.GRID_INTERPOLATIONS:
+        raise unknown("interpolation", i, list(md.GRID_INTERPOLATIONS))
+    pts = None
+    if points_xyv is not None:
+        if not isinstance(points_xyv, list):
+            raise InvalidArgument(say("fem.water.grid_points"))
+        pts = []
+        for p in points_xyv:
+            if not (isinstance(p, (list, tuple)) and len(p) == 3):
+                raise InvalidArgument(say("fem.water.grid_points"))
+            pts.append(tuple(coerce_value(v, float, "points_xyv") for v in p))
+    handle, m = edit(ws, project_id, say("fem.step.water_grid_set"),
+                     lambda m: ed.set_water_grid(m, pts, k, i))
+    return {"project_id": handle.id, "settings": ogr_file.water_dict(m.water)}
+
+
+@OPERATIONS.operation("water_grid_delete", toolset="water", mutates=True)
+def water_grid_delete(ws, project_id: Optional[str] = None) -> dict:
+    """Delete the grid of pressures of the model."""
+    handle, _m = edit(ws, project_id, say("fem.step.water_grid_delete"),
+                      lambda m: ed.set_water_grid(m, delete=True))
+    return {"project_id": handle.id}
