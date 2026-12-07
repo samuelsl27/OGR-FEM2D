@@ -141,6 +141,9 @@ class StageOutcome:
     #: compression positive), None for the points of inactive elements; None
     #: when the stage has no water
     pore_pressures: tuple[float | None, ...] | None = None
+    #: how the stage went by the regularized path of spec 011 (D18, D22), or
+    #: None when it did not
+    regularized: solver.RegularizedRun | None = None
 
 
 def _not_yet(m: EngineModel) -> None:
@@ -452,5 +455,5 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             _reactions(result.reactions, used), plastic, tuple(sorted(axis & set(used))),
             True, result.history, result.steps, result.tolerance, result.cuts,
             tuple(stage.active), removed, tuple(result.increments),
-            tuple(states), tuple(modes), pressures)
+            tuple(states), tuple(modes), pressures, result.regularized)
         yield outcome

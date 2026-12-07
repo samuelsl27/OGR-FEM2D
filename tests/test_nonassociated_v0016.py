@@ -44,6 +44,16 @@ And the finding itself (RF-8): with the default settings of the engine, the
 21 m ring on 16 x 48 and case 002 on 16 x 64, both with psi = 0, stop before
 the end of the excavation, where psi = phi converges. If a later remedy makes
 them converge, this is the test to change, on purpose.
+
+**Changed on purpose in v0.0.37 (spec 011, G4; RF-10, D20, D23).** The
+finding stays, now said as what it is, the NORMAL path: solve_stage without
+``regularized`` still stops on both. And the remedy: with the regularized
+path of the engine's stage (on by default since G3: the viscous term and
+the relaxation with the load held, solver.py), both converge within the 2 %
+of their case, measured as the case measures it, the largest error of u_r
+on the nodes of the hole wall: case 002 against its solution with the edge
+zone (spec 001, D8), the ring against that of the finite ring. Mutations
+(G4): see tests/test_regularized_cases_v0037.py.
 """
 from __future__ import annotations
 
@@ -187,8 +197,9 @@ def _where_it_stops(problem):
 
 
 class TestTheFindingOfRF8:
-    """With the engine's defaults, psi = 0 stops on the dense meshes and
-    psi = phi does not (spec 007, RF-8, accepted as a finding)."""
+    """With the engine's defaults and WITHOUT the regularized path, psi = 0
+    stops on the dense meshes and psi = phi does not (spec 007, RF-8,
+    accepted as a finding; the normal path since spec 011)."""
 
     def test_the_ring_stops_with_no_dilatancy(self):
         assert 0.90 < _where_it_stops(RING) < 1.0
@@ -198,3 +209,34 @@ class TestTheFindingOfRF8:
 
     def test_the_ring_converges_with_associated_flow(self):
         assert _excavate(RING, closed.PHI).cuts == 0
+
+
+def _worst_wall_error(problem, mesh, u):
+    wall = [n for n, (x, y) in enumerate(mesh.nodes) if abs(math.hypot(x, y) - _hole.A) < 1e-9]
+    w = np.array([-(u[2 * n] * x + u[2 * n + 1] * y) / math.hypot(x, y)
+                  for n in wall for x, y in [mesh.nodes[n]]])
+    exact = (closed.salencon_edge_finite(problem[0], 0.0) if problem[0] < 50.0
+             else closed.salencon_edge_infinite(0.0))["u_a"]
+    return float(np.abs(w / exact - 1.0).max())
+
+
+class TestRF8WithTheRegularizedPath:
+    """Spec 011, RF-10: both meshes of the finding converge by the
+    regularized path of the engine's stage, within the 2 % of their case."""
+
+    def _by_the_path(self, problem):
+        material = mc.MohrCoulomb(closed.E, closed.NU, closed.COH, closed.PHI, 0.0)
+        mesh, model = _hole.model(*problem, material)
+        r = solver.solve_stage(model, [_hole.FIELD] * (3 * len(mesh.elements)),
+                               [0.0] * (2 * len(mesh.nodes)), DEFAULT.steps, DEFAULT.tolerance,
+                               DEFAULT.max_iterations, DEFAULT.max_cuts, RUST,
+                               line_search=DEFAULT.line_search, regularized=DEFAULT.regularized)
+        assert r.regularized is not None and r.regularized.normal_reached < 1.0
+        assert r.regularized.closing_residual <= DEFAULT.tolerance
+        return _worst_wall_error(problem, mesh, r.displacement)
+
+    def test_the_ring(self):
+        assert self._by_the_path(RING) < 0.02
+
+    def test_case_002(self):
+        assert self._by_the_path(CASE_002) < 0.02

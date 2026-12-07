@@ -1,0 +1,10 @@
+013-prandtl-zapata-tresca-malla-general, h = 0.125 m: 11488 T6; the program's settings (1e-7, 50 iterations, line search) and 4 cuts
+    0.25 delta  P/P_lim = 0.247314  (90 s, 0 cuts)
+    0.50 delta  P/P_lim = 0.482295  (195 s, 0 cuts)
+    0.75 delta  P/P_lim = 0.643334  (299 s, 0 cuts)
+    1.00 delta  P/P_lim = 0.721028  (408 s, 0 cuts)
+    1.50 delta  P/P_lim = 0.819780  (517 s, 0 cuts)
+    2.00 delta  P/P_lim = 0.885095  (622 s, 0 cuts)
+    3.00 delta  P/P_lim = 0.968103  (749 s, 0 cuts)
+    4.00 delta  P/P_lim = 1.004453  (920 s, 0 cuts)
+  DOES NOT CONVERGE at 6 delta: reaches 0.2000 of the stage (LineSearchError; 1009 s)

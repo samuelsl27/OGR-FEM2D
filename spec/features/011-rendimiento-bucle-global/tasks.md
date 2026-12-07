@@ -184,7 +184,7 @@
   *Hecho (2026-12-07)*: κ = 1.25, 1000 relajaciones (el tope de Griffiths y Lane 1999), ε_r fuera
   (no movía el número). C4 sustituida por C4' (el 008 es Tresca, η̄ = 0). Decidido con la
   documentación por encargo de la propietaria. El camino, encendido por defecto.
-- [ ] G4. **Los casos y las identidades** (D20):
+- [x] G4. **Los casos y las identidades** (D20):
   - RF-10: el 002 de 16 × 64 y el anillo de 21 m de 16 × 48, con ψ = 0 y el 2 % de cada uno, como
     tests y en el banco, sin tocar el `esperado.json` del 002;
   - RF-11: la variante (b) del 008 a 1.05 (2 + π) c con el camino forzado, y la presión del 017
@@ -195,10 +195,25 @@
   - `test_nonassociated_v0016`, cambiado a propósito: el hallazgo sigue «sin el camino», y con el
     camino las dos mallas convergen en tolerancia;
   - cada ajuste nuevo, con su test que mueve el número (regla 7).
-- [ ] G5. **El diagnóstico de la meseta** (D26), sin código: los casos 009 (h0 = 0.125), 013 (0.25
+
+  *Hecho (2026-12-07)*:
+  - RF-10 en `test_nonassociated_v0016`, cambiado a propósito (el anillo y el 002 finos, en el 2 %);
+  - RF-11 (C4' y el 017 con ψ = 0 por encima del asociado: no convergen, con la sobretensión
+    constante) y el agua (el 023 con ψ = 0, en equilibrio en totales) en
+    `test_regularized_cases_v0037`;
+  - Drucker-Prager elíptico con el κ por defecto (lo que faltaba de la G3);
+  - RF-12: el banco, 13 de 13, con los números de siempre;
+  - mutaciones, 6 de 6.
+
+  RF-10 va en la suite y no en el banco, porque no es un caso.
+- [x] G5. **El diagnóstico de la meseta** (D26), sin código: los casos 009 (h0 = 0.125), 013 (0.25
   y 0.125) y 014 (0.125), con los ajustes del programa y con 8 particiones. Lo medido, en el
   changelog; si llegan, cualquier cambio de un caso lo decide la propietaria; si no, queda como
   hallazgo en `convergencia.md`.
+
+  *Hecho (2026-12-07)*: con los ajustes del programa llegan el 014 con 0.125 m y el 013 con 0.25 m
+  (este con 8 particiones), y el 009 con 0.125 m hasta 48 δe; el 013 con 0.125 m sigue sin llegar.
+  Hallazgo en `convergencia.md`; el caso 013 no se toca (opción anotada para la propietaria).
 
   Cierre de la parte: el changelog v0.0.37.
 

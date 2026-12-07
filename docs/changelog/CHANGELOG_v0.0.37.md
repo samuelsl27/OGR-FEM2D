@@ -224,3 +224,111 @@ Mutaciones, 4 de 4 cazadas: la fase sin el camino por defecto; κ = 2 por defect
 por defecto; κ sin usar.
 
 `docs/motor/convergencia.md`: el camino, sus valores con su origen, y el RF-8, que ya converge.
+
+## G4: los casos y las identidades (2026-12-07)
+
+**RF-10**, en `tests/test_nonassociated_v0016.py`, **cambiado a propósito** (D23). El hallazgo de la
+007 se queda, dicho como lo que es: el camino normal, `solve_stage` sin `regularized`, sigue
+parándose en las dos mallas. Y se añade el remedio: con el camino de la fase del motor (encendido
+por defecto), las dos convergen dentro del 2 % de su caso, con la medida del caso (el mayor error de
+u_r en un nudo de la pared):
+- el anillo de 21 m en 16 × 48;
+- el 002 de 16 × 64.
+
+Van como tests de la suite, de 4 y 7 s. No van en el banco, que es para casos de validación: RF-10
+no es un caso (D20: sin tocar el `esperado.json` del 002).
+
+**RF-11 y el agua**, en `tests/test_regularized_cases_v0037.py` (nuevo, 3 tests):
+- **C4'**: la zapata flexible de la variante (b) del 008, con el material del 009 y ψ = 0, a 1.10
+  N_c c. No converge, y la relajación se queda con la sobretensión constante: es un colapso, no una
+  relajación lenta. El test usa 100 relajaciones, porque el estudio vio la sobretensión constante
+  desde las primeras.
+- **El modelo del 017 con ψ = 0**: la prueba del SSR a 1.20 converge; la de 1.24, por encima del F
+  asociado de la malla, no, y su sobretensión queda constante (Radenkovic; Yu 2006, §4.5.5).
+- **Con agua**: el modelo del caso 023 (Arai y Tagyo, ej. 3, con su nivel freático) y ψ = 0.
+  - Las pruebas del SSR a F = 0.9, 1.0 y 1.05 se paran por el camino normal (en 0.78, 0.77 y 0.73)
+    y convergen por el regularizado, con 17 relajaciones.
+  - El test, con F = 1.0, comprueba que el estado está en equilibrio en **totales**: f_int(σ′) = f_ext
+    + f_int(p m) en los grados libres, con las fuerzas del propio análisis (`stage_load`, que lleva
+    la del agua).
+  - También que es admisible en **efectivas** y que lleva las presiones de la fase.
+  - Es la comprobación de que el camino no rompe nada con agua: solo cambia el retorno de σ′, y la
+    presión es carga fija de la fase.
+
+**`StageOutcome.regularized`**: el análisis pasa con cada fase el `RegularizedRun` del solver, para
+el resultado de la parte H.
+
+**Lo que faltaba de la G3, encontrado al repasar: Drucker-Prager.** D17 pedía comprobar con el tensor
+acústico que, para Drucker-Prager, la fórmula de Mohr-Coulomb con los c, φ y ψ a los que se ajusta
+el cono también lo hace elíptico. El estudio solo usó Mohr-Coulomb. Medido aquí (Sabet y de Borst
+2019, ec. 10), en puntos del cono a siete ángulos de Lode con p = −10 MPa:
+
+| Ajuste | φ = 20°, ψ = 0 | φ = 30°, ψ = 0 | φ = 40°, ψ = 0 | φ = 30°, ψ = 10° |
+|---|---|---|---|---|
+| Deformación plana | 0.15 | 0.15 | 0.14 | 0 |
+| Cono exterior | 0.27 | 0.31 | 0.42 | 0 |
+| Cono interior | 0.17 | 0.16 | 0.15 | 0 |
+
+Cada valor es el κ que necesita la tangente viscosa para no tener ninguna dirección con det Q < 0,
+en el peor ángulo de Lode. **Con el κ = 1.25 por defecto sobra en todos.** Con ψ = 10° el cono ya
+es elíptico sin viscosidad en esos puntos. Es un muestreo, no una demostración.
+
+El test (`TestDruckerPragerWithTheDefault` en `test_regularized_path_v0037.py`): con los tres
+ajustes, φ = 30° y ψ = 0, la tangente sin viscosidad tiene una dirección con det Q < 0, y la del
+valor por defecto ninguna. Mutaciones, 2 de 2 cazadas: la tangente de DP sin el término; η̄ a la
+décima parte.
+
+**RF-12, el banco entero** con el camino encendido por defecto: **13 de 13 casos cumplen** (4
+procesos, 2335 s). Todos dan lo mismo, en todas las cifras que imprime el banco, que lo anotado
+antes:
+
+| Casos | Lo que dan | Anotado en |
+|---|---|---|
+| Zapatas 009 (MC y DP), 010, 013, 014 y 015 | P_lim con +1.471 / +1.470 %, +2.074 %, +1.884 %, +1.182 % y +1.287 % | v0.0.18, v0.0.19, v0.0.25 |
+| SSR 016 y 017 | [1.00586, 1.00781] y [0.804688, 0.806641]; [1.22656, 1.22852] y [1.11719, 1.11914] | v0.0.30 |
+| SSR 018 a 021 | [1.45117, 1.45312], [1.39062, 1.39258], [0.986328, 0.988281] y [1.40625, 1.4082] | v0.0.30 |
+| SSR 022 y 023 | [1.59375, 1.5957] (las dos variantes) y [1.11914, 1.12109] | v0.0.34 |
+
+Es lo que tiene que pasar, y por construcción: todos sus materiales son asociados o Tresca, η̄ = 0,
+y el camino no entra en ninguna fase ni en ninguna prueba, tampoco en las que no convergen. La suite,
+con sus casos 001 a 008, 011 y 012, en la misma condición.
+
+**Mutaciones de la G4**, 4 de 4 cazadas: la fase del motor sin el camino; su resultado sin
+proyectar; el cierre sin su residuo; el resultado del análisis sin el `RegularizedRun`.
+
+## G5: el diagnóstico de la meseta con flujo asociado (2026-12-07; D26, sin código)
+
+`spec/features/011-rendimiento-bucle-global/comprobaciones/diagnostico_meseta.py` y sus salidas,
+`meseta_*.txt`. Las zapatas en faja con mallas finas no llegaban a su última fase. Los estudios de
+malla de la 008 (v0.0.18 y v0.0.25) usaban sus propios ajustes: 1e-10, 25 iteraciones y 8
+particiones. Aquí van con los del programa: 1e-7, 20 escalones, 50 iteraciones, búsqueda lineal y 4
+particiones; y con 8 las que no llegan.
+
+| Caso y malla | Con los ajustes de los estudios | Programa, 4 particiones | Programa, 8 particiones |
+|---|---|---|---|
+| 009 (c–φ, rígida), h0 = 0.125 m, 7696 T6 | no converge en 12 δe | llega a 48 δe, con P = 1.00697 N_c c (+0.697 %) y la meseta plana (0.002 % de 32 a 48 δe); falla en 64 δe | lo mismo; falla en 64 δe, a 0.65 de la fase |
+| 013 (Tresca), h = 0.25 m, 2940 T6 | no converge en 24 δ | falla en 24 δ, a 0.70 de la fase | **llega**: P_lim **+1.096 %**, meseta 0.0006 % |
+| 013, h = 0.125 m, 11488 T6 | no converge en 6 δ | falla en 6 δ, a 0.20 | falla en 6 δ, a 0.40 |
+| 014 (c–φ), h = 0.125 m, 11488 T6 | no converge en 6 δ | **llega**: P_lim **+0.425 %**, meseta 0.0001 % | — |
+
+Todas las que fallan lo hacen por `LineSearchError` («the bound of the step length reached
+twice»), con la curva ya en su meseta.
+
+**Lo que se concluye:**
+- **Buena parte del hallazgo era de ajustes, no del solver.** Con los del programa:
+  - la zapata c–φ fina del 014 llega al final;
+  - la del 009 llega hasta la penúltima fase con la meseta ya hecha.
+
+  Es lo que la v0.0.16 había visto en el 008: con 50 iteraciones, su malla de 0.125 m llegaba.
+- **Lo que queda es de Tresca en la malla más fina** (013 con 0.125 m), y de la última fase del
+  009, muy por encima del colapso (64 δe). Es asociado (det Q ≥ 0): RF-12 deja fuera el camino
+  regularizado, y no hay remedio con fuente. La rigidez añadida de Clausen (2007, cap. 8) «requires
+  further work». **Queda como hallazgo** en `docs/motor/convergencia.md`, para una spec propia si
+  aparece una fuente.
+- **Para el caso 013** (cambiar la malla de un caso es cambiar el caso, regla 9: lo decide la
+  propietaria). Su malla de 0.5 m cumple con poco margen: +1.884 % frente al 2 %. La de 0.25 m
+  llega, con +1.096 %, pero con los ajustes del programa y 8 particiones; el caso usa 1e-10 y 25
+  iteraciones. **No se toca el caso**: se anota como opción.
+
+Ninguno de estos casos toma el camino regularizado (son asociados), y los números con 4 particiones
+de las fases que sí convergen son los mismos que con 8.

@@ -163,6 +163,14 @@ el peor nudo.
   por el camino normal: se paran entre 0.86 y 0.96 de la excavación (RF-8). Desde la v0.0.37
   convergen por el camino regularizado (arriba).
 
+- **La meseta de colapso con flujo asociado** (spec 011, G5): las zapatas en faja con mallas finas
+  agotan las iteraciones o las particiones en la meseta, por `LineSearchError`.
+  - Con los ajustes del programa, la c–φ del 014 con 0.125 m llega al final (+0.425 %), y la del
+    009 llega hasta 48 δe.
+  - La de Tresca del 013 llega con 0.25 m y 8 particiones (+1.096 %), y no con 0.125 m.
+  - El camino regularizado no es para el flujo asociado (RF-12), y no hay remedio con fuente:
+    hallazgo.
+
 ## Por qué: el flujo no asociado
 
 **Con ψ < φ y sin endurecimiento, el problema está mal planteado.** No es un defecto del motor ni

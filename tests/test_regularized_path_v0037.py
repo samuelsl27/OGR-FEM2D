@@ -262,3 +262,47 @@ class TestTheDefaults:
             raise AssertionError("converged with fewer relaxations than it needs")
         assert _excavate(mesh, model, solver.Regularized(
             1.25, r.regularized.relaxations)).regularized.relaxations == r.regularized.relaxations
+
+
+def _acoustic_min(d) -> float:
+    out = []
+    for t in np.linspace(0.0, math.pi, 721):
+        nx, ny = math.cos(t), math.sin(t)
+        n = np.array([[nx, 0.0], [0.0, ny], [ny, nx]])
+        out.append(float(np.linalg.det(n.T @ np.array(d) @ n)))
+    return min(out)
+
+
+class TestDruckerPragerWithTheDefault:
+    """D17: for Drucker-Prager eta_bar is the formula of Mohr-Coulomb with
+    the c, phi, psi the cone is matched to, an approximation that the study
+    checks with the acoustic tensor (Sabet and de Borst 2019, Eq. 10: det Q
+    = 0 is the loss of ellipticity): at points on the cone at seven Lode
+    angles, with the three matches, phi = 30 and psi = 0, the inviscid
+    tangent has a direction with det Q < 0 and the viscous one of the
+    default (kappa = 1.25) none. Measured (changelog v0.0.37, G4): the
+    kappa each needs is 0.14 to 0.42."""
+
+    def test_elliptic_with_the_default(self):
+        g = closed.E / (2.0 * (1.0 + closed.NU))
+        scale = g * (closed.E * closed.NU / ((1 + closed.NU) * (1 - 2 * closed.NU)) + 2 * g)
+        for fit in dp.FITS:
+            inviscid = dp.DruckerPrager(closed.E, closed.NU, closed.COH, closed.PHI, 0.0, fit)
+            eta = solver.Regularized().viscosity(inviscid)
+            viscous = dp.DruckerPrager(closed.E, closed.NU, closed.COH, closed.PHI, 0.0, fit,
+                                       viscosity=eta)
+            lowest_inviscid = 0.0
+            for lode in np.linspace(0.0, math.pi, 7):
+                dirs = np.array([math.cos(lode), math.cos(lode - 2 * math.pi / 3),
+                                 math.cos(lode + 2 * math.pi / 3)])
+                dev = dirs - dirs.mean()
+                p = -10.0
+                r = (inviscid.xi * closed.COH - inviscid.eta * p) / math.sqrt(0.5 * (dev ** 2).sum())
+                s = dev * r + p
+                start, inc = (s[0], s[1], s[2], 0.0), (1e-7 * dirs[0], 1e-7 * dirs[1], 0.0)
+                _s, region, d0 = dp.update(inviscid, start, inc)
+                _s, region_v, dv = dp.update(viscous, start, inc)
+                assert region == region_v == "cone"
+                lowest_inviscid = min(lowest_inviscid, _acoustic_min(d0) / scale)
+                assert _acoustic_min(dv) / scale >= -1e-12, (fit, lode)
+            assert lowest_inviscid < -1e-4, fit
