@@ -48,8 +48,8 @@ def section(e=E, nu=NU, t=T):
 def straight(x, forces, w=W):
     """(N, V, M) at x of a beam along +x from 0, with the point forces
     ``forces`` [(x_i, fx, fy)] (reactions) and the uniform load w down on
-    [0, x]; a point force exactly at x counts as before it only if x_i < x
-    (the value just after a support is the one at its right)."""
+    [0, x]; a force at x counts as before it (give the reactions of the
+    left end only: the values are those of the beam, inside it)."""
     before = [f for f in forces if f[0] <= x]
     fx = sum(f[1] for f in before)
     fy = sum(f[2] for f in before) - w * x
@@ -61,9 +61,10 @@ def straight(x, forces, w=W):
 
 
 def beam1(x):
-    """Simply supported: pin at 0, roller at L."""
+    """Simply supported: pin at 0, roller at L (its reaction acts at L
+    only: the values at x = L are those of the beam, just before it)."""
     r = W * L / 2
-    return straight(x, [(0.0, 0.0, r), (L, 0.0, r)])
+    return straight(x, [(0.0, 0.0, r)])
 
 
 def beam2(x):

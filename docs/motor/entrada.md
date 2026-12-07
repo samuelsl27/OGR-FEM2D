@@ -30,6 +30,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `materials` | `Material(law, unit_weight)`: la ley (`Elastic`, `MohrCoulomb`, `DruckerPrager` o `HoekBrown`, con el contrato de `docs/motor/leyes.md`) y el peso específico (0 = sin peso propio) |
 | `element_material` | índice del material de cada elemento |
 | `stages` | la secuencia de fases (al menos una) |
+| `sections`, `beams` | los revestimientos (spec 013, `vigas.md`): las secciones (`Section`: componentes `Component` con E, ν, espesor o A e I, resistencias y peso; la formulación, `euler_bernoulli` o `timoshenko`; las capas) y las vigas (`Beam`: sus nudos, dos o, en Timoshenko, tres; el índice del giro de cada nudo; su sección). Los giros son 0, 1, …; dos vigas con el mismo índice comparten el giro. Un modelo puede tener vigas y ningún triángulo |
 | `initial_stresses` | un tensor por punto de integración, elemento a elemento y en el orden de la regla del elemento; `None` es cero. Con agua son **efectivas**, como todas las tensiones del motor, que no les suma nada: el campo total del usuario lo convierte el preproceso (spec 010, `agua.md`). Los campos constante y gravitatorio se calculan fuera del motor, con `initial_stress.constant_field` y `initial_stress.gravitational_field`, que reciben compresión positiva (spec 002, D3 y su enmienda) |
 
 **Puntos de integración por elemento** (spec 002, D1; Zienkiewicz y Taylor 2000, tabla 9.2):
@@ -54,6 +55,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `pore_pressures` | el agua de la fase (spec 010, D1): una presión intersticial p por punto de integración, en el orden de `initial_stresses`, **positiva en compresión**; `None`, sin agua. Las leyes trabajan en tensiones efectivas, σ = σ′ − p m (`agua.md`). Los valores de los puntos de elementos inactivos no se usan |
 | `unit_weights` | un peso específico por punto de integración en esta fase, en lugar del de los materiales (spec 010, D5: el saturado bajo un nivel freático); `None`, el de cada material |
 | `element_material` | el material de cada elemento en esta fase (spec 012, D3), índices de `materials`; `None`, el de `EngineModel.element_material`. Un elemento activo que cambia de material conserva su tensión, sus variables internas vuelven a cero y sus puntos se devuelven a la superficie nueva (`fases.md`) |
+| `beams_active`, `rotation_restraints`, `beam_loads` | las vigas instaladas en la fase (`None`: todas; spec 013, D9), los giros impedidos (índices) y las cargas repartidas sobre una viga (`BeamLoad`: (q_x, q_y) por unidad de longitud, **totales**, lineales del primer nudo al último, en ejes globales; D10). El peso de las vigas instaladas lo pone el motor (D8) |
 | `held` | la fracción de la **fuerza de excavación** de cada elemento que sigue retenida al final de la fase, en totales, de 0 a 1 (spec 012, D1); `None`, ninguna: la fuerza se libera entera al quitar el elemento (`fases.md`) |
 
 ## Reglas de validación
@@ -94,6 +96,13 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `pore_pressures` | un número de presiones distinto del de puntos de integración, o una que no es finita | — |
 | `unit_weights` | un número de pesos distinto del de puntos de integración, o uno que no es finito o es negativo | — |
 | `stage_material` | un número de índices de material distinto del de elementos, o uno que no existe | — |
+| `section` | una sección sin componentes, con una formulación desconocida, capas < 1, E ≤ 0, ν fuera de (−1, 0.5), espesor y A/I a la vez o ninguno, valores ≤ 0, una sola de las dos resistencias, un componente plástico sin espesor o un peso negativo | spec 013, D5, D6 |
+| `beam` | una viga con una sección o un nudo que no existe, nudos repetidos, un número de nudos que su formulación no admite (dos; tres en Timoshenko), sin longitud o con el nudo intermedio fuera de la mitad central | D1; Z&T §9.2 |
+| `rotation` | una viga sin un índice de giro por nudo, o índices de giro sin viga (los giros son 0, 1, …) | D3 |
+| `beam_axisymmetric` | vigas en axisimetría | la lámina de revolución queda fuera (D12) |
+| `beams_active` | un número de indicadores distinto del de vigas | — |
+| `rotation_restraint` | un giro impedido que no existe | — |
+| `beam_load` | una carga sobre una viga que no existe o que no está instalada en la fase | se perdería |
 | `held` | un número de fracciones distinto del de elementos; una no finita o fuera de [0, 1]; una positiva en un elemento activo; una que sube de una fase a la siguiente mientras el elemento sigue fuera; un elemento que vuelve con fuerza retenida en la fase anterior | — |
 
 ## Lo que hace el motor con ella
@@ -119,6 +128,12 @@ después de ellas; `run` es su lista. Además:
   en una fase (relleno o vuelta) empieza sin tensión, y un nudo que entra, con desplazamiento
   cero (spec 012, D2; hasta la spec 012 se rechazaba); la fracción retenida de la fuerza de
   excavación y el material de cada fase, en `fases.md`;
+- las **vigas** (spec 013, `vigas.md`): los grados de la fase son 2 por nudo y uno por giro de sus
+  vigas instaladas; una viga que entra lo hace sin esfuerzos y sus giros desde cero; una que sale
+  deja su fuerza como carga. Cada fase da los giros (`rotations`), las vigas instaladas, el estado de
+  sus puntos, sus esfuerzos (`beam_forces`: N, V y M en los extremos y en los puntos, si
+  plastificaron y el reparto por componente) y el momento de los giros impedidos
+  (`rotation_reactions`);
 - las restricciones se comprueban **pieza a pieza**: cada grupo de elementos activos unidos por
   sus nudos tiene que estar sujeto por sus propios grados (spec 012, D7); el error lleva los
   elementos de la pieza suelta.

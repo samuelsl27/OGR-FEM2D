@@ -36,6 +36,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from .reference import beam as _beam
+from .reference.beam import Component, Section
 from .reference.drucker_prager import FITS, DruckerPrager
 from .reference.elastic import Elastic
 from .reference.hoek_brown import HoekBrown
@@ -124,6 +126,29 @@ class EdgeLoad:
 
 
 @dataclass(frozen=True)
+class Beam:
+    """A beam (spec 013, D3): its nodes, two, or three for a Timoshenko
+    beam on a side of a six-node triangle (first, middle, last); the index
+    of the rotation of every node (the rotations of the model are 0, 1, ...,
+    shared by the beams that give the same index: a rigid joint); and its
+    section, an index into ``EngineModel.sections``."""
+    nodes: tuple[int, ...]
+    rotations: tuple[int, ...]
+    section: int
+
+
+@dataclass(frozen=True)
+class BeamLoad:
+    """A TOTAL load per unit length along a beam (spec 013, D10), in the
+    global frame, linear from ``start`` at its first node to ``end`` at its
+    last (the engine turns it into consistent nodal forces, with moments in
+    an Euler-Bernoulli beam)."""
+    beam: int
+    start: tuple[float, float]
+    end: tuple[float, float]
+
+
+@dataclass(frozen=True)
 class Stage:
     """One stage: which elements exist, how the boundary is held, what acts
     on the model at its end (totals), and the settings of its solution,
@@ -184,6 +209,12 @@ class Stage:
     #: force all released when the element is taken out)
     element_material: tuple[int, ...] | None = None
     held: tuple[float, ...] | None = None
+    #: the beams of the stage (spec 013, D9): whether each is installed
+    #: (None: all of them); the rotations held at nought; the loads on the
+    #: beams, totals (their self weight is the engine's, D8)
+    beams_active: tuple[bool, ...] | None = None
+    rotation_restraints: tuple[int, ...] = ()
+    beam_loads: tuple[BeamLoad, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -198,10 +229,20 @@ class EngineModel:
     #: one per integration point, element by element in the order of the
     #: element's rule; None is zero everywhere
     initial_stresses: tuple[Stress, ...] | None = None
+    #: the liners (spec 013): the sections of the beams and the beams; a
+    #: model may have beams and no triangles (case 026)
+    sections: tuple[Section, ...] = ()
+    beams: tuple[Beam, ...] = ()
 
     @property
     def nodes_per_element(self) -> int:
         return len(self.elements[0]) if self.elements else 0
+
+    @property
+    def n_rotations(self) -> int:
+        """How many rotations the beams have (their indices are 0 to this
+        less one)."""
+        return 1 + max((r for b in self.beams for r in b.rotations), default=-1)
 
     @property
     def n_points(self) -> int:
@@ -220,6 +261,8 @@ RULES = (
     "component", "load_on_axis", "imposed_on_axis", "element",
     "inactive_element", "side", "finite", "stage_settings",
     "pore_pressures", "unit_weights", "stage_material", "held",
+    "section", "beam", "rotation", "beam_axisymmetric", "beams_active",
+    "rotation_restraint", "beam_load",
 )
 
 
@@ -267,7 +310,7 @@ def _model_problems(m: EngineModel) -> list[Problem]:
                 "the model lies on x >= 0")
 
     kinds = {len(e) for e in m.elements}
-    if not m.elements:
+    if not m.elements and not m.beams:
         add("element_kind", "model", "no elements")
     elif not kinds <= {3, 6} or len(kinds) > 1:
         add("element_kind", "model",
@@ -293,9 +336,12 @@ def _model_problems(m: EngineModel) -> list[Problem]:
             add("degenerate_element", f"element {e}",
                 f"corner area {area:.3e}: zero, or the corners are not "
                 "anticlockwise (Zienkiewicz and Taylor 2000, §4.2.1)")
+    for b in m.beams:
+        used.update(n for n in b.nodes if isinstance(n, int))
     for n in range(n_nodes):
-        if n not in used and m.elements:
+        if n not in used and (m.elements or m.beams):
             add("unused_node", f"node {n}", "belongs to no element: it would have no stiffness")
+    out.extend(_beam_problems(m))
 
     if len(m.element_material) != len(m.elements):
         add("element_material", "model",
@@ -357,6 +403,99 @@ def _model_problems(m: EngineModel) -> list[Problem]:
     return out
 
 
+def _beam_problems(m: EngineModel) -> list[Problem]:
+    """The sections and the beams (spec 013): valid sections; a beam with
+    existing, distinct nodes, as many as its formulation takes (two, or
+    three for Timoshenko), not of nought length and with its middle node
+    inside; a rotation index per node; the rotations 0, 1, ... all used;
+    no beams in axisymmetry (D12)."""
+    out: list[Problem] = []
+    add = lambda rule, where, message: out.append(Problem(rule, where, message))
+    for k, s in enumerate(m.sections):
+        if not isinstance(s, Section):
+            add("section", f"section {k}", f"not a section: {type(s).__name__}")
+            continue
+        for why in _beam.section_problems(s):
+            add("section", f"section {k}", why)
+    if m.beams and m.analysis == AXISYMMETRIC:
+        add("beam_axisymmetric", "model",
+            "beams in axisymmetry are a shell of revolution, with a hoop force: out of spec 013 "
+            "(D12)")
+    seen = set()
+    for j, b in enumerate(m.beams):
+        where = f"beam {j}"
+        if not (isinstance(b.section, int) and 0 <= b.section < len(m.sections)):
+            add("beam", where, f"section {b.section!r} does not exist")
+            continue
+        section = m.sections[b.section]
+        if not all(isinstance(n, int) and 0 <= n < len(m.nodes) for n in b.nodes):
+            add("beam", where, f"nodes {b.nodes!r} do not all exist")
+            continue
+        if len(set(b.nodes)) != len(b.nodes):
+            add("beam", where, f"repeats a node: {b.nodes}")
+            continue
+        if not _beam.nodes_for(section.formulation, len(b.nodes)):
+            add("beam", where, f"{len(b.nodes)} nodes: a {section.formulation} beam has "
+                               + ("two" if section.formulation == _beam.EULER_BERNOULLI
+                                  else "two or three (spec 013, D1)"))
+            continue
+        if len(b.rotations) != len(b.nodes) or not all(
+                isinstance(r, int) and not isinstance(r, bool) and r >= 0 for r in b.rotations):
+            add("rotation", where, "one rotation index from 0 per node")
+            continue
+        seen.update(b.rotations)
+        xy = [m.nodes[n] for n in b.nodes]
+        if not all(len(c) == 2 and _finite(*c) for c in xy):
+            continue
+        ends = math.dist(xy[0], xy[-1])
+        if ends <= SLIVER ** 0.5 * max(1.0, max(abs(v) for c in xy for v in c)):
+            add("beam", where, "its ends are at the same place: a beam of no length")
+        elif len(xy) == 3:
+            # the middle node in the middle half of the chord (Zienkiewicz and
+            # Taylor 2000, §9.2: no change of sign of the jacobian)
+            ex, ey = (xy[2][0] - xy[0][0]) / ends, (xy[2][1] - xy[0][1]) / ends
+            along = ((xy[1][0] - xy[0][0]) * ex + (xy[1][1] - xy[0][1]) * ey) / ends
+            if not 0.25 < along < 0.75:
+                add("beam", where, "the middle node is not in the middle half of the beam")
+    n_rot = m.n_rotations
+    missing = sorted(set(range(n_rot)) - seen)
+    if missing and not any(p.rule == "rotation" for p in out):
+        add("rotation", "model", f"rotations {missing[:8]} belong to no beam: the rotations are "
+                                 "0, 1, ... every one of some beam")
+    return out
+
+
+def _beam_stage_problems(m: EngineModel, i: int, s: Stage, add) -> set[int]:
+    """The beams of a stage; the nodes of its active beams."""
+    alive: set[int] = set()
+    nb = len(m.beams)
+    if s.beams_active is not None and len(s.beams_active) != nb:
+        add("beams_active", "beams", f"{len(s.beams_active)} flags for {nb} beams")
+        return alive
+    active = [True] * nb if s.beams_active is None else [bool(a) for a in s.beams_active]
+    for j, b in enumerate(m.beams):
+        if active[j]:
+            alive.update(n for n in b.nodes if isinstance(n, int))
+    n_rot = m.n_rotations
+    for r in s.rotation_restraints:
+        if not (isinstance(r, int) and 0 <= r < n_rot):
+            add("rotation_restraint", f"rotation {r!r}", "the rotation does not exist")
+    for q in s.beam_loads:
+        if not (isinstance(q.beam, int) and 0 <= q.beam < nb):
+            add("beam_load", f"load on beam {q.beam!r}", "the beam does not exist")
+            continue
+        if not active[q.beam]:
+            add("beam_load", f"load on beam {q.beam}", "the beam is not installed in this stage")
+        if not (len(q.start) == 2 and len(q.end) == 2 and _finite(*q.start, *q.end)):
+            add("finite", f"load on beam {q.beam}", "load not two finite numbers")
+    return alive
+
+
+def beams_active(s: Stage, n: int) -> tuple[bool, ...]:
+    """Whether each of the ``n`` beams is installed in stage ``s``."""
+    return (True,) * n if s.beams_active is None else tuple(bool(a) for a in s.beams_active)
+
+
 def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
     out: list[Problem] = []
     add = lambda rule, where, message: out.append(Problem(rule, f"stage {i}, {where}", message))
@@ -403,9 +542,9 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
                 if not (isinstance(k, int) and 0 <= k < len(m.materials)):
                     add("stage_material", f"element {e}", f"material {k!r} does not exist")
     out.extend(_held_problems(m, i, s))
-    if not any(s.active):
+    alive = _beam_stage_problems(m, i, s, add)
+    if not any(s.active) and not alive:
         add("no_active_element", "elements", "no element is active")
-    alive = set()
     for e, element in enumerate(m.elements):
         if s.active[e]:
             alive.update(element)

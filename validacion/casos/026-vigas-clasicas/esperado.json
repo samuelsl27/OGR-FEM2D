@@ -79,7 +79,7 @@
         },
         {
           "x": 10.0,
-          "V": 0.0,
+          "V": -50.0,
           "M": 0.0
         }
       ]
@@ -376,7 +376,7 @@
     "posicion_de_la_rotula": 8.0,
     "fase": {
       "escalones": 1,
-      "tolerancia": 1e-10,
+      "tolerancia": 1e-08,
       "iteraciones_max": 5
     },
     "malla": {
@@ -385,5 +385,5 @@
       "estudio": null
     }
   },
-  "notas": "Escrito antes de medir (spec 013, T0b). Sin terreno: solo las vigas en el motor. Las muestras son de 1 en 1 m en las rectas y de 15 en 15 grados en el arco; los nudos de la malla las contienen."
+  "notas": "Escrito antes de medir (spec 013, T0b). Sin terreno: solo las vigas en el motor. Las muestras son de 1 en 1 m en las rectas y de 15 en 15 grados en el arco; los nudos de la malla las contienen. Corregido el 2026-12-07 antes de medir el caso (regla 6, en el changelog de la v0.0.45): V(L) de la viga 1 era el valor después del apoyo (0) y no el de la viga (-wL/2); el script contaba la reacción del rodillo. La tolerancia de la fase pasó de 1e-10 a 1e-8 antes de medir (2026-12-07): con vigas el residuo relativo se estanca hacia 1e-9 por redondeo (la rigidez axial y la de cortante frente a la de flexión), y 1e-10 no se alcanza; el defecto del programa es 1e-7."
 }

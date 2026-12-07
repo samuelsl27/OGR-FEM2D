@@ -143,7 +143,7 @@
     "fase": {
       "una": "el hueco fuera y el revestimiento instalado",
       "escalones": 1,
-      "tolerancia": 1e-10,
+      "tolerancia": 1e-08,
       "iteraciones_max": 5
     },
     "malla": {
@@ -155,5 +155,5 @@
       "estudio": null
     }
   },
-  "notas": "Escrito antes de medir (spec 013, T0b). Valores de comprobaciones/einstein_schwartz.py; coinciden con los de control de la ficha. El 12 % de error en M del programa de referencia (P03) no es un valor esperado."
+  "notas": "Escrito antes de medir (spec 013, T0b). Valores de comprobaciones/einstein_schwartz.py; coinciden con los de control de la ficha. El 12 % de error en M del programa de referencia (P03) no es un valor esperado. La tolerancia de la fase pasó de 1e-10 a 1e-8 antes de medir (2026-12-07): con vigas el residuo relativo se estanca hacia 1e-9 por redondeo (la rigidez axial y la de cortante frente a la de flexión), y 1e-10 no se alcanza; el defecto del programa es 1e-7."
 }

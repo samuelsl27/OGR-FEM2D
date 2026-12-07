@@ -267,6 +267,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 
 from .. import interface
+from . import beam as bm
 from . import element_t3 as t3
 from . import element_t6 as t6
 from . import drucker_prager as dp
@@ -609,10 +610,18 @@ class Model:
     materials: list[Elastic | mc.MohrCoulomb]
     restrained: frozenset[int]
     analysis: str = PLANE_STRAIN
+    #: the beams of the system (spec 013) and the dofs past the 2 per node
+    #: (their rotations): a model may have beams and no triangles
+    beams: tuple = ()
+    n_extra: int = 0
 
     @property
     def axisymmetric(self) -> bool:
         return self.analysis == AXISYMMETRIC
+
+    @property
+    def n_dofs(self) -> int:
+        return 2 * len(self.nodes) + self.n_extra
 
 
 @dataclass(frozen=True)
@@ -686,6 +695,10 @@ class StageResult:
     #: how the stage went by the regularized path, None when it did not
     #: (spec 011, D18, D22)
     regularized: RegularizedRun | None = None
+    #: the beams (spec 013): the state of every point of every beam at the
+    #: end, and its section result (N, M, Q, whether it yielded, the parts)
+    beam_states: list = field(default_factory=list)
+    beam_results: list = field(default_factory=list)
 
 
 def element_kind(model: Model):
@@ -735,19 +748,25 @@ def stiffness(model: Model) -> coo_matrix:
     """K = assembly of int B^T D B dA, with the ELASTIC D of each element,
     element by element with triangle.stiffness: the tangent of the first
     correction of every step."""
-    shape, rule = element_kind(model)
     rows, cols, values = [], [], []
-    for element, material in zip(model.elements, model.materials):
-        xy = [model.nodes[n] for n in element]
-        k = triangle.stiffness(shape, xy, elastic_matrix(model, material), rule,
-                               model.axisymmetric)
-        dofs = [2 * n + c for n in element for c in (0, 1)]
-        for r in range(len(dofs)):
-            for c in range(len(dofs)):
-                rows.append(dofs[r])
-                cols.append(dofs[c])
-                values.append(k[r][c])
-    n = 2 * len(model.nodes)
+    if model.elements:
+        shape, rule = element_kind(model)
+        for element, material in zip(model.elements, model.materials):
+            xy = [model.nodes[n] for n in element]
+            k = triangle.stiffness(shape, xy, elastic_matrix(model, material), rule,
+                                   model.axisymmetric)
+            dofs = [2 * n + c for n in element for c in (0, 1)]
+            for r in range(len(dofs)):
+                for c in range(len(dofs)):
+                    rows.append(dofs[r])
+                    cols.append(dofs[c])
+                    values.append(k[r][c])
+    if model.beams:
+        # the beams' elastic stiffness (spec 013), after the triangles'
+        beams = bm.Beams(model.beams, model.n_dofs)
+        b_rows, b_cols = beams.pattern()
+        rows, cols, values = rows + b_rows, cols + b_cols, values + beams.elastic_values()
+    n = model.n_dofs
     return coo_matrix((values, (rows, cols)), shape=(n, n))
 
 
@@ -779,7 +798,7 @@ def _elastic_of(model: Model, free, factorise):
     dofs; or made now."""
     kept = _KEPT.get()
     key = (getattr(factorise, "variant", ""), model.analysis, tuple(model.nodes),
-           tuple(model.elements),
+           tuple(model.elements), model.beams, model.n_extra,
            tuple((law.young, law.poisson) for law in model.materials),
            free.tobytes())
     got = None if kept is None else kept.get(key)
@@ -942,7 +961,7 @@ def update_points(points: list[IntegrationPoint], materials: list,
 def geometry(model: Model, points: list[IntegrationPoint]) -> interface.Geometry:
     """The arrays the variants receive (interface.Geometry)."""
     return interface.Geometry(
-        n_dofs=2 * len(model.nodes),
+        n_dofs=model.n_dofs,
         nodes=np.array([p.nodes for p in points], dtype=np.int64),
         dndx=np.array([p.dndx for p in points], dtype=np.float64),
         dndy=np.array([p.dndy for p in points], dtype=np.float64),
@@ -1026,6 +1045,48 @@ class ReferenceVariant:
 REFERENCE = ReferenceVariant()
 
 
+class _NoTriangles:
+    """The variant's part of a system with beams and no triangles (spec
+    013, case 026): no point, no force."""
+
+    def __init__(self, n_dofs: int, width: int):
+        self.n_dofs, self.width = n_dofs, width
+
+    def internal_forces(self, stresses):
+        return np.zeros(self.n_dofs)
+
+    def integrate(self, start, strains, states=None):
+        return interface.Integration(np.zeros((0, 4)), np.zeros(0, dtype=bool),
+                                     np.zeros((0, 3, 3)), None if states is None
+                                     else np.zeros((0, self.width)), np.zeros(0, np.uint8))
+
+    def update(self, start, du, states=None):
+        return interface.PointsUpdate(np.zeros((0, 4)), np.zeros(len(du)),
+                                      np.zeros(0, dtype=bool), np.zeros((0, 3, 3)),
+                                      np.zeros((0, 0)), None if states is None
+                                      else np.zeros((0, self.width)), np.zeros(0, np.uint8))
+
+
+class _WithBeams:
+    """A variant's update with the beams' added (spec 013): their forces
+    in the internal forces and their stiffness after the points'."""
+
+    def __init__(self, points, beams: bm.BeamsUpdate):
+        self.stresses, self.plastic = points.stresses, points.plastic
+        self.tangents, self.states, self.modes = points.tangents, points.states, points.modes
+        self.internal_forces = points.internal_forces + np.asarray(beams.forces)
+        self.stiffness = np.concatenate([np.asarray(points.stiffness, dtype=np.float64).ravel(),
+                                         np.asarray(beams.values, dtype=np.float64)])
+        self.beams = beams
+
+
+def _yielding(result) -> bool:
+    """Whether a point of a triangle or of a beam is plastic: the tangent of
+    the next correction is then not the elastic one."""
+    beams = getattr(result, "beams", None)
+    return bool(result.plastic.any()) or (beams is not None and beams.plastic)
+
+
 def _norm(v, free) -> float:
     return float(np.sqrt(np.sum(v[free] ** 2)))
 
@@ -1041,7 +1102,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 automatic: Automatic | None = None,
                 line_search: LineSearch | None = None,
                 initial_states=None, project_start=False,
-                regularized: Regularized | None = None) -> StageResult:
+                regularized: Regularized | None = None,
+                initial_beam_states=None) -> StageResult:
     """Solve one stage from ``initial_stresses`` (one per integration point,
     in integration_points() order; the displacements start at zero) to the
     TOTAL ``external_load`` (one value per dof; on the restrained and imposed
@@ -1077,6 +1139,13 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     (spec 011): taken when the stage does not converge, or at once with
     ``force``; the result's ``regularized`` says how it went.
 
+    The beams of ``model`` (spec 013, D11), if any, are the reference's for
+    every variant (beam.Beams): their internal forces and their stiffness
+    are added to those of the points, and their points are integrated, as
+    those of the triangles, from the converged state of the step start
+    (``initial_beam_states``, one row per point of every beam; None is
+    nought). Without beams nothing of it runs.
+
     ``progress``, if given, hears every iteration (an ``Iteration``); it
     decides nothing, and the numbers are the same with it and without it.
     ``should_stop``, if given, is asked before every correction: when it says
@@ -1103,10 +1172,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         wrong += regularized.problems()
     if wrong:
         raise ValueError("; ".join(wrong))
-    points = integration_points(model)
+    points = integration_points(model) if model.elements else []
     if len(initial_stresses) != len(points):
         raise ValueError("one initial stress per integration point")
-    n_dofs = 2 * len(model.nodes)
+    n_dofs = model.n_dofs
     imposed = dict(imposed or {})
     if set(imposed) & model.restrained:
         raise ValueError("a dof is both restrained and imposed")
@@ -1116,12 +1185,24 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     du_imposed = np.zeros(n_dofs)
     for dof, value in imposed.items():
         du_imposed[dof] = value
-    g = geometry(model, points)
-    prepared = variant.prepare(g)
+    width = state_width(model.materials)
+    g = geometry(model, points) if points else None
+    prepared = variant.prepare(g) if points else _NoTriangles(n_dofs, width)
     # the laws the iterations integrate with: the stage's, or the viscous
     # ones of the regularized path (spec 011, D18)
     laws_now = [prepared]
-    width = state_width(model.materials)
+    # the beams (spec 013): their state at the start of the step that is
+    # being solved, and their update of the last iteration
+    beams = bm.Beams(model.beams, n_dofs) if model.beams else None
+    beam_start = None if beams is None else (
+        [list(s) for s in initial_beam_states] if initial_beam_states is not None
+        else beams.zero_states())
+    beam_first = beam_start
+    beam_now = [beam_start]
+    beam_last = [None]
+    # whether each point of each beam yielded in the last step converged
+    # (the plastic zone of the end state, as the points' ``plastic``)
+    beam_yield = [None]
     states0 = (np.zeros((len(points), width)) if initial_states is None
                else np.array(initial_states, dtype=np.float64).reshape(len(points), width))
     # the points whose law has a mark that this solver writes (D5 bis)
@@ -1136,6 +1217,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         except StateUpdateError as err:
             raise StateUpdateError(err.element, err.point, number, iteration,
                                    err.reason) from None
+        if beams is not None:
+            beam_last[0] = beams.update(beam_now[0], du)
+            result = _WithBeams(result, beam_last[0])
         if width and result.states is None:
             raise TypeError(f"the {variant.name} variant does not carry the state "
                             "variables a law of the model keeps (spec 008, D2)")
@@ -1143,7 +1227,12 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         modes = (result.modes if result.modes is not None
                  else np.where(result.plastic, SHEAR, 0).astype(np.uint8))
         return result, new_states, modes
-    rows, cols = interface.stiffness_pattern(g)
+    rows, cols = (interface.stiffness_pattern(g) if g is not None
+                  else (np.zeros(0, dtype=np.int64), np.zeros(0, dtype=np.int64)))
+    if beams is not None:
+        b_rows, b_cols = beams.pattern()
+        rows = np.concatenate([rows, np.asarray(b_rows, dtype=np.int64)])
+        cols = np.concatenate([cols, np.asarray(b_cols, dtype=np.int64)])
     # the variant's own linear solver, if it has one (spec 011, B2): the Rust one assembles
     # the free part with a map and factorises with faer's sparse LU; else SuperLU, here
     own = getattr(variant, "linear_solver", None)
@@ -1212,6 +1301,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                                  dtype=np.float64)
             start0 = np.where(mask[:, None], projected, start0)
     f_start = prepared.internal_forces(start0)
+    if beams is not None:
+        f_start = f_start + np.asarray(beams.internal_forces(beam_first))
     f_end = np.asarray(external_load, dtype=np.float64)
     load = f_end - f_start
     # what the stage has to take away: its load and, with imposed
@@ -1240,6 +1331,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         du = np.zeros(n_dofs)
         # Iteration 0 is the increment's start: its residual is the load added.
         f_int = laws_now[0].internal_forces(start)
+        if beams is not None:
+            f_int = f_int + np.asarray(beams.internal_forces(beam_now[0]))
         stresses, plastic = start, np.zeros(len(points), dtype=bool)
         states, modes = start_states, np.zeros(len(points), dtype=np.uint8)
         solver = elastic            # the tangent with no strain increment
@@ -1250,7 +1343,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             result, states, modes = update(start, start_states, du, number, 0)
             stresses, f_int, plastic = (result.stresses,
                                         result.internal_forces, result.plastic)
-            if plastic.any():
+            if _yielding(result):
                 solver = factorise_values(result.stiffness.ravel(), number, 0)
         for iteration in range(0, max_iterations + 1):
             # r = f_ext - f_int with the sign of the right-hand side of (4.71)
@@ -1303,7 +1396,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             stresses, f_int, plastic = (result.stresses,
                                         result.internal_forces, result.plastic)
             states, modes = trial_states, trial_modes
-            if plastic.any():
+            if _yielding(result):
                 solver = factorise_values(result.stiffness.ravel(), number, iteration + 1)
             else:
                 solver = elastic
@@ -1324,6 +1417,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         with the laws of ``laws_now``; a cut inserts the midpoint of the
         failed increment in front (§5.4.3)."""
         nonlocal cuts
+        beam_now[0] = beam_first
+        beam_yield[0] = None
         displacement = np.zeros(n_dofs)
         converged, converged_states = start0, states0
         plastic = np.zeros(len(points), dtype=bool)
@@ -1380,6 +1475,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 pending.append(min(1.0, factor + automatic.next_size(size, its)))
             converged, plastic = stresses, step_plastic
             converged_states, modes = step_states, step_modes
+            if beams is not None:
+                beam_now[0] = beam_last[0].states
+                beam_yield[0] = [[r.yielded for r in rs] for rs in beam_last[0].results]
             displacement = displacement + du
             repeats += again
         return displacement, converged, plastic, converged_states, modes, repeats, number
@@ -1387,6 +1485,13 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     def finished(displacement, converged, plastic, converged_states, modes, repeats,
                  run=None) -> StageResult:
         f_int = prepared.internal_forces(converged)
+        beam_out = ([], [])
+        if beams is not None:
+            closing = beams.update(beam_now[0], np.zeros(n_dofs))
+            f_int = f_int + np.asarray(closing.forces)
+            flags = beam_yield[0] or [[False] * len(rs) for rs in closing.results]
+            beam_out = (closing.states, [[replace(r, yielded=y) for r, y in zip(rs, ys)]
+                                         for rs, ys in zip(closing.results, flags)])
         reactions = {dof: float(f_int[dof] - f_end[dof]) for dof in sorted(constrained)}
         return StageResult([float(u) for u in displacement],
                            [tuple(float(x) for x in s) for s in converged],
@@ -1397,7 +1502,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                                     if inc.status not in (CUT, RELAXED)),
                            tolerance, cuts, reactions,
                            [tuple(float(x) for x in row) for row in converged_states],
-                           [int(m) for m in modes], repeats, run)
+                           [int(m) for m in modes], repeats, run, *beam_out)
 
     # The regularized path (spec 011; the module's notes): which laws take
     # the viscous term, and their eta_bar (D17), one per element
@@ -1452,6 +1557,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         overstress = float(np.abs(converged - projected).max()) / size
         trend.append(overstress)
         r = target - prepared.internal_forces(projected)
+        if beams is not None:
+            r = r - np.asarray(beams.internal_forces(beam_now[0]))
         closing = _norm(r, free) / scale
         if closing <= tolerance or _norm(r, free) <= NO_LOAD * level:
             break
@@ -1470,6 +1577,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             laws_now[0] = prepared
             raise give_up(f"a relaxation increment did not converge: {err}", err) from None
         increments.append(Increment(1.0, 1.0, RELAXED, "", its, searched[0] - searched_before))
+        if beams is not None:
+            beam_now[0] = beam_last[0].states
+            beam_yield[0] = [[r.yielded for r in rs] for rs in beam_last[0].results]
         displacement = displacement + du
         relaxations += 1
     laws_now[0] = prepared

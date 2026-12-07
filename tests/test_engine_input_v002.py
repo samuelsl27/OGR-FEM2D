@@ -28,6 +28,8 @@ Invariants protected:
   there by symmetry), and the same input in plane strain is accepted;
 * **D6**: Mohr-Coulomb is accepted only with six-node triangles (in plane
   strain and, since spec 008, D12, in axisymmetry).
+* **the beams** (spec 013, T2): the rules of the sections, the beams, their
+  rotations, their stages and their loads are in the table too.
 """
 from __future__ import annotations
 
@@ -121,6 +123,29 @@ CASES = {
     "stage_material": (with_stage(square(), element_material=(0, 3)), "element 1"),
     "held": (with_stage(square(), held=(0.5, 0.0)), "element 0"),
 }
+
+# the liners (spec 013, T2): a beam on the bottom side of the square
+from ogr_fem2d.engine.reference import beam as _bm      # noqa: E402
+
+GOOD = _bm.Section((_bm.Component(30000.0, 0.2, thickness=0.2),))
+
+
+def beamed(analysis: str = m.PLANE_STRAIN, beam=None, section=GOOD, **stage):
+    model = replace(square(analysis=analysis), sections=(section,),
+                    beams=(beam or m.Beam((0, 1), (0, 1), 0),))
+    return with_stage(model, **stage) if stage else model
+
+
+CASES.update({
+    "section": (beamed(section=_bm.Section((_bm.Component(-1.0, 0.2, thickness=0.2),))),
+                "section 0"),
+    "beam": (beamed(beam=m.Beam((0, 1), (0, 1), 5)), "beam 0"),
+    "rotation": (beamed(beam=m.Beam((0, 1), (0,), 0)), "beam 0"),
+    "beam_axisymmetric": (beamed(m.AXISYMMETRIC), "model"),
+    "beams_active": (beamed(beams_active=(True, False)), "stage 0"),
+    "rotation_restraint": (beamed(rotation_restraints=(7,)), "rotation 7"),
+    "beam_load": (beamed(beam_loads=(m.BeamLoad(3, (0.0, -1.0), (0.0, -1.0)),)), "beam 3"),
+})
 
 
 

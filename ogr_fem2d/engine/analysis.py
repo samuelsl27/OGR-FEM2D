@@ -89,6 +89,17 @@ the next:
   is turned into effective stresses by the preprocessor, in one place
   (spec 010, part B). The reactions are those of the totals. Without water every number is the one
   of before, bit for bit;
+* the beams (spec 013; docs/motor/vigas.md): the system of a stage has 2
+  dofs per node and, after them, one per rotation of its installed beams.
+  A beam installed in a stage and not in the one before ENTERS it with no
+  forces, and a rotation that enters the system starts at nought (as the
+  elements of spec 012, D2); a beam taken out stops adding to the internal
+  forces, and what it gave becomes load (D9). Their self weight and their
+  loads are loads of the stage (D8, D10). Each stage gives the rotations,
+  the state of the points of every beam and its forces (``BeamForces``:
+  N, V and M at its ends by the equilibrium of the element, and at its
+  points; D13). Without beams every number is the one of before, bit for
+  bit;
 * progress and cancelling (spec 007, D10): ``progress(stage, iteration)``
   hears every iteration of every stage (the stage's index and the solver's
   ``Iteration``), and ``should_stop()`` is asked before every correction; a
@@ -105,7 +116,8 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import interface
-from .model import AXISYMMETRIC, EngineModel, held_of, material_of, validate
+from .model import AXISYMMETRIC, EngineModel, beams_active, held_of, material_of, validate
+from .reference import beam as bm
 from .reference import loads, solver
 from .reference.laws import state_width
 from .reference.quadrature import rule_for
@@ -127,15 +139,31 @@ class InsufficientRestraintError(ValueError):
     model when ``whole``."""
 
     def __init__(self, stage: int, motions: list[str], elements: tuple[int, ...] = (),
-                 whole: bool = True):
+                 whole: bool = True, beams: tuple[int, ...] = ()):
         self.stage, self.motions, self.elements = stage, motions, tuple(elements)
-        self.whole = whole
+        self.whole, self.beams = whole, tuple(beams)
         what = ("the model" if whole else
                 f"a piece of the model ({len(self.elements)} elements: "
                 + ", ".join(str(e) for e in self.elements[:8])
-                + (", ..." if len(self.elements) > 8 else "") + ")")
+                + (", ..." if len(self.elements) > 8 else "")
+            + (f"; beams {', '.join(str(b) for b in self.beams[:8])}" if self.beams else "")
+            + ")")
         super().__init__(f"stage {stage}: the restraints leave {what} free to move: "
                          + "; ".join(motions))
+
+
+@dataclass(frozen=True)
+class BeamForces:
+    """The forces of a beam at the end of a stage (spec 013, D13), in the
+    convention of D2 (docs/motor/vigas.md): N, V and M at its first node
+    and at its last, by the equilibrium of the element (its internal forces
+    less its own loads); at each of its integration points, its length s
+    from the first node, N, M, Q (the shear force of a Timoshenko beam; 0
+    in an Euler-Bernoulli one), whether it yielded, and (N_i, M_i) of every
+    component of its section."""
+    ends: tuple[float, float, float, float, float, float]
+    points: tuple[tuple[float, float, float, float, bool], ...]
+    parts: tuple[tuple[tuple[float, float], ...], ...]
 
 
 @dataclass
@@ -184,6 +212,16 @@ class StageOutcome:
     entered_elements: tuple[int, ...] = ()
     held: tuple[float, ...] | None = None
     excavation_forces: dict = field(default_factory=dict)
+    #: the beams (spec 013): the rotation of every rotation index (totals;
+    #: that of a rotation out of the system is the one it had), which beams
+    #: are installed, the state of the points of each (None: not
+    #: installed), their forces (None: not installed), and the moment of the
+    #: support of every rotation held (R = f_int - f_ext)
+    rotations: tuple[float, ...] = ()
+    beams_active: tuple[bool, ...] = ()
+    beam_states: tuple = ()
+    beam_forces: tuple[BeamForces | None, ...] = ()
+    rotation_reactions: dict = field(default_factory=dict)
 
 
 def axis_nodes(m: EngineModel) -> tuple[int, ...]:
@@ -194,23 +232,28 @@ def axis_nodes(m: EngineModel) -> tuple[int, ...]:
 
 
 def free_motions(coordinates: list[tuple[float, float]], analysis: str,
-                 constrained: set[int]) -> list[str]:
+                 constrained: set[int], rotations: int = 0) -> list[str]:
     """The rigid-body motions the ``constrained`` dofs (of the nodes at
-    ``coordinates``) do not stop, by name.
+    ``coordinates``, 2 per node, and then ``rotations`` rotations of beams,
+    spec 013) do not stop, by name.
 
     Each motion is a vector over the dofs; the constrained dofs stop the
     combinations that are non-zero on at least one of them. The free ones
-    are the null space of the motions restricted to the constrained dofs."""
+    are the null space of the motions restricted to the constrained dofs.
+    A rigid rotation turns every rotation of a beam by the same angle."""
     nodes = np.array(coordinates, dtype=float)
     n = len(nodes)
+    extra = np.zeros(rotations)
     if analysis == AXISYMMETRIC:
-        modes = [np.tile([0.0, 1.0], n)]
+        modes = [np.concatenate([np.tile([0.0, 1.0], n), extra])]
     else:
         centre = nodes.mean(axis=0)
-        rotation = np.zeros(2 * n)
-        rotation[0::2] = -(nodes[:, 1] - centre[1])
-        rotation[1::2] = nodes[:, 0] - centre[0]
-        modes = [np.tile([1.0, 0.0], n), np.tile([0.0, 1.0], n), rotation]
+        rotation = np.zeros(2 * n + rotations)
+        rotation[0:2 * n:2] = -(nodes[:, 1] - centre[1])
+        rotation[1:2 * n:2] = nodes[:, 0] - centre[0]
+        rotation[2 * n:] = 1.0
+        modes = [np.concatenate([np.tile([1.0, 0.0], n), extra]),
+                 np.concatenate([np.tile([0.0, 1.0], n), extra]), rotation]
     basis = np.array(modes).T                       # (2n, k)
     rows = sorted(constrained)
     held = basis[rows] if rows else np.zeros((0, basis.shape[1]))
@@ -243,10 +286,10 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
     weight of each point and the force of the pore pressure, f_int(p m)."""
     stage = m.stages[i]
     axi = m.analysis == AXISYMMETRIC
-    shape = solver.SHAPES[m.nodes_per_element]
-    rule = rule_for(m.nodes_per_element, m.analysis)
+    shape = solver.SHAPES.get(m.nodes_per_element)
+    rule = rule_for(m.nodes_per_element, m.analysis) if m.elements else None
     materials = material_of(m, i)
-    f = np.zeros(2 * len(m.nodes))
+    f = np.zeros(2 * len(m.nodes) + m.n_rotations)
 
     def add(nodes, forces):
         for n, (fx, fy) in zip(nodes, forces):
@@ -258,7 +301,7 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
     # force of the whole ring (D2)
     for load in stage.nodal_loads:
         add((load.node,), ((load.fx, load.fy),))
-    per = len(rule.points)
+    per = len(rule.points) if rule is not None else 0
     for e, element in enumerate(m.elements):
         if not stage.active[e]:
             continue
@@ -289,6 +332,44 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
         nodes = [element[k] for k in loads.side_nodes(len(element), q.side)]
         add(nodes, loads.edge_forces([m.nodes[n] for n in nodes], q.start, q.end,
                                      q.normal, axi))
+    if m.beams:
+        f += beam_load(m, i)
+    return f
+
+
+def beam_dofs(m: EngineModel, b) -> list[int]:
+    """The model's dofs of a beam, in its order: (u, v, theta) per node, the
+    rotation r at 2 N + r."""
+    base = 2 * len(m.nodes)
+    return [d for n, r in zip(b.nodes, b.rotations) for d in (2 * n, 2 * n + 1, base + r)]
+
+
+def beam_own_load(m: EngineModel, i: int, j: int) -> list[float]:
+    """The load of beam ``j`` in stage ``i`` (spec 013, D8, D10), in its
+    dofs: its self weight, sum gamma_i A_i along -y, and its loads, as
+    consistent nodal forces (beam.load_forces)."""
+    b = m.beams[j]
+    section = m.sections[b.section]
+    xy = [m.nodes[n] for n in b.nodes]
+    out = [0.0] * (3 * len(b.nodes))
+    w = section.weight
+    loads_here = ([((0.0, -w), (0.0, -w))] if w else []) + [
+        (q.start, q.end) for q in m.stages[i].beam_loads if q.beam == j]
+    for start, end in loads_here:
+        for k, v in enumerate(bm.load_forces(xy, section.formulation, start, end)):
+            out[k] += v
+    return out
+
+
+def beam_load(m: EngineModel, i: int) -> np.ndarray:
+    """The TOTAL load of the installed beams of stage ``i``, one value per
+    dof of the model (2 per node, then one per rotation)."""
+    f = np.zeros(2 * len(m.nodes) + m.n_rotations)
+    on = beams_active(m.stages[i], len(m.beams))
+    for j, b in enumerate(m.beams):
+        if on[j]:
+            for d, v in zip(beam_dofs(m, b), beam_own_load(m, i, j)):
+                f[d] += v
     return f
 
 
@@ -330,7 +411,7 @@ def excavation_force(m: EngineModel, i: int, e: int, stresses) -> np.ndarray:
     axi = m.analysis == AXISYMMETRIC
     shape = solver.SHAPES[m.nodes_per_element]
     rule = rule_for(m.nodes_per_element, m.analysis)
-    per = len(rule.points)
+    per = len(rule.points) if rule is not None else 0
     law = m.materials[material_of(m, data)[e]].law
     engine = solver.Model(xy, [tuple(range(len(element)))], [law], frozenset(), m.analysis)
     points = solver.integration_points(engine)
@@ -361,10 +442,17 @@ def _held_somewhere(m: EngineModel, e: int, i: int) -> bool:
     return False
 
 
-def pieces(m: EngineModel, active) -> list[list[int]]:
+def pieces(m: EngineModel, active, beams_on=None) -> list[list[int]]:
     """The active elements split into pieces connected by their nodes
     (spec 012, D7), each in increasing order, the pieces by their first
-    element."""
+    element. Installed beams join their nodes too (spec 013): ``piece_beams``
+    gives the beams of each piece."""
+    return [els for els, _beams in _pieces(m, active, beams_on)]
+
+
+def _pieces(m: EngineModel, active, beams_on=None) -> list[tuple[list[int], list[int]]]:
+    """(elements, beams) of every piece, by their first element, the pieces
+    of beams alone after, by their first beam."""
     parent: dict[int, int] = {}
 
     def root(n):
@@ -372,10 +460,8 @@ def pieces(m: EngineModel, active) -> list[list[int]]:
             parent[n] = parent[parent[n]]
             n = parent[n]
         return n
-    for e, on in enumerate(active):
-        if not on:
-            continue
-        nodes = m.elements[e]
+
+    def join(nodes):
         for n in nodes:
             parent.setdefault(n, n)
         first = root(nodes[0])
@@ -383,19 +469,32 @@ def pieces(m: EngineModel, active) -> list[list[int]]:
             r = root(n)
             if r != first:
                 parent[r] = first
-    out: dict[int, list[int]] = {}
+    beams_on = () if beams_on is None else beams_on
     for e, on in enumerate(active):
         if on:
-            out.setdefault(root(m.elements[e][0]), []).append(e)
-    return sorted(out.values(), key=lambda piece: piece[0])
+            join(m.elements[e])
+    for j, on in enumerate(beams_on):
+        if on:
+            join(m.beams[j].nodes)
+    out: dict[int, tuple[list[int], list[int]]] = {}
+    for e, on in enumerate(active):
+        if on:
+            out.setdefault(root(m.elements[e][0]), ([], []))[0].append(e)
+    for j, on in enumerate(beams_on):
+        if on:
+            out.setdefault(root(m.beams[j].nodes[0]), ([], []))[1].append(j)
+    return sorted(out.values(), key=lambda p: (not p[0], p[0][0] if p[0] else p[1][0]))
 
 
-def _reactions(result_reactions: dict[int, float], used: list[int]
-               ) -> dict[int, tuple[float, float]]:
+def _reactions(result_reactions: dict[int, float], used: list[int],
+               n_translations: int | None = None) -> dict[int, tuple[float, float]]:
     """node -> (R_x, R_y), from the reactions of the stage's system, whose
-    node k is the model's node used[k]."""
+    node k is the model's node used[k] (the rotations, past
+    ``n_translations``, are not here: ``_rotation_reactions``)."""
     out: dict[int, list[float]] = {}
     for dof, value in result_reactions.items():
+        if n_translations is not None and dof >= n_translations:
+            continue
         out.setdefault(used[dof // 2], [0.0, 0.0])[dof % 2] = float(value)
     return {n: (r[0], r[1]) for n, r in sorted(out.items())}
 
@@ -409,7 +508,8 @@ def same_data(a, b) -> bool:
             and a.nodal_loads == b.nodal_loads and a.point_loads == b.point_loads
             and a.edge_loads == b.edge_loads and a.pore_pressures == b.pore_pressures
             and a.unit_weights == b.unit_weights and a.element_material == b.element_material
-            and a.held == b.held)
+            and a.held == b.held and a.beams_active == b.beams_active
+            and a.rotation_restraints == b.rotation_restraints and a.beam_loads == b.beam_loads)
 
 
 def run(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
@@ -462,21 +562,27 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
     the initial state); with ``force``, a stage with the data of the one
     before is solved all the same."""
     validate(m)
-    per_element = m.n_points // len(m.elements)
+    per_element = m.n_points // len(m.elements) if m.elements else 0
     axis = set(axis_nodes(m))
     width = state_width(m.materials[k].law for i in range(len(m.stages))
                         for k in set(material_of(m, i)))
     zero_state = (0.0,) * width
     zero_stress = (0.0, 0.0, 0.0, 0.0)
+    n_beams, n_rot = len(m.beams), m.n_rotations
+    base = 2 * len(m.nodes)
     if before is None:
         stresses: list[Stress | None] = (list(m.initial_stresses)
                                          if m.initial_stresses is not None
                                          else [zero_stress] * m.n_points)
         states: list[tuple[float, ...] | None] = [zero_state] * m.n_points
         displacement = np.zeros(2 * len(m.nodes))
-        # the initial state has every element, with the materials of stage 0
+        # the initial state has every element, with the materials of stage 0,
+        # and no beam: a beam of the first stage enters it (spec 013, D9)
         was_active = (True,) * len(m.elements)
         forces: dict = {}
+        rotations = np.zeros(n_rot)
+        beam_states: list = [None] * n_beams
+        was_beam = (False,) * n_beams
     else:
         if len(before.stresses) != m.n_points or len(before.displacement) != 2 * len(m.nodes):
             raise ValueError("the state to start from is not of this model")
@@ -488,6 +594,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         was_active = (tuple(before.active) if before.active
                       else tuple(s is not None for s in before.stresses[::per_element]))
         forces = dict(before.excavation_forces)
+        rotations = (np.array(before.rotations, dtype=np.float64) if before.rotations
+                     else np.zeros(n_rot))
+        beam_states = list(before.beam_states) if before.beam_states else [None] * n_beams
+        was_beam = tuple(before.beams_active) if before.beams_active else (False,) * n_beams
     for i, stage in enumerate(m.stages):
         if i < first:
             continue
@@ -503,11 +613,16 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 forces.pop(e, None)
         # what enters (D2): unstressed elements, nodes from nought
         entered = tuple(e for e in range(len(m.elements)) if stage.active[e] and not was_active[e])
+        beam_on = beams_active(stage, n_beams)
         alive_before = {n for e in range(len(m.elements)) if was_active[e] for n in m.elements[e]}
+        alive_before |= {n for j in range(n_beams) if was_beam[j] for n in m.beams[j].nodes}
+        turning_before = {r for j in range(n_beams) if was_beam[j] for r in m.beams[j].rotations}
         projected = None
         for e in entered:
             for g in range(e * per_element, (e + 1) * per_element):
                 stresses[g], states[g] = zero_stress, zero_state
+        # a beam that enters starts with no forces (spec 013, D9): one out of
+        # the stage before has no state (None), as every outcome leaves it
         # a change of material (D3): stresses kept, state variables nought, the
         # points returned to the new surface before the first increment
         changed = [e for e in range(len(m.elements)) if stage.active[e] and was_active[e]
@@ -518,32 +633,48 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 for g in range(e * per_element, (e + 1) * per_element):
                     states[g] = zero_state
                     projected.add(g)
-        # the stage's system: its active elements and their nodes, renumbered
+        # the stage's system: its active elements and beams and their nodes,
+        # renumbered, then the rotations of its beams
         active = [e for e in range(len(m.elements)) if stage.active[e]]
-        used = sorted({n for e in active for n in m.elements[e]})
+        on_beams = [j for j in range(n_beams) if beam_on[j]]
+        used = sorted({n for e in active for n in m.elements[e]}
+                      | {n for j in on_beams for n in m.beams[j].nodes})
         local = {n: k for k, n in enumerate(used)}
+        turning = sorted({r for j in on_beams for r in m.beams[j].rotations})
+        local_rotation = {r: k for k, r in enumerate(turning)}
         entered_nodes = tuple(n for n in used if n not in alive_before)
         for n in entered_nodes:
             displacement[2 * n] = displacement[2 * n + 1] = 0.0
-        dofs = np.array([2 * n + c for n in used for c in (0, 1)], dtype=np.int64)
+        for r in turning:
+            if r not in turning_before:
+                rotations[r] = 0.0
+        n_translations = 2 * len(used)
+        dofs = np.array([2 * n + c for n in used for c in (0, 1)]
+                        + [base + r for r in turning], dtype=np.int64)
         local_dof = {2 * n + c: 2 * k + c for n, k in local.items() for c in (0, 1)}
+        local_dof.update({base + r: n_translations + k for r, k in local_rotation.items()})
         points = [g for e in active for g in range(e * per_element, (e + 1) * per_element)]
 
         imposed_total = {2 * d.node + d.component: d.value for d in stage.imposed}
         held = {2 * r.node + c for r in stage.restraints
                 for c, on in ((0, r.x), (1, r.y)) if on and r.node in local}
         held |= {2 * n for n in axis if n in local}
+        held |= {base + r for r in stage.rotation_restraints if r in local_rotation}
         held -= set(imposed_total)
         constrained = {local_dof[d] for d in held | set(imposed_total)}
-        whole = pieces(m, stage.active)
-        for piece in whole:
-            nodes = sorted({n for e in piece for n in m.elements[e]})
-            own = {local_dof[2 * n + c] for n in nodes for c in (0, 1)} & constrained
+        whole = _pieces(m, stage.active, beam_on)
+        for piece, piece_beams in whole:
+            nodes = sorted({n for e in piece for n in m.elements[e]}
+                           | {n for j in piece_beams for n in m.beams[j].nodes})
+            spins = sorted({r for j in piece_beams for r in m.beams[j].rotations})
             index = {local_dof[2 * n + c]: 2 * k + c for k, n in enumerate(nodes) for c in (0, 1)}
+            index.update({local_dof[base + r]: 2 * len(nodes) + k for k, r in enumerate(spins)})
+            own = set(index) & constrained
             free = free_motions([m.nodes[n] for n in nodes], m.analysis,
-                                {index[d] for d in own})
+                                {index[d] for d in own}, len(spins))
             if free:
-                raise InsufficientRestraintError(i, free, tuple(piece), len(whole) == 1)
+                raise InsufficientRestraintError(i, free, tuple(piece), len(whole) == 1,
+                                                 tuple(piece_beams))
 
         load = stage_load(m, i)
         for e, kept in forces.items():
@@ -553,11 +684,21 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                     load[2 * n] -= fraction * kept[2 * a]
                     load[2 * n + 1] -= fraction * kept[2 * a + 1]
         load = load[dofs]
+        system_beams = tuple(
+            bm.SystemBeam(tuple(local_dof[d] for d in beam_dofs(m, m.beams[j])),
+                          tuple(m.nodes[n] for n in m.beams[j].nodes),
+                          m.sections[m.beams[j].section]) for j in on_beams)
         engine_model = solver.Model([m.nodes[n] for n in used],
                                     [tuple(local[n] for n in m.elements[e]) for e in active],
                                     [laws[e] for e in active],
-                                    frozenset(local_dof[d] for d in held), m.analysis)
+                                    frozenset(local_dof[d] for d in held), m.analysis,
+                                    system_beams, len(turning))
         start = [stresses[g] for g in points]
+        beam_start = ([beam_states[j] if beam_states[j] is not None
+                       else [(0.0,) * bm.state_size(m.sections[m.beams[j].section])]
+                       * len(bm.points([m.nodes[n] for n in m.beams[j].nodes],
+                                       m.sections[m.beams[j].section].formulation))
+                       for j in on_beams] if on_beams else None)
         increments = {local_dof[d]: value - displacement[d] for d, value in imposed_total.items()}
         removed = tuple(n for n in range(len(m.nodes)) if n not in local)
         pressures = (None if stage.pore_pressures is None else
@@ -568,25 +709,50 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                             held=None if stage.held is None else tuple(stage.held),
                             excavation_forces=dict(forces))
         was_active = tuple(stage.active)
+        was_beam = beam_on
+
+        def beam_outcome(final_states, results) -> dict:
+            """The beams of the outcome: their states, their forces, the
+            rotations and the moments of the rotations held."""
+            out_states: list = [None] * n_beams
+            out_forces: list = [None] * n_beams
+            for j, st, res in zip(on_beams, final_states, results):
+                out_states[j] = [tuple(s) for s in st]
+                out_forces[j] = _beam_forces(m, i, j, res)
+            return dict(rotations=tuple(float(r) for r in rotations), beams_active=beam_on,
+                        beam_states=tuple(out_states), beam_forces=tuple(out_forces))
 
         def unsolved() -> StageOutcome:
             """The stage changes nothing: the state stays; its reactions
             are recomputed."""
-            nonlocal stresses, states
-            f_int = solver.internal_forces(solver.integration_points(engine_model), start,
-                                           len(dofs))
+            nonlocal stresses, states, beam_states
+            f_int = np.array(solver.internal_forces(
+                solver.integration_points(engine_model) if engine_model.elements else [],
+                start, len(dofs)))
+            extra: dict = {}
+            if on_beams:
+                beams = bm.Beams(system_beams, len(dofs))
+                closing = beams.update(beam_start, [0.0] * len(dofs))
+                f_int = f_int + np.array(closing.forces)
+                extra = beam_outcome(closing.states, closing.results)
+                beam_states = list(extra["beam_states"])
+            elif n_beams:
+                extra = beam_outcome([], [])
+                beam_states = [None] * n_beams
             reactions = {d: f_int[d] - load[d] for d in sorted(constrained)}
             stresses = [stresses[g] if stage.active[g // per_element] else None
                         for g in range(m.n_points)]
             states = [states[g] if stage.active[g // per_element] else None
                       for g in range(m.n_points)]
             return StageOutcome(
-                [float(u) for u in displacement], list(stresses), _reactions(reactions, used),
-                [False] * m.n_points, tuple(sorted(axis & set(used))), False,
+                [float(u) for u in displacement], list(stresses),
+                _reactions(reactions, used, n_translations), [False] * m.n_points,
+                tuple(sorted(axis & set(used))), False,
                 steps=stage.steps, tolerance=stage.tolerance,
                 active=tuple(stage.active), removed_nodes=removed,
                 states=tuple(states), modes=(0,) * m.n_points, pore_pressures=pressures,
-                **construction)
+                rotation_reactions=_rotation_reactions(reactions, turning, n_translations),
+                **construction, **extra)
 
         if not force and i > 0 and same_data(stage, m.stages[i - 1]):
             yield unsolved()
@@ -605,11 +771,15 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                         stage.automatic, stage.line_search,
                                         [states[g] for g in points],
                                         project_start=project,
-                                        regularized=stage.regularized)
+                                        regularized=stage.regularized,
+                                        initial_beam_states=beam_start)
         except solver.NoLoadError:
             yield unsolved()
             continue
-        displacement[dofs] += np.array(result.displacement)
+        solved = np.array(result.displacement)
+        displacement[dofs[:n_translations]] += solved[:n_translations]
+        for r, k in local_rotation.items():
+            rotations[r] += solved[n_translations + k]
         new: list[Stress | None] = [None] * m.n_points
         new_states: list[tuple[float, ...] | None] = [None] * m.n_points
         plastic = [False] * m.n_points
@@ -618,10 +788,39 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                           result.plastic, result.modes):
             new[g], new_states[g], plastic[g], modes[g] = s, a, yielded, mode
         stresses, states = new, new_states
+        extra = beam_outcome(result.beam_states, result.beam_results) if n_beams else {}
+        if n_beams:
+            beam_states = list(extra["beam_states"])
         outcome = StageOutcome(
             [float(u) for u in displacement], list(stresses),
-            _reactions(result.reactions, used), plastic, tuple(sorted(axis & set(used))),
+            _reactions(result.reactions, used, n_translations), plastic,
+            tuple(sorted(axis & set(used))),
             True, result.history, result.steps, result.tolerance, result.cuts,
             tuple(stage.active), removed, tuple(result.increments),
-            tuple(states), tuple(modes), pressures, result.regularized, **construction)
+            tuple(states), tuple(modes), pressures, result.regularized,
+            rotation_reactions=_rotation_reactions(result.reactions, turning, n_translations),
+            **construction, **extra)
         yield outcome
+
+
+def _rotation_reactions(reactions, turning, n_translations) -> dict:
+    """rotation -> its moment of support, of the reactions of the stage's
+    system (spec 013)."""
+    return {turning[d - n_translations]: float(v) for d, v in reactions.items()
+            if d >= n_translations}
+
+
+def _beam_forces(m: EngineModel, i: int, j: int, results) -> BeamForces:
+    """The forces of beam ``j`` at the end of stage ``i`` from the results
+    of its points (spec 013, D13): at its ends, by the equilibrium of the
+    element, S = f_int - its own load (beam.end_forces)."""
+    b = m.beams[j]
+    section = m.sections[b.section]
+    xy = [m.nodes[n] for n in b.nodes]
+    pts = bm.points(xy, section.formulation)
+    f = bm.internal_forces(pts, [(r.n, r.m, r.q) for r in results])
+    own = beam_own_load(m, i, j)
+    ends = bm.end_forces(xy, [a - c for a, c in zip(f, own)])
+    return BeamForces(tuple(float(v) for v in ends),
+                      tuple((p.s, r.n, r.m, r.q, r.yielded) for p, r in zip(pts, results)),
+                      tuple(r.parts for r in results))
