@@ -60,7 +60,14 @@ section, each with E, nu, thickness or area and inertia, the strengths and
 the unit weight) and ``liners`` (property, span, the stages it is installed
 in keyed by the stage ids, hinges and whether each end has its rotation
 held); a file of an earlier version is read without liners, and is written
-back as version 8.
+back as version 8. 9 (spec 014, D14) adds ``bolt_properties`` (the table of
+the bolts' properties: id, name, colour, kind, E, diameter or area, capacity
+and residual, spacing, the interface's stiffness and strength, plate,
+bonded length or percent, pretension and its mode) and ``bolts`` (property,
+name, head, tail, the stages it is installed in keyed by the stage ids, the
+pull-out force and its factors, keyed too, or null when it has none, and
+its pattern); a file of an earlier version is read without bolts, and is
+written back as version 9.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -84,7 +91,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 8
+FORMAT_VERSION = 9
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -180,6 +187,14 @@ def to_dict(m: md.Model) -> dict:
                     "installed": _stage_map(m, ln.installed),
                     "hinges": [_pt(h) for h in ln.hinges], "fixed_start": ln.fixed_start,
                     "fixed_end": ln.fixed_end} for ln in m.liners],
+        "bolt_properties": [{"id": x.id, "name": x.name, "color": x.color, "kind": x.kind,
+                             **{k: getattr(x, k) for k in BOLT_PROPERTY_KEYS}}
+                            for x in m.bolt_properties],
+        "bolts": [{"property": b.property, "name": b.name, "head": _pt(b.head),
+                   "tail": _pt(b.tail), "installed": _stage_map(m, b.installed),
+                   "pull": b.pull,
+                   "pull_factors": _stage_map(m, b.pull_factors) if b.pull_factors else None,
+                   "pattern": b.pattern} for b in m.bolts],
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -204,6 +219,13 @@ def to_dict(m: md.Model) -> dict:
 #: names them
 LINER_COMPONENT_KEYS = ("E", "nu", "thickness", "area", "inertia", "tension", "compression",
                         "unit_weight")
+
+#: the numbers and switches of a bolt property (spec 014), as the file names them
+BOLT_PROPERTY_KEYS = ("E", "diameter", "area", "capacity", "residual", "spacing",
+                      "bond_stiffness", "bond_strength", "plate", "bonded_length",
+                      "bonded_percent", "pretension", "constant_force")
+_BOLT_BOOLS = ("plate", "constant_force")
+_BOLT_NOT_NULL = ("spacing", "bonded_percent", "pretension")
 
 #: the four numbers of the automatic size, as the file names them
 AUTOMATIC = ("desired_iterations", "first", "largest", "smallest")
@@ -379,9 +401,11 @@ class _Reader:
 _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis", "boundaries",
         "materials", "stages", "assignments", "field_stress", "default_restraint",
         "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
-        "liner_properties", "liners", "mesh_settings", "mesh")
+        "liner_properties", "liners", "bolt_properties", "bolts", "mesh_settings", "mesh")
+#: the keys of version 8, which had no bolts
+_TOP_8 = tuple(k for k in _TOP if k not in ("bolt_properties", "bolts"))
 #: the keys of versions 5 to 7, which had no liners
-_TOP_7 = tuple(k for k in _TOP if k not in ("liner_properties", "liners"))
+_TOP_7 = tuple(k for k in _TOP_8 if k not in ("liner_properties", "liners"))
 #: the keys of version 4, which had no water
 _TOP_4 = tuple(k for k in _TOP_7 if k not in ("water_surfaces", "water"))
 #: the keys of versions 2 and 3, which had no strength reduction
@@ -410,7 +434,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 8 else _TOP_7 if version >= 5
+    top = r.obj(data, "file", _TOP if version >= 9 else _TOP_8 if version >= 8
+                else _TOP_7 if version >= 5
                 else _TOP_4 if version >= 4
                 else _TOP_3 if version >= 2 else _TOP_1)
     if top is None:
@@ -457,7 +482,48 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
         water=_water(r, d["water"]) if "water" in d else md.WaterSettings(),
         liner_properties=(tuple(_liner_properties(r, d["liner_properties"]))
                           if "liner_properties" in d else ()),
-        liners=tuple(_liners(r, d["liners"], ids)) if "liners" in d else ())
+        liners=tuple(_liners(r, d["liners"], ids)) if "liners" in d else (),
+        bolt_properties=(tuple(_bolt_properties(r, d["bolt_properties"]))
+                         if "bolt_properties" in d else ()),
+        bolts=tuple(_bolts(r, d["bolts"], ids)) if "bolts" in d else ())
+
+
+def _bolt_properties(r, value):
+    out = []
+    for k, x in enumerate(r.lst(value, "bolt_properties")):
+        w = f"bolt_properties, {k}"
+        o = r.obj(x, w, ("id", "name", "color", "kind") + BOLT_PROPERTY_KEYS)
+        if o is None:
+            continue
+        ok = all([r.typed(o[key], f"{w}, {key}", str) for key in ("id", "name", "color", "kind")])
+        for key in BOLT_PROPERTY_KEYS:
+            if key in _BOLT_BOOLS:
+                ok &= r.typed(o[key], f"{w}, {key}", bool)
+            else:
+                ok &= r.typed(o[key], f"{w}, {key}", _NUM, nullable=key not in _BOLT_NOT_NULL)
+        if ok:
+            out.append(md.BoltProperty(**o))
+    return out
+
+
+def _bolts(r, value, stages):
+    out = []
+    keys = ("property", "name", "head", "tail", "installed", "pull", "pull_factors", "pattern")
+    for k, x in enumerate(r.lst(value, "bolts")):
+        w = f"bolts, {k}"
+        o = r.obj(x, w, keys)
+        if o is None:
+            continue
+        ok = (r.typed(o["property"], f"{w}, property", str) & r.typed(o["name"], f"{w}, name", str)
+              & r.typed(o["pull"], f"{w}, pull", _NUM) & r.typed(o["pattern"], f"{w}, pattern", str))
+        installed = r.stage_map(o["installed"], f"{w}, installed", stages, bool)
+        factors = (() if o["pull_factors"] is None
+                   else r.stage_map(o["pull_factors"], f"{w}, pull_factors", stages, _NUM))
+        head, tail = r.point(o["head"], f"{w}, head"), r.point(o["tail"], f"{w}, tail")
+        if ok and installed is not None and factors is not None and head and tail:
+            out.append(md.Bolt(o["property"], head, tail, installed, o["pull"], factors,
+                               o["name"], o["pattern"]))
+    return out
 
 
 def _liner_properties(r, value):

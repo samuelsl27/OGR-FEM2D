@@ -62,6 +62,12 @@ EDITS = {
     "next_liner_property_id": "liner_property_set", "add_liner_property": "liner_property_set",
     "set_liner_property": "liner_property_set", "delete_liner_property": "liner_property_delete",
     "add_liner": "liner_add", "set_liner": "liner_edit", "delete_liner": "liner_delete",
+    # the bolts (spec 014)
+    "next_bolt_property_id": "bolt_property_set", "add_bolt_property": "bolt_property_set",
+    "set_bolt_property": "bolt_property_set", "delete_bolt_property": "bolt_property_delete",
+    "add_bolt": "bolt_add", "next_pattern_id": "bolt_pattern_add",
+    "add_bolt_pattern": "bolt_pattern_add", "set_bolt": "bolt_edit", "delete_bolt": "bolt_delete",
+    "ungroup_bolts": "bolt_ungroup",
 }
 STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "rename_stage": "stage_rename", "set_excavated": "region_excavate",
@@ -69,7 +75,8 @@ STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "set_condition_factor": "condition_stage", "set_load_factor": "load_stage",
                "set_water_surface": "hydraulic_stage", "set_released": "region_release",
                "summary": "stage_summary", "set_liner_stages": "liner_edit",
-               "liner_stages": "liner_edit"}
+               "liner_stages": "liner_edit", "set_bolt_stages": "bolt_edit",
+               "bolt_stages": "bolt_edit", "set_bolt_pull_factor": "bolt_edit"}
 
 
 def _refused(fn, kind, *words):

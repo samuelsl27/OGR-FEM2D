@@ -155,16 +155,16 @@ class TestTheFile:
     def test_version_8_keeps_it_and_7_is_read(self):
         m = _lined(hinges=(), fixed_start=True)
         d = ogr_file.to_dict(m)
-        assert d["format_version"] == 8
+        assert d["format_version"] == ogr_file.FORMAT_VERSION       # 9 since spec 014
         back = ogr_file.from_dict(d)
         assert back.liners == m.liners and back.liner_properties == m.liner_properties
         old = ogr_file.to_dict(_models.tunnel())
-        for key in ("liner_properties", "liners"):
+        for key in ("liner_properties", "liners", "bolt_properties", "bolts"):
             old.pop(key)
         old["format_version"] = 7
         read = ogr_file.from_dict(old)
         assert read.liners == () and read.liner_properties == ()
-        assert ogr_file.to_dict(read)["format_version"] == 8
+        assert ogr_file.to_dict(read)["format_version"] == ogr_file.FORMAT_VERSION
 
     def test_the_fingerprint(self):
         bare = _models.tunnel()

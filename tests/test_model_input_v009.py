@@ -82,6 +82,10 @@ CASES = {
     "liner_property": (replace(T, liner_properties=(md.LinerProperty(
         "l1", components=(md.LinerComponent(3.0e7, 0.2, -0.3),)),)), "liner property 'l1'"),
     "liner": (replace(T, liners=(md.Liner("nothing", md.Span("hole"), (True,)),)), "liner 0"),
+    # the bolts (spec 014, T6)
+    "bolt_property": (replace(T, bolt_properties=(md.BoltProperty("b1", spacing=0.0),)),
+                      "bolt property 'b1'"),
+    "bolt": (replace(T, bolts=(md.Bolt("nothing", (1.0, 0.0), (2.0, 0.0), (True,)),)), "bolt 0"),
 }
 
 

@@ -108,6 +108,17 @@ una entre cada dos nudos consecutivos, dos por lado de T6; Timoshenko, una por l
 con T6); un giro por nudo, común a los revestimientos que llegan a él, salvo en una rótula, donde
 cada viga tiene el suyo (D3, D7); `docs/motor/vigas.md`.
 
+### Bulones (`BoltProperty`, `Bolt`; spec 014, D14)
+
+| Pieza | Campos |
+|---|---|
+| `BoltProperty` | `id`, `name`, `color`; `kind` (`end_anchored`, también el puntal; `fully_bonded`, por defecto; `interface`, de fricción o clavo; `tieback`, anclaje; D1); `E` (kPa, 2·10⁸ por defecto); `diameter` (m, 0.019) o `area` (m², uno de los dos); `capacity` y `residual` (kN a tracción, las dos o ninguna: elástico; 100 y 0); `spacing` (m fuera del plano, 1; D6); `bond_stiffness` (kN por m de bulón y por m de deslizamiento) y `bond_strength` (kN/m, `None` elástica), solo en los tipos con interfaz; `plate` (la cabeza atada a la roca, sí); `bonded_length` (m) o `bonded_percent` (20 %) de un anclaje; `pretension` (kN, solo anclado y anclaje) y `constant_force` (sí; D5). Los valores por defecto son los de la referencia (D05) y van con el resultado (regla 12) |
+| `Bolt` | `property`; `head`, `tail` (un segmento libre en el plano: la malla no lo sigue); `installed`, una bandera por fase, en una sola tanda (D8); `pull` (kN, fuerza de arranque en la cabeza, positiva hacia fuera; solo con interfaz y sin placa, D9) y `pull_factors` (una por fase: total = factor × valor); `name`; `pattern` (el id de la fila con que se colocó, D7; vacío: suelto) |
+
+La traducción (`model/bolts.py`): los cruces del bulón con los lados de la malla (con la curva del lado
+de un T6), sus puntos y los elementos que los contienen, cada tipo como un bulón del motor, y los
+números por metro (divididos por la separación); `docs/motor/bulones.md`.
+
 ### Malla
 
 `mesh_settings` son los `MeshSettings` del mallador (spec 003). `mesh` es la malla guardada (D3):
@@ -207,13 +218,14 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `7`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `9`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
 | `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3), `water` (desde la versión 5: `pore_pressure`, `water_surfaces` (`{id de fase: id o null}`, o `null`), `hu`, `auto_hu`, `ru`, `constant_u`, `use_grid`, `sat_unit_weight`, `use_sat_unit_weight`, `k`, `kz`) |
 | `stages` | `id`, `name` |
+| `bolt_properties`, `bolts` | desde la versión 9 (spec 014, D14): las propiedades (`id`, `name`, `color`, `kind` y los campos de `BoltProperty`) y los bulones (`property`, `name`, `head`, `tail`, `installed` como `{id de fase: true/false}`, `pull`, `pull_factors` como `{id de fase: factor}` o `null`, `pattern`). Un archivo de la 8 se lee sin bulones |
 | `liner_properties`, `liners` | desde la versión 8 (spec 013, D14): las propiedades (`id`, `name`, `color`, `formulation`, `layers`, `components` con `E`, `nu`, `thickness`, `area`, `inertia`, `tension`, `compression`, `unit_weight`) y los revestimientos (`property`, `name`, `span`, `installed` como `{id de fase: true/false}`, `hinges`, `fixed_start`, `fixed_end`). Un archivo de la 7 se lee sin revestimientos |
 | `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`); desde la versión 7 (spec 012, D10), `materials` (`{id de fase: id de material}` o `null`) y `released` (`{id de fase: fracción}` o `null`). Un archivo de la 6 se lee con `null` en las dos |
 | `field_stress` | `{"kind": "constant", sigma_1, sigma_3, sigma_z, angle}` o `{"kind": "gravitational", surface, strata: [{bottom, unit_weight, k, kz}]}` |

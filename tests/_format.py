@@ -32,9 +32,20 @@ NEWLINE = chr(10)
 SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 
 
+def as_version_8(d: dict) -> dict:
+    """The content ``d`` of a file of version 9 (parsed), as version 8
+    wrote it: the same dict, changed (spec 014, D14)."""
+    d.pop("bolt_properties")
+    d.pop("bolts")
+    d["format_version"] = 8
+    return d
+
+
 def as_version_7(d: dict) -> dict:
-    """The content ``d`` of a file of version 8 (parsed), as version 7
+    """The content ``d`` of a file of version 9 or 8 (parsed), as version 7
     wrote it: the same dict, changed."""
+    if d["format_version"] == 9:
+        as_version_8(d)
     d.pop("liner_properties")
     d.pop("liners")
     d["format_version"] = 7
@@ -42,9 +53,9 @@ def as_version_7(d: dict) -> dict:
 
 
 def as_version_6(d: dict) -> dict:
-    """The content ``d`` of a file of version 8 or 7 (parsed), as version 6
+    """The content ``d`` of a file of version 9, 8 or 7 (parsed), as version 6
     wrote it: the same dict, changed."""
-    if d["format_version"] == 8:
+    if d["format_version"] >= 8:
         as_version_7(d)
     for a in d["assignments"]:
         a.pop("materials")
@@ -110,7 +121,7 @@ def as_version_3(d: dict) -> dict:
 def lines_as_version_3(lines: list[str]) -> list[str]:
     """The lines of a file of version 6, 5 or 4 without what versions 4 to 6
     add, and with its number: the lines version 3 wrote for the same model."""
-    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8)):
+    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

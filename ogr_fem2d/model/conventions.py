@@ -117,3 +117,13 @@ def user_axial(engine):
     M positive pulls the face on the right of the liner's direction, and
     V = dM/ds (docs/motor/vigas.md). The one place of this conversion."""
     return -np.asarray(engine, dtype=float)
+
+
+def user_bolt(engine_per_metre, spacing: float):
+    """The user's force of a bolt (its axial force, or the force per unit
+    length of its interface) from the engine's per metre out of the plane:
+    PER BOLT, times its spacing (spec 014, D6), and TENSION POSITIVE, as the
+    engine (D3: the magnitude of a bolt, the one the program of reference
+    gives; a pull-out gives tau < 0 at the head). The one place of this
+    conversion."""
+    return np.asarray(engine_per_metre, dtype=float) * float(spacing)

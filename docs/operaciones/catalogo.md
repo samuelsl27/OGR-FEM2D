@@ -346,6 +346,129 @@ max_size, size or elements (uniform), windows ([{polygon, size}]).
 
 ## model
 
+### `bolt_add` (edita)
+
+Put a bolt of ``property`` from ``head`` to ``tail`` (points [x, y];
+the head is where it is put in, its plate, and the pull of a pull-out
+test; spec 014, D2). Installed from stage ``install`` (the first by
+default) and, with ``remove``, taken out from that stage on (D8).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `property` | `str` | obligatorio |
+| `head` | `list` | obligatorio |
+| `tail` | `list` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `name` | `str` | `''` |
+| `install` | `str o None` | `None` |
+| `remove` | `str o None` | `None` |
+
+### `bolt_delete` (edita)
+
+Delete a bolt, by its index.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `bolt` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `bolt_edit` (edita)
+
+Change a bolt, by its index (project_summary counts them): its
+property, name, head and tail; the stage it is installed in and the one
+it is taken out in (null: never), without deleting it (spec 014, D8);
+``pull``, a pull-out force on its head (kN, out of the ground; a bolt
+with an interface and no plate, D9), factor 1 in every stage, and
+``pull_stage`` with ``pull_factor``: its factor from that stage on.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `bolt` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `property` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
+| `head` | `list o None` | `None` |
+| `tail` | `list o None` | `None` |
+| `install` | `str o None` | `None` |
+| `remove` | `any` | `'unchanged'` |
+| `pull` | `float o None` | `None` |
+| `pull_stage` | `str o None` | `None` |
+| `pull_factor` | `float o None` | `None` |
+
+### `bolt_pattern_add` (edita)
+
+Put a row of bolts of ``property`` along a stretch of a boundary (or
+all of it; spec 014, D7): heads every ``spacing`` (m) along it from its
+start, the last within it, or round a whole closed boundary short of
+the start (no bolt twice); each ``length`` (m) long; ``orientation``
+normal (to its segment; at a vertex inside the stretch, the bisector of
+the two normals; on an arc, radial), radial (from ``point_from``) or
+angle (``angle`` degrees from the horizontal); into the ground of the
+stage it is installed in, or the other way with ``flip`` true. They
+share a pattern id (``bolt_ungroup`` undoes it).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `property` | `str` | obligatorio |
+| `boundary` | `str` | obligatorio |
+| `spacing` | `float` | obligatorio |
+| `length` | `float` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `start` | `list o None` | `None` |
+| `end` | `list o None` | `None` |
+| `orientation` | `str` | `'normal'` |
+| `point_from` | `list o None` | `None` |
+| `angle` | `float` | `0.0` |
+| `flip` | `bool o None` | `None` |
+| `install` | `str o None` | `None` |
+| `remove` | `str o None` | `None` |
+
+### `bolt_property_delete` (edita)
+
+Delete a bolt property no bolt has.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `property` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `bolt_property_set` (edita)
+
+Create a bolt property (without ``property``) or change one (spec
+014): name, colour, kind (end_anchored: a spring between its two ends,
+also a strut; fully_bonded: bonded to the ground along it, the default;
+interface: with the stiffness and the strength of its bond, a friction
+bolt or a soil nail; tieback: a free length from its head and a bonded
+one at its end) and ``values``, an object with any of: E (kPa),
+diameter (m) or area (m2), capacity and residual (kN, in tension, both
+or null for both: elastic), spacing (m, out of the plane: the engine
+works per metre), bond_stiffness (kN per m of bolt and per m of slip)
+and bond_strength (kN/m, null: elastic), plate (true: the head moves with
+the ground), bonded_length (m, null: bonded_percent of the length),
+(a diameter given takes the area's place, and the other way round),
+bonded_percent, pretension (kN) and constant_force (true: in its stage
+of installation the pretension is a force, then a bar from it). The
+defaults are those of the program of reference: E 2e8 kPa, 19 mm, 100 kN
+and 0, 1 m, plate, 20 %, a constant force.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `property` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
+| `color` | `str o None` | `None` |
+| `kind` | `str o None` | `None` |
+| `values` | `dict o None` | `None` |
+
+### `bolt_ungroup` (edita)
+
+The bolts of a pattern on their own (spec 014, D7).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `pattern` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
 ### `boundary_add` (edita)
 
 Draw a boundary (external, material, excavation or stage) through
@@ -717,6 +840,26 @@ conditions that start and stop acting, and the factors that change.
 | `project_id` | `str o None` | `None` |
 
 ## results
+
+### `bolt_forces`
+
+The forces of the bolts in a stage (spec 014, D13), PER BOLT (the
+engine works per metre out of the plane and they are multiplied by the
+spacing, D6), TENSION POSITIVE: per bar along each bolt from its head,
+its distance (m) and N (kN), whether it is at its limit, marked (broken)
+or a constant force (its pretension); per point of its interface, s,
+tau (kN/m, positive when the bolt pulls the ground towards its tail: a
+pull-out gives tau < 0 at the head), the slip (m) and whether it slips;
+per point, the displacement along the bolt (m). ``bolt``: one only (its
+index). Per bolt, the largest N and how many bars and points are at
+their limit.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `bolt` | `int o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
 
 ### `liner_forces`
 

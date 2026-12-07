@@ -384,6 +384,34 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.liner_forces.value",
           "max |N| {N}, max |V| {V}, max |M| {M}; {yielded} of {beams} beams yielded "
           "(N compression positive)"),
+    # the bolts (spec 014)
+    _spec("fem.deciding.bolt_spacing", "bolt property {property}: spacing out of the plane (m)"),
+    _spec("fem.deciding.bolt_spacing.why",
+          "the engine works per metre: the stiffness, the forces and the interface are divided "
+          "by it, and the results multiplied (spec 014, D6)"),
+    _spec("fem.deciding.bolt_compression", "bolt property {property}: in compression"),
+    _spec("fem.deciding.bolt_compression.value", "elastic, with no limit"),
+    _spec("fem.deciding.bolt_compression.why", "the capacity is in tension only (spec 014, D4)"),
+    _spec("fem.deciding.bolt_pretension", "bolt property {property}: the pretension"),
+    _spec("fem.deciding.bolt_pretension.constant",
+          "a constant force in its stage of installation"),
+    _spec("fem.deciding.bolt_pretension.stiff", "with stiffness from its installation"),
+    _spec("fem.deciding.bolt_pretension.why",
+          "the constant force is the default of the program of reference (spec 014, D5)"),
+    _spec("fem.deciding.bolt_plate", "bolt property {property}: plate on the head"),
+    _spec("fem.deciding.bolt_plate.why",
+          "with a plate the head moves with the rock; without one it may slip (spec 014, D2)"),
+    _spec("fem.report.title.bolts", "Bolts"),
+    _spec("fem.report.bolt_property", "Bolt property {property}"),
+    _spec("fem.report.bolt_property.value",
+          "{kind}: E {E}, area {area}, capacity {capacity}, residual {residual}, spacing "
+          "{spacing}, interface {interface}, pretension {pretension}"),
+    _spec("fem.report.bolt", "Bolt {bolt}"),
+    _spec("fem.report.bolt.value", "{property} from {head} to {tail}, installed in {stages}"),
+    _spec("fem.report.bolt_forces", "{stage}: bolt {bolt}"),
+    _spec("fem.report.bolt_forces.value",
+          "max N {N} (tension positive); {limit} of {bars} bars at their limit; {slipping} of "
+          "{points} points of its interface slipping"),
     _spec("fem.deciding.released", "region at {point}: excavation force released by stage"),
     _spec("fem.deciding.released.why",
           "the rest is held on its boundary: the wall pressure brought down from the initial "

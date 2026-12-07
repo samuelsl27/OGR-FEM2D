@@ -471,6 +471,9 @@ def report(m: md.Model, opened=None) -> tuple[Section, ...]:
     lined = _liners(m, u, opened)
     if lined is not None:
         out = out + (lined,)
+    bolted = _bolts(m, u, opened)
+    if bolted is not None:
+        out = out + (bolted,)
     ssr = _ssr(m, u, opened)
     return out if ssr is None else out + (ssr,)
 
@@ -520,6 +523,47 @@ def _liners(m: md.Model, u, opened) -> Section | None:
                                      V=u(e["V"], Q.FORCE), M=u(e["M"], Q.MOMENT),
                                      yielded=e["yielded"], beams=e["beams"])))
     return Section("liners", say("fem.report.title.liners"), tuple(rows))
+
+
+def _bolts(m: md.Model, u, opened) -> Section | None:
+    """The bolts (spec 014): their properties, where each is and in which
+    stages, and, with results, per stage the largest axial force of each
+    (per bolt, tension positive), the bars at their limit and the points of
+    its interface that slip."""
+    if not m.bolts and not m.bolt_properties:
+        return None
+    rows = []
+    for p in m.bolt_properties:
+        interface = ("-" if p.bond_stiffness is None else
+                     f"k {_n(p.bond_stiffness)} kN/m/m, q_max "
+                     f"{'-' if p.bond_strength is None else _n(p.bond_strength)} kN/m")
+        rows.append((say("fem.report.bolt_property",
+                         property=f"{p.id}" + (f" ({p.name})" if p.name else "")),
+                     say("fem.report.bolt_property.value", kind=p.kind, E=u(p.E, Q.PRESSURE),
+                         area=_n(p.section_area), capacity=u(p.capacity, Q.FORCE),
+                         residual=u(p.residual, Q.FORCE), spacing=u(p.spacing, Q.LENGTH),
+                         interface=interface, pretension=u(p.pretension, Q.FORCE))))
+    for k, b in enumerate(m.bolts):
+        on = [s.id for s, v in zip(m.stages, b.installed) if v]
+        rows.append((say("fem.report.bolt", bolt=f"{k}" + (f" ({b.name})" if b.name else "")),
+                     say("fem.report.bolt.value", property=b.property, head=u.point(b.head),
+                         tail=u.point(b.tail), stages=", ".join(on) or "-")))
+    if opened is not None:
+        try:
+            r = opened.read_anyway()
+        except Exception:                                          # missing, damaged
+            r = None
+        if r is not None:
+            from ..results import bolts as rb
+            for k in range(r.n_stages):
+                info = r.stage_info(k)
+                label = part("fem.report.stage_named", stage=info["id"], name=info["name"])                     if info["name"] else part("fem.report.stage", stage=info["id"])
+                for bolt, e in sorted(rb.extremes(rb.tables(r, k)).items()):
+                    rows.append((say("fem.report.bolt_forces", stage=label, bolt=bolt),
+                                 say("fem.report.bolt_forces.value", N=u(e["N"], Q.FORCE),
+                                     limit=e["limit"], bars=e["bars"], slipping=e["slipping"],
+                                     points=e["points"])))
+    return Section("bolts", say("fem.report.title.bolts"), tuple(rows))
 
 
 def _ssr(m: md.Model, u, opened) -> Section | None:

@@ -144,6 +144,13 @@ _ENTRIES = [
     _spec("fem.step.liner_add", "Add liner"),
     _spec("fem.step.liner_edit", "Liner"),
     _spec("fem.step.liner_delete", "Delete liner"),
+    _spec("fem.step.bolt_property_set", "Bolt property"),
+    _spec("fem.step.bolt_property_delete", "Delete bolt property"),
+    _spec("fem.step.bolt_add", "Add bolt"),
+    _spec("fem.step.bolt_pattern_add", "Add bolt pattern"),
+    _spec("fem.step.bolt_edit", "Bolt"),
+    _spec("fem.step.bolt_delete", "Delete bolt"),
+    _spec("fem.step.bolt_ungroup", "Ungroup bolts"),
 ]
 
 #: Every message of the operations of this program, by code.

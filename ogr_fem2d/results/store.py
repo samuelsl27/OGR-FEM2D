@@ -37,6 +37,15 @@ forces of every beam at its ends (N, V, M at the first node and at the last)
 and at its points (s, N, M, Q, yielded), the parts of each component, the
 state of its points, and the moments of the rotations held; NaN where a
 beam is not installed. Optional: a file without them is read as before.
+Since v0.0.50 (spec 014, D13) a model with bolts has a ``bolts`` group (the
+head and the tail of every bolt and its spacing out of the plane, which the
+engine's forces per metre are multiplied by to give them per bolt), and
+every stage a ``bolts`` group: which bolts are installed, per bar (s at its
+start and its end, N, on its limit, marked, a constant force), per point of
+an interface (s, tau, delta, slipping), per point (s, the displacement
+along the bolt), the state of every bar and the displacements of the
+bolts' own dofs; per metre, as the engine gives them; NaN where a bolt is
+not installed. Optional, as the beams.
 
 Since v0.0.17 (spec 007, D11) a stage carries its increments: of each, its
 load factors, how it ended (converged, converged at the rounding floor, cut)
@@ -256,6 +265,62 @@ def _read_beams(g):
                 rotation_reactions={int(r): float(m) for r, m in g["rotation_reactions"][()]})
 
 
+def _write_bolts(g, outcome) -> None:
+    """The bolts of a stage (spec 014, D13), per metre, NaN where one is
+    not installed."""
+    forces = outcome.bolt_forces
+    nb = len(forces)
+    on = [f for f in forces if f is not None]
+    n_bars = max((len(f.bars) for f in on), default=0)
+    n_int = max((len(f.interface) for f in on), default=0)
+    n_pts = max((len(f.points) for f in on), default=0)
+    bars = np.full((nb, n_bars, 6), np.nan)
+    inter = np.full((nb, n_int, 4), np.nan)
+    pts = np.full((nb, n_pts, 2), np.nan)
+    states = np.full((nb, n_bars, 8), np.nan)
+    for j, f in enumerate(forces):
+        if f is None:
+            continue
+        for i, row in enumerate(f.bars):
+            bars[j, i] = [float(v) for v in row]
+        for i, row in enumerate(f.interface):
+            inter[j, i] = [float(v) for v in row]
+        for i, row in enumerate(f.points):
+            pts[j, i] = row
+        for i, s in enumerate(outcome.bolt_states[j] or ()):
+            states[j, i, :len(s)] = s
+    g.create_dataset("active", data=np.asarray(outcome.bolts_active, dtype=np.uint8))
+    g.create_dataset("bars", data=bars)
+    g.create_dataset("interface", data=inter)
+    g.create_dataset("points", data=pts)
+    g.create_dataset("states", data=states)
+    g.create_dataset("displacements", data=np.asarray(outcome.bolt_displacements, dtype=float))
+
+
+def _read_bolts(g):
+    """The bolts of a stage as the engine gave them: a dict of the fields of
+    StageOutcome (``_write_bolts``)."""
+    from ..engine.analysis import BoltForces
+    active = tuple(bool(v) for v in g["active"][()])
+    bars, inter, pts, states = (g[k][()] for k in ("bars", "interface", "points", "states"))
+    forces, st = [], []
+    for j, on in enumerate(active):
+        if not on:
+            forces.append(None)
+            st.append(None)
+            continue
+        live = [r for r in bars[j] if not np.isnan(r[0])]
+        forces.append(BoltForces(
+            tuple((float(r[0]), float(r[1]), float(r[2]), bool(r[3]), bool(r[4]), bool(r[5]))
+                  for r in live),
+            tuple((float(r[0]), float(r[1]), float(r[2]), bool(r[3]))
+                  for r in inter[j] if not np.isnan(r[0])),
+            tuple((float(r[0]), float(r[1])) for r in pts[j] if not np.isnan(r[0]))))
+        st.append([tuple(float(v) for v in states[j, i]) for i in range(len(live))])
+    return dict(bolts_active=active, bolt_forces=tuple(forces), bolt_states=tuple(st),
+                bolt_displacements=tuple(float(v) for v in g["displacements"][()]))
+
+
 def _write_increments(group, increments) -> None:
     rows = [tuple(getattr(i, name) for name in INCREMENT_COLUMNS) for i in increments]
     group.create_dataset("increments", data=np.asarray(rows, dtype=float)
@@ -359,7 +424,7 @@ class Writer:
     def __init__(self, path, *, written_by: str, core: str, engine_variant: str,
                  model_fingerprint: str, analysis: str, mesh: MeshData,
                  deciding: list[tuple[str, object, str]], level: int = GZIP_LEVEL,
-                 materials=None, beams=None):
+                 materials=None, beams=None, bolts=None):
         self.path = Path(path)
         self.tmp = self.path.with_name(self.path.name + ".tmp")
         self.level = level
@@ -383,6 +448,11 @@ class Writer:
                 b = self.f.create_group("beams")
                 b.create_dataset("nodes", data=np.asarray(beams[0], dtype=np.int64))
                 b.create_dataset("liner", data=np.asarray(beams[1], dtype=np.int64))
+            if bolts is not None and len(bolts):
+                # the bolts (spec 014, D13): head, tail and spacing of each
+                b = self.f.create_group("bolts")
+                b.create_dataset("head_tail_spacing", data=np.asarray(bolts, dtype=float)
+                                 .reshape(len(bolts), 5))
             if materials is not None:
                 # the engine's material table (interface.MATERIAL_COLUMNS), one row
                 # per material: the laws the results compute with (spec 008, D10)
@@ -441,6 +511,8 @@ class Writer:
             _big(g, "held", np.asarray(outcome.held, dtype=float), lvl)
         if getattr(outcome, "beam_forces", ()):
             _write_beams(g.create_group("beams"), outcome)
+        if getattr(outcome, "bolt_forces", ()):
+            _write_bolts(g.create_group("bolts"), outcome)
         if outcome.pore_pressures is not None:
             _big(g, "pore_pressure", np.asarray([np.nan if p is None else p
                                                   for p in outcome.pore_pressures], dtype=float),
@@ -821,6 +893,23 @@ class Results:
             g = f[self._key(k)]
             return _read_beams(g["beams"]) if "beams" in g else {}
 
+    def bolts(self):
+        """(head x, head y, tail x, tail y, spacing) of every bolt of a model
+        with bolts (spec 014, D13), or None."""
+        with self._open() as f:
+            if "bolts" not in f:
+                return None
+            return f["bolts"]["head_tail_spacing"][()]
+
+    def bolt_stage(self, k: int) -> dict:
+        """The bolts of stage ``k``: the fields of StageOutcome
+        (bolts_active, bolt_forces, bolt_states, bolt_displacements), per
+        metre; empty for a stage without bolts."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            return _read_bolts(g["bolts"]) if "bolts" in g else {}
+
     def construction(self, k: int) -> tuple[tuple, tuple, tuple | None]:
         """What entered stage ``k`` (its nodes, its elements) and the fraction
         of the excavation force held by every element (spec 012, D10): empty
@@ -880,7 +969,7 @@ class Results:
             *self._modes_and_states(k, element, active), pore_pressures=self._pressures(k, active),
             regularized=self.regularized(k), **dict(zip(
                 ("entered_nodes", "entered_elements", "held"), self.construction(k))),
-            **self.beam_stage(k))
+            **self.beam_stage(k), **self.bolt_stage(k))
 
     def _pressures(self, k, active):
         p = self.pore_pressure(k)

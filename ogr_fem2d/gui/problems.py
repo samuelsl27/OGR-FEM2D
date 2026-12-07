@@ -54,6 +54,8 @@ RULE_TEXT = {
     "grid": "The grid of pressures is not well given: Groundwater.",
     "liner_property": "A liner property is not well given: Support > Liner Properties.",
     "liner": "A liner is not well given: Support > Liners.",
+    "bolt_property": "A bolt property is not well given: Support > Bolt Properties.",
+    "bolt": "A bolt is not well given: Support > Edit Bolt.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "

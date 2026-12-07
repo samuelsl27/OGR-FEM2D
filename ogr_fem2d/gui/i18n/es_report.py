@@ -465,4 +465,38 @@ ES = {
     "(N compression positive)":
         "|N| máx. {N}, |V| máx. {V}, |M| máx. {M}; plastificaron {yielded} de {beams} vigas "
         "(N con compresión positiva)",
+    # the bolts (spec 014)
+    "bolt property {property}: spacing out of the plane (m)":
+        "propiedad de bulón {property}: separación fuera del plano (m)",
+    "the engine works per metre: the stiffness, the forces and the interface are divided "
+    "by it, and the results multiplied (spec 014, D6)":
+        "el motor trabaja por metro: la rigidez, las fuerzas y la interfaz se dividen por ella, y "
+        "los resultados se multiplican (spec 014, D6)",
+    "bolt property {property}: in compression": "propiedad de bulón {property}: a compresión",
+    "elastic, with no limit": "elástico, sin límite",
+    "the capacity is in tension only (spec 014, D4)":
+        "la capacidad es solo a tracción (spec 014, D4)",
+    "bolt property {property}: the pretension": "propiedad de bulón {property}: el pretensado",
+    "a constant force in its stage of installation":
+        "una fuerza constante en su fase de instalación",
+    "with stiffness from its installation": "con rigidez desde su instalación",
+    "the constant force is the default of the program of reference (spec 014, D5)":
+        "la fuerza constante es el defecto del programa de referencia (spec 014, D5)",
+    "bolt property {property}: plate on the head": "propiedad de bulón {property}: placa en la cabeza",
+    "with a plate the head moves with the rock; without one it may slip (spec 014, D2)":
+        "con placa la cabeza se mueve con la roca; sin ella puede deslizar (spec 014, D2)",
+    "Bolts": "Bulones",
+    "Bolt property {property}": "Propiedad de bulón {property}",
+    "{kind}: E {E}, area {area}, capacity {capacity}, residual {residual}, spacing "
+    "{spacing}, interface {interface}, pretension {pretension}":
+        "{kind}: E {E}, área {area}, capacidad {capacity}, residual {residual}, separación "
+        "{spacing}, interfaz {interface}, pretensado {pretension}",
+    "Bolt {bolt}": "Bulón {bolt}",
+    "{property} from {head} to {tail}, installed in {stages}":
+        "{property} de {head} a {tail}, instalado en {stages}",
+    "{stage}: bolt {bolt}": "{stage}: bulón {bolt}",
+    "max N {N} (tension positive); {limit} of {bars} bars at their limit; {slipping} of "
+    "{points} points of its interface slipping":
+        "N máx. {N} (tracción positiva); {limit} de {bars} barras en su límite; deslizan {slipping} "
+        "de {points} puntos de su interfaz",
 }

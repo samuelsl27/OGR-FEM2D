@@ -51,6 +51,14 @@ undoing is going back to the one before (``history``). It holds:
   (``Liner``: a property on a span, the stages it is installed in, its
   hinges at vertices of the span and whether each end has its rotation
   held);
+* since spec 014 (D14): the bolts. Their properties (``BoltProperty``, a
+  table: the kind, end anchored, fully bonded, with an interface or a
+  tieback; E, the diameter or the area, the capacity and the residual, the
+  spacing out of the plane, the interface's stiffness and strength, the
+  plate, the bonded length of a tieback, the pretension and its mode) and
+  the bolts (``Bolt``: a property from a head to a tail, free in the plane,
+  the stages it is installed in, the pull-out force on its head and its
+  factors, its name and the pattern it came from);
 * since spec 010 (D3, D5, D6): the water. The water surfaces
   (``WaterSurface``: water tables and piezometric lines, polylines out of
   the mesh), the water of every material (its method of the core,
@@ -489,6 +497,75 @@ class Liner:
     name: str = ""
 
 
+# ----------------------------------------------------------------- bolts
+#: the kinds of a bolt (spec 014, D1), those of model/bolts.py
+END_ANCHORED, FULLY_BONDED, INTERFACE, TIEBACK = (
+    "end_anchored", "fully_bonded", "interface", "tieback")
+BOLT_KINDS = (END_ANCHORED, FULLY_BONDED, INTERFACE, TIEBACK)
+#: the kinds with an interface, and those that take a pretension (D5)
+BONDED_KINDS = (INTERFACE, TIEBACK)
+TENSIONED_KINDS = (END_ANCHORED, TIEBACK)
+
+
+@dataclass(frozen=True)
+class BoltProperty:
+    """The property of a bolt (spec 014, D1, D3-D6, D14), per bolt: its kind;
+    E (kPa) and its diameter (m) or its area (m2, one of the two); its
+    capacity in tension and its residual (kN, both or neither: elastic);
+    its spacing out of the plane (m); the stiffness of its interface (kN per
+    m of bolt and per m of slip) and its strength (kN/m; None: elastic), for
+    the kinds with one; whether the head of one with an interface has a
+    plate; the bonded length of a tieback (m; None: ``bonded_percent`` of
+    its length); its pretension (kN) and whether it is a constant force in
+    its stage of installation. The defaults are those of the program of
+    reference (D05 of the interface analysis): they change the result and go
+    with it (rule 12)."""
+    id: str
+    name: str = ""
+    color: str = "#8c4a12"
+    kind: str = FULLY_BONDED
+    E: float | None = 2.0e8
+    diameter: float | None = 0.019
+    area: float | None = None
+    capacity: float | None = 100.0
+    residual: float | None = 0.0
+    spacing: float = 1.0
+    bond_stiffness: float | None = None
+    bond_strength: float | None = None
+    plate: bool = True
+    bonded_length: float | None = None
+    bonded_percent: float = 20.0
+    pretension: float = 0.0
+    constant_force: bool = True
+
+    @property
+    def section_area(self) -> float | None:
+        if self.area is not None:
+            return self.area
+        if self.diameter is None:
+            return None
+        return math.pi * self.diameter ** 2 / 4.0
+
+
+@dataclass(frozen=True)
+class Bolt:
+    """A bolt (spec 014, D2, D8, D9, D14): ``property`` from ``head`` to
+    ``tail`` (a segment in the plane; the mesh does not follow it),
+    installed in the stages ``installed`` says (one run, from its
+    installation to its removal); ``pull``, a pull-out force on its head
+    (kN, positive out of the ground; only a bolt with an interface and no
+    plate), total factor x value in each stage; ``pattern``, the id of the
+    row it was placed with (D7; empty: placed alone)."""
+    property: str
+    head: Point
+    tail: Point
+    installed: tuple[bool, ...] = ()
+    pull: float = 0.0
+    pull_factors: tuple[float, ...] = ()
+    name: str = ""
+    pattern: str = ""
+
+
 # ------------------------------------------------------------------ mesh
 @dataclass(frozen=True)
 class StoredMesh:
@@ -644,6 +721,15 @@ class Model:
     #: the liners (spec 013, D14)
     liner_properties: tuple[LinerProperty, ...] = ()
     liners: tuple[Liner, ...] = ()
+    #: the bolts (spec 014, D14)
+    bolt_properties: tuple[BoltProperty, ...] = ()
+    bolts: tuple[Bolt, ...] = ()
+
+    def bolt_property(self, property_id: str) -> BoltProperty | None:
+        for x in self.bolt_properties:
+            if x.id == property_id:
+                return x
+        return None
 
     def liner_property(self, property_id: str) -> LinerProperty | None:
         for x in self.liner_properties:
@@ -695,6 +781,7 @@ RULES = (
     "left_of_axis", "material", "material_id", "stage", "assignment",
     "released", "field", "default_restraint", "condition", "load", "mesh", "solver",
     "ssr", "ssr_area", "water_surface", "water", "grid", "liner_property", "liner",
+    "bolt_property", "bolt",
 )
 
 
@@ -1304,6 +1391,111 @@ def _liner_problems(m: Model, add) -> None:
                     add("liner", where, f"the hinge {h} is not a vertex inside its span")
 
 
+def bolt_property_problems(p: BoltProperty) -> list[str]:
+    """What is wrong with the numbers of a bolt property (spec 014): its
+    kind; E > 0; a diameter or an area above 0 (one of the two); the
+    capacity and the residual, both or neither, 0 <= residual <= capacity;
+    the spacing above 0; an interface stiffness above 0 exactly for the
+    kinds with one, its strength above 0 or none; the bonded length of a
+    tieback inside it (checked per bolt) or its percent in (0, 100); the
+    pretension, from 0, only for the kinds that take it and not above the
+    capacity."""
+    out = []
+    if p.kind not in BOLT_KINDS:
+        return [f"the kind {p.kind!r} is not one of {BOLT_KINDS}"]
+    numbers = (p.E, p.diameter, p.area, p.capacity, p.residual, p.spacing, p.bond_stiffness,
+               p.bond_strength, p.bonded_length, p.bonded_percent, p.pretension)
+    if not all(v is None or _finite(v) for v in numbers):
+        return ["its numbers are finite numbers or none"]
+    if not (p.E is not None and p.E > 0.0):
+        out.append("E is a number above 0")
+    if (p.diameter is None) == (p.area is None):
+        out.append("a diameter or an area (one of the two)")
+    elif (p.diameter or p.area) <= 0.0:
+        out.append("the diameter or the area is a number above 0")
+    if (p.capacity is None) != (p.residual is None):
+        out.append("the capacity and the residual go together (none: elastic)")
+    elif p.capacity is not None and not (p.capacity > 0.0 and 0.0 <= p.residual <= p.capacity):
+        out.append("the capacity is above 0 and the residual from 0 to it")
+    if not p.spacing > 0.0:
+        out.append("the spacing out of the plane is a number above 0")
+    if p.kind in BONDED_KINDS:
+        if not (p.bond_stiffness is not None and p.bond_stiffness > 0.0):
+            out.append("a bolt with an interface needs its stiffness, above 0")
+        if p.bond_strength is not None and not p.bond_strength > 0.0:
+            out.append("the strength of the interface is above 0 or none")
+    elif p.bond_stiffness is not None or p.bond_strength is not None:
+        out.append(f"a {p.kind} bolt has no interface: no stiffness or strength of it")
+    if p.kind == TIEBACK:
+        if p.bonded_length is not None and not p.bonded_length > 0.0:
+            out.append("the bonded length is above 0")
+        if not 0.0 < p.bonded_percent < 100.0:
+            out.append("the bonded percent is above 0 and below 100")
+    if not p.pretension >= 0.0:
+        out.append("the pretension is a number from 0")
+    elif p.pretension > 0.0:
+        if p.kind not in TENSIONED_KINDS:
+            out.append(f"a {p.kind} bolt takes no pretension (spec 014, D5)")
+        elif p.capacity is not None and p.pretension > p.capacity:
+            out.append("the pretension is above the capacity")
+    if not (isinstance(p.plate, bool) and isinstance(p.constant_force, bool)):
+        out.append("the plate and the mode of the pretension are true or false")
+    return out
+
+
+def bonded_fraction(p: BoltProperty, length: float) -> float:
+    """The fraction of a tieback's ``length`` bonded, from its tail."""
+    if p.bonded_length is not None:
+        return p.bonded_length / length
+    return p.bonded_percent / 100.0
+
+
+def _bolt_problems(m: Model, add) -> None:
+    """The bolts (spec 014, D14): their properties, with unique ids and
+    valid numbers; each bolt with a property that exists, a head and a
+    tail apart, installed in one run of stages; a pull-out force only on a
+    bolt with an interface and no plate, with a factor per stage; the
+    bonded length of a tieback inside it; none in axisymmetry (D12)."""
+    seen = set()
+    for x in m.bolt_properties:
+        where = f"bolt property {x.id!r}" + (f" ({x.name})" if x.name else "")
+        if not isinstance(x.id, str) or not x.id or x.id in seen:
+            add("bolt_property", where, "needs an id of its own")
+        seen.add(x.id)
+        for why in bolt_property_problems(x):
+            add("bolt_property", where, why)
+    n = len(m.stages)
+    if m.bolts and m.analysis == AXISYMMETRIC:
+        add("bolt", "model", "bolts in axisymmetry are out of spec 014 (D12)")
+    for k, b in enumerate(m.bolts):
+        where = f"bolt {k}" + (f" ({b.name})" if b.name else "")
+        p = m.bolt_property(b.property)
+        if p is None:
+            add("bolt", where, f"property {b.property!r} does not exist")
+        if not (_point(b.head) and _point(b.tail)):
+            add("bolt", where, "its head and its tail are two numbers each")
+            continue
+        length = math.dist(b.head, b.tail)
+        if length <= 1e-9 * max(1.0, *map(abs, b.head + b.tail)):
+            add("bolt", where, "its head and its tail are at the same place")
+        if not _per_stage(b.installed, n, lambda v: isinstance(v, bool)):
+            add("bolt", where, f"needs one flag per stage ({n}): whether it is installed")
+        elif sum(1 for i, v in enumerate(b.installed) if v and (i == 0 or not b.installed[i - 1])) != 1:
+            add("bolt", where, "is installed in one run of stages: from its installation to "
+                               "its removal (spec 014, D8)")
+        if not _finite(b.pull):
+            add("bolt", where, "the pull-out force is a number")
+        elif b.pull != 0.0:
+            if p is not None and not (p.kind == INTERFACE and not p.plate):
+                add("bolt", where, "a pull-out force needs a bolt with an interface and no "
+                                   "plate (spec 014, D9)")
+            if not _per_stage(b.pull_factors, n, _finite):
+                add("bolt", where, f"needs one factor of its pull-out force per stage ({n})")
+        if p is not None and p.kind == TIEBACK and p.bonded_length is not None \
+                and length > 0.0 and not p.bonded_length < length:
+            add("bolt", where, "the bonded length of its tieback is not below its length")
+
+
 def problems(m: Model) -> list[Problem]:
     """Every problem of the model as a document, in the order found (empty
     when valid). The regions are checked when the rest allows it."""
@@ -1329,6 +1521,7 @@ def problems(m: Model) -> list[Problem]:
     _ssr_problems(m, add)
     _water_problems(m, add)
     _liner_problems(m, add)
+    _bolt_problems(m, add)
     return out
 
 

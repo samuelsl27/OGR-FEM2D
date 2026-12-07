@@ -65,15 +65,27 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.50: el modelo, el archivo, la traducción, las operaciones y los resultados
 
-- [ ] T6. **El modelo** (D14): `BoltProperty`, `Bolt`; sus reglas; las ediciones.
-- [ ] T7. **El archivo** versión 9, que lee la 8; la huella; `docs/modelo/formato.md`.
-- [ ] T8. **La traducción**: cruces con la malla (lados rectos y curvos, nudos, lados recorridos),
+- [x] T6. **El modelo** (D14): `BoltProperty`, `Bolt`; sus reglas; las ediciones.
+- [x] T7. **El archivo** versión 9, que lee la 8; la huella; `docs/modelo/formato.md`.
+- [x] T8. **La traducción**: cruces con la malla (lados rectos y curvos, nudos, lados recorridos),
   puntos y grados por tipo, candidatos, secciones por metro, fases, la fuerza de arranque;
   `deciding_values` (la separación y los modos, regla 12); los errores con el nombre del bulón.
-- [ ] T9. **El patrón** (D7) y **las operaciones**: `bolt_property_set`, `bolt_property_delete`,
+- [x] T9. **El patrón** (D7) y **las operaciones**: `bolt_property_set`, `bolt_property_delete`,
   `bolt_add`, `bolt_pattern_add`, `bolt_edit`, `bolt_delete`, `bolt_ungroup`; el catálogo.
-- [ ] T10. **Los resultados**: por fase en el `.h5`, por bulón; `bolt_forces`; el informe. Cierre de
+- [x] T10. **Los resultados**: por fase en el `.h5`, por bulón; `bolt_forces`; el informe. Cierre de
   la parte B (changelog, 0.0.50).
+
+  *Hecho (2026-12-07, v0.0.50)*, T6 a T10 en un commit: `tests/test_bolts_model_v0050.py` (14
+  tests). Mutaciones, 19 de 19 detectadas (17 a la primera; las dos que se escaparon ganaron su
+  test): las dos tandas de fases; la residual sobre la capacidad; la fuerza de arranque con placa;
+  las tablas de fase sin los bulones; el anillo con el bulón de cierre repetido; sin el lado del
+  terreno; sin la bisectriz; EA y la fuerza de arranque sin dividir por la separación; el archivo sin
+  bulones; la huella con el patrón; la huella con las claves de los bulones aunque no los haya (se
+  escapó: el test comparaba dos modelos sin bulones; ahora, con la huella de la v0.0.49); los
+  resultados sin multiplicar por la separación; el `.h5` sin bulones; lo que decide sin ellos; el
+  informe sin su sección; los nombres de los problemas; un bulón fuera de la malla sin nombre; el
+  tramo adherido del anclaje (se escapó: el test traducía con la misma función; ahora, el punto
+  donde acaba el tramo libre).
 
 ## Parte C — v0.0.51: la interfaz
 

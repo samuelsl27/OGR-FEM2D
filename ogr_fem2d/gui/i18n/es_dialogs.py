@@ -362,6 +362,10 @@ ES = {
         "revestimiento.",
     "A liner is not well given: Support > Liners.":
         "Un revestimiento no está bien dado: Soporte > Revestimientos.",
+    "A bolt property is not well given: Support > Bolt Properties.":
+        "Una propiedad de bulón no está bien dada: Soporte > Propiedades de bulón.",
+    "A bolt is not well given: Support > Edit Bolt.":
+        "Un bulón no está bien dado: Soporte > Editar bulón.",
     "The grid of pressures is not well given: Groundwater.":
         "La rejilla de presiones está mal dada: Agua.",
     "The mesh is not well formed: Mesh > Discretize and Mesh.":

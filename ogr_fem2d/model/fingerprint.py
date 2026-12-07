@@ -30,7 +30,9 @@ writes them (the shortest text that reads back to the same number).
   (D14) are in when the model has any, their properties without their names
   and colours, named by their place, and the liners without their names;
   out when it has none (a model without them keeps its fingerprint). The
-  results of
+  bolts of spec 014 (D14) the same way: their properties without names and
+  colours, named by their place, the bolts without their names and their
+  patterns (a row ungrouped is the same model). The results of
   spec 005 will carry it (ADR-0003).
 * ``document_fingerprint``: everything in the file but ``written_by``, which
   is who wrote it, not what it holds.
@@ -137,6 +139,17 @@ def _by_place(d: dict) -> dict:
             ln["property"] = prop.get(ln["property"], ln["property"])
             ln["span"] = span(ln["span"])
             ln["installed"] = per_stage(ln["installed"])
+    if "bolts" in d:
+        prop = {x["id"]: k for k, x in enumerate(d["bolt_properties"])}
+        for x in d["bolt_properties"]:
+            for key in ("id", "name", "color"):
+                x.pop(key)
+        for b in d["bolts"]:
+            b.pop("name")
+            b.pop("pattern")
+            b["property"] = prop.get(b["property"], b["property"])
+            b["installed"] = per_stage(b["installed"])
+            b["pull_factors"] = per_stage(b["pull_factors"])
     return d
 
 
@@ -162,6 +175,9 @@ def model_fingerprint(m) -> str:
     if not d.get("liner_properties") and not d.get("liners"):
         d.pop("liner_properties", None)
         d.pop("liners", None)
+    if not d.get("bolt_properties") and not d.get("bolts"):
+        d.pop("bolt_properties", None)
+        d.pop("bolts", None)
     return digest(_by_place(d))
 
 

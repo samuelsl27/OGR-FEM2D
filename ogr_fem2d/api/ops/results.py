@@ -39,7 +39,7 @@ from ogr_core.api.coerce import coerce_value, point, points
 
 from ...report import info
 from ...results import calculate as calc
-from ...results import drawing, liners, queries, table
+from ...results import bolts, drawing, liners, queries, table
 from ...results import quantities as qt
 from ..messages import say
 from ..registry import OPERATIONS
@@ -439,3 +439,30 @@ def liner_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = No
                           "two beams, N and V on the bisector of the two (D17)",
             "rows": [liners.as_dict(row) for row in table],
             "extremes": {str(k): v for k, v in liners.extremes(table).items()}}
+
+
+@OPERATIONS.operation("bolt_forces", toolset="results")
+def bolt_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
+                bolt: Optional[int] = None, allow_invalid: bool = False) -> dict:
+    """The forces of the bolts in a stage (spec 014, D13), PER BOLT (the
+    engine works per metre out of the plane and they are multiplied by the
+    spacing, D6), TENSION POSITIVE: per bar along each bolt from its head,
+    its distance (m) and N (kN), whether it is at its limit, marked (broken)
+    or a constant force (its pretension); per point of its interface, s,
+    tau (kN/m, positive when the bolt pulls the ground towards its tail: a
+    pull-out gives tau < 0 at the head), the slip (m) and whether it slips;
+    per point, the displacement along the bolt (m). ``bolt``: one only (its
+    index). Per bolt, the largest N and how many bars and points are at
+    their limit."""
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    view = _view(r, views, stage)
+    found = bolts.tables(r, view.stage)
+    if bolt is not None:
+        k = coerce_value(bolt, int, "bolt")
+        found = [t for t in found if t.bolt == k]
+    return {"state": opened.status, "stage": view.info["id"],
+            "units": {"N": "kN", "tau": "kN/m", "s": "m", "delta": "m", "u": "m"},
+            "convention": "per bolt, tension positive; tau along the bolt from its head to its "
+                          "tail (spec 014, D3, D6)",
+            "bolts": [bolts.as_dict(t) for t in found],
+            "extremes": {str(k): v for k, v in bolts.extremes(found).items()}}

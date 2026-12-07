@@ -75,6 +75,20 @@ donde la viga no está instalada. Las consultas los dan con N con compresión po
 (`results/liners.py`, `conventions.user_axial`) y, en los nudos entre dos vigas de un revestimiento,
 N y V en los ejes de la bisectriz de las dos (spec 013, D17); el archivo guarda los de cada viga.
 
+### `/bolts` (opcional, v0.0.50: los bulones, spec 014)
+
+| Dataset | Tipo | Qué es |
+|---|---|---|
+| `head_tail_spacing` | f8 (n × 5) | la cabeza (x, y), la cola (x, y) y la separación fuera del plano de cada bulón |
+
+Cada fase con bulones tiene `/stages/NNNN/bolts`: `active` (u1, n), `bars` (n × b × 6: s al principio
+y al final, N, si está en su límite, si está marcada y si era una fuerza constante), `interface`
+(n × p × 4: s, τ, δ y si desliza), `points` (n × q × 2: s y el desplazamiento según el bulón),
+`states` (n × b × 8: el estado de las barras) y `displacements` (los grados propios de los bulones);
+**por metro**, como el motor, tracción positiva; NaN donde el bulón no está instalado. Las consultas
+los dan **por bulón**, multiplicados por su separación (`results/bolts.py`,
+`conventions.user_bolt`).
+
 ### `/deciding`
 
 Tabla de texto (k × 3): lo que decidió el resultado y no se dibujó (`translate.deciding_values`,

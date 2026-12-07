@@ -125,6 +125,8 @@ class TestTheInterface:
                     elif s > ls + bar:
                         assert not slipping, (f, s, ls)
                 assert any(p[3] for p in forces.interface) == (ls > 0.0)
+                # D3: tau along the bolt from its head; a pull-out drags the rock outwards
+                assert forces.interface[0][1] < 0.0 and forces.bars[0][2] > 0.0
 
     def test_it_converges_with_the_bars(self):
         d = _bolted.STR12

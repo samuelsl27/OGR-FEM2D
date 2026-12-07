@@ -68,8 +68,11 @@ def _each_stage_table(m: md.Model, change) -> md.Model:
     materials = tuple(replace(x, water_surfaces=change(x.water_surfaces)) if x.water_surfaces
                       else x for x in m.materials)
     liners = tuple(replace(ln, installed=change(ln.installed)) for ln in m.liners)
+    bolts = tuple(replace(b, installed=change(b.installed),
+                          pull_factors=change(b.pull_factors) if b.pull_factors else ())
+                  for b in m.bolts)
     return replace(m, assignments=assignments, conditions=conditions, loads=loads,
-                   materials=materials, liners=liners)
+                   materials=materials, liners=liners, bolts=bolts)
 
 
 def insert_stage(m: md.Model, index: int, stage_id: str, name: str = "") -> md.Model:
@@ -215,6 +218,42 @@ def liner_stages(m: md.Model, index: int) -> tuple[str, str | None]:
     first = flags.index(True)
     rest = [i for i in range(first, len(flags)) if not flags[i]]
     return m.stages[first].id, (m.stages[rest[0]].id if rest else None)
+
+
+def set_bolt_stages(m: md.Model, index: int, install: str, remove: str | None = None
+                    ) -> md.Model:
+    """Bolt ``index`` installed from stage ``install`` and, with ``remove``,
+    taken out from that stage on (spec 014, D8: editable without deleting
+    it; the removal after the installation)."""
+    k = _edit_index(m.bolts, index, "bolt")
+    first = m.stage_index(install)
+    last = len(m.stages) if remove is None else m.stage_index(remove)
+    if last <= first:
+        raise md.ModelError([Problem("bolt", f"bolt {k}",
+                                     "is taken out after it is installed (spec 014, D8)")])
+    flags = tuple(first <= i < last for i in range(len(m.stages)))
+    bolts = m.bolts[:k] + (replace(m.bolts[k], installed=flags),) + m.bolts[k + 1:]
+    return md.refuse_new_problems(m, replace(m, bolts=bolts))
+
+
+def bolt_stages(m: md.Model, index: int) -> tuple[str, str | None]:
+    """(the id of the stage a bolt is installed in, that of the stage it is
+    taken out in, or None)."""
+    flags = m.bolts[index].installed
+    first = flags.index(True)
+    rest = [i for i in range(first, len(flags)) if not flags[i]]
+    return m.stages[first].id, (m.stages[rest[0]].id if rest else None)
+
+
+def set_bolt_pull_factor(m: md.Model, index: int, stage_id: str, factor: float,
+                         only: bool = False) -> md.Model:
+    """The factor of the pull-out force of bolt ``index`` in stage
+    ``stage_id`` and the stages after it (or in it alone)."""
+    k = _edit_index(m.bolts, index, "bolt")
+    b = m.bolts[k]
+    factors = b.pull_factors or md.every_stage(m, 1.0)
+    new = replace(b, pull_factors=_write(factors, m.stage_index(stage_id), float(factor), only))
+    return md.refuse_new_problems(m, replace(m, bolts=m.bolts[:k] + (new,) + m.bolts[k + 1:]))
 
 
 def _edit_index(items, index, what):

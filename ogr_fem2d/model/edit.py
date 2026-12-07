@@ -625,6 +625,132 @@ def delete_liner(m: md.Model, index: int) -> md.Model:
     return replace(m, liners=m.liners[:k] + m.liners[k + 1:])
 
 
+# ----------------------------------------------------------------- bolts
+def next_bolt_property_id(m: md.Model) -> str:
+    """A free id for a new bolt property: ``b`` and the first number not
+    taken (spec 014)."""
+    taken = {x.id for x in m.bolt_properties}
+    k = 1
+    while f"b{k}" in taken:
+        k += 1
+    return f"b{k}"
+
+
+def _bolt_property(m: md.Model, property_id: str) -> md.BoltProperty:
+    p = m.bolt_property(property_id)
+    if p is None:
+        known = ", ".join(repr(x.id) for x in m.bolt_properties) or "none"
+        _fail("bolt_property_unknown", f"bolt property {property_id!r}",
+              f"does not exist (the bolt properties are: {known})")
+    return p
+
+
+def add_bolt_property(m: md.Model, property_id: str | None = None, **values) -> md.Model:
+    """A new bolt property at the end of the list, with ``values`` (the
+    fields of ``BoltProperty``)."""
+    pid = next_bolt_property_id(m) if property_id is None else property_id
+    p = _changed(md.BoltProperty(pid), values, f"bolt property {pid!r}",
+                 _fields(md.BoltProperty, ("id",)))
+    return md.refuse_new_problems(m, replace(m, bolt_properties=m.bolt_properties + (p,)))
+
+
+def set_bolt_property(m: md.Model, property_id: str, **changes) -> md.Model:
+    p = _changed(_bolt_property(m, property_id), changes, f"bolt property {property_id!r}",
+                 _fields(md.BoltProperty, ("id",)))
+    return md.refuse_new_problems(m, replace(m, bolt_properties=tuple(
+        p if x.id == property_id else x for x in m.bolt_properties)))
+
+
+def delete_bolt_property(m: md.Model, property_id: str) -> md.Model:
+    """Refused while a bolt has it."""
+    _bolt_property(m, property_id)
+    users = [f"bolt {k}" for k, b in enumerate(m.bolts) if b.property == property_id]
+    if users:
+        _fail("in_use", f"bolt property {property_id!r}",
+              f"{', '.join(users[:8])}{', ...' if len(users) > 8 else ''} have it: give them "
+              "another first")
+    return replace(m, bolt_properties=tuple(x for x in m.bolt_properties if x.id != property_id))
+
+
+def _installed(m: md.Model, install: str | None, remove: str | None) -> tuple[bool, ...]:
+    first = 0 if install is None else m.stage_index(install)
+    last = len(m.stages) if remove is None else m.stage_index(remove)
+    if last <= first:
+        _fail("bolt", "bolt", "is taken out after it is installed (spec 014, D8)")
+    return tuple(first <= i < last for i in range(len(m.stages)))
+
+
+def add_bolt(m: md.Model, property_id: str, head, tail, name: str = "",
+             install: str | None = None, remove: str | None = None) -> md.Model:
+    """A bolt of ``property_id`` from ``head`` to ``tail``, installed from
+    stage ``install`` (None: the first) to ``remove`` (None: never taken out;
+    spec 014, D8)."""
+    _bolt_property(m, property_id)
+    b = md.Bolt(property_id, _pt(head), _pt(tail), _installed(m, install, remove), name=name)
+    return md.refuse_new_problems(m, replace(m, bolts=m.bolts + (b,)))
+
+
+def _span_ok(m: md.Model, span: md.Span) -> None:
+    b = _boundary(m, span.boundary)
+    if md.span_indices(b, span) is None:
+        _fail("span", f"span {span!r}", f"is not a stretch of {md.boundary_name(b)}")
+
+
+def next_pattern_id(m: md.Model) -> str:
+    taken = {b.pattern for b in m.bolts}
+    k = 1
+    while f"p{k}" in taken:
+        k += 1
+    return f"p{k}"
+
+
+def add_bolt_pattern(m: md.Model, property_id: str, span: md.Span, spacing: float,
+                     length: float, orientation: str = "normal", point=None, angle: float = 0.0,
+                     flip: bool | None = None, install: str | None = None,
+                     remove: str | None = None) -> md.Model:
+    """A row of bolts along ``span`` (spec 014, D7; ``bolts.pattern``), one
+    pattern id for all of them so it can be ungrouped."""
+    from . import bolts as mbolts
+    _bolt_property(m, property_id)
+    _span_ok(m, span)
+    installed = _installed(m, install, remove)
+    try:
+        rows = mbolts.pattern(m, span, float(spacing), float(length), orientation,
+                              None if point is None else _pt(point), float(angle), flip,
+                              installed.index(True))
+    except ValueError as err:
+        _fail("bolt", "bolt pattern", str(err))
+    if not rows:
+        _fail("bolt", "bolt pattern", "the span holds no bolt")
+    pid = next_pattern_id(m)
+    new = tuple(md.Bolt(property_id, _pt(h), _pt(tl), installed, pattern=pid) for h, tl in rows)
+    return md.refuse_new_problems(m, replace(m, bolts=m.bolts + new))
+
+
+def set_bolt(m: md.Model, index: int, **changes) -> md.Model:
+    k = _index(m.bolts, index, "bolt")
+    for key in ("head", "tail"):
+        if key in changes:
+            changes[key] = _pt(changes[key])
+    if changes.get("pull") and not m.bolts[k].pull_factors and "pull_factors" not in changes:
+        changes["pull_factors"] = md.every_stage(m, 1.0)
+    b = _changed(m.bolts[k], changes, f"bolt {k}", _fields(md.Bolt))
+    return md.refuse_new_problems(m, replace(m, bolts=m.bolts[:k] + (b,) + m.bolts[k + 1:]))
+
+
+def delete_bolt(m: md.Model, index: int) -> md.Model:
+    k = _index(m.bolts, index, "bolt")
+    return replace(m, bolts=m.bolts[:k] + m.bolts[k + 1:])
+
+
+def ungroup_bolts(m: md.Model, pattern: str) -> md.Model:
+    """The bolts of ``pattern`` on their own (spec 014, D7)."""
+    if not pattern or not any(b.pattern == pattern for b in m.bolts):
+        _fail("bolt_pattern_unknown", f"pattern {pattern!r}", "no bolt has it")
+    return replace(m, bolts=tuple(replace(b, pattern="") if b.pattern == pattern else b
+                                  for b in m.bolts))
+
+
 # ----------------------------------------------------- the field stress
 def set_field(m: md.Model, field: md.ConstantField | md.GravityField | md.SurfaceGravityField
               ) -> md.Model:

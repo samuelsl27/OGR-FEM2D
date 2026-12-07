@@ -61,7 +61,7 @@ from ..engine.reference.hoek_brown import HoekBrown
 from ..engine.reference.mohr_coulomb import MohrCoulomb
 from ..mesh import geometry as g
 from ..mesh import mesher
-from . import conditions, field, fingerprint, liners, loads, water
+from . import bolts, conditions, field, fingerprint, liners, loads, water
 from . import model as md
 from . import regions
 
@@ -332,6 +332,8 @@ def to_engine(m: md.Model) -> em.EngineModel:
     element_material = ctx.element_materials(0, index)
     # the liners (spec 013): their sections and beams, and their stages
     lined = liners.engine_liners(ctx)
+    # the bolts (spec 014): their sections per metre, the bolts on the mesh, their stages
+    bolted = bolts.engine_bolts(ctx)
     stages = []
     for k in range(len(m.stages)):
         active = ctx.active_elements(k)
@@ -345,10 +347,12 @@ def to_engine(m: md.Model) -> em.EngineModel:
                                nodal_loads=nodal, edge_loads=edge,
                                element_material=None if own == element_material else own,
                                held=held, beams_active=lined.beams_active[k],
-                               rotation_restraints=lined.rotation_restraints[k], **settings))
+                               rotation_restraints=lined.rotation_restraints[k],
+                               bolts_active=bolted.bolts_active[k] if m.bolts else None,
+                               bolt_loads=bolted.bolt_loads[k], **settings))
     base = em.EngineModel(m.analysis, ctx.mesh.nodes, ctx.mesh.elements, materials,
                           element_material, tuple(stages), sections=lined.sections,
-                          beams=lined.beams)
+                          beams=lined.beams, bolt_sections=bolted.sections, bolts=bolted.bolts)
     first = None
     if water.has_water(m):
         # the water of every stage (spec 010, T6): pressures and weights per
@@ -435,8 +439,13 @@ def _name_engine_problem(p: em.Problem, ctx: Context, beam_liner=()) -> em.Probl
             return match.group(0)
         return f"beam {j} ({liners.liner_name(m, beam_liner[j])})"
 
+    def bolt(match):
+        j = int(match.group(1))
+        return bolts.bolt_name(m, j) if j < len(m.bolts) else match.group(0)
+
     named = re.sub(r"stage (\d+)", stage, where)
     named = re.sub(r"beam (\d+)", beam, named)
+    named = re.sub(r"(?<!section )bolt (\d+)", bolt, named)
     named = re.sub(r"element (\d+)", element, named)
     named = re.sub(r"node (\d+)", node, named)
     named = re.sub(r"material (\d+)", material, named)
@@ -492,6 +501,33 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += ssr_values(m)
     out += water_values(m)
     out += liner_values(m)
+    out += bolt_values(m)
+    return out
+
+
+def bolt_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the bolts (rule 12; spec 014, D3-D6): the spacing out of
+    the plane of every property a bolt has (the engine works per metre),
+    that a bolt is elastic in compression, the mode of a pretension, and
+    whether the head of one with an interface has a plate."""
+    from .report_messages import say
+    out = []
+    used = [p for p in m.bolt_properties if any(b.property == p.id for b in m.bolts)]
+    for p in used:
+        out.append((say("fem.deciding.bolt_spacing", property=repr(p.id)), p.spacing,
+                    say("fem.deciding.bolt_spacing.why")))
+        if p.capacity is not None:
+            out.append((say("fem.deciding.bolt_compression", property=repr(p.id)),
+                        say("fem.deciding.bolt_compression.value"),
+                        say("fem.deciding.bolt_compression.why")))
+        if p.pretension > 0.0:
+            out.append((say("fem.deciding.bolt_pretension", property=repr(p.id)),
+                        say("fem.deciding.bolt_pretension.constant" if p.constant_force
+                            else "fem.deciding.bolt_pretension.stiff"),
+                        say("fem.deciding.bolt_pretension.why")))
+        if p.kind == md.INTERFACE:
+            out.append((say("fem.deciding.bolt_plate", property=repr(p.id)), p.plate,
+                        say("fem.deciding.bolt_plate.why")))
     return out
 
 

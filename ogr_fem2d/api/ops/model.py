@@ -699,3 +699,188 @@ def liner_delete(ws, liner: int, project_id: Optional[str] = None) -> dict:
     handle, _m = edit(ws, project_id, say("fem.step.liner_delete"),
                       lambda m: ed.delete_liner(m, k))
     return {"project_id": handle.id, "deleted": k}
+
+
+# ----------------------------------------------------------------- bolts
+_BOLT_NUMBERS = ("E", "diameter", "area", "capacity", "residual", "spacing", "bond_stiffness",
+                 "bond_strength", "bonded_length", "bonded_percent", "pretension")
+_BOLT_NULLABLE = ("diameter", "area", "capacity", "residual", "bond_stiffness", "bond_strength",
+                  "bonded_length")
+
+
+@OPERATIONS.operation("bolt_property_set", toolset="model", mutates=True)
+def bolt_property_set(ws, project_id: Optional[str] = None, property: Optional[str] = None,
+                      name: Optional[str] = None, color: Optional[str] = None,
+                      kind: Optional[str] = None, values: Optional[dict] = None) -> dict:
+    """Create a bolt property (without ``property``) or change one (spec
+    014): name, colour, kind (end_anchored: a spring between its two ends,
+    also a strut; fully_bonded: bonded to the ground along it, the default;
+    interface: with the stiffness and the strength of its bond, a friction
+    bolt or a soil nail; tieback: a free length from its head and a bonded
+    one at its end) and ``values``, an object with any of: E (kPa),
+    diameter (m) or area (m2), capacity and residual (kN, in tension, both
+    or null for both: elastic), spacing (m, out of the plane: the engine
+    works per metre), bond_stiffness (kN per m of bolt and per m of slip)
+    and bond_strength (kN/m, null: elastic), plate (true: the head moves with
+    the ground), bonded_length (m, null: bonded_percent of the length),
+    (a diameter given takes the area's place, and the other way round),
+    bonded_percent, pretension (kN) and constant_force (true: in its stage
+    of installation the pretension is a force, then a bar from it). The
+    defaults are those of the program of reference: E 2e8 kPa, 19 mm, 100 kN
+    and 0, 1 m, plate, 20 %, a constant force."""
+    given: dict = {}
+    if name is not None:
+        given["name"] = coerce_value(name, str, "name")
+    if color is not None:
+        given["color"] = coerce_value(color, str, "color")
+    if kind is not None:
+        if kind not in md.BOLT_KINDS:
+            raise unknown("kind", kind, list(md.BOLT_KINDS))
+        given["kind"] = kind
+    for key, value in (values or {}).items():
+        if key in ("plate", "constant_force"):
+            given[key] = coerce_value(value, bool, key)
+        elif key in _BOLT_NUMBERS:
+            given[key] = (_opt(value, float, key) if key in _BOLT_NULLABLE
+                          else coerce_value(value, float, key))
+        else:
+            raise unknown("bolt value", key, list(_BOLT_NUMBERS) + ["plate", "constant_force"])
+    # the section by its diameter or by its area: the one given takes the other's place
+    for key, other in (("area", "diameter"), ("diameter", "area")):
+        if given.get(key) is not None and other not in given:
+            given[other] = None
+    out: dict = {}
+
+    def change(m):
+        if property is None:
+            out["property"] = ed.next_bolt_property_id(m)
+            return ed.add_bolt_property(m, out["property"], **given)
+        out["property"] = property
+        return ed.set_bolt_property(m, property, **given)
+
+    handle, _m = edit(ws, project_id, say("fem.step.bolt_property_set"), change)
+    return {"project_id": handle.id, "property": out["property"]}
+
+
+@OPERATIONS.operation("bolt_property_delete", toolset="model", mutates=True)
+def bolt_property_delete(ws, property: str, project_id: Optional[str] = None) -> dict:
+    """Delete a bolt property no bolt has."""
+    handle, _m = edit(ws, project_id, say("fem.step.bolt_property_delete"),
+                      lambda m: ed.delete_bolt_property(m, property))
+    return {"project_id": handle.id, "deleted": property}
+
+
+@OPERATIONS.operation("bolt_add", toolset="model", mutates=True)
+def bolt_add(ws, property: str, head: list, tail: list, project_id: Optional[str] = None,
+             name: str = "", install: Optional[str] = None,
+             remove: Optional[str] = None) -> dict:
+    """Put a bolt of ``property`` from ``head`` to ``tail`` (points [x, y];
+    the head is where it is put in, its plate, and the pull of a pull-out
+    test; spec 014, D2). Installed from stage ``install`` (the first by
+    default) and, with ``remove``, taken out from that stage on (D8)."""
+    h, tl = point(head, "head"), point(tail, "tail")
+    out: dict = {}
+
+    def change(m):
+        out["bolt"] = len(m.bolts)
+        return ed.add_bolt(m, property, h, tl, coerce_value(name, str, "name"),
+                           _stage_id(m, install), _stage_id(m, remove))
+
+    handle, _m = edit(ws, project_id, say("fem.step.bolt_add"), change)
+    return {"project_id": handle.id, "bolt": out["bolt"]}
+
+
+@OPERATIONS.operation("bolt_pattern_add", toolset="model", mutates=True)
+def bolt_pattern_add(ws, property: str, boundary: str, spacing: float, length: float,
+                     project_id: Optional[str] = None, start: Optional[list] = None,
+                     end: Optional[list] = None, orientation: str = "normal",
+                     point_from: Optional[list] = None, angle: float = 0.0,
+                     flip: Optional[bool] = None, install: Optional[str] = None,
+                     remove: Optional[str] = None) -> dict:
+    """Put a row of bolts of ``property`` along a stretch of a boundary (or
+    all of it; spec 014, D7): heads every ``spacing`` (m) along it from its
+    start, the last within it, or round a whole closed boundary short of
+    the start (no bolt twice); each ``length`` (m) long; ``orientation``
+    normal (to its segment; at a vertex inside the stretch, the bisector of
+    the two normals; on an arc, radial), radial (from ``point_from``) or
+    angle (``angle`` degrees from the horizontal); into the ground of the
+    stage it is installed in, or the other way with ``flip`` true. They
+    share a pattern id (``bolt_ungroup`` undoes it)."""
+    span = _span(boundary, start, end)
+    if orientation not in ("normal", "radial", "angle"):
+        raise unknown("orientation", orientation, ["normal", "radial", "angle"])
+    centre = None if point_from is None else point(point_from, "point_from")
+    out: dict = {}
+
+    def change(m):
+        before = len(m.bolts)
+        m = ed.add_bolt_pattern(m, property, span, coerce_value(spacing, float, "spacing"),
+                                coerce_value(length, float, "length"), orientation, centre,
+                                coerce_value(angle, float, "angle"),
+                                None if flip is None else coerce_value(flip, bool, "flip"),
+                                _stage_id(m, install), _stage_id(m, remove))
+        out["bolts"] = list(range(before, len(m.bolts)))
+        out["pattern"] = m.bolts[-1].pattern
+        return m
+
+    handle, _m = edit(ws, project_id, say("fem.step.bolt_pattern_add"), change)
+    return {"project_id": handle.id, "bolts": out["bolts"], "pattern": out["pattern"]}
+
+
+@OPERATIONS.operation("bolt_edit", toolset="model", mutates=True)
+def bolt_edit(ws, bolt: int, project_id: Optional[str] = None, property: Optional[str] = None,
+              name: Optional[str] = None, head: Optional[list] = None,
+              tail: Optional[list] = None, install: Optional[str] = None,
+              remove: Any = "unchanged", pull: Optional[float] = None,
+              pull_stage: Optional[str] = None, pull_factor: Optional[float] = None) -> dict:
+    """Change a bolt, by its index (project_summary counts them): its
+    property, name, head and tail; the stage it is installed in and the one
+    it is taken out in (null: never), without deleting it (spec 014, D8);
+    ``pull``, a pull-out force on its head (kN, out of the ground; a bolt
+    with an interface and no plate, D9), factor 1 in every stage, and
+    ``pull_stage`` with ``pull_factor``: its factor from that stage on."""
+    k = coerce_value(bolt, int, "bolt")
+    changes: dict = {}
+    if property is not None:
+        changes["property"] = coerce_value(property, str, "property")
+    if name is not None:
+        changes["name"] = coerce_value(name, str, "name")
+    if head is not None:
+        changes["head"] = point(head, "head")
+    if tail is not None:
+        changes["tail"] = point(tail, "tail")
+    if pull is not None:
+        changes["pull"] = coerce_value(pull, float, "pull")
+
+    def change(m):
+        if changes:
+            m = ed.set_bolt(m, k, **changes)
+        if install is not None or remove != "unchanged":
+            first, last = stages.bolt_stages(m, ed._index(m.bolts, k, "bolt"))
+            m = stages.set_bolt_stages(m, k, _stage_id(m, install) or first,
+                                       last if remove == "unchanged" else _stage_id(m, remove))
+        if pull_stage is not None:
+            m = stages.set_bolt_pull_factor(m, k, _stage_id(m, pull_stage),
+                                            coerce_value(pull_factor if pull_factor is not None
+                                                         else 1.0, float, "pull_factor"))
+        return m
+
+    handle, _m = edit(ws, project_id, say("fem.step.bolt_edit"), change)
+    return {"project_id": handle.id, "bolt": k}
+
+
+@OPERATIONS.operation("bolt_delete", toolset="model", mutates=True)
+def bolt_delete(ws, bolt: int, project_id: Optional[str] = None) -> dict:
+    """Delete a bolt, by its index."""
+    k = coerce_value(bolt, int, "bolt")
+    handle, _m = edit(ws, project_id, say("fem.step.bolt_delete"),
+                      lambda m: ed.delete_bolt(m, k))
+    return {"project_id": handle.id, "deleted": k}
+
+
+@OPERATIONS.operation("bolt_ungroup", toolset="model", mutates=True)
+def bolt_ungroup(ws, pattern: str, project_id: Optional[str] = None) -> dict:
+    """The bolts of a pattern on their own (spec 014, D7)."""
+    handle, _m = edit(ws, project_id, say("fem.step.bolt_ungroup"),
+                      lambda m: ed.ungroup_bolts(m, coerce_value(pattern, str, "pattern")))
+    return {"project_id": handle.id, "ungrouped": pattern}
