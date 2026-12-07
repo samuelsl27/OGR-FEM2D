@@ -110,13 +110,25 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Parte C — v0.0.42: la interfaz
 
-- [ ] T12. **El panel de asignación** sin el rechazo, y **el color por fase** en el lienzo.
-- [ ] T13. **El diálogo de la relajación** y su menú.
-- [ ] T14. **El resumen de las fases** y **el desplazamiento desde la colocación** en la
+- [x] T12. **El panel de asignación** sin el rechazo, y **el color por fase** en el lienzo.
+- [x] T13. **El diálogo de la relajación** y su menú.
+- [x] T14. **El resumen de las fases** y **el desplazamiento desde la colocación** en la
   interpretación; las traducciones; la lista de la guía. Cierre de la parte C (changelog, 0.0.42).
+
+  *Hecho (2026-12-07, v0.0.42)*, T12 a T14 en un commit: `tests/test_gui_stages_v0042.py` (5
+  tests); `gui/dialogs/stages.py`. Mutaciones, 6 de 6 detectadas: el lienzo con el primer material;
+  el diálogo sin ordenar las celdas (se escapó a la primera versión: el test solo movía una celda
+  hacia arriba y otra hacia abajo; ahora mueve dos hacia arriba); todas las celdas editables;
+  `results_open` sin lo retenido; el resumen sin los cambios de material; el menú sin la
+  relajación. La lista de la guía, en el changelog.
 
 ## Parte D — v0.0.43: el caso y el cierre
 
-- [ ] T15. **El caso 024** medido con su malla y en la suite.
-- [ ] T16. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/fases.md` con el
+- [x] T15. **El caso 024** medido con su malla y en la suite.
+- [x] T16. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/fases.md` con el
   convenio de D5, el plan de desarrollo, la hoja de ruta, la ficha VER-STR-02 y el changelog 0.0.43.
+
+  *Hecho (2026-12-07, v0.0.43)*, T15 y T16 en un commit. El caso 024 cumple con la malla del 002:
+  +0.96 % y −1.19 % en ur(a), R0 dentro de un elemento en las dos fases; liberarlo todo de una vez
+  es el 002 bit a bit. El convenio de D5, en la cabecera de las specs 013 a 016. **En manos de la
+  propietaria para cerrarla.**

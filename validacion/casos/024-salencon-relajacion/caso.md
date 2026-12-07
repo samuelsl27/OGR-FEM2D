@@ -65,3 +65,19 @@ que el 002 cumple su 2 % a pi = 0, y la fase 1 tiene menos zona plástica. Si no
 antes de tocarla (regla 9: otra malla es otro caso).
 
 Escrito antes de medir (spec 012, T0b).
+
+## Lo medido (spec 012, T15; 2026-12-07, v0.0.43)
+
+`tests/test_case_024_v0043.py`, con Rust (la referencia en Python da lo mismo a redondeo):
+
+| Fase | Error máx. en ur(a) | R0 (punto plástico más alejado) | Tolerancia |
+|---|---|---|---|
+| 1 (80 % liberado, pi = 6 MPa) | **+0.96 %** | 1.2117 m (frente a 1.2256 m) | 2 %; un elemento (0.24 m) |
+| 2 (todo liberado) | **−1.19 %** | 1.7284 m (frente a 1.7350 m) | 2 %; un elemento |
+
+Las dos cumplen con la malla del 002, sin tocarla. El radio de la fase 1 queda 0.37 m por debajo
+de lo que daría el reparto de la tensión de campo (1.58 m), más de un elemento: el caso distingue
+las dos opciones de D1. **Liberarlo todo en una sola fase es el caso 002 bit a bit** (el mismo
+sistema, la misma numeración y ninguna carga: el abanico solo aporta su fuerza), y se comprueba con
+`==`. La fase 2 se aparta del 002 un poco más (1.19 % frente a 1.10 %) porque el camino es otro
+(5 + 5 escalones en lugar de 5), dentro de la misma tolerancia.

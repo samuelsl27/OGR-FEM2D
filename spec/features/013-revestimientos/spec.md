@@ -4,6 +4,12 @@
 > (`spec/constitution/plan_de_desarrollo.md`, «Spec 013 — Revestimientos»). Solo el **qué** y el
 > **porqué**, sin fórmulas ni decisiones tomadas. **Antes de abrirla hay que reevaluarla** (sección
 > siguiente); después, plan y tareas con el OK de la propietaria.
+>
+> **Desde la spec 012 (D5, 2026-12-07)**: la instalación y la retirada de los objetos de esta spec
+> son suyas, con el convenio de `docs/motor/fases.md` («Instalación y retirada de soportes»):
+> fase de instalación y, si la admite, de retirada, editables sin borrar el objeto; retirarlo
+> devuelve su fuerza como una excavación; qué pasa si su región se excava, aquí. La relajación
+> de la 012 retiene la fuerza de excavación (D1), no reparte la tensión de campo.
 
 ## Antes de abrirla: reevaluar esta spec
 

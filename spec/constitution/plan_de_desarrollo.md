@@ -46,7 +46,7 @@ numeración 004–019 es la de este plan; desde la 020 son specs nuevas.
 | 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF. **Cerrada el 2026-12-06**: A, el motor (v0.0.26); B, el modelo, el archivo, el cálculo y el informe (v0.0.27); C, la interfaz (v0.0.28); D, los casos 016 a 021 en el banco y la memoria de los procesos (v0.0.30). La v0.0.29 fue la parte del solver de la 011 |
 | 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático y `TI-GRAV`. **Cerrada el 2026-12-06** (D1–D17): A, el motor (v0.0.31); B, el modelo y el preproceso con el núcleo (v0.0.32); C, la interfaz (v0.0.33); D, los casos 022 y 023 en el banco y el cierre (v0.0.34). Sin geosintéticos, que pasan a la 016 (D14). Va antes que la robustez de la 011 |
 | 011 | `011-rendimiento-bucle-global` | 2 | La parte del solver (`faer`), hecha en la v0.0.29 (su rama, fusionada el 2026-12-06). Queda la robustez con ψ < φ, con las medidas de la 009 (D7), **después de la 010** (decisión de la propietaria del 2026-12-06). **Abierta el 2026-12-06** (D13–D26, aprobadas): partes E a I, v0.0.35 a v0.0.39, **hechas el 2026-12-07**; la F, en la rama `dev/011-viscoso` (toca `rust/`), fusionada. **Cerrada el 2026-12-07** |
-| 012 | `012-fases-de-construccion` | 3 | **Abierta el 2026-12-07** (D1–D13, aprobadas): relleno y reactivación, material por fase, relajación sobre la fuerza de excavación, piezas sin sujetar con su nombre y resumen por fase; A, el motor (v0.0.40); B, el modelo y los resultados (v0.0.41); C, la interfaz (v0.0.42); D, el caso 024 y el cierre (v0.0.43). Sin propiedades por fase (D4) y sin la instalación de soportes, que pasa a la 013–016 con el convenio fijado aquí (D5) |
+| 012 | `012-fases-de-construccion` | 3 | **Hecha el 2026-12-07, en manos de la propietaria para cerrarla** (D1–D13, aprobadas): relleno y reactivación, material por fase, relajación sobre la fuerza de excavación, piezas sin sujetar con su nombre y resumen por fase; A, el motor (v0.0.40); B, el modelo y los resultados (v0.0.41); C, la interfaz (v0.0.42); D, el caso 024 y el cierre (v0.0.43). Sin propiedades por fase (D4) y sin la instalación de soportes, que pasa a la 013–016 con el convenio fijado aquí (D5) |
 | 013 | `013-revestimientos` | 3 | |
 | 014 | `014-bulones` | 3 | Con clavos y puntales |
 | 015 | `015-juntas` | 3 | Con STR-06, que es una junta discreta |
@@ -386,7 +386,8 @@ Carranza-Torres 2002), 4 (signo del momento de los revestimientos), 12 (dilatanc
   retiene una fracción de la **fuerza de excavación**, no de la tensión de campo (convergencia-
   confinamiento, Alcoverro 2009); las condiciones y cargas por fase ya estaban en la 004; sin
   propiedades por fase (D4); la instalación y la retirada de soportes, a cada spec de soporte con el
-  convenio de D5; el caso 024 (Salençon con relajación).
+  convenio de D5; el caso 024 (Salençon con relajación). *Hecha el 2026-12-07 (v0.0.40 a
+  v0.0.43)*: el caso 024 cumple con la malla del 002 (+0.96 % y −1.19 % en ur(a)).
 - **Spec 013 — Revestimientos**: viga (Euler-Bernoulli o Timoshenko, por decidir con fuente),
   plastificación por capas (Owen y Hinton, T03), sección compuesta, rótulas y momentos, retirada
   automática; convenio de signos de los esfuerzos fijado antes de programar.

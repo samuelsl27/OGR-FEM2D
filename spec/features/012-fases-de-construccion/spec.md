@@ -1,5 +1,11 @@
 # Spec 012 — Fases de construcción completas
 
+> **Hecha el 2026-12-07 (v0.0.40 a v0.0.43), en manos de la propietaria para cerrarla.** Tareas T0
+> a T16 hechas, cada parte con la suite entera en verde. Lo medido y lo encontrado, en `tasks.md` y
+> en los changelogs de la v0.0.40 a la v0.0.43: el caso 024 cumple con la malla del 002 (+0.96 % y
+> −1.19 %); el motor rechazaba también el relleno, no solo la reactivación; el informe de un modelo
+> con superficies de agua sale con `TypeError` (regla 6: dicho, sin corregir).
+>
 > **Revisada el 2026-12-07 y aprobada por la propietaria el mismo día, con D1–D13** (sección
 > «Revisión del 2026-12-07», más abajo). Las cuatro decisiones de fondo (qué reparte la relajación,
 > con qué estado entra un elemento, qué pasa al cambiar de material y el alcance) las eligió ella
@@ -275,11 +281,15 @@ forjados por fase, no drenado y modelos de la fase 5; referencia de campo), `VER
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
-- [ ] Las identidades de la tabla, en verde y con dientes; la de P20, cuando exista la 013
-- [ ] Referencia y Rust idénticas a redondeo
-- [ ] Changelog con lo encontrado; fichas tocadas con su «Seguimiento»
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D13, 2026-12-07)
+- [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo: RF-1 a RF-3
+      (`test_stages_engine_v0040`, `test_stages_model_v0041`), RF-5 (ídem y el caso 024), RF-6
+      (identidad 4), RF-9 (identidad 7 y la pieza por sus regiones), RF-10 (el resumen y su
+      ventana), RF-11 (todas con Rust); RF-4 fuera (D4); RF-7 y RF-8, a la 013–016 (D5)
+- [x] Las identidades de la tabla, en verde y con dientes (mutaciones en `tasks.md`); la de P20,
+      cuando exista la 013
+- [x] Referencia y Rust idénticas a redondeo
+- [x] Changelog con lo encontrado; ficha VER-STR-02 con su «Seguimiento»
 
 ## Dudas abiertas
 
