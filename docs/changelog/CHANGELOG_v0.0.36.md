@@ -51,3 +51,9 @@ Con eso, la propietaria la mandó fusionar en `main` («si sale verde puedes fus
 
 En la rama va también la corrección de D18, D19 y D20 con el hallazgo de la E4, aprobada por la
 propietaria el mismo día.
+
+**La CI de `main` después de la fusión** (run 47723067950): un fallo en macOS con Python 3.11,
+`test_the_operations_calculation_and_its_log`. Es el test que vigila que la ventana no se queda
+quieta más de 0.25 s mientras calcula, y hubo un hueco de 0.56 s. El mismo código había pasado
+entero en el PR, y al relanzar solo ese trabajo salió en verde. Fue una pausa del runner compartido.
+No se toca el test.

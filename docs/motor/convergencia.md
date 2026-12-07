@@ -45,6 +45,7 @@ resultado lo dice.
 | `max_iterations` | **50** por incremento | enmienda de la propietaria del 2026-11-29: el criterio del estudio daba 25 |
 | `max_cuts` | **4** particiones por fase | el estudio: la menor de 4, 8 y 16 con la que convergen sus cálculos |
 | `line_search` | la búsqueda lineal de Crisfield (1991), §9.2, con β_ls = 0.8, amp = 5, η entre 0.01 y 25 y 6 búsquedas | los valores de los ejemplos del libro (§9.9); sin ella, la zapata del caso 008 no pasa de su primera fase |
+| `regularized` | **encendido**: κ = **1.25** y **1000** incrementos de relajación (abajo, «El camino regularizado») | el estudio de la spec 011 (G3) y Griffiths y Lane (1999), pág. 391 |
 | `factors`, `automatic` | ninguno | alternativas a `steps`, a elección de quien llama |
 
 Ninguna fuente da una tolerancia ni un número de escalones por defecto: de Souza Neto et al. (2008)
@@ -115,6 +116,41 @@ subrutinas SEARCH y LSLOOP). Si la dirección va cuesta arriba se toma η = 1. S
 búsquedas o se llega dos veces seguidas a una cota, el incremento falla y se parte. En una fase
 elástica no busca nunca.
 
+## El camino regularizado (spec 011, desde la v0.0.37)
+
+Una fase que no converge, agotadas sus particiones, y que tiene algún material de Mohr-Coulomb (sin
+caída frágil) o de Drucker-Prager con ψ < φ, se resuelve otra vez desde su inicio. El modelo no
+puede tener leyes frágiles. Son tres pasos (`solver.solve_stage`, sus notas):
+
+1. **cargar** con un término viscoso en el retorno de esos materiales, η̄ = κ · 4 h_c, con h_c =
+   E (sin φ − sin ψ)² / (16 (1 − ν²)) de Vermeer y de Borst (1984), ec. (8.7). En el plano
+   principal η̄ ≡ 4h, así que con κ ≥ 1 cada incremento es elíptico allí;
+2. **relajar**: incrementos con la carga quieta, por Newton sin búsqueda lineal, que con la carga
+   quieta no tiene pendiente de partida que medir;
+3. **cerrar**: cada punto proyectado con las leyes sin viscosidad, y el residuo del estado
+   proyectado dentro de la tolerancia de la fase.
+
+El resultado es un estado en equilibrio y admisible para el modelo sin viscosidad. Donde un punto
+cambió de región al relajar, no es el del retorno de un paso sin viscosidad (spec 011, E4).
+
+**Los valores por defecto**, del estudio con su protocolo escrito antes de medir
+(`CHANGELOG_v0.0.37.md`, G1 y G3):
+
+| Ajuste | Valor | De dónde |
+|---|---|---|
+| κ | **1.25** | El de menos iteraciones de 1.25, 2 y 5, todos en tolerancia. Es también el de menor desvío frente al retorno sin viscosidad; ese desvío tiende a cero con η̄ → 0 (de Souza Neto 2008, Remark 11.4) |
+| Incrementos de relajación | **1000** | El tope de iteraciones de Griffiths y Lane (1999), pág. 391. Cerca del colapso el algoritmo «has to work harder» (su tabla 2), y un tope corto daría factores bajos. Lejos del colapso bastan menos (39 y 87 en el anillo y en el 002 finos) |
+| Tolerancia de sobretensión | **ninguna** | Medido: con 1e-4, 1e-5 y 1e-6, lo mismo bit a bit (regla 7). Lo que cierra es el residuo del estado proyectado; la sobretensión solo se dice |
+
+**Una fase por encima del colapso no converge por este camino**: la sobretensión se queda constante
+y se agotan los incrementos de relajación. Se ha medido en la zapata con ψ = 0 a 1.10 N_c c y en el
+modelo del 017 con ψ = 0 por encima de su factor asociado (Radenkovic; Yu 2006, §4.5.5). El error es
+el del camino normal, con su `regularized` diciendo por qué no relajó.
+
+**Cuesta** de 3.8 a 5 veces un cálculo que converge sin él. Con el anillo de 21 m en 16 × 48 y ψ =
+0, el camino normal se para en 0.9625, y el regularizado llega con un error de u_r(a) de 0.199 % en
+el peor nudo.
+
 ## Lo que el estudio no pudo cerrar
 
 - **Ningún número de escalones cumple su criterio en el caso 002 con ψ = 0.** El criterio compara
@@ -123,9 +159,9 @@ elástica no busca nunca.
   la referencia son los que más se apartan (0.92 %) del límite de escalones finos. La media de
   u_r(a) sí converge (−0.15 % con 5 escalones, −0.02 % con 320). Se eligen 20 iguales, el único
   candidato que lleva la zapata del caso 008 al colapso, y el 1.0 % queda como hallazgo.
-- **El caso 002 con ψ = 0 en la malla de 16 × 64 y el anillo de 21 m en la de 16 × 48 no convergen**
-  con los valores por defecto, ni con ninguna tolerancia: se paran entre 0.86 y 0.96 de la
-  excavación. Hallazgo aceptado (RF-8).
+- **El caso 002 con ψ = 0 en la malla de 16 × 64 y el anillo de 21 m en la de 16 × 48 no convergían**
+  por el camino normal: se paran entre 0.86 y 0.96 de la excavación (RF-8). Desde la v0.0.37
+  convergen por el camino regularizado (arriba).
 
 ## Por qué: el flujo no asociado
 

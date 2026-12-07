@@ -124,3 +124,103 @@ el SSR y en el cálculo.
 Mutaciones, 5 de 6 cazadas: el cierre sin el residuo; la relajación sin límite; la proyección con
 las leyes viscosas; el resultado sin proyectar; la búsqueda lineal en la relajación. Sobrevive «el
 camino también con ψ = φ», que es **equivalente**: con ψ = φ la fórmula de η̄ ya da 0.
+
+## G3: el estudio y los valores por defecto (2026-12-07)
+
+`spec/features/011-rendimiento-bucle-global/comprobaciones/estudio_regularizado.py` y su salida,
+`estudio_regularizado.jsonl` (una línea por corrida). Todo con Rust, los valores por defecto del
+motor y ψ = 0, con el equipo sin otra carga.
+
+**Dos anomalías del protocolo (regla 6), antes de decidir:**
+1. **La C4 no se puede hacer.** La variante (b) del 008 es Tresca (φ = ψ = 0), y la fórmula de
+   D17 da η̄ = κ·4h_c = 0, porque sin φ − sin ψ = 0. No hay término viscoso que forzar, y el camino
+   forzado se rechaza por su nombre. Se propone **C4'**: la geometría y la malla de la variante (b)
+   del 008, el material del caso 009 (E = 10 000 MPa, ν = 0.48, c = 0.49 MPa, φ = 20°) con ψ = 0,
+   y una fase de 1.10 N_c c (el N_c del caso 009; Davis y Selvadurai 2002, ec. 5.33). No debe
+   converger, por Radenkovic (Yu 2006, §4.5.5).
+2. **Una primera corrida de la C5 no ponía ψ = 0.** Era un defecto del script: los materiales del
+   modelo del motor envuelven su ley. Se descartó y se repitió; el script ahora lo comprueba.
+
+### El barrido de κ (ε_r = 1e-6, N_r = 1000)
+
+| κ | C1: peor nudo, media | C2: peor nudo, media | Iteraciones C1 + C2 | Relajaciones C1, C2 | C3: 20 frente a 40 escalones | C5 | Desvío E4 en un punto: p90, máx. | Puntos que cambian de región al relajar, C1 y C2 |
+|---|---|---|---|---|---|---|---|---|
+| 1.25 | 0.199 %, +0.116 % | 0.409 %, +0.308 % | 187 + 327 = **514** | 39, 87 | 0.10 % | no converge | 6 %, 20 % | 181 de 4608, 226 de 6144 |
+| 2 | 0.178 %, +0.098 % | 0.484 %, +0.329 % | 251 + 446 = 697 | 66, 138 | 0.14 % | no converge | 9 %, 27 % | 205, 260 |
+| 5 | 0.195 %, +0.108 % | 0.450 %, +0.302 % | 547 + 1077 = 1624 | 177, 365 | 0.11 % | no converge | 14 %, 41 % | 208, 264 |
+
+- **Los criterios 1 a 3 se cumplen con los tres κ.** El camino normal se para en 0.9625 (C1) y en
+  0.859 (C2), y el regularizado llega en tolerancia con un residuo de cierre de 9.3e-8 y 9.4e-8.
+- **κ = 1.25**: es el de menos iteraciones (criterio 4), y también el de menor desvío de la E4.
+- **C3**: con el camino forzado, el 002 de 8 × 32 se mueve un 0.10 % entre 20 y 40 escalones. Sin el
+  camino, la T7 de la 007 daba 1.0 %.
+- **C5 no converge, pero por un rechazo**: la carga viscosa llega a 1, y el primer incremento de
+  relajación falla porque un punto pide un retorno viscoso sin fuente (el hallazgo de la E1). Cumple
+  el criterio, aunque no muestra la relajación estancada.
+- **C4'** (κ = 1.25, N_r = 100), propuesta: el camino normal se para en 0.41 de la fase. El
+  regularizado carga hasta el final, y la relajación se estanca con la sobretensión fija en 4.9e-2
+  hasta agotar los 100 incrementos. **No converge**, y la tendencia muestra un colapso de verdad.
+
+### ε_r y N_r (κ = 1.25)
+
+- **ε_r = 1e-4, 1e-5 y 1e-6 dan lo mismo, bit a bit**, en C1, C2 y C5. Lo que cierra es el residuo
+  (≤ 1e-7), y cuando se cumple la sobretensión ya está en 4e-8. Por la regla 5 del protocolo sería
+  1e-4 / 100 = 1e-6, pero **el ajuste no mueve el número en ningún caso (regla 7)**.
+- **N_r = 100, 300 y 1000 dan lo mismo** en C1 y C2, que relajan en 39 y 87 incrementos. Por la
+  regla 6 sale **100**, con poco margen: C2 usa 87.
+
+### El coste
+
+Frente al mismo cálculo con ψ = φ, que converge sin el camino (53 y 50 iteraciones, 1.0 y 1.3 s):
+- C1: 3.8 s, unas 3.8 veces;
+- C2: 6.8 s, unas 5 veces.
+
+Cada tiempo incluye el intento del camino normal. El prototipo de la 007 daba de 2.5 a 9 veces.
+
+### Lo que se midió después, cerca del colapso
+
+El modelo del 017 con ψ = 0, con pruebas del SSR de F = 1.10 a 1.26 (κ = 1.25, 1000 relajaciones):
+
+| F | Resultado |
+|---|---|
+| 1.10 a 1.22 | convergen por el camino normal, en 0.7 a 1.4 s |
+| 1.24 y 1.26 | no convergen: el camino normal se para en 0.97 y 0.94, y el regularizado agota sus 1000 relajaciones con la sobretensión **constante**, en 1.48e-2 y 2.81e-2 (27 s cada una) |
+
+Es lo que pide Radenkovic: el F asociado de esa malla está entre 1.2266 y 1.2285.
+
+### Las decisiones (encargadas por la propietaria: «razona … a partir de la documentación … y hazlo para cerrar G3»)
+
+- **C4' sustituye a C4.** RF-11 necesita un material no asociado por encima del colapso, y para el
+  Tresca del 008 η̄ = 0. Radenkovic (Yu 2006, §4.5.5) acota la carga no asociada por la asociada,
+  y el margen del 10 % sobre N_c c pasa de sobra el error de discretización del caso 009 (+1.47 %).
+  Medida: no converge, con la relajación estancada.
+- **κ = 1.25**, por la regla 4 del protocolo: el de menos iteraciones. Es también el que menos se
+  aparta del retorno sin viscosidad (el desvío de la E4 tiende a cero con η̄ → 0; de Souza Neto
+  2008, Remark 11.4), y el más cercano al umbral de elipticidad (κ ≥ 1).
+- **ε_r, fuera.** No movía el número (regla 7). El estado que se da es el proyectado, y su residuo
+  sin viscosidad se comprueba: con eso está en equilibrio y es admisible, sea cual sea la
+  sobretensión antes de proyectar. Griffiths y Lane (1999) tampoco tienen una tolerancia de
+  sobretensión: su fallo es no converger en un número de iteraciones. La sobretensión se sigue
+  diciendo en el resultado. D18, corregida.
+- **N_r = 1000**, y no el 100 de la regla 6 del protocolo. Es el tope de Griffiths y Lane (1999,
+  pág. 391). Su tabla 2 muestra que «the algorithm has to work harder to achieve convergence as the
+  'true' FOS is approached», y los casos C1 y C2 del protocolo están lejos del colapso. Un tope corto
+  declararía rotas fases que solo tardan, y daría factores bajos, que es justo el defecto que
+  esta parte corrige. El coste solo lo pagan las fases por encima del colapso: 27 s en la malla del
+  017, frente a 17 s con 100 en C4'. Las de debajo convergen igual con 100, 300 o 1000.
+
+**En el código**:
+- `Regularized(kappa=1.25, max_relaxations=1000, force=False)`, sin la tolerancia;
+- **`Stage.regularized` encendido por defecto** (D14), así que el programa toma el camino en las
+  fases que no convergen.
+
+**Los tests** (4 más en `test_regularized_path_v0037.py`):
+- los valores del estudio;
+- el camino mueve el número: sin él el anillo fino se para, con él converge;
+- κ lo mueve: 1.25 frente a 2;
+- los incrementos de relajación lo mueven: con uno menos de los que necesita, no converge.
+
+Mutaciones, 4 de 4 cazadas: la fase sin el camino por defecto; κ = 2 por defecto; 100 relajaciones
+por defecto; κ sin usar.
+
+`docs/motor/convergencia.md`: el camino, sus valores con su origen, y el RF-8, que ya converge.

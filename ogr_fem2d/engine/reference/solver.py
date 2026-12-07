@@ -178,11 +178,12 @@ model, is solved again from its start (``force`` goes there at once):
    the start of the increment, s_0, which with the load held is the rounding
    of a converged state (the prototype of spec 007 relaxed without it);
 3. CLOSE: every point projected with the inviscid laws (an update with no
-   strain, P). The stage has converged when the relative overstress, the
-   largest |sigma - P(sigma)| over the largest |sigma|, is at most
-   ``relax_tolerance`` and the residual of the projected state with the
-   inviscid laws is within the tolerance: a state in equilibrium and
-   admissible for the model without viscosity. Where points changed region
+   strain, P). The stage has converged when the residual of the projected
+   state with the inviscid laws is within the tolerance: a state in
+   equilibrium and admissible for the model without viscosity. (A bound on
+   the overstress as well was measured to change nothing, spec 011, G3: the
+   relative overstress, the largest |sigma - P(sigma)| over the largest
+   |sigma|, is only said with the result.) Where points changed region
    while relaxing it is not the state the inviscid return of one step would
    give (spec 011, E4: their plastic strain follows the surfaces they went
    through; the gap grows with eta_bar). The result is the projected state.
@@ -191,7 +192,10 @@ The relaxation with the load held is the visco-plastic algorithm of the
 strength reduction of Griffiths and Lane (1999), p. 389 ("Perzyna, 1966;
 Zienkiewicz & Cormeau, 1974"), whose failure is that it does not converge
 in the iterations allowed (p. 391); its source is not read here, and the
-closing check stands in for it (D16, D18). ``max_relaxations`` used up, or
+closing check stands in for it (D16, D18). Their iteration ceiling, 1000
+(p. 391), is the default of ``max_relaxations`` (G3), since "the algorithm
+has to work harder to achieve convergence as the 'true' FOS is approached".
+``max_relaxations`` used up, or
 the viscous loading failing, the stage does not converge: the error of the
 NORMAL path is raised, as it was, with ``regularized`` saying why the other
 failed (the forced path raises its own, RegularizedPathError). With
@@ -424,20 +428,21 @@ class LineSearch:
 class Regularized:
     """The regularized path of a stage (spec 011, D14, D17, D18; the
     module's notes): kappa, the viscous term over the threshold of
-    ellipticity 4 h_c; the relative overstress that closes the relaxation;
-    the relaxation increments allowed; and ``force``, the path from the
-    start without trying the normal one (for the tests and the studies)."""
-    kappa: float
-    relax_tolerance: float
-    max_relaxations: int
+    ellipticity 4 h_c; the relaxation increments allowed; and ``force``, the
+    path from the start without trying the normal one (for the tests and the
+    studies). The defaults are those of the study of spec 011, G3
+    (CHANGELOG_v0.0.37.md): kappa = 1.25, the least of the candidates and of
+    the fewest iterations and the least gap from the inviscid return (E4);
+    1000 relaxations, the iteration ceiling of Griffiths and Lane (1999, p.
+    391)."""
+    kappa: float = 1.25
+    max_relaxations: int = 1000
     force: bool = False
 
     def problems(self) -> list[str]:
         out = []
         if not (self.kappa > 0.0 and math.isfinite(self.kappa)):
             out.append("the regularized path needs kappa > 0")
-        if not (0.0 < self.relax_tolerance < 1.0):
-            out.append("the relaxation tolerance must be in (0, 1)")
         if not (isinstance(self.max_relaxations, int) and self.max_relaxations >= 1):
             out.append("the relaxations allowed must be an integer >= 1")
         return out
@@ -1433,11 +1438,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         size = max(1.0, float(np.abs(converged).max()))
         overstress = float(np.abs(converged - projected).max()) / size
         trend.append(overstress)
-        if overstress <= regularized.relax_tolerance:
-            r = target - prepared.internal_forces(projected)
-            closing = _norm(r, free) / scale
-            if closing <= tolerance or _norm(r, free) <= NO_LOAD * level:
-                break
+        r = target - prepared.internal_forces(projected)
+        closing = _norm(r, free) / scale
+        if closing <= tolerance or _norm(r, free) <= NO_LOAD * level:
+            break
         if relaxations == regularized.max_relaxations:
             laws_now[0] = prepared
             last = ", ".join(f"{x:.2e}" for x in trend[-3:])

@@ -177,9 +177,13 @@
   normal con su porqué; por defecto apagado en `Stage`. Encontrado: la relajación va sin búsqueda
   lineal (s₀ es redondeo con la carga quieta). El anillo fino converge (0.199 % en el peor nudo).
   Mutaciones, 5 de 6 (la que sobrevive es equivalente).
-- [ ] G3. **El estudio y los valores por defecto** (D19): se corre el protocolo de G1 con Rust y el
+- [x] G3. **El estudio y los valores por defecto** (D19): se corre el protocolo de G1 con Rust y el
   equipo sin carga (no a la vez que la suite). `Stage` lleva los valores elegidos y el camino
   encendido; `analysis` los pasa. Lo medido, en el changelog y en `docs/motor/convergencia.md`.
+
+  *Hecho (2026-12-07)*: κ = 1.25, 1000 relajaciones (el tope de Griffiths y Lane 1999), ε_r fuera
+  (no movía el número). C4 sustituida por C4' (el 008 es Tresca, η̄ = 0). Decidido con la
+  documentación por encargo de la propietaria. El camino, encendido por defecto.
 - [ ] G4. **Los casos y las identidades** (D20):
   - RF-10: el 002 de 16 × 64 y el anillo de 21 m de 16 × 48, con ψ = 0 y el 2 % de cada uno, como
     tests y en el banco, sin tocar el `esperado.json` del 002;

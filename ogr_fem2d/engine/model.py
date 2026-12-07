@@ -170,9 +170,9 @@ class Stage:
     #: Crisfield's line search (spec 007, T9) with the values of the book's
     #: examples, or none
     line_search: LineSearch | None = LineSearch()
-    #: the regularized path of spec 011 (D14, D18; solver.solve_stage), or
-    #: none
-    regularized: Regularized | None = None
+    #: the regularized path of spec 011 (D14, D18; solver.solve_stage), on
+    #: by default with the values of its study (G3), or none
+    regularized: Regularized | None = Regularized()
     #: the water of the stage (spec 010): one value per integration point
     pore_pressures: tuple[float, ...] | None = None
     unit_weights: tuple[float, ...] | None = None
