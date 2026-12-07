@@ -176,6 +176,14 @@ class Stage:
     #: the water of the stage (spec 010): one value per integration point
     pore_pressures: tuple[float, ...] | None = None
     unit_weights: tuple[float, ...] | None = None
+    #: the construction of the stage (spec 012, D1, D3; docs/motor/fases.md):
+    #: the material of every element in this stage (indices into
+    #: ``EngineModel.materials``; None: ``EngineModel.element_material``),
+    #: and the fraction of the excavation force of every element still HELD
+    #: at the end of the stage, a total from 0 to 1 (None: 0 everywhere, the
+    #: force all released when the element is taken out)
+    element_material: tuple[int, ...] | None = None
+    held: tuple[float, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -211,7 +219,7 @@ RULES = (
     "node", "inactive_node", "restrained_and_imposed", "imposed_twice",
     "component", "load_on_axis", "imposed_on_axis", "element",
     "inactive_element", "side", "finite", "stage_settings",
-    "pore_pressures", "unit_weights",
+    "pore_pressures", "unit_weights", "stage_material", "held",
 )
 
 
@@ -386,6 +394,15 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
     if len(s.active) != n_elements:
         add("active", "elements", f"{len(s.active)} active flags for {n_elements} elements")
         return out
+    if s.element_material is not None:
+        if len(s.element_material) != n_elements:
+            add("stage_material", "elements",
+                f"{len(s.element_material)} material indices for {n_elements} elements")
+        else:
+            for e, k in enumerate(s.element_material):
+                if not (isinstance(k, int) and 0 <= k < len(m.materials)):
+                    add("stage_material", f"element {e}", f"material {k!r} does not exist")
+    out.extend(_held_problems(m, i, s))
     if not any(s.active):
         add("no_active_element", "elements", "no element is active")
     alive = set()
@@ -468,6 +485,59 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
                 f"side {q.side!r} is not 0, 1 or 2")
         if not (len(q.start) == 2 and len(q.end) == 2 and _finite(*q.start, *q.end)):
             add("finite", f"edge load on element {q.element}", "traction not two finite numbers")
+    return out
+
+
+def material_of(m: EngineModel, i: int) -> tuple[int, ...]:
+    """The material of every element in stage ``i`` (spec 012, D3): the
+    stage's, or the model's when the stage gives none."""
+    own = m.stages[i].element_material
+    return m.element_material if own is None else own
+
+
+def held_of(s: Stage, e: int) -> float:
+    """The fraction of the excavation force of element ``e`` held at the end
+    of stage ``s`` (0 when the stage gives none)."""
+    return 0.0 if s.held is None else s.held[e]
+
+
+def _held_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
+    """The rules of ``held`` (spec 012, D1): one per element, finite, from 0
+    to 1; only on an element out of the stage; not rising while the element
+    stays out (the pressure of the wall goes down monotonically: Alcoverro
+    2009, §1); and nought before the element comes back (the force held
+    would vanish unsaid)."""
+    out: list[Problem] = []
+    where = f"stage {i}"
+    n = len(m.elements)
+    if s.held is not None:
+        if len(s.held) != n:
+            return [Problem("held", f"{where}, elements", f"{len(s.held)} fractions held for "
+                                                          f"{n} elements")]
+        if not _finite(*s.held) or min(s.held) < 0.0 or max(s.held) > 1.0:
+            return [Problem("held", f"{where}, elements",
+                            "the fractions held are finite numbers from 0 to 1")]
+        for e, h in enumerate(s.held):
+            if h > 0.0 and s.active[e]:
+                out.append(Problem("held", f"{where}, element {e}",
+                                   "an active element holds no excavation force"))
+    if i == 0:
+        return out
+    before = m.stages[i - 1]
+    if before.held is None or len(before.held) != n or len(before.active) != n:
+        return out
+    for e in range(n):
+        was = before.held[e]
+        if not isinstance(was, (int, float)) or was <= 0.0 or before.active[e]:
+            continue
+        if s.active[e]:
+            out.append(Problem("held", f"{where}, element {e}",
+                               f"comes back with {was:g} of its excavation force held in "
+                               f"stage {i - 1}: release it first"))
+        elif held_of(s, e) > was:
+            out.append(Problem("held", f"{where}, element {e}",
+                               f"the fraction held rises from {was:g} to {held_of(s, e):g}: "
+                               "the force is only released (spec 012, D1)"))
     return out
 
 

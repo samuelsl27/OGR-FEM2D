@@ -116,6 +116,10 @@ CASES = {
     # the water of a stage (spec 010, T1): one value per integration point
     "pore_pressures": (with_stage(square(), pore_pressures=(0.0,)), "stage 0"),
     "unit_weights": (with_stage(square(), unit_weights=(1.0, -1.0)), "stage 0"),
+    # the construction of a stage (spec 012, T1): a material per element, and
+    # the fraction of the excavation force held, only by an element out
+    "stage_material": (with_stage(square(), element_material=(0, 3)), "element 1"),
+    "held": (with_stage(square(), held=(0.5, 0.0)), "element 0"),
 }
 
 

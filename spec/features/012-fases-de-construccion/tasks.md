@@ -15,20 +15,28 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Antes de programar
 
-- [ ] T0. **Spec, plan y tareas aprobados**, con D1–D13, en un commit propio, con
+- [x] T0. **Spec, plan y tareas aprobados**, con D1–D13, en un commit propio, con
   `plan_de_desarrollo.md` al día en la fila y la sección de la 012.
 
   *Hecho cuando:* todo eso está en el commit.
-- [ ] T0b. **El caso 024 escrito antes de medir** (D11): `caso.md` y `esperado.json` con la fuente,
+
+  *Hecho (2026-12-07)*: OK de la propietaria a las cuatro decisiones de fondo (D1, D2, D3 y el
+  alcance de D4/D5), elegidas entre las opciones propuestas; el resto sale de ellas.
+- [x] T0b. **El caso 024 escrito antes de medir** (D11): `caso.md` y `esperado.json` con la fuente,
   los valores esperados (`comprobaciones/salencon_pi.py`, que con pi = 0 reproduce los del 002), la
   tolerancia y su porqué, el modelo, la malla del 002 y las dos fases; en `PENDING`.
 
   *Hecho cuando:* el caso está en un commit propio, antes de cualquier medida, y el test de los casos
   lo reconoce como pendiente.
 
+  *Hecho (2026-12-07)*: `validacion/casos/024-salencon-relajacion`. **No va en `PENDING`**: su malla
+  no está por fijar, es la del 002 (D11), y el censo de los casos pide que solo estén ahí los que no
+  la tienen. Su test llega con la T15. Valores: fase 1, R0 = 1.225577 m y ur(a) = 0.00345953 m (sin
+  zona de arista); fase 2, los del 002; con el reparto del campo, R0 sería 1.583722 m.
+
 ## Parte A — v0.0.40: el motor
 
-- [ ] T1. **La entrada del motor** (D1, D3): `Stage.element_material` y `Stage.held`, con sus
+- [x] T1. **La entrada del motor** (D1, D3): `Stage.element_material` y `Stage.held`, con sus
   reglas en `validate()` (`stage_material`: uno por elemento, que exista; `held`: uno por elemento,
   finito, de 0 a 1, solo en un elemento fuera que estuvo dentro o fuera desde la primera, que no
   sube mientras sigue fuera, y 0 antes de volver); `docs/motor/entrada.md`. Empieza
@@ -36,13 +44,13 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
   *Hecho cuando:* cada regla rechaza lo suyo con su sitio; None es lo de hoy. Mutaciones: quitar
   cada comprobación.
-- [ ] T2. **Lo que entra** (D2): fuera `_not_yet`; un elemento que entra, con σ = 0 y variables
+- [x] T2. **Lo que entra** (D2): fuera `_not_yet`; un elemento que entra, con σ = 0 y variables
   nulas; un nudo que entra, con u = 0; `StageOutcome.entered_nodes` y `entered_elements`.
 
   *Hecho cuando:* sin nada nuevo, los mismos bits; identidades 5 (columna rellenada) y 6 (rellenar
   lo excavado) con la referencia y con Rust. Mutaciones: el elemento con la tensión de antes, el
   nudo con el desplazamiento de antes, sin el peso del relleno.
-- [ ] T3. **El material por fase** (D3): el material de cada fase en el bucle; σ se queda, las
+- [x] T3. **El material por fase** (D3): el material de cada fase en el bucle; σ se queda, las
   variables a cero; la proyección por puntos en `solve_stage`; el peso del material de la fase;
   `trial_model` con el material de cada fase.
 
@@ -50,19 +58,29 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
   peso); un punto fuera de la superficie nueva vuelve a ella; las variables vuelven a cero; el SSR
   reduce el material de la fase. Mutaciones: sin proyección, variables conservadas, el peso del
   material del modelo, `trial_model` sin el de la fase.
-- [ ] T4. **La fuerza retenida** (D1): E al quitar un elemento (con la referencia, una vez), en el
+- [x] T4. **La fuerza retenida** (D1): E al quitar un elemento (con la referencia, una vez), en el
   estado (`excavation_forces`); f(k) = f_ext − Σ held·E; `stage_from` con las fuerzas de antes.
 
   *Hecho cuando:* con held = 1 la fase no tiene carga; identidad 2 (λ veces Kirsch; λ y el resto =
   todo); identidad 1 (una fase o varias); el SSR con held, con 1 y W procesos. Mutaciones: el signo,
   E sin el peso, E con el estado del final de la fase, held aplicado a los nudos que salieron.
-- [ ] T5. **Las piezas** (D7): cada pieza conexa con sus propios grados; el error con sus
+- [x] T5. **Las piezas** (D7): cada pieza conexa con sus propios grados; el error con sus
   elementos. Y la identidad 4 (soltar un apoyo = su reacción como carga, D6).
 
   *Hecho cuando:* identidades 4 y 7; los modelos que hoy pasan, siguen. Mutaciones: mirar solo el
   modelo entero; piezas por elemento y no por nudo.
-- [ ] T6. **Cierre de la parte A**: `docs/motor/fases.md` completo, el changelog, la versión
+- [x] T6. **Cierre de la parte A**: `docs/motor/fases.md` completo, el changelog, la versión
   0.0.40, la suite entera.
+
+  *Hecho (2026-12-07, v0.0.40)*, T1 a T6 en un commit: `tests/test_stages_engine_v0040.py` (13
+  tests, referencia y Rust); `docs/motor/fases.md`; `docs/motor/entrada.md`. Mutaciones, 15 de 15
+  detectadas: el elemento que entra con su tensión; el nudo que entra con su desplazamiento; las
+  variables conservadas al cambiar de material; sin proyección; el signo de held·E; E sin el peso;
+  E con el peso de la fase en que sale; las restricciones del modelo entero y no por piezas; el
+  peso del material del modelo; `trial_model` sin el material de la fase; y las cuatro reglas de
+  `held` (activo, rango, sube, vuelve), más `same_data` ciego al material y a held. La «E con el
+  estado del final de la fase» y «held en los nudos que salieron» no se pueden escribir: E se
+  calcula antes de resolver, y la carga se recorta a los grados de la fase.
 
 ## Parte B — v0.0.41: el modelo, el archivo, las operaciones y los resultados
 

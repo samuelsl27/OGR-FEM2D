@@ -30,9 +30,9 @@ Invariants protected:
 * **restraints that are not enough** are found before solving, and the free
   motion is named: a translation, a rotation about the node that holds it,
   or, in axisymmetry, the translation along the axis;
-* **what is not there yet** (an element that becomes active again, whose
-  state no spec defines) is refused, not guessed; a bad input is refused
-  with the validation of T2.
+* **a bad input** is refused with the validation of T2. An element that
+  becomes active again was refused here until spec 012, which defines the
+  state it comes back with (D2: unstressed); it is solved now.
 """
 from __future__ import annotations
 
@@ -223,12 +223,8 @@ class TestRefused:
         base = block_model(False, [stage(b, restraints=rollers(b))])[1]
         dug = replace(base.stages[0], active=(False,) + (True,) * 11)
         back = replace(base, stages=(dug, base.stages[0]))       # element 0 comes back
-        try:
-            analysis.run(back)
-        except NotImplementedError as err:
-            assert "element 0 becomes active again" in str(err)
-        else:
-            raise AssertionError("a reactivated element was solved")
+        out = analysis.run(back)                    # spec 012, D2: it comes back unstressed
+        assert out[1].entered_elements == (0,) and out[1].stresses[0] is not None
         try:
             analysis.run(replace(base, element_material=(0, 9) + (0,) * 10))
         except m.InputError as err:

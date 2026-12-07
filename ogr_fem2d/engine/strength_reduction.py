@@ -331,23 +331,34 @@ def trial_model(m: EngineModel, factor: float, reduce: Optional[Sequence[bool]] 
         raise ValueError(f"one mark per material: {len(reduce)} for {n_materials}")
     if len(elastic) != n_elements:
         raise ValueError(f"one mark per element: {len(elastic)} for {n_elements}")
-    plastic_use = {k for k, out in zip(m.element_material, elastic) if not out}
+    # the materials of the model and those of each stage (spec 012, D3)
+    tables = [m.element_material] + [s.element_material for s in m.stages
+                                     if s.element_material is not None]
+    plastic_use = {k for table in tables for k, out in zip(table, elastic) if not out}
     materials = [Material(reduced(mat.law, factor), mat.unit_weight)
                  if reduce[k] and k in plastic_use else mat
                  for k, mat in enumerate(m.materials)]
     copies: dict[int, int] = {}
-    element_material = list(m.element_material)
-    for e, out in enumerate(elastic):
-        if not out:
-            continue
-        k = m.element_material[e]
-        if k not in copies:
-            law, weight = m.materials[k].law, m.materials[k].unit_weight
-            copies[k] = len(materials)
-            materials.append(Material(law if isinstance(law, Elastic)
-                                      else Elastic(law.young, law.poisson), weight))
-        element_material[e] = copies[k]
-    return replace(m, materials=tuple(materials), element_material=tuple(element_material))
+
+    def copied(table):
+        out_table = list(table)
+        for e, out in enumerate(elastic):
+            if not out:
+                continue
+            k = table[e]
+            if k not in copies:
+                law, weight = m.materials[k].law, m.materials[k].unit_weight
+                copies[k] = len(materials)
+                materials.append(Material(law if isinstance(law, Elastic)
+                                          else Elastic(law.young, law.poisson), weight))
+            out_table[e] = copies[k]
+        return tuple(out_table)
+    element_material = copied(m.element_material)
+    stages = tuple(s if s.element_material is None
+                   else replace(s, element_material=copied(s.element_material))
+                   for s in m.stages)
+    out = replace(m, materials=tuple(materials), element_material=element_material)
+    return out if stages == m.stages else replace(out, stages=stages)
 
 
 def reducible(m: EngineModel, reduce: Optional[Sequence[bool]] = None,
@@ -356,8 +367,11 @@ def reducible(m: EngineModel, reduce: Optional[Sequence[bool]] = None,
     ``NothingToReduce`` when none has, and ``reduction.NotReducible`` when
     a marked material in use cannot be reduced (D9)."""
     probe = trial_model(m, 2.0, reduce, elastic)
-    count = sum(1 for k in probe.element_material
-                if k < len(m.materials) and probe.materials[k].law is not m.materials[k].law)
+    tables = [(m.element_material, probe.element_material)] + [
+        (s.element_material, t.element_material) for s, t in zip(m.stages, probe.stages)
+        if s.element_material is not None]
+    count = len({e for _, table in tables for e, k in enumerate(table)
+                 if k < len(m.materials) and probe.materials[k].law is not m.materials[k].law})
     if not count:
         raise NothingToReduce("no element has a strength to reduce: every one is elastic, "
                               "not marked or out of the areas, and the model is stable "

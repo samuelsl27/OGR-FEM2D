@@ -45,9 +45,33 @@ the next:
   Eq. (2.13b), with nothing to compute apart. Nodes left without an active
   element leave the system: they keep the displacement they had, and the
   result lists them (``removed_nodes``); the stresses of inactive elements
-  are None. An element that becomes active again is refused: the state it
-  would come back with (construction, backfill) is not defined by any spec
-  yet;
+  are None;
+* construction (spec 012; docs/motor/fases.md): an element active in a
+  stage and not in the one before (a fill, or a region excavated and
+  filled again) ENTERS it unstressed, with its state variables nought, and
+  a node that enters the system starts the stage with displacement nought:
+  its displacement is that after its placement (D2; ``entered_nodes``,
+  ``entered_elements``). An element taken out leaves its EXCAVATION FORCE,
+  E = f_int(sigma') - f_body - f_pore of the element, with the stresses it
+  had at the start of the stage and the load it carried in the one before
+  (in the first stage, the initial state and the load it would carry in
+  it): what it gave to the equilibrium of the nodes that stay. Each stage
+  says, as a total, the fraction of it still HELD (``Stage.held``); the
+  load of the stage is f_ext - sum held E on the nodes in the system, so a
+  fraction 1 - held of it is released (D1; the wall pressure brought down
+  from the initial one, Alcoverro 2009, §1). E is computed once, with the
+  reference's internal forces, and only for an element some stage holds;
+  it travels with the state (``excavation_forces``). The material of each
+  element may change from stage to stage (``Stage.element_material``, D3):
+  an element that stays active and changes material keeps its stresses,
+  its state variables go back to nought, and the solver returns its points
+  to the surface of the new law before the first increment (the projection
+  of spec 009, D4, at those points only); what that leaves out of balance
+  is load of the stage;
+* pieces (spec 012, D7): the active elements of a stage are split into
+  pieces connected by their nodes, and each piece must be held against the
+  rigid-body motions by its own restrained and imposed dofs: a piece that
+  is not makes InsufficientRestraintError with its elements;
 * the water (spec 010, D1 and D5; docs/motor/agua.md): a stage may carry
   a pore pressure p per integration point (compression positive) and a
   unit weight per point. The laws work in EFFECTIVE stresses, which are the
@@ -81,7 +105,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import interface
-from .model import AXISYMMETRIC, EngineModel, validate
+from .model import AXISYMMETRIC, EngineModel, held_of, material_of, validate
 from .reference import loads, solver
 from .reference.laws import state_width
 from .reference.quadrature import rule_for
@@ -98,11 +122,17 @@ class LoadError(ValueError):
 
 
 class InsufficientRestraintError(ValueError):
-    """The restraints of a stage leave a rigid-body motion free."""
+    """The restraints of a stage leave a rigid-body motion free: of the
+    whole model, or of one of its pieces (``elements``, spec 012, D7; empty
+    when the piece is the whole model)."""
 
-    def __init__(self, stage: int, motions: list[str]):
-        self.stage, self.motions = stage, motions
-        super().__init__(f"stage {stage}: the restraints leave the model free to move: "
+    def __init__(self, stage: int, motions: list[str], elements: tuple[int, ...] = ()):
+        self.stage, self.motions, self.elements = stage, motions, tuple(elements)
+        what = ("the model" if not self.elements else
+                f"a piece of the model ({len(self.elements)} elements: "
+                + ", ".join(str(e) for e in self.elements[:8])
+                + (", ..." if len(self.elements) > 8 else "") + ")")
+        super().__init__(f"stage {stage}: the restraints leave {what} free to move: "
                          + "; ".join(motions))
 
 
@@ -144,15 +174,14 @@ class StageOutcome:
     #: how the stage went by the regularized path of spec 011 (D18, D22), or
     #: None when it did not
     regularized: solver.RegularizedRun | None = None
-
-
-def _not_yet(m: EngineModel) -> None:
-    for e in range(len(m.elements)):
-        flags = [s.active[e] for s in m.stages]
-        if any(not a and b for a, b in zip(flags, flags[1:])):
-            raise NotImplementedError(
-                f"element {e} becomes active again: the state it would come back with "
-                "(construction, backfill) is not defined yet (spec 002, T9)")
+    #: the construction (spec 012): the nodes and the elements that entered
+    #: in this stage (D2), the fraction of the excavation force held by each
+    #: element (D1; None: none held), and the excavation forces kept for the
+    #: stages after (element -> one value per dof of its nodes, in its order)
+    entered_nodes: tuple[int, ...] = ()
+    entered_elements: tuple[int, ...] = ()
+    held: tuple[float, ...] | None = None
+    excavation_forces: dict = field(default_factory=dict)
 
 
 def axis_nodes(m: EngineModel) -> tuple[int, ...]:
@@ -214,6 +243,7 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
     axi = m.analysis == AXISYMMETRIC
     shape = solver.SHAPES[m.nodes_per_element]
     rule = rule_for(m.nodes_per_element, m.analysis)
+    materials = material_of(m, i)
     f = np.zeros(2 * len(m.nodes))
 
     def add(nodes, forces):
@@ -236,7 +266,7 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
                 xy = [m.nodes[n] for n in element]
                 add(element, loads.body_forces_at(shape, xy, list(weights), rule, axi))
             continue
-        weight = m.materials[m.element_material[e]].unit_weight
+        weight = m.materials[materials[e]].unit_weight
         if weight:
             xy = [m.nodes[n] for n in element]
             add(element, loads.body_forces(shape, xy, (0.0, -weight), rule, axi))
@@ -283,6 +313,81 @@ def pore_force(m: EngineModel, i: int) -> np.ndarray:
     return f
 
 
+def excavation_force(m: EngineModel, i: int, e: int, stresses) -> np.ndarray:
+    """E of element ``e`` taken out in stage ``i`` (spec 012, D1): its
+    internal force with ``stresses`` (those of its points at the start of
+    the stage) less the load it carried, its self weight and the force of
+    its pore pressure, with the data of the stage before (of stage 0 when
+    i = 0, as if active in it); one value per dof of its nodes, in its
+    order. The reference's internal forces and the load's own routines: the
+    same numbers for every variant."""
+    data = max(i - 1, 0)
+    stage = m.stages[data]
+    element = m.elements[e]
+    xy = [m.nodes[n] for n in element]
+    axi = m.analysis == AXISYMMETRIC
+    shape = solver.SHAPES[m.nodes_per_element]
+    rule = rule_for(m.nodes_per_element, m.analysis)
+    per = len(rule.points)
+    law = m.materials[material_of(m, data)[e]].law
+    engine = solver.Model(xy, [tuple(range(len(element)))], [law], frozenset(), m.analysis)
+    points = solver.integration_points(engine)
+    f = solver.internal_forces(points, list(stresses), 2 * len(element))
+    if stage.unit_weights is not None:
+        weights = stage.unit_weights[e * per:(e + 1) * per]
+        body = loads.body_forces_at(shape, xy, list(weights), rule, axi) if any(weights) else ()
+    else:
+        weight = m.materials[material_of(m, data)[e]].unit_weight
+        body = loads.body_forces(shape, xy, (0.0, -weight), rule, axi) if weight else ()
+    for a, (fx, fy) in enumerate(body):
+        f[2 * a] -= fx
+        f[2 * a + 1] -= fy
+    if stage.pore_pressures is not None:
+        pressures = [(p, p, p, 0.0) for p in stage.pore_pressures[e * per:(e + 1) * per]]
+        f -= solver.internal_forces(points, pressures, 2 * len(element))
+    return np.asarray(f, dtype=np.float64)
+
+
+def _held_somewhere(m: EngineModel, e: int, i: int) -> bool:
+    """Whether a stage from ``i`` on holds part of the force of element
+    ``e`` while it stays out (only then is its E computed)."""
+    for s in m.stages[i:]:
+        if s.active[e]:
+            return False
+        if held_of(s, e) > 0.0:
+            return True
+    return False
+
+
+def pieces(m: EngineModel, active) -> list[list[int]]:
+    """The active elements split into pieces connected by their nodes
+    (spec 012, D7), each in increasing order, the pieces by their first
+    element."""
+    parent: dict[int, int] = {}
+
+    def root(n):
+        while parent[n] != n:
+            parent[n] = parent[parent[n]]
+            n = parent[n]
+        return n
+    for e, on in enumerate(active):
+        if not on:
+            continue
+        nodes = m.elements[e]
+        for n in nodes:
+            parent.setdefault(n, n)
+        first = root(nodes[0])
+        for n in nodes[1:]:
+            r = root(n)
+            if r != first:
+                parent[r] = first
+    out: dict[int, list[int]] = {}
+    for e, on in enumerate(active):
+        if on:
+            out.setdefault(root(m.elements[e][0]), []).append(e)
+    return sorted(out.values(), key=lambda piece: piece[0])
+
+
 def _reactions(result_reactions: dict[int, float], used: list[int]
                ) -> dict[int, tuple[float, float]]:
     """node -> (R_x, R_y), from the reactions of the stage's system, whose
@@ -301,7 +406,8 @@ def same_data(a, b) -> bool:
     return (a.active == b.active and a.restraints == b.restraints and a.imposed == b.imposed
             and a.nodal_loads == b.nodal_loads and a.point_loads == b.point_loads
             and a.edge_loads == b.edge_loads and a.pore_pressures == b.pore_pressures
-            and a.unit_weights == b.unit_weights)
+            and a.unit_weights == b.unit_weights and a.element_material == b.element_material
+            and a.held == b.held)
 
 
 def run(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
@@ -354,32 +460,69 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
     the initial state); with ``force``, a stage with the data of the one
     before is solved all the same."""
     validate(m)
-    _not_yet(m)
-    laws = [m.materials[k].law for k in m.element_material]
     per_element = m.n_points // len(m.elements)
     axis = set(axis_nodes(m))
-    width = state_width(law for law in laws)
+    width = state_width(m.materials[k].law for i in range(len(m.stages))
+                        for k in set(material_of(m, i)))
+    zero_state = (0.0,) * width
+    zero_stress = (0.0, 0.0, 0.0, 0.0)
     if before is None:
         stresses: list[Stress | None] = (list(m.initial_stresses)
                                          if m.initial_stresses is not None
-                                         else [(0.0, 0.0, 0.0, 0.0)] * m.n_points)
-        states: list[tuple[float, ...] | None] = [(0.0,) * width] * m.n_points
+                                         else [zero_stress] * m.n_points)
+        states: list[tuple[float, ...] | None] = [zero_state] * m.n_points
         displacement = np.zeros(2 * len(m.nodes))
+        # the initial state has every element, with the materials of stage 0
+        was_active = (True,) * len(m.elements)
+        forces: dict = {}
     else:
         if len(before.stresses) != m.n_points or len(before.displacement) != 2 * len(m.nodes):
             raise ValueError("the state to start from is not of this model")
         stresses = list(before.stresses)
-        states = ([(0.0,) * width] * m.n_points if not before.states
-                  else [None if a is None else (tuple(a) + (0.0,) * width)[:width]
+        states = ([zero_state] * m.n_points if not before.states
+                  else [None if a is None else (tuple(a) + zero_state)[:width]
                         for a in before.states])
         displacement = np.array(before.displacement, dtype=np.float64)
+        was_active = (tuple(before.active) if before.active
+                      else tuple(s is not None for s in before.stresses[::per_element]))
+        forces = dict(before.excavation_forces)
     for i, stage in enumerate(m.stages):
         if i < first:
             continue
+        laws = [m.materials[k].law for k in material_of(m, i)]
+        old_material = material_of(m, max(i - 1, 0))
+        new_material = material_of(m, i)
+        # what leaves (D1): the excavation force of an element some stage holds
+        for e in range(len(m.elements)):
+            if was_active[e] and not stage.active[e] and _held_somewhere(m, e, i):
+                forces[e] = excavation_force(
+                    m, i, e, stresses[e * per_element:(e + 1) * per_element])
+            elif stage.active[e]:
+                forces.pop(e, None)
+        # what enters (D2): unstressed elements, nodes from nought
+        entered = tuple(e for e in range(len(m.elements)) if stage.active[e] and not was_active[e])
+        alive_before = {n for e in range(len(m.elements)) if was_active[e] for n in m.elements[e]}
+        projected = None
+        for e in entered:
+            for g in range(e * per_element, (e + 1) * per_element):
+                stresses[g], states[g] = zero_stress, zero_state
+        # a change of material (D3): stresses kept, state variables nought, the
+        # points returned to the new surface before the first increment
+        changed = [e for e in range(len(m.elements)) if stage.active[e] and was_active[e]
+                   and old_material[e] != new_material[e]]
+        if changed:
+            projected = set()
+            for e in changed:
+                for g in range(e * per_element, (e + 1) * per_element):
+                    states[g] = zero_state
+                    projected.add(g)
         # the stage's system: its active elements and their nodes, renumbered
         active = [e for e in range(len(m.elements)) if stage.active[e]]
         used = sorted({n for e in active for n in m.elements[e]})
         local = {n: k for k, n in enumerate(used)}
+        entered_nodes = tuple(n for n in used if n not in alive_before)
+        for n in entered_nodes:
+            displacement[2 * n] = displacement[2 * n + 1] = 0.0
         dofs = np.array([2 * n + c for n in used for c in (0, 1)], dtype=np.int64)
         local_dof = {2 * n + c: 2 * k + c for n, k in local.items() for c in (0, 1)}
         points = [g for e in active for g in range(e * per_element, (e + 1) * per_element)]
@@ -390,11 +533,24 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         held |= {2 * n for n in axis if n in local}
         held -= set(imposed_total)
         constrained = {local_dof[d] for d in held | set(imposed_total)}
-        free = free_motions([m.nodes[n] for n in used], m.analysis, constrained)
-        if free:
-            raise InsufficientRestraintError(i, free)
+        whole = pieces(m, stage.active)
+        for piece in whole:
+            nodes = sorted({n for e in piece for n in m.elements[e]})
+            own = {local_dof[2 * n + c] for n in nodes for c in (0, 1)} & constrained
+            index = {local_dof[2 * n + c]: 2 * k + c for k, n in enumerate(nodes) for c in (0, 1)}
+            free = free_motions([m.nodes[n] for n in nodes], m.analysis,
+                                {index[d] for d in own})
+            if free:
+                raise InsufficientRestraintError(i, free, () if len(whole) == 1 else tuple(piece))
 
-        load = stage_load(m, i)[dofs]
+        load = stage_load(m, i)
+        for e, kept in forces.items():
+            fraction = held_of(stage, e)
+            if fraction and not stage.active[e]:
+                for a, n in enumerate(m.elements[e]):
+                    load[2 * n] -= fraction * kept[2 * a]
+                    load[2 * n + 1] -= fraction * kept[2 * a + 1]
+        load = load[dofs]
         engine_model = solver.Model([m.nodes[n] for n in used],
                                     [tuple(local[n] for n in m.elements[e]) for e in active],
                                     [laws[e] for e in active],
@@ -406,6 +562,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                      tuple(float(stage.pore_pressures[g]) if stage.active[g // per_element]
                            else None for g in range(m.n_points)))
         heard = None if progress is None else (lambda it, i=i: progress(i, it))
+        construction = dict(entered_nodes=entered_nodes, entered_elements=entered,
+                            held=None if stage.held is None else tuple(stage.held),
+                            excavation_forces=dict(forces))
+        was_active = tuple(stage.active)
 
         def unsolved() -> StageOutcome:
             """The stage changes nothing: the state stays; its reactions
@@ -423,11 +583,17 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 [False] * m.n_points, tuple(sorted(axis & set(used))), False,
                 steps=stage.steps, tolerance=stage.tolerance,
                 active=tuple(stage.active), removed_nodes=removed,
-                states=tuple(states), modes=(0,) * m.n_points, pore_pressures=pressures)
+                states=tuple(states), modes=(0,) * m.n_points, pore_pressures=pressures,
+                **construction)
 
         if not force and i > 0 and same_data(stage, m.stages[i - 1]):
             yield unsolved()
             continue
+        if projected:
+            project = [g in projected for g in points]
+            project = True if project_start else project
+        else:
+            project = project_start
         try:
             result = solver.solve_stage(engine_model, start, list(load), stage.steps,
                                         stage.tolerance, stage.max_iterations,
@@ -436,7 +602,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                         None if stage.factors is None else list(stage.factors),
                                         stage.automatic, stage.line_search,
                                         [states[g] for g in points],
-                                        project_start=project_start,
+                                        project_start=project,
                                         regularized=stage.regularized)
         except solver.NoLoadError:
             yield unsolved()
@@ -455,5 +621,5 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             _reactions(result.reactions, used), plastic, tuple(sorted(axis & set(used))),
             True, result.history, result.steps, result.tolerance, result.cuts,
             tuple(stage.active), removed, tuple(result.increments),
-            tuple(states), tuple(modes), pressures, result.regularized)
+            tuple(states), tuple(modes), pressures, result.regularized, **construction)
         yield outcome

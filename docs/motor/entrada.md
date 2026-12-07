@@ -53,6 +53,8 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `factors`, `automatic`, `line_search` | en lugar de `steps`, la lista de factores de carga o el tamaño automático; y la búsqueda lineal, que va puesta por defecto (`convergencia.md`) |
 | `pore_pressures` | el agua de la fase (spec 010, D1): una presión intersticial p por punto de integración, en el orden de `initial_stresses`, **positiva en compresión**; `None`, sin agua. Las leyes trabajan en tensiones efectivas, σ = σ′ − p m (`agua.md`). Los valores de los puntos de elementos inactivos no se usan |
 | `unit_weights` | un peso específico por punto de integración en esta fase, en lugar del de los materiales (spec 010, D5: el saturado bajo un nivel freático); `None`, el de cada material |
+| `element_material` | el material de cada elemento en esta fase (spec 012, D3), índices de `materials`; `None`, el de `EngineModel.element_material`. Un elemento activo que cambia de material conserva su tensión, sus variables internas vuelven a cero y sus puntos se devuelven a la superficie nueva (`fases.md`) |
+| `held` | la fracción de la **fuerza de excavación** de cada elemento que sigue retenida al final de la fase, en totales, de 0 a 1 (spec 012, D1); `None`, ninguna: la fuerza se libera entera al quitar el elemento (`fases.md`) |
 
 ## Reglas de validación
 
@@ -91,6 +93,8 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `stage_settings` | escalones < 1, iteraciones < 1, particiones < 0 o tolerancia ≤ 0 | — |
 | `pore_pressures` | un número de presiones distinto del de puntos de integración, o una que no es finita | — |
 | `unit_weights` | un número de pesos distinto del de puntos de integración, o uno que no es finito o es negativo | — |
+| `stage_material` | un número de índices de material distinto del de elementos, o uno que no existe | — |
+| `held` | un número de fracciones distinto del de elementos; una no finita o fuera de [0, 1]; una positiva en un elemento activo; una que sube de una fase a la siguiente mientras el elemento sigue fuera; un elemento que vuelve con fuerza retenida en la fase anterior | — |
 
 ## Lo que hace el motor con ella
 
@@ -111,8 +115,13 @@ después de ellas; `run` es su lista. Además:
 - cada fase se resuelve sobre sus elementos **activos**: quitar elementos es excavar, y la carga
   es el desequilibrio que dejan las tensiones de los que quedan (Z&T ec. 2.13b). Los nudos que se
   quedan sin elementos salen del sistema, conservan su desplazamiento y se listan
-  (`removed_nodes`); las tensiones de los elementos inactivos son `None`. Un elemento que vuelve
-  a activarse se rechaza (spec 002, T9).
+  (`removed_nodes`); las tensiones de los elementos inactivos son `None`. Un elemento que entra
+  en una fase (relleno o vuelta) empieza sin tensión, y un nudo que entra, con desplazamiento
+  cero (spec 012, D2; hasta la spec 012 se rechazaba); la fracción retenida de la fuerza de
+  excavación y el material de cada fase, en `fases.md`;
+- las restricciones se comprueban **pieza a pieza**: cada grupo de elementos activos unidos por
+  sus nudos tiene que estar sujeto por sus propios grados (spec 012, D7); el error lleva los
+  elementos de la pieza suelta.
 
 **Lo que solo se ve al calcular** lo informa el solver, no `validate()`: una matriz de rigidez
 singular (restricciones insuficientes), un punto de integración con det J ≤ 0 en un T6 de nudos

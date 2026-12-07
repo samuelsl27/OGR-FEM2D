@@ -1040,7 +1040,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 factors: list[float] | None = None,
                 automatic: Automatic | None = None,
                 line_search: LineSearch | None = None,
-                initial_states=None, project_start: bool = False,
+                initial_states=None, project_start=False,
                 regularized: Regularized | None = None) -> StageResult:
     """Solve one stage from ``initial_stresses`` (one per integration point,
     in integration_points() order; the displacements start at zero) to the
@@ -1068,7 +1068,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     is taken off in its increments like the rest. The state variables are
     not changed (the brittle marks are the solver's, spec 008, D5 bis).
     Without it nothing is done: the stresses inside every surface come back
-    as they were, so for them it changes nothing either.
+    as they were, so for them it changes nothing either. Since spec 012 (D3)
+    it may be one mark per integration point: only the points marked (those
+    whose material changed) take the projected stress; the others keep
+    theirs, bit for bit.
 
     ``regularized``, if given, the regularized path of the module's notes
     (spec 011): taken when the stage does not converge, or at once with
@@ -1195,9 +1198,19 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     k_elastic, elastic = _elastic_of(model, free, factorise)
 
     start0 = np.array(initial_stresses, dtype=np.float64)
-    if project_start:
-        start0 = np.array(update(start0, states0, np.zeros(n_dofs), 0, 0)[0].stresses,
-                          dtype=np.float64)
+    if project_start is None or isinstance(project_start, (bool, np.bool_)):
+        if project_start:
+            start0 = np.array(update(start0, states0, np.zeros(n_dofs), 0, 0)[0].stresses,
+                              dtype=np.float64)
+    else:
+        # by points (spec 012, D3): only those marked, the rest as they were
+        mask = np.asarray(project_start, dtype=bool)
+        if mask.shape != (len(points),):
+            raise ValueError("one projection mark per integration point")
+        if mask.any():
+            projected = np.array(update(start0, states0, np.zeros(n_dofs), 0, 0)[0].stresses,
+                                 dtype=np.float64)
+            start0 = np.where(mask[:, None], projected, start0)
     f_start = prepared.internal_forces(start0)
     f_end = np.asarray(external_load, dtype=np.float64)
     load = f_end - f_start
