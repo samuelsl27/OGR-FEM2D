@@ -141,8 +141,11 @@
   *Hecho (2026-12-07)*: Rust frente a la referencia a 1e-10, con los mismos puntos rechazados, en
   más de 5000 puntos y en una fase. Con η̄ = 0, 25 de 25 nubes bit a bit frente al Rust de `main`.
   Mutaciones, 5 de 5.
-- [ ] F2. **La CI y la fusión**: las ruedas y el congelado en las tres plataformas, en verde. La
+- [x] F2. **La CI y la fusión**: las ruedas y el congelado en las tres plataformas, en verde. La
   propietaria fusiona la rama, y después se borra (en GitHub y en local).
+
+  *Hecho (2026-12-07)*: el PR #4, el run 47715913538 todo en verde. Fusionada en `main` con el OK de
+  la propietaria y borrada. Versión 0.0.36.
 
 ### Parte G — el camino en el bucle (v0.0.37, `main`)
 

@@ -38,3 +38,16 @@ los mismos 12 avisos que en `main`, ninguno nuevo.
 Mutaciones en Rust, 5 de 5 cazadas, cada una recompilando el módulo: la columna ignorada; η̄ en un
 solo mecanismo de la arista; la tangente del plano sin η̄; la otra arista no probada; el Δγ de DP
 sin el término.
+
+## F2: la CI y la fusión (2026-12-07)
+
+La rama se subió con la decisión de la propietaria, y se abrió el PR #4 contra `main`, solo para la
+CI. El run 47715913538 salió **todo en verde**:
+- las ruedas de Windows, Linux y macOS (ARM);
+- la suite entera con Python 3.11, 3.12 y 3.13 en las tres plataformas;
+- el congelado con PyInstaller resolviendo los casos en las tres.
+
+Con eso, la propietaria la mandó fusionar en `main` («si sale verde puedes fusionar y continuar»).
+
+En la rama va también la corrección de D18, D19 y D20 con el hallazgo de la E4, aprobada por la
+propietaria el mismo día.
