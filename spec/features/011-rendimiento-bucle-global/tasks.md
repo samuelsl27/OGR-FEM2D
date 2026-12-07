@@ -159,7 +159,7 @@
 
   *Hecho (2026-12-07)*: en `CHANGELOG_v0.0.37.md`, «G1», antes de programar el camino y de medir;
   los casos C1 a C5, los candidatos barridos de uno en uno y los criterios en orden.
-- [ ] G2. **`solve_stage(…, regularized=None)`** (D14, D18, D23):
+- [x] G2. **`solve_stage(…, regularized=None)`** (D14, D18, D23):
   - entra solo cuando el camino normal no converge, en una fase con un material no asociado de una
     ley que lo admite;
   - carga con η̄, relaja a carga constante y cierra con las leyes sin viscosidad;
@@ -172,6 +172,11 @@
 
   *Hecho cuando:* sin el argumento, todo da los mismos bits. Mutaciones: el cierre quitado; la
   relajación sin límite; el camino también con flujo asociado; la proyección con η̄.
+
+  *Hecho (2026-12-07)*: `march`, `Regularized`, `RegularizedRun`, el estado `relaxed`, el error
+  normal con su porqué; por defecto apagado en `Stage`. Encontrado: la relajación va sin búsqueda
+  lineal (s₀ es redondeo con la carga quieta). El anillo fino converge (0.199 % en el peor nudo).
+  Mutaciones, 5 de 6 (la que sobrevive es equivalente).
 - [ ] G3. **El estudio y los valores por defecto** (D19): se corre el protocolo de G1 con Rust y el
   equipo sin carga (no a la vez que la suite). `Stage` lleva los valores elegidos y el camino
   encendido; `analysis` los pasa. Lo medido, en el changelog y en `docs/motor/convergencia.md`.

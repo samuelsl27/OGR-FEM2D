@@ -409,7 +409,7 @@ def trial(m: EngineModel, stage: int, before: Optional[analysis.StageOutcome], f
     try:
         out = analysis.stage_from(model, stage, before, variant, None, should_stop,
                                   project_start=True)
-    except solver.INCREMENT_FAILURES as err:
+    except solver.STAGE_FAILURES as err:
         increments = tuple(err.increments)
         row = Row(factor, False, False, float(err.reached), float(err.smallest), None,
                   sum(inc.iterations for inc in increments), increments,

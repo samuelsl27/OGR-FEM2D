@@ -433,7 +433,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                         None if stage.factors is None else list(stage.factors),
                                         stage.automatic, stage.line_search,
                                         [states[g] for g in points],
-                                        project_start=project_start)
+                                        project_start=project_start,
+                                        regularized=stage.regularized)
         except solver.NoLoadError:
             yield unsolved()
             continue

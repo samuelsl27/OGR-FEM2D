@@ -161,6 +161,43 @@ break still shield the rest, and the result depends on the mesh (ibid.).
 that gives back unmarked a point that was marked would have the increment
 repeated for ever: it is refused by its name (TypeError).
 
+The regularized path (spec 011, D14, D17, D18), when ``regularized`` is
+given: a stage that does not converge once its cuts are used up, with some
+material of a law that takes the viscous term (Mohr-Coulomb without the
+brittle drop, Drucker-Prager) and psi < phi, and no brittle law in the
+model, is solved again from its start (``force`` goes there at once):
+
+1. LOAD with the viscous term eta_bar = kappa 4 h_c, h_c = E (sin phi -
+   sin psi)^2 / (16 (1 - nu^2)) of Vermeer and de Borst (1984), Eq. (8.7),
+   in each such material (eta_bar = 4 h on the main plane, so kappa >= 1
+   makes each increment elliptic there; reference/mohr_coulomb.py), the
+   other materials as they are; the steps, tolerance, iterations, cuts and
+   line search of the stage;
+2. RELAX: increments with the load held, each to the tolerance, by plain
+   Newton: the line search of Crisfield measures the slope against that of
+   the start of the increment, s_0, which with the load held is the rounding
+   of a converged state (the prototype of spec 007 relaxed without it);
+3. CLOSE: every point projected with the inviscid laws (an update with no
+   strain, P). The stage has converged when the relative overstress, the
+   largest |sigma - P(sigma)| over the largest |sigma|, is at most
+   ``relax_tolerance`` and the residual of the projected state with the
+   inviscid laws is within the tolerance: a state in equilibrium and
+   admissible for the model without viscosity. Where points changed region
+   while relaxing it is not the state the inviscid return of one step would
+   give (spec 011, E4: their plastic strain follows the surfaces they went
+   through; the gap grows with eta_bar). The result is the projected state.
+
+The relaxation with the load held is the visco-plastic algorithm of the
+strength reduction of Griffiths and Lane (1999), p. 389 ("Perzyna, 1966;
+Zienkiewicz & Cormeau, 1974"), whose failure is that it does not converge
+in the iterations allowed (p. 391); its source is not read here, and the
+closing check stands in for it (D16, D18). ``max_relaxations`` used up, or
+the viscous loading failing, the stage does not converge: the error of the
+NORMAL path is raised, as it was, with ``regularized`` saying why the other
+failed (the forced path raises its own, RegularizedPathError). With
+``regularized`` None, or a stage that converges, nothing of this happens and
+every number is the same, bit for bit (RF-12).
+
 Progress and cancelling (spec 007, D10): ``progress`` hears every iteration
 and ``should_stop`` is asked before every correction. Neither changes a
 number.
@@ -218,7 +255,7 @@ import contextlib
 import contextvars
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import NamedTuple
 
 import numpy as np
@@ -340,6 +377,9 @@ INCREMENT_FAILURES = (NotConvergedError, StateUpdateError, SingularTangentError,
 #: tolerance, or cut. And FAILED, the increment that ended a stage that did
 #: not converge: it failed with no cut left (only on the error's increments).
 CONVERGED, FLOOR, CUT, FAILED = "converged", "floor", "cut", "failed"
+#: an increment of the relaxation of the regularized path, the load held
+#: (spec 011, D18)
+RELAXED = "relaxed"
 
 
 class Increment(NamedTuple):
@@ -378,6 +418,75 @@ class LineSearch:
         if not (isinstance(self.searches, int) and 1 <= self.searches <= 8):
             out.append("searches must be an integer from 1 to 8 (LSLOOP allows 8)")
         return out
+
+
+@dataclass(frozen=True)
+class Regularized:
+    """The regularized path of a stage (spec 011, D14, D17, D18; the
+    module's notes): kappa, the viscous term over the threshold of
+    ellipticity 4 h_c; the relative overstress that closes the relaxation;
+    the relaxation increments allowed; and ``force``, the path from the
+    start without trying the normal one (for the tests and the studies)."""
+    kappa: float
+    relax_tolerance: float
+    max_relaxations: int
+    force: bool = False
+
+    def problems(self) -> list[str]:
+        out = []
+        if not (self.kappa > 0.0 and math.isfinite(self.kappa)):
+            out.append("the regularized path needs kappa > 0")
+        if not (0.0 < self.relax_tolerance < 1.0):
+            out.append("the relaxation tolerance must be in (0, 1)")
+        if not (isinstance(self.max_relaxations, int) and self.max_relaxations >= 1):
+            out.append("the relaxations allowed must be an integer >= 1")
+        return out
+
+    def viscosity(self, law) -> float:
+        """eta_bar of a law: kappa 4 h_c = kappa E (sin phi - sin psi)^2 / (4
+        (1 - nu^2)) (Vermeer and de Borst 1984, Eq. 8.7) for Mohr-Coulomb
+        without the brittle drop and Drucker-Prager (its matched c, phi,
+        psi: an approximation, D17) with psi < phi; 0 for any other."""
+        if not isinstance(law, (mc.MohrCoulomb, dp.DruckerPrager)) or law.brittle:
+            return 0.0
+        if not law.psi < law.phi:
+            return 0.0
+        return (self.kappa * law.young * (math.sin(law.phi) - math.sin(law.psi)) ** 2
+                / (4.0 * (1.0 - law.poisson ** 2)))
+
+
+class RegularizedRun(NamedTuple):
+    """How a stage went by the regularized path (rule 12; spec 011, D22)."""
+    kappa: float
+    #: the eta_bar of the stage, each value once (the laws of the model are
+    #: per element), in increasing order
+    viscosities: tuple[float, ...]
+    #: the corrections of the viscous loading, and the relaxation increments
+    load_iterations: int
+    relaxations: int
+    #: the relative overstress before the projection, and the residual of the
+    #: projected state with the inviscid laws (relative to the stage's load)
+    overstress: float
+    closing_residual: float
+    #: where the normal path stopped and why (None when forced)
+    normal_reached: float | None
+    normal_reason: str
+    #: the increments of the normal path, the last one FAILED
+    normal_increments: tuple = ()
+
+
+class RegularizedPathError(RuntimeError):
+    """The FORCED regularized path did not converge (spec 011, D18): its
+    viscous loading failed, or the relaxations allowed were used up."""
+    reached: float | None = None
+    smallest: float | None = None
+    increments: tuple = ()
+    stage_history: tuple = ()
+
+
+#: what a stage that did not converge can raise: the failures of its
+#: increments, and RegularizedPathError only from a forced regularized path
+STAGE_FAILURES = INCREMENT_FAILURES + (RegularizedPathError,)
 
 
 def search(etas: list[float], ratios: list[float], ls: LineSearch,
@@ -569,6 +678,9 @@ class StageResult:
     #: the increments solved again because unmarked points of a brittle law
     #: had reached their peak (the module's notes, "The brittle drop")
     repeats: int = 0
+    #: how the stage went by the regularized path, None when it did not
+    #: (spec 011, D18, D22)
+    regularized: RegularizedRun | None = None
 
 
 def element_kind(model: Model):
@@ -923,7 +1035,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 factors: list[float] | None = None,
                 automatic: Automatic | None = None,
                 line_search: LineSearch | None = None,
-                initial_states=None, project_start: bool = False) -> StageResult:
+                initial_states=None, project_start: bool = False,
+                regularized: Regularized | None = None) -> StageResult:
     """Solve one stage from ``initial_stresses`` (one per integration point,
     in integration_points() order; the displacements start at zero) to the
     TOTAL ``external_load`` (one value per dof; on the restrained and imposed
@@ -952,6 +1065,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     Without it nothing is done: the stresses inside every surface come back
     as they were, so for them it changes nothing either.
 
+    ``regularized``, if given, the regularized path of the module's notes
+    (spec 011): taken when the stage does not converge, or at once with
+    ``force``; the result's ``regularized`` says how it went.
+
     ``progress``, if given, hears every iteration (an ``Iteration``); it
     decides nothing, and the numbers are the same with it and without it.
     ``should_stop``, if given, is asked before every correction: when it says
@@ -974,6 +1091,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
              else automatic.problems() if automatic is not None else [])
     if line_search is not None:
         wrong += line_search.problems()
+    if regularized is not None:
+        wrong += regularized.problems()
     if wrong:
         raise ValueError("; ".join(wrong))
     points = integration_points(model)
@@ -991,6 +1110,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         du_imposed[dof] = value
     g = geometry(model, points)
     prepared = variant.prepare(g)
+    # the laws the iterations integrate with: the stage's, or the viscous
+    # ones of the regularized path (spec 011, D18)
+    laws_now = [prepared]
     width = state_width(model.materials)
     states0 = (np.zeros((len(points), width)) if initial_states is None
                else np.array(initial_states, dtype=np.float64).reshape(len(points), width))
@@ -1001,8 +1123,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         """The variant's call of an iteration, with the state only when a
         law keeps one; its result, with the states and the modes always."""
         try:
-            result = (prepared.update(start, du, states) if width
-                      else prepared.update(start, du))
+            result = (laws_now[0].update(start, du, states) if width
+                      else laws_now[0].update(start, du))
         except StateUpdateError as err:
             raise StateUpdateError(err.element, err.point, number, iteration,
                                    err.reason) from None
@@ -1089,7 +1211,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     searched = [0]                  # line-search evaluations, all the stage's
 
     def increment(number: int, start: np.ndarray, start_states: np.ndarray,
-                  before: float, factor: float):
+                  before: float, factor: float, searching: bool = True):
         """One increment from the converged ``start`` and ``start_states``,
         at load factor ``before``, to the load factor ``factor`` (Box 4.2).
         Returns (du, stresses, plastic, states, modes, iterations, whether it
@@ -1099,7 +1221,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         target = f_start + factor * load
         du = np.zeros(n_dofs)
         # Iteration 0 is the increment's start: its residual is the load added.
-        f_int = prepared.internal_forces(start)
+        f_int = laws_now[0].internal_forces(start)
         stresses, plastic = start, np.zeros(len(points), dtype=bool)
         states, modes = start_states, np.zeros(len(points), dtype=np.uint8)
         solver = elastic            # the tangent with no strain increment
@@ -1139,7 +1261,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 return update(start, start_states, base + eta * step, number,
                               iteration + 1)
             (result, trial_states, trial_modes), eta = trial(1.0), 1.0
-            if line_search is not None:
+            if line_search is not None and searching:
                 # s(eta) = dp . g(eta), g = -(target - f_int), on the free dofs
                 s0 = -float(step[free] @ r[free])
                 if s0 < 0.0:                 # downhill: search (Fig. 9.5)
@@ -1169,81 +1291,173 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 solver = elastic
         raise AssertionError("unreachable")
 
-    displacement = np.zeros(n_dofs)
-    converged, converged_states = start0, states0
-    plastic = np.zeros(len(points), dtype=bool)
-    modes = np.zeros(len(points), dtype=np.uint8)
     increments: list[Increment] = []
-    # Load factors still to reach, in order (Box 4.1); a cut inserts the
-    # midpoint of the failed increment in front (§5.4.3).
-    if factors is not None:
-        pending = [float(x) for x in factors]
-    elif automatic is not None:
-        pending = [min(automatic.first, 1.0)]
-    else:
-        pending = [i / steps for i in range(1, steps + 1)]
-    factor, number, repeats = 0.0, 0, 0
-    while pending:
+
+    def schedule() -> list[float]:
+        """The load factors still to reach, in order (Box 4.1)."""
+        if factors is not None:
+            return [float(x) for x in factors]
+        if automatic is not None:
+            return [min(automatic.first, 1.0)]
+        return [i / steps for i in range(1, steps + 1)]
+
+    def march():
+        """The increments of the stage from start0 to the load factor 1,
+        with the laws of ``laws_now``; a cut inserts the midpoint of the
+        failed increment in front (§5.4.3)."""
+        nonlocal cuts
+        displacement = np.zeros(n_dofs)
+        converged, converged_states = start0, states0
+        plastic = np.zeros(len(points), dtype=bool)
+        modes = np.zeros(len(points), dtype=np.uint8)
+        pending = schedule()
+        factor, number, repeats = 0.0, 0, 0
+        while pending:
+            number += 1
+            searched_before = searched[0]
+            try:
+                start_states, its, extra, again = converged_states, 0, 0, 0
+                while True:
+                    du, stresses, step_plastic, step_states, step_modes, pass_its, floor, pass_extra = (
+                        increment(number, converged, start_states, factor, pending[0]))
+                    its, extra = its + pass_its, extra + pass_extra
+                    # the brittle drop: the unmarked points that end the
+                    # increment yielding have reached their peak; marked, and
+                    # the increment solved again from its start
+                    reached = (brittle & (step_states[:, 0] == 0.0) & (np.asarray(step_modes) != 0)
+                               if brittle.any() else brittle)
+                    if not reached.any():
+                        break
+                    start_states = np.array(start_states, dtype=np.float64)
+                    if start_states[reached, 0].any():
+                        # a point that was marked came back unmarked: the variant
+                        # does not read the mark, and the increment would be
+                        # repeated for ever
+                        raise TypeError(f"the {variant.name} variant gave back unmarked a point "
+                                        "that was marked (spec 008, D5 bis)")
+                    start_states[reached, 0] = 1.0
+                    again += 1
+            except INCREMENT_FAILURES as err:
+                tried = sum(1 for n, it, _r in history if n == number and it > 0)
+                if cuts == max_cuts:
+                    err.reached = factor
+                    err.smallest = min([pending[0] - factor]
+                                       + [inc.end - inc.start for inc in increments])
+                    err.increments = tuple(increments) + (Increment(
+                        factor, pending[0], FAILED, str(err), tried,
+                        searched[0] - searched_before),)
+                    err.stage_history = tuple(history)
+                    raise
+                increments.append(Increment(factor, pending[0], CUT, str(err), tried,
+                                            searched[0] - searched_before))
+                pending.insert(0, 0.5 * (factor + pending[0]))
+                cuts += 1
+                continue
+            increments.append(Increment(factor, pending[0], FLOOR if floor else CONVERGED,
+                                        "", its, extra))
+            size = pending[0] - factor
+            factor = pending.pop(0)
+            if automatic is not None and not pending and factor < 1.0:
+                # Eq. (9.40) from the increment just converged
+                pending.append(min(1.0, factor + automatic.next_size(size, its)))
+            converged, plastic = stresses, step_plastic
+            converged_states, modes = step_states, step_modes
+            displacement = displacement + du
+            repeats += again
+        return displacement, converged, plastic, converged_states, modes, repeats, number
+
+    def finished(displacement, converged, plastic, converged_states, modes, repeats,
+                 run=None) -> StageResult:
+        f_int = prepared.internal_forces(converged)
+        reactions = {dof: float(f_int[dof] - f_end[dof]) for dof in sorted(constrained)}
+        return StageResult([float(u) for u in displacement],
+                           [tuple(float(x) for x in s) for s in converged],
+                           [bool(x) for x in plastic], points, history,
+                           increments,
+                           steps if factors is None and automatic is None
+                           else sum(1 for inc in increments
+                                    if inc.status not in (CUT, RELAXED)),
+                           tolerance, cuts, reactions,
+                           [tuple(float(x) for x in row) for row in converged_states],
+                           [int(m) for m in modes], repeats, run)
+
+    # The regularized path (spec 011; the module's notes): which laws take
+    # the viscous term, and their eta_bar (D17), one per element
+    viscosities = (tuple(regularized.viscosity(law) for law in model.materials)
+                   if regularized is not None else ())
+    eligible = regularized is not None and any(viscosities) and not brittle.any()
+    if regularized is not None and regularized.force and not eligible:
+        raise ValueError("the regularized path was forced on a stage whose materials do "
+                         "not take it (spec 011, D15)")
+    normal = None
+    if regularized is None or not regularized.force:
+        try:
+            return finished(*march()[:6])
+        except INCREMENT_FAILURES as err:
+            if not eligible:
+                raise
+            normal = err
+
+    def give_up(why: str, failure=None):
+        """The path failed: the normal path's error as it was, with why;
+        forced, its own."""
+        if normal is not None:
+            normal.regularized = why
+            return normal
+        out = RegularizedPathError(why)
+        out.reached = getattr(failure, "reached", 0.0) or 0.0
+        out.smallest = getattr(failure, "smallest", 0.0) or 0.0
+        out.increments, out.stage_history = tuple(increments), tuple(history)
+        return out
+
+    normal_increments = () if normal is None else tuple(normal.increments)
+    history.clear()
+    increments.clear()
+    cuts = 0
+    rows = np.array(g.materials, dtype=np.float64, copy=True)
+    rows[:, interface.VISCOSITY] = [viscosities[p.element] for p in points]
+    laws_now[0] = variant.prepare(replace(g, materials=rows))
+    # 1. load with the viscous term
+    try:
+        displacement, converged, plastic, converged_states, modes, repeats, number = march()
+    except INCREMENT_FAILURES as err:
+        laws_now[0] = prepared
+        raise give_up(f"its viscous loading did not converge: {err}", err) from None
+    loaded = sum(inc.iterations for inc in increments)
+    zero = np.zeros((len(points), 3 if g.n_over_r is None else 4))
+    target = f_start + load
+    relaxations, trend = 0, []
+    while True:
+        # 3. close: project with the inviscid laws and look at what is left
+        projected = np.asarray(prepared.integrate(converged, zero).stresses)
+        size = max(1.0, float(np.abs(converged).max()))
+        overstress = float(np.abs(converged - projected).max()) / size
+        trend.append(overstress)
+        if overstress <= regularized.relax_tolerance:
+            r = target - prepared.internal_forces(projected)
+            closing = _norm(r, free) / scale
+            if closing <= tolerance or _norm(r, free) <= NO_LOAD * level:
+                break
+        if relaxations == regularized.max_relaxations:
+            laws_now[0] = prepared
+            last = ", ".join(f"{x:.2e}" for x in trend[-3:])
+            raise give_up(f"not relaxed in {relaxations} increments with the load held: "
+                          f"relative overstress {last} (spec 011, D18)") from None
+        # 2. relax: an increment with the load held
         number += 1
         searched_before = searched[0]
         try:
-            start_states, its, extra, again = converged_states, 0, 0, 0
-            while True:
-                du, stresses, step_plastic, step_states, step_modes, pass_its, floor, pass_extra = (
-                    increment(number, converged, start_states, factor, pending[0]))
-                its, extra = its + pass_its, extra + pass_extra
-                # the brittle drop: the unmarked points that end the
-                # increment yielding have reached their peak; marked, and
-                # the increment solved again from its start
-                reached = (brittle & (step_states[:, 0] == 0.0) & (np.asarray(step_modes) != 0)
-                           if brittle.any() else brittle)
-                if not reached.any():
-                    break
-                start_states = np.array(start_states, dtype=np.float64)
-                if start_states[reached, 0].any():
-                    # a point that was marked came back unmarked: the variant
-                    # does not read the mark, and the increment would be
-                    # repeated for ever
-                    raise TypeError(f"the {variant.name} variant gave back unmarked a point "
-                                    "that was marked (spec 008, D5 bis)")
-                start_states[reached, 0] = 1.0
-                again += 1
+            du, converged, plastic, converged_states, modes, its, _floor, extra = (
+                increment(number, converged, converged_states, 1.0, 1.0, searching=False))
         except INCREMENT_FAILURES as err:
-            tried = sum(1 for n, it, _r in history if n == number and it > 0)
-            if cuts == max_cuts:
-                err.reached = factor
-                err.smallest = min([pending[0] - factor]
-                                   + [inc.end - inc.start for inc in increments])
-                err.increments = tuple(increments) + (Increment(
-                    factor, pending[0], FAILED, str(err), tried,
-                    searched[0] - searched_before),)
-                err.stage_history = tuple(history)
-                raise
-            increments.append(Increment(factor, pending[0], CUT, str(err), tried,
-                                        searched[0] - searched_before))
-            pending.insert(0, 0.5 * (factor + pending[0]))
-            cuts += 1
-            continue
-        increments.append(Increment(factor, pending[0], FLOOR if floor else CONVERGED,
-                                    "", its, extra))
-        size = pending[0] - factor
-        factor = pending.pop(0)
-        if automatic is not None and not pending and factor < 1.0:
-            # Eq. (9.40) from the increment just converged
-            pending.append(min(1.0, factor + automatic.next_size(size, its)))
-        converged, plastic = stresses, step_plastic
-        converged_states, modes = step_states, step_modes
+            laws_now[0] = prepared
+            raise give_up(f"a relaxation increment did not converge: {err}", err) from None
+        increments.append(Increment(1.0, 1.0, RELAXED, "", its, searched[0] - searched_before))
         displacement = displacement + du
-        repeats += again
-
-    f_int = prepared.internal_forces(converged)
-    reactions = {dof: float(f_int[dof] - f_end[dof]) for dof in sorted(constrained)}
-    return StageResult([float(u) for u in displacement],
-                       [tuple(float(x) for x in s) for s in converged],
-                       [bool(x) for x in plastic], points, history,
-                       increments,
-                       steps if factors is None and automatic is None
-                       else sum(1 for inc in increments if inc.status != CUT),
-                       tolerance, cuts, reactions,
-                       [tuple(float(x) for x in row) for row in converged_states],
-                       [int(m) for m in modes], repeats)
+        relaxations += 1
+    laws_now[0] = prepared
+    run = RegularizedRun(regularized.kappa, tuple(sorted({v for v in viscosities if v})),
+                         loaded, relaxations, overstress,
+                         closing, None if normal is None else normal.reached,
+                         "" if normal is None else str(normal), normal_increments)
+    return finished(displacement, projected, plastic, converged_states, modes, repeats, run)

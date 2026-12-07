@@ -40,7 +40,7 @@ from .reference.drucker_prager import FITS, DruckerPrager
 from .reference.elastic import Elastic
 from .reference.hoek_brown import HoekBrown
 from .reference.mohr_coulomb import MohrCoulomb
-from .reference.solver import Automatic, LineSearch, factor_problems
+from .reference.solver import Automatic, LineSearch, Regularized, factor_problems
 from .reference.quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
 
 ANALYSES = (PLANE_STRAIN, AXISYMMETRIC)
@@ -170,6 +170,9 @@ class Stage:
     #: Crisfield's line search (spec 007, T9) with the values of the book's
     #: examples, or none
     line_search: LineSearch | None = LineSearch()
+    #: the regularized path of spec 011 (D14, D18; solver.solve_stage), or
+    #: none
+    regularized: Regularized | None = None
     #: the water of the stage (spec 010): one value per integration point
     pore_pressures: tuple[float, ...] | None = None
     unit_weights: tuple[float, ...] | None = None
@@ -367,6 +370,9 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
     if s.line_search is not None:
         for why in s.line_search.problems():
             add("stage_settings", "line_search", why)
+    if s.regularized is not None:
+        for why in s.regularized.problems():
+            add("stage_settings", "regularized", why)
     for name in ("pore_pressures", "unit_weights"):
         values = getattr(s, name)
         if values is None:

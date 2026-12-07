@@ -92,7 +92,7 @@ VALID, STALE, MISSING, DAMAGED = "valid", "stale", "missing", "damaged"
 INCOMPLETE, CANCELLED = store.INCOMPLETE, store.CANCELLED
 
 #: the engine's errors that stop a stage, and leave the stages before it
-STAGE_FAILURES = solver.INCREMENT_FAILURES + (analysis.InsufficientRestraintError,
+STAGE_FAILURES = solver.STAGE_FAILURES + (analysis.InsufficientRestraintError,
                                                analysis.LoadError)
 
 
