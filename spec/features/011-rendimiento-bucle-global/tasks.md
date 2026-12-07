@@ -219,15 +219,23 @@
 
 ### Parte H — el modelo y la interfaz (v0.0.38, `main`)
 
-- [ ] H1. **Los ajustes** (D22): el encendido, κ, ε_r y N_r, en la sección `solver` del
+- [x] H1. **Los ajustes** (D22): el encendido, κ, ε_r y N_r, en la sección `solver` del
   `.ogrfem2d`, en `analysis_configure` (también en la línea de órdenes y en MCP) y en Análisis →
   Ajustes del cálculo (regla 3), con `tr()` y su traducción (regla 2). Documentados en
   `docs/modelo/formato.md` y `docs/operaciones/catalogo.md`.
-- [ ] H2. **El resultado** (D22, regla 12):
+
+  *Hecho (2026-12-07)*: `SolverSettings` con los tres; formato 6; `analysis_configure`; el grupo
+  «Flujo no asociado» en Ajustes del cálculo; lo que decide el resultado con su fuente. Mutaciones,
+  5 de 5.
+- [x] H2. **El resultado** (D22, regla 12):
   - el camino de cada fase, con η̄, κ, la relajación, la sobretensión y el cierre, en el `.h5`, en
     «Lo que decide el resultado», en el informe, en la interpretación y en la ayuda;
   - el aviso de la 008 completado («puede no converger…»);
   - el test que faltaba del aviso de Hoek-Brown (anomalía 8).
+
+  *Hecho (2026-12-07)*: el `.h5` (por fase y en `failed`), el informe, `results_get`, la
+  interpretación, la ayuda; el aviso de la 008 completado, el de Hoek-Brown con su test, el del
+  SSR. Mutaciones, 6 de 6. Versión 0.0.38.
 
   Cierre de la parte: el changelog v0.0.38.
 

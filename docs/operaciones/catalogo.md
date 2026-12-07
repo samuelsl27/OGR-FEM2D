@@ -24,7 +24,13 @@ ending at 1) or automatic ({desired_iterations, first, largest,
 smallest}: each increment sized by the iterations the one before
 took). Giving one of the three takes that way. cpu_percent: the share
 of the logical processors, 1 to 100, the trials of the strength
-reduction may use (it changes no number). Without arguments it
+reduction may use (it changes no number). regularized (true or false):
+a stage with a material of psi < phi that does not converge is solved
+again with a viscous term in the return of that material, relaxed with
+the load held and closed with the laws without it (spec 011);
+regularized_kappa (the term over its threshold of ellipticity, > 0) and
+regularized_relaxations (the increments with the load held allowed, >=
+1). Without arguments it
 changes nothing and returns the settings. In a model whose materials
 are all elastic every stage is solved in one step whatever the steps
 say: there they do not move the result. ``deciding`` is what the
@@ -41,6 +47,9 @@ results will carry.
 | `automatic` | `dict o None` | `None` |
 | `line_search` | `bool o None` | `None` |
 | `cpu_percent` | `int o None` | `None` |
+| `regularized` | `bool o None` | `None` |
+| `regularized_kappa` | `float o None` | `None` |
+| `regularized_relaxations` | `int o None` | `None` |
 
 ### `analysis_run`
 

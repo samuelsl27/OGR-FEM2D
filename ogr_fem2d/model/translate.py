@@ -598,7 +598,7 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
                     else say("fem.deciding.hoek_brown.given")))
         if values is not None:
             out.append((say("fem.deciding.dilatancy", material=name), mat.mg,
-                        say("fem.deciding.dilatancy.why") if mat.mg < values[0]
+                        say("fem.deciding.dilatancy.why_hb") if mat.mg < values[0]
                         else say("fem.deciding.dilatancy.associated")))
         if mat.residual_mb is not None or mat.residual_gsi is not None:
             out.append((say("fem.deciding.residual", material=name),
@@ -629,6 +629,18 @@ def solver_values(sv: md.SolverSettings, elastic: bool) -> list[tuple[str, objec
     # the line search the engine is given: its values are not the model's to set, and they
     # change the result, so they go with it (rule 12; spec 007, T15)
     search = sv.engine()["line_search"]
+    path = [(say("fem.deciding.solver_regularized"), sv.regularized,
+             say("fem.deciding.solver_regularized.why") if sv.regularized
+             else say("fem.deciding.solver_user"))]
+    if sv.regularized:
+        def source(name):
+            return (say(f"fem.deciding.solver_{name}.why")
+                    if getattr(sv, name) == getattr(default, name)
+                    else say("fem.deciding.solver_user"))
+        path += [(say("fem.deciding.solver_regularized_kappa"), sv.regularized_kappa,
+                  source("regularized_kappa")),
+                 (say("fem.deciding.solver_regularized_relaxations"), sv.regularized_relaxations,
+                  source("regularized_relaxations"))]
     return steps + [
         (say("fem.deciding.solver_tolerance"), sv.tolerance, why("tolerance")),
         (say("fem.deciding.solver_max_iterations"), sv.max_iterations, why("max_iterations")),
@@ -638,4 +650,4 @@ def solver_values(sv: md.SolverSettings, elastic: bool) -> list[tuple[str, objec
          say("fem.deciding.solver_line_search.why", tolerance=search.tolerance,
              amplification=search.amplification, smallest=search.smallest,
              largest=search.largest, searches=search.searches)),
-    ]
+    ] + path

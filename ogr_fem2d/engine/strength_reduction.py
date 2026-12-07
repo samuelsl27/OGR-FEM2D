@@ -413,7 +413,9 @@ def trial(m: EngineModel, stage: int, before: Optional[analysis.StageOutcome], f
         increments = tuple(err.increments)
         row = Row(factor, False, False, float(err.reached), float(err.smallest), None,
                   sum(inc.iterations for inc in increments), increments,
-                  f"{type(err).__name__}: {err}")
+                  f"{type(err).__name__}: {err}" + (
+                      f"; the regularized path: {err.regularized}"
+                      if getattr(err, "regularized", None) else ""))
         return TrialRun(row, None, time.perf_counter() - clock, os.getpid())
     start = (before.displacement if before is not None else [0.0] * len(out.displacement))
     moved = [a - b for a, b in zip(out.displacement, start)]

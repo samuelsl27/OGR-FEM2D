@@ -183,6 +183,13 @@ def _compute() -> str:
                     "converge and the line search. They change the result once a material "
                     "yields, and are written with it; in a model whose materials are all "
                     "elastic every stage is solved in one step and they change nothing."),
+                 tr("Below the associated flow (psi < phi) a stage may not converge on a fine "
+                    "mesh. Then it is solved again by the regularized path: a viscous term in "
+                    "the return of those materials, relaxed with the load held and closed with "
+                    "the laws without it. It is on by default (Analysis > Calculation Settings > "
+                    "Non-associated flow), and the results say which stages took it. A stage "
+                    "above the collapse load still does not converge. Mohr-Coulomb and "
+                    "Drucker-Prager have it; Hoek-Brown and the brittle drop do not."),
                  tr("The results go to a file next to the model, with the same name and .h5. "
                     "It carries the fingerprint of the model it is of: results of a model that "
                     "changed since are said to be of another model, and shown as such, never "

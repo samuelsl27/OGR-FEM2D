@@ -33,6 +33,12 @@ with how many that is on this computer by the core's rule
 (``ogr_core.processes.workers_for_share``). It changes no number, and the
 dialog says so.
 
+**Non-associated flow** (spec 011, H1; D14, D17, D18): the regularized path
+of a stage with a material of psi < phi that does not converge, on by
+default, with its kappa and the relaxations allowed, the defaults of the
+study of spec 011 (G3). It moves the number of such a stage, and the
+results say it.
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
@@ -145,6 +151,26 @@ class SolverSettingsDialog(QDialog):
         self.cpu_percent.valueChanged.connect(self._show_cpus)
         lay.addWidget(box)
 
+        # ---- the regularized path (spec 011)
+        box = QGroupBox(tr("Non-associated flow (psi < phi)"))
+        rf = QFormLayout(box)
+        self.regularized = QCheckBox(tr("Regularized path when a stage does not converge"))
+        rf.addRow("", self.regularized)
+        self.regularized_kappa = DecimalBox()
+        self.regularized_kappa.setDecimals(3)
+        self.regularized_kappa.setRange(0.001, 1000.0)
+        self.regularized_kappa.setSingleStep(0.25)
+        rf.addRow(tr("Viscous term over its threshold (kappa)"), self.regularized_kappa)
+        self.regularized_relaxations = QSpinBox()
+        self.regularized_relaxations.setRange(1, 1_000_000)
+        rf.addRow(tr("Relaxations allowed"), self.regularized_relaxations)
+        rf.addRow("", _note(tr("A stage with a material of psi < phi that does not converge is "
+                               "solved again with a viscous term in its return, relaxed with the "
+                               "load held and closed without it. A stage above the collapse load "
+                               "still does not converge.")))
+        self.regularized.toggled.connect(self._show_path)
+        lay.addWidget(box)
+
         self.elastic_note = _note(tr("In a model whose materials are all elastic, every stage is "
                                      "solved in one step and none of these settings changes the "
                                      "result."))
@@ -153,7 +179,10 @@ class SolverSettingsDialog(QDialog):
         self.defaults_note = _note(
             tr("Defaults of the program: tolerance %s, %d iterations, %d equal steps, %d cuts, "
                "line search %s.") % (shown(d.tolerance), d.max_iterations, d.steps, d.max_cuts,
-                                     tr("on") if d.line_search else tr("off")))
+                                     tr("on") if d.line_search else tr("off"))
+            + " " + tr("Regularized path %s, kappa %s, %d relaxations.")
+            % (tr("on") if d.regularized else tr("off"), shown(d.regularized_kappa),
+               d.regularized_relaxations))
         lay.addWidget(self.defaults_note)
 
         self.error = QLabel("")
@@ -199,6 +228,10 @@ class SolverSettingsDialog(QDialog):
         self.max_cuts.setValue(s.max_cuts)
         self.cpu_percent.setValue(s.cpu_percent)
         self._show_cpus()
+        self.regularized.setChecked(s.regularized)
+        self.regularized_kappa.setValue(s.regularized_kappa)
+        self.regularized_relaxations.setValue(s.regularized_relaxations)
+        self._show_path()
         {"equal": self.by_steps, "factors": self.by_factors,
          "automatic": self.by_automatic}[s.mode].setChecked(True)
         #: what was written, to give back untouched what the user did not touch
@@ -212,6 +245,11 @@ class SolverSettingsDialog(QDialog):
         total = os.cpu_count() or 1
         self.cpu_count.setText(tr("On this computer: %d of %d")
                                % (workers_for_share(self.cpu_percent.value(), total), total))
+
+    def _show_path(self) -> None:
+        on = self.regularized.isChecked()
+        self.regularized_kappa.setEnabled(on)
+        self.regularized_relaxations.setEnabled(on)
 
     def _show_mode(self) -> None:
         self.steps.setEnabled(self.by_steps.isChecked())
@@ -260,13 +298,18 @@ class SolverSettingsDialog(QDialog):
         return md.SolverSettings(tolerance, self.max_iterations.value(), self.max_cuts.value(),
                                  self.steps.value() if mode == "equal" else was.steps,
                                  factors, automatic, self.line_search.isChecked(),
-                                 self.cpu_percent.value())
+                                 self.cpu_percent.value(), self.regularized.isChecked(),
+                                 (was.regularized_kappa
+                                  if self.regularized_kappa.value() == round(was.regularized_kappa, 3)
+                                  else self.regularized_kappa.value()),
+                                 self.regularized_relaxations.value())
 
     def changes(self) -> dict:
         """The arguments of ``analysis_configure`` that the user changed."""
         was, now = self.model.solver, self.settings()
         out = {k: getattr(now, k) for k in ("tolerance", "max_iterations", "max_cuts",
-                                            "line_search", "cpu_percent")
+                                            "line_search", "cpu_percent", "regularized",
+                                            "regularized_kappa", "regularized_relaxations")
                if getattr(now, k) != getattr(was, k)}
         if (now.mode, now.steps, now.factors, now.automatic) != (was.mode, was.steps, was.factors,
                                                                 was.automatic):

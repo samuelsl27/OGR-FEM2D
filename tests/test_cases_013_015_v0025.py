@@ -230,9 +230,9 @@ class TestTheFiles:
         for name in cm.FOOTINGS:
             written = cm.path(name).read_bytes().decode("utf-8")
             # written by the v0.0.25 in version 3; version 4 (spec 009, D15) adds the SSR,
-            # and 5 (spec 010, D3) the water
+            # 5 (spec 010, D3) the water, and 6 (spec 011, H1) the regularized path
             again = body(ogr_file.dumps(_opened(name)))
-            assert '  "format_version": 5,' in again, name
+            assert '  "format_version": 6,' in again, name
             assert _format.lines_as_version_3(again) == body(written), name
             assert '  "format_version": 3,' in written.splitlines(), name
 

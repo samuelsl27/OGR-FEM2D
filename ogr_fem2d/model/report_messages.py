@@ -189,6 +189,12 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.solution.old",
           "steps: {steps}; cuts: {cuts}; tolerance: {tolerance} (the version that wrote these "
           "results did not keep the increments)"),
+    _spec("fem.report.regularized", "{stage}: regularized path"),
+    _spec("fem.report.regularized.value",
+          "by the regularized path (spec 011): the normal path stopped at {normal} of the stage; kappa {kappa}, viscous term {viscosities}; {load} iterations of the viscous loading and {relaxations} relaxations with the load held; overstress before the projection {overstress}, residual of the closing {closing}"),
+    _spec("fem.report.regularized.forced",
+          "by the regularized path, forced (spec 011): kappa {kappa}, viscous term {viscosities}; {load} iterations of the viscous loading and {relaxations} relaxations with the load held; overstress before the projection {overstress}, residual of the closing {closing}"),
+    _spec("fem.report.failed_regularized", "{stage}: the regularized path"),
     # the strength reduction (spec 009, T13)
     _spec("fem.report.title.ssr", "Strength reduction (SSR)"),
     _spec("fem.report.ssr.not_calculated", "not calculated: calculate the model"),
@@ -248,8 +254,9 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "with it the result depends on the mesh (spec 008, D5 and D5 bis)"),
     _spec("fem.deciding.dilatancy", "material {material}: dilatancy"),
     _spec("fem.deciding.dilatancy.why",
-          "below the associated flow: the result can depend on the steps and on the mesh "
-          "(spec 007, RF-8; spec 008, RF-13)"),
+          "below the associated flow: the result can depend on the steps and on the mesh, and a stage may not converge; one that does not is solved again by the regularized path (spec 007, RF-8; spec 008, RF-13; spec 011)"),
+    _spec("fem.deciding.dilatancy.why_hb",
+          "below the associated flow: the result can depend on the steps and on the mesh, and a stage may not converge; Hoek-Brown has no regularized path (spec 008, RF-13; spec 011, D15)"),
     _spec("fem.deciding.dilatancy.associated", "associated flow"),
     _spec("fem.deciding.fit", "material {material}: Drucker-Prager match"),
     _spec("fem.deciding.fit.why",
@@ -289,6 +296,16 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "Crisfield (1991), 9.2, with the values of his examples: tolerance {tolerance}, "
           "amplification {amplification}, step length from {smallest} to {largest}, {searches} "
           "searches"),
+    _spec("fem.deciding.solver_regularized", "solver: regularized path (psi < phi)"),
+    _spec("fem.deciding.solver_regularized.why",
+          "a stage with a material of psi < phi that does not converge is solved again with a viscous term in the return of that material (Hageman et al. 2021; Duretz et al. 2019), relaxed with the load held (Griffiths and Lane 1999) and closed with the laws without it (spec 011)"),
+    _spec("fem.deciding.solver_regularized_kappa", "solver: regularized path, kappa"),
+    _spec("fem.deciding.solver_regularized_kappa.why",
+          "the program's default, from the study of spec 011 (G3): eta_bar = kappa 4 h_c, Vermeer and de Borst (1984), Eq. 8.7"),
+    _spec("fem.deciding.solver_regularized_relaxations",
+          "solver: regularized path, relaxations allowed"),
+    _spec("fem.deciding.solver_regularized_relaxations.why",
+          "the program's default: the iteration ceiling of Griffiths and Lane (1999), p. 391 (spec 011, G3)"),
     _spec("fem.deciding.point_loads", "point loads"),
     _spec("fem.deciding.point_loads.value", "the force of the whole ring"),
     _spec("fem.deciding.point_loads.why",
@@ -354,8 +371,7 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "elastic: it has no strength to reduce (spec 009, D11)"),
     _spec("fem.deciding.ssr_dilatancy", "material {material}: SSR with psi < phi"),
     _spec("fem.deciding.ssr_dilatancy.why",
-          "the factor may not be unique and depends on the mesh, and a trial may fail without "
-          "a collapse: it can be below the real one (spec 009, D7)"),
+          "the factor may not be unique and depends on the mesh; a trial that does not converge is tried again by the regularized path, which does not converge above the associated factor (spec 009, D7; spec 011)"),
     _spec("fem.deciding.ssr_residual", "material {material}: SSR with residual values"),
     _spec("fem.deciding.ssr_residual.why",
           "reduced by the same F, with no source read; the factor depends on the mesh and on "

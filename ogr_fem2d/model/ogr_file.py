@@ -43,7 +43,13 @@ the water: ``water_surfaces`` (the water tables and piezometric lines),
 written with their values) and to every material its ``water`` (the method,
 the surface of each stage keyed by the stage ids, Hu, ru, the constant u,
 the grid switch, the saturated unit weight, K and Kz); a file of an earlier
-version is read without water, and is written back as version 5.
+version is read without water, and is written back as version 5. 6 (spec
+011, H1) adds to the solver the regularized path of a stage that does not
+converge with psi < phi (``regularized``, ``regularized_kappa``,
+``regularized_relaxations``); a file of an earlier version is read with the
+program's defaults (the path on, those of its study), which the results
+then carry, as version 2 did with the solver, and is written back as
+version 6.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -67,7 +73,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 5
+FORMAT_VERSION = 6
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -182,7 +188,9 @@ def solver_dict(s: md.SolverSettings) -> dict:
             "max_cuts": s.max_cuts, "steps": s.steps,
             "factors": None if s.factors is None else list(s.factors),
             "automatic": None if s.automatic is None else dict(zip(AUTOMATIC, s.automatic)),
-            "line_search": s.line_search}
+            "line_search": s.line_search, "regularized": s.regularized,
+            "regularized_kappa": s.regularized_kappa,
+            "regularized_relaxations": s.regularized_relaxations}
 
 
 #: the settings of the strength reduction, as the file names them
@@ -492,9 +500,12 @@ def _ssr_areas(r, value):
 
 def _solver(r, value):
     with_cpu = getattr(r, "version", FORMAT_VERSION) >= 4
+    with_path = getattr(r, "version", FORMAT_VERSION) >= 6
     o = r.obj(value, "solver", (("cpu_percent",) if with_cpu else ())
               + ("tolerance", "max_iterations", "max_cuts", "steps", "factors",
-                 "automatic", "line_search"))
+                 "automatic", "line_search")
+              + (("regularized", "regularized_kappa", "regularized_relaxations")
+                 if with_path else ()))
     if o is None:
         return md.SolverSettings()
     cpu = 50
@@ -519,10 +530,17 @@ def _solver(r, value):
             automatic = tuple(a[k] for k in AUTOMATIC)
         else:
             ok = False
+    path = {}
+    if with_path:
+        ok &= (r.typed(o["regularized"], "solver, regularized", bool)
+               & r.typed(o["regularized_kappa"], "solver, regularized_kappa", _NUM)
+               & r.typed(o["regularized_relaxations"], "solver, regularized_relaxations", int))
+        path = dict(regularized=o["regularized"], regularized_kappa=o["regularized_kappa"],
+                    regularized_relaxations=o["regularized_relaxations"])
     if not ok:
         return md.SolverSettings()
     return md.SolverSettings(o["tolerance"], o["max_iterations"], o["max_cuts"], o["steps"],
-                             factors, automatic, o["line_search"], cpu)
+                             factors, automatic, o["line_search"], cpu, **path)
 
 
 def _boundaries(r, value):

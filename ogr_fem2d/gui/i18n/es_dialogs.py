@@ -71,6 +71,21 @@ ES = {
     "of these settings changes the result.":
         "En un modelo con todos los materiales elásticos, cada fase se resuelve con un escalón "
         "y ninguno de estos ajustes cambia el resultado.",
+    "Non-associated flow (psi < phi)": "Flujo no asociado (psi < phi)",
+    "Regularized path": "Camino regularizado",
+    "The regularized path": "El camino regularizado",
+    "Regularized path when a stage does not converge":
+        "Camino regularizado cuando una fase no converge",
+    "Viscous term over its threshold (kappa)": "Término viscoso sobre su umbral (kappa)",
+    "Relaxations allowed": "Relajaciones permitidas",
+    "A stage with a material of psi < phi that does not converge is solved again with a viscous "
+    "term in its return, relaxed with the load held and closed without it. A stage above the "
+    "collapse load still does not converge.":
+        "Una fase con un material de psi < phi que no converge se resuelve otra vez con un "
+        "término viscoso en su retorno, se relaja con la carga quieta y se cierra sin él. Una "
+        "fase por encima de la carga de colapso sigue sin converger.",
+    "Regularized path %s, kappa %s, %d relaxations.":
+        "Camino regularizado %s, kappa %s, %d relajaciones.",
     "Defaults of the program: tolerance %s, %d iterations, %d equal steps, %d cuts, line "
     "search %s.":
         "Valores por defecto del programa: tolerancia %s, %d iteraciones, %d escalones iguales, "

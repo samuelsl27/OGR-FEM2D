@@ -190,9 +190,14 @@ ES = {
         "la caída frágil cuando un punto llega a su superficie de pico, por corte o por tracción: "
         "con ella el resultado depende de la malla (spec 008, D5 y D5 bis)",
     "material {material}: dilatancy": "material {material}: dilatancia",
-    "below the associated flow: the result can depend on the steps and on the mesh (spec 007, RF-8; spec 008, RF-13)":
+    "below the associated flow: the result can depend on the steps and on the mesh, and a stage may not converge; one that does not is solved again by the regularized path (spec 007, RF-8; spec 008, RF-13; spec 011)":
         "por debajo del flujo asociado: el resultado puede depender de los escalones y de la "
-        "malla (spec 007, RF-8; spec 008, RF-13)",
+        "malla, y una fase puede no converger; la que no converge se resuelve otra vez por el "
+        "camino regularizado (spec 007, RF-8; spec 008, RF-13; spec 011)",
+    "below the associated flow: the result can depend on the steps and on the mesh, and a stage may not converge; Hoek-Brown has no regularized path (spec 008, RF-13; spec 011, D15)":
+        "por debajo del flujo asociado: el resultado puede depender de los escalones y de la "
+        "malla, y una fase puede no converger; Hoek-Brown no tiene camino regularizado (spec 008, "
+        "RF-13; spec 011, D15)",
     "associated flow": "flujo asociado",
     "material {material}: Drucker-Prager match": "material {material}: ajuste de Drucker-Prager",
     "de Souza Neto et al. (2008), Eqs. (6.122)-(6.124): eta = {eta}, xi = {xi}, eta_bar = {eta_bar} (spec 008, D7)":
@@ -251,6 +256,33 @@ ES = {
     "set by the user": "dado por el usuario",
     "solver: steps mode": "resolución: modo de los escalones",
     "solver: line search": "resolución: búsqueda lineal",
+    "{stage}: regularized path": "{stage}: camino regularizado",
+    "by the regularized path (spec 011): the normal path stopped at {normal} of the stage; kappa {kappa}, viscous term {viscosities}; {load} iterations of the viscous loading and {relaxations} relaxations with the load held; overstress before the projection {overstress}, residual of the closing {closing}":
+        "por el camino regularizado (spec 011): el camino normal se paró en {normal} de la "
+        "fase; kappa {kappa}, término viscoso {viscosities}; {load} iteraciones de la carga "
+        "viscosa y {relaxations} relajaciones con la carga quieta; sobretensión antes de "
+        "proyectar {overstress}, residuo del cierre {closing}",
+    "by the regularized path, forced (spec 011): kappa {kappa}, viscous term {viscosities}; {load} iterations of the viscous loading and {relaxations} relaxations with the load held; overstress before the projection {overstress}, residual of the closing {closing}":
+        "por el camino regularizado, forzado (spec 011): kappa {kappa}, término viscoso "
+        "{viscosities}; {load} iteraciones de la carga viscosa y {relaxations} relajaciones "
+        "con la carga quieta; sobretensión antes de proyectar {overstress}, residuo del cierre "
+        "{closing}",
+    "{stage}: the regularized path": "{stage}: el camino regularizado",
+    "solver: regularized path (psi < phi)": "resolución: camino regularizado (psi < phi)",
+    "a stage with a material of psi < phi that does not converge is solved again with a viscous term in the return of that material (Hageman et al. 2021; Duretz et al. 2019), relaxed with the load held (Griffiths and Lane 1999) and closed with the laws without it (spec 011)":
+        "una fase con un material de psi < phi que no converge se resuelve otra vez con un "
+        "término viscoso en el retorno de ese material (Hageman et al. 2021; Duretz et al. 2019), "
+        "se relaja con la carga quieta (Griffiths y Lane 1999) y se cierra con las leyes sin él "
+        "(spec 011)",
+    "solver: regularized path, kappa": "resolución: camino regularizado, kappa",
+    "the program's default, from the study of spec 011 (G3): eta_bar = kappa 4 h_c, Vermeer and de Borst (1984), Eq. 8.7":
+        "el defecto del programa, del estudio de la spec 011 (G3): eta_bar = kappa 4 h_c, "
+        "Vermeer y de Borst (1984), ec. 8.7",
+    "solver: regularized path, relaxations allowed":
+        "resolución: camino regularizado, relajaciones permitidas",
+    "the program's default: the iteration ceiling of Griffiths and Lane (1999), p. 391 (spec 011, G3)":
+        "el defecto del programa: el tope de iteraciones de Griffiths y Lane (1999), pág. 391 "
+        "(spec 011, G3)",
     "Crisfield (1991), 9.2, with the values of his examples: tolerance {tolerance}, "
     "amplification {amplification}, step length from {smallest} to {largest}, {searches} "
     "searches":
@@ -359,10 +391,10 @@ ES = {
     "elastic: it has no strength to reduce (spec 009, D11)":
         "elástico: no tiene resistencia que reducir (spec 009, D11)",
     "material {material}: SSR with psi < phi": "material {material}: SSR con psi < phi",
-    "the factor may not be unique and depends on the mesh, and a trial may fail without a "
-    "collapse: it can be below the real one (spec 009, D7)":
-        "el factor puede no ser único y depende de la malla, y una prueba puede no converger sin "
-        "colapso: puede quedar por debajo del real (spec 009, D7)",
+    "the factor may not be unique and depends on the mesh; a trial that does not converge is tried again by the regularized path, which does not converge above the associated factor (spec 009, D7; spec 011)":
+        "el factor puede no ser único y depende de la malla; una prueba que no converge se "
+        "intenta otra vez por el camino regularizado, que no converge por encima del factor "
+        "asociado (spec 009, D7; spec 011)",
     "material {material}: SSR with residual values": "material {material}: SSR con valores residuales",
     "reduced by the same F, with no source read; the factor depends on the mesh and on the path "
     "(spec 009, D10)":

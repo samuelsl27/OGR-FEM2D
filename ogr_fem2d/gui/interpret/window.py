@@ -763,6 +763,9 @@ class InterpretWindow(QMainWindow):
         k = self.stage_tabs.currentIndex()
         if 0 <= k < len(self.stages) and self.stages[k].get("solved"):
             results.append((tr("Solution of the stage"), said(info.solution(self.stages[k]))))
+            if self.stages[k].get("regularized"):
+                results.append((tr("Regularized path"),
+                                said(info.regularized(self.stages[k]["regularized"]))))
         failed = o.get("failed")
         if failed:
             at = failed.get("stage")
@@ -772,6 +775,8 @@ class InterpretWindow(QMainWindow):
                                          else "")
             results.append((tr("Stage %s: not converged") % name, said(info.not_converged(
                 failed["reached"], failed["smallest"], failed["increments"], failed["cuts"]))))
+            if failed.get("regularized"):
+                results.append((tr("The regularized path"), failed["regularized"]))
         mesh_section, deciding_now = info.decided(m)
         mesh = [(said(a), said(b)) for a, b in mesh_section.rows]
         # the values written with the results; each said in the reader's

@@ -38,6 +38,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import _cases_model as cm
+import _format
 from ogr_fem2d.engine import strength_reduction as sr
 from ogr_fem2d.engine.compiled import RUST
 from ogr_fem2d.model import model as md
@@ -147,7 +148,10 @@ class TestTheFiles:
         for name in cm.WET_SLOPES:
             for v in _variants(name):
                 path = cm.ssr_path(name, v)
-                assert body(ogr_file.dumps(ogr_file.read(path))) == body(
+                # written by the v0.0.34 in version 5; version 6 (spec 011, H1) adds the
+                # regularized path to the solver
+                again = body(ogr_file.dumps(ogr_file.read(path)))
+                assert _format.lines_as_version_5(again) == body(
                     path.read_bytes().decode("utf-8")), (name, v)
 
 

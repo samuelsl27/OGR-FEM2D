@@ -53,7 +53,10 @@ def analysis_configure(ws, project_id: Optional[str] = None, tolerance: Optional
                        steps: Optional[int] = None, factors: Optional[list] = None,
                        automatic: Optional[dict] = None,
                        line_search: Optional[bool] = None,
-                       cpu_percent: Optional[int] = None) -> dict:
+                       cpu_percent: Optional[int] = None,
+                       regularized: Optional[bool] = None,
+                       regularized_kappa: Optional[float] = None,
+                       regularized_relaxations: Optional[int] = None) -> dict:
     """Change how every stage is solved (the same for all the stages):
     tolerance (the norm of the unbalanced force over that of the stage's
     load), max_iterations (of one increment), max_cuts (how many times an
@@ -64,7 +67,13 @@ def analysis_configure(ws, project_id: Optional[str] = None, tolerance: Optional
     smallest}: each increment sized by the iterations the one before
     took). Giving one of the three takes that way. cpu_percent: the share
     of the logical processors, 1 to 100, the trials of the strength
-    reduction may use (it changes no number). Without arguments it
+    reduction may use (it changes no number). regularized (true or false):
+    a stage with a material of psi < phi that does not converge is solved
+    again with a viscous term in the return of that material, relaxed with
+    the load held and closed with the laws without it (spec 011);
+    regularized_kappa (the term over its threshold of ellipticity, > 0) and
+    regularized_relaxations (the increments with the load held allowed, >=
+    1). Without arguments it
     changes nothing and returns the settings. In a model whose materials
     are all elastic every stage is solved in one step whatever the steps
     say: there they do not move the result. ``deciding`` is what the
@@ -72,7 +81,9 @@ def analysis_configure(ws, project_id: Optional[str] = None, tolerance: Optional
     given = {k: coerce_value(v, kind, k) for k, v, kind in (
         ("tolerance", tolerance, float), ("max_iterations", max_iterations, int),
         ("max_cuts", max_cuts, int), ("steps", steps, int), ("factors", factors, list[float]),
-        ("line_search", line_search, bool), ("cpu_percent", cpu_percent, int))
+        ("line_search", line_search, bool), ("cpu_percent", cpu_percent, int),
+        ("regularized", regularized, bool), ("regularized_kappa", regularized_kappa, float),
+        ("regularized_relaxations", regularized_relaxations, int))
         if v is not None}
     if automatic is not None:
         if not isinstance(automatic, dict) or set(automatic) != set(ogr_file.AUTOMATIC):

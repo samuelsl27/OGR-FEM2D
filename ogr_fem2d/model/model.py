@@ -472,6 +472,12 @@ class SolverSettings:
     #: reduction may use, 1 to 100 (spec 009, D18): it decides how many run
     #: at once, never a number, and is out of the fingerprint
     cpu_percent: int = 50
+    #: the regularized path of spec 011 (D14, D17, D18; engine
+    #: solver.Regularized): on, kappa and the relaxations allowed, the
+    #: defaults of its study (G3)
+    regularized: bool = _DEFAULT.regularized is not None
+    regularized_kappa: float = _DEFAULT.regularized.kappa
+    regularized_relaxations: int = _DEFAULT.regularized.max_relaxations
 
     @property
     def mode(self) -> str:
@@ -485,7 +491,10 @@ class SolverSettings:
                     max_cuts=self.max_cuts, steps=self.steps,
                     factors=None if self.factors is None else tuple(self.factors),
                     automatic=None if self.automatic is None else _solver.Automatic(*self.automatic),
-                    line_search=_solver.LineSearch() if self.line_search else None)
+                    line_search=_solver.LineSearch() if self.line_search else None,
+                    regularized=(_solver.Regularized(self.regularized_kappa,
+                                                     self.regularized_relaxations)
+                                 if self.regularized else None))
 
 
 # ------------------------------------------------- strength reduction
@@ -942,6 +951,15 @@ def _solver_problems(m: Model, add) -> None:
             and 1 <= s.cpu_percent <= 100):
         add("solver", "solver, cpu_percent",
             f"{s.cpu_percent!r} is not a whole percentage from 1 to 100 (spec 009, D18)")
+    if not isinstance(s.regularized, bool):
+        add("solver", "solver, regularized", f"{s.regularized!r} is not true or false")
+    k, n = s.regularized_kappa, s.regularized_relaxations
+    if not (isinstance(k, (int, float)) and not isinstance(k, bool) and math.isfinite(k)
+            and k > 0.0):
+        add("solver", "solver, regularized_kappa", f"{k!r} is not a number > 0 (spec 011, D17)")
+    if not (isinstance(n, int) and not isinstance(n, bool) and n >= 1):
+        add("solver", "solver, regularized_relaxations",
+            f"{n!r} is not a whole number >= 1 (spec 011, D18)")
 
 
 def _ssr_problems(m: Model, add) -> None:

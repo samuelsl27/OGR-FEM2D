@@ -123,6 +123,19 @@ ES = {
         "búsqueda lineal. Cambian el resultado en cuanto un material plastifica, y se escriben "
         "con él; en un modelo con todos los materiales elásticos cada fase se resuelve con un "
         "escalón y no cambian nada.",
+    "Below the associated flow (psi < phi) a stage may not converge on a fine mesh. Then it is "
+    "solved again by the regularized path: a viscous term in the return of those materials, "
+    "relaxed with the load held and closed with the laws without it. It is on by default "
+    "(Analysis > Calculation Settings > Non-associated flow), and the results say which stages "
+    "took it. A stage above the collapse load still does not converge. Mohr-Coulomb and "
+    "Drucker-Prager have it; Hoek-Brown and the brittle drop do not.":
+        "Por debajo del flujo asociado (psi < phi) una fase puede no converger en una malla "
+        "fina. Entonces se resuelve otra vez por el camino regularizado: un término viscoso en "
+        "el retorno de esos materiales, relajación con la carga quieta y cierre con las leyes "
+        "sin él. Va encendido por defecto (Análisis > Ajustes del cálculo > Flujo no asociado), "
+        "y el resultado dice qué fases lo tomaron. Una fase por encima de la carga de colapso "
+        "sigue sin converger. Lo tienen Mohr-Coulomb y Drucker-Prager; Hoek-Brown y la caída "
+        "frágil no.",
     "The results go to a file next to the model, with the same name and .h5. It carries the "
     "fingerprint of the model it is of: results of a model that changed since are said to be "
     "of another model, and shown as such, never as valid. A calculation that stopped keeps "

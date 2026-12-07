@@ -184,14 +184,15 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
         return out
     out["stages"] = [{k: r.solution(i)[k] for k in (
         "id", "name", "solved", "steps", "tolerance", "cuts", "increments", "at_floor",
-        "most_iterations")} for i in range(r.n_stages)]
+        "most_iterations", "regularized")} for i in range(r.n_stages)]
     failed = r.failed()
     if failed is not None:
         out["failed"] = {"stage": r.header.stopped_at, "reached": failed.reached,
                          "smallest": failed.smallest,
                          "increments": sum(i.status in ("converged", "floor")
                                            for i in failed.increments),
-                         "cuts": sum(i.status == "cut" for i in failed.increments)}
+                         "cuts": sum(i.status == "cut" for i in failed.increments),
+                         "regularized": failed.regularized}
     out["engine"] = r.header.engine_variant
     out["ssr"] = _ssr_dict(r)
     # what decided these results, as they were written with them (rule 12;

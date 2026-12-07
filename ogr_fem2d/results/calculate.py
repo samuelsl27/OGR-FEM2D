@@ -253,9 +253,12 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
         except STAGE_FAILURES as err:
             status, stopped = store.INCOMPLETE, k
             reason = f"stage {m.stages[k].id!r}: {type(err).__name__}: {err}"
+            path = getattr(err, "regularized", None)
+            if path:
+                reason += f"; the regularized path: {path}"
             reached, smallest = getattr(err, "reached", None), getattr(err, "smallest", None)
             if reached is not None:
-                w.add_failed(reached, smallest, err.increments, err.stage_history)
+                w.add_failed(reached, smallest, err.increments, err.stage_history, path)
             tell(FAILED, k, reason=reason, reached=reached, smallest=smallest)
         done = ("", None, "")
         if ssr is not None:

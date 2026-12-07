@@ -47,6 +47,14 @@ EFFECTIVE stress the engine gives (the laws see only it), and the total one
 is ``conventions.user_total_stress``. Optional: a file without it has no
 water, and its stresses are total and effective at once.
 
+Since v0.0.38 (spec 011, D22) a stage solved by the regularized path MAY
+carry how (``regularized``, an attribute of its group, JSON: kappa, the
+viscous terms, the iterations of the viscous loading, the relaxations, the
+overstress before the projection, the residual of the closing, where the
+normal path stopped and why, and its increments), and ``failed`` why the
+regularized path did not converge either (``regularized``, text).
+Optional: a file of before has neither, and is read as before.
+
 Since v0.0.27 (spec 009, D14) a file MAY carry the strength reduction, in
 ``/ssr`` (the format's version does not change: optional, like the rest):
 its stage, its settings, the factor, the interval, why it stopped, and the
@@ -87,7 +95,7 @@ import h5py
 import numpy as np
 
 from ..engine.analysis import StageOutcome
-from ..engine.reference.solver import Increment
+from ..engine.reference.solver import Increment, RegularizedRun
 
 FORMAT = "ogr-fem2d-results"
 FORMAT_VERSION = 1
@@ -222,6 +230,24 @@ class Failed:
     smallest: float
     increments: tuple[Increment, ...]
     history: tuple[tuple[int, int, float], ...]
+    #: why the regularized path did not converge either (spec 011, D18), or
+    #: None when it was not tried (or in a file of before the v0.0.38)
+    regularized: str | None = None
+
+
+def run_dict(run: RegularizedRun) -> dict:
+    """A RegularizedRun as the file keeps it (JSON)."""
+    out = run._asdict()
+    out["viscosities"] = list(run.viscosities)
+    out["normal_increments"] = [list(i) for i in run.normal_increments]
+    return out
+
+
+def run_from(d: dict) -> RegularizedRun:
+    """The RegularizedRun of ``run_dict``."""
+    return RegularizedRun(**{**d, "viscosities": tuple(d["viscosities"]),
+                             "normal_increments": tuple(Increment(*i)
+                                                        for i in d["normal_increments"])})
 
 
 @dataclass(frozen=True)
@@ -331,6 +357,8 @@ class Writer:
         g.create_dataset("history", data=np.asarray(outcome.history, dtype=float)
                          .reshape(len(outcome.history), 3))
         _write_increments(g, outcome.increments)
+        if getattr(outcome, "regularized", None) is not None:
+            g.attrs["regularized"] = json.dumps(run_dict(outcome.regularized))
         if outcome.pore_pressures is not None:
             _big(g, "pore_pressure", np.asarray([np.nan if p is None else p
                                                   for p in outcome.pore_pressures], dtype=float),
@@ -399,11 +427,15 @@ class Writer:
         a["lower"], a["upper"] = nan(interval[0]), nan(interval[1])
         a["computed"], a["batches"] = int(computed), int(batches)
 
-    def add_failed(self, reached: float, smallest: float, increments, history) -> None:
+    def add_failed(self, reached: float, smallest: float, increments, history,
+                   regularized: str | None = None) -> None:
         """How far the stage that did not converge got (the one ``finish``
-        will name): the stage itself is not written."""
+        will name): the stage itself is not written. ``regularized``: why
+        the regularized path did not converge either (spec 011)."""
         g = self.f.create_group("failed")
         g.attrs["reached"], g.attrs["smallest"] = float(reached), float(smallest)
+        if regularized is not None:
+            g.attrs["regularized"] = str(regularized)
         _write_increments(g, increments)
         g.create_dataset("history", data=np.asarray(history, dtype=float).reshape(len(history), 3))
 
@@ -624,6 +656,14 @@ class Results:
             g = f[self._key(k)]
             return _read_increments(g) if "increments" in g else None
 
+    def regularized(self, k: int) -> RegularizedRun | None:
+        """How stage ``k`` went by the regularized path (spec 011, D22), or
+        None when it did not (or in a file of before the v0.0.38)."""
+        self._check_stage(k)
+        with self._open() as f:
+            a = f[self._key(k)].attrs
+            return run_from(json.loads(a["regularized"])) if "regularized" in a else None
+
     def solution(self, k: int) -> dict:
         """How stage ``k`` was solved: its ``stage_info`` and, when the file
         keeps its increments, how many converged (``increments``), how many
@@ -632,6 +672,9 @@ class Results:
         (``most_iterations``) and the extra residuals of the line search
         (``searches``); ``increments`` is None in a file of before."""
         out = dict(self.stage_info(k), increments=None, at_floor=0, most_iterations=0, searches=0)
+        run = self.regularized(k)
+        out["regularized"] = None if run is None else {
+            key: value for key, value in run_dict(run).items() if key != "normal_increments"}
         tried = self.increments(k)
         if tried is not None:
             kept = [i for i in tried if i.status in ("converged", "floor")]
@@ -649,7 +692,8 @@ class Results:
             g = f["failed"]
             return Failed(float(g.attrs["reached"]), float(g.attrs["smallest"]),
                           _read_increments(g),
-                          tuple((int(i), int(j), float(r)) for i, j, r in g["history"][()]))
+                          tuple((int(i), int(j), float(r)) for i, j, r in g["history"][()]),
+                          str(g.attrs["regularized"]) if "regularized" in g.attrs else None)
 
     def field(self, k: int, name: str) -> np.ndarray:
         """One field of stage ``k`` (STAGE_FIELDS), read alone."""
@@ -718,7 +762,8 @@ class Results:
             [(int(i), int(j), float(r)) for i, j, r in self.field(k, "history")],
             info["steps"], info["tolerance"], info["cuts"], tuple(bool(v) for v in active),
             tuple(int(n) for n in self.field(k, "removed_nodes")), self.increments(k) or (),
-            *self._modes_and_states(k, element, active), pore_pressures=self._pressures(k, active))
+            *self._modes_and_states(k, element, active), pore_pressures=self._pressures(k, active),
+            regularized=self.regularized(k))
 
     def _pressures(self, k, active):
         p = self.pore_pressure(k)

@@ -9,7 +9,10 @@ Version 4 (spec 009, D15) adds ``ssr`` and ``ssr_areas`` at the top, ``ssr``
 to every material and ``cpu_percent`` to ``solver``; a file of version 3 is
 one written now without them. Version 5 (spec 010, D3) adds
 ``water_surfaces`` and ``water`` at the top and ``water`` to every material;
-a file of version 4 is one written now without them.
+a file of version 4 is one written now without them. Version 6 (spec 011,
+H1) adds ``regularized``, ``regularized_kappa`` and
+``regularized_relaxations`` to ``solver``; a file of version 5 is one
+written now without them.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -22,9 +25,31 @@ from ogr_fem2d.model import ogr_file
 NEWLINE = chr(10)
 
 
-def as_version_4(d: dict) -> dict:
-    """The content ``d`` of a file of version 5 (parsed), as version 4
+#: what version 6 adds to ``solver``
+SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
+
+
+def as_version_5(d: dict) -> dict:
+    """The content ``d`` of a file of version 6 (parsed), as version 5
     wrote it: the same dict, changed."""
+    for key in SOLVER_6:
+        d["solver"].pop(key)
+    d["format_version"] = 5
+    return d
+
+
+def lines_as_version_5(lines: list[str]) -> list[str]:
+    """The lines of a file of version 6 as version 5 wrote them for the same
+    model (the same writer, as lines_as_version_4)."""
+    d = as_version_5(json.loads(NEWLINE.join(lines)))
+    return (ogr_file._dump(d, "") + NEWLINE).splitlines()
+
+
+def as_version_4(d: dict) -> dict:
+    """The content ``d`` of a file of version 6 or 5 (parsed), as version 4
+    wrote it: the same dict, changed."""
+    if d["format_version"] == 6:
+        as_version_5(d)
     d.pop("water_surfaces")
     d.pop("water")
     for x in d["materials"]:
@@ -34,17 +59,17 @@ def as_version_4(d: dict) -> dict:
 
 
 def lines_as_version_4(lines: list[str]) -> list[str]:
-    """The lines of a file of version 5 as version 4 wrote them for the same
-    model: the file is written by the same writer (``ogr_file._dump``), so
-    taking the keys off the parsed content and writing it again gives its
+    """The lines of a file of version 6 or 5 as version 4 wrote them for the
+    same model: the file is written by the same writer (``ogr_file._dump``),
+    so taking the keys off the parsed content and writing it again gives its
     lines."""
     d = as_version_4(json.loads(NEWLINE.join(lines)))
     return (ogr_file._dump(d, "") + NEWLINE).splitlines()
 
 
 def as_version_3(d: dict) -> dict:
-    """The content ``d`` of a file of version 5 or 4 (parsed), as version 3
-    wrote it: the same dict, changed."""
+    """The content ``d`` of a file of version 6, 5 or 4 (parsed), as version
+    3 wrote it: the same dict, changed."""
     if "water" in d:
         as_version_4(d)
     d.pop("ssr")
@@ -57,9 +82,9 @@ def as_version_3(d: dict) -> dict:
 
 
 def lines_as_version_3(lines: list[str]) -> list[str]:
-    """The lines of a file of version 5 or 4 without what versions 4 and 5
+    """The lines of a file of version 6, 5 or 4 without what versions 4 to 6
     add, and with its number: the lines version 3 wrote for the same model."""
-    if '  "format_version": 5,' in lines:
+    if '  "format_version": 6,' in lines or '  "format_version": 5,' in lines:
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

@@ -118,6 +118,9 @@ valores por defecto son los del motor (`engine.model.Stage`), fijados por el est
 | `automatic` | (iteraciones deseadas, primer incremento, el mayor, el menor): el tamaño automático de Crisfield (1991), ec. (9.40), o `None` | `None` |
 | `line_search` | la búsqueda lineal de Crisfield (1991), §9.2, con los valores de sus ejemplos | `True` |
 | `cpu_percent` | el porcentaje de los procesadores lógicos que pueden usar las pruebas del SSR, de 1 a 100 (spec 009, D18): decide cuántas corren a la vez, nunca un número, y queda fuera de la huella | 50 |
+| `regularized` | el camino regularizado de la spec 011: una fase con un material de ψ < φ (Mohr-Coulomb sin caída frágil o Drucker-Prager) que no converge se resuelve otra vez con un término viscoso en su retorno, se relaja con la carga quieta y se cierra con las leyes sin él (`docs/motor/convergencia.md`) | `True` |
+| `regularized_kappa` | κ, el término viscoso sobre su umbral de elipticidad, η̄ = κ · 4 h_c (Vermeer y de Borst 1984, ec. 8.7), > 0 | 1.25 (el estudio de la spec 011, G3) |
+| `regularized_relaxations` | los incrementos de relajación permitidos, ≥ 1 | 1000 (Griffiths y Lane 1999, pág. 391) |
 
 Una fase se reparte de una de tres maneras: `factors` si se da, `automatic` si se da, y si no,
 `steps` escalones iguales. `edit.set_solver` toma la que se le da y quita las otras dos.
@@ -191,7 +194,7 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `5`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `6`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
@@ -203,7 +206,7 @@ siempre (`null` cuando no hay nada).
 | `default_restraint` | `x`, `y`, `xy` o `free` |
 | `conditions` | `kind`, `name`, `span` (`{boundary, start, end}` o `null`), `vertex`, `active` (`{id: bool}`, o `null` en un impuesto), `ux`, `uy`, `factors` (`{id: número o null}`, o `null` en una restricción) |
 | `loads` | `{"type": "distributed", name, span, start_value, end_value, orientation, angle, factors}` o `{"type": "point", name, vertex, magnitude, orientation, angle, factors}` |
-| `solver` | `cpu_percent` (desde la versión 4), `tolerance`, `max_iterations`, `max_cuts`, `steps`, `factors` (lista o `null`), `automatic` (`{desired_iterations, first, largest, smallest}` o `null`), `line_search` |
+| `solver` | `cpu_percent` (desde la versión 4), `tolerance`, `max_iterations`, `max_cuts`, `steps`, `factors` (lista o `null`), `automatic` (`{desired_iterations, first, largest, smallest}` o `null`), `line_search`, `regularized`, `regularized_kappa` y `regularized_relaxations` (desde la versión 6) |
 | `ssr` | desde la versión 4: `active`, `stage` (id o `null`), `mode`, `initial`, `step`, `tolerance`, `final`, `f_min`, `f_max`, `max_trials` |
 | `ssr_areas` | desde la versión 4: `[{id, kind, vertices}]` |
 | `water_surfaces` | desde la versión 5: `[{id, kind, name, vertices}]` |
@@ -241,6 +244,12 @@ calculado con un programa anterior queda obsoleto.
 **La 5** (v0.0.32, spec 010, D3) añade el agua: `water_surfaces`, `water` y `water` en cada material.
 Un archivo anterior se lee sin agua y se guarda como 5. La huella cambia otra vez (incluye el agua):
 un resultado calculado con un programa anterior queda obsoleto.
+
+**La 6** (v0.0.38, spec 011, H1) añade a `solver` el camino regularizado: `regularized`,
+`regularized_kappa` y `regularized_relaxations`. Un archivo anterior se lee con los valores por
+defecto del programa (el camino encendido, κ = 1.25 y 1000 relajaciones), que el resultado lleva, y
+se guarda como 6. La huella cambia (incluye el camino): un resultado calculado con un programa
+anterior queda obsoleto, aunque en un modelo sin ψ < φ los números sean los mismos.
 
 **Escritura** determinista: un objeto con una clave por línea, una lista de números en una línea y
 una lista de esas listas una por línea (vértices, nudos y elementos: el archivo se puede comparar con

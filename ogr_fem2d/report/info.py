@@ -353,7 +353,11 @@ def _results(m, u, opened) -> Section:
                          solved=word("solved" if info["solved"] else "not_solved"),
                          u=u(s.max_displacement, Q.LENGTH), node=s.max_displacement_node)))
         if info["solved"]:
-            rows.append((say("fem.report.solution", stage=label), solution(r.solution(k))))
+            s_k = r.solution(k)
+            rows.append((say("fem.report.solution", stage=label), solution(s_k)))
+            if s_k.get("regularized"):
+                rows.append((say("fem.report.regularized", stage=label),
+                             regularized(s_k["regularized"])))
             if plastic:
                 rows += _yield_state(r, view, label, u)
         for e in s.extremes:
@@ -380,6 +384,8 @@ def _results(m, u, opened) -> Section:
                                    sum(i.status in ("converged", "floor")
                                        for i in failed.increments),
                                    sum(i.status == "cut" for i in failed.increments))))
+        if failed.regularized:
+            rows.append((say("fem.report.failed_regularized", stage=label), failed.regularized))
     return Section("results", title, tuple(rows))
 
 
@@ -417,6 +423,18 @@ def not_converged(reached: float, smallest: float, increments: int, cuts: int):
     """How far a stage that did not converge got, as the report says it."""
     return say("fem.report.failed.value", reached=_n(reached), smallest=_n(smallest),
                increments=increments, cuts=cuts)
+
+
+def regularized(run: dict):
+    """How a stage went by the regularized path (spec 011, D22;
+    ``store.Results.solution``, its ``regularized``), as the report says it."""
+    values = dict(kappa=_n(run["kappa"]),
+                  viscosities=", ".join(_n(v) for v in run["viscosities"]),
+                  load=run["load_iterations"], relaxations=run["relaxations"],
+                  overstress=_n(run["overstress"]), closing=_n(run["closing_residual"]))
+    if run["normal_reached"] is None:
+        return say("fem.report.regularized.forced", **values)
+    return say("fem.report.regularized.value", normal=_n(run["normal_reached"]), **values)
 
 
 def solution(s: dict):
