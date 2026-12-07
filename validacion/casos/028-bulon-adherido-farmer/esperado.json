@@ -1,0 +1,135 @@
+{
+  "id": "028-bulon-adherido-farmer",
+  "ficha": "VER-STR-20",
+  "fuente": "La ecuación de la barra con interfaz lineal (la de la ficha 027) con la roca rígida, en forma cerrada (spec/features/014-bulones/comprobaciones/barra_interfaz.py); la ley exponencial de Farmer (1975) que da la ficha es la misma ecuación con sus números redondeados (0.2 / a por sqrt(k / EA) y 0.1 sigma_0 por F w / (2 pi a)), y se compara",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.02,
+  "tolerancias": {
+    "q": {
+      "tipo": "relativa_a_q(0)_en_cada_punto",
+      "valor": 0.02
+    },
+    "cabeza": {
+      "tipo": "relativa",
+      "valor": 0.02
+    },
+    "farmer": {
+      "tipo": "comparacion",
+      "valor": null
+    }
+  },
+  "por_que_la_tolerancia": "La roca del caso (E = 75000 MPa) cede bajo la fuerza de la interfaz, concentrada en 1 / w = 4 cm: con la solución de una fuerza en el plano (deformación plana), del orden de F (3 - 4 nu) / (8 pi G (1 - nu)) ln(0.4 / 0.04) = 8e-7 m, menos de un 1 % de la cabeza (1.77e-4 m). La interfaz tiene que resolver 4 cm: la malla, por su estudio. Escritas antes de medir (spec 014, T0b)",
+  "modelo": {
+    "geometria": {
+      "ancho": 0.4,
+      "alto": 0.6,
+      "bulon": {
+        "cabeza": [
+          0.0,
+          0.6
+        ],
+        "cola": [
+          0.0,
+          0.1
+        ]
+      }
+    },
+    "roca": {
+      "E": 75000.0,
+      "nu": 0.25,
+      "unidad": "MPa"
+    },
+    "contorno": "borde superior fijo en x e y; los demás, libres",
+    "bulon": {
+      "tipo": "con interfaz",
+      "placa": false,
+      "EA": 22.924500000000002,
+      "k": 13882.0,
+      "q_max": null,
+      "separacion": 1.0,
+      "longitud": 0.5,
+      "radio": 0.0086,
+      "unidades": "MN, m (EA = 98600 MPa x 232.5 mm2; k = 13882 MN/m/m, la rigidez de la lechada de la tabla de la ficha)"
+    },
+    "fases": "una, 0.1 MN en la cabeza",
+    "malla": null
+  },
+  "valores_intermedios": {
+    "omega": 24.607986731360114,
+    "omega_farmer": 23.255813953488374
+  },
+  "comparaciones": [
+    {
+      "magnitud": "q y cabeza",
+      "unidad": "MN/m, m",
+      "F": 0.1,
+      "cabeza": 0.0001772654281254263,
+      "muestras": [
+        {
+          "s": 0.0,
+          "q": 2.460798673237168,
+          "N": 0.1,
+          "tau_bulon_MPa": 45.540496837171276,
+          "farmer_MPa": 43.038113329338934
+        },
+        {
+          "s": 0.01,
+          "q": 1.923999502888192,
+          "N": 0.07818597773815002,
+          "tau_bulon_MPa": 35.60628271988431,
+          "farmer_MPa": 34.10786285859641
+        },
+        {
+          "s": 0.02,
+          "q": 1.5042978230621007,
+          "N": 0.06113047114819703,
+          "tau_bulon_MPa": 27.839120281710542,
+          "farmer_MPa": 27.030606566756067
+        },
+        {
+          "s": 0.04,
+          "q": 0.9195843468263811,
+          "N": 0.03736934502584808,
+          "tau_bulon_MPa": 17.018185393877957,
+          "farmer_MPa": 16.976898726382416
+        },
+        {
+          "s": 0.06,
+          "q": 0.5621462439780697,
+          "N": 0.022844056674448093,
+          "tau_bulon_MPa": 10.40329691507586,
+          "farmer_MPa": 10.662546164254778
+        },
+        {
+          "s": 0.08,
+          "q": 0.3436426477243646,
+          "N": 0.013964679465714181,
+          "tau_bulon_MPa": 6.359584423548777,
+          "farmer_MPa": 6.69674082040603
+        },
+        {
+          "s": 0.12,
+          "q": 0.12841700753419938,
+          "N": 0.005218509218071516,
+          "tau_bulon_MPa": 2.3765350611787204,
+          "farmer_MPa": 2.641609538849424
+        },
+        {
+          "s": 0.16,
+          "q": 0.04798859685480426,
+          "N": 0.0019501226244757587,
+          "tau_bulon_MPa": 0.8880956280797999,
+          "farmer_MPa": 1.0420144877754396
+        },
+        {
+          "s": 0.2,
+          "q": 0.017933030305219238,
+          "N": 0.0007287478094062826,
+          "tau_bulon_MPa": 0.3318756299642328,
+          "farmer_MPa": 0.41103508174294284
+        }
+      ]
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 014, T0b). q(0) = F w = 2.461 MN/m, el -2.462 MN/m de la figura de la ficha (con el signo de D3: un arranque da tau < 0 en la cabeza). La longitud de 0.5 m se lee en la figura; con w L = 12.3 la barra es, en la práctica, semiinfinita."
+}

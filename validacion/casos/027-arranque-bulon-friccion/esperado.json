@@ -1,0 +1,249 @@
+{
+  "id": "027-arranque-bulon-friccion",
+  "ficha": "VER-STR-12",
+  "fuente": "La ecuación de la barra con interfaz lineal, EA u'' + k (u_r - u) = 0 (equilibrio de un tramo ds y ley de Hooke; la ficha y el manual de teoría de la referencia la atribuyen a Farmer 1975 y a Hyett, Moosavi y Bawden 1996, que no se han podido conseguir), con la interfaz perfectamente plástica en q_max y la roca rígida, resuelta en forma cerrada en spec/features/014-bulones/comprobaciones/barra_interfaz.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.02,
+  "tolerancias": {
+    "N": {
+      "tipo": "relativa_a_F_en_cada_punto",
+      "valor": 0.01
+    },
+    "cabeza": {
+      "tipo": "relativa",
+      "valor": 0.02
+    }
+  },
+  "por_que_la_tolerancia": "La solución es la de la roca rígida; la del caso cede (E = 7500 MPa): la fuerza de arranque repartida en 0.5 m sobre un bloque de 0.4 m de ancho la desplaza del orden de (F / 0.4) / E x 0.5 = 1.5e-5 m, un 0.1 % de la cabeza (de 10 a 17 mm). El resto es la discretización: barras lineales entre los cruces y la zona deslizante con 3 puntos de Gauss por barra. Escritas antes de medir (spec 014, T0b)",
+  "modelo": {
+    "geometria": {
+      "ancho": 0.4,
+      "alto": 0.6,
+      "bulon": {
+        "cabeza": [
+          0.0,
+          0.6
+        ],
+        "cola": [
+          0.0,
+          0.1
+        ]
+      }
+    },
+    "roca": {
+      "E": 7500.0,
+      "nu": 0.25,
+      "unidad": "MPa"
+    },
+    "contorno": "borde superior fijo en x e y (la ficha dibuja apoyos en todo él); los demás, libres",
+    "bulon": {
+      "tipo": "con interfaz",
+      "placa": false,
+      "EA": 17.846600000000002,
+      "k": 11.2,
+      "q_max": 0.175,
+      "capacidad": 1.3,
+      "residual": 0.0,
+      "separacion": 1.0,
+      "longitud": 0.5,
+      "unidades": "MN, m (EA = 98600 MPa x 181 mm2)"
+    },
+    "fases": "una por fuerza de arranque, 53, 84 y 87 kN, en la cabeza (totales)",
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "N y cabeza",
+      "unidad": "MN, m",
+      "cargas": [
+        {
+          "F": 0.053,
+          "longitud_deslizante": 0.0,
+          "cabeza": 0.00995414373910999,
+          "muestras": [
+            {
+              "s": 0.0,
+              "N": 0.053000000000000005,
+              "q": 0.11148640987803189
+            },
+            {
+              "s": 0.05,
+              "N": 0.047465803758372734,
+              "q": 0.10991038151694402
+            },
+            {
+              "s": 0.1,
+              "N": 0.042006087601381546,
+              "q": 0.10850681699022918
+            },
+            {
+              "s": 0.15,
+              "N": 0.036612284516793145,
+              "q": 0.10727351392067126
+            },
+            {
+              "s": 0.2,
+              "N": 0.03127593091864793,
+              "q": 0.10620853709365828
+            },
+            {
+              "s": 0.25,
+              "N": 0.025988653366781245,
+              "q": 0.10531021542057634
+            },
+            {
+              "s": 0.3,
+              "N": 0.020742155427795225,
+              "q": 0.10457713931665188
+            },
+            {
+              "s": 0.35,
+              "N": 0.015528204656864365,
+              "q": 0.10400815848912798
+            },
+            {
+              "s": 0.4,
+              "N": 0.010338619679947597,
+              "q": 0.10360238013230377
+            },
+            {
+              "s": 0.45,
+              "N": 0.0051652573561371115,
+              "q": 0.10335916752660508
+            },
+            {
+              "s": 0.5,
+              "N": 0.0,
+              "q": 0.10327813903948752
+            }
+          ]
+        },
+        {
+          "F": 0.084,
+          "longitud_deslizante": 0.03460405644514945,
+          "cabeza": 0.015782002716381686,
+          "muestras": [
+            {
+              "s": 0.0,
+              "N": 0.084,
+              "q": 0.175
+            },
+            {
+              "s": 0.05,
+              "N": 0.07525573062187123,
+              "q": 0.17425989678995377
+            },
+            {
+              "s": 0.1,
+              "N": 0.06659950032871137,
+              "q": 0.17203458371044583
+            },
+            {
+              "s": 0.15,
+              "N": 0.058047773404892,
+              "q": 0.17007921550367852
+            },
+            {
+              "s": 0.2,
+              "N": 0.0495871310668966,
+              "q": 0.16839072393993698
+            },
+            {
+              "s": 0.25,
+              "N": 0.041204297454895275,
+              "q": 0.1669664595540354
+            },
+            {
+              "s": 0.3,
+              "N": 0.03288611880117578,
+              "q": 0.16580418748795797
+            },
+            {
+              "s": 0.35,
+              "N": 0.024619542790153177,
+              "q": 0.1649020839840729
+            },
+            {
+              "s": 0.4,
+              "N": 0.01639159807757117,
+              "q": 0.1642587335234171
+            },
+            {
+              "s": 0.45,
+              "N": 0.008189373936758119,
+              "q": 0.1638731266045608
+            },
+            {
+              "s": 0.5,
+              "N": 0.0,
+              "q": 0.16374465815956704
+            }
+          ]
+        },
+        {
+          "F": 0.087,
+          "longitud_deslizante": 0.25981572429747013,
+          "cabeza": 0.016560603957451882,
+          "muestras": [
+            {
+              "s": 0.0,
+              "N": 0.087,
+              "q": 0.175
+            },
+            {
+              "s": 0.05,
+              "N": 0.07825,
+              "q": 0.175
+            },
+            {
+              "s": 0.1,
+              "N": 0.06949999999999999,
+              "q": 0.175
+            },
+            {
+              "s": 0.15,
+              "N": 0.06075,
+              "q": 0.175
+            },
+            {
+              "s": 0.2,
+              "N": 0.052,
+              "q": 0.175
+            },
+            {
+              "s": 0.25,
+              "N": 0.04325,
+              "q": 0.175
+            },
+            {
+              "s": 0.3,
+              "N": 0.034519858082616754,
+              "q": 0.17404112221911866
+            },
+            {
+              "s": 0.35,
+              "N": 0.02584260940955468,
+              "q": 0.17309420339545895
+            },
+            {
+              "s": 0.4,
+              "N": 0.01720591118720948,
+              "q": 0.1724188921270939
+            },
+            {
+              "s": 0.45,
+              "N": 0.0085962113009293,
+              "q": 0.1720141287618859
+            },
+            {
+              "s": 0.5,
+              "N": 0.0,
+              "q": 0.1718792781729158
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 014, T0b). Valores de control: elástico hasta F = 83.19 kN (q_max tanh(wL) / w); la capacidad de la interfaz es 87.5 kN. La figura de la ficha se lee 9, 14.6 y 15.2 mm en la cabeza: lectura de un gráfico del otro programa, no valor esperado."
+}

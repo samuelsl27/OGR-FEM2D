@@ -16,7 +16,7 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 - [x] T0. **Spec, plan y tareas**, con D1–D16, en un commit propio, con `plan_de_desarrollo.md` al
   día en la fila y la sección de la 014.
-- [ ] T0b. **Los casos 027, 028 y 029 escritos antes de medir** (D15): `caso.md` y `esperado.json`
+- [x] T0b. **Los casos 027, 028 y 029 escritos antes de medir** (D15): `caso.md` y `esperado.json`
   con la fuente, los valores (`comprobaciones/barra_interfaz.py`, `comprobaciones/carranza_torres.py`),
   las tolerancias y su porqué; las mallas por fijar.
 

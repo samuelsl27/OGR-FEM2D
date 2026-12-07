@@ -1,0 +1,213 @@
+{
+  "id": "029-tunel-bulonado-carranza-torres",
+  "ficha": "VER-STR-21",
+  "fuente": "El refuerzo repartido (bulones radiales extendidos alrededor del túnel y a lo largo de su eje), deducido en spec/features/014-bulones/comprobaciones/carranza_torres.py del equilibrio de la corona de roca y bulones y de la ley de Hooke, que coincide a redondeo con la forma cerrada del manual de la referencia (la solución de Carranza-Torres 2002, publicada en Rock Mech. Rock Eng. 42, 175-228, 2009, que no se ha podido conseguir) con tres erratas suyas corregidas en los anclados (spec 014, revisión)",
+  "tipo_referencia": "comparacion",
+  "por_que_comparacion": "Decisión de la propietaria del 2026-12-07 (spec 014, D15): el modelo de la ficha tiene 72 bulones discretos y la solución los reparte. En 2D un bulón atado a la roca en un punto es una carga puntual, cuyo desplazamiento crece con el logaritmo del tamaño del elemento: la solución discreta no converge a la repartida al refinar la malla. El programa de referencia lo muestra también (P04: 0.448 MN frente a 0.576 MN, -22 %)",
+  "tolerancia_relativa": null,
+  "diferencia_estimada": {
+    "anclados_T": [
+      -0.3,
+      -0.1
+    ],
+    "anclados_u_r_a": [
+      0.03,
+      0.15
+    ],
+    "por_que": "La flexibilidad local de una carga puntual en deformación plana, (1 + nu)(3 - 4 nu) / (4 pi E (1 - nu)) ln(R / h), con R del orden de la separación entre bulones y h del elemento, suma en las dos puntas de un anclado del orden de 4e-3 m/MN a los 17.5e-3 m/MN del bulón (Lb / EbAb): T un 15-25 % menor, y la pared, que pierde parte de su sostenimiento, se mueve más. Adheridos: sus extremos son también cargas puntuales (la de la cabeza, la placa del reparto), por medir y explicar. Escrita antes de medir (spec 014, T0b)"
+  },
+  "modelo": {
+    "geometria": {
+      "a": 1.0,
+      "b": "contorno fijo lejano, por su estudio",
+      "cuarto": true,
+      "bulones": "18 en el cuarto, a 2.5 + 5 k grados, de r = 1 a r = 2"
+    },
+    "tension_inicial": {
+      "p0": 10.0,
+      "unidad": "MPa, compresion"
+    },
+    "roca": {
+      "E": 250.0,
+      "nu": 0.3
+    },
+    "bulon": {
+      "diametro": 0.025,
+      "Eb": 116667.0,
+      "Lb": 1.0,
+      "nb": 72,
+      "separacion": 1.0,
+      "capacidad": null
+    },
+    "fase": "una: el hueco fuera y los bulones dentro",
+    "malla": null
+  },
+  "valores_intermedios": {
+    "alpha": 0.005625,
+    "beta": 3.41250975,
+    "mu": 0.7499999999999999,
+    "G": 96.15384615384615,
+    "Ab": 0.0004908738521234052
+  },
+  "comparaciones": [
+    {
+      "variante": "anclados",
+      "cabeza": {
+        "T": 0.5761492292115556,
+        "u_r": 0.03483432201416044
+      },
+      "T": [
+        {
+          "r": 1.0,
+          "valor": 0.5761492292115556
+        },
+        {
+          "r": 1.25,
+          "valor": 0.5761492292115556
+        },
+        {
+          "r": 1.5,
+          "valor": 0.5761492292115556
+        },
+        {
+          "r": 1.75,
+          "valor": 0.5761492292115556
+        },
+        {
+          "r": 1.999,
+          "valor": 0.5761492292115556
+        }
+      ],
+      "perfil": [
+        {
+          "r": 1.0,
+          "u_r": 0.03483432201416044,
+          "sigma_r": 6.602183840707522,
+          "sigma_theta": 18.11366175979785
+        },
+        {
+          "r": 1.25,
+          "u_r": 0.030074473352364867,
+          "sigma_r": 8.674249866143782,
+          "sigma_theta": 16.04159573436159
+        },
+        {
+          "r": 1.5,
+          "u_r": 0.027309947529878285,
+          "sigma_r": 9.799816596010391,
+          "sigma_theta": 14.916029004494982
+        },
+        {
+          "r": 1.75,
+          "u_r": 0.02568560618699684,
+          "sigma_r": 10.478497833870593,
+          "sigma_theta": 14.237347766634782
+        },
+        {
+          "r": 2.0,
+          "u_r": 0.024773880143868603,
+          "sigma_r": 7.617896142394739,
+          "sigma_theta": 12.382103857605262
+        },
+        {
+          "r": 2.5,
+          "u_r": 0.019819104115094882,
+          "sigma_r": 8.475453529608085,
+          "sigma_theta": 11.524546470391913
+        },
+        {
+          "r": 3.0,
+          "u_r": 0.016515920095912403,
+          "sigma_r": 8.94128717333895,
+          "sigma_theta": 11.05871282666105
+        },
+        {
+          "r": 4.0,
+          "u_r": 0.012386940071934301,
+          "sigma_r": 9.404474035003158,
+          "sigma_theta": 10.595525964996842
+        }
+      ]
+    },
+    {
+      "variante": "adheridos",
+      "cabeza": {
+        "T": 0.8583822630869051,
+        "u_r": 0.03383880397399371
+      },
+      "T": [
+        {
+          "r": 1.0,
+          "valor": 0.8583822630869051
+        },
+        {
+          "r": 1.25,
+          "valor": 0.6628003964529328
+        },
+        {
+          "r": 1.5,
+          "valor": 0.5262589104540033
+        },
+        {
+          "r": 1.75,
+          "valor": 0.4264639777921255
+        },
+        {
+          "r": 1.999,
+          "valor": 0.3512505304865207
+        }
+      ],
+      "perfil": [
+        {
+          "r": 1.0,
+          "u_r": 0.03383880397399371,
+          "sigma_r": 9.836336176753587,
+          "sigma_theta": 19.226233079595964
+        },
+        {
+          "r": 1.25,
+          "u_r": 0.030545946110068445,
+          "sigma_r": 9.62960333323767,
+          "sigma_theta": 16.554653320853166
+        },
+        {
+          "r": 1.5,
+          "u_r": 0.027967109748095565,
+          "sigma_r": 9.596598670582734,
+          "sigma_theta": 14.949294988509005
+        },
+        {
+          "r": 1.75,
+          "u_r": 0.02589827791184842,
+          "sigma_r": 9.62836922566336,
+          "sigma_theta": 13.906393390566624
+        },
+        {
+          "r": 2.0,
+          "u_r": 0.024208597588549735,
+          "sigma_r": 7.672250234197968,
+          "sigma_theta": 12.327749765802032
+        },
+        {
+          "r": 2.5,
+          "u_r": 0.01936687807083979,
+          "sigma_r": 8.510240148396939,
+          "sigma_theta": 11.489759851603061
+        },
+        {
+          "r": 3.0,
+          "u_r": 0.016139065059033158,
+          "sigma_r": 8.965444547497874,
+          "sigma_theta": 11.034555452502126
+        },
+        {
+          "r": 4.0,
+          "u_r": 0.012104298794274868,
+          "sigma_r": 9.418062557967554,
+          "sigma_theta": 10.581937442032446
+        }
+      ]
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 014, T0b). u_r hacia el centro positivo, tensiones en compresión positivas, T en MN por bulón (tracción positiva). En r = 2 el perfil da el lado de fuera (sigma_r salta allí con la fuerza de las colas). Erratas del manual corregidas: rho_b = rb / a por a / rb; (1 + rho_b + beta) por (1 + rho_b + beta rho_b) en el numerador de sigma_r^b de los anclados; el signo de C1 de los anclados."
+}
