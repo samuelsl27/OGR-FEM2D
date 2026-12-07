@@ -212,6 +212,7 @@ class ModelView(QGraphicsView):
         self.discretization_item = None
         self.condition_items, self.load_items = [], []
         self.liner_items = []
+        self.bolt_items = []
         self.ssr_area_items = {}
         self.water_items, self.water_labels, self.ponded_items = {}, {}, []
         m = self.model
@@ -254,6 +255,7 @@ class ModelView(QGraphicsView):
             self._draw_axis(box)
         self._draw_field()
         self._draw_liners()
+        self._draw_bolts()
         self._draw_conditions()
         self._draw_loads()
         self._draw_ssr_areas()
@@ -427,6 +429,39 @@ class ModelView(QGraphicsView):
                 ring.setZValue(5)
                 self.scene().addItem(ring)
                 self.liner_items.append(ring)
+
+    def _draw_bolts(self) -> None:
+        """Each bolt (spec 014): a line from its head to its tail in its
+        property's colour, faint in a stage it is not installed in, and a
+        bar across its head (its plate, where it is put in)."""
+        self.bolt_items = []
+        s = MARK_PX
+        for bl in marks.bolt_lines(self.model, self.stage):
+            colour = QColor(bl.colour)
+            if not bl.installed:
+                colour.setAlphaF(0.3)
+            pen = QPen(colour, 2.5)
+            pen.setCosmetic(True)
+            item = QGraphicsPathItem(_path([bl.head, bl.tail], False))
+            item.setPen(pen)
+            item.setData(0, ("bolt", bl.bolt, bl.installed))
+            item.setZValue(4)
+            self.scene().addItem(item)
+            self.bolt_items.append(item)
+            dx, dy = bl.tail[0] - bl.head[0], -(bl.tail[1] - bl.head[1])   # y down on screen
+            size = (dx * dx + dy * dy) ** 0.5 or 1.0
+            nx, ny = -dy / size, dx / size
+            plate = QPainterPath()
+            plate.moveTo(-0.5 * s * nx, -0.5 * s * ny)
+            plate.lineTo(0.5 * s * nx, 0.5 * s * ny)
+            head = QGraphicsPathItem(plate)
+            head.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
+            head.setPos(QPointF(*bl.head))
+            head.setPen(pen)
+            head.setData(0, ("bolt_head", bl.bolt))
+            head.setZValue(5)
+            self.scene().addItem(head)
+            self.bolt_items.append(head)
 
     def _draw_loads(self) -> None:
         """Each load's arrows (``marks.load_arrows``), one item a load."""

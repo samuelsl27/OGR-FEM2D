@@ -188,6 +188,21 @@ def pick_segment(m: md.Model, p: Point, tol: float):
 AREA_KINDS = {"ssr_search": md.SSR_SEARCH, "ssr_exclusion": md.SSR_EXCLUSION}
 
 
+def pick_bolt(m: md.Model, p: Point, tol: float) -> int | None:
+    """The bolt (its index) nearest ``p`` within ``tol``, the last placed
+    first when two are as near (spec 014)."""
+    best, found = tol, None
+    for k in range(len(m.bolts) - 1, -1, -1):
+        (ax, ay), (bx, by) = m.bolts[k].head, m.bolts[k].tail
+        dx, dy = bx - ax, by - ay
+        size = dx * dx + dy * dy
+        t = 0.0 if size == 0.0 else min(1.0, max(0.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / size))
+        d = math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy)
+        if d < best:
+            best, found = d, k
+    return found
+
+
 def area_result(drawing: BoundaryDrawing) -> dict:
     """The arguments of ``ssr_area_set`` for an area drawn: a closed polygon
     of straight sides (spec 009, D12)."""

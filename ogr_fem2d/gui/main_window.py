@@ -220,6 +220,15 @@ class MainWindow(QMainWindow):
             {"op": "liner_hinge"}), None)
         self._mk("delete_liner", "Delete Liner", lambda: self.tools.start_place(
             {"op": "liner_delete"}), None)
+        # the bolts (spec 014)
+        self._mk("bolt_properties", "Bolt Properties...", self.act_bolt_properties, None)
+        self._mk("add_bolt", "Add Bolt", self.act_add_bolt, None, "Ctrl+B")
+        self._mk("add_bolt_pattern", "Add Bolt Pattern...", self.act_add_bolt_pattern, None)
+        self._mk("bolts", "Bolts...", self.act_bolts, None)
+        self._mk("ungroup_bolts", "Ungroup Bolt Pattern", lambda: self.tools.start_bolt_pick(
+            {"op": "bolt_ungroup"}), None)
+        self._mk("delete_bolt", "Delete Bolt", lambda: self.tools.start_bolt_pick(
+            {"op": "bolt_delete"}), None)
         self._mk("define_materials", "Define Materials...", self.act_materials,
                  "define_materials")
         self._mk("assign", "Assign Properties...", self.act_assign, "assign", "Ctrl+A")
@@ -1125,6 +1134,117 @@ class MainWindow(QMainWindow):
         self.tools.start_place({"op": "liner_add", "property": props[k].id,
                                 "install": m.stages[self.stage].id})
 
+    def bolt_properties_dialog(self):
+        """The properties of the bolts (spec 014, D14)."""
+        from .dialogs.bolts import BoltPropertiesDialog
+        return BoltPropertiesDialog(lambda: self.session.model, self.said, self)
+
+    def act_bolt_properties(self) -> None:
+        if self.session.model is not None:
+            self.bolt_properties_dialog().exec()
+
+    def bolts_dialog(self):
+        """The bolts of the model, their property, stages and pull (D8, D9)."""
+        from .dialogs.bolts import BoltsDialog
+        return BoltsDialog(self.session.model, self.said, self)
+
+    def act_bolts(self) -> None:
+        if self.session.model is not None:
+            self.bolts_dialog().exec()
+
+    def _bolt_property(self, title: str) -> Optional[str]:
+        """The bolt property to place (asked when there are several), a
+        property defined first when there is none."""
+        m = self.session.model
+        if m is None:
+            return None
+        if not m.bolt_properties:
+            self.statusBar().showMessage(tr("Define a bolt property first: Support > Bolt "
+                                            "Properties."), 8000)
+            self.act_bolt_properties()
+            m = self.session.model
+            if not m.bolt_properties:
+                return None
+        props = list(m.bolt_properties)
+        k = 0
+        if len(props) > 1:
+            k = self.ask_choice(title, tr("Bolt property:"), [p.name or p.id for p in props], 0)
+            if k is None:
+                return None
+        return props[k].id
+
+    def act_add_bolt(self) -> None:
+        """Bolts by two points each (head, tail), of the property chosen,
+        installed in the stage shown (spec 014)."""
+        prop = self._bolt_property(tr("Add Bolt"))
+        if prop is not None:
+            self.tools.start_bolt({"op": "bolt_add", "property": prop,
+                                   "install": self.session.model.stages[self.stage].id})
+
+    def bolt_pattern_dialog(self):
+        from .dialogs.bolts import BoltPatternDialog
+        return BoltPatternDialog(self.session.model, self.stage, self)
+
+    def act_add_bolt_pattern(self) -> None:
+        """A row of bolts (spec 014, D7): its settings, then the stretch
+        picked from a vertex to another."""
+        if self._bolt_property(tr("Add Bolt Pattern")) is None:
+            return
+        dlg = self.bolt_pattern_dialog()
+        if dlg.exec():
+            self.start_bolt_pattern(dlg.action())
+
+    def start_bolt_pattern(self, action: Optional[dict]) -> None:
+        if action is not None:
+            self.tools.start_place(action)
+            self.statusBar().showMessage(tr("Click the vertex where the row starts [Esc: "
+                                            "stop]."), 15000)
+
+    def place_bolt_pattern(self, action: dict, vertex) -> None:
+        """The first vertex of the row, then the last: from one to the other
+        along the boundary's order; the same vertex twice, the whole closed
+        boundary (spec 014, D7)."""
+        if vertex is None:
+            self.statusBar().showMessage(tr("A row of bolts goes from a vertex to another: "
+                                            "click a vertex."), 8000)
+            return
+        v = tuple(vertex)
+        first = action.get("first")
+        if first is None:
+            action["first"] = v
+            self.statusBar().showMessage(tr("Click the vertex where the row ends (the same one: "
+                                            "the whole boundary) [Esc: stop]."), 15000)
+            return
+        action.pop("first")
+        m = self.session.model
+        holders = [b for b in m.boundaries if first in b.vertices and v in b.vertices
+                   and (first != v or b.closed)]
+        if not holders:
+            self.statusBar().showMessage(tr("The two vertices are not of one boundary."), 8000)
+            return
+        b = holders[0]
+        kwargs = {k: x for k, x in action.items() if k != "op"}
+        where = ({"boundary": b.id} if first == v else
+                 {"boundary": b.id, "start": list(first), "end": list(v)})
+        got = self._do("bolt_pattern_add", **kwargs, **where)
+        if got is not None:
+            self.statusBar().showMessage(tr("%d bolts added, one row (Support > Ungroup Bolt "
+                                            "Pattern parts it).") % len(got["bolts"]), 8000)
+            self.tools.cancel(quiet=True)
+            self.refresh_tools()
+
+    def bolt_picked(self, action: dict, k: int) -> None:
+        """The bolt clicked deleted, or its row ungrouped."""
+        m = self.session.model
+        if action["op"] == "bolt_delete":
+            self._do("bolt_delete", bolt=k)
+            return
+        pattern = m.bolts[k].pattern
+        if not pattern:
+            self.statusBar().showMessage(tr("That bolt is not of a row."), 5000)
+            return
+        self._do("bolt_ungroup", pattern=pattern)
+
     def stage_summary_dialog(self):
         """What changes in each stage (spec 012, D8), from its operation."""
         from .dialogs.stages import StageSummaryDialog
@@ -1188,6 +1308,9 @@ class MainWindow(QMainWindow):
             return
         if op in ("liner_add", "liner_delete"):
             self.place_liner(action, vertex, boundary, start, end)
+            return
+        if op == "bolt_pattern":
+            self.place_bolt_pattern(action, vertex)
             return
         last = self._last_stretch
         if (vertex is None and last is not None and last[0] is action

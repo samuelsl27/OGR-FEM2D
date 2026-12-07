@@ -8,8 +8,8 @@ drawn, and their forces in the interpretation (table and diagrams; D13).
 Invariants protected:
 
 * **the actions are in their menus** (rule 3): Support > Liner
-  Properties..., Add Liner, Liners..., Delete Liner, with bolts said to come
-  in spec 014; Liners > Liner Forces... in the interpretation;
+  Properties..., Add Liner, Liners..., Delete Liner (the bolts came after,
+  spec 014); Liners > Liner Forces... in the interpretation;
 * **the properties dialog** (T11): Add makes a property; Apply writes its
   name, beam, layers and components (shown in the model's units, kept in
   SI) by ``liner_property_set``; a text that is not a number, and a property
@@ -85,12 +85,12 @@ class TestTheMenus:
     def test_the_actions_are_in_their_menus(self):
         assert menus.MENUS["Support"][:5] == ("liner_properties", "add_liner", "liners",
                                               "liner_hinge", "delete_liner")
-        assert "Support" not in menus.FUTURE and "soon_bolts" in menus.SOON
+        # the place that said bolts come in spec 014 is gone with them (v0.0.51)
+        assert "Support" not in menus.FUTURE and "soon_bolts" not in menus.SOON
         w = _window()
         try:
             for key in ("liner_properties", "add_liner", "liners", "liner_hinge", "delete_liner"):
                 assert w.actions_by_key[key].isEnabled(), key
-            assert not w.actions_by_key["soon_bolts"].isEnabled()
         finally:
             _close(w)
 

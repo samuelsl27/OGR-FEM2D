@@ -227,6 +227,30 @@ def load_arrows(m: md.Model, stage: int = 0) -> list[LoadArrow]:
     return out
 
 
+# ----------------------------------------------------------------- bolts
+@dataclass(frozen=True)
+class BoltLine:
+    """A bolt as drawn (spec 014): from its head to its tail, in its
+    property's colour, whether it is installed in the stage shown, and
+    whether its row is a pattern."""
+    bolt: int
+    head: Point
+    tail: Point
+    colour: str
+    installed: bool
+    pattern: str
+
+
+def bolt_lines(m: md.Model, stage: int = 0) -> list[BoltLine]:
+    colours = {p.id: p.color for p in m.bolt_properties}
+    out = []
+    for k, b in enumerate(m.bolts):
+        on = bool(b.installed[stage]) if stage < len(b.installed) else False
+        out.append(BoltLine(k, tuple(b.head), tuple(b.tail), colours.get(b.property, "#8c4a12"),
+                            on, b.pattern))
+    return out
+
+
 # ---------------------------------------------------------------- liners
 @dataclass(frozen=True)
 class LinerLine:

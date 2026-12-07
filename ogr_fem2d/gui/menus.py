@@ -37,8 +37,7 @@ FUTURE = {
 
 #: entries of this phase's menus whose content comes later: disabled, saying when
 SOON = {"soon_tools": ("Drawing tools and annotations",
-                       "Annotations and measuring tools come in a later spec."),
-        "soon_bolts": ("Bolts", "Bolts come in spec 014.")}
+                       "Annotations and measuring tools come in a later spec.")}
 
 #: menu -> the task of spec 006 that gives it its entries
 PENDING: dict = {}
@@ -58,7 +57,8 @@ MENUS = {
                       "-", "default_restraint", "delete_condition"),
     "Properties": ("define_materials", "assign"),
     "Support": ("liner_properties", "add_liner", "liners", "liner_hinge", "delete_liner", "-",
-                "soon_bolts"),
+                "bolt_properties", "add_bolt", "add_bolt_pattern", "bolts", "ungroup_bolts",
+                "delete_bolt"),
     "Analysis": ("project_settings", "solver_settings", "-", "ssr_settings", "ssr_area_search",
                  "ssr_area_exclusion", "ssr_area_move", "ssr_area_delete", "-", "stage_insert",
                  "stage_rename", "stage_delete", "stage_summary", "-",

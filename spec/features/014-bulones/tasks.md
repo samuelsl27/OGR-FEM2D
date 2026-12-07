@@ -89,11 +89,21 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte C — v0.0.51: la interfaz
 
-- [ ] T11. **Las propiedades de bulón** (diálogo y menú).
-- [ ] T12. **Colocar y editar bulones** (dos clics; el patrón sobre un tramo; editar, desagrupar,
+- [x] T11. **Las propiedades de bulón** (diálogo y menú).
+- [x] T12. **Colocar y editar bulones** (dos clics; el patrón sobre un tramo; editar, desagrupar,
   borrar) y **su dibujo** en cada fase.
-- [ ] T13. **La tabla y el gráfico** del axil (y de τ) en la interpretación; las traducciones; la
+- [x] T13. **La tabla y el gráfico** del axil (y de τ) en la interpretación; las traducciones; la
   lista de la guía. Cierre de la parte C (changelog, 0.0.51).
+
+  *Hecho (2026-12-07, v0.0.51)*, T11 a T13 en un commit: `tests/test_gui_bolts_v0051.py` (7
+  tests); `gui/dialogs/bolts.py`, `gui/interpret/bolts.py`. Mutaciones, 13 de 13 detectadas (12 a la
+  primera): el menú Soporte sin bulones; los campos de la interfaz siempre deshabilitados; los
+  valores sin pasar de las unidades del modelo; la instalación en la fase 1 y no en la que se ve; la
+  cabeza que no vuelve a empezar; el mismo vértice dos veces sin dar el contorno entero; el
+  desagrupar que no hace nada; el dibujo sin atenuar; la fuerza de arranque sin escribir; el gráfico
+  sin capacidades; los resultados obsoletos sin decirlo; la cola escrita ignorada; la interfaz que no
+  se quita al cambiar a un tipo sin ella (se escapó: el test no volvía a un tipo sin interfaz; ahora
+  sí). La lista de la guía, en el changelog.
 
 ## Parte D — v0.0.52: los casos y el cierre
 

@@ -367,6 +367,7 @@ class InterpretWindow(QMainWindow):
         self._mk("refresh", "Read the Results Again", self.open, "F5")
         self._mk("ssr_curve", "Strength Reduction Curve...", self.act_ssr_curve)
         self._mk("liner_forces", "Liner Forces...", self.act_liner_forces)
+        self._mk("bolt_forces", "Bolt Forces...", self.act_bolt_forces)
         self._mk("query_line", "Line...", lambda: self.pick("line"))
         self._mk("query_polyline", "Polyline...", lambda: self.pick("polyline"))
         self._mk("query_boundary", "On a Boundary...", self.act_query_boundary)
@@ -383,6 +384,7 @@ class InterpretWindow(QMainWindow):
                  ("Query", ("query_line", "query_polyline", "query_boundary", "query_nodes",
                             "-", "query_history", "-", "query_clear")),
                  ("Liners", ("liner_forces",)),
+                 ("Bolts", ("bolt_forces",)),
                  ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors")),
                  ("Window", ("window_model",)))
         for title, keys in menus:
@@ -560,6 +562,25 @@ class InterpretWindow(QMainWindow):
 
     def act_liner_forces(self) -> None:
         dlg = self.liner_forces_dialog()
+        if dlg is not None:
+            dlg.exec()
+
+    def bolt_forces_dialog(self):
+        """The forces of the bolts in the stage shown (spec 014, D13), or
+        None without bolts or without results; the refusal is said."""
+        try:
+            got = self.session.call("bolt_forces", stage=self.stage_id, allow_invalid=True)
+        except OgrApiError as err:
+            self.statusBar().showMessage(fem_i18n.say(getattr(err, "message", str(err))), 8000)
+            return None
+        if not got["bolts"]:
+            self.statusBar().showMessage(tr("No bolt is installed in this stage."), 8000)
+            return None
+        from .bolts import BoltForcesDialog
+        return BoltForcesDialog(got, self.session.model, self)
+
+    def act_bolt_forces(self) -> None:
+        dlg = self.bolt_forces_dialog()
         if dlg is not None:
             dlg.exec()
 

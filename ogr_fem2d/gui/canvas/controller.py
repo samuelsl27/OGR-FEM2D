@@ -28,7 +28,11 @@ operations.
   boundary is, of straight sides only (``draw`` with the kind
   ``ssr_search`` or ``ssr_exclusion``), given by ``ssr_area_set``; a vertex
   of one moved (``move_area_vertex``) and one deleted (``delete_area``, a
-  click on it or inside it).
+  click on it or inside it);
+* **the bolts** (spec 014, T12): one placed by two points (``bolt``: its
+  head, then its tail, clicked and snapped, or typed; the next bolt starts
+  at once, Esc stops); one picked (``bolt_pick``) to delete it or to ungroup
+  its row.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -57,6 +61,8 @@ MOVE, INSERT, DELETE_VERTEX, DELETE_BOUNDARY = ("move_vertex", "insert_vertex", 
 MOVE_AREA_VERTEX, DELETE_AREA = "move_area_vertex", "delete_area"
 #: the water surfaces (spec 010, T11)
 MOVE_WATER_VERTEX, DELETE_WATER = "move_water_vertex", "delete_water"
+#: the bolts (spec 014, T12): placing one by two points, picking one
+BOLT, BOLT_PICK = "bolt", "bolt_pick"
 
 
 class ToolController:
@@ -74,6 +80,7 @@ class ToolController:
         self.snap = SnapEngine(SnapSettings(snap=True, ortho=False, osnap=False))
         self._preview = None
         self.action: dict = {}
+        self.bolt_head = None                   # the head of the bolt being placed
 
     # ------------------------------------------------------------ modes
     def start(self, mode: str, kind: str | None = None) -> None:
@@ -107,10 +114,15 @@ class ToolController:
                      % tools.PICK_PX)
         elif mode == ASSIGN:
             self.say(tr("Click inside the regions [Esc: stop]."))
+        elif mode == BOLT:
+            self.say(tr("Click or type the head of the bolt [Esc: stop]."))
+        elif mode == BOLT_PICK:
+            self.say(tr("Click the bolt (within %d pixels) [Esc: stop].") % tools.PICK_PX)
         self.w.refresh_tools()
 
     def cancel(self, quiet: bool = False) -> None:
         self.mode, self.drawing, self.circle_centre, self.picked = NONE, None, None, None
+        self.bolt_head = None
         self._show_preview()
         if not quiet:
             self.say(tr("Cancelled."))
@@ -148,7 +160,7 @@ class ToolController:
 
     # ------------------------------------------------------------ input
     def moved(self, x: float, y: float) -> None:
-        self.cursor = self.snapped(x, y) if self.mode in (DRAW, CIRCLE) else (x, y)
+        self.cursor = self.snapped(x, y) if self.mode in (DRAW, CIRCLE, BOLT) else (x, y)
         self._show_preview()
 
     def start_place(self, action: dict) -> None:
@@ -176,6 +188,33 @@ class ToolController:
     def start_assign(self) -> None:
         self.start(ASSIGN)
 
+    def start_bolt(self, action: dict) -> None:
+        """Bolts of ``action`` (its property and its stage) by two points
+        each (spec 014)."""
+        self.start(BOLT)
+        self.action = action
+
+    def start_bolt_pick(self, action: dict) -> None:
+        """Do ``action`` (delete, ungroup) on the bolt the next click picks."""
+        self.start(BOLT_PICK)
+        self.action = action
+
+    def bolt_point(self, p) -> None:
+        """The head of a bolt, or its tail: then it is placed."""
+        if self.bolt_head is None:
+            self.bolt_head = p
+            self.say(tr("Click or type the tail of the bolt (or @length<angle) [Esc: stop]."))
+            self._show_preview()
+            return
+        head, self.bolt_head = self.bolt_head, None
+        if tuple(head) == tuple(p):
+            self.say(tr("The tail is the head: a bolt needs a length."))
+            return
+        kwargs = {k: v for k, v in self.action.items() if k != "op"}
+        if self.w.do("bolt_add", head=list(head), tail=list(p), **kwargs) is not None:
+            self.say(tr("Bolt added. Click or type the head of the next one [Esc: stop]."))
+        self._show_preview()
+
     def clicked(self, x: float, y: float, button) -> None:
         if self.mode == NONE:
             if button == Qt.MouseButton.RightButton:
@@ -186,6 +225,16 @@ class ToolController:
             return
         if self.mode == ASSIGN and button == Qt.MouseButton.LeftButton:
             self.w.assign_at(x, y)
+            return
+        if self.mode == BOLT and button == Qt.MouseButton.LeftButton:
+            self.bolt_point(self.snapped(x, y))
+            return
+        if self.mode == BOLT_PICK and button == Qt.MouseButton.LeftButton:
+            k = tools.pick_bolt(self.w.session.model, (x, y), self.tol)
+            if k is None:
+                self.say(tr("No bolt within %d pixels of the click.") % tools.PICK_PX)
+            else:
+                self.w.bolt_picked(self.action, k)
             return
         if button == Qt.MouseButton.RightButton:
             if self.mode == DRAW:
@@ -211,12 +260,17 @@ class ToolController:
         """The status bar's X, Y field told the reference, in the units
         shown (ogr_ui 0.1.3), each time it may have changed."""
         last, m = self.reference(), self.w.session.model
+        if self.mode == BOLT and self.bolt_head is not None:
+            last = self.bolt_head
         self.w.statusBar().set_point_reference(
             None if last is None or m is None else units.to_user(m, last))
 
     def typed_point(self, x: float, y: float) -> None:
         """A point typed in the status bar's field, read there (absolute,
         relative or polar, from the reference given) in the units shown."""
+        if self.mode == BOLT:
+            self.bolt_point(units.from_user(self.w.session.model, (x, y)))
+            return
         if self.mode not in (DRAW, CIRCLE, MOVE, MOVE_AREA_VERTEX, MOVE_WATER_VERTEX):
             self.say(tr("Typed points are for drawing: Boundaries > Add."))
             return
@@ -479,6 +533,8 @@ class ToolController:
                                                   self.drawing.closed, self.drawing.drawn.segments))
         elif self.circle_centre is not None:
             pts = [self.circle_centre]
+        elif self.mode == BOLT and self.bolt_head is not None:
+            pts = [self.bolt_head]
         if pts:
             path.moveTo(QPointF(*pts[0]))
             for q in pts[1:]:
