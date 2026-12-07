@@ -84,9 +84,12 @@ def cases(folder: Optional[Path] = None) -> list[Case]:
         first = sheet.read_text(encoding="utf-8").splitlines()[0]
         if e.get("tolerancia_relativa") is not None:
             tol = tr("%s %% relative") % units.number(100 * float(e['tolerancia_relativa']), "g")
-        else:
+        elif e.get("tolerancia_absoluta") is not None:
             tol = tr("%s absolute (over the case's scale)") % units.number(
                 float(e['tolerancia_absoluta']), "g")
+        else:
+            # a comparison (spec 014, case 029): a difference estimated, no tolerance
+            tol = tr("a comparison, with no tolerance")
         out.append(Case(d.name, first.lstrip("# ").strip(), str(e.get("ficha", "")),
                         str(e.get("fuente", "")), str(e.get("tipo_referencia", "")), tol, d))
     return out

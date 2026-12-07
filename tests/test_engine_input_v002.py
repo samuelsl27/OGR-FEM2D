@@ -30,6 +30,9 @@ Invariants protected:
   strain and, since spec 008, D12, in axisymmetry).
 * **the beams** (spec 013, T2): the rules of the sections, the beams, their
   rotations, their stages and their loads are in the table too.
+* **the bolts** (spec 014, T2): their sections, the bolts, axisymmetry, their
+  stages (one flag each; an installed bolt with no active element to be tied
+  in, D8) and their loads (only on a point of its own, D9).
 """
 from __future__ import annotations
 
@@ -146,6 +149,67 @@ CASES.update({
     "rotation_restraint": (beamed(rotation_restraints=(7,)), "rotation 7"),
     "beam_load": (beamed(beam_loads=(m.BeamLoad(3, (0.0, -1.0), (0.0, -1.0)),)), "beam 3"),
 })
+
+# the bolts (spec 014, T2): an end-anchored bolt across the square, its head
+# in element 0 and its tail in element 1, and one with an interface from a
+# point of its own
+from ogr_fem2d.engine.reference import bolt as _bt      # noqa: E402
+
+ANCHORED = m.Bolt(((0.8, 0.3), (0.2, 0.7)), (None, None), ((0,), (1,)), ((),), (True,), 0)
+BONDED = m.Bolt(((0.8, 0.3), (0.5, 0.5), (0.2, 0.7)), (0, 1, 2), ((), (), ()), ((0,), (1,)),
+                (False, False), 0)
+
+
+def bolted(analysis: str = m.PLANE_STRAIN, bolt=ANCHORED, section=_bt.BoltSection(100.0, None,
+                                                                                  None, 50.0),
+           **stage):
+    model = replace(square(analysis=analysis), bolt_sections=(section,), bolts=(bolt,))
+    return with_stage(model, **stage) if stage else model
+
+
+CASES.update({
+    "bolt_section": (bolted(section=_bt.BoltSection(100.0, 1.0, 2.0)), "bolt section 0"),
+    "bolt": (bolted(bolt=replace(ANCHORED, hosts=((1,), (1,)))), "bolt 0"),
+    "bolt_axisymmetric": (bolted(m.AXISYMMETRIC), "model"),
+    "bolts_active": (bolted(bolts_active=(True, True)), "stage 0"),
+    "bolt_host": (bolted(active=(True, False), nodal_loads=(m.NodalLoad(1, 0.0, -1.0),)),
+                  "bolt 0"),
+    "bolt_load": (bolted(bolt_loads=(m.BoltLoad(0, 0, -1.0),)), "bolt 0"),
+})
+
+
+class TestBoltRules:
+    """The edges of the bolts' rules (spec 014, T2)."""
+
+    def test_the_two_bolts_pass(self):
+        assert m.problems(bolted()) == []
+        assert m.problems(bolted(bolt=BONDED, bolt_loads=(m.BoltLoad(0, 0, -1.0),))) == []
+
+    def test_points_off_the_line_or_out_of_order_or_a_dof_twice(self):
+        off = replace(BONDED, points=((0.8, 0.3), (0.5, 0.52), (0.2, 0.7)))
+        back = replace(BONDED, points=((0.8, 0.3), (0.85, 0.2667), (0.2, 0.7)))
+        twice = replace(BONDED, dofs=(0, 1, 1))
+        missing = replace(BONDED, dofs=(0, 1, 3))
+        for bolt in (off, back, twice, missing):
+            assert any(p.rule == "bolt" for p in m.problems(bolted(bolt=bolt))), bolt
+
+    def test_an_interface_needs_its_stiffness_and_its_element(self):
+        assert any(p.rule == "bolt" for p in m.problems(
+            bolted(bolt=BONDED, section=_bt.BoltSection(100.0))))
+        assert any(p.rule == "bolt" for p in m.problems(
+            bolted(bolt=replace(BONDED, bonds=((1,), (1,))))))
+
+    def test_a_pretension_above_the_capacity_and_a_residual_alone(self):
+        for s in (_bt.BoltSection(100.0, 1.0, 0.5, pretension=1.5),
+                  _bt.BoltSection(100.0, None, 0.5)):
+            assert _bt.section_problems(s), s
+        assert _bt.section_problems(_bt.BoltSection(100.0, 1.0, 0.5, pretension=1.0)) == []
+
+    def test_a_tied_point_takes_an_active_candidate(self):
+        # the tail on the diagonal: in elements 0 and 1, so element 1 out is no problem
+        on_diagonal = replace(ANCHORED, points=((0.8, 0.3), (0.5, 0.5)), hosts=((0,), (1, 0)))
+        model = bolted(bolt=on_diagonal, active=(True, False), nodal_loads=(m.NodalLoad(1, 0.0, -1.0),))
+        assert m.problems(model) == []
 
 
 

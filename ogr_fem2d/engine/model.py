@@ -37,7 +37,11 @@ import math
 from dataclasses import dataclass
 
 from .reference import beam as _beam
+from .reference import bolt as _bolt
+from .reference import loads as _loads
+from .reference import solver as _solver
 from .reference.beam import Component, Section
+from .reference.bolt import BoltSection
 from .reference.drucker_prager import FITS, DruckerPrager
 from .reference.elastic import Elastic
 from .reference.hoek_brown import HoekBrown
@@ -149,6 +153,42 @@ class BeamLoad:
 
 
 @dataclass(frozen=True)
+class Bolt:
+    """A bolt (spec 014, D2): straight, from its head (its first point) to
+    its tail (its last), a chain of bars between its points. For every
+    point, the index of its own dof (its displacement along the bolt; the
+    dofs of the bolts are 0, 1, ..., of the whole model) or None when it is
+    TIED to the rock, and then ``hosts``: the elements it may be tied in, the
+    first active one in each stage (a point on a side or a node is in more
+    than one); for every bar, the elements of its interface (empty: none),
+    and whether it takes the pretension (D5); its section, an index into
+    ``EngineModel.bolt_sections``."""
+    points: tuple[tuple[float, float], ...]
+    dofs: tuple[int | None, ...]
+    hosts: tuple[tuple[int, ...], ...]
+    bonds: tuple[tuple[int, ...], ...]
+    tensioned: tuple[bool, ...]
+    section: int
+
+    @property
+    def direction(self) -> tuple[float, float]:
+        """e, the unit vector from the head to the tail."""
+        (x0, y0), (x1, y1) = self.points[0], self.points[-1]
+        length = math.hypot(x1 - x0, y1 - y0)
+        return (x1 - x0) / length, (y1 - y0) / length
+
+
+@dataclass(frozen=True)
+class BoltLoad:
+    """A TOTAL force along a bolt's direction e (from its head to its tail;
+    a pull-out is negative) on one of its points with a dof of its own
+    (spec 014, D9)."""
+    bolt: int
+    point: int
+    force: float
+
+
+@dataclass(frozen=True)
 class Stage:
     """One stage: which elements exist, how the boundary is held, what acts
     on the model at its end (totals), and the settings of its solution,
@@ -215,6 +255,10 @@ class Stage:
     beams_active: tuple[bool, ...] | None = None
     rotation_restraints: tuple[int, ...] = ()
     beam_loads: tuple[BeamLoad, ...] = ()
+    #: the bolts of the stage (spec 014, D8, D9): whether each is installed
+    #: (None: all of them), and the loads on their points, totals
+    bolts_active: tuple[bool, ...] | None = None
+    bolt_loads: tuple[BoltLoad, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -233,6 +277,10 @@ class EngineModel:
     #: model may have beams and no triangles (case 026)
     sections: tuple[Section, ...] = ()
     beams: tuple[Beam, ...] = ()
+    #: the bolts (spec 014): their sections, per metre out of the plane
+    #: (D6), and the bolts
+    bolt_sections: tuple[BoltSection, ...] = ()
+    bolts: tuple[Bolt, ...] = ()
 
     @property
     def nodes_per_element(self) -> int:
@@ -243,6 +291,11 @@ class EngineModel:
         """How many rotations the beams have (their indices are 0 to this
         less one)."""
         return 1 + max((r for b in self.beams for r in b.rotations), default=-1)
+
+    @property
+    def n_bolt_dofs(self) -> int:
+        """How many dofs of their own the bolts have (0 to this less one)."""
+        return 1 + max((d for b in self.bolts for d in b.dofs if d is not None), default=-1)
 
     @property
     def n_points(self) -> int:
@@ -263,6 +316,7 @@ RULES = (
     "pore_pressures", "unit_weights", "stage_material", "held",
     "section", "beam", "rotation", "beam_axisymmetric", "beams_active",
     "rotation_restraint", "beam_load",
+    "bolt_section", "bolt", "bolt_axisymmetric", "bolts_active", "bolt_host", "bolt_load",
 )
 
 
@@ -338,10 +392,13 @@ def _model_problems(m: EngineModel) -> list[Problem]:
                 "anticlockwise (Zienkiewicz and Taylor 2000, §4.2.1)")
     for b in m.beams:
         used.update(n for n in b.nodes if isinstance(n, int))
+    if not m.elements and m.bolts:
+        add("bolt", "model", "bolts need elements to be tied to")
     for n in range(n_nodes):
         if n not in used and (m.elements or m.beams):
             add("unused_node", f"node {n}", "belongs to no element: it would have no stiffness")
     out.extend(_beam_problems(m))
+    out.extend(_bolt_problems(m))
 
     if len(m.element_material) != len(m.elements):
         add("element_material", "model",
@@ -465,6 +522,161 @@ def _beam_problems(m: EngineModel) -> list[Problem]:
     return out
 
 
+def _bolt_problems(m: EngineModel) -> list[Problem]:
+    """The bolt sections and the bolts (spec 014, D2, D12): valid sections;
+    a bolt of two points or more, finite, on the straight line from its
+    head to its tail and in order along it; a dof index or None per point,
+    the tied ones with candidate elements that exist and contain them; per
+    bar its interface elements (that exist and contain its mid point, with a
+    section that has an interface stiffness) and whether it is tensioned;
+    the dofs 0, 1, ... all used, each by one point; no bolts in
+    axisymmetry."""
+    out: list[Problem] = []
+    add = lambda rule, where, message: out.append(Problem(rule, where, message))
+    for k, s in enumerate(m.bolt_sections):
+        if not isinstance(s, BoltSection):
+            add("bolt_section", f"bolt section {k}", f"not a bolt section: {type(s).__name__}")
+            continue
+        for why in _bolt.section_problems(s):
+            add("bolt_section", f"bolt section {k}", why)
+    if m.bolts and m.analysis == AXISYMMETRIC:
+        add("bolt_axisymmetric", "model",
+            "a bolt in axisymmetry would be a ring: out of spec 014 (D12)")
+    n_elements = len(m.elements)
+    shape = _solver.SHAPES.get(m.nodes_per_element)
+    seen: dict[int, int] = {}
+    for j, b in enumerate(m.bolts):
+        where = f"bolt {j}"
+        if not (isinstance(b.section, int) and 0 <= b.section < len(m.bolt_sections)):
+            add("bolt", where, f"section {b.section!r} does not exist")
+            continue
+        n = len(b.points)
+        if n < 2 or not all(len(p) == 2 and _finite(*p) for p in b.points):
+            add("bolt", where, "needs two points or more, each two finite numbers")
+            continue
+        if not (len(b.dofs) == n and len(b.hosts) == n and len(b.bonds) == n - 1
+                and len(b.tensioned) == n - 1):
+            add("bolt", where, "one dof and one list of hosts per point, one list of interface "
+                               "elements and one flag of tension per bar")
+            continue
+        (x0, y0), (x1, y1) = b.points[0], b.points[-1]
+        length = math.hypot(x1 - x0, y1 - y0)
+        if length <= SLIVER ** 0.5 * max(1.0, abs(x0), abs(y0), abs(x1), abs(y1)):
+            add("bolt", where, "its head and its tail are at the same place: a bolt of no length")
+            continue
+        ex, ey = (x1 - x0) / length, (y1 - y0) / length
+        along = [(p[0] - x0) * ex + (p[1] - y0) * ey for p in b.points]
+        off = max(abs(-(p[0] - x0) * ey + (p[1] - y0) * ex) for p in b.points)
+        if off > 1e-9 * length or any(s1 <= s0 for s0, s1 in zip(along, along[1:])):
+            add("bolt", where, "its points are not on the line from its head to its tail, "
+                               "in order and apart")
+            continue
+        section = m.bolt_sections[b.section]
+        for k, (d, hosts) in enumerate(zip(b.dofs, b.hosts)):
+            if d is not None:
+                if not (isinstance(d, int) and not isinstance(d, bool) and d >= 0):
+                    add("bolt", where, f"point {k}: its dof is a whole number from 0 or None")
+                elif d in seen:
+                    add("bolt", where, f"point {k}: dof {d} is already of a point of bolt "
+                                       f"{seen[d]}")
+                else:
+                    seen[d] = j
+                continue
+            if not hosts:
+                add("bolt", where, f"point {k} is tied and has no element to be tied in")
+            for e in hosts:
+                if not (isinstance(e, int) and 0 <= e < n_elements):
+                    add("bolt", where, f"point {k}: element {e!r} does not exist")
+                elif shape is not None and not _inside(m, shape, e, b.points[k]):
+                    add("bolt", where, f"point {k} is not in element {e}")
+        for k, (bond, tensioned) in enumerate(zip(b.bonds, b.tensioned)):
+            if not isinstance(tensioned, bool):
+                add("bolt", where, f"bar {k}: whether it is tensioned is true or false")
+            if bond and not section.bond_stiffness > 0.0:
+                add("bolt", where, f"bar {k} has an interface and its section no stiffness of it")
+            middle = tuple(0.5 * (a + c) for a, c in zip(b.points[k], b.points[k + 1]))
+            for e in bond:
+                if not (isinstance(e, int) and 0 <= e < n_elements):
+                    add("bolt", where, f"bar {k}: element {e!r} does not exist")
+                elif shape is not None and not _inside(m, shape, e, middle):
+                    add("bolt", where, f"bar {k}: its middle is not in element {e}")
+    missing = sorted(set(range(m.n_bolt_dofs)) - set(seen))
+    if missing and not any(p.rule == "bolt" for p in out):
+        add("bolt", "model", f"bolt dofs {missing[:8]} belong to no point: they are 0, 1, ... "
+                             "every one of some point")
+    return out
+
+
+def _inside(m: EngineModel, shape, e: int, xy) -> bool:
+    """Whether the point ``xy`` is in element ``e`` (its map inverted)."""
+    try:
+        _loads.local_coordinates(shape, [m.nodes[n] for n in m.elements[e]], *xy)
+    except (ValueError, ZeroDivisionError, ArithmeticError, IndexError, TypeError):
+        return False
+    return True
+
+
+def bolts_active(s: Stage, n: int) -> tuple[bool, ...]:
+    """Whether each of the ``n`` bolts is installed in stage ``s``."""
+    return (True,) * n if s.bolts_active is None else tuple(bool(a) for a in s.bolts_active)
+
+
+def bolt_hosts(m: EngineModel, s: Stage, j: int) -> tuple[list, list] | None:
+    """(the element of every point of bolt ``j`` in stage ``s``, None for
+    its own dofs; the element of the interface of every bar, None for none):
+    the first active candidate. None if a tied point or an interface has no
+    active candidate (D8)."""
+    b = m.bolts[j]
+    points, bars = [], []
+    for d, hosts in zip(b.dofs, b.hosts):
+        if d is not None:
+            points.append(None)
+            continue
+        live = [e for e in hosts if s.active[e]]
+        if not live:
+            return None
+        points.append(live[0])
+    for bond in b.bonds:
+        if not bond:
+            bars.append(None)
+            continue
+        live = [e for e in bond if s.active[e]]
+        if not live:
+            return None
+        bars.append(live[0])
+    return points, bars
+
+
+def _bolt_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
+    """The bolts of a stage (D8, D9): one flag per bolt; every installed
+    bolt tied to active elements; its loads on its own dofs."""
+    nb = len(m.bolts)
+    if s.bolts_active is not None and len(s.bolts_active) != nb:
+        add("bolts_active", "bolts", f"{len(s.bolts_active)} flags for {nb} bolts")
+        return
+    on = bolts_active(s, nb)
+    if len(s.active) == len(m.elements):
+        for j in range(nb):
+            if on[j] and bolt_hosts(m, s, j) is None:
+                add("bolt_host", f"bolt {j}",
+                    "a tied point or an interface of the bolt is in no active element: take the "
+                    "bolt out before (spec 014, D8)")
+    for q in s.bolt_loads:
+        if not (isinstance(q.bolt, int) and 0 <= q.bolt < nb):
+            add("bolt_load", f"load on bolt {q.bolt!r}", "the bolt does not exist")
+            continue
+        if not on[q.bolt]:
+            add("bolt_load", f"load on bolt {q.bolt}", "the bolt is not installed in this stage")
+        b = m.bolts[q.bolt]
+        if not (isinstance(q.point, int) and 0 <= q.point < len(b.dofs)) \
+                or b.dofs[q.point] is None:
+            add("bolt_load", f"load on bolt {q.bolt}",
+                f"point {q.point!r} is not a point of the bolt with a dof of its own (a force on a "
+                "tied point is a point load on the rock)")
+        if not _finite(q.force):
+            add("finite", f"load on bolt {q.bolt}", "force not finite")
+
+
 def _beam_stage_problems(m: EngineModel, i: int, s: Stage, add) -> set[int]:
     """The beams of a stage; the nodes of its active beams."""
     alive: set[int] = set()
@@ -543,6 +755,7 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
                     add("stage_material", f"element {e}", f"material {k!r} does not exist")
     out.extend(_held_problems(m, i, s))
     alive = _beam_stage_problems(m, i, s, add)
+    _bolt_stage_problems(m, i, s, add)
     if not any(s.active) and not alive:
         add("no_active_element", "elements", "no element is active")
     for e, element in enumerate(m.elements):

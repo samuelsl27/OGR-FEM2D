@@ -31,6 +31,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `element_material` | índice del material de cada elemento |
 | `stages` | la secuencia de fases (al menos una) |
 | `sections`, `beams` | los revestimientos (spec 013, `vigas.md`): las secciones (`Section`: componentes `Component` con E, ν, espesor o A e I, resistencias y peso; la formulación, `euler_bernoulli` o `timoshenko`; las capas) y las vigas (`Beam`: sus nudos, dos o, en Timoshenko, tres; el índice del giro de cada nudo; su sección). Los giros son 0, 1, …; dos vigas con el mismo índice comparten el giro. Un modelo puede tener vigas y ningún triángulo |
+| `bolt_sections`, `bolts` | los bulones (spec 014, `bulones.md`), **por metro** fuera del plano (D6): las secciones (`BoltSection`: EA; la capacidad a tracción y la residual, `None` elástica y residual `None` igual a la capacidad; la rigidez k y la resistencia q_max de su interfaz; el pretensado T0 y si en su fase de instalación es una fuerza constante) y los bulones (`Bolt`: sus puntos de la cabeza a la cola, sobre la recta y en orden; por punto, el índice de su grado propio o `None` si está **atado** a la roca, y entonces los elementos candidatos que lo contienen; por barra, los elementos de su interfaz (vacío: sin ella) y si lleva el pretensado; su sección). Los grados propios son 0, 1, … de todo el modelo |
 | `initial_stresses` | un tensor por punto de integración, elemento a elemento y en el orden de la regla del elemento; `None` es cero. Con agua son **efectivas**, como todas las tensiones del motor, que no les suma nada: el campo total del usuario lo convierte el preproceso (spec 010, `agua.md`). Los campos constante y gravitatorio se calculan fuera del motor, con `initial_stress.constant_field` y `initial_stress.gravitational_field`, que reciben compresión positiva (spec 002, D3 y su enmienda) |
 
 **Puntos de integración por elemento** (spec 002, D1; Zienkiewicz y Taylor 2000, tabla 9.2):
@@ -56,6 +57,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `unit_weights` | un peso específico por punto de integración en esta fase, en lugar del de los materiales (spec 010, D5: el saturado bajo un nivel freático); `None`, el de cada material |
 | `element_material` | el material de cada elemento en esta fase (spec 012, D3), índices de `materials`; `None`, el de `EngineModel.element_material`. Un elemento activo que cambia de material conserva su tensión, sus variables internas vuelven a cero y sus puntos se devuelven a la superficie nueva (`fases.md`) |
 | `beams_active`, `rotation_restraints`, `beam_loads` | las vigas instaladas en la fase (`None`: todas; spec 013, D9), los giros impedidos (índices) y las cargas repartidas sobre una viga (`BeamLoad`: (q_x, q_y) por unidad de longitud, **totales**, lineales del primer nudo al último, en ejes globales; D10). El peso de las vigas instaladas lo pone el motor (D8) |
+| `bolts_active`, `bolt_loads` | los bulones instalados en la fase (`None`: todos; spec 014, D8) y las fuerzas sobre sus puntos propios (`BoltLoad`: según la dirección del bulón, de la cabeza a la cola; un arranque es negativa; **totales**; D9) |
 | `held` | la fracción de la **fuerza de excavación** de cada elemento que sigue retenida al final de la fase, en totales, de 0 a 1 (spec 012, D1); `None`, ninguna: la fuerza se libera entera al quitar el elemento (`fases.md`) |
 
 ## Reglas de validación
@@ -103,6 +105,12 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `beams_active` | un número de indicadores distinto del de vigas | — |
 | `rotation_restraint` | un giro impedido que no existe | — |
 | `beam_load` | una carga sobre una viga que no existe o que no está instalada en la fase | se perdería |
+| `bolt_section` | una sección de bulón con EA ≤ 0, una capacidad ≤ 0, una residual sin capacidad o fuera de [0, capacidad], k < 0, q_max ≤ 0, un pretensado negativo o mayor que la capacidad | spec 014, D3–D5 |
+| `bolt` | un bulón con una sección que no existe, menos de dos puntos, puntos fuera de la recta de la cabeza a la cola o desordenados, sin longitud; una lista por punto o por barra de otra longitud; un grado propio repetido o índices sin punto; un punto atado sin candidatos o fuera de ellos; una barra con interfaz cuya sección no tiene k, o cuyo punto medio no está en sus elementos; bulones sin elementos | D2 |
+| `bolt_axisymmetric` | bulones en axisimetría | serían anillos (D12) |
+| `bolts_active` | un número de indicadores distinto del de bulones | — |
+| `bolt_host` | un bulón instalado con un punto atado o una interfaz sin ningún candidato activo en la fase | D8: se retira antes |
+| `bolt_load` | una fuerza sobre un bulón que no existe, no instalado, o sobre un punto que no es propio (sobre uno atado es una carga puntual en la roca) | se perdería |
 | `held` | un número de fracciones distinto del de elementos; una no finita o fuera de [0, 1]; una positiva en un elemento activo; una que sube de una fase a la siguiente mientras el elemento sigue fuera; un elemento que vuelve con fuerza retenida en la fase anterior | — |
 
 ## Lo que hace el motor con ella
@@ -134,8 +142,19 @@ después de ellas; `run` es su lista. Además:
   sus puntos, sus esfuerzos (`beam_forces`: N, V y M en los extremos y en los puntos, si
   plastificaron y el reparto por componente) y el momento de los giros impedidos
   (`rotation_reactions`);
+- los **bulones** (spec 014, `bulones.md`): después de los giros, un grado por punto propio de
+  sus bulones instalados; un punto atado y una interfaz toman el primer candidato activo. Un
+  bulón que entra lo hace con sus barras a cero o a su pretensado, y sus grados desde cero; con
+  pretensado de fuerza constante, sus barras tesadas son esa fuerza, sin rigidez, en su fase de
+  instalación; uno que sale deja su fuerza como carga. Una barra que pasa su capacidad con una
+  residual menor se marca y el escalón se repite (la caída de la spec 008). Cada fase da los
+  bulones instalados, el estado de sus barras, sus fuerzas por metro (`bolt_forces`: el axil de
+  cada barra, si está en su límite, si está marcada y si era una fuerza constante; τ, δ y si
+  desliza en cada punto de su interfaz; el desplazamiento según el bulón de cada punto) y los
+  desplazamientos de los grados propios (`bolt_displacements`);
 - las restricciones se comprueban **pieza a pieza**: cada grupo de elementos activos unidos por
-  sus nudos tiene que estar sujeto por sus propios grados (spec 012, D7); el error lleva los
+  sus nudos (y por los bulones, que unen los nudos de los elementos a los que se atan) tiene que estar
+  sujeto por sus propios grados (spec 012, D7); el error lleva los
   elementos de la pieza suelta.
 
 **Lo que solo se ve al calcular** lo informa el solver, no `validate()`: una matriz de rigidez

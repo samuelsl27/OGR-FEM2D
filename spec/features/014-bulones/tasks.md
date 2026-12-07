@@ -24,26 +24,44 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte A — v0.0.49: el motor
 
-- [ ] T1. **El bulón en la referencia** (`engine/reference/bolt.py`): la sección, las filas de un
+- [x] T1. **El bulón en la referencia** (`engine/reference/bolt.py`): la sección, las filas de un
   punto (propio o atado), la barra, la interfaz, las leyes (acero con capacidad y marca, fuerza
   constante, interfaz perfectamente plástica), `SystemBolt` y `Bolts`.
 
   *Hecho cuando:* las filas de un punto atado reparten como una fuerza puntual; la rigidez es
   simétrica; un sólido rígido no da fuerzas; la barra con interfaz sobre roca rígida converge a su
   solución cerrada.
-- [ ] T2. **La entrada del motor** (D2, D8, D9, D12): `Bolt`, `BoltLoad`; `EngineModel.bolt_sections`,
+- [x] T2. **La entrada del motor** (D2, D8, D9, D12): `Bolt`, `BoltLoad`; `EngineModel.bolt_sections`,
   `bolts`; `Stage.bolts_active`, `bolt_loads`; las reglas (incluida la del elemento activo de cada
   punto atado y de cada interfaz); `docs/motor/entrada.md`. Empieza `CHANGELOG_v0.0.49.md`.
-- [ ] T3. **El solver y las fases** (D4, D5, D8, D11, D13): el grupo compuesto de vigas y bulones en
+- [x] T3. **El solver y las fases** (D4, D5, D8, D11, D13): el grupo compuesto de vigas y bulones en
   `solve_stage`; la marca y la repetición; `_stages` con lo que entra y sale, las piezas y las
   cargas; `StageOutcome` con los bulones; `stage_from` y el SSR con bulones.
 
   *Hecho cuando:* sin bulones, los mismos bits; el anclado entre dos bloques; el adherido en
   deformación homogénea (T3 y T6); la rotura frágil y la perfectamente plástica; los dos
   pretensados; instalar y retirar; las piezas con bulones.
-- [ ] T4. **Regla 7 en el motor y Rust = referencia** (capacidad, residual, k, q_max, pretensado y su
+- [x] T4. **Regla 7 en el motor y Rust = referencia** (capacidad, residual, k, q_max, pretensado y su
   modo, separación por las cifras por metro).
-- [ ] T5. **Cierre de la parte A**: el changelog, la versión 0.0.49, la suite entera.
+- [x] T5. **Cierre de la parte A**: el changelog, la versión 0.0.49, la suite entera.
+
+  *Hecho (2026-12-07, v0.0.49)*, T1 a T5 en un commit: `tests/test_bolts_engine_v0049.py` (6 tests),
+  `tests/test_bolts_stages_v0049.py` (13), las seis reglas en `tests/test_engine_input_v002.py`;
+  `docs/motor/bulones.md`; `model/bolts.py` (los cruces y los cuatro tipos, que los tests necesitan
+  ya). Mutaciones, 17 de 17 detectadas (15 a la primera; las dos que se escaparon ganaron su test):
+  la interfaz sin el término de la roca; la residual olvidada (siempre la capacidad); la fuerza
+  constante olvidada; la interfaz sin límite; los pesos de Gauss sin L/2; la plástica sin marcar;
+  sin pretensado; la fila atada sin su componente y; la fuerza de arranque perdida; la fuerza
+  constante en todas las fases; sin la repetición del escalón; el deslizamiento del cierre de la
+  fase; la rigidez elástica sin los bulones; la regla del elemento activo apagada; el estado de los
+  bulones sin pasar a la fase siguiente; los grados propios que no vuelven a cero al entrar (se
+  escapó: el bulón de la prueba no se había movido antes; ahora entra, sale y vuelve con carga) y los
+  bulones que no unen piezas (se escapó: no había test; ahora, dos bloques unidos solo por tres
+  anclados).
+
+  **Encontrado** (regla 6; changelog 0.0.49): un anclado que cruzaba un hueco se rechazaba al buscar
+  sus cruces (un puntal salva un vacío): solo se buscan sus extremos; el «desliza» del final de la
+  fase se toma del último escalón convergido.
 
 ## Parte B — v0.0.50: el modelo, el archivo, la traducción, las operaciones y los resultados
 

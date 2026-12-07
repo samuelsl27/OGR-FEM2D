@@ -89,7 +89,10 @@ Cada objeto estructural (revestimiento, bulón, junta, interfaz) llevará su **f
 y, si la admite, la de **retirada**, editables sin borrar el objeto; la retirada, después de la
 instalación. **Retirarlo devuelve su fuerza como una excavación**: lo que el objeto aportaba al
 equilibrio de los nudos que se quedan pasa a ser carga de la fase, el mismo término de arriba. Qué
-pasa con un objeto cuya región se excava se decide en su spec.
+pasa con un objeto cuya región se excava se decide en su spec: un revestimiento sigue instalado
+(013, D9; si queda suelto, lo dicen las piezas); un bulón con un punto atado o una interfaz sin
+ningún elemento activo es un error que lo nombra (014, D8, `bulones.md`), y su pretensado es el
+estado con que entra (D5).
 
 ## Las identidades que lo comprueban
 

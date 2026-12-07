@@ -122,8 +122,10 @@ class TestTheCases:
                 .splitlines()[0].lstrip("# ").strip()
             if e.get("tolerancia_relativa") is not None:
                 assert c.tolerance == f"{100 * e['tolerancia_relativa']:g} % relative"
-            else:
+            elif e.get("tolerancia_absoluta") is not None:
                 assert c.tolerance.startswith(f"{e['tolerancia_absoluta']:g} absolute")
+            else:                                            # a comparison (spec 014, 029)
+                assert e["tipo_referencia"] == "comparacion" and "comparison" in c.tolerance
         with_model = [c.id for c in got if c.model is not None]
         assert with_model == [c for c in want if (CASES / c / "modelo.ogrfem2d").exists()]
         html = hp.page("cases")

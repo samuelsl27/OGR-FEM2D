@@ -100,6 +100,19 @@ the next:
   N, V and M at its ends by the equilibrium of the element, and at its
   points; D13). Without beams every number is the one of before, bit for
   bit;
+* the bolts (spec 014; docs/motor/bulones.md): after the rotations, one dof
+  per point of its own of every installed bolt (its displacement along the
+  bolt). A tied point and an interface take the first ACTIVE element of
+  their candidates (``model.bolt_hosts``). A bolt installed in a stage and
+  not in the one before ENTERS it with its bars at nought, or at its
+  pretension (D5), and its dofs from nought; with a constant-force
+  pretension its tensioned bars are that force, with no stiffness, in that
+  stage. One taken out stops adding, and what it gave becomes load (D8).
+  Its loads are loads of the stage (D9). A bolt joins the nodes of the
+  elements it is tied to in the pieces. Each stage gives the state of the
+  bars of every bolt, its forces (``BoltForces``, per metre out of the
+  plane) and the displacements of the bolts' own dofs. Without bolts every
+  number is the one of before, bit for bit;
 * progress and cancelling (spec 007, D10): ``progress(stage, iteration)``
   hears every iteration of every stage (the stage's index and the solver's
   ``Iteration``), and ``should_stop()`` is asked before every correction; a
@@ -116,8 +129,10 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import interface
-from .model import AXISYMMETRIC, EngineModel, beams_active, held_of, material_of, validate
+from .model import (AXISYMMETRIC, EngineModel, beams_active, bolt_hosts, bolts_active, held_of,
+                    material_of, validate)
 from .reference import beam as bm
+from .reference import bolt as bt
 from .reference import loads, solver
 from .reference.laws import state_width
 from .reference.quadrature import rule_for
@@ -164,6 +179,19 @@ class BeamForces:
     ends: tuple[float, float, float, float, float, float]
     points: tuple[tuple[float, float, float, float, bool], ...]
     parts: tuple[tuple[tuple[float, float], ...], ...]
+
+
+@dataclass(frozen=True)
+class BoltForces:
+    """The forces of a bolt at the end of a stage (spec 014, D13), per
+    metre out of the plane (D6), tension positive: per bar, (s at its start,
+    s at its end, N, whether it is on its limit in the last step, whether
+    it is marked, whether it was a constant force); per Gauss point of its
+    interfaces, (s, tau, delta, whether it slips); per point, (s, its
+    displacement along the bolt). s is the length from the head."""
+    bars: tuple[tuple[float, float, float, bool, bool, bool], ...]
+    interface: tuple[tuple[float, float, float, bool], ...]
+    points: tuple[tuple[float, float], ...]
 
 
 @dataclass
@@ -222,6 +250,14 @@ class StageOutcome:
     beam_states: tuple = ()
     beam_forces: tuple[BeamForces | None, ...] = ()
     rotation_reactions: dict = field(default_factory=dict)
+    #: the bolts (spec 014): which are installed, the state of the bars of
+    #: each (None: not installed), their forces (None: not installed), and
+    #: the displacement of every own dof of the bolts (totals; that of a
+    #: bolt out of the system is the one it had)
+    bolts_active: tuple[bool, ...] = ()
+    bolt_states: tuple = ()
+    bolt_forces: tuple[BoltForces | None, ...] = ()
+    bolt_displacements: tuple[float, ...] = ()
 
 
 def axis_nodes(m: EngineModel) -> tuple[int, ...]:
@@ -289,7 +325,7 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
     shape = solver.SHAPES.get(m.nodes_per_element)
     rule = rule_for(m.nodes_per_element, m.analysis) if m.elements else None
     materials = material_of(m, i)
-    f = np.zeros(2 * len(m.nodes) + m.n_rotations)
+    f = np.zeros(2 * len(m.nodes) + m.n_rotations + m.n_bolt_dofs)
 
     def add(nodes, forces):
         for n, (fx, fy) in zip(nodes, forces):
@@ -316,7 +352,7 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
             xy = [m.nodes[n] for n in element]
             add(element, loads.body_forces(shape, xy, (0.0, -weight), rule, axi))
     if stage.pore_pressures is not None:
-        f += pore_force(m, i)
+        f[:2 * len(m.nodes)] += pore_force(m, i)
     for p in stage.point_loads:
         element = m.elements[p.element]
         if axi and p.x == 0.0 and p.fx != 0.0:
@@ -333,7 +369,10 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
         add(nodes, loads.edge_forces([m.nodes[n] for n in nodes], q.start, q.end,
                                      q.normal, axi))
     if m.beams:
-        f += beam_load(m, i)
+        f[:2 * len(m.nodes) + m.n_rotations] += beam_load(m, i)
+    base = 2 * len(m.nodes) + m.n_rotations
+    for q in stage.bolt_loads:
+        f[base + m.bolts[q.bolt].dofs[q.point]] += q.force
     return f
 
 
@@ -442,6 +481,22 @@ def _held_somewhere(m: EngineModel, e: int, i: int) -> bool:
     return False
 
 
+def bolt_links(m: EngineModel, stage) -> list[list[int]]:
+    """The nodes every installed bolt of ``stage`` joins: those of the
+    elements its points and its interfaces are tied to (spec 014)."""
+    out = []
+    on = bolts_active(stage, len(m.bolts))
+    for j in range(len(m.bolts)):
+        if not on[j]:
+            continue
+        hosts = bolt_hosts(m, stage, j)
+        elements = {e for e in hosts[0] + hosts[1] if e is not None}
+        nodes = sorted({n for e in elements for n in m.elements[e]})
+        if nodes:
+            out.append(nodes)
+    return out
+
+
 def pieces(m: EngineModel, active, beams_on=None) -> list[list[int]]:
     """The active elements split into pieces connected by their nodes
     (spec 012, D7), each in increasing order, the pieces by their first
@@ -450,9 +505,10 @@ def pieces(m: EngineModel, active, beams_on=None) -> list[list[int]]:
     return [els for els, _beams in _pieces(m, active, beams_on)]
 
 
-def _pieces(m: EngineModel, active, beams_on=None) -> list[tuple[list[int], list[int]]]:
+def _pieces(m: EngineModel, active, beams_on=None, links=()) -> list[tuple[list[int], list[int]]]:
     """(elements, beams) of every piece, by their first element, the pieces
-    of beams alone after, by their first beam."""
+    of beams alone after, by their first beam; ``links``, node lists joined
+    too (the bolts, spec 014)."""
     parent: dict[int, int] = {}
 
     def root(n):
@@ -476,6 +532,8 @@ def _pieces(m: EngineModel, active, beams_on=None) -> list[tuple[list[int], list
     for j, on in enumerate(beams_on):
         if on:
             join(m.beams[j].nodes)
+    for nodes in links:
+        join(nodes)
     out: dict[int, tuple[list[int], list[int]]] = {}
     for e, on in enumerate(active):
         if on:
@@ -509,7 +567,8 @@ def same_data(a, b) -> bool:
             and a.edge_loads == b.edge_loads and a.pore_pressures == b.pore_pressures
             and a.unit_weights == b.unit_weights and a.element_material == b.element_material
             and a.held == b.held and a.beams_active == b.beams_active
-            and a.rotation_restraints == b.rotation_restraints and a.beam_loads == b.beam_loads)
+            and a.rotation_restraints == b.rotation_restraints and a.beam_loads == b.beam_loads
+            and a.bolts_active == b.bolts_active and a.bolt_loads == b.bolt_loads)
 
 
 def run(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
@@ -570,6 +629,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
     zero_stress = (0.0, 0.0, 0.0, 0.0)
     n_beams, n_rot = len(m.beams), m.n_rotations
     base = 2 * len(m.nodes)
+    n_bolts, n_bdofs = len(m.bolts), m.n_bolt_dofs
+    bolt_base = base + n_rot
     if before is None:
         stresses: list[Stress | None] = (list(m.initial_stresses)
                                          if m.initial_stresses is not None
@@ -583,6 +644,9 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         rotations = np.zeros(n_rot)
         beam_states: list = [None] * n_beams
         was_beam = (False,) * n_beams
+        bolt_states: list = [None] * n_bolts
+        was_bolt = (False,) * n_bolts
+        bolt_displacement = np.zeros(n_bdofs)
     else:
         if len(before.stresses) != m.n_points or len(before.displacement) != 2 * len(m.nodes):
             raise ValueError("the state to start from is not of this model")
@@ -598,6 +662,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                      else np.zeros(n_rot))
         beam_states = list(before.beam_states) if before.beam_states else [None] * n_beams
         was_beam = tuple(before.beams_active) if before.beams_active else (False,) * n_beams
+        bolt_states = list(before.bolt_states) if before.bolt_states else [None] * n_bolts
+        was_bolt = tuple(before.bolts_active) if before.bolts_active else (False,) * n_bolts
+        bolt_displacement = (np.array(before.bolt_displacements, dtype=np.float64)
+                             if before.bolt_displacements else np.zeros(n_bdofs))
     for i, stage in enumerate(m.stages):
         if i < first:
             continue
@@ -649,10 +717,26 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             if r not in turning_before:
                 rotations[r] = 0.0
         n_translations = 2 * len(used)
+        # the bolts (spec 014): their own dofs after the rotations, the
+        # elements they are tied to, what enters
+        bolt_on = bolts_active(stage, n_bolts)
+        on_bolts = [j for j in range(n_bolts) if bolt_on[j]]
+        hosts = {j: bolt_hosts(m, stage, j) for j in on_bolts}
+        moving_before = {d for j in range(n_bolts) if was_bolt[j]
+                         for d in m.bolts[j].dofs if d is not None}
+        sliding = sorted({d for j in on_bolts for d in m.bolts[j].dofs if d is not None})
+        for d in sliding:
+            if d not in moving_before:
+                bolt_displacement[d] = 0.0
         dofs = np.array([2 * n + c for n in used for c in (0, 1)]
-                        + [base + r for r in turning], dtype=np.int64)
+                        + [base + r for r in turning] + [bolt_base + d for d in sliding],
+                        dtype=np.int64)
         local_dof = {2 * n + c: 2 * k + c for n, k in local.items() for c in (0, 1)}
         local_dof.update({base + r: n_translations + k for r, k in local_rotation.items()})
+        local_dof.update({bolt_base + d: n_translations + len(turning) + k
+                          for k, d in enumerate(sliding)})
+        entering_bolts = {j for j in on_bolts if not was_bolt[j]}
+        frozen = {j: _bolt_frozen(m, j, j in entering_bolts) for j in on_bolts}
         points = [g for e in active for g in range(e * per_element, (e + 1) * per_element)]
 
         imposed_total = {2 * d.node + d.component: d.value for d in stage.imposed}
@@ -662,7 +746,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         held |= {base + r for r in stage.rotation_restraints if r in local_rotation}
         held -= set(imposed_total)
         constrained = {local_dof[d] for d in held | set(imposed_total)}
-        whole = _pieces(m, stage.active, beam_on)
+        whole = _pieces(m, stage.active, beam_on, bolt_links(m, stage) if n_bolts else ())
         for piece, piece_beams in whole:
             nodes = sorted({n for e in piece for n in m.elements[e]}
                            | {n for j in piece_beams for n in m.beams[j].nodes})
@@ -688,17 +772,22 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             bm.SystemBeam(tuple(local_dof[d] for d in beam_dofs(m, m.beams[j])),
                           tuple(m.nodes[n] for n in m.beams[j].nodes),
                           m.sections[m.beams[j].section]) for j in on_beams)
+        system_bolts = tuple(bar for j in on_bolts for bar in _system_bars(
+            m, j, hosts[j], local_dof, bolt_base, frozen[j]))
         engine_model = solver.Model([m.nodes[n] for n in used],
                                     [tuple(local[n] for n in m.elements[e]) for e in active],
                                     [laws[e] for e in active],
                                     frozenset(local_dof[d] for d in held), m.analysis,
-                                    system_beams, len(turning))
+                                    system_beams, len(turning) + len(sliding), system_bolts)
         start = [stresses[g] for g in points]
         beam_start = ([beam_states[j] if beam_states[j] is not None
                        else [(0.0,) * bm.state_size(m.sections[m.beams[j].section])]
                        * len(bm.points([m.nodes[n] for n in m.beams[j].nodes],
                                        m.sections[m.beams[j].section].formulation))
                        for j in on_beams] if on_beams else None)
+        bolt_start = ([s for j in on_bolts for s in (
+            bolt_initial_states(m, j) if (j in entering_bolts or bolt_states[j] is None)
+            else bolt_states[j])] if on_bolts else None)
         increments = {local_dof[d]: value - displacement[d] for d, value in imposed_total.items()}
         removed = tuple(n for n in range(len(m.nodes)) if n not in local)
         pressures = (None if stage.pore_pressures is None else
@@ -710,6 +799,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                             excavation_forces=dict(forces))
         was_active = tuple(stage.active)
         was_beam = beam_on
+        was_bolt = bolt_on
 
         def beam_outcome(final_states, results) -> dict:
             """The beams of the outcome: their states, their forces, the
@@ -722,10 +812,26 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             return dict(rotations=tuple(float(r) for r in rotations), beams_active=beam_on,
                         beam_states=tuple(out_states), beam_forces=tuple(out_forces))
 
+        def bolt_outcome(final_states, results) -> dict:
+            """The bolts of the outcome: the states of their bars, their
+            forces and the displacements of their dofs."""
+            out_states: list = [None] * n_bolts
+            out_forces: list = [None] * n_bolts
+            k = 0
+            for j in on_bolts:
+                n_bars = len(m.bolts[j].points) - 1
+                out_states[j] = [tuple(float(x) for x in s) for s in final_states[k:k + n_bars]]
+                out_forces[j] = _bolt_forces(m, j, hosts[j], results[k:k + n_bars], frozen[j],
+                                             displacement, bolt_displacement)
+                k += n_bars
+            return dict(bolts_active=bolt_on, bolt_states=tuple(out_states),
+                        bolt_forces=tuple(out_forces),
+                        bolt_displacements=tuple(float(x) for x in bolt_displacement))
+
         def unsolved() -> StageOutcome:
             """The stage changes nothing: the state stays; its reactions
             are recomputed."""
-            nonlocal stresses, states, beam_states
+            nonlocal stresses, states, beam_states, bolt_states
             f_int = np.array(solver.internal_forces(
                 solver.integration_points(engine_model) if engine_model.elements else [],
                 start, len(dofs)))
@@ -739,6 +845,15 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             elif n_beams:
                 extra = beam_outcome([], [])
                 beam_states = [None] * n_beams
+            if on_bolts:
+                bolts = bt.Bolts(system_bolts, len(dofs))
+                closing = bolts.update(bolt_start, [0.0] * len(dofs))
+                f_int = f_int + np.array(closing.forces)
+                extra.update(bolt_outcome(closing.states, closing.results))
+                bolt_states = list(extra["bolt_states"])
+            elif n_bolts:
+                extra.update(bolt_outcome([], []))
+                bolt_states = [None] * n_bolts
             reactions = {d: f_int[d] - load[d] for d in sorted(constrained)}
             stresses = [stresses[g] if stage.active[g // per_element] else None
                         for g in range(m.n_points)]
@@ -772,7 +887,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                         [states[g] for g in points],
                                         project_start=project,
                                         regularized=stage.regularized,
-                                        initial_beam_states=beam_start)
+                                        initial_beam_states=beam_start,
+                                        initial_bolt_states=bolt_start)
         except solver.NoLoadError:
             yield unsolved()
             continue
@@ -780,6 +896,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         displacement[dofs[:n_translations]] += solved[:n_translations]
         for r, k in local_rotation.items():
             rotations[r] += solved[n_translations + k]
+        for k, d in enumerate(sliding):
+            bolt_displacement[d] += solved[n_translations + len(turning) + k]
         new: list[Stress | None] = [None] * m.n_points
         new_states: list[tuple[float, ...] | None] = [None] * m.n_points
         plastic = [False] * m.n_points
@@ -791,6 +909,9 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         extra = beam_outcome(result.beam_states, result.beam_results) if n_beams else {}
         if n_beams:
             beam_states = list(extra["beam_states"])
+        if n_bolts:
+            extra.update(bolt_outcome(result.bolt_states, result.bolt_results))
+            bolt_states = list(extra["bolt_states"])
         outcome = StageOutcome(
             [float(u) for u in displacement], list(stresses),
             _reactions(result.reactions, used, n_translations), plastic,
@@ -801,6 +922,91 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             rotation_reactions=_rotation_reactions(result.reactions, turning, n_translations),
             **construction, **extra)
         yield outcome
+
+
+def _tied_row(m: EngineModel, e: int, xy, direction, local_dof) -> tuple:
+    """The row of the displacement along ``direction`` of the point ``xy``
+    tied in element ``e`` (spec 014, D2): e . N_a(L_p) u_a, the shape
+    functions of the whole element at the point's area coordinates (the
+    numbers a point force there is shared with, Zienkiewicz and Taylor
+    2000, Eq. 2.10)."""
+    shape = solver.SHAPES[m.nodes_per_element]
+    nodes = m.elements[e]
+    lc = loads.local_coordinates(shape, [m.nodes[n] for n in nodes], xy[0], xy[1])
+    row = []
+    for n, value in zip(nodes, shape.shape_functions(*lc)):
+        row.append((local_dof[2 * n], value * direction[0]))
+        row.append((local_dof[2 * n + 1], value * direction[1]))
+    return tuple(row)
+
+
+def _bolt_frozen(m: EngineModel, j: int, entering: bool) -> list[bool]:
+    """Which bars of bolt ``j`` are a constant force in the stage (D5): its
+    tensioned bars in the stage it is installed in, with that mode and a
+    pretension."""
+    b = m.bolts[j]
+    s = m.bolt_sections[b.section]
+    on = entering and s.constant_force and s.pretension > 0.0
+    return [on and t for t in b.tensioned]
+
+
+def bolt_initial_states(m: EngineModel, j: int) -> list[tuple[float, ...]]:
+    """The state its bars enter with (D5): N = T0 on the tensioned ones."""
+    b = m.bolts[j]
+    t0 = m.bolt_sections[b.section].pretension
+    return [((t0 if t else 0.0),) + (0.0,) * (bt.STATE - 1) for t in b.tensioned]
+
+
+def _system_bars(m: EngineModel, j: int, hosts, local_dof, bolt_base: int,
+                 frozen: list[bool]) -> list[bt.SystemBar]:
+    """The bars of bolt ``j`` in the system of a stage, with the rows of its
+    points and of the rock at the Gauss points of its interfaces."""
+    b = m.bolts[j]
+    e = b.direction
+    section = m.bolt_sections[b.section]
+    rows = []
+    for k, d in enumerate(b.dofs):
+        if d is not None:
+            rows.append(((local_dof[bolt_base + d], 1.0),))
+        else:
+            rows.append(_tied_row(m, hosts[0][k], b.points[k], e, local_dof))
+    out = []
+    for k in range(len(b.points) - 1):
+        p0, p1 = b.points[k], b.points[k + 1]
+        bond = ()
+        if hosts[1][k] is not None:
+            bond = tuple(_tied_row(m, hosts[1][k],
+                                   (p0[0] + 0.5 * (xi + 1.0) * (p1[0] - p0[0]),
+                                    p0[1] + 0.5 * (xi + 1.0) * (p1[1] - p0[1])), e, local_dof)
+                         for xi, _w in bt.GAUSS_3)
+        out.append(bt.SystemBar(rows[k], rows[k + 1], float(np.hypot(p1[0] - p0[0], p1[1] - p0[1])),
+                                section, bond, frozen[k]))
+    return out
+
+
+def _bolt_forces(m: EngineModel, j: int, hosts, results, frozen, displacement,
+                 bolt_displacement) -> BoltForces:
+    """The forces of bolt ``j`` at the end of a stage (D13)."""
+    b = m.bolts[j]
+    e = b.direction
+    head = b.points[0]
+    s = [float((p[0] - head[0]) * e[0] + (p[1] - head[1]) * e[1]) for p in b.points]
+    identity = {d: d for d in range(len(displacement))}
+    points = []
+    for k, d in enumerate(b.dofs):
+        if d is not None:
+            u = float(bolt_displacement[d])
+        else:
+            row = _tied_row(m, hosts[0][k], b.points[k], e, identity)
+            u = float(sum(c * displacement[dof] for dof, c in row))
+        points.append((s[k], u))
+    bars, interface = [], []
+    for k, r in enumerate(results):
+        bars.append((s[k], s[k + 1], float(r.n), bool(r.yielded), bool(r.marked), bool(frozen[k])))
+        for (xi, _w), tau, delta, slipping in zip(bt.GAUSS_3, r.tau, r.delta, r.slipping):
+            interface.append((s[k] + 0.5 * (xi + 1.0) * (s[k + 1] - s[k]), float(tau),
+                              float(delta), bool(slipping)))
+    return BoltForces(tuple(bars), tuple(interface), tuple(points))
 
 
 def _rotation_reactions(reactions, turning, n_translations) -> dict:

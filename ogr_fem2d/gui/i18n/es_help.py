@@ -225,6 +225,7 @@ ES = {
         "de su repositorio de fuentes.",
     "%s %% relative": "%s %% relativa",
     "%s absolute (over the case's scale)": "%s absoluta (sobre la escala del caso)",
+    "a comparison, with no tolerance": "una comparación, sin tolerancia",
     "Case": "Caso",
     "Source": "Fuente",
     "Tolerance": "Tolerancia",
