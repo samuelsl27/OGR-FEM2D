@@ -468,8 +468,58 @@ def report(m: md.Model, opened=None) -> tuple[Section, ...]:
     u = _Units(m)
     out = (_summary(m), _analysis(m, u), _field(m, u), _boundaries(m, u), _materials(m, u),
            _conditions_loads(m, u), _mesh(m, u), _deciding(m), _results(m, u, opened))
+    lined = _liners(m, u, opened)
+    if lined is not None:
+        out = out + (lined,)
     ssr = _ssr(m, u, opened)
     return out if ssr is None else out + (ssr,)
+
+
+def _liners(m: md.Model, u, opened) -> Section | None:
+    """The liners (spec 013): their properties, where each is and in which
+    stages, and, with results, the largest forces of each in every stage
+    (N compression positive) and how many of its beams yielded."""
+    if not m.liners and not m.liner_properties:
+        return None
+    rows = []
+    for p in m.liner_properties:
+        comps = []
+        for c in p.components:
+            size = (f"t {u(c.thickness, Q.LENGTH)}" if c.thickness is not None
+                    else f"A {_n(c.area)} m2/m, I {_n(c.inertia)} m4/m")
+            strengths = ("-" if c.tension is None else
+                         f"{u(c.tension, Q.PRESSURE)} / {u(c.compression, Q.PRESSURE)}")
+            comps.append(say("fem.report.liner_component", E=u(c.E, Q.PRESSURE), nu=_n(c.nu),
+                             size=size, strengths=strengths,
+                             gamma=u(c.unit_weight, Q.UNIT_WEIGHT)))
+        rows.append((say("fem.report.liner_property",
+                         property=f"{p.id}" + (f" ({p.name})" if p.name else "")),
+                     say("fem.report.liner_property.value", formulation=p.formulation,
+                         layers=p.layers, components="; ".join(comps))))
+    for k, ln in enumerate(m.liners):
+        on = [s.id for s, v in zip(m.stages, ln.installed) if v]
+        rows.append((say("fem.report.liner", liner=f"{k}" + (f" ({ln.name})" if ln.name else "")),
+                     say("fem.report.liner.value", property=ln.property,
+                         boundary=ln.span.boundary, stages=", ".join(on) or "-",
+                         hinges=", ".join(u.point(h) for h in ln.hinges) or "-",
+                         ends=_n([ln.fixed_start, ln.fixed_end]))))
+    if opened is not None:
+        try:
+            r = opened.read_anyway()
+        except Exception:                                          # missing, damaged
+            r = None
+        if r is not None:
+            from ..results import liners as rl
+            for k in range(r.n_stages):
+                info = r.stage_info(k)
+                label = part("fem.report.stage_named", stage=info["id"], name=info["name"]) \
+                    if info["name"] else part("fem.report.stage", stage=info["id"])
+                for liner, e in sorted(rl.extremes(rl.rows(r, k)).items()):
+                    rows.append((say("fem.report.liner_forces", stage=label, liner=liner),
+                                 say("fem.report.liner_forces.value", N=u(e["N"], Q.FORCE),
+                                     V=u(e["V"], Q.FORCE), M=u(e["M"], Q.MOMENT),
+                                     yielded=e["yielded"], beams=e["beams"])))
+    return Section("liners", say("fem.report.title.liners"), tuple(rows))
 
 
 def _ssr(m: md.Model, u, opened) -> Section | None:

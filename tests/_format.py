@@ -14,7 +14,8 @@ H1) adds ``regularized``, ``regularized_kappa`` and
 ``regularized_relaxations`` to ``solver``; a file of version 5 is one
 written now without them. Version 7 (spec 012, D10) adds ``materials`` and
 ``released`` to every assignment; a file of version 6 is one written now
-without them.
+without them. Version 8 (spec 013, D14) adds ``liner_properties`` and
+``liners`` at the top; a file of version 7 is one written now without them.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -31,9 +32,20 @@ NEWLINE = chr(10)
 SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 
 
-def as_version_6(d: dict) -> dict:
-    """The content ``d`` of a file of version 7 (parsed), as version 6
+def as_version_7(d: dict) -> dict:
+    """The content ``d`` of a file of version 8 (parsed), as version 7
     wrote it: the same dict, changed."""
+    d.pop("liner_properties")
+    d.pop("liners")
+    d["format_version"] = 7
+    return d
+
+
+def as_version_6(d: dict) -> dict:
+    """The content ``d`` of a file of version 8 or 7 (parsed), as version 6
+    wrote it: the same dict, changed."""
+    if d["format_version"] == 8:
+        as_version_7(d)
     for a in d["assignments"]:
         a.pop("materials")
         a.pop("released")
@@ -44,7 +56,7 @@ def as_version_6(d: dict) -> dict:
 def as_version_5(d: dict) -> dict:
     """The content ``d`` of a file of version 7 or 6 (parsed), as version 5
     wrote it: the same dict, changed."""
-    if d["format_version"] == 7:
+    if d["format_version"] >= 7:
         as_version_6(d)
     for key in SOLVER_6:
         d["solver"].pop(key)
@@ -98,7 +110,7 @@ def as_version_3(d: dict) -> dict:
 def lines_as_version_3(lines: list[str]) -> list[str]:
     """The lines of a file of version 6, 5 or 4 without what versions 4 to 6
     add, and with its number: the lines version 3 wrote for the same model."""
-    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7)):
+    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

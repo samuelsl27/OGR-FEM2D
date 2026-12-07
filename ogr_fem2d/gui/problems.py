@@ -52,6 +52,8 @@ RULE_TEXT = {
                      "with x growing (or falling) from one to the next: Groundwater.",
     "water": "The water of a material or of the model is not well given: Groundwater.",
     "grid": "The grid of pressures is not well given: Groundwater.",
+    "liner_property": "A liner property is not well given: Support > Liner Properties.",
+    "liner": "A liner is not well given: Support > Liners.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "

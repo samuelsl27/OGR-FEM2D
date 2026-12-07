@@ -198,19 +198,27 @@ def _dependents(m: md.Model, b: md.Boundary) -> tuple[list[int], list[int]]:
     return conds, lds
 
 
+def _liners_on(m: md.Model, b: md.Boundary) -> list[int]:
+    """The liners on a span of ``b`` (spec 013)."""
+    return [k for k, ln in enumerate(m.liners) if ln.span.boundary == b.id]
+
+
 def delete_boundary(m: md.Model, boundary_id: str, with_dependents: bool = False) -> md.Model:
     """The model without the boundary. If conditions or loads depend on it,
     refused, unless ``with_dependents``: then they go too."""
     b = _boundary(m, boundary_id)
     conds, lds = _dependents(m, b)
-    if (conds or lds) and not with_dependents:
-        names = [f"condition {k}" for k in conds] + [f"load {k}" for k in lds]
+    lns = _liners_on(m, b)
+    if (conds or lds or lns) and not with_dependents:
+        names = ([f"condition {k}" for k in conds] + [f"load {k}" for k in lds]
+                 + [f"liner {k}" for k in lns])
         _fail("in_use", md.boundary_name(b),
               f"{', '.join(names)} depend on it: delete them first, or delete it with "
               "its dependents")
     return replace(m, boundaries=tuple(x for x in m.boundaries if x.id != b.id),
                    conditions=tuple(c for k, c in enumerate(m.conditions) if k not in conds),
-                   loads=tuple(ld for k, ld in enumerate(m.loads) if k not in lds))
+                   loads=tuple(ld for k, ld in enumerate(m.loads) if k not in lds),
+                   liners=tuple(ln for k, ln in enumerate(m.liners) if k not in lns))
 
 
 def rename_boundary(m: md.Model, boundary_id: str, name: str) -> md.Model:
@@ -276,7 +284,9 @@ def _moved_references(m: md.Model, moved: dict, only: str | None = None) -> md.M
                   else replace(c, vertex=moved.get(c.vertex, c.vertex)) for c in m.conditions)
     lds = tuple(replace(ld, span=span(ld.span)) if isinstance(ld, md.DistributedLoad)
                 else replace(ld, vertex=moved.get(ld.vertex, ld.vertex)) for ld in m.loads)
-    return replace(m, conditions=conds, loads=lds)
+    lns = tuple(replace(ln, span=span(ln.span),
+                        hinges=tuple(moved.get(h, h) for h in ln.hinges)) for ln in m.liners)
+    return replace(m, conditions=conds, loads=lds, liners=lns)
 
 
 def move_vertex(m: md.Model, point, to) -> md.Model:
@@ -543,6 +553,76 @@ def delete_material(m: md.Model, material_id: str) -> md.Model:
         _fail("in_use", f"material {material_id!r}",
               f"{', '.join(users)} have it: assign another material first")
     return replace(m, materials=tuple(x for x in m.materials if x.id != material_id))
+
+
+# ---------------------------------------------------------------- liners
+def next_liner_property_id(m: md.Model) -> str:
+    """A free id for a new liner property: ``l`` and the first number not
+    taken (spec 013)."""
+    taken = {x.id for x in m.liner_properties}
+    k = 1
+    while f"l{k}" in taken:
+        k += 1
+    return f"l{k}"
+
+
+def _liner_property(m: md.Model, property_id: str) -> md.LinerProperty:
+    p = m.liner_property(property_id)
+    if p is None:
+        known = ", ".join(repr(x.id) for x in m.liner_properties) or "none"
+        _fail("liner_property_unknown", f"liner property {property_id!r}",
+              f"does not exist (the liner properties are: {known})")
+    return p
+
+
+def add_liner_property(m: md.Model, property_id: str | None = None, **values) -> md.Model:
+    """A new liner property at the end of the list, with ``values`` (name,
+    color, formulation, components, layers)."""
+    pid = next_liner_property_id(m) if property_id is None else property_id
+    p = _changed(md.LinerProperty(pid), values, f"liner property {pid!r}",
+                 _fields(md.LinerProperty, ("id",)))
+    return md.refuse_new_problems(m, replace(m, liner_properties=m.liner_properties + (p,)))
+
+
+def set_liner_property(m: md.Model, property_id: str, **changes) -> md.Model:
+    p = _changed(_liner_property(m, property_id), changes, f"liner property {property_id!r}",
+                 _fields(md.LinerProperty, ("id",)))
+    return md.refuse_new_problems(m, replace(m, liner_properties=tuple(
+        p if x.id == property_id else x for x in m.liner_properties)))
+
+
+def delete_liner_property(m: md.Model, property_id: str) -> md.Model:
+    """Refused while a liner has it."""
+    _liner_property(m, property_id)
+    users = [f"liner {k}" for k, ln in enumerate(m.liners) if ln.property == property_id]
+    if users:
+        _fail("in_use", f"liner property {property_id!r}",
+              f"{', '.join(users)} have it: give them another first")
+    return replace(m, liner_properties=tuple(x for x in m.liner_properties
+                                             if x.id != property_id))
+
+
+def add_liner(m: md.Model, property_id: str, span: md.Span, name: str = "",
+              hinges=(), fixed_start: bool = False, fixed_end: bool = False) -> md.Model:
+    """A liner of ``property_id`` on ``span``, installed in every stage
+    (``stages.set_liner_stages`` changes it; spec 013, D9)."""
+    _liner_property(m, property_id)
+    ln = md.Liner(property_id, span, md.every_stage(m, True), tuple(_pt(h) for h in hinges),
+                  bool(fixed_start), bool(fixed_end), name)
+    return md.refuse_new_problems(m, replace(m, liners=m.liners + (ln,)))
+
+
+def set_liner(m: md.Model, index: int, **changes) -> md.Model:
+    k = _index(m.liners, index, "liner")
+    if "hinges" in changes:
+        changes["hinges"] = tuple(_pt(h) for h in changes["hinges"])
+    ln = _changed(m.liners[k], changes, f"liner {k}", _fields(md.Liner))
+    return md.refuse_new_problems(m, replace(m, liners=m.liners[:k] + (ln,) + m.liners[k + 1:]))
+
+
+def delete_liner(m: md.Model, index: int) -> md.Model:
+    k = _index(m.liners, index, "liner")
+    return replace(m, liners=m.liners[:k] + m.liners[k + 1:])
 
 
 # ----------------------------------------------------- the field stress

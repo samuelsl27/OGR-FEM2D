@@ -67,8 +67,9 @@ def _each_stage_table(m: md.Model, change) -> md.Model:
     loads = tuple(replace(ld, factors=change(ld.factors)) for ld in m.loads)
     materials = tuple(replace(x, water_surfaces=change(x.water_surfaces)) if x.water_surfaces
                       else x for x in m.materials)
+    liners = tuple(replace(ln, installed=change(ln.installed)) for ln in m.liners)
     return replace(m, assignments=assignments, conditions=conditions, loads=loads,
-                   materials=materials)
+                   materials=materials, liners=liners)
 
 
 def insert_stage(m: md.Model, index: int, stage_id: str, name: str = "") -> md.Model:
@@ -189,6 +190,36 @@ def set_released(m: md.Model, point, stage_id: str, fraction: float,
     new = _normal(replace(old, released=table))
     assignments = m.assignments[:a] + (new,) + m.assignments[a + 1:]
     return md.refuse_new_problems(m, replace(m, assignments=assignments))
+
+
+def set_liner_stages(m: md.Model, index: int, install: str, remove: str | None = None
+                     ) -> md.Model:
+    """Liner ``index`` installed from stage ``install`` and, with ``remove``,
+    taken out from that stage on (spec 013, D9: editable without deleting
+    it; the removal after the installation)."""
+    k = _edit_index(m.liners, index, "liner")
+    first = m.stage_index(install)
+    last = len(m.stages) if remove is None else m.stage_index(remove)
+    if last <= first:
+        raise md.ModelError([Problem("liner", f"liner {k}",
+                                     "is taken out after it is installed (spec 013, D9)")])
+    flags = tuple(first <= i < last for i in range(len(m.stages)))
+    liners = m.liners[:k] + (replace(m.liners[k], installed=flags),) + m.liners[k + 1:]
+    return md.refuse_new_problems(m, replace(m, liners=liners))
+
+
+def liner_stages(m: md.Model, index: int) -> tuple[str, str | None]:
+    """(the id of the stage a liner is installed in, that of the stage it
+    is taken out in, or None)."""
+    flags = m.liners[index].installed
+    first = flags.index(True)
+    rest = [i for i in range(first, len(flags)) if not flags[i]]
+    return m.stages[first].id, (m.stages[rest[0]].id if rest else None)
+
+
+def _edit_index(items, index, what):
+    from .edit import _index
+    return _index(items, index, what)
 
 
 def set_condition_active(m: md.Model, index: int, stage_id: str, active: bool,

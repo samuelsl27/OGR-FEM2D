@@ -45,6 +45,12 @@ undoing is going back to the one before (``history``). It holds:
   the areas of search or exclusion (``SsrArea``, D12: closed polygons that
   do not enter the mesh); and how many processors the trials may use
   (``SolverSettings.cpu_percent``, D18: it changes no number);
+* since spec 013 (D14): the liners. Their properties (``LinerProperty``, a
+  table like the materials': the formulation of their beams, the components
+  of their section and the layers of the plastic ones) and the liners
+  (``Liner``: a property on a span, the stages it is installed in, its
+  hinges at vertices of the span and whether each end has its rotation
+  held);
 * since spec 010 (D3, D5, D6): the water. The water surfaces
   (``WaterSurface``: water tables and piezometric lines, polylines out of
   the mesh), the water of every material (its method of the core,
@@ -430,6 +436,59 @@ class PointLoad:
     name: str = ""
 
 
+# ---------------------------------------------------------------- liners
+#: the beams of a liner (spec 013, D1), the engine's names
+EULER_BERNOULLI, TIMOSHENKO = "euler_bernoulli", "timoshenko"
+FORMULATIONS = (EULER_BERNOULLI, TIMOSHENKO)
+
+
+@dataclass(frozen=True)
+class LinerComponent:
+    """One component of the section of a liner (spec 013, D5, D6), per
+    metre: E and nu (kPa; None until given, as a material's); a thickness
+    (m), or an area (m2/m) and an inertia (m4/m); the strengths in tension
+    and in compression (kPa, both or none: elastic); the unit weight
+    (kN/m3, D8)."""
+    E: float | None = None
+    nu: float | None = None
+    thickness: float | None = None
+    area: float | None = None
+    inertia: float | None = None
+    tension: float | None = None
+    compression: float | None = None
+    unit_weight: float = 0.0
+
+
+@dataclass(frozen=True)
+class LinerProperty:
+    """The property of a liner (spec 013, D14): the formulation of its beams
+    (Euler-Bernoulli by default, D1), the components of its section, and the
+    layers of its plastic components (D6: 100 by default, the program of
+    reference's; they change the result and go with it)."""
+    id: str
+    name: str = ""
+    color: str = "#1f4e79"
+    formulation: str = EULER_BERNOULLI
+    components: tuple[LinerComponent, ...] = (LinerComponent(thickness=0.1),)
+    layers: int = 100
+
+
+@dataclass(frozen=True)
+class Liner:
+    """A liner (spec 013, D3, D7, D9): ``property`` on a span (its beams run
+    along it, from its start to its end: the direction of D2), installed in
+    the stages ``installed`` says (from its installation to its removal, one
+    run); hinges at vertices inside the span; and whether the rotation of
+    its start and of its end is held."""
+    property: str
+    span: Span
+    installed: tuple[bool, ...] = ()
+    hinges: tuple[Point, ...] = ()
+    fixed_start: bool = False
+    fixed_end: bool = False
+    name: str = ""
+
+
 # ------------------------------------------------------------------ mesh
 @dataclass(frozen=True)
 class StoredMesh:
@@ -582,6 +641,15 @@ class Model:
     #: the water (spec 010, D3)
     water_surfaces: tuple[WaterSurface, ...] = ()
     water: WaterSettings = WaterSettings()
+    #: the liners (spec 013, D14)
+    liner_properties: tuple[LinerProperty, ...] = ()
+    liners: tuple[Liner, ...] = ()
+
+    def liner_property(self, property_id: str) -> LinerProperty | None:
+        for x in self.liner_properties:
+            if x.id == property_id:
+                return x
+        return None
 
     def boundary(self, boundary_id: str) -> Boundary | None:
         for b in self.boundaries:
@@ -626,7 +694,7 @@ RULES = (
     "analysis", "units", "boundary", "boundary_id", "segment_attr", "external",
     "left_of_axis", "material", "material_id", "stage", "assignment",
     "released", "field", "default_restraint", "condition", "load", "mesh", "solver",
-    "ssr", "ssr_area", "water_surface", "water", "grid",
+    "ssr", "ssr_area", "water_surface", "water", "grid", "liner_property", "liner",
 )
 
 
@@ -1175,6 +1243,67 @@ def ssr_material_problems(m: Model) -> list[Problem]:
     return out
 
 
+def liner_section_problems(p: LinerProperty) -> list[str]:
+    """What is wrong with the numbers of a liner's property (the engine's
+    rules, beam.section_problems, on what is given; E and nu missing are the
+    translation's to say, as a material's, spec 004, D16)."""
+    from ..engine.reference import beam as _bm
+    out = []
+    if p.formulation not in FORMULATIONS:
+        out.append(f"the formulation {p.formulation!r} is not one of {FORMULATIONS}")
+    comps = []
+    for c in p.components:
+        if not all(v is None or _finite(v) for v in (c.E, c.nu, c.thickness, c.area, c.inertia,
+                                                    c.tension, c.compression, c.unit_weight)):
+            return out + ["its numbers are finite numbers or none"]
+        comps.append(_bm.Component(c.E if c.E is not None else 1.0,
+                                   c.nu if c.nu is not None else 0.0, c.thickness, c.area,
+                                   c.inertia, c.tension, c.compression, c.unit_weight))
+    section = _bm.Section(tuple(comps), p.formulation if p.formulation in FORMULATIONS
+                          else _bm.EULER_BERNOULLI, p.layers)
+    out.extend(why for why in _bm.section_problems(section) if "formulation" not in why)
+    return out
+
+
+def _liner_problems(m: Model, add) -> None:
+    """The liners (spec 013, D14): their properties, with unique ids and
+    valid numbers; each liner on a span, with a property that exists,
+    installed in one run of stages from its installation (and to its
+    removal), hinges at vertices inside its span; none in axisymmetry
+    (D12)."""
+    seen = set()
+    for x in m.liner_properties:
+        where = f"liner property {x.id!r}" + (f" ({x.name})" if x.name else "")
+        if not isinstance(x.id, str) or not x.id or x.id in seen:
+            add("liner_property", where, "needs an id of its own")
+        seen.add(x.id)
+        for why in liner_section_problems(x):
+            add("liner_property", where, why)
+    n = len(m.stages)
+    if m.liners and m.analysis == AXISYMMETRIC:
+        add("liner", "model", "liners in axisymmetry are out of spec 013 (D12)")
+    for k, ln in enumerate(m.liners):
+        where = f"liner {k}" + (f" ({ln.name})" if ln.name else "")
+        if m.liner_property(ln.property) is None:
+            add("liner", where, f"property {ln.property!r} does not exist")
+        _where_span(m, ln.span, add, "liner", where)
+        if not _per_stage(ln.installed, n, lambda v: isinstance(v, bool)):
+            add("liner", where, f"needs one flag per stage ({n}): whether it is installed")
+        else:
+            runs = sum(1 for i, v in enumerate(ln.installed)
+                       if v and (i == 0 or not ln.installed[i - 1]))
+            if runs != 1:
+                add("liner", where, "is installed in one run of stages: from its installation "
+                                    "to its removal (spec 013, D9)")
+        b = m.boundary(ln.span.boundary) if isinstance(ln.span, Span) else None
+        indices = span_indices(b, ln.span) if b is not None else None
+        if indices is not None:
+            inside = {b.vertices[(i + 1) % len(b.vertices)] for i in indices[:-1]}
+            for h in ln.hinges:
+                if h not in inside:
+                    add("liner", where, f"the hinge {h} is not a vertex inside its span")
+
+
 def problems(m: Model) -> list[Problem]:
     """Every problem of the model as a document, in the order found (empty
     when valid). The regions are checked when the rest allows it."""
@@ -1199,6 +1328,7 @@ def problems(m: Model) -> list[Problem]:
         out.extend(regions.problems(m))
     _ssr_problems(m, add)
     _water_problems(m, add)
+    _liner_problems(m, add)
     return out
 
 

@@ -95,6 +95,19 @@ donde no se dice otra cosa. Cómo se llevan a los nudos, en «La traducción».
 | `DistributedLoad` | `span`; `start_value`, `end_value` (kN/m, lineal en la longitud del tramo); `orientation`, `angle`; `factors`; `name` |
 | `PointLoad` | `vertex`; `magnitude` (kN, o kN/m en deformación plana); `orientation` (vertical, horizontal o ángulo desde la horizontal), `angle`; `factors`; `name` |
 
+### Revestimientos (`LinerProperty`, `Liner`; spec 013, D14)
+
+| Pieza | Campos |
+|---|---|
+| `LinerProperty` | `id`, `name`, `color`; `formulation` (`euler_bernoulli`, por defecto, o `timoshenko`; D1); `layers` (capas de los componentes plásticos, 100 por defecto; D6); `components`, uno o varios `LinerComponent` |
+| `LinerComponent` | `E`, `nu` (kPa; `None` hasta que se dan, como un material); `thickness` (m) o `area` (m²/m) e `inertia` (m⁴/m); `tension` y `compression` (kPa, las dos o ninguna: elástico); `unit_weight` (kN/m³, D8). En deformación plana el módulo es E/(1 − ν²), por metro (D5) |
+| `Liner` | `property`; `span` (sus vigas van del principio al final del tramo: el sentido de los signos, D2); `installed`, una bandera por fase, en una sola tanda (de la instalación a la retirada, D9); `hinges`, vértices interiores del tramo (D7); `fixed_start`, `fixed_end` (el giro de cada extremo impedido); `name` |
+
+La traducción (`model/liners.py`): las vigas sobre los nudos del tramo en su orden (Euler-Bernoulli,
+una entre cada dos nudos consecutivos, dos por lado de T6; Timoshenko, una por lado, de tres nudos
+con T6); un giro por nudo, común a los revestimientos que llegan a él, salvo en una rótula, donde
+cada viga tiene el suyo (D3, D7); `docs/motor/vigas.md`.
+
 ### Malla
 
 `mesh_settings` son los `MeshSettings` del mallador (spec 003). `mesh` es la malla guardada (D3):
@@ -201,6 +214,7 @@ siempre (`null` cuando no hay nada).
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
 | `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3), `water` (desde la versión 5: `pore_pressure`, `water_surfaces` (`{id de fase: id o null}`, o `null`), `hu`, `auto_hu`, `ru`, `constant_u`, `use_grid`, `sat_unit_weight`, `use_sat_unit_weight`, `k`, `kz`) |
 | `stages` | `id`, `name` |
+| `liner_properties`, `liners` | desde la versión 8 (spec 013, D14): las propiedades (`id`, `name`, `color`, `formulation`, `layers`, `components` con `E`, `nu`, `thickness`, `area`, `inertia`, `tension`, `compression`, `unit_weight`) y los revestimientos (`property`, `name`, `span`, `installed` como `{id de fase: true/false}`, `hinges`, `fixed_start`, `fixed_end`). Un archivo de la 7 se lee sin revestimientos |
 | `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`); desde la versión 7 (spec 012, D10), `materials` (`{id de fase: id de material}` o `null`) y `released` (`{id de fase: fracción}` o `null`). Un archivo de la 6 se lee con `null` en las dos |
 | `field_stress` | `{"kind": "constant", sigma_1, sigma_3, sigma_z, angle}` o `{"kind": "gravitational", surface, strata: [{bottom, unit_weight, k, kz}]}` |
 | `default_restraint` | `x`, `y`, `xy` o `free` |

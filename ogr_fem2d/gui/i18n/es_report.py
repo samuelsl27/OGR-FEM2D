@@ -436,4 +436,33 @@ ES = {
         "con áreas de búsqueda, los elementos enteros fuera de todas; con áreas de exclusión, los "
         "enteros dentro de alguna: el factor es el de esa zona, con el resto elástico "
         "(spec 009, D12)",
+    # the liners (spec 013)
+    "liner property {property}: the beam": "propiedad de revestimiento {property}: la viga",
+    "Euler-Bernoulli by default; the program of reference takes Timoshenko by default "
+    "(spec 013, D1)":
+        "Euler-Bernoulli por defecto; el programa de referencia toma Timoshenko por defecto "
+        "(spec 013, D1)",
+    "liner property {property}: layers of its plastic components":
+        "propiedad de revestimiento {property}: capas de sus componentes plásticos",
+    "the elastic EI of n layers is 1 - 1/n^2 of that of the section (spec 013, D6)":
+        "el EI elástico de n capas es 1 - 1/n^2 del de la sección (spec 013, D6)",
+    "liner property {property}: modulus of its components":
+        "propiedad de revestimiento {property}: módulo de sus componentes",
+    "E / (1 - nu^2), per metre": "E / (1 - nu^2), por metro",
+    "the support in plane strain (Schwartz and Einstein 1980; spec 013, D5)":
+        "el sostenimiento en deformación plana (Schwartz y Einstein 1980; spec 013, D5)",
+    "Liners": "Revestimientos",
+    "Liner property {property}": "Propiedad de revestimiento {property}",
+    "{formulation}, {layers} layers: {components}": "{formulation}, {layers} capas: {components}",
+    "E {E}, nu {nu}, {size}, strengths {strengths}, unit weight {gamma}":
+        "E {E}, nu {nu}, {size}, resistencias {strengths}, peso específico {gamma}",
+    "Liner {liner}": "Revestimiento {liner}",
+    "{property} on {boundary}, installed in {stages}; hinges {hinges}; ends held {ends}":
+        "{property} sobre {boundary}, instalado en {stages}; rótulas {hinges}; extremos "
+        "empotrados {ends}",
+    "{stage}: liner {liner}": "{stage}: revestimiento {liner}",
+    "max |N| {N}, max |V| {V}, max |M| {M}; {yielded} of {beams} beams yielded "
+    "(N compression positive)":
+        "|N| máx. {N}, |V| máx. {V}, |M| máx. {M}; plastificaron {yielded} de {beams} vigas "
+        "(N con compresión positiva)",
 }

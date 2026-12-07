@@ -223,4 +223,9 @@ ES = {
     "at an angle to the boundary": "con un ángulo respecto al contorno",
     "materials, assignments, stages, conditions and loads: none, the user's to give":
         "materiales, asignaciones, fases, condiciones y cargas: ninguno, los da el usuario",
+    "components: a list of objects, each with E, nu, thickness or area and inertia, and "
+    "optionally tension, compression and unit_weight":
+        "components: una lista de objetos, cada uno con E, nu, thickness o area e inertia, y "
+        "si se quiere tension, compression y unit_weight",
+    "hinges: a list of points [x, y]": "hinges: una lista de puntos [x, y]",
 }

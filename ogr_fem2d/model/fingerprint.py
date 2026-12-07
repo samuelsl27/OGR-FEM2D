@@ -26,7 +26,10 @@ writes them (the shortest text that reads back to the same number).
   surface of each material in each stage by the place of the surface. The
   construction of spec 012 (D10), the material and the fraction released of
   each region in each stage, is in when the model has it, and out when not
-  (a model without it keeps its fingerprint). The
+  (a model without it keeps its fingerprint). The liners of spec 013
+  (D14) are in when the model has any, their properties without their names
+  and colours, named by their place, and the liners without their names;
+  out when it has none (a model without them keeps its fingerprint). The
   results of
   spec 005 will carry it (ADR-0003).
 * ``document_fingerprint``: everything in the file but ``written_by``, which
@@ -124,6 +127,16 @@ def _by_place(d: dict) -> dict:
     d["ssr"]["stage"] = place.get(d["ssr"]["stage"], d["ssr"]["stage"])
     for a in d["ssr_areas"]:
         a.pop("id")
+    if "liners" in d:
+        prop = {x["id"]: k for k, x in enumerate(d["liner_properties"])}
+        for x in d["liner_properties"]:
+            for key in ("id", "name", "color"):
+                x.pop(key)
+        for ln in d["liners"]:
+            ln.pop("name")
+            ln["property"] = prop.get(ln["property"], ln["property"])
+            ln["span"] = span(ln["span"])
+            ln["installed"] = per_stage(ln["installed"])
     return d
 
 
@@ -146,6 +159,9 @@ def model_fingerprint(m) -> str:
     for a in d["ssr_areas"]:
         a["vertices"] = [list(p) for p in canonical_polygon(a["vertices"])]
     d["solver"].pop("cpu_percent")
+    if not d.get("liner_properties") and not d.get("liners"):
+        d.pop("liner_properties", None)
+        d.pop("liners", None)
     return digest(_by_place(d))
 
 

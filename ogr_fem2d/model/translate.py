@@ -61,7 +61,7 @@ from ..engine.reference.hoek_brown import HoekBrown
 from ..engine.reference.mohr_coulomb import MohrCoulomb
 from ..mesh import geometry as g
 from ..mesh import mesher
-from . import conditions, field, fingerprint, loads, water
+from . import conditions, field, fingerprint, liners, loads, water
 from . import model as md
 from . import regions
 
@@ -330,6 +330,8 @@ def to_engine(m: md.Model) -> em.EngineModel:
     settings = stage_settings(m.solver, [mat.law for mat in materials])
     index = {mat.id: k for k, mat in enumerate(m.materials)}
     element_material = ctx.element_materials(0, index)
+    # the liners (spec 013): their sections and beams, and their stages
+    lined = liners.engine_liners(ctx)
     stages = []
     for k in range(len(m.stages)):
         active = ctx.active_elements(k)
@@ -342,9 +344,11 @@ def to_engine(m: md.Model) -> em.EngineModel:
         stages.append(em.Stage(active=active, restraints=restraints, imposed=imposed,
                                nodal_loads=nodal, edge_loads=edge,
                                element_material=None if own == element_material else own,
-                               held=held, **settings))
+                               held=held, beams_active=lined.beams_active[k],
+                               rotation_restraints=lined.rotation_restraints[k], **settings))
     base = em.EngineModel(m.analysis, ctx.mesh.nodes, ctx.mesh.elements, materials,
-                          element_material, tuple(stages))
+                          element_material, tuple(stages), sections=lined.sections,
+                          beams=lined.beams)
     first = None
     if water.has_water(m):
         # the water of every stage (spec 010, T6): pressures and weights per
@@ -363,7 +367,8 @@ def to_engine(m: md.Model) -> em.EngineModel:
     try:
         return em.validate(engine)
     except em.InputError as err:
-        raise md.ModelError([_name_engine_problem(p, ctx) for p in err.problems]) from None
+        raise md.ModelError([_name_engine_problem(p, ctx, lined.beam_liner)
+                             for p in err.problems]) from None
 
 
 # -------------------------------------------------- errors with model names
@@ -398,7 +403,7 @@ def _name_mesh_problem(p: em.Problem, geo: regions.Geometry) -> em.Problem:
     return em.Problem(p.rule, f"{named} [mesher: {where}]", p.message)
 
 
-def _name_engine_problem(p: em.Problem, ctx: Context) -> em.Problem:
+def _name_engine_problem(p: em.Problem, ctx: Context, beam_liner=()) -> em.Problem:
     m, geo = ctx.model, ctx.geometry
     where = p.where
 
@@ -424,7 +429,14 @@ def _name_engine_problem(p: em.Problem, ctx: Context) -> em.Problem:
         k = int(match.group(1))
         return f"material {m.materials[k].id!r}" if k < len(m.materials) else match.group(0)
 
+    def beam(match):
+        j = int(match.group(1))
+        if j >= len(beam_liner):
+            return match.group(0)
+        return f"beam {j} ({liners.liner_name(m, beam_liner[j])})"
+
     named = re.sub(r"stage (\d+)", stage, where)
+    named = re.sub(r"beam (\d+)", beam, named)
     named = re.sub(r"element (\d+)", element, named)
     named = re.sub(r"node (\d+)", node, named)
     named = re.sub(r"material (\d+)", material, named)
@@ -479,6 +491,26 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += construction_values(m)
     out += ssr_values(m)
     out += water_values(m)
+    out += liner_values(m)
+    return out
+
+
+def liner_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the liners (rule 12; spec 013, D1, D5, D6): the beam of
+    every property a liner has, its modulus in plane strain, and the layers
+    of those with plastic components."""
+    from .report_messages import say
+    out = []
+    used = [p for p in m.liner_properties if any(ln.property == p.id for ln in m.liners)]
+    for p in used:
+        out.append((say("fem.deciding.liner_formulation", property=repr(p.id)), p.formulation,
+                    say("fem.deciding.liner_formulation.why")))
+        out.append((say("fem.deciding.liner_modulus", property=repr(p.id)),
+                    say("fem.deciding.liner_modulus.value"),
+                    say("fem.deciding.liner_modulus.why")))
+        if any(c.tension is not None for c in p.components):
+            out.append((say("fem.deciding.liner_layers", property=repr(p.id)), p.layers,
+                        say("fem.deciding.liner_layers.why")))
     return out
 
 

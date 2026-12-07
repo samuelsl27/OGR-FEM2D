@@ -59,6 +59,21 @@ no cambian `format_version`: un archivo anterior no los tiene, se lee como antes
 | `reason` | por qué se paró; vacío si `complete` |
 | `n_stages` | cuántas fases hay escritas |
 
+### `/beams` (opcional, v0.0.46: los revestimientos, spec 013)
+
+| Dataset | Tipo | Qué es |
+|---|---|---|
+| `nodes` | i8 (b × 3) | los nudos de cada viga, −1 después del último |
+| `liner` | i8 (b) | el revestimiento del modelo de cada viga (su índice) |
+
+Cada fase con vigas tiene `/stages/NNNN/beams`: `active` (u1, b), `rotations` (f8, los giros, en
+totales), `ends` (b × 6: N, V y M en el primer nudo y en el último, en el signo del motor: N tracción
+positiva, M positivo tracciona la cara derecha, V = dM/ds; `docs/motor/vigas.md`), `points`
+(b × p × 5: s, N, M, Q y si plastificó), `parts` (b × p × c × 2: N y M de cada componente), `states`
+(b × p × w: el estado de los puntos) y `rotation_reactions` (k × 2: giro y momento de su apoyo); NaN
+donde la viga no está instalada. Las consultas los dan con N con compresión positiva
+(`results/liners.py`, `conventions.user_axial`).
+
 ### `/deciding`
 
 Tabla de texto (k × 3): lo que decidió el resultado y no se dibujó (`translate.deciding_values`,

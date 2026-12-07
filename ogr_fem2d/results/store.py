@@ -30,6 +30,14 @@ and its state variables (``state``, as many per point as the model's laws
 keep, NaN for the points of inactive elements). Optional too: a file of
 before is read as before, with no mode (``modes`` is None).
 
+Since v0.0.46 (spec 013, D13) a model with liners has a ``beams`` group (the
+nodes of every beam, -1 past its last, and the liner it belongs to), and
+every stage a ``beams`` group: which beams are installed, the rotations, the
+forces of every beam at its ends (N, V, M at the first node and at the last)
+and at its points (s, N, M, Q, yielded), the parts of each component, the
+state of its points, and the moments of the rotations held; NaN where a
+beam is not installed. Optional: a file without them is read as before.
+
 Since v0.0.17 (spec 007, D11) a stage carries its increments: of each, its
 load factors, how it ended (converged, converged at the rounding floor, cut)
 and why it was cut, its iterations and the extra residuals of the line
@@ -192,6 +200,62 @@ def from_node_table(table, at) -> np.ndarray:
     return out
 
 
+def _write_beams(g, outcome) -> None:
+    """The beams of a stage (spec 013, D13), NaN where one is not installed."""
+    forces = outcome.beam_forces
+    nb = len(forces)
+    on = [f for f in forces if f is not None]
+    n_pts = max((len(f.points) for f in on), default=0)
+    n_parts = max((len(p) for f in on for p in f.parts), default=0)
+    width = max((len(s) for st in outcome.beam_states if st is not None for s in st), default=0)
+    ends = np.full((nb, 6), np.nan)
+    pts = np.full((nb, n_pts, 5), np.nan)
+    parts = np.full((nb, n_pts, n_parts, 2), np.nan)
+    states = np.full((nb, n_pts, width), np.nan)
+    for j, f in enumerate(forces):
+        if f is None:
+            continue
+        ends[j] = f.ends
+        for i, (point, part) in enumerate(zip(f.points, f.parts)):
+            pts[j, i] = [float(v) for v in point]
+            parts[j, i, :len(part)] = part
+        for i, s in enumerate(outcome.beam_states[j] or ()):
+            states[j, i, :len(s)] = s
+    g.create_dataset("active", data=np.asarray(outcome.beams_active, dtype=np.uint8))
+    g.create_dataset("rotations", data=np.asarray(outcome.rotations, dtype=float))
+    g.create_dataset("ends", data=ends)
+    g.create_dataset("points", data=pts)
+    g.create_dataset("parts", data=parts)
+    g.create_dataset("states", data=states)
+    held = sorted(outcome.rotation_reactions.items())
+    g.create_dataset("rotation_reactions", data=np.asarray(held, dtype=float).reshape(len(held), 2))
+
+
+def _read_beams(g):
+    """The beams of a stage as the engine gave them: a dict of the fields of
+    StageOutcome (``_write_beams``)."""
+    from ..engine.analysis import BeamForces
+    active = tuple(bool(v) for v in g["active"][()])
+    ends, pts, parts, states = (g[k][()] for k in ("ends", "points", "parts", "states"))
+    forces, st = [], []
+    for j, on in enumerate(active):
+        if not on:
+            forces.append(None)
+            st.append(None)
+            continue
+        rows = [r for r in pts[j] if not np.isnan(r[0])]
+        forces.append(BeamForces(tuple(float(v) for v in ends[j]),
+                                 tuple((float(r[0]), float(r[1]), float(r[2]), float(r[3]),
+                                        bool(r[4])) for r in rows),
+                                 tuple(tuple((float(a), float(b)) for a, b in parts[j, i]
+                                             if not np.isnan(a)) for i in range(len(rows)))))
+        st.append([tuple(float(v) for v in states[j, i] if not np.isnan(v))
+                   for i in range(len(rows))])
+    return dict(rotations=tuple(float(v) for v in g["rotations"][()]), beams_active=active,
+                beam_forces=tuple(forces), beam_states=tuple(st),
+                rotation_reactions={int(r): float(m) for r, m in g["rotation_reactions"][()]})
+
+
 def _write_increments(group, increments) -> None:
     rows = [tuple(getattr(i, name) for name in INCREMENT_COLUMNS) for i in increments]
     group.create_dataset("increments", data=np.asarray(rows, dtype=float)
@@ -295,7 +359,7 @@ class Writer:
     def __init__(self, path, *, written_by: str, core: str, engine_variant: str,
                  model_fingerprint: str, analysis: str, mesh: MeshData,
                  deciding: list[tuple[str, object, str]], level: int = GZIP_LEVEL,
-                 materials=None):
+                 materials=None, beams=None):
         self.path = Path(path)
         self.tmp = self.path.with_name(self.path.name + ".tmp")
         self.level = level
@@ -314,6 +378,11 @@ class Writer:
                     for what, value, why in deciding]
             self.f.create_dataset("deciding", data=np.array(rows, dtype=h5py.string_dtype())
                                   .reshape(len(rows), 3))
+            if beams is not None and len(beams[0]):
+                # the beams of the liners (spec 013, D13): their nodes and liners
+                b = self.f.create_group("beams")
+                b.create_dataset("nodes", data=np.asarray(beams[0], dtype=np.int64))
+                b.create_dataset("liner", data=np.asarray(beams[1], dtype=np.int64))
             if materials is not None:
                 # the engine's material table (interface.MATERIAL_COLUMNS), one row
                 # per material: the laws the results compute with (spec 008, D10)
@@ -370,6 +439,8 @@ class Writer:
                                                                  dtype=np.int64))
         if outcome.held is not None:
             _big(g, "held", np.asarray(outcome.held, dtype=float), lvl)
+        if getattr(outcome, "beam_forces", ()):
+            _write_beams(g.create_group("beams"), outcome)
         if outcome.pore_pressures is not None:
             _big(g, "pore_pressure", np.asarray([np.nan if p is None else p
                                                   for p in outcome.pore_pressures], dtype=float),
@@ -733,6 +804,23 @@ class Results:
             g = f[self._key(k)]
             return g["pore_pressure"][()] if "pore_pressure" in g else None
 
+    def beams(self):
+        """(nodes of every beam, -1 past its last; the liner of each) of a
+        model with liners (spec 013, D13), or None."""
+        with self._open() as f:
+            if "beams" not in f:
+                return None
+            return f["beams"]["nodes"][()], f["beams"]["liner"][()]
+
+    def beam_stage(self, k: int) -> dict:
+        """The beams of stage ``k``: the fields of StageOutcome (rotations,
+        beams_active, beam_forces, beam_states, rotation_reactions); empty
+        for a stage without beams."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            return _read_beams(g["beams"]) if "beams" in g else {}
+
     def construction(self, k: int) -> tuple[tuple, tuple, tuple | None]:
         """What entered stage ``k`` (its nodes, its elements) and the fraction
         of the excavation force held by every element (spec 012, D10): empty
@@ -791,7 +879,8 @@ class Results:
             tuple(int(n) for n in self.field(k, "removed_nodes")), self.increments(k) or (),
             *self._modes_and_states(k, element, active), pore_pressures=self._pressures(k, active),
             regularized=self.regularized(k), **dict(zip(
-                ("entered_nodes", "entered_elements", "held"), self.construction(k))))
+                ("entered_nodes", "entered_elements", "held"), self.construction(k))),
+            **self.beam_stage(k))
 
     def _pressures(self, k, active):
         p = self.pore_pressure(k)

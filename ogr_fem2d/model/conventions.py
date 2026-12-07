@@ -108,3 +108,12 @@ def user_strain(engine):
 def user_displacement(engine):
     """The user's displacements: the engine's, along +x and +y."""
     return np.asarray(engine, dtype=float)
+
+
+def user_axial(engine):
+    """The user's axial force of a liner, COMPRESSION POSITIVE (the
+    geotechnical custom, as the stresses; spec 013, D2), of the engine's
+    (tension positive). Its moment and its shear force are the engine's:
+    M positive pulls the face on the right of the liner's direction, and
+    V = dM/ds (docs/motor/vigas.md). The one place of this conversion."""
+    return -np.asarray(engine, dtype=float)

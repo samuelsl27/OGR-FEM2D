@@ -93,6 +93,10 @@ _ENTRIES = [
     _spec("fem.field.refused", "The field cannot be drawn so: {what}"),
     _spec("fem.yielded.none",
           "These results have no mode of failure (they are of before v0.0.20): calculate again"),
+    _spec("fem.argument.hinges", "hinges: a list of points [x, y]"),
+    _spec("fem.argument.components",
+          "components: a list of objects, each with E, nu, thickness or area and inertia, "
+          "and optionally tension, compression and unit_weight"),
     _spec("fem.query.refused", "The query cannot be made so: {what}"),
     _spec("fem.bridge.busy",
           "A calculation is running in the window ({job}): {op} would change the model it "
@@ -135,6 +139,11 @@ _ENTRIES = [
     _spec("fem.step.water_settings", "Water settings"),
     _spec("fem.step.water_grid_set", "Grid of pressures"),
     _spec("fem.step.water_grid_delete", "Delete grid of pressures"),
+    _spec("fem.step.liner_property_set", "Liner property"),
+    _spec("fem.step.liner_property_delete", "Delete liner property"),
+    _spec("fem.step.liner_add", "Add liner"),
+    _spec("fem.step.liner_edit", "Liner"),
+    _spec("fem.step.liner_delete", "Delete liner"),
 ]
 
 #: Every message of the operations of this program, by code.

@@ -188,6 +188,17 @@ def mesh_data(m: md.Model, engine, g: st.PointGeometry) -> store.MeshData:
                           np.asarray(engine.element_material, dtype=np.int64), g.xy, g.element)
 
 
+def _beams_of(m: md.Model, engine):
+    """(nodes of every beam padded with -1, the liner of each) for the
+    results file (spec 013, D13), or None without liners."""
+    if not engine.beams:
+        return None
+    from ..model import liners
+    owners = liners.engine_liners(translate.context(m)).beam_liner
+    nodes = [tuple(b.nodes) + (-1,) * (3 - len(b.nodes)) for b in engine.beams]
+    return nodes, list(owners)
+
+
 def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFERENCE,
               should_stop: Callable[[], bool] | None = None,
               level: int = store.GZIP_LEVEL,
@@ -225,7 +236,8 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                       engine_variant=variant.name, model_fingerprint=fingerprint.model_fingerprint(m),
                       analysis=m.analysis, mesh=mesh,
                       deciding=translate.deciding_values(m), level=level,
-                      materials=[interface.material_row(x.law) for x in engine.materials]) as w:
+                      materials=[interface.material_row(x.law) for x in engine.materials],
+                      beams=_beams_of(m, engine)) as w:
         solving = analysis.stages(engine, variant, heard if progress is not None else None,
                                   should_stop)
         try:
@@ -257,6 +269,12 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                 # a loose piece, by its regions (spec 012, D7)
                 points = translate.context(m).regions_of(err.elements)
                 reason += "; the piece is the region" + ("s" if len(points) > 1 else "") +                     " of the assignment" + ("s" if len(points) > 1 else "") + " at " +                     ", ".join(str(tuple(p)) for p in points)
+            if getattr(err, "beams", ()):
+                # a loose liner, by its name (spec 013, D9)
+                from ..model import liners as _liners
+                owners = _liners.engine_liners(translate.context(m)).beam_liner
+                names = sorted({owners[j] for j in err.beams})
+                reason += "; its liners: " + ", ".join(_liners.liner_name(m, k) for k in names)
             path = getattr(err, "regularized", None)
             if path:
                 reason += f"; the regularized path: {path}"

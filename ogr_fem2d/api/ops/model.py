@@ -541,3 +541,161 @@ def load_stage(ws, load: int, stage: str, factor: float, project_id: Optional[st
     handle, _m = edit(ws, project_id, say("fem.step.load_stage"),
                       lambda m: stages.set_load_factor(m, k, _stage_id(m, stage), f, only))
     return {"project_id": handle.id, "load": k, "stage": stage, "factor": f}
+
+
+# ---------------------------------------------------------------- liners
+def _components(value) -> tuple:
+    """The components of a liner's section from a list of objects with E,
+    nu, thickness, area, inertia, tension, compression and unit_weight."""
+    if not isinstance(value, list) or not value:
+        raise InvalidArgument(say("fem.argument.components"))
+    out = []
+    for k, c in enumerate(value):
+        if not isinstance(c, dict):
+            raise InvalidArgument(say("fem.argument.components"))
+        unknown_keys = set(c) - set(_LINER_COMPONENT)
+        if unknown_keys:
+            raise unknown("component value", sorted(unknown_keys)[0], list(_LINER_COMPONENT))
+        out.append(md.LinerComponent(**{key: _opt(c.get(key), float, f"component {k}, {key}")
+                                        for key in _LINER_COMPONENT if key != "unit_weight"},
+                                     unit_weight=coerce_value(c.get("unit_weight", 0.0), float,
+                                                              f"component {k}, unit_weight")))
+    return tuple(out)
+
+
+_LINER_COMPONENT = ("E", "nu", "thickness", "area", "inertia", "tension", "compression",
+                    "unit_weight")
+
+
+@OPERATIONS.operation("liner_property_set", toolset="model", mutates=True)
+def liner_property_set(ws, project_id: Optional[str] = None, property: Optional[str] = None,
+                       name: Optional[str] = None, color: Optional[str] = None,
+                       formulation: Optional[str] = None, layers: Optional[int] = None,
+                       components: Optional[list] = None) -> dict:
+    """Create a liner property (without ``property``) or change one (spec
+    013): name, colour, the formulation of its beams (euler_bernoulli, the
+    default, or timoshenko), the layers of its plastic components (100 by
+    default), and its components: a list of objects with E and nu (kPa), a
+    thickness (m) or an area (m2/m) and an inertia (m4/m), tension and
+    compression (kPa, both or neither: elastic) and unit_weight (kN/m3). In
+    plane strain the modulus of a component is E / (1 - nu^2), per metre."""
+    given: dict = {}
+    if name is not None:
+        given["name"] = coerce_value(name, str, "name")
+    if color is not None:
+        given["color"] = coerce_value(color, str, "color")
+    if formulation is not None:
+        if formulation not in md.FORMULATIONS:
+            raise unknown("formulation", formulation, list(md.FORMULATIONS))
+        given["formulation"] = formulation
+    if layers is not None:
+        given["layers"] = coerce_value(layers, int, "layers")
+    if components is not None:
+        given["components"] = _components(components)
+    out: dict = {}
+
+    def change(m):
+        if property is None:
+            out["property"] = ed.next_liner_property_id(m)
+            return ed.add_liner_property(m, out["property"], **given)
+        out["property"] = property
+        return ed.set_liner_property(m, property, **given)
+
+    handle, _m = edit(ws, project_id, say("fem.step.liner_property_set"), change)
+    return {"project_id": handle.id, "property": out["property"]}
+
+
+@OPERATIONS.operation("liner_property_delete", toolset="model", mutates=True)
+def liner_property_delete(ws, property: str, project_id: Optional[str] = None) -> dict:
+    """Delete a liner property no liner has."""
+    handle, _m = edit(ws, project_id, say("fem.step.liner_property_delete"),
+                      lambda m: ed.delete_liner_property(m, property))
+    return {"project_id": handle.id, "deleted": property}
+
+
+def _hinges(value) -> tuple:
+    """The hinges, a list of points (none, one or more)."""
+    if value is None:
+        return ()
+    if not isinstance(value, (list, tuple)):
+        raise InvalidArgument(say("fem.argument.hinges"))
+    return tuple(point(h, f"hinges, {k}") for k, h in enumerate(value))
+
+
+@OPERATIONS.operation("liner_add", toolset="model", mutates=True)
+def liner_add(ws, property: str, boundary: str, project_id: Optional[str] = None,
+              start: Optional[list] = None, end: Optional[list] = None, name: str = "",
+              install: Optional[str] = None, remove: Optional[str] = None,
+              hinges: Optional[list] = None, fixed_start: bool = False,
+              fixed_end: bool = False) -> dict:
+    """Put a liner of ``property`` on a stretch of a boundary (or all of it):
+    its beams share the nodes of the mesh there (spec 013, D3), from its
+    start to its end (the direction of its signs, D2: M positive pulls the
+    face on its right). Installed from stage ``install`` (the first by
+    default) and, with ``remove``, taken out from that stage on (D9);
+    ``hinges``, vertices inside the stretch where the moment is nought (D7);
+    ``fixed_start`` and ``fixed_end``: the rotation of each end held."""
+    span = _span(boundary, start, end)
+    hs = _hinges(hinges)
+    out: dict = {}
+
+    def change(m):
+        out["liner"] = len(m.liners)
+        m = ed.add_liner(m, property, span, coerce_value(name, str, "name"), hs,
+                         coerce_value(fixed_start, bool, "fixed_start"),
+                         coerce_value(fixed_end, bool, "fixed_end"))
+        if install is not None or remove is not None:
+            m = stages.set_liner_stages(m, out["liner"], _stage_id(m, install) or m.stages[0].id,
+                                        _stage_id(m, remove))
+        return m
+
+    handle, _m = edit(ws, project_id, say("fem.step.liner_add"), change)
+    return {"project_id": handle.id, "liner": out["liner"]}
+
+
+@OPERATIONS.operation("liner_edit", toolset="model", mutates=True)
+def liner_edit(ws, liner: int, project_id: Optional[str] = None,
+               property: Optional[str] = None, name: Optional[str] = None,
+               install: Optional[str] = None, remove: Any = "unchanged",
+               hinges: Optional[list] = None, fixed_start: Optional[bool] = None,
+               fixed_end: Optional[bool] = None, boundary: Optional[str] = None,
+               start: Optional[list] = None, end: Optional[list] = None) -> dict:
+    """Change a liner, by its index (project_summary counts them): its
+    property, name, the stage it is installed in and the one it is taken
+    out in (null: never), without deleting it (spec 013, D9); its hinges and
+    whether the rotation of each end is held; with ``boundary`` (and
+    ``start``, ``end``), its stretch."""
+    k = coerce_value(liner, int, "liner")
+    changes: dict = {}
+    if boundary is not None:
+        changes["span"] = _span(boundary, start, end)
+    if property is not None:
+        changes["property"] = coerce_value(property, str, "property")
+    if name is not None:
+        changes["name"] = coerce_value(name, str, "name")
+    if hinges is not None:
+        changes["hinges"] = _hinges(hinges)
+    for key, value in (("fixed_start", fixed_start), ("fixed_end", fixed_end)):
+        if value is not None:
+            changes[key] = coerce_value(value, bool, key)
+
+    def change(m):
+        if changes:
+            m = ed.set_liner(m, k, **changes)
+        if install is not None or remove != "unchanged":
+            first, last = stages.liner_stages(m, ed._index(m.liners, k, "liner"))
+            m = stages.set_liner_stages(m, k, _stage_id(m, install) or first,
+                                        last if remove == "unchanged" else _stage_id(m, remove))
+        return m
+
+    handle, _m = edit(ws, project_id, say("fem.step.liner_edit"), change)
+    return {"project_id": handle.id, "liner": k}
+
+
+@OPERATIONS.operation("liner_delete", toolset="model", mutates=True)
+def liner_delete(ws, liner: int, project_id: Optional[str] = None) -> dict:
+    """Delete a liner, by its index."""
+    k = coerce_value(liner, int, "liner")
+    handle, _m = edit(ws, project_id, say("fem.step.liner_delete"),
+                      lambda m: ed.delete_liner(m, k))
+    return {"project_id": handle.id, "deleted": k}

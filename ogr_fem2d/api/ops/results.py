@@ -39,7 +39,7 @@ from ogr_core.api.coerce import coerce_value, point, points
 
 from ...report import info
 from ...results import calculate as calc
-from ...results import drawing, queries, table
+from ...results import drawing, liners, queries, table
 from ...results import quantities as qt
 from ..messages import say
 from ..registry import OPERATIONS
@@ -412,3 +412,28 @@ def results_yielded(ws, project_id: Optional[str] = None, stage: Optional[str] =
     return {"state": opened.status, "stage": view.info["id"],
             "points": m.points[on].tolist(), "modes": modes[on].astype(int).tolist(),
             "counts": counts, "total": int(len(modes))}
+
+
+@OPERATIONS.operation("liner_forces", toolset="results")
+def liner_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
+                 liner: Optional[int] = None, allow_invalid: bool = False) -> dict:
+    """The forces of the liners in a stage (spec 013, D13), one row per beam
+    along each liner from its start: its ends and their distance along it
+    (m), N (kN/m, COMPRESSION POSITIVE), V (kN/m) and M (kN m/m) at each end,
+    M positive pulling the face on the right of the liner's direction and V
+    = dM/ds; whether a point of the beam yielded; and the N and M of every
+    component of its section at its points. ``liner``: one liner only (its
+    index). Per liner, the largest |N|, |V| and |M| and the beams that
+    yielded."""
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    view = _view(r, views, stage)
+    table = liners.rows(r, view.stage)
+    if liner is not None:
+        k = coerce_value(liner, int, "liner")
+        table = [row for row in table if row.liner == k]
+    return {"state": opened.status, "stage": view.info["id"],
+            "units": {"N": "kN/m", "V": "kN/m", "M": "kN m/m", "s": "m"},
+            "convention": "N compression positive; M positive pulls the face on the right of "
+                          "the liner's direction; V = dM/ds (spec 013, D2)",
+            "rows": [liners.as_dict(row) for row in table],
+            "extremes": {str(k): v for k, v in liners.extremes(table).items()}}

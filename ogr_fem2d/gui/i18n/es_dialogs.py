@@ -357,6 +357,11 @@ ES = {
         "creciendo (o bajando) de uno al siguiente: Agua.",
     "The water of a material or of the model is not well given: Groundwater.":
         "El agua de un material o del modelo está mal dada: Agua.",
+    "A liner property is not well given: Support > Liner Properties.":
+        "Una propiedad de revestimiento no está bien dada: Soporte > Propiedades de "
+        "revestimiento.",
+    "A liner is not well given: Support > Liners.":
+        "Un revestimiento no está bien dado: Soporte > Revestimientos.",
     "The grid of pressures is not well given: Groundwater.":
         "La rejilla de presiones está mal dada: Agua.",
     "The mesh is not well formed: Mesh > Discretize and Mesh.":
@@ -895,4 +900,69 @@ ES = {
     "Excavation force held": "Fuerza de excavación retenida",
     "by %d elements out: part of their force is still on the boundary (spec 012, D1)":
         "por %d elementos fuera: parte de su fuerza sigue en el contorno (spec 012, D1)",
+    # the liners (spec 013)
+    "A liner goes on a segment, not on a vertex.":
+        "Un revestimiento va sobre un segmento, no sobre un vértice.",
+    "A liner runs along its stretch from its start to its end: a positive moment pulls the face "
+    "on its right. Its stages are changed here without deleting it; taken out, its force comes "
+    "back as load.":
+        "Un revestimiento va a lo largo de su tramo, de su principio a su final: un momento "
+        "positivo tracciona la cara de su derecha. Sus fases se cambian aquí sin borrarlo; "
+        "retirado, su fuerza vuelve como carga.",
+    "Add Component": "Añadir componente",
+    "Remove Component": "Quitar componente",
+    "Applied.": "Aplicado.",
+    "Beam": "Viga",
+    "Define a liner property first: Support > Liner Properties.":
+        "Primero, una propiedad de revestimiento: Soporte > Propiedades de revestimiento.",
+    "Distance along the liner (%s)": "Distancia a lo largo del revestimiento (%s)",
+    "Start held": "Principio empotrado",
+    "End held": "Final empotrado",
+    "Euler-Bernoulli by default; the program of reference takes Timoshenko. The result says "
+    "which (rule 12).":
+        "Euler-Bernoulli por defecto; el programa de referencia toma Timoshenko. El resultado "
+        "dice cuál (regla 12).",
+    "From (%s)": "Desde (%s)",
+    "To (%s)": "Hasta (%s)",
+    "Installed in": "Instalado en",
+    "Taken out in": "Retirado en",
+    "never": "nunca",
+    "Layers": "Capas",
+    "Layers of the plastic components: their elastic EI is 1 - 1/n² of that of the section.":
+        "Capas de los componentes plásticos: su EI elástico es 1 - 1/n² del de la sección.",
+    "Liner %d": "Revestimiento %d",
+    "Liner Forces": "Esfuerzos de los revestimientos",
+    "Liner Properties": "Propiedades de revestimiento",
+    "Liner property:": "Propiedad de revestimiento:",
+    "N start (%s)": "N al principio (%s)",
+    "V start (%s)": "V al principio (%s)",
+    "M start (%s)": "M al principio (%s)",
+    "N end (%s)": "N al final (%s)",
+    "V end (%s)": "V al final (%s)",
+    "M end (%s)": "M al final (%s)",
+    "No liner is installed in this stage.": "En esta fase no hay ningún revestimiento instalado.",
+    "Not a number: %s": "No es un número: %s",
+    "Per metre of tunnel, in plane strain (modulus E/(1 - ν²)). A component is given by its "
+    "thickness, or by its area and inertia; with a tensile and a compressive strength it yields "
+    "by layers (only with a thickness).":
+        "Por metro de túnel, en deformación plana (módulo E/(1 - ν²)). Un componente se da por "
+        "su espesor, o por su área y su inercia; con resistencia a tracción y a compresión "
+        "plastifica por capas (solo con espesor).",
+    "Property": "Propiedad",
+    "Stage %s. N compression positive; a positive moment pulls the face on the right of the "
+    "liner's direction (from the start of its stretch to its end); V = dM/ds. Per metre out of "
+    "plane.":
+        "Fase %s. N con compresión positiva; un momento positivo tracciona la cara de la derecha "
+        "según el sentido del revestimiento (del principio de su tramo a su final); V = dM/ds. "
+        "Por metro fuera del plano.",
+    "Yielded": "Plastificado",
+    "Thickness": "Espesor",
+    "Area (per metre)": "Área (por metro)",
+    "Inertia (per metre)": "Inercia (por metro)",
+    "Tensile strength": "Resistencia a tracción",
+    "Compressive strength": "Resistencia a compresión",
+    "Axial force N (compression positive)": "Axil N (compresión positiva)",
+    "Shear force V": "Cortante V",
+    "Bending moment M": "Momento flector M",
+    "State of the results: %s": "Estado de los resultados: %s",
 }

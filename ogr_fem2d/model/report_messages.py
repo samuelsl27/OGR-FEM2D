@@ -359,6 +359,31 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.stage_materials.why",
           "on a change, the stresses stay, the state variables go back to nought and the "
           "points are returned to the new surface (spec 012, D3)"),
+    # the liners (spec 013)
+    _spec("fem.deciding.liner_formulation", "liner property {property}: the beam"),
+    _spec("fem.deciding.liner_formulation.why",
+          "Euler-Bernoulli by default; the program of reference takes Timoshenko by default "
+          "(spec 013, D1)"),
+    _spec("fem.deciding.liner_layers", "liner property {property}: layers of its plastic "
+                                       "components"),
+    _spec("fem.deciding.liner_layers.why",
+          "the elastic EI of n layers is 1 - 1/n^2 of that of the section (spec 013, D6)"),
+    _spec("fem.deciding.liner_modulus", "liner property {property}: modulus of its components"),
+    _spec("fem.deciding.liner_modulus.value", "E / (1 - nu^2), per metre"),
+    _spec("fem.deciding.liner_modulus.why", "the support in plane strain (Schwartz and Einstein "
+                                            "1980; spec 013, D5)"),
+    _spec("fem.report.title.liners", "Liners"),
+    _spec("fem.report.liner_property", "Liner property {property}"),
+    _spec("fem.report.liner_property.value", "{formulation}, {layers} layers: {components}"),
+    _spec("fem.report.liner_component", "E {E}, nu {nu}, {size}, strengths {strengths}, "
+                                        "unit weight {gamma}"),
+    _spec("fem.report.liner", "Liner {liner}"),
+    _spec("fem.report.liner.value", "{property} on {boundary}, installed in {stages}; hinges "
+                                    "{hinges}; ends held {ends}"),
+    _spec("fem.report.liner_forces", "{stage}: liner {liner}"),
+    _spec("fem.report.liner_forces.value",
+          "max |N| {N}, max |V| {V}, max |M| {M}; {yielded} of {beams} beams yielded "
+          "(N compression positive)"),
     _spec("fem.deciding.released", "region at {point}: excavation force released by stage"),
     _spec("fem.deciding.released.why",
           "the rest is held on its boundary: the wall pressure brought down from the initial "

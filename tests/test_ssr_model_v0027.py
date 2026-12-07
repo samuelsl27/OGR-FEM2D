@@ -92,7 +92,7 @@ class TestTheFile:
         m = _rich()
         text = ogr_file.dumps(m)
         d = json.loads(text)
-        assert d["format_version"] == 7 == ogr_file.FORMAT_VERSION      # 7 since spec 012
+        assert d["format_version"] == 8 == ogr_file.FORMAT_VERSION      # 7 since spec 012
         assert d["ssr"] == CHANGES and d["solver"]["cpu_percent"] == 25
         assert [x["ssr"] for x in d["materials"]] == [False]
         assert [(a["id"], a["kind"]) for a in d["ssr_areas"]] == [("a", "exclusion"),
@@ -109,7 +109,7 @@ class TestTheFile:
         assert old == replace(m, ssr=md.SsrSettings(), ssr_areas=(),
                               materials=tuple(replace(x, ssr=True) for x in m.materials),
                               solver=replace(m.solver, cpu_percent=50))
-        assert json.loads(ogr_file.dumps(old))["format_version"] == 7
+        assert json.loads(ogr_file.dumps(old))["format_version"] == 8
 
     def test_a_version_3_with_a_key_of_the_4(self):
         d = _format.as_version_3(json.loads(ogr_file.dumps(_rich())))

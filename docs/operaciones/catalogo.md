@@ -480,6 +480,91 @@ effective stress (spec 010, D6).
 | `surface` | `float o None` | `None` |
 | `strata` | `list o None` | `None` |
 
+### `liner_add` (edita)
+
+Put a liner of ``property`` on a stretch of a boundary (or all of it):
+its beams share the nodes of the mesh there (spec 013, D3), from its
+start to its end (the direction of its signs, D2: M positive pulls the
+face on its right). Installed from stage ``install`` (the first by
+default) and, with ``remove``, taken out from that stage on (D9);
+``hinges``, vertices inside the stretch where the moment is nought (D7);
+``fixed_start`` and ``fixed_end``: the rotation of each end held.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `property` | `str` | obligatorio |
+| `boundary` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `start` | `list o None` | `None` |
+| `end` | `list o None` | `None` |
+| `name` | `str` | `''` |
+| `install` | `str o None` | `None` |
+| `remove` | `str o None` | `None` |
+| `hinges` | `list o None` | `None` |
+| `fixed_start` | `bool` | `False` |
+| `fixed_end` | `bool` | `False` |
+
+### `liner_delete` (edita)
+
+Delete a liner, by its index.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `liner` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `liner_edit` (edita)
+
+Change a liner, by its index (project_summary counts them): its
+property, name, the stage it is installed in and the one it is taken
+out in (null: never), without deleting it (spec 013, D9); its hinges and
+whether the rotation of each end is held; with ``boundary`` (and
+``start``, ``end``), its stretch.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `liner` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `property` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
+| `install` | `str o None` | `None` |
+| `remove` | `any` | `'unchanged'` |
+| `hinges` | `list o None` | `None` |
+| `fixed_start` | `bool o None` | `None` |
+| `fixed_end` | `bool o None` | `None` |
+| `boundary` | `str o None` | `None` |
+| `start` | `list o None` | `None` |
+| `end` | `list o None` | `None` |
+
+### `liner_property_delete` (edita)
+
+Delete a liner property no liner has.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `property` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `liner_property_set` (edita)
+
+Create a liner property (without ``property``) or change one (spec
+013): name, colour, the formulation of its beams (euler_bernoulli, the
+default, or timoshenko), the layers of its plastic components (100 by
+default), and its components: a list of objects with E and nu (kPa), a
+thickness (m) or an area (m2/m) and an inertia (m4/m), tension and
+compression (kPa, both or neither: elastic) and unit_weight (kN/m3). In
+plane strain the modulus of a component is E / (1 - nu^2), per metre.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `property` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
+| `color` | `str o None` | `None` |
+| `formulation` | `str o None` | `None` |
+| `layers` | `int o None` | `None` |
+| `components` | `list o None` | `None` |
+
 ### `material_assign` (edita)
 
 The region that holds (x, y) takes ``material``: in every stage
@@ -632,6 +717,24 @@ conditions that start and stop acting, and the factors that change.
 | `project_id` | `str o None` | `None` |
 
 ## results
+
+### `liner_forces`
+
+The forces of the liners in a stage (spec 013, D13), one row per beam
+along each liner from its start: its ends and their distance along it
+(m), N (kN/m, COMPRESSION POSITIVE), V (kN/m) and M (kN m/m) at each end,
+M positive pulling the face on the right of the liner's direction and V
+= dM/ds; whether a point of the beam yielded; and the N and M of every
+component of its section at its points. ``liner``: one liner only (its
+index). Per liner, the largest |N|, |V| and |M| and the beams that
+yielded.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `liner` | `int o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
 
 ### `results_field`
 

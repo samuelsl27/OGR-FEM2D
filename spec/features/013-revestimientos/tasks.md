@@ -71,15 +71,27 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.46: el modelo, el archivo, las operaciones y los resultados
 
-- [ ] T6. **El modelo** (D14): `LinerComponent`, `LinerProperty`, `Liner`; sus reglas; las ediciones;
+- [x] T6. **El modelo** (D14): `LinerComponent`, `LinerProperty`, `Liner`; sus reglas; las ediciones;
   las fases al insertar y borrar.
-- [ ] T7. **El archivo** versión 8, que lee la 7; la huella; `docs/modelo/formato.md`.
-- [ ] T8. **La traducción**: tramo → vigas en orden, giros, rótulas, extremos, fases, secciones;
+- [x] T7. **El archivo** versión 8, que lee la 7; la huella; `docs/modelo/formato.md`.
+- [x] T8. **La traducción**: tramo → vigas en orden, giros, rótulas, extremos, fases, secciones;
   `deciding_values` (formulación y capas, regla 12); los errores con el nombre del revestimiento.
-- [ ] T9. **Las operaciones**: `liner_property_set`, `liner_property_delete`, `liner_add`,
+- [x] T9. **Las operaciones**: `liner_property_set`, `liner_property_delete`, `liner_add`,
   `liner_edit`, `liner_delete`; el catálogo.
-- [ ] T10. **Los resultados**: los esfuerzos por fase en el `.h5`; `liner_forces`; el informe.
+- [x] T10. **Los resultados**: los esfuerzos por fase en el `.h5`; `liner_forces`; el informe.
   Cierre de la parte B (changelog, 0.0.46).
+
+  *Hecho (2026-12-07, v0.0.46)*, T6 a T10 en un commit: `tests/test_liners_model_v0046.py` (14
+  tests). Las fases de un revestimiento son una bandera por fase en una sola tanda (como las
+  condiciones), así que insertar y borrar fases las conserva sin nada propio. Mutaciones, 21 de 22
+  detectadas: la rótula en cualquier vértice; dos tandas; los revestimientos en axisimetría; el
+  componente plástico sin espesor; las tablas de fase sin los revestimientos; un contorno sin sus
+  revestimientos; la rótula que no se mueve con su vértice; el archivo sin revestimientos; la huella
+  sin ellos o con sus nombres; el tramo sin orientar; Timoshenko por parejas; la rótula compartida;
+  los extremos sin empotrar; siempre instalado; N sin convertir; el `.h5` sin las vigas; la
+  distancia sin longitudes; lo que decide sin los revestimientos; el informe sin su sección; el
+  problema de una viga sin su revestimiento. **Equivalente** (no se puede escribir): la retirada en
+  la misma fase que la instalación, que sin la comprobación propia rechaza igual la regla de la tanda.
 
 ## Parte C — v0.0.47: la interfaz
 

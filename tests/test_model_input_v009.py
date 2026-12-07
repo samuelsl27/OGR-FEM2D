@@ -78,6 +78,10 @@ CASES = {
                       "water surface 'w'"),
     "water": (replace(T, water=md.WaterSettings(gamma_w=0.0)), "water, gamma_w"),
     "grid": (replace(T, water=md.WaterSettings(grid=md.WaterGrid())), "water grid"),
+    # the liners (spec 013, T6)
+    "liner_property": (replace(T, liner_properties=(md.LinerProperty(
+        "l1", components=(md.LinerComponent(3.0e7, 0.2, -0.3),)),)), "liner property 'l1'"),
+    "liner": (replace(T, liners=(md.Liner("nothing", md.Span("hole"), (True,)),)), "liner 0"),
 }
 
 

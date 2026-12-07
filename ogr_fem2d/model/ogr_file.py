@@ -54,6 +54,13 @@ material of each stage, keyed by the stage ids, or null when it is the same
 in all) and ``released`` (the fraction of its excavation force released by
 the end of each stage, or null when it is all released); a file of an
 earlier version is read with null in both, and is written back as version 7.
+8 (spec 013, D14) adds ``liner_properties`` (the table of the liners'
+properties: id, name, colour, formulation, layers and the components of the
+section, each with E, nu, thickness or area and inertia, the strengths and
+the unit weight) and ``liners`` (property, span, the stages it is installed
+in keyed by the stage ids, hinges and whether each end has its rotation
+held); a file of an earlier version is read without liners, and is written
+back as version 8.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -77,7 +84,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 7
+FORMAT_VERSION = 8
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -164,6 +171,15 @@ def to_dict(m: md.Model) -> dict:
                             "vertices": [_pt(v) for v in s.vertices]}
                            for s in m.water_surfaces],
         "water": water_dict(m.water),
+        "liner_properties": [{"id": x.id, "name": x.name, "color": x.color,
+                              "formulation": x.formulation, "layers": x.layers,
+                              "components": [{k: getattr(c, k) for k in LINER_COMPONENT_KEYS}
+                                             for c in x.components]}
+                             for x in m.liner_properties],
+        "liners": [{"property": ln.property, "name": ln.name, "span": _span(ln.span),
+                    "installed": _stage_map(m, ln.installed),
+                    "hinges": [_pt(h) for h in ln.hinges], "fixed_start": ln.fixed_start,
+                    "fixed_end": ln.fixed_end} for ln in m.liners],
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -183,6 +199,11 @@ def to_dict(m: md.Model) -> dict:
     }
     return out
 
+
+#: the numbers of a component of a liner's section (spec 013), as the file
+#: names them
+LINER_COMPONENT_KEYS = ("E", "nu", "thickness", "area", "inertia", "tension", "compression",
+                        "unit_weight")
 
 #: the four numbers of the automatic size, as the file names them
 AUTOMATIC = ("desired_iterations", "first", "largest", "smallest")
@@ -358,9 +379,11 @@ class _Reader:
 _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis", "boundaries",
         "materials", "stages", "assignments", "field_stress", "default_restraint",
         "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
-        "mesh_settings", "mesh")
+        "liner_properties", "liners", "mesh_settings", "mesh")
+#: the keys of versions 5 to 7, which had no liners
+_TOP_7 = tuple(k for k in _TOP if k not in ("liner_properties", "liners"))
 #: the keys of version 4, which had no water
-_TOP_4 = tuple(k for k in _TOP if k not in ("water_surfaces", "water"))
+_TOP_4 = tuple(k for k in _TOP_7 if k not in ("water_surfaces", "water"))
 #: the keys of versions 2 and 3, which had no strength reduction
 _TOP_3 = tuple(k for k in _TOP_4 if k not in ("ssr", "ssr_areas"))
 #: the keys of version 1, which had no ``solver`` either
@@ -387,7 +410,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 5 else _TOP_4 if version >= 4
+    top = r.obj(data, "file", _TOP if version >= 8 else _TOP_7 if version >= 5
+                else _TOP_4 if version >= 4
                 else _TOP_3 if version >= 2 else _TOP_1)
     if top is None:
         raise FileFormatError(r.problems)
@@ -430,7 +454,58 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
         ssr_areas=tuple(_ssr_areas(r, d["ssr_areas"])) if "ssr_areas" in d else (),
         water_surfaces=(tuple(_water_surfaces(r, d["water_surfaces"]))
                         if "water_surfaces" in d else ()),
-        water=_water(r, d["water"]) if "water" in d else md.WaterSettings())
+        water=_water(r, d["water"]) if "water" in d else md.WaterSettings(),
+        liner_properties=(tuple(_liner_properties(r, d["liner_properties"]))
+                          if "liner_properties" in d else ()),
+        liners=tuple(_liners(r, d["liners"], ids)) if "liners" in d else ())
+
+
+def _liner_properties(r, value):
+    out = []
+    for k, x in enumerate(r.lst(value, "liner_properties")):
+        w = f"liner_properties, {k}"
+        o = r.obj(x, w, ("id", "name", "color", "formulation", "layers", "components"))
+        if o is None:
+            continue
+        ok = (r.typed(o["id"], f"{w}, id", str) & r.typed(o["name"], f"{w}, name", str)
+              & r.typed(o["color"], f"{w}, color", str)
+              & r.typed(o["formulation"], f"{w}, formulation", str)
+              & r.typed(o["layers"], f"{w}, layers", int))
+        comps = []
+        for i, c in enumerate(r.lst(o["components"], f"{w}, components")):
+            cw = f"{w}, component {i}"
+            co = r.obj(c, cw, LINER_COMPONENT_KEYS)
+            if co is None:
+                ok = False
+                continue
+            for key in LINER_COMPONENT_KEYS:
+                ok &= r.typed(co[key], f"{cw}, {key}", _NUM, nullable=key != "unit_weight")
+            comps.append(md.LinerComponent(**co))
+        if ok:
+            out.append(md.LinerProperty(o["id"], o["name"], o["color"], o["formulation"],
+                                        tuple(comps), o["layers"]))
+    return out
+
+
+def _liners(r, value, stages):
+    out = []
+    keys = ("property", "name", "span", "installed", "hinges", "fixed_start", "fixed_end")
+    for k, x in enumerate(r.lst(value, "liners")):
+        w = f"liners, {k}"
+        o = r.obj(x, w, keys)
+        if o is None:
+            continue
+        ok = (r.typed(o["property"], f"{w}, property", str) & r.typed(o["name"], f"{w}, name", str)
+              & r.typed(o["fixed_start"], f"{w}, fixed_start", bool)
+              & r.typed(o["fixed_end"], f"{w}, fixed_end", bool))
+        installed = r.stage_map(o["installed"], f"{w}, installed", stages, bool)
+        hinges = tuple(r.point(h, f"{w}, hinge {i}")
+                       for i, h in enumerate(r.lst(o["hinges"], f"{w}, hinges")))
+        span = _span_of(r, o["span"], f"{w}, span")
+        if ok and installed is not None and span is not None and all(h is not None for h in hinges):
+            out.append(md.Liner(o["property"], span, installed, hinges, o["fixed_start"],
+                                o["fixed_end"], o["name"]))
+    return out
 
 
 def _water_surfaces(r, value):
