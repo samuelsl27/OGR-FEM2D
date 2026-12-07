@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 from ogr_fem2d.engine import model as em
-from ogr_fem2d.engine.mesh_structured import rectangle
+from ogr_fem2d.engine.mesh_structured import graded, rectangle
 from ogr_fem2d.engine.reference.bolt import BoltSection
 from ogr_fem2d.engine.reference.elastic import Elastic
 from ogr_fem2d.model import bolts as mb
@@ -46,17 +46,20 @@ def section12(**changes) -> BoltSection:
     return BoltSection(**values)
 
 
-def grid(nx: int, ny: int, shift: float = 0.013, width=0.4, height=0.6):
+def grid(nx: int, ny: int, shift: float = 0.013, width=0.4, height=0.6, growth: float = 1.0):
+    """The grid lines of the block: x uniform, shifted off 0; y from the top
+    down, each row ``growth`` times the one above (1: uniform)."""
     xs = [-0.5 * width + width * i / nx for i in range(nx + 1)]
     xs = [xs[0]] + [x + shift for x in xs[1:-1]] + [xs[-1]]
-    ys = [height * j / ny for j in range(ny + 1)]
+    ys = sorted(graded(height, 0.0, ny, growth))
+    ys[0], ys[-1] = 0.0, height
     return xs, ys
 
 
 def pull_out(pulls, section=None, nx=8, ny=24, nodes_per_element=6, rigid=True,
-             rock=(7500.0, 0.25), shift=0.013, steps=10, plate=False):
+             rock=(7500.0, 0.25), shift=0.013, steps=10, plate=False, growth=1.0):
     """(mesh, EngineModel): one stage per pull (MN, totals, out of the rock)."""
-    mesh = rectangle(*grid(nx, ny, shift), nodes_per_element, "alternate")
+    mesh = rectangle(*grid(nx, ny, shift, growth=growth), nodes_per_element, "alternate")
     section = section or section12()
     bolt, _n = mb.engine_bolt(mesh.nodes, mesh.elements, (0.0, 0.6), (0.0, 0.1), mb.INTERFACE,
                               0, 0, plate=plate)
@@ -93,3 +96,42 @@ def homogeneous(kind, section, nodes_per_element=6, head=(0.0, 0.13), tail=(1.0,
     return mesh, em.EngineModel("plane_strain", tuple(mesh.nodes), tuple(mesh.elements),
                                 (em.Material(Elastic(*rock)),), (0,) * n, stages,
                                 bolt_sections=(section,), bolts=(bolt,))
+
+
+def tunnel(kind, n_radial=24, n_theta=36, growth=1.12, b=50.0, nodes_per_element=6):
+    """(mesh, EngineModel) of VER-STR-21 (case 029): the quarter annulus
+    1 <= r <= b, rollers on the axes and the outer boundary fixed, the field
+    10 MPa hydrostatic (compression) in the ring and nothing in the hole (its
+    force is the stage's load, Zienkiewicz and Taylor 2000, Eq. 2.13b), E =
+    250 MPa, nu = 0.3; 18 radial bolts of ``kind`` from r = 1 to 2 at 2.5 + 5 k
+    degrees (72 round the tunnel), 25 mm, Eb = 116667 MPa, 1 m apart along
+    the tunnel, elastic."""
+    import math
+    from ogr_fem2d.engine.mesh_radial import quarter_annulus
+    mesh = quarter_annulus(1.0, b, n_radial, n_theta, growth, nodes_per_element)
+    restraints = {}
+    for k in mesh.x_axis:
+        restraints.setdefault(k, [False, False])[1] = True
+    for k in mesh.y_axis:
+        restraints.setdefault(k, [False, False])[0] = True
+    for k in mesh.outer:
+        restraints[k] = [True, True]
+    rs = tuple(em.Restraint(k, *f) for k, f in sorted(restraints.items()))
+    ab = math.pi * 0.025 ** 2 / 4.0
+    section = BoltSection(116667.0 * ab)
+    locator = mb.Locator(mesh.nodes, mesh.elements)
+    bolts, first = [], 0
+    for k in range(18):
+        t = math.radians(2.5 + 5.0 * k)
+        c, s = math.cos(t), math.sin(t)
+        bolt, used = mb.engine_bolt(mesh.nodes, mesh.elements, (c, s), (2.0 * c, 2.0 * s), kind,
+                                    0, first, locator=locator)
+        bolts.append(bolt)
+        first += used
+    n = len(mesh.elements)
+    per = 3 if nodes_per_element == 6 else 1
+    stage = em.Stage((True,) * n, rs, steps=1, tolerance=1e-9, max_iterations=5)
+    return mesh, em.EngineModel(em.PLANE_STRAIN, tuple(mesh.nodes), tuple(mesh.elements),
+                                (em.Material(Elastic(250.0, 0.3)),), (0,) * n, (stage,),
+                                ((-10.0, -10.0, -10.0, 0.0),) * (per * n),
+                                bolt_sections=(section,), bolts=tuple(bolts))

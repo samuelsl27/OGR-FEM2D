@@ -19,7 +19,7 @@
   "modelo": {
     "geometria": {
       "a": 1.0,
-      "b": "contorno fijo lejano, por su estudio",
+      "b": 50.0,
       "cuarto": true,
       "bulones": "18 en el cuarto, a 2.5 + 5 k grados, de r = 1 a r = 2"
     },
@@ -40,7 +40,18 @@
       "capacidad": null
     },
     "fase": "una: el hueco fuera y los bulones dentro",
-    "malla": null
+    "malla": {
+      "n_radial": 24,
+      "n_theta": 36,
+      "crecimiento": 1.12,
+      "nudos_por_elemento": 6,
+      "fina": {
+        "n_radial": 48,
+        "n_theta": 72,
+        "crecimiento": 1.06
+      },
+      "como": "quarter_annulus de 1 a 50 m; los bulones a 2.5 + 5 k grados van por lados radiales de la malla; nada en el hueco: su fuerza es la carga de la fase (Z&T ec. 2.13b)"
+    }
   },
   "valores_intermedios": {
     "alpha": 0.005625,
@@ -209,5 +220,49 @@
       ]
     }
   ],
-  "notas": "Escrito antes de medir (spec 014, T0b). u_r hacia el centro positivo, tensiones en compresión positivas, T en MN por bulón (tracción positiva). En r = 2 el perfil da el lado de fuera (sigma_r salta allí con la fuerza de las colas). Erratas del manual corregidas: rho_b = rb / a por a / rb; (1 + rho_b + beta) por (1 + rho_b + beta rho_b) en el numerador de sigma_r^b de los anclados; el signo de C1 de los anclados."
+  "notas": "Escrito antes de medir (spec 014, T0b). u_r hacia el centro positivo, tensiones en compresión positivas, T en MN por bulón (tracción positiva). En r = 2 el perfil da el lado de fuera (sigma_r salta allí con la fuerza de las colas). Erratas del manual corregidas: rho_b = rb / a por a / rb; (1 + rho_b + beta) por (1 + rho_b + beta rho_b) en el numerador de sigma_r^b de los anclados; el signo de C1 de los anclados.",
+  "medido": {
+    "anclados": {
+      "T_cabeza": {
+        "24x36": 0.568,
+        "48x72": 0.5458
+      },
+      "T_frente_al_repartido": {
+        "24x36": -0.014,
+        "48x72": -0.053
+      },
+      "u_r_a_media": {
+        "24x36": 0.03497,
+        "48x72": 0.03566
+      },
+      "u_r_a_frente_al_repartido": {
+        "24x36": 0.004,
+        "48x72": 0.024
+      }
+    },
+    "adheridos": {
+      "T_cabeza": {
+        "24x36": 0.6658,
+        "48x72": 0.6412,
+        "96x144": 0.5084
+      },
+      "T_en_s_0.5": {
+        "24x36": 0.5368,
+        "48x72": 0.5351,
+        "96x144": 0.5363,
+        "repartido": 0.5263
+      },
+      "T_en_s_0.75": {
+        "24x36": 0.4646,
+        "48x72": 0.4346,
+        "96x144": 0.4283,
+        "repartido": 0.4265
+      },
+      "u_r_a_frente_al_repartido": {
+        "24x36": 0.019,
+        "48x72": 0.037
+      }
+    },
+    "hallazgo": "Anclados: la diferencia tiene el signo y la causa estimados (T menor, la pared se mueve más, y crece al refinar: -1.4 % y -5.3 %), pero es menor que la banda escrita antes de medir (-10 % a -30 %; ur(a), +0.4 % y +2.4 % frente a +3 % a +15 %). Adheridos: dentro del bulón, la solución discreta tiende a la repartida al refinar (T a media longitud, +1.9 % a +2.0 %; a tres cuartos, +9 %, +1.9 %, +0.4 %); en sus extremos, donde la repartida pone un salto (la placa y el anclaje), cae con la malla (la cabeza, -22 %, -25 %, -41 %): fuerzas puntuales en 2D. Dicho a la propietaria (regla 6), sin cambiar la banda (spec 014, T15)"
+  }
 }

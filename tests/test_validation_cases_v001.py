@@ -64,12 +64,9 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: 010, T0b) were written before measuring too, and have their meshes since
 #: their studies of v0.0.34 (tests/test_cases_022_023_v0034.py). The two of
 #: the liners (spec 013, T0b) have theirs since v0.0.48, with the owner's
-#: decisions of 2026-12-07 (tests/test_case_025_v0048.py and _026_).
-PENDING: dict[str, str] = {
-    "027-arranque-bulon-friccion": "written before measuring (spec 014, T0b); its mesh by its study, T14",
-    "028-bulon-adherido-farmer": "written before measuring (spec 014, T0b); its mesh by its study, T14",
-    "029-tunel-bulonado-carranza-torres": "written before measuring (spec 014, T0b); a comparison, its meshes in T15",
-}
+#: decisions of 2026-12-07 (tests/test_case_025_v0048.py and _026_); the three of the
+#: bolts (spec 014, T0b) since v0.0.52 (tests/test_cases_027_029_v0052.py).
+PENDING: dict[str, str] = {}
 
 
 def _cases():

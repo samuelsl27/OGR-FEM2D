@@ -1,5 +1,13 @@
 # Spec 014 — Bulones
 
+> **Hecha el 2026-12-07 (v0.0.49 a v0.0.52)**: las tareas T0 a T16, cada parte con la suite entera
+> en verde. **Pendiente** del OK de la propietaria a las decisiones que no eligió (D2, D3, D6–D14,
+> D16) y de su decisión sobre el hallazgo del caso 029 (regla 6, dicho antes de tocar nada): los
+> anclados quedan por debajo del repartido con el signo y la causa estimados (T −1.4 % y −5.3 %,
+> ur(a) +0.4 % y +2.4 % con las dos mallas, la diferencia creciendo al refinar), pero **menos que la
+> banda escrita antes de medir** (−10 % a −30 % y +3 % a +15 %); la banda no se ha cambiado. Los
+> casos 027 (N a 0.006 % de F, la cabeza a +0.05 %) y 028 (0.15 %) cumplen sus tolerancias.
+>
 > **Revisada el 2026-12-07.** Las cuatro decisiones de fondo las eligió la propietaria ese mismo día
 > entre las opciones propuestas: **cuatro tipos** (anclado en los extremos, totalmente adherido, con
 > interfaz y anclaje; el cable, fuera) (D1); **STR-21 como comparación** con la solución del
@@ -282,13 +290,24 @@ campo, con no drenado y modelos de la fase 5).
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria
-- [ ] Ecuaciones de STR-21 revisadas contra el artículo (S06, duda 1)
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
-- [ ] STR-21 (las dos variantes), STR-20 y STR-12 dentro de la tolerancia fijada antes de medir,
+- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1, D4, D5 y D15 elegidas por
+      ella el 2026-12-07; el resto, pendiente de su OK)
+- [x] Ecuaciones de STR-21 revisadas (S06, duda 1), **sin el artículo** (de pago): la solución deducida
+      aquí coincide con la del manual de los adheridos y, en los anclados, con tres erratas del manual
+      corregidas (`comprobaciones/carranza_torres.py`)
+- [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo: RF-1 (barras entre los
+      cruces, atadas con las funciones del elemento: `test_bolts_engine_v0049`, `model/bolts.path`),
+      RF-2 (anclado y adherido, con capacidad y residual), RF-3 (con interfaz y anclaje), RF-4 (el
+      cable, fuera, D1), RF-5 (la separación, por metro, con el resultado: `test_bolts_model_v0050`,
+      `deciding_values`), RF-6 (la rotura frágil marcada), RF-7 (el patrón, 72 y no 73), RF-8 (los dos
+      pretensados), RF-9 (instalar y retirar), RF-10 (fuera de la malla, en un elemento excavado:
+      nombrados), RF-11 (axil, tensión, τ y estado por fase, tracción positiva), RF-12 (la referencia
+      para las dos variantes, Rust = referencia; la regla 7 en `TestRule7` y en la traducción)
+- [x] STR-12 y STR-20 dentro de la tolerancia fijada antes de medir; STR-21, como comparación (D15),
       con la malla y el estudio de convergencia que la justifican (regla 9)
-- [ ] Las identidades de la tabla, en verde y con dientes; referencia y Rust idénticas
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
+- [x] Las identidades de la tabla, en verde y con dientes (mutaciones en `tasks.md`); referencia y
+      Rust idénticas
+- [x] Changelog con lo encontrado; fichas VER-STR-12, -20 y -21 con su «Seguimiento»; S06, duda 1
 
 ## Dudas abiertas
 

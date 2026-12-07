@@ -1,6 +1,8 @@
 # Tareas — Spec 014, bulones
 
-> **Escritas el 2026-12-07** con D1–D16 de `spec.md` y el plan de `plan.md`.
+> **Hechas el 2026-12-07** (v0.0.49 a v0.0.52), pendientes del OK de la propietaria y de su decisión
+> sobre el hallazgo del caso 029. **Escritas el 2026-12-07** con D1–D16 de `spec.md` y el plan de
+> `plan.md`.
 
 Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
 - este archivo y el changelog de su parte, al día;
@@ -107,7 +109,25 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte D — v0.0.52: los casos y el cierre
 
-- [ ] T14. **Los casos 027 y 028** (STR-12, STR-20): estudio de malla, medidos y en la suite.
-- [ ] T15. **El caso 029** (STR-21): medido con dos mallas y en la suite como comparación.
-- [ ] T16. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/bulones.md`, el plan de
+- [x] T14. **Los casos 027 y 028** (STR-12, STR-20): estudio de malla, medidos y en la suite.
+- [x] T15. **El caso 029** (STR-21): medido con dos mallas y en la suite como comparación.
+- [x] T16. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/bulones.md`, el plan de
   desarrollo, la hoja de ruta, las fichas VER-STR-12, -20 y -21, S06 y el changelog 0.0.52.
+
+  *Hecho (2026-12-07, v0.0.52)*, T14 a T16 en un commit: `tests/test_cases_027_029_v0052.py` (3).
+
+  **T14.** Caso 027: 4 × 12, 8 × 24, 16 × 48; N a 0.015, 0.006 y 0.006 % de F y la cabeza a +0.03 a
+  +0.05 % (la cesión de la roca); el caso, 8 × 24. Caso 028: cuatro mallas más finas hacia la
+  superficie, q y la cabeza a 0.078, 0.104, 0.148 y 0.151 % (la cesión de la roca, al resolver mejor la
+  cabeza); el caso, 16 × 48 (crecimiento 1.08). Cómo se lee N y q, decidido antes de medir (en sus
+  `esperado.json`).
+
+  **T15.** Caso 029, comparación, con 24 × 36 y 48 × 72. **Encontrado** (regla 6, sin tocar la banda):
+  los anclados quedan por debajo del repartido con el signo y la causa estimados, pero menos que la
+  banda escrita (T −1.4 % y −5.3 %, ur(a) +0.4 % y +2.4 %); los adheridos tienden al repartido dentro
+  del bulón y caen en sus extremos al refinar. Para la propietaria.
+
+  **T16.** Los RF uno a uno, en la spec; `docs/motor/bulones.md` (desde la parte A); las fichas
+  VER-STR-12, -20 y -21 con su «Seguimiento» y S06 (duda 1, resuelta); el plan de desarrollo y la hoja
+  de ruta. Mutaciones de la parte D, 3 de 3.
+

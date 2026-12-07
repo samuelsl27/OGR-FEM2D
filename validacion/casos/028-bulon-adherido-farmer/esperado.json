@@ -52,7 +52,15 @@
       "unidades": "MN, m (EA = 98600 MPa x 232.5 mm2; k = 13882 MN/m/m, la rigidez de la lechada de la tabla de la ficha)"
     },
     "fases": "una, 0.1 MN en la cabeza",
-    "malla": null
+    "malla": {
+      "nx": 16,
+      "ny": 48,
+      "crecimiento": 1.08,
+      "desplazamiento_x": 0.013,
+      "nudos_por_elemento": 6,
+      "diagonales": "alternas",
+      "estudio": "8 x 24 (1.15), 8 x 36 (1.1), 16 x 48 (1.08), 16 x 72 (1.05), filas más finas hacia la superficie (spec 014, T14): q, 0.078, 0.104, 0.148, 0.151 % de q(0); la cabeza, lo mismo (la cesión de la roca, que crece hasta asentarse al resolver mejor la cabeza)"
+    }
   },
   "valores_intermedios": {
     "omega": 24.607986731360114,
@@ -131,5 +139,12 @@
       ]
     }
   ],
-  "notas": "Escrito antes de medir (spec 014, T0b). q(0) = F w = 2.461 MN/m, el -2.462 MN/m de la figura de la ficha (con el signo de D3: un arranque da tau < 0 en la cabeza). La longitud de 0.5 m se lee en la figura; con w L = 12.3 la barra es, en la práctica, semiinfinita."
+  "notas": "Escrito antes de medir (spec 014, T0b). q(0) = F w = 2.461 MN/m, el -2.462 MN/m de la figura de la ficha (con el signo de D3: un arranque da tau < 0 en la cabeza). La longitud de 0.5 m se lee en la figura; con w L = 12.3 la barra es, en la práctica, semiinfinita.",
+  "como_se_lee": "q(s) = -tau en los puntos de Gauss de la interfaz (la fuerza que resiste el arranque), lineal entre ellos y extrapolada antes del primero; la cabeza, el desplazamiento de su grado propio, hacia fuera. Decidido antes de medir (spec 014, T14)",
+  "medido": {
+    "malla": "16 x 48",
+    "q_error_max_de_q0": 0.00148,
+    "cabeza_error": 0.00148,
+    "farmer": "la ley de Farmer queda un 5.5 % por debajo en la cabeza (43.0 frente a 45.5 MPa sobre el bulón) y por encima a partir de 4 cm: sus números redondeados (0.2 / a por 0.2117 / a)"
+  }
 }

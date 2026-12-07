@@ -49,7 +49,15 @@
       "unidades": "MN, m (EA = 98600 MPa x 181 mm2)"
     },
     "fases": "una por fuerza de arranque, 53, 84 y 87 kN, en la cabeza (totales)",
-    "malla": null
+    "malla": {
+      "nx": 8,
+      "ny": 24,
+      "crecimiento": 1.0,
+      "desplazamiento_x": 0.013,
+      "nudos_por_elemento": 6,
+      "diagonales": "alternas",
+      "estudio": "4 x 12, 8 x 24, 16 x 48 (spec 014, T14): N, 0.015 %, 0.006 %, 0.006 % de F; la cabeza, +0.026 a +0.038 %, +0.034 a +0.046 %, +0.036 a +0.048 % (la cesión de la roca, que el refinamiento no quita)"
+    }
   },
   "comparaciones": [
     {
@@ -245,5 +253,24 @@
       ]
     }
   ],
-  "notas": "Escrito antes de medir (spec 014, T0b). Valores de control: elástico hasta F = 83.19 kN (q_max tanh(wL) / w); la capacidad de la interfaz es 87.5 kN. La figura de la ficha se lee 9, 14.6 y 15.2 mm en la cabeza: lectura de un gráfico del otro programa, no valor esperado."
+  "notas": "Escrito antes de medir (spec 014, T0b). Valores de control: elástico hasta F = 83.19 kN (q_max tanh(wL) / w); la capacidad de la interfaz es 87.5 kN. La figura de la ficha se lee 9, 14.6 y 15.2 mm en la cabeza: lectura de un gráfico del otro programa, no valor esperado.",
+  "como_se_lee": "N(s): lineal entre los puntos medios de las barras del bulón (el axil de una barra es constante; el de su punto medio es el de mayor orden), extrapolado en los extremos; la cabeza, el desplazamiento del grado propio de la cabeza, hacia fuera. Decidido antes de medir el caso con la roca elástica (spec 014, T14)",
+  "medido": {
+    "malla": "8 x 24",
+    "N_error_max_de_F": [
+      6e-05,
+      5e-05,
+      1e-06
+    ],
+    "cabeza_error": [
+      0.00034,
+      0.00036,
+      0.00046
+    ],
+    "cargas_kN": [
+      53,
+      84,
+      87
+    ]
+  }
 }

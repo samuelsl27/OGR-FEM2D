@@ -36,4 +36,7 @@ desplazamiento de la cabeza, 9.954, 15.782 y 16.561 mm. La figura de la ficha se
 
 ## Malla y resultado
 
-Por su estudio (spec 014, T14).
+Rejilla estructurada de T6 con diagonales alternas, las líneas verticales desplazadas 13 mm de x = 0
+(el bulón cruza los elementos): 4 × 12, 8 × 24 y 16 × 48 dan N a 0.015, 0.006 y 0.006 % de F y la
+cabeza a +0.03 a +0.05 % (la cesión de la roca, que el refinamiento no quita). **El caso, 8 × 24**. N
+se lee lineal entre los puntos medios de las barras (decidido antes de medir).

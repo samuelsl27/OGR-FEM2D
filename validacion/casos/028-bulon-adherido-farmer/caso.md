@@ -31,4 +31,8 @@ ficha (con el signo de D3, un arranque da τ < 0 en la cabeza). Farmer da 0.2/a 
 
 ## Malla y resultado
 
-Por su estudio (spec 014, T14): la interfaz tiene que resolver 4 cm.
+Rejilla de T6 con las filas más finas hacia la superficie: 8 × 24 (1.15), 8 × 36 (1.1), 16 × 48 (1.08) y
+16 × 72 (1.05) dan q y la cabeza a 0.078, 0.104, 0.148 y 0.151 % (la cesión de la roca, que crece al
+resolver mejor la cabeza hasta asentarse). **El caso, 16 × 48**. q = −τ se lee lineal entre los
+puntos de Gauss de la interfaz (decidido antes de medir). Farmer queda un 5.5 % por debajo en la
+cabeza: sus números redondeados.

@@ -33,4 +33,12 @@ adheridos, por medir y explicar.
 
 ## Malla y resultado
 
-Por su estudio (spec 014, T15), con dos mallas para mostrar la dependencia.
+`quarter_annulus` de 1 a 50 m con T6, 24 × 36 (crecimiento 1.12) y 48 × 72 (1.06); los bulones van
+por lados radiales de la malla; nada en el hueco (su fuerza es la carga de la fase).
+
+- **Anclados**: T −1.4 % y −5.3 %, ur(a) medio +0.4 % y +2.4 %: el signo y la causa estimados, la
+  diferencia creciendo al refinar, pero **menor que la banda escrita antes de medir** (−10 % a −30 %
+  y +3 % a +15 %). Dicho a la propietaria; la banda no se ha cambiado.
+- **Adheridos**: dentro del bulón tienden al repartido (T a media longitud +2.0 % y +1.7 %; a tres
+  cuartos, +9 %, +1.9 % y +0.4 % con una tercera malla de 96 × 144); en la cabeza, donde el repartido
+  pone la fuerza de la placa, −22 %, −25 % y −41 %: una fuerza puntual en 2D.
