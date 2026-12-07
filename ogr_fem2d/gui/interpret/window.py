@@ -31,7 +31,8 @@ session, and are read only through the operations (``results_open``,
   from ``results_yielded``;
 * **a trial of the strength reduction** (spec 009, T18; RF-11, D14): with
   results that have an SSR, the selector «Trial» chooses one of the trials
-  that converged (or the stages); by default, the critical one, with the
+  that converged (or the stages), each marked when it converged by the
+  regularized path (spec 011, D21); by default, the critical one, with the
   maximum shear strain. A trial is asked as a stage is (the operations'
   ``trial``), its displacement from the start of its stage, and the legend
   says which trial it is and its factor; the areas are drawn with it;
@@ -490,6 +491,8 @@ class InterpretWindow(QMainWindow):
                 text = tr("Trial %d: F = %.6g") % (t["trial"], t["factor"])
                 if t["factor"] == ssr.get("factor"):
                     text += " " + tr("(critical)")
+                if t.get("regularized"):                 # spec 011, D21 (rule 12)
+                    text += " " + tr("(by the regularized path)")
                 self.trial_box.addItem(text, t["trial"])
         on = self.trial_box.count() > 1
         self.trial_box.setEnabled(on)

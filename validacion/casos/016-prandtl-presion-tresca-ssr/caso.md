@@ -6,9 +6,11 @@
 | Fuente científica | Prandtl (1921), *ZAMM* 1(1), 15–20, y Hill (1950), a través de de Souza Neto, Perić y Owen (2008), §7.5.4, ec. (7.178), págs. 252–255, y §8.4.3, págs. 346–349 (la del caso 013); la reducción, Griffiths y Lane (1999), *Géotechnique* 49(3), ecs. (4) y (5), pág. 390 |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; Mohr-Coulomb con φ = ψ = 0 (Tresca); una fase con la presión; SSR en esa fase |
-| Modelo | `modelo_a.ogrfem2d` y `modelo_b.ogrfem2d` (por hacer, spec 009, T14) |
+| Modelo | `modelo_a.ogrfem2d` y `modelo_b.ogrfem2d` (spec 009, T14 y T20) |
 
-> **Estado (2026-12-05): escrito antes de medir, con la malla a `null`; en `PENDING`.** Spec 009, T0b.
+> **Estado (2026-12-06): medido y en el banco** (spec 009, T20; `CHANGELOG_v0.0.30.md`), con
+> la familia A, h = 0.5 m (811 T6). Se escribió antes de medir, con la malla a `null` (T0b); lo medido, en
+> `esperado.json`.
 
 ## Por qué este caso
 
@@ -78,6 +80,6 @@ spec 011): F saldría bajo, y se anota con lo que llegó.
 
 ## Dónde se correrá
 
-En el banco, cuando tenga su malla: cada prueba es una fase plástica entera, y una búsqueda son de 8
+En el banco: cada prueba es una fase plástica entera, y una búsqueda son de 8
 a 12 pruebas. En la suite (spec 009, T6), la identidad de escala en una malla gruesa: una prueba con F
 y q converge si y solo si converge la fase sin reducir con la carga F q.

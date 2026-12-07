@@ -371,8 +371,9 @@ class Row(NamedTuple):
     ``solver.NoLoadError``) and the largest displacement of a node during
     the trial; when it did not, the fraction of the stage's load it reached,
     the smallest increment tried and why it failed; and in both, the
-    iterations and the increments tried. The same with any process, order
-    or progress."""
+    iterations and the increments tried, and whether the regularized path of
+    spec 011 was taken (D21: converged by it, or tried and failed). The same
+    with any process, order or progress."""
     factor: float
     converged: bool
     solved: bool
@@ -382,6 +383,7 @@ class Row(NamedTuple):
     iterations: int
     increments: tuple
     failure: str = ""
+    regularized: bool = False
 
 
 @dataclass(frozen=True)
@@ -415,14 +417,17 @@ def trial(m: EngineModel, stage: int, before: Optional[analysis.StageOutcome], f
                   sum(inc.iterations for inc in increments), increments,
                   f"{type(err).__name__}: {err}" + (
                       f"; the regularized path: {err.regularized}"
-                      if getattr(err, "regularized", None) else ""))
+                      if getattr(err, "regularized", None) else ""),
+                  isinstance(err, solver.RegularizedPathError)
+                  or bool(getattr(err, "regularized", None)))
         return TrialRun(row, None, time.perf_counter() - clock, os.getpid())
     start = (before.displacement if before is not None else [0.0] * len(out.displacement))
     moved = [a - b for a, b in zip(out.displacement, start)]
     largest = max((math.hypot(moved[2 * n], moved[2 * n + 1])
                    for n in range(len(moved) // 2)), default=0.0)
     row = Row(factor, True, out.solved, 1.0, None, largest,
-              sum(inc.iterations for inc in out.increments), tuple(out.increments))
+              sum(inc.iterations for inc in out.increments), tuple(out.increments),
+              regularized=out.regularized is not None)
     return TrialRun(row, out, time.perf_counter() - clock, os.getpid())
 
 

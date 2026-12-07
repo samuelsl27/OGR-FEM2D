@@ -256,6 +256,13 @@ ES = {
     "set by the user": "dado por el usuario",
     "solver: steps mode": "resolución: modo de los escalones",
     "solver: line search": "resolución: búsqueda lineal",
+    "{said}; by the regularized path": "{said}; por el camino regularizado",
+    "{said}; nor by the regularized path": "{said}; tampoco por el camino regularizado",
+    "Trials by the regularized path": "Pruebas por el camino regularizado",
+    "{n} of {trials} (spec 011: a trial that does not converge with psi < phi is tried again "
+    "by it)":
+        "{n} de {trials} (spec 011: una prueba que no converge con psi < phi se intenta otra "
+        "vez por él)",
     "{stage}: regularized path": "{stage}: camino regularizado",
     "by the regularized path (spec 011): the normal path stopped at {normal} of the stage; kappa {kappa}, viscous term {viscosities}; {load} iterations of the viscous loading and {relaxations} relaxations with the load held; overstress before the projection {overstress}, residual of the closing {closing}":
         "por el camino regularizado (spec 011): el camino normal se paró en {normal} de la "

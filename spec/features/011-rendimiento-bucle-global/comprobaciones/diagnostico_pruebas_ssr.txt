@@ -1,0 +1,10 @@
+tschuchnigg h=1.0 psi=0.0 F=1.501953125: converged=False regularized=True reached=0.887 iterations=134 relaxed=0 22 s
+   failure: StateUpdateError: element 441, integration point 0, step 26, iteration 6: return to the apex with psi = 0 (or phi = 0): the flow rule produces no volumetric plastic strain, so no state satisfies it (de Souza Neto et al. 2008, p. 300); the regularized path: a relaxation increment did not converge: element 545, integration point 1, step 47, iteration 2: return to the apex with the viscous term, or to more surfaces than without it: it has no source (spec 011, D16)
+tschuchnigg h=0.5 psi=0.0 F=1.248046875: converged=False regularized=True reached=0.619 iterations=266 relaxed=0 172 s
+   failure: NotConvergedError: step 19 did not converge: relative residual 1.309e-04 after 50 iterations; the regularized path: a relaxation increment did not converge: element 1625, integration point 1, step 60, iteration 2: return to the apex with the viscous term, or to more surfaces than without it: it has no source (spec 011, D16)
+019-talud-c-phi-griffiths-lane-ssr h=0.5 psi=0.0 F=1.361328125: converged=False regularized=True reached=0.950 iterations=225 relaxed=0 420 s
+   failure: StateUpdateError: element 0, integration point 0, step 26, iteration 20: return to the apex with psi = 0 (or phi = 0): the flow rule produces no volumetric plastic strain, so no state satisfies it (de Souza Neto et al. 2008, p. 300); the regularized path: not relaxed in 1000 increments with the load held: relative overstress 2.26e-05, 2.10e-05, 1.96e-05 (spec 011, D18)
+019-talud-c-phi-griffiths-lane-ssr h=0.5 psi=0.0 F=1.34375: converged=True regularized=True reached=1.000 iterations=657 relaxed=147 77 s
+   failure:
+tschuchnigg h=0.5 psi=0.0 F=1.24609375: converged=True regularized=True reached=1.000 iterations=474 relaxed=135 238 s
+   failure:

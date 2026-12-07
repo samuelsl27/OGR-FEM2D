@@ -151,6 +151,9 @@ el del camino normal, con su `regularized` diciendo por qué no relajó.
 0, el camino normal se para en 0.9625, y el regularizado llega con un error de u_r(a) de 0.199 % en
 el peor nudo.
 
+**En el SSR** (desde la v0.0.39, D21) cada prueba toma los ajustes de su fase, así que una prueba
+que no converge con ψ < φ se intenta otra vez por este camino. Lo medido, en `reduccion.md`.
+
 ## Lo que el estudio no pudo cerrar
 
 - **Ningún número de escalones cumple su criterio en el caso 002 con ψ = 0.** El criterio compara
@@ -170,6 +173,17 @@ el peor nudo.
   - La de Tresca del 013 llega con 0.25 m y 8 particiones (+1.096 %), y no con 0.125 m.
   - El camino regularizado no es para el flujo asociado (RF-12), y no hay remedio con fuente:
     hallazgo.
+
+- **El retorno al vértice con viscosidad, o a más superficies que sin ella, se rechaza** (spec 011,
+  D16: no tiene fuente), y con él el camino. En el talud de Tschuchnigg (φ = 45°, c = 6 kPa, ψ = 0)
+  las pruebas del SSR con h = 1 y 0.5 m se paran ahí, cerca de la coronación, y su factor sigue
+  dependiendo de la malla (`reduccion.md`; v0.0.39, I2).
+
+- **Una prueba que no relaja en sus 1000 incrementos no está siempre en colapso.** En el 019 con ψ
+  = 0 y H/20, la prueba de 1.3613 acaba con la sobretensión aún bajando (2.26e-5, 2.10e-5 y
+  1.96e-5 en las tres últimas), no quieta como en la zapata por encima del colapso. El extremo
+  superior del intervalo puede ser el del tope de relajaciones; por eso el tope se dice junto al
+  resultado (regla 12).
 
 ## Por qué: el flujo no asociado
 

@@ -1,0 +1,95 @@
+[
+ {
+  "case": "019-talud-c-phi-griffiths-lane-ssr",
+  "h": 0.25,
+  "elements": 17867,
+  "iterations": 50,
+  "cuts": 4,
+  "psi": 0.0,
+  "phi": 20.0,
+  "wide": false,
+  "factor": 1.349609375,
+  "interval": [
+   1.349609375,
+   1.3515625
+  ],
+  "reason": "found",
+  "trials": [
+   [
+    1.0,
+    true,
+    106,
+    1.0,
+    ""
+   ],
+   [
+    1.5,
+    false,
+    318,
+    0.55,
+    "StateUpdateError"
+   ],
+   [
+    1.25,
+    true,
+    171,
+    1.0,
+    ""
+   ],
+   [
+    1.375,
+    false,
+    270,
+    0.5,
+    "StateUpdateError"
+   ],
+   [
+    1.3125,
+    true,
+    282,
+    1.0,
+    ""
+   ],
+   [
+    1.34375,
+    true,
+    1684,
+    1.0,
+    ""
+   ],
+   [
+    1.359375,
+    false,
+    189,
+    0.475,
+    "StateUpdateError"
+   ],
+   [
+    1.3515625,
+    false,
+    144,
+    0.45,
+    "LineSearchError"
+   ],
+   [
+    1.34765625,
+    true,
+    4494,
+    1.0,
+    ""
+   ],
+   [
+    1.349609375,
+    true,
+    2617,
+    1.0,
+    ""
+   ]
+  ],
+  "computed": 35,
+  "batches": 3,
+  "workers": 16,
+  "memory_gib": 1.4467086791992188,
+  "seconds": 8410.874638499983
+ }
+]

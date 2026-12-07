@@ -266,6 +266,9 @@ class SsrTrial:
     seconds: float
     failure: str
     fields: bool
+    #: whether the trial went by the regularized path (spec 011, D21);
+    #: False in a file of before the v0.0.39
+    regularized: bool = False
 
 
 @dataclass(frozen=True)
@@ -406,6 +409,9 @@ class Writer:
         a["displacement"] = np.nan if row.displacement is None else float(row.displacement)
         a["iterations"], a["seconds"] = int(row.iterations), float(seconds)
         a["failure"], a["fields"] = row.failure, int(outcome is not None)
+        # not "regularized": a trial with fields keeps there, as a stage, how
+        # its stage went by the path (_write_stage)
+        a["by_regularized_path"] = int(row.regularized)
         if materials is not None:
             g.create_dataset("materials", data=np.asarray(materials, dtype=float))
             g.create_dataset("element_material", data=np.asarray(element_material,
@@ -804,7 +810,8 @@ class Results:
                     j, float(t["factor"]), bool(t["converged"]), bool(t["solved"]),
                     float(t["reached"]), num(t["smallest"]), num(t["displacement"]),
                     int(t["iterations"]), g["increments"].shape[0], float(t["seconds"]),
-                    _text(t["failure"]), bool(t["fields"])))
+                    _text(t["failure"]), bool(t["fields"]),
+                    bool(t["by_regularized_path"]) if "by_regularized_path" in t else False))
             return Ssr(int(a["stage"]), _text(a["stage_id"]), json.loads(_text(a["settings"])),
                        _text(a["status"]), num(a["factor"]), (num(a["lower"]), num(a["upper"])),
                        _text(a["reason"]), int(a["computed"]), int(a["batches"]),

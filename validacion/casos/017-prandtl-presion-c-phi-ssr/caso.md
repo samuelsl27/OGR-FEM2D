@@ -6,9 +6,11 @@
 | Fuente científica | Prandtl (1921), a través de Davis y Selvadurai (2002), *Plasticity and Geomechanics*, ecs. (5.32)–(5.35), págs. 134–135 (la N_c del caso 014); la reducción, Griffiths y Lane (1999), *Géotechnique* 49(3), ecs. (4) y (5), pág. 390 |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; Mohr-Coulomb asociado, φ = ψ = 20°; una fase con la presión; SSR en esa fase |
-| Modelo | `modelo_a.ogrfem2d` y `modelo_b.ogrfem2d` (por hacer, spec 009, T14) |
+| Modelo | `modelo_a.ogrfem2d` y `modelo_b.ogrfem2d` (spec 009, T14 y T20) |
 
-> **Estado (2026-12-05): escrito antes de medir, con la malla a `null`; en `PENDING`.** Spec 009, T0b.
+> **Estado (2026-12-06): medido y en el banco** (spec 009, T20; `CHANGELOG_v0.0.30.md`), con
+> la familia A, h = 0.5 m (811 T6). Se escribió antes de medir, con la malla a `null` (T0b); lo medido, en
+> `esperado.json`.
 
 ## Por qué este caso
 
@@ -60,4 +62,4 @@ mismo h, a menos de la mitad de la tolerancia. Si no, es un hallazgo y no se afl
 
 ## Dónde se correrá
 
-En el banco, cuando tenga su malla: el caso 014 ya tarda 8 minutos.
+En el banco: el caso 014 ya tarda 8 minutos.

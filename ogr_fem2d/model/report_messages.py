@@ -227,6 +227,13 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.ssr.trial.failed",
           "not converged: load factor reached {reached}; smallest increment tried "
           "{smallest}; iterations {iterations}"),
+    _spec("fem.report.ssr.trial.by_the_path", "{said}; by the regularized path"),
+    _spec("fem.report.ssr.trial.nor_the_path",
+          "{said}; nor by the regularized path"),
+    _spec("fem.report.ssr.regularized", "Trials by the regularized path"),
+    _spec("fem.report.ssr.regularized.value",
+          "{n} of {trials} (spec 011: a trial that does not converge with psi < phi is tried "
+          "again by it)"),
     _spec("fem.report.failed", "{stage}: not converged"),
     _spec("fem.report.failed.value",
           "load factor reached: {reached}; smallest increment tried: {smallest}; increments "

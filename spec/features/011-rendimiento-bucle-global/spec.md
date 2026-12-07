@@ -552,19 +552,29 @@ tolerancias y el protocolo de cada estudio se escriben antes de medir, como en l
 
 ## Criterios de finalización
 
-- [ ] Medidas A/B anotadas con sus controles y la decisión de la propietaria con ellas delante
-- [ ] Identidades en verde y casos de validación dentro de su tolerancia
-- [ ] Licencias de las dependencias nuevas comprobadas y aceptadas
-- [ ] Ruedas y congelado en las tres plataformas
-- [ ] Changelog registrando qué se encontró
-- [ ] (ampliación) Los dos casos de RF-8 de la spec 007 dentro de su tolerancia, y
-      `tests/test_nonassociated_v0016.py` cambiado a propósito
-- [ ] (ampliación) El retorno con el término viscoso probado en un punto de Gauss contra su fuente
-- [ ] (ampliación) Una fase por encima del colapso sigue sin converger
-- [ ] (ampliación) Con flujo asociado y en elasticidad, los mismos resultados bit a bit
-- [ ] (ampliación) Valores por defecto del camino regularizado fijados por su estudio, con el
-      protocolo escrito antes de medir, y mostrados con el resultado
-- [ ] (ampliación) El aviso de ψ < φ, con su traducción
+Marcados el 2026-12-07, al terminar la parte I; la propietaria cierra la spec.
+
+- [x] Medidas A/B anotadas con sus controles y la decisión de la propietaria con ellas delante
+      (v0.0.29: `faer` ×2.5 frente a SuperLU)
+- [x] Identidades en verde y casos de validación dentro de su tolerancia (v0.0.29 con `faer`;
+      v0.0.37, G4, el banco RF-12 con el camino: 13 de 13, los mismos números)
+- [x] Licencias de las dependencias nuevas comprobadas y aceptadas (`faer`, MIT; arriba, la
+      revisión del 2026-12-05)
+- [x] Ruedas y congelado en las tres plataformas (v0.0.29, la CI de la rama; v0.0.36, la de
+      `dev/011-viscoso`)
+- [x] Changelog registrando qué se encontró (v0.0.29 y v0.0.35 a v0.0.39)
+- [x] (ampliación) Los dos casos de RF-8 de la spec 007 dentro de su tolerancia, y
+      `tests/test_nonassociated_v0016.py` cambiado a propósito (v0.0.37, G4)
+- [x] (ampliación) El retorno con el término viscoso probado en un punto de Gauss contra su fuente
+      (v0.0.35, E1 a E4; en Rust, v0.0.36)
+- [x] (ampliación) Una fase por encima del colapso sigue sin converger (v0.0.37, G4: C4' y el 017
+      con ψ = 0 por encima de su factor asociado)
+- [x] (ampliación) Con flujo asociado y en elasticidad, los mismos resultados bit a bit (v0.0.37,
+      G2 y G4; en el SSR, v0.0.39, I1)
+- [x] (ampliación) Valores por defecto del camino regularizado fijados por su estudio, con el
+      protocolo escrito antes de medir, y mostrados con el resultado (v0.0.37, G1 y G3; v0.0.38, H)
+- [x] (ampliación) El aviso de ψ < φ, con su traducción (v0.0.38, H2; en el SSR, el resultado dice
+      qué pruebas fueron por el camino, v0.0.39, I1)
 
 ## Dudas abiertas
 

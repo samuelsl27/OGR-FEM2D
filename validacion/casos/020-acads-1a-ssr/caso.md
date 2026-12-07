@@ -6,9 +6,11 @@
 | Fuente científica | Giam, S. K. y Donald, I. B. (1989), *Example problems for testing soil slope stability programs*, Civil Engineering Research Report 8/1989, Monash University, problema 1(a) |
 | Tipo de referencia | **comparación** (equilibrio límite) |
 | Tipo de análisis | deformación plana; Mohr-Coulomb asociado; el peso desde cero en una fase; SSR en esa fase |
-| Modelo | `modelo.ogrfem2d` (por hacer, spec 009, T14) |
+| Modelo | `modelo.ogrfem2d` (spec 009, T14 y T22) |
 
-> **Estado (2026-12-05): escrito antes de medir, con la malla a `null`; en `PENDING`.** Spec 009, T0b.
+> **Estado (2026-12-06): medido y en el banco** (spec 009, T22; `CHANGELOG_v0.0.30.md`), con
+> la familia A, H/20 (11 223 T6). Se escribió antes de medir, con la malla a `null` (T0b); lo medido, en
+> `esperado.json`.
 
 ## Por qué es una comparación
 
@@ -53,4 +55,4 @@ cerca de la cara.
 
 ## Dónde se correrá
 
-En el banco, cuando tenga su malla.
+En el banco.

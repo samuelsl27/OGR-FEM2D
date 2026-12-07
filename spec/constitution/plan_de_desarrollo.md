@@ -45,7 +45,7 @@ numeración 004–019 es la de este plan; desde la 020 son specs nuevas.
 | 008 | `008-leyes-plasticas` | 2 | Con el contrato común de ley constitutiva y el material plástico en el modelo. **Cerrada el 2026-12-05** (abierta el 2026-12-03), en tres partes (D16): A, el contrato y el Mohr-Coulomb completo (v0.0.18); B, Drucker-Prager y GHB (v0.0.19); C, el modelo, los resultados y la interfaz (v0.0.20); y lo que salió al medir los casos y al repasar los requisitos, hasta la v0.0.25. Sin el modelo de usuario como código externo (D1) y sin la conversión a GHB, que pasa a la 020 (D9) |
 | 009 | `009-reduccion-de-resistencia` | 2 | Con el área de búsqueda y exclusión y la curva del SRF. **Cerrada el 2026-12-06**: A, el motor (v0.0.26); B, el modelo, el archivo, el cálculo y el informe (v0.0.27); C, la interfaz (v0.0.28); D, los casos 016 a 021 en el banco y la memoria de los procesos (v0.0.30). La v0.0.29 fue la parte del solver de la 011 |
 | 010 | `010-presiones-hidrostaticas` | 2 | Con el peso sobre y bajo el nivel freático y `TI-GRAV`. **Cerrada el 2026-12-06** (D1–D17): A, el motor (v0.0.31); B, el modelo y el preproceso con el núcleo (v0.0.32); C, la interfaz (v0.0.33); D, los casos 022 y 023 en el banco y el cierre (v0.0.34). Sin geosintéticos, que pasan a la 016 (D14). Va antes que la robustez de la 011 |
-| 011 | `011-rendimiento-bucle-global` | 2 | La parte del solver (`faer`), hecha en la v0.0.29 (su rama, fusionada el 2026-12-06). Queda la robustez con ψ < φ, con las medidas de la 009 (D7), **después de la 010** (decisión de la propietaria del 2026-12-06). **Abierta el 2026-12-06** (D13–D26, aprobadas): partes E a I, v0.0.35 a v0.0.39; la F, en la rama `dev/011-viscoso` (toca `rust/`) |
+| 011 | `011-rendimiento-bucle-global` | 2 | La parte del solver (`faer`), hecha en la v0.0.29 (su rama, fusionada el 2026-12-06). Queda la robustez con ψ < φ, con las medidas de la 009 (D7), **después de la 010** (decisión de la propietaria del 2026-12-06). **Abierta el 2026-12-06** (D13–D26, aprobadas): partes E a I, v0.0.35 a v0.0.39, **hechas el 2026-12-07**; la F, en la rama `dev/011-viscoso` (toca `rust/`), fusionada. Falta que la propietaria la cierre |
 | 012 | `012-fases-de-construccion` | 3 | |
 | 013 | `013-revestimientos` | 3 | |
 | 014 | `014-bulones` | 3 | Con clavos y puntales |
@@ -361,6 +361,16 @@ colapso).
   fuente, se marcan como tales. En el SSR, F_hoy ≤ F ≤ F_asociado (Radenkovic, Yu 2006). La meseta
   con flujo asociado entra solo como diagnóstico. Cinco partes: E (v0.0.35) a I (v0.0.39); la F, en
   la rama `dev/011-viscoso`. El título pasa a «Rendimiento y robustez del bucle global».
+- *Hechas las partes E a I (v0.0.35 a v0.0.39, 2026-12-07)*, a falta de que la propietaria cierre la
+  spec. El retorno viscoso, en Python y en Rust, probado en un punto de Gauss contra su fuente
+  (Hageman et al. 2021; de Souza Neto 2008; Duretz et al. 2019); el camino en `solve_stage`, con
+  κ = 1.25 y 1000 relajaciones del estudio; en el modelo, el archivo (versión 6), las operaciones,
+  la interfaz y el resultado; y en el SSR. **El 019 con ψ = 0 da 1.359 con H/20 y 1.350 con H/40**,
+  frente a 1.35 de Griffiths y Lane (antes 0.98 y 0.96). Hallazgos: en el talud de Tschuchnigg (φ =
+  45°) el camino se para en el retorno al vértice con viscosidad, sin fuente (D16), y su factor sigue
+  dependiendo de la malla (1.58, 1.50 y 1.25); el SSR con ψ < φ cuesta hasta 24 veces más, porque
+  cada prueba que no converge agota sus relajaciones; la meseta de colapso con flujo asociado (013
+  con 0.125 m) queda como hallazgo.
 
 ---
 

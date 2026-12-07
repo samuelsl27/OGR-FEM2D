@@ -110,6 +110,7 @@ ES = {
     "Stages": "Fases",
     "Trial %d: F = %.6g": "Prueba %d: F = %.6g",
     "(critical)": "(crítica)",
+    "(by the regularized path)": "(por el camino regularizado)",
     "These results have no strength reduction with fields: Analysis > Strength Reduction, then "
     "Compute.":
         "Estos resultados no tienen una reducción de resistencia con campos: Análisis > Reducción "

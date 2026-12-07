@@ -6,9 +6,11 @@
 | Fuente científica | Arai, K. y Tagyo, K. (1985), «Determination of noncircular slip surface giving the minimum factor of safety in slope stability analysis», *Soils and Foundations* 25(1), 43–51, ejemplo 1 |
 | Tipo de referencia | **comparación** (equilibrio límite) |
 | Tipo de análisis | deformación plana; Mohr-Coulomb asociado; el peso desde cero en una fase; SSR en esa fase |
-| Modelo | `modelo.ogrfem2d` (por hacer, spec 009, T14) |
+| Modelo | `modelo.ogrfem2d` (spec 009, T14 y T22) |
 
-> **Estado (2026-12-05): escrito antes de medir, con la malla a `null`; en `PENDING`.** Spec 009, T0b.
+> **Estado (2026-12-06): medido y en el banco** (spec 009, T22; `CHANGELOG_v0.0.30.md`), con
+> la familia A, h = 1 m (8417 T6). Se escribió antes de medir, con la malla a `null` (T0b); lo medido, en
+> `esperado.json`.
 
 ## Por qué este caso
 
@@ -49,4 +51,4 @@ y la sensibilidad, los del caso 018.
 
 ## Dónde se correrá
 
-En el banco, cuando tenga su malla.
+En el banco.

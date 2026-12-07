@@ -6,9 +6,11 @@
 | Fuente científica | Taylor (1937), *Journal of the Boston Society of Civil Engineers* 24, a través de Griffiths y Lane (1999), *Géotechnique* 49(3), 387–403: ejemplo 3, págs. 394–396, fig. 6 (geometría) y fig. 7 (FOS = 1.47); el mismo valor en la fig. 10 (ejemplo 4). Taylor no está en la biblioteca |
 | Tipo de referencia | publicada |
 | Tipo de análisis | deformación plana; Mohr-Coulomb con φ = ψ = 0 (Tresca); el peso desde cero en una fase; SSR en esa fase |
-| Modelo | `modelo.ogrfem2d` (por hacer, spec 009, T14) |
+| Modelo | `modelo.ogrfem2d` (spec 009, T14 y T21) |
 
-> **Estado (2026-12-05): escrito antes de medir, con la malla a `null`; en `PENDING`.** Spec 009, T0b.
+> **Estado (2026-12-06): medido y en el banco** (spec 009, T21; `CHANGELOG_v0.0.30.md`), con
+> la familia A, H/20 (18 426 T6). Se escribió antes de medir, con la malla a `null` (T0b); lo medido, en
+> `esperado.json`.
 
 ## Por qué este caso
 
@@ -69,4 +71,4 @@ afloja la tolerancia.
 
 ## Dónde se correrá
 
-En el banco, cuando tenga su malla: cada prueba carga el peso entero de miles de elementos.
+En el banco: cada prueba carga el peso entero de miles de elementos.

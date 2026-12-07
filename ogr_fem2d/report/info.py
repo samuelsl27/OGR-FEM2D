@@ -490,6 +490,10 @@ def _ssr(m: md.Model, u, opened) -> Section | None:
              (say("fem.report.ssr.elements"),
               say("fem.report.ssr.elements.value", reduced=s.reduced_elements,
                   elastic=s.elastic_elements))]
+    taken = sum(t.regularized for t in s.trials)
+    if taken:
+        rows.append((say("fem.report.ssr.regularized"),
+                     say("fem.report.ssr.regularized.value", n=taken, trials=len(s.trials))))
     for t in s.trials:
         if t.converged and not t.solved:
             value = say("fem.report.ssr.trial.unsolved")
@@ -499,6 +503,9 @@ def _ssr(m: md.Model, u, opened) -> Section | None:
         else:
             value = say("fem.report.ssr.trial.failed", reached=_n(t.reached),
                         smallest=_n(t.smallest), iterations=t.iterations)
+        if t.regularized:
+            value = say("fem.report.ssr.trial.by_the_path" if t.converged
+                        else "fem.report.ssr.trial.nor_the_path", said=as_nested(value))
         rows.append((say("fem.report.ssr.trial", trial=t.index, factor=_n(t.factor)), value))
     return Section("ssr", title, tuple(rows))
 

@@ -134,7 +134,9 @@ def _ssr_dict(r) -> dict | None:
                         "solved": t.solved, "reached": t.reached, "smallest": t.smallest,
                         "max_displacement": t.displacement, "iterations": t.iterations,
                         "increments": t.increments, "seconds": t.seconds,
-                        "failure": t.failure, "fields": t.fields} for t in s.trials]}
+                        "failure": t.failure, "fields": t.fields,
+                        "regularized": t.regularized} for t in s.trials],
+            "regularized_trials": sum(t.regularized for t in s.trials)}
 
 
 def _quantity(quantity: str) -> str:

@@ -1,0 +1,22 @@
+019-talud-c-phi-griffiths-lane-ssr h = 0.5 (4500 T6), 50 it., 4 particiones, psi = 0 (phi = 20): F = 1.359375, [1.359375, 1.361328125] found; 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 915 s
+    F = 1: converge (80 it)
+    F = 1.5: no converge (141 it) StateUpdateError, llega a 0.762
+    F = 1.25: converge (130 it)
+    F = 1.375: no converge (229 it) StateUpdateError, llega a 0.900
+    F = 1.3125: converge (185 it)
+    F = 1.34375: converge (657 it)
+    F = 1.35938: converge (3432 it)
+    F = 1.36719: no converge (228 it) StateUpdateError, llega a 0.950
+    F = 1.36328: no converge (221 it) StateUpdateError, llega a 0.950
+    F = 1.36133: no converge (225 it) StateUpdateError, llega a 0.950
+019-talud-c-phi-griffiths-lane-ssr h = 0.25 (17867 T6), 50 it., 4 particiones, psi = 0 (phi = 20): F = 1.349609375, [1.349609375, 1.3515625] found; 10 pruebas (35 calculadas en 3 tandas, 16 procesos), 8411 s
+    F = 1: converge (106 it)
+    F = 1.5: no converge (318 it) StateUpdateError, llega a 0.550
+    F = 1.25: converge (171 it)
+    F = 1.375: no converge (270 it) StateUpdateError, llega a 0.500
+    F = 1.3125: converge (282 it)
+    F = 1.34375: converge (1684 it)
+    F = 1.35938: no converge (189 it) StateUpdateError, llega a 0.475
+    F = 1.35156: no converge (144 it) LineSearchError, llega a 0.450
+    F = 1.34766: converge (4494 it)
+    F = 1.34961: converge (2617 it)

@@ -196,10 +196,32 @@ En los taludes es la más fina de A, H/20 (decisión de la propietaria del 2026-
 bajaba al refinar, y la malla gruesa acercaba F a las referencias de equilibrio límite. Lo medido y
 las tablas, en `docs/changelog/CHANGELOG_v0.0.30.md`.
 
-**Con ψ < φ el SSR no da un factor (D7, medido en la T21).** En el caso 019, con ψ = 0 y no ψ = φ,
-la búsqueda da [0.979, 0.980] con H/20 y [0.961, 0.963] con H/40, frente a 1.35 de Griffiths y Lane
-con ψ = 0. El talud de Tschuchnigg (Sysala et al. 2021, §8.2) da 1.58, 1.50 y 1.14 con h = 2, 1 y
-0.5 m, frente a 1.27–1.35 «sin determinar» en su tabla 1. Las pruebas dejan de converger sin estar
-en colapso, y el número depende de la malla. Por eso el resultado avisa junto al factor
-(`fem.deciding.ssr_dilatancy`) y los casos son asociados. La robustez con flujo no asociado es de
-la spec 011.
+**Con ψ < φ el SSR no daba un factor (D7, medido en la T21).** En el caso 019, con ψ = 0 y no ψ = φ,
+la búsqueda daba [0.979, 0.980] con H/20 y [0.961, 0.963] con H/40, frente a 1.35 de Griffiths y
+Lane con ψ = 0. El talud de Tschuchnigg (Sysala et al. 2021, §8.2) daba 1.58, 1.50 y 1.14 con h =
+2, 1 y 0.5 m, frente a 1.27–1.35 «sin determinar» en su tabla 1. Las pruebas dejaban de converger
+sin estar en colapso, y el número dependía de la malla.
+
+**Desde la v0.0.39, una prueba que no converge con ψ < φ se intenta otra vez por el camino
+regularizado** (spec 011, D21; `convergencia.md`, «El camino regularizado»), con los ajustes de su
+fase. La proyección de cada prueba sigue sin viscosidad. Una prueba que converge por el camino
+normal es la misma bit a bit, así que el factor no baja; y ninguna converge por encima del factor
+asociado de la misma malla (Radenkovic; Yu 2006, §4.5.5). Medido (`CHANGELOG_v0.0.39.md`):
+
+| Modelo, ψ = 0 | Antes | Con el camino | Asociado, misma malla |
+|---|---|---|---|
+| 019, H/20 (4500 T6) | [0.979, 0.980] | **[1.359, 1.361]**, +0.69 % frente a 1.35 | [1.391, 1.393] |
+| 019, H/40 (17 867 T6) | [0.961, 0.963] | **[1.350, 1.352]**, −0.03 % frente a 1.35 | sin medir |
+| Tschuchnigg, h = 2 m | [1.576, 1.578] | [1.576, 1.578] | [1.664, 1.666] |
+| Tschuchnigg, h = 1 m | [1.500, 1.502] | [1.500, 1.502] | [1.584, 1.586] |
+| Tschuchnigg, h = 0.5 m | [1.137, 1.139] | [1.246, 1.248] | [1.553, 1.555] |
+
+En el 019 el camino da el factor de Griffiths y Lane. En el talud de Tschuchnigg (φ = 45°, c = 6
+kPa) el camino se para donde un punto pide el retorno al vértice con viscosidad, o a más superficies
+que sin ella, que no tienen fuente (spec 011, D16): el factor sigue dependiendo de la malla. Por eso
+el aviso junto al factor (`fem.deciding.ssr_dilatancy`) sigue, el resultado dice cuántas pruebas
+fueron por el camino y cuáles, y los casos de validación siguen asociados.
+
+**Cuesta**: cada prueba que no converge agota sus 1000 incrementos de relajación antes de darse por
+fallida. La búsqueda del 019 con ψ = 0 tarda 22 veces más con H/20 (915 s) y 24 con H/40 (2 h 20
+min), con 16 procesos.

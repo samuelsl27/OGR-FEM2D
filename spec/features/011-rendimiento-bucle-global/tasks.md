@@ -241,18 +241,26 @@
 
 ### Parte I — el SSR y el cierre (v0.0.39, `main`)
 
-- [ ] I1. **El camino en el SSR** (D21), con la misma regla y la proyección sin viscosidad.
+- [x] I1. **El camino en el SSR** (D21), con la misma regla y la proyección sin viscosidad.
 
   *Hecho cuando:*
   - las pruebas que convergían dan los mismos bits;
   - F_hoy ≤ F ≤ F_asociado en la misma malla (Radenkovic, Yu 2006, §4.5.5);
   - una prueba por encima del asociado no converge.
-- [ ] I2. **Las medidas** (D21), con los criterios escritos antes de medir:
+
+  *Hecho (2026-12-07):* las pruebas ya tomaban los ajustes de su fase desde la v0.0.37; cada prueba
+  dice ahora si fue por el camino, en la fila, el `.h5`, el informe, la operación y la
+  interpretación. `tests/test_regularized_ssr_v0039.py`, 12 tests, 8 de 8 mutaciones atrapadas.
+- [x] I2. **Las medidas** (D21), con los criterios escritos antes de medir:
   - el 019 con ψ = 0 y H/20, como comparación frente a 1.35 (Griffiths y Lane 1999) con un 5 %;
   - con H/40 y en el talud de Tschuchnigg, medido y dicho;
   - el coste en el banco;
   - el aviso del SSR con ψ < φ dice si alguna prueba usó el camino.
-- [ ] I3. **El cierre**:
+
+  *Hecho (2026-12-07):* el 019 con ψ = 0 da [1.35938, 1.36133] con H/20 (+0.69 %, cumple) y
+  [1.34961, 1.35156] con H/40; Tschuchnigg 1.58, 1.50 y 1.25, con el camino parado en un retorno sin
+  fuente (D16); el coste, hasta 24 veces; el banco, sin cambio (asociado). En el changelog v0.0.39.
+- [x] I3. **El cierre**:
   - `docs/motor/convergencia.md` y `reduccion.md`;
   - el plan de desarrollo;
   - las fichas y su «Seguimiento»;
@@ -261,4 +269,5 @@
   - los criterios de finalización de `spec.md`;
   - el changelog v0.0.39.
 
-  La propietaria cierra la spec.
+  *Hecho (2026-12-07)*, salvo el estado de las filas de `00_INDICE.md`, que queda para la
+  propietaria (changelog v0.0.39, I3). La propietaria cierra la spec.
