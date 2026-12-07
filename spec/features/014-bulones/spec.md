@@ -1,24 +1,147 @@
 # Spec 014 — Bulones
 
-> **Borrador de alcance (2026-11-23), sin aprobar.** Fase 3 del plan de desarrollo
-> (`spec/constitution/plan_de_desarrollo.md`, «Spec 014 — Bulones»). Solo el **qué** y el
-> **porqué**, sin fórmulas ni decisiones tomadas. **Antes de abrirla hay que reevaluarla** (sección
-> siguiente); después, plan y tareas con el OK de la propietaria.
+> **Revisada el 2026-12-07.** Las cuatro decisiones de fondo las eligió la propietaria ese mismo día
+> entre las opciones propuestas: **cuatro tipos** (anclado en los extremos, totalmente adherido, con
+> interfaz y anclaje; el cable, fuera) (D1); **STR-21 como comparación** con la solución del
+> refuerzo repartido, deducida aquí y contrastada con el manual corregido, y la validación de los
+> elementos con soluciones exactas (D15); **rotura frágil a la residual** (D4); **los dos modos de
+> pretensado**, con el de la referencia por defecto (D5). El resto (D2, D3, D6–D14, D16) sale de
+> ellas y de las fuentes, y va con este documento para su OK. El cómo, en `plan.md`; las tareas, en
+> `tasks.md`. Versiones (D16): **v0.0.49** (A, el motor), **v0.0.50** (B, el modelo, el archivo, la
+> traducción, las operaciones y los resultados), **v0.0.51** (C, la interfaz) y **v0.0.52** (D, los
+> casos 027 a 029 y el cierre). Lo que sigue a la revisión es el borrador de alcance; donde no
+> coincida, mandan las decisiones.
 >
 > **Desde la spec 012 (D5, 2026-12-07)**: la instalación y la retirada de los objetos de esta spec
 > son suyas, con el convenio de `docs/motor/fases.md` («Instalación y retirada de soportes»):
 > fase de instalación y, si la admite, de retirada, editables sin borrar el objeto; retirarlo
-> devuelve su fuerza como una excavación; qué pasa si su región se excava, aquí. La relajación
+> devuelve su fuerza como una excavación; qué pasa si su región se excava, aquí (D8). La relajación
 > de la 012 retiene la fuerza de excavación (D1), no reparte la tensión de campo.
 
+## Revisión del 2026-12-07
+
+### Lo que hay hoy en el código (v0.0.48)
+
+- **El motor ya tiene elementos estructurales con grados propios** (spec 013): las vigas, con sus
+  giros después de los 2 grados por nudo; `beam.Beams` es un grupo de elementos con su patrón, su
+  actualización desde el estado del inicio del escalón y su rigidez elástica, que el solver suma a
+  la de los triángulos (`solve_stage`) sin tocar `rust/`. Un bulón es otro grupo así: sus grados
+  propios (el desplazamiento axial de sus nudos, D2) van después de los giros.
+- **Las fases ya hacen lo que pide un soporte** (012, D2 y D5; 013, D9): un elemento que entra
+  empieza sin esfuerzos; uno que sale deja de sumar y lo que daba pasa a ser carga; las piezas sin
+  sujetar se nombran (D7).
+- **La caída frágil de la 008 (D5 bis)** ya marca un punto que llega a su pico y repite el escalón:
+  la rotura del acero (D4) la reutiliza.
+- **Un punto dentro de su elemento** ya se sabe hallar: `loads.local_coordinates` (el mapa
+  isoparamétrico invertido, también en un T6 curvo) y `results/locate.Locator` (los elementos que
+  contienen un punto). Con eso se ata un punto del bulón a la roca y se buscan sus cruces (D2).
+- **Nada coloca objetos libres en el plano**: los revestimientos van sobre tramos de contorno
+  (`Span`). Un bulón es un segmento de su cabeza a su cola, sin tocar la malla (D2); su patrón se
+  coloca sobre un tramo (D7).
+- **El archivo** va por la versión 8 (013, D14); el `.h5`, con grupos opcionales por fase.
+
+### El núcleo (`ogr_core` v0.2.23) y OGR Slip2D
+
+- **El núcleo no tiene la mecánica**: `ogr_core/support` es de equilibrio límite (los soportes son
+  fuerzas sobre una superficie de rotura). Sus tipos (`EndAnchored`, `GroutedTieback`, `SoilNail`…)
+  tienen otros datos (resistencias de arranque por estación, sin rigidez), y su
+  `SupportPattern.generate_along_segment` coloca soportes sobre **un** segmento con la orientación de
+  un talud. El patrón de esta spec va sobre un tramo de varios segmentos o un contorno cerrado (D7),
+  como los revestimientos de la 013. **No se le pide nada**: si más adelante los dos programas
+  compartieran un patrón sobre polilíneas, sería una petición a OGR-Core con este código como
+  evidencia.
+- **OGR Slip2D**: sus diálogos de soporte son de equilibrio límite; el gráfico XY común
+  (`ogr_ui.xy_chart`, de OGR-GUI) se reutiliza para el axil a lo largo del bulón.
+
+### Las fuentes, leídas y comprobadas
+
+| Fuente | Dónde | Qué da |
+|---|---|---|
+| **Crisfield (1991)**, vol. 1, cap. 2 | `Bibliografia/01_…`, PDF = pág. + 15 | **La barra**: el elemento de dos nudos con funciones lineales, la deformación axial, N = EAε (2.8), las fuerzas internas q_i = N l b (2.17) y la rigidez EA l b bᵀ (2.23) por trabajo virtual (§2.1, págs. 23–26; en pequeños desplazamientos sin el término de tensión inicial); los «earthed springs» de la fig. 2.2 (pág. 27), muelles a tierra junto a la barra |
+| **Zienkiewicz y Taylor (2000)**, vol. 1 | `Bibliografia/01_…`, PDF = pág. + 16 | El trabajo virtual de §2.2.4, ec. (2.10), con el que `loads.py` ya reparte una fuerza puntual con N_a(x_p): el mismo reparto ata un punto del bulón a su elemento; las fuerzas consistentes ∫Nᵀq ds (2.15) de la interfaz; el mapa isoparamétrico (cap. 9) que ya se invierte |
+| **de Souza Neto, Perić y Owen (2008)** | `Bibliografia/01_…` | La ley uniaxial elastoplástica (§6.2, Box 6.1, perfecta con H = 0, dos límites) y su retorno (§7.2.3, Box 7.1): la de la interfaz (±q_max) y la del acero en su capacidad |
+| La ecuación de la barra con interfaz | Manual de teoría de la referencia (`C_teoria/T02` §1.2, ecs. 3–4); fichas de STR-12 y STR-20 | EA u″ + k(u_r − u) = 0. La atribuyen a Farmer (1975) y a Hyett, Moosavi y Bawden (1996), **que no se han podido conseguir**. Es el equilibrio de un tramo ds y la ley de Hooke: aquí se deduce y se resuelve en forma cerrada, con la interfaz perfectamente plástica (`comprobaciones/barra_interfaz.py`). El manual escribe su matriz sin los términos cruzados de la forma débil (duda 2): la de esta spec sale de la energía, simétrica (D2) |
+| **La solución del refuerzo repartido** (STR-21) | Ficha de STR-21 (el manual, págs. 138–141); **Carranza-Torres (2002/2009) no se ha podido conseguir** (RMRE 42, 175–228, de pago) | Se **deduce aquí** del equilibrio de la corona de roca y bulones y de la ley de Hooke, y se compara con la forma cerrada del manual (`comprobaciones/carranza_torres.py`). **Adheridos**: coinciden a 1e-12 con ρb = a/rb. **Anclados**: con **tres erratas del manual** corregidas (ρb = rb/a escrito por a/rb; (1 + ρb + β) por (1 + ρb + βρb) en el numerador de σr^b; el signo de C1), coinciden a redondeo y u es continuo en rb (P04 no lo era). Se dijeron a la propietaria antes de corregirlas (regla 6). Valores: anclados, T = 0.576 MN por bulón y ur(a) = 0.0348 m; adheridos, T(a) = 0.858 MN y ur(a) = 0.0338 m |
+| Tesis de los Split Set (T02 §3) | Manual de teoría | El deslizamiento a carga constante de un bulón de fricción: la interfaz con límite (D3). Sin autor ni referencias: **no se cita como fuente** de ninguna fórmula |
+
+**No conseguidas** (ninguna bloquea con las decisiones de abajo): Carranza-Torres (2002/2009),
+Farmer (1975), Hyett et al. (1995, 1996), Moosavi (1997, el cable), Cook, Malkus y Plesha (la
+edición sigue sin casar), Pockoski y Duncan (2000, SLP-99), Dight (1982, de la 015). Buscadas el
+2026-12-07: el artículo de 2009 y el de Farmer solo tienen su ficha bibliográfica abierta.
+
+### Las fichas releídas
+
+- **VER-STR-21**: 72 bulones de 1 m, anclados o adheridos, en un túnel de 1 m de radio con elementos
+  infinitos a 6 m. La solución de referencia reparte los bulones de forma continua. **Un bulón
+  unido a la roca en un punto es, en 2D, una carga puntual**: su desplazamiento crece con el
+  logaritmo del tamaño del elemento, así que la solución discreta no converge a la repartida al
+  refinar la malla (la cabeza y la cola de cada bulón ceden más que en el reparto). La estimación
+  con la flexibilidad local de la carga puntual en deformación plana da un axil de los anclados un
+  15–25 % por debajo, y la reproducción en el programa de referencia lo confirma (P04: 0.448 MN
+  frente a 0.576 MN, −22 %; ur(a) = 0.0386 m frente a 0.0348 m). De ahí que sea una comparación
+  (D15, elección de la propietaria).
+- **VER-STR-12**: el bulón de fricción de 0.5 m con interfaz k = 11.2 MN/m/m y q_max = 0.175 MN/m,
+  arrancado con 53, 84 y 87 kN. Con la roca rígida tiene solución cerrada (arriba): elástico hasta
+  83.2 kN, una zona deslizante de 3.5 cm con 84 kN y de 26 cm con 87 kN; la cabeza, 9.95, 15.78 y
+  16.56 mm (la figura de la ficha se lee 9, 14.6 y 15.2). La roca (E = 7500 MPa) cede del orden de
+  10⁻⁵ m, un 0.1 % de la cabeza: **la solución de la barra sobre roca rígida es la del caso** con la
+  roca elástica, con esa diferencia estimada antes de medir.
+- **VER-STR-20**: el bulón adherido con k = 13882 MN/m/m (la rigidez de la lechada, de la fórmula
+  de otro manual: es un dato, no una fuente). La solución cerrada da ω = 24.61 m⁻¹ y q(0) = Fω =
+  2.461 MN/m, el −2.462 MN/m de la figura de la ficha. La de Farmer, 0.2/a = 23.26 m⁻¹ y τ = 0.1σ0,
+  es la misma ecuación con sus números redondeados (5.5 % en ω, 5.5 % en τ(0)): se compara. La roca
+  (E = 75 000 MPa) cede, estimado, menos de un 1 % del desplazamiento de la cabeza.
+- **VER-SLP-99** (clavos, SSR) y **EJ-EXC-01** (puntales, no drenado): de otras fases (D10).
+- **D05** (diálogo de la referencia): cinco tipos con sus valores por defecto, separación fuera del
+  plano de 1 m, placa en la cabeza marcada por defecto, tramo adherido del anclaje del 20 %,
+  pretensado con «fuerza constante en la fase de instalación» marcado; patrón normal al segmento,
+  radial o con ángulo; gráfico de axil a lo largo del bulón con las capacidades. **P04**: el patrón
+  de tres tramos duplicó el bulón de cada unión (73 en vez de 72).
+
+### Decisiones
+
+Cr91 es Crisfield (1991), vol. 1; Z&T, Zienkiewicz y Taylor (2000), vol. 1; dSN, de Souza Neto,
+Perić y Owen (2008).
+
+| # | Duda | Decisión | Por qué |
+|---|---|---|---|
+| D1 | Duda 3, RF-2–RF-4: los tipos | **Cuatro** (elegido por la propietaria): **anclado en los extremos** (también el puntal, D10), **totalmente adherido**, **con interfaz** (de fricción o clavo, con la rigidez y la resistencia de su adherencia) y **anclaje** (un tramo libre desde la cabeza, con placa, y un tramo con interfaz al fondo, con su longitud o su porcentaje, 20 % por defecto como D05). **El cable, fuera**: sin formulación en el manual ni sus fuentes | Los cuatro se construyen con un solo elemento (D2); el cable pide la ley de Moosavi (1997), que no está |
+| D2 | Duda 2, RF-1: el elemento y su unión a la malla | **Un bulón es recto** (de su cabeza a su cola, e su dirección) y **una cadena de barras de dos nudos** (Cr91 §2.1: axil constante, N = EAε, en pequeños desplazamientos) entre sus puntos: la cabeza, los **cruces con los lados de la malla** (con el lado curvo de un T6, su curva), la cola y, en un anclaje, el paso del tramo libre al de interfaz. Cada punto es **un grado propio** (su desplazamiento según e) o **está atado a la roca**: su desplazamiento es e·Σ N_a(x_p) u_a con **las funciones de forma de su elemento entero** (T3 o T6, el mapa invertido; el reparto de Z&T ec. 2.10 que `loads.py` ya usa con una fuerza puntual). **Interfaz** a lo largo de una barra: una fuerza por unidad de longitud τ = k δ, δ = u_barra − e·u_roca, con la energía ½∫kδ² ds: **la matriz simétrica completa, con los términos cruzados** (la del manual no los tiene); 3 puntos de Gauss por barra (exacta con un T6 elástico). Por tipo: **anclado**, una barra con sus dos extremos atados (al elemento de cada uno); **adherido**, barras entre los cruces con sus extremos atados (las barras independientes de T02, ec. 2); **con interfaz**, grados propios en todos sus puntos y la interfaz en todas sus barras, con la cabeza atada si tiene **placa** (por defecto sí, como D05); **anclaje**, la cabeza atada (placa), el tramo libre sin interfaz y el adherido con ella. El motor recibe los puntos, sus grados o sus elementos candidatos y el elemento de la interfaz de cada barra, **ya resueltos fuera** (regla 11) | Un solo elemento con fuentes leídas para los cuatro tipos; atar con las funciones del elemento es lo que ya hace una fuerza puntual, vale con T6 curvos y no pide nudos nuevos en la malla. Las barras entre cruces hacen que cada barra quede dentro de un elemento, donde las funciones de forma son suaves |
+| D3 | Dudas 9 y 10, RF-11: signos, unidades y la interfaz | **N tracción positiva** en el motor y **también en la interfaz** (la magnitud de un bulón, la que da la referencia; dicho junto al gráfico, en `model/conventions.py`). **τ = k(u_barra − u_roca) según e**, de la cabeza a la cola: un arranque da τ < 0 en la cabeza (como la figura de STR-20). **k es una fuerza por unidad de longitud de bulón y de deslizamiento** (kN/m/m), y q_max una fuerza por unidad de longitud (kN/m), por bulón. **La interfaz es perfectamente plástica** en ±q_max (dSN Box 6.1 con H = 0 y Box 7.1), sin residual; sin q_max, elástica | El deslizamiento a carga constante de los bulones de fricción (la tesis de T02 §3) es un límite; la caída de la adherencia no tiene ni fuente ni caso |
+| D4 | Duda 8, RF-6: la rotura del acero | **Frágil a la residual** (elegido por la propietaria): la barra cuyo axil de tracción llega a su **capacidad** se queda en ella durante el escalón; al converger se **marca** y el escalón **se repite** con la residual como límite (la caída de la 008, D5 bis); **residual = capacidad** es perfectamente plástica, sin repetir. **A compresión, elástica** sin límite. La capacidad es opcional (sin ella, elástica). Se marca la barra rota | La figura 3 de T02 (pico, caída vertical, meseta); la marca y la repetición ya están probadas en el solver y dan una caída sin tangente negativa |
+| D5 | Duda 4, RF-8: el pretensado | **Los dos modos** (elegido por la propietaria), solo en el anclado y en el anclaje, sobre su tramo libre: **fuerza constante en la fase de instalación** (por defecto, como D05): en esa fase la barra libre es una fuerza T0 sin rigidez y desde la siguiente una barra que parte de T0; **con rigidez**: la barra entra con N = T0 y lo que la roca cede se lo quita. T0 no supera la capacidad | El primero es el bloqueo tras tesar (la fuerza al final de la instalación es T0); el segundo, el que pide un tesado sin bloqueo. Los dos entran como el estado inicial de la barra, sin carga aparte |
+| D6 | RF-5: la separación fuera del plano | **Por propiedad, 1 m por defecto** (D05). El motor trabaja **por metro**: rigidez, capacidades, k, q_max y T0 divididos por la separación al traducir, y los resultados multiplicados por ella **por bulón**. La separación va con el resultado (regla 12) | Deformación plana por metro, como todo el motor |
+| D7 | Duda 7, RF-7, H1: el patrón | **Sobre un tramo** (de un vértice a otro, o un contorno cerrado entero), cabezas **cada separación medida a lo largo del tramo** desde su inicio; en un contorno cerrado **sin repetir el de cierre** (72, no 73). Orientación: **normal al segmento** (la de la referencia, P04; en un vértice interior del tramo, la bisectriz de las dos normales), **radial desde un punto** (error si un bulón empieza en él) o **con un ángulo desde la horizontal**; hacia el terreno de la fase de instalación por defecto, con «invertir». Longitud, propiedad y fases. Los bulones del patrón llevan su `pattern` y se pueden **desagrupar**; un bulón suelto se coloca con dos clics | Lo que pide H1 sin los defectos vistos en P04; el tramo es el objeto que ya usan condiciones, cargas y revestimientos |
+| D8 | RF-9, RF-10: fases y regiones | **Fase de instalación y, opcional, de retirada** (posterior), editables sin borrar el bulón. **Un bulón que entra empieza sin axil** (salvo su pretensado, D5) y sus grados propios desde cero; **uno que sale deja de sumar**, y lo que aportaba pasa a ser carga (como el revestimiento de la 013, D9). **Error que nombra el bulón y la fase** si en una fase en que está instalado alguno de sus puntos atados o alguna barra con interfaz no tiene un elemento activo (se retira antes, en sus fases); si sale de la malla o tiene longitud nula, al traducir (RF-10). Sin retirada automática | Lo mismo que los revestimientos; un tramo de bulón en el aire no tiene una mecánica fijada y el número cambiaría sin decirlo |
+| D9 | H4 (STR-12, STR-20): la fuerza de arranque | **Una fuerza en la cabeza de un bulón con interfaz y sin placa**, positiva hacia fuera (el arranque), **en totales por fase** (valor × factor, como las cargas, 004 D10). En el motor, una carga sobre un grado propio | Los dos casos de la interfaz la necesitan; sobre un punto atado sería una carga puntual en la roca, que ya existe |
+| D10 | Dudas 5 y 6: clavos y puntales | **El clavo es el bulón con interfaz**; VER-SLP-99 (SSR, comparación) es de la 020. **El puntal es el anclado**: una barra entre dos puntos, elástica a compresión, instalada y retirada por fase; EJ-EXC-01 (no drenado) es de la fase 5. En el SSR los bulones **entran sin reducir** (como las vigas de la 013) | Ningún caso de esta fase los pide; con D1 y D4 ya existen |
+| D11 | RF-12: Python y Rust | **No se toca `rust/`**: los bulones los calcula la referencia en Python para las dos variantes, como las vigas (013, D11); las identidades, con las dos, iguales a redondeo | Los bulones son pocos al lado de los triángulos |
+| D12 | Axisimetría | **Fuera**: el motor rechaza bulones en axisimetría | Un bulón en axisimetría sería un anillo: otro elemento, sin caso |
+| D13 | H2, RF-11: los resultados | Por fase y por bulón, **por bulón** (× separación): el **axil de cada barra** (y su tensión N/A), si se **rompió** y si era una fuerza constante; en los puntos de la interfaz, **τ, el deslizamiento y si desliza**; el desplazamiento según e de cada punto. En el `.h5`, grupos opcionales; una consulta (`bolt_forces`); el informe; en la interpretación, **la tabla y el gráfico de axil (y de τ) a lo largo del bulón, por fase, con sus capacidades** (como los diagramas de la 013, D13: se adelanta de la 016) | Lo que pide H2 y lo que da la referencia (D05 §3) |
+| D14 | El modelo y el archivo | **Propiedades de bulón** (una tabla: nombre, color, tipo, E, diámetro o área, capacidad y residual, separación, k y q_max, placa, tramo adherido, pretensado y su modo) y **bulones** (propiedad, cabeza, cola, fases de instalación y retirada, fuerza de arranque y sus factores, nombre, patrón). **Versión 9** del archivo, que lee la 8 | Como los revestimientos |
+| D15 | Los casos | (elegido por la propietaria para STR-21) **Caso 027, STR-12** (validación): el bloque de la ficha con la roca elástica frente a la barra sobre roca rígida, con 53, 84 y 87 kN; **tolerancias escritas antes de medir: 2 % en el desplazamiento de la cabeza y 1 % de F en N en cada punto** (la roca, estimada en 0.1 %; la discretización de la zona deslizante). **Caso 028, STR-20** (validación): el bulón adherido con interfaz elástica, 0.1 MN; **2 % de q(0) en q y 2 % en la cabeza** (la roca, estimada por debajo del 1 %); Farmer, comparación. **Caso 029, STR-21** (comparación): cuarto de corona con 18 bulones (a 2.5° + 5°k), contorno fijo lejano, las dos variantes frente a la solución repartida, con la diferencia **estimada antes de medir**: axil de los anclados entre −10 % y −30 %, ur(a) entre +3 % y +15 %; adheridos, por medir y explicar. Las mallas, por sus estudios (regla 9). **Identidades** (en la suite): la barra con interfaz sobre roca rígida (exacta al refinar); el anclado entre dos puntos (EA/L, axil constante, la reacción); el adherido que cruza de lado a lado un bloque en deformación homogénea (N = EAε exacto y el campo sigue homogéneo, con T3 y T6); sólido rígido sin fuerzas; la rotura (a la residual, y perfectamente plástica); los dos pretensados; instalar y retirar sin más; Rust = referencia. **Regla 7**: tipo, capacidad, residual, k, q_max, placa, tramo adherido, separación, pretensado y su modo mueven el número | STR-12 y STR-20 tienen solución exacta con la roca rígida y la roca real cede poco; STR-21 no puede ser validación (la fila de la ficha y la elección de la propietaria) |
+| D16 | Partes y versiones | **Cuatro partes, todas en `main`** (no tocan `rust/`): **A, v0.0.49**, el motor (barras, interfaz, rotura, pretensado, cargas, fases, resultados) con sus identidades; **B, v0.0.50**, el modelo, el archivo, la traducción (cruces y patrón), las operaciones, el `.h5`, la consulta y el informe; **C, v0.0.51**, la interfaz (propiedades, colocar, patrón, dibujo, tabla y gráfico); **D, v0.0.52**, los casos 027 a 029, `docs/motor/bulones.md` y el cierre | Como en la 013 |
+
+### Consecuencias en el resto del proyecto
+
+- **Spec 015**: la interacción bulón-junta (Dight 1982) se apoya en los cruces de D2 (una junta
+  corta las barras de un bulón).
+- **Spec 016**: se queda con la interfaz estructural y los elementos infinitos; los gráficos de
+  bulones llegan aquí (D13).
+- **Spec 020**: los clavos en el SSR (VER-SLP-99).
+- `plan_de_desarrollo.md`, «Spec 014»: cuatro tipos, el cable fuera, STR-21 como comparación.
+- Fichas VER-STR-12, VER-STR-20 y VER-STR-21, en su «Seguimiento» al cerrar; S06, duda 1, resuelta.
+
 ## Antes de abrirla: reevaluar esta spec
+
+*(Todos hechos el 2026-12-07: lo encontrado, en «Revisión del 2026-12-07».)*
 
 Este borrador se escribió antes de que existieran las specs que lo preceden; el código, el núcleo y
 OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
 
-- [ ] Contrastarla con el código de este programa y con las specs cerradas desde el 2026-11-23: qué
+- [x] Contrastarla con el código de este programa y con las specs cerradas desde el 2026-11-23: qué
       ya está hecho, qué cambió y qué se movió de sitio.
-- [ ] Mirar qué tienen ya OGR Slip2D y `ogr_core` en la etiqueta fijada. Lo genérico se pide a la
+- [x] Mirar qué tienen ya OGR Slip2D y `ogr_core` en la etiqueta fijada. Lo genérico se pide a la
       sesión de OGR-Core, no se copia (`AGENTS.md`, «Un núcleo y varios programas»). Puntos de
       partida vistos al escribir el borrador (núcleo v0.2.6):
       - Núcleo, `ogr_core/support/support.py`: en equilibrio límite los soportes son fuerzas, no
@@ -37,10 +160,10 @@ OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
         cada bulón.
       - Lo observado: `dialogos/D05` (cinco tipos con sus valores por defecto, patrón, gráfico y
         tabla), `reproducciones/P04` (STR-21); teoría en `C_teoria/T02` §1 y §3.
-- [ ] Leer y comprobar las fuentes de «Validación numérica» y de «Fuentes por conseguir»; las fichas
+- [x] Leer y comprobar las fuentes de «Validación numérica» y de «Fuentes por conseguir»; las fichas
       de los casos no son fuente.
-- [ ] Releer las fichas de los casos que la cierran y su «Seguimiento».
-- [ ] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
+- [x] Releer las fichas de los casos que la cierran y su «Seguimiento».
+- [x] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
       la propietaria.
 
 ## Depende de
