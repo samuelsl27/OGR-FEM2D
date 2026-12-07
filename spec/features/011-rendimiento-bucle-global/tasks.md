@@ -149,13 +149,16 @@
 
 ### Parte G — el camino en el bucle (v0.0.37, `main`)
 
-- [ ] G1. **El protocolo del estudio** (D19), escrito en el changelog **antes de medir**:
+- [x] G1. **El protocolo del estudio** (D19), escrito en el changelog **antes de medir**:
   - candidatos: κ ∈ {1.25, 2, 5}, ε_r ∈ {1e-4, 1e-5, 1e-6} y N_r ∈ {100, 300, 1000};
   - casos: el anillo de 16 × 48 y el 002 de 16 × 64 y de 8 × 32 con el camino forzado, todos con
     ψ = 0, y los dos de RF-11;
   - criterios, en orden: RF-10, el cierre, RF-11 y el coste;
   - la medida del desvío de la E4 con cada κ, en un punto y en cada caso (añadida el 2026-12-07);
   - la regla de cada valor.
+
+  *Hecho (2026-12-07)*: en `CHANGELOG_v0.0.37.md`, «G1», antes de programar el camino y de medir;
+  los casos C1 a C5, los candidatos barridos de uno en uno y los criterios en orden.
 - [ ] G2. **`solve_stage(…, regularized=None)`** (D14, D18, D23):
   - entra solo cuando el camino normal no converge, en una fase con un material no asociado de una
     ley que lo admite;
