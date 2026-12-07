@@ -380,10 +380,14 @@
       "iteraciones_max": 5
     },
     "malla": {
-      "vigas_por_metro_euler_bernoulli": null,
-      "vigas_por_metro_timoshenko": null,
-      "estudio": null
+      "rectas_euler_bernoulli": 10,
+      "rectas_timoshenko": 10,
+      "arco_euler_bernoulli": 12,
+      "arco_timoshenko": 12,
+      "unidad": "vigas en los 10 m de una recta (de tres nudos con Timoshenko) y en el semicírculo",
+      "estudio": "2026-12-07, con Rust. Rectas: con 10 vigas, Euler-Bernoulli 9.9e-13 del mayor valor y Timoshenko 6.0e-5 (la viga 3 es la de Euler-Bernoulli de la tabla; la de Timoshenko difiere en 2e-5). Arco de Timoshenko (curvo, tres nudos): 0.14 %, 0.018 %, 0.0023 % con 12, 24 y 48. Arco de Euler-Bernoulli (cuerdas), con N y V de los vértices en los ejes de la bisectriz (decisión de la propietaria del 2026-12-07, spec 013, D17): 0.83 %, 0.21 %, 0.052 %, 0.013 % con 12, 24, 48 y 96; las reacciones de los arranques, 0.72 % con 12. Los dos arcos cumplen con 12. Antes de la decisión, con N y V en los ejes de cada cuerda, convergían con h (V 33.8 % con 12 a 1.06 % con 384)"
     }
   },
-  "notas": "Escrito antes de medir (spec 013, T0b). Sin terreno: solo las vigas en el motor. Las muestras son de 1 en 1 m en las rectas y de 15 en 15 grados en el arco; los nudos de la malla las contienen. Corregido el 2026-12-07 antes de medir el caso (regla 6, en el changelog de la v0.0.45): V(L) de la viga 1 era el valor después del apoyo (0) y no el de la viga (-wL/2); el script contaba la reacción del rodillo. La tolerancia de la fase pasó de 1e-10 a 1e-8 antes de medir (2026-12-07): con vigas el residuo relativo se estanca hacia 1e-9 por redondeo (la rigidez axial y la de cortante frente a la de flexión), y 1e-10 no se alcanza; el defecto del programa es 1e-7."
+  "notas": "Escrito antes de medir (spec 013, T0b). Sin terreno: solo las vigas en el motor. Las muestras son de 1 en 1 m en las rectas y de 15 en 15 grados en el arco; los nudos de la malla las contienen. Corregido el 2026-12-07 antes de medir el caso (regla 6, en el changelog de la v0.0.45): V(L) de la viga 1 era el valor después del apoyo (0) y no el de la viga (-wL/2); el script contaba la reacción del rodillo. La tolerancia de la fase pasó de 1e-10 a 1e-8 antes de medir (2026-12-07): con vigas el residuo relativo se estanca hacia 1e-9 por redondeo (la rigidez axial y la de cortante frente a la de flexión), y 1e-10 no se alcanza; el defecto del programa es 1e-7.",
+  "comparacion_en_el_arco": "N y V en cada vértice interior, en los ejes de la bisectriz de las dos vigas que llegan (D17); M en todos; en los arranques, que no tienen vecina, la reacción del apoyo (H y V), que no depende de los ejes: H = 28.5398 kN hacia dentro y V = 78.5398 kN hacia arriba en cada uno"
 }

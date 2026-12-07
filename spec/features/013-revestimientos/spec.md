@@ -1,10 +1,19 @@
 # Spec 013 — Revestimientos
 
+> **Hecha el 2026-12-07 (v0.0.45 a v0.0.48)**: las tareas T0 a T16, cada parte con la suite entera
+> en verde. **D1–D16 aprobadas por la propietaria el 2026-12-07** (D1, D5–D8 y D13 elegidas por
+> ella; el resto, con este documento), y **D17**, su decisión sobre el primero de los dos hallazgos
+> de los casos (abajo). Los dos hallazgos (regla 6), dichos antes de corregir y decididos por ella el
+> mismo día: el momento del caso 025 converge a −12.6 % de max|M| de Schwartz y Einstein (1980),
+> como el programa de referencia (−12.7 %): **el caso valida N y la cara traccionada, y M es
+> informativo**; en el arco de vigas de Euler-Bernoulli del caso 026, N y V leídos en los ejes de
+> cada cuerda convergían con h: **se leen en los vértices en los ejes de la bisectriz** (D17).
+>
 > **Revisada el 2026-12-07; las cuatro decisiones de fondo, elegidas por la propietaria el mismo
 > día** entre las opciones propuestas: **Euler-Bernoulli y Timoshenko** (D1), **plastificación
 > perfecta por capas** (D6), **sección compuesta, rótulas y peso propio** dentro del alcance (D5,
 > D7, D8) y **los diagramas de esfuerzos** en esta spec (D13), no en la 016. El resto (D2–D4,
-> D9–D12, D14–D16) sale de ellas y de las fuentes, y queda para su OK con este documento. El cómo,
+> D9–D12, D14–D16) sale de ellas y de las fuentes, y lo aprobó con este documento el mismo día. El cómo,
 > en `plan.md`; las tareas, en `tasks.md`. Versiones (D16): **v0.0.45** (A, el motor), **v0.0.46**
 > (B, el modelo, el archivo, las operaciones y los resultados), **v0.0.47** (C, la interfaz) y
 > **v0.0.48** (D, los casos 025 y 026 y el cierre). Lo que sigue a la revisión es el borrador de
@@ -102,6 +111,7 @@ Einstein (1980).
 | D13 | H1, RF-2: los resultados | Por fase y por viga: **N, V y M en sus extremos** (por equilibrio del elemento: fuerzas internas menos la carga de la propia viga) **y en sus puntos**, si cada punto **plastificó**, **N y M de cada componente** y los giros. En el `.h5`, grupos opcionales; una consulta (`liner_forces`); el informe; en la interpretación, **la tabla y los diagramas de N, V y M a lo largo del revestimiento** (elegido por la propietaria: se adelanta de la 016) | Lo que pide H1–H3; los extremos por equilibrio del elemento son exactos en una viga de Euler-Bernoulli recta con cargas consistentes |
 | D14 | El modelo y el archivo | **Propiedades de revestimiento** (una tabla como la de materiales: nombre, color, formulación, componentes, capas) y **revestimientos** (propiedad, tramo, fase de instalación y de retirada, rótulas, extremos, nombre). **Versión 8** del archivo, que lee la 7 | Como los materiales y las condiciones, que ya son así |
 | D15 | Los casos | **Caso 025, STR-07** (SE80, 2.4a–b), en la suite: cuarto de corona con el hueco y el revestimiento, **b = 100 a**, contorno fijo, rodillos y giro impedido en los ejes (la simetría), excavación y revestimiento en la misma fase, Euler-Bernoulli; **tolerancias escritas antes de medir: 1 % en N en cada nudo del revestimiento, 2 % del máximo de |M| en M en cada nudo**, y la cara traccionada de D2; la malla, la de su estudio de convergencia (regla 9). **Caso 026, STR-16**: las cinco vigas solas, con su estática calculada aquí (isostáticas, y la 3 por compatibilidad); Euler-Bernoulli **exacta en los nudos** (1e-9 de la mayor) en las rectas y **1 %** en el arco (poligonal), Timoshenko **1 %**, con su número de vigas por estudio. **Identidades** (en la suite): sólido rígido, equilibrio de un tramo libre, Timoshenko → Euler-Bernoulli al crecer GA, la sección por capas (N y M plásticos, el EI con 1 − 1/n²), el voladizo que agota en Mp, la compuesta (reparto por EA y EI), el revestimiento que tiende a rigidez nula es Kirsch, **P20** (la mitad de los esfuerzos con la mitad retenida), instalar y retirar sin más devuelve el estado sin él, Rust = referencia. **Regla 7**: formulación, capas, resistencias, peso, rótula y extremos mueven el número | STR-07 es analítico con fuente; STR-16, la estática que la ficha no cita. La tolerancia de M es mayor porque M es una diferencia pequeña (1 − 2a₂* + 2b₂* = 0.030) |
+| D17 | Hallazgo del caso 026 (2026-12-07, decidido por la propietaria) | **En un nudo entre dos vigas de un revestimiento, N y V se leen en los ejes de la bisectriz de sus tangentes**: la fuerza sobre la sección, f = N e − V n en los ejes de cada extremo, es el mismo vector desde las dos vigas, y sus componentes sobre la tangente media son las de la sección de la poligonal en su vértice (`results/liners.at_vertices`, en las consultas, la tabla, los diagramas y el informe). En una recta no cambia nada; el motor guarda los ejes de cada viga (`BeamForces.ends`). En un extremo sin vecina, los de su viga | En los ejes de cada cuerda, N y V de un arco poligonal convergían con h (V del 026: 33.8 % con 12 vigas, 1.06 % con 384); en la bisectriz, con h² (0.83 % con 12) |
 | D16 | Partes y versiones | **Cuatro partes, todas en `main`** (no tocan `rust/`): **A, v0.0.45**, el motor (vigas, giros, capas, compuesta, rótulas, peso, cargas, fases, resultados) con sus identidades; **B, v0.0.46**, el modelo, el archivo, la traducción, las operaciones, el `.h5`, las consultas y el informe; **C, v0.0.47**, la interfaz (propiedades, colocar y editar revestimientos, dibujo, tabla y diagramas); **D, v0.0.48**, los casos 025 y 026, `docs/motor/vigas.md` y el cierre | Como en la 012 |
 
 ### Consecuencias en el resto del proyecto
@@ -263,14 +273,22 @@ Otros que piden `VIGA` y son de otras fases: `VER-CON-02` (fase 4), `VER-DYN-03`
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1, D5–D8, D13 elegidas el
-      2026-12-07; el resto, con este documento)
-- [ ] Convenio de signos de los esfuerzos fijado y documentado antes de programar
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
-- [ ] STR-07 y STR-16 dentro de la tolerancia fijada antes de medir, con la malla y el estudio de
-      convergencia que la justifican (regla 9)
-- [ ] Las identidades de la tabla, en verde y con dientes; referencia y Rust idénticas
-- [ ] Changelog con lo encontrado; fichas STR-07 y STR-16 con su «Seguimiento»
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D16 el 2026-12-07; D17,
+      su decisión sobre el hallazgo del caso 026)
+- [x] Convenio de signos de los esfuerzos fijado y documentado antes de programar (D2,
+      `docs/motor/vigas.md`, en la T1)
+- [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo: RF-1 (la viga sobre un
+      tramo, `test_liners_model_v0046`), RF-2 (los esfuerzos con su convenio, `test_beams_*_v0045`,
+      `conventions.user_axial`), RF-3 (espesor o A e I por metro), RF-4 (capas, D6), RF-5 (compuesta),
+      RF-6 (rótulas y extremos), RF-7 (instalar y retirar sin borrar), RF-8 (un revestimiento suelto,
+      nombrado), RF-9 (la referencia para las dos variantes, D11), RF-10 (el peso, D8; los demás,
+      fuera); la regla 7 en `TestRule7` y en la traducción
+- [x] STR-07 y STR-16 dentro de la tolerancia fijada antes de medir, con la malla y el estudio de
+      convergencia que la justifican (regla 9): N del 025 con 32 × 16 (−0.42 %), y su M informativo
+      por decisión de la propietaria (−12.6 %, como el programa de referencia); el 026 entero con 10
+      vigas en las rectas y 12 en los dos arcos, con D17
+- [x] Las identidades de la tabla, en verde y con dientes; referencia y Rust idénticas
+- [x] Changelog con lo encontrado; fichas STR-07 y STR-16 con su «Seguimiento»
 
 ## Dudas abiertas
 

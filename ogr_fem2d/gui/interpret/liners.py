@@ -44,7 +44,8 @@ class LinerForcesDialog(QDialog):
         note = QLabel(tr(
             "Stage %s. N compression positive; a positive moment pulls the face on the right "
             "of the liner's direction (from the start of its stretch to its end); V = dM/ds. "
-            "Per metre out of plane.") % got.get("stage", ""))
+            "At a node between two beams, N and V on the bisector of the two. Per metre out of "
+            "plane.") % got.get("stage", ""))
         note.setWordWrap(True)
         lay.addWidget(note)
         if got.get("state", "valid") != "valid":

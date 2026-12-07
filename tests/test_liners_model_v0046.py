@@ -43,6 +43,7 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
+import _lined as lined_tunnel
 import _models
 from ogr_fem2d import api
 from ogr_fem2d.api.workspace import Held
@@ -289,7 +290,25 @@ class TestTheResults:
             assert kept.rotations == out[2].rotations
             rows = rl.rows(r, 2)
             assert len(rows) == len(e.beams)
-            assert rows[0].n_start == -out[2].beam_forces[0].ends[0] > 0     # compression
+            # D17: the rows read N and V at the vertices in the axes of the bisector
+            raw = [f.ends for f in out[2].beam_forces]
+            xy = [[e.nodes[n] for n in b.nodes] for b in e.beams]
+            turned = rl.at_vertices(xy, raw, closed=True)
+            assert [(x.n_start, x.v_start, x.m_start, x.n_end, x.v_end, x.m_end)
+                    for x in rows] == [(-a[0], a[1], a[2], -a[3], a[4], a[5]) for a in turned]
+            # where no force acts at the node, both beams read the same section there; in the
+            # axes of each chord they do not (the arc of case 026, Euler-Bernoulli)
+            arc = lined_tunnel.arc_beam(12, md.EULER_BERNOULLI)
+            ends = [f.ends for f in analysis.run(arc)[0].beam_forces]
+            pts = [[arc.nodes[n] for n in b.nodes] for b in arc.beams]
+            same = rl.at_vertices(pts, ends)
+            for a, b in zip(same, same[1:]):
+                assert abs(a[3] - b[0]) < 1e-9 * 80 and abs(a[4] - b[1]) < 1e-9 * 80
+            assert max(abs(a[4] - b[1]) for a, b in zip(ends, ends[1:])) > 1.0
+            straight = rl.at_vertices([[(0.0, 0.0), (1.0, 0.0)], [(1.0, 0.0), (2.0, 0.0)]],
+                                      [(1.0, 2.0, 3.0, 4.0, 5.0, 6.0), (7.0, 8.0, 9.0, 1.0, 2.0, 3.0)])
+            assert straight == [(1.0, 2.0, 3.0, 4.0, 5.0, 6.0), (7.0, 8.0, 9.0, 1.0, 2.0, 3.0)]
+            assert rows[0].n_start > 0                                        # compression
             assert abs(rows[-1].s_end - 6.2832) < 0.01                      # round the ring
             text = info.to_text(info.report(m, opened))
             assert "Liners" in text and "Liner 0 (Anillo)" in text and "max |N|" in text

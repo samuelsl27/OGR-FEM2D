@@ -41,7 +41,16 @@ valores de control de la ficha. El 12 % de error en M del programa de referencia
   1 − 2a₂* + 2b₂* = 0.030 de términos de orden uno: hereda su error multiplicado por unas 30 veces.
 - **La cara traccionada en la clave**, la exterior.
 
-## Malla
+## Malla y resultado
 
-`quarter_annulus` con T6, por fijar con su estudio de convergencia (spec 013, T15; regla 9). Hasta
-entonces el caso está en `PENDING` (`tests/test_validation_cases_v001.py`).
+`quarter_annulus` con T6, **32 × 16, crecimiento 1.3^½**, la primera de la familia anidada 16 × 8,
+32 × 16, 64 × 32 y 128 × 64 (crecimiento 1.3^(1/2^k)) que cumple N: +1.07 %, +0.47 %, −0.42 %,
+−0.41 %. En la clave tracciona la cara exterior en todas (con 32 × 16, fibra exterior −57.8 MPa e
+interior −88.1 MPa).
+
+**M, informativo** (decisión de la propietaria del 2026-12-07): −23.4 %, −15.0 %, −13.1 % y −12.6 %
+de max|M| con la misma familia, lejos del 2 % escrito antes de medir. El programa de referencia dio
+−12.7 % (P03) y su manual dice 12.18 %: dos cálculos independientes convergen al mismo sitio. M es la
+diferencia pequeña 1 − 2a₂* + 2b₂* = 0.030 de términos de orden uno, y la relación del anillo de la
+fuente, ec. (A.24b), usa la curvatura (u″ + u)/R² sin la parte de la extensión del anillo (hipótesis,
+sin comprobar). El caso valida N y la cara traccionada; M queda como comparación.

@@ -421,7 +421,8 @@ def liner_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = No
     along each liner from its start: its ends and their distance along it
     (m), N (kN/m, COMPRESSION POSITIVE), V (kN/m) and M (kN m/m) at each end,
     M positive pulling the face on the right of the liner's direction and V
-    = dM/ds; whether a point of the beam yielded; and the N and M of every
+    = dM/ds, and at a node between two beams N and V on the bisector of the
+    two (D17); whether a point of the beam yielded; and the N and M of every
     component of its section at its points. ``liner``: one liner only (its
     index). Per liner, the largest |N|, |V| and |M| and the beams that
     yielded."""
@@ -434,6 +435,7 @@ def liner_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = No
     return {"state": opened.status, "stage": view.info["id"],
             "units": {"N": "kN/m", "V": "kN/m", "M": "kN m/m", "s": "m"},
             "convention": "N compression positive; M positive pulls the face on the right of "
-                          "the liner's direction; V = dM/ds (spec 013, D2)",
+                          "the liner's direction; V = dM/ds (spec 013, D2); at a node between "
+                          "two beams, N and V on the bisector of the two (D17)",
             "rows": [liners.as_dict(row) for row in table],
             "extremes": {str(k): v for k, v in liners.extremes(table).items()}}

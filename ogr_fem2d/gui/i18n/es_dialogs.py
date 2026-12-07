@@ -952,11 +952,11 @@ ES = {
         "plastifica por capas (solo con espesor).",
     "Property": "Propiedad",
     "Stage %s. N compression positive; a positive moment pulls the face on the right of the "
-    "liner's direction (from the start of its stretch to its end); V = dM/ds. Per metre out of "
-    "plane.":
+    "liner's direction (from the start of its stretch to its end); V = dM/ds. At a node between "
+    "two beams, N and V on the bisector of the two. Per metre out of plane.":
         "Fase %s. N con compresión positiva; un momento positivo tracciona la cara de la derecha "
-        "según el sentido del revestimiento (del principio de su tramo a su final); V = dM/ds. "
-        "Por metro fuera del plano.",
+        "según el sentido del revestimiento (del principio de su tramo a su final); V = dM/ds. En "
+        "un nudo entre dos vigas, N y V sobre la bisectriz de las dos. Por metro fuera del plano.",
     "Yielded": "Plastificado",
     "Thickness": "Espesor",
     "Area (per metre)": "Área (por metro)",

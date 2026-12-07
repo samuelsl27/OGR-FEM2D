@@ -43,7 +43,14 @@ N = −78.54 kN en el arranque izquierdo, H = 28.54 kN.
 - **Euler-Bernoulli en el arco**: 1 % (cuerdas).
 - **Timoshenko**: 1 %.
 
-## Malla
+## Malla y resultado
 
-El número de vigas por metro de cada formulación, por fijar con su estudio (spec 013, T14). Hasta
-entonces el caso está en `PENDING` (`tests/test_validation_cases_v001.py`).
+Rectas con **10 vigas** (de tres nudos con Timoshenko): Euler-Bernoulli 9.9·10⁻¹³ del mayor valor
+(exacta), Timoshenko 6.0·10⁻⁵. Arcos con **12 vigas**: Timoshenko (curvas) 0.14 %; Euler-Bernoulli
+(cuerdas) 0.83 % en N y V de los vértices y 0.29 % en M, y 0.72 % en las reacciones.
+
+**Cómo se leen N y V en el arco** (decisión de la propietaria del 2026-12-07, spec 013, D17): en un
+vértice, en los ejes de la bisectriz de las dos vigas que llegan. Leídos en los ejes de cada cuerda
+convergían con h (V: 33.8 % con 12 vigas, 1.06 % con 384), porque cada cuerda está girada medio
+ángulo respecto al arco; en la bisectriz, con h² (0.83 %, 0.21 %, 0.052 %, 0.013 % con 12 a 96). En
+los arranques, que no tienen vecina, se compara la reacción del apoyo, que no depende de los ejes.

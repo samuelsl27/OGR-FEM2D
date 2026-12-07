@@ -113,7 +113,32 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte D — v0.0.48: los casos y el cierre
 
-- [ ] T14. **El caso 026** (STR-16) medido y en la suite.
-- [ ] T15. **El caso 025** (STR-07): estudio de malla, medido y en la suite.
-- [ ] T16. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/vigas.md`, el plan de
+- [x] T14. **El caso 026** (STR-16) medido y en la suite.
+- [x] T15. **El caso 025** (STR-07): estudio de malla, medido y en la suite.
+- [x] T16. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/vigas.md`, el plan de
   desarrollo, la hoja de ruta, las fichas VER-STR-07 y VER-STR-16 y el changelog 0.0.48.
+
+  *Hecho (2026-12-07, v0.0.48)*, T14 a T16 en un commit: `tests/test_case_025_v0048.py` (2) y
+  `tests/test_case_026_v0048.py` (3).
+
+  **T14, caso 026.** Rectas con 10 vigas: Euler-Bernoulli 9.9·10⁻¹³ del mayor valor (exacta),
+  Timoshenko 6.0·10⁻⁵. Arco de Timoshenko (curvo, tres nudos): 0.14 %, 0.018 % y 0.0023 % con 12, 24
+  y 48. **Hallazgo, decidido**: en el arco de Euler-Bernoulli (cuerdas), M converge con h² (0.29 % a
+  0.0045 % de 12 a 96), pero N y V, leídos en los ejes de cada cuerda, con h (V: 33.8 % con 12 a
+  1.06 % con 384; con 768 el residuo se estanca en 1.7·10⁻⁸). La propietaria eligió (2026-12-07)
+  leerlos en los vértices en los ejes de la bisectriz (D17, `results/liners.at_vertices`): 0.83 %,
+  0.21 %, 0.052 %, 0.013 % de 12 a 96; en los arranques, sin vecina, la reacción (0.72 % con 12). Los
+  dos arcos, con 12.
+
+  **T15, caso 025.** Familia anidada 16 × 8, 32 × 16, 64 × 32 y 128 × 64 (crecimiento 1.3^(1/2^k)): N
+  +1.07 %, +0.47 %, −0.42 %, −0.41 % (la del caso, 32 × 16); en la clave tracciona la cara exterior
+  en todas (D2). **Hallazgo, decidido**: M −23.4 %, −15.0 %, −13.1 %, −12.6 % de max|M|, como el
+  programa de referencia (−12.7 % en P03); la relación del anillo de la fuente, ec. (A.24b), usa la
+  curvatura (u″ + u)/R² sin la parte de la extensión (hipótesis, sin comprobar). La propietaria eligió
+  (2026-12-07) validar N y la cara y dar M como comparación informativa.
+
+  Mutaciones de D17, 2 de 2 detectadas: sin girar a la bisectriz; la tangente de una sola viga.
+
+  **T16.** Los RF uno a uno, en la spec; la regla 7 (`TestRule7`, la traducción) y la 12 (la viga, el
+  módulo y las capas en lo que decide el resultado); `docs/motor/vigas.md`; el plan de desarrollo y la
+  hoja de ruta; las fichas VER-STR-07 y VER-STR-16 con su «Seguimiento».

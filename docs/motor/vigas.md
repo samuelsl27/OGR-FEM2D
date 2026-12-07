@@ -116,6 +116,14 @@ isostática con cualquier formulación, porque la carga consistente tiene la res
 de la repartida). En una viga de tres nudos con terreno, el nudo intermedio recibe su parte de la
 fuerza del terreno y los extremos son las fuerzas nodales del elemento.
 
+**En la lectura** (D17, decisión de la propietaria del 2026-12-07; `results/liners.at_vertices`):
+en un nudo entre dos vigas de un revestimiento, N y V se dan en los ejes de la **bisectriz** de sus
+tangentes. La fuerza sobre la sección, f = N e − V n, es el mismo vector leída desde cada viga; en
+la bisectriz, sus componentes son las de la sección de la poligonal en su vértice. Sobre un arco de
+cuerdas, en los ejes de cada cuerda N y V convergían con h (caso 026: V 33.8 % con 12 vigas); en la
+bisectriz, con h² (0.83 %). En una recta no cambia nada; en un extremo sin vecina, los de su viga.
+El motor guarda los ejes de cada viga.
+
 ## Fases (D9)
 
 Una viga instalada en la fase k y no en la k − 1 **entra sin esfuerzos**, y un giro que entra en el

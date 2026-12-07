@@ -10,8 +10,9 @@
       "valor": 0.01
     },
     "M": {
-      "tipo": "relativa_al_maximo_de_su_valor_absoluto",
-      "valor": 0.02
+      "tipo": "informativo",
+      "valor": null,
+      "por_que": "decisión de la propietaria del 2026-12-07: el caso valida N y la cara traccionada; M converge a -12.6 % de max|M| de la fuente con mallas cada vez más finas, como el programa de referencia (-12.7 %), y se da como comparación informativa (spec 013, T15)"
     }
   },
   "por_que_la_tolerancia": "N: el 1 % de los casos elásticos de la 001 en el valor de cada nudo. M: el 2 % de max|M|, porque M es la diferencia pequeña 1 - 2 a2* + 2 b2* = 0.030 de términos de orden uno y hereda su error multiplicado por ~30; el error del contorno fijo a b = 100 a es del orden de (a/b)^2 en cada término. Escritas antes de medir (spec 013, T0b)",
@@ -102,7 +103,13 @@
           "theta": 90,
           "valor": 0.7030850519856718
         }
-      ]
+      ],
+      "informativo": true,
+      "medido": {
+        "32x16": -0.1504,
+        "128x64": -0.1261,
+        "como": "error relativo a max|M| en el peor nudo"
+      }
     },
     {
       "magnitud": "cara_traccionada_en_la_clave",
@@ -149,10 +156,10 @@
     "malla": {
       "generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus",
       "elemento": "T6",
-      "n_radial": null,
-      "n_theta": null,
-      "crecimiento": null,
-      "estudio": null
+      "n_radial": 32,
+      "n_theta": 16,
+      "crecimiento": 1.140175425099138,
+      "estudio": "2026-12-07, con Rust; familia anidada 16x8, 32x16, 64x32, 128x64 con crecimiento 1.3^(1/2^k): N +1.07 %, +0.47 %, -0.42 %, -0.41 %; la de 32x16 es la primera que cumple N. M -23.4 %, -15.0 %, -13.1 %, -12.6 % de max|M|: no cumple con ninguna, y converge lejos de la fuente (el programa de referencia dio -12.7 %, P03). En la clave tracciona la cara exterior en todas (fibra exterior -57.8 MPa, interior -88.1 MPa con 32x16). M, informativo por decisión de la propietaria (2026-12-07)"
     }
   },
   "notas": "Escrito antes de medir (spec 013, T0b). Valores de comprobaciones/einstein_schwartz.py; coinciden con los de control de la ficha. El 12 % de error en M del programa de referencia (P03) no es un valor esperado. La tolerancia de la fase pasó de 1e-10 a 1e-8 antes de medir (2026-12-07): con vigas el residuo relativo se estanca hacia 1e-9 por redondeo (la rigidez axial y la de cortante frente a la de flexión), y 1e-10 no se alcanza; el defecto del programa es 1e-7."

@@ -72,7 +72,8 @@ positiva, M positivo tracciona la cara derecha, V = dM/ds; `docs/motor/vigas.md`
 (b × p × 5: s, N, M, Q y si plastificó), `parts` (b × p × c × 2: N y M de cada componente), `states`
 (b × p × w: el estado de los puntos) y `rotation_reactions` (k × 2: giro y momento de su apoyo); NaN
 donde la viga no está instalada. Las consultas los dan con N con compresión positiva
-(`results/liners.py`, `conventions.user_axial`).
+(`results/liners.py`, `conventions.user_axial`) y, en los nudos entre dos vigas de un revestimiento,
+N y V en los ejes de la bisectriz de las dos (spec 013, D17); el archivo guarda los de cada viga.
 
 ### `/deciding`
 
