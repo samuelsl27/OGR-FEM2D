@@ -1,0 +1,389 @@
+{
+  "id": "026-vigas-clasicas",
+  "ficha": "VER-STR-16",
+  "fuente": "Estática de las vigas (equilibrio; la viga 3 por compatibilidad con el método de las fuerzas), calculada en spec/features/013-revestimientos/comprobaciones/vigas_clasicas.py. La ficha no cita autor y la ley de M impresa de su viga 4 no se anula en la rótula (errata): no se usa su tabla",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "tolerancias": {
+    "euler_bernoulli_rectas": {
+      "valor": 1e-09,
+      "relativa_a": "el mayor |V| o |M| de la viga",
+      "por_que": "con cargas consistentes la viga de Euler-Bernoulli recta da exactos los desplazamientos de sus nudos, y los esfuerzos en los extremos por equilibrio del elemento son los de la estática"
+    },
+    "euler_bernoulli_arco": {
+      "valor": 0.01,
+      "relativa_a": "el mayor |V| o |M| del arco",
+      "por_que": "el arco se aproxima por cuerdas"
+    },
+    "timoshenko": {
+      "valor": 0.01,
+      "relativa_a": "el mayor |V| o |M| de la viga",
+      "por_que": "funciones del lado con integracion reducida: converge con el numero de vigas"
+    }
+  },
+  "por_que_la_tolerancia": "Escritas antes de medir (spec 013, T0b)",
+  "vigas": [
+    {
+      "viga": 1,
+      "esquema": "biapoyada: articulación fija en x = 0, rodillo en x = L",
+      "muestras": [
+        {
+          "x": 0.0,
+          "V": 50.0,
+          "M": 0.0
+        },
+        {
+          "x": 1.0,
+          "V": 40.0,
+          "M": 45.0
+        },
+        {
+          "x": 2.0,
+          "V": 30.0,
+          "M": 80.0
+        },
+        {
+          "x": 3.0,
+          "V": 20.0,
+          "M": 105.0
+        },
+        {
+          "x": 4.0,
+          "V": 10.0,
+          "M": 120.0
+        },
+        {
+          "x": 5.0,
+          "V": 0.0,
+          "M": 125.0
+        },
+        {
+          "x": 6.0,
+          "V": -10.0,
+          "M": 120.0
+        },
+        {
+          "x": 7.0,
+          "V": -20.0,
+          "M": 105.0
+        },
+        {
+          "x": 8.0,
+          "V": -30.0,
+          "M": 80.0
+        },
+        {
+          "x": 9.0,
+          "V": -40.0,
+          "M": 45.0
+        },
+        {
+          "x": 10.0,
+          "V": 0.0,
+          "M": 0.0
+        }
+      ]
+    },
+    {
+      "viga": 2,
+      "esquema": "voladizo empotrado en x = 0",
+      "muestras": [
+        {
+          "x": 0.0,
+          "V": 100.0,
+          "M": -500.0
+        },
+        {
+          "x": 1.0,
+          "V": 90.0,
+          "M": -405.0
+        },
+        {
+          "x": 2.0,
+          "V": 80.0,
+          "M": -320.0
+        },
+        {
+          "x": 3.0,
+          "V": 70.0,
+          "M": -245.0
+        },
+        {
+          "x": 4.0,
+          "V": 60.0,
+          "M": -180.0
+        },
+        {
+          "x": 5.0,
+          "V": 50.0,
+          "M": -125.0
+        },
+        {
+          "x": 6.0,
+          "V": 40.0,
+          "M": -80.0
+        },
+        {
+          "x": 7.0,
+          "V": 30.0,
+          "M": -45.0
+        },
+        {
+          "x": 8.0,
+          "V": 20.0,
+          "M": -20.0
+        },
+        {
+          "x": 9.0,
+          "V": 10.0,
+          "M": -5.0
+        },
+        {
+          "x": 10.0,
+          "V": 0.0,
+          "M": 0.0
+        }
+      ]
+    },
+    {
+      "viga": 3,
+      "esquema": "empotrada en x = 0 y con rodillo en x = L",
+      "muestras": [
+        {
+          "x": 0.0,
+          "V": 62.5,
+          "M": -125.0
+        },
+        {
+          "x": 1.0,
+          "V": 52.5,
+          "M": -67.5
+        },
+        {
+          "x": 2.0,
+          "V": 42.5,
+          "M": -20.0
+        },
+        {
+          "x": 3.0,
+          "V": 32.5,
+          "M": 17.5
+        },
+        {
+          "x": 4.0,
+          "V": 22.5,
+          "M": 45.0
+        },
+        {
+          "x": 5.0,
+          "V": 12.5,
+          "M": 62.5
+        },
+        {
+          "x": 6.0,
+          "V": 2.5,
+          "M": 70.0
+        },
+        {
+          "x": 7.0,
+          "V": -7.5,
+          "M": 67.5
+        },
+        {
+          "x": 8.0,
+          "V": -17.5,
+          "M": 55.0
+        },
+        {
+          "x": 9.0,
+          "V": -27.5,
+          "M": 32.5
+        },
+        {
+          "x": 10.0,
+          "V": -37.5,
+          "M": 0.0
+        }
+      ],
+      "reaccion_del_rodillo": {
+        "euler_bernoulli": 37.5,
+        "timoshenko": 37.50074996250187
+      }
+    },
+    {
+      "viga": 4,
+      "esquema": "empotrada en x = 0, rodillo en x = L, rótula en x = 8",
+      "muestras": [
+        {
+          "x": 0.0,
+          "V": 90.0,
+          "M": -400.0
+        },
+        {
+          "x": 1.0,
+          "V": 80.0,
+          "M": -315.0
+        },
+        {
+          "x": 2.0,
+          "V": 70.0,
+          "M": -240.0
+        },
+        {
+          "x": 3.0,
+          "V": 60.0,
+          "M": -175.0
+        },
+        {
+          "x": 4.0,
+          "V": 50.0,
+          "M": -120.0
+        },
+        {
+          "x": 5.0,
+          "V": 40.0,
+          "M": -75.0
+        },
+        {
+          "x": 6.0,
+          "V": 30.0,
+          "M": -40.0
+        },
+        {
+          "x": 7.0,
+          "V": 20.0,
+          "M": -15.0
+        },
+        {
+          "x": 8.0,
+          "V": 10.0,
+          "M": 0.0
+        },
+        {
+          "x": 9.0,
+          "V": 0.0,
+          "M": 5.0
+        },
+        {
+          "x": 10.0,
+          "V": -10.0,
+          "M": 0.0
+        }
+      ]
+    },
+    {
+      "viga": 5,
+      "esquema": "semicírculo de r = 5 m del arranque izquierdo (phi = 0) al derecho (phi = 180) por la clave, articulado en los arranques, rótula en la clave; carga por unidad de longitud de arco",
+      "muestras": [
+        {
+          "phi": 0,
+          "N": -78.53981633974483,
+          "V": -28.539816339748285,
+          "M": -0.0
+        },
+        {
+          "phi": 15,
+          "N": -70.60634550792139,
+          "V": -10.62767879045952,
+          "M": -25.03740711651277
+        },
+        {
+          "phi": 30,
+          "N": -59.614892275729595,
+          "V": 1.463732810350713,
+          "M": -30.37537967992278
+        },
+        {
+          "phi": 45,
+          "N": -47.948716031144436,
+          "V": 7.587320695835146,
+          "M": -23.821193753632
+        },
+        {
+          "phi": 60,
+          "N": -37.8061753595217,
+          "V": 8.40258388305358,
+          "M": -12.838146044987491
+        },
+        {
+          "phi": 75,
+          "N": -30.955279058039633,
+          "V": 5.257291486638316,
+          "M": -3.558770163730014
+        },
+        {
+          "phi": 90,
+          "N": -28.539816339748285,
+          "V": -1.7475597364363033e-15,
+          "M": -5.754202492083451e-13
+        },
+        {
+          "phi": 105,
+          "N": -30.955279058039636,
+          "V": -5.257291486638312,
+          "M": -3.5587701637187665
+        },
+        {
+          "phi": 120,
+          "N": -37.80617535952169,
+          "V": -8.40258388305358,
+          "M": -12.838146044966894
+        },
+        {
+          "phi": 135,
+          "N": -47.94871603114443,
+          "V": -7.587320695835146,
+          "M": -23.821193753605556
+        },
+        {
+          "phi": 150,
+          "N": -59.61489227572959,
+          "V": -1.4637328103507095,
+          "M": -30.375379679896785
+        },
+        {
+          "phi": 165,
+          "N": -70.60634550792139,
+          "V": 10.627678790459498,
+          "M": -25.037407116496144
+        },
+        {
+          "phi": 180,
+          "N": -78.53981633974483,
+          "V": 28.539816339748274,
+          "M": 7.543827557449918e-13
+        }
+      ]
+    }
+  ],
+  "convenio": "spec 013, D2: s del primer nudo al último, n = e girado +90 grados; N tracción positiva; M positivo tracciona la cara derecha (-n); V = dM/ds. En una viga recta según +x, el momento de flexión positiva habitual",
+  "modelo": {
+    "carga": {
+      "w": 10.0,
+      "unidad": "kN/m",
+      "direccion": "vertical hacia abajo",
+      "en_el_arco": "por unidad de longitud de arco"
+    },
+    "seccion": {
+      "E": 200000.0,
+      "nu": 1e-05,
+      "espesor": 0.1,
+      "unidad": "kPa y m",
+      "por_que": "la ficha no la da; con ella el cortante de Timoshenko cambia la reacción de la viga 3 en 2e-5"
+    },
+    "longitud": 10.0,
+    "radio_del_arco": 5.0,
+    "posicion_de_la_rotula": 8.0,
+    "fase": {
+      "escalones": 1,
+      "tolerancia": 1e-10,
+      "iteraciones_max": 5
+    },
+    "malla": {
+      "vigas_por_metro_euler_bernoulli": null,
+      "vigas_por_metro_timoshenko": null,
+      "estudio": null
+    }
+  },
+  "notas": "Escrito antes de medir (spec 013, T0b). Sin terreno: solo las vigas en el motor. Las muestras son de 1 en 1 m en las rectas y de 15 en 15 grados en el arco; los nudos de la malla las contienen."
+}

@@ -63,7 +63,10 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: tests/test_cases_018_021_v0030.py). The two of the pore pressures (spec
 #: 010, T0b) were written before measuring too, and have their meshes since
 #: their studies of v0.0.34 (tests/test_cases_022_023_v0034.py).
-PENDING: dict[str, str] = {}
+PENDING: dict[str, str] = {
+    "025-tunel-revestido-einstein-schwartz": "written before measuring (spec 013, T0b); its mesh by its study, T15",
+    "026-vigas-clasicas": "written before measuring (spec 013, T0b); the number of beams by its study, T14",
+}
 
 
 def _cases():

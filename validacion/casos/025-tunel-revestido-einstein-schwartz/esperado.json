@@ -1,0 +1,159 @@
+{
+  "id": "025-tunel-revestido-einstein-schwartz",
+  "ficha": "VER-STR-07",
+  "fuente": "Schwartz, C. W. y Einstein, H. H. (1980), Improved Design of Tunnel Supports, vol. 1, informe UMTA-MA-06-0100-80-4 (MIT, U.S. DOT): §2.2, ecs. (2.1)-(2.2), pág. 12; §2.4, sin deslizamiento, ecs. (2.4a)-(2.4h), págs. 24-25. La solución de Einstein y Schwartz (1979) que cita la ficha, de los mismos autores",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "tolerancias": {
+    "N": {
+      "tipo": "relativa_en_cada_nudo",
+      "valor": 0.01
+    },
+    "M": {
+      "tipo": "relativa_al_maximo_de_su_valor_absoluto",
+      "valor": 0.02
+    }
+  },
+  "por_que_la_tolerancia": "N: el 1 % de los casos elásticos de la 001 en el valor de cada nudo. M: el 2 % de max|M|, porque M es la diferencia pequeña 1 - 2 a2* + 2 b2* = 0.030 de términos de orden uno y hereda su error multiplicado por ~30; el error del contorno fijo a b = 100 a es del orden de (a/b)^2 en cada término. Escritas antes de medir (spec 013, T0b)",
+  "valores_intermedios": {
+    "C*": 1.5,
+    "F*": 450.00000000000006,
+    "a0*": 0.5446293494704992,
+    "b^": 0.2987060998151571,
+    "b2*": -0.6915800238622809,
+    "a2*": -0.2065791716379752
+  },
+  "comparaciones": [
+    {
+      "magnitud": "N",
+      "donde": {
+        "tipo": "nudos_del_revestimiento"
+      },
+      "unidad": "MN/m",
+      "convenio": "compresion positiva (T de la fuente)",
+      "formula": "(2.4a)",
+      "como": "en cada nudo del revestimiento, frente a T(theta) de su ángulo",
+      "muestras": [
+        {
+          "theta": 0,
+          "valor": 14.611318028708489
+        },
+        {
+          "theta": 15,
+          "valor": 16.085478166247405
+        },
+        {
+          "theta": 30,
+          "valor": 20.112958560496455
+        },
+        {
+          "theta": 45,
+          "valor": 25.61459909228442
+        },
+        {
+          "theta": 60,
+          "valor": 31.116239624072378
+        },
+        {
+          "theta": 75,
+          "valor": 35.14372001832143
+        },
+        {
+          "theta": 90,
+          "valor": 36.61788015586035
+        }
+      ]
+    },
+    {
+      "magnitud": "M",
+      "donde": {
+        "tipo": "nudos_del_revestimiento"
+      },
+      "unidad": "MN m/m",
+      "convenio": "el de la fuente; la cara traccionada la decide D2: en la clave (theta = 90) tracciona la exterior",
+      "formula": "(2.4b)",
+      "como": "en cada nudo del revestimiento, frente a M(theta) de su ángulo, error relativo al máximo de |M|",
+      "muestras": [
+        {
+          "theta": 0,
+          "valor": -0.7030850519856718
+        },
+        {
+          "theta": 15,
+          "valor": -0.6088895160406945
+        },
+        {
+          "theta": 30,
+          "valor": -0.351542525992836
+        },
+        {
+          "theta": 45,
+          "valor": -4.3051542922130173e-17
+        },
+        {
+          "theta": 60,
+          "valor": 0.35154252599283575
+        },
+        {
+          "theta": 75,
+          "valor": 0.6088895160406945
+        },
+        {
+          "theta": 90,
+          "valor": 0.7030850519856718
+        }
+      ]
+    },
+    {
+      "magnitud": "cara_traccionada_en_la_clave",
+      "valor": "exterior",
+      "como": "la tensión de la fibra exterior, N/A + M_exterior, en el nudo de theta = 90, es de tracción mayor que la de la interior (spec 013, D2)"
+    }
+  ],
+  "modelo": {
+    "geometria": {
+      "a": 2.5,
+      "b": 250.0,
+      "unidad": "m",
+      "dominio": "cuarto de corona, rodillos en los ejes, contorno exterior fijo"
+    },
+    "terreno": {
+      "ley": "elastica",
+      "E": 6000.0,
+      "nu": 0.2,
+      "unidad": "MPa"
+    },
+    "revestimiento": {
+      "formulacion": "euler_bernoulli",
+      "E": 20000.0,
+      "nu": 0.2,
+      "espesor": 0.5,
+      "unidad": "MPa y m",
+      "elastico": true,
+      "extremos": "giro impedido en theta = 0 y 90 (simetria)",
+      "contacto": "adherido (comparte los nudos)"
+    },
+    "tension_inicial": {
+      "sigma_xx": 30.0,
+      "sigma_yy": 15.0,
+      "sigma_zz": 15.0,
+      "unidad": "MPa",
+      "convenio": "compresion positiva"
+    },
+    "fase": {
+      "una": "el hueco fuera y el revestimiento instalado",
+      "escalones": 1,
+      "tolerancia": 1e-10,
+      "iteraciones_max": 5
+    },
+    "malla": {
+      "generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus",
+      "elemento": "T6",
+      "n_radial": null,
+      "n_theta": null,
+      "crecimiento": null,
+      "estudio": null
+    }
+  },
+  "notas": "Escrito antes de medir (spec 013, T0b). Valores de comprobaciones/einstein_schwartz.py; coinciden con los de control de la ficha. El 12 % de error en M del programa de referencia (P03) no es un valor esperado."
+}
