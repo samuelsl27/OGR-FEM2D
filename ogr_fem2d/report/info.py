@@ -72,9 +72,14 @@ class Section:
 
 def _n(v) -> str:
     """A number as a person reads it: six significant figures; several (the
-    residual values of a law, the m_b, s, a of Hoek-Brown), each so."""
+    residual values of a law, the m_b, s, a of Hoek-Brown), each so; a value
+    by stage, "stage: value" each."""
     if v is None:
         return "-"
+    if isinstance(v, dict):
+        # a value by stage (the water surface of a material, spec 010, D3):
+        # "stage: value", each so (a dict made the report fail until v0.0.44)
+        return ", ".join(f"{k}: {x if isinstance(x, str) else _n(x)}" for k, x in v.items())
     if isinstance(v, (list, tuple)):
         return ", ".join(_n(x) for x in v)
     if isinstance(v, bool):

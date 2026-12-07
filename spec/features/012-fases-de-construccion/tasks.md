@@ -1,5 +1,8 @@
 # Tareas — Spec 012, fases de construcción completas
 
+> **Cerrada por la propietaria el 2026-12-07.** Todas las tareas hechas (v0.0.40 a v0.0.43); el
+> fallo del informe con agua encontrado en la T11, corregido en la v0.0.44.
+>
 > **Aprobadas por la propietaria (2026-12-07)**, con D1–D13 de `spec.md` y el plan de `plan.md`.
 
 Pequeñas y verificables, ordenadas por dependencia. Al terminar cada una:
@@ -130,5 +133,5 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
   *Hecho (2026-12-07, v0.0.43)*, T15 y T16 en un commit. El caso 024 cumple con la malla del 002:
   +0.96 % y −1.19 % en ur(a), R0 dentro de un elemento en las dos fases; liberarlo todo de una vez
-  es el 002 bit a bit. El convenio de D5, en la cabecera de las specs 013 a 016. **En manos de la
-  propietaria para cerrarla.**
+  es el 002 bit a bit. El convenio de D5, en la cabecera de las specs 013 a 016. Cerrada por la
+  propietaria el 2026-12-07.

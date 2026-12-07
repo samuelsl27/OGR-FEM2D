@@ -1,10 +1,11 @@
 # Spec 012 — Fases de construcción completas
 
-> **Hecha el 2026-12-07 (v0.0.40 a v0.0.43), en manos de la propietaria para cerrarla.** Tareas T0
-> a T16 hechas, cada parte con la suite entera en verde. Lo medido y lo encontrado, en `tasks.md` y
-> en los changelogs de la v0.0.40 a la v0.0.43: el caso 024 cumple con la malla del 002 (+0.96 % y
+> **Cerrada el 2026-12-07 por la propietaria**, con las tareas T0 a T16 hechas (v0.0.40 a
+> v0.0.43), cada parte con la suite entera en verde. Lo medido y lo encontrado, en `tasks.md` y en
+> los changelogs de la v0.0.40 a la v0.0.43: el caso 024 cumple con la malla del 002 (+0.96 % y
 > −1.19 %); el motor rechazaba también el relleno, no solo la reactivación; el informe de un modelo
-> con superficies de agua sale con `TypeError` (regla 6: dicho, sin corregir).
+> con superficies de agua salía con `TypeError` (regla 6: dicho en la v0.0.41 y corregido, con el OK
+> de la propietaria, en la v0.0.44).
 >
 > **Revisada el 2026-12-07 y aprobada por la propietaria el mismo día, con D1–D13** (sección
 > «Revisión del 2026-12-07», más abajo). Las cuatro decisiones de fondo (qué reparte la relajación,
