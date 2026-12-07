@@ -186,6 +186,7 @@ class MainWindow(QMainWindow):
         self._mk("stage_insert", "Add Stage", self.act_stage_insert, None)
         self._mk("stage_rename", "Rename Stage...", self.act_stage_rename, None)
         self._mk("stage_delete", "Delete Stage", self.act_stage_delete, None)
+        self._mk("stage_summary", "Stage Summary...", self.act_stage_summary, None)
         self._mk("field_stress", "Field Stress...", self.act_field_stress, None)
         self._mk("mesh_setup", "Mesh Setup...", self.act_mesh_setup, None, "Ctrl+U")
         self._mk("mesh_discretize", "Discretize", self.act_discretize, None)
@@ -210,6 +211,7 @@ class MainWindow(QMainWindow):
         self._mk("delete_load", "Delete Load", lambda: self.tools.start_place(
             {"op": "load_delete"}), "delete_load")
         self._mk("stage_factors", "Factors by Stage...", self.act_stage_factors, None)
+        self._mk("relaxation", "Excavation Relaxation...", self.act_relaxation, None)
         self._mk("define_materials", "Define Materials...", self.act_materials,
                  "define_materials")
         self._mk("assign", "Assign Properties...", self.act_assign, "assign", "Ctrl+A")
@@ -296,7 +298,8 @@ class MainWindow(QMainWindow):
                     "mesh_setup", "mesh_discretize", "mesh_generate", "define_materials",
                     "assign", "restrain_x", "restrain_y", "restrain_xy", "release",
                     "impose", "default_restraint", "delete_condition", "add_distributed",
-                    "add_point", "delete_load", "stage_factors", "segment_divisions"):
+                    "add_point", "delete_load", "stage_factors", "relaxation", "stage_summary",
+                    "segment_divisions"):
             disabled_reasons.gate(self._actions[key], has, tr("There is no model: File > New."))
         areas = () if m is None else m.ssr_areas
         kinds = {a.kind for a in areas}
@@ -1063,6 +1066,25 @@ class MainWindow(QMainWindow):
         if self.session.model is not None:
             self.stage_factors_dialog().exec()
 
+    def relaxation_dialog(self):
+        """The fractions of the excavation force released (spec 012, D1)."""
+        from .dialogs.stages import RelaxationDialog
+        return RelaxationDialog(self.session.model, self.said, self)
+
+    def act_relaxation(self) -> None:
+        if self.session.model is not None:
+            self.relaxation_dialog().exec()
+
+    def stage_summary_dialog(self):
+        """What changes in each stage (spec 012, D8), from its operation."""
+        from .dialogs.stages import StageSummaryDialog
+        rows = self.session.call("stage_summary")["stages"]
+        return StageSummaryDialog(self.session.model, rows, self)
+
+    def act_stage_summary(self) -> None:
+        if self.session.model is not None:
+            self.stage_summary_dialog().exec()
+
     def ask_choice(self, title: str, label: str, options: list, current: int):
         from PySide6.QtWidgets import QInputDialog
         text, ok = QInputDialog.getItem(self, title, label, options, current, False)
@@ -1165,7 +1187,7 @@ class MainWindow(QMainWindow):
     def stage_menu(self) -> QMenu:
         """The tabs' context menu: the actions of the Analysis menu."""
         menu = QMenu(self)
-        for key in ("stage_insert", "stage_rename", "stage_delete"):
+        for key in ("stage_insert", "stage_rename", "stage_delete", "stage_summary"):
             menu.addAction(self._actions[key])
         return menu
 

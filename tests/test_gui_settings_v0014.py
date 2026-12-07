@@ -232,7 +232,8 @@ class TestStages:
         try:
             menu = w.stage_menu()
             assert [a for a in menu.actions() if not a.isSeparator()] == [
-                w.actions_by_key[k] for k in ("stage_insert", "stage_rename", "stage_delete")]
+                w.actions_by_key[k] for k in ("stage_insert", "stage_rename", "stage_delete",
+                                              "stage_summary")]           # spec 012, D8
         finally:
             _close(w)
 

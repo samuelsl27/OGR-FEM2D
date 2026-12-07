@@ -207,9 +207,10 @@ ES = {
     "Excavate": "Excavar",
     "Fill": "Rellenar",
     "This stage only": "Solo esta fase",
-    "An excavation or a fill in the stage shown only; without it, from that stage on.":
-        "Una excavación o un relleno solo en la fase que se ve; sin marcar, desde esa fase "
-        "en adelante.",
+    "An excavation, a fill or a material in the stage shown only; without it, from "
+    "that stage on.":
+        "Una excavación, un relleno o un material solo en la fase que se ve; sin marcar, desde "
+        "esa fase en adelante.",
     "Click inside the regions [Esc: stop].": "Haz clic dentro de las regiones [Esc: "
         "terminar].",
     "Assigned in the stage shown.": "Asignado en la fase que se ve.",
@@ -860,4 +861,38 @@ ES = {
     'The surface of each stage, Hu and the other values are in Groundwater > Hydraulic Properties.': 'La superficie de cada fase, Hu y los demás valores están en Agua > Propiedades hidráulicas.',
     'Water surface added, taken by: %s': 'Superficie de agua añadida, la toman: %s',
     'Ponded water: a normal pressure on the ground under it': 'Agua embalsada: una presión normal sobre el terreno que cubre',
+    # the construction by stages (spec 012, part C)
+    "Stage Summary...": "Resumen de las fases...",
+    "Excavation Relaxation...": "Relajación de la excavación...",
+    "Excavation Relaxation": "Relajación de la excavación",
+    "Stage Summary": "Resumen de las fases",
+    "The fraction of the excavation force of each region released by the end of each stage (0 "
+    "to 1, a total): the rest is held on its boundary, as a pressure on the wall brought down "
+    "from the initial one. 1 releases it all. A region that comes back must have released it "
+    "all in the stage before.":
+        "La fracción de la fuerza de excavación de cada región liberada al final de cada fase "
+        "(de 0 a 1, en total): el resto queda retenido en su contorno, como una presión en la "
+        "pared que baja desde la inicial. 1 la libera entera. Una región que vuelve tiene que "
+        "haberla liberado entera en la fase anterior.",
+    "Region at %s": "Región en %s",
+    "No region is excavated in any stage.": "Ninguna región se excava en ninguna fase.",
+    "The region is not excavated in this stage.": "La región no está excavada en esta fase.",
+    "Row %d, %s: write a number from 0 to 1.": "Fila %d, %s: escribe un número de 0 a 1.",
+    "excavated: region at %s": "se excava: región en %s",
+    "enters, unstressed: region at %s": "entra, sin tensión: región en %s",
+    "region at %s: material %s to %s": "región en %s: material de %s a %s",
+    "region at %s: %s of its excavation force released":
+        "región en %s: liberado %s de su fuerza de excavación",
+    "condition %d acts": "la condición %d actúa",
+    "condition %d stops acting": "la condición %d deja de actuar",
+    "load %d": "carga %d",
+    "imposed displacement %d": "desplazamiento impuesto %d",
+    "%s: factor %s to %s": "%s: factor de %s a %s",
+    "nothing changes": "no cambia nada",
+    "Placed in this stage": "Colocados en esta fase",
+    "%d nodes: their displacement is that after their placement":
+        "%d nudos: su desplazamiento es el de después de su colocación",
+    "Excavation force held": "Fuerza de excavación retenida",
+    "by %d elements out: part of their force is still on the boundary (spec 012, D1)":
+        "por %d elementos fuera: parte de su fuerza sigue en el contorno (spec 012, D1)",
 }

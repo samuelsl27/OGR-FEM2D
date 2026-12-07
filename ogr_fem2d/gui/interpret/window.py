@@ -769,6 +769,15 @@ class InterpretWindow(QMainWindow):
             if self.stages[k].get("regularized"):
                 results.append((tr("Regularized path"),
                                 said(info.regularized(self.stages[k]["regularized"]))))
+        if 0 <= k < len(self.stages) and self.stages[k].get("entered_nodes"):
+            # spec 012, D2 (rule 12): what the displacement of these nodes means
+            results.append((tr("Placed in this stage"), tr(
+                "%d nodes: their displacement is that after their placement") %
+                self.stages[k]["entered_nodes"]))
+        if 0 <= k < len(self.stages) and self.stages[k].get("holding"):
+            results.append((tr("Excavation force held"), tr(
+                "by %d elements out: part of their force is still on the boundary (spec 012, "
+                "D1)") % self.stages[k]["holding"]))
         failed = o.get("failed")
         if failed:
             at = failed.get("stage")

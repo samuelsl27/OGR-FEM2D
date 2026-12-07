@@ -82,9 +82,9 @@ class RegionShape:
 
 
 def region_shapes(m: md.Model, stage: int = 0) -> list[RegionShape]:
-    """The regions of ``m`` that can be found, each with its material and
-    whether it is excavated in ``stage`` (empty if the geometry does not
-    let them be found)."""
+    """The regions of ``m`` that can be found, each with its material in
+    ``stage`` (spec 012, D3) and whether it is excavated in it (empty if the
+    geometry does not let them be found)."""
     try:
         points, segs, arcs, rings = regions._rings(m)
     except Exception:                      # a model being drawn: no regions yet
@@ -100,7 +100,8 @@ def region_shapes(m: md.Model, stage: int = 0) -> list[RegionShape]:
         exc = bool(a is not None and stage < len(a.excavated) and a.excavated[stage])
         out.append(RegionShape(tuple(_ring(points, segs, outline)),
                                tuple(tuple(_ring(points, segs, h)) for h in holes), k,
-                               a.material if a is not None else None, exc))
+                               a.material_in(stage) if a is not None and stage < len(a.excavated)
+                               else (a.material if a is not None else None), exc))
     return out
 
 

@@ -187,6 +187,12 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
     out["stages"] = [{k: r.solution(i)[k] for k in (
         "id", "name", "solved", "steps", "tolerance", "cuts", "increments", "at_floor",
         "most_iterations", "regularized")} for i in range(r.n_stages)]
+    for i, s in enumerate(out["stages"]):
+        # the construction (spec 012, D2, D1): how many nodes entered (their
+        # displacement is after their placement) and how many elements hold
+        nodes, elements, held = r.construction(i)
+        s["entered_nodes"], s["entered_elements"] = len(nodes), len(elements)
+        s["holding"] = 0 if held is None else sum(1 for h in held if h > 0.0)
     failed = r.failed()
     if failed is not None:
         out["failed"] = {"stage": r.header.stopped_at, "reached": failed.reached,

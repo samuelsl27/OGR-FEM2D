@@ -9,10 +9,11 @@ the regions are clicked.
   of assigning that: a click inside a region assigns it there, in the stage
   shown (RF-15), through ``material_assign`` or ``region_excavate`` (one
   step each); a click outside every region is said;
-* **This stage only** keeps an excavation (or a fill) to the stage shown;
-  without it, it holds from that stage on. A region has one material for
-  the whole analysis (RF-4, until spec 012): the operation refuses another
-  one in a later stage, and the refusal is said;
+* **This stage only** keeps an excavation, a fill or a material to the
+  stage shown; without it, it holds from that stage on. Since spec 012 a
+  region may change material from a stage on (D3: its stresses stay) and
+  come back after being excavated (D2: unstressed); the canvas draws each
+  region with its material in the stage shown;
 * the list is the model's materials with their colour, kept up to date.
 
 Author: Samuel Sáez López (UPCT)
@@ -55,7 +56,8 @@ class AssignPanel(QDockWidget):
         lay.addLayout(row)
         self.this_stage_only = QCheckBox(tr("This stage only"))
         self.this_stage_only.setToolTip(tr(
-            "An excavation or a fill in the stage shown only; without it, from that stage on."))
+            "An excavation, a fill or a material in the stage shown only; without it, from "
+            "that stage on."))
         lay.addWidget(self.this_stage_only)
         self.setWidget(body)
         self.what: Optional[tuple] = None

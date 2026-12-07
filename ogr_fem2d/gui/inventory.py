@@ -66,6 +66,8 @@ MAPPED = {
     "add_point": "load_set",
     "delete_load": "load_delete",
     "stage_factors": "load_stage",
+    "relaxation": "region_release",
+    "stage_summary": "stage_summary",
     "segment_divisions": "boundary_edit",
     "compute": "analysis_run",
     "interpret": "results_open",
