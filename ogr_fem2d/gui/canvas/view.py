@@ -211,6 +211,7 @@ class ModelView(QGraphicsView):
         self.field_item = None
         self.discretization_item = None
         self.condition_items, self.load_items = [], []
+        self.liner_items = []
         self.ssr_area_items = {}
         self.water_items, self.water_labels, self.ponded_items = {}, {}, []
         m = self.model
@@ -252,6 +253,7 @@ class ModelView(QGraphicsView):
         if m.analysis == md.AXISYMMETRIC:
             self._draw_axis(box)
         self._draw_field()
+        self._draw_liners()
         self._draw_conditions()
         self._draw_loads()
         self._draw_ssr_areas()
@@ -376,6 +378,55 @@ class ModelView(QGraphicsView):
             item.setZValue(5)
             self.scene().addItem(item)
             self.condition_items.append(item)
+
+    def _draw_liners(self) -> None:
+        """Each liner (spec 013): a thick line of its property's colour along
+        its stretch, faint in a stage it is not installed in; an arrow at its
+        middle with its direction (D2: a positive moment pulls the face on
+        its right); a ring at each hinge."""
+        self.liner_items = []
+        s = MARK_PX
+        for ln in marks.liner_lines(self.model, self.stage):
+            colour = QColor(ln.colour)
+            if not ln.installed:
+                colour.setAlphaF(0.3)
+            pen = QPen(colour, 5.0)
+            pen.setCosmetic(True)
+            item = QGraphicsPathItem(_path(ln.line, False))
+            item.setPen(pen)
+            item.setData(0, ("liner", ln.liner, ln.installed))
+            item.setZValue(3)
+            self.scene().addItem(item)
+            self.liner_items.append(item)
+            tx, ty = ln.tangent[0], -ln.tangent[1]               # y down on the screen
+            arrow = QPainterPath()
+            arrow.moveTo(-s * tx, -s * ty)
+            arrow.lineTo(s * tx, s * ty)
+            arrow.lineTo(s * tx - 0.6 * s * (tx + ty), s * ty - 0.6 * s * (ty - tx))
+            arrow.moveTo(s * tx, s * ty)
+            arrow.lineTo(s * tx - 0.6 * s * (tx - ty), s * ty - 0.6 * s * (ty + tx))
+            marks_item = QGraphicsPathItem(arrow)
+            marks_item.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
+            marks_item.setPos(QPointF(*ln.middle))
+            arrow_pen = QPen(colour, 2.0)
+            arrow_pen.setCosmetic(True)
+            marks_item.setPen(arrow_pen)
+            marks_item.setData(0, ("liner_direction", ln.liner))
+            marks_item.setZValue(5)
+            self.scene().addItem(marks_item)
+            self.liner_items.append(marks_item)
+            for h in ln.hinges:
+                ring = QGraphicsPathItem()
+                path = QPainterPath()
+                path.addEllipse(QPointF(0.0, 0.0), s / 2, s / 2)
+                ring.setPath(path)
+                ring.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
+                ring.setPos(QPointF(*h))
+                ring.setPen(arrow_pen)
+                ring.setData(0, ("liner_hinge", ln.liner))
+                ring.setZValue(5)
+                self.scene().addItem(ring)
+                self.liner_items.append(ring)
 
     def _draw_loads(self) -> None:
         """Each load's arrows (``marks.load_arrows``), one item a load."""

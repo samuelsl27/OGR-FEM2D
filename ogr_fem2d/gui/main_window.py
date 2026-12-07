@@ -212,6 +212,14 @@ class MainWindow(QMainWindow):
             {"op": "load_delete"}), "delete_load")
         self._mk("stage_factors", "Factors by Stage...", self.act_stage_factors, None)
         self._mk("relaxation", "Excavation Relaxation...", self.act_relaxation, None)
+        # the liners (spec 013)
+        self._mk("liner_properties", "Liner Properties...", self.act_liner_properties, None)
+        self._mk("add_liner", "Add Liner", self.act_add_liner, None, "Ctrl+L")
+        self._mk("liners", "Liners...", self.act_liners, None)
+        self._mk("liner_hinge", "Liner Hinge", lambda: self.tools.start_place(
+            {"op": "liner_hinge"}), None)
+        self._mk("delete_liner", "Delete Liner", lambda: self.tools.start_place(
+            {"op": "liner_delete"}), None)
         self._mk("define_materials", "Define Materials...", self.act_materials,
                  "define_materials")
         self._mk("assign", "Assign Properties...", self.act_assign, "assign", "Ctrl+A")
@@ -1075,6 +1083,48 @@ class MainWindow(QMainWindow):
         if self.session.model is not None:
             self.relaxation_dialog().exec()
 
+    def liner_properties_dialog(self):
+        """The properties of the liners (spec 013, D14)."""
+        from .dialogs.liners import LinerPropertiesDialog
+        return LinerPropertiesDialog(lambda: self.session.model, self.said, self)
+
+    def act_liner_properties(self) -> None:
+        if self.session.model is not None:
+            self.liner_properties_dialog().exec()
+
+    def liners_dialog(self):
+        """The liners of the model, their property, stages and ends (D9)."""
+        from .dialogs.liners import LinersDialog
+        return LinersDialog(self.session.model, self.said, self)
+
+    def act_liners(self) -> None:
+        if self.session.model is not None:
+            self.liners_dialog().exec()
+
+    def act_add_liner(self) -> None:
+        """A liner on the segments clicked next (a stretch that grows with
+        each segment that continues it), of the property chosen, installed
+        in the stage shown (D9: the program of reference proposes it too)."""
+        m = self.session.model
+        if m is None:
+            return
+        if not m.liner_properties:
+            self.statusBar().showMessage(tr("Define a liner property first: Support > Liner "
+                                            "Properties."), 8000)
+            self.act_liner_properties()
+            m = self.session.model
+            if not m.liner_properties:
+                return
+        props = list(m.liner_properties)
+        k = 0
+        if len(props) > 1:
+            k = self.ask_choice(tr("Add Liner"), tr("Liner property:"),
+                                [p.name or p.id for p in props], 0)
+            if k is None:
+                return
+        self.tools.start_place({"op": "liner_add", "property": props[k].id,
+                                "install": m.stages[self.stage].id})
+
     def stage_summary_dialog(self):
         """What changes in each stage (spec 012, D8), from its operation."""
         from .dialogs.stages import StageSummaryDialog
@@ -1133,6 +1183,12 @@ class MainWindow(QMainWindow):
             self._do("boundary_edit", boundary=boundary, op="set_divisions",
                      segment=b.vertices.index(tuple(start)), divisions=action["divisions"])
             return
+        if op == "liner_hinge":
+            self.place_hinge(vertex)
+            return
+        if op in ("liner_add", "liner_delete"):
+            self.place_liner(action, vertex, boundary, start, end)
+            return
         last = self._last_stretch
         if (vertex is None and last is not None and last[0] is action
                 and last[3] == boundary and op in ("condition_set", "load_set")):
@@ -1166,6 +1222,65 @@ class MainWindow(QMainWindow):
         key = "condition" if op == "condition_set" else "load"
         self._last_stretch = (None if got is None or vertex is not None else
                               (action, key, got[key], boundary, tuple(start), tuple(end)))
+
+    def place_hinge(self, vertex) -> None:
+        """A hinge at the vertex clicked on the liner whose stretch has it
+        inside (spec 013, D7), or the hinge there taken away."""
+        m = self.session.model
+        if vertex is None:
+            self.statusBar().showMessage(tr("A hinge goes on a vertex inside a liner."), 5000)
+            return
+        v = tuple(vertex)
+        for k, ln in enumerate(m.liners):
+            b = m.boundary(ln.span.boundary)
+            segs = md.span_indices(b, ln.span) or []
+            inside = {b.vertices[(i + 1) % len(b.vertices)] for i in segs[:-1]}
+            if v in inside:
+                hinges = [list(h) for h in ln.hinges if tuple(h) != v]
+                if len(hinges) == len(ln.hinges):
+                    hinges.append(list(v))
+                self._do("liner_edit", liner=k, hinges=hinges)
+                return
+        self.statusBar().showMessage(tr("A hinge goes on a vertex inside a liner."), 5000)
+
+    def place_liner(self, action: dict, vertex, boundary, start, end) -> None:
+        """A liner on the segment clicked, or the one just placed grown to
+        it when it continues it (spec 013); or the liner on the segment
+        deleted."""
+        m = self.session.model
+        if vertex is not None:
+            self.statusBar().showMessage(tr("A liner goes on a segment, not on a vertex."), 5000)
+            return
+        b = m.boundary(boundary)
+        seg = b.vertices.index(tuple(start)) if tuple(start) in b.vertices else None
+        if action["op"] == "liner_delete":
+            k = next((k for k in range(len(m.liners) - 1, -1, -1)
+                      if m.liners[k].span.boundary == boundary
+                      and seg in (md.span_indices(b, m.liners[k].span) or [])), None)
+            if k is None:
+                self.statusBar().showMessage(tr("Nothing of that kind there."), 5000)
+            else:
+                self._do("liner_delete", liner=k)
+            return
+        last = self._last_stretch
+        if last is not None and last[0] is action and last[3] == boundary:
+            _a, _key, k, _b, s0, e0 = last
+            span = ((s0, end) if tuple(start) == tuple(e0) else
+                    (start, e0) if tuple(end) == tuple(s0) else None)
+            if span is not None:
+                if self._do("liner_edit", liner=k, boundary=boundary, start=list(span[0]),
+                            end=list(span[1])) is not None:
+                    self._last_stretch = (action, "liner", k, boundary, tuple(span[0]),
+                                          tuple(span[1]))
+                    self.statusBar().showMessage(tr("The stretch grows to the segment "
+                                                    "clicked."), 5000)
+                return
+        kwargs = {x: v for x, v in action.items() if x != "op"}
+        got = self._do("liner_add", **kwargs, boundary=boundary, start=list(start),
+                       end=list(end))
+        self._last_stretch = (None if got is None else
+                              (action, "liner", got["liner"], boundary, tuple(start),
+                               tuple(end)))
 
     @staticmethod
     def _found(m, op, vertex, boundary, start, end):

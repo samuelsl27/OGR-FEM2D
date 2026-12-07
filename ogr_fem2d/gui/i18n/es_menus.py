@@ -39,9 +39,15 @@ ES = {
     "About OGR FEM2D...": "Acerca de OGR FEM2D...",
     "About OGR FEM2D": "Acerca de OGR FEM2D",
     # the menus of later phases (D4)
-    "Liners and bolts": "Revestimientos y bulones",
-    "Liners and bolts come in phase 3 (specs 013 and 014).":
-        "Los revestimientos y los bulones llegan en la fase 3 (specs 013 y 014).",
+    "Bolts": "Bulones",
+    "Bolts come in spec 014.": "Los bulones llegan con la spec 014.",
+    "Liner Properties...": "Propiedades de revestimiento...",
+    "Add Liner": "Añadir revestimiento",
+    "Liners...": "Revestimientos...",
+    "Delete Liner": "Borrar revestimiento",
+    "Liner Hinge": "Rótula del revestimiento",
+    "Liner Forces...": "Esfuerzos de los revestimientos...",
+    "Liners": "Revestimientos",
     "Water table and pore pressures": "Nivel freático y presiones intersticiales",
     "Pore pressures come in phase 2 (spec 010).":
         "Las presiones intersticiales llegan en la fase 2 (spec 010).",

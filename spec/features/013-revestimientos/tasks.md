@@ -95,11 +95,21 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte C — v0.0.47: la interfaz
 
-- [ ] T11. **Las propiedades de revestimiento** (diálogo y menú).
-- [ ] T12. **Colocar y editar revestimientos** (herramienta sobre un tramo; diálogo con propiedad,
+- [x] T11. **Las propiedades de revestimiento** (diálogo y menú).
+- [x] T12. **Colocar y editar revestimientos** (herramienta sobre un tramo; diálogo con propiedad,
   fases, rótulas y extremos) y **su dibujo** en cada fase.
-- [ ] T13. **La tabla y los diagramas** de N, V y M en la interpretación; las traducciones; la lista
+- [x] T13. **La tabla y los diagramas** de N, V y M en la interpretación; las traducciones; la lista
   de la guía. Cierre de la parte C (changelog, 0.0.47).
+
+  *Hecho (2026-12-07, v0.0.47)*, T11 a T13 en un commit: `tests/test_gui_liners_v0047.py` (6
+  tests); `gui/dialogs/liners.py`, `gui/interpret/liners.py`. Mutaciones, 11 de 11 detectadas: el
+  menú Soporte sin revestimientos; el dibujo sin atenuar; la instalación de la fase 1 en el dibujo;
+  las propiedades sin sus componentes; los valores sin pasar de las unidades del modelo (se escapó
+  a la primera: el test usaba kPa; ahora MPa); el revestimiento que no se alarga; la instalación en
+  la fase 1 y no en la que se ve (se escapó: el test no comprobaba la acción); las fases del diálogo
+  sin escribir; el diagrama con el mismo valor en los dos extremos (se escapó con N, constante en una
+  viga de Euler-Bernoulli; ahora también M); los resultados obsoletos sin decirlo; la fase sin
+  revestimientos sin decirlo. La lista de la guía, en el changelog.
 
 ## Parte D — v0.0.48: los casos y el cierre
 

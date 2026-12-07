@@ -901,6 +901,8 @@ ES = {
     "by %d elements out: part of their force is still on the boundary (spec 012, D1)":
         "por %d elementos fuera: parte de su fuerza sigue en el contorno (spec 012, D1)",
     # the liners (spec 013)
+    "A hinge goes on a vertex inside a liner.":
+        "Una rótula va en un vértice dentro de un revestimiento.",
     "A liner goes on a segment, not on a vertex.":
         "Un revestimiento va sobre un segmento, no sobre un vértice.",
     "A liner runs along its stretch from its start to its end: a positive moment pulls the face "

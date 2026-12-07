@@ -366,6 +366,7 @@ class InterpretWindow(QMainWindow):
         self._mk("show_vectors", "Displacement Vectors", self.act_show_vectors).setCheckable(True)
         self._mk("refresh", "Read the Results Again", self.open, "F5")
         self._mk("ssr_curve", "Strength Reduction Curve...", self.act_ssr_curve)
+        self._mk("liner_forces", "Liner Forces...", self.act_liner_forces)
         self._mk("query_line", "Line...", lambda: self.pick("line"))
         self._mk("query_polyline", "Polyline...", lambda: self.pick("polyline"))
         self._mk("query_boundary", "On a Boundary...", self.act_query_boundary)
@@ -381,6 +382,7 @@ class InterpretWindow(QMainWindow):
                               "refresh", "report", "-", "ssr_curve", "-", "close")),
                  ("Query", ("query_line", "query_polyline", "query_boundary", "query_nodes",
                             "-", "query_history", "-", "query_clear")),
+                 ("Liners", ("liner_forces",)),
                  ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors")),
                  ("Window", ("window_model",)))
         for title, keys in menus:
@@ -541,6 +543,25 @@ class InterpretWindow(QMainWindow):
         return show_xy_chart(self, tr("Strength Reduction Curve"), self.ssr_curve_series(),
                              tr("Largest displacement during the trial (%s)")
                              % units.length_label(m), tr("Factor of safety F"))
+
+    def liner_forces_dialog(self):
+        """The forces of the liners in the stage shown (spec 013, D13), or
+        None without liners or without results; the refusal is said."""
+        try:
+            got = self.session.call("liner_forces", stage=self.stage_id, allow_invalid=True)
+        except OgrApiError as err:
+            self.statusBar().showMessage(fem_i18n.say(getattr(err, "message", str(err))), 8000)
+            return None
+        if not got["rows"]:
+            self.statusBar().showMessage(tr("No liner is installed in this stage."), 8000)
+            return None
+        from .liners import LinerForcesDialog
+        return LinerForcesDialog(got, self.session.model, self)
+
+    def act_liner_forces(self) -> None:
+        dlg = self.liner_forces_dialog()
+        if dlg is not None:
+            dlg.exec()
 
     def critical_trial(self) -> Optional[int]:
         """The index of the trial of the critical factor, or None."""

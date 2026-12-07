@@ -225,3 +225,37 @@ def load_arrows(m: md.Model, stage: int = 0) -> list[LoadArrow]:
                 arrow(k, at, _direction(ld.orientation, ld.angle, tangent, normal), value)
             run += seg_len
     return out
+
+
+# ---------------------------------------------------------------- liners
+@dataclass(frozen=True)
+class LinerLine:
+    """A liner as drawn (spec 013): its line along its stretch, in its
+    direction; its property's colour; whether it is installed in the stage
+    shown; its hinges; and the middle of its line with the tangent there
+    (where its direction is drawn)."""
+    liner: int
+    line: list
+    colour: str
+    installed: bool
+    hinges: tuple
+    middle: Point
+    tangent: Point
+
+
+def liner_lines(m: md.Model, stage: int = 0) -> list[LinerLine]:
+    colours = {p.id: p.color for p in m.liner_properties}
+    out = []
+    for k, ln in enumerate(m.liners):
+        b, segs = _span_segments(m, ln.span)
+        if b is None or not segs:
+            continue
+        line: list[Point] = []
+        for s in segs:
+            pts = segment_line(b, s)
+            line += pts if not line else pts[1:]
+        middle, tangent = _along(line, 0.5)
+        on = bool(ln.installed[stage]) if stage < len(ln.installed) else False
+        out.append(LinerLine(k, line, colours.get(ln.property, "#1f4e79"), on,
+                             tuple(ln.hinges), middle, tangent))
+    return out
