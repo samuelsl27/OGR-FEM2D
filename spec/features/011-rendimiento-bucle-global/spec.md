@@ -1,5 +1,12 @@
 # Spec 011 — Rendimiento y robustez del bucle global
 
+> **CERRADA por la propietaria el 2026-12-07** («súbela a github y ciérrala»), con los criterios de
+> finalización marcados (abajo). Dos partes: la del solver (`faer`, v0.0.29) y la robustez con ψ < φ
+> (partes E a I, v0.0.35 a v0.0.39). Lo que queda como hallazgo: el retorno al vértice con
+> viscosidad, sin fuente (D16), que para el camino en el talud de Tschuchnigg; el coste del SSR con
+> ψ < φ (hasta 24 veces); la meseta con flujo asociado en mallas finas (D26). Lo medido, en los
+> changelogs v0.0.29 y v0.0.35 a v0.0.39.
+
 > **Revisada el 2026-12-05 para su parte del solver, que se adelanta entre las partes C y D de la
 > spec 009 (D17 de la 009, decisión de la propietaria): la revisión y las decisiones propuestas,
 > en «Revisión del 2026-12-05», **APROBADAS por la propietaria el 2026-12-05** («me parece bien»), con el umbral de D4 y la regla de los hilos de D8.** Lo de abajo de esa sección es el borrador de

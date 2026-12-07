@@ -131,4 +131,4 @@ Las del banco (RF-12) no cambian: sus casos son asociados y el camino no entra.
   cambian, porque sus casos son asociados.
 - Los criterios de finalización de la spec, marcados con su evidencia.
 
-**La spec 011 queda para que la propietaria la cierre.**
+**La spec 011, cerrada por la propietaria el 2026-12-07.** Con ella, la fase 2 de la hoja de ruta.

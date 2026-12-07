@@ -1,5 +1,7 @@
 # Plan de implementación — Spec 011
 
+> **Hecho; la spec, cerrada por la propietaria el 2026-12-07.**
+
 Dos partes: la del solver (pasos A, B y C, hechos en la v0.0.29 y la 009, parte D) y la de
 robustez con ψ < φ (partes E a I, abajo).
 

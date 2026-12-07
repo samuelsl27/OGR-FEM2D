@@ -1,5 +1,7 @@
 # Tareas — Spec 011
 
+> **Cerrada por la propietaria el 2026-12-07.** Todas las tareas hechas.
+
 ## La parte del solver (hecha)
 
 > **Aprobadas por la propietaria el 2026-12-05** (`spec.md`, D1–D12;
