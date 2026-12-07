@@ -43,5 +43,5 @@ propietaria y el cierre.** En `main`.
 
 ## El cierre
 
-Los RF uno a uno y los criterios, en la spec, con D1–D17 aprobadas; `docs/motor/vigas.md`; el plan
+**Cerrada por la propietaria el 2026-12-07.** Los RF uno a uno y los criterios, en la spec, con D1–D17 aprobadas; `docs/motor/vigas.md`; el plan
 de desarrollo y la hoja de ruta; las fichas VER-STR-07 y VER-STR-16 con su «Seguimiento».

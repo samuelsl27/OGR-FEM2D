@@ -6,7 +6,8 @@
 
 - **El menú Soporte**, con sus entradas (antes, una sola deshabilitada que decía «llegan en la fase
   3»): *Propiedades de revestimiento...*, *Añadir revestimiento* (`Ctrl+L`), *Revestimientos...* y
-  *Borrar revestimiento*; los bulones, deshabilitados, diciendo que llegan con la spec 014.
+  *Rótula del revestimiento* (un clic en un vértice interior pone o quita la rótula) y *Borrar
+  revestimiento*; los bulones, deshabilitados, diciendo que llegan con la spec 014.
 - **Las propiedades** (`gui/dialogs/liners.py`, `LinerPropertiesDialog`): la lista a la izquierda y
   la elegida a la derecha, como los materiales: nombre, color, la viga (Euler-Bernoulli por defecto,
   con la nota de que el programa de referencia toma Timoshenko y de que el resultado lo dice), las

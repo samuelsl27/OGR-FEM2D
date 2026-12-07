@@ -1,5 +1,8 @@
 # Tareas — Spec 013, revestimientos
 
+> **Cerrada por la propietaria el 2026-12-07.** Todas las tareas hechas (v0.0.45 a v0.0.48); los dos
+> hallazgos de los casos 025 y 026, decididos por ella el mismo día (D17 y M informativo).
+>
 > **Escritas el 2026-12-07** con D1–D16 de `spec.md` y el plan de `plan.md`.
 
 Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:

@@ -1,6 +1,6 @@
 # Spec 013 — Revestimientos
 
-> **Hecha el 2026-12-07 (v0.0.45 a v0.0.48)**: las tareas T0 a T16, cada parte con la suite entera
+> **Cerrada el 2026-12-07 por la propietaria.** Hecha el 2026-12-07 (v0.0.45 a v0.0.48): las tareas T0 a T16, cada parte con la suite entera
 > en verde. **D1–D16 aprobadas por la propietaria el 2026-12-07** (D1, D5–D8 y D13 elegidas por
 > ella; el resto, con este documento), y **D17**, su decisión sobre el primero de los dos hallazgos
 > de los casos (abajo). Los dos hallazgos (regla 6), dichos antes de corregir y decididos por ella el
