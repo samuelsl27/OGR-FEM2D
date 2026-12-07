@@ -91,6 +91,32 @@ class Context:
                      for r in self.geometry.regions]
         return tuple(not excavated[r] for r in self.mesh.element_region)
 
+    def element_materials(self, k: int, index: dict) -> tuple[int, ...]:
+        """The engine's material of every element in stage ``k`` (spec 012,
+        D3), by the model's order of materials."""
+        region = [index[self.model.assignments[r.assignment].material_in(k)]
+                  for r in self.geometry.regions]
+        return tuple(region[r] for r in self.mesh.element_region)
+
+    def held(self, k: int) -> tuple[float, ...] | None:
+        """The fraction of the excavation force held by every element at the
+        end of stage ``k`` (spec 012, D1): 1 - the region's fraction
+        released where it is excavated; None when nothing is held."""
+        region = []
+        for r in self.geometry.regions:
+            a = self.model.assignments[r.assignment]
+            region.append(1.0 - a.released_in(k) if a.excavated[k] else 0.0)
+        if not any(region):
+            return None
+        return tuple(region[r] for r in self.mesh.element_region)
+
+    def regions_of(self, elements) -> list:
+        """The points of the assignments of the regions that hold
+        ``elements`` (spec 012, D7), in the order of the assignments."""
+        found = {self.geometry.regions[self.mesh.element_region[e]].assignment
+                 for e in elements}
+        return [self.model.assignments[a].point for a in sorted(found)]
+
 
 # ------------------------------------------------------------- the mesher
 def to_mesh_input(m: md.Model) -> g.MeshInput:
@@ -303,15 +329,20 @@ def to_engine(m: md.Model) -> em.EngineModel:
     materials = _materials(m)
     settings = stage_settings(m.solver, [mat.law for mat in materials])
     index = {mat.id: k for k, mat in enumerate(m.materials)}
-    region_material = [index[m.assignments[r.assignment].material] for r in ctx.geometry.regions]
-    element_material = tuple(region_material[r] for r in ctx.mesh.element_region)
+    element_material = ctx.element_materials(0, index)
     stages = []
     for k in range(len(m.stages)):
         active = ctx.active_elements(k)
         restraints, imposed = conditions.stage_conditions(ctx, k, active)
         edge, nodal = loads.stage_loads(ctx, k, active)
+        # the construction of the stage (spec 012, D1, D3): its materials where
+        # they are not those of the first stage, and the force still held
+        own = ctx.element_materials(k, index)
+        held = ctx.held(k)
         stages.append(em.Stage(active=active, restraints=restraints, imposed=imposed,
-                               nodal_loads=nodal, edge_loads=edge, **settings))
+                               nodal_loads=nodal, edge_loads=edge,
+                               element_material=None if own == element_material else own,
+                               held=held, **settings))
     base = em.EngineModel(m.analysis, ctx.mesh.nodes, ctx.mesh.elements, materials,
                           element_material, tuple(stages))
     first = None
@@ -445,8 +476,38 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     if m.analysis == md.AXISYMMETRIC and any(isinstance(ld, md.PointLoad) for ld in m.loads):
         out.append((say("fem.deciding.point_loads"), say("fem.deciding.point_loads.value"),
                     say("fem.deciding.point_loads.why")))
+    out += construction_values(m)
     out += ssr_values(m)
     out += water_values(m)
+    return out
+
+
+def construction_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the construction by stages (rule 12; spec 012, D1-D3),
+    when the model has it: how a region that enters starts, the material of
+    each region that changes it, and the fractions of the excavation force
+    released."""
+    from .report_messages import say
+    ids = [s.id for s in m.stages]
+    out = []
+    if any(a.excavated[k - 1] and not a.excavated[k] for a in m.assignments
+           for k in range(1, len(ids))):
+        out.append((say("fem.deciding.entering"), say("fem.deciding.entering.value"),
+                    say("fem.deciding.entering.why")))
+    def by_stage(pairs):
+        # "stage: value", as text: the report writes a value as a number or a
+        # text (a dict would not be either)
+        return ", ".join(f"{s}: {v:g}" if isinstance(v, float) else f"{s}: {v}"
+                         for s, v in pairs)
+    for a in m.assignments:
+        if a.materials:
+            out.append((say("fem.deciding.stage_materials", point=str(a.point)),
+                        by_stage(zip(ids, a.materials)), say("fem.deciding.stage_materials.why")))
+        if a.released:
+            out.append((say("fem.deciding.released", point=str(a.point)),
+                        by_stage((s, v) for s, v, dug in zip(ids, a.released, a.excavated)
+                                 if dug),
+                        say("fem.deciding.released.why")))
     return out
 
 
@@ -475,7 +536,7 @@ def water_values(m: md.Model) -> list[tuple[str, object, str]]:
     if w.grid is not None:
         out.append((say("fem.deciding.grid", kind=w.grid.kind, points=len(w.grid.points)),
                     w.grid.interpolation, say("fem.deciding.grid.why")))
-    used = {a.material for a in m.assignments}
+    used = md.used_materials(m)
     stages = [s.id for s in m.stages]
     for x in m.materials:
         if x.id not in used:
@@ -525,7 +586,7 @@ def ssr_values(m: md.Model) -> list[tuple[str, object, str]]:
              say("fem.deciding.ssr_criterion.why")),
             (say("fem.deciding.ssr_rules"), say("fem.deciding.ssr_rules.value"),
              say("fem.deciding.ssr_rules.why"))]
-    used = {a.material for a in m.assignments}
+    used = md.used_materials(m)
     for x in m.materials:
         if x.id not in used:
             continue

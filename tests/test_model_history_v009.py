@@ -74,10 +74,12 @@ class TestUndoRedo:
     def test_a_refused_edit_leaves_the_document(self):
         doc = history.Document(_models.with_stages(_models.tunnel(), 2))
         before = doc.model
+        # an excavated region coming back was refused until spec 012; a fraction
+        # released where the region is not excavated is refused since (D1)
         try:
-            doc.edit(lambda m: stages.set_excavated(m, (0.0, 0.0), "2", False))
+            doc.edit(lambda m: stages.set_released(m, (5.0, 0.0), "2", 0.5))
         except md.ModelError:
             pass
         else:
-            raise AssertionError("an excavated region came back")
+            raise AssertionError("a refused edit was done")
         assert doc.model is before and not doc.history.can_undo

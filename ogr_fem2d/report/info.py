@@ -182,6 +182,14 @@ def _materials(m, u) -> Section:
         rows.append((say("fem.report.region_at", point=u.point(a.point)),
                      say("fem.report.region.value", material=a.material,
                          stages=_stages_row(m, [_yes(e) for e in a.excavated]))))
+        # the construction by stages (spec 012, D3, D1)
+        if a.materials:
+            rows.append((say("fem.report.region_materials", point=u.point(a.point)),
+                         say("fem.report.by_stages", stages=_stages_row(m, list(a.materials)))))
+        if a.released:
+            rows.append((say("fem.report.region_released", point=u.point(a.point)),
+                         say("fem.report.by_stages",
+                             stages=_stages_row(m, [_n(v) for v in a.released]))))
     return Section("materials", say("fem.report.title.materials"),
                    tuple(rows) or ((say("fem.report.materials"),
                                     say("fem.report.state.value", state=word("none"))),))

@@ -282,8 +282,9 @@ def material_delete(ws, material: str, project_id: Optional[str] = None) -> dict
 @OPERATIONS.operation("material_assign", toolset="model", mutates=True)
 def material_assign(ws, material: str, x: float, y: float, project_id: Optional[str] = None,
                     stage: Optional[str] = None, this_stage_only: bool = False) -> dict:
-    """The region that holds (x, y) takes ``material`` (one material per
-    region for the whole analysis until spec 012)."""
+    """The region that holds (x, y) takes ``material``: in every stage
+    without ``stage``; from ``stage`` on, or in it only (spec 012, D3: the
+    stresses stay, the state variables go back to nought)."""
     xy = (coerce_value(x, float, "x"), coerce_value(y, float, "y"))
     only = coerce_value(this_stage_only, bool, "this_stage_only")
     handle, _m = edit(ws, project_id, say("fem.step.material_assign"),
@@ -302,6 +303,31 @@ def region_excavate(ws, x: float, y: float, stage: str, project_id: Optional[str
     handle, _m = edit(ws, project_id, say("fem.step.region_excavate"),
                       lambda m: stages.set_excavated(m, xy, _stage_id(m, stage), exc, only))
     return {"project_id": handle.id, "point": list(xy), "stage": stage, "excavated": exc}
+
+
+@OPERATIONS.operation("region_release", toolset="model", mutates=True)
+def region_release(ws, x: float, y: float, stage: str, released: float,
+                   project_id: Optional[str] = None, this_stage_only: bool = False) -> dict:
+    """The fraction (0 to 1, a total) of the excavation force of the region
+    that holds (x, y) released by the end of ``stage``, from it on while
+    the region stays excavated, or in it only; the rest is held on its
+    boundary (spec 012, D1). 1, the default, releases it all."""
+    xy = (coerce_value(x, float, "x"), coerce_value(y, float, "y"))
+    fraction = coerce_value(released, float, "released")
+    only = coerce_value(this_stage_only, bool, "this_stage_only")
+    handle, _m = edit(ws, project_id, say("fem.step.region_release"),
+                      lambda m: stages.set_released(m, xy, _stage_id(m, stage), fraction, only))
+    return {"project_id": handle.id, "point": list(xy), "stage": stage, "released": fraction}
+
+
+@OPERATIONS.operation("stage_summary", toolset="model")
+def stage_summary(ws, project_id: Optional[str] = None) -> dict:
+    """What changes in each stage (spec 012, D8): the regions excavated and
+    those that enter, the changes of material, the fractions released, the
+    conditions that start and stop acting, and the factors that change."""
+    handle = ws.get(project_id)
+    with ws.reading(handle.id, "model") as held:
+        return {"project_id": handle.id, "stages": stages.summary(held.model)}
 
 
 # ---------------------------------------------------------------- stages

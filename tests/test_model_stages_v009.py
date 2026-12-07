@@ -126,41 +126,38 @@ class TestPropagation:
 
 
 class TestRF4:
+    """RF-4 of spec 004 refused a region coming back and a change of
+    material between stages "until spec 012"; since spec 012 (D2, D3) both
+    are edits like the others."""
     def _tunnel(self):
         t = _models.with_stages(_models.tunnel(), 3)
         return replace(t, assignments=(t.assignments[0], replace(t.assignments[1],
                                                                 excavated=(False, False, False))))
 
     def test_excavating_in_one_stage_only_makes_it_come_back(self):
-        try:
-            stages.set_excavated(self._tunnel(), (0.0, 0.0), "2", True, this_stage_only=True)
-        except md.ModelError as err:
-            assert err.problems[0].rule == "reactivated"
-        else:
-            raise AssertionError("an excavated region came back")
+        m = stages.set_excavated(self._tunnel(), (0.0, 0.0), "2", True, this_stage_only=True)
+        assert m.assignments[1].excavated == (False, True, False)
 
-    def test_filling_an_excavation_is_refused(self):
+    def test_filling_an_excavation(self):
         m = stages.set_excavated(self._tunnel(), (0.0, 0.0), "2", True)
-        try:
-            stages.set_excavated(m, (0.0, 0.0), "3", False)
-        except md.ModelError as err:
-            assert err.problems[0].rule == "reactivated"
-        else:
-            raise AssertionError("a filled excavation was accepted")
+        m = stages.set_excavated(m, (0.0, 0.0), "3", False)
+        assert m.assignments[1].excavated == (False, True, False)
 
-    def test_a_change_of_material_between_stages_is_refused(self):
+    def test_a_change_of_material_between_stages(self):
         m = replace(self._tunnel(), materials=(md.Material("rock", "Roca", 1e7, 0.2),
                                                md.Material("soft", "Blanda", 1e6, 0.3)))
-        for kwargs in ({"stage_id": "2"}, {"stage_id": "1", "this_stage_only": True}):
-            try:
-                stages.assign_material(m, (5.0, 0.0), "soft", **kwargs)
-            except md.ModelError as err:
-                assert err.problems[0].rule == "material_change", kwargs
-            else:
-                raise AssertionError(f"a change of material in a stage was accepted: {kwargs}")
+        later = stages.assign_material(m, (5.0, 0.0), "soft", stage_id="2")
+        assert later.assignments[0].material == "rock"
+        assert later.assignments[0].materials == ("rock", "soft", "soft")
+        only = stages.assign_material(m, (5.0, 0.0), "soft", stage_id="1", this_stage_only=True)
+        assert only.assignments[0].material == "soft"
+        assert only.assignments[0].materials == ("soft", "rock", "rock")
         first = stages.assign_material(m, (5.0, 0.0), "soft", "1")
-        assert first.assignments[0].material == "soft"
+        assert first.assignments[0].material == "soft" and first.assignments[0].materials == ()
         assert stages.assign_material(m, (5.0, 0.0), "rock", "3") == m        # the same material
+        # back to one material in every stage: the table goes
+        back = stages.assign_material(later, (5.0, 0.0), "rock", stage_id="2")
+        assert back == m
 
     def test_a_region_without_an_assignment_gets_one(self):
         t = _models.tunnel()

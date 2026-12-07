@@ -362,6 +362,14 @@ class Writer:
         _write_increments(g, outcome.increments)
         if getattr(outcome, "regularized", None) is not None:
             g.attrs["regularized"] = json.dumps(run_dict(outcome.regularized))
+        # the construction of the stage (spec 012, D10), when there is any
+        if outcome.entered_nodes or outcome.entered_elements:
+            g.create_dataset("entered_nodes", data=np.asarray(outcome.entered_nodes,
+                                                              dtype=np.int64))
+            g.create_dataset("entered_elements", data=np.asarray(outcome.entered_elements,
+                                                                 dtype=np.int64))
+        if outcome.held is not None:
+            _big(g, "held", np.asarray(outcome.held, dtype=float), lvl)
         if outcome.pore_pressures is not None:
             _big(g, "pore_pressure", np.asarray([np.nan if p is None else p
                                                   for p in outcome.pore_pressures], dtype=float),
@@ -725,6 +733,19 @@ class Results:
             g = f[self._key(k)]
             return g["pore_pressure"][()] if "pore_pressure" in g else None
 
+    def construction(self, k: int) -> tuple[tuple, tuple, tuple | None]:
+        """What entered stage ``k`` (its nodes, its elements) and the fraction
+        of the excavation force held by every element (spec 012, D10): empty
+        and None for a stage without them, or a file of before v0.0.41."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            nodes = tuple(int(n) for n in g["entered_nodes"][()]) if "entered_nodes" in g else ()
+            elements = (tuple(int(e) for e in g["entered_elements"][()])
+                        if "entered_elements" in g else ())
+            held = tuple(float(v) for v in g["held"][()]) if "held" in g else None
+        return nodes, elements, held
+
     def states(self, k: int) -> np.ndarray | None:
         """The state variables of every point of stage ``k`` (spec 008,
         D2), NaN where inactive, or None for a file of before v0.0.20."""
@@ -769,7 +790,8 @@ class Results:
             info["steps"], info["tolerance"], info["cuts"], tuple(bool(v) for v in active),
             tuple(int(n) for n in self.field(k, "removed_nodes")), self.increments(k) or (),
             *self._modes_and_states(k, element, active), pore_pressures=self._pressures(k, active),
-            regularized=self.regularized(k))
+            regularized=self.regularized(k), **dict(zip(
+                ("entered_nodes", "entered_elements", "held"), self.construction(k))))
 
     def _pressures(self, k, active):
         p = self.pore_pressure(k)

@@ -84,16 +84,29 @@ con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si una t
 
 ## Parte B — v0.0.41: el modelo, el archivo, las operaciones y los resultados
 
-- [ ] T7. **El modelo** (D2, D3, D10): `Assignment.materials` y `released`; fuera `reactivated`;
+- [x] T7. **El modelo** (D2, D3, D10): `Assignment.materials` y `released`; fuera `reactivated`;
   las reglas de `released`; las ediciones de `stages.py` (volver, material por fase, liberar,
   insertar y borrar fases); los textos «hasta la spec 012».
-- [ ] T8. **El archivo** versión 7, que lee la 6; la huella; `docs/modelo/formato.md`.
-- [ ] T9. **La traducción** (`to_engine`): el material de cada fase, `held`, las piezas con sus
+- [x] T8. **El archivo** versión 7, que lee la 6; la huella; `docs/modelo/formato.md`.
+- [x] T9. **La traducción** (`to_engine`): el material de cada fase, `held`, las piezas con sus
   regiones; `deciding_values` de las fases (regla 12); regla 7 sobre el modelo.
-- [ ] T10. **El resumen por fase** (D8) y **las operaciones**: `material_assign` por fase,
+- [x] T10. **El resumen por fase** (D8) y **las operaciones**: `material_assign` por fase,
   `region_excavate`, `region_release`, `stage_summary`; el catálogo.
-- [ ] T11. **Los resultados**: `entered_nodes` y `held` en el `.h5`; el desplazamiento desde la
+- [x] T11. **Los resultados**: `entered_nodes` y `held` en el `.h5`; el desplazamiento desde la
   colocación en las consultas; el resumen en el informe. Cierre de la parte B (changelog, 0.0.41).
+
+  *Hecho (2026-12-07, v0.0.41)*, T7 a T11 en un commit: `tests/test_stages_model_v0041.py` (14
+  tests). El desplazamiento de un nudo que entró ya es el de después de su colocación (lo pone el
+  motor, D2): las consultas no tienen nada que calcular, y la interfaz lo dice (T14). En el informe
+  van las tablas de cada región; el resumen completo, en su operación y en la ventana (T14).
+  Mutaciones, 16 de 16 detectadas: las cuatro reglas de `released` y la del primer material; la
+  huella con las tablas nulas; nada retenido y el material de la primera fase en la traducción;
+  `released` sin escribir; las tablas sin su forma corta; liberar donde no está excavada; el
+  resumen sin lo que entra; el `.h5` sin `held` y sin lo que entra; la pieza sin sus regiones; lo
+  que decide sin lo que entra; el informe sin la fila de lo liberado. Sin escribir: el cambio de
+  los ids por su lugar en la huella de `materials` (ningún test renombra un material de una tabla).
+  Encontrado (regla 6, sin corregir): el informe de un modelo con superficies de agua sale con
+  `TypeError` (changelog).
 
 ## Parte C — v0.0.42: la interfaz
 

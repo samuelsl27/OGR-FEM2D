@@ -327,8 +327,10 @@ ES = {
         "Una fase está mal dada: Análisis > Ajustes del proyecto.",
     "An assignment is not well given: Properties > Assign Properties.":
         "Una asignación está mal dada: Propiedades > Asignar propiedades.",
-    "An excavated region cannot come back in a later stage.":
-        "Una región excavada no puede volver en una fase posterior.",
+    "The fraction of an excavation released is not well given: Loading > "
+    "Excavation Relaxation.":
+        "La fracción liberada de una excavación está mal dada: Cargas > Relajación de la "
+        "excavación.",
     "The field stress is not well given: Loading > Field Stress.":
         "La tensión de campo está mal dada: Cargas > Tensión de campo.",
     "The default restraint of the external is not one the program knows.":

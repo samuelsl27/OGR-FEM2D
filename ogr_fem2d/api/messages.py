@@ -109,6 +109,7 @@ _ENTRIES = [
     _spec("fem.step.material_delete", "Delete material"),
     _spec("fem.step.material_assign", "Assign material"),
     _spec("fem.step.region_excavate", "Excavate"),
+    _spec("fem.step.region_release", "Excavation relaxation"),
     _spec("fem.step.stage_add", "Add stage"),
     _spec("fem.step.stage_delete", "Delete stage"),
     _spec("fem.step.stage_rename", "Rename stage"),

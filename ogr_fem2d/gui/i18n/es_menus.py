@@ -81,6 +81,7 @@ ES = {
     "Assign material": "Asignar material",
     "Excavate": "Excavar",
     "Add stage": "Añadir fase",
+    "Excavation relaxation": "Relajación de la excavación",
     "Delete stage": "Borrar fase",
     "Rename stage": "Renombrar fase",
     "Field stress": "Tensión de campo",

@@ -122,13 +122,15 @@ class LoadError(ValueError):
 
 
 class InsufficientRestraintError(ValueError):
-    """The restraints of a stage leave a rigid-body motion free: of the
-    whole model, or of one of its pieces (``elements``, spec 012, D7; empty
-    when the piece is the whole model)."""
+    """The restraints of a stage leave a rigid-body motion free: of one of
+    its pieces, the elements ``elements`` (spec 012, D7), which is the whole
+    model when ``whole``."""
 
-    def __init__(self, stage: int, motions: list[str], elements: tuple[int, ...] = ()):
+    def __init__(self, stage: int, motions: list[str], elements: tuple[int, ...] = (),
+                 whole: bool = True):
         self.stage, self.motions, self.elements = stage, motions, tuple(elements)
-        what = ("the model" if not self.elements else
+        self.whole = whole
+        what = ("the model" if whole else
                 f"a piece of the model ({len(self.elements)} elements: "
                 + ", ".join(str(e) for e in self.elements[:8])
                 + (", ..." if len(self.elements) > 8 else "") + ")")
@@ -495,8 +497,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         # what leaves (D1): the excavation force of an element some stage holds
         for e in range(len(m.elements)):
             if was_active[e] and not stage.active[e] and _held_somewhere(m, e, i):
-                forces[e] = excavation_force(
-                    m, i, e, stresses[e * per_element:(e + 1) * per_element])
+                forces[e] = tuple(float(v) for v in excavation_force(
+                    m, i, e, stresses[e * per_element:(e + 1) * per_element]))
             elif stage.active[e]:
                 forces.pop(e, None)
         # what enters (D2): unstressed elements, nodes from nought
@@ -541,7 +543,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             free = free_motions([m.nodes[n] for n in nodes], m.analysis,
                                 {index[d] for d in own})
             if free:
-                raise InsufficientRestraintError(i, free, () if len(whole) == 1 else tuple(piece))
+                raise InsufficientRestraintError(i, free, tuple(piece), len(whole) == 1)
 
         load = stage_load(m, i)
         for e, kept in forces.items():

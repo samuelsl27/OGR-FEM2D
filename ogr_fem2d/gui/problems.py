@@ -34,7 +34,8 @@ RULE_TEXT = {
     "material_id": "Two materials share an id, or one has none.",
     "stage": "A stage is not well given: Analysis > Project Settings.",
     "assignment": "An assignment is not well given: Properties > Assign Properties.",
-    "reactivated": "An excavated region cannot come back in a later stage.",
+    "released": "The fraction of an excavation released is not well given: Loading > "
+                "Excavation Relaxation.",
     "field": "The field stress is not well given: Loading > Field Stress.",
     "default_restraint": "The default restraint of the external is not one the program knows.",
     "condition": "A condition is not well given: Displacements.",

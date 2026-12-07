@@ -23,11 +23,11 @@ undoing is going back to the one before (``history``). It holds:
   and degrees (LAW_PARAMETERS);
 * the stages (RF-3, D10): an ordered list, each with a stable id and a name;
 * the assignments (D15, D10): a point of each region, its material, and
-  whether it is excavated in each stage. The material is the region's for
-  the whole analysis, before the first stage too: that is the initial state
-  the field stress is the stress of, and the engine admits no change of
-  material between stages (spec 002; RF-4). An excavated region coming back
-  is refused (RF-4);
+  whether it is excavated in each stage. The material of the first stage is
+  that of the initial state too, the state the field stress is the stress
+  of. Since spec 012 a region may change material from a stage on (D3), may
+  come back after being excavated (D2: unstressed), and releases its
+  excavation force by the fractions of each stage (D1);
 * the field stress (RF-7, D14): constant, or gravitational with a surface
   and horizontal strata, compression positive (D6);
 * the conditions (RF-9, D7, D16) and the loads (RF-10) on the geometry: on a
@@ -281,10 +281,28 @@ class Stage:
 @dataclass(frozen=True)
 class Assignment:
     """A region, by a point inside it: its material, and whether it is
-    excavated in each stage, in the order of the model's stages."""
+    excavated in each stage, in the order of the model's stages.
+
+    Since spec 012 (D3, D1), two tables of their own, empty when they say
+    nothing: ``materials``, the material of each stage when it changes
+    (``materials[0]`` is ``material``, the material of the initial state
+    too); and ``released``, the fraction of the region's excavation force
+    released by the end of each stage, a total from 0 to 1 (1 everywhere
+    when empty: all of it, when it is excavated)."""
     point: Point
     material: str
     excavated: tuple[bool, ...]
+    materials: tuple[str, ...] = ()
+    released: tuple[float, ...] = ()
+
+    def material_in(self, k: int) -> str:
+        """The material of the region in stage ``k``."""
+        return self.materials[k] if self.materials else self.material
+
+    def released_in(self, k: int) -> float:
+        """The fraction of its excavation force released by the end of stage
+        ``k`` (spec 012, D1)."""
+        return self.released[k] if self.released else 1.0
 
 
 # ------------------------------------------------------------ field stress
@@ -590,6 +608,12 @@ class Model:
         raise KeyError(stage_id)
 
 
+def used_materials(model: Model) -> set[str]:
+    """The ids of the materials some region has in some stage (spec 012,
+    D3)."""
+    return {mid for a in model.assignments for mid in (a.materials or (a.material,))}
+
+
 def every_stage(model: Model, value=True) -> tuple:
     """``value`` once per stage of ``model``: the state of a condition or a
     load that acts the same in all of them."""
@@ -601,7 +625,7 @@ def every_stage(model: Model, value=True) -> tuple:
 RULES = (
     "analysis", "units", "boundary", "boundary_id", "segment_attr", "external",
     "left_of_axis", "material", "material_id", "stage", "assignment",
-    "reactivated", "field", "default_restraint", "condition", "load", "mesh", "solver",
+    "released", "field", "default_restraint", "condition", "load", "mesh", "solver",
     "ssr", "ssr_area", "water_surface", "water", "grid",
 )
 
@@ -771,13 +795,46 @@ def _assignment_problems(m: Model, add) -> None:
         if not _per_stage(a.excavated, n, lambda v: isinstance(v, bool)):
             add("assignment", where, f"needs one excavated flag per stage ({n})")
             continue
-        for k in range(1, n):
-            if a.excavated[k - 1] and not a.excavated[k]:
-                add("reactivated", where,
-                    f"excavated in stage {m.stages[k - 1].id!r} and back in "
-                    f"{m.stages[k].id!r}: the engine admits no element coming back "
-                    "(spec 002; RF-4, until spec 012)")
-                break
+        if a.materials:
+            if not _per_stage(a.materials, n, lambda v: isinstance(v, str)):
+                add("assignment", where, f"needs one material per stage ({n}), or none")
+            else:
+                for k, mid in enumerate(a.materials):
+                    if mid not in ids:
+                        add("assignment", f"{where}, stage {m.stages[k].id!r}",
+                            f"material {mid!r} does not exist")
+                if a.materials[0] != a.material:
+                    add("assignment", where, f"the material of the first stage "
+                                             f"{a.materials[0]!r} is not the region's "
+                                             f"{a.material!r}")
+        _released_problems(m, a, where, add)
+
+
+def _released_problems(m: Model, a: Assignment, where: str, add) -> None:
+    """The fractions released of a region (spec 012, D1): one per stage,
+    from 0 to 1; below 1 only in a stage where the region is excavated (rule
+    7: elsewhere it does nothing); not going down while it stays excavated
+    (the wall pressure only goes down); and 1 in the stage before it comes
+    back (the force held would vanish unsaid)."""
+    n = len(m.stages)
+    if not a.released:
+        return
+    if not _per_stage(a.released, n, lambda v: _finite(v) and 0.0 <= v <= 1.0):
+        add("released", where, f"needs one fraction released per stage ({n}), each from 0 to 1")
+        return
+    for k, value in enumerate(a.released):
+        stage = f"stage {m.stages[k].id!r}"
+        if value < 1.0 and not a.excavated[k]:
+            add("released", f"{where}, {stage}", "a fraction released below 1 where the region "
+                                                 "is not excavated does nothing (rule 7)")
+        elif value < 1.0 and k + 1 < n and not a.excavated[k + 1]:
+            add("released", f"{where}, {stage}", f"comes back in stage {m.stages[k + 1].id!r} "
+                                                 "with part of its excavation force held: "
+                                                 "release it all first")
+        if k > 0 and a.excavated[k - 1] and a.excavated[k] and value < a.released[k - 1]:
+            add("released", f"{where}, {stage}", f"the fraction released goes down from "
+                                                 f"{a.released[k - 1]:g} to {value:g}: the "
+                                                 "force is only released (spec 012, D1)")
 
 
 def _field_problems(m: Model, add) -> None:
@@ -1105,7 +1162,7 @@ def ssr_material_problems(m: Model) -> list[Problem]:
     out: list[Problem] = []
     if m.ssr.active is not True:
         return out
-    used = {a.material for a in m.assignments}
+    used = used_materials(m)
     marked = [x for x in m.materials if x.id in used and x.ssr and x.plastic]
     for x in marked:
         if x.law == HOEK_BROWN:

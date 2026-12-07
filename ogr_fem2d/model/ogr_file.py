@@ -49,7 +49,11 @@ converge with psi < phi (``regularized``, ``regularized_kappa``,
 ``regularized_relaxations``); a file of an earlier version is read with the
 program's defaults (the path on, those of its study), which the results
 then carry, as version 2 did with the solver, and is written back as
-version 6.
+version 6. 7 (spec 012, D10) adds to every assignment ``materials`` (the
+material of each stage, keyed by the stage ids, or null when it is the same
+in all) and ``released`` (the fraction of its excavation force released by
+the end of each stage, or null when it is all released); a file of an
+earlier version is read with null in both, and is written back as version 7.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -73,7 +77,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 6
+FORMAT_VERSION = 7
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -139,7 +143,10 @@ def to_dict(m: md.Model) -> dict:
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name} for s in m.stages],
         "assignments": [{"point": _pt(a.point), "material": a.material,
-                         "excavated": _stage_map(m, a.excavated)} for a in m.assignments],
+                         "excavated": _stage_map(m, a.excavated),
+                         "materials": _stage_map(m, a.materials) if a.materials else None,
+                         "released": _stage_map(m, a.released) if a.released else None}
+                        for a in m.assignments],
         "field_stress": fd,
         "default_restraint": m.default_restraint,
         "conditions": [{"kind": c.kind, "name": c.name, "span": _span(c.span),
@@ -645,13 +652,27 @@ def _assignments(r, value, stages):
     out = []
     for k, a in enumerate(r.lst(value, "assignments")):
         w = f"assignments, {k}"
-        o = r.obj(a, w, ("point", "material", "excavated"))
+        keys = ("point", "material", "excavated") + (
+            ("materials", "released") if r.version >= 7 else ())
+        o = r.obj(a, w, keys)
         if o is None:
             continue
         p = r.point(o["point"], f"{w}, point")
         exc = r.stage_map(o["excavated"], f"{w}, excavated", stages, bool)
-        if r.typed(o["material"], f"{w}, material", str) and p is not None and exc is not None:
-            out.append(md.Assignment(p, o["material"], exc))
+        # the tables of spec 012 (D10), null when they say nothing
+        tables = {}
+        for key, kind in (("materials", str), ("released", _NUM)):
+            value = o.get(key)
+            if value is None:
+                tables[key] = ()
+                continue
+            got = r.stage_map(value, f"{w}, {key}", stages, kind)
+            if got is None:
+                tables = None
+                break
+            tables[key] = tuple(float(v) for v in got) if key == "released" else got
+        if r.typed(o["material"], f"{w}, material", str) and p is not None and exc is not None                 and tables is not None:
+            out.append(md.Assignment(p, o["material"], exc, **tables))
     return out
 
 

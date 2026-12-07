@@ -482,8 +482,9 @@ effective stress (spec 010, D6).
 
 ### `material_assign` (edita)
 
-The region that holds (x, y) takes ``material`` (one material per
-region for the whole analysis until spec 012).
+The region that holds (x, y) takes ``material``: in every stage
+without ``stage``; from ``stage`` on, or in it only (spec 012, D3: the
+stresses stay, the state variables go back to nought).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -573,6 +574,22 @@ or in that stage only.
 | `excavated` | `bool` | `True` |
 | `this_stage_only` | `bool` | `False` |
 
+### `region_release` (edita)
+
+The fraction (0 to 1, a total) of the excavation force of the region
+that holds (x, y) released by the end of ``stage``, from it on while
+the region stays excavated, or in it only; the rest is held on its
+boundary (spec 012, D1). 1, the default, releases it all.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `x` | `float` | obligatorio |
+| `y` | `float` | obligatorio |
+| `stage` | `str` | obligatorio |
+| `released` | `float` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `this_stage_only` | `bool` | `False` |
+
 ### `stage_add` (edita)
 
 Insert a stage at ``index`` (0 is in front; by default the end). It
@@ -602,6 +619,16 @@ Give a stage another name (its id stays).
 |---|---|---|
 | `stage` | `str` | obligatorio |
 | `name` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `stage_summary`
+
+What changes in each stage (spec 012, D8): the regions excavated and
+those that enter, the changes of material, the fractions released, the
+conditions that start and stop acting, and the factors that change.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
 | `project_id` | `str o None` | `None` |
 
 ## results

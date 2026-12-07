@@ -253,6 +253,10 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
         except STAGE_FAILURES as err:
             status, stopped = store.INCOMPLETE, k
             reason = f"stage {m.stages[k].id!r}: {type(err).__name__}: {err}"
+            if getattr(err, "elements", ()):
+                # a loose piece, by its regions (spec 012, D7)
+                points = translate.context(m).regions_of(err.elements)
+                reason += "; the piece is the region" + ("s" if len(points) > 1 else "") +                     " of the assignment" + ("s" if len(points) > 1 else "") + " at " +                     ", ".join(str(tuple(p)) for p in points)
             path = getattr(err, "regularized", None)
             if path:
                 reason += f"; the regularized path: {path}"

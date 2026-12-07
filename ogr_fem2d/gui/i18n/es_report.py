@@ -91,6 +91,10 @@ ES = {
     "m_b {mb}, s {s} and a {a}": "m_b {mb}, s {s} y a {a}",
     "a GSI of {gsi}": "un GSI de {gsi}",
     "Region at {point}": "Región en {point}",
+    "Region at {point}: material by stage": "Región en {point}: material por fase",
+    "Region at {point}: excavation force released":
+        "Región en {point}: fuerza de excavación liberada",
+    "{stages}": "{stages}",
     "{material}; excavated: {stages}": "{material}; excavada: {stages}",
     "{stage}: {value}": "{stage}: {value}",
     # the conditions and the loads
@@ -362,6 +366,24 @@ ES = {
     "u = gamma_w Hu h, h the vertical distance to the surface":
         "u = γw Hu h, h la distancia vertical a la superficie",
     "material {material}: saturated unit weight": "material {material}: peso específico saturado",
+    "regions that enter a stage": "regiones que entran en una fase",
+    "unstressed; the displacement of their new nodes, after their placement":
+        "sin tensión; el desplazamiento de sus nudos nuevos, desde su colocación",
+    "a stress in a new element would be a load with no cause (Zienkiewicz and Taylor "
+    "2000, Eq. 2.13b; spec 012, D2)":
+        "una tensión en un elemento nuevo sería una carga sin causa (Zienkiewicz y Taylor "
+        "2000, ec. 2.13b; spec 012, D2)",
+    "region at {point}: material by stage": "región en {point}: material por fase",
+    "on a change, the stresses stay, the state variables go back to nought and the "
+    "points are returned to the new surface (spec 012, D3)":
+        "al cambiar, la tensión se queda, las variables internas vuelven a cero y los puntos "
+        "se devuelven a la superficie nueva (spec 012, D3)",
+    "region at {point}: excavation force released by stage":
+        "región en {point}: fuerza de excavación liberada por fase",
+    "the rest is held on its boundary: the wall pressure brought down from the initial "
+    "one (Alcoverro 2009; spec 012, D1)":
+        "el resto queda retenido en su contorno: la presión de la pared baja desde la "
+        "inicial (Alcoverro 2009; spec 012, D1)",
     "below the water table of the stage, only if the material asks (spec 010, D5)":
         "bajo el nivel freático de la fase, solo si el material lo pide (spec 010, D5)",
     "SSR: stage": "SSR: fase",

@@ -29,6 +29,14 @@ Su `stress` es entonces la tensión **efectiva** que da el motor (las leyes solo
 es σ = σ′ − p m. Es opcional y no cambia `format_version`: un archivo sin ella no tenía agua, y sus
 tensiones son totales y efectivas a la vez (`Results.pore_pressure` da None).
 
+**Desde la v0.0.41 una fase con construcción lleva lo que entró y lo retenido** (spec 012, D10):
+`entered_nodes` y `entered_elements`, los nudos y los elementos que entraron en la fase (sus nudos
+empiezan con desplazamiento cero, así que su `displacement` es el de después de su colocación, D2),
+y `held`, la fracción de la fuerza de excavación de cada elemento que sigue retenida (D1). Son
+opcionales y no cambian `format_version`: una fase sin ellos no tenía nada que entrara ni nada
+retenido. Las fuerzas de excavación (`StageOutcome.excavation_forces`) no se guardan: las usan las
+fases siguientes y el SSR dentro del mismo cálculo.
+
 **Desde la v0.0.17 cada fase lleva sus incrementos** (spec 007, D11), y un cálculo que se paró porque
 una fase no convergió lleva, en `/failed`, hasta dónde llegó esa fase (D2). También son opcionales y
 no cambian `format_version`: un archivo anterior no los tiene, se lee como antes y lo dice.

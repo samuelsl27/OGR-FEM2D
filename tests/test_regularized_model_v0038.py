@@ -97,7 +97,7 @@ class TestTheFile:
             m = edit.set_solver(base, **{name: value})
             text = ogr_file.dumps(m)
             d = json.loads(text)
-            assert d["format_version"] == 6 and d["solver"][name] == value, name
+            assert d["format_version"] == 7 and d["solver"][name] == value, name
             back = ogr_file.loads(text)
             assert back == m and ogr_file.dumps(back) == text, name
 
@@ -107,7 +107,7 @@ class TestTheFile:
         old = ogr_file.loads(json.dumps(five))
         assert old.solver == replace(m.solver, regularized=True, regularized_kappa=1.25,
                                      regularized_relaxations=1000)
-        assert json.loads(ogr_file.dumps(old))["format_version"] == 6
+        assert json.loads(ogr_file.dumps(old))["format_version"] == 7
 
     def test_a_key_of_the_6_in_a_file_of_the_5(self):
         d = json.loads(ogr_file.dumps(translate.mesh(_models.tunnel())))

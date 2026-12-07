@@ -191,12 +191,12 @@ class TestThePanel:
             w.stage_tabs.setCurrentIndex(1)
             w.tools.clicked(5.0, 5.0, LEFT)
             assert hole() == (False, False, False)
-            # excavated in stage 2 only: an element coming back in 3, refused and said
+            # excavated in stage 2 only: it comes back in 3, refused until spec 012 and
+            # done since (D2: it enters unstressed)
             panel.choose(("excavate", True))
             panel.this_stage_only.setChecked(True)
             w.tools.clicked(5.0, 5.0, LEFT)
-            assert "coming back" in w.statusBar().currentMessage()
-            assert hole() == (False, False, False)
+            assert hole() == (False, True, False)
             w.tools.key(Qt.Key.Key_Escape)
             assert w.tools.mode == tc.NONE
         finally:

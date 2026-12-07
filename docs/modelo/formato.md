@@ -44,7 +44,7 @@ la vuelta en uno cerrado); con los dos a `None` es el contorno entero.
 |---|---|
 | `Material` | `id`, `name`, `color`; `E` y `nu` (elástico isótropo, D9; `None` hasta que se den, D16); `unit_weight`; `initial_loading` (D11, abajo) |
 | `Stage` | `id`, `name` |
-| `Assignment` | `point` (dentro de la región), `material` (el de la región en todo el cálculo, el estado inicial incluido) y `excavated`, una bandera por fase |
+| `Assignment` | `point` (dentro de la región), `material` (el de la primera fase, que es también el del estado inicial) y `excavated`, una bandera por fase; desde la spec 012, `materials` (el material de cada fase, vacío si es el mismo en todas; D3) y `released` (la fracción de su fuerza de excavación liberada al final de cada fase, de 0 a 1, vacía si es 1 en todas; D1) |
 
 **Carga inicial** (`initial_loading`, D11):
 
@@ -194,14 +194,14 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `6`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `7`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
 | `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3), `water` (desde la versión 5: `pore_pressure`, `water_surfaces` (`{id de fase: id o null}`, o `null`), `hu`, `auto_hu`, `ru`, `constant_u`, `use_grid`, `sat_unit_weight`, `use_sat_unit_weight`, `k`, `kz`) |
 | `stages` | `id`, `name` |
-| `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`) |
+| `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`); desde la versión 7 (spec 012, D10), `materials` (`{id de fase: id de material}` o `null`) y `released` (`{id de fase: fracción}` o `null`). Un archivo de la 6 se lee con `null` en las dos |
 | `field_stress` | `{"kind": "constant", sigma_1, sigma_3, sigma_z, angle}` o `{"kind": "gravitational", surface, strata: [{bottom, unit_weight, k, kz}]}` |
 | `default_restraint` | `x`, `y`, `xy` o `free` |
 | `conditions` | `kind`, `name`, `span` (`{boundary, start, end}` o `null`), `vertex`, `active` (`{id: bool}`, o `null` en un impuesto), `ux`, `uy`, `factors` (`{id: número o null}`, o `null` en una restricción) |
@@ -364,7 +364,9 @@ SHA-256 de un JSON canónico (claves ordenadas, separadores fijos, ASCII, sin Na
   (`canonical_polygon`), y la fase del SSR, por su lugar. `solver.cpu_percent` queda fuera: decide
   cuántas pruebas corren a la vez, no un número (spec 009, D18). El agua entra entera (spec 010).
   Las superficies van sin su id ni su nombre, y la superficie de cada material en cada fase, por el
-  lugar de la superficie.
+  lugar de la superficie. Las tablas de la spec 012 (`materials`, `released`) entran cuando la región
+  las tiene, con los materiales por su lugar, y quedan fuera cuando son `null`: un modelo sin ellas
+  conserva su huella.
 - **Del documento**: todo menos `written_by`.
 
 ## Abrir otros formatos
@@ -392,7 +394,7 @@ SHA-256 de un JSON canónico (claves ordenadas, separadores fijos, ASCII, sin Na
 | `left_of_axis` | en axisimetría, un vértice con x < 0 | `model` |
 | `material`, `material_id` | E ≤ 0, ν fuera de (−1, 0.5), γ < 0, modo de carga inicial desconocido; id vacío o repetido | `model` |
 | `stage` | ninguna fase; id vacío o repetido | `model` |
-| `assignment`, `reactivated` | material que no existe, banderas que no son una por fase; una región excavada que vuelve (RF-4) | `model` |
+| `assignment`, `released` | material que no existe, banderas que no son una por fase, un material por fase que no existe o cuyo primero no es el de la región; una fracción liberada fuera de [0, 1], por debajo de 1 donde la región no está excavada, que baja mientras sigue excavada, o por debajo de 1 justo antes de que la región vuelva (spec 012, D1). Hasta la spec 012, `reactivated`: una región excavada que vuelve (RF-4) | `model` |
 | `field` | σ1 < σ3, estratos que no bajan, valores negativos; un campo que el preproceso rechaza | `model`, `field` |
 | `default_restraint`, `condition` | condición por defecto desconocida; condición sin sitio o con dos, en un tramo o vértice que no existe, con banderas o factores que no le corresponden (regla 7) | `model` |
 | `load` | tramo o vértice que no existe, orientación desconocida (o normal en una puntual), ángulo que no hace nada (regla 7), factores que no son uno por fase | `model` |

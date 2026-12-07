@@ -485,7 +485,7 @@ class TestRestraints:
         try:
             analysis.run(model)
         except analysis.InsufficientRestraintError as err:
-            assert err.elements == (2, 3) and len(err.motions) == 3, err
+            assert err.elements == (2, 3) and not err.whole and len(err.motions) == 3, err
             assert "a piece of the model (2 elements: 2, 3)" in str(err)
         else:
             raise AssertionError("a loose piece was solved")
@@ -498,7 +498,7 @@ class TestRestraints:
             analysis.run(replace(model, stages=(replace(model.stages[0],
                                                         active=(False, False, True, True)),)))
         except analysis.InsufficientRestraintError as err:
-            assert err.elements == () and "leave the model free" in str(err)
+            assert err.elements == (2, 3) and err.whole and "leave the model free" in str(err)
         else:
             raise AssertionError("a loose model was solved")
 

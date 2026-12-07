@@ -24,6 +24,9 @@ writes them (the shortest text that reads back to the same number).
   many trials run at once, never a number. The water (spec 010, D3) is
   in, its surfaces named by their place and without their names, the
   surface of each material in each stage by the place of the surface. The
+  construction of spec 012 (D10), the material and the fraction released of
+  each region in each stage, is in when the model has it, and out when not
+  (a model without it keeps its fingerprint). The
   results of
   spec 005 will carry it (ADR-0003).
 * ``document_fingerprint``: everything in the file but ``written_by``, which
@@ -101,6 +104,15 @@ def _by_place(d: dict) -> dict:
     for a in d["assignments"]:
         a["material"] = material.get(a["material"], a["material"])
         a["excavated"] = per_stage(a["excavated"])
+        # the tables of spec 012 (D10): out when they say nothing, so a model
+        # without them keeps the fingerprint it had
+        for key in ("materials", "released"):
+            if a.get(key) is None:
+                a.pop(key, None)
+        if "materials" in a:
+            a["materials"] = [material.get(x, x) for x in per_stage(a["materials"])]
+        if "released" in a:
+            a["released"] = per_stage(a["released"])
     for c in d["conditions"]:
         c["span"] = span(c["span"])
         c["active"], c["factors"] = per_stage(c["active"]), per_stage(c["factors"])

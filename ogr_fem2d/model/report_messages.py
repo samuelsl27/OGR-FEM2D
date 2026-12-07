@@ -105,6 +105,9 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.law.hoek_brown.residual", "m_b {mb}, s {s} and a {a}"),
     _spec("fem.report.law.hoek_brown.residual_gsi", "a GSI of {gsi}"),
     _spec("fem.report.region_at", "Region at {point}"),
+    _spec("fem.report.region_materials", "Region at {point}: material by stage"),
+    _spec("fem.report.region_released", "Region at {point}: excavation force released"),
+    _spec("fem.report.by_stages", "{stages}"),
     _spec("fem.report.region.value", "{material}; excavated: {stages}"),
     _spec("fem.report.by_stage", "{stage}: {value}"),
     # the conditions and the loads
@@ -345,6 +348,21 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.saturated", "material {material}: saturated unit weight"),
     _spec("fem.deciding.saturated.why",
           "below the water table of the stage, only if the material asks (spec 010, D5)"),
+    # the construction by stages (spec 012, D1-D3; rule 12)
+    _spec("fem.deciding.entering", "regions that enter a stage"),
+    _spec("fem.deciding.entering.value",
+          "unstressed; the displacement of their new nodes, after their placement"),
+    _spec("fem.deciding.entering.why",
+          "a stress in a new element would be a load with no cause (Zienkiewicz and Taylor "
+          "2000, Eq. 2.13b; spec 012, D2)"),
+    _spec("fem.deciding.stage_materials", "region at {point}: material by stage"),
+    _spec("fem.deciding.stage_materials.why",
+          "on a change, the stresses stay, the state variables go back to nought and the "
+          "points are returned to the new surface (spec 012, D3)"),
+    _spec("fem.deciding.released", "region at {point}: excavation force released by stage"),
+    _spec("fem.deciding.released.why",
+          "the rest is held on its boundary: the wall pressure brought down from the initial "
+          "one (Alcoverro 2009; spec 012, D1)"),
     # the strength reduction (spec 009, T9)
     _spec("fem.deciding.ssr_stage", "SSR: stage"),
     _spec("fem.deciding.ssr_stage.last", "the last, {stage}"),

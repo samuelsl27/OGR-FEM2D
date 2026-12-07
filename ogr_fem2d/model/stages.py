@@ -14,14 +14,18 @@ interface analysis): an edit in stage k writes stages k to N, or k alone.
   when it goes in front of it (D10: OWN PROPOSAL, the reference program does
   not document what an inserted stage inherits, M04a:278);
 * ``delete_stage``, ``rename_stage``;
-* ``set_excavated``, ``assign_material``: by a point inside the region;
+* ``set_excavated``, ``assign_material``, ``set_released``: by a point
+  inside the region;
 * ``set_condition_active``, ``set_condition_factor``, ``set_load_factor``;
 * ``set_water_surface``: the water surface of a material in a stage (spec
-  010, D3), None for no water in it.
+  010, D3), None for no water in it;
+* ``summary``: what changes in each stage (spec 012, D8).
 
-RF-4: an excavated region coming back, or a region changing material between
-stages, is refused with ModelError (until spec 012). The material of a
-region is one for the whole analysis, the initial state included.
+Since spec 012 (D2, D3, D1) a region may come back after being excavated (it
+enters unstressed), may change material from a stage on or in one stage
+only (the material of the first stage is that of the initial state too), and
+releases its excavation force by the fractions of each stage. Until then
+the first two were refused (RF-4 of spec 004).
 
 Every edit returns a new model; none changes the one it was given. An edit
 is refused when it adds a problem to the model (``refuse_new_problems``),
@@ -37,10 +41,6 @@ from dataclasses import replace
 from ..engine.model import Problem
 from . import model as md
 from . import regions
-
-#: The rule of the edits that RF-4 refuses besides ``reactivated``.
-RULES = ("material_change",)
-
 
 def _insert(values: tuple, index: int, source: int) -> tuple:
     return values[:index] + (values[source],) + values[index:]
@@ -58,7 +58,10 @@ def _write(values: tuple, k: int, value, only: bool) -> tuple:
 
 def _each_stage_table(m: md.Model, change) -> md.Model:
     """``m`` with ``change`` applied to every per-stage tuple."""
-    assignments = tuple(replace(a, excavated=change(a.excavated)) for a in m.assignments)
+    assignments = tuple(_normal(replace(a, excavated=change(a.excavated),
+                                        materials=change(a.materials) if a.materials else (),
+                                        released=change(a.released) if a.released else ()))
+                        for a in m.assignments)
     conditions = tuple(replace(c, active=change(c.active)) if c.kind != md.DISPLACEMENT
                        else replace(c, factors=change(c.factors)) for c in m.conditions)
     loads = tuple(replace(ld, factors=change(ld.factors)) for ld in m.loads)
@@ -106,8 +109,8 @@ def _assignment_at(m: md.Model, point) -> int | None:
 def set_excavated(m: md.Model, point, stage_id: str, excavated: bool,
                   this_stage_only: bool = False) -> md.Model:
     """The region that holds ``point`` excavated (or not) from stage
-    ``stage_id`` on, or in that stage only. Refused if it makes an
-    excavated region come back (RF-4)."""
+    ``stage_id`` on, or in that stage only. A region excavated before and
+    filled again enters unstressed (spec 012, D2)."""
     k = m.stage_index(stage_id)
     a = _assignment_at(m, point)
     if a is None:
@@ -119,34 +122,72 @@ def set_excavated(m: md.Model, point, stage_id: str, excavated: bool,
     return md.refuse_new_problems(m, replace(m, assignments=assignments))
 
 
+def _normal(a: md.Assignment) -> md.Assignment:
+    """The tables of a region written the short way: none when they say
+    nothing (the same material in every stage; everything released)."""
+    if a.materials and all(x == a.materials[0] for x in a.materials):
+        a = replace(a, material=a.materials[0], materials=())
+    if a.released and all(x == 1.0 for x in a.released):
+        a = replace(a, released=())
+    return a
+
+
 def assign_material(m: md.Model, point, material_id: str, stage_id: str | None = None,
                     this_stage_only: bool = False) -> md.Model:
-    """The region that holds ``point`` takes ``material_id``. A region has
-    one material for the whole analysis (RF-4): assigning in a later stage,
-    or in one stage only of several, a material other than the region's is
-    refused. A region with no assignment yet gets one at ``point``."""
+    """The region that holds ``point`` takes ``material_id``: in every
+    stage when no stage is given; otherwise from stage ``stage_id`` on, or
+    in that stage only (spec 012, D3). The material of the first stage is
+    the region's, that of the initial state. A region with no assignment
+    yet gets one at ``point``, with that material in every stage."""
     if m.material(material_id) is None:
         raise md.ModelError([Problem("assignment", f"point {point}",
                                      f"material {material_id!r} does not exist")])
-    k = 0 if stage_id is None else m.stage_index(stage_id)
     a = _assignment_at(m, point)
     if a is None:
-        if k > 0 or (this_stage_only and len(m.stages) > 1):
-            raise md.ModelError([Problem("material_change", f"point {point}",
-                                         "a region takes its material for every stage "
-                                         "(RF-4, until spec 012)")])
         new = md.Assignment((float(point[0]), float(point[1])), material_id,
                             md.every_stage(m, False))
         return replace(m, assignments=m.assignments + (new,))
     old = m.assignments[a]
-    if old.material != material_id and (k > 0 or (this_stage_only and len(m.stages) > 1)):
-        raise md.ModelError([Problem(
-            "material_change", f"assignment at {old.point}",
-            f"from {old.material!r} to {material_id!r} in stage {m.stages[k].id!r} only "
-            "or from it on: the engine admits no change of material between stages "
-            "(spec 002; RF-4, until spec 012)")])
-    assignments = (m.assignments[:a] + (replace(old, material=material_id),)
-                   + m.assignments[a + 1:])
+    if stage_id is None:
+        new = replace(old, material=material_id, materials=())
+    else:
+        k = m.stage_index(stage_id)
+        table = _write(old.materials or (old.material,) * len(m.stages), k, material_id,
+                       this_stage_only)
+        new = _normal(replace(old, material=table[0], materials=table))
+    assignments = m.assignments[:a] + (new,) + m.assignments[a + 1:]
+    return md.refuse_new_problems(m, replace(m, assignments=assignments))
+
+
+def set_released(m: md.Model, point, stage_id: str, fraction: float,
+                 this_stage_only: bool = False) -> md.Model:
+    """The fraction of the excavation force of the region that holds
+    ``point`` released by the end of stage ``stage_id`` (a total from 0 to
+    1), from that stage on or in it only (spec 012, D1). Refused where the
+    region is not excavated, where the fraction goes down while it stays
+    excavated, and where it comes back with part of its force held."""
+    k = m.stage_index(stage_id)
+    a = _assignment_at(m, point)
+    if a is None:
+        raise md.ModelError([Problem("assignment_outside", f"point {point}",
+                                     "lies in no region with an assignment")])
+    old = m.assignments[a]
+    if not old.excavated[k] and fraction != 1.0:
+        raise md.ModelError([Problem("released", f"assignment at {old.point}, stage {stage_id!r}",
+                                     "the region is not excavated in this stage: a fraction "
+                                     "released there does nothing (rule 7)")])
+    table = _write(old.released or (1.0,) * len(m.stages), k, float(fraction), this_stage_only)
+    if not this_stage_only:
+        # from this stage on: only while the region stays excavated, released
+        # all where it is not (a fraction there does nothing)
+        table = tuple(1.0 if (j >= k and not old.excavated[j]) else v
+                      for j, v in enumerate(table))
+        for j in range(k, len(table)):
+            if not old.excavated[j]:
+                table = table[:j] + (1.0,) * (len(table) - j)
+                break
+    new = _normal(replace(old, released=table))
+    assignments = m.assignments[:a] + (new,) + m.assignments[a + 1:]
     return md.refuse_new_problems(m, replace(m, assignments=assignments))
 
 
@@ -191,3 +232,51 @@ def set_water_surface(m: md.Model, material_id: str, stage_id: str, surface_id: 
     new = replace(mat, water_surfaces=_write(mat.water_surfaces, k, surface_id, this_stage_only))
     return md.refuse_new_problems(m, replace(m, materials=tuple(
         new if x.id == material_id else x for x in m.materials)))
+
+
+def summary(m: md.Model) -> list[dict]:
+    """What changes in each stage (spec 012, D8; RF-10), one dict per stage
+    in order, against the stage before (the first, against the initial
+    state, where every region is in with its first material, no condition
+    acts and every load is nought): the regions excavated and those that
+    enter (by the point of their assignment), those that change material
+    (point, from, to), the fractions released of the regions excavated
+    (point, fraction, where it is below 1 or it changes), the conditions
+    that start and stop acting (their indices), and the factors of loads
+    and imposed displacements that change (kind, index, from, to)."""
+    out = []
+    for k, stage in enumerate(m.stages):
+        row = {"stage": stage.id, "name": stage.name, "excavated": [], "entered": [],
+               "materials": [], "released": [], "conditions_on": [], "conditions_off": [],
+               "factors": []}
+        for a in m.assignments:
+            point = list(a.point)
+            dug_before = a.excavated[k - 1] if k > 0 else False
+            if a.excavated[k] and not dug_before:
+                row["excavated"].append(point)
+            elif dug_before and not a.excavated[k]:
+                row["entered"].append(point)
+            if k > 0 and a.material_in(k) != a.material_in(k - 1):
+                row["materials"].append([point, a.material_in(k - 1), a.material_in(k)])
+            if a.excavated[k]:
+                before = a.released_in(k - 1) if k > 0 and dug_before else None
+                now = a.released_in(k)
+                if now < 1.0 or (before is not None and before != now):
+                    row["released"].append([point, now])
+        for i, c in enumerate(m.conditions):
+            if c.kind == md.DISPLACEMENT:
+                was = c.factors[k - 1] if k > 0 else None
+                if c.factors[k] != was:
+                    row["factors"].append(["displacement", i, was, c.factors[k]])
+                continue
+            was = c.active[k - 1] if k > 0 else False
+            if c.active[k] and not was:
+                row["conditions_on"].append(i)
+            elif was and not c.active[k]:
+                row["conditions_off"].append(i)
+        for i, ld in enumerate(m.loads):
+            was = ld.factors[k - 1] if k > 0 else 0.0
+            if ld.factors[k] != was:
+                row["factors"].append(["load", i, was, ld.factors[k]])
+        out.append(row)
+    return out
