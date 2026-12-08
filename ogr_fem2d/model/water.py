@@ -52,7 +52,12 @@ this program's is how the data are FOUND:
   mid-side point of a side that lies on it) takes the side of its element; a material without its weight in
   the initial loading (D11 of spec 004) weighs nothing, as without water;
 * **suction** (D10): u >= 0 always. The core cuts it; the points of a grid
-  where it would have been negative are counted and said with the result.
+  where it would have been negative are counted and said with the result;
+* **the flow** (spec 017, D6): a material of the method ``fem`` takes at
+  each point the pressure of the flow of the stage (``model/flow.py``, given
+  here as ``flow_pressures``), without suction: max(p, 0), the points cut
+  counted with those of the grid. It weighs saturated, if it asks for it,
+  where p > 0 (below the free surface of the flow).
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -76,7 +81,7 @@ from . import model as md
 #: a model method -> the core's
 METHOD = {md.PORE_NONE: PorePressureType.NONE, md.WATER_TABLE: PorePressureType.WATER_TABLE,
           md.PIEZOMETRIC: PorePressureType.PIEZO_LINE, md.PORE_RU: PorePressureType.RU_COEFFICIENT,
-          md.PORE_CONSTANT: PorePressureType.CONSTANT}
+          md.PORE_CONSTANT: PorePressureType.CONSTANT, md.PORE_FEM: PorePressureType.FEM_SEEPAGE}
 SURFACE_KIND = {md.WATER_TABLE: BoundaryType.WATER_TABLE, md.PIEZOMETRIC: BoundaryType.PIEZOMETRIC}
 #: how far to each side of a point its vertical is taken (``_Mesh``), of the
 #: size of the model
@@ -168,10 +173,11 @@ class _Mesh:
 
 # ------------------------------------------------------------- the stage
 def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
-                xy=None) -> StageWater:
+                xy=None, flow_pressures=None) -> StageWater:
     """The water of stage ``k`` of ``m``, whose engine model (without water)
-    is ``base`` with the elements ``active``. ModelError when a point's
-    surface does not cover it (D11)."""
+    is ``base`` with the elements ``active``; ``flow_pressures``, the pressure
+    of the flow of the stage at every point (spec 017; None: no flow in it).
+    ModelError when a point's surface does not cover it (D11)."""
     xy = integration_point_coordinates(base) if xy is None else xy
     per = base.n_points // len(base.elements)
     mats = [m.materials[i] for i in base.element_material]
@@ -201,6 +207,12 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
         mat = mats[e]
         if not active[e]:
             pressures.append(0.0)
+            continue
+        if mat.pore_pressure == md.PORE_FEM:
+            p = flow_pressures[g]
+            if p < 0.0:
+                cut += 1
+            pressures.append(max(float(p), 0.0))
             continue
         method = METHOD[mat.pore_pressure]
         sid = mat.water_surfaces[k] if mat.water_surfaces else None
@@ -236,6 +248,12 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
             if field.unit_weight(mat) == 0.0:
                 weights.append(0.0)
                 continue
+            if mat.pore_pressure == md.PORE_FEM:
+                below = flow_pressures is not None and flow_pressures[g] is not None                     and flow_pressures[g] > 0.0
+                weights.append(float(wr.unit_weight_for(
+                    mat.unit_weight, mat.sat_unit_weight if mat.sat_unit_weight is not None
+                    else mat.unit_weight, mat.use_sat_unit_weight, below)))
+                continue
             wt = wr.water_table_level(surfaces, x)
             # a point on the water table (a mid-side point of a side on it) is
             # of the side its element is on (found in T7: the field moved)
@@ -264,6 +282,14 @@ def surface_field(m: md.Model, base: em.EngineModel, pressures=None) -> tuple:
     mats = [m.materials[i] for i in base.element_material]
     missing = sorted({x.id for x in mats if x.initial_loading in _field.WITH_FIELD
                       and (x.k is None or x.kz is None)})
+    saturated_flow = sorted({x.id for x in mats if x.pore_pressure == md.PORE_FEM
+                             and x.use_sat_unit_weight})
+    if saturated_flow:
+        raise md.ModelError([Problem("field", f"material {mid!r}",
+                                     "the gravitational field with the real surface does not "
+                                     "split the column at the free surface of the flow: a "
+                                     "material of the flow that weighs saturated is not "
+                                     "taken (spec 017)") for mid in saturated_flow])
     if missing:
         raise md.ModelError([Problem("field", f"material {mid!r}",
                                      "the gravitational field with the real surface needs its K "

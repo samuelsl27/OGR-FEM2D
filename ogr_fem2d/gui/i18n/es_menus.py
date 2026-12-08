@@ -116,6 +116,13 @@ ES = {
     "Water settings": "Ajustes del agua",
     "Grid of pressures": "Rejilla de presiones",
     "Delete grid of pressures": "Borrar rejilla de presiones",
+    "Hydraulic property of a material": "Propiedad hidráulica de un material",
+    "Flow condition": "Condición del flujo",
+    "Delete flow condition": "Borrar condición del flujo",
+    "Flow condition in a stage": "Condición del flujo en una fase",
+    "Flow settings": "Ajustes del flujo",
+    "Discharge section": "Sección de descarga",
+    "Delete discharge section": "Borrar sección de descarga",
     # the trials of the strength reduction in the interpretation (spec 009, T18)
     "Displacement Vectors": "Vectores de desplazamiento",
     "Trial:": "Prueba:",

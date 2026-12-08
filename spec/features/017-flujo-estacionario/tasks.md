@@ -22,31 +22,43 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte A — v0.0.63: el flujo sobre la malla y sus presiones en el análisis
 
-- [ ] T1. **El modelo** (D3–D5, D8, D9, D11): `PORE_FEM`, `Hydraulic`, `FlowCondition`,
+- [x] T1. **El modelo** (D3–D5, D8, D9, D11): `PORE_FEM`, `Hydraulic`, `FlowCondition`,
   `FlowSettings`, `DischargeSection`; sus reglas; `gui/problems.py`. Empieza `CHANGELOG_v0.0.63.md`.
-- [ ] T2. **El archivo** versión 12, que lee la 11; la huella; las ediciones puras;
+- [x] T2. **El archivo** versión 12, que lee la 11; la huella; las ediciones puras;
   `docs/modelo/formato.md`.
-- [ ] T3. **El flujo sobre la malla** (`model/flow.py`; D1, D5, D9, D18): la malla del flujo (T6
+- [x] T3. **El flujo sobre la malla** (`model/flow.py`; D1, D5, D9, D18): la malla del flujo (T6
   partido, copias, renumeración), las condiciones en los nudos, las propiedades, el solver, el
   resultado por fase; la presión en los puntos.
 
   *Hecho cuando:* el flujo 1D y el campo lineal anisótropo, exactos con T3 y T6; capas; balance;
   el T6 partido = el T3; las condiciones con su prioridad; sin altura, error.
-- [ ] T4. **Las presiones en el análisis** (D6, D7, D12): el método `fem` en `stage_water`, el flujo
+- [x] T4. **Las presiones en el análisis** (D6, D7, D12): el método `fem` en `stage_water`, el flujo
   por fase en `to_engine`, el peso saturado donde p > 0, la succión cortada; `deciding_values`.
 
   *Hecho cuando:* sin flujo, los mismos bits; flujo sin gradiente = nivel freático (p y F); la
   columna con flujo vertical.
-- [ ] T5. **Regla 7 y cierre de la parte A**: `docs/motor/flujo.md`, el changelog, la versión 0.0.63,
+- [x] T5. **Regla 7 y cierre de la parte A**: `docs/motor/flujo.md`, el changelog, la versión 0.0.63,
   la suite entera.
+
+  *Hecho el 2026-12-08* (CHANGELOG_v0.0.63). **Las operaciones del modelo del flujo se adelantan aquí
+  desde la T8**: el censo de la suite pide una operación por cada edición pública. Lo encontrado:
+  `TI-GRAV` no parte la columna de un material de flujo que pesa saturado (se niega, con su motivo).
+  Medido: la columna con flujo vertical a 1e-12; el dique de Charnyi con la malla gruesa de los tests,
+  +3.5 % con Gardner afilada y +43 % con k(ψ) constante. Mutaciones, 16 de 17 atrapadas: el reparto del
+  T6 con una esquina cambiada; las copias aparte; el tramo sobre el vértice; la desconocida en un nudo
+  de altura; media infiltración; el ángulo de K1 horario; el reuso de una fase con otras condiciones; la
+  succión sin cortar; el primer sub-triángulo siempre; el signo del peso saturado; la relajación
+  perdida; la propiedad fuera del archivo; la huella con el flujo sin material `fem`; los parámetros de
+  la función anterior; las condiciones fuera de las tablas de fases. La que no: «el último
+  sub-triángulo», equivalente (el central contiene los tres puntos de la regla del T6).
 
 ## Parte B — v0.0.64: resultados, consultas, operaciones, apertura e informe
 
 - [ ] T6. **El `.h5`** (D10): el grupo `flow` por fase; *solo el flujo* (D13); `docs/resultados/formato.md`.
 - [ ] T7. **El catálogo y las consultas**: las magnitudes; la sección, el balance, las líneas de
   flujo, la freática y la cara de rezume.
-- [ ] T8. **Las operaciones** (D13): condiciones, propiedad hidráulica, ajustes, secciones,
-  `flow_run`, las consultas; `docs/operaciones/catalogo.md`.
+- [ ] T8. **Las operaciones** (D13): `flow_run` y las consultas (las del modelo, hechas en la T5);
+  `docs/operaciones/catalogo.md`.
 - [ ] T9. **La apertura de Slip2D** (D14) y **el informe** (D9, D12). Cierre de la parte B: el
   changelog, la versión 0.0.64, la suite entera.
 

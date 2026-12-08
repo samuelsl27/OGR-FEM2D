@@ -82,7 +82,9 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         "Barton-Bandis", "JRC", "JCS", "{joint}", "{stage}: {joint}",
         # spec 016 (T13, T16): a support, an interface or a pile by its name; a file
         # filter and two symbols with their unit
-        "{stage}: {owner}", "{interface}", "{pile}", "CSV (*.csv)", "D (m)", "S (m)"}
+        "{stage}: {owner}", "{interface}", "{pile}", "CSV (*.csv)", "D (m)", "S (m)",
+        # spec 017 (T4): a word the same in Spanish
+        "impermeable"}
 
 _WINDOWS = []
 

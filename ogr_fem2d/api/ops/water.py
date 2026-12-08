@@ -96,8 +96,10 @@ def hydraulic_set(ws, material: str, project_id: Optional[str] = None,
     """Change the water of a material: method "none", "water_table",
     "piezometric" (u = gamma_w Hu h, h the vertical distance up to its water
     surface, 0 above it), "ru" (u = ru times the vertical stress of the soil
-    column over the point and the ponded water) or "constant" (u =
-    constant_u, kPa); ``surface``: its water surface in every stage (the
+    column over the point and the ponded water), "constant" (u =
+    constant_u, kPa) or "fem" (u from the finite-element flow of the stage,
+    without suction: its hydraulic property is hydraulic_property_set's, its
+    conditions flow_condition_set's); ``surface``: its water surface in every stage (the
     surface of one stage is hydraulic_stage's); hu (0 to 1; none = the
     model's default) or auto_hu (cos^2 of the slope of the surface, for
     seepage parallel to it); use_grid (false: the grid of pressures does not

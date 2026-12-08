@@ -229,6 +229,32 @@ Desde la spec 010 (D3, D5, D8, D9, D10, D11). Cada valor significa lo mismo que 
   Un valor dado a un método que no lo lee es un problema (regla 7), y `edit.set_hydraulic` los
   devuelve a su defecto al cambiar de método.
 
+### El flujo (`Hydraulic`, `FlowCondition`, `FlowSettings`, `DischargeSection`)
+
+Desde la spec 017 (D3–D5, D8, D9, D11). El flujo lo resuelve el núcleo sobre la malla de cada fase
+(`model/flow.py`); la formulación, en `docs/motor/flujo.md`.
+
+- **El método `fem`** del material (`pore_pressure`): sus puntos toman la presión del flujo de la
+  fase, sin succión (D6).
+- **`Material.hydraulic`**, `Hydraulic` o `None`: `ks` (m/s; sin defecto), `k2_k1` (1), `angle`
+  (el de K1 desde x, antihorario, 0°), `model`, la función k(ψ) del núcleo (`constant` por
+  defecto, `brooks_corey`, `fredlund_xing`, `gardner`, `van_genuchten` o `user`; el *Simple* no,
+  D4), `kr_min` (1e-6) y los parámetros de cada función (`None` donde no se dan; los de otra
+  función, `None`, regla 7): `bc_lambda`, `bc_psi_b` (kPa); `fx_a` (kPa), `fx_b`, `fx_c`;
+  `gardner_a`, `gardner_n` (succión en m); `vg_alpha` (1/m), `vg_n`, `vg_m` (`None`: 1 − 1/n);
+  `user_curve`, `((succión kPa, k m/s), …)`, cuyo primer punto es Ks (con ella, `ks` es `None`).
+  Un material de método `fem` la necesita; todo material activo de una fase con flujo, también
+  (se comprueba al traducir, D8).
+- **`FlowCondition(kind, span, vertex, active, values, seepage_face, name)`**: `total_head` y
+  `pressure_head` (m), `zero_pressure`, `nodal_flow` (en un vértice, m³/s por metro, total del
+  anillo en axisimetría), `infiltration` (en un tramo, m/s) y `unknown` (cara de rezume); positivos
+  hacia dentro. `active` y `values`, uno por fase (`values` vacío en las clases sin valor).
+  `seepage_face`, solo en un caudal (D3). Un contorno sin condición es impermeable.
+- **`FlowSettings`**: `tolerance` (1e-4 m), `max_iterations` (200), `relaxation` (0.5, de 0.05 a
+  1) y `max_switches` (`None`: el del núcleo, máx(25, ⌈10/w⌉)).
+- **`DischargeSection(vertices, name)`**: una polilínea fuera de la malla; el caudal se integra
+  sobre ella con los resultados (D10).
+
 ## El archivo `.ogrfem2d`
 
 JSON en UTF-8, con estas secciones en este orden (`ogr_file.to_dict`). Todas las claves se escriben
@@ -236,13 +262,14 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `11`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `12`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
 | `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3), `water` (desde la versión 5: `pore_pressure`, `water_surfaces` (`{id de fase: id o null}`, o `null`), `hu`, `auto_hu`, `ru`, `constant_u`, `use_grid`, `sat_unit_weight`, `use_sat_unit_weight`, `k`, `kz`) |
 | `stages` | `id`, `name` |
+| `flow_conditions`, `flow`, `discharge_sections`, y `hydraulic` en cada material | desde la versión 12 (spec 017, D11): las condiciones del flujo (`kind`, `name`, `span`, `vertex`, `active` como `{id de fase: true/false}`, `values` como `{id de fase: valor}` o `null` en las clases sin valor, `seepage_face`), los ajustes (`tolerance`, `max_iterations`, `relaxation`, `max_switches` o `null`), las secciones de descarga (`name`, `vertices`) y la propiedad hidráulica de cada material (`null`, o los campos de `Hydraulic`, `user_curve` como `[[succión, k], …]`). Un archivo de la 11 se lee sin flujo |
 | `interfaces`, `piles`, `infinite_pole` | desde la versión 11 (spec 016, D13): las interfaces estructurales (`boundary`, una línea de clase `joint`, abierta o cerrada; `liner`, la propiedad de revestimiento; `joint_plus` y `joint_minus`, la propiedad de junta de cada cara o `""`; `open_start`, `open_end`; `installed` como `{id de fase: true/false}`, de una fase a la última; `name`), los pilotes (`boundary`, abierta, la cabeza en su primer vértice; `section`, una propiedad de vigas, elástica, por pilote; `shaft`, la propiedad de junta del fuste; `spacing`, `diameter`, `perimeter` o `null`, `tip_stiffness`, `tip_area` o `null`, `tip_resistance` o `null`, `open_head`; `head_loads` como `{id de fase: [fx, fy]}` por pilote; `installed`; `name`) y el polo del contorno infinito (`[x, y]` o `null`: el centroide del exterior). Las propiedades de revestimiento llevan desde la 11 `tensile_stiffness`, `tensile_strength` y `tensile_residual` (el geosintético) y la condición `infinite`. Un archivo de la 10 se lee sin ellos |
 | `joint_properties`, `joints`, `joint_networks` | desde la versión 10 (spec 015, D9): las propiedades (`id`, `name`, `color`, `criterion` y los campos de `JointProperty`), las juntas (`boundary`, `property`, `open_start`, `open_end`, `installed` y `slips` como `{id de fase: true/false}`, `network`) y las redes (los campos de `JointNetwork`, `origin` como `[x, y]`, las fases como las juntas). Un archivo de la 9 se lee sin juntas |
 | `bolt_properties`, `bolts` | desde la versión 9 (spec 014, D14): las propiedades (`id`, `name`, `color`, `kind` y los campos de `BoltProperty`) y los bulones (`property`, `name`, `head`, `tail`, `installed` como `{id de fase: true/false}`, `pull`, `pull_factors` como `{id de fase: factor}` o `null`, `pattern`). Un archivo de la 8 se lee sin bulones |

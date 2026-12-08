@@ -138,7 +138,7 @@ class TestTheFiles:
             again = body(ogr_file.dumps(m))
             if '  "format_version": 1,' in written.splitlines():
                 assert m.solver == md.SolverSettings(), name
-                assert again != body(written) and '  "format_version": 11,' in again, name
+                assert again != body(written) and '  "format_version": 12,' in again, name
                 again = as_version_1(_format.lines_as_version_3(again))
             assert again == body(written), name
             assert sum(line.startswith('  "written_by": "OGR FEM2D ') for line in written.splitlines()) == 1

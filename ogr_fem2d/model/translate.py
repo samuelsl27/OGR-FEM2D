@@ -62,6 +62,7 @@ from ..engine.reference.mohr_coulomb import MohrCoulomb
 from ..mesh import geometry as g
 from ..mesh import mesher
 from . import bolts, conditions, field, fingerprint, infinite, interfaces, joints, liners, loads
+from . import flow as fl
 from . import water
 from . import model as md
 from . import regions
@@ -334,6 +335,13 @@ def stage_settings(solver: md.SolverSettings, laws) -> dict:
 
 
 def to_engine(m: md.Model) -> em.EngineModel:
+    return to_engine_with_flow(m)[0]
+
+
+def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
+    """The engine's model of ``m`` and the flow of every stage that has one
+    (spec 017, ``model/flow.py``: stage index -> ``StageFlow``; empty when no
+    material takes its pore pressure from the flow)."""
     ctx = context(m)
     materials = _materials(m)
     settings = stage_settings(m.solver, [mat.law for mat in materials])
@@ -377,14 +385,20 @@ def to_engine(m: md.Model) -> em.EngineModel:
                           joint_laws=jointed.laws, joints=jointed.joints, infinites=far,
                           infinite_pole=pole, link_laws=linked.laws, links=linked.links)
     first = None
+    flows = {}
+    if fl.uses_flow(m):
+        # the flow of every stage that needs one (spec 017, T3, D7)
+        flows = fl.stage_flows(ctx, lambda k: ctx.element_materials(k, index))
     if water.has_water(m):
         # the water of every stage (spec 010, T6): pressures and weights per
-        # point, the ponded water as edge loads
+        # point, the ponded water as edge loads; and the flow's (spec 017, D6)
         from ..engine.initial_stress import integration_point_coordinates
         xy = integration_point_coordinates(base)
+        per = base.n_points // len(base.elements)
         wet = []
         for k, s in enumerate(base.stages):
-            w = water.stage_water(m, base, k, s.active, xy)
+            fp = (flows[k].point_pressures(xy, per, m.water.gamma_w) if k in flows else None)
+            w = water.stage_water(m, base, k, s.active, xy, fp)
             wet.append(replace(s, pore_pressures=w.pressures, unit_weights=w.unit_weights,
                                edge_loads=s.edge_loads + w.edge_loads))
         base = replace(base, stages=tuple(wet))
@@ -392,7 +406,7 @@ def to_engine(m: md.Model) -> em.EngineModel:
     stresses = field.initial_stresses(m, base, first)
     engine = replace(base, initial_stresses=stresses)
     try:
-        return em.validate(engine)
+        return em.validate(engine), flows
     except em.InputError as err:
         raise md.ModelError([_name_engine_problem(p, ctx, lined.beam_liner)
                              for p in err.problems]) from None
@@ -523,6 +537,7 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += construction_values(m)
     out += ssr_values(m)
     out += water_values(m)
+    out += flow_values(m)
     out += liner_values(m)
     out += bolt_values(m)
     out += joint_values(m)
@@ -713,6 +728,47 @@ def water_values(m: md.Model) -> list[tuple[str, object, str]]:
         out.append((say("fem.deciding.saturated", material=name),
                     x.sat_unit_weight if x.use_sat_unit_weight else say("fem.report.word.no"),
                     say("fem.deciding.saturated.why")))
+    return out
+
+
+def flow_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the flow (rule 12; spec 017, D3, D4, D5, D8, D9), when
+    a material takes its pore pressure from it: the settings of the solver,
+    that a boundary without a condition is impermeable, the box of the
+    seepage face of every flux, and the hydraulic property and the function
+    k(psi) of every material a region uses."""
+    from .report_messages import say
+    if not fl.uses_flow(m):
+        return []
+    f, default = m.flow, md.FlowSettings()
+
+    def why(name):
+        return say("fem.deciding.water_default" if getattr(f, name) == getattr(default, name)
+                   else "fem.deciding.solver_user")
+
+    out = [(say("fem.deciding.flow_tolerance"), f.tolerance, why("tolerance")),
+           (say("fem.deciding.flow_iterations"), f.max_iterations, why("max_iterations")),
+           (say("fem.deciding.flow_relaxation"), f.relaxation, why("relaxation")),
+           (say("fem.deciding.flow_switches"),
+            say("fem.deciding.flow_switches.core") if f.max_switches is None else f.max_switches,
+            why("max_switches")),
+           (say("fem.deciding.flow_impermeable"), say("fem.deciding.flow_impermeable.value"),
+            say("fem.deciding.flow_impermeable.why"))]
+    for k, c in enumerate(m.flow_conditions):
+        if c.kind in md.FLOW_FLUXES:
+            out.append((say("fem.deciding.flow_face", condition=str(k)),
+                        say("fem.report.word.yes" if c.seepage_face else "fem.report.word.no"),
+                        say("fem.deciding.flow_face.why")))
+    used = md.used_materials(m)
+    for x in m.materials:
+        if x.id not in used or x.hydraulic is None:
+            continue
+        h, name = x.hydraulic, repr(x.id)
+        out.append((say("fem.deciding.hydraulic", material=name),
+                    [h.ks, h.k2_k1, h.angle], say("fem.deciding.hydraulic.why")))
+        out.append((say("fem.deciding.k_psi", material=name), h.model,
+                    say("fem.deciding.k_psi.constant") if h.model == "constant"
+                    else say("fem.deciding.k_psi.why", kr_min=h.kr_min)))
     return out
 
 

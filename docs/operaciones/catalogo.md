@@ -1348,13 +1348,137 @@ unless ``overwrite``).
 
 ## water
 
+### `discharge_section_delete` (edita)
+
+Delete a discharge section, by its index.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `section` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `discharge_section_set` (edita)
+
+Add a discharge section ([[x, y], ...], a polyline out of the mesh
+across which the flow is integrated, positive to the left of the way it
+is drawn) or change one (``section``, its index).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `vertices` | `list o None` | `None` |
+| `name` | `str o None` | `None` |
+| `section` | `int o None` | `None` |
+
+### `flow_condition_delete` (edita)
+
+Delete a condition of the flow, by its index.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `condition` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `flow_condition_set` (edita)
+
+A condition of the flow on a stretch of a boundary or at a vertex,
+acting in every stage with the same value: "total_head" (m),
+"pressure_head" (m), "zero_pressure", "nodal_flow" (at a vertex, m3/s per
+metre, positive into the ground), "infiltration" (on a stretch, m/s,
+positive into the ground) or "unknown" (a seepage face: P = 0 or Q = 0).
+``seepage_face`` on a flux: the head of its nodes may not rise above
+their elevation (unmarked by default). A boundary without a condition is
+impermeable. With ``condition`` (its index), that one is changed
+instead, keeping the stages it acts in.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `kind` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `boundary` | `str o None` | `None` |
+| `start` | `list o None` | `None` |
+| `end` | `list o None` | `None` |
+| `vertex` | `list o None` | `None` |
+| `value` | `float o None` | `None` |
+| `seepage_face` | `bool` | `False` |
+| `name` | `str` | `''` |
+| `condition` | `int o None` | `None` |
+
+### `flow_condition_stage` (edita)
+
+A condition of the flow acting or not, and its value, from ``stage``
+on (or in it only).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `condition` | `int` | obligatorio |
+| `stage` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `active` | `bool o None` | `None` |
+| `value` | `float o None` | `None` |
+| `this_stage_only` | `bool` | `False` |
+
+### `flow_settings` (edita)
+
+The settings of the flow: the tolerance on the change of the heads
+(m, 1e-4), the passes of the Picard loop (200), its relaxation (0.05 to
+1, 0.5) and how many times a node of a seepage face may switch
+(``core_switches``: the core's, max(25, ceil(10/w)), the default).
+Without arguments it changes nothing and returns them.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `tolerance` | `float o None` | `None` |
+| `max_iterations` | `int o None` | `None` |
+| `relaxation` | `float o None` | `None` |
+| `max_switches` | `int o None` | `None` |
+| `core_switches` | `bool` | `False` |
+
+### `hydraulic_property_set` (edita)
+
+The hydraulic property of a material for the flow: Ks (m/s, no
+default), K2/K1 (1) and the angle of K1 from x (degrees, anticlockwise,
+0), the permeability function k(psi) ``model`` ("constant", the default:
+above the free surface the soil conducts with Ks; "brooks_corey" with
+bc_lambda and bc_psi_b in kPa; "fredlund_xing" with fx_a in kPa, fx_b and
+fx_c; "gardner" with gardner_a and gardner_n, suction in m; "van_genuchten"
+with vg_alpha in 1/m, vg_n and vg_m, none for 1 - 1/n; "user" with
+user_curve [[suction kPa, k m/s], ...], its first point is Ks) and its
+floor kr_min (1e-6). Another function clears the parameters it does not
+read. ``clear``: the material has no hydraulic property any more.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `material` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `ks` | `float o None` | `None` |
+| `k2_k1` | `float o None` | `None` |
+| `angle` | `float o None` | `None` |
+| `model` | `str o None` | `None` |
+| `kr_min` | `float o None` | `None` |
+| `bc_lambda` | `float o None` | `None` |
+| `bc_psi_b` | `float o None` | `None` |
+| `fx_a` | `float o None` | `None` |
+| `fx_b` | `float o None` | `None` |
+| `fx_c` | `float o None` | `None` |
+| `gardner_a` | `float o None` | `None` |
+| `gardner_n` | `float o None` | `None` |
+| `vg_alpha` | `float o None` | `None` |
+| `vg_n` | `float o None` | `None` |
+| `vg_m` | `float o None` | `None` |
+| `user_curve` | `list o None` | `None` |
+| `clear` | `bool` | `False` |
+
 ### `hydraulic_set` (edita)
 
 Change the water of a material: method "none", "water_table",
 "piezometric" (u = gamma_w Hu h, h the vertical distance up to its water
 surface, 0 above it), "ru" (u = ru times the vertical stress of the soil
-column over the point and the ponded water) or "constant" (u =
-constant_u, kPa); ``surface``: its water surface in every stage (the
+column over the point and the ponded water), "constant" (u =
+constant_u, kPa) or "fem" (u from the finite-element flow of the stage,
+without suction: its hydraulic property is hydraulic_property_set's, its
+conditions flow_condition_set's); ``surface``: its water surface in every stage (the
 surface of one stage is hydraulic_stage's); hu (0 to 1; none = the
 model's default) or auto_hu (cos^2 of the slope of the surface, for
 seepage parallel to it); use_grid (false: the grid of pressures does not

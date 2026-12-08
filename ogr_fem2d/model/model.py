@@ -170,10 +170,34 @@ DP_FITS = ("plane_strain", "outer", "inner")
 WATER_TABLE, PIEZOMETRIC = "water_table", "piezometric"
 WATER_SURFACE_KINDS = (WATER_TABLE, PIEZOMETRIC)
 #: The methods of the pore pressure of a material, with the values of the
-#: core's ``PorePressureType`` (spec 010, D3; the finite-element one is of
-#: phase 4).
-PORE_NONE, PORE_RU, PORE_CONSTANT = "none", "ru", "constant"
-PORE_METHODS = (PORE_NONE, WATER_TABLE, PIEZOMETRIC, PORE_RU, PORE_CONSTANT)
+#: core's ``PorePressureType`` (spec 010, D3); since spec 017 (D6) the
+#: finite-element flow, ``fem`` (the core's ``FEM_SEEPAGE``).
+PORE_NONE, PORE_RU, PORE_CONSTANT, PORE_FEM = "none", "ru", "constant", "fem"
+PORE_METHODS = (PORE_NONE, WATER_TABLE, PIEZOMETRIC, PORE_RU, PORE_CONSTANT, PORE_FEM)
+#: The conditions of the flow (spec 017, D5), the core's ``BCType`` but the
+#: two of a flux, which say where they go: a total head (m), a pressure head
+#: (m), zero pressure, a flow at a vertex (m3/s per metre; of the whole ring
+#: in axisymmetry), an infiltration normal to a span (m/s, positive into the
+#: ground) and the unknown one (a seepage face: P = 0 or Q = 0)
+TOTAL_HEAD, PRESSURE_HEAD, ZERO_PRESSURE = "total_head", "pressure_head", "zero_pressure"
+NODAL_FLOW, INFILTRATION, UNKNOWN = "nodal_flow", "infiltration", "unknown"
+FLOW_KINDS = (TOTAL_HEAD, PRESSURE_HEAD, ZERO_PRESSURE, NODAL_FLOW, INFILTRATION, UNKNOWN)
+#: the kinds with a value in every stage; the heads; those of a flux, which
+#: carry the box of the seepage face (D3)
+FLOW_VALUED = (TOTAL_HEAD, PRESSURE_HEAD, NODAL_FLOW, INFILTRATION)
+FLOW_HEADS = (TOTAL_HEAD, PRESSURE_HEAD, ZERO_PRESSURE)
+FLOW_FLUXES = (NODAL_FLOW, INFILTRATION)
+#: The permeability functions k(psi) of the core that the flow offers (spec
+#: 017, D4: constant by default; not the core's Simple, which has no published
+#: source), with the parameters each reads: Brooks and Corey (1964) lambda and
+#: psi_b (kPa); Fredlund and Xing (1994) a (kPa), b and c; Gardner (1958) a
+#: (1/m^n) and n; van Genuchten (1980) alpha (1/m), n and m (None: 1 - 1/n);
+#: a table of the user, (suction in kPa, k in m/s), whose first point is Ks
+K_PSI_MODELS = ("constant", "brooks_corey", "fredlund_xing", "gardner", "van_genuchten",
+                "user")
+K_PSI_PARAMETERS = {"constant": (), "brooks_corey": ("bc_lambda", "bc_psi_b"),
+                    "fredlund_xing": ("fx_a", "fx_b", "fx_c"), "gardner": ("gardner_a", "gardner_n"),
+                    "van_genuchten": ("vg_alpha", "vg_n", "vg_m"), "user": ()}
 #: what the values of a grid are (the core's ``GridValueType``) and how it is
 #: interpolated (``water_pressure_grid.INTERPOLATIONS``; D9)
 GRID_KINDS = ("total_head", "pressure_head", "pore_pressure")
@@ -295,6 +319,8 @@ class Material:
     #: K and Kz of the gravitational field with the real surface (D6)
     k: float | None = None
     kz: float | None = None
+    #: the hydraulic property of the flow (spec 017, D8; None: none given)
+    hydraulic: Hydraulic | None = None
 
     @property
     def plastic(self) -> bool:
@@ -407,6 +433,70 @@ class WaterSettings:
     default_hu: float = 1.0
     auto_hu: bool = False
     grid: WaterGrid | None = None
+
+
+@dataclass(frozen=True)
+class Hydraulic:
+    """The hydraulic property of a material for the flow (spec 017, D4, D8):
+    the saturated permeability Ks (m/s; None until given: no default, it
+    moves the flow), the ratio K2/K1 and the angle of K1 from x (degrees,
+    anticlockwise), the function k(psi) (K_PSI_MODELS) with its parameters
+    (None where not given; those of another function must be None, rule 7)
+    and its floor kr_min, the core's. With the table of the user, Ks is its
+    first point (the core's rule) and ``ks`` stays None."""
+    ks: float | None = None
+    k2_k1: float = 1.0
+    angle: float = 0.0
+    model: str = "constant"
+    kr_min: float = 1.0e-6
+    bc_lambda: float | None = None
+    bc_psi_b: float | None = None
+    fx_a: float | None = None
+    fx_b: float | None = None
+    fx_c: float | None = None
+    gardner_a: float | None = None
+    gardner_n: float | None = None
+    vg_alpha: float | None = None
+    vg_n: float | None = None
+    vg_m: float | None = None
+    user_curve: tuple[tuple[float, float], ...] = ()
+
+
+@dataclass(frozen=True)
+class FlowCondition:
+    """A condition of the flow on a span or at a vertex (spec 017, D5):
+    ``kind`` (FLOW_KINDS), ``active`` in each stage, and for the kinds with a
+    value (FLOW_VALUED) its value in each stage (totals, rule 10); the box of
+    the seepage face (D3) on a flux: the head of its nodes may not rise above
+    their elevation. An infiltration goes on a span, a nodal flow at a
+    vertex."""
+    kind: str
+    span: Span | None = None
+    vertex: Point | None = None
+    active: tuple[bool, ...] = ()
+    values: tuple[float, ...] = ()
+    seepage_face: bool = False
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class FlowSettings:
+    """How the flow is solved (spec 017, D9): the core's defaults, shown
+    with the result (rule 12). The tolerance on the change of the heads (m),
+    the passes of the Picard loop, its relaxation and how many times a node
+    of a seepage face may switch (None: the core's, max(25, ceil(10/w)))."""
+    tolerance: float = 1.0e-4
+    max_iterations: int = 200
+    relaxation: float = 0.5
+    max_switches: int | None = None
+
+
+@dataclass(frozen=True)
+class DischargeSection:
+    """A discharge section (spec 017, D10, D11): a polyline of the user, out
+    of the mesh, across which the flow is integrated."""
+    vertices: tuple[Point, ...]
+    name: str = ""
 
 
 # -------------------------------------------------- conditions and loads
@@ -900,6 +990,11 @@ class Model:
     #: the pole of the infinite elements of the external boundary (spec 016,
     #: D2): None, the centroid of the external boundary
     infinite_pole: Point | None = None
+    #: the flow (spec 017, D5, D9, D11): its conditions, its settings and the
+    #: discharge sections
+    flow_conditions: tuple[FlowCondition, ...] = ()
+    flow: FlowSettings = FlowSettings()
+    discharge_sections: tuple[DischargeSection, ...] = ()
 
     def joint_property(self, property_id: str) -> JointProperty | None:
         for x in self.joint_properties:
@@ -964,7 +1059,8 @@ RULES = (
     "released", "field", "default_restraint", "condition", "load", "mesh", "solver",
     "ssr", "ssr_area", "water_surface", "water", "grid", "liner_property", "liner",
     "bolt_property", "bolt", "joint_property", "joint", "joint_network",
-    "interface", "pile", "infinite",
+    "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
+    "discharge_section",
 )
 
 
@@ -1505,6 +1601,120 @@ def _water_problems(m: Model, add) -> None:
                                   "(x, y, value)")
 
 
+def hydraulic_problems(h: Hydraulic) -> list[str]:
+    """What is wrong with a hydraulic property (spec 017, D4, D8), in
+    words; empty when it is usable."""
+    out = []
+    if not isinstance(h, Hydraulic):
+        return [f"{h!r} is not a hydraulic property"]
+    if h.model not in K_PSI_MODELS:
+        return [f"the function k(psi) {h.model!r} is not one of {K_PSI_MODELS}"]
+    if h.model == "user":
+        pts = h.user_curve
+        if not (isinstance(pts, tuple) and len(pts) >= 2
+                and all(isinstance(p, tuple) and len(p) == 2 and _finite(*p) for p in pts)):
+            out.append("the table of the user needs two points or more, each (suction in kPa, "
+                       "k in m/s)")
+        elif not (all(b[0] > a[0] for a, b in zip(pts, pts[1:])) and pts[0][0] >= 0.0
+                  and all(p[1] > 0.0 for p in pts)):
+            out.append("the suctions of the table must grow from >= 0, and every k be > 0")
+        if h.ks is not None:
+            out.append("with the table of the user Ks is its first point: ks does nothing "
+                       "(rule 7)")
+    else:
+        if h.user_curve:
+            out.append("a table of the user does nothing with the function "
+                       f"{h.model!r} (rule 7)")
+        if not (h.ks is not None and _finite(h.ks) and h.ks > 0.0):
+            out.append(f"Ks = {h.ks!r} is not > 0 (no default: it moves the flow)")
+    if not (_finite(h.k2_k1) and h.k2_k1 > 0.0):
+        out.append(f"K2/K1 = {h.k2_k1!r} is not > 0")
+    if not _finite(h.angle):
+        out.append(f"the angle of K1 {h.angle!r} is not a finite number")
+    if not (_finite(h.kr_min) and 0.0 < h.kr_min <= 1.0):
+        out.append(f"kr_min = {h.kr_min!r} is not in (0, 1]")
+    own = K_PSI_PARAMETERS[h.model]
+    for model, names in K_PSI_PARAMETERS.items():
+        for name in names:
+            value = getattr(h, name)
+            if name not in own:
+                if value is not None:
+                    out.append(f"{name} does nothing with the function {h.model!r} (rule 7)")
+            elif name == "vg_m":
+                if value is not None and not (_finite(value) and 0.0 < value < 1.0):
+                    out.append(f"vg_m = {value!r} is not in (0, 1)")
+            elif value is None or not _finite(value) or value <= 0.0:
+                out.append(f"{name} = {value!r} is not > 0 (the function {h.model!r} needs it)")
+    if h.model == "van_genuchten" and h.vg_n is not None and _finite(h.vg_n) and h.vg_n <= 1.0:
+        out.append(f"vg_n = {h.vg_n!r} is not > 1")
+    return out
+
+
+def _flow_problems(m: Model, add) -> None:
+    """The flow (spec 017): the hydraulic property of every material
+    (``hydraulic``), the conditions (``flow_condition``), the settings
+    (``flow``) and the discharge sections (``discharge_section``)."""
+    n = len(m.stages)
+    for mat in m.materials:
+        where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+        if mat.hydraulic is not None:
+            for message in hydraulic_problems(mat.hydraulic):
+                add("hydraulic", where, message)
+        elif mat.pore_pressure == PORE_FEM:
+            add("hydraulic", where, "takes its pore pressure from the flow and gives no "
+                                    "hydraulic property (spec 017, D8)")
+    vertices = _vertices(m)
+    for k, c in enumerate(m.flow_conditions):
+        where = f"flow condition {k}" + (f" ({c.name})" if c.name else "")
+        if c.kind not in FLOW_KINDS:
+            add("flow_condition", where, f"kind {c.kind!r} is not one of {FLOW_KINDS}")
+            continue
+        if (c.span is None) == (c.vertex is None):
+            add("flow_condition", where, "needs a span or a vertex, one of the two")
+        elif c.span is not None:
+            _where_span(m, c.span, add, "flow_condition", where)
+        elif c.vertex not in vertices:
+            add("flow_condition", where, f"{c.vertex} is not a vertex of any boundary")
+        if c.kind == INFILTRATION and c.span is None:
+            add("flow_condition", where, "an infiltration goes on a span (spec 017, D5)")
+        if c.kind == NODAL_FLOW and c.vertex is None:
+            add("flow_condition", where, "a nodal flow goes at a vertex (spec 017, D5)")
+        if not _per_stage(c.active, n, lambda v: isinstance(v, bool)):
+            add("flow_condition", where, f"needs one active flag per stage ({n})")
+        if c.kind in FLOW_VALUED:
+            if not _per_stage(c.values, n, lambda v: _finite(v)):
+                add("flow_condition", where, f"needs one value (a finite number) per stage ({n})")
+        elif c.values:
+            add("flow_condition", where, f"a condition {c.kind!r} has no value (rule 7)")
+        if not isinstance(c.seepage_face, bool):
+            add("flow_condition", where, "seepage_face is true or false")
+        elif c.seepage_face and c.kind not in FLOW_FLUXES:
+            add("flow_condition", where, "the box of the seepage face goes on a flux only "
+                                         "(spec 017, D3; rule 7)")
+    f = m.flow
+    if not isinstance(f, FlowSettings):
+        add("flow", "flow", f"{f!r} is not the settings of the flow")
+    else:
+        if not (_finite(f.tolerance) and f.tolerance > 0.0):
+            add("flow", "flow, tolerance", f"{f.tolerance!r} is not > 0")
+        if not (_int(f.max_iterations) and f.max_iterations >= 1):
+            add("flow", "flow, max_iterations", f"{f.max_iterations!r} is not an integer >= 1")
+        if not (_finite(f.relaxation) and 0.05 <= f.relaxation <= 1.0):
+            add("flow", "flow, relaxation", f"{f.relaxation!r} is not in [0.05, 1] (the core's "
+                                            "range)")
+        if f.max_switches is not None and not (_int(f.max_switches) and f.max_switches >= 1):
+            add("flow", "flow, max_switches", f"{f.max_switches!r} is not an integer >= 1 or "
+                                              "None")
+    for k, d in enumerate(m.discharge_sections):
+        where = f"discharge section {k}" + (f" ({d.name})" if d.name else "")
+        if not (isinstance(d.vertices, tuple) and len(d.vertices) >= 2
+                and all(_point(v) for v in d.vertices)):
+            add("discharge_section", where, "needs two vertices or more, each two finite "
+                                            "numbers")
+        elif any(a == b for a, b in zip(d.vertices, d.vertices[1:])):
+            add("discharge_section", where, "two consecutive vertices are the same point")
+
+
 def ssr_material_problems(m: Model) -> list[Problem]:
     """What the strength reduction cannot reduce, when it is done (spec
     009, RF-7; rule ``ssr_material``): a Hoek-Brown material marked (D9),
@@ -1915,6 +2125,7 @@ def problems(m: Model) -> list[Problem]:
         out.extend(regions.problems(m))
     _ssr_problems(m, add)
     _water_problems(m, add)
+    _flow_problems(m, add)
     _liner_problems(m, add)
     _bolt_problems(m, add)
     _joint_problems(m, add)

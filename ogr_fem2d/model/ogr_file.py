@@ -67,7 +67,15 @@ bonded length or percent, pretension and its mode) and ``bolts`` (property,
 name, head, tail, the stages it is installed in keyed by the stage ids, the
 pull-out force and its factors, keyed too, or null when it has none, and
 its pattern); a file of an earlier version is read without bolts, and is
-written back as version 9.
+written back as version 9. 12 (spec 017, D11) adds the flow: to every
+material its ``hydraulic`` property (null, or Ks, K2/K1, the angle of K1,
+the function k(psi) with its parameters, null where not given, kr_min and
+the table of the user), ``flow_conditions`` (kind, name, span or vertex, the
+stages it acts in and its value in each, keyed by the stage ids, null for a
+kind without a value, and the box of the seepage face), ``flow`` (the
+settings of the flow, always written with their values) and
+``discharge_sections`` (name and vertices); a file of an earlier version is
+read without flow, and is written back as version 12.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -92,7 +100,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 11
+FORMAT_VERSION = 12
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -154,7 +162,8 @@ def to_dict(m: md.Model) -> dict:
                        "unit_weight": x.unit_weight, "initial_loading": x.initial_loading,
                        "ssr": x.ssr, "law": x.law,
                        "parameters": {k: getattr(x, k) for k in md.LAW_PARAMETERS.get(x.law, ())},
-                       "water": material_water_dict(m, x)}
+                       "water": material_water_dict(m, x),
+                       "hydraulic": hydraulic_dict(x.hydraulic)}
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name} for s in m.stages],
         "assignments": [{"point": _pt(a.point), "material": a.material,
@@ -219,6 +228,13 @@ def to_dict(m: md.Model) -> dict:
                    "head_loads": _stage_map(m, [list(f) for f in x.head_loads]),
                    "installed": _stage_map(m, x.installed), "name": x.name} for x in m.piles],
         "infinite_pole": _pt(m.infinite_pole),
+        "flow_conditions": [{"kind": c.kind, "name": c.name, "span": _span(c.span),
+                             "vertex": _pt(c.vertex), "active": _stage_map(m, c.active),
+                             "values": _stage_map(m, c.values) if c.values else None,
+                             "seepage_face": c.seepage_face} for c in m.flow_conditions],
+        "flow": {k: getattr(m.flow, k) for k in FLOW_KEYS},
+        "discharge_sections": [{"name": d.name, "vertices": [_pt(v) for v in d.vertices]}
+                               for d in m.discharge_sections],
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -305,6 +321,25 @@ def material_water_dict(m: md.Model, x: md.Material) -> dict:
     the stage ids (null for a method without a surface)."""
     out = {k: getattr(x, k) for k in MATERIAL_WATER_KEYS}
     out["water_surfaces"] = _stage_map(m, x.water_surfaces) if x.water_surfaces else None
+    return out
+
+
+#: the numbers of a hydraulic property (spec 017, D4, D8) and of the flow
+#: settings (D9), as the file names them
+HYDRAULIC_KEYS = ("ks", "k2_k1", "angle", "model", "kr_min", "bc_lambda", "bc_psi_b", "fx_a",
+                  "fx_b", "fx_c", "gardner_a", "gardner_n", "vg_alpha", "vg_n", "vg_m",
+                  "user_curve")
+_HYDRAULIC_NULLABLE = ("ks", "bc_lambda", "bc_psi_b", "fx_a", "fx_b", "fx_c", "gardner_a",
+                       "gardner_n", "vg_alpha", "vg_n", "vg_m")
+FLOW_KEYS = ("tolerance", "max_iterations", "relaxation", "max_switches")
+
+
+def hydraulic_dict(h: md.Hydraulic | None) -> dict | None:
+    """The hydraulic property of a material as the file writes it."""
+    if h is None:
+        return None
+    out = {k: getattr(h, k) for k in HYDRAULIC_KEYS}
+    out["user_curve"] = [list(p) for p in h.user_curve]
     return out
 
 
@@ -444,9 +479,12 @@ _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis"
         "materials", "stages", "assignments", "field_stress", "default_restraint",
         "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
         "liner_properties", "liners", "bolt_properties", "bolts", "joint_properties", "joints",
-        "joint_networks", "interfaces", "piles", "infinite_pole", "mesh_settings", "mesh")
+        "joint_networks", "interfaces", "piles", "infinite_pole", "flow_conditions", "flow",
+        "discharge_sections", "mesh_settings", "mesh")
+#: the keys of version 11, which had no flow
+_TOP_11 = tuple(k for k in _TOP if k not in ("flow_conditions", "flow", "discharge_sections"))
 #: the keys of version 10, which had no interfaces, piles or infinite boundary
-_TOP_10 = tuple(k for k in _TOP if k not in ("interfaces", "piles", "infinite_pole"))
+_TOP_10 = tuple(k for k in _TOP_11 if k not in ("interfaces", "piles", "infinite_pole"))
 #: the keys of version 9, which had no joints
 _TOP_9 = tuple(k for k in _TOP_10 if k not in ("joint_properties", "joints", "joint_networks"))
 #: the keys of version 8, which had no bolts
@@ -481,7 +519,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 11 else _TOP_10 if version >= 10
+    top = r.obj(data, "file", _TOP if version >= 12 else _TOP_11 if version >= 11
+                else _TOP_10 if version >= 10
                 else _TOP_9 if version >= 9
                 else _TOP_8 if version >= 8
                 else _TOP_7 if version >= 5
@@ -543,7 +582,86 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
         interfaces=tuple(_interfaces(r, d["interfaces"], ids)) if "interfaces" in d else (),
         piles=tuple(_piles(r, d["piles"], ids)) if "piles" in d else (),
         infinite_pole=(r.point(d["infinite_pole"], "infinite_pole")
-                       if d.get("infinite_pole") is not None else None))
+                       if d.get("infinite_pole") is not None else None),
+        flow_conditions=(tuple(_flow_conditions(r, d["flow_conditions"], ids))
+                         if "flow_conditions" in d else ()),
+        flow=_flow(r, d["flow"]) if "flow" in d else md.FlowSettings(),
+        discharge_sections=(tuple(_discharge_sections(r, d["discharge_sections"]))
+                            if "discharge_sections" in d else ()))
+
+
+def _flow_conditions(r, value, stages):
+    out = []
+    keys = ("kind", "name", "span", "vertex", "active", "values", "seepage_face")
+    for k, c in enumerate(r.lst(value, "flow_conditions")):
+        w = f"flow_conditions, {k}"
+        o = r.obj(c, w, keys)
+        if o is None or not (r.typed(o["kind"], f"{w}, kind", str)
+                             & r.typed(o["name"], f"{w}, name", str)
+                             & r.typed(o["seepage_face"], f"{w}, seepage_face", bool)):
+            continue
+        active = r.stage_map(o["active"], f"{w}, active", stages, bool)
+        values = ()
+        if o["values"] is not None:
+            values = r.stage_map(o["values"], f"{w}, values", stages, _NUM)
+        if active is None or values is None:
+            continue
+        out.append(md.FlowCondition(o["kind"], _span_of(r, o["span"], f"{w}, span"),
+                                    r.point(o["vertex"], f"{w}, vertex", nullable=True),
+                                    active, values, o["seepage_face"], o["name"]))
+    return out
+
+
+def _flow(r, value):
+    o = r.obj(value, "flow", FLOW_KEYS)
+    if o is None:
+        return md.FlowSettings()
+    ok = (r.typed(o["tolerance"], "flow, tolerance", _NUM)
+          & r.typed(o["max_iterations"], "flow, max_iterations", int)
+          & r.typed(o["relaxation"], "flow, relaxation", _NUM)
+          & r.typed(o["max_switches"], "flow, max_switches", int, nullable=True))
+    return md.FlowSettings(**o) if ok else md.FlowSettings()
+
+
+def _discharge_sections(r, value):
+    out = []
+    for k, d in enumerate(r.lst(value, "discharge_sections")):
+        w = f"discharge_sections, {k}"
+        o = r.obj(d, w, ("name", "vertices"))
+        if o is None or not r.typed(o["name"], f"{w}, name", str):
+            continue
+        vertices = tuple(r.point(v, f"{w}, vertex {i}")
+                         for i, v in enumerate(r.lst(o["vertices"], f"{w}, vertices")))
+        if all(v is not None for v in vertices):
+            out.append(md.DischargeSection(vertices, o["name"]))
+    return out
+
+
+def _hydraulic(r, value, w):
+    """The hydraulic property of a material (file version 12), or None;
+    False when it does not read."""
+    if value is None:
+        return None
+    o = r.obj(value, f"{w}, hydraulic", HYDRAULIC_KEYS)
+    if o is None:
+        return False
+    w = f"{w}, hydraulic"
+    ok = r.typed(o["model"], f"{w}, model", str)
+    for k in ("k2_k1", "angle", "kr_min"):
+        ok &= r.typed(o[k], f"{w}, {k}", _NUM)
+    for k in _HYDRAULIC_NULLABLE:
+        ok &= r.typed(o[k], f"{w}, {k}", _NUM, nullable=True)
+    curve = []
+    for i, p in enumerate(r.lst(o["user_curve"], f"{w}, user_curve")):
+        if (isinstance(p, list) and len(p) == 2
+                and all(isinstance(v, _NUM) and not isinstance(v, bool) for v in p)):
+            curve.append((p[0], p[1]))
+        else:
+            r.add("type", f"{w}, user_curve, {i}", f"{p!r} is not [suction, k]")
+            ok = False
+    if not ok:
+        return False
+    return md.Hydraulic(**dict(o, user_curve=tuple(curve)))
 
 
 def _interfaces(r, value, stages):
@@ -913,11 +1031,13 @@ def _materials(r, value, stages=()):
     with_law = getattr(r, "version", FORMAT_VERSION) >= 3
     with_ssr = getattr(r, "version", FORMAT_VERSION) >= 4
     with_water = getattr(r, "version", FORMAT_VERSION) >= 5
+    with_flow = getattr(r, "version", FORMAT_VERSION) >= 12
     for k, x in enumerate(r.lst(value, "materials")):
         w = f"materials, {k}"
         o = r.obj(x, w, keys + (("ssr",) if with_ssr else ())
                   + (("law", "parameters") if with_law else ())
-                  + (("water",) if with_water else ()))
+                  + (("water",) if with_water else ())
+                  + (("hydraulic",) if with_flow else ()))
         if o is None:
             continue
         if (r.typed(o["id"], f"{w}, id", str) & r.typed(o["name"], f"{w}, name", str)
@@ -932,6 +1052,11 @@ def _materials(r, value, stages=()):
                 if water is None:
                     continue
                 values.update(water)
+            if with_flow:
+                hydraulic = _hydraulic(r, o["hydraulic"], w)
+                if hydraulic is False:
+                    continue
+                values["hydraulic"] = hydraulic
             if with_ssr:
                 if not r.typed(o["ssr"], f"{w}, ssr", bool):
                     continue

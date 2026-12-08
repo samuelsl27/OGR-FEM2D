@@ -348,6 +348,26 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.saturated", "material {material}: saturated unit weight"),
     _spec("fem.deciding.saturated.why",
           "below the water table of the stage, only if the material asks (spec 010, D5)"),
+    # the flow (spec 017, T4; rule 12)
+    _spec("fem.deciding.flow_tolerance", "flow: tolerance on the change of the heads (m)"),
+    _spec("fem.deciding.flow_iterations", "flow: passes of the Picard loop"),
+    _spec("fem.deciding.flow_relaxation", "flow: relaxation of the Picard loop"),
+    _spec("fem.deciding.flow_switches", "flow: switches of a node of a seepage face"),
+    _spec("fem.deciding.flow_switches.core", "the core's, max(25, ceil(10/w))"),
+    _spec("fem.deciding.flow_impermeable", "flow: a boundary without a flow condition"),
+    _spec("fem.deciding.flow_impermeable.value", "impermeable"),
+    _spec("fem.deciding.flow_impermeable.why", "no flow across it (spec 017, D5)"),
+    _spec("fem.deciding.flow_face", "flow condition {condition}: seepage face on its flux"),
+    _spec("fem.deciding.flow_face.why",
+          "marked, the head of its nodes may not rise above their elevation, and the flux is "
+          "lost where it would; unmarked by default (spec 017, D3)"),
+    _spec("fem.deciding.hydraulic", "material {material}: Ks (m/s), K2/K1, angle of K1"),
+    _spec("fem.deciding.hydraulic.why", "given by the user, no default (spec 017, D8)"),
+    _spec("fem.deciding.k_psi", "material {material}: permeability function k(psi)"),
+    _spec("fem.deciding.k_psi.constant",
+          "the core's default: above the free surface the soil conducts with Ks "
+          "(spec 017, D4)"),
+    _spec("fem.deciding.k_psi.why", "the core's function, with the floor kr_min = {kr_min}"),
     # the construction by stages (spec 012, D1-D3; rule 12)
     _spec("fem.deciding.entering", "regions that enter a stage"),
     _spec("fem.deciding.entering.value",

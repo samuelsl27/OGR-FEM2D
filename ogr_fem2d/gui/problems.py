@@ -62,6 +62,12 @@ RULE_TEXT = {
     "interface": "A structural interface is not well given: Properties > Structural Interfaces.",
     "pile": "A pile is not well given: Properties > Piles.",
     "infinite": "The infinite boundary is not well given: Boundaries > Infinite Boundary.",
+    "hydraulic": "The hydraulic property of a material is not well given: Groundwater > "
+                 "Hydraulic Properties.",
+    "flow_condition": "A flow condition is not well given: Groundwater > Flow Conditions.",
+    "flow": "The settings of the flow are not well given: Groundwater > Flow Settings.",
+    "discharge_section": "A discharge section is not well given: Groundwater > Discharge "
+                         "Sections.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "
@@ -93,12 +99,16 @@ _WHERE = (
     (re.compile(r"^ssr area (.*)$"), "the strength reduction area %s"),
     (re.compile(r"^water surface (.*)$"), "the water surface %s"),
     (re.compile(r"^water, (.*)$"), "the water settings, %s"),
+    (re.compile(r"^flow condition (.*)$"), "flow condition %s"),
+    (re.compile(r"^flow, (.*)$"), "the flow settings, %s"),
+    (re.compile(r"^discharge section (.*)$"), "discharge section %s"),
 )
 _PLAIN = {"model": "the model", "settings": "the mesh settings",
           "field stress": "the field stress", "mesh": "the mesh",
           "solver": "the calculation settings", "ssr": "the strength reduction",
           "ssr areas": "the strength reduction areas", "water": "the water settings",
-          "water surface": "a water surface", "water grid": "the grid of pressures"}
+          "water surface": "a water surface", "water grid": "the grid of pressures",
+          "flow": "the flow settings"}
 
 
 def where_text(where: str) -> str:

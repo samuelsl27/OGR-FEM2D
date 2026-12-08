@@ -191,14 +191,31 @@ def add_boundary(m: md.Model, kind: str, vertices, closed: bool | None = None,
 def _dependents(m: md.Model, b: md.Boundary) -> tuple[list[int], list[int]]:
     """The conditions and the loads that would be left without ``b``: those
     on a span of it, and those at a vertex that only it has."""
-    others = {v for x in m.boundaries if x.id != b.id for v in x.vertices}
-    only = set(b.vertices) - others
-    conds = [k for k, c in enumerate(m.conditions)
-             if (c.span is not None and c.span.boundary == b.id) or c.vertex in only]
+    only = _only(m, b)
+    conds = [k for k, c in enumerate(m.conditions) if _on(b, c, only)]
     lds = [k for k, ld in enumerate(m.loads)
            if (isinstance(ld, md.DistributedLoad) and ld.span.boundary == b.id)
            or (isinstance(ld, md.PointLoad) and ld.vertex in only)]
     return conds, lds
+
+
+def _only(m: md.Model, b: md.Boundary) -> set:
+    """The vertices of ``b`` no other boundary has."""
+    others = {v for x in m.boundaries if x.id != b.id for v in x.vertices}
+    return set(b.vertices) - others
+
+
+def _on(b: md.Boundary, c, only: set) -> bool:
+    """Whether a condition (mechanical or of the flow) is on a span of
+    ``b`` or at a vertex only it has."""
+    return (c.span is not None and c.span.boundary == b.id) or c.vertex in only
+
+
+def _flow_on(m: md.Model, b: md.Boundary) -> list[int]:
+    """The flow conditions on a span of ``b`` or at a vertex only it has
+    (spec 017)."""
+    only = _only(m, b)
+    return [k for k, c in enumerate(m.flow_conditions) if _on(b, c, only)]
 
 
 def _liners_on(m: md.Model, b: md.Boundary) -> list[int]:
@@ -212,9 +229,10 @@ def delete_boundary(m: md.Model, boundary_id: str, with_dependents: bool = False
     b = _boundary(m, boundary_id)
     conds, lds = _dependents(m, b)
     lns = _liners_on(m, b)
-    if (conds or lds or lns) and not with_dependents:
+    flows = _flow_on(m, b)
+    if (conds or lds or lns or flows) and not with_dependents:
         names = ([f"condition {k}" for k in conds] + [f"load {k}" for k in lds]
-                 + [f"liner {k}" for k in lns])
+                 + [f"liner {k}" for k in lns] + [f"flow condition {k}" for k in flows])
         _fail("in_use", md.boundary_name(b),
               f"{', '.join(names)} depend on it: delete them first, or delete it with "
               "its dependents")
@@ -224,7 +242,9 @@ def delete_boundary(m: md.Model, boundary_id: str, with_dependents: bool = False
                    piles=tuple(x for x in m.piles if x.boundary != b.id),
                    conditions=tuple(c for k, c in enumerate(m.conditions) if k not in conds),
                    loads=tuple(ld for k, ld in enumerate(m.loads) if k not in lds),
-                   liners=tuple(ln for k, ln in enumerate(m.liners) if k not in lns))
+                   liners=tuple(ln for k, ln in enumerate(m.liners) if k not in lns),
+                   flow_conditions=tuple(c for k, c in enumerate(m.flow_conditions)
+                                         if k not in flows))
 
 
 def rename_boundary(m: md.Model, boundary_id: str, name: str) -> md.Model:
@@ -292,7 +312,9 @@ def _moved_references(m: md.Model, moved: dict, only: str | None = None) -> md.M
                 else replace(ld, vertex=moved.get(ld.vertex, ld.vertex)) for ld in m.loads)
     lns = tuple(replace(ln, span=span(ln.span),
                         hinges=tuple(moved.get(h, h) for h in ln.hinges)) for ln in m.liners)
-    return replace(m, conditions=conds, loads=lds, liners=lns)
+    flows = tuple(replace(c, span=span(c.span)) if c.span is not None
+                  else replace(c, vertex=moved.get(c.vertex, c.vertex)) for c in m.flow_conditions)
+    return replace(m, conditions=conds, loads=lds, liners=lns, flow_conditions=flows)
 
 
 def move_vertex(m: md.Model, point, to) -> md.Model:
@@ -422,8 +444,12 @@ def delete_vertex(m: md.Model, boundary_id: str, index: int) -> md.Model:
     users += [f"load {k}" for k, ld in enumerate(m.loads)
               if isinstance(ld, md.DistributedLoad) and ld.span.boundary == b.id
               and p in (ld.span.start, ld.span.end)]
+    users += [f"flow condition {k}" for k, c in enumerate(m.flow_conditions)
+              if c.span is not None and c.span.boundary == b.id and p in (c.span.start, c.span.end)]
     if not any(x.id != b.id and p in x.vertices for x in m.boundaries):
         users += [f"condition {k}" for k, c in enumerate(m.conditions) if c.vertex == p]
+        users += [f"flow condition {k}" for k, c in enumerate(m.flow_conditions)
+                  if c.vertex == p]
         users += [f"load {k}" for k, ld in enumerate(m.loads)
                   if isinstance(ld, md.PointLoad) and ld.vertex == p]
     if users:
@@ -1229,6 +1255,106 @@ def set_water_grid(m: md.Model, points=None, kind: str | None = None,
                                  ("points", pts)) if v is not None}
     return md.refuse_new_problems(m, replace(m, water=replace(m.water,
                                                               grid=replace(base, **changes))))
+
+
+# ---------------------------------------------------------------- the flow
+#: the hydraulic property of a material (spec 017, D4, D8)
+_HYDRAULIC_FIELDS = _fields(md.Hydraulic)
+
+
+def set_material_hydraulic(m: md.Model, material_id: str, clear: bool = False,
+                           **changes) -> md.Model:
+    """The hydraulic property of a material for the flow (spec 017, D8): a
+    new one from the changes (Ks at least), one changed, or none
+    (``clear``). A change of the function k(psi) puts back to None the
+    parameters the new one does not read (rule 7), and its table empty."""
+    mat = _material(m, material_id)
+    if clear:
+        new = replace(mat, hydraulic=None)
+    else:
+        unknown = [k for k in changes if k not in _HYDRAULIC_FIELDS]
+        if unknown:
+            _fail("argument", f"material {material_id!r}",
+                  f"has no hydraulic value {', '.join(map(repr, unknown))} (it has "
+                  f"{', '.join(_HYDRAULIC_FIELDS)})")
+        if "user_curve" in changes:
+            changes["user_curve"] = tuple((float(a), float(b)) for a, b in changes["user_curve"])
+        h = mat.hydraulic or md.Hydraulic()
+        model = changes.get("model", h.model)
+        if model != h.model:
+            own = md.K_PSI_PARAMETERS.get(model, ())
+            for names in md.K_PSI_PARAMETERS.values():
+                for name in names:
+                    if name not in own and name not in changes:
+                        changes[name] = None
+            if model != "user" and "user_curve" not in changes:
+                changes["user_curve"] = ()
+            if model == "user" and "ks" not in changes:
+                changes["ks"] = None
+        new = replace(mat, hydraulic=replace(h, **changes))
+    return md.refuse_new_problems(m, replace(m, materials=tuple(
+        new if x.id == material_id else x for x in m.materials)))
+
+
+def add_flow_condition(m: md.Model, kind: str, span: md.Span | None = None, vertex=None,
+                       value: float | None = None, seepage_face: bool = False,
+                       name: str = "") -> md.Model:
+    """A condition of the flow (spec 017, D5) on a span or at a vertex,
+    acting in every stage with ``value`` in all of them (for the kinds with
+    a value). Its state stage by stage is changed afterwards with
+    ``set_flow_condition`` (``active``, ``values``)."""
+    v = None if vertex is None else _pt(vertex)
+    values = (md.every_stage(m, float(value)) if kind in md.FLOW_VALUED and value is not None
+              else ())
+    c = md.FlowCondition(kind, span, v, md.every_stage(m, True), values, seepage_face, name)
+    return md.refuse_new_problems(m, replace(m, flow_conditions=m.flow_conditions + (c,)))
+
+
+def set_flow_condition(m: md.Model, index: int, **changes) -> md.Model:
+    k = _index(m.flow_conditions, index, "flow condition")
+    for key in ("active", "values"):
+        if key in changes:
+            changes[key] = tuple(changes[key])
+    c = _changed(m.flow_conditions[k], changes, f"flow condition {k}",
+                 _fields(md.FlowCondition))
+    return md.refuse_new_problems(m, replace(
+        m, flow_conditions=m.flow_conditions[:k] + (c,) + m.flow_conditions[k + 1:]))
+
+
+def delete_flow_condition(m: md.Model, index: int) -> md.Model:
+    k = _index(m.flow_conditions, index, "flow condition")
+    return replace(m, flow_conditions=m.flow_conditions[:k] + m.flow_conditions[k + 1:])
+
+
+def set_flow(m: md.Model, **changes) -> md.Model:
+    """The settings of the flow (spec 017, D9)."""
+    f = _changed(m.flow, changes, "flow settings", _fields(md.FlowSettings))
+    return md.refuse_new_problems(m, replace(m, flow=f))
+
+
+def add_discharge_section(m: md.Model, vertices, name: str = "") -> md.Model:
+    """A discharge section (spec 017, D10, D11)."""
+    d = md.DischargeSection(tuple(_pt(v) for v in vertices), name)
+    return md.refuse_new_problems(m, replace(m, discharge_sections=m.discharge_sections + (d,)))
+
+
+def set_discharge_section(m: md.Model, index: int, vertices=None,
+                          name: str | None = None) -> md.Model:
+    k = _index(m.discharge_sections, index, "discharge section")
+    changes = {}
+    if vertices is not None:
+        changes["vertices"] = tuple(_pt(v) for v in vertices)
+    if name is not None:
+        changes["name"] = name
+    d = replace(m.discharge_sections[k], **changes)
+    return md.refuse_new_problems(m, replace(
+        m, discharge_sections=m.discharge_sections[:k] + (d,) + m.discharge_sections[k + 1:]))
+
+
+def delete_discharge_section(m: md.Model, index: int) -> md.Model:
+    k = _index(m.discharge_sections, index, "discharge section")
+    return replace(m, discharge_sections=m.discharge_sections[:k]
+                   + m.discharge_sections[k + 1:])
 
 
 # ------------------------------------------------------------ the project

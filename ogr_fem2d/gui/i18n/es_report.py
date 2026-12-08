@@ -445,6 +445,34 @@ ES = {
     "below the water table of the stage, only if the material asks (spec 010, D5)":
         "bajo el nivel freático de la fase, solo si el material lo pide (spec 010, D5)",
     "SSR: stage": "SSR: fase",
+    "flow: tolerance on the change of the heads (m)":
+        "flujo: tolerancia en el cambio de las alturas (m)",
+    "flow: passes of the Picard loop": "flujo: pasadas del bucle de Picard",
+    "flow: relaxation of the Picard loop": "flujo: relajación del bucle de Picard",
+    "flow: switches of a node of a seepage face":
+        "flujo: conmutaciones de un nudo de una cara de rezume",
+    "the core's, max(25, ceil(10/w))": "el del núcleo, máx(25, ⌈10/w⌉)",
+    "flow: a boundary without a flow condition": "flujo: un contorno sin condición del flujo",
+    "impermeable": "impermeable",
+    "no flow across it (spec 017, D5)": "sin flujo a través de él (spec 017, D5)",
+    "flow condition {condition}: seepage face on its flux":
+        "condición del flujo {condition}: cara de rezume sobre su caudal",
+    "marked, the head of its nodes may not rise above their elevation, and the flux is "
+    "lost where it would; unmarked by default (spec 017, D3)":
+        "marcada, la altura de sus nudos no puede pasar de su cota, y el caudal se pierde "
+        "donde pasaría; desmarcada por defecto (spec 017, D3)",
+    "material {material}: Ks (m/s), K2/K1, angle of K1":
+        "material {material}: Ks (m/s), K2/K1, ángulo de K1",
+    "given by the user, no default (spec 017, D8)":
+        "dada por el usuario, sin valor por defecto (spec 017, D8)",
+    "material {material}: permeability function k(psi)":
+        "material {material}: función de permeabilidad k(ψ)",
+    "the core's default: above the free surface the soil conducts with Ks "
+    "(spec 017, D4)":
+        "la del núcleo por defecto: sobre la superficie libre el suelo conduce con Ks "
+        "(spec 017, D4)",
+    "the core's function, with the floor kr_min = {kr_min}":
+        "la función del núcleo, con el suelo kr_min = {kr_min}",
     "the last, {stage}": "la última, {stage}",
     "every trial solves it again from the end of the stage before (spec 009, D4)":
         "cada prueba la resuelve otra vez desde el final de la fase anterior (spec 009, D4)",

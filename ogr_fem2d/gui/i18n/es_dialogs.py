@@ -380,6 +380,16 @@ ES = {
         "Una red de juntas no está bien dada: Contornos > Redes de juntas.",
     "The grid of pressures is not well given: Groundwater.":
         "La rejilla de presiones está mal dada: Agua.",
+    "The hydraulic property of a material is not well given: Groundwater > "
+    "Hydraulic Properties.":
+        "La propiedad hidráulica de un material no está bien dada: Agua > Propiedades "
+        "hidráulicas.",
+    "A flow condition is not well given: Groundwater > Flow Conditions.":
+        "Una condición del flujo no está bien dada: Agua > Condiciones del flujo.",
+    "The settings of the flow are not well given: Groundwater > Flow Settings.":
+        "Los ajustes del flujo no están bien dados: Agua > Ajustes del flujo.",
+    "A discharge section is not well given: Groundwater > Discharge Sections.":
+        "Una sección de descarga no está bien dada: Agua > Secciones de descarga.",
     "The mesh is not well formed: Mesh > Discretize and Mesh.":
         "La malla está mal formada: Malla > Discretizar y mallar.",
     "An arc is not well given: its centre must make an arc of its segment.":
@@ -415,6 +425,10 @@ ES = {
     "the strength reduction area %s": "el área de la reducción de resistencia %s",
     "the water surface %s": "la superficie de agua %s",
     "the water settings, %s": "los ajustes del agua, %s",
+    "flow condition %s": "la condición del flujo %s",
+    "the flow settings, %s": "los ajustes del flujo, %s",
+    "discharge section %s": "la sección de descarga %s",
+    "the flow settings": "los ajustes del flujo",
     "the water settings": "los ajustes del agua",
     "a water surface": "una superficie de agua",
     "the grid of pressures": "la rejilla de presiones",

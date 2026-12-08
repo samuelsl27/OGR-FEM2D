@@ -32,8 +32,13 @@ writes them (the shortest text that reads back to the same number).
   out when it has none (a model without them keeps its fingerprint). The
   bolts of spec 014 (D14) the same way: their properties without names and
   colours, named by their place, the bolts without their names and their
-  patterns (a row ungrouped is the same model). The results of
-  spec 005 will carry it (ADR-0003).
+  patterns (a row ungrouped is the same model). The flow of spec 017
+  (D11) is in when a material takes its pore pressure from it (the
+  hydraulic properties, the conditions without their names, by the place of
+  their spans and stages, and the settings); out when none does, as it
+  changes no number then (a model without it keeps its fingerprint). The
+  discharge sections are always out: they are read from the results, they
+  change none. The results of spec 005 will carry it (ADR-0003).
 * ``document_fingerprint``: everything in the file but ``written_by``, which
   is who wrote it, not what it holds.
 * ``digest``: the fingerprint of any value made of dataclasses, tuples,
@@ -196,6 +201,10 @@ def _by_place(d: dict) -> dict:
         for key in ("joint_plus", "joint_minus"):
             x[key] = joint_prop.get(x[key], x[key]) if x[key] else x[key]
         x["installed"] = per_stage(x["installed"])
+    for c in d.get("flow_conditions", ()):
+        c.pop("name")
+        c["span"] = span(c["span"])
+        c["active"], c["values"] = per_stage(c["active"]), per_stage(c["values"])
     for x in d.get("piles", ()):
         x.pop("name")
         x["boundary"] = boundary.get(x["boundary"], x["boundary"])
@@ -257,6 +266,17 @@ def model_fingerprint(m) -> str:
             for key in ("liner", "side"):
                 if not j.get(key):
                     j.pop(key, None)
+    # spec 017: the flow, in only when a material takes its pressure from it
+    d.pop("discharge_sections", None)
+    if not any(x["water"]["pore_pressure"] == "fem" for x in d["materials"]):
+        for key in ("flow_conditions", "flow"):
+            d.pop(key, None)
+        for x in d["materials"]:
+            x.pop("hydraulic", None)
+    else:
+        for x in d["materials"]:
+            if x.get("hydraulic") is None:
+                x.pop("hydraulic", None)
     return digest(_by_place(d))
 
 

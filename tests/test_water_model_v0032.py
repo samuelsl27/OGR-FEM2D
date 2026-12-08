@@ -151,7 +151,7 @@ class TestTheFile:
         m = _wet()
         text = ogr_file.dumps(m)
         d = json.loads(text)
-        assert d["format_version"] == 11 == ogr_file.FORMAT_VERSION     # 11 since spec 016
+        assert d["format_version"] == 12 == ogr_file.FORMAT_VERSION     # 12 since spec 017
         assert [s["id"] for s in d["water_surfaces"]] == ["w1", "w2"]
         assert d["materials"][1]["water"]["water_surfaces"] == {"1": "w2", "2": None}
         assert d["materials"][0]["water"]["water_surfaces"] == {"1": "w1", "2": "w1"}
@@ -163,7 +163,7 @@ class TestTheFile:
         m = _base()
         old = ogr_file.loads(json.dumps(_format.as_version_4(json.loads(ogr_file.dumps(m)))))
         assert old == m
-        assert json.loads(ogr_file.dumps(old))["format_version"] == 11
+        assert json.loads(ogr_file.dumps(old))["format_version"] == 12
 
     def test_a_version_4_with_a_key_of_the_5(self):
         d = _format.as_version_4(json.loads(ogr_file.dumps(_base())))
@@ -319,7 +319,7 @@ class TestTheOperations:
         ws, pid = self._ws()
         for name, args, word in (
                 ("water_surface_set", dict(kind="drawdown", vertices=[[0, 0], [1, 0]]), "drawdown"),
-                ("hydraulic_set", dict(material="top", method="fem"), "fem"),
+                ("hydraulic_set", dict(material="top", method="seepage"), "seepage"),
                 ("hydraulic_set", dict(material="top", hu=0.5, clear=["hu"]), "hu"),
                 ("hydraulic_set", dict(material="top", clear=["ru"]), "ru"),
                 ("water_grid_set", dict(points_xyv=[[0, 0, 1]], kind="head"), "head"),

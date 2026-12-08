@@ -75,9 +75,11 @@ def _each_stage_table(m: md.Model, change) -> md.Model:
                    for j in m.joints)
     networks = tuple(replace(x, installed=change(x.installed), slips=change(x.slips))
                      for x in m.joint_networks)
+    flow = tuple(replace(c, active=change(c.active), values=change(c.values) if c.values else ())
+                 for c in m.flow_conditions)
     return replace(m, assignments=assignments, conditions=conditions, loads=loads,
                    materials=materials, liners=liners, bolts=bolts, joints=joints,
-                   joint_networks=networks)
+                   joint_networks=networks, flow_conditions=flow)
 
 
 def insert_stage(m: md.Model, index: int, stage_id: str, name: str = "") -> md.Model:
@@ -282,6 +284,21 @@ def set_condition_factor(m: md.Model, index: int, stage_id: str, factor: float |
     new = replace(c, factors=_write(c.factors, k, factor, this_stage_only))
     return md.refuse_new_problems(m, replace(m, conditions=m.conditions[:index] + (new,)
                                                 + m.conditions[index + 1:]))
+
+
+def set_flow_condition_stage(m: md.Model, index: int, stage_id: str, active: bool | None = None,
+                             value: float | None = None,
+                             this_stage_only: bool = False) -> md.Model:
+    """A condition of the flow (spec 017, D5) acting or not, and its value,
+    from a stage on (or in that stage only)."""
+    k = m.stage_index(stage_id)
+    c = m.flow_conditions[index]
+    if active is not None:
+        c = replace(c, active=_write(c.active, k, active, this_stage_only))
+    if value is not None:
+        c = replace(c, values=_write(c.values, k, float(value), this_stage_only))
+    return md.refuse_new_problems(m, replace(m, flow_conditions=m.flow_conditions[:index] + (c,)
+                                                + m.flow_conditions[index + 1:]))
 
 
 def set_load_factor(m: md.Model, index: int, stage_id: str, factor: float,

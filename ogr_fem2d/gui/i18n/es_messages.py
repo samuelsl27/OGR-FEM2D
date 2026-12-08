@@ -54,6 +54,14 @@ ES = {
         'automatic tiene que ser {{"desired_iterations", "first", "largest", "smallest"}}.',
     "Give the stage or last_stage, not both.": "Da la fase o last_stage, no las dos.",
     "Give hu or clear it, not both.": "Da hu o bórralo, no las dos cosas.",
+    "Clear the hydraulic property alone, without values.":
+        "Borra la propiedad hidráulica sola, sin valores.",
+    "A condition {kind} needs its value.": "Una condición {kind} necesita su valor.",
+    "A condition {kind} has no value.": "Una condición {kind} no tiene valor.",
+    "Give max_switches or core_switches, not both.":
+        "Da max_switches o core_switches, no las dos cosas.",
+    "A new discharge section needs its vertices.":
+        "Una sección de descarga nueva necesita sus vértices.",
     "Give surface (one for every stage) or surfaces (a list, one per stage), not both.":
         "Da surface (una para todas las fases) o surfaces (una lista, una por fase), no las dos.",
     "materials is a list of the ids of the materials that take the water surface.":

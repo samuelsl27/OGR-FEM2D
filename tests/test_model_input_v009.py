@@ -101,6 +101,17 @@ CASES = {
     "pile": (replace(T, piles=(md.Pile("hole", "nothing", "nothing", head_loads=((0.0, 0.0),),
                                        installed=(True,)),)), "pile 0"),
     "infinite": (replace(T, infinite_pole=(1.0, float("nan"))), "model"),
+    # spec 017 (D5, D8, D9, D11): a material of the flow without its Ks, an
+    # infiltration at a vertex, a relaxation out of the core's range, a
+    # section of one vertex
+    "hydraulic": (replace(T, materials=(replace(T.materials[0], pore_pressure=md.PORE_FEM,
+                                                hydraulic=md.Hydraulic()),)), "material 'rock'"),
+    "flow_condition": (replace(T, flow_conditions=(md.FlowCondition(
+        md.INFILTRATION, vertex=(10.0, 10.0), active=(True,), values=(1e-6,)),)),
+        "flow condition 0"),
+    "flow": (replace(T, flow=md.FlowSettings(relaxation=2.0)), "flow, relaxation"),
+    "discharge_section": (replace(T, discharge_sections=(md.DischargeSection(((0.0, 0.0),)),)),
+                          "discharge section 0"),
 }
 
 

@@ -84,7 +84,7 @@ class TestTheFile:
         for model in (translate.mesh(_pile()), translate.mesh(m)):
             back = ogr_file.from_dict(ogr_file.to_dict(model))
             assert back == model
-        assert ogr_file.FORMAT_VERSION == 11
+        assert ogr_file.FORMAT_VERSION == 12
 
     def test_a_model_without_them_keeps_its_fingerprint(self):
         m = translate.mesh(_models.layers())

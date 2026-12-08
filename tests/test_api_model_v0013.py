@@ -79,6 +79,12 @@ EDITS = {
     "add_interface": "interface_add", "set_interface": "interface_edit",
     "delete_interface": "interface_delete", "add_pile": "pile_add", "set_pile": "pile_edit",
     "delete_pile": "pile_delete", "set_infinite_pole": "infinite_pole_set",
+    # the flow (spec 017)
+    "set_material_hydraulic": "hydraulic_property_set", "add_flow_condition": "flow_condition_set",
+    "set_flow_condition": "flow_condition_set", "delete_flow_condition": "flow_condition_delete",
+    "set_flow": "flow_settings", "add_discharge_section": "discharge_section_set",
+    "set_discharge_section": "discharge_section_set",
+    "delete_discharge_section": "discharge_section_delete",
 }
 STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "rename_stage": "stage_rename", "set_excavated": "region_excavate",
@@ -87,7 +93,8 @@ STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "set_water_surface": "hydraulic_stage", "set_released": "region_release",
                "summary": "stage_summary", "set_liner_stages": "liner_edit",
                "liner_stages": "liner_edit", "set_bolt_stages": "bolt_edit",
-               "bolt_stages": "bolt_edit", "set_bolt_pull_factor": "bolt_edit"}
+               "bolt_stages": "bolt_edit", "set_bolt_pull_factor": "bolt_edit",
+               "set_flow_condition_stage": "flow_condition_stage"}
 
 
 def _refused(fn, kind, *words):
