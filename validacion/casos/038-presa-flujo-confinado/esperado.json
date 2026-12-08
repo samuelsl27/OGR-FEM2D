@@ -1,0 +1,217 @@
+{
+  "id": "038-presa-flujo-confinado",
+  "ficha": "VER-GW-03",
+  "fuente": "Solución exacta por transformación conforme (Jacobi sn, DLMF §22.18(ii); la integral elíptica de primera especie, DLMF 19.2.4 y 22.15.11), deducida en spec/features/017-flujo-estacionario/comprobaciones/presa_confinada.py y comprobada con diferencias finitas; la ficha cita las curvas de Rushton y Redshaw (1979), sin conseguir",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.005,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 017, T0b): 0.5 % de H = 5 m (2.5 cm) en la altura total de las líneas 1-1 y 2-2, que pasan lejos de los dos puntos singulares (B y C, donde cambia la condición y el gradiente es infinito); con T3 el error de la altura va con h^2 fuera de ellos. El caudal de una sección vertical, 1 % de Q (la velocidad es constante por triángulo: una potencia menos)",
+  "tolerancias": {
+    "altura": {
+      "valor": 0.005,
+      "respecto_de": "H = 5 m",
+      "por_que": "ver por_que_la_tolerancia"
+    },
+    "caudal": {
+      "valor": 0.01,
+      "respecto_de": "Q",
+      "por_que": "la velocidad, constante por triángulo, converge con h"
+    }
+  },
+  "modelo": {
+    "geometria": {
+      "rectangulo": [
+        [
+          0.0,
+          -10.0
+        ],
+        [
+          40.0,
+          0.0
+        ]
+      ],
+      "B": [
+        8.0,
+        0.0
+      ],
+      "C": [
+        20.0,
+        0.0
+      ],
+      "unidad": "m"
+    },
+    "flujo": {
+      "altura_total": [
+        {
+          "tramo": "y = 0, 0 <= x <= 8",
+          "valor": 5.0
+        },
+        {
+          "tramo": "y = 0, 20 <= x <= 40",
+          "valor": 0.0
+        }
+      ],
+      "impermeable": "la base de la presa (8 < x < 20), los lados y el fondo: sin condición (D5)",
+      "permeabilidad": {
+        "ks": 1e-05,
+        "k2_k1": 1.0,
+        "unidad": "m/s",
+        "por_que": "no la da la ficha; no cambia h, solo el caudal (Q = k * Q/k)"
+      },
+      "k_psi": "constante"
+    },
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "altura total en la línea 1-1 (y = -4 m)",
+      "unidad": "m",
+      "valores": [
+        {
+          "x": 0.0,
+          "h": 4.470925
+        },
+        {
+          "x": 2.0,
+          "h": 4.439634
+        },
+        {
+          "x": 4.0,
+          "h": 4.338395
+        },
+        {
+          "x": 6.0,
+          "h": 4.143783
+        },
+        {
+          "x": 8.0,
+          "h": 3.826253
+        },
+        {
+          "x": 10.0,
+          "h": 3.399682
+        },
+        {
+          "x": 12.0,
+          "h": 2.925295
+        },
+        {
+          "x": 14.0,
+          "h": 2.440929
+        },
+        {
+          "x": 16.0,
+          "h": 1.957128
+        },
+        {
+          "x": 18.0,
+          "h": 1.483703
+        },
+        {
+          "x": 20.0,
+          "h": 1.055004
+        },
+        {
+          "x": 22.0,
+          "h": 0.725509
+        },
+        {
+          "x": 24.0,
+          "h": 0.504059
+        },
+        {
+          "x": 26.0,
+          "h": 0.358149
+        },
+        {
+          "x": 28.0,
+          "h": 0.25945
+        },
+        {
+          "x": 30.0,
+          "h": 0.191265
+        },
+        {
+          "x": 32.0,
+          "h": 0.143965
+        },
+        {
+          "x": 34.0,
+          "h": 0.111715
+        },
+        {
+          "x": 36.0,
+          "h": 0.090865
+        },
+        {
+          "x": 38.0,
+          "h": 0.079169
+        },
+        {
+          "x": 40.0,
+          "h": 0.075401
+        }
+      ]
+    },
+    {
+      "magnitud": "altura total en la línea 2-2 (x = 20 m)",
+      "unidad": "m",
+      "valores": [
+        {
+          "profundidad": 0.0,
+          "h": 0.0
+        },
+        {
+          "profundidad": 1.0,
+          "h": 0.579937
+        },
+        {
+          "profundidad": 2.0,
+          "h": 0.796011
+        },
+        {
+          "profundidad": 3.0,
+          "h": 0.94461
+        },
+        {
+          "profundidad": 4.0,
+          "h": 1.055004
+        },
+        {
+          "profundidad": 5.0,
+          "h": 1.138814
+        },
+        {
+          "profundidad": 6.0,
+          "h": 1.202112
+        },
+        {
+          "profundidad": 7.0,
+          "h": 1.24851
+        },
+        {
+          "profundidad": 8.0,
+          "h": 1.280277
+        },
+        {
+          "profundidad": 9.0,
+          "h": 1.29882
+        },
+        {
+          "profundidad": 10.0,
+          "h": 1.304919
+        }
+      ]
+    },
+    {
+      "magnitud": "caudal por metro, Q/k",
+      "unidad": "m",
+      "valor": 2.343932261,
+      "donde": "cualquier sección que cruce el flujo de lado a lado, por ejemplo la vertical x = 14 m"
+    }
+  ],
+  "al_lado": {
+    "que": "las curvas de Rushton y Redshaw (1979) leídas en las figuras 3-5 y 3-6 del manual de la ficha: ≈ 4.5 m en x = 0 y ≈ 0.1 m en x = 40 en la 1-1; ≈ 1.29 m en la base de la 2-2",
+    "informativo": true
+  },
+  "notas": "Escrito antes de medir (spec 017, T0b). Comprobación de la solución: diferencias finitas de 1/16 m, 0.116 % de H (python presa_confinada.py)."
+}

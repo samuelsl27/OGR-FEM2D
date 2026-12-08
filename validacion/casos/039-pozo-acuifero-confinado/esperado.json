@@ -1,0 +1,79 @@
+{
+  "id": "039-pozo-acuifero-confinado",
+  "ficha": "VER-GW-15",
+  "fuente": "Thiem (1906), la que la ficha cita de Davis y DeWiest (1966): Darcy y continuidad en un cilindro, deducida en spec/features/017-flujo-estacionario/comprobaciones/pozo_y_dique.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.005,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 017, T0b): 0.5 % de h(r) para r >= 0.5 m (lejos de la pared el campo es suave, ln r; junto a ella el estudio de malla dice cuánto); el caudal de una sección vertical, 1 % de Q",
+  "modelo": {
+    "analisis": "axisimetrico",
+    "geometria": {
+      "rw": 0.15,
+      "re": 40.0,
+      "b": 5.0,
+      "unidad": "m"
+    },
+    "flujo": {
+      "altura_total": {
+        "tramo": "r = re",
+        "valor": 16.0
+      },
+      "infiltracion": {
+        "tramo": "la pared del pozo, r = rw",
+        "valor": -0.026525823848649224,
+        "unidad": "m/s",
+        "cara_de_rezume": false,
+        "por_que": "q = -Q/(2 pi rw b), sale; la casilla desmarcada (D3)"
+      },
+      "impermeable": "techo y muro del acuífero",
+      "permeabilidad": {
+        "ks": 0.002,
+        "unidad": "m/s"
+      }
+    },
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "altura total frente a r",
+      "unidad": "m",
+      "valores": [
+        {
+          "r": 0.15,
+          "h": 4.887007
+        },
+        {
+          "r": 0.5,
+          "h": 7.282235
+        },
+        {
+          "r": 1.0,
+          "h": 8.661208
+        },
+        {
+          "r": 2.0,
+          "h": 10.04018
+        },
+        {
+          "r": 5.0,
+          "h": 11.863082
+        },
+        {
+          "r": 10.0,
+          "h": 13.242055
+        },
+        {
+          "r": 20.0,
+          "h": 14.621027
+        }
+      ]
+    },
+    {
+      "magnitud": "caudal de una sección vertical (total del anillo)",
+      "unidad": "m3/s",
+      "valor": 0.125
+    }
+  ],
+  "espera": "la axisimetría del solver del núcleo (spec 017, D2, pedido_ogr_core_flujo.md)",
+  "notas": "Escrito antes de medir (spec 017, T0b)."
+}

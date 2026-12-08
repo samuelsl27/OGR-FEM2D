@@ -1,0 +1,67 @@
+{
+  "id": "040-dique-charnyi",
+  "ficha": "ninguna: el dique rectangular de Charnyi (1951), el del test del núcleo (OGR-Core, tests/test_unsaturated_v127.py); sustituye a VER-GW-04 como caso de la superficie libre (spec 017, D15)",
+  "fuente": "Charnyi (1951): Q = k (H1^2 - H2^2) / (2L) en un dique rectangular sobre base impermeable, deducido de Darcy y continuidad en spec/features/017-flujo-estacionario/comprobaciones/pozo_y_dique.py; el dique, el del test del núcleo (OGR-Core, tests/test_unsaturated_v127.py)",
+  "tipo_referencia": "identidad",
+  "tolerancia_relativa": 0.05,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 017, T0b): el solver deja conducir la zona sobre la superficie libre con k kr(psi), y el caudal tiende al de Charnyi solo al afilar kr; con la Gardner de a = 1e4 y n = 5 el núcleo lo midió por debajo del 5 % (su test). Además, el caudal tiene que bajar hacia el de Charnyi al afilar la función",
+  "modelo": {
+    "geometria": {
+      "L": 20.0,
+      "alto": 12.0,
+      "unidad": "m"
+    },
+    "flujo": {
+      "altura_total": [
+        {
+          "tramo": "x = 0, y <= H1",
+          "valor": 10.0
+        },
+        {
+          "tramo": "x = L, y <= H2",
+          "valor": 2.0
+        }
+      ],
+      "desconocida": "las caras sobre el agua y la coronación",
+      "impermeable": "la base",
+      "permeabilidad": {
+        "ks": 1e-05,
+        "unidad": "m/s",
+        "k_psi": {
+          "modelo": "gardner",
+          "a": 10000.0,
+          "n": 5.0,
+          "kr_min": 1e-08
+        }
+      },
+      "familia": [
+        {
+          "a": 0.05,
+          "n": 2.0
+        },
+        {
+          "a": 1.0,
+          "n": 3.0
+        },
+        {
+          "a": 50.0,
+          "n": 4.0
+        },
+        {
+          "a": 10000.0,
+          "n": 5.0
+        }
+      ]
+    },
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "caudal por metro",
+      "unidad": "m3/s por m",
+      "valor": 2.4000000000000004e-05,
+      "donde": "la vertical x = L/2"
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 017, T0b). La ficha (VER-GW-04, la presa con dren de Kozeny) no cierra (spec 017, D15); este caso valida la superficie libre con una identidad."
+}

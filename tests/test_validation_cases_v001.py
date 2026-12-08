@@ -70,8 +70,14 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: their meshes are fixed in part E (T18, T19), all of them since v0.0.57
 #: (tests/test_cases_030_033_v0057.py). The four of spec 016 (T0b) were
 #: written before measuring: their meshes are fixed in part E (T17, T18).
+#: The four of spec 017 (T0b) were written before measuring: their meshes are
+#: fixed in part D (T13, T14); 039 waits for the core (D2).
 PENDING: dict[str, str] = {
     "037-terraplen-geosintetico-ssr": "spec 016: compared on circles A and B (the owner, 2026-12-08); its strength reduction, a finding, not measured",
+    "038-presa-flujo-confinado": "spec 017, T0b: its mesh is fixed by its study in part D (T13)",
+    "039-pozo-acuifero-confinado": "spec 017, T0b: waits for the axisymmetry of the core's seepage solver (D2)",
+    "040-dique-charnyi": "spec 017, T0b: its mesh is fixed by its study in part D (T13)",
+    "041-talud-flujo-ssr": "spec 017, T0b: its mesh is fixed by its study in part D (T14)",
 }
 
 

@@ -1,0 +1,77 @@
+{
+  "id": "041-talud-flujo-ssr",
+  "ficha": "VER-SLP-36",
+  "fuente": "Duncan y Wright (2005), Soil Strength and Slope Stability, fig. 6.37, p. 100 (sin conseguir), FS 1.138 publicado en el manual de la ficha; OGR Slip2D con el mismo flujo",
+  "tipo_referencia": "comparacion",
+  "tolerancia_relativa": null,
+  "por_que_la_tolerancia": "Una comparación (spec 017, D15): la ficha no da k, k(psi), las condiciones del flujo ni E y nu, que mueven la superficie libre o el factor; se anota la diferencia y su porqué, sin tolerancia",
+  "modelo": {
+    "geometria": {
+      "vertices_ft": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          40
+        ],
+        [
+          120,
+          40
+        ],
+        [
+          200,
+          80
+        ],
+        [
+          440,
+          80
+        ],
+        [
+          440,
+          0
+        ]
+      ],
+      "unidad": "ft",
+      "por_que": "las cotas de la figura 1 (deducidas en la ficha)"
+    },
+    "material": {
+      "c": 200.0,
+      "phi": 20.0,
+      "gamma": 125.0,
+      "unidad": "psf, grados, pcf",
+      "psi": "= phi (asociado)",
+      "E_nu": "los del 022, declarados"
+    },
+    "flujo": {
+      "altura_total": {
+        "tramo": "x = 440 ft, y <= 75 ft",
+        "valor_ft": 75.0
+      },
+      "presion_nula": "la llanura del pie, y = 40 ft, x <= 120 ft",
+      "desconocida": "el talud, la coronación y el lado derecho sobre 75 ft",
+      "impermeable": "la base y el lado izquierdo",
+      "permeabilidad": {
+        "ks": 1e-06,
+        "unidad": "m/s",
+        "k_psi": "Gardner afilada (la del 040), declarada"
+      }
+    },
+    "gamma_w": {
+      "valor": 62.4,
+      "unidad": "pcf"
+    },
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "factor de seguridad",
+      "Duncan_Wright": 1.138,
+      "SSR_de_la_ficha": 1.12,
+      "OGR_Slip2D": null,
+      "como": "por medir en la T14"
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 017, T0b)."
+}

@@ -16,7 +16,7 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 - [x] T0. **Spec, plan, tareas y la petición a OGR-Core** (`pedido_ogr_core_flujo.md`), con
   D1–D19, en un commit propio, con `plan_de_desarrollo.md` al día en la fila y la sección de la 017.
-- [ ] T0b. **Los casos 038 a 041 escritos antes de medir** (D15): `caso.md` y `esperado.json` con la
+- [x] T0b. **Los casos 038 a 041 escritos antes de medir** (D15): `caso.md` y `esperado.json` con la
   fuente, los valores (`comprobaciones/presa_confinada.py`, `pozo_y_dique.py`), las tolerancias y
   su porqué; las mallas por fijar.
 
