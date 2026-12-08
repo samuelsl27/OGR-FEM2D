@@ -1,7 +1,7 @@
 # Spec 015 — Juntas
 
-> **Hecha el 2026-12-08 (v0.0.53 a v0.0.57), pendiente del OK de la propietaria a D3, D5–D10 y
-> D12–D17 y de su cierre.** Los casos 030 (STR-28), 031 (STR-06 y STR-27), 032
+> **Cerrada el 2026-12-08 por la propietaria**, que aprobó D3, D5–D10 y D12–D17. Hecha el
+> 2026-12-08 (v0.0.53 a v0.0.57). Los casos 030 (STR-28), 031 (STR-06 y STR-27), 032
 > (JNT-23) y 033 (STR-26) en la suite; tres hallazgos con la decisión de la propietaria (τ de la
 > junta flexible en la pared del 030; STR-06 por carga; la búsqueda lineal sobre un residuo de
 > redondeo) y dos fallos corregidos (CHANGELOG_v0.0.57). Los RF, uno a uno, en `tasks.md` (T20).
@@ -304,8 +304,8 @@ fase según el plan. `VER-CON-02` (fase 4), `VER-DYN-13` y los `VER-XFM` (fase 7
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1, D2, D4 y D11 elegidas;
-      D3, D5–D10 y D12–D17, pendientes de su OK)
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria (D1, D2, D4 y D11 elegidas;
+      D3, D5–D10 y D12–D17, aprobadas el 2026-12-08)
 - [x] Cada ley probada en el ensayo de corte uniforme contra su fuente (RF-7)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
 - [x] STR-28 y STR-06 dentro de la tolerancia fijada antes de medir, con la malla y el estudio de

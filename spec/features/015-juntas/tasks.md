@@ -1,6 +1,7 @@
 # Tareas — Spec 015, juntas
 
-> **Escritas el 2026-12-08** con D1–D17 de `spec.md` y el plan de `plan.md`.
+> **Hechas el 2026-12-08** (v0.0.53 a v0.0.57); **cerrada el mismo día** por la propietaria, que
+> aprobó D3, D5–D10 y D12–D17. **Escritas el 2026-12-08** con D1–D17 de `spec.md` y el plan de `plan.md`.
 
 Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
 - este archivo y el changelog de su parte, al día;

@@ -1,6 +1,6 @@
 # Plan de implementación — Spec 015, juntas
 
-> **Escrito el 2026-12-08** con D1–D17 de `spec.md` (D1, D2, D4 y D11 elegidas por la propietaria).
+> **Spec cerrada el 2026-12-08 por la propietaria.** **Escrito el 2026-12-08** con D1–D17 de `spec.md` (D1, D2, D4 y D11 elegidas por la propietaria).
 > Cinco partes (D17), **todas en `main`**: nada de esto toca `rust/` (D13). Si una tarea acaba
 > necesitándolo, se para y se propone la rama corta `dev/…` (AGENTS.md).
 > - **A, v0.0.53**: el motor (el elemento, las leyes, las fases, los resultados, el SSR) y sus

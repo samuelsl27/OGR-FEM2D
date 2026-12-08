@@ -59,7 +59,7 @@ Todo se dijo a la propietaria antes de corregirlo, y ella decidió el 2026-12-08
 ## El cierre de la spec
 
 - Los RF, uno a uno, en `spec/features/015-juntas/tasks.md` (T20). Los criterios de la spec están
-  marcados, salvo el OK de la propietaria a D3, D5–D10 y D12–D17, que sigue pendiente.
+  marcados. La propietaria aprobó D3, D5–D10 y D12–D17 y cerró la spec el 2026-12-08.
 - La regla 7 se cumplió en cada parte (A, 22 de 22; B, 7 de 7; C, 11 de 11; D, 10 de 10). En esta
   parte, las tres correcciones se mutaron y sus tests las atrapan. La regla 12: lo que decide el
   resultado de una junta va con él (la integración, la tracción, la entrada, las rigideces, φmáx, la
