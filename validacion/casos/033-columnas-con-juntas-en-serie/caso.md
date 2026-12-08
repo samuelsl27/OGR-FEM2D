@@ -33,4 +33,6 @@ los nudos también; queda la tolerancia del solver.
 
 ## Malla y resultado
 
-Cualquiera da lo mismo; la del caso, en la T18.
+Dibujado como modelo (las juntas, contornos de clase junta) y mallado por el mallador general,
+T6 con h = 0.2 del ancho. Estudio: T3 y T6 con h = 0.5, 0.2 y 0.1 del ancho, las dos variantes:
+3·10⁻¹² de u arriba como mucho.

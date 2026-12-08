@@ -89,6 +89,20 @@ Por fase y por elemento junta (`StageOutcome.joint_values`, `None` fuera de la f
 que entró, el modo del último escalón convergido. `joint_states` guarda el estado para la fase
 siguiente.
 
+## Los casos (spec 015, D16)
+
+En `validacion/casos/`, con sus tests en `tests/test_cases_030_033_v0057.py`:
+
+- **030** (VER-STR-28): una junta radial desde la pared de un túnel en el campo de Kirsch; σn y τ
+  de la junta frente a Kirsch proyectado. La casi rígida, dentro del 1 % (la identidad «junta muy
+  rígida = medio continuo»); la de la ficha, σn dentro del 3 % y τ en la pared al 3.44 % del mayor
+  |τ| (la perturbación de la junta flexible junto a la pared libre: un hallazgo, con su porqué).
+- **031** (VER-STR-06 y VER-STR-27): la columna con una junta, la (3.28) de Jaeger, Cook y
+  Zimmerman; STR-06 acotada por carga, STR-27 por la meseta con desplazamiento impuesto.
+- **032** (VER-JNT-23): el corte directo de tensiones uniformes con las cuatro fases de la ficha,
+  ψ = 0 a 30°, una residual y Barton-Bandis: la ley exacta (3·10⁻¹⁵) en todos los pares (RF-7).
+- **033** (VER-STR-26): la roca y las juntas en serie (JCZ 12.15), dibujadas en un modelo.
+
 ## Lo que la spec dejó fuera (D1)
 
 El hiperbólico, la dilatancia con límite o direccional, la rigidez normal no lineal de Bandis, las

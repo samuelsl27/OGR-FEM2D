@@ -46,8 +46,13 @@
       }
     },
     "contorno": "base con v = 0 y un punto con u = 0; arriba, v impuesto y u libre; lados libres (STR-06) o con sigma_3 (STR-27)",
-    "fases": "el desplazamiento de arriba crece hasta tres veces el de la rotura estimada",
-    "malla": null
+    "fases": "STR-06, por carga (como la ficha): la presión arriba en fases de 0.5, 0.9, 1 - tol y 1 + tol veces sigma_1; converge hasta 1 - tol y falla antes de 1 + tol. STR-27, por desplazamiento: el de arriba crece hasta tres veces el de la rotura estimada; la meseta, en las dos últimas",
+    "malla": {
+      "tipo": "uniforme",
+      "h": 0.5,
+      "nudos_por_elemento": 6,
+      "estudio": "h = 1, 0.5 y 0.25 m, T6. STR-06 por carga: las seis variantes convergen en 1 - tol y fallan en 1.000 sigma_1 (el factor alcanzado) con las tres. STR-27 por desplazamiento: la meseta exacta (< 5e-5) con h = 1 y 0.5 (spec 015, T19)"
+    }
   },
   "variantes": [
     {
@@ -135,5 +140,6 @@
       "tolerancia": 0.005
     }
   ],
-  "notas": "Escrito antes de medir (spec 015, T0b). La ficha de STR-06 mide el ángulo de la junta desde la vertical; la (3.28), el de la normal desde sigma_1, que es el buzamiento."
+  "notas": "Escrito antes de medir (spec 015, T0b). La ficha de STR-06 mide el ángulo de la junta desde la vertical; la (3.28), el de la normal desde sigma_1, que es el buzamiento.",
+  "hallazgo": "Con desplazamiento impuesto arriba (lo escrito antes de medir), STR-06 no es robusto: con h = 1 m fallan 60 grados, y con h = 0.5 m, 45, 50, 60 y 90, por la vuelta al vértice con psi = 0 (de Souza Neto et al. 2008, p. 300) en la iteración 0 de un escalón: el desplazamiento impuesto entra en los nudos de arriba solos y tracciona puntos de los elementos que tocan la cara; con tracción nula en la roca, tampoco. Donde converge, la meseta es exacta. Decisión de la propietaria del 2026-12-08: STR-06 por carga, como la ficha, con las mismas tolerancias; STR-27 sigue por desplazamiento (spec 015, T19)"
 }

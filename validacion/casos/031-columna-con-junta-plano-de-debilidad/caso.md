@@ -28,7 +28,10 @@ la de la roca), rige la roca, 2c cos φ/(1 − sin φ) en compresión simple.
 - La base, con v = 0 y un punto con u = 0; arriba, **desplazamiento vertical impuesto** con u libre;
   los lados, libres (STR-06) o con la presión σ3 (STR-27, con el campo inicial σ3 en las tres
   direcciones).
-- Las fases: el desplazamiento de arriba crece hasta tres veces el de la rotura estimada.
+- Las fases: **STR-06, por carga** (hallazgo de la T19, abajo): la presión arriba en fases de 0.5,
+  0.9, 1 − tol y 1 + tol veces σ1, que converge hasta 1 − tol y falla antes de 1 + tol, como acota la
+  ficha. **STR-27, por desplazamiento**: el de arriba crece hasta tres veces el de la rotura estimada
+  y la meseta es la de las dos últimas fases.
 
 ## Valor esperado y de dónde sale
 
@@ -58,4 +61,18 @@ La meseta de la reacción de arriba dividida por el ancho, σ1:
 
 ## Malla y resultado
 
-Por su estudio (spec 015, T19).
+Mallador general, T6, **h = 0.5 m**; estudio con h = 1, 0.5 y 0.25 m.
+
+- **STR-06, por carga**: las seis variantes convergen en (1 − tol) σ1 y fallan antes de (1 + tol) σ1
+  con las tres mallas; el factor alcanzado al fallar da 1.000 σ1.
+- **STR-27, por desplazamiento**: la meseta, exacta (menos de 5·10⁻⁵) con h = 1 y 0.5 m.
+- **Hallazgo** (regla 6): con desplazamiento impuesto, como se escribió el caso, STR-06 no es
+  robusto: con h = 1 m falla la de 60°, y con h = 0.5 m, 45°, 50°, 60° y 90°, por la vuelta al
+  vértice con ψ = 0 (de Souza Neto et al. 2008, p. 300) en la iteración 0 de un escalón (el
+  desplazamiento impuesto entra en los nudos de arriba solos y tracciona puntos de los elementos que
+  tocan la cara); con tracción nula en la roca, tampoco. Donde converge, la meseta es exacta.
+  **Decisión de la propietaria del 2026-12-08**: STR-06 por carga, como la ficha, con las mismas
+  tolerancias.
+- De paso salieron dos fallos: una carga repartida sobre un tramo al que llega el extremo de una
+  junta (la copia del nudo no tenía sitio en el tramo: `KeyError`), corregido en `model/loads.py`, y
+  el camino regularizado de la spec 011 con la variante de referencia (CHANGELOG_v0.0.57).

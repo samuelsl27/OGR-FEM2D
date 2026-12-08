@@ -13,7 +13,12 @@
     },
     "contorno": "base con v = 0 y un punto con u = 0; lados libres; P arriba",
     "fases": "una",
-    "malla": null
+    "malla": {
+      "tipo": "uniforme",
+      "h_por_ancho": 0.2,
+      "nudos_por_elemento": 6,
+      "estudio": "T3 y T6 con h = 0.5, 0.2 y 0.1 del ancho, por el mallador general: 3e-12 de u arriba como mucho (spec 015, T18)"
+    }
   },
   "variantes": [
     {

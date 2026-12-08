@@ -30,6 +30,10 @@ Invariants protected:
 * **progress and cancel** (spec 007, D10) hold during the relaxation;
 * **eta_bar of each law**, kappa 4 h_c, and 0 for psi = phi, Hoek-Brown,
   elastic and the brittle drop.
+* **the reference takes the path too** (spec 015, T19: the table of the
+  viscous materials took the name of the pattern of the tangent, and the
+  reference, which factorises with that pattern, stopped with a ValueError):
+  the fine ring by the path with the reference is Rust's to rounding.
 
 Mutations (G2), 5 of 6 caught: the closing without the residual; the
 relaxation without its limit; the projection with the viscous laws; the
@@ -135,6 +139,15 @@ class TestTheFineRing:
         s = np.array(r.stresses)
         again = np.asarray(prepared.integrate(s, np.zeros((len(points), 3))).stresses)
         assert np.abs(again - s).max() <= 1e-9 * np.abs(s).max()
+
+
+    def test_the_reference_takes_it_too(self):
+        mesh, model, r = _fine()
+        ref = _excavate(mesh, model, PATH, variant=solver.REFERENCE)
+        assert ref.regularized is not None
+        assert ref.regularized.relaxations == r.regularized.relaxations
+        a, b = np.array(ref.displacement), np.array(r.displacement)
+        assert np.abs(a - b).max() <= 1e-12 * np.abs(b).max()
 
 
 class TestWhenItFails:

@@ -40,7 +40,7 @@ Con tracción positiva, s según e_r y n = e_θ (spec 015, D2): σn = σθθ y �
 Se comparan **todos los pares de nudos de la junta con r ≤ 10 a**.
 
 - **Junta de la ficha** (10⁵ MPa/m): σn al **3 %** de su valor de Kirsch en cada par; τ al **3 %**
-  del mayor |τ| de Kirsch (2.36 MPa). Por qué: la flexibilidad de la junta frente a la de la roca a
+  del mayor |τ| de Kirsch (2.40 MPa; el borrador decía 2.36, su valor en r/a = 2). Por qué: la flexibilidad de la junta frente a la de la roca a
   la escala del hueco, E/(kn a) = 5000/(10⁵ · 4) = 1.25 %, ablanda la roca en la dirección θ junto a
   la junta y baja la concentración de σθθ en la pared; se estima del doble como mucho (P09 vio de
   −0.6 % a −2 % en la referencia, que no es valor esperado).
@@ -51,4 +51,23 @@ Se comparan **todos los pares de nudos de la junta con r ≤ 10 a**.
 
 ## Malla y resultado
 
-Por su estudio (spec 015, T19): una malla radial con una línea de nudos en θ = 32°.
+`quarter_annulus` de T6 con una línea de nudos en θ = 32° (n_θ múltiplo de 45), partida por
+`mesh.joints.split`: **60 × 90, crecimiento 1.08**. El estudio (el error mayor en r ≤ 10a; σn
+relativo en cada par, τ del mayor |τ|):
+
+| Malla | Ficha: σn | Ficha: τ | Rígida: σn | Rígida: τ |
+|---|---|---|---|---|
+| 30 × 45, 1.1675 | 0.70 % | 4.54 % | 0.68 % | 1.66 % |
+| 40 × 45, 1.12 | 0.66 % | 3.60 % | 0.49 % | 0.46 % |
+| **60 × 90, 1.08** | **0.64 %** | **3.44 %** | **0.175 %** | **0.347 %** |
+| 80 × 45, 1.10 | 0.81 % | 4.19 % | 0.051 % | 0.763 % |
+| 100 × 90, 1.08 | 0.81 % | 3.47 % | 0.034 % | 0.206 % |
+
+- **Junta casi rígida**: dentro de su 1 % (la identidad «junta muy rígida = medio continuo», sin
+  oscilación en los nudos, D2).
+- **Junta de la ficha**: σn dentro de su 3 %; **τ, fuera en el par de la pared** (hallazgo, regla 6):
+  Kirsch da 0 y el modelo −0.083 MPa, el 3.44 % del mayor |τ|. No es la malla (3.47 % con
+  100 × 90); el desvío cae a −1.7 % en r = 1.01a y a −0.7 % en 1.04a, y sigue a la flexibilidad
+  (kn = 10⁶: 0.73 %; 10⁷: 0.38 %): es la perturbación de la junta flexible junto a la pared libre,
+  que la estimación previa (hecha para σn) no cubría. **Decisión de la propietaria del 2026-12-08**:
+  la tolerancia no cambia; τ al 3 % en todos los pares salvo el de la pared, y en él al 4 %.

@@ -12,6 +12,11 @@
 > - **D, v0.0.56**: la interfaz (propiedades, dibujar y editar juntas, redes, tabla, gráfico y
 >   dibujo).
 > - **E, v0.0.57**: los casos 030 a 033, `docs/motor/juntas.md` y el cierre.
+>
+> **Las cinco, hechas el 2026-12-08** (commits de la v0.0.53 a la v0.0.57). La parte E cambió dos
+> cosas del plan con el OK de la propietaria: STR-06 (caso 031) se acota por carga y no con
+> desplazamiento impuesto, y τ de la junta de la ficha en la pared del 030 se admite al 4 % (hallazgos
+> en los casos y en CHANGELOG_v0.0.57).
 
 ## Enfoque
 

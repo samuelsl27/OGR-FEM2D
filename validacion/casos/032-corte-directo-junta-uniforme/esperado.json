@@ -42,7 +42,13 @@
         "u": 0.002
       }
     ],
-    "malla": null
+    "malla": {
+      "generador": "tests/_jointed.blocks",
+      "elemento": "T6",
+      "nx": 2,
+      "ny_por_bloque": 2,
+      "estudio": "T3 de 1 x 1 y 4 x 4 por bloque, T6 de 2 x 2 y 5 x 5: en los seis ensayos, las cuatro fases, todos los pares y las dos variantes, 3.3e-15 como mucho (spec 015, T18)"
+    }
   },
   "variantes": [
     {
@@ -307,5 +313,6 @@
       }
     }
   ],
-  "notas": "Escrito antes de medir (spec 015, T0b). La residual de la ficha es igual al pico (no mueve nada): la serie con residual es de este caso."
+  "notas": "Escrito antes de medir (spec 015, T0b). La residual de la ficha es igual al pico (no mueve nada): la serie con residual es de este caso.",
+  "hallazgo": "Sin la corrección de la v0.0.57 el solver paraba con LineSearchError en casi todas las mallas: tras la parte impuesta del escalón el residuo quedaba en el redondeo (7e-19) y la búsqueda lineal se hacía sobre ese ruido. Ahora no se busca cuando el residuo ya cumple la tolerancia (decisión de la propietaria del 2026-12-08; spec 015, T18)"
 }

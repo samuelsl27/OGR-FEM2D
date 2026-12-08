@@ -96,6 +96,11 @@ class _Piece:
         # the ends are the vertices, exactly
         self.s[self.nodes[0]] = offset
         self.s[self.nodes[-1]] = offset + self.length
+        # a node a joint splits (spec 015): its copies are where it is, and
+        # the sides of the elements beyond the joint have them
+        for n in list(self.s):
+            for c in ctx.mesh.copies.get(n, ()):
+                self.s[c] = self.s[n]
 
     def tangent(self, x) -> tuple[float, float]:
         if self.arc is None:

@@ -41,4 +41,9 @@ es uniforme; queda la tolerancia del solver (10⁻⁷ del residuo) y el redondeo
 
 ## Malla y resultado
 
-Cualquiera da lo mismo; la del caso, en la T18.
+`tests/_jointed.blocks`, T6, 2 × 2 por bloque. Estudio: T3 de 1 × 1 y 4 × 4, T6 de 2 × 2 y 5 × 5;
+en los seis ensayos, las cuatro fases, todos los pares y las dos variantes, el error mayor es de
+3.3·10⁻¹⁵. **Hallazgo** (regla 6): sin la corrección de la v0.0.57, el solver paraba con
+`LineSearchError` en casi todas las mallas: tras la parte impuesta del escalón el residuo quedaba en
+el redondeo (7·10⁻¹⁹) y la búsqueda lineal se hacía sobre ese ruido; ahora no se busca cuando el
+residuo ya cumple la tolerancia (decisión de la propietaria del 2026-12-08).

@@ -118,8 +118,35 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte E — v0.0.57: los casos y el cierre
 
-- [ ] T18. **Los casos 032 y 033** (JNT-23, STR-26): medidos y en la suite.
-- [ ] T19. **Los casos 030 y 031** (STR-28; STR-06 y STR-27): estudio de malla, medidos y en la suite.
-- [ ] T20. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/juntas.md`, el plan de
+- [x] T18. **Los casos 032 y 033** (JNT-23, STR-26): medidos y en la suite.
+- [x] T19. **Los casos 030 y 031** (STR-28; STR-06 y STR-27): estudio de malla, medidos y en la suite.
+- [x] T20. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/juntas.md`, el plan de
   desarrollo, la hoja de ruta, las fichas VER-STR-06, -26, -27 y -28 y VER-JNT-23, S06 y el
   changelog 0.0.57.
+
+  *Hecho (2026-12-08, v0.0.57)*, T18 a T20 en un commit: `tests/test_cases_030_033_v0057.py` (6
+  tests). **032**: exacto (3·10⁻¹⁵) en cualquier malla, una vez corregida la búsqueda lineal sobre
+  un residuo de redondeo (anomalía de antes de la spec, regla 6, corregida con el OK de la
+  propietaria). **033**: 3·10⁻¹² con el mallador general. **030**: 60 × 90; la casi rígida dentro de
+  su 1 %, la de la ficha con τ en la pared al 3.44 % (hallazgo: la perturbación de la junta flexible;
+  la propietaria decidió no cambiar la tolerancia y admitir el 4 % en el par de la pared). **031**:
+  h = 0.5 m; STR-06 por carga, como la ficha (con desplazamiento impuesto no era robusto: la vuelta
+  al vértice con ψ = 0 en la iteración 0; decisión de la propietaria), STR-27 por la meseta. De paso,
+  dos fallos corregidos: la carga repartida sobre un tramo al que llega una junta (`model/loads.py`,
+  de la parte C) y el camino regularizado con la referencia (`solver.py`, de la spec 011, con el OK
+  de la propietaria). Los RF, uno a uno:
+
+  | RF | Estado |
+  |---|---|
+  | RF-1 malla con juntas, extremos, cortes | Hecho (B, C): `mesh/joints.py`, `pslg`, `cuts`; lo que el mallador no garantiza, dicho por sus reglas |
+  | RF-2 elemento T3 y T6, plano | Hecho (A): Newton-Cotes, D2; axisimetría rechazada (D14) |
+  | RF-3 resultados por elemento y fase | Hecho (A, C, D): `joint_values`, el `.h5`, la tabla; lo excavado sin dato |
+  | RF-4 criterios | Elástico, Mohr-Coulomb (tracción, pico, residual) y Barton-Bandis; el hiperbólico, fuera (D1) |
+  | RF-5 dilatancia | ψ constante (D6); con límite o direccional, fuera (D1) |
+  | RF-6 junta en tracción | Abierta sin tracción, sin factor de rigidez (D4) |
+  | RF-7 la ley en un ensayo uniforme | Hecho: caso 032 y los tests de la ley (A) |
+  | RF-8 instalación y «desliza desde» | Hecho (A, C): sale si se excava un lado (D7) |
+  | RF-9 redes | Las deterministas de juntas paralelas (D10); las estadísticas, a otra spec |
+  | RF-10 bulón-junta | Aplazado (D1) |
+  | RF-11 SSR | Hecho (A, C): reduce por defecto (D11) y lo dice |
+  | RF-12 referencia y Rust | El elemento y las leyes, en Python para las dos variantes (D13); los casos, con las dos |

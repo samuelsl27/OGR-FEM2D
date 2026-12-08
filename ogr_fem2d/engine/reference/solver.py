@@ -1533,7 +1533,12 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 return update(start, start_states, base + eta * step, number,
                               iteration + 1)
             (result, trial_states, trial_modes), eta = trial(1.0), 1.0
-            if line_search is not None and searching:
+            # no search on a residual already within the tolerance: after an
+            # imposed share that leaves it at the rounding floor (a joint
+            # slipping under a uniform imposed slip, case 032), the ratios
+            # of the search are rounding and never fall below its own
+            # tolerance; the full step corrects the rounding
+            if line_search is not None and searching and relative > tolerance:
                 # s(eta) = dp . g(eta), g = -(target - f_int), on the free dofs
                 s0 = -float(step[free] @ r[free])
                 if s0 < 0.0:                 # downhill: search (Fig. 9.5)
@@ -1705,9 +1710,11 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     history.clear()
     increments.clear()
     cuts = 0
-    rows = np.array(g.materials, dtype=np.float64, copy=True)
-    rows[:, interface.VISCOSITY] = [viscosities[p.element] for p in points]
-    laws_now[0] = variant.prepare(replace(g, materials=rows))
+    # (not ``rows``: that is the pattern of the tangent, which the
+    # reference's factorisation reads below; spec 015, T19)
+    viscous = np.array(g.materials, dtype=np.float64, copy=True)
+    viscous[:, interface.VISCOSITY] = [viscosities[p.element] for p in points]
+    laws_now[0] = variant.prepare(replace(g, materials=viscous))
     # 1. load with the viscous term
     try:
         displacement, converged, plastic, converged_states, modes, repeats, number = march()
