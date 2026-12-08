@@ -67,8 +67,15 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: decisions of 2026-12-07 (tests/test_case_025_v0048.py and _026_); the three of the
 #: bolts (spec 014, T0b) since v0.0.52 (tests/test_cases_027_029_v0052.py).
 #: The four of the joints (spec 015, T0b) were written before measuring:
-#: their meshes are fixed in part E (T18, T19).
+#: their meshes are fixed in part E (T18, T19), all of them since v0.0.57
+#: (tests/test_cases_030_033_v0057.py). The four of spec 016 (T0b) were
+#: written before measuring: their meshes are fixed in part E (T17, T18).
 PENDING: dict[str, str] = {
+    "034-kirsch-contorno-infinito": "spec 016, T17: the infinite boundary",
+    "035-tunel-revestido-infinito-y-deslizamiento": "spec 016, T17: the infinite boundary "
+                                                    "and the structural interface",
+    "036-pilote-en-arena": "spec 016, T18: the pile",
+    "037-terraplen-geosintetico-ssr": "spec 016, T18: the geosynthetic (a comparison)",
 }
 
 

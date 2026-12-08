@@ -1,0 +1,202 @@
+{
+  "id": "035-tunel-revestido-infinito-y-deslizamiento",
+  "ficha": "VER-STR-07",
+  "fuente": "Schwartz y Einstein (1980), Improved Design of Tunnel Supports, vol. 1, §2.4, ecs. (2.3a)-(2.3f), págs. 23-24 (deslizamiento total) y (2.4a)-(2.4h) (sin deslizamiento) (spec/features/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/einstein_schwartz_deslizamiento.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.0225,
+  "tolerancias": {
+    "N": {
+      "tipo": "relativa_en_cada_nudo",
+      "valor": 0.0225,
+      "por_que": "La del caso 025 (1 %) más la parte del campo que el elemento infinito no lleva en r = b = 5a, el término (a/r)^3: 1.250 % de u_r en el contorno (nu = 0.2, el mismo kappa del 034): 2.25 %"
+    },
+    "M": {
+      "tipo": "informativo",
+      "valor": null,
+      "por_que": "Como en el caso 025 (decisión de la propietaria del 2026-12-07): M converge a -12.6 % de la fuente con la malla"
+    }
+  },
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 016, T0b): ver 'tolerancias'",
+  "modelo": {
+    "geometria": {
+      "a": 2.5,
+      "b": 12.5,
+      "unidad": "m",
+      "dominio": "cuarto de corona, rodillos en los ejes, contorno exterior infinito (polo en el centro)"
+    },
+    "terreno": {
+      "ley": "elastica",
+      "E": 6000.0,
+      "nu": 0.2,
+      "unidad": "MPa"
+    },
+    "revestimiento": {
+      "formulacion": "euler_bernoulli",
+      "E": 20000.0,
+      "nu": 0.2,
+      "espesor": 0.5,
+      "unidad": "MPa y m",
+      "extremos": "giro impedido en theta = 0 y 90 (simetria)"
+    },
+    "tension_inicial": {
+      "sigma_xx": 30.0,
+      "sigma_yy": 15.0,
+      "unidad": "MPa",
+      "convenio": "compresion positiva (K = 2)"
+    },
+    "fases": "1: el terreno con su tensión; 2: el hueco excavado y el revestimiento instalado",
+    "malla": null
+  },
+  "variantes": [
+    {
+      "nombre": "sin_deslizamiento",
+      "contacto": "el revestimiento comparte los nudos del terreno (013)",
+      "esperado": "(2.4a)",
+      "malla": null
+    },
+    {
+      "nombre": "deslizamiento_total",
+      "contacto": "interfaz estructural con una junta del lado del terreno, elástica, kn = 1e8 MPa/m y ks = 0",
+      "esperado": "(2.3a)",
+      "malla": null
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "N",
+      "unidad": "MN/m",
+      "convenio": "compresion positiva (T de la fuente)",
+      "valores": {
+        "sin_deslizamiento": [
+          {
+            "theta": 0,
+            "valor": 14.611318028708489
+          },
+          {
+            "theta": 15,
+            "valor": 16.085478166247405
+          },
+          {
+            "theta": 30,
+            "valor": 20.112958560496455
+          },
+          {
+            "theta": 45,
+            "valor": 25.61459909228442
+          },
+          {
+            "theta": 60,
+            "valor": 31.116239624072378
+          },
+          {
+            "theta": 75,
+            "valor": 35.14372001832143
+          },
+          {
+            "theta": 90,
+            "valor": 36.61788015586035
+          }
+        ],
+        "deslizamiento_total": [
+          {
+            "theta": 0,
+            "valor": 25.28140038469153
+          },
+          {
+            "theta": 15,
+            "valor": 25.32604054700083
+          },
+          {
+            "theta": 30,
+            "valor": 25.447999738487972
+          },
+          {
+            "theta": 45,
+            "valor": 25.61459909228442
+          },
+          {
+            "theta": 60,
+            "valor": 25.78119844608086
+          },
+          {
+            "theta": 75,
+            "valor": 25.903157637568004
+          },
+          {
+            "theta": 90,
+            "valor": 25.947797799877307
+          }
+        ]
+      }
+    },
+    {
+      "magnitud": "M",
+      "informativo": true,
+      "unidad": "MN m/m",
+      "convenio": "el de la fuente",
+      "valores": {
+        "sin_deslizamiento": [
+          {
+            "theta": 0,
+            "valor": -0.7030850519856718
+          },
+          {
+            "theta": 15,
+            "valor": -0.6088895160406945
+          },
+          {
+            "theta": 30,
+            "valor": -0.351542525992836
+          },
+          {
+            "theta": 45,
+            "valor": -4.3051542922130173e-17
+          },
+          {
+            "theta": 60,
+            "valor": 0.35154252599283575
+          },
+          {
+            "theta": 75,
+            "valor": 0.6088895160406945
+          },
+          {
+            "theta": 90,
+            "valor": 0.7030850519856718
+          }
+        ],
+        "deslizamiento_total": [
+          {
+            "theta": 0,
+            "valor": -0.8329967689822259
+          },
+          {
+            "theta": 15,
+            "valor": -0.7213963632089649
+          },
+          {
+            "theta": 30,
+            "valor": -0.41649838449111304
+          },
+          {
+            "theta": 45,
+            "valor": -5.100634134170851e-17
+          },
+          {
+            "theta": 60,
+            "valor": 0.41649838449111276
+          },
+          {
+            "theta": 75,
+            "valor": 0.7213963632089649
+          },
+          {
+            "theta": 90,
+            "valor": 0.8329967689822259
+          }
+        ]
+      }
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 016, T0b). La ficha da el radio exterior ≈ 12.5 m (fig. 7.5) y la reproducción P03 17.5 m: aquí 5a = 12.5 m. Con kn = 1e8 MPa/m la flexibilidad normal de la junta, E/(kn a) = 2.4e-5, no cuenta."
+}

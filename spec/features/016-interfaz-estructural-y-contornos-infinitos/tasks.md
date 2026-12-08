@@ -14,9 +14,9 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Antes de programar
 
-- [ ] T0. **Spec, plan y tareas**, con D1–D18, en un commit propio, con `plan_de_desarrollo.md` al
+- [x] T0. **Spec, plan y tareas**, con D1–D18, en un commit propio, con `plan_de_desarrollo.md` al
   día en la fila y la sección de la 016.
-- [ ] T0b. **Los casos 034 a 037 escritos antes de medir** (D16): `caso.md` y `esperado.json` con la
+- [x] T0b. **Los casos 034 a 037 escritos antes de medir** (D16): `caso.md` y `esperado.json` con la
   fuente, los valores (`comprobaciones/kirsch_lame.py`, `einstein_schwartz_deslizamiento.py`,
   `fuste_coulomb.py`), las tolerancias y su porqué; las mallas por fijar.
 

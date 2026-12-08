@@ -1,0 +1,143 @@
+{
+  "id": "034-kirsch-contorno-infinito",
+  "ficha": "VER-STR-01",
+  "fuente": "Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §8.4-8.5, ecs. (8.90)-(8.92) y (8.113)-(8.125) (spec/features/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/kirsch_lame.py); el elemento infinito, Zienkiewicz y Taylor (2000), vol. 1, §9.13",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.005,
+  "tolerancias": {
+    "hidrostatico": {
+      "valor": 0.005,
+      "por_que": "Todo el campo inducido es a^2 p / (2 G r): el elemento infinito lo lleva exacto a lo largo de cada radial; queda la malla, con la tolerancia del caso 005 (spec 003, D12)"
+    },
+    "k_0_5": {
+      "valor": 0.04,
+      "por_que": "La del 005 (0.5 %) más la parte del campo que el elemento no lleva en r = b = 3a, el término (a/r)^3: 3.472 % de u_r (y 9.259 % de u_theta) en el contorno, tomada sin atenuar hasta el hueco como cota: 0.5 + 3.5 = 4 %"
+    }
+  },
+  "por_que_la_tolerancia": "Escritas antes de medir (spec 016, T0b): ver 'tolerancias'. Sobre sigma_theta(a) y u_r(a), relativas al mayor valor absoluto de cada magnitud en la pared",
+  "modelo": {
+    "geometria": {
+      "a": 1.0,
+      "semilado_exterior": 3.0,
+      "contorno_exterior": "cuadrado",
+      "unidad": "m"
+    },
+    "contorno": {
+      "exterior": "infinito en sus cuatro lados",
+      "polo": [
+        0.0,
+        0.0
+      ]
+    },
+    "material": {
+      "ley": "elastica",
+      "E": 10000.0,
+      "nu": 0.2,
+      "unidad": "MPa"
+    },
+    "tension_inicial": {
+      "p0": 30.0,
+      "unidad": "MPa",
+      "convenio": "compresion positiva"
+    },
+    "fase": {
+      "escalones": 1,
+      "excavacion": "la región del hueco desactivada"
+    },
+    "malla": null
+  },
+  "variantes": [
+    {
+      "nombre": "hidrostatico",
+      "sigma_1": 30.0,
+      "sigma_2": 30.0,
+      "malla": null
+    },
+    {
+      "nombre": "k_0_5",
+      "sigma_1": 30.0,
+      "sigma_2": 15.0,
+      "sigma_1_a_lo_largo_de": "x",
+      "malla": null
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "sigma_theta y u_r en la pared",
+      "unidad": "MPa y m",
+      "convenio": "compresion positiva; u_r hacia el centro positivo",
+      "valores": {
+        "hidrostatico": [
+          {
+            "theta": 0,
+            "sigma_theta": 60.0,
+            "u_r": 0.0036,
+            "u_theta": -4.84960132462352e-19
+          },
+          {
+            "theta": 30,
+            "sigma_theta": 60.0,
+            "u_r": 0.003599999999999999,
+            "u_theta": -4.336808689942018e-19
+          },
+          {
+            "theta": 45,
+            "sigma_theta": 60.0,
+            "u_r": 0.0035999999999999995,
+            "u_theta": 0.0
+          },
+          {
+            "theta": 60,
+            "sigma_theta": 60.0,
+            "u_r": 0.0035999999999999986,
+            "u_theta": 1.3010426069826053e-18
+          },
+          {
+            "theta": 90,
+            "sigma_theta": 60.0,
+            "u_r": 0.0036,
+            "u_theta": 4.84960132462352e-19
+          }
+        ],
+        "k_0_5": [
+          {
+            "theta": 0,
+            "sigma_theta": 15.0,
+            "u_r": 0.00468,
+            "u_theta": -2.42480066231176e-19
+          },
+          {
+            "theta": 30,
+            "sigma_theta": 29.999999999999996,
+            "u_r": 0.00369,
+            "u_theta": -0.0017147302994931887
+          },
+          {
+            "theta": 45,
+            "sigma_theta": 45.0,
+            "u_r": 0.0027,
+            "u_theta": -0.00198
+          },
+          {
+            "theta": 60,
+            "sigma_theta": 59.99999999999999,
+            "u_r": 0.0017099999999999995,
+            "u_theta": -0.001714730299493188
+          },
+          {
+            "theta": 90,
+            "sigma_theta": 75.0,
+            "u_r": 0.0007199999999999997,
+            "u_theta": 0.0
+          }
+        ]
+      }
+    }
+  ],
+  "contraste": {
+    "que": "el mismo modelo con el contorno exterior fijo a 3a",
+    "informativo": true,
+    "por_que": "muestra lo que el contorno infinito corrige; no tiene tolerancia"
+  },
+  "notas": "Escrito antes de medir (spec 016, T0b). La parte que el elemento no lleva, con b = 5a: 1.250 % de u_r."
+}

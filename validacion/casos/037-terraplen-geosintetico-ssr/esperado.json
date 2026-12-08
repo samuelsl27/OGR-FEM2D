@@ -1,0 +1,47 @@
+{
+  "id": "037-terraplen-geosintetico-ssr",
+  "ficha": "VER-SLP-24",
+  "fuente": "Comparación con OGR Slip2D (Spencer, búsqueda) en el mismo modelo; el problema, el caso 1 de Borges y Cardoso (2002), 'case 3', sin conseguir",
+  "tipo_referencia": "comparacion",
+  "tolerancia_relativa": null,
+  "por_que_la_tolerancia": "Una comparación (spec 016, D15): la ficha no da la rigidez del refuerzo ni los módulos, que cambian el factor del SSR (P22); se anota la diferencia y su porqué, sin tolerancia",
+  "modelo": {
+    "geometria": "la de la ficha, caso 1 (H = 7 m)",
+    "materiales": "los de la ficha; E y nu, sin documentar: E = 10000 kPa y nu = 0.3 en todos, declarados",
+    "geosintetico": {
+      "y": 0.9,
+      "desde_x": -50.0,
+      "hasta_x": -1.107,
+      "T": 200.0,
+      "J": 20000.0,
+      "unidad": "kN/m",
+      "por_que_J": "100 T, la regla de la referencia al importar un geosintético de equilibrio límite (M16), declarada"
+    },
+    "interfaz": {
+      "lados": "los dos",
+      "phi": 30.96,
+      "c": 0.0,
+      "kn": 100000.0,
+      "ks": 10000.0,
+      "unidad": "grados, kPa, kPa/m",
+      "por_que": "kn y ks, los de la referencia al importar (M16), declarados"
+    },
+    "contorno": "lados con rodillos, base fija",
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "factor de seguridad",
+      "SSR": "por medir",
+      "OGR_Slip2D_Spencer": "por medir con su archivo",
+      "contexto": {
+        "SSR_referencia": 1.15,
+        "Slide2_circulo_A": 1.23,
+        "Borges_circulo_A": 1.25,
+        "Slide2_circulo_B": 1.22,
+        "Borges_circulo_B": 1.19
+      }
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 016, T0b). SLP-88 es el mismo problema y da otros factores de la referencia (1.24/1.21/0.98): contradicción anotada en la spec."
+}

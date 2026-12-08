@@ -1,0 +1,83 @@
+{
+  "id": "036-pilote-en-arena",
+  "ficha": "VER-STR-31",
+  "fuente": "Coulomb en el fuste con la tensión del terreno en reposo, sigma_n = K gamma z: Q_s = pi D tan(phi_s) K gamma L^2 / 2 (la integral de la ley de Coulomb; la ficha cita a Cernica 1995, sin conseguir); la punta, la resistencia dada Q_b = 0.222 MN (spec/features/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/fuste_coulomb.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.03,
+  "tolerancias": {
+    "solo_fuste": {
+      "valor": 0.03,
+      "por_que": "sigma_n de la junta del fuste entra exacta (el campo de peso es lineal y la junta entra en equilibrio, 015 D5; Newton-Cotes integra la recta exacta); lo único que la separa de la fórmula es el cambio de sigma_n mientras el pilote se hunde, sin estimar: 3 %, la diferencia de la referencia (+3.3 %) redondeada a la baja"
+    },
+    "fuste_y_punta": {
+      "valor": 0.02,
+      "por_que": "La punta es un número exacto (el tope del enlace); el 3 % del fuste sobre 0.271 de 0.493 MN es 1.65 %: 2 %"
+    }
+  },
+  "por_que_la_tolerancia": "Escritas antes de medir (spec 016, T0b): ver 'tolerancias'. La carga última se acota por carga: la fase con (1 - tol) Q converge y la de (1 + tol) Q no",
+  "modelo": {
+    "suelo": {
+      "ley": "elastica",
+      "E": 2812.5,
+      "nu": 0.40625,
+      "gamma": 0.02,
+      "K0": 1.0,
+      "unidad": "MPa y MN/m3",
+      "por_que_elastico": "la solución no supone la rotura del suelo: el suelo elástico aísla la del fuste (la ficha lo da Mohr-Coulomb con phi = 10, c = 0)"
+    },
+    "pilote": {
+      "L": 7.0,
+      "D": 1.0,
+      "S": 15.0,
+      "E": 80000.0,
+      "nu": 0.3,
+      "seccion": "circular maciza, por pilote",
+      "cabeza": "en la superficie"
+    },
+    "fuste": {
+      "kn": 28125.0,
+      "ks": 2812.5,
+      "phi": 10.0,
+      "c": 0.0,
+      "unidad": "MPa/m y grados"
+    },
+    "punta": {
+      "Qb": 0.222,
+      "kb": 28125.0,
+      "Ab": 0.7853981633974483,
+      "unidad": "MN, MPa/m, m2"
+    },
+    "contorno": "lados con rodillos, base fija; el bloque, por fijar con la malla",
+    "fases": "1: el terreno con su peso; las siguientes, la carga en cabeza en totales por pilote",
+    "malla": null
+  },
+  "variantes": [
+    {
+      "nombre": "solo_fuste",
+      "punta": false,
+      "Q_ultima": 0.2714342981394575,
+      "malla": null
+    },
+    {
+      "nombre": "fuste_y_punta",
+      "punta": true,
+      "Q_ultima": 0.4934342981394575,
+      "malla": null
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "carga última en cabeza, por pilote",
+      "unidad": "MN",
+      "valores": {
+        "solo_fuste": 0.2714342981394575,
+        "fuste_y_punta": 0.4934342981394575
+      },
+      "por_metro": {
+        "solo_fuste": 0.018095619875963833,
+        "fuste_y_punta": 0.03289561987596383
+      }
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 016, T0b). La ficha da la rigidez de la base como 28125 'MPa' (unidad tal como figura): aquí MPa/m por el área de la punta; no cuenta en la carga última. La referencia dio 280 y 498 kN."
+}
