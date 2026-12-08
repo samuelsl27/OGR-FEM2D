@@ -71,7 +71,7 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: (tests/test_cases_030_033_v0057.py). The four of spec 016 (T0b) were
 #: written before measuring: their meshes are fixed in part E (T17, T18).
 PENDING: dict[str, str] = {
-    "037-terraplen-geosintetico-ssr": "spec 016, T18: a finding (the face of the fill is steeper than phi), awaiting the owner",
+    "037-terraplen-geosintetico-ssr": "spec 016: compared on circles A and B (the owner, 2026-12-08); its strength reduction, a finding, not measured",
 }
 
 

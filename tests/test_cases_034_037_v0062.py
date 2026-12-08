@@ -18,6 +18,12 @@ structural interface and the pile, with the meshes of their studies
   tip given): the head load brackets its ultimate by load, the stage at
   (1 - tol) Q converges and the one at (1 + tol) Q does not, shaft only (3 %)
   and shaft and tip (2 %);
+* **037, SLP-24, a comparison on circles A and B** (the owner's decision of
+  2026-12-08): the OGR Slip2D project stored with the case is the model of
+  tests/_cases_016.embankment (the same boundary, lines, materials and
+  geosynthetic), circles A and B of the source cut the geosynthetic, and the
+  face of the upper fill is steeper than its phi' (tan phi'/tan beta < 1:
+  the finding that leaves the strength reduction unmeasured);
 * **the identity of STR-21** (D16): the bolted tunnel of case 029 with its
   boundary at 6 m and infinite gives the force at the heads of the bolts and
   u_r(a) of the boundary at 50 m fixed within 1 % (measured: 0.1-0.3 %), both
@@ -161,3 +167,46 @@ class TestStr21:
             assert abs(t6 / t50 - 1.0) < 0.01 and abs(u6 / u50 - 1.0) < 0.01, (kind, t6, t50, u6, u50)
             _t, u6f = _bolted(*c16.bolted(kind, infinite=False))
             assert u6f / u50 - 1.0 < -0.08, (kind, u6f, u50)
+
+
+class TestCase037:
+    def _slip2d(self):
+        path = CASES / "037-terraplen-geosintetico-ssr" / "slip2d_caso1.ogr"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def test_the_slip2d_project_is_the_model_of_the_case(self):
+        d = self._slip2d()
+        ext = [b for b in d["boundaries"] if b["type"] == "EXTERNAL"]
+        lines = [b["polyline"]["vertices"] for b in d["boundaries"] if b["type"] == "MATERIAL"]
+        assert len(ext) == 1
+        # FEM2D's boundary also has the points where the material lines meet it
+        corners = [tuple(v) for v in ext[0]["polyline"]["vertices"]]
+        assert set(corners) <= {tuple(map(float, v)) for v in c16.EXT_037}
+        assert sorted(tuple(map(tuple, l)) for l in lines) == sorted(
+            tuple(tuple(map(float, v)) for v in l) for l in c16.LINES_037)
+        names = {m["id"]: m for m in d["materials"]}
+        at = {(r["x"], r["y"]): names[r["material_id"]] for r in d["region_assignments"]}
+        for _id, c, phi, gamma, point in c16.MATS_037:
+            m = at[tuple(map(float, point))]
+            assert m["strength"]["model_id"] == "mohr_coulomb"
+            assert (m["strength"]["params"]["cohesion"], m["strength"]["params"]["friction_angle"],
+                    m["unit_weight"]) == (c, phi, gamma), m["name"]
+        (sup,), (kind,) = d["supports"], d["support_types"]
+        assert sorted([sup["head"], sup["tail"]]) == [[-50.0, 0.9], [-1.107, 0.9]]
+        assert sup["orientation"] == "parallel_to_support" and kind["type_id"] == "geosynthetic"
+        assert (kind["tensile_capacity"], kind["friction_angle_interface"]) == (200.0, 30.96)
+        m = c16.embankment(2.0)
+        assert (m.liner_properties[0].tensile_strength, m.joint_properties[0].phi) == (200.0, 30.96)
+
+    def test_circles_a_and_b_cut_the_geosynthetic_and_the_face_cannot_stand(self):
+        case = _case("037-terraplen-geosintetico-ssr")
+        for name in ("A", "B"):
+            xc, yc, r = case["circulos"][name]
+            x = xc - math.sqrt(r * r - (yc - 0.9) ** 2)      # where the circle crosses y = 0.9
+            assert -50.0 < x < -1.107, (name, x)
+        (x1, y1), (x2, y2) = (-8.61, 7.0), (-1.23, 1.0)
+        assert ((x1, y1) in c16.EXT_037 and (x2, y2) in c16.EXT_037)
+        beta = math.atan2(y1 - y2, x2 - x1)
+        upper = next(m for m in c16.MATS_037 if m[0] == "upper")
+        assert upper[1] == 0.0
+        assert math.tan(math.radians(upper[2])) / math.tan(beta) < 0.87

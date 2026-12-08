@@ -1,13 +1,15 @@
 # Spec 016 — Interfaz estructural, elementos infinitos y resultados de soporte
 
-> **Hecha el 2026-12-08 (v0.0.58 a v0.0.62), salvo el caso 037, pendiente de la decisión de la
-> propietaria, y pendiente de su OK a D2–D4, D6, D8–D11, D13, D14 y D16–D18 y de su cierre.** Los
-> casos 034 (STR-01 infinito: u_r a 0.05 %, σθ a 0.70 %), 035 (STR-07 infinito: N a 0.38 % adherido y
-> 0.18 % con deslizamiento total) y 036 (STR-31: la meseta a +0.5–1 % de Coulomb) en la suite. Lo
-> encontrado (CHANGELOG_v0.0.58 a v0.0.62): la entrada de la junta con una cara de revestimiento (D9
-> precisada), la junta curva, el nivel de «sin carga» con contorno infinito, la escala del fuste
-> solo en el corte (D7, decisión de la propietaria) y el caso 037: la cara del relleno, sin cohesión,
-> más empinada que φ (sin equilibrio en F = 1), y las juntas sin cohesión que empiezan sin tensión.
+> **Cerrada el 2026-12-08 por la propietaria**, que aprobó D2–D4, D6, D8–D11, D13, D14 y D16–D18.
+> Hecha el 2026-12-08 (v0.0.58 a v0.0.62). Los casos 034 (STR-01 infinito: u_r a 0.05 %, σθ a
+> 0.70 %), 035 (STR-07 infinito: N a 0.38 % adherido y 0.18 % con deslizamiento total) y 036 (STR-31:
+> la meseta a +0.5–1 % de Coulomb) y la identidad de STR-21 en la suite; el 037 (SLP-24), por su
+> decisión, **una comparación en los círculos A y B** (OGR Slip2D 1.231 y 1.222; Slide2 1.23 y 1.22),
+> con el SSR como hallazgo sin medir. Lo encontrado (CHANGELOG_v0.0.58 a v0.0.62): la entrada de la
+> junta con una cara de revestimiento (D9 precisada), la junta curva, el nivel de «sin carga» con
+> contorno infinito, la escala del fuste solo en el corte (D7, decisión de la propietaria) y, en el
+> 037, la cara del relleno más empinada que φ, el relleno sin cohesión en la superficie libre (sin
+> rigidez en el vértice) y las juntas del geosintético sin cohesión (tangente singular).
 
 > **Revisada el 2026-12-08.** Las cuatro decisiones de fondo las eligió la propietaria ese mismo día
 > entre las opciones propuestas: **los elementos infinitos entran**, mapeados con decaimiento 1/r y
@@ -262,12 +264,12 @@ lejano), STR-11 (comparación con otro programa), los demás GEOSINT (sin rigide
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1, D5, D7, D12 y D15
-      elegidas; el resto, pendiente de su OK)
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria (D1, D5, D7, D12 y D15
+      elegidas; el resto, aprobado al cerrar, 2026-12-08)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
 - [x] Los casos 034 a 036 dentro de la tolerancia fijada antes de medir, con la malla y el estudio
-      de convergencia (regla 9); el 037, medido y anotado como comparación (el 037: lo de OGR Slip2D
-      medido; el SSR, hallazgo pendiente de la propietaria)
+      de convergencia (regla 9); el 037, medido y anotado como comparación (el 037, por decisión de la
+      propietaria, en los círculos A y B; el SSR, hallazgo sin medir)
 - [x] Las identidades de D16, en verde y con dientes; referencia y Rust idénticas
 - [x] Textos traducidos y acciones en menús; changelog con lo encontrado; fichas con su
       «Seguimiento»

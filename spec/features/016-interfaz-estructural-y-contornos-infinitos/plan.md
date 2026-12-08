@@ -1,6 +1,6 @@
 # Plan de implementación — Spec 016, interfaz estructural, elementos infinitos y resultados de soporte
 
-> **Escrito el 2026-12-08** con D1–D18 de `spec.md` (D1, D5, D7, D12 y D15 elegidas por la
+> **Spec cerrada el 2026-12-08 por la propietaria.** **Escrito el 2026-12-08** con D1–D18 de `spec.md` (D1, D5, D7, D12 y D15 elegidas por la
 > propietaria). Cinco partes (D18), **todas en `main`**: nada de esto toca `rust/` (D17). Si una
 > tarea acaba necesitándolo, se para y se propone la rama corta `dev/…` (AGENTS.md).
 > - **A, v0.0.58**: el motor (el elemento infinito, el enlace axial, la junta con una cara de

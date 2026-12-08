@@ -113,12 +113,16 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   v0.0.62, la suite entera.
 
   *Hecho el 2026-12-08* (CHANGELOG_v0.0.62). 034, 035 y 036 en la suite con sus estudios de malla;
-  037: lo de OGR Slip2D medido (cara 0.875; círculos A y B, 1.231 y 1.222) y el SSR, un hallazgo
-  pendiente de la propietaria (la cara sin equilibrio en F = 1 y las juntas sin cohesión que entran
-  sin tensión). La escala del fuste, solo en el corte (decisión de la propietaria, caso 036).
+  037, por decisión de la propietaria, una comparación en los círculos A y B (OGR Slip2D, Spencer,
+  1.231 y 1.222; Slide2, 1.23 y 1.22; sin el geosintético, 1.176 y 1.167) y el SSR, un hallazgo sin
+  medir: la cara sin equilibrio en F = 1 (0.875); en elementos finitos, el relleno sin cohesión en la
+  superficie libre (sin rigidez en el vértice) y las juntas del geosintético sin cohesión (tangente
+  singular), para una spec posterior. La escala del fuste, solo en el corte (decisión de la propietaria, caso 036).
   La identidad de STR-21 (D16): el caso 029 con el contorno a 6 m e infinito, a 0.1–0.3 % del de 50 m
   fijo. Las fichas con su «Seguimiento» y S06, duda 13.
   Los RF, uno a uno: RF-1 (malla, `test_mesh_interfaces_v0059`), RF-2 (`test_interfaces_model_v0060`),
   RF-3 y RF-3 bis (`test_interfaces_model_v0060`, caso 036, `test_links_engine_v0058`), RF-4 y RF-5
   (`test_infinite_engine_v0058`, casos 034 y 035), RF-6 y RF-7 (`test_gui_interfaces_v0061`,
   `test_interfaces_model_v0060`), RF-8 (censos de la suite), RF-9 (Rust = referencia).
+
+*Cerrada el 2026-12-08 por la propietaria*, que aprobó D2–D4, D6, D8–D11, D13, D14 y D16–D18.

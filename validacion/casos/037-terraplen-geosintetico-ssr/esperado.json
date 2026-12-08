@@ -1,10 +1,10 @@
 {
   "id": "037-terraplen-geosintetico-ssr",
   "ficha": "VER-SLP-24",
-  "fuente": "Comparación con OGR Slip2D (Spencer, búsqueda) en el mismo modelo; el problema, el caso 1 de Borges y Cardoso (2002), 'case 3', sin conseguir",
+  "fuente": "Los círculos A y B del caso 1 de la ficha: Slide2 y Borges y Cardoso (2002, 'case 3', sin conseguir), publicados en el manual; OGR Slip2D con el mismo modelo",
   "tipo_referencia": "comparacion",
   "tolerancia_relativa": null,
-  "por_que_la_tolerancia": "Una comparación (spec 016, D15): la ficha no da la rigidez del refuerzo ni los módulos, que cambian el factor del SSR (P22); se anota la diferencia y su porqué, sin tolerancia",
+  "por_que_la_tolerancia": "Una comparación (spec 016, D15): la ficha no da la rigidez del refuerzo ni los módulos, que cambian el factor del SSR (P22); se anota la diferencia y su porqué, sin tolerancia. El SSR, sin medir (hallazgo)",
   "modelo": {
     "geometria": "la de la ficha, caso 1 (H = 7 m)",
     "materiales": "los de la ficha; E y nu, sin documentar: E = 10000 kPa y nu = 0.3 en todos, declarados",
@@ -31,24 +31,77 @@
   },
   "comparaciones": [
     {
-      "magnitud": "factor de seguridad",
-      "SSR": "sin medir: hallazgo",
-      "OGR_Slip2D_Spencer": {
-        "critico_busqueda": 0.875448,
-        "critico_superficie": "círculo de la cara del relleno superior, x de -8.67 a -1.18: no cruza el refuerzo",
-        "circulo_A": 1.231253,
-        "circulo_B": 1.222176,
-        "como": "OGR Slip2D 0.1.548 sin ventana (su API), Spencer y Bishop, búsqueda en rejilla automática; el geosintético de clase geosynthetic con 200 kN/m e interfaz de 30.96°, paralelo a sí mismo, pasivo; 2026-12-08"
+      "magnitud": "factor de seguridad en los círculos A y B, con el geosintético",
+      "OGR_Slip2D": {
+        "circulo_A": {
+          "spencer": 1.231253,
+          "bishop_simplificado": 1.232847,
+          "gle_morgenstern_price": 1.232434,
+          "janbu_corregido": 1.285641
+        },
+        "circulo_B": {
+          "spencer": 1.222176,
+          "bishop_simplificado": 1.223375,
+          "gle_morgenstern_price": 1.222848,
+          "janbu_corregido": 1.266598
+        },
+        "sin_geosintetico": {
+          "circulo_A": {
+            "spencer": 1.175994,
+            "bishop_simplificado": 1.18121
+          },
+          "circulo_B": {
+            "spencer": 1.167216,
+            "bishop_simplificado": 1.17075
+          }
+        },
+        "critico_busqueda": {
+          "spencer": 0.875448,
+          "superficie": "círculo de la cara del relleno superior, x de -8.67 a -1.18: no cruza el refuerzo"
+        },
+        "como": "OGR Slip2D 0.1.548 sin ventana (su API), slip2d_caso1.ogr de esta carpeta: el geosintético de clase geosynthetic con 200 kN/m e interfaz de 30.96°, paralelo a sí mismo, pasivo; 50 rebanadas; 2026-12-08"
       },
+      "fuente": {
+        "Slide2": {
+          "circulo_A": 1.23,
+          "circulo_B": 1.22
+        },
+        "Borges_y_Cardoso_2002": {
+          "circulo_A": 1.25,
+          "circulo_B": 1.19
+        }
+      },
+      "diferencia": {
+        "frente_a_Slide2": {
+          "circulo_A": 0.001,
+          "circulo_B": 0.002
+        },
+        "frente_a_Borges": {
+          "circulo_A": -0.015,
+          "circulo_B": 0.027
+        },
+        "por_que": "Spencer frente a Slide2, a redondeo de su segunda cifra (Bishop, igual); Borges y Cardoso usan otro método y no se consiguió su artículo. El geosintético sube el factor 0.055 en los dos: sin él, la diferencia con Slide2 sería del 4 al 5 %, así que la comparación mira también el refuerzo"
+      },
+      "SSR": "sin medir: hallazgo (abajo)",
       "contexto": {
-        "SSR_referencia": 1.15,
-        "Slide2_circulo_A": 1.23,
-        "Borges_circulo_A": 1.25,
-        "Slide2_circulo_B": 1.22,
-        "Borges_circulo_B": 1.19
+        "SSR_referencia": 1.15
       }
     }
   ],
-  "notas": "Escrito antes de medir (spec 016, T0b). SLP-88 es el mismo problema y da otros factores de la referencia (1.24/1.21/0.98): contradicción anotada en la spec.",
-  "hallazgo": "El relleno superior, sin cohesión, tiene la cara a 39° (1.23H:1V), más empinada que su phi' = 35°: su cara rompe con F ~ tan 35 / tan 39 = 0.86 (OGR Slip2D, 0.875 por Spencer en la cara, que el refuerzo no cruza), así que en F = 1 el modelo no tiene equilibrio; el peso propio solo, sin geosintético, no converge. Con el geosintético, sus juntas (c = 0) empiezan con tensión nula (el peso desde cero, spec 009 D13), donde no tienen rigidez, y la tangente es singular en todas las F. Los círculos A y B de la fuente, con el refuerzo, dan 1.231 y 1.222 en OGR Slip2D (Slide2: 1.23 y 1.22). Pendiente de la decisión de la propietaria (regla 6)."
+  "notas": "Escrito antes de medir (spec 016, T0b); los círculos A y B y el hallazgo, en la T18 y el cierre. SLP-88 es el mismo problema y da otros factores de la referencia (1.24/1.21/0.98): contradicción anotada en la spec.",
+  "hallazgo": "1) La cara del relleno superior (c' = 0, phi' = 35°) está a 39° (1.23H:1V): tan 35/tan 39 = 0.86, y OGR Slip2D da 0.875 en esa cara, que el refuerzo no cruza. El 1.15 del SSR de la referencia es un mecanismo profundo; la ficha no dice cómo se evita la cara. 2) En elementos finitos, la fase del peso con F = 1 no converge, pero no por la cara (corregido el 2026-12-08, malla uniforme de 2 m): con c' = 0 en los rellenos tampoco converge con phi' = 45° en los dos (la cara estable), y con c' = 1 kPa converge con los phi' de la ficha (la malla de 2 m no forma el mecanismo superficial de la cara). La causa es el relleno sin cohesión en la superficie libre: con tensión nula, en el vértice del cono de Mohr-Coulomb, sin rigidez. 3) Con el geosintético (y c' = 1 kPa en los rellenos), la tangente es singular en el paso 5 con sus juntas de c = 0 y sin tracción; con las juntas elásticas, o con c = 10 kPa y tracción 10 kPa, converge. Ni 2 ni 3 se corrigen aquí (regla 6): son del motor y de la entrada de las juntas, y quedan para una spec posterior.",
+  "circulos": {
+    "A": [
+      -4.8,
+      8.0,
+      21.83
+    ],
+    "B": [
+      -3.8,
+      15.0,
+      31.47
+    ],
+    "como": "centro x, centro y y radio, de la ficha (caso 1)"
+  },
+  "decision": "La propietaria (2026-12-08): el caso compara los círculos A y B y se cierra; el SSR queda como hallazgo, sin medir."
 }
