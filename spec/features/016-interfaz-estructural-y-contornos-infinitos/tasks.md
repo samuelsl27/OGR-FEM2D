@@ -92,14 +92,17 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte D — v0.0.61: la ventana
 
-- [ ] T14. **Las propiedades**: la formulación geosintética en el diálogo de revestimientos; el
+- [x] T14. **Las propiedades**: la formulación geosintética en el diálogo de revestimientos; el
   diálogo de pilotes.
-- [ ] T15. **Dibujar y editar** interfaces (con sus lados, que se ven) y pilotes; **la condición
+- [x] T15. **Dibujar y editar** interfaces (con sus lados, que se ven) y pilotes; **la condición
   infinita** y el polo (herramienta y diálogo).
-- [ ] T16. **Los resultados de soporte**: exportar; juntas frente a x e y; magnitud frente a
+- [x] T16. **Los resultados de soporte**: exportar; juntas frente a x e y; magnitud frente a
   magnitud; varios soportes; la evolución por fases; los diagramas sobre el modelo. Cierre de la
   parte D: censos, la lista por componente, el changelog, la versión 0.0.61, la suite entera.
 
+  *Hecho el 2026-12-08* (CHANGELOG_v0.0.61): los diálogos del modelo, la interpretación (tablas con
+  motivo, gráficos, evolución, exportación, diagrama), los textos traducidos y las acciones en
+  menús.
 
 ## Parte E — v0.0.62: los casos y el cierre
 

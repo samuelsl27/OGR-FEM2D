@@ -399,7 +399,9 @@ class ToolController:
             # a joint (spec 015): its property and stage are the window's
             got = self.w.joint_drawn(args)
             if got is not None:
-                self.say(tr("Joint added, cut with the boundaries it crosses."))
+                self.say(tr("Structural interface added.") if "interface" in got
+                         else tr("Pile added.") if "pile" in got
+                         else tr("Joint added, cut with the boundaries it crosses."))
             self.w.refresh_tools()
             return
         got = self.w.do("boundary_add", **args)

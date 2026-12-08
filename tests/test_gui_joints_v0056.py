@@ -80,8 +80,11 @@ def _with_property(w, **values):
 
 class TestTheMenus:
     def test_the_actions_are_in_their_menus(self):
-        assert menus.MENUS["Properties"][-2:] == ("joint_properties", "joints")
-        assert menus.MENUS["Boundaries"][-3:] == ("add_joint", "joint_networks", "delete_joint")
+        props, bounds = menus.MENUS["Properties"], menus.MENUS["Boundaries"]
+        k = props.index("joint_properties")
+        assert props[k:k + 2] == ("joint_properties", "joints")
+        k = bounds.index("add_joint")
+        assert bounds[k:k + 3] == ("add_joint", "joint_networks", "delete_joint")
         w = _window()
         try:
             for key in KEYS:

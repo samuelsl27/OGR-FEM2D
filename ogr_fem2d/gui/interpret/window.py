@@ -121,6 +121,8 @@ QUERY_PEN = "#111111"
 YIELD_PEN, RESIDUAL_PEN = "#b00020", "#4a0010"
 #: the marks of the joints (spec 015, D8): slipping, open
 JOINT_SLIP_PEN, JOINT_OPEN_PEN = "#c05800", "#0060a0"
+#: the diagram of the supports on the model (spec 016, D12)
+SUPPORT_PEN = "#6a1b9a"
 #: the displacement vectors (spec 009, T18), and the size of the largest, of the model's
 VECTOR_PEN = "#1a1a1a"
 VECTOR_SHARE = 0.05
@@ -154,6 +156,8 @@ class ResultsView(ModelView):
         self.mark_size = 0.0
         #: the pairs of the joints that slip or are open, ((x, y), state) (spec 015, D8)
         self.joint_marks: list = []
+        #: the diagram of the supports: polylines of model points (spec 016, D12)
+        self.support_lines: list = []
         #: the displacement vectors shown: ((x, y), (dx, dy)) already scaled (spec 009, T18)
         self.vectors: list = []
         self.vector_item: Optional[QGraphicsPathItem] = None
@@ -169,6 +173,7 @@ class ResultsView(ModelView):
             return
         self._draw_yielded()
         self._draw_joint_marks()
+        self._draw_support_lines()
         self._draw_vectors()
         pen = QPen(QColor(QUERY_PEN), 2.0)
         pen.setCosmetic(True)
@@ -234,6 +239,22 @@ class ResultsView(ModelView):
             item.setZValue(2.5)
             self.scene().addItem(item)
             self.yielded_items.append(item)
+
+    def _draw_support_lines(self) -> None:
+        """The diagram of the supports (spec 016, D12)."""
+        if not self.support_lines:
+            return
+        path = QPainterPath()
+        for line in self.support_lines:
+            path.moveTo(QPointF(*line[0]))
+            for p in line[1:]:
+                path.lineTo(QPointF(*p))
+        pen = QPen(QColor(SUPPORT_PEN), 1.5)
+        pen.setCosmetic(True)
+        item = QGraphicsPathItem(path)
+        item.setPen(pen)
+        item.setZValue(2.7)
+        self.scene().addItem(item)
 
     def _draw_joint_marks(self) -> None:
         """A square at the pairs of the joints that slip, a circle at those
@@ -400,6 +421,15 @@ class InterpretWindow(QMainWindow):
         self._mk("joint_values", "Joint Values...", self.act_joint_values)
         self._mk("show_joint_states", "Joints Slipping or Open",
                  self.act_show_joint_states).setCheckable(True)
+        # spec 016 (D12): the tables, the charts and the diagram of the supports
+        self._mk("liner_table", "Liner Table and Charts...",
+                 lambda: self.act_supports("liners"))
+        self._mk("bolt_table", "Bolt Table and Charts...", lambda: self.act_supports("bolts"))
+        self._mk("joint_table", "Joint Table and Charts...", lambda: self.act_supports("joints"))
+        self._mk("link_table", "Geosynthetics and Pile Tips...",
+                 lambda: self.act_supports("links"))
+        self._mk("support_diagram", "Support Diagram",
+                 self.act_support_diagram).setCheckable(True)
         self._mk("query_line", "Line...", lambda: self.pick("line"))
         self._mk("query_polyline", "Polyline...", lambda: self.pick("polyline"))
         self._mk("query_boundary", "On a Boundary...", self.act_query_boundary)
@@ -415,10 +445,11 @@ class InterpretWindow(QMainWindow):
                               "refresh", "report", "-", "ssr_curve", "-", "close")),
                  ("Query", ("query_line", "query_polyline", "query_boundary", "query_nodes",
                             "-", "query_history", "-", "query_clear")),
-                 ("Liners", ("liner_forces",)),
-                 ("Bolts", ("bolt_forces",)),
-                 ("Joints", ("joint_values", "show_joint_states")),
-                 ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors")),
+                 ("Liners", ("liner_forces", "liner_table", "-", "link_table")),
+                 ("Bolts", ("bolt_forces", "bolt_table")),
+                 ("Joints", ("joint_values", "joint_table", "show_joint_states")),
+                 ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors",
+                           "support_diagram")),
                  ("Window", ("window_model",)))
         for title, keys in menus:
             m = self.menuBar().addMenu(tr(title))
@@ -635,6 +666,55 @@ class InterpretWindow(QMainWindow):
         dlg = self.joint_values_dialog()
         if dlg is not None:
             dlg.exec()
+
+    def _call_said(self, op: str, **kwargs):
+        """(the answer, None) or (None, the refusal said)."""
+        try:
+            return self.session.call(op, **kwargs), None
+        except OgrApiError as err:
+            return None, fem_i18n.say(getattr(err, "message", str(err)))
+
+    def supports_dialog(self, kind: str):
+        """The table and charts of a kind of support in the stage shown
+        (spec 016, D12), or None without them; the refusal is said."""
+        got, why = self._call_said("support_table", kind=kind, stage=self.stage_id,
+                                   allow_invalid=True)
+        if why:
+            self.statusBar().showMessage(why, 8000)
+            return None
+        if not got["rows"]:
+            self.statusBar().showMessage(tr("There is none in this stage."), 8000)
+            return None
+        from .supports import SupportsDialog
+        return SupportsDialog(got, self.session.model,
+                              lambda op, **kw: self._call_said(op, allow_invalid=True, **kw),
+                              self)
+
+    def act_supports(self, kind: str) -> None:
+        dlg = self.supports_dialog(kind)
+        if dlg is not None:
+            dlg.exec()
+
+    def act_support_diagram(self, on: bool) -> Optional[str]:
+        """The diagram of N of the liners, sigma_n of the joints and N of the
+        links in the stage shown, on the model (or take it away)."""
+        from .supports import DIAGRAM_KINDS, diagram_paths
+        self.view.support_lines = []
+        said = None
+        if on and self.stage_id is not None:
+            tables, quantity = {}, {}
+            for kind, first, last in DIAGRAM_KINDS:
+                got, why = self._call_said("support_table", kind=kind, stage=self.stage_id,
+                                           allow_invalid=True)
+                if why:
+                    said = why
+                    continue
+                tables[kind], quantity[kind] = got["rows"], (first, last)
+            nodes = np.asarray(self.session.model.mesh.nodes) if self.session.model.mesh else None
+            span = float(np.ptp(nodes, axis=0).max()) if nodes is not None and len(nodes) else 1.0
+            self.view.support_lines = diagram_paths(tables, quantity, span)
+        self.view.show_field(self.view.drawn, self.view.opacity)
+        return said
 
     def act_show_joint_states(self, on: bool) -> Optional[str]:
         """Mark the pairs of the joints that slip or are open in the stage

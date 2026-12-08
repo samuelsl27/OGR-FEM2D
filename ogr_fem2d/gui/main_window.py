@@ -234,6 +234,12 @@ class MainWindow(QMainWindow):
         self._mk("add_joint", "Add Joint", self.act_add_joint, None, "Ctrl+J")
         self._mk("joints", "Joints...", self.act_joints, None)
         self._mk("joint_networks", "Joint Networks...", self.act_joint_networks, None)
+        # the structural interfaces, the piles and the infinite boundary (spec 016)
+        self._mk("structural_interfaces", "Structural Interfaces...", self.act_interfaces, None)
+        self._mk("add_interface", "Add Structural Interface", self.act_add_interface, None)
+        self._mk("piles", "Piles...", self.act_piles, None)
+        self._mk("add_pile", "Add Pile", self.act_add_pile, None)
+        self._mk("infinite_boundary", "Infinite Boundary...", self.act_infinite, None)
         self._mk("delete_joint", "Delete Joint", lambda: self.tools.start(tc.DELETE_BOUNDARY),
                  None)
         self._mk("define_materials", "Define Materials...", self.act_materials,
@@ -504,7 +510,7 @@ class MainWindow(QMainWindow):
         drawing = self.tools.mode == tc.DRAW
         for key in ("add_excavation", "add_external", "add_material", "add_stage", "add_circle",
                     "move_vertex", "insert_vertex", "delete_vertex", "delete_boundary",
-                    "add_joint", "delete_joint"):
+                    "add_joint", "delete_joint", "add_interface", "add_pile"):
             disabled_reasons.gate(self._actions[key], has, tr("There is no model: File > New."))
         for key in ("draw_arc", "coords_table", "finish_boundary"):
             disabled_reasons.gate(self._actions[key], drawing,
@@ -1241,8 +1247,81 @@ class MainWindow(QMainWindow):
             self._joint_to_draw = prop
             self.tools.start(tc.DRAW, md.JOINT)
 
+    # ------------------------------------------- interfaces, piles, infinite
+    def interfaces_dialog(self):
+        """The structural interfaces of the model (spec 016, D4)."""
+        from .dialogs.interfaces import InterfacesDialog
+        return InterfacesDialog(self.session.model, self.said, self)
+
+    def act_interfaces(self) -> None:
+        if self.session.model is not None:
+            self.interfaces_dialog().exec()
+
+    def act_add_interface(self) -> None:
+        """An interface drawn as a polyline (spec 016, D4); what it is, asked
+        when its line is drawn."""
+        m = self.session.model
+        if m is None:
+            return
+        if not m.liner_properties:
+            self.statusBar().showMessage(tr("Define a liner property first: Support > Liner "
+                                            "Properties."), 8000)
+            return
+        self._line_to_draw = "interface"
+        self.tools.start(tc.DRAW, md.JOINT)
+
+    def piles_dialog(self):
+        """The piles of the model (spec 016, D7)."""
+        from .dialogs.interfaces import PilesDialog
+        return PilesDialog(self.session.model, self.stage, self.said, self)
+
+    def act_piles(self) -> None:
+        if self.session.model is not None:
+            self.piles_dialog().exec()
+
+    def act_add_pile(self) -> None:
+        """A pile drawn as a polyline from its head (spec 016, D7)."""
+        m = self.session.model
+        if m is None:
+            return
+        if not any(p.formulation in md.BEAM_FORMULATIONS for p in m.liner_properties)                 or not m.joint_properties:
+            self.statusBar().showMessage(tr("A pile needs a liner property of beams (Support > "
+                                            "Liner Properties) and a joint property "
+                                            "(Properties > Joint Properties)."), 8000)
+            return
+        self._line_to_draw = "pile"
+        self.tools.start(tc.DRAW, md.JOINT)
+
+    def infinite_dialog(self):
+        """The infinite boundary (spec 016, D1, D2)."""
+        from .dialogs.interfaces import InfiniteDialog
+        return InfiniteDialog(self.session.model, self.said, self)
+
+    def act_infinite(self) -> None:
+        if self.session.model is not None:
+            self.infinite_dialog().exec()
+
+    def line_drawn(self, args: dict) -> Optional[dict]:
+        """A line drawn for an interface or a pile: what it is, asked, and
+        put with ``interface_add`` or ``pile_add``."""
+        m = self.session.model
+        what, self._line_to_draw = getattr(self, "_line_to_draw", None), None
+        from .dialogs import interfaces as di
+        dlg = (di.InterfaceDialog if what == "interface" else di.PileDialog)(m, self.stage, self)
+        if not dlg.exec():
+            return None
+        try:
+            values = dlg.values()
+        except ValueError as err:
+            self.statusBar().showMessage(tr("Not a number: %s") % err.args[0], 8000)
+            return None
+        op = "interface_add" if what == "interface" else "pile_add"
+        return self.do(op, vertices=args["points_xy"], **values)
+
     def joint_drawn(self, args: dict) -> Optional[dict]:
         """What the drawing tool gives for a joint, put with ``joint_add``."""
+        if getattr(self, "_line_to_draw", None) in ("interface", "pile"):
+            return self.line_drawn(args)
         m = self.session.model
         prop = getattr(self, "_joint_to_draw", None) or (
             m.joint_properties[0].id if m is not None and m.joint_properties else None)

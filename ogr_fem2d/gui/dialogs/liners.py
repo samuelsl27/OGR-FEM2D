@@ -42,7 +42,8 @@ from .. import units
 from .coordinates import TableError, read_number
 from .materials import swatch
 
-FORMULATION_NAMES = ((md.EULER_BERNOULLI, "Euler-Bernoulli"), (md.TIMOSHENKO, "Timoshenko"))
+FORMULATION_NAMES = ((md.EULER_BERNOULLI, "Euler-Bernoulli"), (md.TIMOSHENKO, "Timoshenko"),
+                     (md.GEOSYNTHETIC, "Geosynthetic"))
 #: the columns of the table of components: (key, title, quantity)
 COLUMNS = (("E", "E", Q.PRESSURE), ("nu", "ν", Q.DIMENSIONLESS),
            ("thickness", "Thickness", Q.LENGTH), ("area", "Area (per metre)", None),
@@ -105,6 +106,18 @@ class LinerPropertiesDialog(QDialog):
             "Layers of the plastic components: their elastic EI is 1 - 1/n² of that of the "
             "section."))
         form.addRow(tr("Layers"), self.layers)
+        # a geosynthetic (spec 016, D5): no bending, tension only
+        self.tensile_stiffness = QLineEdit()
+        self.tensile_stiffness.setToolTip(tr(
+            "The axial stiffness J of a geosynthetic, per metre of width. It has no default: it "
+            "moves the result."))
+        form.addRow(tr("J of a geosynthetic"), self.tensile_stiffness)
+        self.tensile_strength = QLineEdit()
+        self.tensile_strength.setToolTip(tr("Empty: elastic."))
+        form.addRow(tr("Tensile strength"), self.tensile_strength)
+        self.tensile_residual = QLineEdit()
+        self.tensile_residual.setToolTip(tr("Empty: the strength itself (perfectly plastic)."))
+        form.addRow(tr("Residual tensile strength"), self.tensile_residual)
         right.addLayout(form)
         note = QLabel(tr(
             "Per metre of tunnel, in plane strain (modulus E/(1 - ν²)). A component is given by "
@@ -166,7 +179,8 @@ class LinerPropertiesDialog(QDialog):
         m = self._model()
         on = 0 <= k < len(m.liner_properties)
         for w in (self.name, self.colour, self.formulation, self.layers, self.table,
-                  self.add_component, self.remove_component, self.delete_button):
+                  self.add_component, self.remove_component, self.delete_button,
+                  self.tensile_stiffness, self.tensile_strength, self.tensile_residual):
             w.setEnabled(on)
         if not on:
             self.current = None
@@ -179,6 +193,10 @@ class LinerPropertiesDialog(QDialog):
         self.colour.setIcon(swatch(p.color))
         self.formulation.setCurrentIndex(max(self.formulation.findData(p.formulation), 0))
         self.layers.setValue(p.layers)
+        for w, v in ((self.tensile_stiffness, p.tensile_stiffness),
+                     (self.tensile_strength, p.tensile_strength),
+                     (self.tensile_residual, p.tensile_residual)):
+            w.setText("" if v is None else units.number(v, ".6g"))
         self.table.setRowCount(len(p.components))
         for r, c in enumerate(p.components):
             for col, (key, _t, q) in enumerate(COLUMNS):
@@ -237,10 +255,21 @@ class LinerPropertiesDialog(QDialog):
         except TableError as err:
             self.say(tr("Not a number: %s") % err.args[0])
             return False
+        geo = {}
+        for key, w in (("tensile_stiffness", self.tensile_stiffness),
+                       ("tensile_strength", self.tensile_strength),
+                       ("tensile_residual", self.tensile_residual)):
+            text = w.text().strip()
+            if text:
+                try:
+                    geo[key] = float(text.replace(",", "."))
+                except ValueError:
+                    self.say(tr("Not a number: %s") % text)
+                    return False
         _got, why = self._do("liner_property_set", property=self.current,
                              name=self.name.text(), color=self._colour,
                              formulation=self.formulation.currentData(),
-                             layers=self.layers.value(), components=comps)
+                             layers=self.layers.value(), components=comps, **geo)
         self.say(why or tr("Applied."))
         if not why:
             self.refill(self.current)

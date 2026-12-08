@@ -1118,4 +1118,171 @@ ES = {
     'Shear jump d_s': 'Salto tangencial δs',
     'elastic': 'elástico',
     'slipping': 'desliza',
+    # spec 016, part D
+    'A liner with a joint on its plus face (on the left of the line, from its first vertex), on its minus face, on both or on none. With one joint the liner rides on the other face; with two it has nodes of its own. The line parts the mesh, not the regions. It is not taken out.':
+        'Un revestimiento con una junta en su cara positiva (a la izquierda de la línea, desde su primer vértice), en la negativa, en las dos o en ninguna. Con una junta el revestimiento va sobre la otra cara; con dos tiene nudos propios. La línea parte la malla, no las regiones. No se retira.',
+    'A pile needs a liner property of beams (Support > Liner Properties) and a joint property (Properties > Joint Properties).':
+        'Un pilote necesita una propiedad de revestimiento de vigas (Soporte > Propiedades de revestimiento) y una propiedad de junta (Propiedades > Propiedades de junta).',
+    'A row of piles, S apart out of the plane: its head at the first vertex of the line. Its section is given per pile and divided by S, as its tip and the force at its head; the joint of its shaft is scaled by perimeter / (2 S).':
+        'Una fila de pilotes, separados S fuera del plano: su cabeza en el primer vértice de la línea. Su sección se da por pilote y se divide por S, como su punta y la carga en cabeza; la junta del fuste se escala por perímetro / (2 S).',
+    'Add Pile':
+        'Añadir pilote',
+    'Add Structural Interface':
+        'Añadir interfaz estructural',
+    'All':
+        'Todos',
+    'An interface is drawn with Boundaries > Add Structural Interface and deleted with Boundaries > Delete Boundary, its line.':
+        'Una interfaz se dibuja con Contornos > Añadir interfaz estructural y se borra con Contornos > Borrar contorno, su línea.',
+    'At s =':
+        'En s =',
+    'Axial force N per bolt (tension positive)':
+        'Axil N por bulón (tracción positiva)',
+    'Bolt Table and Charts':
+        'Tabla y gráficos de bulones',
+    'Bolt Table and Charts...':
+        'Tabla y gráficos de bulones...',
+    'CSV (*.csv)':
+        'CSV (*.csv)',
+    'Choose one support to follow a point of it.':
+        'Elija un soporte para seguir un punto suyo.',
+    'Closed (a ring)':
+        'Cerrada (un anillo)',
+    'D (m)':
+        'D (m)',
+    'Diameter D (m)':
+        'Diámetro D (m)',
+    'Empty: elastic.':
+        'Vacío: elástico.',
+    'Empty: the strength itself (perfectly plastic).':
+        'Vacío: la propia resistencia (perfectamente plástico).',
+    'Export':
+        'Exportar',
+    'Export...':
+        'Exportar...',
+    'Exported.':
+        'Exportado.',
+    'Geosynthetic':
+        'Geosintético',
+    'Geosynthetics and Pile Tips':
+        'Geosintéticos y puntas de pilote',
+    'Geosynthetics and Pile Tips...':
+        'Geosintéticos y puntas de pilote...',
+    'Give the two coordinates of the pole, or none.':
+        'Dé las dos coordenadas del polo, o ninguna.',
+    'Head force x (kN)':
+        'Carga en cabeza x (kN)',
+    'Head force y (kN)':
+        'Carga en cabeza y (kN)',
+    'Head open (on a free boundary)':
+        'Cabeza abierta (en un contorno libre)',
+    'Infinite Boundary':
+        'Contorno infinito',
+    'Infinite Boundary...':
+        'Contorno infinito...',
+    'Infinite elements on the external boundary (Zienkiewicz and Taylor 2000, §9.13): the displacement decays as 1/r from the pole, elastic. A span is free, fixed or infinite by its condition; this says what the rest is. In plane strain a load that is not self-equilibrated has no bounded displacement: the result says so.':
+        'Elementos infinitos en el contorno exterior (Zienkiewicz y Taylor 2000, §9.13): el desplazamiento decae como 1/r desde el polo, elásticos. Un tramo es libre, fijo o infinito por su condición; esto dice qué es el resto. En deformación plana una carga que no está autoequilibrada no tiene un desplazamiento acotado: el resultado lo dice.',
+    'Interface %d':
+        'Interfaz %d',
+    'J of a geosynthetic':
+        'J de un geosintético',
+    'Joint Table and Charts':
+        'Tabla y gráficos de juntas',
+    'Joint Table and Charts...':
+        'Tabla y gráficos de juntas...',
+    'Joint minus':
+        'Junta negativa',
+    'Joint of the minus face':
+        'Junta de la cara negativa',
+    'Joint of the plus face':
+        'Junta de la cara positiva',
+    'Joint of the shaft':
+        'Junta del fuste',
+    'Joint plus':
+        'Junta positiva',
+    'Liner Table and Charts':
+        'Tabla y gráficos de revestimientos',
+    'Liner Table and Charts...':
+        'Tabla y gráficos de revestimientos...',
+    'Not a number':
+        'No es un número',
+    'Nothing to chart in this stage.':
+        'Nada que dibujar en esta fase.',
+    'Perimeter (m; empty: pi D)':
+        'Perímetro (m; vacío: π D)',
+    'Pile %d':
+        'Pilote %d',
+    'Pile added.':
+        'Pilote añadido.',
+    'Piles':
+        'Pilotes',
+    'Piles...':
+        'Pilotes...',
+    'Pole x':
+        'Polo x',
+    'Pole y':
+        'Polo y',
+    'S (m)':
+        'S (m)',
+    'Section':
+        'Sección',
+    'Section (liner property)':
+        'Sección (propiedad de revestimiento)',
+    'Shaft':
+        'Fuste',
+    'Spacing out of the plane S (m)':
+        'Separación fuera del plano S (m)',
+    'Stage %s. %s; %s. A row with no value says why: not installed, excavated.':
+        'Fase %s. %s; %s. Una fila sin valor dice por qué: sin instalar, excavado.',
+    'Stage (from 0)':
+        'Fase (desde 0)',
+    'Strain':
+        'Deformación',
+    'Structural Interfaces':
+        'Interfaces estructurales',
+    'Structural Interfaces...':
+        'Interfaces estructurales...',
+    'Structural interface added.':
+        'Interfaz estructural añadida.',
+    'The axial stiffness J of a geosynthetic, per metre of width. It has no default: it moves the result.':
+        'La rigidez axial J de un geosintético, por metro de ancho. No tiene valor por defecto: mueve el resultado.',
+    'The distance along the support of the point to follow':
+        'La distancia a lo largo del soporte del punto que se sigue',
+    'The force at the head, per pile, in the stage shown (%s), a total. A pile is drawn with Boundaries > Add Pile.':
+        'La carga en cabeza, por pilote, en la fase mostrada (%s), en totales. Un pilote se dibuja con Contornos > Añadir pilote.',
+    'The line closes from its last vertex to its first: a ring.':
+        'La línea se cierra de su último vértice al primero: un anillo.',
+    'The point has no value in any stage.':
+        'El punto no tiene valor en ninguna fase.',
+    'The rest of the external boundary is infinite':
+        'El resto del contorno exterior es infinito',
+    'There is none in this stage.':
+        'No hay ninguno en esta fase.',
+    'Through the Stages':
+        'A lo largo de las fases',
+    'Through the Stages...':
+        'A lo largo de las fases...',
+    'Tip area (m2; empty: pi D^2 / 4)':
+        'Área de punta (m²; vacío: π D² / 4)',
+    'Tip resistance (kN)':
+        'Resistencia de punta (kN)',
+    'Tip resistance per pile (kN; empty: no tip)':
+        'Resistencia de punta por pilote (kN; vacío: sin punta)',
+    'Tip stiffness kb (kPa/m)':
+        'Rigidez de punta kb (kPa/m)',
+    'against %s':
+        'frente a %s',
+    'against the distance':
+        'frente a la distancia',
+    'against x':
+        'frente a x',
+    'against y':
+        'frente a y',
+    'empty: the centroid':
+        'vacío: el centroide',
+    'excavated':
+        'excavado',
+    'not installed':
+        'sin instalar',
+    'Support Diagram':
+        'Diagrama de los soportes',
 }
