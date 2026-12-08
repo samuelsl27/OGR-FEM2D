@@ -69,3 +69,17 @@ class TestCase039:
             assert "axisymmetry" in str(err) and "D2" in str(err)
         else:
             raise AssertionError("the flow in axisymmetry, before the core has it")
+
+
+class TestCase041:
+    def test_its_flow_with_the_mesh_of_the_case(self):
+        """The SSR of the case is measured outside the suite (comprobaciones/
+        ssr_041.txt, 15 min): here, that its model on the case's mesh has the
+        flow it was measured with (converged, a seepage face on the slope)."""
+        case = _case("041-talud-flujo-ssr")
+        from ogr_fem2d.model import translate
+        m = translate.mesh(c.slope_041(case["modelo"]["malla"]["h"]))
+        v = c.view_of(m)
+        assert v.data["converged"] and len(m.mesh.nodes) == 2209
+        assert len(v.data["seepage_nodes"]) > 0
+        assert abs(v.balance().imbalance) < 1e-10 * v.balance().inflow

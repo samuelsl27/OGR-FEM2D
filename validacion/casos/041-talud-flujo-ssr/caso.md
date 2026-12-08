@@ -31,4 +31,12 @@ Slip2D con el mismo flujo, por medir.
 
 ## Malla y resultado
 
-Por fijar con su estudio en la T14 (regla 9).
+**T6 uniforme, h = 12 ft (3.6576 m, H/3.3)**, 2209 nudos; sin estudio (una comparación).
+
+**Medido** (2026-12-08; `comprobaciones/ssr_041.txt`): el flujo converge en 24 pasadas con la cara de
+rezume en el talud; el SSR da **F = 1.145** (intervalo [1.1445, 1.1465]), +0.6 % del 1.138 de Duncan
+y Wright y +2.2 % del 1.12 del SSR de la ficha. OGR Slip2D no se pudo medir el mismo día (su ventana
+no estaba abierta con el puente del agente).
+
+**Hallazgo** (regla 6): con h = 8 ft (H/5) y el pool de procesos de las pruebas, uno de los procesos
+murió (`BrokenProcessPool`) a los ~10 minutos; en un solo proceso se midió la malla de arriba.

@@ -87,9 +87,15 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte D — v0.0.66: los casos y el cierre
 
-- [ ] T13. **Los casos 038 y 040**: estudio de malla, medidos y en la suite.
-- [ ] T14. **El caso 041** (comparación) y **el 039** si ha llegado la axisimetría del núcleo (si no,
+- [x] T13. **Los casos 038 y 040**: estudio de malla, medidos y en la suite.
+- [x] T14. **El caso 041** (comparación) y **el 039** si ha llegado la axisimetría del núcleo (si no,
   queda en `PENDING` con su motivo).
-- [ ] T15. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/`, el plan de desarrollo
+- [x] T15. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/`, el plan de desarrollo
   y la hoja de ruta, las fichas con su «Seguimiento», S06 (duda 11), el changelog de la v0.0.66, la
   suite entera.
+
+  *Hecho el 2026-12-08* (CHANGELOG_v0.0.66). 038 (0.13 % y 0.25 % de H, caudal +0.56 %) y 040
+  (+2.66 %, y el sentido) en la suite; 041, comparación, SSR 1.145 (Duncan y Wright 1.138); 039 espera
+  al núcleo. Lo encontrado: la sección no conservativa con la superficie libre (el 040 se mide por las
+  reacciones) y el balance sin la cara de rezume (corregido); el pool del SSR roto con h = 8 ft en el
+  041. Pendiente de la propietaria: cerrar la spec, D13 precisada, el pedido a OGR-Core.

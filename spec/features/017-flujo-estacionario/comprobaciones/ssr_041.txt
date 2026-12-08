@@ -1,0 +1,19 @@
+Caso 041 (VER-SLP-36), SSR con las presiones del flujo, 2026-12-08, OGR FEM2D v0.0.65 (tests/_cases_017.py, slope_041)
+T6 uniforme h = 12 ft = 3.6576 m (H/3.3), un solo proceso (cpu_percent 1):
+nodes 2209
+ssr_started None False 36s
+ssr_trial 1.0 True 75s
+ssr_trial 1.5 False 153s
+ssr_trial 1.25 False 258s
+ssr_trial 1.125 True 323s
+ssr_trial 1.1875 False 448s
+ssr_trial 1.15625 False 571s
+ssr_trial 1.140625 True 632s
+ssr_trial 1.1484375 False 743s
+ssr_trial 1.14453125 True 803s
+ssr_trial 1.146484375 False 918s
+ssr_done 1.14453125 False 919s
+status complete F 1.14453125 found 918.6s
+
+
+h = 8 ft = 2.4384 m (H/5), con 50 % de los procesos: BrokenProcessPool (un proceso de las pruebas murió) a los ~10 min; ver CHANGELOG_v0.0.66.

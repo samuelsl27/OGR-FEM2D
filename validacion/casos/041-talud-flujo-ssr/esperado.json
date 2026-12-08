@@ -62,7 +62,13 @@
       "valor": 62.4,
       "unidad": "pcf"
     },
-    "malla": null
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh, desde tests/_cases_017.py (slope_041)",
+      "tipo": "uniforme",
+      "elemento": "T6",
+      "h": 3.6576,
+      "estudio": "2026-12-08 (comprobaciones/ssr_041.txt): h = 12 ft (H/3.3), 2209 nudos, 918 s en un proceso. Con h = 8 ft (H/5) y el pool de procesos, BrokenProcessPool (hallazgo); sin estudio: es una comparación"
+    }
   },
   "comparaciones": [
     {
@@ -70,7 +76,16 @@
       "Duncan_Wright": 1.138,
       "SSR_de_la_ficha": 1.12,
       "OGR_Slip2D": null,
-      "como": "por medir en la T14"
+      "como": "El SSR de este programa con las presiones del flujo (k(psi) de Gardner afilada, declarada): 1.145, +0.6 % del 1.138 de Duncan y Wright y +2.2 % del 1.12 del SSR de la ficha. OGR Slip2D no se pudo medir (su ventana no estaba abierta con el puente del agente)",
+      "FEM2D_SSR": {
+        "factor": 1.14453125,
+        "intervalo": [
+          1.14453125,
+          1.146484375
+        ],
+        "razon": "found",
+        "malla": "h = 3.6576 m, T6"
+      }
     }
   ],
   "notas": "Escrito antes de medir (spec 017, T0b)."

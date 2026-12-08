@@ -75,7 +75,6 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 PENDING: dict[str, str] = {
     "037-terraplen-geosintetico-ssr": "spec 016: compared on circles A and B (the owner, 2026-12-08); its strength reduction, a finding, not measured",
     "039-pozo-acuifero-confinado": "spec 017, T0b: waits for the axisymmetry of the core's seepage solver (D2)",
-    "041-talud-flujo-ssr": "spec 017, T0b: its mesh is fixed by its study in part D (T14)",
 }
 
 
