@@ -161,13 +161,18 @@ class TestEntryInEquilibrium:
 
 
 class TestTheScale:
-    def test_it_scales_forces_and_stiffness_not_tractions(self):
+    def test_it_scales_the_shear_and_not_the_normal(self):
+        # spec 016, D7 (decision of the owner of 2026-12-08, case 036): the
+        # shaft of a pile scales its shear; its normal part is whole
         law = JointLaw(1e4, 2e3)
         base = jt.SystemJoint(((0, 1), (2, 3)), ((4, 5), (6, 7)), (0.0, 0.0), (2.0, 1.0), law)
-        twice = replace(base, scale=2.5)
-        du = [0.0, 0.0, 0.0, 0.0, 1e-3, -2e-3, 3e-3, 1e-3]
-        a = jt.Joints((base,), 8).update(jt.Joints((base,), 8).zero_states(), du)
-        b = jt.Joints((twice,), 8).update(jt.Joints((twice,), 8).zero_states(), du)
-        assert all(abs(y - 2.5 * x) <= 1e-12 * abs(x) for x, y in zip(a.forces, b.forces))
-        assert all(abs(y - 2.5 * x) <= 1e-12 * max(1.0, abs(x)) for x, y in zip(a.values, b.values))
-        assert [r.sigma for r in a.results[0]] == [r.sigma for r in b.results[0]]
+        scaled = replace(base, scale=2.5)
+        s, n = base.axes
+        for direction, factor in ((n, 1.0), (s, 2.5)):
+            du = [0.0] * 4 + [1e-3 * direction[0], 1e-3 * direction[1]] * 2
+            a = jt.Joints((base,), 8).update(jt.Joints((base,), 8).zero_states(), du)
+            b = jt.Joints((scaled,), 8).update(jt.Joints((scaled,), 8).zero_states(), du)
+            assert all(abs(y - factor * x) <= 1e-12 * max(1.0, abs(x))
+                       for x, y in zip(a.forces, b.forces)), direction
+            assert [r.sigma for r in a.results[0]] == [r.sigma for r in b.results[0]]
+            assert [r.tau for r in a.results[0]] == [r.tau for r in b.results[0]]

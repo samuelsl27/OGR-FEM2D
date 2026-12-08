@@ -32,8 +32,14 @@
   "comparaciones": [
     {
       "magnitud": "factor de seguridad",
-      "SSR": "por medir",
-      "OGR_Slip2D_Spencer": "por medir con su archivo",
+      "SSR": "sin medir: hallazgo",
+      "OGR_Slip2D_Spencer": {
+        "critico_busqueda": 0.875448,
+        "critico_superficie": "círculo de la cara del relleno superior, x de -8.67 a -1.18: no cruza el refuerzo",
+        "circulo_A": 1.231253,
+        "circulo_B": 1.222176,
+        "como": "OGR Slip2D 0.1.548 sin ventana (su API), Spencer y Bishop, búsqueda en rejilla automática; el geosintético de clase geosynthetic con 200 kN/m e interfaz de 30.96°, paralelo a sí mismo, pasivo; 2026-12-08"
+      },
       "contexto": {
         "SSR_referencia": 1.15,
         "Slide2_circulo_A": 1.23,
@@ -43,5 +49,6 @@
       }
     }
   ],
-  "notas": "Escrito antes de medir (spec 016, T0b). SLP-88 es el mismo problema y da otros factores de la referencia (1.24/1.21/0.98): contradicción anotada en la spec."
+  "notas": "Escrito antes de medir (spec 016, T0b). SLP-88 es el mismo problema y da otros factores de la referencia (1.24/1.21/0.98): contradicción anotada en la spec.",
+  "hallazgo": "El relleno superior, sin cohesión, tiene la cara a 39° (1.23H:1V), más empinada que su phi' = 35°: su cara rompe con F ~ tan 35 / tan 39 = 0.86 (OGR Slip2D, 0.875 por Spencer en la cara, que el refuerzo no cruza), así que en F = 1 el modelo no tiene equilibrio; el peso propio solo, sin geosintético, no converge. Con el geosintético, sus juntas (c = 0) empiezan con tensión nula (el peso desde cero, spec 009 D13), donde no tienen rigidez, y la tangente es singular en todas las F. Los círculos A y B de la fuente, con el refuerzo, dan 1.231 y 1.222 en OGR Slip2D (Slide2: 1.23 y 1.22). Pendiente de la decisión de la propietaria (regla 6)."
 }

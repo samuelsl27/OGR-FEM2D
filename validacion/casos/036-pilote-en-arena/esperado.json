@@ -49,20 +49,38 @@
     },
     "contorno": "lados con rodillos, base fija; el bloque, por fijar con la malla",
     "fases": "1: el terreno con su peso; las siguientes, la carga en cabeza en totales por pilote",
-    "malla": null
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh, desde tests/_cases_016.py (pile)",
+      "tipo": "graduada, 60 nudos en el contorno, una ventana de h alrededor del pilote",
+      "elemento": "T6",
+      "ventana_h": 0.5,
+      "estudio": "2026-12-08, solo fuste: h = 0.5 (1981 nudos), 0.25 (5800) y 0.125 (19933): la meseta entre 1.005 Q y 1.01 Q en las tres; con punta, h = 0.25, la misma"
+    }
   },
   "variantes": [
     {
       "nombre": "solo_fuste",
       "punta": false,
       "Q_ultima": 0.2714342981394575,
-      "malla": null
+      "malla": {
+        "generador": "ogr_fem2d.model.translate.mesh, desde tests/_cases_016.py (pile)",
+        "tipo": "graduada, 60 nudos en el contorno, una ventana de h alrededor del pilote",
+        "elemento": "T6",
+        "ventana_h": 0.5,
+        "estudio": "2026-12-08, solo fuste: h = 0.5 (1981 nudos), 0.25 (5800) y 0.125 (19933): la meseta entre 1.005 Q y 1.01 Q en las tres; con punta, h = 0.25, la misma"
+      }
     },
     {
       "nombre": "fuste_y_punta",
       "punta": true,
       "Q_ultima": 0.4934342981394575,
-      "malla": null
+      "malla": {
+        "generador": "ogr_fem2d.model.translate.mesh, desde tests/_cases_016.py (pile)",
+        "tipo": "graduada, 60 nudos en el contorno, una ventana de h alrededor del pilote",
+        "elemento": "T6",
+        "ventana_h": 0.5,
+        "estudio": "2026-12-08, solo fuste: h = 0.5 (1981 nudos), 0.25 (5800) y 0.125 (19933): la meseta entre 1.005 Q y 1.01 Q en las tres; con punta, h = 0.25, la misma"
+      }
     }
   ],
   "comparaciones": [
@@ -79,5 +97,10 @@
       }
     }
   ],
-  "notas": "Escrito antes de medir (spec 016, T0b). La ficha da la rigidez de la base como 28125 'MPa' (unidad tal como figura): aquí MPa/m por el área de la punta; no cuenta en la carga última. La referencia dio 280 y 498 kN."
+  "notas": "Escrito antes de medir (spec 016, T0b). La ficha da la rigidez de la base como 28125 'MPa' (unidad tal como figura): aquí MPa/m por el área de la punta; no cuenta en la carga última. La referencia dio 280 y 498 kN.",
+  "medido": {
+    "solo_fuste": "la meseta entre +0.5 % y +1.0 % de Q_s",
+    "fuste_y_punta": "entre +0.5 % y +1.0 % de Q_s + Q_b"
+  },
+  "hallazgo": "Con la junta del fuste escalada entera (D7 tal como se escribió), la tensión normal de la junta subía ~9 veces al cargar (el terreno que converge sobre la línea del pilote, equilibrado por una junta de fuerzas 0.105 veces) y el pilote aguantaba 3 veces Q. Decisión de la propietaria del 2026-12-08: la escala solo en el corte (rigidez y resistencia); la normal entera, un muro en deformación plana. Con ella, la meseta a +0.5..1 %."
 }

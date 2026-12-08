@@ -45,20 +45,41 @@
       "convenio": "compresion positiva (K = 2)"
     },
     "fases": "1: el terreno con su tensión; 2: el hueco excavado y el revestimiento instalado",
-    "malla": null
+    "malla": {
+      "generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus, desde tests/_cases_016.py (tunnel)",
+      "elemento": "T6",
+      "n_radial": 16,
+      "n_theta": 16,
+      "crecimiento": 1.07,
+      "estudio": "2026-12-08: (8, 8, 1.15), (16, 16, 1.07), (32, 32, 1.035). Adherido: N 0.679, 0.382 y 0.385 %; deslizamiento total: 0.207, 0.182 y 0.183 %. La primera ya cumple; la del caso, la de 16, donde N ya no cambia con la malla"
+    }
   },
   "variantes": [
     {
       "nombre": "sin_deslizamiento",
       "contacto": "el revestimiento comparte los nudos del terreno (013)",
       "esperado": "(2.4a)",
-      "malla": null
+      "malla": {
+        "generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus, desde tests/_cases_016.py (tunnel)",
+        "elemento": "T6",
+        "n_radial": 16,
+        "n_theta": 16,
+        "crecimiento": 1.07,
+        "estudio": "2026-12-08: (8, 8, 1.15), (16, 16, 1.07), (32, 32, 1.035). Adherido: N 0.679, 0.382 y 0.385 %; deslizamiento total: 0.207, 0.182 y 0.183 %. La primera ya cumple; la del caso, la de 16, donde N ya no cambia con la malla"
+      }
     },
     {
       "nombre": "deslizamiento_total",
       "contacto": "interfaz estructural con una junta del lado del terreno, elástica, kn = 1e8 MPa/m y ks = 0",
       "esperado": "(2.3a)",
-      "malla": null
+      "malla": {
+        "generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus, desde tests/_cases_016.py (tunnel)",
+        "elemento": "T6",
+        "n_radial": 16,
+        "n_theta": 16,
+        "crecimiento": 1.07,
+        "estudio": "2026-12-08: (8, 8, 1.15), (16, 16, 1.07), (32, 32, 1.035). Adherido: N 0.679, 0.382 y 0.385 %; deslizamiento total: 0.207, 0.182 y 0.183 %. La primera ya cumple; la del caso, la de 16, donde N ya no cambia con la malla"
+      }
     }
   ],
   "comparaciones": [
@@ -198,5 +219,18 @@
       }
     }
   ],
-  "notas": "Escrito antes de medir (spec 016, T0b). La ficha da el radio exterior ≈ 12.5 m (fig. 7.5) y la reproducción P03 17.5 m: aquí 5a = 12.5 m. Con kn = 1e8 MPa/m la flexibilidad normal de la junta, E/(kn a) = 2.4e-5, no cuenta."
+  "notas": "Escrito antes de medir (spec 016, T0b). La ficha da el radio exterior ≈ 12.5 m (fig. 7.5) y la reproducción P03 17.5 m: aquí 5a = 12.5 m. Con kn = 1e8 MPa/m la flexibilidad normal de la junta, E/(kn a) = 2.4e-5, no cuenta.",
+  "medido": {
+    "sin_deslizamiento": {
+      "N": 0.00382
+    },
+    "deslizamiento_total": {
+      "N": 0.00182
+    },
+    "contraste_fijo_5a": {
+      "sin_deslizamiento": 0.0818,
+      "deslizamiento_total": 0.0604
+    }
+  },
+  "hallazgo": "Con el contorno a 5a e infinito, N a 0.38 % (adherido; el 025, con el contorno a 100a fijo, -0.42 %) y a 0.18 % con deslizamiento total; con el mismo contorno fijo, 8.2 % y 6.0 %."
 }

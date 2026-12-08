@@ -30,9 +30,14 @@ sus interfaces curvas (isogeométricas). Un lado con el nudo intermedio en el ce
 longitud) es el recto de la 015, con sus números; uno con el intermedio fuera de la mitad central
 de la cuerda, error (Zienkiewicz y Taylor 2000, §9.2, Fig. 9.6).
 
-**La escala** (D7). `Joint.scale` multiplica las fuerzas y la rigidez de la junta (los pesos de sus
-pares); las tracciones y los saltos de los resultados no cambian. El fuste de un pilote: perímetro /
-(2S), porque las dos caras de la malla son el perímetro de un pilote cada S metros.
+**La escala** (D7). `Joint.scale` multiplica la parte **tangencial** de las fuerzas y de la rigidez
+de la junta; la normal queda entera; las tracciones y los saltos de los resultados no cambian. El
+fuste de un pilote: perímetro / (2S), porque las dos caras de la malla son el perímetro de un pilote
+cada S metros. *Decisión de la propietaria del 2026-12-08 (caso 036)*: con la junta entera escalada,
+la componente normal también lo estaba, y para equilibrar el terreno que converge sobre la línea del
+pilote la tensión normal subía unas 9 veces (el pilote aguantaba 3 veces la carga de Coulomb); con
+la normal entera, un muro en deformación plana, σn sigue la del terreno y la meseta queda a +0.5 % y
++1 % de la de Coulomb.
 
 ## El enlace axial (D6)
 

@@ -44,21 +44,42 @@
       "escalones": 1,
       "excavacion": "la región del hueco desactivada"
     },
-    "malla": null
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh, desde tests/_cases_016.py (kirsch)",
+      "tipo": "graduada con una ventana de h alrededor del hueco",
+      "elemento": "T6",
+      "nudos_hueco": 64,
+      "ventana_h": 0.2,
+      "estudio": "2026-12-08: (64, 0.2), (128, 0.1), (256, 0.05). Hidrostático: u_r 0.023, 0.005 y 0.002 %; sigma_theta 0.374, 0.165 y 0.048 %. K = 0.5: u_r 0.047, 0.017 y 0.014 %; sigma_theta 0.698, 0.280 y 0.104 %. La primera cumple las dos tolerancias: la del caso"
+    }
   },
   "variantes": [
     {
       "nombre": "hidrostatico",
       "sigma_1": 30.0,
       "sigma_2": 30.0,
-      "malla": null
+      "malla": {
+        "generador": "ogr_fem2d.model.translate.mesh, desde tests/_cases_016.py (kirsch)",
+        "tipo": "graduada con una ventana de h alrededor del hueco",
+        "elemento": "T6",
+        "nudos_hueco": 64,
+        "ventana_h": 0.2,
+        "estudio": "2026-12-08: (64, 0.2), (128, 0.1), (256, 0.05). Hidrostático: u_r 0.023, 0.005 y 0.002 %; sigma_theta 0.374, 0.165 y 0.048 %. K = 0.5: u_r 0.047, 0.017 y 0.014 %; sigma_theta 0.698, 0.280 y 0.104 %. La primera cumple las dos tolerancias: la del caso"
+      }
     },
     {
       "nombre": "k_0_5",
       "sigma_1": 30.0,
       "sigma_2": 15.0,
       "sigma_1_a_lo_largo_de": "x",
-      "malla": null
+      "malla": {
+        "generador": "ogr_fem2d.model.translate.mesh, desde tests/_cases_016.py (kirsch)",
+        "tipo": "graduada con una ventana de h alrededor del hueco",
+        "elemento": "T6",
+        "nudos_hueco": 64,
+        "ventana_h": 0.2,
+        "estudio": "2026-12-08: (64, 0.2), (128, 0.1), (256, 0.05). Hidrostático: u_r 0.023, 0.005 y 0.002 %; sigma_theta 0.374, 0.165 y 0.048 %. K = 0.5: u_r 0.047, 0.017 y 0.014 %; sigma_theta 0.698, 0.280 y 0.104 %. La primera cumple las dos tolerancias: la del caso"
+      }
     }
   ],
   "comparaciones": [
@@ -139,5 +160,21 @@
     "informativo": true,
     "por_que": "muestra lo que el contorno infinito corrige; no tiene tolerancia"
   },
-  "notas": "Escrito antes de medir (spec 016, T0b). La parte que el elemento no lleva, con b = 5a: 1.250 % de u_r."
+  "notas": "Escrito antes de medir (spec 016, T0b). La parte que el elemento no lleva, con b = 5a: 1.250 % de u_r.",
+  "medido": {
+    "hidrostatico": {
+      "u_r": 0.00023,
+      "sigma_theta": 0.00374
+    },
+    "k_0_5": {
+      "u_r": 0.00047,
+      "sigma_theta": 0.00698
+    },
+    "contraste_fijo_128_0.1": {
+      "hidrostatico_u_r": 0.222,
+      "k_0_5_u_r": 0.286
+    },
+    "como": "sigma_theta en los puntos de integración de los elementos de la pared frente a Kirsch en esos puntos; u_r en los nudos de la pared; relativos al mayor de la pared"
+  },
+  "hallazgo": "Con K = 0.5 el error es 0.70 %, muy por debajo de la cota de 4 % escrita antes de medir (la parte (a/r)^3 que el elemento no lleva en el contorno, tomada sin atenuar): la cota era holgada. Con el contorno fijo a 3a, u_r a -22 % y -29 %."
 }

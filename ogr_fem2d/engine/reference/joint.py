@@ -352,9 +352,11 @@ class SystemJoint:
     """A joint element in the system of a stage: the dofs (x, y) of the
     nodes of its minus face and of its plus face, in the same order (corners,
     then the middle one), the coordinates of its two corners, its law,
-    whether its strength acts in the stage (D7), and the factor its forces
-    and its stiffness are multiplied by (spec 016, D7: the shaft of a pile,
-    perimeter / (2 S); its tractions and jumps are not changed)."""
+    whether its strength acts in the stage (D7), and the factor the SHEAR
+    part of its forces and of its stiffness is multiplied by (spec 016, D7:
+    the shaft of a pile, perimeter / (2 S); the normal part stays whole, a
+    wall in plane strain, so sigma_n follows the ground's: decision of the
+    owner of 2026-12-08, case 036; its tractions and jumps are not changed)."""
     minus: tuple[tuple[int, int], ...]
     plus: tuple[tuple[int, int], ...]
     start: tuple[float, float]
@@ -380,12 +382,12 @@ class SystemJoint:
 
     @property
     def weights(self) -> tuple[float, ...]:
-        """The Newton-Cotes weights of its pairs, times L / 2 (and its
-        scale); on a curved side, times |x'(eta_k)|."""
+        """The Newton-Cotes weights of its pairs, times L / 2; on a curved
+        side, times |x'(eta_k)|."""
         if self.middle is not None:
-            return tuple(w * self.scale * j for w, (_s, _n, j) in
+            return tuple(w * j for w, (_s, _n, j) in
                          zip(WEIGHTS[3], curved_axes(self.start, self.end, self.middle)))
-        return tuple(0.5 * self.length * self.scale * w for w in WEIGHTS[len(self.minus)])
+        return tuple(0.5 * self.length * w for w in WEIGHTS[len(self.minus)])
 
     def pair_axes(self) -> list[tuple[tuple[float, float], tuple[float, float]]]:
         """(s, n) of every pair: the side's, or the tangent's on a curved
@@ -463,6 +465,7 @@ class _Element:
         force = [0.0] * m
         k = [0.0] * (m * m)
         results = []
+        sc = j.scale                         # the shear only (spec 016, D7)
         for (rn, rs, w, same), st in zip(self.rows, states):
             dn = sum(a * b for a, b in zip(rn, de))
             ds = sum(a * b for a, b in zip(rs, de))
@@ -472,16 +475,16 @@ class _Element:
             if same:
                 continue
             for i in range(m):
-                force[i] += w * (rn[i] * r.sigma + rs[i] * r.tau)
+                force[i] += w * (rn[i] * r.sigma + sc * rs[i] * r.tau)
             (a, b), (c, d) = r.tangent
             for i in range(m):
                 gi_n, gi_s = rn[i], rs[i]
                 if not (gi_n or gi_s):
                     continue
                 for jj in range(m):
-                    # w (rn_i, rs_i) D (rn_j, rs_j)^T
+                    # w (rn_i, sc rs_i) D (rn_j, rs_j)^T
                     k[i * m + jj] += w * (gi_n * (a * rn[jj] + b * rs[jj])
-                                          + gi_s * (c * rn[jj] + d * rs[jj]))
+                                          + sc * gi_s * (c * rn[jj] + d * rs[jj]))
         return results, force, k
 
 

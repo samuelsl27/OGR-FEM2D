@@ -71,11 +71,7 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: (tests/test_cases_030_033_v0057.py). The four of spec 016 (T0b) were
 #: written before measuring: their meshes are fixed in part E (T17, T18).
 PENDING: dict[str, str] = {
-    "034-kirsch-contorno-infinito": "spec 016, T17: the infinite boundary",
-    "035-tunel-revestido-infinito-y-deslizamiento": "spec 016, T17: the infinite boundary "
-                                                    "and the structural interface",
-    "036-pilote-en-arena": "spec 016, T18: the pile",
-    "037-terraplen-geosintetico-ssr": "spec 016, T18: the geosynthetic (a comparison)",
+    "037-terraplen-geosintetico-ssr": "spec 016, T18: a finding (the face of the fill is steeper than phi), awaiting the owner",
 }
 
 

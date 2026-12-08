@@ -1,0 +1,848 @@
+{
+  "format_version": "0.1",
+  "id": "d92ae4ba-ef65-4f42-af56-df1d410a56e0",
+  "name": "SLP-24",
+  "settings": {
+    "units": {
+      "system": "metric",
+      "time": "d",
+      "permeability": "m/s",
+      "failure_direction": "L2R",
+      "system_id": "metric_kpa"
+    },
+    "methods": {
+      "enabled_methods": [
+        "spencer",
+        "bishop_simplified"
+      ],
+      "num_slices": 50,
+      "tolerance": 0.005,
+      "max_iterations": 50,
+      "interslice_function": "half_sine",
+      "interslice_forces": "total"
+    },
+    "groundwater": {
+      "method": "water_table",
+      "pore_fluid_unit_weight": 9.81,
+      "excess_pore_pressure": false,
+      "rapid_drawdown": false,
+      "transient": false,
+      "transient_stages": [],
+      "transient_tolerance": 1e-05,
+      "transient_max_iterations": 30,
+      "transient_time_steps": 0,
+      "transient_initial_bcs": null,
+      "rapid_drawdown_method": "b_bar",
+      "negative_pore_pressure_cutoff": null,
+      "default_hu": 1.0,
+      "auto_hu": false
+    },
+    "search": {
+      "slope_limit_left": null,
+      "slope_limit_right": null,
+      "slope_limit_left_2": null,
+      "slope_limit_right_2": null,
+      "axis_x": null,
+      "axis_y": null,
+      "surface_type": "circular",
+      "search_method": "grid",
+      "radius_increment": 20,
+      "composite_surfaces": false,
+      "create_tension_crack_reverse_curvature": true,
+      "num_surfaces": 5000,
+      "initial_angle_at_toe_upper_enabled": false,
+      "initial_angle_at_toe_upper_deg": -45.0,
+      "initial_angle_at_toe_lower_enabled": false,
+      "initial_angle_at_toe_lower_deg": -45.0,
+      "auto_refine_divisions_along_slope": 10,
+      "auto_refine_circles_per_division": 10,
+      "auto_refine_num_iterations": 10,
+      "auto_refine_divisions_to_use_pct": 50.0,
+      "auto_refine_num_vertices_along_surface": 12,
+      "sa_initial_vertices": 8,
+      "sa_generation_steps": 1000,
+      "sa_num_fos_compared_before_stopping": 5,
+      "sa_tolerance": 0.0001,
+      "sa_temperature_coefficient": 8.0,
+      "sa_convex_only": false,
+      "pso_num_particles": 50,
+      "pso_num_iterations": 50,
+      "pso_multiple_minima": false,
+      "pso_niche_radius_pct": 10.0,
+      "path_num_surfaces": 5000,
+      "path_initial_angle_at_toe_upper_enabled": false,
+      "path_initial_angle_at_toe_upper_deg": 45.0,
+      "path_initial_angle_at_toe_lower_enabled": false,
+      "path_initial_angle_at_toe_lower_deg": 45.0,
+      "path_segment_length_manual": false,
+      "path_segment_length_value": 7.142857,
+      "path_convex_only": false,
+      "block_num_surfaces": 5000,
+      "block_multiple_groups": false,
+      "block_left_start_angle_deg": 135.0,
+      "block_left_end_angle_deg": 135.0,
+      "block_right_start_angle_deg": 45.0,
+      "block_right_end_angle_deg": 45.0,
+      "block_convex_only": false,
+      "block_num_groups": 3,
+      "optimize_enabled": null,
+      "optimize_target": "global_minimum",
+      "optimize_fos_threshold": 1.5,
+      "optimize_tolerance": 1e-09,
+      "optimize_max_iterations": 4000,
+      "optimize_step_reduction_factor": 0.5,
+      "optimize_max_concave_angle_enabled": true,
+      "optimize_max_concave_angle_deg": 5.0,
+      "optimize_explore_all_vertices": false,
+      "optimize_snap_shallow_to_slope": true,
+      "optimize_snap_specify_distance": false,
+      "optimize_snap_distance": 0.01,
+      "optimize_use_depth_elevation_concave_checks": true,
+      "optimize_technique": "monte_carlo",
+      "grid_x_min": null,
+      "grid_x_max": null,
+      "grid_y_min": null,
+      "grid_y_max": null,
+      "grid_nx": 12,
+      "grid_ny": 12,
+      "min_elevation": null,
+      "min_depth": null,
+      "min_area": null,
+      "weak_layer_handling": "highest",
+      "weak_layer_max_cases_log2": 6
+    },
+    "statistics": {
+      "sensitivity_analysis": false,
+      "probabilistic_analysis": false,
+      "sampling_method": "monte_carlo",
+      "num_samples": 1000,
+      "analysis_type": "global_minimum",
+      "sensitivity_intervals": 50,
+      "seed": null
+    },
+    "back_analysis": {
+      "enabled": false,
+      "target_fos": 1.3,
+      "elevation": 0.0,
+      "method_id": "bishop_simplified"
+    },
+    "random_numbers": {
+      "method": "pseudo_random",
+      "seed": 10116,
+      "lhs_correlate": false
+    },
+    "design_standard": {
+      "enabled": false,
+      "standard": "none",
+      "factor_permanent": 1.0,
+      "factor_variable": 1.0,
+      "factor_cohesion": 1.0,
+      "factor_friction": 1.0,
+      "factor_unit_weight": 1.0,
+      "factor_resistance": 1.0,
+      "factor_undrained": 1.0,
+      "factor_shear_strength": 1.0,
+      "factor_permanent_favourable": 1.0,
+      "factor_variable_favourable": 1.0,
+      "factor_seismic": 1.0,
+      "anchor_permanent_factor": false,
+      "single_source_weight": true
+    },
+    "advanced": {
+      "check_tensile_stresses": false,
+      "tensile_percent": 95.0,
+      "check_m_alpha": true,
+      "initial_fos": 1.0,
+      "min_lambda": -0.1,
+      "max_lambda": 6.0,
+      "iterate_steffensen": true,
+      "parallel_search": true,
+      "parallel_cpu_percent": 50,
+      "max_base_angle_deg": 80.0,
+      "pso_enhanced": true
+    },
+    "seismic": {
+      "compute_ky": false,
+      "ky_target_fos": 1.0,
+      "newmark": false,
+      "record_id": "",
+      "polarity": "maximum",
+      "allow_upslope": false,
+      "scale": 1.0
+    },
+    "summary": {
+      "title": "SLP-24 caso 1 (FEM2D 037)",
+      "analysis": "",
+      "author": "Samuel Sáez López",
+      "company": "UPCT",
+      "date_created": "2026-12-08T11:32:44.489710",
+      "comments": []
+    },
+    "max_materials": 20,
+    "max_supports": 20
+  },
+  "boundaries": [
+    {
+      "id": "3ecb9b91-8f5e-4f6a-8d17-e57ef1374470",
+      "name": "External Boundary",
+      "type": "EXTERNAL",
+      "color": "#2c2c2c",
+      "line_width": 1.5,
+      "visible": true,
+      "material_id": null,
+      "suppressed": false,
+      "polyline": {
+        "id": "4db47bf8-c61d-4a4d-8acf-44f026a317cd",
+        "closed": true,
+        "vertices": [
+          [
+            -50.0,
+            -24.0
+          ],
+          [
+            40.0,
+            -24.0
+          ],
+          [
+            40.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -1.23,
+            1.0
+          ],
+          [
+            -8.61,
+            7.0
+          ],
+          [
+            -31.915,
+            7.0
+          ],
+          [
+            -35.605,
+            4.0
+          ],
+          [
+            -50.0,
+            4.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "111e4957-fa61-48a3-9cd1-26b9844c9efa",
+      "name": "Material Boundary",
+      "type": "MATERIAL",
+      "color": "#8b4513",
+      "line_width": 1.5,
+      "visible": true,
+      "material_id": null,
+      "suppressed": false,
+      "polyline": {
+        "id": "dea8486a-e21d-4b6e-aa18-4c7b1376875f",
+        "closed": false,
+        "vertices": [
+          [
+            -50.0,
+            1.0
+          ],
+          [
+            -1.23,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "e75eaec0-3548-40b1-bf17-178e65bd4080",
+      "name": "Material Boundary",
+      "type": "MATERIAL",
+      "color": "#8b4513",
+      "line_width": 1.5,
+      "visible": true,
+      "material_id": null,
+      "suppressed": false,
+      "polyline": {
+        "id": "7639c1b5-b030-4b63-b415-1c3574b86aa3",
+        "closed": false,
+        "vertices": [
+          [
+            -50.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ee8cefad-0974-4e7f-a1e1-966db53cf792",
+      "name": "Material Boundary",
+      "type": "MATERIAL",
+      "color": "#8b4513",
+      "line_width": 1.5,
+      "visible": true,
+      "material_id": null,
+      "suppressed": false,
+      "polyline": {
+        "id": "20c1067c-a12a-4c30-8085-05a144b0d4df",
+        "closed": false,
+        "vertices": [
+          [
+            -50.0,
+            -1.0
+          ],
+          [
+            40.0,
+            -1.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "e677de65-d2f8-408b-8c6e-65c8457724dd",
+      "name": "Material Boundary",
+      "type": "MATERIAL",
+      "color": "#8b4513",
+      "line_width": 1.5,
+      "visible": true,
+      "material_id": null,
+      "suppressed": false,
+      "polyline": {
+        "id": "d1e95921-9069-48d4-8f58-a5931af5277b",
+        "closed": false,
+        "vertices": [
+          [
+            -50.0,
+            -3.0
+          ],
+          [
+            40.0,
+            -3.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "8f218398-c889-485d-9f71-4610ffb49bc4",
+      "name": "Material Boundary",
+      "type": "MATERIAL",
+      "color": "#8b4513",
+      "line_width": 1.5,
+      "visible": true,
+      "material_id": null,
+      "suppressed": false,
+      "polyline": {
+        "id": "1e8cadc4-e904-4691-8be5-ecf7be9524fe",
+        "closed": false,
+        "vertices": [
+          [
+            -50.0,
+            -7.0
+          ],
+          [
+            40.0,
+            -7.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bfaaee29-7b91-4e89-9245-56513fb4e2ef",
+      "name": "Material Boundary",
+      "type": "MATERIAL",
+      "color": "#8b4513",
+      "line_width": 1.5,
+      "visible": true,
+      "material_id": null,
+      "suppressed": false,
+      "polyline": {
+        "id": "acbcdcf9-b8e2-4dba-9f7c-6d89333d983e",
+        "closed": false,
+        "vertices": [
+          [
+            -50.0,
+            -18.0
+          ],
+          [
+            40.0,
+            -18.0
+          ]
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "f4fbf632-8dad-43f2-a665-b9410793c5c1",
+      "name": "Upper Embankment",
+      "strength": {
+        "model_id": "mohr_coulomb",
+        "params": {
+          "cohesion": 0.0,
+          "friction_angle": 35.0
+        }
+      },
+      "unit_weight": 21.9,
+      "sat_unit_weight": 21.0,
+      "use_sat_unit_weight": false,
+      "pore_pressure": "none",
+      "ru": 0.0,
+      "constant_u": 0.0,
+      "water_surface_id": null,
+      "color": "#d4a373",
+      "hatch": null,
+      "hydraulic": null,
+      "phi_b": 0.0,
+      "air_entry_value": 0.0,
+      "hu": null,
+      "auto_hu": false,
+      "undrained_behaviour": false,
+      "b_bar": 0.0,
+      "drawdown_envelope": null,
+      "use_grid": true,
+      "weight_creates_excess": false,
+      "anisotropic_surface_id": null
+    },
+    {
+      "id": "f430a2eb-e2c5-49b8-8520-1f880a4300fb",
+      "name": "Lower Embankment",
+      "strength": {
+        "model_id": "mohr_coulomb",
+        "params": {
+          "cohesion": 0.0,
+          "friction_angle": 33.0
+        }
+      },
+      "unit_weight": 17.2,
+      "sat_unit_weight": 21.0,
+      "use_sat_unit_weight": false,
+      "pore_pressure": "none",
+      "ru": 0.0,
+      "constant_u": 0.0,
+      "water_surface_id": null,
+      "color": "#8fb3d9",
+      "hatch": null,
+      "hydraulic": null,
+      "phi_b": 0.0,
+      "air_entry_value": 0.0,
+      "hu": null,
+      "auto_hu": false,
+      "undrained_behaviour": false,
+      "b_bar": 0.0,
+      "drawdown_envelope": null,
+      "use_grid": true,
+      "weight_creates_excess": false,
+      "anisotropic_surface_id": null
+    },
+    {
+      "id": "9e67fd0b-8bac-4a60-bcc5-20574ee8619b",
+      "name": "Clay1",
+      "strength": {
+        "model_id": "mohr_coulomb",
+        "params": {
+          "cohesion": 43.0,
+          "friction_angle": 0.0
+        }
+      },
+      "unit_weight": 18.0,
+      "sat_unit_weight": 21.0,
+      "use_sat_unit_weight": false,
+      "pore_pressure": "none",
+      "ru": 0.0,
+      "constant_u": 0.0,
+      "water_surface_id": null,
+      "color": "#a8c686",
+      "hatch": null,
+      "hydraulic": null,
+      "phi_b": 0.0,
+      "air_entry_value": 0.0,
+      "hu": null,
+      "auto_hu": false,
+      "undrained_behaviour": false,
+      "b_bar": 0.0,
+      "drawdown_envelope": null,
+      "use_grid": true,
+      "weight_creates_excess": false,
+      "anisotropic_surface_id": null
+    },
+    {
+      "id": "e1a8d9f8-3a28-450b-bb9c-bb7f07ac3fa5",
+      "name": "Clay2",
+      "strength": {
+        "model_id": "mohr_coulomb",
+        "params": {
+          "cohesion": 31.0,
+          "friction_angle": 0.0
+        }
+      },
+      "unit_weight": 16.6,
+      "sat_unit_weight": 21.0,
+      "use_sat_unit_weight": false,
+      "pore_pressure": "none",
+      "ru": 0.0,
+      "constant_u": 0.0,
+      "water_surface_id": null,
+      "color": "#e6a1a1",
+      "hatch": null,
+      "hydraulic": null,
+      "phi_b": 0.0,
+      "air_entry_value": 0.0,
+      "hu": null,
+      "auto_hu": false,
+      "undrained_behaviour": false,
+      "b_bar": 0.0,
+      "drawdown_envelope": null,
+      "use_grid": true,
+      "weight_creates_excess": false,
+      "anisotropic_surface_id": null
+    },
+    {
+      "id": "8a2172de-2f4e-4f7e-996d-b6e7f0492ad9",
+      "name": "Clay3",
+      "strength": {
+        "model_id": "mohr_coulomb",
+        "params": {
+          "cohesion": 30.0,
+          "friction_angle": 0.0
+        }
+      },
+      "unit_weight": 13.5,
+      "sat_unit_weight": 21.0,
+      "use_sat_unit_weight": false,
+      "pore_pressure": "none",
+      "ru": 0.0,
+      "constant_u": 0.0,
+      "water_surface_id": null,
+      "color": "#c3a6d8",
+      "hatch": null,
+      "hydraulic": null,
+      "phi_b": 0.0,
+      "air_entry_value": 0.0,
+      "hu": null,
+      "auto_hu": false,
+      "undrained_behaviour": false,
+      "b_bar": 0.0,
+      "drawdown_envelope": null,
+      "use_grid": true,
+      "weight_creates_excess": false,
+      "anisotropic_surface_id": null
+    },
+    {
+      "id": "0c2ae337-0840-4ef9-b2fd-43dfb76b1387",
+      "name": "Clay4",
+      "strength": {
+        "model_id": "mohr_coulomb",
+        "params": {
+          "cohesion": 32.0,
+          "friction_angle": 0.0
+        }
+      },
+      "unit_weight": 17.0,
+      "sat_unit_weight": 21.0,
+      "use_sat_unit_weight": false,
+      "pore_pressure": "none",
+      "ru": 0.0,
+      "constant_u": 0.0,
+      "water_surface_id": null,
+      "color": "#f2d07e",
+      "hatch": null,
+      "hydraulic": null,
+      "phi_b": 0.0,
+      "air_entry_value": 0.0,
+      "hu": null,
+      "auto_hu": false,
+      "undrained_behaviour": false,
+      "b_bar": 0.0,
+      "drawdown_envelope": null,
+      "use_grid": true,
+      "weight_creates_excess": false,
+      "anisotropic_surface_id": null
+    },
+    {
+      "id": "3e264c09-0eee-458d-96da-c48bbbb0a3ff",
+      "name": "Clay5",
+      "strength": {
+        "model_id": "mohr_coulomb",
+        "params": {
+          "cohesion": 32.0,
+          "friction_angle": 0.0
+        }
+      },
+      "unit_weight": 17.5,
+      "sat_unit_weight": 21.0,
+      "use_sat_unit_weight": false,
+      "pore_pressure": "none",
+      "ru": 0.0,
+      "constant_u": 0.0,
+      "water_surface_id": null,
+      "color": "#9ccfcb",
+      "hatch": null,
+      "hydraulic": null,
+      "phi_b": 0.0,
+      "air_entry_value": 0.0,
+      "hu": null,
+      "auto_hu": false,
+      "undrained_behaviour": false,
+      "b_bar": 0.0,
+      "drawdown_envelope": null,
+      "use_grid": true,
+      "weight_creates_excess": false,
+      "anisotropic_surface_id": null
+    }
+  ],
+  "supports": [
+    {
+      "id": "8f417160-6b5f-4e07-8d40-14e6bf75ab0d",
+      "name": "Geo",
+      "color": "#4b0082",
+      "type_id": "geosynthetic",
+      "head": [
+        -1.107,
+        0.9
+      ],
+      "tail": [
+        -50.0,
+        0.9
+      ],
+      "force_application": "passive",
+      "orientation": "parallel_to_support",
+      "user_angle_deg": 0.0,
+      "type_ref": "6e8755a4-00d3-44ad-a77f-faba11a5186c"
+    }
+  ],
+  "support_types": [
+    {
+      "type_id": "geosynthetic",
+      "tensile_capacity": 200.0,
+      "strip_coverage": 100.0,
+      "connection_strength": 0.0,
+      "anchorage": "none",
+      "pullout_mode": "mohr_coulomb",
+      "shear_strength_model": "linear",
+      "adhesion": 0.0,
+      "friction_angle_interface": 30.96,
+      "coefficient_of_interaction": 0.8,
+      "friction_factor": 0.6,
+      "friction_factor_mode": "constant",
+      "reference_elevation": 0.0,
+      "reference_depth": 0.0,
+      "friction_factor_at_depth": 0.6,
+      "id": "6e8755a4-00d3-44ad-a77f-faba11a5186c",
+      "_extras": {
+        "_display_name": "Geo",
+        "_color": "#4b0082",
+        "_user_angle_deg": 0.0,
+        "_force_application": "passive",
+        "_orientation": "parallel_to_support"
+      }
+    }
+  ],
+  "distributed_loads": [],
+  "line_loads": [],
+  "seismic": {
+    "kh": 0.0,
+    "kv": 0.0,
+    "enabled": false,
+    "creates_excess_pore_pressure": false
+  },
+  "seismic_records": [],
+  "region_assignments": [
+    {
+      "x": -20.0,
+      "y": 4.0,
+      "material_id": "f4fbf632-8dad-43f2-a665-b9410793c5c1",
+      "footprint": [
+        [
+          -1.229999770279852,
+          0.999999612022529
+        ],
+        [
+          -8.610000295744666,
+          7.000000139836256
+        ],
+        [
+          -31.914999735295005,
+          7.000000139836256
+        ],
+        [
+          -35.60499999802741,
+          4.000000351875818
+        ],
+        [
+          -49.99999963898347,
+          4.000000351875818
+        ],
+        [
+          -49.99999963898347,
+          0.999999612022529
+        ]
+      ]
+    },
+    {
+      "x": -20.0,
+      "y": 0.5,
+      "material_id": "f430a2eb-e2c5-49b8-8520-1f880a4300fb",
+      "footprint": [
+        [
+          -49.99999963898347,
+          0.999999612022529
+        ],
+        [
+          -49.99999963898347,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -1.229999770279852,
+          0.999999612022529
+        ]
+      ]
+    },
+    {
+      "x": 10.0,
+      "y": -0.5,
+      "material_id": "9e67fd0b-8bac-4a60-bcc5-20574ee8619b",
+      "footprint": [
+        [
+          -49.99999963898347,
+          0.0
+        ],
+        [
+          -49.99999963898347,
+          -0.999999612022529
+        ],
+        [
+          39.999999711186774,
+          -0.999999612022529
+        ],
+        [
+          39.999999711186774,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "x": 10.0,
+      "y": -2.0,
+      "material_id": "e1a8d9f8-3a28-450b-bb9c-bb7f07ac3fa5",
+      "footprint": [
+        [
+          -49.99999963898347,
+          -0.999999612022529
+        ],
+        [
+          -49.99999963898347,
+          -2.999999787960438
+        ],
+        [
+          39.999999711186774,
+          -2.999999787960438
+        ],
+        [
+          39.999999711186774,
+          -0.999999612022529
+        ]
+      ]
+    },
+    {
+      "x": 10.0,
+      "y": -5.0,
+      "material_id": "8a2172de-2f4e-4f7e-996d-b6e7f0492ad9",
+      "footprint": [
+        [
+          -49.99999963898347,
+          -2.999999787960438
+        ],
+        [
+          -49.99999963898347,
+          -7.000000139836256
+        ],
+        [
+          39.999999711186774,
+          -7.000000139836256
+        ],
+        [
+          39.999999711186774,
+          -2.999999787960438
+        ]
+      ]
+    },
+    {
+      "x": 10.0,
+      "y": -12.0,
+      "material_id": "0c2ae337-0840-4ef9-b2fd-43dfb76b1387",
+      "footprint": [
+        [
+          -49.99999963898347,
+          -7.000000139836256
+        ],
+        [
+          -49.99999963898347,
+          -17.999999679655478
+        ],
+        [
+          39.999999711186774,
+          -17.999999679655478
+        ],
+        [
+          39.999999711186774,
+          -7.000000139836256
+        ]
+      ]
+    },
+    {
+      "x": 10.0,
+      "y": -21.0,
+      "material_id": "3e264c09-0eee-458d-96da-c48bbbb0a3ff",
+      "footprint": [
+        [
+          -49.99999963898347,
+          -17.999999679655478
+        ],
+        [
+          -49.99999963898347,
+          -24.000000207469206
+        ],
+        [
+          39.999999711186774,
+          -24.000000207469206
+        ],
+        [
+          39.999999711186774,
+          -17.999999679655478
+        ]
+      ]
+    }
+  ],
+  "tension_crack_properties": {
+    "mode": "filled",
+    "percent_filled": 100.0,
+    "elevation": 0.0,
+    "depth": 0.0,
+    "piezo_id": null
+  },
+  "water_pressure_grid": null,
+  "fem_mesh": null,
+  "seepage_bcs": null,
+  "seepage_result": null,
+  "transient_results": [],
+  "random_variables": [],
+  "annotations": [],
+  "focus_objects": [],
+  "user_surfaces": []
+}
