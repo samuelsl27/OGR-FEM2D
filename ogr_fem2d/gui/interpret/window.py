@@ -119,6 +119,8 @@ STATE_WORD = {"valid": "Valid", "stale": "Stale", "incomplete": "Incomplete",
 QUERY_PEN = "#111111"
 #: the marks of the yielded points, and of those at their residual strength
 YIELD_PEN, RESIDUAL_PEN = "#b00020", "#4a0010"
+#: the marks of the joints (spec 015, D8): slipping, open
+JOINT_SLIP_PEN, JOINT_OPEN_PEN = "#c05800", "#0060a0"
 #: the displacement vectors (spec 009, T18), and the size of the largest, of the model's
 VECTOR_PEN = "#1a1a1a"
 VECTOR_SHARE = 0.05
@@ -150,6 +152,8 @@ class ResultsView(ModelView):
         self.yielded: list = []
         self.yielded_items: list[QGraphicsPathItem] = []
         self.mark_size = 0.0
+        #: the pairs of the joints that slip or are open, ((x, y), state) (spec 015, D8)
+        self.joint_marks: list = []
         #: the displacement vectors shown: ((x, y), (dx, dy)) already scaled (spec 009, T18)
         self.vectors: list = []
         self.vector_item: Optional[QGraphicsPathItem] = None
@@ -164,6 +168,7 @@ class ResultsView(ModelView):
         if self.model is None:
             return
         self._draw_yielded()
+        self._draw_joint_marks()
         self._draw_vectors()
         pen = QPen(QColor(QUERY_PEN), 2.0)
         pen.setCosmetic(True)
@@ -229,6 +234,30 @@ class ResultsView(ModelView):
             item.setZValue(2.5)
             self.scene().addItem(item)
             self.yielded_items.append(item)
+
+    def _draw_joint_marks(self) -> None:
+        """A square at the pairs of the joints that slip, a circle at those
+        that are open (spec 015, D8)."""
+        self.joint_mark_items = []
+        if not self.joint_marks:
+            return
+        r = self.mark_size
+        for state, colour in (("slipping", JOINT_SLIP_PEN), ("open", JOINT_OPEN_PEN)):
+            path = QPainterPath()
+            for (x, y), s in self.joint_marks:
+                if s != state:
+                    continue
+                if state == "open":
+                    path.addEllipse(QPointF(x, y), r, r)
+                else:
+                    path.addRect(x - r, y - r, 2 * r, 2 * r)
+            pen = QPen(QColor(colour), 1.5)
+            pen.setCosmetic(True)
+            item = QGraphicsPathItem(path)
+            item.setPen(pen)
+            item.setZValue(2.6)
+            self.scene().addItem(item)
+            self.joint_mark_items.append(item)
 
     def show_field(self, drawn: Optional[Drawn], opacity: float = 1.0) -> None:
         self.drawn, self.opacity = drawn, opacity
@@ -368,6 +397,9 @@ class InterpretWindow(QMainWindow):
         self._mk("ssr_curve", "Strength Reduction Curve...", self.act_ssr_curve)
         self._mk("liner_forces", "Liner Forces...", self.act_liner_forces)
         self._mk("bolt_forces", "Bolt Forces...", self.act_bolt_forces)
+        self._mk("joint_values", "Joint Values...", self.act_joint_values)
+        self._mk("show_joint_states", "Joints Slipping or Open",
+                 self.act_show_joint_states).setCheckable(True)
         self._mk("query_line", "Line...", lambda: self.pick("line"))
         self._mk("query_polyline", "Polyline...", lambda: self.pick("polyline"))
         self._mk("query_boundary", "On a Boundary...", self.act_query_boundary)
@@ -385,6 +417,7 @@ class InterpretWindow(QMainWindow):
                             "-", "query_history", "-", "query_clear")),
                  ("Liners", ("liner_forces",)),
                  ("Bolts", ("bolt_forces",)),
+                 ("Joints", ("joint_values", "show_joint_states")),
                  ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors")),
                  ("Window", ("window_model",)))
         for title, keys in menus:
@@ -583,6 +616,43 @@ class InterpretWindow(QMainWindow):
         dlg = self.bolt_forces_dialog()
         if dlg is not None:
             dlg.exec()
+
+    def joint_values_dialog(self):
+        """The joints in the stage shown (spec 015, D8), or None without
+        joints or without results; the refusal is said."""
+        try:
+            got = self.session.call("joint_values", stage=self.stage_id, allow_invalid=True)
+        except OgrApiError as err:
+            self.statusBar().showMessage(fem_i18n.say(getattr(err, "message", str(err))), 8000)
+            return None
+        if not got["joints"]:
+            self.statusBar().showMessage(tr("No joint is in this stage."), 8000)
+            return None
+        from .joints import JointValuesDialog
+        return JointValuesDialog(got, self.session.model, self)
+
+    def act_joint_values(self) -> None:
+        dlg = self.joint_values_dialog()
+        if dlg is not None:
+            dlg.exec()
+
+    def act_show_joint_states(self, on: bool) -> Optional[str]:
+        """Mark the pairs of the joints that slip or are open in the stage
+        shown (or take them away). The refusal's text, or None."""
+        self.view.joint_marks = []
+        said = None
+        if on and self.stage_id is not None:
+            try:
+                got = self.session.call("joint_values", stage=self.stage_id, allow_invalid=True)
+                self.view.joint_marks = [((p["x"], p["y"]), p["state"]) for j in got["joints"]
+                                         for p in j["points"] if p["state"] != "elastic"]
+            except OgrApiError as err:
+                said = self._said(err)
+            nodes = np.asarray(self.session.model.mesh.nodes) if self.session.model.mesh else None
+            span = float(np.ptp(nodes, axis=0).max()) if nodes is not None and len(nodes) else 1.0
+            self.view.mark_size = 0.004 * span
+        self.view.show_field(self.view.drawn, self.view.opacity)
+        return said
 
     def critical_trial(self) -> Optional[int]:
         """The index of the trial of the critical factor, or None."""

@@ -229,6 +229,13 @@ class MainWindow(QMainWindow):
             {"op": "bolt_ungroup"}), None)
         self._mk("delete_bolt", "Delete Bolt", lambda: self.tools.start_bolt_pick(
             {"op": "bolt_delete"}), None)
+        # the joints (spec 015)
+        self._mk("joint_properties", "Joint Properties...", self.act_joint_properties, None)
+        self._mk("add_joint", "Add Joint", self.act_add_joint, None, "Ctrl+J")
+        self._mk("joints", "Joints...", self.act_joints, None)
+        self._mk("joint_networks", "Joint Networks...", self.act_joint_networks, None)
+        self._mk("delete_joint", "Delete Joint", lambda: self.tools.start(tc.DELETE_BOUNDARY),
+                 None)
         self._mk("define_materials", "Define Materials...", self.act_materials,
                  "define_materials")
         self._mk("assign", "Assign Properties...", self.act_assign, "assign", "Ctrl+A")
@@ -496,7 +503,8 @@ class MainWindow(QMainWindow):
         has = self.session.model is not None
         drawing = self.tools.mode == tc.DRAW
         for key in ("add_excavation", "add_external", "add_material", "add_stage", "add_circle",
-                    "move_vertex", "insert_vertex", "delete_vertex", "delete_boundary"):
+                    "move_vertex", "insert_vertex", "delete_vertex", "delete_boundary",
+                    "add_joint", "delete_joint"):
             disabled_reasons.gate(self._actions[key], has, tr("There is no model: File > New."))
         for key in ("draw_arc", "coords_table", "finish_boundary"):
             disabled_reasons.gate(self._actions[key], drawing,
@@ -1172,6 +1180,78 @@ class MainWindow(QMainWindow):
             if k is None:
                 return None
         return props[k].id
+
+    # ------------------------------------------------------------ joints
+    def joint_properties_dialog(self):
+        """The properties of the joints (spec 015, D9)."""
+        from .dialogs.joints import JointPropertiesDialog
+        return JointPropertiesDialog(lambda: self.session.model, self.said, self)
+
+    def act_joint_properties(self) -> None:
+        if self.session.model is not None:
+            self.joint_properties_dialog().exec()
+
+    def joints_dialog(self):
+        """The joints of the model: property, ends and stages (D3, D7)."""
+        from .dialogs.joints import JointsDialog
+        return JointsDialog(self.session.model, self.said, self)
+
+    def act_joints(self) -> None:
+        if self.session.model is not None:
+            self.joints_dialog().exec()
+
+    def joint_networks_dialog(self):
+        """The networks of parallel joints (D10)."""
+        from .dialogs.joints import JointNetworksDialog
+        return JointNetworksDialog(self.session.model, self.stage, self.said, self)
+
+    def act_joint_networks(self) -> None:
+        if self.session.model is None:
+            return
+        if self._joint_property(tr("Joint Networks")) is not None:
+            self.joint_networks_dialog().exec()
+
+    def _joint_property(self, title: str) -> Optional[str]:
+        """The joint property to draw with (asked when there are several), a
+        property defined first when there is none."""
+        m = self.session.model
+        if m is None:
+            return None
+        if not m.joint_properties:
+            self.statusBar().showMessage(tr("Define a joint property first: Properties > Joint "
+                                            "Properties."), 8000)
+            self.act_joint_properties()
+            m = self.session.model
+            if not m.joint_properties:
+                return None
+        props = list(m.joint_properties)
+        k = 0
+        if len(props) > 1:
+            k = self.ask_choice(title, tr("Joint property:"), [p.name or p.id for p in props], 0)
+            if k is None:
+                return None
+        return props[k].id
+
+    def act_add_joint(self) -> None:
+        """A joint drawn as a polyline (spec 015), of the property chosen,
+        installed in the stage shown; cut with the boundaries it crosses and
+        trimmed at the external."""
+        prop = self._joint_property(tr("Add Joint"))
+        if prop is not None:
+            self._joint_to_draw = prop
+            self.tools.start(tc.DRAW, md.JOINT)
+
+    def joint_drawn(self, args: dict) -> Optional[dict]:
+        """What the drawing tool gives for a joint, put with ``joint_add``."""
+        m = self.session.model
+        prop = getattr(self, "_joint_to_draw", None) or (
+            m.joint_properties[0].id if m is not None and m.joint_properties else None)
+        if prop is None:
+            self.statusBar().showMessage(tr("Define a joint property first: Properties > Joint "
+                                            "Properties."), 8000)
+            return None
+        stage = m.stages[self.stage].id
+        return self.do("joint_add", property=prop, vertices=args["points_xy"], install=stage)
 
     def act_add_bolt(self) -> None:
         """Bolts by two points each (head, tail), of the property chosen,

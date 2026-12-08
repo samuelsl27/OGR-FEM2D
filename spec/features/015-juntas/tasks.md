@@ -104,12 +104,17 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte D — v0.0.56: la interfaz
 
-- [ ] T15. **Las propiedades de junta** (diálogo y menú).
-- [ ] T16. **Dibujar y editar juntas** (polilínea; editar, borrar), **las redes** (diálogo, editar,
+- [x] T15. **Las propiedades de junta** (diálogo y menú).
+- [x] T16. **Dibujar y editar juntas** (polilínea; editar, borrar), **las redes** (diálogo, editar,
   desagrupar) y **su dibujo** en cada fase.
-- [ ] T17. **La tabla y el gráfico** a lo largo de la junta en la interpretación; los pares que
+- [x] T17. **La tabla y el gráfico** a lo largo de la junta en la interpretación; los pares que
   deslizan o están abiertos en el dibujo; las traducciones; la lista de la guía. Cierre de la parte D
   (changelog, 0.0.56).
+
+  *Hecho (2026-12-08, v0.0.56)*, T15 a T17 en un commit: `tests/test_gui_joints_v0056.py` (6 tests);
+  `gui/dialogs/joints.py`, `gui/interpret/joints.py`. Las acciones, en Contornos y Propiedades (no hay
+  menú Juntas en la barra: la spec 006, RF-13, la fija). Mutaciones, 10 de 10 a la primera; la lista
+  de la guía, en el changelog.
 
 ## Parte E — v0.0.57: los casos y el cierre
 

@@ -167,4 +167,11 @@ ES = {
     "Joint network": "Red de juntas",
     "Delete joint network": "Borrar red de juntas",
     "Ungroup joints": "Desagrupar juntas",
+    'Add Joint': 'Añadir junta',
+    'Joint Properties...': 'Propiedades de junta...',
+    'Joints...': 'Juntas...',
+    'Joint Networks...': 'Redes de juntas...',
+    'Delete Joint': 'Borrar junta',
+    'Joint Values...': 'Valores de las juntas...',
+    'Joints Slipping or Open': 'Juntas que deslizan o abiertas',
 }

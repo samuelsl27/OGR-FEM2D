@@ -395,6 +395,13 @@ class ToolController:
             self.say(tr(str(err)))
             return
         self.cancel(quiet=True)
+        if args["type"] == md.JOINT:
+            # a joint (spec 015): its property and stage are the window's
+            got = self.w.joint_drawn(args)
+            if got is not None:
+                self.say(tr("Joint added, cut with the boundaries it crosses."))
+            self.w.refresh_tools()
+            return
         got = self.w.do("boundary_add", **args)
         if got is not None:
             self._said_cuts(got)

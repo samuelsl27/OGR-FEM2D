@@ -44,6 +44,7 @@ KIND_PENS = {
     md.MATERIAL: ("#8b4513", "#d2915a", False),
     md.EXCAVATION: ("#b03a2e", "#ff7b6e", False),
     md.STAGE: ("#2e6fb0", "#7fb2ea", True),
+    md.JOINT: ("#7a3db8", "#c39bea", False),
 }
 MESH_PEN = ("#8a9399", "#6b7378")
 #: a mesh of another geometry (spec 004, RF-11): kept, and drawn so that it is not taken
@@ -256,6 +257,7 @@ class ModelView(QGraphicsView):
         self._draw_field()
         self._draw_liners()
         self._draw_bolts()
+        self._draw_joints()
         self._draw_conditions()
         self._draw_loads()
         self._draw_ssr_areas()
@@ -462,6 +464,28 @@ class ModelView(QGraphicsView):
             head.setZValue(5)
             self.scene().addItem(head)
             self.bolt_items.append(head)
+
+    def _draw_joints(self) -> None:
+        """Each joint (spec 015) over its boundary, thicker, in its
+        property's colour, faint in a stage it is not installed in."""
+        self.joint_items = []
+        colours = {p.id: p.color for p in self.model.joint_properties}
+        for k, j in enumerate(self.model.joints):
+            b = self.model.boundary(j.boundary)
+            if b is None:
+                continue
+            colour = QColor(colours.get(j.property, KIND_PENS[md.JOINT][0]))
+            on = self.stage < len(j.installed) and j.installed[self.stage]
+            if not on:
+                colour.setAlphaF(0.3)
+            pen = QPen(colour, 3.0)
+            pen.setCosmetic(True)
+            item = QGraphicsPathItem(_path(paths.boundary_line(b), False))
+            item.setPen(pen)
+            item.setData(0, ("joint", k, on))
+            item.setZValue(3.5)
+            self.scene().addItem(item)
+            self.joint_items.append(item)
 
     def _draw_loads(self) -> None:
         """Each load's arrows (``marks.load_arrows``), one item a load."""
