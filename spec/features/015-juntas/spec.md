@@ -1,24 +1,157 @@
 # Spec 015 — Juntas
 
-> **Borrador de alcance (2026-11-23), sin aprobar.** Fase 3 del plan de desarrollo
-> (`spec/constitution/plan_de_desarrollo.md`, «Spec 015 — Juntas»). Solo el **qué** y el
-> **porqué**, sin fórmulas ni decisiones tomadas. **Antes de abrirla hay que reevaluarla** (sección
-> siguiente); después, plan y tareas con el OK de la propietaria.
+> **Revisada el 2026-12-08.** Las cuatro decisiones de fondo las eligió la propietaria ese mismo día
+> entre las opciones propuestas: **el alcance** (el elemento, Mohr-Coulomb y Barton-Bandis, y las
+> redes deterministas de juntas paralelas; fuera el hiperbólico, la dilatancia con límite o
+> direccional, las redes estadísticas y el bulón-junta) (D1); **la integración en los nudos
+> (Newton-Cotes) y la junta abierta sin tracción**, sin factor de rigidez (D2, D4); **el SSR reduce
+> las juntas por defecto** (D11). El resto (D3, D5–D10, D12–D17) sale de ellas y de las fuentes, y va
+> con este documento para su OK. El cómo, en `plan.md`; las tareas, en `tasks.md`. Versiones (D17):
+> **v0.0.53** (A, el motor), **v0.0.54** (B, la malla con juntas), **v0.0.55** (C, el modelo, el
+> archivo, la traducción, las redes, las operaciones y los resultados), **v0.0.56** (D, la interfaz)
+> y **v0.0.57** (E, los casos 030 a 033 y el cierre). Lo que sigue a la revisión es el borrador de
+> alcance; donde no coincida, mandan las decisiones.
 >
 > **Desde la spec 012 (D5, 2026-12-07)**: la instalación y la retirada de los objetos de esta spec
 > son suyas, con el convenio de `docs/motor/fases.md` («Instalación y retirada de soportes»):
 > fase de instalación y, si la admite, de retirada, editables sin borrar el objeto; retirarlo
-> devuelve su fuerza como una excavación; qué pasa si su región se excava, aquí. La relajación
+> devuelve su fuerza como una excavación; qué pasa si su región se excava, aquí (D7). La relajación
 > de la 012 retiene la fuerza de excavación (D1), no reparte la tensión de campo.
 
+## Revisión del 2026-12-08
+
+### Lo que hay hoy en el código (v0.0.52)
+
+- **El motor ya suma grupos estructurales al solver sin tocar `rust/`** (013 y 014): las vigas y los
+  bulones son un grupo (`solver._Structures`) con su patrón, su actualización desde el estado del
+  inicio del escalón, su rigidez elástica, sus estados de fase a fase y la caída frágil con marca y
+  repetición del escalón (008, D5 bis; 014, D4). **Una junta es un grupo más**, sin grados propios:
+  une los grados de los nudos de sus dos caras.
+- **Las fases ya hacen lo que pide un objeto que entra y sale** (012; 014, D8): lo que entra empieza
+  con su estado de entrada, lo que sale deja su fuerza como carga, y las piezas se comprueban una a
+  una (los bulones unen los nudos de sus elementos).
+- **La malla no tiene juntas**: la spec 003 las dejó fuera. El mallador recibe un grafo con los
+  segmentos de los anillos de las regiones (`mesh/pslg.py`), el núcleo los conserva y devuelve la
+  cadena de nudos de cada uno, y `mesher.boundary_map` da, por tramo, los dos (elemento, lado) de
+  un contacto. **Falta todo lo de la junta**: un segmento que no limita regiones (puede acabar dentro
+  de una), las semillas de las regiones que una junta parte en dos, y los nudos duplicados.
+- **El modelo no tiene juntas**: sus contornos (`Boundary`) son de cuatro clases y `regions.build`
+  rechaza un lado suelto; `cuts.cut` ya pone un vértice donde un contorno cruza a otro, que es lo que
+  pide «la junta se interseca sola con los contornos» (D07). El archivo va por la versión 9.
+- **El SSR** reduce materiales con `reduction.reduced` (c/F, arctan(tan φ/F), ψ igual, σt/máx(F, 1),
+  la residual igual; 009, D5, D6, D10); los bulones y las vigas entran sin reducir.
+
+### El núcleo (`ogr_core` v0.2.23) y OGR Slip2D
+
+- **El núcleo no tiene la mecánica**: `WEAK_LAYER` es una polilínea de equilibrio límite que nunca
+  se interseca ni parte la malla; `BartonBandis` y `Hyperbolic` (`materials/builtin_models.py`) son
+  envolventes de resistencia sin rigidez ni dilatancia, la primera con un tope de 75° por defecto
+  (Barton y Choubey proponen 70°) y la segunda sin fuente citada. `statistics/` tiene variables
+  escalares y no distribuciones de orientación (Fisher) ni procesos de Poisson en el plano.
+  `refine.quality_triangulation` devuelve la cadena de nudos de cada segmento (lo que permite
+  duplicarlos) y rechaza los segmentos que se cruzan (las juntas se parten antes, D3).
+- **No se le pide nada**: la junta, su ley y la duplicación de nudos son de elementos finitos y de
+  este programa. Si más adelante Slip2D quisiera la ley de Barton-Bandis con su tope de 70°, sería una
+  petición a OGR-Core con este código como evidencia (anotado para la propietaria).
+- **OGR Slip2D**: capas débiles de equilibrio límite (`weak_layers.py`, herramienta de dibujo); nada
+  que reutilizar para la junta con rigidez.
+
+### Las fuentes, leídas y comprobadas
+
+Nuevas en `Bibliografia/08_Juntas_e_interfaces/` (2026-12-08; el índice, en su `00_LEEME.md`):
+
+| Fuente | Dónde | Qué da |
+|---|---|---|
+| **Vignollet, May y de Borst (2015)**, IJNME 102, 1733–1749 | Versión aceptada, §2 | **El elemento de espesor nulo**: el salto [[u]] = u⁺ − u⁻ = M uₑ (ecs. 14–15), la tracción en ejes locales tˡ = Dᵢ[[u]] (6)–(8), las fuerzas ∫MᵀRᵀt dΓ (16) y la rigidez ∫MᵀRᵀDᵢRM dΓ (17); **Gauss frente a Newton-Cotes** en el cuadrático (18)–(19): con Newton-Cotes cada par de nudos queda desacoplado y desaparecen las oscilaciones de la tracción con rigidez alta |
+| **Schellekens y de Borst (1993)**, IJNME 36, 43–66 | Copia de la TU Eindhoven, págs. 43–51 | El elemento integrado numéricamente o concentrado en los nudos (§2); con Gauss y rigidez alta, la tracción oscila; con Newton-Cotes o Lobatto, no (resumen). Es la fuente de la regla de D2 |
+| **Lourenço (1996)**, tesis, TU Delft | §4.2, págs. 48–59 (PDF + 11) | **La ley**: corte a tracción f₁ = σ − σ̄₁ con flujo asociado (4.3), su retorno (4.6) y su tangente (4.9); **Coulomb** f₂ = \|τ\| + σ tan φ − σ̄₂ (4.10) con potencial no asociado g₂ = \|τ\| + σ tan ψ − c (4.13), su retorno (4.15), la derivada (4.16) y **la tangente consistente (4.18)**; **la esquina tracción-corte** (4.33)–(4.34). Con tracción positiva, como el motor. Sin ablandamiento (σ̄ constantes, h = 0), es la ley perfectamente plástica de D3 |
+| **Barton y Choubey (1977)**, Rock Mech. 10, 1–54 | Original escaneado, pág. 4 | **(2) τ = σn tan[JRC log₁₀(JCS/σn) + φb]**; «arctan τ/σn = 70° is the suggested maximum allowable shear strength for design purposes»; φr en lugar de φb para juntas meteorizadas |
+| **Jaeger, Cook y Zimmerman (2007)** | §3.5, PDF 86–88; §12.3, PDF 382–387; §8.5 | **El plano de debilidad** (Jaeger 1960): (3.28) σ₁ − σ₂ = 2(S₀ + µσ₂)/[(1 − µ cot β) sin 2β], β entre la normal al plano y σ₁, compresión positiva (STR-06 y STR-27). **La junta en serie con la roca**: (12.15) dL = −(L/Er)dσ − (1/κn)dσ y (12.16) (STR-26); el macizo con familias de juntas paralelas, (12.86) 1/Ex = 1/Er + 1/(S κn) (la identidad de las redes, D10). Kirsch (8.104)–(8.106) para STR-28. La hipérbola de cierre de Bandis et al. (1983), (12.18)–(12.20): por si se pide la rigidez normal no lineal (fuera, D1) |
+| Hoek y Brown (1980), (57) | PDF 81 | La misma resistencia del plano de debilidad con β entre σ₁ y el plano: comprobación de la (3.28) |
+| Hoek (2023), cap. 4 | PDF 78–90 | Barton y Choubey con φr y sus límites (no vale con σn = 0, tope de 70°, σn ≤ JCS). Secundaria |
+
+**No conseguidas** (ninguna bloquea con las decisiones de abajo): Goodman, Taylor y Brekke (1968)
+(el elemento sale de Vignollet et al., que cita la misma idea); Bandis, Lumsden y Barton (1983)
+(sus ecuaciones, en JCZ §12.3); Deb y Das (2009, 2010) (las de STR-26 y STR-27 son las de JCZ);
+Esterhuizen, Filz y Duncan (2001) (el hiperbólico, fuera); Chen (STR-24, fuera); Dight (1982)
+(bulón-junta, fuera); Baecher et al. (1978), Dershowitz (1985) y Veneziano (redes estadísticas,
+fuera); Crouch y Starfield (la «deformación inicial» de la referencia, D5).
+
+### Las fichas releídas
+
+- **VER-STR-28** (`P09`): la junta radial a 32° con kn = ks = 100 GPa/m en roca de E = 5000 MPa,
+  a = 4 m. **La junta no es rígida**: su flexibilidad frente a la de la roca, E/(kn a) = 1.25 %, se
+  ve en σn junto a la pared (P09 midió de −0.6 % a −2 % en la referencia). La ficha se contradice
+  sobre si compara las tensiones de la junta o las del terreno: aquí, **las de la junta** (D16). El
+  dominio de la ficha (122 m, rodillos) está a 15a: aquí, más lejos (D16).
+- **VER-STR-06**: la columna de 5 × 10 m con una junta; la tabla 6.2 es la (3.28) de JCZ con σ₂ = 0 y
+  la rotura de la roca, 2c cos φ/(1 − sin φ) = 8.578 kPa; comprobado a 30°, 45° y 50°. Con T3 y
+  Mohr-Coulomb (rechazado, 002 D6): el caso fija su T6 (regla 9).
+- **VER-STR-26** y **VER-STR-27**: la junta en serie (JCZ 12.15) y el plano de debilidad con σ₃
+  (JCZ 3.28); valores de control recalculados: 0.21 mm y 1.64 mm; 148.3 y 192.5 MPa a 45°.
+- **VER-JNT-23** (`P19`): el ensayo de corte de la ficha gira (σn de −6.4 a −0.4 MPa); aquí, uno de
+  tensiones uniformes (D16). Su residual es igual al pico: no mueve nada (regla 7), y la residual se
+  prueba aparte. Sus valores de control, recalculados con la ley de Lourenço: cierre 0.3 mm,
+  τ = 1.742 MPa desde 0.174 mm, δn a 1 mm de −0.154, +0.001 y +0.177 mm con ψ = 10°, 20° y 30°.
+- **VER-JNT-22** (hiperbólico, experimental) y **VER-STR-24** (Chen): fuera (D1, D16).
+- **D07** y **M20**: cuatro criterios; Kn 100 000 y Ks 10 000 MPa/m por defecto (P21 los vio en
+  kPa/m con el modelo en kPa: el número por defecto no sigue a las unidades); extremos cerrados por
+  defecto («abierto» donde la junta llega a una superficie libre o a otra junta); instalación sin
+  retirada, y la junta se quita sola si se excava un lado; «deslizamiento desde la fase»; la
+  «deformación inicial» marcada por defecto; el factor 0.01 de la junta abierta (un ajuste del
+  proyecto); *Apply SSR* desmarcado; en axisimetría, deshabilitada; la tabla con
+  1.79769e+308 en lo excavado.
+
+### Decisiones
+
+VMB es Vignollet, May y de Borst (2015); L96, Lourenço (1996); BC77, Barton y Choubey (1977); JCZ,
+Jaeger, Cook y Zimmerman (2007).
+
+| # | Duda | Decisión | Por qué |
+|---|---|---|---|
+| D1 | Dudas 6, 8 y 10; RF-4, RF-9, RF-10: el alcance | (Elegido por la propietaria.) **Entran** el elemento junta con T3 y T6, las leyes **elástica, Mohr-Coulomb** (corte a tracción, pico y residual, dilatancia ψ constante) **y Barton-Bandis** (BC77, ec. 2), las fases, el SSR y **las redes deterministas de juntas paralelas** (D10). **Fuera**: el hiperbólico (Esterhuizen et al. 2001, sin conseguir; JNT-22 es experimental), la dilatancia con límite o direccional (sin fuente: ni la ficha de JNT-23 la da), la rigidez normal no lineal de Bandis (duda 10: solo resistencia), las redes estadísticas (Baecher, Veneziano, Voronoi: sin fuentes, a una spec propia) y el bulón-junta (Dight 1982 sin conseguir, sin caso, transcripción dudosa: aplazado) | Lo que tiene fuente leída y caso que lo valide |
+| D2 | Duda 2, RF-2: el elemento | **Espesor nulo** entre dos filas de nudos duplicados (VMB §2): [[u]] = u⁺ − u⁻ interpolado con las funciones del lado (lineales con T3, 2 + 2 nudos; cuadráticas con T6, 3 + 3), en ejes de la junta (s de su primer vértice al último, n = s girado 90° a la izquierda; la cara ⁺ es la de la izquierda), tˡ = (σn, τ) = D[[u]]ˡ, fuerzas ±∫Nᵀ Rᵀ tˡ ds y rigidez ∫MᵀRᵀDRM ds (VMB 16–17). **Integración de Newton-Cotes en los nudos** (elegido por la propietaria): pesos L/2 · (1, 1) con 2 + 2 nudos y L/2 · (1/3, 4/3, 1/3) con 3 + 3 (VMB 19; Schellekens y de Borst 1993); cada par de nudos es un punto de la ley, desacoplado de los demás. **Solo en deformación plana** (la axisimetría, rechazada: sin caso; como la referencia) | La regla sin oscilaciones con la rigidez alta que piden STR-28 y una junta casi cerrada; el resultado dice la regla (regla 12) |
+| D3 | Duda 3, RF-1: los nudos duplicados | **En el mallador de este programa** (`mesh/`), no en el núcleo: la junta entra como segmentos forzados (el núcleo los conserva) y, después de mallar, cada nudo de una junta se **parte por sectores**: los elementos que lo rodean se agrupan cruzando los lados que no son de junta, y cada grupo lleva su copia del nudo (los nudos intermedios del T6 de un lado de junta, siempre dos). Así una junta que acaba dentro de un material tiene su punta cerrada (un sector), una que llega a un contorno libre o a otra junta se abre, y un cruce en X da cuatro copias. **Extremo cerrado** (por defecto, como la referencia): en ese extremo se unen los dos sectores de sus dos caras; **abierto**, solo donde parte algo (un extremo abierto dentro de un material es un error: no haría nada, regla 7). Las juntas se cortan entre sí y con los contornos antes (`cuts`, como los contornos); una junta sobre un contorno de material lo comparte; sobre el contorno exterior, error. Las semillas de las regiones que una junta parte, a los dos lados de cada tramo | Lo que pide la geometría sin datos nuevos; el mismo algoritmo para T, X, puntas y contornos |
+| D4 | Duda 4, RF-6: la junta en tracción | (Elegido por la propietaria.) **Abierta, sin tracción**: el corte a tracción es perfectamente plástico (L96 4.3 y 4.6 con σ̄₁ = σt fija) y su tangente pierde la rigidez normal (L96 4.9 con h₁ = 0); **sin factor de rigidez**. Una junta abierta de lado a lado deja una pieza suelta o una tangente singular, que se dicen. El corte a tracción por defecto, **0** (como la referencia); Barton-Bandis, siempre 0 | La ley de su fuente, sin un número inventado que cambie el resultado |
+| D5 | Duda 5, RF-8: el estado con que entra | **La junta entra en equilibrio**: su tracción inicial en cada par de nudos es la media de σ·n de los dos elementos que la tocan, con el campo de tensiones de cada uno (constante en el T3; lineal por sus tres puntos en el T6) en ese punto; su salto, cero. En la primera fase, con el estado inicial: una junta sin excavación ni cargas no mueve nada. **Sin la «deformación inicial» de la referencia** (que la cierra con la tensión inicial; su fuente, Crouch y Starfield, sin conseguir). Lo que el reparto en los nudos no equilibra de un campo no constante es carga de la fase (se mide, regla 6) | La junta preexistente en un macizo ya cargado; la otra opción mueve el resultado de la primera fase sin fuente |
+| D6 | RF-3, RF-4, RF-5: las leyes | Por par de nudos, desde el estado del inicio del escalón con su incremento (como los puntos de los triángulos), tracción positiva. **Elástica**: kn, ks. **Mohr-Coulomb** (L96 con h = 0): corte a tracción σ − σt ≤ 0 (asociado); Coulomb \|τ\| + σ tan φ − c ≤ 0 con potencial \|τ\| + σ tan ψ; la esquina; tangentes consistentes (4.9), (4.18), cero en la esquina. Límites: c ≥ 0, 0 ≤ ψ ≤ φ < 90°, 0 ≤ σt ≤ c/tan φ. **Barton-Bandis** (BC77 ec. 2 con φr): \|τ\| ≤ σ'n tan[mín(φr + JRC log₁₀(JCS/σ'n), φmáx)] con σ'n = −σ, **φmáx = 70° por defecto** (BC77, pág. 4; va con el resultado), φr por encima de σ'n = JCS (Hoek 2023), sin tracción; el mismo potencial con ψ; retorno por Newton en Δλ (la dirección de retorno es fija, así que la tangente consistente es la continua en el punto final) | Las fórmulas de sus fuentes, sin nada añadido |
+| D7 | RF-6, RF-8: residual, fases y regiones | **Residual frágil** (como la 008, D5 bis, y la 014, D4): el par que llega a su pico, por corte o por tracción, se **marca** al converger el escalón y el escalón se repite con la residual (c_r, φ_r, σt_r; en Barton-Bandis, JRC = 0, τ = σ'n tan φr); sin residual, perfectamente plástica. **Fase de instalación** (la primera por defecto) **y «desliza desde la fase»** (antes, elástica; como la referencia), sin retirada. **Antes de instalarse, sus dos caras son un nudo** (las copias comparten grados). **Un elemento junta sale si sale el elemento de cualquiera de sus caras** (D07: la referencia la quita) y deja su fuerza como carga; vuelve, con D5, si vuelven los dos. **Con agua en la fase, error** (la presión dentro de la junta es de la fase 4) | El convenio de la 012; la marca y la repetición, ya probadas; una junta con agua sin su presión daría un desequilibrio sin física |
+| D8 | RF-3: los resultados | Por fase, por junta y por par de nudos: **σn, τ, los saltos δn y δs** (totales desde su instalación), el deslizamiento plástico, el estado (**elástico, desliza, abierta**) y la marca; lo que no existe en la fase (excavado, sin instalar), **sin dato** (`None`), nunca 1.79769e+308. Tracción positiva y δn positivo al abrirse en el motor; en la interpretación, **σn con compresión positiva** (en `model/conventions.py`, el único sitio). En el `.h5`, grupos opcionales; una consulta (`joint_values`); el informe; en la interpretación, **la tabla y el gráfico a lo largo de la junta** (σn, τ, δn, δs frente a la distancia, por fase; se adelantan de la 016, como en la 013 y la 014) y el dibujo de los pares que deslizan o están abiertos | Lo que pide H2 y lo que da la referencia (D07 §3) |
+| D9 | El modelo y el archivo | **Propiedades de junta** (tabla: nombre, color, criterio, kn y ks, c, φ, ψ, σt y la residual; JRC, JCS, φr, φmáx; si el SSR la reduce) con los valores por defecto de la referencia (kn = 10⁸ y ks = 10⁷ kPa/m, φ = 35°, JRC 9, JCS 90 MPa, φr 28°), que van con el resultado (regla 12). **Juntas**: una polilínea abierta (un contorno de clase `joint`, que se corta con los demás como ellos), su propiedad, sus dos extremos, su fase de instalación y la de «desliza desde», su nombre y la red de la que sale. **Versión 10** del archivo, que lee la 9. La malla guardada lleva sus elementos junta y las copias de cada nudo | Como los bulones; la junta es geometría (parte la malla) y la huella de la malla la incluye |
+| D10 | Duda 6, RF-9, H3: las redes | (Elegido por la propietaria: las deterministas.) **Familias de juntas paralelas** dentro de un contorno cerrado: ángulo, separación normal, un punto por el que pasa una, y longitud **infinita** (recortada al contorno) o **finita** con su puente entre juntas de una misma línea y el desfase entre líneas (fracción de longitud + puente). Sin azar: «misma red» por construcción (H3). Las juntas generadas son juntas normales con el id de su red; la red se puede **editar** (se regeneran) y **desagrupar**. **Identidad**: un bloque con una familia paralela en compresión da el módulo de JCZ (12.86) | Lo que no necesita fuente; las estadísticas esperan las suyas |
+| D11 | Duda 7, RF-11: el SSR | (Elegido por la propietaria.) **Se reducen por defecto**, con su casilla por propiedad: las reglas de los materiales (`reduction.reduced`: c/F, arctan(tan φ/F), ψ igual, σt/máx(F, 1), la residual igual); Barton-Bandis, **tan φ total/F** en cada σn (la regla de Griffiths y Lane aplicada a la resistencia de pico: JRC y φr se reducen juntos, sin fuente propia, dicho con el resultado). El resultado lista las propiedades reducidas | Como los materiales (009, D11); el defecto de la referencia cambiaba el factor sin decirlo (P21) |
+| D12 | Casos límite | Juntas en T y en X, puntas cerradas, extremos en contornos libres: D3. Junta en una excavación: D7. Junta muy corta o casi paralela a otro segmento: las avisa el mallador (spec 003). Rigidez nula: válida (σt y la resistencia, no); una junta de rigidez nula de lado a lado, una pieza suelta. Junta que entra en una excavación por su punta: la parte de dentro se excava con ella | Lo que ya dicen 003 y 012 |
+| D13 | RF-12: Python y Rust | **No se toca `rust/`**: las juntas las calcula la referencia en Python para las dos variantes, como vigas y bulones (013 y 014, D11); Rust = referencia en las identidades | Los pares de una junta son pocos al lado de los puntos de los triángulos; la 011 medirá si una red grande lo pide |
+| D14 | Axisimetría | **Fuera**: el motor y el modelo rechazan juntas en axisimetría | Sin caso; la referencia tampoco |
+| D15 | Unidades y signos | kn y ks en **kPa/m** (fuerza por área y por desplazamiento); c, σt, JCS en kPa; ángulos en grados en el modelo y radianes en el motor. τ positiva cuando la cara ⁺ desliza hacia +s respecto a la ⁻ | Lo de los demás objetos |
+| D16 | Validación | **Caso 030, STR-28** (validación, Kirsch): un cuarto de corona con una junta radial a 32° (con los rodillos de los ejes, las cuatro simétricas), contorno fijo lejano, σv = 8 y σh = 4 MPa, E = 5000 MPa, ν = 0.3, a = 4 m; **las tracciones de la junta** frente a Kirsch proyectado, con **dos rigideces**: la de la ficha (100 GPa/m), con la tolerancia que da su flexibilidad estimada antes de medir, y una casi rígida (10⁸ MPa/m), con la de la malla: la junta muy rígida es el medio continuo (identidad de la spec) y no oscila (D2). **Caso 031, STR-06 y STR-27** (validación, JCZ 3.28): la columna con una junta a varias inclinaciones, a compresión uniaxial (y con σ₃ de STR-27), con desplazamiento impuesto: la meseta de la reacción frente a la resistencia del plano de debilidad o de la roca. **Caso 032, JNT-23** (identidad de la ley, RF-7): un corte directo de **tensiones uniformes** (el bloque superior con ux impuesto en todos sus nudos y la presión arriba) con las cuatro fases de la ficha y ψ = 0, 10, 20 y 30°, frente a la ley en forma cerrada (L96); una serie con residual (que la ficha no prueba) y otra de Barton-Bandis (BC77). **Caso 033, STR-26** (validación, JCZ 12.15): columnas con una y dos juntas horizontales, u(y) = P y (1 − ν²)/E + Σ P/kn (deformación plana). Las tolerancias, escritas antes de medir (T0b); las mallas, por sus estudios (regla 9). **Identidades** (en la suite): el parche (σn y τ uniformes exactos, T3 y T6); el sólido rígido a través de la junta sin fuerzas; la junta muy rígida igual al continuo; ks = 0, caras lisas; la junta que entra sin mover nada (D5); la red frente a JCZ 12.86; Rust = referencia. **Regla 7**: kn, ks, c, φ, ψ, σt, la residual, JRC, JCS, φr, φmáx, los extremos, la instalación, «desliza desde» y la casilla del SSR mueven el número. **STR-24** (Chen) y **JNT-22**, fuera | Cada ley contra su fuente en un ensayo uniforme (RF-7); los casos de la fase con su solución |
+| D17 | Partes y versiones | **Cinco partes, todas en `main`** (no tocan `rust/`): **A, v0.0.53**, el motor (elemento, leyes, fases, resultados, SSR) con sus identidades; **B, v0.0.54**, la malla con juntas (los segmentos, las semillas, los sectores, los extremos); **C, v0.0.55**, el modelo, el archivo, la traducción, las redes, las operaciones, el `.h5`, la consulta y el informe; **D, v0.0.56**, la interfaz (propiedades, dibujar y editar juntas, redes, tabla, gráfico y dibujo); **E, v0.0.57**, los casos 030 a 033, `docs/motor/juntas.md` y el cierre | Como en la 013 y la 014, con la malla aparte: es lo nuevo de esta spec |
+
+### Consecuencias en el resto del proyecto
+
+- **Spec nueva (sin número aún)**: las redes estadísticas (Baecher, Veneziano, Voronoi), con sus
+  fuentes por conseguir y `ogr_core.statistics` (que necesitaría distribuciones de orientación: una
+  petición al núcleo, si se abre).
+- **Bulón-junta (Dight 1982)**: aplazado; se apoyará en los cruces de `model/bolts.path` y en las
+  copias de los nudos de esta spec.
+- **Spec 016**: la interfaz estructural (revestimiento + junta) usará este elemento; los gráficos de
+  juntas llegan aquí (D8).
+- **Fase 4**: la presión del agua en la junta (D7 la rechaza hasta entonces).
+- **Spec 020**: los casos de SSR con juntas (VER-JNT-01 a -21), con las redes estadísticas.
+- `plan_de_desarrollo.md`, «Spec 015»: el alcance de D1 y las cinco partes.
+- Fichas VER-STR-06, -26, -27 y -28 y VER-JNT-23, en su «Seguimiento» al cerrar; S06, duda 12
+  (dilatancia en juntas), resuelta con D1 y D6.
+
 ## Antes de abrirla: reevaluar esta spec
+
+*(Todos hechos el 2026-12-08: lo encontrado, en «Revisión del 2026-12-08».)*
 
 Este borrador se escribió antes de que existieran las specs que lo preceden; el código, el núcleo y
 OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
 
-- [ ] Contrastarla con el código de este programa y con las specs cerradas desde el 2026-11-23: qué
+- [x] Contrastarla con el código de este programa y con las specs cerradas desde el 2026-11-23: qué
       ya está hecho, qué cambió y qué se movió de sitio.
-- [ ] Mirar qué tienen ya OGR Slip2D y `ogr_core` en la etiqueta fijada. Lo genérico se pide a la
+- [x] Mirar qué tienen ya OGR Slip2D y `ogr_core` en la etiqueta fijada. Lo genérico se pide a la
       sesión de OGR-Core, no se copia (`AGENTS.md`, «Un núcleo y varios programas»). Puntos de
       partida vistos al escribir el borrador (núcleo v0.2.6):
       - Aquí: la spec 003 dejó fuera las juntas con nudos duplicados; `ogr_fem2d/mesh/pslg.py`
@@ -34,10 +167,10 @@ OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
         presión interna, deslizamiento desde una fase, redes, *Apply SSR*, tabla de resultados),
         `reproducciones/P09` (STR-28), `P19` (JNT-23, sin dilatancia) y `P21` (redes y SSR);
         teoría en `C_teoria/T04`, `T02` §2 (bulón-junta) y `T07a` §9 (criterios de juntas).
-- [ ] Leer y comprobar las fuentes de «Validación numérica» y de «Fuentes por conseguir»; las fichas
+- [x] Leer y comprobar las fuentes de «Validación numérica» y de «Fuentes por conseguir»; las fichas
       de los casos no son fuente.
-- [ ] Releer las fichas de los casos que la cierran y su «Seguimiento».
-- [ ] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
+- [x] Releer las fichas de los casos que la cierran y su «Seguimiento».
+- [x] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
       la propietaria.
 
 ## Depende de

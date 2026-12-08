@@ -1,0 +1,87 @@
+# Tareas — Spec 015, juntas
+
+> **Escritas el 2026-12-08** con D1–D17 de `spec.md` y el plan de `plan.md`.
+
+Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
+- este archivo y el changelog de su parte, al día;
+- la suite entera en verde
+  (`QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py --jobs 8`);
+- el commit en `main`, sin push hasta que la propietaria lo pida.
+
+Cada test lleva su cabecera y tiene dientes: mutaciones sistemáticas, anotadas aquí. Las tareas de
+interfaz cierran además con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si
+una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
+
+## Antes de programar
+
+- [x] T0. **Spec, plan y tareas**, con D1–D17, en un commit propio, con `plan_de_desarrollo.md` al
+  día en la fila y la sección de la 015.
+- [ ] T0b. **Los casos 030 a 033 escritos antes de medir** (D16): `caso.md` y `esperado.json` con la
+  fuente, los valores (`comprobaciones/kirsch_junta.py`, `plano_debilidad.py`, `corte_uniforme.py`,
+  `columna_en_serie.py`), las tolerancias y su porqué; las mallas por fijar.
+
+  *Hecho cuando:* los casos están en un commit propio, antes de cualquier medida.
+
+## Parte A — v0.0.53: el motor
+
+- [ ] T1. **La junta en la referencia** (`engine/reference/joint.py`): `JointLaw`, las tres leyes
+  (elástica, Mohr-Coulomb con sus tres modos, Barton-Bandis), el par, `SystemJoint` y `Joints`.
+
+  *Hecho cuando:* cada ley da la de su fuente en un par (L96, BC77); la tangente coincide con
+  diferencias finitas; el elemento: parche exacto, sólido rígido sin fuerzas.
+- [ ] T2. **La entrada del motor** (D3, D7, D14): `JointLaw`, `Joint`; `EngineModel.joint_laws`,
+  `joints`; `Stage.joints_active`; las reglas (incluidas `joint_axisymmetric` y `joint_water`);
+  `docs/motor/entrada.md`. Empieza `CHANGELOG_v0.0.53.md`.
+- [ ] T3. **El solver y las fases** (D5, D7, D8): las juntas en `_Structures`; la marca y la
+  repetición; los alias por fase en `_stages`; lo que entra en equilibrio y lo que sale; las piezas;
+  `StageOutcome` con las juntas; `stage_from` y el SSR con juntas (D11).
+
+  *Hecho cuando:* sin juntas, los mismos bits; una junta sin instalar da la malla sin partir; la
+  junta que entra no mueve nada; el bloque que desliza; la residual; «desliza desde»; excavar un lado;
+  las piezas; el SSR reduce o no según la casilla.
+- [ ] T4. **Regla 7 en el motor y Rust = referencia** (kn, ks, c, φ, ψ, σt, la residual, JRC, JCS,
+  φr, φmáx, «desliza desde», la casilla del SSR).
+- [ ] T5. **Cierre de la parte A**: `docs/motor/juntas.md`, el changelog, la versión 0.0.53, la suite
+  entera.
+
+## Parte B — v0.0.54: la malla con juntas
+
+- [ ] T6. **La entrada del mallador** (`MeshInput.joints`) y sus reglas; `docs/malla/entrada.md`.
+- [ ] T7. **El grafo**: los tramos de junta y sus semillas (`pslg.py`).
+- [ ] T8. **Partir** (`mesh/joints.py`): los sectores, los extremos, las copias, los elementos junta;
+  `Mesh.joints` y `Mesh.copies`; con T3 y T6.
+- [ ] T9. **Cierre de la parte B**: el changelog, la versión 0.0.54, la suite entera.
+
+  *Hecho cuando:* una junta que cruza una región, una que acaba dentro, T y X, extremos abiertos y
+  cerrados, sobre un contorno de material, con T3 y T6, y la misma malla dos veces.
+
+## Parte C — v0.0.55: el modelo, el archivo, la traducción, las redes, las operaciones y los resultados
+
+- [ ] T10. **El modelo** (D9): `JointProperty`, `Joint`, `JointNetwork`, la clase de contorno
+  `joint`; sus reglas; `regions` y `cuts` con juntas; las ediciones.
+- [ ] T11. **El archivo** versión 10, que lee la 9; la huella; `docs/modelo/formato.md`.
+- [ ] T12. **La traducción**: las juntas a la malla y al motor; las condiciones sobre las copias;
+  `deciding_values` (los valores por defecto, la regla, φmáx, los extremos, el SSR; regla 12); los
+  errores con el nombre de la junta.
+- [ ] T13. **Las redes** (D10) y **las operaciones**: `joint_property_set`, `joint_property_delete`,
+  `joint_add`, `joint_edit`, `joint_delete`, `joint_network_add`, `joint_network_edit`,
+  `joint_ungroup`; el catálogo.
+- [ ] T14. **Los resultados**: por fase en el `.h5`; `joint_values`; el informe. Cierre de la parte C
+  (changelog, 0.0.55).
+
+## Parte D — v0.0.56: la interfaz
+
+- [ ] T15. **Las propiedades de junta** (diálogo y menú).
+- [ ] T16. **Dibujar y editar juntas** (polilínea; editar, borrar), **las redes** (diálogo, editar,
+  desagrupar) y **su dibujo** en cada fase.
+- [ ] T17. **La tabla y el gráfico** a lo largo de la junta en la interpretación; los pares que
+  deslizan o están abiertos en el dibujo; las traducciones; la lista de la guía. Cierre de la parte D
+  (changelog, 0.0.56).
+
+## Parte E — v0.0.57: los casos y el cierre
+
+- [ ] T18. **Los casos 032 y 033** (JNT-23, STR-26): medidos y en la suite.
+- [ ] T19. **Los casos 030 y 031** (STR-28; STR-06 y STR-27): estudio de malla, medidos y en la suite.
+- [ ] T20. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/juntas.md`, el plan de
+  desarrollo, la hoja de ruta, las fichas VER-STR-06, -26, -27 y -28 y VER-JNT-23, S06 y el
+  changelog 0.0.57.

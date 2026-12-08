@@ -49,7 +49,7 @@ numeración 004–019 es la de este plan; desde la 020 son specs nuevas.
 | 012 | `012-fases-de-construccion` | 3 | **Cerrada el 2026-12-07** (D1–D13, aprobadas): relleno y reactivación, material por fase, relajación sobre la fuerza de excavación, piezas sin sujetar con su nombre y resumen por fase; A, el motor (v0.0.40); B, el modelo y los resultados (v0.0.41); C, la interfaz (v0.0.42); D, el caso 024 y el cierre (v0.0.43). Sin propiedades por fase (D4) y sin la instalación de soportes, que pasa a la 013–016 con el convenio fijado aquí (D5) |
 | 013 | `013-revestimientos` | 3 | **Cerrada el 2026-12-07** (v0.0.45 a v0.0.48), con D1–D17 aprobadas (D17, la lectura de N y V en los vértices, y M del caso 025 como comparación: decisiones de la propietaria sobre los dos hallazgos). **Abierta el 2026-12-07** (D1–D16; D1, D5–D8 y D13 elegidas por la propietaria): Euler-Bernoulli y Timoshenko, sección compuesta por capas perfectamente plásticas, rótulas, peso, instalación y retirada por fase, tabla y diagramas de esfuerzos; A, el motor (v0.0.45); B, el modelo y los resultados (v0.0.46); C, la interfaz (v0.0.47); D, los casos 025 (STR-07) y 026 (STR-16) y el cierre (v0.0.48) |
 | 014 | `014-bulones` | 3 | **Cerrada el 2026-12-08** (v0.0.49 a v0.0.52): la propietaria aprobó D2, D3, D6–D14 y D16 y aceptó el hallazgo del caso 029 (los anclados, por debajo de la banda estimada) sin cambiar la banda. **Abierta el 2026-12-07** (D1–D16; D1, D4, D5 y D15 elegidas por la propietaria): anclado en los extremos (y puntal), totalmente adherido, con interfaz (y clavo) y anclaje, con un solo elemento de barra atado a la malla; el cable fuera; rotura frágil a la residual; los dos pretensados; patrón sobre un tramo; tabla y gráfico de axil. A, el motor (v0.0.49); B, el modelo y los resultados (v0.0.50); C, la interfaz (v0.0.51); D, los casos 027 (STR-12) y 028 (STR-20), validaciones, y 029 (STR-21), comparación, y el cierre (v0.0.52) |
-| 015 | `015-juntas` | 3 | Con STR-06, que es una junta discreta |
+| 015 | `015-juntas` | 3 | **Abierta el 2026-12-08** (D1–D17; D1, D2, D4 y D11 elegidas por la propietaria): el elemento de espesor nulo con T3 y T6 integrado en los nudos, Mohr-Coulomb (tracción, pico y residual frágil, ψ constante) y Barton-Bandis, la junta abierta sin tracción, la junta que entra en equilibrio, las redes deterministas de juntas paralelas, el SSR que las reduce por defecto; fuera el hiperbólico, las redes estadísticas y el bulón-junta. A, el motor (v0.0.53); B, la malla con juntas (v0.0.54); C, el modelo y los resultados (v0.0.55); D, la interfaz (v0.0.56); E, los casos 030 (STR-28), 031 (STR-06 y STR-27), 032 (JNT-23) y 033 (STR-26) y el cierre (v0.0.57) |
 | 016 | `016-interfaz-estructural-y-contornos-infinitos` | 3 | Con pilotes, y con los geosintéticos desde la 010 (su D14) |
 | 017 | `017-flujo-estacionario` | 4 | |
 | 018 | `018-flujo-no-saturado-y-transitorio` | 4 | Con la tensión efectiva no saturada |
@@ -402,7 +402,15 @@ Carranza-Torres 2002), 4 (signo del momento de los revestimientos), 12 (dilatanc
   *Revisada el 2026-12-07 (D1–D16)*: cuatro tipos con un elemento de barra (Crisfield 1991, cap. 2) atado a la malla con las funciones del elemento y una interfaz simétrica; el cable fuera (sin fuente); la solución de STR-21 deducida aquí y contrastada con el manual, con tres erratas suyas corregidas, y STR-21 como comparación (un bulón atado en un punto es, en 2D, una carga puntual); STR-12 y STR-20 validados con la solución cerrada de la barra con interfaz.
 - **Spec 015 — Juntas**: elemento junta (Goodman et al. 1968), criterios Mohr-Coulomb,
   Barton-Bandis e hiperbólico, con dilatancia; redes de juntas (T04: Baecher, Veneziano, Voronoi…);
-  interacción bulón-junta (Dight 1982).
+  interacción bulón-junta (Dight 1982). *Revisada el 2026-12-08 (D1–D17)*: el elemento de espesor nulo
+  (Vignollet, May y de Borst 2015) integrado en los nudos (Schellekens y de Borst 1993), la ley de
+  Lourenço (1996) sin ablandamiento (corte a tracción, Coulomb con dilatancia, la esquina) y
+  Barton-Bandis (Barton y Choubey 1977, tope de 70°); la junta abierta sin tracción y sin factor de
+  rigidez; la junta que entra en equilibrio (sin la «deformación inicial» de la referencia); nudos
+  partidos por sectores en el mallador; las redes deterministas de juntas paralelas (identidad: JCZ
+  12.86); el SSR las reduce por defecto; el hiperbólico, las redes estadísticas y el bulón-junta,
+  fuera (sin fuentes); casos 030 (STR-28, dos rigideces), 031 (STR-06 y STR-27, plano de debilidad
+  de JCZ 3.28), 032 (JNT-23 con un corte de tensiones uniformes) y 033 (STR-26).
 - **Spec 016 — Interfaz estructural, elementos infinitos y resultados de soporte**: interfaz
   estructural, elementos infinitos en el contorno (5 casos; fuente por localizar), gráficos de
   bulones, revestimientos y juntas en la interpretación. *Desde la 010 (su D14, 2026-12-06)*: los
