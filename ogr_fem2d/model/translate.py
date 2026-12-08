@@ -399,6 +399,9 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
         for k, s in enumerate(base.stages):
             fp = (flows[k].point_pressures(xy, per, m.water.gamma_w) if k in flows else None)
             w = water.stage_water(m, base, k, s.active, xy, fp)
+            if k in flows:
+                flows[k].notes["suction_cut"] = w.suction_cut
+                flows[k].notes["ponding"] = _unponded_heads(ctx, flows[k], k)
             wet.append(replace(s, pore_pressures=w.pressures, unit_weights=w.unit_weights,
                                edge_loads=s.edge_loads + w.edge_loads))
         base = replace(base, stages=tuple(wet))
@@ -410,6 +413,42 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
     except em.InputError as err:
         raise md.ModelError([_name_engine_problem(p, ctx, lined.beam_liner)
                              for p in err.problems]) from None
+
+
+def _unponded_heads(ctx, sf, k: int) -> list[int]:
+    """The conditions of total head that put the water over the GROUND (a
+    span of the external boundary whose outward normal points up), above
+    its nodes, where no water table of the stage ponds at that level (spec
+    017, D12): the water over the ground does not load it then, and the
+    result says so. A head on a side of the model is a pressure in the
+    ground, not water over it."""
+    from ogr_core.hydraulic import water_rules as wr
+    m = ctx.model
+    ext = next(b for b in m.boundaries if b.kind == md.EXTERNAL)
+    vs = ext.vertices
+    area = 0.5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(vs, vs[1:] + vs[:1]))
+    surfaces = water.stage_surfaces(m, k)
+    scale = max(1.0, max(abs(c) for p in ctx.mesh.nodes for c in p))
+    out = []
+    for i, c in enumerate(m.flow_conditions):
+        if c.kind != md.TOTAL_HEAD or c.span is None or c.span.boundary != ext.id                 or not c.active[k]:
+            continue
+        h = c.values[k]
+        nodes = []
+        for j in md.span_indices(ext, c.span):
+            (ax, ay), (bx, by) = ext.segment(j)
+            up = (ax - bx) if area > 0.0 else (bx - ax)        # the y of the outward normal
+            if up > 1e-9 * scale:
+                nodes += conditions.segment_nodes(ctx, ctx.segment_of[(ext.id, j)])
+        for n in nodes:
+            x, y = ctx.mesh.nodes[n]
+            if h <= y + 1e-9 * scale:
+                continue
+            level = wr.ponded_water_level(surfaces, x) if surfaces else None
+            if level is None or abs(level - h) > 1e-6 * scale:
+                out.append(i)
+                break
+    return out
 
 
 # -------------------------------------------------- errors with model names

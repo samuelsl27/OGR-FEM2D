@@ -54,23 +54,36 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.64: resultados, consultas, operaciones, apertura e informe
 
-- [ ] T6. **El `.h5`** (D10): el grupo `flow` por fase; *solo el flujo* (D13); `docs/resultados/formato.md`.
-- [ ] T7. **El catálogo y las consultas**: las magnitudes; la sección, el balance, las líneas de
+- [x] T6. **El `.h5`** (D10): el grupo `flow` por fase; *solo el flujo* (D13); `docs/resultados/formato.md`.
+- [x] T7. **El catálogo y las consultas**: las magnitudes; la sección, el balance, las líneas de
   flujo, la freática y la cara de rezume.
-- [ ] T8. **Las operaciones** (D13): `flow_run` y las consultas (las del modelo, hechas en la T5);
+- [x] T8. **Las operaciones** (D13): `flow_run` y las consultas (las del modelo, hechas en la T5);
   `docs/operaciones/catalogo.md`.
-- [ ] T9. **La apertura de Slip2D** (D14) y **el informe** (D9, D12). Cierre de la parte B: el
+- [x] T9. **La apertura de Slip2D** (D14) y **el informe** (D9, D12). Cierre de la parte B: el
   changelog, la versión 0.0.64, la suite entera.
+
+  *Hecho el 2026-12-08* (CHANGELOG_v0.0.64). Lo encontrado: las líneas de corriente del núcleo
+  dependen de la escala de la velocidad (`_exit` compara un tiempo con una longitud; reportado en
+  `pedido_ogr_core_flujo.md`, y aquí las velocidades van divididas por la mayor); el aviso de D12 en
+  los lados del modelo (precisado: solo el terreno); D13 precisada (`flow_run` sin escribir el `.h5`).
+  Mutaciones, 6 de 6 atrapadas: la normal de la sección a la derecha; un lado compartido contado dos
+  veces; las líneas sin la escala; el aviso en los lados; el *Simple* sin decirlo; la infiltración
+  fuera del balance.
 
 ## Parte C — v0.0.65: la ventana
 
-- [ ] T10. **Las propiedades y los ajustes**: el método `fem` y la propiedad hidráulica en su
+- [x] T10. **Las propiedades y los ajustes**: el método `fem` y la propiedad hidráulica en su
   diálogo; los ajustes del flujo.
-- [ ] T11. **Las condiciones del flujo** (herramienta y diálogo) y **las secciones de descarga**
+- [x] T11. **Las condiciones del flujo** (herramienta y diálogo) y **las secciones de descarga**
   (dibujar y borrar), con sus símbolos; *calcular solo el flujo*.
-- [ ] T12. **La interpretación del flujo**: magnitudes, freática, cara de rezume, líneas de flujo,
+- [x] T12. **La interpretación del flujo**: magnitudes, freática, cara de rezume, líneas de flujo,
   caudal de las secciones, balance. Cierre de la parte C: censos, la lista por componente, el
   changelog, la versión 0.0.65, la suite entera.
+
+  *Hecho el 2026-12-08* (CHANGELOG_v0.0.65). Las partes B y C van en un mismo commit (el código de las
+  dos se escribió a la vez; la suite entera, una vez sobre las dos). Lo encontrado: la fusión de los
+  triángulos de la interpretación con la clave sin el flujo; el test de tiempo del caso 005 falla
+  también en `HEAD` hoy (1.03–1.08 s; la máquina), sin tocar su umbral.
 
 ## Parte D — v0.0.66: los casos y el cierre
 

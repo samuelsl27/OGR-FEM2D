@@ -80,13 +80,25 @@ _ENTRIES = [
           "the grid of pressures, which its groundwater method ({method}) does not read"),
     _spec("fem.import.suction",
           "the suction of the grid: here u >= 0 (spec 010, D10)"),
-    _spec("fem.import.fea_method", "the finite-element groundwater method (phase 4)"),
+    _spec("fem.import.fea_conditions",
+          "the conditions of its finite-element groundwater: they go by the nodes of its own "
+          "mesh (spec 017, D14); give them again on the boundaries (Groundwater > Flow "
+          "Conditions)"),
+    _spec("fem.import.hydraulic",
+          "the hydraulic properties of the materials: Ks, K2/K1, the angle of K1 and the "
+          "function k(psi) (spec 017, D14)"),
+    _spec("fem.import.fem_no_hydraulic",
+          "material {material}: its finite-element pore pressure, without a hydraulic "
+          "property: it comes without water"),
+    _spec("fem.import.k_psi_simple",
+          "material {material}: its function k(psi) Simple has no published source: it comes "
+          "constant (spec 017, D4)"),
     _spec("fem.import.excess", "the excess pore pressure (B-bar)"),
     _spec("fem.import.drawdown", "the rapid drawdown"),
     _spec("fem.import.transient", "the transient groundwater"),
     _spec("fem.import.pore_fem",
-          "material {material}: its finite-element pore pressure (phase 4): it comes without "
-          "water"),
+          "material {material}: its pore pressure method is not one this program knows: it "
+          "comes without water"),
     _spec("fem.import.no_surface",
           "material {material}: no water surface of its kind: it comes without water"),
     _spec("fem.import.surface_resolved",

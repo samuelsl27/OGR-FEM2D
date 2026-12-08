@@ -89,7 +89,7 @@ FIRST = "sigma_1"
 DEFAULT_PALETTE = "Viridis"
 #: the core's quantity of each unit of the catalogue (None: shown as it is)
 UNIT_Q = {qt.PRESSURE: Q.PRESSURE, qt.LENGTH: Q.LENGTH, qt.DIMENSIONLESS: None,
-          qt.ANGLE: None}
+          qt.ANGLE: None, "flux": None}
 #: the ranges, as the window offers them
 RANGES = ((drawing.AUTO_STAGE, "This stage"), (drawing.AUTO_ALL, "All stages"),
           (drawing.CUSTOM, "Custom (Contour Options)"))
@@ -98,12 +98,16 @@ SOURCE_TEXT = {qt.STRESS: "Recovered at the nodes (SPR, material by material)",
                qt.EFFECTIVE: "Recovered at the nodes (SPR, material by material)",
                qt.PORE: "Recovered at the nodes (SPR, material by material)",
                qt.STRAIN: "Recovered at the nodes (SPR, material by material)",
-               qt.DISPLACEMENT: "At the nodes (the finite-element field)"}
+               qt.DISPLACEMENT: "At the nodes (the finite-element field)",
+               "flow": "The flow of the stage: linear in its triangles (heads), constant in "
+                       "each (velocities)"}
 #: the conventions of the catalogue, said
 CONVENTION_TEXT = {"compression positive": "Compression positive",
                    "shortening positive": "Shortening positive",
                    "along +x and +y": "Positive along +x and +y",
-                   "from +x, anticlockwise, degrees": "From +x, anticlockwise"}
+                   "from +x, anticlockwise, degrees": "From +x, anticlockwise",
+                   "heads in m; pressure compression positive; velocities along +x and +y":
+                       "Heads in m; pressure compression positive; velocities along +x and +y"}
 #: results that are not valid, said above the canvas
 STATE_TEXT = {
     calc.STALE: "These results are of another model: it changed after the calculation. "
@@ -133,7 +137,14 @@ PICK_TEXT = {"line": "Click the two ends of the line (Esc: cancel).",
              "history": "Click the point (Esc: cancel)."}
 #: why a point has no value
 REASON_TEXT = {"outside": "outside the mesh", "excavated": "in an excavated region",
-               "removed": "no active element"}
+               "removed": "no active element", "no_flow": "no flow in this stage"}
+#: the flow drawn over the field (spec 017, T12): its lines, its free surface, its
+#: seepage face
+FLOW_LINE_PEN = "#01579b"
+FREE_SURFACE_PEN = "#0288d1"
+FACE_PEN = "#e65100"
+#: how many flow lines «Flow Lines and Free Surface» draws
+FLOW_LINES = 12
 
 
 class ResultsView(ModelView):
@@ -161,6 +172,12 @@ class ResultsView(ModelView):
         #: the displacement vectors shown: ((x, y), (dx, dy)) already scaled (spec 009, T18)
         self.vectors: list = []
         self.vector_item: Optional[QGraphicsPathItem] = None
+        #: the flow shown (spec 017, T12): its lines, the pieces of its free surface and
+        #: the nodes of its seepage face; the conditions of the flow are of the modelling
+        self.flow_lines: list = []
+        self.free_surface: list = []
+        self.face_nodes: list = []
+        self.flow_conditions_shown = False
 
     def _draw(self) -> None:
         super()._draw()
@@ -175,6 +192,7 @@ class ResultsView(ModelView):
         self._draw_joint_marks()
         self._draw_support_lines()
         self._draw_vectors()
+        self._draw_flow_shown()
         pen = QPen(QColor(QUERY_PEN), 2.0)
         pen.setCosmetic(True)
         for points in self.queries:
@@ -186,6 +204,36 @@ class ResultsView(ModelView):
             item.setZValue(3)
             self.scene().addItem(item)
             self.query_items.append(item)
+
+    def _draw_flow_shown(self) -> None:
+        """The flow lines, the free surface (p = 0) and the nodes of the
+        seepage face held at P = 0 (spec 017, T12)."""
+        for lines, colour, width in ((self.flow_lines, FLOW_LINE_PEN, 1.0),
+                                     (self.free_surface, FREE_SURFACE_PEN, 2.5)):
+            if not lines:
+                continue
+            path = QPainterPath()
+            for line in lines:
+                path.moveTo(QPointF(*line[0]))
+                for p in line[1:]:
+                    path.lineTo(QPointF(*p))
+            pen = QPen(QColor(colour), width)
+            pen.setCosmetic(True)
+            item = QGraphicsPathItem(path)
+            item.setPen(pen)
+            item.setZValue(2.9)
+            self.scene().addItem(item)
+        if self.face_nodes:
+            path = QPainterPath()
+            r = self.mark_size or 0.05
+            for x, y in self.face_nodes:
+                path.addEllipse(QPointF(x, y), r, r)
+            pen = QPen(QColor(FACE_PEN), 2.0)
+            pen.setCosmetic(True)
+            item = QGraphicsPathItem(path)
+            item.setPen(pen)
+            item.setZValue(2.9)
+            self.scene().addItem(item)
 
     def _draw_vectors(self) -> None:
         """An arrow per node, from the node along its displacement (scaled):
@@ -414,6 +462,9 @@ class InterpretWindow(QMainWindow):
         self._mk("show_mesh", "Mesh", self.act_show_mesh).setCheckable(True)
         self._mk("show_yielded", "Yielded Points", self.act_show_yielded).setCheckable(True)
         self._mk("show_vectors", "Displacement Vectors", self.act_show_vectors).setCheckable(True)
+        # spec 017 (T12): the flow
+        self._mk("show_flow", "Flow Lines and Free Surface", self.act_show_flow).setCheckable(True)
+        self._mk("flow_results", "Flow of the Stage...", self.act_flow_results)
         self._mk("refresh", "Read the Results Again", self.open, "F5")
         self._mk("ssr_curve", "Strength Reduction Curve...", self.act_ssr_curve)
         self._mk("liner_forces", "Liner Forces...", self.act_liner_forces)
@@ -448,6 +499,7 @@ class InterpretWindow(QMainWindow):
                  ("Liners", ("liner_forces", "liner_table", "-", "link_table")),
                  ("Bolts", ("bolt_forces", "bolt_table")),
                  ("Joints", ("joint_values", "joint_table", "show_joint_states")),
+                 ("Flow", ("flow_results", "show_flow")),
                  ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors",
                            "support_diagram")),
                  ("Window", ("window_model",)))
@@ -542,6 +594,13 @@ class InterpretWindow(QMainWindow):
                 self.quantity_box.insertSeparator(self.quantity_box.count())
             kind = group
             self.quantity_box.addItem(tr(q.name(m.analysis)), q.id)
+        # the flow (spec 017, T12): its quantities, drawn on its triangles
+        from ...model import flow as fl
+        from ...results import flow as rflow
+        if fl.uses_flow(m):
+            self.quantity_box.insertSeparator(self.quantity_box.count())
+            for q in rflow.CATALOGUE:
+                self.quantity_box.addItem(tr(q.name(m.analysis)), q.id)
         self.quantity_box.setCurrentIndex(self.quantity_box.findData(self.quantity))
         self.quantity_box.blockSignals(False)
 
@@ -763,6 +822,41 @@ class InterpretWindow(QMainWindow):
                 return ids.index(self.ssr["stage"])
         return self.stage_tabs.currentIndex()
 
+    def act_show_flow(self, on: bool) -> Optional[str]:
+        """The flow lines (``FLOW_LINES`` of them, across the mean flow),
+        the free surface and the nodes of the seepage face of the stage
+        shown (spec 017, T12), or take them away. The refusal's text, or
+        None."""
+        v = self.view
+        v.flow_lines, v.free_surface, v.face_nodes = [], [], []
+        said = None
+        if on and self.stages and self.trial is None:
+            try:
+                got = self.session.call("flow_lines", count=FLOW_LINES, allow_invalid=True,
+                                        stage=self.stage_id)
+                summary = self.session.call("flow_results", allow_invalid=True,
+                                            stage=self.stage_id)
+            except OgrApiError as err:
+                said = self._said(err)
+            else:
+                v.flow_lines = got["lines"]
+                v.free_surface = got["free_surface"]
+                v.face_nodes = summary["seepage_face"]
+        v.show_field(v.drawn, v.opacity)
+        return said
+
+    def act_flow_results(self) -> Optional[str]:
+        """What the flow of the stage shown said (spec 017, T12): its
+        convergence, the balance, the seepage face and the flux of every
+        discharge section, in a window to read."""
+        from ..dialogs.flow import FlowRunDialog
+        try:
+            got = self.session.call("flow_results", allow_invalid=True, stage=self.stage_id)
+        except OgrApiError as err:
+            return self._said(err)
+        FlowRunDialog({"stages": [got]}, self).exec()
+        return None
+
     def act_show_vectors(self, on: bool) -> Optional[str]:
         """The displacement vectors of what is shown (or take them away):
         the largest drawn as ``VECTOR_SHARE`` of the model. The refusal's
@@ -899,6 +993,8 @@ class InterpretWindow(QMainWindow):
         uq = UNIT_Q[q.unit]
         if uq is not None:
             return units.label(self.session.model, uq)
+        if q.unit == "flux":
+            return "m/s"
         return "°" if q.unit == qt.ANGLE else tr("dimensionless")
 
     def redraw(self) -> Optional[str]:
@@ -923,7 +1019,9 @@ class InterpretWindow(QMainWindow):
         if hi <= lo:                                     # a field of one value
             hi = lo + max(abs(lo) * 0.01, 1e-9)
         s.vmin, s.vmax = (min(lo, hi), max(lo, hi))
-        key = (got["stage"], got.get("trial"), got["level"])
+        from ...results import flow as rflow
+        # the triangles of the flow are not those of the elements (spec 017)
+        key = (got["stage"], got.get("trial"), got["level"], got["quantity"] in rflow.BY_ID)
         if key not in self._merges:
             self._merges[key] = merging(got["xy"], got["triangles"], got["material"])
         drawn = draw(got["xy"], got["triangles"], got["values"] * f, got["material"], s,
@@ -934,6 +1032,8 @@ class InterpretWindow(QMainWindow):
             self.act_show_yielded(True)
         if self._actions["show_vectors"].isChecked():
             self.act_show_vectors(True)
+        if self._actions["show_flow"].isChecked():
+            self.act_show_flow(True)
         self.view.show_field(drawn, s.opacity)
         self._legend(s)
         self.decided.setHtml(self.decided_html())

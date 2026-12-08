@@ -1,0 +1,15 @@
+Caso 038 (VER-GW-03), estudio de malla, 2026-12-08, OGR FEM2D v0.0.65 (tests/_cases_017.py, measure_038)
+Error máximo de h en la línea 1-1 (21 puntos) y en la 2-2 (11 puntos) sobre H = 5 m; error del caudal por x = 14 m sobre Q.
+
+uniform T3 h=2.0: nodes 296, 1-1 1.177 %, 2-2 2.720 %, flux +4.757 %
+uniform T3 h=1.0: nodes 1118, 1-1 0.414 %, 2-2 1.234 %, flux +1.964 %
+uniform T3 h=0.5: nodes 4288, 1-1 0.184 %, 2-2 0.564 %, flux +0.973 %
+uniform T3 h=0.25: nodes 16720, 1-1 0.106 %, 2-2 0.300 %, flux +0.560 %
+uniform T6 h=2.0: nodes 1107, 1-1 0.573 %, 2-2 1.301 %, flux +2.304 %
+uniform T6 h=1.0: nodes 4305, 1-1 0.210 %, 2-2 0.454 %, flux +0.980 %
+uniform T6 h=0.5: nodes 16818, 1-1 0.094 %, 2-2 0.257 %, flux +0.491 %
+uniform T6 h=0.25: nodes 66228, 1-1 0.053 %, 2-2 0.152 %, flux +0.280 %
+graded T6 h=2.0 w=0.5: nodes 6434, 1-1 0.134 %, 2-2 0.246 %, flux +0.560 %   <- la del caso
+graded T6 h=1.0 w=0.25: nodes 23647, 1-1 0.068 %, 2-2 0.144 %, flux +0.300 %
+graded T6 h=0.5 w=0.125: nodes 91849, 1-1 0.026 %, 2-2 0.062 %, flux +0.126 %
+graded T6 h=1.0 w=0.125: nodes 83808, 1-1 0.035 %, 2-2 0.071 %, flux +0.150 %

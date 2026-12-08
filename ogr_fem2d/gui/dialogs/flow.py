@@ -1,0 +1,475 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+The flow of the model (spec 017, T10 and T11; D3 to D5, D8, D9, D11, D13):
+the dialogs of Groundwater.
+
+* **Hydraulic Property (Flow)**: of one material at a time, its Ks (m/s, no
+  default), K2/K1, the angle of K1 and its permeability function k(psi) with
+  the parameters of that function (the core's: constant by default; Brooks
+  and Corey, Fredlund and Xing, Gardner, van Genuchten, the table of the
+  user) and its floor kr_min. ONE ``hydraulic_property_set``.
+* **Add Flow Condition**: its kind, its value and the box of the seepage
+  face (unmarked by default, said); the condition goes where the next
+  clicks put it (a segment or a vertex), as the restraints.
+* **Flow Conditions**: every condition with its value and whether it acts
+  in the stage shown; a change is ONE ``flow_condition_stage`` from that
+  stage on (or in it only); a row is deleted with ``flow_condition_delete``.
+* **Flow Settings**: the core's settings of the solver, with their defaults
+  said. ONE ``flow_settings``.
+* **Discharge Sections**: the sections drawn, with their names, deleted with
+  ``discharge_section_delete``.
+* **Compute Flow Only**: what ``flow_run`` said, stage by stage.
+
+Small numbers (a permeability of 1e-8 m/s) are typed as text, in any form
+Python reads (``2e-6``). A refusal is said in the dialog, which stays open.
+
+Author: Samuel Sáez López (UPCT)
+"""
+from __future__ import annotations
+
+from typing import Callable, Optional
+
+from PySide6.QtCore import QSize
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
+                               QLabel, QLineEdit, QPlainTextEdit, QPushButton, QTableWidget,
+                               QTableWidgetItem, QVBoxLayout, QHBoxLayout)
+
+from ogr_core.units import Quantity as Q
+from ogr_ui.dialog_size import open_at_content_size
+from ogr_ui.i18n import tr
+
+from ...model import model as md
+from .fields import Number
+
+#: the functions k(psi), as the dialog says them
+FUNCTIONS = (("constant", "Constant (the soil conducts with Ks above the free surface)"),
+             ("brooks_corey", "Brooks and Corey (1964)"),
+             ("fredlund_xing", "Fredlund and Xing (1994)"),
+             ("gardner", "Gardner (1958)"), ("van_genuchten", "van Genuchten (1980)"),
+             ("user", "Table of the user"))
+#: the parameters of each function, as the dialog says them
+PARAMETERS = {"bc_lambda": "λ (pore size index)", "bc_psi_b": "ψb (kPa)",
+              "fx_a": "a (kPa)", "fx_b": "b", "fx_c": "c",
+              "gardner_a": "a (1/mⁿ)", "gardner_n": "n",
+              "vg_alpha": "α (1/m)", "vg_n": "n", "vg_m": "m (empty: 1 − 1/n)"}
+#: the kinds of a condition of the flow, as the dialog says them, and the unit of the value
+KINDS = ((md.TOTAL_HEAD, "Total head (m)"), (md.PRESSURE_HEAD, "Pressure head (m)"),
+         (md.ZERO_PRESSURE, "Zero pressure (P = 0)"),
+         (md.NODAL_FLOW, "Flow at a vertex (m³/s per metre)"),
+         (md.INFILTRATION, "Infiltration on a segment (m/s, positive into the ground)"),
+         (md.UNKNOWN, "Unknown: seepage face (P = 0 or Q = 0)"))
+
+
+def _note(text: str) -> QLabel:
+    label = QLabel(text)
+    label.setWordWrap(True)
+    return label
+
+
+def _buttons(dialog, accept, ok: str = "Apply") -> QDialogButtonBox:
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                               | QDialogButtonBox.StandardButton.Cancel)
+    buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr(ok))
+    buttons.accepted.connect(accept)
+    buttons.rejected.connect(dialog.reject)
+    return buttons
+
+
+def _text(value) -> str:
+    return "" if value is None else repr(float(value))
+
+
+def _float(edit: QLineEdit) -> Optional[float]:
+    """The number typed, None when empty; ValueError when it is not one."""
+    text = edit.text().strip()
+    return None if not text else float(text)
+
+
+class HydraulicPropertyDialog(QDialog):
+    """``apply(kwargs)`` does ``hydraulic_property_set``; the refusal's
+    text, or None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None,
+                 material: Optional[str] = None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Hydraulic Property (Flow)"))
+        self.model, self._apply = m, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr("The permeability of a material for the flow. Every material "
+                               "in the flow of a stage needs its Ks, which has no default.")))
+        form = QFormLayout()
+        self.material = QComboBox()
+        for x in m.materials:
+            self.material.addItem(x.name or x.id, x.id)
+        form.addRow(tr("Material"), self.material)
+        self.ks = QLineEdit()
+        form.addRow(tr("Ks (m/s)"), self.ks)
+        self.k2_k1 = Number(m, 1.0, Q.DIMENSIONLESS, decimals=4, lo=1e-6, hi=1e6)
+        form.addRow(tr("K2/K1"), self.k2_k1.box)
+        self.angle = Number(m, 0.0, Q.ANGLE, decimals=2, lo=-360.0, hi=360.0)
+        form.addRow(tr("Angle of K1 from x (anticlockwise)"), self.angle.box)
+        self.function = QComboBox()
+        for key, text in FUNCTIONS:
+            self.function.addItem(tr(text), key)
+        form.addRow(tr("Permeability function k(ψ)"), self.function)
+        self.params = {}
+        for key, text in PARAMETERS.items():
+            edit = QLineEdit()
+            self.params[key] = edit
+            form.addRow(tr(text), edit)
+        self.kr_min = QLineEdit()
+        form.addRow(tr("Floor of kr"), self.kr_min)
+        self.curve = QPlainTextEdit()
+        self.curve.setPlaceholderText(tr("suction (kPa), k (m/s): one point per line"))
+        form.addRow(tr("Table of the user"), self.curve)
+        lay.addLayout(form)
+        self.form = form
+        lay.addWidget(_note(tr("The functions are the core's; Gardner and van Genuchten read the "
+                               "suction in metres of water, the others in kPa.")))
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept))
+        self.material.currentIndexChanged.connect(self._show)
+        self.function.currentIndexChanged.connect(self._visible)
+        if material is not None and self.material.findData(material) >= 0:
+            self.material.setCurrentIndex(self.material.findData(material))
+        self._show()
+        open_at_content_size(self, QSize(460, 520))
+
+    def _show(self) -> None:
+        x = self.model.material(self.material.currentData()) if self.material.count() else None
+        h = (x.hydraulic if x is not None else None) or md.Hydraulic()
+        self.ks.setText(_text(h.ks))
+        self.k2_k1.set(h.k2_k1)
+        self.angle.set(h.angle)
+        self.function.setCurrentIndex(self.function.findData(h.model))
+        for key, edit in self.params.items():
+            edit.setText(_text(getattr(h, key)))
+        self.kr_min.setText(_text(h.kr_min))
+        self.curve.setPlainText("\n".join(f"{a!r}, {b!r}" for a, b in h.user_curve))
+        self._visible()
+
+    def _visible(self) -> None:
+        model = self.function.currentData()
+        own = md.K_PSI_PARAMETERS.get(model, ())
+        for key, edit in self.params.items():
+            self.form.setRowVisible(edit, key in own)
+        self.form.setRowVisible(self.curve, model == "user")
+        self.form.setRowVisible(self.ks, model != "user")
+
+    def changes(self) -> dict:
+        """The arguments of ``hydraulic_property_set`` (ValueError when a
+        box does not hold a number)."""
+        model = self.function.currentData()
+        out = {"material": self.material.currentData(), "model": model,
+               "k2_k1": self.k2_k1.value(), "angle": self.angle.value(),
+               "kr_min": _float(self.kr_min)}
+        if model != "user":
+            out["ks"] = _float(self.ks)
+        for key in md.K_PSI_PARAMETERS.get(model, ()):
+            value = _float(self.params[key])
+            if value is not None:
+                out[key] = value
+        if model == "user":
+            pts = []
+            for line in self.curve.toPlainText().splitlines():
+                if line.strip():
+                    a, b = line.replace(";", ",").split(",")[:2]
+                    pts.append([float(a), float(b)])
+            out["user_curve"] = pts
+        return {k: v for k, v in out.items() if v is not None}
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A box does not hold a number."))
+            return
+        refused = self._apply(changes)
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+
+class FlowConditionDialog(QDialog):
+    """The condition to put: ``params()`` for ``flow_condition_set``."""
+
+    def __init__(self, m: md.Model, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Add Flow Condition"))
+        lay = QVBoxLayout(self)
+        form = QFormLayout()
+        self.kind = QComboBox()
+        for key, text in KINDS:
+            self.kind.addItem(tr(text), key)
+        form.addRow(tr("Kind"), self.kind)
+        self.value = QLineEdit("0.0")
+        form.addRow(tr("Value"), self.value)
+        self.face = QCheckBox(tr("Seepage face: the head may not rise above the elevation"))
+        form.addRow(self.face)
+        lay.addLayout(form)
+        lay.addWidget(_note(tr("A boundary without a condition is impermeable. The box of the "
+                               "seepage face is unmarked by default: a flow is then a flow. "
+                               "Then click the segments or the vertices [Esc: stop].")))
+        self.error = QLabel("")
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept, "Place"))
+        self.kind.currentIndexChanged.connect(self._visible)
+        self._visible()
+        open_at_content_size(self, QSize(440, 240))
+
+    def _visible(self) -> None:
+        kind = self.kind.currentData()
+        self.value.setEnabled(kind in md.FLOW_VALUED)
+        self.face.setEnabled(kind in md.FLOW_FLUXES)
+        if kind not in md.FLOW_FLUXES:
+            self.face.setChecked(False)
+
+    def params(self) -> dict:
+        kind = self.kind.currentData()
+        out = {"kind": kind, "seepage_face": self.face.isChecked()}
+        if kind in md.FLOW_VALUED:
+            out["value"] = float(self.value.text())
+        return out
+
+    def _accept(self) -> None:
+        try:
+            self.params()
+        except ValueError:
+            self.error.setText(tr("The value is not a number."))
+            return
+        self.accept()
+
+
+class FlowConditionsDialog(QDialog):
+    """``apply(op, kwargs)`` does ``flow_condition_stage`` or
+    ``flow_condition_delete``; the refusal's text, or None."""
+
+    def __init__(self, m: md.Model, stage: int, apply: Callable[[str, dict], Optional[str]],
+                 parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Flow Conditions"))
+        self.model, self.stage, self._apply = m, stage, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr("In the stage %s: a change acts from it on, or in it only.")
+                            % m.stages[stage].id))
+        self.table = QTableWidget(len(m.flow_conditions), 5)
+        self.table.setHorizontalHeaderLabels([tr("Kind"), tr("Where"), tr("Value"),
+                                              tr("Acts"), tr("Seepage face")])
+        names = dict(KINDS)
+        for k, c in enumerate(m.flow_conditions):
+            where = (f"{c.span.boundary} {c.span.start}-{c.span.end}" if c.span is not None
+                     else str(c.vertex))
+            self.table.setItem(k, 0, QTableWidgetItem(tr(names[c.kind])))
+            self.table.setItem(k, 1, QTableWidgetItem(where))
+            self.table.setItem(k, 2, QTableWidgetItem(_text(c.values[stage]) if c.values
+                                                      else "-"))
+            box = QTableWidgetItem()
+            box.setCheckState(_checked(c.active[stage]))
+            self.table.setItem(k, 3, box)
+            self.table.setItem(k, 4, QTableWidgetItem(tr("yes") if c.seepage_face else
+                                                      tr("no")))
+        lay.addWidget(self.table)
+        self.only = QCheckBox(tr("In this stage only"))
+        lay.addWidget(self.only)
+        row = QHBoxLayout()
+        delete = QPushButton(tr("Delete the condition selected"))
+        delete.clicked.connect(self._delete)
+        row.addWidget(delete)
+        lay.addLayout(row)
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept))
+        open_at_content_size(self, QSize(620, 360))
+
+    def changes(self) -> list[dict]:
+        """One ``flow_condition_stage`` per row that changed."""
+        out = []
+        for k, c in enumerate(self.model.flow_conditions):
+            args = {}
+            on = self.table.item(k, 3).checkState() == _checked(True)
+            if on != c.active[self.stage]:
+                args["active"] = on
+            if c.values:
+                value = float(self.table.item(k, 2).text())
+                if value != c.values[self.stage]:
+                    args["value"] = value
+            if args:
+                out.append(dict(condition=k, stage=self.model.stages[self.stage].id,
+                                this_stage_only=self.only.isChecked(), **args))
+        return out
+
+    def _delete(self) -> None:
+        k = self.table.currentRow()
+        if k < 0:
+            self.error.setText(tr("Select a row first."))
+            return
+        refused = self._apply("flow_condition_delete", {"condition": k})
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A value is not a number."))
+            return
+        for args in changes:
+            refused = self._apply("flow_condition_stage", args)
+            if refused:
+                self.error.setText(refused)
+                return
+        self.accept()
+
+
+def _checked(on: bool):
+    from PySide6.QtCore import Qt
+    return Qt.CheckState.Checked if on else Qt.CheckState.Unchecked
+
+
+class FlowSettingsDialog(QDialog):
+    """``apply(kwargs)`` does ``flow_settings``; the refusal's text, or
+    None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Flow Settings"))
+        self.model, self._apply = m, apply
+        f = m.flow
+        lay = QVBoxLayout(self)
+        form = QFormLayout()
+        self.tolerance = QLineEdit(_text(f.tolerance))
+        form.addRow(tr("Tolerance on the change of the heads (m)"), self.tolerance)
+        self.iterations = Number(m, float(f.max_iterations), Q.DIMENSIONLESS, decimals=0, lo=1,
+                                 hi=100000)
+        form.addRow(tr("Passes of the Picard loop"), self.iterations.box)
+        self.relaxation = Number(m, f.relaxation, Q.DIMENSIONLESS, decimals=3, lo=0.05, hi=1.0)
+        form.addRow(tr("Relaxation"), self.relaxation.box)
+        self.core_switches = QCheckBox(tr("Switches of a node of a seepage face: the core's"))
+        self.core_switches.setChecked(f.max_switches is None)
+        form.addRow(self.core_switches)
+        self.switches = Number(m, float(f.max_switches or 25), Q.DIMENSIONLESS, decimals=0,
+                               lo=1, hi=100000)
+        form.addRow(tr("Switches of a node"), self.switches.box)
+        lay.addLayout(form)
+        d = md.FlowSettings()
+        lay.addWidget(_note(tr("The core's defaults: tolerance %g m, %d passes, relaxation %g, "
+                               "max(25, ⌈10/w⌉) switches. They go with the result.")
+                            % (d.tolerance, d.max_iterations, d.relaxation)))
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept))
+        open_at_content_size(self, QSize(460, 280))
+
+    def changes(self) -> dict:
+        f = self.model.flow
+        out = {"tolerance": float(self.tolerance.text()),
+               "max_iterations": int(round(self.iterations.value())),
+               "relaxation": self.relaxation.value()}
+        out = {k: v for k, v in out.items() if v != getattr(f, k)}
+        if self.core_switches.isChecked():
+            if f.max_switches is not None:
+                out["core_switches"] = True
+        else:
+            n = int(round(self.switches.value()))
+            if n != f.max_switches:
+                out["max_switches"] = n
+        return out
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A box does not hold a number."))
+            return
+        refused = self._apply(changes) if changes else None
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+
+class DischargeSectionsDialog(QDialog):
+    """``apply(kwargs)`` does ``discharge_section_delete``; the refusal's
+    text, or None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Discharge Sections"))
+        self.model, self._apply = m, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr("A discharge section is a polyline out of the mesh: the flux "
+                               "across it is positive to the left of the way it was drawn. "
+                               "Draw one with Groundwater > Add Discharge Section.")))
+        self.table = QTableWidget(len(m.discharge_sections), 2)
+        self.table.setHorizontalHeaderLabels([tr("Name"), tr("Vertices")])
+        for k, d in enumerate(m.discharge_sections):
+            self.table.setItem(k, 0, QTableWidgetItem(d.name or "-"))
+            self.table.setItem(k, 1, QTableWidgetItem(", ".join(str(v) for v in d.vertices)))
+        lay.addWidget(self.table)
+        delete = QPushButton(tr("Delete the section selected"))
+        delete.clicked.connect(self._delete)
+        lay.addWidget(delete)
+        self.error = QLabel("")
+        lay.addWidget(self.error)
+        close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        close.rejected.connect(self.reject)
+        lay.addWidget(close)
+        open_at_content_size(self, QSize(520, 300))
+
+    def _delete(self) -> None:
+        k = self.table.currentRow()
+        if k < 0:
+            self.error.setText(tr("Select a row first."))
+            return
+        refused = self._apply({"section": k})
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+
+def flow_run_text(got: dict) -> str:
+    """What ``flow_run`` said, as the dialog shows it."""
+    lines = []
+    for s in got["stages"]:
+        b = s["balance"]
+        lines.append(tr("Stage %s") % s["stage"])
+        lines.append("  " + (tr("converged in %d passes") if s["converged"]
+                             else tr("NOT converged after %d passes")) % s["iterations"])
+        if s["head"] is not None:
+            lines.append("  " + tr("total head from %.6g to %.6g m") % tuple(s["head"]))
+        lines.append("  " + tr("in %.6g, out %.6g, imbalance %.3g m³/s per metre")
+                     % (b["inflow"], b["outflow"], b["imbalance"]))
+        lines.append("  " + tr("nodes of the seepage face held at P = 0: %d")
+                     % len(s["seepage_face"]))
+        for sec in s["sections"]:
+            lines.append("  " + tr("section %s: %.6g m³/s per metre") % (sec["name"] or "-",
+                                                                        sec["flux"]))
+    return "\n".join(lines) if lines else tr("No stage has flow: no material takes its pore "
+                                             "pressure from it.")
+
+
+class FlowRunDialog(QDialog):
+    """What ``flow_run`` said, to read."""
+
+    def __init__(self, got: dict, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Compute Flow Only"))
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr("The flow of every stage, without the stresses and without "
+                               "writing the results: draw its fields from the calculation.")))
+        self.text = QPlainTextEdit(flow_run_text(got))
+        self.text.setReadOnly(True)
+        lay.addWidget(self.text)
+        close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        close.rejected.connect(self.reject)
+        lay.addWidget(close)
+        open_at_content_size(self, QSize(520, 360))

@@ -271,7 +271,32 @@ def _material(mat, report) -> md.Material:
 #: the core's pore-pressure models that come, by their value (the model's
 #: methods have the same values, ``model.PORE_METHODS``)
 _METHODS = {"none": md.PORE_NONE, "water_table": md.WATER_TABLE, "piezometric": md.PIEZOMETRIC,
-            "ru": md.PORE_RU, "constant": md.PORE_CONSTANT}
+            "ru": md.PORE_RU, "constant": md.PORE_CONSTANT, "fem": md.PORE_FEM}
+#: the core's functions k(psi) -> the model's (spec 017, D4, D14; the Simple
+#: one has no published source and comes as the constant one, said)
+_K_PSI = {"constant": "constant", "brooks_corey": "brooks_corey",
+          "fredlund_xing": "fredlund_xing", "gardner": "gardner",
+          "van_genuchten": "van_genuchten", "user_defined": "user", "simple": "constant"}
+
+
+def hydraulic_of(h, name: str, report) -> md.Hydraulic:
+    """The hydraulic property of a material of OGR Slip2D (the core's
+    ``HydraulicProperties``) as this program's (spec 017, D14)."""
+    model = _K_PSI.get(h.model.value, "constant")
+    if h.model.value == "simple":
+        report.changed.append(say("fem.import.k_psi_simple", material=name))
+    values = dict(k2_k1=float(h.k2_k1), angle=float(h.k1_angle_deg), model=model,
+                  kr_min=float(h.kr_min))
+    for key in md.K_PSI_PARAMETERS[model]:
+        if key == "vg_m":
+            values[key] = float(h.vg_m) if h.vg_custom_m else None
+        else:
+            values[key] = float(getattr(h, key))
+    if model == "user":
+        values["user_curve"] = tuple((float(a), float(b)) for a, b in h.user_curve)
+    else:
+        values["ks"] = float(h.ks)
+    return md.Hydraulic(**values)
 _GRID_METHODS = {"grid_total_head": "total_head", "grid_pressure_head": "pressure_head",
                  "grid_pore_pressure": "pore_pressure"}
 
@@ -313,7 +338,7 @@ def _water(project, materials, report):
             if g.allow_suction:
                 report.not_brought.append(say("fem.import.suction"))
     if gw.method in ("fea_steady", "fea_transient"):
-        report.not_brought.append(say("fem.import.fea_method"))
+        report.not_brought.append(say("fem.import.fea_conditions"))
     for flag, code in ((gw.excess_pore_pressure, "fem.import.excess"),
                        (gw.rapid_drawdown, "fem.import.drawdown"),
                        (gw.transient, "fem.import.transient")):
@@ -323,10 +348,18 @@ def _water(project, materials, report):
                              bool(gw.auto_hu), grid)
     out = []
     by_id = {mat.id: mat for mat in project.materials}
+    # the flow (spec 017, D14): when some material takes its pressure from it,
+    # every material brings its hydraulic property (the flow crosses them all)
+    flow = any(_METHODS.get(by_id[x.id].pore_pressure.value) == md.PORE_FEM for x in materials)
     for x in materials:
         mat = by_id[x.id]
         name = repr(x.id)
         method = _METHODS.get(mat.pore_pressure.value)
+        if flow and getattr(mat, "hydraulic", None) is not None:
+            x = replace(x, hydraulic=hydraulic_of(mat.hydraulic, name, report))
+        if method == md.PORE_FEM and x.hydraulic is None:
+            report.not_brought.append(say("fem.import.fem_no_hydraulic", material=name))
+            method = md.PORE_NONE
         values = dict(use_grid=bool(mat.use_grid), use_sat_unit_weight=bool(mat.use_sat_unit_weight),
                       sat_unit_weight=float(mat.sat_unit_weight) if mat.use_sat_unit_weight
                       else None)
@@ -358,6 +391,8 @@ def _water(project, materials, report):
         out.append(replace(x, pore_pressure=method, **values))
     if any(x.pore_pressure != md.PORE_NONE for x in out) or grid is not None:
         report.brought.append(say("fem.import.water_of_materials"))
+    if flow:
+        report.brought.append(say("fem.import.hydraulic"))
     return tuple(surfaces), tuple(out), water
 
 

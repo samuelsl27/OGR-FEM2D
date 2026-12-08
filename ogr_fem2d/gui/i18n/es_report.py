@@ -445,6 +445,23 @@ ES = {
     "below the water table of the stage, only if the material asks (spec 010, D5)":
         "bajo el nivel freático de la fase, solo si el material lo pide (spec 010, D5)",
     "SSR: stage": "SSR: fase",
+    "Flow": "Flujo",
+    "Flow condition {condition}": "Condición del flujo {condition}",
+    "{kind} on {where}; values {values}; stages {stages}; seepage face {face}":
+        "{kind} en {where}; valores {values}; fases {stages}; cara de rezume {face}",
+    "{stage}: flow": "{stage}: flujo",
+    "converged {converged} in {iterations} passes (solved in stage {solved_in}); in "
+    "{inflow}, out {outflow}, imbalance {imbalance} m3/s per metre; {face} nodes of the "
+    "seepage face held at P = 0; {cut} points with suction cut; conditions ignored: "
+    "{ignored}; total heads over the ground where no water table ponds: {ponding}":
+        "converge {converged} en {iterations} pasadas (resuelto en la fase {solved_in}); entra "
+        "{inflow}, sale {outflow}, desequilibrio {imbalance} m³/s por metro; {face} nudos de la "
+        "cara de rezume sujetos a P = 0; {cut} puntos con la succión cortada; condiciones "
+        "ignoradas: {ignored}; alturas totales sobre el terreno donde ningún nivel freático "
+        "embalsa: {ponding}",
+    "{stage}: the flow says": "{stage}: el flujo dice",
+    "{stage}: flux across the section {section} (m3/s per metre, positive to its left)":
+        "{stage}: caudal por la sección {section} (m³/s por metro, positivo a su izquierda)",
     "flow: tolerance on the change of the heads (m)":
         "flujo: tolerancia en el cambio de las alturas (m)",
     "flow: passes of the Picard loop": "flujo: pasadas del bucle de Picard",

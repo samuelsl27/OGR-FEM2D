@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+v0.0.66 (spec 017, T13, T14; D15) — the cases of the flow, with the meshes
+their studies fixed (rule 9; spec/features/017-flujo-estacionario/
+comprobaciones/estudio_038.txt and estudio_040.txt).
+
+Invariants protected:
+
+* **038, VER-GW-03** (the closed form by conformal mapping): the head on
+  the lines 1-1 and 2-2 within 0.5 % of H and the flux across x = 14 m
+  within 1 % of Q, with the case's mesh; and the mesh written in its
+  esperado.json is the one measured;
+* **040, Charnyi**: the discharge that enters by the upstream face within 5
+  % of k (H1^2 - H2^2)/(2L) with the case's mesh, and it falls towards it
+  as k(psi) gets sharper (the family of the case);
+* **039 waits for the core** (D2): the flow in axisymmetry is refused, with
+  its reason, until the core's solver has it.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import _cases_017 as c
+import _flow
+from ogr_fem2d.model import model as md
+
+CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
+
+
+def _case(name):
+    return json.loads((CASES / name / "esperado.json").read_text(encoding="utf-8"))
+
+
+class TestCase038:
+    def test_within_its_tolerances(self):
+        case = _case("038-presa-flujo-confinado")
+        mesh = case["modelo"]["malla"]
+        got = c.measure_038(c.dam_038(npe=6, size=mesh["h"], window=mesh["ventana_h"]))
+        tol = case["tolerancias"]
+        assert got["line_1_1"] <= tol["altura"]["valor"], got
+        assert got["line_2_2"] <= tol["altura"]["valor"], got
+        assert abs(got["flux"]) <= tol["caudal"]["valor"], got
+        assert got["nodes"] == 6434
+        measured = case["medido"]
+        assert abs(got["line_2_2"] - measured["linea_2_2"]) < 5e-5, got
+
+
+class TestCase040:
+    def test_within_its_tolerance_and_in_its_sense(self):
+        case = _case("040-dique-charnyi")
+        n = case["modelo"]["malla"]["nudos_contorno"]
+        got = c.measure_040(c.dam_040(npe=6, nodes=n))
+        assert got["converged"] and abs(got["error"]) <= case["tolerancia_relativa"], got
+        errors = [c.measure_040(c.dam_040(npe=6, nodes=n, a=f["a"], n=f["n"]))["error"]
+                  for f in case["modelo"]["flujo"]["familia"]]
+        assert all(b < a for a, b in zip(errors, errors[1:])), errors
+        assert abs(errors[-1] - got["error"]) < 1e-12
+
+
+class TestCase039:
+    def test_waits_for_the_core(self):
+        from dataclasses import replace
+        m = replace(_flow.rectangle(), analysis=md.AXISYMMETRIC)
+        try:
+            _flow.solve(m)
+        except md.ModelError as err:
+            assert "axisymmetry" in str(err) and "D2" in str(err)
+        else:
+            raise AssertionError("the flow in axisymmetry, before the core has it")

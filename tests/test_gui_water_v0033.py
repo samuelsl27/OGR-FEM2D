@@ -109,7 +109,8 @@ class _Open:
 class TestTheMenu:
     def test_its_entries_and_their_operations(self):
         assert "Groundwater" not in menus.FUTURE
-        assert list(KEYS) == [k for k in menus.MENUS["Groundwater"] if k != "-"]
+        # the first entries (the flow follows them since spec 017)
+        assert list(KEYS) == [k for k in menus.MENUS["Groundwater"] if k != "-"][:len(KEYS)]
         assert {inventory.MAPPED[k] for k in KEYS} == {
             "water_surface_set", "water_surface_delete", "hydraulic_set", "water_settings",
             "water_grid_set"}

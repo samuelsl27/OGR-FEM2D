@@ -34,4 +34,16 @@ Q = k(H1² − H2²)/(2L) = 2.4e-5 m³/s por metro, en la vertical x = L/2.
 
 ## Malla y resultado
 
-Por fijar con su estudio en la T13 (regla 9).
+**T6 con 256 nudos en el contorno** (1657 nudos): la familia T6 converge hacia +2.5 %, lo que la zona
+sobre la superficie libre conduce con esta k(ψ) (`comprobaciones/estudio_040.txt`).
+
+**Medido** (2026-12-08): el caudal que entra por la cara de aguas arriba, **+2.66 %** del de Charnyi,
+dentro del 5 %; con la familia de k(ψ) cada vez más afilada, +34.5, +15.3, +6.2 y +2.7 %: el sentido
+de la identidad.
+
+**Hallazgo** (regla 6): escrito antes de medir como el caudal por la vertical x = L/2; una sección
+cortada por los triángulos no conserva la masa donde la superficie libre corta un triángulo (kr cae
+varios órdenes en él): en T3 las verticales x = 5, 10 y 15 m daban hasta un 10 % de diferencia entre
+sí. Se mide por las reacciones de los nudos de altura dada de la cara de aguas arriba, la medida
+conservativa (el balance cierra a 1e-13). Y el balance no contaba la salida por la cara de rezume:
+corregido.

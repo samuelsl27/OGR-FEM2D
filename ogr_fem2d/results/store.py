@@ -81,6 +81,19 @@ EFFECTIVE stress the engine gives (the laws see only it), and the total one
 is ``conventions.user_total_stress``. Optional: a file without it has no
 water, and its stresses are total and effective at once.
 
+Since v0.0.64 (spec 017, D10) a stage MAY carry its steady flow, in a
+``flow`` group (the format's version does not change: optional, like the
+rest): the total head at every node of the mesh (NaN where the flow of the
+stage is not), the triangles of the flow (by nodes of the mesh: a six-node
+element is four of them) and the element of each, per triangle the Darcy
+velocity, the gradient, the relative permeability and the permeability
+along x and y with it; the nodes of the seepage face where it ended held at
+P = 0; the flux at the nodes of given head (positive, water entering) and
+the flux applied at the others; and, as attributes, whether it converged,
+its passes, the stage it was solved in (one with the data of the stage
+before takes its result) and its notes (JSON). A file without it has no
+flow.
+
 Since v0.0.38 (spec 011, D22) a stage solved by the regularized path MAY
 carry how (``regularized``, an attribute of its group, JSON: kappa, the
 viscous terms, the iterations of the viscous loading, the relaxations, the
@@ -160,6 +173,10 @@ SSR_ATTRS = ("stage", "stage_id", "settings", "status", "factor", "lower", "uppe
 TRIAL_ATTRS = ("factor", "converged", "solved", "reached", "smallest", "displacement",
                "iterations", "seconds", "failure", "fields")
 SSR_STATUSES = (COMPLETE, INCOMPLETE, CANCELLED)
+#: the fields of the flow of a stage (optional; spec 017, D10)
+FLOW_FIELDS = ("head", "triangles", "parent", "velocity", "gradient", "kr", "permeability",
+               "seepage_nodes", "fixed_nodes", "fixed_flux", "applied_nodes", "applied_flux")
+FLOW_INTEGER = ("triangles", "parent", "seepage_nodes", "fixed_nodes", "applied_nodes")
 
 
 class ResultsError(ValueError):
@@ -645,6 +662,19 @@ class Writer:
                                          for s in outcome.states], dtype=float)
                  .reshape(len(outcome.states), width), lvl)
 
+    def add_flow(self, flow: dict) -> None:
+        """The flow of the stage just added (spec 017, D10): ``flow`` holds
+        FLOW_FIELDS as arrays and ``converged``, ``iterations``,
+        ``solved_in`` and ``notes`` (results/flow.as_stored makes it)."""
+        g = self._last.create_group("flow")
+        for name in FLOW_FIELDS:
+            dtype = np.int64 if name in FLOW_INTEGER else float
+            _big(g, name, np.asarray(flow[name], dtype=dtype), self.level)
+        g.attrs["converged"], g.attrs["iterations"] = int(flow["converged"]), int(
+            flow["iterations"])
+        g.attrs["solved_in"] = int(flow["solved_in"])
+        g.attrs["notes"] = json.dumps(flow["notes"], ensure_ascii=False)
+
     def add_ssr(self, stage: int, stage_id: str, settings: dict, workers: int,
                 reduced_elements: int, elastic_elements: int) -> None:
         """Open ``/ssr`` (spec 009, D14): the stage it was done on and its
@@ -841,6 +871,14 @@ def _stage_problems(g, where: str, sizes) -> list[str]:
         out.append(f"{where}: 'mode' or 'state' is not one per integration point")
     if "pore_pressure" in g and g["pore_pressure"].shape != (n_pt,):
         out.append(f"{where}: 'pore_pressure' is not one per integration point")
+    if "flow" in g:
+        fg = g["flow"]
+        if any(name not in fg for name in FLOW_FIELDS) or any(
+                a not in fg.attrs for a in ("converged", "iterations", "solved_in", "notes")):
+            out.append(f"{where}: 'flow' is not as written")
+        elif fg["head"].shape != (n_nodes,) or fg["triangles"].ndim != 2                 or fg["velocity"].shape != (fg["triangles"].shape[0], 2):
+            out.append(f"{where}: 'flow' has the shapes {fg['head'].shape}, "
+                       f"{fg['triangles'].shape}, {fg['velocity'].shape}")
     if g["strain"].shape[0] != n_pt or g["strain"].shape[1:] not in ((3,), (4,)):
         out.append(f"{where}: 'strain' has shape {g['strain'].shape}")
     for kind in (g["recovered"] if "recovered" in g else ()):
@@ -996,6 +1034,23 @@ class Results:
         with self._open() as f:
             g = f[self._key(k)]
             return g["pore_pressure"][()] if "pore_pressure" in g else None
+
+    def flow(self, k: int) -> dict | None:
+        """The flow of stage ``k`` (spec 017, D10): FLOW_FIELDS as arrays and
+        ``converged``, ``iterations``, ``solved_in``, ``notes``; None for a
+        stage without flow."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            if "flow" not in g:
+                return None
+            fg = g["flow"]
+            out = {name: fg[name][()] for name in FLOW_FIELDS}
+            out.update(converged=bool(fg.attrs["converged"]),
+                       iterations=int(fg.attrs["iterations"]),
+                       solved_in=int(fg.attrs["solved_in"]),
+                       notes=json.loads(fg.attrs["notes"]))
+            return out
 
     def beams(self):
         """(nodes of every beam, -1 past its last; the liner of each) of a

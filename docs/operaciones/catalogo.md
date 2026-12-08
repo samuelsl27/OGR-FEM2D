@@ -1119,6 +1119,51 @@ their limit.
 | `bolt` | `int o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 
+### `flow_lines`
+
+The flow lines of a stage: through each point of ``points_xy``, or
+``count`` of them started across the mean flow (one of the two). Each,
+a list of points, straight in every triangle.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `points_xy` | `list o None` | `None` |
+| `count` | `int o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
+### `flow_results`
+
+The flow of a stage of the results (spec 017): whether it converged,
+its passes, the stage it was solved in (a stage with the data of the one
+before takes its result), the range of the total head (m), the balance
+(m3/s per metre: what enters by the nodes of given head and by the
+fluxes applied, what leaves, and the imbalance), the nodes of the seepage
+face held at P = 0, the flux across every discharge section of the model
+(positive to the left of the way it is drawn) and its notes (the
+conditions ignored, the suction cut, the total heads above the ground
+where no water table ponds, the warnings of the solver).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
+### `flow_section`
+
+The flux across a polyline ([[x, y], ...]) in a stage, m3/s per
+metre, positive to the left of the way it is drawn: exact with the
+velocity constant in every triangle of the flow.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `vertices` | `list` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
 ### `joint_values`
 
 The joints in a stage (spec 015, D8): per joint, its pairs of nodes
@@ -1182,6 +1227,9 @@ subdivided (level), their values and the range of the legend
 (auto_stage, auto_all or custom). With ``as_arrays`` the arrays as they
 are (for the interface, in the same process); otherwise as lists.
 ``trial``: of a trial of the strength reduction instead of a stage.
+A quantity of the flow (total_head, pressure_head, flow_pressure,
+discharge_x, discharge_y, discharge, gradient, permeability_x,
+permeability_y) is drawn on the triangles of the flow of the stage.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1224,7 +1272,9 @@ A quantity along a line or polyline (points_xy; n points along it, or
 its vertices), on a boundary (at distance to a side), at every node, at
 every integration point, at (x, y) in the stage (at), or at (x, y)
 through the stages (history). ``trial``: of a trial of the strength
-reduction instead of a stage (its index in results_open's ssr).
+reduction instead of a stage (its index in results_open's ssr). A
+quantity of the flow (spec 017) is asked at (x, y) only (``at``): its
+value in the triangle of the flow that holds the point.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1417,6 +1467,18 @@ on (or in it only).
 | `active` | `bool o None` | `None` |
 | `value` | `float o None` | `None` |
 | `this_stage_only` | `bool` | `False` |
+
+### `flow_run`
+
+Solve the flow of every stage of the model alone, without the
+analysis of the stresses and without writing its results, and say what
+it gave (spec 017, D13): per stage what flow_results says. The fields
+of the flow are drawn from the results of the calculation
+(analysis_run), which always solves it first.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
 
 ### `flow_settings` (edita)
 

@@ -66,6 +66,9 @@ SSR_AREA_PENS = {md.SSR_SEARCH: ("#00838f", "#4dd0e1"), md.SSR_EXCLUSION: ("#ad1
 WATER_PENS = {md.WATER_TABLE: ("#1565c0", "#64b5f6"), md.PIEZOMETRIC: ("#00897b", "#4db6ac")}
 #: the size of the water symbol (an inverted triangle), in pixels
 WATER_MARK_PX = 7.0
+#: the flow (spec 017; light, dark): its conditions and the discharge sections
+FLOW_PEN = ("#0277bd", "#4fc3f7")
+SECTION_PEN = ("#2e7d32", "#a5d6a7")
 REGION_ALPHA = 0.55
 ZOOM_STEP = 1.15
 #: what the canvas shows of a model with nothing drawn yet, in metres
@@ -212,6 +215,7 @@ class ModelView(QGraphicsView):
         self.field_item = None
         self.discretization_item = None
         self.condition_items, self.load_items = [], []
+        self.flow_items = []
         self.liner_items = []
         self.bolt_items = []
         self.ssr_area_items = {}
@@ -262,6 +266,80 @@ class ModelView(QGraphicsView):
         self._draw_loads()
         self._draw_ssr_areas()
         self._draw_water()
+        self._draw_flow()
+
+    def _draw_flow(self) -> None:
+        """The flow (spec 017): every condition acting in the stage, a thick
+        light line along its span or a diamond at its vertex, with its kind
+        and its value; the discharge sections, a green polyline with a tick
+        at its start, their name at the start. They do not enter the mesh."""
+        self.flow_items = []
+        m, k = self.model, self.stage or 0
+        conditions = m.flow_conditions if getattr(self, "flow_conditions_shown", True) else ()
+        names = {md.TOTAL_HEAD: "H", md.PRESSURE_HEAD: "hp", md.ZERO_PRESSURE: "P=0",
+                 md.NODAL_FLOW: "Q", md.INFILTRATION: "q", md.UNKNOWN: "P=0|Q=0"}
+        pen = self._pen(FLOW_PEN, 5.0)
+        colour = QColor(pen.color())
+        colour.setAlphaF(0.55)
+        pen.setColor(colour)
+        for i, c in enumerate(conditions):
+            if k >= len(c.active) or not c.active[k]:
+                continue
+            text = names.get(c.kind, c.kind)
+            if c.values:
+                text += f"={c.values[k]:g}"
+            if c.span is not None:
+                b = m.boundary(c.span.boundary)
+                segs = (md.span_indices(b, c.span) or []) if b is not None else []
+                if not segs:
+                    continue
+                pts = [b.segment(j)[0] for j in segs] + [b.segment(segs[-1])[1]]
+                item = QGraphicsPathItem(_path(pts, False))
+                item.setPen(pen)
+                at = pts[len(pts) // 2] if len(pts) > 2 else (
+                    0.5 * (pts[0][0] + pts[1][0]), 0.5 * (pts[0][1] + pts[1][1]))
+            else:
+                diamond = QPainterPath()
+                s = MARK_PX
+                diamond.moveTo(0.0, -s)
+                diamond.lineTo(s, 0.0)
+                diamond.lineTo(0.0, s)
+                diamond.lineTo(-s, 0.0)
+                diamond.closeSubpath()
+                item = QGraphicsPathItem(diamond)
+                item.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
+                item.setPos(QPointF(*c.vertex))
+                item.setPen(self._pen(FLOW_PEN, 2.0))
+                at = c.vertex
+            item.setData(0, ("flow_condition", i, c.kind))
+            item.setToolTip(tr("Flow condition %d: %s") % (i, text)
+                            + (" — " + tr("Seepage face: the head may not rise above the "
+                                          "elevation") if c.seepage_face else ""))
+            item.setZValue(5)
+            self.scene().addItem(item)
+            label = QGraphicsSimpleTextItem(text)
+            label.setBrush(QBrush(self._pen(FLOW_PEN).color()))
+            label.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
+            label.setPos(*at)
+            label.setZValue(5)
+            self.scene().addItem(label)
+            self.flow_items.append((item, label))
+        for i, d in enumerate(m.discharge_sections):
+            pen = self._pen(SECTION_PEN, 2.0)
+            item = QGraphicsPathItem(_path(d.vertices, False))
+            item.setPen(pen)
+            item.setData(0, ("discharge_section", i))
+            item.setToolTip(tr("Discharge section %s: the flux across it is positive to its "
+                               "left") % (d.name or i))
+            item.setZValue(4)
+            self.scene().addItem(item)
+            label = QGraphicsSimpleTextItem(d.name or str(i + 1))
+            label.setBrush(QBrush(pen.color()))
+            label.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
+            label.setPos(*d.vertices[0])
+            label.setZValue(4)
+            self.scene().addItem(label)
+            self.flow_items.append((item, label))
 
     def _draw_water(self) -> None:
         """The water surfaces (spec 010): a line in the colour of its kind

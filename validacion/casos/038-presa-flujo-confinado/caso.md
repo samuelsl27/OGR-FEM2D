@@ -37,4 +37,10 @@ h(20, −10) = 1.3049 m; las curvas de Rushton y Redshaw (1979) que cita la fich
 
 ## Malla y resultado
 
-Por fijar con su estudio en la T13 (regla 9).
+**T6 graduada**: cota 2 m en el estrato y una ventana de 0.5 m sobre la base de la presa (x de 4 a
+24 m, y de −6 a 0), 6434 nudos; la primera de la familia (2, 0.5), (1, 0.25), (0.5, 0.125), que
+converge con h, no con h², por los dos puntos singulares (`comprobaciones/estudio_038.txt`).
+
+**Medido** (2026-12-08): la altura en la 1-1 al **0.13 %** de H y en la 2-2 al **0.25 %**; el caudal
+por la vertical x = 14 m a **+0.56 %**. Dentro de las tolerancias (0.5 % y 1 %). Al lado, el
+programa de referencia (P08) da 1.288 m en la base de la 2-2; la solución conforme, 1.3049 m.

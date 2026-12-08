@@ -259,6 +259,23 @@ def water_result(drawing: BoundaryDrawing) -> dict:
     return {"kind": WATER_KINDS[drawing.kind], "vertices": [list(v) for v in d.vertices]}
 
 
+#: the kind a drawing has for a discharge section (spec 017, T11)
+SECTION_KIND = "discharge_section"
+
+
+def section_result(drawing: BoundaryDrawing) -> dict:
+    """The arguments of ``discharge_section_set`` for a section drawn: an
+    open polyline of straight sides, two vertices or more (spec 017, D10)."""
+    d = drawing.drawn
+    if d is None:
+        raise EntryError("Nothing is drawn yet.")
+    if d.closed:
+        raise EntryError("A discharge section is open: undo the last step.")
+    if len(d.vertices) < 2:
+        raise EntryError("A discharge section needs two vertices.")
+    return {"vertices": [list(v) for v in d.vertices]}
+
+
 def pick_water_vertex(m: md.Model, p: Point, tol: float):
     """(surface id, index, vertex) of the vertex of a water surface
     nearest ``p`` within ``tol``, or None."""

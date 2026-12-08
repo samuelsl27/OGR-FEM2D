@@ -40,6 +40,7 @@ from ogr_core.api.coerce import coerce_value, point, points
 from ...report import info
 from ...results import calculate as calc
 from ...results import bolts, drawing, joints, liners, links, queries, supports, table
+from ...results import flow as rflow
 from ...results import quantities as qt
 from ..messages import say
 from ..registry import OPERATIONS
@@ -139,8 +140,10 @@ def _ssr_dict(r) -> dict | None:
             "regularized_trials": sum(t.regularized for t in s.trials)}
 
 
-def _quantity(quantity: str) -> str:
-    ids = [q.id for q in qt.CATALOGUE]
+def _quantity(quantity: str, flow: bool = False) -> str:
+    """A quantity of the catalogue; with ``flow``, of the flow too (spec
+    017, results/flow.py)."""
+    ids = [q.id for q in qt.CATALOGUE] + ([q.id for q in rflow.CATALOGUE] if flow else [])
     if quantity not in ids:
         raise unknown("quantity", quantity, ids)
     return quantity
@@ -256,11 +259,29 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
     its vertices), on a boundary (at distance to a side), at every node, at
     every integration point, at (x, y) in the stage (at), or at (x, y)
     through the stages (history). ``trial``: of a trial of the strength
-    reduction instead of a stage (its index in results_open's ssr)."""
-    quantity = _quantity(quantity)
+    reduction instead of a stage (its index in results_open's ssr). A
+    quantity of the flow (spec 017) is asked at (x, y) only (``at``): its
+    value in the triangle of the flow that holds the point."""
+    quantity = _quantity(quantity, flow=True)
     if kind not in QUERY_KINDS:
         raise unknown("query kind", kind, list(QUERY_KINDS))
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    if quantity in rflow.BY_ID:
+        if kind != "at" or x is None or y is None:
+            raise InvalidArgument(say("fem.flow.at_only"))
+        view = _view(r, views, stage, trial)
+        q = rflow.get(quantity)
+        xx, yy = coerce_value(x, float, "x"), coerce_value(y, float, "y")
+        try:
+            value = rflow.FlowView(r, view.stage).at(quantity, xx, yy)
+            reason = "" if value is not None else "outside"
+        except ValueError:
+            value, reason = None, "no_flow"
+        return {"state": opened.status, "quantity": quantity, "stage": view.info["id"],
+                "what": "at", "unit": q.unit, "convention": q.convention, "method": "flow",
+                "settings": [], "rows": [{"point": 0, "x": xx, "y": yy, "distance": None,
+                                          "value": value, "element": None, "material": None,
+                                          "source": "flow", "reason": reason}]}
     if kind == "history":
         h = _query(handle, None, r, quantity, kind, points_xy, n, boundary, distance, side, x, y,
                    views)
@@ -364,8 +385,11 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
     subdivided (level), their values and the range of the legend
     (auto_stage, auto_all or custom). With ``as_arrays`` the arrays as they
     are (for the interface, in the same process); otherwise as lists.
-    ``trial``: of a trial of the strength reduction instead of a stage."""
-    quantity = _quantity(quantity)
+    ``trial``: of a trial of the strength reduction instead of a stage.
+    A quantity of the flow (total_head, pressure_head, flow_pressure,
+    discharge_x, discharge_y, discharge, gradient, permeability_x,
+    permeability_y) is drawn on the triangles of the flow of the stage."""
+    quantity = _quantity(quantity, flow=True)
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
     view = _view(r, views, stage, trial)
     lvl = coerce_value(level, int, "level")
@@ -378,7 +402,7 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
                                   views=views, drawn=f)
     except ValueError as err:
         raise InvalidArgument(say("fem.field.refused", what=str(err))) from None
-    q = qt.get(quantity)
+    q = rflow.get(quantity) if quantity in rflow.BY_ID else qt.get(quantity)
     out = {"state": opened.status, "quantity": quantity, "stage": view.info["id"],
            "trial": None if trial is None else coerce_value(trial, int, "trial"),
            "unit": q.unit, "convention": q.convention, "level": lvl, "absolute": ab,

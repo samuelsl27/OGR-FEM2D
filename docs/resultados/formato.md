@@ -168,6 +168,27 @@ llegó (spec 007, D2):
 | `increments`, `increment_status` | como en una fase | todos los incrementos probados; el último, `failed`: falló sin particiones que gastar |
 | `history` | H × 3, f8 | el residuo de cada iteración de la fase |
 
+### `/stages/NNNN/flow` (opcional, v0.0.64: el flujo de la fase, spec 017)
+
+Solo en las fases con flujo (algún material activo de método `fem`). El formato no cambia de versión.
+Por nudos de la malla del modelo; los triángulos son los del flujo (un T6 son cuatro, D1).
+
+| Qué | Forma | Qué es |
+|---|---|---|
+| `head` | N, f8 | la altura total de cada nudo (m), NaN donde el flujo de la fase no está |
+| `triangles`, `parent` | T × 3, T, i8 | los triángulos del flujo por nudos de la malla y el elemento de cada uno |
+| `velocity` | T × 2, f8 | la velocidad de Darcy v = −K ∇h de cada triángulo (m/s) |
+| `gradient`, `kr` | T, f8 | \|∇h\| y la permeabilidad relativa de cada triángulo |
+| `permeability` | T × 2, f8 | Kxx kr y Kyy kr (m/s) |
+| `seepage_nodes` | i8 | los nudos de la cara de rezume que acabaron sujetos a P = 0 |
+| `fixed_nodes`, `fixed_flux` | i8, f8 | los nudos de altura dada y su caudal (m³/s por metro; positivo, agua que entra) |
+| `applied_nodes`, `applied_flux` | i8, f8 | los caudales aplicados (en nudos y por infiltración), por nudo |
+| atributos `converged`, `iterations`, `solved_in` | | si convergió, sus pasadas y la fase en que se resolvió (una fase con los datos de la anterior toma su resultado) |
+| atributo `notes` | JSON | las condiciones ignoradas, la succión cortada, las alturas sobre el terreno sin nivel que embalse (D12), los avisos del solver, γw |
+
+Las preguntas (`results/flow.py`): el caudal por una sección (exacto, positivo a la izquierda de la
+polilínea), el balance, las líneas de flujo y la superficie libre (p = 0).
+
 ### `/stages/NNNN/recovered/<tensor>` (opcional; `stress` y `strain`)
 
 Atributos: `method` (`recovery.METHOD`, hoy `"spr-by-material/1"`; cambia cuando un cambio de la

@@ -477,6 +477,9 @@ def report(m: md.Model, opened=None) -> tuple[Section, ...]:
     jointed = _joints(m, u, opened)
     if jointed is not None:
         out = out + (jointed,)
+    flowed = _flow(m, u, opened)
+    if flowed is not None:
+        out = out + (flowed,)
     ssr = _ssr(m, u, opened)
     return out if ssr is None else out + (ssr,)
 
@@ -653,6 +656,63 @@ def _joints(m: md.Model, u, opened) -> Section | None:
                                      tau=u(e["tau"], Q.PRESSURE), slipping=e["slipping"],
                                      open=e["open"], points=e["points"])))
     return Section("joints", say("fem.report.title.joints"), tuple(rows))
+
+
+def _flow(m: md.Model, u, opened) -> Section | None:
+    """The flow (spec 017, D9, D10, D12; rule 12): its conditions, and,
+    with results, per stage whether it converged and in how many passes,
+    the stage it was solved in, the balance, the seepage face, the flux of
+    every discharge section and what was said of it (conditions ignored,
+    suction cut, total heads over the ground where no water table ponds, the
+    warnings of the solver)."""
+    from ..model import flow as fl
+    if not fl.uses_flow(m):
+        return None
+    rows = []
+    for k, c in enumerate(m.flow_conditions):
+        where = (f"{c.span.boundary} {c.span.start}-{c.span.end}" if c.span is not None
+                 else str(c.vertex))
+        values = (", ".join(_n(v) for v in c.values) if c.values else "-")
+        on = [s.id for s, v in zip(m.stages, c.active) if v]
+        rows.append((say("fem.report.flow_condition", condition=str(k)),
+                     say("fem.report.flow_condition.value", kind=c.kind, where=where,
+                         values=values, stages=", ".join(on) or "-",
+                         face=word("yes" if c.seepage_face else "no"))))
+    if opened is not None:
+        try:
+            r = opened.read_anyway()
+        except Exception:                                          # missing, damaged
+            r = None
+        if r is not None:
+            from ..results import flow as rflow
+            for k in range(r.n_stages):
+                if r.flow(k) is None:
+                    continue
+                fv = rflow.FlowView(r, k)
+                d, b = fv.data, fv.balance()
+                info = r.stage_info(k)
+                label = part("fem.report.stage_named", stage=info["id"], name=info["name"])                     if info["name"] else part("fem.report.stage", stage=info["id"])
+                notes = d["notes"]
+                rows.append((say("fem.report.flow_stage", stage=label),
+                             say("fem.report.flow_stage.value",
+                                 converged=word("yes" if d["converged"] else "no"),
+                                 iterations=d["iterations"],
+                                 solved_in=r.stage_info(d["solved_in"])["id"],
+                                 inflow=_n(b.inflow), outflow=_n(b.outflow),
+                                 imbalance=_n(b.imbalance),
+                                 face=len(d["seepage_nodes"]),
+                                 cut=notes.get("suction_cut", 0),
+                                 ignored=", ".join(str(i) for i in notes.get("ignored", []))
+                                 or "-",
+                                 ponding=", ".join(str(i) for i in notes.get("ponding", []))
+                                 or "-")))
+                if notes.get("warning"):
+                    rows.append((say("fem.report.flow_warning", stage=label),
+                                 str(notes["warning"])))
+                for s in m.discharge_sections:
+                    rows.append((say("fem.report.flow_section", stage=label,
+                                     section=s.name or "-"), _n(fv.section(s.vertices))))
+    return Section("flow", say("fem.report.title.flow"), tuple(rows))
 
 
 def _ssr(m: md.Model, u, opened) -> Section | None:

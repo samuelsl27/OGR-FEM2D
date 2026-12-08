@@ -188,4 +188,25 @@ ES = {
     'Delete Joint': 'Borrar junta',
     'Joint Values...': 'Valores de las juntas...',
     'Joints Slipping or Open': 'Juntas que deslizan o abiertas',
+    # the flow (spec 017, T10-T12)
+    'Hydraulic Property (Flow)...':
+        'Propiedad hidráulica (flujo)...',
+    'Add Flow Condition...':
+        'Añadir condición del flujo...',
+    'Flow Conditions...':
+        'Condiciones del flujo...',
+    'Delete Flow Condition':
+        'Borrar condición del flujo',
+    'Flow Settings...':
+        'Ajustes del flujo...',
+    'Add Discharge Section':
+        'Añadir sección de descarga',
+    'Discharge Sections...':
+        'Secciones de descarga...',
+    'Flow Lines and Free Surface':
+        'Líneas de flujo y superficie libre',
+    'Flow of the Stage...':
+        'Flujo de la fase...',
+    'Flow':
+        'Flujo',
 }

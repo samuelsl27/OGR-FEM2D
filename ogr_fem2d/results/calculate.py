@@ -84,6 +84,7 @@ from ..engine.model import Problem
 from ..engine.reference import solver
 from ..model import fingerprint, ogr_file, translate
 from ..model import model as md
+from . import flow as rflow
 from . import queries, recovery, store
 from . import quantities as qt
 from . import strains as st
@@ -239,7 +240,12 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
     """The model calculated into its results file, stage by stage; with
     ``recovered`` (the default), each stage with its values recovered at the
     nodes, so that drawing it does not wait for them (spec 006, T36)."""
-    engine = translate.to_engine(m)
+    from ..model import flow as fl
+    if fl.uses_flow(m):
+        # the flow of every stage too (spec 017, D10), written with it
+        engine, flows = translate.to_engine_with_flow(m)
+    else:
+        engine, flows = translate.to_engine(m), {}
     ssr = _ssr_input(m, engine)
     g = st.geometry(engine.nodes, engine.elements, engine.analysis)
     path = results_path(model_path)
@@ -280,6 +286,9 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                 stage = m.stages[k]
                 strain = st.strains(g, outcome.displacement, outcome.active)
                 w.add_stage(stage.id, stage.name, outcome, strain)
+                if k in flows:
+                    # the flow of the stage (spec 017, D10)
+                    w.add_flow(rflow.as_stored(flows[k], len(engine.nodes), m))
                 if ssr is not None and k == ssr.stage - 1:
                     before_ssr = outcome
                 if recovered:

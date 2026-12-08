@@ -52,3 +52,22 @@ radián**, sin cambiar un bit con la opción desactivada (Slip2D no la usa):
 Para los tests del núcleo, si os sirven: el campo h = A + B ln r es exacto para el problema continuo;
 con T3, el error de la malla se va con h². Se fija la etiqueta nueva en FEM2D en un commit propio, y
 la fila de FEM2D en `docs/consumidores.md` la corrige OGR-Core.
+
+## Hallazgo (2026-12-08, T7): las líneas de corriente dependen de la escala de la velocidad
+
+Encontrado al trazar las líneas de flujo de FEM2D con `ogr_core.fem.streamlines.trace_streamline`
+(regla 6: se reporta antes de tocar nada; en el núcleo no se toca nada desde FEM2D).
+
+- **Lo que pasa**: en un campo uniforme (el flujo 1D confinado de un rectángulo de 10 × 4 m, h de 8 a
+  5 m, k = 1e-5 m/s: v = (3e-6, 0) m/s en todos los triángulos), la línea que sale de (1, 2) se aparta
+  de y = 2 hasta **1.38 m**. Con las mismas velocidades multiplicadas por 1e6, o con v = (3, 0), sale
+  recta (4e-14 m y 0).
+- **La causa, vista en el código**: `_trace_one_way` pasa a `_exit` `eps = 1e-12 * size`, una
+  longitud, y `_exit` lo compara con el parámetro `t` del rayo `point + t v`, que es un tiempo. Con
+  |v| ≈ 1e-6 m/s, la salida por el lado de entrada (a una distancia de redondeo, ~1e-16 m) da
+  t ≈ 1e-10 > eps, y el trazador sale por donde entró. Con |v| ≈ 1 las dos magnitudes coinciden.
+- **Lo que afecta**: cualquier campo con velocidades de suelos reales (Slip2D también lo usa).
+- **Lo que hace FEM2D mientras tanto**: pasa al trazador las velocidades divididas por la mayor (las
+  líneas de flujo son las mismas para el campo por cualquier constante), dicho en
+  `results/flow.py` (`FlowView._directions`). Si el núcleo lo corrige, se quita.
+- **Cómo se comprobaría**: la línea de un campo uniforme de 3e-6 m/s, recta a redondeo.

@@ -479,6 +479,19 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.joint_values.value",
           "max sigma_n {sigma_n} (compression positive), max |tau| {tau}; {slipping} pairs "
           "slipping and {open} open of {points}"),
+    _spec("fem.report.title.flow", "Flow"),
+    _spec("fem.report.flow_condition", "Flow condition {condition}"),
+    _spec("fem.report.flow_condition.value",
+          "{kind} on {where}; values {values}; stages {stages}; seepage face {face}"),
+    _spec("fem.report.flow_stage", "{stage}: flow"),
+    _spec("fem.report.flow_stage.value",
+          "converged {converged} in {iterations} passes (solved in stage {solved_in}); in "
+          "{inflow}, out {outflow}, imbalance {imbalance} m3/s per metre; {face} nodes of the "
+          "seepage face held at P = 0; {cut} points with suction cut; conditions ignored: "
+          "{ignored}; total heads over the ground where no water table ponds: {ponding}"),
+    _spec("fem.report.flow_warning", "{stage}: the flow says"),
+    _spec("fem.report.flow_section", "{stage}: flux across the section {section} "
+                                     "(m3/s per metre, positive to its left)"),
     _spec("fem.report.title.bolts", "Bolts"),
     _spec("fem.report.bolt_property", "Bolt property {property}"),
     _spec("fem.report.bolt_property.value",

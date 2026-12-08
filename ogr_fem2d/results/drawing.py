@@ -90,7 +90,12 @@ def subdivision(level: int) -> tuple[np.ndarray, np.ndarray]:
 def field(view: View, quantity: str, level: int = DEFAULT_LEVEL,
           absolute: bool = False) -> Field:
     """The triangles of ``quantity`` in the stage of ``view`` (see the
-    module's notes); no triangle for an inactive element."""
+    module's notes); no triangle for an inactive element. A quantity of the
+    flow (spec 017, ``results/flow.py``) is drawn on the triangles of the
+    flow; ValueError in a stage without it."""
+    from . import flow as rflow
+    if quantity in rflow.BY_ID:
+        return rflow.FlowView(view.results, view.stage).field(quantity, absolute)
     q = qt.get(quantity)
     mesh = view.mesh
     elements = np.flatnonzero(view.active)
@@ -151,6 +156,9 @@ def value_range(view: View, quantity: str, mode: str = AUTO_STAGE, level: int = 
             got = _min_max(drawn.values)
         else:
             v = view if k == view.stage else views.setdefault(k, View(view.results, k))
+            from . import flow as rflow
+            if quantity in rflow.BY_ID and view.results.flow(k) is None:
+                continue                        # a stage without flow (spec 017)
             got = _min_max(field(v, quantity, level, absolute).values)
         if got is not None:
             found.append(got)

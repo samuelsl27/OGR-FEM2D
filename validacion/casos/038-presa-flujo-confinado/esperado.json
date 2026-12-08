@@ -59,7 +59,14 @@
       },
       "k_psi": "constante"
     },
-    "malla": null
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh, desde tests/_cases_017.py (dam_038)",
+      "tipo": "graduada: cota 2 m en todo el estrato y una ventana de 0.5 m sobre la base de la presa (x de 4 a 24 m, y de -6 a 0)",
+      "elemento": "T6",
+      "h": 2.0,
+      "ventana_h": 0.5,
+      "estudio": "2026-12-08 (spec/features/017-flujo-estacionario/comprobaciones/estudio_038.txt). Uniforme T3, h = 2, 1, 0.5, 0.25: 2-2 al 2.72, 1.23, 0.56 y 0.30 % de H; flujo +4.8, +2.0, +1.0, +0.56 %. Uniforme T6, h = 2, 1, 0.5, 0.25: 2-2 al 1.30, 0.45, 0.26 y 0.15 %; flujo +2.3, +0.98, +0.49, +0.28 %. Graduada T6 (2, 0.5), (1, 0.25), (0.5, 0.125): 1-1 al 0.134, 0.068 y 0.026 %; 2-2 al 0.246, 0.144 y 0.062 %; flujo +0.56, +0.30 y +0.13 %. El error va con h (no h^2): los puntos singulares B y C, y la 2-2 empieza en C. La primera graduada cumple las dos tolerancias: la del caso"
+    }
   },
   "comparaciones": [
     {
@@ -211,7 +218,14 @@
   ],
   "al_lado": {
     "que": "las curvas de Rushton y Redshaw (1979) leídas en las figuras 3-5 y 3-6 del manual de la ficha: ≈ 4.5 m en x = 0 y ≈ 0.1 m en x = 40 en la 1-1; ≈ 1.29 m en la base de la 2-2",
-    "informativo": true
+    "informativo": true,
+    "programa_de_referencia": "1.288 m en (20, -10), 4.156 en (0, -10), 0.125 en (40, -10), con 492 T3 (P08): la solución conforme da 1.3049, 4.1318 y 0.0754"
   },
-  "notas": "Escrito antes de medir (spec 017, T0b). Comprobación de la solución: diferencias finitas de 1/16 m, 0.116 % de H (python presa_confinada.py)."
+  "notas": "Escrito antes de medir (spec 017, T0b). Comprobación de la solución: diferencias finitas de 1/16 m, 0.116 % de H (python presa_confinada.py).",
+  "medido": {
+    "linea_1_1": 0.00134,
+    "linea_2_2": 0.00246,
+    "caudal": 0.0056,
+    "como": "h en 21 puntos de la 1-1 y 11 de la 2-2, interpolada en el triángulo del flujo, frente a la solución conforme, relativa a H; el caudal por la vertical x = 14 m (positivo hacia +x) frente a Q = k H K'(kappa)/(2K(kappa))"
+  }
 }

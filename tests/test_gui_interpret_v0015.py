@@ -179,12 +179,14 @@ class TestInSpanish:
         from ogr_fem2d.gui import i18n as fem_i18n
         from ogr_fem2d.gui.interpret import window as iw
         table = {**ui_i18n.package_translations("es"), **fem_i18n.spanish()}
-        english = [q.label for q in qt.CATALOGUE] + [q.label_axi for q in qt.CATALOGUE]
+        from ogr_fem2d.results import flow as rflow
+        every = qt.CATALOGUE + rflow.CATALOGUE              # the flow's too (spec 017)
+        english = [q.label for q in every] + [q.label_axi for q in every]
         english += list(iw.SOURCE_TEXT.values()) + list(iw.CONVENTION_TEXT.values())
         english += list(iw.STATE_TEXT.values()) + list(iw.REASON_TEXT.values())
         english += [t for _m, t in iw.RANGES]
         assert texts.missing_translations(english, table) == []
-        assert set(iw.CONVENTION_TEXT) == {q.convention for q in qt.CATALOGUE}
+        assert set(iw.CONVENTION_TEXT) == {q.convention for q in every}
 
 
 class TestTheAtQuery:

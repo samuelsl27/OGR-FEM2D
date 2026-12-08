@@ -75,7 +75,10 @@ PRESSURE, LENGTH, DIMENSIONLESS, ANGLE = "pressure", "length", "dimensionless", 
 
 CONVENTION = {STRESS: "compression positive", STRAIN: "shortening positive",
               DISPLACEMENT: "along +x and +y", EFFECTIVE: "compression positive",
-              PORE: "compression positive"}
+              PORE: "compression positive",
+              # the flow (spec 017, results/flow.py): heads and pressures as the
+              # core gives them, velocities along +x and +y
+              "flow": "heads in m; pressure compression positive; velocities along +x and +y"}
 
 
 @dataclass(frozen=True)
@@ -189,9 +192,14 @@ BY_ID = {q.id: q for q in CATALOGUE}
 
 
 def get(quantity_id: str) -> Quantity:
+    """A quantity of the catalogue, or of the flow (spec 017,
+    ``results/flow.py``: drawn on its own triangles)."""
     try:
         return BY_ID[quantity_id]
     except KeyError:
+        from . import flow
+        if quantity_id in flow.BY_ID:
+            return flow.BY_ID[quantity_id]
         raise KeyError(f"no quantity {quantity_id!r}; the catalogue has "
                        f"{', '.join(BY_ID)}") from None
 

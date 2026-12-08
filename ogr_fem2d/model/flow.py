@@ -377,7 +377,7 @@ def stage_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
         if last is not None and last[0] == key:
             prev = out[last[1]]
             out[k] = StageFlow(k, prev.mesh, prev.conditions, prev.result, prev.solved_in,
-                               prev.notes)
+                               dict(prev.notes))
             last = (key, k)
             continue
         result = solve(m, fm, sc)

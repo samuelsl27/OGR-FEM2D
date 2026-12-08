@@ -1,0 +1,24 @@
+Caso 040 (Charnyi), estudio de malla, 2026-12-08, OGR FEM2D v0.0.65 (tests/_cases_017.py, measure_040)
+Gardner a = 1e4, n = 5, kr_min = 1e-8; tolerancia 1e-5 m, relajación 0.4, 250 pasadas.
+El caudal que entra por la cara de aguas arriba (reacciones de sus nudos de altura dada) frente a k (H1^2 - H2^2)/(2L).
+
+T3 128: nodes 228, +7.27 %
+T3 256: nodes 479, +5.74 %
+T3 512: nodes 1008, +3.81 %
+T3 1024: nodes 2070, +3.82 %
+T6 64: nodes 321, +1.75 %
+T6 128: nodes 781, +3.30 %
+T6 256: nodes 1657, +2.66 %   <- la del caso
+T6 512: nodes 3517, +2.60 %
+T6 1024: nodes 7253, +2.53 %
+Balance (imbalance / q de Charnyi), con la cara de rezume: de -1e-13 a +2e-14.
+
+La familia con T6 256 (el sentido de la identidad):
+a=0.05 n=2.0: +34.48 %
+a=1.0 n=3.0: +15.33 %
+a=50.0 n=4.0: +6.23 %
+a=10000.0 n=5.0: +2.66 %
+
+Hallazgo: la vertical x = L/2 cortada por los triángulos (results/flow.py, section) no conserva la
+masa donde la superficie libre corta un triángulo (kr cae varios órdenes dentro de él). T3 128/256/512:
+caudal por x = 5, 10, 15 m de +8.6/+6.2/+3.1 %, +8.8/+11.0/+1.4 %, +4.3/+10.4/-0.3 %.

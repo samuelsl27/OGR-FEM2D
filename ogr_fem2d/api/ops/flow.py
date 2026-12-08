@@ -17,8 +17,9 @@ from __future__ import annotations
 
 from typing import Optional
 
+import numpy as np
 from ogr_core.api import InvalidArgument, unknown
-from ogr_core.api.coerce import coerce_value, points
+from ogr_core.api.coerce import coerce_value, point, points
 
 from ...model import ogr_file, stages
 from ...model import edit as ed
@@ -201,3 +202,114 @@ def discharge_section_delete(ws, section: int, project_id: Optional[str] = None)
     handle, _m = edit(ws, project_id, say("fem.step.discharge_section_delete"),
                       lambda m: ed.delete_discharge_section(m, k))
     return {"project_id": handle.id, "deleted": k}
+
+
+# ------------------------------------------------------------- the results
+def _flow_view(ws, project_id, stage, allow_invalid):
+    """(opened, the stage's id, its FlowView) of the results of a model."""
+    from ...results import flow as rflow
+    from .results import _results_of, _view
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    view = _view(r, views, stage)
+    try:
+        return opened, view.info["id"], rflow.FlowView(r, view.stage)
+    except ValueError:
+        raise InvalidArgument(say("fem.flow.no_flow", stage=view.info["id"])) from None
+
+
+def _summary(fv, m) -> dict:
+    """What a stage's flow says: how it was solved, its notes, the balance,
+    the seepage face and the flux of every discharge section of the model."""
+    d, b = fv.data, fv.balance()
+    head = d["head"][~np.isnan(d["head"])]
+    return {"converged": bool(d["converged"]), "iterations": int(d["iterations"]),
+            "solved_in": int(d["solved_in"]),
+            "head": [float(head.min()), float(head.max())] if len(head) else None,
+            "balance": {"in_by_heads": b.head_in, "out_by_heads": b.head_out,
+                        "in_applied": b.applied_in, "out_applied": b.applied_out,
+                        "inflow": b.inflow, "outflow": b.outflow, "imbalance": b.imbalance},
+            "seepage_face": [list(p) for p in fv.seepage_nodes()],
+            "sections": [{"name": s.name, "flux": fv.section(s.vertices)}
+                         for s in (m.discharge_sections if m is not None else ())],
+            "notes": d["notes"]}
+
+
+@OPERATIONS.operation("flow_results", toolset="results")
+def flow_results(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
+                 allow_invalid: bool = False) -> dict:
+    """The flow of a stage of the results (spec 017): whether it converged,
+    its passes, the stage it was solved in (a stage with the data of the one
+    before takes its result), the range of the total head (m), the balance
+    (m3/s per metre: what enters by the nodes of given head and by the
+    fluxes applied, what leaves, and the imbalance), the nodes of the seepage
+    face held at P = 0, the flux across every discharge section of the model
+    (positive to the left of the way it is drawn) and its notes (the
+    conditions ignored, the suction cut, the total heads above the ground
+    where no water table ponds, the warnings of the solver)."""
+    opened, sid, fv = _flow_view(ws, project_id, stage, allow_invalid)
+    with ws.reading(ws.get(project_id).id, "results") as held:
+        m = held.model
+    return {"state": opened.status, "stage": sid,
+            "units": {"head": "m", "flux": "m3/s per metre"}, **_summary(fv, m)}
+
+
+@OPERATIONS.operation("flow_section", toolset="results")
+def flow_section(ws, vertices: list, project_id: Optional[str] = None,
+                 stage: Optional[str] = None, allow_invalid: bool = False) -> dict:
+    """The flux across a polyline ([[x, y], ...]) in a stage, m3/s per
+    metre, positive to the left of the way it is drawn: exact with the
+    velocity constant in every triangle of the flow."""
+    pts = points(vertices, "vertices")
+    opened, sid, fv = _flow_view(ws, project_id, stage, allow_invalid)
+    return {"state": opened.status, "stage": sid, "unit": "m3/s per metre",
+            "flux": fv.section(pts)}
+
+
+@OPERATIONS.operation("flow_lines", toolset="results")
+def flow_lines(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
+               points_xy: Optional[list] = None, count: Optional[int] = None,
+               allow_invalid: bool = False) -> dict:
+    """The flow lines of a stage: through each point of ``points_xy``, or
+    ``count`` of them started across the mean flow (one of the two). Each,
+    a list of points, straight in every triangle."""
+    if (points_xy is None) == (count is None):
+        raise InvalidArgument(say("fem.flow.lines"))
+    opened, sid, fv = _flow_view(ws, project_id, stage, allow_invalid)
+    if points_xy is not None:
+        if not isinstance(points_xy, list) or not points_xy:
+            raise InvalidArgument(say("fem.flow.lines"))
+        found = fv.lines([point(p, "points_xy") for p in points_xy])
+    else:
+        found = fv.many_lines(coerce_value(count, int, "count"))
+    return {"state": opened.status, "stage": sid,
+            "lines": [[[float(x), float(y)] for x, y in line] for line in found],
+            "free_surface": [[list(a), list(b)] for a, b in fv.free_surface()]}
+
+
+@OPERATIONS.operation("flow_run", toolset="water")
+def flow_run(ws, project_id: Optional[str] = None) -> dict:
+    """Solve the flow of every stage of the model alone, without the
+    analysis of the stresses and without writing its results, and say what
+    it gave (spec 017, D13): per stage what flow_results says. The fields
+    of the flow are drawn from the results of the calculation
+    (analysis_run), which always solves it first."""
+    from ...model import flow as fl
+    from ...model import translate
+    from ...results import flow as rflow
+    handle = ws.get(project_id)
+    with ws.reading(handle.id, "flow") as held:
+        m = held.model
+    try:
+        ctx = translate.context(m)
+        index = {x.id: k for k, x in enumerate(m.materials)}
+        flows = fl.stage_flows(ctx, lambda k: ctx.element_materials(k, index))
+    except md.ModelError as err:
+        raise InvalidArgument(say("fem.flow.refused", what=str(err))) from None
+    n_nodes = len(m.mesh.nodes)
+    out = []
+    for k, sf in sorted(flows.items()):
+        data = rflow.as_stored(sf, n_nodes, m)
+        fv = rflow.FlowView(None, k, data, m.mesh.nodes, [0] * len(m.mesh.elements))
+        out.append({"stage": m.stages[k].id, **_summary(fv, m)})
+    return {"project_id": handle.id, "units": {"head": "m", "flux": "m3/s per metre"},
+            "stages": out}

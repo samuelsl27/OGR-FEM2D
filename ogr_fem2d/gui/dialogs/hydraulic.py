@@ -40,7 +40,8 @@ from .fields import Number
 #: the methods, as the dialog says them
 METHODS = ((md.PORE_NONE, "None (dry)"), (md.WATER_TABLE, "Water table"),
            (md.PIEZOMETRIC, "Piezometric line"), (md.PORE_RU, "Ru coefficient"),
-           (md.PORE_CONSTANT, "Constant pore pressure"))
+           (md.PORE_CONSTANT, "Constant pore pressure"),
+           (md.PORE_FEM, "Finite-element flow"))
 SURFACE_METHODS = (md.WATER_TABLE, md.PIEZOMETRIC)
 
 
@@ -175,6 +176,9 @@ class HydraulicDialog(QDialog):
         if surface and not any(s.kind == method for s in self.model.water_surfaces):
             self.error.setText(tr("The model has no water surface of this kind: draw one first "
                                   "(Groundwater > Add Water Table or Add Piezometric Line)."))
+        elif method == md.PORE_FEM and (mat is None or mat.hydraulic is None):
+            self.error.setText(tr("The flow needs the hydraulic property of the material: "
+                                  "Groundwater > Hydraulic Property (Flow)."))
         else:
             self.error.setText("")
         self._show_hu()

@@ -1299,4 +1299,179 @@ ES = {
         'sin instalar',
     'Support Diagram':
         'Diagrama de los soportes',
+    # the flow (spec 017, T10-T12)
+    'A boundary without a condition is impermeable. The box of the seepage face is unmarked by default: a flow is then a flow. Then click the segments or the vertices [Esc: stop].':
+        'Un contorno sin condición es impermeable. La casilla de la cara de rezume va desmarcada por defecto: un caudal es entonces un caudal. Después pulsa los segmentos o los vértices [Esc: parar].',
+    'A box does not hold a number.':
+        'Una casilla no tiene un número.',
+    'A discharge section is a polyline out of the mesh: the flux across it is positive to the left of the way it was drawn. Draw one with Groundwater > Add Discharge Section.':
+        'Una sección de descarga es una polilínea fuera de la malla: el caudal a través de ella es positivo a la izquierda del sentido en que se dibujó. Se dibuja con Agua > Añadir sección de descarga.',
+    'A flow at a node goes on a vertex.':
+        'Un caudal en un nudo va en un vértice.',
+    'A value is not a number.':
+        'Un valor no es un número.',
+    'Acts':
+        'Actúa',
+    'Add Flow Condition':
+        'Añadir condición del flujo',
+    'An infiltration goes on a segment.':
+        'Una infiltración va en un segmento.',
+    'Angle of K1 from x (anticlockwise)':
+        'Ángulo de K1 desde x (antihorario)',
+    'Compute Flow Only':
+        'Calcular solo el flujo',
+    'Delete the condition selected':
+        'Borrar la condición seleccionada',
+    'Delete the section selected':
+        'Borrar la sección seleccionada',
+    'Discharge Sections':
+        'Secciones de descarga',
+    'Discharge section %s: the flux across it is positive to its left':
+        'Sección de descarga %s: el caudal a través de ella es positivo a su izquierda',
+    'Discharge section added: it does not enter the mesh.':
+        'Sección de descarga añadida: no entra en la malla.',
+    'Floor of kr':
+        'Suelo de kr',
+    'Flow Conditions':
+        'Condiciones del flujo',
+    'Flow Settings':
+        'Ajustes del flujo',
+    'Flow condition %d: %s':
+        'Condición del flujo %d: %s',
+    'Hydraulic Property (Flow)':
+        'Propiedad hidráulica (flujo)',
+    'In the stage %s: a change acts from it on, or in it only.':
+        'En la fase %s: un cambio actúa desde ella, o solo en ella.',
+    'In this stage only':
+        'Solo en esta fase',
+    'Ks (m/s)':
+        'Ks (m/s)',
+    'NOT converged after %d passes':
+        'NO converge tras %d pasadas',
+    'No stage has flow: no material takes its pore pressure from it.':
+        'Ninguna fase tiene flujo: ningún material toma de él su presión intersticial.',
+    'Passes of the Picard loop':
+        'Pasadas del bucle de Picard',
+    'Permeability function k(ψ)':
+        'Función de permeabilidad k(ψ)',
+    'Relaxation':
+        'Relajación',
+    'Seepage face':
+        'Cara de rezume',
+    'Seepage face: the head may not rise above the elevation':
+        'Cara de rezume: la altura no puede pasar de la cota',
+    'Select a row first.':
+        'Selecciona antes una fila.',
+    'Switches of a node':
+        'Conmutaciones de un nudo',
+    "Switches of a node of a seepage face: the core's":
+        'Conmutaciones de un nudo de una cara de rezume: las del núcleo',
+    'Table of the user':
+        'Tabla del usuario',
+    "The core's defaults: tolerance %g m, %d passes, relaxation %g, max(25, ⌈10/w⌉) switches. They go with the result.":
+        'Los valores por defecto del núcleo: tolerancia %g m, %d pasadas, relajación %g, máx(25, ⌈10/w⌉) conmutaciones. Van con el resultado.',
+    'The flow is solved on the mesh: Mesh > Discretize and Mesh.':
+        'El flujo se resuelve sobre la malla: Malla > Discretizar y mallar.',
+    'The flow needs the hydraulic property of the material: Groundwater > Hydraulic Property (Flow).':
+        'El flujo necesita la propiedad hidráulica del material: Agua > Propiedad hidráulica (flujo).',
+    'The flow of every stage, without the stresses and without writing the results: draw its fields from the calculation.':
+        'El flujo de cada fase, sin las tensiones y sin escribir los resultados: sus campos se dibujan desde el cálculo.',
+    "The functions are the core's; Gardner and van Genuchten read the suction in metres of water, the others in kPa.":
+        'Las funciones son las del núcleo; Gardner y van Genuchten leen la succión en metros de agua, las demás en kPa.',
+    'The permeability of a material for the flow. Every material in the flow of a stage needs its Ks, which has no default.':
+        'La permeabilidad de un material para el flujo. Todo material en el flujo de una fase necesita su Ks, que no tiene valor por defecto.',
+    'The value is not a number.':
+        'El valor no es un número.',
+    'There are no flow conditions: Groundwater > Add Flow Condition.':
+        'No hay condiciones del flujo: Agua > Añadir condición del flujo.',
+    'Tolerance on the change of the heads (m)':
+        'Tolerancia en el cambio de las alturas (m)',
+    'Where':
+        'Dónde',
+    'converged in %d passes':
+        'converge en %d pasadas',
+    'in %.6g, out %.6g, imbalance %.3g m³/s per metre':
+        'entra %.6g, sale %.6g, desequilibrio %.3g m³/s por metro',
+    'nodes of the seepage face held at P = 0: %d':
+        'nudos de la cara de rezume sujetos a P = 0: %d',
+    'section %s: %.6g m³/s per metre':
+        'sección %s: %.6g m³/s por metro',
+    'suction (kPa), k (m/s): one point per line':
+        'succión (kPa), k (m/s): un punto por línea',
+    'total head from %.6g to %.6g m':
+        'altura total de %.6g a %.6g m',
+    'Constant (the soil conducts with Ks above the free surface)':
+        'Constante (el suelo conduce con Ks sobre la superficie libre)',
+    'Brooks and Corey (1964)':
+        'Brooks y Corey (1964)',
+    'Fredlund and Xing (1994)':
+        'Fredlund y Xing (1994)',
+    'Gardner (1958)':
+        'Gardner (1958)',
+    'van Genuchten (1980)':
+        'van Genuchten (1980)',
+    'λ (pore size index)':
+        'λ (índice de tamaño de poro)',
+    'ψb (kPa)':
+        'ψb (kPa)',
+    'a (kPa)':
+        'a (kPa)',
+    'a (1/mⁿ)':
+        'a (1/mⁿ)',
+    'α (1/m)':
+        'α (1/m)',
+    'm (empty: 1 − 1/n)':
+        'm (vacío: 1 − 1/n)',
+    'Place':
+        'Colocar',
+    'A discharge section has straight sides: no arcs.':
+        'Una sección de descarga tiene lados rectos: sin arcos.',
+    'K2/K1':
+        'K2/K1',
+    'Zero pressure (P = 0)':
+        'Presión nula (P = 0)',
+    'Flow at a vertex (m³/s per metre)':
+        'Caudal en un vértice (m³/s por metro)',
+    'Infiltration on a segment (m/s, positive into the ground)':
+        'Infiltración en un segmento (m/s, positiva hacia el terreno)',
+    'Unknown: seepage face (P = 0 or Q = 0)':
+        'Desconocida: cara de rezume (P = 0 o Q = 0)',
+    'Finite-element flow':
+        'Flujo por elementos finitos',
+    'no flow in this stage':
+        'sin flujo en esta fase',
+    'The flow of the stage: linear in its triangles (heads), constant in each (velocities)':
+        'El flujo de la fase: lineal en sus triángulos (alturas), constante en cada uno (velocidades)',
+    'Heads in m; pressure compression positive; velocities along +x and +y':
+        'Alturas en m; presión positiva en compresión; velocidades según +x y +y',
+    'A discharge section is open: undo the last step.':
+        'Una sección de descarga es abierta: deshaz el último paso.',
+    'A discharge section needs two vertices.':
+        'Una sección de descarga necesita dos vértices.',
+    'Total head':
+        'Altura total',
+    'Pressure head':
+        'Altura de presión',
+    'Pressure of the flow':
+        'Presión del flujo',
+    'Horizontal discharge velocity':
+        'Velocidad de descarga horizontal',
+    'Radial discharge velocity':
+        'Velocidad de descarga radial',
+    'Vertical discharge velocity':
+        'Velocidad de descarga vertical',
+    'Axial discharge velocity':
+        'Velocidad de descarga axial',
+    'Total discharge velocity':
+        'Velocidad de descarga total',
+    'Hydraulic gradient':
+        'Gradiente hidráulico',
+    'Horizontal permeability':
+        'Permeabilidad horizontal',
+    'Radial permeability':
+        'Permeabilidad radial',
+    'Vertical permeability':
+        'Permeabilidad vertical',
+    'Axial permeability':
+        'Permeabilidad axial',
 }

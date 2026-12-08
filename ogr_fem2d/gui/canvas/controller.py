@@ -345,6 +345,9 @@ class ToolController:
     def start_arc(self) -> None:
         if self.drawing is None:
             return
+        if self.drawing.kind == tools.SECTION_KIND:
+            self.say(tr("A discharge section has straight sides: no arcs."))
+            return
         if self.drawing.kind in tools.AREA_KINDS:
             self.say(tr("An area has straight sides: no arcs."))
             return
@@ -360,6 +363,17 @@ class ToolController:
 
     def finish(self) -> None:
         if self.drawing is None:
+            return
+        if self.drawing.kind == tools.SECTION_KIND:
+            try:
+                args = tools.section_result(self.drawing)
+            except tools.EntryError as err:
+                self.say(tr(str(err)))
+                return
+            self.cancel(quiet=True)
+            if self.w.do("discharge_section_set", **args) is not None:
+                self.say(tr("Discharge section added: it does not enter the mesh."))
+            self.w.refresh_tools()
             return
         if self.drawing.kind in tools.WATER_KINDS:
             try:

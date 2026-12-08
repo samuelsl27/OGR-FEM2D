@@ -183,6 +183,19 @@ class MainWindow(QMainWindow):
         self._mk("hydraulic", "Hydraulic Properties...", self.act_hydraulic, None)
         self._mk("water_settings", "Water Settings...", self.act_water_settings, None)
         self._mk("water_grid", "Pore Pressure Grid...", self.act_water_grid, None)
+        # the flow (spec 017, T10 and T11)
+        self._mk("hydraulic_property", "Hydraulic Property (Flow)...",
+                 self.act_hydraulic_property, None)
+        self._mk("flow_condition", "Add Flow Condition...", self.act_flow_condition, None)
+        self._mk("flow_conditions", "Flow Conditions...", self.act_flow_conditions, None)
+        self._mk("delete_flow_condition", "Delete Flow Condition", lambda: self.tools.start_place(
+            {"op": "flow_condition_delete"}), None)
+        self._mk("flow_settings", "Flow Settings...", self.act_flow_settings, None)
+        self._mk("discharge_add", "Add Discharge Section",
+                 lambda: self.tools.start(tc.DRAW, "discharge_section"), None)
+        self._mk("discharge_sections", "Discharge Sections...", self.act_discharge_sections,
+                 None)
+        self._mk("flow_run", "Compute Flow Only", self.act_flow_run, None)
         self._mk("stage_insert", "Add Stage", self.act_stage_insert, None)
         self._mk("stage_rename", "Rename Stage...", self.act_stage_rename, None)
         self._mk("stage_delete", "Delete Stage", self.act_stage_delete, None)
@@ -342,8 +355,19 @@ class MainWindow(QMainWindow):
                                   tr("The areas of a model are of one kind: delete the others "
                                      "first (Analysis > Delete Area)."))
         for key in ("water_table_add", "piezo_add", "water_settings", "water_grid",
-                    "hydraulic"):
+                    "hydraulic", "hydraulic_property", "flow_condition", "flow_settings",
+                    "discharge_add", "discharge_sections"):
             disabled_reasons.gate(self._actions[key], has, no_model)
+        flows = () if m is None else m.flow_conditions
+        for key in ("flow_conditions", "delete_flow_condition"):
+            disabled_reasons.gate(self._actions[key], bool(flows),
+                                  no_model if not has else
+                                  tr("There are no flow conditions: Groundwater > Add Flow "
+                                     "Condition."))
+        meshed = has and m.mesh is not None
+        disabled_reasons.gate(self._actions["flow_run"], meshed,
+                              no_model if not has else
+                              tr("The flow is solved on the mesh: Mesh > Discretize and Mesh."))
         surfaces = () if m is None else m.water_surfaces
         for key in ("water_move_vertex", "water_delete"):
             disabled_reasons.gate(self._actions[key], bool(surfaces),
@@ -683,6 +707,64 @@ class MainWindow(QMainWindow):
     def act_hydraulic(self) -> None:
         if self.session.model is not None:
             self.hydraulic_dialog().exec()
+
+    # ------------------------------------------------------------ the flow
+    def hydraulic_property_dialog(self, material: Optional[str] = None):
+        """The dialog, connected: one ``hydraulic_property_set`` (spec
+        017, T10)."""
+        from .dialogs.flow import HydraulicPropertyDialog
+        return HydraulicPropertyDialog(self.session.model,
+                                       self._applying("hydraulic_property_set"), self, material)
+
+    def act_hydraulic_property(self) -> None:
+        if self.session.model is not None:
+            self.hydraulic_property_dialog().exec()
+
+    def flow_condition_dialog(self):
+        from .dialogs.flow import FlowConditionDialog
+        return FlowConditionDialog(self.session.model, self)
+
+    def act_flow_condition(self) -> None:
+        """The condition chosen goes where the next clicks put it (spec 017,
+        T11), as the restraints."""
+        dlg = self.flow_condition_dialog()
+        if self.session.model is not None and dlg.exec():
+            self.tools.start_place({"op": "flow_condition_set", **dlg.params()})
+
+    def flow_conditions_dialog(self):
+        from .dialogs.flow import FlowConditionsDialog
+        return FlowConditionsDialog(self.session.model, self.stage,
+                                    lambda op, kw: self._applying(op)(kw), self)
+
+    def act_flow_conditions(self) -> None:
+        if self.session.model is not None and self.session.model.flow_conditions:
+            self.flow_conditions_dialog().exec()
+
+    def flow_settings_dialog(self):
+        from .dialogs.flow import FlowSettingsDialog
+        return FlowSettingsDialog(self.session.model, self._applying("flow_settings"), self)
+
+    def act_flow_settings(self) -> None:
+        if self.session.model is not None:
+            self.flow_settings_dialog().exec()
+
+    def discharge_sections_dialog(self):
+        from .dialogs.flow import DischargeSectionsDialog
+        return DischargeSectionsDialog(self.session.model,
+                                       self._applying("discharge_section_delete"), self)
+
+    def act_discharge_sections(self) -> None:
+        if self.session.model is not None:
+            self.discharge_sections_dialog().exec()
+
+    def act_flow_run(self) -> None:
+        """The flow of every stage alone (spec 017, D13): what it said."""
+        from .dialogs.flow import FlowRunDialog
+        if self.session.model is None:
+            return
+        got = self.do("flow_run")
+        if got is not None:
+            FlowRunDialog(got, self).exec()
 
     def water_settings_dialog(self):
         """The dialog, connected: one ``water_settings``."""
@@ -1473,7 +1555,8 @@ class MainWindow(QMainWindow):
             return
         last = self._last_stretch
         if (vertex is None and last is not None and last[0] is action
-                and last[3] == boundary and op in ("condition_set", "load_set")):
+                and last[3] == boundary
+                and op in ("condition_set", "load_set", "flow_condition_set")):
             _a, key, k, _b, s0, e0 = last
             span = ((s0, end) if tuple(start) == tuple(e0) else
                     (start, e0) if tuple(end) == tuple(s0) else None)
@@ -1487,13 +1570,21 @@ class MainWindow(QMainWindow):
                 return
         where = ({"vertex": list(vertex)} if vertex is not None else
                  {"boundary": boundary, "start": list(start), "end": list(end)})
-        if op in ("condition_delete", "load_delete"):
+        if op in ("condition_delete", "load_delete", "flow_condition_delete"):
             k = self._found(m, op, vertex, boundary, start, end)
             if k is None:
                 self.statusBar().showMessage(tr("Nothing of that kind there."), 5000)
             else:
-                self._do(op, **({"condition": k} if op == "condition_delete" else {"load": k}))
+                self._do(op, **({"load": k} if op == "load_delete" else {"condition": k}))
             return
+        if op == "flow_condition_set":
+            kind = action["kind"]
+            if (kind == md.NODAL_FLOW and vertex is None) or (
+                    kind == md.INFILTRATION and vertex is not None):
+                self.statusBar().showMessage(
+                    tr("A flow at a node goes on a vertex.") if kind == md.NODAL_FLOW else
+                    tr("An infiltration goes on a segment."), 8000)
+                return
         kwargs = {k: v for k, v in action.items() if k != "op"}
         if op == "load_set" and (kwargs["kind"] == "point") != (vertex is not None):
             self.statusBar().showMessage(
@@ -1501,7 +1592,7 @@ class MainWindow(QMainWindow):
                 tr("A distributed load goes on a segment."), 8000)
             return
         got = self._do(op, **kwargs, **where)
-        key = "condition" if op == "condition_set" else "load"
+        key = "load" if op == "load_set" else "condition"
         self._last_stretch = (None if got is None or vertex is not None else
                               (action, key, got[key], boundary, tuple(start), tuple(end)))
 
@@ -1567,7 +1658,8 @@ class MainWindow(QMainWindow):
     @staticmethod
     def _found(m, op, vertex, boundary, start, end):
         """The last condition (or load) at that vertex or on that segment."""
-        items = m.conditions if op == "condition_delete" else m.loads
+        items = (m.conditions if op == "condition_delete" else m.flow_conditions
+                 if op == "flow_condition_delete" else m.loads)
         for k in range(len(items) - 1, -1, -1):
             it = items[k]
             v = getattr(it, "vertex", None)

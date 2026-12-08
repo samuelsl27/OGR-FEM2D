@@ -62,6 +62,14 @@ ES = {
         "Da max_switches o core_switches, no las dos cosas.",
     "A new discharge section needs its vertices.":
         "Una sección de descarga nueva necesita sus vértices.",
+    "Stage {stage} has no flow: no material takes its pore pressure from it.":
+        "La fase {stage} no tiene flujo: ningún material toma de él su presión intersticial.",
+    "Give points_xy or count, one of the two.": "Da points_xy o count, uno de los dos.",
+    "A quantity of the flow is asked at a point (kind at, with x and y): flow_section and "
+    "flow_lines ask the rest.":
+        "Una magnitud del flujo se pregunta en un punto (kind at, con x e y): flow_section y "
+        "flow_lines preguntan lo demás.",
+    "The flow cannot be solved: {what}": "El flujo no se puede resolver: {what}",
     "Give surface (one for every stage) or surfaces (a list, one per stage), not both.":
         "Da surface (una para todas las fases) o surfaces (una lista, una por fase), no las dos.",
     "materials is a list of the ids of the materials that take the water surface.":
@@ -168,14 +176,30 @@ ES = {
         "la rejilla de presiones, que su método de agua ({method}) no lee",
     "the suction of the grid: here u >= 0 (spec 010, D10)":
         "la succión de la rejilla: aquí u ≥ 0 (spec 010, D10)",
-    "the finite-element groundwater method (phase 4)":
-        "el método de agua por elementos finitos (fase 4)",
+    "the conditions of its finite-element groundwater: they go by the nodes of its own "
+    "mesh (spec 017, D14); give them again on the boundaries (Groundwater > Flow "
+    "Conditions)":
+        "las condiciones de su agua por elementos finitos: van por los nudos de su propia malla "
+        "(spec 017, D14); dalas otra vez sobre los contornos (Agua > Condiciones del flujo)",
+    "the hydraulic properties of the materials: Ks, K2/K1, the angle of K1 and the "
+    "function k(psi) (spec 017, D14)":
+        "las propiedades hidráulicas de los materiales: Ks, K2/K1, el ángulo de K1 y la "
+        "función k(ψ) (spec 017, D14)",
+    "material {material}: its finite-element pore pressure, without a hydraulic property: it "
+    "comes without water":
+        "material {material}: su presión intersticial por elementos finitos, sin propiedad "
+        "hidráulica: llega sin agua",
+    "material {material}: its function k(psi) Simple has no published source: it comes "
+    "constant (spec 017, D4)":
+        "material {material}: su función k(ψ) Simple no tiene fuente publicada: llega "
+        "constante (spec 017, D4)",
     "the excess pore pressure (B-bar)": "el exceso de presión intersticial (B-bar)",
     "the rapid drawdown": "el desembalse rápido",
     "the transient groundwater": "el agua transitoria",
-    "material {material}: its finite-element pore pressure (phase 4): it comes without water":
-        "material {material}: su presión intersticial por elementos finitos (fase 4): llega sin "
-        "agua",
+    "material {material}: its pore pressure method is not one this program knows: it comes "
+    "without water":
+        "material {material}: su método de presión intersticial no es uno que este programa "
+        "conozca: llega sin agua",
     "material {material}: no water surface of its kind: it comes without water":
         "material {material}: ninguna superficie de agua de su clase: llega sin agua",
     "material {material}: it named no water surface; it takes {surface}, the first of its kind, "

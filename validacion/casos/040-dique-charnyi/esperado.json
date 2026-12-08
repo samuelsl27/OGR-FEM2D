@@ -53,15 +53,32 @@
         }
       ]
     },
-    "malla": null
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh, desde tests/_cases_017.py (dam_040)",
+      "tipo": "graduada por defecto, 256 nudos en el contorno",
+      "elemento": "T6",
+      "nudos_contorno": 256,
+      "estudio": "2026-12-08 (comprobaciones/estudio_040.txt). El caudal que entra por la cara de aguas arriba (las reacciones de sus nudos), frente al de Charnyi: T3 con 128, 256, 512 y 1024 nudos en el contorno, +7.3, +5.7, +3.8 y +3.8 %; T6 con 64, 128, 256, 512 y 1024, +1.8, +3.3, +2.7, +2.6 y +2.5 %. El T6 converge hacia +2.5 %: lo que la zona sobre la superficie libre conduce con esta k(psi). T6 con 256: la del caso"
+    }
   },
   "comparaciones": [
     {
       "magnitud": "caudal por metro",
       "unidad": "m3/s por m",
       "valor": 2.4000000000000004e-05,
-      "donde": "la vertical x = L/2"
+      "donde": "lo que entra por la cara de aguas arriba (las reacciones de sus nudos de altura dada): el caudal que cruza cada sección vertical. Escrito antes de medir como 'la vertical x = L/2'; cambiado en la T13 (hallazgo)"
     }
   ],
-  "notas": "Escrito antes de medir (spec 017, T0b). La ficha (VER-GW-04, la presa con dren de Kozeny) no cierra (spec 017, D15); este caso valida la superficie libre con una identidad."
+  "notas": "Escrito antes de medir (spec 017, T0b). La ficha (VER-GW-04, la presa con dren de Kozeny) no cierra (spec 017, D15); este caso valida la superficie libre con una identidad.",
+  "medido": {
+    "caudal": 0.0266,
+    "familia": {
+      "a=0.05,n=2": 0.3448,
+      "a=1,n=3": 0.1533,
+      "a=50,n=4": 0.0623,
+      "a=1e4,n=5": 0.0266
+    },
+    "como": "T6 con 256 nudos en el contorno; la familia baja hacia el de Charnyi al afilar k(psi)"
+  },
+  "hallazgo": "La sección x = L/2 cortada por los triángulos no conserva la masa donde la superficie libre los corta (kr cae varios órdenes dentro de un triángulo): en T3 con 128, 256 y 512 nudos, la vertical x = 5, 10 y 15 m daba caudales que se separaban hasta un 10 %. El caudal por las reacciones de los nudos de altura dada es la medida conservativa (el balance cierra a 1e-13 con la cara de rezume). Además, el balance no contaba los nudos de la cara de rezume, por donde sale el agua: corregido (results/flow.py)."
 }

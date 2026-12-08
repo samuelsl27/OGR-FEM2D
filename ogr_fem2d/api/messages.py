@@ -75,6 +75,12 @@ _ENTRIES = [
     _spec("fem.flow.no_value", "A condition {kind} has no value."),
     _spec("fem.flow.switches_twice", "Give max_switches or core_switches, not both."),
     _spec("fem.flow.section_vertices", "A new discharge section needs its vertices."),
+    _spec("fem.flow.no_flow", "Stage {stage} has no flow: no material takes its pore pressure "
+                              "from it."),
+    _spec("fem.flow.lines", "Give points_xy or count, one of the two."),
+    _spec("fem.flow.at_only", "A quantity of the flow is asked at a point (kind at, with x and "
+                              "y): flow_section and flow_lines ask the rest."),
+    _spec("fem.flow.refused", "The flow cannot be solved: {what}"),
     _spec("fem.water.grid_points", "The points of the grid are [[x, y, value], ...]."),
     _spec("fem.water.surfaces",
           "Give surface (one for every stage) or surfaces (a list, one per stage), not both."),
