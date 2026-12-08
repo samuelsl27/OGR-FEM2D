@@ -502,6 +502,22 @@ def _liners(m: md.Model, u, opened) -> Section | None:
                          property=f"{p.id}" + (f" ({p.name})" if p.name else "")),
                      say("fem.report.liner_property.value", formulation=p.formulation,
                          layers=p.layers, components="; ".join(comps))))
+    from ..model import liners as _ml
+    for k, x in enumerate(m.interfaces):
+        first = x.installed.index(True) if True in x.installed else 0
+        rows.append((say("fem.report.interface", interface=_ml.owner_name(m, len(m.liners) + k)),
+                     say("fem.report.interface.value", liner=x.liner, plus=x.joint_plus or "-",
+                         minus=x.joint_minus or "-", stage=m.stages[first].id)))
+    for k, x in enumerate(m.piles):
+        first = x.installed.index(True) if True in x.installed else 0
+        tip = ("-" if x.tip_resistance is None else
+               f"Qb {u(x.tip_resistance, Q.FORCE)}, kb {_n(x.tip_stiffness)}, Ab {_n(x.base_area)}")
+        rows.append((say("fem.report.pile",
+                         pile=_ml.owner_name(m, len(m.liners) + len(m.interfaces) + k)),
+                     say("fem.report.pile.value", section=x.section, shaft=x.shaft,
+                         spacing=u(x.spacing, Q.LENGTH), diameter=u(x.diameter, Q.LENGTH),
+                         perimeter=u(x.shaft_perimeter, Q.LENGTH), tip=tip,
+                         stage=m.stages[first].id)))
     for k, ln in enumerate(m.liners):
         on = [s.id for s, v in zip(m.stages, ln.installed) if v]
         rows.append((say("fem.report.liner", liner=f"{k}" + (f" ({ln.name})" if ln.name else "")),
@@ -515,16 +531,29 @@ def _liners(m: md.Model, u, opened) -> Section | None:
         except Exception:                                          # missing, damaged
             r = None
         if r is not None:
+            from ..model import liners as ml
             from ..results import liners as rl
+            from ..results import links as rk
             for k in range(r.n_stages):
                 info = r.stage_info(k)
                 label = part("fem.report.stage_named", stage=info["id"], name=info["name"]) \
                     if info["name"] else part("fem.report.stage", stage=info["id"])
                 for liner, e in sorted(rl.extremes(rl.rows(r, k)).items()):
-                    rows.append((say("fem.report.liner_forces", stage=label, liner=liner),
+                    head = (say("fem.report.liner_forces", stage=label, liner=liner)
+                            if liner < len(m.liners) else
+                            say("fem.report.support_forces", stage=label,
+                                owner=ml.owner_name(m, liner)))
+                    rows.append((head,
                                  say("fem.report.liner_forces.value", N=u(e["N"], Q.FORCE),
                                      V=u(e["V"], Q.FORCE), M=u(e["M"], Q.MOMENT),
                                      yielded=e["yielded"], beams=e["beams"])))
+                # the links (spec 016): the geosynthetics and the tips of the piles
+                for owner, e in sorted(rk.extremes(rk.rows(r, k)).items()):
+                    rows.append((say("fem.report.support_forces", stage=label,
+                                     owner=ml.owner_name(m, owner)),
+                                 say("fem.report.link_forces.value", N_min=u(e["N_min"], Q.FORCE),
+                                     N_max=u(e["N_max"], Q.FORCE), slack=e["slack"],
+                                     at_limit=e["at_limit"], links=e["links"])))
     return Section("liners", say("fem.report.title.liners"), tuple(rows))
 
 
@@ -617,8 +646,8 @@ def _joints(m: md.Model, u, opened) -> Section | None:
                 label = part("fem.report.stage_named", stage=info["id"], name=info["name"])                     if info["name"] else part("fem.report.stage", stage=info["id"])
                 for joint, e in sorted(rj.extremes(rj.tables(r, k)).items()):
                     rows.append((say("fem.report.joint_values", stage=label,
-                                     joint=mj.joint_name(m, joint) if joint < len(m.joints)
-                                     else str(joint)),
+                                     joint=mj.owner_name(m, joint)
+                                     if joint < len(mj.joint_owners(m)) else str(joint)),
                                  say("fem.report.joint_values.value",
                                      sigma_n=u(e["sigma_n"], Q.PRESSURE),
                                      tau=u(e["tau"], Q.PRESSURE), slipping=e["slipping"],

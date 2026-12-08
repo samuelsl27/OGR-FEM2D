@@ -468,8 +468,8 @@ def condition_stage(ws, condition: int, stage: str, project_id: Optional[str] = 
 def condition_default(ws, kind: str, project_id: Optional[str] = None) -> dict:
     """The condition of the external boundary where nothing else is said
     (x, y, xy or free)."""
-    if kind not in md.RESTRAINTS:
-        raise unknown("restraint", kind, list(md.RESTRAINTS))
+    if kind not in md.DEFAULT_RESTRAINTS:
+        raise unknown("restraint", kind, list(md.DEFAULT_RESTRAINTS))
     handle, _m = edit(ws, project_id, say("fem.step.condition_default"),
                       lambda m: ed.set_default_restraint(m, kind))
     return {"project_id": handle.id, "default_restraint": kind}
@@ -575,14 +575,20 @@ _LINER_COMPONENT = ("E", "nu", "thickness", "area", "inertia", "tension", "compr
 def liner_property_set(ws, project_id: Optional[str] = None, property: Optional[str] = None,
                        name: Optional[str] = None, color: Optional[str] = None,
                        formulation: Optional[str] = None, layers: Optional[int] = None,
-                       components: Optional[list] = None) -> dict:
+                       components: Optional[list] = None,
+                       tensile_stiffness: Optional[float] = None,
+                       tensile_strength: Optional[float] = None,
+                       tensile_residual: Optional[float] = None) -> dict:
     """Create a liner property (without ``property``) or change one (spec
     013): name, colour, the formulation of its beams (euler_bernoulli, the
     default, or timoshenko), the layers of its plastic components (100 by
     default), and its components: a list of objects with E and nu (kPa), a
     thickness (m) or an area (m2/m) and an inertia (m4/m), tension and
     compression (kPa, both or neither: elastic) and unit_weight (kN/m3). In
-    plane strain the modulus of a component is E / (1 - nu^2), per metre."""
+    plane strain the modulus of a component is E / (1 - nu^2), per metre.
+    A geosynthetic (formulation geosynthetic, spec 016, D5): no bending,
+    tension only; its tensile_stiffness J (kN/m, no default), its
+    tensile_strength (kN/m; none: elastic) and its tensile_residual."""
     given: dict = {}
     if name is not None:
         given["name"] = coerce_value(name, str, "name")
@@ -596,6 +602,11 @@ def liner_property_set(ws, project_id: Optional[str] = None, property: Optional[
         given["layers"] = coerce_value(layers, int, "layers")
     if components is not None:
         given["components"] = _components(components)
+    for key, value in (("tensile_stiffness", tensile_stiffness),
+                       ("tensile_strength", tensile_strength),
+                       ("tensile_residual", tensile_residual)):
+        if value is not None:
+            given[key] = coerce_value(value, float, key)
     out: dict = {}
 
     def change(m):
@@ -1083,3 +1094,165 @@ def joint_ungroup(ws, network: str, project_id: Optional[str] = None) -> dict:
     handle, _m = edit(ws, project_id, say("fem.step.joint_ungroup"),
                       lambda m: ed.ungroup_joints(m, coerce_value(network, str, "network")))
     return {"project_id": handle.id, "ungrouped": network}
+
+
+# ------------------------------------------------- spec 016: interfaces and piles
+@OPERATIONS.operation("interface_add", toolset="model", mutates=True)
+def interface_add(ws, liner: str, vertices: list, project_id: Optional[str] = None,
+                  joint_plus: str = "", joint_minus: str = "", closed: bool = False,
+                  open_start: bool = False, open_end: bool = False,
+                  install: Optional[str] = None, name: str = "") -> dict:
+    """Put a structural interface along the polyline ``vertices`` ([[x, y],
+    ...]; a ring when ``closed``; spec 016, D4): a liner of the liner
+    property ``liner`` (a geosynthetic too) with the joint property of its
+    plus face, on its left, and of its minus face ("" for none: the liner
+    rides on that face). Cut with the boundaries it crosses, as a joint; it
+    does not part the regions. Installed from stage ``install`` (the first
+    by default) to the last: it is not taken out."""
+    pts = [point(v, "vertex") for v in (vertices or [])]
+    out: dict = {}
+
+    def change(m):
+        out["interface"] = len(m.interfaces)
+        return ed.add_interface(m, coerce_value(liner, str, "liner"), pts,
+                                coerce_value(joint_plus, str, "joint_plus"),
+                                coerce_value(joint_minus, str, "joint_minus"),
+                                coerce_value(closed, bool, "closed"),
+                                coerce_value(open_start, bool, "open_start"),
+                                coerce_value(open_end, bool, "open_end"),
+                                _stage_id(m, install), coerce_value(name, str, "name"))
+
+    handle, _m = edit(ws, project_id, say("fem.step.interface_add"), change)
+    return {"project_id": handle.id, "interface": out["interface"]}
+
+
+@OPERATIONS.operation("interface_edit", toolset="model", mutates=True)
+def interface_edit(ws, interface: int, project_id: Optional[str] = None,
+                   liner: Optional[str] = None, joint_plus: Optional[str] = None,
+                   joint_minus: Optional[str] = None, open_start: Optional[bool] = None,
+                   open_end: Optional[bool] = None, install: Optional[str] = None,
+                   name: Optional[str] = None) -> dict:
+    """Change an interface, by its index: its liner, the joint of each face
+    ("" for none), its ends, the stage it is installed in, its name."""
+    k = coerce_value(interface, int, "interface")
+    changes: dict = {}
+    for key, value, kind in (("liner", liner, str), ("joint_plus", joint_plus, str),
+                             ("joint_minus", joint_minus, str), ("open_start", open_start, bool),
+                             ("open_end", open_end, bool), ("name", name, str)):
+        if value is not None:
+            changes[key] = coerce_value(value, kind, key)
+
+    def change(m):
+        if install is not None:
+            changes["installed"] = ed._installed_from(m, _stage_id(m, install))
+        return ed.set_interface(m, k, **changes)
+
+    handle, _m = edit(ws, project_id, say("fem.step.interface_edit"), change)
+    return {"project_id": handle.id, "interface": k}
+
+
+@OPERATIONS.operation("interface_delete", toolset="model", mutates=True)
+def interface_delete(ws, interface: int, project_id: Optional[str] = None) -> dict:
+    """Delete an interface, by its index, and its line."""
+    k = coerce_value(interface, int, "interface")
+    handle, _m = edit(ws, project_id, say("fem.step.interface_delete"),
+                      lambda m: ed.delete_interface(m, k))
+    return {"project_id": handle.id, "deleted": k}
+
+
+_PILE_NUMBERS = (("spacing", float), ("diameter", float), ("perimeter", float),
+                 ("tip_stiffness", float), ("tip_area", float), ("tip_resistance", float),
+                 ("open_head", bool))
+
+
+def _pile_numbers(values: dict) -> dict:
+    return {key: coerce_value(values[key], kind, key) for key, kind in _PILE_NUMBERS
+            if values.get(key) is not None}
+
+
+@OPERATIONS.operation("pile_add", toolset="model", mutates=True)
+def pile_add(ws, section: str, shaft: str, vertices: list, project_id: Optional[str] = None,
+             spacing: float = 1.0, diameter: float = 1.0, perimeter: Optional[float] = None,
+             tip_stiffness: float = 0.0, tip_area: Optional[float] = None,
+             tip_resistance: Optional[float] = None, open_head: bool = True,
+             install: Optional[str] = None, name: str = "") -> dict:
+    """Put a pile along the polyline ``vertices`` (its head at the first;
+    spec 016, D7): its section (a liner property of beams, elastic, PER
+    PILE), the joint property of its shaft, its spacing S out of the plane
+    (m), its diameter (m) and perimeter (none: pi D), its tip (stiffness kPa/m,
+    area m2, none: pi D^2 / 4, resistance kN per pile, none: no tip), and
+    whether its head is open. The engine works per metre: the section, the
+    tip and the head force are divided by S, the shaft's forces scaled by
+    perimeter / (2 S)."""
+    pts = [point(v, "vertex") for v in (vertices or [])]
+    numbers = _pile_numbers(dict(spacing=spacing, diameter=diameter, perimeter=perimeter,
+                                 tip_stiffness=tip_stiffness, tip_area=tip_area,
+                                 tip_resistance=tip_resistance, open_head=open_head))
+    out: dict = {}
+
+    def change(m):
+        out["pile"] = len(m.piles)
+        return ed.add_pile(m, coerce_value(section, str, "section"),
+                           coerce_value(shaft, str, "shaft"), pts, _stage_id(m, install),
+                           coerce_value(name, str, "name"), **numbers)
+
+    handle, _m = edit(ws, project_id, say("fem.step.pile_add"), change)
+    return {"project_id": handle.id, "pile": out["pile"]}
+
+
+@OPERATIONS.operation("pile_edit", toolset="model", mutates=True)
+def pile_edit(ws, pile: int, project_id: Optional[str] = None, section: Optional[str] = None,
+              shaft: Optional[str] = None, spacing: Optional[float] = None,
+              diameter: Optional[float] = None, perimeter: Optional[float] = None,
+              tip_stiffness: Optional[float] = None, tip_area: Optional[float] = None,
+              tip_resistance: Optional[float] = None, open_head: Optional[bool] = None,
+              head_loads: Optional[dict] = None, install: Optional[str] = None,
+              name: Optional[str] = None) -> dict:
+    """Change a pile, by its index: its properties, its numbers, the stage
+    it is installed in, and the force at its head per pile in stages
+    (``head_loads``: {stage id: [fx, fy]} in kN, totals; the stages not
+    named keep theirs)."""
+    k = coerce_value(pile, int, "pile")
+    changes = _pile_numbers(dict(spacing=spacing, diameter=diameter, perimeter=perimeter,
+                                 tip_stiffness=tip_stiffness, tip_area=tip_area,
+                                 tip_resistance=tip_resistance, open_head=open_head))
+    for key, value in (("section", section), ("shaft", shaft), ("name", name)):
+        if value is not None:
+            changes[key] = coerce_value(value, str, key)
+
+    def change(m):
+        x = m.piles[ed._index(m.piles, k, "pile")]
+        if install is not None:
+            changes["installed"] = ed._installed_from(m, _stage_id(m, install))
+        if head_loads is not None:
+            if not isinstance(head_loads, dict):
+                raise InvalidArgument("head_loads is {stage id: [fx, fy]}")
+            heads = list(x.head_loads)
+            for sid, f in head_loads.items():
+                fx, fy = point(f, "head force")
+                heads[m.stage_index(_stage_id(m, sid))] = (fx, fy)
+            changes["head_loads"] = tuple(heads)
+        return ed.set_pile(m, k, **changes)
+
+    handle, _m = edit(ws, project_id, say("fem.step.pile_edit"), change)
+    return {"project_id": handle.id, "pile": k}
+
+
+@OPERATIONS.operation("pile_delete", toolset="model", mutates=True)
+def pile_delete(ws, pile: int, project_id: Optional[str] = None) -> dict:
+    """Delete a pile, by its index, and its line."""
+    k = coerce_value(pile, int, "pile")
+    handle, _m = edit(ws, project_id, say("fem.step.pile_delete"), lambda m: ed.delete_pile(m, k))
+    return {"project_id": handle.id, "deleted": k}
+
+
+@OPERATIONS.operation("infinite_pole_set", toolset="model", mutates=True)
+def infinite_pole_set(ws, pole: Optional[list] = None, project_id: Optional[str] = None) -> dict:
+    """The pole of the infinite boundary (spec 016, D2): the point [x, y]
+    the infinite elements go out from; none, the centroid of the external
+    boundary (it goes with the result, rule 12). The infinite boundary
+    itself is a condition (kind infinite) or the default one."""
+    p = None if pole is None else point(pole, "pole")
+    handle, _m = edit(ws, project_id, say("fem.step.infinite_pole_set"),
+                      lambda m: ed.set_infinite_pole(m, p))
+    return {"project_id": handle.id, "pole": None if p is None else list(p)}

@@ -160,6 +160,13 @@ _ENTRIES = [
     _spec("fem.step.joint_network_edit", "Joint network"),
     _spec("fem.step.joint_network_delete", "Delete joint network"),
     _spec("fem.step.joint_ungroup", "Ungroup joints"),
+    _spec("fem.step.interface_add", "Add structural interface"),
+    _spec("fem.step.interface_edit", "Structural interface"),
+    _spec("fem.step.interface_delete", "Delete structural interface"),
+    _spec("fem.step.pile_add", "Add pile"),
+    _spec("fem.step.pile_edit", "Pile"),
+    _spec("fem.step.pile_delete", "Delete pile"),
+    _spec("fem.step.infinite_pole_set", "Pole of the infinite boundary"),
 ]
 
 #: Every message of the operations of this program, by code.

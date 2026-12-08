@@ -138,7 +138,11 @@ un tramo actúa sobre todas las copias de sus nudos; `docs/motor/juntas.md`.
 `nodes`, `elements`, `element_region` (la **región** de cada elemento, no el material), `boundaries`
 (el mapa segmento → nudos y lados del mallador), `notes`, `warnings` y `source`, la huella de la
 entrada del mallador de la que salió. Desde la versión 10 (spec 015), `joints` (los elementos junta:
-`joint`, `piece`, `elements`, `minus`, `plus`) y `copies` (`[nudo, [copias]]`).
+`joint`, `piece`, `elements`, `minus`, `plus`) y `copies` (`[nudo, [copias]]`). Desde la 11 (spec
+016), cada elemento junta lleva `liner` y `side` (la cara de su revestimiento y el lado de la
+interfaz; vacíos en una junta) y su elemento puede ser `null` (la cara de un revestimiento con nudos
+propios), y la malla lleva `liners` (`[línea, [nudos]]`, el revestimiento de cada línea de una
+interfaz o un pilote).
 
 ### Ajustes del cálculo (`SolverSettings`)
 
@@ -232,13 +236,14 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `10`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `11`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
 | `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3), `water` (desde la versión 5: `pore_pressure`, `water_surfaces` (`{id de fase: id o null}`, o `null`), `hu`, `auto_hu`, `ru`, `constant_u`, `use_grid`, `sat_unit_weight`, `use_sat_unit_weight`, `k`, `kz`) |
 | `stages` | `id`, `name` |
+| `interfaces`, `piles`, `infinite_pole` | desde la versión 11 (spec 016, D13): las interfaces estructurales (`boundary`, una línea de clase `joint`, abierta o cerrada; `liner`, la propiedad de revestimiento; `joint_plus` y `joint_minus`, la propiedad de junta de cada cara o `""`; `open_start`, `open_end`; `installed` como `{id de fase: true/false}`, de una fase a la última; `name`), los pilotes (`boundary`, abierta, la cabeza en su primer vértice; `section`, una propiedad de vigas, elástica, por pilote; `shaft`, la propiedad de junta del fuste; `spacing`, `diameter`, `perimeter` o `null`, `tip_stiffness`, `tip_area` o `null`, `tip_resistance` o `null`, `open_head`; `head_loads` como `{id de fase: [fx, fy]}` por pilote; `installed`; `name`) y el polo del contorno infinito (`[x, y]` o `null`: el centroide del exterior). Las propiedades de revestimiento llevan desde la 11 `tensile_stiffness`, `tensile_strength` y `tensile_residual` (el geosintético) y la condición `infinite`. Un archivo de la 10 se lee sin ellos |
 | `joint_properties`, `joints`, `joint_networks` | desde la versión 10 (spec 015, D9): las propiedades (`id`, `name`, `color`, `criterion` y los campos de `JointProperty`), las juntas (`boundary`, `property`, `open_start`, `open_end`, `installed` y `slips` como `{id de fase: true/false}`, `network`) y las redes (los campos de `JointNetwork`, `origin` como `[x, y]`, las fases como las juntas). Un archivo de la 9 se lee sin juntas |
 | `bolt_properties`, `bolts` | desde la versión 9 (spec 014, D14): las propiedades (`id`, `name`, `color`, `kind` y los campos de `BoltProperty`) y los bulones (`property`, `name`, `head`, `tail`, `installed` como `{id de fase: true/false}`, `pull`, `pull_factors` como `{id de fase: factor}` o `null`, `pattern`). Un archivo de la 8 se lee sin bulones |
 | `liner_properties`, `liners` | desde la versión 8 (spec 013, D14): las propiedades (`id`, `name`, `color`, `formulation`, `layers`, `components` con `E`, `nu`, `thickness`, `area`, `inertia`, `tension`, `compression`, `unit_weight`) y los revestimientos (`property`, `name`, `span`, `installed` como `{id de fase: true/false}`, `hinges`, `fixed_start`, `fixed_end`). Un archivo de la 7 se lee sin revestimientos |

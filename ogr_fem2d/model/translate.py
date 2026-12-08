@@ -61,7 +61,8 @@ from ..engine.reference.hoek_brown import HoekBrown
 from ..engine.reference.mohr_coulomb import MohrCoulomb
 from ..mesh import geometry as g
 from ..mesh import mesher
-from . import bolts, conditions, field, fingerprint, joints, liners, loads, water
+from . import bolts, conditions, field, fingerprint, infinite, interfaces, joints, liners, loads
+from . import water
 from . import model as md
 from . import regions
 
@@ -157,7 +158,8 @@ def mesh(m: md.Model) -> md.Model:
     stored = md.StoredMesh(tuple(out.nodes), tuple(tuple(e) for e in out.elements),
                            tuple(out.element_region), tuple(out.boundaries),
                            _json_normal(dict(out.notes)), tuple(out.warnings),
-                           fingerprint.mesh_source(mi), tuple(out.joints), dict(out.copies))
+                           fingerprint.mesh_source(mi), tuple(out.joints), dict(out.copies),
+                           dict(out.liners))
     return replace(m, mesh=stored)
 
 
@@ -341,8 +343,13 @@ def to_engine(m: md.Model) -> em.EngineModel:
     lined = liners.engine_liners(ctx)
     # the bolts (spec 014): their sections per metre, the bolts on the mesh, their stages
     bolted = bolts.engine_bolts(ctx)
-    # the joints (spec 015): their laws, the joint elements of the mesh, their stages
+    # the joints (spec 015): their laws, the joint elements of the mesh, their stages;
+    # with those of the interfaces and the piles (spec 016)
     jointed = joints.engine_joints(ctx)
+    # the links of the geosynthetics and the tips of the piles, the heads (spec 016)
+    linked = interfaces.engine_links(ctx)
+    # the infinite boundary (spec 016)
+    far, pole = infinite.engine_infinites(ctx)
     stages = []
     for k in range(len(m.stages)):
         active = ctx.active_elements(k)
@@ -359,11 +366,16 @@ def to_engine(m: md.Model) -> em.EngineModel:
                                rotation_restraints=lined.rotation_restraints[k],
                                bolts_active=bolted.bolts_active[k] if m.bolts else None,
                                bolt_loads=bolted.bolt_loads[k],
-                               joints_active=jointed.joints_active[k], **settings))
+                               joints_active=jointed.joints_active[k],
+                               links_active=linked.links_active[k], **settings))
+        if linked.head_loads and linked.head_loads[k]:
+            stages[-1] = replace(stages[-1],
+                                 nodal_loads=stages[-1].nodal_loads + linked.head_loads[k])
     base = em.EngineModel(m.analysis, ctx.mesh.nodes, ctx.mesh.elements, materials,
                           element_material, tuple(stages), sections=lined.sections,
                           beams=lined.beams, bolt_sections=bolted.sections, bolts=bolted.bolts,
-                          joint_laws=jointed.laws, joints=jointed.joints)
+                          joint_laws=jointed.laws, joints=jointed.joints, infinites=far,
+                          infinite_pole=pole, link_laws=linked.laws, links=linked.links)
     first = None
     if water.has_water(m):
         # the water of every stage (spec 010, T6): pressures and weights per
@@ -448,7 +460,7 @@ def _name_engine_problem(p: em.Problem, ctx: Context, beam_liner=()) -> em.Probl
         j = int(match.group(1))
         if j >= len(beam_liner):
             return match.group(0)
-        return f"beam {j} ({liners.liner_name(m, beam_liner[j])})"
+        return f"beam {j} ({liners.owner_name(m, beam_liner[j])})"
 
     def bolt(match):
         j = int(match.group(1))
@@ -514,6 +526,40 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += liner_values(m)
     out += bolt_values(m)
     out += joint_values(m)
+    out += interface_values(m)
+    return out
+
+
+def interface_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the interfaces, the piles, the geosynthetics and the
+    infinite boundary (rule 12; spec 016, D1-D9): the pole and how many
+    segments go on to infinity; the entry of the joints of an interface;
+    every pile's S, perimeter and shaft factor; every geosynthetic's J and
+    strength."""
+    from .report_messages import say
+    out: list = []
+    if m.default_restraint == md.INFINITE or any(c.kind == md.INFINITE for c in m.conditions):
+        from .infinite import pole_of
+        sides = ("default" if m.default_restraint == md.INFINITE else "")
+        spans = sum(1 for c in m.conditions if c.kind == md.INFINITE)
+        out.append((say("fem.deciding.infinite"),
+                    {"pole": list(pole_of(m)), "conditions": spans, "default": bool(sides)},
+                    say("fem.deciding.infinite.why")))
+    if m.interfaces and any(x.joint_plus or x.joint_minus for x in m.interfaces):
+        out.append((say("fem.deciding.interface_entry"), "ground / none",
+                    say("fem.deciding.interface_entry.why")))
+    from .liners import owner_name
+    for k, x in enumerate(m.piles):
+        out.append((say("fem.deciding.pile", pile=owner_name(m, len(m.liners) + len(m.interfaces)
+                                                          + k)),
+                    (x.spacing, x.shaft_perimeter, x.shaft_perimeter / (2.0 * x.spacing)),
+                    say("fem.deciding.pile.why")))
+    used = {ln.property for ln in m.liners} | {x.liner for x in m.interfaces}
+    for p in m.liner_properties:
+        if p.formulation == md.GEOSYNTHETIC and p.id in used:
+            out.append((say("fem.deciding.geosynthetic", property=repr(p.id)),
+                        (p.tensile_stiffness, p.tensile_strength),
+                        say("fem.deciding.geosynthetic.why")))
     return out
 
 

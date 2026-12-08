@@ -130,7 +130,12 @@ INITIAL_LOADINGS = (FIELD_STRESS, FIELD_AND_BODY, BODY_FORCE, NO_LOADING)
 #: displacement.
 X, Y, XY, FREE, DISPLACEMENT = "x", "y", "xy", "free", "displacement"
 RESTRAINTS = (X, Y, XY, FREE)
-CONDITION_KINDS = RESTRAINTS + (DISPLACEMENT,)
+#: spec 016 (D1, D2): a span of the external boundary that goes on to
+#: infinity (infinite elements), in every stage
+INFINITE = "infinite"
+CONDITION_KINDS = RESTRAINTS + (DISPLACEMENT, INFINITE)
+#: what the external boundary is where nothing else is said
+DEFAULT_RESTRAINTS = RESTRAINTS + (INFINITE,)
 
 #: The orientations of a load, the core's (ogr_core.loads.LoadOrientation).
 NORMAL = LoadOrientation.NORMAL_TO_BOUNDARY.value
@@ -458,7 +463,11 @@ class PointLoad:
 # ---------------------------------------------------------------- liners
 #: the beams of a liner (spec 013, D1), the engine's names
 EULER_BERNOULLI, TIMOSHENKO = "euler_bernoulli", "timoshenko"
-FORMULATIONS = (EULER_BERNOULLI, TIMOSHENKO)
+#: spec 016 (D5): a geosynthetic, a bar between every two nodes, with no
+#: bending, in tension only
+GEOSYNTHETIC = "geosynthetic"
+FORMULATIONS = (EULER_BERNOULLI, TIMOSHENKO, GEOSYNTHETIC)
+BEAM_FORMULATIONS = (EULER_BERNOULLI, TIMOSHENKO)
 
 
 @dataclass(frozen=True)
@@ -490,6 +499,13 @@ class LinerProperty:
     formulation: str = EULER_BERNOULLI
     components: tuple[LinerComponent, ...] = (LinerComponent(thickness=0.1),)
     layers: int = 100
+    #: a geosynthetic (spec 016, D5): its axial stiffness J (kN/m per metre
+    #: of width; None until given: no default, it moves the result), its
+    #: strength in tension (kN/m; None: elastic) and its residual (None: the
+    #: strength itself, perfectly plastic)
+    tensile_stiffness: float | None = None
+    tensile_strength: float | None = None
+    tensile_residual: float | None = None
 
 
 @dataclass(frozen=True)
@@ -506,6 +522,59 @@ class Liner:
     fixed_start: bool = False
     fixed_end: bool = False
     name: str = ""
+
+
+@dataclass(frozen=True)
+class Interface:
+    """A structural interface (spec 016, D4, D9): a liner (``liner``, a
+    liner property, a geosynthetic too) on ``boundary``, a boundary of kind
+    joint (open, or closed: the wall of a tunnel), with the joint property
+    of its plus face (on the left of the line, from its first vertex to its
+    last) and of its minus face ("" for none: the liner rides on that face);
+    whether the ends of its joints are open; installed from one stage to the
+    last (it is not taken out, D9)."""
+    boundary: str
+    liner: str
+    joint_plus: str = ""
+    joint_minus: str = ""
+    open_start: bool = False
+    open_end: bool = False
+    installed: tuple[bool, ...] = ()
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class Pile:
+    """A pile (spec 016, D7): a structural interface with a joint on both
+    faces, on ``boundary`` (a boundary of kind joint, open, its head at its
+    first vertex); its section (a liner property of beams, PER PILE), the
+    joint property of its shaft, its spacing out of the plane S (m), its
+    diameter D (m) and its perimeter (None: pi D); its tip: the stiffness
+    kb (kPa/m), the area (None: pi D^2 / 4) and the resistance Qb (kN per
+    pile; None: no tip); its head open (on a free boundary) or closed; the
+    force at its head per pile in every stage (fx, fy, kN, totals, rule 10);
+    installed from one stage to the last."""
+    boundary: str
+    section: str
+    shaft: str
+    spacing: float = 1.0
+    diameter: float = 1.0
+    perimeter: float | None = None
+    tip_stiffness: float = 0.0
+    tip_area: float | None = None
+    tip_resistance: float | None = None
+    open_head: bool = True
+    head_loads: tuple[tuple[float, float], ...] = ()
+    installed: tuple[bool, ...] = ()
+    name: str = ""
+
+    @property
+    def shaft_perimeter(self) -> float:
+        return self.perimeter if self.perimeter is not None else math.pi * self.diameter
+
+    @property
+    def base_area(self) -> float:
+        return self.tip_area if self.tip_area is not None else math.pi * self.diameter ** 2 / 4.0
 
 
 # ----------------------------------------------------------------- bolts
@@ -673,6 +742,9 @@ class StoredMesh:
     #: (``mesh.joints.JointElement``) and every node split with its copies
     joints: tuple = ()
     copies: Mapping = field(default_factory=dict)
+    #: the liners of the lines of the interfaces and the piles (spec 016):
+    #: by the index of the line in the mesher input, its nodes in order
+    liners: Mapping = field(default_factory=dict)
 
     def boundary(self, a: int, b: int) -> MeshBoundary | None:
         """The boundary of the mesher's segment a-b, whichever way named."""
@@ -822,6 +894,12 @@ class Model:
     joint_properties: tuple[JointProperty, ...] = ()
     joints: tuple[Joint, ...] = ()
     joint_networks: tuple[JointNetwork, ...] = ()
+    #: the structural interfaces and the piles (spec 016, D4, D7, D13)
+    interfaces: tuple[Interface, ...] = ()
+    piles: tuple[Pile, ...] = ()
+    #: the pole of the infinite elements of the external boundary (spec 016,
+    #: D2): None, the centroid of the external boundary
+    infinite_pole: Point | None = None
 
     def joint_property(self, property_id: str) -> JointProperty | None:
         for x in self.joint_properties:
@@ -886,6 +964,7 @@ RULES = (
     "released", "field", "default_restraint", "condition", "load", "mesh", "solver",
     "ssr", "ssr_area", "water_surface", "water", "grid", "liner_property", "liner",
     "bolt_property", "bolt", "joint_property", "joint", "joint_network",
+    "interface", "pile", "infinite",
 )
 
 
@@ -956,8 +1035,9 @@ def _boundary_problems(m: Model, add) -> None:
             continue
         if b.kind in CLOSED_KINDS and not b.closed:
             add("boundary", where, f"a boundary of kind {b.kind!r} must be closed")
-        if b.kind == JOINT and b.closed:
-            add("boundary", where, "a joint is an open polyline (spec 015, D9)")
+        if b.kind == JOINT and b.closed and not any(i.boundary == b.id for i in m.interfaces):
+            add("boundary", where, "a joint is an open polyline (spec 015, D9); only the line of "
+                                   "a structural interface closes (spec 016)")
         if len(b.vertices) < (3 if b.closed else 2):
             add("boundary", where, "too few vertices: three for a closed boundary, two "
                                    "for an open one")
@@ -1150,9 +1230,9 @@ def _vertices(m: Model) -> set:
 def _condition_problems(m: Model, add) -> None:
     n = len(m.stages)
     vertices = _vertices(m)
-    if m.default_restraint not in RESTRAINTS:
+    if m.default_restraint not in DEFAULT_RESTRAINTS:
         add("default_restraint", "model",
-            f"the default restraint {m.default_restraint!r} is not one of {RESTRAINTS}")
+            f"the default restraint {m.default_restraint!r} is not one of {DEFAULT_RESTRAINTS}")
     for k, c in enumerate(m.conditions):
         where = f"condition {k}" + (f" ({c.name})" if c.name else "")
         if c.kind not in CONDITION_KINDS:
@@ -1164,6 +1244,18 @@ def _condition_problems(m: Model, add) -> None:
             _where_span(m, c.span, add, "condition", where)
         elif c.vertex not in vertices:
             add("condition", where, f"{c.vertex} is not a vertex of any boundary")
+        if c.kind == INFINITE:
+            b = m.boundary(c.span.boundary) if isinstance(c.span, Span) else None
+            if c.span is None or b is None or b.kind != EXTERNAL:
+                add("condition", where, "an infinite boundary is a span of the external "
+                                        "boundary (spec 016, D2)")
+            if c.factors or c.ux is not None or c.uy is not None:
+                add("condition", where, "an infinite boundary has active flags, not "
+                                        "displacements or factors (rule 7)")
+            if not _per_stage(c.active, n, lambda v: v is True):
+                add("condition", where, f"an infinite boundary is so in every stage ({n} flags, "
+                                        "all on; spec 016, D2)")
+            continue
         if c.kind == DISPLACEMENT:
             if c.active:
                 add("condition", where, "an imposed displacement has factors, not active "
@@ -1444,6 +1536,8 @@ def liner_section_problems(p: LinerProperty) -> list[str]:
     out = []
     if p.formulation not in FORMULATIONS:
         out.append(f"the formulation {p.formulation!r} is not one of {FORMULATIONS}")
+    if p.formulation == GEOSYNTHETIC:
+        return out + geosynthetic_problems(p)
     comps = []
     for c in p.components:
         if not all(v is None or _finite(v) for v in (c.E, c.nu, c.thickness, c.area, c.inertia,
@@ -1455,6 +1549,23 @@ def liner_section_problems(p: LinerProperty) -> list[str]:
     section = _bm.Section(tuple(comps), p.formulation if p.formulation in FORMULATIONS
                           else _bm.EULER_BERNOULLI, p.layers)
     out.extend(why for why in _bm.section_problems(section) if "formulation" not in why)
+    return out
+
+
+def geosynthetic_problems(p: LinerProperty) -> list[str]:
+    """A geosynthetic's numbers (spec 016, D5): J above 0 when given (None:
+    still to give, as E of a material; the translation says it), its
+    strength above 0 or none, its residual from 0 to its strength."""
+    out = []
+    j, t, r = p.tensile_stiffness, p.tensile_strength, p.tensile_residual
+    if not all(v is None or _finite(v) for v in (j, t, r)):
+        return ["its numbers are finite numbers or none"]
+    if j is not None and not j > 0.0:
+        out.append("its axial stiffness J is above 0")
+    if t is not None and not t > 0.0:
+        out.append("its strength in tension is above 0 (none: elastic)")
+    if r is not None and (t is None or not 0.0 <= r <= t):
+        out.append("its residual is from 0 to its strength, and needs one")
     return out
 
 
@@ -1681,9 +1792,11 @@ def _joint_problems(m: Model, add) -> None:
             add("joint", where, "slips from one stage on, in the stages it is installed in")
         if j.network and not any(x.id == j.network for x in m.joint_networks):
             add("joint", where, f"network {j.network!r} does not exist")
+    lines = {x.boundary for x in (*m.interfaces, *m.piles)}
     for b in m.boundaries:
-        if b.kind == JOINT and b.id not in used:
-            add("joint", boundary_name(b), "a boundary of kind joint with no joint on it")
+        if b.kind == JOINT and b.id not in used and b.id not in lines:
+            add("joint", boundary_name(b), "a boundary of kind joint with no joint, interface "
+                                           "or pile on it")
     ids = set()
     for x in m.joint_networks:
         where = f"joint network {x.id!r}"
@@ -1706,6 +1819,76 @@ def _joint_problems(m: Model, add) -> None:
             add("joint_network", where, "the bridge is from 0 and the shift from 0 to below 1")
         if not (_per_stage(x.installed, n, flags) and _per_stage(x.slips, n, flags)):
             add("joint_network", where, f"needs two flags per stage ({n})")
+
+
+def _line_problems(m: Model, add) -> None:
+    """The structural interfaces and the piles (spec 016, D4, D7, D9, D13):
+    each on a boundary of kind joint of its own (no joint on it), with the
+    properties that exist (a pile's section of beams), installed from one
+    stage to the last; a pile open, with its numbers; the infinite boundary
+    with its pole; none of it in axisymmetry."""
+    n = len(m.stages)
+    kinds = {b.id: b for b in m.boundaries}
+    taken = {j.boundary for j in m.joints}
+    flags = lambda v: isinstance(v, bool)
+    lines = [("interface", k, x, x.boundary) for k, x in enumerate(m.interfaces)]
+    lines += [("pile", k, x, x.boundary) for k, x in enumerate(m.piles)]
+    if lines and m.analysis == AXISYMMETRIC:
+        add("interface", "model", "interfaces and piles in axisymmetry are out of spec 016")
+    for rule, k, x, bid in lines:
+        b = kinds.get(bid)
+        where = f"{rule} {k}" + (f" ({x.name})" if x.name else "")
+        if b is None or b.kind != JOINT:
+            add(rule, where, f"boundary {bid!r} is not a boundary of kind joint")
+        elif bid in taken:
+            add(rule, where, f"boundary {bid!r} has a joint or another interface or pile")
+        taken.add(bid)
+        if not _per_stage(x.installed, n, flags):
+            add(rule, where, f"needs one flag per stage ({n}): whether it is installed")
+        elif True not in x.installed or not all(x.installed[x.installed.index(True):]):
+            add(rule, where, "is installed from one stage to the last: it is not taken out "
+                             "(spec 016, D9)")
+        if rule == "interface":
+            if m.liner_property(x.liner) is None:
+                add(rule, where, f"liner property {x.liner!r} does not exist")
+            for side in (x.joint_plus, x.joint_minus):
+                if side and m.joint_property(side) is None:
+                    add(rule, where, f"joint property {side!r} does not exist")
+            if not (isinstance(x.open_start, bool) and isinstance(x.open_end, bool)):
+                add(rule, where, "whether each end is open is true or false")
+            continue
+        sec = m.liner_property(x.section)
+        if sec is None or sec.formulation not in BEAM_FORMULATIONS:
+            add(rule, where, f"section {x.section!r} is not a liner property of beams")
+        elif any(c.tension is not None for c in sec.components):
+            add(rule, where, "the section of a pile is elastic: it is given per pile and divided "
+                             "by its spacing, and a plastic one is layered per metre (spec 016, D7)")
+        if m.joint_property(x.shaft) is None:
+            add(rule, where, f"joint property {x.shaft!r} does not exist")
+        if b is not None and b.closed:
+            add(rule, where, "the line of a pile is open: its head and its tip")
+        if not (_finite(x.spacing, x.diameter, x.tip_stiffness) and x.spacing > 0.0
+                and x.diameter > 0.0 and x.tip_stiffness >= 0.0):
+            add(rule, where, "its spacing and its diameter are above 0 and its tip stiffness "
+                             "from 0")
+        for name, v in (("perimeter", x.perimeter), ("tip area", x.tip_area)):
+            if v is not None and not (_finite(v) and v > 0.0):
+                add(rule, where, f"its {name} is above 0 (none: that of its diameter)")
+        if x.tip_resistance is not None and not (_finite(x.tip_resistance)
+                                                 and x.tip_resistance > 0.0
+                                                 and x.tip_stiffness > 0.0):
+            add(rule, where, "a tip has its resistance above 0 and its stiffness above 0")
+        if not isinstance(x.open_head, bool):
+            add(rule, where, "whether its head is open is true or false")
+        if not _per_stage(x.head_loads, n, lambda v: isinstance(v, tuple) and len(v) == 2
+                          and _finite(*v)):
+            add(rule, where, f"needs its head force (fx, fy) in every stage ({n})")
+    infinite = (m.default_restraint == INFINITE
+                or any(c.kind == INFINITE for c in m.conditions))
+    if m.infinite_pole is not None and not _point(m.infinite_pole):
+        add("infinite", "model", "the pole is two finite numbers")
+    if infinite and m.analysis == AXISYMMETRIC:
+        add("infinite", "model", "an infinite boundary in axisymmetry is out of spec 016")
 
 
 def problems(m: Model) -> list[Problem]:
@@ -1735,6 +1918,7 @@ def problems(m: Model) -> list[Problem]:
     _liner_problems(m, add)
     _bolt_problems(m, add)
     _joint_problems(m, add)
+    _line_problems(m, add)
     return out
 
 

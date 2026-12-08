@@ -75,6 +75,10 @@ EDITS = {
     "delete_joint": "joint_delete", "next_network_id": "joint_network_add",
     "add_joint_network": "joint_network_add", "set_joint_network": "joint_network_edit",
     "delete_joint_network": "joint_network_delete", "ungroup_joints": "joint_ungroup",
+    # the interfaces, the piles and the infinite boundary (spec 016)
+    "add_interface": "interface_add", "set_interface": "interface_edit",
+    "delete_interface": "interface_delete", "add_pile": "pile_add", "set_pile": "pile_edit",
+    "delete_pile": "pile_delete", "set_infinite_pole": "infinite_pole_set",
 }
 STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "rename_stage": "stage_rename", "set_excavated": "region_excavate",

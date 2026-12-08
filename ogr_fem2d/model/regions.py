@@ -89,6 +89,9 @@ class Geometry:
     #: the joints (spec 015): the point indices of each, in the order of
     #: ``Model.joints``; their segments are not sides of any region
     joints: tuple[tuple[int, ...], ...] = ()
+    #: the lines of the interfaces, then of the piles (spec 016), the same
+    #: way; a closed one repeats its first point at its end
+    lines: tuple[tuple[int, ...], ...] = ()
 
     def segment_index(self, i: int, j: int) -> int:
         for k, s in enumerate(self.segments):
@@ -495,7 +498,13 @@ def _build(m: md.Model) -> Geometry:
     by_id = {b.id: b for b in m.boundaries}
     joints = tuple(tuple(index[(float(v[0]), float(v[1]))] for v in by_id[j.boundary].vertices)
                    for j in m.joints if j.boundary in by_id)
-    return Geometry(points, segs, tuple(regions), joints)
+
+    def line(bid):
+        b = by_id[bid]
+        pts = tuple(index[(float(v[0]), float(v[1]))] for v in b.vertices)
+        return pts + pts[:1] if b.closed else pts
+    lines = tuple(line(x.boundary) for x in (*m.interfaces, *m.piles) if x.boundary in by_id)
+    return Geometry(points, segs, tuple(regions), joints, lines)
 
 
 def problems(m: md.Model) -> list[Problem]:

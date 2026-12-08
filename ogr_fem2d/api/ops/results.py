@@ -39,7 +39,7 @@ from ogr_core.api.coerce import coerce_value, point, points
 
 from ...report import info
 from ...results import calculate as calc
-from ...results import bolts, drawing, joints, liners, queries, table
+from ...results import bolts, drawing, joints, liners, links, queries, supports, table
 from ...results import quantities as qt
 from ..messages import say
 from ..registry import OPERATIONS
@@ -491,3 +491,77 @@ def joint_values(ws, project_id: Optional[str] = None, stage: Optional[str] = No
                           "the left of the joint) slides towards its end; d_n positive opening",
             "joints": [joints.as_dict(t) for t in found],
             "extremes": {str(k): v for k, v in joints.extremes(found).items()}}
+
+
+@OPERATIONS.operation("link_forces", toolset="results")
+def link_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
+                owner: Optional[int] = None, allow_invalid: bool = False) -> dict:
+    """The axial links in a stage (spec 016, D6, D8): the geosynthetics (a
+    liner or the liner of an interface) and the tips of the piles, by their
+    OWNER (the liners, then the interfaces, then the piles), each link
+    along it: its ends, their distance along it (m), N (kN/m, TENSION
+    POSITIVE, per metre out of the plane; a pile's tip in compression is
+    negative, times the spacing per pile), the strain, its state (elastic,
+    slack, at_limit) and whether it is on its residual. ``owner``: one only.
+    Per owner, the largest and the smallest N, and how many are slack or at
+    their limit."""
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    view = _view(r, views, stage)
+    table_ = links.rows(r, view.stage)
+    if owner is not None:
+        k = coerce_value(owner, int, "owner")
+        table_ = [row for row in table_ if row.owner == k]
+    return {"state": opened.status, "stage": view.info["id"],
+            "units": {"N": "kN/m", "s": "m"}, "convention": "N tension positive, per metre",
+            "rows": [links.as_dict(row) for row in table_],
+            "extremes": {str(k): v for k, v in links.extremes(table_).items()}}
+
+
+@OPERATIONS.operation("support_table", toolset="results")
+def support_table(ws, kind: str, project_id: Optional[str] = None, stage: Optional[str] = None,
+                  owner: Optional[int] = None, path: Optional[str] = None,
+                  overwrite: bool = False, allow_invalid: bool = False) -> dict:
+    """The table of the supports of a kind in a stage (spec 016, D12):
+    ``kind`` liners, bolts, joints or links; the numbers the window draws,
+    and the rows of the elements with no value in the stage with the cells
+    empty and the reason (not installed, excavated). ``owner``: one only.
+    With ``path``, written as CSV (another existing file is not replaced
+    unless ``overwrite``)."""
+    if kind not in supports.KINDS:
+        raise unknown("kind of support", kind, list(supports.KINDS))
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    view = _view(r, views, stage)
+    rows = supports.table(r, kind, view.stage,
+                          None if owner is None else coerce_value(owner, int, "owner"))
+    out = {"state": opened.status, "stage": view.info["id"], "kind": kind,
+           "columns": list(supports.COLUMNS[kind]), "units": supports.UNITS[kind],
+           "convention": supports.CONVENTIONS[kind], "rows": rows}
+    if path is not None:
+        target = ws.resolve_path(path, for_write=True,
+                                 overwrite=coerce_value(overwrite, bool, "overwrite"),
+                                 suffix=".csv")
+        from ... import __version__
+        target.write_text(supports.to_csv(rows, kind, view.info["id"], __version__,
+                                          r.header.model_fingerprint), encoding="utf-8")
+        out["path"] = str(target)
+    return out
+
+
+@OPERATIONS.operation("support_evolution", toolset="results")
+def support_evolution(ws, kind: str, owner: int, s: float, quantity: str,
+                      project_id: Optional[str] = None, allow_invalid: bool = False) -> dict:
+    """A quantity of a support followed stage by stage (spec 016, D12): at
+    the point of support ``owner`` of ``kind`` (liners, bolts, joints,
+    links) nearest to the distance ``s`` (m) along it; ``quantity``, a
+    column of its table (support_table). A stage where it has no value
+    gives none with its reason."""
+    if kind not in supports.KINDS:
+        raise unknown("kind of support", kind, list(supports.KINDS))
+    handle, opened, r, _views = _results_of(ws, project_id, allow_invalid)
+    try:
+        rows = supports.evolution(r, kind, coerce_value(owner, int, "owner"),
+                                  coerce_value(s, float, "s"), str(quantity))
+    except ValueError as err:
+        raise InvalidArgument(str(err)) from None
+    return {"state": opened.status, "kind": kind, "owner": int(owner), "quantity": quantity,
+            "stages": rows}

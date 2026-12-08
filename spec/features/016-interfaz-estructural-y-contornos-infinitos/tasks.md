@@ -73,17 +73,22 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte C — v0.0.60: el modelo, el archivo, la traducción, las operaciones y los resultados
 
-- [ ] T9. **El modelo** (D13): `Interface`, `Pile`, la formulación `geosynthetic`, la condición
+- [x] T9. **El modelo** (D13): `Interface`, `Pile`, la formulación `geosynthetic`, la condición
   `infinite`, `infinite_pole`; las reglas (D2, D5, D14).
-- [ ] T10. **El archivo** versión 11, que lee la 10; la huella; `docs/modelo/formato.md`.
-- [ ] T11. **La traducción**: interfaces, pilotes, geosintéticos e infinitos al motor; las
+- [x] T10. **El archivo** versión 11, que lee la 10; la huella; `docs/modelo/formato.md`.
+- [x] T11. **La traducción**: interfaces, pilotes, geosintéticos e infinitos al motor; las
   condiciones y las cargas sobre las copias y en la cabeza del pilote.
-- [ ] T12. **Las operaciones**: interfaz, pilote, la condición infinita y el polo, con deshacer;
+- [x] T12. **Las operaciones**: interfaz, pilote, la condición infinita y el polo, con deshacer;
   `docs/operaciones/catalogo.md`.
-- [ ] T13. **Los resultados** (D8, D12): el `.h5`; las filas con el motivo del que no está; las
+- [x] T13. **Los resultados** (D8, D12): el `.h5`; las filas con el motivo del que no está; las
   consultas de la interfaz y del pilote; **el CSV de soporte**; **la evolución por fases**; el
   informe (lo de la regla 12: el contorno infinito y el polo, S, J). Cierre de la parte C: el
   changelog, la versión 0.0.60, la suite entera.
+
+  *Hecho el 2026-12-08* (CHANGELOG_v0.0.60). Lo encontrado: los nudos propios del revestimiento
+  entre dos juntas pasan a ser copias de su nudo (las condiciones los sujetan). Mutaciones, 5 de 5:
+  el fuste sin su escala; la carga en cabeza sin dividir por S; el polo por defecto en el origen; las
+  filas de lo que no está fuera; el propietario de las juntas, la línea.
 
 ## Parte D — v0.0.61: la ventana
 
@@ -94,6 +99,7 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 - [ ] T16. **Los resultados de soporte**: exportar; juntas frente a x e y; magnitud frente a
   magnitud; varios soportes; la evolución por fases; los diagramas sobre el modelo. Cierre de la
   parte D: censos, la lista por componente, el changelog, la versión 0.0.61, la suite entera.
+
 
 ## Parte E — v0.0.62: los casos y el cierre
 

@@ -208,14 +208,27 @@ def _bolts_of(m: md.Model):
 
 
 def _joints_of(m: md.Model):
-    """(joint, piece, x0, y0, x1, y1, pairs) of every joint element of the
+    """(owner, piece, x0, y0, x1, y1, pairs) of every joint element of the
     stored mesh for the results file (spec 015, D8), or None without
-    joints."""
-    if not m.joints or m.mesh is None or not m.mesh.joints:
+    joints; the owner, the joint of the model, or a side of an interface or
+    of a pile (spec 016, model/joints.joint_owners)."""
+    if m.mesh is None or not m.mesh.joints:
         return None
+    from ..model import joints as _joints
+    owners = _joints.engine_joints(translate.context(m)).of
     nodes = m.mesh.nodes
-    return [(j.joint, j.piece, *nodes[j.minus[0]], *nodes[j.minus[1]], len(j.minus))
-            for j in m.mesh.joints]
+    return [(o, j.piece, *nodes[j.minus[0]], *nodes[j.minus[1]], len(j.minus))
+            for o, j in zip(owners, m.mesh.joints)]
+
+
+def _links_of(m: md.Model, engine):
+    """(owner, ax, ay, bx, by) of every link for the results file (spec 016,
+    D6), or None without links."""
+    if not engine.links:
+        return None
+    from ..model import interfaces as _interfaces
+    owners = _interfaces.engine_links(translate.context(m)).of
+    return [(o, *engine.nodes[k.a], *engine.nodes[k.b]) for o, k in zip(owners, engine.links)]
 
 
 def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFERENCE,
@@ -257,7 +270,7 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                       deciding=translate.deciding_values(m), level=level,
                       materials=[interface.material_row(x.law) for x in engine.materials],
                       beams=_beams_of(m, engine), bolts=_bolts_of(m),
-                      joints=_joints_of(m)) as w:
+                      joints=_joints_of(m), links=_links_of(m, engine)) as w:
         solving = analysis.stages(engine, variant, heard if progress is not None else None,
                                   should_stop)
         try:

@@ -108,6 +108,10 @@ def _by_place(d: dict) -> dict:
     boundary = {b["id"]: k for k, b in enumerate(d["boundaries"])}
     material = {x["id"]: k for k, x in enumerate(d["materials"])}
     surface = {s["id"]: k for k, s in enumerate(d["water_surfaces"])}
+    # the properties by place, before their ids go (spec 016: the interfaces
+    # and the piles name them)
+    liner_prop = {x["id"]: k for k, x in enumerate(d.get("liner_properties", ()))}
+    joint_prop = {x["id"]: k for k, x in enumerate(d.get("joint_properties", ()))}
 
     def per_stage(value):
         return None if value is None else [value[s] for s in stages]
@@ -185,6 +189,19 @@ def _by_place(d: dict) -> dict:
             x["region"] = boundary.get(x["region"], x["region"])
             x["property"] = prop.get(x["property"], x["property"])
             x["installed"], x["slips"] = per_stage(x["installed"]), per_stage(x["slips"])
+    for x in d.get("interfaces", ()):
+        x.pop("name")
+        x["boundary"] = boundary.get(x["boundary"], x["boundary"])
+        x["liner"] = liner_prop.get(x["liner"], x["liner"])
+        for key in ("joint_plus", "joint_minus"):
+            x[key] = joint_prop.get(x[key], x[key]) if x[key] else x[key]
+        x["installed"] = per_stage(x["installed"])
+    for x in d.get("piles", ()):
+        x.pop("name")
+        x["boundary"] = boundary.get(x["boundary"], x["boundary"])
+        x["section"] = liner_prop.get(x["section"], x["section"])
+        x["shaft"] = joint_prop.get(x["shaft"], x["shaft"])
+        x["installed"], x["head_loads"] = per_stage(x["installed"]), per_stage(x["head_loads"])
     return d
 
 
@@ -221,6 +238,25 @@ def model_fingerprint(m) -> str:
     if d["mesh"] is not None and not d["mesh"].get("joints"):
         d["mesh"].pop("joints", None)
         d["mesh"].pop("copies", None)
+    # spec 016: out when there are none (interfaces, piles, the pole, the
+    # geosynthetic numbers, the liners of the mesh and the faces of a joint
+    # element), so a model without them keeps the fingerprint it had
+    for key in ("interfaces", "piles"):
+        if not d.get(key):
+            d.pop(key, None)
+    if d.get("infinite_pole") is None:
+        d.pop("infinite_pole", None)
+    for x in d.get("liner_properties", ()):
+        for key in ("tensile_stiffness", "tensile_strength", "tensile_residual"):
+            if x.get(key) is None:
+                x.pop(key, None)
+    if d["mesh"] is not None:
+        if not d["mesh"].get("liners"):
+            d["mesh"].pop("liners", None)
+        for j in d["mesh"].get("joints", ()):
+            for key in ("liner", "side"):
+                if not j.get(key):
+                    j.pop(key, None)
     return digest(_by_place(d))
 
 

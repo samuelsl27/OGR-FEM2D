@@ -95,6 +95,12 @@ CASES = {
                                                                  installed=(True,),
                                                                  slips=(True,)),)),
                       "joint network 'n1'"),
+    # the interfaces, the piles and the infinite boundary (spec 016, T9)
+    "interface": (replace(T, interfaces=(md.Interface("hole", "nothing", installed=(True,)),)),
+                  "interface 0"),
+    "pile": (replace(T, piles=(md.Pile("hole", "nothing", "nothing", head_loads=((0.0, 0.0),),
+                                       installed=(True,)),)), "pile 0"),
+    "infinite": (replace(T, infinite_pole=(1.0, float("nan"))), "model"),
 }
 
 

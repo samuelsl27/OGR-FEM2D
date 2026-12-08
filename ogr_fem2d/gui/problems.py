@@ -59,6 +59,9 @@ RULE_TEXT = {
     "joint_property": "A joint property is not well given: Properties > Joint Properties.",
     "joint": "A joint is not well given: Properties > Joints.",
     "joint_network": "A joint network is not well given: Boundaries > Joint Networks.",
+    "interface": "A structural interface is not well given: Properties > Structural Interfaces.",
+    "pile": "A pile is not well given: Properties > Piles.",
+    "infinite": "The infinite boundary is not well given: Boundaries > Infinite Boundary.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "

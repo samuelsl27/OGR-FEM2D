@@ -603,6 +603,67 @@ effective stress (spec 010, D6).
 | `surface` | `float o None` | `None` |
 | `strata` | `list o None` | `None` |
 
+### `infinite_pole_set` (edita)
+
+The pole of the infinite boundary (spec 016, D2): the point [x, y]
+the infinite elements go out from; none, the centroid of the external
+boundary (it goes with the result, rule 12). The infinite boundary
+itself is a condition (kind infinite) or the default one.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `pole` | `list o None` | `None` |
+| `project_id` | `str o None` | `None` |
+
+### `interface_add` (edita)
+
+Put a structural interface along the polyline ``vertices`` ([[x, y],
+...]; a ring when ``closed``; spec 016, D4): a liner of the liner
+property ``liner`` (a geosynthetic too) with the joint property of its
+plus face, on its left, and of its minus face ("" for none: the liner
+rides on that face). Cut with the boundaries it crosses, as a joint; it
+does not part the regions. Installed from stage ``install`` (the first
+by default) to the last: it is not taken out.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `liner` | `str` | obligatorio |
+| `vertices` | `list` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `joint_plus` | `str` | `''` |
+| `joint_minus` | `str` | `''` |
+| `closed` | `bool` | `False` |
+| `open_start` | `bool` | `False` |
+| `open_end` | `bool` | `False` |
+| `install` | `str o None` | `None` |
+| `name` | `str` | `''` |
+
+### `interface_delete` (edita)
+
+Delete an interface, by its index, and its line.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `interface` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `interface_edit` (edita)
+
+Change an interface, by its index: its liner, the joint of each face
+("" for none), its ends, the stage it is installed in, its name.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `interface` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `liner` | `str o None` | `None` |
+| `joint_plus` | `str o None` | `None` |
+| `joint_minus` | `str o None` | `None` |
+| `open_start` | `bool o None` | `None` |
+| `open_end` | `bool o None` | `None` |
+| `install` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
+
 ### `joint_add` (edita)
 
 Put a joint of ``property`` along the polyline ``vertices`` ([[x, y],
@@ -808,6 +869,9 @@ default), and its components: a list of objects with E and nu (kPa), a
 thickness (m) or an area (m2/m) and an inertia (m4/m), tension and
 compression (kPa, both or neither: elastic) and unit_weight (kN/m3). In
 plane strain the modulus of a component is E / (1 - nu^2), per metre.
+A geosynthetic (formulation geosynthetic, spec 016, D5): no bending,
+tension only; its tensile_stiffness J (kN/m, no default), its
+tensile_strength (kN/m; none: elastic) and its tensile_residual.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -818,6 +882,9 @@ plane strain the modulus of a component is E / (1 - nu^2), per metre.
 | `formulation` | `str o None` | `None` |
 | `layers` | `int o None` | `None` |
 | `components` | `list o None` | `None` |
+| `tensile_stiffness` | `float o None` | `None` |
+| `tensile_strength` | `float o None` | `None` |
+| `tensile_residual` | `float o None` | `None` |
 
 ### `material_assign` (edita)
 
@@ -898,6 +965,66 @@ hydraulic_set's.
 | `use_sat_unit_weight` | `bool o None` | `None` |
 | `k` | `float o None` | `None` |
 | `kz` | `float o None` | `None` |
+
+### `pile_add` (edita)
+
+Put a pile along the polyline ``vertices`` (its head at the first;
+spec 016, D7): its section (a liner property of beams, elastic, PER
+PILE), the joint property of its shaft, its spacing S out of the plane
+(m), its diameter (m) and perimeter (none: pi D), its tip (stiffness kPa/m,
+area m2, none: pi D^2 / 4, resistance kN per pile, none: no tip), and
+whether its head is open. The engine works per metre: the section, the
+tip and the head force are divided by S, the shaft's forces scaled by
+perimeter / (2 S).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `section` | `str` | obligatorio |
+| `shaft` | `str` | obligatorio |
+| `vertices` | `list` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `spacing` | `float` | `1.0` |
+| `diameter` | `float` | `1.0` |
+| `perimeter` | `float o None` | `None` |
+| `tip_stiffness` | `float` | `0.0` |
+| `tip_area` | `float o None` | `None` |
+| `tip_resistance` | `float o None` | `None` |
+| `open_head` | `bool` | `True` |
+| `install` | `str o None` | `None` |
+| `name` | `str` | `''` |
+
+### `pile_delete` (edita)
+
+Delete a pile, by its index, and its line.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `pile` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `pile_edit` (edita)
+
+Change a pile, by its index: its properties, its numbers, the stage
+it is installed in, and the force at its head per pile in stages
+(``head_loads``: {stage id: [fx, fy]} in kN, totals; the stages not
+named keep theirs).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `pile` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `section` | `str o None` | `None` |
+| `shaft` | `str o None` | `None` |
+| `spacing` | `float o None` | `None` |
+| `diameter` | `float o None` | `None` |
+| `perimeter` | `float o None` | `None` |
+| `tip_stiffness` | `float o None` | `None` |
+| `tip_area` | `float o None` | `None` |
+| `tip_resistance` | `float o None` | `None` |
+| `open_head` | `bool o None` | `None` |
+| `head_loads` | `dict o None` | `None` |
+| `install` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
 
 ### `region_excavate` (edita)
 
@@ -1027,6 +1154,25 @@ yielded.
 | `project_id` | `str o None` | `None` |
 | `stage` | `str o None` | `None` |
 | `liner` | `int o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
+### `link_forces`
+
+The axial links in a stage (spec 016, D6, D8): the geosynthetics (a
+liner or the liner of an interface) and the tips of the piles, by their
+OWNER (the liners, then the interfaces, then the piles), each link
+along it: its ends, their distance along it (m), N (kN/m, TENSION
+POSITIVE, per metre out of the plane; a pile's tip in compression is
+negative, times the spacing per pile), the strain, its state (elastic,
+slack, at_limit) and whether it is on its residual. ``owner``: one only.
+Per owner, the largest and the smallest N, and how many are slack or at
+their limit.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `owner` | `int o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 
 ### `results_field`
@@ -1163,6 +1309,42 @@ by mode. Results of before v0.0.20 have no mode: refused by name.
 | `stage` | `str o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 | `trial` | `int o None` | `None` |
+
+### `support_evolution`
+
+A quantity of a support followed stage by stage (spec 016, D12): at
+the point of support ``owner`` of ``kind`` (liners, bolts, joints,
+links) nearest to the distance ``s`` (m) along it; ``quantity``, a
+column of its table (support_table). A stage where it has no value
+gives none with its reason.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `kind` | `str` | obligatorio |
+| `owner` | `int` | obligatorio |
+| `s` | `float` | obligatorio |
+| `quantity` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
+### `support_table`
+
+The table of the supports of a kind in a stage (spec 016, D12):
+``kind`` liners, bolts, joints or links; the numbers the window draws,
+and the rows of the elements with no value in the stage with the cells
+empty and the reason (not installed, excavated). ``owner``: one only.
+With ``path``, written as CSV (another existing file is not replaced
+unless ``overwrite``).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `kind` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `owner` | `int o None` | `None` |
+| `path` | `str o None` | `None` |
+| `overwrite` | `bool` | `False` |
+| `allow_invalid` | `bool` | `False` |
 
 ## water
 

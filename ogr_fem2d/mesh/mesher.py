@@ -338,6 +338,19 @@ def _mesh_once(m: g.MeshInput, segs, disc, retries) -> Mesh:
         if sides:
             built = interfaces.assemble(nodes, elements, joint_elements, sides,
                                         {j: tuple(chains[j]) for j, s in sides.items() if s == "none"})
+            # the liner's own nodes are copies of the node they are at (a
+            # condition there holds them too, spec 016)
+            original = {c: n for n, cs in copies.items() for c in cs}
+            extra: dict[int, list[int]] = {}
+            for je in built.joints:
+                for a, b in zip(je.minus, je.plus):
+                    for x, y in ((a, b), (b, a)):
+                        if x >= len(nodes) and y < len(nodes):
+                            root = original.get(y, y)
+                            if x not in extra.setdefault(root, []):
+                                extra[root].append(x)
+            copies = {n: tuple(copies.get(n, ())) + tuple(sorted(extra.get(n, ())))
+                      for n in sorted(set(copies) | set(extra))}
             nodes, joint_elements, liners = built.nodes, built.joints, built.liners
         notes["joints"] = {"elements": len(joint_elements), "nodes_split": len(copies),
                            "copies": sum(len(c) for c in copies.values()),

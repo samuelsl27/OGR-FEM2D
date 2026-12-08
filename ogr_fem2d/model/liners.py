@@ -21,6 +21,12 @@ D14; docs/motor/vigas.md).
 * **The sections**: one per property of a liner, its components in the
   engine's units (kPa, m, kN/m3), as the model keeps them; a component
   without E or nu is refused, naming the property (spec 004, D16).
+* **Spec 016** (D4, D5, D7): the OWNERS of the beams are the liners, then
+  the structural interfaces, then the piles (``owner_name``); the liner of
+  an interface or a pile is on the nodes the mesh gave its line
+  (``StoredMesh.liners``); a pile's section is per pile, divided by its
+  spacing (its area and inertia); a geosynthetic has no beams (its links,
+  model/interfaces.py).
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -76,12 +82,69 @@ def section_of(p: md.LinerProperty) -> bm.Section:
                       p.formulation, p.layers)
 
 
+def scaled_section(p: md.LinerProperty, factor: float) -> bm.Section:
+    """The section of ``p`` with its area and its inertia multiplied by
+    ``factor`` (a pile's, 1 / S; spec 016, D7): elastic components only (the
+    model's rule)."""
+    s = section_of(p)
+    comps = []
+    for c in s.components:
+        area = c.area if c.area is not None else c.thickness
+        inertia = c.inertia if c.inertia is not None else c.thickness ** 3 / 12.0
+        comps.append(bm.Component(c.young, c.poisson, None, area * factor, inertia * factor,
+                                  None, None, c.unit_weight))
+    return bm.Section(tuple(comps), s.formulation, s.layers)
+
+
+def runs(ctx) -> list[tuple]:
+    """(owner, property, nodes, installed, held start, held end, section
+    factor) of every run of beams: the liners (their spans), then the
+    interfaces and the piles (their lines); geosynthetics have no beams."""
+    from .joints import line_of
+    m = ctx.model
+    out = []
+    for k, ln in enumerate(m.liners):
+        prop = m.liner_property(ln.property)
+        if prop.formulation == md.GEOSYNTHETIC:
+            continue
+        out.append((k, prop, span_nodes(ctx, ln.span), ln.installed, ln.fixed_start,
+                    ln.fixed_end, None))
+    base = len(m.liners)
+    for k, x in enumerate(m.interfaces):
+        prop = m.liner_property(x.liner)
+        if prop.formulation == md.GEOSYNTHETIC:
+            continue
+        out.append((base + k, prop, list(ctx.mesh.liners[line_of(m, "interface", k)]),
+                    x.installed, False, False, None))
+    base += len(m.interfaces)
+    for k, x in enumerate(m.piles):
+        out.append((base + k, m.liner_property(x.section),
+                    list(ctx.mesh.liners[line_of(m, "pile", k)]), x.installed, False, False,
+                    1.0 / x.spacing))
+    return out
+
+
+def owner_name(m: md.Model, k: int) -> str:
+    """The owner of beams (or of links) ``k``: a liner, an interface or a
+    pile (spec 016)."""
+    if k < len(m.liners):
+        return liner_name(m, k)
+    k -= len(m.liners)
+    if k < len(m.interfaces):
+        x = m.interfaces[k]
+        return f"interface {k}" + (f" ({x.name})" if x.name else "")
+    k -= len(m.interfaces)
+    x = m.piles[k]
+    return f"pile {k}" + (f" ({x.name})" if x.name else "")
+
+
 def engine_liners(ctx) -> EngineLiners:
     m = ctx.model
     n_stages = len(m.stages)
-    if not m.liners:
+    todo = runs(ctx)
+    if not todo:
         return EngineLiners((), (), (None,) * n_stages, ((),) * n_stages, ())
-    section_index: dict[str, int] = {}
+    section_index: dict = {}
     sections = []
     six = len(ctx.mesh.elements[0]) == 6
     hinge_nodes = {ctx.node_of(h) for ln in m.liners for h in ln.hinges}
@@ -97,13 +160,13 @@ def engine_liners(ctx) -> EngineLiners:
             count[0] += 1
         return shared[node]
 
-    beams, beam_liner, ends = [], [], []
-    for k, ln in enumerate(m.liners):
-        prop = m.liner_property(ln.property)
-        if prop.id not in section_index:
-            section_index[prop.id] = len(sections)
-            sections.append(section_of(prop))
-        nodes = span_nodes(ctx, ln.span)
+    beams, beam_liner, ends, installed = [], [], [], {}
+    for k, prop, nodes, inst, fixed_start, fixed_end, factor in todo:
+        key = (prop.id, factor)
+        if key not in section_index:
+            section_index[key] = len(sections)
+            sections.append(section_of(prop) if factor is None else scaled_section(prop, factor))
+        installed[k] = inst
         if prop.formulation == md.TIMOSHENKO and six:
             pieces = [tuple(nodes[i:i + 3]) for i in range(0, len(nodes) - 1, 2)]
         else:
@@ -114,15 +177,14 @@ def engine_liners(ctx) -> EngineLiners:
             if j == 0:
                 first_rot = rots[0]
             last_rot = rots[-1]
-            beams.append(em.Beam(piece, rots, section_index[prop.id]))
+            beams.append(em.Beam(piece, rots, section_index[key]))
             beam_liner.append(k)
-        held = (([first_rot] if ln.fixed_start else []) + ([last_rot] if ln.fixed_end else []))
-        ends.append(held)
+        held = (([first_rot] if fixed_start else []) + ([last_rot] if fixed_end else []))
+        ends.append((k, held))
     active, held = [], []
     for s in range(n_stages):
-        active.append(tuple(m.liners[beam_liner[j]].installed[s] for j in range(len(beams))))
-        held.append(tuple(sorted({r for k, ln in enumerate(m.liners) if ln.installed[s]
-                                  for r in ends[k]})))
+        active.append(tuple(installed[beam_liner[j]][s] for j in range(len(beams))))
+        held.append(tuple(sorted({r for k, rs in ends if installed[k][s] for r in rs})))
     return EngineLiners(tuple(sections), tuple(beams), tuple(active), tuple(held),
                         tuple(beam_liner))
 

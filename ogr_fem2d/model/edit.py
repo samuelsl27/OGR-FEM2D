@@ -102,7 +102,9 @@ def _check(m: md.Model, b: md.Boundary) -> md.Boundary:
     attributes, the axis), with the model's own rules; and its id unique."""
     found: list[Problem] = []
     add = lambda rule, where, message: found.append(Problem(rule, where, message))
-    md._boundary_problems(md.Model(analysis=m.analysis, boundaries=(b,)), add)
+    md._boundary_problems(md.Model(analysis=m.analysis, boundaries=(b,),
+                                   interfaces=tuple(x for x in m.interfaces
+                                                    if x.boundary == b.id)), add)
     found = [p for p in found if p.rule != "external"]
     if sum(1 for x in m.boundaries if x.id == b.id) > 1:
         found.append(Problem("boundary_id", md.boundary_name(b), "the id is repeated"))
@@ -218,6 +220,8 @@ def delete_boundary(m: md.Model, boundary_id: str, with_dependents: bool = False
               "its dependents")
     return replace(m, boundaries=tuple(x for x in m.boundaries if x.id != b.id),
                    joints=tuple(j for j in m.joints if j.boundary != b.id),
+                   interfaces=tuple(x for x in m.interfaces if x.boundary != b.id),
+                   piles=tuple(x for x in m.piles if x.boundary != b.id),
                    conditions=tuple(c for k, c in enumerate(m.conditions) if k not in conds),
                    loads=tuple(ld for k, ld in enumerate(m.loads) if k not in lds),
                    liners=tuple(ln for k, ln in enumerate(m.liners) if k not in lns))
@@ -597,6 +601,8 @@ def delete_liner_property(m: md.Model, property_id: str) -> md.Model:
     """Refused while a liner has it."""
     _liner_property(m, property_id)
     users = [f"liner {k}" for k, ln in enumerate(m.liners) if ln.property == property_id]
+    users += [f"interface {k}" for k, x in enumerate(m.interfaces) if x.liner == property_id]
+    users += [f"pile {k}" for k, x in enumerate(m.piles) if x.section == property_id]
     if users:
         _fail("in_use", f"liner property {property_id!r}",
               f"{', '.join(users)} have it: give them another first")
@@ -792,7 +798,10 @@ def delete_joint_property(m: md.Model, property_id: str) -> md.Model:
     """Refused while a joint or a network has it."""
     _joint_property(m, property_id)
     users = ([f"joint {k}" for k, j in enumerate(m.joints) if j.property == property_id]
-             + [f"joint network {x.id!r}" for x in m.joint_networks if x.property == property_id])
+             + [f"joint network {x.id!r}" for x in m.joint_networks if x.property == property_id]
+             + [f"interface {k}" for k, x in enumerate(m.interfaces)
+                if property_id in (x.joint_plus, x.joint_minus)]
+             + [f"pile {k}" for k, x in enumerate(m.piles) if x.shaft == property_id])
     if users:
         _fail("in_use", f"joint property {property_id!r}",
               f"{', '.join(users[:8])}{', ...' if len(users) > 8 else ''} have it: give them "
@@ -1247,3 +1256,98 @@ def next_stage_id(m: md.Model) -> str:
     while str(k) in taken:
         k += 1
     return str(k)
+
+
+# ------------------------------------------------- interfaces and piles
+def _installed_from(m: md.Model, install: str | None) -> tuple[bool, ...]:
+    """Installed from stage ``install`` (None: the first) to the last: an
+    interface or a pile is not taken out (spec 016, D9)."""
+    first = 0 if install is None else m.stage_index(install)
+    return tuple(i >= first for i in range(len(m.stages)))
+
+
+def _with_line(m: md.Model, vertices, closed: bool, name: str, put) -> md.Model:
+    """``m`` with a boundary of kind joint along ``vertices`` (closed: a
+    ring) and the object ``put(bid)`` adds on it, cut with the boundaries
+    it crosses and trimmed at the external one (as a joint, spec 015)."""
+    from . import cuts
+    bid = next_id(m, md.JOINT)
+    b = md.Boundary(bid, md.JOINT, tuple(_pt(v) for v in vertices), bool(closed), (), name)
+    out = put(replace(m, boundaries=m.boundaries + (b,)), bid)
+    _check(out, b)
+    out = md.refuse_new_problems(m, out)
+    out = cuts.cut(out, bid).model
+    if not closed:
+        out = _trimmed(out, bid)
+    return out
+
+
+def add_interface(m: md.Model, liner: str, vertices, joint_plus: str = "",
+                  joint_minus: str = "", closed: bool = False, open_start: bool = False,
+                  open_end: bool = False, install: str | None = None,
+                  name: str = "") -> md.Model:
+    """A structural interface (spec 016, D4): a liner of ``liner`` along the
+    polyline ``vertices`` (a ring when ``closed``), with the joint property
+    of its plus face (on its left) and of its minus face ("" for none)."""
+    _liner_property(m, liner)
+    for side in (joint_plus, joint_minus):
+        if side:
+            _joint_property(m, side)
+    inst = _installed_from(m, install)
+    return _with_line(m, vertices, closed, name, lambda mm, bid: replace(
+        mm, interfaces=mm.interfaces + (md.Interface(bid, liner, joint_plus, joint_minus,
+                                                     bool(open_start), bool(open_end), inst,
+                                                     name),)))
+
+
+def set_interface(m: md.Model, index: int, **changes) -> md.Model:
+    k = _index(m.interfaces, index, "interface")
+    x = _changed(m.interfaces[k], changes, f"interface {k}", _fields(md.Interface, ("boundary",)))
+    return md.refuse_new_problems(m, replace(m, interfaces=m.interfaces[:k] + (x,)
+                                             + m.interfaces[k + 1:]))
+
+
+def delete_interface(m: md.Model, index: int) -> md.Model:
+    """The interface and its boundary (the vertices it put in others stay)."""
+    k = _index(m.interfaces, index, "interface")
+    bid = m.interfaces[k].boundary
+    return replace(m, interfaces=m.interfaces[:k] + m.interfaces[k + 1:],
+                   boundaries=tuple(b for b in m.boundaries if b.id != bid))
+
+
+def add_pile(m: md.Model, section: str, shaft: str, vertices, install: str | None = None,
+             name: str = "", **numbers) -> md.Model:
+    """A pile (spec 016, D7) along the polyline ``vertices``, its head at
+    the first: its section (per pile), the joint property of its shaft, and
+    its numbers (``md.Pile``: spacing, diameter, perimeter, the tip, the
+    head open); no force at its head."""
+    _liner_property(m, section)
+    _joint_property(m, shaft)
+    inst = _installed_from(m, install)
+    heads = tuple((0.0, 0.0) for _s in m.stages)
+    allowed = _fields(md.Pile, ("boundary", "section", "shaft", "head_loads", "installed", "name"))
+    wrong = set(numbers) - set(allowed)
+    if wrong:
+        _fail("pile", "pile", f"{sorted(wrong)} are not numbers of a pile ({list(allowed)})")
+    return _with_line(m, vertices, False, name, lambda mm, bid: replace(
+        mm, piles=mm.piles + (md.Pile(bid, section, shaft, head_loads=heads, installed=inst,
+                                      name=name, **numbers),)))
+
+
+def set_pile(m: md.Model, index: int, **changes) -> md.Model:
+    k = _index(m.piles, index, "pile")
+    x = _changed(m.piles[k], changes, f"pile {k}", _fields(md.Pile, ("boundary",)))
+    return md.refuse_new_problems(m, replace(m, piles=m.piles[:k] + (x,) + m.piles[k + 1:]))
+
+
+def delete_pile(m: md.Model, index: int) -> md.Model:
+    k = _index(m.piles, index, "pile")
+    bid = m.piles[k].boundary
+    return replace(m, piles=m.piles[:k] + m.piles[k + 1:],
+                   boundaries=tuple(b for b in m.boundaries if b.id != bid))
+
+
+def set_infinite_pole(m: md.Model, pole) -> md.Model:
+    """The pole of the infinite boundary (spec 016, D2); None: the centroid
+    of the external boundary."""
+    return md.refuse_new_problems(m, replace(m, infinite_pole=None if pole is None else _pt(pole)))

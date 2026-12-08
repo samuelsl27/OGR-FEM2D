@@ -30,35 +30,91 @@ def joint_name(m: md.Model, k: int) -> str:
 
 
 def mesh_joints(m: md.Model, geo) -> tuple[g.JointInput, ...]:
-    """The joints of the mesher input, in the order of the model's."""
-    return tuple(g.JointInput(points, j.open_start, j.open_end)
-                 for j, points in zip(m.joints, geo.joints))
+    """The joints of the mesher input, in the order of the model's, then
+    the lines of its interfaces and of its piles (spec 016, D4, D7): their
+    index there is the LINE of each (``line_of``)."""
+    out = [g.JointInput(points, j.open_start, j.open_end) for j, points in zip(m.joints, geo.joints)]
+    lines = list(geo.lines)
+    for x in m.interfaces:
+        sides = ("both" if x.joint_plus and x.joint_minus else "plus" if x.joint_plus
+                 else "minus" if x.joint_minus else "none")
+        out.append(g.JointInput(lines.pop(0), x.open_start, x.open_end, sides))
+    for x in m.piles:
+        out.append(g.JointInput(lines.pop(0), x.open_head, False, "both"))
+    return tuple(out)
+
+
+def line_of(m: md.Model, kind: str, k: int) -> int:
+    """The index in the mesher input of the line of interface or pile k."""
+    return len(m.joints) + (k if kind == "interface" else len(m.interfaces) + k)
 
 
 @dataclass(frozen=True)
 class EngineJoints:
     """What the engine gets of the joints: the laws, the joint elements,
-    the joint of the model of each (``of``), and per stage whether each is
-    installed (None when the model has none)."""
+    the OWNER of each (``of``: an index into ``joint_owners``, the joint of
+    the model itself when it has no interfaces or piles), and per stage
+    whether each is installed (None when the model has none)."""
     laws: tuple = ()
     joints: tuple[em.Joint, ...] = ()
     of: tuple[int, ...] = ()
     joints_active: tuple = ()
 
 
+def joint_owners(m: md.Model) -> list[tuple[str, int, str]]:
+    """The owners of joint elements (spec 016, D8): (kind, index, side) of
+    every joint of the model ("joint", k, ""), then of every side with a
+    joint of every interface, then of the two of every pile."""
+    out = [("joint", k, "") for k in range(len(m.joints))]
+    for k, x in enumerate(m.interfaces):
+        out += [("interface", k, side) for side, prop in (("minus", x.joint_minus),
+                                                          ("plus", x.joint_plus)) if prop]
+    for k in range(len(m.piles)):
+        out += [("pile", k, "minus"), ("pile", k, "plus")]
+    return out
+
+
+def owner_name(m: md.Model, k: int) -> str:
+    """An owner of joint elements by its index, named."""
+    kind, i, side = joint_owners(m)[k]
+    if kind == "joint":
+        return joint_name(m, i)
+    x = (m.interfaces if kind == "interface" else m.piles)[i]
+    return f"{kind} {i}" + (f" ({x.name})" if x.name else "") + f", {side} side"
+
+
 def engine_joints(ctx) -> EngineJoints:
     m = ctx.model
     n = len(m.stages)
-    if not m.joints:
+    if not m.joints and not m.interfaces and not m.piles:
         return EngineJoints(joints_active=(None,) * n)
     index = {p.id: k for k, p in enumerate(m.joint_properties)}
     laws = tuple(md.joint_law(p) for p in m.joint_properties)
-    out, of = [], []
+    owners = {o: k for k, o in enumerate(joint_owners(m))}
+    lines = len(m.joints)
+    out, of, installed = [], [], []
     for je in ctx.mesh.joints:
-        j = m.joints[je.joint]
-        slip = j.slips.index(True) if True in j.slips else n
-        out.append(em.Joint(tuple(je.minus), tuple(je.plus), tuple(je.elements),
-                            index[j.property], slip))
-        of.append(je.joint)
-    active = tuple(tuple(m.joints[k].installed[s] for k in of) for s in range(n))
+        if je.joint < lines:
+            j = m.joints[je.joint]
+            slip = j.slips.index(True) if True in j.slips else n
+            out.append(em.Joint(tuple(je.minus), tuple(je.plus), tuple(je.elements),
+                                index[j.property], slip))
+            of.append(je.joint)
+            installed.append(j.installed)
+            continue
+        # spec 016: the joint of a side of an interface or of a pile
+        k = je.joint - lines
+        side = je.side or ("plus" if je.liner == "minus" else "minus")
+        if k < len(m.interfaces):
+            x, kind, scale = m.interfaces[k], "interface", 1.0
+            prop = x.joint_plus if side == "plus" else x.joint_minus
+        else:
+            k -= len(m.interfaces)
+            x, kind = m.piles[k], "pile"
+            prop, scale = x.shaft, x.shaft_perimeter / (2.0 * x.spacing)
+        out.append(em.Joint(tuple(je.minus), tuple(je.plus), tuple(je.elements), index[prop],
+                            0, scale, je.liner))
+        of.append(owners[(kind, k, side)])
+        installed.append(x.installed)
+    active = tuple(tuple(inst[s] for inst in installed) for s in range(n))
     return EngineJoints(laws, tuple(out), tuple(of), active)

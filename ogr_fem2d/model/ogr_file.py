@@ -92,7 +92,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 10
+FORMAT_VERSION = 11
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -182,7 +182,8 @@ def to_dict(m: md.Model) -> dict:
         "liner_properties": [{"id": x.id, "name": x.name, "color": x.color,
                               "formulation": x.formulation, "layers": x.layers,
                               "components": [{k: getattr(c, k) for k in LINER_COMPONENT_KEYS}
-                                             for c in x.components]}
+                                             for c in x.components],
+                              **{k: getattr(x, k) for k in GEOSYNTHETIC_KEYS}}
                              for x in m.liner_properties],
         "liners": [{"property": ln.property, "name": ln.name, "span": _span(ln.span),
                     "installed": _stage_map(m, ln.installed),
@@ -209,6 +210,15 @@ def to_dict(m: md.Model) -> dict:
                             "shift": x.shift, "open_ends": x.open_ends,
                             "installed": _stage_map(m, x.installed),
                             "slips": _stage_map(m, x.slips)} for x in m.joint_networks],
+        "interfaces": [{"boundary": x.boundary, "liner": x.liner, "joint_plus": x.joint_plus,
+                        "joint_minus": x.joint_minus, "open_start": x.open_start,
+                        "open_end": x.open_end, "installed": _stage_map(m, x.installed),
+                        "name": x.name} for x in m.interfaces],
+        "piles": [{"boundary": x.boundary, "section": x.section, "shaft": x.shaft,
+                   **{k: getattr(x, k) for k in PILE_KEYS},
+                   "head_loads": _stage_map(m, [list(f) for f in x.head_loads]),
+                   "installed": _stage_map(m, x.installed), "name": x.name} for x in m.piles],
+        "infinite_pole": _pt(m.infinite_pole),
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -225,8 +235,10 @@ def to_dict(m: md.Model) -> dict:
             "warnings": list(m.mesh.warnings),
             "notes": m.mesh.notes,
             "joints": [{"joint": j.joint, "piece": j.piece, "elements": list(j.elements),
-                        "minus": list(j.minus), "plus": list(j.plus)} for j in m.mesh.joints],
+                        "minus": list(j.minus), "plus": list(j.plus), "liner": j.liner,
+                        "side": j.side} for j in m.mesh.joints],
             "copies": [[n, list(c)] for n, c in sorted(m.mesh.copies.items())],
+            "liners": [[line, list(c)] for line, c in sorted(m.mesh.liners.items())],
         },
     }
     return out
@@ -236,6 +248,13 @@ def to_dict(m: md.Model) -> dict:
 #: names them
 LINER_COMPONENT_KEYS = ("E", "nu", "thickness", "area", "inertia", "tension", "compression",
                         "unit_weight")
+
+#: the numbers of a geosynthetic (spec 016, D5) of a liner property
+GEOSYNTHETIC_KEYS = ("tensile_stiffness", "tensile_strength", "tensile_residual")
+#: the numbers and switches of a pile (spec 016, D7), as the file names them
+PILE_KEYS = ("spacing", "diameter", "perimeter", "tip_stiffness", "tip_area", "tip_resistance",
+             "open_head")
+_PILE_NULLABLE = ("perimeter", "tip_area", "tip_resistance")
 
 #: the numbers and switches of a bolt property (spec 014), as the file names them
 BOLT_PROPERTY_KEYS = ("E", "diameter", "area", "capacity", "residual", "spacing",
@@ -425,9 +444,11 @@ _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis"
         "materials", "stages", "assignments", "field_stress", "default_restraint",
         "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
         "liner_properties", "liners", "bolt_properties", "bolts", "joint_properties", "joints",
-        "joint_networks", "mesh_settings", "mesh")
+        "joint_networks", "interfaces", "piles", "infinite_pole", "mesh_settings", "mesh")
+#: the keys of version 10, which had no interfaces, piles or infinite boundary
+_TOP_10 = tuple(k for k in _TOP if k not in ("interfaces", "piles", "infinite_pole"))
 #: the keys of version 9, which had no joints
-_TOP_9 = tuple(k for k in _TOP if k not in ("joint_properties", "joints", "joint_networks"))
+_TOP_9 = tuple(k for k in _TOP_10 if k not in ("joint_properties", "joints", "joint_networks"))
 #: the keys of version 8, which had no bolts
 _TOP_8 = tuple(k for k in _TOP_9 if k not in ("bolt_properties", "bolts"))
 #: the keys of versions 5 to 7, which had no liners
@@ -460,7 +481,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 10 else _TOP_9 if version >= 9
+    top = r.obj(data, "file", _TOP if version >= 11 else _TOP_10 if version >= 10
+                else _TOP_9 if version >= 9
                 else _TOP_8 if version >= 8
                 else _TOP_7 if version >= 5
                 else _TOP_4 if version >= 4
@@ -517,7 +539,58 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
                           if "joint_properties" in d else ()),
         joints=tuple(_joints(r, d["joints"], ids)) if "joints" in d else (),
         joint_networks=(tuple(_joint_networks(r, d["joint_networks"], ids))
-                        if "joint_networks" in d else ()))
+                        if "joint_networks" in d else ()),
+        interfaces=tuple(_interfaces(r, d["interfaces"], ids)) if "interfaces" in d else (),
+        piles=tuple(_piles(r, d["piles"], ids)) if "piles" in d else (),
+        infinite_pole=(r.point(d["infinite_pole"], "infinite_pole")
+                       if d.get("infinite_pole") is not None else None))
+
+
+def _interfaces(r, value, stages):
+    out = []
+    keys = ("boundary", "liner", "joint_plus", "joint_minus", "open_start", "open_end",
+            "installed", "name")
+    for k, x in enumerate(r.lst(value, "interfaces")):
+        w = f"interfaces, {k}"
+        o = r.obj(x, w, keys)
+        if o is None:
+            continue
+        ok = all([r.typed(o[key], f"{w}, {key}", str)
+                  for key in ("boundary", "liner", "joint_plus", "joint_minus", "name")]
+                 + [r.typed(o[key], f"{w}, {key}", bool) for key in ("open_start", "open_end")])
+        installed = r.stage_map(o["installed"], f"{w}, installed", stages, bool)
+        if ok and installed is not None:
+            out.append(md.Interface(o["boundary"], o["liner"], o["joint_plus"], o["joint_minus"],
+                                    o["open_start"], o["open_end"], installed, o["name"]))
+    return out
+
+
+def _piles(r, value, stages):
+    out = []
+    keys = ("boundary", "section", "shaft") + PILE_KEYS + ("head_loads", "installed", "name")
+    for k, x in enumerate(r.lst(value, "piles")):
+        w = f"piles, {k}"
+        o = r.obj(x, w, keys)
+        if o is None:
+            continue
+        ok = all([r.typed(o[key], f"{w}, {key}", str)
+                  for key in ("boundary", "section", "shaft", "name")]
+                 + [r.typed(o["open_head"], f"{w}, open_head", bool)]
+                 + [r.typed(o[key], f"{w}, {key}", _NUM, nullable=key in _PILE_NULLABLE)
+                    for key in PILE_KEYS if key != "open_head"])
+        installed = r.stage_map(o["installed"], f"{w}, installed", stages, bool)
+        heads = r.stage_map(o["head_loads"], f"{w}, head_loads", stages, list)
+        if heads is not None and not all(len(f) == 2 and all(isinstance(v, _NUM) and
+                                                             not isinstance(v, bool) for v in f)
+                                         for f in heads):
+            r.add("type", f"{w}, head_loads", "a head force is [fx, fy], two numbers")
+            heads = None
+        if ok and installed is not None and heads is not None:
+            out.append(md.Pile(o["boundary"], o["section"], o["shaft"],
+                               **{key: o[key] for key in PILE_KEYS},
+                               head_loads=tuple((float(f[0]), float(f[1])) for f in heads),
+                               installed=installed, name=o["name"]))
+    return out
 
 
 def _joint_properties(r, value):
@@ -620,7 +693,10 @@ def _liner_properties(r, value):
     out = []
     for k, x in enumerate(r.lst(value, "liner_properties")):
         w = f"liner_properties, {k}"
-        o = r.obj(x, w, ("id", "name", "color", "formulation", "layers", "components"))
+        keys = ("id", "name", "color", "formulation", "layers", "components")
+        if getattr(r, "version", FORMAT_VERSION) >= 11:
+            keys += GEOSYNTHETIC_KEYS                  # spec 016
+        o = r.obj(x, w, keys)
         if o is None:
             continue
         ok = (r.typed(o["id"], f"{w}, id", str) & r.typed(o["name"], f"{w}, name", str)
@@ -637,9 +713,12 @@ def _liner_properties(r, value):
             for key in LINER_COMPONENT_KEYS:
                 ok &= r.typed(co[key], f"{cw}, {key}", _NUM, nullable=key != "unit_weight")
             comps.append(md.LinerComponent(**co))
+        geo = {key: o[key] for key in GEOSYNTHETIC_KEYS if key in o}
+        for key, v in geo.items():
+            ok &= r.typed(v, f"{w}, {key}", _NUM, nullable=True)
         if ok:
             out.append(md.LinerProperty(o["id"], o["name"], o["color"], o["formulation"],
-                                        tuple(comps), o["layers"]))
+                                        tuple(comps), o["layers"], **geo))
     return out
 
 
@@ -1045,6 +1124,8 @@ def _mesh(r, value):
     keys = ("source", "nodes", "elements", "element_region", "boundaries", "warnings", "notes")
     if getattr(r, "version", FORMAT_VERSION) >= 10:
         keys += ("joints", "copies")              # spec 015
+    if getattr(r, "version", FORMAT_VERSION) >= 11:
+        keys += ("liners",)                       # spec 016
     o = r.obj(value, "mesh", keys)
     if o is None:
         return None
@@ -1063,19 +1144,29 @@ def _mesh(r, value):
         r.add("type", "mesh, notes", "is not an object")
     joints, copies = [], {}
     if "joints" in o:
+        jkeys = ("joint", "piece", "elements", "minus", "plus")
+        if getattr(r, "version", FORMAT_VERSION) >= 11:
+            jkeys += ("liner", "side")            # spec 016
         for k, j in enumerate(r.lst(o["joints"], "mesh, joints")):
-            jo = r.obj(j, f"mesh, joints, {k}", ("joint", "piece", "elements", "minus", "plus"))
+            jo = r.obj(j, f"mesh, joints, {k}", jkeys)
             if jo is not None:
                 joints.append(JointElement(jo["joint"], jo["piece"], tuple(jo["elements"]),
-                                           tuple(jo["minus"]), tuple(jo["plus"])))
+                                           tuple(jo["minus"]), tuple(jo["plus"]),
+                                           jo.get("liner", ""), jo.get("side", "")))
         for k, pair in enumerate(r.lst(o["copies"], "mesh, copies")):
             if isinstance(pair, list) and len(pair) == 2 and isinstance(pair[1], list):
                 copies[pair[0]] = tuple(pair[1])
             else:
                 r.add("type", f"mesh, copies, {k}", "is not [node, [copies]]")
+    liners = {}
+    for k, pair in enumerate(r.lst(o["liners"], "mesh, liners") if "liners" in o else ()):
+        if isinstance(pair, list) and len(pair) == 2 and isinstance(pair[1], list):
+            liners[pair[0]] = tuple(pair[1])
+        else:
+            r.add("type", f"mesh, liners, {k}", "is not [line, [nodes]]")
     return md.StoredMesh(nodes, elements, tuple(r.lst(o["element_region"], "mesh, element_region")),
                          tuple(boundaries), o["notes"], tuple(r.lst(o["warnings"], "mesh, warnings")),
-                         o["source"], tuple(joints), copies)
+                         o["source"], tuple(joints), copies, liners)
 
 
 def loads(text: str) -> md.Model:

@@ -370,6 +370,12 @@ ES = {
         "Una propiedad de junta no está bien dada: Propiedades > Propiedades de junta.",
     "A joint is not well given: Properties > Joints.":
         "Una junta no está bien dada: Propiedades > Juntas.",
+    "A structural interface is not well given: Properties > Structural Interfaces.":
+        "Una interfaz estructural no está bien dada: Propiedades > Interfaces estructurales.",
+    "A pile is not well given: Properties > Piles.":
+        "Un pilote no está bien dado: Propiedades > Pilotes.",
+    "The infinite boundary is not well given: Boundaries > Infinite Boundary.":
+        "El contorno infinito no está bien dado: Contornos > Contorno infinito.",
     "A joint network is not well given: Boundaries > Joint Networks.":
         "Una red de juntas no está bien dada: Contornos > Redes de juntas.",
     "The grid of pressures is not well given: Groundwater.":

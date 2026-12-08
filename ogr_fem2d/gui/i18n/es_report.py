@@ -45,6 +45,22 @@ ES = {
     "no traction and no normal stiffness": "sin tracción y sin rigidez normal",
     "the tension cut-off of Lourenço (1996), with no factor of stiffness (spec 015, D4)":
         "el corte a tracción de Lourenço (1996), sin factor de rigidez (spec 015, D4)",
+    "infinite boundary: its sides and its pole":
+        "contorno infinito: sus lados y su polo",
+    "mapped elements with a 1/r decay (Zienkiewicz and Taylor 2000, §9.13), elastic; they hold what a fixed boundary would (spec 016, D1-D3)":
+        "elementos mapeados con decaimiento 1/r (Zienkiewicz y Taylor 2000, §9.13), elásticos; sostienen lo que un contorno fijo (spec 016, D1-D3)",
+    "structural interfaces: the state their joints enter with":
+        "interfaces estructurales: el estado con que entran sus juntas",
+    "with the traction of the ground; none where the liner faces an excavation (spec 016, D9)":
+        "con la tracción del terreno; ninguna donde el revestimiento da a una excavación (spec 016, D9)",
+    "{pile}: spacing S (m), perimeter (m), shaft factor perimeter / (2 S)":
+        "{pile}: separación S (m), perímetro (m), factor del fuste perímetro / (2 S)",
+    "the engine works per metre out of the plane: the section, the tip and the head force are divided by S, the shaft scaled (spec 016, D7)":
+        "el motor trabaja por metro fuera del plano: la sección, la punta y la carga en cabeza se dividen por S, el fuste se escala (spec 016, D7)",
+    "liner property {property}: geosynthetic J (kN/m), strength (kN/m)":
+        "propiedad de revestimiento {property}: geosintético J (kN/m), resistencia (kN/m)",
+    "no bending, tension only; J has no default: it moves the result (spec 016, D5; P22)":
+        "sin flexión, solo a tracción; J no tiene valor por defecto: mueve el resultado (spec 016, D5; P22)",
     "joints: the state they enter with": "juntas: el estado con que entran",
     "in equilibrium with the ground (no initial jump)":
         "en equilibrio con el terreno (sin salto inicial)",
@@ -502,6 +518,15 @@ ES = {
     "{property} on {boundary}, installed in {stages}; hinges {hinges}; ends held {ends}":
         "{property} sobre {boundary}, instalado en {stages}; rótulas {hinges}; extremos "
         "empotrados {ends}",
+    "N from {N_min} to {N_max} (tension positive, per metre); {slack} slack and {at_limit} at their limit, of {links}":
+        "N de {N_min} a {N_max} (tracción positiva, por metro); {slack} sin tensión y {at_limit} en su tope, de {links}",
+    "liner {liner}; joint plus {plus}, minus {minus}; installed from {stage}":
+        "revestimiento {liner}; junta positiva {plus}, negativa {minus}; instalada desde {stage}",
+    "section {section}, shaft {shaft}; S {spacing}, D {diameter}, perimeter {perimeter}; tip {tip}; installed from {stage}":
+        "sección {section}, fuste {shaft}; S {spacing}, D {diameter}, perímetro {perimeter}; punta {tip}; instalado desde {stage}",
+    "{stage}: {owner}": "{stage}: {owner}",
+    "{interface}": "{interface}",
+    "{pile}": "{pile}",
     "{stage}: liner {liner}": "{stage}: revestimiento {liner}",
     "max |N| {N}, max |V| {V}, max |M| {M}; {yielded} of {beams} beams yielded "
     "(N compression positive)":

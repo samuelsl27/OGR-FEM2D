@@ -50,7 +50,9 @@ SAME = {"material", "no", "m, kN, kPa, kN/m3", "{value} ({why})", "{state}",
         # the stages of a region's table (spec 012)
         "{stages}",
         # a joint by its name, and in a stage (spec 015)
-        "{joint}", "{stage}: {joint}"}
+        "{joint}", "{stage}: {joint}",
+        # an interface, a pile and a support by their names (spec 016)
+        "{interface}", "{pile}", "{stage}: {owner}"}
 
 
 class _Open:

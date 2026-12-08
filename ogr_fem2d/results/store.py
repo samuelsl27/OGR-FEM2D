@@ -52,6 +52,17 @@ and its number of pairs), and every stage a ``joints`` group: which joint
 elements are installed, per element and pair (sigma_n, tau, d_n, d_s, the
 plastic slip, the mode, marked; tension positive, as the engine gives them)
 and its state; NaN where one is not in the stage. Optional, as the bolts.
+Since v0.0.60 (spec 016, D8, D12) the ``joint`` of a joint element is its
+OWNER (model/joints.joint_owners: the joints of the model, then the sides of
+the interfaces and of the piles; the joint itself in a model with none of
+those), a model with links (geosynthetics, tips of piles) has a ``links``
+group (per link: its owner, the liners', interfaces' and piles' order of
+model/liners.owner_name, and its two ends), and every stage a ``links``
+group (which are installed; per link N, eps, eps_p, the mode and marked;
+its state) and, with an infinite boundary, an ``infinite`` group (the forces
+of every infinite element, its state) and the directions in which the load
+had a resultant no restraint takes (``unbounded``). Optional, as the
+joints.
 
 Since v0.0.17 (spec 007, D11) a stage carries its increments: of each, its
 load factors, how it ended (converged, converged at the rounding floor, cut)
@@ -365,6 +376,55 @@ def _read_joints(g):
     return dict(joints_active=active, joint_values=tuple(values), joint_states=tuple(st))
 
 
+def _write_links(g, outcome) -> None:
+    """The links of a stage (spec 016, D6): which are installed, per link
+    (N, eps, eps_p, mode, marked) and its state; NaN where one is not."""
+    values = outcome.link_values
+    vals = np.full((len(values), 5), np.nan)
+    states = np.full((len(values), 5), np.nan)
+    for k, v in enumerate(values):
+        if v is None:
+            continue
+        vals[k] = [float(x) for x in v]
+        states[k] = outcome.link_states[k]
+    g.create_dataset("active", data=np.asarray(outcome.links_active, dtype=np.uint8))
+    g.create_dataset("values", data=vals)
+    g.create_dataset("states", data=states)
+
+
+def _read_links(g):
+    active = tuple(bool(v) for v in g["active"][()])
+    vals, states = g["values"][()], g["states"][()]
+    values, st = [], []
+    for k in range(vals.shape[0]):
+        r = vals[k]
+        if np.isnan(r[0]):
+            values.append(None)
+            st.append(None)
+            continue
+        values.append((float(r[0]), float(r[1]), float(r[2]), int(r[3]), bool(r[4])))
+        st.append(tuple(float(v) for v in states[k]))
+    return dict(links_active=active, link_values=tuple(values), link_states=tuple(st))
+
+
+def _write_infinite(g, outcome) -> None:
+    """The infinite elements of a stage (spec 016, D3): their forces (their
+    state, which a stage that starts from this one needs), and the
+    directions of a load no restraint takes."""
+    st = outcome.infinite_states
+    width = max(len(x) for x in st)
+    g.create_dataset("forces", data=np.asarray([tuple(x) + (np.nan,) * (width - len(x))
+                                                for x in st], dtype=float))
+    g.attrs["unbounded"] = ",".join(outcome.unbounded)
+
+
+def _read_infinite(g):
+    rows = g["forces"][()]
+    return dict(infinite_states=tuple(tuple(float(v) for v in r if not np.isnan(v))
+                                      for r in rows),
+                unbounded=tuple(x for x in str(g.attrs["unbounded"]).split(",") if x))
+
+
 def _write_increments(group, increments) -> None:
     rows = [tuple(getattr(i, name) for name in INCREMENT_COLUMNS) for i in increments]
     group.create_dataset("increments", data=np.asarray(rows, dtype=float)
@@ -468,7 +528,7 @@ class Writer:
     def __init__(self, path, *, written_by: str, core: str, engine_variant: str,
                  model_fingerprint: str, analysis: str, mesh: MeshData,
                  deciding: list[tuple[str, object, str]], level: int = GZIP_LEVEL,
-                 materials=None, beams=None, bolts=None, joints=None):
+                 materials=None, beams=None, bolts=None, joints=None, links=None):
         self.path = Path(path)
         self.tmp = self.path.with_name(self.path.name + ".tmp")
         self.level = level
@@ -503,6 +563,11 @@ class Writer:
                 jg = self.f.create_group("joints")
                 jg.create_dataset("elements", data=np.asarray(joints, dtype=float)
                                   .reshape(len(joints), 7))
+            if links is not None and len(links):
+                # the links (spec 016, D6): per link, its owner and its two ends
+                lg = self.f.create_group("links")
+                lg.create_dataset("links", data=np.asarray(links, dtype=float)
+                                  .reshape(len(links), 5))
             if materials is not None:
                 # the engine's material table (interface.MATERIAL_COLUMNS), one row
                 # per material: the laws the results compute with (spec 008, D10)
@@ -565,6 +630,10 @@ class Writer:
             _write_bolts(g.create_group("bolts"), outcome)
         if getattr(outcome, "joint_values", ()):
             _write_joints(g.create_group("joints"), outcome)
+        if getattr(outcome, "link_values", ()):
+            _write_links(g.create_group("links"), outcome)
+        if getattr(outcome, "infinite_states", ()):
+            _write_infinite(g.create_group("infinite"), outcome)
         if outcome.pore_pressures is not None:
             _big(g, "pore_pressure", np.asarray([np.nan if p is None else p
                                                   for p in outcome.pore_pressures], dtype=float),
@@ -979,6 +1048,30 @@ class Results:
             g = f[self._key(k)]
             return _read_joints(g["joints"]) if "joints" in g else {}
 
+    def links(self):
+        """(owner, ax, ay, bx, by) of every link of a model with links
+        (spec 016, D6), or None."""
+        with self._open() as f:
+            if "links" not in f:
+                return None
+            return f["links"]["links"][()]
+
+    def link_stage(self, k: int) -> dict:
+        """The links of stage ``k``: the fields of StageOutcome (links_active,
+        link_values, link_states); empty for a stage without them."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            return _read_links(g["links"]) if "links" in g else {}
+
+    def infinite_stage(self, k: int) -> dict:
+        """The infinite elements of stage ``k`` (infinite_states, unbounded);
+        empty without an infinite boundary."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            return _read_infinite(g["infinite"]) if "infinite" in g else {}
+
     def construction(self, k: int) -> tuple[tuple, tuple, tuple | None]:
         """What entered stage ``k`` (its nodes, its elements) and the fraction
         of the excavation force held by every element (spec 012, D10): empty
@@ -1038,7 +1131,8 @@ class Results:
             *self._modes_and_states(k, element, active), pore_pressures=self._pressures(k, active),
             regularized=self.regularized(k), **dict(zip(
                 ("entered_nodes", "entered_elements", "held"), self.construction(k))),
-            **self.beam_stage(k), **self.bolt_stage(k), **self.joint_stage(k))
+            **self.beam_stage(k), **self.bolt_stage(k), **self.joint_stage(k),
+            **self.link_stage(k), **self.infinite_stage(k))
 
     def _pressures(self, k, active):
         p = self.pore_pressure(k)

@@ -18,7 +18,10 @@ without them. Version 8 (spec 013, D14) adds ``liner_properties`` and
 ``liners`` at the top; a file of version 7 is one written now without them.
 Version 9 (spec 014, D14) adds ``bolt_properties`` and ``bolts``; version 10
 (spec 015, D9) adds ``joint_properties``, ``joints`` and ``joint_networks``
-at the top and ``joints`` and ``copies`` to the mesh.
+at the top and ``joints`` and ``copies`` to the mesh; version 11 (spec 016,
+D13) adds ``interfaces``, ``piles`` and ``infinite_pole`` at the top, the
+numbers of a geosynthetic to every liner property, ``liners`` to the mesh
+and ``liner`` and ``side`` to its joint elements.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -35,9 +38,32 @@ NEWLINE = chr(10)
 SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 
 
+#: what version 11 adds to a liner property
+GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
+
+
+def as_version_10(d: dict) -> dict:
+    """The content ``d`` of a file of version 11 (parsed), as version 10
+    wrote it: the same dict, changed (spec 016, D13)."""
+    for key in ("interfaces", "piles", "infinite_pole"):
+        d.pop(key)
+    for x in d["liner_properties"]:
+        for key in GEOSYNTHETIC_11:
+            x.pop(key)
+    if d["mesh"] is not None:
+        d["mesh"].pop("liners")
+        for j in d["mesh"]["joints"]:
+            j.pop("liner")
+            j.pop("side")
+    d["format_version"] = 10
+    return d
+
+
 def as_version_9(d: dict) -> dict:
-    """The content ``d`` of a file of version 10 (parsed), as version 9
+    """The content ``d`` of a file of version 11 or 10 (parsed), as version 9
     wrote it: the same dict, changed (spec 015, D9)."""
+    if d["format_version"] == 11:
+        as_version_10(d)
     for key in ("joint_properties", "joints", "joint_networks"):
         d.pop(key)
     if d["mesh"] is not None:
@@ -50,7 +76,7 @@ def as_version_9(d: dict) -> dict:
 def as_version_8(d: dict) -> dict:
     """The content ``d`` of a file of version 10 or 9 (parsed), as version 8
     wrote it: the same dict, changed (spec 014, D14)."""
-    if d["format_version"] == 10:
+    if d["format_version"] >= 10:
         as_version_9(d)
     d.pop("bolt_properties")
     d.pop("bolts")
@@ -138,7 +164,7 @@ def as_version_3(d: dict) -> dict:
 def lines_as_version_3(lines: list[str]) -> list[str]:
     """The lines of a file of version 6, 5 or 4 without what versions 4 to 6
     add, and with its number: the lines version 3 wrote for the same model."""
-    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10)):
+    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

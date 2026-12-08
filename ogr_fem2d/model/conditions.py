@@ -35,7 +35,8 @@ from __future__ import annotations
 from ..engine import model as em
 from . import model as md
 
-_FLAGS = {md.X: (True, False), md.Y: (False, True), md.XY: (True, True), md.FREE: (False, False)}
+_FLAGS = {md.X: (True, False), md.Y: (False, True), md.XY: (True, True), md.FREE: (False, False),
+          md.INFINITE: (False, False)}         # spec 016: the infinite elements hold it
 
 
 def _name(m: md.Model, k: int) -> str:
