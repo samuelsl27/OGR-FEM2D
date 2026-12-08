@@ -82,10 +82,16 @@ def mesh_source(mesh_input) -> str:
     """The fingerprint of a mesher input (spec 004, D3). Without joints it
     is the one of before the joints (spec 015): the mesher input has no
     ``joints`` then, so a mesh stored before them is not taken for another
-    model's."""
+    model's; a joint without ``sides`` (spec 016) is the one of before the
+    interfaces."""
     plain = _plain(mesh_input)
     if not plain.get("joints"):
         plain.pop("joints", None)
+    else:
+        # the line of a joint, as before the interfaces (spec 016): no sides
+        for j in plain["joints"]:
+            if isinstance(j, dict) and not j.get("sides"):
+                j.pop("sides", None)
     text = json.dumps(plain, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
                       allow_nan=False)
     return hashlib.sha256(text.encode("ascii")).hexdigest()

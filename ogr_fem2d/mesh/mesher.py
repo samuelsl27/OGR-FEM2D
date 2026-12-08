@@ -76,6 +76,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from dataclasses import replace as dc_replace
 
 import math
 
@@ -83,6 +84,7 @@ from ogr_core.fem import refine
 
 from ..engine import model as em
 from . import checks, discretize, pslg, quadratic, quality, sizing
+from . import interfaces
 from . import joints as jn
 from . import geometry as g
 from .quadratic import edge_key
@@ -116,6 +118,10 @@ class Mesh:
     #: node split with its copies (a condition on a node acts on its copies)
     joints: tuple = ()
     copies: Mapping[int, tuple[int, ...]] = field(default_factory=dict)
+    #: the liners of the lines of the structural interfaces and the piles
+    #: (spec 016, mesh/interfaces.py): by the index of the line in the
+    #: input, its nodes in order, corners and middle ones
+    liners: Mapping[int, tuple[int, ...]] = field(default_factory=dict)
 
     def boundary(self, name: str) -> Boundary:
         for b in self.boundaries:
@@ -306,7 +312,7 @@ def _mesh_once(m: g.MeshInput, segs, disc, retries) -> Mesh:
     boundaries = boundary_map(elements, [(f"segment {segs[k].a}-{segs[k].b}", tuple(chain_of[k]))
                                          for k in range(len(segs))])
     notes = _notes(m, segs, disc, graph, qt, corners, triangles, retries)
-    joint_elements, copies = (), {}
+    joint_elements, copies, liners = (), {}, {}
     if m.joints:
         # the joints (spec 015, D3): their chains of nodes, then the split
         labels = pslg.joint_labels(m)
@@ -319,16 +325,29 @@ def _mesh_once(m: g.MeshInput, segs, disc, retries) -> Mesh:
                 ring = label_of[edge_key(a, b)]
                 piece = list(chain_of[ring]) if segs[ring].a == a else list(reversed(chain_of[ring]))
             chains[j].extend(piece if not chains[j] else piece[1:])
-        parted = jn.split(nodes, elements, [jn.JointChain(tuple(c), jo.open_start, jo.open_end)
-                                            for c, jo in zip(chains, m.joints)])
+        # the lines of the interfaces and the piles with no joint are not
+        # split (spec 016, D4)
+        split_lines = [j for j, jo in enumerate(m.joints) if jo.sides != "none"]
+        parted = jn.split(nodes, elements, [jn.JointChain(tuple(chains[j]), m.joints[j].open_start,
+                                                          m.joints[j].open_end)
+                                            for j in split_lines])
         nodes, elements = parted.nodes, parted.elements
-        joint_elements, copies = parted.joints, parted.copies
+        joint_elements = tuple(dc_replace(je, joint=split_lines[je.joint]) for je in parted.joints)
+        copies = parted.copies
+        sides = {j: jo.sides for j, jo in enumerate(m.joints) if jo.sides}
+        if sides:
+            built = interfaces.assemble(nodes, elements, joint_elements, sides,
+                                        {j: tuple(chains[j]) for j, s in sides.items() if s == "none"})
+            nodes, joint_elements, liners = built.nodes, built.joints, built.liners
         notes["joints"] = {"elements": len(joint_elements), "nodes_split": len(copies),
-                           "copies": sum(len(c) for c in copies.values())}
+                           "copies": sum(len(c) for c in copies.values()),
+                           "interfaces": len(sides),
+                           "liner_nodes": len(nodes) - len(parted.nodes)}
     return Mesh(m.analysis, tuple(nodes), tuple(tuple(e) for e in elements),
                 tuple(e.region_index for e in qt.mesh.elements),
                 tuple(e.material_id for e in qt.mesh.elements),
-                boundaries, notes, report.warnings, tuple(joint_elements), dict(copies))
+                boundaries, notes, report.warnings, tuple(joint_elements), dict(copies),
+                dict(liners))
 
 
 def _notes(m, segs, disc, graph, qt, corners, triangles, retries) -> dict:

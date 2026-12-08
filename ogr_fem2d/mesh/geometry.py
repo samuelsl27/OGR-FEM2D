@@ -155,6 +155,20 @@ class JointInput:
     points: tuple[int, ...]
     open_start: bool = False
     open_end: bool = False
+    #: spec 016 (mesh/interfaces.py): "" for a joint; for the line of a
+    #: structural interface or a pile, the faces with a joint: "plus",
+    #: "minus", "both" or "none" (a liner on the line, nothing split). The
+    #: line of an interface may be a RING (its first point repeated at its
+    #: end).
+    sides: str = ""
+
+    @property
+    def ring(self) -> bool:
+        return len(self.points) > 3 and self.points[0] == self.points[-1]
+
+
+#: the faces of an interface with a joint (spec 016, D4)
+INTERFACE_SIDES = ("plus", "minus", "both", "none")
 
 
 @dataclass(frozen=True)
@@ -784,8 +798,13 @@ def _joint_problems(m: MeshInput, add, uses: dict) -> None:
                                          and 0 <= i < n for i in jo.points):
             add("joint", where, "needs two points or more of the input")
             ok = False
-        elif len(set(jo.points)) != len(jo.points):
-            add("joint", where, "repeats a point")
+        elif jo.sides not in ("",) + INTERFACE_SIDES:
+            add("joint", where, f"its sides are one of {INTERFACE_SIDES} (an interface) or none")
+            ok = False
+        elif len(set(jo.points)) != len(jo.points) and not (jo.ring and jo.sides
+                                                           and len(set(jo.points)) == len(jo.points) - 1):
+            add("joint", where, "repeats a point" + ("" if jo.sides else
+                                                     " (only the line of an interface closes)"))
             ok = False
         if not (isinstance(jo.open_start, bool) and isinstance(jo.open_end, bool)):
             add("joint", where, "whether each end is open is true or false")

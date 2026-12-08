@@ -62,11 +62,14 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.59: la malla
 
-- [ ] T6. **El anillo** en `mesh/joints.split` (una línea cerrada sin extremos).
-- [ ] T7. **Las copias del revestimiento** (`mesh/interfaces.py`): una, dos o ninguna junta; los
+- [x] T6. **El anillo** en `mesh/joints.split` (una línea cerrada sin extremos).
+- [x] T7. **Las copias del revestimiento** (`mesh/interfaces.py`): una, dos o ninguna junta; los
   extremos; la punta; T3 y T6; la entrada del mallador y `StoredMesh`.
-- [ ] T8. **Cierre de la parte B**: el changelog, la versión 0.0.59, la suite entera.
+- [x] T8. **Cierre de la parte B**: el changelog, la versión 0.0.59, la suite entera.
 
+  *Hecho el 2026-12-08* (CHANGELOG_v0.0.59). La huella de la malla no cambia para las juntas de
+  la 015 (sin `sides`). Mutaciones: el revestimiento de «plus» en la cara ⁺; las copias de «both»
+  fuera; el anillo cortado como una línea abierta; el intermedio fuera del revestimiento.
 
 ## Parte C — v0.0.60: el modelo, el archivo, la traducción, las operaciones y los resultados
 

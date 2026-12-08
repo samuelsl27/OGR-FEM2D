@@ -16,7 +16,9 @@ So:
 * two joints that cross in an X give four copies, one that ends on another
   (a T) three;
 * the middle node of a side of a joint (six-node triangles) is always two:
-  the triangle on the minus face keeps it.
+  the triangle on the minus face keeps it;
+* a RING (its first node its last; spec 016, the wall of a tunnel) has no
+  ends: it cuts at every node.
 
 A CLOSED end (the default, D3) joins the two faces at that end: the side of
 the joint at its end does not separate the triangles at that node. An OPEN
@@ -47,10 +49,15 @@ Point = tuple[float, float]
 @dataclass(frozen=True)
 class JointChain:
     """A joint on a mesh: its corner nodes in order, and whether its first
-    and its last end are open (False: closed)."""
+    and its last end are open (False: closed). A ring repeats its first
+    node at its end, and has no ends (spec 016)."""
     nodes: tuple[int, ...]
     open_start: bool = False
     open_end: bool = False
+
+    @property
+    def ring(self) -> bool:
+        return len(self.nodes) > 3 and self.nodes[0] == self.nodes[-1]
 
 
 @dataclass(frozen=True)
@@ -58,12 +65,19 @@ class JointElement:
     """A joint element of the split mesh: its joint and the index of its
     side along it; its two triangles (minus, plus); the nodes of its two
     faces, in the order of the joint (the two corners, then the middle one
-    with six-node triangles)."""
+    with six-node triangles).
+
+    Spec 016 (mesh/interfaces.py): on a structural interface, ``liner`` is
+    the face that is its liner's ("minus", "plus" or none), whose triangle
+    is None when the liner has nodes of its own, and ``side`` the side of
+    the interface the joint is on ("minus", "plus"; none for a joint)."""
     joint: int
     piece: int
-    elements: tuple[int, int]
+    elements: tuple[int | None, int | None]
     minus: tuple[int, ...]
     plus: tuple[int, ...]
+    liner: str = ""
+    side: str = ""
 
 
 @dataclass(frozen=True)
@@ -126,7 +140,7 @@ def split(nodes: Sequence[Point], elements: Sequence[tuple[int, ...]],
             pieces.append((j, p, u, v))
             last = len(ch.nodes) - 2
             for node, end, is_open in ((u, p == 0, ch.open_start), (v, p == last, ch.open_end)):
-                if end and not is_open:
+                if end and not is_open and not ch.ring:
                     continue                    # a closed end does not cut at its end
                 cut_at.setdefault(node, set()).add(_key(u, v))
     if problems:
@@ -162,6 +176,8 @@ def split(nodes: Sequence[Point], elements: Sequence[tuple[int, ...]],
             sector_of[(n, e)] = groups.index(find(e))
         n_sectors[n] = len(groups)
     for j, ch in enumerate(joints):
+        if ch.ring:
+            continue
         for node, is_open, which in ((ch.nodes[0], ch.open_start, "first"),
                                      (ch.nodes[-1], ch.open_end, "last")):
             if is_open and n_sectors.get(node, 1) == 1:
