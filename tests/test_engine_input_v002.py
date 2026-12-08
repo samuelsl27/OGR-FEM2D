@@ -325,3 +325,51 @@ class TestAxisAndPlasticity:
             found = {p.rule for p in m.problems(replace(square(kind, analysis), materials=(MC,)))}
             assert found == {"plasticity_not_validated"}, (kind, analysis, found)
         assert m.problems(replace(square(6, m.AXISYMMETRIC), materials=(MC,))) == []
+
+# spec 016 (T3): the infinite elements, the face of a liner and the links,
+# on the square (the infinite side along the bottom, 0 -> 1, the domain on
+# its left)
+from ogr_fem2d.engine.reference import beam as _bm      # noqa: E402
+from ogr_fem2d.engine.reference import link as _lk      # noqa: E402
+
+FAR = m.Infinite((0, 1), 0)
+DIAGONAL = m.Link(0, 2, (2 ** -0.5, 2 ** -0.5), 2 ** 0.5, 0)
+
+
+def far(analysis: str = m.PLANE_STRAIN, pole=(0.5, 0.5), **stage):
+    model = replace(square(analysis=analysis), infinites=(FAR,), infinite_pole=pole)
+    return with_stage(model, **stage) if stage else model
+
+
+def linked(link=DIAGONAL, law=_lk.LinkLaw(10.0), **stage):
+    model = replace(square(), link_laws=(law,), links=(link,))
+    return with_stage(model, **stage) if stage else model
+
+
+LINER_FACE = m.Joint((0, 2), (4, 5), (0, 1), 0, liner="plus")
+
+
+def liner_faced(**stage):
+    model = replace(jointed(joint=LINER_FACE),
+                    sections=(_bm.Section((_bm.Component(1e6, 0.2, thickness=0.1),)),),
+                    beams=(m.Beam((4, 5), (0, 1), 0),))
+    return with_stage(model, **stage) if stage else model
+
+
+CASES.update({
+    "infinite": (far(pole=None), "model"),
+    "infinite_axisymmetric": (far(m.AXISYMMETRIC), "model"),
+    "infinite_inactive": (far(active=(False, True)), "infinite element 0"),
+    "joint_face": (liner_faced(beams_active=(False,)), "joint element 0"),
+    "link_law": (linked(law=_lk.LinkLaw(-1.0)), "link law 0"),
+    "link": (linked(link=replace(DIAGONAL, length=1.0)), "link 0"),
+    "links_active": (linked(links_active=(True, True)), "stage 0"),
+    "link_node": (linked(link=m.Link(0, 3, (0.0, 1.0), 1.0, 0), active=(True, False)), "link 0"),
+})
+
+
+class TestSpec016Rules:
+    def test_the_valid_ones_pass(self):
+        assert m.problems(far()) == []
+        assert m.problems(linked()) == []
+        assert m.problems(liner_faced()) == []

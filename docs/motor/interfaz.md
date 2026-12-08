@@ -1,0 +1,72 @@
+# La interfaz estructural, el pilote, el geosintético y el enlace axial en el motor
+
+Spec 016, D4–D9 (`spec/features/016-interfaz-estructural-y-contornos-infinitos/`). El código de
+referencia, `ogr_fem2d/engine/reference/joint.py` (la junta, de la spec 015, `juntas.md`) y
+`link.py` (el enlace); lo usan todas las variantes (D17). Tracción positiva (regla 10); por metro
+fuera del plano.
+
+## La junta con una cara de revestimiento (D4, D9)
+
+Una interfaz estructural es un revestimiento (vigas de la 013) con una junta a uno o a los dos
+lados. En el motor, `Joint.liner` dice qué cara («minus» o «plus») es la del revestimiento: sus
+nudos son nudos de vigas; su elemento, el triángulo de ese lado, o `None` cuando el revestimiento
+tiene nudos propios (entre dos juntas). La junta está en una fase si está instalada y el elemento
+de su **otra** cara está activo (así la junta de la pared de un túnel sigue cuando se excava el
+hueco). **Entra** (`analysis.joint_initial_states`):
+
+- con la tracción σ·n de la otra cara cuando la del revestimiento no tiene elemento (el revestimiento
+  entre dos juntas: las dos tracciones se equilibran sobre él);
+- con la media de las dos (la 015) cuando el elemento del revestimiento está activo (el
+  revestimiento sobre el terreno);
+- **sin tracción** cuando no lo está (el revestimiento frente a una excavación: el contacto empieza
+  descargado, y la fuerza de lo que se excava es la carga, como el revestimiento adherido de la 013).
+  Con la tracción del terreno, el revestimiento se llevaría de golpe toda la tensión de campo.
+
+**Lado curvo.** La pared de un túnel es un arco: el nudo intermedio de un lado de seis nudos está
+sobre él, fuera del centro de la cuerda. El lado es entonces la cuadrática x(η) de sus tres nudos y,
+en el par k, los ejes son los de su tangente x′(η_k) y su peso el de Simpson por |x′(η_k)|: la
+rotación R de Vignollet, May y de Borst (2015, ecs. 16–17) tomada en cada punto de la regla, como en
+sus interfaces curvas (isogeométricas). Un lado con el nudo intermedio en el centro (a 10⁻⁹ de su
+longitud) es el recto de la 015, con sus números; uno con el intermedio fuera de la mitad central
+de la cuerda, error (Zienkiewicz y Taylor 2000, §9.2, Fig. 9.6).
+
+**La escala** (D7). `Joint.scale` multiplica las fuerzas y la rigidez de la junta (los pesos de sus
+pares); las tracciones y los saltos de los resultados no cambian. El fuste de un pilote: perímetro /
+(2S), porque las dos caras de la malla son el perímetro de un pilote cada S metros.
+
+## El enlace axial (D6)
+
+Entre los nudos a y b, por la dirección unitaria e (de a a b; dada cuando coinciden), de longitud L
+(la de a a b; 1 cuando coinciden: su deformación es entonces una apertura). ε = e·(u_b − u_a)/L,
+positiva al alargarse; k, la fuerza por unidad de ε; fuerzas −N e en a y +N e en b; rigidez
+(k_t/L) [e eᵀ, −e eᵀ; −e eᵀ, e eᵀ] (Crisfield 1991, §2.1). La ley (de Souza Neto et al. 2008, Box
+6.1 y 7.1, con un lado de holgura):
+
+    N = k (ε − εp), recortado a 0 en el lado que no resiste (la HOLGURA) y al tope en el otro
+
+- la **holgura no es plasticidad**: εp no cambia, y el enlace vuelve a resistir al recuperar su
+  longitud (un geosintético que se empujó, la punta de un pilote que se levantó);
+- en el **tope**, εp crece (el retorno de Box 7.1); con una residual menor, el enlace que lo pasa
+  sin marcar se marca al converger y el escalón se repite (la caída frágil de la 008, D5 bis, como
+  los bulones de la 014).
+
+El estado: (N, ε, εp, marca, modo), el modo 0 elástico, 1 holgura, 2 en el tope. Lo usan:
+
+- **el geosintético** (D5): un enlace entre cada dos nudos consecutivos de su línea, k = J (N = J ε),
+  holgura a compresión, tope a tracción con su residual (o elástico);
+- **la punta del pilote** (D7): un enlace de longitud nula entre el último nudo del pilote y el del
+  terreno, por la dirección del pilote, k = kb·Ab/S, holgura a tracción, tope a compresión Qb/S.
+
+Los enlaces se instalan por fase (`Stage.links_active`); uno que entra lo hace en cero; su estado
+pasa de una fase a la siguiente. Unen sus nudos en las piezas. En el SSR, sin reducir (D10).
+
+## Las identidades (en la suite)
+
+- El túnel del caso 025 con el revestimiento sobre copias de los nudos de la pared y una junta entre
+  ellos y el terreno: con juntas muy rígidas, el adherido (10⁻⁴); con ks = 0, ninguna junta lleva
+  cortante y N es el deslizamiento total de Schwartz y Einstein (1980, ec. 2.3a) a menos del 1 % con
+  la malla del 025 (0.2 %).
+- Una junta curva en un campo hidrostático entra en equilibrio y nada se mueve; un revestimiento
+  entre dos juntas, también.
+- El enlace en un ensayo uniforme: elástico, holgura y vuelta, tope y residual; su tangente, la
+  derivada; en un modelo, su fuerza es la diferencia de las reacciones.

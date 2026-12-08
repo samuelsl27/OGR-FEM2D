@@ -46,6 +46,15 @@ gives the forces f+ = w (sigma_n n + tau s) and f- = -f+; its stiffness is
 w B^T D B with B = [n^T; s^T] [-I, I] on the four dofs of the pair. A pair
 whose two nodes are one (a closed tip) has no jump and adds nothing.
 
+A CURVED side (spec 016: the wall of a tunnel, an arc whose middle node is
+on it): the side is the quadratic x(eta) = sum N_a(eta) x_a of its three
+nodes (corners at eta = -1 and 1, the middle one at 0), and at pair k the
+axes are those of its tangent x'(eta_k) (s along it, n turned to the left)
+and its weight the Simpson one times |x'(eta_k)|: the rotation R of
+Vignollet et al. (Eqs. 16-17) taken at each point of the rule, as their
+curved (isogeometric) interfaces. A side whose middle node is at the middle
+of its corners is the straight one above, with its numbers.
+
 The laws (D4, D6), from the state at the start of the step with the
 increment of the jump of the whole step (de Souza Neto et al. 2008, Box
 4.2, as the points of the triangles): the trial t = t0 + diag(kn, ks) dd.
@@ -342,14 +351,20 @@ def update_point(law: JointLaw, state, dn: float, ds: float, elastic: bool) -> t
 class SystemJoint:
     """A joint element in the system of a stage: the dofs (x, y) of the
     nodes of its minus face and of its plus face, in the same order (corners,
-    then the middle one), the coordinates of its two corners, its law, and
-    whether its strength acts in the stage (D7)."""
+    then the middle one), the coordinates of its two corners, its law,
+    whether its strength acts in the stage (D7), and the factor its forces
+    and its stiffness are multiplied by (spec 016, D7: the shaft of a pile,
+    perimeter / (2 S); its tractions and jumps are not changed)."""
     minus: tuple[tuple[int, int], ...]
     plus: tuple[tuple[int, int], ...]
     start: tuple[float, float]
     end: tuple[float, float]
     law: JointLaw
     elastic: bool = False
+    scale: float = 1.0
+    #: the middle node of a CURVED side (three nodes, the middle one off the
+    #: middle of its corners): None for a straight one
+    middle: tuple[float, float] | None = None
 
     @property
     def length(self) -> float:
@@ -365,8 +380,37 @@ class SystemJoint:
 
     @property
     def weights(self) -> tuple[float, ...]:
-        """The Newton-Cotes weights of its pairs, times L / 2."""
-        return tuple(0.5 * self.length * w for w in WEIGHTS[len(self.minus)])
+        """The Newton-Cotes weights of its pairs, times L / 2 (and its
+        scale); on a curved side, times |x'(eta_k)|."""
+        if self.middle is not None:
+            return tuple(w * self.scale * j for w, (_s, _n, j) in
+                         zip(WEIGHTS[3], curved_axes(self.start, self.end, self.middle)))
+        return tuple(0.5 * self.length * self.scale * w for w in WEIGHTS[len(self.minus)])
+
+    def pair_axes(self) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+        """(s, n) of every pair: the side's, or the tangent's on a curved
+        side."""
+        if self.middle is not None:
+            return [(s, n) for s, n, _j in curved_axes(self.start, self.end, self.middle)]
+        return [self.axes] * len(self.minus)
+
+
+#: eta of the nodes of a side of three, in the order corners then middle
+_ETAS = (-1.0, 1.0, 0.0)
+
+
+def curved_axes(start, end, middle) -> list[tuple[tuple[float, float], tuple[float, float], float]]:
+    """(s, n, |x'|) at the nodes of the quadratic side through ``start``
+    (eta = -1), ``end`` (1) and ``middle`` (0), in the order of the nodes."""
+    out = []
+    for eta in _ETAS:
+        d0, d1, dm = eta - 0.5, eta + 0.5, -2.0 * eta
+        tx = d0 * start[0] + d1 * end[0] + dm * middle[0]
+        ty = d0 * start[1] + d1 * end[1] + dm * middle[1]
+        j = math.hypot(tx, ty)
+        sx, sy = tx / j, ty / j
+        out.append(((sx, sy), (-sy, sx), j))
+    return out
 
 
 @dataclass(frozen=True)
@@ -395,11 +439,10 @@ class _Element:
 
     def __init__(self, j: SystemJoint):
         self.joint = j
-        s, n = j.axes
         self.dofs = sorted({d for pair in (*j.minus, *j.plus) for d in pair})
         where = {d: k for k, d in enumerate(self.dofs)}
         self.rows = []
-        for (mx, my), (px, py), w in zip(j.minus, j.plus, j.weights):
+        for (mx, my), (px, py), w, (s, n) in zip(j.minus, j.plus, j.weights, j.pair_axes()):
             rn = [0.0] * len(self.dofs)
             rs = [0.0] * len(self.dofs)
             same = (mx, my) == (px, py)
@@ -533,7 +576,8 @@ class Joints:
         values: list[float] = []
         for e in self.elements:
             j = e.joint
-            el = _Element(SystemJoint(j.minus, j.plus, j.start, j.end, elastic_law(j.law), True))
+            el = _Element(SystemJoint(j.minus, j.plus, j.start, j.end, elastic_law(j.law), True,
+                                      j.scale, j.middle))
             values.extend(el.update([(0.0,) * STATE] * len(el.rows), [0.0] * self.n_dofs)[2])
         return values
 

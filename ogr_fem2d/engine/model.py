@@ -38,7 +38,9 @@ from dataclasses import dataclass
 
 from .reference import beam as _beam
 from .reference import bolt as _bolt
+from .reference import infinite as _infinite
 from .reference import joint as _joint
+from .reference import link as _link
 from .reference import loads as _loads
 from .reference import solver as _solver
 from .reference.beam import Component, Section
@@ -47,6 +49,7 @@ from .reference.drucker_prager import FITS, DruckerPrager
 from .reference.elastic import Elastic
 from .reference.hoek_brown import HoekBrown
 from .reference.joint import JointLaw
+from .reference.link import LinkLaw
 from .reference.mohr_coulomb import MohrCoulomb
 from .reference.solver import Automatic, LineSearch, Regularized, factor_problems
 from .reference.quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
@@ -198,12 +201,51 @@ class Joint:
     tip); the element on each face (minus, plus), which have those nodes;
     its law, an index into ``EngineModel.joint_laws``; and the first stage
     in which its strength acts (before it, elastic: "slips from", D7). The
-    plus face is on the left of its first corner to its second."""
+    plus face is on the left of its first corner to its second.
+
+    Spec 016 (D4, D7, D9): ``liner`` says which face ("minus" or "plus") is
+    that of a LINER, if one is: its nodes are those of beams, and its
+    element is the triangle on that side, or None when the liner has nodes
+    of its own (between two joints). The joint is then in a stage when it
+    is installed and the element of its OTHER face is active, and it enters
+    (``analysis.joint_initial_states``) with the traction of the other
+    element when the liner's has none (the liner between two joints, which
+    balance on it); with the mean of the two when the liner's is active (the
+    liner on the ground); and with none when the liner's is not active (the
+    liner facing an excavation: the contact starts unloaded). ``scale``
+    multiplies its forces and its stiffness (the shaft of a pile, perimeter
+    / (2 S)); 1, those of spec 015."""
     minus: tuple[int, ...]
     plus: tuple[int, ...]
-    elements: tuple[int, int]
+    elements: tuple[int | None, int | None]
     law: int
     slip_from: int = 0
+    scale: float = 1.0
+    liner: str = ""
+
+
+@dataclass(frozen=True)
+class Infinite:
+    """An infinite element (spec 016, D1, D2): the nodes of a side of the
+    outer boundary (its corners, then, with six-node triangles, the middle
+    one), the domain on the LEFT of the first to the second; and the
+    triangle the side is of, whose material gives its E and nu in every
+    stage. The pole is the model's (``EngineModel.infinite_pole``)."""
+    nodes: tuple[int, ...]
+    element: int
+
+
+@dataclass(frozen=True)
+class Link:
+    """An axial link (spec 016, D6): between nodes ``a`` and ``b`` along the
+    unit ``direction`` (from a to b), of ``length`` (that of a to b; 1 when
+    they are at one place, its strain then an opening); its law, an index
+    into ``EngineModel.link_laws``."""
+    a: int
+    b: int
+    direction: tuple[float, float]
+    length: float
+    law: int
 
 
 @dataclass(frozen=True)
@@ -281,6 +323,9 @@ class Stage:
     #: installed (None: all of them); one installed is in the stage when the
     #: elements of its two faces are active
     joints_active: tuple[bool, ...] | None = None
+    #: the links of the stage (spec 016, D6, D9): whether each is installed
+    #: (None: all of them)
+    links_active: tuple[bool, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -306,6 +351,13 @@ class EngineModel:
     #: the joints (spec 015): their laws and the joint elements
     joint_laws: tuple[JointLaw, ...] = ()
     joints: tuple[Joint, ...] = ()
+    #: the outer boundary (spec 016, D1, D2): its infinite elements and
+    #: their pole
+    infinites: tuple[Infinite, ...] = ()
+    infinite_pole: tuple[float, float] | None = None
+    #: the axial links (spec 016, D6): their laws and the links
+    link_laws: tuple[LinkLaw, ...] = ()
+    links: tuple[Link, ...] = ()
 
     @property
     def nodes_per_element(self) -> int:
@@ -343,6 +395,8 @@ RULES = (
     "rotation_restraint", "beam_load",
     "bolt_section", "bolt", "bolt_axisymmetric", "bolts_active", "bolt_host", "bolt_load",
     "joint_law", "joint", "joint_axisymmetric", "joints_active", "joint_water",
+    "joint_face", "infinite", "infinite_axisymmetric", "infinite_inactive",
+    "link_law", "link", "links_active", "link_node",
 )
 
 
@@ -371,6 +425,55 @@ def _finite(*values: float) -> bool:
 
 def _signed_area(a, b, c) -> float:
     return 0.5 * ((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]))
+
+
+def _support_stage_problems(m: EngineModel, s: Stage, alive: set[int], add) -> None:
+    """Spec 016 in a stage: a joint element in it with the face of a liner
+    has that face's nodes in active beams (D9); the triangle of every
+    infinite element is active (D2); the links, one flag each, and an
+    installed one with its two nodes in the stage (D6)."""
+    if m.joints and len(s.active) == len(m.elements):
+        beam_on = beams_active(s, len(m.beams))
+        link_on = links_active(s, len(m.links)) if (s.links_active is None
+                                                    or len(s.links_active) == len(m.links)) else ()
+        live_beam = {n for j, b in enumerate(m.beams) if beam_on[j] for n in b.nodes}
+        live_beam |= {n for k, lk in enumerate(m.links) if link_on and link_on[k]
+                      for n in (lk.a, lk.b)}
+        on = joints_on(m, s) if all(
+            len(jt.elements) == 2 and all(e is None or (isinstance(e, int) and 0 <= e < len(m.elements))
+                                          for e in jt.elements) for jt in m.joints) else ()
+        for j, jt in enumerate(m.joints):
+            if not on or not on[j] or not jt.liner:
+                continue
+            for name, face in (("minus", jt.minus), ("plus", jt.plus)):
+                if name == jt.liner and not set(face) <= live_beam:
+                    add("joint_face", f"joint element {j}",
+                        "its face of a liner has no installed beam or link in this stage: "
+                        "install the liner with the joint (spec 016, D9)")
+    for k, f in enumerate(m.infinites):
+        if isinstance(f.element, int) and 0 <= f.element < len(s.active) and not s.active[f.element]:
+            add("infinite_inactive", f"infinite element {k}",
+                f"its triangle {f.element} is not active: the outer boundary stays (spec 016, D2)")
+    nl = len(m.links)
+    if s.links_active is not None and len(s.links_active) != nl:
+        add("links_active", "links", f"{len(s.links_active)} flags for {nl} links")
+        return
+    on = links_active(s, nl)
+    # a node of a link is in the stage with an element, a beam, or as the
+    # face of a joint in it (the liner of a geosynthetic between two joints)
+    faces: set[int] = set()
+    if m.joints and len(s.active) == len(m.elements):
+        try:
+            for j, o in enumerate(joints_on(m, s)):
+                if o:
+                    faces.update(m.joints[j].minus)
+                    faces.update(m.joints[j].plus)
+        except (IndexError, TypeError):
+            pass
+    for k, lk in enumerate(m.links):
+        if on[k] and isinstance(lk.a, int) and isinstance(lk.b, int) \
+                and not all(n in alive or n in faces for n in (lk.a, lk.b)):
+            add("link_node", f"link {k}", "a node of the link is not in this stage")
 
 
 def _model_problems(m: EngineModel) -> list[Problem]:
@@ -418,6 +521,9 @@ def _model_problems(m: EngineModel) -> list[Problem]:
                 "anticlockwise (Zienkiewicz and Taylor 2000, §4.2.1)")
     for b in m.beams:
         used.update(n for n in b.nodes if isinstance(n, int))
+    for lk in m.links:
+        # a node of links only: the liner of a geosynthetic between two joints (spec 016)
+        used.update(n for n in (lk.a, lk.b) if isinstance(n, int))
     if not m.elements and m.bolts:
         add("bolt", "model", "bolts need elements to be tied to")
     for n in range(n_nodes):
@@ -426,6 +532,8 @@ def _model_problems(m: EngineModel) -> list[Problem]:
     out.extend(_beam_problems(m))
     out.extend(_bolt_problems(m))
     out.extend(_joint_problems(m))
+    out.extend(_infinite_problems(m))
+    out.extend(_link_problems(m))
 
     if len(m.element_material) != len(m.elements):
         add("element_material", "model",
@@ -687,17 +795,117 @@ def _joint_problems(m: EngineModel) -> list[Problem]:
             add("joint", where, "its corners are at the same place: no length")
             continue
         if per_side == 3:
+            # a curved side (spec 016) has its middle node off the middle of
+            # its corners, inside the central half of the chord (Zienkiewicz
+            # and Taylor 2000, §9.2, Fig. 9.6), and not far from it
             mid = m.nodes[jt.minus[2]]
-            if math.dist(mid, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) > 1e-9 * length:
-                add("joint", where, "its middle node is not at the middle of its corners")
-        if not (len(jt.elements) == 2
-                and all(isinstance(e, int) and 0 <= e < n_elements for e in jt.elements)):
-            add("joint", where, "needs the two elements of its faces, existing")
+            t = ((mid[0] - a[0]) * (b[0] - a[0]) + (mid[1] - a[1]) * (b[1] - a[1])) / length ** 2
+            off = abs((mid[0] - a[0]) * (b[1] - a[1]) - (mid[1] - a[1]) * (b[0] - a[0])) / length
+            if not (0.25 < t < 0.75 and off < 0.5 * length):
+                add("joint", where, "its middle node is not between its corners (in the central "
+                                    "half of the side)")
+        if not (isinstance(jt.scale, (int, float)) and not isinstance(jt.scale, bool)
+                and _finite(jt.scale) and jt.scale > 0.0):
+            add("joint", where, "its scale is a number above 0")
+        if jt.liner not in ("", "minus", "plus"):
+            add("joint", where, 'the face of its liner is "minus", "plus" or none')
             continue
-        for face, e in zip((jt.minus, jt.plus), jt.elements):
-            if not set(face) <= set(m.elements[e]):
+        faces = (("minus", jt.minus), ("plus", jt.plus))
+        if not (len(jt.elements) == 2
+                and all((e is None and name == jt.liner)
+                        or (isinstance(e, int) and 0 <= e < n_elements)
+                        for (name, _f), e in zip(faces, jt.elements))):
+            add("joint", where, "needs the element of each face, existing (None only for the "
+                                "face of its liner, spec 016)")
+            continue
+        beam_nodes = ({n for b in m.beams for n in b.nodes} | {n for lk in m.links
+                                                               for n in (lk.a, lk.b)}
+                      if jt.liner else set())
+        for (name, face), e in zip(faces, jt.elements):
+            if name == jt.liner and not set(face) <= beam_nodes:
+                add("joint", where, "the face of its liner has nodes of no beam or link")
+            if e is not None and not set(face) <= set(m.elements[e]):
                 add("joint", where, f"element {e} does not have the nodes of its face")
     return out
+
+
+def _infinite_problems(m: EngineModel) -> list[Problem]:
+    """The infinite elements (spec 016, D1, D2): plane strain; a pole when
+    there are any; per side, as many nodes as its triangles have on a side,
+    existing; its triangle existing and having them; the pole on its inner
+    side (the domain's, the left)."""
+    out: list[Problem] = []
+    add = lambda rule, where, message: out.append(Problem(rule, where, message))
+    if not m.infinites:
+        return out
+    if m.analysis == AXISYMMETRIC:
+        add("infinite_axisymmetric", "model",
+            "infinite elements in axisymmetry are out of spec 016")
+    pole = m.infinite_pole
+    if pole is None or len(pole) != 2 or not _finite(*pole):
+        add("infinite", "model", "infinite elements need their pole, two finite numbers")
+        pole = None
+    per_side = {3: 2, 6: 3}.get(m.nodes_per_element)
+    n_nodes, n_elements = len(m.nodes), len(m.elements)
+    for k, f in enumerate(m.infinites):
+        where = f"infinite element {k}"
+        if per_side is None or len(f.nodes) != per_side:
+            add("infinite", where, f"needs {per_side} nodes, those of a side of its triangles")
+            continue
+        if not all(isinstance(n, int) and 0 <= n < n_nodes for n in f.nodes):
+            add("infinite", where, "a node that does not exist")
+            continue
+        if not (isinstance(f.element, int) and 0 <= f.element < n_elements):
+            add("infinite", where, f"element {f.element!r} does not exist")
+            continue
+        if not set(f.nodes) <= set(m.elements[f.element]):
+            add("infinite", where, f"element {f.element} does not have its nodes")
+            continue
+        if pole is not None:
+            for why in _infinite.side_problems(tuple(m.nodes[n] for n in f.nodes), pole):
+                add("infinite", where, why)
+    return out
+
+
+def _link_problems(m: EngineModel) -> list[Problem]:
+    """The links (spec 016, D6): valid laws; per link, its nodes existing,
+    its direction a unit vector, its length above nought and, when its
+    nodes are apart, the distance between them along its direction."""
+    out: list[Problem] = []
+    add = lambda rule, where, message: out.append(Problem(rule, where, message))
+    for k, law in enumerate(m.link_laws):
+        if not isinstance(law, LinkLaw):
+            add("link_law", f"link law {k}", f"not a link law: {type(law).__name__}")
+            continue
+        for why in _link.law_problems(law):
+            add("link_law", f"link law {k}", why)
+    n_nodes = len(m.nodes)
+    for k, lk in enumerate(m.links):
+        where = f"link {k}"
+        if not (isinstance(lk.law, int) and 0 <= lk.law < len(m.link_laws)):
+            add("link", where, f"law {lk.law!r} does not exist")
+        if not all(isinstance(n, int) and 0 <= n < n_nodes for n in (lk.a, lk.b)):
+            add("link", where, "a node that does not exist")
+            continue
+        e = lk.direction
+        if not (len(e) == 2 and _finite(*e) and abs(math.hypot(*e) - 1.0) < 1e-9):
+            add("link", where, "its direction is not a unit vector")
+            continue
+        if not (_finite(lk.length) and lk.length > 0.0):
+            add("link", where, "its length is a number above 0")
+            continue
+        (xa, ya), (xb, yb) = m.nodes[lk.a], m.nodes[lk.b]
+        d = math.hypot(xb - xa, yb - ya)
+        if d > 1e-12 * max(1.0, abs(xa), abs(ya)):
+            if abs(d - lk.length) > 1e-9 * d or abs((xb - xa) * e[1] - (yb - ya) * e[0]) > 1e-9 * d \
+                    or (xb - xa) * e[0] + (yb - ya) * e[1] <= 0.0:
+                add("link", where, "its direction and its length are not those of a to b")
+    return out
+
+
+def links_active(s: Stage, n: int) -> tuple[bool, ...]:
+    """Whether each of the ``n`` links is installed in stage ``s``."""
+    return (True,) * n if s.links_active is None else tuple(bool(a) for a in s.links_active)
 
 
 def joints_active(s: Stage, n: int) -> tuple[bool, ...]:
@@ -709,7 +917,8 @@ def joints_on(m: EngineModel, s: Stage) -> tuple[bool, ...]:
     """Whether each joint element is in stage ``s``: installed, with the
     elements of its two faces active (spec 015, D7)."""
     inst = joints_active(s, len(m.joints))
-    return tuple(inst[j] and s.active[jt.elements[0]] and s.active[jt.elements[1]]
+    return tuple(inst[j] and all(s.active[e] for name, e in zip(("minus", "plus"), jt.elements)
+                                 if name != jt.liner)
                  for j, jt in enumerate(m.joints))
 
 
@@ -725,8 +934,10 @@ def _joint_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
         return
     inst = joints_active(s, nj)
     live = [inst[j] and len(jt.elements) == 2
-            and all(isinstance(e, int) and 0 <= e < ne for e in jt.elements)
-            and all(s.active[e] for e in jt.elements) for j, jt in enumerate(m.joints)]
+            and all(e is None or (isinstance(e, int) and 0 <= e < ne) for e in jt.elements)
+            and all(s.active[e] for name, e in zip(("minus", "plus"), jt.elements)
+                    if name != jt.liner and e is not None)
+            for j, jt in enumerate(m.joints)]
     if any(live):
         add("joint_water", "joints",
             "a joint in a stage with water: the pressure of the water inside the joint is of "
@@ -879,6 +1090,7 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
     for e, element in enumerate(m.elements):
         if s.active[e]:
             alive.update(element)
+    _support_stage_problems(m, s, alive, add)
 
     def node_ok(n: int, what: str, active: bool = True) -> bool:
         """The node exists and, if ``active``, has an active element: a

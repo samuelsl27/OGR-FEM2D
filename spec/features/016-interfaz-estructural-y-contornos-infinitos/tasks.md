@@ -24,29 +24,41 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte A — v0.0.58: el motor
 
-- [ ] T1. **El elemento infinito en la referencia** (`engine/reference/infinite.py`): la
+- [x] T1. **El elemento infinito en la referencia** (`engine/reference/infinite.py`): la
   transformación, las funciones, el jacobiano, la rigidez por Gauss, el grupo con su estado (sus
   fuerzas) y su actualización.
 
   *Hecho cuando:* la rigidez coincide con una cuadratura adaptativa independiente (T3 y T6, polo
   descentrado); simétrica y semidefinida; el lado que no ve el polo, error.
-- [ ] T2. **El enlace axial** (`engine/reference/link.py`): elástico, holgura, tope y residual; el
+- [x] T2. **El enlace axial** (`engine/reference/link.py`): elástico, holgura, tope y residual; el
   grupo con su marca.
 
   *Hecho cuando:* en un ensayo uniforme da la ley de dSN Box 6.1 con la holgura; la tangente
   coincide con diferencias finitas.
-- [ ] T3. **La entrada del motor** (D1, D2, D4, D6, D7): `em.Infinite`, `em.Link`,
+- [x] T3. **La entrada del motor** (D1, D2, D4, D6, D7): `em.Infinite`, `em.Link`,
   `em.Joint.elements` con `None` y `em.Joint.scale`; `EngineModel.infinites`, `links`;
   `Stage.links_active`; las reglas; `docs/motor/entrada.md`. Empieza `CHANGELOG_v0.0.58.md`.
-- [ ] T4. **El solver y las fases** (D3, D9): los dos grupos en `_Structures`; la reacción del
+- [x] T4. **El solver y las fases** (D3, D9): los dos grupos en `_Structures`; la reacción del
   contorno infinito; la junta con una cara de revestimiento (actividad, entrada); la escala; el
   aviso; `StageOutcome` con los enlaces; el SSR (D10).
 
   *Hecho cuando:* sin lo nuevo, los mismos bits; un modelo con contorno infinito sin carga no se
   mueve; Lamé con el contorno cerca converge; la interfaz con juntas rígidas = el adherido; la
   junta de la pared sigue al excavar el hueco; el fuste da su suma.
-- [ ] T5. **Regla 7 en el motor y Rust = referencia**; cierre de la parte A:
+- [x] T5. **Regla 7 en el motor y Rust = referencia**; cierre de la parte A:
   `docs/motor/infinitos.md` e `interfaz.md`, el changelog, la versión 0.0.58, la suite entera.
+
+  *Hecho el 2026-12-08* (CHANGELOG_v0.0.58). Lo encontrado: la entrada de una junta con una cara de
+  revestimiento (D9, precisada: con la tracción del otro, con la media o sin ninguna) y la junta
+  curva (la pared de un túnel); `tests/_lined.py` sin los rodillos del abanico (no se toca).
+  Medido: Lamé con el contorno a 2a, −0.44 %, −0.056 % y −0.007 % (fijo, −47 %); la interfaz del
+  túnel del 025, rígida = adherido y con ks = 0 a 0.2 % del deslizamiento total. Mutaciones, 15 de
+  15 atrapadas (una cambiada: Gauss de un punto en ξ es exacto, grado 1; dos en η no):
+  Gauss en η; el signo de d/dη; la fuerza de partida a cero; la resultante sin R₀; la pieza con un
+  infinito tomada por libre; el revestimiento frente al hueco con la tracción del terreno; la parte
+  de un solo elemento a 0.5; la tangente curva de la cuerda; el peso curvo sin |x′|; la escala fuera
+  de los pesos; la holgura plástica; el lado del tope cambiado; la marca sin la residual; el signo
+  de la fuerza en b; los enlaces fuera de `same_data`.
 
 ## Parte B — v0.0.59: la malla
 
@@ -54,6 +66,7 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 - [ ] T7. **Las copias del revestimiento** (`mesh/interfaces.py`): una, dos o ninguna junta; los
   extremos; la punta; T3 y T6; la entrada del mallador y `StoredMesh`.
 - [ ] T8. **Cierre de la parte B**: el changelog, la versión 0.0.59, la suite entera.
+
 
 ## Parte C — v0.0.60: el modelo, el archivo, la traducción, las operaciones y los resultados
 

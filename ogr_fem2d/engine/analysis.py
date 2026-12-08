@@ -128,6 +128,26 @@ the next:
   pieces. Each stage gives the state of every pair (``joint_states``) and
   its values (``joint_values``). Without joints every number is the one of
   before, bit for bit;
+* the structural interfaces and the piles (spec 016, D4, D7, D9;
+  docs/motor/interfaz.md): a joint element may have the face of a LINER
+  (its element None): it is in a stage when it is installed and its one
+  element is active, and enters with the traction of that element; its
+  ``scale`` multiplies its forces and its stiffness. The axial LINKS
+  (D6), installed per stage, join their two nodes in the pieces; one that
+  enters does so at nought, its state carried from stage to stage. Without
+  them every number is the one of before, bit for bit;
+* the infinite elements of the outer boundary (spec 016, D1-D3;
+  docs/motor/infinitos.md): in every stage, elastic with the E and nu of
+  their triangle in it. They hold what the fixed boundary held: at the
+  start of the first stage, the out-of-balance of the initial state at
+  their nodes, R0 = f_ext - f_int with every element and no loads of the
+  stage, is their starting force, and their stiffness acts on the
+  displacements from there (``initial_infinite_states``). A piece with an
+  infinite element is held by it. When the load of a stage, against the
+  initial state, has a resultant in x or y and no node is held in that
+  direction, the stage says so (``unbounded``: Zienkiewicz and Taylor
+  2000, p. 233, the displacement of such a load in plane strain depends on
+  the size of the model);
 * progress and cancelling (spec 007, D10): ``progress(stage, iteration)``
   hears every iteration of every stage (the stage's index and the solver's
   ``Iteration``), and ``should_stop()`` is asked before every correction; a
@@ -146,10 +166,12 @@ import numpy as np
 
 from . import interface
 from .model import (AXISYMMETRIC, EngineModel, beams_active, bolt_hosts, bolts_active, held_of,
-                    joints_active, joints_on, material_of, validate)
+                    joints_active, joints_on, links_active, material_of, validate)
 from .reference import beam as bm
 from .reference import bolt as bt
+from .reference import infinite as inf
 from .reference import joint as jt
+from .reference import link as lk
 from .reference import loads, solver
 from .reference.laws import state_width
 from .reference.quadrature import rule_for
@@ -283,6 +305,17 @@ class StageOutcome:
     joints_active: tuple[bool, ...] = ()
     joint_states: tuple = ()
     joint_values: tuple = ()
+    #: the infinite elements (spec 016, D3): the forces of each on its dofs
+    #: at the end (its state); the links (D6): which are installed, the
+    #: state of each (None: not installed) and its values (None: not
+    #: installed): (N, eps, eps_p, mode, marked), tension positive; and the
+    #: directions, "x" and/or "y", in which the load of the stage has a
+    #: resultant that no restraint takes, with an infinite boundary (D3)
+    infinite_states: tuple = ()
+    links_active: tuple[bool, ...] = ()
+    link_states: tuple = ()
+    link_values: tuple = ()
+    unbounded: tuple[str, ...] = ()
 
 
 def axis_nodes(m: EngineModel) -> tuple[int, ...]:
@@ -594,7 +627,7 @@ def same_data(a, b) -> bool:
             and a.held == b.held and a.beams_active == b.beams_active
             and a.rotation_restraints == b.rotation_restraints and a.beam_loads == b.beam_loads
             and a.bolts_active == b.bolts_active and a.bolt_loads == b.bolt_loads
-            and a.joints_active == b.joints_active)
+            and a.joints_active == b.joints_active and a.links_active == b.links_active)
 
 
 def run(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
@@ -658,6 +691,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
     n_bolts, n_bdofs = len(m.bolts), m.n_bolt_dofs
     bolt_base = base + n_rot
     n_joints = len(m.joints)
+    n_links = len(m.links)
+    # the infinite boundary (spec 016, D3): what the fixed boundary held in
+    # the initial state, their starting force and the base of the warning
+    balance = initial_balance(m, per_element) if m.infinites else None
     if before is None:
         stresses: list[Stress | None] = (list(m.initial_stresses)
                                          if m.initial_stresses is not None
@@ -675,6 +712,9 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         was_bolt = (False,) * n_bolts
         bolt_displacement = np.zeros(n_bdofs)
         joint_states: list = [None] * n_joints
+        link_states: list = [None] * n_links
+        was_link = (False,) * n_links
+        infinite_states = (initial_infinite_states(m, balance) if m.infinites else None)
     else:
         if len(before.stresses) != m.n_points or len(before.displacement) != 2 * len(m.nodes):
             raise ValueError("the state to start from is not of this model")
@@ -695,6 +735,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         bolt_displacement = (np.array(before.bolt_displacements, dtype=np.float64)
                              if before.bolt_displacements else np.zeros(n_bdofs))
         joint_states = list(before.joint_states) if before.joint_states else [None] * n_joints
+        link_states = list(before.link_states) if before.link_states else [None] * n_links
+        was_link = tuple(before.links_active) if before.links_active else (False,) * n_links
+        infinite_states = (None if not m.infinites else list(before.infinite_states)
+                           if before.infinite_states else initial_infinite_states(m, balance))
     for i, stage in enumerate(m.stages):
         if i < first:
             continue
@@ -713,6 +757,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         beam_on = beams_active(stage, n_beams)
         alive_before = {n for e in range(len(m.elements)) if was_active[e] for n in m.elements[e]}
         alive_before |= {n for j in range(n_beams) if was_beam[j] for n in m.beams[j].nodes}
+        alive_before |= {n for k in range(n_links) if was_link[k]
+                         for n in (m.links[k].a, m.links[k].b)}
         turning_before = {r for j in range(n_beams) if was_beam[j] for r in m.beams[j].rotations}
         projected = None
         for e in entered:
@@ -738,8 +784,12 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         # are one node, its root (D7)
         root = _aliases(m, stage) if n_joints else {}
         joint_on = joints_on(m, stage) if n_joints else ()
+        # the links (spec 016, D6)
+        link_on = links_active(stage, n_links) if n_links else ()
+        on_links = [k for k in range(n_links) if link_on[k]]
         used = sorted({root.get(n, n) for e in active for n in m.elements[e]}
-                      | {root.get(n, n) for j in on_beams for n in m.beams[j].nodes})
+                      | {root.get(n, n) for j in on_beams for n in m.beams[j].nodes}
+                      | {root.get(n, n) for k in on_links for n in (m.links[k].a, m.links[k].b)})
         local = {n: k for k, n in enumerate(used)}
         for n, r in root.items():
             if r in local:
@@ -786,6 +836,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         links = bolt_links(m, stage) if n_bolts else []
         if n_joints:
             links = list(links) + _joint_links(m, joint_on, root)
+        if on_links:
+            links = list(links) + [[m.links[k].a, m.links[k].b] for k in on_links]
+        # a piece with an infinite element is held by it (spec 016, D1)
+        held_far = {root.get(n, n) for f in m.infinites for n in f.nodes}
         whole = _pieces(m, stage.active, beam_on, links)
         for piece, piece_beams in whole:
             nodes = sorted({root.get(n, n) for e in piece for n in m.elements[e]}
@@ -796,7 +850,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             own = set(index) & constrained
             free = free_motions([m.nodes[n] for n in nodes], m.analysis,
                                 {index[d] for d in own}, len(spins))
-            if free:
+            if free and not (held_far & set(nodes)):
                 raise InsufficientRestraintError(i, free, tuple(piece), len(whole) == 1,
                                                  tuple(piece_beams))
 
@@ -812,6 +866,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             load[2 * r] += load[2 * n]
             load[2 * r + 1] += load[2 * n + 1]
             load[2 * n] = load[2 * n + 1] = 0.0
+        unbounded = (_unbounded(load[:base], balance, held | set(imposed_total))
+                     if balance is not None else ())
         load = load[dofs]
         system_beams = tuple(
             bm.SystemBeam(tuple(local_dof[d] for d in beam_dofs(m, m.beams[j])),
@@ -821,12 +877,22 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             m, j, hosts[j], local_dof, bolt_base, frozen[j]))
         on_joints = [j for j in range(n_joints) if joint_on[j]]
         system_joints = tuple(_system_joint(m, j, i, local_dof) for j in on_joints)
+        system_infinites = tuple(
+            inf.SystemInfinite(tuple((local_dof[2 * n], local_dof[2 * n + 1]) for n in f.nodes),
+                               tuple(m.nodes[n] for n in f.nodes), tuple(m.infinite_pole),
+                               laws[f.element].young, laws[f.element].poisson)
+            for f in m.infinites)
+        system_links = tuple(
+            lk.SystemLink((local_dof[2 * m.links[k].a], local_dof[2 * m.links[k].a + 1]),
+                          (local_dof[2 * m.links[k].b], local_dof[2 * m.links[k].b + 1]),
+                          tuple(m.links[k].direction), m.links[k].length,
+                          m.link_laws[m.links[k].law]) for k in on_links)
         engine_model = solver.Model([m.nodes[n] for n in used],
                                     [tuple(local[n] for n in m.elements[e]) for e in active],
                                     [laws[e] for e in active],
                                     frozenset(local_dof[d] for d in held), m.analysis,
                                     system_beams, len(turning) + len(sliding), system_bolts,
-                                    system_joints)
+                                    system_joints, system_infinites, system_links)
         start = [stresses[g] for g in points]
         beam_start = ([beam_states[j] if beam_states[j] is not None
                        else [(0.0,) * bm.state_size(m.sections[m.beams[j].section])]
@@ -837,8 +903,11 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             bolt_initial_states(m, j) if (j in entering_bolts or bolt_states[j] is None)
             else bolt_states[j])] if on_bolts else None)
         joint_start = ([joint_states[j] if joint_states[j] is not None
-                        else joint_initial_states(m, j, stresses, per_element)
+                        else joint_initial_states(m, j, stresses, per_element, stage.active)
                         for j in on_joints] if on_joints else None)
+        link_start = ([link_states[k] if (was_link[k] and link_states[k] is not None)
+                       else (0.0,) * lk.STATE for k in on_links] if on_links else None)
+        infinite_start = list(infinite_states) if m.infinites else None
         increments = {local_dof[d]: value - displacement[d] for d, value in imposed_total.items()}
         removed = tuple(n for n in range(len(m.nodes)) if n not in local)
         pressures = (None if stage.pore_pressures is None else
@@ -847,10 +916,11 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         heard = None if progress is None else (lambda it, i=i: progress(i, it))
         construction = dict(entered_nodes=entered_nodes, entered_elements=entered,
                             held=None if stage.held is None else tuple(stage.held),
-                            excavation_forces=dict(forces))
+                            excavation_forces=dict(forces), unbounded=unbounded)
         was_active = tuple(stage.active)
         was_beam = beam_on
         was_bolt = bolt_on
+        was_link = link_on
 
         def beam_outcome(final_states, results) -> dict:
             """The beams of the outcome: their states, their forces, the
@@ -893,10 +963,23 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             return dict(joints_active=joints_active(stage, n_joints),
                         joint_states=tuple(out_states), joint_values=tuple(out_values))
 
+        def link_outcome(final_states, results=None) -> dict:
+            """The links of the outcome (spec 016, D6): their states and
+            values, with the mode of the last step converged."""
+            out_states: list = [None] * n_links
+            out_values: list = [None] * n_links
+            results = results or [None] * len(on_links)
+            for k, st, r in zip(on_links, final_states, results):
+                out_states[k] = tuple(float(x) for x in st)
+                mode = int(st[4]) if r is None else int(r.mode)
+                out_values[k] = (st[0], st[1], st[2], mode, st[3] != 0.0)
+            return dict(links_active=link_on, link_states=tuple(out_states),
+                        link_values=tuple(out_values))
+
         def unsolved() -> StageOutcome:
             """The stage changes nothing: the state stays; its reactions
             are recomputed."""
-            nonlocal stresses, states, beam_states, bolt_states, joint_states
+            nonlocal stresses, states, beam_states, bolt_states, joint_states, link_states
             f_int = np.array(solver.internal_forces(
                 solver.integration_points(engine_model) if engine_model.elements else [],
                 start, len(dofs)))
@@ -928,6 +1011,19 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             elif n_joints:
                 extra.update(joint_outcome([]))
                 joint_states = [None] * n_joints
+            if system_infinites:
+                group = inf.Infinites(system_infinites, len(dofs))
+                f_int = f_int + np.array(group.internal_forces(infinite_start))
+                extra.update(infinite_states=tuple(tuple(x) for x in infinite_start))
+            if on_links:
+                group = lk.Links(system_links, len(dofs))
+                closing = group.update(link_start, [0.0] * len(dofs))
+                f_int = f_int + np.array(closing.forces)
+                extra.update(link_outcome(closing.states))
+                link_states = list(extra["link_states"])
+            elif n_links:
+                extra.update(link_outcome([]))
+                link_states = [None] * n_links
             _copy_to_aliases(displacement, root)
             reactions = {d: f_int[d] - load[d] for d in sorted(constrained)}
             stresses = [stresses[g] if stage.active[g // per_element] else None
@@ -966,7 +1062,9 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                         regularized=stage.regularized,
                                         initial_beam_states=beam_start,
                                         initial_bolt_states=bolt_start,
-                                        initial_joint_states=joint_start)
+                                        initial_joint_states=joint_start,
+                                        initial_infinite_states=infinite_start,
+                                        initial_link_states=link_start)
         except solver.NoLoadError:
             yield unsolved()
             continue
@@ -994,6 +1092,12 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         if n_joints:
             extra.update(joint_outcome(result.joint_states, result.joint_results))
             joint_states = list(extra["joint_states"])
+        if m.infinites:
+            infinite_states = [tuple(float(x) for x in st) for st in result.infinite_states]
+            extra.update(infinite_states=tuple(infinite_states))
+        if n_links:
+            extra.update(link_outcome(result.link_states, result.link_results))
+            link_states = list(extra["link_states"])
         outcome = StageOutcome(
             [float(u) for u in displacement], list(stresses),
             _reactions(result.reactions, used, n_translations), plastic,
@@ -1046,16 +1150,91 @@ def _joint_links(m: EngineModel, on, root: dict[int, int]) -> list[list[int]]:
 
 def _system_joint(m: EngineModel, j: int, i: int, local_dof) -> jt.SystemJoint:
     """Joint element ``j`` in the system of stage ``i``: the dofs of its two
-    faces, its corners, its law, and whether its strength acts (D7)."""
+    faces, its corners, its law, whether its strength acts (D7) and its
+    scale (spec 016, D7)."""
     joint = m.joints[j]
     return jt.SystemJoint(
         tuple((local_dof[2 * n], local_dof[2 * n + 1]) for n in joint.minus),
         tuple((local_dof[2 * n], local_dof[2 * n + 1]) for n in joint.plus),
         tuple(m.nodes[joint.minus[0]]), tuple(m.nodes[joint.minus[1]]),
-        m.joint_laws[joint.law], i < joint.slip_from)
+        m.joint_laws[joint.law], i < joint.slip_from, joint.scale, joint_middle(m, joint))
 
 
-def joint_initial_states(m: EngineModel, j: int, stresses, per_element: int
+def joint_middle(m: EngineModel, joint) -> tuple[float, float] | None:
+    """The middle node of a CURVED joint side (spec 016), None for a
+    straight one: its middle node at the middle of its corners, to 1e-9 of
+    its length (the rule of spec 015)."""
+    if len(joint.minus) != 3:
+        return None
+    (x0, y0), (x1, y1) = m.nodes[joint.minus[0]], m.nodes[joint.minus[1]]
+    mid = m.nodes[joint.minus[2]]
+    if math.dist(mid, ((x0 + x1) / 2, (y0 + y1) / 2)) <= 1e-9 * math.hypot(x1 - x0, y1 - y0):
+        return None
+    return tuple(mid)
+
+
+def initial_balance(m: EngineModel, per_element: int) -> np.ndarray:
+    """R0 = f_ext - f_int of the initial state (spec 016, D3), one value per
+    translation dof: every element, with its initial stresses and the
+    materials of the first stage, its self weight (and its water) and no
+    load of the stage. On the nodes of the outer boundary it is what a
+    fixed boundary would give back as reaction; inside, nought to rounding
+    (the initial state is in equilibrium)."""
+    from dataclasses import replace
+    first = replace(m.stages[0], active=(True,) * len(m.elements), nodal_loads=(),
+                    point_loads=(), edge_loads=(), beam_loads=(), bolt_loads=())
+    alone = replace(m, stages=(first,))
+    base = 2 * len(m.nodes)
+    f_ext = stage_load(alone, 0)[:base]
+    if not m.elements:
+        return f_ext
+    model = solver.Model(list(m.nodes), list(m.elements),
+                         [m.materials[k].law for k in material_of(alone, 0)], frozenset(),
+                         m.analysis)
+    points = solver.integration_points(model)
+    stresses = (list(m.initial_stresses) if m.initial_stresses is not None
+                else [(0.0, 0.0, 0.0, 0.0)] * len(points))
+    f_int = np.array(solver.internal_forces(points, stresses, base))
+    return f_ext - f_int
+
+
+def initial_infinite_states(m: EngineModel, balance: np.ndarray) -> list[tuple[float, ...]]:
+    """The force each infinite element starts with (spec 016, D3): R0 on
+    its dofs, every dof given to the first element that has it."""
+    given: set[int] = set()
+    out = []
+    for f in m.infinites:
+        forces = []
+        for n in f.nodes:
+            for c in (0, 1):
+                d = 2 * n + c
+                forces.append(float(balance[d]) if d not in given else 0.0)
+                given.add(d)
+        out.append(tuple(forces))
+    return out
+
+
+#: the share of the size of a load below which its resultant is rounding
+UNBOUNDED_SHARE = 1e-6
+
+
+def _unbounded(load: np.ndarray, balance: np.ndarray, held: set[int]) -> tuple[str, ...]:
+    """The directions in which the load of a stage, against the initial
+    state, has a resultant that no restraint takes (spec 016, D3): its sum
+    in x (or y) less that of R0, above UNBOUNDED_SHARE of their sizes, with
+    no dof of that direction held."""
+    out = []
+    for c, name in ((0, "x"), (1, "y")):
+        if any(d % 2 == c for d in held if d < len(load)):
+            continue
+        net = float(np.sum(load[c::2]) - np.sum(balance[c::2]))
+        size = float(np.sum(np.abs(load[c::2])) + np.sum(np.abs(balance[c::2])))
+        if abs(net) > UNBOUNDED_SHARE * max(size, 1e-300):
+            out.append(name)
+    return tuple(out)
+
+
+def joint_initial_states(m: EngineModel, j: int, stresses, per_element: int, active=None
                          ) -> list[tuple[float, ...]]:
     """The state a joint element enters a stage with (spec 015, D5): at
     every pair, the mean of sigma . n of its two elements there, (sigma_n,
@@ -1069,10 +1248,24 @@ def joint_initial_states(m: EngineModel, j: int, stresses, per_element: int
     length = math.hypot(x1 - x0, y1 - y0)
     s = ((x1 - x0) / length, (y1 - y0) / length)
     nv = (-s[1], s[0])
+    middle = joint_middle(m, joint)
+    curved = (jt.curved_axes((x0, y0), (x1, y1), middle) if middle is not None else None)
     out = []
+    # the face of a liner (spec 016, D9; model.Joint): with no element, the
+    # traction of the other alone; with its element active, the mean; with
+    # it not active (the liner facing an excavation), none
+    elements = list(joint.elements)
+    if joint.liner:
+        k_liner = 0 if joint.liner == "minus" else 1
+        e_liner = elements[k_liner]
+        if e_liner is not None and active is not None and not active[e_liner]:
+            return [(0.0,) * jt.STATE for _k in joint.minus]
+    share = 0.5 if all(e is not None for e in elements) else 1.0
     for k in range(len(joint.minus)):
         mean = [0.0, 0.0, 0.0]                      # xx, yy, xy
-        for face, e in zip((joint.minus, joint.plus), joint.elements):
+        for face, e in zip((joint.minus, joint.plus), elements):
+            if e is None:
+                continue
             pts = stresses[e * per_element:(e + 1) * per_element]
             if not pts or pts[0] is None:
                 continue
@@ -1087,12 +1280,13 @@ def joint_initial_states(m: EngineModel, j: int, stresses, per_element: int
                     area[where - 3] = area[(where - 2) % 3] = 0.5
                 coef = [1.0 - 2.0 * area[(q + 2) % 3] for q in range(3)]
                 field = [sum(c * p[comp] for c, p in zip(coef, pts)) for comp in range(4)]
-            mean[0] += 0.5 * field[0]
-            mean[1] += 0.5 * field[1]
-            mean[2] += 0.5 * field[3]
-        tx = mean[0] * nv[0] + mean[2] * nv[1]
-        ty = mean[2] * nv[0] + mean[1] * nv[1]
-        out.append((tx * nv[0] + ty * nv[1], tx * s[0] + ty * s[1]) + (0.0,) * (jt.STATE - 2))
+            mean[0] += share * field[0]
+            mean[1] += share * field[1]
+            mean[2] += share * field[3]
+        sk, nk = (s, nv) if curved is None else curved[k][:2]
+        tx = mean[0] * nk[0] + mean[2] * nk[1]
+        ty = mean[2] * nk[0] + mean[1] * nk[1]
+        out.append((tx * nk[0] + ty * nk[1], tx * sk[0] + ty * sk[1]) + (0.0,) * (jt.STATE - 2))
     return out
 
 
