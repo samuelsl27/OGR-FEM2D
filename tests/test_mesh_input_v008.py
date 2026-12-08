@@ -149,6 +149,12 @@ CASES = {
     "uniform_size": (with_settings(TUNNEL, kind="uniform", boundary_nodes=None), "settings"),
     "window": (with_settings(TUNNEL, windows=(g.Window(((0.0, 0.0), (1.0, 1.0)), 0.5),)),
                "window 0"),
+    # the joints (spec 015, T6): too short; across the contact without a
+    # shared point; on the outer boundary
+    "joint": (replace(SLOPE, joints=(g.JointInput((0,)),)), "joint 0"),
+    "joint_crossing": (replace(with_points(SLOPE, (10.0, 5.0), (10.0, 15.0)),
+                               joints=(g.JointInput((7, 8)),)), "joint 0, segment 7-8"),
+    "joint_outside": (replace(SLOPE, joints=(g.JointInput((0, 1)),)), "joint 0, segment 0-1"),
 }
 
 

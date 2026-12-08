@@ -208,8 +208,81 @@ def build(m: g.MeshInput, disc: Discretization) -> PSLG:
             if not any(_inside(p, [ring], pts) for p, _r, _mat in seeds):
                 voids.append(interior_point([ring], pts, _caps(m, disc, (hole,))))
     arcs = {k: s.arc.centre for k, s in enumerate(segs) if s.arc is not None}
+    if m.joints:
+        joint_pieces, joint_seeds = _joints(m, disc, segs, pieces)
+        # a seed of a region on a joint is dropped: the region has the seeds
+        # beside that joint
+        seeds = [s for s in seeds
+                 if not any(g._on_closed_segment(s[0], pts[u], pts[v]) for u, v, _l in joint_pieces)]
+        pieces += joint_pieces
+        seeds += joint_seeds
     vertices = list(pts) + window_corners(m, disc, pieces)
     return PSLG(tuple(vertices), tuple(pieces), tuple(seeds), tuple(voids), arcs)
+
+
+def joint_labels(m: g.MeshInput) -> dict[int, int]:
+    """index in ``geometry.joint_segments`` -> the label of its pieces, for
+    the segments of a joint that are not a side of a ring (spec 015): after
+    the labels of the segments of the rings, in order."""
+    on_rings = {g._key(s.a, s.b) for s in g.segments(m)}
+    base = len(g.segments(m))
+    out = {}
+    for k, (_j, _i, a, b) in enumerate(g.joint_segments(m)):
+        if g._key(a, b) not in on_rings:
+            out[k] = base + len(out)
+    return out
+
+
+def _distance(p: Point, a: Point, b: Point) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    length2 = dx * dx + dy * dy
+    t = 0.0 if length2 == 0.0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy)
+                                                / length2))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def _joints(m: g.MeshInput, disc: Discretization, segs, ring_pieces):
+    """The pieces of the segments of the joints that are not sides of a ring,
+    with their labels, and a seed on each side of the middle of each such
+    segment, with the region the segment lies in (spec 015, D3): a joint
+    across a region parts it, and each part needs a seed. Each seed is
+    closer to its segment than to any other piece (a quarter of the
+    distance, or of half its length), inside its region and in no cap."""
+    pts = disc.points
+    labels = joint_labels(m)
+    joint_segs = g.joint_segments(m)
+    pieces = []
+    for k, label in labels.items():
+        nodes = disc.joints[k]
+        pieces += [(u, v, label) for u, v in zip(nodes, nodes[1:])]
+    every = list(ring_pieces) + pieces
+    rings_of = [[_ring_chain(m, disc, region.outline)] + [_ring_chain(m, disc, h)
+                                                          for h in region.holes]
+                for region in m.regions]
+    caps = _caps(m, disc, [ring for region in m.regions for ring in (region.outline, *region.holes)])
+    seeds = []
+    for k, label in labels.items():
+        _j, _i, a, b = joint_segs[k]
+        pa, pb = m.points[a], m.points[b]
+        mid = (0.5 * (pa[0] + pb[0]), 0.5 * (pa[1] + pb[1]))
+        length = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
+        r = next((r for r, rings in enumerate(rings_of) if _inside(mid, rings, pts)), None)
+        if r is None:
+            raise SeedError(f"joint segment {a}-{b}: its middle is in no region")
+        near = min([0.5 * length] + [_distance(mid, pts[u], pts[v]) for u, v, lab in every
+                                     if lab != label])
+        n = (-(pb[1] - pa[1]) / length, (pb[0] - pa[0]) / length)
+        for side in (1.0, -1.0):
+            d = 0.25 * near
+            for _ in range(40):
+                p = (mid[0] + side * d * n[0], mid[1] + side * d * n[1])
+                if _inside(p, rings_of[r], pts) and not any(in_cap(p, cap) for cap in caps):
+                    seeds.append((p, r, m.regions[r].material))
+                    break
+                d *= 0.5
+            else:
+                raise SeedError(f"joint segment {a}-{b}: no seed beside it")
+    return pieces, seeds
 
 
 def window_corners(m: g.MeshInput, disc: Discretization, pieces) -> list[Point]:

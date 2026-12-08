@@ -74,6 +74,10 @@ class Discretization:
     points: tuple[g.Point, ...]
     segments: tuple[DiscreteSegment, ...]
     size: float | None
+    #: the nodes of every segment of every joint (spec 015), from its a to
+    #: its b, in the order of ``geometry.joint_segments``; a segment that is
+    #: a side of a ring has that side's nodes
+    joints: tuple[tuple[int, ...], ...] = ()
 
 
 def segment_length(m: g.MeshInput, s: g.Segment) -> float:
@@ -190,4 +194,20 @@ def discretize(m: g.MeshInput, more: Mapping[int, int] | None = None) -> Discret
         points.extend(inner)
         out.append(DiscreteSegment(s, (s.a, *ids, s.b)))
     size = uniform_size(m) if m.settings.kind == g.UNIFORM else None
-    return Discretization(tuple(points), tuple(out), size)
+    # the joints (spec 015): a segment inside a region takes, in a graded
+    # mesh, its two ends (the refinement splits it where it must), and in a
+    # uniform one ceil(L / h) divisions; one on a side keeps the side's nodes
+    by_key = {g._key(ds.segment.a, ds.segment.b): ds for ds in out}
+    joints = []
+    for _j, _k, a, b in g.joint_segments(m):
+        ds = by_key.get(g._key(a, b))
+        if ds is not None:
+            joints.append(ds.nodes if ds.segment.a == a else tuple(reversed(ds.nodes)))
+            continue
+        pa, pb = m.points[a], m.points[b]
+        n = 1 if size is None else max(1, math.ceil(_trig.length(pa, pb) / size))
+        inner = _line_points(pa, pb, n)
+        ids = list(range(len(points), len(points) + len(inner)))
+        points.extend(inner)
+        joints.append((a, *ids, b))
+    return Discretization(tuple(points), tuple(out), size, tuple(joints))

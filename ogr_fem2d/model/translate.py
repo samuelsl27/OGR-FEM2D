@@ -131,7 +131,7 @@ def to_mesh_input(m: md.Model) -> g.MeshInput:
 
 def source_of(m: md.Model) -> str:
     """The fingerprint of the mesher input of ``m`` (D3)."""
-    return fingerprint.digest(to_mesh_input(m))
+    return fingerprint.mesh_source(to_mesh_input(m))
 
 
 def _json_normal(value):
@@ -150,7 +150,7 @@ def mesh(m: md.Model) -> md.Model:
     stored = md.StoredMesh(tuple(out.nodes), tuple(tuple(e) for e in out.elements),
                            tuple(out.element_region), tuple(out.boundaries),
                            _json_normal(dict(out.notes)), tuple(out.warnings),
-                           fingerprint.digest(mi))
+                           fingerprint.mesh_source(mi))
     return replace(m, mesh=stored)
 
 

@@ -28,6 +28,7 @@ unidades coherentes que elija quien llama, las mismas del motor (`docs/motor/ent
 | `regions` | `Region(outline, holes, material)`: el contorno y los huecos como tuplas de índices de puntos, y el índice del material, que pasa a todos sus elementos |
 | `segments` | `SegmentSpec(a, b, arc, divisions, excavation)`, solo para los segmentos que tienen algún atributo: `Arc(centre)`, un número de divisiones forzado (D10) y si limita una excavación |
 | `settings` | `MeshSettings`, abajo |
+| `joints` | las juntas (spec 015, D3): `JointInput(points, open_start, open_end)`, una cadena de puntos de la entrada con un segmento recto entre cada dos y si su primer y su último extremo están abiertos (por defecto, cerrados). Un segmento de una junta es un lado compartido por dos regiones o está dentro de una, y solo toca a los demás en sus puntos (el modelo los corta antes) |
 
 ## Los ajustes: `MeshSettings`
 
@@ -114,6 +115,8 @@ intermedios.
 | `boundaries` | `Boundary(name, nodes, sides, mids)`: para cada contorno («segment a-b», o el nombre que le dé el mallador), sus nudos de esquina en orden y, por tramo, los (elemento, lado) que lo tienen (uno en el contorno exterior, dos en un contacto) y su nudo intermedio con T6. El lado k va de la esquina k a la k + 1, como `EdgeLoad.side` |
 | `notes` | cada valor que decidió la malla (regla 12): abajo |
 | `warnings` | los avisos de las comprobaciones: piezas sin lados comunes, nudos que unen abanicos (RF-14) |
+| `joints` | los elementos junta (`mesh.joints.JointElement`: la junta y su lado, sus dos triángulos, ⁻ y ⁺, y los nudos de sus dos caras en el orden de la junta), spec 015 |
+| `copies` | cada nudo partido por una junta, con sus copias nuevas: una condición sobre un nudo actúa sobre todas |
 
 Las notas de `mesher.mesh`:
 
@@ -138,6 +141,25 @@ Las notas de `mesher.mesh`:
 lado de la malla (RF-3). `to_engine(malla, materiales, fases, tensiones_iniciales)` da el
 `EngineModel`, validado por las reglas del motor; los materiales, las fases y las tensiones los pone
 quien llama (spec 004).
+
+## Las juntas (spec 015, D3)
+
+- **En el paso 1**, un segmento de junta dentro de una región toma sus dos extremos en una malla
+  graduada (el refinado lo parte donde haga falta) y ⌈L/h⌉ divisiones en una uniforme; uno sobre un
+  lado conserva los nudos del lado.
+- **En el grafo**, sus tramos entran como segmentos forzados con etiqueta propia, después de los de
+  los anillos; **a cada lado del punto medio** de cada segmento de junta dentro de una región va una
+  semilla de esa región (a un cuarto de la distancia al tramo más cercano o de media longitud, dentro
+  de la región y fuera de todo casquete): una junta de lado a lado parte la región, y cada parte
+  necesita la suya. La semilla de una región que cae sobre una junta se quita.
+- **Después de mallar** (y de los nudos intermedios del T6 y las comprobaciones), los nudos de cada
+  junta se **parten por sectores** (`mesh/joints.py`): los triángulos que rodean el nudo, unidos a
+  través de los lados que no son de junta; cada sector, su copia (el primero conserva el nudo). Una
+  punta dentro de un material queda cerrada; un extremo que llega a un contorno libre o a otra junta
+  se abre; un cruce en X da cuatro copias. Un **extremo cerrado** une los dos sectores de sus dos
+  caras; uno **abierto** donde nada se abre es un error (no haría nada, regla 7). El nudo intermedio
+  de un lado de junta (T6), siempre dos.
+- **La cara ⁺** es la de la izquierda de la junta, de su primer punto al último.
 
 ## La misma malla en todas las plataformas
 
@@ -188,6 +210,9 @@ no se corten.
 | `max_size` | una cota que no es una longitud > 0, o una cota máxima en una malla uniforme | regla 7 |
 | `uniform_size` | uniforme sin `size` ni `elements`, con los dos, o con un valor no válido; graduada con alguno de ellos | regla 7 |
 | `window` | una ventana de menos de tres puntos, sin área, que se corta a sí misma o con un tamaño no válido | — |
+| `joint` | una junta de menos de dos puntos, con puntos que no existen o repetidos | spec 015, D3 |
+| `joint_crossing` | un segmento de junta que toca otro segmento o el de otra junta lejos de un punto que compartan, o que está en dos juntas | se cortan antes, en el modelo |
+| `joint_outside` | un segmento de junta sobre el contorno exterior o fuera de toda región | una junta necesita material en sus dos caras |
 
 ## Cómo se decide si un punto está dentro
 

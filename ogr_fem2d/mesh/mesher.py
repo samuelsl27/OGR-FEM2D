@@ -83,6 +83,7 @@ from ogr_core.fem import refine
 
 from ..engine import model as em
 from . import checks, discretize, pslg, quadratic, quality, sizing
+from . import joints as jn
 from . import geometry as g
 from .quadratic import edge_key
 
@@ -110,6 +111,11 @@ class Mesh:
     boundaries: tuple[Boundary, ...]
     notes: Mapping[str, object] = field(default_factory=dict)
     warnings: tuple[str, ...] = ()
+    #: the joints (spec 015, D3): the joint elements (``joints.JointElement``,
+    #: with the index of the joint of the input and of its side) and every
+    #: node split with its copies (a condition on a node acts on its copies)
+    joints: tuple = ()
+    copies: Mapping[int, tuple[int, ...]] = field(default_factory=dict)
 
     def boundary(self, name: str) -> Boundary:
         for b in self.boundaries:
@@ -250,7 +256,8 @@ def _triangulate(m: g.MeshInput, segs, graph):
             raise
         args = err.note.args
         pieces = [args[key] for key in ("k", "j") if key in args]
-        arcs = {graph.segments[i][2] for i in pieces if segs[graph.segments[i][2]].arc is not None}
+        arcs = {graph.segments[i][2] for i in pieces if graph.segments[i][2] < len(segs)
+                and segs[graph.segments[i][2]].arc is not None}
         if not arcs:
             raise
 
@@ -272,7 +279,7 @@ def _mesh_once(m: g.MeshInput, segs, disc, retries) -> Mesh:
     for (_u, _v, label), chain in zip(graph.segments, qt.segment_vertices):
         whole = chain_of.setdefault(label, [])
         whole.extend(chain if not whole else chain[1:])
-        if segs[label].arc is not None:
+        if label < len(segs) and segs[label].arc is not None:
             for a, b in zip(chain, chain[1:]):
                 arc_sides[edge_key(a, b)] = label
     nodes, elements = corners, triangles
@@ -298,11 +305,30 @@ def _mesh_once(m: g.MeshInput, segs, disc, retries) -> Mesh:
     report = checks.check(nodes, elements, m.analysis, found=found)
     boundaries = boundary_map(elements, [(f"segment {segs[k].a}-{segs[k].b}", tuple(chain_of[k]))
                                          for k in range(len(segs))])
+    notes = _notes(m, segs, disc, graph, qt, corners, triangles, retries)
+    joint_elements, copies = (), {}
+    if m.joints:
+        # the joints (spec 015, D3): their chains of nodes, then the split
+        labels = pslg.joint_labels(m)
+        label_of = {edge_key(s.a, s.b): k for k, s in enumerate(segs)}
+        chains = [[] for _j in m.joints]
+        for k, (j, _i, a, b) in enumerate(g.joint_segments(m)):
+            if k in labels:
+                piece = list(chain_of[labels[k]])
+            else:
+                ring = label_of[edge_key(a, b)]
+                piece = list(chain_of[ring]) if segs[ring].a == a else list(reversed(chain_of[ring]))
+            chains[j].extend(piece if not chains[j] else piece[1:])
+        parted = jn.split(nodes, elements, [jn.JointChain(tuple(c), jo.open_start, jo.open_end)
+                                            for c, jo in zip(chains, m.joints)])
+        nodes, elements = parted.nodes, parted.elements
+        joint_elements, copies = parted.joints, parted.copies
+        notes["joints"] = {"elements": len(joint_elements), "nodes_split": len(copies),
+                           "copies": sum(len(c) for c in copies.values())}
     return Mesh(m.analysis, tuple(nodes), tuple(tuple(e) for e in elements),
                 tuple(e.region_index for e in qt.mesh.elements),
                 tuple(e.material_id for e in qt.mesh.elements),
-                boundaries, _notes(m, segs, disc, graph, qt, corners, triangles, retries),
-                report.warnings)
+                boundaries, notes, report.warnings, tuple(joint_elements), dict(copies))
 
 
 def _notes(m, segs, disc, graph, qt, corners, triangles, retries) -> dict:

@@ -78,6 +78,19 @@ def digest(value) -> str:
     return hashlib.sha256(canonical(value).encode("ascii")).hexdigest()
 
 
+def mesh_source(mesh_input) -> str:
+    """The fingerprint of a mesher input (spec 004, D3). Without joints it
+    is the one of before the joints (spec 015): the mesher input has no
+    ``joints`` then, so a mesh stored before them is not taken for another
+    model's."""
+    plain = _plain(mesh_input)
+    if not plain.get("joints"):
+        plain.pop("joints", None)
+    text = json.dumps(plain, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                      allow_nan=False)
+    return hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
 #: what the model's fingerprint leaves out, by section
 _NAMES = {"boundaries": ("name",), "materials": ("name", "color"), "stages": (),
           "conditions": ("name",), "loads": ("name",), "water_surfaces": ("name",)}

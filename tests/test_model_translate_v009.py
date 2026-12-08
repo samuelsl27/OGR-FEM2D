@@ -74,7 +74,11 @@ class TestTheMesh:
         out = mesher.mesh(mi)
         assert m.mesh.nodes == out.nodes and m.mesh.elements == out.elements
         assert m.mesh.element_region == out.element_region and m.mesh.boundaries == out.boundaries
-        assert m.mesh.source == fingerprint.digest(mi)
+        assert m.mesh.source == fingerprint.mesh_source(mi)
+        # without joints, the fingerprint of before them (spec 015, T7): the
+        # input with no ``joints`` at all
+        plain = {k: v for k, v in fingerprint._plain(mi).items() if k != "joints"}
+        assert m.mesh.source == fingerprint.digest(plain)
 
     def test_another_geometry_or_mesh_setting_is_another_model(self):
         m = translate.mesh(T)

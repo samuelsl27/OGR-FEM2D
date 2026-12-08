@@ -146,6 +146,18 @@ class MeshSettings:
 
 
 @dataclass(frozen=True)
+class JointInput:
+    """A joint (spec 015, D3): a chain of points of the input, a straight
+    segment between each two consecutive ones, and whether its first and
+    its last ends are open (False: closed). A segment of a joint may be a
+    side shared by two regions; otherwise it lies inside one region, meeting
+    the rest only at its points (the model cuts it, model/cuts.py)."""
+    points: tuple[int, ...]
+    open_start: bool = False
+    open_end: bool = False
+
+
+@dataclass(frozen=True)
 class MeshInput:
     """Everything the mesher receives."""
     analysis: str
@@ -153,6 +165,8 @@ class MeshInput:
     regions: tuple[Region, ...]
     segments: tuple[SegmentSpec, ...] = ()
     settings: MeshSettings = MeshSettings()
+    #: the joints (spec 015, D3)
+    joints: tuple[JointInput, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -183,6 +197,7 @@ RULES = (
     "orientation", "crossing", "arc_crossing", "hole", "overlap",
     "loose_point", "element_kind", "mesh_kind", "quality_bound",
     "graded_nodes", "max_size", "uniform_size", "window",
+    "joint", "joint_crossing", "joint_outside",
 )
 
 
@@ -746,6 +761,72 @@ def _geometry_problems(m: MeshInput, add, uses: dict) -> None:
             add("loose_point", f"point {n}", "belongs to no ring and lies in no region")
 
 
+def joint_segments(m: MeshInput) -> tuple[tuple[int, int, int, int], ...]:
+    """(joint, index, a, b) of every segment of every joint, in order."""
+    return tuple((j, k, a, b) for j, jo in enumerate(m.joints)
+                 for k, (a, b) in enumerate(zip(jo.points, jo.points[1:])))
+
+
+def _joint_problems(m: MeshInput, add, uses: dict) -> None:
+    """The joints (spec 015, D3): two points or more, existing, apart, none
+    twice; a segment that is a side shared by two regions, or one that lies
+    in a region (its middle inside one) and meets the other segments and
+    the other joints only at points they share; none on the outer boundary;
+    no segment in two joints."""
+    n = len(m.points)
+    pts = m.points
+    arcs = _arcs(m)
+    tol = ARC_TOL * _scale(m)
+    ok = True
+    for j, jo in enumerate(m.joints):
+        where = f"joint {j}"
+        if len(jo.points) < 2 or not all(isinstance(i, int) and not isinstance(i, bool)
+                                         and 0 <= i < n for i in jo.points):
+            add("joint", where, "needs two points or more of the input")
+            ok = False
+        elif len(set(jo.points)) != len(jo.points):
+            add("joint", where, "repeats a point")
+            ok = False
+        if not (isinstance(jo.open_start, bool) and isinstance(jo.open_end, bool)):
+            add("joint", where, "whether each end is open is true or false")
+    if not ok:
+        return
+    own = joint_segments(m)
+    seen: dict[tuple[int, int], int] = {}
+    for j, k, a, b in own:
+        key = _key(a, b)
+        where = f"joint {j}, segment {a}-{b}"
+        if key in seen:
+            add("joint_crossing", where, f"is also a segment of joint {seen[key]}")
+            continue
+        seen[key] = j
+        if key in uses:
+            if len(uses[key]) == 1:
+                add("joint_outside", where,
+                    "is on the outer boundary: a joint needs material on its two faces")
+            continue
+        mid = (0.5 * (pts[a][0] + pts[b][0]), 0.5 * (pts[a][1] + pts[b][1]))
+        if not any(_inside_region(mid, region, pts, arcs) for region in m.regions):
+            add("joint_outside", where, "is in no region")
+            continue
+        for other in uses:
+            geo = arcs.get(other)
+            hit = (_straight_meet((a, b), other, pts) if geo is None
+                   else _arc_meets_straight(geo, pts[a], pts[b], tol))
+            if hit:
+                add("joint_crossing", where,
+                    f"meets segment {other[0]}-{other[1]} away from a point they share: "
+                    "cut them first")
+                break
+        for j2, _k2, c, d in own:
+            if (j2, c, d) == (j, a, b) or _key(c, d) in uses:
+                continue
+            if _key(c, d) != key and _straight_meet((a, b), (c, d), pts):
+                add("joint_crossing", where,
+                    f"meets segment {c}-{d} of joint {j2} away from a point they share")
+                break
+
+
 def _rings_of(region: Region):
     yield 0, 0, region.outline
     for k, hole in enumerate(region.holes):
@@ -788,6 +869,8 @@ def problems(m: MeshInput) -> list[Problem]:
                 "divisions (one each, and an arc enough pieces of at most 10 degrees, D15)")
     if segments_ok:
         _geometry_problems(m, add, uses)
+        if m.joints and not any(p.rule in ("crossing", "arc_crossing") for p in out):
+            _joint_problems(m, add, uses)
     return out
 
 

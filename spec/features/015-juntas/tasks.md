@@ -65,14 +65,22 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.54: la malla con juntas
 
-- [ ] T6. **La entrada del mallador** (`MeshInput.joints`) y sus reglas; `docs/malla/entrada.md`.
-- [ ] T7. **El grafo**: los tramos de junta y sus semillas (`pslg.py`).
-- [ ] T8. **Partir** (`mesh/joints.py`, hecho en la parte A): los sectores, los extremos, las copias,
+- [x] T6. **La entrada del mallador** (`MeshInput.joints`) y sus reglas; `docs/malla/entrada.md`.
+- [x] T7. **El grafo**: los tramos de junta y sus semillas (`pslg.py`).
+- [x] T8. **Partir** (`mesh/joints.py`, hecho en la parte A): los sectores, los extremos, las copias,
   los elementos junta; `Mesh.joints` y `Mesh.copies`; con T3 y T6.
-- [ ] T9. **Cierre de la parte B**: el changelog, la versión 0.0.54, la suite entera.
+- [x] T9. **Cierre de la parte B**: el changelog, la versión 0.0.54, la suite entera.
 
   *Hecho cuando:* una junta que cruza una región, una que acaba dentro, T y X, extremos abiertos y
   cerrados, sobre un contorno de material, con T3 y T6, y la misma malla dos veces.
+
+  *Hecho (2026-12-08, v0.0.54)*, T6 a T9 en un commit: `tests/test_mesh_joints_v0054.py` (9 tests),
+  las tres reglas en `tests/test_mesh_input_v008.py`, la huella en `tests/test_model_translate_v009.py`.
+  Mutaciones, 7 de 7 detectadas a la primera: sin semillas junto a las juntas; la semilla de una
+  región sobre una junta, conservada; el extremo cerrado que no cierra; las caras cambiadas; el nudo
+  intermedio sin partir; un extremo abierto dentro de un material, aceptado; la huella con las
+  juntas vacías. **Encontrado**: la semilla de una región sobre una junta (se quita); la huella de
+  las mallas guardadas habría cambiado con el campo nuevo (sin juntas, la de antes).
 
 ## Parte C — v0.0.55: el modelo, el archivo, la traducción, las redes, las operaciones y los resultados
 
