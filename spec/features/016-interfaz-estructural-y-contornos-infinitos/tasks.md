@@ -1,0 +1,88 @@
+# Tareas — Spec 016, interfaz estructural, elementos infinitos y resultados de soporte
+
+> **Escritas el 2026-12-08** con D1–D18 de `spec.md` y el plan de `plan.md`.
+
+Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
+- este archivo y el changelog de su parte, al día;
+- la suite entera en verde
+  (`QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py --jobs 8`);
+- el commit en `main`, sin push hasta que la propietaria lo pida.
+
+Cada test lleva su cabecera y tiene dientes: mutaciones sistemáticas, anotadas aquí. Las tareas de
+interfaz cierran además con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si
+una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
+
+## Antes de programar
+
+- [ ] T0. **Spec, plan y tareas**, con D1–D18, en un commit propio, con `plan_de_desarrollo.md` al
+  día en la fila y la sección de la 016.
+- [ ] T0b. **Los casos 034 a 037 escritos antes de medir** (D16): `caso.md` y `esperado.json` con la
+  fuente, los valores (`comprobaciones/kirsch_lame.py`, `einstein_schwartz_deslizamiento.py`,
+  `fuste_coulomb.py`), las tolerancias y su porqué; las mallas por fijar.
+
+  *Hecho cuando:* los casos están en un commit propio, antes de cualquier medida.
+
+## Parte A — v0.0.58: el motor
+
+- [ ] T1. **El elemento infinito en la referencia** (`engine/reference/infinite.py`): la
+  transformación, las funciones, el jacobiano, la rigidez por Gauss, el grupo con su estado (sus
+  fuerzas) y su actualización.
+
+  *Hecho cuando:* la rigidez coincide con una cuadratura adaptativa independiente (T3 y T6, polo
+  descentrado); simétrica y semidefinida; el lado que no ve el polo, error.
+- [ ] T2. **El enlace axial** (`engine/reference/link.py`): elástico, holgura, tope y residual; el
+  grupo con su marca.
+
+  *Hecho cuando:* en un ensayo uniforme da la ley de dSN Box 6.1 con la holgura; la tangente
+  coincide con diferencias finitas.
+- [ ] T3. **La entrada del motor** (D1, D2, D4, D6, D7): `em.Infinite`, `em.Link`,
+  `em.Joint.elements` con `None` y `em.Joint.scale`; `EngineModel.infinites`, `links`;
+  `Stage.links_active`; las reglas; `docs/motor/entrada.md`. Empieza `CHANGELOG_v0.0.58.md`.
+- [ ] T4. **El solver y las fases** (D3, D9): los dos grupos en `_Structures`; la reacción del
+  contorno infinito; la junta con una cara de revestimiento (actividad, entrada); la escala; el
+  aviso; `StageOutcome` con los enlaces; el SSR (D10).
+
+  *Hecho cuando:* sin lo nuevo, los mismos bits; un modelo con contorno infinito sin carga no se
+  mueve; Lamé con el contorno cerca converge; la interfaz con juntas rígidas = el adherido; la
+  junta de la pared sigue al excavar el hueco; el fuste da su suma.
+- [ ] T5. **Regla 7 en el motor y Rust = referencia**; cierre de la parte A:
+  `docs/motor/infinitos.md` e `interfaz.md`, el changelog, la versión 0.0.58, la suite entera.
+
+## Parte B — v0.0.59: la malla
+
+- [ ] T6. **El anillo** en `mesh/joints.split` (una línea cerrada sin extremos).
+- [ ] T7. **Las copias del revestimiento** (`mesh/interfaces.py`): una, dos o ninguna junta; los
+  extremos; la punta; T3 y T6; la entrada del mallador y `StoredMesh`.
+- [ ] T8. **Cierre de la parte B**: el changelog, la versión 0.0.59, la suite entera.
+
+## Parte C — v0.0.60: el modelo, el archivo, la traducción, las operaciones y los resultados
+
+- [ ] T9. **El modelo** (D13): `Interface`, `Pile`, la formulación `geosynthetic`, la condición
+  `infinite`, `infinite_pole`; las reglas (D2, D5, D14).
+- [ ] T10. **El archivo** versión 11, que lee la 10; la huella; `docs/modelo/formato.md`.
+- [ ] T11. **La traducción**: interfaces, pilotes, geosintéticos e infinitos al motor; las
+  condiciones y las cargas sobre las copias y en la cabeza del pilote.
+- [ ] T12. **Las operaciones**: interfaz, pilote, la condición infinita y el polo, con deshacer;
+  `docs/operaciones/catalogo.md`.
+- [ ] T13. **Los resultados** (D8, D12): el `.h5`; las filas con el motivo del que no está; las
+  consultas de la interfaz y del pilote; **el CSV de soporte**; **la evolución por fases**; el
+  informe (lo de la regla 12: el contorno infinito y el polo, S, J). Cierre de la parte C: el
+  changelog, la versión 0.0.60, la suite entera.
+
+## Parte D — v0.0.61: la ventana
+
+- [ ] T14. **Las propiedades**: la formulación geosintética en el diálogo de revestimientos; el
+  diálogo de pilotes.
+- [ ] T15. **Dibujar y editar** interfaces (con sus lados, que se ven) y pilotes; **la condición
+  infinita** y el polo (herramienta y diálogo).
+- [ ] T16. **Los resultados de soporte**: exportar; juntas frente a x e y; magnitud frente a
+  magnitud; varios soportes; la evolución por fases; los diagramas sobre el modelo. Cierre de la
+  parte D: censos, la lista por componente, el changelog, la versión 0.0.61, la suite entera.
+
+## Parte E — v0.0.62: los casos y el cierre
+
+- [ ] T17. **Los casos 034 y 035**: estudio de malla, medidos y en la suite.
+- [ ] T18. **Los casos 036 y 037**: medidos y en la suite (el 037, con el número de OGR Slip2D).
+- [ ] T19. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/`, el plan de
+  desarrollo y la hoja de ruta, las fichas con su «Seguimiento», S06 (duda 13), el changelog de la
+  v0.0.62, la suite entera.
