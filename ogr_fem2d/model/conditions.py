@@ -44,9 +44,12 @@ def _name(m: md.Model, k: int) -> str:
 
 
 def segment_nodes(ctx, seg: int) -> list[int]:
-    """The corner and mid-side nodes of a segment of the geometry."""
+    """The corner and mid-side nodes of a segment of the geometry, and the
+    copies of those a joint splits (spec 015: a condition holds them all)."""
     bd = ctx.mesh_boundary[seg]
-    return list(bd.nodes) + list(bd.mids)
+    nodes = list(bd.nodes) + list(bd.mids)
+    copies = ctx.mesh.copies
+    return nodes + [c for n in nodes for c in copies.get(n, ())] if copies else nodes
 
 
 def _active_nodes(ctx, active) -> set[int]:
@@ -85,8 +88,9 @@ def stage_conditions(ctx, k: int, active) -> tuple[tuple, tuple]:
         if c.kind == md.DISPLACEMENT or c.vertex is None or not c.active[k]:
             continue
         fx, fy = _FLAGS[c.kind]
-        flags = at_vertex.setdefault(ctx.node_of(c.vertex), [False, False])
-        flags[0], flags[1] = flags[0] or fx, flags[1] or fy
+        for n in ctx.nodes_of(c.vertex):
+            flags = at_vertex.setdefault(n, [False, False])
+            flags[0], flags[1] = flags[0] or fx, flags[1] or fy
     flags_of.update(at_vertex)
     # 4. the imposed displacements
     imposed: dict[tuple[int, int], tuple[float, int]] = {}
@@ -99,7 +103,7 @@ def stage_conditions(ctx, k: int, active) -> tuple[tuple, tuple]:
             if (level == "span") != (c.span is not None):
                 continue
             nodes = ([n for s in ctx.segments_of_span(c.span) for n in segment_nodes(ctx, s)]
-                     if c.span is not None else [ctx.node_of(c.vertex)])
+                     if c.span is not None else ctx.nodes_of(c.vertex))
             for comp, value in ((0, c.ux), (1, c.uy)):
                 if value is None:
                     continue

@@ -61,7 +61,7 @@ from ..engine.reference.hoek_brown import HoekBrown
 from ..engine.reference.mohr_coulomb import MohrCoulomb
 from ..mesh import geometry as g
 from ..mesh import mesher
-from . import bolts, conditions, field, fingerprint, liners, loads, water
+from . import bolts, conditions, field, fingerprint, joints, liners, loads, water
 from . import model as md
 from . import regions
 
@@ -85,6 +85,12 @@ class Context:
     def node_of(self, vertex) -> int:
         """The node of a vertex: the point i of the mesher input is node i."""
         return self.geometry.points.index((float(vertex[0]), float(vertex[1])))
+
+    def nodes_of(self, vertex) -> list[int]:
+        """The node of a vertex and its copies (spec 015: a node a joint
+        splits; a condition there holds every copy)."""
+        n = self.node_of(vertex)
+        return [n, *self.mesh.copies.get(n, ())]
 
     def active_elements(self, k: int) -> tuple[bool, ...]:
         excavated = [self.model.assignments[r.assignment].excavated[k]
@@ -126,7 +132,8 @@ def to_mesh_input(m: md.Model) -> g.MeshInput:
                                 divisions=s.divisions, excavation=s.excavation)
                   for s in geo.segments
                   if s.arc is not None or s.divisions is not None or s.excavation)
-    return g.MeshInput(m.analysis, geo.points, rs, specs, m.mesh_settings)
+    return g.MeshInput(m.analysis, geo.points, rs, specs, m.mesh_settings,
+                       joints.mesh_joints(m, geo))
 
 
 def source_of(m: md.Model) -> str:
@@ -150,7 +157,7 @@ def mesh(m: md.Model) -> md.Model:
     stored = md.StoredMesh(tuple(out.nodes), tuple(tuple(e) for e in out.elements),
                            tuple(out.element_region), tuple(out.boundaries),
                            _json_normal(dict(out.notes)), tuple(out.warnings),
-                           fingerprint.mesh_source(mi))
+                           fingerprint.mesh_source(mi), tuple(out.joints), dict(out.copies))
     return replace(m, mesh=stored)
 
 
@@ -334,6 +341,8 @@ def to_engine(m: md.Model) -> em.EngineModel:
     lined = liners.engine_liners(ctx)
     # the bolts (spec 014): their sections per metre, the bolts on the mesh, their stages
     bolted = bolts.engine_bolts(ctx)
+    # the joints (spec 015): their laws, the joint elements of the mesh, their stages
+    jointed = joints.engine_joints(ctx)
     stages = []
     for k in range(len(m.stages)):
         active = ctx.active_elements(k)
@@ -349,10 +358,12 @@ def to_engine(m: md.Model) -> em.EngineModel:
                                held=held, beams_active=lined.beams_active[k],
                                rotation_restraints=lined.rotation_restraints[k],
                                bolts_active=bolted.bolts_active[k] if m.bolts else None,
-                               bolt_loads=bolted.bolt_loads[k], **settings))
+                               bolt_loads=bolted.bolt_loads[k],
+                               joints_active=jointed.joints_active[k], **settings))
     base = em.EngineModel(m.analysis, ctx.mesh.nodes, ctx.mesh.elements, materials,
                           element_material, tuple(stages), sections=lined.sections,
-                          beams=lined.beams, bolt_sections=bolted.sections, bolts=bolted.bolts)
+                          beams=lined.beams, bolt_sections=bolted.sections, bolts=bolted.bolts,
+                          joint_laws=jointed.laws, joints=jointed.joints)
     first = None
     if water.has_water(m):
         # the water of every stage (spec 010, T6): pressures and weights per
@@ -502,6 +513,39 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += water_values(m)
     out += liner_values(m)
     out += bolt_values(m)
+    out += joint_values(m)
+    return out
+
+
+def joint_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the joints (rule 12; spec 015, D2, D4, D5, D6, D9, D11):
+    the integration, the joint in tension, the state it enters with; the
+    stiffnesses of every property a joint has, its phi_max (Barton-Bandis)
+    and whether the strength reduction reduces it; the ends of every
+    joint."""
+    from .report_messages import say
+    if not m.joints:
+        return []
+    out = [(say("fem.deciding.joint_integration"), say("fem.deciding.joint_integration.value"),
+            say("fem.deciding.joint_integration.why")),
+           (say("fem.deciding.joint_tension"), say("fem.deciding.joint_tension.value"),
+            say("fem.deciding.joint_tension.why")),
+           (say("fem.deciding.joint_entry"), say("fem.deciding.joint_entry.value"),
+            say("fem.deciding.joint_entry.why"))]
+    used = [p for p in m.joint_properties if any(j.property == p.id for j in m.joints)]
+    for p in used:
+        out.append((say("fem.deciding.joint_stiffness", property=repr(p.id)), (p.kn, p.ks),
+                    say("fem.deciding.joint_stiffness.why")))
+        if p.criterion == md.JOINT_BARTON_BANDIS:
+            out.append((say("fem.deciding.joint_max_angle", property=repr(p.id)), p.max_angle,
+                        say("fem.deciding.joint_max_angle.why")))
+        if m.ssr.active and p.criterion != md.JOINT_ELASTIC:
+            out.append((say("fem.deciding.joint_ssr", property=repr(p.id)), p.ssr,
+                        say("fem.deciding.joint_ssr.why")))
+    for k, j in enumerate(m.joints):
+        ends = ", ".join("open" if o else "closed" for o in (j.open_start, j.open_end))
+        out.append((say("fem.deciding.joint_ends", joint=joints.joint_name(m, k)), ends,
+                    say("fem.deciding.joint_ends.why")))
     return out
 
 

@@ -46,6 +46,12 @@ an interface (s, tau, delta, slipping), per point (s, the displacement
 along the bolt), the state of every bar and the displacements of the
 bolts' own dofs; per metre, as the engine gives them; NaN where a bolt is
 not installed. Optional, as the beams.
+Since v0.0.55 (spec 015, D8) a model with joints has a ``joints`` group (per
+joint element: the joint of the model, its place along it, its two corners
+and its number of pairs), and every stage a ``joints`` group: which joint
+elements are installed, per element and pair (sigma_n, tau, d_n, d_s, the
+plastic slip, the mode, marked; tension positive, as the engine gives them)
+and its state; NaN where one is not in the stage. Optional, as the bolts.
 
 Since v0.0.17 (spec 007, D11) a stage carries its increments: of each, its
 load factors, how it ended (converged, converged at the rounding floor, cut)
@@ -321,6 +327,44 @@ def _read_bolts(g):
                 bolt_displacements=tuple(float(v) for v in g["displacements"][()]))
 
 
+def _write_joints(g, outcome) -> None:
+    """The joints of a stage (spec 015, D8): which joint elements are
+    installed, and per element and pair (sigma_n, tau, d_n, d_s, plastic
+    slip, mode, marked) and its state; NaN where one is not in the stage."""
+    values = outcome.joint_values
+    nj = len(values)
+    n_pairs = max((len(v) for v in values if v is not None), default=0)
+    vals = np.full((nj, n_pairs, 7), np.nan)
+    states = np.full((nj, n_pairs, 7), np.nan)
+    for j, v in enumerate(values):
+        if v is None:
+            continue
+        for i, row in enumerate(v):
+            vals[j, i] = [float(x) for x in row]
+        for i, s in enumerate(outcome.joint_states[j] or ()):
+            states[j, i, :len(s)] = s
+    g.create_dataset("active", data=np.asarray(outcome.joints_active, dtype=np.uint8))
+    g.create_dataset("values", data=vals)
+    g.create_dataset("states", data=states)
+
+
+def _read_joints(g):
+    """The joints of a stage as the engine gave them (``_write_joints``)."""
+    active = tuple(bool(v) for v in g["active"][()])
+    vals, states = g["values"][()], g["states"][()]
+    values, st = [], []
+    for j in range(vals.shape[0]):
+        rows = [r for r in vals[j] if not np.isnan(r[0])]
+        if not rows:
+            values.append(None)
+            st.append(None)
+            continue
+        values.append(tuple((float(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]),
+                             int(r[5]), bool(r[6])) for r in rows))
+        st.append([tuple(float(v) for v in states[j, i]) for i in range(len(rows))])
+    return dict(joints_active=active, joint_values=tuple(values), joint_states=tuple(st))
+
+
 def _write_increments(group, increments) -> None:
     rows = [tuple(getattr(i, name) for name in INCREMENT_COLUMNS) for i in increments]
     group.create_dataset("increments", data=np.asarray(rows, dtype=float)
@@ -424,7 +468,7 @@ class Writer:
     def __init__(self, path, *, written_by: str, core: str, engine_variant: str,
                  model_fingerprint: str, analysis: str, mesh: MeshData,
                  deciding: list[tuple[str, object, str]], level: int = GZIP_LEVEL,
-                 materials=None, beams=None, bolts=None):
+                 materials=None, beams=None, bolts=None, joints=None):
         self.path = Path(path)
         self.tmp = self.path.with_name(self.path.name + ".tmp")
         self.level = level
@@ -453,6 +497,12 @@ class Writer:
                 b = self.f.create_group("bolts")
                 b.create_dataset("head_tail_spacing", data=np.asarray(bolts, dtype=float)
                                  .reshape(len(bolts), 5))
+            if joints is not None and len(joints):
+                # the joints (spec 015, D8): per joint element, the joint of the
+                # model, its place along it, its corners and its pairs
+                jg = self.f.create_group("joints")
+                jg.create_dataset("elements", data=np.asarray(joints, dtype=float)
+                                  .reshape(len(joints), 7))
             if materials is not None:
                 # the engine's material table (interface.MATERIAL_COLUMNS), one row
                 # per material: the laws the results compute with (spec 008, D10)
@@ -513,6 +563,8 @@ class Writer:
             _write_beams(g.create_group("beams"), outcome)
         if getattr(outcome, "bolt_forces", ()):
             _write_bolts(g.create_group("bolts"), outcome)
+        if getattr(outcome, "joint_values", ()):
+            _write_joints(g.create_group("joints"), outcome)
         if outcome.pore_pressures is not None:
             _big(g, "pore_pressure", np.asarray([np.nan if p is None else p
                                                   for p in outcome.pore_pressures], dtype=float),
@@ -910,6 +962,23 @@ class Results:
             g = f[self._key(k)]
             return _read_bolts(g["bolts"]) if "bolts" in g else {}
 
+    def joints(self):
+        """(joint, piece, x0, y0, x1, y1, pairs) of every joint element of a
+        model with joints (spec 015, D8), or None."""
+        with self._open() as f:
+            if "joints" not in f:
+                return None
+            return f["joints"]["elements"][()]
+
+    def joint_stage(self, k: int) -> dict:
+        """The joints of stage ``k``: the fields of StageOutcome
+        (joints_active, joint_values, joint_states); empty for a stage
+        without joints."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            return _read_joints(g["joints"]) if "joints" in g else {}
+
     def construction(self, k: int) -> tuple[tuple, tuple, tuple | None]:
         """What entered stage ``k`` (its nodes, its elements) and the fraction
         of the excavation force held by every element (spec 012, D10): empty
@@ -969,7 +1038,7 @@ class Results:
             *self._modes_and_states(k, element, active), pore_pressures=self._pressures(k, active),
             regularized=self.regularized(k), **dict(zip(
                 ("entered_nodes", "entered_elements", "held"), self.construction(k))),
-            **self.beam_stage(k), **self.bolt_stage(k))
+            **self.beam_stage(k), **self.bolt_stage(k), **self.joint_stage(k))
 
     def _pressures(self, k, active):
         p = self.pore_pressure(k)

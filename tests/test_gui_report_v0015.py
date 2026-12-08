@@ -48,7 +48,9 @@ APP = QApplication.instance() or QApplication([])
 SAME = {"material", "no", "m, kN, kPa, kN/m3", "{value} ({why})", "{state}",
         "{state}: {message}", "spec 003", "{stage}: {value}",
         # the stages of a region's table (spec 012)
-        "{stages}"}
+        "{stages}",
+        # a joint by its name, and in a stage (spec 015)
+        "{joint}", "{stage}: {joint}"}
 
 
 class _Open:

@@ -89,6 +89,18 @@ y al final, N, si está en su límite, si está marcada y si era una fuerza cons
 los dan **por bulón**, multiplicados por su separación (`results/bolts.py`,
 `conventions.user_bolt`).
 
+### `/joints` (opcional, v0.0.55: las juntas, spec 015)
+
+| Dataset | Tipo | Qué es |
+|---|---|---|
+| `elements` | f8 (n × 7) | por elemento junta: la junta del modelo, su lado a lo largo de ella, sus dos esquinas (x, y) y su número de pares (2 o 3) |
+
+Cada fase con juntas tiene `/stages/NNNN/joints`: `active` (u1, n: instalado), `values` (n × p × 7:
+σn, τ, δn, δs, el deslizamiento plástico, el modo —0 elástico, 1 desliza, 2 abierta— y si está en
+su residual) y `states` (n × p × 7); **tracción positiva**, como el motor; NaN donde el elemento no
+está en la fase. Las consultas dan σn con **compresión positiva** (`results/joints.py`,
+`conventions.user_joint_normal`), por junta y a lo largo de ella.
+
 ### `/deciding`
 
 Tabla de texto (k × 3): lo que decidió el resultado y no se dibujó (`translate.deciding_values`,

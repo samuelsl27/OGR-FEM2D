@@ -77,7 +77,9 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         # the names of the laws and the symbols of Hoek-Brown (spec 008, T20)
         "Mohr-Coulomb", "Drucker-Prager", "mb", "s", "a", "mi",
         # the bolts (spec 014, T13): a symbol and a word the same in Spanish
-        "N (%s)", "N / A (%s)", "Residual"}
+        "N (%s)", "N / A (%s)", "Residual",
+        # the joints (spec 015, T17): a name and two symbols, and a joint by its name
+        "Barton-Bandis", "JRC", "JCS", "{joint}", "{stage}: {joint}"}
 
 _WINDOWS = []
 

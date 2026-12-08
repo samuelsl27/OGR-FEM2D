@@ -23,6 +23,48 @@ ES = {
     "inner": "interior",
     "graded": "graduada",
     "uniform": "uniforme",
+    "joint": "junta",
+    "Joints": "Juntas",
+    "Joint property {property}": "Propiedad de junta {property}",
+    "{criterion}: kn {kn}, ks {ks} kPa/m; {strength}; reduced by the SSR {ssr}":
+        "{criterion}: kn {kn}, ks {ks} kPa/m; {strength}; la reduce el SSR: {ssr}",
+    "{joint}": "{joint}",
+    "{property}, {vertices} vertices, ends {ends}; installed in {stages}, slipping in {slips}":
+        "{property}, {vertices} vértices, extremos {ends}; instalada en {stages}, desliza en "
+        "{slips}",
+    "{stage}: {joint}": "{stage}: {joint}",
+    "max sigma_n {sigma_n} (compression positive), max |tau| {tau}; {slipping} pairs slipping and {open} open of {points}":
+        "σn máx. {sigma_n} (compresión positiva), |τ| máx. {tau}; {slipping} pares deslizando y "
+        "{open} abiertos de {points}",
+    "joints: integration": "juntas: integración",
+    "Newton-Cotes, at the nodes": "Newton-Cotes, en los nudos",
+    "every pair of nodes is a point of the law, with no oscillation of the traction along a stiff joint (Schellekens and de Borst 1993; spec 015, D2)":
+        "cada par de nudos es un punto de la ley, sin oscilaciones de la tracción a lo largo de "
+        "una junta rígida (Schellekens y de Borst 1993; spec 015, D2)",
+    "joints: open in tension": "juntas: abiertas a tracción",
+    "no traction and no normal stiffness": "sin tracción y sin rigidez normal",
+    "the tension cut-off of Lourenço (1996), with no factor of stiffness (spec 015, D4)":
+        "el corte a tracción de Lourenço (1996), sin factor de rigidez (spec 015, D4)",
+    "joints: the state they enter with": "juntas: el estado con que entran",
+    "in equilibrium with the ground (no initial jump)":
+        "en equilibrio con el terreno (sin salto inicial)",
+    "the traction is the mean of sigma . n of the elements of its two faces (spec 015, D5)":
+        "la tracción es la media de σ·n de los elementos de sus dos caras (spec 015, D5)",
+    "joint property {property}: kn and ks (kPa/m)":
+        "propiedad de junta {property}: kn y ks (kPa/m)",
+    "the defaults are those of the program of reference (spec 015, D9)":
+        "los valores por defecto son los del programa de referencia (spec 015, D9)",
+    "joint property {property}: phi_max (deg)": "propiedad de junta {property}: φmáx (°)",
+    "arctan(tau / sigma_n) at most, as suggested by Barton and Choubey (1977) (spec 015, D6)":
+        "arctan(τ/σn) como mucho, como proponen Barton y Choubey (1977) (spec 015, D6)",
+    "joint property {property}: reduced by the SSR":
+        "propiedad de junta {property}: la reduce el SSR",
+    "marked by default, as the materials; the program of reference does not reduce the joints by default (spec 015, D11)":
+        "marcada por defecto, como los materiales; el programa de referencia no reduce las "
+        "juntas por defecto (spec 015, D11)",
+    "{joint}: ends (first, last)": "{joint}: extremos (primero, último)",
+    "closed by default: its two faces are one node there (spec 015, D3)":
+        "cerrados por defecto: sus dos caras son un nudo allí (spec 015, D3)",
     "valid": "válidos",
     "stale": "obsoletos",
     "incomplete": "incompletos",

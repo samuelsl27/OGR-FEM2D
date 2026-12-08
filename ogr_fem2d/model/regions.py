@@ -86,6 +86,9 @@ class Geometry:
     points: tuple[Point, ...]
     segments: tuple[Seg, ...]
     regions: tuple[Region, ...]
+    #: the joints (spec 015): the point indices of each, in the order of
+    #: ``Model.joints``; their segments are not sides of any region
+    joints: tuple[tuple[int, ...], ...] = ()
 
     def segment_index(self, i: int, j: int) -> int:
         for k, s in enumerate(self.segments):
@@ -119,6 +122,8 @@ def _points_and_segments(m: md.Model):
     order: list[tuple[int, int]] = []
     problems = []
     for b in m.boundaries:
+        if b.kind == md.JOINT:
+            continue                    # a joint parts the mesh, not the regions (spec 015)
         for k in range(b.n_segments):
             p, q = b.segment(k)
             i, j = index[(float(p[0]), float(p[1]))], index[(float(q[0]), float(q[1]))]
@@ -486,7 +491,11 @@ def _build(m: md.Model) -> Geometry:
                                     "lies in no region (or on a boundary)"))
     if problems:
         raise _Fail(problems)
-    return Geometry(points, segs, tuple(regions))
+    index = {p: k for k, p in enumerate(points)}
+    by_id = {b.id: b for b in m.boundaries}
+    joints = tuple(tuple(index[(float(v[0]), float(v[1]))] for v in by_id[j.boundary].vertices)
+                   for j in m.joints if j.boundary in by_id)
+    return Geometry(points, segs, tuple(regions), joints)
 
 
 def problems(m: md.Model) -> list[Problem]:

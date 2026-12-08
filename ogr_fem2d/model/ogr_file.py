@@ -87,11 +87,12 @@ from .. import __version__
 from ..engine.initial_stress import Stratum
 from ..engine.model import Problem
 from ..mesh import geometry as g
+from ..mesh.joints import JointElement
 from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 9
+FORMAT_VERSION = 10
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -195,6 +196,19 @@ def to_dict(m: md.Model) -> dict:
                    "pull": b.pull,
                    "pull_factors": _stage_map(m, b.pull_factors) if b.pull_factors else None,
                    "pattern": b.pattern} for b in m.bolts],
+        "joint_properties": [{"id": x.id, "name": x.name, "color": x.color,
+                              "criterion": x.criterion,
+                              **{k: getattr(x, k) for k in JOINT_PROPERTY_KEYS}}
+                             for x in m.joint_properties],
+        "joints": [{"boundary": j.boundary, "property": j.property, "open_start": j.open_start,
+                    "open_end": j.open_end, "installed": _stage_map(m, j.installed),
+                    "slips": _stage_map(m, j.slips), "network": j.network} for j in m.joints],
+        "joint_networks": [{"id": x.id, "region": x.region, "angle": x.angle,
+                            "spacing": x.spacing, "property": x.property,
+                            "origin": _pt(x.origin), "length": x.length, "bridge": x.bridge,
+                            "shift": x.shift, "open_ends": x.open_ends,
+                            "installed": _stage_map(m, x.installed),
+                            "slips": _stage_map(m, x.slips)} for x in m.joint_networks],
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -210,6 +224,9 @@ def to_dict(m: md.Model) -> dict:
                             "mids": list(b.mids)} for b in m.mesh.boundaries],
             "warnings": list(m.mesh.warnings),
             "notes": m.mesh.notes,
+            "joints": [{"joint": j.joint, "piece": j.piece, "elements": list(j.elements),
+                        "minus": list(j.minus), "plus": list(j.plus)} for j in m.mesh.joints],
+            "copies": [[n, list(c)] for n, c in sorted(m.mesh.copies.items())],
         },
     }
     return out
@@ -226,6 +243,12 @@ BOLT_PROPERTY_KEYS = ("E", "diameter", "area", "capacity", "residual", "spacing"
                       "bonded_percent", "pretension", "constant_force")
 _BOLT_BOOLS = ("plate", "constant_force")
 _BOLT_NOT_NULL = ("spacing", "bonded_percent", "pretension")
+
+#: the numbers and switches of a joint property (spec 015), as the file names them
+JOINT_PROPERTY_KEYS = ("kn", "ks", "cohesion", "phi", "psi", "tension", "residual",
+                       "residual_cohesion", "residual_phi", "residual_tension", "jrc", "jcs",
+                       "phi_r", "max_angle", "ssr")
+_JOINT_BOOLS = ("residual", "ssr")
 
 #: the four numbers of the automatic size, as the file names them
 AUTOMATIC = ("desired_iterations", "first", "largest", "smallest")
@@ -401,9 +424,12 @@ class _Reader:
 _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis", "boundaries",
         "materials", "stages", "assignments", "field_stress", "default_restraint",
         "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
-        "liner_properties", "liners", "bolt_properties", "bolts", "mesh_settings", "mesh")
+        "liner_properties", "liners", "bolt_properties", "bolts", "joint_properties", "joints",
+        "joint_networks", "mesh_settings", "mesh")
+#: the keys of version 9, which had no joints
+_TOP_9 = tuple(k for k in _TOP if k not in ("joint_properties", "joints", "joint_networks"))
 #: the keys of version 8, which had no bolts
-_TOP_8 = tuple(k for k in _TOP if k not in ("bolt_properties", "bolts"))
+_TOP_8 = tuple(k for k in _TOP_9 if k not in ("bolt_properties", "bolts"))
 #: the keys of versions 5 to 7, which had no liners
 _TOP_7 = tuple(k for k in _TOP_8 if k not in ("liner_properties", "liners"))
 #: the keys of version 4, which had no water
@@ -434,7 +460,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 9 else _TOP_8 if version >= 8
+    top = r.obj(data, "file", _TOP if version >= 10 else _TOP_9 if version >= 9
+                else _TOP_8 if version >= 8
                 else _TOP_7 if version >= 5
                 else _TOP_4 if version >= 4
                 else _TOP_3 if version >= 2 else _TOP_1)
@@ -485,7 +512,70 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
         liners=tuple(_liners(r, d["liners"], ids)) if "liners" in d else (),
         bolt_properties=(tuple(_bolt_properties(r, d["bolt_properties"]))
                          if "bolt_properties" in d else ()),
-        bolts=tuple(_bolts(r, d["bolts"], ids)) if "bolts" in d else ())
+        bolts=tuple(_bolts(r, d["bolts"], ids)) if "bolts" in d else (),
+        joint_properties=(tuple(_joint_properties(r, d["joint_properties"]))
+                          if "joint_properties" in d else ()),
+        joints=tuple(_joints(r, d["joints"], ids)) if "joints" in d else (),
+        joint_networks=(tuple(_joint_networks(r, d["joint_networks"], ids))
+                        if "joint_networks" in d else ()))
+
+
+def _joint_properties(r, value):
+    out = []
+    for k, x in enumerate(r.lst(value, "joint_properties")):
+        w = f"joint_properties, {k}"
+        o = r.obj(x, w, ("id", "name", "color", "criterion") + JOINT_PROPERTY_KEYS)
+        if o is None:
+            continue
+        ok = all([r.typed(o[key], f"{w}, {key}", str)
+                  for key in ("id", "name", "color", "criterion")])
+        for key in JOINT_PROPERTY_KEYS:
+            ok &= r.typed(o[key], f"{w}, {key}", bool if key in _JOINT_BOOLS else _NUM)
+        if ok:
+            out.append(md.JointProperty(**o))
+    return out
+
+
+def _joints(r, value, stages):
+    out = []
+    keys = ("boundary", "property", "open_start", "open_end", "installed", "slips", "network")
+    for k, x in enumerate(r.lst(value, "joints")):
+        w = f"joints, {k}"
+        o = r.obj(x, w, keys)
+        if o is None:
+            continue
+        ok = all([r.typed(o[key], f"{w}, {key}", str) for key in ("boundary", "property", "network")]
+                 + [r.typed(o[key], f"{w}, {key}", bool) for key in ("open_start", "open_end")])
+        installed = r.stage_map(o["installed"], f"{w}, installed", stages, bool)
+        slips = r.stage_map(o["slips"], f"{w}, slips", stages, bool)
+        if ok and installed is not None and slips is not None:
+            out.append(md.Joint(o["boundary"], o["property"], o["open_start"], o["open_end"],
+                                installed, slips, o["network"]))
+    return out
+
+
+def _joint_networks(r, value, stages):
+    out = []
+    keys = ("id", "region", "angle", "spacing", "property", "origin", "length", "bridge", "shift",
+            "open_ends", "installed", "slips")
+    for k, x in enumerate(r.lst(value, "joint_networks")):
+        w = f"joint_networks, {k}"
+        o = r.obj(x, w, keys)
+        if o is None:
+            continue
+        ok = all([r.typed(o[key], f"{w}, {key}", str) for key in ("id", "region", "property")]
+                 + [r.typed(o[key], f"{w}, {key}", _NUM) for key in ("angle", "spacing", "bridge",
+                                                                     "shift")]
+                 + [r.typed(o["length"], f"{w}, length", _NUM, nullable=True),
+                    r.typed(o["open_ends"], f"{w}, open_ends", bool)])
+        origin = r.point(o["origin"], f"{w}, origin")
+        installed = r.stage_map(o["installed"], f"{w}, installed", stages, bool)
+        slips = r.stage_map(o["slips"], f"{w}, slips", stages, bool)
+        if ok and origin and installed is not None and slips is not None:
+            out.append(md.JointNetwork(o["id"], o["region"], o["angle"], o["spacing"],
+                                       o["property"], origin, o["length"], o["bridge"],
+                                       o["shift"], o["open_ends"], installed, slips))
+    return out
 
 
 def _bolt_properties(r, value):
@@ -953,6 +1043,8 @@ def _mesh(r, value):
     if value is None:
         return None
     keys = ("source", "nodes", "elements", "element_region", "boundaries", "warnings", "notes")
+    if getattr(r, "version", FORMAT_VERSION) >= 10:
+        keys += ("joints", "copies")              # spec 015
     o = r.obj(value, "mesh", keys)
     if o is None:
         return None
@@ -969,9 +1061,21 @@ def _mesh(r, value):
     r.typed(o["source"], "mesh, source", str)
     if not isinstance(o["notes"], dict):
         r.add("type", "mesh, notes", "is not an object")
+    joints, copies = [], {}
+    if "joints" in o:
+        for k, j in enumerate(r.lst(o["joints"], "mesh, joints")):
+            jo = r.obj(j, f"mesh, joints, {k}", ("joint", "piece", "elements", "minus", "plus"))
+            if jo is not None:
+                joints.append(JointElement(jo["joint"], jo["piece"], tuple(jo["elements"]),
+                                           tuple(jo["minus"]), tuple(jo["plus"])))
+        for k, pair in enumerate(r.lst(o["copies"], "mesh, copies")):
+            if isinstance(pair, list) and len(pair) == 2 and isinstance(pair[1], list):
+                copies[pair[0]] = tuple(pair[1])
+            else:
+                r.add("type", f"mesh, copies, {k}", "is not [node, [copies]]")
     return md.StoredMesh(nodes, elements, tuple(r.lst(o["element_region"], "mesh, element_region")),
                          tuple(boundaries), o["notes"], tuple(r.lst(o["warnings"], "mesh, warnings")),
-                         o["source"])
+                         o["source"], tuple(joints), copies)
 
 
 def loads(text: str) -> md.Model:

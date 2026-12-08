@@ -151,6 +151,15 @@ _ENTRIES = [
     _spec("fem.step.bolt_edit", "Bolt"),
     _spec("fem.step.bolt_delete", "Delete bolt"),
     _spec("fem.step.bolt_ungroup", "Ungroup bolts"),
+    _spec("fem.step.joint_property_set", "Joint property"),
+    _spec("fem.step.joint_property_delete", "Delete joint property"),
+    _spec("fem.step.joint_add", "Add joint"),
+    _spec("fem.step.joint_edit", "Joint"),
+    _spec("fem.step.joint_delete", "Delete joint"),
+    _spec("fem.step.joint_network_add", "Add joint network"),
+    _spec("fem.step.joint_network_edit", "Joint network"),
+    _spec("fem.step.joint_network_delete", "Delete joint network"),
+    _spec("fem.step.joint_ungroup", "Ungroup joints"),
 ]
 
 #: Every message of the operations of this program, by code.

@@ -86,6 +86,15 @@ CASES = {
     "bolt_property": (replace(T, bolt_properties=(md.BoltProperty("b1", spacing=0.0),)),
                       "bolt property 'b1'"),
     "bolt": (replace(T, bolts=(md.Bolt("nothing", (1.0, 0.0), (2.0, 0.0), (True,)),)), "bolt 0"),
+    # the joints (spec 015, T10)
+    "joint_property": (replace(T, joint_properties=(md.JointProperty("j1", kn=-1.0),)),
+                       "joint property 'j1'"),
+    "joint": (replace(T, joints=(md.Joint("hole", "nothing", installed=(True,), slips=(True,)),)),
+              "joint 0"),
+    "joint_network": (replace(T, joint_networks=(md.JointNetwork("n1", "nothing", 0.0, 1.0, "x",
+                                                                 installed=(True,),
+                                                                 slips=(True,)),)),
+                      "joint network 'n1'"),
 }
 
 

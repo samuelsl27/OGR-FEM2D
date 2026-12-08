@@ -474,6 +474,9 @@ def report(m: md.Model, opened=None) -> tuple[Section, ...]:
     bolted = _bolts(m, u, opened)
     if bolted is not None:
         out = out + (bolted,)
+    jointed = _joints(m, u, opened)
+    if jointed is not None:
+        out = out + (jointed,)
     ssr = _ssr(m, u, opened)
     return out if ssr is None else out + (ssr,)
 
@@ -564,6 +567,63 @@ def _bolts(m: md.Model, u, opened) -> Section | None:
                                      limit=e["limit"], bars=e["bars"], slipping=e["slipping"],
                                      points=e["points"])))
     return Section("bolts", say("fem.report.title.bolts"), tuple(rows))
+
+
+def _joints(m: md.Model, u, opened) -> Section | None:
+    """The joints (spec 015): their properties, where each is, its ends and
+    its stages, and, with results, per stage the largest sigma_n
+    (compression positive) and |tau| of each and how many pairs slip or
+    are open."""
+    if not m.joints and not m.joint_properties:
+        return None
+    from ..model import joints as mj
+    rows = []
+    for p in m.joint_properties:
+        if p.criterion == md.JOINT_MOHR_COULOMB:
+            strength = (f"c {_n(p.cohesion)} kPa, phi {_n(p.phi)}, psi {_n(p.psi)}, "
+                        f"tension {_n(p.tension)} kPa")
+            if p.residual:
+                strength += (f"; residual c {_n(p.residual_cohesion)}, phi "
+                             f"{_n(p.residual_phi)}, tension {_n(p.residual_tension)}")
+        elif p.criterion == md.JOINT_BARTON_BANDIS:
+            strength = (f"JRC {_n(p.jrc)}, JCS {_n(p.jcs)} kPa, phi_r {_n(p.phi_r)}, "
+                        f"phi_max {_n(p.max_angle)}, psi {_n(p.psi)}")
+        else:
+            strength = "-"
+        rows.append((say("fem.report.joint_property",
+                         property=f"{p.id}" + (f" ({p.name})" if p.name else "")),
+                     say("fem.report.joint_property.value", criterion=p.criterion,
+                         kn=_n(p.kn), ks=_n(p.ks), strength=strength, ssr=word(
+                             "yes" if p.ssr else "no"))))
+    for k, j in enumerate(m.joints):
+        b = m.boundary(j.boundary)
+        on = [s.id for s, v in zip(m.stages, j.installed) if v]
+        slips = [s.id for s, v in zip(m.stages, j.slips) if v]
+        rows.append((say("fem.report.joint", joint=mj.joint_name(m, k)),
+                     say("fem.report.joint.value", property=j.property,
+                         vertices=len(b.vertices) if b is not None else 0,
+                         ends=f"{'open' if j.open_start else 'closed'}, "
+                              f"{'open' if j.open_end else 'closed'}",
+                         stages=", ".join(on) or "-", slips=", ".join(slips) or "-")))
+    if opened is not None:
+        try:
+            r = opened.read_anyway()
+        except Exception:                                          # missing, damaged
+            r = None
+        if r is not None:
+            from ..results import joints as rj
+            for k in range(r.n_stages):
+                info = r.stage_info(k)
+                label = part("fem.report.stage_named", stage=info["id"], name=info["name"])                     if info["name"] else part("fem.report.stage", stage=info["id"])
+                for joint, e in sorted(rj.extremes(rj.tables(r, k)).items()):
+                    rows.append((say("fem.report.joint_values", stage=label,
+                                     joint=mj.joint_name(m, joint) if joint < len(m.joints)
+                                     else str(joint)),
+                                 say("fem.report.joint_values.value",
+                                     sigma_n=u(e["sigma_n"], Q.PRESSURE),
+                                     tau=u(e["tau"], Q.PRESSURE), slipping=e["slipping"],
+                                     open=e["open"], points=e["points"])))
+    return Section("joints", say("fem.report.title.joints"), tuple(rows))
 
 
 def _ssr(m: md.Model, u, opened) -> Section | None:

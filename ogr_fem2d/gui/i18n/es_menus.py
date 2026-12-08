@@ -158,4 +158,13 @@ ES = {
     "Delete bolt": "Borrar bulón",
     "Delete bolt property": "Borrar propiedad de bulón",
     "Ungroup bolts": "Desagrupar bulones",
+    "Joint property": "Propiedad de junta",
+    "Delete joint property": "Borrar propiedad de junta",
+    "Add joint": "Añadir junta",
+    "Joint": "Junta",
+    "Delete joint": "Borrar junta",
+    "Add joint network": "Añadir red de juntas",
+    "Joint network": "Red de juntas",
+    "Delete joint network": "Borrar red de juntas",
+    "Ungroup joints": "Desagrupar juntas",
 }

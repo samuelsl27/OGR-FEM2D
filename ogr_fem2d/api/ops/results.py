@@ -39,7 +39,7 @@ from ogr_core.api.coerce import coerce_value, point, points
 
 from ...report import info
 from ...results import calculate as calc
-from ...results import bolts, drawing, liners, queries, table
+from ...results import bolts, drawing, joints, liners, queries, table
 from ...results import quantities as qt
 from ..messages import say
 from ..registry import OPERATIONS
@@ -466,3 +466,28 @@ def bolt_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = Non
                           "tail (spec 014, D3, D6)",
             "bolts": [bolts.as_dict(t) for t in found],
             "extremes": {str(k): v for k, v in bolts.extremes(found).items()}}
+
+
+@OPERATIONS.operation("joint_values", toolset="results")
+def joint_values(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
+                 joint: Optional[int] = None, allow_invalid: bool = False) -> dict:
+    """The joints in a stage (spec 015, D8): per joint, its pairs of nodes
+    along it from its first vertex, each with its distance s (m), its place,
+    sigma_n (kPa, COMPRESSION POSITIVE), tau (kPa, positive when its plus
+    face, on its left, slides towards its end), the jumps d_n (m, positive
+    when it opens) and d_s, the plastic slip, its state (elastic, slipping,
+    open) and whether it is on its residual. ``joint``: one only (its
+    index). What is not in the stage is not there. Per joint, the largest
+    sigma_n and |tau| and how many pairs slip or are open."""
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    view = _view(r, views, stage)
+    found = joints.tables(r, view.stage)
+    if joint is not None:
+        k = coerce_value(joint, int, "joint")
+        found = [t for t in found if t.joint == k]
+    return {"state": opened.status, "stage": view.info["id"],
+            "units": {"sigma_n": "kPa", "tau": "kPa", "s": "m", "d_n": "m", "d_s": "m"},
+            "convention": "sigma_n compression positive; tau positive when the plus face (on "
+                          "the left of the joint) slides towards its end; d_n positive opening",
+            "joints": [joints.as_dict(t) for t in found],
+            "extremes": {str(k): v for k, v in joints.extremes(found).items()}}

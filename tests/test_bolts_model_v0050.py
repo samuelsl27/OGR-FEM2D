@@ -178,16 +178,14 @@ class TestTheFile:
     def test_version_9_keeps_it_and_8_is_read(self):
         m = ed.set_bolt(_bolted(md.INTERFACE, plate=False, bond_strength=100.0), 0, pull=50.0)
         d = ogr_file.to_dict(m)
-        assert d["format_version"] == 9
+        assert d["format_version"] == ogr_file.FORMAT_VERSION
         back = ogr_file.from_dict(d)
         assert back.bolts == m.bolts and back.bolt_properties == m.bolt_properties
-        old = ogr_file.to_dict(_models.tunnel())
-        for key in ("bolt_properties", "bolts"):
-            old.pop(key)
-        old["format_version"] = 8
+        import _format
+        old = _format.as_version_8(ogr_file.to_dict(_models.tunnel()))
         read = ogr_file.from_dict(old)
         assert read.bolts == () and read.bolt_properties == ()
-        assert ogr_file.to_dict(read)["format_version"] == 9
+        assert ogr_file.to_dict(read)["format_version"] == ogr_file.FORMAT_VERSION
 
     def test_the_fingerprint(self):
         bare = _models.tunnel()

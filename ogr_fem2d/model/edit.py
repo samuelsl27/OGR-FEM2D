@@ -72,7 +72,8 @@ RULES = ("boundary_unknown", "vertex_unknown", "segment_unknown", "not_on_segmen
          "water_surface_unknown")
 
 #: The prefix of the ids ``next_id`` gives, by kind of boundary.
-ID_PREFIX = {md.EXTERNAL: "ext", md.MATERIAL: "mat", md.EXCAVATION: "exc", md.STAGE: "stg"}
+ID_PREFIX = {md.EXTERNAL: "ext", md.MATERIAL: "mat", md.EXCAVATION: "exc", md.STAGE: "stg",
+             md.JOINT: "jnt"}
 
 
 def _fail(rule: str, where: str, message: str):
@@ -216,6 +217,7 @@ def delete_boundary(m: md.Model, boundary_id: str, with_dependents: bool = False
               f"{', '.join(names)} depend on it: delete them first, or delete it with "
               "its dependents")
     return replace(m, boundaries=tuple(x for x in m.boundaries if x.id != b.id),
+                   joints=tuple(j for j in m.joints if j.boundary != b.id),
                    conditions=tuple(c for k, c in enumerate(m.conditions) if k not in conds),
                    loads=tuple(ld for k, ld in enumerate(m.loads) if k not in lds),
                    liners=tuple(ln for k, ln in enumerate(m.liners) if k not in lns))
@@ -752,6 +754,214 @@ def ungroup_bolts(m: md.Model, pattern: str) -> md.Model:
 
 
 # ----------------------------------------------------- the field stress
+# ---------------------------------------------------------------- joints
+def next_joint_property_id(m: md.Model) -> str:
+    taken = {x.id for x in m.joint_properties}
+    k = 1
+    while f"j{k}" in taken:
+        k += 1
+    return f"j{k}"
+
+
+def _joint_property(m: md.Model, property_id: str) -> md.JointProperty:
+    p = m.joint_property(property_id)
+    if p is None:
+        known = ", ".join(repr(x.id) for x in m.joint_properties) or "none"
+        _fail("joint_property_unknown", f"joint property {property_id!r}",
+              f"does not exist (the joint properties are: {known})")
+    return p
+
+
+def add_joint_property(m: md.Model, property_id: str | None = None, **values) -> md.Model:
+    """A new joint property at the end of the list, with ``values`` (the
+    fields of ``JointProperty``; spec 015, D9)."""
+    pid = next_joint_property_id(m) if property_id is None else property_id
+    p = _changed(md.JointProperty(pid), values, f"joint property {pid!r}",
+                 _fields(md.JointProperty, ("id",)))
+    return md.refuse_new_problems(m, replace(m, joint_properties=m.joint_properties + (p,)))
+
+
+def set_joint_property(m: md.Model, property_id: str, **changes) -> md.Model:
+    p = _changed(_joint_property(m, property_id), changes, f"joint property {property_id!r}",
+                 _fields(md.JointProperty, ("id",)))
+    return md.refuse_new_problems(m, replace(m, joint_properties=tuple(
+        p if x.id == property_id else x for x in m.joint_properties)))
+
+
+def delete_joint_property(m: md.Model, property_id: str) -> md.Model:
+    """Refused while a joint or a network has it."""
+    _joint_property(m, property_id)
+    users = ([f"joint {k}" for k, j in enumerate(m.joints) if j.property == property_id]
+             + [f"joint network {x.id!r}" for x in m.joint_networks if x.property == property_id])
+    if users:
+        _fail("in_use", f"joint property {property_id!r}",
+              f"{', '.join(users[:8])}{', ...' if len(users) > 8 else ''} have it: give them "
+              "another first")
+    return replace(m, joint_properties=tuple(x for x in m.joint_properties
+                                             if x.id != property_id))
+
+
+def joint_stages(m: md.Model, install: str | None = None,
+                 slip: str | None = None) -> tuple[tuple[bool, ...], tuple[bool, ...]]:
+    """(installed, slips) of a joint installed from stage ``install`` (None:
+    the first) and slipping from ``slip`` (None: from its installation;
+    spec 015, D7)."""
+    first = 0 if install is None else m.stage_index(install)
+    slips_from = first if slip is None else m.stage_index(slip)
+    if slips_from < first:
+        _fail("joint", "joint", "slips from a stage before it is installed (spec 015, D7)")
+    n = len(m.stages)
+    return tuple(i >= first for i in range(n)), tuple(i >= slips_from for i in range(n))
+
+
+def _with_joints(m: md.Model, lines, property_id: str, open_start: bool, open_end: bool,
+                 installed, slips, network: str = "", name: str = "") -> md.Model:
+    """``m`` with a joint on every polyline of ``lines``, each cut with the
+    other boundaries (cuts.cut)."""
+    from . import cuts
+    _joint_property(m, property_id)
+    out = m
+    ids = []
+    for vertices in lines:
+        bid = next_id(out, md.JOINT)
+        b = md.Boundary(bid, md.JOINT, tuple(_pt(v) for v in vertices), False, (), name)
+        _check(replace(out, boundaries=out.boundaries + (b,)), b)
+        out = replace(out, boundaries=out.boundaries + (b,),
+                      joints=out.joints + (md.Joint(bid, property_id, bool(open_start),
+                                                    bool(open_end), tuple(installed),
+                                                    tuple(slips), network),))
+        ids.append(bid)
+    out = md.refuse_new_problems(m, out)
+    for bid in ids:
+        out = cuts.cut(out, bid).model
+        out = _trimmed(out, bid)
+    return out
+
+
+def _trimmed(m: md.Model, bid: str) -> md.Model:
+    """The joint on boundary ``bid`` without its stretches outside the
+    external boundary (it is cut first, so its ends there are vertices of
+    both): a joint drawn beyond the model ends on it (spec 015, D3; the
+    program of reference cuts it alike, D07)."""
+    from . import networks
+    ext = next((b for b in m.boundaries if b.kind == md.EXTERNAL), None)
+    if ext is None:
+        return m
+    poly = [(float(v[0]), float(v[1])) for v in ext.vertices]
+    b = m.boundary(bid)
+    keep = [networks._inside(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), poly)
+            for p, q in zip(b.vertices, b.vertices[1:])]
+    if all(keep):
+        return m
+    if not any(keep):
+        _fail("joint", md.boundary_name(b), "is outside the external boundary")
+    first, last = keep.index(True), len(keep) - 1 - keep[::-1].index(True)
+    if not all(keep[first:last + 1]):
+        _fail("joint", md.boundary_name(b), "leaves the external boundary and enters it again: "
+                                            "draw it as two joints")
+    return _put(m, replace(b, vertices=b.vertices[first:last + 2]))
+
+
+def add_joint(m: md.Model, property_id: str, vertices, open_start: bool = False,
+              open_end: bool = False, install: str | None = None, slip: str | None = None,
+              name: str = "") -> md.Model:
+    """A joint of ``property_id`` along the polyline ``vertices`` (spec 015,
+    D3, D9): a boundary of kind joint, cut with those it crosses as any
+    boundary, installed from ``install`` and slipping from ``slip``."""
+    installed, slips = joint_stages(m, install, slip)
+    return _with_joints(m, [vertices], property_id, open_start, open_end, installed, slips,
+                        name=name)
+
+
+def set_joint(m: md.Model, index: int, **changes) -> md.Model:
+    """Its property, its ends, its stages (``installed``, ``slips``)."""
+    k = _index(m.joints, index, "joint")
+    j = _changed(m.joints[k], changes, f"joint {k}", _fields(md.Joint, ("boundary",)))
+    return md.refuse_new_problems(m, replace(m, joints=m.joints[:k] + (j,) + m.joints[k + 1:]))
+
+
+def delete_joint(m: md.Model, index: int) -> md.Model:
+    """The joint and its boundary (the vertices it put in others stay)."""
+    k = _index(m.joints, index, "joint")
+    bid = m.joints[k].boundary
+    return replace(m, joints=m.joints[:k] + m.joints[k + 1:],
+                   boundaries=tuple(b for b in m.boundaries if b.id != bid))
+
+
+def next_network_id(m: md.Model) -> str:
+    taken = {x.id for x in m.joint_networks}
+    k = 1
+    while f"net{k}" in taken:
+        k += 1
+    return f"net{k}"
+
+
+def _network(m: md.Model, network_id: str) -> md.JointNetwork:
+    for x in m.joint_networks:
+        if x.id == network_id:
+            return x
+    known = ", ".join(repr(x.id) for x in m.joint_networks) or "none"
+    _fail("joint_network_unknown", f"joint network {network_id!r}",
+          f"does not exist (the networks are: {known})")
+
+
+def _generate(m: md.Model, x: md.JointNetwork) -> md.Model:
+    from . import networks
+    lines = networks.segments(m, x)
+    if not lines:
+        _fail("joint_network", f"joint network {x.id!r}", "no joint falls inside its boundary")
+    return _with_joints(m, lines, x.property, x.open_ends, x.open_ends, x.installed, x.slips,
+                        network=x.id)
+
+
+def add_joint_network(m: md.Model, region: str, angle: float, spacing: float, property_id: str,
+                      origin=(0.0, 0.0), length: float | None = None, bridge: float = 0.0,
+                      shift: float = 0.0, open_ends: bool = False, install: str | None = None,
+                      slip: str | None = None, network_id: str | None = None) -> md.Model:
+    """A family of parallel joints inside the closed boundary ``region``
+    (spec 015, D10; ``networks.segments``), its joints in the model with the
+    network's id."""
+    installed, slips = joint_stages(m, install, slip)
+    x = md.JointNetwork(next_network_id(m) if network_id is None else network_id, region,
+                        float(angle), float(spacing), property_id, _pt(origin),
+                        None if length is None else float(length), float(bridge), float(shift),
+                        bool(open_ends), installed, slips)
+    checked = md.refuse_new_problems(m, replace(m, joint_networks=m.joint_networks + (x,)))
+    return _generate(checked, x)
+
+
+def _without_network_joints(m: md.Model, network_id: str) -> md.Model:
+    mine = {j.boundary for j in m.joints if j.network == network_id}
+    return replace(m, joints=tuple(j for j in m.joints if j.network != network_id),
+                   boundaries=tuple(b for b in m.boundaries if b.id not in mine))
+
+
+def set_joint_network(m: md.Model, network_id: str, **changes) -> md.Model:
+    """The network with ``changes`` (its fields), its joints made again."""
+    x = _changed(_network(m, network_id), changes, f"joint network {network_id!r}",
+                 _fields(md.JointNetwork, ("id",)))
+    out = _without_network_joints(m, network_id)
+    out = replace(out, joint_networks=tuple(x if y.id == network_id else y
+                                            for y in out.joint_networks))
+    return _generate(out, x)
+
+
+def delete_joint_network(m: md.Model, network_id: str) -> md.Model:
+    """The network and its joints."""
+    _network(m, network_id)
+    out = _without_network_joints(m, network_id)
+    return replace(out, joint_networks=tuple(x for x in out.joint_networks
+                                             if x.id != network_id))
+
+
+def ungroup_joints(m: md.Model, network_id: str) -> md.Model:
+    """The joints of the network on their own (spec 015, D10)."""
+    _network(m, network_id)
+    return replace(m, joints=tuple(replace(j, network="") if j.network == network_id else j
+                                   for j in m.joints),
+                   joint_networks=tuple(x for x in m.joint_networks if x.id != network_id))
+
+
 def set_field(m: md.Model, field: md.ConstantField | md.GravityField | md.SurfaceGravityField
               ) -> md.Model:
     """The field stress: constant, or gravitational with its strata;

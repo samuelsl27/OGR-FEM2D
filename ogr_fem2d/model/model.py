@@ -59,6 +59,14 @@ undoing is going back to the one before (``history``). It holds:
   the bolts (``Bolt``: a property from a head to a tail, free in the plane,
   the stages it is installed in, the pull-out force on its head and its
   factors, its name and the pattern it came from);
+* since spec 015 (D9, D10): the joints. Their properties
+  (``JointProperty``, a table: the criterion, elastic, Mohr-Coulomb or
+  Barton-Bandis; kn and ks; c, phi, psi, the tension cut-off and the
+  residual; JRC, JCS, phi_r and phi_max; whether the strength reduction
+  reduces it), the joints (``Joint``: a boundary of kind ``joint``, an open
+  polyline cut with the others as they are, its property, its two ends,
+  the stages it is installed in and those it slips in, the network it came
+  from) and the networks of parallel joints (``JointNetwork``, D10);
 * since spec 010 (D3, D5, D6): the water. The water surfaces
   (``WaterSurface``: water tables and piezometric lines, polylines out of
   the mesh), the water of every material (its method of the core,
@@ -102,7 +110,10 @@ EXTERNAL = "external"
 MATERIAL = "material"
 EXCAVATION = "excavation"
 STAGE = "stage"
-BOUNDARY_KINDS = (EXTERNAL, MATERIAL, EXCAVATION, STAGE)
+#: a joint (spec 015, D9): an open polyline that parts the mesh, not a
+#: side of any region
+JOINT = "joint"
+BOUNDARY_KINDS = (EXTERNAL, MATERIAL, EXCAVATION, STAGE, JOINT)
 #: the kinds that must be closed (M05 of the interface analysis)
 CLOSED_KINDS = (EXTERNAL, EXCAVATION)
 
@@ -566,6 +577,85 @@ class Bolt:
     pattern: str = ""
 
 
+# ---------------------------------------------------------------- joints
+#: the criteria of a joint (spec 015, D1, D6), those of the engine
+JOINT_ELASTIC, JOINT_MOHR_COULOMB, JOINT_BARTON_BANDIS = (
+    "elastic", "mohr_coulomb", "barton_bandis")
+JOINT_CRITERIA = (JOINT_ELASTIC, JOINT_MOHR_COULOMB, JOINT_BARTON_BANDIS)
+
+
+@dataclass(frozen=True)
+class JointProperty:
+    """The property of a joint (spec 015, D6, D9, D11), in kPa, kPa/m and
+    degrees: its criterion; kn and ks; for Mohr-Coulomb c, phi, psi and the
+    tension cut-off, and, if it has a residual, the residual c, phi and
+    tension cut-off; for Barton-Bandis JRC, JCS, phi_r, phi_max (70 degrees,
+    Barton and Choubey 1977) and psi, and whether it has a residual (JRC =
+    0); whether the strength reduction reduces it. The defaults are those
+    of the program of reference (D07 of the interface analysis: Kn 100 000
+    and Ks 10 000 MPa/m, phi 35, JRC 9, JCS 90 MPa, phi_r 28): they change
+    the result and go with it (rule 12)."""
+    id: str
+    name: str = ""
+    color: str = "#7a3db8"
+    criterion: str = JOINT_ELASTIC
+    kn: float = 1.0e8
+    ks: float = 1.0e7
+    cohesion: float = 0.0
+    phi: float = 35.0
+    psi: float = 0.0
+    tension: float = 0.0
+    residual: bool = False
+    residual_cohesion: float = 0.0
+    residual_phi: float = 35.0
+    residual_tension: float = 0.0
+    jrc: float = 9.0
+    jcs: float = 90000.0
+    phi_r: float = 28.0
+    max_angle: float = 70.0
+    ssr: bool = True
+
+
+@dataclass(frozen=True)
+class Joint:
+    """A joint (spec 015, D3, D7, D9): ``boundary``, the id of a boundary of
+    kind ``joint`` (its vertices, from its first to its last: the plus face
+    is on its left); its property; whether its first and its last ends are
+    open (closed by default); the stages it is installed in (from one on to
+    the last: a joint is not taken out) and those its strength acts in
+    ("slips from", from one on, inside the installed ones); the network it
+    came from (empty: drawn alone)."""
+    boundary: str
+    property: str
+    open_start: bool = False
+    open_end: bool = False
+    installed: tuple[bool, ...] = ()
+    slips: tuple[bool, ...] = ()
+    network: str = ""
+
+
+@dataclass(frozen=True)
+class JointNetwork:
+    """A family of parallel joints (spec 015, D10) inside the closed boundary
+    ``region``: at ``angle`` degrees from the horizontal, ``spacing`` apart
+    (normal to them), one through ``origin``; of infinite length (cut by
+    the boundary) or of ``length`` with ``bridge`` between two of one line
+    and the lines shifted by ``shift`` (a fraction of length + bridge) one
+    from the next; their property, ends and stages as a joint's."""
+    id: str
+    region: str
+    angle: float
+    spacing: float
+    property: str
+    origin: Point = (0.0, 0.0)
+    length: float | None = None
+    bridge: float = 0.0
+    shift: float = 0.0
+    open_ends: bool = False
+    installed: tuple[bool, ...] = ()
+    slips: tuple[bool, ...] = ()
+
+
 # ------------------------------------------------------------------ mesh
 @dataclass(frozen=True)
 class StoredMesh:
@@ -579,6 +669,10 @@ class StoredMesh:
     notes: Mapping = field(default_factory=dict)
     warnings: tuple[str, ...] = ()
     source: str = ""
+    #: the joints (spec 015, D3): the joint elements of the mesher
+    #: (``mesh.joints.JointElement``) and every node split with its copies
+    joints: tuple = ()
+    copies: Mapping = field(default_factory=dict)
 
     def boundary(self, a: int, b: int) -> MeshBoundary | None:
         """The boundary of the mesher's segment a-b, whichever way named."""
@@ -724,6 +818,16 @@ class Model:
     #: the bolts (spec 014, D14)
     bolt_properties: tuple[BoltProperty, ...] = ()
     bolts: tuple[Bolt, ...] = ()
+    #: the joints (spec 015, D9, D10)
+    joint_properties: tuple[JointProperty, ...] = ()
+    joints: tuple[Joint, ...] = ()
+    joint_networks: tuple[JointNetwork, ...] = ()
+
+    def joint_property(self, property_id: str) -> JointProperty | None:
+        for x in self.joint_properties:
+            if x.id == property_id:
+                return x
+        return None
 
     def bolt_property(self, property_id: str) -> BoltProperty | None:
         for x in self.bolt_properties:
@@ -781,7 +885,7 @@ RULES = (
     "left_of_axis", "material", "material_id", "stage", "assignment",
     "released", "field", "default_restraint", "condition", "load", "mesh", "solver",
     "ssr", "ssr_area", "water_surface", "water", "grid", "liner_property", "liner",
-    "bolt_property", "bolt",
+    "bolt_property", "bolt", "joint_property", "joint", "joint_network",
 )
 
 
@@ -852,6 +956,8 @@ def _boundary_problems(m: Model, add) -> None:
             continue
         if b.kind in CLOSED_KINDS and not b.closed:
             add("boundary", where, f"a boundary of kind {b.kind!r} must be closed")
+        if b.kind == JOINT and b.closed:
+            add("boundary", where, "a joint is an open polyline (spec 015, D9)")
         if len(b.vertices) < (3 if b.closed else 2):
             add("boundary", where, "too few vertices: three for a closed boundary, two "
                                    "for an open one")
@@ -1496,6 +1602,112 @@ def _bolt_problems(m: Model, add) -> None:
             add("bolt", where, "the bonded length of its tieback is not below its length")
 
 
+def joint_law(p: JointProperty):
+    """The engine's law of a joint property (spec 015): radians, the same
+    kPa and kPa/m."""
+    from ..engine.reference import joint as _jt
+    r = math.radians
+    if p.criterion == JOINT_MOHR_COULOMB:
+        rest = ((p.residual_cohesion, r(p.residual_phi), p.residual_tension) if p.residual
+                else (None, None, None))
+        return _jt.JointLaw(p.kn, p.ks, _jt.MOHR_COULOMB, p.cohesion, r(p.phi), r(p.psi),
+                            p.tension, *rest, ssr=p.ssr)
+    if p.criterion == JOINT_BARTON_BANDIS:
+        return _jt.JointLaw(p.kn, p.ks, _jt.BARTON_BANDIS, psi=r(p.psi), jrc=p.jrc, jcs=p.jcs,
+                            phi_r=r(p.phi_r), max_angle=r(p.max_angle), residual=p.residual,
+                            ssr=p.ssr)
+    return _jt.JointLaw(p.kn, p.ks, ssr=p.ssr)
+
+
+def joint_property_problems(p: JointProperty) -> list[str]:
+    """What is wrong with the numbers of a joint property (spec 015): those
+    of its law in the engine, in the user's words."""
+    from ..engine.reference import joint as _jt
+    if p.criterion not in JOINT_CRITERIA:
+        return [f"the criterion {p.criterion!r} is not one of {JOINT_CRITERIA}"]
+    numbers = (p.kn, p.ks, p.cohesion, p.phi, p.psi, p.tension, p.residual_cohesion,
+               p.residual_phi, p.residual_tension, p.jrc, p.jcs, p.phi_r, p.max_angle)
+    if not _finite(*numbers):
+        return ["its values are numbers"]
+    out = []
+    for flag in (p.residual, p.ssr):
+        if not isinstance(flag, bool):
+            out.append("its marks are true or false")
+    return out + _jt.law_problems(joint_law(p))
+
+
+def _joint_problems(m: Model, add) -> None:
+    """The joints (spec 015, D9, D10): their properties, with unique ids and
+    valid numbers; each joint on a boundary of kind joint (one joint per
+    such boundary and one such boundary per joint), with a property that
+    exists, its ends true or false, installed from one stage to the last
+    and slipping from one stage on inside them; the networks, on a closed
+    boundary, with a spacing and a length above 0, a bridge from 0 and a
+    shift in [0, 1); none in axisymmetry (D14)."""
+    seen = set()
+    for x in m.joint_properties:
+        where = f"joint property {x.id!r}" + (f" ({x.name})" if x.name else "")
+        if not isinstance(x.id, str) or not x.id or x.id in seen:
+            add("joint_property", where, "needs an id of its own")
+        seen.add(x.id)
+        for why in joint_property_problems(x):
+            add("joint_property", where, why)
+    n = len(m.stages)
+    if m.joints and m.analysis == AXISYMMETRIC:
+        add("joint", "model", "joints in axisymmetry are out of spec 015 (D14)")
+    kinds = {b.id: b for b in m.boundaries}
+    used = set()
+    flags = lambda v: isinstance(v, bool)
+    for k, j in enumerate(m.joints):
+        b = kinds.get(j.boundary)
+        where = f"joint {k}" + (f" ({b.name})" if b is not None and b.name else "")
+        if b is None or b.kind != JOINT:
+            add("joint", where, f"boundary {j.boundary!r} is not a boundary of kind joint")
+        elif j.boundary in used:
+            add("joint", where, f"boundary {j.boundary!r} has two joints")
+        used.add(j.boundary)
+        if m.joint_property(j.property) is None:
+            add("joint", where, f"property {j.property!r} does not exist")
+        if not (isinstance(j.open_start, bool) and isinstance(j.open_end, bool)):
+            add("joint", where, "whether each end is open is true or false")
+        if not (_per_stage(j.installed, n, flags) and _per_stage(j.slips, n, flags)):
+            add("joint", where, f"needs two flags per stage ({n}): installed, and slipping")
+            continue
+        if True in j.installed and not all(j.installed[j.installed.index(True):]):
+            add("joint", where, "is installed from one stage to the last: a joint is not taken "
+                                "out (spec 015, D7)")
+        if any(s and not i for s, i in zip(j.slips, j.installed)) or (
+                True in j.slips and not all(j.slips[j.slips.index(True):])):
+            add("joint", where, "slips from one stage on, in the stages it is installed in")
+        if j.network and not any(x.id == j.network for x in m.joint_networks):
+            add("joint", where, f"network {j.network!r} does not exist")
+    for b in m.boundaries:
+        if b.kind == JOINT and b.id not in used:
+            add("joint", boundary_name(b), "a boundary of kind joint with no joint on it")
+    ids = set()
+    for x in m.joint_networks:
+        where = f"joint network {x.id!r}"
+        if not isinstance(x.id, str) or not x.id or x.id in ids:
+            add("joint_network", where, "needs an id of its own")
+        ids.add(x.id)
+        region = kinds.get(x.region)
+        if region is None or not region.closed:
+            add("joint_network", where, f"boundary {x.region!r} is not a closed boundary")
+        if m.joint_property(x.property) is None:
+            add("joint_network", where, f"property {x.property!r} does not exist")
+        if not (_finite(x.angle, x.spacing, x.bridge, x.shift) and _point(x.origin)):
+            add("joint_network", where, "its values are numbers")
+            continue
+        if not x.spacing > 0.0:
+            add("joint_network", where, "the spacing is above 0")
+        if x.length is not None and not (_finite(x.length) and x.length > 0.0):
+            add("joint_network", where, "the length is above 0 (None: infinite)")
+        if not x.bridge >= 0.0 or not 0.0 <= x.shift < 1.0:
+            add("joint_network", where, "the bridge is from 0 and the shift from 0 to below 1")
+        if not (_per_stage(x.installed, n, flags) and _per_stage(x.slips, n, flags)):
+            add("joint_network", where, f"needs two flags per stage ({n})")
+
+
 def problems(m: Model) -> list[Problem]:
     """Every problem of the model as a document, in the order found (empty
     when valid). The regions are checked when the rest allows it."""
@@ -1522,6 +1734,7 @@ def problems(m: Model) -> list[Problem]:
     _water_problems(m, add)
     _liner_problems(m, add)
     _bolt_problems(m, add)
+    _joint_problems(m, add)
     return out
 
 

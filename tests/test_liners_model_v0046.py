@@ -158,10 +158,8 @@ class TestTheFile:
         assert d["format_version"] == ogr_file.FORMAT_VERSION       # 9 since spec 014
         back = ogr_file.from_dict(d)
         assert back.liners == m.liners and back.liner_properties == m.liner_properties
-        old = ogr_file.to_dict(_models.tunnel())
-        for key in ("liner_properties", "liners", "bolt_properties", "bolts"):
-            old.pop(key)
-        old["format_version"] = 7
+        import _format
+        old = _format.as_version_7(ogr_file.to_dict(_models.tunnel()))
         read = ogr_file.from_dict(old)
         assert read.liners == () and read.liner_properties == ()
         assert ogr_file.to_dict(read)["format_version"] == ogr_file.FORMAT_VERSION

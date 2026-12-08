@@ -366,6 +366,12 @@ ES = {
         "Una propiedad de bulón no está bien dada: Soporte > Propiedades de bulón.",
     "A bolt is not well given: Support > Edit Bolt.":
         "Un bulón no está bien dado: Soporte > Editar bulón.",
+    "A joint property is not well given: Joints > Joint Properties.":
+        "Una propiedad de junta no está bien dada: Juntas > Propiedades de junta.",
+    "A joint is not well given: Joints > Edit Joint.":
+        "Una junta no está bien dada: Juntas > Editar junta.",
+    "A joint network is not well given: Joints > Edit Joint Network.":
+        "Una red de juntas no está bien dada: Juntas > Editar red de juntas.",
     "The grid of pressures is not well given: Groundwater.":
         "La rejilla de presiones está mal dada: Agua.",
     "The mesh is not well formed: Mesh > Discretize and Mesh.":

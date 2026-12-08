@@ -16,6 +16,9 @@ written now without them. Version 7 (spec 012, D10) adds ``materials`` and
 ``released`` to every assignment; a file of version 6 is one written now
 without them. Version 8 (spec 013, D14) adds ``liner_properties`` and
 ``liners`` at the top; a file of version 7 is one written now without them.
+Version 9 (spec 014, D14) adds ``bolt_properties`` and ``bolts``; version 10
+(spec 015, D9) adds ``joint_properties``, ``joints`` and ``joint_networks``
+at the top and ``joints`` and ``copies`` to the mesh.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -32,9 +35,23 @@ NEWLINE = chr(10)
 SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 
 
+def as_version_9(d: dict) -> dict:
+    """The content ``d`` of a file of version 10 (parsed), as version 9
+    wrote it: the same dict, changed (spec 015, D9)."""
+    for key in ("joint_properties", "joints", "joint_networks"):
+        d.pop(key)
+    if d["mesh"] is not None:
+        d["mesh"].pop("joints")
+        d["mesh"].pop("copies")
+    d["format_version"] = 9
+    return d
+
+
 def as_version_8(d: dict) -> dict:
-    """The content ``d`` of a file of version 9 (parsed), as version 8
+    """The content ``d`` of a file of version 10 or 9 (parsed), as version 8
     wrote it: the same dict, changed (spec 014, D14)."""
+    if d["format_version"] == 10:
+        as_version_9(d)
     d.pop("bolt_properties")
     d.pop("bolts")
     d["format_version"] = 8
@@ -44,7 +61,7 @@ def as_version_8(d: dict) -> dict:
 def as_version_7(d: dict) -> dict:
     """The content ``d`` of a file of version 9 or 8 (parsed), as version 7
     wrote it: the same dict, changed."""
-    if d["format_version"] == 9:
+    if d["format_version"] >= 9:
         as_version_8(d)
     d.pop("liner_properties")
     d.pop("liners")
@@ -121,7 +138,7 @@ def as_version_3(d: dict) -> dict:
 def lines_as_version_3(lines: list[str]) -> list[str]:
     """The lines of a file of version 6, 5 or 4 without what versions 4 to 6
     add, and with its number: the lines version 3 wrote for the same model."""
-    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9)):
+    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

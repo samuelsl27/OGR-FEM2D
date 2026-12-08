@@ -84,17 +84,23 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte C — v0.0.55: el modelo, el archivo, la traducción, las redes, las operaciones y los resultados
 
-- [ ] T10. **El modelo** (D9): `JointProperty`, `Joint`, `JointNetwork`, la clase de contorno
+- [x] T10. **El modelo** (D9): `JointProperty`, `Joint`, `JointNetwork`, la clase de contorno
   `joint`; sus reglas; `regions` y `cuts` con juntas; las ediciones.
-- [ ] T11. **El archivo** versión 10, que lee la 9; la huella; `docs/modelo/formato.md`.
-- [ ] T12. **La traducción**: las juntas a la malla y al motor; las condiciones sobre las copias;
+- [x] T11. **El archivo** versión 10, que lee la 9; la huella; `docs/modelo/formato.md`.
+- [x] T12. **La traducción**: las juntas a la malla y al motor; las condiciones sobre las copias;
   `deciding_values` (los valores por defecto, la regla, φmáx, los extremos, el SSR; regla 12); los
   errores con el nombre de la junta.
-- [ ] T13. **Las redes** (D10) y **las operaciones**: `joint_property_set`, `joint_property_delete`,
+- [x] T13. **Las redes** (D10) y **las operaciones**: `joint_property_set`, `joint_property_delete`,
   `joint_add`, `joint_edit`, `joint_delete`, `joint_network_add`, `joint_network_edit`,
   `joint_ungroup`; el catálogo.
-- [ ] T14. **Los resultados**: por fase en el `.h5`; `joint_values`; el informe. Cierre de la parte C
+- [x] T14. **Los resultados**: por fase en el `.h5`; `joint_values`; el informe. Cierre de la parte C
   (changelog, 0.0.55).
+
+  *Hecho (2026-12-08, v0.0.55)*, T10 a T14 en un commit: `tests/test_joints_model_v0055.py` (13
+  tests); `model/joints.py`, `model/networks.py`, `results/joints.py`. Mutaciones, 11 de 11 (10 a la
+  primera; la condición en un vértice partido se escapó y ganó su test); la lista, en el changelog.
+  **Encontrado**: una junta dibujada más allá del exterior (ahora se recorta); la residual por
+  defecto por encima del pico.
 
 ## Parte D — v0.0.56: la interfaz
 

@@ -33,7 +33,7 @@ _WORDS = {
     # the kinds of analysis and of boundary, the restraints, the mesh kinds
     "plane_strain": "plane_strain", "axisymmetric": "axisymmetric",
     "external": "external", "excavation": "excavation", "material": "material",
-    "stage": "stage", "graded": "graded", "uniform": "uniform",
+    "stage": "stage", "graded": "graded", "uniform": "uniform", "joint": "joint",
     # the matches of Drucker-Prager (plane_strain is above)
     "outer": "outer", "inner": "inner",
     # the states of the results
@@ -401,6 +401,46 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.bolt_plate", "bolt property {property}: plate on the head"),
     _spec("fem.deciding.bolt_plate.why",
           "with a plate the head moves with the rock; without one it may slip (spec 014, D2)"),
+    # the joints (spec 015)
+    _spec("fem.deciding.joint_integration", "joints: integration"),
+    _spec("fem.deciding.joint_integration.value", "Newton-Cotes, at the nodes"),
+    _spec("fem.deciding.joint_integration.why",
+          "every pair of nodes is a point of the law, with no oscillation of the traction along "
+          "a stiff joint (Schellekens and de Borst 1993; spec 015, D2)"),
+    _spec("fem.deciding.joint_tension", "joints: open in tension"),
+    _spec("fem.deciding.joint_tension.value", "no traction and no normal stiffness"),
+    _spec("fem.deciding.joint_tension.why",
+          "the tension cut-off of Lourenço (1996), with no factor of stiffness (spec 015, D4)"),
+    _spec("fem.deciding.joint_entry", "joints: the state they enter with"),
+    _spec("fem.deciding.joint_entry.value", "in equilibrium with the ground (no initial jump)"),
+    _spec("fem.deciding.joint_entry.why",
+          "the traction is the mean of sigma . n of the elements of its two faces (spec 015, D5)"),
+    _spec("fem.deciding.joint_stiffness", "joint property {property}: kn and ks (kPa/m)"),
+    _spec("fem.deciding.joint_stiffness.why",
+          "the defaults are those of the program of reference (spec 015, D9)"),
+    _spec("fem.deciding.joint_max_angle", "joint property {property}: phi_max (deg)"),
+    _spec("fem.deciding.joint_max_angle.why",
+          "arctan(tau / sigma_n) at most, as suggested by Barton and Choubey (1977) "
+          "(spec 015, D6)"),
+    _spec("fem.deciding.joint_ssr", "joint property {property}: reduced by the SSR"),
+    _spec("fem.deciding.joint_ssr.why",
+          "marked by default, as the materials; the program of reference does not reduce the "
+          "joints by default (spec 015, D11)"),
+    _spec("fem.deciding.joint_ends", "{joint}: ends (first, last)"),
+    _spec("fem.deciding.joint_ends.why",
+          "closed by default: its two faces are one node there (spec 015, D3)"),
+    _spec("fem.report.title.joints", "Joints"),
+    _spec("fem.report.joint_property", "Joint property {property}"),
+    _spec("fem.report.joint_property.value",
+          "{criterion}: kn {kn}, ks {ks} kPa/m; {strength}; reduced by the SSR {ssr}"),
+    _spec("fem.report.joint", "{joint}"),
+    _spec("fem.report.joint.value",
+          "{property}, {vertices} vertices, ends {ends}; installed in {stages}, slipping in "
+          "{slips}"),
+    _spec("fem.report.joint_values", "{stage}: {joint}"),
+    _spec("fem.report.joint_values.value",
+          "max sigma_n {sigma_n} (compression positive), max |tau| {tau}; {slipping} pairs "
+          "slipping and {open} open of {points}"),
     _spec("fem.report.title.bolts", "Bolts"),
     _spec("fem.report.bolt_property", "Bolt property {property}"),
     _spec("fem.report.bolt_property.value",

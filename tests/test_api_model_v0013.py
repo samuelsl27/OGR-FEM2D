@@ -68,6 +68,13 @@ EDITS = {
     "add_bolt": "bolt_add", "next_pattern_id": "bolt_pattern_add",
     "add_bolt_pattern": "bolt_pattern_add", "set_bolt": "bolt_edit", "delete_bolt": "bolt_delete",
     "ungroup_bolts": "bolt_ungroup",
+    # the joints (spec 015)
+    "next_joint_property_id": "joint_property_set", "add_joint_property": "joint_property_set",
+    "set_joint_property": "joint_property_set", "delete_joint_property": "joint_property_delete",
+    "joint_stages": "joint_edit", "add_joint": "joint_add", "set_joint": "joint_edit",
+    "delete_joint": "joint_delete", "next_network_id": "joint_network_add",
+    "add_joint_network": "joint_network_add", "set_joint_network": "joint_network_edit",
+    "delete_joint_network": "joint_network_delete", "ungroup_joints": "joint_ungroup",
 }
 STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "rename_stage": "stage_rename", "set_excavated": "region_excavate",

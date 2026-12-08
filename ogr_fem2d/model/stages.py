@@ -71,8 +71,13 @@ def _each_stage_table(m: md.Model, change) -> md.Model:
     bolts = tuple(replace(b, installed=change(b.installed),
                           pull_factors=change(b.pull_factors) if b.pull_factors else ())
                   for b in m.bolts)
+    joints = tuple(replace(j, installed=change(j.installed), slips=change(j.slips))
+                   for j in m.joints)
+    networks = tuple(replace(x, installed=change(x.installed), slips=change(x.slips))
+                     for x in m.joint_networks)
     return replace(m, assignments=assignments, conditions=conditions, loads=loads,
-                   materials=materials, liners=liners, bolts=bolts)
+                   materials=materials, liners=liners, bolts=bolts, joints=joints,
+                   joint_networks=networks)
 
 
 def insert_stage(m: md.Model, index: int, stage_id: str, name: str = "") -> md.Model:

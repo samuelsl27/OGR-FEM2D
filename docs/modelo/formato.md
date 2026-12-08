@@ -119,12 +119,26 @@ La traducción (`model/bolts.py`): los cruces del bulón con los lados de la mal
 de un T6), sus puntos y los elementos que los contienen, cada tipo como un bulón del motor, y los
 números por metro (divididos por la separación); `docs/motor/bulones.md`.
 
+### Juntas (`JointProperty`, `Joint`, `JointNetwork`; spec 015, D9, D10)
+
+| Pieza | Campos |
+|---|---|
+| `JointProperty` | `id`, `name`, `color`; `criterion` (`elastic`, por defecto; `mohr_coulomb`; `barton_bandis`; D1); `kn`, `ks` (kPa/m; 10⁸ y 10⁷); `cohesion`, `tension` (kPa), `phi`, `psi` (grados; 35 y 0); `residual` (sí o no) con `residual_cohesion`, `residual_phi`, `residual_tension` (en Barton-Bandis, la residual es JRC = 0); `jrc` (9), `jcs` (kPa, 90 000), `phi_r` (28), `max_angle` (φmáx, 70; Barton y Choubey 1977); `ssr` (el SSR la reduce, sí; D11). Los valores por defecto son los de la referencia (D07) y van con el resultado (regla 12) |
+| `Joint` | `boundary`, el id de un contorno de clase `joint` (una polilínea abierta que se corta con los demás como ellos y se recorta en el exterior; la cara ⁺ es la de su izquierda); `property`; `open_start`, `open_end` (cerrados por defecto: sus dos caras son un nudo allí, D3); `installed`, una bandera por fase, desde una hasta la última (no se retira, D7); `slips`, desde una, dentro de las instaladas («desliza desde»: elástica antes); `network` (el id de su red; vacío: suelta) |
+| `JointNetwork` | `id`; `region` (un contorno cerrado); `angle` (grados desde la horizontal), `spacing` (m, normal a las juntas), `origin` (por donde pasa una); `length` (m; `None`: infinita, recortada al contorno), `bridge` (m entre dos de una línea) y `shift` (fracción de longitud + puente entre líneas); `open_ends`; `installed`, `slips`. Sus juntas se hacen al crearla o editarla (`networks.segments`) |
+
+La traducción (`model/joints.py`): cada junta, una cadena de puntos de la entrada del mallador
+(`JointInput`); los elementos junta de la malla guardada, cada uno con la ley de la propiedad de su
+junta y la fase desde la que desliza, y por fase si está instalada; una condición sobre un vértice o
+un tramo actúa sobre todas las copias de sus nudos; `docs/motor/juntas.md`.
+
 ### Malla
 
 `mesh_settings` son los `MeshSettings` del mallador (spec 003). `mesh` es la malla guardada (D3):
 `nodes`, `elements`, `element_region` (la **región** de cada elemento, no el material), `boundaries`
 (el mapa segmento → nudos y lados del mallador), `notes`, `warnings` y `source`, la huella de la
-entrada del mallador de la que salió.
+entrada del mallador de la que salió. Desde la versión 10 (spec 015), `joints` (los elementos junta:
+`joint`, `piece`, `elements`, `minus`, `plus`) y `copies` (`[nudo, [copias]]`).
 
 ### Ajustes del cálculo (`SolverSettings`)
 
@@ -218,13 +232,14 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `9`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `10`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
 | `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3), `water` (desde la versión 5: `pore_pressure`, `water_surfaces` (`{id de fase: id o null}`, o `null`), `hu`, `auto_hu`, `ru`, `constant_u`, `use_grid`, `sat_unit_weight`, `use_sat_unit_weight`, `k`, `kz`) |
 | `stages` | `id`, `name` |
+| `joint_properties`, `joints`, `joint_networks` | desde la versión 10 (spec 015, D9): las propiedades (`id`, `name`, `color`, `criterion` y los campos de `JointProperty`), las juntas (`boundary`, `property`, `open_start`, `open_end`, `installed` y `slips` como `{id de fase: true/false}`, `network`) y las redes (los campos de `JointNetwork`, `origin` como `[x, y]`, las fases como las juntas). Un archivo de la 9 se lee sin juntas |
 | `bolt_properties`, `bolts` | desde la versión 9 (spec 014, D14): las propiedades (`id`, `name`, `color`, `kind` y los campos de `BoltProperty`) y los bulones (`property`, `name`, `head`, `tail`, `installed` como `{id de fase: true/false}`, `pull`, `pull_factors` como `{id de fase: factor}` o `null`, `pattern`). Un archivo de la 8 se lee sin bulones |
 | `liner_properties`, `liners` | desde la versión 8 (spec 013, D14): las propiedades (`id`, `name`, `color`, `formulation`, `layers`, `components` con `E`, `nu`, `thickness`, `area`, `inertia`, `tension`, `compression`, `unit_weight`) y los revestimientos (`property`, `name`, `span`, `installed` como `{id de fase: true/false}`, `hinges`, `fixed_start`, `fixed_end`). Un archivo de la 7 se lee sin revestimientos |
 | `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`); desde la versión 7 (spec 012, D10), `materials` (`{id de fase: id de material}` o `null`) y `released` (`{id de fase: fracción}` o `null`). Un archivo de la 6 se lee con `null` en las dos |

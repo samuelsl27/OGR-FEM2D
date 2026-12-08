@@ -163,6 +163,22 @@ def _by_place(d: dict) -> dict:
             b["property"] = prop.get(b["property"], b["property"])
             b["installed"] = per_stage(b["installed"])
             b["pull_factors"] = per_stage(b["pull_factors"])
+    if "joints" in d:
+        prop = {x["id"]: k for k, x in enumerate(d["joint_properties"])}
+        network = {x["id"]: k for k, x in enumerate(d["joint_networks"])}
+        for x in d["joint_properties"]:
+            for key in ("id", "name", "color"):
+                x.pop(key)
+        for j in d["joints"]:
+            j["boundary"] = boundary.get(j["boundary"], j["boundary"])
+            j["property"] = prop.get(j["property"], j["property"])
+            j["network"] = network.get(j["network"], j["network"])
+            j["installed"], j["slips"] = per_stage(j["installed"]), per_stage(j["slips"])
+        for x in d["joint_networks"]:
+            x.pop("id")
+            x["region"] = boundary.get(x["region"], x["region"])
+            x["property"] = prop.get(x["property"], x["property"])
+            x["installed"], x["slips"] = per_stage(x["installed"]), per_stage(x["slips"])
     return d
 
 
@@ -191,6 +207,14 @@ def model_fingerprint(m) -> str:
     if not d.get("bolt_properties") and not d.get("bolts"):
         d.pop("bolt_properties", None)
         d.pop("bolts", None)
+    # the joints (spec 015): out when there are none, so a model without them
+    # keeps the fingerprint it had; the mesh's too
+    if not d.get("joint_properties") and not d.get("joints") and not d.get("joint_networks"):
+        for key in ("joint_properties", "joints", "joint_networks"):
+            d.pop(key, None)
+    if d["mesh"] is not None and not d["mesh"].get("joints"):
+        d["mesh"].pop("joints", None)
+        d["mesh"].pop("copies", None)
     return digest(_by_place(d))
 
 

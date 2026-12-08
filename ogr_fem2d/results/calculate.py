@@ -207,6 +207,17 @@ def _bolts_of(m: md.Model):
     return [(*b.head, *b.tail, m.bolt_property(b.property).spacing) for b in m.bolts]
 
 
+def _joints_of(m: md.Model):
+    """(joint, piece, x0, y0, x1, y1, pairs) of every joint element of the
+    stored mesh for the results file (spec 015, D8), or None without
+    joints."""
+    if not m.joints or m.mesh is None or not m.mesh.joints:
+        return None
+    nodes = m.mesh.nodes
+    return [(j.joint, j.piece, *nodes[j.minus[0]], *nodes[j.minus[1]], len(j.minus))
+            for j in m.mesh.joints]
+
+
 def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFERENCE,
               should_stop: Callable[[], bool] | None = None,
               level: int = store.GZIP_LEVEL,
@@ -245,7 +256,8 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                       analysis=m.analysis, mesh=mesh,
                       deciding=translate.deciding_values(m), level=level,
                       materials=[interface.material_row(x.law) for x in engine.materials],
-                      beams=_beams_of(m, engine), bolts=_bolts_of(m)) as w:
+                      beams=_beams_of(m, engine), bolts=_bolts_of(m),
+                      joints=_joints_of(m)) as w:
         solving = analysis.stages(engine, variant, heard if progress is not None else None,
                                   should_stop)
         try:

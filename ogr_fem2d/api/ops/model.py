@@ -82,6 +82,10 @@ def _cut(m: md.Model, bid: str, do: bool, added: list) -> md.Model:
 
 
 # ------------------------------------------------------------ boundaries
+#: the kinds a boundary is drawn as here: a joint is drawn with joint_add (spec 015)
+_DRAWN_KINDS = tuple(k for k in md.BOUNDARY_KINDS if k != md.JOINT)
+
+
 @OPERATIONS.operation("boundary_add", toolset="model", mutates=True)
 def boundary_add(ws, type: str, points_xy: list, project_id: Optional[str] = None,
                  name: str = "", closed: Optional[bool] = None, arcs: Optional[list] = None,
@@ -90,8 +94,8 @@ def boundary_add(ws, type: str, points_xy: list, project_id: Optional[str] = Non
     ``points_xy``; ``arcs`` gives the centre of the segments that are arcs
     ([{"segment": k, "centre": [x, y]}]). Its cuts with the others become
     vertices of both, unless cut is false."""
-    if type not in md.BOUNDARY_KINDS:
-        raise unknown("boundary type", type, list(md.BOUNDARY_KINDS))
+    if type not in _DRAWN_KINDS:
+        raise unknown("boundary type", type, list(_DRAWN_KINDS))
     pts = points(points_xy, "points_xy")
     closed = _opt(closed, bool, "closed")
     do_cut = coerce_value(cut, bool, "cut")
@@ -159,8 +163,8 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
         if op == "rename":
             return ed.rename_boundary(m, boundary, name or "")
         if op == "change_type":
-            if new_type not in md.BOUNDARY_KINDS:
-                raise unknown("boundary type", new_type, list(md.BOUNDARY_KINDS))
+            if new_type not in _DRAWN_KINDS:
+                raise unknown("boundary type", new_type, list(_DRAWN_KINDS))
             return ed.set_boundary_kind(m, boundary, new_type)
         if op == "set_closed":
             return ed.set_closed(m, boundary, coerce_value(closed, bool, "closed"))
@@ -884,3 +888,198 @@ def bolt_ungroup(ws, pattern: str, project_id: Optional[str] = None) -> dict:
     handle, _m = edit(ws, project_id, say("fem.step.bolt_ungroup"),
                       lambda m: ed.ungroup_bolts(m, coerce_value(pattern, str, "pattern")))
     return {"project_id": handle.id, "ungrouped": pattern}
+
+
+# ---------------------------------------------------------------- joints
+_JOINT_NUMBERS = ("kn", "ks", "cohesion", "phi", "psi", "tension", "residual_cohesion",
+                  "residual_phi", "residual_tension", "jrc", "jcs", "phi_r", "max_angle")
+
+
+@OPERATIONS.operation("joint_property_set", toolset="model", mutates=True)
+def joint_property_set(ws, project_id: Optional[str] = None, property: Optional[str] = None,
+                       name: Optional[str] = None, color: Optional[str] = None,
+                       criterion: Optional[str] = None, values: Optional[dict] = None) -> dict:
+    """Create a joint property (without ``property``) or change one (spec
+    015): name, colour, criterion (elastic, the default; mohr_coulomb;
+    barton_bandis) and ``values``, an object with any of: kn and ks (kPa/m),
+    cohesion and tension (kPa), phi and psi (degrees), residual (true: the
+    residual c, phi and tension after its peak; in Barton-Bandis, JRC = 0),
+    residual_cohesion, residual_phi, residual_tension, jrc, jcs (kPa), phi_r
+    and max_angle (degrees, 70 by default: Barton and Choubey 1977), ssr
+    (true: the strength reduction reduces it, the default). The defaults are
+    those of the program of reference: kn 1e8 and ks 1e7 kPa/m, phi 35, JRC
+    9, JCS 90000 kPa, phi_r 28."""
+    given: dict = {}
+    if name is not None:
+        given["name"] = coerce_value(name, str, "name")
+    if color is not None:
+        given["color"] = coerce_value(color, str, "color")
+    if criterion is not None:
+        if criterion not in md.JOINT_CRITERIA:
+            raise unknown("criterion", criterion, list(md.JOINT_CRITERIA))
+        given["criterion"] = criterion
+    for key, value in (values or {}).items():
+        if key in ("residual", "ssr"):
+            given[key] = coerce_value(value, bool, key)
+        elif key in _JOINT_NUMBERS:
+            given[key] = coerce_value(value, float, key)
+        else:
+            raise unknown("joint value", key, list(_JOINT_NUMBERS) + ["residual", "ssr"])
+    out: dict = {}
+
+    def change(m):
+        if property is None:
+            out["property"] = ed.next_joint_property_id(m)
+            return ed.add_joint_property(m, out["property"], **given)
+        out["property"] = property
+        return ed.set_joint_property(m, property, **given)
+
+    handle, _m = edit(ws, project_id, say("fem.step.joint_property_set"), change)
+    return {"project_id": handle.id, "property": out["property"]}
+
+
+@OPERATIONS.operation("joint_property_delete", toolset="model", mutates=True)
+def joint_property_delete(ws, property: str, project_id: Optional[str] = None) -> dict:
+    """Delete a joint property no joint and no network has."""
+    handle, _m = edit(ws, project_id, say("fem.step.joint_property_delete"),
+                      lambda m: ed.delete_joint_property(m, property))
+    return {"project_id": handle.id, "deleted": property}
+
+
+@OPERATIONS.operation("joint_add", toolset="model", mutates=True)
+def joint_add(ws, property: str, vertices: list, project_id: Optional[str] = None,
+              open_start: bool = False, open_end: bool = False, install: Optional[str] = None,
+              slip: Optional[str] = None, name: str = "") -> dict:
+    """Put a joint of ``property`` along the polyline ``vertices`` ([[x, y],
+    ...]; spec 015): cut with the boundaries it crosses, as any boundary,
+    and trimmed at the external one; its plus face on its left; its ends
+    closed (its two faces one node there) or open (they part, where it
+    reaches a free boundary or another joint); installed from stage
+    ``install`` (the first by default) and slipping from ``slip`` (from its
+    installation by default; elastic before)."""
+    pts = [point(v, "vertex") for v in (vertices or [])]
+    out: dict = {}
+
+    def change(m):
+        out["joint"] = len(m.joints)
+        return ed.add_joint(m, property, pts, coerce_value(open_start, bool, "open_start"),
+                            coerce_value(open_end, bool, "open_end"), _stage_id(m, install),
+                            _stage_id(m, slip), coerce_value(name, str, "name"))
+
+    handle, _m = edit(ws, project_id, say("fem.step.joint_add"), change)
+    return {"project_id": handle.id, "joint": out["joint"]}
+
+
+@OPERATIONS.operation("joint_edit", toolset="model", mutates=True)
+def joint_edit(ws, joint: int, project_id: Optional[str] = None,
+               property: Optional[str] = None, open_start: Optional[bool] = None,
+               open_end: Optional[bool] = None, install: Optional[str] = None,
+               slip: Optional[str] = None) -> dict:
+    """Change a joint, by its index (project_summary counts them): its
+    property, its ends, the stage it is installed in and the one it slips
+    from (spec 015, D7)."""
+    k = coerce_value(joint, int, "joint")
+    changes: dict = {}
+    if property is not None:
+        changes["property"] = coerce_value(property, str, "property")
+    for key, value in (("open_start", open_start), ("open_end", open_end)):
+        if value is not None:
+            changes[key] = coerce_value(value, bool, key)
+
+    def change(m):
+        j = m.joints[ed._index(m.joints, k, "joint")]
+        if install is not None or slip is not None:
+            first = j.installed.index(True) if True in j.installed else 0
+            slips = j.slips.index(True) if True in j.slips else first
+            inst = _stage_id(m, install) or m.stages[first].id
+            sl = _stage_id(m, slip) or (inst if install is not None and slip is None
+                                         else m.stages[max(slips, first)].id)
+            changes["installed"], changes["slips"] = ed.joint_stages(m, inst, sl)
+        return ed.set_joint(m, k, **changes)
+
+    handle, _m = edit(ws, project_id, say("fem.step.joint_edit"), change)
+    return {"project_id": handle.id, "joint": k}
+
+
+@OPERATIONS.operation("joint_delete", toolset="model", mutates=True)
+def joint_delete(ws, joint: int, project_id: Optional[str] = None) -> dict:
+    """Delete a joint, by its index, and its boundary."""
+    k = coerce_value(joint, int, "joint")
+    handle, _m = edit(ws, project_id, say("fem.step.joint_delete"),
+                      lambda m: ed.delete_joint(m, k))
+    return {"project_id": handle.id, "deleted": k}
+
+
+@OPERATIONS.operation("joint_network_add", toolset="model", mutates=True)
+def joint_network_add(ws, property: str, region: str, angle: float, spacing: float,
+                      project_id: Optional[str] = None, origin: Optional[list] = None,
+                      length: Optional[float] = None, bridge: float = 0.0, shift: float = 0.0,
+                      open_ends: bool = False, install: Optional[str] = None,
+                      slip: Optional[str] = None) -> dict:
+    """Put a family of parallel joints of ``property`` inside the closed
+    boundary ``region`` (spec 015, D10): at ``angle`` degrees from the
+    horizontal, ``spacing`` (m) apart, one through ``origin`` ([x, y]); of
+    infinite length (cut by the boundary) or ``length`` (m) with ``bridge``
+    (m) between two of one line and the lines shifted by ``shift`` (a
+    fraction of length + bridge). With no randomness: the same data, the
+    same network. Its joints share its id (``joint_ungroup`` undoes it)."""
+    o = (0.0, 0.0) if origin is None else point(origin, "origin")
+    out: dict = {}
+
+    def change(m):
+        before = len(m.joints)
+        m = ed.add_joint_network(m, coerce_value(region, str, "region"),
+                                 coerce_value(angle, float, "angle"),
+                                 coerce_value(spacing, float, "spacing"), property, o,
+                                 _opt(length, float, "length"), coerce_value(bridge, float, "bridge"),
+                                 coerce_value(shift, float, "shift"),
+                                 coerce_value(open_ends, bool, "open_ends"),
+                                 _stage_id(m, install), _stage_id(m, slip))
+        out["joints"] = list(range(before, len(m.joints)))
+        out["network"] = m.joint_networks[-1].id
+        return m
+
+    handle, _m = edit(ws, project_id, say("fem.step.joint_network_add"), change)
+    return {"project_id": handle.id, "joints": out["joints"], "network": out["network"]}
+
+
+@OPERATIONS.operation("joint_network_edit", toolset="model", mutates=True)
+def joint_network_edit(ws, network: str, project_id: Optional[str] = None,
+                       values: Optional[dict] = None) -> dict:
+    """Change a network (``values``: angle, spacing, origin, length, bridge,
+    shift, open_ends, property) and make its joints again."""
+    changes: dict = {}
+    for key, value in (values or {}).items():
+        if key in ("angle", "spacing", "bridge", "shift"):
+            changes[key] = coerce_value(value, float, key)
+        elif key == "length":
+            changes[key] = _opt(value, float, key)
+        elif key == "origin":
+            changes[key] = point(value, key)
+        elif key == "open_ends":
+            changes[key] = coerce_value(value, bool, key)
+        elif key == "property":
+            changes[key] = coerce_value(value, str, key)
+        else:
+            raise unknown("network value", key, ["angle", "spacing", "origin", "length",
+                                                 "bridge", "shift", "open_ends", "property"])
+    handle, _m = edit(ws, project_id, say("fem.step.joint_network_edit"),
+                      lambda m: ed.set_joint_network(m, coerce_value(network, str, "network"),
+                                                     **changes))
+    return {"project_id": handle.id, "network": network}
+
+
+@OPERATIONS.operation("joint_network_delete", toolset="model", mutates=True)
+def joint_network_delete(ws, network: str, project_id: Optional[str] = None) -> dict:
+    """Delete a network and its joints."""
+    handle, _m = edit(ws, project_id, say("fem.step.joint_network_delete"),
+                      lambda m: ed.delete_joint_network(m, coerce_value(network, str, "network")))
+    return {"project_id": handle.id, "deleted": network}
+
+
+@OPERATIONS.operation("joint_ungroup", toolset="model", mutates=True)
+def joint_ungroup(ws, network: str, project_id: Optional[str] = None) -> dict:
+    """The joints of a network on their own (spec 015, D10)."""
+    handle, _m = edit(ws, project_id, say("fem.step.joint_ungroup"),
+                      lambda m: ed.ungroup_joints(m, coerce_value(network, str, "network")))
+    return {"project_id": handle.id, "ungrouped": network}

@@ -127,3 +127,11 @@ def user_bolt(engine_per_metre, spacing: float):
     gives; a pull-out gives tau < 0 at the head). The one place of this
     conversion."""
     return np.asarray(engine_per_metre, dtype=float) * float(spacing)
+
+
+def user_joint_normal(engine_sigma_n):
+    """The user's normal stress of a joint (spec 015, D8): COMPRESSION
+    POSITIVE, the geotechnical custom, from the engine's tension positive.
+    The shear stress, the jumps (d_n positive when it opens) and the slip
+    stay as the engine gives them. The one place of this conversion."""
+    return -np.asarray(engine_sigma_n, dtype=float)

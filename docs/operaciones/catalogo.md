@@ -603,6 +603,137 @@ effective stress (spec 010, D6).
 | `surface` | `float o None` | `None` |
 | `strata` | `list o None` | `None` |
 
+### `joint_add` (edita)
+
+Put a joint of ``property`` along the polyline ``vertices`` ([[x, y],
+...]; spec 015): cut with the boundaries it crosses, as any boundary,
+and trimmed at the external one; its plus face on its left; its ends
+closed (its two faces one node there) or open (they part, where it
+reaches a free boundary or another joint); installed from stage
+``install`` (the first by default) and slipping from ``slip`` (from its
+installation by default; elastic before).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `property` | `str` | obligatorio |
+| `vertices` | `list` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `open_start` | `bool` | `False` |
+| `open_end` | `bool` | `False` |
+| `install` | `str o None` | `None` |
+| `slip` | `str o None` | `None` |
+| `name` | `str` | `''` |
+
+### `joint_delete` (edita)
+
+Delete a joint, by its index, and its boundary.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `joint` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `joint_edit` (edita)
+
+Change a joint, by its index (project_summary counts them): its
+property, its ends, the stage it is installed in and the one it slips
+from (spec 015, D7).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `joint` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `property` | `str o None` | `None` |
+| `open_start` | `bool o None` | `None` |
+| `open_end` | `bool o None` | `None` |
+| `install` | `str o None` | `None` |
+| `slip` | `str o None` | `None` |
+
+### `joint_network_add` (edita)
+
+Put a family of parallel joints of ``property`` inside the closed
+boundary ``region`` (spec 015, D10): at ``angle`` degrees from the
+horizontal, ``spacing`` (m) apart, one through ``origin`` ([x, y]); of
+infinite length (cut by the boundary) or ``length`` (m) with ``bridge``
+(m) between two of one line and the lines shifted by ``shift`` (a
+fraction of length + bridge). With no randomness: the same data, the
+same network. Its joints share its id (``joint_ungroup`` undoes it).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `property` | `str` | obligatorio |
+| `region` | `str` | obligatorio |
+| `angle` | `float` | obligatorio |
+| `spacing` | `float` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `origin` | `list o None` | `None` |
+| `length` | `float o None` | `None` |
+| `bridge` | `float` | `0.0` |
+| `shift` | `float` | `0.0` |
+| `open_ends` | `bool` | `False` |
+| `install` | `str o None` | `None` |
+| `slip` | `str o None` | `None` |
+
+### `joint_network_delete` (edita)
+
+Delete a network and its joints.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `network` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `joint_network_edit` (edita)
+
+Change a network (``values``: angle, spacing, origin, length, bridge,
+shift, open_ends, property) and make its joints again.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `network` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `values` | `dict o None` | `None` |
+
+### `joint_property_delete` (edita)
+
+Delete a joint property no joint and no network has.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `property` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `joint_property_set` (edita)
+
+Create a joint property (without ``property``) or change one (spec
+015): name, colour, criterion (elastic, the default; mohr_coulomb;
+barton_bandis) and ``values``, an object with any of: kn and ks (kPa/m),
+cohesion and tension (kPa), phi and psi (degrees), residual (true: the
+residual c, phi and tension after its peak; in Barton-Bandis, JRC = 0),
+residual_cohesion, residual_phi, residual_tension, jrc, jcs (kPa), phi_r
+and max_angle (degrees, 70 by default: Barton and Choubey 1977), ssr
+(true: the strength reduction reduces it, the default). The defaults are
+those of the program of reference: kn 1e8 and ks 1e7 kPa/m, phi 35, JRC
+9, JCS 90000 kPa, phi_r 28.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `property` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
+| `color` | `str o None` | `None` |
+| `criterion` | `str o None` | `None` |
+| `values` | `dict o None` | `None` |
+
+### `joint_ungroup` (edita)
+
+The joints of a network on their own (spec 015, D10).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `network` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
 ### `liner_add` (edita)
 
 Put a liner of ``property`` on a stretch of a boundary (or all of it):
@@ -859,6 +990,24 @@ their limit.
 | `project_id` | `str o None` | `None` |
 | `stage` | `str o None` | `None` |
 | `bolt` | `int o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
+### `joint_values`
+
+The joints in a stage (spec 015, D8): per joint, its pairs of nodes
+along it from its first vertex, each with its distance s (m), its place,
+sigma_n (kPa, COMPRESSION POSITIVE), tau (kPa, positive when its plus
+face, on its left, slides towards its end), the jumps d_n (m, positive
+when it opens) and d_s, the plastic slip, its state (elastic, slipping,
+open) and whether it is on its residual. ``joint``: one only (its
+index). What is not in the stage is not there. Per joint, the largest
+sigma_n and |tau| and how many pairs slip or are open.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `joint` | `int o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 
 ### `liner_forces`
