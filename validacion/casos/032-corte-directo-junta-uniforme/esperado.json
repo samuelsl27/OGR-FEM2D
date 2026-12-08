@@ -1,0 +1,311 @@
+{
+  "id": "032-corte-directo-junta-uniforme",
+  "ficha": "VER-JNT-23",
+  "fuente": "La ley de la junta: Lourenço (1996), Computational strategies for masonry structures, tesis, TU Delft, §4.2, ecs. (4.10), (4.13) y (4.15) sin ablandamiento; Barton y Choubey (1977), Rock Mechanics 10, ec. (2); en forma cerrada a lo largo del ensayo (spec/features/015-juntas/comprobaciones/corte_uniforme.py)",
+  "tipo_referencia": "identidad",
+  "tolerancia_relativa": 1e-05,
+  "por_que_la_tolerancia": "El retorno de la ley es exacto y el campo es uniforme: queda la tolerancia del solver y el redondeo. Escrita antes de medir (spec 015, T0b)",
+  "modelo": {
+    "geometria": {
+      "bloque": [
+        1.0,
+        1.0
+      ],
+      "junta": "horizontal, de lado a lado, extremos abiertos"
+    },
+    "bloques": {
+      "E": 50000.0,
+      "nu": 0.01,
+      "unidad": "MPa"
+    },
+    "junta": {
+      "kn": 10000.0,
+      "ks": 10000.0,
+      "unidad": "MPa/m"
+    },
+    "contorno": "abajo, v = 0 en la base y u = 0 en todos sus nudos; arriba, u impuesto en todos sus nudos y la presión p",
+    "fases": [
+      {
+        "p": 3.0,
+        "u": 0.0
+      },
+      {
+        "p": 3.0,
+        "u": 0.001
+      },
+      {
+        "p": 9.0,
+        "u": 0.001
+      },
+      {
+        "p": 9.0,
+        "u": 0.002
+      }
+    ],
+    "malla": null
+  },
+  "variantes": [
+    {
+      "nombre": "mc_psi0",
+      "ley": "mohr_coulomb",
+      "c": 0.01,
+      "phi": 30.0,
+      "psi": 0.0
+    },
+    {
+      "nombre": "mc_psi10",
+      "ley": "mohr_coulomb",
+      "c": 0.01,
+      "phi": 30.0,
+      "psi": 10.0
+    },
+    {
+      "nombre": "mc_psi20",
+      "ley": "mohr_coulomb",
+      "c": 0.01,
+      "phi": 30.0,
+      "psi": 20.0
+    },
+    {
+      "nombre": "mc_psi30",
+      "ley": "mohr_coulomb",
+      "c": 0.01,
+      "phi": 30.0,
+      "psi": 30.0
+    },
+    {
+      "nombre": "mc_residual",
+      "ley": "mohr_coulomb",
+      "c": 0.01,
+      "phi": 30.0,
+      "psi": 0.0,
+      "residual": {
+        "c": 0.0,
+        "phi": 20.0,
+        "tension": 0.0
+      }
+    },
+    {
+      "nombre": "barton_bandis",
+      "ley": "barton_bandis",
+      "jrc": 10.0,
+      "jcs": 100.0,
+      "phi_r": 30.0,
+      "psi": 0.0,
+      "tope": 70.0
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "final de cada fase, en todos los pares",
+      "unidad": "MPa, m",
+      "series": {
+        "mc_psi0": [
+          {
+            "fase": 1,
+            "sigma_n": -3.0,
+            "tau": 0.0,
+            "d_n": -0.0003,
+            "d_s": 0.0,
+            "d_s_plastico": 0.0
+          },
+          {
+            "fase": 2,
+            "sigma_n": -3.0,
+            "tau": 1.7420508075688772,
+            "d_n": -0.0003,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0008257949192431123
+          },
+          {
+            "fase": 3,
+            "sigma_n": -9.0,
+            "tau": 1.742050807568877,
+            "d_n": -0.0009,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0008257949192431123
+          },
+          {
+            "fase": 4,
+            "sigma_n": -9.0,
+            "tau": 5.206152422706632,
+            "d_n": -0.0009,
+            "d_s": 0.002,
+            "d_s_plastico": 0.001479384757729337
+          }
+        ],
+        "mc_psi10": [
+          {
+            "fase": 1,
+            "sigma_n": -3.0,
+            "tau": 0.0,
+            "d_n": -0.0003,
+            "d_s": 0.0,
+            "d_s_plastico": 0.0
+          },
+          {
+            "fase": 2,
+            "sigma_n": -3.0,
+            "tau": 1.7420508075688772,
+            "d_n": -0.00015439007520547132,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0008257949192431123
+          },
+          {
+            "fase": 3,
+            "sigma_n": -9.0,
+            "tau": 1.742050807568877,
+            "d_n": -0.0007543900752054714,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0008257949192431123
+          },
+          {
+            "fase": 4,
+            "sigma_n": -9.0,
+            "tau": 5.206152422706632,
+            "d_n": -0.0006391445523634621,
+            "d_s": 0.002,
+            "d_s_plastico": 0.001479384757729337
+          }
+        ],
+        "mc_psi20": [
+          {
+            "fase": 1,
+            "sigma_n": -3.0,
+            "tau": 0.0,
+            "d_n": -0.0003,
+            "d_s": 0.0,
+            "d_s_plastico": 0.0
+          },
+          {
+            "fase": 2,
+            "sigma_n": -3.0,
+            "tau": 1.7420508075688772,
+            "d_n": 5.647702127552722e-07,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0008257949192431123
+          },
+          {
+            "fase": 3,
+            "sigma_n": -9.0,
+            "tau": 1.742050807568877,
+            "d_n": -0.0005994352297872447,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0008257949192431123
+          },
+          {
+            "fase": 4,
+            "sigma_n": -9.0,
+            "tau": 5.206152422706632,
+            "d_n": -0.0003615479831594042,
+            "d_s": 0.002,
+            "d_s_plastico": 0.001479384757729337
+          }
+        ],
+        "mc_psi30": [
+          {
+            "fase": 1,
+            "sigma_n": -3.0,
+            "tau": 0.0,
+            "d_n": -0.0003,
+            "d_s": 0.0,
+            "d_s_plastico": 0.0
+          },
+          {
+            "fase": 2,
+            "sigma_n": -3.0,
+            "tau": 1.7420508075688772,
+            "d_n": 0.00017677291892043617,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0008257949192431123
+          },
+          {
+            "fase": 3,
+            "sigma_n": -9.0,
+            "tau": 1.742050807568877,
+            "d_n": -0.00042322708107956383,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0008257949192431123
+          },
+          {
+            "fase": 4,
+            "sigma_n": -9.0,
+            "tau": 5.206152422706632,
+            "d_n": -4.5876811889938016e-05,
+            "d_s": 0.002,
+            "d_s_plastico": 0.001479384757729337
+          }
+        ],
+        "mc_residual": [
+          {
+            "fase": 1,
+            "sigma_n": -3.0,
+            "tau": 0.0,
+            "d_n": -0.0003,
+            "d_s": 0.0,
+            "d_s_plastico": 0.0
+          },
+          {
+            "fase": 2,
+            "sigma_n": -3.0,
+            "tau": 1.091910702798607,
+            "d_n": -0.0003,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0008908089297201393
+          },
+          {
+            "fase": 3,
+            "sigma_n": -9.0,
+            "tau": 1.0919107027986072,
+            "d_n": -0.0009,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0008908089297201393
+          },
+          {
+            "fase": 4,
+            "sigma_n": -9.0,
+            "tau": 3.275732108395821,
+            "d_n": -0.0009,
+            "d_s": 0.002,
+            "d_s_plastico": 0.0016724267891604179
+          }
+        ],
+        "barton_bandis": [
+          {
+            "fase": 1,
+            "sigma_n": -3.0,
+            "tau": 0.0,
+            "d_n": -0.0003,
+            "d_s": 0.0,
+            "d_s_plastico": 0.0
+          },
+          {
+            "fase": 2,
+            "sigma_n": -3.0,
+            "tau": 3.0240547467546346,
+            "d_n": -0.0003,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0006975945253245366
+          },
+          {
+            "fase": 3,
+            "sigma_n": -9.0,
+            "tau": 3.0240547467546337,
+            "d_n": -0.0009,
+            "d_s": 0.001,
+            "d_s_plastico": 0.0006975945253245366
+          },
+          {
+            "fase": 4,
+            "sigma_n": -9.0,
+            "tau": 7.675208166436917,
+            "d_n": -0.0009,
+            "d_s": 0.002,
+            "d_s_plastico": 0.0012324791833563083
+          }
+        ]
+      }
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 015, T0b). La residual de la ficha es igual al pico (no mueve nada): la serie con residual es de este caso."
+}

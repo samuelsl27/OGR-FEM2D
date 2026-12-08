@@ -1,0 +1,139 @@
+{
+  "id": "031-columna-con-junta-plano-de-debilidad",
+  "ficha": "VER-STR-06",
+  "fuente": "Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §3.5, ec. (3.28); comprobada con Hoek y Brown (1980), ec. (57) (spec/features/015-juntas/comprobaciones/plano_debilidad.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.005,
+  "por_que_la_tolerancia": "Donde desliza la junta, la carga de colapso del bloque es exacta para cualquier reparto de tracciones; con la junta horizontal, la roca en un campo uniforme. 1 % donde rige la roca con la junta inclinada (reparto no uniforme previo y psi = 0). Escritas antes de medir (spec 015, T0b)",
+  "modelo": {
+    "geometria": {
+      "ancho": 5.0,
+      "alto": 10.0,
+      "junta": "recta por el centro, de lado a lado"
+    },
+    "str06": {
+      "roca": {
+        "E": 170.27,
+        "nu": 0.216216,
+        "c": 0.002,
+        "phi": 40.0,
+        "psi": 0.0,
+        "unidad": "MPa"
+      },
+      "junta": {
+        "kn": 1000.0,
+        "ks": 1000.0,
+        "c": 0.001,
+        "phi": 30.0,
+        "psi": 0.0,
+        "tension": 0.0,
+        "unidad": "MPa, MPa/m"
+      }
+    },
+    "str27": {
+      "roca": {
+        "E": 100000.0,
+        "nu": 0.3,
+        "unidad": "MPa"
+      },
+      "junta": {
+        "kn": 100000.0,
+        "ks": 100000.0,
+        "phi": 30.0,
+        "psi": 0.0,
+        "tension": 0.0,
+        "unidad": "MPa, MPa/m"
+      }
+    },
+    "contorno": "base con v = 0 y un punto con u = 0; arriba, v impuesto y u libre; lados libres (STR-06) o con sigma_3 (STR-27)",
+    "fases": "el desplazamiento de arriba crece hasta tres veces el de la rotura estimada",
+    "malla": null
+  },
+  "variantes": [
+    {
+      "nombre": "str06_30",
+      "desde_la_vertical": 30,
+      "buzamiento": 60,
+      "rige": "junta",
+      "sigma_1": 3.464101615137755,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str06_40",
+      "desde_la_vertical": 40,
+      "buzamiento": 50,
+      "rige": "junta",
+      "sigma_1": 3.9392310120488325,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str06_45",
+      "desde_la_vertical": 45,
+      "buzamiento": 45,
+      "rige": "junta",
+      "sigma_1": 4.7320508075688785,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str06_50",
+      "desde_la_vertical": 50,
+      "buzamiento": 40,
+      "rige": "junta",
+      "sigma_1": 6.51038145079499,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str06_60",
+      "desde_la_vertical": 60,
+      "buzamiento": 30,
+      "rige": "roca",
+      "sigma_1": 8.578027682038233,
+      "tolerancia": 0.01
+    },
+    {
+      "nombre": "str06_90",
+      "desde_la_vertical": 90,
+      "buzamiento": 0,
+      "rige": "roca",
+      "sigma_1": 8.578027682038233,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str27_35_45",
+      "sigma_3": 35.0,
+      "c_junta": 11.135,
+      "buzamiento": 45,
+      "rige": "junta",
+      "sigma_1": 183.31316400719018,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str27_35_60",
+      "sigma_3": 35.0,
+      "c_junta": 11.135,
+      "buzamiento": 60,
+      "rige": "junta",
+      "sigma_1": 143.57277148455893,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str27_70_45",
+      "sigma_3": 70.0,
+      "c_junta": 0.2749,
+      "buzamiento": 45,
+      "rige": "junta",
+      "sigma_1": 262.5443972968221,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str27_70_60",
+      "sigma_3": 70.0,
+      "c_junta": 0.2749,
+      "buzamiento": 60,
+      "rige": "junta",
+      "sigma_1": 210.95228153400137,
+      "tolerancia": 0.005
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 015, T0b). La ficha de STR-06 mide el ángulo de la junta desde la vertical; la (3.28), el de la normal desde sigma_1, que es el buzamiento."
+}

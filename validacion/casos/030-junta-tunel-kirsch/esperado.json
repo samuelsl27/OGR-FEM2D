@@ -1,0 +1,130 @@
+{
+  "id": "030-junta-tunel-kirsch",
+  "ficha": "VER-STR-28",
+  "fuente": "Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §8.5, ecs. (8.103)-(8.106), proyectada sobre una junta radial (spec/features/015-juntas/comprobaciones/kirsch_junta.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.03,
+  "tolerancias": {
+    "ficha": {
+      "sigma_n": {
+        "tipo": "relativa_en_cada_par",
+        "valor": 0.03
+      },
+      "tau": {
+        "tipo": "relativa_al_mayor_tau",
+        "valor": 0.03
+      }
+    },
+    "rigida": {
+      "sigma_n": {
+        "tipo": "relativa_en_cada_par",
+        "valor": 0.01
+      },
+      "tau": {
+        "tipo": "relativa_al_mayor_tau",
+        "valor": 0.01
+      }
+    }
+  },
+  "por_que_la_tolerancia": "Junta de la ficha: su flexibilidad frente a la de la roca a la escala del hueco, E/(kn a) = 1.25 %, baja la concentración de sigma_theta junto a la junta; estimada del doble como mucho. Junta casi rígida (E/(kn a) = 1.25e-5): la malla, con la tracción leída en los nudos. Escritas antes de medir (spec 015, T0b)",
+  "modelo": {
+    "geometria": {
+      "a": 4.0,
+      "b": 400.0,
+      "beta_grados": 32.0,
+      "cuarto": true
+    },
+    "roca": {
+      "E": 5000.0,
+      "nu": 0.3,
+      "unidad": "MPa"
+    },
+    "campo": {
+      "sigma_h": 4.0,
+      "sigma_v": 8.0,
+      "unidad": "MPa, compresión"
+    },
+    "contorno": "rodillos en los ejes (u = 0 en x = 0, v = 0 en y = 0); el contorno exterior fijo; el hueco libre",
+    "junta": {
+      "ley": "elástica",
+      "extremos": "abiertos",
+      "instalada": "en la fase de la excavación"
+    },
+    "fases": "una: la excavación del hueco",
+    "malla": null
+  },
+  "variantes": [
+    {
+      "nombre": "ficha",
+      "kn": 100000.0,
+      "ks": 100000.0,
+      "unidad": "MPa/m"
+    },
+    {
+      "nombre": "rigida",
+      "kn": 100000000.0,
+      "ks": 100000000.0,
+      "unidad": "MPa/m"
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "sigma_n y tau de la junta (tracción positiva)",
+      "unidad": "MPa",
+      "max_abs_tau": 2.396784121401904,
+      "muestras": [
+        {
+          "r_a": 1.0,
+          "sigma_n": -15.50696917431262,
+          "tau": -0.0
+        },
+        {
+          "r_a": 1.25,
+          "sigma_n": -11.794083223926991,
+          "tau": -1.8896246029393695
+        },
+        {
+          "r_a": 1.5,
+          "sigma_n": -10.062959949031876,
+          "tau": -2.3302067867015444
+        },
+        {
+          "r_a": 2.0,
+          "sigma_n": -8.541131473624059,
+          "tau": -2.3593343715353137
+        },
+        {
+          "r_a": 2.5,
+          "sigma_n": -7.904076101724956,
+          "tau": -2.234761516718249
+        },
+        {
+          "r_a": 3.0,
+          "sigma_n": -7.575880897044013,
+          "tau": -2.1304747764128407
+        },
+        {
+          "r_a": 4.0,
+          "sigma_n": -7.262016617331024,
+          "tau": -2.001221118712989
+        },
+        {
+          "r_a": 5.0,
+          "sigma_n": -7.12095065658733,
+          "tau": -1.932766717161729
+        },
+        {
+          "r_a": 7.0,
+          "sigma_n": -7.0002867445905395,
+          "tau": -1.8687129858914793
+        },
+        {
+          "r_a": 10.0,
+          "sigma_n": -6.937005316266228,
+          "tau": -1.8330005780225214
+        }
+      ]
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 015, T0b). Se comparan los pares de nudos con r <= 10 a. La ficha se contradice sobre si se consultan las tensiones de la junta o las del terreno: aquí, las de la junta (spec 015, D16)."
+}

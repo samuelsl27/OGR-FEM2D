@@ -1,0 +1,110 @@
+{
+  "id": "033-columnas-con-juntas-en-serie",
+  "ficha": "VER-STR-26",
+  "fuente": "Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §12.3, ec. (12.15), en deformación plana (spec/features/015-juntas/comprobaciones/columna_en_serie.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 1e-06,
+  "por_que_la_tolerancia": "Campo uniforme, exacto con T3 y T6 y con la junta integrada en los nudos: la tolerancia del solver. Escrita antes de medir (spec 015, T0b)",
+  "modelo": {
+    "roca": {
+      "E": 5000.0,
+      "nu": 0.01,
+      "unidad": "MPa"
+    },
+    "contorno": "base con v = 0 y un punto con u = 0; lados libres; P arriba",
+    "fases": "una",
+    "malla": null
+  },
+  "variantes": [
+    {
+      "nombre": "una_junta",
+      "P": 1.0,
+      "ancho": 0.1,
+      "alto": 1.0,
+      "juntas": [
+        {
+          "y": 0.4,
+          "kn": 100000.0,
+          "ks": 100000.0
+        }
+      ]
+    },
+    {
+      "nombre": "dos_juntas",
+      "P": 10.0,
+      "ancho": 0.05,
+      "alto": 0.1,
+      "juntas": [
+        {
+          "y": 0.042,
+          "kn": 30000.0,
+          "ks": 100000.0
+        },
+        {
+          "y": 0.072,
+          "kn": 9000.0,
+          "ks": 30000.0
+        }
+      ]
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "acortamiento u(y) en el eje",
+      "unidad": "m",
+      "valores": {
+        "una_junta": [
+          {
+            "y": 0.0,
+            "u": 0.0
+          },
+          {
+            "y": 0.4,
+            "cara": "abajo",
+            "u": 7.9992e-05
+          },
+          {
+            "y": 0.4,
+            "cara": "arriba",
+            "u": 8.9992e-05
+          },
+          {
+            "y": 1.0,
+            "u": 0.00020998
+          }
+        ],
+        "dos_juntas": [
+          {
+            "y": 0.0,
+            "u": 0.0
+          },
+          {
+            "y": 0.042,
+            "cara": "abajo",
+            "u": 8.39916e-05
+          },
+          {
+            "y": 0.042,
+            "cara": "arriba",
+            "u": 0.0004173249333333333
+          },
+          {
+            "y": 0.072,
+            "cara": "abajo",
+            "u": 0.0004773189333333333
+          },
+          {
+            "y": 0.072,
+            "cara": "arriba",
+            "u": 0.0015884300444444445
+          },
+          {
+            "y": 0.1,
+            "u": 0.0016444244444444444
+          }
+        ]
+      }
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 015, T0b). La ficha mide la posición de las juntas desde la superficie en el texto y desde la base en las figuras: aquí, desde la base (las figuras)."
+}

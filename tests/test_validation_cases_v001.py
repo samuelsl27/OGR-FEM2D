@@ -66,7 +66,14 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: the liners (spec 013, T0b) have theirs since v0.0.48, with the owner's
 #: decisions of 2026-12-07 (tests/test_case_025_v0048.py and _026_); the three of the
 #: bolts (spec 014, T0b) since v0.0.52 (tests/test_cases_027_029_v0052.py).
-PENDING: dict[str, str] = {}
+#: The four of the joints (spec 015, T0b) were written before measuring:
+#: their meshes are fixed in part E (T18, T19).
+PENDING: dict[str, str] = {
+    "030-junta-tunel-kirsch": "spec 015, T19: the mesh by its study",
+    "031-columna-con-junta-plano-de-debilidad": "spec 015, T19: the mesh by its study",
+    "032-corte-directo-junta-uniforme": "spec 015, T18: the mesh of the case",
+    "033-columnas-con-juntas-en-serie": "spec 015, T18: the mesh of the case",
+}
 
 
 def _cases():
