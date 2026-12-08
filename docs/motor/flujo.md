@@ -89,11 +89,22 @@ que la anterior (los elementos, los materiales y las condiciones en los nudos) t
 resolverlo otra vez. Cada fase es un estado estacionario independiente. En el SSR las presiones quedan
 fijas: forman parte de la fase (010, D13).
 
+## Axisimetría (D2)
+
+Desde OGR Core 0.2.24 el solver resuelve en axisimetría (`SeepageSolver(axisymmetric=True)`): r = x,
+la conductividad de un T3 por r del centroide (exacta con el gradiente constante), la infiltración
+repartida con r (q L (2rₐ + r_b)/6 y q L (rₐ + 2r_b)/6), todo **por radián**. Este programa habla del
+**anillo entero**, como sus cargas puntuales (spec 002, D2), y convierte en un solo sitio: un caudal
+en un vértice va al núcleo dividido por 2π (`model/flow.py`, `ring`); las reacciones, los caudales
+aplicados y el caudal por una sección salen multiplicados por 2π (`results/flow.py`; la sección
+integra (v·n) 2π r ds, exacta con r lineal en cada tramo). Una infiltración es una velocidad: va tal
+cual. Con un núcleo anterior, el flujo en axisimetría se niega con su motivo. Caso 039 (GW-15).
+
 ## Lo que se niega
 
 - Ninguna altura en la fase: el problema es singular (RF-3; `seepage.no_dirichlet` del núcleo).
 - Un elemento activo cuyo material no da propiedad hidráulica (D8): sin defecto a escondidas.
 - Dos alturas distintas en un nudo.
-- **La axisimetría**, hasta que el solver del núcleo la tenga (D2, `pedido_ogr_core_flujo.md`).
+- **La axisimetría**, con un núcleo anterior a la 0.2.24 (D2).
 - El campo gravitatorio con la superficie real con un material de flujo que pesa saturado: la columna
   no se parte en la superficie libre del flujo.

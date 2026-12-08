@@ -1,6 +1,8 @@
 # Spec 017 — Flujo FEM estacionario
 
-> **Hecha el 2026-12-08 (v0.0.63 a v0.0.66), pendiente del cierre de la propietaria.** Los casos 038
+> **Hecha el 2026-12-08 (v0.0.63 a v0.0.67), pendiente del cierre de la propietaria.** El 039 (GW-15),
+> medido con la axisimetría de OGR Core 0.2.24 (su árbol): pared +0.15 %, caudal +0.64 %; falta fijar
+> la etiqueta v0.2.24 (v0.0.67, T16). Los casos 038
 > (GW-03: la altura al 0.13 % y 0.25 % de H, el caudal a +0.56 %) y 040 (Charnyi: +2.66 %) en la
 > suite; el 041 (SLP-36), una comparación: SSR 1.145 frente al 1.138 de Duncan y Wright; el 039
 > (GW-15) espera la axisimetría del núcleo (`pedido_ogr_core_flujo.md`, con el hallazgo de las líneas

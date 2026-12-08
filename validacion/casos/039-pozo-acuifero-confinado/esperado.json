@@ -31,7 +31,15 @@
         "unidad": "m/s"
       }
     },
-    "malla": null
+    "malla": {
+      "generador": "ogr_fem2d.model.translate.mesh, desde tests/_cases_017.py (well_039)",
+      "tipo": "graduada: cota 2 m y una ventana de 0.1 m hasta r = 2 m",
+      "elemento": "T6",
+      "h": 2.0,
+      "ventana_h": 0.1,
+      "ventana_hasta": 2.0,
+      "estudio": "2026-12-08 (comprobaciones/estudio_039.txt), con el núcleo 0.2.24 (su árbol, --dev-core). Ventana hasta r = 2 m: (4, 0.2), (2, 0.1), (1, 0.05): h media de la pared +0.48, +0.15, +0.05 %; h(r), r >= 0.5, 0.10, 0.037, 0.016 %; caudal por r = 10 m +0.20, +0.64, +0.03 %. (2, 0.05), (1, 0.025), (0.5, 0.0125): pared +0.086, +0.036, +0.010 %; h(r) 0.045, 0.019, 0.006 %; caudal +0.64, +0.03, +0.02 %. La segunda de la primera familia: la del caso"
+    }
   },
   "comparaciones": [
     {
@@ -74,6 +82,11 @@
       "valor": 0.125
     }
   ],
-  "espera": "la axisimetría del solver del núcleo (spec 017, D2, pedido_ogr_core_flujo.md)",
-  "notas": "Escrito antes de medir (spec 017, T0b)."
+  "notas": "Escrito antes de medir (spec 017, T0b); medido cuando el núcleo trajo la axisimetría (v0.2.24).",
+  "medido": {
+    "pared_media": 0.00149,
+    "h_r": 0.00037,
+    "caudal": 0.00643,
+    "como": "h media de los nudos de la pared frente a Thiem en rw; h a media altura en r = 0.5, 1, 2, 5, 10 y 20 m; el caudal por r = 10 m (el anillo entero) frente a Q. Con el núcleo 0.2.24"
+  }
 }

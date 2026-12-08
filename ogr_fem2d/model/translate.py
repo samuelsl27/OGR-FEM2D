@@ -793,6 +793,9 @@ def flow_values(m: md.Model) -> list[tuple[str, object, str]]:
             why("max_switches")),
            (say("fem.deciding.flow_impermeable"), say("fem.deciding.flow_impermeable.value"),
             say("fem.deciding.flow_impermeable.why"))]
+    if m.analysis == md.AXISYMMETRIC:
+        out.append((say("fem.deciding.flow_ring"), say("fem.deciding.flow_ring.value"),
+                    say("fem.deciding.flow_ring.why")))
     for k, c in enumerate(m.flow_conditions):
         if c.kind in md.FLOW_FLUXES:
             out.append((say("fem.deciding.flow_face", condition=str(k)),

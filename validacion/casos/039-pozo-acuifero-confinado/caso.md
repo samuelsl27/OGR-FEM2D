@@ -34,4 +34,10 @@ programa da los caudales totales en axisimetría, D2).
 
 ## Malla y resultado
 
-Por fijar con su estudio cuando llegue el núcleo (regla 9).
+**T6 graduada**: cota 2 m y una ventana de 0.1 m hasta r = 2 m, 10 570 nudos
+(`comprobaciones/estudio_039.txt`).
+
+**Medido** (2026-12-08, con OGR Core 0.2.24, su árbol `0f679b1`, sin etiqueta todavía): la altura media
+de la pared a **+0.15 %** de Thiem, h(r) para r ≥ 0.5 m a **0.037 %**, el caudal por r = 10 m a
+**+0.64 %** de Q (tol. 0.5 % y 1 %). Con el núcleo fijado (0.2.23) el programa se niega a resolverlo,
+con su motivo; cuando se fije la 0.2.24, el test lo mide.

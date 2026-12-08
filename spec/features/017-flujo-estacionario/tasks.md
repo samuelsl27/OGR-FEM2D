@@ -99,3 +99,12 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   al núcleo. Lo encontrado: la sección no conservativa con la superficie libre (el 040 se mide por las
   reacciones) y el balance sin la cara de rezume (corregido); el pool del SSR roto con h = 8 ft en el
   041. Pendiente de la propietaria: cerrar la spec, D13 precisada, el pedido a OGR-Core.
+- [x] T16. **El caso 039 con la axisimetría del núcleo** (OGR Core 0.2.24, su árbol `0f679b1`, sin
+  etiqueta): la opción al solver, la conversión a anillo entero en un solo sitio, el caso medido.
+
+  *Hecho el 2026-12-08* (CHANGELOG_v0.0.67). Pared +0.15 %, h(r) 0.037 %, caudal +0.64 % con T6
+  graduada (2 m, 0.1 m hasta r = 2 m). Con el núcleo fijado (0.2.23) se sigue negando, y la suite lo
+  comprueba así; con el árbol del núcleo, los tests del 039 y del anillo corridos a mano (el runner no
+  acepta un 0.2.24 sin `.devN` con `--dev-core`). Mutaciones, 4 de 4: el caudal del vértice sin /2π;
+  los aplicados sin ×2π; la sección sin r; la infiltración aplicada sin r. Falta: subir la fijación a
+  la etiqueta v0.2.24 (commit propio, con el OK de la propietaria) y correr la suite entera con ella.

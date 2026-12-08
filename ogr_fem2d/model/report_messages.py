@@ -357,6 +357,11 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.flow_impermeable", "flow: a boundary without a flow condition"),
     _spec("fem.deciding.flow_impermeable.value", "impermeable"),
     _spec("fem.deciding.flow_impermeable.why", "no flow across it (spec 017, D5)"),
+    _spec("fem.deciding.flow_ring", "flow: flows and discharges in axisymmetry"),
+    _spec("fem.deciding.flow_ring.value", "of the whole ring"),
+    _spec("fem.deciding.flow_ring.why",
+          "the convention of the point loads (spec 002, D2); the core's are per radian, times "
+          "2 pi (spec 017, D2)"),
     _spec("fem.deciding.flow_face", "flow condition {condition}: seepage face on its flux"),
     _spec("fem.deciding.flow_face.why",
           "marked, the head of its nodes may not rise above their elevation, and the flux is "

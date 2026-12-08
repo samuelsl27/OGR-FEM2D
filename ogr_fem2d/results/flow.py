@@ -15,7 +15,9 @@ flow of a stage, its quantities, and the questions asked of it.
   the Darcy velocity -K grad h along x, along y and its modulus, the
   gradient |grad h|, and the permeability along x and y with kr;
 * ``section``: **the flux across a polyline**, cut by the triangles of the
-  flow, sum of (v . n) l over its pieces, with n the normal to the LEFT of
+  flow, sum of (v . n) l over its pieces (in axisymmetry (v . n) 2 pi r l,
+  r at the middle of the piece, exact as r is linear along it: the whole
+  ring, spec 017, D2), with n the normal to the LEFT of
   the way the polyline is drawn (the tangent turned +90 degrees): exact
   with a velocity constant per triangle. A piece along a side shared by two
   triangles takes the mean of the two (the normal flux of the finite
@@ -109,12 +111,20 @@ def as_stored(sf: fl.StageFlow, n_nodes: int, m) -> dict:
     # the nodes of given head and those of the seepage face held at P = 0:
     # the water leaves by both (their reactions)
     fixed = sorted(set(sf.conditions.heads) | set(res.seepage_nodes))
+    # the fluxes of the whole ring in axisymmetry (spec 017, D2): the core's
+    # are per radian, times 2 pi; 1 in plane strain
+    ring = fl.ring(m)
+    axi = m.analysis == "axisymmetric"
     applied: dict[int, float] = dict(sf.conditions.flows)
     for a, b, q in sf.conditions.sides:
         na, nb = core.nodes[a], core.nodes[b]
-        half = 0.5 * q * float(np.hypot(nb.x - na.x, nb.y - na.y))
-        applied[a] = applied.get(a, 0.0) + half
-        applied[b] = applied.get(b, 0.0) + half
+        length = float(np.hypot(nb.x - na.x, nb.y - na.y))
+        if axi:                         # the integral of N_i q r ds, the core's
+            ea, eb = q * length * (2 * na.x + nb.x) / 6, q * length * (na.x + 2 * nb.x) / 6
+        else:
+            ea = eb = 0.5 * q * length
+        applied[a] = applied.get(a, 0.0) + ea
+        applied[b] = applied.get(b, 0.0) + eb
     nodes = sorted(applied)
     notes = {k: (list(v) if isinstance(v, tuple) else v) for k, v in sf.notes.items()}
     for key in ("error", "warning", "mesh_warning"):
@@ -123,15 +133,16 @@ def as_stored(sf: fl.StageFlow, n_nodes: int, m) -> dict:
     if "rescue" in res.notes:
         notes["rescue"] = str(res.notes["rescue"])
     notes["gamma_w"] = float(m.water.gamma_w)
+    notes["axisymmetric"] = axi
     return {"head": sf.head_at_nodes(n_nodes), "triangles": tris,
             "parent": np.asarray(fm.parent, dtype=np.int64),
             "velocity": np.asarray(res.velocity, dtype=float).reshape(-1, 2),
             "gradient": np.asarray(res.gradient, dtype=float), "kr": kr, "permeability": perm,
             "seepage_nodes": np.asarray([mesh_of[n] for n in res.seepage_nodes], dtype=np.int64),
             "fixed_nodes": np.asarray([mesh_of[n] for n in fixed], dtype=np.int64),
-            "fixed_flux": np.asarray([res.reactions[n] for n in fixed], dtype=float),
+            "fixed_flux": ring * np.asarray([res.reactions[n] for n in fixed], dtype=float),
             "applied_nodes": np.asarray([mesh_of[n] for n in nodes], dtype=np.int64),
-            "applied_flux": np.asarray([applied[n] for n in nodes], dtype=float),
+            "applied_flux": ring * np.asarray([applied[n] for n in nodes], dtype=float),
             "converged": bool(res.converged), "iterations": int(res.iterations),
             "solved_in": int(sf.solved_in), "notes": notes}
 
@@ -176,6 +187,8 @@ class FlowView:
         self.element_material = np.asarray(element_material)
         self.tris = data["triangles"]
         self.gamma_w = float(data["notes"].get("gamma_w", 9.81))
+        #: axisymmetry (spec 017, D2): a section integrates (v . n) 2 pi r ds
+        self.axisymmetric = bool(data["notes"].get("axisymmetric", False))
         self._core = None
 
     # the quantities
@@ -273,9 +286,11 @@ class FlowView:
                     continue
                 key = tuple(np.round(np.asarray(cut.bounds), 12))
                 pieces.setdefault(key, []).append((ell, float(v[t] @ n)))
-            for found in pieces.values():
+            for key, found in pieces.items():
                 ell = found[0][0]
-                total += ell * float(np.mean([q for _l, q in found]))
+                # in axisymmetry r is linear along the piece: its integral is ell r_mid
+                r = 2.0 * np.pi * 0.5 * (key[0] + key[2]) if self.axisymmetric else 1.0
+                total += ell * r * float(np.mean([q for _l, q in found]))
         return total
 
     def balance(self) -> Balance:

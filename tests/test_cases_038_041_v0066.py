@@ -60,15 +60,28 @@ class TestCase040:
 
 
 class TestCase039:
-    def test_waits_for_the_core(self):
-        from dataclasses import replace
-        m = replace(_flow.rectangle(), analysis=md.AXISYMMETRIC)
-        try:
-            _flow.solve(m)
-        except md.ModelError as err:
-            assert "axisymmetry" in str(err) and "D2" in str(err)
-        else:
-            raise AssertionError("the flow in axisymmetry, before the core has it")
+    def test_within_its_tolerances_or_refused_without_the_core(self):
+        """With a core that solves in axisymmetry (v0.2.24 on), the case with
+        its mesh; with one that does not, refused with its reason (D2)."""
+        from ogr_fem2d.model import flow
+        case = _case("039-pozo-acuifero-confinado")
+        mesh = case["modelo"]["malla"]
+        if not flow.CORE_AXISYMMETRIC:
+            try:
+                c.well_039(size=mesh["h"], window=mesh["ventana_h"])
+                _flow.solve(c.well_039(size=mesh["h"], window=mesh["ventana_h"]))
+            except md.ModelError as err:
+                assert "axisymmetry" in str(err) and "D2" in str(err)
+            else:
+                raise AssertionError("the flow in axisymmetry, before the core has it")
+            return
+        m = c.well_039(size=mesh["h"], window=mesh["ventana_h"], near=mesh["ventana_hasta"])
+        got = c.measure_039(m)
+        tol = case["tolerancia_relativa"]
+        assert abs(got["wall"]) <= tol and got["r"] <= tol and abs(got["flux"]) <= 0.01, got
+        # the whole ring: what the wall takes out is Q, to rounding (2 pi rw b q, exact)
+        b = c.view_of(m).balance()
+        assert abs(b.applied_out + 0.125) < 1e-12 and abs(b.imbalance) < 1e-10, b
 
 
 class TestCase041:

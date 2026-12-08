@@ -23,6 +23,8 @@ Author: Samuel Sáez López (UPCT)
 from __future__ import annotations
 
 import sys
+
+import numpy as np
 from pathlib import Path
 
 import _flow
@@ -157,3 +159,48 @@ def slope_041(h: float, npe: int = 6) -> md.Model:
                    water=md.WaterSettings(gamma_w=62.4 * PCF), flow_conditions=flow,
                    flow=md.FlowSettings(tolerance=1e-5, relaxation=0.4, max_iterations=250),
                    mesh_settings=replace(m.mesh_settings, nodes_per_element=npe))
+
+
+# ------------------------------------------------------------- case 039
+def well_039(npe: int = 6, size: float = 2.0, window: float = 0.05,
+             near: float = 2.0) -> md.Model:
+    """VER-GW-15 in axisymmetry: the aquifer from the wall of the well (r =
+    rw) to re, b thick; the infiltration -Q/(2 pi rw b) on the wall (water
+    leaving, the box of the seepage face unmarked: D3), the head H on r =
+    re, the roof and the floor impermeable; k isotropic. A graded mesh: the
+    bound ``size`` and a window of ``window`` up to r = ``near``."""
+    rw, re, b = pozo_y_dique.RW, pozo_y_dique.RE, pozo_y_dique.B
+    ext = md.Boundary("ext", md.EXTERNAL, ((rw, 0.0), (re, 0.0), (re, b), (rw, b)), True)
+    soil = md.Material("soil", "Acuífero", 1.0e4, 0.3, 20.0, md.BODY_FORCE,
+                       pore_pressure=md.PORE_FEM, hydraulic=md.Hydraulic(ks=pozo_y_dique.K_WELL))
+    import math
+    q = -pozo_y_dique.Q / (2.0 * math.pi * rw * b)
+    windows = (g.Window(((rw, 0.0), (near, 0.0), (near, b), (rw, b)), window),)
+    return translate.mesh(md.Model(
+        analysis=md.AXISYMMETRIC, boundaries=(ext,), materials=(soil,),
+        assignments=(md.Assignment((0.5 * (rw + re), 0.5 * b), "soil", (False,)),),
+        flow_conditions=(_flow.cond(md.INFILTRATION, md.Span("ext", (rw, b), (rw, 0.0)), value=q,
+                                    name="Pozo"),
+                         _flow.cond(md.TOTAL_HEAD, md.Span("ext", (re, 0.0), (re, b)),
+                                    value=pozo_y_dique.H, name="Contorno")),
+        mesh_settings=g.MeshSettings(max_size=size, nodes_per_element=npe, windows=windows,
+                                     boundary_nodes=int(100 / size))))
+
+
+def measure_039(m: md.Model) -> dict:
+    """The error of h over Thiem's (relative to it): the mean head of the
+    wall of the well (its nodes), and the largest at r = 0.5, 1, 2, 5, 10
+    and 20 m along mid-height; the flux across r = 10 m (the whole ring)
+    against Q."""
+    v = view_of(m)
+    rw, b = pozo_y_dique.RW, pozo_y_dique.B
+    nodes = v.nodes
+    wall = [n for n in range(len(nodes)) if abs(nodes[n][0] - rw) < 1e-9
+            and not np.isnan(v.data["head"][n])]
+    mean_wall = float(np.mean(v.data["head"][wall]))
+    e_wall = mean_wall / pozo_y_dique.thiem(rw) - 1.0
+    e_r = max(abs(v.at("total_head", r, 0.5 * b) / pozo_y_dique.thiem(r) - 1.0)
+              for r in (0.5, 1.0, 2.0, 5.0, 10.0, 20.0))
+    q = v.section([(10.0, 0.0), (10.0, b)])                # left of upwards: -x, towards the well
+    return {"wall": e_wall, "r": e_r, "flux": q / pozo_y_dique.Q - 1.0, "q": q,
+            "nodes": len(nodes)}

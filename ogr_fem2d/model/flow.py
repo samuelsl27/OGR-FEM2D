@@ -47,8 +47,16 @@ problem is BUILT from its model, and how its answer goes back:
 
 A stage whose data are those of the stage before (the active elements, the
 materials, the conditions on the nodes) is not solved again: it takes that
-result (D7). Axisymmetry is refused until the core has it (D2,
-pedido_ogr_core_flujo.md).
+result (D7).
+
+**Axisymmetry** (D2): the core solves it since v0.2.24 (``SeepageSolver(
+axisymmetric=True)``, r = x, every integral per radian); with a core
+without it, it is refused with its reason. This program speaks of the
+whole ring (the convention of its point loads, spec 002, D2), and the one
+place that converts is here and in ``results/flow.as_stored``: a flow at a
+vertex given for the ring goes to the core over 2 pi (``RING``); the
+reactions and the fluxes come back times 2 pi. An infiltration is a
+velocity (m/s), per area: it goes as it is.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -58,7 +66,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from ogr_core.fem import BCType, Element, Mesh, Node, SeepageBoundaryConditions, SeepageResult
-from ogr_core.fem.seepage import UnsaturatedSeepageSolver
+import inspect
+import math
+
+from ogr_core.fem.seepage import SeepageSolver, UnsaturatedSeepageSolver
 from ogr_core.hydraulic import HydraulicProperties, PermeabilityModel
 
 from ..engine.model import Problem
@@ -72,6 +83,16 @@ K_PSI = {"constant": PermeabilityModel.CONSTANT, "brooks_corey": PermeabilityMod
          "user": PermeabilityModel.USER_DEFINED}
 #: the sub-triangles of a six-node triangle, by the local numbers of its nodes
 SPLIT = ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5))
+#: the whole ring over one radian: what a flow of the ring is to the core's
+RING = 2.0 * math.pi
+#: whether the core's solver solves in axisymmetry (v0.2.24 on, D2)
+CORE_AXISYMMETRIC = "axisymmetric" in inspect.signature(SeepageSolver.__init__).parameters
+
+
+def ring(m: md.Model) -> float:
+    """What a flow of this program is in the core's: 2 pi in axisymmetry
+    (the whole ring over one radian), 1 in plane strain."""
+    return RING if m.analysis == md.AXISYMMETRIC else 1.0
 
 
 def uses_flow(m: md.Model) -> bool:
@@ -247,7 +268,7 @@ def stage_conditions(ctx, fm: FlowMesh, k: int) -> StageConditions:
                 unknown.update(flow)
             elif c.kind == md.NODAL_FLOW:
                 for n in flow:
-                    flows[n] = flows.get(n, 0.0) + value
+                    flows[n] = flows.get(n, 0.0) + value / ring(m)
                 if c.seepage_face:
                     face.update(flow)
             else:                                           # an infiltration
@@ -335,11 +356,12 @@ def solve(m: md.Model, fm: FlowMesh, sc: StageConditions) -> SeepageResult:
         if mat.hydraulic is not None:
             props[mat.id] = core_properties(mat.hydraulic)
     f = m.flow
+    axi = {"axisymmetric": True} if m.analysis == md.AXISYMMETRIC else {}
     solver = UnsaturatedSeepageSolver(fm.core, props, gamma_w=float(m.water.gamma_w),
                                       relaxation=float(f.relaxation),
                                       max_iterations=int(f.max_iterations),
                                       tolerance=float(f.tolerance),
-                                      max_node_switches=f.max_switches)
+                                      max_node_switches=f.max_switches, **axi)
     return solver.solve_unsaturated(sc.core())
 
 
@@ -358,7 +380,7 @@ def stage_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
         if not stage_needs_flow(m, active, mats):
             last = None
             continue
-        if m.analysis == md.AXISYMMETRIC:
+        if m.analysis == md.AXISYMMETRIC and not CORE_AXISYMMETRIC:
             raise md.ModelError([Problem(
                 "flow", f"stage {stage.id!r}",
                 "the flow in axisymmetry waits for the core's solver (spec 017, D2): a "

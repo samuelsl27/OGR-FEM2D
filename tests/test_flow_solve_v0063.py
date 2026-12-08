@@ -278,7 +278,14 @@ class TestRefusals:
         _refused(m, "material 'dry'", "hydraulic property")
 
     def test_axisymmetry_waits_for_the_core(self):
-        _refused(replace(_flow.rectangle(), analysis=md.AXISYMMETRIC), "axisymmetry", "D2")
+        """Refused with a core that does not solve in axisymmetry (before
+        v0.2.24); with one that does, solved by it (D2: case 039)."""
+        m = replace(_flow.rectangle(), analysis=md.AXISYMMETRIC)
+        if not flow.CORE_AXISYMMETRIC:
+            _refused(m, "axisymmetry", "D2")
+            return
+        f = _flow.solve(m)[0]
+        assert f.result.notes.get("axisymmetric") and f.converged
 
 
 class TestStages:

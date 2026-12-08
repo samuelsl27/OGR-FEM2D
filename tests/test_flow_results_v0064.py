@@ -261,3 +261,22 @@ class TestFromSlip2D:
         assert m.materials[0].hydraulic.model == "constant"
         assert m.materials[0].hydraulic.gardner_a is None
         assert any("Simple" in str(s) for s in report.changed)
+
+
+class TestTheRing:
+    def test_a_flow_of_the_whole_ring(self):
+        """In axisymmetry a flow at a vertex is of the whole ring (D2): the
+        core gets it over 2 pi, and the balance gives back what was given.
+        Without a core that solves in axisymmetry, nothing to measure."""
+        from ogr_fem2d.model import flow
+        if not flow.CORE_AXISYMMETRIC:
+            return
+        q = 3e-5
+        m = replace(_flow.with_condition(_flow.rectangle(), _flow.cond(
+            md.NODAL_FLOW, vertex=(5.0, 0.0), value=q)), analysis=md.AXISYMMETRIC)
+        m = translate.mesh(m)
+        sf = _flow.solve(m)[0]
+        b = rflow.FlowView(None, 0, rflow.as_stored(sf, len(m.mesh.nodes), m), m.mesh.nodes,
+                           [0] * len(m.mesh.elements)).balance()
+        assert abs(b.applied_in - q) < 1e-15 and abs(b.imbalance) < 1e-12 * b.inflow
+        assert sum(sf.conditions.flows.values()) == q / flow.RING

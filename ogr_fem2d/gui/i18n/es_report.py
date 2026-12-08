@@ -472,6 +472,12 @@ ES = {
     "flow: a boundary without a flow condition": "flujo: un contorno sin condición del flujo",
     "impermeable": "impermeable",
     "no flow across it (spec 017, D5)": "sin flujo a través de él (spec 017, D5)",
+    "flow: flows and discharges in axisymmetry": "flujo: caudales en axisimetría",
+    "of the whole ring": "del anillo entero",
+    "the convention of the point loads (spec 002, D2); the core's are per radian, times "
+    "2 pi (spec 017, D2)":
+        "el convenio de las cargas puntuales (spec 002, D2); los del núcleo son por radián, por "
+        "2π (spec 017, D2)",
     "flow condition {condition}: seepage face on its flux":
         "condición del flujo {condition}: cara de rezume sobre su caudal",
     "marked, the head of its nodes may not rise above their elevation, and the flux is "

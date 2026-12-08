@@ -1,0 +1,13 @@
+Caso 039 (VER-GW-15), estudio de malla, 2026-12-08, OGR FEM2D v0.0.66 con OGR Core 0.2.24 (su árbol, 0f679b1)
+(tests/_cases_017.py, measure_039). Error de h frente a Thiem: la media de los nudos de la pared; el mayor en
+r = 0.5, 1, 2, 5, 10 y 20 m a media altura; el caudal por r = 10 m (anillo entero) frente a Q.
+
+T6 h=4.0 w=0.2 near=2.0: nodes 2855, wall +0.483 %, r 0.101 %, flux +0.203 %
+T6 h=2.0 w=0.1 near=2.0: nodes 10570, wall +0.149 %, r 0.037 %, flux +0.643 %   <- la del caso
+T6 h=1.0 w=0.05 near=2.0: nodes 41024, wall +0.051 %, r 0.016 %, flux +0.030 %
+T6 h=2.0 w=0.05: nodes 39539, wall +0.086 %, r 0.045 %, flux +0.643 %
+T6 h=1.0 w=0.025: nodes 155124, wall +0.036 %, r 0.019 %, flux +0.030 %
+T6 h=0.5 w=0.0125: nodes 613059, wall +0.010 %, r 0.006 %, flux +0.021 %
+
+El caudal no baja monótono con la ventana: lo decide la malla lejana, por donde pasa la sección (la
+velocidad es constante por triángulo). Todas dentro del 1 %.
