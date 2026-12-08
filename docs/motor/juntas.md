@@ -1,0 +1,95 @@
+# Las juntas en el motor
+
+> Spec 015 (D2–D7, D11, D13, D14). Código: `ogr_fem2d/engine/reference/joint.py` (el elemento y su
+> ley), `ogr_fem2d/engine/analysis.py` (las fases), `ogr_fem2d/mesh/joints.py` (los nudos
+> partidos); tests: `tests/test_joints_engine_v0053.py`, `tests/test_joints_stages_v0053.py`. La
+> entrada, en `entrada.md`.
+
+## El elemento
+
+Una junta es un elemento de **espesor nulo** entre dos filas de nudos coincidentes (Vignollet, May y
+de Borst 2015, §2): una cara ⁻ con los nudos (a, b) o, con T6, (a, b, m), y una cara ⁺ con
+(a′, b′, m′), en el mismo orden. s va de a a b y n es s girado 90° a la izquierda: **la cara ⁺ es la
+de la izquierda**. En el par de nudos k, el salto [[u]] = u⁺ − u⁻ tiene
+
+| Magnitud | Qué es |
+|---|---|
+| δn = n · [[u]] | el salto normal, **positivo al abrirse** |
+| δs = s · [[u]] | el deslizamiento, positivo cuando la cara ⁺ va hacia +s respecto a la ⁻ |
+| σn, τ | la tracción en los ejes de la junta, **tracción positiva** (regla 10) |
+
+La integración es de **Newton-Cotes en los nudos** (D2; Vignollet et al. 2015, ec. 19; Schellekens y
+de Borst 1993): cada par de nudos es un punto de la ley, con peso L/2 · (1, 1) con T3 y
+L/2 · (1/3, 4/3, 1/3) con T6 (Simpson), desacoplado de los demás. Así no oscila la tracción a lo
+largo de una junta muy rígida, como sí con Gauss. Las fuerzas del par son f⁺ = w (σn n + τ s) y
+f⁻ = −f⁺; su rigidez, w Bᵀ D B con D la tangente de la ley. Un sólido rígido no da salto ni fuerza;
+un par cuyos dos nudos son el mismo (una punta cerrada) no aporta nada.
+
+**Solo en deformación plana** (D14): en axisimetría se rechaza.
+
+## Las leyes
+
+Cada par se integra desde el estado del inicio del escalón con el incremento de salto de todo el
+escalón, como los puntos de los triángulos; la tracción de prueba es t₀ + diag(kn, ks) Δ[[u]].
+
+| Criterio | Qué hace | Fuente |
+|---|---|---|
+| Elástica | σn = kn δn, τ = ks δs | — |
+| Mohr-Coulomb | Corte a tracción σn ≤ σt (asociado) y Coulomb \|τ\| + σn tan φ ≤ c con el potencial \|τ\| + σn tan ψ: el retorno de Coulomb (4.15) si acaba con σn ≤ σt, si no el de tracción (4.6) si acaba dentro de Coulomb, si no la esquina (4.33), σn = σt y \|τ\| = c − σt tan φ. Tangentes consistentes (4.18), (4.9) y cero en la esquina. Límites: c ≥ 0, 0 ≤ ψ ≤ φ < 90°, 0 ≤ σt ≤ c/tan φ | Lourenço (1996), §4.2, sin ablandamiento |
+| Barton-Bandis | \|τ\| ≤ σ′ tan[mín(φr + JRC log₁₀(JCS/σ′), φmáx)] con σ′ = −σn; φr por encima de σ′ = JCS; sin tracción; φmáx = 70° por defecto; el mismo potencial con ψ. El multiplicador, por Newton escalar (la dirección del retorno es fija); la tangente, la continua en el punto final | Barton y Choubey (1977), ec. (2), pág. 4; Hoek (2023), cap. 4 |
+
+**La junta abierta** (D4) no tiene tracción: el corte a tracción es perfectamente plástico y su
+tangente pierde la rigidez normal; **no hay factor de rigidez**. Es plasticidad: abierta δnᵖ, una
+junta que se vuelve a cerrar toma compresión enseguida, desde la posición abierta (la apertura
+plástica es un desplazamiento permanente, como en la fuente).
+
+**La residual** (D7) es una **marca** del par: marcado, la ley usa (c_r, φ_r, σt_r), o JRC = 0 en
+Barton-Bandis (τ = σ′ tan φr). Un par sin marcar que acaba el escalón en su superficie (por corte,
+por tracción o en la esquina) **llega**: si tiene residual, se marca al converger el escalón y el
+escalón se repite (la caída de la spec 008, D5 bis, y de los bulones, 014, D4); si no, es
+perfectamente plástico.
+
+**«Desliza desde la fase»** (D7): antes de esa fase, la ley es la elástica. En esa fase la tracción
+vuelve a su superficie antes del primer incremento (como el material que cambia, 012, D3): lo que
+eso desequilibra es carga de la fase.
+
+El estado de un par: (σn, τ, marca, δn, δs, deslizamiento plástico, modo), con modo 0 elástico,
+1 desliza, 2 abierta.
+
+## Las fases
+
+- **Antes de instalarse**, las copias de un nudo que separa una junta sin instalar son **un nudo**:
+  la menor de ellas lleva sus grados, lo que actúa sobre una copia actúa sobre ella y al final de la
+  fase todas tienen su desplazamiento. Una junta sin instalar da los mismos números que la malla sin
+  partir, bit a bit.
+- **Un elemento junta instalado está en la fase si están activos los elementos de sus dos caras**
+  (la referencia quita la junta si se excava un lado). Uno que sale deja de sumar y lo que aportaba
+  pasa a ser carga (`fases.md`); vuelve, con lo de abajo, si vuelven los dos.
+- **Entra en equilibrio** (D5): la tracción de cada par es la media de σ·n de sus dos elementos en
+  ese punto, con el campo de cada uno (constante en el T3; en el T6, el lineal por sus tres puntos
+  en el centro de los lados, σ(L) = Σ_k σ_k (1 − 2 L_{k+2})); sus saltos, cero. En un campo
+  constante o lineal (el gravitatorio) eso no mueve nada, con T3 y con T6 (medido en
+  `test_joints_stages_v0053`): el reparto en los nudos del trapecio (constante por triángulo) y de
+  Simpson (lineal) es el de los triángulos. Sin la «deformación inicial» de la referencia.
+- **Une las piezas** (012, D7): los nudos de sus dos caras van en la misma pieza.
+- **Con agua en la fase, error** (`joint_water`): la presión dentro de la junta es de la fase 4.
+
+## El SSR
+
+`strength_reduction.trial_model` reduce la ley de cada junta marcada (`JointLaw.ssr`, por defecto
+sí; D11): Mohr-Coulomb con las reglas de los materiales (`reduction.py`: c/F, arctan(tan φ/F), ψ
+igual, σt/máx(F, 1), la residual igual); Barton-Bandis con su resistencia dividida por F en cada σ′
+(tan φ total/F) y ψ igual. La identidad: un bloque sobre una junta inclinada β, con c = 0, desliza
+en F = tan φ/tan β.
+
+## Los resultados
+
+Por fase y por elemento junta (`StageOutcome.joint_values`, `None` fuera de la fase): por par,
+(σn, τ, δn, δs, deslizamiento plástico, modo, marca), tracción positiva, los saltos totales desde
+que entró, el modo del último escalón convergido. `joint_states` guarda el estado para la fase
+siguiente.
+
+## Lo que la spec dejó fuera (D1)
+
+El hiperbólico, la dilatancia con límite o direccional, la rigidez normal no lineal de Bandis, las
+redes estadísticas, el bulón-junta y la axisimetría.

@@ -1,0 +1,548 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+The joints (spec 015, D2, D4, D6, D7): an element of zero thickness between
+two rows of coincident nodes, and the law of its points. The formulation,
+with its sources and the convention, is in docs/motor/juntas.md; this module
+is the reference, plain Python written to be read, and every variant of the
+engine uses it (D13).
+
+Sources:
+
+* Vignollet, J., May, S. and de Borst, R. (2015). "On the numerical
+  integration of isogeometric interface elements". Int. J. Numer. Meth.
+  Engng 102(11), 1733-1749, §2: the jump [[u]] = u+ - u- interpolated from
+  the nodes (Eqs. 14-15), the traction in the axes of the joint t = D [[u]]
+  (Eqs. 6-8), the internal forces int M^T R^T t dGamma (Eq. 16) and the
+  stiffness int M^T R^T D R M dGamma (Eq. 17); with Newton-Cotes integration
+  every pair of nodes is uncoupled from the others (Eq. 19).
+* Schellekens, J. C. J. and de Borst, R. (1993). "On the numerical
+  integration of interface elements". Int. J. Numer. Meth. Engng 36, 43-66:
+  with Gauss integration and a high stiffness the tractions oscillate; with
+  Newton-Cotes (Lobatto) integration they do not.
+* Lourenço, P. B. (1996). Computational strategies for masonry structures.
+  Doctoral thesis, Delft University of Technology, §4.2, pp. 48-59, with
+  the strengths fixed (no softening, h = 0): the tension cut-off f1 = sigma
+  - sigma_t with an associated flow (Eqs. 4.3, 4.6) and its tangent (4.9);
+  Coulomb friction f2 = |tau| + sigma tan(phi) - c (4.10) with the
+  non-associated potential g2 = |tau| + sigma tan(psi) - c (4.13), its
+  return (4.15)-(4.16) and its consistent tangent (4.18); the corner of the
+  two (4.33)-(4.34). Tension positive, as the engine.
+* Barton, N. and Choubey, V. (1977). "The shear strength of rock joints in
+  theory and practice". Rock Mechanics 10, 1-54, Eq. (2), p. 4: tau =
+  sigma_n tan(JRC log10(JCS / sigma_n) + phi_b), phi_r for phi_b in a
+  weathered joint, and "arctan tau/sigma_n = 70 degrees is the suggested
+  maximum allowable shear strength"; above sigma_n = JCS, phi_r (Hoek 2023,
+  Practical Rock Engineering, ch. 4, p. 12).
+
+The element (D2). A minus face with the nodes (a, b) or (a, b, m) and a plus
+face with (a', b') or (a', b', m'), coincident, in the same order. s = (x_b
+- x_a) / L, n = (-s_y, s_x): the plus face is on the left of a -> b. At pair
+k the jump [[u]] = u+ - u- has d_n = n . [[u]] (positive when it opens) and
+d_s = s . [[u]]. With Newton-Cotes integration at the nodes (Eq. 19 of
+Vignollet et al.) pair k is one point of the law, with weight w_k = L/2 (1,
+1) or L/2 (1/3, 4/3, 1/3) (Simpson), and its traction t = (sigma_n, tau)
+gives the forces f+ = w (sigma_n n + tau s) and f- = -f+; its stiffness is
+w B^T D B with B = [n^T; s^T] [-I, I] on the four dofs of the pair. A pair
+whose two nodes are one (a closed tip) has no jump and adds nothing.
+
+The laws (D4, D6), from the state at the start of the step with the
+increment of the jump of the whole step (de Souza Neto et al. 2008, Box
+4.2, as the points of the triangles): the trial t = t0 + diag(kn, ks) dd.
+
+* elastic: t = t_trial, D = diag(kn, ks);
+* Mohr-Coulomb (Lourenço, h = 0): the Coulomb return alone (4.15), if it
+  ends at sigma <= sigma_t, with the tangent (4.18); else the tension return
+  alone (4.6), if it ends inside Coulomb, with the tangent diag(0, ks)
+  (4.9); else the corner (4.33): sigma = sigma_t, |tau| = c - sigma_t
+  tan(phi), with no stiffness. Limits: c >= 0, 0 <= psi <= phi < 90
+  degrees, 0 <= sigma_t <= c / tan(phi);
+* Barton-Bandis: f2 = |tau| - tau_B(sigma') / F, sigma' = -sigma, tau_B =
+  sigma' tan(min(phi_r + JRC log10(JCS / sigma'), phi_max)) for 0 < sigma'
+  <= JCS, sigma' tan(phi_r) above JCS, nought in tension; F is the strength
+  reduction of the SSR (D11; 1 otherwise). The potential g2 of Lourenço with
+  psi. The direction of the return, D (tan psi, sgn tau), is fixed, so the
+  multiplier comes from a scalar Newton iteration (monotone: d tau_B /
+  d sigma' > 0 with phi_max <= 70 degrees and JRC <= 20) and the consistent
+  tangent is the continuum one at the end point, D - (D m)(n^T D) /
+  (n^T D m), n = (d tau_B / d sigma' / F, sgn tau); for Mohr-Coulomb the
+  same expression is (4.18). No tension: in tension, the corner at the
+  origin, with no stiffness;
+* the residual (D7): a MARK of the point; marked, the residual strengths
+  (c_r, phi_r, sigma_t_r; in Barton-Bandis JRC = 0, tau = sigma' tan(phi_r)).
+  An unmarked point that ends a step on its surface REACHES it: when it has
+  a residual, the solver marks it and solves the step again (the brittle
+  drop of spec 008, D5 bis; that of the bolts, spec 014, D4); when it has
+  none it is perfectly plastic.
+
+The tension cut-off is plasticity: once open by d_n^p, a joint that closes
+again takes compression at once, from the opened position (the plastic
+opening is a permanent displacement, as in the source). The state of a
+point: (sigma_n, tau, mark, d_n, d_s, d_s plastic, mode), with mode 0
+elastic, 1 slipping, 2 open (the tension cut-off or the corner).
+
+Author: Samuel Sáez López (UPCT)
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, replace
+
+from .reduction import angle
+
+#: the size of the state of a point
+STATE = 7
+#: the modes of a point
+ELASTIC_MODE, SLIPPING, OPEN = 0, 1, 2
+#: the criteria (spec 015, D1, D6)
+ELASTIC, MOHR_COULOMB, BARTON_BANDIS = "elastic", "mohr_coulomb", "barton_bandis"
+CRITERIA = (ELASTIC, MOHR_COULOMB, BARTON_BANDIS)
+#: Barton and Choubey (1977), p. 4: the suggested maximum of arctan(tau / sigma_n)
+MAX_ANGLE = math.radians(70.0)
+#: the Newton-Cotes weights on [-1, 1] at the nodes, in the order of the
+#: nodes of a face (corners, then the middle one): trapezoid and Simpson
+WEIGHTS = {2: (1.0, 1.0), 3: (1.0 / 3.0, 1.0 / 3.0, 4.0 / 3.0)}
+_LN10 = math.log(10.0)
+
+
+@dataclass(frozen=True)
+class JointLaw:
+    """The law of a joint (spec 015, D6, D7), in the engine's units: the
+    stiffnesses kn and ks (stress per unit of jump); the criterion; for
+    Mohr-Coulomb c, phi and psi (radians) and the tension cut-off sigma_t,
+    and the residual c, phi and sigma_t (all three or none: perfectly
+    plastic); for Barton-Bandis JRC, JCS, phi_r and phi_max (radians), psi,
+    whether it has a residual (JRC = 0), and the factor F its strength is
+    divided by in a trial of the strength reduction (D11); whether the
+    strength reduction reduces it (``ssr``, D11)."""
+    kn: float
+    ks: float
+    criterion: str = ELASTIC
+    cohesion: float = 0.0
+    phi: float = 0.0
+    psi: float = 0.0
+    tension: float = 0.0
+    residual_cohesion: float | None = None
+    residual_phi: float | None = None
+    residual_tension: float | None = None
+    jrc: float = 0.0
+    jcs: float = 0.0
+    phi_r: float = 0.0
+    max_angle: float = MAX_ANGLE
+    residual: bool = False
+    reduction: float = 1.0
+    #: whether a trial of the strength reduction reduces it (D11)
+    ssr: bool = True
+
+    @property
+    def has_residual(self) -> bool:
+        if self.criterion == MOHR_COULOMB:
+            return self.residual_cohesion is not None
+        return self.criterion == BARTON_BANDIS and self.residual
+
+
+def _finite(*values) -> bool:
+    return all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+               for v in values)
+
+
+def law_problems(law: JointLaw) -> list[str]:
+    """Why a joint law is not valid (empty when it is)."""
+    out = []
+    if not (_finite(law.kn, law.ks) and law.kn >= 0.0 and law.ks >= 0.0):
+        out.append("the stiffnesses kn and ks are numbers from 0")
+    if law.criterion not in CRITERIA:
+        out.append(f"the criterion {law.criterion!r} is not one of {CRITERIA}")
+        return out
+    if law.criterion == MOHR_COULOMB:
+        out += _mohr_coulomb_problems(law.cohesion, law.phi, law.psi, law.tension, "")
+        residual = (law.residual_cohesion, law.residual_phi, law.residual_tension)
+        if any(v is not None for v in residual):
+            if any(v is None for v in residual):
+                out.append("the residual needs c, phi and sigma_t")
+            else:
+                out += _mohr_coulomb_problems(law.residual_cohesion, law.residual_phi, law.psi,
+                                              law.residual_tension, "residual ")
+                if _finite(*residual, law.cohesion, law.phi, law.tension) and (
+                        law.residual_cohesion > law.cohesion or law.residual_phi > law.phi
+                        or law.residual_tension > law.tension):
+                    out.append("the residual values are not above the peak ones")
+    elif law.criterion == BARTON_BANDIS:
+        if not (_finite(law.jrc) and 0.0 <= law.jrc <= 20.0):
+            out.append("JRC is from 0 to 20")
+        if not (_finite(law.jcs) and law.jcs > 0.0):
+            out.append("JCS is a number above 0")
+        if not (_finite(law.phi_r, law.max_angle)
+                and 0.0 <= law.phi_r < law.max_angle <= MAX_ANGLE):
+            out.append("phi_r and phi_max are 0 <= phi_r < phi_max <= 70 degrees")
+        if not (_finite(law.psi) and 0.0 <= law.psi <= law.phi_r):
+            out.append("psi is from 0 to phi_r")
+        if not isinstance(law.residual, bool):
+            out.append("whether it has a residual is true or false")
+    if not (_finite(law.reduction) and law.reduction > 0.0):
+        out.append("the reduction factor is a number above 0")
+    if not isinstance(law.ssr, bool):
+        out.append("whether the strength reduction reduces it is true or false")
+    return out
+
+
+def _mohr_coulomb_problems(c, phi, psi, tension, which: str) -> list[str]:
+    out = []
+    if not (_finite(c) and c >= 0.0):
+        out.append(f"the {which}cohesion is a number from 0")
+    if not (_finite(phi, psi) and 0.0 <= psi <= phi < 0.5 * math.pi):
+        out.append(f"the {which}angles are 0 <= psi <= phi < 90 degrees")
+        return out
+    if not _finite(tension) or tension < 0.0:
+        out.append(f"the {which}tension cut-off is a number from 0")
+    elif _finite(c) and phi > 0.0 and tension > c / math.tan(phi) * (1.0 + 1e-12):
+        out.append(f"the {which}tension cut-off is not above c / tan(phi), the apex")
+    return out
+
+
+# ---------------------------------------------------------------- the laws
+@dataclass(frozen=True)
+class LawResult:
+    """The traction of a point after its return, its tangent
+    ((d sigma/d d_n, d sigma/d d_s), (d tau/d d_n, d tau/d d_s)), its mode
+    and the size of the plastic slip of the step (the multiplier of g2)."""
+    sigma: float
+    tau: float
+    tangent: tuple[tuple[float, float], tuple[float, float]]
+    mode: int
+    slip: float = 0.0
+
+
+def _sign(x: float) -> float:
+    return 1.0 if x >= 0.0 else -1.0
+
+
+def _elastic(kn, ks, sigma, tau) -> LawResult:
+    return LawResult(sigma, tau, ((kn, 0.0), (0.0, ks)), ELASTIC_MODE)
+
+
+_ZERO = ((0.0, 0.0), (0.0, 0.0))
+
+
+def mohr_coulomb(kn, ks, c, phi, psi, sigma_t, sigma_tr, tau_tr) -> LawResult:
+    """The return of Lourenço (1996), §4.2, with no softening."""
+    tphi, tpsi = math.tan(phi), math.tan(psi)
+    f1 = sigma_tr - sigma_t
+    f2 = abs(tau_tr) + sigma_tr * tphi - c
+    if f1 <= 0.0 and f2 <= 0.0:
+        return _elastic(kn, ks, sigma_tr, tau_tr)
+    sgn = _sign(tau_tr)
+    if f2 > 0.0:
+        # Coulomb alone (4.15): the multiplier of (4.16) with h2 = 0
+        den = ks + kn * tphi * tpsi
+        if den > 0.0:
+            dl = f2 / den
+            sigma = sigma_tr - dl * kn * tpsi
+            if sigma <= sigma_t and dl * ks <= abs(tau_tr):
+                tau = tau_tr - dl * ks * sgn
+                # the consistent tangent (4.18) with h2 = 0
+                t = ((kn * ks / den, -kn * ks * tpsi * sgn / den),
+                     (-kn * ks * tphi * sgn / den, kn * tphi * tpsi * ks / den))
+                return LawResult(sigma, tau, t, SLIPPING, dl)
+    if f1 > 0.0:
+        # the tension cut-off alone (4.6), its tangent (4.9) with h1 = 0
+        if abs(tau_tr) + sigma_t * tphi - c <= 0.0:
+            return LawResult(sigma_t, tau_tr, ((0.0, 0.0), (0.0, ks)), OPEN)
+    # the corner (4.33): both active, the traction fixed
+    limit = max(c - sigma_t * tphi, 0.0)
+    slip = (abs(tau_tr) - limit) / ks if ks > 0.0 else 0.0
+    return LawResult(sigma_t, sgn * limit, _ZERO, OPEN, max(slip, 0.0))
+
+
+def barton_strength(sigma_n: float, law: JointLaw, marked: bool) -> tuple[float, float]:
+    """(tau_B, d tau_B / d sigma'), sigma' = sigma_n compression positive,
+    divided by the reduction factor (D11); nought in tension."""
+    if sigma_n <= 0.0:
+        return 0.0, 0.0
+    jrc = 0.0 if marked else law.jrc
+    if sigma_n >= law.jcs or jrc == 0.0:
+        t = math.tan(law.phi_r)
+        return sigma_n * t / law.reduction, t / law.reduction
+    a = law.phi_r + math.radians(jrc * math.log10(law.jcs / sigma_n))
+    if a >= law.max_angle:
+        t = math.tan(law.max_angle)
+        return sigma_n * t / law.reduction, t / law.reduction
+    t = math.tan(a)
+    slope = t - math.radians(jrc) / _LN10 * (1.0 + t * t)
+    return sigma_n * t / law.reduction, slope / law.reduction
+
+
+def barton_bandis(law: JointLaw, marked: bool, sigma_tr, tau_tr) -> LawResult:
+    """The return of Barton-Bandis with the potential of Lourenço."""
+    kn, ks, tpsi = law.kn, law.ks, math.tan(law.psi)
+    strength, _ = barton_strength(-sigma_tr, law, marked)
+    if sigma_tr <= 0.0 and abs(tau_tr) <= strength:
+        return _elastic(kn, ks, sigma_tr, tau_tr)
+    sgn = _sign(tau_tr)
+    if sigma_tr < 0.0 and ks > 0.0:
+        # g(dl) = |tau_tr| - dl ks - tau_B(-sigma_tr + dl kn tan psi): from
+        # g(0) > 0 down to g(|tau_tr| / ks) <= 0; Newton, kept in the bracket
+        lo, hi = 0.0, abs(tau_tr) / ks
+        dl = 0.0
+        for _ in range(200):
+            sn = -(sigma_tr - dl * kn * tpsi)
+            tb, slope = barton_strength(sn, law, marked)
+            g = abs(tau_tr) - dl * ks - tb
+            if abs(g) <= 1e-13 * max(abs(tau_tr), 1e-300):
+                break
+            if g > 0.0:
+                lo = dl
+            else:
+                hi = dl
+            dg = -ks - slope * kn * tpsi
+            step = dl - g / dg if dg < 0.0 else 0.5 * (lo + hi)
+            dl = step if lo < step < hi else 0.5 * (lo + hi)
+        sigma = sigma_tr - dl * kn * tpsi
+        tau = tau_tr - dl * ks * sgn
+        _tb, slope = barton_strength(-sigma, law, marked)
+        # D - (D m)(n^T D) / (n^T D m), m = (tan psi, sgn), n = (slope, sgn)
+        dm = (kn * tpsi, ks * sgn)
+        nd = (slope * kn, sgn * ks)
+        den = nd[0] * tpsi + nd[1] * sgn
+        t = ((kn - dm[0] * nd[0] / den, -dm[0] * nd[1] / den),
+             (-dm[1] * nd[0] / den, ks - dm[1] * nd[1] / den))
+        return LawResult(sigma, tau, t, SLIPPING, dl)
+    # in tension (or no shear stiffness): the corner at the origin
+    slip = abs(tau_tr) / ks if ks > 0.0 else 0.0
+    return LawResult(0.0, 0.0, _ZERO, OPEN, slip)
+
+
+def update_point(law: JointLaw, state, dn: float, ds: float, elastic: bool) -> tuple:
+    """(LawResult, new state, reached) of a point from ``state`` with the
+    increment (dn, ds) of its jump; ``elastic``: the strength does not act
+    (before its stage of "slips from", D7)."""
+    sigma0, tau0, mark = state[0], state[1], state[2] != 0.0
+    sigma_tr, tau_tr = sigma0 + law.kn * dn, tau0 + law.ks * ds
+    if elastic or law.criterion == ELASTIC:
+        r = _elastic(law.kn, law.ks, sigma_tr, tau_tr)
+    elif law.criterion == MOHR_COULOMB:
+        if mark:
+            r = mohr_coulomb(law.kn, law.ks, law.residual_cohesion, law.residual_phi, law.psi,
+                             law.residual_tension, sigma_tr, tau_tr)
+        else:
+            r = mohr_coulomb(law.kn, law.ks, law.cohesion, law.phi, law.psi, law.tension,
+                             sigma_tr, tau_tr)
+    else:
+        r = barton_bandis(law, mark, sigma_tr, tau_tr)
+    reached = r.mode != ELASTIC_MODE and not mark and law.has_residual
+    # the plastic slip, along s with the sign of the trial shear (dg/dtau = sgn tau)
+    plastic = state[5] + _sign(tau_tr) * r.slip
+    new = (r.sigma, r.tau, 1.0 if mark else 0.0, state[3] + dn, state[4] + ds, plastic,
+           float(r.mode))
+    return r, new, reached
+
+
+# ------------------------------------------------------------- an element
+@dataclass(frozen=True)
+class SystemJoint:
+    """A joint element in the system of a stage: the dofs (x, y) of the
+    nodes of its minus face and of its plus face, in the same order (corners,
+    then the middle one), the coordinates of its two corners, its law, and
+    whether its strength acts in the stage (D7)."""
+    minus: tuple[tuple[int, int], ...]
+    plus: tuple[tuple[int, int], ...]
+    start: tuple[float, float]
+    end: tuple[float, float]
+    law: JointLaw
+    elastic: bool = False
+
+    @property
+    def length(self) -> float:
+        return math.hypot(self.end[0] - self.start[0], self.end[1] - self.start[1])
+
+    @property
+    def axes(self) -> tuple[tuple[float, float], tuple[float, float]]:
+        """(s, n): s from the first corner to the second, n turned 90
+        degrees to the left."""
+        L = self.length
+        s = ((self.end[0] - self.start[0]) / L, (self.end[1] - self.start[1]) / L)
+        return s, (-s[1], s[0])
+
+    @property
+    def weights(self) -> tuple[float, ...]:
+        """The Newton-Cotes weights of its pairs, times L / 2."""
+        return tuple(0.5 * self.length * w for w in WEIGHTS[len(self.minus)])
+
+
+@dataclass(frozen=True)
+class PointResult:
+    """The response of a pair of nodes to the increment of a step: its
+    traction, its jump (totals), its plastic slip, its mode, its state, and
+    whether it reached its peak unmarked (the brittle drop)."""
+    sigma: float
+    tau: float
+    d_n: float
+    d_s: float
+    plastic_slip: float
+    mode: int
+    marked: bool
+    state: tuple[float, ...]
+    reached: bool
+
+    @property
+    def plastic(self) -> bool:
+        return self.mode != ELASTIC_MODE
+
+
+class _Element:
+    """What the iterations need of a joint element, computed once: its dofs
+    and, per pair, the rows of d_n and d_s on them and its weight."""
+
+    def __init__(self, j: SystemJoint):
+        self.joint = j
+        s, n = j.axes
+        self.dofs = sorted({d for pair in (*j.minus, *j.plus) for d in pair})
+        where = {d: k for k, d in enumerate(self.dofs)}
+        self.rows = []
+        for (mx, my), (px, py), w in zip(j.minus, j.plus, j.weights):
+            rn = [0.0] * len(self.dofs)
+            rs = [0.0] * len(self.dofs)
+            same = (mx, my) == (px, py)
+            if not same:
+                for d, sign in ((mx, -1.0), (px, 1.0)):
+                    rn[where[d]] += sign * n[0]
+                    rs[where[d]] += sign * s[0]
+                for d, sign in ((my, -1.0), (py, 1.0)):
+                    rn[where[d]] += sign * n[1]
+                    rs[where[d]] += sign * s[1]
+            self.rows.append((rn, rs, w, same))
+
+    def update(self, states, du):
+        """(results, internal forces on its dofs, tangent row-major)."""
+        j = self.joint
+        de = [du[d] for d in self.dofs]
+        m = len(self.dofs)
+        force = [0.0] * m
+        k = [0.0] * (m * m)
+        results = []
+        for (rn, rs, w, same), st in zip(self.rows, states):
+            dn = sum(a * b for a, b in zip(rn, de))
+            ds = sum(a * b for a, b in zip(rs, de))
+            r, new, reached = update_point(j.law, st, dn, ds, j.elastic)
+            results.append(PointResult(r.sigma, r.tau, new[3], new[4], new[5], r.mode,
+                                       new[2] != 0.0, new, reached))
+            if same:
+                continue
+            for i in range(m):
+                force[i] += w * (rn[i] * r.sigma + rs[i] * r.tau)
+            (a, b), (c, d) = r.tangent
+            for i in range(m):
+                gi_n, gi_s = rn[i], rs[i]
+                if not (gi_n or gi_s):
+                    continue
+                for jj in range(m):
+                    # w (rn_i, rs_i) D (rn_j, rs_j)^T
+                    k[i * m + jj] += w * (gi_n * (a * rn[jj] + b * rs[jj])
+                                          + gi_s * (c * rn[jj] + d * rs[jj]))
+        return results, force, k
+
+
+def elastic_law(law: JointLaw) -> JointLaw:
+    """The law with no strength: its elastic stiffness."""
+    return JointLaw(law.kn, law.ks)
+
+
+def reduced(law: JointLaw, factor: float) -> JointLaw:
+    """``law`` with its strength reduced by ``factor`` in a trial of the
+    strength reduction (D11), when it is marked to be (``ssr``): Mohr-Coulomb
+    by the rules of the materials (reference/reduction.py: c / F,
+    arctan(tan phi / F), psi as phi, sigma_t / max(F, 1), the residual the
+    same); Barton-Bandis with its strength divided by F at every sigma_n and
+    psi as phi; an elastic one, itself. F = 1 gives the law itself."""
+    if factor == 1.0 or not law.ssr or law.criterion == ELASTIC:
+        return law
+    if law.criterion == BARTON_BANDIS:
+        return replace(law, reduction=law.reduction * factor, psi=angle(law.psi, factor))
+    tf = max(factor, 1.0)
+    changes = {"cohesion": law.cohesion / factor, "phi": angle(law.phi, factor),
+               "psi": angle(law.psi, factor), "tension": law.tension / tf}
+    if law.residual_cohesion is not None:
+        changes.update(residual_cohesion=law.residual_cohesion / factor,
+                       residual_phi=angle(law.residual_phi, factor),
+                       residual_tension=law.residual_tension / tf)
+    return replace(law, **changes)
+
+
+# ------------------------------------------------- the joints of a system
+@dataclass
+class JointsUpdate:
+    """What the joint elements give back for a displacement increment of a
+    step: their internal forces in the system, the values of their tangent
+    in the order of ``Joints.pattern``, the state of every element (a list
+    of the states of its pairs) and the results of their pairs."""
+    forces: list[float]
+    values: list[float]
+    states: list[list[tuple[float, ...]]]
+    results: list[list[PointResult]]
+
+    @property
+    def plastic(self) -> bool:
+        return any(r.plastic for rs in self.results for r in rs)
+
+    @property
+    def reached(self) -> list[tuple[int, int]]:
+        """(element, pair) of the pairs that reached their peak unmarked."""
+        return [(e, k) for e, rs in enumerate(self.results) for k, r in enumerate(rs)
+                if r.reached]
+
+
+class Joints:
+    """The joint elements of a stage's system (spec 015, D13): the
+    reference's routines for every variant, the shape of bolt.Bolts."""
+
+    def __init__(self, joints: tuple[SystemJoint, ...], n_dofs: int):
+        self.elements = [_Element(j) for j in joints]
+        self.n_dofs = n_dofs
+
+    def zero_states(self) -> list[list[tuple[float, ...]]]:
+        return [[(0.0,) * STATE for _r in e.rows] for e in self.elements]
+
+    def pattern(self) -> tuple[list[int], list[int]]:
+        rows, cols = [], []
+        for e in self.elements:
+            for i in e.dofs:
+                for j in e.dofs:
+                    rows.append(i)
+                    cols.append(j)
+        return rows, cols
+
+    def update(self, states, du) -> JointsUpdate:
+        f = [0.0] * self.n_dofs
+        values: list[float] = []
+        out_states, results = [], []
+        for e, s0 in zip(self.elements, states):
+            rs, fe, ke = e.update(s0, du)
+            for d, v in zip(e.dofs, fe):
+                f[d] += v
+            values.extend(ke)
+            out_states.append([r.state for r in rs])
+            results.append(rs)
+        return JointsUpdate(f, values, out_states, results)
+
+    def internal_forces(self, states) -> list[float]:
+        return self.update(states, [0.0] * self.n_dofs).forces
+
+    def elastic_values(self) -> list[float]:
+        """The values of their elastic stiffness, in the order of
+        ``pattern``."""
+        values: list[float] = []
+        for e in self.elements:
+            j = e.joint
+            el = _Element(SystemJoint(j.minus, j.plus, j.start, j.end, elastic_law(j.law), True))
+            values.extend(el.update([(0.0,) * STATE] * len(el.rows), [0.0] * self.n_dofs)[2])
+        return values
+
+    @staticmethod
+    def marked(states, pairs: list[tuple[int, int]]):
+        """``states`` with the pairs ``pairs`` marked (the brittle drop)."""
+        out = [[tuple(s) for s in st] for st in states]
+        for e, k in pairs:
+            s = list(out[e][k])
+            s[2] = 1.0
+            out[e][k] = tuple(s)
+        return out

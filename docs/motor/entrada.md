@@ -32,6 +32,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `stages` | la secuencia de fases (al menos una) |
 | `sections`, `beams` | los revestimientos (spec 013, `vigas.md`): las secciones (`Section`: componentes `Component` con E, ν, espesor o A e I, resistencias y peso; la formulación, `euler_bernoulli` o `timoshenko`; las capas) y las vigas (`Beam`: sus nudos, dos o, en Timoshenko, tres; el índice del giro de cada nudo; su sección). Los giros son 0, 1, …; dos vigas con el mismo índice comparten el giro. Un modelo puede tener vigas y ningún triángulo |
 | `bolt_sections`, `bolts` | los bulones (spec 014, `bulones.md`), **por metro** fuera del plano (D6): las secciones (`BoltSection`: EA; la capacidad a tracción y la residual, `None` elástica y residual `None` igual a la capacidad; la rigidez k y la resistencia q_max de su interfaz; el pretensado T0 y si en su fase de instalación es una fuerza constante) y los bulones (`Bolt`: sus puntos de la cabeza a la cola, sobre la recta y en orden; por punto, el índice de su grado propio o `None` si está **atado** a la roca, y entonces los elementos candidatos que lo contienen; por barra, los elementos de su interfaz (vacío: sin ella) y si lleva el pretensado; su sección). Los grados propios son 0, 1, … de todo el modelo |
+| `joint_laws`, `joints` | las juntas (spec 015, `juntas.md`): las leyes (`JointLaw`: kn y ks; el criterio, elástica, Mohr-Coulomb o Barton-Bandis, con sus parámetros en radianes; la residual; φmáx; el factor de reducción y si el SSR la reduce) y los elementos junta (`Joint`: los nudos de su cara ⁻ y de su cara ⁺, coincidentes y en el mismo orden, dos o, con T6, tres; los elementos de las dos caras; su ley; la fase desde la que actúa su resistencia). La cara ⁺ es la de la izquierda de su primer nudo al segundo |
 | `initial_stresses` | un tensor por punto de integración, elemento a elemento y en el orden de la regla del elemento; `None` es cero. Con agua son **efectivas**, como todas las tensiones del motor, que no les suma nada: el campo total del usuario lo convierte el preproceso (spec 010, `agua.md`). Los campos constante y gravitatorio se calculan fuera del motor, con `initial_stress.constant_field` y `initial_stress.gravitational_field`, que reciben compresión positiva (spec 002, D3 y su enmienda) |
 
 **Puntos de integración por elemento** (spec 002, D1; Zienkiewicz y Taylor 2000, tabla 9.2):
@@ -58,6 +59,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `element_material` | el material de cada elemento en esta fase (spec 012, D3), índices de `materials`; `None`, el de `EngineModel.element_material`. Un elemento activo que cambia de material conserva su tensión, sus variables internas vuelven a cero y sus puntos se devuelven a la superficie nueva (`fases.md`) |
 | `beams_active`, `rotation_restraints`, `beam_loads` | las vigas instaladas en la fase (`None`: todas; spec 013, D9), los giros impedidos (índices) y las cargas repartidas sobre una viga (`BeamLoad`: (q_x, q_y) por unidad de longitud, **totales**, lineales del primer nudo al último, en ejes globales; D10). El peso de las vigas instaladas lo pone el motor (D8) |
 | `bolts_active`, `bolt_loads` | los bulones instalados en la fase (`None`: todos; spec 014, D8) y las fuerzas sobre sus puntos propios (`BoltLoad`: según la dirección del bulón, de la cabeza a la cola; un arranque es negativa; **totales**; D9) |
+| `joints_active` | los elementos junta instalados en la fase (`None`: todos; spec 015, D7); uno instalado está en la fase si los elementos de sus dos caras están activos. Antes de instalarse, sus caras son un nudo |
 | `held` | la fracción de la **fuerza de excavación** de cada elemento que sigue retenida al final de la fase, en totales, de 0 a 1 (spec 012, D1); `None`, ninguna: la fuerza se libera entera al quitar el elemento (`fases.md`) |
 
 ## Reglas de validación
@@ -111,6 +113,11 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `bolts_active` | un número de indicadores distinto del de bulones | — |
 | `bolt_host` | un bulón instalado con un punto atado o una interfaz sin ningún candidato activo en la fase | D8: se retira antes |
 | `bolt_load` | una fuerza sobre un bulón que no existe, no instalado, o sobre un punto que no es propio (sobre uno atado es una carga puntual en la roca) | se perdería |
+| `joint_law` | una ley de junta con kn o ks negativos o no finitos, un criterio desconocido; en Mohr-Coulomb, c < 0, fuera de 0 ≤ ψ ≤ φ < 90°, σt fuera de [0, c/tan φ], una residual incompleta o por encima del pico; en Barton-Bandis, JRC fuera de [0, 20], JCS ≤ 0, fuera de 0 ≤ φr < φmáx ≤ 70° o ψ fuera de [0, φr] | spec 015, D6; Lourenço (1996); Barton y Choubey (1977) |
+| `joint` | un elemento junta con una ley que no existe, una fase de «desliza desde» negativa, un número de nudos por cara distinto del de un lado de sus triángulos, nudos que no existen, caras que no coinciden nudo a nudo, sin longitud, el nudo intermedio fuera del centro, o elementos que no existen o no tienen los nudos de su cara | D2, D3 |
+| `joint_axisymmetric` | juntas en axisimetría | D14 |
+| `joints_active` | un número de indicadores distinto del de elementos junta | — |
+| `joint_water` | un elemento junta en una fase con presiones de agua | la presión dentro de la junta es de la fase 4 (D7) |
 | `held` | un número de fracciones distinto del de elementos; una no finita o fuera de [0, 1]; una positiva en un elemento activo; una que sube de una fase a la siguiente mientras el elemento sigue fuera; un elemento que vuelve con fuerza retenida en la fase anterior | — |
 
 ## Lo que hace el motor con ella
@@ -152,6 +159,8 @@ después de ellas; `run` es su lista. Además:
   cada barra, si está en su límite, si está marcada y si era una fuerza constante; τ, δ y si
   desliza en cada punto de su interfaz; el desplazamiento según el bulón de cada punto) y los
   desplazamientos de los grados propios (`bolt_displacements`);
+- las **juntas** (spec 015, `juntas.md`): las copias de un nudo que separa una junta sin instalar son un nudo en la fase (la menor lleva sus grados); un elemento junta instalado está en la fase si sus dos elementos están activos; entra en equilibrio (la media de σ·n de sus dos elementos en cada par) y sale dejando su fuerza como carga; un par que llega a su pico con residual se marca y el escalón se repite. Cada fase da el estado de sus pares (`joint_states`) y sus valores (`joint_values`: σn, τ, δn, δs, el deslizamiento plástico, el modo y la marca). Las juntas unen las piezas;
+- una fase con desplazamientos impuestos que deforman el modelo sin mover ningún grado libre (todos los nudos de un bloque movidos igual sobre una junta) **se resuelve**: la escala del residuo es entonces la fuerza que piden; un movimiento de sólido rígido sigue sin cambiar nada (spec 015, T3; decidido por la propietaria el 2026-12-08);
 - las restricciones se comprueban **pieza a pieza**: cada grupo de elementos activos unidos por
   sus nudos (y por los bulones, que unen los nudos de los elementos a los que se atan) tiene que estar
   sujeto por sus propios grados (spec 012, D7); el error lleva los

@@ -236,6 +236,29 @@ class TestValidInput:
         assert square(6, m.AXISYMMETRIC).n_points == 14
         assert square(3, m.AXISYMMETRIC).n_points == 2
 
+# the joints (spec 015, T2): the square split along its diagonal 0-2, the
+# copies 4 and 5 of nodes 0 and 2 on the plus face (element 1, on the left
+# of 0 -> 2)
+from ogr_fem2d.engine.reference import joint as _jt      # noqa: E402
+
+JOINT = m.Joint((0, 2), (4, 5), (0, 1), 0)
+
+
+def jointed(analysis: str = m.PLANE_STRAIN, joint=JOINT, law=_jt.JointLaw(1e4, 1e4), **stage):
+    base = square(analysis=analysis)
+    model = replace(base, nodes=CORNERS + ((0.0, 0.0), (1.0, 1.0)), elements=((0, 1, 2), (4, 5, 3)),
+                    joint_laws=(law,), joints=(joint,))
+    return with_stage(model, **stage) if stage else model
+
+
+CASES.update({
+    "joint_law": (jointed(law=_jt.JointLaw(-1.0, 1.0)), "joint law 0"),
+    "joint": (jointed(joint=m.Joint((0, 2), (4, 5), (1, 0), 0)), "joint element 0"),
+    "joint_axisymmetric": (jointed(m.AXISYMMETRIC), "model"),
+    "joints_active": (jointed(joints_active=(True, True)), "stage 0"),
+    "joint_water": (jointed(pore_pressures=(0.0, 0.0)), "stage 0"),
+})
+
 
 class TestRules:
     def test_every_rule_is_caught_where_it_is_broken(self):

@@ -86,6 +86,7 @@ from typing import Any, Callable, NamedTuple, Optional, Sequence
 from . import analysis
 from .model import EngineModel, Material
 from .reference import solver
+from .reference import joint as _joint
 from .reference.elastic import Elastic
 from .reference.reduction import reduced
 
@@ -358,6 +359,9 @@ def trial_model(m: EngineModel, factor: float, reduce: Optional[Sequence[bool]] 
                    else replace(s, element_material=copied(s.element_material))
                    for s in m.stages)
     out = replace(m, materials=tuple(materials), element_material=element_material)
+    if m.joint_laws:
+        # the joints (spec 015, D11): each law reduced if it is marked to be
+        out = replace(out, joint_laws=tuple(_joint.reduced(law, factor) for law in m.joint_laws))
     return out if stages == m.stages else replace(out, stages=stages)
 
 
@@ -372,6 +376,8 @@ def reducible(m: EngineModel, reduce: Optional[Sequence[bool]] = None,
         if s.element_material is not None]
     count = len({e for _, table in tables for e, k in enumerate(table)
                  if k < len(m.materials) and probe.materials[k].law is not m.materials[k].law})
+    # and the joint elements whose law is reduced (spec 015, D11)
+    count += sum(1 for jo in m.joints if probe.joint_laws[jo.law] is not m.joint_laws[jo.law])
     if not count:
         raise NothingToReduce("no element has a strength to reduce: every one is elastic, "
                               "not marked or out of the areas, and the model is stable "

@@ -38,6 +38,7 @@ from dataclasses import dataclass
 
 from .reference import beam as _beam
 from .reference import bolt as _bolt
+from .reference import joint as _joint
 from .reference import loads as _loads
 from .reference import solver as _solver
 from .reference.beam import Component, Section
@@ -45,6 +46,7 @@ from .reference.bolt import BoltSection
 from .reference.drucker_prager import FITS, DruckerPrager
 from .reference.elastic import Elastic
 from .reference.hoek_brown import HoekBrown
+from .reference.joint import JointLaw
 from .reference.mohr_coulomb import MohrCoulomb
 from .reference.solver import Automatic, LineSearch, Regularized, factor_problems
 from .reference.quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
@@ -189,6 +191,22 @@ class BoltLoad:
 
 
 @dataclass(frozen=True)
+class Joint:
+    """A joint element (spec 015, D2, D3): the nodes of its minus face and of
+    its plus face, coincident and in the same order (its two corners, then,
+    with six-node triangles, the middle one; a node may be in both, a closed
+    tip); the element on each face (minus, plus), which have those nodes;
+    its law, an index into ``EngineModel.joint_laws``; and the first stage
+    in which its strength acts (before it, elastic: "slips from", D7). The
+    plus face is on the left of its first corner to its second."""
+    minus: tuple[int, ...]
+    plus: tuple[int, ...]
+    elements: tuple[int, int]
+    law: int
+    slip_from: int = 0
+
+
+@dataclass(frozen=True)
 class Stage:
     """One stage: which elements exist, how the boundary is held, what acts
     on the model at its end (totals), and the settings of its solution,
@@ -259,6 +277,10 @@ class Stage:
     #: (None: all of them), and the loads on their points, totals
     bolts_active: tuple[bool, ...] | None = None
     bolt_loads: tuple[BoltLoad, ...] = ()
+    #: the joints of the stage (spec 015, D7): whether each joint element is
+    #: installed (None: all of them); one installed is in the stage when the
+    #: elements of its two faces are active
+    joints_active: tuple[bool, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -281,6 +303,9 @@ class EngineModel:
     #: (D6), and the bolts
     bolt_sections: tuple[BoltSection, ...] = ()
     bolts: tuple[Bolt, ...] = ()
+    #: the joints (spec 015): their laws and the joint elements
+    joint_laws: tuple[JointLaw, ...] = ()
+    joints: tuple[Joint, ...] = ()
 
     @property
     def nodes_per_element(self) -> int:
@@ -317,6 +342,7 @@ RULES = (
     "section", "beam", "rotation", "beam_axisymmetric", "beams_active",
     "rotation_restraint", "beam_load",
     "bolt_section", "bolt", "bolt_axisymmetric", "bolts_active", "bolt_host", "bolt_load",
+    "joint_law", "joint", "joint_axisymmetric", "joints_active", "joint_water",
 )
 
 
@@ -399,6 +425,7 @@ def _model_problems(m: EngineModel) -> list[Problem]:
             add("unused_node", f"node {n}", "belongs to no element: it would have no stiffness")
     out.extend(_beam_problems(m))
     out.extend(_bolt_problems(m))
+    out.extend(_joint_problems(m))
 
     if len(m.element_material) != len(m.elements):
         add("element_material", "model",
@@ -616,6 +643,96 @@ def _inside(m: EngineModel, shape, e: int, xy) -> bool:
     return True
 
 
+def _joint_problems(m: EngineModel) -> list[Problem]:
+    """The joint laws and the joint elements (spec 015, D2, D3, D14): valid
+    laws; a joint element with as many nodes on each face as its triangles
+    have on a side (two, or three), existing, the two faces coincident and
+    in the same order, its corners apart and the middle node at the middle;
+    its two elements existing and having those nodes; an existing law; a
+    stage of "slips from" from 0; no joints in axisymmetry."""
+    out: list[Problem] = []
+    add = lambda rule, where, message: out.append(Problem(rule, where, message))
+    for k, law in enumerate(m.joint_laws):
+        if not isinstance(law, JointLaw):
+            add("joint_law", f"joint law {k}", f"not a joint law: {type(law).__name__}")
+            continue
+        for why in _joint.law_problems(law):
+            add("joint_law", f"joint law {k}", why)
+    if m.joints and m.analysis == AXISYMMETRIC:
+        add("joint_axisymmetric", "model",
+            "joints in axisymmetry are out of spec 015 (D14)")
+    per_side = {3: 2, 6: 3}.get(m.nodes_per_element)
+    n_nodes, n_elements = len(m.nodes), len(m.elements)
+    for j, jt in enumerate(m.joints):
+        where = f"joint element {j}"
+        if not (isinstance(jt.law, int) and 0 <= jt.law < len(m.joint_laws)):
+            add("joint", where, f"law {jt.law!r} does not exist")
+        if not (isinstance(jt.slip_from, int) and not isinstance(jt.slip_from, bool)
+                and jt.slip_from >= 0):
+            add("joint", where, "the stage it slips from is a whole number from 0")
+        if per_side is None or len(jt.minus) != per_side or len(jt.plus) != per_side:
+            add("joint", where, f"needs {per_side} nodes on each face, those of a side of its "
+                                "triangles")
+            continue
+        if not all(isinstance(n, int) and 0 <= n < n_nodes for n in (*jt.minus, *jt.plus)):
+            add("joint", where, "a node that does not exist")
+            continue
+        if any(math.dist(m.nodes[a], m.nodes[b]) > 1e-9 * max(1.0, *map(abs, m.nodes[a]))
+               for a, b in zip(jt.minus, jt.plus)):
+            add("joint", where, "its two faces are not at the same place, node by node")
+            continue
+        a, b = m.nodes[jt.minus[0]], m.nodes[jt.minus[1]]
+        length = math.dist(a, b)
+        if length <= SLIVER ** 0.5 * max(1.0, *map(abs, (*a, *b))):
+            add("joint", where, "its corners are at the same place: no length")
+            continue
+        if per_side == 3:
+            mid = m.nodes[jt.minus[2]]
+            if math.dist(mid, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) > 1e-9 * length:
+                add("joint", where, "its middle node is not at the middle of its corners")
+        if not (len(jt.elements) == 2
+                and all(isinstance(e, int) and 0 <= e < n_elements for e in jt.elements)):
+            add("joint", where, "needs the two elements of its faces, existing")
+            continue
+        for face, e in zip((jt.minus, jt.plus), jt.elements):
+            if not set(face) <= set(m.elements[e]):
+                add("joint", where, f"element {e} does not have the nodes of its face")
+    return out
+
+
+def joints_active(s: Stage, n: int) -> tuple[bool, ...]:
+    """Whether each of the ``n`` joint elements is installed in stage ``s``."""
+    return (True,) * n if s.joints_active is None else tuple(bool(a) for a in s.joints_active)
+
+
+def joints_on(m: EngineModel, s: Stage) -> tuple[bool, ...]:
+    """Whether each joint element is in stage ``s``: installed, with the
+    elements of its two faces active (spec 015, D7)."""
+    inst = joints_active(s, len(m.joints))
+    return tuple(inst[j] and s.active[jt.elements[0]] and s.active[jt.elements[1]]
+                 for j, jt in enumerate(m.joints))
+
+
+def _joint_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
+    """The joints of a stage (D7): one flag per joint element; no joint in
+    the stage with water (its pressure inside the joint is of phase 4)."""
+    nj = len(m.joints)
+    if s.joints_active is not None and len(s.joints_active) != nj:
+        add("joints_active", "joints", f"{len(s.joints_active)} flags for {nj} joint elements")
+        return
+    ne = len(m.elements)
+    if not (nj and s.pore_pressures is not None and len(s.active) == ne):
+        return
+    inst = joints_active(s, nj)
+    live = [inst[j] and len(jt.elements) == 2
+            and all(isinstance(e, int) and 0 <= e < ne for e in jt.elements)
+            and all(s.active[e] for e in jt.elements) for j, jt in enumerate(m.joints)]
+    if any(live):
+        add("joint_water", "joints",
+            "a joint in a stage with water: the pressure of the water inside the joint is of "
+            "phase 4 (spec 015, D7)")
+
+
 def bolts_active(s: Stage, n: int) -> tuple[bool, ...]:
     """Whether each of the ``n`` bolts is installed in stage ``s``."""
     return (True,) * n if s.bolts_active is None else tuple(bool(a) for a in s.bolts_active)
@@ -756,6 +873,7 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
     out.extend(_held_problems(m, i, s))
     alive = _beam_stage_problems(m, i, s, add)
     _bolt_stage_problems(m, i, s, add)
+    _joint_stage_problems(m, i, s, add)
     if not any(s.active) and not alive:
         add("no_active_element", "elements", "no element is active")
     for e, element in enumerate(m.elements):

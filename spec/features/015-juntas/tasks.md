@@ -24,32 +24,51 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte A — v0.0.53: el motor
 
-- [ ] T1. **La junta en la referencia** (`engine/reference/joint.py`): `JointLaw`, las tres leyes
+- [x] T1. **La junta en la referencia** (`engine/reference/joint.py`): `JointLaw`, las tres leyes
   (elástica, Mohr-Coulomb con sus tres modos, Barton-Bandis), el par, `SystemJoint` y `Joints`.
 
   *Hecho cuando:* cada ley da la de su fuente en un par (L96, BC77); la tangente coincide con
   diferencias finitas; el elemento: parche exacto, sólido rígido sin fuerzas.
-- [ ] T2. **La entrada del motor** (D3, D7, D14): `JointLaw`, `Joint`; `EngineModel.joint_laws`,
+- [x] T2. **La entrada del motor** (D3, D7, D14): `JointLaw`, `Joint`; `EngineModel.joint_laws`,
   `joints`; `Stage.joints_active`; las reglas (incluidas `joint_axisymmetric` y `joint_water`);
   `docs/motor/entrada.md`. Empieza `CHANGELOG_v0.0.53.md`.
-- [ ] T3. **El solver y las fases** (D5, D7, D8): las juntas en `_Structures`; la marca y la
+- [x] T3. **El solver y las fases** (D5, D7, D8): las juntas en `_Structures`; la marca y la
   repetición; los alias por fase en `_stages`; lo que entra en equilibrio y lo que sale; las piezas;
   `StageOutcome` con las juntas; `stage_from` y el SSR con juntas (D11).
 
   *Hecho cuando:* sin juntas, los mismos bits; una junta sin instalar da la malla sin partir; la
   junta que entra no mueve nada; el bloque que desliza; la residual; «desliza desde»; excavar un lado;
   las piezas; el SSR reduce o no según la casilla.
-- [ ] T4. **Regla 7 en el motor y Rust = referencia** (kn, ks, c, φ, ψ, σt, la residual, JRC, JCS,
+- [x] T4. **Regla 7 en el motor y Rust = referencia** (kn, ks, c, φ, ψ, σt, la residual, JRC, JCS,
   φr, φmáx, «desliza desde», la casilla del SSR).
-- [ ] T5. **Cierre de la parte A**: `docs/motor/juntas.md`, el changelog, la versión 0.0.53, la suite
+- [x] T5. **Cierre de la parte A**: `docs/motor/juntas.md`, el changelog, la versión 0.0.53, la suite
   entera.
+
+  *Hecho (2026-12-08, v0.0.53)*, T1 a T5 en un commit: `tests/test_joints_engine_v0053.py` (15
+  tests), `tests/test_joints_stages_v0053.py` (13), las cinco reglas en `tests/test_engine_input_v002.py`;
+  `docs/motor/juntas.md`; `mesh/joints.py` (los nudos partidos, adelantado de la T8: los tests del
+  motor lo necesitan). Mutaciones, 22 de 22 detectadas (21 a la primera; la que se escapó ganó su
+  test): Coulomb con la dilatancia al revés; la (4.18) sin su término cruzado; el corte a tracción que
+  no devuelve; la esquina sin σt tan φ; Barton-Bandis sin su tope; la residual de Barton-Bandis
+  olvidada (se escapó: ningún test marcaba un par de Barton-Bandis; ahora sí); los pesos de Simpson
+  iguales; las caras cambiadas en el salto; «desliza desde» ignorado; la caída nunca alcanzada; el
+  SSR que no mira la casilla; Barton-Bandis sin reducir; sin alias; la junta que entra sin tracción;
+  las juntas fuera de las piezas; una carga sobre una copia que no va a su raíz; la fase en que
+  empieza a deslizar, saltada; el modo de la actualización de cierre; el campo del T6 en un nudo
+  intermedio; la fase de solo impuestos sin resolver; el sólido rígido resuelto; las juntas sin
+  contar en el SSR.
+
+  **Encontrado** (regla 6; changelog 0.0.53): una fase cuyos desplazamientos impuestos solo mueven
+  grados impuestos no se resolvía (desde la spec 002); dicho a la propietaria antes de corregirlo y
+  corregido con su OK. El reparto en los nudos de un campo lineal no desequilibra nada con T3 ni con
+  T6 (D5 lo dejaba por medir).
 
 ## Parte B — v0.0.54: la malla con juntas
 
 - [ ] T6. **La entrada del mallador** (`MeshInput.joints`) y sus reglas; `docs/malla/entrada.md`.
 - [ ] T7. **El grafo**: los tramos de junta y sus semillas (`pslg.py`).
-- [ ] T8. **Partir** (`mesh/joints.py`): los sectores, los extremos, las copias, los elementos junta;
-  `Mesh.joints` y `Mesh.copies`; con T3 y T6.
+- [ ] T8. **Partir** (`mesh/joints.py`, hecho en la parte A): los sectores, los extremos, las copias,
+  los elementos junta; `Mesh.joints` y `Mesh.copies`; con T3 y T6.
 - [ ] T9. **Cierre de la parte B**: el changelog, la versión 0.0.54, la suite entera.
 
   *Hecho cuando:* una junta que cruza una región, una que acaba dentro, T y X, extremos abiertos y

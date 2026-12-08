@@ -269,6 +269,7 @@ from scipy.sparse.linalg import splu
 from .. import interface
 from . import beam as bm
 from . import bolt as bt
+from . import joint as jt
 from . import element_t3 as t3
 from . import element_t6 as t6
 from . import drucker_prager as dp
@@ -618,6 +619,8 @@ class Model:
     n_extra: int = 0
     #: the bars of the bolts of the system (spec 014; bolt.SystemBar)
     bolts: tuple = ()
+    #: the joint elements of the system (spec 015; joint.SystemJoint)
+    joints: tuple = ()
 
     @property
     def axisymmetric(self) -> bool:
@@ -707,6 +710,11 @@ class StageResult:
     #: result (bolt.BarResult; ``yielded``, that of the last step converged)
     bolt_states: list = field(default_factory=list)
     bolt_results: list = field(default_factory=list)
+    #: the joints (spec 015): the state of every pair of every joint element
+    #: at the end, and its result (joint.PointResult; ``mode``, that of the
+    #: last step converged)
+    joint_states: list = field(default_factory=list)
+    joint_results: list = field(default_factory=list)
 
 
 def element_kind(model: Model):
@@ -779,6 +787,11 @@ def stiffness(model: Model) -> coo_matrix:
         bolts = bt.Bolts(model.bolts, model.n_dofs)
         b_rows, b_cols = bolts.pattern()
         rows, cols, values = rows + b_rows, cols + b_cols, values + bolts.elastic_values()
+    if model.joints:
+        # the joints' (spec 015), after the bolts'
+        joints = jt.Joints(model.joints, model.n_dofs)
+        j_rows, j_cols = joints.pattern()
+        rows, cols, values = rows + j_rows, cols + j_cols, values + joints.elastic_values()
     n = model.n_dofs
     return coo_matrix((values, (rows, cols)), shape=(n, n))
 
@@ -812,6 +825,7 @@ def _elastic_of(model: Model, free, factorise):
     kept = _KEPT.get()
     key = (getattr(factorise, "variant", ""), model.analysis, tuple(model.nodes),
            tuple(model.elements), model.beams, model.n_extra, model.bolts,
+           tuple((j.minus, j.plus, j.start, j.end, j.law.kn, j.law.ks) for j in model.joints),
            tuple((law.young, law.poisson) for law in model.materials),
            free.tobytes())
     got = None if kept is None else kept.get(key)
@@ -1094,52 +1108,65 @@ class _WithBeams:
 
 
 class _StructuresUpdate:
-    """What the beams and the bolts give back for an increment (their
-    forces added, their tangent values in the order of the pattern)."""
+    """What the beams, the bolts and the joints give back for an increment
+    (their forces added, their tangent values in the order of the
+    pattern)."""
 
-    def __init__(self, beams, bolts, n_dofs):
-        self.beams, self.bolts = beams, bolts
+    def __init__(self, beams, bolts, n_dofs, joints=None):
+        self.beams, self.bolts, self.joints = beams, bolts, joints
         forces = np.zeros(n_dofs)
         values = []
-        for part in (beams, bolts):
+        for part in (beams, bolts, joints):
             if part is not None:
                 forces += np.asarray(part.forces)
                 values.extend(part.values)
         self.forces, self.values = forces, values
         self.states = (None if beams is None else beams.states,
-                       None if bolts is None else bolts.states)
+                       None if bolts is None else bolts.states,
+                       None if joints is None else joints.states)
 
     @property
     def plastic(self) -> bool:
-        return any(part is not None and part.plastic for part in (self.beams, self.bolts))
+        return any(part is not None and part.plastic
+                   for part in (self.beams, self.bolts, self.joints))
 
     @property
-    def reached(self) -> list[int]:
-        """The bars of the bolts to mark (the brittle drop, spec 014, D4)."""
-        return [] if self.bolts is None else self.bolts.reached
+    def reached(self) -> list:
+        """What to mark (the brittle drop): ("bar", k) for the bars of the
+        bolts (spec 014, D4) and ("pair", (e, k)) for the pairs of the joints
+        (spec 015, D7)."""
+        out = [] if self.bolts is None else [("bar", k) for k in self.bolts.reached]
+        if self.joints is not None:
+            out += [("pair", ek) for ek in self.joints.reached]
+        return out
 
 
 class _Structures:
-    """The beams (spec 013) and the bolts (spec 014) of a system, one group:
-    their states are (beams', bolts'), their pattern and their values the
-    beams' first. Without bolts it does what the beams alone did."""
+    """The beams (spec 013), the bolts (spec 014) and the joints (spec 015)
+    of a system, one group: their states are (beams', bolts', joints'),
+    their pattern and their values the beams' first. Without bolts or
+    joints it does what the beams alone did."""
 
     def __init__(self, model: Model, n_dofs: int):
         self.n_dofs = n_dofs
         self.beams = bm.Beams(model.beams, n_dofs) if model.beams else None
         self.bolts = bt.Bolts(model.bolts, n_dofs) if model.bolts else None
+        self.joints = jt.Joints(model.joints, n_dofs) if model.joints else None
 
-    def start(self, beam_states, bolt_states):
+    def start(self, beam_states, bolt_states, joint_states=None):
         return ((None if self.beams is None else
                  [list(s) for s in beam_states] if beam_states is not None
                  else self.beams.zero_states()),
                 (None if self.bolts is None else
                  [tuple(s) for s in bolt_states] if bolt_states is not None
-                 else self.bolts.zero_states()))
+                 else self.bolts.zero_states()),
+                (None if self.joints is None else
+                 [[tuple(p) for p in s] for s in joint_states] if joint_states is not None
+                 else self.joints.zero_states()))
 
     def pattern(self):
         rows, cols = [], []
-        for part in (self.beams, self.bolts):
+        for part in (self.beams, self.bolts, self.joints):
             if part is not None:
                 r, c = part.pattern()
                 rows += r
@@ -1149,25 +1176,32 @@ class _Structures:
     def update(self, states, du) -> _StructuresUpdate:
         return _StructuresUpdate(
             None if self.beams is None else self.beams.update(states[0], du),
-            None if self.bolts is None else self.bolts.update(states[1], du), self.n_dofs)
+            None if self.bolts is None else self.bolts.update(states[1], du), self.n_dofs,
+            None if self.joints is None else self.joints.update(states[2], du))
 
     def internal_forces(self, states):
         return self.update(states, np.zeros(self.n_dofs)).forces
 
     def flags(self, last: _StructuresUpdate):
         """Whether each point of each beam yielded; whether each bar is on
-        its limit and which points of its interface slip."""
+        its limit and which points of its interface slip; the mode of every
+        pair of every joint element."""
         return (None if last.beams is None else [[r.yielded for r in rs] for rs in last.beams.results],
-                None if last.bolts is None else [(r.yielded, r.slipping) for r in last.bolts.results])
+                None if last.bolts is None else [(r.yielded, r.slipping) for r in last.bolts.results],
+                None if last.joints is None else [[r.mode for r in rs] for rs in last.joints.results])
 
-    def marked(self, states, bars: list[int]):
-        return (states[0], bt.Bolts.marked(states[1], bars))
+    def marked(self, states, reached):
+        bars = [k for kind, k in reached if kind == "bar"]
+        pairs = [ek for kind, ek in reached if kind == "pair"]
+        return (states[0], bt.Bolts.marked(states[1], bars) if bars else states[1],
+                jt.Joints.marked(states[2], pairs) if pairs else states[2])
 
     def final(self, closing: _StructuresUpdate, flags):
-        """(beam states, beam results, bolt states, bolt results) of the
-        end of the stage, with the flags of the last step converged."""
-        flags = flags or (None, None)
-        out = [[], [], [], []]
+        """(beam states, beam results, bolt states, bolt results, joint
+        states, joint results) of the end of the stage, with the flags of
+        the last step converged."""
+        flags = flags or (None, None, None)
+        out = [[], [], [], [], [], []]
         if closing.beams is not None:
             fb = flags[0] or [[False] * len(rs) for rs in closing.beams.results]
             out[0] = closing.beams.states
@@ -1178,6 +1212,11 @@ class _Structures:
             out[2] = closing.bolts.states
             out[3] = [replace(r, yielded=y, slipping=s)
                       for r, (y, s) in zip(closing.bolts.results, ft)]
+        if closing.joints is not None:
+            fj = flags[2] or [[0] * len(rs) for rs in closing.joints.results]
+            out[4] = closing.joints.states
+            out[5] = [[replace(r, mode=md) for r, md in zip(rs, ms)]
+                      for rs, ms in zip(closing.joints.results, fj)]
         return out
 
 
@@ -1204,7 +1243,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 line_search: LineSearch | None = None,
                 initial_states=None, project_start=False,
                 regularized: Regularized | None = None,
-                initial_beam_states=None, initial_bolt_states=None) -> StageResult:
+                initial_beam_states=None, initial_bolt_states=None,
+                initial_joint_states=None) -> StageResult:
     """Solve one stage from ``initial_stresses`` (one per integration point,
     in integration_points() order; the displacements start at zero) to the
     TOTAL ``external_load`` (one value per dof; on the restrained and imposed
@@ -1249,7 +1289,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     014, D11) the same way (``initial_bolt_states``, one row per bar), and
     a bar that passes its capacity unmarked, when its residual is lower, is
     marked and the step solved again (D4; as the brittle drop of the
-    points).
+    points). The joint elements (spec 015, D13) the same way
+    (``initial_joint_states``, one list of pair states per element), and a
+    pair that reaches its peak unmarked, when it has a residual, is marked and
+    the step solved again (D7).
 
     ``progress``, if given, hears every iteration (an ``Iteration``); it
     decides nothing, and the numbers are the same with it and without it.
@@ -1298,9 +1341,11 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     laws_now = [prepared]
     # the beams (spec 013): their state at the start of the step that is
     # being solved, and their update of the last iteration
-    beams = _Structures(model, n_dofs) if (model.beams or model.bolts) else None
+    beams = (_Structures(model, n_dofs) if (model.beams or model.bolts or model.joints)
+             else None)
     beam_start = None if beams is None else beams.start(initial_beam_states,
-                                                        initial_bolt_states)
+                                                        initial_bolt_states,
+                                                        initial_joint_states)
     beam_first = beam_start
     beam_now = [beam_start]
     beam_last = [None]
@@ -1417,7 +1462,19 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     level = max(float(np.linalg.norm(f_start)), float(np.linalg.norm(f_end)),
                 float(np.linalg.norm(imposed_force)))
     if scale <= NO_LOAD * level:
-        raise NoLoadError("the stage has no load: nothing to solve")
+        # Imposed displacements that move nothing free can still strain the
+        # model (every node of a block moved alike over a joint, spec 015,
+        # T3; found then, decided by the owner on 2026-12-08): the force
+        # they need, on every dof, is then the scale. A rigid motion needs
+        # none, and the stage still changes nothing.
+        pushed = float(np.linalg.norm(imposed_force)) if imposed else 0.0
+        # against the forces its terms reach one by one: a rigid motion
+        # leaves only their rounding
+        in_play = (float(np.linalg.norm(abs(k_elastic.tocsr()) @ np.abs(du_imposed)))
+                   if pushed else 0.0)
+        if pushed <= NO_LOAD * max(level, in_play):
+            raise NoLoadError("the stage has no load: nothing to solve")
+        scale = pushed
 
     history: list[tuple[int, int, float]] = []
     cuts = 0
@@ -1545,6 +1602,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                     reached = (brittle & (step_states[:, 0] == 0.0) & (np.asarray(step_modes) != 0)
                                if brittle.any() else brittle)
                     # and the bars of the bolts that passed their capacity (spec 014, D4)
+                    # and the pairs of the joints that reached their peak (spec 015, D7)
                     bars = beam_last[0].reached if beams is not None else []
                     if not reached.any() and not bars:
                         break
@@ -1597,7 +1655,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     def finished(displacement, converged, plastic, converged_states, modes, repeats,
                  run=None) -> StageResult:
         f_int = prepared.internal_forces(converged)
-        beam_out = ([], [], [], [])
+        beam_out = ([], [], [], [], [], [])
         if beams is not None:
             closing = beams.update(beam_now[0], np.zeros(n_dofs))
             f_int = f_int + closing.forces
