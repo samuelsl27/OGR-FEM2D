@@ -1,7 +1,7 @@
 # Tareas — Spec 014, bulones
 
-> **Hechas el 2026-12-07** (v0.0.49 a v0.0.52), pendientes del OK de la propietaria y de su decisión
-> sobre el hallazgo del caso 029. **Escritas el 2026-12-07** con D1–D16 de `spec.md` y el plan de
+> **Hechas el 2026-12-07** (v0.0.49 a v0.0.52); **cerrada el 2026-12-08** por la propietaria, que
+> aprobó las decisiones pendientes y aceptó el hallazgo del caso 029 sin cambiar su banda. **Escritas el 2026-12-07** con D1–D16 de `spec.md` y el plan de
 > `plan.md`.
 
 Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:

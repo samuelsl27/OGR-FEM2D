@@ -1,8 +1,9 @@
 # Spec 014 — Bulones
 
-> **Hecha el 2026-12-07 (v0.0.49 a v0.0.52)**: las tareas T0 a T16, cada parte con la suite entera
-> en verde. **Pendiente** del OK de la propietaria a las decisiones que no eligió (D2, D3, D6–D14,
-> D16) y de su decisión sobre el hallazgo del caso 029 (regla 6, dicho antes de tocar nada): los
+> **Cerrada el 2026-12-08 por la propietaria**: aprobó D2, D3, D6–D14 y D16 y aceptó el hallazgo del
+> caso 029 tal como está (la banda escrita antes de medir queda como registro de lo estimado; el caso
+> sigue siendo una comparación). Hecha el 2026-12-07 (v0.0.49 a v0.0.52): las tareas T0 a T16, cada
+> parte con la suite entera en verde. El hallazgo del caso 029 (regla 6, dicho antes de tocar nada): los
 > anclados quedan por debajo del repartido con el signo y la causa estimados (T −1.4 % y −5.3 %,
 > ur(a) +0.4 % y +2.4 % con las dos mallas, la diferencia creciendo al refinar), pero **menos que la
 > banda escrita antes de medir** (−10 % a −30 % y +3 % a +15 %); la banda no se ha cambiado. Los
@@ -290,8 +291,8 @@ campo, con no drenado y modelos de la fase 5).
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1, D4, D5 y D15 elegidas por
-      ella el 2026-12-07; el resto, pendiente de su OK)
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria (D1, D4, D5 y D15 elegidas por
+      ella el 2026-12-07; el resto, aprobadas el 2026-12-08)
 - [x] Ecuaciones de STR-21 revisadas (S06, duda 1), **sin el artículo** (de pago): la solución deducida
       aquí coincide con la del manual de los adheridos y, en los anclados, con tres erratas del manual
       corregidas (`comprobaciones/carranza_torres.py`)

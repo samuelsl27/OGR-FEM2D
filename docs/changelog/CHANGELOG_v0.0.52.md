@@ -35,7 +35,8 @@
   y de +3 % a +15 %. El signo y la causa son los estimados (la fuerza puntual de cada extremo en 2D:
   la diferencia crece al refinar, sin converger), pero la estimación de la flexibilidad local (con R
   la mitad de la separación y h una décima) la exageró; el programa de referencia dio −22 % (P04) con
-  su malla. **No se ha cambiado la banda**: se lleva a la propietaria.
+  su malla. **No se ha cambiado la banda**: se llevó a la propietaria, que el 2026-12-08 aceptó el
+  hallazgo tal como está (la banda queda como registro de lo estimado; el caso, comparación).
 - **Caso 029, adheridos**: dentro del bulón la solución discreta tiende a la repartida al refinar (a
   tres cuartos de su longitud, +9 %, +1.9 % y +0.4 % con tres mallas); en sus extremos, donde la
   repartida pone un salto (la placa y el anclaje), cae con la malla (la cabeza, −22 %, −25 % y −41 %):
