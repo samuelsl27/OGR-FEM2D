@@ -22,16 +22,32 @@
       "gamma": 18.2,
       "E": 100000.0,
       "nu": 0.3,
-      "psi": "por decidir (T14)"
+      "psi": 37.0
     },
-    "hidraulica": "elegida aquí (T14) y dicha: ks, van Genuchten, mv",
+    "hidraulica": {
+      "ks": 1e-05,
+      "k_psi": "van_genuchten",
+      "vg_alpha": 1.0,
+      "vg_n": 2.0,
+      "wc_sat": 0.35,
+      "wc_res": 0.05,
+      "mv": 0.0001,
+      "chi": "none",
+      "por_que": "elegidos aquí (la ficha no los da): una permeabilidad que deja ver el drenaje entre 90 h y 1500 h; psi = phi para que el SSR converja, como el 041"
+    },
     "estados": [
       "seco",
       "estacionario con el embalse a 17.1 m",
       "90 h tras el desembalse instantáneo",
       "1500 h tras él"
     ],
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_018.py (dam_047)",
+      "tipo": "uniforme",
+      "elemento": "T6",
+      "h": 4.0,
+      "estudio": "sin estudio: es una comparación (comprobaciones/ssr_047.txt). Con h = 3 m el primer SSR no terminó en 12 min; con 4 m (1829 nudos), unos 10 min cada estado, 40 pasos por fase del transitorio"
+    }
   },
   "comparaciones": [
     {
@@ -71,5 +87,14 @@
       "fem": null
     }
   ],
-  "notas": "Escrito antes de medir (spec 018, T0b). Una comparación, como el 041."
+  "notas": "Escrito antes de medir (spec 018, T0b). Una comparación, como el 041.",
+  "medido": {
+    "seco": 2.484,
+    "estacionario": 1.734,
+    "90h_aguas_abajo": 1.797,
+    "90h_aguas_arriba": 2.008,
+    "1500h_aguas_abajo": 2.227,
+    "1500h_aguas_arriba": 2.609,
+    "como": "SSR en búsqueda, tolerancia 0.01, intervalo de 0.008; el embalse como carga normal mientras está (comprobaciones/ssr_047.txt)"
+  }
 }

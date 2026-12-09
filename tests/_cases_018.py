@@ -296,12 +296,10 @@ def measure_046(m: md.Model, chi: str) -> dict:
     eng, _f = translate.to_engine_with_flow(m)
     out = analysis.run(eng)[0]
     xy = integration_point_coordinates(eng)
-    worst, top = 0.0, None
+    worst = 0.0
     for (x, y), s in zip(xy, out.stresses):
-        want = bishop.effective(chi, y)
-        worst = max(worst, abs(-s[1] - want))
-    big = bishop.effective(chi, -1.0)
-    return {"error": worst / big, "nodes": len(m.mesh.nodes), "top": top}
+        worst = max(worst, abs(-s[1] - bishop.effective(chi, y)))
+    return {"error": worst / bishop.effective(chi, -1.0), "nodes": len(m.mesh.nodes)}
 
 
 

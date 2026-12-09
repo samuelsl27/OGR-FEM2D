@@ -3,7 +3,9 @@
 > **Hecha el 2026-12-09 (v0.0.69 a v0.0.72)**, pendiente de cerrar por la propietaria. Los casos
 > 042 (GW-14, 0.0009 %), 043 (GW-17, 0.28 %), 044 (GW-18, 0.40 %), 045 (GW-23, 0.30 %) y 046 (CON-09,
 > 0.098 %) en la suite, todos con tolerancia del 1 %; el 047 (SLP-67), una comparación medida fuera
-> de la suite (`comprobaciones/ssr_047.txt`). Lo encontrado (CHANGELOG_v0.0.69 a v0.0.72): el
+> de la suite (`comprobaciones/ssr_047.txt`): 2.48 seca, 1.73 estacionaria, 1.80/2.01 a las 90 h y
+> 2.23/2.61 a las 1500 h, frente a 2.43-2.50, 1.70-1.78, 1.92-2.08/2.03 y 2.38-2.42/2.80 de Huang y
+> Jia (2009), con la hidráulica elegida aquí. Lo encontrado (CHANGELOG_v0.0.69 a v0.0.72): el
 > almacenamiento de un nudo entre dos materiales en el núcleo (`_node_props`, el primer elemento; hasta
 > 0.96 % en el 044 con una malla gruesa, dentro con la del caso; `pedido_ogr_core_018.md`); los tiempos
 > de un transitorio se comprueban al calcular (como regla del modelo bloqueaban añadir una fase); la

@@ -74,7 +74,11 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 - [x] T12. **Los casos 042, 043 y 045**: estudio de malla y de paso, medidos y en la suite.
 - [x] T13. **Los casos 044 y 046**: lo mismo; en el 044, el hallazgo de `_node_props` medido.
-- [ ] T14. **El caso 047** (comparación).
+- [x] T14. **El caso 047** (comparación).
+
+  *Hecho el 2026-12-09* (CHANGELOG_v0.0.72; `comprobaciones/ssr_047.txt`): seca 2.48, estacionaria
+  1.73, 90 h 1.80 y 2.01, 1500 h 2.23 y 2.61, frente a Huang y Jia 2.43-2.50, 1.70-1.78, 1.92-2.08 y
+  2.03, 2.38-2.42 y 2.80; T6 de 4 m sin estudio (comparación).
 - [x] T15. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/`, el plan de desarrollo
   y la hoja de ruta, las fichas con su «Seguimiento», el changelog de la v0.0.72, la suite entera.
 

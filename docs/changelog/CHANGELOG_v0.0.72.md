@@ -20,7 +20,12 @@
   estacionaria, 90 h y 1500 h tras un desembalse instantáneo) con la permeabilidad, la retención y mv
   elegidas aquí y dichas (ks = 1e-5 m/s, van Genuchten α = 1 1/m y n = 2, θs = 0.35, θr = 0.05,
   mv = 1e-4 1/kPa); el embalse como carga normal mientras está. Su SSR se mide fuera de la suite
-  (`comprobaciones/ssr_047.txt`).
+  (`comprobaciones/ssr_047.txt`, T6 de 4 m, unos 10 min por estado): seca **2.48** (Huang y Jia 2.43
+  y 2.50), estacionaria **1.73** (1.70 y 1.78), 90 h **1.80** aguas abajo y **2.01** aguas arriba (1.92
+  y 2.08; 2.03), 1500 h **2.23** y **2.61** (2.38 y 2.42; 2.80). Los estados sin transitorio, dentro
+  del intervalo de las referencias; los transitorios, un 6-14 % por debajo con el mismo sentido (la
+  permeabilidad y la retención no se publican). En la suite, `tests/test_case_047_v0072.py`: los
+  cuatro modelos y el flujo estacionario en la malla del caso.
 - La spec, el plan de desarrollo, la hoja de ruta, las fichas con su «Seguimiento» y el pedido a
   OGR-Core con la medida.
 

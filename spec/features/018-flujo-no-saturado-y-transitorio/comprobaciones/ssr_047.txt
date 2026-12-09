@@ -1,0 +1,12 @@
+Caso 047 (VER-SLP-67), SSR, OGR FEM2D v0.0.72 (tests/_cases_018.py, dam_047), T6 uniforme h = 4.0 m
+dry    down: F = 2.484375 (complete, (2.484375, 2.4921875), 56 pruebas) nodos 1829 532 s
+steady down: F = 1.734375 (complete, (1.734375, 1.7421875), 43 pruebas) nodos 1829 526 s
+90h    down: F = 1.796875 (complete, (1.796875, 1.8046875), 43 pruebas) nodos 1829 607 s
+90h    up  : F = 2.0078125 (complete, (2.0078125, 2.015625), 57 pruebas) nodos 1829 604 s
+1500h  down: F = 2.2265625 (complete, (2.2265625, 2.234375), 56 pruebas) nodos 1829 571 s
+1500h  up  : F = 2.609375 (complete, (2.609375, 2.6171875), 57 pruebas) nodos 1829 598 s
+
+Con h = 3 m (3300 nudos) la primera (seca) no terminó en 12 min con el 90 % de los procesos; con 4 m,
+unos 10 min cada estado. Sin estudio de malla: es una comparación (como el 041).
+Huang y Jia (2009), equilibrio límite y SSR: seca 2.43 y 2.50; estacionario 1.70 y 1.78; 90 h aguas abajo
+1.92 y 2.08, aguas arriba 2.03; 1500 h aguas abajo 2.38 y 2.42, aguas arriba 2.80.
