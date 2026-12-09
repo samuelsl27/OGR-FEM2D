@@ -23,7 +23,10 @@ D13) adds ``interfaces``, ``piles`` and ``infinite_pole`` at the top, the
 numbers of a geosynthetic to every liner property, ``liners`` to the mesh
 and ``liner`` and ``side`` to its joint elements. Version 12 (spec 017,
 D11) adds ``flow_conditions``, ``flow`` and ``discharge_sections`` at the
-top and ``hydraulic`` to every material.
+top and ``hydraulic`` to every material. Version 13 (spec 018, D15) adds
+``time`` to every stage, the retention and ``mv`` to every hydraulic
+property, ``chi`` and ``chi_se`` to the water of every material, and the
+transient to ``flow``.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -44,9 +47,29 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def as_version_12(d: dict) -> dict:
+    """The content ``d`` of a file of version 13 (parsed), as version 12
+    wrote it: the same dict, changed (spec 018, D15)."""
+    for s in d["stages"]:
+        s.pop("time")
+    for x in d["materials"]:
+        if x.get("water") is not None:
+            for key in ogr_file.CHI_KEYS:
+                x["water"].pop(key)
+        if x.get("hydraulic") is not None:
+            for key in ogr_file.RETENTION_KEYS:
+                x["hydraulic"].pop(key)
+    for key in ogr_file.TRANSIENT_KEYS:
+        d["flow"].pop(key)
+    d["format_version"] = 12
+    return d
+
+
 def as_version_11(d: dict) -> dict:
-    """The content ``d`` of a file of version 12 (parsed), as version 11
-    wrote it: the same dict, changed (spec 017, D11)."""
+    """The content ``d`` of a file of version 13 or 12 (parsed), as version
+    11 wrote it: the same dict, changed (spec 017, D11)."""
+    if d["format_version"] == 13:
+        as_version_12(d)
     for key in ("flow_conditions", "flow", "discharge_sections"):
         d.pop(key)
     for x in d["materials"]:
@@ -58,7 +81,7 @@ def as_version_11(d: dict) -> dict:
 def as_version_10(d: dict) -> dict:
     """The content ``d`` of a file of version 12 or 11 (parsed), as version
     10 wrote it: the same dict, changed (spec 016, D13)."""
-    if d["format_version"] == 12:
+    if d["format_version"] >= 12:
         as_version_11(d)
     for key in ("interfaces", "piles", "infinite_pole"):
         d.pop(key)
@@ -179,7 +202,7 @@ def as_version_3(d: dict) -> dict:
 def lines_as_version_3(lines: list[str]) -> list[str]:
     """The lines of a file of version 6, 5 or 4 without what versions 4 to 6
     add, and with its number: the lines version 3 wrote for the same model."""
-    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12)):
+    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

@@ -73,7 +73,7 @@ class TestTheFile:
         assert d["flow_conditions"][0]["values"] == {"1": 10.0, "2": 11.0}
         assert d["flow_conditions"][2]["values"] is None
         assert d["materials"][0]["hydraulic"]["gardner_a"] == 2.0
-        assert ogr_file.FORMAT_VERSION == 12
+        assert ogr_file.FORMAT_VERSION >= 12
 
     def test_a_file_of_version_11_reads_without_flow(self):
         m = _full()

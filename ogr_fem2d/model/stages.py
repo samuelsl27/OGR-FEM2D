@@ -108,6 +108,15 @@ def rename_stage(m: md.Model, stage_id: str, name: str) -> md.Model:
     return replace(m, stages=stages)
 
 
+def set_stage_time(m: md.Model, stage_id: str, time: float | None) -> md.Model:
+    """The time of a stage (s from the start of a transient flow, the end of
+    the stage; None: none; spec 018, D2)."""
+    k = m.stage_index(stage_id)
+    value = None if time is None else float(time)
+    stages = m.stages[:k] + (replace(m.stages[k], time=value),) + m.stages[k + 1:]
+    return md.refuse_new_problems(m, replace(m, stages=stages))
+
+
 def _assignment_at(m: md.Model, point) -> int | None:
     """The assignment of the region that holds ``point``, or None if the
     region has none yet; found from the geometry alone

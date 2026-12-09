@@ -401,6 +401,7 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
             w = water.stage_water(m, base, k, s.active, xy, fp)
             if k in flows:
                 flows[k].notes["suction_cut"] = w.suction_cut
+                flows[k].notes["suction_taken"] = w.suction_taken
                 flows[k].notes["ponding"] = _unponded_heads(ctx, flows[k], k)
             wet.append(replace(s, pore_pressures=w.pressures, unit_weights=w.unit_weights,
                                edge_loads=s.edge_loads + w.edge_loads))
@@ -801,6 +802,24 @@ def flow_values(m: md.Model) -> list[tuple[str, object, str]]:
             out.append((say("fem.deciding.flow_face", condition=str(k)),
                         say("fem.report.word.yes" if c.seepage_face else "fem.report.word.no"),
                         say("fem.deciding.flow_face.why")))
+    # the transient (spec 018, D2, D5)
+    out.append((say("fem.deciding.flow_transient"),
+                say("fem.report.word.yes" if f.transient else "fem.report.word.no"),
+                say("fem.deciding.flow_transient.why" if f.transient
+                    else "fem.deciding.flow_steady.why")))
+    if f.transient:
+        out += [(say("fem.deciding.flow_initial"),
+                 say("fem.deciding.flow_initial.steady") if f.initial == "steady"
+                 else say("fem.deciding.flow_initial.head", head=f.initial_pressure_head),
+                 say("fem.deciding.flow_initial.why") if f.initial == "steady"
+                 else say("fem.deciding.solver_user")),
+                (say("fem.deciding.flow_steps"),
+                 say("fem.deciding.flow_steps.auto") if f.time_steps == 0 else f.time_steps,
+                 why("time_steps")),
+                (say("fem.deciding.flow_step_iterations"), f.step_iterations,
+                 why("step_iterations")),
+                (say("fem.deciding.stage_times"), [s.time for s in m.stages],
+                 say("fem.deciding.stage_times.why"))]
     used = md.used_materials(m)
     for x in m.materials:
         if x.id not in used or x.hydraulic is None:
@@ -811,6 +830,18 @@ def flow_values(m: md.Model) -> list[tuple[str, object, str]]:
         out.append((say("fem.deciding.k_psi", material=name), h.model,
                     say("fem.deciding.k_psi.constant") if h.model == "constant"
                     else say("fem.deciding.k_psi.why", kr_min=h.kr_min)))
+        if f.transient or x.chi != "none":
+            vg = h.model == "van_genuchten"
+            out.append((say("fem.deciding.retention", material=name),
+                        [h.wc_sat, h.wc_res, h.vg_alpha if vg else h.wc_alpha,
+                         h.vg_n if vg else h.wc_n], say("fem.deciding.retention.why")))
+        if f.transient:
+            out.append((say("fem.deciding.mv", material=name), h.mv, say("fem.deciding.mv.why")))
+        if x.pore_pressure == md.PORE_FEM:
+            out.append((say("fem.deciding.chi", material=name),
+                        say("fem.deciding.chi.none") if x.chi == "none"
+                        else ([x.chi, x.chi_se] if x.chi == "khalili" else x.chi),
+                        say("fem.deciding.chi.why")))
     return out
 
 

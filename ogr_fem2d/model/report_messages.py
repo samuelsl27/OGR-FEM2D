@@ -373,6 +373,36 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "the core's default: above the free surface the soil conducts with Ks "
           "(spec 017, D4)"),
     _spec("fem.deciding.k_psi.why", "the core's function, with the floor kr_min = {kr_min}"),
+    # the transient flow and the suction (spec 018, D2-D9; rule 12)
+    _spec("fem.deciding.flow_transient", "flow: transient"),
+    _spec("fem.deciding.flow_transient.why",
+          "each stage evolves over its time from the head at the end of the stage before, "
+          "backward Euler (the core's; spec 018, D2)"),
+    _spec("fem.deciding.flow_steady.why", "each stage, the steady flow of its conditions "
+                                          "(spec 017, D7)"),
+    _spec("fem.deciding.flow_initial", "flow: the field the transient starts from"),
+    _spec("fem.deciding.flow_initial.steady", "the steady flow of the conditions of the first "
+                                              "stage"),
+    _spec("fem.deciding.flow_initial.head", "a pressure head of {head} m in the whole flow"),
+    _spec("fem.deciding.flow_initial.why", "the core's by default (spec 018, D5)"),
+    _spec("fem.deciding.flow_steps", "flow: time steps of a stage"),
+    _spec("fem.deciding.flow_steps.auto", "the core's automatic number (4 to 200)"),
+    _spec("fem.deciding.flow_step_iterations", "flow: Picard passes of a time step"),
+    _spec("fem.deciding.stage_times", "flow: the time of each stage (s)"),
+    _spec("fem.deciding.stage_times.why", "the end of the stage from the start of the "
+                                          "transient (spec 018, D2)"),
+    _spec("fem.deciding.retention",
+          "material {material}: retention of van Genuchten, theta_s, theta_r, alpha (1/m), n"),
+    _spec("fem.deciding.retention.why", "given by the user, no default; m = 1 - 1/n unless "
+                                        "given (van Genuchten 1980; spec 018, D3)"),
+    _spec("fem.deciding.mv", "material {material}: mv (1/kPa)"),
+    _spec("fem.deciding.mv.why", "given by the user, no default; Ss = gamma_w mv "
+                                 "(spec 018, D4)"),
+    _spec("fem.deciding.chi", "material {material}: chi of the effective stress"),
+    _spec("fem.deciding.chi.none", "none: the suction of the flow is cut, u = max(p, 0) "
+                                   "(spec 017, D6)"),
+    _spec("fem.deciding.chi.why", "Bishop's sigma' = sigma - chi u: the analysis takes chi p "
+                                  "where p < 0 (spec 018, D8, D9)"),
     # the construction by stages (spec 012, D1-D3; rule 12)
     _spec("fem.deciding.entering", "regions that enter a stage"),
     _spec("fem.deciding.entering.value",

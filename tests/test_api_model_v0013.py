@@ -88,6 +88,7 @@ EDITS = {
 }
 STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "rename_stage": "stage_rename", "set_excavated": "region_excavate",
+               "set_stage_time": "stage_time",
                "assign_material": "material_assign", "set_condition_active": "condition_stage",
                "set_condition_factor": "condition_stage", "set_load_factor": "load_stage",
                "set_water_surface": "hydraulic_stage", "set_released": "region_release",

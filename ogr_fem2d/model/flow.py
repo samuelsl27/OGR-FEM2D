@@ -49,6 +49,23 @@ A stage whose data are those of the stage before (the active elements, the
 materials, the conditions on the nodes) is not solved again: it takes that
 result (D7).
 
+**The transient flow** (spec 018, D2, D4, D5, D13, D19) is the core's
+(``TransientSeepageSolver``: Richards' equation in mixed form, backward
+Euler, the modified Picard of Celia, Bouloutas and Zarba 1990, lumped
+storage). Stage k evolves from t(k-1) to t(k) (t(-1) = 0; the times of the
+stages, ``Stage.time``, grow strictly) with its conditions and the
+materials of the stage, from the head at the end of the stage before: one
+core stage of span t(k) - t(k-1), with ``initial_head`` that head. The first
+stage starts from the steady flow of its own conditions (the core's, when
+``initial`` is ``steady``: with time 0 the stage IS that steady flow) or
+from a uniform pressure head P0 (h = y + P0 at every node). The active
+elements of the flow are the same in every stage (a domain that changes in
+time is for a later spec). Every material of the flow needs its retention
+(D3) and its mv (D4): **Ss = gamma_w mv here, the one place** (with
+``core_properties``). The time steps of a stage are the core's automatic
+number (``time_steps`` 0) or the model's; the Picard passes of a step,
+``step_iterations``; the tolerance and the relaxation, the steady ones.
+
 **Axisymmetry** (D2): the core solves it since v0.2.24 (``SeepageSolver(
 axisymmetric=True)``, r = x, every integral per radian); with a core
 without it, it is refused with its reason. This program speaks of the
@@ -69,7 +86,8 @@ from ogr_core.fem import BCType, Element, Mesh, Node, SeepageBoundaryConditions,
 import inspect
 import math
 
-from ogr_core.fem.seepage import SeepageSolver, UnsaturatedSeepageSolver
+from ogr_core.fem.seepage import (SeepageSolver, TransientSeepageSolver, TransientStage,
+                                  UnsaturatedSeepageSolver)
 from ogr_core.hydraulic import HydraulicProperties, PermeabilityModel
 
 from ..engine.model import Problem
@@ -100,8 +118,12 @@ def uses_flow(m: md.Model) -> bool:
     return any(x.pore_pressure == md.PORE_FEM for x in m.materials)
 
 
-def core_properties(h: md.Hydraulic) -> HydraulicProperties:
-    """The core's hydraulic properties of a model's (spec 017, D4, D8)."""
+def core_properties(h: md.Hydraulic, gamma_w: float | None = None) -> HydraulicProperties:
+    """The core's hydraulic properties of a model's (spec 017, D4, D8):
+    with the retention where given (spec 018, D3: theta_s, theta_r, and the
+    alpha and n of its own when the function k(psi) is not van Genuchten's,
+    which the core reads as ``wc_alpha`` and ``vg_n``) and, with
+    ``gamma_w``, the specific storage gamma_w mv (D4)."""
     values = dict(k2_k1=float(h.k2_k1), k1_angle_deg=float(h.angle), model=K_PSI[h.model],
                   kr_min=float(h.kr_min))
     if h.ks is not None:
@@ -116,6 +138,17 @@ def core_properties(h: md.Hydraulic) -> HydraulicProperties:
     if h.user_curve:
         values["user_curve"] = [list(p) for p in h.user_curve]
         values["ks"] = float(h.user_curve[0][1])
+    if h.wc_sat is not None:
+        values["wc_sat"] = float(h.wc_sat)
+    if h.wc_res is not None:
+        values["wc_res"] = float(h.wc_res)
+    if h.model != "van_genuchten":
+        if h.wc_alpha is not None:
+            values["wc_alpha"] = float(h.wc_alpha)
+        if h.wc_n is not None:
+            values["vg_n"] = float(h.wc_n)
+    if h.mv is not None and gamma_w is not None:
+        values["specific_storage"] = float(gamma_w) * float(h.mv)
     return HydraulicProperties(**values)
 
 
@@ -349,20 +382,138 @@ def stage_needs_flow(m: md.Model, active, element_material) -> bool:
                for on, i in zip(active, element_material))
 
 
-def solve(m: md.Model, fm: FlowMesh, sc: StageConditions) -> SeepageResult:
-    """The core's solve of the flow with the model's settings (D9)."""
-    props = {}
-    for mat in m.materials:
-        if mat.hydraulic is not None:
-            props[mat.id] = core_properties(mat.hydraulic)
+def _properties(m: md.Model) -> dict:
+    """The core's hydraulic properties of every material that has one,
+    with its storage (spec 018, D4)."""
+    gamma_w = float(m.water.gamma_w)
+    return {mat.id: core_properties(mat.hydraulic, gamma_w) for mat in m.materials
+            if mat.hydraulic is not None}
+
+
+def _solver(m: md.Model, fm: FlowMesh, transient: bool = False):
     f = m.flow
     axi = {"axisymmetric": True} if m.analysis == md.AXISYMMETRIC else {}
-    solver = UnsaturatedSeepageSolver(fm.core, props, gamma_w=float(m.water.gamma_w),
-                                      relaxation=float(f.relaxation),
-                                      max_iterations=int(f.max_iterations),
-                                      tolerance=float(f.tolerance),
-                                      max_node_switches=f.max_switches, **axi)
-    return solver.solve_unsaturated(sc.core())
+    kind = UnsaturatedSeepageSolver
+    if transient:
+        kind = TransientSeepageSolver
+        axi.update(time_steps=int(f.time_steps), max_picard=int(f.step_iterations))
+    return kind(fm.core, _properties(m), gamma_w=float(m.water.gamma_w),
+                relaxation=float(f.relaxation), max_iterations=int(f.max_iterations),
+                tolerance=float(f.tolerance), max_node_switches=f.max_switches, **axi)
+
+
+def solve(m: md.Model, fm: FlowMesh, sc: StageConditions) -> SeepageResult:
+    """The core's solve of the flow with the model's settings (D9)."""
+    return _solver(m, fm).solve_unsaturated(sc.core())
+
+
+def _refuse_materials(m: md.Model, stage, active, mats, transient: bool) -> None:
+    """ModelError when an active material of the flow of a stage lacks what
+    the flow needs: its hydraulic property (spec 017, D8), and in a
+    transient its retention and mv (spec 018, D3, D4); with a chi, its
+    retention in any flow (D8)."""
+    problems = []
+    for mid in sorted({m.materials[i].id for on, i in zip(active, mats) if on}):
+        mat = m.material(mid)
+        h = mat.hydraulic
+        if h is None:
+            problems.append(Problem("hydraulic", f"material {mid!r}",
+                                    f"is in the flow of stage {stage.id!r} and gives no "
+                                    "hydraulic property (spec 017, D8)"))
+            continue
+        if (transient or mat.chi != "none") and not h.has_retention():
+            why = "a transient flow" if transient else f"its chi {mat.chi!r}"
+            problems.append(Problem("hydraulic", f"material {mid!r}",
+                                    f"needs its retention for {why} (no default, spec 018, D3): "
+                                    f"{', '.join(h.missing_retention())} not given"))
+        if transient and h.mv is None:
+            problems.append(Problem("hydraulic", f"material {mid!r}",
+                                    "needs its mv for a transient flow (no default, spec 018, "
+                                    "D4)"))
+    if problems:
+        raise md.ModelError(problems)
+
+
+def _transient_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
+    """The transient flow of every stage (the module's notes; spec 018,
+    D2, D5, D13, D19). ModelError when it cannot be solved: a stage without
+    its time, times that do not grow, a stage of no time that is not the
+    first from the steady field, a domain that changes, a material without
+    what the flow needs, no head at all."""
+    m = ctx.model
+    f = m.flow
+    times = [s.time for s in m.stages]
+    first = m.stages[0]
+    if any(t is None for t in times):
+        raise md.ModelError([Problem("flow", f"stage {s.id!r}",
+                                     "has no time, and the flow is transient (spec 018, D2)")
+                             for s in m.stages if s.time is None])
+    if any(b <= a for a, b in zip(times, times[1:])):
+        raise md.ModelError([Problem("flow", "stages", "the times of the stages of a transient "
+                                     f"flow must grow strictly: {times} (spec 018, D2)")])
+    if times[0] == 0.0 and f.initial != "steady":
+        raise md.ModelError([Problem("flow", f"stage {first.id!r}",
+                                     "has no time to evolve from the pressure head imposed: "
+                                     "a stage of time 0 is the steady flow of its conditions "
+                                     "(spec 018, D2, D5)")])
+    actives = [tuple(ctx.active_elements(k)) for k in range(len(m.stages))]
+    changed = [m.stages[k].id for k in range(1, len(m.stages)) if actives[k] != actives[0]]
+    if changed:
+        raise md.ModelError([Problem("flow", f"stage {sid!r}",
+                                     "changes the elements of the flow, and a transient flow "
+                                     "keeps them in every stage (spec 018, D2)")
+                             for sid in changed])
+    if m.analysis == md.AXISYMMETRIC and not CORE_AXISYMMETRIC:
+        raise md.ModelError([Problem("flow", f"stage {first.id!r}",
+                                     "the flow in axisymmetry waits for the core's solver "
+                                     "(spec 017, D2)")])
+    out: dict[int, StageFlow] = {}
+    head = None
+    for k, stage in enumerate(m.stages):
+        mats = materials_of_stage(k)
+        _refuse_materials(m, stage, actives[k], mats, True)
+        ids = tuple(m.materials[i].id for i in mats)
+        fm = flow_mesh(ctx.mesh, actives[k], ids)
+        sc = stage_conditions(ctx, fm, k)
+        solver = _solver(m, fm, transient=True)
+        span = times[k] - (times[k - 1] if k else 0.0)
+        bcs = sc.core()
+        if head is None and f.initial == "steady":
+            results = solver.solve_transient([TransientStage(time=span, bcs=bcs)])
+        else:
+            if head is None:
+                p0 = float(f.initial_pressure_head)
+                head = [n.y + p0 for n in fm.core.nodes]
+            results = solver.solve_transient([TransientStage(time=span, bcs=bcs)],
+                                             initial_head=list(head))
+        result = results[0]
+        error = result.notes.get("error")
+        if error is not None and not result.total_head:
+            raise md.ModelError([Problem("flow", f"stage {stage.id!r}",
+                                         f"the flow cannot be solved: {error}")])
+        start = head if head is not None else (
+            solver.initial_result.total_head if solver.initial_result is not None else None)
+        if span == 0.0 and solver.initial_result is not None:
+            # the stage IS the steady flow (the core's): its result, with its
+            # velocities and reactions, and the stage's notes
+            steady = solver.initial_result
+            steady.notes.update({k2: v for k2, v in result.notes.items()
+                                 if k2 not in steady.notes})
+            result = steady
+        stored = solver.stored_water(result.total_head)
+        before = stored if start is None else solver.stored_water(start)
+        notes = {"ignored": sc.ignored, "seepage_face": tuple(sorted(sc.face)),
+                 "unknown": len(sc.unknown), "time": float(times[k]), "span": float(span),
+                 "time_steps": int(result.notes.get("time_steps", 0)),
+                 "dt": float(result.notes.get("dt", 0.0)), "stored_water": float(stored),
+                 "storage_change": float(stored - before)}
+        if k == 0:
+            notes["initial"] = f.initial
+            if "initial_state_converged" in result.notes:
+                notes["initial_converged"] = bool(result.notes["initial_state_converged"])
+        out[k] = StageFlow(k, fm, sc, result, k, notes)
+        head = list(result.total_head)
+    return out
 
 
 def stage_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
@@ -372,6 +523,8 @@ def stage_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
     active element without a hydraulic property (D8), two heads at a node,
     no head at all (RF-3), axisymmetry (D2)."""
     m = ctx.model
+    if m.flow.transient:
+        return _transient_flows(ctx, materials_of_stage)
     out: dict[int, StageFlow] = {}
     last = None
     for k, stage in enumerate(m.stages):
@@ -385,13 +538,7 @@ def stage_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
                 "flow", f"stage {stage.id!r}",
                 "the flow in axisymmetry waits for the core's solver (spec 017, D2): a "
                 "material takes its pore pressure from the flow in an axisymmetric model")])
-        missing = sorted({m.materials[i].id for on, i in zip(active, mats)
-                          if on and m.materials[i].hydraulic is None})
-        if missing:
-            raise md.ModelError([Problem(
-                "hydraulic", f"material {mid!r}",
-                f"is in the flow of stage {stage.id!r} and gives no hydraulic property "
-                "(spec 017, D8)") for mid in missing])
+        _refuse_materials(m, stage, active, mats, False)
         ids = tuple(m.materials[i].id for i in mats)
         fm = flow_mesh(ctx.mesh, active, ids)
         sc = stage_conditions(ctx, fm, k)

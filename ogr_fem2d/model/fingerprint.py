@@ -38,7 +38,10 @@ writes them (the shortest text that reads back to the same number).
   their spans and stages, and the settings); out when none does, as it
   changes no number then (a model without it keeps its fingerprint). The
   discharge sections are always out: they are read from the results, they
-  change none. The results of spec 005 will carry it (ADR-0003).
+  change none. Of spec 018 (D15): the times of the stages and the settings
+  of the transient are in with a transient flow, mv with it, the retention
+  with it or with a chi, and chi and se when given; out otherwise (a model
+  without them keeps its fingerprint). The results of spec 005 will carry it (ADR-0003).
 * ``document_fingerprint``: everything in the file but ``written_by``, which
   is who wrote it, not what it holds.
 * ``digest``: the fingerprint of any value made of dataclasses, tuples,
@@ -277,6 +280,32 @@ def model_fingerprint(m) -> str:
         for x in d["materials"]:
             if x.get("hydraulic") is None:
                 x.pop("hydraulic", None)
+    # spec 018 (D15): the transient, the retention, mv and chi, in only where
+    # they change a number, so a model without them keeps its fingerprint:
+    # the times of the stages and the settings of the transient with a
+    # transient flow; mv with it; the retention with it or with a chi
+    transient = "flow" in d and d["flow"].get("transient") is True
+    times = [s.pop("time", None) for s in d["stages"]]
+    if transient:
+        d["stage_times"] = times
+    elif "flow" in d:
+        for key in ogr_file.TRANSIENT_KEYS:
+            d["flow"].pop(key, None)
+    for x in d["materials"]:
+        water = x["water"]
+        chi = water.pop("chi", "none")
+        if chi != "none":
+            water["chi"] = chi
+        se = water.pop("chi_se", None)
+        if se is not None:
+            water["chi_se"] = se
+        h = x.get("hydraulic")
+        if h is not None:
+            for key in ogr_file.RETENTION_KEYS:
+                value = h.pop(key, None)
+                wanted = transient if key == "mv" else (transient or chi != "none")
+                if wanted and value is not None:
+                    h[key] = value
     return digest(_by_place(d))
 
 

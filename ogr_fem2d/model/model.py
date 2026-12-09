@@ -187,6 +187,17 @@ FLOW_KINDS = (TOTAL_HEAD, PRESSURE_HEAD, ZERO_PRESSURE, NODAL_FLOW, INFILTRATION
 FLOW_VALUED = (TOTAL_HEAD, PRESSURE_HEAD, NODAL_FLOW, INFILTRATION)
 FLOW_HEADS = (TOTAL_HEAD, PRESSURE_HEAD, ZERO_PRESSURE)
 FLOW_FLUXES = (NODAL_FLOW, INFILTRATION)
+#: The field a transient flow starts from (spec 018, D5): the steady flow of
+#: the conditions of the first stage, or a pressure head uniform in the flow
+FLOW_INITIALS = ("steady", "pressure_head")
+#: The methods of chi of the effective stress of Bishop (1959) over the free
+#: surface (spec 018, D8, D9): none (the suction is cut, spec 017, D6),
+#: Bishop (1959) chi = Sr, Bolzon et al. (1996) chi = Se, Gudehus (1995)
+#: chi = Sr (2 - Sr) and Khalili et al. (2004) chi = (s/se)^-0.55
+CHI_METHODS = ("none", "bishop", "bolzon", "gudehus", "khalili")
+#: the retention of van Genuchten (1980) of a material that is not of the
+#: function k(psi) of van Genuchten (spec 018, D3): its own alpha and n
+RETENTION_OWN = ("wc_alpha", "wc_n")
 #: The permeability functions k(psi) of the core that the flow offers (spec
 #: 017, D4: constant by default; not the core's Simple, which has no published
 #: source), with the parameters each reads: Brooks and Corey (1964) lambda and
@@ -321,6 +332,11 @@ class Material:
     kz: float | None = None
     #: the hydraulic property of the flow (spec 017, D8; None: none given)
     hydraulic: Hydraulic | None = None
+    #: the effective stress over the free surface (spec 018, D8, D9): the
+    #: method of chi (CHI_METHODS; "none": the suction is cut, spec 017, D6),
+    #: only with the method ``fem``; se (kPa) of Khalili, no default
+    chi: str = "none"
+    chi_se: float | None = None
 
     @property
     def plastic(self) -> bool:
@@ -329,9 +345,12 @@ class Material:
 
 @dataclass(frozen=True)
 class Stage:
-    """A stage: a stable id and a name (D10)."""
+    """A stage: a stable id and a name (D10); since spec 018 (D2) its time,
+    in seconds from the start of a transient flow (the end of the stage;
+    None: none given), which only a transient flow reads."""
     id: str
     name: str = ""
+    time: float | None = None
 
 
 @dataclass(frozen=True)
@@ -460,6 +479,30 @@ class Hydraulic:
     vg_n: float | None = None
     vg_m: float | None = None
     user_curve: tuple[tuple[float, float], ...] = ()
+    #: the retention of van Genuchten (1980) (spec 018, D3; no defaults):
+    #: theta_s and theta_r, and alpha (1/m) and n of its own when the
+    #: function k(psi) is not van Genuchten's (with it, vg_alpha, vg_n and
+    #: vg_m are the retention's too, Mualem's m = 1 - 1/n unless vg_m)
+    wc_sat: float | None = None
+    wc_res: float | None = None
+    wc_alpha: float | None = None
+    wc_n: float | None = None
+    #: the coefficient of volume compressibility mv (1/kPa; spec 018, D4):
+    #: the specific storage is gamma_w mv
+    mv: float | None = None
+
+    def has_retention(self) -> bool:
+        """Whether the retention is given whole (spec 018, D3)."""
+        if self.wc_sat is None or self.wc_res is None:
+            return False
+        if self.model == "van_genuchten":
+            return self.vg_alpha is not None and self.vg_n is not None
+        return self.wc_alpha is not None and self.wc_n is not None
+
+    def missing_retention(self) -> list[str]:
+        """The parameters of the retention not given (spec 018, D3)."""
+        own = ("vg_alpha", "vg_n") if self.model == "van_genuchten" else RETENTION_OWN
+        return [k for k in ("wc_sat", "wc_res") + own if getattr(self, k) is None]
 
 
 @dataclass(frozen=True)
@@ -489,6 +532,16 @@ class FlowSettings:
     max_iterations: int = 200
     relaxation: float = 0.5
     max_switches: int | None = None
+    #: the transient flow (spec 018, D2, D5): whether the flow is transient
+    #: (each stage evolves over its time from the one before), the field it
+    #: starts from (FLOW_INITIALS) and its pressure head (m), the time steps
+    #: of a stage (0: the core's automatic number) and the Picard passes of
+    #: a step (the core's 30)
+    transient: bool = False
+    initial: str = "steady"
+    initial_pressure_head: float | None = None
+    time_steps: int = 0
+    step_iterations: int = 30
 
 
 @dataclass(frozen=True)
@@ -1205,6 +1258,10 @@ def _material_problems(m: Model, add) -> None:
 
 
 def _stage_problems(m: Model, add) -> None:
+    for k, s in enumerate(m.stages):
+        if (isinstance(s, Stage) and s.time is not None
+                and not (_finite(s.time) and s.time >= 0.0)):
+            add("stage", f"stage {k} ({s.id!r})", f"time {s.time!r} is not a number >= 0 (s)")
     if not m.stages:
         add("stage", "model", "no stages: a model has at least one")
     seen: set[str] = set()
@@ -1509,7 +1566,9 @@ def _ssr_problems(m: Model, add) -> None:
 _SURFACE_METHODS = (WATER_TABLE, PIEZOMETRIC)
 _WATER_DEFAULTS = (("water_surfaces", (), _SURFACE_METHODS), ("hu", None, _SURFACE_METHODS),
                    ("auto_hu", False, _SURFACE_METHODS), ("ru", 0.0, (PORE_RU,)),
-                   ("constant_u", 0.0, (PORE_CONSTANT,)))
+                   ("constant_u", 0.0, (PORE_CONSTANT,)),
+                   # the suction of the flow (spec 018, D8): only the method fem has it
+                   ("chi", "none", (PORE_FEM,)), ("chi_se", None, (PORE_FEM,)))
 
 
 def _monotonic(xs) -> bool:
@@ -1555,6 +1614,14 @@ def _water_problems(m: Model, add) -> None:
         for name, default, methods in _WATER_DEFAULTS:
             if method not in methods and getattr(mat, name) != default:
                 add("water", where, f"{name} does nothing with the method {method!r} (rule 7)")
+        if mat.chi not in CHI_METHODS:
+            add("water", where, f"the method of chi {mat.chi!r} is not one of {CHI_METHODS}")
+        elif mat.chi == "khalili":
+            if not (_finite(mat.chi_se) and mat.chi_se > 0.0):
+                add("water", where, f"se = {mat.chi_se!r} is not > 0 (Khalili's chi needs it, "
+                                    "no default: spec 018, D9)")
+        elif mat.chi_se is not None and method == PORE_FEM:
+            add("water", where, f"se does nothing with the chi {mat.chi!r} (rule 7)")
         if method in _SURFACE_METHODS:
             if not _per_stage(mat.water_surfaces, n, lambda v: v is None or isinstance(v, str)):
                 add("water", where, f"needs one water surface (an id or None) per stage ({n})")
@@ -1647,6 +1714,27 @@ def hydraulic_problems(h: Hydraulic) -> list[str]:
                 out.append(f"{name} = {value!r} is not > 0 (the function {h.model!r} needs it)")
     if h.model == "van_genuchten" and h.vg_n is not None and _finite(h.vg_n) and h.vg_n <= 1.0:
         out.append(f"vg_n = {h.vg_n!r} is not > 1")
+    # the retention and the storage (spec 018, D3, D4)
+    for name in ("wc_sat", "wc_res", "wc_alpha", "wc_n", "mv"):
+        value = getattr(h, name)
+        if value is not None and not _finite(value):
+            out.append(f"{name} = {value!r} is not a finite number")
+    if h.model == "van_genuchten":
+        for name in RETENTION_OWN:
+            if getattr(h, name) is not None:
+                out.append(f"{name} does nothing with the function 'van_genuchten', whose "
+                           "alpha and n are those of the retention (spec 018, D3; rule 7)")
+    if _finite(h.wc_sat) and not 0.0 < h.wc_sat <= 1.0:
+        out.append(f"theta_s = {h.wc_sat!r} is not in (0, 1]")
+    if _finite(h.wc_res) and not (h.wc_res >= 0.0 and (not _finite(h.wc_sat)
+                                                       or h.wc_res < h.wc_sat)):
+        out.append(f"theta_r = {h.wc_res!r} is not in [0, theta_s)")
+    if _finite(h.wc_alpha) and h.wc_alpha <= 0.0:
+        out.append(f"wc_alpha = {h.wc_alpha!r} is not > 0")
+    if _finite(h.wc_n) and h.wc_n <= 1.0:
+        out.append(f"wc_n = {h.wc_n!r} is not > 1")
+    if _finite(h.mv) and h.mv < 0.0:
+        out.append(f"mv = {h.mv!r} is not >= 0")
     return out
 
 
@@ -1705,6 +1793,24 @@ def _flow_problems(m: Model, add) -> None:
         if f.max_switches is not None and not (_int(f.max_switches) and f.max_switches >= 1):
             add("flow", "flow, max_switches", f"{f.max_switches!r} is not an integer >= 1 or "
                                               "None")
+        # the transient flow (spec 018, D2, D5)
+        if not isinstance(f.transient, bool):
+            add("flow", "flow, transient", f"{f.transient!r} is not true or false")
+        if f.initial not in FLOW_INITIALS:
+            add("flow", "flow, initial", f"{f.initial!r} is not one of {FLOW_INITIALS}")
+        elif f.initial == "pressure_head":
+            if not _finite(f.initial_pressure_head):
+                add("flow", "flow, initial_pressure_head",
+                    f"{f.initial_pressure_head!r} is not a finite number (the initial field "
+                    "'pressure_head' needs it)")
+        elif f.initial_pressure_head is not None:
+            add("flow", "flow, initial_pressure_head",
+                "does nothing with the initial field 'steady' (rule 7)")
+        if not (_int(f.time_steps) and f.time_steps >= 0):
+            add("flow", "flow, time_steps", f"{f.time_steps!r} is not an integer >= 0 (0: the "
+                                            "core's automatic number)")
+        if not (_int(f.step_iterations) and f.step_iterations >= 1):
+            add("flow", "flow, step_iterations", f"{f.step_iterations!r} is not an integer >= 1")
     for k, d in enumerate(m.discharge_sections):
         where = f"discharge section {k}" + (f" ({d.name})" if d.name else "")
         if not (isinstance(d.vertices, tuple) and len(d.vertices) >= 2

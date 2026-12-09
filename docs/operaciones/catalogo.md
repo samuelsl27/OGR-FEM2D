@@ -1097,6 +1097,19 @@ conditions that start and stop acting, and the factors that change.
 |---|---|---|
 | `project_id` | `str o None` | `None` |
 
+### `stage_time` (edita)
+
+The time of a stage for a transient flow (spec 018, D2): seconds from
+the start of the transient to the end of the stage (none: no time). The
+times of a transient grow strictly; only the first stage may have 0, and
+then it is the steady flow of its conditions.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `stage` | `str` | obligatorio |
+| `time` | `float o None` | `None` |
+| `project_id` | `str o None` | `None` |
+
 ## results
 
 ### `bolt_forces`

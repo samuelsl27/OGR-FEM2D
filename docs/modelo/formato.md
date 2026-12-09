@@ -251,7 +251,19 @@ Desde la spec 017 (D3–D5, D8, D9, D11). El flujo lo resuelve el núcleo sobre 
   hacia dentro. `active` y `values`, uno por fase (`values` vacío en las clases sin valor).
   `seepage_face`, solo en un caudal (D3). Un contorno sin condición es impermeable.
 - **`FlowSettings`**: `tolerance` (1e-4 m), `max_iterations` (200), `relaxation` (0.5, de 0.05 a
-  1) y `max_switches` (`None`: el del núcleo, máx(25, ⌈10/w⌉)).
+  1) y `max_switches` (`None`: el del núcleo, máx(25, ⌈10/w⌉)); desde la spec 018 (D2, D5),
+  `transient` (no), `initial` (`steady`, el estacionario de la primera fase, o `pressure_head`),
+  `initial_pressure_head` (m, solo con `pressure_head`), `time_steps` (0: el número automático del
+  núcleo) y `step_iterations` (30).
+- **La retención y el almacenamiento** (spec 018, D3, D4), en `Hydraulic`, sin valores por defecto:
+  `wc_sat` (θs), `wc_res` (θr), `wc_alpha` (1/m) y `wc_n` (los de van Genuchten 1980, propios de
+  un material cuya función k(ψ) no es la de van Genuchten; con ella, `vg_alpha`, `vg_n` y `vg_m`
+  son los de la retención) y `mv` (1/kPa; Ss = γw mv). Un material de un flujo transitorio los
+  necesita (se comprueba al traducir).
+- **`Material.chi`** (spec 018, D8, D9): `none` (por defecto: la succión se corta), `bishop`,
+  `bolzon`, `gudehus` o `khalili` (con `chi_se`, kPa, sin defecto); solo con el método `fem`.
+- **`Stage.time`** (spec 018, D2): segundos desde el comienzo del transitorio hasta el final de la
+  fase, o `None`; solo lo lee un flujo transitorio.
 - **`DischargeSection(vertices, name)`**: una polilínea fuera de la malla; el caudal se integra
   sobre ella con los resultados (D10).
 
@@ -262,13 +274,14 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `12`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `13`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
 | `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3), `water` (desde la versión 5: `pore_pressure`, `water_surfaces` (`{id de fase: id o null}`, o `null`), `hu`, `auto_hu`, `ru`, `constant_u`, `use_grid`, `sat_unit_weight`, `use_sat_unit_weight`, `k`, `kz`) |
-| `stages` | `id`, `name` |
+| `stages` | `id`, `name`; desde la versión 13 (spec 018, D15), `time` (s o `null`) |
+| el transitorio y la succión | desde la versión 13 (spec 018, D15): en `flow`, `transient`, `initial`, `initial_pressure_head`, `time_steps`, `step_iterations`; en `hydraulic`, `wc_sat`, `wc_res`, `wc_alpha`, `wc_n` y `mv` (`null` donde no se dan); en el `water` de cada material, `chi` y `chi_se`. Un archivo de la 12 se lee estacionario, sin tiempos, retención, mv ni χ |
 | `flow_conditions`, `flow`, `discharge_sections`, y `hydraulic` en cada material | desde la versión 12 (spec 017, D11): las condiciones del flujo (`kind`, `name`, `span`, `vertex`, `active` como `{id de fase: true/false}`, `values` como `{id de fase: valor}` o `null` en las clases sin valor, `seepage_face`), los ajustes (`tolerance`, `max_iterations`, `relaxation`, `max_switches` o `null`), las secciones de descarga (`name`, `vertices`) y la propiedad hidráulica de cada material (`null`, o los campos de `Hydraulic`, `user_curve` como `[[succión, k], …]`). Un archivo de la 11 se lee sin flujo |
 | `interfaces`, `piles`, `infinite_pole` | desde la versión 11 (spec 016, D13): las interfaces estructurales (`boundary`, una línea de clase `joint`, abierta o cerrada; `liner`, la propiedad de revestimiento; `joint_plus` y `joint_minus`, la propiedad de junta de cada cara o `""`; `open_start`, `open_end`; `installed` como `{id de fase: true/false}`, de una fase a la última; `name`), los pilotes (`boundary`, abierta, la cabeza en su primer vértice; `section`, una propiedad de vigas, elástica, por pilote; `shaft`, la propiedad de junta del fuste; `spacing`, `diameter`, `perimeter` o `null`, `tip_stiffness`, `tip_area` o `null`, `tip_resistance` o `null`, `open_head`; `head_loads` como `{id de fase: [fx, fy]}` por pilote; `installed`; `name`) y el polo del contorno infinito (`[x, y]` o `null`: el centroide del exterior). Las propiedades de revestimiento llevan desde la 11 `tensile_stiffness`, `tensile_strength` y `tensile_residual` (el geosintético) y la condición `infinite`. Un archivo de la 10 se lee sin ellos |
 | `joint_properties`, `joints`, `joint_networks` | desde la versión 10 (spec 015, D9): las propiedades (`id`, `name`, `color`, `criterion` y los campos de `JointProperty`), las juntas (`boundary`, `property`, `open_start`, `open_end`, `installed` y `slips` como `{id de fase: true/false}`, `network`) y las redes (los campos de `JointNetwork`, `origin` como `[x, y]`, las fases como las juntas). Un archivo de la 9 se lee sin juntas |

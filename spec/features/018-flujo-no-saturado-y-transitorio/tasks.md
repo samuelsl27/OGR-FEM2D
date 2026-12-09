@@ -14,34 +14,40 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Antes de programar
 
-- [ ] T0. **Spec, plan, tareas y el hallazgo para OGR-Core** (`pedido_ogr_core_018.md`), con
+- [x] T0. **Spec, plan, tareas y el hallazgo para OGR-Core** (`pedido_ogr_core_018.md`), con
   D1–D20, en un commit propio, con `plan_de_desarrollo.md` al día en la fila y la sección de la 018.
-- [ ] T0b. **Los casos 042 a 047 escritos antes de medir** (D17): `caso.md` y `esperado.json` con la
+- [x] T0b. **Los casos 042 a 047 escritos antes de medir** (D17): `caso.md` y `esperado.json` con la
   fuente, los valores (`comprobaciones/columna_gardner.py`, `disipacion.py`, `acuifero.py`,
   `bishop.py`, comprobadas con diferencias finitas), las tolerancias y su porqué; las mallas y los
   pasos por fijar.
 
 ## Parte A — v0.0.69: el modelo, el transitorio y la succión en el análisis
 
-- [ ] T1. **El modelo** (D2–D5, D9): `Stage.time`; `FlowSettings` (transient, initial,
+- [x] T1. **El modelo** (D2–D5, D9): `Stage.time`; `FlowSettings` (transient, initial,
   initial_pressure_head, time_steps, step_iterations); `Hydraulic` (wc_sat, wc_res, wc_alpha, wc_n,
   mv); `Material` (chi, chi_se); sus reglas. Empieza `CHANGELOG_v0.0.69.md`.
-- [ ] T2. **El archivo** versión 13, que lee la 12; la huella; las ediciones puras;
+- [x] T2. **El archivo** versión 13, que lee la 12; la huella; las ediciones puras;
   `docs/modelo/formato.md`.
-- [ ] T3. **La succión** (`model/suction.py`; D8, D9): θ, Sr, Se y los cuatro χ.
+- [x] T3. **La succión** (`model/suction.py`; D8, D9): θ, Sr, Se y los cuatro χ.
 
   *Hecho cuando:* cada χ en un punto contra su fórmula; θ contra van Genuchten en un punto.
-- [ ] T4. **El transitorio** (`model/flow.py`; D2, D4, D5, D13, D19): `core_properties` con la
+- [x] T4. **El transitorio** (`model/flow.py`; D2, D4, D5, D13, D19): `core_properties` con la
   retención y Ss; la fase como etapa del núcleo desde el campo de la anterior; lo que se niega.
 
   *Hecho cuando:* el largo tiende al estacionario; mv = 0 = estacionario; el balance de un paso; la
   difusión 1D frente a erfc; tiempos, dominio, retención y mv negados con su motivo.
-- [ ] T5. **χ en el análisis** (`model/water.py`, `translate.py`; D8): χ·p en los materiales `fem`;
+- [x] T5. **χ en el análisis** (`model/water.py`, `translate.py`; D8): χ·p en los materiales `fem`;
   `flow_values` del transitorio y de χ.
 
   *Hecho cuando:* sin transitorio ni χ, los mismos bits; la columna de Bishop; χ = 1 no cambia nada.
-- [ ] T6. **Regla 7 y cierre de la parte A**: `docs/motor/flujo.md`, el changelog, la versión
+- [x] T6. **Regla 7 y cierre de la parte A**: `docs/motor/flujo.md`, el changelog, la versión
   0.0.69, la suite entera.
+
+  *Hecho el 2026-12-09* (CHANGELOG_v0.0.69). Lo encontrado: `_node_props` del núcleo (el primer
+  elemento del nudo; reportado, se mide en el 044); los tiempos de un transitorio, comprobados al
+  calcular y no como regla del modelo (bloqueaban añadir una fase); la columna de Bishop sin χ, exacta
+  solo con una línea de la malla en el nivel freático. Mutaciones, 14 de 14 (la duración absoluta,
+  con el test de las fases encadenadas que se añadió para ella).
 
 ## Parte B — v0.0.70: resultados, operaciones, apertura e informe
 

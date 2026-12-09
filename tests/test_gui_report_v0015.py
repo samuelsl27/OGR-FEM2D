@@ -54,7 +54,9 @@ SAME = {"material", "no", "m, kN, kPa, kN/m3", "{value} ({why})", "{state}",
         # an interface, a pile and a support by their names (spec 016)
         "{interface}", "{pile}", "{stage}: {owner}",
         # a word of the flow the same in Spanish (spec 017)
-        "impermeable"}
+        "impermeable",
+        # a symbol with its unit (spec 018)
+        "material {material}: mv (1/kPa)"}
 
 
 class _Open:

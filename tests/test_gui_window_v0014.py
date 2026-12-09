@@ -85,7 +85,12 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         "{stage}: {owner}", "{interface}", "{pile}", "CSV (*.csv)", "D (m)", "S (m)",
         # spec 017 (T4, T10): a word and a ratio the same in Spanish
         "impermeable", "K2/K1", "Ks (m/s)", "Gardner (1958)", "van Genuchten (1980)",
-        "ψb (kPa)", "a (kPa)", "a (1/mⁿ)", "α (1/m)"}
+        "ψb (kPa)", "a (kPa)", "a (1/mⁿ)", "α (1/m)",
+        # spec 018 (T10, T11): a symbol with its unit, a time, the four chi by
+        # their authors and formulas, the same in Spanish
+        "mv (1/kPa)", "material {material}: mv (1/kPa)", "(t = %s s)",
+        "Bishop (1959): χ = Sr", "Bolzon et al. (1996): χ = Se",
+        "Gudehus (1995): χ = Sr (2 − Sr)", "Khalili et al. (2004): χ = (s/se)^−0.55"}
 
 _WINDOWS = []
 

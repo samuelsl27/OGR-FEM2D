@@ -496,6 +496,39 @@ ES = {
         "(spec 017, D4)",
     "the core's function, with the floor kr_min = {kr_min}":
         "la función del núcleo, con el suelo kr_min = {kr_min}",
+    "flow: transient": "flujo: transitorio",
+    "each stage evolves over its time from the head at the end of the stage before, "
+    "backward Euler (the core's; spec 018, D2)":
+        "cada fase evoluciona en su tiempo desde la altura al final de la anterior, Euler "
+        "implícito (el del núcleo; spec 018, D2)",
+    "each stage, the steady flow of its conditions (spec 017, D7)":
+        "cada fase, el flujo estacionario de sus condiciones (spec 017, D7)",
+    "flow: the field the transient starts from": "flujo: el campo del que parte el transitorio",
+    "the steady flow of the conditions of the first stage":
+        "el flujo estacionario de las condiciones de la primera fase",
+    "a pressure head of {head} m in the whole flow":
+        "una altura de presión de {head} m en todo el flujo",
+    "the core's by default (spec 018, D5)": "el del núcleo por defecto (spec 018, D5)",
+    "flow: time steps of a stage": "flujo: pasos de tiempo de una fase",
+    "the core's automatic number (4 to 200)": "el número automático del núcleo (de 4 a 200)",
+    "flow: Picard passes of a time step": "flujo: pasadas de Picard de un paso de tiempo",
+    "flow: the time of each stage (s)": "flujo: el tiempo de cada fase (s)",
+    "the end of the stage from the start of the transient (spec 018, D2)":
+        "el final de la fase desde el comienzo del transitorio (spec 018, D2)",
+    "material {material}: retention of van Genuchten, theta_s, theta_r, alpha (1/m), n":
+        "material {material}: retención de van Genuchten, θs, θr, α (1/m), n",
+    "given by the user, no default; m = 1 - 1/n unless given (van Genuchten 1980; spec 018, D3)":
+        "dada por el usuario, sin valor por defecto; m = 1 − 1/n si no se da (van Genuchten "
+        "1980; spec 018, D3)",
+    "material {material}: mv (1/kPa)": "material {material}: mv (1/kPa)",
+    "given by the user, no default; Ss = gamma_w mv (spec 018, D4)":
+        "dado por el usuario, sin valor por defecto; Ss = γw mv (spec 018, D4)",
+    "material {material}: chi of the effective stress":
+        "material {material}: χ de la tensión efectiva",
+    "none: the suction of the flow is cut, u = max(p, 0) (spec 017, D6)":
+        "ninguno: la succión del flujo se corta, u = máx(p, 0) (spec 017, D6)",
+    "Bishop's sigma' = sigma - chi u: the analysis takes chi p where p < 0 (spec 018, D8, D9)":
+        "la σ′ = σ − χu de Bishop: el análisis toma χp donde p < 0 (spec 018, D8, D9)",
     "the last, {stage}": "la última, {stage}",
     "every trial solves it again from the end of the stage before (spec 009, D4)":
         "cada prueba la resuelve otra vez desde el final de la fase anterior (spec 009, D4)",

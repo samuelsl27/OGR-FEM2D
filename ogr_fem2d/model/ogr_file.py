@@ -75,7 +75,14 @@ stages it acts in and its value in each, keyed by the stage ids, null for a
 kind without a value, and the box of the seepage face), ``flow`` (the
 settings of the flow, always written with their values) and
 ``discharge_sections`` (name and vertices); a file of an earlier version is
-read without flow, and is written back as version 12.
+read without flow, and is written back as version 12. 13 (spec 018, D15)
+adds the transient flow: to every stage its ``time`` (s, null when not
+given), to every hydraulic property its retention and storage (``wc_sat``,
+``wc_res``, ``wc_alpha``, ``wc_n`` and ``mv``, null where not given), to the
+water of every material its ``chi`` and ``chi_se``, and to ``flow``
+``transient``, ``initial``, ``initial_pressure_head``, ``time_steps`` and
+``step_iterations``; a file of an earlier version is read with none of them
+(steady, no times, no retention, no chi), and is written back as version 13.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -100,7 +107,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 12
+FORMAT_VERSION = 13
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -165,7 +172,7 @@ def to_dict(m: md.Model) -> dict:
                        "water": material_water_dict(m, x),
                        "hydraulic": hydraulic_dict(x.hydraulic)}
                       for x in m.materials],
-        "stages": [{"id": s.id, "name": s.name} for s in m.stages],
+        "stages": [{"id": s.id, "name": s.name, "time": s.time} for s in m.stages],
         "assignments": [{"point": _pt(a.point), "material": a.material,
                          "excavated": _stage_map(m, a.excavated),
                          "materials": _stage_map(m, a.materials) if a.materials else None,
@@ -314,12 +321,14 @@ def ssr_dict(s: md.SsrSettings) -> dict:
 #: the water of a material, as the file names it (spec 010, D3)
 MATERIAL_WATER_KEYS = ("pore_pressure", "water_surfaces", "hu", "auto_hu", "ru", "constant_u",
                        "use_grid", "sat_unit_weight", "use_sat_unit_weight", "k", "kz")
+#: the chi of the water of a material (file version 13; spec 018, D8, D9)
+CHI_KEYS = ("chi", "chi_se")
 
 
 def material_water_dict(m: md.Model, x: md.Material) -> dict:
     """The water of a material as the file writes it: its surfaces keyed by
     the stage ids (null for a method without a surface)."""
-    out = {k: getattr(x, k) for k in MATERIAL_WATER_KEYS}
+    out = {k: getattr(x, k) for k in MATERIAL_WATER_KEYS + CHI_KEYS}
     out["water_surfaces"] = _stage_map(m, x.water_surfaces) if x.water_surfaces else None
     return out
 
@@ -328,10 +337,17 @@ def material_water_dict(m: md.Model, x: md.Material) -> dict:
 #: settings (D9), as the file names them
 HYDRAULIC_KEYS = ("ks", "k2_k1", "angle", "model", "kr_min", "bc_lambda", "bc_psi_b", "fx_a",
                   "fx_b", "fx_c", "gardner_a", "gardner_n", "vg_alpha", "vg_n", "vg_m",
-                  "user_curve")
+                  "user_curve", "wc_sat", "wc_res", "wc_alpha", "wc_n", "mv")
 _HYDRAULIC_NULLABLE = ("ks", "bc_lambda", "bc_psi_b", "fx_a", "fx_b", "fx_c", "gardner_a",
-                       "gardner_n", "vg_alpha", "vg_n", "vg_m")
-FLOW_KEYS = ("tolerance", "max_iterations", "relaxation", "max_switches")
+                       "gardner_n", "vg_alpha", "vg_n", "vg_m", "wc_sat", "wc_res", "wc_alpha",
+                       "wc_n", "mv")
+#: the retention and the storage (file version 13; spec 018, D3, D4)
+RETENTION_KEYS = ("wc_sat", "wc_res", "wc_alpha", "wc_n", "mv")
+FLOW_KEYS = ("tolerance", "max_iterations", "relaxation", "max_switches", "transient",
+             "initial", "initial_pressure_head", "time_steps", "step_iterations")
+#: the transient of the flow settings (file version 13; spec 018, D2, D5)
+TRANSIENT_KEYS = ("transient", "initial", "initial_pressure_head", "time_steps",
+                  "step_iterations")
 
 
 def hydraulic_dict(h: md.Hydraulic | None) -> dict | None:
@@ -543,11 +559,13 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
     r.typed(d["units"], "units", str)
     r.typed(d["analysis"], "analysis", str)
     stages = []
+    timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
     for k, st in enumerate(r.lst(d["stages"], "stages")):
-        o = r.obj(st, f"stages, {k}", ("id", "name"))
+        o = r.obj(st, f"stages, {k}", ("id", "name") + (("time",) if timed else ()))
         if o is not None and r.typed(o["id"], f"stages, {k}, id", str) \
-                and r.typed(o["name"], f"stages, {k}, name", str):
-            stages.append(md.Stage(o["id"], o["name"]))
+                and r.typed(o["name"], f"stages, {k}, name", str) \
+                and (not timed or r.typed(o["time"], f"stages, {k}, time", _NUM, nullable=True)):
+            stages.append(md.Stage(o["id"], o["name"], o.get("time")))
     ids = [s.id for s in stages]
     return md.Model(
         analysis=d["analysis"], units=d["units"], summary=summary,
@@ -613,13 +631,22 @@ def _flow_conditions(r, value, stages):
 
 
 def _flow(r, value):
-    o = r.obj(value, "flow", FLOW_KEYS)
+    timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
+    keys = FLOW_KEYS if timed else tuple(k for k in FLOW_KEYS if k not in TRANSIENT_KEYS)
+    o = r.obj(value, "flow", keys)
     if o is None:
         return md.FlowSettings()
     ok = (r.typed(o["tolerance"], "flow, tolerance", _NUM)
           & r.typed(o["max_iterations"], "flow, max_iterations", int)
           & r.typed(o["relaxation"], "flow, relaxation", _NUM)
           & r.typed(o["max_switches"], "flow, max_switches", int, nullable=True))
+    if timed:
+        ok &= (r.typed(o["transient"], "flow, transient", bool)
+               & r.typed(o["initial"], "flow, initial", str)
+               & r.typed(o["initial_pressure_head"], "flow, initial_pressure_head", _NUM,
+                         nullable=True)
+               & r.typed(o["time_steps"], "flow, time_steps", int)
+               & r.typed(o["step_iterations"], "flow, step_iterations", int))
     return md.FlowSettings(**o) if ok else md.FlowSettings()
 
 
@@ -642,7 +669,10 @@ def _hydraulic(r, value, w):
     False when it does not read."""
     if value is None:
         return None
-    o = r.obj(value, f"{w}, hydraulic", HYDRAULIC_KEYS)
+    timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
+    keys = HYDRAULIC_KEYS if timed else tuple(k for k in HYDRAULIC_KEYS
+                                              if k not in RETENTION_KEYS)
+    o = r.obj(value, f"{w}, hydraulic", keys)
     if o is None:
         return False
     w = f"{w}, hydraulic"
@@ -650,7 +680,8 @@ def _hydraulic(r, value, w):
     for k in ("k2_k1", "angle", "kr_min"):
         ok &= r.typed(o[k], f"{w}, {k}", _NUM)
     for k in _HYDRAULIC_NULLABLE:
-        ok &= r.typed(o[k], f"{w}, {k}", _NUM, nullable=True)
+        if k in o:
+            ok &= r.typed(o[k], f"{w}, {k}", _NUM, nullable=True)
     curve = []
     for i, p in enumerate(r.lst(o["user_curve"], f"{w}, user_curve")):
         if (isinstance(p, list) and len(p) == 2
@@ -1004,10 +1035,14 @@ def _boundaries(r, value):
 
 def _material_water(r, value, w, stages) -> dict | None:
     """The water of a material (file version 5), as Material's fields."""
-    o = r.obj(value, f"{w}, water", MATERIAL_WATER_KEYS)
+    timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
+    o = r.obj(value, f"{w}, water", MATERIAL_WATER_KEYS + (CHI_KEYS if timed else ()))
     if o is None:
         return None
     w = f"{w}, water"
+    if timed and not (r.typed(o["chi"], f"{w}, chi", str)
+                      & r.typed(o["chi_se"], f"{w}, chi_se", _NUM, nullable=True)):
+        return None
     ok = r.typed(o["pore_pressure"], f"{w}, pore_pressure", str)
     for k in ("auto_hu", "use_grid", "use_sat_unit_weight"):
         ok &= r.typed(o[k], f"{w}, {k}", bool)

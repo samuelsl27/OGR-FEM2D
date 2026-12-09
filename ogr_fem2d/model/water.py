@@ -57,7 +57,11 @@ this program's is how the data are FOUND:
   each point the pressure of the flow of the stage (``model/flow.py``, given
   here as ``flow_pressures``), without suction: max(p, 0), the points cut
   counted with those of the grid. It weighs saturated, if it asks for it,
-  where p > 0 (below the free surface of the flow).
+  where p > 0 (below the free surface of the flow);
+* **the suction in the effective stress** (spec 018, D8, D9): a material of
+  the method ``fem`` with a chi takes chi p where p < 0 (Bishop 1959;
+  ``model/suction.py``, the one place of the conversion), the points
+  counted (``suction_taken``); without a chi, max(p, 0) as above.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -77,6 +81,7 @@ from ..engine.initial_stress import integration_point_coordinates
 from ..engine.model import Problem
 from . import field
 from . import model as md
+from . import suction
 
 #: a model method -> the core's
 METHOD = {md.PORE_NONE: PorePressureType.NONE, md.WATER_TABLE: PorePressureType.WATER_TABLE,
@@ -100,6 +105,7 @@ class StageWater:
     unit_weights: tuple[float, ...] | None
     edge_loads: tuple[em.EdgeLoad, ...]
     suction_cut: int
+    suction_taken: int = 0
 
 
 def has_water(m: md.Model) -> bool:
@@ -201,7 +207,11 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
         for g, s, t in zip(ru_points, column, top):
             sigma_v[g], ground[g] = s, (None if np.isnan(t) else float(t))
 
-    pressures, cut = [], 0
+    pressures, cut, taken = [], 0, 0
+    # the retention of the materials with a chi (spec 018, D8)
+    from .flow import core_properties
+    retention = {x.id: core_properties(x.hydraulic) for x in m.materials
+                 if x.chi != "none" and x.pore_pressure == md.PORE_FEM and x.hydraulic is not None}
     for g, (x, y) in enumerate(xy):
         e = g // per
         mat = mats[e]
@@ -209,10 +219,13 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
             pressures.append(0.0)
             continue
         if mat.pore_pressure == md.PORE_FEM:
-            p = flow_pressures[g]
+            p = float(flow_pressures[g])
             if p < 0.0:
-                cut += 1
-            pressures.append(max(float(p), 0.0))
+                if mat.chi == "none":
+                    cut += 1
+                else:
+                    taken += 1
+            pressures.append(suction.engine_pressure(mat, retention.get(mat.id), p, gamma_w))
             continue
         method = METHOD[mat.pore_pressure]
         sid = mat.water_surfaces[k] if mat.water_surfaces else None
@@ -264,7 +277,7 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
                 else mat.unit_weight, mat.use_sat_unit_weight, below)))
         weights = tuple(weights)
     edges = _ponded(m, base, mesh, surfaces, active) if surfaces else ()
-    return StageWater(tuple(pressures), weights, edges, cut)
+    return StageWater(tuple(pressures), weights, edges, cut, taken)
 
 
 def surface_field(m: md.Model, base: em.EngineModel, pressures=None) -> tuple:

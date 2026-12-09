@@ -151,7 +151,7 @@ class TestTheFile:
         m = _wet()
         text = ogr_file.dumps(m)
         d = json.loads(text)
-        assert d["format_version"] == 12 == ogr_file.FORMAT_VERSION     # 12 since spec 017
+        assert d["format_version"] == 13 == ogr_file.FORMAT_VERSION     # 13 since spec 018
         assert [s["id"] for s in d["water_surfaces"]] == ["w1", "w2"]
         assert d["materials"][1]["water"]["water_surfaces"] == {"1": "w2", "2": None}
         assert d["materials"][0]["water"]["water_surfaces"] == {"1": "w1", "2": "w1"}
@@ -163,7 +163,7 @@ class TestTheFile:
         m = _base()
         old = ogr_file.loads(json.dumps(_format.as_version_4(json.loads(ogr_file.dumps(m)))))
         assert old == m
-        assert json.loads(ogr_file.dumps(old))["format_version"] == 12
+        assert json.loads(ogr_file.dumps(old))["format_version"] == 13
 
     def test_a_version_4_with_a_key_of_the_5(self):
         d = _format.as_version_4(json.loads(ogr_file.dumps(_base())))

@@ -369,6 +369,19 @@ def stage_rename(ws, stage: str, name: str, project_id: Optional[str] = None) ->
     return {"project_id": handle.id, "stage": stage, "name": name}
 
 
+@OPERATIONS.operation("stage_time", toolset="model", mutates=True)
+def stage_time(ws, stage: str, time: Optional[float] = None,
+               project_id: Optional[str] = None) -> dict:
+    """The time of a stage for a transient flow (spec 018, D2): seconds from
+    the start of the transient to the end of the stage (none: no time). The
+    times of a transient grow strictly; only the first stage may have 0, and
+    then it is the steady flow of its conditions."""
+    value = None if time is None else coerce_value(time, float, "time")
+    handle, _m = edit(ws, project_id, say("fem.step.stage_time"),
+                      lambda m: stages.set_stage_time(m, _stage_id(m, stage), value))
+    return {"project_id": handle.id, "stage": stage, "time": value}
+
+
 # ----------------------------------------------------------------- field
 @OPERATIONS.operation("field_set", toolset="model", mutates=True)
 def field_set(ws, kind: str, project_id: Optional[str] = None, sigma_1: float = 0.0,

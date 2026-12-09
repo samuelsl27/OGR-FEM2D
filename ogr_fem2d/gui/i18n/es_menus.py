@@ -90,6 +90,7 @@ ES = {
     "Excavation relaxation": "Relajación de la excavación",
     "Delete stage": "Borrar fase",
     "Rename stage": "Renombrar fase",
+    "Time of a stage": "Tiempo de una fase",
     "Field stress": "Tensión de campo",
     "Condition": "Condición",
     "Delete condition": "Borrar condición",

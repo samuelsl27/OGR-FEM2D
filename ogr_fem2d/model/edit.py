@@ -1202,7 +1202,7 @@ def delete_water_surface(m: md.Model, surface_id: str) -> md.Model:
 #: the water of a material (spec 010, D3) and what a method keeps: a change
 #: of method sets what the new one does not read back to its default
 _WATER_FIELDS = ("pore_pressure", "water_surfaces", "hu", "auto_hu", "ru", "constant_u",
-                 "use_grid", "sat_unit_weight", "use_sat_unit_weight", "k", "kz")
+                 "use_grid", "sat_unit_weight", "use_sat_unit_weight", "k", "kz", "chi", "chi_se")
 
 
 def set_hydraulic(m: md.Model, material_id: str, surface: str | None = None,
@@ -1291,6 +1291,10 @@ def set_material_hydraulic(m: md.Model, material_id: str, clear: bool = False,
                 changes["user_curve"] = ()
             if model == "user" and "ks" not in changes:
                 changes["ks"] = None
+            if model == "van_genuchten":
+                # its alpha and n are the retention's (spec 018, D3)
+                for name in md.RETENTION_OWN:
+                    changes.setdefault(name, None)
         new = replace(mat, hydraulic=replace(h, **changes))
     return md.refuse_new_problems(m, replace(m, materials=tuple(
         new if x.id == material_id else x for x in m.materials)))

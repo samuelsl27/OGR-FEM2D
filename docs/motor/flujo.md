@@ -1,4 +1,4 @@
-# El flujo estacionario y sus presiones en el análisis
+# El flujo estacionario y transitorio y sus presiones en el análisis
 
 Cómo calcula este programa la presión intersticial de un material que la toma del flujo (spec 017,
 D1 y D3 a D9). El código está en `ogr_fem2d/model/flow.py` (el flujo de cada fase),
@@ -108,3 +108,67 @@ cual. Con un núcleo anterior, el flujo en axisimetría se niega con su motivo. 
 - **La axisimetría**, con un núcleo anterior a la 0.2.24 (D2).
 - El campo gravitatorio con la superficie real con un material de flujo que pesa saturado: la columna
   no se parte en la superficie libre del flujo.
+
+## El flujo transitorio (spec 018, D2, D4, D5, D13)
+
+**La ecuación** es la de Richards en forma mixta, la del núcleo (`TransientSeepageSolver`):
+∂W(P)/∂t = div(K kr(ψ) ∇h), h = y + P, con el agua almacenada W = θ(−P) donde P < 0 (la retención,
+abajo) y W = θs + Ss P donde P ≥ 0. Euler implícito, la masa concentrada y el Picard modificado de
+Celia, Bouloutas y Zarba (1990), que lleva la diferencia de θ explícita y conserva la masa; la cara
+de rezume conmuta en cada paso, como en el estacionario.
+
+**El almacenamiento** (D4): Ss = γw mv, con mv (1/kPa) del material y γw del modelo, en un único
+sitio (`model/flow.core_properties`). Por qué: la ec. 11 de T11 escribe el transitorio con
+m2w ρw g ∂h/∂t, y la consolidación de Terzaghi, ∂u/∂t = cv ∂²u/∂z² con cv = k/(mv γw), es la difusión
+de la altura con D = k/Ss en un suelo saturado (a cota fija ∂h/∂t = ∂u/∂t/γw): Ss = γw mv.
+
+**Las fases** (D2): cada fase tiene su tiempo (`Stage.time`, segundos desde el comienzo, el final de
+la fase; las unidades del modelo son fijas y k va en m/s). La fase k evoluciona de t(k−1) a t(k)
+(t(−1) = 0) con sus condiciones, constantes en la fase, y los materiales de la fase, desde la altura
+al final de la anterior: una etapa del núcleo de duración t(k) − t(k−1) con esa altura como campo
+inicial. Los tiempos crecen estrictamente; solo la primera fase puede tener tiempo 0, y entonces es el
+estacionario inicial. Los elementos activos del flujo son los mismos en todas las fases. Pasos: los
+automáticos del núcleo (`time_steps` = 0, de 4 a 200 por fase) o un número fijo; pasadas de Picard por
+paso, `step_iterations` (30, el del núcleo); la tolerancia y la relajación, las del estacionario.
+
+**El campo inicial** (D5): el estacionario de las condiciones de la primera fase (por defecto, el
+del núcleo) o una altura de presión uniforme P0 (h = y + P0 en todos los nudos).
+
+**Lo que se dice de cada fase** (D13): su tiempo, la duración, los pasos y el `dt`, si convergió, el
+agua almacenada al final y su cambio en la fase (`stored_water` del núcleo con la masa concentrada) y
+el caudal de los contornos al final (en un transitorio su suma no se anula: es lo que se almacena en
+ese instante). **Identidades** (en la suite): una fase larga llega al estacionario; mv = 0 da el
+estacionario en cada fase; con un solo paso, el cambio del agua es la duración por el caudal neto del
+final (Euler implícito con la masa concentrada), exacto en un acuífero saturado.
+
+## La retención (spec 018, D3)
+
+Van Genuchten (1980), la del núcleo (`HydraulicProperties.water_content`):
+
+θ(ψ) = θr + (θs − θr) [1 + (αψ)ⁿ]^(−m),   m = 1 − 1/n (Mualem; `vg_m` si se da),
+
+con ψ la altura de succión (m). **Sin valor por defecto**: el usuario da θs, θr, α y n; con la función
+k(ψ) de van Genuchten, α, n y m son los suyos (uno solo); con otra, `wc_alpha` y `wc_n` propios (que el
+núcleo lee como `wc_alpha` y `vg_n`). El α por defecto del núcleo (0.036 1/m) está ajustado a dos
+transitorios publicados y no se usa (reglas 1 y 12). Sr = θ/θs y Se = (θ − θr)/(θs − θr).
+
+## La succión en el análisis (spec 018, D8, D9)
+
+La tensión efectiva única de Bishop (1959), con el aire a presión atmosférica y compresión positiva:
+σ′ = σ − χ u. En el convenio del motor (tracción positiva, σ = σ′ − p m, la 010) **el motor recibe χ p
+donde p < 0 y p donde p ≥ 0** (`model/suction.engine_pressure`, el único sitio de la conversión,
+regla 10). Solo en los materiales del método `fem`: la succión la da el flujo; en los demás métodos
+u ≥ 0 (010, D10). Los χ, en la succión s = −p (kPa):
+
+| Método | χ | Fuente |
+|---|---|---|
+| `none` (por defecto) | 0: la succión se corta, u = máx(p, 0) | spec 017, D6 |
+| `bishop` | Sr | Bishop (1959) |
+| `bolzon` | Se | Bolzon, Schrefler y Zienkiewicz (1996) |
+| `gudehus` | Sr (2 − Sr) | Gudehus (1995) |
+| `khalili` | (s/se)^(−0.55) si s > se; 1 si no | Khalili, Geiser y Blight (2004) |
+
+Todos en [0, 1] y 1 sin succión. La resistencia aumenta por sí sola: las leyes trabajan en tensiones
+efectivas. La φb de Fredlund y la de Vanapalli cambiarían la ley del motor y quedan fuera; Aitchison y
+Kohgo, también (sus expresiones no se pueden leer sin la fuente). **Identidad**: una columna con el
+nivel freático y sin flujo da σ′v = γ(1 − y) − χ p con cada χ.
