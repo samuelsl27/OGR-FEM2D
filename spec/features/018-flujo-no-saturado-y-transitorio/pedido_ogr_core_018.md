@@ -1,0 +1,41 @@
+# Para OGR-Core — un hallazgo del transitorio (spec 018 de OGR FEM2D)
+
+> **Escrito el 2026-12-09**, antes de medir (regla 6: se reporta antes de corregir). No se pide
+> todavía ningún cambio: el caso 044 de OGR FEM2D (GW-18, dos capas) dirá cuánto pesa. Si pesa, se
+> pedirá aquí la corrección, con la medida.
+
+## Lo encontrado
+
+`ogr_core.fem.seepage.TransientSeepageSolver._node_props` (v0.2.24):
+
+```python
+def _node_props(self):
+    """Hydraulic properties per node, averaged over the elements
+    sharing it (properties are defined per material/element)."""
+    out: list = [None] * self.mesh.node_count
+    for e in self.mesh.elements:
+        p = self.props_for(e)
+        for nid in e.nodes:
+            if out[nid] is None:
+                out[nid] = p
+    return out
+```
+
+El docstring dice «averaged»; el código da a cada nudo las propiedades del **primer** elemento que
+lo contiene. `_step` y `stored_water` multiplican la masa concentrada **entera** del nudo
+(`_lumped_mass`, la suma de A/3 de todos sus elementos) por el almacenamiento y la retención de
+ese único material: en un nudo entre dos materiales, el almacenamiento es m·Ss(primero) en lugar de
+Σ (A_e/3)·Ss(e).
+
+## Lo que se espera
+
+Un error de una fila de nudos, que baja con el tamaño del elemento (una capa de espesor ≈ h con el
+almacenamiento cambiado). En GW-18 (k y mv 1 y 10, el mismo cv) el almacenamiento de los nudos de
+la interfaz sale 10 veces el de uno de los lados o el del otro, donde el correcto es su media
+pesada por área. La forma correcta, con la masa concentrada por elemento:
+`m_i C_i = Σ_e (A_e/3) C_e(P_i)` (y lo mismo para W en el agua almacenada).
+
+## Dónde se medirá
+
+`validacion/casos/044-…` y `spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/`
+(T13 de la spec 018).
