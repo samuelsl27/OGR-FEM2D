@@ -1,5 +1,9 @@
 # Spec 018 — No saturado y transitorio
 
+> **Cerrada el 2026-12-09 por la propietaria**, que aprobó D1–D20 (D3, D4, D9 y D17 elegidas por
+> ella), deja la gráfica de RF-1 y el balance integrado (D13) como están, y pide a OGR-Core la
+> corrección del almacenamiento de los nudos entre materiales (`pedido_ogr_core_018.md`).
+>
 > **Hecha el 2026-12-09 (v0.0.69 a v0.0.72)**, pendiente de cerrar por la propietaria. Los casos
 > 042 (GW-14, 0.0009 %), 043 (GW-17, 0.28 %), 044 (GW-18, 0.40 %), 045 (GW-23, 0.30 %) y 046 (CON-09,
 > 0.098 %) en la suite, todos con tolerancia del 1 %; el 047 (SLP-67), una comparación medida fuera
@@ -335,8 +339,8 @@ referencia: serían comparaciones.
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D3, D4, D9 y D17, elegidas por
-      ella; el resto, para su OK)
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria (D3, D4, D9 y D17, elegidas por
+      ella; el resto, aprobadas el 2026-12-09)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva (salvo la gráfica de RF-1;
       «Los RF, uno a uno», abajo)
 - [x] Cada función hidráulica y cada χ, probados en un punto contra su fuente (regla 8)

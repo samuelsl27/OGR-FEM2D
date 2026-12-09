@@ -1,6 +1,6 @@
 # Para OGR-Core — un hallazgo del transitorio (spec 018 de OGR FEM2D)
 
-> **Escrito el 2026-12-09**, antes de medir (regla 6: se reporta antes de corregir). No se pide
+> **Pedido el 2026-12-09** por la propietaria, con la medida de abajo. Escrito antes de medir (regla 6: se reporta antes de corregir). No se pide
 > todavía ningún cambio: el caso 044 de OGR FEM2D (GW-18, dos capas) dirá cuánto pesa. Si pesa, se
 > pedirá aquí la corrección, con la medida.
 

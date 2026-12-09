@@ -87,3 +87,6 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   una malla gruesa; dentro con la del caso); γw del 044; el escalón inicial pone el error del 043 y
   el 045. Pendiente de la propietaria: cerrar la spec, las D no elegidas por ella, la gráfica de RF-1,
   el balance integrado (D13) y el pedido de `_node_props`.
+
+*Cerrada el 2026-12-09 por la propietaria*, que aprobó D1–D20, deja la gráfica de RF-1 y el balance
+integrado (D13) como están y pide a OGR-Core la corrección de `_node_props` (`pedido_ogr_core_018.md`).
