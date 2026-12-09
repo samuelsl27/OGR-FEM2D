@@ -34,4 +34,9 @@ serie de la ficha); en el caso 2, 100 − (1 − y), con los coeficientes de la 
 
 ## Malla, paso y resultado
 
-Por fijar (T12).
+**T3 uniforme, h = 0.025 m, 50 pasos por fase** (1145 nudos), relajación 1 (el problema es
+lineal: todo saturado). El peor error está siempre en 100 s, el escalón inicial que Euler implícito
+suaviza: al doblar los pasos se parte en dos, y la malla pesa menos (`estudios_042_046.txt`).
+
+**Medido** (2026-12-09): **0.28 %** (caso 1) y **0.25 %** (caso 2) de u0, en 100 s; a partir de
+500 s, por debajo del 0.06 %.

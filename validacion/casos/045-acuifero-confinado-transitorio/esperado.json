@@ -41,7 +41,16 @@
       240,
       600
     ],
-    "malla": null,
+    "malla": {
+      "generador": "tests/_cases_018.py (aquifer_045)",
+      "tipo": "graduada",
+      "elemento": "T3",
+      "h_ft": 1.0,
+      "ventana_ft": 10.0,
+      "ventana_h_ft": 0.25,
+      "pasos_por_fase": 40,
+      "estudio": "2026-12-09 (spec 018, T12): uniforme h = 1 y 0.5 ft con 40 pasos: 1.68 y 0.36 %, el peor en 1 h (sqrt(4 D t) = 1.6 ft); h = 1 ft con 0.25 ft en los 10 ft de la izquierda: 0.30 % con 40 pasos y 0.14 % con 80 (3531 nudos). Con 40 pasos: la del caso. Los dos casos dan el mismo error (el segundo es el primero más 5 ft: lineal)"
+    },
     "paso": "por fijar (T12)"
   },
   "comparaciones": [
@@ -51,5 +60,10 @@
       "valor": "erfc"
     }
   ],
-  "notas": "Escrito antes de medir (spec 018, T0b). mv = 0.1 sin unidad en la ficha: en ft2/lb con gamma_w = 62.4 lb/ft3 la altura a 600 h en x = 50 ft es 0.36 ft, la lectura de su figura (~0.4); con gamma_w = 1 serían 4.1 ft. El borde derecho, a la altura inicial: a 600 h erfc(100 ft / sqrt(4 D t)) < 1e-3."
+  "notas": "Escrito antes de medir (spec 018, T0b). mv = 0.1 sin unidad en la ficha: en ft2/lb con gamma_w = 62.4 lb/ft3 la altura a 600 h en x = 50 ft es 0.36 ft, la lectura de su figura (~0.4); con gamma_w = 1 serían 4.1 ft. El borde derecho, a la altura inicial: a 600 h erfc(100 ft / sqrt(4 D t)) < 1e-3.",
+  "medido": {
+    "caso_1": 0.003,
+    "caso_2": 0.003,
+    "como": "el error mayor de h sobre dH en 51 puntos de y = -2.5 ft, x <= 50 ft, en los ocho tiempos (comprobaciones/medidas_042_046.txt)"
+  }
 }

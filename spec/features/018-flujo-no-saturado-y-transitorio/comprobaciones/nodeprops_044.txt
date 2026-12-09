@@ -1,0 +1,13 @@
+El hallazgo de _node_props (pedido_ogr_core_018.md) medido en el caso 044, 2026-12-09, OGR FEM2D
+v0.0.71 (nodeprops_044.py: el núcleo tal cual, y con _node_props sustituido en este proceso por el
+almacenamiento medio por área de los elementos del nudo; todo saturado, solo se lee Ss).
+Error de ue/u0 (%), 50 pasos por fase, malla uniforme T3:
+
+core     case 2 h=0.05: 0.025:0.09 0.05:0.13 0.1:0.08 0.25:0.11 0.5:0.16 1:0.21
+core     case 2 h=0.025: 0.025:0.19 0.05:0.14 0.1:0.08 0.25:0.02 0.5:0.03 1:0.06
+core     case 3 h=0.05: 0.025:0.16 0.05:0.70 0.1:0.96 0.25:0.79 0.5:0.62 1:0.09
+core     case 3 h=0.025: 0.025:0.18 0.05:0.10 0.1:0.14 0.25:0.21 0.5:0.31 1:0.06
+averaged case 2 h=0.05: 0.025:0.09 0.05:0.15 0.1:0.08 0.25:0.00 0.5:0.01 1:0.03
+averaged case 2 h=0.025: 0.025:0.19 0.05:0.14 0.1:0.07 0.25:0.00 0.5:0.01 1:0.03
+averaged case 3 h=0.05: 0.025:0.24 0.05:0.16 0.1:0.15 0.25:0.28 0.5:0.35 1:0.06
+averaged case 3 h=0.025: 0.025:0.18 0.05:0.09 0.1:0.14 0.25:0.28 0.5:0.34 1:0.06

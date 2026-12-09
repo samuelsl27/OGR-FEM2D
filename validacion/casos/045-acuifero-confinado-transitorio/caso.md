@@ -33,4 +33,9 @@ lecturas de la ficha, 0.4 y 5.4. El borde derecho no se nota (erfc < 1e-3 en 100
 
 ## Malla, paso y resultado
 
-Por fijar (T12).
+**T3 graduada: h = 1 ft, y 0.25 ft en los 10 ft de la izquierda; 40 pasos por fase** (3531 nudos).
+La uniforme de 1 ft quedaba en 1.7 % a la hora (√(4Dt) = 1.6 ft); con 80 pasos, 0.14 %
+(`estudios_042_046.txt`).
+
+**Medido** (2026-12-09): **0.30 %** de ΔH en los dos casos (el segundo es el primero más 5 ft),
+en 1 h; a 600 h, 0.14 %.

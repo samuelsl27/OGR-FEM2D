@@ -51,7 +51,14 @@
       1750,
       2000
     ],
-    "malla": null,
+    "malla": {
+      "generador": "tests/_cases_018.py (column_043)",
+      "tipo": "uniforme",
+      "elemento": "T3",
+      "h": 0.025,
+      "pasos_por_fase": 50,
+      "estudio": "2026-12-09 (spec 018, T12): h = 0.05, 0.025 y 0.0125 m con 20, 50 y 100 pasos por fase; el peor está siempre en 100 s (el escalón inicial): 0.43, 0.69, 0.28, 0.27 y 0.13 % (caso 1); al doblar los pasos se parte en dos (Euler implícito, primer orden) y la malla pesa menos. h = 0.025 con 50 pasos (1145 nudos): la del caso; la relajación 1 (el problema es lineal: todo saturado)"
+    },
     "paso": "por fijar (T12)"
   },
   "comparaciones": [
@@ -61,5 +68,10 @@
       "valor": "la serie"
     }
   ],
-  "notas": "Escrito antes de medir (spec 018, T0b). Los casos 1 y 2 de la ficha usan los tiempos 100-2000 s (caso 2: 100, 300, 500, 700, 1000, 1500, 2000); aquí, los catorce en los dos."
+  "notas": "Escrito antes de medir (spec 018, T0b). Los casos 1 y 2 de la ficha usan los tiempos 100-2000 s (caso 2: 100, 300, 500, 700, 1000, 1500, 2000); aquí, los catorce en los dos.",
+  "medido": {
+    "caso_1": 0.00276,
+    "caso_2": 0.00251,
+    "como": "el error mayor de ue/u0 en 21 puntos del eje y en los catorce tiempos, en 100 s (comprobaciones/medidas_042_046.txt)"
+  }
 }

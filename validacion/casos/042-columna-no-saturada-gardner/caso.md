@@ -34,4 +34,10 @@ Gardner como **la tabla del usuario de dos puntos** (log-lineal entre ellos: la 
 
 ## Malla y resultado
 
-Por fijar (T12).
+**T3 uniforme, h = 0.025 m** (321 nudos): con 0.05 m ya queda en 0.003-0.004 %, y por debajo del
+0.001 % con las demás (`comprobaciones/estudios_042_046.txt`).
+
+**Medido** (2026-12-09): el error mayor de la altura de presión del eje, **0.0005 %**
+(infiltración) y **0.0009 %** (exfiltración) del valor de arriba; arriba, −0.84144 y −1.18853 m. La
+tabla de dos puntos es la exponencial exacta; lo que queda es el de la conductividad constante por
+triángulo en la presión de su centro.

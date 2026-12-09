@@ -34,4 +34,9 @@ coinciden.
 
 ## Malla y resultado
 
-Por fijar (T13).
+**T6 uniforme, h = 0.1 m** (2190 nudos), con una línea de la malla en el nivel freático. Con T3, de
+0.4 a 2.1 % (`estudios_042_046.txt`).
+
+**Medido** (2026-12-09): sin χ, exacto (8e-14: lineal a cada lado de la línea); Bishop y Bolzon
+0.039 %, Gudehus 0.029 %, Khalili 0.098 % (su esquina en s = se, que un T6 que la cruza no sigue) del
+mayor σ′v.

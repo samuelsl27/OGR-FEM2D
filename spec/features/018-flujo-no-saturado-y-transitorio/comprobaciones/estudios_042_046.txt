@@ -1,0 +1,29 @@
+Estudios de malla y de paso de los casos 042 a 046, 2026-12-09, OGR FEM2D v0.0.69-v0.0.71
+(tests/_cases_018.py). Errores en % (042: de la altura de presión del eje sobre su valor arriba; 043
+y 044: de ue/u0; 045: de h sobre dH; 046: de sigma'_v sobre 30.19 kPa).
+
+042 (GW-14), T3 y T6, h = 0.05, 0.025, 0.0125 m:
+T3 h=0.05: inf 0.003 exf 0.004 | T3 h=0.025: 0.001 0.001 | T3 h=0.0125: 0.000 0.000
+T6 h=0.05: 0.001 0.001 | T6 h=0.025: 0.000 0.000 | T6 h=0.0125: 0.000 0.000
+
+043 (GW-17), T3 uniforme, h y pasos por fase; el peor (siempre en 100 s), 1000 s, 2000 s:
+case 1 h=0.05 steps=20: 0.429 0.112 0.163 | h=0.025 steps=20: 0.689 0.110 0.148
+case 1 h=0.025 steps=50: 0.276 0.043 0.060 | h=0.0125 steps=50: 0.267 0.045 0.060
+case 1 h=0.0125 steps=100: 0.129 0.022 0.030
+case 2 h=0.05 steps=20: 0.365 0.077 0.044 | h=0.025 steps=20: 0.662 0.066 0.042
+case 2 h=0.025 steps=50: 0.251 0.026 0.016 | h=0.0125 steps=50: 0.267 0.025 0.017
+case 2 h=0.0125 steps=100: 0.129 0.012 0.008
+
+044 (GW-18), 50 pasos; uniforme h = 0.05, 0.025, 0.0125 (el peor, en 0.0005 salvo con 0.0125):
+case 1: 4.255 1.121 0.222 | case 2: 4.255 1.121 0.202 | case 3: 4.255 1.121 0.281
+graduada h = 0.025, 0.0125 en los 0.15 m de arriba (1638 nudos): 0.222 0.203 0.400
+graduada h = 0.025, 0.00625 en los 0.1 m de arriba (2775 nudos): 0.247 0.247 0.400
+
+045 (GW-23), T3; el peor (en 1 h):
+h=1 ft 40 pasos: 1.676 | h=0.5 ft 40: 0.360 | h=1 ft, 0.25 ft en 10 ft, 40: 0.300 | id. 80: 0.140
+
+046 (CON-09), none bishop bolzon gudehus khalili:
+T6 h=0.2: 0.000 0.119 0.119 0.103 0.331 | T6 h=0.1: 0.000 0.039 0.039 0.029 0.098
+T6 h=0.05: 0.000 0.011 0.011 0.007 0.075
+T3 h=0.2: 2.098 2.102 2.102 1.982 1.744 | T3 h=0.1: 0.946 0.934 0.934 0.886 0.776
+T3 h=0.05: 0.534 0.479 0.479 0.453 0.398

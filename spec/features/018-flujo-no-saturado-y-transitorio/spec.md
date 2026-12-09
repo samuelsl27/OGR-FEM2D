@@ -1,5 +1,17 @@
 # Spec 018 — No saturado y transitorio
 
+> **Hecha el 2026-12-09 (v0.0.69 a v0.0.72)**, pendiente de cerrar por la propietaria. Los casos
+> 042 (GW-14, 0.0009 %), 043 (GW-17, 0.28 %), 044 (GW-18, 0.40 %), 045 (GW-23, 0.30 %) y 046 (CON-09,
+> 0.098 %) en la suite, todos con tolerancia del 1 %; el 047 (SLP-67), una comparación medida fuera
+> de la suite (`comprobaciones/ssr_047.txt`). Lo encontrado (CHANGELOG_v0.0.69 a v0.0.72): el
+> almacenamiento de un nudo entre dos materiales en el núcleo (`_node_props`, el primer elemento; hasta
+> 0.96 % en el 044 con una malla gruesa, dentro con la del caso; `pedido_ogr_core_018.md`); los tiempos
+> de un transitorio se comprueban al calcular (como regla del modelo bloqueaban añadir una fase); la
+> identidad sin χ, exacta solo con una línea de la malla en el nivel freático. **Lo que queda para su
+> OK**: D1, D2, D5–D8, D10–D16, D18–D20; la gráfica de k(ψ) y θ(ψ) en el diálogo (RF-1, abajo), que
+> no se hizo; el balance integrado en el tiempo (D13), que el núcleo no da; y si se pide a OGR-Core la
+> corrección de `_node_props`.
+>
 > **Revisada el 2026-12-09.** Cuatro decisiones de fondo las eligió la propietaria ese mismo día
 > entre las opciones propuestas: **los casos que la cierran** son GW-14, GW-17, GW-18, GW-23 y
 > CON-09 (validaciones) y SLP-67 (comparación) (D17); **la curva de retención es la de van
@@ -321,13 +333,32 @@ referencia: serían comparaciones.
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
-- [ ] Cada función hidráulica y cada χ, probados en un punto contra su fuente (regla 8)
-- [ ] Los casos que la cierran dentro de tolerancia, con su malla y su paso de tiempo fijados
-- [ ] Lo pedido a OGR-Core, en una versión etiquetada y fijada aquí
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
+- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D3, D4, D9 y D17, elegidas por
+      ella; el resto, para su OK)
+- [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva (salvo la gráfica de RF-1;
+      «Los RF, uno a uno», abajo)
+- [x] Cada función hidráulica y cada χ, probados en un punto contra su fuente (regla 8)
+- [x] Los casos que la cierran dentro de tolerancia, con su malla y su paso de tiempo fijados
+- [x] Lo pedido a OGR-Core, en una versión etiquetada y fijada aquí: nada pedido (el hallazgo de
+      `_node_props`, reportado y medido, no bloquea)
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog con lo encontrado; fichas con su «Seguimiento»
+
+## Los RF, uno a uno (2026-12-09)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho, **sin la gráfica**: las funciones del núcleo y la retención de van Genuchten con sus parámetros y unidades en el diálogo de la propiedad hidráulica; la gráfica de k(ψ) y θ(ψ) no se hizo (para el OK de la propietaria: la 017 tampoco la tiene) | `gui/dialogs/flow.py`; `test_gui_transient_v0071` |
+| RF-2 | Hecho: el modelo, la retención, mv, χ y los ajustes del transitorio con el resultado (regla 12); sin defectos ajustados (D3) | `translate.flow_values`; `test_transient_results_v0070` |
+| RF-3 | Hecho: un paso que no converge lo dice el núcleo en las notas de la fase (su aviso, en el informe), como el estacionario | `report/info.py` |
+| RF-4 | Hecho: el transitorio por fases con su tiempo, desde el estacionario o una altura de presión | `model/flow.py`; `test_transient_flow_v0069`; casos 043 a 045 |
+| RF-5 | Hecho como D13: los pasos y el `dt`, el agua almacenada y su cambio; el balance integrado, no (el núcleo da el último paso; la identidad de un paso, en los tests) | `test_transient_flow_v0069` |
+| RF-6 | Hecho: caudal e infiltración por fase (las condiciones de la 017); dentro de una fase, constantes (D2) | `model/flow.py` |
+| RF-7 | Hecho: el SSR en la fase de sus ajustes, con las presiones del final de esa fase (D11) | caso 047 |
+| RF-8 | Hecho: Bishop con cuatro χ; la φb y Vanapalli, fuera (D8) | `model/suction.py`; caso 046 |
+| RF-9 | Hecho: χ p en un único sitio, en el convenio de la 010 | `suction.engine_pressure` |
+| RF-10 | Hecho: la regla 7 de cada opción (tiempo, transitorio, campo inicial, P0, pasos, pasadas, θs, θr, α, n, mv, χ, se); textos traducidos; acciones en el menú *Agua* | `test_transient_flow_v0069`, `test_suction_v0069`, `test_gui_transient_v0071` |
+| RF-11 | Hecho: cada χ en un punto contra su fórmula; la retención (la del núcleo) en un punto contra van Genuchten escrita en el test | `test_suction_v0069`, `test_transient_results_v0070` |
 
 ## Dudas abiertas
 

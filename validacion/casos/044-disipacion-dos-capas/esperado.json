@@ -52,7 +52,16 @@
       0.5,
       1.0
     ],
-    "malla": null,
+    "malla": {
+      "generador": "tests/_cases_018.py (column_044)",
+      "tipo": "graduada",
+      "elemento": "T3",
+      "h": 0.025,
+      "ventana_profundidad": 0.15,
+      "ventana_h": 0.0125,
+      "pasos_por_fase": 50,
+      "estudio": "2026-12-09 (spec 018, T13): uniforme h = 0.05, 0.025 y 0.0125 m (50 pasos): 4.3, 1.1 y 0.22-0.28 %, el peor en t = 0.0005 (la capa límite bajo la cara drenada, sqrt(cv t) = 0.022 m); graduada, h = 0.025 con 0.0125 en los 0.15 m de arriba: 0.22, 0.20 y 0.40 % en los tres casos (1638 nudos): la del caso"
+    },
     "paso": "por fijar (T13)"
   },
   "comparaciones": [
@@ -62,5 +71,12 @@
       "valor": "las autofunciones"
     }
   ],
-  "notas": "Escrito antes de medir (spec 018, T0b). Adimensional en la ficha (gamma_w = 1); aquí con las unidades del modelo y gamma_w = 1. El exceso, sobre el estado final hidrostático, como en el 043."
+  "notas": "Escrito antes de medir (spec 018, T0b). Adimensional en la ficha (gamma_w = 1); aquí con las unidades del modelo y gamma_w = 1. El exceso, sobre el estado final hidrostático, como en el 043.",
+  "medido": {
+    "caso_1": 0.00222,
+    "caso_2": 0.00203,
+    "caso_3": 0.004,
+    "como": "el error mayor de ue/u0 en 21 puntos del eje y en los ocho tiempos (comprobaciones/medidas_042_046.txt)"
+  },
+  "hallazgo": "El del núcleo (pedido_ogr_core_018.md): TransientSeepageSolver._node_props da a un nudo de la interfaz el almacenamiento de un solo material. Medido sustituyendo solo esa función por la media por área en este proceso (comprobaciones/nodeprops_044.txt): con h = 0.05 uniforme, el caso 3 pasa de 0.96 % a 0.35 % y el caso 2 al final de 0.21 % a 0.03 %; con h = 0.025, del 0.31 al 0.34 % y del 0.06 al 0.03 %. Baja con la malla (una fila de nudos); con la del caso el 044 cumple."
 }

@@ -33,7 +33,13 @@
       "gudehus",
       "khalili"
     ],
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_018.py (column_046)",
+      "tipo": "uniforme",
+      "elemento": "T6",
+      "h": 0.1,
+      "estudio": "2026-12-09 (spec 018, T13): T6 con h = 0.2, 0.1 y 0.05 m: el peor (Khalili, con su esquina en s = se) 0.33, 0.098 y 0.075 %; T3, de 0.4 a 2.1 %. Sin chi, exacto (1e-13: lineal a cada lado de la línea del nivel freático). T6 h = 0.1 (2190 nudos): la del caso"
+    }
   },
   "comparaciones": [
     {
@@ -53,5 +59,13 @@
       "valor": 30.19
     }
   ],
-  "notas": "Escrito antes de medir (spec 018, T0b). El peso no se da en la ficha (su figura sugiere ~20 kN/m3). Aitchison y Kohgo, fuera (spec 018, D9). 'none' es el de este programa (la succión se corta, spec 017, D6), no el 'None' de la referencia, que cuenta la succión entera (~10 kPa arriba en su figura 9.15)."
+  "notas": "Escrito antes de medir (spec 018, T0b). El peso no se da en la ficha (su figura sugiere ~20 kN/m3). Aitchison y Kohgo, fuera (spec 018, D9). 'none' es el de este programa (la succión se corta, spec 017, D6), no el 'None' de la referencia, que cuenta la succión entera (~10 kPa arriba en su figura 9.15).",
+  "medido": {
+    "none": 7.9e-14,
+    "bishop": 0.00039,
+    "bolzon": 0.00039,
+    "gudehus": 0.00029,
+    "khalili": 0.00098,
+    "como": "el error mayor de sigma'_v en los puntos de integración sobre 30.19 kPa (comprobaciones/medidas_042_046.txt)"
+  }
 }

@@ -37,7 +37,13 @@
       },
       "gamma_w": 9.81
     },
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_018.py (column_042)",
+      "tipo": "uniforme",
+      "elemento": "T3",
+      "h": 0.025,
+      "estudio": "2026-12-09 (spec 018, T12): T3 con h = 0.05, 0.025 y 0.0125 m y T6 con las mismas: el error de la altura de presión del eje sobre su valor en la cara superior, 0.003-0.004 % con T3 h = 0.05 y por debajo del 0.001 % con las demás. T3 h = 0.025 (321 nudos): la del caso"
+    }
   },
   "comparaciones": [
     {
@@ -51,5 +57,14 @@
       "valor": -1.188535
     }
   ],
-  "notas": "Escrito antes de medir (spec 018, T0b). La función de la referencia no está documentada; la de Gardner exponencial es la de la solución, y la tabla log-lineal del núcleo la da exacta (spec 018, D7)."
+  "notas": "Escrito antes de medir (spec 018, T0b). La función de la referencia no está documentada; la de Gardner exponencial es la de la solución, y la tabla log-lineal del núcleo la da exacta (spec 018, D7).",
+  "medido": {
+    "infiltracion": 5.1e-06,
+    "exfiltracion": 9.5e-06,
+    "arriba": {
+      "infiltracion": -0.84144,
+      "exfiltracion": -1.18853
+    },
+    "como": "T3 h = 0.025 m; el error mayor de la altura de presión en 41 puntos del eje, sobre el valor de arriba (comprobaciones/medidas_042_046.txt)"
+  }
 }

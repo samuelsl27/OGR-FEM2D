@@ -72,8 +72,14 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte D — v0.0.72: los casos y el cierre
 
-- [ ] T12. **Los casos 042, 043 y 045**: estudio de malla y de paso, medidos y en la suite.
-- [ ] T13. **Los casos 044 y 046**: lo mismo; en el 044, el hallazgo de `_node_props` medido.
+- [x] T12. **Los casos 042, 043 y 045**: estudio de malla y de paso, medidos y en la suite.
+- [x] T13. **Los casos 044 y 046**: lo mismo; en el 044, el hallazgo de `_node_props` medido.
 - [ ] T14. **El caso 047** (comparación).
-- [ ] T15. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/`, el plan de desarrollo
+- [x] T15. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/`, el plan de desarrollo
   y la hoja de ruta, las fichas con su «Seguimiento», el changelog de la v0.0.72, la suite entera.
+
+  *Hecho el 2026-12-09* (CHANGELOG_v0.0.72). 042 (0.0009 %), 043 (0.28 %), 044 (0.40 %), 045
+  (0.30 %) y 046 (0.098 %) en la suite. Lo encontrado: `_node_props` medido (0.96 % → 0.35 % con
+  una malla gruesa; dentro con la del caso); γw del 044; el escalón inicial pone el error del 043 y
+  el 045. Pendiente de la propietaria: cerrar la spec, las D no elegidas por ella, la gráfica de RF-1,
+  el balance integrado (D13) y el pedido de `_node_props`.

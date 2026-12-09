@@ -35,4 +35,13 @@ En la base a t = 1: 0.108, 0.710 y 0.004 (la ficha lee 0.1, 0.7 y ~0 en sus figu
 
 ## Malla, paso y resultado
 
-Por fijar (T13).
+**T3 graduada: h = 0.025 m, y 0.0125 m en los 0.15 m de arriba; 50 pasos por fase** (1638 nudos).
+La malla uniforme de 0.025 m quedaba en 1.1 % en t = 0.0005 (la capa límite bajo la cara drenada,
+√(cv t) = 0.022 m); la graduada la resuelve (`estudios_042_046.txt`).
+
+**Medido** (2026-12-09): **0.22 %** (A), **0.20 %** (A sobre B) y **0.40 %** (B sobre A) de u0.
+
+**El hallazgo del núcleo, medido** (`comprobaciones/nodeprops_044.txt`): con `_node_props`
+sustituido en un solo proceso por el almacenamiento medio por área del nudo, el caso 3 con h = 0.05
+uniforme pasa de 0.96 % a 0.35 %, y el caso 2 al final de 0.21 % a 0.03 %. Baja con la malla (es una
+fila de nudos): con la del caso cumple. Queda para OGR-Core (`pedido_ogr_core_018.md`).
