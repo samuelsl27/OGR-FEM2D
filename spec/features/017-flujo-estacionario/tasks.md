@@ -108,3 +108,8 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   acepta un 0.2.24 sin `.devN` con `--dev-core`). Mutaciones, 4 de 4: el caudal del vértice sin /2π;
   los aplicados sin ×2π; la sección sin r; la infiltración aplicada sin r. Falta: subir la fijación a
   la etiqueta v0.2.24 (commit propio, con el OK de la propietaria) y correr la suite entera con ella.
+  *Hecho el 2026-12-09* (v0.0.68, `077048b`): 1855 de 1855 con 0.2.24; subido, CI en verde.
+
+*Cerrada el 2026-12-09 por la propietaria*, que aprobó D1–D19, D13 precisada y la medida del 040
+por las reacciones. Pendiente en OGR-Core (no bloquea): la fila de FEM2D en `docs/consumidores.md` y
+el hallazgo de las líneas de corriente (`pedido_ogr_core_flujo.md`).

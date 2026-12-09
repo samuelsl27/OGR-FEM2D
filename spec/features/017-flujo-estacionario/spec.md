@@ -1,6 +1,11 @@
 # Spec 017 — Flujo FEM estacionario
 
-> **Hecha el 2026-12-08 (v0.0.63 a v0.0.67), pendiente del cierre de la propietaria.** El 039 (GW-15),
+> **Cerrada el 2026-12-09 por la propietaria**, que aprobó D1–D19 con D13 precisada (`flow_run` da el
+> resumen sin escribir el `.h5`) y la medida del caso 040 por las reacciones de la cara de aguas
+> arriba. La fijación del núcleo, en `ogr-core` v0.2.24 desde la v0.0.68 (la filtración
+> axisimétrica), con el 039 medido en la suite; subida y con la CI en verde (`077048b`).
+>
+> **Hecha el 2026-12-08 (v0.0.63 a v0.0.67).** El 039 (GW-15),
 > medido con la axisimetría de OGR Core 0.2.24 (su árbol): pared +0.15 %, caudal +0.64 %; falta fijar
 > la etiqueta v0.2.24 (v0.0.67, T16). Los casos 038
 > (GW-03: la altura al 0.13 % y 0.25 % de H, el caudal a +0.56 %) y 040 (Charnyi: +2.66 %) en la
