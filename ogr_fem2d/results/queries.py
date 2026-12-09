@@ -523,6 +523,8 @@ class StageValue:
     name: str
     solved: bool
     rows: tuple[Row, ...]            # one per material on a contact; one without value otherwise
+    #: the time of the stage in a transient flow (s; spec 018, D14), or None
+    time: float | None = None
 
 
 @dataclass(frozen=True)
@@ -546,7 +548,10 @@ def history(results: store.Results, quantity: str, x: float, y: float,
             views[k] = View(results, k)
         view = views[k]
         rows = tuple(_rows_at(view, quantity, [(x, y)], [None]))
-        out.append(StageValue(k, view.info["id"], view.info["name"], view.info["solved"], rows))
+        notes = results.flow_notes(k) if hasattr(results, "flow_notes") else None
+        time = notes.get("time") if notes else None
+        out.append(StageValue(k, view.info["id"], view.info["name"], view.info["solved"], rows,
+                              None if time is None else float(time)))
     return History(quantity, float(x), float(y), tuple(out))
 
 

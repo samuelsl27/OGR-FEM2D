@@ -279,9 +279,13 @@ _K_PSI = {"constant": "constant", "brooks_corey": "brooks_corey",
           "van_genuchten": "van_genuchten", "user_defined": "user", "simple": "constant"}
 
 
-def hydraulic_of(h, name: str, report) -> md.Hydraulic:
+def hydraulic_of(h, name: str, report, gamma_w: float | None = None) -> md.Hydraulic:
     """The hydraulic property of a material of OGR Slip2D (the core's
-    ``HydraulicProperties``) as this program's (spec 017, D14)."""
+    ``HydraulicProperties``) as this program's (spec 017, D14), with its
+    retention and, with ``gamma_w``, mv = Ss / gamma_w (spec 018, D16): the
+    values of its file, theta_s, theta_r, and the alpha and n of the
+    retention (``retention_alpha`` and ``vg_n``, the van Genuchten
+    function's when it is that one)."""
     model = _K_PSI.get(h.model.value, "constant")
     if h.model.value == "simple":
         report.changed.append(say("fem.import.k_psi_simple", material=name))
@@ -296,6 +300,11 @@ def hydraulic_of(h, name: str, report) -> md.Hydraulic:
         values["user_curve"] = tuple((float(a), float(b)) for a, b in h.user_curve)
     else:
         values["ks"] = float(h.ks)
+    values.update(wc_sat=float(h.wc_sat), wc_res=float(h.wc_res))
+    if model != "van_genuchten":
+        values.update(wc_alpha=float(h.retention_alpha()), wc_n=float(h.vg_n))
+    if gamma_w:
+        values["mv"] = float(h.specific_storage) / float(gamma_w)
     return md.Hydraulic(**values)
 _GRID_METHODS = {"grid_total_head": "total_head", "grid_pressure_head": "pressure_head",
                  "grid_pore_pressure": "pore_pressure"}
@@ -356,7 +365,8 @@ def _water(project, materials, report):
         name = repr(x.id)
         method = _METHODS.get(mat.pore_pressure.value)
         if flow and getattr(mat, "hydraulic", None) is not None:
-            x = replace(x, hydraulic=hydraulic_of(mat.hydraulic, name, report))
+            x = replace(x, hydraulic=hydraulic_of(mat.hydraulic, name, report,
+                                                  float(gw.pore_fluid_unit_weight)))
         if method == md.PORE_FEM and x.hydraulic is None:
             report.not_brought.append(say("fem.import.fem_no_hydraulic", material=name))
             method = md.PORE_NONE

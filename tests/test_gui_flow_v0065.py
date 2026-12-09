@@ -56,7 +56,7 @@ from ogr_fem2d.results import calculate as calc  # noqa: E402
 
 APP = QApplication.instance() or QApplication([])
 KEYS = ("hydraulic_property", "flow_condition", "flow_conditions", "delete_flow_condition",
-        "flow_settings", "discharge_add", "discharge_sections", "flow_run")
+        "flow_settings", "stage_times", "discharge_add", "discharge_sections", "flow_run")
 
 
 class _Open:
@@ -98,8 +98,8 @@ class TestTheMenu:
         assert got[-len(KEYS):] == list(KEYS)
         assert {inventory.MAPPED[k] for k in KEYS} == {
             "hydraulic_property_set", "flow_condition_set", "flow_condition_stage",
-            "flow_condition_delete", "flow_settings", "discharge_section_set",
-            "discharge_section_delete", "flow_run"}
+            "flow_condition_delete", "flow_settings", "stage_time", "discharge_section_set",
+            "discharge_section_delete", "flow_run"}                    # stage_time: spec 018
         bare = replace(_flow.rectangle(npe=6), flow_conditions=())
         with _Open(bare) as o:
             acts = o.w.actions_by_key

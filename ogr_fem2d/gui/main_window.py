@@ -191,6 +191,7 @@ class MainWindow(QMainWindow):
         self._mk("delete_flow_condition", "Delete Flow Condition", lambda: self.tools.start_place(
             {"op": "flow_condition_delete"}), None)
         self._mk("flow_settings", "Flow Settings...", self.act_flow_settings, None)
+        self._mk("stage_times", "Stage Times...", self.act_stage_times, None)
         self._mk("discharge_add", "Add Discharge Section",
                  lambda: self.tools.start(tc.DRAW, "discharge_section"), None)
         self._mk("discharge_sections", "Discharge Sections...", self.act_discharge_sections,
@@ -356,7 +357,7 @@ class MainWindow(QMainWindow):
                                      "first (Analysis > Delete Area)."))
         for key in ("water_table_add", "piezo_add", "water_settings", "water_grid",
                     "hydraulic", "hydraulic_property", "flow_condition", "flow_settings",
-                    "discharge_add", "discharge_sections"):
+                    "stage_times", "discharge_add", "discharge_sections"):
             disabled_reasons.gate(self._actions[key], has, no_model)
         flows = () if m is None else m.flow_conditions
         for key in ("flow_conditions", "delete_flow_condition"):
@@ -747,6 +748,14 @@ class MainWindow(QMainWindow):
     def act_flow_settings(self) -> None:
         if self.session.model is not None:
             self.flow_settings_dialog().exec()
+
+    def stage_times_dialog(self):
+        from .dialogs.flow import StageTimesDialog
+        return StageTimesDialog(self.session.model, self._applying("stage_time"), self)
+
+    def act_stage_times(self) -> None:
+        if self.session.model is not None:
+            self.stage_times_dialog().exec()
 
     def discharge_sections_dialog(self):
         from .dialogs.flow import DischargeSectionsDialog

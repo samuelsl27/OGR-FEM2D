@@ -289,6 +289,7 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
         return {"state": opened.status, "quantity": quantity, "what": "history", "unit": q.unit,
                 "convention": q.convention, "x": h.x, "y": h.y,
                 "stages": [{"stage": s.stage_id, "name": s.name, "solved": s.solved,
+                            "time": s.time,
                             "rows": [_row(row) for row in s.rows]} for s in h.stages]}
     view = _view(r, views, stage, trial)
     q = _query(handle, view, r, quantity, kind, points_xy, n, boundary, distance, side, x, y)

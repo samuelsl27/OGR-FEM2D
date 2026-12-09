@@ -71,6 +71,7 @@ MAPPED = {
     "flow_conditions": "flow_condition_stage",
     "delete_flow_condition": "flow_condition_delete",
     "flow_settings": "flow_settings",
+    "stage_times": "stage_time",
     "discharge_add": "discharge_section_set",
     "discharge_sections": "discharge_section_delete",
     "flow_run": "flow_run",

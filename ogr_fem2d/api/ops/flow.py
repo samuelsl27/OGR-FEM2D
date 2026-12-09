@@ -44,7 +44,9 @@ def hydraulic_property_set(ws, material: str, project_id: Optional[str] = None,
                            gardner_a: Optional[float] = None, gardner_n: Optional[float] = None,
                            vg_alpha: Optional[float] = None, vg_n: Optional[float] = None,
                            vg_m: Optional[float] = None, user_curve: Optional[list] = None,
-                           clear: bool = False) -> dict:
+                           wc_sat: Optional[float] = None, wc_res: Optional[float] = None,
+                           wc_alpha: Optional[float] = None, wc_n: Optional[float] = None,
+                           mv: Optional[float] = None, clear: bool = False) -> dict:
     """The hydraulic property of a material for the flow: Ks (m/s, no
     default), K2/K1 (1) and the angle of K1 from x (degrees, anticlockwise,
     0), the permeability function k(psi) ``model`` ("constant", the default:
@@ -54,11 +56,18 @@ def hydraulic_property_set(ws, material: str, project_id: Optional[str] = None,
     with vg_alpha in 1/m, vg_n and vg_m, none for 1 - 1/n; "user" with
     user_curve [[suction kPa, k m/s], ...], its first point is Ks) and its
     floor kr_min (1e-6). Another function clears the parameters it does not
-    read. ``clear``: the material has no hydraulic property any more."""
+    read. The retention of van Genuchten (1980; spec 018), for a transient
+    flow or a chi: wc_sat (theta_s), wc_res (theta_r), and wc_alpha (1/m)
+    and wc_n of its own when the function is not "van_genuchten" (with it,
+    vg_alpha, vg_n and vg_m are the retention's); mv (1/kPa), the
+    coefficient of volume compressibility of a transient (Ss = gamma_w mv).
+    None of them has a default. ``clear``: the material has no hydraulic
+    property any more."""
     mat = coerce_value(material, str, "material")
     args = dict(ks=ks, k2_k1=k2_k1, angle=angle, kr_min=kr_min, bc_lambda=bc_lambda,
                 bc_psi_b=bc_psi_b, fx_a=fx_a, fx_b=fx_b, fx_c=fx_c, gardner_a=gardner_a,
-                gardner_n=gardner_n, vg_alpha=vg_alpha, vg_n=vg_n, vg_m=vg_m)
+                gardner_n=gardner_n, vg_alpha=vg_alpha, vg_n=vg_n, vg_m=vg_m, wc_sat=wc_sat,
+                wc_res=wc_res, wc_alpha=wc_alpha, wc_n=wc_n, mv=mv)
     changes = {k: coerce_value(v, float, k) for k, v in args.items() if v is not None}
     if model is not None:
         name = coerce_value(model, str, "model")
@@ -150,16 +159,41 @@ def flow_condition_stage(ws, condition: int, stage: str, project_id: Optional[st
 @OPERATIONS.operation("flow_settings", toolset="water", mutates=True)
 def flow_settings(ws, project_id: Optional[str] = None, tolerance: Optional[float] = None,
                   max_iterations: Optional[int] = None, relaxation: Optional[float] = None,
-                  max_switches: Optional[int] = None, core_switches: bool = False) -> dict:
+                  max_switches: Optional[int] = None, core_switches: bool = False,
+                  transient: Optional[bool] = None, initial: Optional[str] = None,
+                  initial_pressure_head: Optional[float] = None,
+                  time_steps: Optional[int] = None,
+                  step_iterations: Optional[int] = None) -> dict:
     """The settings of the flow: the tolerance on the change of the heads
     (m, 1e-4), the passes of the Picard loop (200), its relaxation (0.05 to
     1, 0.5) and how many times a node of a seepage face may switch
-    (``core_switches``: the core's, max(25, ceil(10/w)), the default).
-    Without arguments it changes nothing and returns them."""
-    given = {k: coerce_value(v, int if k in ("max_iterations", "max_switches") else float, k)
+    (``core_switches``: the core's, max(25, ceil(10/w)), the default). The
+    transient flow (spec 018): ``transient`` (false: each stage is a
+    steady flow; true: each stage evolves over its time, stage_time's, from
+    the head at the end of the stage before), ``initial``, the field it
+    starts from ("steady", the steady flow of the conditions of the first
+    stage, the default; or "pressure_head", a uniform
+    ``initial_pressure_head`` in m), ``time_steps`` of a stage (0: the
+    core's automatic number) and ``step_iterations``, the Picard passes of
+    a time step (30). Every material of a transient needs its retention and
+    its mv (hydraulic_property_set). Without arguments it changes nothing
+    and returns them."""
+    ints = ("max_iterations", "max_switches", "time_steps", "step_iterations")
+    given = {k: coerce_value(v, int if k in ints else float, k)
              for k, v in (("tolerance", tolerance), ("max_iterations", max_iterations),
-                          ("relaxation", relaxation), ("max_switches", max_switches))
+                          ("relaxation", relaxation), ("max_switches", max_switches),
+                          ("initial_pressure_head", initial_pressure_head),
+                          ("time_steps", time_steps), ("step_iterations", step_iterations))
              if v is not None}
+    if transient is not None:
+        given["transient"] = coerce_value(transient, bool, "transient")
+    if initial is not None:
+        name = coerce_value(initial, str, "initial")
+        if name not in md.FLOW_INITIALS:
+            raise unknown("initial field", name, list(md.FLOW_INITIALS))
+        given["initial"] = name
+        if name == "steady" and "initial_pressure_head" not in given:
+            given["initial_pressure_head"] = None
     if coerce_value(core_switches, bool, "core_switches"):
         if "max_switches" in given:
             raise InvalidArgument(say("fem.flow.switches_twice"))
@@ -245,7 +279,9 @@ def flow_results(ws, project_id: Optional[str] = None, stage: Optional[str] = No
     face held at P = 0, the flux across every discharge section of the model
     (positive to the left of the way it is drawn) and its notes (the
     conditions ignored, the suction cut, the total heads above the ground
-    where no water table ponds, the warnings of the solver)."""
+    where no water table ponds, the warnings of the solver; in a transient,
+    spec 018: the time of the stage, its time steps and dt, the water stored
+    at its end and its change in the stage, the suction taken by a chi)."""
     opened, sid, fv = _flow_view(ws, project_id, stage, allow_invalid)
     with ws.reading(ws.get(project_id).id, "results") as held:
         m = held.model

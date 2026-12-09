@@ -535,8 +535,14 @@ class InterpretWindow(QMainWindow):
         self.stage_tabs.blockSignals(True)
         while self.stage_tabs.count():
             self.stage_tabs.removeTab(0)
+        # the time of a stage of a transient flow, with its name (spec 018, D14)
+        times = ({x.id: x.time for x in m.stages} if m is not None and m.flow.transient
+                 else {})
         for s in self.stages:
-            self.stage_tabs.addTab(s["name"] or tr("Stage %s") % s["id"])
+            label = s["name"] or tr("Stage %s") % s["id"]
+            if times.get(s["id"]) is not None:
+                label = f"{label} " + tr("(t = %s s)") % f"{times[s['id']]:g}"
+            self.stage_tabs.addTab(label)
         self.stage_tabs.setCurrentIndex(keep if 0 <= keep < len(self.stages)
                                         else len(self.stages) - 1)
         self.stage_tabs.blockSignals(False)

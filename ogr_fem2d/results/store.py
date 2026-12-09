@@ -177,6 +177,8 @@ SSR_STATUSES = (COMPLETE, INCOMPLETE, CANCELLED)
 FLOW_FIELDS = ("head", "triangles", "parent", "velocity", "gradient", "kr", "permeability",
                "seepage_nodes", "fixed_nodes", "fixed_flux", "applied_nodes", "applied_flux")
 FLOW_INTEGER = ("triangles", "parent", "seepage_nodes", "fixed_nodes", "applied_nodes")
+#: the water of every triangle (spec 018, D14), in a file of v0.0.70 on
+FLOW_OPTIONAL = ("water_content", "saturation")
 
 
 class ResultsError(ValueError):
@@ -670,6 +672,9 @@ class Writer:
         for name in FLOW_FIELDS:
             dtype = np.int64 if name in FLOW_INTEGER else float
             _big(g, name, np.asarray(flow[name], dtype=dtype), self.level)
+        for name in FLOW_OPTIONAL:
+            if flow.get(name) is not None:
+                _big(g, name, np.asarray(flow[name], dtype=float), self.level)
         g.attrs["converged"], g.attrs["iterations"] = int(flow["converged"]), int(
             flow["iterations"])
         g.attrs["solved_in"] = int(flow["solved_in"])
@@ -1035,6 +1040,14 @@ class Results:
             g = f[self._key(k)]
             return g["pore_pressure"][()] if "pore_pressure" in g else None
 
+    def flow_notes(self, k: int) -> dict | None:
+        """The notes of the flow of stage ``k`` alone (its time in a
+        transient, spec 018, D13), without its fields; None without flow."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            return json.loads(g["flow"].attrs["notes"]) if "flow" in g else None
+
     def flow(self, k: int) -> dict | None:
         """The flow of stage ``k`` (spec 017, D10): FLOW_FIELDS as arrays and
         ``converged``, ``iterations``, ``solved_in``, ``notes``; None for a
@@ -1046,6 +1059,7 @@ class Results:
                 return None
             fg = g["flow"]
             out = {name: fg[name][()] for name in FLOW_FIELDS}
+            out.update({name: fg[name][()] for name in FLOW_OPTIONAL if name in fg})
             out.update(converged=bool(fg.attrs["converged"]),
                        iterations=int(fg.attrs["iterations"]),
                        solved_in=int(fg.attrs["solved_in"]),

@@ -525,6 +525,11 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "seepage face held at P = 0; {cut} points with suction cut; conditions ignored: "
           "{ignored}; total heads over the ground where no water table ponds: {ponding}"),
     _spec("fem.report.flow_warning", "{stage}: the flow says"),
+    _spec("fem.report.flow_transient", "{stage}: the transient"),
+    _spec("fem.report.flow_transient.value",
+          "time {time} s ({span} s in the stage), {steps} time steps of {dt} s; water stored "
+          "{stored} m3 per metre, {change} in the stage"),
+    _spec("fem.report.flow_suction", "{stage}: points whose suction a chi takes"),
     _spec("fem.report.flow_section", "{stage}: flux across the section {section} "
                                      "(m3/s per metre, positive to its left)"),
     _spec("fem.report.title.bolts", "Bolts"),

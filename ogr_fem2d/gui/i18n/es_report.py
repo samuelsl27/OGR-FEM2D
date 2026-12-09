@@ -460,6 +460,12 @@ ES = {
         "ignoradas: {ignored}; alturas totales sobre el terreno donde ningún nivel freático "
         "embalsa: {ponding}",
     "{stage}: the flow says": "{stage}: el flujo dice",
+    "{stage}: the transient": "{stage}: el transitorio",
+    "time {time} s ({span} s in the stage), {steps} time steps of {dt} s; water stored "
+    "{stored} m3 per metre, {change} in the stage":
+        "tiempo {time} s ({span} s en la fase), {steps} pasos de {dt} s; agua almacenada "
+        "{stored} m³ por metro, {change} en la fase",
+    "{stage}: points whose suction a chi takes": "{stage}: puntos cuya succión toma un χ",
     "{stage}: flux across the section {section} (m3/s per metre, positive to its left)":
         "{stage}: caudal por la sección {section} (m³/s por metro, positivo a su izquierda)",
     "flow: tolerance on the change of the heads (m)":

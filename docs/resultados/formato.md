@@ -184,7 +184,8 @@ Por nudos de la malla del modelo; los triángulos son los del flujo (un T6 son c
 | `fixed_nodes`, `fixed_flux` | i8, f8 | los nudos de altura dada y su caudal (m³/s por metro; positivo, agua que entra) |
 | `applied_nodes`, `applied_flux` | i8, f8 | los caudales aplicados (en nudos y por infiltración), por nudo |
 | atributos `converged`, `iterations`, `solved_in` | | si convergió, sus pasadas y la fase en que se resolvió (una fase con los datos de la anterior toma su resultado) |
-| atributo `notes` | JSON | las condiciones ignoradas, la succión cortada, las alturas sobre el terreno sin nivel que embalse (D12), los avisos del solver, γw |
+| `water_content`, `saturation` | T, f8 | desde la v0.0.70 (spec 018, D14): θ y Sr = θ/θs de cada triángulo, con la retención de su material en la presión de su centro; NaN sin retención. Un archivo anterior no los tiene (se leen como NaN) |
+| atributo `notes` | JSON | las condiciones ignoradas, la succión cortada, las alturas sobre el terreno sin nivel que embalse (D12), los avisos del solver, γw; desde la v0.0.69 (spec 018, D13), los puntos cuya succión toma un χ (`suction_taken`) y, en un transitorio, `time` (s), `span`, `time_steps`, `dt`, `stored_water` (m³ por metro), `storage_change`, y en la primera fase `initial` e `initial_converged` |
 
 Las preguntas (`results/flow.py`): el caudal por una sección (exacto, positivo a la izquierda de la
 polilínea), el balance, las líneas de flujo y la superficie libre (p = 0).

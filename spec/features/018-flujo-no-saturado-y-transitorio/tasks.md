@@ -51,19 +51,24 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.70: resultados, operaciones, apertura e informe
 
-- [ ] T7. **El `.h5`** (D13, D14): el tiempo y el agua de cada fase; θ y Sr; la historia con el
+- [x] T7. **El `.h5`** (D13, D14): el tiempo y el agua de cada fase; θ y Sr; la historia con el
   tiempo; `docs/resultados/formato.md`.
-- [ ] T8. **Las operaciones** (D15): los argumentos nuevos; el tiempo de una fase;
+- [x] T8. **Las operaciones** (D15): los argumentos nuevos; el tiempo de una fase;
   `docs/operaciones/catalogo.md`.
-- [ ] T9. **La apertura de Slip2D** (D16) y **el informe** (D13). Cierre de la parte B: el
+- [x] T9. **La apertura de Slip2D** (D16) y **el informe** (D13). Cierre de la parte B: el
   changelog, la versión 0.0.70, la suite entera.
+
+  *Hecho el 2026-12-09* (CHANGELOG_v0.0.70), en un mismo commit con la parte C. Lo encontrado: la
+  historia de un punto no admite las magnitudes del flujo (sin cambio). Mutaciones, 4 de 4.
 
 ## Parte C — v0.0.71: la ventana
 
-- [ ] T10. **Los diálogos**: el tiempo de las fases; el transitorio en los ajustes del flujo; la
+- [x] T10. **Los diálogos**: el tiempo de las fases; el transitorio en los ajustes del flujo; la
   retención y mv; χ y se.
-- [ ] T11. **La interpretación**: θ y Sr; el tiempo de la fase. Cierre de la parte C: censos, la
+- [x] T11. **La interpretación**: θ y Sr; el tiempo de la fase. Cierre de la parte C: censos, la
   lista por componente, el changelog, la versión 0.0.71, la suite entera.
+
+  *Hecho el 2026-12-09* (CHANGELOG_v0.0.71). Mutaciones, 2 de 2.
 
 ## Parte D — v0.0.72: los casos y el cierre
 

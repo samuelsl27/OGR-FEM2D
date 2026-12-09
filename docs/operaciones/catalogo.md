@@ -1156,7 +1156,9 @@ fluxes applied, what leaves, and the imbalance), the nodes of the seepage
 face held at P = 0, the flux across every discharge section of the model
 (positive to the left of the way it is drawn) and its notes (the
 conditions ignored, the suction cut, the total heads above the ground
-where no water table ponds, the warnings of the solver).
+where no water table ponds, the warnings of the solver; in a transient,
+spec 018: the time of the stage, its time steps and dt, the water stored
+at its end and its change in the stage, the suction taken by a chi).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1498,8 +1500,17 @@ of the flow are drawn from the results of the calculation
 The settings of the flow: the tolerance on the change of the heads
 (m, 1e-4), the passes of the Picard loop (200), its relaxation (0.05 to
 1, 0.5) and how many times a node of a seepage face may switch
-(``core_switches``: the core's, max(25, ceil(10/w)), the default).
-Without arguments it changes nothing and returns them.
+(``core_switches``: the core's, max(25, ceil(10/w)), the default). The
+transient flow (spec 018): ``transient`` (false: each stage is a
+steady flow; true: each stage evolves over its time, stage_time's, from
+the head at the end of the stage before), ``initial``, the field it
+starts from ("steady", the steady flow of the conditions of the first
+stage, the default; or "pressure_head", a uniform
+``initial_pressure_head`` in m), ``time_steps`` of a stage (0: the
+core's automatic number) and ``step_iterations``, the Picard passes of
+a time step (30). Every material of a transient needs its retention and
+its mv (hydraulic_property_set). Without arguments it changes nothing
+and returns them.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1509,6 +1520,11 @@ Without arguments it changes nothing and returns them.
 | `relaxation` | `float o None` | `None` |
 | `max_switches` | `int o None` | `None` |
 | `core_switches` | `bool` | `False` |
+| `transient` | `bool o None` | `None` |
+| `initial` | `str o None` | `None` |
+| `initial_pressure_head` | `float o None` | `None` |
+| `time_steps` | `int o None` | `None` |
+| `step_iterations` | `int o None` | `None` |
 
 ### `hydraulic_property_set` (edita)
 
@@ -1521,7 +1537,13 @@ fx_c; "gardner" with gardner_a and gardner_n, suction in m; "van_genuchten"
 with vg_alpha in 1/m, vg_n and vg_m, none for 1 - 1/n; "user" with
 user_curve [[suction kPa, k m/s], ...], its first point is Ks) and its
 floor kr_min (1e-6). Another function clears the parameters it does not
-read. ``clear``: the material has no hydraulic property any more.
+read. The retention of van Genuchten (1980; spec 018), for a transient
+flow or a chi: wc_sat (theta_s), wc_res (theta_r), and wc_alpha (1/m)
+and wc_n of its own when the function is not "van_genuchten" (with it,
+vg_alpha, vg_n and vg_m are the retention's); mv (1/kPa), the
+coefficient of volume compressibility of a transient (Ss = gamma_w mv).
+None of them has a default. ``clear``: the material has no hydraulic
+property any more.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1543,6 +1565,11 @@ read. ``clear``: the material has no hydraulic property any more.
 | `vg_n` | `float o None` | `None` |
 | `vg_m` | `float o None` | `None` |
 | `user_curve` | `list o None` | `None` |
+| `wc_sat` | `float o None` | `None` |
+| `wc_res` | `float o None` | `None` |
+| `wc_alpha` | `float o None` | `None` |
+| `wc_n` | `float o None` | `None` |
+| `mv` | `float o None` | `None` |
 | `clear` | `bool` | `False` |
 
 ### `hydraulic_set` (edita)
@@ -1552,7 +1579,7 @@ Change the water of a material: method "none", "water_table",
 surface, 0 above it), "ru" (u = ru times the vertical stress of the soil
 column over the point and the ponded water), "constant" (u =
 constant_u, kPa) or "fem" (u from the finite-element flow of the stage,
-without suction: its hydraulic property is hydraulic_property_set's, its
+its suction cut unless a chi: its hydraulic property is hydraulic_property_set's, its
 conditions flow_condition_set's); ``surface``: its water surface in every stage (the
 surface of one stage is hydraulic_stage's); hu (0 to 1; none = the
 model's default) or auto_hu (cos^2 of the slope of the surface, for
@@ -1560,8 +1587,13 @@ seepage parallel to it); use_grid (false: the grid of pressures does not
 govern it). Another method puts back to their defaults the values it
 does not read. ``clear``: ["hu"] sets Hu back to the default.
 ``surfaces``: the water surface of each stage, in the order of the
-stages (an id, or none for no water in it), instead of ``surface``. The
-saturated unit weight is material_set's.
+stages (an id, or none for no water in it), instead of ``surface``. With
+"fem", ``chi`` is the effective stress over the free surface (spec 018):
+"none" (the suction is cut, the default), "bishop" (chi = Sr), "bolzon"
+(Se), "gudehus" (Sr (2 - Sr)) or "khalili" ((s/se)^-0.55, with
+``chi_se`` in kPa); a chi needs the retention of the material
+(hydraulic_property_set). ``clear``: ["chi_se"] takes se back to none.
+The saturated unit weight is material_set's.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1576,6 +1608,8 @@ saturated unit weight is material_set's.
 | `use_grid` | `bool o None` | `None` |
 | `clear` | `list o None` | `None` |
 | `surfaces` | `list o None` | `None` |
+| `chi` | `str o None` | `None` |
+| `chi_se` | `float o None` | `None` |
 
 ### `hydraulic_stage` (edita)
 

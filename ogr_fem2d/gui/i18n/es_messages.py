@@ -182,9 +182,11 @@ ES = {
         "las condiciones de su agua por elementos finitos: van por los nudos de su propia malla "
         "(spec 017, D14); dalas otra vez sobre los contornos (Agua > Condiciones del flujo)",
     "the hydraulic properties of the materials: Ks, K2/K1, the angle of K1 and the "
-    "function k(psi) (spec 017, D14)":
+    "function k(psi) (spec 017, D14), and the retention and mv = Ss / gamma_w its file "
+    "has (spec 018, D16)":
         "las propiedades hidráulicas de los materiales: Ks, K2/K1, el ángulo de K1 y la "
-        "función k(ψ) (spec 017, D14)",
+        "función k(ψ) (spec 017, D14), y la retención y mv = Ss/γw que trae su archivo "
+        "(spec 018, D16)",
     "material {material}: its finite-element pore pressure, without a hydraulic property: it "
     "comes without water":
         "material {material}: su presión intersticial por elementos finitos, sin propiedad "
@@ -195,7 +197,10 @@ ES = {
         "constante (spec 017, D4)",
     "the excess pore pressure (B-bar)": "el exceso de presión intersticial (B-bar)",
     "the rapid drawdown": "el desembalse rápido",
-    "the transient groundwater": "el agua transitoria",
+    "the transient groundwater: its stages and their conditions go by the nodes of its "
+    "own mesh; give the times of the stages and the conditions again (spec 018, D16)":
+        "el agua transitoria: sus etapas y sus condiciones van por los nudos de su propia "
+        "malla; da otra vez los tiempos de las fases y las condiciones (spec 018, D16)",
     "material {material}: its pore pressure method is not one this program knows: it comes "
     "without water":
         "material {material}: su método de presión intersticial no es uno que este programa "

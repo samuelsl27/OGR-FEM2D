@@ -250,8 +250,12 @@ class TestFromSlip2D:
         m, report = self._open(self._project())
         x = m.materials[0]
         assert x.pore_pressure == md.PORE_FEM
+        # with the retention and mv of its file since spec 018 (D16)
+        gw = 9.81
         assert x.hydraulic == md.Hydraulic(ks=2e-6, k2_k1=0.5, angle=10.0, model="gardner",
-                                           gardner_a=2.0, gardner_n=3.0, kr_min=1e-6)
+                                           gardner_a=2.0, gardner_n=3.0, kr_min=1e-6,
+                                           wc_sat=0.4, wc_res=0.05, wc_alpha=0.036, wc_n=1.56,
+                                           mv=1e-5 / gw)
         brought = [str(s) for s in report.brought]
         assert any("hydraulic properties" in s for s in brought)
         assert any("nodes of its own mesh" in str(s) for s in report.not_brought)

@@ -45,6 +45,12 @@ METHODS = ((md.PORE_NONE, "None (dry)"), (md.WATER_TABLE, "Water table"),
 SURFACE_METHODS = (md.WATER_TABLE, md.PIEZOMETRIC)
 
 
+#: the methods of chi (spec 018, D9), as the dialog names them
+CHIS = (("none", "None: the suction is cut"), ("bishop", "Bishop (1959): χ = Sr"),
+        ("bolzon", "Bolzon et al. (1996): χ = Se"), ("gudehus", "Gudehus (1995): χ = Sr (2 − Sr)"),
+        ("khalili", "Khalili et al. (2004): χ = (s/se)^−0.55"))
+
+
 def _note(text: str) -> QLabel:
     label = QLabel(text)
     label.setWordWrap(True)
@@ -110,6 +116,16 @@ class HydraulicDialog(QDialog):
         other.addRow(tr("Constant pore pressure"), self.constant_u.box)
         self.use_grid = QCheckBox(tr("The grid of pressures governs it, when there is one"))
         other.addRow(self.use_grid)
+        # the suction of the flow in the effective stress (spec 018, D8, D9)
+        self.chi = QComboBox()
+        for key, text in CHIS:
+            self.chi.addItem(tr(text), key)
+        other.addRow(tr("Suction in the effective stress"), self.chi)
+        self.chi_se = Number(m, 5.0, Q.PRESSURE, lo=1e-6)
+        other.addRow(tr("Air-entry suction se"), self.chi_se.box)
+        other.addRow("", _note(tr("Bishop's σ′ = σ − χu over the free surface of the flow: the "
+                                  "analysis takes χp where p < 0. A χ needs the retention of the "
+                                  "material (Groundwater > Hydraulic Property (Flow)).")))
         lay.addLayout(other)
 
         self.error = QLabel("")
@@ -123,6 +139,7 @@ class HydraulicDialog(QDialog):
         lay.addWidget(buttons)
         self.material.currentIndexChanged.connect(lambda _k: self.show_material())
         self.method.currentIndexChanged.connect(lambda _k: self._show_method())
+        self.chi.currentIndexChanged.connect(lambda _k: self._show_method())
         for b in (self.hu_default, self.hu_own, self.hu_auto):
             b.toggled.connect(self._show_hu)
         if material is not None:
@@ -147,6 +164,8 @@ class HydraulicDialog(QDialog):
         self.ru.set(mat.ru)
         self.constant_u.set(mat.constant_u)
         self.use_grid.setChecked(mat.use_grid)
+        self.chi.setCurrentIndex(max(self.chi.findData(mat.chi), 0))
+        self.chi_se.set(5.0 if mat.chi_se is None else mat.chi_se)
         self.error.setText("")
         self._show_method()
 
@@ -173,6 +192,8 @@ class HydraulicDialog(QDialog):
         self.surface_box.setEnabled(surface)
         self.ru.box.setEnabled(method == md.PORE_RU)
         self.constant_u.box.setEnabled(method == md.PORE_CONSTANT)
+        self.chi.setEnabled(method == md.PORE_FEM)
+        self.chi_se.box.setEnabled(method == md.PORE_FEM and self.chi.currentData() == "khalili")
         if surface and not any(s.kind == method for s in self.model.water_surfaces):
             self.error.setText(tr("The model has no water surface of this kind: draw one first "
                                   "(Groundwater > Add Water Table or Add Piezometric Line)."))
@@ -216,6 +237,12 @@ class HydraulicDialog(QDialog):
             out["constant_u"] = self.constant_u.value()
         if self.use_grid.isChecked() != mat.use_grid:
             out["use_grid"] = self.use_grid.isChecked()
+        if method == md.PORE_FEM:
+            chi = self.chi.currentData()
+            if chi != mat.chi:
+                out["chi"] = chi
+            if chi == "khalili" and (self.chi_se.value() != mat.chi_se or "chi" in out):
+                out["chi_se"] = self.chi_se.value()
         return dict(out, material=mat.id) if out else {}
 
     def _accept(self) -> None:

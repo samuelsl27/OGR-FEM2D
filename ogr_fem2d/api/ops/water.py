@@ -30,7 +30,7 @@ from ..workspace import edit
 
 #: the water of a material that ``hydraulic_set`` takes, and its types
 _HYDRAULIC = {"method": str, "surface": str, "hu": float, "auto_hu": bool, "ru": float,
-              "constant_u": float, "use_grid": bool}
+              "constant_u": float, "use_grid": bool, "chi": str, "chi_se": float}
 
 
 def _stage_id(m: md.Model, stage) -> str:
@@ -92,13 +92,14 @@ def hydraulic_set(ws, material: str, project_id: Optional[str] = None,
                   hu: Optional[float] = None, auto_hu: Optional[bool] = None,
                   ru: Optional[float] = None, constant_u: Optional[float] = None,
                   use_grid: Optional[bool] = None, clear: Optional[list] = None,
-                  surfaces: Optional[list] = None) -> dict:
+                  surfaces: Optional[list] = None, chi: Optional[str] = None,
+                  chi_se: Optional[float] = None) -> dict:
     """Change the water of a material: method "none", "water_table",
     "piezometric" (u = gamma_w Hu h, h the vertical distance up to its water
     surface, 0 above it), "ru" (u = ru times the vertical stress of the soil
     column over the point and the ponded water), "constant" (u =
     constant_u, kPa) or "fem" (u from the finite-element flow of the stage,
-    without suction: its hydraulic property is hydraulic_property_set's, its
+    its suction cut unless a chi: its hydraulic property is hydraulic_property_set's, its
     conditions flow_condition_set's); ``surface``: its water surface in every stage (the
     surface of one stage is hydraulic_stage's); hu (0 to 1; none = the
     model's default) or auto_hu (cos^2 of the slope of the surface, for
@@ -106,20 +107,29 @@ def hydraulic_set(ws, material: str, project_id: Optional[str] = None,
     govern it). Another method puts back to their defaults the values it
     does not read. ``clear``: ["hu"] sets Hu back to the default.
     ``surfaces``: the water surface of each stage, in the order of the
-    stages (an id, or none for no water in it), instead of ``surface``. The
-    saturated unit weight is material_set's."""
+    stages (an id, or none for no water in it), instead of ``surface``. With
+    "fem", ``chi`` is the effective stress over the free surface (spec 018):
+    "none" (the suction is cut, the default), "bishop" (chi = Sr), "bolzon"
+    (Se), "gudehus" (Sr (2 - Sr)) or "khalili" ((s/se)^-0.55, with
+    ``chi_se`` in kPa); a chi needs the retention of the material
+    (hydraulic_property_set). ``clear``: ["chi_se"] takes se back to none.
+    The saturated unit weight is material_set's."""
     args = dict(method=method, surface=surface, hu=hu, auto_hu=auto_hu, ru=ru,
-                constant_u=constant_u, use_grid=use_grid)
+                constant_u=constant_u, use_grid=use_grid, chi=chi, chi_se=chi_se)
     given = {k: coerce_value(v, _HYDRAULIC[k], k) for k, v in args.items() if v is not None}
     mat = coerce_value(material, str, "material")
     if "method" in given and given["method"] not in md.PORE_METHODS:
         raise unknown("method", given["method"], list(md.PORE_METHODS))
+    if "chi" in given and given["chi"] not in md.CHI_METHODS:
+        raise unknown("chi", given["chi"], list(md.CHI_METHODS))
+    if given.get("chi") not in (None, "khalili") and "chi_se" not in given:
+        given["chi_se"] = None                         # se does nothing without Khalili
     for item in clear or []:
-        if item != "hu":
-            raise unknown("value to clear", item, ["hu"])
-        if "hu" in given:
+        if item not in ("hu", "chi_se"):
+            raise unknown("value to clear", item, ["hu", "chi_se"])
+        if item == "hu" and "hu" in given:
             raise InvalidArgument(say("fem.water.hu_twice"))
-        given["hu"] = None
+        given[item] = None
     changes = {("pore_pressure" if k == "method" else k): v for k, v in given.items()
                if k != "surface"}
     if surfaces is not None:

@@ -30,9 +30,9 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
-from PySide6.QtCore import QSize
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
-                               QLabel, QLineEdit, QPlainTextEdit, QPushButton, QTableWidget,
+                               QGroupBox, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QHBoxLayout)
 
 from ogr_core.units import Quantity as Q
@@ -59,6 +59,12 @@ KINDS = ((md.TOTAL_HEAD, "Total head (m)"), (md.PRESSURE_HEAD, "Pressure head (m
          (md.NODAL_FLOW, "Flow at a vertex (m³/s per metre)"),
          (md.INFILTRATION, "Infiltration on a segment (m/s, positive into the ground)"),
          (md.UNKNOWN, "Unknown: seepage face (P = 0 or Q = 0)"))
+
+
+#: the retention and the storage (spec 018, D3, D4), as the dialog names them
+RETENTION = (("wc_sat", "θs (saturated water content)"), ("wc_res", "θr (residual water content)"),
+             ("wc_alpha", "α of the retention (1/m)"), ("wc_n", "n of the retention"),
+             ("mv", "mv (1/kPa)"))
 
 
 def _note(text: str) -> QLabel:
@@ -123,10 +129,19 @@ class HydraulicPropertyDialog(QDialog):
         self.curve = QPlainTextEdit()
         self.curve.setPlaceholderText(tr("suction (kPa), k (m/s): one point per line"))
         form.addRow(tr("Table of the user"), self.curve)
+        # the retention of van Genuchten (1980) and mv (spec 018, D3, D4): no defaults
+        self.retention = {}
+        for key, text in RETENTION:
+            edit = QLineEdit()
+            self.retention[key] = edit
+            form.addRow(tr(text), edit)
         lay.addLayout(form)
         self.form = form
         lay.addWidget(_note(tr("The functions are the core's; Gardner and van Genuchten read the "
                                "suction in metres of water, the others in kPa.")))
+        lay.addWidget(_note(tr("The retention (van Genuchten 1980; with its function, its α and "
+                               "n are those above) and mv have no default: a transient flow and "
+                               "a χ need them. Ss = γw mv.")))
         self.error = QLabel("")
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
@@ -148,6 +163,8 @@ class HydraulicPropertyDialog(QDialog):
         for key, edit in self.params.items():
             edit.setText(_text(getattr(h, key)))
         self.kr_min.setText(_text(h.kr_min))
+        for key, edit in self.retention.items():
+            edit.setText(_text(getattr(h, key)))
         self.curve.setPlainText("\n".join(f"{a!r}, {b!r}" for a, b in h.user_curve))
         self._visible()
 
@@ -158,6 +175,8 @@ class HydraulicPropertyDialog(QDialog):
             self.form.setRowVisible(edit, key in own)
         self.form.setRowVisible(self.curve, model == "user")
         self.form.setRowVisible(self.ks, model != "user")
+        for key in md.RETENTION_OWN:
+            self.form.setRowVisible(self.retention[key], model != "van_genuchten")
 
     def changes(self) -> dict:
         """The arguments of ``hydraulic_property_set`` (ValueError when a
@@ -179,6 +198,12 @@ class HydraulicPropertyDialog(QDialog):
                     a, b = line.replace(";", ",").split(",")[:2]
                     pts.append([float(a), float(b)])
             out["user_curve"] = pts
+        for key, _text_ in RETENTION:
+            if key in md.RETENTION_OWN and model == "van_genuchten":
+                continue
+            value = _float(self.retention[key])
+            if value is not None:
+                out[key] = value
         return {k: v for k, v in out.items() if v is not None}
 
     def _accept(self) -> None:
@@ -358,6 +383,31 @@ class FlowSettingsDialog(QDialog):
                                lo=1, hi=100000)
         form.addRow(tr("Switches of a node"), self.switches.box)
         lay.addLayout(form)
+        # the transient (spec 018, D2, D5)
+        box = QGroupBox(tr("Transient flow"))
+        tf = QFormLayout(box)
+        self.transient = QCheckBox(tr("Each stage evolves over its time from the stage before"))
+        self.transient.setChecked(f.transient)
+        tf.addRow(self.transient)
+        self.initial = QComboBox()
+        self.initial.addItem(tr("The steady flow of the first stage"), "steady")
+        self.initial.addItem(tr("A uniform pressure head"), "pressure_head")
+        self.initial.setCurrentIndex(max(self.initial.findData(f.initial), 0))
+        tf.addRow(tr("Initial field"), self.initial)
+        self.p0 = QLineEdit(_text(f.initial_pressure_head))
+        tf.addRow(tr("Initial pressure head (m)"), self.p0)
+        self.time_steps = Number(m, float(f.time_steps), Q.DIMENSIONLESS, decimals=0, lo=0,
+                                 hi=100000)
+        tf.addRow(tr("Time steps of a stage (0: automatic)"), self.time_steps.box)
+        self.step_iterations = Number(m, float(f.step_iterations), Q.DIMENSIONLESS, decimals=0,
+                                      lo=1, hi=100000)
+        tf.addRow(tr("Picard passes of a time step"), self.step_iterations.box)
+        tf.addRow(_note(tr("The time of each stage is in Groundwater > Stage Times; every "
+                           "material of the flow needs its retention and mv.")))
+        lay.addWidget(box)
+        self.transient.toggled.connect(self._visible)
+        self.initial.currentIndexChanged.connect(self._visible)
+        self._visible()
         d = md.FlowSettings()
         lay.addWidget(_note(tr("The core's defaults: tolerance %g m, %d passes, relaxation %g, "
                                "max(25, ⌈10/w⌉) switches. They go with the result.")
@@ -366,13 +416,26 @@ class FlowSettingsDialog(QDialog):
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
         lay.addWidget(_buttons(self, self._accept))
-        open_at_content_size(self, QSize(460, 280))
+        open_at_content_size(self, QSize(460, 460))
+
+    def _visible(self) -> None:
+        on = self.transient.isChecked()
+        for w in (self.initial, self.time_steps.box, self.step_iterations.box):
+            w.setEnabled(on)
+        self.p0.setEnabled(on and self.initial.currentData() == "pressure_head")
 
     def changes(self) -> dict:
         f = self.model.flow
         out = {"tolerance": float(self.tolerance.text()),
                "max_iterations": int(round(self.iterations.value())),
-               "relaxation": self.relaxation.value()}
+               "relaxation": self.relaxation.value(),
+               "transient": self.transient.isChecked(),
+               "time_steps": int(round(self.time_steps.value())),
+               "step_iterations": int(round(self.step_iterations.value()))}
+        initial = self.initial.currentData()
+        out["initial"] = initial
+        if initial == "pressure_head":
+            out["initial_pressure_head"] = float(self.p0.text())
         out = {k: v for k, v in out.items() if v != getattr(f, k)}
         if self.core_switches.isChecked():
             if f.max_switches is not None:
@@ -393,6 +456,61 @@ class FlowSettingsDialog(QDialog):
         if refused:
             self.error.setText(refused)
             return
+        self.accept()
+
+
+class StageTimesDialog(QDialog):
+    """The time of each stage for a transient flow (spec 018, D2): a table
+    of the stages with their time in seconds (empty: none). ``apply(kwargs)``
+    does ``stage_time`` for one stage; the refusal's text, or None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Stage Times"))
+        self.model, self._apply = m, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr("The end of each stage, in seconds from the start of the "
+                               "transient flow. The times grow strictly; only the first stage "
+                               "may have 0, and then it is the steady flow of its conditions.")))
+        self.table = QTableWidget(len(m.stages), 2)
+        self.table.setHorizontalHeaderLabels([tr("Stage"), tr("Time (s)")])
+        for k, s in enumerate(m.stages):
+            name = QTableWidgetItem(s.name or s.id)
+            name.setFlags(name.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            self.table.setItem(k, 0, name)
+            self.table.setItem(k, 1, QTableWidgetItem(_text(s.time)))
+        lay.addWidget(self.table)
+        if not m.flow.transient:
+            lay.addWidget(_note(tr("The flow is steady: the times do nothing until it is "
+                                   "transient (Groundwater > Flow Settings).")))
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept))
+        open_at_content_size(self, QSize(420, 360))
+
+    def changes(self) -> list[dict]:
+        """The ``stage_time`` calls, one per stage whose time changed
+        (ValueError when a cell does not hold a number)."""
+        out = []
+        for k, s in enumerate(self.model.stages):
+            text = self.table.item(k, 1).text().strip()
+            value = float(text) if text else None
+            if value != s.time:
+                out.append({"stage": s.id, "time": value})
+        return out
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A box does not hold a number."))
+            return
+        for c in changes:
+            refused = self._apply(c)
+            if refused:
+                self.error.setText(refused)
+                return
         self.accept()
 
 

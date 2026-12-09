@@ -86,7 +86,8 @@ _ENTRIES = [
           "Conditions)"),
     _spec("fem.import.hydraulic",
           "the hydraulic properties of the materials: Ks, K2/K1, the angle of K1 and the "
-          "function k(psi) (spec 017, D14)"),
+          "function k(psi) (spec 017, D14), and the retention and mv = Ss / gamma_w its file "
+          "has (spec 018, D16)"),
     _spec("fem.import.fem_no_hydraulic",
           "material {material}: its finite-element pore pressure, without a hydraulic "
           "property: it comes without water"),
@@ -95,7 +96,9 @@ _ENTRIES = [
           "constant (spec 017, D4)"),
     _spec("fem.import.excess", "the excess pore pressure (B-bar)"),
     _spec("fem.import.drawdown", "the rapid drawdown"),
-    _spec("fem.import.transient", "the transient groundwater"),
+    _spec("fem.import.transient",
+          "the transient groundwater: its stages and their conditions go by the nodes of its "
+          "own mesh; give the times of the stages and the conditions again (spec 018, D16)"),
     _spec("fem.import.pore_fem",
           "material {material}: its pore pressure method is not one this program knows: it "
           "comes without water"),

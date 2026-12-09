@@ -706,6 +706,17 @@ def _flow(m: md.Model, u, opened) -> Section | None:
                                  or "-",
                                  ponding=", ".join(str(i) for i in notes.get("ponding", []))
                                  or "-")))
+                if "time" in notes:                       # a transient (spec 018, D13)
+                    rows.append((say("fem.report.flow_transient", stage=label),
+                                 say("fem.report.flow_transient.value",
+                                     time=_n(notes["time"]), span=_n(notes.get("span", 0.0)),
+                                     steps=notes.get("time_steps", 0),
+                                     dt=_n(notes.get("dt", 0.0)),
+                                     stored=_n(notes.get("stored_water", 0.0)),
+                                     change=_n(notes.get("storage_change", 0.0)))))
+                if notes.get("suction_taken"):
+                    rows.append((say("fem.report.flow_suction", stage=label),
+                                 notes["suction_taken"]))
                 if notes.get("warning"):
                     rows.append((say("fem.report.flow_warning", stage=label),
                                  str(notes["warning"])))

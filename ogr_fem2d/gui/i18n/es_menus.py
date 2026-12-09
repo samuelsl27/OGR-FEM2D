@@ -200,6 +200,8 @@ ES = {
         'Borrar condición del flujo',
     'Flow Settings...':
         'Ajustes del flujo...',
+    'Stage Times...':
+        'Tiempos de las fases...',
     'Add Discharge Section':
         'Añadir sección de descarga',
     'Discharge Sections...':

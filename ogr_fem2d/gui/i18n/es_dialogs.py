@@ -1474,4 +1474,75 @@ ES = {
         'Permeabilidad vertical',
     'Axial permeability':
         'Permeabilidad axial',
+    # spec 018: the transient flow and the suction
+    'Water content':
+        'Contenido de agua',
+    'Degree of saturation':
+        'Grado de saturación',
+    'None: the suction is cut':
+        'Ninguno: la succión se corta',
+    'Bishop (1959): χ = Sr':
+        'Bishop (1959): χ = Sr',
+    'Bolzon et al. (1996): χ = Se':
+        'Bolzon et al. (1996): χ = Se',
+    'Gudehus (1995): χ = Sr (2 − Sr)':
+        'Gudehus (1995): χ = Sr (2 − Sr)',
+    'Khalili et al. (2004): χ = (s/se)^−0.55':
+        'Khalili et al. (2004): χ = (s/se)^−0.55',
+    'Suction in the effective stress':
+        'Succión en la tensión efectiva',
+    'Air-entry suction se':
+        'Succión de entrada de aire se',
+    "Bishop's σ′ = σ − χu over the free surface of the flow: the analysis takes χp where p < 0. "
+    "A χ needs the retention of the material (Groundwater > Hydraulic Property (Flow)).":
+        'La σ′ = σ − χu de Bishop sobre la superficie libre del flujo: el análisis toma χp donde '
+        'p < 0. Un χ necesita la retención del material (Agua > Propiedad hidráulica (flujo)).',
+    'θs (saturated water content)':
+        'θs (contenido de agua saturado)',
+    'θr (residual water content)':
+        'θr (contenido de agua residual)',
+    'α of the retention (1/m)':
+        'α de la retención (1/m)',
+    'n of the retention':
+        'n de la retención',
+    'mv (1/kPa)':
+        'mv (1/kPa)',
+    'The retention (van Genuchten 1980; with its function, its α and n are those above) and mv '
+    'have no default: a transient flow and a χ need them. Ss = γw mv.':
+        'La retención (van Genuchten 1980; con su función, su α y su n son los de arriba) y mv no '
+        'tienen valor por defecto: un flujo transitorio y un χ los necesitan. Ss = γw mv.',
+    'Transient flow':
+        'Flujo transitorio',
+    'Each stage evolves over its time from the stage before':
+        'Cada fase evoluciona en su tiempo desde la anterior',
+    'The steady flow of the first stage':
+        'El flujo estacionario de la primera fase',
+    'A uniform pressure head':
+        'Una altura de presión uniforme',
+    'Initial field':
+        'Campo inicial',
+    'Initial pressure head (m)':
+        'Altura de presión inicial (m)',
+    'Time steps of a stage (0: automatic)':
+        'Pasos de tiempo de una fase (0: automático)',
+    'Picard passes of a time step':
+        'Pasadas de Picard de un paso de tiempo',
+    'The time of each stage is in Groundwater > Stage Times; every material of the flow needs '
+    'its retention and mv.':
+        'El tiempo de cada fase está en Agua > Tiempos de las fases; todo material del flujo '
+        'necesita su retención y mv.',
+    'Stage Times':
+        'Tiempos de las fases',
+    '(t = %s s)':
+        '(t = %s s)',
+    'The end of each stage, in seconds from the start of the transient flow. The times grow '
+    'strictly; only the first stage may have 0, and then it is the steady flow of its '
+    'conditions.':
+        'El final de cada fase, en segundos desde el comienzo del flujo transitorio. Los tiempos '
+        'crecen estrictamente; solo la primera fase puede tener 0, y entonces es el flujo '
+        'estacionario de sus condiciones.',
+    'The flow is steady: the times do nothing until it is transient (Groundwater > Flow '
+    'Settings).':
+        'El flujo es estacionario: los tiempos no hacen nada hasta que sea transitorio (Agua > '
+        'Ajustes del flujo).',
 }

@@ -34,6 +34,13 @@ flow of a stage, its quantities, and the questions asked of it.
   triangle, is not (found in spec 017, T13);
 * ``lines``: **the flow lines** from given points, traced exactly on the
   triangles (``ogr_core.fem.streamlines``): each is straight in a triangle;
+* **the water of a transient** (spec 018, D13, D14): per triangle of the
+  flow, the volumetric water content theta and the degree of saturation Sr
+  = theta / theta_s, with the retention of its material (van Genuchten
+  1980, the core's) at the pressure head of its centre (the mean of its
+  three nodes: it is linear in the triangle); NaN where the material gives
+  no retention. The time of the stage, its steps and the water stored are
+  in the notes;
 * ``free_surface``: the line p = 0, by linear interpolation of the pressure
   head along the sides of every triangle it crosses (it is linear there);
 * ``field``: the triangles of a quantity ready to be drawn
@@ -83,6 +90,12 @@ CATALOGUE: tuple[qt.Quantity, ...] = (
                 "Radial permeability", "K_xx kr(psi), per triangle", "spec 017, D4"),
     qt.Quantity("permeability_y", FLOW, "flux", "Vertical permeability", "Axial permeability",
                 "K_yy kr(psi), per triangle", "spec 017, D4"),
+    qt.Quantity("water_content", FLOW, qt.DIMENSIONLESS, "Water content", "Water content",
+                "theta of the retention at the pressure head of the centre, per triangle",
+                "van Genuchten (1980); spec 018, D14"),
+    qt.Quantity("saturation", FLOW, qt.DIMENSIONLESS, "Degree of saturation",
+                "Degree of saturation", "Sr = theta / theta_s, per triangle",
+                "van Genuchten (1980); spec 018, D14"),
 )
 BY_ID = {q.id: q for q in CATALOGUE}
 WHERE = {"total_head": NODES, "pressure_head": NODES, "flow_pressure": NODES}
@@ -126,6 +139,18 @@ def as_stored(sf: fl.StageFlow, n_nodes: int, m) -> dict:
         applied[a] = applied.get(a, 0.0) + ea
         applied[b] = applied.get(b, 0.0) + eb
     nodes = sorted(applied)
+    # the water of every triangle (spec 018, D14): the retention of its
+    # material at the pressure head of its centre; NaN without one
+    centre = np.array([np.mean([res.total_head[n] - core.nodes[n].y for n in e.nodes])
+                       for e in core.elements]).reshape(-1)
+    by_id = {x.id: x for x in m.materials}
+    theta = np.full(len(core.elements), np.nan)
+    sat = np.full(len(core.elements), np.nan)
+    for t, e in enumerate(core.elements):
+        h = by_id[e.material_id].hydraulic
+        if h is not None and h.has_retention():
+            theta[t] = props[e.material_id].water_content(max(-centre[t], 0.0))
+            sat[t] = theta[t] / h.wc_sat
     notes = {k: (list(v) if isinstance(v, tuple) else v) for k, v in sf.notes.items()}
     for key in ("error", "warning", "mesh_warning"):
         if key in res.notes:
@@ -143,6 +168,7 @@ def as_stored(sf: fl.StageFlow, n_nodes: int, m) -> dict:
             "fixed_flux": ring * np.asarray([res.reactions[n] for n in fixed], dtype=float),
             "applied_nodes": np.asarray([mesh_of[n] for n in nodes], dtype=np.int64),
             "applied_flux": ring * np.asarray([applied[n] for n in nodes], dtype=float),
+            "water_content": theta, "saturation": sat,
             "converged": bool(res.converged), "iterations": int(res.iterations),
             "solved_in": int(sf.solved_in), "notes": notes}
 
@@ -216,6 +242,11 @@ class FlowView:
             return self.data["permeability"][:, 0].copy()
         if quantity == "permeability_y":
             return self.data["permeability"][:, 1].copy()
+        if quantity in ("water_content", "saturation"):
+            # a file of before spec 018 has neither: NaN, no retention
+            got = self.data.get(quantity)
+            return (np.full(len(self.tris), np.nan) if got is None
+                    else np.asarray(got, dtype=float).copy())
         raise KeyError(f"{quantity!r} is not a quantity of the triangles")
 
     def field(self, quantity: str, absolute: bool = False):
