@@ -1,0 +1,66 @@
+{
+  "id": "044-disipacion-dos-capas",
+  "ficha": "VER-GW-18",
+  "fuente": "Desarrollo en autofunciones deducido aquí (Pyrah 1996, la fuente de la ficha, no se ha conseguido): sin(lambda z) en la capa de arriba, A cos(lambda (L - z)) en la de abajo, tan(lambda h1) tan(lambda h2) = k1/k2, coeficientes con el peso gamma_w mv; comprobado contra volúmenes finitos en spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/disipacion.py (las lecturas de la ficha en la base a t = 1: 0.1, 0.7 y ~0; la solución, 0.108, 0.710 y 0.004)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 018, T0b): 1 % de u0, como el 043 (el mismo elemento y el mismo esquema). Riesgo conocido: el hallazgo de _node_props del núcleo (pedido_ogr_core_018.md) en los nudos de la interfaz",
+  "modelo": {
+    "geometria": {
+      "alto": 1.0,
+      "ancho": 0.25,
+      "unidad": "m"
+    },
+    "materiales": {
+      "A": {
+        "k": 1.0,
+        "mv": 1.0
+      },
+      "B": {
+        "k": 10.0,
+        "mv": 10.0
+      },
+      "gamma_w": 1.0,
+      "cv": 1.0
+    },
+    "inicial": {
+      "altura_de_presion": 1000.0,
+      "unidad": "m"
+    },
+    "flujo": "presión nula arriba; la base impermeable",
+    "casos": [
+      {
+        "nombre": "1",
+        "capas": "A"
+      },
+      {
+        "nombre": "2",
+        "capas": "A sobre B"
+      },
+      {
+        "nombre": "3",
+        "capas": "B sobre A"
+      }
+    ],
+    "tiempos": [
+      0.0005,
+      0.005,
+      0.025,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "malla": null,
+    "paso": "por fijar (T13)"
+  },
+  "comparaciones": [
+    {
+      "magnitud": "ue/u0 en el eje, cada tiempo",
+      "unidad": "-",
+      "valor": "las autofunciones"
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 018, T0b). Adimensional en la ficha (gamma_w = 1); aquí con las unidades del modelo y gamma_w = 1. El exceso, sobre el estado final hidrostático, como en el 043."
+}

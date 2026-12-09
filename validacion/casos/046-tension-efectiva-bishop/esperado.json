@@ -1,0 +1,57 @@
+{
+  "id": "046-tension-efectiva-bishop",
+  "ficha": "VER-CON-09",
+  "fuente": "Bishop (1959): sigma'_v = sigma_v - chi p, con la retención de van Genuchten (1980) y chi de Bishop (1959), Bolzon et al. (1996), Gudehus (1995) y Khalili et al. (2004); spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/bishop.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 018, T0b): 1 % del mayor sigma'_v de la columna (30.19 kPa) en sigma'_v a lo largo del eje, con cada chi y sin chi. El T6 no representa exacto el campo de chi p sobre el nivel freático (no es polinómico): converge con la malla",
+  "modelo": {
+    "geometria": {
+      "alto": 2.0,
+      "ancho": 1.0,
+      "cotas": "y de -1 a 1",
+      "nivel_freatico": 0.0,
+      "unidad": "m"
+    },
+    "material": {
+      "E": 10000.0,
+      "nu": 0.2,
+      "gamma": 20.0,
+      "retencion": {
+        "alpha": 2.24,
+        "n": 2.286,
+        "theta_s": 0.36,
+        "theta_r": 0.0
+      },
+      "se_kpa": 5.0
+    },
+    "flujo": "altura total 0 en la base: p = -gamma_w y",
+    "metodos": [
+      "none",
+      "bishop",
+      "bolzon",
+      "gudehus",
+      "khalili"
+    ],
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "sigma'_v en la cara superior",
+      "unidad": "kPa",
+      "valores": {
+        "none": 0.0,
+        "bishop": 3.202,
+        "bolzon": 3.202,
+        "gudehus": 5.358,
+        "khalili": 6.771
+      }
+    },
+    {
+      "magnitud": "sigma'_v en la base",
+      "unidad": "kPa",
+      "valor": 30.19
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 018, T0b). El peso no se da en la ficha (su figura sugiere ~20 kN/m3). Aitchison y Kohgo, fuera (spec 018, D9). 'none' es el de este programa (la succión se corta, spec 017, D6), no el 'None' de la referencia, que cuenta la succión entera (~10 kPa arriba en su figura 9.15)."
+}

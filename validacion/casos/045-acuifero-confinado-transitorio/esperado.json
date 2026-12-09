@@ -1,0 +1,55 @@
+{
+  "id": "045-acuifero-confinado-transitorio",
+  "ficha": "VER-GW-23",
+  "fuente": "Ferris (a través de Tao y Xi 2006), la de la ficha: h = h0 + dH erfc(x / sqrt(4 D t)), D = k/(gamma_w mv); comprobada contra diferencias finitas en el acuífero finito en spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/acuifero.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 018, T0b): 1 % de dH en h(x) para x <= 50 ft en cada tiempo de la ficha",
+  "modelo": {
+    "geometria": {
+      "largo_ft": 100.0,
+      "espesor_ft": 5.0,
+      "cota": "el acuífero entre y = -5 ft y 0, todo saturado"
+    },
+    "material": {
+      "k_ft_h": 4.0,
+      "mv_ft2_lb": 0.1,
+      "gamma_w_pcf": 62.4,
+      "D_ft2_h": 0.641
+    },
+    "casos": [
+      {
+        "nombre": "1",
+        "inicial": "la fase 1 estacionaria con 0 en los dos extremos",
+        "izquierda": "5 ft",
+        "derecha": "0 ft"
+      },
+      {
+        "nombre": "2",
+        "inicial": "la fase 1 estacionaria con 5 ft en los dos extremos",
+        "izquierda": "10 ft",
+        "derecha": "5 ft"
+      }
+    ],
+    "tiempos_h": [
+      1,
+      12,
+      24,
+      48,
+      72,
+      120,
+      240,
+      600
+    ],
+    "malla": null,
+    "paso": "por fijar (T12)"
+  },
+  "comparaciones": [
+    {
+      "magnitud": "h(x) para x <= 50 ft, cada tiempo",
+      "unidad": "ft",
+      "valor": "erfc"
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 018, T0b). mv = 0.1 sin unidad en la ficha: en ft2/lb con gamma_w = 62.4 lb/ft3 la altura a 600 h en x = 50 ft es 0.36 ft, la lectura de su figura (~0.4); con gamma_w = 1 serían 4.1 ft. El borde derecho, a la altura inicial: a 600 h erfc(100 ft / sqrt(4 D t)) < 1e-3."
+}

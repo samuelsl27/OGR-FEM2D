@@ -1,0 +1,75 @@
+{
+  "id": "047-presa-desembalse-ssr",
+  "ficha": "VER-SLP-67",
+  "fuente": "Huang y Jia (2009), FS de equilibrio límite y de SSR publicados (sin conseguir), a través del manual de la ficha",
+  "tipo_referencia": "comparacion",
+  "tolerancia_relativa": null,
+  "por_que_la_tolerancia": "Comparación: la ficha no documenta la permeabilidad, la retención, el almacenamiento, las condiciones del flujo ni el desembalse; se eligen aquí y se dicen",
+  "modelo": {
+    "geometria": {
+      "H": 21.3,
+      "coronacion": 7.3,
+      "talud_aguas_arriba_grados": 18.0,
+      "talud_aguas_abajo_grados": 23.0,
+      "cimiento": 7.3,
+      "prolongacion": 33.5,
+      "embalse": 17.1,
+      "unidad": "m"
+    },
+    "material": {
+      "c": 13.8,
+      "phi": 37.0,
+      "gamma": 18.2,
+      "E": 100000.0,
+      "nu": 0.3,
+      "psi": "por decidir (T14)"
+    },
+    "hidraulica": "elegida aquí (T14) y dicha: ks, van Genuchten, mv",
+    "estados": [
+      "seco",
+      "estacionario con el embalse a 17.1 m",
+      "90 h tras el desembalse instantáneo",
+      "1500 h tras él"
+    ],
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "estado": "seco",
+      "talud": "aguas abajo",
+      "lem": 2.43,
+      "fem": 2.5
+    },
+    {
+      "estado": "estacionario",
+      "talud": "aguas abajo",
+      "lem": 1.7,
+      "fem": 1.78
+    },
+    {
+      "estado": "90 h",
+      "talud": "aguas abajo",
+      "lem": 1.92,
+      "fem": 2.08
+    },
+    {
+      "estado": "90 h",
+      "talud": "aguas arriba",
+      "lem": 2.03,
+      "fem": null
+    },
+    {
+      "estado": "1500 h",
+      "talud": "aguas abajo",
+      "lem": 2.38,
+      "fem": 2.42
+    },
+    {
+      "estado": "1500 h",
+      "talud": "aguas arriba",
+      "lem": 2.8,
+      "fem": null
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 018, T0b). Una comparación, como el 041."
+}

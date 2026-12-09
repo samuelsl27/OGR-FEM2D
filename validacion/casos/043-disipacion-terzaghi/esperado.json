@@ -1,0 +1,65 @@
+{
+  "id": "043-disipacion-terzaghi",
+  "ficha": "VER-GW-17",
+  "fuente": "Terzaghi (1923), la serie de la ficha (a través de Lambe y Whitman 1979): ue/u0 = sum (2/M) sin(M Z) exp(-M^2 T), M = pi (2m + 1)/2, T = cv t / H^2, cv = k/(mv gamma_w); comprobada contra volúmenes finitos en spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/disipacion.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 018, T0b): 1 % de u0 en el exceso de cada nudo del eje en cada tiempo de la ficha. El exceso es el de la altura de presión sobre la del estado final (caso 1, nula; caso 2, la hidrostática 1 - y), con la solución exacta de ese campo inicial (la serie con sus coeficientes), no la de u0 uniforme: la altura de presión inicial uniforme de la ficha deja en el caso 2 un exceso inicial de 100 - (1 - y)",
+  "modelo": {
+    "geometria": {
+      "alto": 1.0,
+      "ancho": 0.25,
+      "unidad": "m"
+    },
+    "material": {
+      "k": 1e-05,
+      "mv": 0.01,
+      "unidad_mv": "1/kPa",
+      "gamma_w": 9.81,
+      "cv": 0.00010193679918450561,
+      "retencion": "la de CON-09 (alpha 2.24, n 2.286, theta_s 0.36, theta_r 0): no se lee, todo saturado"
+    },
+    "inicial": {
+      "altura_de_presion": 100.0,
+      "unidad": "m"
+    },
+    "casos": [
+      {
+        "nombre": "1",
+        "flujo": "altura total 1 arriba (y = 1) y 0 abajo (y = 0)",
+        "H": 0.5
+      },
+      {
+        "nombre": "2",
+        "flujo": "altura total 1 arriba; la base impermeable",
+        "H": 1.0
+      }
+    ],
+    "tiempos_s": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000,
+      1250,
+      1500,
+      1750,
+      2000
+    ],
+    "malla": null,
+    "paso": "por fijar (T12)"
+  },
+  "comparaciones": [
+    {
+      "magnitud": "ue/u0 en el eje, cada tiempo",
+      "unidad": "-",
+      "valor": "la serie"
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 018, T0b). Los casos 1 y 2 de la ficha usan los tiempos 100-2000 s (caso 2: 100, 300, 500, 700, 1000, 1500, 2000); aquí, los catorce en los dos."
+}

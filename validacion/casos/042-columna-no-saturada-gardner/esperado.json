@@ -1,0 +1,55 @@
+{
+  "id": "042-columna-no-saturada-gardner",
+  "ficha": "VER-GW-14",
+  "fuente": "Gardner (1958): psi(y) = -(1/alpha) ln[q/Ks + (1 - q/Ks) e^(-alpha y)], deducida de Darcy con k = Ks e^(-alpha psi) y comprobada contra la integración de su ecuación diferencial en spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/columna_gardner.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 018, T0b): 1 % del valor de la cara superior en la altura de presión de los nudos del eje; la solución es suave y la conductividad, constante por triángulo en la presión de su centro (el núcleo), converge con la malla",
+  "modelo": {
+    "geometria": {
+      "alto": 1.0,
+      "ancho": 0.05,
+      "unidad": "m"
+    },
+    "flujo": {
+      "altura_total_base": 0.0,
+      "infiltracion_arriba": [
+        1e-08,
+        -1e-08
+      ],
+      "unidad": "m/s",
+      "permeabilidad": {
+        "ks": 1e-07,
+        "alpha": 1.0,
+        "k_psi": {
+          "modelo": "user",
+          "tabla_kpa_ms": [
+            [
+              0.0,
+              1e-07
+            ],
+            [
+              50.0,
+              6.116043005967496e-10
+            ]
+          ]
+        }
+      },
+      "gamma_w": 9.81
+    },
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "altura de presión en la cara superior, infiltración",
+      "unidad": "m",
+      "valor": -0.841435
+    },
+    {
+      "magnitud": "altura de presión en la cara superior, exfiltración",
+      "unidad": "m",
+      "valor": -1.188535
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 018, T0b). La función de la referencia no está documentada; la de Gardner exponencial es la de la solución, y la tabla log-lineal del núcleo la da exacta (spec 018, D7)."
+}
