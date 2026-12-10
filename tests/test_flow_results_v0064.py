@@ -18,7 +18,8 @@ Invariants protected (each against its closed form, written here):
   imbalance at rounding; with an infiltration q over L, what is applied is
   q L and the heads take it out;
 * **the flow lines** of a uniform field are straight (the core's tracer
-  takes the velocities over their largest: see results/flow.py);
+  traces them as they are since OGR Core 0.2.25, which made it independent
+  of their scale: see results/flow.py);
 * **the free surface** of a level of water at y = 2 is the line y = 2;
 * **the field** of a quantity of the nodes is continuous (each node, one
   value), of the triangles constant in each; a stage without flow says so;

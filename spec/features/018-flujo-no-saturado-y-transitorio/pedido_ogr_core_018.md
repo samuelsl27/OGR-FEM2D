@@ -1,5 +1,10 @@
 # Para OGR-Core — un hallazgo del transitorio (spec 018 de OGR FEM2D)
 
+> **Resuelto en OGR Core 0.2.26** (su CHANGELOG_v0.2.26: `_node_storage`, el almacenamiento y el agua
+> almacenada de cada nudo, elemento a elemento; `_node_props` desaparece). Fijado aquí desde la
+> v0.0.73 (2026-12-11): el caso 044 da lo que daba la columna «media por área» en todos los
+> instantes (`comprobaciones/nodeprops_044.txt`).
+
 > **Pedido el 2026-12-09** por la propietaria, con la medida de abajo. Escrito antes de medir (regla 6: se reporta antes de corregir). No se pide
 > todavía ningún cambio: el caso 044 de OGR FEM2D (GW-18, dos capas) dirá cuánto pesa. Si pesa, se
 > pedirá aquí la corrección, con la medida.

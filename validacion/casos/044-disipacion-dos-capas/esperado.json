@@ -75,8 +75,8 @@
   "medido": {
     "caso_1": 0.00222,
     "caso_2": 0.00203,
-    "caso_3": 0.004,
-    "como": "el error mayor de ue/u0 en 21 puntos del eje y en los ocho tiempos (comprobaciones/medidas_042_046.txt)"
+    "caso_3": 0.00343,
+    "como": "el error mayor de ue/u0 en 21 puntos del eje y en los ocho tiempos, con OGR Core 0.2.26 (v0.0.73); con la 0.2.24, 0.222, 0.203 y 0.400 % (comprobaciones/medidas_042_046.txt)"
   },
-  "hallazgo": "El del núcleo (pedido_ogr_core_018.md): TransientSeepageSolver._node_props da a un nudo de la interfaz el almacenamiento de un solo material. Medido sustituyendo solo esa función por la media por área en este proceso (comprobaciones/nodeprops_044.txt): con h = 0.05 uniforme, el caso 3 pasa de 0.96 % a 0.35 % y el caso 2 al final de 0.21 % a 0.03 %; con h = 0.025, del 0.31 al 0.34 % y del 0.06 al 0.03 %. Baja con la malla (una fila de nudos); con la del caso el 044 cumple."
+  "hallazgo": "El del núcleo (pedido_ogr_core_018.md): TransientSeepageSolver._node_props da a un nudo de la interfaz el almacenamiento de un solo material. Medido sustituyendo solo esa función por la media por área en este proceso (comprobaciones/nodeprops_044.txt): con h = 0.05 uniforme, el caso 3 pasa de 0.96 % a 0.35 % y el caso 2 al final de 0.21 % a 0.03 %; con h = 0.025, del 0.31 al 0.34 % y del 0.06 al 0.03 %. Baja con la malla (una fila de nudos); con la del caso el 044 cumple. Corregido en OGR Core 0.2.26 (el almacenamiento de cada nudo, por elemento), fijado desde la v0.0.73: el caso da lo que daba la media por área en todos los instantes (comprobaciones/nodeprops_044.txt)."
 }

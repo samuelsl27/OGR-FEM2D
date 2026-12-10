@@ -40,8 +40,10 @@ La malla uniforme de 0.025 m quedaba en 1.1 % en t = 0.0005 (la capa límite baj
 √(cv t) = 0.022 m); la graduada la resuelve (`estudios_042_046.txt`).
 
 **Medido** (2026-12-09): **0.22 %** (A), **0.20 %** (A sobre B) y **0.40 %** (B sobre A) de u0.
+Con OGR Core 0.2.26 (2026-12-11, v0.0.73): 0.22, 0.20 y **0.34 %**.
 
 **El hallazgo del núcleo, medido** (`comprobaciones/nodeprops_044.txt`): con `_node_props`
 sustituido en un solo proceso por el almacenamiento medio por área del nudo, el caso 3 con h = 0.05
 uniforme pasa de 0.96 % a 0.35 %, y el caso 2 al final de 0.21 % a 0.03 %. Baja con la malla (es una
-fila de nudos): con la del caso cumple. Queda para OGR-Core (`pedido_ogr_core_018.md`).
+fila de nudos): con la del caso cumple. **Corregido en OGR Core 0.2.26** (el almacenamiento de cada nudo,
+por elemento), fijado desde la v0.0.73: el núcleo da ahora la columna de la media por área.

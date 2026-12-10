@@ -344,16 +344,15 @@ class FlowView:
         return self._core
 
     def _directions(self) -> list[tuple[float, float]]:
-        """The velocities over the largest of them: the same lines (a flow
-        line is the same for the field times any constant). The core's tracer
-        compares a parameter in time with a length (``_exit``, eps = 1e-12
-        times the element size), so with the velocities of a real soil
-        (1e-6 m/s) it took the edge it came in by for its exit and wandered
-        off a uniform field by 1.4 m (found in spec 017, T7, and reported to
-        OGR-Core); with velocities of order 1 it is exact."""
+        """The velocities of the triangles, as they are. Until OGR Core
+        0.2.25 its tracer compared a parameter in time with a length
+        (``_exit``), and with the velocities of a real soil (1e-6 m/s) it
+        wandered off a uniform field by 1.4 m (found in spec 017, T7): they
+        went divided by the largest. The core traces the same lines for the
+        field times any constant since then (its CHANGELOG_v0.2.25), and the
+        division went with the pin to v0.2.26 (v0.0.73)."""
         v = np.asarray(self.data["velocity"], dtype=float)
-        top = float(np.max(np.hypot(v[:, 0], v[:, 1]))) if len(v) else 0.0
-        return [tuple(x) for x in (v / top if top > 0.0 else v)]
+        return [tuple(x) for x in v]
 
     def lines(self, starts) -> list[list[tuple[float, float]]]:
         """The flow line through each point of ``starts`` (both ways)."""

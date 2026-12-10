@@ -1,13 +1,28 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""The finding of _node_props measured: the same case with the storage of a
-node the area-weighted mean of its elements (an experiment: the core's
-method replaced in this process only; saturated, so only Ss is read)."""
-import sys, time, dataclasses; sys.path.insert(0, "tests")
-import _cases_018 as c
-from ogr_core.fem import seepage
+"""The finding of _node_props in case 044 (pedido_ogr_core_018.md).
 
-orig = seepage.TransientSeepageSolver._node_props
+With OGR Core 0.2.24 (the measure of 2026-12-09, nodeprops_044.txt) the
+core gave a node the storage of the first element that holds it; this
+script measured it against the same case with that method replaced, in this
+process only, by the area-weighted mean of its elements. OGR Core 0.2.26
+mounts the storage element by element (``_node_storage``): ``_node_props``
+is gone, the replacement is not needed, and the column "core" is what
+"averaged" was. With a core without ``_node_props`` only that one runs.
+
+Run from the root of the repository:
+    .venv/Scripts/python spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/nodeprops_044.py
+"""
+import dataclasses
+import sys
+
+sys.path[:0] = [".", "tests"]
+import _cases_018 as c  # noqa: E402
+import ogr_core  # noqa: E402
+from ogr_core.fem import seepage  # noqa: E402
+
+orig = getattr(seepage.TransientSeepageSolver, "_node_props", None)
+
 
 def averaged(self):
     mesh = self.mesh
@@ -20,14 +35,19 @@ def averaged(self):
         for nid in e.nodes:
             acc[nid] += a3 * p.specific_storage
             wsum[nid] += a3
-    return [dataclasses.replace(first[i], specific_storage=acc[i] / wsum[i]) if first[i] else None
-            for i in range(mesh.node_count)]
+    return [dataclasses.replace(first[i], specific_storage=acc[i] / wsum[i]) if first[i]
+            else None for i in range(mesh.node_count)]
 
-for label, patch in (("core", None), ("averaged", averaged)):
-    if patch: seepage.TransientSeepageSolver._node_props = patch
+
+runs = [("core", None)] + ([("averaged", averaged)] if orig is not None else [])
+print(f"ogr_core {ogr_core.__version__}")
+for label, patch in runs:
+    if patch:
+        seepage.TransientSeepageSolver._node_props = patch
     for case in (2, 3):
         for size in (0.05, 0.025):
             r = c.measure_044(c.column_044(case, size, 50), case)
-            e = r["errors"]
-            print(f"{label:8s} case {case} h={size}: " + " ".join(f"{t:g}:{v*100:.2f}" for t, v in e.items() if t >= 0.025), flush=True)
-seepage.TransientSeepageSolver._node_props = orig
+            print(f"{label:8s} case {case} h={size}: " + " ".join(
+                f"{t:g}:{v * 100:.2f}" for t, v in r["errors"].items() if t >= 0.025), flush=True)
+if orig is not None:
+    seepage.TransientSeepageSolver._node_props = orig
