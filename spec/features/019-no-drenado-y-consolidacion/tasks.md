@@ -93,3 +93,6 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   rígida deja el residuo en el redondeo (049); la horquilla del 051 depende de las fases; lo que
   entra (un relleno) llevaba el exceso de antes (corregido, con su test). Pendiente de
   la propietaria: cerrar la spec, D1–D20 y CON-03.
+
+*Cerrada el 2026-12-11 por la propietaria*, que aprobó D1–D20 y deja CON-03 (Booker) fuera de los
+que la cierran.

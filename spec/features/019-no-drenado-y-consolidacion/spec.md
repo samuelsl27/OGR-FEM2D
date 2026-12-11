@@ -1,5 +1,8 @@
 # Spec 019 — No drenado y consolidación acoplada
 
+> **Cerrada el 2026-12-11 por la propietaria**, que aprobó D1–D20 (con D8 enmendada en las partes A y
+> B), CON-03 fuera de los que la cierran y los «RF, uno a uno».
+>
 > **Hecha el 2026-12-11 (v0.0.74 a v0.0.77)**, pendiente de cerrar por la propietaria. Los casos 048
 > (CON-01, Terzaghi: p a 0.67 % de q como mucho, U a 0.0042), 049 (CON-02, Mandel: 0.44 %), 050
 > (CON-04: el no drenado sobre la curva de Hill a 4.5·10⁻⁶ y su colapso entre 1.19 y 1.21, frente a
@@ -313,7 +316,7 @@ Y lo de D18.
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D20 escritas; falta su OK)
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D20, el 2026-12-11)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada parámetro nuevo («Los RF, uno a uno»)
 - [x] El no drenado, probado en un punto contra su fuente (regla 8): la columna edométrica, una
       identidad de las ecuaciones, exacta (D17)
