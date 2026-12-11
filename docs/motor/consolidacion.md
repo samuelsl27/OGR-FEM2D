@@ -54,8 +54,9 @@ solver lo dice.
 | Elementos acoplados | En una fase que dura, los activos de un material poroso (`Material.permeability`) o no drenado; en un instante, los de un material no drenado (`Material.undrained`). Los demás no tienen exceso propio |
 | Grados de presión | Uno por esquina de un elemento acoplado (la raíz de las copias de una junta no instalada), después de los de los bulones |
 | Contornos | `Stage.drained`: los nudos donde el exceso es nulo. Un nudo que empieza a drenar con exceso lo pierde **en el primer escalón** de la fase (`imposed_at_start`), y se queda en cero. El resto, impermeable |
-| El exceso entre fases | Por nudo y por punto. Un elemento acoplado toma el de sus nudos; uno activo que no se acopla conserva el de sus puntos (congelado), y su fuerza ∫Bᵀ m pₑ es carga de la fase |
+| El exceso entre fases | Por nudo y por punto. Un elemento acoplado toma el de sus nudos; uno activo que no se acopla conserva el de sus puntos (congelado), y su fuerza ∫Bᵀ m pₑ es carga de la fase; uno que entra (un relleno), sin exceso, y un nudo que entra, con exceso nulo |
 | El solver | Sin búsqueda lineal ni camino regularizado en una fase acoplada (D12); la escala del residuo, la carga de la fase o, si solo disipa, ‖Q p₀‖; una fase que dura nunca se salta por tener los datos de la anterior |
+| La factorización | SuperLU (pivota). En una fase acoplada se guarda la última: una matriz igual, valor a valor (una fase elástica con pasos iguales), no se factoriza otra vez; la elástica de la fase se monta con la tangente de la variante y se factoriza solo si un escalón sin tiempo la pide (v0.0.77: los mismos bits, el caso 048 de 97 s a 32 s) |
 | Juntas | Una junta entre elementos acoplados es impermeable (cada cara su presión); con ley plástica junto a un elemento acoplado, se niega (`joint_coupled`, D13) |
 
 ## Lo que da
@@ -73,4 +74,10 @@ presión **total** (la de la fase más el exceso), y las tensiones totales salen
 | Terzaghi: el error baja al refinar malla y paso | `TestTerzaghi` |
 | El largo plazo = el drenado; k = 0 = el instante; el exceso congelado; el drenaje al empezar | `TestTheLimits` |
 | Rust = la referencia | `TestRustIsTheReference` |
-| Regla 7: θ, 1/M, k, la duración, los nudos drenantes, el no drenado | `TestRuleSeven` |
+| Regla 7: θ, 1/M, k, la duración, los nudos drenantes, el no drenado; la tangente exacta (una iteración por escalón elástico) | `TestRuleSeven` |
+
+## Los casos
+
+048 (CON-01, Terzaghi), 049 (CON-02, Mandel), 050 (CON-04, el cilindro grueso de Hill, no drenado y
+drenado, y las rampas de la ficha como identidades de los dos límites) y 051 (CON-05, la zapata no
+drenada: el colapso de Prandtl con cu = c′ cos φ′): `tests/test_cases_048_051_v0077.py`.

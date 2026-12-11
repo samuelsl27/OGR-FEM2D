@@ -34,7 +34,16 @@
       1.0
     ],
     "t_por_Tv_s": 364.3714285714285,
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_019.py (column_048)",
+      "tipo": "graduada con ventanas",
+      "elemento": "T6",
+      "arriba": 0.05,
+      "medio": 0.2,
+      "abajo": 0.5,
+      "pasos_por_fase": 40,
+      "estudio": "2026-12-11 (spec 019, T11): comprobaciones/estudios_048_051.txt"
+    }
   },
   "comparaciones": [
     {
@@ -105,5 +114,17 @@
       }
     }
   ],
-  "notas": "Escrito antes de medir (spec 019, T0b). La ficha compara U frente a Tv con una malla uniforme y las isocronas con una graduada; aqui, las dos cosas con la malla del estudio."
+  "notas": "Escrito antes de medir (spec 019, T0b). La ficha compara U frente a Tv con una malla uniforme y las isocronas con una graduada; aqui, las dos cosas con la malla del estudio.",
+  "medido": {
+    "p_por_Tv_pct": {
+      "0.0001": 0.339,
+      "0.001": 0.269,
+      "0.01": 0.282,
+      "0.1": 0.274,
+      "1": 0.665
+    },
+    "U_max": 0.0042,
+    "instante": "p = q a 6e-10",
+    "como": "el error mayor de p/q en los nudos del eje y de U en cada Tv (Rust)"
+  }
 }

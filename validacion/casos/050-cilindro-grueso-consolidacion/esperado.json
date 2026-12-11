@@ -21,7 +21,14 @@
       "k": 0.01,
       "agua": "incompresible"
     },
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_019.py (cylinder_050)",
+      "tipo": "uniforme",
+      "elemento": "T6",
+      "h": 0.05,
+      "escalones": 10,
+      "estudio": "2026-12-11 (spec 019, T13): comprobaciones/estudios_048_051.txt"
+    }
   },
   "comparaciones": [
     {
@@ -82,5 +89,25 @@
       "valor": 1.0174084664283276
     }
   ],
-  "notas": "Escrito antes de medir (spec 019, T0b). Las rampas rapida y lenta (la velocidad de carga de la ficha) son identidades de la suite frente a los dos analisis estaticos, no comparaciones con la ficha."
+  "notas": "Escrito antes de medir (spec 019, T0b). Las rampas rapida y lenta (la velocidad de carga de la ficha) son identidades de la suite frente a los dos analisis estaticos, no comparaciones con la ficha.",
+  "medido": {
+    "no_drenado_max_rel": 4.5e-06,
+    "no_drenado_horquilla": [
+      1.19,
+      1.21
+    ],
+    "drenado_elastico_max_rel": 2.3e-08,
+    "drenado_horquilla": [
+      1.01,
+      1.04
+    ],
+    "rampa_rapida_pct": [
+      0.15,
+      0.84
+    ],
+    "rampa_lenta_pct": [
+      -0.17,
+      -0.06
+    ]
+  }
 }

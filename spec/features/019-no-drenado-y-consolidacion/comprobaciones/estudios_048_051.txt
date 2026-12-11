@@ -1,0 +1,43 @@
+Estudios de malla y de paso de los casos 048 a 051 (spec 019, T11 a T13), 2026-12-11.
+Medidos con la variante de Rust (las matrices del acoplamiento, las mismas de la referencia, D1),
+con tests/_cases_019.py. Los tiempos, con la suite corriendo a la vez.
+
+== 048, CON-01 (Terzaghi): el error mayor de p/q en el eje (% de q) y de U, en Tv = 1e-4, 1e-3, 1e-2, 1e-1, 1
+Primero, en el motor con una malla estructurada graduada (40 o 60 T6 en el alto):
+  ny 40, crec. 0.9, 40 pasos/fase, 5 fases:  1.29  0.49  0.21  0.28  0.67  (U <= 0.0041)
+  ny 40, crec. 0.9, 20 pasos, 13 fases:      1.28  0.49  0.18  0.25  0.59
+  ny 60, crec. 0.9, 20 pasos, 13 fases:      0.69  0.35  0.18  0.25  0.59
+  ny 60, crec. 0.88, 40 pasos, 13 fases:     0.59  0.47  0.15  0.19  0.29
+  ny 60, crec. 0.9, 40 pasos, 5 fases:       0.54  0.34  0.21  0.28  0.67
+El de Tv = 1e-4 es de la malla (la capa que disipa mide 0.2 m); el de Tv = 1, del paso uniforme de
+la fase de 0.1 a 1 (Euler implícito, primer orden).
+En el modelo (el mallador con ventanas: arriba en el metro superior, medio hasta 4 m, abajo el resto):
+  arriba 0.10, medio 0.25, abajo 0.5, 40 pasos (2046 nudos):  1.66  0.28  0.29  0.28  0.67   (no cumple)
+  arriba 0.05, medio 0.20, abajo 0.5, 40 pasos (5537 nudos):  0.34  0.27  0.28  0.27  0.67   U <= 0.0042
+  arriba 0.04, medio 0.15, abajo 0.4, 60 pasos (8689 nudos):  0.21  0.19  0.20  0.18  0.44   U <= 0.0028
+La del caso: arriba 0.05, medio 0.20, abajo 0.5, 40 pasos por fase (32 s). El instante, p = q a 6e-10.
+
+== 049, CON-02 (Mandel): el error mayor de p/q (% de q) en el centro (nueve tiempos) y en la línea media (cinco)
+La placa: E = 1e8 kPa, 0.5 m, sobre la junta de kn = 1e6 kPa/m y ks = 0. Con E = 1e10 (0.2 m) y kn = 1e8
+el residuo no bajaba de 4e-7 (el redondeo de una rigidez 5e7 veces la del suelo): sin convergencia.
+  h 0.10, 10 pasos/fase (2047 nudos): centro máx 0.85 (Tv = 0.3); línea máx 1.44 (Tv = 1e-4, x/a = 0.9)
+  h 0.10, 40 pasos (2047 nudos):      centro máx 0.22; línea máx 1.54
+  h 0.05, 20 pasos (8122 nudos):      centro máx 0.44 (Tv = 0.3); línea máx 0.25   <- la del caso (58 s)
+  h 0.05, 40 pasos (8122 nudos):      centro máx 0.22; línea máx 0.30
+El instante, p = q/2 en el centro, exacto.
+
+== 050, CON-04 (cilindro grueso): 2G u_a/(c' a) frente a Hill (no drenado) y Lamé (drenado, elástico)
+  h 0.025, 20 escalones (3997 nudos): no drenado, 0.000 % en las 13 fases; falla en 1.21 (1.19 converge;
+    colapso 1.2006); drenado, elástico exacto, falla en 1.04 (1.01 converge; colapso 1.0174). 84 s y 35 s.
+  h 0.05, 10 escalones (1125 nudos):  no drenado, 4.5e-6 relativo; la misma horquilla; drenado 2.3e-8;
+    la misma horquilla. 11 s y 7 s   <- la del caso
+Las rampas de la ficha (las identidades): rápida (w = 1e4) frente al no drenado, +0.15 a +0.84 %; lenta
+(w = 0.01) frente al drenado, -0.17 a -0.06 %.
+
+== 051, CON-05 (zapata no drenada): la horquilla del colapso, (2 + pi) cu = 4.8315
+  cerca 0.2, bajo 0.1, 10 escalones, presiones 1, 2, 3, 3.5, 4, 4.3, ..., 5.1 (10120 nudos): converge 4.8,
+    falla 4.85 (289 s)
+  cerca 0.25, bajo 0.125, presiones 3, 4.6, 4.75, 4.9, 5.05 (7019 nudos): falla en 4.6, desde 3.0: el salto
+    de carga es demasiado grande para 10 escalones con las particiones (no es el colapso)
+  cerca 0.2, bajo 0.1, presiones 3, 4.6, 4.75, 4.9, 5.05 (10120 nudos): converge 4.75, falla 4.9 (122 s)
+    <- la del caso

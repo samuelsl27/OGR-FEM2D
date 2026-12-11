@@ -20,7 +20,22 @@
       "psi": 0.0,
       "agua": "incompresible"
     },
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_019.py (footing_051)",
+      "tipo": "graduada con ventanas",
+      "elemento": "T6",
+      "h_bajo": 0.1,
+      "h_cerca": 0.2,
+      "escalones": 10,
+      "presiones": [
+        3.0,
+        4.6,
+        4.75,
+        4.9,
+        5.05
+      ],
+      "estudio": "2026-12-11 (spec 019, T13): comprobaciones/estudios_048_051.txt"
+    }
   },
   "comparaciones": [
     {
@@ -29,5 +44,10 @@
       "valor": 4.831516675665366
     }
   ],
-  "notas": "Escrito antes de medir (spec 019, T0b)."
+  "notas": "Escrito antes de medir (spec 019, T0b).",
+  "medido": {
+    "converge": 4.75,
+    "falla": 4.9,
+    "colapso": 4.8315
+  }
 }

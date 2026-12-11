@@ -38,4 +38,10 @@ p/q en el eje y U = s/s∞ con s el asiento de la cara superior y s∞ = q H/Eoe
 
 ## Malla, paso y resultado
 
-Por fijar (T11).
+**T6 graduados con ventanas del mallador: 0.05 m en el metro superior, 0.2 m hasta 4 m, 0.5 m el
+resto** (5537 nudos), **40 pasos por fase** (`comprobaciones/estudios_048_051.txt`). El error de
+Tv = 1e-4 es de la malla (la capa que disipa mide 0.2 m); el de Tv = 1, del paso uniforme de la fase
+de 0.1 a 1 (Euler implícito).
+
+**Medido** (2026-12-11): p/q a **0.34, 0.27, 0.28, 0.27 y 0.67 %** de q en Tv = 1e-4 … 1; U a 0.0042
+como mucho; el instante, p = q a 6·10⁻¹⁰.

@@ -1288,6 +1288,20 @@ class _Structures:
         return out
 
 
+class _Deferred:
+    """A factorisation made the first time it solves (the elastic one of a
+    coupled stage, spec 019: an increment with a step of time does not use
+    it)."""
+
+    def __init__(self, make):
+        self._make, self._done = make, None
+
+    def solve(self, rhs):
+        if self._done is None:
+            self._done = self._make()
+        return self._done.solve(rhs)
+
+
 def _yielding(result) -> bool:
     """Whether a point of a triangle or of a beam is plastic: the tangent of
     the next correction is then not the elastic one."""
@@ -1497,10 +1511,23 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     # the key of the elastic stiffness kept: a factorisation is of its solver
     factorise.variant = f"{variant.name}:{'superlu' if own is None else 'own'}"
 
+    # a coupled stage (spec 019) keeps the last factorisation of its tangent:
+    # the same values (an elastic stage, the same step of time) are not
+    # factorised again; the same matrix, the same solve
+    last_factorised: list = [None, None]
+
     def factorise_values(values, number: int, iteration: int):
         """The tangent of an iteration from the stiffness of every point
         (the pattern ``rows``, ``cols``)."""
         if tangent_solver is None:
+            if coupled is not None:
+                values = np.asarray(values, dtype=np.float64)
+                if last_factorised[0] is not None and np.array_equal(values, last_factorised[0]):
+                    return last_factorised[1]
+                got = factorise_tangent(coo_matrix((values, (rows, cols)),
+                                                   shape=(n_dofs, n_dofs)), number, iteration)
+                last_factorised[0], last_factorised[1] = values.copy(), got
+                return got
             return factorise_tangent(coo_matrix((values, (rows, cols)),
                                                 shape=(n_dofs, n_dofs)), number, iteration)
         try:
@@ -1533,7 +1560,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         except RuntimeError as err:
             raise SingularTangentError(number, iteration, str(err)) from None
 
-    k_elastic, elastic = _elastic_of(model, free, factorise)
+    if coupled is None:
+        k_elastic, elastic = _elastic_of(model, free, factorise)
+    else:
+        k_elastic = elastic = None          # a coupled stage: below, from the variant's
 
     start0 = np.array(initial_stresses, dtype=np.float64)
     if project_start is None or isinstance(project_start, (bool, np.bool_)):
@@ -1549,6 +1579,15 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             projected = np.array(update(start0, states0, np.zeros(n_dofs), 0, 0)[0].stresses,
                                  dtype=np.float64)
             start0 = np.where(mask[:, None], projected, start0)
+    if coupled is not None:
+        # the elastic stiffness of a coupled stage (spec 019): the variant's
+        # tangent with no increment (elastic: every point inside or on its
+        # surface) and the coupling's of the instant, factorised only if an
+        # increment of no time asks for it
+        coupled.dt = 0.0
+        zero_values = update(start0, states0, np.zeros(n_dofs), 0, 0)[0].stiffness.ravel()
+        k_elastic = coo_matrix((zero_values, (rows, cols)), shape=(n_dofs, n_dofs))
+        elastic = _Deferred(lambda: factorise_values(zero_values, 0, 0))
     f_start = prepared.internal_forces(start0)
     # the size of the forces in play, before they cancel: with an infinite
     # boundary (spec 016, D3) the forces of the triangles on it and those of

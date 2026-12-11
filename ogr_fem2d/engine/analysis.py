@@ -790,6 +790,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         for e in entered:
             for g in range(e * per_element, (e + 1) * per_element):
                 stresses[g], states[g] = zero_stress, zero_state
+                if porous:
+                    excess_points[g] = 0.0          # and with no excess (spec 019)
         # a beam that enters starts with no forces (spec 013, D9): one out of
         # the stage before has no state (None), as every outcome leaves it
         # a change of material (D3): stresses kept, state variables nought, the
@@ -826,6 +828,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         entered_nodes += tuple(n for n, r in sorted(root.items()) if r in entered_nodes)
         for n in entered_nodes:
             displacement[2 * n] = displacement[2 * n + 1] = 0.0
+            if porous:
+                excess_nodes[n] = 0.0
         for r in turning:
             if r not in turning_before:
                 rotations[r] = 0.0

@@ -236,6 +236,30 @@ class TestTheLimits:
         assert np.allclose(second.displacement, first.displacement, atol=1e-12)
         assert not any(second.coupled)
 
+    def test_what_enters_has_no_excess(self):
+        # a column of two layers; the upper one excavated after the instant and
+        # filled again with a drained material: it comes back unstressed and
+        # with no excess (spec 019), so with no load nothing moves
+        mesh, m = _column(ny=4, stages=(("instant", {}), ("instant", {}), ("instant", {})))
+        upper = tuple(all(mesh.nodes[n][1] >= 0.5 * H for n in e[:3]) for e in m.elements)
+        lower_nodes = {n for e, u in zip(m.elements, upper) if not u for n in e}
+        second = replace(m.stages[1], active=tuple(not u for u in upper), edge_loads=(),
+                         restraints=tuple(r for r in m.stages[1].restraints
+                                          if r.node in lower_nodes))
+        # the third: the same as the second but the upper layer back, drained
+        third = replace(m.stages[2], element_material=tuple(1 if u else 0 for u in upper))
+        m = replace(m, materials=m.materials + (em.Material(Elastic(E, NU), 0.0),),
+                    stages=(m.stages[0], second, third))
+        out = analysis.run(m)
+        top = [n for n, (_x, y) in enumerate(mesh.nodes) if y == H]
+        assert all(abs(out[0].excess_nodes[n] - Q) < 1e-10 for n in top)
+        per = m.n_points // len(m.elements)
+        assert all(out[2].excess_points[g] == 0.0 for e, u in enumerate(upper) if u
+                   for g in range(e * per, (e + 1) * per))
+        # the upper layer enters unstressed under the same load of the top: it
+        # carries it, and the lower layer, coupled, takes the difference
+        assert out[2].solved
+
     def test_a_node_drained_later_loses_its_excess(self):
         _mesh, m = _column(ny=5, stages=(("instant", {}), ("consolidate", (1.0, {}))), steps=4)
         first, second = analysis.run(m)

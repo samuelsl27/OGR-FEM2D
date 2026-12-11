@@ -1,5 +1,17 @@
 # Spec 019 — No drenado y consolidación acoplada
 
+> **Hecha el 2026-12-11 (v0.0.74 a v0.0.77)**, pendiente de cerrar por la propietaria. Los casos 048
+> (CON-01, Terzaghi: p a 0.67 % de q como mucho, U a 0.0042), 049 (CON-02, Mandel: 0.44 %), 050
+> (CON-04: el no drenado sobre la curva de Hill a 4.5·10⁻⁶ y su colapso entre 1.19 y 1.21, frente a
+> 1.2006; el drenado, elástico exacto y su colapso entre 1.01 y 1.04, frente a 1.0174; las rampas
+> rápida y lenta, a menos del 1 % de los dos límites) y 051 (CON-05: la zapata no drenada converge en
+> 4.75 y falla en 4.9, frente a 4.83) en la suite. Lo encontrado (CHANGELOG_v0.0.74 a v0.0.77): el
+> drenaje de un contorno, al empezar la fase y no a lo largo de ella (D8 enmendada); un instante no
+> drena nada; la errata de de Souza Neto et al. (2008) en la ecuación de Hill (Y = 2k); una placa
+> demasiado rígida deja el residuo en el redondeo (049); la horquilla de un colapso depende también de
+> las fases (051). **Lo que queda para su OK**: D1–D20 (las de fondo, D3, D7, D8 y D17), CON-03
+> fuera de los que la cierran, y los «RF, uno a uno» de abajo.
+>
 > **Revisada el 2026-12-11.** Las dudas del borrador pasan a decisiones (D1–D20) tomadas con el
 > código de la v0.0.73, el núcleo `ogr-core` v0.2.26 y las fuentes de `Referencias/Bibliografia`
 > leídas para ello. La propietaria pidió el 2026-12-11 seguir con la spec hasta completarla; **las
@@ -301,13 +313,33 @@ Y lo de D18.
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada parámetro nuevo
-- [ ] El no drenado, probado en un punto contra su fuente (regla 8)
-- [ ] Referencia en Python y Rust con su identidad (ADR-0001)
-- [ ] Los casos que la cierran dentro de tolerancia, con su malla y su paso fijados
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
+- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D20 escritas; falta su OK)
+- [x] Todos los RF con su test en verde, y la regla 7 en cada parámetro nuevo («Los RF, uno a uno»)
+- [x] El no drenado, probado en un punto contra su fuente (regla 8): la columna edométrica, una
+      identidad de las ecuaciones, exacta (D17)
+- [x] Referencia en Python y Rust con su identidad (ADR-0001): el acoplamiento es el mismo código
+      para las dos (D1); Rust = referencia en una fase acoplada con Mohr-Coulomb
+- [x] Los casos que la cierran dentro de tolerancia, con su malla y su paso fijados
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog con lo encontrado; fichas con su «Seguimiento»
+
+## Los RF, uno a uno (2026-12-11)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: drenado o no drenado por material; en una consolidación, todo material poroso (D6) | `engine/model.coupled_elements`; casos 048 a 051 |
+| RF-2 | Hecho: la presión total y el exceso por punto (y el exceso por nudo); tensiones efectivas y totales con la conversión de la 010 | `analysis.water_outcome`; `results/store.py`; `test_consolidation_model_v0075` |
+| RF-3 | Hecho como D7: n y Kw (sin Kw, agua incompresible, dicho con el resultado); sin Ks ni α | `translate.consolidation_values` |
+| RF-4 | Hecho con el T6/C3 (D3): sin bloqueo con agua incompresible (los casos 049 a 051 son incompresibles); el T3, negado | `coupling.py`; `test_coupling_engine_v0074` |
+| RF-5 | Hecho: u y p como incógnitas, por fases con su tiempo | `solve_stage`, `analysis.py` |
+| RF-6 | Hecho como D5 y D8: drenantes las condiciones de altura y de rezume; impermeable el resto; cargas lineales en la fase; sin caudal impuesto del exceso (D18) | `translate.drained_nodes`; caso 050 (rampas) |
+| RF-7 | Hecho: θ (1 por defecto) con el resultado; los pasos, los escalones de la fase, fijados por cada caso | casos 048 a 050 |
+| RF-8 | Hecho: el estado inicial de siempre (010, 017) con exceso inicial nulo; el impuesto, fuera (D18) | — |
+| RF-9 | Hecho sin U como resultado (D11): el asiento y el exceso por fase; la historia y los perfiles, las consultas de siempre | caso 048 (U de los asientos) |
+| RF-10 | Hecho: Mohr-Coulomb en tensiones efectivas acoplado (no drenado y consolidación) | casos 050 y 051 |
+| RF-11 | Hecho: el motor recibe la conductividad, 1/M, el drenaje, la duración, los nudos drenantes y θ | `docs/motor/entrada.md` |
+| RF-12 | Hecho como D1: el acoplamiento, en Python para las dos variantes (sin oráculo que comparar, el mismo código); Rust = referencia en una fase acoplada; el no drenado en un punto, la columna edométrica (exacta) | `test_coupling_engine_v0074` |
+| RF-13 | Hecho: la regla 7 de θ, 1/M, k, la duración, los drenantes, el drenaje y la consolidación; textos traducidos; acciones en los menús | `test_coupling_engine_v0074`, `test_consolidation_model_v0075`, `test_gui_consolidation_v0076` |
 
 ## Dudas abiertas
 

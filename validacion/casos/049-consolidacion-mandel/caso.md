@@ -38,4 +38,9 @@ tiempos de la ficha: la serie de `mandel.py` (p(x, 0⁺) = q/2).
 
 ## Malla, paso y resultado
 
-Por fijar (T12).
+**T6 uniformes de 0.05 m y 20 pasos por fase**; la placa, E = 10⁸ kPa y 0.5 m, sobre una junta de
+kn = 10⁶ kPa/m y ks = 0 (`comprobaciones/estudios_048_051.txt`). Con una placa de 10¹⁰ kPa el residuo
+no bajaba de 4·10⁻⁷: la rigidez 5·10⁷ veces la del suelo lo deja en el redondeo.
+
+**Medido** (2026-12-11): p/q a **0.44 %** de q en el centro como mucho (en Tv = 0.3) y a **0.25 %** en
+la línea media; el instante, q/2; el efecto de Mandel-Cryer (0.53 q en el centro en Tv = 0.01).

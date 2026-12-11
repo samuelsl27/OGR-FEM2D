@@ -37,4 +37,10 @@ La curva de Hill (p, 2G u_a/(c′ a)) en `esperado.json`; los colapsos.
 
 ## Malla, paso y resultado
 
-Por fijar (T13).
+**T6 uniformes de 0.05 m y 10 escalones por fase** (1125 nudos;
+`comprobaciones/estudios_048_051.txt`).
+
+**Medido** (2026-12-11): **no drenado**, la curva de Hill a 4.5·10⁻⁶ relativo en las 13 fases; converge
+1.19 y falla 1.21 (colapso 1.2006). **Drenado**, el tramo elástico a 2.3·10⁻⁸; converge 1.01 y falla
+1.04 (colapso 1.0174). **Las rampas** de la ficha: la rápida (ω = 10⁴) da el no drenado a +0.15 …
++0.84 %; la lenta (ω = 0.01), el drenado a −0.17 … −0.06 %.

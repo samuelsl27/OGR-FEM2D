@@ -65,7 +65,9 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
   *Hecho el 2026-12-11* (CHANGELOG_v0.0.75), en un mismo commit con la parte C. Lo encontrado: un
   instante no drena nada (con el contorno drenante en la fase no drenada la presión oscilaba junto a
-  él, hasta 1.5 q; D8 al día). Mutaciones, anotadas en T10.
+  él, hasta 1.5 q; D8 al día). Mutaciones de B y C, 8 de 8 (un instante que drena, 1/M, los
+  escalones de una consolidación, θ en la huella, la duración en el `.h5`, la consolidación al leer,
+  θ y `clear` en los diálogos).
 
 ## Parte C — v0.0.76: la ventana
 
@@ -77,8 +79,17 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte D — v0.0.77: los casos y el cierre
 
-- [ ] T11. **El caso 048** (CON-01): estudio de malla y de paso, medido y en la suite.
-- [ ] T12. **El caso 049** (CON-02): lo mismo.
-- [ ] T13. **Los casos 050** (CON-04) **y 051** (CON-05): lo mismo.
-- [ ] T14. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/`, el plan de desarrollo
+- [x] T11. **El caso 048** (CON-01): estudio de malla y de paso, medido y en la suite.
+- [x] T12. **El caso 049** (CON-02): lo mismo.
+- [x] T13. **Los casos 050** (CON-04) **y 051** (CON-05): lo mismo.
+- [x] T14. **El cierre**: los RF uno a uno, la regla 7 y la 12, `docs/motor/`, el plan de desarrollo
   y la hoja de ruta, las fichas con su «Seguimiento», el changelog de la v0.0.77, la suite entera.
+
+  *Hecho el 2026-12-11* (CHANGELOG_v0.0.77; `comprobaciones/estudios_048_051.txt`): 048 (0.34, 0.27,
+  0.28, 0.27 y 0.67 % de q; U a 0.0042), 049 (0.44 % en el centro, 0.25 % en la línea), 050 (Hill a
+  4.5·10⁻⁶, horquillas 1.19/1.21 y 1.01/1.04, rampas a menos del 1 %) y 051 (4.75/4.9 frente a 4.83).
+  Lo encontrado: la factorización de una fase acoplada se repetía en cada iteración aunque la matriz
+  fuera la misma (×3 de tiempo; ahora se guarda la última, los mismos bits); una placa demasiado
+  rígida deja el residuo en el redondeo (049); la horquilla del 051 depende de las fases; lo que
+  entra (un relleno) llevaba el exceso de antes (corregido, con su test). Pendiente de
+  la propietaria: cerrar la spec, D1–D20 y CON-03.

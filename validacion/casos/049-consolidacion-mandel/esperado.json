@@ -31,7 +31,17 @@
       "1": 1707.9910714285713
     },
     "placa": "region elastica rigida sobre una junta elastica, ks = 0; por fijar",
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_019.py (layer_049)",
+      "tipo": "uniforme",
+      "elemento": "T6",
+      "h": 0.05,
+      "pasos_por_fase": 20,
+      "placa_espesor": 0.5,
+      "placa_E": 100000000.0,
+      "junta_kn": 1000000.0,
+      "estudio": "2026-12-11 (spec 019, T12): comprobaciones/estudios_048_051.txt"
+    }
   },
   "comparaciones": [
     {
@@ -91,5 +101,11 @@
       }
     }
   ],
-  "notas": "Escrito antes de medir (spec 019, T0b). Tv = c t/(3 a^2), la definicion de la ficha."
+  "notas": "Escrito antes de medir (spec 019, T0b). Tv = c t/(3 a^2), la definicion de la ficha.",
+  "medido": {
+    "centro_max_pct": 0.435,
+    "linea_max_pct": 0.251,
+    "instante": "p = q/2",
+    "como": "el error mayor de p/q en el centro (nueve tiempos) y en la línea media (cinco)"
+  }
 }
