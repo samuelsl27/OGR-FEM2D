@@ -1,0 +1,76 @@
+# Tareas — Spec 020, complementos del análisis de taludes por SSR
+
+> **Escritas el 2026-12-11** con D1–D22 de `spec.md` y el plan de `plan.md`.
+
+Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
+- este archivo y el changelog de su parte, al día;
+- la suite entera en verde
+  (`QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py --jobs 8`);
+- el commit en `main`, sin push hasta que la propietaria lo pida.
+
+Cada test lleva su cabecera y tiene dientes: mutaciones sistemáticas, anotadas aquí. Las tareas de
+interfaz cierran además con la lista por componente de `spec/constitution/guia-de-interfaz.md`. Si
+una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
+
+## Antes de programar
+
+- [x] T0. **Spec, plan y tareas**, con D1–D22, en un commit propio, con `plan_de_desarrollo.md` al
+  día en la fila y la sección de la 020.
+- [ ] T0b. **Los casos 052 a 056 escritos antes de medir** (D18): `caso.md` y `esperado.json` con la
+  fuente, los valores (`comprobaciones/gibson.py`, `curva_potencial.py`), las tolerancias y su
+  porqué; las mallas por fijar. La coronación de Baker, resuelta en la fuente de la ficha.
+
+## Parte A — v0.0.78: el motor
+
+- [ ] T1. **El sismo** (D5–D7): `Stage.seismic` del motor; la fuerza de masa γ (kh, kv − 1) en
+  `stage_load` y en `excavation_force`; las reglas.
+
+  *Hecho cuando:* con kh = kv = 0, los mismos bits; el sismo = la gravedad girada y escalada (un
+  bloque elástico); kh y kv mueven el número.
+- [ ] T2. **Los valores por punto** (D12, D14): `Material.point_values`, `law_at`; `solver.Model.point_laws`
+  y `geometry`; `analysis`; el SSR; el camino regularizado; las reglas (nombres, longitud, la ley de
+  cada punto); la consolidación con E variable, negada.
+
+  *Hecho cuando:* valores iguales a los del material dan los mismos bits; la columna edométrica con
+  E lineal contra su integral cerrada; Rust = referencia; el SSR reduce cada punto.
+- [ ] T3. **La curva potencial** (D8–D11): `power_curve.py` (F, el potencial, los retornos, la
+  tangente), KIND 4, la reducción, la variante de Rust que la delega, las reglas. Empieza
+  `CHANGELOG_v0.0.78.md`.
+
+  *Hecho cuando:* regla 8: con b = 1 los mismos estados que Mohr-Coulomb en trayectorias variadas;
+  con b < 1 el círculo devuelto es tangente a la envolvente (con una distancia calculada aparte);
+  la tangente consistente contra diferencias finitas; el vértice con r > 0 y su negativa con r = 0;
+  el SSR, a/F exacto.
+- [ ] T4. **Regla 7 y cierre de la parte A**: kh, kv, cada valor por punto, a, b, d y r mueven el
+  número; `docs/motor/`; el changelog, la versión 0.0.78, la suite entera.
+
+## Parte B — v0.0.79: el modelo, el archivo, la traducción y la apertura
+
+- [ ] T5. **El modelo y el archivo 15** (D16): `Stage.kh`, `kv`; la ley `power_curve`;
+  `Variation`; el contorno `tension_crack` y `TensionCrack`; reglas; `ogr_file` (lee la 14),
+  `formato.md`, la huella, `edit.py`.
+- [ ] T6. **La traducción** (D2–D5, D13): `cracks.py`, `variations.py`; el sismo de cada fase; el
+  agua de la grieta; los valores por punto; lo que se niega; `*_values` con el resultado.
+
+  *Hecho cuando:* la grieta seca = un material con σt = 0 en la franja; la llena = la presión dada
+  a mano; la variación con Δ = 0, los mismos bits; desde la cima del estrato = desde una cota en un
+  estrato horizontal; el corte; el error de un valor negativo.
+- [ ] T7. **La apertura de Slip2D** (D20): el sismo con su signo, la grieta y su agua, la curva, los
+  no drenados; lo que no viene, dicho.
+- [ ] T8. **Las operaciones y el informe** (D15, D16): los argumentos nuevos; el catálogo; el
+  informe; el changelog, la versión 0.0.79, la suite entera.
+
+## Parte C — v0.0.80: la ventana
+
+- [ ] T9. **Los diálogos** (D17): kh y kv en las fases; la curva y las variaciones en el material;
+  el contorno de grieta y su agua; la flecha del sismo; traducción; menús.
+- [ ] T10. **Cierre de la parte C**: la lista por componente de la guía; el changelog, la versión
+  0.0.80, la suite entera.
+
+## Parte D — v0.0.81: los casos y el cierre
+
+- [ ] T11. **052 y 053**: las mallas, los modelos, las medidas.
+- [ ] T12. **054 y 055**.
+- [ ] T13. **056** y las fichas con su «Seguimiento».
+- [ ] T14. **Cierre**: «Los RF, uno a uno» en `spec.md`; el plan de desarrollo; el changelog, la
+  versión 0.0.81, la suite entera.
