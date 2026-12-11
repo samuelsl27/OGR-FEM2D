@@ -144,6 +144,24 @@ def stiffness(shape, xy: list[tuple[float, float]], d: list[list[float]], rule: 
     return k
 
 
+def stiffness_at(shape, xy: list[tuple[float, float]], ds: list[list[list[float]]],
+                 rule: Rule, axisymmetric: bool = False) -> list[list[float]]:
+    """``stiffness`` with one D per point of ``rule`` (spec 020, D12): with
+    every D the same, the same numbers, bit for bit."""
+    m = 2 * len(shape.NODES_L)
+    k = [[0.0] * m for _ in range(m)]
+    for ((l1, l2, l3), w), d in zip(rule.points, ds, strict=True):
+        b, det = b_matrix(shape, xy, l1, l2, l3, axisymmetric)
+        factor = weight(shape, xy, l1, l2, l3, w, det, axisymmetric)
+        rows = len(b)
+        db = [[sum(d[i][q] * b[q][c] for q in range(rows)) for c in range(m)]
+              for i in range(rows)]
+        for r in range(m):
+            for c in range(m):
+                k[r][c] += factor * sum(b[i][r] * db[i][c] for i in range(rows))
+    return k
+
+
 def internal_forces(shape, xy: list[tuple[float, float]],
                     stresses: list[tuple[float, float, float, float]], rule: Rule,
                     axisymmetric: bool = False) -> list[float]:

@@ -30,18 +30,18 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte A — v0.0.78: el motor
 
-- [ ] T1. **El sismo** (D5–D7): `Stage.seismic` del motor; la fuerza de masa γ (kh, kv − 1) en
+- [x] T1. **El sismo** (D5–D7): `Stage.seismic` del motor; la fuerza de masa γ (kh, kv − 1) en
   `stage_load` y en `excavation_force`; las reglas.
 
   *Hecho cuando:* con kh = kv = 0, los mismos bits; el sismo = la gravedad girada y escalada (un
   bloque elástico); kh y kv mueven el número.
-- [ ] T2. **Los valores por punto** (D12, D14): `Material.point_values`, `law_at`; `solver.Model.point_laws`
+- [x] T2. **Los valores por punto** (D12, D14): `Material.point_values`, `law_at`; `solver.Model.point_laws`
   y `geometry`; `analysis`; el SSR; el camino regularizado; las reglas (nombres, longitud, la ley de
   cada punto); la consolidación con E variable, negada.
 
   *Hecho cuando:* valores iguales a los del material dan los mismos bits; la columna edométrica con
   E lineal contra su integral cerrada; Rust = referencia; el SSR reduce cada punto.
-- [ ] T3. **La curva potencial** (D8–D11): `power_curve.py` (F, el potencial, los retornos, la
+- [x] T3. **La curva potencial** (D8–D11): `power_curve.py` (F, el potencial, los retornos, la
   tangente), KIND 4, la reducción, la variante de Rust que la delega, las reglas. Empieza
   `CHANGELOG_v0.0.78.md`.
 
@@ -49,8 +49,16 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   con b < 1 el círculo devuelto es tangente a la envolvente (con una distancia calculada aparte);
   la tangente consistente contra diferencias finitas; el vértice con r > 0 y su negativa con r = 0;
   el SSR, a/F exacto.
-- [ ] T4. **Regla 7 y cierre de la parte A**: kh, kv, cada valor por punto, a, b, d y r mueven el
+- [x] T4. **Regla 7 y cierre de la parte A**: kh, kv, cada valor por punto, a, b, d y r mueven el
   número; `docs/motor/`; el changelog, la versión 0.0.78, la suite entera.
+
+  *Hecho el 2026-12-11* (CHANGELOG_v0.0.78). Lo encontrado: pasado el vértice de una envolvente
+  curva las dos direcciones de una arista coinciden y su sistema es singular (el Newton de la arista
+  arranca del retorno al plano); con b = 1 la recta sigue pasado el vértice y así la curva es
+  Mohr-Coulomb en tensiones y tangentes (1e-14); la columna con E lineal converge con orden 2.
+  Mutaciones, 5 de 5. Suite: 1970, 2 fallos que no eran del cambio de comportamiento: la clave de
+  la rigidez guardada (`test_solver_elastic_kept`, el orden de la clave, corregido) y el test de
+  reloj `test_case_005` (ambiental, verde solo).
 
 ## Parte B — v0.0.79: el modelo, el archivo, la traducción y la apertura
 

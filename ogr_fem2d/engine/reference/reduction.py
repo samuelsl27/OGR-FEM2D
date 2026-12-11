@@ -26,6 +26,9 @@ material table and the engine does not know it is reduced (rule 11):
   divided (D8: the plane-strain match is not linear in phi).
 * **elastic**: itself; nothing to reduce.
 * **Hoek-Brown**: refused (D9), until Benz et al. (2008) is read.
+* **the power curve** (spec 020, D11): tau / F exactly, a / F with b, d and
+  the dilatancy ratio as they are (the apex, sigma_n = -d, does not move, as
+  that of Mohr-Coulomb).
 
 With F = 1 the law is returned itself, bit for bit: arctan(tan x) is not x
 in the last bit, and the trial with F = 1 has to be the stage as computed.
@@ -40,6 +43,7 @@ from .drucker_prager import DruckerPrager
 from .elastic import Elastic
 from .hoek_brown import HoekBrown
 from .mohr_coulomb import MohrCoulomb
+from .power_curve import PowerCurve
 
 
 class NotReducible(ValueError):
@@ -63,6 +67,8 @@ def reduced(law, factor: float):
             "of stresses it does not say how to choose (spec 009, D9)")
     if isinstance(law, Elastic):
         return law
+    if isinstance(law, PowerCurve):
+        return law if factor == 1.0 else law.replace(a=law.a / factor)
     if not isinstance(law, (MohrCoulomb, DruckerPrager)):
         raise NotReducible(f"no reduction rule for {type(law).__name__}")
     if factor == 1.0:

@@ -84,7 +84,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Callable, NamedTuple, Optional, Sequence
 
 from . import analysis
-from .model import EngineModel, Material
+from .model import EngineModel, Material, law_at
 from .reference import solver
 from .reference import joint as _joint
 from .reference.elastic import Elastic
@@ -336,7 +336,8 @@ def trial_model(m: EngineModel, factor: float, reduce: Optional[Sequence[bool]] 
     tables = [m.element_material] + [s.element_material for s in m.stages
                                      if s.element_material is not None]
     plastic_use = {k for table in tables for k, out in zip(table, elastic) if not out}
-    materials = [Material(reduced(mat.law, factor), mat.unit_weight)
+    materials = [Material(reduced(mat.law, factor), mat.unit_weight,
+                          point_values=_reduced_values(mat, factor))
                  if reduce[k] and k in plastic_use else mat
                  for k, mat in enumerate(m.materials)]
     copies: dict[int, int] = {}
@@ -350,8 +351,11 @@ def trial_model(m: EngineModel, factor: float, reduce: Optional[Sequence[bool]] 
             if k not in copies:
                 law, weight = m.materials[k].law, m.materials[k].unit_weight
                 copies[k] = len(materials)
+                # an elastic copy keeps the E of each point (spec 020, D12)
+                young = tuple((n, v) for n, v in m.materials[k].point_values if n == "young")
                 materials.append(Material(law if isinstance(law, Elastic)
-                                          else Elastic(law.young, law.poisson), weight))
+                                          else Elastic(law.young, law.poisson), weight,
+                                          point_values=young))
             out_table[e] = copies[k]
         return tuple(out_table)
     element_material = copied(m.element_material)
@@ -363,6 +367,25 @@ def trial_model(m: EngineModel, factor: float, reduce: Optional[Sequence[bool]] 
         # the joints (spec 015, D11): each law reduced if it is marked to be
         out = replace(out, joint_laws=tuple(_joint.reduced(law, factor) for law in m.joint_laws))
     return out if stages == m.stages else replace(out, stages=stages)
+
+
+def _reduced_values(mat: Material, factor: float):
+    """The values per point of a material reduced (spec 020, D12): the law of
+    each point reduced by its own rule, and its varying parameters read back,
+    so that every rule of reduction.py holds point by point."""
+    if not mat.point_values or factor == 1.0:
+        return mat.point_values
+    names = [name for name, _ in mat.point_values]
+    n = len(mat.point_values[0][1])
+    out = {name: [None] * n for name in names}
+    for g in range(n):
+        if all(values[g] is None for _, values in mat.point_values):
+            continue
+        law = reduced(law_at(mat, g), factor)
+        for name, values in mat.point_values:
+            # where the point takes the material's, the reduced material's
+            out[name][g] = None if values[g] is None else getattr(law, name)
+    return tuple((name, tuple(out[name])) for name in names)
 
 
 def reducible(m: EngineModel, reduce: Optional[Sequence[bool]] = None,

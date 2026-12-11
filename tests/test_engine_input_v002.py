@@ -125,6 +125,11 @@ CASES = {
     # the fraction of the excavation force held, only by an element out
     "stage_material": (with_stage(square(), element_material=(0, 3)), "element 1"),
     "held": (with_stage(square(), held=(0.5, 0.0)), "element 0"),
+    # spec 020 (T1, T2): the pseudo-static coefficients, two finite numbers;
+    # the values per point, one per point and a valid law at each
+    "seismic": (with_stage(square(), seismic=(math.nan, 0.0)), "stage 0"),
+    "point_values": (replace(square(), materials=(m.Material(
+        Elastic(1e4, 0.2), point_values=(("young", (1e4, -1.0)),)),)), "integration point 1"),
 }
 
 # the liners (spec 013, T2): a beam on the bottom side of the square

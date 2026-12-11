@@ -278,6 +278,7 @@ from . import element_t6 as t6
 from . import drucker_prager as dp
 from . import hoek_brown as hb
 from . import mohr_coulomb as mc
+from . import power_curve as pcv
 from . import triangle
 from .laws import SHEAR, state_width
 from .elastic import Elastic, axisymmetric_matrix, plane_strain_matrix
@@ -631,6 +632,10 @@ class Model:
     #: the coupling of the pore water (spec 019; coupling.SystemCoupling):
     #: its pressure dofs are among the n_extra, after the bolts'
     coupling: cp.SystemCoupling | None = None
+    #: the law of every integration point (spec 020, D12), element by element
+    #: in the order of the element's rule, when some parameter varies from
+    #: point to point; None: the law of each point is its element's
+    point_laws: tuple | None = None
 
     @property
     def axisymmetric(self) -> bool:
@@ -639,6 +644,18 @@ class Model:
     @property
     def n_dofs(self) -> int:
         return 2 * len(self.nodes) + self.n_extra
+
+
+def law_of(model: Model, element: int, index: int):
+    """The law of point ``index`` of ``element`` (spec 020, D12)."""
+    if model.point_laws is None:
+        return model.materials[element]
+    return model.point_laws[element * points_per_element(model) + index]
+
+
+def points_per_element(model: Model) -> int:
+    """The length of the elements' rule."""
+    return len(rule_for(len(model.elements[0]), model.analysis).points) if model.elements else 0
 
 
 @dataclass(frozen=True)
@@ -785,10 +802,17 @@ def stiffness(model: Model) -> coo_matrix:
     rows, cols, values = [], [], []
     if model.elements:
         shape, rule = element_kind(model)
-        for element, material in zip(model.elements, model.materials):
+        per = len(rule.points)
+        for e, (element, material) in enumerate(zip(model.elements, model.materials)):
             xy = [model.nodes[n] for n in element]
-            k = triangle.stiffness(shape, xy, elastic_matrix(model, material), rule,
-                                   model.axisymmetric)
+            if model.point_laws is None:
+                k = triangle.stiffness(shape, xy, elastic_matrix(model, material), rule,
+                                       model.axisymmetric)
+            else:
+                # the D of each point (spec 020, D12)
+                k = triangle.stiffness_at(
+                    shape, xy, [elastic_matrix(model, law) for law in
+                                model.point_laws[e * per:(e + 1) * per]], rule, model.axisymmetric)
             dofs = [2 * n + c for n in element for c in (0, 1)]
             for r in range(len(dofs)):
                 for c in range(len(dofs)):
@@ -859,7 +883,10 @@ def _elastic_of(model: Model, free, factorise):
                  for j in model.joints),
            model.infinites, tuple((k.a, k.b, k.direction, k.length, k.law.stiffness)
                                   for k in model.links),
-           model.coupling, tuple((law.young, law.poisson) for law in model.materials),
+           model.coupling,
+           None if model.point_laws is None else tuple((law.young, law.poisson)
+                                                       for law in model.point_laws),
+           tuple((law.young, law.poisson) for law in model.materials),
            free.tobytes())
     got = None if kept is None else kept.get(key)
     if got is None:
@@ -1029,14 +1056,15 @@ def geometry(model: Model, points: list[IntegrationPoint]) -> interface.Geometry
         element=np.array([p.element for p in points], dtype=np.int64),
         index=np.array([p.index for p in points], dtype=np.int64),
         xy=np.array([p.xy for p in points], dtype=np.float64),
-        materials=np.array([interface.material_row(model.materials[p.element])
+        materials=np.array([interface.material_row(law_of(model, p.element, p.index))
                             for p in points], dtype=np.float64),
         n_over_r=(np.array([p.n_over_r for p in points], dtype=np.float64)
                   if model.axisymmetric else None))
 
 
 #: The law of each kind of the material table (interface.py).
-LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb, dp.DruckerPrager, hb.HoekBrown)}
+LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb, dp.DruckerPrager, hb.HoekBrown,
+                                   pcv.PowerCurve)}
 
 
 def _material_of(row):
@@ -1852,6 +1880,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     # the viscous term, and their eta_bar (D17), one per element
     viscosities = (tuple(regularized.viscosity(law) for law in model.materials)
                    if regularized is not None else ())
+    if regularized is not None and model.point_laws is not None:
+        # with values per point (spec 020, D14), eligible if any point is
+        viscosities = viscosities + tuple(regularized.viscosity(law)
+                                          for law in model.point_laws)
     eligible = regularized is not None and any(viscosities) and not brittle.any()
     if regularized is not None and regularized.force and not eligible:
         raise ValueError("the regularized path was forced on a stage whose materials do "
@@ -1884,7 +1916,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     # (not ``rows``: that is the pattern of the tangent, which the
     # reference's factorisation reads below; spec 015, T19)
     viscous = np.array(g.materials, dtype=np.float64, copy=True)
-    viscous[:, interface.VISCOSITY] = [viscosities[p.element] for p in points]
+    viscous[:, interface.VISCOSITY] = (
+        [viscosities[p.element] for p in points] if model.point_laws is None
+        else [regularized.viscosity(law_of(model, p.element, p.index)) for p in points])
     laws_now[0] = variant.prepare(replace(g, materials=viscous))
     # 1. load with the viscous term
     try:

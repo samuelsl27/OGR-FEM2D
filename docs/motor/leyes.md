@@ -112,6 +112,7 @@ estado para una ley que lo guarda se rechaza por su nombre.
 | Hoek-Brown generalizado, deformación plana, con potencial (`mg`) | `hoek_brown.py` | 0 | Clausen (2007), cap. 6 | spec 008, T13 |
 | — en axisimetría (abierta a un modelo desde la v0.0.22, con el caso 012; D12 enmendada) | `hoek_brown.py` | 0 | El retorno de deformación plana con la dirección circunferencial en el lugar de zz, como SUMC (de Souza Neto et al. 2008, p. 311); lo validan el hueco frágil de Hoek y Brown (1980), caso 012, y el de Carranza-Torres (2004), los dos con la simetría axial impuesta | spec 008, T15 |
 | — frágil, con residual (`residual_mb`, `residual_s`, `residual_a`) | `hoek_brown.py` | 1: la marca de rotura, que escribe el solver | La regla del Mohr-Coulomb (D5 y D5 bis) | spec 008, T13 |
+| La curva potencial, τ = a (σn + d)^b como envolvente de Mohr, con el potencial de Mohr-Coulomb instantáneo ψ = r φ, deformación plana (spec 020, D8–D11). **Solo en la referencia**: la variante de Rust, ante una fila de tipo 4, integra la fase con la referencia (D10) | `power_curve.py` | 0 | Mohr (1900) por Jaeger, Cook y Zimmerman (2007), §4.6, ec. (4.25); la geometría del círculo tangente, deducida en `spec/features/020-complementos-ssr/comprobaciones/curva_potencial.py`; los retornos, los de Hoek-Brown (Clausen 2007, §6.3–6.4) con F = R − D(s). Con b = 1 es Mohr-Coulomb (la identidad del test) | spec 020, T3 |
 | Término viscoso del retorno (`viscosity`), en Mohr-Coulomb (sin la caída frágil) y en Drucker-Prager, en la referencia y en Rust (desde la v0.0.36) | `mohr_coulomb.py`, `drucker_prager.py`; `rust/src/mohr_coulomb.rs`, `drucker_prager.rs` | 0 | Hageman et al. (2021), ec. (17b); Duretz et al. (2019), ecs. (15) y (18); de Souza Neto et al. (2008), ec. (11.97). Las aristas y las superficies de Rankine, un término por mecanismo, **sin fuente**; el vértice con viscosidad, rechazado (spec 011, D16) | spec 011, E1 a E3 y F1 |
 
 ### El término viscoso (spec 011, D15 y D16)
@@ -149,6 +150,9 @@ variantes.
 | 1 | Mohr-Coulomb | c, φ, ψ, si hay corte, σt, si hay residual, c_r, φ_r, σt_r |
 | 2 | Drucker-Prager | c, φ, ψ, el ajuste (0 deformación plana, 1 exterior, 2 interior) |
 | 3 | Hoek-Brown | σci, mb, s, a, mg, si hay residual, mb_r, s_r, a_r |
+| 4 | La curva potencial | a, b, d, r (la razón de dilatancia) |
+
+Desde la spec 020 (D12) **cada fila puede ser distinta en cada punto** aunque el material sea el mismo: la tabla es por punto (`interface.Geometry.materials`), y `solver.Model.point_laws` da la ley de cada uno.
 
 ## Cómo se añade una ley
 

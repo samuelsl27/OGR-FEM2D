@@ -51,6 +51,7 @@ from .reference.hoek_brown import HoekBrown
 from .reference.joint import JointLaw
 from .reference.link import LinkLaw
 from .reference.mohr_coulomb import MohrCoulomb
+from .reference.power_curve import PowerCurve, power_curve_problems
 from .reference.solver import Automatic, LineSearch, Regularized, factor_problems
 from .reference.quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
 
@@ -82,11 +83,44 @@ class Material:
     the compressibility of its pore water per unit volume of ground (n/Kw;
     0, incompressible water); ``undrained``, whether its excess builds up in
     a stage of no time (D6)."""
-    law: Elastic | MohrCoulomb | DruckerPrager | HoekBrown
+    law: Elastic | MohrCoulomb | DruckerPrager | HoekBrown | PowerCurve
     unit_weight: float = 0.0
     permeability: tuple[float, float, float] | None = None
     storage: float = 0.0
     undrained: bool = False
+    #: the parameters of its law that vary from point to point (spec 020,
+    #: D12): (name, values), one value per integration point of the MODEL
+    #: (in the order of ``EngineModel.initial_stresses``), None at a point
+    #: where the material's own holds; only the points of the elements of
+    #: this material are read (``law_at``)
+    point_values: tuple[tuple[str, tuple[float | None, ...]], ...] = ()
+
+
+#: The parameters that may vary from point to point (spec 020, D12), by law:
+#: E in any; c where there is one; the tension cut-off of Mohr-Coulomb and d
+#: of the power curve, for the zone of tension cracks (D2)
+POINT_PARAMETERS = {
+    Elastic: ("young",),
+    MohrCoulomb: ("young", "cohesion", "tension", "residual_tension"),
+    DruckerPrager: ("young", "cohesion"),
+    HoekBrown: ("young",),
+    PowerCurve: ("young", "d"),
+}
+
+
+def law_at(material: Material, g: int):
+    """The law of integration point ``g`` (of the model) of an element of
+    ``material``: its own law with the values of the point (spec 020, D12)."""
+    if not material.point_values:
+        return material.law
+    changes = {name: values[g] for name, values in material.point_values
+               if values[g] is not None}
+    return material.law.replace(**changes) if changes else material.law
+
+
+def varies(m: "EngineModel") -> bool:
+    """Whether some material of ``m`` has values per point."""
+    return any(mat.point_values for mat in m.materials)
 
 
 @dataclass(frozen=True)
@@ -343,6 +377,11 @@ class Stage:
     duration: float = 0.0
     drained: tuple[int, ...] = ()
     theta: float = 1.0
+    #: the pseudo-static coefficients of the stage (spec 020, D5-D7), totals
+    #: like the loads: (kh, kv), x to the right and y up; the body force of
+    #: a point of the ground is gamma (kh, kv - 1) with the unit weight the
+    #: stage gives it, and nothing else carries it
+    seismic: tuple[float, float] = (0.0, 0.0)
 
 
 @dataclass(frozen=True)
@@ -418,6 +457,7 @@ RULES = (
     "joint_face", "infinite", "infinite_axisymmetric", "infinite_inactive",
     "link_law", "link", "links_active", "link_node",
     "coupling", "coupling_element", "joint_coupled",
+    "seismic", "point_values",
 )
 
 
@@ -562,47 +602,20 @@ def _model_problems(m: EngineModel) -> list[Problem]:
     for e, k in enumerate(m.element_material):
         if not (isinstance(k, int) and 0 <= k < len(m.materials)):
             add("element_material", f"element {e}", f"material {k!r} does not exist")
+    used_points: dict[int, set[int]] = {}
+    if any(mat.point_values for mat in m.materials):
+        per = POINTS_PER_ELEMENT.get((m.nodes_per_element, m.analysis), 0)
+        tables = [m.element_material] + [st.element_material for st in m.stages
+                                         if st.element_material is not None]
+        for table in tables:
+            for e, k in enumerate(table):
+                if isinstance(k, int) and 0 <= k < len(m.materials) and m.materials[k].point_values:
+                    used_points.setdefault(k, set()).update(range(e * per, (e + 1) * per))
     for k, mat in enumerate(m.materials):
-        law = mat.law
         where = f"material {k}"
-        if not isinstance(law, (Elastic, MohrCoulomb, DruckerPrager, HoekBrown)):
-            add("material", where, f"unknown law {type(law).__name__}")
-            continue
-        if not (_finite(law.young, law.poisson, mat.unit_weight) and law.young > 0.0
-                and -1.0 < law.poisson < 0.5 and mat.unit_weight >= 0.0):
-            add("material", where, "needs E > 0, -1 < nu < 0.5 and unit weight >= 0")
-        if isinstance(law, MohrCoulomb):
-            if not (_finite(law.cohesion, law.phi, law.psi) and law.cohesion >= 0.0
-                    and 0.0 <= law.psi <= law.phi < 0.5 * math.pi):
-                add("material", where,
-                    "Mohr-Coulomb needs c >= 0 and 0 <= psi <= phi < 90 degrees")
-            elif law.tension is not None and not (
-                    _finite(law.tension) and law.tension >= 0.0
-                    and (law.phi == 0.0 or law.tension < law.cohesion / math.tan(law.phi))):
-                add("material", where,
-                    "the tension cut-off needs 0 <= sigma_t < c cot(phi): above it the "
-                    "Mohr-Coulomb apex already limits the tension (spec 008, D3)")
-            else:
-                for why in residual_problems(law):
-                    add("material", where, why)
-            if m.nodes_per_element != 6:
-                add("plasticity_not_validated", where,
-                    "Mohr-Coulomb is validated only with six-node triangles, in plane "
-                    "strain and in axisymmetry (spec 002, D6; spec 008, D12)")
-        if isinstance(law, (DruckerPrager, HoekBrown)):
-            for why in (drucker_prager_problems(law) if isinstance(law, DruckerPrager)
-                        else hoek_brown_problems(law)):
-                add("material", where, why)
-        if isinstance(law, DruckerPrager) and (m.nodes_per_element, m.analysis) != (6, PLANE_STRAIN):
-            add("plasticity_not_validated", where,
-                "DruckerPrager is validated only with six-node triangles in plane strain "
-                "(spec 008, D12)")
-        if isinstance(law, HoekBrown) and m.nodes_per_element != 6:
-            # axisymmetry since case 012, the brittle hole with the axial
-            # symmetry imposed (spec 008, D12 as amended on 2026-12-04)
-            add("plasticity_not_validated", where,
-                "HoekBrown is validated only with six-node triangles, in plane strain and "
-                "in axisymmetry (spec 008, D12)")
+        _law_problems(m, mat.law, mat.unit_weight, where, add)
+        if mat.point_values:
+            _point_value_problems(m, k, mat, sorted(used_points.get(k, ())), where, add)
         _water_problems(mat, where, add)
 
     if m.initial_stresses is not None:
@@ -615,6 +628,88 @@ def _model_problems(m: EngineModel) -> list[Problem]:
                 add("initial_stresses", f"integration point {i}",
                     f"{s!r} is not four finite numbers")
     return out
+
+
+def _law_problems(m: EngineModel, law, unit_weight: float, where: str, add) -> None:
+    """The rules of a law of a material (spec 002, 008; spec 020, D8)."""
+    if not isinstance(law, (Elastic, MohrCoulomb, DruckerPrager, HoekBrown, PowerCurve)):
+        add("material", where, f"unknown law {type(law).__name__}")
+        return
+    if not (_finite(law.young, law.poisson, unit_weight) and law.young > 0.0
+            and -1.0 < law.poisson < 0.5 and unit_weight >= 0.0):
+        add("material", where, "needs E > 0, -1 < nu < 0.5 and unit weight >= 0")
+    if isinstance(law, MohrCoulomb):
+        if not (_finite(law.cohesion, law.phi, law.psi) and law.cohesion >= 0.0
+                and 0.0 <= law.psi <= law.phi < 0.5 * math.pi):
+            add("material", where,
+                "Mohr-Coulomb needs c >= 0 and 0 <= psi <= phi < 90 degrees")
+        elif law.tension is not None and not (
+                _finite(law.tension) and law.tension >= 0.0
+                and (law.phi == 0.0 or law.tension < law.cohesion / math.tan(law.phi))):
+            add("material", where,
+                "the tension cut-off needs 0 <= sigma_t < c cot(phi): above it the "
+                "Mohr-Coulomb apex already limits the tension (spec 008, D3)")
+        else:
+            for why in residual_problems(law):
+                add("material", where, why)
+        if m.nodes_per_element != 6:
+            add("plasticity_not_validated", where,
+                "Mohr-Coulomb is validated only with six-node triangles, in plane "
+                "strain and in axisymmetry (spec 002, D6; spec 008, D12)")
+    if isinstance(law, (DruckerPrager, HoekBrown)):
+        for why in (drucker_prager_problems(law) if isinstance(law, DruckerPrager)
+                    else hoek_brown_problems(law)):
+            add("material", where, why)
+    if isinstance(law, DruckerPrager) and (m.nodes_per_element, m.analysis) != (6, PLANE_STRAIN):
+        add("plasticity_not_validated", where,
+            "DruckerPrager is validated only with six-node triangles in plane strain "
+            "(spec 008, D12)")
+    if isinstance(law, PowerCurve):
+        for why in power_curve_problems(law):
+            add("material", where, why)
+        if (m.nodes_per_element, m.analysis) != (6, PLANE_STRAIN):
+            add("plasticity_not_validated", where,
+                "the power curve is validated only with six-node triangles in plane strain "
+                "(spec 020, D18)")
+    if isinstance(law, HoekBrown) and m.nodes_per_element != 6:
+        # axisymmetry since case 012, the brittle hole with the axial
+        # symmetry imposed (spec 008, D12 as amended on 2026-12-04)
+        add("plasticity_not_validated", where,
+            "HoekBrown is validated only with six-node triangles, in plane strain and "
+            "in axisymmetry (spec 008, D12)")
+
+
+def _point_value_problems(m: EngineModel, k: int, mat: Material, points, where: str,
+                          add) -> None:
+    """The values per point of a material (spec 020, D12, D13): parameters
+    of its law, one value per integration point, finite or None; and the law
+    of every point of its elements valid (the first few wrong said)."""
+    allowed = POINT_PARAMETERS.get(type(mat.law), ())
+    for name, values in mat.point_values:
+        if name not in allowed:
+            add("point_values", where, f"{name!r} does not vary in {type(mat.law).__name__} "
+                                       f"(only {allowed})")
+            return
+        if len(values) != m.n_points:
+            add("point_values", where, f"{len(values)} values of {name!r} for {m.n_points} "
+                                       "integration points")
+            return
+        if not all(v is None or _finite(v) for v in values):
+            add("point_values", where, f"the values of {name!r} are finite numbers or None")
+            return
+    wrong = 0
+    for g in points:
+        found: list[str] = []
+        _law_problems(m, law_at(mat, g), mat.unit_weight, f"{where}, integration point {g}",
+                      lambda rule, w, message: found.append((rule, w, message)))
+        for rule, w, message in found:
+            if rule == "plasticity_not_validated":
+                continue                    # said once for the material
+            wrong += 1
+            if wrong <= 5:
+                add("point_values", w, message)
+    if wrong > 5:
+        add("point_values", where, f"and {wrong - 5} more points")
 
 
 def _water_problems(mat: Material, where: str, add) -> None:
@@ -672,6 +767,12 @@ def _coupling_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
                                     "element of a porous or undrained material")
     if not any(coupled):
         return
+    mats = material_of(m, i)
+    if any(c and any(n == "young" for n, _ in m.materials[mats[e]].point_values)
+           for e, c in enumerate(coupled)):
+        add("point_values", "elements", "an element coupled to its pore water with E varying "
+                                        "from point to point: the coupling reads E by element "
+                                        "(spec 020, D14)")
     if m.nodes_per_element != 6:
         add("coupling_element", "elements", "the coupling needs six-node triangles: the "
                                             "three-node one with a linear pressure fails the "
@@ -1157,6 +1258,8 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
     if s.regularized is not None:
         for why in s.regularized.problems():
             add("stage_settings", "regularized", why)
+    if not (len(s.seismic) == 2 and _finite(*s.seismic)):
+        add("seismic", "coefficients", f"(kh, kv) has to be two finite numbers, not {s.seismic!r}")
     for name in ("pore_pressures", "unit_weights"):
         values = getattr(s, name)
         if values is None:

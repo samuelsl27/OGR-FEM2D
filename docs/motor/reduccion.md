@@ -20,6 +20,8 @@ finito mayor que 0. **Con F = 1 devuelve la ley misma, bit a bit**: arctan(tan x
 | Drucker-Prager | c, φ y ψ como Mohr-Coulomb, y **el ajuste se rehace** con los ángulos reducidos (η, ξ y η̄ son propiedades de φ, ψ y el ajuste: de Souza Neto et al. 2008, ecs. 6.122–6.124) | D8: el ajuste en deformación plana no es lineal en φ, así que dividir η y ξ no es reducir c y φ |
 | Elástica | Nada: devuelve la ley misma | — |
 | Hoek-Brown | **Se rechaza** (`NotReducible`), con su motivo | D9: sin Benz et al. (2008), no hay reducción exacta del criterio |
+| La curva potencial | **a/F**; b, d y r iguales: τ_F(σn) = τ(σn)/F exacto, y el vértice (σn = −d) no se mueve | Spec 020, D11; Griffiths y Lane (1999): la resistencia dividida por F |
+| Cualquiera con valores por punto | La ley de **cada punto** reducida por su regla, y sus valores leídos de vuelta (`strength_reduction._reduced_values`); una copia elástica de un elemento fuera de las áreas guarda la E de cada punto | Spec 020, D12 |
 
 ### Por qué el corte a tracción no se divide por F < 1
 

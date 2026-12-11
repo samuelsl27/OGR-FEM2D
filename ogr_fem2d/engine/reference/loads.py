@@ -128,19 +128,31 @@ def body_forces(shape, xy: list[tuple[float, float]], b: tuple[float, float],
     return [(a, c) for a, c in f]
 
 
+def weight_force(weight: float, seismic: tuple[float, float] = (0.0, 0.0)
+                 ) -> tuple[float, float]:
+    """The body force of a unit weight with the pseudo-static coefficients
+    (kh, kv) of the stage (spec 020, D5): gamma (kh, kv - 1), x to the right
+    and y up; (0, -gamma) without them, bit for bit."""
+    kh, kv = seismic
+    return (kh * weight, (kv - 1.0) * weight)
+
+
 def body_forces_at(shape, xy: list[tuple[float, float]], weights: list[float],
-                   rule: Rule, axisymmetric: bool = False) -> list[tuple[float, float]]:
+                   rule: Rule, axisymmetric: bool = False,
+                   seismic: tuple[float, float] = (0.0, 0.0)) -> list[tuple[float, float]]:
     """Nodal forces of the self weight with a unit weight per point of the
     rule (spec 010, D5), along -y: the sum of ``body_forces``, point by
     point, with the weight of each point. With every weight the same, the
-    same numbers as ``body_forces`` with b = (0, -weight), bit for bit."""
+    same numbers as ``body_forces`` with b = (0, -weight), bit for bit. With
+    ``seismic`` (spec 020, D5), each point's force is ``weight_force``."""
     f = [[0.0, 0.0] for _ in shape.NODES_L]
     for ((l1, l2, l3), w), weight in zip(rule.points, weights, strict=True):
         det = triangle.jacobian(shape, xy, l1, l2, l3)[1]
         factor = triangle.weight(shape, xy, l1, l2, l3, w, det, axisymmetric)
+        bx, by = weight_force(weight, seismic)
         for a, n in enumerate(shape.shape_functions(l1, l2, l3)):
-            f[a][0] += factor * n * 0.0
-            f[a][1] += factor * n * -weight
+            f[a][0] += factor * n * bx
+            f[a][1] += factor * n * by
     return [(a, c) for a, c in f]
 
 

@@ -167,7 +167,7 @@ import numpy as np
 from . import interface
 from .model import (AXISYMMETRIC, EngineModel, beams_active, bolt_hosts, bolts_active,
                     coupled_elements, held_of, joints_active, joints_on, links_active,
-                    material_of, validate)
+                    law_at, material_of, validate, varies)
 from .reference import beam as bm
 from .reference import coupling as cp
 from .reference import bolt as bt
@@ -391,7 +391,9 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
     """The TOTAL external force of stage ``i``, one value per dof: its nodal,
     point and edge loads and the self weight of its active elements, as
     consistent nodal forces (reference/loads.py); with water (spec 010), the
-    weight of each point and the force of the pore pressure, f_int(p m)."""
+    weight of each point and the force of the pore pressure, f_int(p m);
+    with the pseudo-static coefficients of the stage (spec 020, D5, D6), the
+    weight of each point is gamma (kh, kv - 1)."""
     stage = m.stages[i]
     axi = m.analysis == AXISYMMETRIC
     shape = solver.SHAPES.get(m.nodes_per_element)
@@ -417,12 +419,14 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
             weights = stage.unit_weights[e * per:(e + 1) * per]
             if any(weights):
                 xy = [m.nodes[n] for n in element]
-                add(element, loads.body_forces_at(shape, xy, list(weights), rule, axi))
+                add(element, loads.body_forces_at(shape, xy, list(weights), rule, axi,
+                                                  stage.seismic))
             continue
         weight = m.materials[materials[e]].unit_weight
         if weight:
             xy = [m.nodes[n] for n in element]
-            add(element, loads.body_forces(shape, xy, (0.0, -weight), rule, axi))
+            add(element, loads.body_forces(shape, xy, loads.weight_force(weight, stage.seismic),
+                                           rule, axi))
     if stage.pore_pressures is not None:
         f[:2 * len(m.nodes)] += pore_force(m, i)
     for p in stage.point_loads:
@@ -529,10 +533,12 @@ def excavation_force(m: EngineModel, i: int, e: int, stresses) -> np.ndarray:
     f = solver.internal_forces(points, list(stresses), 2 * len(element))
     if stage.unit_weights is not None:
         weights = stage.unit_weights[e * per:(e + 1) * per]
-        body = loads.body_forces_at(shape, xy, list(weights), rule, axi) if any(weights) else ()
+        body = (loads.body_forces_at(shape, xy, list(weights), rule, axi, stage.seismic)
+                if any(weights) else ())
     else:
         weight = m.materials[material_of(m, data)[e]].unit_weight
-        body = loads.body_forces(shape, xy, (0.0, -weight), rule, axi) if weight else ()
+        body = (loads.body_forces(shape, xy, loads.weight_force(weight, stage.seismic), rule, axi)
+                if weight else ())
     for a, (fx, fy) in enumerate(body):
         f[2 * a] -= fx
         f[2 * a + 1] -= fy
@@ -642,7 +648,8 @@ def same_data(a, b) -> bool:
             and a.rotation_restraints == b.rotation_restraints and a.beam_loads == b.beam_loads
             and a.bolts_active == b.bolts_active and a.bolt_loads == b.bolt_loads
             and a.joints_active == b.joints_active and a.links_active == b.links_active
-            and a.drained == b.drained and a.duration == 0.0 and b.duration == 0.0)
+            and a.drained == b.drained and a.duration == 0.0 and b.duration == 0.0
+            and a.seismic == b.seismic)
 
 
 def run(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
@@ -960,6 +967,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                           (local_dof[2 * m.links[k].b], local_dof[2 * m.links[k].b + 1]),
                           tuple(m.links[k].direction), m.links[k].length,
                           m.link_laws[m.links[k].law]) for k in on_links)
+        # the law of every point where some parameter varies (spec 020, D12)
+        point_laws = (tuple(law_at(m.materials[new_material[e]], g) for e in active
+                            for g in range(e * per_element, (e + 1) * per_element))
+                      if varies(m) else None)
         engine_model = solver.Model([m.nodes[n] for n in used],
                                     [tuple(local[n] for n in m.elements[e]) for e in active],
                                     [laws[e] for e in active],
@@ -967,7 +978,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                     m.analysis, system_beams,
                                     len(turning) + len(sliding) + len(p_nodes), system_bolts,
                                     system_joints, system_infinites, system_links,
-                                    system_coupling)
+                                    system_coupling, point_laws)
         start = [stresses[g] for g in points]
         beam_start = ([beam_states[j] if beam_states[j] is not None
                        else [(0.0,) * bm.state_size(m.sections[m.beams[j].section])]

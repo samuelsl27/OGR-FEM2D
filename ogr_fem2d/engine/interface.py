@@ -56,7 +56,8 @@ import numpy as np
 #: The material table (spec 008, D2): one row of fixed width per point, the
 #: kind of law, E, nu, and then the law's own parameters in its order
 #: (``table_row`` of the law; docs/motor/leyes.md), the rest at 0. Kinds:
-#: 0 elastic; 1 Mohr-Coulomb; 2 Drucker-Prager; 3 Hoek-Brown.
+#: 0 elastic; 1 Mohr-Coulomb; 2 Drucker-Prager; 3 Hoek-Brown; 4 the power curve (spec
+#: 020, D10: only in the reference, which the Rust variant hands it to).
 #: The LAST column is the same for every law: the viscous term eta_bar =
 #: eta / dt of spec 011 (D16), 0 for the law of the source; only
 #: Mohr-Coulomb and Drucker-Prager take it (D15).
@@ -64,7 +65,7 @@ MATERIAL_WIDTH = 16
 VISCOSITY = MATERIAL_WIDTH - 1
 MATERIAL_COLUMNS = ("kind", "young", "poisson") + tuple(
     f"p{k}" for k in range(3, VISCOSITY)) + ("viscosity",)
-ELASTIC, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN = 0, 1, 2, 3
+ELASTIC, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE = 0, 1, 2, 3, 4
 
 
 @dataclass(frozen=True)
