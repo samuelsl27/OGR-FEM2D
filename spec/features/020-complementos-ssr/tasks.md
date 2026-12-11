@@ -16,9 +16,17 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 - [x] T0. **Spec, plan y tareas**, con D1–D22, en un commit propio, con `plan_de_desarrollo.md` al
   día en la fila y la sección de la 020.
-- [ ] T0b. **Los casos 052 a 056 escritos antes de medir** (D18): `caso.md` y `esperado.json` con la
+- [x] T0b. **Los casos 052 a 056 escritos antes de medir** (D18): `caso.md` y `esperado.json` con la
   fuente, los valores (`comprobaciones/gibson.py`, `curva_potencial.py`), las tolerancias y su
   porqué; las mallas por fijar. La coronación de Baker, resuelta en la fuente de la ficha.
+
+  *Hecho el 2026-12-11.* Lo encontrado al escribirlos: **con el E0 de STR-25 (0.0001 kPa) y ν =
+  0.495 la capa asienta 54.96 mm, no los 50 de Gibson**: la compresibilidad de la capa más blanda da
+  un término en ln(1/E0) (con E0 = 1, 45.5 mm) que una malla no resuelve, así que el 46.8 de la
+  referencia es un valor de su malla; el caso toma E0 = 29.9 kPa (`gibson.py`). La coronación de los
+  ejemplos de Baker, en 6.434: la Parte 4 rotula «(6, 6)» y dibuja el vértice en 6.43. La geometría
+  del círculo tangente y la monotonía de s(σn) con b ≥ 1/2, comprobadas contra una minimización
+  directa (`curva_potencial.py`). Los cinco, en `PENDING` hasta la parte D.
 
 ## Parte A — v0.0.78: el motor
 

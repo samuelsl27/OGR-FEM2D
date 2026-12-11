@@ -1,0 +1,60 @@
+{
+  "id": "052-carga-en-faja-gibson",
+  "ficha": "VER-STR-25",
+  "fuente": "Gibson (1967), deducido en spec/features/020-complementos-ssr/comprobaciones/gibson.py: el semiespacio incompresible con G = m z asienta p/(2m); la capa del caso, por la serie de Fourier en x con un problema en z por modo (elementos cuadraticos 1D)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 020, T0b): el 1 % de los casos elasticos de la carga en faja (004, 006); la serie, convergida a menos de 0.03 %",
+  "modelo": {
+    "geometria": {
+      "ancho": 7.0,
+      "fondo": 4.0,
+      "semiancho_carga": 1.0,
+      "unidad": "m",
+      "simetria": "x = 0"
+    },
+    "material": {
+      "ley": "elastica",
+      "E0": 29.9,
+      "alpha": 299.0,
+      "nu": 0.495,
+      "referencia": "cota y = 0 (la superficie)",
+      "unidad": "kPa y kPa/m",
+      "por_que_E0": "con la ficha (E0 = 0.0001) el asiento depende de ln(1/E0) y la malla no lo resuelve (gibson.py): hallazgo"
+    },
+    "carga": {
+      "q": 10.0,
+      "unidad": "kPa"
+    },
+    "contorno": "x = 0 y x = 7, rodillos (restriccion en x); la base, fija",
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "asiento de la superficie",
+      "unidad": "mm",
+      "x": [
+        0.0,
+        0.2,
+        0.4,
+        0.6,
+        0.8
+      ],
+      "valores": [
+        37.27,
+        37.122,
+        36.604,
+        35.464,
+        32.74
+      ],
+      "tolerancia_relativa": 0.01
+    }
+  ],
+  "hallazgo": {
+    "E0_ficha": 0.0001,
+    "asiento_serie_mm": 54.96,
+    "gibson_semiespacio_mm": 50.0,
+    "referencia_ficha_mm": 46.8
+  },
+  "notas": "Escrito antes de medir (spec 020, T0b)."
+}

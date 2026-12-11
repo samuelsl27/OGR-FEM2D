@@ -170,10 +170,10 @@ flecha del sismo; `gui/i18n/es_*.py`; `tests/test_gui_ssr_complements_v0080.py`.
 
 | Caso | Datos | Lo que decide este programa |
 |---|---|---|
-| **052**, STR-25 | 7 × 4 m, carga de 10 kPa en 1 m, E = E0 + 299 z, ν = 0.495 | La referencia, la serie de la capa (`gibson.py`); el lado izquierdo, eje de simetría; laterales con rodillos y fondo fijo; E0 y la malla, por su estudio (T0b) |
+| **052**, STR-25 | 7 × 4 m, carga de 10 kPa en 1 m, E = E0 + 299 z, ν = 0.495 | La referencia, la serie de la capa (`gibson.py`); el lado izquierdo, eje de simetría; laterales con rodillos y fondo fijo; **E0 = 29.9 kPa** (T0b: con la ficha, ln(1/E0)); la malla, por su estudio |
 | **053**, SLP-101 | (−50,0)-(0,0)-(75,25)-(150,25)-(150,−25)-(−50,−25); c′ 25, φ′ 30, γ 20 | kh hacia fuera del talud (−x); dos variantes: seco con kh = 0.432 y ru = 0.5 con kh = 0.132; ψ y E por la 009 |
 | **054**, SLP-46 | (0,0)-(0,20)-(40,20)-(90,40)-(140,40)-(140,0) ft; terraplén 0/35°/125 pcf; arcilla cu = 300 + cz z, γ 100 | z desde la cima de la arcilla (y = 20); cuatro variantes, cz = 0, 5, 10 y 15 psf/ft; unidades coherentes en pies y libras |
-| **055**, SLP-34/100 | Baker 2003 ej. 3: a 3.39344, b 0.6, d 0.152; MC c′ 6, φ′ 32; γ 18 | La coronación (T0b, en la fuente de la ficha); r de la curva y ψ de MC; dos variantes |
+| **055**, SLP-34/100 y SLP-31/94 | Baker 2003 ej. 3 (a 3.39344, b 0.6, d 0.152; MC c′ 6, φ′ 32) y ej. 1 (a 1.10721, b 0.86, d 0; MC c′ 11.64, φ′ 24.7); γ 18 | La coronación en 6.434 (T0b: la Parte 4 rotula 6 y dibuja 6.43); asociados (r = 1, ψ = φ); cuatro variantes y los cocientes |
 | **056**, SLP-70 | ACADS 1(b): c′ 32, φ′ 10, γ 20; la franja de 4 m llena de agua | Comparación (Giam 1.65), como el caso 020 |
 
 Tolerancias, escritas en cada `caso.md` antes de medir (T0b).

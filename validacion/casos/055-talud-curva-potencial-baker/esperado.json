@@ -1,0 +1,117 @@
+{
+  "id": "055-talud-curva-potencial-baker",
+  "ficha": "VER-SLP-34, VER-SLP-100, VER-SLP-31, VER-SLP-94",
+  "fuente": "Baker (2003), ejemplos 1 y 3 (de las fichas); a = A Pa^(1-n), d = T Pa (comprobaciones/curva_potencial.py)",
+  "tipo_referencia": "publicada",
+  "tolerancia_relativa": 0.05,
+  "tolerancia_cociente": 0.03,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 020, T0b): SSR frente a equilibrio limite, 5 %; el cociente curva/MC, 3 %",
+  "modelo": {
+    "analisis": "deformacion_plana",
+    "geometria": {
+      "unidad": "m",
+      "contorno": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          6
+        ],
+        [
+          6.434,
+          6
+        ]
+      ],
+      "coronacion": "6.434, la de la Parte 1; la Parte 4 rotula (6, 6) pero dibuja 6.43"
+    },
+    "E": 100000.0,
+    "nu": 0.3,
+    "gamma": 18.0,
+    "contorno": "lados restringidos en x; base fija",
+    "fase": {
+      "tolerancia": 1e-07,
+      "iteraciones_max": 50,
+      "escalones": 20,
+      "particiones_max": 4,
+      "busqueda_lineal": true,
+      "por_que": "los defectos del modelo (spec 007, T7), como el caso 020"
+    },
+    "ssr": {
+      "modo": "busqueda",
+      "inicial": 1.0,
+      "paso": 0.5,
+      "tolerancia": 0.002,
+      "f_min": 0.01,
+      "f_max": 100.0,
+      "pruebas_max": 40,
+      "por_que": "los defectos de la spec 009 (D1) salvo la tolerancia de la busqueda, 0.002 (D16), como los casos 018 a 023"
+    },
+    "malla": null
+  },
+  "variantes": [
+    {
+      "id": "a",
+      "ejemplo": 3,
+      "ley": "power_curve",
+      "a": 3.39344,
+      "b": 0.6,
+      "d": 0.152,
+      "r": 1.0,
+      "F": 1.48,
+      "malla": null
+    },
+    {
+      "id": "b",
+      "ejemplo": 3,
+      "ley": "mohr_coulomb",
+      "c": 6.0,
+      "phi": 32.0,
+      "psi": 32.0,
+      "F": 1.35,
+      "malla": null
+    },
+    {
+      "id": "c",
+      "ejemplo": 1,
+      "ley": "power_curve",
+      "a": 1.10721,
+      "b": 0.86,
+      "d": 0.0,
+      "r": 1.0,
+      "F": 0.97,
+      "malla": null
+    },
+    {
+      "id": "d",
+      "ejemplo": 1,
+      "ley": "mohr_coulomb",
+      "c": 11.64,
+      "phi": 24.7,
+      "psi": 24.7,
+      "F": 1.5,
+      "malla": null
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "F",
+      "tolerancia_relativa": 0.05
+    },
+    {
+      "magnitud": "razon",
+      "valor": "found"
+    },
+    {
+      "magnitud": "cociente",
+      "como": "F_a/F_b = 1.096 y F_c/F_d = 0.647",
+      "tolerancia_relativa": 0.03
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 020, T0b)."
+}

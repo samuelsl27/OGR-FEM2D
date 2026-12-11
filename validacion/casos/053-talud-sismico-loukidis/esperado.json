@@ -1,0 +1,115 @@
+{
+  "id": "053-talud-sismico-loukidis",
+  "ficha": "VER-SLP-101 (y VER-SLP-68)",
+  "fuente": "Loukidis, Bandini y Salgado (2003), Geotechnique 53(5), 463-479, ejemplo 1 (de las fichas): kc = 0.432 seco y 0.132 con ru = 0.5 (F = 1, Spencer con espiral logaritmica); cotas del analisis limite 0.423-0.454 y 0.126-0.145",
+  "tipo_referencia": "publicada",
+  "tolerancia_relativa": 0.03,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 020, T0b): la de los casos publicados 018, 019 y 022",
+  "modelo": {
+    "analisis": "deformacion_plana",
+    "geometria": {
+      "unidad": "m",
+      "contorno": [
+        [
+          -50,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          75,
+          25
+        ],
+        [
+          150,
+          25
+        ],
+        [
+          150,
+          -25
+        ],
+        [
+          -50,
+          -25
+        ]
+      ]
+    },
+    "material": {
+      "ley": "mohr_coulomb",
+      "E": 100000.0,
+      "nu": 0.3,
+      "c": 25.0,
+      "phi": 30.0,
+      "psi": 30.0,
+      "gamma": 20.0,
+      "ssr": true,
+      "por_que": "asociado: las cotas del analisis limite lo suponen; E y nu, los nominales de Griffiths y Lane"
+    },
+    "contorno": "lados restringidos en x; base fija",
+    "peso_y_tension_inicial": "el peso y el sismo desde cero en la fase del SSR (spec 009, D13)",
+    "fase": {
+      "tolerancia": 1e-07,
+      "iteraciones_max": 50,
+      "escalones": 20,
+      "particiones_max": 4,
+      "busqueda_lineal": true,
+      "por_que": "los defectos del modelo (spec 007, T7), como el caso 020"
+    },
+    "ssr": {
+      "modo": "busqueda",
+      "inicial": 1.0,
+      "paso": 0.5,
+      "tolerancia": 0.002,
+      "f_min": 0.01,
+      "f_max": 100.0,
+      "pruebas_max": 40,
+      "por_que": "los defectos de la spec 009 (D1) salvo la tolerancia de la busqueda, 0.002 (D16), como los casos 018 a 023"
+    },
+    "malla": null
+  },
+  "variantes": [
+    {
+      "id": "a",
+      "kh": -0.432,
+      "kv": 0.0,
+      "ru": 0.0,
+      "F": 1.0,
+      "cotas_kc": [
+        0.423,
+        0.454
+      ],
+      "malla": null
+    },
+    {
+      "id": "b",
+      "kh": -0.132,
+      "kv": 0.0,
+      "ru": 0.5,
+      "F": 1.0,
+      "cotas_kc": [
+        0.126,
+        0.145
+      ],
+      "malla": null
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "F",
+      "como": "el intervalo final entero dentro de la tolerancia",
+      "tolerancia_relativa": 0.03
+    },
+    {
+      "magnitud": "razon",
+      "valor": "found"
+    },
+    {
+      "magnitud": "cotas",
+      "como": "F con kh en las cotas de kc de la variante a",
+      "criterio": "ninguno: se anota"
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 020, T0b)."
+}

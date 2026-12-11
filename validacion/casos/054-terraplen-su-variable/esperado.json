@@ -1,0 +1,123 @@
+{
+  "id": "054-terraplen-su-variable",
+  "ficha": "VER-SLP-46",
+  "fuente": "Duncan y Wright (2005), Soil Strength and Slope Stability, fig. 15.9 (de la ficha)",
+  "tipo_referencia": "publicada",
+  "tolerancia_relativa": 0.05,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 020, T0b): SSR frente a equilibrio limite; en los casos 020, 021 y 023 la diferencia llego al 5-6.5 %",
+  "modelo": {
+    "analisis": "deformacion_plana",
+    "geometria": {
+      "unidad": "ft",
+      "contorno": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          40,
+          20
+        ],
+        [
+          90,
+          40
+        ],
+        [
+          140,
+          40
+        ],
+        [
+          140,
+          0
+        ]
+      ],
+      "arcilla": "de y = 0 a y = 20"
+    },
+    "materiales": {
+      "terraplen": {
+        "ley": "mohr_coulomb",
+        "c": 0.0,
+        "phi": 35.0,
+        "psi": 35.0,
+        "gamma": 125.0
+      },
+      "arcilla": {
+        "ley": "mohr_coulomb",
+        "c": 300.0,
+        "phi": 0.0,
+        "psi": 0.0,
+        "gamma": 100.0,
+        "variacion": "c = 300 + cz z, z desde la cima del estrato (y = 20)"
+      },
+      "E": 2000000.0,
+      "nu": 0.3,
+      "unidad": "psf, grados y pcf"
+    },
+    "contorno": "lados restringidos en x; base fija",
+    "fase": {
+      "tolerancia": 1e-07,
+      "iteraciones_max": 50,
+      "escalones": 20,
+      "particiones_max": 4,
+      "busqueda_lineal": true,
+      "por_que": "los defectos del modelo (spec 007, T7), como el caso 020"
+    },
+    "ssr": {
+      "modo": "busqueda",
+      "inicial": 1.0,
+      "paso": 0.5,
+      "tolerancia": 0.002,
+      "f_min": 0.01,
+      "f_max": 100.0,
+      "pruebas_max": 40,
+      "por_que": "los defectos de la spec 009 (D1) salvo la tolerancia de la busqueda, 0.002 (D16), como los casos 018 a 023"
+    },
+    "malla": null
+  },
+  "variantes": [
+    {
+      "id": "a",
+      "cz": 0.0,
+      "F": 0.75,
+      "malla": null
+    },
+    {
+      "id": "b",
+      "cz": 5.0,
+      "F": 0.9,
+      "malla": null
+    },
+    {
+      "id": "c",
+      "cz": 10.0,
+      "F": 1.03,
+      "malla": null
+    },
+    {
+      "id": "d",
+      "cz": 15.0,
+      "F": 1.13,
+      "malla": null
+    }
+  ],
+  "comparaciones": [
+    {
+      "magnitud": "F",
+      "tolerancia_relativa": 0.05
+    },
+    {
+      "magnitud": "razon",
+      "valor": "found"
+    },
+    {
+      "magnitud": "monotonia",
+      "como": "F crece con cz",
+      "criterio": "sin tolerancia"
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 020, T0b)."
+}
