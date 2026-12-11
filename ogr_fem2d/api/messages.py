@@ -53,6 +53,9 @@ _ENTRIES = [
     _spec("fem.where.one", "Give a stretch of a boundary (boundary, start, end) or a vertex, "
                            "one of the two."),
     _spec("fem.arcs.shape", "arcs[{index}] must be {{\"segment\": k, \"centre\": [x, y]}}."),
+    _spec("fem.variations.shape",
+          "variations is a list of {{\"parameter\", \"reference\", \"datum\", \"rate\", "
+          "\"cutoff\"}}."),
     _spec("fem.circle.one", "Give the radius or a point the circle goes through, one of the two."),
     _spec("fem.stage.index", "There is no place {index} for a stage: there are {count} stages, "
                              "from 0 to {count}."),
@@ -130,6 +133,8 @@ _ENTRIES = [
     _spec("fem.step.stage_rename", "Rename stage"),
     _spec("fem.step.stage_time", "Time of a stage"),
     _spec("fem.step.stage_consolidation", "Consolidation of a stage"),
+    _spec("fem.step.stage_seismic", "Seismic coefficients of a stage"),
+    _spec("fem.step.tension_crack_set", "Water of a tension crack"),
     _spec("fem.step.drainage_set", "Drainage of a material"),
     _spec("fem.step.field_set", "Field stress"),
     _spec("fem.step.condition_set", "Condition"),

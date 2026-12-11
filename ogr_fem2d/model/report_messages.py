@@ -96,6 +96,8 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.law.mohr_coulomb",
           "Mohr-Coulomb: c {c}, phi {phi} deg, psi {psi} deg, tension cut-off {tension}"),
     _spec("fem.report.law.mohr_coulomb.residual", "c {c}, phi {phi} deg, tension cut-off {tension}"),
+    _spec("fem.report.law.power_curve",
+          "power curve: tau = a (sigma_n + d)^b with a {a}, b {b}, d {d}, dilatancy ratio {r}"),
     _spec("fem.report.law.drucker_prager",
           "Drucker-Prager: c {c}, phi {phi} deg, psi {psi} deg, match {fit}"),
     _spec("fem.report.law.hoek_brown",
@@ -403,6 +405,27 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
                                    "(spec 017, D6)"),
     _spec("fem.deciding.chi.why", "Bishop's sigma' = sigma - chi u: the analysis takes chi p "
                                   "where p < 0 (spec 018, D8, D9)"),
+    # spec 020 (rule 12): the seismic, the cracks, the variations, the power curve
+    _spec("fem.deciding.seismic", "seismic: kh, kv of each stage"),
+    _spec("fem.deciding.seismic.why",
+          "x to the right and y up; gamma (kh, kv - 1) on the weight of the ground, not on the "
+          "loads, the ponded water or the supports (spec 020, D5, D6)"),
+    _spec("fem.deciding.crack", "tension crack {crack}: its water"),
+    _spec("fem.deciding.crack.why",
+          "above it, no tension (sigma_t = 0 of Mohr-Coulomb, d = 0 of the power curve) and the "
+          "water of the crack as a pore pressure, the larger with any other (spec 020, D2, D3); "
+          "dry by default"),
+    _spec("fem.deciding.variation", "material {material}: {parameter} with depth"),
+    _spec("fem.deciding.variation.why",
+          "reference, datum, rate per metre, cut-off: the material's value at the reference, "
+          "evaluated at every integration point (spec 020, D12, D13)"),
+    _spec("fem.deciding.power_curve", "material {material}: the power curve a, b, d"),
+    _spec("fem.deciding.power_curve.why",
+          "tau = a (sigma_n + d)^b as Mohr's envelope; integrated by the reference in Python, "
+          "also when the engine is Rust (spec 020, D8, D10)"),
+    _spec("fem.deciding.pc_dilation", "material {material}: dilatancy ratio of the power curve"),
+    _spec("fem.deciding.pc_dilation.why",
+          "psi = r phi of the tangent; 0 by default (no dilatancy), 1 associated (spec 020, D9)"),
     # the coupling to the pore water (spec 019; rule 12)
     _spec('fem.deciding.consolidation_theta', 'consolidation: theta of the scheme in time'),
     _spec('fem.deciding.consolidation_theta.why', '1, backward Euler, by default; 1/2 to 1 is stable (Zienkiewicz and Taylor 2000, Eq. 19.89; spec 019, D4)'),

@@ -73,7 +73,7 @@ RULES = ("boundary_unknown", "vertex_unknown", "segment_unknown", "not_on_segmen
 
 #: The prefix of the ids ``next_id`` gives, by kind of boundary.
 ID_PREFIX = {md.EXTERNAL: "ext", md.MATERIAL: "mat", md.EXCAVATION: "exc", md.STAGE: "stg",
-             md.JOINT: "jnt"}
+             md.JOINT: "jnt", md.TENSION_CRACK: "crk"}
 
 
 def _fail(rule: str, where: str, message: str):
@@ -244,7 +244,8 @@ def delete_boundary(m: md.Model, boundary_id: str, with_dependents: bool = False
                    loads=tuple(ld for k, ld in enumerate(m.loads) if k not in lds),
                    liners=tuple(ln for k, ln in enumerate(m.liners) if k not in lns),
                    flow_conditions=tuple(c for k, c in enumerate(m.flow_conditions)
-                                         if k not in flows))
+                                         if k not in flows),
+                   tension_cracks=tuple(c for c in m.tension_cracks if c.boundary != b.id))
 
 
 def rename_boundary(m: md.Model, boundary_id: str, name: str) -> md.Model:
@@ -256,6 +257,10 @@ def set_boundary_kind(m: md.Model, boundary_id: str, kind: str) -> md.Model:
     external or an excavation: those are closed)."""
     b = replace(_boundary(m, boundary_id), kind=kind)
     out = _put(m, b)
+    if kind != md.TENSION_CRACK:
+        # the water of a crack goes with it (spec 020)
+        out = replace(out, tension_cracks=tuple(c for c in out.tension_cracks
+                                                if c.boundary != b.id))
     _check(out, b)
     return out
 
@@ -575,6 +580,17 @@ def set_material(m: md.Model, material_id: str, **changes) -> md.Model:
                    _fields(md.Material, ("id",)))
     return md.refuse_new_problems(m, replace(m, materials=tuple(
         mat if x.id == material_id else x for x in m.materials)))
+
+
+def set_tension_crack(m: md.Model, crack: md.TensionCrack) -> md.Model:
+    """The water of a tension crack (spec 020, D3): replaces the one of its
+    boundary; a dry one with no values is taken away (the default)."""
+    b = _boundary(m, crack.boundary)
+    if b.kind != md.TENSION_CRACK:
+        _fail("crack", f"boundary {crack.boundary!r}", "is not a tension crack")
+    rest = tuple(c for c in m.tension_cracks if c.boundary != crack.boundary)
+    keep = crack != md.TensionCrack(crack.boundary)
+    return md.refuse_new_problems(m, replace(m, tension_cracks=rest + ((crack,) if keep else ())))
 
 
 def delete_material(m: md.Model, material_id: str) -> md.Model:

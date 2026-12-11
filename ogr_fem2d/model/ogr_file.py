@@ -87,7 +87,14 @@ water of every material its ``chi`` and ``chi_se``, and to ``flow``
 every material its ``drainage``, ``porosity`` and ``fluid_bulk``, to every
 stage ``consolidation``, and to ``solver`` ``theta``; a file of an earlier
 version is read with none of them (drained, no consolidation, theta 1), and
-is written back as version 14.
+is written back as version 14. 15 (spec 020, D16) adds to every stage its
+pseudo-static ``kh`` and ``kv``, to every material its ``variations`` (each
+with ``parameter``, ``reference``, ``datum``, ``rate`` and ``cutoff``), the
+law ``power_curve`` with its parameters ``pc_a``, ``pc_b``, ``pc_d`` and
+``pc_dilation``, the boundary kind ``tension_crack`` and ``tension_cracks``
+(the water of each: ``boundary``, ``water``, ``percent``, ``elevation`` and
+``depth``); a file of an earlier version is read with none of them (no
+seismic, nothing varying, no cracks), and is written back as version 15.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -112,7 +119,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 14
+FORMAT_VERSION = 15
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -175,10 +182,13 @@ def to_dict(m: md.Model) -> dict:
                        "ssr": x.ssr, "law": x.law,
                        "parameters": {k: getattr(x, k) for k in md.LAW_PARAMETERS.get(x.law, ())},
                        "water": material_water_dict(m, x),
-                       "hydraulic": hydraulic_dict(x.hydraulic)}
+                       "hydraulic": hydraulic_dict(x.hydraulic),
+                       "variations": [{k: getattr(v, k) for k in VARIATION_KEYS}
+                                      for v in x.variations]}
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name, "time": s.time,
-                    "consolidation": s.consolidation} for s in m.stages],
+                    "consolidation": s.consolidation, "kh": s.kh, "kv": s.kv}
+                   for s in m.stages],
         "assignments": [{"point": _pt(a.point), "material": a.material,
                          "excavated": _stage_map(m, a.excavated),
                          "materials": _stage_map(m, a.materials) if a.materials else None,
@@ -248,6 +258,7 @@ def to_dict(m: md.Model) -> dict:
         "flow": {k: getattr(m.flow, k) for k in FLOW_KEYS},
         "discharge_sections": [{"name": d.name, "vertices": [_pt(v) for v in d.vertices]}
                                for d in m.discharge_sections],
+        "tension_cracks": [{k: getattr(c, k) for k in CRACK_KEYS} for c in m.tension_cracks],
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -272,6 +283,11 @@ def to_dict(m: md.Model) -> dict:
     }
     return out
 
+
+#: a variation with depth (spec 020, D13) and the water of a tension crack
+#: (D3), as the file names them
+VARIATION_KEYS = ("parameter", "reference", "datum", "rate", "cutoff")
+CRACK_KEYS = ("boundary", "water", "percent", "elevation", "depth")
 
 #: the numbers of a component of a liner's section (spec 013), as the file
 #: names them
@@ -504,9 +520,11 @@ _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis"
         "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
         "liner_properties", "liners", "bolt_properties", "bolts", "joint_properties", "joints",
         "joint_networks", "interfaces", "piles", "infinite_pole", "flow_conditions", "flow",
-        "discharge_sections", "mesh_settings", "mesh")
+        "discharge_sections", "tension_cracks", "mesh_settings", "mesh")
+#: the keys of versions 12 to 14, which had no tension cracks
+_TOP_14 = tuple(k for k in _TOP if k != "tension_cracks")
 #: the keys of version 11, which had no flow
-_TOP_11 = tuple(k for k in _TOP if k not in ("flow_conditions", "flow", "discharge_sections"))
+_TOP_11 = tuple(k for k in _TOP_14 if k not in ("flow_conditions", "flow", "discharge_sections"))
 #: the keys of version 10, which had no interfaces, piles or infinite boundary
 _TOP_10 = tuple(k for k in _TOP_11 if k not in ("interfaces", "piles", "infinite_pole"))
 #: the keys of version 9, which had no joints
@@ -543,7 +561,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 12 else _TOP_11 if version >= 11
+    top = r.obj(data, "file", _TOP if version >= 15 else _TOP_14 if version >= 12
+                else _TOP_11 if version >= 11
                 else _TOP_10 if version >= 10
                 else _TOP_9 if version >= 9
                 else _TOP_8 if version >= 8
@@ -569,16 +588,20 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
     stages = []
     timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
     coupled = getattr(r, "version", FORMAT_VERSION) >= 14        # spec 019
+    seismic = getattr(r, "version", FORMAT_VERSION) >= 15        # spec 020
     for k, st in enumerate(r.lst(d["stages"], "stages")):
         o = r.obj(st, f"stages, {k}", ("id", "name") + (("time",) if timed else ())
-                  + (("consolidation",) if coupled else ()))
+                  + (("consolidation",) if coupled else ()) + (("kh", "kv") if seismic else ()))
         if o is not None and r.typed(o["id"], f"stages, {k}, id", str) \
                 and r.typed(o["name"], f"stages, {k}, name", str) \
                 and (not timed or r.typed(o["time"], f"stages, {k}, time", _NUM, nullable=True)) \
                 and (not coupled or r.typed(o["consolidation"], f"stages, {k}, consolidation",
-                                            bool)):
+                                            bool)) \
+                and (not seismic or (r.typed(o["kh"], f"stages, {k}, kh", _NUM)
+                                     & r.typed(o["kv"], f"stages, {k}, kv", _NUM))):
             stages.append(md.Stage(o["id"], o["name"], o.get("time"),
-                                   o.get("consolidation", False)))
+                                   o.get("consolidation", False), o.get("kh", 0.0),
+                                   o.get("kv", 0.0)))
     ids = [s.id for s in stages]
     return md.Model(
         analysis=d["analysis"], units=d["units"], summary=summary,
@@ -618,7 +641,41 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
                          if "flow_conditions" in d else ()),
         flow=_flow(r, d["flow"]) if "flow" in d else md.FlowSettings(),
         discharge_sections=(tuple(_discharge_sections(r, d["discharge_sections"]))
-                            if "discharge_sections" in d else ()))
+                            if "discharge_sections" in d else ()),
+        tension_cracks=(tuple(_tension_cracks(r, d["tension_cracks"]))
+                        if "tension_cracks" in d else ()))
+
+
+def _tension_cracks(r, value):
+    out = []
+    for k, x in enumerate(r.lst(value, "tension_cracks")):
+        w = f"tension_cracks, {k}"
+        o = r.obj(x, w, CRACK_KEYS)
+        if o is None:
+            continue
+        if (r.typed(o["boundary"], f"{w}, boundary", str) & r.typed(o["water"], f"{w}, water", str)
+                & r.typed(o["percent"], f"{w}, percent", _NUM)
+                & r.typed(o["elevation"], f"{w}, elevation", _NUM, nullable=True)
+                & r.typed(o["depth"], f"{w}, depth", _NUM, nullable=True)):
+            out.append(md.TensionCrack(**o))
+    return out
+
+
+def _variations(r, value, w):
+    out = []
+    for k, x in enumerate(r.lst(value, f"{w}, variations")):
+        ww = f"{w}, variations, {k}"
+        o = r.obj(x, ww, VARIATION_KEYS)
+        if o is None:
+            return None
+        if not (r.typed(o["parameter"], f"{ww}, parameter", str)
+                & r.typed(o["reference"], f"{ww}, reference", str)
+                & r.typed(o["datum"], f"{ww}, datum", _NUM, nullable=True)
+                & r.typed(o["rate"], f"{ww}, rate", _NUM)
+                & r.typed(o["cutoff"], f"{ww}, cutoff", _NUM, nullable=True)):
+            return None
+        out.append(md.Variation(**o))
+    return tuple(out)
 
 
 def _flow_conditions(r, value, stages):
@@ -1091,12 +1148,14 @@ def _materials(r, value, stages=()):
     with_ssr = getattr(r, "version", FORMAT_VERSION) >= 4
     with_water = getattr(r, "version", FORMAT_VERSION) >= 5
     with_flow = getattr(r, "version", FORMAT_VERSION) >= 12
+    with_variations = getattr(r, "version", FORMAT_VERSION) >= 15        # spec 020
     for k, x in enumerate(r.lst(value, "materials")):
         w = f"materials, {k}"
         o = r.obj(x, w, keys + (("ssr",) if with_ssr else ())
                   + (("law", "parameters") if with_law else ())
                   + (("water",) if with_water else ())
-                  + (("hydraulic",) if with_flow else ()))
+                  + (("hydraulic",) if with_flow else ())
+                  + (("variations",) if with_variations else ()))
         if o is None:
             continue
         if (r.typed(o["id"], f"{w}, id", str) & r.typed(o["name"], f"{w}, name", str)
@@ -1111,6 +1170,11 @@ def _materials(r, value, stages=()):
                 if water is None:
                     continue
                 values.update(water)
+            if with_variations:
+                variations = _variations(r, o["variations"], w)
+                if variations is None:
+                    continue
+                values["variations"] = variations
             if with_flow:
                 hydraulic = _hydraulic(r, o["hydraulic"], w)
                 if hydraulic is False:
@@ -1133,7 +1197,7 @@ def _materials(r, value, stages=()):
                 ok = True
                 for name, v in params.items():
                     ok &= r.typed(v, f"{w}, parameters, {name}", str if name == "fit" else _NUM,
-                                  nullable=name not in ("psi", "mg", "fit"))
+                                  nullable=name not in md.DEFAULTED_PARAMETERS)
                 if not ok:
                     continue
                 values = dict(params, law=law, **values)

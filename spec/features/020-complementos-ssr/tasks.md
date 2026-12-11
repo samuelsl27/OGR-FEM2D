@@ -62,19 +62,26 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.79: el modelo, el archivo, la traducción y la apertura
 
-- [ ] T5. **El modelo y el archivo 15** (D16): `Stage.kh`, `kv`; la ley `power_curve`;
+- [x] T5. **El modelo y el archivo 15** (D16): `Stage.kh`, `kv`; la ley `power_curve`;
   `Variation`; el contorno `tension_crack` y `TensionCrack`; reglas; `ogr_file` (lee la 14),
   `formato.md`, la huella, `edit.py`.
-- [ ] T6. **La traducción** (D2–D5, D13): `cracks.py`, `variations.py`; el sismo de cada fase; el
+- [x] T6. **La traducción** (D2–D5, D13): `cracks.py`, `variations.py`; el sismo de cada fase; el
   agua de la grieta; los valores por punto; lo que se niega; `*_values` con el resultado.
 
   *Hecho cuando:* la grieta seca = un material con σt = 0 en la franja; la llena = la presión dada
   a mano; la variación con Δ = 0, los mismos bits; desde la cima del estrato = desde una cota en un
   estrato horizontal; el corte; el error de un valor negativo.
-- [ ] T7. **La apertura de Slip2D** (D20): el sismo con su signo, la grieta y su agua, la curva, los
+- [x] T7. **La apertura de Slip2D** (D20): el sismo con su signo, la grieta y su agua, la curva, los
   no drenados; lo que no viene, dicho.
-- [ ] T8. **Las operaciones y el informe** (D15, D16): los argumentos nuevos; el catálogo; el
+- [x] T8. **Las operaciones y el informe** (D15, D16): los argumentos nuevos; el catálogo; el
   informe; el changelog, la versión 0.0.79, la suite entera.
+
+  *Hecho el 2026-12-11* (CHANGELOG_v0.0.79). Lo encontrado: shapely no parte una región por una
+  línea que acaba en su borde (la grieta de Slip2D se alarga un pelo para partir); la presión de la
+  grieta sale de la malla (el terreno un pelo a cada lado de x) y coincide con la hidrostática a
+  10⁻⁶. La suite: 1992; los fallos, el formato 15 en los tests de versiones y las tablas de reglas
+  (al día) y el test de reloj `test_case_005`, que falla igual en la v0.0.78 (1.11 frente a 1.21
+  s: el equipo, ambiental).
 
 ## Parte C — v0.0.80: la ventana
 

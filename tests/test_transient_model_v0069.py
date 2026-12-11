@@ -84,7 +84,7 @@ class TestTheFile:
         back = ogr_file.loads(text)
         assert back == m and ogr_file.dumps(back) == text
         d = json.loads(text)
-        assert d["format_version"] == 14 and d["stages"][1]["time"] == 100.0
+        assert d["format_version"] == 15 and d["stages"][1]["time"] == 100.0
         assert d["flow"]["initial_pressure_head"] == 3.5
         assert d["materials"][0]["water"]["chi"] == "khalili"
         assert d["materials"][0]["hydraulic"]["mv"] == tr.MV
@@ -96,7 +96,7 @@ class TestTheFile:
         assert back.flow == md.FlowSettings()
         h = back.materials[0].hydraulic
         assert h.mv is None and h.wc_sat is None and back.materials[0].chi == "none"
-        assert ogr_file.to_dict(back)["format_version"] == 14
+        assert ogr_file.to_dict(back)["format_version"] == 15
 
 
 class TestTheFingerprint:

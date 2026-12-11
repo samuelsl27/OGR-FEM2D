@@ -384,6 +384,16 @@ ES = {
     "Hydraulic Properties.":
         "La propiedad hidráulica de un material no está bien dada: Agua > Propiedades "
         "hidráulicas.",
+    "A tension crack or its water is not well given: Boundaries > Add Tension Crack or Tension "
+    "Crack Water.":
+        "Una grieta de tracción o su agua no está bien dada: Contornos > Añadir grieta de "
+        "tracción o Agua de las grietas de tracción.",
+    "A variation with depth is not well given: Properties > Define Materials > Variation with "
+    "Depth.":
+        "Una variación con la profundidad no está bien dada: Propiedades > Definir materiales > "
+        "Variación con la profundidad.",
+    "A seismic coefficient is not a number: Loading > Seismic Loading.":
+        "Un coeficiente sísmico no es un número: Cargas > Carga sísmica.",
     "The coupling to the pore water is not well given: Groundwater > Drainage and Pore Water, "
     "Stage Times, or Analysis > Settings.":
         "El acoplamiento con el agua de los poros no está bien dado: Agua > Drenaje y agua de los "

@@ -113,7 +113,11 @@ STAGE = "stage"
 #: a joint (spec 015, D9): an open polyline that parts the mesh, not a
 #: side of any region
 JOINT = "joint"
-BOUNDARY_KINDS = (EXTERNAL, MATERIAL, EXCAVATION, STAGE, JOINT)
+#: a tension crack (spec 020, D2): an open polyline with x strictly monotonic
+#: that parts the regions like a material boundary; the zone of cracks is
+#: what lies above it
+TENSION_CRACK = "tension_crack"
+BOUNDARY_KINDS = (EXTERNAL, MATERIAL, EXCAVATION, STAGE, JOINT, TENSION_CRACK)
 #: the kinds that must be closed (M05 of the interface analysis)
 CLOSED_KINDS = (EXTERNAL, EXCAVATION)
 
@@ -153,7 +157,10 @@ DEFAULT_UNITS = "metric_kpa"
 #: kPa and degrees (the engine's in radians, converted in translate).
 ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN = (
     "elastic", "mohr_coulomb", "drucker_prager", "hoek_brown")
-LAWS = (ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN)
+#: the power curve (spec 020, D8-D11): tau = a (sigma_n + d)^b, the
+#: dilatancy ratio r = psi / phi of the tangent
+POWER_CURVE = "power_curve"
+LAWS = (ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE)
 LAW_PARAMETERS = {
     ELASTIC_LAW: (),
     MOHR_COULOMB: ("cohesion", "phi", "psi", "tension", "residual_cohesion", "residual_phi",
@@ -161,7 +168,27 @@ LAW_PARAMETERS = {
     DRUCKER_PRAGER: ("cohesion", "phi", "psi", "fit"),
     HOEK_BROWN: ("sigma_ci", "mb", "s", "a", "gsi", "mi", "disturbance", "mg", "residual_mb",
                  "residual_s", "residual_a", "residual_gsi"),
+    POWER_CURVE: ("pc_a", "pc_b", "pc_d", "pc_dilation"),
 }
+#: the parameters of a law that have a value until given (said with the
+#: result, rule 12)
+DEFAULTED_PARAMETERS = ("psi", "mg", "fit", "pc_dilation")
+
+#: The variations with depth (spec 020, D13): which parameters, and from
+#: which reference the depth is measured: a datum (signed) or the top of the
+#: region of the point in its vertical
+VARIATION_PARAMETERS = ("E", "cohesion")
+DATUM, LAYER_TOP = "datum", "layer_top"
+VARIATION_REFERENCES = (DATUM, LAYER_TOP)
+#: the laws whose cohesion may vary
+COHESION_LAWS = (MOHR_COULOMB, DRUCKER_PRAGER)
+
+#: The water of a tension crack (spec 020, D3): the core's modes
+#: (``ogr_core.geometry.tension_crack.WaterLevelMode``) but those of a water
+#: surface (D21)
+CRACK_DRY, CRACK_FILLED, CRACK_PERCENT = "dry", "filled", "percent_filled"
+CRACK_ELEVATION, CRACK_DEPTH = "filled_below_elevation", "filled_to_depth"
+CRACK_WATERS = (CRACK_DRY, CRACK_FILLED, CRACK_PERCENT, CRACK_ELEVATION, CRACK_DEPTH)
 #: The matches of Drucker-Prager to Mohr-Coulomb (engine, drucker_prager.FITS).
 DP_FITS = ("plane_strain", "outer", "inner")
 
@@ -269,7 +296,35 @@ class Span:
     end: Point | None = None
 
 
+# ---------------------------------------------------------- tension cracks
+@dataclass(frozen=True)
+class TensionCrack:
+    """The water of a tension crack (spec 020, D3), keyed by its boundary (of
+    kind TENSION_CRACK; one without an entry is dry): the mode (CRACK_WATERS),
+    the percentage of the crack filled, the elevation below which it is filled
+    and the depth from the top to which it is."""
+    boundary: str
+    water: str = CRACK_DRY
+    percent: float = 100.0
+    elevation: float | None = None
+    depth: float | None = None
+
+
 # --------------------------------------------------------------- materials
+@dataclass(frozen=True)
+class Variation:
+    """How a parameter of a material grows with depth (spec 020, D13): the
+    material's own value holds at the reference; below it, ``rate`` per metre
+    of depth, with the core's cut-off (a maximum if the rate is positive, a
+    minimum if negative; None: none). ``datum`` is the elevation of the
+    reference with ``reference`` = DATUM (None with LAYER_TOP)."""
+    parameter: str
+    reference: str = DATUM
+    datum: float | None = None
+    rate: float = 0.0
+    cutoff: float | None = None
+
+
 @dataclass(frozen=True)
 class Material:
     """A material: elastic and isotropic (D9) or, since spec 008 (D15), one
@@ -349,6 +404,21 @@ class Material:
     drainage: str = DRAINED
     porosity: float | None = None
     fluid_bulk: float | None = None
+    #: the power curve (spec 020, D8, D9): a, b and d of tau = a (sigma_n +
+    #: d)^b (kPa^(1 - b), -, kPa), None where not given; the dilatancy ratio
+    #: r, 0 until given (said with the result)
+    pc_a: float | None = None
+    pc_b: float | None = None
+    pc_d: float | None = None
+    pc_dilation: float = 0.0
+    #: the parameters that grow with depth (spec 020, D13), one per parameter
+    variations: tuple[Variation, ...] = ()
+
+    def variation(self, parameter: str) -> Variation | None:
+        for v in self.variations:
+            if v.parameter == parameter:
+                return v
+        return None
 
     @property
     def plastic(self) -> bool:
@@ -367,6 +437,11 @@ class Stage:
     name: str = ""
     time: float | None = None
     consolidation: bool = False
+    #: the pseudo-static coefficients of the stage (spec 020, D5, D6), totals:
+    #: kh positive to the right (+x), kv positive up (+y); the body force of a
+    #: point of the ground is gamma (kh, kv - 1)
+    kh: float = 0.0
+    kv: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -1068,6 +1143,8 @@ class Model:
     flow_conditions: tuple[FlowCondition, ...] = ()
     flow: FlowSettings = FlowSettings()
     discharge_sections: tuple[DischargeSection, ...] = ()
+    #: the water of the tension cracks (spec 020, D3)
+    tension_cracks: tuple[TensionCrack, ...] = ()
 
     def joint_property(self, property_id: str) -> JointProperty | None:
         for x in self.joint_properties:
@@ -1133,7 +1210,7 @@ RULES = (
     "ssr", "ssr_area", "water_surface", "water", "grid", "liner_property", "liner",
     "bolt_property", "bolt", "joint_property", "joint", "joint_network",
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
-    "discharge_section", "consolidation",
+    "discharge_section", "consolidation", "crack", "variation", "seismic",
 )
 
 
@@ -1238,6 +1315,47 @@ def _boundary_problems(m: Model, add) -> None:
     if len(externals) != 1:
         add("external", "model",
             f"{len(externals)} external boundaries: a model has exactly one")
+    _crack_problems(m, add)
+
+
+def _crack_problems(m: Model, add) -> None:
+    """The tension cracks (spec 020, D2, D3): open lines with x strictly
+    monotonic; their water, of a crack that exists, once, with its values."""
+    lines = {b.id for b in m.boundaries if b.kind == TENSION_CRACK}
+    for b in m.boundaries:
+        if b.kind != TENSION_CRACK or not all(_point(v) for v in b.vertices):
+            continue
+        where = boundary_name(b)
+        if b.closed:
+            add("crack", where, "a tension crack is an open polyline (spec 020, D2)")
+        xs = [v[0] for v in b.vertices]
+        if not (all(a < c for a, c in zip(xs, xs[1:])) or all(a > c for a, c in zip(xs, xs[1:]))):
+            add("crack", where, "the x of a tension crack has to be strictly monotonic: one "
+                                "bottom of the crack in every vertical (spec 020, D2)")
+    seen = set()
+    for c in m.tension_cracks:
+        where = f"water of the tension crack {c.boundary!r}"
+        if c.boundary not in lines:
+            add("crack", where, "there is no tension crack with that id")
+        if c.boundary in seen:
+            add("crack", where, "given twice")
+        seen.add(c.boundary)
+        if c.water not in CRACK_WATERS:
+            add("crack", where, f"the water {c.water!r} is not one of {CRACK_WATERS}")
+            continue
+        if not (_finite(c.percent) and 0.0 <= c.percent <= 100.0):
+            add("crack", where, f"the percentage {c.percent!r} is not from 0 to 100")
+        if c.water == CRACK_ELEVATION and not (c.elevation is not None and _finite(c.elevation)):
+            add("crack", where, "filled below an elevation needs the elevation")
+        if c.water == CRACK_DEPTH and not (c.depth is not None and _finite(c.depth)
+                                           and c.depth >= 0.0):
+            add("crack", where, "filled to a depth needs a depth >= 0")
+        if c.water != CRACK_ELEVATION and c.elevation is not None:
+            add("crack", where, "an elevation that does nothing (rule 7)")
+        if c.water != CRACK_DEPTH and c.depth is not None:
+            add("crack", where, "a depth that does nothing (rule 7)")
+        if c.water != CRACK_PERCENT and c.percent != 100.0:
+            add("crack", where, "a percentage that does nothing (rule 7)")
 
 
 def _material_problems(m: Model, add) -> None:
@@ -1263,7 +1381,7 @@ def _material_problems(m: Model, add) -> None:
             continue
         foreign = [name for law, names in LAW_PARAMETERS.items() if law != mat.law
                    for name in names if name not in LAW_PARAMETERS[mat.law]
-                   and name not in ("psi", "mg", "fit")
+                   and name not in DEFAULTED_PARAMETERS
                    and getattr(mat, name) is not None]
         if foreign:
             add("material", where, f"parameters {sorted(set(foreign))} do not belong to "
@@ -1275,10 +1393,56 @@ def _material_problems(m: Model, add) -> None:
                     add("material", where, f"match {value!r} is not one of {DP_FITS}")
             elif value is not None and not _finite(value):
                 add("material", where, f"{name} = {value!r} is not a finite number")
+        if mat.law == POWER_CURVE:
+            _power_curve_problems(mat, where, add)
+        _variation_problems(mat, where, add)
+
+
+def _power_curve_problems(mat: Material, where: str, add) -> None:
+    """The power curve's ranges (spec 020, D8, D9, D19), where given."""
+    if mat.pc_a is not None and _finite(mat.pc_a) and not mat.pc_a > 0.0:
+        add("material", where, "the power curve needs a > 0")
+    if mat.pc_b is not None and _finite(mat.pc_b) and not 0.5 < mat.pc_b <= 1.0:
+        add("material", where, "the power curve needs 1/2 < b <= 1 (spec 020, D19)")
+    if mat.pc_d is not None and _finite(mat.pc_d) and not mat.pc_d >= 0.0:
+        add("material", where, "the power curve needs d >= 0")
+    if not (_finite(mat.pc_dilation) and 0.0 <= mat.pc_dilation <= 1.0):
+        add("material", where, "the dilatancy ratio r of the power curve is from 0 to 1")
+
+
+def _variation_problems(mat: Material, where: str, add) -> None:
+    """The variations with depth of a material (spec 020, D13)."""
+    seen = set()
+    for v in mat.variations:
+        w = f"{where}, variation of {v.parameter!r}"
+        if v.parameter not in VARIATION_PARAMETERS:
+            add("variation", w, f"the parameter is not one of {VARIATION_PARAMETERS}")
+            continue
+        if v.parameter in seen:
+            add("variation", w, "the parameter varies twice")
+        seen.add(v.parameter)
+        if v.parameter == "cohesion" and mat.law not in COHESION_LAWS:
+            add("variation", w, f"the cohesion varies only in {COHESION_LAWS}")
+        if v.reference not in VARIATION_REFERENCES:
+            add("variation", w, f"the reference {v.reference!r} is not one of "
+                                f"{VARIATION_REFERENCES}")
+        elif v.reference == DATUM and not (v.datum is not None and _finite(v.datum)):
+            add("variation", w, "a variation from a datum needs its elevation")
+        elif v.reference == LAYER_TOP and v.datum is not None:
+            add("variation", w, "a variation from the top of the layer has no datum (rule 7)")
+        if not _finite(v.rate):
+            add("variation", w, f"the rate {v.rate!r} is not a finite number")
+        elif v.rate == 0.0:
+            add("variation", w, "a rate of nought varies nothing (rule 7)")
+        if v.cutoff is not None and not _finite(v.cutoff):
+            add("variation", w, f"the cut-off {v.cutoff!r} is not a finite number")
 
 
 def _stage_problems(m: Model, add) -> None:
     for k, s in enumerate(m.stages):
+        if isinstance(s, Stage) and not _finite(s.kh, s.kv):
+            add("seismic", f"stage {k} ({s.id!r})", f"(kh, kv) = ({s.kh!r}, {s.kv!r}) are not "
+                                                    "two finite numbers")
         if (isinstance(s, Stage) and s.time is not None
                 and not (_finite(s.time) and s.time >= 0.0)):
             add("stage", f"stage {k} ({s.id!r})", f"time {s.time!r} is not a number >= 0 (s)")

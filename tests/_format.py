@@ -28,7 +28,9 @@ top and ``hydraulic`` to every material. Version 13 (spec 018, D15) adds
 property, ``chi`` and ``chi_se`` to the water of every material, and the
 transient to ``flow``. Version 14 (spec 019, D15) adds ``consolidation`` to
 every stage, ``drainage``, ``porosity`` and ``fluid_bulk`` to the water of
-every material, and ``theta`` to ``solver``.
+every material, and ``theta`` to ``solver``. Version 15 (spec 020, D16) adds
+``kh`` and ``kv`` to every stage, ``variations`` to every material and
+``tension_cracks`` at the top.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -49,9 +51,23 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def as_version_14(d: dict) -> dict:
+    """The content ``d`` of a file of version 15 (parsed), as version 14
+    wrote it: the same dict, changed (spec 020, D16)."""
+    for s in d["stages"]:
+        s.pop("kh"), s.pop("kv")
+    for x in d["materials"]:
+        x.pop("variations")
+    d.pop("tension_cracks")
+    d["format_version"] = 14
+    return d
+
+
 def as_version_13(d: dict) -> dict:
-    """The content ``d`` of a file of version 14 (parsed), as version 13
-    wrote it: the same dict, changed (spec 019, D15)."""
+    """The content ``d`` of a file of version 15 or 14 (parsed), as version
+    13 wrote it: the same dict, changed (spec 019, D15)."""
+    if d["format_version"] == 15:
+        as_version_14(d)
     for s in d["stages"]:
         s.pop("consolidation")
     for x in d["materials"]:
@@ -66,7 +82,7 @@ def as_version_13(d: dict) -> dict:
 def as_version_12(d: dict) -> dict:
     """The content ``d`` of a file of version 14 or 13 (parsed), as version
     12 wrote it: the same dict, changed (spec 018, D15)."""
-    if d["format_version"] == 14:
+    if d["format_version"] >= 14:
         as_version_13(d)
     for s in d["stages"]:
         s.pop("time")
@@ -220,7 +236,7 @@ def as_version_3(d: dict) -> dict:
 def lines_as_version_3(lines: list[str]) -> list[str]:
     """The lines of a file of version 6, 5 or 4 without what versions 4 to 6
     add, and with its number: the lines version 3 wrote for the same model."""
-    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14)):
+    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

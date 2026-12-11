@@ -92,6 +92,8 @@ ES = {
     "Rename stage": "Renombrar fase",
     "Time of a stage": "Tiempo de una fase",
     "Consolidation of a stage": "Consolidación de una fase",
+    "Seismic coefficients of a stage": "Coeficientes sísmicos de una fase",
+    "Water of a tension crack": "Agua de una grieta de tracción",
     "Drainage of a material": "Drenaje de un material",
     "Field stress": "Tensión de campo",
     "Condition": "Condición",

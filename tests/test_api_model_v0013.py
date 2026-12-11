@@ -85,11 +85,14 @@ EDITS = {
     "set_flow": "flow_settings", "add_discharge_section": "discharge_section_set",
     "set_discharge_section": "discharge_section_set",
     "delete_discharge_section": "discharge_section_delete",
+    # spec 020
+    "set_tension_crack": "tension_crack_set",
 }
 STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "rename_stage": "stage_rename", "set_excavated": "region_excavate",
                "set_stage_time": "stage_time",
                "set_stage_consolidation": "stage_consolidation",
+               "set_stage_seismic": "stage_seismic",
                "assign_material": "material_assign", "set_condition_active": "condition_stage",
                "set_condition_factor": "condition_stage", "set_load_factor": "load_stage",
                "set_water_surface": "hydraulic_stage", "set_released": "region_release",

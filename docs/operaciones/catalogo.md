@@ -473,8 +473,9 @@ The bolts of a pattern on their own (spec 014, D7).
 
 ### `boundary_add` (edita)
 
-Draw a boundary (external, material, excavation or stage) through
-``points_xy``; ``arcs`` gives the centre of the segments that are arcs
+Draw a boundary (external, material, excavation, stage or
+tension_crack: an open line with x strictly monotonic whose zone above has
+no tension, spec 020, D2) through ``points_xy``; ``arcs`` gives the centre of the segments that are arcs
 ([{"segment": k, "centre": [x, y]}]). Its cuts with the others become
 vertices of both, unless cut is false.
 
@@ -928,7 +929,13 @@ material is never reduced; Hoek-Brown cannot be, spec 009, D9).
 sat_unit_weight (kN/m3) and use_sat_unit_weight: the unit weight below a
 water table, used only if asked (spec 010, D5); k and kz: K and Kz of the
 gravitational field with the real surface (spec 010, D6). Its water is
-hydraulic_set's.
+hydraulic_set's. power_curve (spec 020, D8, D9): tau = pc_a (sigma_n +
+pc_d)^pc_b (kPa; 1/2 < pc_b <= 1), and pc_dilation, the dilatancy ratio r
+(psi = r phi of the tangent, 0 to 1, 0 by default). ``variations`` (spec
+020, D13): [{"parameter": "E" or "cohesion", "reference": "datum" or
+"layer_top", "datum": elevation (datum only), "rate": per metre of depth,
+"cutoff": a maximum (a minimum if the rate is negative) or none}], the
+material's value at the reference; [] takes them away.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -967,6 +974,11 @@ hydraulic_set's.
 | `use_sat_unit_weight` | `bool o None` | `None` |
 | `k` | `float o None` | `None` |
 | `kz` | `float o None` | `None` |
+| `pc_a` | `float o None` | `None` |
+| `pc_b` | `float o None` | `None` |
+| `pc_d` | `float o None` | `None` |
+| `pc_dilation` | `float o None` | `None` |
+| `variations` | `list o None` | `None` |
 
 ### `pile_add` (edita)
 
@@ -1109,6 +1121,22 @@ Give a stage another name (its id stays).
 | `name` | `str` | obligatorio |
 | `project_id` | `str o None` | `None` |
 
+### `stage_seismic` (edita)
+
+The pseudo-static coefficients of a stage (spec 020, D5-D7), totals
+like the loads: kh positive to the right (+x), kv positive up (+y); the
+body force of every point of the ground is gamma (kh, kv - 1), not that
+of the loads, the ponded water or the supports. ``onward``: the same in
+every later stage too (a stage without them has none).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `stage` | `str` | obligatorio |
+| `kh` | `float` | `0.0` |
+| `kv` | `float` | `0.0` |
+| `project_id` | `str o None` | `None` |
+| `onward` | `bool` | `False` |
+
 ### `stage_summary`
 
 What changes in each stage (spec 012, D8): the regions excavated and
@@ -1130,6 +1158,24 @@ then it is the steady flow of its conditions.
 |---|---|---|
 | `stage` | `str` | obligatorio |
 | `time` | `float o None` | `None` |
+| `project_id` | `str o None` | `None` |
+
+### `tension_crack_set` (edita)
+
+The water of a tension crack (a boundary of type tension_crack; spec
+020, D3): dry, filled (to the ground), percent_filled (percent of the
+crack's depth), filled_below_elevation (elevation) or filled_to_depth
+(depth below the ground); its pressure, gamma_w times the depth below the
+level, acts as a pore pressure in the zone above the line, the larger
+with any other.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `boundary` | `str` | obligatorio |
+| `water` | `str` | `'dry'` |
+| `percent` | `float` | `100.0` |
+| `elevation` | `float o None` | `None` |
+| `depth` | `float o None` | `None` |
 | `project_id` | `str o None` | `None` |
 
 ## results

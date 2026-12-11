@@ -116,7 +116,7 @@ class TestTheFile:
             m = edit.set_solver(base, **{name: value})
             text = ogr_file.dumps(m)
             d = json.loads(text)
-            assert d["format_version"] == 14 and set(d["solver"]) == {f.name for f in
+            assert d["format_version"] == 15 and set(d["solver"]) == {f.name for f in
                                                                      fields(md.SolverSettings)}
             back = ogr_file.loads(text)
             assert back == m and back.solver == m.solver != base.solver, name
@@ -134,7 +134,7 @@ class TestTheFile:
         d["format_version"] = 1
         old = ogr_file.loads(json.dumps(d))
         assert old == m and old.solver == md.SolverSettings()
-        assert json.loads(ogr_file.dumps(old))["format_version"] == 14
+        assert json.loads(ogr_file.dumps(old))["format_version"] == 15
         # it does not matter what the model written had: a version 1 has none
         other = _format.as_version_3(json.loads(ogr_file.dumps(edit.set_solver(m, tolerance=1e-3))))
         del other["solver"]

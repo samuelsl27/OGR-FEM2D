@@ -280,7 +280,7 @@ siempre (`null` cuando no hay nada).
 | `analysis` | `plane_strain` o `axisymmetric` |
 | `boundaries` | `id`, `kind`, `name`, `closed`, `vertices` (`[x, y]`), `segments` (`index`, `arc`, `divisions`) |
 | `materials` | `id`, `name`, `color`, `E`, `nu`, `unit_weight`, `initial_loading`, `ssr` (desde la versión 4), `law` y `parameters` (desde la versión 3), `water` (desde la versión 5: `pore_pressure`, `water_surfaces` (`{id de fase: id o null}`, o `null`), `hu`, `auto_hu`, `ru`, `constant_u`, `use_grid`, `sat_unit_weight`, `use_sat_unit_weight`, `k`, `kz`) |
-| `stages` | `id`, `name`; desde la versión 13 (spec 018, D15), `time` (s o `null`); desde la 14 (spec 019, D15), `consolidation` (`true`/`false`) |
+| `stages` | `id`, `name`; desde la versión 13 (spec 018, D15), `time` (s o `null`); desde la 14 (spec 019, D15), `consolidation` (`true`/`false`); desde la 15 (spec 020, D16), `kh` y `kv` (los coeficientes pseudoestáticos, x a la derecha e y arriba; 0 sin sismo) |
 | el acoplamiento del agua | desde la versión 14 (spec 019, D15): en el `water` de cada material, `drainage` (`drained` o `undrained`), `porosity` y `fluid_bulk` (Kw, kPa; `null`, agua incompresible); en `solver`, `theta`. Un archivo de la 13 se lee drenado, sin consolidación y con θ = 1 |
 | el transitorio y la succión | desde la versión 13 (spec 018, D15): en `flow`, `transient`, `initial`, `initial_pressure_head`, `time_steps`, `step_iterations`; en `hydraulic`, `wc_sat`, `wc_res`, `wc_alpha`, `wc_n` y `mv` (`null` donde no se dan); en el `water` de cada material, `chi` y `chi_se`. Un archivo de la 12 se lee estacionario, sin tiempos, retención, mv ni χ |
 | `flow_conditions`, `flow`, `discharge_sections`, y `hydraulic` en cada material | desde la versión 12 (spec 017, D11): las condiciones del flujo (`kind`, `name`, `span`, `vertex`, `active` como `{id de fase: true/false}`, `values` como `{id de fase: valor}` o `null` en las clases sin valor, `seepage_face`), los ajustes (`tolerance`, `max_iterations`, `relaxation`, `max_switches` o `null`), las secciones de descarga (`name`, `vertices`) y la propiedad hidráulica de cada material (`null`, o los campos de `Hydraulic`, `user_curve` como `[[succión, k], …]`). Un archivo de la 11 se lee sin flujo |
@@ -496,3 +496,16 @@ SHA-256 de un JSON canónico (claves ordenadas, separadores fijos, ASCII, sin Na
 Los errores del mallador y del motor se reescriben con los nombres del modelo: el contorno y el
 segmento, el vértice, la región por su asignación, el material y la fase (RF-12). El original va
 detrás, entre corchetes.
+
+### Versión 15 (spec 020, D16)
+
+- `stages`: `kh` y `kv` de cada fase.
+- `materials`: `variations`, una lista de `{parameter, reference, datum, rate, cutoff}`
+  (`parameter` `E` o `cohesion`; `reference` `datum` o `layer_top`; `datum`, la cota, solo con
+  `datum`; `rate`, por metro de profundidad; `cutoff`, un máximo, o un mínimo con `rate` negativo, o
+  `null`); la ley `power_curve`, con `parameters` `pc_a`, `pc_b`, `pc_d` y `pc_dilation`.
+- `boundaries`: el tipo `tension_crack` (abierto, x estrictamente monótona).
+- `tension_cracks`: el agua de cada grieta, `{boundary, water, percent, elevation, depth}`
+  (`water`: `dry`, `filled`, `percent_filled`, `filled_below_elevation` o `filled_to_depth`).
+
+Un archivo de una versión anterior se lee sin nada de eso y se escribe como 15.

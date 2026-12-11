@@ -59,9 +59,11 @@ from ..engine.reference.drucker_prager import DruckerPrager
 from ..engine.reference.elastic import Elastic
 from ..engine.reference.hoek_brown import HoekBrown
 from ..engine.reference.mohr_coulomb import MohrCoulomb
+from ..engine.reference.power_curve import PowerCurve
 from ..mesh import geometry as g
 from ..mesh import mesher
 from . import bolts, conditions, field, fingerprint, infinite, interfaces, joints, liners, loads
+from . import cracks, variations
 from . import flow as fl
 from . import water
 from . import model as md
@@ -183,7 +185,7 @@ def context(m: md.Model) -> Context:
 #: The parameters each plastic law needs before it reaches the engine (spec
 #: 008, D15); Hoek-Brown needs m_b, s and a or GSI, m_i and D.
 REQUIRED = {md.MOHR_COULOMB: ("cohesion", "phi"), md.DRUCKER_PRAGER: ("cohesion", "phi"),
-            md.HOEK_BROWN: ("sigma_ci",)}
+            md.HOEK_BROWN: ("sigma_ci",), md.POWER_CURVE: ("pc_a", "pc_b", "pc_d")}
 
 
 def _hoek_brown_values(mat: md.Material, gsi, mb, s, a, where: str) -> tuple:
@@ -303,6 +305,8 @@ def engine_law(mat: md.Material):
                            mat.residual_tension)
     if mat.law == md.DRUCKER_PRAGER:
         return DruckerPrager(mat.E, mat.nu, mat.cohesion, rad(mat.phi), rad(mat.psi), mat.fit)
+    if mat.law == md.POWER_CURVE:
+        return PowerCurve(mat.E, mat.nu, mat.pc_a, mat.pc_b, mat.pc_d, mat.pc_dilation)
     mb, s, a = _hoek_brown_values(mat, mat.gsi, mat.mb, mat.s, mat.a, where)
     residual = (None, None, None)
     if mat.residual_gsi is not None or mat.residual_mb is not None:
@@ -478,6 +482,7 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
         held = ctx.held(k)
         stages.append(em.Stage(active=active, restraints=restraints, imposed=imposed,
                                nodal_loads=nodal, edge_loads=edge,
+                               seismic=(m.stages[k].kh, m.stages[k].kv),
                                element_material=None if own == element_material else own,
                                held=held, beams_active=lined.beams_active[k],
                                rotation_restraints=lined.rotation_restraints[k],
@@ -499,6 +504,25 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
                           joint_laws=jointed.laws, joints=jointed.joints, infinites=far,
                           infinite_pole=pole, link_laws=linked.laws, links=linked.links,
                           water_unit_weight=m.water.gamma_w)
+    # what varies from point to point (spec 020, D12): the variations with
+    # depth and the zone of the tension cracks
+    in_zone = cracks.zone(m, base.nodes, base.elements) if any(
+        b.kind == md.TENSION_CRACK for b in m.boundaries) else None
+    xy_points = None
+    if any(x.variations for x in m.materials) or (in_zone is not None
+                                                 and any(z is not None for z in in_zone)):
+        from ..engine.initial_stress import integration_point_coordinates
+        xy_points = integration_point_coordinates(base)
+        used: dict[int, set] = {}
+        for k in range(len(m.stages)):
+            for e, mk in enumerate(ctx.element_materials(k, index)):
+                used.setdefault(mk, set()).add(e)
+        values = variations.point_values(m, ctx, base, xy_points, used)
+        if in_zone is not None:
+            values = cracks.zone_values(m, base, in_zone, used, values)
+        base = replace(base, materials=tuple(
+            replace(mat, point_values=tuple((name, tuple(v)) for name, v in values[k]))
+            if k in values else mat for k, mat in enumerate(base.materials)))
     first = None
     flows = {}
     if fl.uses_flow(m):
@@ -514,6 +538,10 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
         for k, s in enumerate(base.stages):
             fp = (flows[k].point_pressures(xy, per, m.water.gamma_w) if k in flows else None)
             w = water.stage_water(m, base, k, s.active, xy, fp)
+            if in_zone is not None:
+                # the water of the tension cracks (spec 020, D3)
+                w = replace(w, pressures=cracks.stage_pressures(m, base, k, s.active, xy,
+                                                                w.pressures, in_zone))
             if k in flows:
                 flows[k].notes["suction_cut"] = w.suction_cut
                 flows[k].notes["suction_taken"] = w.suction_taken
@@ -694,6 +722,7 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += water_values(m)
     out += flow_values(m)
     out += consolidation_values(m)
+    out += complement_values(m)
     out += liner_values(m)
     out += bolt_values(m)
     out += joint_values(m)
@@ -1068,6 +1097,7 @@ LAW_SOURCES = {
     md.MOHR_COULOMB: "de Souza Neto, Peric and Owen (2008), 8.2",
     md.DRUCKER_PRAGER: "de Souza Neto, Peric and Owen (2008), 6.4.4 and 8.3",
     md.HOEK_BROWN: "Clausen (2007), chapter 6",
+    md.POWER_CURVE: "Mohr (1900), by Jaeger, Cook and Zimmerman (2007), 4.6",
 }
 
 
@@ -1111,6 +1141,35 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
             out.append((say("fem.deciding.residual", material=name),
                         [mat.residual_mb, mat.residual_s, mat.residual_a, mat.residual_gsi],
                         say("fem.deciding.residual.why")))
+    if mat.law == md.POWER_CURVE:
+        out.append((say("fem.deciding.power_curve", material=name),
+                    [mat.pc_a, mat.pc_b, mat.pc_d], say("fem.deciding.power_curve.why")))
+        out.append((say("fem.deciding.pc_dilation", material=name), mat.pc_dilation,
+                    say("fem.deciding.pc_dilation.why")))
+    for v in mat.variations:
+        out.append((say("fem.deciding.variation", material=name, parameter=v.parameter),
+                    [v.reference, v.datum, v.rate, v.cutoff], say("fem.deciding.variation.why")))
+    return out
+
+
+def complement_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the seismic and the tension cracks (rule 12; spec 020,
+    D5, D6, D2, D3), when the model has them."""
+    from .report_messages import say
+    out = []
+    if any(s.kh or s.kv for s in m.stages):
+        out.append((say("fem.deciding.seismic"), [[s.kh, s.kv] for s in m.stages],
+                    say("fem.deciding.seismic.why")))
+    for b, c in cracks.cracks(m):
+        value = c.water
+        if c.water == md.CRACK_PERCENT:
+            value = [c.water, c.percent]
+        elif c.water == md.CRACK_ELEVATION:
+            value = [c.water, c.elevation]
+        elif c.water == md.CRACK_DEPTH:
+            value = [c.water, c.depth]
+        out.append((say("fem.deciding.crack", crack=repr(b.id)), value,
+                    say("fem.deciding.crack.why")))
     return out
 
 

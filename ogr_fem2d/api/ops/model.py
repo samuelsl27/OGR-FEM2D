@@ -90,8 +90,9 @@ _DRAWN_KINDS = tuple(k for k in md.BOUNDARY_KINDS if k != md.JOINT)
 def boundary_add(ws, type: str, points_xy: list, project_id: Optional[str] = None,
                  name: str = "", closed: Optional[bool] = None, arcs: Optional[list] = None,
                  boundary: Optional[str] = None, cut: bool = True) -> dict:
-    """Draw a boundary (external, material, excavation or stage) through
-    ``points_xy``; ``arcs`` gives the centre of the segments that are arcs
+    """Draw a boundary (external, material, excavation, stage or
+    tension_crack: an open line with x strictly monotonic whose zone above has
+    no tension, spec 020, D2) through ``points_xy``; ``arcs`` gives the centre of the segments that are arcs
     ([{"segment": k, "centre": [x, y]}]). Its cuts with the others become
     vertices of both, unless cut is false."""
     if type not in _DRAWN_KINDS:
@@ -218,7 +219,10 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                  clear: Optional[list] = None, ssr: Optional[bool] = None,
                  sat_unit_weight: Optional[float] = None,
                  use_sat_unit_weight: Optional[bool] = None, k: Optional[float] = None,
-                 kz: Optional[float] = None) -> dict:
+                 kz: Optional[float] = None, pc_a: Optional[float] = None,
+                 pc_b: Optional[float] = None, pc_d: Optional[float] = None,
+                 pc_dilation: Optional[float] = None,
+                 variations: Optional[list] = None) -> dict:
     """Create a material (without ``material``) or change one: name, E and
     nu (kPa; none until given), unit weight (kN/m3), initial loading
     (field_stress, field_stress_and_body_force, body_force, none), colour;
@@ -233,7 +237,13 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     sat_unit_weight (kN/m3) and use_sat_unit_weight: the unit weight below a
     water table, used only if asked (spec 010, D5); k and kz: K and Kz of the
     gravitational field with the real surface (spec 010, D6). Its water is
-    hydraulic_set's."""
+    hydraulic_set's. power_curve (spec 020, D8, D9): tau = pc_a (sigma_n +
+    pc_d)^pc_b (kPa; 1/2 < pc_b <= 1), and pc_dilation, the dilatancy ratio r
+    (psi = r phi of the tangent, 0 to 1, 0 by default). ``variations`` (spec
+    020, D13): [{"parameter": "E" or "cohesion", "reference": "datum" or
+    "layer_top", "datum": elevation (datum only), "rate": per metre of depth,
+    "cutoff": a maximum (a minimum if the rate is negative) or none}], the
+    material's value at the reference; [] takes them away."""
     args = dict(name=name, E=E, nu=nu, unit_weight=unit_weight, initial_loading=initial_loading,
                 color=color, law=law, cohesion=cohesion, phi=phi, psi=psi, tension=tension,
                 residual_cohesion=residual_cohesion, residual_phi=residual_phi,
@@ -241,7 +251,7 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                 gsi=gsi, mi=mi, disturbance=disturbance, mg=mg, residual_mb=residual_mb,
                 residual_s=residual_s, residual_a=residual_a, residual_gsi=residual_gsi, ssr=ssr,
                 sat_unit_weight=sat_unit_weight, use_sat_unit_weight=use_sat_unit_weight,
-                k=k, kz=kz)
+                k=k, kz=kz, pc_a=pc_a, pc_b=pc_b, pc_d=pc_d, pc_dilation=pc_dilation)
     given = {k: coerce_value(v, _MATERIAL.get(k, float), k) for k, v in args.items()
              if v is not None}
     if "initial_loading" in given and given["initial_loading"] not in md.INITIAL_LOADINGS:
@@ -250,18 +260,20 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
         raise unknown("law", given["law"], list(md.LAWS))
     if "fit" in given and given["fit"] not in md.DP_FITS:
         raise unknown("fit", given["fit"], list(md.DP_FITS))
-    clearable = [n for n in _LAW_NUMBERS if n not in ("psi", "mg")] + list(_CLEARED)
+    clearable = [n for n in _LAW_NUMBERS if n not in md.DEFAULTED_PARAMETERS] + list(_CLEARED)
     for item in clear or []:
         if item not in clearable:
             raise unknown("parameter to clear", item, clearable)
         given[item] = None
+    if variations is not None:
+        given["variations"] = _variations(variations)
     out: dict = {}
 
     def change(m):
         values = dict(given)
         if "law" in values:
             # another law: the parameters of the others go (spec 008, D15)
-            keep = set(md.LAW_PARAMETERS[values["law"]]) | {"psi", "mg", "fit"}
+            keep = set(md.LAW_PARAMETERS[values["law"]]) | set(md.DEFAULTED_PARAMETERS)
             for name in _LAW_NUMBERS:
                 if name not in keep:
                     values.setdefault(name, None)
@@ -273,6 +285,26 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
 
     handle, _m = edit(ws, project_id, say("fem.step.material_set"), change)
     return {"project_id": handle.id, "material": out["material"]}
+
+
+def _variations(value) -> tuple:
+    """The variations with depth of material_set (spec 020, D13)."""
+    if not isinstance(value, list):
+        raise InvalidArgument(say("fem.variations.shape"))
+    out = []
+    for k, v in enumerate(value):
+        if not isinstance(v, dict) or not set(v) <= {"parameter", "reference", "datum", "rate",
+                                                     "cutoff"} or "parameter" not in v:
+            raise InvalidArgument(say("fem.variations.shape"))
+        out.append(md.Variation(
+            coerce_value(v["parameter"], str, f"variations[{k}].parameter"),
+            coerce_value(v.get("reference", md.DATUM), str, f"variations[{k}].reference"),
+            None if v.get("datum") is None else coerce_value(v["datum"], float,
+                                                             f"variations[{k}].datum"),
+            coerce_value(v.get("rate", 0.0), float, f"variations[{k}].rate"),
+            None if v.get("cutoff") is None else coerce_value(v["cutoff"], float,
+                                                              f"variations[{k}].cutoff")))
+    return tuple(out)
 
 
 @OPERATIONS.operation("material_delete", toolset="model", mutates=True)
@@ -407,6 +439,51 @@ def stage_consolidation(ws, stage: str, consolidation: bool, time: Optional[floa
     k = m.stage_index(_stage_id(m, stage))
     return {"project_id": handle.id, "stage": stage, "consolidation": flag,
             "time": m.stages[k].time}
+
+
+@OPERATIONS.operation("stage_seismic", toolset="model", mutates=True)
+def stage_seismic(ws, stage: str, kh: float = 0.0, kv: float = 0.0,
+                  project_id: Optional[str] = None, onward: bool = False) -> dict:
+    """The pseudo-static coefficients of a stage (spec 020, D5-D7), totals
+    like the loads: kh positive to the right (+x), kv positive up (+y); the
+    body force of every point of the ground is gamma (kh, kv - 1), not that
+    of the loads, the ponded water or the supports. ``onward``: the same in
+    every later stage too (a stage without them has none)."""
+    h = coerce_value(kh, float, "kh")
+    v = coerce_value(kv, float, "kv")
+    later = coerce_value(onward, bool, "onward")
+
+    def change(m):
+        k = m.stage_index(_stage_id(m, stage))
+        ids = [s.id for s in m.stages[k:]] if later else [m.stages[k].id]
+        for sid in ids:
+            m = stages.set_stage_seismic(m, sid, h, v)
+        return m
+    handle, _m = edit(ws, project_id, say("fem.step.stage_seismic"), change)
+    return {"project_id": handle.id, "stage": stage, "kh": h, "kv": v, "onward": later}
+
+
+@OPERATIONS.operation("tension_crack_set", toolset="model", mutates=True)
+def tension_crack_set(ws, boundary: str, water: str = "dry", percent: float = 100.0,
+                      elevation: Optional[float] = None, depth: Optional[float] = None,
+                      project_id: Optional[str] = None) -> dict:
+    """The water of a tension crack (a boundary of type tension_crack; spec
+    020, D3): dry, filled (to the ground), percent_filled (percent of the
+    crack's depth), filled_below_elevation (elevation) or filled_to_depth
+    (depth below the ground); its pressure, gamma_w times the depth below the
+    level, acts as a pore pressure in the zone above the line, the larger
+    with any other."""
+    if water not in md.CRACK_WATERS:
+        raise unknown("water of a crack", water, list(md.CRACK_WATERS))
+    crack = md.TensionCrack(boundary, water, coerce_value(percent, float, "percent"),
+                            None if elevation is None else coerce_value(elevation, float,
+                                                                        "elevation"),
+                            None if depth is None else coerce_value(depth, float, "depth"))
+
+    def change(m):
+        return ed.set_tension_crack(m, crack)
+    handle, _m = edit(ws, project_id, say("fem.step.tension_crack_set"), change)
+    return {"project_id": handle.id, "boundary": boundary, "water": water}
 
 
 # ----------------------------------------------------------------- field

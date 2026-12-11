@@ -126,6 +126,15 @@ def set_stage_consolidation(m: md.Model, stage_id: str, consolidation: bool) -> 
     return md.refuse_new_problems(m, replace(m, stages=stages))
 
 
+def set_stage_seismic(m: md.Model, stage_id: str, kh: float, kv: float) -> md.Model:
+    """The pseudo-static coefficients of a stage (spec 020, D5): kh to the
+    right, kv up, totals."""
+    k = m.stage_index(stage_id)
+    stages = m.stages[:k] + (replace(m.stages[k], kh=float(kh), kv=float(kv)),) \
+        + m.stages[k + 1:]
+    return md.refuse_new_problems(m, replace(m, stages=stages))
+
+
 def _assignment_at(m: md.Model, point) -> int | None:
     """The assignment of the region that holds ``point``, or None if the
     region has none yet; found from the geometry alone

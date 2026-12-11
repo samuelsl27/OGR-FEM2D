@@ -218,6 +218,8 @@ def _by_place(d: dict) -> dict:
         x["section"] = liner_prop.get(x["section"], x["section"])
         x["shaft"] = joint_prop.get(x["shaft"], x["shaft"])
         x["installed"], x["head_loads"] = per_stage(x["installed"]), per_stage(x["head_loads"])
+    for c in d.get("tension_cracks", ()):
+        c["boundary"] = boundary.get(c["boundary"], c["boundary"])        # spec 020
     return d
 
 
@@ -327,6 +329,17 @@ def model_fingerprint(m) -> str:
                 wanted = transient if key == "mv" else (transient or chi != "none")
                 if wanted and value is not None:
                     h[key] = value
+    # spec 020 (D16): the seismic of the stages, the variations of the
+    # materials and the water of the cracks, in only where the model has them,
+    # so a model without them keeps its fingerprint
+    kh_kv = [(s.pop("kh", 0.0), s.pop("kv", 0.0)) for s in d["stages"]]
+    if any(k != (0.0, 0.0) for k in kh_kv):
+        d["stage_seismic"] = [list(k) for k in kh_kv]
+    for x in d["materials"]:
+        if not x.get("variations"):
+            x.pop("variations", None)
+    if not d.get("tension_cracks"):
+        d.pop("tension_cracks", None)
     return digest(_by_place(d))
 
 

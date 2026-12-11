@@ -51,12 +51,23 @@ that core cannot open gives the core's error. Then:
   going back is turned round when it is falling all along, and does not come
   otherwise.
 
+* **spec 020** (D20): the seismic coefficients, when enabled, in the one
+  stage: kh with the sign of Slip2D's direction of failure (right to left:
+  -x; left to right: +x) and kv with its sign changed (Slip2D's is positive
+  down); the tension cracks as boundaries ``tension_crack``, their ends put
+  on the external loop, with the water of the project's crack (its modes but
+  those of a water surface), and the pieces of the regions they cut assigned
+  the material of the region; the power curve with c = 0 and no waviness as
+  the law here; the undrained strengths (constant, from the top of the
+  layer, from a datum) as Mohr-Coulomb with phi = 0 and their cohesion
+  varying with depth.
+
 What does not come is listed: the finite-element water (the seepage mesh,
 its results, its method), the drawdown line and the rapid drawdown, the
 excess pore pressure, the transient water, the suction of a grid (D10), the
-unsaturated strength (phi_b), tension cracks and the other boundaries of
-limit equilibrium, supports, seismic loading, searches and methods,
-statistics.
+unsaturated strength (phi_b), the other boundaries of limit equilibrium,
+supports, the excess pore pressure of the seismic load and the records,
+searches and methods, statistics.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -252,6 +263,22 @@ def _material(mat, report) -> md.Material:
     if kind == "mohr_coulomb":
         out = replace(base, law=md.MOHR_COULOMB, cohesion=float(params["cohesion"]),
                       phi=float(params["friction_angle"]))
+    elif kind == "power_curve" and float(params.get("c", 0.0)) == 0.0 \
+            and float(params.get("waviness", 0.0)) == 0.0:        # spec 020, D11, D20
+        out = replace(base, law=md.POWER_CURVE, pc_a=float(params["a"]), pc_b=float(params["b"]),
+                      pc_d=float(params["d"]))
+    elif kind == "undrained":                                  # spec 020, D20
+        out = replace(base, law=md.MOHR_COULOMB, cohesion=float(params["cohesion"]), phi=0.0)
+    elif kind in ("undrained_depth_layer", "undrained_depth_datum"):
+        datum = kind == "undrained_depth_datum"
+        cutoff = (float(params["cutoff"]) if getattr(strength, "cutoff_enabled", False)
+                  else None)
+        variation = md.Variation("cohesion", md.DATUM if datum else md.LAYER_TOP,
+                                 float(params["datum"]) if datum else None,
+                                 float(params["cohesion_change"]), cutoff)
+        out = replace(base, law=md.MOHR_COULOMB, phi=0.0,
+                      cohesion=float(params["cohesion_datum" if datum else "cohesion_top"]),
+                      variations=(variation,) if variation.rate != 0.0 else ())
     elif kind == "hoek_brown":                                 # generalized
         out = replace(base, law=md.HOEK_BROWN, sigma_ci=float(params["sigci"]),
                       mb=float(params["mb"]), s=float(params["s"]), a=float(params["a"]))
@@ -562,7 +589,7 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
     other = {}
     for b in project.boundaries:
         if b.btype not in (BoundaryType.EXTERNAL, BoundaryType.MATERIAL, BoundaryType.WATER_TABLE,
-                           BoundaryType.PIEZOMETRIC):
+                           BoundaryType.PIEZOMETRIC, BoundaryType.TENSION_CRACK):
             other[b.btype.name] = other.get(b.btype.name, 0) + 1
     for name, count in sorted(other.items()):
         report.not_brought.append(say("fem.import.boundaries_of_type", count=count, kind=name))
@@ -572,10 +599,103 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
         report.not_brought.append(say("fem.import.water"))
     report.not_brought.append(say("fem.import.analysis_settings"))
 
+    stage = md.Stage("1", "Stage 1")
+    seismic = getattr(project, "seismic", None)
+    if seismic is not None and seismic.enabled and (seismic.kh or seismic.kv):
+        # spec 020, D5, D20: Slip2D's kh is a magnitude in the direction of
+        # failure and its kv is positive down; here, the axes
+        right_to_left = project.settings.units.failure_direction.value == "R2L"
+        kh = -float(seismic.kh) if right_to_left else float(seismic.kh)
+        stage = replace(stage, kh=kh, kv=-float(seismic.kv))
+        report.brought.append(say("fem.import.seismic", kh=f"{kh:.6g}", kv=f"{-seismic.kv:.6g}"))
+        if seismic.creates_excess_pore_pressure:
+            report.not_brought.append(say("fem.import.seismic_excess"))
+    if getattr(project, "seismic_records", None):
+        report.not_brought.append(say("fem.import.seismic_records",
+                                      count=len(project.seismic_records)))
     model = md.Model(
         summary=md.Summary(title=project.name, notes=f"Opened from the OGR Slip2D model {Path(path).name}"),
         boundaries=tuple(boundaries), materials=materials, water_surfaces=surfaces,
         water=water,
-        stages=(md.Stage("1", "Stage 1"),), assignments=tuple(assignments),
+        stages=(stage,), assignments=tuple(assignments),
         conditions=tuple(conditions), loads=tuple(loads))
+    model = _cracks(project, model, regions, report, tol)
     return md.validate(model), report
+
+
+#: the core's modes of the water of a crack that come (spec 020, D3, D20)
+_CRACK_WATER = {"dry": md.CRACK_DRY, "filled": md.CRACK_FILLED,
+                "percent_filled": md.CRACK_PERCENT,
+                "filled_below_elevation": md.CRACK_ELEVATION,
+                "filled_to_depth": md.CRACK_DEPTH}
+
+
+def _cracks(project, model: md.Model, regions, report, tol) -> md.Model:
+    """The tension cracks of Slip2D (spec 020, D20): each a boundary of kind
+    tension_crack (x strictly monotonic; one that is not does not come), its
+    ends on the external loop put in it as vertices, the pieces of the
+    regions it cuts assigned the material of their region; the water of the
+    project's crack on every one."""
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import split
+    lines = [b for b in project.boundaries if b.btype == BoundaryType.TENSION_CRACK]
+    if not lines:
+        return model
+    props = project.tension_crack_properties
+    mode = _CRACK_WATER.get(props.mode.value)
+    if mode is None:
+        report.not_brought.append(say("fem.import.crack_water_surface", mode=props.mode.value))
+        mode = md.CRACK_DRY
+    external = model.boundary(EXTERNAL_ID)
+    loop = list(external.vertices)
+    boundaries = list(model.boundaries)
+    assignments = list(model.assignments)
+    cracks = []
+    for k, b in enumerate(lines):
+        pts = [(float(v.x), float(v.y)) for v in b.polyline.vertices]
+        xs = [p[0] for p in pts]
+        if not (all(a < c for a, c in zip(xs, xs[1:])) or all(a > c for a, c in zip(xs, xs[1:]))):
+            report.not_brought.append(say("fem.import.crack_not_monotonic", name=b.id))
+            continue
+        for end in (pts[0], pts[-1]):
+            try:
+                loop, ins, q = _insert(loop, end, tol)
+            except ValueError:
+                continue                    # an end inside: the line parts nothing there
+            if q != end:
+                pts[pts.index(end)] = q
+        bid = f"crack {k + 1}"
+        boundaries.append(md.Boundary(bid, md.TENSION_CRACK, tuple(pts), False,
+                                      name=f"Tension crack {k + 1}"))
+        cracks.append(md.TensionCrack(
+            bid, mode, float(props.percent_filled) if mode == md.CRACK_PERCENT else 100.0,
+            float(props.elevation) if mode == md.CRACK_ELEVATION else None,
+            float(props.depth) if mode == md.CRACK_DEPTH else None))
+        # the line a hair past its ends, so that it parts a region whose side
+        # it ends on (shapely does not split by a line that only touches)
+        (ax, ay), (bx, by) = pts[0], pts[1]
+        (cx, cy), (dx, dy) = pts[-2], pts[-1]
+        la, lb = math.hypot(ax - bx, ay - by) or 1.0, math.hypot(dx - cx, dy - cy) or 1.0
+        e = 1e-6 * _scale(loop)
+        line = LineString([(ax + e * (ax - bx) / la, ay + e * (ay - by) / la)] + pts[1:-1]
+                          + [(dx + e * (dx - cx) / lb, dy + e * (dy - cy) / lb)])
+        for r in regions:
+            if r.material_id is None:
+                continue
+            poly = Polygon(_ring(r.polygon), [_ring(h) for h in getattr(r, "holes", None) or ()])
+            if not poly.intersects(line):
+                continue
+            for piece in split(poly, line).geoms:
+                if not any(piece.contains(_point(a.point)) for a in assignments):
+                    q = piece.representative_point()
+                    assignments.append(md.Assignment((float(q.x), float(q.y)), r.material_id,
+                                                     (False,)))
+        report.brought.append(say("fem.import.crack", name=bid, water=mode))
+    boundaries[0] = replace(external, vertices=tuple(loop))
+    return replace(model, boundaries=tuple(boundaries), assignments=tuple(assignments),
+                   tension_cracks=tuple(cracks))
+
+
+def _point(p):
+    from shapely.geometry import Point
+    return Point(p)

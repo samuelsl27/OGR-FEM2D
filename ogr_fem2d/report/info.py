@@ -229,6 +229,9 @@ def _law(mat, u) -> list:
         elif mat.residual_mb is not None:
             residual = say("fem.report.law.hoek_brown.residual", mb=_n(mat.residual_mb),
                            s=_n(mat.residual_s), a=_n(mat.residual_a))
+    elif mat.law == md.POWER_CURVE:
+        law = say("fem.report.law.power_curve", a=_n(mat.pc_a), b=_n(mat.pc_b),
+                  d=stress(mat.pc_d), r=_n(mat.pc_dilation))
     rows = [] if law is None else [(say("fem.report.material.law", material=mat.id), law)]
     if residual is not None:
         rows.append((say("fem.report.material.residual", material=mat.id), residual))

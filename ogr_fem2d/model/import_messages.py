@@ -123,7 +123,21 @@ _ENTRIES = [
     _spec("fem.import.supports", "{count} supports", one="1 support", count="count"),
     _spec("fem.import.water", "the seepage mesh and its results"),
     _spec("fem.import.analysis_settings",
-          "the analysis settings: methods, searches, seismic loading, statistics"),
+          "the analysis settings: methods, searches, statistics"),
+    # spec 020 (D20)
+    _spec("fem.import.seismic",
+          "the seismic coefficients, in the stage: kh {kh} (x to the right), kv {kv} (up) "
+          "(spec 020, D5)"),
+    _spec("fem.import.seismic_excess",
+          "the excess pore pressure of the seismic load (limit equilibrium)"),
+    _spec("fem.import.seismic_records", "{count} seismic records", one="1 seismic record",
+          count="count"),
+    _spec("fem.import.crack", "the tension crack {name}, its water {water} (spec 020, D2, D3)"),
+    _spec("fem.import.crack_water_surface",
+          "the water of the tension crack by {mode}: it comes dry (spec 020, D21)"),
+    _spec("fem.import.crack_not_monotonic",
+          "the tension crack {name}: its x goes back, and a crack here has one bottom in "
+          "every vertical (spec 020, D2)"),
     # DXF
     _spec("fem.import.dxf_layer",
           "layer {layer} ({count} entities): not one of the four kinds of boundary",

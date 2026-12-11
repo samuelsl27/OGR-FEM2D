@@ -28,6 +28,8 @@ ES = {
         "Un tramo de un contorno necesita su inicio y su fin, o ninguno (todo el contorno).",
     "Give a stretch of a boundary (boundary, start, end) or a vertex, one of the two.":
         "Da un tramo de un contorno (boundary, start, end) o un vértice, uno de los dos.",
+    'variations is a list of {{"parameter", "reference", "datum", "rate", "cutoff"}}.':
+        'variations es una lista de {{"parameter", "reference", "datum", "rate", "cutoff"}}.',
     'arcs[{index}] must be {{"segment": k, "centre": [x, y]}}.':
         'arcs[{index}] tiene que ser {{"segment": k, "centre": [x, y]}}.',
     "Give the radius or a point the circle goes through, one of the two.":
@@ -229,8 +231,24 @@ ES = {
     "{count} supports": "{count} soportes",
     "1 support": "1 soporte",
     "the seepage mesh and its results": "la malla de filtración y sus resultados",
-    "the analysis settings: methods, searches, seismic loading, statistics":
-        "los ajustes del análisis: métodos, búsquedas, carga sísmica, estadística",
+    "the seismic coefficients, in the stage: kh {kh} (x to the right), kv {kv} (up) "
+    "(spec 020, D5)":
+        "los coeficientes sísmicos, en la fase: kh {kh} (x a la derecha), kv {kv} (arriba) "
+        "(spec 020, D5)",
+    "the excess pore pressure of the seismic load (limit equilibrium)":
+        "el exceso de presión intersticial del sismo (equilibrio límite)",
+    "{count} seismic records": "{count} registros sísmicos",
+    "1 seismic record": "1 registro sísmico",
+    "the tension crack {name}, its water {water} (spec 020, D2, D3)":
+        "la grieta de tracción {name}, su agua {water} (spec 020, D2, D3)",
+    "the water of the tension crack by {mode}: it comes dry (spec 020, D21)":
+        "el agua de la grieta de tracción por {mode}: llega seca (spec 020, D21)",
+    "the tension crack {name}: its x goes back, and a crack here has one bottom in every "
+    "vertical (spec 020, D2)":
+        "la grieta de tracción {name}: su x retrocede, y aquí una grieta tiene un fondo en cada "
+        "vertical (spec 020, D2)",
+    "the analysis settings: methods, searches, statistics":
+        "los ajustes del análisis: métodos, búsquedas, estadística",
     "layer {layer} ({count} entities): not one of the four kinds of boundary":
         "capa {layer} ({count} entidades): no es de ninguno de los cuatro tipos de contorno",
     "layer {layer} (1 entity): not one of the four kinds of boundary":

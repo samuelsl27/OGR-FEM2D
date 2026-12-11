@@ -140,6 +140,8 @@ ES = {
         "Mohr-Coulomb: c {c}, phi {phi}°, psi {psi}°, límite de tracción {tension}",
     "c {c}, phi {phi} deg, tension cut-off {tension}":
         "c {c}, phi {phi}°, límite de tracción {tension}",
+    "power curve: tau = a (sigma_n + d)^b with a {a}, b {b}, d {d}, dilatancy ratio {r}":
+        "curva potencial: τ = a (σn + d)^b con a {a}, b {b}, d {d}, razón de dilatancia {r}",
     "Drucker-Prager: c {c}, phi {phi} deg, psi {psi} deg, match {fit}":
         "Drucker-Prager: c {c}, phi {phi}°, psi {psi}°, ajuste {fit}",
     "Hoek-Brown: sigma_ci {sigma_ci}, m_b {mb}, s {s}, a {a} and m_g {mg}":
@@ -525,6 +527,32 @@ ES = {
         '{stage}: el acoplamiento',
     'lasted {duration} s, theta {theta}, {coupled} elements coupled, largest excess {excess}':
         'duró {duration} s, θ {theta}, {coupled} elementos acoplados, mayor exceso {excess}',
+    "seismic: kh, kv of each stage": "sismo: kh, kv de cada fase",
+    "x to the right and y up; gamma (kh, kv - 1) on the weight of the ground, not on the "
+    "loads, the ponded water or the supports (spec 020, D5, D6)":
+        "x a la derecha e y arriba; γ (kh, kv − 1) sobre el peso del terreno, no sobre las "
+        "cargas, el agua embalsada ni los soportes (spec 020, D5, D6)",
+    "tension crack {crack}: its water": "grieta de tracción {crack}: su agua",
+    "above it, no tension (sigma_t = 0 of Mohr-Coulomb, d = 0 of the power curve) and the "
+    "water of the crack as a pore pressure, the larger with any other (spec 020, D2, D3); "
+    "dry by default":
+        "por encima, sin tracción (σt = 0 de Mohr-Coulomb, d = 0 de la curva potencial) y el "
+        "agua de la grieta como presión intersticial, la mayor con cualquier otra (spec 020, "
+        "D2, D3); seca por defecto",
+    "material {material}: {parameter} with depth": "material {material}: {parameter} con la profundidad",
+    "reference, datum, rate per metre, cut-off: the material's value at the reference, "
+    "evaluated at every integration point (spec 020, D12, D13)":
+        "referencia, cota, gradiente por metro, corte: el valor del material en la referencia, "
+        "evaluado en cada punto de integración (spec 020, D12, D13)",
+    "material {material}: the power curve a, b, d": "material {material}: la curva potencial a, b, d",
+    "tau = a (sigma_n + d)^b as Mohr's envelope; integrated by the reference in Python, "
+    "also when the engine is Rust (spec 020, D8, D10)":
+        "τ = a (σn + d)^b como envolvente de Mohr; la integra la referencia en Python, también "
+        "con el motor de Rust (spec 020, D8, D10)",
+    "material {material}: dilatancy ratio of the power curve":
+        "material {material}: razón de dilatancia de la curva potencial",
+    "psi = r phi of the tangent; 0 by default (no dilatancy), 1 associated (spec 020, D9)":
+        "ψ = r φ de la tangente; 0 por defecto (sin dilatancia), 1 asociada (spec 020, D9)",
     'consolidation: theta of the scheme in time':
         'consolidación: θ del esquema en el tiempo',
     '1, backward Euler, by default; 1/2 to 1 is stable (Zienkiewicz and Taylor 2000, Eq. 19.89; spec 019, D4)':

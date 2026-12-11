@@ -115,6 +115,14 @@ CASES = {
     # spec 019 (D7): Kw without the porosity
     "consolidation": (replace(T, materials=(replace(T.materials[0], fluid_bulk=2.2e6),)),
                       "material"),
+    # spec 020 (D2, D5, D13): the water of a crack that does not exist, a seismic
+    # coefficient not finite, a variation of a parameter that does not vary
+    "crack": (replace(T, tension_cracks=(md.TensionCrack("nope", md.CRACK_FILLED),)),
+              "tension crack 'nope'"),
+    "seismic": (replace(T, stages=tuple(replace(s, kh=float("nan")) for s in T.stages)),
+                "stage 0"),
+    "variation": (replace(T, materials=(replace(T.materials[0], variations=(
+        md.Variation("phi", md.DATUM, 0.0, 1.0),)),)), "variation of 'phi'"),
 }
 
 

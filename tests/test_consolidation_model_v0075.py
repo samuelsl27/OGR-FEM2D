@@ -84,7 +84,7 @@ class TestTheModel:
     def test_the_file_version_14(self):
         m = _soil(cs.column(theta=0.75), porosity=0.4, fluid_bulk=2.2e6)
         d = ogr_file.to_dict(m)
-        assert d["format_version"] == 14
+        assert d["format_version"] == 15
         back = ogr_file.from_dict(d)
         assert back.materials[0].drainage == md.UNDRAINED
         assert (back.materials[0].porosity, back.materials[0].fluid_bulk) == (0.4, 2.2e6)
@@ -93,7 +93,8 @@ class TestTheModel:
         assert ogr_file.to_dict(back) == d
 
     def test_a_file_of_version_13(self):
-        d = ogr_file.to_dict(cs.column(drainage=md.DRAINED, mesh=False))
+        import _format
+        d = _format.as_version_14(ogr_file.to_dict(cs.column(drainage=md.DRAINED, mesh=False)))
         d["format_version"] = 13
         for s in d["stages"]:
             s.pop("consolidation")

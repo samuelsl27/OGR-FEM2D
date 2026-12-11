@@ -110,8 +110,10 @@ class StageWater:
 
 def has_water(m: md.Model) -> bool:
     """Whether the model has any water to compute: a material with a method,
-    or a grid."""
-    return m.water.grid is not None or any(x.pore_pressure != md.PORE_NONE for x in m.materials)
+    a grid, or water in a tension crack (spec 020, D3)."""
+    from . import cracks
+    return (m.water.grid is not None or any(x.pore_pressure != md.PORE_NONE for x in m.materials)
+            or cracks.has_water(m))
 
 
 def polyline(s: md.WaterSurface) -> Polyline:
