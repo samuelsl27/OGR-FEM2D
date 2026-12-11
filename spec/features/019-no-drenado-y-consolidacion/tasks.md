@@ -14,11 +14,16 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Antes de programar
 
-- [ ] T0. **Spec, plan y tareas**, con D1–D20, en un commit propio, con `plan_de_desarrollo.md` al
+- [x] T0. **Spec, plan y tareas**, con D1–D20, en un commit propio, con `plan_de_desarrollo.md` al
   día en la fila y la sección de la 019.
-- [ ] T0b. **Los casos 048 a 051 escritos antes de medir** (D17): `caso.md` y `esperado.json` con la
+- [x] T0b. **Los casos 048 a 051 escritos antes de medir** (D17): `caso.md` y `esperado.json` con la
   fuente, los valores (`comprobaciones/terzaghi.py`, `mandel.py`, `cilindro.py`, comprobadas con
   diferencias finitas), las tolerancias y su porqué; las mallas y los pasos por fijar.
+
+  *Hecho el 2026-12-11.* Lo encontrado al escribirlos: la errata de de Souza Neto et al. (2008,
+  pág. 245: Y = σy/√3 en la ec. 7.155 de Hill; tiene que ser 2k, como su ec. 7.159 y Yu 2006, pág.
+  478); la serie de Mandel, escrita primero con un factor 2 de más (la comprobación dio p₀ = q y no
+  q/2). Los cuatro, en `PENDING` hasta la parte D.
 
 ## Parte A — v0.0.74: el motor
 

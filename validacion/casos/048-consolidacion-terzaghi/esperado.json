@@ -1,0 +1,109 @@
+{
+  "id": "048-consolidacion-terzaghi",
+  "ficha": "VER-CON-01",
+  "fuente": "Terzaghi (1923), la serie de la ficha: p/q = sum (2/M) sin(M z/H) exp(-M^2 Tv), M = pi (2m+1)/2, U = 1 - sum (2/M^2) exp(-M^2 Tv), Tv = cv t/H^2, cv = k Eoed/gamma_w; deducida de las ecuaciones de Biot (Zienkiewicz y Taylor 2000, §19.3) y comprobada contra diferencias finitas en spec/features/019-no-drenado-y-consolidacion/comprobaciones/terzaghi.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "tolerancia_U": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 019, T0b): 1 % de q en p en cada nudo del eje y en cada Tv, como el 043 (el mismo problema de difusión, ahora acoplado); 0.01 en U absoluto. En Tv = 1e-4 la capa que disipa mide unos 0.2 m (2 sqrt(Tv) H): la malla tiene que ser fina arriba y el paso corto al principio",
+  "modelo": {
+    "geometria": {
+      "alto": 10.0,
+      "ancho": 1.0,
+      "unidad": "m"
+    },
+    "material": {
+      "E": 200.0,
+      "nu": 0.3,
+      "k": 0.01,
+      "gamma_w": 9.81,
+      "Eoed": 269.2307692307692,
+      "cv": 0.274445228573669,
+      "agua": "incompresible"
+    },
+    "carga": {
+      "q": 1.0,
+      "unidad": "kPa",
+      "como": "instantanea: fase 1 estatica no drenada"
+    },
+    "tiempos_Tv": [
+      0.0001,
+      0.001,
+      0.01,
+      0.1,
+      1.0
+    ],
+    "t_por_Tv_s": 364.3714285714285,
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "p/q en el eje, z/H = 0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0",
+      "unidad": "-",
+      "valores": {
+        "0.0001": [
+          0.0,
+          0.999593,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "0.001": [
+          0.0,
+          0.736448,
+          0.974653,
+          0.999992,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "0.01": [
+          0.0,
+          0.276326,
+          0.5205,
+          0.842701,
+          0.966105,
+          0.999593,
+          0.999999,
+          1.0
+        ],
+        "0.1": [
+          0.0,
+          0.089012,
+          0.176918,
+          0.345223,
+          0.497521,
+          0.735651,
+          0.878825,
+          0.949305
+        ],
+        "1": [
+          0.0,
+          0.008472,
+          0.016891,
+          0.033367,
+          0.049021,
+          0.076351,
+          0.096208,
+          0.107977
+        ]
+      }
+    },
+    {
+      "magnitud": "U",
+      "unidad": "-",
+      "valores": {
+        "0.0001": 0.011284,
+        "0.001": 0.035682,
+        "0.01": 0.112838,
+        "0.1": 0.356823,
+        "1": 0.93126
+      }
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 019, T0b). La ficha compara U frente a Tv con una malla uniforme y las isocronas con una graduada; aqui, las dos cosas con la malla del estudio."
+}

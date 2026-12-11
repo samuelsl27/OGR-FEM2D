@@ -1,0 +1,95 @@
+{
+  "id": "049-consolidacion-mandel",
+  "ficha": "VER-CON-02",
+  "fuente": "Mandel (1953), deducida aqui: p/q = sum sin(a_i)/(a_i - sin(a_i) cos(a_i)) (cos(a_i x/a) - cos(a_i)) exp(-a_i^2 c t/a^2), tan(a_i) = 2 (1 - nu)/(1 - 2 nu) a_i, c = k (lambda + 2G)/gamma_w; comprobada contra diferencias finitas de las ecuaciones reducidas en spec/features/019-no-drenado-y-consolidacion/comprobaciones/mandel.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 019, T0b): 1 % de q, como el 048. La placa del modelo no es infinitamente rigida ni la junta infinitamente rigida en normal: su efecto se barre en el estudio y entra en el presupuesto",
+  "modelo": {
+    "geometria": {
+      "a": 1.25,
+      "espesor": 1.0,
+      "unidad": "m"
+    },
+    "material": {
+      "E": 200.0,
+      "nu": 0.3,
+      "k": 0.0001,
+      "gamma_w": 9.81,
+      "c": 0.0027444522857366896,
+      "agua": "incompresible"
+    },
+    "carga": {
+      "q": 1.0,
+      "unidad": "kPa"
+    },
+    "tiempos_s": {
+      "0.0001": 0.17079910714285712,
+      "0.001": 1.7079910714285713,
+      "0.01": 17.079910714285713,
+      "0.1": 170.79910714285714,
+      "1": 1707.9910714285713
+    },
+    "placa": "region elastica rigida sobre una junta elastica, ks = 0; por fijar",
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "magnitud": "p/q en el centro",
+      "unidad": "-",
+      "valores_por_Tv": {
+        "0.0001": 0.502804,
+        "0.0003": 0.504873,
+        "0.001": 0.508953,
+        "0.003": 0.515667,
+        "0.01": 0.529147,
+        "0.03": 0.533082,
+        "0.1": 0.382186,
+        "0.3": 0.125202,
+        "1": 0.002511
+      }
+    },
+    {
+      "magnitud": "p/q en la linea media, x/a = 0.0, 0.25, 0.5, 0.75, 0.9",
+      "unidad": "-",
+      "valores": {
+        "0.0001": [
+          0.502804,
+          0.502804,
+          0.502804,
+          0.502804,
+          0.502782
+        ],
+        "0.001": [
+          0.508953,
+          0.508953,
+          0.508953,
+          0.508325,
+          0.409564
+        ],
+        "0.01": [
+          0.529147,
+          0.52807,
+          0.508034,
+          0.369688,
+          0.171087
+        ],
+        "0.1": [
+          0.382186,
+          0.354666,
+          0.275059,
+          0.152147,
+          0.063284
+        ],
+        "1": [
+          0.002511,
+          0.002329,
+          0.001804,
+          0.000997,
+          0.000414
+        ]
+      }
+    }
+  ],
+  "notas": "Escrito antes de medir (spec 019, T0b). Tv = c t/(3 a^2), la definicion de la ficha."
+}
