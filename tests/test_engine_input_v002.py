@@ -259,6 +259,16 @@ CASES.update({
     "joint_water": (jointed(pore_pressures=(0.0, 0.0)), "stage 0"),
 })
 
+# the coupling to the pore water (spec 019, T3)
+UNDRAINED = m.Material(Elastic(20000.0, 0.2), permeability=(1e-6, 1e-6, 0.0), undrained=True)
+CASES.update({
+    "coupling": (with_stage(replace(square(6), materials=(UNDRAINED,)), theta=0.3), "stage 0"),
+    "coupling_element": (replace(square(3), materials=(UNDRAINED,)), "stage 0"),
+    "joint_coupled": (replace(jointed(law=_jt.JointLaw(1e4, 1e4, _jt.MOHR_COULOMB, 1.0,
+                                                       math.radians(30.0))),
+                              materials=(UNDRAINED,)), "joint 0"),
+})
+
 
 class TestRules:
     def test_every_rule_is_caught_where_it_is_broken(self):

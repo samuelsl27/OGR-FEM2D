@@ -27,22 +27,28 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte A — v0.0.74: el motor
 
-- [ ] T1. **El acoplamiento** (`engine/reference/coupling.py`; D2, D3): las matrices de elemento Q,
+- [x] T1. **El acoplamiento** (`engine/reference/coupling.py`; D2, D3): las matrices de elemento Q,
   H y S del T6/C3 en deformación plana y en axisimetría; la estructura (patrón, fuerzas, rigidez,
   estado).
 
   *Hecho cuando:* Q, H y S contra campos lineales en un elemento (εv, el caudal, ∫Np Npᵀ).
-- [ ] T2. **`solve_stage`** (D1, D4, D12): `Model.coupling` y `duration`; el Δt de cada escalón;
+- [x] T2. **`solve_stage`** (D1, D4, D12): `Model.coupling` y `duration`; el Δt de cada escalón;
   SuperLU; la escala de una fase de disipación.
-- [ ] T3. **La entrada y `analysis.py`** (D5–D8, D11, D13): `Material.permeability`, `storage`,
+- [x] T3. **La entrada y `analysis.py`** (D5–D8, D11, D13): `Material.permeability`, `storage`,
   `undrained`; `Stage.duration`, `drained`, `theta`; `EngineModel.water_unit_weight`; las reglas;
   los grados de presión de cada fase, el exceso entre fases, el congelado, el resultado. Empieza
   `CHANGELOG_v0.0.74.md`.
 
   *Hecho cuando:* la columna edométrica (Kw y sin Kw), Terzaghi en una malla corta, el largo plazo,
   k = 0 = no drenado, Rust = referencia; T3 y juntas plásticas negados.
-- [ ] T4. **Regla 7 y cierre de la parte A**: θ, Kw, n, k, duración y drenaje mueven el número;
+- [x] T4. **Regla 7 y cierre de la parte A**: θ, Kw, n, k, duración y drenaje mueven el número;
   `docs/motor/consolidacion.md` y `entrada.md`; el changelog, la versión 0.0.74, la suite entera.
+
+  *Hecho el 2026-12-11* (CHANGELOG_v0.0.74). Lo encontrado: el drenaje de un contorno a lo largo de
+  la fase dejaba un gradiente estacionario y estropeaba las primeras isócronas de Terzaghi (D8
+  enmendada: lo pierde en el primer escalón, `imposed_at_start`); `_rotation_reactions` tomaba
+  cualquier grado restringido más allá de las traslaciones. Mutaciones, 9 de 9 (θ solo en la
+  tangente sobrevivía: la convergencia en una iteración, añadida para ella).
 
 ## Parte B — v0.0.75: el modelo, el archivo, la traducción, los resultados, las operaciones y el informe
 

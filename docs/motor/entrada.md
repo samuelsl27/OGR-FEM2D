@@ -27,7 +27,8 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `analysis` | `"plane_strain"` (deformación plana) o `"axisymmetric"` |
 | `nodes` | coordenadas (x, y) de cada nudo; el índice de la lista es el número del nudo |
 | `elements` | nudos de cada elemento: **todos** de 3 nudos o **todos** de 6 (un tipo por modelo) |
-| `materials` | `Material(law, unit_weight)`: la ley (`Elastic`, `MohrCoulomb`, `DruckerPrager` o `HoekBrown`, con el contrato de `docs/motor/leyes.md`) y el peso específico (0 = sin peso propio) |
+| `materials` | `Material(law, unit_weight)`: la ley (`Elastic`, `MohrCoulomb`, `DruckerPrager` o `HoekBrown`, con el contrato de `docs/motor/leyes.md`) y el peso específico (0 = sin peso propio). Su agua (spec 019, `consolidacion.md`): `permeability`, el tensor de conductividad (k_xx, k_yy, k_xy), longitud/tiempo (`None`: no es poroso); `storage`, 1/M = n/Kw (0: agua incompresible); `undrained`, si su exceso crece en un instante |
+| `water_unit_weight` | γw (spec 019, D10): la conductividad entre γw es la movilidad del exceso; 9.81 por defecto |
 | `element_material` | índice del material de cada elemento |
 | `stages` | la secuencia de fases (al menos una) |
 | `sections`, `beams` | los revestimientos (spec 013, `vigas.md`): las secciones (`Section`: componentes `Component` con E, ν, espesor o A e I, resistencias y peso; la formulación, `euler_bernoulli` o `timoshenko`; las capas) y las vigas (`Beam`: sus nudos, dos o, en Timoshenko, tres; el índice del giro de cada nudo; su sección). Los giros son 0, 1, …; dos vigas con el mismo índice comparten el giro. Un modelo puede tener vigas y ningún triángulo |
@@ -64,6 +65,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `joints_active` | los elementos junta instalados en la fase (`None`: todos; spec 015, D7); uno instalado está en la fase si los elementos de sus dos caras están activos (con la cara de un revestimiento, el de la otra, spec 016). Antes de instalarse, sus caras son un nudo |
 | `links_active` | los enlaces instalados en la fase (`None`: todos; spec 016, D6) |
 | `held` | la fracción de la **fuerza de excavación** de cada elemento que sigue retenida al final de la fase, en totales, de 0 a 1 (spec 012, D1); `None`, ninguna: la fuerza se libera entera al quitar el elemento (`fases.md`) |
+| `duration`, `drained`, `theta` | el agua de la fase (spec 019, `consolidacion.md`): cuánto dura (0, un instante; más, una consolidación, con las cargas lineales en el tiempo dentro de ella); los nudos donde el exceso es nulo; θ del esquema en el tiempo, de 1/2 a 1 (1 por defecto) |
 
 ## Reglas de validación
 
@@ -130,6 +132,9 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `links_active` | un número de indicadores distinto del de enlaces | — |
 | `link_node` | un enlace instalado con un nudo fuera de la fase | — |
 | `held` | un número de fracciones distinto del de elementos; una no finita o fuera de [0, 1]; una positiva en un elemento activo; una que sube de una fase a la siguiente mientras el elemento sigue fuera; un elemento que vuelve con fuerza retenida en la fase anterior | — |
+| `coupling` | una permeabilidad que no es un tensor semidefinido positivo de tres números finitos; un 1/M negativo o no finito; una duración negativa; θ fuera de [1/2, 1]; un nudo drenante que no existe; una fase que dura sin ningún elemento activo poroso o no drenado; γw ≤ 0 | spec 019, D4–D8 |
+| `coupling_element` | elementos acoplados de tres nudos | el T3 con presión lineal falla la prueba de la parcela (Z&T §12.3; spec 019, D3) |
+| `joint_coupled` | una junta de ley plástica junto a un elemento acoplado | su resistencia actuaría sobre la tensión total (spec 019, D13) |
 
 ## Lo que hace el motor con ella
 

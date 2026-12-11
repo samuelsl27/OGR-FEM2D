@@ -69,7 +69,7 @@ la carga de la fase no las incluye. En la iteración 0 de cada escalón las fila
 
 - los grados de presión: uno por nudo de esquina de un elemento acoplado (raíz de las copias de las
   juntas no instaladas), después de los de los bulones; los drenantes (D8) sujetos; los que pasan a
-  drenar con exceso, impuestos a −pₑ;
+  drenar con exceso, impuestos a −pₑ en el primer escalón (`imposed_at_start`);
 - el exceso por nudo (`excess_nodes`) y por punto (`excess_points`) viaja de fase en fase; un elemento
   acoplado toma el de sus nudos; uno activo no acoplado conserva el de sus puntos y su fuerza,
   ∫Bᵀ m pₑ, se suma a la carga de la fase (D6);

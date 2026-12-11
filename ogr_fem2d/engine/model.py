@@ -74,9 +74,19 @@ Stress = tuple[float, float, float, float]
 @dataclass(frozen=True)
 class Material:
     """A material: its constitutive law and its unit weight (force per unit
-    volume, along -y; 0 for no self weight)."""
+    volume, along -y; 0 for no self weight).
+
+    Its pore water (spec 019, docs/motor/consolidacion.md): ``permeability``,
+    the hydraulic conductivity tensor (k_xx, k_yy, k_xy), length/time (None:
+    not porous: never coupled in a consolidation stage); ``storage``, 1/M,
+    the compressibility of its pore water per unit volume of ground (n/Kw;
+    0, incompressible water); ``undrained``, whether its excess builds up in
+    a stage of no time (D6)."""
     law: Elastic | MohrCoulomb | DruckerPrager | HoekBrown
     unit_weight: float = 0.0
+    permeability: tuple[float, float, float] | None = None
+    storage: float = 0.0
+    undrained: bool = False
 
 
 @dataclass(frozen=True)
@@ -326,6 +336,13 @@ class Stage:
     #: the links of the stage (spec 016, D6, D9): whether each is installed
     #: (None: all of them)
     links_active: tuple[bool, ...] | None = None
+    #: the pore water of the stage (spec 019, D4-D8): how long it lasts (0:
+    #: an instant; more: a consolidation, its loads linear in time along it),
+    #: the nodes where the excess is held at nought (drained), and theta of
+    #: the scheme in time (1/2 to 1)
+    duration: float = 0.0
+    drained: tuple[int, ...] = ()
+    theta: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -358,6 +375,9 @@ class EngineModel:
     #: the axial links (spec 016, D6): their laws and the links
     link_laws: tuple[LinkLaw, ...] = ()
     links: tuple[Link, ...] = ()
+    #: the unit weight of the water (spec 019, D10): the conductivity of a
+    #: material over it is the mobility of the excess
+    water_unit_weight: float = 9.81
 
     @property
     def nodes_per_element(self) -> int:
@@ -397,6 +417,7 @@ RULES = (
     "joint_law", "joint", "joint_axisymmetric", "joints_active", "joint_water",
     "joint_face", "infinite", "infinite_axisymmetric", "infinite_inactive",
     "link_law", "link", "links_active", "link_node",
+    "coupling", "coupling_element", "joint_coupled",
 )
 
 
@@ -582,6 +603,7 @@ def _model_problems(m: EngineModel) -> list[Problem]:
             add("plasticity_not_validated", where,
                 "HoekBrown is validated only with six-node triangles, in plane strain and "
                 "in axisymmetry (spec 008, D12)")
+        _water_problems(mat, where, add)
 
     if m.initial_stresses is not None:
         if len(m.initial_stresses) != m.n_points:
@@ -593,6 +615,81 @@ def _model_problems(m: EngineModel) -> list[Problem]:
                 add("initial_stresses", f"integration point {i}",
                     f"{s!r} is not four finite numbers")
     return out
+
+
+def _water_problems(mat: Material, where: str, add) -> None:
+    """The pore water of a material (spec 019): the conductivity a tensor
+    of three finite numbers, positive semi-definite; the storage finite and
+    not negative."""
+    k = mat.permeability
+    if k is not None:
+        if not (len(k) == 3 and _finite(*k) and k[0] >= 0.0 and k[1] >= 0.0
+                and k[0] * k[1] - k[2] * k[2] >= -1e-12 * max(k[0] * k[1], 1e-300)):
+            add("coupling", where, "the permeability needs (k_xx, k_yy, k_xy) finite with "
+                                   "k_xx, k_yy >= 0 and k_xx k_yy >= k_xy^2")
+    if not (_finite(mat.storage) and mat.storage >= 0.0):
+        add("coupling", where, "the storage 1/M needs to be finite and >= 0")
+    if not isinstance(mat.undrained, bool):
+        add("coupling", where, "undrained is True or False")
+
+
+def coupled_elements(m: EngineModel, i: int) -> tuple[bool, ...]:
+    """Whether each element is coupled to its pore water in stage ``i``
+    (spec 019, D6): an active element of an undrained material always; in a
+    consolidation (a stage that lasts), an active element of a porous one
+    (with a permeability) too."""
+    s = m.stages[i]
+    materials = material_of(m, i)
+    out = []
+    for e in range(len(m.elements)):
+        mat = m.materials[materials[e]] if 0 <= materials[e] < len(m.materials) else None
+        out.append(bool(s.active[e]) and mat is not None
+                   and (mat.undrained or (s.duration > 0.0 and mat.permeability is not None)))
+    return tuple(out)
+
+
+def _coupling_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
+    """The pore water of a stage (spec 019): a duration finite and >= 0,
+    theta in [1/2, 1], drained nodes that exist; the coupled elements, six-
+    node triangles; a consolidation with some porous element; no joint of a
+    plastic law next to a coupled element (D13: its strength would act on the
+    total stress); the unit weight of the water > 0."""
+    if not (_finite(s.duration) and s.duration >= 0.0):
+        add("coupling", "duration", f"duration {s.duration!r} is not a number >= 0")
+        return
+    if not (_finite(s.theta) and 0.5 <= s.theta <= 1.0):
+        add("coupling", "theta", f"theta {s.theta!r} is not in [1/2, 1] (Zienkiewicz and "
+                                 "Taylor 2000, Eq. 19.89)")
+    for n in s.drained:
+        if not (isinstance(n, int) and 0 <= n < len(m.nodes)):
+            add("coupling", f"drained node {n!r}", "the node does not exist")
+    if len(s.active) != len(m.elements) or (s.element_material is not None
+                                           and len(s.element_material) != len(m.elements)):
+        return
+    coupled = coupled_elements(m, i)
+    if s.duration > 0.0 and not any(coupled):
+        add("coupling", "elements", "a consolidation (a stage that lasts) with no active "
+                                    "element of a porous or undrained material")
+    if not any(coupled):
+        return
+    if m.nodes_per_element != 6:
+        add("coupling_element", "elements", "the coupling needs six-node triangles: the "
+                                            "three-node one with a linear pressure fails the "
+                                            "patch test (Zienkiewicz and Taylor 2000, §12.3; "
+                                            "spec 019, D3)")
+    if not (_finite(m.water_unit_weight) and m.water_unit_weight > 0.0):
+        add("coupling", "model", "the unit weight of the water needs to be > 0")
+    inst = joints_active(s, len(m.joints))
+    for j, jt in enumerate(m.joints):
+        if not inst[j] or not (0 <= jt.law < len(m.joint_laws)):
+            continue
+        if m.joint_laws[jt.law].criterion == _joint.ELASTIC:
+            continue
+        if any(e is not None and isinstance(e, int) and 0 <= e < len(coupled) and coupled[e]
+               for e in jt.elements):
+            add("joint_coupled", f"joint {j}",
+                "a joint of a plastic law next to an element coupled to its pore water: its "
+                "strength would act on the total stress (spec 019, D13)")
 
 
 def _beam_problems(m: EngineModel) -> list[Problem]:
@@ -1082,6 +1179,7 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
                 if not (isinstance(k, int) and 0 <= k < len(m.materials)):
                     add("stage_material", f"element {e}", f"material {k!r} does not exist")
     out.extend(_held_problems(m, i, s))
+    _coupling_stage_problems(m, i, s, add)
     alive = _beam_stage_problems(m, i, s, add)
     _bolt_stage_problems(m, i, s, add)
     _joint_stage_problems(m, i, s, add)

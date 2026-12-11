@@ -165,9 +165,11 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import interface
-from .model import (AXISYMMETRIC, EngineModel, beams_active, bolt_hosts, bolts_active, held_of,
-                    joints_active, joints_on, links_active, material_of, validate)
+from .model import (AXISYMMETRIC, EngineModel, beams_active, bolt_hosts, bolts_active,
+                    coupled_elements, held_of, joints_active, joints_on, links_active,
+                    material_of, validate)
 from .reference import beam as bm
+from .reference import coupling as cp
 from .reference import bolt as bt
 from .reference import infinite as inf
 from .reference import joint as jt
@@ -316,6 +318,18 @@ class StageOutcome:
     link_states: tuple = ()
     link_values: tuple = ()
     unbounded: tuple[str, ...] = ()
+    #: the pore water (spec 019; docs/motor/consolidacion.md), None in a model
+    #: with no porous or undrained material: the excess at the end, per node
+    #: (the corners of the elements that have it; a mid-side node, the mean of
+    #: its two corners) and per integration point (None for the points of
+    #: inactive elements); which elements were coupled; how long the stage
+    #: lasted and its theta. With an excess, ``pore_pressures`` is the TOTAL
+    #: pressure, that of the stage and the excess
+    excess_nodes: tuple[float, ...] | None = None
+    excess_points: tuple[float | None, ...] | None = None
+    coupled: tuple[bool, ...] = ()
+    duration: float = 0.0
+    theta: float = 1.0
 
 
 def axis_nodes(m: EngineModel) -> tuple[int, ...]:
@@ -627,7 +641,8 @@ def same_data(a, b) -> bool:
             and a.held == b.held and a.beams_active == b.beams_active
             and a.rotation_restraints == b.rotation_restraints and a.beam_loads == b.beam_loads
             and a.bolts_active == b.bolts_active and a.bolt_loads == b.bolt_loads
-            and a.joints_active == b.joints_active and a.links_active == b.links_active)
+            and a.joints_active == b.joints_active and a.links_active == b.links_active
+            and a.drained == b.drained and a.duration == 0.0 and b.duration == 0.0)
 
 
 def run(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
@@ -695,6 +710,17 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
     # the infinite boundary (spec 016, D3): what the fixed boundary held in
     # the initial state, their starting force and the base of the warning
     balance = initial_balance(m, per_element) if m.infinites else None
+    # the pore water (spec 019): only a model with a porous or undrained
+    # material carries an excess; any other is solved as before, bit for bit
+    porous = any(mat.undrained or mat.permeability is not None for mat in m.materials)
+    if before is None or before.excess_nodes is None:
+        excess_nodes = np.zeros(len(m.nodes))
+        excess_points: list[float | None] = [0.0] * m.n_points
+    else:
+        excess_nodes = np.array(before.excess_nodes, dtype=np.float64)
+        excess_points = [0.0 if x is None else float(x) for x in before.excess_points]
+    rule = rule_for(m.nodes_per_element, m.analysis) if m.elements else None
+    all_points: list = []
     if before is None:
         stresses: list[Stress | None] = (list(m.initial_stresses)
                                          if m.initial_stresses is not None
@@ -825,6 +851,30 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         entering_bolts = {j for j in on_bolts if not was_bolt[j]}
         frozen = {j: _bolt_frozen(m, j, j in entering_bolts) for j in on_bolts}
         points = [g for e in active for g in range(e * per_element, (e + 1) * per_element)]
+        # the pore water (spec 019, D6, D8): the coupled elements; one pressure
+        # dof per corner of theirs (the root of a copy), after the bolts'; the
+        # drained ones held at nought, or brought to it along the stage
+        coupled = (coupled_elements(m, i) if porous else (False,) * len(m.elements))
+        on_coupled = [e for e in active if coupled[e]]
+        p_nodes = sorted({root.get(n, n) for e in on_coupled for n in m.elements[e][:3]})
+        p_base = n_translations + len(turning) + len(sliding)
+        local_p = {n: p_base + k for k, n in enumerate(p_nodes)}
+        drained = {root.get(n, n) for n in stage.drained} & set(local_p)
+        p_held = {local_p[n] for n in drained if excess_nodes[n] == 0.0}
+        p_imposed = {local_p[n]: -float(excess_nodes[n]) for n in drained
+                     if excess_nodes[n] != 0.0}
+        system_coupling = None
+        if on_coupled:
+            where = {e: k for k, e in enumerate(active)}
+            mats = material_of(m, i)
+            system_coupling = cp.SystemCoupling(
+                tuple(where[e] for e in on_coupled),
+                tuple(tuple(local_p[root.get(n, n)] for n in m.elements[e][:3])
+                      for e in on_coupled),
+                tuple(_mobility(m.materials[mats[e]], m.water_unit_weight) for e in on_coupled),
+                tuple(float(m.materials[mats[e]].storage) for e in on_coupled),
+                float(stage.theta))
+        coupling_start = [float(excess_nodes[n]) for n in p_nodes]
 
         imposed_total = {2 * d.node + d.component: d.value for d in stage.imposed}
         held = {2 * r.node + c for r in stage.restraints
@@ -861,6 +911,22 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 for a, n in enumerate(m.elements[e]):
                     load[2 * n] -= fraction * kept[2 * a]
                     load[2 * n + 1] -= fraction * kept[2 * a + 1]
+        if porous:
+            # the excess of an active element not coupled in the stage stays as
+            # it was, part of its pore pressure: its force is load (spec 019, D6)
+            frozen = [g for e in active if not coupled[e]
+                      for g in range(e * per_element, (e + 1) * per_element)
+                      if excess_points[g]]
+            if frozen:
+                if not all_points:
+                    all_points.extend(solver.integration_points(solver.Model(
+                        list(m.nodes), list(m.elements),
+                        [m.materials[k].law for k in m.element_material], frozenset(),
+                        m.analysis)))
+                load[:base] += solver.internal_forces(
+                    [all_points[g] for g in frozen],
+                    [(excess_points[g], excess_points[g], excess_points[g], 0.0)
+                     for g in frozen], base)
         for n, r in root.items():
             # what acts on a copy acts on its root (spec 015, D7)
             load[2 * r] += load[2 * n]
@@ -869,6 +935,9 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         unbounded = (_unbounded(load[:base], balance, held | set(imposed_total))
                      if balance is not None else ())
         load = load[dofs]
+        if p_nodes:
+            # the rows of the pressure dofs aim at nought (spec 019, D18)
+            load = np.concatenate([load, np.zeros(len(p_nodes))])
         system_beams = tuple(
             bm.SystemBeam(tuple(local_dof[d] for d in beam_dofs(m, m.beams[j])),
                           tuple(m.nodes[n] for n in m.beams[j].nodes),
@@ -890,9 +959,11 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         engine_model = solver.Model([m.nodes[n] for n in used],
                                     [tuple(local[n] for n in m.elements[e]) for e in active],
                                     [laws[e] for e in active],
-                                    frozenset(local_dof[d] for d in held), m.analysis,
-                                    system_beams, len(turning) + len(sliding), system_bolts,
-                                    system_joints, system_infinites, system_links)
+                                    frozenset(local_dof[d] for d in held) | frozenset(p_held),
+                                    m.analysis, system_beams,
+                                    len(turning) + len(sliding) + len(p_nodes), system_bolts,
+                                    system_joints, system_infinites, system_links,
+                                    system_coupling)
         start = [stresses[g] for g in points]
         beam_start = ([beam_states[j] if beam_states[j] is not None
                        else [(0.0,) * bm.state_size(m.sections[m.beams[j].section])]
@@ -976,6 +1047,25 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             return dict(links_active=link_on, link_states=tuple(out_states),
                         link_values=tuple(out_values))
 
+        def water_outcome() -> dict:
+            """The pore water of the outcome (spec 019): the excess per node
+            and per point, the coupled elements, the duration and theta, and
+            the TOTAL pore pressure where there is an excess."""
+            if not porous:
+                return dict(pore_pressures=pressures)
+            nodal = excess_nodes
+            at_points = tuple(excess_points[g] if stage.active[g // per_element] else None
+                              for g in range(m.n_points))
+            total = pressures
+            if any(x for x in at_points if x is not None):
+                total = tuple(None if x is None else
+                              x + (0.0 if pressures is None or pressures[g] is None
+                                   else pressures[g])
+                              for g, x in enumerate(at_points))
+            return dict(pore_pressures=total, excess_nodes=tuple(float(x) for x in nodal),
+                        excess_points=at_points, coupled=tuple(coupled),
+                        duration=float(stage.duration), theta=float(stage.theta))
+
         def unsolved() -> StageOutcome:
             """The stage changes nothing: the state stays; its reactions
             are recomputed."""
@@ -1036,9 +1126,9 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 tuple(sorted(axis & set(used))), False,
                 steps=stage.steps, tolerance=stage.tolerance,
                 active=tuple(stage.active), removed_nodes=removed,
-                states=tuple(states), modes=(0,) * m.n_points, pore_pressures=pressures,
+                states=tuple(states), modes=(0,) * m.n_points,
                 rotation_reactions=_rotation_reactions(reactions, turning, n_translations),
-                **construction, **extra)
+                **construction, **extra, **water_outcome())
 
         # a stage in which the strength of a joint starts acting is solved (D7)
         if not force and i > 0 and same_data(stage, m.stages[i - 1]) and not any(
@@ -1051,20 +1141,27 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         else:
             project = project_start
         try:
+            # a coupled stage has no line search and no regularized path
+            # (spec 019, D12)
             result = solver.solve_stage(engine_model, start, list(load), stage.steps,
                                         stage.tolerance, stage.max_iterations,
                                         stage.max_cuts, variant, increments,
                                         heard, should_stop,
                                         None if stage.factors is None else list(stage.factors),
-                                        stage.automatic, stage.line_search,
+                                        stage.automatic,
+                                        None if on_coupled else stage.line_search,
                                         [states[g] for g in points],
                                         project_start=project,
-                                        regularized=stage.regularized,
+                                        regularized=None if on_coupled else stage.regularized,
                                         initial_beam_states=beam_start,
                                         initial_bolt_states=bolt_start,
                                         initial_joint_states=joint_start,
                                         initial_infinite_states=infinite_start,
-                                        initial_link_states=link_start)
+                                        initial_link_states=link_start,
+                                        duration=float(stage.duration) if on_coupled else 0.0,
+                                        initial_coupling_states=(coupling_start if on_coupled
+                                                                 else None),
+                                        imposed_at_start=p_imposed)
         except solver.NoLoadError:
             yield unsolved()
             continue
@@ -1083,6 +1180,26 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                           result.plastic, result.modes):
             new[g], new_states[g], plastic[g], modes[g] = s, a, yielded, mode
         stresses, states = new, new_states
+        if on_coupled:
+            # the excess at the end (spec 019): its dofs, the copies of their
+            # roots, and the points of the coupled elements
+            for n, v in zip(p_nodes, result.coupling_states):
+                excess_nodes[n] = v
+            for n in drained:
+                excess_nodes[n] = 0.0               # held there: nought, not its rounding
+            for n, r in root.items():
+                if r in local_p:
+                    excess_nodes[n] = excess_nodes[r]
+            for e in on_coupled:
+                element = m.elements[e]
+                for k in range(3, len(element)):
+                    excess_nodes[element[k]] = 0.5 * (excess_nodes[element[k - 3]]
+                                                      + excess_nodes[element[(k - 2) % 3]])
+            for e in on_coupled:
+                corners = [excess_nodes[n] for n in m.elements[e][:3]]
+                for k, ((l1, l2, l3), _w) in enumerate(rule.points):
+                    excess_points[e * per_element + k] = (l1 * corners[0] + l2 * corners[1]
+                                                          + l3 * corners[2])
         extra = beam_outcome(result.beam_states, result.beam_results) if n_beams else {}
         if n_beams:
             beam_states = list(extra["beam_states"])
@@ -1104,10 +1221,19 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             tuple(sorted(axis & set(used))),
             True, result.history, result.steps, result.tolerance, result.cuts,
             tuple(stage.active), removed, tuple(result.increments),
-            tuple(states), tuple(modes), pressures, result.regularized,
+            tuple(states), tuple(modes), regularized=result.regularized,
             rotation_reactions=_rotation_reactions(result.reactions, turning, n_translations),
-            **construction, **extra)
+            **construction, **extra, **water_outcome())
         yield outcome
+
+
+def _mobility(material, water_unit_weight: float) -> tuple[float, float, float]:
+    """k / gamma_w of a material (spec 019, D10): (0, 0, 0) for one with no
+    permeability (an undrained one with none: no flow)."""
+    k = material.permeability
+    if k is None:
+        return (0.0, 0.0, 0.0)
+    return tuple(float(x) / water_unit_weight for x in k)
 
 
 def _aliases(m: EngineModel, stage) -> dict[int, int]:
@@ -1379,7 +1505,7 @@ def _rotation_reactions(reactions, turning, n_translations) -> dict:
     """rotation -> its moment of support, of the reactions of the stage's
     system (spec 013)."""
     return {turning[d - n_translations]: float(v) for d, v in reactions.items()
-            if d >= n_translations}
+            if n_translations <= d < n_translations + len(turning)}
 
 
 def _beam_forces(m: EngineModel, i: int, j: int, results) -> BeamForces:

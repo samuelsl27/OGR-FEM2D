@@ -268,6 +268,7 @@ from scipy.sparse.linalg import splu
 
 from .. import interface
 from . import beam as bm
+from . import coupling as cp
 from . import bolt as bt
 from . import joint as jt
 from . import infinite as inf
@@ -627,6 +628,9 @@ class Model:
     #: axial links (spec 016; link.SystemLink)
     infinites: tuple = ()
     links: tuple = ()
+    #: the coupling of the pore water (spec 019; coupling.SystemCoupling):
+    #: its pressure dofs are among the n_extra, after the bolts'
+    coupling: cp.SystemCoupling | None = None
 
     @property
     def axisymmetric(self) -> bool:
@@ -726,6 +730,9 @@ class StageResult:
     infinite_states: list = field(default_factory=list)
     link_states: list = field(default_factory=list)
     link_results: list = field(default_factory=list)
+    #: the coupling (spec 019): the excess of every pressure dof at the end,
+    #: in the order of ``Coupling.dofs`` (the sorted pressure dofs)
+    coupling_states: list = field(default_factory=list)
 
 
 def element_kind(model: Model):
@@ -809,6 +816,12 @@ def stiffness(model: Model) -> coo_matrix:
         if group is not None:
             g_rows, g_cols = group.pattern()
             rows, cols, values = rows + g_rows, cols + g_cols, values + group.elastic_values()
+    if model.coupling is not None:
+        # the coupling's (spec 019), with dt = 0: the instant
+        group = cp.Coupling(model.coupling, model.nodes, model.elements, model.n_dofs,
+                            model.axisymmetric)
+        g_rows, g_cols = group.pattern()
+        rows, cols, values = rows + g_rows, cols + g_cols, values + group.elastic_values()
     n = model.n_dofs
     return coo_matrix((values, (rows, cols)), shape=(n, n))
 
@@ -846,7 +859,7 @@ def _elastic_of(model: Model, free, factorise):
                  for j in model.joints),
            model.infinites, tuple((k.a, k.b, k.direction, k.length, k.law.stiffness)
                                   for k in model.links),
-           tuple((law.young, law.poisson) for law in model.materials),
+           model.coupling, tuple((law.young, law.poisson) for law in model.materials),
            free.tobytes())
     got = None if kept is None else kept.get(key)
     if got is None:
@@ -1132,18 +1145,19 @@ class _StructuresUpdate:
     links give back for an increment (their forces added, their tangent
     values in the order of the pattern)."""
 
-    def __init__(self, beams, bolts, n_dofs, joints=None, infinites=None, links=None):
+    def __init__(self, beams, bolts, n_dofs, joints=None, infinites=None, links=None,
+                 coupling=None):
         self.beams, self.bolts, self.joints = beams, bolts, joints
-        self.infinites, self.links = infinites, links
+        self.infinites, self.links, self.coupling = infinites, links, coupling
         forces = np.zeros(n_dofs)
         values = []
-        for part in (beams, bolts, joints, infinites, links):
+        for part in (beams, bolts, joints, infinites, links, coupling):
             if part is not None:
                 forces += np.asarray(part.forces)
                 values.extend(part.values)
         self.forces, self.values = forces, values
         self.states = tuple(None if part is None else part.states
-                            for part in (beams, bolts, joints, infinites, links))
+                            for part in (beams, bolts, joints, infinites, links, coupling))
 
     @property
     def plastic(self) -> bool:
@@ -1177,9 +1191,12 @@ class _Structures:
         self.joints = jt.Joints(model.joints, n_dofs) if model.joints else None
         self.infinites = inf.Infinites(model.infinites, n_dofs) if model.infinites else None
         self.links = lk.Links(model.links, n_dofs) if model.links else None
+        self.coupling = (cp.Coupling(model.coupling, model.nodes, model.elements, n_dofs,
+                                     model.axisymmetric)
+                         if model.coupling is not None else None)
 
     def start(self, beam_states, bolt_states, joint_states=None, infinite_states=None,
-              link_states=None):
+              link_states=None, coupling_states=None):
         return ((None if self.beams is None else
                  [list(s) for s in beam_states] if beam_states is not None
                  else self.beams.zero_states()),
@@ -1194,11 +1211,15 @@ class _Structures:
                  else self.infinites.zero_states()),
                 (None if self.links is None else
                  [tuple(s) for s in link_states] if link_states is not None
-                 else self.links.zero_states()))
+                 else self.links.zero_states()),
+                (None if self.coupling is None else
+                 np.asarray(coupling_states, dtype=np.float64) if coupling_states is not None
+                 else self.coupling.zero_states()))
 
     def pattern(self):
         rows, cols = [], []
-        for part in (self.beams, self.bolts, self.joints, self.infinites, self.links):
+        for part in (self.beams, self.bolts, self.joints, self.infinites, self.links,
+                     self.coupling):
             if part is not None:
                 r, c = part.pattern()
                 rows += r
@@ -1211,7 +1232,8 @@ class _Structures:
             None if self.bolts is None else self.bolts.update(states[1], du), self.n_dofs,
             None if self.joints is None else self.joints.update(states[2], du),
             None if self.infinites is None else self.infinites.update(states[3], du),
-            None if self.links is None else self.links.update(states[4], du))
+            None if self.links is None else self.links.update(states[4], du),
+            None if self.coupling is None else self.coupling.update(states[5], du))
 
     def internal_forces(self, states):
         return self.update(states, np.zeros(self.n_dofs)).forces
@@ -1231,14 +1253,15 @@ class _Structures:
         links = [k for kind, k in reached if kind == "link"]
         return (states[0], bt.Bolts.marked(states[1], bars) if bars else states[1],
                 jt.Joints.marked(states[2], pairs) if pairs else states[2], states[3],
-                lk.Links.marked(states[4], links) if links else states[4])
+                lk.Links.marked(states[4], links) if links else states[4], states[5])
 
     def final(self, closing: _StructuresUpdate, flags):
         """(beam states, beam results, bolt states, bolt results, joint
-        states, joint results, infinite states, link states, link results)
-        of the end of the stage, with the flags of the last step converged."""
+        states, joint results, infinite states, link states, link results,
+        coupling states) of the end of the stage, with the flags of the last
+        step converged."""
         flags = flags or (None, None, None, None)
-        out = [[], [], [], [], [], [], [], [], []]
+        out = [[], [], [], [], [], [], [], [], [], []]
         if closing.beams is not None:
             fb = flags[0] or [[False] * len(rs) for rs in closing.beams.results]
             out[0] = closing.beams.states
@@ -1260,6 +1283,8 @@ class _Structures:
             fl = flags[3] or [r.mode for r in closing.links.results]
             out[7] = closing.links.states
             out[8] = [replace(r, mode=md) for r, md in zip(closing.links.results, fl)]
+        if closing.coupling is not None:
+            out[9] = [float(x) for x in closing.coupling.states]
         return out
 
 
@@ -1288,7 +1313,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 regularized: Regularized | None = None,
                 initial_beam_states=None, initial_bolt_states=None,
                 initial_joint_states=None, initial_infinite_states=None,
-                initial_link_states=None) -> StageResult:
+                initial_link_states=None, duration: float = 0.0,
+                initial_coupling_states=None,
+                imposed_at_start: dict[int, float] | None = None) -> StageResult:
     """Solve one stage from ``initial_stresses`` (one per integration point,
     in integration_points() order; the displacements start at zero) to the
     TOTAL ``external_load`` (one value per dof; on the restrained and imposed
@@ -1338,6 +1365,21 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     pair that reaches its peak unmarked, when it has a residual, is marked and
     the step solved again (D7).
 
+    The coupling of the pore water of ``model`` (spec 019), if any, is one
+    more of those groups (coupling.Coupling), its state the excess of its
+    pressure dofs (``initial_coupling_states``, one per dof in the order of
+    ``Coupling.dofs``; None is nought). The stage lasts ``duration`` (0: the
+    instant, the undrained response): each increment is a step of time
+    (its share of the load factor times ``duration``), set before its
+    first iteration; with a step longer than nought the tangent is
+    factorised in every iteration (the elastic one kept is that of the
+    instant). The linear solve of a coupled stage is SuperLU's, which
+    pivots (the system is a saddle point, D1). The residual of a stage that
+    only dissipates (no load) is divided by the force of the excess at its
+    start, ||Q p_0|| (D12). ``imposed_at_start`` (dof -> value), increments
+    imposed whole in the first increment of the stage and held after it: the
+    excess of a node that starts draining goes to nought at once (D8).
+
     ``progress``, if given, hears every iteration (an ``Iteration``); it
     decides nothing, and the numbers are the same with it and without it.
     ``should_stop``, if given, is asked before every correction: when it says
@@ -1369,14 +1411,18 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         raise ValueError("one initial stress per integration point")
     n_dofs = model.n_dofs
     imposed = dict(imposed or {})
-    if set(imposed) & model.restrained:
+    at_start = dict(imposed_at_start or {})
+    if (set(imposed) | set(at_start)) & model.restrained or set(imposed) & set(at_start):
         raise ValueError("a dof is both restrained and imposed")
-    constrained = set(model.restrained) | set(imposed)
+    constrained = set(model.restrained) | set(imposed) | set(at_start)
     free = np.array([i for i in range(n_dofs) if i not in constrained],
                     dtype=np.int64)
     du_imposed = np.zeros(n_dofs)
     for dof, value in imposed.items():
         du_imposed[dof] = value
+    du_start = np.zeros(n_dofs)
+    for dof, value in at_start.items():
+        du_start[dof] = value
     width = state_width(model.materials)
     g = geometry(model, points) if points else None
     prepared = variant.prepare(g) if points else _NoTriangles(n_dofs, width)
@@ -1386,13 +1432,20 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     # the beams (spec 013): their state at the start of the step that is
     # being solved, and their update of the last iteration
     beams = (_Structures(model, n_dofs) if (model.beams or model.bolts or model.joints
-                                            or model.infinites or model.links)
+                                            or model.infinites or model.links
+                                            or model.coupling is not None)
              else None)
     beam_start = None if beams is None else beams.start(initial_beam_states,
                                                         initial_bolt_states,
                                                         initial_joint_states,
                                                         initial_infinite_states,
-                                                        initial_link_states)
+                                                        initial_link_states,
+                                                        initial_coupling_states)
+    # the coupling of the pore water (spec 019): its step of time is set
+    # before every increment
+    coupled = None if beams is None else beams.coupling
+    if duration < 0.0 or (duration > 0.0 and coupled is None):
+        raise ValueError("a duration needs the coupling, and is not negative (spec 019, D5)")
     beam_first = beam_start
     beam_now = [beam_start]
     beam_last = [None]
@@ -1431,7 +1484,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         cols = np.concatenate([cols, np.asarray(b_cols, dtype=np.int64)])
     # the variant's own linear solver, if it has one (spec 011, B2): the Rust one assembles
     # the free part with a map and factorises with faer's sparse LU; else SuperLU, here
-    own = getattr(variant, "linear_solver", None)
+    own = None if coupled is not None else getattr(variant, "linear_solver", None)
     tangent_solver = None if own is None else own(rows, cols, n_dofs, free)
 
     def factorise(matrix: coo_matrix):
@@ -1510,11 +1563,20 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     load = f_end - f_start
     # what the stage has to take away: its load and, with imposed
     # displacements, the out-of-balance they cause in the elastic stiffness
-    imposed_force = k_elastic.tocsr() @ du_imposed if imposed else np.zeros(n_dofs)
-    driving = load - imposed_force if imposed else load
+    if at_start:
+        imposed_force = k_elastic.tocsr() @ (du_imposed + du_start)
+    else:
+        imposed_force = k_elastic.tocsr() @ du_imposed if imposed else np.zeros(n_dofs)
+    driving = load - imposed_force if (imposed or at_start) else load
     scale = _norm(driving, free)
     level = max(float(np.linalg.norm(f_start)), float(np.linalg.norm(f_end)),
                 float(np.linalg.norm(imposed_force)))
+    if coupled is not None and duration > 0.0:
+        # what a stage that only dissipates takes away: the force of the
+        # excess at its start (spec 019, D12)
+        excess_force = coupled.pressure_force(beam_first[5])
+        scale = max(scale, _norm(excess_force, free))
+        level = max(level, float(np.linalg.norm(excess_force)))
     if beams is not None and beams.infinites is not None:
         level = max(level, in_force)
     if scale <= NO_LOAD * level:
@@ -1523,10 +1585,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         # T3; found then, decided by the owner on 2026-12-08): the force
         # they need, on every dof, is then the scale. A rigid motion needs
         # none, and the stage still changes nothing.
-        pushed = float(np.linalg.norm(imposed_force)) if imposed else 0.0
+        pushed = float(np.linalg.norm(imposed_force)) if (imposed or at_start) else 0.0
         # against the forces its terms reach one by one: a rigid motion
         # leaves only their rounding
-        in_play = (float(np.linalg.norm(abs(k_elastic.tocsr()) @ np.abs(du_imposed)))
+        in_play = (float(np.linalg.norm(abs(k_elastic.tocsr()) @ np.abs(du_imposed + du_start)))
                    if pushed else 0.0)
         if pushed <= NO_LOAD * max(level, in_play):
             raise NoLoadError("the stage has no load: nothing to solve")
@@ -1545,6 +1607,12 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         search)."""
         searches_before = searched[0]
         target = f_start + factor * load
+        # the step of time of the increment (spec 019, D4): the instant
+        # keeps the elastic factorisation, a step longer than nought does not
+        moving = False
+        if coupled is not None:
+            coupled.dt = (factor - before) * duration
+            moving = coupled.dt > 0.0
         du = np.zeros(n_dofs)
         # Iteration 0 is the increment's start: its residual is the load added.
         f_int = laws_now[0].internal_forces(start)
@@ -1553,15 +1621,21 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         stresses, plastic = start, np.zeros(len(points), dtype=bool)
         states, modes = start_states, np.zeros(len(points), dtype=np.uint8)
         solver = elastic            # the tangent with no strain increment
-        if imposed:
+        first_share = bool(at_start) and before == 0.0
+        if imposed or first_share:
             # the imposed share of the increment goes in first; the residual
             # of iteration 0 is then what it and the load leave unbalanced
             du += (factor - before) * du_imposed
+            if first_share:
+                du += du_start
             result, states, modes = update(start, start_states, du, number, 0)
             stresses, f_int, plastic = (result.stresses,
                                         result.internal_forces, result.plastic)
-            if _yielding(result):
+            if _yielding(result) or moving:
                 solver = factorise_values(result.stiffness.ravel(), number, 0)
+        elif moving:
+            first = update(start, start_states, du, number, 0)[0]
+            solver = factorise_values(first.stiffness.ravel(), number, 0)
         for iteration in range(0, max_iterations + 1):
             # r = f_ext - f_int with the sign of the right-hand side of (4.71)
             r = target - f_int
@@ -1618,7 +1692,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             stresses, f_int, plastic = (result.stresses,
                                         result.internal_forces, result.plastic)
             states, modes = trial_states, trial_modes
-            if _yielding(result):
+            if _yielding(result) or moving:
                 solver = factorise_values(result.stiffness.ravel(), number, iteration + 1)
             else:
                 solver = elastic
@@ -1716,7 +1790,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     def finished(displacement, converged, plastic, converged_states, modes, repeats,
                  run=None) -> StageResult:
         f_int = prepared.internal_forces(converged)
-        beam_out = ([], [], [], [], [], [], [], [], [])
+        beam_out = ([], [], [], [], [], [], [], [], [], [])
+        if coupled is not None:
+            coupled.dt = 0.0
         if beams is not None:
             closing = beams.update(beam_now[0], np.zeros(n_dofs))
             f_int = f_int + closing.forces
