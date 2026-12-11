@@ -75,8 +75,9 @@ MENUS = {
     "Groundwater": ("water_table_add", "piezo_add", "water_move_vertex", "water_delete", "-",
                     "hydraulic", "water_settings", "water_grid", "-",
                     "hydraulic_property", "flow_condition", "flow_conditions",
-                    "delete_flow_condition", "flow_settings", "stage_times", "-", "discharge_add",
-                    "discharge_sections", "-", "flow_run"),
+                    "delete_flow_condition", "flow_settings", "stage_times", "-",
+                    "discharge_add",
+                    "discharge_sections", "-", "flow_run", "-", "drainage"),
     "Help": ("help", "-", "about"),
     **{menu: (key,) for menu, (key, _t, _w) in FUTURE.items()},
 }

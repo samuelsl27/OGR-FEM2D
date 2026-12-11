@@ -460,29 +460,42 @@ class FlowSettingsDialog(QDialog):
 
 
 class StageTimesDialog(QDialog):
-    """The time of each stage for a transient flow (spec 018, D2): a table
-    of the stages with their time in seconds (empty: none). ``apply(kwargs)``
-    does ``stage_time`` for one stage; the refusal's text, or None."""
+    """The time of each stage for a transient flow (spec 018, D2) or a
+    consolidation (spec 019, D5): a table of the stages with their time in
+    seconds (empty: none) and whether each is a consolidation.
+    ``apply(kwargs)`` does ``stage_time`` for one stage, ``consolidate(kwargs)``
+    ``stage_consolidation``; the refusal's text, or None."""
 
-    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None):
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None,
+                 consolidate: Callable[[dict], Optional[str]] | None = None):
         super().__init__(parent)
         self.setWindowTitle(tr("Stage Times"))
-        self.model, self._apply = m, apply
+        self.model, self._apply, self._consolidate = m, apply, consolidate
         lay = QVBoxLayout(self)
         lay.addWidget(_note(tr("The end of each stage, in seconds from the start of the "
                                "transient flow. The times grow strictly; only the first stage "
                                "may have 0, and then it is the steady flow of its conditions.")))
-        self.table = QTableWidget(len(m.stages), 2)
-        self.table.setHorizontalHeaderLabels([tr("Stage"), tr("Time (s)")])
+        lay.addWidget(_note(tr("A consolidation couples the pore water and lasts from the time "
+                               "of the stage before (0 for the first) to its own, its loads "
+                               "linear in time along it; any other stage is an instant.")))
+        self.table = QTableWidget(len(m.stages), 3)
+        self.table.setHorizontalHeaderLabels([tr("Stage"), tr("Time (s)"), tr("Consolidation")])
         for k, s in enumerate(m.stages):
             name = QTableWidgetItem(s.name or s.id)
             name.setFlags(name.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self.table.setItem(k, 0, name)
             self.table.setItem(k, 1, QTableWidgetItem(_text(s.time)))
+            flag = QTableWidgetItem("")
+            flag.setFlags((flag.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                          & ~Qt.ItemFlag.ItemIsEditable)
+            flag.setCheckState(Qt.CheckState.Checked if s.consolidation
+                               else Qt.CheckState.Unchecked)
+            self.table.setItem(k, 2, flag)
         lay.addWidget(self.table)
-        if not m.flow.transient:
-            lay.addWidget(_note(tr("The flow is steady: the times do nothing until it is "
-                                   "transient (Groundwater > Flow Settings).")))
+        if not m.flow.transient and not any(s.consolidation for s in m.stages):
+            lay.addWidget(_note(tr("The flow is steady and no stage is a consolidation: the "
+                                   "times do nothing until one of them (Groundwater > Flow "
+                                   "Settings, or the column Consolidation).")))
         self.error = QLabel("")
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
@@ -500,14 +513,27 @@ class StageTimesDialog(QDialog):
                 out.append({"stage": s.id, "time": value})
         return out
 
+    def consolidation_changes(self) -> list[dict]:
+        """The ``stage_consolidation`` calls, one per stage whose flag
+        changed."""
+        out = []
+        for k, s in enumerate(self.model.stages):
+            on = self.table.item(k, 2).checkState() == Qt.CheckState.Checked
+            if on != s.consolidation:
+                out.append({"stage": s.id, "consolidation": on})
+        return out
+
     def _accept(self) -> None:
         try:
             changes = self.changes()
         except ValueError:
             self.error.setText(tr("A box does not hold a number."))
             return
-        for c in changes:
-            refused = self._apply(c)
+        calls = [(self._apply, c) for c in changes]
+        if self._consolidate is not None:
+            calls += [(self._consolidate, c) for c in self.consolidation_changes()]
+        for apply, c in calls:
+            refused = apply(c)
             if refused:
                 self.error.setText(refused)
                 return

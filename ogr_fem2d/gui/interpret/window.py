@@ -97,6 +97,7 @@ RANGES = ((drawing.AUTO_STAGE, "This stage"), (drawing.AUTO_ALL, "All stages"),
 SOURCE_TEXT = {qt.STRESS: "Recovered at the nodes (SPR, material by material)",
                qt.EFFECTIVE: "Recovered at the nodes (SPR, material by material)",
                qt.PORE: "Recovered at the nodes (SPR, material by material)",
+               qt.EXCESS: "Recovered at the nodes (SPR, material by material)",
                qt.STRAIN: "Recovered at the nodes (SPR, material by material)",
                qt.DISPLACEMENT: "At the nodes (the finite-element field)",
                "flow": "The flow of the stage: linear in its triangles (heads), constant in "
@@ -588,12 +589,17 @@ class InterpretWindow(QMainWindow):
         self.quantity_box.blockSignals(True)
         self.quantity_box.clear()
         kind = None
-        from ...model import water
-        wet = water.has_water(m)
+        from ...model import translate, water
+        # the excess (spec 019) only in a model coupled to its pore water, and
+        # with it the pore pressure and the effective stresses
+        coupled = translate.consolidates(m)
+        wet = water.has_water(m) or coupled
         for q in qt.CATALOGUE:
             # the effective stresses and the pore pressure only with water (spec 010,
             # D12): without it they are the total stresses and nought
             if not wet and q.kind in (qt.EFFECTIVE, qt.PORE) and q.id not in qt.NEEDS_LAW:
+                continue
+            if not coupled and q.kind == qt.EXCESS:
                 continue
             group = q.kind if q.id not in qt.NEEDS_LAW else qt.STRESS
             if kind is not None and group != kind:

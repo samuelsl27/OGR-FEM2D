@@ -192,6 +192,8 @@ class MainWindow(QMainWindow):
             {"op": "flow_condition_delete"}), None)
         self._mk("flow_settings", "Flow Settings...", self.act_flow_settings, None)
         self._mk("stage_times", "Stage Times...", self.act_stage_times, None)
+        # the coupling to the pore water (spec 019, D16)
+        self._mk("drainage", "Drainage and Pore Water...", self.act_drainage, None)
         self._mk("discharge_add", "Add Discharge Section",
                  lambda: self.tools.start(tc.DRAW, "discharge_section"), None)
         self._mk("discharge_sections", "Discharge Sections...", self.act_discharge_sections,
@@ -357,7 +359,7 @@ class MainWindow(QMainWindow):
                                      "first (Analysis > Delete Area)."))
         for key in ("water_table_add", "piezo_add", "water_settings", "water_grid",
                     "hydraulic", "hydraulic_property", "flow_condition", "flow_settings",
-                    "stage_times", "discharge_add", "discharge_sections"):
+                    "stage_times", "drainage", "discharge_add", "discharge_sections"):
             disabled_reasons.gate(self._actions[key], has, no_model)
         flows = () if m is None else m.flow_conditions
         for key in ("flow_conditions", "delete_flow_condition"):
@@ -751,11 +753,21 @@ class MainWindow(QMainWindow):
 
     def stage_times_dialog(self):
         from .dialogs.flow import StageTimesDialog
-        return StageTimesDialog(self.session.model, self._applying("stage_time"), self)
+        return StageTimesDialog(self.session.model, self._applying("stage_time"), self,
+                                self._applying("stage_consolidation"))
 
     def act_stage_times(self) -> None:
         if self.session.model is not None:
             self.stage_times_dialog().exec()
+
+    def drainage_dialog(self, material: str | None = None):
+        from .dialogs.drainage import DrainageDialog
+        return DrainageDialog(self.session.model, self._applying("drainage_set"), self,
+                              material)
+
+    def act_drainage(self) -> None:
+        if self.session.model is not None:
+            self.drainage_dialog().exec()
 
     def discharge_sections_dialog(self):
         from .dialogs.flow import DischargeSectionsDialog

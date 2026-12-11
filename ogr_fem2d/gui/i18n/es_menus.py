@@ -91,6 +91,8 @@ ES = {
     "Delete stage": "Borrar fase",
     "Rename stage": "Renombrar fase",
     "Time of a stage": "Tiempo de una fase",
+    "Consolidation of a stage": "Consolidación de una fase",
+    "Drainage of a material": "Drenaje de un material",
     "Field stress": "Tensión de campo",
     "Condition": "Condición",
     "Delete condition": "Borrar condición",
@@ -212,4 +214,6 @@ ES = {
         'Flujo de la fase...',
     'Flow':
         'Flujo',
+    'Drainage and Pore Water...':
+        'Drenaje y agua de los poros...',
 }

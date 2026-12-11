@@ -112,6 +112,9 @@ CASES = {
     "flow": (replace(T, flow=md.FlowSettings(relaxation=2.0)), "flow, relaxation"),
     "discharge_section": (replace(T, discharge_sections=(md.DischargeSection(((0.0, 0.0),)),)),
                           "discharge section 0"),
+    # spec 019 (D7): Kw without the porosity
+    "consolidation": (replace(T, materials=(replace(T.materials[0], fluid_bulk=2.2e6),)),
+                      "material"),
 }
 
 

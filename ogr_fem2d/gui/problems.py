@@ -68,6 +68,8 @@ RULE_TEXT = {
     "flow": "The settings of the flow are not well given: Groundwater > Flow Settings.",
     "discharge_section": "A discharge section is not well given: Groundwater > Discharge "
                          "Sections.",
+    "consolidation": "The coupling to the pore water is not well given: Groundwater > Drainage "
+                     "and Pore Water, Stage Times, or Analysis > Settings.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "

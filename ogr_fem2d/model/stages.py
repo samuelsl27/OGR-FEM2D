@@ -117,6 +117,15 @@ def set_stage_time(m: md.Model, stage_id: str, time: float | None) -> md.Model:
     return md.refuse_new_problems(m, replace(m, stages=stages))
 
 
+def set_stage_consolidation(m: md.Model, stage_id: str, consolidation: bool) -> md.Model:
+    """Whether a stage is a consolidation (spec 019, D5): it lasts from the
+    time of the stage before to its own."""
+    k = m.stage_index(stage_id)
+    stages = m.stages[:k] + (replace(m.stages[k], consolidation=bool(consolidation)),) \
+        + m.stages[k + 1:]
+    return md.refuse_new_problems(m, replace(m, stages=stages))
+
+
 def _assignment_at(m: md.Model, point) -> int | None:
     """The assignment of the region that holds ``point``, or None if the
     region has none yet; found from the geometry alone

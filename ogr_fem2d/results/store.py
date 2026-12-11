@@ -81,6 +81,14 @@ EFFECTIVE stress the engine gives (the laws see only it), and the total one
 is ``conventions.user_total_stress``. Optional: a file without it has no
 water, and its stresses are total and effective at once.
 
+Since v0.0.75 (spec 019, D11) a stage of a model coupled to its pore water
+MAY carry its excess: per node (``excess_nodes``) and per integration point
+(``excess_pressure``, NaN at the points of inactive elements), and as
+attributes how long it lasted (``duration``, s), its theta and which elements
+were coupled (``coupled``, a dataset of 0/1). Its ``pore_pressure`` is then
+the TOTAL pressure (that of the stage and the excess). Optional: a file
+without it has no excess.
+
 Since v0.0.64 (spec 017, D10) a stage MAY carry its steady flow, in a
 ``flow`` group (the format's version does not change: optional, like the
 rest): the total head at every node of the mesh (NaN where the flow of the
@@ -657,6 +665,15 @@ class Writer:
             _big(g, "pore_pressure", np.asarray([np.nan if p is None else p
                                                   for p in outcome.pore_pressures], dtype=float),
                  lvl)
+        if getattr(outcome, "excess_nodes", None) is not None:
+            # the pore water of spec 019 (D11)
+            _big(g, "excess_nodes", np.asarray(outcome.excess_nodes, dtype=float), lvl)
+            _big(g, "excess_pressure", np.asarray([np.nan if p is None else p
+                                                    for p in outcome.excess_points], dtype=float),
+                 lvl)
+            _big(g, "coupled", np.asarray(outcome.coupled, dtype=np.uint8), lvl)
+            g.attrs["duration"] = float(outcome.duration)
+            g.attrs["theta"] = float(outcome.theta)
         if outcome.modes:
             _big(g, "mode", np.asarray(outcome.modes, dtype=np.uint8), lvl)
             width = max((len(s) for s in outcome.states if s is not None), default=0)
@@ -1039,6 +1056,28 @@ class Results:
         with self._open() as f:
             g = f[self._key(k)]
             return g["pore_pressure"][()] if "pore_pressure" in g else None
+
+    def excess(self, k: int) -> tuple[np.ndarray, np.ndarray] | None:
+        """The excess pore pressure of stage ``k`` (spec 019, D11): (per
+        node, per point, NaN where inactive), or None for a stage without
+        it."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            if "excess_nodes" not in g:
+                return None
+            return g["excess_nodes"][()], g["excess_pressure"][()]
+
+    def consolidation(self, k: int) -> dict | None:
+        """How stage ``k`` was coupled (spec 019): its duration (s), theta and
+        how many elements; None for a stage without excess."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            if "excess_nodes" not in g:
+                return None
+            return {"duration": float(g.attrs["duration"]), "theta": float(g.attrs["theta"]),
+                    "coupled": int(np.count_nonzero(g["coupled"][()]))}
 
     def flow_notes(self, k: int) -> dict | None:
         """The notes of the flow of stage ``k`` alone (its time in a

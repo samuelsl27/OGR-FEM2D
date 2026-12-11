@@ -92,11 +92,14 @@ def locator(results: store.Results) -> locate.Locator:
     return results._locator
 
 
-def tensor_of(kind: str, field: np.ndarray, analysis: str, pressures=None) -> np.ndarray:
+def tensor_of(kind: str, field: np.ndarray, analysis: str, pressures=None,
+              excess=None) -> np.ndarray:
     """A stage's stored stress or strain as the user's (P, 4): the stored
     stress is the effective one; the total takes the pore pressure of the
     stage (spec 010, D12; ``conventions``, the one place); the pore pressure
-    is (p, p, p, 0)."""
+    is (p, p, p, 0), and so is the excess (spec 019, D11)."""
+    if kind == qt.EXCESS:
+        return conventions.user_pore(excess, len(field))
     if kind == qt.EFFECTIVE:
         return conventions.user_stress(field)
     if kind == qt.STRESS:
@@ -107,7 +110,8 @@ def tensor_of(kind: str, field: np.ndarray, analysis: str, pressures=None) -> np
 
 
 #: the stored field each kind is read from
-STORED = {qt.STRESS: "stress", qt.EFFECTIVE: "stress", qt.PORE: "stress", qt.STRAIN: "strain"}
+STORED = {qt.STRESS: "stress", qt.EFFECTIVE: "stress", qt.PORE: "stress", qt.EXCESS: "stress",
+          qt.STRAIN: "strain"}
 
 
 def recover(mesh: store.MeshData, active, tensor) -> recovery.Recovered:
@@ -151,11 +155,20 @@ class View:
             self._cache["p"] = self.results.pore_pressure(self.stage)
         return self._cache["p"]
 
+    def excess(self):
+        """The excess pore pressure of the stage at its points (spec 019),
+        NaN where inactive, or None without it."""
+        if "pe" not in self._cache:
+            got = self.results.excess(self.stage)
+            self._cache["pe"] = None if got is None else got[1]
+        return self._cache["pe"]
+
     def tensor(self, kind: str) -> np.ndarray:
         """The user's stress or strain (P, 4) at the points."""
         if kind not in self._cache:
             self._cache[kind] = tensor_of(kind, self.results.field(self.stage, STORED[kind]),
-                                            self.analysis, self.pressures())
+                                            self.analysis, self.pressures(),
+                                            self.excess() if kind == qt.EXCESS else None)
         return self._cache[kind]
 
     def recovered(self, kind: str) -> recovery.Recovered:
@@ -614,9 +627,12 @@ def summary(view: View, m=None, quantities=None) -> Summary:
     # without water the effective stresses are the total ones and the pore
     # pressure is nought: their extremes would say nothing new (spec 010)
     dry = view.pressures() is None
+    # the excess only where the stage has it (spec 019)
+    no_excess = view.excess() is None
     ids = ([q.id for q in qt.CATALOGUE
             if not (dry and q.kind == qt.PORE) and not (dry and q.kind == qt.EFFECTIVE
-                                                         and q.id not in qt.NEEDS_LAW)]
+                                                         and q.id not in qt.NEEDS_LAW)
+            and not (no_excess and q.kind == qt.EXCESS)]
            if quantities is None else list(quantities))
     extremes = []
     for qid in ids:

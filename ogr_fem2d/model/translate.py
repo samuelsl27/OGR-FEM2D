@@ -263,6 +263,17 @@ def ssr_input(m: md.Model) -> SsrInput:
         raise ValueError("the model has no strength reduction to do (ssr.active is false)")
     ctx = context(m)
     found = md.ssr_material_problems(m)
+    k = ssr_stage(m)
+    if consolidates(m) and 0 <= k < len(m.stages):
+        undrained = {a.material_in(k) for a in m.assignments if not a.excavated[k]
+                     and (x := m.material(a.material_in(k))) is not None
+                     and x.drainage == md.UNDRAINED}
+        if m.stages[k].consolidation or undrained:
+            found = list(found) + [em.Problem(
+                "consolidation", "ssr",
+                f"the strength reduction of stage {k} ({m.stages[k].name or m.stages[k].id}), "
+                "coupled to its pore water (a consolidation or an undrained material): the "
+                "undrained reduction is out of spec 019 (D14); reduce a later stage that is not")]
     if found:
         raise md.ModelError(found)
     return SsrInput(ssr_stage(m), m.ssr.engine(), tuple(bool(x.ssr) for x in m.materials),
@@ -303,14 +314,107 @@ def engine_law(mat: md.Material):
 def _materials(m: md.Model) -> tuple[em.Material, ...]:
     problems: list[em.Problem] = []
     out = []
+    coupling = consolidates(m)
     for mat in m.materials:
         try:
-            out.append(em.Material(engine_law(mat), field.unit_weight(mat)))
+            out.append(em.Material(engine_law(mat), field.unit_weight(mat),
+                                   **(pore_water(mat) if coupling else {})))
         except md.ModelError as err:
             problems.extend(err.problems)
     if problems:
         raise md.ModelError(problems)
     return tuple(out)
+
+
+# ------------------------------------------------- the pore water (spec 019)
+def consolidates(m: md.Model) -> bool:
+    """Whether the model couples its pore water somewhere (spec 019): a
+    consolidation stage or an undrained material. Without either, the
+    engine gets none of it and solves as before, bit for bit."""
+    return (any(s.consolidation for s in m.stages)
+            or any(x.drainage == md.UNDRAINED for x in m.materials))
+
+
+def permeability(h: md.Hydraulic | None) -> tuple[float, float, float] | None:
+    """The conductivity tensor (k_xx, k_yy, k_xy), m/s, of a hydraulic
+    property (spec 019, D10): K1 = Ks along the angle of K1 from x
+    (anticlockwise), K2 = K2/K1 Ks across it; Ks the first point of the
+    table of the user when it is the function. None with no Ks."""
+    if h is None:
+        return None
+    ks = h.ks if h.ks is not None else (h.user_curve[0][1] if h.user_curve else None)
+    if ks is None:
+        return None
+    k1, k2 = ks, ks * h.k2_k1
+    c, s = math.cos(math.radians(h.angle)), math.sin(math.radians(h.angle))
+    return (k1 * c * c + k2 * s * s, k1 * s * s + k2 * c * c, (k1 - k2) * s * c)
+
+
+def pore_water(mat: md.Material) -> dict:
+    """The engine's pore water of a material (spec 019, D6, D7, D10): its
+    conductivity, 1/M = n/Kw (0 with incompressible water) and whether it is
+    undrained."""
+    storage = (mat.porosity / mat.fluid_bulk
+               if mat.fluid_bulk is not None and mat.porosity is not None else 0.0)
+    return dict(permeability=permeability(mat.hydraulic), storage=storage,
+                undrained=mat.drainage == md.UNDRAINED)
+
+
+def stage_durations(m: md.Model) -> tuple[float, ...]:
+    """How long each stage lasts (spec 019, D5): a consolidation, from the
+    time of the stage before (0 for the first) to its own; any other, 0 (an
+    instant, its time none or that of the stage before). ModelError with
+    every problem: a consolidation without its time or not after the one
+    before; an instant with another time; a transient flow with a
+    consolidation (the coupled flow is the consolidation)."""
+    if not any(s.consolidation for s in m.stages):
+        return (0.0,) * len(m.stages)
+    problems = []
+    if m.flow.transient:
+        problems.append(em.Problem("consolidation", "flow",
+                                   "a transient flow (spec 018) and a consolidation in one model: "
+                                   "the coupled flow is the consolidation (spec 019, D5)"))
+    out, before = [], 0.0
+    for k, s in enumerate(m.stages):
+        where = f"stage {k} ({s.name or s.id})"
+        if s.consolidation:
+            if s.time is None or not s.time > before:
+                problems.append(em.Problem(
+                    "consolidation", where,
+                    f"a consolidation needs its time after that of the stage before ({before:g} "
+                    f"s); it has {s.time!r} (spec 019, D5)"))
+                out.append(0.0)
+                continue
+            out.append(float(s.time - before))
+            before = float(s.time)
+        else:
+            if s.time is not None and s.time != before:
+                problems.append(em.Problem(
+                    "consolidation", where,
+                    f"a stage that is not a consolidation is an instant: its time is that of the "
+                    f"stage before ({before:g} s), not {s.time!r} (spec 019, D5)"))
+            out.append(0.0)
+    if problems:
+        raise md.ModelError(problems)
+    return tuple(out)
+
+
+def drained_nodes(ctx, k: int) -> tuple[int, ...]:
+    """The nodes where the excess is held at nought in stage ``k`` (spec 019,
+    D8): those of the conditions of the flow active in it of a head (total,
+    pressure or zero pressure) or of a seepage face. Only a stage that lasts
+    takes them (``to_engine_with_flow``): an instant drains nothing."""
+    m = ctx.model
+    out: set[int] = set()
+    for c in m.flow_conditions:
+        if not c.active[k] or c.kind not in md.FLOW_HEADS + (md.UNKNOWN,):
+            continue
+        if c.span is not None:
+            out.update(n for s in ctx.segments_of_span(c.span)
+                       for n in conditions.segment_nodes(ctx, s))
+        else:
+            out.update(ctx.nodes_of(c.vertex))
+    return tuple(sorted(out))
 
 
 #: The steps of every stage of a model whose materials are all elastic
@@ -345,6 +449,11 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
     ctx = context(m)
     materials = _materials(m)
     settings = stage_settings(m.solver, [mat.law for mat in materials])
+    # the pore water (spec 019): how long each stage lasts, where it drains;
+    # the steps of a consolidation are its steps of time, even when elastic (D4)
+    coupling = consolidates(m)
+    durations = stage_durations(m)
+    timed = m.solver.engine()
     index = {mat.id: k for k, mat in enumerate(m.materials)}
     element_material = ctx.element_materials(0, index)
     # the liners (spec 013): their sections and beams, and their stages
@@ -375,7 +484,12 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
                                bolts_active=bolted.bolts_active[k] if m.bolts else None,
                                bolt_loads=bolted.bolt_loads[k],
                                joints_active=jointed.joints_active[k],
-                               links_active=linked.links_active[k], **settings))
+                               links_active=linked.links_active[k],
+                               **(timed if durations[k] > 0.0 else settings)))
+        if coupling:
+            # an instant drains nothing: no water flows in no time (D8)
+            stages[-1] = replace(stages[-1], duration=durations[k],
+                                 drained=drained_nodes(ctx, k) if durations[k] > 0.0 else ())
         if linked.head_loads and linked.head_loads[k]:
             stages[-1] = replace(stages[-1],
                                  nodal_loads=stages[-1].nodal_loads + linked.head_loads[k])
@@ -383,7 +497,8 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
                           element_material, tuple(stages), sections=lined.sections,
                           beams=lined.beams, bolt_sections=bolted.sections, bolts=bolted.bolts,
                           joint_laws=jointed.laws, joints=jointed.joints, infinites=far,
-                          infinite_pole=pole, link_laws=linked.laws, links=linked.links)
+                          infinite_pole=pole, link_laws=linked.laws, links=linked.links,
+                          water_unit_weight=m.water.gamma_w)
     first = None
     flows = {}
     if fl.uses_flow(m):
@@ -578,6 +693,7 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += ssr_values(m)
     out += water_values(m)
     out += flow_values(m)
+    out += consolidation_values(m)
     out += liner_values(m)
     out += bolt_values(m)
     out += joint_values(m)
@@ -842,6 +958,49 @@ def flow_values(m: md.Model) -> list[tuple[str, object, str]]:
                         say("fem.deciding.chi.none") if x.chi == "none"
                         else ([x.chi, x.chi_se] if x.chi == "khalili" else x.chi),
                         say("fem.deciding.chi.why")))
+    return out
+
+
+def consolidation_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the coupling to the pore water (rule 12; spec 019, D4-D12),
+    when the model has it: theta, the durations and the steps of time, where
+    the excess drains, the solution of a coupled stage, and the drainage, the
+    water and the permeability of every material a region uses."""
+    from .report_messages import say
+    if not consolidates(m):
+        return []
+    default = md.SolverSettings()
+    out = [(say("fem.deciding.consolidation_theta"), m.solver.theta,
+            say("fem.deciding.water_default" if m.solver.theta == default.theta
+                else "fem.deciding.solver_user") + "; "
+            + say("fem.deciding.consolidation_theta.why")),
+           (say("fem.deciding.consolidation_durations"),
+            [0.0 if not s.consolidation else s.time for s in m.stages],
+            say("fem.deciding.consolidation_durations.why")),
+           (say("fem.deciding.consolidation_steps"),
+            m.solver.steps if m.solver.mode == "equal" else m.solver.mode,
+            say("fem.deciding.consolidation_steps.why")),
+           (say("fem.deciding.consolidation_drained"),
+            say("fem.deciding.consolidation_drained.value"),
+            say("fem.deciding.consolidation_drained.why")),
+           (say("fem.deciding.consolidation_solver"),
+            say("fem.deciding.consolidation_solver.value"),
+            say("fem.deciding.consolidation_solver.why"))]
+    used = md.used_materials(m)
+    for x in m.materials:
+        if x.id not in used:
+            continue
+        name = repr(x.id)
+        out.append((say("fem.deciding.drainage", material=name), x.drainage,
+                    say("fem.deciding.drainage.why")))
+        out.append((say("fem.deciding.fluid", material=name),
+                    say("fem.deciding.fluid.incompressible") if x.fluid_bulk is None
+                    else [x.porosity, x.fluid_bulk], say("fem.deciding.fluid.why")))
+        h = x.hydraulic
+        out.append((say("fem.deciding.consolidation_k", material=name),
+                    say("fem.deciding.consolidation_k.none") if permeability(h) is None
+                    else [h.ks if h.ks is not None else h.user_curve[0][1], h.k2_k1, h.angle],
+                    say("fem.deciding.consolidation_k.why")))
     return out
 
 

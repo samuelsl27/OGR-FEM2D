@@ -26,7 +26,9 @@ D11) adds ``flow_conditions``, ``flow`` and ``discharge_sections`` at the
 top and ``hydraulic`` to every material. Version 13 (spec 018, D15) adds
 ``time`` to every stage, the retention and ``mv`` to every hydraulic
 property, ``chi`` and ``chi_se`` to the water of every material, and the
-transient to ``flow``.
+transient to ``flow``. Version 14 (spec 019, D15) adds ``consolidation`` to
+every stage, ``drainage``, ``porosity`` and ``fluid_bulk`` to the water of
+every material, and ``theta`` to ``solver``.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -47,9 +49,25 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def as_version_13(d: dict) -> dict:
+    """The content ``d`` of a file of version 14 (parsed), as version 13
+    wrote it: the same dict, changed (spec 019, D15)."""
+    for s in d["stages"]:
+        s.pop("consolidation")
+    for x in d["materials"]:
+        if x.get("water") is not None:
+            for key in ogr_file.UNDRAINED_KEYS:
+                x["water"].pop(key)
+    d["solver"].pop("theta")
+    d["format_version"] = 13
+    return d
+
+
 def as_version_12(d: dict) -> dict:
-    """The content ``d`` of a file of version 13 (parsed), as version 12
-    wrote it: the same dict, changed (spec 018, D15)."""
+    """The content ``d`` of a file of version 14 or 13 (parsed), as version
+    12 wrote it: the same dict, changed (spec 018, D15)."""
+    if d["format_version"] == 14:
+        as_version_13(d)
     for s in d["stages"]:
         s.pop("time")
     for x in d["materials"]:
@@ -68,7 +86,7 @@ def as_version_12(d: dict) -> dict:
 def as_version_11(d: dict) -> dict:
     """The content ``d`` of a file of version 13 or 12 (parsed), as version
     11 wrote it: the same dict, changed (spec 017, D11)."""
-    if d["format_version"] == 13:
+    if d["format_version"] >= 13:
         as_version_12(d)
     for key in ("flow_conditions", "flow", "discharge_sections"):
         d.pop(key)
@@ -202,7 +220,7 @@ def as_version_3(d: dict) -> dict:
 def lines_as_version_3(lines: list[str]) -> list[str]:
     """The lines of a file of version 6, 5 or 4 without what versions 4 to 6
     add, and with its number: the lines version 3 wrote for the same model."""
-    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13)):
+    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

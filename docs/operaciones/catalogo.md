@@ -30,7 +30,8 @@ again with a viscous term in the return of that material, relaxed with
 the load held and closed with the laws without it (spec 011);
 regularized_kappa (the term over its threshold of ellipticity, > 0) and
 regularized_relaxations (the increments with the load held allowed, >=
-1). Without arguments it
+1). theta (1/2 to 1; 1, backward Euler, by default): the scheme in time
+of a consolidation (spec 019, D4). Without arguments it
 changes nothing and returns the settings. In a model whose materials
 are all elastic every stage is solved in one step whatever the steps
 say: there they do not move the result. ``deciding`` is what the
@@ -50,6 +51,7 @@ results will carry.
 | `regularized` | `bool o None` | `None` |
 | `regularized_kappa` | `float o None` | `None` |
 | `regularized_relaxations` | `int o None` | `None` |
+| `theta` | `float o None` | `None` |
 
 ### `analysis_run`
 
@@ -1068,6 +1070,26 @@ copies the stage before it, or the first one in front of it.
 | `name` | `str` | `''` |
 | `stage` | `str o None` | `None` |
 
+### `stage_consolidation` (edita)
+
+Whether a stage is a consolidation (spec 019, D5): it couples the pore
+water of its porous materials (those with a hydraulic property) and of
+the undrained ones, and lasts from the time of the stage before (0 for
+the first) to its own, ``time`` (s; stage_time's), its loads linear in
+time along it. A stage that is not is an instant: only its undrained
+materials are coupled, with no time. The excess drains where the stage
+has a condition of the flow of a head or of a seepage face
+(flow_condition_set); elsewhere the boundary is impermeable. The steps of
+the stage (analysis_configure) are its steps of time; theta, the
+scheme's.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `stage` | `str` | obligatorio |
+| `consolidation` | `bool` | obligatorio |
+| `time` | `float o None` | `None` |
+| `project_id` | `str o None` | `None` |
+
 ### `stage_delete` (edita)
 
 Delete a stage, and its column of every table.
@@ -1434,6 +1456,26 @@ is drawn) or change one (``section``, its index).
 | `vertices` | `list o None` | `None` |
 | `name` | `str o None` | `None` |
 | `section` | `int o None` | `None` |
+
+### `drainage_set` (edita)
+
+The coupling of a material to its pore water (spec 019): drainage
+"drained" (the default) or "undrained" (in a stage that is an instant its
+excess builds up with its volumetric strain, its strength and stiffness
+the effective ones); porosity n and fluid_bulk, the bulk modulus of the
+water Kw (kPa): 1/M = n/Kw; with no Kw the water is incompressible (the
+default; the grains always are). Its permeability in a consolidation is
+that of its hydraulic property (hydraulic_property_set). ``clear``:
+["porosity", "fluid_bulk"] takes them back to none.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `material` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `drainage` | `str o None` | `None` |
+| `porosity` | `float o None` | `None` |
+| `fluid_bulk` | `float o None` | `None` |
+| `clear` | `list o None` | `None` |
 
 ### `flow_condition_delete` (edita)
 

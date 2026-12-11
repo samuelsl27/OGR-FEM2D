@@ -23,6 +23,12 @@ los recupera otra vez, así que un método mejor se sigue viendo en los resultad
 de D6). Se escriben al calcular para que el primer dibujo de una fase no los espere (D15). Son
 opcionales: un archivo sin ellos se lee como antes, y no cambian `format_version`.
 
+**Desde la v0.0.75 una fase de un modelo acoplado a su agua lleva su exceso** (spec 019, D11):
+`excess_nodes` (por nudo), `excess_pressure` (por punto, NaN en los inactivos) y `coupled` (0/1 por
+elemento), con los atributos `duration` (s) y `theta`; su `pore_pressure` es entonces la presión
+**total** (la de la fase más el exceso). `Results.excess` y `Results.consolidation` los leen; sin
+ellos, None. La magnitud `excess_pore_pressure` sale de ahí.
+
 **Desde la v0.0.32 una fase con agua lleva su presión intersticial** (spec 010, D12), `pore_pressure`:
 una por punto de integración, en compresión positiva y NaN en los puntos de los elementos inactivos.
 Su `stress` es entonces la tensión **efectiva** que da el motor (las leyes solo ven esa), y la total
@@ -313,6 +319,7 @@ definición y fuente:
 | `gamma_max` | corte máxima ingenieril en el plano, ε1 − ε3 | JCZ ec. (2.195) y pág. 46 |
 | `sigma_xx_eff`, `sigma_yy_eff`, `sigma_z_eff`, `sigma_1_eff`, `sigma_3_eff`, `p_eff` | las efectivas, la total menos u en las normales (spec 010, D12) | Terzaghi, a través de Davis y Selvadurai (2002), ec. (1.25) |
 | `pore_pressure` | la presión intersticial u, en compresión positiva | las reglas del núcleo (spec 010) |
+| `excess_pore_pressure` | el exceso sobre la presión de la fase, en compresión positiva (spec 019) | Zienkiewicz y Taylor (2000), §19.3 |
 
 **El agua** (spec 010, D12). Las tensiones del catálogo (`sigma_*`, `p`, `q`…) son **totales**; las
 `_eff`, las efectivas, que son las que ven las leyes. Por eso el factor de resistencia se calcula

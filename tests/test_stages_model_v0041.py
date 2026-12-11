@@ -144,7 +144,7 @@ class TestTheFile:
         m = stages.assign_material(_tunnel(), (5.0, 0.0), "soft", "3")
         m = stages.set_released(m, (0.0, 0.0), "2", 0.5)
         d = json.loads(ogr_file.dumps(m))
-        assert d["format_version"] == 13
+        assert d["format_version"] == 14
         rock, hole = d["assignments"]
         assert rock["materials"] == {"1": "rock", "2": "rock", "3": "soft"}
         assert rock["released"] is None and hole["materials"] is None

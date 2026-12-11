@@ -86,6 +86,35 @@ def water_surface_delete(ws, surface: str, project_id: Optional[str] = None) -> 
     return {"project_id": handle.id, "surface": s}
 
 
+@OPERATIONS.operation("drainage_set", toolset="water", mutates=True)
+def drainage_set(ws, material: str, project_id: Optional[str] = None,
+                 drainage: Optional[str] = None, porosity: Optional[float] = None,
+                 fluid_bulk: Optional[float] = None, clear: Optional[list] = None) -> dict:
+    """The coupling of a material to its pore water (spec 019): drainage
+    "drained" (the default) or "undrained" (in a stage that is an instant its
+    excess builds up with its volumetric strain, its strength and stiffness
+    the effective ones); porosity n and fluid_bulk, the bulk modulus of the
+    water Kw (kPa): 1/M = n/Kw; with no Kw the water is incompressible (the
+    default; the grains always are). Its permeability in a consolidation is
+    that of its hydraulic property (hydraulic_property_set). ``clear``:
+    ["porosity", "fluid_bulk"] takes them back to none."""
+    mat = coerce_value(material, str, "material")
+    given = {k: coerce_value(v, kind, k) for k, v, kind in (
+        ("drainage", drainage, str), ("porosity", porosity, float),
+        ("fluid_bulk", fluid_bulk, float)) if v is not None}
+    if "drainage" in given and given["drainage"] not in md.DRAINAGES:
+        raise unknown("drainage", given["drainage"], list(md.DRAINAGES))
+    for item in clear or []:
+        if item not in ("porosity", "fluid_bulk"):
+            raise unknown("value to clear", item, ["porosity", "fluid_bulk"])
+        given[item] = None
+    handle, m = edit(ws, project_id, say("fem.step.drainage_set"),
+                     lambda m: ed.set_material(m, mat, **given))
+    x = m.material(mat)
+    return {"project_id": handle.id, "material": mat, "drainage": x.drainage,
+            "porosity": x.porosity, "fluid_bulk": x.fluid_bulk}
+
+
 @OPERATIONS.operation("hydraulic_set", toolset="water", mutates=True)
 def hydraulic_set(ws, material: str, project_id: Optional[str] = None,
                   method: Optional[str] = None, surface: Optional[str] = None,

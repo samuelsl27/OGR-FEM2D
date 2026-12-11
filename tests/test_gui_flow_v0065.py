@@ -94,7 +94,8 @@ class _Open:
 
 class TestTheMenu:
     def test_its_entries_and_their_operations(self):
-        got = [k for k in menus.MENUS["Groundwater"] if k != "-"]
+        # the drainage of spec 019 (D16) follows the flow's
+        got = [k for k in menus.MENUS["Groundwater"] if k not in ("-", "drainage")]
         assert got[-len(KEYS):] == list(KEYS)
         assert {inventory.MAPPED[k] for k in KEYS} == {
             "hydraulic_property_set", "flow_condition_set", "flow_condition_stage",

@@ -382,6 +382,33 @@ def stage_time(ws, stage: str, time: Optional[float] = None,
     return {"project_id": handle.id, "stage": stage, "time": value}
 
 
+@OPERATIONS.operation("stage_consolidation", toolset="model", mutates=True)
+def stage_consolidation(ws, stage: str, consolidation: bool, time: Optional[float] = None,
+                        project_id: Optional[str] = None) -> dict:
+    """Whether a stage is a consolidation (spec 019, D5): it couples the pore
+    water of its porous materials (those with a hydraulic property) and of
+    the undrained ones, and lasts from the time of the stage before (0 for
+    the first) to its own, ``time`` (s; stage_time's), its loads linear in
+    time along it. A stage that is not is an instant: only its undrained
+    materials are coupled, with no time. The excess drains where the stage
+    has a condition of the flow of a head or of a seepage face
+    (flow_condition_set); elsewhere the boundary is impermeable. The steps of
+    the stage (analysis_configure) are its steps of time; theta, the
+    scheme's."""
+    flag = coerce_value(consolidation, bool, "consolidation")
+    value = None if time is None else coerce_value(time, float, "time")
+
+    def change(m):
+        sid = _stage_id(m, stage)
+        if value is not None:
+            m = stages.set_stage_time(m, sid, value)
+        return stages.set_stage_consolidation(m, sid, flag)
+    handle, m = edit(ws, project_id, say("fem.step.stage_consolidation"), change)
+    k = m.stage_index(_stage_id(m, stage))
+    return {"project_id": handle.id, "stage": stage, "consolidation": flag,
+            "time": m.stages[k].time}
+
+
 # ----------------------------------------------------------------- field
 @OPERATIONS.operation("field_set", toolset="model", mutates=True)
 def field_set(ws, kind: str, project_id: Optional[str] = None, sigma_1: float = 0.0,

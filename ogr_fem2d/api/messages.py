@@ -129,6 +129,8 @@ _ENTRIES = [
     _spec("fem.step.stage_delete", "Delete stage"),
     _spec("fem.step.stage_rename", "Rename stage"),
     _spec("fem.step.stage_time", "Time of a stage"),
+    _spec("fem.step.stage_consolidation", "Consolidation of a stage"),
+    _spec("fem.step.drainage_set", "Drainage of a material"),
     _spec("fem.step.field_set", "Field stress"),
     _spec("fem.step.condition_set", "Condition"),
     _spec("fem.step.condition_delete", "Delete condition"),

@@ -384,6 +384,10 @@ ES = {
     "Hydraulic Properties.":
         "La propiedad hidráulica de un material no está bien dada: Agua > Propiedades "
         "hidráulicas.",
+    "The coupling to the pore water is not well given: Groundwater > Drainage and Pore Water, "
+    "Stage Times, or Analysis > Settings.":
+        "El acoplamiento con el agua de los poros no está bien dado: Agua > Drenaje y agua de los "
+        "poros, Tiempos de las fases, o Análisis > Ajustes.",
     "A flow condition is not well given: Groundwater > Flow Conditions.":
         "Una condición del flujo no está bien dada: Agua > Condiciones del flujo.",
     "The settings of the flow are not well given: Groundwater > Flow Settings.":
@@ -761,6 +765,7 @@ ES = {
     "Effective sigma 3": "Sigma 3 efectiva",
     "Effective mean stress": "Tensión media efectiva",
     "Pore pressure": "Presión intersticial",
+    "Excess pore pressure": "Exceso de presión intersticial",
     "Strength factor": "Factor de resistencia",
     "Strength": "Resistencia",
     "Material type": "Tipo de material",
@@ -1545,4 +1550,32 @@ ES = {
     'Settings).':
         'El flujo es estacionario: los tiempos no hacen nada hasta que sea transitorio (Agua > '
         'Ajustes del flujo).',
+    'Consolidation':
+        'Consolidación',
+    'Theta of the scheme in time (1/2 to 1)':
+        'θ del esquema en el tiempo (de 1/2 a 1)',
+    '1 is backward Euler, the default: it does not oscillate in a short first step. The steps of a consolidation are its steps of time, even when every material is elastic.':
+        '1 es Euler implícito, el valor por defecto: no oscila en un primer paso corto. Los escalones de una consolidación son sus pasos de tiempo, aunque todos los materiales sean elásticos.',
+    'A consolidation couples the pore water and lasts from the time of the stage before (0 for the first) to its own, its loads linear in time along it; any other stage is an instant.':
+        'Una consolidación acopla el agua de los poros y dura desde el tiempo de la fase anterior (0 en la primera) hasta el suyo, con las cargas lineales en el tiempo dentro de ella; cualquier otra fase es un instante.',
+    'The flow is steady and no stage is a consolidation: the times do nothing until one of them (Groundwater > Flow Settings, or the column Consolidation).':
+        'El flujo es estacionario y ninguna fase es una consolidación: los tiempos no hacen nada hasta que haya una de las dos (Agua > Ajustes del flujo, o la columna Consolidación).',
+    'Drainage and Pore Water':
+        'Drenaje y agua de los poros',
+    'The coupling of a material to its pore water: in a stage that is an instant an undrained material builds up an excess with its volumetric strain; in a consolidation every material with a hydraulic property is coupled, with its permeability.':
+        'El acoplamiento de un material con el agua de sus poros: en una fase que es un instante, un material no drenado genera un exceso con su deformación volumétrica; en una consolidación se acopla todo material con propiedad hidráulica, con su permeabilidad.',
+    'Drainage':
+        'Drenaje',
+    'Drained':
+        'Drenado',
+    'Undrained':
+        'No drenado',
+    'Porosity n':
+        'Porosidad n',
+    'Incompressible':
+        'Incompresible',
+    'Bulk modulus of the water Kw':
+        'Módulo volumétrico del agua Kw',
+    '1/M = n/Kw, the grains incompressible. With no Kw the water is incompressible, the default; the results say it. The permeability is that of the hydraulic property; which stages are consolidations, in Groundwater > Stage Times.':
+        '1/M = n/Kw, los granos incompresibles. Sin Kw el agua es incompresible, el valor por defecto; los resultados lo dicen. La permeabilidad es la de la propiedad hidráulica; qué fases son consolidaciones, en Agua > Tiempos de las fases.',
 }

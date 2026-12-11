@@ -56,7 +56,8 @@ def analysis_configure(ws, project_id: Optional[str] = None, tolerance: Optional
                        cpu_percent: Optional[int] = None,
                        regularized: Optional[bool] = None,
                        regularized_kappa: Optional[float] = None,
-                       regularized_relaxations: Optional[int] = None) -> dict:
+                       regularized_relaxations: Optional[int] = None,
+                       theta: Optional[float] = None) -> dict:
     """Change how every stage is solved (the same for all the stages):
     tolerance (the norm of the unbalanced force over that of the stage's
     load), max_iterations (of one increment), max_cuts (how many times an
@@ -73,7 +74,8 @@ def analysis_configure(ws, project_id: Optional[str] = None, tolerance: Optional
     the load held and closed with the laws without it (spec 011);
     regularized_kappa (the term over its threshold of ellipticity, > 0) and
     regularized_relaxations (the increments with the load held allowed, >=
-    1). Without arguments it
+    1). theta (1/2 to 1; 1, backward Euler, by default): the scheme in time
+    of a consolidation (spec 019, D4). Without arguments it
     changes nothing and returns the settings. In a model whose materials
     are all elastic every stage is solved in one step whatever the steps
     say: there they do not move the result. ``deciding`` is what the
@@ -83,7 +85,7 @@ def analysis_configure(ws, project_id: Optional[str] = None, tolerance: Optional
         ("max_cuts", max_cuts, int), ("steps", steps, int), ("factors", factors, list[float]),
         ("line_search", line_search, bool), ("cpu_percent", cpu_percent, int),
         ("regularized", regularized, bool), ("regularized_kappa", regularized_kappa, float),
-        ("regularized_relaxations", regularized_relaxations, int))
+        ("regularized_relaxations", regularized_relaxations, int), ("theta", theta, float))
         if v is not None}
     if automatic is not None:
         if not isinstance(automatic, dict) or set(automatic) != set(ogr_file.AUTOMATIC):

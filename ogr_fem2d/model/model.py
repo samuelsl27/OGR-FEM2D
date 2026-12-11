@@ -198,6 +198,10 @@ CHI_METHODS = ("none", "bishop", "bolzon", "gudehus", "khalili")
 #: the retention of van Genuchten (1980) of a material that is not of the
 #: function k(psi) of van Genuchten (spec 018, D3): its own alpha and n
 RETENTION_OWN = ("wc_alpha", "wc_n")
+#: The drainage of a material in a stage of no time (spec 019, D6): drained
+#: (its excess does not build up) or undrained (coupled to its pore water)
+DRAINED, UNDRAINED = "drained", "undrained"
+DRAINAGES = (DRAINED, UNDRAINED)
 #: The permeability functions k(psi) of the core that the flow offers (spec
 #: 017, D4: constant by default; not the core's Simple, which has no published
 #: source), with the parameters each reads: Brooks and Corey (1964) lambda and
@@ -337,6 +341,14 @@ class Material:
     #: only with the method ``fem``; se (kPa) of Khalili, no default
     chi: str = "none"
     chi_se: float | None = None
+    #: the coupling to its pore water (spec 019, D6, D7): whether it is
+    #: undrained in a stage of no time (DRAINAGES); the porosity n and the
+    #: bulk modulus of the water Kw (kPa), 1/M = n/Kw; no Kw, incompressible
+    #: water (the default, said with the result). The permeability of a
+    #: consolidation is that of its hydraulic property (spec 017)
+    drainage: str = DRAINED
+    porosity: float | None = None
+    fluid_bulk: float | None = None
 
     @property
     def plastic(self) -> bool:
@@ -347,10 +359,14 @@ class Material:
 class Stage:
     """A stage: a stable id and a name (D10); since spec 018 (D2) its time,
     in seconds from the start of a transient flow (the end of the stage;
-    None: none given), which only a transient flow reads."""
+    None: none given), which only a transient flow reads. Since spec 019
+    (D5) whether it is a consolidation: it lasts from the time of the stage
+    before (0 for the first) to its own, its loads linear in time along it;
+    a stage that is not is an instant."""
     id: str
     name: str = ""
     time: float | None = None
+    consolidation: bool = False
 
 
 @dataclass(frozen=True)
@@ -941,6 +957,9 @@ class SolverSettings:
     regularized: bool = _DEFAULT.regularized is not None
     regularized_kappa: float = _DEFAULT.regularized.kappa
     regularized_relaxations: int = _DEFAULT.regularized.max_relaxations
+    #: theta of the scheme in time of a consolidation (spec 019, D4), 1/2 to
+    #: 1: the engine's default (Euler implicit), said with the result
+    theta: float = _DEFAULT.theta
 
     @property
     def mode(self) -> str:
@@ -957,7 +976,8 @@ class SolverSettings:
                     line_search=_solver.LineSearch() if self.line_search else None,
                     regularized=(_solver.Regularized(self.regularized_kappa,
                                                      self.regularized_relaxations)
-                                 if self.regularized else None))
+                                 if self.regularized else None),
+                    theta=self.theta)
 
 
 # ------------------------------------------------- strength reduction
@@ -1113,7 +1133,7 @@ RULES = (
     "ssr", "ssr_area", "water_surface", "water", "grid", "liner_property", "liner",
     "bolt_property", "bolt", "joint_property", "joint", "joint_network",
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
-    "discharge_section",
+    "discharge_section", "consolidation",
 )
 
 
@@ -1569,6 +1589,32 @@ _WATER_DEFAULTS = (("water_surfaces", (), _SURFACE_METHODS), ("hu", None, _SURFA
                    ("constant_u", 0.0, (PORE_CONSTANT,)),
                    # the suction of the flow (spec 018, D8): only the method fem has it
                    ("chi", "none", (PORE_FEM,)), ("chi_se", None, (PORE_FEM,)))
+
+
+def _consolidation_problems(m: Model, add) -> None:
+    """The coupling to the pore water (spec 019): the drainage of every
+    material, its porosity and Kw (Kw needs n; n alone does nothing, rule 7),
+    whether each stage is a consolidation, and theta."""
+    for mat in m.materials:
+        where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+        if mat.drainage not in DRAINAGES:
+            add("consolidation", where, f"drainage {mat.drainage!r} is not one of {DRAINAGES}")
+        if mat.porosity is not None and not (_finite(mat.porosity) and 0.0 < mat.porosity <= 1.0):
+            add("consolidation", where, f"porosity {mat.porosity!r} is not in (0, 1]")
+        if mat.fluid_bulk is not None and not (_finite(mat.fluid_bulk) and mat.fluid_bulk > 0.0):
+            add("consolidation", where, f"Kw = {mat.fluid_bulk!r} is not > 0")
+        if mat.fluid_bulk is not None and mat.porosity is None:
+            add("consolidation", where, "Kw needs the porosity n: 1/M = n/Kw (spec 019, D7)")
+        if mat.porosity is not None and mat.fluid_bulk is None:
+            add("consolidation", where, "the porosity does nothing without Kw (rule 7): the "
+                                        "water is incompressible")
+    for k, s in enumerate(m.stages):
+        if isinstance(s, Stage) and not isinstance(s.consolidation, bool):
+            add("consolidation", f"stage {k} ({s.id!r})", "consolidation is true or false")
+    th = m.solver.theta if isinstance(m.solver, SolverSettings) else None
+    if th is not None and not (_finite(th) and 0.5 <= th <= 1.0):
+        add("consolidation", "solver, theta", f"theta {th!r} is not in [1/2, 1] (Zienkiewicz "
+                                              "and Taylor 2000, Eq. 19.89)")
 
 
 def _monotonic(xs) -> bool:
@@ -2232,6 +2278,7 @@ def problems(m: Model) -> list[Problem]:
     _ssr_problems(m, add)
     _water_problems(m, add)
     _flow_problems(m, add)
+    _consolidation_problems(m, add)
     _liner_problems(m, add)
     _bolt_problems(m, add)
     _joint_problems(m, add)

@@ -515,6 +515,56 @@ ES = {
     "a pressure head of {head} m in the whole flow":
         "una altura de presión de {head} m en todo el flujo",
     "the core's by default (spec 018, D5)": "el del núcleo por defecto (spec 018, D5)",
+    'Consolidation':
+        'Consolidación',
+    '{stage}: consolidation and time (s)':
+        '{stage}: consolidación y tiempo (s)',
+    '{consolidation}; time {time}':
+        '{consolidation}; tiempo {time}',
+    '{stage}: the coupling':
+        '{stage}: el acoplamiento',
+    'lasted {duration} s, theta {theta}, {coupled} elements coupled, largest excess {excess}':
+        'duró {duration} s, θ {theta}, {coupled} elementos acoplados, mayor exceso {excess}',
+    'consolidation: theta of the scheme in time':
+        'consolidación: θ del esquema en el tiempo',
+    '1, backward Euler, by default; 1/2 to 1 is stable (Zienkiewicz and Taylor 2000, Eq. 19.89; spec 019, D4)':
+        '1, Euler implícito, por defecto; de 1/2 a 1 es estable (Zienkiewicz y Taylor 2000, ec. 19.89; spec 019, D4)',
+    'consolidation: how long each stage lasts (s)':
+        'consolidación: cuánto dura cada fase (s)',
+    'a consolidation from the time of the stage before to its own; any other stage, an instant; the loads linear in time along a stage (spec 019, D5)':
+        'una consolidación desde el tiempo de la fase anterior hasta el suyo; cualquier otra fase, un instante; las cargas lineales en el tiempo dentro de la fase (spec 019, D5)',
+    'consolidation: steps of time of a stage':
+        'consolidación: pasos de tiempo de una fase',
+    'the steps of the solver settings, even with every material elastic (spec 019, D4)':
+        'los escalones de los ajustes del cálculo, aunque todos los materiales sean elásticos (spec 019, D4)',
+    'consolidation: where the excess drains':
+        'consolidación: dónde drena el exceso',
+    'the conditions of the flow of a head or of a seepage face; the rest of the boundary, impermeable':
+        'las condiciones del flujo de altura o de cara de rezume; el resto del contorno, impermeable',
+    'spec 019, D8: a node that starts draining loses its excess in the first step':
+        'spec 019, D8: un nudo que empieza a drenar pierde su exceso en el primer paso',
+    'consolidation: the solution of a coupled stage':
+        'consolidación: la solución de una fase acoplada',
+    'no line search and no regularized path':
+        'sin búsqueda lineal ni camino regularizado',
+    'the rows of the water are linear and the whole correction meets them (spec 019, D12)':
+        'las filas del agua son lineales y la corrección entera las cumple (spec 019, D12)',
+    'material {material}: drainage in an instant':
+        'material {material}: drenaje en un instante',
+    'drained by default; undrained, its excess builds up with no time (spec 019, D6)':
+        'drenado por defecto; no drenado, su exceso crece sin tiempo (spec 019, D6)',
+    'material {material}: the water of the coupling, n and Kw (kPa)':
+        'material {material}: el agua del acoplamiento, n y Kw (kPa)',
+    'incompressible water (the default)':
+        'agua incompresible (el valor por defecto)',
+    '1/M = n/Kw, the grains incompressible (alpha = 1; spec 019, D7)':
+        '1/M = n/Kw, los granos incompresibles (α = 1; spec 019, D7)',
+    'material {material}: permeability of the consolidation, Ks (m/s), K2/K1, angle':
+        'material {material}: permeabilidad de la consolidación, Ks (m/s), K2/K1, ángulo',
+    'none: not porous, not coupled in a consolidation':
+        'ninguna: no es poroso, no se acopla en una consolidación',
+    'that of its hydraulic property, saturated (spec 019, D10)':
+        'la de su propiedad hidráulica, saturada (spec 019, D10)',
     "flow: time steps of a stage": "flujo: pasos de tiempo de una fase",
     "the core's automatic number (4 to 200)": "el número automático del núcleo (de 4 a 200)",
     "flow: Picard passes of a time step": "flujo: pasadas de Picard de un paso de tiempo",

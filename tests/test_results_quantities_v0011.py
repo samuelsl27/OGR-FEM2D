@@ -153,8 +153,9 @@ class TestTheCatalogue:
         assert len(ids) == len(set(ids)) and len({q.key for q in qt.CATALOGUE}) == len(ids)
         for q in qt.CATALOGUE:
             # the effective stress and the pore pressure since spec 010 (D12)
+            # and the excess since spec 019 (D11)
             assert q.kind in (qt.STRESS, qt.STRAIN, qt.DISPLACEMENT, qt.EFFECTIVE,
-                              qt.PORE), q.id
+                              qt.PORE, qt.EXCESS), q.id
             assert q.unit in (qt.PRESSURE, qt.LENGTH, qt.DIMENSIONLESS, qt.ANGLE), q.id
             assert q.definition and q.source and q.convention and q.label and q.label_axi, q.id
 
@@ -168,7 +169,7 @@ class TestTheCatalogue:
         from ogr_fem2d.engine.reference.elastic import Elastic
         for q in qt.CATALOGUE:
             tensor = {qt.STRESS: s, qt.STRAIN: e, qt.DISPLACEMENT: u, qt.EFFECTIVE: s,
-                      qt.PORE: s}[q.kind]
+                      qt.PORE: s, qt.EXCESS: s}[q.kind]
             # the strength factor needs the law of each point (spec 008, D10)
             laws = [(Elastic(1.0, 0.2), ())] * 3 if q.id in qt.NEEDS_LAW else None
             assert qt.of(q.id, tensor, laws).shape == (3,), q.id

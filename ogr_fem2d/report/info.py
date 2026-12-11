@@ -480,6 +480,9 @@ def report(m: md.Model, opened=None) -> tuple[Section, ...]:
     flowed = _flow(m, u, opened)
     if flowed is not None:
         out = out + (flowed,)
+    consolidated = _consolidation(m, u, opened)
+    if consolidated is not None:
+        out = out + (consolidated,)
     ssr = _ssr(m, u, opened)
     return out if ssr is None else out + (ssr,)
 
@@ -724,6 +727,42 @@ def _flow(m: md.Model, u, opened) -> Section | None:
                     rows.append((say("fem.report.flow_section", stage=label,
                                      section=s.name or "-"), _n(fv.section(s.vertices))))
     return Section("flow", say("fem.report.title.flow"), tuple(rows))
+
+
+def _consolidation(m: md.Model, u, opened) -> Section | None:
+    """The coupling to the pore water (spec 019; rule 12): per stage whether
+    it is a consolidation and its time, and, with results, how long it lasted,
+    theta, how many elements were coupled and the largest excess at its end.
+    None for a model without it: its report does not change."""
+    from ..model import translate
+    if not translate.consolidates(m):
+        return None
+    rows = []
+    for s in m.stages:
+        rows.append((say("fem.report.consolidation_stage", stage=s.id),
+                     say("fem.report.consolidation_stage.value",
+                         consolidation=word("yes" if s.consolidation else "no"),
+                         time="-" if s.time is None else _n(s.time))))
+    if opened is not None:
+        try:
+            r = opened.read_anyway()
+        except Exception:                                          # missing, damaged
+            r = None
+        if r is not None:
+            for k in range(r.n_stages):
+                c = r.consolidation(k)
+                if c is None:
+                    continue
+                info = r.stage_info(k)
+                label = (part("fem.report.stage_named", stage=info["id"], name=info["name"])
+                         if info["name"] else part("fem.report.stage", stage=info["id"]))
+                nodes, _points = r.excess(k)
+                top = float(np.nanmax(np.abs(nodes))) if len(nodes) else 0.0
+                rows.append((say("fem.report.consolidation_result", stage=label),
+                             say("fem.report.consolidation_result.value",
+                                 duration=_n(c["duration"]), theta=_n(c["theta"]),
+                                 coupled=c["coupled"], excess=u(top, Q.PRESSURE))))
+    return Section("consolidation", say("fem.report.title.consolidation"), tuple(rows))
 
 
 def _ssr(m: md.Model, u, opened) -> Section | None:

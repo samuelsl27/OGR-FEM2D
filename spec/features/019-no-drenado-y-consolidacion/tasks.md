@@ -52,22 +52,28 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.75: el modelo, el archivo, la traducción, los resultados, las operaciones y el informe
 
-- [ ] T5. **El modelo** (D5–D7, D15): `Material.drainage`, `porosity`, `fluid_bulk`;
+- [x] T5. **El modelo** (D5–D7, D15): `Material.drainage`, `porosity`, `fluid_bulk`;
   `Stage.consolidation`; `SolverSettings.theta`; sus reglas. El archivo 14 (lee el 13), la huella,
   las ediciones, `docs/modelo/formato.md`. Empieza `CHANGELOG_v0.0.75.md`.
-- [ ] T6. **La traducción** (D4–D8, D14): los tiempos (al calcular), la permeabilidad y 1/M, los
+- [x] T6. **La traducción** (D4–D8, D14): los tiempos (al calcular), la permeabilidad y 1/M, los
   contornos drenantes, los escalones de una fase de consolidación, lo que se niega (T3, transitorio,
   SSR acoplado, sin permeabilidad); `consolidation_values` (regla 12).
-- [ ] T7. **Los resultados** (D11): el exceso por nudo y por punto y la presión total en el `.h5`;
+- [x] T7. **Los resultados** (D11): el exceso por nudo y por punto y la presión total en el `.h5`;
   la magnitud del exceso; `docs/resultados/formato.md`.
-- [ ] T8. **Las operaciones y el informe** (D15): los argumentos nuevos; la consolidación en el
+- [x] T8. **Las operaciones y el informe** (D15): los argumentos nuevos; la consolidación en el
   informe. Cierre de la parte B: el changelog, la versión 0.0.75, la suite entera.
+
+  *Hecho el 2026-12-11* (CHANGELOG_v0.0.75), en un mismo commit con la parte C. Lo encontrado: un
+  instante no drena nada (con el contorno drenante en la fase no drenada la presión oscilaba junto a
+  él, hasta 1.5 q; D8 al día). Mutaciones, anotadas en T10.
 
 ## Parte C — v0.0.76: la ventana
 
-- [ ] T9. **Los diálogos**: drenaje, n y Kw; la consolidación de la fase; θ.
-- [ ] T10. **La interpretación**: el exceso de presión. Cierre de la parte C: censos, la lista por
+- [x] T9. **Los diálogos**: drenaje, n y Kw; la consolidación de la fase; θ.
+- [x] T10. **La interpretación**: el exceso de presión. Cierre de la parte C: censos, la lista por
   componente, el changelog, la versión 0.0.76, la suite entera.
+
+  *Hecho el 2026-12-11* (CHANGELOG_v0.0.76).
 
 ## Parte D — v0.0.77: los casos y el cierre
 

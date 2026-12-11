@@ -39,6 +39,10 @@ default, with its kappa and the relaxations allowed, the defaults of the
 study of spec 011 (G3). It moves the number of such a stage, and the
 results say it.
 
+**Consolidation** (spec 019, D4): theta of the scheme in time of a
+consolidation, 1/2 to 1, 1 (backward Euler) by default. It moves the number
+of a consolidation only, and the results say it.
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
@@ -171,6 +175,19 @@ class SolverSettingsDialog(QDialog):
         self.regularized.toggled.connect(self._show_path)
         lay.addWidget(box)
 
+        # ---- the consolidation (spec 019, D4)
+        box = QGroupBox(tr("Consolidation"))
+        cf = QFormLayout(box)
+        self.theta = DecimalBox()
+        self.theta.setDecimals(3)
+        self.theta.setRange(0.5, 1.0)
+        self.theta.setSingleStep(0.05)
+        cf.addRow(tr("Theta of the scheme in time (1/2 to 1)"), self.theta)
+        cf.addRow("", _note(tr("1 is backward Euler, the default: it does not oscillate in a "
+                               "short first step. The steps of a consolidation are its steps "
+                               "of time, even when every material is elastic.")))
+        lay.addWidget(box)
+
         self.elastic_note = _note(tr("In a model whose materials are all elastic, every stage is "
                                      "solved in one step and none of these settings changes the "
                                      "result."))
@@ -231,6 +248,7 @@ class SolverSettingsDialog(QDialog):
         self.regularized.setChecked(s.regularized)
         self.regularized_kappa.setValue(s.regularized_kappa)
         self.regularized_relaxations.setValue(s.regularized_relaxations)
+        self.theta.setValue(s.theta)
         self._show_path()
         {"equal": self.by_steps, "factors": self.by_factors,
          "automatic": self.by_automatic}[s.mode].setChecked(True)
@@ -302,14 +320,17 @@ class SolverSettingsDialog(QDialog):
                                  (was.regularized_kappa
                                   if self.regularized_kappa.value() == round(was.regularized_kappa, 3)
                                   else self.regularized_kappa.value()),
-                                 self.regularized_relaxations.value())
+                                 self.regularized_relaxations.value(),
+                                 was.theta if self.theta.value() == round(was.theta, 3)
+                                 else self.theta.value())
 
     def changes(self) -> dict:
         """The arguments of ``analysis_configure`` that the user changed."""
         was, now = self.model.solver, self.settings()
         out = {k: getattr(now, k) for k in ("tolerance", "max_iterations", "max_cuts",
                                             "line_search", "cpu_percent", "regularized",
-                                            "regularized_kappa", "regularized_relaxations")
+                                            "regularized_kappa", "regularized_relaxations",
+                                            "theta")
                if getattr(now, k) != getattr(was, k)}
         if (now.mode, now.steps, now.factors, now.automatic) != (was.mode, was.steps, was.factors,
                                                                 was.automatic):

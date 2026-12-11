@@ -41,7 +41,11 @@ writes them (the shortest text that reads back to the same number).
   change none. Of spec 018 (D15): the times of the stages and the settings
   of the transient are in with a transient flow, mv with it, the retention
   with it or with a chi, and chi and se when given; out otherwise (a model
-  without them keeps its fingerprint). The results of spec 005 will carry it (ADR-0003).
+  without them keeps its fingerprint). Of spec 019 (D15): the consolidation of
+  the stages, theta, the drainage, n and Kw of the materials are in when the
+  model couples its pore water (a consolidation or an undrained material),
+  with the times of the stages, the conditions of the flow (they drain) and
+  the hydraulic properties (their permeability); out otherwise. The results of spec 005 will carry it (ADR-0003).
 * ``document_fingerprint``: everything in the file but ``written_by``, which
   is who wrote it, not what it holds.
 * ``digest``: the fingerprint of any value made of dataclasses, tuples,
@@ -269,9 +273,26 @@ def model_fingerprint(m) -> str:
             for key in ("liner", "side"):
                 if not j.get(key):
                     j.pop(key, None)
+    # spec 019 (D15): the coupling to the pore water, in only when the model
+    # has it, so a model without it keeps its fingerprint
+    coupling = (any(s.get("consolidation") for s in d["stages"])
+                or any(x["water"].get("drainage") == "undrained" for x in d["materials"]))
+    consolidation = [s.pop("consolidation", False) for s in d["stages"]]
+    theta = d["solver"].pop("theta", None)
+    for x in d["materials"]:
+        water = x["water"]
+        kept = {key: water.pop(key, None) for key in ogr_file.UNDRAINED_KEYS}
+        if coupling:
+            water.update({k: v for k, v in kept.items() if v is not None})
+    if coupling:
+        d["stage_consolidation"] = consolidation
+        d["solver"]["theta"] = theta
+        d["stage_times"] = [s.get("time") for s in d["stages"]]
     # spec 017: the flow, in only when a material takes its pressure from it
+    # (or, spec 019, when the model couples its pore water: its conditions
+    # drain and its hydraulic properties give the permeability)
     d.pop("discharge_sections", None)
-    if not any(x["water"]["pore_pressure"] == "fem" for x in d["materials"]):
+    if not coupling and not any(x["water"]["pore_pressure"] == "fem" for x in d["materials"]):
         for key in ("flow_conditions", "flow"):
             d.pop(key, None)
         for x in d["materials"]:

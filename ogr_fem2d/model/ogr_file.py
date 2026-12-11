@@ -83,6 +83,11 @@ water of every material its ``chi`` and ``chi_se``, and to ``flow``
 ``transient``, ``initial``, ``initial_pressure_head``, ``time_steps`` and
 ``step_iterations``; a file of an earlier version is read with none of them
 (steady, no times, no retention, no chi), and is written back as version 13.
+14 (spec 019, D15) adds the coupling to the pore water: to the water of
+every material its ``drainage``, ``porosity`` and ``fluid_bulk``, to every
+stage ``consolidation``, and to ``solver`` ``theta``; a file of an earlier
+version is read with none of them (drained, no consolidation, theta 1), and
+is written back as version 14.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -107,7 +112,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 13
+FORMAT_VERSION = 14
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -172,7 +177,8 @@ def to_dict(m: md.Model) -> dict:
                        "water": material_water_dict(m, x),
                        "hydraulic": hydraulic_dict(x.hydraulic)}
                       for x in m.materials],
-        "stages": [{"id": s.id, "name": s.name, "time": s.time} for s in m.stages],
+        "stages": [{"id": s.id, "name": s.name, "time": s.time,
+                    "consolidation": s.consolidation} for s in m.stages],
         "assignments": [{"point": _pt(a.point), "material": a.material,
                          "excavated": _stage_map(m, a.excavated),
                          "materials": _stage_map(m, a.materials) if a.materials else None,
@@ -305,7 +311,7 @@ def solver_dict(s: md.SolverSettings) -> dict:
             "automatic": None if s.automatic is None else dict(zip(AUTOMATIC, s.automatic)),
             "line_search": s.line_search, "regularized": s.regularized,
             "regularized_kappa": s.regularized_kappa,
-            "regularized_relaxations": s.regularized_relaxations}
+            "regularized_relaxations": s.regularized_relaxations, "theta": s.theta}
 
 
 #: the settings of the strength reduction, as the file names them
@@ -323,12 +329,14 @@ MATERIAL_WATER_KEYS = ("pore_pressure", "water_surfaces", "hu", "auto_hu", "ru",
                        "use_grid", "sat_unit_weight", "use_sat_unit_weight", "k", "kz")
 #: the chi of the water of a material (file version 13; spec 018, D8, D9)
 CHI_KEYS = ("chi", "chi_se")
+#: the coupling of the water of a material (file version 14; spec 019, D6, D7)
+UNDRAINED_KEYS = ("drainage", "porosity", "fluid_bulk")
 
 
 def material_water_dict(m: md.Model, x: md.Material) -> dict:
     """The water of a material as the file writes it: its surfaces keyed by
     the stage ids (null for a method without a surface)."""
-    out = {k: getattr(x, k) for k in MATERIAL_WATER_KEYS + CHI_KEYS}
+    out = {k: getattr(x, k) for k in MATERIAL_WATER_KEYS + CHI_KEYS + UNDRAINED_KEYS}
     out["water_surfaces"] = _stage_map(m, x.water_surfaces) if x.water_surfaces else None
     return out
 
@@ -560,12 +568,17 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
     r.typed(d["analysis"], "analysis", str)
     stages = []
     timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
+    coupled = getattr(r, "version", FORMAT_VERSION) >= 14        # spec 019
     for k, st in enumerate(r.lst(d["stages"], "stages")):
-        o = r.obj(st, f"stages, {k}", ("id", "name") + (("time",) if timed else ()))
+        o = r.obj(st, f"stages, {k}", ("id", "name") + (("time",) if timed else ())
+                  + (("consolidation",) if coupled else ()))
         if o is not None and r.typed(o["id"], f"stages, {k}, id", str) \
                 and r.typed(o["name"], f"stages, {k}, name", str) \
-                and (not timed or r.typed(o["time"], f"stages, {k}, time", _NUM, nullable=True)):
-            stages.append(md.Stage(o["id"], o["name"], o.get("time")))
+                and (not timed or r.typed(o["time"], f"stages, {k}, time", _NUM, nullable=True)) \
+                and (not coupled or r.typed(o["consolidation"], f"stages, {k}, consolidation",
+                                            bool)):
+            stages.append(md.Stage(o["id"], o["name"], o.get("time"),
+                                   o.get("consolidation", False)))
     ids = [s.id for s in stages]
     return md.Model(
         analysis=d["analysis"], units=d["units"], summary=summary,
@@ -967,11 +980,13 @@ def _ssr_areas(r, value):
 def _solver(r, value):
     with_cpu = getattr(r, "version", FORMAT_VERSION) >= 4
     with_path = getattr(r, "version", FORMAT_VERSION) >= 6
+    with_theta = getattr(r, "version", FORMAT_VERSION) >= 14     # spec 019
     o = r.obj(value, "solver", (("cpu_percent",) if with_cpu else ())
               + ("tolerance", "max_iterations", "max_cuts", "steps", "factors",
                  "automatic", "line_search")
               + (("regularized", "regularized_kappa", "regularized_relaxations")
-                 if with_path else ()))
+                 if with_path else ())
+              + (("theta",) if with_theta else ()))
     if o is None:
         return md.SolverSettings()
     cpu = 50
@@ -1003,6 +1018,9 @@ def _solver(r, value):
                & r.typed(o["regularized_relaxations"], "solver, regularized_relaxations", int))
         path = dict(regularized=o["regularized"], regularized_kappa=o["regularized_kappa"],
                     regularized_relaxations=o["regularized_relaxations"])
+    if with_theta:
+        ok &= r.typed(o["theta"], "solver, theta", _NUM)
+        path["theta"] = o["theta"]
     if not ok:
         return md.SolverSettings()
     return md.SolverSettings(o["tolerance"], o["max_iterations"], o["max_cuts"], o["steps"],
@@ -1036,12 +1054,18 @@ def _boundaries(r, value):
 def _material_water(r, value, w, stages) -> dict | None:
     """The water of a material (file version 5), as Material's fields."""
     timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
-    o = r.obj(value, f"{w}, water", MATERIAL_WATER_KEYS + (CHI_KEYS if timed else ()))
+    coupled = getattr(r, "version", FORMAT_VERSION) >= 14        # spec 019
+    o = r.obj(value, f"{w}, water", MATERIAL_WATER_KEYS + (CHI_KEYS if timed else ())
+              + (UNDRAINED_KEYS if coupled else ()))
     if o is None:
         return None
     w = f"{w}, water"
     if timed and not (r.typed(o["chi"], f"{w}, chi", str)
                       & r.typed(o["chi_se"], f"{w}, chi_se", _NUM, nullable=True)):
+        return None
+    if coupled and not (r.typed(o["drainage"], f"{w}, drainage", str)
+                        & r.typed(o["porosity"], f"{w}, porosity", _NUM, nullable=True)
+                        & r.typed(o["fluid_bulk"], f"{w}, fluid_bulk", _NUM, nullable=True)):
         return None
     ok = r.typed(o["pore_pressure"], f"{w}, pore_pressure", str)
     for k in ("auto_hu", "use_grid", "use_sat_unit_weight"):

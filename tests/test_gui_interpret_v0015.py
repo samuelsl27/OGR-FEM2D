@@ -112,8 +112,10 @@ class TestTheSelectorAndTheStages:
             ids = [box.itemData(k) for k in range(box.count()) if box.itemData(k)]
             # without water, the effective stresses and the pore pressure are not offered
             # (spec 010, D12): they would be the total stresses and nought
+            # nor the excess without a coupling to the pore water (spec 019)
             assert ids == [q.id for q in qt.CATALOGUE
-                           if q.kind not in (qt.EFFECTIVE, qt.PORE) or q.id in qt.NEEDS_LAW]
+                           if (q.kind not in (qt.EFFECTIVE, qt.PORE) or q.id in qt.NEEDS_LAW)
+                           and q.kind != qt.EXCESS]
             assert box.itemText(box.findData("sigma_xx")) == "Sigma xx"
             o.win._fill_quantities(replace(o.m, analysis=md.AXISYMMETRIC))
             assert box.itemText(box.findData("sigma_xx")) == "Sigma r (radial)"
