@@ -1,0 +1,294 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+The dialogs of the complements of the slope analysis (spec 020, D17).
+
+* ``SeismicDialog`` (Loading > Seismic Loading...): a table of the stages
+  with kh and kv of each, x to the right and y up, as the program's axes
+  (D5); a row changed calls ``stage_seismic`` for its stage. What it says:
+  the force is gamma (kh, kv - 1) on the weight of the ground, not on the
+  loads, the ponded water or the supports (D6), and the coefficients are
+  totals by stage: a stage left at 0 has none.
+* ``CrackWaterDialog`` (Boundaries > Tension Crack Water...): the tension
+  cracks of the model, each with its water (dry, filled, a percentage,
+  below an elevation, to a depth: the core's modes, D3); a row changed
+  calls ``tension_crack_set``.
+* ``VariationsDialog`` (the button of Define Materials): the variations
+  with depth of a material, one row per parameter (E, c), with its
+  reference (a datum or the top of the layer), the datum, the rate per
+  metre and the cut-off (D13); Apply calls ``material_set`` with the whole
+  list.
+
+Author: Samuel Sáez López (UPCT)
+"""
+from __future__ import annotations
+
+from typing import Callable, Optional
+
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHeaderView, QLabel,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout)
+
+from ogr_ui.dialog_size import open_at_content_size
+from ogr_ui.i18n import tr
+
+from ...model import model as md
+from .. import units
+
+
+def _note(text: str) -> QLabel:
+    label = QLabel(text)
+    label.setWordWrap(True)
+    return label
+
+
+def _text(value) -> str:
+    return "" if value is None else units.number(value, "g")
+
+
+def _read(text: str, allow_empty: bool = True) -> Optional[float]:
+    text = text.strip()
+    if not text:
+        if allow_empty:
+            return None
+        raise ValueError("empty")
+    return float(text)
+
+
+def _buttons(dialog, accept) -> QDialogButtonBox:
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                               | QDialogButtonBox.StandardButton.Cancel)
+    buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Apply"))
+    buttons.accepted.connect(accept)
+    buttons.rejected.connect(dialog.reject)
+    return buttons
+
+
+def _fixed(text: str) -> QTableWidgetItem:
+    item = QTableWidgetItem(text)
+    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+    return item
+
+
+# ------------------------------------------------------------------ the seismic
+class SeismicDialog(QDialog):
+    """kh and kv of every stage (spec 020, D5, D6). ``apply(kwargs)`` does
+    ``stage_seismic`` for one stage; the refusal's text, or None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Seismic Loading"))
+        self.model, self._apply = m, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr(
+            "The pseudo-static coefficients of each stage, in the axes of the model: kh positive "
+            "to the right (+x), kv positive up (+y). The body force of every point of the ground "
+            "is γ (kh, kv − 1), with the unit weight its stage gives it; the loads, the ponded "
+            "water and the supports carry none. They are totals by stage: a stage at 0 has "
+            "none. A slope that fails to the left takes kh < 0.")))
+        self.table = QTableWidget(len(m.stages), 3)
+        self.table.setHorizontalHeaderLabels([tr("Stage"), tr("kh"), tr("kv")])
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        for k, s in enumerate(m.stages):
+            self.table.setItem(k, 0, _fixed(s.name or s.id))
+            self.table.setItem(k, 1, QTableWidgetItem(units.number(s.kh, "g")))
+            self.table.setItem(k, 2, QTableWidgetItem(units.number(s.kv, "g")))
+        lay.addWidget(self.table)
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept))
+        open_at_content_size(self, QSize(420, 300))
+
+    def changes(self) -> list[dict]:
+        """The ``stage_seismic`` calls, one per stage that changed
+        (ValueError when a cell does not hold a number)."""
+        out = []
+        for k, s in enumerate(self.model.stages):
+            kh = _read(self.table.item(k, 1).text(), allow_empty=False)
+            kv = _read(self.table.item(k, 2).text(), allow_empty=False)
+            if (kh, kv) != (s.kh, s.kv):
+                out.append({"stage": s.id, "kh": kh, "kv": kv})
+        return out
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A box does not hold a number."))
+            return
+        for c in changes:
+            refused = self._apply(c)
+            if refused:
+                self.error.setText(refused)
+                return
+        self.accept()
+
+
+# ---------------------------------------------------------------- the cracks
+#: the water of a crack (D3), as shown
+CRACK_WATER_NAMES = ((md.CRACK_DRY, "Dry"), (md.CRACK_FILLED, "Filled"),
+                     (md.CRACK_PERCENT, "Percentage filled"),
+                     (md.CRACK_ELEVATION, "Filled below an elevation"),
+                     (md.CRACK_DEPTH, "Filled to a depth"))
+
+
+class CrackWaterDialog(QDialog):
+    """The water of every tension crack (spec 020, D3). ``apply(kwargs)``
+    does ``tension_crack_set``; the refusal's text, or None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Tension Crack Water"))
+        self.model, self._apply = m, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr(
+            "Above a tension crack the ground has no tensile strength (σt = 0 of Mohr-Coulomb, "
+            "d = 0 of the power curve). The water of the crack is a pore pressure in that zone, "
+            "γw times the depth below its level, the larger with any other; the level lies "
+            "between the bottom of the crack (its line) and the ground.")))
+        self.lines = [b for b in m.boundaries if b.kind == md.TENSION_CRACK]
+        given = {c.boundary: c for c in m.tension_cracks}
+        self.table = QTableWidget(len(self.lines), 5)
+        self.table.setHorizontalHeaderLabels([tr("Crack"), tr("Water"), tr("Percentage"),
+                                              tr("Elevation"), tr("Depth")])
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.modes = []
+        for k, b in enumerate(self.lines):
+            c = given.get(b.id, md.TensionCrack(b.id))
+            self.table.setItem(k, 0, _fixed(b.name or b.id))
+            box = QComboBox()
+            for key, text in CRACK_WATER_NAMES:
+                box.addItem(tr(text), key)
+            box.setCurrentIndex(max(box.findData(c.water), 0))
+            self.table.setCellWidget(k, 1, box)
+            self.modes.append(box)
+            self.table.setItem(k, 2, QTableWidgetItem(units.number(c.percent, "g")))
+            self.table.setItem(k, 3, QTableWidgetItem(_text(c.elevation)))
+            self.table.setItem(k, 4, QTableWidgetItem(_text(c.depth)))
+        lay.addWidget(self.table)
+        if not self.lines:
+            lay.addWidget(_note(tr("There are no tension cracks: Boundaries > Add Tension "
+                                   "Crack.")))
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept))
+        open_at_content_size(self, QSize(560, 280))
+
+    def changes(self) -> list[dict]:
+        """The ``tension_crack_set`` calls, one per crack that changed; only
+        the value its mode reads goes (ValueError when it is not a number)."""
+        given = {c.boundary: c for c in self.model.tension_cracks}
+        out = []
+        for k, b in enumerate(self.lines):
+            mode = self.modes[k].currentData()
+            call = {"boundary": b.id, "water": mode}
+            if mode == md.CRACK_PERCENT:
+                call["percent"] = _read(self.table.item(k, 2).text(), allow_empty=False)
+            elif mode == md.CRACK_ELEVATION:
+                call["elevation"] = _read(self.table.item(k, 3).text(), allow_empty=False)
+            elif mode == md.CRACK_DEPTH:
+                call["depth"] = _read(self.table.item(k, 4).text(), allow_empty=False)
+            now = md.TensionCrack(b.id, mode, call.get("percent", 100.0), call.get("elevation"),
+                                  call.get("depth"))
+            if now != given.get(b.id, md.TensionCrack(b.id)):
+                out.append(call)
+        return out
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A box does not hold a number."))
+            return
+        for c in changes:
+            refused = self._apply(c)
+            if refused:
+                self.error.setText(refused)
+                return
+        self.accept()
+
+
+# ------------------------------------------------------------ the variations
+#: the parameters and the references of a variation (D13), as shown
+VARIATION_NAMES = (("E", "Young's modulus E"), ("cohesion", "Cohesion c"))
+REFERENCE_NAMES = ((md.DATUM, "Below a datum"), (md.LAYER_TOP, "Below the top of the layer"))
+
+
+class VariationsDialog(QDialog):
+    """The variations with depth of one material (spec 020, D13).
+    ``apply(kwargs)`` does ``material_set`` with ``variations``; the
+    refusal's text, or None."""
+
+    def __init__(self, m: md.Model, material: str, apply: Callable[[dict], Optional[str]],
+                 parent=None):
+        super().__init__(parent)
+        mat = m.material(material)
+        self.setWindowTitle(tr("Variation with Depth"))
+        self.material, self._apply = mat, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr(
+            "The value of the material holds at the reference; below it, it grows by the rate "
+            "per metre of depth, up to the cut-off (a minimum if the rate is negative), at every "
+            "integration point. Measured from a datum, the depth is signed: above it the value "
+            "falls. Leave the rate empty for a parameter that does not vary. A value of E <= 0 "
+            "or of c < 0 at a point is refused, not cut.")))
+        self.table = QTableWidget(len(VARIATION_NAMES), 5)
+        self.table.setHorizontalHeaderLabels([tr("Parameter"), tr("Reference"), tr("Datum"),
+                                              tr("Rate per metre"), tr("Cut-off")])
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.references = []
+        for k, (name, text) in enumerate(VARIATION_NAMES):
+            v = mat.variation(name)
+            self.table.setItem(k, 0, _fixed(tr(text)))
+            box = QComboBox()
+            for key, label in REFERENCE_NAMES:
+                box.addItem(tr(label), key)
+            box.setCurrentIndex(max(box.findData(v.reference if v else md.DATUM), 0))
+            self.table.setCellWidget(k, 1, box)
+            self.references.append(box)
+            self.table.setItem(k, 2, QTableWidgetItem(_text(v.datum if v else None)))
+            self.table.setItem(k, 3, QTableWidgetItem(_text(v.rate if v else None)))
+            self.table.setItem(k, 4, QTableWidgetItem(_text(v.cutoff if v else None)))
+            if name == "cohesion" and mat.law not in md.COHESION_LAWS:
+                for col in (2, 3, 4):
+                    item = self.table.item(k, col)
+                    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+                    item.setToolTip(tr("Only the cohesion of Mohr-Coulomb or Drucker-Prager "
+                                       "varies."))
+                box.setEnabled(False)
+        lay.addWidget(self.table)
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept))
+        open_at_content_size(self, QSize(620, 220))
+
+    def variations(self) -> list[dict]:
+        """The rows with a rate, as ``material_set`` takes them (ValueError
+        when a cell does not hold a number)."""
+        out = []
+        for k, (name, _text_) in enumerate(VARIATION_NAMES):
+            rate = _read(self.table.item(k, 3).text())
+            if rate is None:
+                continue
+            reference = self.references[k].currentData()
+            datum = _read(self.table.item(k, 2).text()) if reference == md.DATUM else None
+            out.append({"parameter": name, "reference": reference, "datum": datum,
+                        "rate": rate, "cutoff": _read(self.table.item(k, 4).text())})
+        return out
+
+    def _accept(self) -> None:
+        try:
+            rows = self.variations()
+        except ValueError:
+            self.error.setText(tr("A box does not hold a number."))
+            return
+        now = tuple(md.Variation(**r) for r in rows)
+        if now != self.material.variations:
+            refused = self._apply({"material": self.material.id, "variations": rows})
+            if refused:
+                self.error.setText(refused)
+                return
+        self.accept()

@@ -80,6 +80,8 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         "N (%s)", "N / A (%s)", "Residual",
         # the joints (spec 015, T17): a name and two symbols, and a joint by its name
         "Barton-Bandis", "JRC", "JCS", "{joint}", "{stage}: {joint}",
+        # spec 020 (T9): the symbols of the power curve and of the seismic
+        "b", "d", "kh", "kv",
         # spec 016 (T13, T16): a support, an interface or a pile by its name; a file
         # filter and two symbols with their unit
         "{stage}: {owner}", "{interface}", "{pile}", "CSV (*.csv)", "D (m)", "S (m)",

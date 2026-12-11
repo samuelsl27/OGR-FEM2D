@@ -1588,4 +1588,73 @@ ES = {
         'Módulo volumétrico del agua Kw',
     '1/M = n/Kw, the grains incompressible. With no Kw the water is incompressible, the default; the results say it. The permeability is that of the hydraulic property; which stages are consolidations, in Groundwater > Stage Times.':
         '1/M = n/Kw, los granos incompresibles. Sin Kw el agua es incompresible, el valor por defecto; los resultados lo dicen. La permeabilidad es la de la propiedad hidráulica; qué fases son consolidaciones, en Agua > Tiempos de las fases.',
+    # spec 020 (D17)
+    'Seismic Loading':
+        'Carga sísmica',
+    'The pseudo-static coefficients of each stage, in the axes of the model: kh positive to the right (+x), kv positive up (+y). The body force of every point of the ground is γ (kh, kv − 1), with the unit weight its stage gives it; the loads, the ponded water and the supports carry none. They are totals by stage: a stage at 0 has none. A slope that fails to the left takes kh < 0.':
+        'Los coeficientes pseudoestáticos de cada fase, en los ejes del modelo: kh positivo hacia la derecha (+x), kv positivo hacia arriba (+y). La fuerza de masa de cada punto del terreno es γ (kh, kv − 1), con el peso específico que le da su fase; las cargas, el agua embalsada y los soportes no llevan ninguna. Son totales por fase: una fase a 0 no tiene sismo. Un talud que rompe hacia la izquierda lleva kh < 0.',
+    'Tension Crack Water':
+        'Agua de las grietas de tracción',
+    'Above a tension crack the ground has no tensile strength (σt = 0 of Mohr-Coulomb, d = 0 of the power curve). The water of the crack is a pore pressure in that zone, γw times the depth below its level, the larger with any other; the level lies between the bottom of the crack (its line) and the ground.':
+        'Por encima de una grieta de tracción el terreno no tiene resistencia a tracción (σt = 0 de Mohr-Coulomb, d = 0 de la curva potencial). El agua de la grieta es una presión intersticial en esa zona, γw por la profundidad bajo su nivel, la mayor con cualquier otra; el nivel está entre el fondo de la grieta (su línea) y el terreno.',
+    'Crack':
+        'Grieta',
+    'Water':
+        'Agua',
+    'Percentage':
+        'Porcentaje',
+    'Elevation':
+        'Cota',
+    'Depth':
+        'Profundidad',
+    'Dry':
+        'Seca',
+    'Filled':
+        'Llena',
+    'Percentage filled':
+        'Llena en un porcentaje',
+    'Filled below an elevation':
+        'Llena bajo una cota',
+    'Filled to a depth':
+        'Llena hasta una profundidad',
+    'There are no tension cracks: Boundaries > Add Tension Crack.':
+        'No hay grietas de tracción: Contornos > Añadir grieta de tracción.',
+    'Variation with Depth':
+        'Variación con la profundidad',
+    'Variation with Depth...':
+        'Variación con la profundidad...',
+    'The value of the material holds at the reference; below it, it grows by the rate per metre of depth, up to the cut-off (a minimum if the rate is negative), at every integration point. Measured from a datum, the depth is signed: above it the value falls. Leave the rate empty for a parameter that does not vary. A value of E <= 0 or of c < 0 at a point is refused, not cut.':
+        'El valor del material vale en la referencia; por debajo crece con el gradiente por metro de profundidad, hasta el corte (un mínimo si el gradiente es negativo), en cada punto de integración. Medida desde una cota, la profundidad tiene signo: por encima el valor baja. Deje vacío el gradiente de un parámetro que no varía. Un valor de E <= 0 o de c < 0 en un punto se rechaza, no se recorta.',
+    'Parameter':
+        'Parámetro',
+    'Reference':
+        'Referencia',
+    'Datum':
+        'Cota',
+    'Rate per metre':
+        'Gradiente por metro',
+    'Cut-off':
+        'Corte',
+    'Below a datum':
+        'Bajo una cota',
+    'Below the top of the layer':
+        'Bajo la cima del estrato',
+    'Only the cohesion of Mohr-Coulomb or Drucker-Prager varies.':
+        'Solo varía la cohesión de Mohr-Coulomb o de Drucker-Prager.',
+    'Power curve':
+        'Curva potencial',
+    'a (stress to the power 1 − b)':
+        'a (tensión elevada a 1 − b)',
+    'b':
+        'b',
+    'd':
+        'd',
+    'Dilatancy ratio r = ψ/φ':
+        'Razón de dilatancia r = ψ/φ',
+    "τ = a (σn + d)^b, compression positive, 1/2 < b ≤ 1: Mohr's envelope, with the flow of the Mohr-Coulomb of its tangent (ψ = r φ). It is integrated by the reference in Python, also with the Rust engine: slower.":
+        'τ = a (σn + d)^b, compresión positiva, 1/2 < b ≤ 1: la envolvente de Mohr, con el flujo del Mohr-Coulomb de su tangente (ψ = r φ). La integra la referencia en Python, también con el motor de Rust: más lento.',
+    'kh':
+        'kh',
+    'kv':
+        'kv',
 }

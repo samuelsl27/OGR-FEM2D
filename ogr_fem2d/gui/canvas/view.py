@@ -45,7 +45,10 @@ KIND_PENS = {
     md.EXCAVATION: ("#b03a2e", "#ff7b6e", False),
     md.STAGE: ("#2e6fb0", "#7fb2ea", True),
     md.JOINT: ("#7a3db8", "#c39bea", False),
+    md.TENSION_CRACK: ("#dc143c", "#ff6f8a", True),
 }
+#: the arrow of the seismic coefficients of the stage (spec 020, D17)
+SEISMIC_PEN = ("#6a1b9a", "#ce93d8")
 MESH_PEN = ("#8a9399", "#6b7378")
 #: a mesh of another geometry (spec 004, RF-11): kept, and drawn so that it is not taken
 #: for the model's (P10: the reference program deleted it)
@@ -219,6 +222,7 @@ class ModelView(QGraphicsView):
         self.liner_items = []
         self.bolt_items = []
         self.ssr_area_items = {}
+        self.seismic_item = None
         self.water_items, self.water_labels, self.ponded_items = {}, {}, []
         m = self.model
         if m is None:
@@ -267,6 +271,37 @@ class ModelView(QGraphicsView):
         self._draw_ssr_areas()
         self._draw_water()
         self._draw_flow()
+        self._draw_seismic(box)
+
+    def _draw_seismic(self, box) -> None:
+        """The arrow of kh and kv of the stage shown (spec 020, D17), over
+        the top right corner of the model, along (kh, kv), with its values."""
+        if box is None or not (0 <= self.stage < len(self.model.stages)):
+            return
+        s = self.model.stages[self.stage]
+        if not (s.kh or s.kv):
+            return
+        x0, y0, x1, y1 = box
+        size = max(x1 - x0, y1 - y0, 1e-9)
+        n = (s.kh * s.kh + s.kv * s.kv) ** 0.5
+        ux, uy = s.kh / n, s.kv / n
+        length = 0.08 * size
+        tail = (x1 - 0.06 * size, y1 + 0.08 * size)
+        tip = (tail[0] + length * ux, tail[1] + length * uy)
+        path = QPainterPath()
+        path.moveTo(QPointF(*tail))
+        path.lineTo(QPointF(*tip))
+        h = 0.25 * length
+        for side in (1.0, -1.0):
+            path.moveTo(QPointF(tip[0] - h * ux - side * 0.5 * h * uy,
+                                tip[1] - h * uy + side * 0.5 * h * ux))
+            path.lineTo(QPointF(*tip))
+        item = QGraphicsPathItem(path)
+        item.setPen(self._pen(SEISMIC_PEN))
+        item.setData(0, ("seismic", (s.kh, s.kv)))
+        item.setZValue(6)
+        self.scene().addItem(item)
+        self.seismic_item = item
 
     def _draw_flow(self) -> None:
         """The flow (spec 017): every condition acting in the stage, a thick

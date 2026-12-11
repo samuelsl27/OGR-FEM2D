@@ -60,7 +60,8 @@ WITH_WEIGHT = (md.FIELD_AND_BODY, md.BODY_FORCE)
 
 #: the laws (spec 008, D15) and the matches of Drucker-Prager, as shown
 LAW_NAMES = ((md.ELASTIC_LAW, "Elastic"), (md.MOHR_COULOMB, "Mohr-Coulomb"),
-             (md.DRUCKER_PRAGER, "Drucker-Prager"), (md.HOEK_BROWN, "Generalized Hoek-Brown"))
+             (md.DRUCKER_PRAGER, "Drucker-Prager"), (md.HOEK_BROWN, "Generalized Hoek-Brown"),
+             (md.POWER_CURVE, "Power curve"))
 FIT_NAMES = (("plane_strain", "Plane strain match"), ("outer", "Outer cone (compression)"),
              ("inner", "Inner cone (extension)"))
 
@@ -235,7 +236,26 @@ class MaterialsDialog(QDialog):
             hb[name].box.valueChanged.connect(self._show_gsi)
         self.pages.addWidget(hb_page)
         self.f[md.HOEK_BROWN] = hb
+        # the power curve (spec 020, D8-D11)
+        pc = {"pc_a": p(Q.DIMENSIONLESS, decimals=5, lo=-1.0, none_text=none),
+              "pc_b": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0, hi=1.0, none_text=none),
+              "pc_d": p(Q.PRESSURE, lo=-1.0, none_text=none),
+              "pc_dilation": Number(m, 0.0, Q.DIMENSIONLESS, decimals=3, lo=0.0, hi=1.0)}
+        pc_page = self._page(pc, (("pc_a", "a (stress to the power 1 − b)"), ("pc_b", "b"),
+                                  ("pc_d", "d"), ("pc_dilation", "Dilatancy ratio r = ψ/φ")))
+        pc_note = QLabel(tr("τ = a (σn + d)^b, compression positive, 1/2 < b ≤ 1: Mohr's "
+                            "envelope, with the flow of the Mohr-Coulomb of its tangent "
+                            "(ψ = r φ). It is integrated by the reference in Python, also with "
+                            "the Rust engine: slower."))
+        pc_note.setWordWrap(True)
+        pc_page.layout().addRow(pc_note)
+        self.pages.addWidget(pc_page)
+        self.f[md.POWER_CURVE] = pc
         lay.addWidget(self.pages)
+        # the variations with depth (spec 020, D13)
+        self.variations_button = QPushButton(tr("Variation with Depth..."))
+        self.variations_button.clicked.connect(self._variations)
+        lay.addWidget(self.variations_button)
         self.ssr = QCheckBox(tr("Apply the strength reduction (SSR)"))
         lay.addWidget(self.ssr)
         self.ssr_note = QLabel("")
@@ -244,6 +264,19 @@ class MaterialsDialog(QDialog):
         self.law.currentIndexChanged.connect(self.pages.setCurrentIndex)
         self.law.currentIndexChanged.connect(self._show_ssr)
         return box
+
+    def _variations(self) -> None:
+        """The variations with depth of the material shown, applied by
+        ``material_set`` (what was changed here goes in first)."""
+        if self._shown_id is None or not self.apply_shown():
+            return
+        from .complements import VariationsDialog
+
+        def apply(kwargs):
+            _got, refused = self._do("material_set", **kwargs)
+            return refused
+        VariationsDialog(self._model(), self._shown_id, apply, self).exec()
+        self.fill(self._shown_id)
 
     def _show_ssr(self) -> None:
         """The mark of the SSR: only a plastic law has a strength to reduce
@@ -306,6 +339,7 @@ class MaterialsDialog(QDialog):
         on = mat is not None
         for w in (self.name, self.colour, self.loading, self.E.box, self.nu.box,
                   self.apply_button, self.delete_button, self.law, self.pages,
+                  self.variations_button,
                   self.sat_unit_weight.box, self.use_sat, self.k.box, self.kz.box):
             w.setEnabled(on)
         if mat is None:
@@ -368,7 +402,8 @@ class MaterialsDialog(QDialog):
         clear = []
         for name, box in self.f.get(law, {}).items():
             v = box.value()
-            if v is None and getattr(mat, name) is not None and name not in ("psi", "mg"):
+            if v is None and getattr(mat, name) is not None \
+                    and name not in md.DEFAULTED_PARAMETERS:
                 clear.append(name)
             elif v is not None and v != getattr(mat, name):
                 out[name] = v

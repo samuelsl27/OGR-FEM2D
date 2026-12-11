@@ -85,10 +85,13 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte C — v0.0.80: la ventana
 
-- [ ] T9. **Los diálogos** (D17): kh y kv en las fases; la curva y las variaciones en el material;
+- [x] T9. **Los diálogos** (D17): kh y kv en las fases; la curva y las variaciones en el material;
   el contorno de grieta y su agua; la flecha del sismo; traducción; menús.
-- [ ] T10. **Cierre de la parte C**: la lista por componente de la guía; el changelog, la versión
+- [x] T10. **Cierre de la parte C**: la lista por componente de la guía; el changelog, la versión
   0.0.80, la suite entera.
+
+  *Hecho el 2026-12-11* (CHANGELOG_v0.0.80). Suite: 1999, un fallo, el test de reloj
+  `test_case_005` (ambiental, el mismo de las partes A y B).
 
 ## Parte D — v0.0.81: los casos y el cierre
 

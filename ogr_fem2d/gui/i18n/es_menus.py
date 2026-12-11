@@ -218,4 +218,11 @@ ES = {
         'Flujo',
     'Drainage and Pore Water...':
         'Drenaje y agua de los poros...',
+    # spec 020 (D17)
+    'Seismic Loading...':
+        'Carga sísmica...',
+    'Tension Crack Water...':
+        'Agua de las grietas de tracción...',
+    'Add Tension Crack':
+        'Añadir grieta de tracción',
 }

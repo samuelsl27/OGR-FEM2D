@@ -228,6 +228,9 @@ class MainWindow(QMainWindow):
             {"op": "load_delete"}), "delete_load")
         self._mk("stage_factors", "Factors by Stage...", self.act_stage_factors, None)
         self._mk("relaxation", "Excavation Relaxation...", self.act_relaxation, None)
+        # spec 020 (D17): the seismic, the tension cracks
+        self._mk("seismic", "Seismic Loading...", self.act_seismic, None)
+        self._mk("tension_crack_water", "Tension Crack Water...", self.act_crack_water, None)
         # the liners (spec 013)
         self._mk("liner_properties", "Liner Properties...", self.act_liner_properties, None)
         self._mk("add_liner", "Add Liner", self.act_add_liner, None, "Ctrl+L")
@@ -270,6 +273,8 @@ class MainWindow(QMainWindow):
                  "mat_boundary", "Ctrl+3")
         self._mk("add_stage", "Add Stage Boundary", lambda: t.start(tc.DRAW, md.STAGE),
                  "add_polyline", "Ctrl+4")
+        self._mk("add_tension_crack", "Add Tension Crack",
+                 lambda: t.start(tc.DRAW, md.TENSION_CRACK), None)
         self._mk("add_circle", "Add Circular Excavation",
                  lambda: t.start(tc.CIRCLE, md.EXCAVATION), "add_circle")
         self._mk("draw_arc", "Arc", t.start_arc, None, "A")
@@ -345,7 +350,7 @@ class MainWindow(QMainWindow):
                     "assign", "restrain_x", "restrain_y", "restrain_xy", "release",
                     "impose", "default_restraint", "delete_condition", "add_distributed",
                     "add_point", "delete_load", "stage_factors", "relaxation", "stage_summary",
-                    "segment_divisions"):
+                    "segment_divisions", "seismic", "add_tension_crack"):
             disabled_reasons.gate(self._actions[key], has, tr("There is no model: File > New."))
         areas = () if m is None else m.ssr_areas
         kinds = {a.kind for a in areas}
@@ -361,6 +366,11 @@ class MainWindow(QMainWindow):
                     "hydraulic", "hydraulic_property", "flow_condition", "flow_settings",
                     "stage_times", "drainage", "discharge_add", "discharge_sections"):
             disabled_reasons.gate(self._actions[key], has, no_model)
+        cracked = has and any(b.kind == md.TENSION_CRACK for b in m.boundaries)
+        disabled_reasons.gate(self._actions["tension_crack_water"], cracked,
+                              no_model if not has else
+                              tr("There are no tension cracks: Boundaries > Add Tension "
+                                 "Crack."))
         flows = () if m is None else m.flow_conditions
         for key in ("flow_conditions", "delete_flow_condition"):
             disabled_reasons.gate(self._actions[key], bool(flows),
@@ -764,6 +774,22 @@ class MainWindow(QMainWindow):
         from .dialogs.drainage import DrainageDialog
         return DrainageDialog(self.session.model, self._applying("drainage_set"), self,
                               material)
+
+    def seismic_dialog(self):
+        from .dialogs.complements import SeismicDialog
+        return SeismicDialog(self.session.model, self._applying("stage_seismic"), self)
+
+    def act_seismic(self) -> None:
+        if self.session.model is not None:
+            self.seismic_dialog().exec()
+
+    def crack_water_dialog(self):
+        from .dialogs.complements import CrackWaterDialog
+        return CrackWaterDialog(self.session.model, self._applying("tension_crack_set"), self)
+
+    def act_crack_water(self) -> None:
+        if self.session.model is not None:
+            self.crack_water_dialog().exec()
 
     def act_drainage(self) -> None:
         if self.session.model is not None:
