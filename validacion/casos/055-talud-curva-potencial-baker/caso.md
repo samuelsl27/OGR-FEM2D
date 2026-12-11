@@ -39,3 +39,7 @@ fuente: con la envolvente curva el factor sube en el ej. 3 y baja mucho en el ej
 
 Por su estudio (parte D). La curva se integra con la referencia en Python (D10): la malla, la menor
 que cumpla.
+
+## Resultado
+
+**Medido (2026-12-11, T12)**: H/20 (5675 T6): 1.488, 1.383, 0.967 y 1.541 (+0.6, +2.4, −0.3, +2.7 %); los cocientes 1.076 (−1.8 %) y 0.627 (−3.0 %). En el banco (la curva, una hora por búsqueda).

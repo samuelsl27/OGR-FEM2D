@@ -62,7 +62,10 @@ BY_SSR = ("016-prandtl-presion-tresca-ssr", "017-prandtl-presion-c-phi-ssr",
           "018-talud-arcilla-griffiths-lane-ssr", "019-talud-c-phi-griffiths-lane-ssr",
           "020-acads-1a-ssr", "021-arai-tagyo-ej1-ssr",
           # the slopes with water, since v0.0.34 (spec 010, T14 and T15)
-          "022-talud-sumergido-ssr", "023-arai-tagyo-ej3-ssr")
+          "022-talud-sumergido-ssr", "023-arai-tagyo-ej3-ssr",
+          # the slopes of spec 020, since v0.0.81 (T11 to T13)
+          "053-talud-sismico-loukidis", "054-terraplen-su-variable",
+          "055-talud-curva-potencial-baker", "056-talud-grieta-acads-1b")
 
 
 def _cheap(case):

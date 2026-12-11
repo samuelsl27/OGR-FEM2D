@@ -27,7 +27,15 @@
       "unidad": "kPa"
     },
     "contorno": "x = 0 y x = 7, rodillos (restriccion en x); la base, fija",
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_020.py (gibson_052)",
+      "tipo": "graduada con ventana",
+      "elemento": "T6",
+      "h_carga": 0.1,
+      "h_lejos": 0.5,
+      "ventana": "0 <= x <= 2 m, -1 <= y <= 0",
+      "estudio": "2026-12-11 (spec 020, T11): comprobaciones/estudios_052_056.txt: con 0.1/0.5 (1675 T6) el peor -0.056 %, con 0.05/0.4 (5163 T6) -0.018 %, con 0.025/0.2 (20167 T6) -0.017 %; la del caso, la primera"
+    }
   },
   "comparaciones": [
     {
@@ -56,5 +64,15 @@
     "gibson_semiespacio_mm": 50.0,
     "referencia_ficha_mm": 46.8
   },
-  "notas": "Escrito antes de medir (spec 020, T0b)."
+  "notas": "Escrito antes de medir (spec 020, T0b).",
+  "medido": {
+    "errores": [
+      -0.00016,
+      -0.00038,
+      -0.00056,
+      -0.00056,
+      9e-05
+    ],
+    "con_el_E0_de_la_ficha": "113 a 124 mm en x = 0 con las tres mallas (la serie 54.96): la regla de los puntos en el centro de los lados pone puntos sobre la superficie, donde E = 1e-4, y el resultado no converge (hallazgo)"
+  }
 }

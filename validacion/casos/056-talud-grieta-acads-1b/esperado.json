@@ -87,7 +87,14 @@
       "pruebas_max": 40,
       "por_que": "los defectos de la spec 009 (D1) salvo la tolerancia de la busqueda, 0.002 (D16), como los casos 018 a 023"
     },
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_020.py (crack_056)",
+      "tipo": "uniforme",
+      "elemento": "T6",
+      "h": 0.5,
+      "estudio": "2026-12-11 (spec 020, T13): h = 1.0 (2931 T6) [1.5664, 1.5684]; h = 0.5 (11285 T6) [1.5625, 1.5645]"
+    },
+    "archivo": "modelo.ogrfem2d"
   },
   "comparaciones": [
     {
@@ -105,5 +112,30 @@
       "criterio": "ninguno: se anota"
     }
   ],
-  "notas": "Escrito antes de medir (spec 020, T0b)."
+  "notas": "Escrito antes de medir (spec 020, T0b).",
+  "se_corre_en": "banco",
+  "por_que_en_el_banco": "cada prueba es el cálculo plástico entero del talud; una búsqueda son unas 11 pruebas",
+  "valor_esperado": {
+    "magnitud": "F",
+    "valor": 1.65
+  },
+  "medido": {
+    "intervalo": [
+      1.5625,
+      1.564453125
+    ],
+    "errores": [
+      -0.053,
+      -0.0518
+    ],
+    "seca": [
+      1.64453125,
+      1.646484375
+    ],
+    "sin_franja": [
+      1.673828125,
+      1.67578125
+    ]
+  },
+  "hallazgo": "La franja llena de agua da 1.5625, un 5.3 % por debajo del 1.65 del árbitro: fuera de la tolerancia de la comparación (5 %), escrita antes de medir. Seca, 1.645; sin franja, 1.674: el agua de la grieta baja F un 5 %, la franja seca un 1.7 %. En equilibrio límite el agua empuja solo en la grieta vertical de la superficie de rotura; aquí, como presión intersticial, en toda la franja, y reduce también su tensión efectiva: un modelo más severo. Para la propietaria (regla 6)."
 }

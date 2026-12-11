@@ -63,8 +63,8 @@
       "iteraciones_max": 50,
       "escalones": 20,
       "particiones_max": 4,
-      "busqueda_lineal": true,
-      "por_que": "los defectos del modelo (spec 007, T7), como el caso 020"
+      "busqueda_lineal": false,
+      "por_que": "los defectos del modelo salvo la búsqueda lineal: con ella, pruebas por debajo del colapso fallan por «6 búsquedas agotadas» y la búsqueda del factor lee un colapso que no es (con H/10, c y d se quedan en 1.014; con H/20, 0.19): hallazgo de T12; sin ella las pruebas convergen"
     },
     "ssr": {
       "modo": "busqueda",
@@ -76,32 +76,74 @@
       "pruebas_max": 40,
       "por_que": "los defectos de la spec 009 (D1) salvo la tolerancia de la busqueda, 0.002 (D16), como los casos 018 a 023"
     },
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_020.py (su_054)",
+      "tipo": "uniforme",
+      "elemento": "T6",
+      "h": 0.6096,
+      "estudio": "2026-12-11 (spec 020, T12), sin búsqueda lineal: h = 1.2192 m (H/5, 1365 T6): a 0.7949, d 1.1543; h = 0.6096 (H/10, 5541 T6): a 0.7891, b 0.9336, c 1.0566, d 1.1445; h = 0.3048 (H/20, 22031 T6): d 0.9355, por debajo de H/10 un 18 %: sin resolver (con la búsqueda lineal, 0.1875 en a y d). La del caso, H/10"
+    }
   },
   "variantes": [
     {
       "id": "a",
       "cz": 0.0,
       "F": 0.75,
-      "malla": null
+      "malla": {
+        "h": 0.6096
+      },
+      "archivo": "modelo_a.ogrfem2d",
+      "medido": {
+        "intervalo": [
+          0.7890625,
+          0.791015625
+        ]
+      }
     },
     {
       "id": "b",
       "cz": 5.0,
       "F": 0.9,
-      "malla": null
+      "malla": {
+        "h": 0.6096
+      },
+      "archivo": "modelo_b.ogrfem2d",
+      "medido": {
+        "intervalo": [
+          0.93359375,
+          0.935546875
+        ]
+      }
     },
     {
       "id": "c",
       "cz": 10.0,
       "F": 1.03,
-      "malla": null
+      "malla": {
+        "h": 0.6096
+      },
+      "archivo": "modelo_c.ogrfem2d",
+      "medido": {
+        "intervalo": [
+          1.056640625,
+          1.05859375
+        ]
+      }
     },
     {
       "id": "d",
       "cz": 15.0,
       "F": 1.13,
-      "malla": null
+      "malla": {
+        "h": 0.6096
+      },
+      "archivo": "modelo_d.ogrfem2d",
+      "medido": {
+        "intervalo": [
+          1.14453125,
+          1.146484375
+        ]
+      }
     }
   ],
   "comparaciones": [
@@ -119,5 +161,8 @@
       "criterio": "sin tolerancia"
     }
   ],
-  "notas": "Escrito antes de medir (spec 020, T0b)."
+  "notas": "Escrito antes de medir (spec 020, T0b).",
+  "se_corre_en": "banco",
+  "por_que_en_el_banco": "cada prueba es el cálculo plástico del terraplén; cuatro búsquedas de unas 10 pruebas",
+  "hallazgo": "Con H/10 y sin búsqueda lineal, b, c y d dentro del 5 % y F crece con cz; a (cz = 0) a +5.2 %, fuera por 0.2 puntos. Dos cosas para la propietaria (regla 6): la búsqueda lineal de la spec 007 hace fallar pruebas por debajo del colapso (la búsqueda del factor no es monótona) y, con H/20, d baja a 0.936 sin explicación física: la malla fina tampoco converge limpia. El terraplén de c = 0 sobre la arcilla de phi = 0 es el sospechoso (spec 011)."
 }

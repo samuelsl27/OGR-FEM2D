@@ -52,7 +52,13 @@
       "pruebas_max": 40,
       "por_que": "los defectos de la spec 009 (D1) salvo la tolerancia de la busqueda, 0.002 (D16), como los casos 018 a 023"
     },
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_020.py (power_055)",
+      "tipo": "uniforme",
+      "elemento": "T6",
+      "h": 0.3,
+      "estudio": "2026-12-11 (spec 020, T12): h = 0.6 (H/10, 1410 T6): a 1.5020, b 1.4023, c 0.9785, d 1.5625; h = 0.3 (H/20, 5675 T6): a 1.4883, b 1.3828, c 0.9668, d 1.5410. La del caso, H/20. Con la curva antes de la corrección del Newton (T12, el residuo en su redondeo), a daba 0.713 con H/10: las pruebas fallaban por el retorno, no por colapso"
+    }
   },
   "variantes": [
     {
@@ -64,7 +70,16 @@
       "d": 0.152,
       "r": 1.0,
       "F": 1.48,
-      "malla": null
+      "malla": {
+        "h": 0.3
+      },
+      "archivo": "modelo_a.ogrfem2d",
+      "medido": {
+        "intervalo": [
+          1.48828125,
+          1.490234375
+        ]
+      }
     },
     {
       "id": "b",
@@ -74,7 +89,16 @@
       "phi": 32.0,
       "psi": 32.0,
       "F": 1.35,
-      "malla": null
+      "malla": {
+        "h": 0.3
+      },
+      "archivo": "modelo_b.ogrfem2d",
+      "medido": {
+        "intervalo": [
+          1.3828125,
+          1.384765625
+        ]
+      }
     },
     {
       "id": "c",
@@ -85,7 +109,16 @@
       "d": 0.0,
       "r": 1.0,
       "F": 0.97,
-      "malla": null
+      "malla": {
+        "h": 0.3
+      },
+      "archivo": "modelo_c.ogrfem2d",
+      "medido": {
+        "intervalo": [
+          0.966796875,
+          0.96875
+        ]
+      }
     },
     {
       "id": "d",
@@ -95,7 +128,16 @@
       "phi": 24.7,
       "psi": 24.7,
       "F": 1.5,
-      "malla": null
+      "malla": {
+        "h": 0.3
+      },
+      "archivo": "modelo_d.ogrfem2d",
+      "medido": {
+        "intervalo": [
+          1.541015625,
+          1.54296875
+        ]
+      }
     }
   ],
   "comparaciones": [
@@ -113,5 +155,11 @@
       "tolerancia_relativa": 0.03
     }
   ],
-  "notas": "Escrito antes de medir (spec 020, T0b)."
+  "notas": "Escrito antes de medir (spec 020, T0b).",
+  "se_corre_en": "banco",
+  "por_que_en_el_banco": "la curva potencial se integra con la referencia en Python (D10): una búsqueda de la curva con la malla del caso, una hora",
+  "medido_cocientes": {
+    "ej3": 1.0762944749783048,
+    "ej1": 0.627384815055159
+  }
 }

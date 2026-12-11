@@ -76,13 +76,8 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: in part D (T12 to T14), since v0.0.72. The four of spec 019 (T0b) were
 #: written before measuring: their meshes and steps are fixed in part D (T11
 #: to T13), since v0.0.77. The five of spec 020 (T0b) were written before
-#: measuring: their meshes are fixed in part D (T11 to T13).
+#: measuring: their meshes are fixed in part D (T11 to T13), since v0.0.81.
 PENDING: dict[str, str] = {
-    "052-carga-en-faja-gibson": "spec 020, T0b: the mesh is fixed in part D (T11)",
-    "053-talud-sismico-loukidis": "spec 020, T0b: the mesh is fixed in part D (T11)",
-    "054-terraplen-su-variable": "spec 020, T0b: the mesh is fixed in part D (T12)",
-    "055-talud-curva-potencial-baker": "spec 020, T0b: the mesh is fixed in part D (T12)",
-    "056-talud-grieta-acads-1b": "spec 020, T0b: the mesh is fixed in part D (T13)",
     "037-terraplen-geosintetico-ssr": "spec 016: compared on circles A and B (the owner, 2026-12-08); its strength reduction, a finding, not measured",
 }
 

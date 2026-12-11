@@ -331,7 +331,47 @@ def run_ssr_case(case: dict, models=None, say=print) -> list[Check]:
             say(line)
     checks += identity_checks(case, factors)
     checks += variant_identity_checks(case, intervals)
+    checks += quotient_checks(case, factors)
+    checks += monotony_checks(case, factors)
     return checks
+
+
+def quotient_checks(case: dict, factors: dict) -> list[Check]:
+    """The quotients of case 055 (spec 020, its comparison «cociente»): the
+    factor of the power curve over that of Mohr-Coulomb of each example,
+    against the source's, within its tolerance."""
+    c = _comparison(case, "cociente")
+    if c is None:
+        return []
+    out, tol = [], c["tolerancia_relativa"]
+    by_example: dict = {}
+    for v in case["variantes"]:
+        by_example.setdefault(v["ejemplo"], {})[v["ley"]] = v
+    for example, pair in sorted(by_example.items()):
+        pc, mc = pair["power_curve"], pair["mohr_coulomb"]
+        got_pc, got_mc = factors.get(pc["id"]), factors.get(mc["id"])
+        want = pc["F"] / mc["F"]
+        if got_pc is None or got_mc is None:
+            out.append(Check(f"cociente ej. {example}", math.nan, tol, False, "falta un factor"))
+            continue
+        q = got_pc / got_mc
+        e = q / want - 1.0
+        out.append(Check(f"cociente ej. {example}", e, tol, abs(e) <= tol,
+                         f"{q:.4f} frente a {want:.4f} ({100 * e:+.2f} %, tolerancia "
+                         f"{100 * tol:g} %)"))
+    return out
+
+
+def monotony_checks(case: dict, factors: dict) -> list[Check]:
+    """The identity of case 054 (spec 020, its comparison «monotonia»): the
+    factor grows with the rate of the cohesion with depth."""
+    if _comparison(case, "monotonia") is None:
+        return []
+    ordered = [factors.get(v["id"]) for v in sorted(case["variantes"], key=lambda v: v["cz"])]
+    ok = None not in ordered and all(a < b for a, b in zip(ordered, ordered[1:]))
+    return [Check("monotonia", math.nan, math.nan, ok,
+                  ", ".join("-" if f is None else f"{f:.4g}" for f in ordered)
+                  + (": crece con cz" if ok else ": no crece (regla 6)"))]
 
 
 def variant_identity_checks(case: dict, intervals: dict) -> list[Check]:
@@ -392,6 +432,11 @@ RUNNERS = {
     "021-arai-tagyo-ej1-ssr": run_ssr_case,
     "022-talud-sumergido-ssr": run_ssr_case,
     "023-arai-tagyo-ej3-ssr": run_ssr_case,
+    # spec 020 (T11 to T13)
+    "053-talud-sismico-loukidis": run_ssr_case,
+    "054-terraplen-su-variable": run_ssr_case,
+    "055-talud-curva-potencial-baker": run_ssr_case,
+    "056-talud-grieta-acads-1b": run_ssr_case,
 }
 
 

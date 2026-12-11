@@ -32,3 +32,7 @@ agua de la grieta como presión intersticial hidrostática.
 ## Malla
 
 Por su estudio (parte D).
+
+## Resultado
+
+**Medido (2026-12-11, T13)**: h = 0.5 m (11285 T6): llena 1.5625 (**−5.3 %**, fuera de la comparación); seca 1.645; sin franja 1.674. En el banco; el «hallazgo», para la propietaria.

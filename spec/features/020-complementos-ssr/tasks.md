@@ -95,8 +95,13 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte D — v0.0.81: los casos y el cierre
 
-- [ ] T11. **052 y 053**: las mallas, los modelos, las medidas.
-- [ ] T12. **054 y 055**.
-- [ ] T13. **056** y las fichas con su «Seguimiento».
-- [ ] T14. **Cierre**: «Los RF, uno a uno» en `spec.md`; el plan de desarrollo; el changelog, la
+- [x] T11. **052 y 053**: las mallas, los modelos, las medidas.
+- [x] T12. **054 y 055**.
+- [x] T13. **056** y las fichas con su «Seguimiento».
+- [x] T14. **Cierre**: «Los RF, uno a uno» en `spec.md`; el plan de desarrollo; el changelog, la
   versión 0.0.81, la suite entera.
+
+  *Hechas el 2026-12-11* (CHANGELOG_v0.0.81). 052 a −0.056 % (en la suite); 053 a +0.4 %; 055 dentro
+  (cocientes −1.8 y −3.0 %); **054 (cz = 0 a +5.2 %, y colapsos falsos con la búsqueda lineal y con
+  H/20) y 056 (−5.3 %, comparación) quedan como hallazgos para la propietaria**. Lo encontrado además:
+  el Newton de la curva no aceptaba un residuo en su redondeo (corregido, test nuevo).

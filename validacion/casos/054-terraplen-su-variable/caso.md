@@ -36,3 +36,7 @@ se impone), y en los casos 020, 021 y 023 la diferencia llegó al 5–6.5 %. Ade
 ## Malla
 
 Por su estudio (parte D).
+
+## Resultado
+
+**Medido (2026-12-11, T12)**: H/10 (5541 T6), sin búsqueda lineal: 0.789, 0.934, 1.057 y 1.145 (+5.2, +3.7, +2.6, +1.3 %): **cz = 0 fuera por 0.2 puntos**, y la búsqueda lineal y la malla fina dan colapsos falsos (el «hallazgo» de `esperado.json`). En el banco; para la propietaria.

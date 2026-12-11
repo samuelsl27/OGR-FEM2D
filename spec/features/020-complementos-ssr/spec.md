@@ -1,5 +1,16 @@
 # Spec 020 — Complementos del análisis de taludes por SSR
 
+> **Hecha el 2026-12-11 (v0.0.78 a v0.0.81)**, pendiente de cerrar por la propietaria. Los casos: 052
+> (STR-25, Gibson: el asiento a −0.056 % de la serie de la capa, con E0 = 29.9 kPa), 053 (SLP-101,
+> Loukidis et al. 2003: +0.4 % en seco y con ru), 055 (SLP-34/100 y 31/94, Baker 2003: los cuatro
+> factores dentro del 5 % y los cocientes curva/Mohr-Coulomb a −1.8 y −3.0 %); **dos hallazgos**:
+> 054 (SLP-46, Duncan y Wright 2005: cz = 0 a +5.2 %, y la búsqueda lineal y la malla fina dan
+> colapsos falsos) y 056 (SLP-70, comparación: la franja llena de agua a −5.3 % del árbitro). Lo
+> encontrado (CHANGELOG_v0.0.78 a v0.0.81): con el E0 de la ficha la capa de Gibson asienta 54.96 mm,
+> no 50; el Newton de la curva no aceptaba un residuo en su redondeo (corregido). **Lo que queda
+> para su OK**: D1–D22 (las de fondo, D2–D3, D5–D6, D8–D10 y D12), los dos hallazgos y los «RF,
+> uno a uno».
+>
 > **Revisada el 2026-12-11.** Las dudas del borrador pasan a decisiones (D1–D22) tomadas con el
 > código de la v0.0.77, el núcleo `ogr-core` v0.2.26 y las fuentes de `Referencias/Bibliografia`
 > leídas para ello. La propietaria pidió el 2026-12-11 seguir con la spec hasta completarla; **las
@@ -288,11 +299,24 @@ spec añade unos 28 casos (sin los geosintéticos de la 010).
 
 ## Criterios de finalización
 
-- [ ] La spec añadida al plan de desarrollo con el OK de la propietaria
-- [ ] Todos los RF con su test en verde
-- [ ] Los casos que la cierran dentro de la tolerancia fijada antes de medir, con su malla
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog registrando qué se encontró
+- [x] La spec añadida al plan de desarrollo (ya estaba en su tabla; la sección, el 2026-12-11)
+- [x] Todos los RF con su test en verde («Los RF, uno a uno»)
+- [ ] Los casos que la cierran dentro de la tolerancia fijada antes de medir, con su malla: 052, 053 y 055 sí; 054 y 056, hallazgos para la propietaria
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog registrando qué se encontró (v0.0.78 a v0.0.81); fichas con su «Seguimiento»
+
+## Los RF, uno a uno (2026-12-11)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho como D2: el contorno `tension_crack`; la zona por encima, σt = 0 de Mohr-Coulomb (y d = 0 de la curva) por punto; otra ley, negada | `model/cracks.py`; `test_ssr_complements_model_v0079`; caso 056 |
+| RF-2 | Hecho como D3: el agua de la grieta como presión intersticial hidrostática con `water_level_at` del núcleo (seca, llena, porcentaje, bajo una cota, a una profundidad), la mayor con la de un nivel freático | `cracks.stage_pressures` |
+| RF-3 | Hecho como D5: kh y kv por fase, x a la derecha e y arriba, γ (kh, kv − 1); dibujado con su flecha y dicho con el resultado | `engine/analysis.stage_load`; `Stage.kh`, `kv`; caso 053 |
+| RF-4 | Hecho como D6: sobre el peso de los puntos del terreno (el saturado donde se usa), no sobre cargas, agua embalsada ni soportes | `loads.weight_force` |
+| RF-5 | Hecho como D8–D11: una ley de Mohr nueva (no Hoek-Brown, que el SSR no reduce), ψ = r φ, a/F en el SSR; la curva original queda en el material | `engine/reference/power_curve.py`; caso 055 |
+| RF-6 | Hecho como D12, D13: E y c por punto de integración, desde una cota o desde la cima del estrato, con el corte del núcleo; el SSR reduce cada punto | `model/variations.py`, `Material.point_values`; casos 052 y 054 |
+| RF-7 | Hecho: la regla 7 de kh, kv, cada modo del agua, el gradiente, el corte, cada referencia, a, b, d y r; los valores con el resultado; la curva en un punto de Gauss contra el criterio de Mohr | `test_ssr_complements_engine_v0078`, `test_ssr_complements_model_v0079` |
+| RF-8 | Hecho como D1: `water_level_at`, `cohesion_at` y los modelos del núcleo al abrir un `.ogr`; nada pedido a OGR-Core | — |
 
 ## Dudas abiertas
 

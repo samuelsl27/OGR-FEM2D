@@ -38,3 +38,7 @@ caen en uno): el 1 % de los casos elásticos de la carga en faja (004, 006).
 ## Malla
 
 Por su estudio (parte D): T6 graduados, finos cerca de la superficie bajo la carga.
+
+## Resultado
+
+**Medido (2026-12-11, T11)**: T6 de 0.1 m bajo la carga y 0.5 m lejos (1675): el asiento de x = 0 a 0.8 m a −0.056 % como mucho de la serie. En la suite.

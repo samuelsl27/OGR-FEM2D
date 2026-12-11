@@ -36,3 +36,7 @@ SLP-101 da como el kc de F = 1). Las cotas del análisis límite (SLP-68): kc en
 ## Malla
 
 Por su estudio (parte D), las dos familias uniformes del caso 018.
+
+## Resultado
+
+**Medido (2026-12-11, T11)**: H/10 (6503 T6): seco [1.0039, 1.0059], ru [1.0039, 1.0059]; con H/20 (seco) [0.998, 1.000]. En el banco.

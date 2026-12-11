@@ -248,7 +248,8 @@ def _system(m: PowerCurve, kind: str, y, trial):
 def _newton(m: PowerCurve, kind: str, trial, y0):
     """Newton on the system with a backtracking on the norm of the residual
     (the envelope's curvature grows without bound at the apex); the solution
-    y, or None."""
+    y, or None. A residual that no step lowers any more is at its rounding:
+    accepted below 1e-10 of the stresses (as hoek_brown._newton's)."""
     y = list(y0)
     scale = max(1.0, *(abs(t) for t in trial))
     try:
@@ -267,16 +268,18 @@ def _newton(m: PowerCurve, kind: str, trial, y0):
                     break
                 step *= 0.5
             else:
-                return None
+                # no step lowers the residual: it is at its rounding (the stresses
+                # carry lambda E of the elasticity, so the floor is ~1e-16 E lambda)
+                return y if norm <= 1e-10 * scale else None
             y, r, jac, norm = new, r2, jac2, norm2
             if max(abs(v) for v in dy[:-1 if kind == "surface" else 2]) * step <= 1e-14 * scale \
                     and norm <= 1e-10 * scale:
                 return y
-            if norm <= 1e-13 * scale:
+            if norm <= 1e-12 * scale:
                 return y
     except (ZeroDivisionError, ValueError, OverflowError):
         return None
-    return None
+    return y if norm <= 1e-10 * scale else None
 
 
 def _ordered(s, scale) -> bool:

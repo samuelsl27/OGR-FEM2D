@@ -67,7 +67,13 @@
       "pruebas_max": 40,
       "por_que": "los defectos de la spec 009 (D1) salvo la tolerancia de la busqueda, 0.002 (D16), como los casos 018 a 023"
     },
-    "malla": null
+    "malla": {
+      "generador": "tests/_cases_020.py (seismic_053)",
+      "tipo": "uniforme",
+      "elemento": "T6",
+      "h": 2.5,
+      "estudio": "2026-12-11 (spec 020, T11): h = 2.5 (H/10, 6503 T6): a [1.0039, 1.0059], b [1.0039, 1.0059]; h = 1.25 (H/20, 25787 T6): a [0.9980, 1.0000]; b, sin memoria para la LU con los procesos en paralelo. La del caso, H/10: las dos cumplen con margen y la de H/20 cambia F un 0.6 %"
+    }
   },
   "variantes": [
     {
@@ -80,7 +86,16 @@
         0.423,
         0.454
       ],
-      "malla": null
+      "malla": {
+        "h": 2.5
+      },
+      "archivo": "modelo_a.ogrfem2d",
+      "medido": {
+        "intervalo": [
+          1.00390625,
+          1.005859375
+        ]
+      }
     },
     {
       "id": "b",
@@ -92,7 +107,16 @@
         0.126,
         0.145
       ],
-      "malla": null
+      "malla": {
+        "h": 2.5
+      },
+      "archivo": "modelo_b.ogrfem2d",
+      "medido": {
+        "intervalo": [
+          1.00390625,
+          1.005859375
+        ]
+      }
     }
   ],
   "comparaciones": [
@@ -111,5 +135,7 @@
       "criterio": "ninguno: se anota"
     }
   ],
-  "notas": "Escrito antes de medir (spec 020, T0b)."
+  "notas": "Escrito antes de medir (spec 020, T0b).",
+  "se_corre_en": "banco",
+  "por_que_en_el_banco": "cada prueba es el cálculo plástico del talud de 200 m con su peso y su sismo; una búsqueda son unas 10 pruebas, minutos"
 }

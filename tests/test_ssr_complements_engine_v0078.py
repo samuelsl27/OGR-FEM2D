@@ -25,7 +25,8 @@ Invariants protected:
   circle of every plastic point is tangent to the envelope, the distance
   measured apart (comprobaciones/curva_potencial.py); the tangent against
   differences; the apex with r > 0 and its refusal with r = 0; tau / F is
-  a / F; b, d and r out of their range are refused;
+  a / F; b, d and r out of their range are refused; a return whose residual
+  is at its rounding is taken (v0.0.81);
 * **the power curve in a model**: the Rust variant hands it to the
   reference (the same bits); a, b, d and r move the number (rule 7).
 """
@@ -334,6 +335,18 @@ class TestThePowerCurveAtAPoint:
             pass
         else:
             raise AssertionError("r = 0 went to the apex")
+
+    def test_a_return_at_its_rounding_is_taken(self):
+        """v0.0.81 (spec 020, T12): a trial a hair outside the surface near the
+        apex, met at a residual of 1e-12 that no step lowers (the stresses carry
+        lambda E of the elasticity): the return is the surface's, not refused
+        (the trials of case 055 failed with it, and the SSR read a collapse)."""
+        m = pcv.PowerCurve(1e5, 0.3, 3.770488888888889, 0.6, 0.152, 1.0)
+        for trial in ((0.15302241724091037, -0.4282678085581846, -1.5805817791015255),
+                      (0.17391946693291227, -0.480699591009576, -1.7762514369648321)):
+            sig, region, _mult = pcv.return_principal(m, trial)
+            assert region == "surface", region
+            assert abs(pcv.yield_function(m, sig[0], sig[2])) <= 1e-10
 
     def test_the_reduction_is_a_over_f(self):
         pc = pcv.PowerCurve(1e4, NU, 2.0, 0.7, 0.5, 0.5)
