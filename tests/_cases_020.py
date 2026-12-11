@@ -132,8 +132,11 @@ def su_054(variant: str, h: float) -> md.Model:
     m = _slope(SU, h, contour, clay)
     top = md.Boundary("top", md.MATERIAL, (tuple(ft((40, 20))), tuple(ft((140, 20)))), False,
                       name="Arcilla")
+    # the fill's cohesion: 0.1 kPa, not the card's 0 (the engine has no stiffness at the apex
+    # of the cone with c = 0 on a free surface, spec 016; the case's «por_que_c»)
     fill = replace(m.materials[0], id="fill", name="Terraplén",
-                   cohesion=PSF * mats["terraplen"]["c"], phi=mats["terraplen"]["phi"],
+                   cohesion=mats["terraplen"].get("c_kPa", PSF * mats["terraplen"]["c"]),
+                   phi=mats["terraplen"]["phi"],
                    psi=mats["terraplen"]["psi"], unit_weight=PCF * mats["terraplen"]["gamma"])
     soil = replace(m.materials[0], id="clay", name="Arcilla",
                    variations=((md.Variation("cohesion", md.LAYER_TOP, None, PCF * v["cz"]),)

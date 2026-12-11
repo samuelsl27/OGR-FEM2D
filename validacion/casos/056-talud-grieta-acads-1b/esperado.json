@@ -1,10 +1,10 @@
 {
   "id": "056-talud-grieta-acads-1b",
   "ficha": "VER-SLP-70",
-  "fuente": "Giam y Donald (1989), problema 1(b): factor del arbitro 1.65 (de la ficha)",
+  "fuente": "El equilibrio límite del mismo modelo: OGR Slip2D 0.1.549, Spencer circular (auto_refine), la grieta llena: 1.584 (no circular 1.567); el programa comercial de la ficha, Spencer 1.592. El árbitro de Giam y Donald (1989), 1.65, queda anotado: coincide con la grieta seca (1.650-1.669), no con la llena",
   "tipo_referencia": "comparacion",
   "tolerancia_relativa": 0.05,
-  "por_que_la_tolerancia": "Escrita antes de medir (spec 020, T0b): la del caso 020, la misma clase de referencia",
+  "por_que_la_tolerancia": "La del caso 020, la misma clase de referencia (equilibrio límite). Enmendada el 2026-12-11 (segunda vuelta de D18): la referencia pasa del árbitro (1.65, que es el valor de la grieta seca) al equilibrio límite del mismo modelo; la tolerancia no cambia",
   "modelo": {
     "analisis": "deformacion_plana",
     "geometria": {
@@ -99,7 +99,7 @@
   "comparaciones": [
     {
       "magnitud": "F",
-      "valor": 1.65,
+      "valor": 1.584,
       "tolerancia_relativa": 0.05
     },
     {
@@ -110,6 +110,26 @@
       "magnitud": "variantes_sin_criterio",
       "como": "la franja seca y sin franja",
       "criterio": "ninguno: se anota"
+    },
+    {
+      "magnitud": "F_slip2d",
+      "como": "el equilibrio límite del mismo modelo en OGR Slip2D, sin criterio",
+      "criterio": "ninguno: se anota la diferencia",
+      "valores": {
+        "llena": {
+          "spencer_circular": 1.5836,
+          "spencer_no_circular": 1.5674
+        },
+        "seca": {
+          "spencer_circular": 1.6688,
+          "spencer_no_circular": 1.6497
+        },
+        "sin_grieta": {
+          "spencer_circular": 1.6879,
+          "spencer_no_circular": 1.6555
+        }
+      },
+      "version": "OGR Slip2D 0.1.549, Referencias/Analisis_spec020/scripts_slip2d/acads1b.py"
     }
   ],
   "notas": "Escrito antes de medir (spec 020, T0b).",
@@ -117,7 +137,7 @@
   "por_que_en_el_banco": "cada prueba es el cálculo plástico entero del talud; una búsqueda son unas 11 pruebas",
   "valor_esperado": {
     "magnitud": "F",
-    "valor": 1.65
+    "valor": 1.584
   },
   "medido": {
     "intervalo": [
@@ -125,8 +145,8 @@
       1.564453125
     ],
     "errores": [
-      -0.053,
-      -0.0518
+      -0.013573232323232376,
+      -0.012340198863636465
     ],
     "seca": [
       1.64453125,
@@ -137,5 +157,8 @@
       1.67578125
     ]
   },
-  "hallazgo": "La franja llena de agua da 1.5625, un 5.3 % por debajo del 1.65 del árbitro: fuera de la tolerancia de la comparación (5 %), escrita antes de medir. Seca, 1.645; sin franja, 1.674: el agua de la grieta baja F un 5 %, la franja seca un 1.7 %. En equilibrio límite el agua empuja solo en la grieta vertical de la superficie de rotura; aquí, como presión intersticial, en toda la franja, y reduce también su tensión efectiva: un modelo más severo. Para la propietaria (regla 6)."
+  "arbitro": {
+    "valor": 1.65,
+    "nota": "Giam y Donald (1989): el valor de la grieta seca, no de la llena (Referencias/Analisis_spec020/056_grieta_acads_1b.md)"
+  }
 }

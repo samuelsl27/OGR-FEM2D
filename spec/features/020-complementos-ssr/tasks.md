@@ -105,3 +105,16 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   (cocientes −1.8 y −3.0 %); **054 (cz = 0 a +5.2 %, y colapsos falsos con la búsqueda lineal y con
   H/20) y 056 (−5.3 %, comparación) quedan como hallazgos para la propietaria**. Lo encontrado además:
   el Newton de la curva no aceptaba un residuo en su redondeo (corregido, test nuevo).
+
+## Segunda vuelta — v0.0.82: D1–D22 y los casos 054 y 056
+
+- [x] T15. **D1–D22 revisadas** con la documentación, la bibliografía y la red: la tabla de
+  veredictos en `spec.md` («Segunda vuelta de D1–D22»).
+- [x] T16. **056**: el mismo modelo por equilibrio límite en OGR Slip2D (llena, seca, sin grieta);
+  la comparación pasa a 1.584 (D18).
+- [x] T17. **054**: el mismo modelo por equilibrio límite; el terraplén con c = 0.1 kPa y la
+  búsqueda lineal; la malla, H/10 frente a H/20.
+- [x] T18. Las notas de D2 y D12 en la ayuda de los diálogos; el análisis y el prompt de RS2 en
+  `Referencias/Analisis_spec020/`; el changelog, la versión 0.0.82, la suite entera.
+
+  *Hechas el 2026-12-11* (CHANGELOG_v0.0.82). Queda para la propietaria el borde de 054 a.

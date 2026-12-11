@@ -40,3 +40,15 @@ Por su estudio (parte D).
 ## Resultado
 
 **Medido (2026-12-11, T12)**: H/10 (5541 T6), sin búsqueda lineal: 0.789, 0.934, 1.057 y 1.145 (+5.2, +3.7, +2.6, +1.3 %): **cz = 0 fuera por 0.2 puntos**, y la búsqueda lineal y la malla fina dan colapsos falsos (el «hallazgo» de `esperado.json`). En el banco; para la propietaria.
+
+## Segunda vuelta (2026-12-11)
+
+- **Lo numérico**: el terraplén de c = 0 tiene el fallo conocido del motor con c = 0 en una superficie libre (spec 016):
+  sin rigidez en el vértice del cono, pruebas por debajo del colapso fallan (tangente singular, búsqueda lineal
+  agotada) y la búsqueda del factor leía colapsos falsos (1.014 en c y d; 0.19 con H/20). Con **c = 0.1 kPa** (2 psf)
+  ninguna prueba falla, vuelve la búsqueda lineal y la malla converge (H/10 y H/20 a 0.25 %).
+- **El equilibrio límite del mismo modelo** (OGR Slip2D, Spencer) da 0.755, 0.903, 1.033 y 1.134: reproduce a Duncan y
+  Wright. La referencia está bien.
+- **Medido**: 0.789, 0.934, 1.059, 1.152 (+5.2, +3.7, +2.8, +2.0 %); con H/20, a 0.787. El SSR queda un 4–5 % por encima
+  del equilibrio límite con el foso de cu constante (el programa de referencia de la ficha, +4 %): a, en el borde
+  del 5 %. Diferencia de método, no de aplicación. El análisis, en `Referencias/Analisis_spec020/054_terraplen_su_variable.md`.

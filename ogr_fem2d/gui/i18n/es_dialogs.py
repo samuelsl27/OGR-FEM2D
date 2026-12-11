@@ -1595,8 +1595,8 @@ ES = {
         'Los coeficientes pseudoestáticos de cada fase, en los ejes del modelo: kh positivo hacia la derecha (+x), kv positivo hacia arriba (+y). La fuerza de masa de cada punto del terreno es γ (kh, kv − 1), con el peso específico que le da su fase; las cargas, el agua embalsada y los soportes no llevan ninguna. Son totales por fase: una fase a 0 no tiene sismo. Un talud que rompe hacia la izquierda lleva kh < 0.',
     'Tension Crack Water':
         'Agua de las grietas de tracción',
-    'Above a tension crack the ground has no tensile strength (σt = 0 of Mohr-Coulomb, d = 0 of the power curve). The water of the crack is a pore pressure in that zone, γw times the depth below its level, the larger with any other; the level lies between the bottom of the crack (its line) and the ground.':
-        'Por encima de una grieta de tracción el terreno no tiene resistencia a tracción (σt = 0 de Mohr-Coulomb, d = 0 de la curva potencial). El agua de la grieta es una presión intersticial en esa zona, γw por la profundidad bajo su nivel, la mayor con cualquier otra; el nivel está entre el fondo de la grieta (su línea) y el terreno.',
+    'Above a tension crack the ground has no tensile strength (σt = 0 of Mohr-Coulomb, d = 0 of the power curve). The water of the crack is a pore pressure in that zone, γw times the depth below its level, the larger with any other; the level lies between the bottom of the crack (its line) and the ground. The zone acts wherever it is drawn: under the toe it also weakens the passive side, so draw it where cracks are expected, behind the crest.':
+        'Por encima de una grieta de tracción el terreno no tiene resistencia a tracción (σt = 0 de Mohr-Coulomb, d = 0 de la curva potencial). El agua de la grieta es una presión intersticial en esa zona, γw por la profundidad bajo su nivel, la mayor con cualquier otra; el nivel está entre el fondo de la grieta (su línea) y el terreno. La zona actúa allí donde se dibuja: bajo el pie debilita también el lado pasivo, así que dibújela donde se esperan las grietas, detrás de la coronación.',
     'Crack':
         'Grieta',
     'Water':
@@ -1623,8 +1623,8 @@ ES = {
         'Variación con la profundidad',
     'Variation with Depth...':
         'Variación con la profundidad...',
-    'The value of the material holds at the reference; below it, it grows by the rate per metre of depth, up to the cut-off (a minimum if the rate is negative), at every integration point. Measured from a datum, the depth is signed: above it the value falls. Leave the rate empty for a parameter that does not vary. A value of E <= 0 or of c < 0 at a point is refused, not cut.':
-        'El valor del material vale en la referencia; por debajo crece con el gradiente por metro de profundidad, hasta el corte (un mínimo si el gradiente es negativo), en cada punto de integración. Medida desde una cota, la profundidad tiene signo: por encima el valor baja. Deje vacío el gradiente de un parámetro que no varía. Un valor de E <= 0 o de c < 0 en un punto se rechaza, no se recorta.',
+    'The value of the material holds at the reference; below it, it grows by the rate per metre of depth, up to the cut-off (a minimum if the rate is negative), at every integration point. Measured from a datum, the depth is signed: above it the value falls. Leave the rate empty for a parameter that does not vary. A value of E <= 0 or of c < 0 at a point is refused, not cut. With E near 0 at the ground surface the points on it are nearly without stiffness and the mesh does not converge: give E a small value at the surface.':
+        'El valor del material vale en la referencia; por debajo crece con el gradiente por metro de profundidad, hasta el corte (un mínimo si el gradiente es negativo), en cada punto de integración. Medida desde una cota, la profundidad tiene signo: por encima el valor baja. Deje vacío el gradiente de un parámetro que no varía. Un valor de E <= 0 o de c < 0 en un punto se rechaza, no se recorta. Con E cerca de 0 en la superficie del terreno, sus puntos casi no tienen rigidez y la malla no converge: dé a E un valor pequeño en la superficie.',
     'Parameter':
         'Parámetro',
     'Reference':

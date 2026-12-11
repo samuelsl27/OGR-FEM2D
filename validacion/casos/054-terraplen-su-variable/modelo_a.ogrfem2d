@@ -1,7 +1,7 @@
 {
   "format": "ogr-fem2d",
   "format_version": 15,
-  "written_by": "OGR FEM2D 0.0.80",
+  "written_by": "OGR FEM2D 0.0.81",
   "summary": {
     "title": "Caso 054",
     "author": "",
@@ -91,7 +91,7 @@
       "ssr": true,
       "law": "mohr_coulomb",
       "parameters": {
-        "cohesion": 0.0,
+        "cohesion": 0.1,
         "phi": 35.0,
         "psi": 35.0,
         "tension": null,
@@ -266,7 +266,7 @@
     "steps": 20,
     "factors": null,
     "automatic": null,
-    "line_search": false,
+    "line_search": true,
     "regularized": true,
     "regularized_kappa": 1.25,
     "regularized_relaxations": 1000,

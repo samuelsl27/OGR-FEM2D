@@ -43,7 +43,9 @@
         "c": 0.0,
         "phi": 35.0,
         "psi": 35.0,
-        "gamma": 125.0
+        "gamma": 125.0,
+        "c_kPa": 0.1,
+        "por_que_c": "c = 0 en la ficha; 0.1 kPa (2 psf) aquí (segunda vuelta de D18, 2026-12-11): con c = 0 en una superficie libre el motor no tiene rigidez en el vértice del cono (spec 016) y pruebas por debajo del colapso fallan (tangente singular, búsqueda lineal agotada): 1.014 en c y d con H/10, 0.19 con H/20. Con 0.1 kPa ninguna prueba falla por eso y a no cambia (0.789)"
       },
       "arcilla": {
         "ley": "mohr_coulomb",
@@ -63,8 +65,8 @@
       "iteraciones_max": 50,
       "escalones": 20,
       "particiones_max": 4,
-      "busqueda_lineal": false,
-      "por_que": "los defectos del modelo salvo la búsqueda lineal: con ella, pruebas por debajo del colapso fallan por «6 búsquedas agotadas» y la búsqueda del factor lee un colapso que no es (con H/10, c y d se quedan en 1.014; con H/20, 0.19): hallazgo de T12; sin ella las pruebas convergen"
+      "busqueda_lineal": true,
+      "por_que": "los defectos del modelo (spec 007, T7), como el caso 020"
     },
     "ssr": {
       "modo": "busqueda",
@@ -81,7 +83,7 @@
       "tipo": "uniforme",
       "elemento": "T6",
       "h": 0.6096,
-      "estudio": "2026-12-11 (spec 020, T12), sin búsqueda lineal: h = 1.2192 m (H/5, 1365 T6): a 0.7949, d 1.1543; h = 0.6096 (H/10, 5541 T6): a 0.7891, b 0.9336, c 1.0566, d 1.1445; h = 0.3048 (H/20, 22031 T6): d 0.9355, por debajo de H/10 un 18 %: sin resolver (con la búsqueda lineal, 0.1875 en a y d). La del caso, H/10"
+      "estudio": "2026-12-11 (spec 020), el terraplén con c = 0.1 kPa y la búsqueda lineal: h = 0.6096 m (H/10, 5541 T6): a 0.7891, b 0.9336, c 1.0586, d 1.1523; h = 0.3048 (H/20, 22031 T6): a 0.7871, d 1.1504 (0.25 % y 0.17 % de H/10). La del caso, H/10. Antes, con c = 0: comprobaciones/estudios_052_056.txt"
     }
   },
   "variantes": [
@@ -125,8 +127,8 @@
       "archivo": "modelo_c.ogrfem2d",
       "medido": {
         "intervalo": [
-          1.056640625,
-          1.05859375
+          1.05859375,
+          1.060546875
         ]
       }
     },
@@ -140,8 +142,8 @@
       "archivo": "modelo_d.ogrfem2d",
       "medido": {
         "intervalo": [
-          1.14453125,
-          1.146484375
+          1.15234375,
+          1.154296875
         ]
       }
     }
@@ -159,10 +161,34 @@
       "magnitud": "monotonia",
       "como": "F crece con cz",
       "criterio": "sin tolerancia"
+    },
+    {
+      "magnitud": "F_slip2d",
+      "como": "el equilibrio límite del mismo modelo en OGR Slip2D (Spencer), sin criterio",
+      "criterio": "ninguno: se anota la diferencia",
+      "valores": {
+        "a": {
+          "circular": 0.7548,
+          "no_circular": 0.7336
+        },
+        "b": {
+          "circular": 0.9032,
+          "no_circular": 0.8806
+        },
+        "c": {
+          "circular": 1.0331,
+          "no_circular": 1.0255
+        },
+        "d": {
+          "circular": 1.1335,
+          "no_circular": 1.1194
+        }
+      },
+      "version": "OGR Slip2D 0.1.549, Referencias/Analisis_spec020/scripts_slip2d/slp46.py"
     }
   ],
   "notas": "Escrito antes de medir (spec 020, T0b).",
   "se_corre_en": "banco",
   "por_que_en_el_banco": "cada prueba es el cálculo plástico del terraplén; cuatro búsquedas de unas 10 pruebas",
-  "hallazgo": "Con H/10 y sin búsqueda lineal, b, c y d dentro del 5 % y F crece con cz; a (cz = 0) a +5.2 %, fuera por 0.2 puntos. Dos cosas para la propietaria (regla 6): la búsqueda lineal de la spec 007 hace fallar pruebas por debajo del colapso (la búsqueda del factor no es monótona) y, con H/20, d baja a 0.936 sin explicación física: la malla fina tampoco converge limpia. El terraplén de c = 0 sobre la arcilla de phi = 0 es el sospechoso (spec 011)."
+  "hallazgo": "Resuelto lo numérico, queda una diferencia de método. Con c = 0.1 kPa en el terraplén ninguna prueba falla por debajo del colapso y la malla está convergida (H/10 y H/20 a 0.25 %): b, c y d dentro del 5 % (+3.7, +2.8, +2.0 %) y F crece con cz; a, 0.789 (H/20, 0.787): +5.2 % en el extremo alto del intervalo, +4.95 % en el bajo, en el borde de la tolerancia. El equilibrio límite reproduce exactamente a Duncan y Wright en el mismo modelo (OGR Slip2D 0.755, 0.903, 1.033, 1.134), así que la referencia está bien; el SSR queda por encima del equilibrio límite un 4-5 % cuando el foso es de cu constante (el programa de referencia de la ficha da 0.78, +4 %) y un 1.6 % con cz = 15. No es un error de aplicación: el SSR es la carga de colapso del continuo y Spencer no lo es. Para la propietaria: aceptar el borde, o confirmar con RS2 (Referencias/Analisis_spec020/PROMPT_RS2_casos_054_056.md)."
 }

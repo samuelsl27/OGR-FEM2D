@@ -1,5 +1,13 @@
 # Spec 020 — Complementos del análisis de taludes por SSR
 
+> **Segunda vuelta de D1–D22 el 2026-12-11 (v0.0.82)**, a petición de la propietaria (abajo, en la
+> revisión): D3 y D8 confirmadas; D2, D6, D12 y D19 con notas; D18 enmendada. **056** explicado: el
+> 1.65 del árbitro es el de la grieta seca; frente al equilibrio límite del mismo modelo (1.584),
+> −1.4 %. **054** explicado: los colapsos falsos venían de c = 0 en una superficie libre (spec 016);
+> con c = 0.1 kPa en el terraplén, b, c y d dentro y a +5 % (+4.95 a +5.5 %), en el borde, una
+> diferencia de método (el equilibrio límite del mismo modelo reproduce a Duncan y Wright). **Para
+> su OK**: aceptar el borde de 054 a, o confirmarlo con RS2 (`Referencias/Analisis_spec020/`).
+>
 > **Hecha el 2026-12-11 (v0.0.78 a v0.0.81)**, pendiente de cerrar por la propietaria. Los casos: 052
 > (STR-25, Gibson: el asiento a −0.056 % de la serie de la capa, con E0 = 29.9 kPa), 053 (SLP-101,
 > Loukidis et al. 2003: +0.4 % en seco y con ru), 055 (SLP-34/100 y 31/94, Baker 2003: los cuatro
@@ -130,6 +138,38 @@ Soares (1984), Loukidis et al. (2003), Giam y Donald (1989) ni Duncan y Wright (
 | D20 | Apertura de Slip2D (RNF) | **Viene**: el sismo (activado) en la única fase, kh con el signo de `failure_direction` (R2L: −kh; L2R: +kh) y kv con el signo cambiado; los contornos `TENSION_CRACK` como `tension_crack`, con el agua de `tension_crack_properties` en los modos de D3, y las regiones que separan, con el material de donde salen; la curva potencial con c = 0 y W = 0; los no drenados (constante, desde la cima y desde una cota) como Mohr-Coulomb con φ = 0 y su variación de c. **No viene, y se dice**: el sismo que crea exceso, los acelerogramas, el agua de la grieta por nivel freático o piezométrica, la curva con c o W, la distancia al talud y los demás criterios | RNF del borrador |
 | D21 | Fuera de alcance | Lo del borrador y además: la grieta discreta (juntas, 015, ya existe) y la que quita la franja y la sustituye por su peso (SLP-29, 33: otro modelo); el agua de la grieta por superficies del núcleo; el sismo sobre cargas, revestimientos, bulones, juntas o el agua embalsada; el exceso sísmico; c y W de la curva; la curva en Rust; las propiedades variables de otros parámetros (φ, la residual, Hoek-Brown) y con la distancia al talud o por puntos (`DiscreteFunction`); SHANSEP y la razón de tensión vertical; SLP-03/72, 64, 96, 102 (comparaciones o datos incompletos); SLP-30, 91, 92 (la ley sin documentar) | Ningún caso de la spec los pide o no tienen referencia |
 | D22 | Partes y versiones | **Cuatro partes en `main`** (no se toca `rust/`): **A, v0.0.78**, el motor (el sismo, los valores por punto, la ley de la curva, el SSR, la variante de Rust); **B, v0.0.79**, el modelo, el archivo 15, la traducción (la zona, su agua, las variaciones, el sismo), la apertura de Slip2D, las operaciones y el informe; **C, v0.0.80**, la ventana; **D, v0.0.81**, los casos 052 a 056 y el cierre | Como la 017 a la 019 |
+
+### Segunda vuelta de D1–D22 (2026-12-11, a petición de la propietaria)
+
+La propietaria pidió evaluar cada decisión con la documentación, la bibliografía y una búsqueda en la
+red, razonarla y adoptar lo que resultara. Lo nuevo que se usó: el equilibrio límite de OGR Slip2D
+0.1.549 en los mismos modelos de 054 y 056 (una referencia independiente del SSR); las ayudas del
+programa de referencia sobre el sismo y la grieta; Kontoe, Pelecanos y Potts (2013), «An important
+pitfall of pseudo-static finite element analysis» (*Computers and Geotechnics* 48, 41–50, por su
+resumen); Fu y Liao (2010) y un artículo de 2021 del *Int. J. Geomech.* (vol. 21, n.º 1) sobre el SSR
+con la envolvente potencial por la tangente (por su resumen). La investigación de 054 y 056, con sus
+números, en `Referencias/Analisis_spec020/` (fuera del repositorio).
+
+| # | Veredicto | Razón |
+|---|---|---|
+| D1 | Se mantiene | Nada genérico que pedir al núcleo; lo que se usa de él (`water_level_at`, `cohesion_at`, los modelos) funciona |
+| D2 | Se mantiene, con una nota de uso | La franja seca da lo mismo que el equilibrio límite del mismo modelo (056: 1.645 frente a 1.650–1.669). La franja actúa donde se dibuja: en el pie también reduce la resistencia de la zona pasiva (con agua, −2 % frente a la franja solo tras la coronación). Se dibuja donde se esperan las grietas; dicho en la ayuda del diálogo |
+| D3 | **Confirmada** | Con la grieta llena, el SSR queda a −1.4 % del Spencer de OGR Slip2D en el mismo modelo (1.584) y a −1.9 % del comercial publicado (1.592); la presión intersticial en la franja reproduce el empuje del agua de la grieta (la tensión total normal ≤ −p donde σ′ ≤ 0) |
+| D4 | Se mantiene | Ningún caso pide agua distinta por fase |
+| D5 | Se mantiene | Los ejes del modelo son el convenio del programa de referencia (horizontal positivo a la derecha, vertical positivo arriba) y de las otras ayudas leídas; el caso 053 lo valida (+0.4 %) |
+| D6 | Se mantiene, ampliada | El peso total, el saturado donde se usa, es el W de Loukidis et al. (2003) con ru y del núcleo. **Añadido**: el resultado pseudoestático por elementos finitos depende de la extensión del dominio, más cuanto mayor es kc (Kontoe et al. 2013): la fuerza de masa actúa también en el terreno lejano y la reaccionan los contornos. El 053 usa el dominio de su fuente; un caso nuevo con sismo mide su dominio (como el 018) |
+| D7 | Se mantiene | La definición del factor de la 009 |
+| D8 | **Confirmada** | La literatura del SSR con envolventes no lineales usa el Mohr-Coulomb de la tangente en el estado actual (Fu y Liao 2010; el artículo de 2021) y reduce τ/F; aquí la superficie es la envolvente exacta y su gradiente es el de esa tangente, sin la iteración que esos trabajos hacen fuera del retorno. Los cuatro factores de Baker, dentro del 5 % |
+| D9 | Se mantiene | La razón r es lo que el programa de referencia describe; r = 0 por defecto, como ψ = 0 en Mohr-Coulomb |
+| D10 | Se mantiene | Llevarla a Rust es una rama que elige la propietaria; el caso 055 tarda una hora por búsqueda |
+| D11 | Se mantiene | a/F es τ/F exacto |
+| D12 | Se mantiene, con una nota | Por punto es lo correcto (052, a −0.056 %). Con E → 0 en la superficie y la regla de los puntos en el centro de los lados, los puntos de la superficie ven E ≈ 0 y la malla no converge (052 con la ficha): dicho en la ayuda de la variación |
+| D13 | Se mantiene | La ley del núcleo; el equilibrio límite reproduce D&W con ella (054: 0.755, 0.903, 1.033, 1.134) |
+| D14 | Se mantiene | — |
+| D15–D17 | Se mantienen | — |
+| D18 | **Enmendada en 054 y 056** | **056**: la comparación pasa al equilibrio límite del mismo modelo (OGR Slip2D, Spencer circular, 1.584, el criterio de los casos 020 a 023), con el 5 %: −1.4 %; el 1.65 del árbitro es el de la grieta seca y queda anotado. **054**: el terraplén de c = 0 tiene el fallo conocido del motor con c = 0 en una superficie libre (spec 016: sin rigidez en el vértice del cono), que hace fallar pruebas por debajo del colapso; se le da **c = 0.1 kPa** (2 psf, dicho con el resultado), la práctica habitual con suelos sin cohesión, y vuelve la búsqueda lineal |
+| D19 | Ampliada | Caso límite añadido: Mohr-Coulomb con c = 0 en una superficie libre (spec 016; el motor no tiene rigidez en el vértice), y con ψ = 0 el retorno al vértice se niega |
+| D20–D22 | Se mantienen | — |
 
 ### Consecuencias en el resto del proyecto
 
