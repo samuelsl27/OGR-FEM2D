@@ -18,7 +18,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | Gravedad | según −y, con el peso específico de cada material | — |
 | Cargas y desplazamientos impuestos | **en totales**: el estado al final de la fase, no lo que añade | spec 001, D2 |
 | Fuerzas en axisimetría | las del **anillo entero** (2π r por la fuerza por unidad de longitud de circunferencia) | spec 002, D2; Zienkiewicz y Taylor (2000), §5.2.6 |
-| Orden de los nudos de un elemento | esquinas en sentido **antihorario**; en el T6, después los nudos de los lados: el lado k va de la esquina k a la k + 1 (módulo 3) y su nudo intermedio es el k + 3 | Zienkiewicz y Taylor (2000), §4.2.1 |
+| Orden de los nudos de un elemento | esquinas en sentido **antihorario**; en el T6, después los nudos de los lados: el lado k va de la esquina k a la k + 1 (módulo 3) y su nudo intermedio es el k + 3. En los cuadriláteros (spec 021, D2), cuatro esquinas antihorarias y, en el Q8, el nudo del lado k (de la esquina k a la k + 1, módulo 4) en el lugar 4 + k | Zienkiewicz y Taylor (2000), §4.2.1; §8.6, fig. 8.10 |
 
 ## El modelo: `EngineModel`
 
@@ -26,7 +26,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 |---|---|
 | `analysis` | `"plane_strain"` (deformación plana) o `"axisymmetric"` |
 | `nodes` | coordenadas (x, y) de cada nudo; el índice de la lista es el número del nudo |
-| `elements` | nudos de cada elemento: **todos** de 3 nudos o **todos** de 6 (un tipo por modelo) |
+| `elements` | nudos de cada elemento: **todos** de 3 nudos, **todos** de 6, **todos** de 4 o **todos** de 8 (un tipo por modelo; los cuadriláteros, spec 021) |
 | `materials` | `Material(law, unit_weight)`: la ley (`Elastic`, `MohrCoulomb`, `DruckerPrager`, `HoekBrown` o `PowerCurve`, con el contrato de `docs/motor/leyes.md`) y el peso específico (0 = sin peso propio). **Los valores por punto** (spec 020, D12): `point_values`, para cada parámetro que varía (`young`; `cohesion` en Mohr-Coulomb y Drucker-Prager; `tension` y `residual_tension` en Mohr-Coulomb; `d` en la curva potencial), un valor por punto de integración del modelo, en el orden de `initial_stresses`, o `None` donde vale el del material; la ley de un punto es la del material con sus valores (`law_at`), y llega a las tres variantes por la tabla de materiales por punto. E variable no va en un elemento acoplado a su agua (D14). Su agua (spec 019, `consolidacion.md`): `permeability`, el tensor de conductividad (k_xx, k_yy, k_xy), longitud/tiempo (`None`: no es poroso); `storage`, 1/M = n/Kw (0: agua incompresible); `undrained`, si su exceso crece en un instante |
 | `water_unit_weight` | γw (spec 019, D10): la conductividad entre γw es la movilidad del exceso; 9.81 por defecto |
 | `element_material` | índice del material de cada elemento |
@@ -44,6 +44,15 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 |---|---|---|
 | T3 | 1 (centroide) | 1 (centroide) |
 | T6 | 3 (centro de los lados) | 7 (interiores, ninguno sobre el eje) |
+| Q4 | 4 (Gauss 2 × 2, tabla 9.1) | 4 (los mismos, interiores) |
+| Q8 | 4 (Gauss 2 × 2, **reducida**: la de las fuentes de plasticidad, spec 021, D3) | 4 |
+
+Los cuadriláteros (spec 021): el Q4 de la ec. (8.22) y el serendípito Q8 de la ec. (8.23) de
+Zienkiewicz y Taylor (2000), isoparamétricos (`engine/reference/element_q4.py`, `element_q8.py`), con
+el elemento general de `triangle.py` (que, pese al nombre, recibe la forma). La variante de Rust no
+cambia: lee k de la anchura de `nodes` y recibe dN/dx, dN/dy, el peso y N/r de cada punto. **Un Q8
+solo con el mínimo de apoyos es singular** con 2 × 2 (fig. 9.14, fig. 10.5: 13 incógnitas y 12
+relaciones); dos ya no.
 
 ## Cada fase: `Stage`
 
@@ -80,13 +89,13 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `nodes` | menos de tres nudos, o coordenadas que no son dos números finitos | — |
 | `node_left_of_axis` | en axisimetría, un nudo con x < 0 | el eje es x = 0; a la izquierda, el radio sería negativo |
 | `unused_node` | un nudo que no está en ningún elemento | no tendría rigidez: la matriz sería singular |
-| `element_kind` | elementos que no son todos de 3 o todos de 6 nudos | un tipo por modelo (spec 002, plan) |
+| `element_kind` | elementos que no son todos de 3, todos de 6, todos de 4 o todos de 8 nudos | un tipo por modelo (spec 002, plan; spec 021, D4) |
 | `element_node` | un elemento con un nudo que no existe | — |
 | `repeated_node` | un elemento que repite un nudo | — |
-| `degenerate_element` | esquinas con área nula o en sentido horario (área por debajo de 10⁻¹⁰ veces el cuadrado del lado mayor) | el jacobiano sería nulo o negativo. La posición de los nudos intermedios del T6 la comprueba el elemento (det J > 0 en cada punto) |
+| `degenerate_element` | esquinas con área nula o en sentido horario (área por debajo de 10⁻¹⁰ veces el cuadrado del lado mayor); en un cuadrilátero, cualquiera de los cuatro triángulos de tres esquinas seguidas (no convexo) | el jacobiano sería nulo o negativo; en el Q4, det J es lineal en ξ y en η y su mínimo está en una esquina, donde vale la mitad del área de ese triángulo (spec 021, D7). La posición de los nudos intermedios del T6 y del Q8 la comprueba el elemento (det J > 0 en cada punto) y la malla |
 | `element_material` | un índice de material que no existe, o un número de índices distinto del de elementos | — |
 | `material` | E ≤ 0, ν fuera de (−1, 0.5), peso negativo; en Mohr-Coulomb, c < 0 o fuera de 0 ≤ ψ ≤ φ < 90°; un corte a tracción fuera de 0 ≤ σt < c cot φ; unos valores residuales incompletos, por encima del pico, con ψ > φ_r o con un σt_r sin corte o fuera de su rango; en Drucker-Prager, c < 0, fuera de 0 ≤ ψ ≤ φ < 90° o un ajuste desconocido; en Hoek-Brown, σci ≤ 0, mb ≤ 0, s fuera de [0, 1], a fuera de [0.5, 1), mg fuera de [0, mb], o unos residuales incompletos, por encima del pico o con mg > mb_r | los límites de la ley (de Souza Neto et al. 2008, §6.4.4 y §8.2; Clausen 2007, cap. 6; Hoek, Carranza-Torres y Corkum 2002; spec 008, D3, D5–D8, RF-7) |
-| `plasticity_not_validated` | Mohr-Coulomb, Drucker-Prager o Hoek-Brown con T3; Drucker-Prager en axisimetría | no está validado (spec 002, D6). Con T6, el Mohr-Coulomb vale en axisimetría desde la spec 008 (D12, con la zapata circular, caso 010) y el Hoek-Brown desde la v0.0.22 (D12 enmendada, con el hueco frágil del caso 012) |
+| `plasticity_not_validated` | una ley plástica con un elemento y un análisis que ningún caso valida (`model.VALIDATED`): Mohr-Coulomb, Drucker-Prager o Hoek-Brown con T3; Drucker-Prager y la curva potencial en axisimetría; las cuatro con cuadriláteros hasta que sus casos los validen (spec 021, D6) | no está validado (spec 002, D6). Con T6, el Mohr-Coulomb vale en axisimetría desde la spec 008 (D12, con la zapata circular, caso 010) y el Hoek-Brown desde la v0.0.22 (D12 enmendada, con el hueco frágil del caso 012) |
 | `initial_stresses` | un número de tensiones distinto del de puntos de integración, o una que no son cuatro números finitos | — |
 | `no_stage` | ninguna fase | — |
 | `active` | un número de indicadores distinto del de elementos | — |
@@ -100,7 +109,7 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `imposed_on_axis` | en axisimetría, un desplazamiento radial no nulo en un nudo del eje | lo mismo |
 | `element` | una carga en un elemento que no existe | — |
 | `inactive_element` | una carga en un elemento no activo en la fase | — |
-| `side` | un lado que no es 0, 1 ni 2 | — |
+| `side` | un lado que no es 0, 1 ni 2 (0 a 3 en un cuadrilátero) | — |
 | `finite` | un valor de carga o de desplazamiento que no es finito | — |
 | `stage_settings` | escalones < 1, iteraciones < 1, particiones < 0 o tolerancia ≤ 0 | — |
 | `pore_pressures` | un número de presiones distinto del de puntos de integración, o una que no es finita | — |
@@ -114,18 +123,18 @@ kN/m³), y la conversión desde las unidades del usuario se hace en un solo siti
 | `rotation_restraint` | un giro impedido que no existe | — |
 | `beam_load` | una carga sobre una viga que no existe o que no está instalada en la fase | se perdería |
 | `bolt_section` | una sección de bulón con EA ≤ 0, una capacidad ≤ 0, una residual sin capacidad o fuera de [0, capacidad], k < 0, q_max ≤ 0, un pretensado negativo o mayor que la capacidad | spec 014, D3–D5 |
-| `bolt` | un bulón con una sección que no existe, menos de dos puntos, puntos fuera de la recta de la cabeza a la cola o desordenados, sin longitud; una lista por punto o por barra de otra longitud; un grado propio repetido o índices sin punto; un punto atado sin candidatos o fuera de ellos; una barra con interfaz cuya sección no tiene k, o cuyo punto medio no está en sus elementos; bulones sin elementos | D2 |
+| `bolt` | un bulón con una sección que no existe, menos de dos puntos, puntos fuera de la recta de la cabeza a la cola o desordenados, sin longitud; una lista por punto o por barra de otra longitud; un grado propio repetido o índices sin punto; un punto atado sin candidatos o fuera de ellos; una barra con interfaz cuya sección no tiene k, o cuyo punto medio no está en sus elementos; bulones sin elementos; bulones con cuadriláteros (spec 021, D12) | D2 |
 | `bolt_axisymmetric` | bulones en axisimetría | serían anillos (D12) |
 | `bolts_active` | un número de indicadores distinto del de bulones | — |
 | `bolt_host` | un bulón instalado con un punto atado o una interfaz sin ningún candidato activo en la fase | D8: se retira antes |
 | `bolt_load` | una fuerza sobre un bulón que no existe, no instalado, o sobre un punto que no es propio (sobre uno atado es una carga puntual en la roca) | se perdería |
 | `joint_law` | una ley de junta con kn o ks negativos o no finitos, un criterio desconocido; en Mohr-Coulomb, c < 0, fuera de 0 ≤ ψ ≤ φ < 90°, σt fuera de [0, c/tan φ], una residual incompleta o por encima del pico; en Barton-Bandis, JRC fuera de [0, 20], JCS ≤ 0, fuera de 0 ≤ φr < φmáx ≤ 70° o ψ fuera de [0, φr] | spec 015, D6; Lourenço (1996); Barton y Choubey (1977) |
-| `joint` | un elemento junta con una ley que no existe, una fase de «desliza desde» negativa, un número de nudos por cara distinto del de un lado de sus triángulos, nudos que no existen, caras que no coinciden nudo a nudo, sin longitud, el nudo intermedio fuera del centro, o elementos que no existen o no tienen los nudos de su cara | D2, D3 |
+| `joint` | un elemento junta con una ley que no existe, una fase de «desliza desde» negativa, un número de nudos por cara distinto del de un lado de sus triángulos, nudos que no existen, caras que no coinciden nudo a nudo, sin longitud, el nudo intermedio fuera del centro, o elementos que no existen o no tienen los nudos de su cara; juntas con cuadriláteros (spec 021, D12) | D2, D3 |
 | `joint_axisymmetric` | juntas en axisimetría | D14 |
 | `joints_active` | un número de indicadores distinto del de elementos junta | — |
 | `joint_water` | un elemento junta en una fase con presiones de agua | la presión dentro de la junta es de la fase 4 (D7) |
 | `joint_face` | un elemento junta en la fase con la cara de un revestimiento cuyos nudos no son de vigas instaladas | spec 016, D9 |
-| `infinite` | sin polo, un lado con un número de nudos distinto del de un lado de sus triángulos, nudos o triángulo que no existen, un triángulo sin esos nudos, o un lado que no ve el polo por dentro | spec 016, D1, D2 |
+| `infinite` | sin polo, un lado con un número de nudos distinto del de un lado de sus triángulos, nudos o triángulo que no existen, un triángulo sin esos nudos, o un lado que no ve el polo por dentro; infinitos con cuadriláteros (spec 021, D12) | spec 016, D1, D2 |
 | `infinite_axisymmetric` | elementos infinitos en axisimetría | spec 016 |
 | `infinite_inactive` | el triángulo de un elemento infinito no activo en una fase | el contorno exterior está en todas (D2) |
 | `link_law` | k no positiva, un lado de holgura desconocido, un tope sin lado de holgura o no positivo, una residual sin tope o fuera de [0, tope] | spec 016, D6 |

@@ -22,7 +22,7 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte A — v0.0.83: el motor
 
-- [ ] T1. **La regla y las formas**: `quadrature.GAUSS_2X2` y `rule_for` con 4 y 8;
+- [x] T1. **La regla y las formas**: `quadrature.GAUSS_2X2` y `rule_for` con 4 y 8;
   `element_q4.py` y `element_q8.py` (las funciones, sus derivadas, `NODES_L`, `CORNERS`,
   `DIVISOR`, `CENTRE`, `local_of`, `outside`); `triangle.py` con coordenadas locales de cualquier
   forma y el peso w det J / D; los triángulos con `DIVISOR = 2`.
@@ -31,7 +31,7 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   cifras de la tabla 9.1 y la integral exacta de ξ^p η^q (p, q ≤ 3); las formas: partición de la
   unidad, δ en los nudos, derivadas contra diferencias finitas, reproducción de 1, x, y (Q4) y de
   la serendípita (Q8); el área y el volumen del anillo, exactos.
-- [ ] T2. **El solver y las cargas**: `solver.SHAPES` con 4 y 8; `loads.side_nodes` con cuatro
+- [x] T2. **El solver y las cargas**: `solver.SHAPES` con 4 y 8; `loads.side_nodes` con cuatro
   esquinas; `local_coordinates` con la forma; las reglas de la entrada (`element_kind`,
   `degenerate_element`, juntas, infinitos y bulones con cuadriláteros, la tabla de lo validado).
 
@@ -39,15 +39,21 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   rectos y distorsionados, en deformación plana y en axisimetría (con el campo exacto de la
   axisimetría), da el campo lineal a redondeo; un Q8 solo con el mínimo de apoyos, singular, y dos,
   no (fig. 9.14); una carga de lado y una de masa contra su integral; una puntual en un punto
-  conocido; las tres variantes, iguales; las reglas, cada una con su test.
-- [ ] T3. **Las mallas del motor**: `mesh_structured.rectangle` y `mesh_radial.quarter_annulus` con
+  conocido; la referencia y Rust, iguales; las reglas, cada una con su test.
+- [x] T3. **Las mallas del motor**: `mesh_structured.rectangle` y `mesh_radial.quarter_annulus` con
   4 y 8.
 
   *Hecho cuando:* el área exacta (Arquímedes en los arcos), los lados compartidos con el mismo
   nudo, det J > 0; el hueco de Kirsch con Q8 converge al refinar (una comprobación, no el caso).
-- [ ] T4. **Regla 7 y cierre de la parte A**: el elemento mueve el número (el mismo modelo con T6,
+- [x] T4. **Regla 7 y cierre de la parte A**: el elemento mueve el número (el mismo modelo con T6,
   Q4 y Q8 da números distintos y los tres convergen a la misma solución); `docs/motor/entrada.md`
   (elementos, regla, lados); el changelog, la versión 0.0.83, la suite entera.
+
+  *Hechas el 2026-12-12* (CHANGELOG_v0.0.83). Lo encontrado: la variante de NumPy es la de la
+  prueba de concepto (T6 fijo, sin mantener) y no sirve para cuadriláteros (RF-1 corregido a la
+  referencia y Rust); la ec. (4.42) de de Souza Neto et al. tiene N2 y N4 cambiadas respecto de su
+  figura; el área de un Q8 es exacta con 2 × 2 (det J de grado 3 en cada dirección); el Q8 en el
+  hueco de Kirsch converge mucho antes que el T6 con la misma familia. Mutaciones, 8 de 8.
 
 ## Parte B — v0.0.84: la malla
 

@@ -30,6 +30,13 @@ the node order of element_t6, all anticlockwise. The nodes are the same, so a
 three-node and a six-node mesh of the same parameters can be compared node
 by node; the sides on the circles are then chords between nodes on them.
 
+Quadrilaterals (spec 021, D9): with four or eight nodes every cell of the
+grid is one element, (A, B, C, D) anticlockwise, and with eight the
+mid-side nodes of its sides: those of constant r on the circle, the radial
+ones in the middle, as the six-node triangle has them. The centres of the
+cells, which no eight-node element uses, are left out and the nodes
+numbered again in the same order (the boundary lists follow).
+
 Radial grading: the size of consecutive radial divisions grows by the factor
 ``growth``, dr_(i+1) = growth dr_i (a geometric progression; growth = 1 is a
 uniform mesh). Small elements at the hole, where the stress gradient is.
@@ -54,7 +61,8 @@ class RadialMesh:
     nodes: list[tuple[float, float]]
     #: Six node numbers per element, in the order of element_t6: corners
     #: 1, 2, 3 counter-clockwise, then mid-sides 4 (1-2), 5 (2-3), 6 (3-1);
-    #: or three, counter-clockwise, with nodes_per_element = 3.
+    #: or three, counter-clockwise, with nodes_per_element = 3; or the four
+    #: corners and, with eight, the four mid-sides of element_q8.
     elements: list[tuple[int, ...]]
     #: Node numbers on r = a, on r = b, on theta = 0 (the x axis) and on
     #: theta = 90 degrees (the y axis), each in increasing theta or r.
@@ -109,8 +117,8 @@ def quarter_annulus(a: float, b: float, n_radial: int, n_theta: int,
     """The mesh described in the module docstring."""
     if n_theta < 1:
         raise ValueError("need n_theta >= 1")
-    if nodes_per_element not in (3, 6):
-        raise ValueError("three or six nodes per element")
+    if nodes_per_element not in (3, 4, 6, 8):
+        raise ValueError("three, four, six or eight nodes per element")
     radii = graded_radii(a, b, n_radial, growth)
     # Radii of the half-spacing grid: corners at even i, mid-points at odd i.
     half_r = []
@@ -134,6 +142,13 @@ def quarter_annulus(a: float, b: float, n_radial: int, n_theta: int,
             # theta up), and the polar map keeps the orientation (its
             # Jacobian is r > 0), so both triangles have det J > 0.
             a_, b_, c_, d_ = (i, k), (i + 2, k), (i + 2, k + 2), (i, k + 2)
+            if nodes_per_element in (4, 8):
+                corners = (a_, b_, c_, d_)
+                mids = [((p[0] + q[0]) // 2, (p[1] + q[1]) // 2)
+                        for p, q in zip(corners, corners[1:] + corners[:1])]
+                element = corners + (tuple(mids) if nodes_per_element == 8 else ())
+                elements.append(tuple(number(*p) for p in element))
+                continue
             for p1, p2, p3 in ((a_, b_, c_), (a_, c_, d_)):
                 mids = [((p[0] + q[0]) // 2, (p[1] + q[1]) // 2)
                         for p, q in ((p1, p2), (p2, p3), (p3, p1))]
@@ -142,11 +157,19 @@ def quarter_annulus(a: float, b: float, n_radial: int, n_theta: int,
     if nodes_per_element == 3:
         elements = split_into_three_node(elements)
     last = 2 * n_radial
-    return RadialMesh(
-        nodes=nodes, elements=elements,
-        hole=[number(0, k) for k in range(n_half_t + 1)],
-        outer=[number(last, k) for k in range(n_half_t + 1)],
-        x_axis=[number(i, 0) for i in range(last + 1)],
-        y_axis=[number(i, n_half_t) for i in range(last + 1)],
-        radii=radii, inner_radius=a, outer_radius=b)
+    lists = dict(hole=[number(0, k) for k in range(n_half_t + 1)],
+                 outer=[number(last, k) for k in range(n_half_t + 1)],
+                 x_axis=[number(i, 0) for i in range(last + 1)],
+                 y_axis=[number(i, n_half_t) for i in range(last + 1)])
+    if nodes_per_element == 4:
+        # only the corners: the half-grid's other points are no node
+        lists = {k: v[::2] for k, v in lists.items()}
+    if nodes_per_element in (4, 8):
+        used = sorted({n for element in elements for n in element})
+        new = {old: j for j, old in enumerate(used)}
+        nodes = [nodes[old] for old in used]
+        elements = [tuple(new[n] for n in element) for element in elements]
+        lists = {k: [new[n] for n in v] for k, v in lists.items()}
+    return RadialMesh(nodes=nodes, elements=elements, radii=radii, inner_radius=a,
+                      outer_radius=b, **lists)
 

@@ -29,6 +29,23 @@ from .quadrature import LINEAR
 
 #: Area coordinates of the three nodes.
 NODES_L = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+CORNERS = 3
+#: int f dA = sum_g w_g f det J / DIVISOR: the reference triangle in (xi,
+#: eta) has area 1/2 and the weights of Table 9.2 add up to one
+DIVISOR = 2.0
+#: the two coordinates (xi, eta) of Newton's method where it starts when the
+#: map is inverted (``loads.local_coordinates``): the centroid
+CENTRE = (1.0 / 3.0, 1.0 / 3.0)
+
+
+def local_of(xi: float, eta: float) -> tuple[float, float, float]:
+    """The area coordinates of the point (xi, eta): (1 - xi - eta, xi, eta)."""
+    return (1.0 - xi - eta, xi, eta)
+
+
+def outside(local) -> float:
+    """How far the point is out of the element: -min(L) (>0 outside)."""
+    return -min(local)
 
 
 def shape_functions(l1: float, l2: float, l3: float) -> list[float]:

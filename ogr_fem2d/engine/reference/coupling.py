@@ -104,8 +104,8 @@ def element_matrices(xy, mobility, storage: float, axisymmetric: bool):
     h = np.zeros((3, 3))
     s = np.zeros((3, 3))
     for (l1, l2, l3), w in rule.points:
-        b, det = triangle.b_matrix(t6, xy, l1, l2, l3, axisymmetric)
-        weight = triangle.weight(t6, xy, l1, l2, l3, w, det, axisymmetric)
+        b, det = triangle.b_matrix(t6, xy, l1, l2, l3, axisymmetric=axisymmetric)
+        weight = triangle.weight(t6, xy, l1, l2, l3, w=w, det=det, axisymmetric=axisymmetric)
         # m^T B: the volumetric strain of each dof
         b = np.asarray(b)
         m_b = b[0] + b[1] + (b[2] if axisymmetric else 0.0)

@@ -24,8 +24,9 @@
   (`quadrature.py`, D1 de la 002).
 - **Lo que cruza la interfaz de las variantes no depende del elemento**: por punto de
   integración, los k nudos de su elemento, dN/dx, dN/dy, el peso y N/r
-  (`interface.Geometry`). **La variante de Rust lee k de la anchura de `nodes`** y la de NumPy
-  también: **un Q4 (k = 4) o un Q8 (k = 8) se integra en las tres variantes sin tocar `rust/`**
+  (`interface.Geometry`). **La variante de Rust lee k de la anchura de `nodes`**: **un Q4
+  (k = 4) o un Q8 (k = 8) se integra en Rust sin tocar `rust/`** (la de NumPy, la de la prueba de
+  concepto, es solo T6 y no se mantiene)
   (`rust/src/lib.rs`, `triangle.rs`: los bucles van de 0 a k). Lo que sí depende del elemento está
   en Python: las funciones de forma, la regla, los lados (`loads.side_nodes`, el lado k de la
   esquina k a la k + 1 módulo 3), la inversión del mapa (`loads.local_coordinates`), las reglas
@@ -109,7 +110,7 @@ falta de ellos lo da Zienkiewicz y Taylor.
 | D1 | 1. ¿Un caso que la exija? | **Ninguno por la física** (arriba). **Se abre por decisión de la propietaria (2026-12-12)**, que sustituye al primer criterio de finalización. Lo que la justifica: el elemento de las fichas de STR-01, -02 y -05; el Q8 con integración reducida de las fuentes de plasticidad (de Souza Neto et al. 2008; Griffiths y Lane 1999), que converge con muchos menos elementos (el 010 con T6 va al banco); y las mallas estructuradas (`MALLA-GRAD`, 37 casos del índice). La cierran los casos 057 a 060 (D17) | La regla 9 deja a cada caso su elemento; abrirla es decisión suya |
 | D2 | — : los elementos | **Q4 y Q8 isoparamétricos**: el Q4 de la ec. (8.22) y el **serendípito** de ocho nudos de la ec. (8.23) de Zienkiewicz y Taylor (2000). Orden: las cuatro esquinas en sentido antihorario y, en el Q8, el nudo del lado k (de la esquina k a la k + 1, módulo 4) en el lugar 4 + k (fig. 8.10). El de nueve nudos (Lagrange), fuera: mejor con distorsión (§9.7), pero ninguna ficha lo pide | La fuente; el convenio de los lados de los triángulos (lado k de la esquina k a la k + 1) |
 | D3 | — : la integración | **Gauss-Legendre 2 × 2 en los dos** (tabla 9.1, ec. 9.40): en el Q4 es la normal (exacta en el elemento sin distorsionar); en el Q8 es la **reducida**, la de las fuentes de plasticidad (de Souza Neto et al., §4.1.3; Griffiths y Lane), suficiente para no perder el orden de convergencia (§9.11.2). La de 3 × 3 no se ofrece (regla 7: nadie la pide). El modo de energía nula del Q8 solo (fig. 10.5) se prueba: un Q8 con el mínimo de apoyos es singular y dos no (fig. 9.14). Los puntos son interiores: en axisimetría ninguno cae en el eje (D1 de la 002) | §9.11, fig. 9.14; de Souza Neto et al. |
-| D4 | 2. Mezcla de elementos | **Un tipo por modelo**: T3, T6, Q4 o Q8. Sin mezcla (la interfaz de las variantes pasa k fijo por llamada). Rust y NumPy, sin cambios: reciben dN/dx, dN/dy, el peso y N/r por punto | Lo que hay; sin un caso que pida la mezcla |
+| D4 | 2. Mezcla de elementos | **Un tipo por modelo**: T3, T6, Q4 o Q8. Sin mezcla (la interfaz de las variantes pasa k fijo por llamada). Rust, sin cambios: recibe dN/dx, dN/dy, el peso y N/r por punto (la variante de NumPy, la de la prueba de concepto, sigue solo con T6) | Lo que hay; sin un caso que pida la mezcla |
 | D5 | — : axisimetría | Las mismas reglas: B con la fila de ε_θ = u/r (ec. 5.6) y el peso por 2πr, como el T6 | §5.2; los puntos de Gauss son interiores |
 | D6 | — : plasticidad | **La regla `plasticity_not_validated` se abre solo donde un caso de esta spec valide** (como en la 008): Mohr-Coulomb con Q8 en deformación plana (casos 058 y 059) y en axisimetría (060), y con Q4 en deformación plana (058), **si sus casos cumplen**. Drucker-Prager, Hoek-Brown y la curva potencial siguen solo con T6. **Sin B-bar ni otra mejora del Q4** (Hughes 1980 no está): con flujo isócoro (ψ = 0 o φ = 0) el Q4 con 2 × 2 puede bloquearse (de Souza Neto et al., cap. 15); si el caso 058 lo muestra, es un hallazgo y la regla lo dice | Regla 8 y la práctica de la 008 |
 | D7 | — : calidad (RF-3) | **det J > 0 en todo el elemento**, como el T6 (§9.2). Q4: det J es lineal en ξ y en η (el término ξη se cancela), así que su mínimo sobre el cuadrado está en una esquina: se comprueba exacto en las cuatro (equivale a un cuadrilátero convexo). Q8: en los nudos, los puntos de Gauss y una rejilla de 9 × 9 en (ξ, η): **un mínimo muestreado, no exacto**, y se dice | §9.2; cálculo elemental para el Q4 |
@@ -182,7 +183,8 @@ validaron con T6.
 ## Requisitos funcionales (EARS)
 
 - RF-1: EL SISTEMA calcula Q4 y Q8 en deformación plana y en axisimetría con Gauss 2 × 2 (D2, D3,
-  D5), en la referencia en Python, en NumPy y en Rust, con los mismos números.
+  D5), en la referencia en Python y en Rust, con los mismos números (la de NumPy es la de la prueba
+  de concepto, solo T6, y no se mantiene).
 - RF-2: CUANDO la malla es `mapped`, EL SISTEMA malla cada región de cuatro esquinas por funciones
   de mezcla con los nudos de sus lados (D8), y SI una región no tiene cuatro esquinas, tiene huecos
   o sus lados opuestos no casan, ENTONCES lo dice con la región y los lados.

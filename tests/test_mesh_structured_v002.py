@@ -81,7 +81,7 @@ class TestGrading:
             except ValueError:
                 continue
             raise AssertionError(f"graded{args} accepted")
-        for args in (([0.0, 1.0], [0.0, 1.0], 4, "up"), ([0.0, 1.0], [0.0, 1.0], 3, "x"),
+        for args in (([0.0, 1.0], [0.0, 1.0], 5, "up"), ([0.0, 1.0], [0.0, 1.0], 3, "x"),
                      ([0.0, 1.0, 0.5], [0.0, 1.0], 3, "up")):
             try:
                 rectangle(*args)

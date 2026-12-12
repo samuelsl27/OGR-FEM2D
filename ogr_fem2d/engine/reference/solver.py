@@ -273,6 +273,8 @@ from . import bolt as bt
 from . import joint as jt
 from . import infinite as inf
 from . import link as lk
+from . import element_q4 as q4
+from . import element_q8 as q8
 from . import element_t3 as t3
 from . import element_t6 as t6
 from . import drucker_prager as dp
@@ -601,13 +603,14 @@ class Iteration:
 
 
 #: The shape of each element, by its number of nodes (spec 002, T4).
-SHAPES = {3: t3, 6: t6}
+SHAPES = {3: t3, 4: q4, 6: t6, 8: q8}
 
 
 @dataclass(frozen=True)
 class Model:
     """What the engine receives (rule 11 of AGENTS.md): nodes, triangles of
-    three or of six nodes (one kind per model), one material per element,
+    three or of six nodes or quadrilaterals of four or of eight (one kind
+    per model; spec 021), one material per element,
     the restrained degrees of freedom (2 n for x, 2 n + 1 for y of node n),
     all held at zero, and the analysis: plane strain, or axisymmetry with x
     the radius and y the axis (spec 002, T5)."""
@@ -758,7 +761,7 @@ def element_kind(model: Model):
     kinds = {len(e) for e in model.elements}
     if len(kinds) != 1 or not kinds <= set(SHAPES):
         raise ValueError(f"elements with {sorted(kinds)} nodes: all must have "
-                         "three or all six")
+                         "three, all six, all four or all eight")
     n = kinds.pop()
     return SHAPES[n], rule_for(n, model.analysis)
 
@@ -772,9 +775,9 @@ def integration_points(model: Model) -> list[IntegrationPoint]:
     for e, element in enumerate(model.elements):
         xy = [model.nodes[n] for n in element]
         where = triangle.point_coordinates(shape, xy, rule)
-        for g, ((l1, l2, l3), w) in enumerate(rule.points):
+        for g, (local, w) in enumerate(rule.points):
             try:
-                b, det = triangle.b_matrix(shape, xy, l1, l2, l3, axi)
+                b, det = triangle.b_matrix(shape, xy, *local, axisymmetric=axi)
             except ValueError as err:
                 raise ValueError(f"element {e}: {err}") from None
             n = len(element)
@@ -782,7 +785,7 @@ def integration_points(model: Model) -> list[IntegrationPoint]:
                 e, g, tuple(element),
                 tuple(b[0][2 * a] for a in range(n)),       # dN_a/dx
                 tuple(b[1][2 * a + 1] for a in range(n)),   # dN_a/dy
-                triangle.weight(shape, xy, l1, l2, l3, w, det, axi), where[g],
+                triangle.weight(shape, xy, *local, w=w, det=det, axisymmetric=axi), where[g],
                 tuple(b[2][2 * a] for a in range(n)) if axi else ()))   # N_a/r
     return points
 

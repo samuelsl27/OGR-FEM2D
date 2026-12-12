@@ -5,6 +5,9 @@ The circular-hole model of spec 001, built for the engine, and the polar
 quantities the tests compare (not a test file: the runner only collects
 test_*.py).
 
+The element: six-node triangles, or any other kind of quarter_annulus
+(spec 021: the quadrilaterals of case 058).
+
 The model (spec 001, plan, «Simetría» and «Excavación»): the quarter annulus
 a <= r <= b of mesh_radial, rollers on the two axes (v = 0 on the x axis,
 u = 0 on the y axis), the outer boundary fixed in both directions, every
@@ -36,8 +39,8 @@ P0 = closed.P0
 FIELD = (-P0, -P0, -P0, 0.0)          # tension-positive, sigma_zz included
 
 
-def model(b, n_radial, n_theta, growth, material):
-    mesh = quarter_annulus(A, b, n_radial, n_theta, growth)
+def model(b, n_radial, n_theta, growth, material, nodes_per_element=6):
+    mesh = quarter_annulus(A, b, n_radial, n_theta, growth, nodes_per_element)
     restrained = set()
     for n in mesh.x_axis:
         restrained.add(2 * n + 1)
@@ -51,9 +54,9 @@ def model(b, n_radial, n_theta, growth, material):
 
 
 def excavate(b, n_radial, n_theta, growth, material, steps, tolerance,
-             max_iterations, max_cuts=0, variant=solver.REFERENCE):
-    mesh, m = model(b, n_radial, n_theta, growth, material)
-    n_points = 3 * len(mesh.elements)
+             max_iterations, max_cuts=0, variant=solver.REFERENCE, nodes_per_element=6):
+    mesh, m = model(b, n_radial, n_theta, growth, material, nodes_per_element)
+    n_points = solver.points_per_element(m) * len(mesh.elements)
     result = solver.solve_stage(m, [FIELD] * n_points,
                                 [0.0] * (2 * len(mesh.nodes)), steps,
                                 tolerance, max_iterations, max_cuts, variant)

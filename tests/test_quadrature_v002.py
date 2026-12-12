@@ -104,7 +104,8 @@ class TestTable:
         assert q.rule_for(3, q.AXISYMMETRIC) is q.LINEAR
         assert q.rule_for(6, q.PLANE_STRAIN) is q.QUADRATIC
         assert q.rule_for(6, q.AXISYMMETRIC) is q.QUINTIC
-        for args in ((4, q.PLANE_STRAIN), (6, "plane_stress")):
+        # since spec 021 (D3) the quadrilaterals have a rule (test_quadrilaterals_v0083)
+        for args in ((5, q.PLANE_STRAIN), (6, "plane_stress"), (4, "plane_stress")):
             try:
                 q.rule_for(*args)
             except ValueError:

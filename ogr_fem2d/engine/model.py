@@ -61,8 +61,31 @@ ANALYSES = (PLANE_STRAIN, AXISYMMETRIC)
 #: reference/quadrature.py (Zienkiewicz and Taylor 2000, table 9.2, p. 222).
 #: T3, the centroid; T6 in plane strain, the three mid-side points
 #: (validated in spec 001); T6 in axisymmetry, the seven interior points, so
-#: that none lies on the axis.
-POINTS_PER_ELEMENT = {(n, a): len(rule_for(n, a)) for n in (3, 6) for a in ANALYSES}
+#: that none lies on the axis. Q4 and Q8 (spec 021, D3), the four points of
+#: the 2 x 2 Gauss rule in both analyses (Table 9.1).
+POINTS_PER_ELEMENT = {(n, a): len(rule_for(n, a)) for n in (3, 4, 6, 8) for a in ANALYSES}
+
+#: The kinds of element (spec 021, D4): one per model.
+ELEMENT_KINDS = (3, 6, 4, 8)
+QUADRILATERALS = (4, 8)
+
+#: What each plastic law is validated with (rule 8; spec 002, D6; spec 008,
+#: D12; spec 020, D18; spec 021, D6): (nodes per element, analysis), each
+#: pair opened by the case that validates it, and the words that say it.
+VALIDATED = {
+    "MohrCoulomb": ({(6, PLANE_STRAIN), (6, AXISYMMETRIC)},
+                    "Mohr-Coulomb is validated only with six-node triangles, in plane "
+                    "strain and in axisymmetry (spec 002, D6; spec 008, D12)"),
+    "DruckerPrager": ({(6, PLANE_STRAIN)},
+                      "DruckerPrager is validated only with six-node triangles in plane strain "
+                      "(spec 008, D12)"),
+    "HoekBrown": ({(6, PLANE_STRAIN), (6, AXISYMMETRIC)},
+                  "HoekBrown is validated only with six-node triangles, in plane strain and "
+                  "in axisymmetry (spec 008, D12)"),
+    "PowerCurve": ({(6, PLANE_STRAIN)},
+                   "the power curve is validated only with six-node triangles in plane strain "
+                   "(spec 020, D18)"),
+}
 
 #: A corner triangle whose area is below this fraction of the square of its
 #: longest side is taken as degenerate (a sliver this thin is a meshing
@@ -164,7 +187,9 @@ class PointLoad:
 class EdgeLoad:
     """A TOTAL traction along one side of an element, linear from its first
     corner to its second: side k goes from corner k to corner (k + 1) % 3
-    (with T6, through the mid-side node k + 3). ``start`` and ``end`` are
+    (with T6, through the mid-side node k + 3); in a quadrilateral (spec
+    021) from corner k to (k + 1) % 4, through the mid-side node k + 4 of
+    the Q8. ``start`` and ``end`` are
     the traction (force per unit length; in axisymmetry per unit length of
     the meridian, the ring added by the engine) at the two corners, in the
     global frame (x, y) or, with ``normal=True``, as (normal, tangential):
@@ -488,6 +513,28 @@ def _signed_area(a, b, c) -> float:
     return 0.5 * ((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]))
 
 
+def _quadrilateral_problems(m: EngineModel, e: int, element, add) -> None:
+    """A quadrilateral (spec 021, D7): its four corners anticlockwise and
+    convex, each triangle of three consecutive corners with an area above
+    SLIVER times the square of the longest side. It is det J > 0 at the
+    corners of the bilinear map (at corner k, dx/dxi and dx/deta are half
+    the sides that leave it, so det J is half the signed area of that
+    triangle), which is where its minimum is (det J is linear in xi and in
+    eta); the eight-node element is checked by its mesh (mesh/checks.py)."""
+    corners = [m.nodes[n] for n in element[:4]]
+    if not all(len(c) == 2 and _finite(*c) for c in corners):
+        return
+    longest = max(math.dist(corners[i], corners[(i + 1) % 4]) for i in range(4))
+    for k in range(4):
+        area = _signed_area(corners[k - 1], corners[k], corners[(k + 1) % 4])
+        if area <= SLIVER * longest ** 2:
+            add("degenerate_element", f"element {e}",
+                f"corner {k}: area {area:.3e}: zero, or the corners are not anticlockwise, "
+                "or the quadrilateral is not convex (det J <= 0 at the corner; Zienkiewicz "
+                "and Taylor 2000, §9.2)")
+            return
+
+
 def _support_stage_problems(m: EngineModel, s: Stage, alive: set[int], add) -> None:
     """Spec 016 in a stage: a joint element in it with the face of a liner
     has that face's nodes in active beams (D9); the triangle of every
@@ -556,10 +603,10 @@ def _model_problems(m: EngineModel) -> list[Problem]:
     kinds = {len(e) for e in m.elements}
     if not m.elements and not m.beams:
         add("element_kind", "model", "no elements")
-    elif not kinds <= {3, 6} or len(kinds) > 1:
+    elif not kinds <= set(ELEMENT_KINDS) or len(kinds) > 1:
         add("element_kind", "model",
             f"elements with {sorted(kinds)} nodes: all must be triangles of 3 or "
-            "all of 6 nodes (one kind per model)")
+            "all of 6 nodes, or quadrilaterals of 4 or all of 8 (one kind per model)")
     used = set()
     n_nodes = len(m.nodes)
     for e, element in enumerate(m.elements):
@@ -570,6 +617,9 @@ def _model_problems(m: EngineModel) -> list[Problem]:
         used.update(element)
         if len(set(element)) != len(element):
             add("repeated_node", f"element {e}", f"repeats a node: {element}")
+            continue
+        if len(element) in QUADRILATERALS:
+            _quadrilateral_problems(m, e, element, add)
             continue
         corners = [m.nodes[n] for n in element[:3]]
         if not all(len(c) == 2 and _finite(*c) for c in corners):
@@ -652,31 +702,29 @@ def _law_problems(m: EngineModel, law, unit_weight: float, where: str, add) -> N
         else:
             for why in residual_problems(law):
                 add("material", where, why)
-        if m.nodes_per_element != 6:
-            add("plasticity_not_validated", where,
-                "Mohr-Coulomb is validated only with six-node triangles, in plane "
-                "strain and in axisymmetry (spec 002, D6; spec 008, D12)")
+        _validated(m, "MohrCoulomb", where, add)
     if isinstance(law, (DruckerPrager, HoekBrown)):
         for why in (drucker_prager_problems(law) if isinstance(law, DruckerPrager)
                     else hoek_brown_problems(law)):
             add("material", where, why)
-    if isinstance(law, DruckerPrager) and (m.nodes_per_element, m.analysis) != (6, PLANE_STRAIN):
-        add("plasticity_not_validated", where,
-            "DruckerPrager is validated only with six-node triangles in plane strain "
-            "(spec 008, D12)")
+    if isinstance(law, DruckerPrager):
+        _validated(m, "DruckerPrager", where, add)
     if isinstance(law, PowerCurve):
         for why in power_curve_problems(law):
             add("material", where, why)
-        if (m.nodes_per_element, m.analysis) != (6, PLANE_STRAIN):
-            add("plasticity_not_validated", where,
-                "the power curve is validated only with six-node triangles in plane strain "
-                "(spec 020, D18)")
-    if isinstance(law, HoekBrown) and m.nodes_per_element != 6:
+        _validated(m, "PowerCurve", where, add)
+    if isinstance(law, HoekBrown):
         # axisymmetry since case 012, the brittle hole with the axial
         # symmetry imposed (spec 008, D12 as amended on 2026-12-04)
-        add("plasticity_not_validated", where,
-            "HoekBrown is validated only with six-node triangles, in plane strain and "
-            "in axisymmetry (spec 008, D12)")
+        _validated(m, "HoekBrown", where, add)
+
+
+def _validated(m: EngineModel, law: str, where: str, add) -> None:
+    """``plasticity_not_validated`` unless the element and the analysis of
+    the model are among those a case validated the law with (VALIDATED)."""
+    pairs, words = VALIDATED[law]
+    if (m.nodes_per_element, m.analysis) not in pairs:
+        add("plasticity_not_validated", where, words)
 
 
 def _point_value_problems(m: EngineModel, k: int, mat: Material, points, where: str,
@@ -875,6 +923,9 @@ def _bolt_problems(m: EngineModel) -> list[Problem]:
     if m.bolts and m.analysis == AXISYMMETRIC:
         add("bolt_axisymmetric", "model",
             "a bolt in axisymmetry would be a ring: out of spec 014 (D12)")
+    if m.bolts and m.nodes_per_element in QUADRILATERALS:
+        add("bolt", "model", "bolts with quadrilaterals are out of spec 021 (D12)")
+        return out
     n_elements = len(m.elements)
     shape = _solver.SHAPES.get(m.nodes_per_element)
     seen: dict[int, int] = {}
@@ -967,6 +1018,9 @@ def _joint_problems(m: EngineModel) -> list[Problem]:
     if m.joints and m.analysis == AXISYMMETRIC:
         add("joint_axisymmetric", "model",
             "joints in axisymmetry are out of spec 015 (D14)")
+    if m.joints and m.nodes_per_element in QUADRILATERALS:
+        add("joint", "model", "joints with quadrilaterals are out of spec 021 (D12)")
+        return out
     per_side = {3: 2, 6: 3}.get(m.nodes_per_element)
     n_nodes, n_elements = len(m.nodes), len(m.elements)
     for j, jt in enumerate(m.joints):
@@ -1039,6 +1093,9 @@ def _infinite_problems(m: EngineModel) -> list[Problem]:
     if m.analysis == AXISYMMETRIC:
         add("infinite_axisymmetric", "model",
             "infinite elements in axisymmetry are out of spec 016")
+    if m.nodes_per_element in QUADRILATERALS:
+        add("infinite", "model", "infinite elements with quadrilaterals are out of spec 021 (D12)")
+        return out
     pole = m.infinite_pole
     if pole is None or len(pole) != 2 or not _finite(*pole):
         add("infinite", "model", "infinite elements need their pole, two finite numbers")
@@ -1363,9 +1420,10 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
     for q in s.edge_loads:
         if not element_ok(q.element, "edge load"):
             continue
-        if q.side not in (0, 1, 2):
+        sides = (0, 1, 2, 3) if len(m.elements[q.element]) in QUADRILATERALS else (0, 1, 2)
+        if q.side not in sides:
             add("side", f"edge load on element {q.element}",
-                f"side {q.side!r} is not 0, 1 or 2")
+                f"side {q.side!r} is not " + ", ".join(map(str, sides[:-1])) + f" or {sides[-1]}")
         if not (len(q.start) == 2 and len(q.end) == 2 and _finite(*q.start, *q.end)):
             add("finite", f"edge load on element {q.element}", "traction not two finite numbers")
     return out

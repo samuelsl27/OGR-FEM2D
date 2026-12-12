@@ -66,13 +66,20 @@ _HALF = ((0.973906528517172, 0.066671344308688),
 GAUSS_LEGENDRE_10 = tuple((-a, w) for a, w in _HALF) + tuple((a, w) for a, w in reversed(_HALF))
 
 
+#: the corners of each element, by its number of nodes (spec 021, D2)
+CORNERS = {3: 3, 6: 3, 4: 4, 8: 4}
+
+
 def side_nodes(nodes_per_element: int, side: int) -> tuple[int, ...]:
     """Local indices of the nodes of a side, from its first corner to its
-    second (through the mid-side node with six nodes)."""
-    first, second = side, (side + 1) % 3
-    if nodes_per_element == 3:
+    second (through the mid-side node with six or eight nodes): side k goes
+    from corner k to corner (k + 1) % c, c = 3 or 4 corners, and its
+    mid-side node is c + k."""
+    c = CORNERS[nodes_per_element]
+    first, second = side, (side + 1) % c
+    if nodes_per_element in (3, 4):
         return first, second
-    return first, side + 3, second
+    return first, side + c, second
 
 
 def side_functions(n: int, s: float) -> tuple[list[float], list[float]]:
@@ -119,10 +126,10 @@ def body_forces(shape, xy: list[tuple[float, float]], b: tuple[float, float],
     int N^T b dV (Eq. 2.13b; Eq. 5.19 over the ring), by the element's own
     rule: the same as its stiffness and its initial-stress term."""
     f = [[0.0, 0.0] for _ in shape.NODES_L]
-    for (l1, l2, l3), w in rule.points:
-        det = triangle.jacobian(shape, xy, l1, l2, l3)[1]
-        factor = triangle.weight(shape, xy, l1, l2, l3, w, det, axisymmetric)
-        for a, n in enumerate(shape.shape_functions(l1, l2, l3)):
+    for local, w in rule.points:
+        det = triangle.jacobian(shape, xy, *local)[1]
+        factor = triangle.weight(shape, xy, *local, w=w, det=det, axisymmetric=axisymmetric)
+        for a, n in enumerate(shape.shape_functions(*local)):
             f[a][0] += factor * n * b[0]
             f[a][1] += factor * n * b[1]
     return [(a, c) for a, c in f]
@@ -146,11 +153,11 @@ def body_forces_at(shape, xy: list[tuple[float, float]], weights: list[float],
     same numbers as ``body_forces`` with b = (0, -weight), bit for bit. With
     ``seismic`` (spec 020, D5), each point's force is ``weight_force``."""
     f = [[0.0, 0.0] for _ in shape.NODES_L]
-    for ((l1, l2, l3), w), weight in zip(rule.points, weights, strict=True):
-        det = triangle.jacobian(shape, xy, l1, l2, l3)[1]
-        factor = triangle.weight(shape, xy, l1, l2, l3, w, det, axisymmetric)
+    for (local, w), weight in zip(rule.points, weights, strict=True):
+        det = triangle.jacobian(shape, xy, *local)[1]
+        factor = triangle.weight(shape, xy, *local, w=w, det=det, axisymmetric=axisymmetric)
         bx, by = weight_force(weight, seismic)
-        for a, n in enumerate(shape.shape_functions(l1, l2, l3)):
+        for a, n in enumerate(shape.shape_functions(*local)):
             f[a][0] += factor * n * bx
             f[a][1] += factor * n * by
     return [(a, c) for a, c in f]
@@ -162,14 +169,16 @@ INSIDE = 1e-9
 
 
 def local_coordinates(shape, xy: list[tuple[float, float]], x: float, y: float
-                      ) -> tuple[float, float, float]:
-    """(L1, L2, L3) of the point (x, y) in the element: the isoparametric map
-    inverted by Newton's method from the centroid (exact in one step for a
-    straight-sided element, whose map is linear). ValueError if the point is
-    not in the element."""
-    xi = eta = 1.0 / 3.0
+                      ) -> tuple[float, ...]:
+    """The local coordinates of the point (x, y) in the element, (L1, L2,
+    L3) in a triangle and (xi, eta) in a quadrilateral (spec 021, D10): the
+    isoparametric map inverted by Newton's method from the centroid of the
+    triangle or the centre of the square (exact in one step for a
+    straight-sided triangle, whose map is linear). ValueError if the point
+    is not in the element."""
+    xi, eta = shape.CENTRE
     for _ in range(50):
-        l = (1.0 - xi - eta, xi, eta)
+        l = shape.local_of(xi, eta)
         n = shape.shape_functions(*l)
         rx = x - sum(n[a] * xy[a][0] for a in range(len(n)))
         ry = y - sum(n[a] * xy[a][1] for a in range(len(n)))
@@ -181,10 +190,11 @@ def local_coordinates(shape, xy: list[tuple[float, float]], x: float, y: float
         xi, eta = xi + dxi, eta + deta
         if abs(dxi) + abs(deta) < 1e-15:
             break
-    l = (1.0 - xi - eta, xi, eta)
-    if min(l) < -INSIDE:
+    l = shape.local_of(xi, eta)
+    if shape.outside(l) > INSIDE:
+        name = "area coordinates" if len(l) == 3 else "local coordinates"
         raise ValueError(f"the point ({x:.6g}, {y:.6g}) is not in the element "
-                         f"(area coordinates {l[0]:.3g}, {l[1]:.3g}, {l[2]:.3g})")
+                         f"({name} {', '.join(f'{v:.3g}' for v in l)})")
     return l
 
 
