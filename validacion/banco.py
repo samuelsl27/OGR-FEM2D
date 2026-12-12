@@ -273,10 +273,16 @@ def ssr_checks(case: dict, variant: dict | None, result) -> list[Check]:
     else:
         errors = [x / want - 1.0 for x in (lo, hi)]
         worst = max(errors, key=abs)
-        checks = [Check(f"{name}F", worst, tol, all(abs(e) <= tol for e in errors),
+        # a variant the owner accepted past the tolerance (its «aceptado»): it
+        # passes up to its accepted error, not more; the tolerance stays
+        accepted = (variant or {}).get("aceptado")
+        bound = max(tol, accepted["error_maximo"]) if accepted else tol
+        note = (f", aceptado por la propietaria hasta {100 * bound:g} % ({accepted['fecha']})"
+                if accepted else "")
+        checks = [Check(f"{name}F", worst, bound, all(abs(e) <= bound for e in errors),
                         f"[{lo:.6g}, {hi:.6g}] frente a {want:.6g}: errores "
                         + ", ".join(f"{100 * e:+.3f} %" for e in errors)
-                        + f" (tolerancia {100 * tol:g} %)")]
+                        + f" (tolerancia {100 * tol:g} %{note})")]
     reason = _comparison(case, "razon")
     if reason is not None:
         checks.append(Check(f"{name}razon", math.nan, math.nan, result.reason == reason["valor"],

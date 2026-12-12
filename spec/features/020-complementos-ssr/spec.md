@@ -5,8 +5,9 @@
 > 1.65 del árbitro es el de la grieta seca; frente al equilibrio límite del mismo modelo (1.584),
 > −1.4 %. **054** explicado: los colapsos falsos venían de c = 0 en una superficie libre (spec 016);
 > con c = 0.1 kPa en el terraplén, b, c y d dentro y a +5 % (+4.95 a +5.5 %), en el borde, una
-> diferencia de método (el equilibrio límite del mismo modelo reproduce a Duncan y Wright). **Para
-> su OK**: aceptar el borde de 054 a, o confirmarlo con RS2 (`Referencias/Analisis_spec020/`).
+> diferencia de método (el equilibrio límite del mismo modelo reproduce a Duncan y Wright). **La
+> propietaria aceptó el borde de 054 a el 2026-12-12** (hasta 5.5 %, el campo «aceptado» de la
+> variante; la tolerancia del caso no cambia); RS2 no hace falta.
 >
 > **Hecha el 2026-12-11 (v0.0.78 a v0.0.81)**, pendiente de cerrar por la propietaria. Los casos: 052
 > (STR-25, Gibson: el asiento a −0.056 % de la serie de la capa, con E0 = 29.9 kPa), 053 (SLP-101,

@@ -117,4 +117,5 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 - [x] T18. Las notas de D2 y D12 en la ayuda de los diálogos; el análisis y el prompt de RS2 en
   `Referencias/Analisis_spec020/`; el changelog, la versión 0.0.82, la suite entera.
 
-  *Hechas el 2026-12-11* (CHANGELOG_v0.0.82). Queda para la propietaria el borde de 054 a.
+  *Hechas el 2026-12-11* (CHANGELOG_v0.0.82). El borde de 054 a, aceptado por la propietaria el
+  2026-12-12: la variante lleva su «aceptado» (hasta 5.5 %), que el banco y el test leen.

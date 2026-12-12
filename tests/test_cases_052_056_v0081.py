@@ -13,7 +13,9 @@ their tolerances written before measuring (T0b).
   file; here, that every file is the model its builder makes with the mesh
   of the case, that the bench runs them, and that the case says what was
   measured within its tolerance (the bench measures it again); 054 and 056
-  say what they found instead (their «hallazgo», for the owner).
+  say what they found instead (their «hallazgo», for the owner); a variant
+  the owner accepted past the tolerance (054 a, 2026-12-12) passes up to its
+  accepted error.
 """
 from __future__ import annotations
 
@@ -70,4 +72,9 @@ class TestTheBenchCases:
             for v in case.get("variantes") or [None]:
                 want = case["valor_esperado"]["valor"] if v is None else v["F"]
                 lo, hi = (case["medido"] if v is None else v["medido"])["intervalo"]
-                assert abs(lo / want - 1.0) <= tol and abs(hi / want - 1.0) <= tol, (name, v)
+                bound = tol
+                if v is not None and v.get("aceptado"):
+                    # 054 a: accepted by the owner past the tolerance, up to its error
+                    assert v["aceptado"]["por_que"].strip() and v["aceptado"]["fecha"], (name, v)
+                    bound = v["aceptado"]["error_maximo"]
+                assert abs(lo / want - 1.0) <= bound and abs(hi / want - 1.0) <= bound, (name, v)

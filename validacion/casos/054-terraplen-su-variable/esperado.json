@@ -100,6 +100,11 @@
           0.7890625,
           0.791015625
         ]
+      },
+      "aceptado": {
+        "fecha": "2026-12-12",
+        "error_maximo": 0.055,
+        "por_que": "La propietaria acepta el borde (2026-12-12): el intervalo [0.7891, 0.7910] queda de +4.95 a +5.47 % de 0.75. Es una diferencia de método, no de aplicación: el equilibrio límite del mismo modelo reproduce a Duncan y Wright (OGR Slip2D, 0.755), el SSR da la carga de colapso del continuo, la malla está convergida (H/20, 0.787) y el SSR del programa de referencia de la ficha da 0.78 (+4 %). La tolerancia del caso no cambia; esta variante pasa hasta su error aceptado, no más."
       }
     },
     {
@@ -189,6 +194,5 @@
   ],
   "notas": "Escrito antes de medir (spec 020, T0b).",
   "se_corre_en": "banco",
-  "por_que_en_el_banco": "cada prueba es el cálculo plástico del terraplén; cuatro búsquedas de unas 10 pruebas",
-  "hallazgo": "Resuelto lo numérico, queda una diferencia de método. Con c = 0.1 kPa en el terraplén ninguna prueba falla por debajo del colapso y la malla está convergida (H/10 y H/20 a 0.25 %): b, c y d dentro del 5 % (+3.7, +2.8, +2.0 %) y F crece con cz; a, 0.789 (H/20, 0.787): +5.2 % en el extremo alto del intervalo, +4.95 % en el bajo, en el borde de la tolerancia. El equilibrio límite reproduce exactamente a Duncan y Wright en el mismo modelo (OGR Slip2D 0.755, 0.903, 1.033, 1.134), así que la referencia está bien; el SSR queda por encima del equilibrio límite un 4-5 % cuando el foso es de cu constante (el programa de referencia de la ficha da 0.78, +4 %) y un 1.6 % con cz = 15. No es un error de aplicación: el SSR es la carga de colapso del continuo y Spencer no lo es. Para la propietaria: aceptar el borde, o confirmar con RS2 (Referencias/Analisis_spec020/PROMPT_RS2_casos_054_056.md)."
+  "por_que_en_el_banco": "cada prueba es el cálculo plástico del terraplén; cuatro búsquedas de unas 10 pruebas"
 }

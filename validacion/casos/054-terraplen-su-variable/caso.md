@@ -52,3 +52,5 @@ Por su estudio (parte D).
 - **Medido**: 0.789, 0.934, 1.059, 1.152 (+5.2, +3.7, +2.8, +2.0 %); con H/20, a 0.787. El SSR queda un 4–5 % por encima
   del equilibrio límite con el foso de cu constante (el programa de referencia de la ficha, +4 %): a, en el borde
   del 5 %. Diferencia de método, no de aplicación. El análisis, en `Referencias/Analisis_spec020/054_terraplen_su_variable.md`.
+
+**Aceptado por la propietaria el 2026-12-12**: la variante a pasa hasta su error aceptado (5.5 %, el campo «aceptado» de la variante); la tolerancia del caso sigue en el 5 % y el banco lo dice con el resultado.

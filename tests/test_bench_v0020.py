@@ -184,6 +184,21 @@ class TestItsVerdictFollowsTheNumbers:
                                   "inner": ([0.9], "no converge")})
         assert [c.met for c in short] == [True, False]
 
+    def test_a_variant_the_owner_accepted_passes_up_to_its_error(self):
+        """v0.0.82 (spec 020, 054 a): «aceptado» moves the verdict, and only up
+        to its error_maximo; the case's tolerance stays."""
+        from types import SimpleNamespace
+        case = copy.deepcopy(banco.bench_cases()["054-terraplen-su-variable"])
+        variant = copy.deepcopy(next(v for v in case["variantes"] if v["id"] == "a"))
+        want = variant["F"]
+        inside = SimpleNamespace(interval=(1.0495 * want, 1.0547 * want), reason="found")
+        past = SimpleNamespace(interval=(1.0549 * want, 1.0560 * want), reason="found")
+        assert variant["aceptado"]["error_maximo"] == 0.055
+        assert banco.ssr_checks(case, variant, inside)[0].met
+        assert not banco.ssr_checks(case, variant, past)[0].met
+        del variant["aceptado"]
+        assert not banco.ssr_checks(case, variant, inside)[0].met
+
     def test_the_exit_code(self):
         runners = dict(banco.RUNNERS)
         try:

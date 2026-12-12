@@ -22,9 +22,10 @@ modelos. Los números completos están en `Referencias/Analisis_spec020/`, fuera
 - **054: la referencia está bien.** El equilibrio límite (Spencer) del mismo modelo en OGR Slip2D
   da 0.755, 0.903, 1.033 y 1.134, frente a los 0.75, 0.90, 1.03 y 1.13 de Duncan y Wright.
 - **054 a sigue en el borde del 5 %.** Mide +4.95 a +5.5 % y es una diferencia de método: el SSR
-  da la carga de colapso del continuo. El SSR del programa de referencia en la ficha da +4 %. El
-  hallazgo sigue abierto para la propietaria, que puede aceptar el borde o confirmarlo con RS2 (el
-  prompt está en `Referencias/Analisis_spec020/`).
+  da la carga de colapso del continuo. El SSR del programa de referencia en la ficha da +4 %. La
+  propietaria **lo aceptó el 2026-12-12**: la variante lleva el campo «aceptado» (fecha, motivo y
+  error máximo, 5.5 %), y pasa hasta ese error, no más. La tolerancia del caso sigue en el 5 %, y el
+  banco dice la aceptación con el resultado. RS2 no hace falta.
 - **056: el agua de la grieta como presión intersticial reproduce el empuje del equilibrio
   límite** (D3 confirmada). Seca, el SSR da 1.645, frente a 1.650 y 1.669 del equilibrio límite.
 - **056: la franja bajo el pie** baja F un 2 % más que la franja solo tras la coronación (1.566
@@ -42,6 +43,9 @@ modelos. Los números completos están en `Referencias/Analisis_spec020/`, fuera
 - `validacion/casos/056-…/esperado.json` y `caso.md`: valor esperado 1.584, la comparación
   `F_slip2d` y el árbitro anotado.
 - `validacion/casos/054-…/esperado.json` y `caso.md`: `c_kPa` 0.1 con su motivo, búsqueda lineal,
-  lo medido, `F_slip2d` y el hallazgo reescrito. `tests/_cases_020.py` lee `c_kPa`.
+  lo medido, `F_slip2d` y la aceptación de la variante a (sin hallazgo). `tests/_cases_020.py` lee
+  `c_kPa`.
+- `validacion/banco.py`: una variante con «aceptado» pasa hasta su `error_maximo`; test nuevo en
+  `test_bench_v0020` (la aceptación mueve el veredicto, y no más allá de su error).
 - Los modelos de 054 (a a d) y de 056, reescritos.
 - `gui/dialogs/complements.py`: las notas de D2 y D12, con su traducción.
