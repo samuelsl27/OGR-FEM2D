@@ -119,3 +119,6 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
   *Hechas el 2026-12-11* (CHANGELOG_v0.0.82). El borde de 054 a, aceptado por la propietaria el
   2026-12-12: la variante lleva su «aceptado» (hasta 5.5 %), que el banco y el test leen.
+
+*Cerrada el 2026-12-12 por la propietaria*, con D1–D22 de la segunda vuelta y el borde de 054 a
+aceptado.

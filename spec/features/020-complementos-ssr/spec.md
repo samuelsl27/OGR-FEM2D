@@ -1,5 +1,9 @@
 # Spec 020 — Complementos del análisis de taludes por SSR
 
+> **Cerrada el 2026-12-12 por la propietaria**, con D1–D22 en su segunda vuelta (adoptadas por
+> encargo suyo, v0.0.82), el borde de 054 a aceptado (hasta 5.5 %, la tolerancia del caso en el
+> 5 %) y los «RF, uno a uno».
+>
 > **Segunda vuelta de D1–D22 el 2026-12-11 (v0.0.82)**, a petición de la propietaria (abajo, en la
 > revisión): D3 y D8 confirmadas; D2, D6, D12 y D19 con notas; D18 enmendada. **056** explicado: el
 > 1.65 del árbitro es el de la grieta seca; frente al equilibrio límite del mismo modelo (1.584),
@@ -342,9 +346,9 @@ spec añade unos 28 casos (sin los geosintéticos de la 010).
 
 - [x] La spec añadida al plan de desarrollo (ya estaba en su tabla; la sección, el 2026-12-11)
 - [x] Todos los RF con su test en verde («Los RF, uno a uno»)
-- [ ] Los casos que la cierran dentro de la tolerancia fijada antes de medir, con su malla: 052, 053 y 055 sí; 054 y 056, hallazgos para la propietaria
+- [x] Los casos que la cierran dentro de la tolerancia fijada antes de medir, con su malla: 052, 053, 055 y 056 (frente al equilibrio límite del mismo modelo, D18); 054 b, c y d, y 054 a aceptado por la propietaria hasta 5.5 % (2026-12-12)
 - [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [x] Changelog registrando qué se encontró (v0.0.78 a v0.0.81); fichas con su «Seguimiento»
+- [x] Changelog registrando qué se encontró (v0.0.78 a v0.0.82); fichas con su «Seguimiento»
 
 ## Los RF, uno a uno (2026-12-11)
 
