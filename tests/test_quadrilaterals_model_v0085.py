@@ -100,10 +100,13 @@ class TestThroughTheProgram:
             assert np.allclose(s.values, _sigma_xx(s.xy[:, 1], top), rtol=0, atol=1e-7)
 
     def test_a_point(self):
+        # one point in each quarter of its element: some local coordinate
+        # negative in every orientation of the element
         for view in VIEWS.values():
-            got = view.at("sigma_yy", 7.3, -2.2)
-            assert isinstance(got, list) and len(got) == 1, got
-            assert abs(float(got[0][0]) - (Q + G1 * 2.2)) < 1e-7, got
+            for x, y in ((7.3, -2.2), (7.7, -2.2), (7.3, -2.7), (7.7, -2.7)):
+                got = view.at("sigma_yy", x, y)
+                assert isinstance(got, list) and len(got) == 1, (x, y, got)
+                assert abs(float(got[0][0]) - (Q - G1 * y)) < 1e-7, got
 
 
 def _distorted(n):

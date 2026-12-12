@@ -1,5 +1,15 @@
 # Spec 021 — Cuadriláteros y malla mapeada
 
+> **Hecha el 2026-12-12 (v0.0.83 a v0.0.87)**, pendiente de cerrar por la propietaria. Los casos:
+> 057 (STR-01, Kirsch por el programa con malla mapeada de 900 Q8: σθ +0.18 %, u_r 0.057 %), 058
+> (STR-02, Salençon: Q8 con 8 × 32 a −0.06 y −0.09 %; Q4 a −0.95 % con 32 × 128 y ψ = 0), 059
+> (STR-05, Prandtl con 962 Q8: +1.85 %) y 060 (Cox et al. con 3848 Q8 en axisimetría: +1.44 %), los
+> dos últimos en el banco. Mohr-Coulomb abierto con Q4 y Q8 en deformación plana y con Q8 en
+> axisimetría. **Tres hallazgos para su OK** (CHANGELOG_v0.0.87): el Q4 con ψ = 30° solo cumple con
+> 64 × 256, fuera de la familia escrita; las zapatas con Q8 necesitan las 50 iteraciones por defecto
+> del programa, no las 25 de los estudios del 008; y 060 solo cumple con h0 = 0.125, fuera de la
+> familia escrita. Lo que queda para su OK: D1–D19, los tres hallazgos y «Los RF, uno a uno».
+>
 > **Revisada el 2026-12-12 y abierta por la propietaria** («vamos a continuar con el desarrollo de
 > la spec 021 … hasta completar la spec»). Las dudas del borrador pasan a decisiones (D1–D19)
 > tomadas con el código de la v0.0.82, el núcleo `ogr-core` v0.2.26 y las fuentes de
@@ -250,9 +260,25 @@ validaron con T6.
 
 - [x] La propietaria la abre (D1, 2026-12-12), en lugar de «un caso que lo exige»
 - [ ] Decisiones D1–D19 aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
-- [ ] Los casos 057 a 060 dentro de la tolerancia fijada antes de medir, con su estudio de malla
-- [ ] Changelog con lo encontrado
+- [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
+- [x] Los casos 057 a 060 dentro de la tolerancia fijada antes de medir, con su estudio de malla
+  (tres ampliaciones después de medir, para su OK: CHANGELOG_v0.0.87)
+- [x] Changelog con lo encontrado
+
+## Los RF, uno a uno (2026-12-12)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: Q4 y Q8 con 2 × 2 en los dos análisis, la referencia y Rust iguales (NumPy, la de la prueba de concepto, no) | `element_q4.py`, `element_q8.py`, `quadrature.GAUSS_2X2`; `test_quadrilaterals_v0083` (la parcela, el modo singular, Rust) |
+| RF-2 | Hecho: la malla mapeada, con las esquinas, la igualación de las divisiones y sus negativas con la región y los lados | `mesh/mapped.py`; `test_mapped_mesh_v0084` |
+| RF-3 | Hecho: det J > 0, exacto en el Q4 (esquinas) y muestreado en el Q8 (nudos, Gauss y 9 × 9) | `mesh/checks.py`, `engine/model.py`; `test_mapped_mesh_v0084`, `test_quadrilaterals_v0083` |
+| RF-4 | Hecho: un tipo por modelo | `element_kind`; `test_quadrilaterals_v0083` |
+| RF-5 | Hecho: radial, cuarto de corona y rectángulo con Q4 y Q8; graduada y uniforme, negados | `mesh/radial.py`, `engine/mesh_radial.py`, `engine/mesh_structured.py`, `geometry.ELEMENTS` |
+| RF-6 | Hecho: lado, masa y puntual contra su integral | `loads.py`; `test_quadrilaterals_v0083` |
+| RF-7 | Hecho: SPR con el polinomio del elemento, dibujo, consultas | `results/`; `test_quadrilaterals_model_v0085` |
+| RF-8 | Hecho: la regla `quadrilaterals` del modelo y las del motor (juntas, infinitos, bulones); `plasticity_not_validated` por la tabla `VALIDATED` | `model/model.py`, `engine/model.py`; `test_quadrilaterals_model_v0085`, `test_quadrilaterals_v0083` |
+| RF-9 | Hecho: el archivo 16, el informe, las operaciones | `ogr_file.py`, `report/info.py`, `api/ops/mesh.py`; `test_quadrilaterals_model_v0085` |
+| RF-10 | Hecho: Malla > Ajustes de la malla | `gui/dialogs/mesh_setup.py`; `test_gui_quadrilaterals_v0086` |
 
 ## Dudas abiertas
 

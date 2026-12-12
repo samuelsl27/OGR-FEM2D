@@ -471,11 +471,25 @@ class TestTheRules:
                                 infinite_pole=(0.5, 0.5)))
         assert any(p.rule == "infinite" and "quadrilaterals" in p.message for p in inf)
 
-    def test_plasticity_not_yet(self):
+    def test_plasticity_where_a_case_validates_it(self):
+        """Mohr-Coulomb with Q4 and Q8 in plane strain since part E (cases
+        058 and 059) and with Q8 in axisymmetry (060); in axisymmetry with
+        Q4, and the other laws with either, not (D6)."""
+        from ogr_fem2d.engine.reference.drucker_prager import DruckerPrager
         square = [(0, 0), (1, 0), (1, 1), (0, 1)]
-        law = MohrCoulomb(E, NU, 1.0, 0.5, 0.0)
-        for n, elements in ((4, [(0, 1, 2, 3)]),):
-            assert "plasticity_not_validated" in _rules(_model(square, elements, law))
+        eight = with_mids([(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)])
+        mc_law = MohrCoulomb(E, NU, 1.0, 0.5, 0.0)
+        assert "plasticity_not_validated" not in _rules(_model(square, [(0, 1, 2, 3)], mc_law))
+        assert "plasticity_not_validated" not in _rules(_model(eight, [tuple(range(8))], mc_law))
+        axi = _model([(1, 0), (2, 0), (2, 1), (1, 1)], [(0, 1, 2, 3)], mc_law)
+        axi = m.EngineModel(m.AXISYMMETRIC, axi.nodes, axi.elements, axi.materials,
+                            axi.element_material, axi.stages)
+        assert "plasticity_not_validated" in _rules(axi)
+        axi8 = m.EngineModel(m.AXISYMMETRIC, tuple((x + 1.0, y) for x, y in eight),
+                             (tuple(range(8)),), axi.materials, (0,), axi.stages)
+        assert "plasticity_not_validated" not in _rules(axi8)
+        dp = DruckerPrager(E, NU, 1.0, 0.5, 0.0)
+        assert "plasticity_not_validated" in _rules(_model(eight, [tuple(range(8))], dp))
 
 
 # ------------------------------------------------- the meshes of the engine

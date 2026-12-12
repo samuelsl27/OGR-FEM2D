@@ -79,11 +79,8 @@ CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 #: measuring: their meshes are fixed in part D (T11 to T13), since v0.0.81.
 PENDING: dict[str, str] = {
     "037-terraplen-geosintetico-ssr": "spec 016: compared on circles A and B (the owner, 2026-12-08); its strength reduction, a finding, not measured",
-    # spec 021 (T0b): written before measuring; their meshes are fixed in part E
-    "057-kirsch-malla-mapeada-q8": "spec 021, T13",
-    "058-salencon-cuadrilateros": "spec 021, T14",
-    "059-prandtl-zapata-tresca-q8": "spec 021, T15",
-    "060-zapata-circular-cox-q8": "spec 021, T15",
+    # spec 021: 057 and 058 in tests/test_cases_057_058_v0087.py, 059 and 060
+    # in the bench (validacion/banco.py), since v0.0.87
 }
 
 

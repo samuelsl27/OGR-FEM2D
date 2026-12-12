@@ -52,6 +52,8 @@ _spec.loader.exec_module(banco)
 COARSE = (30.0, 30.0, 0.5, 1.5 ** 0.5)       # the first mesh of the studies
 CASE_009 = "009-prandtl-zapata-c-phi"
 CASE_010 = "010-zapata-circular-cox"
+#: the footings with Q8 (spec 021, T15)
+BY_Q8 = ("059-prandtl-zapata-tresca-q8", "060-zapata-circular-cox-q8")
 #: the footings measured through their model, since v0.0.25 (spec 008, T21;
 #: tests/test_cases_013_015_v0025.py)
 BY_MODEL = ("013-prandtl-zapata-tresca-malla-general", "014-prandtl-zapata-c-phi-malla-general",
@@ -92,7 +94,7 @@ def _refused(call, text):
 class TestTheBenchKnowsItsCases:
     def test_the_cases_that_say_bench_are_those_it_runs(self):
         cases = banco.bench_cases()
-        assert set(cases) == set(banco.RUNNERS) == {CASE_009, CASE_010, *BY_MODEL, *BY_SSR}
+        assert set(cases) == set(banco.RUNNERS) == {CASE_009, CASE_010, *BY_Q8, *BY_MODEL, *BY_SSR}
         for name, case in cases.items():
             assert case["por_que_en_el_banco"].strip(), name
             if name in BY_SSR:
@@ -120,6 +122,18 @@ class TestTheBenchKnowsItsCases:
         assert CASE_009 in out.getvalue() and CASE_010 in out.getvalue()
         with contextlib.redirect_stdout(io.StringIO()):
             assert banco.main(["no-such-case"]) == 1
+
+
+class TestTheQuadrilaterals:
+    def test_the_q8_footings_are_meshed_with_q8(self):
+        """Spec 021 (T15): the bench takes the element of the case; the
+        coarsest mesh of the study (h0 = 1 m), two settlements."""
+        for name in BY_Q8:
+            case = banco.bench_cases()[name]
+            assert case["modelo"]["malla"]["elemento"] == "Q8"
+            got, failure = banco.footing_curve(_cheap(case), banco.footing_law(case, case["variantes"][0]),
+                                               (30.0, 30.0, 1.0, 1.5), [0.25, 0.5])
+            assert failure is None and len(got) == 2 and 0.0 < got[0] < got[1], (name, got)
 
 
 class TestTheBenchReadsTheCase:

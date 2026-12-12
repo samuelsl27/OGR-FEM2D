@@ -45,7 +45,12 @@
           "como": "|P(32 delta_e) - P(24 delta_e)| / P(32 delta_e) <= 0.005",
           "tolerancia_relativa": 0.005
         }
-      ]
+      ],
+      "ley": {
+        "ley": "mohr_coulomb",
+        "phi": 0.0,
+        "psi": 0.0
+      }
     }
   ],
   "modelo": {
@@ -67,8 +72,28 @@
       "unidad": "MPa y grados"
     },
     "contorno": "x = 0: u = 0 (simetria); x = W: u = 0; y = -D: u = v = 0",
-    "malla": null,
-    "fases_de_los_estudios": "las del caso 008: tolerancia 1e-10, 25 iteraciones, 20 escalones, 8 particiones, la busqueda lineal de Crisfield (1991) con sus valores"
+    "malla": {
+      "generador": "tests/_footing.py, la del caso 008 con Q8",
+      "elemento": "Q8",
+      "h0": 0.25,
+      "crecimiento": 1.1066819197003217,
+      "estudio": "familia h0 = 1.0, 0.5, 0.25, 0.125 m con g = 1.5^(1/2^k), W = D = 30 m: P_lim +6.339 %, +3.504 % y, con 25 iteraciones, la de 0.25 no converge en 32 delta_e (llega a 24 delta_e con +1.815 %) y la de 0.125 en 12 delta_e (+0.818 % en 8 delta_e); con 50 iteraciones la de 0.25 llega a 32 delta_e con +1.845 % y meseta 0.030 %. Orden 1 en h0, como el T6 del caso 008 (+2.71 y +1.39 % con 0.5 y 0.25): el Q8 no converge antes que el T6 en esta zapata (spec/features/021-cuadrilateros-y-malla-mapeada/comprobaciones/estudio_059_060.py)"
+    },
+    "fases_de_los_estudios": {
+      "tolerancia": 1e-10,
+      "iteraciones_max": 50,
+      "escalones": 20,
+      "particiones_max": 8,
+      "busqueda_lineal": {
+        "beta_ls": 0.8,
+        "amp": 5.0,
+        "eta_max": 25.0,
+        "eta_min": 0.01,
+        "busquedas": 6
+      },
+      "por_que": "los del caso 008 con 50 iteraciones",
+      "hallazgo": "2026-12-12, tras medir (spec 021, T15): con las 25 iteraciones de los estudios del caso 008 el Newton no converge en la ultima fase de la malla de 0.25 ni en la 12 delta_e de la de 0.125; con 50, el valor por defecto del programa desde la enmienda de la propietaria del caso 008 (2026-11-29, por lo mismo con T6), si. Cambiar las iteraciones despues de medir es para el OK de la propietaria; la tolerancia no cambia"
+    }
   },
   "estudios": {
     "malla": {
@@ -76,5 +101,7 @@
       "criterio": "el error de P_lim tiene que bajar al refinar; la malla del caso es la primera que cumple el 2 % y la meseta. Si ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia"
     }
   },
-  "notas": "Escrito antes de la primera medida (spec 021, T0b): la malla a null; la rellena el estudio sin cambiar los criterios."
+  "notas": "Escrito antes de la primera medida (spec 021, T0b): la malla a null; la rellena el estudio sin cambiar los criterios.",
+  "se_corre_en": "banco",
+  "por_que_en_el_banco": "con su malla (962 Q8) la curva son unos 3 minutos con la variante de Rust; va con la del caso 008 en el banco (validacion/banco.py)"
 }

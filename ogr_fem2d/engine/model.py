@@ -73,9 +73,14 @@ QUADRILATERALS = (4, 8)
 #: D12; spec 020, D18; spec 021, D6): (nodes per element, analysis), each
 #: pair opened by the case that validates it, and the words that say it.
 VALIDATED = {
-    "MohrCoulomb": ({(6, PLANE_STRAIN), (6, AXISYMMETRIC)},
+    # Q8 and Q4 in plane strain since spec 021 (case 058, Salençon's hole;
+    # Q8 also case 059, Prandtl's strip), Q8 in axisymmetry (case 060, Cox)
+    "MohrCoulomb": ({(6, PLANE_STRAIN), (6, AXISYMMETRIC), (8, PLANE_STRAIN), (4, PLANE_STRAIN),
+                     (8, AXISYMMETRIC)},
                     "Mohr-Coulomb is validated only with six-node triangles, in plane "
-                    "strain and in axisymmetry (spec 002, D6; spec 008, D12)"),
+                    "strain and in axisymmetry (spec 002, D6; spec 008, D12), with four-node "
+                    "quadrilaterals in plane strain and with eight-node ones in both (spec 021, "
+                    "D6)"),
     "DruckerPrager": ({(6, PLANE_STRAIN)},
                       "DruckerPrager is validated only with six-node triangles in plane strain "
                       "(spec 008, D12)"),

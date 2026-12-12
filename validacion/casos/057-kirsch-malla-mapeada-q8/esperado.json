@@ -50,12 +50,19 @@
     },
     "contorno": "el cuadrado exterior fijo en las dos direcciones (el del caso 005)",
     "fase": "una: los elementos del hueco inactivos y nada mas",
-    "malla": null
+    "malla": {
+      "generador": "la malla mapeada del programa (tests/_cases_021.py, kirsch_blocks; el modelo.ogrfem2d del caso)",
+      "elemento": "Q8",
+      "n": 10,
+      "m": 5,
+      "estudio": "familia n = 10, 20, 40 con m = n/2 (3600 a 14 400 Q8): error de sigma_theta en los puntos de Gauss +0.183, +0.046, +0.019 %; de u_r(a) 0.057, 0.028, 0.023 %. La de n = 10 (900 Q8) es la primera que cumple las dos (spec/features/021-cuadrilateros-y-malla-mapeada/comprobaciones/estudio_057.py)"
+    }
   },
   "estudios": {
     "malla": {
       "que": "malla mapeada de Q8 del programa (spec 021, D8): n divisiones en cada cuarto del circulo y de cada cuadrado (n en cada lado del nucleo) y m divisiones radiales en cada anillo de bloques; familia n = 4, 8, 16 con m = n en los tres anillos de la roca y n/2 en el del hueco",
-      "criterio": "el error de las dos magnitudes tiene que bajar al refinar; la malla del caso es la primera que cumple el 0.5 % en las dos. Si ninguna cumple, o el error no baja, es un hallazgo y no se afloja la tolerancia"
+      "criterio": "el error de las dos magnitudes tiene que bajar al refinar; la malla del caso es la primera que cumple el 0.5 % en las dos. Si ninguna cumple, o el error no baja, es un hallazgo y no se afloja la tolerancia",
+      "enmienda": "2026-12-12, antes de la primera medida (spec 021, T13): la familia escrita (n = 4, 8, 16) no se puede mallar: cada cuarto del circulo es un arco de 90 grados y necesita al menos 9 divisiones (spec 003, D15). La familia pasa a n = 10, 20, 40 (el primer multiplo de 10 por encima de 9 y sus dobles) con m = n/2 en los cuatro anillos de bloques (el del hueco incluido); el nucleo, n x n. El criterio no cambia"
     }
   },
   "notas": "Escrito antes de la primera medida (spec 021, T0b): la malla a null; la rellena el estudio sin cambiar los criterios. Comprueba de una vez el Q8, la malla mapeada con arcos, el archivo, la traducción y los resultados del programa."

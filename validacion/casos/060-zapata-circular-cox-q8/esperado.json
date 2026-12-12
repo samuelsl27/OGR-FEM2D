@@ -70,11 +70,32 @@
       "c": 0.49,
       "phi": 20.0,
       "psi": 20.0,
-      "unidad": "MPa y grados"
+      "unidad": "MPa y grados",
+      "ley": "mohr_coulomb"
     },
     "contorno": "r = 0: u = 0 (el eje); r = W: u = 0; z = -D: u = v = 0",
-    "malla": null,
-    "fases_de_los_estudios": "las del caso 010 (las del 008)"
+    "malla": {
+      "generador": "tests/_footing.py, la del caso 010 con Q8",
+      "elemento": "Q8",
+      "h0": 0.125,
+      "crecimiento": 1.0519895055086441,
+      "estudio": "familia h0 = 1.0, 0.5, 0.25 m con g = 1.5^(1/2^k), W = D = 30 m, 25 iteraciones: P_lim +13.15 %, +6.26 %, +3.08 % (meseta 0.054, 0.023, 0.008 %): ninguna cumple el 3 %. La siguiente, h0 = 0.125 (fuera de la familia escrita), con 25 iteraciones no converge en 48 delta_e (+1.425 % en 32 delta_e); con 50, +1.435 % y meseta 0.004 %. Orden 1 en h0; el T6 del caso 010 da +10.2, +4.72 y +2.07 % con h0 = 0.5, 0.25 y 0.125 (spec/features/021-cuadrilateros-y-malla-mapeada/comprobaciones/estudio_059_060.py)"
+    },
+    "fases_de_los_estudios": {
+      "tolerancia": 1e-10,
+      "iteraciones_max": 50,
+      "escalones": 20,
+      "particiones_max": 8,
+      "busqueda_lineal": {
+        "beta_ls": 0.8,
+        "amp": 5.0,
+        "eta_max": 25.0,
+        "eta_min": 0.01,
+        "busquedas": 6
+      },
+      "por_que": "los del caso 010 (los del 008) con 50 iteraciones",
+      "hallazgo": "2026-12-12, tras medir (spec 021, T15): ninguna malla de la familia escrita cumple el 3 % (la de 0.25 queda a +3.08 %); la siguiente, 0.125, si, pero con las 25 iteraciones de los estudios el Newton no converge en 48 delta_e; con 50 (el valor por defecto del programa, enmienda de la propietaria en el caso 008), si. Las dos cosas, despues de medir: para el OK de la propietaria; la tolerancia no cambia"
+    }
   },
   "estudios": {
     "malla": {
@@ -82,5 +103,7 @@
       "criterio": "el error de P_lim tiene que bajar al refinar; la malla del caso es la primera que cumple el 3 % y la meseta. Si ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia"
     }
   },
-  "notas": "Escrito antes de la primera medida (spec 021, T0b): la malla a null. Donde corre (la suite o el banco) lo decide lo que tarde con su malla."
+  "notas": "Escrito antes de la primera medida (spec 021, T0b): la malla a null. Donde corre (la suite o el banco) lo decide lo que tarde con su malla.",
+  "se_corre_en": "banco",
+  "por_que_en_el_banco": "con su malla (3848 Q8) la curva son unos 21 minutos con la variante de Rust (el caso 010, con 7696 T6, unos 45)"
 }

@@ -108,10 +108,16 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte E — v0.0.87: los casos y el cierre
 
-- [ ] T13. **057**: el modelo en bloques, su estudio de malla, la medida.
-- [ ] T14. **058**: Q4 y Q8, ψ = 0 y 30°, sus estudios, las medidas; la plasticidad del Q4 y del Q8
+- [x] T13. **057**: el modelo en bloques, su estudio de malla, la medida.
+- [x] T14. **058**: Q4 y Q8, ψ = 0 y 30°, sus estudios, las medidas; la plasticidad del Q4 y del Q8
   en deformación plana, abierta si cumplen.
-- [ ] T15. **059 y 060**: las zapatas con Q8, sus estudios y las medidas; la plasticidad del Q8 en
+- [x] T15. **059 y 060**: las zapatas con Q8, sus estudios y las medidas; la plasticidad del Q8 en
   axisimetría, abierta si cumple.
-- [ ] T16. **Cierre**: «Los RF, uno a uno» en `spec.md`; las fichas con su «Seguimiento»; el plan
+- [x] T16. **Cierre**: «Los RF, uno a uno» en `spec.md`; las fichas con su «Seguimiento»; el plan
   de desarrollo; el changelog, la versión 0.0.87, la suite entera.
+
+  *Hechas el 2026-12-12* (CHANGELOG_v0.0.87). 057 (+0.18 % y 0.057 %, 900 Q8, en la suite); 058 (Q8
+  con 8 × 32; Q4 con 32 × 128 y 64 × 256, en la suite con Rust); 059 (+1.85 %, 962 Q8) y 060
+  (+1.44 %, 3848 Q8), en el banco. La familia de 057 se enmendó antes de medir (los arcos de 90°
+  piden 9 divisiones como poco). **Hallazgos para la propietaria**: el Q4 con ψ = 30° y el 060 solo
+  cumplen con la malla siguiente a la familia escrita, y las zapatas con Q8 piden 50 iteraciones.

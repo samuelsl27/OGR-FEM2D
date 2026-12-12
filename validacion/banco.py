@@ -127,7 +127,9 @@ def footing_curve(case: dict, law, mesh=None, factors=None, say=None):
     material = case["modelo"]["material"]
     p_lim = case["valor_esperado"]["valor"]
     factors = list(case["variantes"][0]["asientos"]["f"] if factors is None else factors)
-    grid = ft.mesh_for(*(case_mesh(case) if mesh is None else mesh))
+    # the element of the case: six-node triangles, or the Q8 of spec 021
+    npe = {"Q8": 8}.get(case["modelo"].get("malla", {}).get("elemento"), 6)
+    grid = ft.mesh_for(*(case_mesh(case) if mesh is None else mesh), npe)
     delta_e = ft.elastic_settlement(grid, RUST, p_lim, material["E"], material["nu"], kind)
     model = ft.rigid(grid, [f * delta_e for f in factors], study_settings(case), law, kind)
     pressures, failure, t0 = [], None, time.perf_counter()
@@ -438,6 +440,9 @@ RUNNERS = {
     "021-arai-tagyo-ej1-ssr": run_ssr_case,
     "022-talud-sumergido-ssr": run_ssr_case,
     "023-arai-tagyo-ej3-ssr": run_ssr_case,
+    # spec 021 (T15): the footings with eight-node quadrilaterals
+    "059-prandtl-zapata-tresca-q8": run_footing,
+    "060-zapata-circular-cox-q8": run_footing,
     # spec 020 (T11 to T13)
     "053-talud-sismico-loukidis": run_ssr_case,
     "054-terraplen-su-variable": run_ssr_case,

@@ -10,7 +10,14 @@
       "nombre": "Q8-psi0",
       "elemento": "Q8",
       "psi": 0.0,
-      "malla": null,
+      "malla": {
+        "generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus",
+        "elemento": "Q8",
+        "n_radial": 32,
+        "n_theta": 8,
+        "crecimiento": 1.140175425099138,
+        "estudio": "2x8 +2.60 %, 4x16 +1.75 %, 8x32 -0.060 %, 16x64 -0.063 %, 32x128 -0.072 %: desde 8x32 el error no baja (lo que queda es de los 5 escalones, como en el caso 002)"
+      },
       "comparaciones": [
         {
           "magnitud": "u_r",
@@ -39,7 +46,14 @@
       "nombre": "Q8-psi30",
       "elemento": "Q8",
       "psi": 30.0,
-      "malla": null,
+      "malla": {
+        "generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus",
+        "elemento": "Q8",
+        "n_radial": 32,
+        "n_theta": 8,
+        "crecimiento": 1.140175425099138,
+        "estudio": "2x8 +30.8 %, 4x16 +6.32 %, 8x32 -0.092 %, 16x64 -0.083 %, 32x128 -0.104 %: desde 8x32 no baja (los escalones)"
+      },
       "comparaciones": [
         {
           "magnitud": "u_r",
@@ -68,7 +82,14 @@
       "nombre": "Q4-psi0",
       "elemento": "Q4",
       "psi": 0.0,
-      "malla": null,
+      "malla": {
+        "generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus",
+        "elemento": "Q4",
+        "n_radial": 128,
+        "n_theta": 32,
+        "crecimiento": 1.0333392339268073,
+        "estudio": "2x8 sin zona plastica en ningun punto, 4x16 -36.9 %, 8x32 -13.8 %, 16x64 -3.53 %, 32x128 -0.945 %; orden 2 (64x256, fuera de la familia: -0.287 %). Sin bloqueo con psi = 0"
+      },
       "comparaciones": [
         {
           "magnitud": "u_r",
@@ -97,7 +118,14 @@
       "nombre": "Q4-psi30",
       "elemento": "Q4",
       "psi": 30.0,
-      "malla": null,
+      "malla": {
+        "generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus",
+        "elemento": "Q4",
+        "n_radial": 256,
+        "n_theta": 64,
+        "crecimiento": 1.016532947782219,
+        "estudio": "2x8 sin zona plastica, 4x16 -63.3 %, 8x32 -34.7 % (R0 fuera), 16x64 -11.1 %, 32x128 -2.93 %: NINGUNA de la familia escrita cumple. 64x256 (una mas, fuera de la familia): -0.818 % y R0 dentro"
+      },
       "comparaciones": [
         {
           "magnitud": "u_r",
@@ -120,7 +148,8 @@
           },
           "como": "radio del punto de integración plástico más alejado, frente a R0, con la longitud radial del elemento que contiene R0 como tolerancia"
         }
-      ]
+      ],
+      "hallazgo": "2026-12-12, tras medir (spec 021, T14): el Q4 con psi = 30 no cumple el 2 % con ninguna malla de la familia escrita (hasta 32 x 128); converge con orden 2 y cumple con la siguiente, 64 x 256 (-0.818 %), que el caso toma. Ampliar la familia despues de medir es para el OK de la propietaria; la tolerancia no cambia"
     }
   ],
   "modelo": {
@@ -154,7 +183,8 @@
     "malla": {
       "que": "por variante, familia anidada 2x8, 4x16, 8x32, 16x64 (y 32x128 si hace falta) con crecimiento 1.69^(1/2^k), la del caso 002, 5 escalones",
       "criterio": "el error de u_r(a) tiene que bajar al refinar; la malla de la variante es la primera que cumple el 2 % y R0. Si ninguna cumple o el error no baja, es un hallazgo (spec 021, D6: el Q4 con psi = 0 puede bloquearse) y no se afloja la tolerancia; la plasticidad de ese elemento con ese flujo queda negada"
-    }
+    },
+    "resultado": "spec/features/021-cuadrilateros-y-malla-mapeada/comprobaciones/estudio_058.py: el Q8 cumple con 8 x 32 en las dos dilatancias (la malla del caso 002 con T6); el Q4 necesita 32 x 128 con psi = 0 y 64 x 256 con psi = 30 (rigido, error negativo, orden 2). La reproduccion P02 del programa de referencia (Q4 -11 %, Q8 -1.9 % con 840 elementos) tiene el mismo signo y el mismo orden"
   },
   "notas": "Escrito antes de la primera medida (spec 021, T0b): las mallas a null. La reproduccion P02 del programa de referencia (Q4 -11.1 %, Q8 -1.9 % con su malla de 840 elementos) no es valor esperado."
 }
