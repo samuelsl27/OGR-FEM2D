@@ -443,6 +443,9 @@ class MainWindow(QMainWindow):
         if state == "stale":
             return tr("Mesh of another geometry: Mesh > Discretize and Mesh")
         npe = m.mesh.notes.get("nodes_per_element") or len(m.mesh.elements[0])
+        if npe in (4, 8):                                  # spec 021
+            return tr("Mesh: %d nodes, %d elements Q%d") % (len(m.mesh.nodes),
+                                                           len(m.mesh.elements), npe)
         return tr("Mesh: %d nodes, %d elements T%d") % (len(m.mesh.nodes),
                                                        len(m.mesh.elements), npe)
 
@@ -460,6 +463,11 @@ class MainWindow(QMainWindow):
         worst = notes.get("quality", {}).get("min_angle", {}).get("worst")
         if worst is not None:
             lines.append(tr("Smallest angle of the mesh: %.2f°") % worst)
+        # the rule of the quadrilaterals (spec 021, D3, D15): it moves the number
+        if notes.get("nodes_per_element") == 8:
+            lines.append(tr("Eight-node quadrilaterals with the reduced 2 x 2 Gauss rule"))
+        elif notes.get("nodes_per_element") == 4:
+            lines.append(tr("Four-node quadrilaterals with the 2 x 2 Gauss rule"))
         for w in m.mesh.warnings:
             lines.append(tr("Warning of the mesher: %s") % w)
         return "\n".join(lines)
@@ -906,8 +914,12 @@ class MainWindow(QMainWindow):
             got = self.session.call("mesh_collect", job_id=job)
         except OgrApiError as err:
             return self._said_refusal(err)
-        said = tr("Meshed: %d nodes, %d elements; smallest angle %.1f° (B = %.4g).") % (
-            got["nodes"], got["elements"], got["min_angle"] or 0.0, got["quality_bound"])
+        if got["quality_bound"] is None:                 # the mapped mesh (spec 021)
+            said = tr("Meshed: %d nodes, %d elements, mapped.") % (got["nodes"],
+                                                                     got["elements"])
+        else:
+            said = tr("Meshed: %d nodes, %d elements; smallest angle %.1f° (B = %.4g).") % (
+                got["nodes"], got["elements"], got["min_angle"] or 0.0, got["quality_bound"])
         if got["warnings"]:
             said += " " + tr("Warnings of the mesher: %d (see the mesh on the status bar).") \
                 % len(got["warnings"])

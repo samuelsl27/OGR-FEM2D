@@ -44,6 +44,7 @@ Author: Samuel Sáez López (UPCT)
 from __future__ import annotations
 
 from ..engine import initial_stress as ini
+from ..engine import topology as tp
 from ..engine.model import POINTS_PER_ELEMENT, EngineModel, Problem
 from . import conventions
 from . import model as md
@@ -108,8 +109,7 @@ def _per_element_stratum(base: EngineModel, f: md.GravityField, field, pressures
     per = POINTS_PER_ELEMENT[(base.nodes_per_element, base.analysis)]
     out = []
     for e, element in enumerate(base.elements):
-        corners = [base.nodes[n] for n in element[:3]]
-        s = _stratum_of(sum(p[1] for p in corners) / 3.0, f)
+        s = _stratum_of(tp.centroid(base.nodes, element)[1], f)
         for g in range(e * per, (e + 1) * per):
             _sxx, syy, _szz, txy = field[g]
             if pressures is not None:

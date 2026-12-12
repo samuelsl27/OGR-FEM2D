@@ -509,3 +509,14 @@ detrás, entre corchetes.
   (`water`: `dry`, `filled`, `percent_filled`, `filled_below_elevation` o `filled_to_depth`).
 
 Un archivo de una versión anterior se lee sin nada de eso y se escribe como 15.
+
+### Versión 16 (spec 021, D14)
+
+- `mesh_settings`: `nodes_per_element` admite 4 y 8 (cuadriláteros, solo con la malla mapeada) y
+  `kind` admite `mapped` (la malla mapeada, con su `size`).
+- `mesh`: elementos de 4 u 8 nudos, en el orden de Zienkiewicz y Taylor (2000), fig. 8.10 (las
+  esquinas antihorarias y, en el Q8, el nudo del lado k en el lugar 4 + k); en las notas de una
+  malla mapeada, `divisions_asked`, `divisions` y `regions`.
+
+Sin claves nuevas: un archivo de la 15 se lee igual y se escribe como 16. El cambio de versión es
+para que un programa anterior diga «ábrelo con uno posterior» y no un error de la malla.

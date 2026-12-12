@@ -29,6 +29,7 @@ from dataclasses import replace
 
 import _models
 from ogr_fem2d.engine.initial_stress import Stratum
+from ogr_fem2d.mesh import geometry as g
 from ogr_fem2d.model import model as md
 
 T = _models.tunnel()
@@ -121,6 +122,12 @@ CASES = {
               "tension crack 'nope'"),
     "seismic": (replace(T, stages=tuple(replace(s, kh=float("nan")) for s in T.stages)),
                 "stage 0"),
+    # spec 021 (D12): the tunnel is excavated in no stage of a consolidation,
+    # but its rock is undrained and its mesh of quadrilaterals
+    "quadrilaterals": (replace(T, mesh_settings=g.MeshSettings(kind="mapped", nodes_per_element=8,
+                                                               size=1.0),
+                               materials=(replace(T.materials[0], drainage=md.UNDRAINED),)),
+                       "mesh settings"),
     "variation": (replace(T, materials=(replace(T.materials[0], variations=(
         md.Variation("phi", md.DATUM, 0.0, 1.0),)),)), "variation of 'phi'"),
 }

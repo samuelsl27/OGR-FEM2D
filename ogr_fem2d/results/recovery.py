@@ -16,13 +16,17 @@ Method*, 5th ed., vol. 1, §14.3-14.4, pp. 375-380:
   14.28), minimising the sum of squares at the n sampling points (Eq.
   14.29): a = A^-1 b, A = sum p_k^T p_k, b = sum p_k^T sigma_i(x_k, y_k)
   (Eqs. 14.30-14.31). Here p = [1, x, y] for three-node triangles and
-  [1, x, y, x^2, xy, y^2] for six-node ones, in coordinates local to the
+  [1, x, y, x^2, xy, y^2] for six-node ones; for the quadrilaterals (spec
+  021, D11), the terms of their own displacement, "identical order to
+  these occurring in the shape function" (p. 377): [1, x, y, xy] for four
+  nodes and [1, x, y, x^2, xy, y^2, x^2 y, x y^2] for eight (§8.6), in
+  coordinates local to the
   patch (centred on its node and divided by its size, so that A is well
   conditioned: the fit is the same polynomial);
 * the patch is assembled at an interior corner node with the elements that
-  have it, and determines that node and, with six-node triangles, the
-  mid-side nodes of the sides that leave it (Fig. 14.8, p. 378, read on the
-  page: the black nodes);
+  have it, and determines that node and, with six-node triangles and
+  eight-node quadrilaterals, the mid-side nodes of the sides that leave it
+  (Fig. 14.8, p. 378, read on the page: the black nodes);
 * "on external boundaries and indeed on interfaces where stresses are
   discontinuous the nodal values should be calculated from interior
   patches" (p. 379 and Fig. 14.9): a node on the boundary of the material
@@ -78,6 +82,17 @@ MAX_CONDITION = 1e10
 #: the corners of each side of a triangle and its mid-side node (six nodes)
 SIDES = ((0, 1, 3), (1, 2, 4), (2, 0, 5))
 
+#: the polynomial of each element (Eq. 14.28) and that of the fit to one
+#: element's own points, by its number of nodes (spec 021, D11)
+TERMS = {3: 1, 6: 2, 4: "bilinear", 8: "serendipity"}
+OWN = {3: 0, 6: 1, 4: 0, 8: 1}
+
+
+def _sides_of(n_per: int) -> tuple[tuple[int, int, int | None], ...]:
+    """(corner, corner, mid-side or None) of every side, local indices."""
+    c = 4 if n_per in (4, 8) else 3
+    return tuple((k, (k + 1) % c, c + k if n_per in (6, 8) else None) for k in range(c))
+
 
 @dataclass(frozen=True)
 class Recovered:
@@ -86,9 +101,16 @@ class Recovered:
     notes: dict = field(default_factory=dict)
 
 
-def basis(x, y, degree: int) -> np.ndarray:
+def basis(x, y, degree) -> np.ndarray:
+    """The terms of the polynomial: complete of ``degree`` 0, 1 or 2, or
+    those of the quadrilaterals' displacement, "bilinear" (1, x, y, xy) and
+    "serendipity" (and x^2, y^2, x^2 y, x y^2)."""
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
     terms = [np.ones_like(x)]
+    if degree == "bilinear":
+        return np.stack(terms + [x, y, x * y], axis=-1)
+    if degree == "serendipity":
+        return np.stack(terms + [x, y, x * x, x * y, y * y, x * x * y, x * y * y], axis=-1)
     if degree >= 1:
         terms += [x, y]
     if degree >= 2:
@@ -134,7 +156,10 @@ def recover(nodes, elements, element_material, active, points_xy, point_element,
     points_xy = np.asarray(points_xy, dtype=float)
     values = np.asarray(values, dtype=float)
     n_el, n_per = elements.shape
-    degree = 2 if n_per == 6 else 1
+    degree = TERMS[n_per]
+    sides = SIDES if n_per in (3, 6) else _sides_of(n_per)
+    corners = 4 if n_per in (4, 8) else 3
+    quadratic = n_per in (6, 8)
     comps = values.shape[1]
     point_element = np.asarray(point_element)
     per = len(point_element) // n_el
@@ -150,21 +175,21 @@ def recover(nodes, elements, element_material, active, points_xy, point_element,
         side_count: dict = defaultdict(int)
         for e in zone:
             ne = el[e]
-            for a, b, _m in SIDES:
+            for a, b, _m in sides:
                 p, q = ne[a], ne[b]
                 side_count[(p, q) if p < q else (q, p)] += 1
         boundary = set()
         for e in zone:
             ne = el[e]
-            for a, b, m in SIDES:
+            for a, b, m in sides:
                 p, q = ne[a], ne[b]
                 if side_count[(p, q) if p < q else (q, p)] == 1:
                     boundary.update((p, q))
-                    if n_per == 6:
+                    if quadratic:
                         boundary.add(ne[m])
         around: dict = defaultdict(list)
         for e in zone:
-            for a in range(3):
+            for a in range(corners):
                 around[el[e][a]].append(e)
         total: dict = {}
         count: dict = defaultdict(int)
@@ -182,9 +207,9 @@ def recover(nodes, elements, element_material, active, points_xy, point_element,
             determined = {centre_node}
             for e in patch:
                 ne = el[e]
-                local = ne[:3].index(centre_node)
-                if n_per == 6:
-                    for a, b, m in SIDES:
+                local = ne[:corners].index(centre_node)
+                if quadratic:
+                    for a, b, m in sides:
                         if local in (a, b):
                             determined.add(ne[m])
                 determined.update(n for n in ne if n in boundary)
@@ -204,7 +229,7 @@ def recover(nodes, elements, element_material, active, points_xy, point_element,
             if not missing:
                 continue
             idx = np.arange(e * per, (e + 1) * per)
-            own = fit(points_xy[idx], values[idx], degree - 1, points_xy[idx].mean(axis=0))
+            own = fit(points_xy[idx], values[idx], OWN[n_per], points_xy[idx].mean(axis=0))
             if own is None:                       # degree - 1 = 0 or 1 always fits here
                 own = fit(points_xy[idx], values[idx], 0, points_xy[idx].mean(axis=0))
             for a in missing:

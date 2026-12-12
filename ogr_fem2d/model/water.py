@@ -77,6 +77,7 @@ from ogr_core.hydraulic import water_rules as wr
 from ogr_core.materials import PorePressureType
 
 from ..engine import model as em
+from ..engine import topology as tp
 from ..engine.initial_stress import integration_point_coordinates
 from ..engine.model import Problem
 from . import field
@@ -142,11 +143,9 @@ class _Mesh:
 
     def __init__(self, base: em.EngineModel, active):
         self.index = [e for e, on in enumerate(active) if on]
-        six = base.nodes_per_element == 6
         polys = []
         for e in self.index:
-            el = base.elements[e]
-            order = (el[0], el[3], el[1], el[4], el[2], el[5]) if six else el
+            order = tp.ring(base.elements[e])
             polys.append(shapely.Polygon([base.nodes[n] for n in order]))
         self.polys = np.array(polys, dtype=object)
         self.tree = shapely.STRtree(self.polys)
@@ -272,7 +271,7 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
             wt = wr.water_table_level(surfaces, x)
             # a point on the water table (a mid-side point of a side on it) is
             # of the side its element is on (found in T7: the field moved)
-            centroid = sum(base.nodes[n][1] for n in base.elements[g // per][:3]) / 3.0
+            centroid = tp.centroid(base.nodes, base.elements[g // per])[1]
             below = wt is not None and (wt > y or (wt == y and centroid < wt))
             weights.append(float(wr.unit_weight_for(
                 mat.unit_weight, mat.sat_unit_weight if mat.sat_unit_weight is not None
@@ -367,19 +366,17 @@ def _ponded(m: md.Model, base: em.EngineModel, mesh: _Mesh, surfaces, active
     for e, on in enumerate(active):
         if not on:
             continue
-        el = base.elements[e]
-        for k in range(3):
-            count.setdefault(frozenset((el[k], el[(k + 1) % 3])), []).append((e, k))
+        for k, (a, b, _mid) in enumerate(tp.sides(base.elements[e])):
+            count.setdefault(frozenset((a, b)), []).append((e, k))
     sides = [found[0] for found in count.values() if len(found) == 1]
     if not sides:
         return ()
     eps = 1e-6 * mesh.scale
     probes, ends = [], []
     for e, k in sides:
-        el = base.elements[e]
-        a, b = base.nodes[el[k]], base.nodes[el[(k + 1) % 3]]
-        mid = base.nodes[el[k + 3]] if base.nodes_per_element == 6 else (
-            0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]))
+        ia, ib, im = tp.sides(base.elements[e])[k]
+        a, b = base.nodes[ia], base.nodes[ib]
+        mid = base.nodes[im] if im is not None else (0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]))
         dx, dy = b[0] - a[0], b[1] - a[1]
         n = (dy, -dx)                                  # outward of an anticlockwise element
         size = (n[0] ** 2 + n[1] ** 2) ** 0.5

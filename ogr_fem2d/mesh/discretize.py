@@ -28,7 +28,9 @@ How many divisions a segment gets:
 * uniform mesh (D5): the fewest divisions whose pieces are no longer than
   the size h, ceil(L / h); with an approximate number of elements N instead
   of h, h comes from the area of the equilateral triangle,
-  h^2 = 4 A / (sqrt(3) N), A being the area of the meshed domain.
+  h^2 = 4 A / (sqrt(3) N), A being the area of the meshed domain;
+* mapped mesh (spec 021, D8): those of the uniform one with the size h,
+  then made equal on the opposite sides of every region (``mapped.divisions``).
 
 The windows (D9) are not looked at here: they bound the refinement (T11).
 
@@ -130,6 +132,13 @@ def divisions(m: g.MeshInput) -> tuple[tuple[g.Segment, int], ...]:
     segs = g.segments(m)
     st = m.settings
     count: dict[int, int] = {}
+    if st.kind == g.MAPPED:
+        from . import mapped
+        problems = mapped.problems_of(m)
+        _asked, given, more = mapped.divisions(m) if not problems else ({}, {}, [])
+        if problems or more:
+            raise g.MeshInputError(problems + more)
+        return tuple((s, given[k]) for k, s in enumerate(segs))
     if st.kind == g.GRADED:
         targets = g.graded_targets(segs)
         if targets:
@@ -193,7 +202,8 @@ def discretize(m: g.MeshInput, more: Mapping[int, int] | None = None) -> Discret
         ids = list(range(len(points), len(points) + len(inner)))
         points.extend(inner)
         out.append(DiscreteSegment(s, (s.a, *ids, s.b)))
-    size = uniform_size(m) if m.settings.kind == g.UNIFORM else None
+    size = (uniform_size(m) if m.settings.kind == g.UNIFORM
+            else m.settings.size if m.settings.kind == g.MAPPED else None)
     # the joints (spec 015): a segment inside a region takes, in a graded
     # mesh, its two ends (the refinement splits it where it must), and in a
     # uniform one ceil(L / h) divisions; one on a side keeps the side's nodes

@@ -27,6 +27,14 @@ A determinant below ``model.SLIVER`` times twice the square of the longest
 side is taken as zero: it is the engine's own threshold for a degenerate
 corner triangle (2A <= 2 SLIVER L^2).
 
+The quadrilaterals (spec 021, D7). In the four-node element det J is
+linear in xi and in eta (the xi eta terms of dx/dxi dy/deta and dx/deta
+dy/dxi cancel), so its minimum over the square is at a corner: the four
+corners give it exactly. In the eight-node element det J has degree 3 in
+each direction, and its minimum is SAMPLED, not found: at the eight nodes,
+the four integration points and a grid of 9 x 9 points of the square
+(``GRID``), which the message says.
+
 **A conforming, connected mesh** (RF-14), on the corners:
 
 * every side belongs to one or two elements, and no node lies inside a
@@ -46,8 +54,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from ..engine import topology as tp
 from ..engine.model import SLIVER, Problem
-from ..engine.reference import element_t3, element_t6, triangle
+from ..engine.reference import element_q4, element_q8, element_t3, element_t6, triangle
 from ..engine.reference.quadrature import rule_for
 from .geometry import _orient
 from .quadratic import edge_key
@@ -67,7 +76,7 @@ def jacobian_dets(xy: Sequence[Point], analysis: str) -> list[tuple[str, float]]
     """det J of an element at the points where it is checked, each with its
     name: the nodes, then the integration points of the engine's rule."""
     n = len(xy)
-    shape = element_t6 if n == 6 else element_t3
+    shape = _SHAPES[n]
     nodes_l = shape.NODES_L
     out = []
     for k, ls in enumerate(nodes_l):
@@ -75,6 +84,12 @@ def jacobian_dets(xy: Sequence[Point], analysis: str) -> list[tuple[str, float]]
     for k, (ls, _w) in enumerate(rule_for(n, analysis).points):
         out.append((f"integration point {k}", triangle.jacobian(shape, list(xy), *ls)[1]))
     return out
+
+
+_SHAPES = {3: element_t3, 6: element_t6, 4: element_q4, 8: element_q8}
+
+#: the sampling of det J in an eight-node quadrilateral (spec 021, D7)
+GRID = 9
 
 
 def minimum_det(xy: Sequence[Point]) -> tuple[float, tuple[float, float]]:
@@ -93,6 +108,12 @@ def minimum_det(xy: Sequence[Point]) -> tuple[float, tuple[float, float]]:
     if len(xy) == 3:
         det = triangle.jacobian(element_t3, list(xy), 1.0, 0.0, 0.0)[1]
         return det, (0.0, 0.0)
+    if len(xy) == 4:
+        return min((triangle.jacobian(element_q4, list(xy), *c)[1], c) for c in element_q4.NODES_L)
+    if len(xy) == 8:
+        points = [(-1.0 + 2.0 * i / (GRID - 1), -1.0 + 2.0 * j / (GRID - 1))
+                  for j in range(GRID) for i in range(GRID)]
+        return min((triangle.jacobian(element_q8, list(xy), *c)[1], c) for c in points)
     d = [triangle.jacobian(element_t6, list(xy), *ls)[1] for ls in element_t6.NODES_L]
     # nodes (xi, eta): (0,0) (1,0) (0,1) (1/2,0) (1/2,1/2) (0,1/2)
     c0 = d[0]
@@ -139,22 +160,26 @@ def indexed_element_problems(nodes: Sequence[Point], elements: Sequence[tuple[in
     out = []
     for e, element in enumerate(elements):
         xy = [nodes[i] for i in element]
-        corners = xy[:3]
-        longest = max((corners[k][0] - corners[(k + 1) % 3][0])
-                      * (corners[k][0] - corners[(k + 1) % 3][0])
-                      + (corners[k][1] - corners[(k + 1) % 3][1])
-                      * (corners[k][1] - corners[(k + 1) % 3][1]) for k in range(3))
+        c = tp.corners(len(element))
+        corners = xy[:c]
+        longest = max((corners[k][0] - corners[(k + 1) % c][0])
+                      * (corners[k][0] - corners[(k + 1) % c][0])
+                      + (corners[k][1] - corners[(k + 1) % c][1])
+                      * (corners[k][1] - corners[(k + 1) % c][1]) for k in range(c))
         floor = 2.0 * SLIVER * longest
         lowest, at = minimum_det(xy)
         checked = jacobian_dets(xy, analysis) + [(f"(xi, eta) = ({at[0]:.4g}, {at[1]:.4g}), "
                                                   "its minimum", lowest)]
+        parent = "triangle" if c == 3 else "square"
+        sampled = (" (its minimum sampled on a grid of 9 x 9 points, spec 021, D7)"
+                   if len(element) == 8 else "")
         for where, det in checked:
             if det <= floor:
                 out.append((e, Problem(
                     "jacobian", f"element {e}, {where}",
-                    f"det J = {det:.6g}: the map from the parent triangle is not one to one "
+                    f"det J = {det:.6g}: the map from the parent {parent} is not one to one "
                     "(Zienkiewicz and Taylor 2000, §9.2); a mid-side node outside the middle "
-                    "half of its side, or an inverted or flat element")))
+                    f"half of its side, or an inverted or flat element{sampled}")))
                 break
     return out
 
@@ -179,10 +204,13 @@ class Topology:
 
 
 def topology(nodes: Sequence[Point], elements: Sequence[tuple[int, ...]]) -> Topology:
-    corners = [tuple(e[:3]) for e in elements]
+    """The topology of the corners; with quadrilaterals (spec 021) the same,
+    their faces counted in ``triangles`` (Euler's relation holds for any
+    faces)."""
+    corners = [tuple(e[:tp.corners(len(e))]) for e in elements]
     uses: dict[tuple[int, int], list[int]] = {}
-    for k, (a, b, c) in enumerate(corners):
-        for i, j in ((a, b), (b, c), (c, a)):
+    for k, face in enumerate(corners):
+        for i, j in zip(face, face[1:] + face[:1]):
             uses.setdefault(edge_key(i, j), []).append(k)
     over = tuple(key for key, els in uses.items() if len(els) > 2)
     boundary = tuple(key for key, els in uses.items() if len(els) == 1)
@@ -231,8 +259,11 @@ def topology(nodes: Sequence[Point], elements: Sequence[tuple[int, ...]]) -> Top
             for k in els:
                 if k in group:
                     continue
+                # the sides of k at i (in a quadrilateral the opposite
+                # corner is no side: not in ``uses``)
                 if any(i in key and k in uses[key] and any(o in group for o in uses[key])
-                       for key in (edge_key(i, j) for j in corners[k] if j != i)):
+                       for key in (edge_key(i, j) for j in corners[k] if j != i)
+                       if key in uses):
                     group.add(k)
                     grown = True
         if len(group) < len(els):

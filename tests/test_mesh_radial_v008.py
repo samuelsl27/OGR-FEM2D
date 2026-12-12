@@ -128,7 +128,7 @@ class TestTheAnnulus:
 class TestSettings:
     def test_refused_all_at_once(self):
         bad = radial.RadialSettings(a=2.0, b=1.0, n_theta=2, n_radial=0, growth=0.0,
-                                    nodes_per_element=4)
+                                    nodes_per_element=5)
         try:
             radial.radial_mesh(bad)
         except g.MeshInputError as e:

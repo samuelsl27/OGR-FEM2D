@@ -149,6 +149,17 @@ CASES = {
     "uniform_size": (with_settings(TUNNEL, kind="uniform", boundary_nodes=None), "settings"),
     "window": (with_settings(TUNNEL, windows=(g.Window(((0.0, 0.0), (1.0, 1.0)), 0.5),)),
                "window 0"),
+    # the mapped mesh (spec 021, D8): the tunnel's rock is no region of four
+    # sides; two forced divisions that differ on opposite sides of a square
+    "mapped_region": (with_settings(TUNNEL, kind="mapped", boundary_nodes=None, size=1.0),
+                      "region 0"),
+    "mapped_divisions": (g.MeshInput("plane_strain", ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0),
+                                                      (0.0, 1.0)),
+                                     (g.Region((0, 1, 2, 3)),),
+                                     (g.SegmentSpec(0, 1, divisions=3),
+                                      g.SegmentSpec(2, 3, divisions=4)),
+                                     g.MeshSettings(kind="mapped", size=0.5)),
+                         "segment"),
     # the joints (spec 015, T6): too short; across the contact without a
     # shared point; on the outer boundary
     "joint": (replace(SLOPE, joints=(g.JointInput((0,)),)), "joint 0"),

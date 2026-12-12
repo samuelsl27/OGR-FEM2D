@@ -34,6 +34,7 @@ _WORDS = {
     "plane_strain": "plane_strain", "axisymmetric": "axisymmetric",
     "external": "external", "excavation": "excavation", "material": "material",
     "stage": "stage", "graded": "graded", "uniform": "uniform", "joint": "joint",
+    "mapped": "mapped",
     # the matches of Drucker-Prager (plane_strain is above)
     "outer": "outer", "inner": "inner",
     # the states of the results
@@ -141,6 +142,12 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "of another geometry or other settings: mesh again before calculating"),
     _spec("fem.report.kind", "Kind"),
     _spec("fem.report.nodes_per_element", "Nodes per element"),
+    # the quadrilaterals and the mapped mesh (spec 021, D15)
+    _spec("fem.report.integration", "Integration"),
+    _spec("fem.report.integration.q4", "Gauss 2 x 2"),
+    _spec("fem.report.integration.q8", "Gauss 2 x 2, reduced"),
+    _spec("fem.report.mapped_divisions", "Divisions of each segment (mapped mesh)"),
+    _spec("fem.report.mapped_size", "Size (mapped mesh)"),
     _spec("fem.report.nodes", "Nodes"),
     _spec("fem.report.elements", "Elements"),
     _spec("fem.report.bound_b", "Bound B"),

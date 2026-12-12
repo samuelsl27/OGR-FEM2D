@@ -1211,6 +1211,7 @@ RULES = (
     "bolt_property", "bolt", "joint_property", "joint", "joint_network",
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
     "discharge_section", "consolidation", "crack", "variation", "seismic",
+    "quadrilaterals",
 )
 
 
@@ -1652,8 +1653,9 @@ def _mesh_problems(m: Model, add) -> None:
     if not all(_point(p) for p in mesh.nodes):
         add("mesh", "mesh", "a node is not two finite numbers")
     kinds = {len(e) for e in mesh.elements}
-    if not mesh.elements or kinds - {3, 6} or len(kinds) != 1:
-        add("mesh", "mesh", "the elements are not all of 3 or all of 6 nodes")
+    if not mesh.elements or kinds - {3, 6, 4, 8} or len(kinds) != 1:
+        add("mesh", "mesh", "the elements are not all of 3, all of 6, all of 4 or all of 8 "
+                            "nodes")
     if any(not (_int(i) and 0 <= i < nn) for e in mesh.elements for i in e):
         add("mesh", "mesh", "an element has a node that does not exist")
     if len(mesh.element_region) != len(mesh.elements):
@@ -2447,7 +2449,39 @@ def problems(m: Model) -> list[Problem]:
     _bolt_problems(m, add)
     _joint_problems(m, add)
     _line_problems(m, add)
+    _quadrilateral_problems(m, add)
     return out
+
+
+def _quadrilateral_problems(m: Model, add) -> None:
+    """What a model meshed with quadrilaterals cannot have (spec 021, D12):
+    joints, joint networks, structural interfaces and piles (the mesh splits
+    nodes of triangles), an infinite boundary, bolts, liners, the flow and
+    its pore pressures, and consolidation; each named."""
+    quads = (m.mesh_settings.nodes_per_element in (4, 8)
+             or (m.mesh is not None and m.mesh.elements and len(m.mesh.elements[0]) in (4, 8)))
+    if not quads:
+        return
+    found = []
+    for name, there in (
+            ("joints", m.joints or m.joint_networks),
+            ("structural interfaces", m.interfaces),
+            ("piles", m.piles),
+            ("an infinite boundary", m.default_restraint == INFINITE
+             or any(c.kind == INFINITE for c in m.conditions)),
+            ("bolts", m.bolts),
+            ("liners", m.liners),
+            ("the flow and its pore pressures", m.flow_conditions
+             or any(mat.pore_pressure == PORE_FEM for mat in m.materials)),
+            ("consolidation", any(isinstance(s, Stage) and s.consolidation is True
+                                  for s in m.stages)
+             or any(mat.drainage == UNDRAINED for mat in m.materials))):
+        if there:
+            found.append(name)
+    if found:
+        add("quadrilaterals", "mesh settings",
+            f"the mesh is of quadrilaterals and the model has {', '.join(found)}: out of spec "
+            "021 (D12); mesh it with triangles")
 
 
 def validate(m: Model) -> Model:

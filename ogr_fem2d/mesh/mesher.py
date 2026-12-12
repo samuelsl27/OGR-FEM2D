@@ -83,6 +83,7 @@ import math
 from ogr_core.fem import refine
 
 from ..engine import model as em
+from ..engine import topology as tp
 from . import checks, discretize, pslg, quadratic, quality, sizing
 from . import interfaces
 from . import joints as jn
@@ -141,9 +142,8 @@ def boundary_map(elements: Sequence[tuple[int, ...]],
     six-node elements, its mid-side node."""
     sides: dict[tuple[int, int], list[tuple[int, int]]] = {}
     for e, el in enumerate(elements):
-        for k in range(3):
-            sides.setdefault(edge_key(el[k], el[(k + 1) % 3]), []).append((e, k))
-    six = bool(elements) and len(elements[0]) == 6
+        for k, (a, b, _mid) in enumerate(tp.sides(el)):
+            sides.setdefault(edge_key(a, b), []).append((e, k))
     out = []
     for name, chain in chains:
         per_piece, mids = [], []
@@ -153,9 +153,10 @@ def boundary_map(elements: Sequence[tuple[int, ...]],
                 raise BoundaryError(f"{name}: the piece {u}-{v} is not a side of the mesh "
                                     "(spec 003, RF-3)")
             per_piece.append(tuple(found))
-            if six:
-                e, k = found[0]
-                mids.append(elements[e][3 + k])
+            e, k = found[0]
+            mid = tp.sides(elements[e])[k][2]
+            if mid is not None:
+                mids.append(mid)
         out.append(Boundary(name, tuple(chain), tuple(per_piece), tuple(mids)))
     return tuple(out)
 
@@ -205,8 +206,12 @@ class _TooCoarse(Exception):
 
 
 def mesh(m: g.MeshInput) -> Mesh:
-    """The mesh of a geometry (see the module's notes)."""
+    """The mesh of a geometry (see the module's notes); a mapped one by
+    ``mapped.mesh`` (spec 021, D8)."""
     g.validate(m)
+    if m.settings.kind == g.MAPPED:
+        from . import mapped
+        return mapped.mesh(m)
     segs = g.segments(m)
     base = dict(enumerate(n for _s, n in discretize.divisions(m)))
     more: dict[int, int] = {}
@@ -314,53 +319,65 @@ def _mesh_once(m: g.MeshInput, segs, disc, retries) -> Mesh:
     notes = _notes(m, segs, disc, graph, qt, corners, triangles, retries)
     joint_elements, copies, liners = (), {}, {}
     if m.joints:
-        # the joints (spec 015, D3): their chains of nodes, then the split
-        labels = pslg.joint_labels(m)
-        label_of = {edge_key(s.a, s.b): k for k, s in enumerate(segs)}
-        chains = [[] for _j in m.joints]
-        for k, (j, _i, a, b) in enumerate(g.joint_segments(m)):
-            if k in labels:
-                piece = list(chain_of[labels[k]])
-            else:
-                ring = label_of[edge_key(a, b)]
-                piece = list(chain_of[ring]) if segs[ring].a == a else list(reversed(chain_of[ring]))
-            chains[j].extend(piece if not chains[j] else piece[1:])
-        # the lines of the interfaces and the piles with no joint are not
-        # split (spec 016, D4)
-        split_lines = [j for j, jo in enumerate(m.joints) if jo.sides != "none"]
-        parted = jn.split(nodes, elements, [jn.JointChain(tuple(chains[j]), m.joints[j].open_start,
-                                                          m.joints[j].open_end)
-                                            for j in split_lines])
-        nodes, elements = parted.nodes, parted.elements
-        joint_elements = tuple(dc_replace(je, joint=split_lines[je.joint]) for je in parted.joints)
-        copies = parted.copies
-        sides = {j: jo.sides for j, jo in enumerate(m.joints) if jo.sides}
-        if sides:
-            built = interfaces.assemble(nodes, elements, joint_elements, sides,
-                                        {j: tuple(chains[j]) for j, s in sides.items() if s == "none"})
-            # the liner's own nodes are copies of the node they are at (a
-            # condition there holds them too, spec 016)
-            original = {c: n for n, cs in copies.items() for c in cs}
-            extra: dict[int, list[int]] = {}
-            for je in built.joints:
-                for a, b in zip(je.minus, je.plus):
-                    for x, y in ((a, b), (b, a)):
-                        if x >= len(nodes) and y < len(nodes):
-                            root = original.get(y, y)
-                            if x not in extra.setdefault(root, []):
-                                extra[root].append(x)
-            copies = {n: tuple(copies.get(n, ())) + tuple(sorted(extra.get(n, ())))
-                      for n in sorted(set(copies) | set(extra))}
-            nodes, joint_elements, liners = built.nodes, built.joints, built.liners
-        notes["joints"] = {"elements": len(joint_elements), "nodes_split": len(copies),
-                           "copies": sum(len(c) for c in copies.values()),
-                           "interfaces": len(sides),
-                           "liner_nodes": len(nodes) - len(parted.nodes)}
+        nodes, elements, joint_elements, copies, liners = _split_joints(
+            m, segs, nodes, elements, chain_of, notes)
     return Mesh(m.analysis, tuple(nodes), tuple(tuple(e) for e in elements),
                 tuple(e.region_index for e in qt.mesh.elements),
                 tuple(e.material_id for e in qt.mesh.elements),
                 boundaries, notes, report.warnings, tuple(joint_elements), dict(copies),
                 dict(liners))
+
+
+def _split_joints(m: g.MeshInput, segs, nodes, elements, chain_of, notes):
+    """The joints (spec 015, D3), and the interfaces and piles (spec 016),
+    on a mesh of triangles whose segment k has the nodes ``chain_of[k]``:
+    the nodes split, the joint elements and the liners; ``notes["joints"]``
+    says what was done. The graded and uniform meshes call it, and the
+    mapped one of triangles (spec 021, D8)."""
+    liners: dict = {}
+    # the joints (spec 015, D3): their chains of nodes, then the split
+    labels = pslg.joint_labels(m)
+    label_of = {edge_key(s.a, s.b): k for k, s in enumerate(segs)}
+    chains = [[] for _j in m.joints]
+    for k, (j, _i, a, b) in enumerate(g.joint_segments(m)):
+        if k in labels:
+            piece = list(chain_of[labels[k]])
+        else:
+            ring = label_of[edge_key(a, b)]
+            piece = list(chain_of[ring]) if segs[ring].a == a else list(reversed(chain_of[ring]))
+        chains[j].extend(piece if not chains[j] else piece[1:])
+    # the lines of the interfaces and the piles with no joint are not
+    # split (spec 016, D4)
+    split_lines = [j for j, jo in enumerate(m.joints) if jo.sides != "none"]
+    parted = jn.split(nodes, elements, [jn.JointChain(tuple(chains[j]), m.joints[j].open_start,
+                                                      m.joints[j].open_end)
+                                        for j in split_lines])
+    nodes, elements = parted.nodes, parted.elements
+    joint_elements = tuple(dc_replace(je, joint=split_lines[je.joint]) for je in parted.joints)
+    copies = parted.copies
+    sides = {j: jo.sides for j, jo in enumerate(m.joints) if jo.sides}
+    if sides:
+        built = interfaces.assemble(nodes, elements, joint_elements, sides,
+                                    {j: tuple(chains[j]) for j, s in sides.items() if s == "none"})
+        # the liner's own nodes are copies of the node they are at (a
+        # condition there holds them too, spec 016)
+        original = {c: n for n, cs in copies.items() for c in cs}
+        extra: dict[int, list[int]] = {}
+        for je in built.joints:
+            for a, b in zip(je.minus, je.plus):
+                for x, y in ((a, b), (b, a)):
+                    if x >= len(nodes) and y < len(nodes):
+                        root = original.get(y, y)
+                        if x not in extra.setdefault(root, []):
+                            extra[root].append(x)
+        copies = {n: tuple(copies.get(n, ())) + tuple(sorted(extra.get(n, ())))
+                  for n in sorted(set(copies) | set(extra))}
+        nodes, joint_elements, liners = built.nodes, built.joints, built.liners
+    notes["joints"] = {"elements": len(joint_elements), "nodes_split": len(copies),
+                       "copies": sum(len(c) for c in copies.values()),
+                       "interfaces": len(sides),
+                       "liner_nodes": len(nodes) - len(parted.nodes)}
+    return nodes, elements, joint_elements, copies, liners
 
 
 def _notes(m, segs, disc, graph, qt, corners, triangles, retries) -> dict:

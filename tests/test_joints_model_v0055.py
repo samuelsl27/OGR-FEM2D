@@ -147,13 +147,13 @@ class TestTheFile:
                                                 "ext", 60.0, 4.0, "j1",
                                                 length=3.0, bridge=1.0))
         d = ogr_file.to_dict(m)
-        assert d["format_version"] == 15                    # 15 since spec 020
+        assert d["format_version"] == 16                    # 16 since spec 021
         back = ogr_file.from_dict(d)
         assert back == m and back.mesh.joints == m.mesh.joints and back.mesh.copies == m.mesh.copies
         old = _format.as_version_9(ogr_file.to_dict(translate.mesh(_models.layers())))
         read = ogr_file.from_dict(old)
         assert read.joints == () and read.mesh.joints == () and read.mesh.copies == {}
-        assert ogr_file.to_dict(read)["format_version"] == 15
+        assert ogr_file.to_dict(read)["format_version"] == 16
 
     def test_the_fingerprint(self):
         # the fingerprints of before the joints (v0.0.54)

@@ -11,8 +11,9 @@ the queries of spec 005):
 
 * the subdivision is regular in the area coordinates: ``2**level`` parts
   per side, ``4**level`` triangles per element (``level`` 2 by default:
-  16). The positions go through the isoparametric map, so a curved side of
-  a T6 is drawn curved, on its arc;
+  16); in a quadrilateral (spec 021), in (xi, eta), 2 x ``4**level``
+  triangles. The positions go through the isoparametric map, so a curved
+  side of a T6 or a Q8 is drawn curved, on its arc;
 * the values of a stress or a strain are those recovered at the nodes, per
   material (spec 005, D5), interpolated with the shape functions; those of
   a displacement, the finite-element field. At the nodes the value drawn is
@@ -65,6 +66,23 @@ class Field:
     material: np.ndarray    # (T,)
 
 
+def square_subdivision(level: int) -> tuple[np.ndarray, np.ndarray]:
+    """The regular subdivision of the square of a quadrilateral (spec 021):
+    ``2**level`` parts per side, each cell in two triangles, anticlockwise
+    as the element's corners; its vertices (S, 2) in (xi, eta)."""
+    if not (isinstance(level, int) and 0 <= level <= 6):
+        raise ValueError(f"level {level!r} is not an integer from 0 to 6")
+    n = 2 ** level
+    local = [(-1.0 + 2.0 * i / n, -1.0 + 2.0 * j / n) for j in range(n + 1) for i in range(n + 1)]
+    tris = []
+    for j in range(n):
+        for i in range(n):
+            a, b = j * (n + 1) + i, j * (n + 1) + i + 1
+            c, d = b + n + 1, a + n + 1
+            tris += [(a, b, c), (a, c, d)]
+    return np.array(local), np.array(tris, dtype=np.int64)
+
+
 def subdivision(level: int) -> tuple[np.ndarray, np.ndarray]:
     """The regular subdivision of the triangle in area coordinates: its
     vertices (S, 3) and its triangles (T, 3), anticlockwise as the
@@ -101,7 +119,8 @@ def field(view: View, quantity: str, level: int = DEFAULT_LEVEL,
     elements = np.flatnonzero(view.active)
     conn = mesh.elements[elements]
     shape = solver.SHAPES[conn.shape[1]]
-    bary, tris = subdivision(level)
+    bary, tris = (square_subdivision(level) if conn.shape[1] in (4, 8)
+                  else subdivision(level))
     n = np.array([shape.shape_functions(*b) for b in bary])          # (S, nn)
     xy = np.einsum("sn,enk->esk", n, mesh.nodes[conn])                 # (E, S, 2)
     if q.kind == qt.DISPLACEMENT:

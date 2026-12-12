@@ -26,6 +26,8 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+from ..engine import topology as tp
+
 import numpy as np
 from ogr_core.geometry.tension_crack import TensionCrackProperties, WaterLevelMode
 
@@ -58,8 +60,7 @@ def zone(m: md.Model, nodes, elements) -> tuple[int | None, ...]:
     lines = cracks(m)
     out = []
     for el in elements:
-        cx = sum(nodes[n][0] for n in el[:3]) / 3.0
-        cy = sum(nodes[n][1] for n in el[:3]) / 3.0
+        cx, cy = tp.centroid(nodes, el)
         found = None
         for i, (b, _c) in enumerate(lines):
             y = y_on(b.vertices, cx)

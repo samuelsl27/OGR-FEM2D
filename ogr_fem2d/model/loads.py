@@ -38,6 +38,7 @@ from __future__ import annotations
 import math
 
 from ..engine import model as em
+from ..engine import topology as tp
 from . import conventions
 from . import model as md
 
@@ -141,7 +142,7 @@ def _distributed(ctx, i: int, ld: md.DistributedLoad, k: int, factor: float, act
                     "nor on an excavated part (RF-10)"))
                 return out
             e, side = on[0]
-            c0, c1 = elements[e][side], elements[e][(side + 1) % 3]
+            c0, c1 = tp.sides(elements[e])[side][:2]
             a0, a1 = value(piece.s[c0]), value(piece.s[c1])
             if ld.orientation == md.NORMAL:
                 out.append(em.EdgeLoad(e, side, (conventions.engine_normal(a0), 0.0),

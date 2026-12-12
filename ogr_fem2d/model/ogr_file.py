@@ -95,6 +95,10 @@ law ``power_curve`` with its parameters ``pc_a``, ``pc_b``, ``pc_d`` and
 (the water of each: ``boundary``, ``water``, ``percent``, ``elevation`` and
 ``depth``); a file of an earlier version is read with none of them (no
 seismic, nothing varying, no cracks), and is written back as version 15.
+16 (spec 021, D14) adds no key: ``mesh_settings`` takes 4 and 8 nodes per
+element and the kind ``mapped``, and a mesh may have elements of 4 or 8
+nodes; a file of version 15 is read the same and written back as 16 (the
+version says to a program before it to ask for a later one).
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -119,7 +123,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 15
+FORMAT_VERSION = 16
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")

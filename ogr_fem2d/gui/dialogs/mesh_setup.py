@@ -12,7 +12,11 @@ had them (Mesh is enabled once discretized).
   of every edge;
 * **uniform**: the length of every edge, or an approximate number of
   elements to derive it from, one of the two;
-* the element (T3 or T6) and **B**, the bound on the ratio of
+* **mapped** (spec 021, D8): regions of four sides meshed by blending
+  functions, with the element size for the segments without forced
+  divisions; it is not refined, so B and the windows are not used;
+* the element (T3 or T6, and with the mapped mesh Q4 or Q8) and **B**, the
+  bound on the ratio of
   circumradius to shortest edge, with the smallest angle it guarantees
   written next to it (arcsin(1 / 2B), Shewchuk 2002a);
 * **windows**: rectangles whose elements are no longer than their size. A
@@ -82,11 +86,15 @@ class MeshSetupDialog(QDialog):
         self.kind = QComboBox()
         self.kind.addItem(tr("Graded"), g.GRADED)
         self.kind.addItem(tr("Uniform"), g.UNIFORM)
+        self.kind.addItem(tr("Mapped"), g.MAPPED)
         self.kind.setCurrentIndex(max(self.kind.findData(st.kind), 0))
         form.addRow(tr("Mesh type"), self.kind)
         self.element = QComboBox()
         self.element.addItem(tr("3-noded triangles"), 3)
         self.element.addItem(tr("6-noded triangles"), 6)
+        self.element.addItem(tr("4-noded quadrilaterals"), 4)
+        self.element.addItem(tr("8-noded quadrilaterals"), 8)
+        self.element.setToolTip(tr("Quadrilaterals only with the mapped mesh."))
         self.element.setCurrentIndex(max(self.element.findData(st.nodes_per_element), 0))
         form.addRow(tr("Element type"), self.element)
         self.bound = DecimalBox()
@@ -134,7 +142,7 @@ class MeshSetupDialog(QDialog):
         lay.addWidget(self.uniform)
 
         # windows
-        box = QGroupBox(tr("Refinement windows"))
+        box = self.windows_box = QGroupBox(tr("Refinement windows"))
         wl = QVBoxLayout(box)
         length = units.label(m, Q.LENGTH)
         self.windows = QTableWidget(0, 5)
@@ -198,9 +206,21 @@ class MeshSetupDialog(QDialog):
                                 % guaranteed_angle(self.bound.value()))
 
     def _show_kind(self) -> None:
-        graded = self.kind.currentData() == g.GRADED
+        kind = self.kind.currentData()
+        graded, mapped = kind == g.GRADED, kind == g.MAPPED
         self.graded.setEnabled(graded)
         self.uniform.setEnabled(not graded)
+        # the mapped mesh takes the size only, and is not refined (rule 7)
+        self.by_count.setEnabled(not mapped)
+        self.count.setEnabled(not mapped)
+        if mapped:
+            self.by_size.setChecked(True)
+        self.bound.setEnabled(not mapped)
+        self.windows_box.setEnabled(not mapped)
+        if mapped:
+            self.bound_note.setText(tr("not used by the mapped mesh"))
+        else:
+            self._show_bound()
         self.mesh_button.setEnabled(False)               # to discretize again first
 
     def _shown(self, v: float) -> str:
@@ -257,16 +277,19 @@ class MeshSetupDialog(QDialog):
         """The arguments of ``mesh_settings`` that the user changed."""
         st = self.model.mesh_settings
         kind = self.kind.currentData()
-        graded = kind == g.GRADED
+        graded, mapped = kind == g.GRADED, kind == g.MAPPED
         bound = st.quality_bound if self.bound.value() == self._bound_shown else self.bound.value()
+        if mapped:
+            bound = g.DEFAULT_QUALITY_BOUND        # not refined: B is not used (rule 7)
         now = {"kind": kind, "nodes_per_element": self.element.currentData(),
                "quality_bound": bound,
                "boundary_nodes": (self.nodes.value() or None) if graded else None,
                "max_size": self._length_value(self.max_size) if graded else None,
                "size": (self._length_value(self.size)
-                        if not graded and self.by_size.isChecked() else None),
+                        if not graded and (mapped or self.by_size.isChecked()) else None),
                "elements": ((self.count.value() or None)
-                            if not graded and self.by_count.isChecked() else None)}
+                            if not graded and not mapped and self.by_count.isChecked()
+                            else None)}
         out, clear = {}, []
         for k, v in now.items():
             if v != getattr(st, k):
@@ -276,7 +299,7 @@ class MeshSetupDialog(QDialog):
                     out[k] = v
         if clear:
             out["clear"] = clear
-        windows = self._windows()
+        windows = () if mapped else self._windows()
         if windows != st.windows:
             out["windows"] = [{"polygon": [list(p) for p in w.polygon], "size": w.size}
                               for w in windows]

@@ -57,10 +57,12 @@ STUDY = dict(tolerance=1e-10, max_iterations=25, steps=20, max_cuts=8,
              line_search=solver.LineSearch(0.8, 5.0, 25.0, 0.01, 6))
 
 
-def mesh_for(w: float, d: float, h0: float, growth: float):
+def mesh_for(w: float, d: float, h0: float, growth: float, nodes_per_element: int = 6):
+    """The mesh of the cases (008 to 010); with eight nodes, the Q8 of cases
+    059 and 060 (spec 021) on the same lines."""
     xs = _strip.lines(0.0, B, h0, 1.0) + _strip.lines(B, w, h0, growth)[1:]
     zs = _strip.lines(0.0, d, h0, growth)
-    return rectangle(xs, sorted(-z for z in zs), 6, "alternate")
+    return rectangle(xs, sorted(-z for z in zs), nodes_per_element, "alternate")
 
 
 def footing_nodes(mesh) -> list[int]:

@@ -55,6 +55,7 @@ import math
 from ogr_core.materials import calculate_hoek_brown
 
 from ..engine import model as em
+from ..engine import topology as tp
 from ..engine.reference.drucker_prager import DruckerPrager
 from ..engine.reference.elastic import Elastic
 from ..engine.reference.hoek_brown import HoekBrown
@@ -240,8 +241,7 @@ def area_mask(mesh: md.StoredMesh, areas) -> tuple[bool, ...]:
     search = areas[0].kind == md.SSR_SEARCH
     out = []
     for element in mesh.elements:
-        ring = (element if len(element) == 3 else
-                (element[0], element[3], element[1], element[4], element[2], element[5]))
+        ring = tp.ring(element)
         shape = Polygon([mesh.nodes[n] for n in ring])
         if search:
             out.append(all(p.relate(shape)[0] == "F" for p in polygons))

@@ -17,7 +17,10 @@ and therefore in the plane (the polar map has det = r > 0). Corners at their
 exact polar images (the points on the axes x and y exactly there, as in
 ``mesh_radial``). With six-node triangles, the sides of constant r are arcs
 about the centre and get their mid-side node on the circle; the others, in
-the middle (``quadratic.promote``, D4).
+the middle (``quadratic.promote``, D4). With four or eight nodes (spec 021,
+D9) each cell is one quadrilateral, (r_i, theta_j), (r_i+1, theta_j),
+(r_i+1, theta_j+1), (r_i, theta_j+1), anticlockwise, and with eight the
+mid-side nodes as the six-node triangle has them.
 
 The hole is not meshed: the annulus is the domain, and an excavation enters
 as in case 001, by the initial stress of the elements left (Zienkiewicz and
@@ -67,9 +70,9 @@ def problems(s: RadialSettings) -> list[Problem]:
                                f"{name} = {value!r} is not an integer >= {least}"))
     if not (_finite(s.growth) and s.growth > 0.0):
         out.append(Problem("growth", "settings", f"growth {s.growth!r} is not > 0"))
-    if s.nodes_per_element not in (3, 6):
+    if s.nodes_per_element not in (3, 6, 4, 8):
         out.append(Problem("element_kind", "settings",
-                           f"nodes_per_element {s.nodes_per_element!r} is not 3 or 6"))
+                           f"nodes_per_element {s.nodes_per_element!r} is not 3, 6, 4 or 8"))
     return out
 
 
@@ -115,12 +118,16 @@ def radial_mesh(s: RadialSettings) -> Mesh:
         return i * n + (j % n)
 
     triangles = []
+    quads = s.nodes_per_element in (4, 8)
     for i in range(s.n_radial):
         for j in range(n):
             p00, p10, p11, p01 = node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)
-            triangles += [(p00, p10, p11), (p00, p11, p01)]
+            if quads:
+                triangles.append((p00, p10, p11, p01))
+            else:
+                triangles += [(p00, p10, p11), (p00, p11, p01)]
     elements = triangles
-    if s.nodes_per_element == 6:
+    if s.nodes_per_element in (6, 8):
         arcs = {quadratic.edge_key(node(i, j), node(i, j + 1)): s.centre
                 for i in range(s.n_radial + 1) for j in range(n)}
         quad = quadratic.promote(nodes, triangles, arcs)

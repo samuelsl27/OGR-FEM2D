@@ -65,13 +65,14 @@ class Locator:
                 math.floor((p[1] - self.origin[1]) / self.cell))
 
     def contains(self, e: int, x: float, y: float) -> tuple[float, float, float] | None:
-        """The area coordinates of (x, y) in element ``e``, or None."""
+        """The local coordinates of (x, y) in element ``e`` (area
+        coordinates in a triangle, (xi, eta) in a quadrilateral), or None."""
         xy = [tuple(self.nodes[n]) for n in self.elements[e]]
         try:
             lc = loads.local_coordinates(self.shape, xy, x, y)
         except (ValueError, ZeroDivisionError, ArithmeticError):
             return None
-        if not all(math.isfinite(v) for v in lc) or min(lc) < -INSIDE:
+        if not all(math.isfinite(v) for v in lc) or self.shape.outside(lc) > INSIDE:
             return None
         n = self.shape.shape_functions(*lc)
         px = sum(n[a] * xy[a][0] for a in range(len(n)))

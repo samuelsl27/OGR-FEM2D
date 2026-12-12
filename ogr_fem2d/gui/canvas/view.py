@@ -35,6 +35,7 @@ from ogr_core.numbers import nice_step
 from ogr_ui.i18n import tr
 from ogr_ui.themes import current_theme, theme_color
 
+from ...engine import topology as tp
 from ...model import model as md
 from . import marks, paths
 
@@ -106,12 +107,11 @@ class MeshItem(QGraphicsItem):
         super().__init__()
         self.stale = stale
         nodes = mesh.nodes
-        corners = 3
         seen = set()
         self._path = QPainterPath()
         for e in mesh.elements:
-            n = len(e)
-            ring = [e[0], e[3], e[1], e[4], e[2], e[5]] if n == 6 else list(e[:corners])
+            # the polygon of corners and mid-side nodes, of any kind (spec 021)
+            ring = tp.ring(e)
             for k in range(len(ring)):
                 a, b = ring[k], ring[(k + 1) % len(ring)]
                 key = (a, b) if a < b else (b, a)

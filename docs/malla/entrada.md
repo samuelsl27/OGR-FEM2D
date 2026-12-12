@@ -37,12 +37,12 @@ para el tipo de malla elegido se rechaza, no se ignora (regla 7).
 
 | Campo | Por defecto | Qué es |
 |---|---|---|
-| `kind` | `"graded"` | `"graded"` (graduada) o `"uniform"` (uniforme). La malla radial (D8) no sale de una geometría y tiene sus propios ajustes |
-| `nodes_per_element` | 6 | 3 o 6 |
+| `kind` | `"graded"` | `"graded"` (graduada), `"uniform"` (uniforme) o `"mapped"` (mapeada, spec 021, D8: abajo). La malla radial (D8) no sale de una geometría y tiene sus propios ajustes |
+| `nodes_per_element` | 6 | 3 o 6; con la mapeada, también 4 u 8 (cuadriláteros, spec 021) |
 | `quality_bound` | √2 | la cota B del cociente circunradio / lado más corto de cada triángulo. Con √2, ningún ángulo menor de 20.7° (Shewchuk 2002a, §2, pág. 5); el refinado termina con B ≥ √2 (teorema 4, pág. 16); por debajo, se rechaza. La graduación solo está garantizada con B > √2 (teorema 8, pág. 23; spec 003, RF-5) |
 | `boundary_nodes` | — | graduada: los nudos que se reparten entre los segmentos de excavación, o entre los del contorno exterior si no hay excavación (D5). Los segmentos con divisiones forzadas no entran en el reparto |
 | `max_size` | sin cota | graduada: cota opcional de la longitud de cualquier lado |
-| `size` | — | uniforme: cota de la longitud de cualquier lado |
+| `size` | — | uniforme: cota de la longitud de cualquier lado; mapeada: la longitud que da las divisiones de los segmentos sin divisiones forzadas, ⌈L/h⌉ |
 | `elements` | — | uniforme: número aproximado de elementos, del que sale `size` (D5); uno de los dos |
 | `windows` | ninguna | `Window(polygon, size)`: zonas, de cualquier polígono, cuyos elementos no pasan de `size` (D9). Sus esquinas que caen dentro del dominio entran como nudos sueltos: el núcleo mira la cota en los vértices y el centroide de cada triángulo, y una ventana pequeña podría quedar entre esos puntos sin verse |
 
@@ -110,7 +110,7 @@ intermedios.
 | Campo | Qué es |
 |---|---|
 | `analysis` | el de la entrada |
-| `nodes`, `elements` | como en el motor: esquinas en sentido antihorario y, en el T6, los nudos intermedios de los lados 0-1, 1-2 y 2-0 |
+| `nodes`, `elements` | como en el motor: esquinas en sentido antihorario y, en el T6, los nudos intermedios de los lados 0-1, 1-2 y 2-0; en el Q8, los de 0-1, 1-2, 2-3 y 3-0 |
 | `element_region`, `element_material` | la región de cada elemento y el índice de su material |
 | `boundaries` | `Boundary(name, nodes, sides, mids)`: para cada contorno («segment a-b», o el nombre que le dé el mallador), sus nudos de esquina en orden y, por tramo, los (elemento, lado) que lo tienen (uno en el contorno exterior, dos en un contacto) y su nudo intermedio con T6. El lado k va de la esquina k a la k + 1, como `EdgeLoad.side` |
 | `notes` | cada valor que decidió la malla (regla 12): abajo |
@@ -136,6 +136,29 @@ Las notas de `mesher.mesh`:
 | `arc_retries` | cada vuelta de la red de seguridad: el motivo, los elementos y las divisiones nuevas |
 | `max_triangles` | el tope de triángulos |
 | `quality` | el resumen de calidad (RF-12, D7; `quality.py`): de cada medida (ángulo mínimo y máximo, las dos de Shewchuk 2002b), el peor valor, la media y la distribución por intervalos; los elementos por encima de B, con su cociente; los invertidos. Sobre las esquinas: lo curvo lo juzga el jacobiano |
+
+## La malla mapeada (spec 021, D8; `mesh/mapped.py`)
+
+Por las funciones de mezcla de Zienkiewicz y Taylor (2000), §9.12, ecs. (9.45)–(9.49): cada región
+de **cuatro esquinas** (los puntos de su contorno donde gira: no lo es el que está entre dos
+segmentos rectos alineados; un arco siempre acaba en esquina) y sin huecos se malla con los nudos
+de sus lados (los del paso 1: las divisiones forzadas, o ⌈L/h⌉ con `size`), **iguales en los lados
+opuestos** (los lados de un segmento se igualan en cadena al mayor, o al forzado; un lado de un
+segmento frente a uno de varios toma su suma; si aun así no casan, `mapped_divisions`). El
+interior, por la ec. (9.49) con el índice de cada nudo como parámetro de su lado:
+
+    P(i, j) = (1 − u) L(j) + u R(j) + (1 − v) B(i) + v T(i)
+              − [(1 − u)(1 − v) c0 + u (1 − v) c1 + u v c2 + (1 − u) v c3],  u = i/n, v = j/m
+
+(en un cuadrilátero de lados rectos, el mapa bilineal de sus esquinas). Q4: las celdas; Q8: las
+celdas con los nudos de lado de `quadratic.promote` (en el medio o en el arco); T3: cada celda por
+su diagonal más corta; T6, esos promovidos. Las notas: `kind`, `nodes_per_element`, `size`,
+`divisions_asked` (las del paso 1), `divisions` (las de la malla), `regions` (las esquinas y las
+celdas n × m de cada región) y la fuente. Las juntas, con triángulos y por los lados de las
+regiones, se parten como en las otras mallas.
+
+**Los cuadriláteros en la malla radial** (D9 de la spec 021): con 4 u 8 nudos, cada celda polar es
+un elemento; los lados de r constante, en el arco.
 
 `boundary_map(elementos, cadenas)` hace los `Boundary` y rechaza una cadena con un tramo que no es
 lado de la malla (RF-3). `to_engine(malla, materiales, fases, tensiones_iniciales)` da el
@@ -203,16 +226,21 @@ no se corten.
 | `hole` | un hueco fuera de su contorno o que se solapa con otro hueco de la misma región | — |
 | `overlap` | un segmento de una región dentro de otra (una región dentro de otra sin ser su hueco, o solapadas) | cada punto del dominio, en una sola región |
 | `loose_point` | un punto suelto fuera de toda región, o sobre un segmento | sobre un segmento sería una unión en T |
-| `element_kind` | elementos que no son de 3 ni de 6 nudos | los del motor |
-| `mesh_kind` | un tipo de malla que no es graduada ni uniforme | — |
-| `quality_bound` | B < √2 o no finita | sin garantía de que el refinado termine (RF-9) |
+| `element_kind` | elementos que no son de 3, 6, 4 u 8 nudos, o cuadriláteros con la graduada o la uniforme | los del motor; sin fuente de mallado no estructurado de cuadriláteros (spec 021, D9) |
+| `mesh_kind` | un tipo de malla que no es graduada, uniforme ni mapeada | — |
+| `quality_bound` | B < √2 o no finita; en la mapeada, una B distinta de √2 | sin garantía de que el refinado termine (RF-9); la mapeada no se refina (regla 7) |
 | `graded_nodes` | graduada sin `boundary_nodes`, con menos nudos que la suma de los mínimos de los segmentos que los reciben, o con `boundary_nodes` cuando todos tienen sus divisiones forzadas; uniforme con `boundary_nodes` | cada segmento necesita al menos una división; un valor que no hace nada se rechaza (regla 7) |
 | `max_size` | una cota que no es una longitud > 0, o una cota máxima en una malla uniforme | regla 7 |
-| `uniform_size` | uniforme sin `size` ni `elements`, con los dos, o con un valor no válido; graduada con alguno de ellos | regla 7 |
-| `window` | una ventana de menos de tres puntos, sin área, que se corta a sí misma o con un tamaño no válido | — |
+| `uniform_size` | uniforme sin `size` ni `elements`, con los dos, o con un valor no válido; graduada con alguno de ellos; mapeada con `elements`, o sin `size` con algún segmento sin divisiones forzadas | regla 7 |
+| `window` | una ventana de menos de tres puntos, sin área, que se corta a sí misma o con un tamaño no válido; ventanas en la mapeada | la mapeada no se refina |
 | `joint` | una junta de menos de dos puntos, con puntos que no existen o repetidos | spec 015, D3 |
 | `joint_crossing` | un segmento de junta que toca otro segmento o el de otra junta lejos de un punto que compartan, o que está en dos juntas | se cortan antes, en el modelo |
 | `joint_outside` | un segmento de junta sobre el contorno exterior o fuera de toda región | una junta necesita material en sus dos caras |
+| `mapped_region` | en la mapeada, una región que no tiene cuatro esquinas o que tiene huecos | spec 021, D8: las funciones de mezcla mallan regiones de cuatro lados; se parte en bloques |
+| `mapped_divisions` | en la mapeada, lados opuestos de una región que no casan, o dos divisiones forzadas distintas en una cadena de lados opuestos | spec 021, D8 |
+
+Con la mapeada, además: juntas con cuadriláteros (`joint`, spec 021, D12) y una junta que no va por
+los lados de las regiones (`joint`: la malla mapeada no tiene otras líneas).
 
 ## Cómo se decide si un punto está dentro
 

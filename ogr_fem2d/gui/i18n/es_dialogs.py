@@ -144,6 +144,11 @@ ES = {
     "Mesh type": "Tipo de malla",
     "3-noded triangles": "Triángulos de 3 nudos",
     "6-noded triangles": "Triángulos de 6 nudos",
+    "4-noded quadrilaterals": "Cuadriláteros de 4 nudos",
+    "8-noded quadrilaterals": "Cuadriláteros de 8 nudos",
+    "Quadrilaterals only with the mapped mesh.": "Cuadriláteros solo con la malla mapeada.",
+    "Mapped": "Mapeada",
+    "not used by the mapped mesh": "no se usa en la malla mapeada",
     "Element type": "Tipo de elemento",
     "Quality bound B": "Cota de calidad B",
     "smallest angle guaranteed: %.1f°": "ángulo mínimo garantizado: %.1f°",
@@ -170,6 +175,11 @@ ES = {
     "Mesh of another geometry: Mesh > Discretize and Mesh":
         "Malla de otra geometría: Malla > Discretizar y mallar",
     "Mesh: %d nodes, %d elements T%d": "Malla: %d nudos, %d elementos T%d",
+    "Mesh: %d nodes, %d elements Q%d": "Malla: %d nudos, %d elementos Q%d",
+    "Eight-node quadrilaterals with the reduced 2 x 2 Gauss rule":
+        "Cuadriláteros de ocho nudos con la regla de Gauss 2 × 2 reducida",
+    "Four-node quadrilaterals with the 2 x 2 Gauss rule":
+        "Cuadriláteros de cuatro nudos con la regla de Gauss 2 × 2",
     "Quality bound B = %.4g (smallest angle guaranteed %.1f°)":
         "Cota de calidad B = %.4g (ángulo mínimo garantizado %.1f°)",
     "Smallest angle of the mesh: %.2f°": "Ángulo mínimo de la malla: %.2f°",
@@ -177,6 +187,7 @@ ES = {
     "Discretized: %d nodes on %d segments. Then: Mesh > Discretize and Mesh.":
         "Discretizado: %d nudos en %d segmentos. Después: Malla > Discretizar y mallar.",
     "Meshing...": "Mallando...",
+    "Meshed: %d nodes, %d elements, mapped.": "Mallado: %d nudos, %d elementos, malla mapeada.",
     "Meshed: %d nodes, %d elements; smallest angle %.1f° (B = %.4g).":
         "Mallado: %d nudos, %d elementos; ángulo mínimo %.1f° (B = %.4g).",
     "Warnings of the mesher: %d (see the mesh on the status bar).":
@@ -394,6 +405,11 @@ ES = {
         "Variación con la profundidad.",
     "A seismic coefficient is not a number: Loading > Seismic Loading.":
         "Un coeficiente sísmico no es un número: Cargas > Carga sísmica.",
+    "With quadrilaterals the model cannot have joints, interfaces, piles, an infinite boundary, "
+    "bolts, liners, flow or consolidation: Mesh > Mesh Setup, triangles.":
+        "Con cuadriláteros el modelo no puede tener juntas, interfaces, pilotes, un contorno "
+        "infinito, bulones, revestimientos, flujo ni consolidación: Malla > Ajustes de la malla, "
+        "triángulos.",
     "The coupling to the pore water is not well given: Groundwater > Drainage and Pore Water, "
     "Stage Times, or Analysis > Settings.":
         "El acoplamiento con el agua de los poros no está bien dado: Agua > Drenaje y agua de los "

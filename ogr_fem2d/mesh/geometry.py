@@ -50,7 +50,12 @@ from ..engine.reference.quadrature import AXISYMMETRIC, PLANE_STRAIN
 ANALYSES = (PLANE_STRAIN, AXISYMMETRIC)
 GRADED = "graded"
 UNIFORM = "uniform"
-KINDS = (GRADED, UNIFORM)
+#: the mapped mesh of regions of four corners (spec 021, D8; mesh/mapped.py)
+MAPPED = "mapped"
+KINDS = (GRADED, UNIFORM, MAPPED)
+#: the elements of each kind of mesh (spec 021, D8, D9): the quadrilaterals
+#: only with the mapped one (and the radial, which has its own settings)
+ELEMENTS = {GRADED: (3, 6), UNIFORM: (3, 6), MAPPED: (3, 6, 4, 8)}
 
 #: The bound B on the circumradius-to-shortest-edge ratio of every triangle.
 #: B = sqrt(2) is Ruppert's: no angle below arcsin(1/2B) = 20.7 degrees
@@ -124,9 +129,12 @@ class MeshSettings:
     """How the geometry is meshed. Every value here changes the mesh, and
     the mesh says which ones it was made with (rule 12).
 
-    * ``kind``: ``"graded"`` or ``"uniform"`` (the radial mesh, spec 003 D8,
-      is not built from a geometry and has its own settings);
-    * ``nodes_per_element``: 3 or 6;
+    * ``kind``: ``"graded"``, ``"uniform"`` or ``"mapped"`` (spec 021, D8:
+      regions of four corners by blending functions; the radial mesh, spec
+      003 D8, is not built from a geometry and has its own settings);
+    * ``nodes_per_element``: 3 or 6, and with the mapped mesh 4 or 8;
+    * mapped: ``size``, the length that gives the divisions of the segments
+      without forced ones (ceil(L / h)); no B, windows or boundary nodes;
     * ``quality_bound``: B, at least sqrt(2);
     * graded: ``boundary_nodes``, the nodes spread over the excavation
       segments, or over the outer boundary when there is no excavation, and
@@ -212,6 +220,7 @@ RULES = (
     "loose_point", "element_kind", "mesh_kind", "quality_bound",
     "graded_nodes", "max_size", "uniform_size", "window",
     "joint", "joint_crossing", "joint_outside",
+    "mapped_region", "mapped_divisions",
 )
 
 
@@ -516,11 +525,18 @@ def _arcs(m: MeshInput) -> dict:
 # ------------------------------------------------------------ validation
 def _settings_problems(m: MeshInput, add) -> None:
     st = m.settings
-    if st.nodes_per_element not in (3, 6):
-        add("element_kind", "settings",
-            f"nodes_per_element {st.nodes_per_element!r} is not 3 or 6")
     if st.kind not in KINDS:
         add("mesh_kind", "settings", f"kind {st.kind!r} is not one of {KINDS}")
+    if st.nodes_per_element not in (3, 6, 4, 8):
+        add("element_kind", "settings",
+            f"nodes_per_element {st.nodes_per_element!r} is not 3, 6, 4 or 8")
+    elif st.kind in KINDS and st.nodes_per_element not in ELEMENTS[st.kind]:
+        add("element_kind", "settings",
+            f"{st.nodes_per_element}-node quadrilaterals only with the mapped mesh (spec 021, "
+            "D9): there is no source here for an unstructured mesh of quadrilaterals")
+    if st.kind == MAPPED:
+        _mapped_settings_problems(m, add)
+        return
     if not (_finite(st.quality_bound) and st.quality_bound >= DEFAULT_QUALITY_BOUND):
         add("quality_bound", "settings",
             f"B = {st.quality_bound!r}: the refinement is guaranteed to terminate "
@@ -557,6 +573,31 @@ def _settings_problems(m: MeshInput, add) -> None:
         why = polygon_problem(poly)
         if why:
             add("window", where, why)
+
+
+def _mapped_settings_problems(m: MeshInput, add) -> None:
+    """The settings of a mapped mesh (spec 021, D8): the size, a length > 0,
+    needed when a segment has no forced divisions; nothing of the
+    refinement (rule 7: it would do nothing)."""
+    st = m.settings
+    if st.size is not None and not (_finite(st.size) and st.size > 0.0):
+        add("uniform_size", "settings", f"size {st.size!r} is not a length > 0")
+    if st.elements is not None:
+        add("uniform_size", "settings",
+            "elements is for a uniform mesh; a mapped one takes the size (rule 7)")
+    if st.boundary_nodes is not None:
+        add("graded_nodes", "settings",
+            "boundary_nodes is for a graded mesh; a mapped one would ignore it (rule 7)")
+    if st.max_size is not None:
+        add("max_size", "settings",
+            "max_size is for a graded mesh; a mapped one has its size (rule 7)")
+    if st.quality_bound != DEFAULT_QUALITY_BOUND:
+        add("quality_bound", "settings",
+            "B bounds the refinement of a graded or uniform mesh; a mapped mesh is not "
+            "refined and would ignore it (rule 7)")
+    if st.windows:
+        add("window", "settings",
+            "windows bound the refinement; a mapped mesh is not refined (spec 021, D8)")
 
 
 def polygon_problem(poly) -> str:
@@ -890,6 +931,30 @@ def problems(m: MeshInput) -> list[Problem]:
         _geometry_problems(m, add, uses)
         if m.joints and not any(p.rule in ("crossing", "arc_crossing") for p in out):
             _joint_problems(m, add, uses)
+    if m.settings.kind == MAPPED and segments_ok:
+        st = m.settings
+        sized = not (st.size is None and any(s.divisions is None for s in segments(m)))
+        if not sized:
+            add("uniform_size", "settings",
+                "a mapped mesh needs the size for the segments without forced divisions")
+        elif not out:
+            # the regions of four corners and the divisions of their sides
+            # (spec 021, D8), on a geometry with no other problem
+            from . import mapped
+            found = mapped.problems_of(m)
+            out.extend(found)
+            if not found:
+                out.extend(mapped.divisions(m)[2])
+        if m.joints and st.nodes_per_element in (4, 8):
+            add("joint", "settings", "joints with quadrilaterals are out of spec 021 (D12)")
+        elif m.joints:
+            sides = {_key(s.a, s.b) for s in segments(m)}
+            for j, _k, a, b in joint_segments(m):
+                if _key(a, b) not in sides:
+                    add("joint", f"joint {j}",
+                        "in a mapped mesh a joint runs along the sides of the regions: the "
+                        "mesh has no other lines (spec 021, D8)")
+                    break
     return out
 
 

@@ -28,6 +28,11 @@ mesh gives the same nodes (D11).
 Whether the curved element is valid (its jacobian) is checked elsewhere
 (``checks.py``, RF-13).
 
+The same for the quadrilaterals (spec 021, D8): a cell of four corners
+anticlockwise gets the mid-side nodes of its sides 0-1, 1-2, 2-3 and 3-0,
+the eight-node element of ``engine/reference/element_q8.py`` (Zienkiewicz
+and Taylor 2000, Fig. 8.10), each on the arc or in the middle as above.
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
@@ -48,10 +53,11 @@ def edge_key(i: int, j: int) -> tuple[int, int]:
 
 @dataclass(frozen=True)
 class QuadraticMesh:
-    """Six-node triangles: the nodes (corners first, then the mid-side
-    nodes), the elements, and the mid-side node of every side."""
+    """Six-node triangles or eight-node quadrilaterals: the nodes (corners
+    first, then the mid-side nodes), the elements, and the mid-side node of
+    every side."""
     nodes: tuple[Point, ...]
-    elements: tuple[tuple[int, int, int, int, int, int], ...]
+    elements: tuple[tuple[int, ...], ...]
     mid_of: Mapping[tuple[int, int], int]
 
 
@@ -64,18 +70,20 @@ def arc_middle(a: Point, b: Point, centre: Point) -> Point:
     return (centre[0] + r * dx / d, centre[1] + r * dy / d)
 
 
-def promote(nodes: Sequence[Point], triangles: Sequence[tuple[int, int, int]],
+def promote(nodes: Sequence[Point], triangles: Sequence[tuple[int, ...]],
             arc_edges: Mapping[tuple[int, int], Point] | None = None) -> QuadraticMesh:
-    """The six-node mesh of a three-node one. ``arc_edges`` maps the key of
-    every side that is a piece of an arc (``edge_key``) to the arc's centre."""
+    """The six-node mesh of a three-node one, or the eight-node mesh of a
+    four-node one (spec 021). ``arc_edges`` maps the key of every side that
+    is a piece of an arc (``edge_key``) to the arc's centre."""
     arc_edges = arc_edges or {}
     out_nodes = list(nodes)
     mid_of: dict[tuple[int, int], int] = {}
     elements = []
     for tri in triangles:
         mids = []
-        for k in range(3):
-            i, j = tri[k], tri[(k + 1) % 3]
+        c = len(tri)
+        for k in range(c):
+            i, j = tri[k], tri[(k + 1) % c]
             key = edge_key(i, j)
             if key not in mid_of:
                 a, b = nodes[i], nodes[j]
@@ -87,5 +95,5 @@ def promote(nodes: Sequence[Point], triangles: Sequence[tuple[int, int, int]],
                 mid_of[key] = len(out_nodes)
                 out_nodes.append(p)
             mids.append(mid_of[key])
-        elements.append((tri[0], tri[1], tri[2], mids[0], mids[1], mids[2]))
+        elements.append(tuple(tri) + tuple(mids))
     return QuadraticMesh(tuple(out_nodes), tuple(elements), dict(mid_of))

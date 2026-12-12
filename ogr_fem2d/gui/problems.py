@@ -75,6 +75,9 @@ RULE_TEXT = {
     "variation": "A variation with depth is not well given: Properties > Define Materials > "
                  "Variation with Depth.",
     "seismic": "A seismic coefficient is not a number: Loading > Seismic Loading.",
+    "quadrilaterals": "With quadrilaterals the model cannot have joints, interfaces, piles, an "
+                      "infinite boundary, bolts, liners, flow or consolidation: Mesh > Mesh "
+                      "Setup, triangles.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "

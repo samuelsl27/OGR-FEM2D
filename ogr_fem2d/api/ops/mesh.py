@@ -40,10 +40,12 @@ def mesh_settings(ws, project_id: Optional[str] = None, kind: Optional[str] = No
                   boundary_nodes: Optional[int] = None, max_size: Optional[float] = None,
                   size: Optional[float] = None, elements: Optional[int] = None,
                   windows: Optional[list] = None, clear: Optional[list] = None) -> dict:
-    """Change the settings of the mesher (spec 003): kind (graded or
-    uniform), nodes_per_element (3 or 6), quality_bound (B), boundary_nodes
-    (graded: nodes on the excavations, or on the external without any),
-    max_size, size or elements (uniform), windows ([{polygon, size}]).
+    """Change the settings of the mesher (spec 003): kind (graded, uniform
+    or mapped: regions of four sides by blending functions, spec 021),
+    nodes_per_element (3 or 6; with mapped also 4 or 8, quadrilaterals),
+    quality_bound (B), boundary_nodes (graded: nodes on the excavations, or
+    on the external without any), max_size, size (uniform and mapped) or
+    elements (uniform), windows ([{polygon, size}]).
     ``clear`` lists the settings to set back to none."""
     given = {k: coerce_value(v, _SETTINGS[k], k) for k, v in (
         ("kind", kind), ("nodes_per_element", nodes_per_element), ("quality_bound", quality_bound),
@@ -117,7 +119,15 @@ def _meshed(handle, m) -> dict:
             "angle_guaranteed": notes.get("angle_guaranteed"),
             "min_angle": quality.get("min_angle", {}).get("worst"),
             "arc_termination_proven": notes.get("arc_termination_proven"),
+            "kind": notes.get("kind"),
+            "integration": _integration(notes.get("nodes_per_element")),
             "warnings": list(m.mesh.warnings)}
+
+
+def _integration(nodes_per_element) -> str | None:
+    """The rule of the elements, said with the mesh (rule 12; spec 021,
+    D15): the 2 x 2 of the eight-node element is the reduced one."""
+    return {4: "gauss 2x2", 8: "gauss 2x2 (reduced)"}.get(nodes_per_element)
 
 
 def _start(ws, project_id, wait: float) -> dict:

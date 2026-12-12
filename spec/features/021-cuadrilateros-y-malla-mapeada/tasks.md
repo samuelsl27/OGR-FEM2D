@@ -57,11 +57,11 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.84: la malla
 
-- [ ] T5. **La topología y la calidad**: un sitio para las esquinas, los lados y el polígono de un
+- [x] T5. **La topología y la calidad**: un sitio para las esquinas, los lados y el polígono de un
   elemento de 3, 4, 6 u 8 nudos; `quadratic.promote` con celdas de 3 o 4 esquinas; `checks` con
   cuadriláteros (D7); `boundary_map` con los lados de cualquier elemento.
-- [ ] T6. **La radial** con 4 y 8; los ajustes (`element_kind` de la radial).
-- [ ] T7. **La malla mapeada** (`mesh/mapped.py`, D8): las esquinas, la igualación de las
+- [x] T6. **La radial** con 4 y 8; los ajustes (`element_kind` de la radial).
+- [x] T7. **La malla mapeada** (`mesh/mapped.py`, D8): las esquinas, la igualación de las
   divisiones, el interior, los elementos, la numeración, la salida y sus notas; las reglas
   `mapped_region` y `mapped_divisions`; `geometry.validate` con la clase `mapped` (Q4 y Q8 solo con
   ella y con la radial; ventanas y juntas con cuadriláteros, negadas); `mesher.mesh` la llama.
@@ -71,28 +71,40 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   los nudos de su lado; la igualación (una cadena de lados, una forzada, dos forzadas distintas);
   las negativas, cada una con su test; T3 y T6 por la diagonal más corta; la misma entrada, los
   mismos nudos.
-- [ ] T8. **Cierre de la parte B**: `docs/malla/entrada.md`; el changelog, la versión 0.0.84, la
+- [x] T8. **Cierre de la parte B**: `docs/malla/entrada.md`; el changelog, la versión 0.0.84, la
   suite entera.
+
+  *Hechas el 2026-12-12* (CHANGELOG_v0.0.84). Lo encontrado: la comprobación de los nudos que unen
+  abanicos suponía triángulos (la esquina opuesta de un cuadrilátero no es un lado); un círculo de
+  cuatro arcos tiene cuatro esquinas a 180° (se malla con un núcleo cuadrado y cuatro bloques). La
+  partición de las juntas, sacada de `_mesh_once` a `_split_joints` para la mapeada de triángulos.
+  Mutaciones, 9 de 9.
 
 ## Parte C — v0.0.85: el modelo, el archivo, los resultados
 
-- [ ] T9. **El modelo**: la regla `quadrilaterals` (D12) con su frase; el centroide y los lados
+- [x] T9. **El modelo**: la regla `quadrilaterals` (D12) con su frase; el centroide y los lados
   generales (`field.py`, `cracks.py`, `water.py`, `loads.py`, `translate.py`); el archivo 16
   (`ogr_file`, `formato.md`).
-- [ ] T10. **Los resultados**: la SPR con el polinomio del elemento (D11), el dibujo, la
+- [x] T10. **Los resultados**: la SPR con el polinomio del elemento (D11), el dibujo, la
   localización y las consultas.
 
   *Hecho cuando:* los triángulos, los mismos bits (el test de la v0.0.14); un campo bilineal (Q4) y
   uno de la serendípita (Q8) recuperados exactos en una malla distorsionada; el dibujo y las
   consultas de una malla de cuadriláteros.
-- [ ] T11. **Las operaciones y el informe** (D15): `mesh_settings`, el catálogo, el informe; el
+- [x] T11. **Las operaciones y el informe** (D15): `mesh_settings`, el catálogo, el informe; el
   changelog, la versión 0.0.85, la suite entera.
+
+  *Hechas el 2026-12-12* (CHANGELOG_v0.0.85). Lo encontrado: la localización de un punto rechazaba
+  todo punto de un cuadrilátero (miraba coordenadas locales negativas).
 
 ## Parte D — v0.0.86: la ventana
 
-- [ ] T12. **El diálogo de la malla** (la clase mapeada con su tamaño, Q4 y Q8), el lienzo (los
+- [x] T12. **El diálogo de la malla** (la clase mapeada con su tamaño, Q4 y Q8), el lienzo (los
   cuadriláteros y sus contornos), la traducción; la lista por componente de la guía; el changelog,
   la versión 0.0.86, la suite entera.
+
+  *Hecha el 2026-12-12* (CHANGELOG_v0.0.86). Lo encontrado: el mensaje de «Mallado» suponía la cota
+  B, que la mapeada no tiene. Las partes B, C y D van en un commit, con la suite entera.
 
 ## Parte E — v0.0.87: los casos y el cierre
 

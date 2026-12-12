@@ -327,10 +327,12 @@ Take the mesh away from the model.
 
 ### `mesh_settings` (edita)
 
-Change the settings of the mesher (spec 003): kind (graded or
-uniform), nodes_per_element (3 or 6), quality_bound (B), boundary_nodes
-(graded: nodes on the excavations, or on the external without any),
-max_size, size or elements (uniform), windows ([{polygon, size}]).
+Change the settings of the mesher (spec 003): kind (graded, uniform
+or mapped: regions of four sides by blending functions, spec 021),
+nodes_per_element (3 or 6; with mapped also 4 or 8, quadrilaterals),
+quality_bound (B), boundary_nodes (graded: nodes on the excavations, or
+on the external without any), max_size, size (uniform and mapped) or
+elements (uniform), windows ([{polygon, size}]).
 ``clear`` lists the settings to set back to none.
 
 | Argumento | Tipo | Por defecto |

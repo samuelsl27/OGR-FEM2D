@@ -302,6 +302,13 @@ def _mesh(m, u) -> Section:
              (say("fem.report.largest_angle"),
               say("fem.report.degrees", value=_n(q.get("max_angle", {}).get("worst")))),
              (say("fem.report.boundary_nodes"), _n(notes.get("boundary_nodes")))]
+    npe = notes.get("nodes_per_element")
+    if npe in (4, 8):
+        rows.append((say("fem.report.integration"), say(f"fem.report.integration.q{npe}")))
+    if notes.get("kind") == "mapped":
+        rows.append((say("fem.report.mapped_size"), _n(notes.get("size"))))
+        rows.append((say("fem.report.mapped_divisions"),
+                     ", ".join(f"{name}: {n}" for name, n in notes.get("divisions", ()))))
     for added in notes.get("added_on_segments", ()):
         rows.append((say("fem.report.added_on", segment=added["segment"]),
                      " ".join(u.point(p) for p in added["points"])))

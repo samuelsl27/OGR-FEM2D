@@ -71,7 +71,7 @@ class TestTheShape:
     def test_the_sections_in_their_order(self):
         d = json.loads(ogr_file.dumps(MODELS["rich"]))
         assert tuple(d) == ogr_file._TOP
-        assert d["format"] == "ogr-fem2d" and d["format_version"] == 15     # spec 020, D16
+        assert d["format"] == "ogr-fem2d" and d["format_version"] == 16     # spec 021, D14
         assert d["written_by"].startswith("OGR FEM2D ")
         assert d["conditions"][-1]["active"] is None and d["conditions"][0]["factors"] is None
         assert d["assignments"][0]["excavated"] == {"1": False, "2": False}
