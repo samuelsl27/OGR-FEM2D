@@ -1,0 +1,80 @@
+{
+  "id": "059-prandtl-zapata-tresca-q8",
+  "ficha": "VER-STR-05",
+  "fuente": "Prandtl (1921), ZAMM 1(1), 15-20, y Hill (1950), The Mathematical Theory of Plasticity, a traves de de Souza Neto, Peric y Owen (2008), Computational Methods for Plasticity, §7.5.4, ec. (7.178), pags. 252-255, y §8.4.3, pags. 346-349",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.02,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 021, T0b): la del caso 008, el mismo problema con T6; de Souza Neto et al. dan menos del 1 % con 135 Q8",
+  "valor_esperado": {
+    "magnitud": "P_lim",
+    "expresion": "(2 + pi) c",
+    "valor": 0.5141592653589793,
+    "unidad": "MPa"
+  },
+  "variantes": [
+    {
+      "nombre": "a",
+      "descripcion": "zapata rigida y lisa: v impuesto en los nudos de la superficie con 0 <= x <= b, u libre; una fase por asiento, en totales (la variante a del caso 008)",
+      "asientos": {
+        "como": "delta_k = f_k * delta_e, con delta_e el asiento elastico bajo la zapata rigida cargada con P = (2 + pi) c",
+        "f": [
+          0.25,
+          0.5,
+          0.75,
+          1.0,
+          1.5,
+          2.0,
+          3.0,
+          4.0,
+          6.0,
+          8.0,
+          12.0,
+          16.0,
+          24.0,
+          32.0
+        ]
+      },
+      "comparaciones": [
+        {
+          "magnitud": "P_lim",
+          "como": "la presion media de la ultima fase (32 delta_e)",
+          "tolerancia_relativa": 0.02
+        },
+        {
+          "magnitud": "meseta",
+          "como": "|P(32 delta_e) - P(24 delta_e)| / P(32 delta_e) <= 0.005",
+          "tolerancia_relativa": 0.005
+        }
+      ]
+    }
+  ],
+  "modelo": {
+    "analisis": "deformacion_plana",
+    "geometria": {
+      "b": 3.0,
+      "W": 30.0,
+      "D": 30.0,
+      "unidad": "m",
+      "seccion": "la del caso 008 (el dominio de su estudio)"
+    },
+    "material": {
+      "ley": "mohr_coulomb",
+      "E": 250.0,
+      "nu": 0.2,
+      "c": 0.1,
+      "phi": 0.0,
+      "psi": 0.0,
+      "unidad": "MPa y grados"
+    },
+    "contorno": "x = 0: u = 0 (simetria); x = W: u = 0; y = -D: u = v = 0",
+    "malla": null,
+    "fases_de_los_estudios": "las del caso 008: tolerancia 1e-10, 25 iteraciones, 20 escalones, 8 particiones, la busqueda lineal de Crisfield (1991) con sus valores"
+  },
+  "estudios": {
+    "malla": {
+      "que": "tests/_footing.py con Q8 (spec 021, D3): familia anidada h0 = 1.0, 0.5, 0.25 m con g = 1.5, 1.5^(1/2), 1.5^(1/4), W = D = 30 m",
+      "criterio": "el error de P_lim tiene que bajar al refinar; la malla del caso es la primera que cumple el 2 % y la meseta. Si ninguna cumple, o el error no baja, o no hay meseta, es un hallazgo y no se afloja la tolerancia"
+    }
+  },
+  "notas": "Escrito antes de la primera medida (spec 021, T0b): la malla a null; la rellena el estudio sin cambiar los criterios."
+}

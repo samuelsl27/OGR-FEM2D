@@ -16,7 +16,7 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 - [x] T0. **Spec, plan y tareas**, con D1–D19, en un commit propio, con `plan_de_desarrollo.md` al
   día en la fila de la 021.
-- [ ] T0b. **Los casos 057 a 060 escritos antes de medir** (D17): `caso.md` y `esperado.json` con
+- [x] T0b. **Los casos 057 a 060 escritos antes de medir** (D17): `caso.md` y `esperado.json` con
   la fuente, los valores (los de los casos 001, 002, 008 y 010), las tolerancias y su porqué, y el
   protocolo del estudio de malla; las mallas por fijar.
 

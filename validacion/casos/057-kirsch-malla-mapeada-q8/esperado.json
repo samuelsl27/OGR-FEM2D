@@ -1,0 +1,62 @@
+{
+  "id": "057-kirsch-malla-mapeada-q8",
+  "ficha": "VER-STR-01",
+  "fuente": "Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §8.4, ecs. (8.90)-(8.92), págs. 216-218",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.005,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 021, T0b): la de los casos 001 y 005, el mismo problema con T6",
+  "comparaciones": [
+    {
+      "magnitud": "sigma_theta",
+      "donde": {
+        "tipo": "puntos_de_integracion",
+        "elementos": "los que tocan el hueco"
+      },
+      "referencia": "p0 (1 + a^2 / r^2) en el radio de cada punto",
+      "unidad": "MPa",
+      "convenio": "compresion positiva",
+      "como": "el mayor error relativo de los puntos de Gauss de los elementos con un lado en r = a, cada uno frente a Kirsch en su radio (los puntos de Gauss son interiores: ninguno cae en r = a)"
+    },
+    {
+      "magnitud": "u_r",
+      "donde": {
+        "tipo": "nudos",
+        "r": 1.0
+      },
+      "valor": 0.0036,
+      "unidad": "m",
+      "convenio": "hacia el centro positivo",
+      "como": "el mayor error de todos los nudos sobre r = a, esquinas e intermedios"
+    }
+  ],
+  "modelo": {
+    "geometria": {
+      "a": 1.0,
+      "L": 100.0,
+      "unidad": "m",
+      "seccion": "el cuadrado |x|, |y| <= L con el hueco de radio a en su centro, sin simetria (el del caso 005)",
+      "bloques": "un nucleo cuadrado |x|, |y| <= 0.5 y cuatro bloques entre el y el circulo r = a (el hueco, excavado); cuatro bloques entre el circulo y el cuadrado |x|, |y| <= 2, cuatro entre ese y el de 10 m y cuatro entre el de 10 m y el contorno; las diagonales y = +-x separan los bloques de cada anillo"
+    },
+    "material": {
+      "ley": "elastica",
+      "E": 10000.0,
+      "nu": 0.2,
+      "unidad": "MPa"
+    },
+    "tension_inicial": {
+      "p0": 30.0,
+      "unidad": "MPa",
+      "convenio": "compresion positiva, hidrostatica en las tres direcciones"
+    },
+    "contorno": "el cuadrado exterior fijo en las dos direcciones (el del caso 005)",
+    "fase": "una: los elementos del hueco inactivos y nada mas",
+    "malla": null
+  },
+  "estudios": {
+    "malla": {
+      "que": "malla mapeada de Q8 del programa (spec 021, D8): n divisiones en cada cuarto del circulo y de cada cuadrado (n en cada lado del nucleo) y m divisiones radiales en cada anillo de bloques; familia n = 4, 8, 16 con m = n en los tres anillos de la roca y n/2 en el del hueco",
+      "criterio": "el error de las dos magnitudes tiene que bajar al refinar; la malla del caso es la primera que cumple el 0.5 % en las dos. Si ninguna cumple, o el error no baja, es un hallazgo y no se afloja la tolerancia"
+    }
+  },
+  "notas": "Escrito antes de la primera medida (spec 021, T0b): la malla a null; la rellena el estudio sin cambiar los criterios. Comprueba de una vez el Q8, la malla mapeada con arcos, el archivo, la traducción y los resultados del programa."
+}
