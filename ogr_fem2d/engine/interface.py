@@ -57,7 +57,9 @@ import numpy as np
 #: kind of law, E, nu, and then the law's own parameters in its order
 #: (``table_row`` of the law; docs/motor/leyes.md), the rest at 0. Kinds:
 #: 0 elastic; 1 Mohr-Coulomb; 2 Drucker-Prager; 3 Hoek-Brown; 4 the power curve (spec
-#: 020, D10: only in the reference, which the Rust variant hands it to).
+#: 020, D10: only in the reference, which the Rust variant hands it to); 5 the
+#: anisotropic elasticity (spec 022, D9: the same; its columns 1 to 8 are E1, E2,
+#: E3, nu12, nu13, nu23, G12 and the angle, not E and nu).
 #: The LAST column is the same for every law: the viscous term eta_bar =
 #: eta / dt of spec 011 (D16), 0 for the law of the source; only
 #: Mohr-Coulomb and Drucker-Prager take it (D15).
@@ -65,7 +67,10 @@ MATERIAL_WIDTH = 16
 VISCOSITY = MATERIAL_WIDTH - 1
 MATERIAL_COLUMNS = ("kind", "young", "poisson") + tuple(
     f"p{k}" for k in range(3, VISCOSITY)) + ("viscosity",)
-ELASTIC, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE = 0, 1, 2, 3, 4
+ELASTIC, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE, ANISOTROPIC = 0, 1, 2, 3, 4, 5
+#: the kinds with no Rust implementation: a stage with any is integrated by the
+#: reference (compiled.py)
+PYTHON_ONLY = (POWER_CURVE, ANISOTROPIC)
 
 
 @dataclass(frozen=True)

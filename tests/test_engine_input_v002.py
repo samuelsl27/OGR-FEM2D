@@ -274,6 +274,16 @@ CASES.update({
                               materials=(UNDRAINED,)), "joint 0"),
 })
 
+# the anisotropic elasticity (spec 022, D8): no infinite element on it, no
+# coupling to its pore water
+from ogr_fem2d.engine.reference.anisotropic import Anisotropic      # noqa: E402
+
+ANISO_WET = m.Material(Anisotropic.transverse(2e4, 1e4, 0.2, 0.25, 4e3),
+                       permeability=(1e-6, 1e-6, 0.0), undrained=True)
+CASES.update({
+    "anisotropic": (replace(square(6), materials=(ANISO_WET,)), "elements"),
+})
+
 
 class TestRules:
     def test_every_rule_is_caught_where_it_is_broken(self):

@@ -113,9 +113,10 @@ class TestTheSelectorAndTheStages:
             # without water, the effective stresses and the pore pressure are not offered
             # (spec 010, D12): they would be the total stresses and nought
             # nor the excess without a coupling to the pore water (spec 019)
+            # nor the axes of the material without an anisotropic material (spec 022)
             assert ids == [q.id for q in qt.CATALOGUE
                            if (q.kind not in (qt.EFFECTIVE, qt.PORE) or q.id in qt.NEEDS_LAW)
-                           and q.kind != qt.EXCESS]
+                           and q.kind != qt.EXCESS and q.id not in qt.MATERIAL_AXES]
             assert box.itemText(box.findData("sigma_xx")) == "Sigma xx"
             o.win._fill_quantities(replace(o.m, analysis=md.AXISYMMETRIC))
             assert box.itemText(box.findData("sigma_xx")) == "Sigma r (radial)"

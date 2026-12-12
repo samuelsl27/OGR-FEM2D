@@ -160,7 +160,18 @@ ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN = (
 #: the power curve (spec 020, D8-D11): tau = a (sigma_n + d)^b, the
 #: dilatancy ratio r = psi / phi of the tangent
 POWER_CURVE = "power_curve"
-LAWS = (ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE)
+#: the anisotropic elasticity (spec 022, D2-D8): orthotropic or transversely
+#: isotropic in the axes of the material, the angle of axis 1 from x
+#: (degrees, anticlockwise); elastic, with no E and nu of its own
+ANISOTROPIC = "anisotropic"
+LAWS = (ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE, ANISOTROPIC)
+#: the laws that never yield (spec 022): the isotropic and the anisotropic
+ELASTIC_LAWS = (ELASTIC_LAW, ANISOTROPIC)
+#: the two anisotropic materials (D4) and the constants each one asks
+TRANSVERSE, ORTHOTROPIC = "transverse", "orthotropic"
+ANISO_KINDS = (TRANSVERSE, ORTHOTROPIC)
+ANISO_CONSTANTS = {TRANSVERSE: ("e1", "e2", "nu12", "nu13", "g12"),
+                   ORTHOTROPIC: ("e1", "e2", "e3", "nu12", "nu13", "nu23", "g12")}
 LAW_PARAMETERS = {
     ELASTIC_LAW: (),
     MOHR_COULOMB: ("cohesion", "phi", "psi", "tension", "residual_cohesion", "residual_phi",
@@ -169,10 +180,11 @@ LAW_PARAMETERS = {
     HOEK_BROWN: ("sigma_ci", "mb", "s", "a", "gsi", "mi", "disturbance", "mg", "residual_mb",
                  "residual_s", "residual_a", "residual_gsi"),
     POWER_CURVE: ("pc_a", "pc_b", "pc_d", "pc_dilation"),
+    ANISOTROPIC: ("aniso_kind", "e1", "e2", "e3", "nu12", "nu13", "nu23", "g12", "aniso_angle"),
 }
 #: the parameters of a law that have a value until given (said with the
 #: result, rule 12)
-DEFAULTED_PARAMETERS = ("psi", "mg", "fit", "pc_dilation")
+DEFAULTED_PARAMETERS = ("psi", "mg", "fit", "pc_dilation", "aniso_kind", "aniso_angle")
 
 #: The variations with depth (spec 020, D13): which parameters, and from
 #: which reference the depth is measured: a datum (signed) or the top of the
@@ -411,6 +423,19 @@ class Material:
     pc_b: float | None = None
     pc_d: float | None = None
     pc_dilation: float = 0.0
+    #: the anisotropic elasticity (spec 022, D2-D5): which one (ANISO_KINDS),
+    #: its constants in kPa (ANISO_CONSTANTS says which; nu_ij = -eps_j/eps_i
+    #: under sigma_i, D3), None where not given, and the angle of axis 1 from
+    #: x, degrees anticlockwise, 0 until given (said with the result)
+    aniso_kind: str = TRANSVERSE
+    e1: float | None = None
+    e2: float | None = None
+    e3: float | None = None
+    nu12: float | None = None
+    nu13: float | None = None
+    nu23: float | None = None
+    g12: float | None = None
+    aniso_angle: float = 0.0
     #: the parameters that grow with depth (spec 020, D13), one per parameter
     variations: tuple[Variation, ...] = ()
 
@@ -422,7 +447,16 @@ class Material:
 
     @property
     def plastic(self) -> bool:
-        return self.law != ELASTIC_LAW
+        return self.law not in ELASTIC_LAWS
+
+    @property
+    def complete(self) -> bool:
+        """Whether it has the stiffness the calculation needs: E and nu, or
+        the constants of its anisotropic material (spec 022)."""
+        if self.law == ANISOTROPIC:
+            return all(getattr(self, name) is not None
+                       for name in ANISO_CONSTANTS.get(self.aniso_kind, ()))
+        return self.E is not None and self.nu is not None
 
 
 @dataclass(frozen=True)
@@ -1211,7 +1245,7 @@ RULES = (
     "bolt_property", "bolt", "joint_property", "joint", "joint_network",
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
     "discharge_section", "consolidation", "crack", "variation", "seismic",
-    "quadrilaterals",
+    "quadrilaterals", "anisotropic",
 )
 
 
@@ -1392,10 +1426,19 @@ def _material_problems(m: Model, add) -> None:
             if name == "fit":
                 if value not in DP_FITS:
                     add("material", where, f"match {value!r} is not one of {DP_FITS}")
+            elif name == "aniso_kind":
+                if value not in ANISO_KINDS:
+                    add("material", where, f"anisotropic kind {value!r} is not one of "
+                                           f"{ANISO_KINDS}")
             elif value is not None and not _finite(value):
                 add("material", where, f"{name} = {value!r} is not a finite number")
         if mat.law == POWER_CURVE:
             _power_curve_problems(mat, where, add)
+        if mat.law == ANISOTROPIC:
+            _anisotropic_problems(mat, where, add)
+        elif mat.aniso_kind != TRANSVERSE or mat.aniso_angle != 0.0:
+            add("material", where, "an anisotropic kind or angle that does nothing: the law "
+                                   "is not anisotropic (rule 7)")
         _variation_problems(mat, where, add)
 
 
@@ -1409,6 +1452,43 @@ def _power_curve_problems(mat: Material, where: str, add) -> None:
         add("material", where, "the power curve needs d >= 0")
     if not (_finite(mat.pc_dilation) and 0.0 <= mat.pc_dilation <= 1.0):
         add("material", where, "the dilatancy ratio r of the power curve is from 0 to 1")
+
+
+def _anisotropic_problems(mat: Material, where: str, add) -> None:
+    """The anisotropic material (spec 022): no E and nu (they do nothing,
+    rule 7); only the constants of its kind (E3 and nu23 of the transversely
+    isotropic one follow from the others, D4); admissible when all are given
+    (D7, the engine's words)."""
+    if mat.E is not None or mat.nu is not None:
+        add("material", where, "E and nu do nothing with the anisotropic law, whose stiffness "
+                               "is its constants (rule 7)")
+    if mat.aniso_kind not in ANISO_KINDS:
+        return
+    if not _finite(mat.aniso_angle):
+        add("material", where, f"the angle {mat.aniso_angle!r} is not a finite number")
+        return
+    if mat.aniso_kind == TRANSVERSE:
+        extra = [name for name in ("e3", "nu23") if getattr(mat, name) is not None]
+        if extra:
+            add("material", where, f"{extra} do nothing in a transversely isotropic material: "
+                                   "E3 = E1 and nu23 = nu12 E2 / E1 (spec 022, D4; rule 7)")
+    names = ANISO_CONSTANTS[mat.aniso_kind]
+    values = [getattr(mat, name) for name in names]
+    if any(v is None for v in values) or not _finite(*values):
+        return
+    from ..engine.reference.anisotropic import anisotropic_problems
+    for why in anisotropic_problems(anisotropic_law(mat)):
+        add("material", where, why)
+
+
+def anisotropic_law(mat: Material):
+    """The engine's law of a complete anisotropic material (spec 022): the
+    angle in radians, E3 and nu23 of the transversely isotropic one (D4)."""
+    from ..engine.reference.anisotropic import Anisotropic
+    angle = math.radians(mat.aniso_angle)
+    if mat.aniso_kind == TRANSVERSE:
+        return Anisotropic.transverse(mat.e1, mat.e2, mat.nu12, mat.nu13, mat.g12, angle)
+    return Anisotropic(mat.e1, mat.e2, mat.e3, mat.nu12, mat.nu13, mat.nu23, mat.g12, angle)
 
 
 def _variation_problems(mat: Material, where: str, add) -> None:
@@ -2450,7 +2530,35 @@ def problems(m: Model) -> list[Problem]:
     _joint_problems(m, add)
     _line_problems(m, add)
     _quadrilateral_problems(m, add)
+    _anisotropic_model_problems(m, add)
     return out
+
+
+def _anisotropic_model_problems(m: Model, add) -> None:
+    """What an anisotropic material cannot have (spec 022, D8): a variation
+    with depth, the undrained coupling, a model with consolidation or with
+    an infinite boundary (the engine refuses them on its elements; here they
+    are said for the model, each named)."""
+    aniso = [mat for mat in m.materials if mat.law == ANISOTROPIC]
+    if not aniso:
+        return
+    for mat in aniso:
+        where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+        if mat.variations:
+            add("anisotropic", where, "an anisotropic material does not vary with depth: only "
+                                      "an isotropic E does (spec 020, D13; spec 022, D8)")
+        if mat.drainage == UNDRAINED:
+            add("anisotropic", where, "an anisotropic material cannot be undrained: the coupling "
+                                      "has no source here with an anisotropic stiffness "
+                                      "(spec 022, D8)")
+    if any(isinstance(s, Stage) and s.consolidation is True for s in m.stages):
+        add("anisotropic", "stages", "a consolidation with an anisotropic material: the coupling "
+                                     "has no source here with an anisotropic stiffness "
+                                     "(spec 022, D8)")
+    if m.default_restraint == INFINITE or any(c.kind == INFINITE for c in m.conditions):
+        add("anisotropic", "model", "an infinite boundary with an anisotropic material: the "
+                                    "infinite elements take an isotropic E and nu (spec 016; "
+                                    "spec 022, D8)")
 
 
 def _quadrilateral_problems(m: Model, add) -> None:

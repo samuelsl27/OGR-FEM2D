@@ -103,10 +103,11 @@ class RustVariant:
     name = "rust"
 
     def prepare(self, g: interface.Geometry):
-        """The arrays for the module; a table with rows of the power curve,
-        which has no Rust implementation, is integrated by the reference
-        (spec 020, D10), the whole stage, and the result says so."""
-        if np.any(np.asarray(g.materials)[:, 0] == interface.POWER_CURVE):
+        """The arrays for the module; a table with rows of the power curve
+        or of the anisotropic elasticity, which have no Rust implementation,
+        is integrated by the reference (spec 020, D10; spec 022, D9), the
+        whole stage, and the result says so."""
+        if np.any(np.isin(np.asarray(g.materials)[:, 0], interface.PYTHON_ONLY)):
             from ogr_fem2d.engine.reference.solver import REFERENCE
             return REFERENCE.prepare(g)
         return _Prepared(g)

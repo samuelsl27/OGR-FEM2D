@@ -69,9 +69,9 @@
     "malla": {
       "generador": "la malla mapeada del programa (tests/_cases_021.py, kirsch_blocks)",
       "elemento": "Q8",
-      "n": null,
-      "m": null,
-      "estudio": null
+      "n": 40,
+      "m": 20,
+      "estudio": "familia n = 10, 20, 40 con m = n/2 (900 a 14 400 Q8), medida el 2026-12-12 (spec 022, T11): con alpha = 0, sigma_theta 2.464, 0.985, 0.336 % y u 0.102, 0.038, 0.038 %; con alpha = 30, sigma_theta 4.148, 1.897, 0.682 % y u 0.423, 0.093, 0.032 %. La de n = 40 (14 400 Q8) es la primera que cumple las dos tolerancias con los dos ángulos (spec/features/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/estudio_061.py). El error de u se queda en 0.038 % con alpha = 0 de n = 20 a 40: el del contorno fijo a 100 m, del orden de (a/L)^2"
     }
   },
   "estudios": {

@@ -589,11 +589,14 @@ class InterpretWindow(QMainWindow):
         self.quantity_box.blockSignals(True)
         self.quantity_box.clear()
         kind = None
+        from ...model import model as md
         from ...model import translate, water
         # the excess (spec 019) only in a model coupled to its pore water, and
         # with it the pore pressure and the effective stresses
         coupled = translate.consolidates(m)
         wet = water.has_water(m) or coupled
+        # the axes of the material only with an anisotropic material (spec 022, D10)
+        aniso = any(x.law == md.ANISOTROPIC for x in m.materials)
         for q in qt.CATALOGUE:
             # the effective stresses and the pore pressure only with water (spec 010,
             # D12): without it they are the total stresses and nought
@@ -601,7 +604,9 @@ class InterpretWindow(QMainWindow):
                 continue
             if not coupled and q.kind == qt.EXCESS:
                 continue
-            group = q.kind if q.id not in qt.NEEDS_LAW else qt.STRESS
+            if not aniso and q.id in qt.MATERIAL_AXES:
+                continue
+            group = qt.STRESS if q.kind == qt.EFFECTIVE and q.id in qt.NEEDS_LAW else q.kind
             if kind is not None and group != kind:
                 self.quantity_box.insertSeparator(self.quantity_box.count())
             kind = group

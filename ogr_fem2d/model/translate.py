@@ -57,6 +57,7 @@ from ogr_core.materials import calculate_hoek_brown
 from ..engine import model as em
 from ..engine import topology as tp
 from ..engine.reference.drucker_prager import DruckerPrager
+from ..engine.reference.anisotropic import ELASTIC_LAWS
 from ..engine.reference.elastic import Elastic
 from ..engine.reference.hoek_brown import HoekBrown
 from ..engine.reference.mohr_coulomb import MohrCoulomb
@@ -287,6 +288,14 @@ def engine_law(mat: md.Material):
     radians and GSI to m_b, s, a here, in one place. ModelError when a
     parameter the law needs is missing."""
     where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+    if mat.law == md.ANISOTROPIC:
+        # its constants, not E and nu (spec 022, D4): the angle in radians
+        missing = [name for name in md.ANISO_CONSTANTS.get(mat.aniso_kind, ())
+                   if getattr(mat, name) is None]
+        if missing:
+            raise md.ModelError([em.Problem("material_incomplete", where,
+                                            f"the anisotropic law needs {missing}")])
+        return md.anisotropic_law(mat)
     if mat.E is None or mat.nu is None:
         raise md.ModelError([em.Problem(
             "material_incomplete", where,
@@ -428,7 +437,7 @@ ELASTIC_STEPS = 1
 
 
 def all_elastic(laws) -> bool:
-    return all(isinstance(law, Elastic) for law in laws)
+    return all(isinstance(law, ELASTIC_LAWS) for law in laws)
 
 
 def stage_settings(solver: md.SolverSettings, laws) -> dict:
@@ -1098,6 +1107,7 @@ LAW_SOURCES = {
     md.DRUCKER_PRAGER: "de Souza Neto, Peric and Owen (2008), 6.4.4 and 8.3",
     md.HOEK_BROWN: "Clausen (2007), chapter 6",
     md.POWER_CURVE: "Mohr (1900), by Jaeger, Cook and Zimmerman (2007), 4.6",
+    md.ANISOTROPIC: "Jaeger, Cook and Zimmerman (2007), 5.10, Eqs. (5.185)-(5.188)",
 }
 
 
@@ -1146,6 +1156,16 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
                     [mat.pc_a, mat.pc_b, mat.pc_d], say("fem.deciding.power_curve.why")))
         out.append((say("fem.deciding.pc_dilation", material=name), mat.pc_dilation,
                     say("fem.deciding.pc_dilation.why")))
+    if mat.law == md.ANISOTROPIC:
+        out.append((say("fem.deciding.anisotropic", material=name),
+                    [mat.e1, mat.e2, mat.e1 if mat.aniso_kind == md.TRANSVERSE else mat.e3,
+                     mat.nu12, mat.nu13,
+                     (None if mat.nu12 is None or mat.e1 is None or mat.e2 is None
+                      else mat.nu12 * mat.e2 / mat.e1) if mat.aniso_kind == md.TRANSVERSE
+                     else mat.nu23, mat.g12],
+                    say("fem.deciding.anisotropic.why")))
+        out.append((say("fem.deciding.aniso_angle", material=name), mat.aniso_angle,
+                    say("fem.deciding.aniso_angle.why")))
     for v in mat.variations:
         out.append((say("fem.deciding.variation", material=name, parameter=v.parameter),
                     [v.reference, v.datum, v.rate, v.cutoff], say("fem.deciding.variation.why")))

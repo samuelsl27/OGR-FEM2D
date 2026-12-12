@@ -194,11 +194,12 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
 # ------------------------------------------------------------- materials
 _MATERIAL = {"name": str, "E": float, "nu": float, "unit_weight": float,
              "initial_loading": str, "color": str, "law": str, "fit": str, "ssr": bool,
-             "use_sat_unit_weight": bool}
+             "use_sat_unit_weight": bool, "aniso_kind": str}
 #: the values of a material that may be cleared besides the laws' (spec 010)
 _CLEARED = ("sat_unit_weight", "k", "kz")
 #: the parameters of the plastic laws (spec 008, D15), all numbers
-_LAW_NUMBERS = tuple(sorted({n for names in md.LAW_PARAMETERS.values() for n in names} - {"fit"}))
+_LAW_NUMBERS = tuple(sorted({n for names in md.LAW_PARAMETERS.values() for n in names}
+                           - {"fit", "aniso_kind"}))
 
 
 @OPERATIONS.operation("material_set", toolset="model", mutates=True)
@@ -222,7 +223,11 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                  kz: Optional[float] = None, pc_a: Optional[float] = None,
                  pc_b: Optional[float] = None, pc_d: Optional[float] = None,
                  pc_dilation: Optional[float] = None,
-                 variations: Optional[list] = None) -> dict:
+                 variations: Optional[list] = None, aniso_kind: Optional[str] = None,
+                 e1: Optional[float] = None, e2: Optional[float] = None,
+                 e3: Optional[float] = None, nu12: Optional[float] = None,
+                 nu13: Optional[float] = None, nu23: Optional[float] = None,
+                 g12: Optional[float] = None, aniso_angle: Optional[float] = None) -> dict:
     """Create a material (without ``material``) or change one: name, E and
     nu (kPa; none until given), unit weight (kN/m3), initial loading
     (field_stress, field_stress_and_body_force, body_force, none), colour;
@@ -243,7 +248,12 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     020, D13): [{"parameter": "E" or "cohesion", "reference": "datum" or
     "layer_top", "datum": elevation (datum only), "rate": per metre of depth,
     "cutoff": a maximum (a minimum if the rate is negative) or none}], the
-    material's value at the reference; [] takes them away."""
+    material's value at the reference; [] takes them away. anisotropic
+    (spec 022, D2-D8): elastic with no E and nu (they are cleared when the
+    law is set); aniso_kind transverse (e1, e2, nu12, nu13, g12; plane of
+    isotropy 1-3) or orthotropic (also e3, nu23), kPa, nu_ij = -eps_j/eps_i
+    under a stress along i; aniso_angle, degrees from x to axis 1,
+    anticlockwise (0 by default); axis 3 is out of the plane."""
     args = dict(name=name, E=E, nu=nu, unit_weight=unit_weight, initial_loading=initial_loading,
                 color=color, law=law, cohesion=cohesion, phi=phi, psi=psi, tension=tension,
                 residual_cohesion=residual_cohesion, residual_phi=residual_phi,
@@ -251,7 +261,9 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                 gsi=gsi, mi=mi, disturbance=disturbance, mg=mg, residual_mb=residual_mb,
                 residual_s=residual_s, residual_a=residual_a, residual_gsi=residual_gsi, ssr=ssr,
                 sat_unit_weight=sat_unit_weight, use_sat_unit_weight=use_sat_unit_weight,
-                k=k, kz=kz, pc_a=pc_a, pc_b=pc_b, pc_d=pc_d, pc_dilation=pc_dilation)
+                k=k, kz=kz, pc_a=pc_a, pc_b=pc_b, pc_d=pc_d, pc_dilation=pc_dilation,
+                aniso_kind=aniso_kind, e1=e1, e2=e2, e3=e3, nu12=nu12, nu13=nu13, nu23=nu23,
+                g12=g12, aniso_angle=aniso_angle)
     given = {k: coerce_value(v, _MATERIAL.get(k, float), k) for k, v in args.items()
              if v is not None}
     if "initial_loading" in given and given["initial_loading"] not in md.INITIAL_LOADINGS:
@@ -260,6 +272,8 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
         raise unknown("law", given["law"], list(md.LAWS))
     if "fit" in given and given["fit"] not in md.DP_FITS:
         raise unknown("fit", given["fit"], list(md.DP_FITS))
+    if "aniso_kind" in given and given["aniso_kind"] not in md.ANISO_KINDS:
+        raise unknown("anisotropic kind", given["aniso_kind"], list(md.ANISO_KINDS))
     clearable = [n for n in _LAW_NUMBERS if n not in md.DEFAULTED_PARAMETERS] + list(_CLEARED)
     for item in clear or []:
         if item not in clearable:
@@ -277,6 +291,13 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
             for name in _LAW_NUMBERS:
                 if name not in keep:
                     values.setdefault(name, None)
+            if values["law"] == md.ANISOTROPIC:
+                # its stiffness is its constants: E and nu go (spec 022, rule 7)
+                values.setdefault("E", None)
+                values.setdefault("nu", None)
+            else:
+                values.setdefault("aniso_kind", md.TRANSVERSE)
+                values.setdefault("aniso_angle", 0.0)
         if material is None:
             out["material"] = ed.next_material_id(m)
             return ed.add_material(m, out["material"], **values)

@@ -98,7 +98,11 @@ seismic, nothing varying, no cracks), and is written back as version 15.
 16 (spec 021, D14) adds no key: ``mesh_settings`` takes 4 and 8 nodes per
 element and the kind ``mapped``, and a mesh may have elements of 4 or 8
 nodes; a file of version 15 is read the same and written back as 16 (the
-version says to a program before it to ask for a later one).
+version says to a program before it to ask for a later one). 17 (spec 022)
+adds no key either: the law ``anisotropic`` with its parameters
+``aniso_kind``, ``e1``, ``e2``, ``e3``, ``nu12``, ``nu13``, ``nu23``, ``g12``
+and ``aniso_angle``, only in a file of version 17; a file of version 16 is
+read the same and written back as 17.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -123,7 +127,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 16
+FORMAT_VERSION = 17
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -1192,7 +1196,8 @@ def _materials(r, value, stages=()):
                 if not r.typed(o["law"], f"{w}, law", str):
                     continue
                 law = o["law"]
-                if law not in md.LAW_PARAMETERS:
+                if law not in md.LAW_PARAMETERS or (
+                        law == md.ANISOTROPIC and getattr(r, "version", FORMAT_VERSION) < 17):
                     r.add("type", f"{w}, law", f"{law!r} is not one of {md.LAWS}")
                     continue
                 params = r.obj(o["parameters"], f"{w}, parameters", md.LAW_PARAMETERS[law])
@@ -1200,7 +1205,8 @@ def _materials(r, value, stages=()):
                     continue
                 ok = True
                 for name, v in params.items():
-                    ok &= r.typed(v, f"{w}, parameters, {name}", str if name == "fit" else _NUM,
+                    ok &= r.typed(v, f"{w}, parameters, {name}",
+                                  str if name in ("fit", "aniso_kind") else _NUM,
                                   nullable=name not in md.DEFAULTED_PARAMETERS)
                 if not ok:
                     continue

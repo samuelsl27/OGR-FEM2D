@@ -78,6 +78,9 @@ RULE_TEXT = {
     "quadrilaterals": "With quadrilaterals the model cannot have joints, interfaces, piles, an "
                       "infinite boundary, bolts, liners, flow or consolidation: Mesh > Mesh "
                       "Setup, triangles.",
+    "anisotropic": "An anisotropic material cannot vary with depth, be undrained, consolidate "
+                   "or touch an infinite boundary: Properties > Define Materials, an isotropic "
+                   "law.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "

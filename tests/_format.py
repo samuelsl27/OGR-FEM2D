@@ -30,7 +30,8 @@ transient to ``flow``. Version 14 (spec 019, D15) adds ``consolidation`` to
 every stage, ``drainage``, ``porosity`` and ``fluid_bulk`` to the water of
 every material, and ``theta`` to ``solver``. Version 15 (spec 020, D16) adds
 ``kh`` and ``kv`` to every stage, ``variations`` to every material and
-``tension_cracks`` at the top. Version 16 (spec 021, D14) adds no key.
+``tension_cracks`` at the top. Version 16 (spec 021, D14) adds no key, nor does 17
+(spec 022: the law ``anisotropic`` and its parameters).
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -73,7 +74,7 @@ def as_version_14(d: dict) -> dict:
 def as_version_13(d: dict) -> dict:
     """The content ``d`` of a file of version 15 or 14 (parsed), as version
     13 wrote it: the same dict, changed (spec 019, D15)."""
-    if d["format_version"] in (15, 16):
+    if d["format_version"] in (15, 16, 17):
         as_version_14(d)
     for s in d["stages"]:
         s.pop("consolidation")
@@ -243,7 +244,7 @@ def as_version_3(d: dict) -> dict:
 def lines_as_version_3(lines: list[str]) -> list[str]:
     """The lines of a file of version 6, 5 or 4 without what versions 4 to 6
     add, and with its number: the lines version 3 wrote for the same model."""
-    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)):
+    if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

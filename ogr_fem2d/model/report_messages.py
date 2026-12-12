@@ -97,6 +97,12 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.law.mohr_coulomb",
           "Mohr-Coulomb: c {c}, phi {phi} deg, psi {psi} deg, tension cut-off {tension}"),
     _spec("fem.report.law.mohr_coulomb.residual", "c {c}, phi {phi} deg, tension cut-off {tension}"),
+    _spec("fem.report.law.anisotropic.transverse",
+          "anisotropic elastic, transversely isotropic (plane of isotropy 1-3): E1 {e1}, E2 {e2}, "
+          "nu12 {nu12}, nu13 {nu13}, G12 {g12}, angle of axis 1 from x {angle} deg"),
+    _spec("fem.report.law.anisotropic.orthotropic",
+          "anisotropic elastic, orthotropic: E1 {e1}, E2 {e2}, E3 {e3}, nu12 {nu12}, nu13 {nu13}, "
+          "nu23 {nu23}, G12 {g12}, angle of axis 1 from x {angle} deg"),
     _spec("fem.report.law.power_curve",
           "power curve: tau = a (sigma_n + d)^b with a {a}, b {b}, d {d}, dilatancy ratio {r}"),
     _spec("fem.report.law.drucker_prager",
@@ -431,6 +437,16 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "tau = a (sigma_n + d)^b as Mohr's envelope; integrated by the reference in Python, "
           "also when the engine is Rust (spec 020, D8, D10)"),
     _spec("fem.deciding.pc_dilation", "material {material}: dilatancy ratio of the power curve"),
+    # the anisotropic elasticity (spec 022; rule 12)
+    _spec("fem.deciding.anisotropic",
+          "material {material}: the anisotropic constants E1, E2, E3, nu12, nu13, nu23, G12"),
+    _spec("fem.deciding.anisotropic.why",
+          "nu_ij = -eps_j/eps_i under sigma_i (Jaeger, Cook and Zimmerman 2007, 5.10); axis 3 out "
+          "of the plane, eps_z = 0 in plane strain; integrated by the reference in Python, also "
+          "when the engine is Rust (spec 022, D3, D6, D9)"),
+    _spec("fem.deciding.aniso_angle", "material {material}: angle of axis 1 from x"),
+    _spec("fem.deciding.aniso_angle.why",
+          "degrees, anticlockwise; 0 by default: axis 1 along x (spec 022, D5)"),
     _spec("fem.deciding.pc_dilation.why",
           "psi = r phi of the tangent; 0 by default (no dilatancy), 1 associated (spec 020, D9)"),
     # the coupling to the pore water (spec 019; rule 12)

@@ -53,7 +53,7 @@ from ogr_core.units.unit_system import get_system
 
 from ogr_core.messages import as_nested
 
-from ..engine.reference.elastic import Elastic
+from ..engine.reference.anisotropic import ELASTIC_LAWS
 from ..model import model as md
 from ..model import translate
 from ..model.report_messages import part, say, word
@@ -229,6 +229,14 @@ def _law(mat, u) -> list:
         elif mat.residual_mb is not None:
             residual = say("fem.report.law.hoek_brown.residual", mb=_n(mat.residual_mb),
                            s=_n(mat.residual_s), a=_n(mat.residual_a))
+    elif mat.law == md.ANISOTROPIC:
+        values = dict(e1=stress(mat.e1), e2=stress(mat.e2), nu12=_n(mat.nu12), nu13=_n(mat.nu13),
+                      g12=stress(mat.g12), angle=_n(mat.aniso_angle))
+        if mat.aniso_kind == md.ORTHOTROPIC:
+            law = say("fem.report.law.anisotropic.orthotropic", e3=stress(mat.e3),
+                      nu23=_n(mat.nu23), **values)
+        else:
+            law = say("fem.report.law.anisotropic.transverse", **values)
     elif mat.law == md.POWER_CURVE:
         law = say("fem.report.law.power_curve", a=_n(mat.pc_a), b=_n(mat.pc_b),
                   d=stress(mat.pc_d), r=_n(mat.pc_dilation))
@@ -364,7 +372,7 @@ def _results(m, u, opened) -> Section:
              (say("fem.report.kept_as"), f"{h.units_stored}; {h.sign_convention}")]
     valid = opened.status == "valid"
     # the laws the results were calculated with, not those of the model now
-    plastic = any(not isinstance(law, Elastic) for law in r.laws() or ())
+    plastic = any(not isinstance(law, ELASTIC_LAWS) for law in r.laws() or ())
     for k in range(r.n_stages):
         view = queries.View(r, k)
         info = view.info

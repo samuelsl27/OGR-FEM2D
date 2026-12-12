@@ -106,6 +106,8 @@ MAPPED = {
     "compute": "analysis_run",
     "interpret": "results_open",
     "report": "results_report",
+    # the laboratory test (spec 022, D17)
+    "laboratory_test": "laboratory_run",
 }
 
 #: action key -> why it calls no operation

@@ -92,7 +92,10 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         # their authors and formulas, the same in Spanish
         "mv (1/kPa)", "material {material}: mv (1/kPa)", "(t = %s s)",
         "Bishop (1959): χ = Sr", "Bolzon et al. (1996): χ = Se",
-        "Gudehus (1995): χ = Sr (2 − Sr)", "Khalili et al. (2004): χ = (s/se)^−0.55"}
+        "Gudehus (1995): χ = Sr (2 − Sr)", "Khalili et al. (2004): χ = (s/se)^−0.55",
+        # spec 022 (T10): the symbols of the anisotropic material and of the test,
+        # and two words the same in Spanish
+        "ν12", "ν13", "ν23", "σ1/σ3", "p – q", "Axial", "Lateral"}
 
 _WINDOWS = []
 

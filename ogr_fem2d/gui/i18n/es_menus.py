@@ -225,4 +225,6 @@ ES = {
         'Agua de las grietas de tracción...',
     'Add Tension Crack':
         'Añadir grieta de tracción',
+    'Laboratory Test...':
+        'Ensayo de laboratorio...',
 }

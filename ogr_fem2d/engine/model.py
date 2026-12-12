@@ -52,6 +52,7 @@ from .reference.joint import JointLaw
 from .reference.link import LinkLaw
 from .reference.mohr_coulomb import MohrCoulomb
 from .reference.power_curve import PowerCurve, power_curve_problems
+from .reference.anisotropic import Anisotropic, anisotropic_problems
 from .reference.solver import Automatic, LineSearch, Regularized, factor_problems
 from .reference.quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
 
@@ -111,7 +112,7 @@ class Material:
     the compressibility of its pore water per unit volume of ground (n/Kw;
     0, incompressible water); ``undrained``, whether its excess builds up in
     a stage of no time (D6)."""
-    law: Elastic | MohrCoulomb | DruckerPrager | HoekBrown | PowerCurve
+    law: Elastic | MohrCoulomb | DruckerPrager | HoekBrown | PowerCurve | Anisotropic
     unit_weight: float = 0.0
     permeability: tuple[float, float, float] | None = None
     storage: float = 0.0
@@ -487,7 +488,7 @@ RULES = (
     "joint_face", "infinite", "infinite_axisymmetric", "infinite_inactive",
     "link_law", "link", "links_active", "link_node",
     "coupling", "coupling_element", "joint_coupled",
-    "seismic", "point_values",
+    "seismic", "point_values", "anisotropic",
 )
 
 
@@ -687,6 +688,13 @@ def _model_problems(m: EngineModel) -> list[Problem]:
 
 def _law_problems(m: EngineModel, law, unit_weight: float, where: str, add) -> None:
     """The rules of a law of a material (spec 002, 008; spec 020, D8)."""
+    if isinstance(law, Anisotropic):
+        # the anisotropic elasticity (spec 022, D7): its own constants, no E and nu
+        for why in anisotropic_problems(law):
+            add("material", where, why)
+        if not (_finite(unit_weight) and unit_weight >= 0.0):
+            add("material", where, "needs unit weight >= 0")
+        return
     if not isinstance(law, (Elastic, MohrCoulomb, DruckerPrager, HoekBrown, PowerCurve)):
         add("material", where, f"unknown law {type(law).__name__}")
         return
@@ -821,6 +829,11 @@ def _coupling_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
     if not any(coupled):
         return
     mats = material_of(m, i)
+    if any(c and isinstance(m.materials[mats[e]].law, Anisotropic)
+           for e, c in enumerate(coupled)):
+        add("anisotropic", "elements", "an element of an anisotropic material coupled to its "
+                                       "pore water: the coupling has no source here with an "
+                                       "anisotropic stiffness (spec 022, D8)")
     if any(c and any(n == "young" for n, _ in m.materials[mats[e]].point_values)
            for e, c in enumerate(coupled)):
         add("point_values", "elements", "an element coupled to its pore water with E varying "
@@ -1121,10 +1134,26 @@ def _infinite_problems(m: EngineModel) -> list[Problem]:
         if not set(f.nodes) <= set(m.elements[f.element]):
             add("infinite", where, f"element {f.element} does not have its nodes")
             continue
+        if _anisotropic_somewhere(m, f.element):
+            add("anisotropic", where, "an infinite element on an element of an anisotropic "
+                                      "material: it takes the E and nu of an isotropic one "
+                                      "(spec 016; spec 022, D8)")
         if pole is not None:
             for why in _infinite.side_problems(tuple(m.nodes[n] for n in f.nodes), pole):
                 add("infinite", where, why)
     return out
+
+
+def _anisotropic_somewhere(m: EngineModel, e: int) -> bool:
+    """Whether element ``e`` is of an anisotropic material in some stage."""
+    tables = [m.element_material] + [s.element_material for s in m.stages
+                                     if s.element_material is not None]
+    for table in tables:
+        k = table[e] if e < len(table) else None
+        if isinstance(k, int) and 0 <= k < len(m.materials) \
+                and isinstance(m.materials[k].law, Anisotropic):
+            return True
+    return False
 
 
 def _link_problems(m: EngineModel) -> list[Problem]:

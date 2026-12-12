@@ -617,6 +617,16 @@ def boundary_of_nodes(m) -> dict[int, str]:
     return owner
 
 
+def q_isotropic(view: View) -> bool:
+    """Whether no law of the results has axes of its own (spec 022, D10):
+    then the quantities in the axes of the material are the global ones."""
+    try:
+        laws = view.results.laws()
+    except Exception:                                   # a file with no table
+        return True
+    return not qt.anisotropic(laws)
+
+
 def summary(view: View, m=None, quantities=None) -> Summary:
     """The extremes of each quantity at the points and at the nodes, where
     they are; the greatest displacement and its node; the reactions, in
@@ -629,10 +639,13 @@ def summary(view: View, m=None, quantities=None) -> Summary:
     dry = view.pressures() is None
     # the excess only where the stage has it (spec 019)
     no_excess = view.excess() is None
+    # the axes of the material only with an anisotropic law (spec 022, D10)
+    isotropic = q_isotropic(view)
     ids = ([q.id for q in qt.CATALOGUE
             if not (dry and q.kind == qt.PORE) and not (dry and q.kind == qt.EFFECTIVE
                                                          and q.id not in qt.NEEDS_LAW)
-            and not (no_excess and q.kind == qt.EXCESS)]
+            and not (no_excess and q.kind == qt.EXCESS)
+            and not (isotropic and q.id in qt.MATERIAL_AXES)]
            if quantities is None else list(quantities))
     extremes = []
     for qid in ids:

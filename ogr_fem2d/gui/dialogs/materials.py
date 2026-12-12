@@ -27,7 +27,13 @@ chosen on the right, as the reference program's dialog had them.
 * **«Apply the strength reduction»** (spec 009, D11): marked by default;
   disabled in an elastic material, which has no strength to reduce; with
   Hoek-Brown, the dialog says it cannot be reduced (D9) and that the
-  calculation refuses it marked.
+  calculation refuses it marked;
+* **the anisotropic elasticity** (spec 022, D2-D9): a material type of its
+  own, with its kind (transversely isotropic or orthotropic), the constants
+  each kind asks (E3 and ν23 only in the orthotropic one) and the angle of
+  axis 1 from x; the words say what each ν is (νij = −εj/εi under σi), which
+  axis is out of the plane, and that it is slower with the Rust engine. E
+  and ν are disabled with it: its stiffness is its constants.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -61,7 +67,9 @@ WITH_WEIGHT = (md.FIELD_AND_BODY, md.BODY_FORCE)
 #: the laws (spec 008, D15) and the matches of Drucker-Prager, as shown
 LAW_NAMES = ((md.ELASTIC_LAW, "Elastic"), (md.MOHR_COULOMB, "Mohr-Coulomb"),
              (md.DRUCKER_PRAGER, "Drucker-Prager"), (md.HOEK_BROWN, "Generalized Hoek-Brown"),
-             (md.POWER_CURVE, "Power curve"))
+             (md.POWER_CURVE, "Power curve"), (md.ANISOTROPIC, "Elastic, anisotropic"))
+#: the two anisotropic materials (spec 022, D4)
+ANISO_NAMES = ((md.TRANSVERSE, "Transversely isotropic"), (md.ORTHOTROPIC, "Orthotropic"))
 FIT_NAMES = (("plane_strain", "Plane strain match"), ("outer", "Outer cone (compression)"),
              ("inner", "Inner cone (extension)"))
 
@@ -73,13 +81,16 @@ def swatch(colour: str) -> QIcon:
 
 
 def incomplete(mat: md.Material) -> bool:
-    return mat.E is None or mat.nu is None
+    return not mat.complete
 
 
 def entry(mat: md.Material) -> str:
     """The material's line in a list: its name, and what it lacks."""
     name = mat.name or mat.id
-    return name + ("  " + tr("(E and ν to be given)") if incomplete(mat) else "")
+    if not incomplete(mat):
+        return name
+    return name + "  " + (tr("(constants to be given)") if mat.law == md.ANISOTROPIC
+                          else tr("(E and ν to be given)"))
 
 
 class MaterialsDialog(QDialog):
@@ -251,6 +262,7 @@ class MaterialsDialog(QDialog):
         pc_page.layout().addRow(pc_note)
         self.pages.addWidget(pc_page)
         self.f[md.POWER_CURVE] = pc
+        self.pages.addWidget(self._anisotropic_page(m))
         lay.addWidget(self.pages)
         # the variations with depth (spec 020, D13)
         self.variations_button = QPushButton(tr("Variation with Depth..."))
@@ -263,7 +275,62 @@ class MaterialsDialog(QDialog):
         lay.addWidget(self.ssr_note)
         self.law.currentIndexChanged.connect(self.pages.setCurrentIndex)
         self.law.currentIndexChanged.connect(self._show_ssr)
+        self.law.currentIndexChanged.connect(self._show_stiffness)
         return box
+
+    def _anisotropic_page(self, m) -> QWidget:
+        """The anisotropic elasticity (spec 022): its kind, its constants and
+        its angle, with the meaning of each ν."""
+        none = tr("(to be given)")
+        p = lambda q, **kw: Number(m, None, q, none_text=none, **kw)      # noqa: E731
+        an = {"e1": p(Q.PRESSURE, lo=-1.0), "e2": p(Q.PRESSURE, lo=-1.0),
+              "e3": p(Q.PRESSURE, lo=-1.0),
+              "nu12": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0, hi=10.0),
+              "nu13": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0, hi=10.0),
+              "nu23": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0, hi=10.0),
+              "g12": p(Q.PRESSURE, lo=-1.0),
+              "aniso_angle": Number(m, 0.0, Q.ANGLE, decimals=2, lo=-360.0, hi=360.0)}
+        page = QWidget()
+        form = QFormLayout(page)
+        self.aniso_kind = QComboBox()
+        for key, text in ANISO_NAMES:
+            self.aniso_kind.addItem(tr(text), key)
+        form.addRow(tr("Kind"), self.aniso_kind)
+        for name, text in (("e1", "E1 (along axis 1)"), ("e2", "E2 (along axis 2)"),
+                           ("e3", "E3 (out of the plane)"), ("nu12", "ν12"), ("nu13", "ν13"),
+                           ("nu23", "ν23"), ("g12", "Shear modulus G12"),
+                           ("aniso_angle", "Angle of axis 1 from x (anticlockwise)")):
+            form.addRow(tr(text), an[name].box)
+        note = QLabel(tr("νij = −εj/εi under a stress along i (Jaeger, Cook and Zimmerman "
+                         "2007, §5.10): ν12 is the contraction along 2 over the extension along "
+                         "1, loading along 1, and ν21 = ν12 E2/E1. Axes 1 and 2 are in the "
+                         "plane, axis 3 out of it (z; θ in axisymmetry). Transversely isotropic: "
+                         "the plane 1–3 is the plane of isotropy, so E3 = E1 and ν23 = ν12 "
+                         "E2/E1. Elastic only. It is integrated by the reference in Python, also "
+                         "with the Rust engine: slower."))
+        note.setWordWrap(True)
+        form.addRow(note)
+        self.aniso_form = form
+        self.aniso_kind.currentIndexChanged.connect(self._show_kind)
+        self.f[md.ANISOTROPIC] = an
+        return page
+
+    def _show_kind(self) -> None:
+        """E3 and ν23 only in the orthotropic material (D4: in the
+        transversely isotropic one they follow from the others)."""
+        ortho = self.aniso_kind.currentData() == md.ORTHOTROPIC
+        for name in ("e3", "nu23"):
+            self.aniso_form.setRowVisible(self.f[md.ANISOTROPIC][name].box, ortho)
+
+    def _show_stiffness(self) -> None:
+        """E and ν, not with the anisotropic law, whose stiffness is its
+        constants (rule 7); the variations with depth neither (D8)."""
+        aniso = self.law.currentData() == md.ANISOTROPIC
+        on = self._shown_id is not None and not aniso
+        for box in (self.E.box, self.nu.box, self.variations_button):
+            box.setEnabled(on)
+            box.setToolTip(tr("The anisotropic law has its own constants: below.")
+                           if aniso else "")
 
     def _variations(self) -> None:
         """The variations with depth of the material shown, applied by
@@ -282,7 +349,7 @@ class MaterialsDialog(QDialog):
         """The mark of the SSR: only a plastic law has a strength to reduce
         (spec 009, D11); Hoek-Brown is not reduced (D9)."""
         law = self.law.currentData()
-        on = self._shown_id is not None and law != md.ELASTIC_LAW
+        on = self._shown_id is not None and law not in md.ELASTIC_LAWS
         self.ssr.setEnabled(on)
         self.ssr.setToolTip("" if on else tr("An elastic material has no strength to reduce."))
         self.ssr_note.setText(tr("Hoek-Brown is not reduced (Benz et al. 2008 is not read yet): "
@@ -363,6 +430,9 @@ class MaterialsDialog(QDialog):
             for name, box in fields.items():
                 box.set(getattr(mat, name))
         self.fit.setCurrentIndex(max(self.fit.findData(mat.fit), 0))
+        self.aniso_kind.setCurrentIndex(max(self.aniso_kind.findData(mat.aniso_kind), 0))
+        self._show_kind()
+        self._show_stiffness()
         self._show_gsi()
         self._show_weight()
         self._show_ssr()
@@ -397,11 +467,16 @@ class MaterialsDialog(QDialog):
                "initial_loading": self.loading.currentData(),
                "unit_weight": self.unit_weight.value(), "E": self.E.value(),
                "nu": self.nu.value(), "law": self.law.currentData()}
+        if now["law"] == md.ANISOTROPIC:
+            # E and nu are not its stiffness (the operation takes them away)
+            now.pop("E"), now.pop("nu")
         out = {k: v for k, v in now.items() if v is not None and v != getattr(mat, k)}
         law = self.law.currentData()
         clear = []
+        hidden = (("e3", "nu23") if law == md.ANISOTROPIC
+                  and self.aniso_kind.currentData() == md.TRANSVERSE else ())
         for name, box in self.f.get(law, {}).items():
-            v = box.value()
+            v = None if name in hidden else box.value()
             if v is None and getattr(mat, name) is not None \
                     and name not in md.DEFAULTED_PARAMETERS:
                 clear.append(name)
@@ -409,6 +484,8 @@ class MaterialsDialog(QDialog):
                 out[name] = v
         if law == md.DRUCKER_PRAGER and self.fit.currentData() != mat.fit:
             out["fit"] = self.fit.currentData()
+        if law == md.ANISOTROPIC and self.aniso_kind.currentData() != mat.aniso_kind:
+            out["aniso_kind"] = self.aniso_kind.currentData()
         if self.ssr.isChecked() != mat.ssr:
             out["ssr"] = self.ssr.isChecked()
         for name, box in (("sat_unit_weight", self.sat_unit_weight), ("k", self.k),
@@ -427,7 +504,8 @@ class MaterialsDialog(QDialog):
     def apply_shown(self) -> bool:
         mat = self.shown()
         lost = [shown for shown, name, box in (("E", "E", self.E), ("ν", "nu", self.nu))
-                if mat is not None and box.value() is None and getattr(mat, name) is not None]
+                if mat is not None and box.value() is None and getattr(mat, name) is not None
+                and self.law.currentData() != md.ANISOTROPIC]
         if lost:                        # the operation cannot take them away (D16): said
             self.error.setText(tr("%s cannot be taken away once given: write its value.")
                                % ", ".join(lost))

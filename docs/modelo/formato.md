@@ -42,7 +42,7 @@ la vuelta en uno cerrado); con los dos a `None` es el contorno entero.
 
 | Pieza | Campos |
 |---|---|
-| `Material` | `id`, `name`, `color`; `E` y `nu` (elástico isótropo, D9; `None` hasta que se den, D16); `unit_weight`; `initial_loading` (D11, abajo) |
+| `Material` | `id`, `name`, `color`; `E` y `nu` (elástico isótropo, D9; `None` hasta que se den, D16; sin uso con la ley anisótropa, spec 022); `unit_weight`; `initial_loading` (D11, abajo) |
 | `Stage` | `id`, `name` |
 | `Assignment` | `point` (dentro de la región), `material` (el de la primera fase, que es también el del estado inicial) y `excavated`, una bandera por fase; desde la spec 012, `materials` (el material de cada fase, vacío si es el mismo en todas; D3) y `released` (la fracción de su fuerza de excavación liberada al final de cada fase, de 0 a 1, vacía si es 1 en todas; D1) |
 
@@ -520,3 +520,13 @@ Un archivo de una versión anterior se lee sin nada de eso y se escribe como 15.
 
 Sin claves nuevas: un archivo de la 15 se lee igual y se escribe como 16. El cambio de versión es
 para que un programa anterior diga «ábrelo con uno posterior» y no un error de la malla.
+
+### Versión 17 (spec 022)
+
+- `materials`: la ley `anisotropic` (spec 022, D2–D8), con `parameters` `aniso_kind`
+  (`transverse` u `orthotropic`), `e1`, `e2`, `e3`, `nu12`, `nu13`, `nu23`, `g12` (kPa; `null` donde
+  no se dan: la transversalmente isótropa no lleva `e3` ni `nu23`) y `aniso_angle` (grados, de x al
+  eje 1, antihorario). νij = −εj/εi bajo σi (D3). `E` y `nu` del material, `null` con ella.
+
+Sin claves nuevas: un archivo de la 16 se lee igual y se escribe como 17; la ley `anisotropic` solo
+se acepta en un archivo de la 17.

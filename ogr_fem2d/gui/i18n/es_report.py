@@ -141,6 +141,14 @@ ES = {
         "Mohr-Coulomb: c {c}, phi {phi}°, psi {psi}°, límite de tracción {tension}",
     "c {c}, phi {phi} deg, tension cut-off {tension}":
         "c {c}, phi {phi}°, límite de tracción {tension}",
+    "anisotropic elastic, transversely isotropic (plane of isotropy 1-3): E1 {e1}, E2 {e2}, "
+    "nu12 {nu12}, nu13 {nu13}, G12 {g12}, angle of axis 1 from x {angle} deg":
+        "elástico anisótropo, transversalmente isótropo (plano de isotropía 1-3): E1 {e1}, "
+        "E2 {e2}, ν12 {nu12}, ν13 {nu13}, G12 {g12}, ángulo del eje 1 desde x {angle}°",
+    "anisotropic elastic, orthotropic: E1 {e1}, E2 {e2}, E3 {e3}, nu12 {nu12}, nu13 {nu13}, "
+    "nu23 {nu23}, G12 {g12}, angle of axis 1 from x {angle} deg":
+        "elástico anisótropo, ortótropo: E1 {e1}, E2 {e2}, E3 {e3}, ν12 {nu12}, ν13 {nu13}, "
+        "ν23 {nu23}, G12 {g12}, ángulo del eje 1 desde x {angle}°",
     "power curve: tau = a (sigma_n + d)^b with a {a}, b {b}, d {d}, dilatancy ratio {r}":
         "curva potencial: τ = a (σn + d)^b con a {a}, b {b}, d {d}, razón de dilatancia {r}",
     "Drucker-Prager: c {c}, phi {phi} deg, psi {psi} deg, match {fit}":
@@ -555,6 +563,17 @@ ES = {
     "also when the engine is Rust (spec 020, D8, D10)":
         "τ = a (σn + d)^b como envolvente de Mohr; la integra la referencia en Python, también "
         "con el motor de Rust (spec 020, D8, D10)",
+    "material {material}: the anisotropic constants E1, E2, E3, nu12, nu13, nu23, G12":
+        "material {material}: las constantes anisótropas E1, E2, E3, ν12, ν13, ν23, G12",
+    "nu_ij = -eps_j/eps_i under sigma_i (Jaeger, Cook and Zimmerman 2007, 5.10); axis 3 out "
+    "of the plane, eps_z = 0 in plane strain; integrated by the reference in Python, also "
+    "when the engine is Rust (spec 022, D3, D6, D9)":
+        "νij = −εj/εi bajo σi (Jaeger, Cook y Zimmerman 2007, 5.10); el eje 3 fuera del plano, "
+        "εz = 0 en deformación plana; la integra la referencia en Python, también con el motor "
+        "de Rust (spec 022, D3, D6, D9)",
+    "material {material}: angle of axis 1 from x": "material {material}: ángulo del eje 1 desde x",
+    "degrees, anticlockwise; 0 by default: axis 1 along x (spec 022, D5)":
+        "grados, antihorario; 0 por defecto: el eje 1 a lo largo de x (spec 022, D5)",
     "material {material}: dilatancy ratio of the power curve":
         "material {material}: razón de dilatancia de la curva potencial",
     "psi = r phi of the tangent; 0 by default (no dilatancy), 1 associated (spec 020, D9)":

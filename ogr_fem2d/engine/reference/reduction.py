@@ -40,7 +40,7 @@ from __future__ import annotations
 import math
 
 from .drucker_prager import DruckerPrager
-from .elastic import Elastic
+from .anisotropic import ELASTIC_LAWS
 from .hoek_brown import HoekBrown
 from .mohr_coulomb import MohrCoulomb
 from .power_curve import PowerCurve
@@ -65,7 +65,7 @@ def reduced(law, factor: float):
             "Hoek-Brown is not reduced: the criterion has no exact reduction without "
             "Benz et al. (2008), and the fit of Hammah et al. (2005) depends on a range "
             "of stresses it does not say how to choose (spec 009, D9)")
-    if isinstance(law, Elastic):
+    if isinstance(law, ELASTIC_LAWS):
         return law
     if isinstance(law, PowerCurve):
         return law if factor == 1.0 else law.replace(a=law.a / factor)

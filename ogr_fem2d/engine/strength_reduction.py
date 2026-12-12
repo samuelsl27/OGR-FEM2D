@@ -87,6 +87,7 @@ from . import analysis
 from .model import EngineModel, Material, law_at
 from .reference import solver
 from .reference import joint as _joint
+from .reference.anisotropic import ELASTIC_LAWS
 from .reference.elastic import Elastic
 from .reference.reduction import reduced
 
@@ -353,7 +354,7 @@ def trial_model(m: EngineModel, factor: float, reduce: Optional[Sequence[bool]] 
                 copies[k] = len(materials)
                 # an elastic copy keeps the E of each point (spec 020, D12)
                 young = tuple((n, v) for n, v in m.materials[k].point_values if n == "young")
-                materials.append(Material(law if isinstance(law, Elastic)
+                materials.append(Material(law if isinstance(law, ELASTIC_LAWS)
                                           else Elastic(law.young, law.poisson), weight,
                                           point_values=young))
             out_table[e] = copies[k]

@@ -63,7 +63,7 @@ MENUS = {
     "Analysis": ("project_settings", "solver_settings", "-", "ssr_settings", "ssr_area_search",
                  "ssr_area_exclusion", "ssr_area_move", "ssr_area_delete", "-", "stage_insert",
                  "stage_rename", "stage_delete", "stage_summary", "-",
-                 "compute", "interpret", "report"),
+                 "compute", "interpret", "report", "-", "laboratory_test"),
     "View": ("zoom_all", "zoom_in", "zoom_out", "-", "show_grid", "show_mesh"),
     "Boundaries": ("add_excavation", "add_external", "add_material", "add_stage", "add_circle",
                    "-", "draw_arc", "coords_table", "finish_boundary", "-", "move_vertex",

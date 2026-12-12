@@ -281,6 +281,7 @@ from . import drucker_prager as dp
 from . import hoek_brown as hb
 from . import mohr_coulomb as mc
 from . import power_curve as pcv
+from . import anisotropic as an
 from . import triangle
 from .laws import SHEAR, state_width
 from .elastic import Elastic, axisymmetric_matrix, plane_strain_matrix
@@ -792,7 +793,11 @@ def integration_points(model: Model) -> list[IntegrationPoint]:
 
 def elastic_matrix(model: Model, material) -> list[list[float]]:
     """D of a material in the model's analysis: 3 x 3 (Eq. 4.16) or 4 x 4
-    (Eq. 5.12)."""
+    (Eq. 5.12); a law with an elastic matrix of its own gives it (the
+    anisotropic one, spec 022)."""
+    own = getattr(material, "elastic_matrix", None)
+    if own is not None:
+        return own(model.axisymmetric)
     if model.axisymmetric:
         return axisymmetric_matrix(material.young, material.poisson)
     return plane_strain_matrix(material.young, material.poisson)
@@ -887,9 +892,9 @@ def _elastic_of(model: Model, free, factorise):
            model.infinites, tuple((k.a, k.b, k.direction, k.length, k.law.stiffness)
                                   for k in model.links),
            model.coupling,
-           None if model.point_laws is None else tuple((law.young, law.poisson)
+           None if model.point_laws is None else tuple(an.elastic_key(law)
                                                        for law in model.point_laws),
-           tuple((law.young, law.poisson) for law in model.materials),
+           tuple(an.elastic_key(law) for law in model.materials),
            free.tobytes())
     got = None if kept is None else kept.get(key)
     if got is None:
@@ -1067,7 +1072,7 @@ def geometry(model: Model, points: list[IntegrationPoint]) -> interface.Geometry
 
 #: The law of each kind of the material table (interface.py).
 LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb, dp.DruckerPrager, hb.HoekBrown,
-                                   pcv.PowerCurve)}
+                                   pcv.PowerCurve, an.Anisotropic)}
 
 
 def _material_of(row):

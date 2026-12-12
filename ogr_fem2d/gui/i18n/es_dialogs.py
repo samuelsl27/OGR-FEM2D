@@ -410,6 +410,10 @@ ES = {
         "Con cuadriláteros el modelo no puede tener juntas, interfaces, pilotes, un contorno "
         "infinito, bulones, revestimientos, flujo ni consolidación: Malla > Ajustes de la malla, "
         "triángulos.",
+    "An anisotropic material cannot vary with depth, be undrained, consolidate or touch an "
+    "infinite boundary: Properties > Define Materials, an isotropic law.":
+        "Un material anisótropo no puede variar con la profundidad, ser no drenado, consolidar ni "
+        "tocar un contorno infinito: Propiedades > Definir materiales, una ley isótropa.",
     "The coupling to the pore water is not well given: Groundwater > Drainage and Pore Water, "
     "Stage Times, or Analysis > Settings.":
         "El acoplamiento con el agua de los poros no está bien dado: Agua > Drenaje y agua de los "
@@ -715,6 +719,14 @@ ES = {
     "Mean stress": "Tensión media",
     "Von Mises stress": "Tensión de von Mises",
     "Differential stress": "Tensión diferencial",
+    # the axes of the material (spec 022, D10)
+    "Sigma 11 (material axes)": "Sigma 11 (ejes del material)",
+    "Sigma 22 (material axes)": "Sigma 22 (ejes del material)",
+    "Tau 12 (material axes)": "Tau 12 (ejes del material)",
+    "Strain 11 (material axes)": "Deformación 11 (ejes del material)",
+    "Strain 22 (material axes)": "Deformación 22 (ejes del material)",
+    "Shear strain 12 (material axes, engineering)":
+        "Deformación de corte 12 (ejes del material, ingenieril)",
     # the water (spec 010, part C)
     '%d points read.': '%d puntos leídos.',
     '(not given)': '(sin dar)',
@@ -1673,4 +1685,119 @@ ES = {
         'kh',
     'kv':
         'kv',
+    # spec 022: the anisotropic material and the laboratory test
+    'Elastic, anisotropic':
+        'Elástico anisótropo',
+    'Transversely isotropic':
+        'Transversalmente isótropo',
+    'Orthotropic':
+        'Ortótropo',
+    '(constants to be given)':
+        '(constantes por dar)',
+    'E1 (along axis 1)':
+        'E1 (a lo largo del eje 1)',
+    'E2 (along axis 2)':
+        'E2 (a lo largo del eje 2)',
+    'E3 (out of the plane)':
+        'E3 (fuera del plano)',
+    'ν12':
+        'ν12',
+    'ν13':
+        'ν13',
+    'ν23':
+        'ν23',
+    'Shear modulus G12':
+        'Módulo de corte G12',
+    'Angle of axis 1 from x (anticlockwise)':
+        'Ángulo del eje 1 desde x (antihorario)',
+    'νij = −εj/εi under a stress along i (Jaeger, Cook and Zimmerman 2007, §5.10): ν12 is the contraction along 2 over the extension along 1, loading along 1, and ν21 = ν12 E2/E1. Axes 1 and 2 are in the plane, axis 3 out of it (z; θ in axisymmetry). Transversely isotropic: the plane 1–3 is the plane of isotropy, so E3 = E1 and ν23 = ν12 E2/E1. Elastic only. It is integrated by the reference in Python, also with the Rust engine: slower.':
+        'νij = −εj/εi bajo una tensión en la dirección i (Jaeger, Cook y Zimmerman 2007, §5.10): ν12 es la contracción en 2 sobre la extensión en 1, cargando en 1, y ν21 = ν12 E2/E1. Los ejes 1 y 2 están en el plano y el 3 fuera de él (z; θ en axisimetría). Transversalmente isótropo: el plano 1–3 es el de isotropía, así que E3 = E1 y ν23 = ν12 E2/E1. Solo elástico. Lo integra la referencia en Python, también con el motor de Rust: más lento.',
+    'The anisotropic law has its own constants: below.':
+        'La ley anisótropa tiene sus propias constantes: abajo.',
+    'Laboratory Test':
+        'Ensayo de laboratorio',
+    'Axisymmetric (triaxial specimen)':
+        'Axisimétrico (probeta triaxial)',
+    'Plane strain (biaxial specimen)':
+        'Deformación plana (probeta biaxial)',
+    'Point and specimen':
+        'Punto y probeta',
+    'Point only':
+        'Solo el punto',
+    'Specimen only':
+        'Solo la probeta',
+    'Stress':
+        'Tensión',
+    'Triaxial compression (axial strain)':
+        'Compresión triaxial (deformación axial)',
+    'Triaxial extension (axial strain)':
+        'Extensión triaxial (deformación axial)',
+    'Constant volume (axial strain)':
+        'Volumen constante (deformación axial)',
+    'Oedometer (axial stress)':
+        'Edómetro (tensión axial)',
+    'Uniaxial (axial strain)':
+        'Uniaxial (deformación axial)',
+    'p-q path (q at p = initial stress)':
+        'Trayectoria p-q (q con p = tensión inicial)',
+    'q – axial strain':
+        'q – deformación axial',
+    'Volumetric strain – axial strain':
+        'Deformación volumétrica – deformación axial',
+    'p – q':
+        'p – q',
+    'σ1/σ3 – axial strain':
+        'σ1/σ3 – deformación axial',
+    'Axial strain':
+        'Deformación axial',
+    'σ1/σ3':
+        'σ1/σ3',
+    'Material':
+        'Material',
+    'Analysis':
+        'Análisis',
+    'Initial isotropic stress σ0 (compression positive)':
+        'Tensión inicial isótropa σ0 (compresión positiva)',
+    'Level':
+        'Nivel',
+    'The element of the specimen 1 × 1: two triangles, one quadrilateral, or 2 × 2 eight-node ones.':
+        'El elemento de la probeta de 1 × 1: dos triángulos, un cuadrilátero o 2 × 2 de ocho nudos.',
+    'Element of the specimen':
+        'Elemento de la probeta',
+    'Legs (totals at the end of each leg; compression and shortening positive)':
+        'Tramos (totales al final de cada tramo; compresión y acortamiento positivos)',
+    'Lateral':
+        'Lateral',
+    'Lateral target':
+        'Objetivo lateral',
+    'Axial':
+        'Axial',
+    'Axial target':
+        'Objetivo axial',
+    'Steps':
+        'Escalones',
+    'Add Named Leg':
+        'Añadir tramo con nombre',
+    'Add Leg':
+        'Añadir tramo',
+    'Remove Leg':
+        'Quitar tramo',
+    'Calculate':
+        'Calcular',
+    'Define the legs and press Calculate.':
+        'Define los tramos y pulsa Calcular.',
+    '%d states calculated.':
+        '%d estados calculados.',
+    '%d states calculated. Point and specimen agree: largest relative difference %.3g (the bench is good below 1e-8).':
+        '%d estados calculados. El punto y la probeta coinciden: mayor diferencia relativa %.3g (el banco vale por debajo de 1e-8).',
+    '%d states calculated. Point and specimen DO NOT agree: largest relative difference %.3g, above 1e-8: the bench is no good for this test.':
+        '%d estados calculados. El punto y la probeta NO coinciden: mayor diferencia relativa %.3g, por encima de 1e-8: el banco no vale para este ensayo.',
+    'Calculate first.':
+        'Calcula antes.',
+    'Specimen':
+        'Probeta',
+    'Export the Test':
+        'Exportar el ensayo',
+    'CSV table (*.csv)':
+        'Tabla CSV (*.csv)',
 }

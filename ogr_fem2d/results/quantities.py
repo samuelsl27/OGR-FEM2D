@@ -189,6 +189,24 @@ CATALOGUE: tuple[Quantity, ...] = (
              f"{_JCZ}, Eq. (2.185) and p. 46"),
     Quantity("eps_v", STRAIN, DIMENSIONLESS, "Volumetric strain", "Volumetric strain",
              "eps_xx + eps_yy + eps_z", f"{_JCZ}, Eq. (2.231)"),
+    # the axes of the material (spec 022, D10): needs the law of each point, whose
+    # angle turns the tensor; an isotropic law has the global axes
+    Quantity("sigma_11", STRESS, PRESSURE, "Sigma 11 (material axes)", "Sigma 11 (material axes)",
+             "the normal stress along axis 1 of the material, at its angle from x",
+             f"{_JCZ}, Eq. (2.30) (spec 022, D10)"),
+    Quantity("sigma_22", STRESS, PRESSURE, "Sigma 22 (material axes)", "Sigma 22 (material axes)",
+             "the normal stress along axis 2 of the material", f"{_JCZ}, Eq. (2.30) (spec 022, D10)"),
+    Quantity("tau_12", STRESS, PRESSURE, "Tau 12 (material axes)", "Tau 12 (material axes)",
+             "the shear stress in the axes of the material", f"{_JCZ}, Eq. (2.30) (spec 022, D10)"),
+    Quantity("eps_11", STRAIN, DIMENSIONLESS, "Strain 11 (material axes)",
+             "Strain 11 (material axes)", "the normal strain along axis 1 of the material",
+             f"{_JCZ}, Eq. (2.30) (spec 022, D10)"),
+    Quantity("eps_22", STRAIN, DIMENSIONLESS, "Strain 22 (material axes)",
+             "Strain 22 (material axes)", "the normal strain along axis 2 of the material",
+             f"{_JCZ}, Eq. (2.30) (spec 022, D10)"),
+    Quantity("gamma_12", STRAIN, DIMENSIONLESS, "Shear strain 12 (material axes, engineering)",
+             "Shear strain 12 (material axes, engineering)",
+             "gamma_12 = 2 eps_12 in the axes of the material", f"{_JCZ}, Eq. (2.30) (spec 022, D10)"),
     Quantity("gamma_max", STRAIN, DIMENSIONLESS, "Maximum shear strain (engineering, in plane)",
              "Maximum shear strain (engineering, in the meridian plane)",
              "eps_1 - eps_3 = [gamma_xy^2 + (eps_xx - eps_yy)^2]^(1/2), twice the tensorial one",
@@ -307,9 +325,31 @@ def displacement_quantity(quantity_id: str, u) -> np.ndarray:
     raise KeyError(f"{quantity_id!r} is not a displacement quantity")
 
 
+#: The quantities in the axes of the material (spec 022, D10): offered only
+#: when some law has them other than the global ones (``anisotropic``)
+MATERIAL_AXES = ("sigma_11", "sigma_22", "tau_12", "eps_11", "eps_22", "gamma_12")
 #: The quantities that need the law of every point besides its tensor
 #: (spec 008, D10): ``of`` takes them with ``laws``.
-NEEDS_LAW = ("strength_factor",)
+NEEDS_LAW = ("strength_factor",) + MATERIAL_AXES
+
+
+def anisotropic(laws) -> bool:
+    """Whether some engine law of ``laws`` has axes of its own (spec 022)."""
+    from ..engine.reference.anisotropic import Anisotropic
+    return any(isinstance(law, Anisotropic) for law in laws or ())
+
+
+def material_axes(quantity_id: str, tensor, angles) -> np.ndarray:
+    """A quantity of MATERIAL_AXES: the tensor (stress or strain, the
+    user's convention: the turn is linear) turned by the angle of each one,
+    in the single place of the turn (engine/reference/anisotropic.py)."""
+    from ..engine.reference import anisotropic as an
+    t = np.asarray(tensor, dtype=float)
+    a = np.broadcast_to(np.asarray(angles, dtype=float), t.shape[:-1])
+    k = {"sigma_11": 0, "sigma_22": 1, "tau_12": 3, "eps_11": 0, "eps_22": 1, "gamma_12": 3}
+    turn = an.to_material if quantity_id in ("sigma_11", "sigma_22", "tau_12") \
+        else an.strain_to_material
+    return turn(t, a)[..., k[quantity_id]]
 
 
 def of(quantity_id: str, tensor, laws=None) -> np.ndarray:
@@ -317,6 +357,14 @@ def of(quantity_id: str, tensor, laws=None) -> np.ndarray:
     displacement), in the user's convention. A quantity of NEEDS_LAW takes
     ``laws``, one (law, state) of the engine per tensor of ``tensor``
     (its leading axes flattened)."""
+    if quantity_id in MATERIAL_AXES:
+        t = np.asarray(tensor, dtype=float)
+        n = int(np.prod(t.shape[:-1]))
+        if laws is None or len(laws) != n:
+            raise ValueError(f"{quantity_id!r} needs the law of each of its {n} points")
+        angles = np.array([getattr(law, "angle", 0.0) for law, _state in laws])
+        return material_axes(quantity_id, t.reshape(-1, t.shape[-1]), angles).reshape(
+            t.shape[:-1])
     if quantity_id in NEEDS_LAW:
         from ..model import conventions
         from . import strength

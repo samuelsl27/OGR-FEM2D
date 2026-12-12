@@ -47,7 +47,7 @@ import numpy as np
 from ..engine.reference import drucker_prager as dp
 from ..engine.reference import hoek_brown as hb
 from ..engine.reference import mohr_coulomb as mc
-from ..engine.reference.elastic import Elastic
+from ..engine.reference.anisotropic import ELASTIC_LAWS
 
 #: Why a point has no factor.
 ELASTIC, HYDROSTATIC, TENSION = "elastic", "hydrostatic", "tension"
@@ -75,7 +75,7 @@ def _invariants(s):
 def factor(law, stress, state=()) -> tuple[float, str | None]:
     """(F, None), or (NaN, reason) for the engine's ``law`` at ``stress``
     (tension positive) with the point's ``state``."""
-    if isinstance(law, Elastic):
+    if isinstance(law, ELASTIC_LAWS):
         return math.nan, ELASTIC
     if getattr(law, "n_state", 0) and state and state[0]:
         law = law.residual()

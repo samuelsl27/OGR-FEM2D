@@ -1,0 +1,84 @@
+# El banco de ensayos de laboratorio
+
+> Spec 022, D12–D16 (parte C). Código: `ogr_fem2d/engine/laboratory.py` (el motor, sin unidades y
+> en tracción positiva), `ogr_fem2d/model/laboratory.py` (el ensayo del usuario, en kPa y en
+> compresión positiva) y la operación `laboratory_run`. El ensayo no se guarda en el proyecto: se
+> define, se calcula y se exporta.
+
+## Qué es un ensayo
+
+Un **estado homogéneo** en uno de los dos análisis:
+
+- **axisimetría**, la probeta del triaxial: r, z y θ, con σθ = σr y εθ = εr (u_r/r en un campo
+  radial homogéneo);
+- **deformación plana**, la del biaxial: x, y, con εz = 0.
+
+Una **tensión inicial isótropa** σ0 (la misma en las tres direcciones normales) y una serie de
+**tramos**. En cada tramo, **cada una de las dos direcciones** (la lateral, x o r, y la axial, y o
+z) **se controla por su tensión o por su deformación**, con un objetivo **total** al final del tramo
+(regla 10; spec 001, D2), al que se llega en `steps` escalones iguales desde donde empieza el tramo.
+Las deformaciones se cuentan desde el estado inicial.
+
+| Ensayo con nombre | Lateral | Axial |
+|---|---|---|
+| `triaxial_compression` | tensión σ0 | deformación, acortamiento |
+| `triaxial_extension` | tensión σ0 | deformación, alargamiento |
+| `constant_volume` | deformación −εax/2 (axisimetría) o −εax (deformación plana) | deformación |
+| `oedometer` | deformación 0 | tensión |
+| `uniaxial` | tensión 0 | deformación |
+| `pq` (axisimetría) | tensión p − q/3 | tensión p + 2q/3 |
+
+Descarga y recarga son tramos más.
+
+## Los dos niveles
+
+**El punto** (`point_test`): la ley sola. En cada escalón, las deformaciones de las direcciones
+controladas por deformación se imponen; las de las controladas por tensión se buscan con Newton y la
+tangente consistente de la ley, desde el estado convergido del principio del escalón (como el
+solver, de Souza Neto et al. 2008, Box 4.2), hasta 1e-12 de la escala de las tensiones. La primera
+iteración es el predictor elástico (la tangente de la ley sin incremento), como la primera
+corrección del motor.
+
+**La probeta** (`element_test`): el cuadrado 1 × 1 apoyado en x = 0 (el eje) y en y = 0, calculado
+por `analysis.run` como cualquier modelo, con el elemento que se elija: dos triángulos por la
+diagonal (T3, T6), un cuadrilátero (Q4) o una malla de 2 × 2 Q8 (un Q8 solo con 2 × 2 tiene su modo
+de energía nula, spec 021, D3). En una dirección controlada por tensión, la presión del objetivo en
+su cara (carga de lado normal); **en una controlada por deformación, su campo homogéneo (u = ε x o
+v = ε y) impuesto en todos los nudos no sujetos en ella**: la primera iteración del motor mueve solo
+los nudos impuestos, y con solo la cara un T6 tiene puntos en tracción en ese tanteo, que una ley con
+poca resistencia no puede devolver (el vértice de Mohr-Coulomb con ψ = 0), aunque el ensayo no pase
+nunca por ahí. Una fase por escalón (`steps` 1, sin cortes, sin búsqueda lineal ni camino
+regularizado, tolerancia 1e-10) y una primera con las cargas de σ0, que no mueve nada.
+
+**La identidad** (`compare`): la mayor diferencia de las tensiones y las deformaciones de los dos
+niveles, cada una relativa a la escala de su clase; **por encima de 1e-8 el banco no vale** y el
+resultado lo dice. Medida con la elástica, la anisótropa y Mohr-Coulomb (con plasticidad, descarga y
+recarga): del orden de 1e-15 a 1e-11.
+
+## Lo que el banco niega
+
+- Un estado que no es homogéneo: una ley cuyos ejes acoplan el corte (la anisótropa con un ángulo
+  que no es 0° ni 90°), o una en la que σθ no sale igual a σr en axisimetría (una ortótropa con el
+  plano r–θ que no es de isotropía). El punto lo comprueba y lo dice con el tramo y el escalón.
+- Una tensión que la ley no alcanza (más allá de su resistencia): Newton no converge o la rigidez
+  se anula, y se dice con el tramo y el escalón.
+- En la probeta, lo que el motor niega: una ley plástica con un elemento y un análisis que ningún
+  caso valida (`plasticity_not_validated`).
+
+## Las magnitudes de cada escalón (D16)
+
+En compresión positiva y acortamiento positivo (la conversión, en `model/conventions.py`):
+
+| Columna | Qué es | Fuente |
+|---|---|---|
+| `sigma_lateral`, `sigma_axial`, `sigma_out` | las tensiones normales; `sigma_out` es σz (deformación plana) o σθ = σr | — |
+| `eps_lateral`, `eps_axial`, `eps_out` | las deformaciones; `eps_out` es 0 o εθ = εr | — |
+| `p` | (σ1 + σ2 + σ3)/3 | Jaeger, Cook y Zimmerman (2007), ec. (2.153) |
+| `q` | √(3 J2) | de Souza Neto et al. (2008), ec. (6.111) |
+| `deviator` | σax − σlat, con su signo | JCZ, cap. 6, pág. 151 |
+| `eps_v` | ε1 + ε2 + ε3 | JCZ, ec. (2.231) |
+| `eps_q` | √(2/3 e:e), e el desviador de la deformación; en el triaxial 2/3 |εax − εlat| | la forma de la deformación equivalente de de Souza Neto et al., ec. (6.167), de la total |
+| `sigma1_over_sigma3` | la mayor sobre la menor de las tres, vacía si la menor no es de compresión | — |
+
+La tabla CSV lleva las tensiones en las unidades del modelo, con líneas de comentario que dicen el
+material, el análisis, σ0, el convenio y, con los dos niveles, la identidad.

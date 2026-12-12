@@ -164,6 +164,8 @@ class MainWindow(QMainWindow):
                  "project_settings")
         self._mk("solver_settings", "Calculation Settings...", self.act_solver_settings, None)
         self._mk("ssr_settings", "Strength Reduction...", self.act_ssr_settings, None)
+        # the laboratory bench (spec 022, D17)
+        self._mk("laboratory_test", "Laboratory Test...", self.act_laboratory, None)
         self._mk("ssr_area_search", "Add Search Area",
                  lambda: self.tools.start(tc.DRAW, "ssr_search"), None)
         self._mk("ssr_area_exclusion", "Add Exclusion Area",
@@ -344,7 +346,7 @@ class MainWindow(QMainWindow):
         m = self.session.model
         self.analysis_label.setText(self.analysis_text())
         for key in ("project_settings", "solver_settings", "ssr_settings", "report",
-                    "stage_insert",
+                    "laboratory_test", "stage_insert",
                     "stage_rename", "field_stress",
                     "mesh_setup", "mesh_discretize", "mesh_generate", "define_materials",
                     "assign", "restrain_x", "restrain_y", "restrain_xy", "release",
@@ -705,6 +707,16 @@ class MainWindow(QMainWindow):
     def act_ssr_settings(self) -> None:
         if self.session.model is not None:
             self.ssr_settings_dialog().exec()
+
+    def laboratory_dialog(self):
+        """The laboratory test on a material of the model (spec 022, D17):
+        what it calculates is ``laboratory_run``."""
+        from .dialogs.laboratory import LaboratoryDialog
+        return LaboratoryDialog(self.session.model, self.said, self)
+
+    def act_laboratory(self) -> None:
+        if self.session.model is not None:
+            self.laboratory_dialog().exec()
 
     # ------------------------------------------------------------ the water
     def hydraulic_dialog(self, material: Optional[str] = None):

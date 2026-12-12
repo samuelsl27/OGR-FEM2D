@@ -1,5 +1,17 @@
 # Spec 022 — Elasticidad anisótropa y no lineal (Duncan-Chang) y ensayos de laboratorio
 
+> **Partes A a E hechas el 2026-12-12 (v0.0.88 a v0.0.92)**, pendientes de cerrar por la
+> propietaria; **la parte F (Duncan-Chang) espera su fuente** (D1). El caso 061 (`VER-STR-08`)
+> cumple con la malla mapeada de 14 400 Q8 (n = 40, la primera de la familia escrita que cumple
+> con los dos ángulos): σθ 0.336 % (α = 0) y 0.682 % (α = 30°), u 0.038 y 0.032 %, con 1 % y
+> 0.5 % de tolerancia escritas antes de medir. El banco de ensayos da la misma curva en el punto y
+> en la probeta a 1e-12 o menos. **Hallazgos para su OK** (CHANGELOG_v0.0.88 a v0.0.92): en la
+> probeta, la deformación impuesta en todos los nudos (con solo la cara, el primer tanteo del motor
+> no es homogéneo y Mohr-Coulomb con ψ = 0 falla en su vértice); dos erratas de Jaeger, Cook y
+> Zimmerman (2007), §5.10, sin uso; la ficha no dice la notación de ν (con la del programa de
+> referencia, ux sería un 9 % mayor). Lo que queda para su OK: D1–D21, «Los RF, uno a uno» y la
+> parte F.
+>
 > **Revisada el 2026-12-12 y abierta por la propietaria** («vamos a continuar con el desarrollo de
 > la spec 022 … hasta completar la spec»). Las dudas del borrador pasan a decisiones (D1–D21)
 > tomadas con el código de la v0.0.87, el núcleo `ogr-core` v0.2.26 y las fuentes de
@@ -115,7 +127,7 @@ módulos de ingeniero (5.185)–(5.188).
 | D11 | 7. Otras elasticidades no lineales | **Fuera**, a la spec que las pida (ningún caso del índice): las de T07a §3 (potencial en p, degradación del corte) y las viscoelásticas | Sin caso ni fuente |
 | D12 | 10. Dónde vive el banco | **Aquí**, en tres capas: el motor (`engine/laboratory.py`: el punto y el modelo de un elemento, sin unidades), el modelo (`model/laboratory.py`: el ensayo del usuario, en kPa y compresión positiva, con la conversión del sitio único) y la ventana. **El corte directo de las juntas (015, RF-7) queda para la 025**. El ensayo **no se guarda en el proyecto** (no cambia el archivo): se define en el diálogo, se calcula y se exporta (tabla) | Primera spec que lo necesita; sin un caso que pida guardarlo |
 | D13 | — : qué ensayos | **Estados homogéneos** en **axisimetría** (la probeta del triaxial: r, z, θ con σθ = σr) **y en deformación plana** (biaxial: x, y con εz = 0). Un ensayo es **una tensión inicial isótropa σ0 y una serie de tramos**; en cada tramo, **cada una de las dos direcciones (lateral y axial) controlada por su tensión o por su deformación**, en totales (regla 10), con su número de escalones. Los ensayos con nombre son tramos ya hechos: **triaxial drenado de compresión y de extensión** (lateral σ = σ0, axial ε), **a volumen constante** (εlat = −εax/2 en axisimetría, −εax en deformación plana; los dos controlados por deformación), **edométrico** (εlat = 0, axial σ o ε), **uniaxial** (lateral σ = 0) y **una trayectoria en p–q** (las dos tensiones de (p, q)). Descarga y recarga, con más tramos | El borrador (RF-9); lo que el motor sabe imponer |
-| D14 | — : los dos niveles | **El punto**: la ley sola, con un Newton sobre las componentes controladas por tensión con la tangente consistente de la ley (Box 4.2 de de Souza Neto et al. con el estado del principio del escalón), hasta 1e-12 relativo. **El elemento**: una probeta de 1 × 1 m, apoyada en el eje (o en x = 0) y en la base, con la presión o el desplazamiento impuesto en la cara lateral y en la de arriba, calculada por `engine.analysis` como cualquier modelo, **con el tipo de elemento que se elija (T3, T6, Q4 o Q8)**: dos triángulos por la diagonal, o un cuadrilátero; **el Q8 con 2 × 2 en una malla de 2 × 2 celdas** (uno solo tiene su modo de energía nula, 021, D3) | La duda 11: con cualquier elemento que pase la parcela el estado sale exacto, y el test lo comprueba con los cuatro |
+| D14 | — : los dos niveles | **El punto**: la ley sola, con un Newton sobre las componentes controladas por tensión con la tangente consistente de la ley (Box 4.2 de de Souza Neto et al. con el estado del principio del escalón), hasta 1e-12 relativo, con el predictor elástico como primer tanteo (como la primera corrección del motor). **El elemento**: una probeta de 1 × 1 m, apoyada en el eje (o en x = 0) y en la base, con la presión en la cara lateral y en la de arriba o, en una dirección controlada por deformación, **su campo homogéneo impuesto en todos los nudos no sujetos en ella** (enmienda de la implementación, CHANGELOG_v0.0.90: con solo la cara, el primer tanteo del motor no es homogéneo y Mohr-Coulomb con ψ = 0 falla en su vértice), calculada por `engine.analysis` como cualquier modelo, **con el tipo de elemento que se elija (T3, T6, Q4 o Q8)**: dos triángulos por la diagonal, o un cuadrilátero; **el Q8 con 2 × 2 en una malla de 2 × 2 celdas** (uno solo tiene su modo de energía nula, 021, D3) | La duda 11: con cualquier elemento que pase la parcela el estado sale exacto, y el test lo comprueba con los cuatro. El elemento no mueve el número (es la identidad): lo que se prueba es el elemento, y su efecto se ve en la diferencia que da el banco (regla 7) |
 | D15 | RF-10: la identidad | **Las dos curvas, iguales a 1e-8 relativo** (el elemento con la tolerancia de convergencia apretada a 1e-10 en el banco) con la elástica isótropa, la anisótropa y Mohr-Coulomb (con su plasticidad). Si no, el ensayo **lo dice** con la mayor diferencia y no da las curvas por buenas | RF-10 |
 | D16 | RF-11: magnitudes | En cada escalón, en **compresión positiva y acortamiento positivo** (la conversión de `model/conventions.py`): σlat, σax, σz o σθ; εlat, εax, εz o εθ; **p = (σ1 + σ2 + σ3)/3** (JCZ 2.153), **q = √(3 J2)** (de Souza Neto 6.111), **el desviador σax − σlat** con su signo (JCZ, cap. 6), **εv = ε1 + ε2 + ε3** (JCZ 2.231), **εq = √(2/3 e:e)** con e el desviador de la deformación tensorial (en el triaxial, 2/3 |εax − εlat|: la forma de la deformación equivalente de von Mises de de Souza Neto et al., ec. 6.167, aplicada al desviador de la total, que no es isócora) y **σ1/σ3** (vacío si σ3 ≤ 0). Sin el exceso de presión: el banco es drenado (el no drenado es de la 019 y no se trae aquí). La tabla se exporta en CSV | El borrador, con las definiciones de las fuentes |
 | D17 | — : la ventana | **Materiales**: la ley «Elástica anisótropa» con su tipo (transversalmente isótropa u ortótropa), sus constantes y el ángulo, con la definición de cada ν en palabras y el «más lento» de D9. **Análisis > Ensayo de laboratorio…**: el material del proyecto, el análisis, σ0, los tramos (con los ensayos con nombre para rellenarlos), el nivel (punto, elemento o los dos), el elemento, Calcular, las curvas (q–εax, εv–εax, p–q, σ1/σ3–εax, con `ogr_ui.xy_chart`) y Exportar | Reglas 2, 3 y 12 |
@@ -279,13 +291,29 @@ pruebas, en la referencia en Python y en el modelo de un elemento.
 ## Criterios de finalización
 
 - [ ] Decisiones D1–D21 aprobadas por la propietaria
-- [ ] Todos los RF de A–E con su test en verde, y la regla 7 en cada opción nueva
-- [ ] La ley anisótropa probada en un punto de Gauss contra su fuente
-- [ ] El caso 061 dentro de la tolerancia fijada antes de medir, con su malla
-- [ ] El banco con su identidad de RF-7 en verde y con dientes
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
+- [x] Todos los RF de A–E con su test en verde, y la regla 7 en cada opción nueva
+- [x] La ley anisótropa probada en un punto de Gauss contra su fuente
+- [x] El caso 061 dentro de la tolerancia fijada antes de medir, con su malla
+- [x] El banco con su identidad de RF-7 en verde y con dientes
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog con lo encontrado; fichas con su «Seguimiento»
 - [ ] Parte F: con la fuente, Duncan-Chang y `VER-STR-29`; sin ella, la decisión de la propietaria
+
+## Los RF, uno a uno (2026-12-12)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: la ortótropa y la transversalmente isótropa, el ángulo, deformación plana con ε33 = 0 y axisimetría | `engine/reference/anisotropic.py`; `test_anisotropic_engine_v0088` |
+| RF-2 | Hecho: νij = −εj/εi bajo σi, en el diálogo, en la documentación y en el informe; el uniaxial (en un punto y en el banco) lo comprueba | `anisotropic.py`, `gui/dialogs/materials.py`; `test_anisotropic_engine_v0088`, `test_laboratory_v0090` |
+| RF-3 | Hecho: cada condición de (5.189)–(5.191), con el material y la condición | `anisotropic_problems`, `model._anisotropic_problems`; los dos tests |
+| RF-4 | Hecho: σ11, σ22, τ12, ε11, ε22, γ12 en los resultados; el giro, en `anisotropic.py` | `results/quantities.py`; `test_anisotropic_model_v0089` |
+| RF-5 | Hecho: la regla `anisotropic` del motor y del modelo | `engine/model.py`, `model/model.py`; `test_engine_input_v002`, `test_anisotropic_model_v0089` |
+| RF-6 | Hecho: el punto y la probeta (T3, T6, Q4, Q8), los dos análisis, tramos con control de tensión o de deformación | `engine/laboratory.py`, `model/laboratory.py`; `test_laboratory_v0090` |
+| RF-7 | Hecho: la identidad a 1e-8, dicha con el resultado | `laboratory.compare`; `test_laboratory_v0090` |
+| RF-8 | Hecho: p, q, el desviador, εv, εq, σ1/σ3, en compresión positiva; el CSV | `model/laboratory.py`; `test_laboratory_v0090` |
+| RF-9 | Hecho: Propiedades > Definir materiales y Análisis > Ensayo de laboratorio…, traducidos | `gui/dialogs/materials.py`, `gui/dialogs/laboratory.py`; `test_gui_anisotropic_v0091` |
+| RF-10 | Hecho para la anisótropa: la referencia (Rust delega), su prueba en un punto contra la fuente, los signos en tracción positiva | `test_anisotropic_engine_v0088` |
+| RF-11 a RF-14 | **Parte F, sin programar: espera Duncan y Chang (1970)** (D1) | — |
 
 ## Dudas abiertas
 

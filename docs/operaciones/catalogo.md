@@ -800,6 +800,36 @@ The joints of a network on their own (spec 015, D10).
 | `network` | `str` | obligatorio |
 | `project_id` | `str o None` | `None` |
 
+### `laboratory_run`
+
+A laboratory test of a homogeneous state on ``material`` (spec 022):
+``analysis`` axisymmetric (the triaxial specimen, sigma_theta = sigma_r)
+or plane_strain (eps_z = 0); ``sigma0`` the initial isotropic stress
+(kPa, compression positive); ``legs`` a list of {"lateral": "stress" or
+"strain", "lateral_value", "axial", "axial_value", "steps"}, TOTAL
+targets (kPa compression positive, strains shortening positive), or of
+{"preset": triaxial_compression, triaxial_extension, constant_volume,
+oedometer, uniaxial or pq, "target", "steps"} (the axial strain, the
+axial stress of the oedometer or q of pq at p = sigma0); ``level``
+point, element or both; ``element`` T3, T6, Q4 or Q8 (a 2 x 2 mesh) of
+the specimen. The answer: the quantities of every step of each level
+(p, q, the deviator sigma_a - sigma_r, eps_v, eps_q, sigma1/sigma3...)
+and, with both levels, their largest relative difference and whether
+the bench is good (<= 1e-8). ``path``: the steps also as a CSV table,
+in the units the model shows.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `material` | `str` | obligatorio |
+| `legs` | `list` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `analysis` | `str` | `'axisymmetric'` |
+| `sigma0` | `float` | `100.0` |
+| `level` | `str` | `'both'` |
+| `element` | `str` | `'T6'` |
+| `path` | `str o None` | `None` |
+| `overwrite` | `bool` | `False` |
+
 ### `liner_add` (edita)
 
 Put a liner of ``property`` on a stretch of a boundary (or all of it):
@@ -937,7 +967,12 @@ pc_d)^pc_b (kPa; 1/2 < pc_b <= 1), and pc_dilation, the dilatancy ratio r
 020, D13): [{"parameter": "E" or "cohesion", "reference": "datum" or
 "layer_top", "datum": elevation (datum only), "rate": per metre of depth,
 "cutoff": a maximum (a minimum if the rate is negative) or none}], the
-material's value at the reference; [] takes them away.
+material's value at the reference; [] takes them away. anisotropic
+(spec 022, D2-D8): elastic with no E and nu (they are cleared when the
+law is set); aniso_kind transverse (e1, e2, nu12, nu13, g12; plane of
+isotropy 1-3) or orthotropic (also e3, nu23), kPa, nu_ij = -eps_j/eps_i
+under a stress along i; aniso_angle, degrees from x to axis 1,
+anticlockwise (0 by default); axis 3 is out of the plane.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -981,6 +1016,15 @@ material's value at the reference; [] takes them away.
 | `pc_d` | `float o None` | `None` |
 | `pc_dilation` | `float o None` | `None` |
 | `variations` | `list o None` | `None` |
+| `aniso_kind` | `str o None` | `None` |
+| `e1` | `float o None` | `None` |
+| `e2` | `float o None` | `None` |
+| `e3` | `float o None` | `None` |
+| `nu12` | `float o None` | `None` |
+| `nu13` | `float o None` | `None` |
+| `nu23` | `float o None` | `None` |
+| `g12` | `float o None` | `None` |
+| `aniso_angle` | `float o None` | `None` |
 
 ### `pile_add` (edita)
 

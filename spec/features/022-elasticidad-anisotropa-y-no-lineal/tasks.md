@@ -22,7 +22,7 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
 ## Parte A — v0.0.88: el motor
 
-- [ ] T1. **La ley**: `engine/reference/anisotropic.py` (la compliancia, el giro, la reducida, D en
+- [x] T1. **La ley**: `engine/reference/anisotropic.py` (la compliancia, el giro, la reducida, D en
   los dos análisis, `integrate`, `elastic_matrix`, `to_material`, `anisotropic_problems`,
   `ELASTIC_LAWS`, `elastic_key`); la fila 5 (`interface.py`), `solver.LAWS`, la delegación de Rust.
 
@@ -32,56 +32,74 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   material; el ensayo uniaxial (en un punto) da εj/εi = −νij en la dirección de carga (D3); la
   reducida, ε_z = 0 exacto; la tangente igual a la derivada numérica; cada condición de D7 rechazada
   con su frase; Rust delega (los mismos bits que la referencia).
-- [ ] T2. **Lo que pregunta por E y ν**: `elastic_matrix`, la clave de la caché, `ELASTIC_LAWS` en
+- [x] T2. **Lo que pregunta por E y ν**: `elastic_matrix`, la clave de la caché, `ELASTIC_LAWS` en
   sus sitios, `engine/model.py` (la rama de la ley, la regla `anisotropic`).
 
   *Hecho cuando:* un modelo isótropo da los mismos bits (la suite entera); un modelo de la ley en
   deformación plana y en axisimetría: un escalón por fase, la parcela (un campo lineal exacto en una
   malla distorsionada), las dos variantes iguales; los infinitos, el acoplamiento y los valores por
   punto negados con su regla.
-- [ ] T3. **Regla 7 y cierre de la parte A**: cada constante, el ángulo y el tipo mueven el número
+- [x] T3. **Regla 7 y cierre de la parte A**: cada constante, el ángulo y el tipo mueven el número
   (o no lo mueven donde la fuente dice que no: G13, G23 no existen); `docs/motor/leyes.md` y
   `entrada.md`; el changelog, la versión 0.0.88, la suite entera.
 
+  *Hechas el 2026-12-12* (CHANGELOG_v0.0.88). Lo encontrado: dos erratas de Jaeger, Cook y
+  Zimmerman (2007) en §5.10 ((5.182) y (5.191), sin uso); la parcela en axisimetría con una ley
+  anisótropa necesita σr = σθ y τrz = 0 (el test elige el campo). «Un escalón por fase» es de la
+  traducción (parte B). Mutaciones, 12 de 12.
+
 ## Parte B — v0.0.89: el modelo, el archivo, los resultados
 
-- [ ] T4. **El material del usuario**: la ley `anisotropic` y sus campos, `plastic`, las reglas
+- [x] T4. **El material del usuario**: la ley `anisotropic` y sus campos, `plastic`, las reglas
   (constantes por tipo, admisibilidad, E y ν sin uso, la regla `anisotropic`), el archivo 17
   (`ogr_file`, `formato.md`), la traducción.
-- [ ] T5. **El informe y las operaciones**: las constantes y el ángulo en el informe y en el
+- [x] T5. **El informe y las operaciones**: las constantes y el ángulo en el informe y en el
   «decidiendo» (α de defecto dicho, la integración en Python); `material_set` y el catálogo.
-- [ ] T6. **Las magnitudes en ejes del material** (D10) y el cierre de la parte B: el changelog, la
+- [x] T6. **Las magnitudes en ejes del material** (D10) y el cierre de la parte B: el changelog, la
   versión 0.0.89, la suite entera.
 
   *Hecho cuando:* un modelo anisótropo se guarda, se abre, se traduce y se calcula; las reglas, cada
   una con su test; en un material isótropo las magnitudes del material son las globales, y con α
   son las giradas.
 
+  *Hechas el 2026-12-12* (CHANGELOG_v0.0.89). El archivo pasa a la 17 (sin claves nuevas); las
+  magnitudes en ejes del material, solo con un material anisótropo.
+
 ## Parte C — v0.0.90: el banco sin Qt
 
-- [ ] T7. **El punto**: `engine/laboratory.py` (los tramos, el Newton de las componentes de
+- [x] T7. **El punto**: `engine/laboratory.py` (los tramos, el Newton de las componentes de
   tensión, las magnitudes del estado).
-- [ ] T8. **La probeta**: el modelo de un elemento con T3, T6, Q4 y Q8 (2 × 2), una fase por escalón.
+- [x] T8. **La probeta**: el modelo de un elemento con T3, T6, Q4 y Q8 (2 × 2), una fase por escalón.
 
   *Hecho cuando:* el triaxial elástico tiene pendiente E en q–εa y εr/εa = −ν; el edométrico, la
   rigidez del edómetro E(1 − ν)/((1 + ν)(1 − 2ν)); el uniaxial de la anisótropa da sus ν (D3); el
   de Mohr-Coulomb llega a la resistencia (4.10) de JCZ; el punto y la probeta iguales a 1e-8 con la
   elástica, la anisótropa y Mohr-Coulomb, con los cuatro elementos; una diferencia sembrada se ve.
-- [ ] T9. **El ensayo del usuario y su operación**: `model/laboratory.py` (kPa, compresión positiva,
+- [x] T9. **El ensayo del usuario y su operación**: `model/laboratory.py` (kPa, compresión positiva,
   los ensayos con nombre, las curvas de D16, el CSV), `api/ops/laboratory.py`;
   `docs/motor/ensayos.md`; el changelog, la versión 0.0.90, la suite entera.
 
+  *Hechas el 2026-12-12* (CHANGELOG_v0.0.90). Lo encontrado: en la probeta, la deformación se
+  impone con su campo homogéneo en todos los nudos (con solo la cara, el primer tanteo del motor no
+  es homogéneo y Mohr-Coulomb con ψ = 0 falla en su vértice); en el punto, el predictor elástico;
+  un estado no homogéneo (ejes que acoplan el corte) se niega. La identidad, de 1e-16 a 1e-12.
+
 ## Parte D — v0.0.91: la ventana
 
-- [ ] T10. **El material anisótropo en el diálogo de materiales** y **Análisis > Ensayo de
+- [x] T10. **El material anisótropo en el diálogo de materiales** y **Análisis > Ensayo de
   laboratorio…** (los tramos, los ensayos con nombre, Calcular, las gráficas, Exportar), la
   traducción; la lista por componente de la guía; el changelog, la versión 0.0.91, la suite entera.
 
+  *Hecha el 2026-12-12* (CHANGELOG_v0.0.91).
+
 ## Parte E — v0.0.92: el caso y el cierre
 
-- [ ] T11. **061**: el modelo, su estudio de malla, la medida, la variante con α = 30°.
-- [ ] T12. **Cierre de A–E**: «Los RF, uno a uno» en `spec.md`; la ficha con su «Seguimiento»; el
+- [x] T11. **061**: el modelo, su estudio de malla, la medida, la variante con α = 30°.
+- [x] T12. **Cierre de A–E**: «Los RF, uno a uno» en `spec.md`; la ficha con su «Seguimiento»; el
   plan de desarrollo; el changelog, la versión 0.0.92, la suite entera.
+
+  *Hechas el 2026-12-12* (CHANGELOG_v0.0.92). 061 con n = 40 (14 400 Q8): σθ 0.336 y 0.682 %, u
+  0.038 y 0.032 % (α = 0 y 30°), en la suite. Las partes A a E van en un commit, con la suite entera.
 
 ## Parte F — Duncan-Chang (a la espera de la fuente, D1)
 

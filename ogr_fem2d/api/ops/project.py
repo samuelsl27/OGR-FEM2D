@@ -71,7 +71,7 @@ def summary_of(handle) -> dict:
         "analysis": m.analysis, "units": m.units,
         "boundaries": [{"id": b.id, "kind": b.kind, "name": b.name, "closed": b.closed,
                         "vertices": len(b.vertices)} for b in m.boundaries],
-        "materials": [{"id": x.id, "name": x.name, "complete": x.E is not None and x.nu is not None}
+        "materials": [{"id": x.id, "name": x.name, "complete": x.complete}
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name} for s in m.stages],
         "assignments": len(m.assignments), "conditions": len(m.conditions),
@@ -199,7 +199,7 @@ def project_validate(ws, project_id: Optional[str] = None) -> dict:
         found = [{"rule": p.rule, "where": p.where, "message": p.message}
                  for p in md.problems(m) + md.ssr_material_problems(m)]
         mesh = mesh_state(m)
-        missing = [x.id for x in m.materials if x.E is None or x.nu is None]
+        missing = [x.id for x in m.materials if not x.complete]
         return {"project_id": handle.id, "ready": not found and mesh == "current" and not missing,
                 "problems": found, "mesh": mesh, "materials_incomplete": missing}
 

@@ -60,6 +60,13 @@ def engine_normal(value: float) -> float:
     return -value
 
 
+def engine_lab(value: float) -> float:
+    """The engine's stress or strain of a laboratory test's (spec 022,
+    D13): the user's compression and shortening positive, the engine's
+    tension and lengthening positive."""
+    return -float(value)
+
+
 # ------------------------------------------------------------ the results
 def user_stress(engine):
     """The user's stresses (compression positive) of the engine's (tension
