@@ -149,7 +149,7 @@
           "como": "radio del punto de integración plástico más alejado, frente a R0, con la longitud radial del elemento que contiene R0 como tolerancia"
         }
       ],
-      "hallazgo": "2026-12-12, tras medir (spec 021, T14): el Q4 con psi = 30 no cumple el 2 % con ninguna malla de la familia escrita (hasta 32 x 128); converge con orden 2 y cumple con la siguiente, 64 x 256 (-0.818 %), que el caso toma. Ampliar la familia despues de medir es para el OK de la propietaria; la tolerancia no cambia"
+      "hallazgo": "2026-12-12, tras medir (spec 021, T14): el Q4 con psi = 30 no cumple el 2 % con ninguna malla de la familia escrita (hasta 32 x 128); converge con orden 2 y cumple con la siguiente, 64 x 256 (-0.818 %), que el caso toma. Ampliar la familia despues de medir es para el OK de la propietaria; la tolerancia no cambia. Aceptado por la propietaria el 2026-12-12, al cerrar la spec 021."
     }
   ],
   "modelo": {

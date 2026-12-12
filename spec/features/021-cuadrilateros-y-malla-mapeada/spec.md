@@ -1,5 +1,9 @@
 # Spec 021 — Cuadriláteros y malla mapeada
 
+> **Cerrada el 2026-12-12 por la propietaria**, con D1–D19 aprobadas, los tres hallazgos
+> aceptados (el Q4 con ψ = 30° con 64 × 256 y el 060 con h0 = 0.125, fuera de la familia escrita;
+> las zapatas con Q8 con las 50 iteraciones por defecto) y «Los RF, uno a uno».
+>
 > **Hecha el 2026-12-12 (v0.0.83 a v0.0.87)**, pendiente de cerrar por la propietaria. Los casos:
 > 057 (STR-01, Kirsch por el programa con malla mapeada de 900 Q8: σθ +0.18 %, u_r 0.057 %), 058
 > (STR-02, Salençon: Q8 con 8 × 32 a −0.06 y −0.09 %; Q4 a −0.95 % con 32 × 128 y ψ = 0), 059
@@ -259,10 +263,10 @@ validaron con T6.
 ## Criterios de finalización
 
 - [x] La propietaria la abre (D1, 2026-12-12), en lugar de «un caso que lo exige»
-- [ ] Decisiones D1–D19 aprobadas por la propietaria
+- [x] Decisiones D1–D19 aprobadas por la propietaria (2026-12-12)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
 - [x] Los casos 057 a 060 dentro de la tolerancia fijada antes de medir, con su estudio de malla
-  (tres ampliaciones después de medir, para su OK: CHANGELOG_v0.0.87)
+  (tres ampliaciones después de medir, aceptadas por la propietaria el 2026-12-12: CHANGELOG_v0.0.87)
 - [x] Changelog con lo encontrado
 
 ## Los RF, uno a uno (2026-12-12)

@@ -94,7 +94,7 @@
         "busquedas": 6
       },
       "por_que": "los del caso 010 (los del 008) con 50 iteraciones",
-      "hallazgo": "2026-12-12, tras medir (spec 021, T15): ninguna malla de la familia escrita cumple el 3 % (la de 0.25 queda a +3.08 %); la siguiente, 0.125, si, pero con las 25 iteraciones de los estudios el Newton no converge en 48 delta_e; con 50 (el valor por defecto del programa, enmienda de la propietaria en el caso 008), si. Las dos cosas, despues de medir: para el OK de la propietaria; la tolerancia no cambia"
+      "hallazgo": "2026-12-12, tras medir (spec 021, T15): ninguna malla de la familia escrita cumple el 3 % (la de 0.25 queda a +3.08 %); la siguiente, 0.125, si, pero con las 25 iteraciones de los estudios el Newton no converge en 48 delta_e; con 50 (el valor por defecto del programa, enmienda de la propietaria en el caso 008), si. Las dos cosas, despues de medir: para el OK de la propietaria; la tolerancia no cambia. Aceptado por la propietaria el 2026-12-12, al cerrar la spec 021."
     }
   },
   "estudios": {

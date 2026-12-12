@@ -92,7 +92,7 @@
         "busquedas": 6
       },
       "por_que": "los del caso 008 con 50 iteraciones",
-      "hallazgo": "2026-12-12, tras medir (spec 021, T15): con las 25 iteraciones de los estudios del caso 008 el Newton no converge en la ultima fase de la malla de 0.25 ni en la 12 delta_e de la de 0.125; con 50, el valor por defecto del programa desde la enmienda de la propietaria del caso 008 (2026-11-29, por lo mismo con T6), si. Cambiar las iteraciones despues de medir es para el OK de la propietaria; la tolerancia no cambia"
+      "hallazgo": "2026-12-12, tras medir (spec 021, T15): con las 25 iteraciones de los estudios del caso 008 el Newton no converge en la ultima fase de la malla de 0.25 ni en la 12 delta_e de la de 0.125; con 50, el valor por defecto del programa desde la enmienda de la propietaria del caso 008 (2026-11-29, por lo mismo con T6), si. Cambiar las iteraciones despues de medir es para el OK de la propietaria; la tolerancia no cambia. Aceptado por la propietaria el 2026-12-12, al cerrar la spec 021."
     }
   },
   "estudios": {

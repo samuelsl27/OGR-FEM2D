@@ -121,3 +121,5 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   (+1.44 %, 3848 Q8), en el banco. La familia de 057 se enmendó antes de medir (los arcos de 90°
   piden 9 divisiones como poco). **Hallazgos para la propietaria**: el Q4 con ψ = 30° y el 060 solo
   cumplen con la malla siguiente a la familia escrita, y las zapatas con Q8 piden 50 iteraciones.
+
+*Cerrada el 2026-12-12 por la propietaria*, con D1–D19 aprobadas y los tres hallazgos aceptados.
