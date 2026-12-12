@@ -1,0 +1,84 @@
+{
+  "id": "061-hueco-transversalmente-isotropo-q8",
+  "ficha": "VER-STR-08",
+  "fuente": "Lekhnitskii, por Amadei (1983), la solución que transcribe la ficha, comprobada como identidad (spec/features/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/lekhnitskii.py: equilibrio, Hooke, borde libre y campo lejano; unicidad de Jaeger, Cook y Zimmerman 2007, §5.9); la ley, Jaeger, Cook y Zimmerman (2007), §5.10, ecs. (5.185)-(5.188)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 022, T0b): 1 % en sigma_theta, que varía con el ángulo alrededor del hueco (en 057 y 005, hidrostático e isótropo, constante: 0.5 %); 0.5 % en ux y uy, la de los desplazamientos de 057 y 005",
+  "comparaciones": [
+    {
+      "magnitud": "sigma_theta",
+      "tolerancia_relativa": 0.01,
+      "donde": {
+        "tipo": "puntos_de_integracion",
+        "elementos": "los que tocan el hueco"
+      },
+      "referencia": "lekhnitskii.solution en el radio y el ángulo de cada punto, sigma_theta = sigma_x sin^2 t + sigma_y cos^2 t - 2 tau_xy sin t cos t",
+      "unidad": "MPa",
+      "convenio": "compresion positiva",
+      "como": "el mayor error de los puntos de Gauss de los elementos con un lado en r = a, relativo al mayor |sigma_theta| de la solución en esos puntos"
+    },
+    {
+      "magnitud": "u",
+      "tolerancia_relativa": 0.005,
+      "donde": {
+        "tipo": "nudos",
+        "r": 1.0
+      },
+      "referencia": "lekhnitskii.solution (ux, uy) en cada nudo de la pared",
+      "unidad": "m",
+      "convenio": "a lo largo de +x y +y",
+      "como": "el mayor |u - u_ref| de todos los nudos sobre r = a, esquinas e intermedios, relativo al mayor |u_ref| de la pared"
+    }
+  ],
+  "modelo": {
+    "geometria": {
+      "a": 1.0,
+      "L": 100.0,
+      "unidad": "m",
+      "seccion": "el cuadrado |x|, |y| <= L con el hueco de radio a en su centro, sin simetria, en los bloques de 057 (tests/_cases_021.py, kirsch_blocks)"
+    },
+    "material": {
+      "ley": "anisotropa, transversalmente isotropa (spec 022, D4)",
+      "E1": 40000.0,
+      "E2": 20000.0,
+      "nu12": 0.2,
+      "nu13": 0.25,
+      "G12": 4000.0,
+      "alpha": 0.0,
+      "unidad": "MPa y grados",
+      "notacion": "nu_ij = -eps_j/eps_i bajo sigma_i, nu_ij/E_i = nu_ji/E_j (D3): nu12 = 0.2 con la carga a lo largo de los estratos (eje 1, x) y la contraccion en su normal (eje 2, y); E3 = E1 y nu23 = nu12 E2/E1 = 0.1 (D4). Es la de la ficha (a12 = -nu_xy/E_x), no la del programa de referencia (P16b)"
+    },
+    "tension_inicial": {
+      "p0": 10.0,
+      "unidad": "MPa",
+      "convenio": "compresion positiva, hidrostatica en las tres direcciones"
+    },
+    "contorno": "el cuadrado exterior fijo en las dos direcciones (el de 057): a 100 m aparta la solucion del medio infinito del orden de (a/L)^2, menos del 0.01 %; la ficha usa un contorno fijo a 21 m, que en el isotropo da -0.68 % en u_r (P01) y que aqui no se copia porque la solucion es la del medio infinito",
+    "fase": "una: los elementos del hueco inactivos y nada mas",
+    "variantes": [
+      {
+        "alpha": 0.0,
+        "que": "los estratos horizontales de la ficha"
+      },
+      {
+        "alpha": 30.0,
+        "que": "los estratos a 30 grados: la misma solucion girada (lekhnitskii.solution con alpha), que prueba el giro del programa"
+      }
+    ],
+    "malla": {
+      "generador": "la malla mapeada del programa (tests/_cases_021.py, kirsch_blocks)",
+      "elemento": "Q8",
+      "n": null,
+      "m": null,
+      "estudio": null
+    }
+  },
+  "estudios": {
+    "malla": {
+      "que": "la familia de 057: n = 10, 20, 40 divisiones por cuarto de circulo y de cada cuadrado, m = n/2 en los anillos de bloques",
+      "criterio": "el error de las dos magnitudes tiene que bajar al refinar; la malla del caso es la primera que cumple las dos tolerancias con alpha = 0 y con alpha = 30. Si ninguna cumple, o el error no baja, es un hallazgo y no se afloja la tolerancia"
+    }
+  },
+  "notas": "Escrito antes de la primera medida (spec 022, T0b): la malla a null; la rellena el estudio sin cambiar los criterios. La ficha da las constantes y la solucion, que no es fuente: se comprueba como identidad. Valores de la solucion en la pared (alpha = 0, p0 = 10 MPa): sigma_theta(0) = 28.04 MPa, ux(0) = -5.695e-4 m; sigma_theta(90) = 31.63 MPa, uy(90) = -9.467e-4 m (lekhnitskii.py)."
+}

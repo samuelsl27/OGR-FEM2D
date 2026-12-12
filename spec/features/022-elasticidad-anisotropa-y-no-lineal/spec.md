@@ -1,68 +1,172 @@
 # Spec 022 — Elasticidad anisótropa y no lineal (Duncan-Chang) y ensayos de laboratorio
 
-> **Borrador de alcance (2026-11-23), sin aprobar.** Fase 5 del plan de desarrollo
-> (`spec/constitution/plan_de_desarrollo.md`, «Fase 5 — Modelos constitutivos avanzados»). Solo el
-> **qué** y el **porqué**, sin fórmulas ni decisiones tomadas. **Antes de abrirla hay que
-> reevaluarla** (sección siguiente); después, plan y tareas con el OK de la propietaria.
+> **Revisada el 2026-12-12 y abierta por la propietaria** («vamos a continuar con el desarrollo de
+> la spec 022 … hasta completar la spec»). Las dudas del borrador pasan a decisiones (D1–D21)
+> tomadas con el código de la v0.0.87, el núcleo `ogr-core` v0.2.26 y las fuentes de
+> `Referencias/Bibliografia` leídas para ello. **Las decisiones van con este documento para su OK**;
+> las de fondo, las primeras a revisar: el orden y Duncan-Chang a la espera de su fuente (D1, por
+> decisión suya del 2026-12-12), la notación de ν (D3), los ejes del material y el ángulo (D5), la
+> anisotropía como ley elástica sola y solo en la referencia de Python (D8, D9), el banco de ensayos
+> en dos niveles (D12–D15) y el caso 061 con su solución comprobada como identidad (D19). El cómo, en
+> `plan.md`; las tareas, en `tasks.md`. Versiones (D20): **v0.0.88** (A, el motor), **v0.0.89** (B,
+> el modelo, el archivo 17, los resultados y el informe), **v0.0.90** (C, el banco de ensayos sin
+> Qt), **v0.0.91** (D, la ventana), **v0.0.92** (E, el caso 061 y el cierre de A–D) y, cuando haya
+> fuente, **F** (Duncan-Chang, con su versión). Lo que sigue a la revisión es el alcance revisado;
+> donde el borrador no coincida, mandan las decisiones.
+
+## Revisión del 2026-12-12
+
+### Lo que hay hoy en el código (v0.0.87)
+
+- **Las leyes** (`engine/reference/`): la elástica isótropa (`elastic.py`, tipo 0), Mohr-Coulomb,
+  Drucker-Prager, Hoek-Brown y la curva potencial (tipos 1 a 4), todas con el contrato común de
+  `laws.py` (`integrate(stress, state, strain_increment)` → tensión, estado, modo y tangente
+  consistente, 3 × 3 en deformación plana y 4 × 4 en axisimetría; spec 008, D1). **Toda ley lleva
+  E y ν isótropos** (`young`, `poisson`), y el motor los lee fuera de la ley: la rigidez elástica
+  de la primera corrección (`solver.elastic_matrix`) y su clave de caché (`_elastic_of`), los
+  elementos infinitos (`analysis.py`), el SSR (las zonas elásticas de los tanteos,
+  `strength_reduction.py`), la validación (`engine/model._law_problems`). Los sitios que preguntan
+  «¿es elástica?» lo hacen con `isinstance(law, Elastic)` (`translate.all_elastic`,
+  `reduction.py`, `results/strength.py`).
+- **La tabla de materiales** (`interface.py`): 16 columnas, el tipo, E, ν, los parámetros y el
+  término viscoso. **Rust conoce los tipos 0 a 3**; ante una fila de tipo 4 (la curva potencial),
+  `compiled.RustVariant.prepare` integra la fase entera con la referencia (spec 020, D10).
+- **El material del usuario** (`model/model.py`, `Material`): `E`, `nu` y `law` en `LAWS`, con los
+  parámetros de cada ley en `LAW_PARAMETERS`; `plastic` es `law != ELASTIC_LAW`. El archivo va por
+  la **versión 16**.
+- **Los resultados** (`results/quantities.py`): magnitudes en el convenio del usuario (compresión
+  positiva), con la conversión en `model/conventions.py` (regla 10); `NEEDS_LAW` para las que
+  necesitan la ley del punto (el factor de resistencia). La gráfica XY de `ogr_ui.xy_chart` (sin
+  bloquear) ya la usan los bulones, las juntas y los revestimientos.
+- **Cuadriláteros** (spec 021): Q4 y Q8 con 2 × 2, la malla mapeada y la radial con Q8. **Un Q8 solo
+  con 2 × 2 tiene un modo de energía nula** (021, D3); los estados homogéneos los da exactos
+  cualquier elemento que pase la prueba de la parcela (Zienkiewicz y Taylor, §10.3), en deformación
+  plana y en axisimetría (`test_quadrilaterals_v0083`).
+- **No hay** elasticidad anisótropa, ni elasticidad no lineal, ni un banco de ensayos: los ensayos
+  de las specs 008 a 020 se escribieron a mano en cada test (`tests/_cases_*.py`).
+
+### El núcleo (`ogr_core` v0.2.26) y OGR Slip2D
+
+- `hydraulic/permeability_models.py`: la permeabilidad anisótropa con `k2_k1` y `k1_angle_deg`, **el
+  ángulo de K1 desde x, en grados y antihorario**. El ángulo de los ejes del material de esta spec
+  usa el mismo convenio (D5).
+- `geometry/anisotropic_surface.py` orienta criterios de equilibrio límite punto a punto: aquí no
+  hace falta (D5, el ángulo es uno por material). **Nada que pedir a OGR-Core** (D21).
+- OGR Slip2D no tiene elasticidad (es equilibrio límite).
+
+### Las fuentes
+
+| Qué | Fuente | Dónde |
+|---|---|---|
+| La ley de Hooke anisótropa en la notación de Voigt, con la deformación de corte ingenieril; la simetría de la rigidez (21 constantes) | Jaeger, Cook y Zimmerman (2007), §5.10, ecs. (5.170)–(5.173) | págs. 137–139 (PDF 150–152) |
+| **La ortótropa** en ejes de simetría: rigidez (5.176)–(5.180), compliancias (5.181)–(5.184) y en módulos de ingeniero (5.185)–(5.188), «Amadei, 1983, p. 11»: εxx = τxx/Ex − νyx τyy/Ey − νzx τzz/Ez…, y **la reciprocidad νxy/Ex = νyx/Ey** | ídem, ecs. (5.176)–(5.188) | págs. 140–142 (PDF 153–155) |
+| **La admisibilidad**: energía de deformación definida positiva; en la ortótropa E, G > 0, νij νji < 1 y la condición del determinante (5.191), de Amadei et al. (1987); en la transversalmente isótropa (5.200)–(5.201), de Pickering (1970) | ídem, ecs. (5.189)–(5.191) y (5.200)–(5.201) | págs. 142–143 (PDF 155–156) |
+| **La transversalmente isótropa**: cinco constantes, el plano de isotropía con E = 2G(1 + ν) | ídem, ecs. (5.192)–(5.199) | págs. 142–143 (PDF 155–156) |
+| La rotación de un tensor de segundo orden, τ′ = L τ Lᵀ | ídem, ec. (2.30); y el texto tras (5.180): «Hooke’s law will take this form … only if the coordinate system is aligned» | pág. 141 (PDF 154) |
+| La unicidad de la solución elástica (con la que la del hueco anisótropo se comprueba como identidad, D19) | ídem, §5.9 | págs. 135–137 (PDF 148–150) |
+| Invariantes del ensayo: la tensión media (2.153), J2 (2.163), el desviador σ1 − σ3 del triaxial (cap. 6, pág. 151), la deformación volumétrica (2.231) | ídem | págs. 40, 41, 151, 53 |
+| q = √(3 J2) | de Souza Neto, Perić y Owen (2008), ec. (6.111) | pág. 163 |
+| El triaxial: σ1 > σ2 = σ3, la presión de confinamiento y el desviador; la compresión uniaxial | Jaeger, Cook y Zimmerman (2007), §6.3–6.4 | págs. 148–152 |
+| La resistencia de Mohr-Coulomb en el triaxial (lo que el banco reproduce con la ley de la 008): σ1 = 2 So cos φ/(1 − sin φ) + σ3 (1 + sin φ)/(1 − sin φ) | Jaeger, Cook y Zimmerman (2007), §4.5, ecs. (4.9)–(4.10) | págs. 91–92 (PDF 104–105) |
+| La deformación equivalente de von Mises, √(2/3) ‖ε‖ (de la plástica, isócora) | de Souza Neto, Perić y Owen (2008), ec. (6.167) | pág. 179 (PDF 204) |
+
+**Lo que no está y se buscó** (2026-12-12): Duncan y Chang (1970), ASCE JSMFD 96(SM5), de pago, sin
+copia abierta; Duncan et al. (1980), UCB/GT/80-01, catalogado en el NISEE de Berkeley con la ficha
+rota; Amadei (1983), Lekhnitskii (1963 y 1968), Christensen (1979) y Tomlinson (2001), sin copia.
+Ninguna de las fuentes locales (Zienkiewicz y Taylor, de Souza Neto et al., Clausen, Davis y
+Selvadurai, Yu, Crisfield) trata Duncan-Chang. **Erratas vistas en la página**: en Jaeger, Cook y
+Zimmerman (2007), la (5.191) repite νyz νzy donde va νzx νxz (sus dos últimos términos son iguales por la reciprocidad: 2 νyx νzy νxz, bien); la (5.182) escribe
+s12 = (c12 c23 − c12 c33)/D, donde por la inversa de una 3 × 3 va (c13 c23 − c12 c33)/D. Ninguna de
+las dos se usa: la admisibilidad se comprueba con la matriz (D7) y la compliancia se arma de los
+módulos de ingeniero (5.185)–(5.188).
+
+### Las fichas releídas
+
+- **`VER-STR-08`**: túnel de radio 1 m, campo hidrostático de 10 MPa; transversalmente isótropo con
+  los estratos horizontales (θ = 0), Ex = 40 000, Ey = 20 000 MPa, νxy = 0.2, νxz = 0.25, Gxy =
+  4000 MPa; malla radial de 840 Q8 y contorno fijo a 21 m. La solución transcrita (Lekhnitskii por
+  Amadei) usa **a12 = −νxy/Ex** y no lleva νxz. **La reproducción P16b** comprobó que el programa de
+  referencia lee su «v12» como el coeficiente que se divide por E2 (el ν21 de la notación de la
+  ficha); y que, en deformación plana, la compliancia que entra es a11′ = (1 − ν1z²)/E1: la reducida
+  de la deformación plana, por la que entra νxz. **El contorno fijo a 21 m** aparta la solución del
+  medio infinito: en el isótropo (P01) u_r −0.68 %, lo que da (a/b)²(1 + 1/(1 − 2ν)) = 3/441.
+- **`VER-STR-29`**: triaxiales drenados de Duncan y Chang (1970) sobre arena densa y suelta (K, Kur,
+  n, Rf, c, φ, ν en la tabla); el confinamiento, 294.3 kPa, no está en la ficha sino en el manual de
+  teoría (T07c §2.6); un solo Q8 en axisimetría. La comparación es con las curvas de la fuente, que
+  no tenemos (D1). **`VER-STR-14` y `-15`**: zapatas con Duncan-Chang y Tomlinson (2001), referencia
+  débil (unidades mezcladas, sin presión de referencia); van con la parte F.
+- **`ENSAYO-LAB`** y **`POST-TRAY`** en el índice: 5 y 4 casos (STR-13 y STR-29, CNS-01, DYN-12 y
+  JNT-22/23); los de las juntas son de la 025.
+
+### Decisiones
+
+| # | Duda | Decisión | Por qué |
+|---|---|---|---|
+| D1 | — : Duncan-Chang sin fuente | **Por decisión de la propietaria (2026-12-12)**: primero la elasticidad anisótropa, el banco de ensayos y las trayectorias (partes A a E); **Duncan-Chang es la parte F, a la espera de que ella deje Duncan y Chang (1970)** (y si puede Duncan et al. 1980) en `Bibliografia/Por ordenar`. Si al llegar a ella la fuente no está, la parte F queda planificada y sin programar, y la spec no se cierra con ella sin su OK. Las dudas 5, 6, 8 y 9 del borrador (Duncan-Chang) se deciden con la fuente | AGENTS.md: «No inventes, sobre todo fórmulas»; el criterio de carga y descarga y el esquema de integración no están en ninguna fuente local, y el manual del programa de referencia no es fuente |
+| D2 | — : qué elasticidad | **La ortótropa** de Jaeger, Cook y Zimmerman (2007), ecs. (5.185)–(5.188), en ejes del material 1, 2, 3, **y la transversalmente isótropa como un caso suyo** (D4). Una ley elástica lineal, sin estado | §5.10; las dos que piden el borrador y la ficha |
+| D3 | 1. Definición de ν12 | **La notación de la fuente**: **νij = −εj/εi en un ensayo uniaxial en la dirección i**, con la reciprocidad **νij/Ei = νji/Ej** (Jaeger, Cook y Zimmerman 2007, (5.185)–(5.188) y el texto tras (5.191), de Amadei 1983). Así la compliancia es Sii = 1/Ei y Sij = −νij/Ei = −νji/Ej. Es la de la solución de la ficha de `VER-STR-08` (a12 = −νxy/Ex). **No** la del programa de referencia (P16b: su «v12» es nuestro ν21). El diálogo lo dice en palabras («ν12: contracción en 2 / extensión en 1 al cargar en 1») y un ensayo uniaxial de un elemento lo comprueba (RF-2) | La fuente y la ficha coinciden; el otro programa no es fuente |
+| D4 | 2. Erratas del catálogo (T07a §3.8) | **Resueltas con la fuente**: en 2D solo actúan las constantes normales y G12 (las deformaciones de corte fuera del plano son nulas: G13 y G23 no mueven el número, regla 7, y no se piden). **Transversalmente isótropa**: plano de isotropía 1–3 (contiene el eje 1 y el de fuera del plano), eje de simetría 2; **cinco constantes, E1, E2, ν12, ν13, G12**, y por la simetría E3 = E1 y ν32 = ν12, de donde ν23 = ν12 E2/E1 (reciprocidad). **Ortótropa**: **siete, E1, E2, E3, ν12, ν13, ν23, G12** | §5.10; regla 7 |
+| D5 | 3. Orientación en 2D | **Ejes 1 y 2 en el plano del análisis, el 3 siempre fuera de él** (z en deformación plana, θ en axisimetría). **Un ángulo α por material, de x al eje 1, antihorario, en grados** (el convenio de `k1_angle_deg` del núcleo). La rotación alrededor del eje 3 no acopla los cortes de fuera del plano, así que **vale cualquier α en los dos análisis**: en axisimetría, con α = 0 y la transversalmente isótropa, es el suelo con el eje de simetría vertical (anisotropía cruzada); con otro α, un material de ejes inclinados en cada plano meridiano. Sin superficie anisótropa punto a punto (ningún caso la pide) | La rotación de (2.30) alrededor de un eje principal; la ficha (estratos con el rumbo fuera del plano) |
+| D6 | 4. Deformación plana | **ε33 = 0**: de la compliancia S (en ejes globales, sobre σx, σy, σz, τxy) sale **σz = −(S31 σx + S32 σy + S34 τxy)/S33** y la compliancia reducida **bij = Sij − Si3 S3j / S33**, cuya inversa es la D de 3 × 3. Es lo que P16b midió en el programa de referencia (a11′ = (1 − ν1z²)/E1) y lo que entra en la solución del hueco (D19); por ella actúan E3, ν13 y ν23. En axisimetría, D = S⁻¹ de 4 × 4 sobre (r, z, θ, rz), sin reducir. Con constantes isótropas es la ec. (4.15) de Zienkiewicz y Taylor (σz = ν(σx + σy)), el límite que el test comprueba | Álgebra de la ley de Hooke con ε33 = 0 (deducida y comprobada en los tests) |
+| D7 | RF-3: admisibilidad | **E1, E2, E3, G12 > 0 y la parte normal de la compliancia (3 × 3) definida positiva**, comprobada por sus menores principales: **1 − ν12 ν21 > 0, 1 − ν13 ν31 > 0, 1 − ν23 ν32 > 0** (5.190) y **det > 0** (la (5.191) sin su errata). La transversalmente isótropa, además −1 < ν13 < 1 (5.200). El mensaje dice el material y la condición que falla; nada se corrige en silencio | Jaeger, Cook y Zimmerman (2007), (5.189)–(5.191), (5.200)–(5.201) |
+| D8 | — : la anisotropía y la plasticidad | **Una ley elástica de su propio tipo** (`anisotropic`, tipo 5 de la tabla), **sin plasticidad** (como el programa de referencia, P16: «Material Type queda en Elastic»). Un material anisótropo es elástico a todos los efectos: un escalón por fase si todos lo son, nunca se reduce en el SSR, sin factor de resistencia. **Se niega**: con elementos infinitos (piden E y ν isótropos, spec 016), con E variable con la profundidad (020, D13) y con el no drenado y la consolidación (019: el acoplamiento no tiene fuente con una rigidez anisótropa aquí). Lo que no pregunta por E y ν (fases, cargas, agua, juntas, bulones, revestimientos) funciona igual | Ningún caso pide plasticidad anisótropa (la resistencia anisótropa es la 025) |
+| D9 | RF-13: Python y Rust | **Solo en la referencia de Python**, como la curva potencial (spec 020, D10): ante una fila de tipo 5, la variante de Rust integra la fase con la referencia, y el diálogo lo dice («más lento»). **No se toca `rust/`** (sería una rama `dev/…` que ella elige). La elasticidad isótropa no cambia un bit ni se hace más lenta (RNF) | AGENTS.md; el precedente de la 020 |
+| D10 | RF-4: ejes del material | **Las tensiones y deformaciones en ejes del material** (σ11, σ22, τ12 y ε11, ε22, γ12) como magnitudes de los resultados que necesitan la ley del punto (`NEEDS_LAW`): en un material isótropo o sin ángulo, los ejes globales. **La rotación, en un único sitio** (`engine/reference/anisotropic.py`), que usan la ley y los resultados | Regla 10 por analogía: un solo sitio |
+| D11 | 7. Otras elasticidades no lineales | **Fuera**, a la spec que las pida (ningún caso del índice): las de T07a §3 (potencial en p, degradación del corte) y las viscoelásticas | Sin caso ni fuente |
+| D12 | 10. Dónde vive el banco | **Aquí**, en tres capas: el motor (`engine/laboratory.py`: el punto y el modelo de un elemento, sin unidades), el modelo (`model/laboratory.py`: el ensayo del usuario, en kPa y compresión positiva, con la conversión del sitio único) y la ventana. **El corte directo de las juntas (015, RF-7) queda para la 025**. El ensayo **no se guarda en el proyecto** (no cambia el archivo): se define en el diálogo, se calcula y se exporta (tabla) | Primera spec que lo necesita; sin un caso que pida guardarlo |
+| D13 | — : qué ensayos | **Estados homogéneos** en **axisimetría** (la probeta del triaxial: r, z, θ con σθ = σr) **y en deformación plana** (biaxial: x, y con εz = 0). Un ensayo es **una tensión inicial isótropa σ0 y una serie de tramos**; en cada tramo, **cada una de las dos direcciones (lateral y axial) controlada por su tensión o por su deformación**, en totales (regla 10), con su número de escalones. Los ensayos con nombre son tramos ya hechos: **triaxial drenado de compresión y de extensión** (lateral σ = σ0, axial ε), **a volumen constante** (εlat = −εax/2 en axisimetría, −εax en deformación plana; los dos controlados por deformación), **edométrico** (εlat = 0, axial σ o ε), **uniaxial** (lateral σ = 0) y **una trayectoria en p–q** (las dos tensiones de (p, q)). Descarga y recarga, con más tramos | El borrador (RF-9); lo que el motor sabe imponer |
+| D14 | — : los dos niveles | **El punto**: la ley sola, con un Newton sobre las componentes controladas por tensión con la tangente consistente de la ley (Box 4.2 de de Souza Neto et al. con el estado del principio del escalón), hasta 1e-12 relativo. **El elemento**: una probeta de 1 × 1 m, apoyada en el eje (o en x = 0) y en la base, con la presión o el desplazamiento impuesto en la cara lateral y en la de arriba, calculada por `engine.analysis` como cualquier modelo, **con el tipo de elemento que se elija (T3, T6, Q4 o Q8)**: dos triángulos por la diagonal, o un cuadrilátero; **el Q8 con 2 × 2 en una malla de 2 × 2 celdas** (uno solo tiene su modo de energía nula, 021, D3) | La duda 11: con cualquier elemento que pase la parcela el estado sale exacto, y el test lo comprueba con los cuatro |
+| D15 | RF-10: la identidad | **Las dos curvas, iguales a 1e-8 relativo** (el elemento con la tolerancia de convergencia apretada a 1e-10 en el banco) con la elástica isótropa, la anisótropa y Mohr-Coulomb (con su plasticidad). Si no, el ensayo **lo dice** con la mayor diferencia y no da las curvas por buenas | RF-10 |
+| D16 | RF-11: magnitudes | En cada escalón, en **compresión positiva y acortamiento positivo** (la conversión de `model/conventions.py`): σlat, σax, σz o σθ; εlat, εax, εz o εθ; **p = (σ1 + σ2 + σ3)/3** (JCZ 2.153), **q = √(3 J2)** (de Souza Neto 6.111), **el desviador σax − σlat** con su signo (JCZ, cap. 6), **εv = ε1 + ε2 + ε3** (JCZ 2.231), **εq = √(2/3 e:e)** con e el desviador de la deformación tensorial (en el triaxial, 2/3 |εax − εlat|: la forma de la deformación equivalente de von Mises de de Souza Neto et al., ec. 6.167, aplicada al desviador de la total, que no es isócora) y **σ1/σ3** (vacío si σ3 ≤ 0). Sin el exceso de presión: el banco es drenado (el no drenado es de la 019 y no se trae aquí). La tabla se exporta en CSV | El borrador, con las definiciones de las fuentes |
+| D17 | — : la ventana | **Materiales**: la ley «Elástica anisótropa» con su tipo (transversalmente isótropa u ortótropa), sus constantes y el ángulo, con la definición de cada ν en palabras y el «más lento» de D9. **Análisis > Ensayo de laboratorio…**: el material del proyecto, el análisis, σ0, los tramos (con los ensayos con nombre para rellenarlos), el nivel (punto, elemento o los dos), el elemento, Calcular, las curvas (q–εax, εv–εax, p–q, σ1/σ3–εax, con `ogr_ui.xy_chart`) y Exportar | Reglas 2, 3 y 12 |
+| D18 | 11. Elemento de los ensayos | Contestada por D14: **la spec 021 no hacía falta para la fase 5** (el estado homogéneo es exacto con T3 y T6), y con el Q8 de las fichas la probeta lleva 2 × 2 celdas | La prueba de la parcela |
+| D19 | Validación | **061, `VER-STR-08`**: el hueco de radio 1 m en el cuadrado de 100 m de los casos 005 y 057, malla mapeada de Q8 (la de 057), transversalmente isótropo con las constantes de la ficha **en la notación de D3** y α = 0; σθ en los puntos de Gauss del primer anillo y ux, uy en los nudos de la pared, frente a la solución de Lekhnitskii transcrita en la ficha **con las compliancias reducidas de D6**. **La ficha no es fuente**: la solución se **comprueba como identidad** en `comprobaciones/lekhnitskii.py` (cumple el equilibrio y la compatibilidad, deja libre el borde del hueco, tiende al campo lejano y sus desplazamientos dan las deformaciones de Hooke; por la unicidad de §5.9, es la solución), y con α ≠ 0 se compara girada. Tolerancias, antes de medir (T0b): **1 % en σθ y 0.5 % en ux, uy** (las de 057 y 005: 0.5 %; σθ a 1 % porque varía con el ángulo). **Identidades en la suite**: el ensayo uniaxial de un elemento (RF-2, ν12 y ν21); el límite isótropo; el giro (α y α + 180° iguales; material y carga girados lo mismo); la reciprocidad; el banco: el punto y el elemento iguales (D15), el triaxial elástico con pendiente E y el de Mohr-Coulomb con la resistencia (4.10) de JCZ. `VER-STR-29`, `-14` y `-15`, con la parte F | Regla 1: identidad comprobada y unicidad; la ficha solo da las constantes |
+| D20 | Partes y versiones | **En `main`, sin tocar `rust/`**: **A, v0.0.88**, el motor (la ley, la rotación, la admisibilidad, la delegación de Rust, lo que pregunta por E y ν); **B, v0.0.89**, el modelo (el material, sus reglas), el archivo 17, la traducción, el informe, las operaciones y las magnitudes en ejes del material; **C, v0.0.90**, el banco sin Qt (motor, modelo, operación); **D, v0.0.91**, la ventana (materiales y ensayo); **E, v0.0.92**, el caso 061 y el cierre de A–D; **F**, Duncan-Chang cuando haya fuente | Como la 017 a la 021 |
+| D21 | — : el núcleo | **Nada que pedir a OGR-Core**: ni las leyes ni el banco son del núcleo; el ángulo sigue el convenio de su permeabilidad (D5) | RF-8 del proyecto |
+
+### Consecuencias en el resto del proyecto
+
+- **El plan de desarrollo**: la fila de la 022 (fase 5) dice el orden y lo que espera fuente.
+- **Las specs 023, 024 y 026**: validan sus leyes con el banco de la parte C; la 023 (Cam-Clay) con
+  `VER-STR-13`, un triaxial de un Q8 en axisimetría (con el banco, 2 × 2 Q8 o T6).
+- **La 025** (resistencia anisótropa): puede apoyarse en la anisotropía elástica de esta (D8 la deja
+  sin plasticidad) y trae el corte directo de juntas al banco (D12).
+- **OGR-Core**: nada.
 
 ## Antes de abrirla: reevaluar esta spec
 
-Este borrador se escribió antes de que existieran las specs que lo preceden; el código, el núcleo y
-OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
+*(Todos hechos el 2026-12-12: lo encontrado, en «Revisión del 2026-12-12».)*
 
-- [ ] Contrastarla con el código de este programa y con las specs cerradas desde el 2026-11-23: qué
-      ya está hecho, qué cambió y qué se movió de sitio.
-- [ ] Mirar qué tienen ya OGR Slip2D y `ogr_core` en la etiqueta fijada. Lo genérico se pide a la
-      sesión de OGR-Core, no se copia (`AGENTS.md`, «Un núcleo y varios programas»). Puntos de
-      partida vistos al escribir el borrador (núcleo v0.2.6):
-      - Aquí: `ogr_fem2d/engine/reference/elastic.py` (solo isótropa, en deformación plana y en
-        axisimetría), `engine/model.py` (`Material`: elástico o Mohr-Coulomb) y
-        `engine/interface.py` (`material_row`, la fila de parámetros que cruza a Rust).
-      - Núcleo: no hay elasticidad anisótropa ni no lineal. `hydraulic/permeability_models.py`
-        guarda una permeabilidad anisótropa con razón y ángulo (`k2_k1`, `k1_angle_deg`): el
-        convenio del ángulo de los ejes del material debería ser uno solo en todo el programa.
-        `geometry/anisotropic_surface.py` (polilínea que orienta la estratificación, punto a punto)
-        sirve hoy a criterios de equilibrio límite; si orienta también la rigidez, es genérico.
-      - Lo observado: la reproducción P16 y su ensayo uniaxial P16b (carpeta A del análisis de
-        interfaz, `reproducciones/`); teoría en `C_teoria/T07a` §3 y `T07c` §2; signos en `T00`
-        §3.2 y erratas en §3.3. La spec 021 (duda 1) pregunta si los ensayos de un solo Q8
-        (`VER-STR-13`, `-29`) dan lo mismo con triángulos.
-- [ ] Leer y comprobar las fuentes de «Validación numérica» y de «Fuentes por conseguir»; las fichas
-      de los casos no son fuente.
-- [ ] Releer las fichas de los casos que la cierran y su «Seguimiento».
-- [ ] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
-      la propietaria.
+- [x] Contrastarla con el código de este programa y con las specs cerradas desde el 2026-11-23.
+- [x] Mirar qué tienen ya OGR Slip2D y `ogr_core` en la etiqueta fijada.
+- [x] Leer y comprobar las fuentes de «Validación numérica» y de «Fuentes por conseguir».
+- [x] Releer las fichas de los casos que la cierran y su «Seguimiento».
+- [x] Convertir las «Dudas abiertas» en decisiones propuestas (D1–D21).
 
 ## Depende de
 
-- Spec 002 (motor elástico, deformación plana y axisimetría, desplazamientos impuestos) y su D6, que
-  rechaza las leyes plásticas con T3 y en axisimetría; spec 007 (escalones y Newton).
-- Spec 008: el contrato común de ley (RF-8, RF-9) y el Mohr-Coulomb que pone la rotura de
-  Duncan-Chang; su RF-10 para `VER-STR-15` y `-29`, axisimétricos.
-- Specs `004-modelo-y-proyecto` (parámetros y orientación por material), `005-resultados`
-  (magnitudes por punto y por fase) y `006-interfaz-y-calculo` (diálogos, menús, gráficos).
-- Spec 021 solo si un caso exige cuadriláteros (su duda 1).
+- Spec 002 (motor elástico, deformación plana y axisimetría, desplazamientos impuestos), 007
+  (escalones y Newton), 008 (el contrato de ley y Mohr-Coulomb), 005 (magnitudes), 006 (diálogos,
+  menús, gráficos), 020 (la delegación de Rust, D10) y 021 (los cuadriláteros y la malla mapeada del
+  caso 061).
 
 ## Contexto y objetivo
 
 El motor solo tiene elasticidad isótropa. Dos familias de la fase 5 cambian la rigidez sin
 plasticidad propia: la **anisótropa** (`ELAS-ANISO`: transversalmente isótropa, cinco constantes, y
-ortótropa, nueve, en ejes del material), que pide `VER-STR-08`, y la **no lineal hiperbólica de
-Duncan y Chang (1970)** (`DC`), con rigidez que depende del confinamiento y del nivel de tensión, una
-rama de descarga-recarga y rotura de Mohr-Coulomb, que piden `VER-STR-14`, `-15` y `-29`. La
+ortótropa, siete en 2D, en ejes del material), que pide `VER-STR-08`, y la **no lineal hiperbólica de
+Duncan y Chang (1970)** (`DC`), que piden `VER-STR-14`, `-15` y `-29` y que espera su fuente (D1). La
 anisotropía es además la rigidez de modelos posteriores (hinchamiento, T07b §8; T07c §4).
 
 Esta spec trae también lo que validan todas las leyes de la fase: la **simulación de ensayos de
 laboratorio** (`ENSAYO-LAB`) y las **trayectorias de tensión y curvas en un punto** (`POST-TRAY`).
-Se piden aquí porque es la primera spec de la fase que los necesita (`VER-STR-29`) y porque la
-elasticidad anisótropa da la forma más barata de validarlos; las specs 023, 024 y 026 los usan. La
-regla 8 exige probar cada ley en un punto de Gauss contra su fuente: este es ese banco de pruebas,
-en la referencia en Python (ADR-0001) y en el modelo de un elemento.
+La regla 8 exige probar cada ley en un punto de Gauss contra su fuente: este es ese banco de
+pruebas, en la referencia en Python y en el modelo de un elemento.
 
 ## Usuarios / actores
 
-- **El ingeniero de rocas**, con macizos estratificados o esquistosos; **el ingeniero de suelos**, con
-  arenas y arcillas de rigidez dependiente de la tensión.
+- **El ingeniero de rocas**, con macizos estratificados o esquistosos; **el ingeniero de suelos**,
+  con suelos de anisotropía cruzada (y, con la parte F, de rigidez dependiente de la tensión).
 - **El investigador y el docente**, que simulan un ensayo y comparan con el laboratorio.
 - **Las specs 023 a 026**, que validan sus leyes con el mismo banco; **los casos de validación**.
 
@@ -70,163 +174,123 @@ en la referencia en Python (ADR-0001) y en el modelo de un elemento.
 
 - H1: Como ingeniero quiero dar las constantes de un material transversalmente isótropo u ortótropo
   y el ángulo de sus ejes, y saber sin ambigüedad qué significa cada coeficiente de Poisson.
-- H2: Como ingeniero quiero un Duncan-Chang con descarga-recarga y rotura de Mohr-Coulomb, y ver con
-  el resultado la presión de referencia y el esquema de integración que se usaron.
-- H3: Como investigador quiero simular un ensayo triaxial, edométrico o uniaxial (carga, descarga y
-  recarga; con control de tensión o de deformación) y obtener sus curvas y su trayectoria p–q.
+- H2: Como ingeniero quiero ver las tensiones en los ejes del material.
+- H3: Como investigador quiero simular un ensayo triaxial, edométrico, uniaxial o a volumen
+  constante (carga, descarga y recarga; con control de tensión o de deformación) y obtener sus
+  curvas y su trayectoria p–q.
 - H4: Como desarrollador quiero que el ensayo en un punto y el ensayo con un elemento den lo mismo.
+- H5 (parte F): Como ingeniero quiero un Duncan-Chang con descarga-recarga y rotura de
+  Mohr-Coulomb, y ver con el resultado la presión de referencia y el esquema de integración.
 
 ## Requisitos funcionales (EARS)
 
 **Elasticidad anisótropa (`ELAS-ANISO`)**
 
-- RF-1: EL SISTEMA admite elasticidad transversalmente isótropa y ortótropa, con sus constantes en
-  ejes del material y un ángulo de esos ejes respecto a los globales, en deformación plana (y en
-  axisimetría solo con las orientaciones que la fuente admita: duda 3).
-- RF-2: EL SISTEMA define cada coeficiente de Poisson por el ensayo que lo mide (qué deformación
-  dividida por cuál, bajo qué tensión) y lo dice en el diálogo y en la documentación (S06, duda 10);
-  un ensayo uniaxial de un elemento lo comprueba (regla 7).
-- RF-3: SI las constantes no dan una rigidez simétrica y definida positiva, o violan las relaciones de
-  reciprocidad de la fuente, ENTONCES EL SISTEMA lo rechaza con el material y la constante, sin
-  corregirlo.
-- RF-4: EL SISTEMA da las tensiones y deformaciones en ejes globales y, si se pide, en ejes del
-  material, con el giro hecho en un único sitio.
-
-**Duncan-Chang (`DC`)**
-
-- RF-5: EL SISTEMA integra la ley hiperbólica de Duncan y Chang (1970) con su módulo tangente de
-  carga, su módulo de descarga-recarga, el coeficiente de Poisson constante o la alternativa de la
-  fuente que se adopte (duda 6), y rotura de Mohr-Coulomb (008).
-- RF-6: EL SISTEMA decide carga o descarga-recarga con un criterio que tenga fuente, guarda en cada
-  punto la variable de historia que lo decide y la da con el resultado (duda 5).
-- RF-7: EL SISTEMA muestra con el resultado la presión de referencia, el esquema de integración del
-  módulo dentro del escalón y el número de escalones, porque los tres mueven el número (regla 12;
-  `VER-STR-29`: el manual atribuye su diferencia con la fuente a ese esquema).
-- RF-8: SI la tensión que gobierna el módulo deja de ser de compresión, o el módulo se anula, ENTONCES
-  EL SISTEMA hace lo que se decida con fuente y lo dice; no devuelve un módulo nulo ni negativo.
+- RF-1: EL SISTEMA admite elasticidad transversalmente isótropa (E1, E2, ν12, ν13, G12) y ortótropa
+  (E1, E2, E3, ν12, ν13, ν23, G12) en ejes del material, con un ángulo α de x al eje 1, en
+  deformación plana (con ε33 = 0) y en axisimetría (D2, D4, D5, D6).
+- RF-2: EL SISTEMA define cada coeficiente de Poisson por el ensayo que lo mide (νij = −εj/εi bajo
+  σi, D3) y lo dice en el diálogo y en la documentación; un ensayo uniaxial de un elemento lo
+  comprueba (regla 7).
+- RF-3: SI las constantes no dan una compliancia definida positiva (D7), ENTONCES EL SISTEMA lo
+  rechaza con el material y la condición, sin corregirlo.
+- RF-4: EL SISTEMA da las tensiones y deformaciones en ejes globales y en ejes del material, con el
+  giro hecho en un único sitio (D10).
+- RF-5: SI un material anisótropo se usa con elementos infinitos, E variable con la profundidad, el
+  no drenado o la consolidación, ENTONCES EL SISTEMA lo niega con su regla (D8).
 
 **Ensayos de laboratorio (`ENSAYO-LAB`) y trayectorias (`POST-TRAY`)**
 
-- RF-9: EL SISTEMA simula ensayos de estado homogéneo (triaxial drenado en compresión y en extensión,
-  a volumen constante, edométrico, uniaxial; carga, descarga y recarga) con control de tensión, de
-  deformación o de una trayectoria dada en p–q, en dos niveles: un punto de Gauss sin malla y un
-  modelo de uno o pocos elementos calculado por el motor normal.
-- RF-10: CUANDO las dos simulaciones de RF-9 usan la misma ley y la misma trayectoria, EL SISTEMA da
-  el mismo resultado a redondeo; si no, el banco de pruebas no vale y se dice.
-- RF-11: EL SISTEMA da por fase y escalón, en un punto, p, q, εv, εq, εa, σ1/σ3 y, cuando exista, el
-  exceso de presión, cada magnitud con su definición y su fuente, en compresión positiva para el
-  usuario y con la conversión en el sitio único de la regla 10; y lo exporta a tabla.
-- RF-12: Toda acción nueva (definir el ensayo, lanzarlo, ver sus curvas) está en un menú y todo texto
-  pasa por `tr()` (reglas 2 y 3).
+- RF-6: EL SISTEMA simula ensayos de estado homogéneo en axisimetría y en deformación plana, con una
+  tensión inicial isótropa y tramos con cada dirección controlada por su tensión o su deformación,
+  en totales (D13), en dos niveles: un punto de Gauss sin malla y una probeta de uno o pocos
+  elementos calculada por el motor normal (D14).
+- RF-7: CUANDO las dos simulaciones usan la misma ley y los mismos tramos, EL SISTEMA da el mismo
+  resultado a 1e-8; si no, lo dice con la mayor diferencia (D15).
+- RF-8: EL SISTEMA da por tramo y escalón las magnitudes de D16 en compresión positiva, con la
+  conversión del sitio único de la regla 10, y las exporta a tabla.
+- RF-9: Toda acción nueva (el material anisótropo, definir el ensayo, lanzarlo, ver sus curvas,
+  exportarlas) está en un menú y todo texto pasa por `tr()` (reglas 2 y 3).
 
 **Cada ley**
 
-- RF-13: Cada ley tiene su referencia en Python, oráculo de Rust con identidad del orden de 1e-10
-  (ADR-0001), su prueba en un punto de Gauss contra su fuente (regla 8) y un test de signo con las
-  ecuaciones reescritas en tracción positiva (regla 10; T00 §3.2 da la elasticidad no lineal en
-  compresión positiva).
+- RF-10: Cada ley tiene su referencia en Python (D9: Rust delega en ella), su prueba en un punto de
+  Gauss contra su fuente (regla 8) y un test de signo en tracción positiva (regla 10).
+
+**Duncan-Chang (`DC`), parte F, a la espera de la fuente (D1)**
+
+- RF-11: EL SISTEMA integra la ley hiperbólica de Duncan y Chang (1970) con su módulo tangente de
+  carga, su módulo de descarga-recarga, el coeficiente de Poisson de la fuente y rotura de
+  Mohr-Coulomb (008).
+- RF-12: EL SISTEMA decide carga o descarga-recarga con el criterio de la fuente, guarda en cada
+  punto la variable de historia que lo decide y la da con el resultado.
+- RF-13: EL SISTEMA muestra con el resultado la presión de referencia, el esquema de integración del
+  módulo dentro del escalón y el número de escalones (regla 12).
+- RF-14: SI la tensión que gobierna el módulo deja de ser de compresión, o el módulo se anula,
+  ENTONCES EL SISTEMA hace lo que diga la fuente y lo dice; no devuelve un módulo nulo ni negativo.
 
 ## Validación numérica
 
-| Caso | Fuente científica (por comprobar) | Qué se compararía |
+| Caso | Fuente científica | Qué se compara |
 |---|---|---|
-| `VER-STR-08`, hueco circular transversalmente isótropo | Amadei (1983); Hooke anisótropo de Christensen (1979), según la ficha; Jaeger, Cook y Zimmerman (2007), cap. 5, lo resume citando a Amadei | σθ, ux y uy en la pared, 0–90°. La solución transcrita en la ficha no contiene νxz: hay que comprobar en Amadei cómo entra la deformación plana (en P16 la lectura llevó el error máximo en u del 2 % al 7 %) |
-| Ensayo uniaxial de un elemento (como P16b) | La ley de Hooke de la fuente | Cociente de deformaciones: fija qué es ν12 (RF-2), en deformación plana y como identidad |
-| Límite isótropo | Identidad | Anisótropa con constantes isótropas, igual a la elástica de la 002 a redondeo |
-| Giro de los ejes | Identidad | Material y carga girados el mismo ángulo dan lo mismo en ejes del material; θ y θ + 180° iguales |
-| `VER-STR-29`, triaxiales con descarga-recarga | Duncan y Chang (1970), experimental y numérica | q–εa de la arena suelta. La densa no se puede comparar con la ficha (escalas mezcladas); el confinamiento no está en la ficha, sí en la fuente (por comprobar) |
-| Punto material Duncan-Chang | Duncan y Chang (1970) | Un triaxial a σ3 constante con escalones pequeños reproduce la hipérbola de la fuente; la descarga sigue su módulo |
-| `VER-STR-14`, zapata corrida en arena | Tomlinson (2001), ensayo y elementos finitos; Duncan y Chang (1970) | Asiento frente a presión. Referencia **débil**: sin presión de referencia ni propiedades de la zapata; unidades mezcladas |
-| `VER-STR-15`, zapata circular en arcilla no drenada | Tomlinson (2001), numérica publicada (la figura la rotula «analítica») | Asiento frente a presión, en axisimetría con φ = 0 |
-| Ensayo en un punto frente a un elemento | Identidad (RF-10) | Las mismas curvas en los dos niveles, con elasticidad isótropa, anisótropa y Duncan-Chang |
-| Regla 7 | — | Cada opción (tipo de Poisson, esquema, presión de referencia, ángulo) mueve el número |
-
-Se proponen como los que la cierran `VER-STR-08` y `VER-STR-29`; `-14` y `-15` como numérica
-publicada, con la tolerancia fijada antes de medir y la malla de su estudio (regla 9).
+| 061 (`VER-STR-08`) | Lekhnitskii por Amadei (1983), la solución de la ficha comprobada como identidad (D19); la ley, Jaeger, Cook y Zimmerman (2007), §5.10 | σθ en los puntos de Gauss del primer anillo (1 %) y ux, uy en los nudos de la pared (0.5 %), con la malla mapeada de Q8 |
+| Ensayo uniaxial de un elemento (P16b) | La ley de Hooke de la fuente (5.185)–(5.188) | En axisimetría, cargando solo en el eje 1 (α = 90°, el eje 1 en z) y sin apoyo lateral, εr/εz = −ν12 y εθ/εz = −ν13; en deformación plana, el cociente de la reducida (D6). Fija qué es ν12 (RF-2) |
+| Límite isótropo | Identidad | La anisótropa con constantes isótropas, igual a la elástica de la 002 a redondeo |
+| Giro de los ejes | Identidad | α y α + 180° iguales; material y carga girados lo mismo dan lo mismo en ejes del material |
+| El banco | Identidad (RF-7) y JCZ §4.5, §6.3–6.4 | Las mismas curvas en los dos niveles con la elástica, la anisótropa y Mohr-Coulomb; la pendiente E del triaxial elástico; la resistencia de Mohr-Coulomb (4.10) en el triaxial |
+| Regla 7 | — | Cada constante, el ángulo y el tipo mueven el número; en el banco, cada control y el elemento |
+| Parte F: `VER-STR-29` y el punto Duncan-Chang | Duncan y Chang (1970) | q–εa de la arena suelta; la hipérbola en un triaxial a σ3 constante. `-14` y `-15`, numérica publicada de Tomlinson (2001) |
 
 ## Fuentes por conseguir
 
-- Amadei (1983), *Rock Anisotropy and the Theory of Stress Measurements*; Christensen (1979),
-  *Mechanics of Composite Materials*; la reproducción P16 nombra además a Lekhnitskii, sin cita.
-- Duncan y Chang (1970), *J. Soil Mech. Found. Div.*, ASCE, 96(SM5), 1629–1653 (T00 §5.A). La
-  opción de Poisson a partir de un módulo volumétrico (T07c §2) no tiene fuente en el catálogo.
+- **Duncan y Chang (1970)**, *J. Soil Mech. Found. Div.*, ASCE, 96(SM5), 1629–1653 (D1, para la
+  parte F); y si puede ser **Duncan et al. (1980)**, UCB/GT/80-01 (el módulo volumétrico y el
+  criterio de descarga posterior).
 - Tomlinson (2001), *Foundation Design and Construction*, 7.ª ed., para `VER-STR-14` y `-15`.
-- Las condiciones de admisibilidad de las constantes anisótropas (RF-3): por localizar.
-- Disponibles en `../Referencias/Bibliografia/`: Jaeger, Cook y Zimmerman (2007), que trata la
-  elasticidad ortótropa y transversalmente isótropa en el cap. 5 (el texto cita a Amadei);
-  Zienkiewicz y Taylor (2000), vol. 1, que menciona materiales anisótropos (alcance sin comprobar);
-  de Souza Neto, Perić y Owen (2008) no trata la elasticidad anisótropa ni Duncan-Chang (su §10.3 es
-  plasticidad anisótropa de metales). Las definiciones de p, q y εq de RF-11, de cualquiera de ellas.
+- Amadei (1983) completaría D19 (la solución del hueco), que se comprueba como identidad sin él.
 
 ## Requisitos no funcionales
 
-- La elasticidad isótropa no se hace más lenta por existir la anisótropa: medida A/B antes de cerrar.
-- El motor recibe las constantes y el ángulo ya en su sistema, sin unidades de usuario (regla 11);
-  la presión de referencia de Duncan-Chang llega en las unidades del motor.
+- La elasticidad isótropa da los mismos bits y no se hace más lenta (Rust sigue integrándola; la
+  suite entera lo comprueba).
+- El motor recibe las constantes y el ángulo en su sistema (radianes, unidades consistentes), sin
+  unidades de usuario (regla 11).
+- Sin dependencias nuevas; sin tocar `rust/` ni OGR-Core.
 
 ## Casos límite
 
-- Constantes casi isótropas; un ν que lleva la rigidez al borde de lo admisible; E1 muy distinto de E3.
-- Ángulo de 90° (ejes intercambiados) y ángulos negativos; orientación que deja el eje fuera del plano
-  en una dirección que no es de simetría del material (duda 3).
-- Duncan-Chang con confinamiento nulo o de tracción; con c = 0 en superficie; inversión de carga
-  dentro de un escalón; rotura alcanzada a mitad de escalón.
-- Ensayo a volumen constante con ν cercano a 0.5; edométrico con la rigidez lateral muy alta.
+- Constantes casi isótropas; un ν que lleva la compliancia al borde de lo admisible (det → 0); E1
+  muy distinto de E2.
+- Ángulos de 90° (ejes intercambiados), negativos y mayores de 180°.
+- Ensayo a volumen constante con ν cercano a 0.5; edométrico con la rigidez lateral muy alta; un
+  tramo de tensión que la ley no puede alcanzar (Mohr-Coulomb más allá de su resistencia): el punto
+  no converge y lo dice con el tramo y el escalón.
+- Un Q8 solo en la probeta: no (D14).
 
 ## Fuera de alcance
 
-- Las otras elasticidades no lineales de T07a §3 (potencial en p, degradación del corte con la
-  deformación) y las viscoelásticas (Maxwell, Standard, Burgers): ningún caso del índice las pide
-  (duda 7).
-- La resistencia anisótropa (025), el hinchamiento (026) y la permeabilidad anisótropa (017).
-- El no drenado con generación de presión (019); `VER-STR-15` se calcula en totales, como su ficha.
+- Las otras elasticidades no lineales y las viscoelásticas (D11).
+- La plasticidad anisótropa y la resistencia anisótropa (025), el hinchamiento (026), la
+  permeabilidad anisótropa (017, del núcleo).
+- La orientación punto a punto (superficie anisótropa).
+- El ensayo no drenado con presión intersticial y el corte directo de juntas en el banco (019 y 025).
+- Guardar los ensayos en el proyecto (D12).
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
-- [ ] Cada ley probada en un punto de Gauss contra su fuente, con identidad Python–Rust
-- [ ] `VER-STR-08` y `VER-STR-29` dentro de la tolerancia fijada antes de medir, con su malla
-- [ ] El banco de ensayos con su identidad de RF-10 en verde y con dientes
+- [ ] Decisiones D1–D21 aprobadas por la propietaria
+- [ ] Todos los RF de A–E con su test en verde, y la regla 7 en cada opción nueva
+- [ ] La ley anisótropa probada en un punto de Gauss contra su fuente
+- [ ] El caso 061 dentro de la tolerancia fijada antes de medir, con su malla
+- [ ] El banco con su identidad de RF-7 en verde y con dientes
 - [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
 - [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
+- [ ] Parte F: con la fuente, Duncan-Chang y `VER-STR-29`; sin ella, la decisión de la propietaria
 
 ## Dudas abiertas
 
-- [NECESITA ACLARACIÓN] **1. Definición de ν12** (S06, duda 10): la ficha de `VER-STR-08` usa el
-  acoplamiento con el módulo del eje 1; la reproducción P16b comprobó que el programa de referencia
-  lo divide por el del eje 2 (su «ν12» es el ν21 de la otra notación). Opciones: (a) la notación de
-  Amadei (1983) o la de Jaeger et al. (2007); (b) pedir ν12 y ν21 y comprobar la reciprocidad; (c)
-  la del programa de referencia, para leer sus archivos. Cambia el número de `VER-STR-08`.
-- [NECESITA ACLARACIÓN] **2. Erratas del catálogo** (T07a §3.8): «ν1» por ν12 en la transversalmente
-  isótropa y G13 por G23 en la ortótropa. Se resuelven con la fuente, no con el manual.
-- [NECESITA ACLARACIÓN] **3. Orientación en 2D**: un ángulo en el plano; qué eje queda fuera del
-  plano; si se admite un plano de isotropía inclinado respecto a z; en axisimetría, solo ejes
-  alineados con el de simetría. ¿Ángulo fijo por material o también la superficie anisótropa del
-  núcleo, punto a punto?
-- [NECESITA ACLARACIÓN] **4. Deformación plana en `VER-STR-08`**: la solución transcrita es la de las
-  constantes en el plano. ¿Se reducen con la deformación fuera del plano nula (P16 lo apunta) o la
-  fuente lo hace de otra forma? Sin leer Amadei (1983), el caso no tiene valor esperado.
-- [NECESITA ACLARACIÓN] **5. Carga y descarga en Duncan-Chang**: el manual no dice qué variable de
-  historia compara (T07c §2.4). Opciones: el nivel de tensión movilizado máximo, el desviador máximo,
-  o lo que diga la fuente. Sin fuente, no entra.
-- [NECESITA ACLARACIÓN] **6. Poisson en Duncan-Chang**: constante (la ficha de `VER-STR-29`) o a partir
-  de un módulo volumétrico dependiente de la tensión (T07c §2, sin fuente en el catálogo; `VER-STR-15`
-  habla de un Poisson tangente con ν = 0.48).
-- [NECESITA ACLARACIÓN] **7. Otras elasticidades no lineales** de T07a §3: ningún caso las pide, pero
-  el modelo de endurecimiento (024) dice admitir «cualquier opción elástica» y los de la 026 tienen
-  rigidez dependiente de la tensión. ¿Se dejan para la spec que las necesite?
-- [NECESITA ACLARACIÓN] **8. Esquema de integración de Duncan-Chang**: módulo al principio del
-  escalón (lo que el manual dice del programa de referencia), medio en el escalón (lo que dice de la
-  fuente) o implícito. Cambia `VER-STR-29`; la elección tiene que salir de la fuente.
-- [NECESITA ACLARACIÓN] **9. Presión de referencia por defecto**: el diálogo observado trae 101.3 kPa.
-  ¿Dato obligatorio, o defecto mostrado con el resultado (regla 12)? Depende de las unidades.
-- [NECESITA ACLARACIÓN] **10. Dónde vive el banco de ensayos**: aquí (propuesta de este borrador),
-  en una spec propia antes de la 022, o repartido entre la 005 (trayectorias) y la 006 (gráficos). El
-  ensayo de corte de juntas de la 015 (su RF-7) es el mismo problema con otra ley.
-- [NECESITA ACLARACIÓN] **11. Elemento de los ensayos** (spec 021, duda 1): un Q8 en las fichas; con
-  T6 o T3 el estado homogéneo debería salir exacto. Comprobarlo aquí decide si la 021 hace falta
-  para la fase 5.
+Las del borrador, resueltas en las decisiones: la 1 en D3, la 2 en D4, la 3 en D5, la 4 en D6, la 7
+en D11, la 10 en D12 y la 11 en D14 y D18. **Las 5, 6, 8 y 9 (Duncan-Chang) esperan la fuente (D1)**.
 
 Las referencias P16 y P16b son de la carpeta A del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/`, `reproducciones/`); T00, T07a y T07c,
