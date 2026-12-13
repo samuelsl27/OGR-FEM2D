@@ -1,5 +1,11 @@
 # Spec 022 — Elasticidad anisótropa y no lineal (Duncan-Chang) y ensayos de laboratorio
 
+> **Cerrada el 2026-12-13 por la propietaria**, con D1–D33 aprobadas, «Los RF, uno a uno» y los
+> hallazgos aceptados: los de A–E (la deformación impuesta en todos los nudos de la probeta, las
+> dos erratas de Jaeger, Cook y Zimmerman, la notación de ν) y las zapatas 063 y 064 con
+> Duncan-Chang fuera de su tolerancia (063, +49 % a 1.5 t/ft²; 064 se hunde entre 5 y 10 psi),
+> que siguen pendientes en la suite con su motivo y sin malla fijada; las tolerancias no cambian.
+>
 > **Partes A a E hechas el 2026-12-12 (v0.0.88 a v0.0.92)**, pendientes de cerrar por la
 > propietaria; **la parte F (Duncan-Chang) espera su fuente** (D1). El caso 061 (`VER-STR-08`)
 > cumple con la malla mapeada de 14 400 Q8 (n = 40, la primera de la familia escrita que cumple
@@ -343,14 +349,16 @@ pruebas, en la referencia en Python y en el modelo de un elemento.
 
 ## Criterios de finalización
 
-- [ ] Decisiones D1–D21 aprobadas por la propietaria
+- [x] Decisiones D1–D33 aprobadas por la propietaria (2026-12-13)
 - [x] Todos los RF de A–E con su test en verde, y la regla 7 en cada opción nueva
 - [x] La ley anisótropa probada en un punto de Gauss contra su fuente
 - [x] El caso 061 dentro de la tolerancia fijada antes de medir, con su malla
 - [x] El banco con su identidad de RF-7 en verde y con dientes
 - [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
 - [x] Changelog con lo encontrado; fichas con su «Seguimiento»
-- [ ] Parte F: Duncan-Chang con su prueba en un punto contra la fuente y los casos 062 a 064
+- [x] Parte F: Duncan-Chang con su prueba en un punto contra la fuente y los casos 062 a 064
+  (062 dentro; 063 y 064, hallazgos aceptados por la propietaria el 2026-12-13: CHANGELOG_v0.0.96
+  y v0.0.97)
 
 ## Los RF, uno a uno (2026-12-12)
 

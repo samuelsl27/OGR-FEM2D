@@ -128,3 +128,6 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   hallazgos** (ninguna malla de su familia cumple el criterio escrito; 063, convergido a 1.5 t/ft²,
   +49 % de la fuente; 064 se hunde entre 5 y 10 psi), sin malla fijada y pendientes en la suite
   con su motivo; las tolerancias no cambian. Las fichas, fuera del repositorio, para la propietaria.
+
+*Cerrada el 2026-12-13 por la propietaria*, con D1–D33 aprobadas y los hallazgos aceptados (063 y 064
+fuera de su tolerancia, pendientes en la suite con su motivo).
