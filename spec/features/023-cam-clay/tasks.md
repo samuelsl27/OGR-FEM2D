@@ -83,3 +83,5 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   *T8 y T9 hechas el 2026-12-13* (CHANGELOG_v0.0.101): 065 cumple con 16 subescalones por fila (el
   peor, 0.97 %; con 8, 1.96 %), en la suite. Las partes A a D van en un commit, con la suite
   entera.
+
+*Cerrada el 2026-12-13 por la propietaria*, con D1–D22 aprobadas y los hallazgos aceptados.

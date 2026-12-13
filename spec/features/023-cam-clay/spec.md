@@ -1,6 +1,9 @@
 # Spec 023 — Cam-Clay modificado
 
-> **Hecha el 2026-12-13 (v0.0.98 a v0.0.101), pendiente de que la cierre la propietaria.** La ley
+> **Cerrada el 2026-12-13 por la propietaria** («ok a D7, D15 y D16 … si no falta nada dala por
+> terminada»): D1–D22 aprobadas, con los hallazgos.
+>
+> **Hecha el 2026-12-13 (v0.0.98 a v0.0.101).** La ley
 > (Potts y Zdravković 1999, con el retorno de Borja de elasticidad variable) en el motor, el modelo
 > (archivo 19), los resultados, el banco y la ventana; **el caso 065 (`VER-STR-13`) cumple con 16
 > subescalones por fila** (el peor, 0.97 % frente al 1 % escrito antes de medir; con 8, 1.96 %).
@@ -238,7 +241,7 @@ modelos de suelo blando (026) y comparte la ley de endurecimiento con la 024.
 
 ## Criterios de finalización
 
-- [ ] Decisiones D1–D22 aprobadas por la propietaria; la duda 9 de S06, cerrada con la fuente y
+- [x] Decisiones D1–D22 aprobadas por la propietaria; la duda 9 de S06, cerrada con la fuente y
       anotada en S06 y en la ficha
 - [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
 - [x] La ley probada en un punto de Gauss contra la solución cerrada (drenada y no drenada)
