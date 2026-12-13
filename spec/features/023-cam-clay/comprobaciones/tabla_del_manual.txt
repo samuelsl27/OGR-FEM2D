@@ -1,0 +1,12 @@
+lambda = 0.066, kappa = 0.0077
+  ejemplo 1, G constante     v0 = 1.4383  rows 31, q within 0.005 kPa  eps_a   0.26 %  eps_v   0.06 %
+  ejemplo 1, nu constante    v0 = 1.4383  rows 31, q within 0.005 kPa  eps_a   0.27 %  eps_v   0.06 %
+  ejemplo 2, G constante     v0 = 1.4436  rows 35, q within 0.005 kPa  eps_a   0.32 %  eps_v   0.20 %
+  ejemplo 2, nu constante    v0 = 1.4436  rows 35, q within 0.005 kPa  eps_a   0.32 %  eps_v   0.20 %
+  ejemplo 3, nu constante    v0 = 1.3902  rows 35, q within 0.005 kPa  eps_a   0.43 %  eps_v   0.60 %
+lambda = 0.077, kappa = 0.0066
+  ejemplo 1, G constante     v0 = 1.3800  rows 31, q within 0.005 kPa  eps_a  25.71 %  eps_v  24.68 %
+  ejemplo 1, nu constante    v0 = 1.3800  rows 31, q within 0.005 kPa  eps_a  25.47 %  eps_v  24.68 %
+  ejemplo 2, G constante     v0 = 1.3846  rows 35, q within 0.005 kPa  eps_a  25.37 %  eps_v  21.63 %
+  ejemplo 2, nu constante    v0 = 1.3846  rows 35, q within 0.005 kPa  eps_a  24.75 %  eps_v  21.63 %
+  ejemplo 3, nu constante    v0 = 1.3201  rows 35, q within 0.005 kPa  eps_a  24.92 %  eps_v  33.86 %
