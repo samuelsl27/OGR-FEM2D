@@ -1,0 +1,247 @@
+{
+  "id": "066-triaxiales-endurecimiento-ablandamiento",
+  "ficha": "ninguna (VER-CNS-01 queda fuera: spec 024, D21)",
+  "fuente": "Vermeer y de Borst (1984), Non-associated plasticity for soils, concrete and rock, HERON 29(3), sec. 6-7: ecs. (6.3)-(6.4), (6.8), (7.1)-(7.4), (7.7), (7.9)-(7.10); la integracion a lo largo de una trayectoria dada, ec. (7.6a)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir el programa (spec 024, T0b, 2026-12-13): el retorno implicito de D7 toma la direccion del flujo y el endurecimiento al final del escalon, de primer orden; la estimacion a priori (comprobaciones/error_a_priori.py: el mismo esquema escrito en la forma reducida de cada ensayo contra la forma cerrada) da con un escalon por fila hasta un 20 % en eps_v (la tabla, B) y baja a la mitad con cada doblado, hasta el 1 % hacia 32 subescalones. Se pide el 1 % de su mayor valor absoluto en el ensayo, en q y eps_v (en el de volumen constante, q y p'), en todas las filas de los ocho ensayos, y los subescalones se fijan con el estudio, como la malla (regla 9)",
+  "unidades": {
+    "tension": "las de E en cada ensayo (MPa en A, kPa en B, C y D)",
+    "deformacion": "acortamiento positivo, adimensional"
+  },
+  "modelo": {
+    "nivel": "el punto del banco (engine/laboratory.point_test); la probeta del banco con Q8 (2 x 2 celdas) da lo mismo a 1e-8 (la identidad, en el estudio para los ocho y en la suite para dos)",
+    "filas": "30 filas iguales de eps_a hasta eps_max, cada una un tramo del banco en control de desplazamiento con n subescalones",
+    "malla": {
+      "elemento": "Q8",
+      "probeta": "el cuadrado 1 x 1 del banco (engine/laboratory.specimen), 2 x 2 celdas, solo para la identidad",
+      "subescalones_por_fila": null
+    }
+  },
+  "referencia": {
+    "que": "la solucion de las ecuaciones de la fuente en forma cerrada en kappa (tests/_strain_hardening_024.drained y undrained): con sigma3 fijo la fluencia (7.1) da q de kappa; las deformaciones plasticas, integrales en kappa del flujo (7.4) por unidad de kappa (6.3); la respuesta a una eps_a, la raiz en kappa; cuadratura adaptativa (1e-12)",
+    "por_que": "La fuente: Eq. (7.6a) 'can be integrated when the stress path is given'. En el triaxial (sigma2 = sigma3) los dos lados con multiplicadores iguales (Koiter, ec. 7.7); en el biaxial, un lado con eps_z^p = 0 y sigma_z intermedia; a volumen constante, p de la deformacion volumetrica plastica"
+  },
+  "escalones": {
+    "familia": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "protocolo": "Subescalones iguales por fila. El caso se queda con el primer n de la familia con el que los ocho ensayos cumplen la tolerancia en todas las filas (regla 9); comprobaciones/estudio_066.py",
+    "resultado": null
+  },
+  "variantes": [
+    {
+      "nombre": "A, sigma3 = 0",
+      "ensayo": "triaxial",
+      "analisis": "axisimetria",
+      "material": {
+        "E": 30000.0,
+        "nu": 0.2,
+        "ley": "fuente",
+        "phi": 30.0,
+        "psi": 10.0,
+        "c": 10.0,
+        "eps_f": 0.02,
+        "eps_c": 0.01
+      },
+      "p0": 0.0,
+      "eps_max": 0.03,
+      "por_que": "Fig. 7.3 de la fuente (E, c, phi, eps_f, eps_c de la figura; psi = 10 y nu = 0.2 nuestros: la figura no los da)"
+    },
+    {
+      "nombre": "A, sigma3 = 10",
+      "ensayo": "triaxial",
+      "analisis": "axisimetria",
+      "material": {
+        "E": 30000.0,
+        "nu": 0.2,
+        "ley": "fuente",
+        "phi": 30.0,
+        "psi": 10.0,
+        "c": 10.0,
+        "eps_f": 0.02,
+        "eps_c": 0.01
+      },
+      "p0": 10.0,
+      "eps_max": 0.03,
+      "por_que": "Fig. 7.3 de la fuente (E, c, phi, eps_f, eps_c de la figura; psi = 10 y nu = 0.2 nuestros: la figura no los da)"
+    },
+    {
+      "nombre": "A, sigma3 = 20",
+      "ensayo": "triaxial",
+      "analisis": "axisimetria",
+      "material": {
+        "E": 30000.0,
+        "nu": 0.2,
+        "ley": "fuente",
+        "phi": 30.0,
+        "psi": 10.0,
+        "c": 10.0,
+        "eps_f": 0.02,
+        "eps_c": 0.01
+      },
+      "p0": 20.0,
+      "eps_max": 0.03,
+      "por_que": "Fig. 7.3 de la fuente (E, c, phi, eps_f, eps_c de la figura; psi = 10 y nu = 0.2 nuestros: la figura no los da)"
+    },
+    {
+      "nombre": "A, sigma3 = 30",
+      "ensayo": "triaxial",
+      "analisis": "axisimetria",
+      "material": {
+        "E": 30000.0,
+        "nu": 0.2,
+        "ley": "fuente",
+        "phi": 30.0,
+        "psi": 10.0,
+        "c": 10.0,
+        "eps_f": 0.02,
+        "eps_c": 0.01
+      },
+      "p0": 30.0,
+      "eps_max": 0.03,
+      "por_que": "Fig. 7.3 de la fuente (E, c, phi, eps_f, eps_c de la figura; psi = 10 y nu = 0.2 nuestros: la figura no los da)"
+    },
+    {
+      "nombre": "A, sigma3 = 40",
+      "ensayo": "triaxial",
+      "analisis": "axisimetria",
+      "material": {
+        "E": 30000.0,
+        "nu": 0.2,
+        "ley": "fuente",
+        "phi": 30.0,
+        "psi": 10.0,
+        "c": 10.0,
+        "eps_f": 0.02,
+        "eps_c": 0.01
+      },
+      "p0": 40.0,
+      "eps_max": 0.03,
+      "por_que": "Fig. 7.3 de la fuente (E, c, phi, eps_f, eps_c de la figura; psi = 10 y nu = 0.2 nuestros: la figura no los da)"
+    },
+    {
+      "nombre": "B, tabla",
+      "ensayo": "triaxial",
+      "analisis": "axisimetria",
+      "material": {
+        "E": 200000.0,
+        "nu": 0.25,
+        "ley": "tabla",
+        "psi": 0.0,
+        "tabla": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.002,
+            25.0,
+            0.0
+          ],
+          [
+            0.005,
+            35.0,
+            0.0
+          ],
+          [
+            0.01,
+            42.0,
+            0.0
+          ],
+          [
+            0.02,
+            44.0,
+            0.0
+          ],
+          [
+            0.04,
+            38.0,
+            0.0
+          ],
+          [
+            0.08,
+            35.0,
+            0.0
+          ]
+        ]
+      },
+      "p0": 300.0,
+      "eps_max": 0.12,
+      "por_que": "Una arena densa de ensayo (nuestra): pico del rozamiento y caida hasta la ultima fila, psi = 0 (phi_cv = 35, el final), phi desde 0 (la superficie inicial es el eje hidrostatico, D8)"
+    },
+    {
+      "nombre": "C, biaxial",
+      "ensayo": "biaxial",
+      "analisis": "deformacion_plana",
+      "material": {
+        "E": 50000.0,
+        "nu": 0.3,
+        "ley": "fuente",
+        "phi": 40.0,
+        "psi": 10.0,
+        "c": 0.0,
+        "eps_f": 0.01,
+        "eps_c": null
+      },
+      "p0": 100.0,
+      "eps_max": 0.05,
+      "por_que": "Un lado de la superficie (sigma_z intermedia), no la arista del triaxial (nuestro)"
+    },
+    {
+      "nombre": "D, volumen constante",
+      "ensayo": "volumen_constante",
+      "analisis": "axisimetria",
+      "material": {
+        "E": 50000.0,
+        "nu": 0.3,
+        "ley": "fuente",
+        "phi": 32.0,
+        "psi": 2.0,
+        "c": 0.0,
+        "eps_f": 0.005,
+        "eps_c": null
+      },
+      "p0": 200.0,
+      "eps_max": 0.05,
+      "por_que": "Contraccion y luego dilatancia (phi_cv = 30.2): p' baja y vuelve a subir (nuestro)"
+    }
+  ],
+  "comparaciones": {
+    "figura_7_3": {
+      "que": "el pico de |sigma1 - sigma3| de cada confinamiento en la fig. 7.3 de la fuente, digitalizado sobre la pagina (comprobaciones/figura_73.py): no depende de psi ni de nu",
+      "sigma3": [
+        0.0,
+        10.0,
+        20.0,
+        30.0,
+        40.0
+      ],
+      "pico_figura": [
+        27.64,
+        39.35,
+        53.33,
+        69.59,
+        85.85
+      ],
+      "tolerancia": 0.03,
+      "por_que": "La lectura de una figura impresa (6.15 px por MPa)",
+      "pico_fuente_71": [
+        27.56,
+        39.32,
+        53.25,
+        68.73,
+        85.43
+      ],
+      "resultado": "Las ecuaciones (7.1), (6.8) y (7.2) dan los picos de la figura a -0.07 a -1.25 %; con c cos phi* (la 6.11) a -2.6 a -5.9 % (comprobaciones/figura_73.txt)"
+    }
+  },
+  "estimacion_a_priori": "comprobaciones/error_a_priori.txt: el peor, eps_v de B: 20.2 % con n = 1, 2.46 % con 8, 1.23 % con 16, 0.61 % con 32"
+}

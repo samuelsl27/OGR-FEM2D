@@ -1,0 +1,5 @@
+sigma3 =    0 MPa: figura  27.64  (7.1)  27.56 a kappa = 0.00307 (-0.29 %)  con c cos phi*  26.02 ( -5.88 %)  cumple
+sigma3 =   10 MPa: figura  39.35  (7.1)  39.32 a kappa = 0.00475 (-0.07 %)  con c cos phi*  37.21 ( -5.43 %)  cumple
+sigma3 =   20 MPa: figura  53.33  (7.1)  53.25 a kappa = 0.00619 (-0.16 %)  con c cos phi*  51.01 ( -4.37 %)  cumple
+sigma3 =   30 MPa: figura  69.59  (7.1)  68.73 a kappa = 0.00758 (-1.25 %)  con c cos phi*  66.61 ( -4.29 %)  cumple
+sigma3 =   40 MPa: figura  85.85  (7.1)  85.43 a kappa = 0.00905 (-0.49 %)  con c cos phi*  83.63 ( -2.59 %)  cumple
