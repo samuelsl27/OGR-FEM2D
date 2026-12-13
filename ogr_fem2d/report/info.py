@@ -45,6 +45,7 @@ Author: Samuel Sáez López (UPCT)
 from __future__ import annotations
 
 import html
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -253,6 +254,8 @@ def _law(mat, u) -> list:
         law = say("fem.report.law.cam_clay", m=_n(mat.cc_m), lam=_n(mat.cc_lambda),
                   kappa=_n(mat.cc_kappa), n=_n(mat.cc_n), pref=stress(mat.cc_pref), shear=shear,
                   initial=initial)
+    elif mat.law == md.STRAIN_HARDENING:
+        law = _strain_hardening_law(mat, stress)
     elif mat.law == md.POWER_CURVE:
         law = say("fem.report.law.power_curve", a=_n(mat.pc_a), b=_n(mat.pc_b),
                   d=stress(mat.pc_d), r=_n(mat.pc_dilation))
@@ -454,6 +457,7 @@ def _yield_state(r, view, label, u, ids=None) -> list:
                  tension=int(np.count_nonzero(modes & 2)),
                  residual=int(np.count_nonzero(modes & 4))))]
     rows += _cam_clay_state(r, view, label, modes, active, ids)
+    rows += _strain_hardening_state(r, view, label, modes, active, ids)
     try:
         factor = np.asarray(view.point_values("strength_factor"), dtype=float)
     except ValueError:
@@ -465,6 +469,59 @@ def _yield_state(r, view, label, u, ids=None) -> list:
                      say("fem.report.strength.value", least=_n(factor[least]),
                          at=u.point(mesh.points[least]),
                          none=int(np.count_nonzero(active & np.isnan(factor))))))
+    return rows
+
+
+def _strain_hardening_law(mat, stress) -> str:
+    """The hardening-softening law of a material, as the report says it
+    (spec 024): its hardening law or its table, and its dilatancy with
+    phi_cv."""
+    from ..engine.reference.strain_hardening import sin_cv
+    cv = "-"
+    if mat.complete and mat.sh_hardening in md.SH_HARDENINGS:
+        try:
+            cv = _n(round(math.degrees(math.asin(sin_cv(md.strain_hardening_law(mat)))), 4))
+        except (ValueError, TypeError, ZeroDivisionError):
+            cv = "-"
+    dilatancy = say("fem.report.law.strain_hardening.no_contraction" if mat.sh_dilatancy
+                    == md.SH_NO_CONTRACTION else "fem.report.law.strain_hardening.rowe", cv=cv)
+    if mat.sh_hardening == md.SH_TABLE:
+        table = "-" if mat.sh_table is None else "; ".join(
+            f"({_n(k)}, {_n(f)}, {stress(c)})" for k, f, c in mat.sh_table)
+        return say("fem.report.law.strain_hardening.table", e=stress(mat.E), nu=_n(mat.nu),
+                   table=table, psi=_n(mat.sh_psi), dilatancy=dilatancy)
+    softening = (say("fem.report.law.strain_hardening.ec", ec=_n(mat.sh_ec))
+                 if mat.sh_ec is not None else say("fem.report.law.strain_hardening.no_ec"))
+    return say("fem.report.law.strain_hardening.source", e=stress(mat.E), nu=_n(mat.nu),
+               phi=_n(mat.sh_phi), psi=_n(mat.sh_psi), c=stress(mat.sh_c), ef=_n(mat.sh_ef),
+               softening=softening, dilatancy=dilatancy)
+
+
+def _strain_hardening_state(r, view, label, modes, active, ids=None) -> list:
+    """By material of the hardening-softening law (spec 024, D8, D9): its
+    active points softening in the last step, and those whose hardening
+    started above 0 to take their initial stress (the mark 2 of their
+    state)."""
+    from ..engine.reference.strain_hardening import StrainHardening
+    from ..engine.reference.laws import SOFTENING
+    laws = r.laws() or []
+    states = r.states(view.stage)
+    if states is None:
+        return []
+    mat = view.mesh.element_material[view.mesh.point_element].astype(int)
+    rows = []
+    for k, law in enumerate(laws):
+        if not isinstance(law, StrainHardening):
+            continue
+        mine = active & (mat == k)
+        marks = (np.nan_to_num(states[:, 1]) == 2.0) if states.shape[1] >= 2 else \
+            np.zeros(len(mine), dtype=bool)
+        material = ids[k] if ids is not None and k < len(ids) else str(k + 1)
+        rows.append((say("fem.report.strain_hardening", stage=label, material=material),
+                     say("fem.report.strain_hardening.value",
+                         softening=int(np.count_nonzero(mine & (modes & SOFTENING > 0))),
+                         total=int(np.count_nonzero(mine)),
+                         enlarged=int(np.count_nonzero(mine & marks)))))
     return rows
 
 

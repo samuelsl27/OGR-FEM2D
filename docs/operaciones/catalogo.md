@@ -988,7 +988,14 @@ cc_pref, kPa, 1 by default); cc_shear g (cc_g, kPa, constant) or nu (the
 material's nu, constant); cc_initial ocr (cc_ocr = p_c/p' at each point)
 or pc (cc_pc, the preconsolidation pressure, kPa). Setting the law or the
 form g clears nu; the form nu clears cc_g; each initial surface clears
-the other's value.
+the other's value. strain_hardening (spec 024): the hardening-softening
+Mohr-Coulomb of Vermeer and de Borst (1984), with E and nu; sh_psi, the
+limit dilatancy (degrees); sh_hardening source (sh_phi, the limit
+friction in degrees, sh_c, the intact cohesion in kPa, sh_ef and, for the
+softening of the cohesion, sh_ec) or table (sh_table, 1 to 50 rows
+[kappa, phi in degrees, c in kPa], kappa from 0 and growing);
+sh_dilatancy rowe or no_contraction. The hardening by a table clears
+sh_phi, sh_c, sh_ef and sh_ec; the source's clears the table.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1060,6 +1067,14 @@ the other's value.
 | `cc_initial` | `str o None` | `None` |
 | `cc_ocr` | `float o None` | `None` |
 | `cc_pc` | `float o None` | `None` |
+| `sh_hardening` | `str o None` | `None` |
+| `sh_phi` | `float o None` | `None` |
+| `sh_psi` | `float o None` | `None` |
+| `sh_c` | `float o None` | `None` |
+| `sh_ef` | `float o None` | `None` |
+| `sh_ec` | `float o None` | `None` |
+| `sh_table` | `list o None` | `None` |
+| `sh_dilatancy` | `str o None` | `None` |
 
 ### `pile_add` (edita)
 

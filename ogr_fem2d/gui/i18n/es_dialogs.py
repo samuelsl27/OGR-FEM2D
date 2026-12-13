@@ -426,6 +426,12 @@ ES = {
         "Un material de Cam-Clay no puede variar con la profundidad, ser no drenado, "
         "consolidar, tocar un contorno infinito ni entrar en una reducción de resistencia: "
         "Propiedades > Definir materiales, otra ley, o Análisis > Reducción de resistencia.",
+    "A hardening-softening material cannot vary with depth, be undrained, "
+    "consolidate or take part in a strength reduction: Properties > Define "
+    "Materials, another law, or Analysis > Strength Reduction.":
+        "Un material de endurecimiento y ablandamiento no puede variar con la profundidad, ser "
+        "no drenado, consolidar ni entrar en una reducción de resistencia: Propiedades > "
+        "Definir materiales, otra ley, o Análisis > Reducción de resistencia.",
     "The coupling to the pore water is not well given: Groundwater > Drainage and Pore Water, "
     "Stage Times, or Analysis > Settings.":
         "El acoplamiento con el agua de los poros no está bien dado: Agua > Drenaje y agua de los "
@@ -875,6 +881,53 @@ ES = {
     "Overconsolidation ratio (Cam-Clay)": "Razón de sobreconsolidación (Cam-Clay)",
     "Wet or dry side, 2p'/p_c (Cam-Clay)": "Lado húmedo o seco, 2p′/pc (Cam-Clay)",
     "Plastic volumetric strain (Cam-Clay)": "Deformación volumétrica plástica (Cam-Clay)",
+    # spec 024: the hardening-softening law
+    'Angles in degrees; κ the effective plastic strain':
+        'Ángulos en grados; κ la deformación plástica efectiva',
+    'Mobilised friction (hardening-softening)':
+        'Rozamiento movilizado (endurecimiento y ablandamiento)',
+    'Mobilised cohesion (hardening-softening)':
+        'Cohesión movilizada (endurecimiento y ablandamiento)',
+    'Mobilised dilatancy (hardening-softening)':
+        'Dilatancia movilizada (endurecimiento y ablandamiento)',
+    'Hardening parameter kappa (hardening-softening)':
+        'Parámetro de endurecimiento κ (endurecimiento y ablandamiento)',
+    'Hardening-softening (Vermeer and de Borst)':
+        'Endurecimiento y ablandamiento (Vermeer y de Borst)',
+    "The source's law (φ, c, εᶠ, εᶜ)":
+        'La ley de la fuente (φ, c, εᶠ, εᶜ)',
+    'A table of κ, φ, c':
+        'Una tabla de κ, φ, c',
+    "Rowe's":
+        'La de Rowe',
+    "Rowe's, with no contraction":
+        'La de Rowe, sin contracción',
+    '(no softening)':
+        '(sin ablandamiento)',
+    'Hardening':
+        'Endurecimiento',
+    'Limit friction angle φ':
+        'Ángulo de rozamiento límite φ',
+    'Cohesion of the intact material c':
+        'Cohesión del material intacto c',
+    'Plastic strain of the full friction εᶠ':
+        'Deformación plástica del rozamiento pleno εᶠ',
+    'Plastic strain of the cohesion softening εᶜ':
+        'Deformación plástica del ablandamiento de la cohesión εᶜ',
+    'Plastic strain κ':
+        'Deformación plástica κ',
+    'Add Row':
+        'Añadir fila',
+    'Limit dilation angle ψ':
+        'Ángulo de dilatancia límite ψ',
+    "Vermeer and de Borst (1984): Mohr-Coulomb with the friction and the cohesion mobilised with κ, the effective plastic strain; the source's law hardens sin φ* hyperbolically up to εᶠ and softens c* = c exp(−(κ/εᶜ)²), c the cohesion of the intact material; a table gives φ and Mohr-Coulomb's c, linear in κ from κ = 0 and its last row beyond. The dilatancy is Rowe's, with φcv from the limit φ and ψ: it contracts while φ* < φcv. Where it softens, the result depends on the mesh. It is integrated by the reference in Python, also with the Rust engine: slower.":
+        'Vermeer y de Borst (1984): Mohr-Coulomb con el rozamiento y la cohesión movilizados con κ, la deformación plástica efectiva; la ley de la fuente endurece sen φ* de forma hiperbólica hasta εᶠ y ablanda c* = c exp(−(κ/εᶜ)²), con c la cohesión del material intacto; una tabla da φ y la c de Mohr-Coulomb, lineales en κ desde κ = 0, y su última fila después. La dilatancia es la de Rowe, con φcv del φ y el ψ límite: contrae mientras φ* < φcv. Donde ablanda, el resultado depende de la malla. Lo integra la referencia en Python, también con el motor de Rust: más lento.',
+    'Row %d of the table: every cell is a number.':
+        'Fila %d de la tabla: cada celda es un número.',
+    'The hardening-softening law is not reduced: the calculation refuses the strength reduction with it (spec 024, D13).':
+        'La ley de endurecimiento y ablandamiento no se reduce: el cálculo rechaza la reducción de resistencia con ella (spec 024, D13).',
+    'The hardening-softening law does not vary with depth (spec 024, D14).':
+        'La ley de endurecimiento y ablandamiento no varía con la profundidad (spec 024, D14).',
     # the unit systems of the suite (ogr_core.units.unit_system.SYSTEMS)
     "Metric, stress as kPa": "Métrico, tensiones en kPa",
     "Metric, stress as MPa": "Métrico, tensiones en MPa",

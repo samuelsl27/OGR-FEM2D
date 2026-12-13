@@ -551,3 +551,16 @@ solo se acepta en un archivo de la 18.
 
 Sin claves nuevas: un archivo de la 18 se lee igual y se escribe como 19; la ley `cam_clay` solo
 se acepta en un archivo de la 19.
+
+### Versión 20 (spec 024)
+
+- `materials`: la ley `strain_hardening` (spec 024, D1–D4), con `parameters` `sh_hardening`
+  (`source` o `table`; `source` si no se da), `sh_phi` (el φ límite, grados), `sh_psi` (el ψ
+  límite, grados), `sh_c` (la cohesión intacta, kPa), `sh_ef` y `sh_ec` (εᶠ y εᶜ; `sh_ec` `null`:
+  sin ablandamiento de la cohesión), `sh_table` (una lista de filas `[κ, φ, c]`, φ en grados y c
+  en kPa, o `null`) y `sh_dilatancy` (`rowe` o `no_contraction`; `rowe` si no se da). Con
+  `source`, la tabla es `null`; con `table`, `sh_phi`, `sh_c`, `sh_ef` y `sh_ec`. `E` y `nu`, los
+  del material.
+
+Sin claves nuevas: un archivo de la 19 se lee igual y se escribe como 20; la ley
+`strain_hardening` solo se acepta en un archivo de la 20.

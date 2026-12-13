@@ -115,6 +115,20 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.law.cam_clay.nu", "nu {nu} constant"),
     _spec("fem.report.law.cam_clay.ocr", "initial OCR = p_c/p' {ocr}"),
     _spec("fem.report.law.cam_clay.pc", "initial preconsolidation pressure {pc}"),
+    _spec("fem.report.law.strain_hardening.source",
+          "hardening-softening (Vermeer and de Borst 1984): E {e}, nu {nu}, limit phi {phi}"
+          " deg, limit psi {psi} deg, intact c {c}, eps_f {ef}, {softening}, {dilatancy}"),
+    _spec("fem.report.law.strain_hardening.table",
+          "hardening-softening (Vermeer and de Borst 1984): E {e}, nu {nu}, table of "
+          "(kappa, phi, c) {table}, limit psi {psi} deg, {dilatancy}"),
+    _spec("fem.report.law.strain_hardening.ec",
+          "c softening with eps_c {ec}"),
+    _spec("fem.report.law.strain_hardening.no_ec",
+          "c constant"),
+    _spec("fem.report.law.strain_hardening.rowe",
+          "Rowe's dilatancy, phi_cv {cv} deg"),
+    _spec("fem.report.law.strain_hardening.no_contraction",
+          "Rowe's dilatancy with no contraction, phi_cv {cv} deg"),
     _spec("fem.report.law.power_curve",
           "power curve: tau = a (sigma_n + d)^b with a {a}, b {b}, d {d}, dilatancy ratio {r}"),
     _spec("fem.report.law.drucker_prager",
@@ -206,6 +220,12 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "{dry} of {total} points yielding on the dry side in the last step (it softens: the "
           "result depends on the mesh); {enlarged} whose initial surface was enlarged to their "
           "stress (spec 023, D7, D12)"),
+    _spec("fem.report.strain_hardening",
+          "{stage}: hardening-softening, material {material}"),
+    _spec("fem.report.strain_hardening.value",
+          "{softening} of {total} points softening in the last step (the result depends on "
+          "the mesh); {enlarged} whose hardening started above 0 to take their initial "
+          "stress (spec 024, D8, D9)"),
     _spec("fem.report.strength", "{stage}: strength factor at the points"),
     _spec("fem.report.strength.value",
           "least {least} at {at}; with no number (in tension or hydrostatic): {none}"),
@@ -501,6 +521,41 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.cc_initial.pc",
           "the preconsolidation pressure p_c; enlarged to the stress, and said, where the stress "
           "lies outside (spec 023, D7)"),
+    # the hardening-softening law (spec 024; rule 12)
+    _spec("fem.deciding.sh_source",
+          "material {material}: the source's hardening law, limit phi, intact c, eps_f, "
+          "eps_c"),
+    _spec("fem.deciding.sh_source.why",
+          "sin phi* = 2 sqrt(kappa eps_f)/(kappa + eps_f) sin phi up to eps_f and c* = c "
+          "exp(-(kappa/eps_c)^2), kappa the effective plastic strain (Vermeer and de Borst "
+          "1984, Eqs. 6.3, 6.8, 7.2; spec 024, D2, D3)"),
+    _spec("fem.deciding.sh_source.no_softening",
+          "sin phi* = 2 sqrt(kappa eps_f)/(kappa + eps_f) sin phi up to eps_f, kappa the "
+          "effective plastic strain; with no eps_c the cohesion is constant (Vermeer and de"
+          " Borst 1984, Eqs. 6.3, 6.8; spec 024, D3)"),
+    _spec("fem.deciding.sh_table",
+          "material {material}: the table of (kappa, phi, c)"),
+    _spec("fem.deciding.sh_table.why",
+          "phi and c linear in kappa between rows and those of the last row beyond it; c is"
+          " Mohr-Coulomb's, c* = c cos phi (spec 024, D3)"),
+    _spec("fem.deciding.sh_dilatancy",
+          "material {material}: limit psi and phi_cv"),
+    _spec("fem.deciding.sh_dilatancy.why",
+          "Rowe's mobilised dilatancy, sin psi* = (sin phi* - sin phi_cv)/(1 - sin phi* sin"
+          " phi_cv), with phi_cv from the limit values: it contracts while phi* < phi_cv "
+          "(Vermeer and de Borst 1984, Eqs. 7.9-7.10; spec 024, D4)"),
+    _spec("fem.deciding.sh_dilatancy.no_contraction",
+          "Rowe's mobilised dilatancy with no contraction: psi* = 0 while phi* < phi_cv "
+          "(Vermeer and de Borst 1984, p. 43; spec 024, D4)"),
+    _spec("fem.deciding.sh_scheme",
+          "material {material}: the step of the hardening-softening law"),
+    _spec("fem.deciding.sh_scheme.value",
+          "implicit, the flow and the hardening at the end of the step"),
+    _spec("fem.deciding.sh_scheme.why",
+          "Mohr-Coulomb's return of spec 008 with the mobilised values and the hardening "
+          "parameter solved at the end of the step, of first order: the result depends on "
+          "the size of the steps (spec 024, D7); integrated by the reference in Python, "
+          "also when the engine is Rust"),
     _spec("fem.deciding.dc_scheme", "material {material}: modulus within a step"),
     _spec("fem.deciding.dc_scheme.value", "the average stresses of the step, extrapolated"),
     _spec("fem.deciding.dc_scheme.why",

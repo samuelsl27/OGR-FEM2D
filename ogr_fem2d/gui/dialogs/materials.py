@@ -33,7 +33,11 @@ chosen on the right, as the reference program's dialog had them.
   each kind asks (E3 and ν23 only in the orthotropic one) and the angle of
   axis 1 from x; the words say what each ν is (νij = −εj/εi under σi), which
   axis is out of the plane, and that it is slower with the Rust engine. E
-  and ν are disabled with it: its stiffness is its constants.
+  and ν are disabled with it: its stiffness is its constants;
+* **the hardening-softening law** (spec 024): its hardening law (the
+  source's, with the limit φ, the intact c, εᶠ and εᶜ, or a table of rows
+  κ, φ, c with buttons to add and take away rows), the limit ψ and the
+  dilatancy (Rowe's, or with no contraction); E and ν are its elasticity.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -45,8 +49,9 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox,
                                QFormLayout,
-                               QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
-                               QListWidgetItem, QPushButton, QStackedWidget, QVBoxLayout, QWidget)
+                               QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+                               QListWidget, QListWidgetItem, QPushButton, QStackedWidget,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from ogr_core.materials import calculate_hoek_brown
 
@@ -55,6 +60,7 @@ from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
+from .. import units
 from .fields import Number
 
 #: the initial loadings, as the reference program names them
@@ -69,7 +75,13 @@ LAW_NAMES = ((md.ELASTIC_LAW, "Elastic"), (md.MOHR_COULOMB, "Mohr-Coulomb"),
              (md.DRUCKER_PRAGER, "Drucker-Prager"), (md.HOEK_BROWN, "Generalized Hoek-Brown"),
              (md.POWER_CURVE, "Power curve"), (md.ANISOTROPIC, "Elastic, anisotropic"),
              (md.DUNCAN_CHANG, "Duncan-Chang (hyperbolic)"),
-             (md.CAM_CLAY, "Modified Cam-Clay"))
+             (md.CAM_CLAY, "Modified Cam-Clay"),
+             (md.STRAIN_HARDENING, "Hardening-softening (Vermeer and de Borst)"))
+#: the two hardening laws and the two dilatancies of the hardening-softening
+#: law (spec 024, D3, D4)
+SH_HARDENING_NAMES = ((md.SH_SOURCE, "The source's law (φ, c, εᶠ, εᶜ)"),
+                      (md.SH_TABLE, "A table of κ, φ, c"))
+SH_DILATANCY_NAMES = ((md.SH_ROWE, "Rowe's"), (md.SH_NO_CONTRACTION, "Rowe's, with no contraction"))
 #: the two forms of the shear and the two initial surfaces of Cam-Clay (spec 023)
 CC_SHEAR_NAMES = ((md.CC_G, "Shear modulus G constant"), (md.CC_NU, "Poisson's ratio ν constant"))
 CC_INITIAL_NAMES = ((md.CC_OCR, "Overconsolidation ratio OCR"),
@@ -99,7 +111,7 @@ def entry(mat: md.Material) -> str:
         return name
     if mat.law == md.ANISOTROPIC:
         return name + "  " + tr("(constants to be given)")
-    if mat.law in (md.DUNCAN_CHANG, md.CAM_CLAY):
+    if mat.law in (md.DUNCAN_CHANG, md.CAM_CLAY, md.STRAIN_HARDENING):
         return name + "  " + tr("(parameters to be given)")
     return name + "  " + tr("(E and ν to be given)")
 
@@ -276,6 +288,7 @@ class MaterialsDialog(QDialog):
         self.pages.addWidget(self._anisotropic_page(m))
         self.pages.addWidget(self._duncan_chang_page(m))
         self.pages.addWidget(self._cam_clay_page(m))
+        self.pages.addWidget(self._strain_hardening_page(m))
         lay.addWidget(self.pages)
         # the variations with depth (spec 020, D13)
         self.variations_button = QPushButton(tr("Variation with Depth..."))
@@ -421,6 +434,122 @@ class MaterialsDialog(QDialog):
         self.f[md.CAM_CLAY] = cc
         return page
 
+    def _strain_hardening_page(self, m) -> QWidget:
+        """The hardening-softening law (spec 024): the hardening law (the
+        source's or a table), the limit ψ and the dilatancy."""
+        none = tr("(to be given)")
+        p = lambda q, **kw: Number(m, None, q, none_text=none, **kw)      # noqa: E731
+        sh = {"sh_phi": p(Q.ANGLE, decimals=2, lo=-1.0, hi=89.99),
+              "sh_psi": p(Q.ANGLE, decimals=2, lo=-1.0, hi=89.99),
+              "sh_c": p(Q.PRESSURE, lo=-1.0),
+              "sh_ef": p(Q.DIMENSIONLESS, decimals=6, lo=-1.0),
+              "sh_ec": Number(m, None, Q.DIMENSIONLESS, decimals=6, lo=-1.0,
+                              none_text=tr("(no softening)"))}
+        page = QWidget()
+        form = QFormLayout(page)
+        self.sh_hardening = QComboBox()
+        for key, text in SH_HARDENING_NAMES:
+            self.sh_hardening.addItem(tr(text), key)
+        form.addRow(tr("Hardening"), self.sh_hardening)
+        for name, text in (("sh_phi", "Limit friction angle φ"),
+                           ("sh_c", "Cohesion of the intact material c"),
+                           ("sh_ef", "Plastic strain of the full friction εᶠ"),
+                           ("sh_ec", "Plastic strain of the cohesion softening εᶜ")):
+            form.addRow(tr(text), sh[name].box)
+        self.sh_table = QTableWidget(0, 3)
+        self.sh_table.setHorizontalHeaderLabels(
+            [tr("Plastic strain κ"), tr("Friction angle φ") + " (" + units.label(m, Q.ANGLE) + ")",
+             tr("Cohesion c") + " (" + units.label(m, Q.PRESSURE) + ")"])
+        self.sh_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.sh_table.setMinimumHeight(140)
+        form.addRow(self.sh_table)
+        buttons = QHBoxLayout()
+        self.sh_add_row = QPushButton(tr("Add Row"))
+        self.sh_remove_row = QPushButton(tr("Remove Row"))
+        self.sh_add_row.clicked.connect(self._add_sh_row)
+        self.sh_remove_row.clicked.connect(self._remove_sh_row)
+        buttons.addWidget(self.sh_add_row)
+        buttons.addWidget(self.sh_remove_row)
+        buttons.addStretch(1)
+        self.sh_buttons = QWidget()
+        self.sh_buttons.setLayout(buttons)
+        form.addRow(self.sh_buttons)
+        form.addRow(tr("Limit dilation angle ψ"), sh["sh_psi"].box)
+        self.sh_dilatancy = QComboBox()
+        for key, text in SH_DILATANCY_NAMES:
+            self.sh_dilatancy.addItem(tr(text), key)
+        form.addRow(tr("Dilatancy"), self.sh_dilatancy)
+        note = QLabel(tr("Vermeer and de Borst (1984): Mohr-Coulomb with the friction and the "
+                         "cohesion mobilised with κ, the effective plastic strain; the source's "
+                         "law hardens sin φ* hyperbolically up to εᶠ and softens c* = c "
+                         "exp(−(κ/εᶜ)²), c the cohesion of the intact material; a table gives "
+                         "φ and Mohr-Coulomb's c, linear in κ from κ = 0 and its last row "
+                         "beyond. The dilatancy is Rowe's, with φcv from the limit φ and ψ: it "
+                         "contracts while φ* < φcv. Where it softens, the result depends on the "
+                         "mesh. It is integrated by the reference in Python, also with the Rust "
+                         "engine: slower."))
+        note.setWordWrap(True)
+        form.addRow(note)
+        self.sh_form = form
+        self.sh_hardening.currentIndexChanged.connect(self._show_sh_form)
+        self.f[md.STRAIN_HARDENING] = sh
+        return page
+
+    def _add_sh_row(self) -> None:
+        """A row after the last: kappa 0 for the first, empty after it."""
+        k = self.sh_table.rowCount()
+        self.sh_table.insertRow(k)
+        for j in range(3):
+            self.sh_table.setItem(k, j, QTableWidgetItem("0" if k == 0 else ""))
+
+    def _remove_sh_row(self) -> None:
+        rows = sorted({i.row() for i in self.sh_table.selectedIndexes()}, reverse=True) or \
+            ([self.sh_table.rowCount() - 1] if self.sh_table.rowCount() else [])
+        for k in rows:
+            self.sh_table.removeRow(k)
+
+    def _set_sh_table(self, table) -> None:
+        """Show a table (kappa, phi, c in the model's units), or none."""
+        m = self._model()
+        self.sh_table.setRowCount(0)
+        for k, (kappa, phi, c) in enumerate(table or ()):
+            self.sh_table.insertRow(k)
+            for j, v in enumerate((kappa, units.to_user_value(m, phi, Q.ANGLE),
+                                   units.to_user_value(m, c, Q.PRESSURE))):
+                self.sh_table.setItem(k, j, QTableWidgetItem(f"{v:.15g}"))
+
+    def sh_table_value(self):
+        """The table shown, in the model's units; None when empty; a string
+        saying the row when a cell is not a number."""
+        m = self._model()
+        rows = []
+        for k in range(self.sh_table.rowCount()):
+            values = []
+            for j in range(3):
+                item = self.sh_table.item(k, j)
+                text = (item.text() if item is not None else "").strip().replace(",", ".")
+                try:
+                    values.append(float(text))
+                except ValueError:
+                    return tr("Row %d of the table: every cell is a number.") % (k + 1)
+            rows.append((values[0], units.from_user_value(m, values[1], Q.ANGLE),
+                         units.from_user_value(m, values[2], Q.PRESSURE)))
+        return tuple(rows) or None
+
+    def _sh_hidden(self) -> tuple:
+        """The fields of the hardening-softening law its form leaves out
+        (rule 7)."""
+        return (("sh_phi", "sh_c", "sh_ef", "sh_ec")
+                if self.sh_hardening.currentData() == md.SH_TABLE else ())
+
+    def _show_sh_form(self) -> None:
+        """φ, c, εᶠ and εᶜ with the source's law; the table with a table."""
+        table = self.sh_hardening.currentData() == md.SH_TABLE
+        for name in ("sh_phi", "sh_c", "sh_ef", "sh_ec"):
+            self.sh_form.setRowVisible(self.f[md.STRAIN_HARDENING][name].box, not table)
+        self.sh_form.setRowVisible(self.sh_table, table)
+        self.sh_form.setRowVisible(self.sh_buttons, table)
+
     def _cc_hidden(self) -> tuple:
         """The fields of Cam-Clay its forms leave out (rule 7)."""
         out = ("cc_g",) if self.cc_shear.currentData() == md.CC_NU else ()
@@ -463,10 +592,13 @@ class MaterialsDialog(QDialog):
         shown = self._shown_id is not None
         why = (tr("The anisotropic law has its own constants: below.") if aniso else
                tr("Duncan-Chang has its own modulus: below.") if dc else
-               tr("Cam-Clay has its own stiffness: below.") if cam else "")
+               tr("Cam-Clay has its own stiffness: below.") if cam else
+               tr("The hardening-softening law does not vary with depth (spec 024, D14).")
+               if law == md.STRAIN_HARDENING else "")
+        sh = law == md.STRAIN_HARDENING
         for box, on in ((self.E.box, not (aniso or dc or cam)),
                         (self.nu.box, not (aniso or bulk or no_nu)),
-                        (self.variations_button, not (aniso or dc or cam))):
+                        (self.variations_button, not (aniso or dc or cam or sh))):
             box.setEnabled(shown and on)
             box.setToolTip("" if on else why)
 
@@ -488,7 +620,8 @@ class MaterialsDialog(QDialog):
         (spec 009, D11); Hoek-Brown is not reduced (D9)."""
         law = self.law.currentData()
         on = self._shown_id is not None and law not in md.ELASTIC_LAWS + (md.DUNCAN_CHANG,
-                                                                          md.CAM_CLAY)
+                                                                          md.CAM_CLAY,
+                                                                          md.STRAIN_HARDENING)
         self.ssr.setEnabled(on)
         self.ssr.setToolTip("" if on else tr("An elastic material has no strength to reduce."))
         self.ssr_note.setText(tr("Hoek-Brown is not reduced (Benz et al. 2008 is not read yet): "
@@ -499,7 +632,10 @@ class MaterialsDialog(QDialog):
                               if law == md.DUNCAN_CHANG else
                               tr("Cam-Clay is not reduced: the calculation refuses the "
                                  "strength reduction with it (spec 023, D13).")
-                              if law == md.CAM_CLAY else "")
+                              if law == md.CAM_CLAY else
+                              tr("The hardening-softening law is not reduced: the calculation "
+                                 "refuses the strength reduction with it (spec 024, D13).")
+                              if law == md.STRAIN_HARDENING else "")
 
     def _page(self, fields: dict, rows) -> QWidget:
         page = QWidget()
@@ -579,6 +715,10 @@ class MaterialsDialog(QDialog):
         self.dc_poisson.setCurrentIndex(max(self.dc_poisson.findData(mat.dc_poisson), 0))
         self.cc_shear.setCurrentIndex(max(self.cc_shear.findData(mat.cc_shear), 0))
         self.cc_initial.setCurrentIndex(max(self.cc_initial.findData(mat.cc_initial), 0))
+        self.sh_hardening.setCurrentIndex(max(self.sh_hardening.findData(mat.sh_hardening), 0))
+        self.sh_dilatancy.setCurrentIndex(max(self.sh_dilatancy.findData(mat.sh_dilatancy), 0))
+        self._set_sh_table(mat.sh_table)
+        self._show_sh_form()
         self._show_kind()
         self._show_cc_form()
         self._show_dc_form()
@@ -637,7 +777,8 @@ class MaterialsDialog(QDialog):
         hidden = (("e3", "nu23") if law == md.ANISOTROPIC
                   and self.aniso_kind.currentData() == md.TRANSVERSE else
                   ("dc_kb", "dc_m") if law == md.DUNCAN_CHANG and not bulk else
-                  self._cc_hidden() if law == md.CAM_CLAY else ())
+                  self._cc_hidden() if law == md.CAM_CLAY else
+                  self._sh_hidden() if law == md.STRAIN_HARDENING else ())
         for name, box in self.f.get(law, {}).items():
             v = None if name in hidden else box.value()
             if v is None and getattr(mat, name) is not None \
@@ -655,6 +796,19 @@ class MaterialsDialog(QDialog):
             for key, combo in (("cc_shear", self.cc_shear), ("cc_initial", self.cc_initial)):
                 if combo.currentData() != getattr(mat, key):
                     out[key] = combo.currentData()
+        if law == md.STRAIN_HARDENING:
+            for key, combo in (("sh_hardening", self.sh_hardening),
+                               ("sh_dilatancy", self.sh_dilatancy)):
+                if combo.currentData() != getattr(mat, key):
+                    out[key] = combo.currentData()
+            table = (self.sh_table_value() if self.sh_hardening.currentData() == md.SH_TABLE
+                     else None)
+            if isinstance(table, str):
+                out["sh_table"] = table          # said by apply_shown, not sent
+            elif table is None and mat.sh_table is not None:
+                clear.append("sh_table")
+            elif table is not None and table != mat.sh_table:
+                out["sh_table"] = [list(r) for r in table]
         if self.ssr.isChecked() != mat.ssr:
             out["ssr"] = self.ssr.isChecked()
         for name, box in (("sat_unit_weight", self.sat_unit_weight), ("k", self.k),
@@ -682,6 +836,9 @@ class MaterialsDialog(QDialog):
         changes = self.changes()
         if not changes:
             return True
+        if isinstance(changes.get("sh_table"), str):     # a cell that is not a number
+            self.error.setText(changes["sh_table"])
+            return False
         _got, refused = self._do("material_set", material=self._shown_id, **changes)
         if refused:
             self.error.setText(refused)

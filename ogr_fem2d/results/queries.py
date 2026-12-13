@@ -169,6 +169,8 @@ class View:
         law of it, NaN at the others."""
         if kind == qt.CAM_CLAY and kind not in self._cache:
             self._cache[kind] = self._cam_clay_tensor()
+        if kind == qt.STRAIN_HARDENING and kind not in self._cache:
+            self._cache[kind] = self._strain_hardening_tensor()
         if kind not in self._cache:
             self._cache[kind] = tensor_of(kind, self.results.field(self.stage, STORED[kind]),
                                             self.analysis, self.pressures(),
@@ -192,6 +194,30 @@ class View:
             else:
                 self._cache[key] = recover(self.mesh, self.active, self.tensor(kind))
         return self._cache[key]
+
+    def _strain_hardening_tensor(self) -> np.ndarray:
+        """(kappa, phi*, c, psi*) of each point of a hardening-softening law
+        (spec 024, D17), degrees and Mohr-Coulomb's c; NaN at the others and
+        at the points not started."""
+        n = len(self.mesh.point_element)
+        out = np.full((n, 4), np.nan)
+        laws = self.results.laws()
+        states = self.results.states(self.stage)
+        if laws is None or states is None or states.shape[1] < 4:
+            return out
+        from ..engine.reference.strain_hardening import StrainHardening, dilatancy
+        mat = self._law_index()[self.mesh.point_element].astype(int)
+        for k, law in enumerate(laws):
+            if not isinstance(law, StrainHardening):
+                continue
+            mine = (mat == k) & (np.nan_to_num(states[:, 1]) > 0.0)
+            phi = states[mine, 2]
+            s = np.sin(phi)
+            out[mine, 0] = states[mine, 0]
+            out[mine, 1] = np.degrees(phi)
+            out[mine, 2] = states[mine, 3] / np.cos(phi)
+            out[mine, 3] = np.degrees(np.arcsin([dilatancy(law, x, 0.0)[0] for x in s]))
+        return out
 
     def _cam_clay_tensor(self) -> np.ndarray:
         n = len(self.mesh.point_element)
@@ -667,6 +693,16 @@ def q_cam_clay(view: View) -> bool:
     return qt.cam_clay(laws)
 
 
+def q_strain_hardening(view: View) -> bool:
+    """Whether some law of the results is the hardening-softening one (spec
+    024, D17): only then are the quantities of its state offered."""
+    try:
+        laws = view.results.laws()
+    except Exception:                                   # a file with no table
+        return False
+    return qt.strain_hardening(laws)
+
+
 def summary(view: View, m=None, quantities=None) -> Summary:
     """The extremes of each quantity at the points and at the nodes, where
     they are; the greatest displacement and its node; the reactions, in
@@ -683,12 +719,14 @@ def summary(view: View, m=None, quantities=None) -> Summary:
     isotropic = q_isotropic(view)
     # the state of Cam-Clay only with a law of it (spec 023, D17)
     no_cam_clay = not q_cam_clay(view)
+    no_strain_hardening = not q_strain_hardening(view)
     ids = ([q.id for q in qt.CATALOGUE
             if not (dry and q.kind == qt.PORE) and not (dry and q.kind == qt.EFFECTIVE
                                                          and q.id not in qt.NEEDS_LAW)
             and not (no_excess and q.kind == qt.EXCESS)
             and not (isotropic and q.id in qt.MATERIAL_AXES)
-            and not (no_cam_clay and q.kind == qt.CAM_CLAY)]
+            and not (no_cam_clay and q.kind == qt.CAM_CLAY)
+            and not (no_strain_hardening and q.kind == qt.STRAIN_HARDENING)]
            if quantities is None else list(quantities))
     extremes = []
     for qid in ids:

@@ -610,6 +610,45 @@ ES = {
         "extrapolando el cambio de tensión del escalón anterior del punto (Duncan y Chang 1970, "
         "págs. 1642 y 1646): sin iteraciones, cada escalón en equilibrio; el resultado depende "
         "del número de escalones de cada fase (spec 022, D33)",
+    # the hardening-softening law (spec 024)
+    'hardening-softening (Vermeer and de Borst 1984): E {e}, nu {nu}, limit phi {phi} deg, limit psi {psi} deg, intact c {c}, eps_f {ef}, {softening}, {dilatancy}':
+        'endurecimiento y ablandamiento (Vermeer y de Borst 1984): E {e}, ν {nu}, φ límite {phi}°, ψ límite {psi}°, c intacta {c}, εᶠ {ef}, {softening}, {dilatancy}',
+    'hardening-softening (Vermeer and de Borst 1984): E {e}, nu {nu}, table of (kappa, phi, c) {table}, limit psi {psi} deg, {dilatancy}':
+        'endurecimiento y ablandamiento (Vermeer y de Borst 1984): E {e}, ν {nu}, tabla de (κ, φ, c) {table}, ψ límite {psi}°, {dilatancy}',
+    'c softening with eps_c {ec}':
+        'c que ablanda con εᶜ {ec}',
+    'c constant':
+        'c constante',
+    "Rowe's dilatancy, phi_cv {cv} deg":
+        'dilatancia de Rowe, φcv {cv}°',
+    "Rowe's dilatancy with no contraction, phi_cv {cv} deg":
+        'dilatancia de Rowe sin contracción, φcv {cv}°',
+    '{stage}: hardening-softening, material {material}':
+        '{stage}: endurecimiento y ablandamiento, el material {material}',
+    '{softening} of {total} points softening in the last step (the result depends on the mesh); {enlarged} whose hardening started above 0 to take their initial stress (spec 024, D8, D9)':
+        '{softening} de {total} puntos ablandando en el último escalón (el resultado depende de la malla); {enlarged} cuyo endurecimiento empezó por encima de 0 para admitir su tensión inicial (spec 024, D8, D9)',
+    "material {material}: the source's hardening law, limit phi, intact c, eps_f, eps_c":
+        'material {material}: la ley de endurecimiento de la fuente, φ límite, c intacta, εᶠ, εᶜ',
+    'sin phi* = 2 sqrt(kappa eps_f)/(kappa + eps_f) sin phi up to eps_f and c* = c exp(-(kappa/eps_c)^2), kappa the effective plastic strain (Vermeer and de Borst 1984, Eqs. 6.3, 6.8, 7.2; spec 024, D2, D3)':
+        'sen φ* = 2 √(κ εᶠ)/(κ + εᶠ) sen φ hasta εᶠ y c* = c exp(−(κ/εᶜ)²), con κ la deformación plástica efectiva (Vermeer y de Borst 1984, ecs. 6.3, 6.8, 7.2; spec 024, D2, D3)',
+    'sin phi* = 2 sqrt(kappa eps_f)/(kappa + eps_f) sin phi up to eps_f, kappa the effective plastic strain; with no eps_c the cohesion is constant (Vermeer and de Borst 1984, Eqs. 6.3, 6.8; spec 024, D3)':
+        'sen φ* = 2 √(κ εᶠ)/(κ + εᶠ) sen φ hasta εᶠ, con κ la deformación plástica efectiva; sin εᶜ la cohesión es constante (Vermeer y de Borst 1984, ecs. 6.3, 6.8; spec 024, D3)',
+    'material {material}: the table of (kappa, phi, c)':
+        'material {material}: la tabla de (κ, φ, c)',
+    "phi and c linear in kappa between rows and those of the last row beyond it; c is Mohr-Coulomb's, c* = c cos phi (spec 024, D3)":
+        'φ y c lineales en κ entre filas, y los de la última fila después de ella; c es la de Mohr-Coulomb, c* = c cos φ (spec 024, D3)',
+    'material {material}: limit psi and phi_cv':
+        'material {material}: ψ límite y φcv',
+    "Rowe's mobilised dilatancy, sin psi* = (sin phi* - sin phi_cv)/(1 - sin phi* sin phi_cv), with phi_cv from the limit values: it contracts while phi* < phi_cv (Vermeer and de Borst 1984, Eqs. 7.9-7.10; spec 024, D4)":
+        'la dilatancia movilizada de Rowe, sen ψ* = (sen φ* − sen φcv)/(1 − sen φ* sen φcv), con φcv de los valores límite: contrae mientras φ* < φcv (Vermeer y de Borst 1984, ecs. 7.9–7.10; spec 024, D4)',
+    "Rowe's mobilised dilatancy with no contraction: psi* = 0 while phi* < phi_cv (Vermeer and de Borst 1984, p. 43; spec 024, D4)":
+        'la dilatancia movilizada de Rowe sin contracción: ψ* = 0 mientras φ* < φcv (Vermeer y de Borst 1984, pág. 43; spec 024, D4)',
+    'material {material}: the step of the hardening-softening law':
+        'material {material}: el escalón de la ley de endurecimiento y ablandamiento',
+    'implicit, the flow and the hardening at the end of the step':
+        'implícito, el flujo y el endurecimiento al final del escalón',
+    "Mohr-Coulomb's return of spec 008 with the mobilised values and the hardening parameter solved at the end of the step, of first order: the result depends on the size of the steps (spec 024, D7); integrated by the reference in Python, also when the engine is Rust":
+        'el retorno de Mohr-Coulomb de la spec 008 con los valores movilizados y el parámetro de endurecimiento resuelto al final del escalón, de primer orden: el resultado depende del tamaño de los escalones (spec 024, D7); la integra la referencia en Python, también con el motor de Rust',
     # modified Cam-Clay (spec 023)
     "{stage}: Cam-Clay, material {material}": "{stage}: Cam-Clay, el material {material}",
     "{dry} of {total} points yielding on the dry side in the last step (it softens: the "

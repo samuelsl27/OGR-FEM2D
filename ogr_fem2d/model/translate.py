@@ -288,6 +288,14 @@ def engine_law(mat: md.Material):
     radians and GSI to m_b, s, a here, in one place. ModelError when a
     parameter the law needs is missing."""
     where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+    if mat.law == md.STRAIN_HARDENING:
+        # E, nu, psi and its hardening law's values (spec 024, D3): radians
+        needs = ("E", "nu", "sh_psi") + md.SH_REQUIRED.get(mat.sh_hardening, ())
+        missing = [name for name in needs if getattr(mat, name) is None]
+        if missing:
+            raise md.ModelError([em.Problem("material_incomplete", where,
+                                            f"the hardening-softening law needs {missing}")])
+        return md.strain_hardening_law(mat)
     if mat.law == md.ANISOTROPIC:
         # its constants, not E and nu (spec 022, D4): the angle in radians
         missing = [name for name in md.ANISO_CONSTANTS.get(mat.aniso_kind, ())
@@ -1127,7 +1135,37 @@ LAW_SOURCES = {
     md.ANISOTROPIC: "Jaeger, Cook and Zimmerman (2007), 5.10, Eqs. (5.185)-(5.188)",
     md.DUNCAN_CHANG: "Duncan and Chang (1970), Eqs. (5), (6), (12), (13), (15)",
     md.CAM_CLAY: "Potts and Zdravkovic (1999), Eqs. (7.35)-(7.40), (7.51), App. IX.2-IX.3",
+    md.STRAIN_HARDENING: "Vermeer and de Borst (1984), Eqs. (6.3), (6.8), (7.1)-(7.4), "
+                         "(7.9)-(7.10)",
 }
+
+
+def _strain_hardening_values(mat: md.Material, name: str, say) -> list:
+    """The hardening-softening law (spec 024; rule 12): its hardening law,
+    phi_cv of its dilatancy and the integration in Python."""
+    out = []
+    if mat.sh_hardening == md.SH_TABLE:
+        out.append((say("fem.deciding.sh_table", material=name),
+                    None if mat.sh_table is None else [list(r) for r in mat.sh_table],
+                    say("fem.deciding.sh_table.why")))
+    else:
+        out.append((say("fem.deciding.sh_source", material=name),
+                    [mat.sh_phi, mat.sh_c, mat.sh_ef, mat.sh_ec],
+                    say("fem.deciding.sh_source.why") if mat.sh_ec is not None
+                    else say("fem.deciding.sh_source.no_softening")))
+    cv = None
+    if mat.complete and mat.sh_hardening in md.SH_HARDENINGS:
+        try:
+            from ..engine.reference.strain_hardening import sin_cv
+            cv = round(math.degrees(math.asin(sin_cv(md.strain_hardening_law(mat)))), 4)
+        except (ValueError, TypeError, ZeroDivisionError):
+            cv = None
+    out.append((say("fem.deciding.sh_dilatancy", material=name), [mat.sh_psi, cv],
+                say("fem.deciding.sh_dilatancy.no_contraction")
+                if mat.sh_dilatancy == md.SH_NO_CONTRACTION else say("fem.deciding.sh_dilatancy.why")))
+    out.append((say("fem.deciding.sh_scheme", material=name), say("fem.deciding.sh_scheme.value"),
+                say("fem.deciding.sh_scheme.why")))
+    return out
 
 
 def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
@@ -1145,6 +1183,8 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
             out.append((say("fem.deciding.residual", material=name),
                         [mat.residual_cohesion, mat.residual_phi, mat.residual_tension],
                         say("fem.deciding.residual.why")))
+    if mat.law == md.STRAIN_HARDENING:
+        out += _strain_hardening_values(mat, name, say)
     if mat.law in (md.MOHR_COULOMB, md.DRUCKER_PRAGER) and mat.phi is not None:
         out.append((say("fem.deciding.dilatancy", material=name), mat.psi,
                     say("fem.deciding.dilatancy.why") if mat.psi < mat.phi

@@ -174,8 +174,14 @@ DUNCAN_CHANG = "duncan_chang"
 #: modulus G constant or Poisson's ratio constant (the material's nu), and the
 #: initial surface by OCR (= p_c / p') or by the preconsolidation pressure
 CAM_CLAY = "cam_clay"
+#: the hardening-softening Mohr-Coulomb of Vermeer and de Borst (1984) (spec
+#: 024, D1-D4): E and nu; the limit dilatancy psi; the source's law (the limit
+#: friction phi, the intact cohesion c, eps_f and, for the softening, eps_c) or
+#: a table of rows (kappa, phi in degrees, c in kPa); Rowe's dilatancy with or
+#: without contraction
+STRAIN_HARDENING = "strain_hardening"
 LAWS = (ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE, ANISOTROPIC,
-        DUNCAN_CHANG, CAM_CLAY)
+        DUNCAN_CHANG, CAM_CLAY, STRAIN_HARDENING)
 #: the two forms of Poisson's ratio of Duncan-Chang (D24) and pa by default (D28)
 DC_CONSTANT, DC_BULK = "constant", "bulk"
 DC_FORMS = (DC_CONSTANT, DC_BULK)
@@ -191,6 +197,16 @@ CC_INITIALS = (CC_OCR, CC_PC)
 CC_PREF = 1.0
 #: what a Cam-Clay material needs, besides its forms'
 CC_REQUIRED = ("cc_m", "cc_lambda", "cc_kappa", "cc_n")
+#: the two hardening laws of the hardening-softening law (D3) and its two
+#: dilatancies (D4)
+SH_SOURCE, SH_TABLE = "source", "table"
+SH_HARDENINGS = (SH_SOURCE, SH_TABLE)
+SH_ROWE, SH_NO_CONTRACTION = "rowe", "no_contraction"
+SH_DILATANCIES = (SH_ROWE, SH_NO_CONTRACTION)
+#: what each hardening law needs, besides E, nu and psi
+SH_REQUIRED = {SH_SOURCE: ("sh_phi", "sh_c", "sh_ef"), SH_TABLE: ("sh_table",)}
+#: the most rows of a table (the engine's, D3)
+SH_MAX_ROWS = 50
 #: the laws that never yield (spec 022): the isotropic and the anisotropic
 ELASTIC_LAWS = (ELASTIC_LAW, ANISOTROPIC)
 #: the two anisotropic materials (D4) and the constants each one asks
@@ -211,11 +227,14 @@ LAW_PARAMETERS = {
                    "dc_poisson", "dc_kb", "dc_m"),
     CAM_CLAY: ("cc_m", "cc_lambda", "cc_kappa", "cc_n", "cc_pref", "cc_shear", "cc_g",
                "cc_initial", "cc_ocr", "cc_pc"),
+    STRAIN_HARDENING: ("sh_hardening", "sh_phi", "sh_psi", "sh_c", "sh_ef", "sh_ec", "sh_table",
+                       "sh_dilatancy"),
 }
 #: the parameters of a law that have a value until given (said with the
 #: result, rule 12)
 DEFAULTED_PARAMETERS = ("psi", "mg", "fit", "pc_dilation", "aniso_kind", "aniso_angle", "dc_pa",
-                        "dc_poisson", "cc_pref", "cc_shear", "cc_initial")
+                        "dc_poisson", "cc_pref", "cc_shear", "cc_initial", "sh_hardening",
+                        "sh_dilatancy")
 
 #: The variations with depth (spec 020, D13): which parameters, and from
 #: which reference the depth is measured: a datum (signed) or the top of the
@@ -496,6 +515,19 @@ class Material:
     cc_initial: str = CC_OCR
     cc_ocr: float | None = None
     cc_pc: float | None = None
+    #: the hardening-softening law (spec 024): the hardening law (SH_HARDENINGS:
+    #: the source's, with ``sh_phi`` the limit friction in degrees, ``sh_c`` the
+    #: intact cohesion in kPa, ``sh_ef`` and ``sh_ec``, None: no softening; or a
+    #: table, ``sh_table``, rows of (kappa, phi in degrees, c in kPa)); ``sh_psi``
+    #: the limit dilatancy in degrees; the dilatancy (SH_DILATANCIES)
+    sh_hardening: str = SH_SOURCE
+    sh_phi: float | None = None
+    sh_psi: float | None = None
+    sh_c: float | None = None
+    sh_ef: float | None = None
+    sh_ec: float | None = None
+    sh_table: tuple[tuple[float, float, float], ...] | None = None
+    sh_dilatancy: str = SH_ROWE
     #: the parameters that grow with depth (spec 020, D13), one per parameter
     variations: tuple[Variation, ...] = ()
 
@@ -523,6 +555,9 @@ class Material:
             form = ("nu",) if self.cc_shear == CC_NU else ("cc_g",)
             start = ("cc_pc",) if self.cc_initial == CC_PC else ("cc_ocr",)
             return all(getattr(self, name) is not None for name in CC_REQUIRED + form + start)
+        if self.law == STRAIN_HARDENING:
+            needs = ("E", "nu", "sh_psi") + SH_REQUIRED.get(self.sh_hardening, ())
+            return all(getattr(self, name) is not None for name in needs)
         return self.E is not None and self.nu is not None
 
 
@@ -1312,7 +1347,7 @@ RULES = (
     "bolt_property", "bolt", "joint_property", "joint", "joint_network",
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
     "discharge_section", "consolidation", "crack", "variation", "seismic",
-    "quadrilaterals", "anisotropic", "duncan_chang", "cam_clay",
+    "quadrilaterals", "anisotropic", "duncan_chang", "cam_clay", "strain_hardening",
 )
 
 
@@ -1509,6 +1544,19 @@ def _material_problems(m: Model, add) -> None:
                 if value not in CC_INITIALS:
                     add("material", where, f"the initial surface {value!r} is not one of "
                                            f"{CC_INITIALS}")
+            elif name == "sh_hardening":
+                if value not in SH_HARDENINGS:
+                    add("material", where, f"the hardening law {value!r} is not one of "
+                                           f"{SH_HARDENINGS}")
+            elif name == "sh_dilatancy":
+                if value not in SH_DILATANCIES:
+                    add("material", where, f"the dilatancy {value!r} is not one of "
+                                           f"{SH_DILATANCIES}")
+            elif name == "sh_table":
+                if value is not None and not _table_shape(value):
+                    add("material", where, "the table is a list of 1 to "
+                                           f"{SH_MAX_ROWS} rows of three finite numbers "
+                                           "(kappa, phi in degrees, c)")
             elif value is not None and not _finite(value):
                 add("material", where, f"{name} = {value!r} is not a finite number")
         if mat.law == POWER_CURVE:
@@ -1528,6 +1576,11 @@ def _material_problems(m: Model, add) -> None:
         elif mat.cc_pref != CC_PREF or mat.cc_shear != CC_G or mat.cc_initial != CC_OCR:
             add("material", where, "a reference pressure, a form of the shear or an initial "
                                    "surface that does nothing: the law is not Cam-Clay (rule 7)")
+        if mat.law == STRAIN_HARDENING:
+            _strain_hardening_problems(mat, where, add)
+        elif mat.sh_hardening != SH_SOURCE or mat.sh_dilatancy != SH_ROWE:
+            add("material", where, "a hardening law or a dilatancy that does nothing: the law "
+                                   "is not the hardening-softening one (rule 7)")
         _variation_problems(mat, where, add)
 
 
@@ -1624,6 +1677,56 @@ def _cam_clay_problems(mat: Material, where: str, add) -> None:
     from ..engine.reference.cam_clay import cam_clay_problems
     for why in cam_clay_problems(cam_clay_law(mat)):
         add("material", where, why)
+
+
+def _table_shape(table) -> bool:
+    """A table of the hardening-softening law: 1 to SH_MAX_ROWS rows of
+    three finite numbers."""
+    try:
+        rows = list(table)
+        return (1 <= len(rows) <= SH_MAX_ROWS
+                and all(len(r) == 3 and _finite(*r) for r in rows))
+    except TypeError:
+        return False
+
+
+def _strain_hardening_problems(mat: Material, where: str, add) -> None:
+    """The hardening-softening material (spec 024): what its hardening law
+    leaves out does nothing (rule 7); the engine's ranges when it is
+    complete."""
+    if mat.sh_hardening == SH_TABLE:
+        idle = [name for name in ("sh_phi", "sh_c", "sh_ef", "sh_ec")
+                if getattr(mat, name) is not None]
+        if idle:
+            add("material", where, f"{idle} do nothing with the hardening by a table (rule 7)")
+    elif mat.sh_hardening == SH_SOURCE and mat.sh_table is not None:
+        add("material", where, "a table does nothing with the source's hardening law (rule 7)")
+    if mat.sh_hardening not in SH_HARDENINGS or mat.sh_dilatancy not in SH_DILATANCIES \
+            or not mat.complete:
+        return
+    if mat.sh_hardening == SH_TABLE and not _table_shape(mat.sh_table):
+        return
+    names = ("E", "nu", "sh_psi") + (("sh_phi", "sh_c", "sh_ef") if mat.sh_hardening == SH_SOURCE
+                                     else ())
+    if not _finite(*(getattr(mat, n) for n in names)) or (
+            mat.sh_ec is not None and not _finite(mat.sh_ec)):
+        return
+    from ..engine.reference.strain_hardening import strain_hardening_problems
+    for why in strain_hardening_problems(strain_hardening_law(mat)):
+        add("material", where, why)
+
+
+def strain_hardening_law(mat: Material):
+    """The engine's law of a complete hardening-softening material (spec
+    024): the angles in radians, kPa as the model."""
+    from ..engine.reference.strain_hardening import StrainHardening
+    nc = mat.sh_dilatancy == SH_NO_CONTRACTION
+    if mat.sh_hardening == SH_TABLE:
+        return StrainHardening.tabulated(mat.E, mat.nu, math.radians(mat.sh_psi),
+                                         [(k, math.radians(f), c) for k, f, c in mat.sh_table],
+                                         nc)
+    return StrainHardening(mat.E, mat.nu, math.radians(mat.sh_phi), math.radians(mat.sh_psi),
+                           mat.sh_c, mat.sh_ef, mat.sh_ec or 0.0, no_contraction=nc)
 
 
 def cam_clay_law(mat: Material):
@@ -2700,7 +2803,32 @@ def problems(m: Model) -> list[Problem]:
     _anisotropic_model_problems(m, add)
     _duncan_chang_model_problems(m, add)
     _cam_clay_model_problems(m, add)
+    _strain_hardening_model_problems(m, add)
     return out
+
+
+def _strain_hardening_model_problems(m: Model, add) -> None:
+    """What a hardening-softening material cannot have (spec 024, D13, D14):
+    a variation with depth, the undrained coupling, a model with
+    consolidation, and the strength reduction."""
+    sh = [mat for mat in m.materials if mat.law == STRAIN_HARDENING]
+    if not sh:
+        return
+    for mat in sh:
+        where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+        if mat.variations:
+            add("strain_hardening", where, "a hardening-softening material does not vary with "
+                                           "depth: not validated (spec 024, D14)")
+        if mat.drainage == UNDRAINED:
+            add("strain_hardening", where, "a hardening-softening material cannot be undrained: "
+                                           "the law is validated drained only (spec 024, D14)")
+    if any(isinstance(s, Stage) and s.consolidation is True for s in m.stages):
+        add("strain_hardening", "stages", "a consolidation with a hardening-softening material: "
+                                          "the law is validated drained only (spec 024, D14)")
+    if isinstance(m.ssr, SsrSettings) and m.ssr.active is True:
+        add("strain_hardening", "ssr", "the strength reduction with a hardening-softening "
+                                       "material: no source says what to reduce (spec 024, "
+                                       "D13)")
 
 
 def _cam_clay_model_problems(m: Model, add) -> None:

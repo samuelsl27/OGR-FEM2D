@@ -142,6 +142,10 @@ CASES = {
     "cam_clay": (replace(T, materials=(replace(
         T.materials[0], E=None, nu=None, law=md.CAM_CLAY, cc_m=1.2, cc_lambda=0.066,
         cc_kappa=0.0077, cc_n=1.788, cc_g=2e4, cc_ocr=1.0, drainage=md.UNDRAINED),)), "material"),
+    # spec 024 (D14): a hardening-softening material that is undrained
+    "strain_hardening": (replace(T, materials=(replace(
+        T.materials[0], law=md.STRAIN_HARDENING, sh_phi=30.0, sh_psi=5.0, sh_c=0.0, sh_ef=0.01,
+        drainage=md.UNDRAINED),)), "material"),
 }
 
 

@@ -76,6 +76,10 @@ EXCESS = "excess_pore_pressure"
 #: is (p_c, v, eps_v^p, p') of each point, NaN at the points of another law
 #: (``queries.View`` makes it from the stored states)
 CAM_CLAY = "cam_clay"
+#: the state of a point of the hardening-softening law (spec 024, D17): its
+#: "tensor" is (kappa, phi*, c, psi*) of each point, the angles in degrees and
+#: c Mohr-Coulomb's (c* / cos phi*), NaN at the points of another law
+STRAIN_HARDENING = "strain_hardening"
 #: the core's quantities (ogr_core.units.Quantity) of each unit
 PRESSURE, LENGTH, DIMENSIONLESS, ANGLE = "pressure", "length", "dimensionless", "angle"
 
@@ -83,6 +87,7 @@ CONVENTION = {STRESS: "compression positive", STRAIN: "shortening positive",
               DISPLACEMENT: "along +x and +y", EFFECTIVE: "compression positive",
               PORE: "compression positive", EXCESS: "compression positive",
               CAM_CLAY: "compression positive",
+              STRAIN_HARDENING: "degrees; kappa the effective plastic strain",
               # the flow (spec 017, results/flow.py): heads and pressures as the
               # core gives them, velocities along +x and +y
               "flow": "heads in m; pressure compression positive; velocities along +x and +y"}
@@ -106,6 +111,8 @@ class Quantity:
 
     @property
     def convention(self) -> str:
+        if self.kind == STRAIN_HARDENING:
+            return CONVENTION[self.kind]
         return CONVENTION[self.kind] if self.unit != ANGLE else "from +x, anticlockwise, degrees"
 
     def name(self, analysis: str) -> str:
@@ -234,6 +241,23 @@ CATALOGUE: tuple[Quantity, ...] = (
     Quantity("cc_epv", CAM_CLAY, DIMENSIONLESS, "Plastic volumetric strain (Cam-Clay)",
              "Plastic volumetric strain (Cam-Clay)",
              "eps_v^p, shortening positive", "Potts and Zdravkovic (1999), Eq. (7.38)"),
+    # the state of the hardening-softening law (spec 024, D17), only with a law of it
+    Quantity("sh_kappa", STRAIN_HARDENING, DIMENSIONLESS,
+             "Hardening parameter kappa (hardening-softening)",
+             "Hardening parameter kappa (hardening-softening)",
+             "kappa, the effective plastic strain: the integral of sqrt(2/3 deps^p . deps^p)",
+             "Vermeer and de Borst (1984), Eqs. (6.3)-(6.4)"),
+    Quantity("sh_phi", STRAIN_HARDENING, ANGLE, "Mobilised friction (hardening-softening)",
+             "Mobilised friction (hardening-softening)", "phi*, degrees",
+             "Vermeer and de Borst (1984), Eqs. (6.8), (7.1)"),
+    Quantity("sh_c", STRAIN_HARDENING, PRESSURE, "Mobilised cohesion (hardening-softening)",
+             "Mobilised cohesion (hardening-softening)",
+             "Mohr-Coulomb's cohesion of the surface of the point, c* / cos phi*",
+             "Vermeer and de Borst (1984), Eqs. (7.1)-(7.2)"),
+    Quantity("sh_psi", STRAIN_HARDENING, ANGLE, "Mobilised dilatancy (hardening-softening)",
+             "Mobilised dilatancy (hardening-softening)",
+             "psi*, degrees, Rowe's: negative while phi* < phi_cv (it contracts)",
+             "Vermeer and de Borst (1984), Eqs. (7.9)-(7.10)"),
 )
 
 BY_ID = {q.id: q for q in CATALOGUE}
@@ -385,6 +409,25 @@ def cam_clay_quantity(quantity_id: str, tensor) -> np.ndarray:
     raise KeyError(f"{quantity_id!r} is not a quantity of Cam-Clay")
 
 
+#: the quantities of the state of the hardening-softening law, offered only
+#: with a law of it
+STRAIN_HARDENING_QUANTITIES = ("sh_kappa", "sh_phi", "sh_c", "sh_psi")
+
+
+def strain_hardening(laws) -> bool:
+    """Whether some engine law of ``laws`` is the hardening-softening one
+    (spec 024)."""
+    from ..engine.reference.strain_hardening import StrainHardening
+    return any(isinstance(law, StrainHardening) for law in laws or ())
+
+
+def strain_hardening_quantity(quantity_id: str, tensor) -> np.ndarray:
+    """A quantity of STRAIN_HARDENING_QUANTITIES from its tensor (kappa, phi*,
+    c, psi*)."""
+    t = np.asarray(tensor, dtype=float)
+    return t[..., STRAIN_HARDENING_QUANTITIES.index(quantity_id)].copy()
+
+
 def anisotropic(laws) -> bool:
     """Whether some engine law of ``laws`` has axes of its own (spec 022)."""
     from ..engine.reference.anisotropic import Anisotropic
@@ -436,6 +479,8 @@ def of(quantity_id: str, tensor, laws=None) -> np.ndarray:
         return np.asarray(tensor, dtype=float)[..., 0].copy()
     if kind == CAM_CLAY:
         return cam_clay_quantity(quantity_id, tensor)
+    if kind == STRAIN_HARDENING:
+        return strain_hardening_quantity(quantity_id, tensor)
     if kind == STRAIN:
         return strain_quantity(quantity_id, tensor)
     return displacement_quantity(quantity_id, tensor)

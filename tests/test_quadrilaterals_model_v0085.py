@@ -145,7 +145,7 @@ class TestTheFile:
     def test_version_16_and_back(self):
         m = mapped_layers(8)
         d = json.loads(ogr_file.dumps(m))
-        assert d["format_version"] == 19 == ogr_file.FORMAT_VERSION
+        assert d["format_version"] == 20 == ogr_file.FORMAT_VERSION
         assert d["mesh_settings"]["kind"] == "mapped" and d["mesh_settings"]["nodes_per_element"] == 8
         back = ogr_file.loads(ogr_file.dumps(m))
         assert back.mesh_settings == m.mesh_settings

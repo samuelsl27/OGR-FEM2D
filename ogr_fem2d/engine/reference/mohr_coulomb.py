@@ -606,7 +606,7 @@ def principal_derivatives(m: MohrCoulomb, region: str, trial=None) -> list[list[
 
 def _tangent(m: MohrCoulomb, names: list[str], trial: tuple[float, float, float],
              returned: tuple[float, float, float], region: str,
-             theta: float, axisymmetric: bool = False) -> list[list[float]]:
+             theta: float, axisymmetric: bool = False, p=None) -> list[list[float]]:
     """Assemble d sigma / d eps on (xx, yy, xy) from the principal
     derivatives: Appendix A, §A.3, Box A.3 and Eqs. (A.28)-(A.33), pp.
     736-738 (subroutine DGISO2), for the in-plane pair; the out-of-plane
@@ -625,10 +625,15 @@ def _tangent(m: MohrCoulomb, names: list[str], trial: tuple[float, float, float]
     In axisymmetry the hoop direction is the third principal one and its
     strain is a variable: C keeps its row and column, (P De)[i][j] for i, j
     in (hi, lo, hoop), and A gains the hoop as an identity (it does not
-    rotate). Then D is 4 x 4 on (eps_r, eps_z, eps_theta, gamma_rz)."""
+    rotate). Then D is 4 x 4 on (eps_r, eps_z, eps_theta, gamma_rz).
+
+    ``p``: the principal derivatives of a law that builds its own on this
+    return (the hardening-softening law, spec 024, D7); by default those of
+    the region."""
     g, k = m.shear_modulus, m.bulk_modulus
     lam = k - 2.0 * g / 3.0
-    p = principal_derivatives(m, region, trial if m.viscosity else None)
+    if p is None:
+        p = principal_derivatives(m, region, trial if m.viscosity else None)
     where = {name: i for i, name in enumerate(names)}   # name -> sorted index
     h, l_ = where["hi"], where["lo"]
 

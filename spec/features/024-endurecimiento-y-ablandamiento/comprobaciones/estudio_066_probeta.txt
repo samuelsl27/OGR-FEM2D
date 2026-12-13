@@ -1,0 +1,8 @@
+A, sigma3 = 0          n=32: punto y probeta de Q8 a 4.60e-12
+A, sigma3 = 10         n=32: punto y probeta de Q8 a 2.33e-12
+A, sigma3 = 20         n=32: punto y probeta de Q8 a 2.74e-12
+A, sigma3 = 30         n=32: punto y probeta de Q8 a 3.07e-12
+A, sigma3 = 40         n=32: punto y probeta de Q8 a 3.58e-12
+B, tabla               n=32: punto y probeta de Q8 a 5.64e-13
+C, biaxial             n=32: punto y probeta de Q8 a 5.19e-13
+D, volumen constante   n=32: la probeta no se puede calcular (las dos direcciones en deformacion: ningun grado de libertad libre)

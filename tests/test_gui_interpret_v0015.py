@@ -115,9 +115,10 @@ class TestTheSelectorAndTheStages:
             # nor the excess without a coupling to the pore water (spec 019)
             # nor the axes of the material without an anisotropic material (spec 022)
             # nor the state of Cam-Clay without a Cam-Clay material (spec 023)
+            # nor the state of the hardening-softening law without a material of it (spec 024)
             assert ids == [q.id for q in qt.CATALOGUE
                            if (q.kind not in (qt.EFFECTIVE, qt.PORE) or q.id in qt.NEEDS_LAW)
-                           and q.kind not in (qt.EXCESS, qt.CAM_CLAY)
+                           and q.kind not in (qt.EXCESS, qt.CAM_CLAY, qt.STRAIN_HARDENING)
                            and q.id not in qt.MATERIAL_AXES]
             assert box.itemText(box.findData("sigma_xx")) == "Sigma xx"
             o.win._fill_quantities(replace(o.m, analysis=md.AXISYMMETRIC))

@@ -110,7 +110,11 @@ is read the same and written back as 18. 19 (spec 023) adds no key: the law
 ``cam_clay`` with its parameters ``cc_m``, ``cc_lambda``, ``cc_kappa``,
 ``cc_n``, ``cc_pref``, ``cc_shear``, ``cc_g``, ``cc_initial``, ``cc_ocr`` and
 ``cc_pc``, only in a file of version 19; a file of version 18 is read the
-same and written back as 19.
+same and written back as 19. 20 (spec 024) adds no key: the law
+``strain_hardening`` with its parameters ``sh_hardening``, ``sh_phi``,
+``sh_psi``, ``sh_c``, ``sh_ef``, ``sh_ec``, ``sh_table`` (a list of rows
+[kappa, phi, c], or null) and ``sh_dilatancy``, only in a file of version
+20; a file of version 19 is read the same and written back as 20.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -135,7 +139,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 19
+FORMAT_VERSION = 20
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -1207,7 +1211,8 @@ def _materials(r, value, stages=()):
                 version = getattr(r, "version", FORMAT_VERSION)
                 if law not in md.LAW_PARAMETERS or (law == md.ANISOTROPIC and version < 17) or (
                         law == md.DUNCAN_CHANG and version < 18) or (
-                        law == md.CAM_CLAY and version < 19):
+                        law == md.CAM_CLAY and version < 19) or (
+                        law == md.STRAIN_HARDENING and version < 20):
                     r.add("type", f"{w}, law", f"{law!r} is not one of {md.LAWS}")
                     continue
                 params = r.obj(o["parameters"], f"{w}, parameters", md.LAW_PARAMETERS[law])
@@ -1215,9 +1220,16 @@ def _materials(r, value, stages=()):
                     continue
                 ok = True
                 for name, v in params.items():
+                    if name == "sh_table":
+                        # rows [kappa, phi, c] (spec 024), or null
+                        table = _table(r, v, f"{w}, parameters, {name}")
+                        ok &= table is not False
+                        params[name] = None if table is False else table
+                        continue
                     ok &= r.typed(v, f"{w}, parameters, {name}",
                                   str if name in ("fit", "aniso_kind", "dc_poisson", "cc_shear",
-                                                  "cc_initial") else _NUM,
+                                                  "cc_initial", "sh_hardening", "sh_dilatancy")
+                                  else _NUM,
                                   nullable=name not in md.DEFAULTED_PARAMETERS)
                 if not ok:
                     continue
@@ -1225,6 +1237,20 @@ def _materials(r, value, stages=()):
             out.append(md.Material(o["id"], o["name"], o["E"], o["nu"], o["unit_weight"],
                                    o["initial_loading"], o["color"], **values))
     return out
+
+
+def _table(r, value, where):
+    """A table of the hardening-softening law: a list of rows [kappa, phi,
+    c] of numbers, or null; False when it is neither."""
+    if value is None:
+        return None
+    if isinstance(value, list) and all(
+            isinstance(row, list) and len(row) == 3
+            and all(isinstance(x, _NUM) and not isinstance(x, bool) for x in row)
+            for row in value):
+        return tuple(tuple(float(x) for x in row) for row in value)
+    r.add("type", where, f"{value!r} is not a list of rows [kappa, phi, c]")
+    return False
 
 
 def _assignments(r, value, stages):

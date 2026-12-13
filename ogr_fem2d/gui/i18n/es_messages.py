@@ -30,6 +30,8 @@ ES = {
         "Da un tramo de un contorno (boundary, start, end) o un vértice, uno de los dos.",
     'variations is a list of {{"parameter", "reference", "datum", "rate", "cutoff"}}.':
         'variations es una lista de {{"parameter", "reference", "datum", "rate", "cutoff"}}.',
+    "sh_table is a list of rows [kappa, phi, c] of numbers (phi in degrees, c in kPa).":
+        "sh_table es una lista de filas [kappa, phi, c] de números (phi en grados, c en kPa).",
     'arcs[{index}] must be {{"segment": k, "centre": [x, y]}}.':
         'arcs[{index}] tiene que ser {{"segment": k, "centre": [x, y]}}.',
     "Give the radius or a point the circle goes through, one of the two.":

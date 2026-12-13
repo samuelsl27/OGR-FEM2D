@@ -10,12 +10,12 @@
     "deformacion": "acortamiento positivo, adimensional"
   },
   "modelo": {
-    "nivel": "el punto del banco (engine/laboratory.point_test); la probeta del banco con Q8 (2 x 2 celdas) da lo mismo a 1e-8 (la identidad, en el estudio para los ocho y en la suite para dos)",
+    "nivel": "el punto del banco (engine/laboratory.point_test); la probeta del banco con Q8 (2 x 2 celdas) da lo mismo a 1e-8 (la identidad, en el estudio para los siete drenados y en la suite para dos); el de volumen constante no se puede calcular en la probeta (las dos direcciones en deformacion: ningun grado de libertad libre; un hallazgo del banco de la spec 022)",
     "filas": "30 filas iguales de eps_a hasta eps_max, cada una un tramo del banco en control de desplazamiento con n subescalones",
     "malla": {
       "elemento": "Q8",
       "probeta": "el cuadrado 1 x 1 del banco (engine/laboratory.specimen), 2 x 2 celdas, solo para la identidad",
-      "subescalones_por_fila": null
+      "subescalones_por_fila": 32
     }
   },
   "referencia": {
@@ -33,7 +33,7 @@
       64
     ],
     "protocolo": "Subescalones iguales por fila. El caso se queda con el primer n de la familia con el que los ocho ensayos cumplen la tolerancia en todas las filas (regla 9); comprobaciones/estudio_066.py",
-    "resultado": null
+    "resultado": "Medido el 2026-12-13 (comprobaciones/estudio_066.txt): con 16 el peor, eps_v de B (la tabla), 1.23 %; con 32, 0.61 % (y con 64, 0.31 %): primer orden, lo mismo que la estimacion a priori (el punto del banco es ese esquema a 1e-12). El caso, 32. La identidad con la probeta de Q8 con 32, en el estudio (--specimen 32): de 5.2e-13 a 4.6e-12 en los siete drenados"
   },
   "variantes": [
     {

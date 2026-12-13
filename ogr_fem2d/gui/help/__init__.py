@@ -158,6 +158,12 @@ def _model() -> str:
                     "and 2p′/pc (above 1 the wet side, below 1 the dry side), and Yielded Points "
                     "marks in blue the points yielding on the dry side, where it softens and the "
                     "result depends on the mesh."),
+                 tr("The hardening-softening law (Vermeer and de Borst 1984) is Mohr-Coulomb with the "
+                    "friction and the cohesion mobilised with κ, the effective plastic strain: the "
+                    "source's law, with the limit φ, the intact c, εᶠ and εᶜ, or a table of κ, φ, c; the "
+                    "limit ψ gives φcv of Rowe's dilatancy, which contracts below it. Its state is in the"
+                    " interpretation: κ and the mobilised friction, cohesion and dilatancy, and Yielded "
+                    "Points marks in orange the points softening, where the result depends on the mesh."),
                  tr("Analysis > Add Stage, Rename Stage and Delete Stage make the stages; the "
                     "tabs below the canvas choose the one shown."),
                  tr("Loading > Field Stress gives the initial stresses; Add Distributed Load and "

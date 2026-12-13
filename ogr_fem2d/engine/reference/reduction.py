@@ -42,6 +42,7 @@ import math
 from .drucker_prager import DruckerPrager
 from .anisotropic import ELASTIC_LAWS
 from .cam_clay import ModifiedCamClay
+from .strain_hardening import StrainHardening
 from .hoek_brown import HoekBrown
 from .mohr_coulomb import MohrCoulomb
 from .power_curve import PowerCurve
@@ -70,6 +71,10 @@ def reduced(law, factor: float):
         raise NotReducible(
             "modified Cam-Clay is not reduced: it has no c or phi, and reducing M has no source "
             "here (spec 023, D13)")
+    if isinstance(law, StrainHardening):
+        raise NotReducible(
+            "the hardening-softening law is not reduced: no source says what to reduce (its "
+            "limit friction, its table, its cohesion) (spec 024, D13)")
     if isinstance(law, ELASTIC_LAWS):
         return law
     if isinstance(law, PowerCurve):

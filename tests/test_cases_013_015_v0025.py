@@ -232,7 +232,7 @@ class TestTheFiles:
             # written by the v0.0.25 in version 3; version 4 (spec 009, D15) adds the SSR,
             # 5 (spec 010, D3) the water, and 6 (spec 011, H1) the regularized path
             again = body(ogr_file.dumps(_opened(name)))
-            assert '  "format_version": 19,' in again, name     # 19 since spec 023
+            assert '  "format_version": 20,' in again, name     # 20 since spec 024
             assert _format.lines_as_version_3(again) == body(written), name
             assert '  "format_version": 3,' in written.splitlines(), name
 

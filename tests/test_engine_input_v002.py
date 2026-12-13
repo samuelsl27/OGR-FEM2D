@@ -416,3 +416,12 @@ CC_WET = m.Material(ModifiedCamClay(1.2, 0.066, 0.0077, 1.788, 1.0, 2e4, False, 
 CASES.update({
     "cam_clay": (replace(square(6), materials=(CC_WET,)), "elements"),
 })
+
+# the hardening-softening law (spec 024, D14): no coupling to its pore water either
+from ogr_fem2d.engine.reference.strain_hardening import StrainHardening      # noqa: E402
+
+SH_WET = m.Material(StrainHardening(5e4, 0.3, 0.6, 0.1, 0.0, 0.01),
+                    permeability=(1e-6, 1e-6, 0.0), undrained=True)
+CASES.update({
+    "strain_hardening": (replace(square(6), materials=(SH_WET,)), "elements"),
+})

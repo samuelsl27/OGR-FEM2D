@@ -284,6 +284,7 @@ from . import power_curve as pcv
 from . import anisotropic as an
 from . import duncan_chang as dc
 from . import cam_clay as ccl
+from . import strain_hardening as shl
 from . import triangle
 from .laws import SHEAR, state_width
 from .elastic import Elastic, axisymmetric_matrix, plane_strain_matrix
@@ -1072,13 +1073,23 @@ def geometry(model: Model, points: list[IntegrationPoint]) -> interface.Geometry
         materials=np.array([interface.material_row(law_of(model, p.element, p.index))
                             for p in points], dtype=np.float64),
         n_over_r=(np.array([p.n_over_r for p in points], dtype=np.float64)
-                  if model.axisymmetric else None))
+                  if model.axisymmetric else None),
+        laws=_laws_with_tables(model, points))
+
+
+def _laws_with_tables(model: Model, points) -> tuple | None:
+    """The law of every point when some law holds a table its row cannot
+    (spec 024, D24), else None."""
+    laws = [law_of(model, p.element, p.index) for p in points]
+    if any(getattr(law, "table", None) is not None for law in laws):
+        return tuple(laws)
+    return None
 
 
 #: The law of each kind of the material table (interface.py).
 LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb, dp.DruckerPrager, hb.HoekBrown,
                                    pcv.PowerCurve, an.Anisotropic, dc.DuncanChang,
-                                   ccl.ModifiedCamClay)}
+                                   ccl.ModifiedCamClay, shl.StrainHardening)}
 
 
 def _material_of(row):
@@ -1100,7 +1111,12 @@ class _ReferencePrepared:
                        for e, i, nodes, dx, dy, w, xy, nr
                        in zip(g.element, g.index, g.nodes, g.dndx, g.dndy,
                               g.weight, g.xy, hoop)]
-        self.materials = [_material_of(row) for row in g.materials]
+        # a law with a table its row cannot hold comes with the geometry (spec
+        # 024, D24); every other law from its row, which may have been changed
+        # (the viscous term of the regularized path, spec 011)
+        laws = getattr(g, "laws", None) or (None,) * len(g.materials)
+        self.materials = [law if getattr(law, "table", None) is not None else _material_of(row)
+                          for law, row in zip(laws, g.materials)]
 
     @staticmethod
     def _stresses(array) -> list[Stress]:

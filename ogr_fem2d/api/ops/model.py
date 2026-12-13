@@ -195,12 +195,13 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
 _MATERIAL = {"name": str, "E": float, "nu": float, "unit_weight": float,
              "initial_loading": str, "color": str, "law": str, "fit": str, "ssr": bool,
              "use_sat_unit_weight": bool, "aniso_kind": str, "dc_poisson": str, "cc_shear": str,
-             "cc_initial": str}
+             "cc_initial": str, "sh_hardening": str, "sh_dilatancy": str}
 #: the values of a material that may be cleared besides the laws' (spec 010)
 _CLEARED = ("sat_unit_weight", "k", "kz")
 #: the parameters of the plastic laws (spec 008, D15), all numbers
 _LAW_NUMBERS = tuple(sorted({n for names in md.LAW_PARAMETERS.values() for n in names}
-                           - {"fit", "aniso_kind", "dc_poisson", "cc_shear", "cc_initial"}))
+                           - {"fit", "aniso_kind", "dc_poisson", "cc_shear", "cc_initial",
+                              "sh_hardening", "sh_dilatancy", "sh_table"}))
 
 
 @OPERATIONS.operation("material_set", toolset="model", mutates=True)
@@ -238,7 +239,11 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                  cc_n: Optional[float] = None, cc_pref: Optional[float] = None,
                  cc_shear: Optional[str] = None, cc_g: Optional[float] = None,
                  cc_initial: Optional[str] = None, cc_ocr: Optional[float] = None,
-                 cc_pc: Optional[float] = None) -> dict:
+                 cc_pc: Optional[float] = None, sh_hardening: Optional[str] = None,
+                 sh_phi: Optional[float] = None, sh_psi: Optional[float] = None,
+                 sh_c: Optional[float] = None, sh_ef: Optional[float] = None,
+                 sh_ec: Optional[float] = None, sh_table: Optional[list] = None,
+                 sh_dilatancy: Optional[str] = None) -> dict:
     """Create a material (without ``material``) or change one: name, E and
     nu (kPa; none until given), unit weight (kN/m3), initial loading
     (field_stress, field_stress_and_body_force, body_force, none), colour;
@@ -280,7 +285,14 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     material's nu, constant); cc_initial ocr (cc_ocr = p_c/p' at each point)
     or pc (cc_pc, the preconsolidation pressure, kPa). Setting the law or the
     form g clears nu; the form nu clears cc_g; each initial surface clears
-    the other's value."""
+    the other's value. strain_hardening (spec 024): the hardening-softening
+    Mohr-Coulomb of Vermeer and de Borst (1984), with E and nu; sh_psi, the
+    limit dilatancy (degrees); sh_hardening source (sh_phi, the limit
+    friction in degrees, sh_c, the intact cohesion in kPa, sh_ef and, for the
+    softening of the cohesion, sh_ec) or table (sh_table, 1 to 50 rows
+    [kappa, phi in degrees, c in kPa], kappa from 0 and growing);
+    sh_dilatancy rowe or no_contraction. The hardening by a table clears
+    sh_phi, sh_c, sh_ef and sh_ec; the source's clears the table."""
     args = dict(name=name, E=E, nu=nu, unit_weight=unit_weight, initial_loading=initial_loading,
                 color=color, law=law, cohesion=cohesion, phi=phi, psi=psi, tension=tension,
                 residual_cohesion=residual_cohesion, residual_phi=residual_phi,
@@ -294,9 +306,12 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                 dc_rf=dc_rf, dc_ef=dc_ef, dc_pa=dc_pa, dc_poisson=dc_poisson, dc_kb=dc_kb,
                 dc_m=dc_m, cc_m=cc_m, cc_lambda=cc_lambda, cc_kappa=cc_kappa, cc_n=cc_n,
                 cc_pref=cc_pref, cc_shear=cc_shear, cc_g=cc_g, cc_initial=cc_initial,
-                cc_ocr=cc_ocr, cc_pc=cc_pc)
+                cc_ocr=cc_ocr, cc_pc=cc_pc, sh_hardening=sh_hardening, sh_phi=sh_phi,
+                sh_psi=sh_psi, sh_c=sh_c, sh_ef=sh_ef, sh_ec=sh_ec, sh_dilatancy=sh_dilatancy)
     given = {k: coerce_value(v, _MATERIAL.get(k, float), k) for k, v in args.items()
              if v is not None}
+    if sh_table is not None:
+        given["sh_table"] = _sh_table(sh_table)
     if "initial_loading" in given and given["initial_loading"] not in md.INITIAL_LOADINGS:
         raise unknown("initial loading", given["initial_loading"], list(md.INITIAL_LOADINGS))
     if "law" in given and given["law"] not in md.LAWS:
@@ -311,7 +326,12 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
         raise unknown("form of the shear", given["cc_shear"], list(md.CC_SHEAR_FORMS))
     if "cc_initial" in given and given["cc_initial"] not in md.CC_INITIALS:
         raise unknown("initial surface", given["cc_initial"], list(md.CC_INITIALS))
-    clearable = [n for n in _LAW_NUMBERS if n not in md.DEFAULTED_PARAMETERS] + list(_CLEARED)
+    if "sh_hardening" in given and given["sh_hardening"] not in md.SH_HARDENINGS:
+        raise unknown("hardening law", given["sh_hardening"], list(md.SH_HARDENINGS))
+    if "sh_dilatancy" in given and given["sh_dilatancy"] not in md.SH_DILATANCIES:
+        raise unknown("dilatancy", given["sh_dilatancy"], list(md.SH_DILATANCIES))
+    clearable = ([n for n in _LAW_NUMBERS if n not in md.DEFAULTED_PARAMETERS] + ["sh_table"]
+                 + list(_CLEARED))
     for item in clear or []:
         if item not in clearable:
             raise unknown("parameter to clear", item, clearable)
@@ -325,7 +345,7 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
         if "law" in values:
             # another law: the parameters of the others go (spec 008, D15)
             keep = set(md.LAW_PARAMETERS[values["law"]]) | set(md.DEFAULTED_PARAMETERS)
-            for name in _LAW_NUMBERS:
+            for name in _LAW_NUMBERS + ("sh_table",):
                 if name not in keep:
                     values.setdefault(name, None)
             if values["law"] == md.ANISOTROPIC:
@@ -348,6 +368,15 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                 values.setdefault("cc_pref", md.CC_PREF)
                 values.setdefault("cc_shear", md.CC_G)
                 values.setdefault("cc_initial", md.CC_OCR)
+            if values["law"] != md.STRAIN_HARDENING:
+                values.setdefault("sh_hardening", md.SH_SOURCE)
+                values.setdefault("sh_dilatancy", md.SH_ROWE)
+        # the hardening law asked: what the other one takes goes (spec 024, rule 7)
+        if given.get("sh_hardening") == md.SH_TABLE:
+            for name in ("sh_phi", "sh_c", "sh_ef", "sh_ec"):
+                values.setdefault(name, None)
+        if given.get("sh_hardening") == md.SH_SOURCE:
+            values.setdefault("sh_table", None)
         if values.get("dc_poisson") == md.DC_BULK:
             # Poisson's ratio from the bulk modulus: nu goes (spec 022, rule 7)
             values.setdefault("nu", None)
@@ -370,6 +399,17 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
 
     handle, _m = edit(ws, project_id, say("fem.step.material_set"), change)
     return {"project_id": handle.id, "material": out["material"]}
+
+
+def _sh_table(value) -> tuple:
+    """The table of the hardening-softening law of material_set (spec 024):
+    rows [kappa, phi, c] of numbers; its ranges are the model's rules."""
+    if not (isinstance(value, (list, tuple)) and all(
+            isinstance(r, (list, tuple)) and len(r) == 3
+            and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in r)
+            for r in value)):
+        raise InvalidArgument(say("fem.sh_table.shape"))
+    return tuple(tuple(float(x) for x in r) for r in value)
 
 
 def _variations(value) -> tuple:

@@ -5,7 +5,7 @@
 | Ficha de trabajo | ninguna: `VER-CNS-01` queda fuera (spec 024, D21) |
 | Fuente científica | Vermeer y de Borst (1984), «Non-associated plasticity for soils, concrete and rock», *HERON* 29(3), §6–7: el parámetro de endurecimiento (6.3)–(6.4), el endurecimiento por rozamiento (6.8), la fluencia (7.1), el ablandamiento de la cohesión (7.2), el potencial y su flujo (7.3)–(7.4), (7.7), la dilatancia de Rowe (7.9)–(7.10); «Eq. (7.6a) can be integrated when the stress path is given» (pág. 41) |
 | Tipo de referencia | analítica (la solución de las ecuaciones de la fuente en forma cerrada en κ, con cuadratura) |
-| Tipo de análisis | estado homogéneo (el banco de ensayos, spec 022): el punto de Gauss, y la probeta de Q8 para la identidad; triaxial drenado y a volumen constante en axisimetría, biaxial drenado en deformación plana; control de desplazamiento |
+| Tipo de análisis | estado homogéneo (el banco de ensayos, spec 022): el punto de Gauss, y la probeta de Q8 para la identidad (los drenados); triaxial drenado y a volumen constante en axisimetría, biaxial drenado en deformación plana; control de desplazamiento |
 
 ## Qué comprueba
 
@@ -62,3 +62,10 @@ dieciséis y un 0.6 % con treinta y dos.
 - Escrito el 2026-12-13 (spec 024, T0b), antes de medir el programa. Durante el desarrollo de la ley
   (parte A) se comprueba en el punto su igualdad con el esquema reducido y su convergencia de primer
   orden a esta referencia; el estudio de la parte D fija los subescalones.
+- Medido el 2026-12-13 (spec 024, T8; `comprobaciones/estudio_066.txt`): con 32 escalones por fila
+  cumplen los ocho (el peor, εv de B, 0.61 %); con 16, 1.23 %. **El caso, 32.** Lo mismo que la
+  estimación a priori, número a número: el punto del banco es el Euler implícito reducido a 1e-12.
+  La probeta de Q8 da lo del punto de 5.2·10⁻¹³ a 4.6·10⁻¹² en los siete drenados
+  (`estudio_066_probeta.txt`); **el de volumen constante no se puede calcular en la probeta**: con
+  las dos direcciones en deformación, todos sus nudos van impuestos y el motor no tiene ningún
+  grado de libertad libre (un hallazgo del banco de la spec 022, que se dice y no se cambia aquí).

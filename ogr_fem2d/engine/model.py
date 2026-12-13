@@ -55,6 +55,7 @@ from .reference.power_curve import PowerCurve, power_curve_problems
 from .reference.anisotropic import Anisotropic, anisotropic_problems
 from .reference.duncan_chang import DuncanChang, duncan_chang_problems
 from .reference.cam_clay import ModifiedCamClay, cam_clay_problems
+from .reference.strain_hardening import StrainHardening, strain_hardening_problems
 from .reference.solver import Automatic, LineSearch, Regularized, factor_problems
 from .reference.quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
 
@@ -101,6 +102,13 @@ VALIDATED = {
                         "modified Cam-Clay is validated only with six-node triangles and "
                         "eight-node quadrilaterals, in plane strain and in axisymmetry "
                         "(spec 023, D16)"),
+    # the tests of case 066 at the point and the identity of the bench's point
+    # and specimen with T6 and Q8 in both analyses (spec 024, D12)
+    "StrainHardening": ({(6, PLANE_STRAIN), (6, AXISYMMETRIC), (8, PLANE_STRAIN),
+                         (8, AXISYMMETRIC)},
+                        "the hardening-softening law is validated only with six-node triangles "
+                        "and eight-node quadrilaterals, in plane strain and in axisymmetry "
+                        "(spec 024, D12)"),
 }
 
 #: A corner triangle whose area is below this fraction of the square of its
@@ -123,7 +131,7 @@ class Material:
     0, incompressible water); ``undrained``, whether its excess builds up in
     a stage of no time (D6)."""
     law: (Elastic | MohrCoulomb | DruckerPrager | HoekBrown | PowerCurve | Anisotropic | DuncanChang
-          | ModifiedCamClay)
+          | ModifiedCamClay | StrainHardening)
     unit_weight: float = 0.0
     permeability: tuple[float, float, float] | None = None
     storage: float = 0.0
@@ -500,6 +508,7 @@ RULES = (
     "link_law", "link", "links_active", "link_node",
     "coupling", "coupling_element", "joint_coupled",
     "seismic", "point_values", "anisotropic", "duncan_chang", "cam_clay",
+    "strain_hardening",
 )
 
 
@@ -684,6 +693,10 @@ def _model_problems(m: EngineModel) -> list[Problem]:
         if mat.point_values and isinstance(mat.law, DuncanChang):
             add("duncan_chang", where, "Duncan-Chang with parameters varying from point to "
                                        "point: no source for it (spec 022, D29)")
+        elif mat.point_values and isinstance(mat.law, StrainHardening):
+            add("strain_hardening", where, "the hardening-softening law with parameters "
+                                           "varying from point to point: not validated (spec "
+                                           "024, D14)")
         elif mat.point_values and isinstance(mat.law, ModifiedCamClay):
             add("cam_clay", where, "modified Cam-Clay with parameters varying from point to "
                                    "point: its parameters are not E or c (spec 023, D14)")
@@ -705,6 +718,14 @@ def _model_problems(m: EngineModel) -> list[Problem]:
 
 def _law_problems(m: EngineModel, law, unit_weight: float, where: str, add) -> None:
     """The rules of a law of a material (spec 002, 008; spec 020, D8)."""
+    if isinstance(law, StrainHardening):
+        # the hardening-softening Mohr-Coulomb (spec 024, D2-D4): its own rules
+        for why in strain_hardening_problems(law):
+            add("material", where, why)
+        if not (_finite(unit_weight) and unit_weight >= 0.0):
+            add("material", where, "needs unit weight >= 0")
+        _validated(m, "StrainHardening", where, add)
+        return
     if isinstance(law, ModifiedCamClay):
         # the critical state law (spec 023, D2, D3, D7): its own parameters
         for why in cam_clay_problems(law):
@@ -872,6 +893,11 @@ def _coupling_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
                                         "pore water: the source does the undrained case in total "
                                         "stress, with the parameters of an unconsolidated-"
                                         "undrained test (spec 022, D29)")
+    if any(c and isinstance(m.materials[mats[e]].law, StrainHardening)
+           for e, c in enumerate(coupled)):
+        add("strain_hardening", "elements", "an element of a hardening-softening material "
+                                            "coupled to its pore water: the law is validated "
+                                            "drained only (spec 024, D14)")
     if any(c and isinstance(m.materials[mats[e]].law, ModifiedCamClay)
            for e, c in enumerate(coupled)):
         add("cam_clay", "elements", "an element of a modified Cam-Clay material coupled to its "

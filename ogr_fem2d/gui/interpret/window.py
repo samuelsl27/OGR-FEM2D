@@ -28,7 +28,8 @@ session, and are read only through the operations (``results_open``,
   in View, «Yielded Points» marks the integration points that yielded in
   the last step of the stage, a cross for shear, a circle for tension
   (both where both), in a darker colour those at their residual strength
-  and in blue those yielding on the dry side of Cam-Clay (spec 023, D12);
+  and in blue those yielding on the dry side of Cam-Clay (spec 023, D12),
+  in orange those softening with a hardening-softening law (spec 024, D9);
   from ``results_yielded``;
 * **a trial of the strength reduction** (spec 009, T18; RF-11, D14): with
   results that have an SSR, the selector «Trial» chooses one of the trials
@@ -108,6 +109,8 @@ CONVENTION_TEXT = {"compression positive": "Compression positive",
                    "shortening positive": "Shortening positive",
                    "along +x and +y": "Positive along +x and +y",
                    "from +x, anticlockwise, degrees": "From +x, anticlockwise",
+                   "degrees; kappa the effective plastic strain":
+                       "Angles in degrees; κ the effective plastic strain",
                    "heads in m; pressure compression positive; velocities along +x and +y":
                        "Heads in m; pressure compression positive; velocities along +x and +y"}
 #: results that are not valid, said above the canvas
@@ -124,8 +127,10 @@ STATE_WORD = {"valid": "Valid", "stale": "Stale", "incomplete": "Incomplete",
 #: the queries drawn on the canvas
 QUERY_PEN = "#111111"
 #: the marks of the yielded points, of those at their residual strength and
-#: of those on the dry side of Cam-Clay (spec 023, D12)
+#: of those on the dry side of Cam-Clay (spec 023, D12), and of those softening
+#: with a hardening-softening law (spec 024, D9)
 YIELD_PEN, RESIDUAL_PEN, DRY_PEN = "#b00020", "#4a0010", "#1565c0"
+SOFTENING_PEN = "#e65100"
 #: the marks of the joints (spec 015, D8): slipping, open
 JOINT_SLIP_PEN, JOINT_OPEN_PEN = "#c05800", "#0060a0"
 #: the diagram of the supports on the model (spec 016, D12)
@@ -267,15 +272,17 @@ class ResultsView(ModelView):
     def _draw_yielded(self) -> None:
         """A cross for shear, a circle for tension (spec 008, D11), darker
         for the points at their residual strength, blue for those on the dry
-        side of Cam-Clay (spec 023, D12)."""
+        side of Cam-Clay (spec 023, D12), orange for those softening with a
+        hardening-softening law (spec 024, D9)."""
         self.yielded_items = []
         if not self.yielded:
             return
         r = self.mark_size
 
         def group(mode):
-            return 2 if mode & 8 else 1 if mode & 4 else 0
-        for kind, colour in ((0, YIELD_PEN), (1, RESIDUAL_PEN), (2, DRY_PEN)):
+            return 3 if mode & 16 else 2 if mode & 8 else 1 if mode & 4 else 0
+        for kind, colour in ((0, YIELD_PEN), (1, RESIDUAL_PEN), (2, DRY_PEN),
+                             (3, SOFTENING_PEN)):
             path = QPainterPath()
             for (x, y), mode in self.yielded:
                 if group(mode) != kind:
@@ -605,6 +612,8 @@ class InterpretWindow(QMainWindow):
         aniso = any(x.law == md.ANISOTROPIC for x in m.materials)
         # the state of Cam-Clay only with a material of it (spec 023, D17)
         cam = any(x.law == md.CAM_CLAY for x in m.materials)
+        # the state of the hardening-softening law only with a material of it (spec 024)
+        sh = any(x.law == md.STRAIN_HARDENING for x in m.materials)
         for q in qt.CATALOGUE:
             # the effective stresses and the pore pressure only with water (spec 010,
             # D12): without it they are the total stresses and nought
@@ -615,6 +624,8 @@ class InterpretWindow(QMainWindow):
             if not aniso and q.id in qt.MATERIAL_AXES:
                 continue
             if not cam and q.kind == qt.CAM_CLAY:
+                continue
+            if not sh and q.kind == qt.STRAIN_HARDENING:
                 continue
             group = qt.STRESS if q.kind == qt.EFFECTIVE and q.id in qt.NEEDS_LAW else q.kind
             if kind is not None and group != kind:

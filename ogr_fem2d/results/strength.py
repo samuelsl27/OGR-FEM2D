@@ -27,6 +27,11 @@ formula of its own:
   with p' the effective mean stress, compression positive, and q = sqrt(3
   J2) (Potts and Zdravkovic 1999, §7.9.1: the final state of a soil taken
   to failure);
+* the hardening-softening law (spec 024, D17): Mohr-Coulomb's formula with
+  its ULTIMATE surface, "the yield surface which is reached when all
+  cohesion has vanished and when the frictional resistance has been
+  mobilised fully" (de Borst 1986, p. 48): the limit phi and c* = 0 with
+  the softening of the cohesion (c without it; with a table, its last row);
 * generalized Hoek-Brown (Clausen 2007, Eq. 6.7): along the ray of the
   point's deviator from its mean stress, the scale that meets the
   criterion, by bisection (the criterion has no closed form in invariants
@@ -56,6 +61,7 @@ from ..engine.reference import mohr_coulomb as mc
 from ..engine.reference.anisotropic import ELASTIC_LAWS
 from ..engine.reference.duncan_chang import DuncanChang
 from ..engine.reference.cam_clay import ModifiedCamClay
+from ..engine.reference.strain_hardening import StrainHardening
 
 #: Why a point has no factor.
 ELASTIC, HYDROSTATIC, TENSION = "elastic", "hydrostatic", "tension"
@@ -94,6 +100,14 @@ def factor(law, stress, state=()) -> tuple[float, str | None]:
         # the critical state line as the strength (spec 023, D17): M p' / q
         return ((law.m * -p / (math.sqrt(3.0) * root), None) if p < 0.0
                 else (math.nan, TENSION))
+    if isinstance(law, StrainHardening):
+        # the ultimate surface (spec 024, D17): c* = c cos phi of the last row
+        sf, cf = math.sin(law.phi), math.cos(law.phi)
+        last = (0.0 if law.eps_c > 0.0 else law.cohesion) if not law.is_table \
+            else law.cohesion * cf
+        top = last - p * sf
+        bottom = math.cos(theta) - math.sin(theta) * sf / math.sqrt(3.0)
+        return (top / bottom / root, None) if top > 0.0 else (math.nan, TENSION)
     if isinstance(law, (mc.MohrCoulomb, DuncanChang)):
         if getattr(law, "tension", None) is not None and s[0] > law.tension:
             return math.nan, TENSION

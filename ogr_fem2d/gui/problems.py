@@ -87,6 +87,9 @@ RULE_TEXT = {
     "cam_clay": "A Cam-Clay material cannot vary with depth, be undrained, consolidate, touch an "
                 "infinite boundary or take part in a strength reduction: Properties > Define "
                 "Materials, another law, or Analysis > Strength Reduction.",
+    "strain_hardening": "A hardening-softening material cannot vary with depth, be undrained, "
+                        "consolidate or take part in a strength reduction: Properties > Define "
+                        "Materials, another law, or Analysis > Strength Reduction.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "

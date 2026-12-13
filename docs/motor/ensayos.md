@@ -53,7 +53,8 @@ nunca por ahí. Una fase por escalón (`steps` 1, sin cortes, sin búsqueda line
 regularizado, tolerancia 1e-10) y una primera con las cargas de σ0, que no mueve nada. **Cada
 tramo se calcula desde el final del anterior** (la reanudación de `analysis`, la de `stage_from`:
 los mismos números que calcularlo todo; desde la spec 023, cuando los 30 tramos de un ensayo de
-`VER-STR-13` hacían el coste cuadrático). Con Cam-Clay (spec 023), solo T6 y Q8, los validados.
+`VER-STR-13` hacían el coste cuadrático). Con Cam-Clay (spec 023) y con el endurecimiento y
+ablandamiento (spec 024), solo T6 y Q8, los validados.
 
 **La identidad** (`compare`): la mayor diferencia de las tensiones y las deformaciones de los dos
 niveles, cada una relativa a la escala de su clase; **por encima de 1e-8 el banco no vale** y el

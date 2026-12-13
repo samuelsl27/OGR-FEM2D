@@ -1,5 +1,16 @@
 # Spec 024 — Endurecimiento y ablandamiento
 
+> **Hecha el 2026-12-13 (v0.0.102 a v0.0.105).** La ley de Vermeer y de Borst (1984) (la de la
+> fuente y la tabla, con la dilatancia de Rowe) en el motor, el modelo (archivo 20), los
+> resultados, el banco y la ventana; **el caso 066 cumple con 32 escalones por fila** (el peor,
+> 0.61 % frente al 1 % escrito antes de medir; con 16, 1.23 %), y el punto del banco es el Euler
+> implícito reducido de cada ensayo a 1e-12. **Hallazgos para su OK**: la errata o aproximación de
+> la fuente en el ritmo de κ tras la (7.4) (D2); la lectura de la fuente confirmada con los picos de
+> su fig. 7.3; la tabla que viaja con la ley y no en la fila (D24); `VER-CNS-01` fuera (D21); T3 y
+> Q4 sin validar con la ley (D12); el banco no calcula en la probeta un ensayo con las dos
+> direcciones en deformación (el de volumen constante: ningún grado de libertad libre; anterior a
+> esta spec, dicho y sin cambiar). Lo que queda para su OK: D1–D24 y «Los RF, uno a uno».
+>
 > **Revisada el 2026-12-13 y abierta por la propietaria** («vamos a continuar con el desarrollo de
 > la spec 024 … hasta completar la spec»). Las dudas del borrador pasan a decisiones (D1–D24)
 > tomadas con el código de la v0.0.101, el núcleo `ogr-core` v0.2.26 y las fuentes de
@@ -114,11 +125,11 @@ de Souza Neto et al. (2008), ningún endurecimiento por rozamiento.
 | D9 | RF-6: el ablandamiento | **Un bit nuevo del modo, `SOFTENING` (16)**, cuando el punto acaba un escalón plástico con la resistencia bajando con κ (∂f/∂κ > 0 en su tensión: la cohesión cae más deprisa de lo que sube el rozamiento, o una tabla que baja). La ventana lo dibuja con otro color, y **el resultado avisa una vez** de que la respuesta depende de la malla en un problema de contorno (de Borst 1986, §4.4.2), sin regularizarla | El borrador (RF-6); el precedente de DRY |
 | D10 | — : signos | **La fuente ya está en tracción positiva** (σ₁ la mayor compresión, negativa): las fórmulas se usan tal cual, en la ordenación de la 008 (σ₁ ≥ σ₂ ≥ σ₃). Un test: un triaxial de compresión endurece, dilata con φ* > φcv y contrae con φ* < φcv | Regla 10 |
 | D11 | — : elasticidad | **Lineal, E y ν** del material (la de la 008). Las otras elasticidades del catálogo, fuera | Lo que trae la fuente |
-| D12 | — : el motor | Como Mohr-Coulomb: no `stress_dependent` (la elástica es constante). **`VALIDATED`: T6 y Q8, en deformación plana y en axisimetría** (el caso 066 en el punto, y la identidad del punto y la probeta con T3, T6, Q4 y Q8 en la suite). T3 y Q4 fuera, como en la 023: sin un caso de contorno no hay prueba de su bloqueo con un flujo que pasa por volumen constante | Spec 008, D12; la 023 |
+| D12 | — : el motor | Como Mohr-Coulomb: no `stress_dependent` (la elástica es constante). **`VALIDATED`: T6 y Q8, en deformación plana y en axisimetría** (el caso 066 en el punto, y la identidad del punto y la probeta con T6 y Q8 en los dos análisis, en la suite; el banco no corre con T3 y Q4 una ley que no está validada con ellos). T3 y Q4 fuera, como en la 023: sin un caso de contorno no hay prueba de su bloqueo con un flujo que pasa por volumen constante | Spec 008, D12; la 023 |
 | D13 | 10. Reducción de resistencia | **Se niega con su regla** (`strain_hardening`): no hay fuente para decidir qué se reduce (φ límite, la tabla entera, la cohesión), y ningún caso la pide | Spec 009 no tiene regla para esta ley |
 | D14 | 5. No drenado; con qué no va | **El triaxial no drenado, en el banco**, a volumen constante, **validado contra la solución de la fuente** (D15). **Se niega con su regla** (`strain_hardening`) hasta que un caso lo valide: el acoplamiento de la 019 (no drenado y consolidación), las variaciones con la profundidad y los valores por punto. **Con agua estática** (spec 010) **funciona**; los elementos infinitos también (toman la E y la ν del material, como con Mohr-Coulomb) | La 023; lo que se valida aquí |
 | D15 | — : el caso | **066**, «triaxiales y biaxiales de endurecimiento y ablandamiento», **en el punto del banco**: (A) **los cinco triaxiales drenados de la fig. 7.3 de la fuente** (E = 30 GPa, c = 10 MPa, φ = 30°, εᶠ = 2 %, εᶜ = 1 %, σ₃ = 0 a 40 MPa; ψ = 10° y ν = 0.2, nuestros, porque la figura no los da) hasta εa = 3 %, con su pico y su ablandamiento; (B) un triaxial drenado con **una tabla** de pico y caída del rozamiento (una arena densa de ensayo, c = 0, φ desde 0°); (C) un **biaxial en deformación plana** (un lado de la superficie, no la arista); (D) un **triaxial a volumen constante**. En control de desplazamiento, 30 filas iguales de εa por ensayo. **La referencia**: la solución de las ecuaciones de la fuente **en forma cerrada en κ** (con σ₃ fijo la fluencia da q de κ; las deformaciones plásticas son integrales en κ del flujo por unidad de κ; la respuesta a una εa es la raíz en κ; «Eq. (7.6a) can be integrated when the stress path is given»), con cuadratura adaptativa (`tests/_strain_hardening_024.py`). **Tolerancia: 1 %** de su mayor valor absoluto en el ensayo, en q y εv (en el no drenado, q y p′), **en todas las filas**, escrita antes de medir el programa, con la estimación a priori del esquema (el mismo Euler implícito escrito en la forma reducida del ensayo, `comprobaciones/error_a_priori.py`: primer orden; un 20 % en εv con un escalón por fila en (B), el 1 % hacia 32). **Los escalones se fijan como la malla** (regla 9): el estudio con 1, 2, 4, …, 64 subescalones por fila elige el primero con el que cumplen los ocho. **Comparación** (no validación): los picos de la fig. 7.3 digitalizados (arriba) | Regla 1: las ecuaciones de la fuente resueltas sin el programa; regla 9 |
-| D16 | — : el banco | **La ley en el punto y en la probeta**, con su estado inicial (D8); la identidad con T3, T6, Q4 y Q8 en los dos análisis (a 1e-8); los ensayos con nombre de la 022 valen. **Y la forma reducida del esquema** (la misma de la estimación a priori): el punto del banco la reproduce a 1e-9, que prueba que el retorno en tres dimensiones es el Euler implícito del ensayo | El banco de la 022 |
+| D16 | — : el banco | **La ley en el punto y en la probeta**, con su estado inicial (D8); la identidad con T6 y Q8 en los dos análisis (a 1e-8; T3 y Q4, no: D12); los ensayos con nombre de la 022 valen. **Y la forma reducida del esquema** (la misma de la estimación a priori): el punto del banco la reproduce a 1e-9, que prueba que el retorno en tres dimensiones es el Euler implícito del ensayo | El banco de la 022 |
 | D17 | RF-4, H3: resultados | **El estado por punto: κ, la marca de D8, φ* y c***. **Cuatro magnitudes** de un tipo nuevo (`strain_hardening`, del estado, solo con un material de esta ley): **κ**, **el rozamiento movilizado φ*** (grados), **la cohesión movilizada** como la de Mohr-Coulomb (c*/cos φ*) y **la dilatancia movilizada ψ*** (grados, de Rowe con el φcv del material). **El factor de resistencia**: el de Mohr-Coulomb con **la superficie última** (la que se alcanza «when all cohesion has vanished and when the frictional resistance has been mobilised fully», de Borst 1986, pág. 48): φ límite y c* límite (0 con ablandamiento, c sin él; con tabla, la última fila). **El informe**: la ley, sus parámetros o su tabla, la dilatancia (φcv), la integración en Python, los puntos marcados por material (D8) y los que acaban ablandando (D9) | RF-4, H3; regla 12 |
 | D18 | — : el archivo | **La versión 20**: la ley `strain_hardening` con `sh_hardening` (`source` o `table`), `sh_phi`, `sh_psi`, `sh_c`, `sh_ef`, `sh_ec`, `sh_table` (lista de [κ, φ, c]) y `sh_dilatancy` (`rowe` o `no_contraction`), escritos solo si la ley es esa; lee la 19. Nombres propios (no los `phi`, `psi`, `cohesion` de Mohr-Coulomb): la c de esta ley es la de (7.1), no la de Mohr-Coulomb, y ψ no tiene el valor por defecto de la 008 | Como la 017 a la 019 |
 | D19 | Partes y versiones | **En `main`, sin tocar `rust/`**: **A, v0.0.102**, el motor (la ley, el tipo 8, `SOFTENING`, las reglas, el transporte de la tabla de D24) y sus tests en un punto; **B, v0.0.103**, el modelo, el archivo 20, la traducción, el informe, las operaciones, los resultados y el banco; **C, v0.0.104**, la ventana (Materiales con la tabla; el modo y las magnitudes en la interpretación); **D, v0.0.105**, el caso 066 y el cierre | Como la 021 a la 023 |
@@ -216,7 +227,7 @@ es **gradual**, gobernado por la deformación plástica, que es otra cosa (D22).
 | Fig. 7.3 de la fuente | Comparación (curvas calculadas por la fuente, sin ψ ni ν) | El pico de q de cada confinamiento |
 | Límite sin endurecimiento | Identidad (RF-3) | Igual al Mohr-Coulomb de la 008 |
 | El esquema del ensayo | Identidad (D16) | El punto del banco igual al Euler implícito reducido, a 1e-9 |
-| Punto y probeta | Identidad (spec 022) | T3, T6, Q4 y Q8, a 1e-8 |
+| Punto y probeta | Identidad (spec 022) | T6 y Q8 en los dos análisis, a 1e-8 |
 | Regla 7 | — | Cada opción de RF-9 mueve el número |
 
 ## Requisitos no funcionales
@@ -249,6 +260,21 @@ es **gradual**, gobernado por la deformación plástica, que es otra cosa (D22).
 - [ ] El caso 066 dentro de la tolerancia fijada antes de medir
 - [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
 - [ ] Changelog con lo encontrado; la ficha `VER-CNS-01` con su «Seguimiento»
+
+## Los RF, uno a uno (2026-12-13)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: el Mohr-Coulomb de rozamiento y cohesión movilizados con la ley de la fuente o una tabla, el retorno de D7 | `engine/reference/strain_hardening.py`; `test_strain_hardening_engine_v0102` |
+| RF-2 | Hecho: Rowe con el φcv de los valores límite; sin contracción | ídem, `TestTheSign`; `TestRuleSeven` |
+| RF-3 | Hecho: una tabla de una fila es el Mohr-Coulomb de la 008 a 1e-11; la ley de la fuente sin endurecer, el de c/cos φ | `TestTheLimitWithNoHardening` |
+| RF-4 | Hecho: κ, la marca, φ* y c* por punto; cuatro magnitudes (κ, φ*, c, ψ*) | `results/quantities.py`; `test_strain_hardening_model_v0103::TestTheResults` |
+| RF-5 | Hecho: κ₀ en el primer escalón, marcado y contado por material; imposible, rechazado | `TestTheInitialState`; el informe (`report/info.py`) |
+| RF-6 | Hecho: el bit `SOFTENING`, su color y el aviso de la malla en el informe | `TestTheSign`; `test_gui_strain_hardening_v0104` |
+| RF-7 | Hecho: la tabla mal formada, rechazada con su frase; constante tras la última fila | `TestTheRules`; `test_strain_hardening_model_v0103::TestTheRules` |
+| RF-8 | Hecho, salvo la identidad con Rust (D1): la tangente contra diferencias, la forma cerrada de la fuente (066), el esquema reducido, el signo | `test_strain_hardening_engine_v0102`; `test_case_066_v0105` |
+| RF-9 | Hecho: cada opción mueve el número; `tr()` y el menú de siempre | `TestRuleSeven`; `test_gui_strain_hardening_v0104` |
+| RF-10 | Hecho: el SSR, el acoplamiento, las variaciones y los valores por punto, rechazados con su regla | `TestTheRules` de los dos archivos |
 
 La referencia T00 y las T07 son de la carpeta C del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/C_teoria/`).
