@@ -101,7 +101,25 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   *Hechas el 2026-12-12* (CHANGELOG_v0.0.92). 061 con n = 40 (14 400 Q8): σθ 0.336 y 0.682 %, u
   0.038 y 0.032 % (α = 0 y 30°), en la suite. Las partes A a E van en un commit, con la suite entera.
 
-## Parte F — Duncan-Chang (a la espera de la fuente, D1)
+## Parte F — Duncan-Chang (fuente conseguida el 2026-12-13; D22–D32)
 
-- [ ] T13. Con Duncan y Chang (1970) en `Bibliografia`: las dudas 5, 6, 8 y 9 a decisiones; la ley
-  con su estado y su esquema; el punto contra la hipérbola en el banco; `VER-STR-29`.
+- [x] T13. Las fuentes leídas (Duncan y Chang 1970; Duncan et al. 1980; Potts y Zdravković 1999);
+  las dudas 5, 6, 8 y 9 a decisiones, con las de la propietaria (D26, D27, D24 y los casos); la spec,
+  el plan y estas tareas.
+- [x] T14. **Los casos escritos antes de medir**: 062, 063 y 064, con las curvas de las figs. 15–16,
+  19 y 18 leídas y su tolerancia de lectura; las fichas con lo que la fuente aclara.
+- [x] T15. **F1, v0.0.93, la ley y el motor**: `duncan_chang.py` (módulos, rama, punto medio,
+  tangente), el tipo 6 y su delegación, la primera corrección, las reglas; sus tests en un punto
+  (la hipérbola en el límite y su orden, Eur, ν, B y sus límites, E_f, σ3 ≤ 0, la tangente contra
+  diferencias, el signo); `docs/motor/leyes.md`; el changelog, la suite entera.
+- [x] T16. **F2, v0.0.94, el modelo y la ventana**: el material, sus reglas, el archivo 18, la
+  traducción, el informe, las operaciones, los resultados, el banco con Duncan-Chang (la identidad
+  del punto y la probeta), Materiales; el changelog, la suite entera.
+- [x] T17. **F3, v0.0.95**: el caso 062 (`VER-STR-29`).
+  *T14–T17 hechas el 2026-12-13* (CHANGELOG_v0.0.93 a v0.0.95): la ley, el modelo, la ventana y
+  062 dentro de su tolerancia; 063 y 064 escritos antes de medir.
+- [ ] T18. **F4, v0.0.96**: el caso 063 (`VER-STR-15`). **Parada (2026-12-13)**: el Newton no
+  converge con la ley de la fuente (discontinua en la carga neutra; el pliegue de E_f en S = 1);
+  la decisión, de la propietaria (CHANGELOG_v0.0.95).
+- [ ] T19. **F5, v0.0.97**: el caso 064 (`VER-STR-14`) y el cierre de F («Los RF, uno a uno», las
+  fichas, el plan de desarrollo).

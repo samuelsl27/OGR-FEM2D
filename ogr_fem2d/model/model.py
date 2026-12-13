@@ -164,7 +164,19 @@ POWER_CURVE = "power_curve"
 #: isotropic in the axes of the material, the angle of axis 1 from x
 #: (degrees, anticlockwise); elastic, with no E and nu of its own
 ANISOTROPIC = "anisotropic"
-LAWS = (ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE, ANISOTROPIC)
+#: the hyperbolic law of Duncan and Chang (1970) (spec 022, part F, D22-D29):
+#: K, Kur, n, Rf, E_f (kPa), pa (kPa, 1 atm until given), c and phi of
+#: Mohr-Coulomb's fields, and Poisson's ratio constant (nu, the material's) or
+#: the bulk modulus of Duncan et al. (1980) (Kb, m)
+DUNCAN_CHANG = "duncan_chang"
+LAWS = (ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE, ANISOTROPIC,
+        DUNCAN_CHANG)
+#: the two forms of Poisson's ratio of Duncan-Chang (D24) and pa by default (D28)
+DC_CONSTANT, DC_BULK = "constant", "bulk"
+DC_FORMS = (DC_CONSTANT, DC_BULK)
+DC_PA = 101.325
+#: what a Duncan-Chang material needs, besides its form's
+DC_REQUIRED = ("dc_k", "dc_kur", "dc_n", "dc_rf", "dc_ef", "cohesion", "phi")
 #: the laws that never yield (spec 022): the isotropic and the anisotropic
 ELASTIC_LAWS = (ELASTIC_LAW, ANISOTROPIC)
 #: the two anisotropic materials (D4) and the constants each one asks
@@ -181,10 +193,13 @@ LAW_PARAMETERS = {
                  "residual_s", "residual_a", "residual_gsi"),
     POWER_CURVE: ("pc_a", "pc_b", "pc_d", "pc_dilation"),
     ANISOTROPIC: ("aniso_kind", "e1", "e2", "e3", "nu12", "nu13", "nu23", "g12", "aniso_angle"),
+    DUNCAN_CHANG: ("cohesion", "phi", "dc_k", "dc_kur", "dc_n", "dc_rf", "dc_ef", "dc_pa",
+                   "dc_poisson", "dc_kb", "dc_m"),
 }
 #: the parameters of a law that have a value until given (said with the
 #: result, rule 12)
-DEFAULTED_PARAMETERS = ("psi", "mg", "fit", "pc_dilation", "aniso_kind", "aniso_angle")
+DEFAULTED_PARAMETERS = ("psi", "mg", "fit", "pc_dilation", "aniso_kind", "aniso_angle", "dc_pa",
+                        "dc_poisson")
 
 #: The variations with depth (spec 020, D13): which parameters, and from
 #: which reference the depth is measured: a datum (signed) or the top of the
@@ -436,6 +451,20 @@ class Material:
     nu23: float | None = None
     g12: float | None = None
     aniso_angle: float = 0.0
+    #: Duncan-Chang (spec 022, part F): the modulus numbers K and Kur, the
+    #: exponent n, the failure ratio Rf, the modulus past failure E_f (kPa),
+    #: None where not given; pa (kPa), 1 atm until given (said with the
+    #: result, D28); the form of Poisson's ratio (DC_FORMS: nu constant, the
+    #: material's nu, or the bulk modulus number Kb and exponent m)
+    dc_k: float | None = None
+    dc_kur: float | None = None
+    dc_n: float | None = None
+    dc_rf: float | None = None
+    dc_ef: float | None = None
+    dc_pa: float = DC_PA
+    dc_poisson: str = DC_CONSTANT
+    dc_kb: float | None = None
+    dc_m: float | None = None
     #: the parameters that grow with depth (spec 020, D13), one per parameter
     variations: tuple[Variation, ...] = ()
 
@@ -456,6 +485,9 @@ class Material:
         if self.law == ANISOTROPIC:
             return all(getattr(self, name) is not None
                        for name in ANISO_CONSTANTS.get(self.aniso_kind, ()))
+        if self.law == DUNCAN_CHANG:
+            form = ("dc_kb", "dc_m") if self.dc_poisson == DC_BULK else ("nu",)
+            return all(getattr(self, name) is not None for name in DC_REQUIRED + form)
         return self.E is not None and self.nu is not None
 
 
@@ -1245,7 +1277,7 @@ RULES = (
     "bolt_property", "bolt", "joint_property", "joint", "joint_network",
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
     "discharge_section", "consolidation", "crack", "variation", "seismic",
-    "quadrilaterals", "anisotropic",
+    "quadrilaterals", "anisotropic", "duncan_chang",
 )
 
 
@@ -1430,6 +1462,10 @@ def _material_problems(m: Model, add) -> None:
                 if value not in ANISO_KINDS:
                     add("material", where, f"anisotropic kind {value!r} is not one of "
                                            f"{ANISO_KINDS}")
+            elif name == "dc_poisson":
+                if value not in DC_FORMS:
+                    add("material", where, f"the form of Poisson's ratio {value!r} is not one "
+                                           f"of {DC_FORMS}")
             elif value is not None and not _finite(value):
                 add("material", where, f"{name} = {value!r} is not a finite number")
         if mat.law == POWER_CURVE:
@@ -1439,6 +1475,11 @@ def _material_problems(m: Model, add) -> None:
         elif mat.aniso_kind != TRANSVERSE or mat.aniso_angle != 0.0:
             add("material", where, "an anisotropic kind or angle that does nothing: the law "
                                    "is not anisotropic (rule 7)")
+        if mat.law == DUNCAN_CHANG:
+            _duncan_chang_problems(mat, where, add)
+        elif mat.dc_pa != DC_PA or mat.dc_poisson != DC_CONSTANT:
+            add("material", where, "a reference pressure or a form of Poisson's ratio that does "
+                                   "nothing: the law is not Duncan-Chang (rule 7)")
         _variation_problems(mat, where, add)
 
 
@@ -1479,6 +1520,41 @@ def _anisotropic_problems(mat: Material, where: str, add) -> None:
     from ..engine.reference.anisotropic import anisotropic_problems
     for why in anisotropic_problems(anisotropic_law(mat)):
         add("material", where, why)
+
+
+def _duncan_chang_problems(mat: Material, where: str, add) -> None:
+    """The Duncan-Chang material (spec 022, D29): E does nothing, nor nu with
+    the bulk form, nor Kb and m with nu constant (rule 7); the engine's
+    ranges when it is complete."""
+    if mat.E is not None:
+        add("material", where, "E does nothing with Duncan-Chang, whose modulus is K pa "
+                               "(sigma_3/pa)^n (rule 7)")
+    if mat.dc_poisson == DC_BULK and mat.nu is not None:
+        add("material", where, "nu does nothing with the bulk modulus of Duncan-Chang (rule 7)")
+    if mat.dc_poisson == DC_CONSTANT and (mat.dc_kb is not None or mat.dc_m is not None):
+        add("material", where, "Kb and m do nothing with nu constant (rule 7)")
+    if not _finite(mat.dc_pa):
+        add("material", where, f"pa = {mat.dc_pa!r} is not a finite number")
+        return
+    if mat.dc_poisson not in DC_FORMS or not mat.complete:
+        return
+    values = [getattr(mat, name) for name in DC_REQUIRED]
+    if not _finite(*values) or (mat.nu is not None and not _finite(mat.nu)):
+        return
+    from ..engine.reference.duncan_chang import duncan_chang_problems
+    for why in duncan_chang_problems(duncan_chang_law(mat)):
+        add("material", where, why)
+
+
+def duncan_chang_law(mat: Material):
+    """The engine's law of a complete Duncan-Chang material (spec 022): phi in
+    radians, the form of Poisson's ratio."""
+    from ..engine.reference.duncan_chang import DuncanChang
+    bulk = mat.dc_poisson == DC_BULK
+    return DuncanChang(mat.dc_k, mat.dc_kur, mat.dc_n, mat.dc_rf, mat.cohesion,
+                       math.radians(mat.phi), mat.dc_pa, mat.dc_ef,
+                       0.3 if bulk else mat.nu, mat.dc_kb if bulk else 0.0,
+                       mat.dc_m if bulk else 0.0, bulk)
 
 
 def anisotropic_law(mat: Material):
@@ -2531,7 +2607,38 @@ def problems(m: Model) -> list[Problem]:
     _line_problems(m, add)
     _quadrilateral_problems(m, add)
     _anisotropic_model_problems(m, add)
+    _duncan_chang_model_problems(m, add)
     return out
+
+
+def _duncan_chang_model_problems(m: Model, add) -> None:
+    """What a Duncan-Chang material cannot have (spec 022, D29): a variation
+    with depth, the undrained coupling (the source's undrained case is in
+    total stress, a material like any other), a model with consolidation or
+    with an infinite boundary, and the strength reduction."""
+    dc = [mat for mat in m.materials if mat.law == DUNCAN_CHANG]
+    if not dc:
+        return
+    for mat in dc:
+        where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+        if mat.variations:
+            add("duncan_chang", where, "a Duncan-Chang material does not vary with depth: its "
+                                       "modulus already follows sigma_3 (spec 022, D29)")
+        if mat.drainage == UNDRAINED:
+            add("duncan_chang", where, "a Duncan-Chang material cannot be undrained: the source "
+                                       "does the undrained case in total stress, with the "
+                                       "parameters of an unconsolidated-undrained test "
+                                       "(spec 022, D29)")
+    if any(isinstance(s, Stage) and s.consolidation is True for s in m.stages):
+        add("duncan_chang", "stages", "a consolidation with a Duncan-Chang material: no source "
+                                      "for the coupling with it (spec 022, D29)")
+    if m.default_restraint == INFINITE or any(c.kind == INFINITE for c in m.conditions):
+        add("duncan_chang", "model", "an infinite boundary with a Duncan-Chang material: the "
+                                     "infinite elements take a constant E and nu (spec 016; "
+                                     "spec 022, D29)")
+    if isinstance(m.ssr, SsrSettings) and m.ssr.active is True:
+        add("duncan_chang", "ssr", "the strength reduction with a Duncan-Chang material: neither "
+                                   "the source nor spec 009 say how to reduce it (spec 022, D29)")
 
 
 def _anisotropic_model_problems(m: Model, add) -> None:

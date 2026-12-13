@@ -572,6 +572,43 @@ ES = {
         "εz = 0 en deformación plana; la integra la referencia en Python, también con el motor "
         "de Rust (spec 022, D3, D6, D9)",
     "material {material}: angle of axis 1 from x": "material {material}: ángulo del eje 1 desde x",
+    "Duncan-Chang: K {k}, Kur {kur}, n {n}, Rf {rf}, c {c}, phi {phi} deg, pa {pa}, "
+    "modulus past failure {ef}, {poisson}":
+        "Duncan-Chang: K {k}, Kur {kur}, n {n}, Rf {rf}, c {c}, phi {phi}°, pa {pa}, "
+        "módulo tras la rotura {ef}, {poisson}",
+    "nu {nu} constant": "ν {nu} constante",
+    "bulk modulus Kb {kb}, m {m}": "módulo volumétrico Kb {kb}, m {m}",
+    "material {material}: Duncan-Chang K, Kur, n, Rf, E_f":
+        "material {material}: los parámetros de Duncan-Chang K, Kur, n, Rf, E_f",
+    "Et = (1 - Rf S)^2 K pa (sigma_3/pa)^n in primary loading, Eur = Kur pa (sigma_3/pa)^n "
+    "below the largest deviator so far (the initial stress counts); E_f past the strength "
+    "and with sigma_3 <= 0 (Duncan and Chang 1970; spec 022, D23, D26, D27); integrated by "
+    "the reference in Python, also when the engine is Rust":
+        "Et = (1 − Rf S)² K pa (σ3/pa)^n en carga primaria, Eur = Kur pa (σ3/pa)^n por debajo "
+        "del mayor desviador hasta entonces (la tensión inicial cuenta); E_f tras la rotura y "
+        "con σ3 ≤ 0 (Duncan y Chang 1970; spec 022, D23, D26, D27); la integra la referencia en "
+        "Python, también con el motor de Rust",
+    "material {material}: reference pressure pa": "material {material}: presión de referencia pa",
+    "the atmospheric pressure in the units of the stresses; 1 atm = 101.325 kPa by default "
+    "(Duncan et al. 1980, p. 8; spec 022, D28)":
+        "la presión atmosférica en las unidades de las tensiones; 1 atm = 101.325 kPa por "
+        "defecto (Duncan et al. 1980, pág. 8; spec 022, D28)",
+    "material {material}: Poisson's ratio of Duncan-Chang":
+        "material {material}: coeficiente de Poisson de Duncan-Chang",
+    "constant (Duncan and Chang 1970, p. 1642)": "constante (Duncan y Chang 1970, pág. 1642)",
+    "the bulk modulus B = Kb pa (sigma_3/pa)^m within E/3 and 17 E (Duncan et al. 1980, "
+    "Eq. 10 and p. 18)":
+        "el módulo volumétrico B = Kb pa (σ3/pa)^m entre E/3 y 17 E (Duncan et al. 1980, "
+        "ec. 10 y pág. 18)",
+    "material {material}: modulus within a step": "material {material}: módulo dentro del escalón",
+    "the average stresses of the step": "las tensiones medias del escalón",
+    "the modulus of the average sigma_1 and sigma_3 of the step (Duncan and Chang 1970, "
+    "p. 1642), solved exactly, with the jumps of the modulus split where they are reached; "
+    "second order in the steps: the result depends on the number of steps of each stage "
+    "(spec 022, D25)":
+        "el módulo de σ1 y σ3 medios del escalón (Duncan y Chang 1970, pág. 1642), resuelto "
+        "exacto, con los saltos del módulo partidos donde se alcanzan; de segundo orden en los "
+        "escalones: el resultado depende del número de escalones de cada fase (spec 022, D25)",
     "degrees, anticlockwise; 0 by default: axis 1 along x (spec 022, D5)":
         "grados, antihorario; 0 por defecto: el eje 1 a lo largo de x (spec 022, D5)",
     "material {material}: dilatancy ratio of the power curve":

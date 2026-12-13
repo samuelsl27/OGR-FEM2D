@@ -204,12 +204,21 @@ class View:
             states = self.results.states(self.stage)
             marked = np.zeros(len(self.mesh.elements), dtype=bool)
             if states is not None and states.shape[1]:
-                hit = np.nan_to_num(states[:, 0]) != 0.0
+                hit = (np.nan_to_num(states[:, 0]) != 0.0) & self._brittle_points(laws)
                 np.logical_or.at(marked, self.mesh.point_element, hit)
             self._cache["laws"] = (laws, marked)
         laws, marked = self._cache["laws"]
         mat = self._law_index()
         return [(laws[int(mat[e])], (1.0,) if marked[e] else ()) for e in np.ravel(elements)]
+
+    def _brittle_points(self, laws) -> np.ndarray:
+        """Whether the law of every point marks it when it fails (spec 008,
+        D5): only there is the first state variable a mark (Duncan-Chang
+        keeps the largest deviator in it, spec 022, D23)."""
+        mat = self._law_index()
+        brittle = np.array([bool(getattr(law, "brittle", False)) for law in laws])
+        return brittle[mat[self.mesh.point_element].astype(int)] if len(brittle) else \
+            np.zeros(len(self.mesh.point_element), dtype=bool)
 
     def _law_index(self) -> np.ndarray:
         """The law of every element: its material, or in a trial of the
@@ -229,7 +238,8 @@ class View:
         laws, _marked = self._cache["laws"]
         states = self.results.states(self.stage)
         elements = self.mesh.point_element
-        own = (np.nan_to_num(states[:, 0]) != 0.0 if states is not None and states.shape[1]
+        own = ((np.nan_to_num(states[:, 0]) != 0.0) & self._brittle_points(laws)
+               if states is not None and states.shape[1]
                else np.zeros(len(elements), dtype=bool))
         mat = self._law_index()
         return [(laws[int(mat[e])], (1.0,) if hit else ()) for e, hit in zip(elements, own)]

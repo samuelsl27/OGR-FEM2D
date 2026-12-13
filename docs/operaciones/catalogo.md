@@ -972,7 +972,15 @@ material's value at the reference; [] takes them away. anisotropic
 law is set); aniso_kind transverse (e1, e2, nu12, nu13, g12; plane of
 isotropy 1-3) or orthotropic (also e3, nu23), kPa, nu_ij = -eps_j/eps_i
 under a stress along i; aniso_angle, degrees from x to axis 1,
-anticlockwise (0 by default); axis 3 is out of the plane.
+anticlockwise (0 by default); axis 3 is out of the plane. duncan_chang
+(spec 022, part F): the hyperbolic law of Duncan and Chang (1970) with
+no E (it is cleared when the law is set): cohesion and phi (degrees) of
+its strength, dc_k and dc_kur (the modulus numbers of primary loading and
+of unloading-reloading), dc_n (exponent), dc_rf (failure ratio, 0 to 1),
+dc_ef (kPa, the modulus past failure and with sigma_3 <= 0), dc_pa (kPa,
+101.325 by default); dc_poisson constant (nu, the material's) or bulk
+(dc_kb, dc_m: B = Kb pa (sigma_3/pa)^m, Duncan et al. 1980; nu is
+cleared).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1025,6 +1033,15 @@ anticlockwise (0 by default); axis 3 is out of the plane.
 | `nu23` | `float o None` | `None` |
 | `g12` | `float o None` | `None` |
 | `aniso_angle` | `float o None` | `None` |
+| `dc_k` | `float o None` | `None` |
+| `dc_kur` | `float o None` | `None` |
+| `dc_n` | `float o None` | `None` |
+| `dc_rf` | `float o None` | `None` |
+| `dc_ef` | `float o None` | `None` |
+| `dc_pa` | `float o None` | `None` |
+| `dc_poisson` | `str o None` | `None` |
+| `dc_kb` | `float o None` | `None` |
+| `dc_m` | `float o None` | `None` |
 
 ### `pile_add` (edita)
 

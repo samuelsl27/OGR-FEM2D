@@ -1,0 +1,120 @@
+{
+  "id": "064-zapata-modelo-arena-duncan-chang",
+  "ficha": "VER-STR-14",
+  "fuente": "Duncan y Chang (1970), J. Soil Mech. Found. Div., ASCE, 96(SM5), 1629-1653: pags. 1646-1649, figs. 17 y 18",
+  "tipo_referencia": "publicada",
+  "tolerancia_relativa": 0.25,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 022, T14, 2026-12-13): lo que la fuente no da (la tension inicial, la zapata, su elemento) y lo que dice que mueve el tramo final (E_f, nu, phi, pag. 1648); la lectura es +-0.003 in",
+  "unidades": {
+    "in": 0.0254,
+    "psi": 6.894757,
+    "lb_ft2": 0.0478803,
+    "lb_ft3": 0.157087
+  },
+  "modelo": {
+    "analisis": "deformacion plana",
+    "geometria": {
+      "b_medio": 0.030987999999999998,
+      "profundidad": 0.508,
+      "ancho": 0.508,
+      "bajo_zapata": 0.508,
+      "canto_zapata": 0.0127,
+      "unidad": "m",
+      "pozo": "x <= b/2, por encima de la zapata: sin elementos; su pared x = b/2, rodillos (u = 0)"
+    },
+    "arena": {
+      "ley": "duncan_chang",
+      "K": 300.0,
+      "Kur": 300.0,
+      "n": 0.55,
+      "Rf": 0.83,
+      "c": 0.0,
+      "phi": 35.5,
+      "pa": 101.325,
+      "poisson": "constante",
+      "nu": 0.35,
+      "E_f": 0.478803,
+      "gamma": 14.294917,
+      "Kur_nota": "la fuente no la da (no hay descarga): Kur = K"
+    },
+    "zapata": {
+      "ley": "elastica",
+      "E": 20000000.0,
+      "nu": 0.2,
+      "gamma": 0.0,
+      "nota": "no la da la fuente"
+    },
+    "tension_inicial": "fase 1: la arena elastica (E = K pa, nu = 0.35) con su peso, el pozo abierto y la zapata sin carga; despues, Duncan-Chang desde esas tensiones",
+    "contorno": "x = 0 bajo la zapata y x = ancho: u = 0; pared del pozo: u = 0; base fija; superficie libre",
+    "carga": {
+      "incremento": 17.2368925,
+      "hasta": 137.89514,
+      "escalones_por_incremento": 1,
+      "variante": "4 escalones por incremento"
+    },
+    "asiento": "desplazamiento vertical del centro de la base de la zapata, desde el final de la fase de gravedad",
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "p": 51.7106775,
+      "asiento": 0.0007111999999999999,
+      "tolerancia_relativa": 0.25
+    },
+    {
+      "p": 68.94757,
+      "asiento": 0.00127,
+      "tolerancia_relativa": 0.25
+    },
+    {
+      "p": 86.18446250000001,
+      "asiento": 0.0021082,
+      "tolerancia_relativa": 0.25
+    },
+    {
+      "p": 103.421355,
+      "asiento": 0.0034036,
+      "tolerancia_relativa": 0.25
+    },
+    {
+      "p": 120.6582475,
+      "asiento": 0.0051562000000000005,
+      "tolerancia_relativa": 0.4
+    },
+    {
+      "p": 137.89514,
+      "asiento": 0.007823199999999999,
+      "tolerancia_relativa": 0.4
+    }
+  ],
+  "lectura": {
+    "p_psi": [
+      2.5,
+      5,
+      7.5,
+      10,
+      12.5,
+      15,
+      17.5,
+      20
+    ],
+    "asiento_in": [
+      0.002,
+      0.011,
+      0.028,
+      0.05,
+      0.083,
+      0.134,
+      0.203,
+      0.308
+    ],
+    "nota": "los de 2.5 y 5 psi son del orden de la lectura: no se comparan"
+  },
+  "estudios": {
+    "malla": {
+      "que": "familia de mallas refinadas bajo la zapata",
+      "criterio": "la malla del caso es la primera de la familia cuyo asiento a 10, 12.5 y 15 psi cambia menos del 2 % al refinar; si el error contra la fuente no cumple con ella, es un hallazgo y no se afloja la tolerancia"
+    }
+  },
+  "notas": "Leido el 2026-12-13 antes de ejecutar el programa (spec 022, T14)."
+}

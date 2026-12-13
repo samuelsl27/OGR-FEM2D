@@ -1155,6 +1155,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             project = True if project_start else project
         else:
             project = project_start
+        # the states of the stage's laws (the solver's width); a point keeps
+        # the rest of its own for a later stage (an elastic stage between two
+        # of Duncan-Chang, spec 022: the elastic laws keep none)
+        stage_width = state_width(engine_model.materials)
         try:
             # a coupled stage has no line search and no regularized path
             # (spec 019, D12)
@@ -1165,7 +1169,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                         None if stage.factors is None else list(stage.factors),
                                         stage.automatic,
                                         None if on_coupled else stage.line_search,
-                                        [states[g] for g in points],
+                                        [tuple(states[g])[:stage_width] for g in points],
                                         project_start=project,
                                         regularized=None if on_coupled else stage.regularized,
                                         initial_beam_states=beam_start,
@@ -1193,7 +1197,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         modes = [0] * m.n_points
         for g, s, a, yielded, mode in zip(points, result.stresses, result.states,
                                           result.plastic, result.modes):
-            new[g], new_states[g], plastic[g], modes[g] = s, a, yielded, mode
+            kept = () if states[g] is None else tuple(states[g])[len(a):]
+            new[g], new_states[g], plastic[g], modes[g] = s, tuple(a) + kept, yielded, mode
         stresses, states = new, new_states
         if on_coupled:
             # the excess at the end (spec 019): its dofs, the copies of their

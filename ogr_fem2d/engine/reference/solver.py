@@ -282,6 +282,7 @@ from . import hoek_brown as hb
 from . import mohr_coulomb as mc
 from . import power_curve as pcv
 from . import anisotropic as an
+from . import duncan_chang as dc
 from . import triangle
 from .laws import SHEAR, state_width
 from .elastic import Elastic, axisymmetric_matrix, plane_strain_matrix
@@ -1072,7 +1073,7 @@ def geometry(model: Model, points: list[IntegrationPoint]) -> interface.Geometry
 
 #: The law of each kind of the material table (interface.py).
 LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb, dp.DruckerPrager, hb.HoekBrown,
-                                   pcv.PowerCurve, an.Anisotropic)}
+                                   pcv.PowerCurve, an.Anisotropic, dc.DuncanChang)}
 
 
 def _material_of(row):
@@ -1506,6 +1507,11 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                else np.array(initial_states, dtype=np.float64).reshape(len(points), width))
     # the points whose law has a mark that this solver writes (D5 bis)
     brittle = np.array([model.materials[p.element].brittle for p in points], dtype=bool)
+    # a law whose tangent with no increment changes with the stress (spec
+    # 022, D30: Duncan-Chang): the first correction of every step, and every
+    # later one, factorise the variant's tangent, as in a coupled stage
+    stress_dependent = any(getattr(law, "stress_dependent", False)
+                           for law in (tuple(model.materials) + tuple(model.point_laws or ())))
 
     def update(start, states, du, number, iteration):
         """The variant's call of an iteration, with the state only when a
@@ -1596,7 +1602,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         except RuntimeError as err:
             raise SingularTangentError(number, iteration, str(err)) from None
 
-    if coupled is None:
+    if coupled is None and not stress_dependent:
         k_elastic, elastic = _elastic_of(model, free, factorise)
     else:
         k_elastic = elastic = None          # a coupled stage: below, from the variant's
@@ -1615,12 +1621,14 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             projected = np.array(update(start0, states0, np.zeros(n_dofs), 0, 0)[0].stresses,
                                  dtype=np.float64)
             start0 = np.where(mask[:, None], projected, start0)
-    if coupled is not None:
+    if coupled is not None or stress_dependent:
         # the elastic stiffness of a coupled stage (spec 019): the variant's
         # tangent with no increment (elastic: every point inside or on its
         # surface) and the coupling's of the instant, factorised only if an
-        # increment of no time asks for it
-        coupled.dt = 0.0
+        # increment of no time asks for it; with a stress-dependent law (spec
+        # 022, D30), the tangent with no increment at the start of the stage
+        if coupled is not None:
+            coupled.dt = 0.0
         zero_values = update(start0, states0, np.zeros(n_dofs), 0, 0)[0].stiffness.ravel()
         k_elastic = coo_matrix((zero_values, (rows, cols)), shape=(n_dofs, n_dofs))
         elastic = _Deferred(lambda: factorise_values(zero_values, 0, 0))
@@ -1696,6 +1704,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         stresses, plastic = start, np.zeros(len(points), dtype=bool)
         states, modes = start_states, np.zeros(len(points), dtype=np.uint8)
         solver = elastic            # the tangent with no strain increment
+        # the tangent of every correction is factorised: a step of time, or a
+        # stress-dependent law (D30)
+        refresh = moving or stress_dependent
         first_share = bool(at_start) and before == 0.0
         if imposed or first_share:
             # the imposed share of the increment goes in first; the residual
@@ -1706,9 +1717,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             result, states, modes = update(start, start_states, du, number, 0)
             stresses, f_int, plastic = (result.stresses,
                                         result.internal_forces, result.plastic)
-            if _yielding(result) or moving:
+            if _yielding(result) or refresh:
                 solver = factorise_values(result.stiffness.ravel(), number, 0)
-        elif moving:
+        elif refresh:
             first = update(start, start_states, du, number, 0)[0]
             solver = factorise_values(first.stiffness.ravel(), number, 0)
         for iteration in range(0, max_iterations + 1):
@@ -1767,7 +1778,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             stresses, f_int, plastic = (result.stresses,
                                         result.internal_forces, result.plastic)
             states, modes = trial_states, trial_modes
-            if _yielding(result) or moving:
+            if _yielding(result) or refresh:
                 solver = factorise_values(result.stiffness.ravel(), number, iteration + 1)
             else:
                 solver = elastic

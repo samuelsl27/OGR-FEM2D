@@ -12,6 +12,12 @@
 > referencia, ux sería un 9 % mayor). Lo que queda para su OK: D1–D21, «Los RF, uno a uno» y la
 > parte F.
 >
+> **Parte F abierta el 2026-12-13; F1–F3 hechas (v0.0.93–v0.0.95), las zapatas 063 y 064 paradas por lo encontrado (CHANGELOG_v0.0.95), para la propietaria**: la propietaria dejó en `Bibliografia/Por_ordenar` Duncan y
+> Chang (1970) y Duncan et al. (1980), y decidió (pregunta directa, 2026-12-13) lo que las fuentes
+> no dicen: el módulo de rotura en rotura y sin confinamiento, las dos formas del coeficiente de
+> Poisson y los tres casos de la fuente. Decisiones D22–D32, abajo («Revisión del 2026-12-13»);
+> versiones v0.0.93 a v0.0.97 (D32).
+>
 > **Revisada el 2026-12-12 y abierta por la propietaria** («vamos a continuar con el desarrollo de
 > la spec 022 … hasta completar la spec»). Las dudas del borrador pasan a decisiones (D1–D21)
 > tomadas con el código de la v0.0.87, el núcleo `ogr-core` v0.2.26 y las fuentes de
@@ -25,6 +31,39 @@
 > Qt), **v0.0.91** (D, la ventana), **v0.0.92** (E, el caso 061 y el cierre de A–D) y, cuando haya
 > fuente, **F** (Duncan-Chang, con su versión). Lo que sigue a la revisión es el alcance revisado;
 > donde el borrador no coincida, mandan las decisiones.
+
+## Revisión del 2026-12-13: la parte F con sus fuentes
+
+**Las fuentes** (las dejó en `Por_ordenar` y están en `Referencias/Bibliografia/09_Suelos_elasticidad_no_lineal`, escaneadas; leídas sobre la página):
+
+| Qué | Fuente | Dónde |
+|---|---|---|
+| La hipérbola de Kondner, σ1 − σ3 = ε/(1/Ei + ε Rf/(σ1 − σ3)f), y Rf < 1 | Duncan y Chang (1970), ecs. (1)–(4) | págs. 1630–1631 |
+| Ei = K pa (σ3/pa)^n (Janbu), con pa la presión atmosférica en las unidades de Ei y σ3 | ídem, ec. (5); Duncan et al. (1980), ec. (3) | pág. 1631; pág. 8 |
+| (σ1 − σ3)f = (2c cos φ + 2σ3 sin φ)/(1 − sin φ), «failure … with no change in the value of σ3» | ídem, ec. (6); Duncan et al. (1980), ec. (5) | pág. 1632; pág. 11 |
+| **El módulo tangente** Et = (1 − Rf S)² Ei con S = (σ1 − σ3)/(σ1 − σ3)f, ec. (12) con todo junto; en función solo de las tensiones, para estados iniciales arbitrarios | ídem, ecs. (7)–(12) | págs. 1634–1636 |
+| **Descarga y recarga**: Eur = Kur pa (σ3/pa)^n, lineal y elástica, con el mismo n | ídem, ec. (13) y pág. 1641; Duncan et al. (1980), ec. (7) | págs. 1639–1641; pág. 13 |
+| **El criterio**: «unloading-reloading modulus … for any stage in a test for which the stress difference was smaller than the maximum value to which the specimen had previously been subjected» | ídem | págs. 1644–1645 |
+| **El esquema**: lineal en cada incremento, con el módulo «calculated using Eq. 12 … [from] the average values of σ1 and σ3 during the increment»; en los elementos finitos, las medias estimadas extrapolando (pág. 1646) | ídem, ec. (15) (la ley de Hooke incremental isótropa) | págs. 1642–1643, 1646 |
+| **Un ν constante**; en sus cálculos de las figs. 15 y 16, ν = 0.3 | ídem | págs. 1642, 1644 |
+| **La rotura**: más allá de la resistencia, «a nearly horizontal straight line corresponding to a very small positive modulus value»; en la zapata, 10 psf, «arbitrarily» | ídem | págs. 1643, 1648 |
+| La deformación plana con el mismo módulo (σ2 entra en las tensiones principales) | ídem | pág. 1636 |
+| Los tres casos: triaxiales con descarga (figs. 15 y 16), la zapata modelo en arena (figs. 17 y 18) y la zapata circular en arcilla (figs. 4 y 19); los parámetros de la arena de sílice (tabla 1) | ídem | págs. 1642–1650 |
+| **El módulo volumétrico** B = Kb pa (σ3/pa)^m, independiente del nivel de tensión; la rigidez E–B en deformación plana | Duncan et al. (1980), ecs. (1), (8)–(10) | págs. 4, 13–17 |
+| **Sus límites**: B = Et/3 si (10) da menos (νt ≥ 0) y B = 17 Et si da más (νt ≤ 0.49), con νt = 1/2 − Et/(6B) | ídem | pág. 18 |
+| La sustepping de la elasticidad no lineal (Euler modificado), que no se usa (D25) | Potts y Zdravković (1999, vol. 1), ap. IX.1.6; la hipérbola y su crítica del ν constante, §5.7.4 | págs. 286, 124–125 |
+
+**Los casos de la fuente**. Las fichas `VER-STR-29`, `-14` y `-15` son, sin decirlo, las figs. 15–16,
+18 y 19 de Duncan y Chang (1970): el confinamiento de 294.3 kPa son sus 3 kg/cm²; la tabla de la
+arena, su tabla 1 (con ν = 0.32 donde ellos usan 0.3); la zapata en arena de «Tomlinson», su
+zapata modelo de 2.44 in en la arena del Chattahoochee (K = 300, n = 0.55, Rf = 0.83, φ = 35.5°, γ =
+91 lb/ft³, ν = 0.35), y la de arcilla, su zapata de 8 ft (K = 47, n = 0, Rf = 0.9, c = 0.5 t/ft², φ =
+0, γ = 110 lb/ft³, ν = 0.48), con su malla de la fig. 4 (125 elementos, 149 nudos, 26 ft más allá del
+borde y 40 ft de fondo). **pa es 1 atm**: con K = 47, su Ei = 50 t/ft² da pa = 1.06 t/ft².
+
+**Lo que las fuentes no dicen**, decidido por la propietaria (2026-12-13): qué hacer en rotura (D26)
+y con σ3 ≤ 0 (D27), y si entra el módulo volumétrico (D24). **Lo que no se trae**: el ángulo de
+rozamiento variable con σ3 (φ0 y Δφ de Duncan et al. 1980, págs. 30–31; D11).
 
 ## Revisión del 2026-12-12
 
@@ -114,7 +153,7 @@ módulos de ingeniero (5.185)–(5.188).
 
 | # | Duda | Decisión | Por qué |
 |---|---|---|---|
-| D1 | — : Duncan-Chang sin fuente | **Por decisión de la propietaria (2026-12-12)**: primero la elasticidad anisótropa, el banco de ensayos y las trayectorias (partes A a E); **Duncan-Chang es la parte F, a la espera de que ella deje Duncan y Chang (1970)** (y si puede Duncan et al. 1980) en `Bibliografia/Por ordenar`. Si al llegar a ella la fuente no está, la parte F queda planificada y sin programar, y la spec no se cierra con ella sin su OK. Las dudas 5, 6, 8 y 9 del borrador (Duncan-Chang) se deciden con la fuente | AGENTS.md: «No inventes, sobre todo fórmulas»; el criterio de carga y descarga y el esquema de integración no están en ninguna fuente local, y el manual del programa de referencia no es fuente |
+| D1 | — : Duncan-Chang sin fuente | **Por decisión de la propietaria (2026-12-12)**: primero la elasticidad anisótropa, el banco de ensayos y las trayectorias (partes A a E); **Duncan-Chang es la parte F, a la espera de que ella deje Duncan y Chang (1970)** (y si puede Duncan et al. 1980) en `Bibliografia/Por ordenar`. Si al llegar a ella la fuente no está, la parte F queda planificada y sin programar, y la spec no se cierra con ella sin su OK. Las dudas 5, 6, 8 y 9 del borrador (Duncan-Chang) se deciden con la fuente. **La fuente llegó el 2026-12-13**: la parte F, D22–D32 | AGENTS.md: «No inventes, sobre todo fórmulas»; el criterio de carga y descarga y el esquema de integración no están en ninguna fuente local, y el manual del programa de referencia no es fuente |
 | D2 | — : qué elasticidad | **La ortótropa** de Jaeger, Cook y Zimmerman (2007), ecs. (5.185)–(5.188), en ejes del material 1, 2, 3, **y la transversalmente isótropa como un caso suyo** (D4). Una ley elástica lineal, sin estado | §5.10; las dos que piden el borrador y la ficha |
 | D3 | 1. Definición de ν12 | **La notación de la fuente**: **νij = −εj/εi en un ensayo uniaxial en la dirección i**, con la reciprocidad **νij/Ei = νji/Ej** (Jaeger, Cook y Zimmerman 2007, (5.185)–(5.188) y el texto tras (5.191), de Amadei 1983). Así la compliancia es Sii = 1/Ei y Sij = −νij/Ei = −νji/Ej. Es la de la solución de la ficha de `VER-STR-08` (a12 = −νxy/Ex). **No** la del programa de referencia (P16b: su «v12» es nuestro ν21). El diálogo lo dice en palabras («ν12: contracción en 2 / extensión en 1 al cargar en 1») y un ensayo uniaxial de un elemento lo comprueba (RF-2) | La fuente y la ficha coinciden; el otro programa no es fuente |
 | D4 | 2. Erratas del catálogo (T07a §3.8) | **Resueltas con la fuente**: en 2D solo actúan las constantes normales y G12 (las deformaciones de corte fuera del plano son nulas: G13 y G23 no mueven el número, regla 7, y no se piden). **Transversalmente isótropa**: plano de isotropía 1–3 (contiene el eje 1 y el de fuera del plano), eje de simetría 2; **cinco constantes, E1, E2, ν12, ν13, G12**, y por la simetría E3 = E1 y ν32 = ν12, de donde ν23 = ν12 E2/E1 (reciprocidad). **Ortótropa**: **siete, E1, E2, E3, ν12, ν13, ν23, G12** | §5.10; regla 7 |
@@ -135,6 +174,17 @@ módulos de ingeniero (5.185)–(5.188).
 | D19 | Validación | **061, `VER-STR-08`**: el hueco de radio 1 m en el cuadrado de 100 m de los casos 005 y 057, malla mapeada de Q8 (la de 057), transversalmente isótropo con las constantes de la ficha **en la notación de D3** y α = 0; σθ en los puntos de Gauss del primer anillo y ux, uy en los nudos de la pared, frente a la solución de Lekhnitskii transcrita en la ficha **con las compliancias reducidas de D6**. **La ficha no es fuente**: la solución se **comprueba como identidad** en `comprobaciones/lekhnitskii.py` (cumple el equilibrio y la compatibilidad, deja libre el borde del hueco, tiende al campo lejano y sus desplazamientos dan las deformaciones de Hooke; por la unicidad de §5.9, es la solución), y con α ≠ 0 se compara girada. Tolerancias, antes de medir (T0b): **1 % en σθ y 0.5 % en ux, uy** (las de 057 y 005: 0.5 %; σθ a 1 % porque varía con el ángulo). **Identidades en la suite**: el ensayo uniaxial de un elemento (RF-2, ν12 y ν21); el límite isótropo; el giro (α y α + 180° iguales; material y carga girados lo mismo); la reciprocidad; el banco: el punto y el elemento iguales (D15), el triaxial elástico con pendiente E y el de Mohr-Coulomb con la resistencia (4.10) de JCZ. `VER-STR-29`, `-14` y `-15`, con la parte F | Regla 1: identidad comprobada y unicidad; la ficha solo da las constantes |
 | D20 | Partes y versiones | **En `main`, sin tocar `rust/`**: **A, v0.0.88**, el motor (la ley, la rotación, la admisibilidad, la delegación de Rust, lo que pregunta por E y ν); **B, v0.0.89**, el modelo (el material, sus reglas), el archivo 17, la traducción, el informe, las operaciones y las magnitudes en ejes del material; **C, v0.0.90**, el banco sin Qt (motor, modelo, operación); **D, v0.0.91**, la ventana (materiales y ensayo); **E, v0.0.92**, el caso 061 y el cierre de A–D; **F**, Duncan-Chang cuando haya fuente | Como la 017 a la 021 |
 | D21 | — : el núcleo | **Nada que pedir a OGR-Core**: ni las leyes ni el banco son del núcleo; el ángulo sigue el convenio de su permeabilidad (D5) | RF-8 del proyecto |
+| D22 | — : la ley | **Duncan y Chang (1970)**: Ei = K pa (σ3/pa)^n, (σ1 − σ3)f de Mohr-Coulomb, Et = (1 − Rf S)² Ei en carga primaria y Eur = Kur pa (σ3/pa)^n en descarga y recarga; incremental e isótropa en cada incremento (su ec. 15). **σ1 y σ3 son la mayor y la menor de las TRES tensiones principales en compresión positiva** (en deformación plana entra σz; en axisimetría, σθ; la fuente, pág. 1636), convertidas en la ley desde la tracción positiva del motor (regla 10). Una ley de su tipo (`duncan_chang`, **tipo 6**), parámetros K, Kur, n, Rf, c, φ, pa, la forma de ν y E_f | La fuente (tabla de arriba) |
+| D23 | 5. Carga y descarga | **El criterio de la fuente**: Eur si σ1 − σ3 queda por debajo del máximo que el punto ha tenido antes (págs. 1644–1645). **La variable de historia es ese máximo**, qmax (un estado por punto), referida al mayor de qmax y del desviador al empezar el escalón: **la tensión inicial cuenta como «previously subjected»**. En un escalón, **descarga si con Eur el desviador al final del escalón queda por debajo de qmax**; si no, carga primaria, y **un escalón que cruza qmax en recarga se parte donde lo alcanza** (Eur antes y carga primaria después; T15: sin partirlo, el error es de primer orden). Al acabar, qmax = max(qmax, q final). El mismo n en las dos ramas (pág. 1641; Duncan et al. 1980, pág. 13) | La fuente; la tensión inicial, por su pág. 1636 («any arbitrary initial stress conditions») |
+| D24 | 6. Poisson | **Por material, una de dos** (decisión de la propietaria, 2026-12-13): **ν constante** (Duncan y Chang 1970, págs. 1642 y 1644; su ec. 15) **o el módulo volumétrico** B = Kb pa (σ3/pa)^m (Duncan et al. 1980, ec. 10), **con sus límites E/3 ≤ B ≤ 17 E** (pág. 18) y la rigidez de su ec. (1), la isótropa con K = B y G = 3BE/(9B − E). La fuente escribe los límites con Et; **se aplican al módulo que actúa (Et, Eur o E_f)**, porque su fin es 0 ≤ νt ≤ 0.49. B es el mismo en carga y en descarga (no depende del nivel de tensión, pág. 13) | Las dos fuentes; la extensión de los límites, dicha aquí |
+| D25 | 8. Esquema | **El de la fuente, resuelto exacto**: el módulo con las tensiones medias del escalón (pág. 1642): la ley resuelve **σfin = σini + D(½(σini + σfin)) Δε** (un Newton local; si no converge, punto fijo; si tampoco, el punto no se puede actualizar y el motor corta el escalón, spec 007). Es la regla del punto medio: de segundo orden, y la hipérbola exacta en el límite (T15). **Los dos saltos del módulo de la fuente se parten donde se alcanzan** (Eur → Et en qmax; (1 − Rf)² Ei → E_f en S = 1), por falsa posición sobre la fracción del incremento, y un escalón cuya media no se encuentra se parte por mitades. La fuente estimaba las medias extrapolando (pág. 1646); aquí no hace falta. **La tangente consistente**, por la función implícita de esa ecuación (derivadas analíticas, comprobadas con diferencias en los tests). Lo que dice el resultado (regla 12): el esquema y el número de escalones. **No se hace** la sustepping de Potts y Zdravković (ap. IX.1.6) | La fuente; Potts y Zdravković como la alternativa conocida |
+| D26 | RF-11: la rotura | **El módulo de rotura de la fuente** (decisión de la propietaria, 2026-12-13): con S ≥ 1 (o (σ1 − σ3)f ≤ 0), **E = E_f, un parámetro del material sin valor por defecto**, > 0; **sin plasticidad**: la tensión puede pasar de la envolvente lo que E_f deje, y lo dice el modo del punto (`SHEAR`) y su recuento con el resultado | La fuente, págs. 1643 y 1648 |
+| D27 | RF-14: σ3 ≤ 0 | **Como la rotura** (decisión de la propietaria, 2026-12-13): **E = E_f** en las dos ramas y el modo `TENSION`. **Ningún módulo baja de E_f**: E = max(Et o Eur, E_f). En la forma E–B, el B de (10) con σ3 ≤ 0 vale 0 y los límites lo llevan a E/3 (continuo con σ3 → 0⁺ si m > 0) | Las fuentes no lo dicen; con c = 0 coincide con su definición ((σ1 − σ3)f = 0) |
+| D28 | 9. Presión de referencia | **pa, un parámetro del material con 1 atm = 101.325 kPa por defecto, mostrado con el resultado y en el informe** (regla 12). La fuente: la presión atmosférica en las unidades de σ3 (Duncan et al. 1980, pág. 8); su fig. 19 la confirma (K = 47 → Ei = 50 t/ft²) | La fuente |
+| D29 | RF-11: con qué no va | **Se niega con su regla (`duncan_chang`)**: el SSR (ni la fuente ni la spec 009 tienen regla para reducir esta ley), el no drenado de la 019 (la fuente hace el no drenado en totales, con los parámetros de un ensayo UU, pág. 1636: es un material más), la consolidación, los elementos infinitos y las variaciones con la profundidad. **Parámetros**: K, Kur, pa, E_f > 0; n ≥ 0 (con n < 0, Ei → ∞ al bajar σ3); 0 < Rf < 1 (pág. 1631); c ≥ 0, 0 ≤ φ < 90°, y c > 0 o φ > 0; ν constante en [0, 0.5); Kb > 0 y m finito | La fuente; lo demás, para no hacer nada en silencio (regla 7) |
+| D30 | RF-13: Python, Rust y el motor | **Solo en la referencia de Python** (tipo 6 en `PYTHON_ONLY`), como D9. **La primera corrección de cada escalón** usa la tangente de la variante con incremento nulo, no la rigidez de E y ν (la ley no tiene un E fijo); el resto del motor no cambia. Los resultados: la ley en la tabla del archivo, qmax en el estado del punto, los modos | D9; spec 007 |
+| D31 | Validación de F | **Identidades en el banco** (regla 8): a σ3 constante y con escalones cada vez más pequeños, **la hipérbola (4)** (segundo orden, y el límite a 1e-6); la rama de descarga con pendiente Eur; ν y B de un tramo isótropo y de uno a volumen constante; el punto y la probeta iguales (D15); los límites de B. **Tres casos de la fuente, como `comparacion`** (con sus curvas calculadas leídas de la figura, con la tolerancia de la lectura escrita antes de medir): **062, `VER-STR-29`**, los triaxiales con descarga de las figs. 15 (densa) y 16 (suelta) con ν = 0.3; **063, `VER-STR-15`**, la zapata circular en arcilla de la fig. 19 (axisimetría); **064, `VER-STR-14`**, la zapata modelo en arena de la fig. 18 (deformación plana), con el K0 y la geometría del pozo que la fuente no da, dichos en la ficha | Regla 1: la curva calculada por la fuente es su resultado, no el de un programa de referencia |
+| D32 | Partes y versiones de F | **F1, v0.0.93**, el motor (la ley, la primera corrección, sus reglas); **F2, v0.0.94**, el modelo, el archivo 18, la traducción, el informe, las operaciones, el banco y la ventana; **F3, v0.0.95**, el caso 062; **F4, v0.0.96**, el caso 063; **F5, v0.0.97**, el caso 064 y el cierre | Como A–E |
 
 ### Consecuencias en el resto del proyecto
 
@@ -232,14 +282,15 @@ pruebas, en la referencia en Python y en el modelo de un elemento.
 **Duncan-Chang (`DC`), parte F, a la espera de la fuente (D1)**
 
 - RF-11: EL SISTEMA integra la ley hiperbólica de Duncan y Chang (1970) con su módulo tangente de
-  carga, su módulo de descarga-recarga, el coeficiente de Poisson de la fuente y rotura de
-  Mohr-Coulomb (008).
+  carga, su módulo de descarga-recarga, ν constante o el módulo volumétrico de Duncan et al. (1980)
+  y el módulo de rotura de la fuente (D22, D24, D26).
 - RF-12: EL SISTEMA decide carga o descarga-recarga con el criterio de la fuente, guarda en cada
-  punto la variable de historia que lo decide y la da con el resultado.
+  punto la variable de historia que lo decide y la da con el resultado (D23).
 - RF-13: EL SISTEMA muestra con el resultado la presión de referencia, el esquema de integración del
-  módulo dentro del escalón y el número de escalones (regla 12).
+  módulo dentro del escalón y el número de escalones (regla 12; D25, D28).
 - RF-14: SI la tensión que gobierna el módulo deja de ser de compresión, o el módulo se anula,
-  ENTONCES EL SISTEMA hace lo que diga la fuente y lo dice; no devuelve un módulo nulo ni negativo.
+  ENTONCES EL SISTEMA usa el módulo de rotura y lo dice; no devuelve un módulo nulo ni negativo
+  (D27).
 
 ## Validación numérica
 
@@ -251,13 +302,14 @@ pruebas, en la referencia en Python y en el modelo de un elemento.
 | Giro de los ejes | Identidad | α y α + 180° iguales; material y carga girados lo mismo dan lo mismo en ejes del material |
 | El banco | Identidad (RF-7) y JCZ §4.5, §6.3–6.4 | Las mismas curvas en los dos niveles con la elástica, la anisótropa y Mohr-Coulomb; la pendiente E del triaxial elástico; la resistencia de Mohr-Coulomb (4.10) en el triaxial |
 | Regla 7 | — | Cada constante, el ángulo y el tipo mueven el número; en el banco, cada control y el elemento |
-| Parte F: `VER-STR-29` y el punto Duncan-Chang | Duncan y Chang (1970) | q–εa de la arena suelta; la hipérbola en un triaxial a σ3 constante. `-14` y `-15`, numérica publicada de Tomlinson (2001) |
+| El punto Duncan-Chang (parte F) | Duncan y Chang (1970), ecs. (4), (12), (13); Duncan et al. (1980), ec. (10) y pág. 18 | La hipérbola (4) a σ3 constante, al converger los escalones (segundo orden); la pendiente Eur de la descarga; ν y B; el punto y la probeta iguales (D31) |
+| 062 (`VER-STR-29`), comparación | Duncan y Chang (1970), figs. 15 y 16, sus curvas calculadas | εa en los vértices de las trayectorias con descarga, leídas de la figura |
+| 063 (`VER-STR-15`), comparación | Duncan y Chang (1970), fig. 19 | El asiento frente a la presión de la zapata circular en arcilla, leído de la figura |
+| 064 (`VER-STR-14`), comparación | Duncan y Chang (1970), fig. 18 | El asiento frente a la presión de la zapata modelo en arena, leído de la figura |
 
 ## Fuentes por conseguir
 
-- **Duncan y Chang (1970)**, *J. Soil Mech. Found. Div.*, ASCE, 96(SM5), 1629–1653 (D1, para la
-  parte F); y si puede ser **Duncan et al. (1980)**, UCB/GT/80-01 (el módulo volumétrico y el
-  criterio de descarga posterior).
+- ~~Duncan y Chang (1970) y Duncan et al. (1980)~~: conseguidos (2026-12-13, ahora en `09_Suelos_elasticidad_no_lineal`).
 - Tomlinson (2001), *Foundation Design and Construction*, 7.ª ed., para `VER-STR-14` y `-15`.
 - Amadei (1983) completaría D19 (la solución del hueco), que se comprueba como identidad sin él.
 
@@ -297,7 +349,7 @@ pruebas, en la referencia en Python y en el modelo de un elemento.
 - [x] El banco con su identidad de RF-7 en verde y con dientes
 - [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
 - [x] Changelog con lo encontrado; fichas con su «Seguimiento»
-- [ ] Parte F: con la fuente, Duncan-Chang y `VER-STR-29`; sin ella, la decisión de la propietaria
+- [ ] Parte F: Duncan-Chang con su prueba en un punto contra la fuente y los casos 062 a 064
 
 ## Los RF, uno a uno (2026-12-12)
 
@@ -313,12 +365,16 @@ pruebas, en la referencia en Python y en el modelo de un elemento.
 | RF-8 | Hecho: p, q, el desviador, εv, εq, σ1/σ3, en compresión positiva; el CSV | `model/laboratory.py`; `test_laboratory_v0090` |
 | RF-9 | Hecho: Propiedades > Definir materiales y Análisis > Ensayo de laboratorio…, traducidos | `gui/dialogs/materials.py`, `gui/dialogs/laboratory.py`; `test_gui_anisotropic_v0091` |
 | RF-10 | Hecho para la anisótropa: la referencia (Rust delega), su prueba en un punto contra la fuente, los signos en tracción positiva | `test_anisotropic_engine_v0088` |
-| RF-11 a RF-14 | **Parte F, sin programar: espera Duncan y Chang (1970)** (D1) | — |
+| RF-11 | Hecho: Et, Eur, ν constante o B, E_f (D22–D27) | `engine/reference/duncan_chang.py`; `test_duncan_chang_engine_v0093` |
+| RF-12 | Hecho: el criterio de la fuente con qmax en el estado del punto (D23), que el factor de resistencia no lee como marca | `duncan_chang.py`, `results/queries.py`; `test_duncan_chang_engine_v0093`, `test_duncan_chang_model_v0094` |
+| RF-13 | Hecho: pa, la forma de ν, el esquema del escalón y su dependencia del número de escalones con el resultado y en el informe | `model/translate.py`, `report/info.py`; `test_duncan_chang_model_v0094` |
+| RF-14 | Hecho: E_f con σ3 ≤ 0 y en rotura, nunca por debajo (D26, D27) | `duncan_chang.py`; `test_duncan_chang_engine_v0093` |
+| Casos de F | 062 dentro de su tolerancia (v0.0.95); **063 y 064 parados**: el Newton no converge con la ley de la fuente (CHANGELOG_v0.0.95) | `test_case_062_v0095` |
 
 ## Dudas abiertas
 
 Las del borrador, resueltas en las decisiones: la 1 en D3, la 2 en D4, la 3 en D5, la 4 en D6, la 7
-en D11, la 10 en D12 y la 11 en D14 y D18. **Las 5, 6, 8 y 9 (Duncan-Chang) esperan la fuente (D1)**.
+en D11, la 10 en D12 y la 11 en D14 y D18. Las de Duncan-Chang, con la fuente (2026-12-13): la 5 en D23, la 6 en D24, la 8 en D25 y la 9 en D28.
 
 Las referencias P16 y P16b son de la carpeta A del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/`, `reproducciones/`); T00, T07a y T07c,

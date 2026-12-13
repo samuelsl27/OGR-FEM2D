@@ -67,7 +67,10 @@ WITH_WEIGHT = (md.FIELD_AND_BODY, md.BODY_FORCE)
 #: the laws (spec 008, D15) and the matches of Drucker-Prager, as shown
 LAW_NAMES = ((md.ELASTIC_LAW, "Elastic"), (md.MOHR_COULOMB, "Mohr-Coulomb"),
              (md.DRUCKER_PRAGER, "Drucker-Prager"), (md.HOEK_BROWN, "Generalized Hoek-Brown"),
-             (md.POWER_CURVE, "Power curve"), (md.ANISOTROPIC, "Elastic, anisotropic"))
+             (md.POWER_CURVE, "Power curve"), (md.ANISOTROPIC, "Elastic, anisotropic"),
+             (md.DUNCAN_CHANG, "Duncan-Chang (hyperbolic)"))
+#: the two forms of Poisson's ratio of Duncan-Chang (spec 022, D24)
+DC_FORM_NAMES = ((md.DC_CONSTANT, "Constant ν"), (md.DC_BULK, "Bulk modulus B"))
 #: the two anisotropic materials (spec 022, D4)
 ANISO_NAMES = ((md.TRANSVERSE, "Transversely isotropic"), (md.ORTHOTROPIC, "Orthotropic"))
 FIT_NAMES = (("plane_strain", "Plane strain match"), ("outer", "Outer cone (compression)"),
@@ -89,8 +92,11 @@ def entry(mat: md.Material) -> str:
     name = mat.name or mat.id
     if not incomplete(mat):
         return name
-    return name + "  " + (tr("(constants to be given)") if mat.law == md.ANISOTROPIC
-                          else tr("(E and ν to be given)"))
+    if mat.law == md.ANISOTROPIC:
+        return name + "  " + tr("(constants to be given)")
+    if mat.law == md.DUNCAN_CHANG:
+        return name + "  " + tr("(parameters to be given)")
+    return name + "  " + tr("(E and ν to be given)")
 
 
 class MaterialsDialog(QDialog):
@@ -263,6 +269,7 @@ class MaterialsDialog(QDialog):
         self.pages.addWidget(pc_page)
         self.f[md.POWER_CURVE] = pc
         self.pages.addWidget(self._anisotropic_page(m))
+        self.pages.addWidget(self._duncan_chang_page(m))
         lay.addWidget(self.pages)
         # the variations with depth (spec 020, D13)
         self.variations_button = QPushButton(tr("Variation with Depth..."))
@@ -315,6 +322,59 @@ class MaterialsDialog(QDialog):
         self.f[md.ANISOTROPIC] = an
         return page
 
+    def _duncan_chang_page(self, m) -> QWidget:
+        """Duncan-Chang (spec 022, part F): its strength, its moduli, pa, the
+        modulus past failure and the form of Poisson's ratio."""
+        none = tr("(to be given)")
+        p = lambda q, **kw: Number(m, None, q, none_text=none, **kw)      # noqa: E731
+        dc = {"cohesion": p(Q.PRESSURE, lo=-1.0),
+              "phi": p(Q.ANGLE, decimals=2, lo=-1.0, hi=89.99),
+              "dc_k": p(Q.DIMENSIONLESS, decimals=2, lo=-1.0),
+              "dc_kur": p(Q.DIMENSIONLESS, decimals=2, lo=-1.0),
+              "dc_n": p(Q.DIMENSIONLESS, decimals=3, lo=-1.0, hi=5.0),
+              "dc_rf": p(Q.DIMENSIONLESS, decimals=3, lo=-1.0, hi=1.0),
+              "dc_ef": p(Q.PRESSURE, lo=-1.0),
+              "dc_pa": Number(m, md.DC_PA, Q.PRESSURE, lo=0.0),
+              "dc_kb": p(Q.DIMENSIONLESS, decimals=2, lo=-1.0),
+              "dc_m": p(Q.DIMENSIONLESS, decimals=3, lo=-5.0, hi=5.0)}
+        page = QWidget()
+        form = QFormLayout(page)
+        for name, text in (("cohesion", "Cohesion c"), ("phi", "Friction angle φ"),
+                           ("dc_k", "Modulus number K"),
+                           ("dc_kur", "Unloading-reloading modulus number Kur"),
+                           ("dc_n", "Modulus exponent n"), ("dc_rf", "Failure ratio Rf"),
+                           ("dc_ef", "Modulus past failure E_f"),
+                           ("dc_pa", "Reference pressure pa (1 atm)")):
+            form.addRow(tr(text), dc[name].box)
+        self.dc_poisson = QComboBox()
+        for key, text in DC_FORM_NAMES:
+            self.dc_poisson.addItem(tr(text), key)
+        form.addRow(tr("Poisson's ratio"), self.dc_poisson)
+        form.addRow(tr("Bulk modulus number Kb"), dc["dc_kb"].box)
+        form.addRow(tr("Bulk modulus exponent m"), dc["dc_m"].box)
+        note = QLabel(tr("Duncan and Chang (1970): Et = (1 − Rf S)² K pa (σ3/pa)^n in primary "
+                         "loading, with S = (σ1 − σ3)/(σ1 − σ3)f and the strength of "
+                         "Mohr-Coulomb; Eur = Kur pa (σ3/pa)^n below the largest deviator so "
+                         "far. Past the strength, and with σ3 ≤ 0, the modulus is E_f, with no "
+                         "plasticity. ν constant is the ν above; the bulk modulus is B = Kb pa "
+                         "(σ3/pa)^m within E/3 and 17 E (Duncan et al. 1980). The result "
+                         "depends on the number of steps of each stage. It is integrated by the "
+                         "reference in Python, also with the Rust engine: slower."))
+        note.setWordWrap(True)
+        form.addRow(note)
+        self.dc_form = form
+        self.dc_poisson.currentIndexChanged.connect(self._show_dc_form)
+        self.f[md.DUNCAN_CHANG] = dc
+        return page
+
+    def _show_dc_form(self) -> None:
+        """Kb and m only with the bulk modulus; ν (above) only with ν
+        constant (rule 7)."""
+        bulk = self.dc_poisson.currentData() == md.DC_BULK
+        for name in ("dc_kb", "dc_m"):
+            self.dc_form.setRowVisible(self.f[md.DUNCAN_CHANG][name].box, bulk)
+        self._show_stiffness()
+
     def _show_kind(self) -> None:
         """E3 and ν23 only in the orthotropic material (D4: in the
         transversely isotropic one they follow from the others)."""
@@ -324,13 +384,20 @@ class MaterialsDialog(QDialog):
 
     def _show_stiffness(self) -> None:
         """E and ν, not with the anisotropic law, whose stiffness is its
-        constants (rule 7); the variations with depth neither (D8)."""
-        aniso = self.law.currentData() == md.ANISOTROPIC
-        on = self._shown_id is not None and not aniso
-        for box in (self.E.box, self.nu.box, self.variations_button):
-            box.setEnabled(on)
-            box.setToolTip(tr("The anisotropic law has its own constants: below.")
-                           if aniso else "")
+        constants (rule 7); the variations with depth neither (D8). With
+        Duncan-Chang, no E (its modulus is K pa (σ3/pa)^n), ν only constant,
+        and no variations (D29)."""
+        law = self.law.currentData()
+        aniso = law == md.ANISOTROPIC
+        dc = law == md.DUNCAN_CHANG
+        bulk = dc and self.dc_poisson.currentData() == md.DC_BULK
+        shown = self._shown_id is not None
+        why = (tr("The anisotropic law has its own constants: below.") if aniso else
+               tr("Duncan-Chang has its own modulus: below.") if dc else "")
+        for box, on in ((self.E.box, not (aniso or dc)), (self.nu.box, not (aniso or bulk)),
+                        (self.variations_button, not (aniso or dc))):
+            box.setEnabled(shown and on)
+            box.setToolTip("" if on else why)
 
     def _variations(self) -> None:
         """The variations with depth of the material shown, applied by
@@ -349,12 +416,15 @@ class MaterialsDialog(QDialog):
         """The mark of the SSR: only a plastic law has a strength to reduce
         (spec 009, D11); Hoek-Brown is not reduced (D9)."""
         law = self.law.currentData()
-        on = self._shown_id is not None and law not in md.ELASTIC_LAWS
+        on = self._shown_id is not None and law not in md.ELASTIC_LAWS + (md.DUNCAN_CHANG,)
         self.ssr.setEnabled(on)
         self.ssr.setToolTip("" if on else tr("An elastic material has no strength to reduce."))
         self.ssr_note.setText(tr("Hoek-Brown is not reduced (Benz et al. 2008 is not read yet): "
                                  "leave it unmarked; the calculation refuses it marked.")
-                              if law == md.HOEK_BROWN else "")
+                              if law == md.HOEK_BROWN else
+                              tr("Duncan-Chang is not reduced: the calculation refuses the "
+                                 "strength reduction with it (spec 022, D29).")
+                              if law == md.DUNCAN_CHANG else "")
 
     def _page(self, fields: dict, rows) -> QWidget:
         page = QWidget()
@@ -431,7 +501,9 @@ class MaterialsDialog(QDialog):
                 box.set(getattr(mat, name))
         self.fit.setCurrentIndex(max(self.fit.findData(mat.fit), 0))
         self.aniso_kind.setCurrentIndex(max(self.aniso_kind.findData(mat.aniso_kind), 0))
+        self.dc_poisson.setCurrentIndex(max(self.dc_poisson.findData(mat.dc_poisson), 0))
         self._show_kind()
+        self._show_dc_form()
         self._show_stiffness()
         self._show_gsi()
         self._show_weight()
@@ -470,11 +542,18 @@ class MaterialsDialog(QDialog):
         if now["law"] == md.ANISOTROPIC:
             # E and nu are not its stiffness (the operation takes them away)
             now.pop("E"), now.pop("nu")
+        bulk = self.dc_poisson.currentData() == md.DC_BULK
+        if now["law"] == md.DUNCAN_CHANG:
+            # E is not its modulus (the operation takes it away); nu, not with B
+            now.pop("E")
+            if bulk:
+                now.pop("nu")
         out = {k: v for k, v in now.items() if v is not None and v != getattr(mat, k)}
         law = self.law.currentData()
         clear = []
         hidden = (("e3", "nu23") if law == md.ANISOTROPIC
-                  and self.aniso_kind.currentData() == md.TRANSVERSE else ())
+                  and self.aniso_kind.currentData() == md.TRANSVERSE else
+                  ("dc_kb", "dc_m") if law == md.DUNCAN_CHANG and not bulk else ())
         for name, box in self.f.get(law, {}).items():
             v = None if name in hidden else box.value()
             if v is None and getattr(mat, name) is not None \
@@ -486,6 +565,8 @@ class MaterialsDialog(QDialog):
             out["fit"] = self.fit.currentData()
         if law == md.ANISOTROPIC and self.aniso_kind.currentData() != mat.aniso_kind:
             out["aniso_kind"] = self.aniso_kind.currentData()
+        if law == md.DUNCAN_CHANG and self.dc_poisson.currentData() != mat.dc_poisson:
+            out["dc_poisson"] = self.dc_poisson.currentData()
         if self.ssr.isChecked() != mat.ssr:
             out["ssr"] = self.ssr.isChecked()
         for name, box in (("sat_unit_weight", self.sat_unit_weight), ("k", self.k),
@@ -505,7 +586,7 @@ class MaterialsDialog(QDialog):
         mat = self.shown()
         lost = [shown for shown, name, box in (("E", "E", self.E), ("ν", "nu", self.nu))
                 if mat is not None and box.value() is None and getattr(mat, name) is not None
-                and self.law.currentData() != md.ANISOTROPIC]
+                and self.law.currentData() not in (md.ANISOTROPIC, md.DUNCAN_CHANG)]
         if lost:                        # the operation cannot take them away (D16): said
             self.error.setText(tr("%s cannot be taken away once given: write its value.")
                                % ", ".join(lost))

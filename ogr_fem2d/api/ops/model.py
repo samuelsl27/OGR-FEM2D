@@ -194,12 +194,12 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
 # ------------------------------------------------------------- materials
 _MATERIAL = {"name": str, "E": float, "nu": float, "unit_weight": float,
              "initial_loading": str, "color": str, "law": str, "fit": str, "ssr": bool,
-             "use_sat_unit_weight": bool, "aniso_kind": str}
+             "use_sat_unit_weight": bool, "aniso_kind": str, "dc_poisson": str}
 #: the values of a material that may be cleared besides the laws' (spec 010)
 _CLEARED = ("sat_unit_weight", "k", "kz")
 #: the parameters of the plastic laws (spec 008, D15), all numbers
 _LAW_NUMBERS = tuple(sorted({n for names in md.LAW_PARAMETERS.values() for n in names}
-                           - {"fit", "aniso_kind"}))
+                           - {"fit", "aniso_kind", "dc_poisson"}))
 
 
 @OPERATIONS.operation("material_set", toolset="model", mutates=True)
@@ -227,7 +227,12 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                  e1: Optional[float] = None, e2: Optional[float] = None,
                  e3: Optional[float] = None, nu12: Optional[float] = None,
                  nu13: Optional[float] = None, nu23: Optional[float] = None,
-                 g12: Optional[float] = None, aniso_angle: Optional[float] = None) -> dict:
+                 g12: Optional[float] = None, aniso_angle: Optional[float] = None,
+                 dc_k: Optional[float] = None, dc_kur: Optional[float] = None,
+                 dc_n: Optional[float] = None, dc_rf: Optional[float] = None,
+                 dc_ef: Optional[float] = None, dc_pa: Optional[float] = None,
+                 dc_poisson: Optional[str] = None, dc_kb: Optional[float] = None,
+                 dc_m: Optional[float] = None) -> dict:
     """Create a material (without ``material``) or change one: name, E and
     nu (kPa; none until given), unit weight (kN/m3), initial loading
     (field_stress, field_stress_and_body_force, body_force, none), colour;
@@ -253,7 +258,15 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     law is set); aniso_kind transverse (e1, e2, nu12, nu13, g12; plane of
     isotropy 1-3) or orthotropic (also e3, nu23), kPa, nu_ij = -eps_j/eps_i
     under a stress along i; aniso_angle, degrees from x to axis 1,
-    anticlockwise (0 by default); axis 3 is out of the plane."""
+    anticlockwise (0 by default); axis 3 is out of the plane. duncan_chang
+    (spec 022, part F): the hyperbolic law of Duncan and Chang (1970) with
+    no E (it is cleared when the law is set): cohesion and phi (degrees) of
+    its strength, dc_k and dc_kur (the modulus numbers of primary loading and
+    of unloading-reloading), dc_n (exponent), dc_rf (failure ratio, 0 to 1),
+    dc_ef (kPa, the modulus past failure and with sigma_3 <= 0), dc_pa (kPa,
+    101.325 by default); dc_poisson constant (nu, the material's) or bulk
+    (dc_kb, dc_m: B = Kb pa (sigma_3/pa)^m, Duncan et al. 1980; nu is
+    cleared)."""
     args = dict(name=name, E=E, nu=nu, unit_weight=unit_weight, initial_loading=initial_loading,
                 color=color, law=law, cohesion=cohesion, phi=phi, psi=psi, tension=tension,
                 residual_cohesion=residual_cohesion, residual_phi=residual_phi,
@@ -263,7 +276,9 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                 sat_unit_weight=sat_unit_weight, use_sat_unit_weight=use_sat_unit_weight,
                 k=k, kz=kz, pc_a=pc_a, pc_b=pc_b, pc_d=pc_d, pc_dilation=pc_dilation,
                 aniso_kind=aniso_kind, e1=e1, e2=e2, e3=e3, nu12=nu12, nu13=nu13, nu23=nu23,
-                g12=g12, aniso_angle=aniso_angle)
+                g12=g12, aniso_angle=aniso_angle, dc_k=dc_k, dc_kur=dc_kur, dc_n=dc_n,
+                dc_rf=dc_rf, dc_ef=dc_ef, dc_pa=dc_pa, dc_poisson=dc_poisson, dc_kb=dc_kb,
+                dc_m=dc_m)
     given = {k: coerce_value(v, _MATERIAL.get(k, float), k) for k, v in args.items()
              if v is not None}
     if "initial_loading" in given and given["initial_loading"] not in md.INITIAL_LOADINGS:
@@ -274,6 +289,8 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
         raise unknown("fit", given["fit"], list(md.DP_FITS))
     if "aniso_kind" in given and given["aniso_kind"] not in md.ANISO_KINDS:
         raise unknown("anisotropic kind", given["aniso_kind"], list(md.ANISO_KINDS))
+    if "dc_poisson" in given and given["dc_poisson"] not in md.DC_FORMS:
+        raise unknown("form of Poisson's ratio", given["dc_poisson"], list(md.DC_FORMS))
     clearable = [n for n in _LAW_NUMBERS if n not in md.DEFAULTED_PARAMETERS] + list(_CLEARED)
     for item in clear or []:
         if item not in clearable:
@@ -298,6 +315,15 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
             else:
                 values.setdefault("aniso_kind", md.TRANSVERSE)
                 values.setdefault("aniso_angle", 0.0)
+            if values["law"] == md.DUNCAN_CHANG:
+                # its modulus is K pa (sigma_3/pa)^n: E goes (spec 022, rule 7)
+                values.setdefault("E", None)
+            else:
+                values.setdefault("dc_pa", md.DC_PA)
+                values.setdefault("dc_poisson", md.DC_CONSTANT)
+        if values.get("dc_poisson") == md.DC_BULK:
+            # Poisson's ratio from the bulk modulus: nu goes (spec 022, rule 7)
+            values.setdefault("nu", None)
         if material is None:
             out["material"] = ed.next_material_id(m)
             return ed.add_material(m, out["material"], **values)

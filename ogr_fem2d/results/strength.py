@@ -21,6 +21,8 @@ formula of its own:
       Phi = (cos theta - sin theta sin phi / sqrt 3) sqrt(J2) + p sin phi - c cos phi,
   so sqrt(J2)_max = (c cos phi - p sin phi) / (cos theta - sin theta sin phi / sqrt 3);
 * Drucker-Prager, Eq. (6.121): sqrt(J2)_max = xi c - eta p;
+* Duncan-Chang (spec 022, part F): its strength is Mohr-Coulomb's with its
+  c and phi (Duncan and Chang 1970, Eq. 6), the same formula;
 * generalized Hoek-Brown (Clausen 2007, Eq. 6.7): along the ray of the
   point's deviator from its mean stress, the scale that meets the
   criterion, by bisection (the criterion has no closed form in invariants
@@ -48,6 +50,7 @@ from ..engine.reference import drucker_prager as dp
 from ..engine.reference import hoek_brown as hb
 from ..engine.reference import mohr_coulomb as mc
 from ..engine.reference.anisotropic import ELASTIC_LAWS
+from ..engine.reference.duncan_chang import DuncanChang
 
 #: Why a point has no factor.
 ELASTIC, HYDROSTATIC, TENSION = "elastic", "hydrostatic", "tension"
@@ -77,13 +80,13 @@ def factor(law, stress, state=()) -> tuple[float, str | None]:
     (tension positive) with the point's ``state``."""
     if isinstance(law, ELASTIC_LAWS):
         return math.nan, ELASTIC
-    if getattr(law, "n_state", 0) and state and state[0]:
+    if getattr(law, "brittle", False) and state and state[0]:
         law = law.residual()
     p, root, theta, s = _invariants(stress)
     if root <= 1e-12 * max(1.0, abs(p)):
         return math.nan, HYDROSTATIC
-    if isinstance(law, mc.MohrCoulomb):
-        if law.tension is not None and s[0] > law.tension:
+    if isinstance(law, (mc.MohrCoulomb, DuncanChang)):
+        if getattr(law, "tension", None) is not None and s[0] > law.tension:
             return math.nan, TENSION
         sf, cf = math.sin(law.phi), math.cos(law.phi)
         top = law.cohesion * cf - p * sf

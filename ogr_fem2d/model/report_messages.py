@@ -103,6 +103,11 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.law.anisotropic.orthotropic",
           "anisotropic elastic, orthotropic: E1 {e1}, E2 {e2}, E3 {e3}, nu12 {nu12}, nu13 {nu13}, "
           "nu23 {nu23}, G12 {g12}, angle of axis 1 from x {angle} deg"),
+    _spec("fem.report.law.duncan_chang",
+          "Duncan-Chang: K {k}, Kur {kur}, n {n}, Rf {rf}, c {c}, phi {phi} deg, pa {pa}, "
+          "modulus past failure {ef}, {poisson}"),
+    _spec("fem.report.law.duncan_chang.constant", "nu {nu} constant"),
+    _spec("fem.report.law.duncan_chang.bulk", "bulk modulus Kb {kb}, m {m}"),
     _spec("fem.report.law.power_curve",
           "power curve: tau = a (sigma_n + d)^b with a {a}, b {b}, d {d}, dilatancy ratio {r}"),
     _spec("fem.report.law.drucker_prager",
@@ -445,6 +450,29 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "of the plane, eps_z = 0 in plane strain; integrated by the reference in Python, also "
           "when the engine is Rust (spec 022, D3, D6, D9)"),
     _spec("fem.deciding.aniso_angle", "material {material}: angle of axis 1 from x"),
+    # Duncan-Chang (spec 022, part F; rule 12)
+    _spec("fem.deciding.duncan_chang", "material {material}: Duncan-Chang K, Kur, n, Rf, E_f"),
+    _spec("fem.deciding.duncan_chang.why",
+          "Et = (1 - Rf S)^2 K pa (sigma_3/pa)^n in primary loading, Eur = Kur pa (sigma_3/pa)^n "
+          "below the largest deviator so far (the initial stress counts); E_f past the strength "
+          "and with sigma_3 <= 0 (Duncan and Chang 1970; spec 022, D23, D26, D27); integrated by "
+          "the reference in Python, also when the engine is Rust"),
+    _spec("fem.deciding.dc_pa", "material {material}: reference pressure pa"),
+    _spec("fem.deciding.dc_pa.why",
+          "the atmospheric pressure in the units of the stresses; 1 atm = 101.325 kPa by default "
+          "(Duncan et al. 1980, p. 8; spec 022, D28)"),
+    _spec("fem.deciding.dc_poisson", "material {material}: Poisson's ratio of Duncan-Chang"),
+    _spec("fem.deciding.dc_poisson.constant", "constant (Duncan and Chang 1970, p. 1642)"),
+    _spec("fem.deciding.dc_poisson.bulk",
+          "the bulk modulus B = Kb pa (sigma_3/pa)^m within E/3 and 17 E (Duncan et al. 1980, "
+          "Eq. 10 and p. 18)"),
+    _spec("fem.deciding.dc_scheme", "material {material}: modulus within a step"),
+    _spec("fem.deciding.dc_scheme.value", "the average stresses of the step"),
+    _spec("fem.deciding.dc_scheme.why",
+          "the modulus of the average sigma_1 and sigma_3 of the step (Duncan and Chang 1970, "
+          "p. 1642), solved exactly, with the jumps of the modulus split where they are reached; "
+          "second order in the steps: the result depends on the number of steps of each stage "
+          "(spec 022, D25)"),
     _spec("fem.deciding.aniso_angle.why",
           "degrees, anticlockwise; 0 by default: axis 1 along x (spec 022, D5)"),
     _spec("fem.deciding.pc_dilation.why",

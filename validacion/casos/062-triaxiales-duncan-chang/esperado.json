@@ -1,0 +1,182 @@
+{
+  "id": "062-triaxiales-duncan-chang",
+  "ficha": "VER-STR-29",
+  "fuente": "Duncan y Chang (1970), J. Soil Mech. Found. Div., ASCE, 96(SM5), 1629-1653: ecs. (5), (6), (12), (13), (15); tabla 1; trayectorias de las pags. 1645-1646; curvas calculadas de las figs. 15 y 16",
+  "tipo_referencia": "publicada",
+  "tolerancia_absoluta": 0.0002,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 022, T14, 2026-12-13): la lectura de la figura (+-0.01 % en la 15, tres pixeles del escaneo) mas lo que la fuente no dice de su calculo (+-0.01 %); en la 16, +-0.05 % de la lectura y +-0.09 % de la trayectoria leida",
+  "unidades": {
+    "tension": "kPa",
+    "kg_cm2": 98.0665,
+    "deformacion": "axial, acortamiento positivo, adimensional (los % de la figura / 100)"
+  },
+  "material_comun": {
+    "ley": "duncan_chang",
+    "c": 0.0,
+    "pa": 101.325,
+    "poisson": "constante",
+    "nu": 0.3,
+    "E_f": "no actua (S < 1)"
+  },
+  "modelo": {
+    "analisis": "axisimetria",
+    "malla": {
+      "elemento": "Q8",
+      "probeta": "el cuadrado 1 x 1 del banco (engine/laboratory.specimen), 2 x 2 puntos de Gauss"
+    }
+  },
+  "variantes": [
+    {
+      "nombre": "densa",
+      "figura": 15,
+      "material": {
+        "K": 2000.0,
+        "Kur": 2120.0,
+        "n": 0.54,
+        "Rf": 0.91,
+        "phi": 36.5
+      },
+      "inicial_kg_cm2": 3.0,
+      "tramos_kg_cm2": [
+        {
+          "a": "B",
+          "sigma3": 3.0,
+          "q": 3.9
+        },
+        {
+          "a": "C",
+          "sigma3": 3.0,
+          "q": 0.5
+        },
+        {
+          "a": "D",
+          "sigma3": 3.0,
+          "q": 6.65
+        },
+        {
+          "a": "E",
+          "sigma3": 3.0,
+          "q": 0.5
+        },
+        {
+          "a": "F",
+          "sigma3": 3.0,
+          "q": 6.85
+        },
+        {
+          "a": "G",
+          "sigma3": 3.0,
+          "q": 3.9
+        },
+        {
+          "a": "H",
+          "sigma3": 2.0,
+          "q": 4.15
+        },
+        {
+          "a": "I",
+          "sigma3": 2.0,
+          "q": 0.6
+        }
+      ],
+      "comparaciones": [
+        {
+          "vertice": "B",
+          "eps_a": 0.0019
+        },
+        {
+          "vertice": "C",
+          "eps_a": 0.001
+        },
+        {
+          "vertice": "D",
+          "eps_a": 0.00577
+        },
+        {
+          "vertice": "E",
+          "eps_a": 0.004215
+        },
+        {
+          "vertice": "F",
+          "eps_a": 0.0063
+        },
+        {
+          "vertice": "G",
+          "eps_a": 0.00557
+        },
+        {
+          "vertice": "H",
+          "eps_a": 0.00551
+        },
+        {
+          "vertice": "I",
+          "eps_a": 0.00442
+        }
+      ],
+      "tolerancia_absoluta": 0.0002
+    },
+    {
+      "nombre": "suelta",
+      "figura": 16,
+      "material": {
+        "K": 295.0,
+        "Kur": 1090.0,
+        "n": 0.65,
+        "Rf": 0.9,
+        "phi": 30.4
+      },
+      "inicial_kg_cm2": 3.0,
+      "tramos_kg_cm2": [
+        {
+          "a": "B",
+          "sigma3": 3.0,
+          "q": 4.65
+        },
+        {
+          "a": "C",
+          "sigma3": 3.0,
+          "q": 0.85
+        },
+        {
+          "a": "D",
+          "sigma3": 3.0,
+          "q": 5.55
+        },
+        {
+          "a": "E",
+          "sigma3": 4.95,
+          "q": 5.0
+        },
+        {
+          "a": "F",
+          "sigma3": 4.95,
+          "q": 0.7
+        },
+        {
+          "a": "G",
+          "sigma3": 3.0,
+          "q": 1.2
+        }
+      ],
+      "comparaciones": [
+        {
+          "vertice": "B",
+          "eps_a": 0.0235
+        },
+        {
+          "vertice": "C",
+          "eps_a": 0.023
+        }
+      ],
+      "tolerancia_absoluta": 0.0015,
+      "trayectoria": "leida del panel izquierdo de la fig. 16, +-0.05 kg/cm2"
+    }
+  ],
+  "escalones": {
+    "por_tramo": 400,
+    "convergencia": "con el doble por tramo, |delta eps_a| <= 1e-6 en cada vertice",
+    "nota": "escrito antes de medir con 200 por tramo; medido el 2026-12-13, con 200 la arena suelta no cumplia el criterio de los escalones (D movia 1.24e-6 de 200 a 400): 400, que lo cumple (la tolerancia contra la fuente no cambia)"
+  },
+  "niveles": "los valores, en el punto con 400 escalones por tramo; la probeta de un Q8 en axisimetria (la de la ficha) da la curva del punto a 1e-8 en la trayectoria densa con 10 escalones por tramo (una fase por escalon: con 200, minutos) (D15)",
+  "notas": "Leido el 2026-12-13 antes de ejecutar el programa (spec 022, T14): recortes ampliados con los ejes calibrados por los lados del recuadro (escaneo girado 1.7 grados); para identificar los vertices entre las lineas a trazos se contrasto la lectura a mano con la hiperbola (4)."
+}

@@ -53,6 +53,7 @@ from .reference.link import LinkLaw
 from .reference.mohr_coulomb import MohrCoulomb
 from .reference.power_curve import PowerCurve, power_curve_problems
 from .reference.anisotropic import Anisotropic, anisotropic_problems
+from .reference.duncan_chang import DuncanChang, duncan_chang_problems
 from .reference.solver import Automatic, LineSearch, Regularized, factor_problems
 from .reference.quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
 
@@ -112,7 +113,7 @@ class Material:
     the compressibility of its pore water per unit volume of ground (n/Kw;
     0, incompressible water); ``undrained``, whether its excess builds up in
     a stage of no time (D6)."""
-    law: Elastic | MohrCoulomb | DruckerPrager | HoekBrown | PowerCurve | Anisotropic
+    law: Elastic | MohrCoulomb | DruckerPrager | HoekBrown | PowerCurve | Anisotropic | DuncanChang
     unit_weight: float = 0.0
     permeability: tuple[float, float, float] | None = None
     storage: float = 0.0
@@ -488,7 +489,7 @@ RULES = (
     "joint_face", "infinite", "infinite_axisymmetric", "infinite_inactive",
     "link_law", "link", "links_active", "link_node",
     "coupling", "coupling_element", "joint_coupled",
-    "seismic", "point_values", "anisotropic",
+    "seismic", "point_values", "anisotropic", "duncan_chang",
 )
 
 
@@ -670,7 +671,10 @@ def _model_problems(m: EngineModel) -> list[Problem]:
     for k, mat in enumerate(m.materials):
         where = f"material {k}"
         _law_problems(m, mat.law, mat.unit_weight, where, add)
-        if mat.point_values:
+        if mat.point_values and isinstance(mat.law, DuncanChang):
+            add("duncan_chang", where, "Duncan-Chang with parameters varying from point to "
+                                       "point: no source for it (spec 022, D29)")
+        elif mat.point_values:
             _point_value_problems(m, k, mat, sorted(used_points.get(k, ())), where, add)
         _water_problems(mat, where, add)
 
@@ -688,6 +692,13 @@ def _model_problems(m: EngineModel) -> list[Problem]:
 
 def _law_problems(m: EngineModel, law, unit_weight: float, where: str, add) -> None:
     """The rules of a law of a material (spec 002, 008; spec 020, D8)."""
+    if isinstance(law, DuncanChang):
+        # the hyperbolic law (spec 022, D29): its own parameters, no E and nu
+        for why in duncan_chang_problems(law):
+            add("material", where, why)
+        if not (_finite(unit_weight) and unit_weight >= 0.0):
+            add("material", where, "needs unit weight >= 0")
+        return
     if isinstance(law, Anisotropic):
         # the anisotropic elasticity (spec 022, D7): its own constants, no E and nu
         for why in anisotropic_problems(law):
@@ -834,6 +845,12 @@ def _coupling_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
         add("anisotropic", "elements", "an element of an anisotropic material coupled to its "
                                        "pore water: the coupling has no source here with an "
                                        "anisotropic stiffness (spec 022, D8)")
+    if any(c and isinstance(m.materials[mats[e]].law, DuncanChang)
+           for e, c in enumerate(coupled)):
+        add("duncan_chang", "elements", "an element of a Duncan-Chang material coupled to its "
+                                        "pore water: the source does the undrained case in total "
+                                        "stress, with the parameters of an unconsolidated-"
+                                        "undrained test (spec 022, D29)")
     if any(c and any(n == "young" for n, _ in m.materials[mats[e]].point_values)
            for e, c in enumerate(coupled)):
         add("point_values", "elements", "an element coupled to its pore water with E varying "
@@ -1138,20 +1155,25 @@ def _infinite_problems(m: EngineModel) -> list[Problem]:
             add("anisotropic", where, "an infinite element on an element of an anisotropic "
                                       "material: it takes the E and nu of an isotropic one "
                                       "(spec 016; spec 022, D8)")
+        if _anisotropic_somewhere(m, f.element, DuncanChang):
+            add("duncan_chang", where, "an infinite element on an element of a Duncan-Chang "
+                                       "material: it takes a constant E and nu (spec 016; "
+                                       "spec 022, D29)")
         if pole is not None:
             for why in _infinite.side_problems(tuple(m.nodes[n] for n in f.nodes), pole):
                 add("infinite", where, why)
     return out
 
 
-def _anisotropic_somewhere(m: EngineModel, e: int) -> bool:
-    """Whether element ``e`` is of an anisotropic material in some stage."""
+def _anisotropic_somewhere(m: EngineModel, e: int, kind=Anisotropic) -> bool:
+    """Whether element ``e`` is of an anisotropic material (of a law of
+    ``kind``) in some stage."""
     tables = [m.element_material] + [s.element_material for s in m.stages
                                      if s.element_material is not None]
     for table in tables:
         k = table[e] if e < len(table) else None
         if isinstance(k, int) and 0 <= k < len(m.materials) \
-                and isinstance(m.materials[k].law, Anisotropic):
+                and isinstance(m.materials[k].law, kind):
             return True
     return False
 

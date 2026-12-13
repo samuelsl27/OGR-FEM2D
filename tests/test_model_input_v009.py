@@ -134,6 +134,10 @@ CASES = {
     "anisotropic": (replace(T, materials=(replace(
         T.materials[0], E=None, nu=None, law=md.ANISOTROPIC, e1=4e7, e2=2e7, nu12=0.2, nu13=0.25,
         g12=4e6, drainage=md.UNDRAINED),)), "material"),
+    # spec 022 (D29): a Duncan-Chang material that is undrained
+    "duncan_chang": (replace(T, materials=(replace(
+        T.materials[0], E=None, nu=0.3, law=md.DUNCAN_CHANG, cohesion=10.0, phi=30.0, dc_k=300.0,
+        dc_kur=600.0, dc_n=0.5, dc_rf=0.85, dc_ef=1.0, drainage=md.UNDRAINED),)), "material"),
 }
 
 

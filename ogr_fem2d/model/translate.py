@@ -296,6 +296,14 @@ def engine_law(mat: md.Material):
             raise md.ModelError([em.Problem("material_incomplete", where,
                                             f"the anisotropic law needs {missing}")])
         return md.anisotropic_law(mat)
+    if mat.law == md.DUNCAN_CHANG:
+        # its own parameters, not E (spec 022, D29): phi in radians
+        form = ("dc_kb", "dc_m") if mat.dc_poisson == md.DC_BULK else ("nu",)
+        missing = [name for name in md.DC_REQUIRED + form if getattr(mat, name) is None]
+        if missing:
+            raise md.ModelError([em.Problem("material_incomplete", where,
+                                            f"the Duncan-Chang law needs {missing}")])
+        return md.duncan_chang_law(mat)
     if mat.E is None or mat.nu is None:
         raise md.ModelError([em.Problem(
             "material_incomplete", where,
@@ -1108,6 +1116,7 @@ LAW_SOURCES = {
     md.HOEK_BROWN: "Clausen (2007), chapter 6",
     md.POWER_CURVE: "Mohr (1900), by Jaeger, Cook and Zimmerman (2007), 4.6",
     md.ANISOTROPIC: "Jaeger, Cook and Zimmerman (2007), 5.10, Eqs. (5.185)-(5.188)",
+    md.DUNCAN_CHANG: "Duncan and Chang (1970), Eqs. (5), (6), (12), (13), (15)",
 }
 
 
@@ -1166,6 +1175,18 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
                     say("fem.deciding.anisotropic.why")))
         out.append((say("fem.deciding.aniso_angle", material=name), mat.aniso_angle,
                     say("fem.deciding.aniso_angle.why")))
+    if mat.law == md.DUNCAN_CHANG:
+        out.append((say("fem.deciding.duncan_chang", material=name),
+                    [mat.dc_k, mat.dc_kur, mat.dc_n, mat.dc_rf, mat.dc_ef],
+                    say("fem.deciding.duncan_chang.why")))
+        out.append((say("fem.deciding.dc_pa", material=name), mat.dc_pa,
+                    say("fem.deciding.dc_pa.why")))
+        out.append((say("fem.deciding.dc_poisson", material=name),
+                    [mat.dc_kb, mat.dc_m] if mat.dc_poisson == md.DC_BULK else mat.nu,
+                    say("fem.deciding.dc_poisson.bulk") if mat.dc_poisson == md.DC_BULK
+                    else say("fem.deciding.dc_poisson.constant")))
+        out.append((say("fem.deciding.dc_scheme", material=name), say("fem.deciding.dc_scheme.value"),
+                    say("fem.deciding.dc_scheme.why")))
     for v in mat.variations:
         out.append((say("fem.deciding.variation", material=name, parameter=v.parameter),
                     [v.reference, v.datum, v.rate, v.cutoff], say("fem.deciding.variation.why")))

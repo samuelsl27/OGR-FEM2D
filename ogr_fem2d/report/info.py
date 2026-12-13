@@ -237,6 +237,13 @@ def _law(mat, u) -> list:
                       nu23=_n(mat.nu23), **values)
         else:
             law = say("fem.report.law.anisotropic.transverse", **values)
+    elif mat.law == md.DUNCAN_CHANG:
+        poisson = (say("fem.report.law.duncan_chang.bulk", kb=_n(mat.dc_kb), m=_n(mat.dc_m))
+                   if mat.dc_poisson == md.DC_BULK
+                   else say("fem.report.law.duncan_chang.constant", nu=_n(mat.nu)))
+        law = say("fem.report.law.duncan_chang", k=_n(mat.dc_k), kur=_n(mat.dc_kur),
+                  n=_n(mat.dc_n), rf=_n(mat.dc_rf), c=stress(mat.cohesion), phi=_n(mat.phi),
+                  pa=stress(mat.dc_pa), ef=stress(mat.dc_ef), poisson=poisson)
     elif mat.law == md.POWER_CURVE:
         law = say("fem.report.law.power_curve", a=_n(mat.pc_a), b=_n(mat.pc_b),
                   d=stress(mat.pc_d), r=_n(mat.pc_dilation))

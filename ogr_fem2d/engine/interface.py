@@ -59,7 +59,9 @@ import numpy as np
 #: 0 elastic; 1 Mohr-Coulomb; 2 Drucker-Prager; 3 Hoek-Brown; 4 the power curve (spec
 #: 020, D10: only in the reference, which the Rust variant hands it to); 5 the
 #: anisotropic elasticity (spec 022, D9: the same; its columns 1 to 8 are E1, E2,
-#: E3, nu12, nu13, nu23, G12 and the angle, not E and nu).
+#: E3, nu12, nu13, nu23, G12 and the angle, not E and nu); 6 Duncan-Chang (spec
+#: 022, D30: the same; its columns 1 to 12 are K, Kur, n, Rf, c, phi, pa, E_f, nu,
+#: Kb, m and the bulk flag).
 #: The LAST column is the same for every law: the viscous term eta_bar =
 #: eta / dt of spec 011 (D16), 0 for the law of the source; only
 #: Mohr-Coulomb and Drucker-Prager take it (D15).
@@ -68,9 +70,10 @@ VISCOSITY = MATERIAL_WIDTH - 1
 MATERIAL_COLUMNS = ("kind", "young", "poisson") + tuple(
     f"p{k}" for k in range(3, VISCOSITY)) + ("viscosity",)
 ELASTIC, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE, ANISOTROPIC = 0, 1, 2, 3, 4, 5
+DUNCAN_CHANG = 6
 #: the kinds with no Rust implementation: a stage with any is integrated by the
 #: reference (compiled.py)
-PYTHON_ONLY = (POWER_CURVE, ANISOTROPIC)
+PYTHON_ONLY = (POWER_CURVE, ANISOTROPIC, DUNCAN_CHANG)
 
 
 @dataclass(frozen=True)

@@ -19,7 +19,8 @@ strains of the directions controlled by strain are imposed and those
 controlled by stress are found by Newton, with the consistent tangent of
 the law, from the converged state at the start of the step (as the solver
 does, de Souza Neto et al. 2008, Box 4.2), to 1e-12 of the scale of the
-stresses. In axisymmetry the strain increment is (d eps_r, d eps_z, d eps_r,
+stresses; a correction that does not lower the residual is halved (the kink
+of Duncan-Chang between primary loading and unloading, spec 022, part F). In axisymmetry the strain increment is (d eps_r, d eps_z, d eps_r,
 0): eps_theta = u_r / r = eps_r in a homogeneous radial field; in plane
 strain (d eps_x, d eps_y, 0).
 
@@ -66,6 +67,9 @@ ELEMENTS = {"T3": 3, "T6": 6, "Q4": 4, "Q8": 8}
 #: Newton at the point: the tolerance relative to the scale of the stresses
 #: and the most iterations of a step
 POINT_TOLERANCE, POINT_ITERATIONS = 1e-12, 50
+#: the most halvings of a correction of the point's Newton that does not
+#: lower the residual (spec 022, part F)
+BACKTRACKS = 30
 #: the specimen: the tolerance of the engine in the bench, and the most
 #: iterations of a step
 ELEMENT_TOLERANCE, ELEMENT_ITERATIONS = 1e-10, 100
@@ -210,9 +214,20 @@ def _point_step(law, axi: bool, now: Step, ends, goal, k: int, i: int) -> Step:
             break
         jac = _jacobian(result.tangent, axi, free)
         delta = _solve(jac, [-x for x in r], k, i)
-        for n, j in enumerate(free):
-            d[j] += delta[n]
-        result = run(d)
+        # backtracking: a correction that leaves a larger residual is halved
+        # (a law with a kink in its response, Duncan-Chang's switch from
+        # primary loading to unloading, spec 022, D23, makes the full
+        # Newton correction cycle across the kink)
+        size = max(abs(x) for x in r)
+        for _half in range(BACKTRACKS + 1):
+            trial = list(d)
+            for n, j in enumerate(free):
+                trial[j] += delta[n]
+            got = run(trial)
+            if max(abs(got.stress[j] - goal[j]) for j in free) < size or _half == BACKTRACKS:
+                break
+            delta = [0.5 * x for x in delta]
+        d, result = trial, got
     else:
         raise LabError(f"leg {k + 1}, step {i}: the point does not reach the stress of the "
                        "leg (beyond the strength of the law?)")
@@ -220,9 +235,10 @@ def _point_step(law, axi: bool, now: Step, ends, goal, k: int, i: int) -> Step:
     tol = HOMOGENEOUS * max(1.0, max(abs(x) for x in s))
     if abs(s[3]) > tol or (axi and abs(s[2] - s[0]) > tol):
         raise LabError(f"leg {k + 1}, step {i}: the state is not homogeneous (a shear stress, "
-                       "or sigma_theta other than sigma_r in axisymmetry): the law couples "
-                       "what the specimen cannot hold; with an anisotropic law, the axes "
-                       "along x and y and, in axisymmetry, the plane of isotropy r-theta")
+                       "or sigma_theta other than sigma_r in axisymmetry): the stress of the "
+                       "leg is beyond the strength of the law, or the law couples what the "
+                       "specimen cannot hold (with an anisotropic law, the axes along x and y "
+                       "and, in axisymmetry, the plane of isotropy r-theta)")
     e = (now.strain[0] + d[0], now.strain[1] + d[1], (now.strain[0] + d[0]) if axi else 0.0, 0.0)
     return Step(k, i, tuple(s), e, tuple(result.state))
 

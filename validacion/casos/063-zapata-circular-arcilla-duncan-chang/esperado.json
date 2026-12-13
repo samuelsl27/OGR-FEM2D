@@ -1,0 +1,120 @@
+{
+  "id": "063-zapata-circular-arcilla-duncan-chang",
+  "ficha": "VER-STR-15",
+  "fuente": "Duncan y Chang (1970), J. Soil Mech. Found. Div., ASCE, 96(SM5), 1629-1653: pags. 1649-1650, figs. 4 y 19, ecs. (16) y (17)",
+  "tipo_referencia": "publicada",
+  "tolerancia_relativa": 0.2,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 022, T14, 2026-12-13): lo que la fuente no da (el hormigon, la tension inicial, su elemento) y, cerca del hundimiento, E_f y la malla; la lectura es +-0.01 ft",
+  "unidades": {
+    "ft": 0.3048,
+    "t_ft2": 95.7605,
+    "lb_ft2": 0.0478803,
+    "lb_ft3": 0.157087
+  },
+  "modelo": {
+    "analisis": "axisimetria",
+    "geometria": {
+      "a": 1.2192,
+      "canto_zapata": 0.3048,
+      "R": 9.144,
+      "H": 12.192,
+      "unidad": "m"
+    },
+    "arcilla": {
+      "ley": "duncan_chang",
+      "K": 47.0,
+      "Kur": 47.0,
+      "n": 0.0,
+      "Rf": 0.9,
+      "c": 47.88025,
+      "phi": 0.0,
+      "pa": 101.325,
+      "poisson": "constante",
+      "nu": 0.48,
+      "E_f": 0.478803,
+      "gamma": 17.27957,
+      "Kur_nota": "la fuente no la da (no hay descarga): Kur = K"
+    },
+    "zapata": {
+      "ley": "elastica",
+      "E": 20000000.0,
+      "nu": 0.2,
+      "gamma": 0.0,
+      "nota": "no la da la fuente"
+    },
+    "tension_inicial": {
+      "K0": 0.923076923076923,
+      "como": "gravedad con superficie horizontal, K = Kz = nu/(1 - nu)"
+    },
+    "contorno": "r = 0, eje; r = R, rodillos (u = 0); base fija; superficie libre",
+    "carga": {
+      "incremento": 23.940125,
+      "hasta": 335.16175,
+      "escalones_por_incremento": 1,
+      "variante": "4 escalones por incremento"
+    },
+    "asiento": "desplazamiento vertical del centro de la base de la zapata",
+    "malla": null
+  },
+  "comparaciones": [
+    {
+      "q": 143.64075,
+      "asiento": 0.048158400000000004,
+      "tolerancia_relativa": 0.2
+    },
+    {
+      "q": 191.521,
+      "asiento": 0.07863840000000001,
+      "tolerancia_relativa": 0.2
+    },
+    {
+      "q": 239.40124999999998,
+      "asiento": 0.1292352,
+      "tolerancia_relativa": 0.2
+    },
+    {
+      "q": 287.2815,
+      "asiento": 0.2548128,
+      "tolerancia_relativa": 0.3
+    },
+    {
+      "q": 335.16175,
+      "asiento_minimo": "2 * asiento(3.0)",
+      "por_que": "por encima de qult = 6.2 c = 3.1 t/ft2 el asiento es 'very large' (pag. 1650)"
+    },
+    {
+      "q": 4.788025,
+      "asiento_por_presion": 0.0002718971335338677,
+      "tolerancia_relativa": 0.1,
+      "por_que": "ec. (16) de la fuente con Ip = 0.69 y Ei = K pa"
+    }
+  ],
+  "lectura": {
+    "q_t_ft2": [
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5
+    ],
+    "asiento_ft": [
+      0.048,
+      0.07,
+      0.158,
+      0.258,
+      0.424,
+      0.836,
+      3.49
+    ],
+    "nota": "los de 0.5 y 1.0 tocan el lado del recuadro: no se comparan"
+  },
+  "estudios": {
+    "malla": {
+      "que": "familia de mallas refinadas bajo la zapata",
+      "criterio": "la malla del caso es la primera de la familia cuyo asiento a 1.5, 2.0 y 2.5 t/ft2 cambia menos del 2 % al refinar; si el error contra la fuente no cumple con ella, es un hallazgo y no se afloja la tolerancia"
+    }
+  },
+  "notas": "Leido el 2026-12-13 antes de ejecutar el programa (spec 022, T14)."
+}

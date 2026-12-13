@@ -530,3 +530,13 @@ para que un programa anterior diga «ábrelo con uno posterior» y no un error d
 
 Sin claves nuevas: un archivo de la 16 se lee igual y se escribe como 17; la ley `anisotropic` solo
 se acepta en un archivo de la 17.
+
+### Versión 18 (spec 022, parte F)
+
+- `materials`: la ley `duncan_chang` (spec 022, D22–D29), con `parameters` `cohesion` y `phi` (la
+  resistencia, kPa y grados), `dc_k`, `dc_kur`, `dc_n`, `dc_rf`, `dc_ef` (kPa), `dc_pa` (kPa,
+  101.325 si no se da), `dc_poisson` (`constant` o `bulk`), `dc_kb` y `dc_m` (`null` con
+  `constant`). `E` del material, `null` con ella; `nu`, el ν constante (`null` con `bulk`).
+
+Sin claves nuevas: un archivo de la 17 se lee igual y se escribe como 18; la ley `duncan_chang`
+solo se acepta en un archivo de la 18.

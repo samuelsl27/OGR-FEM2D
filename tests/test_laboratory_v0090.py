@@ -183,7 +183,12 @@ class TestTheEdges:
         try:
             lab.point_test(MC, t)
         except lab.LabError as err:
-            assert "does not reach" in str(err) or "cannot update" in str(err)
+            # since part F, the point's Newton halves a correction that does
+            # not lower the residual: Mohr-Coulomb then reaches sigma_r and
+            # sigma_z of the leg on an edge with sigma_theta != sigma_r, which
+            # the specimen cannot hold
+            assert ("does not reach" in str(err) or "cannot update" in str(err)
+                    or "beyond the strength" in str(err)), str(err)
             assert "leg 1" in str(err)
         else:
             raise AssertionError("a stress beyond the strength was reached")

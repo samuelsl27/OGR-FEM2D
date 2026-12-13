@@ -414,6 +414,12 @@ ES = {
     "infinite boundary: Properties > Define Materials, an isotropic law.":
         "Un material anisótropo no puede variar con la profundidad, ser no drenado, consolidar ni "
         "tocar un contorno infinito: Propiedades > Definir materiales, una ley isótropa.",
+    "A Duncan-Chang material cannot vary with depth, be undrained, consolidate, touch an "
+    "infinite boundary or take part in a strength reduction: Properties > Define Materials, "
+    "another law, or Analysis > Strength Reduction.":
+        "Un material de Duncan-Chang no puede variar con la profundidad, ser no drenado, "
+        "consolidar, tocar un contorno infinito ni entrar en una reducción de resistencia: "
+        "Propiedades > Definir materiales, otra ley, o Análisis > Reducción de resistencia.",
     "The coupling to the pore water is not well given: Groundwater > Drainage and Pore Water, "
     "Stage Times, or Analysis > Settings.":
         "El acoplamiento con el agua de los poros no está bien dado: Agua > Drenaje y agua de los "
@@ -1714,6 +1720,39 @@ ES = {
         'νij = −εj/εi bajo una tensión en la dirección i (Jaeger, Cook y Zimmerman 2007, §5.10): ν12 es la contracción en 2 sobre la extensión en 1, cargando en 1, y ν21 = ν12 E2/E1. Los ejes 1 y 2 están en el plano y el 3 fuera de él (z; θ en axisimetría). Transversalmente isótropo: el plano 1–3 es el de isotropía, así que E3 = E1 y ν23 = ν12 E2/E1. Solo elástico. Lo integra la referencia en Python, también con el motor de Rust: más lento.',
     'The anisotropic law has its own constants: below.':
         'La ley anisótropa tiene sus propias constantes: abajo.',
+    # spec 022, part F: Duncan-Chang
+    'Duncan-Chang (hyperbolic)':
+        'Duncan-Chang (hiperbólico)',
+    'Constant ν':
+        'ν constante',
+    'Bulk modulus B':
+        'Módulo volumétrico B',
+    '(parameters to be given)':
+        '(parámetros por dar)',
+    'Modulus number K':
+        'Número de módulo K',
+    'Unloading-reloading modulus number Kur':
+        'Número de módulo de descarga y recarga Kur',
+    'Modulus exponent n':
+        'Exponente del módulo n',
+    'Failure ratio Rf':
+        'Razón de rotura Rf',
+    'Modulus past failure E_f':
+        'Módulo tras la rotura E_f',
+    'Reference pressure pa (1 atm)':
+        'Presión de referencia pa (1 atm)',
+    "Poisson's ratio":
+        'Coeficiente de Poisson',
+    'Bulk modulus number Kb':
+        'Número de módulo volumétrico Kb',
+    'Bulk modulus exponent m':
+        'Exponente del módulo volumétrico m',
+    'Duncan and Chang (1970): Et = (1 − Rf S)² K pa (σ3/pa)^n in primary loading, with S = (σ1 − σ3)/(σ1 − σ3)f and the strength of Mohr-Coulomb; Eur = Kur pa (σ3/pa)^n below the largest deviator so far. Past the strength, and with σ3 ≤ 0, the modulus is E_f, with no plasticity. ν constant is the ν above; the bulk modulus is B = Kb pa (σ3/pa)^m within E/3 and 17 E (Duncan et al. 1980). The result depends on the number of steps of each stage. It is integrated by the reference in Python, also with the Rust engine: slower.':
+        'Duncan y Chang (1970): Et = (1 − Rf S)² K pa (σ3/pa)^n en carga primaria, con S = (σ1 − σ3)/(σ1 − σ3)f y la resistencia de Mohr-Coulomb; Eur = Kur pa (σ3/pa)^n por debajo del mayor desviador hasta entonces. Tras la rotura, y con σ3 ≤ 0, el módulo es E_f, sin plasticidad. El ν constante es el ν de arriba; el módulo volumétrico es B = Kb pa (σ3/pa)^m entre E/3 y 17 E (Duncan et al. 1980). El resultado depende del número de escalones de cada fase. Lo integra la referencia en Python, también con el motor de Rust: más lento.',
+    'Duncan-Chang has its own modulus: below.':
+        'Duncan-Chang tiene su propio módulo: abajo.',
+    'Duncan-Chang is not reduced: the calculation refuses the strength reduction with it (spec 022, D29).':
+        'Duncan-Chang no se reduce: el cálculo rechaza la reducción de resistencia con él (spec 022, D29).',
     'Laboratory Test':
         'Ensayo de laboratorio',
     'Axisymmetric (triaxial specimen)':

@@ -284,6 +284,15 @@ CASES.update({
     "anisotropic": (replace(square(6), materials=(ANISO_WET,)), "elements"),
 })
 
+# Duncan-Chang (spec 022, D29): no coupling to its pore water either
+from ogr_fem2d.engine.reference.duncan_chang import DuncanChang      # noqa: E402
+
+DC_WET = m.Material(DuncanChang(300.0, 600.0, 0.5, 0.85, 10.0, math.radians(30.0), 101.325, 1.0),
+                    permeability=(1e-6, 1e-6, 0.0), undrained=True)
+CASES.update({
+    "duncan_chang": (replace(square(6), materials=(DC_WET,)), "elements"),
+})
+
 
 class TestRules:
     def test_every_rule_is_caught_where_it_is_broken(self):

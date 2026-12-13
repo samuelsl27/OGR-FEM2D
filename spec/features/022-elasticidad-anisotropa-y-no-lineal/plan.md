@@ -13,7 +13,8 @@
 >   operación; `docs/motor/ensayos.md`.
 > - **D, v0.0.91**: la ventana (el material anisótropo, Análisis > Ensayo de laboratorio…).
 > - **E, v0.0.92**: el caso 061 (`VER-STR-08`) y el cierre de A–E.
-> - **F**: Duncan-Chang, con su fuente (D1); sin ella, sin programar.
+> - **F** (D32, 2026-12-13): **F1, v0.0.93**, la ley y el motor; **F2, v0.0.94**, el modelo, el
+>   archivo 18, el banco y la ventana; **F3–F5, v0.0.95–v0.0.97**, los casos 062, 063 y 064.
 
 ## Enfoque
 
@@ -158,8 +159,36 @@ puntos de Gauss de los elementos que tocan el hueco (en su radio y su ángulo) y
 de la pared frente a `lekhnitskii.solution`. Una variante con α = 30° (la solución girada). La malla
 por su estudio (regla 9), empezando por la de 057.
 
-### Duncan-Chang (parte F, D1)
+### Duncan-Chang (parte F, D22–D32; escrito el 2026-12-13)
 
-Sin programar hasta tener Duncan y Chang (1970). Cuando llegue: la ley con su estado (la variable
-de historia del criterio de la fuente), su esquema dentro del escalón, el punto contra la hipérbola
-en el banco, la probeta de `VER-STR-29` y el caso.
+**La ley** (`engine/reference/duncan_chang.py`, `DuncanChang`, tipo 6, solo en la referencia).
+Parámetros, en unidades consistentes y φ en radianes: K, Kur, n, Rf, c, φ, pa, E_f y la forma de ν
+(`poisson` ≥ 0 el ν constante; o Kb, m con `bulk = True`). Un estado: qmax.
+
+- **Principales** (D22): las tres de la tensión del motor (tracción positiva), las dos del plano
+  (c ± R sobre las componentes 0, 1 y la de corte) y la de fuera (componente 2); **σ1 = −mín, σ3 =
+  −máx** (compresión positiva), q = σ1 − σ3. Sus derivadas respecto a las componentes: las de
+  los autovalores del plano (½ ± (s0 − s1)/(4R), ±s3/R; en R = 0, ½, ½, 0) o 1 en la de fuera.
+- **Módulos**: qf = (2c cos φ + 2σ3 sin φ)/(1 − sin φ); con σ3 ≤ 0, E = E_f (`TENSION`); en carga,
+  S = q/qf, con qf ≤ 0 o S ≥ 1, E = E_f (`SHEAR`), si no Et = (1 − Rf S)² K pa (σ3/pa)^n; en
+  descarga, Eur = Kur pa (σ3/pa)^n; siempre E = max(·, E_f) (D26, D27). **ν**: constante, o B =
+  clamp(Kb pa (σ3/pa)^m, E/3, 17E) (0 si σ3 ≤ 0) con λ = B − 2G/3, μ = G = 3BE/(9B − E) (D24).
+- **El escalón** (D25): Δσ = f(σm) = D(σm) Δε con σm = σ0 + ½ Δσ (cuatro componentes, también la
+  de fuera del plano: en deformación plana Δσz = λ (Δεx + Δεy)). Newton local sobre g(Δσ) = Δσ −
+  f(σ0 + ½Δσ), con J = ∂f/∂σm analítica (por E y B o ν, por σ1 y σ3); tolerancia 1e-12 relativa a
+  |D Δε| + |σ0|; respaldo de punto fijo; si no, `ReturnMappingError` y el motor corta.
+  **La rama** (D23): q_ref = max(qmax, q(σ0)); primero Eur; si su q(σm) < q_ref, descarga; si no,
+  carga primaria. **La tangente**: (I − ½ J)⁻¹ D(σm), sus filas de las componentes del motor.
+- **El motor** (D30): la primera corrección de cada escalón con la rigidez de la variante con
+  incremento nulo cuando algún material es de un tipo «dependiente de la tensión» (como la fase
+  acoplada de la 019), sin guardarla entre llamadas; la tabla, `PYTHON_ONLY`; las reglas
+  (`duncan_chang`) en `engine/model.py`. `elastic_key` de la ley: sus parámetros (no se guarda).
+- **El modelo** (F2): `Material` con `law = "duncan_chang"` y sus campos (`dc_k`, `dc_kur`, `dc_n`,
+  `dc_rf`, `dc_pa` = 101.325, `dc_ef`, `dc_poisson` = "constant" | "bulk", `dc_kb`, `dc_m`; c y φ, los
+  de Mohr-Coulomb; ν, el de siempre en la forma constante), el archivo 18, la traducción, el
+  informe (pa, el esquema y los escalones), las operaciones, el banco (el material DC en el punto y
+  la probeta), los resultados (los modos, qmax; la marca frágil solo de las leyes `brittle`) y la
+  ventana (la ley en Materiales, con sus campos y la forma de ν).
+- **Los casos** (F3–F5): las curvas calculadas de la fuente se leen de sus figuras (recortadas y
+  ampliadas, con los ejes calibrados por sus marcas) y se escriben en `esperado.json` con la
+  tolerancia de la lectura **antes de medir**; los modelos en `tests/_cases_022.py`.
