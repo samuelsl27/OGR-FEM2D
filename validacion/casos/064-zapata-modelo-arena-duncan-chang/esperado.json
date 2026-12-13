@@ -116,5 +116,58 @@
       "criterio": "la malla del caso es la primera de la familia cuyo asiento a 10, 12.5 y 15 psi cambia menos del 2 % al refinar; si el error contra la fuente no cumple con ella, es un hallazgo y no se afloja la tolerancia"
     }
   },
-  "notas": "Leido el 2026-12-13 antes de ejecutar el programa (spec 022, T14)."
+  "notas": "Leido el 2026-12-13 antes de ejecutar el programa (spec 022, T14).",
+  "hallazgo": "2026-12-13, tras medir con el escalón del cálculo de D33 (spec 022, T19; comprobaciones/estudio_063_064.txt): la zapata se hunde entre 5 y 10 psi con todas las mallas de la familia y los dos números de escalones, y desde 7.5 psi el asiento salta con la malla y con los escalones: no hay malla que cumpla el criterio. Ya a 2.5 psi (fuera de la comparación) el asiento converge a unos 0.017 in, ocho veces el de la fuente, del orden de la estimación elástica con el Ei de la tensión de gravedad; con una tensión inicial geostática, como si el pozo estuviera lleno, 0.008 a 0.009 in, aún cuatro veces el de la fuente (la evaluación del CHANGELOG_v0.0.96). La fuente no da la tensión inicial, la zapata ni su elemento; sin malla fijada, queda como hallazgo, para la propietaria; la tolerancia no cambia.",
+  "medido": {
+    "p_psi": [
+      2.5,
+      5.0,
+      7.5,
+      10.0
+    ],
+    "asiento_in": {
+      "r1_1_escalon": [
+        0.0175,
+        0.0426,
+        0.0964,
+        0.5674
+      ],
+      "r1_4_escalones": [
+        0.0145,
+        0.059,
+        0.8762,
+        4.0473
+      ],
+      "r2_1_escalon": [
+        0.0197,
+        0.0488,
+        0.0997,
+        2.0988
+      ],
+      "r2_4_escalones": [
+        0.0163,
+        0.0744,
+        5.0215,
+        9.3217
+      ],
+      "r3_1_escalon": [
+        0.0205,
+        0.051,
+        0.1468,
+        3.0694
+      ],
+      "r3_4_escalones": [
+        0.017,
+        0.0935,
+        1.3977,
+        2.5423
+      ],
+      "r4_4_escalones": [
+        0.0168,
+        0.2063,
+        5.7183,
+        12.8069
+      ]
+    }
+  }
 }

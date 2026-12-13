@@ -601,14 +601,15 @@ ES = {
         "el módulo volumétrico B = Kb pa (σ3/pa)^m entre E/3 y 17 E (Duncan et al. 1980, "
         "ec. 10 y pág. 18)",
     "material {material}: modulus within a step": "material {material}: módulo dentro del escalón",
-    "the average stresses of the step": "las tensiones medias del escalón",
-    "the modulus of the average sigma_1 and sigma_3 of the step (Duncan and Chang 1970, "
-    "p. 1642), solved exactly, with the jumps of the modulus split where they are reached; "
-    "second order in the steps: the result depends on the number of steps of each stage "
-    "(spec 022, D25)":
-        "el módulo de σ1 y σ3 medios del escalón (Duncan y Chang 1970, pág. 1642), resuelto "
-        "exacto, con los saltos del módulo partidos donde se alcanzan; de segundo orden en los "
-        "escalones: el resultado depende del número de escalones de cada fase (spec 022, D25)",
+    "the average stresses of the step, extrapolated": "las tensiones medias del escalón, extrapoladas",
+    "linear within each step, with the modulus of the average sigma_1 and sigma_3 of the "
+    "step estimated by extrapolating the change of stress of the point's previous step "
+    "(Duncan and Chang 1970, pp. 1642 and 1646): no iterations, every step in equilibrium; "
+    "the result depends on the number of steps of each stage (spec 022, D33)":
+        "lineal en cada escalón, con el módulo de σ1 y σ3 medios del escalón estimados "
+        "extrapolando el cambio de tensión del escalón anterior del punto (Duncan y Chang 1970, "
+        "págs. 1642 y 1646): sin iteraciones, cada escalón en equilibrio; el resultado depende "
+        "del número de escalones de cada fase (spec 022, D33)",
     "degrees, anticlockwise; 0 by default: axis 1 along x (spec 022, D5)":
         "grados, antihorario; 0 por defecto: el eje 1 a lo largo de x (spec 022, D5)",
     "material {material}: dilatancy ratio of the power curve":

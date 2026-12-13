@@ -159,11 +159,11 @@ puntos de Gauss de los elementos que tocan el hueco (en su radio y su ángulo) y
 de la pared frente a `lekhnitskii.solution`. Una variante con α = 30° (la solución girada). La malla
 por su estudio (regla 9), empezando por la de 057.
 
-### Duncan-Chang (parte F, D22–D32; escrito el 2026-12-13)
+### Duncan-Chang (parte F, D22–D33; escrito el 2026-12-13)
 
 **La ley** (`engine/reference/duncan_chang.py`, `DuncanChang`, tipo 6, solo en la referencia).
 Parámetros, en unidades consistentes y φ en radianes: K, Kur, n, Rf, c, φ, pa, E_f y la forma de ν
-(`poisson` ≥ 0 el ν constante; o Kb, m con `bulk = True`). Un estado: qmax.
+(`poisson` ≥ 0 el ν constante; o Kb, m con `bulk = True`). Cinco estados: qmax y el cambio de tensión del último escalón (D33).
 
 - **Principales** (D22): las tres de la tensión del motor (tracción positiva), las dos del plano
   (c ± R sobre las componentes 0, 1 y la de corte) y la de fuera (componente 2); **σ1 = −mín, σ3 =
@@ -179,6 +179,10 @@ Parámetros, en unidades consistentes y φ en radianes: K, Kur, n, Rf, c, φ, pa
   |D Δε| + |σ0|; respaldo de punto fijo; si no, `ReturnMappingError` y el motor corta.
   **La rama** (D23): q_ref = max(qmax, q(σ0)); primero Eur; si su q(σm) < q_ref, descarga; si no,
   carga primaria. **La tangente**: (I − ½ J)⁻¹ D(σm), sus filas de las componentes del motor.
+- **El escalón del cálculo** (D33, `increment`, que llama `solver.integrate_laws`): σm = σ0 +
+  ½ Δσprev (el cambio del escalón anterior, en el estado; 0 en el primero), la rama en σm, Δσ =
+  D(σm) Δε y la tangente D(σm): lineal, el escalón en equilibrio con la primera corrección. El
+  estado, (qmax, Δσ). El banco integra el punto con él salvo con `exact` (062 y los tests de D25).
 - **El motor** (D30): la primera corrección de cada escalón con la rigidez de la variante con
   incremento nulo cuando algún material es de un tipo «dependiente de la tensión» (como la fase
   acoplada de la 019), sin guardarla entre llamadas; la tabla, `PYTHON_ONLY`; las reglas

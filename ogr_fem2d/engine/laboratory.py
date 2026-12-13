@@ -22,7 +22,11 @@ does, de Souza Neto et al. 2008, Box 4.2), to 1e-12 of the scale of the
 stresses; a correction that does not lower the residual is halved (the kink
 of Duncan-Chang between primary loading and unloading, spec 022, part F). In axisymmetry the strain increment is (d eps_r, d eps_z, d eps_r,
 0): eps_theta = u_r / r = eps_r in a homogeneous radial field; in plane
-strain (d eps_x, d eps_y, 0).
+strain (d eps_x, d eps_y, 0). The law's step is the one the solver calls: a
+law with its own step of a finite element analysis (``increment``,
+Duncan-Chang, spec 022, D33) is integrated by it, and with ``exact`` by its
+``integrate`` (Duncan-Chang's exact update, the source's stress paths: case
+062).
 
 **The specimen** (``element_test``, D14): the square 1 x 1 held at x = 0
 (the axis) and at y = 0, with the pressure of the target (an edge load,
@@ -158,9 +162,10 @@ def _targets(t: Test, k: int, start: Step):
 
 
 # ------------------------------------------------------------------ the point
-def point_test(law, t: Test) -> list[Step]:
+def point_test(law, t: Test, exact: bool = False) -> list[Step]:
     """The test at a point (see the module): the initial state and the state
-    at the end of every step."""
+    at the end of every step; with ``exact``, by the law's ``integrate`` even
+    if it has a step of its own for the solver."""
     _check(t)
     axi = t.analysis == m.AXISYMMETRIC
     s0 = float(t.sigma0)
@@ -172,12 +177,14 @@ def point_test(law, t: Test) -> list[Step]:
         for i in range(1, leg.steps + 1):
             f = i / leg.steps
             goal = [b + (e - b) * f for _c, b, e in ends]
-            now = _point_step(law, axi, now, ends, goal, k, i)
+            now = _point_step(law, axi, now, ends, goal, k, i, exact)
             out.append(now)
     return out
 
 
-def _point_step(law, axi: bool, now: Step, ends, goal, k: int, i: int) -> Step:
+def _point_step(law, axi: bool, now: Step, ends, goal, k: int, i: int,
+                exact: bool = False) -> Step:
+    step = (None if exact else getattr(law, "increment", None)) or law.integrate
     d = [0.0, 0.0]                                    # the strain increment of each direction
     free = []
     for j, (control, _b, _e) in enumerate(ends):
@@ -190,7 +197,7 @@ def _point_step(law, axi: bool, now: Step, ends, goal, k: int, i: int) -> Step:
     def run(dd):
         inc = (dd[0], dd[1], dd[0], 0.0) if axi else (dd[0], dd[1], 0.0)
         try:
-            return law.integrate(now.stress, now.state, inc)
+            return step(now.stress, now.state, inc)
         except Exception as err:                       # a return the law refuses
             raise LabError(f"leg {k + 1}, step {i}: the law cannot update the stress "
                            f"({err})") from None

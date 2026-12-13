@@ -116,5 +116,59 @@
       "criterio": "la malla del caso es la primera de la familia cuyo asiento a 1.5, 2.0 y 2.5 t/ft2 cambia menos del 2 % al refinar; si el error contra la fuente no cumple con ella, es un hallazgo y no se afloja la tolerancia"
     }
   },
-  "notas": "Leido el 2026-12-13 antes de ejecutar el programa (spec 022, T14)."
+  "notas": "Leido el 2026-12-13 antes de ejecutar el programa (spec 022, T14).",
+  "hallazgo": "2026-12-13, tras medir con el escalón del cálculo de D33 (spec 022, T18; comprobaciones/estudio_063_064.txt): la familia de mallas no cumple el criterio escrito (a 1.5 t/ft2 sí, 0.0709 y 0.0719 m con r = 3 y 4, +1.4 %; a 2.0, -4.3 %; a 2.5 y 3.0 el asiento salta con la malla y con los escalones, con E_f y nu constante en rotura) y, convergido, el asiento a 1.5 t/ft2 es un 49 % mayor que el de la fuente (0.0482 m; tolerancia 20 %) y a 2.0 t/ft2 el doble. A 0.25 t/ft2, 2.67e-4 m/kPa frente a los 2.72e-4 de la ec. (16) (-1.8 %). Lo que la fuente no da (el hormigón, la tensión inicial, su elemento) no explica por sí solo la diferencia; sin malla fijada, queda como hallazgo, para la propietaria; la tolerancia no cambia.",
+  "medido": {
+    "q_t_ft2": [
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0
+    ],
+    "asiento_m": {
+      "r1_1_escalon": [
+        0.0314,
+        0.0582,
+        0.1066,
+        0.266,
+        0.8926
+      ],
+      "r1_4_escalones": [
+        0.032,
+        0.0601,
+        0.1175,
+        0.3216,
+        5.6674
+      ],
+      "r2_1_escalon": [
+        0.0345,
+        0.0679,
+        0.1516,
+        0.4081,
+        1.3795
+      ],
+      "r2_4_escalones": [
+        0.035,
+        0.0688,
+        0.1508,
+        0.7338,
+        8.5728
+      ],
+      "r3_1_escalon": [
+        0.0352,
+        0.0709,
+        0.1682,
+        0.3207,
+        0.5828
+      ],
+      "r4_1_escalon": [
+        0.0356,
+        0.0719,
+        0.161,
+        0.5279,
+        5.7902
+      ]
+    }
+  }
 }

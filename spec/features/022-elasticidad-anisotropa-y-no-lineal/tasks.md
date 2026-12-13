@@ -101,7 +101,7 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   *Hechas el 2026-12-12* (CHANGELOG_v0.0.92). 061 con n = 40 (14 400 Q8): σθ 0.336 y 0.682 %, u
   0.038 y 0.032 % (α = 0 y 30°), en la suite. Las partes A a E van en un commit, con la suite entera.
 
-## Parte F — Duncan-Chang (fuente conseguida el 2026-12-13; D22–D32)
+## Parte F — Duncan-Chang (fuente conseguida el 2026-12-13; D22–D33)
 
 - [x] T13. Las fuentes leídas (Duncan y Chang 1970; Duncan et al. 1980; Potts y Zdravković 1999);
   las dudas 5, 6, 8 y 9 a decisiones, con las de la propietaria (D26, D27, D24 y los casos); la spec,
@@ -118,8 +118,13 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 - [x] T17. **F3, v0.0.95**: el caso 062 (`VER-STR-29`).
   *T14–T17 hechas el 2026-12-13* (CHANGELOG_v0.0.93 a v0.0.95): la ley, el modelo, la ventana y
   062 dentro de su tolerancia; 063 y 064 escritos antes de medir.
-- [ ] T18. **F4, v0.0.96**: el caso 063 (`VER-STR-15`). **Parada (2026-12-13)**: el Newton no
-  converge con la ley de la fuente (discontinua en la carga neutra; el pliegue de E_f en S = 1);
-  la decisión, de la propietaria (CHANGELOG_v0.0.95).
-- [ ] T19. **F5, v0.0.97**: el caso 064 (`VER-STR-14`) y el cierre de F («Los RF, uno a uno», las
-  fichas, el plan de desarrollo).
+- [x] T18. **F4, v0.0.96**: el escalón del cálculo de la fuente (D33, decisión de la propietaria
+  del 2026-12-13 tras la evaluación de las tres salidas: el Newton no convergía con la ley de la
+  fuente, CHANGELOG_v0.0.95) y el caso 063 (`VER-STR-15`), con su estudio.
+- [x] T19. **F5, v0.0.97**: el caso 064 (`VER-STR-14`), con su estudio, y el cierre de F («Los RF,
+  uno a uno», el plan de desarrollo).
+  *T18 y T19 hechas el 2026-12-13* (CHANGELOG_v0.0.96 y v0.0.97): con el escalón de D33 cada
+  escalón converge con su primera corrección y las dos zapatas llegan al final; **063 y 064 son
+  hallazgos** (ninguna malla de su familia cumple el criterio escrito; 063, convergido a 1.5 t/ft²,
+  +49 % de la fuente; 064 se hunde entre 5 y 10 psi), sin malla fijada y pendientes en la suite
+  con su motivo; las tolerancias no cambian. Las fichas, fuera del repositorio, para la propietaria.

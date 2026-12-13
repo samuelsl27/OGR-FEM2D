@@ -1002,12 +1002,15 @@ def integrate_laws(points: list[IntegrationPoint], materials: list,
     """The constitutive integration of every point (Eq. 4.60) by its law's
     contract (laws.py): ``materials`` one per point, ``states`` the state
     of each at the start (each law reads its first ``n_state`` values; the
-    row keeps its width). Returns (stresses, states, modes, tangents)."""
+    row keeps its width). A law with its own step of a finite element
+    analysis, ``increment``, is integrated by it (spec 022, D33: Duncan-Chang,
+    linear within the step). Returns (stresses, states, modes, tangents)."""
     stresses, out_states, modes, tangents = [], [], [], []
     for p, material, s0, a0, strain in zip(points, materials, start, states, strains):
         own = material.n_state
+        step = getattr(material, "increment", None) or material.integrate
         try:
-            result = material.integrate(s0, tuple(a0[:own]), strain)
+            result = step(s0, tuple(a0[:own]), strain)
         except mc.ReturnMappingError as err:
             raise StateUpdateError(p.element, p.index, None, None,
                                    str(err)) from None

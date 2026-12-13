@@ -56,3 +56,24 @@ arriba del recuadro y su centro no es fiable: no se comparan.
 ## Malla
 
 Por su estudio (regla 9), en `esperado.json`: la de la fuente tenía 125 elementos y 149 nudos.
+
+## Medido: un hallazgo (2026-12-13, spec 022, T18)
+
+Con el escalón del cálculo de la fuente (D33, v0.0.96; el Newton sobre la actualización exacta no
+convergía, CHANGELOG_v0.0.95) y la familia de `tests/_footings_022.py`, r = 1 a 4, uno y cuatro
+escalones por incremento (`spec/features/022-…/comprobaciones/estudio_063_064.txt`):
+
+| q (t/ft²) | 1.5 | 2.0 | 2.5 | 3.0 |
+|---|---|---|---|---|
+| fuente (m) | 0.0482 | 0.0786 | 0.1292 | 0.2548 |
+| r = 3, un escalón | 0.0709 | 0.1682 | 0.3207 | 0.583 |
+| r = 4, un escalón | 0.0719 | 0.1610 | 0.5279 | 5.79 |
+
+- **La malla no cumple el criterio**: a 1.5 t/ft² sí (+1.4 % de r = 3 a 4, y los escalones lo mueven
+  un 1.4 %), a 2.0 t/ft² −4.3 %, y a 2.5 y 3.0 el asiento salta con la malla y con los escalones
+  (la rotura con E_f y ν constante).
+- **Convergido, el asiento es mayor que el de la fuente**: +49 % a 1.5 t/ft² y el doble a 2.0
+  (tolerancia 20 %). El tramo elástico cumple: a 0.25 t/ft², 2.67·10⁻⁴ m/kPa frente a los 2.72·10⁻⁴
+  de la ec. (16) (−1.8 %).
+- **Sin malla fijada** (`"malla": null`) y en la lista de pendientes de la suite con su motivo: un
+  hallazgo, para la propietaria. La tolerancia no cambia.

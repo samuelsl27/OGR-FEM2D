@@ -11,7 +11,9 @@ tests with unloading and reloading of Duncan and Chang (1970), Figs. 15 and
   written before measuring (0.02 % in the dense sand, 0.15 % in the loose);
 * **the two levels** (D15): the specimen of a Q8 in axisymmetry (the card's)
   gives the point's curve to 1e-8 on the dense path (10 steps per leg: the
-  specimen is one stage per step).
+  specimen is one stage per step), both by the step of the calculation (D33,
+  since v0.0.96); the values, by the exact update (``exact``), the source's
+  stress paths.
 """
 from __future__ import annotations
 
@@ -42,7 +44,7 @@ def _test(v, steps: int) -> lab.Test:
 
 def vertices(v, steps: int) -> dict[str, float]:
     """The axial strain (shortening positive) at the end of every leg."""
-    out = lab.point_test(_law(v), _test(v, steps))
+    out = lab.point_test(_law(v), _test(v, steps), exact=True)
     return {t["a"]: -out[(k + 1) * steps].strain[1] for k, t in enumerate(v["tramos_kg_cm2"])}
 
 

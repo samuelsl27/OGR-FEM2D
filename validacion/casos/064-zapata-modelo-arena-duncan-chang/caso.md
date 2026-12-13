@@ -57,3 +57,18 @@ tensión inicial, la zapata ni su elemento, y del tramo final dice que lo mueven
 ## Malla
 
 Por su estudio (regla 9), en `esperado.json`: la de la fuente tenía 204 elementos y 234 nudos.
+
+## Medido: un hallazgo (2026-12-13, spec 022, T19)
+
+Con el escalón del cálculo de la fuente (D33, v0.0.96) y la familia de `tests/_footings_022.py`,
+r = 1 a 4, uno y cuatro escalones por incremento (`spec/features/022-…/comprobaciones/estudio_063_064.txt`):
+
+- **La zapata se hunde entre 5 y 10 psi** con todas las mallas y los dos números de escalones; desde
+  7.5 psi el asiento salta con la malla y con los escalones (de 0.10 a 5.7 in a 7.5 psi): no hay
+  malla que cumpla el criterio, ni asiento que comparar.
+- **Ya a 2.5 psi** (fuera de la comparación) el asiento converge a unos 0.017 in, ocho veces el de
+  la fuente (0.002 in), del orden de la estimación elástica con el Ei de la tensión de gravedad
+  (≈ 0.011 in). Con una tensión inicial geostática, como si el pozo estuviera lleno, 0.008 a
+  0.009 in: la tensión inicial, que la fuente no da, mueve el número, pero no lo lleva a la fuente.
+- **Sin malla fijada** (`"malla": null`) y en la lista de pendientes de la suite con su motivo: un
+  hallazgo, para la propietaria. La tolerancia no cambia.

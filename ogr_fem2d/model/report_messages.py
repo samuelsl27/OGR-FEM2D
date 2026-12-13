@@ -467,12 +467,12 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "the bulk modulus B = Kb pa (sigma_3/pa)^m within E/3 and 17 E (Duncan et al. 1980, "
           "Eq. 10 and p. 18)"),
     _spec("fem.deciding.dc_scheme", "material {material}: modulus within a step"),
-    _spec("fem.deciding.dc_scheme.value", "the average stresses of the step"),
+    _spec("fem.deciding.dc_scheme.value", "the average stresses of the step, extrapolated"),
     _spec("fem.deciding.dc_scheme.why",
-          "the modulus of the average sigma_1 and sigma_3 of the step (Duncan and Chang 1970, "
-          "p. 1642), solved exactly, with the jumps of the modulus split where they are reached; "
-          "second order in the steps: the result depends on the number of steps of each stage "
-          "(spec 022, D25)"),
+          "linear within each step, with the modulus of the average sigma_1 and sigma_3 of the "
+          "step estimated by extrapolating the change of stress of the point's previous step "
+          "(Duncan and Chang 1970, pp. 1642 and 1646): no iterations, every step in equilibrium; "
+          "the result depends on the number of steps of each stage (spec 022, D33)"),
     _spec("fem.deciding.aniso_angle.why",
           "degrees, anticlockwise; 0 by default: axis 1 along x (spec 022, D5)"),
     _spec("fem.deciding.pc_dilation.why",

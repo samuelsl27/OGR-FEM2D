@@ -25,7 +25,9 @@ sources:
 * **in the engine**: the Rust variant hands the stage to the reference
   (kind 6 in PYTHON_ONLY); the specimen of the bench (analysis.run) gives the
   point's curve (the first correction of every step with the tangent of the
-  variant, D30); the rules of the input (D29);
+  variant, D30), both by the step of the calculation (D33; since v0.0.96 the
+  point tests above integrate by the exact update, ``exact``); the rules of
+  the input (D29);
 * **rule 7**: every parameter moves the number.
 """
 from __future__ import annotations
@@ -57,7 +59,7 @@ def _triaxial(law, sigma3, legs, steps):
     drained triaxial from the isotropic sigma3; legs: (sigma3, q) totals."""
     t = lab.Test("axisymmetric", -sigma3,
                  tuple(lab.Leg((lab.STRESS, -s), (lab.STRESS, -(s + q)), steps) for s, q in legs))
-    out = lab.point_test(law, t)
+    out = lab.point_test(law, t, exact=True)
     return [(-out[(k + 1) * steps].strain[1], -out[(k + 1) * steps].strain[0])
             for k in range(len(legs))], out
 
@@ -125,7 +127,7 @@ class TestUnloadingAndReloading:
         lam = eur * law.poisson / ((1 + law.poisson) * (1 - 2 * law.poisson))
         mu = eur / (2 * (1 + law.poisson))
         assert abs((got.stress[1] - s0[1]) / 1e-9 - (lam + 2 * mu)) < 1e-6 * eur
-        assert got.state == (200.0,) and got.region == "unloading"
+        assert got.state[0] == 200.0 and got.region == "unloading"
         # and loading it, primary (Et < Eur)
         up = law.integrate(s0, (0.0,), (0.0, -1e-5, 0.0, 0.0))
         assert up.region == "loading" and up.state[0] > 200.0
@@ -137,7 +139,7 @@ class TestPoissonsRatio:
         law = BULK.replace(kb=150.0, m=0.4)
         p0, p1 = 100.0, 400.0
         t = lab.Test("axisymmetric", -p0, (lab.Leg((lab.STRESS, -p1), (lab.STRESS, -p1), 200),))
-        out = lab.point_test(law, t)
+        out = lab.point_test(law, t, exact=True)
         ev = -(2 * out[-1].strain[0] + out[-1].strain[1])
         # eps_v = int dp / (Kb pa (p/pa)^m)
         expected = law.pa ** (law.m - 1.0) / law.kb * (p1 ** (1 - law.m) - p0 ** (1 - law.m)) / (1 - law.m)
@@ -163,7 +165,7 @@ class TestFailureAndNoConfinement:
         t = lab.Test("axisymmetric", -S3, (
             lab.Leg((lab.STRESS, -S3), (lab.STRESS, -(S3 + 0.999 * qf)), 200),
             lab.Leg((lab.STRESS, -S3), (lab.STRESS, -(S3 + qf + 1.0)), 20)))
-        out = lab.point_test(law, t)
+        out = lab.point_test(law, t, exact=True)
         a, b = out[-2], out[-1]
         slope = (a.stress[1] - b.stress[1]) / (a.strain[1] - b.strain[1])
         assert abs(slope / law.failure_modulus - 1.0) < 1e-9

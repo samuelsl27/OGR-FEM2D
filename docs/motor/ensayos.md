@@ -37,7 +37,9 @@ controladas por deformación se imponen; las de las controladas por tensión se 
 tangente consistente de la ley, desde el estado convergido del principio del escalón (como el
 solver, de Souza Neto et al. 2008, Box 4.2), hasta 1e-12 de la escala de las tensiones. La primera
 iteración es el predictor elástico (la tangente de la ley sin incremento), como la primera
-corrección del motor.
+corrección del motor. El escalón de la ley es el que llama el solver: Duncan-Chang, con su escalón
+de elementos finitos (`increment`, spec 022, D33), y con `exact=True` con su actualización exacta
+(`integrate`, el punto medio resuelto: los caminos de tensión de la fuente, caso 062).
 
 **La probeta** (`element_test`): el cuadrado 1 × 1 apoyado en x = 0 (el eje) y en y = 0, calculado
 por `analysis.run` como cualquier modelo, con el elemento que se elija: dos triángulos por la

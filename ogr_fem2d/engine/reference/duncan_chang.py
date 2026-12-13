@@ -65,7 +65,28 @@ nu or B, through sigma_1 and sigma_3, through the eigenvalues of the
 in-plane tensor); a fixed point when Newton does not converge; if neither,
 then the halvings above. The consistent tangent by the implicit function
 theorem: (I - J/2)^-1 D(sigma_m), chained through the pieces of a split step
-(the dependence of the split itself on the increment left out).
+(the dependence of the split itself on the increment left out). This is
+``integrate``, the law at a point: the bench's point (laboratory.py) and case
+062, the source's stress paths "divided into small increments" (p. 1643).
+
+**The step of a finite element analysis** (D33): the source's own, ``increment``,
+the one the solver calls (solver.integrate_laws). "The soil is assumed to
+behave linearly under each increment of load" (p. 1642), with the modulus "of
+each element under each load increment ... evaluated ... using estimated
+average values of stress for the increment; these values of stress were
+estimated by linear extrapolation of the previously calculated load-induced
+stresses" (p. 1646): sigma_m = sigma_0 + d_sigma_prev / 2, with d_sigma_prev
+the change of stress of the point's previous step (0 in its first one: the
+stress at the start), the branch decided at sigma_m (primary loading if its q
+reaches q_ref, else unloading-reloading) and then sigma_1 = sigma_0 +
+D(sigma_m) d_eps, linear in d_eps, with D(sigma_m) its exact tangent. So a
+step of the solver is in equilibrium after its first correction, and the
+discontinuities of the law (the branch at neutral loading, E_f at S = 1),
+which a Newton on the exact update above does not get past (CHANGELOG_v0.0.95),
+fall between steps. The state keeps q_max and d_sigma (n_state 5, the four
+components); the extrapolation is in steps, as the source's equal increments:
+a step cut in two by the solver, or the first of a stage, extrapolates the
+whole previous one.
 
 Units: consistent (K, Kur, Kb, n, m, Rf are pure numbers; c, pa and E_f in
 the stress unit); phi in radians (rule 11).
@@ -110,7 +131,7 @@ class DuncanChang(LawParameters):
 
     #: kind and row (interface.py): K, Kur, n, Rf, c, phi, pa, E_f, nu, Kb, m, bulk
     KIND = 6
-    n_state = 1
+    n_state = 5
     brittle = False
     #: its tangent with no increment changes with the stress: the solver
     #: factorises the tangent of every correction (D30)
@@ -148,6 +169,10 @@ class DuncanChang(LawParameters):
 
     def integrate(self, stress, state, strain_increment) -> LawUpdate:
         return update(self, stress, state, strain_increment)
+
+    def increment(self, stress, state, strain_increment) -> LawUpdate:
+        """The step of a finite element analysis (D33; the module's notes)."""
+        return source_step(self, stress, state, strain_increment)
 
 
 # ------------------------------------------------------------ the stresses
@@ -595,8 +620,35 @@ def update(m: DuncanChang, stress, state, strain_increment) -> LawUpdate:
                  [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)])
     path, region, q_max = _advance(m, path, q_ref, 0)
     rows = (0, 1, 2, 3) if n == 4 else (0, 1, 3)
-    return LawUpdate(tuple(path.s), (q_max,), path.mode, [list(path.sigma[i]) for i in rows],
+    change = tuple(b - a for a, b in zip(s0, path.s))
+    return LawUpdate(tuple(path.s), (q_max,) + change, path.mode,
+                     [list(path.sigma[i]) for i in rows],
                      region)
+
+
+def source_step(m: DuncanChang, stress, state, strain_increment) -> LawUpdate:
+    """The step of a finite element analysis (D33): linear in the strain
+    increment, with the modulus of the average stress of the step estimated
+    by extrapolating the previous step of the point (Duncan and Chang 1970,
+    pp. 1642 and 1646). The state: (q_max, the change of stress of the
+    step)."""
+    s0 = list(stress)
+    eps = list(strain_increment)
+    n = len(eps)
+    q_max = state[0] if state else 0.0
+    last = list(state[1:5]) if len(state) >= 5 else [0.0] * 4
+    q_ref = max(q_max, deviator(s0))
+    sm = [a + 0.5 * b for a, b in zip(s0, last)]
+    branch = PRIMARY if deviator(sm) >= q_ref * (1.0 - TOLERANCE) else UNLOAD
+    lam, mu, _dl, _dm, mode = lame(m, sm, branch)
+    change = _increment(lam, mu, eps)
+    s1 = tuple(a + b for a, b in zip(s0, change))
+    full = _matrix(lam, mu, n)
+    rows = (0, 1, 2, 3) if n == 4 else (0, 1, 3)
+    region = ("failure" if mode == SHEAR else "no confinement" if mode == TENSION
+              else "loading" if branch == PRIMARY else "unloading")
+    return LawUpdate(s1, (max(q_ref, deviator(s1)),) + tuple(change), mode,
+                     [list(full[i]) for i in rows], region)
 
 
 def duncan_chang_problems(m: DuncanChang) -> list[str]:
