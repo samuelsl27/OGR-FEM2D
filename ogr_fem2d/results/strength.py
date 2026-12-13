@@ -23,6 +23,10 @@ formula of its own:
 * Drucker-Prager, Eq. (6.121): sqrt(J2)_max = xi c - eta p;
 * Duncan-Chang (spec 022, part F): its strength is Mohr-Coulomb's with its
   c and phi (Duncan and Chang 1970, Eq. 6), the same formula;
+* modified Cam-Clay (spec 023, D17): the critical state line, F = M p' / q
+  with p' the effective mean stress, compression positive, and q = sqrt(3
+  J2) (Potts and Zdravkovic 1999, §7.9.1: the final state of a soil taken
+  to failure);
 * generalized Hoek-Brown (Clausen 2007, Eq. 6.7): along the ray of the
   point's deviator from its mean stress, the scale that meets the
   criterion, by bisection (the criterion has no closed form in invariants
@@ -51,6 +55,7 @@ from ..engine.reference import hoek_brown as hb
 from ..engine.reference import mohr_coulomb as mc
 from ..engine.reference.anisotropic import ELASTIC_LAWS
 from ..engine.reference.duncan_chang import DuncanChang
+from ..engine.reference.cam_clay import ModifiedCamClay
 
 #: Why a point has no factor.
 ELASTIC, HYDROSTATIC, TENSION = "elastic", "hydrostatic", "tension"
@@ -85,6 +90,10 @@ def factor(law, stress, state=()) -> tuple[float, str | None]:
     p, root, theta, s = _invariants(stress)
     if root <= 1e-12 * max(1.0, abs(p)):
         return math.nan, HYDROSTATIC
+    if isinstance(law, ModifiedCamClay):
+        # the critical state line as the strength (spec 023, D17): M p' / q
+        return ((law.m * -p / (math.sqrt(3.0) * root), None) if p < 0.0
+                else (math.nan, TENSION))
     if isinstance(law, (mc.MohrCoulomb, DuncanChang)):
         if getattr(law, "tension", None) is not None and s[0] > law.tension:
             return math.nan, TENSION

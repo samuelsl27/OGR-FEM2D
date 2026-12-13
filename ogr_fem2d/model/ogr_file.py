@@ -106,7 +106,11 @@ read the same and written back as 17. 18 (spec 022, part F) adds no key: the
 law ``duncan_chang`` with its parameters ``cohesion``, ``phi``, ``dc_k``,
 ``dc_kur``, ``dc_n``, ``dc_rf``, ``dc_ef``, ``dc_pa``, ``dc_poisson``,
 ``dc_kb`` and ``dc_m``, only in a file of version 18; a file of version 17
-is read the same and written back as 18.
+is read the same and written back as 18. 19 (spec 023) adds no key: the law
+``cam_clay`` with its parameters ``cc_m``, ``cc_lambda``, ``cc_kappa``,
+``cc_n``, ``cc_pref``, ``cc_shear``, ``cc_g``, ``cc_initial``, ``cc_ocr`` and
+``cc_pc``, only in a file of version 19; a file of version 18 is read the
+same and written back as 19.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -131,7 +135,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 18
+FORMAT_VERSION = 19
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -1202,7 +1206,8 @@ def _materials(r, value, stages=()):
                 law = o["law"]
                 version = getattr(r, "version", FORMAT_VERSION)
                 if law not in md.LAW_PARAMETERS or (law == md.ANISOTROPIC and version < 17) or (
-                        law == md.DUNCAN_CHANG and version < 18):
+                        law == md.DUNCAN_CHANG and version < 18) or (
+                        law == md.CAM_CLAY and version < 19):
                     r.add("type", f"{w}, law", f"{law!r} is not one of {md.LAWS}")
                     continue
                 params = r.obj(o["parameters"], f"{w}, parameters", md.LAW_PARAMETERS[law])
@@ -1211,7 +1216,8 @@ def _materials(r, value, stages=()):
                 ok = True
                 for name, v in params.items():
                     ok &= r.typed(v, f"{w}, parameters, {name}",
-                                  str if name in ("fit", "aniso_kind", "dc_poisson") else _NUM,
+                                  str if name in ("fit", "aniso_kind", "dc_poisson", "cc_shear",
+                                                  "cc_initial") else _NUM,
                                   nullable=name not in md.DEFAULTED_PARAMETERS)
                 if not ok:
                     continue

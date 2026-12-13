@@ -1,5 +1,13 @@
 # Spec 023 — Cam-Clay modificado
 
+> **Hecha el 2026-12-13 (v0.0.98 a v0.0.101), pendiente de que la cierre la propietaria.** La ley
+> (Potts y Zdravković 1999, con el retorno de Borja de elasticidad variable) en el motor, el modelo
+> (archivo 19), los resultados, el banco y la ventana; **el caso 065 (`VER-STR-13`) cumple con 16
+> subescalones por fila** (el peor, 0.97 % frente al 1 % escrito antes de medir; con 8, 1.96 %).
+> **Hallazgos para su OK**: la tabla 13.1 del manual lleva λ y κ cambiados (D4; la duda 9 de S06
+> cerrada); la (IX.83) de la fuente con una errata sin uso; el margen corto de 16 (primer orden);
+> T3 y Q4 sin validar con la ley (D16). Lo que queda para su OK: D1–D22 y «Los RF, uno a uno».
+>
 > **Revisada el 2026-12-13 y abierta por la propietaria** («vamos a continuar con el desarrollo de
 > la spec 023 … hasta completar la spec»). Las dudas del borrador pasan a decisiones (D1–D22)
 > tomadas con el código de la v0.0.97, el núcleo `ogr-core` v0.2.26 y las fuentes de
@@ -232,11 +240,27 @@ modelos de suelo blando (026) y comparte la ley de endurecimiento con la 024.
 
 - [ ] Decisiones D1–D22 aprobadas por la propietaria; la duda 9 de S06, cerrada con la fuente y
       anotada en S06 y en la ficha
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
-- [ ] La ley probada en un punto de Gauss contra la solución cerrada (drenada y no drenada)
-- [ ] 065 dentro de la tolerancia fijada antes de medir, con sus escalones
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; ficha con su «Seguimiento»
+- [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
+- [x] La ley probada en un punto de Gauss contra la solución cerrada (drenada y no drenada)
+- [x] 065 dentro de la tolerancia fijada antes de medir, con sus escalones (16 por fila)
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog con lo encontrado; ficha con su «Seguimiento»
+
+## Los RF, uno a uno (2026-12-13)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: la ley de D2 con el retorno de D9, G o ν constante | `engine/reference/cam_clay.py`; `test_cam_clay_engine_v0098` |
+| RF-2 | Fuera (D1) | — |
+| RF-3 | Hecho: N a p_ref (1 kPa por defecto, dicho); kPa y MPa iguales | `test_cam_clay_engine_v0098::TestTheUnits`; `test_cam_clay_model_v0099` (el «decidiendo») |
+| RF-4 | Hecho: pc, v, εv^p y la marca por punto; cinco magnitudes | `results/quantities.py`; `test_cam_clay_model_v0099::TestTheResults` |
+| RF-5 | Hecho: OCR = pc0/p′0 o pc0, en el primer escalón del punto; p′0 ≤ 0 rechazado | `test_cam_clay_engine_v0098::TestTheInitialState` |
+| RF-6 | Hecho: agrandada hasta la tensión, marcada y contada por material | ídem; el informe (`report/info.py`) |
+| RF-7 | Hecho, salvo la identidad con Rust (D1): la tangente contra diferencias, la solución cerrada drenada (065) y no drenada, el signo | `test_cam_clay_engine_v0098`; `test_case_065_v0101` |
+| RF-8 | Hecho: p′ ≤ 0 o v ≤ 1, el punto no se integra y el motor lo dice | `test_cam_clay_engine_v0098::TestTheInitialState` |
+| RF-9 | Hecho: el bit `DRY`, su color y el aviso en el informe | `test_cam_clay_engine_v0098`; `test_gui_cam_clay_v0100` |
+| RF-10 | Hecho: el SSR, el acoplamiento, los infinitos y los valores por punto, rechazados con su regla | `test_cam_clay_engine_v0098::TestTheRules`; `test_cam_clay_model_v0099::TestTheRules` |
+| RF-11 | Hecho: cada parámetro y opción mueve el número; `tr()` y menús | `TestRuleSeven`; `test_gui_cam_clay_v0100` |
 
 ## Dudas abiertas
 

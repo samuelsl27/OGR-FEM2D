@@ -1,0 +1,67 @@
+n = 1
+  ejemplo 1, G constante     carga           q  0.000 %  eps_a 17.776 %  eps_v  0.089 %
+  ejemplo 1, G constante     desplazamiento  q  5.232 %  eps_a  0.000 %  eps_v  1.571 %
+  ejemplo 1, nu constante    carga           q  0.000 %  eps_a 17.821 %  eps_v  0.089 %
+  ejemplo 1, nu constante    desplazamiento  q  5.026 %  eps_a  0.000 %  eps_v  1.576 %
+  ejemplo 2, G constante     carga           q  0.000 %  eps_a 16.330 %  eps_v  0.035 %
+  ejemplo 2, G constante     desplazamiento  q  0.683 %  eps_a  0.000 %  eps_v  1.309 %
+  ejemplo 2, nu constante    carga           q  0.000 %  eps_a 16.124 %  eps_v  0.035 %
+  ejemplo 2, nu constante    desplazamiento  q  0.683 %  eps_a  0.000 %  eps_v  1.308 %
+  ejemplo 3, nu constante    desplazamiento  q  0.636 %  eps_a  0.000 %  eps_v  2.023 %
+  the largest: 17.821 %  does not meet 1 %
+n = 2
+  ejemplo 1, G constante     carga           q  0.000 %  eps_a  8.310 %  eps_v  0.045 %
+  ejemplo 1, G constante     desplazamiento  q  2.805 %  eps_a  0.000 %  eps_v  0.797 %
+  ejemplo 1, nu constante    carga           q  0.000 %  eps_a  8.331 %  eps_v  0.045 %
+  ejemplo 1, nu constante    desplazamiento  q  2.689 %  eps_a  0.000 %  eps_v  0.800 %
+  ejemplo 2, G constante     carga           q  0.000 %  eps_a  7.633 %  eps_v  0.017 %
+  ejemplo 2, G constante     desplazamiento  q  0.348 %  eps_a  0.000 %  eps_v  0.668 %
+  ejemplo 2, nu constante    carga           q  0.000 %  eps_a  7.537 %  eps_v  0.017 %
+  ejemplo 2, nu constante    desplazamiento  q  0.348 %  eps_a  0.000 %  eps_v  0.667 %
+  ejemplo 3, nu constante    desplazamiento  q  0.328 %  eps_a  0.000 %  eps_v  1.046 %
+  the largest: 8.331 %  does not meet 1 %
+n = 4
+  ejemplo 1, G constante     carga           q  0.000 %  eps_a  3.998 %  eps_v  0.022 %
+  ejemplo 1, G constante     desplazamiento  q  1.456 %  eps_a  0.000 %  eps_v  0.402 %
+  ejemplo 1, nu constante    carga           q  0.000 %  eps_a  4.008 %  eps_v  0.022 %
+  ejemplo 1, nu constante    desplazamiento  q  1.394 %  eps_a  0.000 %  eps_v  0.403 %
+  ejemplo 2, G constante     carga           q  0.000 %  eps_a  3.671 %  eps_v  0.009 %
+  ejemplo 2, G constante     desplazamiento  q  0.176 %  eps_a  0.000 %  eps_v  0.338 %
+  ejemplo 2, nu constante    carga           q  0.000 %  eps_a  3.625 %  eps_v  0.009 %
+  ejemplo 2, nu constante    desplazamiento  q  0.176 %  eps_a  0.000 %  eps_v  0.337 %
+  ejemplo 3, nu constante    desplazamiento  q  0.167 %  eps_a  0.000 %  eps_v  0.533 %
+  the largest: 4.008 %  does not meet 1 %
+n = 8
+  ejemplo 1, G constante     carga           q  0.000 %  eps_a  1.959 %  eps_v  0.011 %
+  ejemplo 1, G constante     desplazamiento  q  0.742 %  eps_a  0.000 %  eps_v  0.202 %
+  ejemplo 1, nu constante    carga           q  0.000 %  eps_a  1.964 %  eps_v  0.011 %
+  ejemplo 1, nu constante    desplazamiento  q  0.711 %  eps_a  0.000 %  eps_v  0.202 %
+  ejemplo 2, G constante     carga           q  0.000 %  eps_a  1.798 %  eps_v  0.004 %
+  ejemplo 2, G constante     desplazamiento  q  0.089 %  eps_a  0.000 %  eps_v  0.170 %
+  ejemplo 2, nu constante    carga           q  0.000 %  eps_a  1.776 %  eps_v  0.004 %
+  ejemplo 2, nu constante    desplazamiento  q  0.089 %  eps_a  0.000 %  eps_v  0.170 %
+  ejemplo 3, nu constante    desplazamiento  q  0.084 %  eps_a  0.000 %  eps_v  0.269 %
+  the largest: 1.964 %  does not meet 1 %
+n = 16
+  ejemplo 1, G constante     carga           q  0.000 %  eps_a  0.969 %  eps_v  0.005 %
+  ejemplo 1, G constante     desplazamiento  q  0.375 %  eps_a  0.000 %  eps_v  0.101 %
+  ejemplo 1, nu constante    carga           q  0.000 %  eps_a  0.972 %  eps_v  0.005 %
+  ejemplo 1, nu constante    desplazamiento  q  0.359 %  eps_a  0.000 %  eps_v  0.101 %
+  ejemplo 2, G constante     carga           q  0.000 %  eps_a  0.890 %  eps_v  0.002 %
+  ejemplo 2, G constante     desplazamiento  q  0.044 %  eps_a  0.000 %  eps_v  0.085 %
+  ejemplo 2, nu constante    carga           q  0.000 %  eps_a  0.879 %  eps_v  0.002 %
+  ejemplo 2, nu constante    desplazamiento  q  0.044 %  eps_a  0.000 %  eps_v  0.085 %
+  ejemplo 3, nu constante    desplazamiento  q  0.042 %  eps_a  0.000 %  eps_v  0.135 %
+  the largest: 0.972 %  meets 1 %
+n = 32
+  ejemplo 1, G constante     carga           q  0.000 %  eps_a  0.482 %  eps_v  0.003 %
+  ejemplo 1, G constante     desplazamiento  q  0.188 %  eps_a  0.000 %  eps_v  0.050 %
+  ejemplo 1, nu constante    carga           q  0.000 %  eps_a  0.483 %  eps_v  0.003 %
+  ejemplo 1, nu constante    desplazamiento  q  0.180 %  eps_a  0.000 %  eps_v  0.051 %
+  ejemplo 2, G constante     carga           q  0.000 %  eps_a  0.443 %  eps_v  0.001 %
+  ejemplo 2, G constante     desplazamiento  q  0.022 %  eps_a  0.000 %  eps_v  0.043 %
+  ejemplo 2, nu constante    carga           q  0.000 %  eps_a  0.437 %  eps_v  0.001 %
+  ejemplo 2, nu constante    desplazamiento  q  0.022 %  eps_a  0.000 %  eps_v  0.043 %
+  ejemplo 3, nu constante    desplazamiento  q  0.021 %  eps_a  0.000 %  eps_v  0.068 %
+  the largest: 0.483 %  meets 1 %
+the first n that meets: 16

@@ -304,6 +304,15 @@ def engine_law(mat: md.Material):
             raise md.ModelError([em.Problem("material_incomplete", where,
                                             f"the Duncan-Chang law needs {missing}")])
         return md.duncan_chang_law(mat)
+    if mat.law == md.CAM_CLAY:
+        # its own parameters, not E (spec 023): the model's kPa (D3)
+        form = ("nu",) if mat.cc_shear == md.CC_NU else ("cc_g",)
+        start = ("cc_pc",) if mat.cc_initial == md.CC_PC else ("cc_ocr",)
+        missing = [name for name in md.CC_REQUIRED + form + start if getattr(mat, name) is None]
+        if missing:
+            raise md.ModelError([em.Problem("material_incomplete", where,
+                                            f"the Cam-Clay law needs {missing}")])
+        return md.cam_clay_law(mat)
     if mat.E is None or mat.nu is None:
         raise md.ModelError([em.Problem(
             "material_incomplete", where,
@@ -1117,6 +1126,7 @@ LAW_SOURCES = {
     md.POWER_CURVE: "Mohr (1900), by Jaeger, Cook and Zimmerman (2007), 4.6",
     md.ANISOTROPIC: "Jaeger, Cook and Zimmerman (2007), 5.10, Eqs. (5.185)-(5.188)",
     md.DUNCAN_CHANG: "Duncan and Chang (1970), Eqs. (5), (6), (12), (13), (15)",
+    md.CAM_CLAY: "Potts and Zdravkovic (1999), Eqs. (7.35)-(7.40), (7.51), App. IX.2-IX.3",
 }
 
 
@@ -1187,6 +1197,20 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
                     else say("fem.deciding.dc_poisson.constant")))
         out.append((say("fem.deciding.dc_scheme", material=name), say("fem.deciding.dc_scheme.value"),
                     say("fem.deciding.dc_scheme.why")))
+    if mat.law == md.CAM_CLAY:
+        out.append((say("fem.deciding.cam_clay", material=name),
+                    [mat.cc_m, mat.cc_lambda, mat.cc_kappa, mat.cc_n],
+                    say("fem.deciding.cam_clay.why")))
+        out.append((say("fem.deciding.cc_pref", material=name), mat.cc_pref,
+                    say("fem.deciding.cc_pref.why")))
+        out.append((say("fem.deciding.cc_shear", material=name),
+                    mat.nu if mat.cc_shear == md.CC_NU else mat.cc_g,
+                    say("fem.deciding.cc_shear.nu") if mat.cc_shear == md.CC_NU
+                    else say("fem.deciding.cc_shear.g")))
+        out.append((say("fem.deciding.cc_initial", material=name),
+                    mat.cc_pc if mat.cc_initial == md.CC_PC else mat.cc_ocr,
+                    say("fem.deciding.cc_initial.pc") if mat.cc_initial == md.CC_PC
+                    else say("fem.deciding.cc_initial.ocr")))
     for v in mat.variations:
         out.append((say("fem.deciding.variation", material=name, parameter=v.parameter),
                     [v.reference, v.datum, v.rate, v.cutoff], say("fem.deciding.variation.why")))

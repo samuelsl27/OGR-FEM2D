@@ -62,3 +62,7 @@ dieciséis.
 - Escrito el 2026-12-13 (spec 023, T0b), antes de medir el programa en la probeta. Durante el
   desarrollo de la ley (parte A) se comprobó en el punto su convergencia de primer orden a esta
   referencia; el estudio de la parte D fija los subescalones.
+- Medido el 2026-12-13 (spec 023, T8; `comprobaciones/estudio_065.txt`): con 16 subescalones por
+  fila cumplen los nueve (el peor, εa del ejemplo 1 con ν constante en control de carga, 0.97 %);
+  con 8, 1.96 %. **El caso, 16.** La probeta de Q8 da lo del punto de 8.5·10⁻¹³ a 2.2·10⁻¹¹ en los
+  nueve (`estudio_065_probeta.txt`).

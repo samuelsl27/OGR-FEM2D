@@ -138,6 +138,10 @@ CASES = {
     "duncan_chang": (replace(T, materials=(replace(
         T.materials[0], E=None, nu=0.3, law=md.DUNCAN_CHANG, cohesion=10.0, phi=30.0, dc_k=300.0,
         dc_kur=600.0, dc_n=0.5, dc_rf=0.85, dc_ef=1.0, drainage=md.UNDRAINED),)), "material"),
+    # spec 023 (D14): a Cam-Clay material that is undrained
+    "cam_clay": (replace(T, materials=(replace(
+        T.materials[0], E=None, nu=None, law=md.CAM_CLAY, cc_m=1.2, cc_lambda=0.066,
+        cc_kappa=0.0077, cc_n=1.788, cc_g=2e4, cc_ocr=1.0, drainage=md.UNDRAINED),)), "material"),
 }
 
 

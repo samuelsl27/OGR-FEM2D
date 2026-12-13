@@ -283,6 +283,7 @@ from . import mohr_coulomb as mc
 from . import power_curve as pcv
 from . import anisotropic as an
 from . import duncan_chang as dc
+from . import cam_clay as ccl
 from . import triangle
 from .laws import SHEAR, state_width
 from .elastic import Elastic, axisymmetric_matrix, plane_strain_matrix
@@ -1076,7 +1077,8 @@ def geometry(model: Model, points: list[IntegrationPoint]) -> interface.Geometry
 
 #: The law of each kind of the material table (interface.py).
 LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb, dp.DruckerPrager, hb.HoekBrown,
-                                   pcv.PowerCurve, an.Anisotropic, dc.DuncanChang)}
+                                   pcv.PowerCurve, an.Anisotropic, dc.DuncanChang,
+                                   ccl.ModifiedCamClay)}
 
 
 def _material_of(row):

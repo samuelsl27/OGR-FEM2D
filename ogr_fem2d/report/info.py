@@ -244,6 +244,15 @@ def _law(mat, u) -> list:
         law = say("fem.report.law.duncan_chang", k=_n(mat.dc_k), kur=_n(mat.dc_kur),
                   n=_n(mat.dc_n), rf=_n(mat.dc_rf), c=stress(mat.cohesion), phi=_n(mat.phi),
                   pa=stress(mat.dc_pa), ef=stress(mat.dc_ef), poisson=poisson)
+    elif mat.law == md.CAM_CLAY:
+        shear = (say("fem.report.law.cam_clay.nu", nu=_n(mat.nu)) if mat.cc_shear == md.CC_NU
+                 else say("fem.report.law.cam_clay.g", g=stress(mat.cc_g)))
+        initial = (say("fem.report.law.cam_clay.pc", pc=stress(mat.cc_pc))
+                   if mat.cc_initial == md.CC_PC
+                   else say("fem.report.law.cam_clay.ocr", ocr=_n(mat.cc_ocr)))
+        law = say("fem.report.law.cam_clay", m=_n(mat.cc_m), lam=_n(mat.cc_lambda),
+                  kappa=_n(mat.cc_kappa), n=_n(mat.cc_n), pref=stress(mat.cc_pref), shear=shear,
+                  initial=initial)
     elif mat.law == md.POWER_CURVE:
         law = say("fem.report.law.power_curve", a=_n(mat.pc_a), b=_n(mat.pc_b),
                   d=stress(mat.pc_d), r=_n(mat.pc_dilation))
@@ -397,7 +406,8 @@ def _results(m, u, opened) -> Section:
                 rows.append((say("fem.report.regularized", stage=label),
                              regularized(s_k["regularized"])))
             if plastic:
-                rows += _yield_state(r, view, label, u)
+                rows += _yield_state(r, view, label, u,
+                                     [x.id for x in m.materials] if valid else None)
         for e in s.extremes:
             rows.append((say("fem.report.extreme", stage=label, quantity=e.quantity,
                              at=word(e.at)),
@@ -427,7 +437,7 @@ def _results(m, u, opened) -> Section:
     return Section("results", title, tuple(rows))
 
 
-def _yield_state(r, view, label, u) -> list:
+def _yield_state(r, view, label, u, ids=None) -> list:
     """The points of the active elements of a stage that yielded in its
     last step, by their mode, and those at their residual strength, which
     are the marked ones, yielding or not (spec 008, D11); and the least
@@ -443,6 +453,7 @@ def _yield_state(r, view, label, u) -> list:
                  total=int(np.count_nonzero(active)), shear=int(np.count_nonzero(modes & 1)),
                  tension=int(np.count_nonzero(modes & 2)),
                  residual=int(np.count_nonzero(modes & 4))))]
+    rows += _cam_clay_state(r, view, label, modes, active, ids)
     try:
         factor = np.asarray(view.point_values("strength_factor"), dtype=float)
     except ValueError:
@@ -454,6 +465,32 @@ def _yield_state(r, view, label, u) -> list:
                      say("fem.report.strength.value", least=_n(factor[least]),
                          at=u.point(mesh.points[least]),
                          none=int(np.count_nonzero(active & np.isnan(factor))))))
+    return rows
+
+
+def _cam_clay_state(r, view, label, modes, active, ids=None) -> list:
+    """By material of modified Cam-Clay (spec 023, D7, D12): its active
+    points yielding on the dry side in the last step, and those whose initial
+    surface was enlarged to their stress (the mark of their state)."""
+    from ..engine.reference.cam_clay import ModifiedCamClay
+    from ..engine.reference.laws import DRY
+    laws = r.laws() or []
+    states = r.states(view.stage)
+    if states is None:
+        return []
+    mat = view.mesh.element_material[view.mesh.point_element].astype(int)
+    rows = []
+    for k, law in enumerate(laws):
+        if not isinstance(law, ModifiedCamClay):
+            continue
+        mine = active & (mat == k)
+        marks = (np.nan_to_num(states[:, 3]) > 0.0) if states.shape[1] >= 4 else \
+            np.zeros(len(mine), dtype=bool)
+        material = ids[k] if ids is not None and k < len(ids) else str(k + 1)
+        rows.append((say("fem.report.cam_clay", stage=label, material=material),
+                     say("fem.report.cam_clay.value", dry=int(np.count_nonzero(mine & (modes & DRY > 0))),
+                         total=int(np.count_nonzero(mine)),
+                         enlarged=int(np.count_nonzero(mine & marks)))))
     return rows
 
 

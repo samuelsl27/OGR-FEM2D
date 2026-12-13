@@ -84,7 +84,7 @@ PENDING: dict[str, str] = {
     # spec 022: 061 in tests/test_case_061_v0092.py, since v0.0.92
     "063-zapata-circular-arcilla-duncan-chang": "spec 022, part F: a finding (T18, v0.0.96): no mesh of the family meets its criterion, and the converged settlement at 1.5 t/ft2 is 49 % above the source's",
     "064-zapata-modelo-arena-duncan-chang": "spec 022, part F: a finding (T19, v0.0.97): the footing fails between 5 and 10 psi with every mesh of the family; no mesh meets its criterion",
-    "065-triaxiales-cam-clay-modificado": "spec 023: written before measuring (T0b); its steps per row, the analogue of its mesh, by its study (T8)",
+    # spec 023: 065 in tests/test_case_065_v0101.py, since v0.0.101
 }
 
 

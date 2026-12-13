@@ -23,7 +23,7 @@
     "malla": {
       "elemento": "Q8",
       "probeta": "el cuadrado 1 x 1 del banco (engine/laboratory.specimen), 2 x 2 celdas",
-      "subescalones_por_fila": null
+      "subescalones_por_fila": 16
     },
     "nivel": "el punto del banco (engine/laboratory.point_test); la probeta del banco con Q8 (2 x 2 celdas, la de la ficha: un Q8) da lo mismo a 1e-8 (la identidad, en el estudio para las nueve variantes y en la suite para dos)",
     "trayectoria": "drenado: sigma_r = p0 constante; en control de carga sigma_a = p0 + q de la fila; en control de desplazamiento eps_a de la fila de la referencia"
@@ -43,7 +43,8 @@
       32
     ],
     "protocolo": "Subescalones iguales por fila (un tramo del banco por fila con n escalones). El caso se queda con el primer n de la familia con el que las nueve variantes cumplen la tolerancia en todas las filas (regla 9); comprobaciones/estudio_065.py",
-    "por_fila": "el de modelo.malla.subescalones_por_fila: los subescalones se fijan como la malla (regla 9)"
+    "por_fila": "el de modelo.malla.subescalones_por_fila: los subescalones se fijan como la malla (regla 9)",
+    "resultado": "Medido el 2026-12-13 (comprobaciones/estudio_065.txt): con 8 el peor, eps_a del ejemplo 1 en control de carga, 1.96 %; con 16, 0.97 % (y con 32, 0.48 %): primer orden, como la estimacion a priori. El caso, 16. La identidad con la probeta de Q8 con 16, en el estudio (--specimen 16)"
   },
   "variantes": [
     {

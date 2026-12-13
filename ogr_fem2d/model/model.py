@@ -169,14 +169,28 @@ ANISOTROPIC = "anisotropic"
 #: Mohr-Coulomb's fields, and Poisson's ratio constant (nu, the material's) or
 #: the bulk modulus of Duncan et al. (1980) (Kb, m)
 DUNCAN_CHANG = "duncan_chang"
+#: modified Cam-Clay (spec 023, D2-D7): M, lambda, kappa, N the specific
+#: volume of the virgin line at p' = p_ref (kPa, 1 until given), the shear
+#: modulus G constant or Poisson's ratio constant (the material's nu), and the
+#: initial surface by OCR (= p_c / p') or by the preconsolidation pressure
+CAM_CLAY = "cam_clay"
 LAWS = (ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE, ANISOTROPIC,
-        DUNCAN_CHANG)
+        DUNCAN_CHANG, CAM_CLAY)
 #: the two forms of Poisson's ratio of Duncan-Chang (D24) and pa by default (D28)
 DC_CONSTANT, DC_BULK = "constant", "bulk"
 DC_FORMS = (DC_CONSTANT, DC_BULK)
 DC_PA = 101.325
 #: what a Duncan-Chang material needs, besides its form's
 DC_REQUIRED = ("dc_k", "dc_kur", "dc_n", "dc_rf", "dc_ef", "cohesion", "phi")
+#: the two forms of the shear of Cam-Clay (D2), its two initial surfaces (D7)
+#: and p_ref by default (D3)
+CC_G, CC_NU = "g", "nu"
+CC_SHEAR_FORMS = (CC_G, CC_NU)
+CC_OCR, CC_PC = "ocr", "pc"
+CC_INITIALS = (CC_OCR, CC_PC)
+CC_PREF = 1.0
+#: what a Cam-Clay material needs, besides its forms'
+CC_REQUIRED = ("cc_m", "cc_lambda", "cc_kappa", "cc_n")
 #: the laws that never yield (spec 022): the isotropic and the anisotropic
 ELASTIC_LAWS = (ELASTIC_LAW, ANISOTROPIC)
 #: the two anisotropic materials (D4) and the constants each one asks
@@ -195,11 +209,13 @@ LAW_PARAMETERS = {
     ANISOTROPIC: ("aniso_kind", "e1", "e2", "e3", "nu12", "nu13", "nu23", "g12", "aniso_angle"),
     DUNCAN_CHANG: ("cohesion", "phi", "dc_k", "dc_kur", "dc_n", "dc_rf", "dc_ef", "dc_pa",
                    "dc_poisson", "dc_kb", "dc_m"),
+    CAM_CLAY: ("cc_m", "cc_lambda", "cc_kappa", "cc_n", "cc_pref", "cc_shear", "cc_g",
+               "cc_initial", "cc_ocr", "cc_pc"),
 }
 #: the parameters of a law that have a value until given (said with the
 #: result, rule 12)
 DEFAULTED_PARAMETERS = ("psi", "mg", "fit", "pc_dilation", "aniso_kind", "aniso_angle", "dc_pa",
-                        "dc_poisson")
+                        "dc_poisson", "cc_pref", "cc_shear", "cc_initial")
 
 #: The variations with depth (spec 020, D13): which parameters, and from
 #: which reference the depth is measured: a datum (signed) or the top of the
@@ -465,6 +481,21 @@ class Material:
     dc_poisson: str = DC_CONSTANT
     dc_kb: float | None = None
     dc_m: float | None = None
+    #: modified Cam-Clay (spec 023): M, lambda, kappa, N, None where not given;
+    #: p_ref (kPa), 1 until given (said with the result, D3); the form of the
+    #: shear (CC_SHEAR_FORMS: G constant, ``cc_g`` in kPa, or nu constant, the
+    #: material's nu); the initial surface (CC_INITIALS: OCR, ``cc_ocr``, or the
+    #: preconsolidation pressure, ``cc_pc`` in kPa)
+    cc_m: float | None = None
+    cc_lambda: float | None = None
+    cc_kappa: float | None = None
+    cc_n: float | None = None
+    cc_pref: float = CC_PREF
+    cc_shear: str = CC_G
+    cc_g: float | None = None
+    cc_initial: str = CC_OCR
+    cc_ocr: float | None = None
+    cc_pc: float | None = None
     #: the parameters that grow with depth (spec 020, D13), one per parameter
     variations: tuple[Variation, ...] = ()
 
@@ -488,6 +519,10 @@ class Material:
         if self.law == DUNCAN_CHANG:
             form = ("dc_kb", "dc_m") if self.dc_poisson == DC_BULK else ("nu",)
             return all(getattr(self, name) is not None for name in DC_REQUIRED + form)
+        if self.law == CAM_CLAY:
+            form = ("nu",) if self.cc_shear == CC_NU else ("cc_g",)
+            start = ("cc_pc",) if self.cc_initial == CC_PC else ("cc_ocr",)
+            return all(getattr(self, name) is not None for name in CC_REQUIRED + form + start)
         return self.E is not None and self.nu is not None
 
 
@@ -1277,7 +1312,7 @@ RULES = (
     "bolt_property", "bolt", "joint_property", "joint", "joint_network",
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
     "discharge_section", "consolidation", "crack", "variation", "seismic",
-    "quadrilaterals", "anisotropic", "duncan_chang",
+    "quadrilaterals", "anisotropic", "duncan_chang", "cam_clay",
 )
 
 
@@ -1466,6 +1501,14 @@ def _material_problems(m: Model, add) -> None:
                 if value not in DC_FORMS:
                     add("material", where, f"the form of Poisson's ratio {value!r} is not one "
                                            f"of {DC_FORMS}")
+            elif name == "cc_shear":
+                if value not in CC_SHEAR_FORMS:
+                    add("material", where, f"the form of the shear {value!r} is not one of "
+                                           f"{CC_SHEAR_FORMS}")
+            elif name == "cc_initial":
+                if value not in CC_INITIALS:
+                    add("material", where, f"the initial surface {value!r} is not one of "
+                                           f"{CC_INITIALS}")
             elif value is not None and not _finite(value):
                 add("material", where, f"{name} = {value!r} is not a finite number")
         if mat.law == POWER_CURVE:
@@ -1480,6 +1523,11 @@ def _material_problems(m: Model, add) -> None:
         elif mat.dc_pa != DC_PA or mat.dc_poisson != DC_CONSTANT:
             add("material", where, "a reference pressure or a form of Poisson's ratio that does "
                                    "nothing: the law is not Duncan-Chang (rule 7)")
+        if mat.law == CAM_CLAY:
+            _cam_clay_problems(mat, where, add)
+        elif mat.cc_pref != CC_PREF or mat.cc_shear != CC_G or mat.cc_initial != CC_OCR:
+            add("material", where, "a reference pressure, a form of the shear or an initial "
+                                   "surface that does nothing: the law is not Cam-Clay (rule 7)")
         _variation_problems(mat, where, add)
 
 
@@ -1544,6 +1592,49 @@ def _duncan_chang_problems(mat: Material, where: str, add) -> None:
     from ..engine.reference.duncan_chang import duncan_chang_problems
     for why in duncan_chang_problems(duncan_chang_law(mat)):
         add("material", where, why)
+
+
+def _cam_clay_problems(mat: Material, where: str, add) -> None:
+    """The Cam-Clay material (spec 023): E does nothing, nor nu with G
+    constant, nor G with nu constant, nor the OCR with p_c or p_c with the
+    OCR (rule 7); the engine's ranges when it is complete."""
+    if mat.E is not None:
+        add("material", where, "E does nothing with Cam-Clay, whose bulk modulus is v p' / "
+                               "kappa (rule 7)")
+    if mat.cc_shear == CC_G and mat.nu is not None:
+        add("material", where, "nu does nothing with the shear modulus of Cam-Clay constant "
+                               "(rule 7)")
+    if mat.cc_shear == CC_NU and mat.cc_g is not None:
+        add("material", where, "G does nothing with Poisson's ratio of Cam-Clay constant (rule 7)")
+    if mat.cc_initial == CC_OCR and mat.cc_pc is not None:
+        add("material", where, "a preconsolidation pressure does nothing with the initial "
+                               "surface by OCR (rule 7)")
+    if mat.cc_initial == CC_PC and mat.cc_ocr is not None:
+        add("material", where, "an OCR does nothing with the initial surface by the "
+                               "preconsolidation pressure (rule 7)")
+    if not _finite(mat.cc_pref):
+        add("material", where, f"p_ref = {mat.cc_pref!r} is not a finite number")
+        return
+    if mat.cc_shear not in CC_SHEAR_FORMS or mat.cc_initial not in CC_INITIALS \
+            or not mat.complete:
+        return
+    values = [getattr(mat, name) for name in CC_REQUIRED]
+    if not _finite(*values):
+        return
+    from ..engine.reference.cam_clay import cam_clay_problems
+    for why in cam_clay_problems(cam_clay_law(mat)):
+        add("material", where, why)
+
+
+def cam_clay_law(mat: Material):
+    """The engine's law of a complete Cam-Clay material (spec 023): kPa, as
+    the model (D3)."""
+    from ..engine.reference.cam_clay import ModifiedCamClay
+    nu = mat.cc_shear == CC_NU
+    by_ocr = mat.cc_initial == CC_OCR
+    return ModifiedCamClay(mat.cc_m, mat.cc_lambda, mat.cc_kappa, mat.cc_n, mat.cc_pref,
+                           mat.nu if nu else mat.cc_g, nu, mat.cc_ocr if by_ocr else 0.0,
+                           0.0 if by_ocr else mat.cc_pc)
 
 
 def duncan_chang_law(mat: Material):
@@ -2608,7 +2699,34 @@ def problems(m: Model) -> list[Problem]:
     _quadrilateral_problems(m, add)
     _anisotropic_model_problems(m, add)
     _duncan_chang_model_problems(m, add)
+    _cam_clay_model_problems(m, add)
     return out
+
+
+def _cam_clay_model_problems(m: Model, add) -> None:
+    """What a Cam-Clay material cannot have (spec 023, D13, D14): a variation
+    with depth, the undrained coupling, a model with consolidation or with an
+    infinite boundary, and the strength reduction."""
+    cc = [mat for mat in m.materials if mat.law == CAM_CLAY]
+    if not cc:
+        return
+    for mat in cc:
+        where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+        if mat.variations:
+            add("cam_clay", where, "a Cam-Clay material does not vary with depth: its stiffness "
+                                   "already follows p' (spec 023, D14)")
+        if mat.drainage == UNDRAINED:
+            add("cam_clay", where, "a Cam-Clay material cannot be undrained: the law is "
+                                   "validated drained only (spec 023, D14)")
+    if any(isinstance(s, Stage) and s.consolidation is True for s in m.stages):
+        add("cam_clay", "stages", "a consolidation with a Cam-Clay material: the law is validated "
+                                  "drained only (spec 023, D14)")
+    if m.default_restraint == INFINITE or any(c.kind == INFINITE for c in m.conditions):
+        add("cam_clay", "model", "an infinite boundary with a Cam-Clay material: the infinite "
+                                 "elements take a constant E and nu (spec 016; spec 023, D14)")
+    if isinstance(m.ssr, SsrSettings) and m.ssr.active is True:
+        add("cam_clay", "ssr", "the strength reduction with a Cam-Clay material: it has no c or "
+                               "phi, and reducing M has no source here (spec 023, D13)")
 
 
 def _duncan_chang_model_problems(m: Model, add) -> None:

@@ -164,7 +164,11 @@ class View:
         return self._cache["pe"]
 
     def tensor(self, kind: str) -> np.ndarray:
-        """The user's stress or strain (P, 4) at the points."""
+        """The user's stress or strain (P, 4) at the points; for the state of
+        Cam-Clay (spec 023, D17), (p_c, v, eps_v^p, p') of each point of a
+        law of it, NaN at the others."""
+        if kind == qt.CAM_CLAY and kind not in self._cache:
+            self._cache[kind] = self._cam_clay_tensor()
         if kind not in self._cache:
             self._cache[kind] = tensor_of(kind, self.results.field(self.stage, STORED[kind]),
                                             self.analysis, self.pressures(),
@@ -188,6 +192,22 @@ class View:
             else:
                 self._cache[key] = recover(self.mesh, self.active, self.tensor(kind))
         return self._cache[key]
+
+    def _cam_clay_tensor(self) -> np.ndarray:
+        n = len(self.mesh.point_element)
+        out = np.full((n, 4), np.nan)
+        laws = self.results.laws()
+        states = self.results.states(self.stage)
+        if laws is None or states is None or states.shape[1] < 3:
+            return out
+        from ..engine.reference.cam_clay import ModifiedCamClay
+        mat = self._law_index()[self.mesh.point_element].astype(int)
+        mine = np.array([isinstance(laws[k], ModifiedCamClay) for k in mat], dtype=bool)
+        mine &= np.nan_to_num(states[:, 0]) > 0.0
+        p = self.tensor(qt.EFFECTIVE)[:, :3].mean(axis=1)
+        out[mine, 0:3] = states[mine, 0:3]
+        out[mine, 3] = p[mine]
+        return out
 
     # ------------------------------------------------ the laws (spec 008, D10)
     def laws_of(self, elements) -> list:
@@ -637,6 +657,16 @@ def q_isotropic(view: View) -> bool:
     return not qt.anisotropic(laws)
 
 
+def q_cam_clay(view: View) -> bool:
+    """Whether some law of the results is modified Cam-Clay (spec 023, D17):
+    only then are the quantities of its state offered."""
+    try:
+        laws = view.results.laws()
+    except Exception:                                   # a file with no table
+        return False
+    return qt.cam_clay(laws)
+
+
 def summary(view: View, m=None, quantities=None) -> Summary:
     """The extremes of each quantity at the points and at the nodes, where
     they are; the greatest displacement and its node; the reactions, in
@@ -651,11 +681,14 @@ def summary(view: View, m=None, quantities=None) -> Summary:
     no_excess = view.excess() is None
     # the axes of the material only with an anisotropic law (spec 022, D10)
     isotropic = q_isotropic(view)
+    # the state of Cam-Clay only with a law of it (spec 023, D17)
+    no_cam_clay = not q_cam_clay(view)
     ids = ([q.id for q in qt.CATALOGUE
             if not (dry and q.kind == qt.PORE) and not (dry and q.kind == qt.EFFECTIVE
                                                          and q.id not in qt.NEEDS_LAW)
             and not (no_excess and q.kind == qt.EXCESS)
-            and not (isotropic and q.id in qt.MATERIAL_AXES)]
+            and not (isotropic and q.id in qt.MATERIAL_AXES)
+            and not (no_cam_clay and q.kind == qt.CAM_CLAY)]
            if quantities is None else list(quantities))
     extremes = []
     for qid in ids:

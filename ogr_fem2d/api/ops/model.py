@@ -194,12 +194,13 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
 # ------------------------------------------------------------- materials
 _MATERIAL = {"name": str, "E": float, "nu": float, "unit_weight": float,
              "initial_loading": str, "color": str, "law": str, "fit": str, "ssr": bool,
-             "use_sat_unit_weight": bool, "aniso_kind": str, "dc_poisson": str}
+             "use_sat_unit_weight": bool, "aniso_kind": str, "dc_poisson": str, "cc_shear": str,
+             "cc_initial": str}
 #: the values of a material that may be cleared besides the laws' (spec 010)
 _CLEARED = ("sat_unit_weight", "k", "kz")
 #: the parameters of the plastic laws (spec 008, D15), all numbers
 _LAW_NUMBERS = tuple(sorted({n for names in md.LAW_PARAMETERS.values() for n in names}
-                           - {"fit", "aniso_kind", "dc_poisson"}))
+                           - {"fit", "aniso_kind", "dc_poisson", "cc_shear", "cc_initial"}))
 
 
 @OPERATIONS.operation("material_set", toolset="model", mutates=True)
@@ -232,7 +233,12 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                  dc_n: Optional[float] = None, dc_rf: Optional[float] = None,
                  dc_ef: Optional[float] = None, dc_pa: Optional[float] = None,
                  dc_poisson: Optional[str] = None, dc_kb: Optional[float] = None,
-                 dc_m: Optional[float] = None) -> dict:
+                 dc_m: Optional[float] = None, cc_m: Optional[float] = None,
+                 cc_lambda: Optional[float] = None, cc_kappa: Optional[float] = None,
+                 cc_n: Optional[float] = None, cc_pref: Optional[float] = None,
+                 cc_shear: Optional[str] = None, cc_g: Optional[float] = None,
+                 cc_initial: Optional[str] = None, cc_ocr: Optional[float] = None,
+                 cc_pc: Optional[float] = None) -> dict:
     """Create a material (without ``material``) or change one: name, E and
     nu (kPa; none until given), unit weight (kN/m3), initial loading
     (field_stress, field_stress_and_body_force, body_force, none), colour;
@@ -266,7 +272,15 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     dc_ef (kPa, the modulus past failure and with sigma_3 <= 0), dc_pa (kPa,
     101.325 by default); dc_poisson constant (nu, the material's) or bulk
     (dc_kb, dc_m: B = Kb pa (sigma_3/pa)^m, Duncan et al. 1980; nu is
-    cleared)."""
+    cleared). cam_clay (spec 023): modified Cam-Clay with no E (it is cleared
+    when the law is set): cc_m (M, the slope of the critical state line),
+    cc_lambda and cc_kappa (the slopes of the virgin and swelling lines in
+    v - ln p'), cc_n (N, the specific volume of the virgin line at p' =
+    cc_pref, kPa, 1 by default); cc_shear g (cc_g, kPa, constant) or nu (the
+    material's nu, constant); cc_initial ocr (cc_ocr = p_c/p' at each point)
+    or pc (cc_pc, the preconsolidation pressure, kPa). Setting the law or the
+    form g clears nu; the form nu clears cc_g; each initial surface clears
+    the other's value."""
     args = dict(name=name, E=E, nu=nu, unit_weight=unit_weight, initial_loading=initial_loading,
                 color=color, law=law, cohesion=cohesion, phi=phi, psi=psi, tension=tension,
                 residual_cohesion=residual_cohesion, residual_phi=residual_phi,
@@ -278,7 +292,9 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                 aniso_kind=aniso_kind, e1=e1, e2=e2, e3=e3, nu12=nu12, nu13=nu13, nu23=nu23,
                 g12=g12, aniso_angle=aniso_angle, dc_k=dc_k, dc_kur=dc_kur, dc_n=dc_n,
                 dc_rf=dc_rf, dc_ef=dc_ef, dc_pa=dc_pa, dc_poisson=dc_poisson, dc_kb=dc_kb,
-                dc_m=dc_m)
+                dc_m=dc_m, cc_m=cc_m, cc_lambda=cc_lambda, cc_kappa=cc_kappa, cc_n=cc_n,
+                cc_pref=cc_pref, cc_shear=cc_shear, cc_g=cc_g, cc_initial=cc_initial,
+                cc_ocr=cc_ocr, cc_pc=cc_pc)
     given = {k: coerce_value(v, _MATERIAL.get(k, float), k) for k, v in args.items()
              if v is not None}
     if "initial_loading" in given and given["initial_loading"] not in md.INITIAL_LOADINGS:
@@ -291,6 +307,10 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
         raise unknown("anisotropic kind", given["aniso_kind"], list(md.ANISO_KINDS))
     if "dc_poisson" in given and given["dc_poisson"] not in md.DC_FORMS:
         raise unknown("form of Poisson's ratio", given["dc_poisson"], list(md.DC_FORMS))
+    if "cc_shear" in given and given["cc_shear"] not in md.CC_SHEAR_FORMS:
+        raise unknown("form of the shear", given["cc_shear"], list(md.CC_SHEAR_FORMS))
+    if "cc_initial" in given and given["cc_initial"] not in md.CC_INITIALS:
+        raise unknown("initial surface", given["cc_initial"], list(md.CC_INITIALS))
     clearable = [n for n in _LAW_NUMBERS if n not in md.DEFAULTED_PARAMETERS] + list(_CLEARED)
     for item in clear or []:
         if item not in clearable:
@@ -321,9 +341,27 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
             else:
                 values.setdefault("dc_pa", md.DC_PA)
                 values.setdefault("dc_poisson", md.DC_CONSTANT)
+            if values["law"] == md.CAM_CLAY:
+                # its bulk modulus is v p'/kappa: E goes (spec 023, rule 7)
+                values.setdefault("E", None)
+            else:
+                values.setdefault("cc_pref", md.CC_PREF)
+                values.setdefault("cc_shear", md.CC_G)
+                values.setdefault("cc_initial", md.CC_OCR)
         if values.get("dc_poisson") == md.DC_BULK:
             # Poisson's ratio from the bulk modulus: nu goes (spec 022, rule 7)
             values.setdefault("nu", None)
+        # what the call asks (not the defaults set back above for another law)
+        shear, start = given.get("cc_shear"), given.get("cc_initial")
+        if shear == md.CC_G or (values.get("law") == md.CAM_CLAY and shear is None):
+            # G constant: nu goes (spec 023, rule 7)
+            values.setdefault("nu", None)
+        if shear == md.CC_NU:
+            values.setdefault("cc_g", None)
+        if start == md.CC_PC:
+            values.setdefault("cc_ocr", None)
+        if start == md.CC_OCR:
+            values.setdefault("cc_pc", None)
         if material is None:
             out["material"] = ed.next_material_id(m)
             return ed.add_material(m, out["material"], **values)

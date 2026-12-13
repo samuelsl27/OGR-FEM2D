@@ -610,6 +610,51 @@ ES = {
         "extrapolando el cambio de tensión del escalón anterior del punto (Duncan y Chang 1970, "
         "págs. 1642 y 1646): sin iteraciones, cada escalón en equilibrio; el resultado depende "
         "del número de escalones de cada fase (spec 022, D33)",
+    # modified Cam-Clay (spec 023)
+    "{stage}: Cam-Clay, material {material}": "{stage}: Cam-Clay, el material {material}",
+    "{dry} of {total} points yielding on the dry side in the last step (it softens: the "
+    "result depends on the mesh); {enlarged} whose initial surface was enlarged to their "
+    "stress (spec 023, D7, D12)":
+        "{dry} de {total} puntos plastificando del lado seco en el último escalón (ablanda: el "
+        "resultado depende de la malla); {enlarged} cuya superficie inicial se agrandó hasta su "
+        "tensión (spec 023, D7, D12)",
+    "modified Cam-Clay: M {m}, lambda {lam}, kappa {kappa}, N {n} at p' = {pref}, {shear}, "
+    "{initial}":
+        "Cam-Clay modificado: M {m}, λ {lam}, κ {kappa}, N {n} a p′ = {pref}, {shear}, {initial}",
+    "G {g} constant": "G {g} constante",
+    "initial OCR = p_c/p' {ocr}": "OCR inicial = pc/p′ {ocr}",
+    "initial preconsolidation pressure {pc}": "presión de preconsolidación inicial {pc}",
+    "material {material}: Cam-Clay M, lambda, kappa, N":
+        "material {material}: los parámetros de Cam-Clay M, λ, κ, N",
+    "f = q^2/M^2 + p'(p' - p_c), associated; v + lambda ln p' = N on the virgin line, K = v "
+    "p'/kappa; the implicit return with the elastic law and the hardening integrated "
+    "exactly in each step, v constant within it (Potts and Zdravkovic 1999; spec 023, D2, "
+    "D9); integrated by the reference in Python, also when the engine is Rust":
+        "f = q²/M² + p′(p′ − pc), asociada; v + λ ln p′ = N en la línea virgen, K = v p′/κ; el "
+        "retorno implícito con la ley elástica y el endurecimiento integrados exactos en cada "
+        "escalón, con v constante en él (Potts y Zdravković 1999; spec 023, D2, D9); la integra "
+        "la referencia en Python, también con el motor de Rust",
+    "material {material}: pressure of N": "material {material}: presión de N",
+    "N is the specific volume of the virgin line at p' = p_ref; 1 kPa by default, the "
+    "unit pressure of the source (spec 023, D3)":
+        "N es el volumen específico de la línea virgen a p′ = p_ref; 1 kPa por defecto, la "
+        "presión unidad de la fuente (spec 023, D3)",
+    "material {material}: the shear of Cam-Clay": "material {material}: el corte de Cam-Clay",
+    "G constant": "G constante",
+    "Poisson's ratio constant, G = 3(1 - 2nu)/(2(1 + nu)) K (Potts and Zdravkovic 1999, "
+    "Eq. 7.51)":
+        "coeficiente de Poisson constante, G = 3(1 − 2ν)/(2(1 + ν)) K (Potts y Zdravković 1999, "
+        "ec. 7.51)",
+    "material {material}: the initial surface of Cam-Clay":
+        "material {material}: la superficie inicial de Cam-Clay",
+    "OCR = p_c/p' at each point, from its stress at the start; enlarged to the stress, and "
+    "said, where the stress lies outside (spec 023, D7)":
+        "OCR = pc/p′ en cada punto, desde su tensión al empezar; agrandada hasta la tensión, y "
+        "dicho, donde la tensión queda fuera (spec 023, D7)",
+    "the preconsolidation pressure p_c; enlarged to the stress, and said, where the stress "
+    "lies outside (spec 023, D7)":
+        "la presión de preconsolidación pc; agrandada hasta la tensión, y dicho, donde la "
+        "tensión queda fuera (spec 023, D7)",
     "degrees, anticlockwise; 0 by default: axis 1 along x (spec 022, D5)":
         "grados, antihorario; 0 por defecto: el eje 1 a lo largo de x (spec 022, D5)",
     "material {material}: dilatancy ratio of the power curve":

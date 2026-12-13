@@ -407,3 +407,12 @@ class TestSpec016Rules:
         assert m.problems(far()) == []
         assert m.problems(linked()) == []
         assert m.problems(liner_faced()) == []
+
+# Cam-Clay (spec 023, D14): no coupling to its pore water either
+from ogr_fem2d.engine.reference.cam_clay import ModifiedCamClay      # noqa: E402
+
+CC_WET = m.Material(ModifiedCamClay(1.2, 0.066, 0.0077, 1.788, 1.0, 2e4, False, 1.0, 0.0),
+                    permeability=(1e-6, 1e-6, 0.0), undrained=True)
+CASES.update({
+    "cam_clay": (replace(square(6), materials=(CC_WET,)), "elements"),
+})

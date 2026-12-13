@@ -980,7 +980,15 @@ of unloading-reloading), dc_n (exponent), dc_rf (failure ratio, 0 to 1),
 dc_ef (kPa, the modulus past failure and with sigma_3 <= 0), dc_pa (kPa,
 101.325 by default); dc_poisson constant (nu, the material's) or bulk
 (dc_kb, dc_m: B = Kb pa (sigma_3/pa)^m, Duncan et al. 1980; nu is
-cleared).
+cleared). cam_clay (spec 023): modified Cam-Clay with no E (it is cleared
+when the law is set): cc_m (M, the slope of the critical state line),
+cc_lambda and cc_kappa (the slopes of the virgin and swelling lines in
+v - ln p'), cc_n (N, the specific volume of the virgin line at p' =
+cc_pref, kPa, 1 by default); cc_shear g (cc_g, kPa, constant) or nu (the
+material's nu, constant); cc_initial ocr (cc_ocr = p_c/p' at each point)
+or pc (cc_pc, the preconsolidation pressure, kPa). Setting the law or the
+form g clears nu; the form nu clears cc_g; each initial surface clears
+the other's value.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1042,6 +1050,16 @@ cleared).
 | `dc_poisson` | `str o None` | `None` |
 | `dc_kb` | `float o None` | `None` |
 | `dc_m` | `float o None` | `None` |
+| `cc_m` | `float o None` | `None` |
+| `cc_lambda` | `float o None` | `None` |
+| `cc_kappa` | `float o None` | `None` |
+| `cc_n` | `float o None` | `None` |
+| `cc_pref` | `float o None` | `None` |
+| `cc_shear` | `str o None` | `None` |
+| `cc_g` | `float o None` | `None` |
+| `cc_initial` | `str o None` | `None` |
+| `cc_ocr` | `float o None` | `None` |
+| `cc_pc` | `float o None` | `None` |
 
 ### `pile_add` (edita)
 

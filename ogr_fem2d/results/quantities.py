@@ -72,12 +72,17 @@ STRESS, STRAIN, DISPLACEMENT = "stress", "strain", "displacement"
 EFFECTIVE, PORE = "effective_stress", "pore_pressure"
 #: the excess pore pressure of a model coupled to its water (spec 019, D11)
 EXCESS = "excess_pore_pressure"
+#: the state of a point of modified Cam-Clay (spec 023, D17): its "tensor"
+#: is (p_c, v, eps_v^p, p') of each point, NaN at the points of another law
+#: (``queries.View`` makes it from the stored states)
+CAM_CLAY = "cam_clay"
 #: the core's quantities (ogr_core.units.Quantity) of each unit
 PRESSURE, LENGTH, DIMENSIONLESS, ANGLE = "pressure", "length", "dimensionless", "angle"
 
 CONVENTION = {STRESS: "compression positive", STRAIN: "shortening positive",
               DISPLACEMENT: "along +x and +y", EFFECTIVE: "compression positive",
               PORE: "compression positive", EXCESS: "compression positive",
+              CAM_CLAY: "compression positive",
               # the flow (spec 017, results/flow.py): heads and pressures as the
               # core gives them, velocities along +x and +y
               "flow": "heads in m; pressure compression positive; velocities along +x and +y"}
@@ -211,6 +216,24 @@ CATALOGUE: tuple[Quantity, ...] = (
              "Maximum shear strain (engineering, in the meridian plane)",
              "eps_1 - eps_3 = [gamma_xy^2 + (eps_xx - eps_yy)^2]^(1/2), twice the tensorial one",
              f"{_JCZ}, Eq. (2.195) and p. 46"),
+    # the state of modified Cam-Clay (spec 023, D17), only with a law of it
+    Quantity("cc_pc", CAM_CLAY, PRESSURE, "Preconsolidation pressure (Cam-Clay)",
+             "Preconsolidation pressure (Cam-Clay)",
+             "p_c, the size of the yield surface of the point",
+             "Potts and Zdravkovic (1999), Eqs. (7.37)-(7.38)"),
+    Quantity("cc_v", CAM_CLAY, DIMENSIONLESS, "Specific volume (Cam-Clay)",
+             "Specific volume (Cam-Clay)", "v = 1 + e of the point",
+             "Potts and Zdravkovic (1999), Eq. (7.35)"),
+    Quantity("cc_ocr", CAM_CLAY, DIMENSIONLESS, "Overconsolidation ratio (Cam-Clay)",
+             "Overconsolidation ratio (Cam-Clay)", "OCR = p_c / p', with the effective mean stress",
+             "Potts and Zdravkovic (1999), Table IX.4"),
+    Quantity("cc_side", CAM_CLAY, DIMENSIONLESS, "Wet or dry side, 2p'/p_c (Cam-Clay)",
+             "Wet or dry side, 2p'/p_c (Cam-Clay)",
+             "2 p' / p_c: above 1 the wet side, below 1 the dry side, 1 the critical state of its "
+             "surface", "Potts and Zdravkovic (1999), §7.9.1, Fig. 7.18"),
+    Quantity("cc_epv", CAM_CLAY, DIMENSIONLESS, "Plastic volumetric strain (Cam-Clay)",
+             "Plastic volumetric strain (Cam-Clay)",
+             "eps_v^p, shortening positive", "Potts and Zdravkovic (1999), Eq. (7.38)"),
 )
 
 BY_ID = {q.id: q for q in CATALOGUE}
@@ -333,6 +356,35 @@ MATERIAL_AXES = ("sigma_11", "sigma_22", "tau_12", "eps_11", "eps_22", "gamma_12
 NEEDS_LAW = ("strength_factor",) + MATERIAL_AXES
 
 
+#: the quantities of the state of Cam-Clay, offered only with a law of it
+CAM_CLAY_QUANTITIES = ("cc_pc", "cc_v", "cc_ocr", "cc_side", "cc_epv")
+
+
+def cam_clay(laws) -> bool:
+    """Whether some engine law of ``laws`` is modified Cam-Clay (spec 023)."""
+    from ..engine.reference.cam_clay import ModifiedCamClay
+    return any(isinstance(law, ModifiedCamClay) for law in laws or ())
+
+
+def cam_clay_quantity(quantity_id: str, tensor) -> np.ndarray:
+    """A quantity of CAM_CLAY_QUANTITIES from its tensor (p_c, v, eps_v^p,
+    p')."""
+    t = np.asarray(tensor, dtype=float)
+    pc, v, epv, p = t[..., 0], t[..., 1], t[..., 2], t[..., 3]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        if quantity_id == "cc_pc":
+            return pc.copy()
+        if quantity_id == "cc_v":
+            return v.copy()
+        if quantity_id == "cc_epv":
+            return epv.copy()
+        if quantity_id == "cc_ocr":
+            return np.where(p > 0.0, pc / p, np.nan)
+        if quantity_id == "cc_side":
+            return np.where(pc > 0.0, 2.0 * p / pc, np.nan)
+    raise KeyError(f"{quantity_id!r} is not a quantity of Cam-Clay")
+
+
 def anisotropic(laws) -> bool:
     """Whether some engine law of ``laws`` has axes of its own (spec 022)."""
     from ..engine.reference.anisotropic import Anisotropic
@@ -382,6 +434,8 @@ def of(quantity_id: str, tensor, laws=None) -> np.ndarray:
         return stress_quantity(quantity_id.removesuffix("_eff"), tensor)
     if kind in (PORE, EXCESS):
         return np.asarray(tensor, dtype=float)[..., 0].copy()
+    if kind == CAM_CLAY:
+        return cam_clay_quantity(quantity_id, tensor)
     if kind == STRAIN:
         return strain_quantity(quantity_id, tensor)
     return displacement_quantity(quantity_id, tensor)

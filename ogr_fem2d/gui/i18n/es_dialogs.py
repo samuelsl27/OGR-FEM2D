@@ -420,6 +420,12 @@ ES = {
         "Un material de Duncan-Chang no puede variar con la profundidad, ser no drenado, "
         "consolidar, tocar un contorno infinito ni entrar en una reducción de resistencia: "
         "Propiedades > Definir materiales, otra ley, o Análisis > Reducción de resistencia.",
+    "A Cam-Clay material cannot vary with depth, be undrained, consolidate, touch an "
+    "infinite boundary or take part in a strength reduction: Properties > Define "
+    "Materials, another law, or Analysis > Strength Reduction.":
+        "Un material de Cam-Clay no puede variar con la profundidad, ser no drenado, "
+        "consolidar, tocar un contorno infinito ni entrar en una reducción de resistencia: "
+        "Propiedades > Definir materiales, otra ley, o Análisis > Reducción de resistencia.",
     "The coupling to the pore water is not well given: Groundwater > Drainage and Pore Water, "
     "Stage Times, or Analysis > Settings.":
         "El acoplamiento con el agua de los poros no está bien dado: Agua > Drenaje y agua de los "
@@ -863,6 +869,12 @@ ES = {
         "Distorsión máxima (ingenieril, en el plano)",
     "Maximum shear strain (engineering, in the meridian plane)":
         "Distorsión máxima (ingenieril, en el plano meridiano)",
+    # the state of Cam-Clay (spec 023, D17)
+    "Preconsolidation pressure (Cam-Clay)": "Presión de preconsolidación (Cam-Clay)",
+    "Specific volume (Cam-Clay)": "Volumen específico (Cam-Clay)",
+    "Overconsolidation ratio (Cam-Clay)": "Razón de sobreconsolidación (Cam-Clay)",
+    "Wet or dry side, 2p'/p_c (Cam-Clay)": "Lado húmedo o seco, 2p′/pc (Cam-Clay)",
+    "Plastic volumetric strain (Cam-Clay)": "Deformación volumétrica plástica (Cam-Clay)",
     # the unit systems of the suite (ogr_core.units.unit_system.SYSTEMS)
     "Metric, stress as kPa": "Métrico, tensiones en kPa",
     "Metric, stress as MPa": "Métrico, tensiones en MPa",
@@ -1753,6 +1765,41 @@ ES = {
         'Duncan-Chang tiene su propio módulo: abajo.',
     'Duncan-Chang is not reduced: the calculation refuses the strength reduction with it (spec 022, D29).':
         'Duncan-Chang no se reduce: el cálculo rechaza la reducción de resistencia con él (spec 022, D29).',
+    # spec 023: modified Cam-Clay
+    'Modified Cam-Clay':
+        'Cam-Clay modificado',
+    'Shear modulus G constant':
+        'Módulo de corte G constante',
+    "Poisson's ratio ν constant":
+        'Coeficiente de Poisson ν constante',
+    'Overconsolidation ratio OCR':
+        'Razón de sobreconsolidación OCR',
+    'Preconsolidation pressure pc':
+        'Presión de preconsolidación pc',
+    'Slope of the critical state line M':
+        'Pendiente de la línea de estado crítico M',
+    'Slope of the virgin line λ':
+        'Pendiente de la línea virgen λ',
+    'Slope of the swelling line κ':
+        'Pendiente de la línea de hinchamiento κ',
+    'Specific volume of the virgin line N':
+        'Volumen específico de la línea virgen N',
+    'Pressure of N, p_ref':
+        'Presión de N, p_ref',
+    'Shear':
+        'Corte',
+    'Shear modulus G':
+        'Módulo de corte G',
+    'Initial surface':
+        'Superficie inicial',
+    'OCR = pc/p′ at each point':
+        'OCR = pc/p′ en cada punto',
+    'Potts and Zdravković (1999): the yield surface q²/M² + p′(p′ − pc) = 0, associated; the virgin line v + λ ln p′ = N, with N the specific volume at p′ = p_ref (1 kPa by default); the swelling lines of slope κ and the bulk modulus K = v p′/κ. The initial surface is set at each point from its stress when it starts; where the stress lies outside it, it is enlarged to the stress and the result says so. On the dry side it softens, and the result depends on the mesh. It is integrated by the reference in Python, also with the Rust engine: slower.':
+        'Potts y Zdravković (1999): la superficie de fluencia q²/M² + p′(p′ − pc) = 0, asociada; la línea virgen v + λ ln p′ = N, con N el volumen específico a p′ = p_ref (1 kPa por defecto); las líneas de hinchamiento de pendiente κ y el módulo volumétrico K = v p′/κ. La superficie inicial se fija en cada punto con su tensión al empezar; donde la tensión queda fuera, se agranda hasta ella y el resultado lo dice. Del lado seco ablanda, y el resultado depende de la malla. Lo integra la referencia en Python, también con el motor de Rust: más lento.',
+    'Cam-Clay has its own stiffness: below.':
+        'Cam-Clay tiene su propia rigidez: abajo.',
+    'Cam-Clay is not reduced: the calculation refuses the strength reduction with it (spec 023, D13).':
+        'Cam-Clay no se reduce: el cálculo rechaza la reducción de resistencia con él (spec 023, D13).',
     'Laboratory Test':
         'Ensayo de laboratorio',
     'Axisymmetric (triaxial specimen)':

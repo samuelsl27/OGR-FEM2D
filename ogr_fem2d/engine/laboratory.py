@@ -333,9 +333,13 @@ def element_test(law, t: Test, element: str = "T6",
                 tuple(0.0 for _ in range(getattr(law, "n_state", 0))))]
     plan = []
     now = out[0]
-    # the plan needs the state at the start of each leg: run leg by leg
+    last = None
+    # the plan needs the state at the start of each leg: run leg by leg, each
+    # leg from the end of the one before (analysis.stage_from's resumption,
+    # the same numbers as running every stage again; spec 023)
     for k, leg in enumerate(t.legs):
         ends = _targets(t, k, now)
+        first = len(stages)
         for i in range(1, leg.steps + 1):
             f = i / leg.steps
             goal = [(c, b + (e - b) * f) for c, b, e in ends]
@@ -343,9 +347,14 @@ def element_test(law, t: Test, element: str = "T6",
             stages.append(stage(goal[0], goal[1]))
         model = m.EngineModel(**{**model.__dict__, "stages": tuple(stages)})
         try:
-            outcomes = analysis.run(model, variant)
+            if last is None:
+                outcomes = analysis.run(model, variant)
+            else:
+                outcomes = [None] * first + list(analysis._stages(
+                    model, variant, None, None, first=first, before=last))
         except Exception as err:
             raise LabError(f"leg {k + 1}: the specimen could not be calculated ({err})") from None
+        last = outcomes[-1]
         for (kk, ii), o in zip(plan[len(out) - 1:], outcomes[len(out):]):
             u, v = o.displacement[2 * corner], o.displacement[2 * corner + 1]
             st = o.states[0] if o.states else ()

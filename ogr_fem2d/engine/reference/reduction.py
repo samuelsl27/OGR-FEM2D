@@ -41,6 +41,7 @@ import math
 
 from .drucker_prager import DruckerPrager
 from .anisotropic import ELASTIC_LAWS
+from .cam_clay import ModifiedCamClay
 from .hoek_brown import HoekBrown
 from .mohr_coulomb import MohrCoulomb
 from .power_curve import PowerCurve
@@ -65,6 +66,10 @@ def reduced(law, factor: float):
             "Hoek-Brown is not reduced: the criterion has no exact reduction without "
             "Benz et al. (2008), and the fit of Hammah et al. (2005) depends on a range "
             "of stresses it does not say how to choose (spec 009, D9)")
+    if isinstance(law, ModifiedCamClay):
+        raise NotReducible(
+            "modified Cam-Clay is not reduced: it has no c or phi, and reducing M has no source "
+            "here (spec 023, D13)")
     if isinstance(law, ELASTIC_LAWS):
         return law
     if isinstance(law, PowerCurve):

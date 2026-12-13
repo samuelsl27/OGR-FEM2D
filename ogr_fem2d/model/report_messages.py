@@ -108,6 +108,13 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "modulus past failure {ef}, {poisson}"),
     _spec("fem.report.law.duncan_chang.constant", "nu {nu} constant"),
     _spec("fem.report.law.duncan_chang.bulk", "bulk modulus Kb {kb}, m {m}"),
+    _spec("fem.report.law.cam_clay",
+          "modified Cam-Clay: M {m}, lambda {lam}, kappa {kappa}, N {n} at p' = {pref}, {shear}, "
+          "{initial}"),
+    _spec("fem.report.law.cam_clay.g", "G {g} constant"),
+    _spec("fem.report.law.cam_clay.nu", "nu {nu} constant"),
+    _spec("fem.report.law.cam_clay.ocr", "initial OCR = p_c/p' {ocr}"),
+    _spec("fem.report.law.cam_clay.pc", "initial preconsolidation pressure {pc}"),
     _spec("fem.report.law.power_curve",
           "power curve: tau = a (sigma_n + d)^b with a {a}, b {b}, d {d}, dilatancy ratio {r}"),
     _spec("fem.report.law.drucker_prager",
@@ -194,6 +201,11 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.yielded.value",
           "{yielded} of {total} ({shear} by shear, {tension} by tension); at their residual "
           "strength, yielding or not: {residual}"),
+    _spec("fem.report.cam_clay", "{stage}: Cam-Clay, material {material}"),
+    _spec("fem.report.cam_clay.value",
+          "{dry} of {total} points yielding on the dry side in the last step (it softens: the "
+          "result depends on the mesh); {enlarged} whose initial surface was enlarged to their "
+          "stress (spec 023, D7, D12)"),
     _spec("fem.report.strength", "{stage}: strength factor at the points"),
     _spec("fem.report.strength.value",
           "least {least} at {at}; with no number (in tension or hydrostatic): {none}"),
@@ -466,6 +478,29 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.dc_poisson.bulk",
           "the bulk modulus B = Kb pa (sigma_3/pa)^m within E/3 and 17 E (Duncan et al. 1980, "
           "Eq. 10 and p. 18)"),
+    # modified Cam-Clay (spec 023; rule 12)
+    _spec("fem.deciding.cam_clay", "material {material}: Cam-Clay M, lambda, kappa, N"),
+    _spec("fem.deciding.cam_clay.why",
+          "f = q^2/M^2 + p'(p' - p_c), associated; v + lambda ln p' = N on the virgin line, K = v "
+          "p'/kappa; the implicit return with the elastic law and the hardening integrated "
+          "exactly in each step, v constant within it (Potts and Zdravkovic 1999; spec 023, D2, "
+          "D9); integrated by the reference in Python, also when the engine is Rust"),
+    _spec("fem.deciding.cc_pref", "material {material}: pressure of N"),
+    _spec("fem.deciding.cc_pref.why",
+          "N is the specific volume of the virgin line at p' = p_ref; 1 kPa by default, the "
+          "unit pressure of the source (spec 023, D3)"),
+    _spec("fem.deciding.cc_shear", "material {material}: the shear of Cam-Clay"),
+    _spec("fem.deciding.cc_shear.g", "G constant"),
+    _spec("fem.deciding.cc_shear.nu",
+          "Poisson's ratio constant, G = 3(1 - 2nu)/(2(1 + nu)) K (Potts and Zdravkovic 1999, "
+          "Eq. 7.51)"),
+    _spec("fem.deciding.cc_initial", "material {material}: the initial surface of Cam-Clay"),
+    _spec("fem.deciding.cc_initial.ocr",
+          "OCR = p_c/p' at each point, from its stress at the start; enlarged to the stress, and "
+          "said, where the stress lies outside (spec 023, D7)"),
+    _spec("fem.deciding.cc_initial.pc",
+          "the preconsolidation pressure p_c; enlarged to the stress, and said, where the stress "
+          "lies outside (spec 023, D7)"),
     _spec("fem.deciding.dc_scheme", "material {material}: modulus within a step"),
     _spec("fem.deciding.dc_scheme.value", "the average stresses of the step, extrapolated"),
     _spec("fem.deciding.dc_scheme.why",

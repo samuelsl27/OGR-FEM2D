@@ -278,4 +278,6 @@ ES = {
         "la deformación de corte máxima; Ver > Vectores de desplazamiento y Resultados > Curva "
         "de la reducción de resistencia enseñan su mecanismo y el factor frente al mayor "
         "desplazamiento de cada prueba.",
+    'Modified Cam-Clay is given by M, λ, κ and N, the specific volume of the virgin line at p′ = p_ref (1 kPa by default), with G or ν constant and the initial surface by the OCR or by the preconsolidation pressure. Its state is in the interpretation: the preconsolidation pressure, the specific volume, the OCR and 2p′/pc (above 1 the wet side, below 1 the dry side), and Yielded Points marks in blue the points yielding on the dry side, where it softens and the result depends on the mesh.':
+        'Cam-Clay modificado se da con M, λ, κ y N, el volumen específico de la línea virgen a p′ = p_ref (1 kPa por defecto), con G o ν constantes y la superficie inicial por el OCR o por la presión de preconsolidación. Su estado está en la interpretación: la presión de preconsolidación, el volumen específico, el OCR y 2p′/pc (por encima de 1 el lado húmedo, por debajo el seco), y Puntos plastificados marca en azul los que plastifican del lado seco, donde ablanda y el resultado depende de la malla.',
 }

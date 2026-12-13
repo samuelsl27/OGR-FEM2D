@@ -68,7 +68,12 @@ WITH_WEIGHT = (md.FIELD_AND_BODY, md.BODY_FORCE)
 LAW_NAMES = ((md.ELASTIC_LAW, "Elastic"), (md.MOHR_COULOMB, "Mohr-Coulomb"),
              (md.DRUCKER_PRAGER, "Drucker-Prager"), (md.HOEK_BROWN, "Generalized Hoek-Brown"),
              (md.POWER_CURVE, "Power curve"), (md.ANISOTROPIC, "Elastic, anisotropic"),
-             (md.DUNCAN_CHANG, "Duncan-Chang (hyperbolic)"))
+             (md.DUNCAN_CHANG, "Duncan-Chang (hyperbolic)"),
+             (md.CAM_CLAY, "Modified Cam-Clay"))
+#: the two forms of the shear and the two initial surfaces of Cam-Clay (spec 023)
+CC_SHEAR_NAMES = ((md.CC_G, "Shear modulus G constant"), (md.CC_NU, "Poisson's ratio ν constant"))
+CC_INITIAL_NAMES = ((md.CC_OCR, "Overconsolidation ratio OCR"),
+                    (md.CC_PC, "Preconsolidation pressure pc"))
 #: the two forms of Poisson's ratio of Duncan-Chang (spec 022, D24)
 DC_FORM_NAMES = ((md.DC_CONSTANT, "Constant ν"), (md.DC_BULK, "Bulk modulus B"))
 #: the two anisotropic materials (spec 022, D4)
@@ -94,7 +99,7 @@ def entry(mat: md.Material) -> str:
         return name
     if mat.law == md.ANISOTROPIC:
         return name + "  " + tr("(constants to be given)")
-    if mat.law == md.DUNCAN_CHANG:
+    if mat.law in (md.DUNCAN_CHANG, md.CAM_CLAY):
         return name + "  " + tr("(parameters to be given)")
     return name + "  " + tr("(E and ν to be given)")
 
@@ -270,6 +275,7 @@ class MaterialsDialog(QDialog):
         self.f[md.POWER_CURVE] = pc
         self.pages.addWidget(self._anisotropic_page(m))
         self.pages.addWidget(self._duncan_chang_page(m))
+        self.pages.addWidget(self._cam_clay_page(m))
         lay.addWidget(self.pages)
         # the variations with depth (spec 020, D13)
         self.variations_button = QPushButton(tr("Variation with Depth..."))
@@ -367,6 +373,67 @@ class MaterialsDialog(QDialog):
         self.f[md.DUNCAN_CHANG] = dc
         return page
 
+    def _cam_clay_page(self, m) -> QWidget:
+        """Modified Cam-Clay (spec 023): M, lambda, kappa, N and its pressure,
+        the form of the shear and the initial surface."""
+        none = tr("(to be given)")
+        p = lambda q, **kw: Number(m, None, q, none_text=none, **kw)      # noqa: E731
+        cc = {"cc_m": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0),
+              "cc_lambda": p(Q.DIMENSIONLESS, decimals=5, lo=-1.0),
+              "cc_kappa": p(Q.DIMENSIONLESS, decimals=5, lo=-1.0),
+              "cc_n": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0),
+              "cc_pref": Number(m, md.CC_PREF, Q.PRESSURE, lo=0.0),
+              "cc_g": p(Q.PRESSURE, lo=-1.0),
+              "cc_ocr": p(Q.DIMENSIONLESS, decimals=3, lo=-1.0),
+              "cc_pc": p(Q.PRESSURE, lo=-1.0)}
+        page = QWidget()
+        form = QFormLayout(page)
+        for name, text in (("cc_m", "Slope of the critical state line M"),
+                           ("cc_lambda", "Slope of the virgin line λ"),
+                           ("cc_kappa", "Slope of the swelling line κ"),
+                           ("cc_n", "Specific volume of the virgin line N"),
+                           ("cc_pref", "Pressure of N, p_ref")):
+            form.addRow(tr(text), cc[name].box)
+        self.cc_shear = QComboBox()
+        for key, text in CC_SHEAR_NAMES:
+            self.cc_shear.addItem(tr(text), key)
+        form.addRow(tr("Shear"), self.cc_shear)
+        form.addRow(tr("Shear modulus G"), cc["cc_g"].box)
+        self.cc_initial = QComboBox()
+        for key, text in CC_INITIAL_NAMES:
+            self.cc_initial.addItem(tr(text), key)
+        form.addRow(tr("Initial surface"), self.cc_initial)
+        form.addRow(tr("OCR = pc/p′ at each point"), cc["cc_ocr"].box)
+        form.addRow(tr("Preconsolidation pressure pc"), cc["cc_pc"].box)
+        note = QLabel(tr("Potts and Zdravković (1999): the yield surface q²/M² + p′(p′ − pc) = 0, "
+                         "associated; the virgin line v + λ ln p′ = N, with N the specific "
+                         "volume at p′ = p_ref (1 kPa by default); the swelling lines of slope "
+                         "κ and the bulk modulus K = v p′/κ. The initial surface is set at each "
+                         "point from its stress when it starts; where the stress lies outside it, "
+                         "it is enlarged to the stress and the result says so. On the dry side "
+                         "it softens, and the result depends on the mesh. It is integrated by "
+                         "the reference in Python, also with the Rust engine: slower."))
+        note.setWordWrap(True)
+        form.addRow(note)
+        self.cc_form = form
+        self.cc_shear.currentIndexChanged.connect(self._show_cc_form)
+        self.cc_initial.currentIndexChanged.connect(self._show_cc_form)
+        self.f[md.CAM_CLAY] = cc
+        return page
+
+    def _cc_hidden(self) -> tuple:
+        """The fields of Cam-Clay its forms leave out (rule 7)."""
+        out = ("cc_g",) if self.cc_shear.currentData() == md.CC_NU else ()
+        return out + (("cc_ocr",) if self.cc_initial.currentData() == md.CC_PC else ("cc_pc",))
+
+    def _show_cc_form(self) -> None:
+        """G only with G constant (ν, above, with ν constant); the OCR or pc
+        of the initial surface chosen."""
+        hidden = self._cc_hidden()
+        for name in ("cc_g", "cc_ocr", "cc_pc"):
+            self.cc_form.setRowVisible(self.f[md.CAM_CLAY][name].box, name not in hidden)
+        self._show_stiffness()
+
     def _show_dc_form(self) -> None:
         """Kb and m only with the bulk modulus; ν (above) only with ν
         constant (rule 7)."""
@@ -390,12 +457,16 @@ class MaterialsDialog(QDialog):
         law = self.law.currentData()
         aniso = law == md.ANISOTROPIC
         dc = law == md.DUNCAN_CHANG
+        cam = law == md.CAM_CLAY
         bulk = dc and self.dc_poisson.currentData() == md.DC_BULK
+        no_nu = cam and self.cc_shear.currentData() == md.CC_G
         shown = self._shown_id is not None
         why = (tr("The anisotropic law has its own constants: below.") if aniso else
-               tr("Duncan-Chang has its own modulus: below.") if dc else "")
-        for box, on in ((self.E.box, not (aniso or dc)), (self.nu.box, not (aniso or bulk)),
-                        (self.variations_button, not (aniso or dc))):
+               tr("Duncan-Chang has its own modulus: below.") if dc else
+               tr("Cam-Clay has its own stiffness: below.") if cam else "")
+        for box, on in ((self.E.box, not (aniso or dc or cam)),
+                        (self.nu.box, not (aniso or bulk or no_nu)),
+                        (self.variations_button, not (aniso or dc or cam))):
             box.setEnabled(shown and on)
             box.setToolTip("" if on else why)
 
@@ -416,7 +487,8 @@ class MaterialsDialog(QDialog):
         """The mark of the SSR: only a plastic law has a strength to reduce
         (spec 009, D11); Hoek-Brown is not reduced (D9)."""
         law = self.law.currentData()
-        on = self._shown_id is not None and law not in md.ELASTIC_LAWS + (md.DUNCAN_CHANG,)
+        on = self._shown_id is not None and law not in md.ELASTIC_LAWS + (md.DUNCAN_CHANG,
+                                                                          md.CAM_CLAY)
         self.ssr.setEnabled(on)
         self.ssr.setToolTip("" if on else tr("An elastic material has no strength to reduce."))
         self.ssr_note.setText(tr("Hoek-Brown is not reduced (Benz et al. 2008 is not read yet): "
@@ -424,7 +496,10 @@ class MaterialsDialog(QDialog):
                               if law == md.HOEK_BROWN else
                               tr("Duncan-Chang is not reduced: the calculation refuses the "
                                  "strength reduction with it (spec 022, D29).")
-                              if law == md.DUNCAN_CHANG else "")
+                              if law == md.DUNCAN_CHANG else
+                              tr("Cam-Clay is not reduced: the calculation refuses the "
+                                 "strength reduction with it (spec 023, D13).")
+                              if law == md.CAM_CLAY else "")
 
     def _page(self, fields: dict, rows) -> QWidget:
         page = QWidget()
@@ -502,7 +577,10 @@ class MaterialsDialog(QDialog):
         self.fit.setCurrentIndex(max(self.fit.findData(mat.fit), 0))
         self.aniso_kind.setCurrentIndex(max(self.aniso_kind.findData(mat.aniso_kind), 0))
         self.dc_poisson.setCurrentIndex(max(self.dc_poisson.findData(mat.dc_poisson), 0))
+        self.cc_shear.setCurrentIndex(max(self.cc_shear.findData(mat.cc_shear), 0))
+        self.cc_initial.setCurrentIndex(max(self.cc_initial.findData(mat.cc_initial), 0))
         self._show_kind()
+        self._show_cc_form()
         self._show_dc_form()
         self._show_stiffness()
         self._show_gsi()
@@ -548,12 +626,18 @@ class MaterialsDialog(QDialog):
             now.pop("E")
             if bulk:
                 now.pop("nu")
+        if now["law"] == md.CAM_CLAY:
+            # E is not its stiffness (the operation takes it away); nu, only constant
+            now.pop("E")
+            if self.cc_shear.currentData() == md.CC_G:
+                now.pop("nu")
         out = {k: v for k, v in now.items() if v is not None and v != getattr(mat, k)}
         law = self.law.currentData()
         clear = []
         hidden = (("e3", "nu23") if law == md.ANISOTROPIC
                   and self.aniso_kind.currentData() == md.TRANSVERSE else
-                  ("dc_kb", "dc_m") if law == md.DUNCAN_CHANG and not bulk else ())
+                  ("dc_kb", "dc_m") if law == md.DUNCAN_CHANG and not bulk else
+                  self._cc_hidden() if law == md.CAM_CLAY else ())
         for name, box in self.f.get(law, {}).items():
             v = None if name in hidden else box.value()
             if v is None and getattr(mat, name) is not None \
@@ -567,6 +651,10 @@ class MaterialsDialog(QDialog):
             out["aniso_kind"] = self.aniso_kind.currentData()
         if law == md.DUNCAN_CHANG and self.dc_poisson.currentData() != mat.dc_poisson:
             out["dc_poisson"] = self.dc_poisson.currentData()
+        if law == md.CAM_CLAY:
+            for key, combo in (("cc_shear", self.cc_shear), ("cc_initial", self.cc_initial)):
+                if combo.currentData() != getattr(mat, key):
+                    out[key] = combo.currentData()
         if self.ssr.isChecked() != mat.ssr:
             out["ssr"] = self.ssr.isChecked()
         for name, box in (("sat_unit_weight", self.sat_unit_weight), ("k", self.k),
@@ -586,7 +674,7 @@ class MaterialsDialog(QDialog):
         mat = self.shown()
         lost = [shown for shown, name, box in (("E", "E", self.E), ("ν", "nu", self.nu))
                 if mat is not None and box.value() is None and getattr(mat, name) is not None
-                and self.law.currentData() not in (md.ANISOTROPIC, md.DUNCAN_CHANG)]
+                and self.law.currentData() not in (md.ANISOTROPIC, md.DUNCAN_CHANG, md.CAM_CLAY)]
         if lost:                        # the operation cannot take them away (D16): said
             self.error.setText(tr("%s cannot be taken away once given: write its value.")
                                % ", ".join(lost))

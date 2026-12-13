@@ -36,9 +36,11 @@ Parameters in consistent units and angles in radians: the user's units and
 degrees stay in the model (rule 11).
 
 The mode (spec 008, D11) is a set of bits, so that later laws can add their
-own (spec 025, the families of joints): SHEAR, a return to a shear surface;
-TENSION, to a tension surface; RESIDUAL, the point is on its residual
-strength. 0 is elastic.
+own (spec 025, the families of joints): SHEAR, a return to a shear surface
+(or, in a critical state law, to its yield surface); TENSION, to a tension
+surface; RESIDUAL, the point is on its residual strength; DRY, a return on
+the dry side of a critical state law, where it softens (spec 023, D12). 0
+is elastic.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -50,7 +52,7 @@ from typing import NamedTuple, Protocol
 Stress = tuple[float, float, float, float]
 
 #: The bits of the mode of failure of a point (D11).
-SHEAR, TENSION, RESIDUAL = 1, 2, 4
+SHEAR, TENSION, RESIDUAL, DRY = 1, 2, 4, 8
 
 
 class LawUpdate(NamedTuple):

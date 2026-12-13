@@ -540,3 +540,14 @@ se acepta en un archivo de la 17.
 
 Sin claves nuevas: un archivo de la 17 se lee igual y se escribe como 18; la ley `duncan_chang`
 solo se acepta en un archivo de la 18.
+
+### Versión 19 (spec 023)
+
+- `materials`: la ley `cam_clay` (spec 023, D2–D7), con `parameters` `cc_m`, `cc_lambda`,
+  `cc_kappa`, `cc_n` (M, λ, κ y N), `cc_pref` (kPa, la presión de N; 1 si no se da), `cc_shear`
+  (`g` o `nu`), `cc_g` (kPa; `null` con `nu`), `cc_initial` (`ocr` o `pc`), `cc_ocr` y `cc_pc` (kPa;
+  el de la otra forma, `null`). `E` del material, `null` con ella; `nu`, el ν constante (`null`
+  con `g`).
+
+Sin claves nuevas: un archivo de la 18 se lee igual y se escribe como 19; la ley `cam_clay` solo
+se acepta en un archivo de la 19.
