@@ -75,5 +75,5 @@ propone la rama corta (AGENTS.md).
   operaciones, la lectura y el informe; la ventana (el menú Statistics, sus dos diálogos, el
   estadístico en la interpretación, el resumen y la sensibilidad); **069 cumple** (A 0.366 % y
   0.388 %, B 0.372 % y 0.417 %, C 2.1·10⁻¹⁴, frente a 0.5 % y 10⁻⁹). Las partes B a D van en un
-  commit, con la suite entera. Pendiente: el OK de la propietaria a D1–D26 y a los hallazgos.
-
+  commit, con la suite entera. Cerrada por la propietaria el 2026-12-14 («Si»), con D1–D26 aprobadas y los hallazgos
+  aceptados; el fallo de `Calculated.path`, corregido en la v0.0.118.

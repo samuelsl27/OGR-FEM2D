@@ -350,12 +350,14 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                 owners = _liners.engine_liners(translate.context(m)).beam_liner
                 names = sorted({owners[j] for j in err.beams})
                 reason += "; its liners: " + ", ".join(_liners.liner_name(m, k) for k in names)
-            path = getattr(err, "regularized", None)
-            if path:
-                reason += f"; the regularized path: {path}"
+            # not ``path``: that is the results file's (spec 027, found by its
+            # sensitivity: an incomplete calculation gave None for it)
+            regularized = getattr(err, "regularized", None)
+            if regularized:
+                reason += f"; the regularized path: {regularized}"
             reached, smallest = getattr(err, "reached", None), getattr(err, "smallest", None)
             if reached is not None:
-                w.add_failed(reached, smallest, err.increments, err.stage_history, path)
+                w.add_failed(reached, smallest, err.increments, err.stage_history, regularized)
             tell(FAILED, k, reason=reason, reached=reached, smallest=smallest)
         done = ("", None, "")
         if ssr is not None:

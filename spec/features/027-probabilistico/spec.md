@@ -1,6 +1,9 @@
 # Spec 027 — Análisis probabilístico y de sensibilidad
 
-> **Hecha el 2026-12-14 (v0.0.114 a v0.0.117), para el OK de la propietaria.** Las variables de
+> **Cerrada el 2026-12-14 por la propietaria** («Si»): D1–D26 aprobadas, con los hallazgos y «Los
+> RF, uno a uno»; el fallo de `Calculated.path`, corregido con su OK (v0.0.118).
+>
+> **Hecha el 2026-12-14 (v0.0.114 a v0.0.117).** Las variables de
 > material, de junta y de tensión de campo con la media del modelo; las estimas puntuales de
 > Rosenblueth, Monte Carlo y el hipercubo latino del núcleo, y la sensibilidad; cada muestra es el
 > cálculo de siempre de su modelo, en un pool de procesos y sumada en su orden (los mismos bits con
@@ -11,8 +14,8 @@
 > contorno a 0.366 % (media) y 0.388 % (desviación) con estimas puntuales y a 0.372 % y 0.417 % con el
 > hipercubo latino, frente al 0.5 % del 005; la identidad del base, 2.1·10⁻¹⁴. **Hallazgos para su
 > OK**: Rosenblueth (1975) no se pudo bajar (se le pide que la baje con el navegador); la normal de
-> P06 da 39.21 %, no su 35.21 %; **`Calculated.path` es `None` en un cálculo `incomplete`** (un fallo
-> de antes, rodeado y sin corregir); D18 revisada al programarla (el probabilístico también con el
+> P06 da 39.21 %, no su 35.21 %; **`Calculated.path` era `None` en un cálculo `incomplete`** (un fallo
+> de antes; corregido en la v0.0.118); D18 revisada al programarla (el probabilístico también con el
 > base incompleto); los límites del caso 069, de ±3σ a ±2σ antes de medir (con ±3σ una muestra podía
 > tener σ1 < σ3); la media de una magnitud no lineal no es la del base.
 >
@@ -271,7 +274,7 @@ D24.
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D26)
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D26, 2026-12-14)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
 - [x] El caso 069 y las identidades de la tabla, dentro de tolerancia y con dientes
 - [x] Coste medido (el caso 005, 20 s por cálculo) y el umbral del aviso (200) fijado con esa medida

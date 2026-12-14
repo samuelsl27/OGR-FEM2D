@@ -303,6 +303,18 @@ class TestTheCalculation:
             sd = o.results.statistics()
         assert sd.attrs["status"] == store.CANCELLED and len(sd.rows["status"]) == 1
 
+    def test_an_incomplete_calculation_says_its_file(self):
+        """v0.0.118: ``Calculated.path`` was None in an incomplete calculation
+        (calculate's ``path`` overwritten by the regularized path of the stage
+        that failed), found by the sensitivity of the strength reduction."""
+        m = replace(_strip(), statistics=md.Statistics())
+        m = replace(m, materials=(replace(m.materials[0], cohesion=10.0),),
+                    ssr=md.SsrSettings())                  # q well above the collapse load
+        with tempfile.TemporaryDirectory() as d:
+            path, done = _calculated(m, d)
+            assert done.status == store.INCOMPLETE
+            assert done.path == calc.results_path(path) and done.path.exists()
+
     def test_without_it_none(self):
         with tempfile.TemporaryDirectory() as d:
             _, done = _calculated(replace(_tunnel(), statistics=md.Statistics()), d)

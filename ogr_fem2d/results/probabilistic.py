@@ -184,10 +184,7 @@ def sample(index: int, m: md.Model, variant, should_stop=None, folder=None) -> S
         except (md.ModelError, InputError) as err:
             return Sample(index, INVALID, str(err).strip().replace("\n", " "),
                           seconds=time.monotonic() - start)
-        # not done.path: an incomplete calculation gives None there (v0.0.113,
-        # calculate's ``path`` is overwritten by the regularized path of the
-        # stage that failed; reported in the changelog of v0.0.114)
-        r = store.read(calc.results_path(where / "sample.ogrfem2d"))
+        r = store.read(done.path)
         stages = [stage_values(View(r, k)) for k in range(r.n_stages)]
         status = COMPLETE if done.status == store.COMPLETE else INCOMPLETE
         if done.status == store.CANCELLED:
