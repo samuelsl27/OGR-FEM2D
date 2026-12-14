@@ -810,9 +810,9 @@ ES = {
         "distribución normal de la media y la desviación típica de los factores",
     "fraction of the samples below the threshold": "fracción de las muestras bajo el umbral",
     "Probabilistic: method": "Probabilístico: método",
-    "point estimates: Rosenblueth's two points, 2^n calculations (T08); Monte Carlo and "
+    "point estimates: Rosenblueth's two points, 2^n calculations (Rosenblueth 1975); Monte Carlo and "
     "the Latin hypercube: the core's sampling (spec 027, D1, D2)":
-        "estimas puntuales: los dos puntos de Rosenblueth, 2^n cálculos (T08); Monte Carlo y el "
+        "estimas puntuales: los dos puntos de Rosenblueth, 2^n cálculos (Rosenblueth 1975); Monte Carlo y el "
         "hipercubo latino: el muestreo del núcleo (spec 027, D1, D2)",
     "Probabilistic: samples": "Probabilístico: muestras",
     "Probabilistic: seed of the generator": "Probabilístico: semilla del generador",
@@ -821,8 +821,8 @@ ES = {
         "el defecto del programa (spec 027, D11, D13, D14)",
     "Probabilistic: standard deviation of an output":
         "Probabilístico: desviación típica de una salida",
-    "of the population, with weights 1/2^n (T08, Eq. 2)":
-        "la de la población, con pesos 1/2^n (T08, ec. 2)",
+    "of the population, with weights 1/2^n (Rosenblueth 1975, Eq. 1)":
+        "la de la población, con pesos 1/2^n (Rosenblueth 1975, ec. 1)",
     "of the sample, with n - 1": "la muestral, con n - 1",
     "the definition of spec 027, D8": "la definición de la spec 027, D8",
     "Probabilistic: {variable}": "Probabilístico: {variable}",

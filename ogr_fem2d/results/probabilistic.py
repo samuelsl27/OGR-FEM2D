@@ -44,7 +44,7 @@ pool, the running samples stop at their next correction.
 
 **The accumulators** (Welford 1962): per value, n, the mean and the sum of
 squares M (of a tensor, the matrix of the products): sigma^2 = M/n with the
-point estimates (T08, Eq. 2: the weights are equal, and that is the
+point estimates (Rosenblueth 1975, Eq. 1: the weights are equal, and that is the
 variance of the population), M/(n - 1) with Monte Carlo and the Latin
 hypercube (D8). With the point estimates a stage that lacks a point has no
 statistics (D6): its weights no longer hold.

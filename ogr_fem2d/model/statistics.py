@@ -23,13 +23,15 @@ the engine: what the model's ``statistics`` (``model.Statistics``) asks.
 * ``plan(m)``: the samples, a matrix of N rows (one per calculation) by n
   columns (one per variable, in their order), and how they are combined:
 
-  - **the point estimates** of Rosenblueth (1975), with two points, as T08
-    gives them (the manual's Eqs. 1-2): the 2^n combinations of mean +-
-    standard deviation, row i with the variable k at its mean plus
-    sigma_k when bit k of i is set and minus when not; the weights 1/2^n;
-    the standard deviation of an output, that of the population (D8). The
-    article could not be got (spec 027, D2): the identity the case rests on
-    is proved in the plan, not taken from it;
+  - **the point estimates** of Rosenblueth (1975), PNAS 72(10), with two
+    points and the skewness taken nil (p. 3812: P+- = 1/2 and x+- = mean
+    +- sigma, Eqs. 6-8), for several independent variables at the 2^n
+    corners of Fig. 1 and 2 (p. 3813) with equal weights 1/2^n: row i with
+    the variable k at its mean plus sigma_k when bit k of i is set and
+    minus when not. The moments of an output by Eq. 1, E(Y^n) = sum w
+    y^n, so its standard deviation is that of the population (D8);
+    Rosenblueth's weights for correlated variables (Fig. 1, p. 3813) are
+    not used: the point estimates take independent variables (D9);
   - **Monte Carlo and the Latin hypercube**: those of the core
     (``ogr_core.statistics.sample_variables``) with the model's seed and a
     ``Distribution`` per variable whose mean is the model's value, in the
@@ -319,7 +321,9 @@ def variable_name(v: md.RandomVariable) -> str:
 
 # ------------------------------------------------------------ the samples
 def point_estimates(means, sigmas) -> np.ndarray:
-    """The 2^n points of Rosenblueth's two-point estimates (T08, Eqs. 1-2):
+    """The 2^n points of Rosenblueth's two-point estimates (Rosenblueth
+    1975, Eqs. 6-8 with the skewness nil, and Figs. 1-2 for several
+    variables):
     row i has the variable k at mean_k + sigma_k when bit k of i is set and
     at mean_k - sigma_k when not. Equal weights, 1/2^n."""
     means = np.asarray(means, dtype=float)
@@ -331,8 +335,9 @@ def point_estimates(means, sigmas) -> np.ndarray:
 
 def point_moments(values) -> tuple[np.ndarray, np.ndarray]:
     """(mean, standard deviation) of the outputs ``values`` (one row per
-    point) by T08's Eqs. 1-2: mean = sum w f, sigma^2 = sum w f^2 - mean^2,
-    w = 1/2^n (the population's). For the identity of the plan; the run
+    point) by Rosenblueth (1975), Eq. 1 with n = 1 and 2: mean = sum w f,
+    sigma^2 = sum w f^2 - mean^2, w = 1/2^n (the population's; with one
+    variable, his Eqs. 9 and 10). For the identity of the plan; the run
     uses the accumulators, which give the same."""
     f = np.asarray(values, dtype=float)
     w = 1.0 / len(f)

@@ -852,7 +852,7 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     # the probabilistic analysis (spec 027, D8, D10, D13, D14)
     _spec("fem.deciding.statistics_method", "Probabilistic: method"),
     _spec("fem.deciding.statistics_method.why",
-          "point estimates: Rosenblueth's two points, 2^n calculations (T08); Monte Carlo and "
+          "point estimates: Rosenblueth's two points, 2^n calculations (Rosenblueth 1975); Monte Carlo and "
           "the Latin hypercube: the core's sampling (spec 027, D1, D2)"),
     _spec("fem.deciding.statistics_samples", "Probabilistic: samples"),
     _spec("fem.deciding.statistics_seed", "Probabilistic: seed of the generator"),
@@ -860,7 +860,7 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.statistics_default", "the program's default (spec 027, D11, D13, D14)"),
     _spec("fem.deciding.statistics_deviation", "Probabilistic: standard deviation of an output"),
     _spec("fem.deciding.statistics_deviation.population",
-          "of the population, with weights 1/2^n (T08, Eq. 2)"),
+          "of the population, with weights 1/2^n (Rosenblueth 1975, Eq. 1)"),
     _spec("fem.deciding.statistics_deviation.sample", "of the sample, with n - 1"),
     _spec("fem.deciding.statistics_deviation.why", "the definition of spec 027, D8"),
     _spec("fem.deciding.statistics_variable", "Probabilistic: {variable}"),

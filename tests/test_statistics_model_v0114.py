@@ -14,7 +14,8 @@ Invariants protected:
   constant field's four numbers, or the three of every stratum;
 * **every rule of D15**, each with its sentence, and none when the analysis
   is off;
-* **the point estimates** (T08, Eqs. 1-2): the 2^n rows in their order,
+* **the point estimates** (Rosenblueth 1975, Eqs. 1, 6-11 and Fig. 1): the 2^n
+  rows in their order, the examples of the source (p. 3814),
   the moments of a linear output EXACT (the identity of the plan) and the
   mean of x^2 exact, its variance 4 mu^2 sigma^2 (2 sigma^4 short of the
   normal's: the method is T08's, not a better one);
@@ -211,6 +212,22 @@ class TestThePointEstimates:
         assert math.isclose(std ** 2, 4 * mu * mu * sg * sg, rel_tol=1e-12)
         normal = 4 * mu * mu * sg * sg + 2 * sg ** 4
         assert std ** 2 < normal - sg ** 4
+
+    def test_the_examples_of_the_source(self):
+        """Rosenblueth (1975), p. 3814 (v0.0.119, the article read): Y = X^3,
+        X of mean 1 and V = 0.2, by his Eqs. 9 and 11: 1.120 and 0.543; two
+        independent variables of mean 1 and sigma 0.5 (0.1), Fig. 1: 1.5625
+        and 1.300 (1.0201 and 0.282), printed for Y = X1 X2 where the numbers
+        are those of Y = X1^2 X2^2, and with V = 1.639 for Fig. 1 where its
+        four points give 1.300, as its Eqs. 16-17 (errata, Bibliografia)."""
+        mean, std = st.point_moments(st.point_estimates([1.0], [0.2])[:, 0] ** 3)
+        assert round(float(mean), 3) == 1.120 and round(float(std / mean), 3) == 0.543
+        for sigma, want in ((0.5, (1.5625, 1.300)), (0.1, (1.0201, 0.282))):
+            pts = st.point_estimates([1.0, 1.0], [sigma, sigma])
+            mean, std = st.point_moments((pts[:, 0] * pts[:, 1]) ** 2)
+            # to one unit of the last digit printed: the article cuts 0.2828 to 0.282
+            assert abs(float(mean) - want[0]) <= 1e-4
+            assert abs(float(std / mean) - want[1]) <= 1e-3
 
     def test_the_plan(self):
         p = st.plan(_tunnel(method=md.POINT_ESTIMATE, variables=(_s1(), _s3())))

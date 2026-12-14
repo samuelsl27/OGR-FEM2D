@@ -3,6 +3,16 @@
 > **Cerrada el 2026-12-14 por la propietaria** («Si»): D1–D26 aprobadas, con los hallazgos y «Los
 > RF, uno a uno»; el fallo de `Calculated.path`, corregido con su OK (v0.0.118).
 >
+> **Rosenblueth (1975), leída después del cierre** (2026-12-14, v0.0.119; la bajó la propietaria):
+> el programa hace lo que el artículo dice para dos puntos sin asimetría (P± = ½, x± = X̄ ± σ_X,
+> ecs. 6–8; los momentos por la ec. 1; con una variable, sus ecs. 9–10) y, con varias variables
+> independientes, sus 2ⁿ esquinas con pesos iguales (Figs. 1–2); un test reproduce sus ejemplos
+> (pág. 3814). **Lo nuevo**: el artículo **sí da los pesos con correlación** para dos y tres variables
+> ((1 ± ρ)/4; (1/8)(1 ± ρ₁₂ ± ρ₂₃ ± ρ₃₁)): negarla con estimas puntuales (D9) es una decisión nuestra,
+> no un vacío de la fuente, y queda como ampliación posible. **Erratas** del ejemplo de la pág. 3814
+> (Y = X₁X₂ por X₁²X₂²; V_Y = 1.639 por 1.300). **No cita ningún trabajo de 1972**: la «Rosenblueth
+> (1972)» de la carpeta B es, con toda probabilidad, una errata.
+>
 > **Hecha el 2026-12-14 (v0.0.114 a v0.0.117).** Las variables de
 > material, de junta y de tensión de campo con la media del modelo; las estimas puntuales de
 > Rosenblueth, Monte Carlo y el hipercubo latino del núcleo, y la sensibilidad; cada muestra es el
@@ -91,7 +101,7 @@ variante compilada delega en Python. Para el probabilístico, que repite el cál
 
 | Qué | Fuente | Dónde |
 |---|---|---|
-| **Las estimas puntuales de dos puntos**: las 2ⁿ combinaciones de x̄_k ± σ_k, con pesos w = 1/2ⁿ; ȳ = Σ w f_i; σ_y² = Σ w f_i² − (Σ w f_i)²; variables normales e independientes | Rosenblueth (1975), *PNAS* 72(10), 3812–3814, **según la transcripción de T08** (ecs. 1 y 2 del manual de teoría, págs. 2–3, que es un informe de Valley y Duff sin datos de publicación) | T08 §1.2 |
+| **Las estimas puntuales de dos puntos**: las 2ⁿ combinaciones de x̄_k ± σ_k, con pesos w = 1/2ⁿ; ȳ = Σ w f_i; σ_y² = Σ w f_i² − (Σ w f_i)²; variables independientes | Rosenblueth (1975), *PNAS* 72(10), 3812–3814: ecs. (1), (6)–(11) con ν_X = 0, y Figs. 1–2 (varias variables, con los pesos de la correlación); **leído después del cierre** (al revisar se tomó de la transcripción de T08) | págs. 3812–3813 |
 | **El ejemplo**: túnel circular en medio elástico, S1 = 30 ± 5 MPa (horizontal), S3 = 15 ± 2 MPa, Sz = 10 MPa, E = 20 GPa, ν = 0.25; cuatro modelos | El mismo informe, págs. 3–4, tabla 1 (**los datos**; su resultado, 73.6 ± 14.8 MPa, es de otro programa: no es un valor esperado) | T08 §1.6 |
 | **Kirsch**: σθ(a, θ) = (σ1 + σ3) − 2(σ1 − σ3) cos 2θ en el contorno del hueco | Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), ec. (8.116) | §8.5, pág. 220 (caso 005) |
 | **Que la estima puntual es exacta en la media y la desviación de una salida lineal**: con x_k = x̄_k ± σ_k equiprobables e independientes, la distribución discreta tiene la media, la varianza y la independencia de las de entrada, y la media y la varianza de y = a + Σ b_k x_k solo dependen de eso | **Identidad**, demostrada en el plan (T08 §1.7 lo apunta como «observación propia, a verificar») | `plan.md` |
