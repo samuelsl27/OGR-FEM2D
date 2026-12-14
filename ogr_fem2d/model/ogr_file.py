@@ -119,7 +119,13 @@ same and written back as 19. 20 (spec 024) adds no key: the law
 {``inclination``, ``property``}: the planes of weakness of a jointed rock,
 empty for any other) and to the file ``ubiquitous``, the post-process of
 ubiquitous joints ({``families``, ``rock``}); a file of an earlier version
-is read with none, and is written back as 21.
+is read with none, and is written back as 21. 22 (spec 026) adds no key: the
+law ``hardening_soil`` with its parameters ``cohesion``, ``phi``, ``psi``,
+``hs_e50``, ``hs_eoed``, ``hs_eur``, ``hs_m``, ``hs_pref``, ``hs_rf``,
+``hs_k0``, ``hs_tension``, ``hs_ocr``, ``hs_smin``, ``hs_internal``
+(``calibrated`` or ``given``), ``hs_ei``, ``hs_alpha`` and ``hs_kskc``, only
+in a file of version 22; a file of version 21 is read the same and written
+back as 22.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -144,7 +150,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 21
+FORMAT_VERSION = 22
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -1260,7 +1266,8 @@ def _materials(r, value, stages=()):
                 if law not in md.LAW_PARAMETERS or (law == md.ANISOTROPIC and version < 17) or (
                         law == md.DUNCAN_CHANG and version < 18) or (
                         law == md.CAM_CLAY and version < 19) or (
-                        law == md.STRAIN_HARDENING and version < 20):
+                        law == md.STRAIN_HARDENING and version < 20) or (
+                        law == md.HARDENING_SOIL and version < 22):
                     r.add("type", f"{w}, law", f"{law!r} is not one of {md.LAWS}")
                     continue
                 params = r.obj(o["parameters"], f"{w}, parameters", md.LAW_PARAMETERS[law])
@@ -1276,7 +1283,8 @@ def _materials(r, value, stages=()):
                         continue
                     ok &= r.typed(v, f"{w}, parameters, {name}",
                                   str if name in ("fit", "aniso_kind", "dc_poisson", "cc_shear",
-                                                  "cc_initial", "sh_hardening", "sh_dilatancy")
+                                                  "cc_initial", "sh_hardening", "sh_dilatancy",
+                                                  "hs_internal")
                                   else _NUM,
                                   nullable=name not in md.DEFAULTED_PARAMETERS)
                 if not ok:

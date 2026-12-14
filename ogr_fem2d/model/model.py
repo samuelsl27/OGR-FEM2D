@@ -180,8 +180,15 @@ CAM_CLAY = "cam_clay"
 #: a table of rows (kappa, phi in degrees, c in kPa); Rowe's dilatancy with or
 #: without contraction
 STRAIN_HARDENING = "strain_hardening"
+#: Hardening Soil (spec 026, D20): E_50^ref, E_oed^ref and E_ur^ref (kPa), m,
+#: p_ref (kPa, 100 until given), R_f (0.9 until given), K_0^nc (1 - sin phi
+#: until given), the tension cut-off (kPa, 0), the OCR (1), s_min (kPa,
+#: p_ref / 100 until given) and the internal parameters calibrated from E_50,
+#: E_oed and K_0^nc or given (E_i^ref, alpha, K_s/K_c); c, phi and psi of
+#: Mohr-Coulomb's fields, nu the material's (nu_ur)
+HARDENING_SOIL = "hardening_soil"
 LAWS = (ELASTIC_LAW, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE, ANISOTROPIC,
-        DUNCAN_CHANG, CAM_CLAY, STRAIN_HARDENING)
+        DUNCAN_CHANG, CAM_CLAY, STRAIN_HARDENING, HARDENING_SOIL)
 #: the two forms of Poisson's ratio of Duncan-Chang (D24) and pa by default (D28)
 DC_CONSTANT, DC_BULK = "constant", "bulk"
 DC_FORMS = (DC_CONSTANT, DC_BULK)
@@ -207,6 +214,15 @@ SH_DILATANCIES = (SH_ROWE, SH_NO_CONTRACTION)
 SH_REQUIRED = {SH_SOURCE: ("sh_phi", "sh_c", "sh_ef"), SH_TABLE: ("sh_table",)}
 #: the most rows of a table (the engine's, D3)
 SH_MAX_ROWS = 50
+#: the internal parameters of Hardening Soil, calibrated or given (D7), and
+#: the values until given (D20)
+HS_CALIBRATED, HS_GIVEN = "calibrated", "given"
+HS_INTERNALS = (HS_CALIBRATED, HS_GIVEN)
+HS_PREF, HS_RF = 100.0, 0.9
+#: what a Hardening Soil material needs, and what each way of the internal
+#: parameters needs besides (the rest does nothing with it, rule 7)
+HS_REQUIRED = ("nu", "cohesion", "phi", "hs_eur", "hs_m")
+HS_BY_INTERNALS = {HS_CALIBRATED: ("hs_e50", "hs_eoed"), HS_GIVEN: ("hs_ei", "hs_alpha", "hs_kskc")}
 #: the laws that never yield (spec 022): the isotropic and the anisotropic
 ELASTIC_LAWS = (ELASTIC_LAW, ANISOTROPIC)
 #: the two anisotropic materials (D4) and the constants each one asks
@@ -229,12 +245,15 @@ LAW_PARAMETERS = {
                "cc_initial", "cc_ocr", "cc_pc"),
     STRAIN_HARDENING: ("sh_hardening", "sh_phi", "sh_psi", "sh_c", "sh_ef", "sh_ec", "sh_table",
                        "sh_dilatancy"),
+    HARDENING_SOIL: ("cohesion", "phi", "psi", "hs_e50", "hs_eoed", "hs_eur", "hs_m", "hs_pref",
+                     "hs_rf", "hs_k0", "hs_tension", "hs_ocr", "hs_smin", "hs_internal", "hs_ei",
+                     "hs_alpha", "hs_kskc"),
 }
 #: the parameters of a law that have a value until given (said with the
 #: result, rule 12)
 DEFAULTED_PARAMETERS = ("psi", "mg", "fit", "pc_dilation", "aniso_kind", "aniso_angle", "dc_pa",
                         "dc_poisson", "cc_pref", "cc_shear", "cc_initial", "sh_hardening",
-                        "sh_dilatancy")
+                        "sh_dilatancy", "hs_pref", "hs_rf", "hs_tension", "hs_ocr", "hs_internal")
 
 #: The variations with depth (spec 020, D13): which parameters, and from
 #: which reference the depth is measured: a datum (signed) or the top of the
@@ -546,6 +565,24 @@ class Material:
     sh_ec: float | None = None
     sh_table: tuple[tuple[float, float, float], ...] | None = None
     sh_dilatancy: str = SH_ROWE
+    #: Hardening Soil (spec 026, D20): the stiffnesses in kPa, None where not
+    #: given; p_ref, R_f, the cut-off and the OCR with a value until given
+    #: (said with the result); K_0^nc and s_min None: 1 - sin phi and p_ref /
+    #: 100 (said with the result); the internal parameters (HS_INTERNALS)
+    hs_e50: float | None = None
+    hs_eoed: float | None = None
+    hs_eur: float | None = None
+    hs_m: float | None = None
+    hs_pref: float = HS_PREF
+    hs_rf: float = HS_RF
+    hs_k0: float | None = None
+    hs_tension: float = 0.0
+    hs_ocr: float = 1.0
+    hs_smin: float | None = None
+    hs_internal: str = HS_CALIBRATED
+    hs_ei: float | None = None
+    hs_alpha: float | None = None
+    hs_kskc: float | None = None
     #: the parameters that grow with depth (spec 020, D13), one per parameter
     variations: tuple[Variation, ...] = ()
     #: the families of planes of weakness (spec 025, D20): with any, the
@@ -585,6 +622,9 @@ class Material:
             return all(getattr(self, name) is not None for name in CC_REQUIRED + form + start)
         if self.law == STRAIN_HARDENING:
             needs = ("E", "nu", "sh_psi") + SH_REQUIRED.get(self.sh_hardening, ())
+            return all(getattr(self, name) is not None for name in needs)
+        if self.law == HARDENING_SOIL:
+            needs = HS_REQUIRED + HS_BY_INTERNALS.get(self.hs_internal, ())
             return all(getattr(self, name) is not None for name in needs)
         return self.E is not None and self.nu is not None
 
@@ -1389,7 +1429,7 @@ RULES = (
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
     "discharge_section", "consolidation", "crack", "variation", "seismic",
     "quadrilaterals", "anisotropic", "duncan_chang", "cam_clay", "strain_hardening",
-    "jointed_rock", "ubiquitous",
+    "jointed_rock", "ubiquitous", "hardening_soil",
 )
 
 
@@ -1594,6 +1634,10 @@ def _material_problems(m: Model, add) -> None:
                 if value not in SH_DILATANCIES:
                     add("material", where, f"the dilatancy {value!r} is not one of "
                                            f"{SH_DILATANCIES}")
+            elif name == "hs_internal":
+                if value not in HS_INTERNALS:
+                    add("material", where, f"the internal parameters {value!r} are not one of "
+                                           f"{HS_INTERNALS}")
             elif name == "sh_table":
                 if value is not None and not _table_shape(value):
                     add("material", where, "the table is a list of 1 to "
@@ -1623,6 +1667,13 @@ def _material_problems(m: Model, add) -> None:
         elif mat.sh_hardening != SH_SOURCE or mat.sh_dilatancy != SH_ROWE:
             add("material", where, "a hardening law or a dilatancy that does nothing: the law "
                                    "is not the hardening-softening one (rule 7)")
+        if mat.law == HARDENING_SOIL:
+            _hardening_soil_problems(mat, where, add)
+        elif (mat.hs_pref != HS_PREF or mat.hs_rf != HS_RF or mat.hs_tension != 0.0
+              or mat.hs_ocr != 1.0 or mat.hs_internal != HS_CALIBRATED):
+            add("material", where, "a reference pressure, R_f, a tension cut-off, an OCR or "
+                                   "internal parameters that do nothing: the law is not "
+                                   "Hardening Soil (rule 7)")
         _variation_problems(mat, where, add)
 
 
@@ -1769,6 +1820,68 @@ def strain_hardening_law(mat: Material):
                                          nc)
     return StrainHardening(mat.E, mat.nu, math.radians(mat.sh_phi), math.radians(mat.sh_psi),
                            mat.sh_c, mat.sh_ef, mat.sh_ec or 0.0, no_contraction=nc)
+
+
+def _hardening_soil_problems(mat: Material, where: str, add) -> None:
+    """The Hardening Soil material (spec 026, D7, D20): what its way of the
+    internal parameters leaves out does nothing (rule 7); the data of the
+    calibration; the engine's ranges when it is complete."""
+    other = HS_BY_INTERNALS[HS_GIVEN if mat.hs_internal == HS_CALIBRATED else HS_CALIBRATED] \
+        if mat.hs_internal in HS_INTERNALS else ()
+    idle = [name for name in other + (("hs_k0",) if mat.hs_internal == HS_GIVEN else ())
+            if getattr(mat, name) is not None]
+    if idle:
+        add("material", where, f"{idle} do nothing with the internal parameters "
+                               f"{mat.hs_internal!r} (rule 7)")
+    if mat.hs_internal not in HS_INTERNALS or not mat.complete:
+        return
+    names = HS_REQUIRED + HS_BY_INTERNALS[mat.hs_internal] + ("psi", "hs_pref", "hs_rf",
+                                                               "hs_tension", "hs_ocr")
+    if not _finite(*(getattr(mat, n) for n in names)) or any(
+            v is not None and not _finite(v) for v in (mat.hs_k0, mat.hs_smin)):
+        return
+    if mat.hs_internal == HS_CALIBRATED:
+        if not mat.hs_e50 > 0.0:
+            add("material", where, "Hardening Soil needs E_50^ref > 0")
+        if not mat.hs_eoed > 0.0:
+            add("material", where, "Hardening Soil needs E_oed^ref > 0")
+        if mat.hs_k0 is not None and not 0.0 < mat.hs_k0 < 1.0:
+            add("material", where, "Hardening Soil needs 0 < K_0^nc < 1")
+    from ..engine.reference.hardening_soil import hardening_soil_problems
+    for why in hardening_soil_problems(hardening_soil_law(mat, calibrate=False)):
+        add("material", where, why)
+
+
+def hs_k0(mat: Material) -> float:
+    """K_0^nc of a Hardening Soil material: given, or 1 - sin phi (Schanz
+    1998, Eq. 4.69; spec 026, D20)."""
+    return mat.hs_k0 if mat.hs_k0 is not None else 1.0 - math.sin(math.radians(mat.phi))
+
+
+def hs_smin(mat: Material) -> float:
+    """s_min of a Hardening Soil material: given, or p_ref / 100 (D9)."""
+    return mat.hs_smin if mat.hs_smin is not None else mat.hs_pref / 100.0
+
+
+def hardening_soil_law(mat: Material, calibrate: bool = True):
+    """The engine's law of a complete Hardening Soil material (spec 026):
+    the angles in radians, kPa as the model, and the internal parameters
+    given or calibrated (engine/hardening_soil_calibration.py, cached per
+    material and data); with ``calibrate`` False, the cone alone's E_i = 2
+    E_50 / (2 - R_f), alpha 1 and K_s/K_c 2 in their place (to check the
+    other parameters without calibrating)."""
+    from ..engine.reference.hardening_soil import HardeningSoil
+    rad = math.radians
+    given = mat.hs_internal == HS_GIVEN
+    law = HardeningSoil(mat.hs_eur, mat.nu, mat.hs_m, mat.hs_pref, mat.cohesion, rad(mat.phi),
+                        rad(mat.psi), mat.hs_rf, mat.hs_tension,
+                        mat.hs_ei if given else 2.0 * mat.hs_e50 / (2.0 - mat.hs_rf),
+                        mat.hs_alpha if given else 1.0, mat.hs_kskc if given else 2.0,
+                        mat.hs_ocr, hs_smin(mat))
+    if given or not calibrate:
+        return law
+    from ..engine import hardening_soil_calibration as hc
+    return hc.calibrate(law, hc.Targets(mat.hs_e50, mat.hs_eoed, hs_k0(mat)))
 
 
 def cam_clay_law(mat: Material):
@@ -2846,6 +2959,7 @@ def problems(m: Model) -> list[Problem]:
     _duncan_chang_model_problems(m, add)
     _cam_clay_model_problems(m, add)
     _strain_hardening_model_problems(m, add)
+    _hardening_soil_model_problems(m, add)
     _jointed_rock_model_problems(m, add)
     _ubiquitous_problems(m, add)
     return out
@@ -2941,6 +3055,30 @@ def _strain_hardening_model_problems(m: Model, add) -> None:
         add("strain_hardening", "ssr", "the strength reduction with a hardening-softening "
                                        "material: no source says what to reduce (spec 024, "
                                        "D13)")
+
+
+def _hardening_soil_model_problems(m: Model, add) -> None:
+    """What a Hardening Soil material cannot have (spec 026, D15): a variation
+    with depth, the undrained coupling, a model with consolidation, and the
+    strength reduction of a material marked for it."""
+    hs = [mat for mat in m.materials if mat.law == HARDENING_SOIL]
+    if not hs:
+        return
+    for mat in hs:
+        where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+        if mat.variations:
+            add("hardening_soil", where, "a Hardening Soil material does not vary with depth: "
+                                         "its stiffness already follows sigma_3 (spec 026, D15)")
+        if mat.drainage == UNDRAINED:
+            add("hardening_soil", where, "a Hardening Soil material cannot be undrained: the law "
+                                         "is validated drained only (spec 026, D15)")
+        if isinstance(m.ssr, SsrSettings) and m.ssr.active is True and mat.ssr:
+            add("hardening_soil", where, "the strength reduction of a Hardening Soil material: no "
+                                         "source says what to reduce; take it out of the "
+                                         "reduction (spec 026, D15)")
+    if any(isinstance(s, Stage) and s.consolidation is True for s in m.stages):
+        add("hardening_soil", "stages", "a consolidation with a Hardening Soil material: the law "
+                                        "is validated drained only (spec 026, D15)")
 
 
 def _cam_clay_model_problems(m: Model, add) -> None:

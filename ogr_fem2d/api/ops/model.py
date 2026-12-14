@@ -195,13 +195,13 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
 _MATERIAL = {"name": str, "E": float, "nu": float, "unit_weight": float,
              "initial_loading": str, "color": str, "law": str, "fit": str, "ssr": bool,
              "use_sat_unit_weight": bool, "aniso_kind": str, "dc_poisson": str, "cc_shear": str,
-             "cc_initial": str, "sh_hardening": str, "sh_dilatancy": str}
+             "cc_initial": str, "sh_hardening": str, "sh_dilatancy": str, "hs_internal": str}
 #: the values of a material that may be cleared besides the laws' (spec 010)
 _CLEARED = ("sat_unit_weight", "k", "kz")
 #: the parameters of the plastic laws (spec 008, D15), all numbers
 _LAW_NUMBERS = tuple(sorted({n for names in md.LAW_PARAMETERS.values() for n in names}
                            - {"fit", "aniso_kind", "dc_poisson", "cc_shear", "cc_initial",
-                              "sh_hardening", "sh_dilatancy", "sh_table"}))
+                              "sh_hardening", "sh_dilatancy", "sh_table", "hs_internal"}))
 
 
 @OPERATIONS.operation("material_set", toolset="model", mutates=True)
@@ -243,7 +243,14 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                  sh_phi: Optional[float] = None, sh_psi: Optional[float] = None,
                  sh_c: Optional[float] = None, sh_ef: Optional[float] = None,
                  sh_ec: Optional[float] = None, sh_table: Optional[list] = None,
-                 sh_dilatancy: Optional[str] = None, families: Optional[list] = None) -> dict:
+                 sh_dilatancy: Optional[str] = None, families: Optional[list] = None,
+                 hs_e50: Optional[float] = None, hs_eoed: Optional[float] = None,
+                 hs_eur: Optional[float] = None, hs_m: Optional[float] = None,
+                 hs_pref: Optional[float] = None, hs_rf: Optional[float] = None,
+                 hs_k0: Optional[float] = None, hs_tension: Optional[float] = None,
+                 hs_ocr: Optional[float] = None, hs_smin: Optional[float] = None,
+                 hs_internal: Optional[str] = None, hs_ei: Optional[float] = None,
+                 hs_alpha: Optional[float] = None, hs_kskc: Optional[float] = None) -> dict:
     """Create a material (without ``material``) or change one: name, E and
     nu (kPa; none until given), unit weight (kN/m3), initial loading
     (field_stress, field_stress_and_body_force, body_force, none), colour;
@@ -293,6 +300,15 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     [kappa, phi in degrees, c in kPa], kappa from 0 and growing);
     sh_dilatancy rowe or no_contraction. The hardening by a table clears
     sh_phi, sh_c, sh_ef and sh_ec; the source's clears the table.
+    hardening_soil (spec 026): Hardening Soil (Schanz 1998; Benz 2007) with no
+    E (it is cleared when the law is set) and nu its nu_ur; cohesion, phi
+    and psi of its failure; hs_e50, hs_eoed and hs_eur (kPa, E_50^ref,
+    E_oed^ref and E_ur^ref at p_ref), hs_m (the power), hs_pref (kPa, 100 by
+    default), hs_rf (R_f, 0.9), hs_k0 (K_0^nc, 1 - sin phi until given),
+    hs_tension (kPa, 0), hs_ocr (1), hs_smin (kPa, p_ref/100 until given);
+    hs_internal calibrated (E_i^ref, alpha and K_s/K_c calibrated from
+    hs_e50, hs_eoed and K_0^nc; it clears hs_ei, hs_alpha, hs_kskc) or given
+    (hs_ei kPa, hs_alpha, hs_kskc; it clears hs_e50, hs_eoed, hs_k0).
     ``families`` (spec 025, D20): the planes of weakness of a jointed rock,
     up to three [{"inclination": degrees from x to the trace of the planes,
     anticlockwise, "property": the id of a Mohr-Coulomb or Barton-Bandis
@@ -313,7 +329,11 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                 dc_m=dc_m, cc_m=cc_m, cc_lambda=cc_lambda, cc_kappa=cc_kappa, cc_n=cc_n,
                 cc_pref=cc_pref, cc_shear=cc_shear, cc_g=cc_g, cc_initial=cc_initial,
                 cc_ocr=cc_ocr, cc_pc=cc_pc, sh_hardening=sh_hardening, sh_phi=sh_phi,
-                sh_psi=sh_psi, sh_c=sh_c, sh_ef=sh_ef, sh_ec=sh_ec, sh_dilatancy=sh_dilatancy)
+                sh_psi=sh_psi, sh_c=sh_c, sh_ef=sh_ef, sh_ec=sh_ec, sh_dilatancy=sh_dilatancy,
+                hs_e50=hs_e50, hs_eoed=hs_eoed, hs_eur=hs_eur, hs_m=hs_m, hs_pref=hs_pref,
+                hs_rf=hs_rf, hs_k0=hs_k0, hs_tension=hs_tension, hs_ocr=hs_ocr,
+                hs_smin=hs_smin, hs_internal=hs_internal, hs_ei=hs_ei, hs_alpha=hs_alpha,
+                hs_kskc=hs_kskc)
     given = {k: coerce_value(v, _MATERIAL.get(k, float), k) for k, v in args.items()
              if v is not None}
     if sh_table is not None:
@@ -336,6 +356,8 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
         raise unknown("hardening law", given["sh_hardening"], list(md.SH_HARDENINGS))
     if "sh_dilatancy" in given and given["sh_dilatancy"] not in md.SH_DILATANCIES:
         raise unknown("dilatancy", given["sh_dilatancy"], list(md.SH_DILATANCIES))
+    if "hs_internal" in given and given["hs_internal"] not in md.HS_INTERNALS:
+        raise unknown("internal parameters", given["hs_internal"], list(md.HS_INTERNALS))
     clearable = ([n for n in _LAW_NUMBERS if n not in md.DEFAULTED_PARAMETERS] + ["sh_table"]
                  + list(_CLEARED))
     for item in clear or []:
@@ -379,6 +401,22 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
             if values["law"] != md.STRAIN_HARDENING:
                 values.setdefault("sh_hardening", md.SH_SOURCE)
                 values.setdefault("sh_dilatancy", md.SH_ROWE)
+            if values["law"] == md.HARDENING_SOIL:
+                # its stiffness is E_ur^ref (sigma_3*/...)^m: E goes (spec 026, rule 7)
+                values.setdefault("E", None)
+            else:
+                values.setdefault("hs_pref", md.HS_PREF)
+                values.setdefault("hs_rf", md.HS_RF)
+                values.setdefault("hs_tension", 0.0)
+                values.setdefault("hs_ocr", 1.0)
+                values.setdefault("hs_internal", md.HS_CALIBRATED)
+        # the internal parameters asked: what the other way takes goes (spec 026, rule 7)
+        if given.get("hs_internal") == md.HS_GIVEN:
+            for name in ("hs_e50", "hs_eoed", "hs_k0"):
+                values.setdefault(name, None)
+        if given.get("hs_internal") == md.HS_CALIBRATED:
+            for name in ("hs_ei", "hs_alpha", "hs_kskc"):
+                values.setdefault(name, None)
         # the hardening law asked: what the other one takes goes (spec 024, rule 7)
         if given.get("sh_hardening") == md.SH_TABLE:
             for name in ("sh_phi", "sh_c", "sh_ef", "sh_ec"):

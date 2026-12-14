@@ -293,6 +293,21 @@ def engine_law(mat: md.Material, model: md.Model | None = None):
     where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
     if mat.families:
         return jointed_law(mat, model, engine_law(replace(mat, families=())))
+    if mat.law == md.HARDENING_SOIL:
+        # its own stiffnesses and Mohr-Coulomb's strength, the internal
+        # parameters calibrated or given (spec 026, D7, D20): radians
+        needs = md.HS_REQUIRED + md.HS_BY_INTERNALS.get(mat.hs_internal, ())
+        missing = [name for name in needs if getattr(mat, name) is None]
+        if missing:
+            raise md.ModelError([em.Problem("material_incomplete", where,
+                                            f"the Hardening Soil law needs {missing}")])
+        from ..engine.hardening_soil_calibration import CalibrationError
+        try:
+            return md.hardening_soil_law(mat)
+        except CalibrationError as err:
+            raise md.ModelError([em.Problem(
+                "material", where, f"the internal parameters of Hardening Soil cannot be "
+                                   f"calibrated: {err} (spec 026, D7)")]) from None
     if mat.law == md.STRAIN_HARDENING:
         # E, nu, psi and its hardening law's values (spec 024, D3): radians
         needs = ("E", "nu", "sh_psi") + md.SH_REQUIRED.get(mat.sh_hardening, ())
@@ -1197,7 +1212,46 @@ LAW_SOURCES = {
     md.CAM_CLAY: "Potts and Zdravkovic (1999), Eqs. (7.35)-(7.40), (7.51), App. IX.2-IX.3",
     md.STRAIN_HARDENING: "Vermeer and de Borst (1984), Eqs. (6.3), (6.8), (7.1)-(7.4), "
                          "(7.9)-(7.10)",
+    md.HARDENING_SOIL: "Schanz (1998), 4.2 and 4.5; Benz (2007), 7.2 and Box 7.1; its case of "
+                       "validation, 068",
 }
+
+
+def _hardening_soil_values(mat: md.Material, name: str, say) -> list:
+    """Hardening Soil (spec 026; rule 12, RF-4): the internal parameters
+    calibrated (with the data they reproduce) or given, p_ref, R_f, K_0^nc,
+    s_min, the OCR, the cut-off and the step."""
+    out = []
+    internal = None
+    if mat.complete and mat.hs_internal in md.HS_INTERNALS:
+        try:
+            law = md.hardening_soil_law(mat)
+            internal = [round(law.e_i_ref, 6), round(law.alpha, 6), round(law.ks_kc, 6)]
+        except (ValueError, TypeError, ZeroDivisionError, ArithmeticError):
+            internal = None
+    if mat.hs_internal == md.HS_GIVEN:
+        out.append((say("fem.deciding.hs_internal", material=name), internal,
+                    say("fem.deciding.hs_internal.given")))
+    else:
+        out.append((say("fem.deciding.hs_internal", material=name), internal,
+                    say("fem.deciding.hs_internal.calibrated", e50=mat.hs_e50, eoed=mat.hs_eoed,
+                        k0=None if mat.phi is None else round(md.hs_k0(mat), 6))))
+        out.append((say("fem.deciding.hs_k0", material=name),
+                    None if mat.phi is None else md.hs_k0(mat),
+                    say("fem.deciding.hs_k0.given") if mat.hs_k0 is not None
+                    else say("fem.deciding.hs_k0.default")))
+    out.append((say("fem.deciding.hs_pref", material=name), mat.hs_pref,
+                say("fem.deciding.hs_pref.why")))
+    out.append((say("fem.deciding.hs_rf", material=name), mat.hs_rf, say("fem.deciding.hs_rf.why")))
+    out.append((say("fem.deciding.hs_smin", material=name), md.hs_smin(mat),
+                say("fem.deciding.hs_smin.why")))
+    out.append((say("fem.deciding.hs_initial", material=name), mat.hs_ocr,
+                say("fem.deciding.hs_initial.why")))
+    out.append((say("fem.deciding.hs_tension", material=name), mat.hs_tension,
+                say("fem.deciding.hs_tension.why")))
+    out.append((say("fem.deciding.hs_scheme", material=name), say("fem.deciding.hs_scheme.value"),
+                say("fem.deciding.hs_scheme.why")))
+    return out
 
 
 def _strain_hardening_values(mat: md.Material, name: str, say) -> list:
@@ -1245,6 +1299,8 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
                         say("fem.deciding.residual.why")))
     if mat.law == md.STRAIN_HARDENING:
         out += _strain_hardening_values(mat, name, say)
+    if mat.law == md.HARDENING_SOIL:
+        out += _hardening_soil_values(mat, name, say)
     if mat.law in (md.MOHR_COULOMB, md.DRUCKER_PRAGER) and mat.phi is not None:
         out.append((say("fem.deciding.dilatancy", material=name), mat.psi,
                     say("fem.deciding.dilatancy.why") if mat.psi < mat.phi

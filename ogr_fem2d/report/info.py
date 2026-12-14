@@ -260,6 +260,18 @@ def _law(mat, u) -> list:
                   initial=initial)
     elif mat.law == md.STRAIN_HARDENING:
         law = _strain_hardening_law(mat, stress)
+    elif mat.law == md.HARDENING_SOIL:
+        internal = (say("fem.report.law.hardening_soil.given", ei=stress(mat.hs_ei),
+                        alpha=_n(mat.hs_alpha), kskc=_n(mat.hs_kskc))
+                    if mat.hs_internal == md.HS_GIVEN
+                    else say("fem.report.law.hardening_soil.calibrated", e50=stress(mat.hs_e50),
+                             eoed=stress(mat.hs_eoed),
+                             k0=_n(None if mat.phi is None else round(md.hs_k0(mat), 6))))
+        law = say("fem.report.law.hardening_soil", eur=stress(mat.hs_eur), nu=_n(mat.nu),
+                  m=_n(mat.hs_m), pref=stress(mat.hs_pref), c=stress(mat.cohesion),
+                  phi=_n(mat.phi), psi=_n(mat.psi), rf=_n(mat.hs_rf),
+                  tension=stress(mat.hs_tension), ocr=_n(mat.hs_ocr),
+                  smin=stress(md.hs_smin(mat)), internal=internal)
     elif mat.law == md.POWER_CURVE:
         law = say("fem.report.law.power_curve", a=_n(mat.pc_a), b=_n(mat.pc_b),
                   d=stress(mat.pc_d), r=_n(mat.pc_dilation))
@@ -467,6 +479,7 @@ def _yield_state(r, view, label, u, ids=None) -> list:
                  residual=int(np.count_nonzero(modes & 4))))]
     rows += _cam_clay_state(r, view, label, modes, active, ids)
     rows += _strain_hardening_state(r, view, label, modes, active, ids)
+    rows += _hardening_soil_state(r, view, label, modes, active, ids)
     rows += _jointed_state(r, view, label, active, ids)
     try:
         factor = np.asarray(view.point_values("strength_factor"), dtype=float)
@@ -560,6 +573,30 @@ def _jointed_state(r, view, label, active, ids=None) -> list:
                              slipping=int(np.count_nonzero(mine & (mode == jr.SLIPPING))),
                              open=int(np.count_nonzero(mine & (mode == jr.OPEN))),
                              total=int(np.count_nonzero(mine)))))
+    return rows
+
+
+def _hardening_soil_state(r, view, label, modes, active, ids=None) -> list:
+    """By material of Hardening Soil (spec 026, D12, D19): its active points
+    on the cone, on the failure, on the cap and on the cut-off in the last
+    step."""
+    from ..engine.reference.hardening_soil import HardeningSoil
+    from ..engine.reference.laws import CAP, FAILURE, SHEAR, TENSION
+    laws = r.laws() or []
+    mat = view.mesh.element_material[view.mesh.point_element].astype(int)
+    rows = []
+    for k, law in enumerate(laws):
+        if not isinstance(law, HardeningSoil):
+            continue
+        mine = active & (mat == k)
+        material = ids[k] if ids is not None and k < len(ids) else str(k + 1)
+
+        def count(bits, without=0):
+            return int(np.count_nonzero(mine & (modes & bits > 0) & (modes & without == 0)))
+        rows.append((say("fem.report.hardening_soil", stage=label, material=material),
+                     say("fem.report.hardening_soil.value", cone=count(SHEAR, FAILURE),
+                         failure=count(FAILURE), cap=count(CAP), tension=count(TENSION),
+                         total=int(np.count_nonzero(mine)))))
     return rows
 
 

@@ -26,7 +26,7 @@ internos (E_i^ref, α, K_s/K_c) se dan (D7): el caso prueba la ley, no la calibr
   = 30°, E_i^ref = 20 000.
 - **A1**: triaxial, σ3 = 300, OCR = 50 (el casquete lejos), la deformación axial hasta 0.15 en 150
   escalones: la hipérbola ε1 = (q_a/E_i) q/(q_a − q) en cada escalón con q < q_f y la meseta q = q_f.
-  **A2**: lo mismo con cohesión, σ3 = 100. **A3**: q hasta 0.8 q_f (40 escalones), hasta 0.4 q_f
+  **A2**: lo mismo con cohesión, σ3 = 100 (hasta 0.15 en 150 escalones: con 0.1 no llegaba a la rotura, corregido al medir). **A3**: q hasta 0.8 q_f (40 escalones), hasta 0.4 q_f
   (10) y hasta 0.9 q_f (20): en la descarga Δε1 = Δq/E_ur; al final, la hipérbola en 0.9 q_f.
 - **B**: biaxial en deformación plana, σ3 = 300: ε1 = γ^p/2 + (1 − ν²) q/E_ur, con σz = σ3 + νq
   intermedia; la meseta.
@@ -59,5 +59,9 @@ es el propio esquema de la fuente en forma cerrada. Queda el Newton del punto (1
 
 ## Seguimiento
 
-- [ ] El caso medido en el programa (T9)
-- [ ] Las comparaciones F y G (`spec/features/026-hardening-soil-y-suelos-blandos/comprobaciones/`)
+- [x] El caso medido en el programa (T9, 2026-12-14, v0.0.113): **cumple**; el peor error, 2.3·10⁻¹²
+  en el punto y en la probeta (A1), frente a 10⁻⁹ y 10⁻⁸; la identidad de E, 3.8·10⁻¹¹
+  (`spec/features/026-hardening-soil-y-suelos-blandos/comprobaciones/estudio_068.txt`). Al medir se
+  corrigió A2: con 0.1 de deformación no llegaba a la rotura y la meseta no se podía comprobar (0.15
+  en 150 escalones); no cambia la tolerancia.
+- [x] Las comparaciones F y G (`comprobaciones/internos_benz.txt` y `hostun.txt`).

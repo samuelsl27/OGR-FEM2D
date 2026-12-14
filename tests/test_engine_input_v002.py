@@ -435,3 +435,12 @@ JR_WET = m.Material(_jr.JointedRock.of(MohrCoulomb(5e4, 0.3, 10.0, 0.6, 0.1), [
 CASES.update({
     "jointed_rock": (replace(square(6), materials=(JR_WET,)), "elements"),
 })
+
+# Hardening Soil (spec 026, D15): no coupling to its pore water either
+from ogr_fem2d.engine.reference.hardening_soil import HardeningSoil as _HS      # noqa: E402
+
+HS_WET = m.Material(_HS(6e4, 0.25, 0.5, 100.0, 0.0, 0.6, 0.0, 0.9, 0.0, 4e4, 1.5, 2.0),
+                    permeability=(1e-6, 1e-6, 0.0), undrained=True)
+CASES.update({
+    "hardening_soil": (replace(square(6), materials=(HS_WET,)), "elements"),
+})

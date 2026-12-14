@@ -80,6 +80,10 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         "N (%s)", "N / A (%s)", "Residual",
         # the joints (spec 015, T17): a name and two symbols, and a joint by its name
         "Barton-Bandis", "JRC", "JCS", "{joint}", "{stage}: {joint}",
+        # Hardening Soil (spec 026, T8): the name of the law with its authors and
+        # three formulas of symbols, the same in Spanish
+        "Hardening Soil (Schanz; Benz)", "(1 − sin φ)", "(p_ref/100)",
+        "Ei = %s %s, α = %.4g, Ks/Kc = %.4g",
         # spec 020 (T9): the symbols of the power curve and of the seismic
         "b", "d", "kh", "kv",
         # spec 016 (T13, T16): a support, an interface or a pile by its name; a file

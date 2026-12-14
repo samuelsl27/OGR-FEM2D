@@ -1001,6 +1001,15 @@ softening of the cohesion, sh_ec) or table (sh_table, 1 to 50 rows
 [kappa, phi in degrees, c in kPa], kappa from 0 and growing);
 sh_dilatancy rowe or no_contraction. The hardening by a table clears
 sh_phi, sh_c, sh_ef and sh_ec; the source's clears the table.
+hardening_soil (spec 026): Hardening Soil (Schanz 1998; Benz 2007) with no
+E (it is cleared when the law is set) and nu its nu_ur; cohesion, phi
+and psi of its failure; hs_e50, hs_eoed and hs_eur (kPa, E_50^ref,
+E_oed^ref and E_ur^ref at p_ref), hs_m (the power), hs_pref (kPa, 100 by
+default), hs_rf (R_f, 0.9), hs_k0 (K_0^nc, 1 - sin phi until given),
+hs_tension (kPa, 0), hs_ocr (1), hs_smin (kPa, p_ref/100 until given);
+hs_internal calibrated (E_i^ref, alpha and K_s/K_c calibrated from
+hs_e50, hs_eoed and K_0^nc; it clears hs_ei, hs_alpha, hs_kskc) or given
+(hs_ei kPa, hs_alpha, hs_kskc; it clears hs_e50, hs_eoed, hs_k0).
 ``families`` (spec 025, D20): the planes of weakness of a jointed rock,
 up to three [{"inclination": degrees from x to the trace of the planes,
 anticlockwise, "property": the id of a Mohr-Coulomb or Barton-Bandis
@@ -1087,6 +1096,20 @@ property do not act: strength only).
 | `sh_table` | `list o None` | `None` |
 | `sh_dilatancy` | `str o None` | `None` |
 | `families` | `list o None` | `None` |
+| `hs_e50` | `float o None` | `None` |
+| `hs_eoed` | `float o None` | `None` |
+| `hs_eur` | `float o None` | `None` |
+| `hs_m` | `float o None` | `None` |
+| `hs_pref` | `float o None` | `None` |
+| `hs_rf` | `float o None` | `None` |
+| `hs_k0` | `float o None` | `None` |
+| `hs_tension` | `float o None` | `None` |
+| `hs_ocr` | `float o None` | `None` |
+| `hs_smin` | `float o None` | `None` |
+| `hs_internal` | `str o None` | `None` |
+| `hs_ei` | `float o None` | `None` |
+| `hs_alpha` | `float o None` | `None` |
+| `hs_kskc` | `float o None` | `None` |
 
 ### `pile_add` (edita)
 

@@ -177,6 +177,8 @@ class View:
             self._cache[kind] = self._strain_hardening_tensor()
         if kind == qt.JOINTED_ROCK and kind not in self._cache:
             self._cache[kind] = self._jointed_rock_tensor()
+        if kind == qt.HARDENING_SOIL and kind not in self._cache:
+            self._cache[kind] = self._hardening_soil_tensor()
         if kind not in self._cache:
             self._cache[kind] = tensor_of(kind, self.results.field(self.stage, STORED[kind]),
                                             self.analysis, self.pressures(),
@@ -223,6 +225,37 @@ class View:
             out[mine, 1] = np.degrees(phi)
             out[mine, 2] = states[mine, 3] / np.cos(phi)
             out[mine, 3] = np.degrees(np.arcsin([dilatancy(law, x, 0.0)[0] for x in s]))
+        return out
+
+    def _hardening_soil_tensor(self) -> np.ndarray:
+        """(gamma_p, p_p, phi_m) of each point of Hardening Soil (spec 026,
+        D19), phi_m in degrees from the effective stress of the point (Benz
+        2007, Eq. 7.18); NaN at the others and at the points not started."""
+        n = len(self.mesh.point_element)
+        out = np.full((n, 3), np.nan)
+        laws = self.results.laws()
+        states = self.results.states(self.stage)
+        if laws is None or states is None or states.shape[1] < 3:
+            return out
+        from ..engine.reference.hardening_soil import HardeningSoil
+        stress = np.asarray(self.results.field(self.stage, STORED[qt.STRESS]), dtype=float)
+        mat = self._law_index()[self.mesh.point_element].astype(int)
+        for k, law in enumerate(laws):
+            if not isinstance(law, HardeningSoil):
+                continue
+            mine = (mat == k) & (np.nan_to_num(states[:, 0]) > 0.0)
+            out[mine, 0] = states[mine, 1]
+            out[mine, 1] = states[mine, 2]
+            s = stress[mine]
+            centre = 0.5 * (s[:, 0] + s[:, 1])
+            radius = np.hypot(0.5 * (s[:, 0] - s[:, 1]), s[:, 3])
+            three = np.stack([centre + radius, centre - radius, s[:, 2]], axis=1)
+            hi, lo = three.max(axis=1), three.min(axis=1)
+            cc = law.cohesion * math.cos(law.phi) / math.sin(law.phi)
+            den = 2.0 * cc - hi - lo
+            with np.errstate(divide="ignore", invalid="ignore"):
+                sfm = np.where(den > 0.0, (hi - lo) / den, np.nan)
+            out[mine, 2] = np.degrees(np.arcsin(np.clip(sfm, -1.0, 1.0)))
         return out
 
     def _jointed_rock_tensor(self) -> np.ndarray:
@@ -759,6 +792,16 @@ def q_strain_hardening(view: View) -> bool:
     return qt.strain_hardening(laws)
 
 
+def q_hardening_soil(view: View) -> bool:
+    """Whether some law of the results is Hardening Soil (spec 026, D19):
+    only then are the quantities of its state offered."""
+    try:
+        laws = view.results.laws()
+    except Exception:                                   # a file with no table
+        return False
+    return qt.hardening_soil(laws)
+
+
 def q_jointed_rock(view: View) -> bool:
     """Whether some law of the results is a jointed rock (spec 025, D19):
     only then are the quantities of its state offered."""
@@ -786,6 +829,7 @@ def summary(view: View, m=None, quantities=None) -> Summary:
     # the state of Cam-Clay only with a law of it (spec 023, D17)
     no_cam_clay = not q_cam_clay(view)
     no_strain_hardening = not q_strain_hardening(view)
+    no_hardening_soil = not q_hardening_soil(view)
     # the state of a jointed rock only with one; the post-process when defined (spec 025)
     no_jointed = not q_jointed_rock(view)
     no_ubiquitous = not view.ubiquitous.defined
@@ -796,6 +840,7 @@ def summary(view: View, m=None, quantities=None) -> Summary:
             and not (isotropic and q.id in qt.MATERIAL_AXES)
             and not (no_cam_clay and q.kind == qt.CAM_CLAY)
             and not (no_strain_hardening and q.kind == qt.STRAIN_HARDENING)
+            and not (no_hardening_soil and q.kind == qt.HARDENING_SOIL)
             and not (no_jointed and q.kind == qt.JOINTED_ROCK)
             and not (no_ubiquitous and q.id == qt.UBIQUITOUS)]
            if quantities is None else list(quantities))

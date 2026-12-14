@@ -68,7 +68,7 @@
       "ocr": 50.0,
       "analisis": "axisimetria",
       "sigma3": 100.0,
-      "ensayo": "lateral -100 kPa; axial en deformacion hasta 0.1 en 100 escalones",
+      "ensayo": "lateral -100 kPa; axial en deformacion hasta 0.15 en 150 escalones (0.1 no llega a la rotura: corregido al medir, 2026-12-14)",
       "referencia": "hiperbola y meseta",
       "niveles": [
         "punto"
@@ -123,7 +123,7 @@
       "ocr": 50.0,
       "analisis": "deformacion plana",
       "sigma3": 300.0,
-      "ensayo": "lateral -300 kPa; axial en deformacion hasta 0.1 en 100 escalones",
+      "ensayo": "lateral -300 kPa; axial en deformacion hasta 0.2 en 100 escalones",
       "referencia": "eps1 = gamma_p/2 + (1 - nu^2) q / E_ur (sigma_z = sigma3 + nu q intermedia) y la meseta",
       "niveles": [
         "punto",

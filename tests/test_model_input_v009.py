@@ -146,6 +146,11 @@ CASES = {
     "strain_hardening": (replace(T, materials=(replace(
         T.materials[0], law=md.STRAIN_HARDENING, sh_phi=30.0, sh_psi=5.0, sh_c=0.0, sh_ef=0.01,
         drainage=md.UNDRAINED),)), "material"),
+    # spec 026 (D15): an undrained Hardening Soil material
+    "hardening_soil": (replace(T, materials=(replace(
+        T.materials[0], law=md.HARDENING_SOIL, E=None, cohesion=0.0, phi=30.0, psi=0.0,
+        hs_eur=60000.0, hs_m=0.5, hs_internal=md.HS_GIVEN, hs_ei=40000.0, hs_alpha=1.5,
+        hs_kskc=2.0, drainage=md.UNDRAINED),)), "material"),
     # spec 025 (D20, D21): a family with a joint property that does not exist, of a
     # material and of the post-process of the ubiquitous joints
     "jointed_rock": (replace(T, materials=(replace(

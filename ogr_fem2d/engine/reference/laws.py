@@ -49,7 +49,10 @@ surface; RESIDUAL, the point is on its residual strength; DRY, a return on
 the dry side of a critical state law, where it softens (spec 023, D12);
 SOFTENING, a return where the strength of a hardening law falls with its
 hardening parameter (spec 024, D9); JOINT, a return in which a family of
-planes of a jointed rock slips or opens (spec 025, D12). 0 is elastic.
+planes of a jointed rock slips or opens (spec 025, D12); CAP, a return to the
+cap of a law with volumetric hardening, and FAILURE, a return of a hardening
+law to its ultimate (Mohr-Coulomb) surface (the Hardening Soil of spec 026,
+D12). 0 is elastic.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -61,7 +64,7 @@ from typing import NamedTuple, Protocol
 Stress = tuple[float, float, float, float]
 
 #: The bits of the mode of failure of a point (D11).
-SHEAR, TENSION, RESIDUAL, DRY, SOFTENING, JOINT = 1, 2, 4, 8, 16, 32
+SHEAR, TENSION, RESIDUAL, DRY, SOFTENING, JOINT, CAP, FAILURE = 1, 2, 4, 8, 16, 32, 64, 128
 
 
 class LawUpdate(NamedTuple):

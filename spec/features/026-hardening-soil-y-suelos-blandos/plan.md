@@ -33,7 +33,7 @@ tensión es única), y `mohr_coulomb._tangent` con la elástica del principio.
 − 1)), F(x) = (ln E_50(x)/E_50^ref, ln E_oed(x)/E_oed^ref, K_0(x) − K_0^nc); Newton con el jacobiano
 por diferencias, desde E_i = 2E_50/(2 − R_f), α = 1, K_s/K_c = 2, con mitades si el ensayo falla.
 E_50: el punto del banco, axisimetría, σ0 = −p_ref, OCR 1, lateral −p_ref, axial en tensión hasta
-−(p_ref + q_f/2) en 200 y 400 escalones, extrapolado (Richardson, primer orden). E_oed y K_0: un
+−(p_ref + q_f/2) en 50 y 100 escalones, extrapolado (Richardson, primer orden). E_oed y K_0: un
 escalón de 10⁻⁹ desde (−K0 p_ref, −p_ref, −K0 p_ref, 0) con la marca 0 (el estado inicial de D8):
 la tangente consistente, E_oed = T_zz,z, K_0 = T_r,z/T_zz,z.
 

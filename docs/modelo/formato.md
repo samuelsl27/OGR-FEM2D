@@ -579,3 +579,17 @@ Sin claves nuevas: un archivo de la 19 se lee igual y se escribe como 20; la ley
 Un archivo de la 20 se lee sin familias ni postproceso y se escribe como 21; las dos claves solo se
 aceptan en un archivo de la 21. En la huella, las familias entran solo si un material tiene, con su
 propiedad por su lugar.
+
+### Versión 22 (spec 026)
+
+- `materials`: la ley `hardening_soil` (**Hardening Soil**, spec 026, D20) con sus parámetros
+  `cohesion`, `phi` y `psi` (la rotura, los de Mohr-Coulomb), `hs_e50`, `hs_eoed` y `hs_eur`
+  (E_50^ref, E_oed^ref y E_ur^ref en kPa), `hs_m` (el exponente), `hs_pref` (p_ref en kPa, 100 si
+  no se da), `hs_rf` (R_f, 0.9), `hs_k0` (K_0^nc, o `null`: 1 − sin φ), `hs_tension` (el corte a
+  tracción en kPa, 0), `hs_ocr` (1), `hs_smin` (en kPa, o `null`: p_ref/100), `hs_internal`
+  (`calibrated` o `given`) y `hs_ei`, `hs_alpha` y `hs_kskc` (los parámetros internos, solo con
+  `given`; con `calibrated`, `null`, y entonces `hs_e50` y `hs_eoed` se piden). `nu`, el del
+  material (ν_ur); `E`, `null`.
+
+Sin claves nuevas: un archivo de la 21 se lee igual y se escribe como 22; la ley `hardening_soil`
+solo se acepta en un archivo de la 22.

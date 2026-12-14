@@ -90,6 +90,10 @@ RULE_TEXT = {
     "strain_hardening": "A hardening-softening material cannot vary with depth, be undrained, "
                         "consolidate or take part in a strength reduction: Properties > Define "
                         "Materials, another law, or Analysis > Strength Reduction.",
+    "hardening_soil": "A Hardening Soil material cannot vary with depth, be undrained, "
+                      "consolidate or be reduced in a strength reduction: Properties > Define "
+                      "Materials (take it out of the reduction), another law, or Analysis > "
+                      "Strength Reduction.",
     "jointed_rock": "A jointed rock needs one to three families with a joint property that "
                     "exists and has a strength, an elastic, Mohr-Coulomb or Hoek-Brown matrix, "
                     "plane strain, and cannot vary with depth, be undrained or consolidate: "

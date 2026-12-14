@@ -289,6 +289,7 @@ from . import anisotropic as an
 from . import duncan_chang as dc
 from . import cam_clay as ccl
 from . import strain_hardening as shl
+from . import hardening_soil as hsl
 from . import jointed_rock as jrk
 from . import triangle
 from .laws import SHEAR, state_width
@@ -1101,7 +1102,8 @@ def _laws_with_tables(model: Model, points) -> tuple | None:
 #: The law of each kind of the material table (interface.py).
 LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb, dp.DruckerPrager, hb.HoekBrown,
                                    pcv.PowerCurve, an.Anisotropic, dc.DuncanChang,
-                                   ccl.ModifiedCamClay, shl.StrainHardening, jrk.JointedRock)}
+                                   ccl.ModifiedCamClay, shl.StrainHardening, jrk.JointedRock,
+                                   hsl.HardeningSoil)}
 
 
 def _material_of(row):

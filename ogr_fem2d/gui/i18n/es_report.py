@@ -905,4 +905,76 @@ ES = {
     "{points} points of its interface slipping":
         "N máx. {N} (tracción positiva); {limit} de {bars} barras en su límite; deslizan {slipping} "
         "de {points} puntos de su interfaz",
+    # Hardening Soil (spec 026)
+    "Hardening Soil (Schanz 1998; Benz 2007; case 068): E_ur^ref {eur}, nu_ur {nu}, m {m} "
+    "at p_ref {pref}, c {c}, phi {phi} deg, psi {psi} deg, R_f {rf}, tension cut-off "
+    "{tension}, OCR {ocr}, s_min {smin}, {internal}":
+        "Hardening Soil (Schanz 1998; Benz 2007; caso 068): E_ur^ref {eur}, ν_ur {nu}, m {m} "
+        "en p_ref {pref}, c {c}, φ {phi}°, ψ {psi}°, R_f {rf}, corte a tracción {tension}, OCR "
+        "{ocr}, s_min {smin}, {internal}",
+    "internal parameters calibrated from E_50^ref {e50}, E_oed^ref {eoed} and K_0^nc {k0}":
+        "parámetros internos calibrados con E_50^ref {e50}, E_oed^ref {eoed} y K_0^nc {k0}",
+    "internal parameters given: E_i^ref {ei}, alpha {alpha}, K_s/K_c {kskc}":
+        "parámetros internos dados: E_i^ref {ei}, α {alpha}, K_s/K_c {kskc}",
+    "{stage}: Hardening Soil, material {material}":
+        "{stage}: Hardening Soil, el material {material}",
+    "of {total} points in the last step, {cone} hardening on the cone, {failure} on the "
+    "failure, {cap} on the cap and {tension} on the tension cut-off (spec 026, D12)":
+        "de {total} puntos en el último escalón, {cone} endurecen en el cono, {failure} en la "
+        "rotura, {cap} en el casquete y {tension} en el corte a tracción (spec 026, D12)",
+    "material {material}: the internal parameters of Hardening Soil, E_i^ref, alpha, K_s/K_c":
+        "material {material}: los parámetros internos de Hardening Soil, E_i^ref, α, K_s/K_c",
+    "calibrated so that the law gives E_50^ref = {e50} (the secant at q_f/2 of a drained "
+    "triaxial at sigma_3 = p_ref), E_oed^ref = {eoed} and K_0^nc = {k0} (the tangent of the "
+    "oedometer from the K_0^nc state with sigma_1 = p_ref), as Benz (2007, p. 81) describes; "
+    "the procedure is ours (spec 026, D7)":
+        "calibrados para que la ley dé E_50^ref = {e50} (la secante en q_f/2 de un triaxial "
+        "drenado con σ3 = p_ref), E_oed^ref = {eoed} y K_0^nc = {k0} (la tangente del edómetro "
+        "desde el estado K_0^nc con σ1 = p_ref), como describe Benz (2007, pág. 81); el "
+        "procedimiento es nuestro (spec 026, D7)",
+    "given by the user (spec 026, D7)": "dados por el usuario (spec 026, D7)",
+    "material {material}: K_0^nc of the calibration":
+        "material {material}: K_0^nc de la calibración",
+    "1 - sin phi by default (Schanz 1998, Eq. 4.69)":
+        "1 − sin φ por defecto (Schanz 1998, ec. 4.69)",
+    "given by the user (spec 026, D20)": "dado por el usuario (spec 026, D20)",
+    "material {material}: reference pressure p_ref":
+        "material {material}: presión de referencia p_ref",
+    "the stiffnesses are at sigma_3 + c cot phi = p_ref + c cot phi; 100 kPa by default "
+    "(Schanz 1998, Eq. 4.33)":
+        "las rigideces son las de σ3 + c cot φ = p_ref + c cot φ; 100 kPa por defecto (Schanz "
+        "1998, ec. 4.33)",
+    "material {material}: failure ratio R_f = q_f/q_a":
+        "material {material}: razón de rotura R_f = q_f/q_a",
+    "0.9 by default (Schanz 1998, p. 83: often R_f = 0.9)":
+        "0.9 por defecto (Schanz 1998, pág. 83: a menudo R_f = 0.9)",
+    "material {material}: least sigma_3 + c cot phi of the stiffness":
+        "material {material}: el menor σ3 + c cot φ de la rigidez",
+    "below it, the stiffness does not fall further; p_ref/100 by default, with no source "
+    "(spec 026, D9)":
+        "por debajo, la rigidez no baja más; p_ref/100 por defecto, sin fuente (spec 026, D9)",
+    "material {material}: the initial state of Hardening Soil, OCR":
+        "material {material}: el estado inicial de Hardening Soil, OCR",
+    "at each point from its stress at the start: gamma_p of the cone through it and p_p = "
+    "OCR times the cap through it; outside the failure or the cut-off, an error (our "
+    "definition, spec 026, D8)":
+        "en cada punto desde su tensión al empezar: γᵖ, el del cono por ella, y p_p = OCR por el "
+        "casquete por ella; fuera de la rotura o del corte, un error (definición nuestra, spec "
+        "026, D8)",
+    "material {material}: tension cut-off of Hardening Soil":
+        "material {material}: corte a tracción de Hardening Soil",
+    "sigma_i <= sigma_t, not above c cot phi (Benz 2007, Eq. 7.87); 0 by default":
+        "σi ≤ σt, no por encima de c cot φ (Benz 2007, ec. 7.87); 0 por defecto",
+    "material {material}: the step of Hardening Soil":
+        "material {material}: el escalón de Hardening Soil",
+    "implicit, the flow and the hardening at the end, the elasticity of the start":
+        "implícito, el flujo y el endurecimiento al final, la elasticidad del principio",
+    "backward Euler in principal stresses with the cone, the failure, the cap and the "
+    "cut-off and their corners (Benz 2007, 7.4; Schanz 1998, 4.2.7), of first order: the "
+    "result depends on the size of the steps (spec 026, D5); integrated by the reference "
+    "in Python, also when the engine is Rust":
+        "Euler implícito en tensiones principales con el cono, la rotura, el casquete y el corte "
+        "y sus esquinas (Benz 2007, 7.4; Schanz 1998, 4.2.7), de primer orden: el resultado "
+        "depende del tamaño de los escalones (spec 026, D5); integrado por la referencia en "
+        "Python, también con el motor de Rust",
 }

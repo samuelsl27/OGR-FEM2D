@@ -69,7 +69,10 @@ import numpy as np
 #: which travels with the law, Geometry.laws, D24); 9 the jointed rock (spec 025,
 #: D13: the same; its columns 1 to 13 are E, nu, the kind of its matrix, the number of
 #: its families and the matrix's own parameters after E and nu; the families travel
-#: with the law, Geometry.laws).
+#: with the law, Geometry.laws); 10 Hardening Soil (spec 026, D13: the same; its
+#: columns 1 to 14 are E_ur^ref, nu_ur, m, p_ref, c, phi, psi, R_f, sigma_t,
+#: E_i^ref, alpha, K_s/K_c, OCR and s_min, the internal parameters already
+#: calibrated).
 #: The LAST column is the same for every law: the viscous term eta_bar =
 #: eta / dt of spec 011 (D16), 0 for the law of the source; only
 #: Mohr-Coulomb and Drucker-Prager take it (D15).
@@ -82,9 +85,11 @@ DUNCAN_CHANG = 6
 CAM_CLAY = 7
 STRAIN_HARDENING = 8
 JOINTED_ROCK = 9
+HARDENING_SOIL = 10
 #: the kinds with no Rust implementation: a stage with any is integrated by the
 #: reference (compiled.py)
-PYTHON_ONLY = (POWER_CURVE, ANISOTROPIC, DUNCAN_CHANG, CAM_CLAY, STRAIN_HARDENING, JOINTED_ROCK)
+PYTHON_ONLY = (POWER_CURVE, ANISOTROPIC, DUNCAN_CHANG, CAM_CLAY, STRAIN_HARDENING, JOINTED_ROCK,
+               HARDENING_SOIL)
 
 
 @dataclass(frozen=True)

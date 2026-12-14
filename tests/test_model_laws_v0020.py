@@ -77,7 +77,7 @@ class TestTheFile:
             m = _with(**values)
             text = ogr_file.dumps(m)
             d = json.loads(text)
-            assert d["format_version"] == 21 and d["materials"][0]["law"] == values["law"], name
+            assert d["format_version"] == 22 and d["materials"][0]["law"] == values["law"], name
             assert set(d["materials"][0]["parameters"]) == set(md.LAW_PARAMETERS[values["law"]])
             back = ogr_file.loads(text)
             assert back == m and ogr_file.dumps(back) == text, name
@@ -89,16 +89,16 @@ class TestTheFile:
         d["format_version"] = 2
         old = ogr_file.loads(json.dumps(d))
         assert old.materials[0].law == md.ELASTIC_LAW
-        assert json.loads(ogr_file.dumps(old))["format_version"] == 21
+        assert json.loads(ogr_file.dumps(old))["format_version"] == 22
 
     def test_unknown_law_and_foreign_parameter(self):
         d = json.loads(ogr_file.dumps(_with(**LAWS["mc"])))
         bad = json.loads(json.dumps(d))
-        bad["materials"][0]["law"] = "hardening_soil"      # cam_clay is a law since spec 023
+        bad["materials"][0]["law"] = "soft_soil"      # hardening_soil is a law since spec 026
         try:
             ogr_file.loads(json.dumps(bad))
         except ogr_file.FileFormatError as err:
-            assert "hardening_soil" in str(err)
+            assert "soft_soil" in str(err)
         else:
             raise AssertionError("an unknown law was read")
         bad = json.loads(json.dumps(d))
@@ -213,7 +213,7 @@ class TestTheOperation:
 
     def test_unknown_names_are_refused(self):
         ws, pid, mid = self._ws()
-        for bad, word in ((dict(law="hardening_soil"), "hardening_soil"), (dict(fit="cone"), "cone"),
+        for bad, word in ((dict(law="soft_soil"), "soft_soil"), (dict(fit="cone"), "cone"),
                           (dict(clear=["E"]), "E")):
             try:
                 api.call(ws, "material_set", project_id=pid, material=mid, **bad)

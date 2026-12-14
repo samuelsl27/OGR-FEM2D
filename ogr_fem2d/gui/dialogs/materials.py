@@ -76,7 +76,11 @@ LAW_NAMES = ((md.ELASTIC_LAW, "Elastic"), (md.MOHR_COULOMB, "Mohr-Coulomb"),
              (md.POWER_CURVE, "Power curve"), (md.ANISOTROPIC, "Elastic, anisotropic"),
              (md.DUNCAN_CHANG, "Duncan-Chang (hyperbolic)"),
              (md.CAM_CLAY, "Modified Cam-Clay"),
-             (md.STRAIN_HARDENING, "Hardening-softening (Vermeer and de Borst)"))
+             (md.STRAIN_HARDENING, "Hardening-softening (Vermeer and de Borst)"),
+             (md.HARDENING_SOIL, "Hardening Soil (Schanz; Benz)"))
+#: the two ways of the internal parameters of Hardening Soil (spec 026, D7)
+HS_INTERNAL_NAMES = ((md.HS_CALIBRATED, "Calibrated from E50, Eoed and K0nc"),
+                     (md.HS_GIVEN, "Given: Ei, α, Ks/Kc"))
 #: the two hardening laws and the two dilatancies of the hardening-softening
 #: law (spec 024, D3, D4)
 SH_HARDENING_NAMES = ((md.SH_SOURCE, "The source's law (φ, c, εᶠ, εᶜ)"),
@@ -111,7 +115,7 @@ def entry(mat: md.Material) -> str:
         return name
     if mat.law == md.ANISOTROPIC:
         return name + "  " + tr("(constants to be given)")
-    if mat.law in (md.DUNCAN_CHANG, md.CAM_CLAY, md.STRAIN_HARDENING):
+    if mat.law in (md.DUNCAN_CHANG, md.CAM_CLAY, md.STRAIN_HARDENING, md.HARDENING_SOIL):
         return name + "  " + tr("(parameters to be given)")
     return name + "  " + tr("(E and ν to be given)")
 
@@ -388,6 +392,7 @@ class MaterialsDialog(QDialog):
         self.pages.addWidget(self._duncan_chang_page(m))
         self.pages.addWidget(self._cam_clay_page(m))
         self.pages.addWidget(self._strain_hardening_page(m))
+        self.pages.addWidget(self._hardening_soil_page(m))
         lay.addWidget(self.pages)
         # the variations with depth (spec 020, D13)
         self.variations_button = QPushButton(tr("Variation with Depth..."))
@@ -596,6 +601,113 @@ class MaterialsDialog(QDialog):
         self.f[md.STRAIN_HARDENING] = sh
         return page
 
+    def _hardening_soil_page(self, m) -> QWidget:
+        """Hardening Soil (spec 026, D20): the stiffnesses, the strength of its
+        failure, the internal parameters calibrated or given, and the values
+        with a default (said with the result, rule 12)."""
+        none = tr("(to be given)")
+        p = lambda q, **kw: Number(m, None, q, none_text=none, **kw)      # noqa: E731
+        hs = {"hs_e50": p(Q.PRESSURE, lo=-1.0), "hs_eoed": p(Q.PRESSURE, lo=-1.0),
+              "hs_eur": p(Q.PRESSURE, lo=-1.0), "hs_m": p(Q.DIMENSIONLESS, decimals=3, lo=-1.0),
+              "cohesion": p(Q.PRESSURE, lo=-1.0),
+              "phi": p(Q.ANGLE, decimals=2, lo=-1.0, hi=89.99),
+              "psi": Number(m, 0.0, Q.ANGLE, decimals=2, lo=-1.0, hi=89.99),
+              "hs_pref": Number(m, md.HS_PREF, Q.PRESSURE, lo=0.0),
+              "hs_rf": Number(m, md.HS_RF, Q.DIMENSIONLESS, decimals=3, lo=0.0, hi=1.0),
+              "hs_k0": Number(m, None, Q.DIMENSIONLESS, decimals=4, lo=-1.0,
+                              none_text=tr("(1 − sin φ)")),
+              "hs_tension": Number(m, 0.0, Q.PRESSURE, lo=0.0),
+              "hs_ocr": Number(m, 1.0, Q.DIMENSIONLESS, decimals=3, lo=0.0),
+              "hs_smin": Number(m, None, Q.PRESSURE, lo=-1.0, none_text=tr("(p_ref/100)")),
+              "hs_ei": p(Q.PRESSURE, lo=-1.0),
+              "hs_alpha": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0),
+              "hs_kskc": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0)}
+        page = QWidget()
+        form = QFormLayout(page)
+        for name, text in (("hs_e50", "Triaxial secant stiffness E50 at p_ref"),
+                           ("hs_eoed", "Oedometer tangent stiffness Eoed at p_ref"),
+                           ("hs_eur", "Unloading-reloading stiffness Eur at p_ref"),
+                           ("hs_m", "Power of the stress dependency m"),
+                           ("hs_pref", "Reference pressure p_ref"),
+                           ("cohesion", "Cohesion c"), ("phi", "Friction angle φ"),
+                           ("psi", "Dilation angle ψ"), ("hs_rf", "Failure ratio Rf"),
+                           ("hs_k0", "K0 of normal consolidation K0nc"),
+                           ("hs_tension", "Tensile strength σt"),
+                           ("hs_ocr", "Overconsolidation ratio OCR"),
+                           ("hs_smin", "Least σ3 + c cot φ of the stiffness")):
+            form.addRow(tr(text), hs[name].box)
+        self.hs_internal = QComboBox()
+        for key, text in HS_INTERNAL_NAMES:
+            self.hs_internal.addItem(tr(text), key)
+        form.addRow(tr("Internal parameters"), self.hs_internal)
+        for name, text in (("hs_ei", "Initial stiffness Ei at p_ref"),
+                           ("hs_alpha", "Steepness of the cap α"),
+                           ("hs_kskc", "Bulk stiffness ratio Ks/Kc")):
+            form.addRow(tr(text), hs[name].box)
+        self.hs_calibrate = QPushButton(tr("Calibrate Now"))
+        self.hs_calibrate.clicked.connect(self._calibrate_hs)
+        self.hs_calibrated = QLabel("")
+        self.hs_calibrated.setWordWrap(True)
+        form.addRow(self.hs_calibrate, self.hs_calibrated)
+        note = QLabel(tr("Schanz (1998) and Benz (2007); its case of validation, 068: a cone of "
+                         "hyperbolic yield loci (the drained triaxial of Kondner, E50 its secant "
+                         "at qf/2), the Mohr-Coulomb failure of c and φ with Rowe's dilatancy "
+                         "(not below 0), an elliptic cap hardened by the plastic volumetric "
+                         "strain, the tension cut-off, and Ei, Eur ∝ ((σ3 + c cot φ)/(p_ref + "
+                         "c cot φ))^m. The internal parameters Ei, α and Ks/Kc are calibrated so "
+                         "that the law gives E50 in a drained triaxial at σ3 = p_ref and Eoed "
+                         "and K0nc in the oedometer at σ1 = p_ref (a calculation of some "
+                         "seconds, once per material), or given. At each point the cone and "
+                         "the cap start through its initial stress, the cap times the OCR. It "
+                         "is integrated by the reference in Python, also with the Rust engine: "
+                         "slower."))
+        note.setWordWrap(True)
+        form.addRow(note)
+        self.hs_form = form
+        self.hs_internal.currentIndexChanged.connect(self._show_hs_form)
+        self.f[md.HARDENING_SOIL] = hs
+        return page
+
+    def _hs_hidden(self) -> tuple:
+        """The fields of Hardening Soil its way of the internal parameters
+        leaves out (rule 7)."""
+        return (("hs_e50", "hs_eoed", "hs_k0") if self.hs_internal.currentData() == md.HS_GIVEN
+                else ("hs_ei", "hs_alpha", "hs_kskc"))
+
+    def _show_hs_form(self) -> None:
+        """E50, Eoed and K0nc to calibrate; Ei, α and Ks/Kc given."""
+        hidden = self._hs_hidden()
+        for name in ("hs_e50", "hs_eoed", "hs_k0", "hs_ei", "hs_alpha", "hs_kskc"):
+            self.hs_form.setRowVisible(self.f[md.HARDENING_SOIL][name].box, name not in hidden)
+        calibrated = self.hs_internal.currentData() == md.HS_CALIBRATED
+        self.hs_form.setRowVisible(self.hs_calibrate, calibrated)
+        self.hs_calibrated.setText("")
+
+    def _calibrate_hs(self) -> Optional[str]:
+        """Apply what was changed and calibrate the material shown: its
+        internal parameters said (spec 026, D7, RF-4), not written; the
+        refusal's text, or None."""
+        if self._shown_id is None or not self.apply_shown():
+            return self.error.text() or None
+        mat = self.shown()
+        if mat is None or not mat.complete or [p for p in md.problems(self._model())
+                                               if p.rule == "material" and mat.id in p.where]:
+            said = tr("Give every parameter of the material first.")
+            self.hs_calibrated.setText(said)
+            return said
+        from ...engine.hardening_soil_calibration import CalibrationError
+        try:
+            law = md.hardening_soil_law(mat)
+        except (CalibrationError, ValueError, ArithmeticError) as err:
+            said = tr("The internal parameters cannot be calibrated: %s") % err
+            self.hs_calibrated.setText(said)
+            return said
+        m = self._model()
+        self.hs_calibrated.setText(tr("Ei = %s %s, α = %.4g, Ks/Kc = %.4g") % (
+            units.number(units.to_user_value(m, law.e_i_ref, Q.PRESSURE), ".6g"),
+            units.label(m, Q.PRESSURE), law.alpha, law.ks_kc))
+        return None
+
     def _add_sh_row(self) -> None:
         """A row after the last: kappa 0 for the first, empty after it."""
         k = self.sh_table.rowCount()
@@ -688,6 +800,7 @@ class MaterialsDialog(QDialog):
         aniso = law == md.ANISOTROPIC
         dc = law == md.DUNCAN_CHANG
         cam = law == md.CAM_CLAY
+        hsoil = law == md.HARDENING_SOIL
         bulk = dc and self.dc_poisson.currentData() == md.DC_BULK
         no_nu = cam and self.cc_shear.currentData() == md.CC_G
         shown = self._shown_id is not None
@@ -695,11 +808,13 @@ class MaterialsDialog(QDialog):
                tr("Duncan-Chang has its own modulus: below.") if dc else
                tr("Cam-Clay has its own stiffness: below.") if cam else
                tr("The hardening-softening law does not vary with depth (spec 024, D14).")
-               if law == md.STRAIN_HARDENING else "")
+               if law == md.STRAIN_HARDENING else
+               tr("Hardening Soil has its own stiffness, Eur at p_ref: below; it does not vary "
+                  "with depth (spec 026, D15).") if hsoil else "")
         sh = law == md.STRAIN_HARDENING
-        for box, on in ((self.E.box, not (aniso or dc or cam)),
+        for box, on in ((self.E.box, not (aniso or dc or cam or hsoil)),
                         (self.nu.box, not (aniso or bulk or no_nu)),
-                        (self.variations_button, not (aniso or dc or cam or sh))):
+                        (self.variations_button, not (aniso or dc or cam or sh or hsoil))):
             box.setEnabled(shown and on)
             box.setToolTip("" if on else why)
 
@@ -738,7 +853,11 @@ class MaterialsDialog(QDialog):
                               if law == md.CAM_CLAY else
                               tr("The hardening-softening law is not reduced: the calculation "
                                  "refuses the strength reduction with it (spec 024, D13).")
-                              if law == md.STRAIN_HARDENING else "")
+                              if law == md.STRAIN_HARDENING else
+                              tr("Hardening Soil is not reduced: leave it unmarked; the "
+                                 "calculation refuses the strength reduction of it marked (spec "
+                                 "026, D15).")
+                              if law == md.HARDENING_SOIL else "")
 
     def _page(self, fields: dict, rows) -> QWidget:
         page = QWidget()
@@ -823,6 +942,8 @@ class MaterialsDialog(QDialog):
         self.sh_dilatancy.setCurrentIndex(max(self.sh_dilatancy.findData(mat.sh_dilatancy), 0))
         self._set_sh_table(mat.sh_table)
         self._show_sh_form()
+        self.hs_internal.setCurrentIndex(max(self.hs_internal.findData(mat.hs_internal), 0))
+        self._show_hs_form()
         self._show_kind()
         self._show_cc_form()
         self._show_dc_form()
@@ -872,6 +993,9 @@ class MaterialsDialog(QDialog):
             now.pop("E")
             if bulk:
                 now.pop("nu")
+        if now["law"] == md.HARDENING_SOIL:
+            # E is not its stiffness (the operation takes it away): E_ur^ref is
+            now.pop("E")
         if now["law"] == md.CAM_CLAY:
             # E is not its stiffness (the operation takes it away); nu, only constant
             now.pop("E")
@@ -884,7 +1008,8 @@ class MaterialsDialog(QDialog):
                   and self.aniso_kind.currentData() == md.TRANSVERSE else
                   ("dc_kb", "dc_m") if law == md.DUNCAN_CHANG and not bulk else
                   self._cc_hidden() if law == md.CAM_CLAY else
-                  self._sh_hidden() if law == md.STRAIN_HARDENING else ())
+                  self._sh_hidden() if law == md.STRAIN_HARDENING else
+                  self._hs_hidden() if law == md.HARDENING_SOIL else ())
         for name, box in self.f.get(law, {}).items():
             v = None if name in hidden else box.value()
             if v is None and getattr(mat, name) is not None \
@@ -915,6 +1040,8 @@ class MaterialsDialog(QDialog):
                 clear.append("sh_table")
             elif table is not None and table != mat.sh_table:
                 out["sh_table"] = [list(r) for r in table]
+        if law == md.HARDENING_SOIL and self.hs_internal.currentData() != mat.hs_internal:
+            out["hs_internal"] = self.hs_internal.currentData()
         families = self.families_value() if law in md.JOINTED_LAWS else ()
         if isinstance(families, str):
             out["families"] = families           # said by apply_shown, not sent
@@ -940,7 +1067,8 @@ class MaterialsDialog(QDialog):
         mat = self.shown()
         lost = [shown for shown, name, box in (("E", "E", self.E), ("ν", "nu", self.nu))
                 if mat is not None and box.value() is None and getattr(mat, name) is not None
-                and self.law.currentData() not in (md.ANISOTROPIC, md.DUNCAN_CHANG, md.CAM_CLAY)]
+                and self.law.currentData() not in (md.ANISOTROPIC, md.DUNCAN_CHANG, md.CAM_CLAY,
+                                                   md.HARDENING_SOIL)]
         if lost:                        # the operation cannot take them away (D16): said
             self.error.setText(tr("%s cannot be taken away once given: write its value.")
                                % ", ".join(lost))

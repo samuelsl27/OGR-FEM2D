@@ -47,6 +47,7 @@ from .drucker_prager import DruckerPrager
 from .anisotropic import ELASTIC_LAWS
 from .cam_clay import ModifiedCamClay
 from .strain_hardening import StrainHardening
+from .hardening_soil import HardeningSoil
 from .hoek_brown import HoekBrown
 from .mohr_coulomb import MohrCoulomb
 from .power_curve import PowerCurve
@@ -79,6 +80,10 @@ def reduced(law, factor: float):
         raise NotReducible(
             "the hardening-softening law is not reduced: no source says what to reduce (its "
             "limit friction, its table, its cohesion) (spec 024, D13)")
+    if isinstance(law, HardeningSoil):
+        raise NotReducible(
+            "Hardening Soil is not reduced: no source says what to reduce (its failure, its "
+            "cone, its cap) (spec 026, D15)")
     from . import jointed_rock as _jointed        # it imports joint, which imports this
     if isinstance(law, _jointed.JointedRock):
         return law if factor == 1.0 else _jointed.reduced(law, factor, reduced)

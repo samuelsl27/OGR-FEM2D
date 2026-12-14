@@ -1,5 +1,20 @@
 # Spec 026 — Hardening Soil (y los modelos de suelo blando y fluencia, fuera)
 
+> **Hecha el 2026-12-14 (v0.0.110 a v0.0.113).** La ley de Hardening Soil (el cono, la rotura, el
+> casquete y el corte con sus esquinas, la rigidez con σ3, Rowe) en el motor, con su calibración de
+> los tres internos, el modelo (archivo 22), los resultados (γᵖ, p_p, φm), el informe y la ventana;
+> **el caso 068 cumple**: el peor error, 2.3·10⁻¹² en el punto y en la probeta frente a 10⁻⁹ y
+> 10⁻⁸, y la identidad del punto y la probeta con el cono, el casquete y la rotura a la vez,
+> 3.8·10⁻¹¹. **Hallazgos para su OK**: la errata del signo de p² de Benz (7.20); E_i^ref puede pasar
+> de E_ur^ref (Benz lo publica así); el casquete solo con p > 0; en una esquina de dos familias, tres
+> planos de cuatro; en el vértice, multiplicadores no únicos; **los internos de Benz** (F): con ellos
+> la ley da sus datos a menos del 0.5 % en las tres arenas y hasta el 35 % en los suelos con
+> cohesión, y nuestra calibración no halla los de su caliza (sus tablas son de su modelo de pequeñas
+> deformaciones); **Hostun** (G): σ1/σ3 a 1–5 % de
+> la figura de Schanz y la dilatancia de la densa a menos de 0.01, pero una contracción de la suelta
+> cinco veces mayor; un túnel de prueba con c = 10 kPa que no converge en 4 escalones; el cálculo,
+> lento. Lo que queda para su OK: D1–D26, los hallazgos y «Los RF, uno a uno».
+>
 > **Revisada el 2026-12-14 y abierta por la propietaria** («vamos a continuar con el desarrollo de
 > la spec 026 … hasta completar la spec»). Las dudas del borrador (2026-11-23) pasan a decisiones
 > (D1–D26) tomadas con el código de la v0.0.109, el núcleo `ogr-core` v0.2.26 y dos fuentes que **no
@@ -109,7 +124,7 @@ va en D18 y en el caso 068 como **comparación**, no como validación.
 | D4 | 7. Erratas | **Las de arriba**, resueltas con la otra fuente: + p² en el casquete (Schanz 4.71); 1 − sin φ sin ψ en φcs (Benz); el casquete con σ3 (Benz). Las del catálogo de los otros modelos (15.10, 18.4, 19.5), sin resolver: sus modelos no entran | Regla 6; dos fuentes que se corrigen |
 | D5 | — : el algoritmo | **Euler implícito en tensiones principales** (Benz §7.4, ω = 1: el flujo, ψm, E_i, E_ur de la superficie y el endurecimiento en la tensión del FINAL del escalón), **con la elasticidad del principio** (Schanz §4.2.7: «Euler explizit» para D; así la tangente sigue siendo la consistente). **Todas las superficies a la vez** (Koiter): el cono, la rotura y el casquete con su plano principal y sus dos planos de esquina (σ2 = σ3 del triaxial de compresión, σ1 = σ2 de la extensión), y el corte a tracción en cada principal. Para un conjunto activo, las incógnitas son las tres tensiones principales y los multiplicadores, con **Newton y el jacobiano por el paso complejo** (exacto a redondeo, sin derivar a mano); el cono escrito multiplicado por (q_a − q)/q_a (los mismos ceros, sin el polo en q_a). **La búsqueda del conjunto**, la de la 025: el cono (o la rotura) y el casquete violados por la prueba, las actualizaciones rápidas y todos los conjuntos por tamaño; dos familias con su esquina en el mismo empate no son independientes (jacobiano singular): se prueban de tres en tres (Carathéodory, como las esquinas del corte de la 008). **La tangente**: el bloque 3 × 3 de la inversa del jacobiano, ensamblada como la de Mohr-Coulomb. Ningún conjunto: `ReturnMappingError` y el motor parte el escalón (007) | Las fuentes; la estructura probada de la 025 |
 | D6 | — : la rotura | **La rotura de Mohr-Coulomb** con c, φ y el potencial de ψ (en la rotura ψm = ψ), como la Fig. 4.15 (casos III y IV) y el ap. C de Benz; **su multiplicador también suma a γ^p** (decisión nuestra: el cono sigue a la rotura y, al descargar y recargar, la recarga es elástica hasta la rotura) | Schanz pág. 87; lo que la fuente no dice, dicho |
-| D7 | 6. La calibración (RF-4) | **Los tres parámetros internos de Benz** (pág. 81): **E_i^ref, α y K_s/K_c** tales que la ley dé **E_50^ref** como secante en q_f/2 de un triaxial drenado a σ3 = p_ref desde un estado isótropo normalmente consolidado, y **E_oed^ref** (la tangente) **y K_0^nc** (dσ3/dσ1) en el edómetro desde el estado K_0^nc normalmente consolidado con σ1 = p_ref (el «estado K0nc con tensión axial p_ref» del catálogo, T07b §4.4). El procedimiento numérico es nuestro (Newton en logaritmos sobre los tres; el triaxial en 200 y 400 escalones y extrapolado), se calcula **una vez por material** al traducir, **se guarda y se muestra** con el resultado (regla 12). **O el usuario los da** («parámetros internos dados»), con su test de regla 7. Comparado con los internos publicados por Benz (D18) | RF-4; la fuente describe qué, no cómo |
+| D7 | 6. La calibración (RF-4) | **Los tres parámetros internos de Benz** (pág. 81): **E_i^ref, α y K_s/K_c** tales que la ley dé **E_50^ref** como secante en q_f/2 de un triaxial drenado a σ3 = p_ref desde un estado isótropo normalmente consolidado, y **E_oed^ref** (la tangente) **y K_0^nc** (dσ3/dσ1) en el edómetro desde el estado K_0^nc normalmente consolidado con σ1 = p_ref (el «estado K0nc con tensión axial p_ref» del catálogo, T07b §4.4). El procedimiento numérico es nuestro (Newton en logaritmos sobre los tres; el triaxial en 50 y 100 escalones y extrapolado, a 10⁻⁶; en la tabla de la ley, la de 200 y 400 escalones da un E_50 un 3·10⁻⁶ mayor), se calcula **una vez por material y datos** al traducir (en memoria), **viaja en la fila de la ley y se muestra** con el resultado (regla 12). **O el usuario los da** («parámetros internos dados»), con su test de regla 7. Comparado con los internos publicados por Benz (D18) | RF-4; la fuente describe qué, no cómo |
 | D8 | — : el estado inicial (RF-5) | **γ^p0, el del cono por la tensión inicial** (la tensión inicial en su superficie de corte: el esfuerzo de corte inicial como carga noval), **p_p0 = OCR · el del casquete por la tensión inicial** (OCR ≥ 1, 1 por defecto: normalmente consolidado). **Fuera de la rotura o del corte a tracción: error** con su frase, sin reajustar (RF-5). Ninguna fuente lo da (Benz §8.2.4 remite al programa comercial): definición nuestra, dicha con el resultado | RF-5; regla 12 |
 | D9 | — : el límite de la tensión (RF-4) | **s_min**, el menor σ3 + c cot φ en la rigidez (E_i, E_ur y el H del casquete), **p_ref/100 por defecto**, sin fuente (el catálogo da un límite parecido sin documentarlo): dato del material, mostrado y con su test de regla 7. q_a no lleva límite (es la resistencia) | Rigidez nula en superficie; regla 12 |
 | D10 | — : la dilatancia | **Rowe con ψm ≥ 0** (Benz, Box 7.1), sin opciones: la «simplificada» y el corte por e_max del catálogo no tienen fuente | La fuente; regla 7 (ψ, φ mueven el número) |
@@ -232,12 +247,28 @@ de sus ecuaciones y deja fuera, anotados, los modelos del catálogo sin publicac
 ## Criterios de finalización
 
 - [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D26)
-- [ ] Hardening Soil con su fuente leída, su prueba en un punto (068) y su tangente; los demás fuera
-      de los menús y anotados en el changelog
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
-- [ ] 068 dentro de su tolerancia, fijada por la teoría antes de medir el programa entero
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
+- [x] Hardening Soil con su fuente leída (Schanz 1998, Benz 2007), su prueba en un punto (068) y su
+      tangente contra la derivada numérica; los demás modelos fuera de los menús y anotados en el
+      changelog (v0.0.110)
+- [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
+- [x] 068 dentro de su tolerancia, fijada por la teoría antes de medir el programa entero
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog con lo encontrado (v0.0.110 a v0.0.113); fichas con su «Seguimiento» (`VER-CNS-01`,
+      `EJ-EXC-01`)
+
+## Los RF, uno a uno (2026-12-14)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: solo Hardening Soil, con su fuente citada en el código y el caso 068; ningún otro modelo de la spec en un menú | `engine/reference/hardening_soil.py`; `gui/dialogs/materials.py` (`LAW_NAMES`) |
+| RF-2 | Hecho: la fuente y el caso en la nota de la página, en el informe y en «lo que decide» | `test_gui_hardening_soil_v0112`; `test_hardening_soil_model_v0111::TestTheTranslation` |
+| RF-3 | Hecho: el cono, la rotura, el casquete y el corte con sus esquinas, la rigidez con σ3, Rowe ≥ 0 | `test_hardening_soil_engine_v0110`; caso 068 |
+| RF-4 | Hecho: los internos calibrados (D7) o dados, en memoria por material, en la fila de la ley y el archivo de resultados, dichos con el resultado; s_min y los valores por defecto dichos; «Calibrar ahora» en la ventana | `engine/hardening_soil_calibration.py`; `translate._hardening_soil_values`; `TestTheCalibration` |
+| RF-5 | Hecho: el estado inicial de D8; fuera de la rotura o del corte, error con su frase | `hardening_soil.initial_state`; `TestTheInitialState` |
+| RF-8 | Hecho, salvo Rust (D13): la referencia, la tangente contra diferencias en 150 estados, el caso 068, el signo | `test_hardening_soil_engine_v0110`; `test_case_068_v0113` |
+| RF-9 | Hecho: m, R_f, ψ, OCR, s_min, σ_t, E_i^ref, α, K_s/K_c, E_ur^ref, ν, p_ref, c y φ mueven el número; E_50, E_oed y K_0^nc mueven los internos; los internos dados mueven el desplazamiento del modelo; `tr()` y el menú | `TestRuleSeven`; `TestTheCalibration`; `TestTheTranslation` |
+| RF-10 | Hecho: el SSR de un material marcado se rechaza (regla del modelo y `reduction.NotReducible`) | `TestTheRules` de los dos archivos |
+| RF-11 | Hecho: acoplado al agua, variando con la profundidad o con valores por punto, rechazado con su regla | `TestTheRules` de los dos archivos; los censos |
 
 Las referencias T00 y T07b son de la carpeta C del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/C_teoria/`); la carpeta B es la de la

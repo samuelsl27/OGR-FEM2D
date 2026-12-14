@@ -120,7 +120,7 @@ class TestTheSelectorAndTheStages:
             assert ids == [q.id for q in qt.CATALOGUE
                            if (q.kind not in (qt.EFFECTIVE, qt.PORE) or q.id in qt.NEEDS_LAW)
                            and q.kind not in (qt.EXCESS, qt.CAM_CLAY, qt.STRAIN_HARDENING,
-                                              qt.JOINTED_ROCK)
+                                              qt.JOINTED_ROCK, qt.HARDENING_SOIL)
                            and q.id not in qt.MATERIAL_AXES and q.id != qt.UBIQUITOUS]
             assert box.itemText(box.findData("sigma_xx")) == "Sigma xx"
             o.win._fill_quantities(replace(o.m, analysis=md.AXISYMMETRIC))

@@ -1,0 +1,25 @@
+Comparison G of case 068: Hostun sand, sigma_3 = 300 kPa, Schanz (1998) Table 4.1
+eps_1      ours s1/s3  figure    ours eps_v  figure
+
+loose (Fig. 4.18): E_i^ref 33665 kPa, alpha 1.3842, K_s/K_c 1.8855
+   0.02       2.657     2.80       0.0059   
+   0.04       3.107     3.15       0.0077   
+   0.06       3.310     3.40       0.0085   
+   0.10       3.497     3.55       0.0093    0.0015
+   0.15       3.537     3.60       0.0095   
+  failure (1 + sin phi)/(1 - sin phi) = 3.537
+
+dense I (Fig. 4.20, filled): E_i^ref 57665 kPa, alpha 5.5697, K_s/K_c 1.8735
+   0.02       3.692     3.80       0.0032   
+   0.05       4.519     4.55      -0.0077   
+   0.08       4.782     4.80      -0.0246   -0.0340
+   0.10       4.815     4.90      -0.0373   
+   0.12       4.815     4.85      -0.0500   -0.0480
+  failure (1 + sin phi)/(1 - sin phi) = 4.815
+
+dense II (Fig. 4.20, open): E_i^ref 69832 kPa, alpha 2.3788, K_s/K_c 1.9216
+   0.05       4.660     4.75      -0.0104   
+   0.08       4.815     4.90      -0.0287   
+   0.12       4.815     4.85      -0.0543   -0.0540
+  failure (1 + sin phi)/(1 - sin phi) = 4.815
+

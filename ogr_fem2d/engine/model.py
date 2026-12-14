@@ -57,6 +57,7 @@ from .reference.duncan_chang import DuncanChang, duncan_chang_problems
 from .reference.cam_clay import ModifiedCamClay, cam_clay_problems
 from .reference.strain_hardening import StrainHardening, strain_hardening_problems
 from .reference.jointed_rock import JointedRock, jointed_rock_problems
+from .reference.hardening_soil import HardeningSoil, hardening_soil_problems
 from .reference.solver import Automatic, LineSearch, Regularized, factor_problems
 from .reference.quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
 
@@ -110,6 +111,12 @@ VALIDATED = {
                         "the hardening-softening law is validated only with six-node triangles "
                         "and eight-node quadrilaterals, in plane strain and in axisymmetry "
                         "(spec 024, D12)"),
+    # the tests of case 068 at the point and the identity of the bench's point
+    # and specimen with T6 and Q8 in both analyses (spec 026, D14)
+    "HardeningSoil": ({(6, PLANE_STRAIN), (6, AXISYMMETRIC), (8, PLANE_STRAIN),
+                       (8, AXISYMMETRIC)},
+                      "Hardening Soil is validated only with six-node triangles and eight-node "
+                      "quadrilaterals, in plane strain and in axisymmetry (spec 026, D14)"),
     # the biaxial tests of case 067 at the point and the identity of the bench's
     # point and specimen with T6 and Q8 (spec 025, D16); and its matrix's own
     "JointedRock": ({(6, PLANE_STRAIN), (8, PLANE_STRAIN)},
@@ -137,7 +144,7 @@ class Material:
     0, incompressible water); ``undrained``, whether its excess builds up in
     a stage of no time (D6)."""
     law: (Elastic | MohrCoulomb | DruckerPrager | HoekBrown | PowerCurve | Anisotropic | DuncanChang
-          | ModifiedCamClay | StrainHardening | JointedRock)
+          | ModifiedCamClay | StrainHardening | JointedRock | HardeningSoil)
     unit_weight: float = 0.0
     permeability: tuple[float, float, float] | None = None
     storage: float = 0.0
@@ -514,7 +521,7 @@ RULES = (
     "link_law", "link", "links_active", "link_node",
     "coupling", "coupling_element", "joint_coupled",
     "seismic", "point_values", "anisotropic", "duncan_chang", "cam_clay",
-    "strain_hardening", "jointed_rock",
+    "strain_hardening", "jointed_rock", "hardening_soil",
 )
 
 
@@ -702,6 +709,9 @@ def _model_problems(m: EngineModel) -> list[Problem]:
         elif mat.point_values and isinstance(mat.law, JointedRock):
             add("jointed_rock", where, "the jointed rock with parameters varying from point to "
                                        "point: not validated (spec 025, D15)")
+        elif mat.point_values and isinstance(mat.law, HardeningSoil):
+            add("hardening_soil", where, "Hardening Soil with parameters varying from point to "
+                                         "point: not validated (spec 026, D15)")
         elif mat.point_values and isinstance(mat.law, StrainHardening):
             add("strain_hardening", where, "the hardening-softening law with parameters "
                                            "varying from point to point: not validated (spec "
@@ -739,6 +749,14 @@ def _law_problems(m: EngineModel, law, unit_weight: float, where: str, add) -> N
                                        "planes is not axisymmetric (spec 025, D14)")
         else:
             _validated(m, "JointedRock", where, add)
+        return
+    if isinstance(law, HardeningSoil):
+        # Hardening Soil (spec 026, D3-D9): its own rules
+        for why in hardening_soil_problems(law):
+            add("material", where, why)
+        if not (_finite(unit_weight) and unit_weight >= 0.0):
+            add("material", where, "needs unit weight >= 0")
+        _validated(m, "HardeningSoil", where, add)
         return
     if isinstance(law, StrainHardening):
         # the hardening-softening Mohr-Coulomb (spec 024, D2-D4): its own rules
@@ -920,6 +938,11 @@ def _coupling_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
         add("jointed_rock", "elements", "an element of a jointed rock coupled to its pore "
                                         "water: the law is validated drained only (spec 025, "
                                         "D15)")
+    if any(c and isinstance(m.materials[mats[e]].law, HardeningSoil)
+           for e, c in enumerate(coupled)):
+        add("hardening_soil", "elements", "an element of a Hardening Soil material coupled to its "
+                                          "pore water: the law is validated drained only (spec "
+                                          "026, D15)")
     if any(c and isinstance(m.materials[mats[e]].law, StrainHardening)
            for e, c in enumerate(coupled)):
         add("strain_hardening", "elements", "an element of a hardening-softening material "

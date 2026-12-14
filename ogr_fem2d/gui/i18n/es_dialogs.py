@@ -1983,4 +1983,67 @@ ES = {
         'Exportar el ensayo',
     'CSV table (*.csv)':
         'Tabla CSV (*.csv)',
+    # Hardening Soil (spec 026, parte B)
+    "A Hardening Soil material cannot vary with depth, be undrained, "
+    "consolidate or be reduced in a strength reduction: Properties > Define "
+    "Materials (take it out of the reduction), another law, or Analysis > "
+    "Strength Reduction.":
+        "Un material de Hardening Soil no puede variar con la profundidad, ser no drenado, "
+        "consolidar ni reducirse en una reducción de resistencia: Propiedades > Definir "
+        "materiales (sacarlo de la reducción), otra ley, o Análisis > Reducción de resistencia.",
+    'Plastic shear strain gamma_p (Hardening Soil)':
+        'Deformación plástica de corte γᵖ (Hardening Soil)',
+    'Preconsolidation pressure p_p (Hardening Soil)':
+        'Presión de preconsolidación p_p (Hardening Soil)',
+    'Mobilised friction phi_m (Hardening Soil)':
+        'Rozamiento movilizado φm (Hardening Soil)',
+    'p_p compression positive; φm in degrees':
+        'p_p con la compresión positiva; φm en grados',
+    # Hardening Soil (spec 026, parte C)
+    'Hardening Soil (Schanz; Benz)':
+        'Hardening Soil (Schanz; Benz)',
+    'Calibrated from E50, Eoed and K0nc':
+        'Calibrados con E50, Eoed y K0nc',
+    'Given: Ei, α, Ks/Kc':
+        'Dados: Ei, α, Ks/Kc',
+    '(1 − sin φ)':
+        '(1 − sin φ)',
+    '(p_ref/100)':
+        '(p_ref/100)',
+    'Triaxial secant stiffness E50 at p_ref':
+        'Rigidez secante triaxial E50 en p_ref',
+    'Oedometer tangent stiffness Eoed at p_ref':
+        'Rigidez tangente edométrica Eoed en p_ref',
+    'Unloading-reloading stiffness Eur at p_ref':
+        'Rigidez de descarga y recarga Eur en p_ref',
+    'Power of the stress dependency m':
+        'Exponente de la dependencia de la tensión m',
+    'Reference pressure p_ref':
+        'Presión de referencia p_ref',
+    'K0 of normal consolidation K0nc':
+        'K0 de consolidación normal K0nc',
+    'Least σ3 + c cot φ of the stiffness':
+        'Menor σ3 + c cot φ de la rigidez',
+    'Internal parameters':
+        'Parámetros internos',
+    'Initial stiffness Ei at p_ref':
+        'Rigidez inicial Ei en p_ref',
+    'Steepness of the cap α':
+        'Pendiente del casquete α',
+    'Bulk stiffness ratio Ks/Kc':
+        'Razón de rigideces volumétricas Ks/Kc',
+    'Calibrate Now':
+        'Calibrar ahora',
+    'Give every parameter of the material first.':
+        'Da antes todos los parámetros del material.',
+    'The internal parameters cannot be calibrated: %s':
+        'Los parámetros internos no se pueden calibrar: %s',
+    'Ei = %s %s, α = %.4g, Ks/Kc = %.4g':
+        'Ei = %s %s, α = %.4g, Ks/Kc = %.4g',
+    'Hardening Soil has its own stiffness, Eur at p_ref: below; it does not vary with depth (spec 026, D15).':
+        'Hardening Soil tiene su propia rigidez, Eur en p_ref: abajo; no varía con la profundidad (spec 026, D15).',
+    'Hardening Soil is not reduced: leave it unmarked; the calculation refuses the strength reduction of it marked (spec 026, D15).':
+        'Hardening Soil no se reduce: déjalo sin marcar; el cálculo rechaza la reducción de resistencia con él marcado (spec 026, D15).',
+    "Schanz (1998) and Benz (2007); its case of validation, 068: a cone of hyperbolic yield loci (the drained triaxial of Kondner, E50 its secant at qf/2), the Mohr-Coulomb failure of c and φ with Rowe's dilatancy (not below 0), an elliptic cap hardened by the plastic volumetric strain, the tension cut-off, and Ei, Eur ∝ ((σ3 + c cot φ)/(p_ref + c cot φ))^m. The internal parameters Ei, α and Ks/Kc are calibrated so that the law gives E50 in a drained triaxial at σ3 = p_ref and Eoed and K0nc in the oedometer at σ1 = p_ref (a calculation of some seconds, once per material), or given. At each point the cone and the cap start through its initial stress, the cap times the OCR. It is integrated by the reference in Python, also with the Rust engine: slower.":
+        'Schanz (1998) y Benz (2007); su caso de validación, el 068: un cono de superficies de fluencia hiperbólicas (el triaxial drenado de Kondner, E50 su secante en qf/2), la rotura de Mohr-Coulomb de c y φ con la dilatancia de Rowe (no por debajo de 0), un casquete elíptico que endurece con la deformación volumétrica plástica, el corte a tracción, y Ei, Eur ∝ ((σ3 + c cot φ)/(p_ref + c cot φ))^m. Los parámetros internos Ei, α y Ks/Kc se calibran para que la ley dé E50 en un triaxial drenado con σ3 = p_ref y Eoed y K0nc en el edómetro con σ1 = p_ref (un cálculo de algunos segundos, una vez por material), o se dan. En cada punto el cono y el casquete empiezan por su tensión inicial, el casquete por el OCR. Lo integra la referencia en Python, también con el motor de Rust: más lento.',
 }

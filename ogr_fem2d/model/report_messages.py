@@ -118,6 +118,14 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.law.cam_clay.nu", "nu {nu} constant"),
     _spec("fem.report.law.cam_clay.ocr", "initial OCR = p_c/p' {ocr}"),
     _spec("fem.report.law.cam_clay.pc", "initial preconsolidation pressure {pc}"),
+    _spec("fem.report.law.hardening_soil",
+          "Hardening Soil (Schanz 1998; Benz 2007; case 068): E_ur^ref {eur}, nu_ur {nu}, m {m} "
+          "at p_ref {pref}, c {c}, phi {phi} deg, psi {psi} deg, R_f {rf}, tension cut-off "
+          "{tension}, OCR {ocr}, s_min {smin}, {internal}"),
+    _spec("fem.report.law.hardening_soil.calibrated",
+          "internal parameters calibrated from E_50^ref {e50}, E_oed^ref {eoed} and K_0^nc {k0}"),
+    _spec("fem.report.law.hardening_soil.given",
+          "internal parameters given: E_i^ref {ei}, alpha {alpha}, K_s/K_c {kskc}"),
     _spec("fem.report.law.strain_hardening.source",
           "hardening-softening (Vermeer and de Borst 1984): E {e}, nu {nu}, limit phi {phi}"
           " deg, limit psi {psi} deg, intact c {c}, eps_f {ef}, {softening}, {dilatancy}"),
@@ -218,6 +226,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.yielded.value",
           "{yielded} of {total} ({shear} by shear, {tension} by tension); at their residual "
           "strength, yielding or not: {residual}"),
+    _spec("fem.report.hardening_soil", "{stage}: Hardening Soil, material {material}"),
+    _spec("fem.report.hardening_soil.value",
+          "of {total} points in the last step, {cone} hardening on the cone, {failure} on the "
+          "failure, {cap} on the cap and {tension} on the tension cut-off (spec 026, D12)"),
     _spec("fem.report.cam_clay", "{stage}: Cam-Clay, material {material}"),
     _spec("fem.report.cam_clay.value",
           "{dry} of {total} points yielding on the dry side in the last step (it softens: the "
@@ -563,6 +575,44 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "parameter solved at the end of the step, of first order: the result depends on "
           "the size of the steps (spec 024, D7); integrated by the reference in Python, "
           "also when the engine is Rust"),
+    # Hardening Soil (spec 026; rule 12, RF-4)
+    _spec("fem.deciding.hs_internal",
+          "material {material}: the internal parameters of Hardening Soil, E_i^ref, alpha, K_s/K_c"),
+    _spec("fem.deciding.hs_internal.calibrated",
+          "calibrated so that the law gives E_50^ref = {e50} (the secant at q_f/2 of a drained "
+          "triaxial at sigma_3 = p_ref), E_oed^ref = {eoed} and K_0^nc = {k0} (the tangent of the "
+          "oedometer from the K_0^nc state with sigma_1 = p_ref), as Benz (2007, p. 81) describes; "
+          "the procedure is ours (spec 026, D7)"),
+    _spec("fem.deciding.hs_internal.given", "given by the user (spec 026, D7)"),
+    _spec("fem.deciding.hs_k0", "material {material}: K_0^nc of the calibration"),
+    _spec("fem.deciding.hs_k0.default", "1 - sin phi by default (Schanz 1998, Eq. 4.69)"),
+    _spec("fem.deciding.hs_k0.given", "given by the user (spec 026, D20)"),
+    _spec("fem.deciding.hs_pref", "material {material}: reference pressure p_ref"),
+    _spec("fem.deciding.hs_pref.why",
+          "the stiffnesses are at sigma_3 + c cot phi = p_ref + c cot phi; 100 kPa by default "
+          "(Schanz 1998, Eq. 4.33)"),
+    _spec("fem.deciding.hs_rf", "material {material}: failure ratio R_f = q_f/q_a"),
+    _spec("fem.deciding.hs_rf.why", "0.9 by default (Schanz 1998, p. 83: often R_f = 0.9)"),
+    _spec("fem.deciding.hs_smin", "material {material}: least sigma_3 + c cot phi of the stiffness"),
+    _spec("fem.deciding.hs_smin.why",
+          "below it, the stiffness does not fall further; p_ref/100 by default, with no source "
+          "(spec 026, D9)"),
+    _spec("fem.deciding.hs_initial", "material {material}: the initial state of Hardening Soil, OCR"),
+    _spec("fem.deciding.hs_initial.why",
+          "at each point from its stress at the start: gamma_p of the cone through it and p_p = "
+          "OCR times the cap through it; outside the failure or the cut-off, an error (our "
+          "definition, spec 026, D8)"),
+    _spec("fem.deciding.hs_tension", "material {material}: tension cut-off of Hardening Soil"),
+    _spec("fem.deciding.hs_tension.why",
+          "sigma_i <= sigma_t, not above c cot phi (Benz 2007, Eq. 7.87); 0 by default"),
+    _spec("fem.deciding.hs_scheme", "material {material}: the step of Hardening Soil"),
+    _spec("fem.deciding.hs_scheme.value",
+          "implicit, the flow and the hardening at the end, the elasticity of the start"),
+    _spec("fem.deciding.hs_scheme.why",
+          "backward Euler in principal stresses with the cone, the failure, the cap and the "
+          "cut-off and their corners (Benz 2007, 7.4; Schanz 1998, 4.2.7), of first order: the "
+          "result depends on the size of the steps (spec 026, D5); integrated by the reference "
+          "in Python, also when the engine is Rust"),
     _spec("fem.deciding.dc_scheme", "material {material}: modulus within a step"),
     _spec("fem.deciding.dc_scheme.value", "the average stresses of the step, extrapolated"),
     _spec("fem.deciding.dc_scheme.why",

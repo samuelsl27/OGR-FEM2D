@@ -83,6 +83,10 @@ STRAIN_HARDENING = "strain_hardening"
 #: the state of a point of a jointed rock (spec 025, D19): its "tensor" is
 #: (gamma^p, eps_n^p) of each of its three families, NaN where it has none
 JOINTED_ROCK = "jointed_rock"
+#: the state of a point of Hardening Soil (spec 026, D19): its "tensor" is
+#: (gamma_p, p_p, phi_m) of each point, phi_m in degrees from its stress, NaN
+#: at the points of another law
+HARDENING_SOIL = "hardening_soil"
 #: the core's quantities (ogr_core.units.Quantity) of each unit
 PRESSURE, LENGTH, DIMENSIONLESS, ANGLE = "pressure", "length", "dimensionless", "angle"
 
@@ -91,6 +95,8 @@ CONVENTION = {STRESS: "compression positive", STRAIN: "shortening positive",
               PORE: "compression positive", EXCESS: "compression positive",
               CAM_CLAY: "compression positive",
               STRAIN_HARDENING: "degrees; kappa the effective plastic strain",
+              HARDENING_SOIL: "p_p compression positive; phi_m in degrees",
+
               JOINTED_ROCK: "plastic strains of the planes: the slip along the trace of the "
                             "family (its sign, anticlockwise from it), the opening positive",
               # the flow (spec 017, results/flow.py): heads and pressures as the
@@ -116,7 +122,7 @@ class Quantity:
 
     @property
     def convention(self) -> str:
-        if self.kind in (STRAIN_HARDENING, JOINTED_ROCK):
+        if self.kind in (STRAIN_HARDENING, JOINTED_ROCK, HARDENING_SOIL):
             return CONVENTION[self.kind]
         return CONVENTION[self.kind] if self.unit != ANGLE else "from +x, anticlockwise, degrees"
 
@@ -270,6 +276,18 @@ CATALOGUE: tuple[Quantity, ...] = (
              "Mobilised dilatancy (hardening-softening)",
              "psi*, degrees, Rowe's: negative while phi* < phi_cv (it contracts)",
              "Vermeer and de Borst (1984), Eqs. (7.9)-(7.10)"),
+    # the state of Hardening Soil (spec 026, D19), only with a law of it
+    Quantity("hs_gamma", HARDENING_SOIL, DIMENSIONLESS, "Plastic shear strain gamma_p (Hardening Soil)",
+             "Plastic shear strain gamma_p (Hardening Soil)",
+             "gamma_p, the hardening parameter of the cone: eps_1^p - eps_2^p - eps_3^p",
+             "Schanz (1998), Eq. (4.36); Benz (2007), Eqs. (7.13), (7.22)"),
+    Quantity("hs_pp", HARDENING_SOIL, PRESSURE, "Preconsolidation pressure p_p (Hardening Soil)",
+             "Preconsolidation pressure p_p (Hardening Soil)",
+             "p_p, the size of the cap of the point", "Benz (2007), Eqs. (7.20)-(7.23)"),
+    Quantity("hs_phim", HARDENING_SOIL, ANGLE, "Mobilised friction phi_m (Hardening Soil)",
+             "Mobilised friction phi_m (Hardening Soil)",
+             "phi_m = arcsin((sigma_1 - sigma_3) / (sigma_1 + sigma_3 + 2 c cot phi)) of the "
+             "effective stress, degrees", "Benz (2007), Eq. (7.18)"),
 ) + tuple(
     # the state of a jointed rock (spec 025, D19), only with a material of it
     Quantity(f"jr_{what}_{k}", JOINTED_ROCK, DIMENSIONLESS, f"{label} of family {k} (jointed rock)",
@@ -452,6 +470,23 @@ def strain_hardening_quantity(quantity_id: str, tensor) -> np.ndarray:
     return t[..., STRAIN_HARDENING_QUANTITIES.index(quantity_id)].copy()
 
 
+#: the quantities of the state of Hardening Soil, offered only with a law of it
+HARDENING_SOIL_QUANTITIES = ("hs_gamma", "hs_pp", "hs_phim")
+
+
+def hardening_soil(laws) -> bool:
+    """Whether some engine law of ``laws`` is Hardening Soil (spec 026)."""
+    from ..engine.reference.hardening_soil import HardeningSoil
+    return any(isinstance(law, HardeningSoil) for law in laws or ())
+
+
+def hardening_soil_quantity(quantity_id: str, tensor) -> np.ndarray:
+    """A quantity of HARDENING_SOIL_QUANTITIES from its tensor (gamma_p,
+    p_p, phi_m)."""
+    t = np.asarray(tensor, dtype=float)
+    return t[..., HARDENING_SOIL_QUANTITIES.index(quantity_id)].copy()
+
+
 #: the quantities of the state of a jointed rock, offered only with one; the
 #: post-process, only when the model defines it
 JOINTED_ROCK_QUANTITIES = tuple(f"jr_{what}_{k}" for k in (1, 2, 3)
@@ -538,6 +573,8 @@ def of(quantity_id: str, tensor, laws=None, ubiquitous=None) -> np.ndarray:
         return cam_clay_quantity(quantity_id, tensor)
     if kind == STRAIN_HARDENING:
         return strain_hardening_quantity(quantity_id, tensor)
+    if kind == HARDENING_SOIL:
+        return hardening_soil_quantity(quantity_id, tensor)
     if kind == JOINTED_ROCK:
         return jointed_rock_quantity(quantity_id, tensor)
     if kind == STRAIN:

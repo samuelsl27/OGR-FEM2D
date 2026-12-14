@@ -66,6 +66,7 @@ from ..engine.reference.anisotropic import ELASTIC_LAWS
 from ..engine.reference.duncan_chang import DuncanChang
 from ..engine.reference.cam_clay import ModifiedCamClay
 from ..engine.reference.strain_hardening import StrainHardening
+from ..engine.reference.hardening_soil import HardeningSoil
 from ..engine.reference.jointed_rock import FAMILY_STATE, FIRST, JointedRock
 
 #: Why a point has no factor.
@@ -115,6 +116,12 @@ def factor(law, stress, state=()) -> tuple[float, str | None]:
         top = last - p * sf
         bottom = math.cos(theta) - math.sin(theta) * sf / math.sqrt(3.0)
         return (top / bottom / root, None) if top > 0.0 else (math.nan, TENSION)
+    if isinstance(law, HardeningSoil):
+        # its failure, Mohr-Coulomb with c and phi, and the cut-off not above
+        # c cot phi (spec 026, D19)
+        law = mc.MohrCoulomb(law.e_ur_ref, law.nu, law.cohesion, law.phi, law.psi,
+                             min(law.tension, law.cohesion * math.cos(law.phi)
+                                 / math.sin(law.phi)))
     if isinstance(law, (mc.MohrCoulomb, DuncanChang)):
         if getattr(law, "tension", None) is not None and s[0] > law.tension:
             return math.nan, TENSION

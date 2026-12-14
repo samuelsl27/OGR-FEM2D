@@ -31,7 +31,9 @@ session, and are read only through the operations (``results_open``,
   and in blue those yielding on the dry side of Cam-Clay (spec 023, D12),
   in orange those softening with a hardening-softening law (spec 024, D9);
   a green diamond where a family of planes of a jointed rock slips or opens
-  (spec 025, D19); from ``results_yielded``;
+  (spec 025, D19); with Hardening Soil (spec 026, D12, D19), the cross of
+  the cone in the usual colour, that of the failure in purple, and a teal
+  square on the cap; from ``results_yielded``;
 * **the ubiquitous joints** (spec 025, D8, D21): Joints > Ubiquitous
   Joints... defines up to three families of planes and whether the rock
   takes part, kept with the model (a step of undo, no result changed), and
@@ -120,6 +122,8 @@ CONVENTION_TEXT = {"compression positive": "Compression positive",
                    "sign, anticlockwise from it), the opening positive":
                        "Plastic strains of the planes: the slip along the trace of the family, "
                        "the opening positive",
+                   "p_p compression positive; phi_m in degrees":
+                       "p_p compression positive; φm in degrees",
                    "heads in m; pressure compression positive; velocities along +x and +y":
                        "Heads in m; pressure compression positive; velocities along +x and +y"}
 #: results that are not valid, said above the canvas
@@ -142,6 +146,8 @@ YIELD_PEN, RESIDUAL_PEN, DRY_PEN = "#b00020", "#4a0010", "#1565c0"
 SOFTENING_PEN = "#e65100"
 #: the points where a family of planes of a jointed rock yields (spec 025, D19)
 JOINT_PLANE_PEN = "#2e7d32"
+#: Hardening Soil (spec 026, D12, D19): the points on its failure, on its cap
+FAILURE_PEN, CAP_PEN = "#7b1fa2", "#00838f"
 #: the marks of the joints (spec 015, D8): slipping, open
 JOINT_SLIP_PEN, JOINT_OPEN_PEN = "#c05800", "#0060a0"
 #: the diagram of the supports on the model (spec 016, D12)
@@ -291,11 +297,18 @@ class ResultsView(ModelView):
         r = self.mark_size
 
         def group(mode):
-            return 3 if mode & 16 else 2 if mode & 8 else 1 if mode & 4 else 0
+            return (5 if mode & 128 else 3 if mode & 16 else 2 if mode & 8 else 1 if mode & 4
+                    else 0)
         for kind, colour in ((0, YIELD_PEN), (1, RESIDUAL_PEN), (2, DRY_PEN),
-                             (3, SOFTENING_PEN), (4, JOINT_PLANE_PEN)):
+                             (3, SOFTENING_PEN), (4, JOINT_PLANE_PEN), (5, FAILURE_PEN),
+                             (6, CAP_PEN)):
             path = QPainterPath()
             for (x, y), mode in self.yielded:
+                if kind == 6:
+                    # the cap of Hardening Soil (spec 026, D19): a square
+                    if mode & 64:
+                        path.addRect(x - r, y - r, 2 * r, 2 * r)
+                    continue
                 if kind == 4:
                     # the planes of a jointed rock (spec 025, D19): a diamond
                     if mode & 32:
@@ -637,6 +650,8 @@ class InterpretWindow(QMainWindow):
         cam = any(x.law == md.CAM_CLAY for x in m.materials)
         # the state of the hardening-softening law only with a material of it (spec 024)
         sh = any(x.law == md.STRAIN_HARDENING for x in m.materials)
+        # the state of Hardening Soil only with a material of it (spec 026)
+        hs = any(x.law == md.HARDENING_SOIL for x in m.materials)
         # the state of a jointed rock only with one; the ubiquitous joints, when
         # defined (spec 025)
         jointed = any(x.families for x in m.materials)
@@ -653,6 +668,8 @@ class InterpretWindow(QMainWindow):
             if not cam and q.kind == qt.CAM_CLAY:
                 continue
             if not sh and q.kind == qt.STRAIN_HARDENING:
+                continue
+            if not hs and q.kind == qt.HARDENING_SOIL:
                 continue
             if not jointed and q.kind == qt.JOINTED_ROCK:
                 continue
