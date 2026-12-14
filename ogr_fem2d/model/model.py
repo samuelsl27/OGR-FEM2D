@@ -1362,6 +1362,9 @@ class Statistics:
     seed: int = DEFAULT_SEED
     points: int = DEFAULT_POINTS
     variables: tuple[RandomVariable, ...] = ()
+    #: keep every sample's results file, in ``<root>.samples`` (spec 027, D33);
+    #: it changes no number (out of the fingerprint)
+    keep_samples: bool = False
 
 
 @dataclass(frozen=True)

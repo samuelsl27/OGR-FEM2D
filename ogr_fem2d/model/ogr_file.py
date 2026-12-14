@@ -131,7 +131,9 @@ probabilistic analysis ({``active``, ``method``, ``samples``, ``seed``,
 ``parameter``, ``distribution``, ``std_dev``, ``rel_min``, ``rel_max``,
 ``correlated_with``, ``correlation``}; its means are the model's values,
 not written twice); a file of an earlier version is read with none, and is
-written back as 23.
+written back as 23. 24 (spec 027, D34) adds ``keep_samples`` to
+``statistics`` (whether every sample's results are kept); a file of version 23
+is read with false, and written back as 24.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -156,7 +158,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 23
+FORMAT_VERSION = 24
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -704,7 +706,10 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
 
 
 #: the keys of the probabilistic analysis and of a random variable (spec 027)
-STATISTICS_KEYS = ("active", "method", "samples", "seed", "points", "variables")
+STATISTICS_KEYS = ("active", "method", "samples", "seed", "points", "variables",
+                  "keep_samples")
+#: those of version 23, which did not keep the samples
+STATISTICS_KEYS_23 = STATISTICS_KEYS[:-1]
 VARIABLE_KEYS = ("target", "target_id", "parameter", "distribution", "std_dev", "rel_min",
                  "rel_max", "correlated_with", "correlation")
 
@@ -712,12 +717,16 @@ VARIABLE_KEYS = ("target", "target_id", "parameter", "distribution", "std_dev", 
 def statistics_dict(s: md.Statistics) -> dict:
     return {"active": s.active, "method": s.method, "samples": s.samples, "seed": s.seed,
             "points": s.points,
-            "variables": [{k: getattr(v, k) for k in VARIABLE_KEYS} for v in s.variables]}
+            "variables": [{k: getattr(v, k) for k in VARIABLE_KEYS} for v in s.variables],
+            "keep_samples": s.keep_samples}
 
 
 def _statistics(r, value):
-    o = r.obj(value, "statistics", STATISTICS_KEYS)
+    keeps = getattr(r, "version", FORMAT_VERSION) >= 24           # spec 027, D34
+    o = r.obj(value, "statistics", STATISTICS_KEYS if keeps else STATISTICS_KEYS_23)
     if o is None:
+        return md.Statistics()
+    if keeps and not r.typed(o["keep_samples"], "statistics, keep_samples", bool):
         return md.Statistics()
     ok = (r.typed(o["active"], "statistics, active", bool)
           & r.typed(o["method"], "statistics, method", str)
@@ -742,7 +751,7 @@ def _statistics(r, value):
     if not ok:
         return md.Statistics()
     return md.Statistics(o["active"], o["method"], o["samples"], o["seed"], o["points"],
-                         tuple(variables))
+                         tuple(variables), o.get("keep_samples", False))
 
 
 def _families(r, value, w):

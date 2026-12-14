@@ -99,7 +99,7 @@ class TestTheFile:
     def test_it_is_read_back_the_same(self):
         m = self._full()
         text = ogr_file.dumps(m)
-        assert '"format_version": 23' in text
+        assert '"format_version": 24' in text
         back = ogr_file.loads(text)
         assert back == m
         assert ogr_file.dumps(back) == text

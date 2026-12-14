@@ -875,6 +875,8 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "hypercube truncate by the relative limits (spec 027, D4, D9)"),
     _spec("fem.deciding.statistics_correlation", "Probabilistic: correlation of {variable}"),
     _spec("fem.deciding.statistics_correlation.value", "{rho} with {other}, by ranks"),
+    _spec("fem.deciding.statistics_correlation.weights",
+          "{rho} with {other}, by Rosenblueth's weights (1975, Fig. 1)"),
     _spec("fem.deciding.statistics_correlation.why",
           "the core's reordering by ranks keeps each marginal (spec 027, D9)"),
     _spec("fem.deciding.ssr_criterion", "SSR: failure of a trial"),

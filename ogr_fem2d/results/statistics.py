@@ -239,8 +239,13 @@ def summary(results, threshold: float = 1.0, bins: int = 20) -> dict:
             values = np.asarray(got)
             mean = float(values.mean())
             if a["deviation"] == stx.POPULATION:
-                std = float(values.std()) if len(got) == a["samples"] else None
-                if std is None:
+                # Rosenblueth's weights (Eq. 1; D27): defined only with every point
+                w = np.asarray([x for x, f in zip(rows["weight"], factors) if f is not None])
+                whole = abs(float(w.sum()) - 2.0 ** len(a["variables"])) < 1e-9
+                if whole:
+                    mean, sd = stx.point_moments(values, w)
+                    mean, std = float(mean), float(sd)
+                else:
                     mean = None
             elif len(got) > 1:
                 std = float(values.std(ddof=1))

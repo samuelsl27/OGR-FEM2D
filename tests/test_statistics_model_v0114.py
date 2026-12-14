@@ -153,9 +153,9 @@ class TestTheRules:
         _said(_tunnel(variables=(_s1(distribution="pareto"),)), "distribution")
         _said(_tunnel(method=md.SENSITIVITY, variables=(_s1(rel_min=0.0, rel_max=0.0),)),
               "relative limits")
-        _said(_tunnel(method=md.POINT_ESTIMATE,
+        _said(_tunnel(method=md.SENSITIVITY,
                       variables=(_s1(), _s3(correlated_with="sigma_1", correlation=-0.5))),
-              "independent variables")
+              "one variable at a time")             # v0.0.120 (D27): the estimates take it
         _said(_tunnel(variables=(_s1(), _s3(correlated_with="sigma_1", correlation=1.5))),
               "from -1 to 1")
         _said(_tunnel(variables=(_s1(correlated_with="sigma_1", correlation=0.5),)), "itself")

@@ -855,10 +855,12 @@ def statistics_values(m: md.Model) -> list[tuple[str, object, str]]:
                         low=f"{abs(v.rel_min):g}", high=f"{abs(v.rel_max):g}")
         out.append((say("fem.deciding.statistics_variable", variable=name), value,
                     say("fem.deciding.statistics_variable.why")))
-        if v.correlated_with is not None and s.method in (md.MONTE_CARLO, md.LATIN_HYPERCUBE):
+        if v.correlated_with is not None and s.method != md.SENSITIVITY:
             out.append((say("fem.deciding.statistics_correlation", variable=name),
-                        say("fem.deciding.statistics_correlation.value", rho=f"{v.correlation:g}",
-                            other=v.correlated_with),
+                        say("fem.deciding.statistics_correlation.weights"
+                            if s.method == md.POINT_ESTIMATE
+                            else "fem.deciding.statistics_correlation.value",
+                            rho=f"{v.correlation:g}", other=v.correlated_with),
                         say("fem.deciding.statistics_correlation.why")))
     return out
 

@@ -125,6 +125,12 @@ class StageValues:
     yield_elements: np.ndarray | None
     largest: float
     yielded: float
+    #: the supports (spec 027, D29): None without them, or {"liners": (keys
+    #: (B, 2) liner and beam, forces (B, 6) N V M at the start and at the end,
+    #: yielded (B,)), "bars": (keys (K, 2) bolt and bar, N (K,), at the limit
+    #: (K,)), "bolts": (keys (J,), the N of the largest magnitude (J,), the
+    #: percentage of the length at the limit (J,))}
+    supports: dict | None = None
 
 
 @dataclass
@@ -168,19 +174,58 @@ def stage_values(view: View) -> StageValues:
         per = np.zeros(n_el)
         np.maximum.at(per, mesh.point_element, hit)
         yielded = float(hit[live].sum()) / max(int(live.sum()), 1)
-    return StageValues(points, corners, nodes, tensors, hit, per, largest, yielded)
+    return StageValues(points, corners, nodes, tensors, hit, per, largest, yielded,
+                       support_values(view.results, view.stage))
 
 
-def sample(index: int, m: md.Model, variant, should_stop=None, folder=None) -> Sample:
+def support_values(r, k: int) -> dict | None:
+    """The forces of the liners and of the bolts of stage ``k`` (D29), or
+    None when the stage has none installed."""
+    from . import bolts as rb
+    from . import liners as rl
+    out = {}
+    rows = rl.rows(r, k)
+    if rows:
+        out["liners"] = (np.array([(x.liner, x.beam) for x in rows], dtype=float),
+                         np.array([(x.n_start, x.v_start, x.m_start, x.n_end, x.v_end, x.m_end)
+                                   for x in rows], dtype=float),
+                         np.array([float(x.yielded) for x in rows]))
+    found = rb.tables(r, k)
+    if found:
+        bars = [b for t in found for b in t.bars]
+        out["bars"] = (np.array([(b.bolt, b.bar) for b in bars], dtype=float),
+                       np.array([b.n for b in bars], dtype=float),
+                       np.array([float(b.at_limit) for b in bars]))
+        big, share = [], []
+        for t in found:
+            ns = [b.n for b in t.bars]
+            big.append(max(ns, key=abs) if ns else math.nan)
+            total = sum(b.s_end - b.s_start for b in t.bars)
+            share.append(100.0 * sum(b.s_end - b.s_start for b in t.bars if b.at_limit) / total
+                         if total > 0 else math.nan)
+        out["bolts"] = (np.array([t.bolt for t in found], dtype=float), np.array(big),
+                        np.array(share))
+    return out or None
+
+
+def sample_name(index: int) -> str:
+    """The file of a sample kept (D33): its number, from 1."""
+    return f"{index + 1:04d}"
+
+
+def sample(index: int, m: md.Model, variant, should_stop=None, folder=None,
+           keep: Path | None = None) -> Sample:
     """The sample ``index`` of model ``m`` (the model of the sample, already
-    with its values), calculated and read (the module's notes)."""
+    with its values), calculated and read (the module's notes); with
+    ``keep``, its results file stays there, compressed, as ``NNNN.h5`` (D33)."""
     from . import calculate as calc
     start = time.monotonic()
     where = Path(tempfile.mkdtemp(prefix="ogr_fem2d_sample_", dir=folder))
+    target = (Path(keep) if keep is not None else where) / (sample_name(index) + ".ogrfem2d")
     try:
         try:
-            done = calc.calculate(m, where / "sample.ogrfem2d", variant, should_stop=should_stop,
-                                  level=None)
+            done = calc.calculate(m, target, variant, should_stop=should_stop,
+                                  level=store.GZIP_LEVEL if keep is not None else None)
         except (md.ModelError, InputError) as err:
             return Sample(index, INVALID, str(err).strip().replace("\n", " "),
                           seconds=time.monotonic() - start)
@@ -201,40 +246,46 @@ def _work(task) -> Sample:
     it stops when the pool's event is set."""
     from ogr_core.processes import peak_memory, stop_requested
     from ..engine.strength_reduction import _variant_named
-    index, m, variant = task
+    index, m, variant, keep = task
     with solver.elastic_kept(_KEPT):
-        out = sample(index, m, _variant_named(variant), stop_requested)
+        out = sample(index, m, _variant_named(variant), stop_requested, keep=keep)
     out.memory = peak_memory()
     return out
 
 
 # ------------------------------------------------------------ accumulating
 class Moments:
-    """n, the mean and M of a set of arrays added one at a time (Welford
-    1962); ``outer``: M of the products of the last axis (a covariance)."""
+    """n, the total weight W, the mean and M of a set of arrays added one at
+    a time with their weights (Welford 1962, with weights: the plan,
+    «La ampliación»: W += w; mu += w delta / W; M += w delta (x - mu));
+    ``outer``: M of the products of the last axis (a covariance). With every
+    weight 1 the operations are those without weights, bit for bit (w delta
+    is delta)."""
 
     def __init__(self, outer: bool = False):
-        self.n, self.mean, self.m2, self.outer = 0, None, None, outer
+        self.n, self.w, self.mean, self.m2, self.outer = 0, 0.0, None, None, outer
 
-    def add(self, x) -> None:
+    def add(self, x, w: float = 1.0) -> None:
         x = np.asarray(x, dtype=float)
         self.n += 1
+        self.w += w
         if self.mean is None:
             self.mean = x.copy()
             self.m2 = (np.zeros(x.shape + x.shape[-1:]) if self.outer else np.zeros(x.shape))
             return
         delta = x - self.mean
-        self.mean = self.mean + delta / self.n
+        self.mean = self.mean + delta * w / self.w
         after = x - self.mean
-        self.m2 = self.m2 + (delta[..., :, None] * after[..., None, :] if self.outer
-                             else delta * after)
+        wd = w * delta
+        self.m2 = self.m2 + (wd[..., :, None] * after[..., None, :] if self.outer
+                             else wd * after)
 
     def variance(self, deviation: str):
         if self.mean is None:
             return None
         if deviation == st.POPULATION:
-            return self.m2 / self.n
-        return self.m2 / (self.n - 1) if self.n > 1 else np.full_like(self.m2, np.nan)
+            return self.m2 / self.w
+        return self.m2 / (self.w - 1) if self.n > 1 else np.full_like(self.m2, np.nan)
 
     def std(self, deviation: str):
         v = self.variance(deviation)
@@ -250,21 +301,45 @@ class StageMoments:
         self.nodes: dict = {}
         self.tensors: dict = {}
         self.yield_points = self.yield_elements = None
-        self.n = 0
+        self.n, self.w = 0, 0.0
+        #: the supports (D29): their keys, their moments and the weighted
+        #: counts of yielding; None once two samples disagree on what is installed
+        self.support_keys: dict | None = {}
+        self.supports: dict = {}
 
-    def add(self, v: StageValues) -> None:
+    def add(self, v: StageValues, w: float = 1.0) -> None:
         self.n += 1
+        self.w += w
         for name, src in (("points", v.points), ("corners", v.corners), ("nodes", v.nodes)):
             target = getattr(self, name)
             for q, x in src.items():
-                target.setdefault(q, Moments()).add(x)
+                target.setdefault(q, Moments()).add(x, w)
         for k, x in v.tensors.items():
-            self.tensors.setdefault(k, Moments(outer=True)).add(x)
+            self.tensors.setdefault(k, Moments(outer=True)).add(x, w)
         if v.yield_points is not None:
-            self.yield_points = (v.yield_points.copy() if self.yield_points is None
-                                 else self.yield_points + v.yield_points)
-            self.yield_elements = (v.yield_elements.copy() if self.yield_elements is None
-                                   else self.yield_elements + v.yield_elements)
+            self.yield_points = (w * v.yield_points if self.yield_points is None
+                                 else self.yield_points + w * v.yield_points)
+            self.yield_elements = (w * v.yield_elements if self.yield_elements is None
+                                   else self.yield_elements + w * v.yield_elements)
+        self._add_supports(v.supports or {}, w)
+
+    def _add_supports(self, got: dict, w: float) -> None:
+        if self.support_keys is None:
+            return
+        keys = {name: x[0] for name, x in got.items()}
+        if self.n == 1:
+            self.support_keys = keys
+        elif keys.keys() != self.support_keys.keys() or any(
+                not np.array_equal(keys[k], self.support_keys[k]) for k in keys):
+            self.support_keys, self.supports = None, {}
+            return
+        for name, (_k, a, b) in got.items():
+            self.supports.setdefault(name + "/a", Moments()).add(a, w)
+            if name == "bolts":
+                self.supports.setdefault(name + "/b", Moments()).add(b, w)
+            else:
+                prev = self.supports.get(name + "/count")
+                self.supports[name + "/count"] = w * b if prev is None else prev + w * b
 
 
 # --------------------------------------------------------------- the run
@@ -281,15 +356,15 @@ class Run:
     asked: int
 
 
-def _here(tasks, variant, on_sample, should_stop):
+def _here(tasks, variant, on_sample, should_stop, keep=None):
     with solver.elastic_kept():
         for index, m in tasks:
             if should_stop is not None and should_stop():
                 raise solver.Cancelled(f"stopped before sample {index + 1}")
-            on_sample(sample(index, m, variant, should_stop))
+            on_sample(sample(index, m, variant, should_stop, keep=keep))
 
 
-def _in_pool(tasks, variant, workers, on_sample, should_stop) -> tuple[int, int]:
+def _in_pool(tasks, variant, workers, on_sample, should_stop, keep=None) -> tuple[int, int]:
     from concurrent.futures.process import BrokenProcessPool
     from ogr_core.processes import BatchStopped, current_pool_scope, pool_scope, wait_or_stop
     from ..engine.strength_reduction import _Pool, one_blas_thread
@@ -301,7 +376,7 @@ def _in_pool(tasks, variant, workers, on_sample, should_stop) -> tuple[int, int]
             while k < len(tasks):
                 batch = tasks[k:k + held.workers]
                 try:
-                    futures = {held.pool.submit(_work, (i, m, variant.name)): j
+                    futures = {held.pool.submit(_work, (i, m, variant.name, keep)): j
                                for j, (i, m) in enumerate(batch)}
                     got = [None] * len(batch)
                     pending = set(futures)
@@ -330,33 +405,36 @@ def _in_pool(tasks, variant, workers, on_sample, should_stop) -> tuple[int, int]
 
 def run(m: md.Model, variant=solver.REFERENCE, workers: int = 1,
         progress: Callable | None = None, should_stop: Callable | None = None,
-        plan: st.Plan | None = None) -> Run:
+        plan: st.Plan | None = None, keep: Path | None = None) -> Run:
     """The probabilistic analysis of ``m`` (the module's notes), in
     ``workers`` processes at most. ``progress(sample, n_done, n)`` hears
     every sample added; ``plan``, given, instead of the model's (a test
-    gives one that the rules would not let through)."""
+    gives one that the rules would not let through); ``keep``, the folder
+    where every sample's results file stays (D33). The rows of weight 0
+    are not calculated (D27); each sample is added with its weight."""
     p = st.plan(m) if plan is None else plan
     base = replace(m, solver=replace(m.solver, cpu_percent=1))   # the trials in series (D12)
-    tasks = [(i, st.with_values(base, p.variables, row)) for i, row in enumerate(p.values)]
+    tasks = [(i, st.with_values(base, p.variables, p.values[i])) for i in p.computed]
+    n = len(tasks)
     rows: list[Sample] = []
     stages: list[StageMoments] = [StageMoments() for _ in m.stages]
 
     def on_sample(s: Sample) -> None:
         rows.append(s)
         for k, v in enumerate(s.stages):
-            stages[k].add(v)
+            stages[k].add(v, p.weight(s.index))
         if progress is not None:
-            progress(s, len(rows), p.n)
+            progress(s, len(rows), n)
 
     status, reason = store.COMPLETE, ""
-    used = asked = max(1, min(int(workers), p.n))
+    used = asked = max(1, min(int(workers), n))
     try:
         if used == 1:
-            _here(tasks, variant, on_sample, should_stop)
+            _here(tasks, variant, on_sample, should_stop, keep)
         else:
-            used, asked = _in_pool(tasks, variant, used, on_sample, should_stop)
+            used, asked = _in_pool(tasks, variant, used, on_sample, should_stop, keep)
     except solver.Cancelled as err:
-        status, reason = store.CANCELLED, f"stopped after {len(rows)} of {p.n} samples: {err}"
+        status, reason = store.CANCELLED, f"stopped after {len(rows)} of {n} samples: {err}"
     return Run(status, reason, p, rows, stages, used, asked)
 
 
@@ -407,7 +485,7 @@ def _nan(v) -> float:
     return math.nan if v is None else float(v)
 
 
-def written(m: md.Model, r: Run) -> tuple[dict, dict, list]:
+def written(m: md.Model, r: Run, kept: str = "") -> tuple[dict, dict, list]:
     """What ``store.Writer.add_statistics`` writes of the run ``r`` of ``m``
     (D16): the attributes, the rows of the samples computed, and per stage
     (n, given, arrays), None where no sample reached it."""
@@ -421,7 +499,7 @@ def written(m: md.Model, r: Run) -> tuple[dict, dict, list]:
     attrs = dict(method=p.method, samples=p.n, seed=-1 if p.seed is None else int(p.seed),
                  points=-1 if p.points is None else int(p.points), deviation=p.deviation,
                  variables=variables, status=r.status, reason=r.reason, workers=r.workers,
-                 asked=r.asked)
+                 asked=r.asked, kept=kept)
     n_st = len(r.stages)
     done = r.samples
     largest = np.full((len(done), n_st), np.nan)
@@ -436,7 +514,8 @@ def written(m: md.Model, r: Run) -> tuple[dict, dict, list]:
                 largest=largest, yielded=yielded,
                 factor=np.asarray([_nan(s.factor) for s in done], dtype=float),
                 factor_reason=[s.factor_reason or "" for s in done],
-                seconds=np.asarray([s.seconds for s in done], dtype=float))
+                seconds=np.asarray([s.seconds for s in done], dtype=float),
+                weight=np.asarray([p.weight(s.index) for s in done], dtype=float))
     stages = []
     for sm in r.stages:
         if sm.n == 0:
@@ -445,7 +524,7 @@ def written(m: md.Model, r: Run) -> tuple[dict, dict, list]:
         if p.deviation == st.NO_DEVIATION:
             given = False
         elif p.deviation == st.POPULATION:
-            given = sm.n == p.n                              # every point (D6)
+            given = sm.n == len(p.computed)                  # every point (D6, D27)
         else:
             given = sm.n >= 2
         arrays = {}
@@ -458,7 +537,32 @@ def written(m: md.Model, r: Run) -> tuple[dict, dict, list]:
                 arrays[f"tensors/{kind}/mean"] = mo.mean
                 arrays[f"tensors/{kind}/cov"] = mo.variance(p.deviation)
             if sm.yield_points is not None:
-                arrays["yield/points"] = sm.yield_points / sm.n
-                arrays["yield/elements"] = sm.yield_elements / sm.n
+                arrays["yield/points"] = sm.yield_points / sm.w
+                arrays["yield/elements"] = sm.yield_elements / sm.w
+            if sm.support_keys:
+                arrays.update(_support_arrays(sm, p.deviation))
         stages.append((sm.n, given, arrays))
     return attrs, rows, stages
+
+
+def _support_arrays(sm: StageMoments, deviation: str) -> dict:
+    """The statistics of the supports of a stage (D29), by their path in
+    ``/statistics/stages/NNNN``."""
+    out = {}
+    keys, got = sm.support_keys, sm.supports
+    if "liners" in keys:
+        mo = got["liners/a"]
+        out.update({"liners/keys": keys["liners"], "liners/mean": mo.mean,
+                    "liners/std": mo.std(deviation), "liners/yield": got["liners/count"] / sm.w})
+    if "bars" in keys:
+        mo = got["bars/a"]
+        out.update({"bolts/bars/keys": keys["bars"], "bolts/bars/mean": mo.mean,
+                    "bolts/bars/std": mo.std(deviation),
+                    "bolts/bars/at_limit": got["bars/count"] / sm.w})
+    if "bolts" in keys:
+        big, share = got["bolts/a"], got["bolts/b"]
+        out.update({"bolts/bolts/keys": keys["bolts"], "bolts/bolts/max_mean": big.mean,
+                    "bolts/bolts/max_std": big.std(deviation),
+                    "bolts/bolts/limit_mean": share.mean,
+                    "bolts/bolts/limit_std": share.std(deviation)})
+    return out

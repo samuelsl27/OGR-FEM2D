@@ -375,7 +375,8 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
             if status == store.CANCELLED or done[0] == store.CANCELLED:
                 stats = ("", "not done: the calculation was stopped before it")
             else:
-                stats = _statistics(w, m, variant, time.monotonic() - began, tell, should_stop)
+                stats = _statistics(w, m, variant, time.monotonic() - began, tell, should_stop,
+                                    path)
         w.finish(status, stopped, reason)
     tell(FINISHED, k, status=status, reason=reason)
     return Calculated(path, status, k, stopped, reason, reached, smallest, *done, *stats)
@@ -392,8 +393,16 @@ def statistics_input(m: md.Model) -> None:
         raise md.ModelError([Problem("statistics", where, why) for where, why in bad])
 
 
-def _statistics(w, m, variant, base_seconds, tell, should_stop) -> tuple[str, str]:
-    """The probabilistic analysis written in ``/statistics``: (status, why)."""
+def samples_folder(results) -> Path:
+    """``<root>.samples`` beside ``<root>.h5``: the samples kept (spec 027, D33)."""
+    return Path(results).with_suffix(".samples")
+
+
+def _statistics(w, m, variant, base_seconds, tell, should_stop, results) -> tuple[str, str]:
+    """The probabilistic analysis written in ``/statistics``: (status, why).
+    The folder of the samples kept is made again every time (D33): emptied,
+    and filled only when the model asks to keep them."""
+    import shutil
     from ogr_core.processes import workers_for_share
     from ..model import statistics as stx
     from . import probabilistic as pr
@@ -406,10 +415,17 @@ def _statistics(w, m, variant, base_seconds, tell, should_stop) -> tuple[str, st
         tell(SAMPLE, len(m.stages) - 1, sample=s.index + 1, samples_done=done, samples=total,
              failed=failed[0], sample_status=s.status, reason=s.reason)
 
-    r = pr.run(m, variant, workers_for_share(m.solver.cpu_percent), heard, should_stop)
-    w.add_statistics(*pr.written(m, r))
+    folder = samples_folder(results)
+    shutil.rmtree(folder, ignore_errors=True)
+    keep = None
+    if m.statistics.keep_samples:
+        folder.mkdir(parents=True, exist_ok=True)
+        keep = folder
+    r = pr.run(m, variant, workers_for_share(m.solver.cpu_percent), heard, should_stop,
+               keep=keep)
+    w.add_statistics(*pr.written(m, r, folder.name if keep is not None else ""))
     tell(STATISTICS_DONE, len(m.stages) - 1, status=r.status, reason=r.reason,
-         samples_done=len(r.samples), samples=r.plan.n, failed=failed[0])
+         samples_done=len(r.samples), samples=n, failed=failed[0])
     return r.status, r.reason
 
 

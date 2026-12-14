@@ -30,8 +30,9 @@ the engine: what the model's ``statistics`` (``model.Statistics``) asks.
     the variable k at its mean plus sigma_k when bit k of i is set and
     minus when not. The moments of an output by Eq. 1, E(Y^n) = sum w
     y^n, so its standard deviation is that of the population (D8);
-    Rosenblueth's weights for correlated variables (Fig. 1, p. 3813) are
-    not used: the point estimates take independent variables (D9);
+    with a correlation (D27), Rosenblueth's weights (Fig. 1, p. 3813), in a
+    product over the pairs (``point_weights``), and a point of weight 0 is
+    not calculated;
   - **Monte Carlo and the Latin hypercube**: those of the core
     (``ogr_core.statistics.sample_variables``) with the model's seed and a
     ``Distribution`` per variable whose mean is the model's value, in the
@@ -262,6 +263,8 @@ def problems(m: md.Model) -> list[tuple[str, str]]:
             isinstance(s.samples, int) and not isinstance(s.samples, bool)
             and MIN_SAMPLES <= s.samples <= MAX_SAMPLES):
         add("statistics", f"the samples are a whole number from {MIN_SAMPLES} to {MAX_SAMPLES}")
+    if not isinstance(s.keep_samples, bool):
+        add("statistics", "keeping the samples is true or false")
     if not (isinstance(s.seed, int) and not isinstance(s.seed, bool) and s.seed >= 0):
         add("statistics", "the seed is a whole number >= 0")
     if s.method == md.SENSITIVITY and not (isinstance(s.points, int) and not isinstance(
@@ -290,9 +293,8 @@ def problems(m: md.Model) -> list[tuple[str, str]]:
         if not isinstance(v, md.RandomVariable) or v.correlated_with is None:
             continue
         where = variable_name(v)
-        if s.method in (md.POINT_ESTIMATE, md.SENSITIVITY):
-            add(where, "the point estimates and the sensitivity take independent variables: "
-                       "remove the correlation")
+        if s.method == md.SENSITIVITY:
+            add(where, "the sensitivity sweeps one variable at a time: remove the correlation")
             continue
         other = (v.target, v.target_id, v.correlated_with)
         if v.correlated_with == v.parameter:
@@ -333,16 +335,53 @@ def point_estimates(means, sigmas) -> np.ndarray:
     return means[None, :] + signs * sigmas[None, :]
 
 
-def point_moments(values) -> tuple[np.ndarray, np.ndarray]:
+def correlated_pairs(variables) -> list[tuple[int, int, float]]:
+    """(a, b, rho) of every correlation of ``variables``: b the variable
+    that names a, both of the same object (the rules make the pairs
+    disjoint, D9, D27)."""
+    out = []
+    for b, v in enumerate(variables):
+        if v.correlated_with is None:
+            continue
+        a = next(j for j, w in enumerate(variables)
+                 if (w.target, w.target_id, w.parameter) == (v.target, v.target_id,
+                                                             v.correlated_with))
+        out.append((a, b, float(v.correlation)))
+    return out
+
+
+def point_weights(n: int, pairs) -> tuple[float, ...]:
+    """The weights of the 2^n points (in the order of ``point_estimates``)
+    with the correlations ``pairs`` (disjoint), times 2^n: the product over
+    the pairs of 1 + s_a s_b rho (Rosenblueth 1975, Fig. 1: (1 +- rho)/4 for
+    one pair; Fig. 2 with one rho not nil), so that they are 1 each
+    without correlation. They add up to 2^n (plan, «La ampliación»)."""
+    out = []
+    for i in range(2 ** n):
+        w = 1.0
+        for a, b, rho in pairs:
+            sa = 1.0 if (i >> a) & 1 else -1.0
+            sb = 1.0 if (i >> b) & 1 else -1.0
+            w *= 1.0 + sa * sb * rho
+        out.append(w)
+    return tuple(out)
+
+
+def point_moments(values, weights=None) -> tuple[np.ndarray, np.ndarray]:
     """(mean, standard deviation) of the outputs ``values`` (one row per
     point) by Rosenblueth (1975), Eq. 1 with n = 1 and 2: mean = sum w f,
     sigma^2 = sum w f^2 - mean^2, w = 1/2^n (the population's; with one
     variable, his Eqs. 9 and 10). For the identity of the plan; the run
     uses the accumulators, which give the same."""
     f = np.asarray(values, dtype=float)
-    w = 1.0 / len(f)
-    mean = w * f.sum(axis=0)
-    return mean, np.sqrt(np.maximum(w * (f * f).sum(axis=0) - mean * mean, 0.0))
+    if weights is None:
+        w = 1.0 / len(f)
+        mean = w * f.sum(axis=0)
+        return mean, np.sqrt(np.maximum(w * (f * f).sum(axis=0) - mean * mean, 0.0))
+    w = np.asarray(weights, dtype=float) / float(np.sum(weights))
+    w = w.reshape((-1,) + (1,) * (f.ndim - 1))
+    mean = (w * f).sum(axis=0)
+    return mean, np.sqrt(np.maximum((w * f * f).sum(axis=0) - mean * mean, 0.0))
 
 
 @dataclass(frozen=True)
@@ -359,10 +398,22 @@ class Plan:
     seed: int | None
     points: int | None
     swept: tuple[int, ...] = ()
+    #: the weight of every row (spec 027, D27, D28): of the point estimates with
+    #: correlation, Rosenblueth's (Fig. 1) times 2^n, 1 without (the rows of weight
+    #: 0 are not calculated); None for the other methods (each sample counts 1)
+    weights: tuple[float, ...] | None = None
 
     @property
     def n(self) -> int:
         return len(self.values)
+
+    def weight(self, i: int) -> float:
+        return 1.0 if self.weights is None else self.weights[i]
+
+    @property
+    def computed(self) -> tuple[int, ...]:
+        """The rows calculated: those of a weight above 0."""
+        return tuple(i for i in range(self.n) if self.weight(i) > 0.0)
 
 
 def plan(m: md.Model) -> Plan:
@@ -373,7 +424,9 @@ def plan(m: md.Model) -> Plan:
     means = tuple(value_of(m, v.key) for v in variables)
     if s.method == md.POINT_ESTIMATE:
         values = point_estimates(means, [v.std_dev for v in variables])
-        return Plan(s.method, variables, means, values, POPULATION, None, None)
+        pairs = correlated_pairs(variables)
+        weights = point_weights(len(variables), pairs) if pairs else None
+        return Plan(s.method, variables, means, values, POPULATION, None, None, (), weights)
     if s.method == md.SENSITIVITY:
         rows, swept = [], []
         for k, v in enumerate(variables):
@@ -406,7 +459,11 @@ def calculations(m: md.Model) -> int:
     s = m.statistics
     n = len(s.variables)
     if s.method == md.POINT_ESTIMATE:
-        return 2 ** n
+        try:
+            pairs = correlated_pairs(s.variables)
+        except StopIteration:                 # a correlation with no partner: the rules say it
+            pairs = []
+        return sum(w > 0.0 for w in point_weights(n, pairs)) if pairs else 2 ** n
     if s.method == md.SENSITIVITY:
         return n * s.points
     return s.samples
@@ -453,6 +510,8 @@ def check_points(m: md.Model, p: Plan | None = None) -> list[tuple[str, str]]:
     p = plan(m) if p is None else p
     out = []
     for i, row in enumerate(p.values):
+        if p.weight(i) <= 0.0:
+            continue                         # not calculated (D27)
         for prob in md.sample_problems(with_values(m, p.variables, row)):
             values = ", ".join(f"{v.parameter} = {x:g}" for v, x in zip(p.variables, row))
             out.append((f"point {i + 1} of the point estimates ({values})", str(prob)))

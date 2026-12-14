@@ -86,17 +86,20 @@ propone la rama corta (AGENTS.md).
 
 ### Parte E — v0.0.120: el motor
 
-- [ ] T12. **La correlación en las estimas puntuales y los pesos** (D27, D28).
+- [x] T12. **La correlación en las estimas puntuales y los pesos** (D27, D28).
 
   *Hecho cuando:* los pesos de la Fig. 1 y de la Fig. 2 (una ρ) exactos y su suma 1; la salida
   lineal con correlación exacta (la identidad con la covarianza); Welford con pesos igual a la ec. 1
   directa (10⁻¹²) y, sin pesos, los mismos bits que la v0.0.119; un vértice de peso 0 no se calcula.
-- [ ] T13. **La estadística de los soportes** (D29).
+- [x] T13. **La estadística de los soportes** (D29).
 
   *Hecho cuando:* un túnel revestido y bulonado da, por fase, la media y la desviación de N, V y M de
   cada viga y de N de cada barra, el mayor N y el porcentaje en el límite; las probabilidades.
-- [ ] T14. **Guardar las muestras y el archivo 24** (D33, D34): la carpeta, rehecha al calcular otra
+- [x] T14. **Guardar las muestras y el archivo 24** (D33, D34): la carpeta, rehecha al calcular otra
   vez; la huella sin `keep_samples`; el changelog, la versión 0.0.120, la suite entera.
+
+  *T12 a T14 hechas el 2026-12-14* (CHANGELOG_v0.0.120). D27–D38 aprobadas por la propietaria
+  («si»). Mutaciones, 3 de 3.
 
 ### Parte F — v0.0.121: la lectura y las operaciones
 

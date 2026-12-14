@@ -188,6 +188,11 @@ STATISTICS_ATTRS = ("method", "samples", "seed", "points", "deviation", "variabl
                     "reason", "workers", "asked")
 STATISTICS_ROWS = ("values", "status", "reason", "stages_reached", "largest", "yielded",
                    "factor", "factor_reason", "seconds")
+#: written since v0.0.120 (spec 027, D27, D33): the weight of every sample
+#: and the folder of the samples kept; a file of before is read without them
+#: (the weights 1, no folder)
+STATISTICS_OPTIONAL_ROWS = ("weight",)
+STATISTICS_OPTIONAL_ATTRS = ("kept",)
 STATISTICS_STATUSES = (COMPLETE, CANCELLED)
 #: the fields of the flow of a stage (optional; spec 017, D10)
 FLOW_FIELDS = ("head", "triangles", "parent", "velocity", "gradient", "kr", "permeability",
@@ -811,10 +816,14 @@ class Writer:
             raise ValueError(f"status {attrs.get('status')!r} is not one of "
                              f"{STATISTICS_STATUSES}")
         g = self.f.create_group("statistics")
-        for k in STATISTICS_ATTRS:
+        for k in STATISTICS_ATTRS + STATISTICS_OPTIONAL_ATTRS:
+            if k not in attrs:
+                continue
             v = attrs[k]
             g.attrs[k] = json.dumps(v) if isinstance(v, (list, dict, tuple)) else v
-        for k in STATISTICS_ROWS:
+        for k in STATISTICS_ROWS + STATISTICS_OPTIONAL_ROWS:
+            if k not in rows:
+                continue
             v = rows[k]
             if k in ("status", "reason", "factor_reason"):
                 g.create_dataset(k, data=np.array(list(v), dtype=h5py.string_dtype()))
@@ -1403,15 +1412,19 @@ class Results:
             if "statistics" not in f:
                 return None
             g = f["statistics"]
-            attrs = {}
-            for k in STATISTICS_ATTRS:
+            attrs = {"kept": ""}
+            for k in STATISTICS_ATTRS + tuple(x for x in STATISTICS_OPTIONAL_ATTRS
+                                              if x in g.attrs):
                 v = g.attrs[k]
                 v = _text(v) if isinstance(v, (str, bytes)) else v
                 if k == "variables":
                     v = json.loads(v)
                 attrs[k] = v.item() if hasattr(v, "item") else v
             rows = {}
-            for k in STATISTICS_ROWS:
+            n_rows = g["values"].shape[0]
+            if "weight" not in g:
+                rows["weight"] = np.ones(n_rows)
+            for k in STATISTICS_ROWS + tuple(x for x in STATISTICS_OPTIONAL_ROWS if x in g):
                 d = g[k][()]
                 rows[k] = ([_text(x) for x in d] if d.dtype.kind in ("O", "S", "U") else d)
             stages = {}

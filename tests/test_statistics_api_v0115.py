@@ -116,7 +116,7 @@ class TestTheFile:
                         correlation=-0.4)))
         text = ogr_file.dumps(m)
         d = json.loads(text)
-        assert d["format_version"] == 23 == ogr_file.FORMAT_VERSION
+        assert d["format_version"] == 24 == ogr_file.FORMAT_VERSION
         assert d["statistics"]["method"] == md.MONTE_CARLO
         assert d["statistics"]["variables"][1]["correlated_with"] == "sigma_1"
         back = ogr_file.loads(text)
@@ -128,7 +128,7 @@ class TestTheFile:
         d["format_version"] = 22
         back = ogr_file.loads(json.dumps(d))
         assert back == _models.tunnel() and back.statistics == md.Statistics()
-        assert json.loads(ogr_file.dumps(back))["format_version"] == 23
+        assert json.loads(ogr_file.dumps(back))["format_version"] == 24
         d = json.loads(ogr_file.dumps(_with_stats(variables=(S1,))))
         d["format_version"] = 22
         _refused(lambda: ogr_file.loads(json.dumps(d)), ogr_file.FileFormatError, "statistics")
@@ -177,9 +177,10 @@ class TestTheOperations:
         assert got["variable"]["mean"] == 30000.0 and got["calculations"] == 100
         call("random_variable_set", target="field", parameter="sigma_3", std_dev=2000.0,
              rel_min=4000.0, rel_max=4000.0, correlated_with="sigma_1", correlation=-0.5)
-        # the correlation with the point estimates: refused by its rule
-        _refused(lambda: call("statistics_configure", active=True, method="point_estimate"),
-                 InvalidArgument, "independent")
+        # the correlation with the sensitivity: refused by its rule (the point estimates
+        # take it since v0.0.120, D27)
+        _refused(lambda: call("statistics_configure", active=True, method="sensitivity"),
+                 InvalidArgument, "one variable at a time")
         got = call("statistics_configure", active=True)
         assert got["calculations"] == 100 and not got["warning"]
         m = ws.get(pid).project.model

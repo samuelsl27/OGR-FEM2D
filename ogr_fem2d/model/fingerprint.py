@@ -359,6 +359,7 @@ def model_fingerprint(m) -> str:
     # material or joint property by its place
     stats = d.pop("statistics", None)
     if stats is not None and stats["active"]:
+        stats.pop("keep_samples", None)            # changes no number (D33)
         places = {"material": [x.id for x in m.materials],
                   "joint": [x.id for x in m.joint_properties]}
         for v in stats["variables"]:

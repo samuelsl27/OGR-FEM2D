@@ -264,7 +264,10 @@ Las filas de las muestras calculadas, en su orden (una por muestra; las de una c
 llegaron): `values` (N × n), `status` (`complete`, `incomplete` o `invalid`), `reason`,
 `stages_reached`, `largest` y `yielded` (N × fases: el mayor desplazamiento y la fracción de puntos
 plastificados; NaN donde no llegó), `factor` (NaN sin factor), `factor_reason` (el motivo del SSR de
-la muestra) y `seconds`.
+la muestra), `seconds` y, desde la v0.0.120, `weight` (el peso de la muestra por 2ⁿ: 1 sin
+correlación; con correlación en las estimas puntuales, el de Rosenblueth 1975, Fig. 1; un archivo
+de antes se lee con 1). El atributo `kept` (v0.0.120) nombra la carpeta de las muestras guardadas
+(`<raíz>.samples`, un `NNNN.h5` por muestra, D33), vacío sin ellas.
 
 `/statistics/stages/NNNN` (solo las fases a las que llegó alguna muestra): atributos `n` (las
 muestras que cuenta) y `given` (si tiene estadísticos: con estimas puntuales, solo si están todos
@@ -279,7 +282,13 @@ positiva, D1 de la 005):
   usuario (`stress`, `effective_stress` con agua, `strain`), para la desviación de una combinación
   lineal de sus componentes;
 - `yield/points` (P) y `yield/elements` (E): la fracción de muestras en que el punto (algún punto del
-  elemento) plastificó.
+  elemento) plastificó (con pesos, la fracción pesada);
+- desde la v0.0.120, con soportes instalados (D29): `liners/keys` (B × 2: revestimiento y viga),
+  `liners/mean` y `std` (B × 6: N, V y M al principio y al final; N compresión positiva),
+  `liners/yield` (B); `bolts/bars/keys` (K × 2: bulón y barra), `bolts/bars/mean`, `std` y
+  `at_limit` (K; N tracción positiva, por bulón); `bolts/bolts/keys` (J), `max_mean` y `max_std` (el
+  N de mayor valor absoluto de cada bulón), `limit_mean` y `limit_std` (el porcentaje de su longitud
+  en el límite).
 
 Las magnitudes son las del catálogo que la fase tiene, menos el ángulo, los ejes del material, las
 juntas ubicuas y los estados de las leyes (`probabilistic.quantities_of`). `Results.statistic(k,

@@ -607,5 +607,11 @@ solo se acepta en un archivo de la 22.
   sobre la media) y la correlación con otro parámetro del mismo objeto (`null`: ninguna). **La
   media no se escribe**: es el valor del modelo (D4).
 
+### Versión 24 (spec 027, ampliación, D34)
+
+- `statistics.keep_samples`: si se guarda el archivo de resultados de cada muestra (en
+  `<raíz>.samples`, D33); no cambia ningún número y queda fuera de la huella. Un archivo de la 23 se
+  lee con `false` y se escribe como 24.
+
 Un archivo de la 22 se lee sin análisis y se escribe como 23. La huella lleva el análisis solo
 cuando está activo, con el material o la propiedad de cada variable por su lugar.

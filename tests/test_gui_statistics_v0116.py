@@ -177,9 +177,9 @@ class TestTheSettings:
                                       S1))) as o:
             dlg = o.w.statistics_settings_dialog()
             dlg.active.setChecked(True)
-            dlg.method_buttons[md.POINT_ESTIMATE].setChecked(True)
+            dlg.method_buttons[md.SENSITIVITY].setChecked(True)
             dlg._accept()
-            assert dlg.result() != 1 and "independent" in dlg.error.text()
+            assert dlg.result() != 1 and "one variable at a time" in dlg.error.text()
             assert o.steps() == []
 
 

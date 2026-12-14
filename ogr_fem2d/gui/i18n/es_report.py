@@ -838,6 +838,8 @@ ES = {
         "truncan por los límites relativos (spec 027, D4, D9)",
     "Probabilistic: correlation of {variable}": "Probabilístico: correlación de {variable}",
     "{rho} with {other}, by ranks": "{rho} con {other}, por rangos",
+    "{rho} with {other}, by Rosenblueth's weights (1975, Fig. 1)":
+        "{rho} con {other}, por los pesos de Rosenblueth (1975, Fig. 1)",
     "the core's reordering by ranks keeps each marginal (spec 027, D9)":
         "la reordenación por rangos del núcleo conserva cada marginal (spec 027, D9)",
     "SSR: first factor": "SSR: primer factor",
