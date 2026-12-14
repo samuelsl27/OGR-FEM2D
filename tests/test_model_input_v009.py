@@ -157,6 +157,8 @@ CASES = {
         T.materials[0], families=(md.JointFamily(30.0, "none"),)),)), "material"),
     "ubiquitous": (replace(T, ubiquitous=md.Ubiquitous((md.JointFamily(30.0, "none"),))),
                    "ubiquitous joints"),
+    # spec 027 (D15): the probabilistic analysis active without a random variable
+    "statistics": (replace(T, statistics=md.Statistics(True)), "statistics"),
 }
 
 

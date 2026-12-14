@@ -33,6 +33,12 @@ Since spec 009 (T12) the strength reduction too: each trial as it ends
 interval), and a cancel stops it and ends the job cancelled, with the
 stages written.
 
+Since spec 027 (D18) the probabilistic analysis too: its start (how many
+calculations, the seconds the base took) and every sample added (its
+number, its state, how many are done and how many failed), carried in
+``samples``; a cancel stops it and ends the job cancelled, with the base
+written.
+
 The job ends ``done`` also when a stage could not be solved (``incomplete``):
 its summary says which stage, the engine's error (RF-11) and, of a stage
 that did not converge, the load factor it reached and the smallest increment
@@ -79,6 +85,7 @@ def run_calculation(ctx):
 
     recent: list = []                 # [stage, increment, iteration, residual], the last RECENT
     trials: list = []                 # [factor, converged] of every trial of the SSR heard
+    samples: list = []                # [sample, status] of every sample heard (spec 027)
     state = {"seen": 0, "written": float("-inf"), "asked": float("-inf"), "stop": False}
 
     def progress(p: calc.Progress) -> None:
@@ -106,6 +113,15 @@ def run_calculation(ctx):
                          trials=p.trials, lower=p.lower, upper=p.upper, status=p.status,
                          reason=p.reason, seen=state["seen"], recent=list(recent))
             return
+        if p.event in (calc.STATISTICS_STARTED, calc.SAMPLE, calc.STATISTICS_DONE):
+            if p.event == calc.SAMPLE:
+                samples.append([p.sample, p.sample_status])
+            ctx.progress(p.samples_done, p.samples, event=p.event, samples_done=p.samples_done,
+                         samples_total=p.samples, failed=p.failed, sample=p.sample,
+                         sample_status=p.sample_status, seconds=p.seconds, status=p.status,
+                         reason=p.reason, samples=list(samples), seen=state["seen"],
+                         recent=list(recent))
+            return
         ctx.progress(done, p.stages, event=p.event, stage=p.stage_id, stage_name=p.stage_name,
                      solved=p.solved, step=p.steps, iteration=p.iteration, status=p.status,
                      seen=state["seen"], recent=list(recent))
@@ -124,12 +140,16 @@ def run_calculation(ctx):
         raise JobCancelled(done.reason)
     if done.ssr_status == store.CANCELLED:
         raise JobCancelled(done.ssr_reason)
+    if done.statistics_status == store.CANCELLED:
+        raise JobCancelled(done.statistics_reason)
     summary = {"results": str(done.path), "status": done.status, "stages": done.stages,
                "stopped_at": done.stopped_at, "reason": done.reason,
                "reached": done.reached, "smallest": done.smallest,
                "ssr_status": done.ssr_status, "ssr_factor": done.ssr_factor,
-               "ssr_reason": done.ssr_reason}
-    return dict(summary, seen=state["seen"], recent=list(recent), ssr=list(trials)), summary
+               "ssr_reason": done.ssr_reason, "statistics_status": done.statistics_status,
+               "statistics_reason": done.statistics_reason}
+    return dict(summary, seen=state["seen"], recent=list(recent), ssr=list(trials),
+                samples=list(samples)), summary
 
 
 def run_mesh(ctx):

@@ -21,14 +21,14 @@ propone la rama corta (AGENTS.md).
 
 ## Parte A — v0.0.114: las variables, el muestreo y el cálculo
 
-- [ ] T1. **Las variables y el plan** (`model/statistics.py`, `Model.statistics`, la regla).
+- [x] T1. **Las variables y el plan** (`model/statistics.py`, `Model.statistics`, la regla).
 
   *Hecho cuando:* los parámetros ofrecidos son los de D3 (y no los de un material sin usar ni los
   que no tienen valor); cada regla de D15 con su frase; las estimas puntuales dan la media y la
   desviación exactas de una lineal y la media exacta de x² (y no su varianza, 2σ⁴ menos); el plan
   de Monte Carlo y del hipercubo, el del núcleo con la semilla; la correlación de rangos aplicada;
   la sensibilidad con sus P puntos.
-- [ ] T2. **El cálculo** (`results/probabilistic.py`, `store`, `calculate`, el progreso).
+- [x] T2. **El cálculo** (`results/probabilistic.py`, `store`, `calculate`, el progreso).
 
   *Hecho cuando:* en un modelo pequeño, un plan con todas las muestras en la media (σ = 0 lo niega
   la regla: se da el plan al ejecutor) da cada muestra igual al base, bit a bit; 1 y 4 procesos,
@@ -36,11 +36,17 @@ propone la rama corta (AGENTS.md).
   números, otra semilla, otros; una muestra inválida y una que no converge, contadas con su porqué;
   las estimas puntuales sin un punto no dan la fase; el SSR por muestra y los dos PF; la
   cancelación; `/statistics` leído.
-- [ ] T3. **La sensibilidad y la medida del coste**: u ∝ 1/E y u ∝ γ; el cruce; el tiempo por
+- [x] T3. **La sensibilidad y la medida del coste**: u ∝ 1/E y u ∝ γ; el cruce; el tiempo por
   muestra en el caso 005 y el umbral del aviso (D14).
-- [ ] T4. **Regla 7 y cierre de la parte A**: método, muestras, semilla, correlación, límites,
+- [x] T4. **Regla 7 y cierre de la parte A**: método, muestras, semilla, correlación, límites,
   σ, puntos y umbral mueven el número; `docs/resultados/formato.md`; el changelog, la versión
   0.0.114, la suite entera.
+
+  *T1 a T4 hechas el 2026-12-14* (CHANGELOG_v0.0.114). Lo encontrado: Rosenblueth (1975) no se pudo
+  bajar; la normal de P06 da 39.21 %, no 35.21 %; **`Calculated.path` es `None` en un cálculo
+  `incomplete`** (un fallo de antes, rodeado y sin corregir, para su OK); el caso 005 tarda 20 s
+  (el umbral de 200 cálculos); D18 revisada (el probabilístico también con el base incompleto).
+  Mutaciones, 8 de 8.
 
 ## Parte B — v0.0.115: el archivo, la huella, las operaciones y la lectura
 

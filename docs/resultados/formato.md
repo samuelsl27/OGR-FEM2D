@@ -244,6 +244,47 @@ resistencia. Una prueba que no convergió solo tiene sus `increments`.
 `Results.trial(j)` lee los campos de la prueba `j` como la única fase de un archivo, así que lo que
 lee una fase lee una prueba: su recuperación, sus consultas y su dibujo.
 
+### `/statistics` (opcional, v0.0.114: el análisis probabilístico, spec 027)
+
+Spec 027, D7 y D16. Sin cambiar `format_version`: un archivo sin él se lee como antes
+(`Results.statistics()` es `None`). Lo escribe `calculate` después de las fases y el SSR del cálculo
+con las medias (el «base», D5), que son las fases de siempre. Atributos:
+
+| Qué | Qué es |
+|---|---|
+| `method` | `point_estimate`, `monte_carlo`, `latin_hypercube` o `sensitivity` |
+| `samples` | los cálculos del plan (2ⁿ, N, o n × puntos) |
+| `seed`, `points` | la semilla (−1 si el método no la usa) y los puntos de la sensibilidad (−1 si no) |
+| `deviation` | `population` (estimas puntuales, la ec. 2 de T08), `sample` (n − 1) o `none` (D8) |
+| `variables` | JSON: cada variable con su objeto, su id, su parámetro, su dispersión y su **media** (el valor del modelo) |
+| `status`, `reason` | `complete` o `cancelled`, y por qué |
+| `workers`, `asked` | los procesos con que terminó y los pedidos (D13) |
+
+Las filas de las muestras calculadas, en su orden (una por muestra; las de una cancelada, las que
+llegaron): `values` (N × n), `status` (`complete`, `incomplete` o `invalid`), `reason`,
+`stages_reached`, `largest` y `yielded` (N × fases: el mayor desplazamiento y la fracción de puntos
+plastificados; NaN donde no llegó), `factor` (NaN sin factor), `factor_reason` (el motivo del SSR de
+la muestra) y `seconds`.
+
+`/statistics/stages/NNNN` (solo las fases a las que llegó alguna muestra): atributos `n` (las
+muestras que cuenta) y `given` (si tiene estadísticos: con estimas puntuales, solo si están todos
+los puntos; en la sensibilidad, nunca). Con `given`, en el convenio del usuario (compresión
+positiva, D1 de la 005):
+
+- `points/<magnitud>/mean`, `std` (P): en los puntos de integración;
+- `corners/<magnitud>/mean`, `std` (E × nudos del elemento): el valor recuperado de cada muestra en
+  los nudos de cada elemento, el que se dibuja;
+- `nodes/<magnitud>/mean`, `std` (N): los desplazamientos;
+- `tensors/<tensor>/mean` (P × 4) y `cov` (P × 4 × 4): la media y la covarianza del tensor del
+  usuario (`stress`, `effective_stress` con agua, `strain`), para la desviación de una combinación
+  lineal de sus componentes;
+- `yield/points` (P) y `yield/elements` (E): la fracción de muestras en que el punto (algún punto del
+  elemento) plastificó.
+
+Las magnitudes son las del catálogo que la fase tiene, menos el ángulo, los ejes del material, las
+juntas ubicuas y los estados de las leyes (`probabilistic.quantities_of`). `Results.statistic(k,
+path)` lee un arreglo.
+
 ## Calcular y abrir (`results.calculate`)
 
 - `calculate(modelo, ruta_del_ogrfem2d)` traduce el modelo (spec 004), resuelve fase a fase

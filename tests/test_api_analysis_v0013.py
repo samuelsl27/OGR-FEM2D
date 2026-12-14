@@ -157,8 +157,10 @@ class TestTheTargetInProcess:
             # the job's result: its summary, the iterations heard (spec 007, T13) and the trials
             # of the strength reduction heard (spec 009, T17; none here: the model has no SSR)
             assert {k: payload[k] for k in summary} == summary
-            assert set(payload) - set(summary) == {"seen", "recent", "ssr"}
-            assert payload["seen"] == 2 and payload["ssr"] == []
+            # and the samples of the probabilistic analysis heard (spec 027; none here)
+            assert set(payload) - set(summary) == {"seen", "recent", "ssr", "samples"}
+            assert payload["seen"] == 2 and payload["ssr"] == [] and payload["samples"] == []
+            assert (summary["statistics_status"], summary["statistics_reason"]) == ("", "")
             assert (summary["ssr_status"], summary["ssr_factor"], summary["ssr_reason"]) == (
                 "", None, "")
             assert ctx.heard == [(0, 3, calc.STARTED), (1, 3, calc.DONE), (1, 3, calc.STARTED),

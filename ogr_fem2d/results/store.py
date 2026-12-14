@@ -181,6 +181,14 @@ SSR_ATTRS = ("stage", "stage_id", "settings", "status", "factor", "lower", "uppe
 TRIAL_ATTRS = ("factor", "converged", "solved", "reached", "smallest", "displacement",
                "iterations", "seconds", "failure", "fields")
 SSR_STATUSES = (COMPLETE, INCOMPLETE, CANCELLED)
+#: the attributes of ``/statistics`` (spec 027, D16) and the rows of its
+#: samples, one per calculation; a stage of it, ``stages/NNNN`` with how many
+#: samples it counts and whether it has statistics (D6)
+STATISTICS_ATTRS = ("method", "samples", "seed", "points", "deviation", "variables", "status",
+                    "reason", "workers", "asked")
+STATISTICS_ROWS = ("values", "status", "reason", "stages_reached", "largest", "yielded",
+                   "factor", "factor_reason", "seconds")
+STATISTICS_STATUSES = (COMPLETE, CANCELLED)
 #: the fields of the flow of a stage (optional; spec 017, D10)
 FLOW_FIELDS = ("head", "triangles", "parent", "velocity", "gradient", "kr", "permeability",
                "seepage_nodes", "fixed_nodes", "fixed_flux", "applied_nodes", "applied_flux")
@@ -792,6 +800,36 @@ class Writer:
         a["lower"], a["upper"] = nan(interval[0]), nan(interval[1])
         a["computed"], a["batches"] = int(computed), int(batches)
 
+    def add_statistics(self, attrs: dict, rows: dict, stages: list) -> None:
+        """``/statistics`` (spec 027, D16): its attributes (STATISTICS_ATTRS;
+        a list or a dict as JSON), the rows of its samples (STATISTICS_ROWS,
+        text as text) and, per stage, None (no sample reached it) or
+        ``(n, given, arrays)``: the samples it counts, whether it has
+        statistics, and its arrays by their path in the stage's group
+        (``points/<quantity>/mean``...)."""
+        if attrs.get("status") not in STATISTICS_STATUSES:
+            raise ValueError(f"status {attrs.get('status')!r} is not one of "
+                             f"{STATISTICS_STATUSES}")
+        g = self.f.create_group("statistics")
+        for k in STATISTICS_ATTRS:
+            v = attrs[k]
+            g.attrs[k] = json.dumps(v) if isinstance(v, (list, dict, tuple)) else v
+        for k in STATISTICS_ROWS:
+            v = rows[k]
+            if k in ("status", "reason", "factor_reason"):
+                g.create_dataset(k, data=np.array(list(v), dtype=h5py.string_dtype()))
+            else:
+                g.create_dataset(k, data=np.asarray(v))
+        sg = g.create_group("stages")
+        for k, stage in enumerate(stages):
+            if stage is None:
+                continue
+            n, given, arrays = stage
+            h = sg.create_group(f"{k:04d}")
+            h.attrs["n"], h.attrs["given"] = int(n), int(given)
+            for path, data in arrays.items():
+                _big(h, path, np.asarray(data, dtype=float), self.level)
+
     def add_failed(self, reached: float, smallest: float, increments, history,
                    regularized: str | None = None) -> None:
         """How far the stage that did not converge got (the one ``finish``
@@ -905,6 +943,30 @@ def _shape_problems(f, n_stages: int) -> list[str]:
         out += _stage_problems(f["stages"][key], f"stage {key}", sizes)
     if "ssr" in f:
         out += _ssr_problems(f["ssr"], sizes)
+    if "statistics" in f:
+        out += _statistics_problems(f["statistics"])
+    return out
+
+
+def _statistics_problems(g) -> list[str]:
+    """``/statistics`` as written (spec 027, D16)."""
+    out = [f"statistics: no attribute '{a}'" for a in STATISTICS_ATTRS if a not in g.attrs]
+    out += [f"statistics: no '{r}'" for r in STATISTICS_ROWS if r not in g]
+    if out:
+        return out
+    if _text(g.attrs["status"]) not in STATISTICS_STATUSES:
+        out.append(f"statistics: status {g.attrs['status']!r} is not one of "
+                   f"{STATISTICS_STATUSES}")
+    n = g["values"].shape[0]
+    for r in STATISTICS_ROWS:
+        if g[r].shape[0] != n:
+            out.append(f"statistics: '{r}' has {g[r].shape[0]} rows, not {n}")
+    if "stages" not in g:
+        out.append("statistics: no group 'stages'")
+    else:
+        for key, h in g["stages"].items():
+            if "n" not in h.attrs or "given" not in h.attrs:
+                out.append(f"statistics, stage {key}: no 'n' or 'given'")
     return out
 
 
@@ -975,6 +1037,17 @@ def _ssr_problems(s, sizes) -> list[str]:
         else:
             out += _increment_problems(g, where)
     return out
+
+
+@dataclass(frozen=True)
+class StatisticsData:
+    """``/statistics`` of a results file (spec 027, D16): its attributes,
+    the rows of its samples (STATISTICS_ROWS, as arrays; text as str) and,
+    per stage that has a group, (n, given, the paths of its arrays). The
+    arrays of a stage are read when asked (``Results.statistic``)."""
+    attrs: dict
+    rows: dict
+    stages: dict
 
 
 class Results:
@@ -1323,6 +1396,37 @@ class Results:
                        _text(a["reason"]), int(a["computed"]), int(a["batches"]),
                        int(a["workers"]), int(a["reduced_elements"]),
                        int(a["elastic_elements"]), tuple(trials))
+
+    def statistics(self) -> StatisticsData | None:
+        """The probabilistic analysis of the file (spec 027), or None."""
+        with self._open() as f:
+            if "statistics" not in f:
+                return None
+            g = f["statistics"]
+            attrs = {}
+            for k in STATISTICS_ATTRS:
+                v = g.attrs[k]
+                v = _text(v) if isinstance(v, (str, bytes)) else v
+                if k == "variables":
+                    v = json.loads(v)
+                attrs[k] = v.item() if hasattr(v, "item") else v
+            rows = {}
+            for k in STATISTICS_ROWS:
+                d = g[k][()]
+                rows[k] = ([_text(x) for x in d] if d.dtype.kind in ("O", "S", "U") else d)
+            stages = {}
+            for key, h in g["stages"].items():
+                paths = []
+                h.visit(lambda name, h=h: paths.append(name)
+                        if isinstance(h[name], h5py.Dataset) else None)
+                stages[int(key)] = (int(h.attrs["n"]), bool(h.attrs["given"]), tuple(paths))
+            return StatisticsData(attrs, rows, stages)
+
+    def statistic(self, k: int, path: str) -> np.ndarray:
+        """The array ``path`` of stage ``k`` of ``/statistics``
+        (``points/sigma_1/mean``...); KeyError when there is none."""
+        with self._open() as f:
+            return f[f"statistics/stages/{k:04d}/{path}"][()]
 
     def trial_increments(self, j: int) -> tuple[Increment, ...]:
         """Every increment tried in trial ``j`` of the SSR."""

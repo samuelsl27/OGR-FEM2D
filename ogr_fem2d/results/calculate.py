@@ -45,6 +45,21 @@ Calculate a model and write its results; open them, with their state (spec
   the others, asked for explicitly (``read_anyway``), each value keeping
   the state it came with.
 
+**The probabilistic analysis** (spec 027, D18). With the model's analysis
+active, after the stages and the strength reduction of the base (the
+calculation with the means, D5), the samples of ``results.probabilistic``
+are calculated and their statistics written in ``/statistics``; refused
+before anything is written when a point of the point estimates is a model
+the program does not take (D6, D15). It is done also when a stage of the
+base did not converge (every sample is a calculation of its own, with its
+own stages: a slope whose factor is below 1 at the means is the one whose
+probability of failure is asked), and not when the calculation was stopped
+(``Calculated.statistics_reason`` says so); a stop during it leaves the base
+written and valid, and ``/statistics`` ``cancelled``. The progress hears
+its start (how many calculations, the time the base took) and every sample
+added. The samples run in the processes the model's share gives (D13), the
+same numbers with any.
+
 A ``.h5`` with no model is read with ``store.read``: nothing checks its
 fingerprint then, and the reader knows it.
 
@@ -69,6 +84,7 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -115,6 +131,8 @@ STARTED, DONE, FAILED, FINISHED = "stage_started", "stage_done", "stage_failed",
 ITERATION = "iteration"
 #: the events of the strength reduction (spec 009, T12)
 SSR_STARTED, SSR_TRIAL, SSR_DONE = "ssr_started", "ssr_trial", "ssr_done"
+#: the events of the probabilistic analysis (spec 027, D18)
+STATISTICS_STARTED, SAMPLE, STATISTICS_DONE = "statistics_started", "sample", "statistics_done"
 
 
 @dataclass(frozen=True)
@@ -161,6 +179,15 @@ class Progress:
     trials: int = 0
     lower: float | None = None
     upper: float | None = None
+    #: of the probabilistic analysis (spec 027): the sample (its number,
+    #: from 1), how many are done of how many, how many failed so far, its
+    #: state, and the seconds the base took (at the start)
+    sample: int = 0
+    samples_done: int = 0
+    samples: int = 0
+    failed: int = 0
+    sample_status: str = ""
+    seconds: float | None = None
 
 
 @dataclass(frozen=True)
@@ -180,6 +207,10 @@ class Calculated:
     ssr_status: str = ""
     ssr_factor: float | None = None
     ssr_reason: str = ""
+    #: the probabilistic analysis (spec 027): its status in the file
+    #: (complete, cancelled; empty when it was not done) and why not
+    statistics_status: str = ""
+    statistics_reason: str = ""
 
 
 def mesh_data(m: md.Model, engine, g: st.PointGeometry) -> store.MeshData:
@@ -247,6 +278,8 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
     else:
         engine, flows = translate.to_engine(m), {}
     ssr = _ssr_input(m, engine)
+    _statistics_input(m)
+    began = time.monotonic()
     g = st.geometry(engine.nodes, engine.elements, engine.analysis)
     path = results_path(model_path)
     n = len(m.stages)
@@ -335,9 +368,47 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
             else:
                 done = _strength_reduction(w, m, engine, ssr, before_ssr, variant, g, mesh,
                                            recovered, tell, should_stop)
+        stats = ("", "")
+        if m.statistics.active:
+            if status == store.CANCELLED or done[0] == store.CANCELLED:
+                stats = ("", "not done: the calculation was stopped before it")
+            else:
+                stats = _statistics(w, m, variant, time.monotonic() - began, tell, should_stop)
         w.finish(status, stopped, reason)
     tell(FINISHED, k, status=status, reason=reason)
-    return Calculated(path, status, k, stopped, reason, reached, smallest, *done)
+    return Calculated(path, status, k, stopped, reason, reached, smallest, *done, *stats)
+
+
+def _statistics_input(m: md.Model) -> None:
+    """Refuse, before anything is written, a point of the point estimates
+    that the program does not take (spec 027, D6, D15)."""
+    if not m.statistics.active:
+        return
+    from ..model import statistics as stx
+    bad = stx.check_points(m)
+    if bad:
+        raise md.ModelError([Problem("statistics", where, why) for where, why in bad])
+
+
+def _statistics(w, m, variant, base_seconds, tell, should_stop) -> tuple[str, str]:
+    """The probabilistic analysis written in ``/statistics``: (status, why)."""
+    from ogr_core.processes import workers_for_share
+    from ..model import statistics as stx
+    from . import probabilistic as pr
+    n = stx.calculations(m)
+    tell(STATISTICS_STARTED, len(m.stages) - 1, samples=n, seconds=base_seconds)
+    failed = [0]
+
+    def heard(s, done, total) -> None:
+        failed[0] += s.status != pr.COMPLETE
+        tell(SAMPLE, len(m.stages) - 1, sample=s.index + 1, samples_done=done, samples=total,
+             failed=failed[0], sample_status=s.status, reason=s.reason)
+
+    r = pr.run(m, variant, workers_for_share(m.solver.cpu_percent), heard, should_stop)
+    w.add_statistics(*pr.written(m, r))
+    tell(STATISTICS_DONE, len(m.stages) - 1, status=r.status, reason=r.reason,
+         samples_done=len(r.samples), samples=r.plan.n, failed=failed[0])
+    return r.status, r.reason
 
 
 def _ssr_input(m: md.Model, engine):

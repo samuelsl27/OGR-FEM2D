@@ -1311,6 +1311,59 @@ class Ubiquitous:
     rock: bool = False
 
 
+#: the probabilistic analysis (spec 027, D1): its methods, the objects a
+#: random variable is of (D3) and its defaults (D11, D13, D14), said with the
+#: result (rule 12)
+POINT_ESTIMATE, MONTE_CARLO = "point_estimate", "monte_carlo"
+LATIN_HYPERCUBE, SENSITIVITY = "latin_hypercube", "sensitivity"
+STATISTIC_METHODS = (POINT_ESTIMATE, MONTE_CARLO, LATIN_HYPERCUBE, SENSITIVITY)
+VARIABLE_MATERIAL, VARIABLE_JOINT, VARIABLE_FIELD = "material", "joint", "field"
+VARIABLE_TARGETS = (VARIABLE_MATERIAL, VARIABLE_JOINT, VARIABLE_FIELD)
+DEFAULT_SAMPLES, DEFAULT_SEED, DEFAULT_POINTS = 100, 1, 11
+
+
+@dataclass(frozen=True)
+class RandomVariable:
+    """A random variable of the probabilistic analysis (spec 027, D3, D4,
+    D9): the object (a material, a joint property or the field stress) and
+    its id (a material's or a joint property's; for the field, "" for the
+    constant one or the number of a stratum of the gravitational one, from
+    1), the parameter, and its scatter: the distribution of the core
+    (``ogr_core.statistics.DistributionType``), the standard deviation and
+    the minimum and the maximum relative to the mean (distances below and
+    above it). Its mean is the model's value (D4). ``correlated_with``, a
+    parameter of the same object, and the coefficient (-1 to 1), of Monte
+    Carlo and the Latin hypercube (D9)."""
+    target: str
+    target_id: str
+    parameter: str
+    distribution: str = "normal"
+    std_dev: float = 0.0
+    rel_min: float = 0.0
+    rel_max: float = 0.0
+    correlated_with: str | None = None
+    correlation: float = 0.0
+
+    @property
+    def key(self) -> tuple[str, str, str]:
+        return (self.target, self.target_id, self.parameter)
+
+
+@dataclass(frozen=True)
+class Statistics:
+    """The probabilistic analysis (spec 027): whether it is done when
+    computing, its method (STATISTIC_METHODS), the samples of Monte Carlo
+    and of the Latin hypercube, the seed of their generator, the points of
+    the sensitivity per variable, and the random variables (``statistics``,
+    the module that reads them)."""
+    active: bool = False
+    method: str = LATIN_HYPERCUBE
+    samples: int = DEFAULT_SAMPLES
+    seed: int = DEFAULT_SEED
+    points: int = DEFAULT_POINTS
+    variables: tuple[RandomVariable, ...] = ()
+
+
 @dataclass(frozen=True)
 class Model:
     """Everything the engineer defines (see the module's notes)."""
@@ -1362,6 +1415,8 @@ class Model:
     tension_cracks: tuple[TensionCrack, ...] = ()
     #: the post-process of ubiquitous joints (spec 025, D21)
     ubiquitous: Ubiquitous = Ubiquitous()
+    #: the probabilistic analysis (spec 027)
+    statistics: Statistics = Statistics()
 
     def joint_property(self, property_id: str) -> JointProperty | None:
         for x in self.joint_properties:
@@ -1429,7 +1484,7 @@ RULES = (
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
     "discharge_section", "consolidation", "crack", "variation", "seismic",
     "quadrilaterals", "anisotropic", "duncan_chang", "cam_clay", "strain_hardening",
-    "jointed_rock", "ubiquitous", "hardening_soil",
+    "jointed_rock", "ubiquitous", "hardening_soil", "statistics",
 )
 
 
@@ -2962,6 +3017,7 @@ def problems(m: Model) -> list[Problem]:
     _hardening_soil_model_problems(m, add)
     _jointed_rock_model_problems(m, add)
     _ubiquitous_problems(m, add)
+    _statistics_problems(m, add)
     return out
 
 
@@ -3018,6 +3074,29 @@ def _jointed_rock_model_problems(m: Model, add) -> None:
     if any(isinstance(s, Stage) and s.consolidation is True for s in m.stages):
         add("jointed_rock", "stages", "a consolidation with a jointed rock: the law is "
                                       "validated drained only (spec 025, D15)")
+
+
+def _statistics_problems(m: Model, add) -> None:
+    """The probabilistic analysis (spec 027, D15): ``statistics.problems``."""
+    from . import statistics as _st
+    for where, why in _st.problems(m):
+        add("statistics", where, why)
+
+
+def sample_problems(m: Model) -> list[Problem]:
+    """What a sample of the probabilistic analysis may break (spec 027,
+    D6, D15): the rules of its materials, of its joint properties and of
+    its field stress, the objects a random variable changes; cheap, so that
+    every point of the point estimates is checked before computing."""
+    out: list[Problem] = []
+    add = lambda rule, where, message: out.append(Problem(rule, where, message))
+    _material_problems(m, add)
+    _field_problems(m, add)
+    for x in m.joint_properties:
+        where = f"joint property {x.id!r}" + (f" ({x.name})" if x.name else "")
+        for why in joint_property_problems(x):
+            add("joint_property", where, why)
+    return out
 
 
 def _ubiquitous_problems(m: Model, add) -> None:

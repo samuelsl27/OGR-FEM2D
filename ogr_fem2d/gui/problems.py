@@ -94,6 +94,10 @@ RULE_TEXT = {
                       "consolidate or be reduced in a strength reduction: Properties > Define "
                       "Materials (take it out of the reduction), another law, or Analysis > "
                       "Strength Reduction.",
+    "statistics": "The probabilistic analysis needs random variables of parameters the model "
+                  "uses, each with the scatter its method reads (a standard deviation, or the "
+                  "relative limits), and correlations within one object: Statistics > Random "
+                  "Variables, or Statistics > Probabilistic Settings.",
     "jointed_rock": "A jointed rock needs one to three families with a joint property that "
                     "exists and has a strength, an elastic, Mohr-Coulomb or Hoek-Brown matrix, "
                     "plane strain, and cannot vary with depth, be undrained or consolidate: "
