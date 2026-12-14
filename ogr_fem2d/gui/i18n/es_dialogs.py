@@ -2246,4 +2246,79 @@ ES = {
         'Alteración D',
     'F < %s':
         'F < %s',
+    # La ampliación del análisis probabilístico (spec 027, parte G)
+    'Ask a line first: Query > Line...':
+        'Pide antes una línea: Consulta > Línea...',
+    'Bolt Statistics':
+        'Estadística de bulones',
+    'Bolt Statistics...':
+        'Estadística de bulones...',
+    'Liner Statistics':
+        'Estadística de revestimientos',
+    'Liner Statistics...':
+        'Estadística de revestimientos...',
+    'Curve of Error':
+        'Curva de error',
+    'Curve of Error of the Last Line...':
+        'Curva de error de la última línea...',
+    'Export the Samples...':
+        'Exportar las muestras...',
+    'Export the Curve of Error of the Last Line...':
+        'Exportar la curva de error de la última línea...',
+    'Fix the Legend to μ ± 3σ':
+        'Fijar la leyenda a μ ± 3σ',
+    'Distance along the line (%s)':
+        'Distancia a lo largo de la línea (%s)',
+    'Each sample takes about what the results of a calculation take on disk; compute once to know how much.':
+        'Cada muestra ocupa en disco más o menos lo que los resultados de un cálculo; calcula una vez para saber cuánto.',
+    'Forces per metre (liners, kN/m and kN·m/m, N compression positive) and per bolt (kN, tension positive), as the model keeps them.':
+        'Fuerzas por metro (revestimientos, kN/m y kN·m/m, N compresión positiva) y por bulón (kN, tracción positiva), como las guarda el modelo.',
+    'Keep every sample (its results, to open it in Interpret)':
+        'Guardar cada muestra (sus resultados, para abrirla en Interpretar)',
+    'Largest N (kN)':
+        'Mayor N (kN)',
+    'Largest N (mean ± σ)':
+        'Mayor N (media ± σ)',
+    'Legend fixed to μ ± 3σ':
+        'Leyenda fijada a μ ± 3σ',
+    'Length at the limit, % (mean ± σ)':
+        'Longitud en el límite, % (media ± σ)',
+    'M end (mean ± σ)':
+        'M al final (media ± σ)',
+    'M start (mean ± σ)':
+        'M al principio (media ± σ)',
+    'N end (mean ± σ)':
+        'N al final (media ± σ)',
+    'N start (mean ± σ)':
+        'N al principio (media ± σ)',
+    'Mean + σ':
+        'Media + σ',
+    'Mean − σ':
+        'Media − σ',
+    'mean':
+        'media',
+    'mean + σ':
+        'media + σ',
+    'mean − σ':
+        'media − σ',
+    'N (kN/m)':
+        'N (kN/m)',
+    'No sample kept: Statistics > Probabilistic Settings, «Keep every sample», then Compute.':
+        'Ninguna muestra guardada: Estadística > Ajustes del análisis probabilístico, «Guardar cada muestra», y luego Calcular.',
+    'Nothing of it is installed in this stage.':
+        'No hay nada de ello instalado en esta fase.',
+    'Sample %d of the probabilistic analysis (kept)':
+        'Muestra %d del análisis probabilístico (guardada)',
+    'Sample:':
+        'Muestra:',
+    'The results (the means)':
+        'Los resultados (las medias)',
+    'The samples would take about %s MB on disk (%d of the results, %s MB each).':
+        'Las muestras ocuparían unos %s MB en disco (%d como los resultados, %s MB cada una).',
+    'k = %s: the mean plus k standard deviations':
+        'k = %s: la media más k desviaciones típicas',
+    'k is of the statistic «μ + kσ».':
+        'k es del estadístico «μ + kσ».',
+    'μ + kσ':
+        'μ + kσ',
 }

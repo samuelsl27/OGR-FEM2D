@@ -44,7 +44,12 @@ from . import drawing, locate, probabilistic as pr, quantities as qt
 from .queries import View
 
 BASE, MEAN, STD, CV, YIELD = "base", "mean", "std", "cv", "yield"
-STATISTICS = (BASE, MEAN, STD, CV, YIELD)
+#: mu + k sigma (spec 027, D30), k from -3 to 3
+CONDITION = "condition"
+STATISTICS = (BASE, MEAN, STD, CV, YIELD, CONDITION)
+K_LIMIT = 3.0
+#: the range of the legend fixed to mu - 3 sigma ... mu + 3 sigma (D30)
+THREE_SIGMA = "three_sigma"
 #: the names of the probabilities of failure, said with them (D10)
 PF_NORMAL = "normal distribution of the mean and the standard deviation of the factors"
 PF_FRACTION = "fraction of the samples below the threshold"
@@ -78,9 +83,18 @@ def _cv(mean, std):
         return np.where(mean != 0.0, std / np.abs(mean), np.nan)
 
 
-def corner_values(results, stage: int, quantity: str, statistic: str) -> np.ndarray:
+def _k(k) -> float:
+    k = float(k)
+    if not -K_LIMIT <= k <= K_LIMIT:
+        raise ValueError(f"k = {k:g} is not from {-K_LIMIT:g} to {K_LIMIT:g}")
+    return k
+
+
+def corner_values(results, stage: int, quantity: str, statistic: str,
+                  k: float = 0.0) -> np.ndarray:
     """The statistic of ``quantity`` at the nodes of every element (E, n);
-    of a displacement from its nodes; of ``yield``, the element's."""
+    of a displacement from its nodes; of ``yield``, the element's; of
+    ``condition``, mu + k sigma (D30)."""
     if statistic not in STATISTICS[1:]:
         raise ValueError(f"the statistic {statistic!r} is not one of {STATISTICS[1:]}")
     _given(results, stage)
@@ -100,11 +114,13 @@ def corner_values(results, stage: int, quantity: str, statistic: str) -> np.ndar
         raise NoStatistics(f"{quantity!r} has no statistics in stage {stage + 1}") from None
     if place == "nodes":
         mean, std = mean[elements], std[elements]
+    if statistic == CONDITION:
+        return mean + _k(k) * std
     return {MEAN: mean, STD: std, CV: _cv(mean, std)}[statistic]
 
 
 def field(results, stage: int, quantity: str, statistic: str,
-          level: int = drawing.DEFAULT_LEVEL) -> drawing.Field:
+          level: int = drawing.DEFAULT_LEVEL, k: float = 0.0) -> drawing.Field:
     """The triangles of the statistic (the module's notes)."""
     view = View(results, stage)
     mesh = view.mesh
@@ -115,7 +131,7 @@ def field(results, stage: int, quantity: str, statistic: str,
                   else drawing.subdivision(level))
     n = np.array([shape.shape_functions(*b) for b in bary])            # (S, nn)
     xy = np.einsum("sn,enk->esk", n, mesh.nodes[conn])
-    at = corner_values(results, stage, quantity, statistic)[elements]  # (E, nn)
+    at = corner_values(results, stage, quantity, statistic, k)[elements]  # (E, nn)
     values = np.einsum("sn,en->es", n, at).reshape(-1)
     s = len(bary)
     triangles = (tris[None, :, :] + s * np.arange(len(elements))[:, None, None]).reshape(-1, 3)
@@ -127,9 +143,19 @@ def field(results, stage: int, quantity: str, statistic: str,
 
 def value_range(results, stage: int, quantity: str, statistic: str,
                 mode: str = drawing.AUTO_STAGE, level: int = drawing.DEFAULT_LEVEL,
-                low=None, high=None, drawn: drawing.Field | None = None) -> tuple[float, float]:
+                low=None, high=None, drawn: drawing.Field | None = None,
+                k: float = 0.0) -> tuple[float, float]:
     """The range of the legend of a statistic (``drawing.value_range``'s
-    modes): of this stage, of every stage that has statistics, or given."""
+    modes): of this stage, of every stage that has statistics, or given;
+    or, ``three_sigma`` (D30), from the least mu - 3 sigma to the greatest
+    mu + 3 sigma of the stage, so that every k draws on the same scale."""
+    if mode == THREE_SIGMA:
+        lo = field(results, stage, quantity, CONDITION, level, -K_LIMIT).values
+        hi = field(results, stage, quantity, CONDITION, level, K_LIMIT).values
+        both = np.concatenate([lo[np.isfinite(lo)], hi[np.isfinite(hi)]])
+        if not len(both):
+            raise ValueError(f"{quantity!r} has no value of its statistics to draw")
+        return float(both.min()), float(both.max())
     if mode == drawing.CUSTOM:
         if low is None or high is None or not low < high:
             raise ValueError(f"a custom range needs low < high (got {low!r}, {high!r})")
@@ -137,11 +163,11 @@ def value_range(results, stage: int, quantity: str, statistic: str,
     if mode not in drawing.RANGE_MODES:
         raise ValueError(f"mode {mode!r} is not one of {drawing.RANGE_MODES}")
     stages = [stage] if mode == drawing.AUTO_STAGE else sorted(
-        k for k, g in _data(results).stages.items() if g[1])
+        x for x, g in _data(results).stages.items() if g[1])
     found = []
-    for k in stages:
-        f = drawn if (drawn is not None and k == stage) else field(results, k, quantity,
-                                                                   statistic, level)
+    for j in stages:
+        f = drawn if (drawn is not None and j == stage) else field(results, j, quantity,
+                                                                   statistic, level, k)
         ok = f.values[np.isfinite(f.values)]
         if len(ok):
             found.append((float(ok.min()), float(ok.max())))
@@ -150,12 +176,13 @@ def value_range(results, stage: int, quantity: str, statistic: str,
     return min(a for a, _ in found), max(b for _, b in found)
 
 
-def at(results, stage: int, quantity: str, statistic: str, x: float, y: float):
+def at(results, stage: int, quantity: str, statistic: str, x: float, y: float,
+       k: float = 0.0):
     """[(value, element, material)] of the statistic at (x, y), one per
     material; or the locator's reason when the point is in no active
     element."""
     view = View(results, stage)
-    values = corner_values(results, stage, quantity, statistic)
+    values = corner_values(results, stage, quantity, statistic, k)
     status, hits = view.locator.find(x, y, view.active)
     if status != locate.IN:
         return status
@@ -172,7 +199,7 @@ def at(results, stage: int, quantity: str, statistic: str, x: float, y: float):
     return out
 
 
-def points(results, stage: int, quantity: str, statistic: str) -> np.ndarray:
+def points(results, stage: int, quantity: str, statistic: str, k: float = 0.0) -> np.ndarray:
     """The statistic of ``quantity`` at every integration point (P,), the
     engine's value (not a displacement: those are at the nodes)."""
     _given(results, stage)
@@ -185,7 +212,69 @@ def points(results, stage: int, quantity: str, statistic: str) -> np.ndarray:
         std = results.statistic(stage, f"points/{quantity}/std")
     except KeyError:
         raise NoStatistics(f"{quantity!r} has no statistics in stage {stage + 1}") from None
+    if statistic == CONDITION:
+        return mean + _k(k) * std
     return {MEAN: mean, STD: std, CV: _cv(mean, std)}[statistic]
+
+
+def along(results, stage: int, quantity: str, xy, distances) -> list[dict]:
+    """The curve of error (D31): at every point of a query, its mean and its
+    standard deviation, interpolated from the nodes of its element as they
+    are drawn (one row per material at a contact; without a value where the
+    point is in no active element, with the reason)."""
+    out = []
+    for i, ((x, y), d) in enumerate(zip(xy, distances)):
+        mean = at(results, stage, quantity, MEAN, x, y)
+        if isinstance(mean, str):
+            out.append({"point": i, "x": float(x), "y": float(y), "distance": d, "mean": None,
+                        "std": None, "material": None, "reason": mean})
+            continue
+        std = at(results, stage, quantity, STD, x, y)
+        for (mu, e, mat), (sd, _e, _m) in zip(mean, std):
+            out.append({"point": i, "x": float(x), "y": float(y), "distance": d, "mean": mu,
+                        "std": sd, "material": mat, "reason": ""})
+    return out
+
+
+def supports(results, stage: int) -> dict:
+    """The statistics of the supports of a stage (D29): {"liners": [...],
+    "bars": [...], "bolts": [...]}, a row each, empty where none."""
+    _given(results, stage)
+    got = {name: _try(results, stage, name) for name in (
+        "liners/keys", "liners/mean", "liners/std", "liners/yield", "bolts/bars/keys",
+        "bolts/bars/mean", "bolts/bars/std", "bolts/bars/at_limit", "bolts/bolts/keys",
+        "bolts/bolts/max_mean", "bolts/bolts/max_std", "bolts/bolts/limit_mean",
+        "bolts/bolts/limit_std")}
+    out = {"liners": [], "bars": [], "bolts": []}
+    names = ("n_start", "v_start", "m_start", "n_end", "v_end", "m_end")
+    if got["liners/keys"] is not None:
+        for key, mu, sd, y in zip(got["liners/keys"], got["liners/mean"], got["liners/std"],
+                                  got["liners/yield"]):
+            row = {"liner": int(key[0]), "beam": int(key[1]), "yield": float(y)}
+            row.update({f"{n}_mean": float(a) for n, a in zip(names, mu)})
+            row.update({f"{n}_std": float(b) for n, b in zip(names, sd)})
+            out["liners"].append(row)
+    if got["bolts/bars/keys"] is not None:
+        out["bars"] = [{"bolt": int(key[0]), "bar": int(key[1]), "n_mean": float(mu),
+                        "n_std": float(sd), "at_limit": float(lim)}
+                       for key, mu, sd, lim in zip(got["bolts/bars/keys"], got["bolts/bars/mean"],
+                                                   got["bolts/bars/std"],
+                                                   got["bolts/bars/at_limit"])]
+    if got["bolts/bolts/keys"] is not None:
+        out["bolts"] = [{"bolt": int(key), "max_mean": float(a), "max_std": float(b),
+                         "limit_mean": float(c), "limit_std": float(d)}
+                        for key, a, b, c, d in zip(
+                            got["bolts/bolts/keys"], got["bolts/bolts/max_mean"],
+                            got["bolts/bolts/max_std"], got["bolts/bolts/limit_mean"],
+                            got["bolts/bolts/limit_std"])]
+    return out
+
+
+def _try(results, stage, path):
+    try:
+        return results.statistic(stage, path)
+    except KeyError:
+        return None
 
 
 def hoop(results, stage: int, centre=(0.0, 0.0), kind: str = qt.STRESS):

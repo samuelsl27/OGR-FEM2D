@@ -89,10 +89,17 @@ def _results_of(ws, project_id, allow_invalid: bool):
     return handle, opened, r, entry["views"]
 
 
-def _view(r, views, stage, trial=None, model=None):
-    """The view of a stage (or of a trial), with the post-process of
+def _view(r, views, stage, trial=None, model=None, sample=None):
+    """The view of a stage (or of a trial; or of a stage of a sample of the
+    probabilistic analysis kept, spec 027, D33), with the post-process of
     ubiquitous joints of ``model`` (spec 025, D21: it is the model's, and
     changing it does not stale the results)."""
+    if sample is not None:
+        if trial is not None:
+            raise InvalidArgument(say("fem.results.sample_or_trial"))
+        view = _sample_view(r, views, stage, sample)
+        view.ubiquitous = rubi.definition(model)
+        return view
     view = _stage_view(r, views, stage, trial)
     view.ubiquitous = rubi.definition(model)
     return view
@@ -111,6 +118,31 @@ def _stage_view(r, views, stage, trial=None):
     if k not in views:
         views[k] = queries.View(r, k)
     return views[k]
+
+
+def _sample_view(r, views, stage, sample):
+    """The view of a stage of sample ``sample`` (its number, from 1) of the
+    probabilistic analysis, kept in ``<root>.samples`` (spec 027, D33)."""
+    from ...results import probabilistic as pr
+    from ...results import store
+    j = coerce_value(sample, int, "sample")
+    sd = r.statistics()
+    if sd is None or not sd.attrs.get("kept"):
+        raise InvalidArgument(say("fem.results.no_samples_kept"))
+    path = r.path.with_name(sd.attrs["kept"]) / (pr.sample_name(j - 1) + ".h5")
+    if not path.exists():
+        raise unknown("sample kept", j, sorted(int(x.stem) for x in path.parent.glob("*.h5")))
+    key = ("sample", j)
+    if key not in views:
+        views[key] = store.read(path)
+    s = views[key]
+    ids = [s.stage_info(k)["id"] for k in range(s.n_stages)]
+    k = s.n_stages - 1 if stage is None else (ids.index(stage) if stage in ids else None)
+    if k is None:
+        raise unknown("stage of the sample", stage, ids)
+    if ("sample", j, k) not in views:
+        views[("sample", j, k)] = queries.View(s, k)
+    return views[("sample", j, k)]
 
 
 def _trial_view(r, views, stage, trial):
@@ -223,7 +255,10 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
         "method": sd.attrs["method"], "status": sd.attrs["status"],
         "planned": int(sd.attrs["samples"]), "computed": len(sd.rows["status"]),
         "stages": [out["stages"][k]["id"] for k, g in sorted(sd.stages.items())
-                   if g[1] and k < len(out["stages"])]}
+                   if g[1] and k < len(out["stages"])],
+        # the samples kept, by their number from 1 (spec 027, D33)
+        "kept": (sorted(int(x.stem) for x in r.path.with_name(sd.attrs["kept"]).glob("*.h5"))
+                 if sd.attrs.get("kept") else [])}
     # what decided these results, as they were written with them (rule 12;
     # spec 006, T33: the interpretation shows it beside the field)
     out["deciding"] = [[what, value, why] for what, value, why in r.deciding]
@@ -272,7 +307,8 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
                   n: Optional[int] = None, boundary: Optional[str] = None,
                   distance: float = 0.0, side: Optional[str] = None,
                   x: Optional[float] = None, y: Optional[float] = None,
-                  allow_invalid: bool = False, trial: Optional[int] = None) -> dict:
+                  allow_invalid: bool = False, trial: Optional[int] = None,
+                  sample: Optional[int] = None) -> dict:
     """A quantity along a line or polyline (points_xy; n points along it, or
     its vertices), on a boundary (at distance to a side), at every node, at
     every integration point, at (x, y) in the stage (at), or at (x, y)
@@ -287,7 +323,7 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
     if quantity in rflow.BY_ID:
         if kind != "at" or x is None or y is None:
             raise InvalidArgument(say("fem.flow.at_only"))
-        view = _view(r, views, stage, trial, handle.project.model)
+        view = _view(r, views, stage, trial, handle.project.model, sample)
         q = rflow.get(quantity)
         xx, yy = coerce_value(x, float, "x"), coerce_value(y, float, "y")
         try:
@@ -309,7 +345,7 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
                 "stages": [{"stage": s.stage_id, "name": s.name, "solved": s.solved,
                             "time": s.time,
                             "rows": [_row(row) for row in s.rows]} for s in h.stages]}
-    view = _view(r, views, stage, trial, handle.project.model)
+    view = _view(r, views, stage, trial, handle.project.model, sample)
     q = _query(handle, view, r, quantity, kind, points_xy, n, boundary, distance, side, x, y)
     return _query_dict(q, opened)
 
@@ -317,13 +353,13 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
 @OPERATIONS.operation("results_summary", toolset="results")
 def results_summary(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
                     quantities: Optional[list] = None, allow_invalid: bool = False,
-                    trial: Optional[int] = None) -> dict:
+                    trial: Optional[int] = None, sample: Optional[int] = None) -> dict:
     """The extremes of each quantity at the points and at the nodes, where
     they are; the greatest displacement; the reactions, in total and (with
     valid results) by boundary. ``trial``: of a trial of the strength
     reduction instead of a stage."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage, trial, handle.project.model)
+    view = _view(r, views, stage, trial, handle.project.model, sample)
     ids = None if quantities is None else [_quantity(q) for q in quantities]
     s = queries.summary(view, handle.project.model if opened.status == calc.VALID else None, ids)
     return {"state": opened.status, "stage": s.stage_id,
@@ -342,7 +378,7 @@ def results_table(ws, path: str, quantity: str, kind: str, project_id: Optional[
                   distance: float = 0.0, side: Optional[str] = None,
                   x: Optional[float] = None, y: Optional[float] = None,
                   overwrite: bool = False, allow_invalid: bool = False,
-                  trial: Optional[int] = None) -> dict:
+                  trial: Optional[int] = None, sample: Optional[int] = None) -> dict:
     """Write a query as a CSV table (spec 005, D15), in the units the model
     shows; another existing file is not replaced unless ``overwrite``.
     ``trial``: of a trial of the strength reduction instead of a stage."""
@@ -353,7 +389,7 @@ def results_table(ws, path: str, quantity: str, kind: str, project_id: Optional[
                                                                          "overwrite"),
                              suffix=".csv")
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = None if kind == "history" else _view(r, views, stage, trial, handle.project.model)
+    view = None if kind == "history" else _view(r, views, stage, trial, handle.project.model, sample)
     q = _query(handle, view, r, quantity, kind, points_xy, n, boundary, distance, side, x, y)
     m = handle.project.model
     table.write(target, q, units=m.units, analysis=m.analysis,
@@ -399,7 +435,8 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
                   absolute: bool = False, range_mode: str = drawing.AUTO_STAGE,
                   low: Optional[float] = None, high: Optional[float] = None,
                   allow_invalid: bool = False, as_arrays: bool = False,
-                  trial: Optional[int] = None, statistic: str = "base") -> dict:
+                  trial: Optional[int] = None, statistic: str = "base",
+                  sample: Optional[int] = None, k: float = 0.0) -> dict:
     """A quantity ready to be drawn: the triangles of every active element
     subdivided (level), their values and the range of the legend
     (auto_stage, auto_all or custom). With ``as_arrays`` the arrays as they
@@ -411,25 +448,32 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
     ``statistic`` (spec 027): "base" (the calculation with the means, the
     default), or of the probabilistic analysis "mean", "std" (the standard
     deviation), "cv" (std / |mean|) or "yield" (the probability of yielding
-    of each element; the quantity is then not read)."""
+    of each element; the quantity is then not read), "condition" (mu + k
+    sigma, ``k`` from -3 to 3); with a statistic, ``range_mode``
+    "three_sigma" fixes the legend to mu - 3 sigma ... mu + 3 sigma.
+    ``sample``: of a sample of the probabilistic analysis kept (its number,
+    from 1) instead of the results (spec 027, D33)."""
     from ...results import statistics as rs
     quantity = _quantity(quantity, flow=True)
     statistic = coerce_value(statistic, str, "statistic")
     if statistic not in rs.STATISTICS:
         raise unknown("statistic", statistic, list(rs.STATISTICS))
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage, trial, handle.project.model)
+    view = _view(r, views, stage, trial, handle.project.model, sample)
     lvl = coerce_value(level, int, "level")
     ab = coerce_value(absolute, bool, "absolute")
     lo = None if low is None else coerce_value(low, float, "low")
     hi = None if high is None else coerce_value(high, float, "high")
     try:
         if statistic != rs.BASE:
-            if trial is not None or quantity in rflow.BY_ID or ab:
+            if trial is not None or sample is not None or quantity in rflow.BY_ID or ab:
                 raise ValueError("a statistic is of a stage, of a quantity of the catalogue, "
                                  "not absolute")
-            f = rs.field(r, view.stage, quantity, statistic, lvl)
-            rng = rs.value_range(r, view.stage, quantity, statistic, range_mode, lvl, lo, hi, f)
+            kk = coerce_value(k, float, "k")
+            stat_results = view.results            # a sample kept has none: refused by name
+            f = rs.field(stat_results, view.stage, quantity, statistic, lvl, kk)
+            rng = rs.value_range(stat_results, view.stage, quantity, statistic, range_mode, lvl,
+                                 lo, hi, f, kk)
         else:
             f = drawing.field(view, quantity, lvl, ab)
             rng = drawing.value_range(view, quantity, range_mode, lvl, ab, lo, hi,
@@ -440,7 +484,8 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
     out = {"state": opened.status, "quantity": quantity, "stage": view.info["id"],
            "trial": None if trial is None else coerce_value(trial, int, "trial"),
            "unit": q.unit, "convention": q.convention, "level": lvl, "absolute": ab,
-           "range": list(rng), "range_mode": range_mode, "statistic": statistic}
+           "range": list(rng), "range_mode": range_mode, "statistic": statistic,
+           "k": float(k) if statistic == rs.CONDITION else None, "sample": sample}
     if statistic in (rs.CV, rs.YIELD):
         out["unit"] = "dimensionless"
     arrays = {"xy": f.xy, "triangles": f.triangles, "values": f.values,
@@ -454,14 +499,15 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
 
 @OPERATIONS.operation("results_yielded", toolset="results")
 def results_yielded(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
-                    allow_invalid: bool = False, trial: Optional[int] = None) -> dict:
+                    allow_invalid: bool = False, trial: Optional[int] = None,
+                    sample: Optional[int] = None) -> dict:
     """The integration points that yielded in the last step of a stage
     (spec 008, D11), with their mode: bits 1 shear, 2 tension, 4 residual;
     and the points at their residual strength, yielding now or not. Counts
     by mode. Results of before v0.0.20 have no mode: refused by name.
     ``trial``: of a trial of the strength reduction instead of a stage."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage, trial, handle.project.model)
+    view = _view(r, views, stage, trial, handle.project.model, sample)
     modes = view.results.modes(view.stage)
     if modes is None:
         raise InvalidArgument(say("fem.yielded.none"))

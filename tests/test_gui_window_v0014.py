@@ -82,7 +82,7 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         "Barton-Bandis", "JRC", "JCS", "{joint}", "{stage}: {joint}",
         # the probabilistic analysis (spec 027, T8): the names of a method and of five
         # distributions, a symbol and a material by its name, the same in Spanish
-        "Monte Carlo", "Normal", "Triangular", "Beta", "Lognormal", "Gamma", "GSI", "Material %s", "F < %s",
+        "Monte Carlo", "Normal", "Triangular", "Beta", "Lognormal", "Gamma", "GSI", "Material %s", "F < %s", "N (kN/m)", "μ + kσ",
         # Hardening Soil (spec 026, T8): the name of the law with its authors and
         # three formulas of symbols, the same in Spanish
         "Hardening Soil (Schanz; Benz)", "(1 − sin φ)", "(p_ref/100)",

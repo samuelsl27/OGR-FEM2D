@@ -52,6 +52,10 @@ class TestTheModel:
         assert md.problems(m) == [] and stx.check_points(m) == []
 
     def test_the_reference_as_written(self):
+        d = _variant("D")
+        for theta, key in ((np.pi / 2, "clave_theta_90"), (0.0, "hastial_theta_0")):
+            mean, std = k.moments_correlated(theta, d["correlacion"])
+            assert abs(mean - d[key]["media"]) < 1e-9 and abs(std - d[key]["desviacion"]) < 1e-9
         a = _variant("A")
         mean, std = k.moments(np.pi / 2)
         assert abs(mean - a["clave_theta_90"]["media"]) < 1e-9
@@ -74,3 +78,7 @@ class TestTheCase:
         assert got["B"]["worst_mean"] <= b["tolerancia_relativa"], got["B"]
         assert got["B"]["worst_std"] <= b["tolerancia_relativa"], got["B"]
         assert got["C"]["worst"] <= c["tolerancia_relativa"], got["C"]
+        dd = _variant("D")                                    # v0.0.123 (spec 027, D36)
+        assert got["D"]["samples"] == dd["calculos"]
+        assert got["D"]["worst_mean"] <= dd["tolerancia_relativa"], got["D"]
+        assert got["D"]["worst_std"] <= dd["tolerancia_relativa"], got["D"]

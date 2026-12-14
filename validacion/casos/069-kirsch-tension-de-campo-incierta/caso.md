@@ -75,3 +75,6 @@ En r = a, con c = cos 2θ (θ desde x): σθ = (1 − 2c) σ1 + (1 + 2c) σ3 (JC
 - [x] Medido (spec 027, T9, 2026-12-14, v0.0.117): **cumple**. En los 212 puntos de integración
   del contorno, el peor: (A) la media a 0.366 % y la desviación a 0.388 %; (B) 0.372 % y 0.417 %
   (8 muestras, semilla 1); (C) 2.1·10⁻¹⁴. Unos 2 min (`tests/test_case_069_v0117.py`).
+- [x] (D) medido (spec 027, ampliación, T18, 2026-12-14, v0.0.123): **cumple**, el peor punto del
+  contorno a 0.366 % en la media y 0.404 % en la desviación (ρ = −0.5, cuatro cálculos).
+

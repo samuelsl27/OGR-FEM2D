@@ -80,6 +80,11 @@ _ENTRIES = [
     _spec("fem.statistics.correlated_twice", "Give correlated_with or uncorrelated, not both."),
     _spec("fem.statistics.none", "The results have no statistics to give: {what}."),
     _spec("fem.statistics.at_needs_xy", "A statistic at a point needs its x and y."),
+    _spec("fem.results.sample_or_trial", "Give a sample or a trial, not both."),
+    _spec("fem.statistics.line_needs_points", "A curve of error along a line needs its points_xy."),
+    _spec("fem.results.no_samples_kept",
+          "These results keep no sample: Statistics > Probabilistic Settings, «Keep every "
+          "sample», then Compute."),
     _spec("fem.statistics.none.hint",
           "Statistics > Probabilistic Settings: activate the analysis, give its random "
           "variables (Statistics > Random Variables) and compute."),

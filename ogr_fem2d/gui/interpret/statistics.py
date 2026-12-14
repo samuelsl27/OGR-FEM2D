@@ -1,0 +1,163 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+The interpretation of the extension of the probabilistic analysis (spec 027,
+T17; D29-D33, D35; the guide, §4, §6, §11): what the window shows of it
+outside the field drawn, through the operations.
+
+* ``error_curve``: the curve of error of the quantity along a line (the
+  mean and the mean +- sigma at every point, ``statistics_query`` of kind
+  ``line``), in OGR GUI's XY chart, three series;
+* ``supports_html`` and ``supports_series``: the statistics of the liners
+  and of the bolts of the stage (``statistics_supports``), as a table and as
+  curves of error (the mean of N +- sigma along the beams of each liner; the
+  N of the largest magnitude of each bolt);
+* ``export_samples`` and ``export_curve``: the CSV tables of
+  ``statistics_table``.
+
+Every function takes the interpretation's window (``InterpretWindow``) and
+gives what it shows, or the refusal's text.
+
+Author: Samuel Sáez López (UPCT)
+"""
+from __future__ import annotations
+
+from html import escape
+from typing import Optional
+
+from ogr_core.api import OgrApiError
+from ogr_ui.i18n import tr
+
+from ...results import quantities as qt
+from .. import i18n as fem_i18n
+from .. import units
+
+
+def _said(win, err) -> str:
+    return win._said(err)
+
+
+def error_curve_series(win, points, n: int = 20):
+    """[(label, distances, values)] of the curve of error along ``points``,
+    in the units shown; or the refusal's text."""
+    try:
+        got = win.session.call("statistics_query", quantity=win.quantity, kind="line",
+                               points_xy=[list(map(float, p)) for p in points], n=n,
+                               stage=win.stage_id, allow_invalid=True)
+    except OgrApiError as err:
+        return _said(win, err)
+    m = win.session.model
+    f, fl = win.factor(win.quantity), units.length_factor(m)
+    rows = [r for r in got["rows"] if r["mean"] is not None]
+    d = [r["distance"] * fl for r in rows]
+    return [(tr("Mean"), d, [r["mean"] * f for r in rows]),
+            (tr("Mean + σ"), d, [(r["mean"] + r["std"]) * f for r in rows]),
+            (tr("Mean − σ"), d, [(r["mean"] - r["std"]) * f for r in rows])]
+
+
+def error_curve(win, points, n: int = 20):
+    """The curve of error in its own window (D31), or the refusal's text."""
+    series = error_curve_series(win, points, n)
+    if isinstance(series, str):
+        return series
+    from ogr_ui.xy_chart import show_xy_chart
+    m = win.session.model
+    return show_xy_chart(win, tr("Curve of Error"), series,
+                         tr("Distance along the line (%s)") % units.length_label(m),
+                         f"{tr(qt.get(win.quantity).name(m.analysis))} "
+                         f"[{win.unit_text(win.quantity)}]")
+
+
+def supports(win) -> Optional[dict]:
+    try:
+        return win.session.call("statistics_supports", stage=win.stage_id, allow_invalid=True)
+    except OgrApiError as err:
+        _said(win, err)
+        return None
+
+
+def supports_html(win, kind: str) -> Optional[str]:
+    """The statistics of the liners (``kind`` "liners") or of the bolts
+    ("bolts") of the stage shown, as an HTML table; None without them."""
+    got = supports(win)
+    if got is None:
+        return None
+    n = units.number
+    if kind == "liners":
+        head = (tr("Liner"), tr("Beam"), tr("N start (mean ± σ)"), tr("M start (mean ± σ)"),
+                tr("N end (mean ± σ)"), tr("M end (mean ± σ)"), tr("Probability of yielding"))
+        rows = [(str(r["liner"]), str(r["beam"] + 1),
+                 f"{n(r['n_start_mean'])} ± {n(r['n_start_std'])}",
+                 f"{n(r['m_start_mean'])} ± {n(r['m_start_std'])}",
+                 f"{n(r['n_end_mean'])} ± {n(r['n_end_std'])}",
+                 f"{n(r['m_end_mean'])} ± {n(r['m_end_std'])}", n(r["yield"]))
+                for r in got["liners"]]
+    else:
+        head = (tr("Bolt"), tr("Largest N (mean ± σ)"), tr("Length at the limit, % (mean ± σ)"))
+        rows = [(str(r["bolt"] + 1), f"{n(r['max_mean'])} ± {n(r['max_std'])}",
+                 f"{n(r['limit_mean'])} ± {n(r['limit_std'])}") for r in got["bolts"]]
+    if not rows:
+        return f"<p>{escape(tr('Nothing of it is installed in this stage.'))}</p>"
+    note = tr("Forces per metre (liners, kN/m and kN·m/m, N compression positive) and per bolt "
+              "(kN, tension positive), as the model keeps them.")
+    body = "".join("<tr>" + "".join(f"<td>{escape(c)}</td>" for c in r) + "</tr>" for r in rows)
+    return (f"<p>{escape(note)}</p><table><tr>"
+            + "".join(f"<th>{escape(h)}</th>" for h in head) + f"</tr>{body}</table>")
+
+
+def supports_series(win, kind: str) -> list:
+    """The curves of error of the supports: of each liner, N at the start of
+    its beams (mean, mean + σ, mean − σ) against the beam; of the bolts, the
+    largest N against the bolt."""
+    got = supports(win)
+    if got is None:
+        return []
+    if kind == "bolts":
+        rows = got["bolts"]
+        x = [r["bolt"] + 1 for r in rows]
+        return [(tr("Mean"), x, [r["max_mean"] for r in rows]),
+                (tr("Mean + σ"), x, [r["max_mean"] + r["max_std"] for r in rows]),
+                (tr("Mean − σ"), x, [r["max_mean"] - r["max_std"] for r in rows])]
+    out = []
+    for liner in sorted({r["liner"] for r in got["liners"]}):
+        rows = [r for r in got["liners"] if r["liner"] == liner]
+        x = [r["beam"] + 1 for r in rows]
+        name = tr("Liner %d") % liner
+        out += [(f"{name}: " + tr("mean"), x, [r["n_start_mean"] for r in rows]),
+                (f"{name}: " + tr("mean + σ"), x,
+                 [r["n_start_mean"] + r["n_start_std"] for r in rows]),
+                (f"{name}: " + tr("mean − σ"), x,
+                 [r["n_start_mean"] - r["n_start_std"] for r in rows])]
+    return out
+
+
+def show_supports(win, kind: str):
+    """The table and the chart of the supports in their windows; None
+    without them."""
+    html = supports_html(win, kind)
+    if html is None:
+        return None
+    from PySide6.QtWidgets import QTextBrowser
+    box = QTextBrowser()
+    box.setWindowTitle(tr("Liner Statistics") if kind == "liners" else tr("Bolt Statistics"))
+    box.setHtml(html)
+    box.resize(720, 420)
+    box.show()
+    win.query_windows.append(box)
+    series = supports_series(win, kind)
+    if series:
+        from ogr_ui.xy_chart import show_xy_chart
+        show_xy_chart(win, box.windowTitle(), series,
+                      tr("Beam") if kind == "liners" else tr("Bolt"),
+                      tr("N (kN/m)") if kind == "liners" else tr("Largest N (kN)"))
+    return box
+
+
+def export(win, what: str, path: str, **args) -> Optional[str]:
+    """``statistics_table`` to ``path``; the refusal's text, or None."""
+    try:
+        win.session.call("statistics_table", path=path, what=what, overwrite=True,
+                         allow_invalid=True, **args)
+    except OgrApiError as err:
+        return fem_i18n.say(getattr(err, "message", str(err)))
+    return None

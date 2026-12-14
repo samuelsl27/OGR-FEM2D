@@ -9,7 +9,8 @@ the wall with Kirsch (``tests/_kirsch_069.py``); and the mean of A against
 the calculation with the means (C). Not a test file: the runner only
 collects test_*.py.
 
-``measure()`` gives, per variant, the worst relative error of the mean and
+``measure()`` gives, per variant (and D, the point estimates with rho = -0.5
+between the two, spec 027, D36), the worst relative error of the mean and
 of the standard deviation (A, B) and of the identity (C), with the number of
 points on the wall and the samples the program used.
 """
@@ -43,10 +44,15 @@ def variables() -> tuple[md.RandomVariable, ...]:
                  for v in EXPECTED["variables"])
 
 
-def model(method: str = md.POINT_ESTIMATE) -> md.Model:
+def model(method: str = md.POINT_ESTIMATE, rho: float | None = None) -> md.Model:
     """The model of the case: its own file (the 005's with the field and the
-    variables), with ``method``."""
+    variables), with ``method``; with ``rho``, sigma_3 correlated with
+    sigma_1 (variant D, spec 027, D36)."""
     m = ogr_file.read(CASE / "modelo.ogrfem2d")
+    if rho is not None:
+        v1, v3 = m.statistics.variables
+        m = replace(m, statistics=replace(m.statistics, variables=(
+            v1, replace(v3, correlated_with="sigma_1", correlation=rho))))
     b = next(v for v in EXPECTED["variantes"] if v.get("metodo") == md.LATIN_HYPERCUBE)
     # four processes at most, whatever the machine: the samples of case 005 take some
     # memory each, and the suite runs other files beside it (the share changes no number)
@@ -85,8 +91,12 @@ def _hoop_base(r, points):
 def measure(variant=RUST) -> dict:
     out = {}
     with tempfile.TemporaryDirectory() as d:
-        for key, method in (("A", md.POINT_ESTIMATE), ("B", md.LATIN_HYPERCUBE)):
-            m = model(method)
+        d_rho = next(v for v in EXPECTED["variantes"] if v["nombre"].startswith("D"))[
+            "correlacion"]
+        for key, method, rho in (("A", md.POINT_ESTIMATE, None),
+                                 ("B", md.LATIN_HYPERCUBE, None),
+                                 ("D", md.POINT_ESTIMATE, d_rho)):
+            m = model(method, rho)
             path = Path(d) / f"{key}.ogrfem2d"
             ogr_file.write(m, path)
             done = calc.calculate(m, path, variant)
@@ -96,7 +106,9 @@ def measure(variant=RUST) -> dict:
             mu, sd = rs.hoop(r, 0)
             theta = np.arctan2(r.mesh().points[wall, 1], r.mesh().points[wall, 0])
             samples = r.statistics().rows["values"]
-            if method == md.POINT_ESTIMATE:
+            if key == "D":
+                want = [k.moments_correlated(t, rho) for t in theta]
+            elif method == md.POINT_ESTIMATE:
                 want = [k.moments(t) for t in theta]
             else:
                 want = [k.sample_moments(t, [tuple(row) for row in samples]) for t in theta]

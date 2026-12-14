@@ -717,8 +717,11 @@ class MainWindow(QMainWindow):
         """The dialog, connected: what it gives is one ``statistics_configure``
         (spec 027, T8)."""
         from .dialogs.statistics import StatisticsSettingsDialog
+        from ..results import calculate as calc
+        h5 = None if self.session.path is None else calc.results_path(self.session.path)
+        size = h5.stat().st_size if h5 is not None and h5.exists() else None
         return StatisticsSettingsDialog(self.session.model,
-                                        self._applying("statistics_configure"), self)
+                                        self._applying("statistics_configure"), self, size)
 
     def act_statistics_settings(self) -> None:
         if self.session.model is not None:

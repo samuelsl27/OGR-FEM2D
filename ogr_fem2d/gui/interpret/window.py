@@ -150,7 +150,7 @@ STATE_WORD = {"valid": "Valid", "stale": "Stale", "incomplete": "Incomplete",
 #: the statistics of the probabilistic analysis (spec 027, D19), as the window offers them
 STATISTIC_NAMES = (("base", "Base (the calculation with the means)"), ("mean", "Mean"),
                    ("std", "Standard deviation"), ("cv", "Coefficient of variation"),
-                   ("yield", "Probability of yielding"))
+                   ("yield", "Probability of yielding"), ("condition", "μ + kσ"))
 #: the methods, as the legend says them
 METHOD_TEXT = {"point_estimate": "point estimates", "monte_carlo": "Monte Carlo",
                "latin_hypercube": "Latin hypercube", "sensitivity": "sensitivity"}
@@ -439,6 +439,11 @@ class InterpretWindow(QMainWindow):
         #: the statistic drawn (spec 027)
         self.statistics: Optional[dict] = None
         self.statistic = "base"
+        #: k of mu + k sigma, the legend fixed to mu +- 3 sigma, the sample kept shown
+        #: (None: the results) and the last line asked (spec 027, ampliación, D30-D33)
+        self.k = 0.0
+        self.sample: Optional[int] = None
+        self.last_line: Optional[list] = None
 
         self.view = ResultsView()
         self.view.cursor_moved.connect(self.show_value)
@@ -491,6 +496,15 @@ class InterpretWindow(QMainWindow):
         for key, text in STATISTIC_NAMES:
             self.statistic_box.addItem(tr(text), key)
         self.statistic_box.currentIndexChanged.connect(self._statistic_chosen)
+        from PySide6.QtWidgets import QDoubleSpinBox
+        self.k_box = QDoubleSpinBox()
+        self.k_box.setRange(-3.0, 3.0)
+        self.k_box.setSingleStep(0.5)
+        self.k_box.setDecimals(2)
+        self.k_box.setPrefix("k = ")
+        self.k_box.valueChanged.connect(self._k_chosen)
+        self.sample_box = QComboBox()
+        self.sample_box.currentIndexChanged.connect(self._sample_chosen)
         self.value_label = QLabel()
         self.statusBar().addPermanentWidget(self.value_label, 1)
         self._build_actions()
@@ -509,6 +523,10 @@ class InterpretWindow(QMainWindow):
         bar.addSeparator()
         bar.addWidget(QLabel(tr("Statistic:") + " "))
         bar.addWidget(self.statistic_box)
+        bar.addWidget(self.k_box)
+        bar.addSeparator()
+        bar.addWidget(QLabel(tr("Sample:") + " "))
+        bar.addWidget(self.sample_box)
         self.resize(1100, 720)
 
     # ------------------------------------------------------------ actions
@@ -574,6 +592,16 @@ class InterpretWindow(QMainWindow):
             group.addAction(act)
         self._actions["statistic_base"].setChecked(True)
         self._mk("statistics_summary", "Summary...", self.act_statistics_summary)
+        # the extension (spec 027, D29-D32)
+        self._mk("three_sigma", "Fix the Legend to μ ± 3σ", self.act_three_sigma).setCheckable(True)
+        self._mk("error_curve", "Curve of Error of the Last Line...", self.act_error_curve)
+        self._mk("liner_statistics", "Liner Statistics...",
+                 lambda: self.act_support_statistics("liners"))
+        self._mk("bolt_statistics", "Bolt Statistics...",
+                 lambda: self.act_support_statistics("bolts"))
+        self._mk("export_samples", "Export the Samples...", lambda: self.act_export("samples"))
+        self._mk("export_curve", "Export the Curve of Error of the Last Line...",
+                 lambda: self.act_export("line"))
         self._mk("sensitivity_plot", "Sensitivity Plot...", self.act_sensitivity_plot)
         self._mk("window_model", "Model", self.act_model)
         self._mk("report", "Report...", lambda: self.main.act_report())
@@ -589,7 +617,9 @@ class InterpretWindow(QMainWindow):
                              "ubiquitous")),
                  ("Flow", ("flow_results", "show_flow")),
                  ("Statistics", tuple("statistic_" + k for k, _t in STATISTIC_NAMES)
-                  + ("-", "statistics_summary", "sensitivity_plot")),
+                  + ("three_sigma", "-", "statistics_summary", "sensitivity_plot", "-",
+                     "error_curve", "liner_statistics", "bolt_statistics", "-",
+                     "export_samples", "export_curve")),
                  ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors",
                            "support_diagram")),
                  ("Window", ("window_model",)))
@@ -940,9 +970,13 @@ class InterpretWindow(QMainWindow):
         self.redraw()
 
     def where(self) -> dict:
-        """What the operations are asked of: the trial shown, or the
-        stage."""
-        return {"trial": self.trial} if self.trial is not None else {"stage": self.stage_id}
+        """What the operations are asked of: the trial shown, or the stage
+        (of the sample kept shown, spec 027, D33)."""
+        if self.trial is not None:
+            return {"trial": self.trial}
+        if self.sample is not None:
+            return {"stage": self.stage_id, "sample": self.sample}
+        return {"stage": self.stage_id}
 
     def _drawn_stage(self) -> int:
         """The stage whose regions are drawn: that of the trial's SSR."""
@@ -1163,6 +1197,11 @@ class InterpretWindow(QMainWindow):
               **self.where()}
         if self.drawn_statistic() != "base":
             kw.update(statistic=self.statistic, absolute=False)
+            if self.statistic == "condition":
+                kw["k"] = self.k
+            if self._actions["three_sigma"].isChecked():
+                kw.update(range_mode="three_sigma")
+                kw.pop("low", None), kw.pop("high", None)
         if self.range_mode == drawing.CUSTOM:
             lo, hi = sorted((s.vmin / f, s.vmax / f))
             kw.update(low=lo, high=hi)
@@ -1293,6 +1332,13 @@ class InterpretWindow(QMainWindow):
             lines.insert(0, tr("%s of the probabilistic analysis: %s, %d samples") % (
                 tr(dict(STATISTIC_NAMES)[stat]), tr(METHOD_TEXT.get(info.get("method"), "")),
                 int(info.get("computed") or 0)))
+            if stat == "condition":
+                lines.insert(1, tr("k = %s: the mean plus k standard deviations") %
+                             units.number(self.k))
+            if self._actions["three_sigma"].isChecked():
+                lines.append(tr("Legend fixed to μ ± 3σ"))
+        if self.sample is not None:
+            lines.insert(0, tr("Sample %d of the probabilistic analysis (kept)") % self.sample)
         if self.absolute and stat == "base":
             lines.append(tr("Absolute value"))
         lines.append(tr(CONVENTION_TEXT[q.convention]))
@@ -1387,6 +1433,7 @@ class InterpretWindow(QMainWindow):
 
     def query_line(self, points, n: Optional[int] = None):
         """Along a line or a polyline: n points, or at its vertices."""
+        self.last_line = [tuple(map(float, p)) for p in points]
         out = self._query("line", points_xy=[list(map(float, p)) for p in points], n=n)
         if not isinstance(out, str):
             self.view.queries.append([tuple(p) for p in points])
@@ -1450,15 +1497,99 @@ class InterpretWindow(QMainWindow):
         disabled_reasons.gate(self._actions["statistics_summary"], info is not None, tr(
             "These results have no probabilistic analysis: Statistics > Probabilistic "
             "Settings, then Compute."))
+        self.k_box.setEnabled(on and self.statistic == "condition")
+        self.k_box.setToolTip("" if self.k_box.isEnabled() else tr(
+            "k is of the statistic «μ + kσ»."))
+        disabled_reasons.gate(self._actions["three_sigma"], on, why)
+        for key in ("error_curve", "export_curve", "liner_statistics", "bolt_statistics"):
+            disabled_reasons.gate(self._actions[key], on, why)
+        disabled_reasons.gate(self._actions["export_samples"], info is not None, tr(
+            "These results have no probabilistic analysis: Statistics > Probabilistic "
+            "Settings, then Compute."))
+        self._fill_samples()
         disabled_reasons.gate(self._actions["sensitivity_plot"],
                               bool(info) and info.get("method") == "sensitivity", tr(
                                   "These results have no sensitivity: Statistics > "
                                   "Probabilistic Settings, method Sensitivity, then Compute."))
 
+    def _fill_samples(self) -> None:
+        """The selector of the samples kept (D33): the results, then each
+        sample kept; disabled with why without them."""
+        kept = (self.statistics or {}).get("kept") or []
+        self.sample_box.blockSignals(True)
+        self.sample_box.clear()
+        self.sample_box.addItem(tr("The results (the means)"), None)
+        for j in kept:
+            self.sample_box.addItem(tr("Sample %d") % j, j)
+        if self.sample not in kept:
+            self.sample = None
+        self.sample_box.setCurrentIndex(max(self.sample_box.findData(self.sample), 0)
+                                        if self.sample is not None else 0)
+        self.sample_box.blockSignals(False)
+        self.sample_box.setEnabled(bool(kept))
+        self.sample_box.setToolTip("" if kept else tr(
+            "No sample kept: Statistics > Probabilistic Settings, «Keep every sample», then "
+            "Compute."))
+
+    def set_sample(self, sample: Optional[int]) -> None:
+        self.sample_box.setCurrentIndex(max(self.sample_box.findData(sample), 0)
+                                        if sample is not None else 0)
+
+    def _sample_chosen(self, _k: int) -> None:
+        self.sample = self.sample_box.currentData()
+        self.redraw()
+
+    def set_k(self, k: float) -> None:
+        self.k_box.setValue(k)
+
+    def _k_chosen(self, value: float) -> None:
+        self.k = float(value)
+        if self.statistic == "condition":
+            self.redraw()
+
+    def act_three_sigma(self, _on: bool = False) -> None:
+        self.redraw()
+
+    def act_error_curve(self):
+        """The curve of error of the last line asked (D31); None without one."""
+        if not self.last_line:
+            self.statusBar().showMessage(tr("Ask a line first: Query > Line..."), 15000)
+            return None
+        from .statistics import error_curve
+        return error_curve(self, self.last_line)
+
+    def act_support_statistics(self, kind: str):
+        from .statistics import show_supports
+        return show_supports(self, kind)
+
+    def ask_csv_path(self) -> Optional[str]:
+        from PySide6.QtWidgets import QFileDialog
+        path, _f = QFileDialog.getSaveFileName(self, tr("Export Table"), "", "CSV (*.csv)")
+        return path or None
+
+    def act_export(self, what: str) -> Optional[str]:
+        """A CSV table of the probabilistic analysis (D32): the samples, or
+        the curve of error of the last line; the refusal's text, or None."""
+        if what == "line" and not self.last_line:
+            text = tr("Ask a line first: Query > Line...")
+            self.statusBar().showMessage(text, 15000)
+            return text
+        path = self.ask_csv_path()
+        if not path:
+            return None
+        from .statistics import export
+        args = {} if what == "samples" else {
+            "quantity": self.quantity, "stage": self.stage_id,
+            "points_xy": [list(p) for p in self.last_line], "n": 20}
+        said = export(self, what, path, **args)
+        if said:
+            self.statusBar().showMessage(said, 15000)
+        return said
+
     def drawn_statistic(self) -> str:
         """The statistic drawn: the base with a trial of the strength
-        reduction (its trials are of the base)."""
-        return self.statistic if self.trial is None else "base"
+        reduction (its trials are of the base) or a sample kept."""
+        return self.statistic if self.trial is None and self.sample is None else "base"
 
     def set_statistic(self, key: str) -> None:
         self.statistic_box.setCurrentIndex(max(self.statistic_box.findData(key), 0))
@@ -1466,6 +1597,7 @@ class InterpretWindow(QMainWindow):
     def _statistic_chosen(self, _k: int) -> None:
         self.statistic = self.statistic_box.currentData() or "base"
         self._actions["statistic_" + self.statistic].setChecked(True)
+        self.k_box.setEnabled(self.statistic == "condition" and self.statistic_box.isEnabled())
         self.redraw()
 
     def statistic_at(self, x: float, y: float) -> str:
@@ -1473,7 +1605,7 @@ class InterpretWindow(QMainWindow):
         try:
             got = self.session.call("statistics_query", quantity=self.quantity,
                                     statistic=self.statistic, x=x, y=y, allow_invalid=True,
-                                    stage=self.stage_id)
+                                    stage=self.stage_id, k=self.k)
         except OgrApiError as err:
             return fem_i18n.say(getattr(err, "message", str(err)))
         m = self.session.model

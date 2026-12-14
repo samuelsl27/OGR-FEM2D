@@ -1464,7 +1464,11 @@ permeability_y) is drawn on the triangles of the flow of the stage.
 ``statistic`` (spec 027): "base" (the calculation with the means, the
 default), or of the probabilistic analysis "mean", "std" (the standard
 deviation), "cv" (std / |mean|) or "yield" (the probability of yielding
-of each element; the quantity is then not read).
+of each element; the quantity is then not read), "condition" (mu + k
+sigma, ``k`` from -3 to 3); with a statistic, ``range_mode``
+"three_sigma" fixes the legend to mu - 3 sigma ... mu + 3 sigma.
+``sample``: of a sample of the probabilistic analysis kept (its number,
+from 1) instead of the results (spec 027, D33).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1480,6 +1484,8 @@ of each element; the quantity is then not read).
 | `as_arrays` | `bool` | `False` |
 | `trial` | `int o None` | `None` |
 | `statistic` | `str` | `'base'` |
+| `sample` | `int o None` | `None` |
+| `k` | `float` | `0.0` |
 
 ### `results_open`
 
@@ -1527,6 +1533,7 @@ value in the triangle of the flow that holds the point.
 | `y` | `float o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 | `trial` | `int o None` | `None` |
+| `sample` | `int o None` | `None` |
 
 ### `results_report`
 
@@ -1556,6 +1563,7 @@ reduction instead of a stage.
 | `quantities` | `list o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 | `trial` | `int o None` | `None` |
+| `sample` | `int o None` | `None` |
 
 ### `results_table`
 
@@ -1580,6 +1588,7 @@ shows; another existing file is not replaced unless ``overwrite``.
 | `overwrite` | `bool` | `False` |
 | `allow_invalid` | `bool` | `False` |
 | `trial` | `int o None` | `None` |
+| `sample` | `int o None` | `None` |
 
 ### `results_yielded`
 
@@ -1595,6 +1604,7 @@ by mode. Results of before v0.0.20 have no mode: refused by name.
 | `stage` | `str o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 | `trial` | `int o None` | `None` |
+| `sample` | `int o None` | `None` |
 
 ### `support_evolution`
 
@@ -1692,10 +1702,13 @@ the stages when computing), method ("point_estimate": Rosenblueth's
 two-point estimates, 2^n calculations; "monte_carlo"; "latin_hypercube",
 the default; "sensitivity": every variable alone from its minimum to its
 maximum), samples (of Monte Carlo and the Latin hypercube, 100 by
-default), seed (1 by default) and points (of the sensitivity, 11 by
-default). Without arguments it changes nothing and returns the
-settings, with how many calculations they make (the base not counted)
-and whether that is above the threshold of the warning.
+default), seed (1 by default), points (of the sensitivity, 11 by
+default) and keep_samples (keep every sample's results, in
+<model>.samples, false by default). Without arguments it changes nothing
+and returns the settings, with how many calculations they make (the
+base not counted), whether that is above the threshold of the warning,
+and what keeping the samples would take (the size of the results with
+the means times the calculations, when there are results).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1705,6 +1718,7 @@ and whether that is above the threshold of the warning.
 | `samples` | `int o None` | `None` |
 | `seed` | `int o None` | `None` |
 | `points` | `int o None` | `None` |
+| `keep_samples` | `bool o None` | `None` |
 
 ### `statistics_get`
 
@@ -1726,21 +1740,74 @@ of every variable and where the factor crosses the threshold.
 
 ### `statistics_query`
 
-A statistic of the probabilistic analysis ("mean", "std", "cv" or
-"yield") of a quantity in a stage: at (x, y) (kind "at", interpolated
-from the nodes of its element as it is drawn, one row per material at a
-contact) or at every integration point (kind "points", the engine's
-values; not of a displacement).
+A statistic of the probabilistic analysis ("mean", "std", "cv",
+"yield" or "condition", mu + k sigma) of a quantity in a stage: at (x,
+y) (kind "at", interpolated from the nodes of its element as it is drawn,
+one row per material at a contact) or at every integration point (kind
+"points", the engine's values; not of a displacement). Kinds "line"
+(points_xy, n points along it or its vertices) and "boundary" (its
+vertices or n per segment, at distance to a side): the curve of error,
+the mean and the standard deviation at every point (spec 027, D31; the
+statistic is not read).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
 | `quantity` | `str` | obligatorio |
-| `statistic` | `str` | obligatorio |
+| `statistic` | `str` | `'mean'` |
 | `kind` | `str` | `'at'` |
 | `project_id` | `str o None` | `None` |
 | `stage` | `str o None` | `None` |
 | `x` | `float o None` | `None` |
 | `y` | `float o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+| `k` | `float` | `0.0` |
+| `points_xy` | `list o None` | `None` |
+| `n` | `int o None` | `None` |
+| `boundary` | `str o None` | `None` |
+| `distance` | `float` | `0.0` |
+| `side` | `str o None` | `None` |
+
+### `statistics_supports`
+
+The statistics of the supports in a stage (spec 027, D29): of every
+beam of a liner, the mean and the standard deviation of N, V and M at
+its two ends (N compression positive) and the probability that it
+yields; of every bar of a bolt, those of N (tension positive, per bolt)
+and the probability that it is at its limit; of every bolt, those of
+its N of the largest magnitude and of the share of its length at the
+limit (%).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
+### `statistics_table`
+
+Write a CSV table of the probabilistic analysis (spec 027, D32), in
+UTF-8 with a point as the decimal mark, its header saying what it is
+(the method, the seed, the variables with their means, the model's
+fingerprint): what "samples" (a row per sample: the values of the
+variables, its state, its factor and why, and per stage the largest
+displacement and the fraction yielded) or "line" / "boundary" (the curve
+of error of ``quantity``: the mean, the standard deviation and the
+coefficient of variation at every point, as statistics_query). Another
+existing file is not replaced unless ``overwrite``.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `path` | `str` | obligatorio |
+| `what` | `str` | `'samples'` |
+| `project_id` | `str o None` | `None` |
+| `quantity` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `points_xy` | `list o None` | `None` |
+| `n` | `int o None` | `None` |
+| `boundary` | `str o None` | `None` |
+| `distance` | `float` | `0.0` |
+| `side` | `str o None` | `None` |
+| `overwrite` | `bool` | `False` |
 | `allow_invalid` | `bool` | `False` |
 
 ## water

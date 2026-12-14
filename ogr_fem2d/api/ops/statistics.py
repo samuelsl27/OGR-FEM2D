@@ -31,7 +31,7 @@ from typing import Optional
 
 import numpy as np
 from ogr_core.api import InvalidArgument, NotConfigured, unknown
-from ogr_core.api.coerce import coerce_value
+from ogr_core.api.coerce import coerce_value, points
 
 from ...model import edit as ed
 from ...model import model as md
@@ -42,7 +42,8 @@ from ..messages import say
 from ..registry import OPERATIONS
 from ..workspace import edit
 
-_SETTINGS = {"active": bool, "method": str, "samples": int, "seed": int, "points": int}
+_SETTINGS = {"active": bool, "method": str, "samples": int, "seed": int, "points": int,
+             "keep_samples": bool}
 _VARIABLE = {"distribution": str, "std_dev": float, "rel_min": float, "rel_max": float,
              "correlation": float}
 
@@ -56,6 +57,17 @@ def _settings(m: md.Model) -> dict:
                          "seed": md.DEFAULT_SEED, "points": md.DEFAULT_POINTS}}
 
 
+def _sizes(handle, m: md.Model) -> dict:
+    """What keeping the samples would take on disk (D33): the size of the
+    results with the means, when there are some, times the calculations."""
+    from ...results import calculate as calc
+    h5 = None if handle.path is None else calc.results_path(handle.path)
+    base = h5.stat().st_size if h5 is not None and h5.exists() else None
+    n = stx.calculations(m)
+    return {"results_bytes": base,
+            "kept_bytes": None if base is None or not m.statistics.keep_samples else base * n}
+
+
 def _variables(m: md.Model) -> list[dict]:
     return [dict({k: getattr(v, k) for k in ogr_file.VARIABLE_KEYS},
                  mean=stx.value_of(m, v.key), name=stx.variable_name(v))
@@ -65,24 +77,28 @@ def _variables(m: md.Model) -> list[dict]:
 @OPERATIONS.operation("statistics_configure", toolset="statistics", mutates=True)
 def statistics_configure(ws, project_id: Optional[str] = None, active: Optional[bool] = None,
                          method: Optional[str] = None, samples: Optional[int] = None,
-                         seed: Optional[int] = None, points: Optional[int] = None) -> dict:
+                         seed: Optional[int] = None, points: Optional[int] = None,
+                         keep_samples: Optional[bool] = None) -> dict:
     """Change the probabilistic analysis: active (true or false: done after
     the stages when computing), method ("point_estimate": Rosenblueth's
     two-point estimates, 2^n calculations; "monte_carlo"; "latin_hypercube",
     the default; "sensitivity": every variable alone from its minimum to its
     maximum), samples (of Monte Carlo and the Latin hypercube, 100 by
-    default), seed (1 by default) and points (of the sensitivity, 11 by
-    default). Without arguments it changes nothing and returns the
-    settings, with how many calculations they make (the base not counted)
-    and whether that is above the threshold of the warning."""
+    default), seed (1 by default), points (of the sensitivity, 11 by
+    default) and keep_samples (keep every sample's results, in
+    <model>.samples, false by default). Without arguments it changes nothing
+    and returns the settings, with how many calculations they make (the
+    base not counted), whether that is above the threshold of the warning,
+    and what keeping the samples would take (the size of the results with
+    the means times the calculations, when there are results)."""
     given = {k: coerce_value(v, _SETTINGS[k], k) for k, v in (
         ("active", active), ("method", method), ("samples", samples), ("seed", seed),
-        ("points", points)) if v is not None}
+        ("points", points), ("keep_samples", keep_samples)) if v is not None}
     if "method" in given and given["method"] not in md.STATISTIC_METHODS:
         raise unknown("method", given["method"], list(md.STATISTIC_METHODS))
     handle, m = edit(ws, project_id, say("fem.step.statistics_configure"),
                      lambda m: ed.set_statistics(m, **given))
-    return dict(_settings(m), project_id=handle.id)
+    return dict(_settings(m), **_sizes(handle, m), project_id=handle.id)
 
 
 def _key(target, target_id, parameter):
@@ -178,15 +194,22 @@ def statistics_get(ws, project_id: Optional[str] = None, threshold: float = 1.0,
 
 
 @OPERATIONS.operation("statistics_query", toolset="statistics")
-def statistics_query(ws, quantity: str, statistic: str, kind: str = "at",
+def statistics_query(ws, quantity: str, statistic: str = "mean", kind: str = "at",
                      project_id: Optional[str] = None, stage: Optional[str] = None,
                      x: Optional[float] = None, y: Optional[float] = None,
-                     allow_invalid: bool = False) -> dict:
-    """A statistic of the probabilistic analysis ("mean", "std", "cv" or
-    "yield") of a quantity in a stage: at (x, y) (kind "at", interpolated
-    from the nodes of its element as it is drawn, one row per material at a
-    contact) or at every integration point (kind "points", the engine's
-    values; not of a displacement)."""
+                     allow_invalid: bool = False, k: float = 0.0,
+                     points_xy: Optional[list] = None, n: Optional[int] = None,
+                     boundary: Optional[str] = None, distance: float = 0.0,
+                     side: Optional[str] = None) -> dict:
+    """A statistic of the probabilistic analysis ("mean", "std", "cv",
+    "yield" or "condition", mu + k sigma) of a quantity in a stage: at (x,
+    y) (kind "at", interpolated from the nodes of its element as it is drawn,
+    one row per material at a contact) or at every integration point (kind
+    "points", the engine's values; not of a displacement). Kinds "line"
+    (points_xy, n points along it or its vertices) and "boundary" (its
+    vertices or n per segment, at distance to a side): the curve of error,
+    the mean and the standard deviation at every point (spec 027, D31; the
+    statistic is not read)."""
     from ...results import quantities as qt
     from .results import _quantity, _results_of, _view
     quantity = _quantity(quantity)
@@ -194,8 +217,9 @@ def statistics_query(ws, quantity: str, statistic: str, kind: str = "at",
     if statistic not in rs.STATISTICS[1:]:
         raise unknown("statistic", statistic, list(rs.STATISTICS[1:]))
     kind = coerce_value(kind, str, "kind")
-    if kind not in ("at", "points"):
-        raise unknown("query kind", kind, ["at", "points"])
+    if kind not in ("at", "points", "line", "boundary"):
+        raise unknown("query kind", kind, ["at", "points", "line", "boundary"])
+    kk = coerce_value(k, float, "k")
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
     view = _view(r, views, stage, None, handle.project.model)
     q = qt.get(quantity)
@@ -203,8 +227,25 @@ def statistics_query(ws, quantity: str, statistic: str, kind: str = "at",
     out = {"state": opened.status, "quantity": quantity, "statistic": statistic,
            "stage": view.info["id"], "what": kind, "unit": unit, "convention": q.convention}
     try:
+        if kind in ("line", "boundary"):
+            from ...results import queries as rq
+            if kind == "line":
+                if points_xy is None:
+                    raise InvalidArgument(say("fem.statistics.line_needs_points"))
+                xy, dist = rq.spread(points(points_xy, "points_xy"),
+                                     None if n is None else coerce_value(n, int, "n"))
+            else:
+                b_ = handle.project.model.boundary(coerce_value(boundary, str, "boundary"))
+                if b_ is None:
+                    raise unknown("boundary", boundary,
+                                  [x.id for x in handle.project.model.boundaries])
+                xy, dist = rq.boundary_points(b_, None if n is None else coerce_value(n, int, "n"),
+                                              coerce_value(distance, float, "distance"), side)
+            out["statistic"], out["unit"] = "mean and std", q.unit
+            out["rows"] = rs.along(r, view.stage, quantity, xy, dist)
+            return out
         if kind == "points":
-            values = rs.points(r, view.stage, quantity, statistic)
+            values = rs.points(r, view.stage, quantity, statistic, kk)
             mesh = r.mesh()
             out["rows"] = [{"point": i, "x": float(px), "y": float(py),
                             "value": None if not np.isfinite(v) else float(v)}
@@ -213,7 +254,7 @@ def statistics_query(ws, quantity: str, statistic: str, kind: str = "at",
         if x is None or y is None:
             raise InvalidArgument(say("fem.statistics.at_needs_xy"))
         xx, yy = coerce_value(x, float, "x"), coerce_value(y, float, "y")
-        got = rs.at(r, view.stage, quantity, statistic, xx, yy)
+        got = rs.at(r, view.stage, quantity, statistic, xx, yy, kk)
     except ValueError as err:
         raise InvalidArgument(say("fem.field.refused", what=str(err))) from None
     if isinstance(got, str):
@@ -222,3 +263,65 @@ def statistics_query(ws, quantity: str, statistic: str, kind: str = "at",
         out["rows"] = [{"x": xx, "y": yy, "value": v, "element": e, "material": mt, "reason": ""}
                        for v, e, mt in got]
     return out
+
+
+
+@OPERATIONS.operation("statistics_supports", toolset="statistics")
+def statistics_supports(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
+                        allow_invalid: bool = False) -> dict:
+    """The statistics of the supports in a stage (spec 027, D29): of every
+    beam of a liner, the mean and the standard deviation of N, V and M at
+    its two ends (N compression positive) and the probability that it
+    yields; of every bar of a bolt, those of N (tension positive, per bolt)
+    and the probability that it is at its limit; of every bolt, those of
+    its N of the largest magnitude and of the share of its length at the
+    limit (%)."""
+    from .results import _results_of, _view
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    view = _view(r, views, stage, None, handle.project.model)
+    try:
+        got = rs.supports(r, view.stage)
+    except rs.NoStatistics as err:
+        raise NotConfigured(say("fem.statistics.none", what=str(err)),
+                            hint=say("fem.statistics.none.hint")) from None
+    return dict(got, state=opened.status, stage=view.info["id"])
+
+
+@OPERATIONS.operation("statistics_table", toolset="statistics", mutates=False)
+def statistics_table(ws, path: str, what: str = "samples", project_id: Optional[str] = None,
+                     quantity: Optional[str] = None, stage: Optional[str] = None,
+                     points_xy: Optional[list] = None, n: Optional[int] = None,
+                     boundary: Optional[str] = None, distance: float = 0.0,
+                     side: Optional[str] = None, overwrite: bool = False,
+                     allow_invalid: bool = False) -> dict:
+    """Write a CSV table of the probabilistic analysis (spec 027, D32), in
+    UTF-8 with a point as the decimal mark, its header saying what it is
+    (the method, the seed, the variables with their means, the model's
+    fingerprint): what "samples" (a row per sample: the values of the
+    variables, its state, its factor and why, and per stage the largest
+    displacement and the fraction yielded) or "line" / "boundary" (the curve
+    of error of ``quantity``: the mean, the standard deviation and the
+    coefficient of variation at every point, as statistics_query). Another
+    existing file is not replaced unless ``overwrite``."""
+    from ...results import table
+    what = coerce_value(what, str, "what")
+    if what not in ("samples", "line", "boundary"):
+        raise unknown("table", what, ["samples", "line", "boundary"])
+    target = ws.resolve_path(path, for_write=True,
+                             overwrite=coerce_value(overwrite, bool, "overwrite"), suffix=".csv")
+    from .results import _results_of
+    handle, opened, r, _views = _results_of(ws, project_id, allow_invalid)
+    m = handle.project.model
+    if what == "samples":
+        try:
+            text = table.samples_csv(r, m.units)
+        except rs.NoStatistics as err:
+            raise NotConfigured(say("fem.statistics.none", what=str(err)),
+                                hint=say("fem.statistics.none.hint")) from None
+    else:
+        got = statistics_query(ws, quantity, kind=what, project_id=project_id, stage=stage,
+                               points_xy=points_xy, n=n, boundary=boundary, distance=distance,
+                               side=side, allow_invalid=allow_invalid)
+        text = table.curve_csv(got, r, m.units, m.analysis)
+    target.write_text(text, encoding="utf-8", newline="")
+    return {"path": str(target), "what": what, "state": opened.status}

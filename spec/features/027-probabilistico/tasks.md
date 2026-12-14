@@ -103,21 +103,29 @@ propone la rama corta (AGENTS.md).
 
 ### Parte F — v0.0.121: la lectura y las operaciones
 
-- [ ] T15. **μ + kσ y el rango ±3σ; la curva de error; los soportes; la muestra en las operaciones de
+- [x] T15. **μ + kσ y el rango ±3σ; la curva de error; los soportes; la muestra en las operaciones de
   resultados** (D29–D31, D33).
-- [ ] T16. **La exportación a CSV** (D32): la consulta estadística y las muestras, leídas de vuelta;
+- [x] T16. **La exportación a CSV** (D32): la consulta estadística y las muestras, leídas de vuelta;
   el catálogo de operaciones; el changelog, la versión 0.0.121, la suite entera.
+
+  *T15 y T16 hechas el 2026-12-14* (CHANGELOG_v0.0.121). Mutaciones, 2 de 2.
 
 ### Parte G — v0.0.122: la ventana
 
-- [ ] T17. **Los ajustes (guardar las muestras, el tamaño), μ + kσ, la muestra, la curva de error,
+- [x] T17. **Los ajustes (guardar las muestras, el tamaño), μ + kσ, la muestra, la curva de error,
   las exportaciones y la estadística de revestimientos y bulones** (D35); la traducción; la lista por
   componente; el changelog, la versión 0.0.122, la suite entera.
 
+  *T17 hecha el 2026-12-14* (CHANGELOG_v0.0.122).
+
 ### Parte H — v0.0.123: el caso y el cierre
 
-- [ ] T18. **069 (D)**: la medida y el test.
-- [ ] T19. **La identidad de los soportes** (D36).
-- [ ] T20. **Cierre**: «Los RF, uno a uno» de RF-16 a RF-21; el plan de desarrollo; el changelog, la
+- [x] T18. **069 (D)**: la medida y el test.
+- [x] T19. **La identidad de los soportes** (D36).
+- [x] T20. **Cierre**: «Los RF, uno a uno» de RF-16 a RF-21; el plan de desarrollo; el changelog, la
   versión 0.0.123, la suite entera.
+
+  *T18 a T20 hechas el 2026-12-14* (CHANGELOG_v0.0.123): 069 (D) cumple (0.366 % y 0.404 % frente a
+  0.5 %); la identidad de los soportes a 10⁻⁹. La ampliación, hecha; las partes F a H van en un
+  commit, con la suite entera.
 

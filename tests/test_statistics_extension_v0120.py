@@ -205,6 +205,31 @@ class TestTheSupports:
         assert "liners/keys" not in (stages[0][2] or {})          # not installed in stage 1
 
 
+class TestTheIdentityOfTheSupports:
+    def test_the_mean_of_the_point_estimates_is_the_base(self):
+        """v0.0.123 (spec 027, D36): lined and bolted, all elastic, the forces
+        are linear in the field stresses: the mean of the point estimates
+        (with a correlation too) is the calculation with the means."""
+        from ogr_fem2d.results import liners as rl
+        for v3 in (S3, replace(S3, correlated_with="sigma_1", correlation=-0.5)):
+            m = _supported(method=md.POINT_ESTIMATE, variables=(S1, v3))
+            r = pr.run(m, RUST)
+            _, _, stages = pr.written(m, r)
+            arrays = stages[1][2]
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / "base.ogrfem2d"
+                done = calc.calculate(replace(m, statistics=md.Statistics()), path, RUST)
+                base = store.read(done.path)
+                rows = rl.rows(base, 1)
+                want = np.array([(x.n_start, x.v_start, x.m_start, x.n_end, x.v_end, x.m_end)
+                                 for x in rows])
+                bars = pr.support_values(base, 1)["bars"][1]
+            got = arrays["liners/mean"]
+            assert np.max(np.abs(got - want)) <= 1e-9 * np.max(np.abs(want))
+            assert np.max(np.abs(arrays["bolts/bars/mean"] - bars)) <= 1e-9 * np.max(
+                np.abs(bars))
+
+
 class TestTheSamplesKept:
     def test_kept_each_its_calculation(self):
         m = _tunnel(method=md.LATIN_HYPERCUBE, samples=2, seed=1, variables=(S1,),

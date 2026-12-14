@@ -131,10 +131,11 @@ class StatisticsSettingsDialog(QDialog):
     """``apply(kwargs)`` does ``statistics_configure`` and gives the
     refusal's text, or None; the dialog closes only when there is none."""
 
-    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None):
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None,
+                 results_bytes: Optional[int] = None):
         super().__init__(parent)
         self.setWindowTitle(tr("Probabilistic Settings"))
-        self.model, self._apply = m, apply
+        self.model, self._apply, self.results_bytes = m, apply, results_bytes
         lay = QVBoxLayout(self)
         lay.addWidget(_note(tr("The probabilistic analysis calculates the model again with its "
                                "random variables (Statistics > Random Variables) and gives the "
@@ -165,6 +166,11 @@ class StatisticsSettingsDialog(QDialog):
         form.addRow(tr("Seed of the generator"), self.seed)
         form.addRow(tr("Points per variable (sensitivity)"), self.points)
         lay.addWidget(box)
+        # the samples kept (spec 027, D33)
+        self.keep = QCheckBox(tr("Keep every sample (its results, to open it in Interpret)"))
+        lay.addWidget(self.keep)
+        self.size = _note("")
+        lay.addWidget(self.size)
         self.count = QLabel()
         self.warning = _note("")
         self.warning.setStyleSheet("QLabel { color: #8a4b00; }")
@@ -192,6 +198,7 @@ class StatisticsSettingsDialog(QDialog):
         for box_ in (self.samples, self.points):
             box_.valueChanged.connect(self._show_method)
         self.active.toggled.connect(self._show_method)
+        self.keep.toggled.connect(self._show_method)
         self.show_settings(m.statistics)
         if not m.statistics.variables:
             self.active.setEnabled(m.statistics.active)
@@ -208,11 +215,13 @@ class StatisticsSettingsDialog(QDialog):
         self.samples.setValue(s.samples)
         self.seed.setValue(s.seed)
         self.points.setValue(s.points)
+        self.keep.setChecked(s.keep_samples)
         self._show_method()
 
     def settings(self) -> md.Statistics:
         return md.Statistics(self.active.isChecked(), self.method(), self.samples.value(),
-                             self.seed.value(), self.points.value(), self.model.statistics.variables)
+                             self.seed.value(), self.points.value(),
+                             self.model.statistics.variables, self.keep.isChecked())
 
     def calculations(self) -> int:
         from dataclasses import replace
@@ -236,10 +245,21 @@ class StatisticsSettingsDialog(QDialog):
                                 "calculation with the means, divided among the processes of "
                                 "Analysis > Calculation Settings.") % stx.WARN_CALCULATIONS
                              if n > stx.WARN_CALCULATIONS else "")
+        if not self.keep.isChecked():
+            self.size.setText("")
+        elif self.results_bytes is None:
+            self.size.setText(tr("Each sample takes about what the results of a calculation "
+                                 "take on disk; compute once to know how much."))
+        else:
+            self.size.setText(tr("The samples would take about %s MB on disk (%d of the "
+                                 "results, %s MB each).") % (
+                units.number(self.results_bytes * n / 1e6), n,
+                units.number(self.results_bytes / 1e6)))
 
     def changes(self) -> dict:
         was, now = self.model.statistics, self.settings()
-        return {k: getattr(now, k) for k in ("active", "method", "samples", "seed", "points")
+        return {k: getattr(now, k) for k in ("active", "method", "samples", "seed", "points",
+                                             "keep_samples")
                 if getattr(now, k) != getattr(was, k)}
 
     def _accept(self) -> None:

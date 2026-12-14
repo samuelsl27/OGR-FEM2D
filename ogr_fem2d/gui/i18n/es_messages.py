@@ -64,6 +64,13 @@ ES = {
     "Give correlated_with or uncorrelated, not both.":
         "Da correlated_with o uncorrelated, no los dos.",
     "A statistic at a point needs its x and y.": "Un estadístico en un punto necesita su x y su y.",
+    "Give a sample or a trial, not both.": "Da una muestra o una prueba, no las dos.",
+    "A curve of error along a line needs its points_xy.":
+        "Una curva de error a lo largo de una línea necesita sus points_xy.",
+    "These results keep no sample: Statistics > Probabilistic Settings, «Keep every "
+    "sample», then Compute.":
+        "Estos resultados no guardan ninguna muestra: Estadística > Ajustes del análisis "
+        "probabilístico, «Guardar cada muestra», y luego Calcular.",
     "The results have no statistics to give: {what}.":
         "Los resultados no tienen estadísticos que dar: {what}.",
     "Statistics > Probabilistic Settings: activate the analysis, give its random "

@@ -3,7 +3,8 @@
 > **Cerrada el 2026-12-14 por la propietaria** («Si»): D1–D26 aprobadas, con los hallazgos y «Los
 > RF, uno a uno»; el fallo de `Calculated.path`, corregido con su OK (v0.0.118).
 >
-> **Ampliada el 2026-12-14 (D27–D38), para el OK de la propietaria**: la correlación en las
+> **Ampliada el 2026-12-14 (D27–D38, aprobadas; v0.0.120 a v0.0.123, hecha)**: 069 (D) cumple
+> (0.366 % y 0.404 %); la identidad de los soportes, 10⁻⁹; la correlación en las
 > estimas puntuales, la estadística de los soportes, μ + kσ, la curva de error, la exportación y
 > guardar las muestras (abajo, «Ampliación»).
 >
@@ -391,11 +392,20 @@ D24; la ampliación (D27–D38) trae lo que tiene fuente y deja fuera lo de D38.
 | Muestra guardada | Identidad | La muestra k abierta es el cálculo de su modelo, bit a bit |
 | Exportación | Lectura de vuelta | Los números del CSV son los del archivo (repr) |
 
-- [ ] D27–D38 aprobadas por la propietaria
-- [ ] RF-16 a RF-21 con su test y la regla 7
-- [ ] 069 (D) y las identidades, dentro de tolerancia y con dientes
-- [ ] Toda acción nueva en un menú, con su traducción; la lista por componente de la guía
-- [ ] Changelog v0.0.120 a v0.0.123
+- [x] D27–D38 aprobadas por la propietaria (2026-12-14, «si»)
+- [x] RF-16 a RF-21 con su test y la regla 7
+- [x] 069 (D) y las identidades, dentro de tolerancia y con dientes
+- [x] Toda acción nueva en un menú, con su traducción; la lista por componente de la guía
+- [x] Changelog v0.0.120 a v0.0.123
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-16 | Hecho: los pesos de la Fig. 1 en producto por parejas; los vértices de peso 0, sin calcular; dicho en «lo que decide» | `statistics.point_weights`; `test_statistics_extension_v0120::TestTheWeights`; 069 (D) |
+| RF-17 | Hecho: vigas (N, V, M, plastificar), barras (N, límite), bulones (mayor N, % en el límite) | `probabilistic.support_values`; `statistics_supports`; `TestTheSupports` |
+| RF-18 | Hecho: `condition` con k de −3 a 3 y el rango `three_sigma` | `results/statistics.py`; `test_statistics_reading_v0121::TestTheCondition` |
+| RF-19 | Hecho: `statistics_query` de tipo `line` y `boundary`; su gráfico | `results/statistics.along`; `TestTheCurveOfError`; la ventana |
+| RF-20 | Hecho: `statistics_table` (muestras, curva), leídas de vuelta | `results/table.py`; `TestTheTables` |
+| RF-21 | Hecho: `keep_samples`, `<raíz>.samples`, `sample` en las operaciones de resultados, el tamaño dicho | `TestTheSamplesKept`; `TestTheSampleKept`; la ventana |
 
 Las referencias D06 y P06 son de la carpeta A del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/`, `dialogos/` y `reproducciones/`);
