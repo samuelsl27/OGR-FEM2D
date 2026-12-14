@@ -426,6 +426,18 @@ ES = {
         "Un material de Cam-Clay no puede variar con la profundidad, ser no drenado, "
         "consolidar, tocar un contorno infinito ni entrar en una reducción de resistencia: "
         "Propiedades > Definir materiales, otra ley, o Análisis > Reducción de resistencia.",
+    "A jointed rock needs one to three families with a joint property that exists and has a "
+    "strength, an elastic, Mohr-Coulomb or Hoek-Brown matrix, plane strain, and cannot vary "
+    "with depth, be undrained or consolidate: Properties > Define Materials, Properties > "
+    "Joint Properties, or another law.":
+        "Una roca diaclasada necesita de una a tres familias con una propiedad de junta que "
+        "exista y tenga resistencia, una matriz elástica, de Mohr-Coulomb o de Hoek-Brown y "
+        "deformación plana, y no puede variar con la profundidad, ser no drenada ni consolidar: "
+        "Propiedades > Definir materiales, Propiedades > Propiedades de junta, u otra ley.",
+    "The ubiquitous joints need up to three families with a joint property that exists and "
+    "has a strength: Joints > Ubiquitous Joints in the interpretation.":
+        "Las juntas ubicuas necesitan hasta tres familias con una propiedad de junta que exista "
+        "y tenga resistencia: Juntas > Juntas ubicuas, en la interpretación.",
     "A hardening-softening material cannot vary with depth, be undrained, "
     "consolidate or take part in a strength reduction: Properties > Define "
     "Materials, another law, or Analysis > Strength Reduction.":
@@ -928,6 +940,38 @@ ES = {
         'La ley de endurecimiento y ablandamiento no se reduce: el cálculo rechaza la reducción de resistencia con ella (spec 024, D13).',
     'The hardening-softening law does not vary with depth (spec 024, D14).':
         'La ley de endurecimiento y ablandamiento no varía con la profundidad (spec 024, D14).',
+    # spec 025: the jointed rock and the ubiquitous joints
+    'Free shear (τ = 0; plane strain, lateral by stress)':
+        'Cortante libre (τ = 0; deformación plana, lateral en tensión)',
+    'For a law that couples the shear with the normal strains: the inclined planes of a jointed rock, an anisotropic material off its axes.':
+        'Para una ley que acopla el cortante con las deformaciones normales: los planos inclinados de una roca diaclasada, un material anisótropo fuera de sus ejes.',
+    'Plastic strains of the planes: the slip along the trace of the family, the opening positive':
+        'Deformaciones plásticas de los planos: el deslizamiento a lo largo de la traza de la familia, la apertura positiva',
+    'Plastic slip of family 1 (jointed rock)': 'Deslizamiento plástico de la familia 1 (roca diaclasada)',
+    'Plastic slip of family 2 (jointed rock)': 'Deslizamiento plástico de la familia 2 (roca diaclasada)',
+    'Plastic slip of family 3 (jointed rock)': 'Deslizamiento plástico de la familia 3 (roca diaclasada)',
+    'Plastic opening of family 1 (jointed rock)': 'Apertura plástica de la familia 1 (roca diaclasada)',
+    'Plastic opening of family 2 (jointed rock)': 'Apertura plástica de la familia 2 (roca diaclasada)',
+    'Plastic opening of family 3 (jointed rock)': 'Apertura plástica de la familia 3 (roca diaclasada)',
+    'Ubiquitous joints (factor)': 'Juntas ubicuas (factor)',
+    'Planes of weakness (jointed rock)': 'Planos de debilidad (roca diaclasada)',
+    'Inclination from x': 'Inclinación desde x',
+    'Joint property': 'Propiedad de junta',
+    'Add Family': 'Añadir familia',
+    'Remove Family': 'Quitar familia',
+    "Up to three families of parallel planes along z, smeared over the material, the inclination of their trace from x, anticlockwise; each slips or opens with the strength of its joint property (Mohr-Coulomb or Barton-Bandis; Properties > Joint Properties): its kn and ks do not act. Only with an elastic, Mohr-Coulomb or Hoek-Brown law, in plane strain; integrated by the reference in Python.":
+        'Hasta tres familias de planos paralelos a z, difuminadas en el material, con la inclinación de su traza desde x, en sentido antihorario; cada una desliza o se abre con la resistencia de su propiedad de junta (Mohr-Coulomb o Barton-Bandis; Propiedades > Propiedades de junta): su kn y su ks no actúan. Solo con una ley elástica, de Mohr-Coulomb o de Hoek-Brown, en deformación plana; lo integra la referencia en Python.',
+    'Family %d: its inclination is a number.': 'Familia %d: su inclinación es un número.',
+    'Family %d: it needs a joint property with a strength (Properties > Joint Properties).':
+        'Familia %d: necesita una propiedad de junta con resistencia (Propiedades > Propiedades de junta).',
+    'Only an elastic, Mohr-Coulomb or Hoek-Brown material has planes of weakness.':
+        'Solo un material elástico, de Mohr-Coulomb o de Hoek-Brown tiene planos de debilidad.',
+    'Ubiquitous Joints': 'Juntas ubicuas',
+    "The factor against slip on planes of each family, from the stresses already calculated: the shear strength of its joint property at the normal stress over the shear stress on the plane (the peak strength); none where a plane is beyond its tension cut-off. It changes no result. Joint properties: Properties > Joint Properties.":
+        'El factor frente al deslizamiento en los planos de cada familia, con las tensiones ya calculadas: la resistencia al corte de su propiedad de junta con la tensión normal entre la tensión tangencial en el plano (la resistencia de pico); ninguno donde un plano supera su corte a tracción. No cambia ningún resultado. Las propiedades de junta: Propiedades > Propiedades de junta.',
+    'Joints only': 'Solo juntas',
+    'Joints and rock (the least with the strength factor)':
+        'Juntas y roca (el menor con el factor de resistencia)',
     # the unit systems of the suite (ogr_core.units.unit_system.SYSTEMS)
     "Metric, stress as kPa": "Métrico, tensiones en kPa",
     "Metric, stress as MPa": "Métrico, tensiones en MPa",

@@ -274,7 +274,7 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                       engine_variant=variant.name, model_fingerprint=fingerprint.model_fingerprint(m),
                       analysis=m.analysis, mesh=mesh,
                       deciding=translate.deciding_values(m), level=level,
-                      materials=[interface.material_row(x.law) for x in engine.materials],
+                      materials=[x.law for x in engine.materials],
                       beams=_beams_of(m, engine), bolts=_bolts_of(m),
                       joints=_joints_of(m), links=_links_of(m, engine)) as w:
         solving = analysis.stages(engine, variant, heard if progress is not None else None,
@@ -391,7 +391,7 @@ def _strength_reduction(w, m, engine, ssr, before, variant, g, mesh, recovered, 
         strain = st.strains(g, [a - b for a, b in zip(run.outcome.displacement, start)],
                             run.outcome.active)
         w.add_ssr_trial(stage.id, run.row, run.seconds, run.outcome, strain, start,
-                        [interface.material_row(x.law) for x in trial.materials],
+                        [x.law for x in trial.materials],
                         trial.element_material)
         if recovered:
             _recovered(w, m.analysis, mesh, run.outcome, strain)

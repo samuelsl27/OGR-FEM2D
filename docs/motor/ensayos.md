@@ -56,6 +56,15 @@ los mismos números que calcularlo todo; desde la spec 023, cuando los 30 tramos
 `VER-STR-13` hacían el coste cuadrático). Con Cam-Clay (spec 023) y con el endurecimiento y
 ablandamiento (spec 024), solo T6 y Q8, los validados.
 
+**El cortante libre** (spec 025, D17; `Test.shear = "free"`): τ = 0 con γ libre, en deformación
+plana y con la dirección lateral controlada por tensión en todos los tramos: el biaxial de una ley
+que acopla el cortante con las normales (los planos inclinados de una roca diaclasada; la
+anisótropa girada de la 022), cuyo estado el cortante sujeto no puede ser. En el punto, γ es una
+incógnita más de su Newton, con el objetivo τ = 0; en la probeta, la base apoyada en v con solo el
+nudo (0, 0) fijo en u, la presión lateral en las caras x = 0 y x = 1 y la axial como siempre: u =
+εx x + γ y queda libre, y su deformación es (u(1, 0), v(0, 1), 0, u(0, 1)). Por defecto, el cortante
+sujeto de siempre (`"held"`). La roca diaclasada, solo T6 y Q8, los validados.
+
 **La identidad** (`compare`): la mayor diferencia de las tensiones y las deformaciones de los dos
 niveles, cada una relativa a la escala de su clase; **por encima de 1e-8 el banco no vale** y el
 resultado lo dice. Medida con la elástica, la anisótropa y Mohr-Coulomb (con plasticidad, descarga y
@@ -63,9 +72,11 @@ recarga): del orden de 1e-15 a 1e-11.
 
 ## Lo que el banco niega
 
-- Un estado que no es homogéneo: una ley cuyos ejes acoplan el corte (la anisótropa con un ángulo
-  que no es 0° ni 90°), o una en la que σθ no sale igual a σr en axisimetría (una ortótropa con el
+- Un estado que no es homogéneo con el cortante sujeto: una ley cuyos ejes acoplan el corte (la
+  anisótropa con un ángulo que no es 0° ni 90°, una roca diaclasada con planos inclinados: con el
+  cortante libre, sí), o una en la que σθ no sale igual a σr en axisimetría (una ortótropa con el
   plano r–θ que no es de isotropía). El punto lo comprueba y lo dice con el tramo y el escalón.
+- El cortante libre en axisimetría, o con la dirección lateral controlada por deformación.
 - Una tensión que la ley no alcanza (más allá de su resistencia): Newton no converge o la rigidez
   se anula, y se dice con el tramo y el escalón.
 - En la probeta, lo que el motor niega: una ley plástica con un elemento y un análisis que ningún

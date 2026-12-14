@@ -32,6 +32,10 @@ formula of its own:
   cohesion has vanished and when the frictional resistance has been
   mobilised fully" (de Borst 1986, p. 48): the limit phi and c* = 0 with
   the softening of the cohesion (c without it; with a table, its last row);
+* the jointed rock (spec 025, D19): the least of the factor of its matrix
+  (by the rule of the matrix's law, with its mark) and of the factor of
+  every family against slip on its planes (results/ubiquitous.py, with the
+  family's mark), «tension» when a family is open;
 * generalized Hoek-Brown (Clausen 2007, Eq. 6.7): along the ray of the
   point's deviator from its mean stress, the scale that meets the
   criterion, by bisection (the criterion has no closed form in invariants
@@ -62,6 +66,7 @@ from ..engine.reference.anisotropic import ELASTIC_LAWS
 from ..engine.reference.duncan_chang import DuncanChang
 from ..engine.reference.cam_clay import ModifiedCamClay
 from ..engine.reference.strain_hardening import StrainHardening
+from ..engine.reference.jointed_rock import FAMILY_STATE, FIRST, JointedRock
 
 #: Why a point has no factor.
 ELASTIC, HYDROSTATIC, TENSION = "elastic", "hydrostatic", "tension"
@@ -91,6 +96,8 @@ def factor(law, stress, state=()) -> tuple[float, str | None]:
     (tension positive) with the point's ``state``."""
     if isinstance(law, ELASTIC_LAWS):
         return math.nan, ELASTIC
+    if isinstance(law, JointedRock):
+        return _jointed(law, stress, state)
     if getattr(law, "brittle", False) and state and state[0]:
         law = law.residual()
     p, root, theta, s = _invariants(stress)
@@ -141,6 +148,22 @@ def factor(law, stress, state=()) -> tuple[float, str | None]:
                 high = mid
         return 0.5 * (low + high), None
     raise TypeError(f"no strength factor for {type(law).__name__}")
+
+
+def _jointed(law: JointedRock, stress, state) -> tuple[float, str | None]:
+    """The least of the matrix's and the families' (the module's notes)."""
+    from . import ubiquitous
+    st = tuple(state) + (0.0,) * (law.n_state - len(state))
+    matrix, why = factor(law.matrix, stress, (st[0],) if law.matrix.brittle else ())
+    if why == TENSION:
+        return math.nan, TENSION
+    marks = [st[FIRST + FAMILY_STATE * k] for k in range(len(law.families))]
+    planes, open_ = ubiquitous.families_factor(law.families, stress, marks)
+    if open_ is not None:
+        return math.nan, TENSION
+    if math.isnan(matrix):
+        return (planes, None) if math.isfinite(planes) else (math.nan, why)
+    return min(matrix, planes), None
 
 
 def factors(laws, stresses, states=None) -> tuple[np.ndarray, list]:

@@ -159,7 +159,11 @@ load in series (around a ring of a two-dimensional mesh) the first that
 break still shield the rest, and the result depends on the mesh (ibid.).
 ``repeats`` in the result counts the solves repeated in the stage. A variant
 that gives back unmarked a point that was marked would have the increment
-repeated for ever: it is refused by its name (TypeError).
+repeated for ever: it is refused by its name (TypeError). A law with one
+mark per MECHANISM (laws.py, ``marks_mechanisms``: the matrix and every
+family of planes of a jointed rock, spec 025, D10) is marked the same way,
+by what its ``reached`` says from the state at the start of the increment
+and the one it ended with.
 
 The regularized path (spec 011, D14, D17, D18), when ``regularized`` is
 given: a stage that does not converge once its cuts are used up, with some
@@ -285,6 +289,7 @@ from . import anisotropic as an
 from . import duncan_chang as dc
 from . import cam_clay as ccl
 from . import strain_hardening as shl
+from . import jointed_rock as jrk
 from . import triangle
 from .laws import SHEAR, state_width
 from .elastic import Elastic, axisymmetric_matrix, plane_strain_matrix
@@ -1077,11 +1082,18 @@ def geometry(model: Model, points: list[IntegrationPoint]) -> interface.Geometry
         laws=_laws_with_tables(model, points))
 
 
+def _travels(law) -> bool:
+    """Whether a law holds what its row of the material table cannot: the
+    table of the hardening-softening law (spec 024, D24) or the families of
+    a jointed rock (spec 025, D13)."""
+    return getattr(law, "table", None) is not None or bool(getattr(law, "families", ()))
+
+
 def _laws_with_tables(model: Model, points) -> tuple | None:
-    """The law of every point when some law holds a table its row cannot
-    (spec 024, D24), else None."""
+    """The law of every point when some law holds what its row cannot
+    (``_travels``), else None."""
     laws = [law_of(model, p.element, p.index) for p in points]
-    if any(getattr(law, "table", None) is not None for law in laws):
+    if any(_travels(law) for law in laws):
         return tuple(laws)
     return None
 
@@ -1089,7 +1101,7 @@ def _laws_with_tables(model: Model, points) -> tuple | None:
 #: The law of each kind of the material table (interface.py).
 LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb, dp.DruckerPrager, hb.HoekBrown,
                                    pcv.PowerCurve, an.Anisotropic, dc.DuncanChang,
-                                   ccl.ModifiedCamClay, shl.StrainHardening)}
+                                   ccl.ModifiedCamClay, shl.StrainHardening, jrk.JointedRock)}
 
 
 def _material_of(row):
@@ -1111,11 +1123,11 @@ class _ReferencePrepared:
                        for e, i, nodes, dx, dy, w, xy, nr
                        in zip(g.element, g.index, g.nodes, g.dndx, g.dndy,
                               g.weight, g.xy, hoop)]
-        # a law with a table its row cannot hold comes with the geometry (spec
-        # 024, D24); every other law from its row, which may have been changed
-        # (the viscous term of the regularized path, spec 011)
+        # a law with what its row cannot hold comes with the geometry (spec 024,
+        # D24; spec 025, D13); every other law from its row, which may have been
+        # changed (the viscous term of the regularized path, spec 011)
         laws = getattr(g, "laws", None) or (None,) * len(g.materials)
-        self.materials = [law if getattr(law, "table", None) is not None else _material_of(row)
+        self.materials = [law if _travels(law) else _material_of(row)
                           for law, row in zip(laws, g.materials)]
 
     @staticmethod
@@ -1528,6 +1540,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                else np.array(initial_states, dtype=np.float64).reshape(len(points), width))
     # the points whose law has a mark that this solver writes (D5 bis)
     brittle = np.array([model.materials[p.element].brittle for p in points], dtype=bool)
+    # and those whose law has one mark per mechanism (spec 025, D10): the law
+    # says which to write (laws.py, ``reached``)
+    marking = [(i, model.materials[p.element]) for i, p in enumerate(points)
+               if getattr(model.materials[p.element], "marks_mechanisms", False)]
     # a law whose tangent with no increment changes with the stress (spec
     # 022, D30: Duncan-Chang): the first correction of every step, and every
     # later one, factorise the variant's tangent, as in a coupled stage
@@ -1843,15 +1859,23 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                     # the increment solved again from its start
                     reached = (brittle & (step_states[:, 0] == 0.0) & (np.asarray(step_modes) != 0)
                                if brittle.any() else brittle)
+                    # the mechanisms of the points that mark one per mechanism
+                    # (spec 025, D10): what the law says reached its peak
+                    mechanisms = []
+                    for i, law in marking:
+                        new = law.reached(tuple(float(x) for x in start_states[i]),
+                                          tuple(float(x) for x in step_states[i]))
+                        if new is not None:
+                            mechanisms.append((i, new))
                     # and the bars of the bolts that passed their capacity (spec 014, D4)
                     # and the pairs of the joints that reached their peak (spec 015, D7)
                     bars = beam_last[0].reached if beams is not None else []
-                    if not reached.any() and not bars:
+                    if not reached.any() and not bars and not mechanisms:
                         break
                     again += 1
                     if bars:
                         beam_now[0] = beams.marked(beam_now[0], bars)
-                    if not reached.any():
+                    if not reached.any() and not mechanisms:
                         continue
                     start_states = np.array(start_states, dtype=np.float64)
                     if start_states[reached, 0].any():
@@ -1861,6 +1885,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                         raise TypeError(f"the {variant.name} variant gave back unmarked a point "
                                         "that was marked (spec 008, D5 bis)")
                     start_states[reached, 0] = 1.0
+                    for i, new in mechanisms:
+                        start_states[i, :len(new)] = new
             except INCREMENT_FAILURES as err:
                 beam_now[0] = structures_before
                 tried = sum(1 for n, it, _r in history if n == number and it > 0)
@@ -1924,7 +1950,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         # with values per point (spec 020, D14), eligible if any point is
         viscosities = viscosities + tuple(regularized.viscosity(law)
                                           for law in model.point_laws)
-    eligible = regularized is not None and any(viscosities) and not brittle.any()
+    eligible = (regularized is not None and any(viscosities) and not brittle.any()
+                and not marking)
     if regularized is not None and regularized.force and not eligible:
         raise ValueError("the regularized path was forced on a stage whose materials do "
                          "not take it (spec 011, D15)")

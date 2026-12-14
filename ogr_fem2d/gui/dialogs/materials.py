@@ -175,6 +175,7 @@ class MaterialsDialog(QDialog):
         wf.addRow(tr("Kz (field with the real surface)"), self.kz.box)
         right.addWidget(water)
         right.addWidget(self._strength_group(m))
+        right.addWidget(self._families_group(m))
         self.error = QLabel("")
         self.error.setWordWrap(True)
         right.addWidget(self.error)
@@ -196,6 +197,104 @@ class MaterialsDialog(QDialog):
         self.fill(material)
         self.list.currentRowChanged.connect(self._chosen)
         open_at_content_size(self, QSize(560, 360))
+
+    # ------------------------------------------------------- the families
+    def _families_group(self, m) -> QGroupBox:
+        """The planes of weakness of a jointed rock (spec 025, D20): up to
+        three families, each an inclination and a joint property."""
+        box = QGroupBox(tr("Planes of weakness (jointed rock)"))
+        lay = QVBoxLayout(box)
+        self.families = QTableWidget(0, 2)
+        self.families.setHorizontalHeaderLabels(
+            [tr("Inclination from x") + " (" + units.label(m, Q.ANGLE) + ")",
+             tr("Joint property")])
+        self.families.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.families.setMinimumHeight(90)
+        lay.addWidget(self.families)
+        row = QHBoxLayout()
+        self.family_add = QPushButton(tr("Add Family"))
+        self.family_remove = QPushButton(tr("Remove Family"))
+        self.family_add.clicked.connect(lambda: self._add_family())
+        self.family_remove.clicked.connect(self._remove_family)
+        row.addWidget(self.family_add)
+        row.addWidget(self.family_remove)
+        row.addStretch(1)
+        lay.addLayout(row)
+        self.families_note = QLabel(tr(
+            "Up to three families of parallel planes along z, smeared over the material, the "
+            "inclination of their trace from x, anticlockwise; each slips or opens with the "
+            "strength of its joint property (Mohr-Coulomb or Barton-Bandis; Properties > Joint "
+            "Properties): its kn and ks do not act. Only with an elastic, Mohr-Coulomb or "
+            "Hoek-Brown law, in plane strain; integrated by the reference in Python."))
+        self.families_note.setWordWrap(True)
+        lay.addWidget(self.families_note)
+        return box
+
+    def _property_box(self, chosen: Optional[str] = None) -> QComboBox:
+        """The joint properties with a strength, to choose one."""
+        combo = QComboBox()
+        for p in self._model().joint_properties:
+            if p.criterion != md.JOINT_ELASTIC:
+                combo.addItem(f"{p.name or p.id} ({p.id})", p.id)
+        if chosen is not None and combo.findData(chosen) < 0:
+            combo.addItem(chosen, chosen)                  # one the rules will name
+        combo.setCurrentIndex(max(combo.findData(chosen), 0) if chosen is not None else 0)
+        return combo
+
+    def _add_family(self, family: Optional[md.JointFamily] = None) -> None:
+        """A row after the last (at most three, D3)."""
+        k = self.families.rowCount()
+        if k >= md.MAX_FAMILIES:
+            return
+        self.families.insertRow(k)
+        value = 0.0 if family is None else family.inclination
+        self.families.setItem(k, 0, QTableWidgetItem(
+            f"{units.to_user_value(self._model(), value, Q.ANGLE):.15g}"))
+        self.families.setCellWidget(k, 1, self._property_box(
+            None if family is None else family.property))
+        self._show_families()
+
+    def _remove_family(self) -> None:
+        rows = sorted({i.row() for i in self.families.selectedIndexes()}, reverse=True) or \
+            ([self.families.rowCount() - 1] if self.families.rowCount() else [])
+        for k in rows:
+            self.families.removeRow(k)
+        self._show_families()
+
+    def _set_families(self, families) -> None:
+        self.families.setRowCount(0)
+        for f in families:
+            self._add_family(f)
+
+    def families_value(self):
+        """The families shown, in the model's units; a string saying the row
+        when a cell is not a number or has no property."""
+        m = self._model()
+        out = []
+        for k in range(self.families.rowCount()):
+            item = self.families.item(k, 0)
+            text = (item.text() if item is not None else "").strip().replace(",", ".")
+            combo = self.families.cellWidget(k, 1)
+            prop = combo.currentData() if combo is not None else None
+            try:
+                value = float(text)
+            except ValueError:
+                return tr("Family %d: its inclination is a number.") % (k + 1)
+            if prop is None:
+                return tr("Family %d: it needs a joint property with a strength (Properties > "
+                          "Joint Properties).") % (k + 1)
+            out.append(md.JointFamily(units.from_user_value(m, value, Q.ANGLE), prop))
+        return tuple(out)
+
+    def _show_families(self) -> None:
+        """The families only with a law that can be the matrix (D11)."""
+        on = self._shown_id is not None and self.law.currentData() in md.JOINTED_LAWS
+        for w in (self.families, self.family_remove):
+            w.setEnabled(on)
+        self.family_add.setEnabled(on and self.families.rowCount() < md.MAX_FAMILIES)
+        self.families.setToolTip("" if on else tr(
+            "Only an elastic, Mohr-Coulomb or Hoek-Brown material has planes of weakness."))
+        self._show_ssr()
 
     # ------------------------------------------------------------ the law
     def _strength_group(self, m) -> QGroupBox:
@@ -302,6 +401,8 @@ class MaterialsDialog(QDialog):
         self.law.currentIndexChanged.connect(self.pages.setCurrentIndex)
         self.law.currentIndexChanged.connect(self._show_ssr)
         self.law.currentIndexChanged.connect(self._show_stiffness)
+        self.law.currentIndexChanged.connect(lambda _k: self._show_families()
+                                             if hasattr(self, "families") else None)
         return box
 
     def _anisotropic_page(self, m) -> QWidget:
@@ -619,9 +720,11 @@ class MaterialsDialog(QDialog):
         """The mark of the SSR: only a plastic law has a strength to reduce
         (spec 009, D11); Hoek-Brown is not reduced (D9)."""
         law = self.law.currentData()
-        on = self._shown_id is not None and law not in md.ELASTIC_LAWS + (md.DUNCAN_CHANG,
-                                                                          md.CAM_CLAY,
-                                                                          md.STRAIN_HARDENING)
+        # a jointed rock with an elastic matrix has its planes to reduce (spec 025, D9)
+        jointed = (law in md.JOINTED_LAWS and hasattr(self, "families")
+                   and self.families.rowCount() > 0)
+        on = self._shown_id is not None and (jointed or law not in md.ELASTIC_LAWS + (
+            md.DUNCAN_CHANG, md.CAM_CLAY, md.STRAIN_HARDENING))
         self.ssr.setEnabled(on)
         self.ssr.setToolTip("" if on else tr("An elastic material has no strength to reduce."))
         self.ssr_note.setText(tr("Hoek-Brown is not reduced (Benz et al. 2008 is not read yet): "
@@ -692,7 +795,8 @@ class MaterialsDialog(QDialog):
             w.setEnabled(on)
         if mat is None:
             self.unit_weight.box.setEnabled(False)
-            self._show_ssr()
+            self._set_families(())
+            self._show_families()
             return
         self.ssr.setChecked(mat.ssr)
         self.name.setText(mat.name)
@@ -725,6 +829,8 @@ class MaterialsDialog(QDialog):
         self._show_stiffness()
         self._show_gsi()
         self._show_weight()
+        self._set_families(mat.families)
+        self._show_families()
         self._show_ssr()
         self.error.setText("")
 
@@ -809,6 +915,12 @@ class MaterialsDialog(QDialog):
                 clear.append("sh_table")
             elif table is not None and table != mat.sh_table:
                 out["sh_table"] = [list(r) for r in table]
+        families = self.families_value() if law in md.JOINTED_LAWS else ()
+        if isinstance(families, str):
+            out["families"] = families           # said by apply_shown, not sent
+        elif families != mat.families:
+            out["families"] = [{"inclination": f.inclination, "property": f.property}
+                               for f in families]
         if self.ssr.isChecked() != mat.ssr:
             out["ssr"] = self.ssr.isChecked()
         for name, box in (("sat_unit_weight", self.sat_unit_weight), ("k", self.k),
@@ -838,6 +950,9 @@ class MaterialsDialog(QDialog):
             return True
         if isinstance(changes.get("sh_table"), str):     # a cell that is not a number
             self.error.setText(changes["sh_table"])
+            return False
+        if isinstance(changes.get("families"), str):     # a family not well given
+            self.error.setText(changes["families"])
             return False
         _got, refused = self._do("material_set", material=self._shown_id, **changes)
         if refused:

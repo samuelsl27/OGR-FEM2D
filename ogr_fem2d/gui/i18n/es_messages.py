@@ -30,6 +30,10 @@ ES = {
         "Da un tramo de un contorno (boundary, start, end) o un vértice, uno de los dos.",
     'variations is a list of {{"parameter", "reference", "datum", "rate", "cutoff"}}.':
         'variations es una lista de {{"parameter", "reference", "datum", "rate", "cutoff"}}.',
+    "{what} is a list of {{\"inclination\", \"property\"}}: degrees from x to the trace of the "
+    "planes, anticlockwise, and the id of a joint property.":
+        "{what} es una lista de {{\"inclination\", \"property\"}}: los grados desde x hasta la "
+        "traza de los planos, en sentido antihorario, y el id de una propiedad de junta.",
     "sh_table is a list of rows [kappa, phi, c] of numbers (phi in degrees, c in kPa).":
         "sh_table es una lista de filas [kappa, phi, c] de números (phi en grados, c en kPa).",
     'arcs[{index}] must be {{"segment": k, "centre": [x, y]}}.':

@@ -175,6 +175,7 @@ def value_range(view: View, quantity: str, mode: str = AUTO_STAGE, level: int = 
             got = _min_max(drawn.values)
         else:
             v = view if k == view.stage else views.setdefault(k, View(view.results, k))
+            v.ubiquitous = view.ubiquitous              # the model's post-process (spec 025)
             from . import flow as rflow
             if quantity in rflow.BY_ID and view.results.flow(k) is None:
                 continue                        # a stage without flow (spec 017)

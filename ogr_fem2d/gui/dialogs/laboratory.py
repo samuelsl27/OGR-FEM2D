@@ -29,7 +29,7 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from PySide6.QtCore import QSize
-from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
                                QGroupBox, QHBoxLayout, QHeaderView, QLabel, QPushButton,
                                QSpinBox, QTableWidget, QVBoxLayout)
 
@@ -93,6 +93,13 @@ class LaboratoryDialog(QDialog):
         self.element.setToolTip(tr("The element of the specimen 1 × 1: two triangles, one "
                                    "quadrilateral, or 2 × 2 eight-node ones."))
         form.addRow(tr("Element of the specimen"), self.element)
+        # spec 025 (D17): the free shear, for a law that couples it
+        self.free_shear = QCheckBox(tr("Free shear (τ = 0; plane strain, lateral by stress)"))
+        self.free_shear.setToolTip(tr("For a law that couples the shear with the normal strains: "
+                                      "the inclined planes of a jointed rock, an anisotropic "
+                                      "material off its axes."))
+        form.addRow(self.free_shear)
+        self.analysis.currentIndexChanged.connect(self._show_shear)
         lay.addLayout(form)
 
         legs = QGroupBox(tr("Legs (totals at the end of each leg; compression and shortening "
@@ -151,6 +158,7 @@ class LaboratoryDialog(QDialog):
         lay.addWidget(buttons)
         self.append(lab.preset("triaxial_compression", md.AXISYMMETRIC, 100.0, 0.02))
         self._show_done()
+        self._show_shear()
         open_at_content_size(self, QSize(760, 520))
 
     # ------------------------------------------------------------ the legs
@@ -213,10 +221,18 @@ class LaboratoryDialog(QDialog):
             out.append(g)
         return out
 
+    def _show_shear(self) -> None:
+        """The free shear only in plane strain (spec 025, D17)."""
+        on = self.analysis.currentData() == md.PLANE_STRAIN
+        self.free_shear.setEnabled(on)
+        if not on:
+            self.free_shear.setChecked(False)
+
     def arguments(self) -> dict:
         return dict(material=self.material.currentData(), analysis=self.analysis.currentData(),
                     sigma0=self._s0(), legs=self.legs(), level=self.level.currentData(),
-                    element=self.element.currentData())
+                    element=self.element.currentData(),
+                    shear="free" if self.free_shear.isChecked() else "held")
 
     # ------------------------------------------------------------ the run
     def calculate(self) -> bool:

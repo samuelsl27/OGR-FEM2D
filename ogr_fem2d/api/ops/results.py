@@ -42,6 +42,7 @@ from ...results import calculate as calc
 from ...results import bolts, drawing, joints, liners, links, queries, supports, table
 from ...results import flow as rflow
 from ...results import quantities as qt
+from ...results import ubiquitous as rubi
 from ..messages import say
 from ..registry import OPERATIONS
 
@@ -88,7 +89,16 @@ def _results_of(ws, project_id, allow_invalid: bool):
     return handle, opened, r, entry["views"]
 
 
-def _view(r, views, stage, trial=None):
+def _view(r, views, stage, trial=None, model=None):
+    """The view of a stage (or of a trial), with the post-process of
+    ubiquitous joints of ``model`` (spec 025, D21: it is the model's, and
+    changing it does not stale the results)."""
+    view = _stage_view(r, views, stage, trial)
+    view.ubiquitous = rubi.definition(model)
+    return view
+
+
+def _stage_view(r, views, stage, trial=None):
     if trial is not None:
         return _trial_view(r, views, stage, trial)
     ids = [r.stage_info(k)["id"] for k in range(r.n_stages)]
@@ -269,7 +279,7 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
     if quantity in rflow.BY_ID:
         if kind != "at" or x is None or y is None:
             raise InvalidArgument(say("fem.flow.at_only"))
-        view = _view(r, views, stage, trial)
+        view = _view(r, views, stage, trial, handle.project.model)
         q = rflow.get(quantity)
         xx, yy = coerce_value(x, float, "x"), coerce_value(y, float, "y")
         try:
@@ -291,7 +301,7 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
                 "stages": [{"stage": s.stage_id, "name": s.name, "solved": s.solved,
                             "time": s.time,
                             "rows": [_row(row) for row in s.rows]} for s in h.stages]}
-    view = _view(r, views, stage, trial)
+    view = _view(r, views, stage, trial, handle.project.model)
     q = _query(handle, view, r, quantity, kind, points_xy, n, boundary, distance, side, x, y)
     return _query_dict(q, opened)
 
@@ -305,7 +315,7 @@ def results_summary(ws, project_id: Optional[str] = None, stage: Optional[str] =
     valid results) by boundary. ``trial``: of a trial of the strength
     reduction instead of a stage."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage, trial)
+    view = _view(r, views, stage, trial, handle.project.model)
     ids = None if quantities is None else [_quantity(q) for q in quantities]
     s = queries.summary(view, handle.project.model if opened.status == calc.VALID else None, ids)
     return {"state": opened.status, "stage": s.stage_id,
@@ -335,7 +345,7 @@ def results_table(ws, path: str, quantity: str, kind: str, project_id: Optional[
                                                                          "overwrite"),
                              suffix=".csv")
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = None if kind == "history" else _view(r, views, stage, trial)
+    view = None if kind == "history" else _view(r, views, stage, trial, handle.project.model)
     q = _query(handle, view, r, quantity, kind, points_xy, n, boundary, distance, side, x, y)
     m = handle.project.model
     table.write(target, q, units=m.units, analysis=m.analysis,
@@ -392,7 +402,7 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
     permeability_y) is drawn on the triangles of the flow of the stage."""
     quantity = _quantity(quantity, flow=True)
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage, trial)
+    view = _view(r, views, stage, trial, handle.project.model)
     lvl = coerce_value(level, int, "level")
     ab = coerce_value(absolute, bool, "absolute")
     try:
@@ -426,7 +436,7 @@ def results_yielded(ws, project_id: Optional[str] = None, stage: Optional[str] =
     by mode. Results of before v0.0.20 have no mode: refused by name.
     ``trial``: of a trial of the strength reduction instead of a stage."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage, trial)
+    view = _view(r, views, stage, trial, handle.project.model)
     modes = view.results.modes(view.stage)
     if modes is None:
         raise InvalidArgument(say("fem.yielded.none"))
@@ -452,7 +462,7 @@ def liner_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = No
     index). Per liner, the largest |N|, |V| and |M| and the beams that
     yielded."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage)
+    view = _view(r, views, stage, None, handle.project.model)
     table = liners.rows(r, view.stage)
     if liner is not None:
         k = coerce_value(liner, int, "liner")
@@ -480,7 +490,7 @@ def bolt_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = Non
     index). Per bolt, the largest N and how many bars and points are at
     their limit."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage)
+    view = _view(r, views, stage, None, handle.project.model)
     found = bolts.tables(r, view.stage)
     if bolt is not None:
         k = coerce_value(bolt, int, "bolt")
@@ -505,7 +515,7 @@ def joint_values(ws, project_id: Optional[str] = None, stage: Optional[str] = No
     index). What is not in the stage is not there. Per joint, the largest
     sigma_n and |tau| and how many pairs slip or are open."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage)
+    view = _view(r, views, stage, None, handle.project.model)
     found = joints.tables(r, view.stage)
     if joint is not None:
         k = coerce_value(joint, int, "joint")
@@ -531,7 +541,7 @@ def link_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = Non
     Per owner, the largest and the smallest N, and how many are slack or at
     their limit."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage)
+    view = _view(r, views, stage, None, handle.project.model)
     table_ = links.rows(r, view.stage)
     if owner is not None:
         k = coerce_value(owner, int, "owner")
@@ -555,7 +565,7 @@ def support_table(ws, kind: str, project_id: Optional[str] = None, stage: Option
     if kind not in supports.KINDS:
         raise unknown("kind of support", kind, list(supports.KINDS))
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    view = _view(r, views, stage)
+    view = _view(r, views, stage, None, handle.project.model)
     rows = supports.table(r, kind, view.stage,
                           None if owner is None else coerce_value(owner, int, "owner"))
     out = {"state": opened.status, "stage": view.info["id"], "kind": kind,

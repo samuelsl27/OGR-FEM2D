@@ -60,4 +60,12 @@ y 5.9 (σ/S_w); las ecuaciones dan 7.68 y 11.37, 3.24 y 5.85.
 
 ## Resultado
 
-(Parte D de la spec 025.)
+**Cumple** (medido el 2026-12-14, `spec/features/025-roca-diaclasada/comprobaciones/estudio_067.txt`):
+las 58 variantes, en el punto y en la probeta de T6 (y de Q8 donde la matriz lo admite: no con
+Hoek-Brown, D16). El peor error, **9.2·10⁻¹³ en el punto** (el plano de Barton-Bandis a 30°: la
+bisección de la referencia) y **2.1·10⁻¹¹ en la probeta** (Barton-Bandis a 80°: la tolerancia del
+Newton de la probeta), frente a 10⁻⁶. En E, tras la caída que marca el solver, la meseta es la
+resistencia residual a 7.4·10⁻¹⁶ y ningún escalón convergido queda por encima del pico. Las mesetas
+con la familia gobernando y con la roca gobernando, las dos ramas de la «U» de la Fig. 4.18,
+salen con el mecanismo de la referencia. En la suite (`tests/test_case_067_v0109.py`): todas en el
+punto, E en la probeta y cuatro con T6 (dos también con Q8).

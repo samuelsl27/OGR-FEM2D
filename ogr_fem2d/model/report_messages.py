@@ -94,9 +94,12 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     # the law of a plastic material and its parameters (spec 008, RF-16)
     _spec("fem.report.material.law", "{material}: law"),
     _spec("fem.report.material.residual", "{material}: residual values"),
+    _spec("fem.report.material.family", "{material}: family {k} of planes of weakness"),
     _spec("fem.report.law.mohr_coulomb",
           "Mohr-Coulomb: c {c}, phi {phi} deg, psi {psi} deg, tension cut-off {tension}"),
     _spec("fem.report.law.mohr_coulomb.residual", "c {c}, phi {phi} deg, tension cut-off {tension}"),
+    _spec("fem.report.family",
+          "planes at {inclination} deg from x (anticlockwise), joint property {property}"),
     _spec("fem.report.law.anisotropic.transverse",
           "anisotropic elastic, transversely isotropic (plane of isotropy 1-3): E1 {e1}, E2 {e2}, "
           "nu12 {nu12}, nu13 {nu13}, G12 {g12}, angle of axis 1 from x {angle} deg"),
@@ -226,6 +229,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "{softening} of {total} points softening in the last step (the result depends on "
           "the mesh); {enlarged} whose hardening started above 0 to take their initial "
           "stress (spec 024, D8, D9)"),
+    _spec("fem.report.jointed", "{stage}: jointed rock, material {material}, family {k}"),
+    _spec("fem.report.jointed.value",
+          "{slipping} of {total} points slipping and {open} open in the last step (spec 025, "
+          "D19)"),
     _spec("fem.report.strength", "{stage}: strength factor at the points"),
     _spec("fem.report.strength.value",
           "least {least} at {at}; with no number (in tension or hydrostatic): {none}"),
@@ -675,6 +682,25 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.joint_ends", "{joint}: ends (first, last)"),
     _spec("fem.deciding.joint_ends.why",
           "closed by default: its two faces are one node there (spec 015, D3)"),
+    # the jointed rock (spec 025)
+    _spec("fem.deciding.jointed", "material {material}: families of planes of weakness "
+                                  "(inclination in deg, joint property, criterion)"),
+    _spec("fem.deciding.jointed.why",
+          "a jointed rock: its law is the matrix, and every family slips or opens by the "
+          "strength of its joint property (Jaeger, Cook and Zimmerman 2007, §4.9; spec 025, "
+          "D6, D7)"),
+    _spec("fem.deciding.jointed_stiffness", "material {material}: the stiffness of the planes"),
+    _spec("fem.deciding.jointed_stiffness.value", "none: kn and ks of the property do not act"),
+    _spec("fem.deciding.jointed_stiffness.why",
+          "the planes have strength only, as the model of the catalogue (spec 025, D4)"),
+    _spec("fem.deciding.jointed_scheme", "material {material}: the step of the jointed rock"),
+    _spec("fem.deciding.jointed_scheme.value",
+          "implicit, every mechanism at once, the first valid active set"),
+    _spec("fem.deciding.jointed_scheme.why",
+          "backward Euler with Koiter's rule and the search of the active set of de Souza Neto "
+          "et al. (2008, Box 16.3), the matrix's own return inside; with a non-associated flow "
+          "the set may not be unique and its order is a decision (spec 025, D5); integrated by "
+          "the reference in Python, also when the engine is Rust"),
     _spec("fem.deciding.infinite", "infinite boundary: its sides and its pole"),
     _spec("fem.deciding.infinite.why",
           "mapped elements with a 1/r decay (Zienkiewicz and Taylor 2000, §9.13), elastic; they hold what a fixed boundary would (spec 016, D1-D3)"),

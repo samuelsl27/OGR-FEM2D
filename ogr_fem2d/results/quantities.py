@@ -80,6 +80,9 @@ CAM_CLAY = "cam_clay"
 #: "tensor" is (kappa, phi*, c, psi*) of each point, the angles in degrees and
 #: c Mohr-Coulomb's (c* / cos phi*), NaN at the points of another law
 STRAIN_HARDENING = "strain_hardening"
+#: the state of a point of a jointed rock (spec 025, D19): its "tensor" is
+#: (gamma^p, eps_n^p) of each of its three families, NaN where it has none
+JOINTED_ROCK = "jointed_rock"
 #: the core's quantities (ogr_core.units.Quantity) of each unit
 PRESSURE, LENGTH, DIMENSIONLESS, ANGLE = "pressure", "length", "dimensionless", "angle"
 
@@ -88,6 +91,8 @@ CONVENTION = {STRESS: "compression positive", STRAIN: "shortening positive",
               PORE: "compression positive", EXCESS: "compression positive",
               CAM_CLAY: "compression positive",
               STRAIN_HARDENING: "degrees; kappa the effective plastic strain",
+              JOINTED_ROCK: "plastic strains of the planes: the slip along the trace of the "
+                            "family (its sign, anticlockwise from it), the opening positive",
               # the flow (spec 017, results/flow.py): heads and pressures as the
               # core gives them, velocities along +x and +y
               "flow": "heads in m; pressure compression positive; velocities along +x and +y"}
@@ -111,7 +116,7 @@ class Quantity:
 
     @property
     def convention(self) -> str:
-        if self.kind == STRAIN_HARDENING:
+        if self.kind in (STRAIN_HARDENING, JOINTED_ROCK):
             return CONVENTION[self.kind]
         return CONVENTION[self.kind] if self.unit != ANGLE else "from +x, anticlockwise, degrees"
 
@@ -158,6 +163,13 @@ CATALOGUE: tuple[Quantity, ...] = (
              "hydrostatic or beyond the tension limit",
              "this program's definition (spec 008, D10), from de Souza Neto, Perić and Owen "
              "(2008), Eqs. (6.119), (6.121), and Clausen (2007), Eq. (6.7)"),
+    # the post-process of ubiquitous joints (spec 025, D8, D21), only when defined
+    Quantity("ubiquitous_factor", EFFECTIVE, DIMENSIONLESS, "Ubiquitous joints (factor)",
+             "Ubiquitous joints (factor)",
+             "the least over the families of the post-process of the shear strength of their "
+             "joint property at sigma_n over |tau| (with the rock: also the strength factor); "
+             "none where a plane is beyond its tension cut-off or no plane carries shear",
+             "Jaeger, Cook and Zimmerman (2007), Eqs. (3.21)-(3.22); spec 025, D8"),
     # the water (spec 010, D12): the effective twins and the pore pressure
     Quantity("sigma_xx_eff", EFFECTIVE, PRESSURE, "Effective sigma xx", "Effective sigma r",
              "the effective normal stress along x: sigma_xx - u (compression positive)",
@@ -258,6 +270,18 @@ CATALOGUE: tuple[Quantity, ...] = (
              "Mobilised dilatancy (hardening-softening)",
              "psi*, degrees, Rowe's: negative while phi* < phi_cv (it contracts)",
              "Vermeer and de Borst (1984), Eqs. (7.9)-(7.10)"),
+) + tuple(
+    # the state of a jointed rock (spec 025, D19), only with a material of it
+    Quantity(f"jr_{what}_{k}", JOINTED_ROCK, DIMENSIONLESS, f"{label} of family {k} (jointed rock)",
+             f"{label} of family {k} (jointed rock)", definition,
+             "de Souza Neto et al. (2008), Eq. (16.9); spec 025, D12")
+    for k in (1, 2, 3)
+    for what, label, definition in (
+        ("slip", "Plastic slip",
+         "gamma^p of the planes of the family, the plastic shear strain along their trace "
+         "(engineering), signed"),
+        ("opening", "Plastic opening",
+         "eps_n^p of the planes of the family, the plastic normal strain, opening positive"))
 )
 
 BY_ID = {q.id: q for q in CATALOGUE}
@@ -377,7 +401,7 @@ def displacement_quantity(quantity_id: str, u) -> np.ndarray:
 MATERIAL_AXES = ("sigma_11", "sigma_22", "tau_12", "eps_11", "eps_22", "gamma_12")
 #: The quantities that need the law of every point besides its tensor
 #: (spec 008, D10): ``of`` takes them with ``laws``.
-NEEDS_LAW = ("strength_factor",) + MATERIAL_AXES
+NEEDS_LAW = ("strength_factor", "ubiquitous_factor") + MATERIAL_AXES
 
 
 #: the quantities of the state of Cam-Clay, offered only with a law of it
@@ -428,6 +452,26 @@ def strain_hardening_quantity(quantity_id: str, tensor) -> np.ndarray:
     return t[..., STRAIN_HARDENING_QUANTITIES.index(quantity_id)].copy()
 
 
+#: the quantities of the state of a jointed rock, offered only with one; the
+#: post-process, only when the model defines it
+JOINTED_ROCK_QUANTITIES = tuple(f"jr_{what}_{k}" for k in (1, 2, 3)
+                                for what in ("slip", "opening"))
+UBIQUITOUS = "ubiquitous_factor"
+
+
+def jointed_rock(laws) -> bool:
+    """Whether some engine law of ``laws`` is a jointed rock (spec 025)."""
+    from ..engine.reference.jointed_rock import JointedRock
+    return any(isinstance(law, JointedRock) for law in laws or ())
+
+
+def jointed_rock_quantity(quantity_id: str, tensor) -> np.ndarray:
+    """A quantity of JOINTED_ROCK_QUANTITIES from its tensor (gamma^p,
+    eps_n^p of the three families)."""
+    t = np.asarray(tensor, dtype=float)
+    return t[..., JOINTED_ROCK_QUANTITIES.index(quantity_id)].copy()
+
+
 def anisotropic(laws) -> bool:
     """Whether some engine law of ``laws`` has axes of its own (spec 022)."""
     from ..engine.reference.anisotropic import Anisotropic
@@ -447,11 +491,24 @@ def material_axes(quantity_id: str, tensor, angles) -> np.ndarray:
     return turn(t, a)[..., k[quantity_id]]
 
 
-def of(quantity_id: str, tensor, laws=None) -> np.ndarray:
+def of(quantity_id: str, tensor, laws=None, ubiquitous=None) -> np.ndarray:
     """The quantity of the tensor of its kind (stress, strain or
     displacement), in the user's convention. A quantity of NEEDS_LAW takes
     ``laws``, one (law, state) of the engine per tensor of ``tensor``
-    (its leading axes flattened)."""
+    (its leading axes flattened); the post-process of ubiquitous joints,
+    also its ``ubiquitous`` (results/ubiquitous.Definition; none: no
+    value)."""
+    if quantity_id == UBIQUITOUS:
+        from ..model import conventions
+        from . import ubiquitous as ub
+        t = np.asarray(tensor, dtype=float)
+        flat = conventions.engine_stress(t.reshape(-1, t.shape[-1]))
+        if ubiquitous is None or not ubiquitous.defined:
+            return np.full(t.shape[:-1], np.nan)
+        if ubiquitous.rock and (laws is None or len(laws) != len(flat)):
+            raise ValueError(f"{quantity_id!r} needs the law of each of its {len(flat)} points")
+        return ub.factors(ubiquitous, flat, laws if ubiquitous.rock else None).reshape(
+            t.shape[:-1])
     if quantity_id in MATERIAL_AXES:
         t = np.asarray(tensor, dtype=float)
         n = int(np.prod(t.shape[:-1]))
@@ -481,6 +538,8 @@ def of(quantity_id: str, tensor, laws=None) -> np.ndarray:
         return cam_clay_quantity(quantity_id, tensor)
     if kind == STRAIN_HARDENING:
         return strain_hardening_quantity(quantity_id, tensor)
+    if kind == JOINTED_ROCK:
+        return jointed_rock_quantity(quantity_id, tensor)
     if kind == STRAIN:
         return strain_quantity(quantity_id, tensor)
     return displacement_quantity(quantity_id, tensor)

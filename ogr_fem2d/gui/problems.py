@@ -90,6 +90,12 @@ RULE_TEXT = {
     "strain_hardening": "A hardening-softening material cannot vary with depth, be undrained, "
                         "consolidate or take part in a strength reduction: Properties > Define "
                         "Materials, another law, or Analysis > Strength Reduction.",
+    "jointed_rock": "A jointed rock needs one to three families with a joint property that "
+                    "exists and has a strength, an elastic, Mohr-Coulomb or Hoek-Brown matrix, "
+                    "plane strain, and cannot vary with depth, be undrained or consolidate: "
+                    "Properties > Define Materials, Properties > Joint Properties, or another law.",
+    "ubiquitous": "The ubiquitous joints need up to three families with a joint property that "
+                  "exists and has a strength: Joints > Ubiquitous Joints in the interpretation.",
     "mesh_stale": "The mesh is of another geometry or other settings: Mesh > Discretize and "
                   "Mesh.",
     "material_incomplete": "A material has no E or no ν, which the calculation needs: "

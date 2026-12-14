@@ -81,8 +81,12 @@ def _n(v) -> str:
         # a value by stage (the water surface of a material, spec 010, D3):
         # "stage: value", each so (a dict made the report fail until v0.0.44)
         return ", ".join(f"{k}: {x if isinstance(x, str) else _n(x)}" for k, x in v.items())
+    if isinstance(v, str):
+        return v                      # a word among the numbers (spec 025: a property)
     if isinstance(v, (list, tuple)):
-        return ", ".join(_n(x) for x in v)
+        # rows of values (the families of a jointed rock, spec 025): "; " between rows
+        sep = "; " if v and all(isinstance(x, (list, tuple)) for x in v) else ", "
+        return sep.join(_n(x) for x in v)
     if isinstance(v, bool):
         return "yes" if v else "no"
     if isinstance(v, (int, np.integer)):
@@ -262,6 +266,11 @@ def _law(mat, u) -> list:
     rows = [] if law is None else [(say("fem.report.material.law", material=mat.id), law)]
     if residual is not None:
         rows.append((say("fem.report.material.residual", material=mat.id), residual))
+    for k, f in enumerate(mat.families):
+        # the families of a jointed rock (spec 025, D20)
+        rows.append((say("fem.report.material.family", material=mat.id, k=k + 1),
+                     say("fem.report.family", inclination=_n(f.inclination),
+                         property=f.property)))
     return rows
 
 
@@ -458,6 +467,7 @@ def _yield_state(r, view, label, u, ids=None) -> list:
                  residual=int(np.count_nonzero(modes & 4))))]
     rows += _cam_clay_state(r, view, label, modes, active, ids)
     rows += _strain_hardening_state(r, view, label, modes, active, ids)
+    rows += _jointed_state(r, view, label, active, ids)
     try:
         factor = np.asarray(view.point_values("strength_factor"), dtype=float)
     except ValueError:
@@ -522,6 +532,34 @@ def _strain_hardening_state(r, view, label, modes, active, ids=None) -> list:
                          softening=int(np.count_nonzero(mine & (modes & SOFTENING > 0))),
                          total=int(np.count_nonzero(mine)),
                          enlarged=int(np.count_nonzero(mine & marks)))))
+    return rows
+
+
+def _jointed_state(r, view, label, active, ids=None) -> list:
+    """By material of a jointed rock and by family (spec 025, D19): its
+    active points where the family slipped or opened in the last step (the
+    mode of the family in the state)."""
+    from ..engine.reference import jointed_rock as jr
+    laws = r.laws() or []
+    states = r.states(view.stage)
+    if states is None:
+        return []
+    mat = view.mesh.element_material[view.mesh.point_element].astype(int)
+    rows = []
+    for k, law in enumerate(laws):
+        if not isinstance(law, jr.JointedRock):
+            continue
+        mine = active & (mat == k)
+        material = ids[k] if ids is not None and k < len(ids) else str(k + 1)
+        for f in range(law.count):
+            at = jr.FIRST + jr.FAMILY_STATE * f + 3
+            mode = (np.nan_to_num(states[:, at]) if states.shape[1] > at
+                    else np.zeros(len(mine)))
+            rows.append((say("fem.report.jointed", stage=label, material=material, k=f + 1),
+                         say("fem.report.jointed.value",
+                             slipping=int(np.count_nonzero(mine & (mode == jr.SLIPPING))),
+                             open=int(np.count_nonzero(mine & (mode == jr.OPEN))),
+                             total=int(np.count_nonzero(mine)))))
     return rows
 
 

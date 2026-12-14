@@ -564,3 +564,18 @@ se acepta en un archivo de la 19.
 
 Sin claves nuevas: un archivo de la 19 se lee igual y se escribe como 20; la ley
 `strain_hardening` solo se acepta en un archivo de la 20.
+
+### Versión 21 (spec 025)
+
+- `materials`: cada material lleva `families`, la lista de sus **familias de planos de debilidad**
+  (spec 025, D20): `{"inclination": grados desde x hasta la traza de los planos, antihorario,
+  "property": el id de una propiedad de junta}`; vacía en un material que no es una roca
+  diaclasada. Con alguna, el material es una roca diaclasada cuya matriz es su ley (elástica,
+  `mohr_coulomb` o `hoek_brown`).
+- `ubiquitous`: **el postproceso de juntas ubicuas** (D21), `{"families": [...], "rock": true o
+  false}` (las mismas familias; `rock`, si el factor es el menor de las juntas y de la roca). No
+  entra en la huella del modelo: cambiarlo no deja los resultados viejos.
+
+Un archivo de la 20 se lee sin familias ni postproceso y se escribe como 21; las dos claves solo se
+aceptan en un archivo de la 21. En la huella, las familias entran solo si un material tiene, con su
+propiedad por su lugar.

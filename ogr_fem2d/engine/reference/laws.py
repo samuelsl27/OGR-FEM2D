@@ -25,6 +25,13 @@ A law is an immutable object with its parameters. Every law of the engine
   strength, perfectly plastic; when a step converges with unmarked points
   yielding (they have reached their peak), the solver marks them and solves
   the step again from its start (solver.py, "The brittle drop");
+* ``marks_mechanisms`` (optional, False): a law with ONE MARK PER MECHANISM
+  in its state (the jointed rock of spec 025, D10: its matrix and each
+  family of planes), which it reads and never writes, like ``brittle``; its
+  ``reached(start, end)`` gives the state ``start`` with the marks of the
+  mechanisms that reached their peak unmarked in a converged step whose end
+  state is ``end``, or None, and the solver marks them and solves the step
+  again;
 * ``replace(**changes)``: a copy with other parameters, the same law (for
   the strength reduction of spec 009, whose rule per law is that spec's).
 
@@ -41,7 +48,8 @@ own (spec 025, the families of joints): SHEAR, a return to a shear surface
 surface; RESIDUAL, the point is on its residual strength; DRY, a return on
 the dry side of a critical state law, where it softens (spec 023, D12);
 SOFTENING, a return where the strength of a hardening law falls with its
-hardening parameter (spec 024, D9). 0 is elastic.
+hardening parameter (spec 024, D9); JOINT, a return in which a family of
+planes of a jointed rock slips or opens (spec 025, D12). 0 is elastic.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -53,7 +61,7 @@ from typing import NamedTuple, Protocol
 Stress = tuple[float, float, float, float]
 
 #: The bits of the mode of failure of a point (D11).
-SHEAR, TENSION, RESIDUAL, DRY, SOFTENING = 1, 2, 4, 8, 16
+SHEAR, TENSION, RESIDUAL, DRY, SOFTENING, JOINT = 1, 2, 4, 8, 16, 32
 
 
 class LawUpdate(NamedTuple):
@@ -89,6 +97,7 @@ class LawParameters:
     the copy with other parameters (the laws are frozen dataclasses)."""
     n_state = 0
     brittle = False
+    marks_mechanisms = False
 
     def replace(self, **changes):
         """The same law with the parameters ``changes`` changed; unknown

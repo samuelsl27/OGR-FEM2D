@@ -243,7 +243,7 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                  sh_phi: Optional[float] = None, sh_psi: Optional[float] = None,
                  sh_c: Optional[float] = None, sh_ef: Optional[float] = None,
                  sh_ec: Optional[float] = None, sh_table: Optional[list] = None,
-                 sh_dilatancy: Optional[str] = None) -> dict:
+                 sh_dilatancy: Optional[str] = None, families: Optional[list] = None) -> dict:
     """Create a material (without ``material``) or change one: name, E and
     nu (kPa; none until given), unit weight (kN/m3), initial loading
     (field_stress, field_stress_and_body_force, body_force, none), colour;
@@ -292,7 +292,13 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     softening of the cohesion, sh_ec) or table (sh_table, 1 to 50 rows
     [kappa, phi in degrees, c in kPa], kappa from 0 and growing);
     sh_dilatancy rowe or no_contraction. The hardening by a table clears
-    sh_phi, sh_c, sh_ef and sh_ec; the source's clears the table."""
+    sh_phi, sh_c, sh_ef and sh_ec; the source's clears the table.
+    ``families`` (spec 025, D20): the planes of weakness of a jointed rock,
+    up to three [{"inclination": degrees from x to the trace of the planes,
+    anticlockwise, "property": the id of a Mohr-Coulomb or Barton-Bandis
+    joint property}], with the law elastic, mohr_coulomb or hoek_brown as
+    its matrix, in plane strain; [] takes them away (kn and ks of the
+    property do not act: strength only)."""
     args = dict(name=name, E=E, nu=nu, unit_weight=unit_weight, initial_loading=initial_loading,
                 color=color, law=law, cohesion=cohesion, phi=phi, psi=psi, tension=tension,
                 residual_cohesion=residual_cohesion, residual_phi=residual_phi,
@@ -338,6 +344,8 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
         given[item] = None
     if variations is not None:
         given["variations"] = _variations(variations)
+    if families is not None:
+        given["families"] = _families(families)
     out: dict = {}
 
     def change(m):
@@ -399,6 +407,35 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
 
     handle, _m = edit(ws, project_id, say("fem.step.material_set"), change)
     return {"project_id": handle.id, "material": out["material"]}
+
+
+def _families(value, what: str = "families") -> tuple:
+    """The families of planes of material_set and ubiquitous_set (spec 025):
+    [{"inclination", "property"}]; their rules are the model's."""
+    if not isinstance(value, list) or not all(
+            isinstance(f, dict) and set(f) == {"inclination", "property"} for f in value):
+        raise InvalidArgument(say("fem.families.shape", what=what))
+    return tuple(md.JointFamily(coerce_value(f["inclination"], float, f"{what}[{k}].inclination"),
+                                coerce_value(f["property"], str, f"{what}[{k}].property"))
+                 for k, f in enumerate(value))
+
+
+@OPERATIONS.operation("ubiquitous_set", toolset="model", mutates=True)
+def ubiquitous_set(ws, families: list, project_id: Optional[str] = None,
+                   rock: bool = False) -> dict:
+    """The post-process of ubiquitous joints (spec 025, D8, D21): up to
+    three families [{"inclination": degrees from x to the trace of the
+    planes, anticlockwise, "property": the id of a Mohr-Coulomb or
+    Barton-Bandis joint property}] ([] takes it away) and ``rock``, whether
+    the factor is the least of the joints and of the strength factor of the
+    rock (false: of the joints only). The factor is read from the results
+    (quantity ubiquitous_factor): it changes none, and the results stay
+    valid."""
+    fams = _families(families)
+    flag = coerce_value(rock, bool, "rock")
+    handle, _m = edit(ws, project_id, say("fem.step.ubiquitous_set"),
+                      lambda m: ed.set_ubiquitous(m, fams, flag))
+    return {"project_id": handle.id, "families": len(fams), "rock": flag}
 
 
 def _sh_table(value) -> tuple:

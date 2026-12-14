@@ -816,7 +816,11 @@ the specimen. The answer: the quantities of every step of each level
 (p, q, the deviator sigma_a - sigma_r, eps_v, eps_q, sigma1/sigma3...)
 and, with both levels, their largest relative difference and whether
 the bench is good (<= 1e-8). ``path``: the steps also as a CSV table,
-in the units the model shows.
+in the units the model shows. ``shear`` (spec 025, D17): held (gamma =
+0, by default) or free (tau = 0 with gamma free, in plane strain with the
+lateral direction by stress: the test of a law that couples the shear,
+the inclined planes of a jointed rock); ``gamma``, the shear strain of
+every step.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -829,6 +833,7 @@ in the units the model shows.
 | `element` | `str` | `'T6'` |
 | `path` | `str o None` | `None` |
 | `overwrite` | `bool` | `False` |
+| `shear` | `str` | `'held'` |
 
 ### `liner_add` (edita)
 
@@ -996,6 +1001,12 @@ softening of the cohesion, sh_ec) or table (sh_table, 1 to 50 rows
 [kappa, phi in degrees, c in kPa], kappa from 0 and growing);
 sh_dilatancy rowe or no_contraction. The hardening by a table clears
 sh_phi, sh_c, sh_ef and sh_ec; the source's clears the table.
+``families`` (spec 025, D20): the planes of weakness of a jointed rock,
+up to three [{"inclination": degrees from x to the trace of the planes,
+anticlockwise, "property": the id of a Mohr-Coulomb or Barton-Bandis
+joint property}], with the law elastic, mohr_coulomb or hoek_brown as
+its matrix, in plane strain; [] takes them away (kn and ks of the
+property do not act: strength only).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1075,6 +1086,7 @@ sh_phi, sh_c, sh_ef and sh_ec; the source's clears the table.
 | `sh_ec` | `float o None` | `None` |
 | `sh_table` | `list o None` | `None` |
 | `sh_dilatancy` | `str o None` | `None` |
+| `families` | `list o None` | `None` |
 
 ### `pile_add` (edita)
 
@@ -1273,6 +1285,23 @@ with any other.
 | `elevation` | `float o None` | `None` |
 | `depth` | `float o None` | `None` |
 | `project_id` | `str o None` | `None` |
+
+### `ubiquitous_set` (edita)
+
+The post-process of ubiquitous joints (spec 025, D8, D21): up to
+three families [{"inclination": degrees from x to the trace of the
+planes, anticlockwise, "property": the id of a Mohr-Coulomb or
+Barton-Bandis joint property}] ([] takes it away) and ``rock``, whether
+the factor is the least of the joints and of the strength factor of the
+rock (false: of the joints only). The factor is read from the results
+(quantity ubiquitous_factor): it changes none, and the results stay
+valid.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `families` | `list` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `rock` | `bool` | `False` |
 
 ## results
 

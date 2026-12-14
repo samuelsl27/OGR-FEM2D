@@ -49,7 +49,7 @@ def _legs(value, analysis: str, sigma0: float) -> tuple:
 def laboratory_run(ws, material: str, legs: list, project_id: Optional[str] = None,
                    analysis: str = "axisymmetric", sigma0: float = 100.0,
                    level: str = "both", element: str = "T6", path: Optional[str] = None,
-                   overwrite: bool = False) -> dict:
+                   overwrite: bool = False, shear: str = "held") -> dict:
     """A laboratory test of a homogeneous state on ``material`` (spec 022):
     ``analysis`` axisymmetric (the triaxial specimen, sigma_theta = sigma_r)
     or plane_strain (eps_z = 0); ``sigma0`` the initial isotropic stress
@@ -64,12 +64,16 @@ def laboratory_run(ws, material: str, legs: list, project_id: Optional[str] = No
     (p, q, the deviator sigma_a - sigma_r, eps_v, eps_q, sigma1/sigma3...)
     and, with both levels, their largest relative difference and whether
     the bench is good (<= 1e-8). ``path``: the steps also as a CSV table,
-    in the units the model shows."""
+    in the units the model shows. ``shear`` (spec 025, D17): held (gamma =
+    0, by default) or free (tau = 0 with gamma free, in plane strain with the
+    lateral direction by stress: the test of a law that couples the shear,
+    the inclined planes of a jointed rock); ``gamma``, the shear strain of
+    every step."""
     analysis = coerce_value(analysis, str, "analysis")
     sigma0 = coerce_value(sigma0, float, "sigma0")
     test = lab.LabTest(coerce_value(material, str, "material"), analysis, sigma0,
                        _legs(legs, analysis, sigma0), coerce_value(level, str, "level"),
-                       coerce_value(element, str, "element"))
+                       coerce_value(element, str, "element"), coerce_value(shear, str, "shear"))
     with ws.reading(ws.get(project_id).id, "laboratory") as held:
         model = held.model
     try:

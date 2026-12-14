@@ -131,6 +131,10 @@ class View:
         self.active = results.field(stage, "active").astype(bool)
         self.shape = solver.SHAPES[self.mesh.elements.shape[1]]
         self._cache: dict = {}
+        #: the post-process of ubiquitous joints (spec 025, D21): the model's,
+        #: set by whoever opens the view (empty: no values)
+        from . import ubiquitous as ub
+        self.ubiquitous = ub.Definition()
 
     @property
     def locator(self) -> locate.Locator:
@@ -171,6 +175,8 @@ class View:
             self._cache[kind] = self._cam_clay_tensor()
         if kind == qt.STRAIN_HARDENING and kind not in self._cache:
             self._cache[kind] = self._strain_hardening_tensor()
+        if kind == qt.JOINTED_ROCK and kind not in self._cache:
+            self._cache[kind] = self._jointed_rock_tensor()
         if kind not in self._cache:
             self._cache[kind] = tensor_of(kind, self.results.field(self.stage, STORED[kind]),
                                             self.analysis, self.pressures(),
@@ -219,6 +225,28 @@ class View:
             out[mine, 3] = np.degrees(np.arcsin([dilatancy(law, x, 0.0)[0] for x in s]))
         return out
 
+    def _jointed_rock_tensor(self) -> np.ndarray:
+        """(gamma^p, eps_n^p) of the three families of each point of a jointed
+        rock (spec 025, D19); NaN at the others and where a family is not."""
+        from ..engine.reference import jointed_rock as jr
+        n = len(self.mesh.point_element)
+        out = np.full((n, 6), np.nan)
+        laws = self.results.laws()
+        states = self.results.states(self.stage)
+        if laws is None or states is None:
+            return out
+        mat = self._law_index()[self.mesh.point_element].astype(int)
+        for k, law in enumerate(laws):
+            if not isinstance(law, jr.JointedRock):
+                continue
+            mine = mat == k
+            for f in range(law.count):
+                at = jr.FIRST + jr.FAMILY_STATE * f
+                if states.shape[1] > at + 2:
+                    out[mine, 2 * f] = states[mine, at + 1]
+                    out[mine, 2 * f + 1] = states[mine, at + 2]
+        return out
+
     def _cam_clay_tensor(self) -> np.ndarray:
         n = len(self.mesh.point_element)
         out = np.full((n, 4), np.nan)
@@ -252,10 +280,24 @@ class View:
             if states is not None and states.shape[1]:
                 hit = (np.nan_to_num(states[:, 0]) != 0.0) & self._brittle_points(laws)
                 np.logical_or.at(marked, self.mesh.point_element, hit)
+            # a jointed rock (spec 025, D10): the marks of every mechanism, the
+            # greatest of the points of the element (marked if one is)
+            own = {}
+            mechanisms = [k for k, law in enumerate(laws)
+                          if getattr(law, "marks_mechanisms", False)]
+            if mechanisms and states is not None and states.shape[1]:
+                mat = self._law_index()[self.mesh.point_element].astype(int)
+                for p in np.flatnonzero(np.isin(mat, mechanisms)):
+                    row = np.nan_to_num(states[p])
+                    e = int(self.mesh.point_element[p])
+                    own[e] = np.maximum(own[e], row) if e in own else row.copy()
             self._cache["laws"] = (laws, marked)
+            self._cache["mechanism_marks"] = own
         laws, marked = self._cache["laws"]
+        own = self._cache["mechanism_marks"]
         mat = self._law_index()
-        return [(laws[int(mat[e])], (1.0,) if marked[e] else ()) for e in np.ravel(elements)]
+        return [(laws[int(mat[e])], tuple(float(x) for x in own[int(e)]) if int(e) in own
+                 else (1.0,) if marked[e] else ()) for e in np.ravel(elements)]
 
     def _brittle_points(self, laws) -> np.ndarray:
         """Whether the law of every point marks it when it fails (spec 008,
@@ -288,21 +330,35 @@ class View:
                if states is not None and states.shape[1]
                else np.zeros(len(elements), dtype=bool))
         mat = self._law_index()
-        return [(laws[int(mat[e])], (1.0,) if hit else ()) for e, hit in zip(elements, own)]
+        if states is None or not any(getattr(law, "marks_mechanisms", False) for law in laws):
+            return [(laws[int(mat[e])], (1.0,) if hit else ()) for e, hit in zip(elements, own)]
+        out = []
+        for p, (e, hit) in enumerate(zip(elements, own)):
+            law = laws[int(mat[e])]
+            if getattr(law, "marks_mechanisms", False):
+                # a jointed rock: the point's whole state, its marks (spec 025)
+                out.append((law, tuple(float(x) for x in np.nan_to_num(states[p]))))
+            else:
+                out.append((law, (1.0,) if hit else ()))
+        return out
 
     def point_values(self, quantity: str) -> np.ndarray:
         """The quantity at every integration point of the stage, the
         engine's stress or strain with the point's own state."""
         tensor = self.tensor(qt.get(quantity).kind)
+        if quantity == qt.UBIQUITOUS and not self.ubiquitous.rock:
+            return qt.of(quantity, tensor, None, self.ubiquitous)
         if quantity in qt.NEEDS_LAW:
-            return qt.of(quantity, tensor, self.laws_of_points())
+            return qt.of(quantity, tensor, self.laws_of_points(), self.ubiquitous)
         return qt.of(quantity, tensor)
 
     def value(self, quantity: str, tensor, elements) -> np.ndarray:
         """``quantities.of`` with the laws of ``elements`` (one per tensor)
         when the quantity needs them."""
+        if quantity == qt.UBIQUITOUS and not self.ubiquitous.rock:
+            return qt.of(quantity, tensor, None, self.ubiquitous)
         if quantity in qt.NEEDS_LAW:
-            return qt.of(quantity, tensor, self.laws_of(elements))
+            return qt.of(quantity, tensor, self.laws_of(elements), self.ubiquitous)
         return qt.of(quantity, tensor)
 
     # ------------------------------------------------ values at a point
@@ -703,6 +759,16 @@ def q_strain_hardening(view: View) -> bool:
     return qt.strain_hardening(laws)
 
 
+def q_jointed_rock(view: View) -> bool:
+    """Whether some law of the results is a jointed rock (spec 025, D19):
+    only then are the quantities of its state offered."""
+    try:
+        laws = view.results.laws()
+    except Exception:                                   # a file with no table
+        return False
+    return qt.jointed_rock(laws)
+
+
 def summary(view: View, m=None, quantities=None) -> Summary:
     """The extremes of each quantity at the points and at the nodes, where
     they are; the greatest displacement and its node; the reactions, in
@@ -720,13 +786,18 @@ def summary(view: View, m=None, quantities=None) -> Summary:
     # the state of Cam-Clay only with a law of it (spec 023, D17)
     no_cam_clay = not q_cam_clay(view)
     no_strain_hardening = not q_strain_hardening(view)
+    # the state of a jointed rock only with one; the post-process when defined (spec 025)
+    no_jointed = not q_jointed_rock(view)
+    no_ubiquitous = not view.ubiquitous.defined
     ids = ([q.id for q in qt.CATALOGUE
             if not (dry and q.kind == qt.PORE) and not (dry and q.kind == qt.EFFECTIVE
                                                          and q.id not in qt.NEEDS_LAW)
             and not (no_excess and q.kind == qt.EXCESS)
             and not (isotropic and q.id in qt.MATERIAL_AXES)
             and not (no_cam_clay and q.kind == qt.CAM_CLAY)
-            and not (no_strain_hardening and q.kind == qt.STRAIN_HARDENING)]
+            and not (no_strain_hardening and q.kind == qt.STRAIN_HARDENING)
+            and not (no_jointed and q.kind == qt.JOINTED_ROCK)
+            and not (no_ubiquitous and q.id == qt.UBIQUITOUS)]
            if quantities is None else list(quantities))
     extremes = []
     for qid in ids:

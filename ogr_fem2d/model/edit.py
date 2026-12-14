@@ -582,6 +582,14 @@ def set_material(m: md.Model, material_id: str, **changes) -> md.Model:
         mat if x.id == material_id else x for x in m.materials)))
 
 
+def set_ubiquitous(m: md.Model, families=(), rock: bool = False) -> md.Model:
+    """The post-process of ubiquitous joints (spec 025, D21): its families
+    (JointFamily, up to three) and whether the rock takes part. It changes
+    no result (out of the fingerprint)."""
+    u = md.Ubiquitous(tuple(families), rock)
+    return md.refuse_new_problems(m, replace(m, ubiquitous=u))
+
+
 def set_tension_crack(m: md.Model, crack: md.TensionCrack) -> md.Model:
     """The water of a tension crack (spec 020, D3): replaces the one of its
     boundary; a dry one with no values is taken away (the default)."""
@@ -843,7 +851,12 @@ def delete_joint_property(m: md.Model, property_id: str) -> md.Model:
              + [f"joint network {x.id!r}" for x in m.joint_networks if x.property == property_id]
              + [f"interface {k}" for k, x in enumerate(m.interfaces)
                 if property_id in (x.joint_plus, x.joint_minus)]
-             + [f"pile {k}" for k, x in enumerate(m.piles) if x.shaft == property_id])
+             + [f"pile {k}" for k, x in enumerate(m.piles) if x.shaft == property_id]
+             # the families of a jointed rock and of the ubiquitous joints (spec 025)
+             + [f"material {x.id!r}" for x in m.materials
+                if any(f.property == property_id for f in x.families)]
+             + (["the ubiquitous joints"] if any(f.property == property_id
+                                                 for f in m.ubiquitous.families) else []))
     if users:
         _fail("in_use", f"joint property {property_id!r}",
               f"{', '.join(users[:8])}{', ...' if len(users) > 8 else ''} have it: give them "

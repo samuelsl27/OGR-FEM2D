@@ -156,7 +156,8 @@ class TestTheCatalogue:
             # and the excess since spec 019 (D11); the state of Cam-Clay since
             # spec 023 (D17), that of the hardening-softening law since spec 024
             assert q.kind in (qt.STRESS, qt.STRAIN, qt.DISPLACEMENT, qt.EFFECTIVE,
-                              qt.PORE, qt.EXCESS, qt.CAM_CLAY, qt.STRAIN_HARDENING), q.id
+                              qt.PORE, qt.EXCESS, qt.CAM_CLAY, qt.STRAIN_HARDENING,
+                              qt.JOINTED_ROCK), q.id                        # spec 025
             assert q.unit in (qt.PRESSURE, qt.LENGTH, qt.DIMENSIONLESS, qt.ANGLE), q.id
             assert q.definition and q.source and q.convention and q.label and q.label_axi, q.id
 
@@ -171,7 +172,8 @@ class TestTheCatalogue:
         for q in qt.CATALOGUE:
             tensor = {qt.STRESS: s, qt.STRAIN: e, qt.DISPLACEMENT: u, qt.EFFECTIVE: s,
                       qt.PORE: s, qt.EXCESS: s, qt.CAM_CLAY: s,
-                      qt.STRAIN_HARDENING: s}[q.kind]
+                      qt.STRAIN_HARDENING: s,
+                      qt.JOINTED_ROCK: np.hstack([s, s[:, :2]])}[q.kind]      # spec 025
             # the strength factor needs the law of each point (spec 008, D10)
             laws = [(Elastic(1.0, 0.2), ())] * 3 if q.id in qt.NEEDS_LAW else None
             assert qt.of(q.id, tensor, laws).shape == (3,), q.id

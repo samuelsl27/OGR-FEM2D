@@ -66,7 +66,10 @@ import numpy as np
 #: the preconsolidation pressure); 8 the hardening-softening Mohr-Coulomb (spec 024,
 #: D1: the same; its columns 1 to 10 are E, nu, the limit phi, psi, the law's c,
 #: eps_f, eps_c, the form, the option of the dilatancy and the rows of its table,
-#: which travels with the law, Geometry.laws, D24).
+#: which travels with the law, Geometry.laws, D24); 9 the jointed rock (spec 025,
+#: D13: the same; its columns 1 to 13 are E, nu, the kind of its matrix, the number of
+#: its families and the matrix's own parameters after E and nu; the families travel
+#: with the law, Geometry.laws).
 #: The LAST column is the same for every law: the viscous term eta_bar =
 #: eta / dt of spec 011 (D16), 0 for the law of the source; only
 #: Mohr-Coulomb and Drucker-Prager take it (D15).
@@ -78,9 +81,10 @@ ELASTIC, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE, ANISOTROPIC = 0,
 DUNCAN_CHANG = 6
 CAM_CLAY = 7
 STRAIN_HARDENING = 8
+JOINTED_ROCK = 9
 #: the kinds with no Rust implementation: a stage with any is integrated by the
 #: reference (compiled.py)
-PYTHON_ONLY = (POWER_CURVE, ANISOTROPIC, DUNCAN_CHANG, CAM_CLAY, STRAIN_HARDENING)
+PYTHON_ONLY = (POWER_CURVE, ANISOTROPIC, DUNCAN_CHANG, CAM_CLAY, STRAIN_HARDENING, JOINTED_ROCK)
 
 
 @dataclass(frozen=True)
@@ -100,7 +104,8 @@ class Geometry:
     #: weight includes 2 pi r
     n_over_r: np.ndarray | None = None
     #: the law of every point, when one of them holds what its row cannot (the
-    #: table of the hardening-softening law, spec 024, D24): the reference
+    #: table of the hardening-softening law, spec 024, D24; the families of a
+    #: jointed rock, spec 025, D13): the reference
     #: integrates with these and not with the laws rebuilt from ``materials``;
     #: only laws of PYTHON_ONLY need it, so Rust never sees it; None otherwise
     laws: tuple | None = None

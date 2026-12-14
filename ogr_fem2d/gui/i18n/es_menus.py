@@ -84,6 +84,7 @@ ES = {
     "Add boundary": "Añadir contorno",
     "Material": "Material",
     "Delete material": "Borrar material",
+    "Ubiquitous joints": "Juntas ubicuas",
     "Assign material": "Asignar material",
     "Excavate": "Excavar",
     "Add stage": "Añadir fase",
@@ -193,6 +194,7 @@ ES = {
     'Delete Joint': 'Borrar junta',
     'Joint Values...': 'Valores de las juntas...',
     'Joints Slipping or Open': 'Juntas que deslizan o abiertas',
+    'Ubiquitous Joints...': 'Juntas ubicuas...',
     # the flow (spec 017, T10-T12)
     'Hydraulic Property (Flow)...':
         'Propiedad hidráulica (flujo)...',

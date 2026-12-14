@@ -388,6 +388,24 @@ class Variation:
 
 
 @dataclass(frozen=True)
+class JointFamily:
+    """A family of planes of weakness of a jointed rock (spec 025, D6, D7,
+    D20) or of the post-process of ubiquitous joints (D21): the inclination
+    of the trace of its planes from +x, anticlockwise, in degrees (the
+    convention of spec 022; any finite value, the same plane every 180), and
+    the id of the joint property whose strength its planes have (its kn and
+    ks do not act, D4)."""
+    inclination: float
+    property: str
+
+
+#: the laws a jointed rock may have as its matrix (spec 025, D11, D20), and
+#: the most families of a material or of the post-process (D3)
+JOINTED_LAWS = (ELASTIC_LAW, MOHR_COULOMB, HOEK_BROWN)
+MAX_FAMILIES = 3
+
+
+@dataclass(frozen=True)
 class Material:
     """A material: elastic and isotropic (D9) or, since spec 008 (D15), one
     of the plastic laws (LAWS). E and nu are None until given (D16); the
@@ -530,6 +548,14 @@ class Material:
     sh_dilatancy: str = SH_ROWE
     #: the parameters that grow with depth (spec 020, D13), one per parameter
     variations: tuple[Variation, ...] = ()
+    #: the families of planes of weakness (spec 025, D20): with any, the
+    #: material is a jointed rock whose matrix is its law (JOINTED_LAWS)
+    families: tuple[JointFamily, ...] = ()
+
+    @property
+    def jointed(self) -> bool:
+        """Whether it is a jointed rock (spec 025): it has families."""
+        return bool(self.families)
 
     def variation(self, parameter: str) -> Variation | None:
         for v in self.variations:
@@ -539,7 +565,9 @@ class Material:
 
     @property
     def plastic(self) -> bool:
-        return self.law not in ELASTIC_LAWS
+        """Whether it yields: a plastic law, or the planes of a jointed rock
+        (spec 025)."""
+        return self.law not in ELASTIC_LAWS or bool(self.families)
 
     @property
     def complete(self) -> bool:
@@ -1233,6 +1261,17 @@ class SsrArea:
 
 # ------------------------------------------------------------------ model
 @dataclass(frozen=True)
+class Ubiquitous:
+    """The post-process of ubiquitous joints (spec 025, D8, D21): up to
+    three families of planes (JointFamily), and whether the factor is the
+    least of the joints and of the rock (the strength factor of spec 008)
+    or of the joints only. It is computed from the results and changes no
+    number: out of the fingerprint."""
+    families: tuple[JointFamily, ...] = ()
+    rock: bool = False
+
+
+@dataclass(frozen=True)
 class Model:
     """Everything the engineer defines (see the module's notes)."""
     analysis: str = PLANE_STRAIN
@@ -1281,6 +1320,8 @@ class Model:
     discharge_sections: tuple[DischargeSection, ...] = ()
     #: the water of the tension cracks (spec 020, D3)
     tension_cracks: tuple[TensionCrack, ...] = ()
+    #: the post-process of ubiquitous joints (spec 025, D21)
+    ubiquitous: Ubiquitous = Ubiquitous()
 
     def joint_property(self, property_id: str) -> JointProperty | None:
         for x in self.joint_properties:
@@ -1348,6 +1389,7 @@ RULES = (
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
     "discharge_section", "consolidation", "crack", "variation", "seismic",
     "quadrilaterals", "anisotropic", "duncan_chang", "cam_clay", "strain_hardening",
+    "jointed_rock", "ubiquitous",
 )
 
 
@@ -2804,7 +2846,77 @@ def problems(m: Model) -> list[Problem]:
     _duncan_chang_model_problems(m, add)
     _cam_clay_model_problems(m, add)
     _strain_hardening_model_problems(m, add)
+    _jointed_rock_model_problems(m, add)
+    _ubiquitous_problems(m, add)
     return out
+
+
+def _family_problems(m: Model, families, where: str, add, rule: str) -> None:
+    """The families of a jointed rock or of the post-process (spec 025, D3,
+    D6, D7): a tuple of up to three, each a finite inclination and a joint
+    property that exists and has a strength."""
+    if not isinstance(families, tuple):
+        add(rule, where, f"{families!r} is not a list of families")
+        return
+    if len(families) > MAX_FAMILIES:
+        add(rule, where, f"{len(families)} families: at most {MAX_FAMILIES} (spec 025, D3)")
+    for k, f in enumerate(families):
+        w = f"{where}, family {k + 1}"
+        if not isinstance(f, JointFamily):
+            add(rule, w, f"{f!r} is not a family (an inclination and a joint property)")
+            continue
+        if not _finite(f.inclination):
+            add(rule, w, f"the inclination {f.inclination!r} is not a finite number")
+        p = m.joint_property(f.property) if isinstance(f.property, str) else None
+        if p is None:
+            add(rule, w, f"the joint property {f.property!r} does not exist")
+        elif p.criterion == JOINT_ELASTIC:
+            add(rule, w, f"the joint property {f.property!r} is elastic: its planes need a "
+                         "strength (Mohr-Coulomb or Barton-Bandis; spec 025, D7)")
+
+
+def _jointed_rock_model_problems(m: Model, add) -> None:
+    """What a jointed rock cannot have (spec 025, D14, D15, D20): a law that
+    is not a matrix, axisymmetry, a variation with depth, the undrained
+    coupling, a model with consolidation; and its families."""
+    jointed = [mat for mat in m.materials if isinstance(mat, Material) and mat.families]
+    for mat in m.materials:
+        if isinstance(mat, Material) and not isinstance(mat.families, tuple):
+            add("jointed_rock", f"material {mat.id!r}", f"{mat.families!r} is not a list of "
+                                                        "families")
+    if not jointed:
+        return
+    for mat in jointed:
+        where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+        _family_problems(m, mat.families, where, add, "jointed_rock")
+        if mat.law not in JOINTED_LAWS:
+            add("jointed_rock", where, f"the law {mat.law!r} cannot be the matrix of a jointed "
+                                       f"rock: one of {JOINTED_LAWS} (spec 025, D11)")
+        if mat.variations:
+            add("jointed_rock", where, "a jointed rock does not vary with depth: not validated "
+                                       "(spec 025, D15)")
+        if mat.drainage == UNDRAINED:
+            add("jointed_rock", where, "a jointed rock cannot be undrained: the law is validated "
+                                       "drained only (spec 025, D15)")
+    if m.analysis == AXISYMMETRIC:
+        add("jointed_rock", "analysis", "a jointed rock in axisymmetry: a family of inclined "
+                                        "planes is not axisymmetric (spec 025, D14)")
+    if any(isinstance(s, Stage) and s.consolidation is True for s in m.stages):
+        add("jointed_rock", "stages", "a consolidation with a jointed rock: the law is "
+                                      "validated drained only (spec 025, D15)")
+
+
+def _ubiquitous_problems(m: Model, add) -> None:
+    """The post-process of ubiquitous joints (spec 025, D21): its families,
+    and its choice true or false."""
+    u = m.ubiquitous
+    if not isinstance(u, Ubiquitous):
+        add("ubiquitous", "ubiquitous joints", f"{u!r} is not the post-process of ubiquitous "
+                                               "joints")
+        return
+    _family_problems(m, u.families, "ubiquitous joints", add, "ubiquitous")
+    if not isinstance(u.rock, bool):
+        add("ubiquitous", "ubiquitous joints", "joints and rock is true or false")
 
 
 def _strain_hardening_model_problems(m: Model, add) -> None:

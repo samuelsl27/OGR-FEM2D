@@ -116,10 +116,12 @@ class TestTheSelectorAndTheStages:
             # nor the axes of the material without an anisotropic material (spec 022)
             # nor the state of Cam-Clay without a Cam-Clay material (spec 023)
             # nor the state of the hardening-softening law without a material of it (spec 024)
+            # nor that of a jointed rock without one, nor the ubiquitous joints undefined (025)
             assert ids == [q.id for q in qt.CATALOGUE
                            if (q.kind not in (qt.EFFECTIVE, qt.PORE) or q.id in qt.NEEDS_LAW)
-                           and q.kind not in (qt.EXCESS, qt.CAM_CLAY, qt.STRAIN_HARDENING)
-                           and q.id not in qt.MATERIAL_AXES]
+                           and q.kind not in (qt.EXCESS, qt.CAM_CLAY, qt.STRAIN_HARDENING,
+                                              qt.JOINTED_ROCK)
+                           and q.id not in qt.MATERIAL_AXES and q.id != qt.UBIQUITOUS]
             assert box.itemText(box.findData("sigma_xx")) == "Sigma xx"
             o.win._fill_quantities(replace(o.m, analysis=md.AXISYMMETRIC))
             assert box.itemText(box.findData("sigma_xx")) == "Sigma r (radial)"

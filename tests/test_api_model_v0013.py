@@ -87,6 +87,8 @@ EDITS = {
     "delete_discharge_section": "discharge_section_delete",
     # spec 020
     "set_tension_crack": "tension_crack_set",
+    # spec 025
+    "set_ubiquitous": "ubiquitous_set",
 }
 STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "rename_stage": "stage_rename", "set_excavated": "region_excavate",

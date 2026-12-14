@@ -1,5 +1,20 @@
 # Spec 025 — Roca diaclasada (juntas ubicuas)
 
+> **Hecha el 2026-12-14 (v0.0.106 a v0.0.109), para el OK de la propietaria.** La roca diaclasada
+> (una matriz elástica, Mohr-Coulomb o Hoek-Brown con 1 a 3 familias de planos con la resistencia
+> de una propiedad de junta) en el motor, el modelo (archivo 21), los resultados, el banco (con el
+> cortante libre) y la ventana, y el postproceso de juntas ubicuas (*Juntas → Juntas ubicuas…*);
+> **el caso 067 cumple**: el peor error, 9.2·10⁻¹³ en el punto y 2.1·10⁻¹¹ en la probeta, frente a
+> 10⁻⁶, con el mecanismo de la referencia en cada variante. **Hallazgos para su OK**: la errata de
+> los rótulos de la Fig. 4.18 de JCZ (S_o por S_w); el algoritmo sin fuente que lo describa entero
+> (D5: piezas de de Souza Neto et al. y una reducción nuestra), con dos defensas añadidas al
+> calcular (la primera aproximación de un conjunto con los multiplicadores ya resueltos y el
+> jacobiano elástico donde la matriz es singular, y mínimos cuadrados como último recurso); un
+> túnel sin sostenimiento en roca con planos débiles colapsa y la fase acaba con la negativa de la
+> ley en el punto donde el iterado se va; el banco que antes rechazaba una ley que acopla el
+> cortante; el Barton-Bandis del núcleo, distinto y no usado (D23). Lo que queda para su OK: D1–D24
+> y «Los RF, uno a uno».
+>
 > **Revisada el 2026-12-14 y abierta por la propietaria** («vamos a continuar con el desarrollo de
 > la spec 025 … hasta completar la spec»). Las dudas del borrador (2026-11-23) pasan a decisiones
 > (D1–D24) tomadas con el código de la v0.0.105, el núcleo `ogr-core` v0.2.26 y las fuentes de
@@ -112,7 +127,7 @@ se arma con las piezas de de Souza Neto et al. (2008) de arriba (D5).
 | D5 | 5. Algoritmo | **Euler implícito con todas las superficies a la vez** (Koiter, dSN ecs. 6.73–6.78): σ = σn + D(Δε − Σ λp mp − Δεᵖ_matriz), el flujo de la matriz en la tensión final, cada mecanismo activo en su superficie, los demás dentro, λ ≥ 0. **Reducción nuestra, exacta**: como la matriz es isótropa y su elasticidad es D, la parte de la matriz es su propio retorno desde la prueba σn + D(Δε − Σλp mp): **σ(λ) = matriz.integrate(σn, estado, Δε − Σλp mp)**, con su tangente C_m. Los λ de los planos son las raíces de f_a(σ(λ)) = 0 sobre **un conjunto activo tentativo**, buscado como dSN para los cristales (Box 16.3): primero una actualización rápida desde los mecanismos violados en σ(0) (fuera el multiplicador más negativo, el signo de τ corregido, dentro el más violado); si no acaba, **todas las combinaciones** (ninguno, el corte con cada signo de τ —los sistemas «mirrored»—, la tracción o los dos, por familia), primero las de menos mecanismos, y entre ellas las violadas en σ(0) y con su signo de τ; **la primera válida** (Box 16.3 viii) es el escalón. Con un mecanismo, la raíz acotada por Brent; con varios, Newton con J_ab = −∇f_a·C_m·m_b (16.70 con H = 0) y mitades. **La tangente consistente**: C_m − C_m M (G C_m M)⁻¹ G C_m (nuestra derivación; el test la compara con la derivada numérica). Ninguno válido: `ReturnMappingError` y el motor parte el escalón (007). Zienkiewicz y Pande (1977), viscoplástico, no (no está) | Las piezas de la fuente leída; la reducción, comprobada por los tests con las condiciones del estado final; con flujo no asociado la elección puede no ser única: el orden es la decisión |
 | D6 | 6. Orientación | **α, la inclinación de la traza de los planos desde +x, en grados, antihorario**: el convenio de la 022 (con la estratificación en el eje 1, el mismo número); s = (cos α, sin α), n = (−sin α, cos α). **Cualquier valor finito**: α y α + 180° son el mismo plano (se guarda como se da). **Fuera**: la traza desde el buzamiento y su dirección (el modelo no tiene norte ni el azimut de su sección) y la orientación variable de la superficie anisótropa del núcleo | Un único convenio en el programa (RF-5); lo que no tiene dato en el modelo, fuera |
 | D7 | 7. Las envolventes | **Cada familia toma una propiedad de junta de la 015** (por su id), Mohr-Coulomb o Barton-Bandis: la misma ley, el mismo convenio, las mismas comprobaciones (`joint.law_problems`) y el mismo SSR; una propiedad elástica no tiene resistencia y se rechaza. Barton-Bandis: log₁₀ (BC77, ec. 2; la «JCR» de T07a §9.2 es errata), \|τ\|, σ′ = −σn, φmáx = 70° (va con el resultado, como en la 015), sin tracción (f_t = σn); `joint.barton_strength`. **El hiperbólico no** (015, D1). **Tracción positiva** como la fuente de la 015 | RF-2: una sola implementación |
-| D8 | 8. Postproceso | **Vive aquí** (comparte la envolvente). **El factor de un plano**: la resistencia al corte de su propiedad en su σn entre \|τ\| (pico; el postproceso no tiene historia); **más allá de su corte a tracción, «tracción»** (sin número, como el factor de resistencia de la 008; la referencia da 0, que parece un factor: RF-7); con τ = 0, infinito (sin cortante). **Con varias familias, el menor**; **«Juntas y roca»**, el menor con el factor de resistencia de la 008 del material del punto (D10 de la 008: una definición del programa, dicha) | RF-6, RF-7; I02 §4 |
+| D8 | 8. Postproceso | **Vive aquí** (comparte la envolvente). **El factor de un plano**: la resistencia al corte de su propiedad en su σn entre \|τ\| (pico; el postproceso no tiene historia); **más allá de su corte a tracción, «tracción»** (sin número, como el factor de resistencia de la 008; la referencia da 0, que parece un factor: RF-7); con τ = 0, infinito (sin cortante; como magnitud dibujada, sin valor). **Con varias familias, el menor**; **«Juntas y roca»**, el menor con el factor de resistencia de la 008 del material del punto (D10 de la 008: una definición del programa, dicha) | RF-6, RF-7; I02 §4 |
 | D9 | 9. SSR | **Un material diaclasado marcado se reduce entero**: la matriz por su regla de la 009 (`reduction.reduced`; con Hoek-Brown, rechazado como siempre, 009 D9) y **cada familia por la regla de su propiedad de junta y su casilla** (015, D11: reducida por defecto; c/F, arctan(tan φ/F), ψ igual, σt/máx(F, 1); Barton-Bandis, τ_B/F). Sin marcar, nada. El resultado ya lista los materiales y las propiedades reducidas | Las reglas que ya hay, sin una nueva |
 | D10 | 10. Residual en los planos | **La caída frágil por mecanismo**: la de la 008 (D5 bis) y la 015 (D7), con **una marca por mecanismo** (la matriz, si su ley tiene residual, y cada familia, si su propiedad lo tiene). La ley lee las marcas y nunca las escribe; **`reached`** dice al solver, con el estado al final de un escalón convergido, qué mecanismos llegaron a su pico sin marcar; el solver los marca y repite el escalón (el contrato de ley gana `marks_mechanisms` y `reached`) | El precedente probado; el mismo «cuándo cae» de la 008 |
 | D11 | — : la ley | **La matriz**: elástica, Mohr-Coulomb (con su corte a tracción y su residual; sin el término viscoso de la 011) o Hoek-Brown generalizado (con su residual), con sus propios parámetros del material. **Cada familia**: corte f_s = \|τ\| − τ_s(σn) con g_s = \|τ\| + σn tan ψ y tracción f_t = σn − σt asociada; mᵢ = ∂gᵢ/∂σ en (εxx, εyy, γxy), sin componente z (en deformación plana εz sigue nula sin parte plástica de los planos) | El catálogo (T07a §9.1–9.2); las fórmulas de la 015 |
@@ -128,7 +143,7 @@ se arma con las piezas de de Souza Neto et al. (2008) de arriba (D5).
 | D21 | RF-6 a RF-8: el postproceso | **`Model.ubiquitous`**: de 0 a 3 familias (inclinación y propiedad, como D20) y «juntas y roca» (sí o no); **se guarda con el modelo y no entra en la huella** (como las secciones de caudal de la 017: se calcula de los resultados y no cambia ningún número). **Una magnitud**, «juntas ubicuas», en la lista cuando hay familias; **la acción en el menú de interpretación** (*Datos → Juntas ubicuas…*, regla 3) con su diálogo; la leyenda dice las familias y la opción. Los planos no se dibujan (no hay bloque de tensiones en el programa) | I02 §4; RF-8 |
 | D22 | Partes y versiones | **En `main`, sin tocar `rust/`**: **A, v0.0.106**, el motor (la ley, el tipo 9, `JOINT`, la marca por mecanismo en el solver, el SSR, las reglas) y el banco con el cortante libre; **B, v0.0.107**, el modelo, el archivo 21, la traducción, el informe, las operaciones, los resultados, el factor de resistencia y el postproceso; **C, v0.0.108**, la ventana (las familias en Materiales; la plastificación, las magnitudes y el diálogo de juntas ubicuas en la interpretación); **D, v0.0.109**, el caso 067 y el cierre | Como la 021 a la 024 |
 | D23 | — : el núcleo | **Nada que pedir a OGR-Core** (arriba) | — |
-| D24 | — : el archivo | **La versión 21**: `families` en cada material (lista de {inclinación, propiedad}), escrita solo si tiene; `ubiquitous` en el modelo ({familias, juntas y roca}), solo si tiene familias; lee la 20 | Como la 017 a la 020 |
+| D24 | — : el archivo | **La versión 21**: `families` en cada material (lista de {inclinación, propiedad}, vacía si no tiene) y `ubiquitous` en el modelo ({familias, juntas y roca}), siempre (el lector pide las claves exactas de su versión, como las variaciones de la 15); lee la 20; en la huella, las familias solo si un material tiene (un modelo sin ellas conserva su huella) | Como la 015 a la 020 |
 
 ### Consecuencias en el resto del proyecto
 
@@ -262,12 +277,31 @@ la ley la envolvente del plano.
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria; el pendiente de S06, cerrado
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
-- [ ] La ley probada en un punto contra el plano de debilidad (caso 067)
-- [ ] Las identidades de la tabla, en verde y con dientes, con la tolerancia fijada antes de medir
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado
+- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D24, para su OK); el
+      pendiente de S06, con destino (hecho)
+- [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
+- [x] La ley probada en un punto contra el plano de debilidad (caso 067)
+- [x] Las identidades de la tabla, en verde y con dientes (mutaciones 12 de 12), con la tolerancia
+      fijada antes de medir
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog con lo encontrado (v0.0.106 a v0.0.109)
+
+## Los RF, uno a uno (2026-12-14)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: la matriz (elástica, Mohr-Coulomb, Hoek-Brown) y 1 a 3 familias; el escalón de D5 | `engine/reference/jointed_rock.py`; `test_jointed_rock_engine_v0106` |
+| RF-2 | Hecho: cada familia toma la ley de una propiedad de junta de la 015 (`md.joint_law`, `joint.law_problems`, `joint.barton_strength`) | `translate.families`; `TestTheRules` de los dos archivos |
+| RF-3 | Hecho: el estado (marcas, modos, γᵖ y εᵖ_n por familia); seis magnitudes; el bit `JOINT`; el informe por familia | `results/quantities.py`, `results/queries.py`; `test_jointed_rock_model_v0107::TestTheResults` |
+| RF-4 | Hecho: planos muy resistentes = la matriz bit a bit; una familia = el plano de debilidad (caso 067) | `TestTheStrongPlanes`; `test_case_067_v0109` |
+| RF-5 | Hecho: α desde +x, antihoraria, el convenio de la 022; cualquier valor | `jointed_rock.Family.axes`; `TestThePlaneOfWeakness` (β negativo y > 90°) |
+| RF-6 | Hecho: el factor de cada familia, el menor, «juntas y roca» | `results/ubiquitous.py`; `TestTheResults` |
+| RF-7 | Hecho: más allá del corte a tracción, «tracción» (sin número) | `ubiquitous.plane_factor`; `TestTheResults` |
+| RF-8 | Hecho: *Juntas → Juntas ubicuas…*, `tr()`, guardado con el modelo y fuera de la huella | `gui/dialogs/ubiquitous.py`; `test_gui_jointed_rock_v0108`; `TestTheFingerprint` |
+| RF-9 | Hecho, salvo Rust (D13): la referencia, la tangente contra diferencias, el caso 067, el signo | `test_jointed_rock_engine_v0106`; `test_case_067_v0109` |
+| RF-10 | Hecho: la matriz por su regla y cada familia por la de su propiedad | `reduction.reduced`; `TestTheRules.test_the_strength_reduction` |
+| RF-11 | Hecho: el número de familias, el criterio, el residual, la dilatancia, la tracción y la casilla del SSR mueven el número; «juntas y roca» también | `TestRuleSeven`; `TestTheResults` |
+| RF-12 | Hecho: axisimetría, acoplamiento, variaciones, valores por punto, propiedad inexistente o elástica, rechazados con su regla | `TestTheRules` de los dos archivos |
 
 Las referencias de la carpeta A y la B son del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/`); T00, T07a y T07c, de la carpeta C

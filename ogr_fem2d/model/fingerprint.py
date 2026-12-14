@@ -38,7 +38,9 @@ writes them (the shortest text that reads back to the same number).
   their spans and stages, and the settings); out when none does, as it
   changes no number then (a model without it keeps its fingerprint). The
   discharge sections are always out: they are read from the results, they
-  change none. Of spec 018 (D15): the times of the stages and the settings
+  change none; so is the post-process of ubiquitous joints (spec 025, D21).
+  The families of a jointed rock (spec 025) are in when a material has
+  some, their joint property named by its place. Of spec 018 (D15): the times of the stages and the settings
   of the transient are in with a transient flow, mv with it, the retention
   with it or with a chi, and chi and se when given; out otherwise (a model
   without them keeps its fingerprint). Of spec 019 (D15): the consolidation of
@@ -220,6 +222,9 @@ def _by_place(d: dict) -> dict:
         x["installed"], x["head_loads"] = per_stage(x["installed"]), per_stage(x["head_loads"])
     for c in d.get("tension_cracks", ()):
         c["boundary"] = boundary.get(c["boundary"], c["boundary"])        # spec 020
+    for x in d["materials"]:                                            # spec 025
+        for f in x.get("families", ()):
+            f["property"] = joint_prop.get(f["property"], f["property"])
     return d
 
 
@@ -294,6 +299,13 @@ def model_fingerprint(m) -> str:
     # (or, spec 019, when the model couples its pore water: its conditions
     # drain and its hydraulic properties give the permeability)
     d.pop("discharge_sections", None)
+    # spec 025 (D21): the post-process of ubiquitous joints is always out (it
+    # is read from the results); the families of a material, in only when it
+    # has some, by the place of their joint property
+    d.pop("ubiquitous", None)
+    for x in d["materials"]:
+        if not x.get("families"):
+            x.pop("families", None)
     if not coupling and not any(x["water"]["pore_pressure"] == "fem" for x in d["materials"]):
         for key in ("flow_conditions", "flow"):
             d.pop(key, None)

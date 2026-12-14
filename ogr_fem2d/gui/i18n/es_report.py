@@ -649,6 +649,30 @@ ES = {
         'implícito, el flujo y el endurecimiento al final del escalón',
     "Mohr-Coulomb's return of spec 008 with the mobilised values and the hardening parameter solved at the end of the step, of first order: the result depends on the size of the steps (spec 024, D7); integrated by the reference in Python, also when the engine is Rust":
         'el retorno de Mohr-Coulomb de la spec 008 con los valores movilizados y el parámetro de endurecimiento resuelto al final del escalón, de primer orden: el resultado depende del tamaño de los escalones (spec 024, D7); la integra la referencia en Python, también con el motor de Rust',
+    # the jointed rock (spec 025)
+    '{material}: family {k} of planes of weakness': '{material}: familia {k} de planos de debilidad',
+    'planes at {inclination} deg from x (anticlockwise), joint property {property}':
+        'planos a {inclination}° desde x (antihorario), propiedad de junta {property}',
+    '{stage}: jointed rock, material {material}, family {k}':
+        '{stage}: roca diaclasada, material {material}, familia {k}',
+    '{slipping} of {total} points slipping and {open} open in the last step (spec 025, D19)':
+        '{slipping} de {total} puntos deslizando y {open} abiertos en el último escalón (spec 025, D19)',
+    'material {material}: families of planes of weakness (inclination in deg, joint property, criterion)':
+        'material {material}: familias de planos de debilidad (inclinación en grados, propiedad de junta, criterio)',
+    'a jointed rock: its law is the matrix, and every family slips or opens by the strength of its joint property (Jaeger, Cook and Zimmerman 2007, §4.9; spec 025, D6, D7)':
+        'una roca diaclasada: su ley es la de la matriz, y cada familia desliza o se abre con la resistencia de su propiedad de junta (Jaeger, Cook y Zimmerman 2007, §4.9; spec 025, D6, D7)',
+    'material {material}: the stiffness of the planes':
+        'material {material}: la rigidez de los planos',
+    'none: kn and ks of the property do not act':
+        'ninguna: kn y ks de la propiedad no actúan',
+    'the planes have strength only, as the model of the catalogue (spec 025, D4)':
+        'los planos solo tienen resistencia, como el modelo del catálogo (spec 025, D4)',
+    'material {material}: the step of the jointed rock':
+        'material {material}: el escalón de la roca diaclasada',
+    'implicit, every mechanism at once, the first valid active set':
+        'implícito, todos los mecanismos a la vez, el primer conjunto activo válido',
+    "backward Euler with Koiter's rule and the search of the active set of de Souza Neto et al. (2008, Box 16.3), the matrix's own return inside; with a non-associated flow the set may not be unique and its order is a decision (spec 025, D5); integrated by the reference in Python, also when the engine is Rust":
+        'Euler implícito con la regla de Koiter y la búsqueda del conjunto activo de de Souza Neto et al. (2008, Box 16.3), con el retorno propio de la matriz dentro; con flujo no asociado el conjunto puede no ser único y su orden es una decisión (spec 025, D5); la integra la referencia en Python, también con el motor de Rust',
     # modified Cam-Clay (spec 023)
     "{stage}: Cam-Clay, material {material}": "{stage}: Cam-Clay, el material {material}",
     "{dry} of {total} points yielding on the dry side in the last step (it softens: the "

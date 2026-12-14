@@ -146,6 +146,12 @@ CASES = {
     "strain_hardening": (replace(T, materials=(replace(
         T.materials[0], law=md.STRAIN_HARDENING, sh_phi=30.0, sh_psi=5.0, sh_c=0.0, sh_ef=0.01,
         drainage=md.UNDRAINED),)), "material"),
+    # spec 025 (D20, D21): a family with a joint property that does not exist, of a
+    # material and of the post-process of the ubiquitous joints
+    "jointed_rock": (replace(T, materials=(replace(
+        T.materials[0], families=(md.JointFamily(30.0, "none"),)),)), "material"),
+    "ubiquitous": (replace(T, ubiquitous=md.Ubiquitous((md.JointFamily(30.0, "none"),))),
+                   "ubiquitous joints"),
 }
 
 

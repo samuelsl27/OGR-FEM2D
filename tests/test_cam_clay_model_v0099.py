@@ -42,6 +42,7 @@ from pathlib import Path
 
 import numpy as np
 
+import _format
 import _models
 from ogr_fem2d import api
 from ogr_fem2d.engine import analysis
@@ -82,7 +83,7 @@ class TestTheFile:
             assert md.problems(m) == [], md.problems(m)
             text = ogr_file.dumps(m)
             d = json.loads(text)
-            assert d["format_version"] == 20 and d["materials"][0]["law"] == md.CAM_CLAY
+            assert d["format_version"] == 21 and d["materials"][0]["law"] == md.CAM_CLAY
             assert set(d["materials"][0]["parameters"]) == set(md.LAW_PARAMETERS[md.CAM_CLAY])
             back = ogr_file.loads(text)
             assert back == m and ogr_file.dumps(back) == text
@@ -90,6 +91,7 @@ class TestTheFile:
     def test_not_in_a_file_of_version_18(self):
         d = json.loads(ogr_file.dumps(_with(**CC)))
         d["format_version"] = 18
+        _format.without_21(d)                         # spec 025
         try:
             ogr_file.loads(json.dumps(d))
         except ogr_file.FileFormatError as err:

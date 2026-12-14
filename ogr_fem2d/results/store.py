@@ -549,6 +549,40 @@ class Ssr:
     trials: tuple[SsrTrial, ...]
 
 
+def _write_materials(group, materials) -> None:
+    """The dataset ``materials`` of ``group``: one row of the engine's
+    material table per entry of ``materials`` (a law, or its row already
+    made); with the families of every jointed rock (spec 025, D13), which
+    its row cannot hold, as the JSON attribute ``families`` (one entry per
+    row, null for the others)."""
+    from ..engine import interface
+    from ..engine.reference import jointed_rock as jr
+    rows, extra = [], []
+    for x in materials:
+        if hasattr(x, "table_row"):
+            rows.append(interface.material_row(x))
+            extra.append(jr.families_data(x))
+        else:
+            rows.append(x)
+            extra.append(None)
+    d = group.create_dataset("materials", data=np.asarray(rows, dtype=float))
+    if any(e is not None for e in extra):
+        d.attrs["families"] = json.dumps(extra)
+
+
+def _read_materials(dataset) -> list:
+    """The laws of a dataset ``materials`` (``_write_materials``): each
+    from its row, a jointed rock with its families."""
+    from ..engine.reference import jointed_rock as jr
+    from ..engine.reference import solver
+    laws = [solver._material_of(row) for row in dataset[()]]
+    if "families" in dataset.attrs:
+        extra = json.loads(str(dataset.attrs["families"]))
+        laws = [jr.with_families(law, e) if e is not None else law
+                for law, e in zip(laws, extra)]
+    return laws
+
+
 class Writer:
     """``with Writer(path, ...) as w: w.add_stage(...); w.finish(status)``."""
 
@@ -597,8 +631,9 @@ class Writer:
                                   .reshape(len(links), 5))
             if materials is not None:
                 # the engine's material table (interface.MATERIAL_COLUMNS), one row
-                # per material: the laws the results compute with (spec 008, D10)
-                self.f.create_dataset("materials", data=np.asarray(materials, dtype=float))
+                # per material: the laws the results compute with (spec 008, D10);
+                # with what a row cannot hold (spec 025, D13) beside it
+                _write_materials(self.f, materials)
             g = self.f.create_group("mesh")
             _big(g, "nodes", np.asarray(mesh.nodes, dtype=float), level)
             _big(g, "elements", np.asarray(mesh.elements, dtype=np.int64), level)
@@ -737,7 +772,7 @@ class Writer:
         # its stage went by the path (_write_stage)
         a["by_regularized_path"] = int(row.regularized)
         if materials is not None:
-            g.create_dataset("materials", data=np.asarray(materials, dtype=float))
+            _write_materials(g, materials)
             g.create_dataset("element_material", data=np.asarray(element_material,
                                                                  dtype=np.int64))
         self._last = g
@@ -972,7 +1007,7 @@ class Results:
         with self._open() as f:
             if "materials" not in f:
                 return None
-            return [solver._material_of(row) for row in f["materials"][()]]
+            return _read_materials(f["materials"])
 
     def law_index(self) -> np.ndarray:
         """The row of ``laws()`` of every element: its material."""
@@ -1328,7 +1363,7 @@ class _TrialResults(Results):
             g = f[self._key(0)]
             if "materials" not in g:
                 return super().laws()
-            return [solver._material_of(row) for row in g["materials"][()]]
+            return _read_materials(g["materials"])
 
     def law_index(self) -> np.ndarray:
         with self._open() as f:

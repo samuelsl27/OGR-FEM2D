@@ -56,6 +56,9 @@ _ENTRIES = [
     _spec("fem.variations.shape",
           "variations is a list of {{\"parameter\", \"reference\", \"datum\", \"rate\", "
           "\"cutoff\"}}."),
+    _spec("fem.families.shape",
+          "{what} is a list of {{\"inclination\", \"property\"}}: degrees from x to the trace "
+          "of the planes, anticlockwise, and the id of a joint property."),
     _spec("fem.sh_table.shape",
           "sh_table is a list of rows [kappa, phi, c] of numbers (phi in degrees, c in kPa)."),
     _spec("fem.circle.one", "Give the radius or a point the circle goes through, one of the two."),
@@ -127,6 +130,7 @@ _ENTRIES = [
     _spec("fem.step.boundary_edit", "Edit boundary ({op})"),
     _spec("fem.step.material_set", "Material"),
     _spec("fem.step.material_delete", "Delete material"),
+    _spec("fem.step.ubiquitous_set", "Ubiquitous joints"),
     _spec("fem.step.material_assign", "Assign material"),
     _spec("fem.step.region_excavate", "Excavate"),
     _spec("fem.step.region_release", "Excavation relaxation"),

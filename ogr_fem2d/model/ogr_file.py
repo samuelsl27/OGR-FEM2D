@@ -114,7 +114,12 @@ same and written back as 19. 20 (spec 024) adds no key: the law
 ``strain_hardening`` with its parameters ``sh_hardening``, ``sh_phi``,
 ``sh_psi``, ``sh_c``, ``sh_ef``, ``sh_ec``, ``sh_table`` (a list of rows
 [kappa, phi, c], or null) and ``sh_dilatancy``, only in a file of version
-20; a file of version 19 is read the same and written back as 20.
+20; a file of version 19 is read the same and written back as 20. 21 (spec
+025, D24) adds to every material its ``families`` (a list of
+{``inclination``, ``property``}: the planes of weakness of a jointed rock,
+empty for any other) and to the file ``ubiquitous``, the post-process of
+ubiquitous joints ({``families``, ``rock``}); a file of an earlier version
+is read with none, and is written back as 21.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -139,7 +144,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 20
+FORMAT_VERSION = 21
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -204,7 +209,8 @@ def to_dict(m: md.Model) -> dict:
                        "water": material_water_dict(m, x),
                        "hydraulic": hydraulic_dict(x.hydraulic),
                        "variations": [{k: getattr(v, k) for k in VARIATION_KEYS}
-                                      for v in x.variations]}
+                                      for v in x.variations],
+                       "families": _families_list(x.families)}
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name, "time": s.time,
                     "consolidation": s.consolidation, "kh": s.kh, "kv": s.kv}
@@ -279,6 +285,8 @@ def to_dict(m: md.Model) -> dict:
         "discharge_sections": [{"name": d.name, "vertices": [_pt(v) for v in d.vertices]}
                                for d in m.discharge_sections],
         "tension_cracks": [{k: getattr(c, k) for k in CRACK_KEYS} for c in m.tension_cracks],
+        "ubiquitous": {"families": _families_list(m.ubiquitous.families),
+                       "rock": m.ubiquitous.rock},
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -307,6 +315,12 @@ def to_dict(m: md.Model) -> dict:
 #: a variation with depth (spec 020, D13) and the water of a tension crack
 #: (D3), as the file names them
 VARIATION_KEYS = ("parameter", "reference", "datum", "rate", "cutoff")
+#: a family of planes (spec 025, D24)
+FAMILY_KEYS = ("inclination", "property")
+
+
+def _families_list(families) -> list:
+    return [{k: getattr(f, k) for k in FAMILY_KEYS} for f in families]
 CRACK_KEYS = ("boundary", "water", "percent", "elevation", "depth")
 
 #: the numbers of a component of a liner's section (spec 013), as the file
@@ -540,9 +554,11 @@ _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis"
         "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
         "liner_properties", "liners", "bolt_properties", "bolts", "joint_properties", "joints",
         "joint_networks", "interfaces", "piles", "infinite_pole", "flow_conditions", "flow",
-        "discharge_sections", "tension_cracks", "mesh_settings", "mesh")
+        "discharge_sections", "tension_cracks", "ubiquitous", "mesh_settings", "mesh")
+#: the keys of versions 15 to 20, which had no ubiquitous joints
+_TOP_20 = tuple(k for k in _TOP if k != "ubiquitous")
 #: the keys of versions 12 to 14, which had no tension cracks
-_TOP_14 = tuple(k for k in _TOP if k != "tension_cracks")
+_TOP_14 = tuple(k for k in _TOP_20 if k != "tension_cracks")
 #: the keys of version 11, which had no flow
 _TOP_11 = tuple(k for k in _TOP_14 if k not in ("flow_conditions", "flow", "discharge_sections"))
 #: the keys of version 10, which had no interfaces, piles or infinite boundary
@@ -581,7 +597,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 15 else _TOP_14 if version >= 12
+    top = r.obj(data, "file", _TOP if version >= 21 else _TOP_20 if version >= 15
+                else _TOP_14 if version >= 12
                 else _TOP_11 if version >= 11
                 else _TOP_10 if version >= 10
                 else _TOP_9 if version >= 9
@@ -663,7 +680,31 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
         discharge_sections=(tuple(_discharge_sections(r, d["discharge_sections"]))
                             if "discharge_sections" in d else ()),
         tension_cracks=(tuple(_tension_cracks(r, d["tension_cracks"]))
-                        if "tension_cracks" in d else ()))
+                        if "tension_cracks" in d else ()),
+        ubiquitous=_ubiquitous(r, d["ubiquitous"]) if "ubiquitous" in d else md.Ubiquitous())
+
+
+def _families(r, value, w):
+    """A list of families of planes (spec 025, D24), or None when it is not."""
+    out = []
+    for k, x in enumerate(r.lst(value, f"{w}, families")):
+        ww = f"{w}, families, {k}"
+        o = r.obj(x, ww, FAMILY_KEYS)
+        if o is None:
+            return None
+        if not (r.typed(o["inclination"], f"{ww}, inclination", _NUM)
+                & r.typed(o["property"], f"{ww}, property", str)):
+            return None
+        out.append(md.JointFamily(float(o["inclination"]), o["property"]))
+    return tuple(out)
+
+
+def _ubiquitous(r, value):
+    o = r.obj(value, "ubiquitous", ("families", "rock"))
+    if o is None or not r.typed(o["rock"], "ubiquitous, rock", bool):
+        return md.Ubiquitous()
+    families = _families(r, o["families"], "ubiquitous")
+    return md.Ubiquitous(() if families is None else families, o["rock"])
 
 
 def _tension_cracks(r, value):
@@ -1169,13 +1210,15 @@ def _materials(r, value, stages=()):
     with_water = getattr(r, "version", FORMAT_VERSION) >= 5
     with_flow = getattr(r, "version", FORMAT_VERSION) >= 12
     with_variations = getattr(r, "version", FORMAT_VERSION) >= 15        # spec 020
+    with_families = getattr(r, "version", FORMAT_VERSION) >= 21          # spec 025
     for k, x in enumerate(r.lst(value, "materials")):
         w = f"materials, {k}"
         o = r.obj(x, w, keys + (("ssr",) if with_ssr else ())
                   + (("law", "parameters") if with_law else ())
                   + (("water",) if with_water else ())
                   + (("hydraulic",) if with_flow else ())
-                  + (("variations",) if with_variations else ()))
+                  + (("variations",) if with_variations else ())
+                  + (("families",) if with_families else ()))
         if o is None:
             continue
         if (r.typed(o["id"], f"{w}, id", str) & r.typed(o["name"], f"{w}, name", str)
@@ -1195,6 +1238,11 @@ def _materials(r, value, stages=()):
                 if variations is None:
                     continue
                 values["variations"] = variations
+            if with_families:
+                families = _families(r, o["families"], w)
+                if families is None:
+                    continue
+                values["families"] = families
             if with_flow:
                 hydraulic = _hydraulic(r, o["hydraulic"], w)
                 if hydraulic is False:

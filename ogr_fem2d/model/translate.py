@@ -62,6 +62,7 @@ from ..engine.reference.elastic import Elastic
 from ..engine.reference.hoek_brown import HoekBrown
 from ..engine.reference.mohr_coulomb import MohrCoulomb
 from ..engine.reference.power_curve import PowerCurve
+from ..engine.reference import jointed_rock as _jointed
 from ..mesh import geometry as g
 from ..mesh import mesher
 from . import bolts, conditions, field, fingerprint, infinite, interfaces, joints, liners, loads
@@ -283,11 +284,15 @@ def ssr_input(m: md.Model) -> SsrInput:
                     area_mask(ctx.mesh, m.ssr_areas), workers_for_share(m.solver.cpu_percent))
 
 
-def engine_law(mat: md.Material):
+def engine_law(mat: md.Material, model: md.Model | None = None):
     """The engine's law of a model material (spec 008, D15): degrees to
     radians and GSI to m_b, s, a here, in one place. ModelError when a
-    parameter the law needs is missing."""
+    parameter the law needs is missing. A jointed rock (spec 025, D20) is
+    its law as the matrix with its families, whose joint properties are
+    ``model``'s."""
     where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+    if mat.families:
+        return jointed_law(mat, model, engine_law(replace(mat, families=())))
     if mat.law == md.STRAIN_HARDENING:
         # E, nu, psi and its hardening law's values (spec 024, D3): radians
         needs = ("E", "nu", "sh_psi") + md.SH_REQUIRED.get(mat.sh_hardening, ())
@@ -349,13 +354,33 @@ def engine_law(mat: md.Material):
     return HoekBrown(mat.E, mat.nu, mat.sigma_ci, mb, s, a, mat.mg, *residual)
 
 
+def families(fams, model: md.Model | None, where: str) -> tuple:
+    """The engine's families of planes (spec 025, D6, D7): the inclination
+    in radians and the law of the joint property (model.joint_law)."""
+    out = []
+    for f in fams:
+        p = None if model is None else model.joint_property(f.property)
+        if p is None:
+            raise md.ModelError([em.Problem("jointed_rock", where,
+                                            f"the joint property {f.property!r} of a family "
+                                            "does not exist")])
+        out.append(_jointed.Family(math.radians(f.inclination), md.joint_law(p)))
+    return tuple(out)
+
+
+def jointed_law(mat: md.Material, model: md.Model | None, matrix):
+    """The jointed rock of a material with families (spec 025, D20)."""
+    where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+    return _jointed.JointedRock.of(matrix, families(mat.families, model, where))
+
+
 def _materials(m: md.Model) -> tuple[em.Material, ...]:
     problems: list[em.Problem] = []
     out = []
     coupling = consolidates(m)
     for mat in m.materials:
         try:
-            out.append(em.Material(engine_law(mat), field.unit_weight(mat),
+            out.append(em.Material(engine_law(mat, m), field.unit_weight(mat),
                                    **(pore_water(mat) if coupling else {})))
         except md.ModelError as err:
             problems.extend(err.problems)
@@ -760,7 +785,42 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += liner_values(m)
     out += bolt_values(m)
     out += joint_values(m)
+    out += jointed_values(m)
     out += interface_values(m)
+    return out
+
+
+def jointed_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides a jointed rock (rule 12; spec 025, D4, D5, D7): its
+    families, that the planes have no stiffness of their own, the scheme;
+    and of every joint property of a family that no joint has, its phi_max
+    (Barton-Bandis) and whether the strength reduction reduces it."""
+    from .report_messages import say
+    out = []
+    for mat in m.materials:
+        if not mat.families:
+            continue
+        name = repr(mat.id)
+        rows = []
+        for f in mat.families:
+            p = m.joint_property(f.property)
+            rows.append([f.inclination, f.property, None if p is None else p.criterion])
+        out += [(say("fem.deciding.jointed", material=name), rows, say("fem.deciding.jointed.why")),
+                (say("fem.deciding.jointed_stiffness", material=name),
+                 say("fem.deciding.jointed_stiffness.value"),
+                 say("fem.deciding.jointed_stiffness.why")),
+                (say("fem.deciding.jointed_scheme", material=name),
+                 say("fem.deciding.jointed_scheme.value"), say("fem.deciding.jointed_scheme.why"))]
+    listed = {j.property for j in m.joints}
+    used = [p for p in m.joint_properties if p.id not in listed and any(
+        f.property == p.id for mat in m.materials for f in mat.families)]
+    for p in used:
+        if p.criterion == md.JOINT_BARTON_BANDIS:
+            out.append((say("fem.deciding.joint_max_angle", property=repr(p.id)), p.max_angle,
+                        say("fem.deciding.joint_max_angle.why")))
+        if m.ssr.active and p.criterion != md.JOINT_ELASTIC:
+            out.append((say("fem.deciding.joint_ssr", property=repr(p.id)), p.ssr,
+                        say("fem.deciding.joint_ssr.why")))
     return out
 
 

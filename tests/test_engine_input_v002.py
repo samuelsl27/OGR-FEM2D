@@ -425,3 +425,13 @@ SH_WET = m.Material(StrainHardening(5e4, 0.3, 0.6, 0.1, 0.0, 0.01),
 CASES.update({
     "strain_hardening": (replace(square(6), materials=(SH_WET,)), "elements"),
 })
+
+# the jointed rock (spec 025, D15): no coupling to its pore water either
+from ogr_fem2d.engine.reference import jointed_rock as _jr      # noqa: E402
+
+JR_WET = m.Material(_jr.JointedRock.of(MohrCoulomb(5e4, 0.3, 10.0, 0.6, 0.1), [
+    _jr.Family(0.5, _jt.JointLaw(1e8, 1e7, _jt.MOHR_COULOMB, 5.0, 0.5, 0.0, 0.0))]),
+    permeability=(1e-6, 1e-6, 0.0), undrained=True)
+CASES.update({
+    "jointed_rock": (replace(square(6), materials=(JR_WET,)), "elements"),
+})

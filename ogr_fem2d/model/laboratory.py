@@ -66,7 +66,8 @@ PRESETS = ("triaxial_compression", "triaxial_extension", "constant_volume", "oed
            "uniaxial", "pq")
 #: the columns of a step, in order, and the kind of each (a stress or not)
 COLUMNS = ("leg", "step", "sigma_lateral", "sigma_axial", "sigma_out", "eps_lateral",
-           "eps_axial", "eps_out", "p", "q", "deviator", "eps_v", "eps_q", "sigma1_over_sigma3")
+           "eps_axial", "eps_out", "p", "q", "deviator", "eps_v", "eps_q", "sigma1_over_sigma3",
+           "gamma")
 STRESS_COLUMNS = ("sigma_lateral", "sigma_axial", "sigma_out", "p", "q", "deviator")
 
 
@@ -89,6 +90,9 @@ class LabTest:
     legs: tuple[LabLeg, ...] = ()
     level: str = BOTH
     element: str = "T6"
+    #: the shear of the test (spec 025, D17): held (gamma = 0) or free (tau =
+    #: 0, plane strain, the lateral direction by stress)
+    shear: str = lab.HELD
 
 
 @dataclass(frozen=True)
@@ -146,7 +150,7 @@ def engine_test(t: LabTest) -> lab.Test:
     e = conventions.engine_lab
     return lab.Test(t.analysis, e(t.sigma0), tuple(
         lab.Leg((g.lateral, e(g.lateral_value)), (g.axial, e(g.axial_value)), g.steps)
-        for g in t.legs))
+        for g in t.legs), t.shear)
 
 
 def run(m: md.Model, t: LabTest, variant=None) -> LabResult:
@@ -156,7 +160,7 @@ def run(m: md.Model, t: LabTest, variant=None) -> LabResult:
         raise lab.LabError("; ".join(found))
     from . import translate
     mat = next(x for x in m.materials if x.id == t.material)
-    law = translate.engine_law(mat)
+    law = translate.engine_law(mat, m)
     et = engine_test(t)
     point = element = None
     if t.level in (POINT, BOTH):
@@ -186,7 +190,8 @@ def rows(steps, analysis: str) -> list[dict]:
                     "eps_lateral": e[0], "eps_axial": e[1], "eps_out": e[2],
                     "p": p, "q": math.sqrt(3.0 * j2), "deviator": s[1] - s[0],
                     "eps_v": ev, "eps_q": eq,
-                    "sigma1_over_sigma3": big / small if small > 0.0 else None})
+                    "sigma1_over_sigma3": big / small if small > 0.0 else None,
+                    "gamma": e[3]})
     return out
 
 

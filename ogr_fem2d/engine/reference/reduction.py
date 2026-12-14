@@ -29,6 +29,10 @@ material table and the engine does not know it is reduced (rule 11):
 * **the power curve** (spec 020, D11): tau / F exactly, a / F with b, d and
   the dilatancy ratio as they are (the apex, sigma_n = -d, does not move, as
   that of Mohr-Coulomb).
+* **the jointed rock** (spec 025, D9): its matrix by the rule of the
+  matrix's law above (Hoek-Brown, refused) and every family by the rule of
+  its joint (joint.reduced: the materials' rules, Barton-Bandis tau_B / F;
+  a family whose property is not marked, kept).
 
 With F = 1 the law is returned itself, bit for bit: arctan(tan x) is not x
 in the last bit, and the trial with F = 1 has to be the stage as computed.
@@ -75,6 +79,9 @@ def reduced(law, factor: float):
         raise NotReducible(
             "the hardening-softening law is not reduced: no source says what to reduce (its "
             "limit friction, its table, its cohesion) (spec 024, D13)")
+    from . import jointed_rock as _jointed        # it imports joint, which imports this
+    if isinstance(law, _jointed.JointedRock):
+        return law if factor == 1.0 else _jointed.reduced(law, factor, reduced)
     if isinstance(law, ELASTIC_LAWS):
         return law
     if isinstance(law, PowerCurve):
