@@ -1,0 +1,54 @@
+{
+  "id": "069-kirsch-tension-de-campo-incierta",
+  "ficha": "ninguna (spec 027, D22): los datos del ejemplo de T08, no su resultado",
+  "fuente": "Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), sec. 8.5, ec. (8.116), pag. 220; la identidad de la salida lineal de las estimas puntuales (spec 027, plan.md)",
+  "tipo_referencia": "analitica (Kirsch con los momentos de la entrada) e identidad",
+  "tolerancia_relativa": 0.005,
+  "modelo": {
+    "archivo": "../005-kirsch-malla-general/modelo.ogrfem2d, con la tension de campo y las variables de abajo",
+    "malla": {
+      "elemento": "T6",
+      "elementos": 28066,
+      "origen": "la del caso 005, guardada en su modelo (regla 9)"
+    }
+  },
+  "unidades": {
+    "tension": "kPa, compresion positiva",
+    "angulo": "grados desde x"
+  },
+  "campo": {
+    "sigma_1": 30000.0,
+    "sigma_3": 15000.0,
+    "sigma_z": 10000.0,
+    "angle": 0.0
+  },
+  "variables": [
+    {"objeto": "field", "parametro": "sigma_1", "distribucion": "normal", "std_dev": 5000.0, "rel_min": 15000.0, "rel_max": 15000.0},
+    {"objeto": "field", "parametro": "sigma_3", "distribucion": "normal", "std_dev": 2000.0, "rel_min": 6000.0, "rel_max": 6000.0}
+  ],
+  "variantes": [
+    {
+      "nombre": "A, estimas puntuales",
+      "metodo": "point_estimate",
+      "calculos": 4,
+      "referencia": "mu = (1 - 2c) 30000 + (1 + 2c) 15000; sigma = sqrt((1 - 2c)^2 5000^2 + (1 + 2c)^2 2000^2), c = cos 2 theta, en cada punto de integracion sobre r = a",
+      "clave_theta_90": {"media": 75000.0, "desviacion": 15132.745950421556},
+      "hastial_theta_0": {"media": 15000.0, "desviacion": 7810.249675906654},
+      "tolerancia_relativa": 0.005
+    },
+    {
+      "nombre": "B, hipercubo latino",
+      "metodo": "latin_hypercube",
+      "muestras": 8,
+      "semilla": 1,
+      "referencia": "media y desviacion (n - 1) de Kirsch evaluado en las 8 muestras del archivo, en cada punto sobre r = a",
+      "tolerancia_relativa": 0.005
+    },
+    {
+      "nombre": "C, identidad",
+      "referencia": "la media de A igual al calculo base en cada punto sobre r = a",
+      "tolerancia_relativa": 1e-09
+    }
+  ],
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 027, T0b, 2026-12-14). A y B: la del caso 005 en la misma malla y elemento (regla 9): su identidad anisotropa 30/15 dio 0.344 % en el peor sigma_theta y el contorno fijo a 100 m menos de 0.1 %; la media es una solucion del 005, la desviacion la norma de dos soluciones de influencia escaladas. C: solo redondeo."
+}
