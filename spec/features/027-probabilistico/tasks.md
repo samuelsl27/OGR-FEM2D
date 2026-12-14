@@ -129,3 +129,8 @@ propone la rama corta (AGENTS.md).
   0.5 %); la identidad de los soportes a 10⁻⁹. La ampliación, hecha; las partes F a H van en un
   commit, con la suite entera.
 
+  **Cerrada por la propietaria el 2026-12-14** («cerramos la spec 27»): la CI de b2849a6 en verde en
+  Linux y Windows (3.11 a 3.13) y en macOS con 3.12, los demás trabajos de macOS cancelados sin
+  máquina, dados por buenos. La CI, partida por plataforma (`platform.yml`) en la rama corta
+  `dev/ci-plataformas`, fusionada en `main` y borrada.
+

@@ -3,6 +3,10 @@
 > **Cerrada el 2026-12-14 por la propietaria** («Si»): D1–D26 aprobadas, con los hallazgos y «Los
 > RF, uno a uno»; el fallo de `Calculated.path`, corregido con su OK (v0.0.118).
 >
+> **La ampliación, cerrada por la propietaria el 2026-12-14** («cerramos la spec 27»), con la CI
+> en verde en Linux y Windows y macOS sin máquina dado por bueno; la CI, partida por plataforma en la
+> rama corta `dev/ci-plataformas`, fusionada.
+>
 > **Ampliada el 2026-12-14 (D27–D38, aprobadas; v0.0.120 a v0.0.123, hecha)**: 069 (D) cumple
 > (0.366 % y 0.404 %); la identidad de los soportes, 10⁻⁹; la correlación en las
 > estimas puntuales, la estadística de los soportes, μ + kσ, la curva de error, la exportación y
