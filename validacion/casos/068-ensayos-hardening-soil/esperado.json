@@ -1,0 +1,264 @@
+{
+  "id": "068-ensayos-hardening-soil",
+  "ficha": "ninguna para A-E (spec 026, D17); VER-CNS-01 D4 y D5, comparacion (G)",
+  "fuente": "Schanz (1998), Mitteilung 45 IGS Stuttgart, sec. 4.2 y 4.5, ecs. (4.20), (4.29)-(4.41), (4.71)-(4.77); Benz (2007), Mitteilung 55 IGS Stuttgart, sec. 7.2, ecs. (7.10)-(7.25), Box 7.1, ap. D",
+  "tipo_referencia": "analitica (forma cerrada de las ecuaciones de la fuente y del esquema de la fuente en esos caminos)",
+  "tolerancia_relativa": 1e-09,
+  "tolerancia_probeta": 1e-08,
+  "por_que_la_tolerancia": "Escrita por la teoria antes de medir el programa entero (spec 026, T0b, 2026-12-14): con sigma3 fijo E_ur, E_i y q_a no cambian, el flujo sin dilatancia es fijo y cada escalon del Euler implicito deja la tension en el cono (f = 0 exacto): eps1 es la hiperbola en cada escalon, sin error de escalon; con Rowe y en la isotropa, la referencia es el esquema de la fuente (la dilatancia y el endurecimiento al final, la elasticidad al principio) en forma cerrada. Queda el Newton del punto (1e-12) y el de la ley (1e-12 de la escala): 1e-9 relativo a la mayor deformacion de la variante. La probeta, 1e-8 (el banco, spec 022, D15). Dicho: el prototipo de la ley se midio al disenar el algoritmo (la hiperbola de A1, 1.4e-11); la tolerancia sale de la teoria, no de esa medida",
+  "unidades": {
+    "tension": "kPa, compresion positiva",
+    "angulos": "grados"
+  },
+  "modelo": {
+    "nivel": "el banco de ensayos (engine/laboratory): el punto (point_test) y la probeta (element_test) de T6 (dos triangulos) y de Q8 (2 x 2)",
+    "ensayo": "triaxial en axisimetria (sigma_theta = sigma_r) y biaxial en deformacion plana; cada direccion por tension o por deformacion, en escalones iguales (cada variante)",
+    "malla": {
+      "elemento": "T6 y Q8",
+      "probeta": "el cuadrado 1 x 1 del banco, una celda: estado homogeneo, sin malla que converger (regla 9)"
+    }
+  },
+  "variantes": [
+    {
+      "nombre": "A1, triaxial drenado, arena densa de Benz (Tabla D.1) sin dilatancia",
+      "ley": {
+        "e_ur_ref": 90000.0,
+        "nu": 0.25,
+        "m": 0.55,
+        "p_ref": 100.0,
+        "c": 0.0,
+        "phi": 42.0,
+        "psi": 0.0,
+        "rf": 0.9,
+        "e_i_ref": 65488.0,
+        "alpha": 1.47,
+        "ks_kc": 1.84,
+        "s_min": 1.0
+      },
+      "ocr": 50.0,
+      "analisis": "axisimetria",
+      "sigma3": 300.0,
+      "ensayo": "lateral -300 kPa; axial en deformacion hasta 0.15 en 150 escalones",
+      "referencia": "hiperbola (Benz 7.14) en cada escalon con q < q_f; la meseta q = q_f al final",
+      "niveles": [
+        "punto",
+        "probeta T6",
+        "probeta Q8"
+      ],
+      "q_f": 1213.4043569190178,
+      "eps1_en_q_f_medio": 0.009205225830553157,
+      "eps1_en_0_9_q_f": 0.04796407143288224
+    },
+    {
+      "nombre": "A2, triaxial drenado con cohesion (nuestro)",
+      "ley": {
+        "e_ur_ref": 30000.0,
+        "nu": 0.2,
+        "m": 0.5,
+        "p_ref": 100.0,
+        "c": 10.0,
+        "phi": 30.0,
+        "psi": 0.0,
+        "rf": 0.9,
+        "e_i_ref": 20000.0,
+        "alpha": 1.0,
+        "ks_kc": 1.7,
+        "s_min": 1.0
+      },
+      "ocr": 50.0,
+      "analisis": "axisimetria",
+      "sigma3": 100.0,
+      "ensayo": "lateral -100 kPa; axial en deformacion hasta 0.1 en 100 escalones",
+      "referencia": "hiperbola y meseta",
+      "niveles": [
+        "punto"
+      ],
+      "q_f": 234.64101615137753,
+      "eps1_en_q_f_medio": 0.010665500734153524
+    },
+    {
+      "nombre": "A3, descarga y recarga",
+      "ley": {
+        "e_ur_ref": 90000.0,
+        "nu": 0.25,
+        "m": 0.55,
+        "p_ref": 100.0,
+        "c": 0.0,
+        "phi": 42.0,
+        "psi": 0.0,
+        "rf": 0.9,
+        "e_i_ref": 65488.0,
+        "alpha": 1.47,
+        "ks_kc": 1.84,
+        "s_min": 1.0
+      },
+      "ocr": 50.0,
+      "analisis": "axisimetria",
+      "sigma3": 300.0,
+      "ensayo": "axial en tension: q hasta 0.8 q_f (40 escalones), hasta 0.4 q_f (10), hasta 0.9 q_f (20)",
+      "referencia": "la hiperbola en la carga; en la descarga Delta eps1 = Delta q / E_ur (sigma3 fijo); al final, la hiperbola en 0.9 q_f",
+      "niveles": [
+        "punto",
+        "probeta T6"
+      ],
+      "delta_eps1_descarga": -0.0029471778316017406,
+      "eps1_final": 0.04796407143288224
+    },
+    {
+      "nombre": "B, biaxial en deformacion plana",
+      "ley": {
+        "e_ur_ref": 90000.0,
+        "nu": 0.25,
+        "m": 0.55,
+        "p_ref": 100.0,
+        "c": 0.0,
+        "phi": 42.0,
+        "psi": 0.0,
+        "rf": 0.9,
+        "e_i_ref": 65488.0,
+        "alpha": 1.47,
+        "ks_kc": 1.84,
+        "s_min": 1.0
+      },
+      "ocr": 50.0,
+      "analisis": "deformacion plana",
+      "sigma3": 300.0,
+      "ensayo": "lateral -300 kPa; axial en deformacion hasta 0.1 en 100 escalones",
+      "referencia": "eps1 = gamma_p/2 + (1 - nu^2) q / E_ur (sigma_z = sigma3 + nu q intermedia) y la meseta",
+      "niveles": [
+        "punto",
+        "probeta T6",
+        "probeta Q8"
+      ],
+      "q_f": 1213.4043569190178,
+      "eps1_en_q_f_medio": 0.00897497756245927
+    },
+    {
+      "nombre": "C, triaxial con Rowe (psi = 16)",
+      "ley": {
+        "e_ur_ref": 90000.0,
+        "nu": 0.25,
+        "m": 0.55,
+        "p_ref": 100.0,
+        "c": 0.0,
+        "phi": 42.0,
+        "psi": 16.0,
+        "rf": 0.9,
+        "e_i_ref": 65488.0,
+        "alpha": 1.47,
+        "ks_kc": 1.84,
+        "s_min": 1.0
+      },
+      "ocr": 50.0,
+      "analisis": "axisimetria",
+      "sigma3": 300.0,
+      "ensayo": "axial en tension: q hasta 0.95 q_f en 50 escalones iguales",
+      "referencia": "el esquema de la fuente en forma cerrada (rowe_steps): sigma3 fijo, la dilatancia al final de cada escalon",
+      "niveles": [
+        "punto",
+        "probeta T6"
+      ],
+      "eps1_final": 0.05527126930093905,
+      "epsv_final": -0.018639908315205872,
+      "convergencia": {
+        "integral": [
+          0.055502602966634604,
+          -0.018177240990215424
+        ],
+        "400_escalones": [
+          0.05547301168404576,
+          -0.018236423548992436
+        ],
+        "50_escalones": [
+          0.05527126930093905,
+          -0.018639908315205872
+        ]
+      }
+    },
+    {
+      "nombre": "D1, compresion isotropa con m = 0",
+      "ley": {
+        "e_ur_ref": 90000.0,
+        "nu": 0.25,
+        "m": 0.0,
+        "p_ref": 100.0,
+        "c": 0.0,
+        "phi": 42.0,
+        "psi": 0.0,
+        "rf": 0.9,
+        "e_i_ref": 65488.0,
+        "alpha": 1.47,
+        "ks_kc": 1.84,
+        "s_min": 1.0
+      },
+      "ocr": 1.0,
+      "analisis": "axisimetria",
+      "ensayo": "las dos direcciones en tension: p de 100 a 400 kPa en 10 escalones",
+      "referencia": "eps_v = Delta p / K_c, exacta",
+      "niveles": [
+        "punto",
+        "probeta T6"
+      ],
+      "epsv_final": 0.0092,
+      "exacta": 0.0092
+    },
+    {
+      "nombre": "D2, compresion isotropa, arena suelta de Benz (m = 0.75)",
+      "ley": {
+        "e_ur_ref": 60000.0,
+        "nu": 0.25,
+        "m": 0.75,
+        "p_ref": 100.0,
+        "c": 0.0,
+        "phi": 34.0,
+        "psi": 0.0,
+        "rf": 0.9,
+        "e_i_ref": 23800.0,
+        "alpha": 1.56,
+        "ks_kc": 2.01,
+        "s_min": 1.0
+      },
+      "ocr": 1.0,
+      "analisis": "axisimetria",
+      "ensayo": "p de 100 a 400 kPa en 30 escalones",
+      "referencia": "el esquema de la fuente en forma cerrada (isotropic_steps)",
+      "niveles": [
+        "punto",
+        "probeta T6"
+      ],
+      "epsv_final": 0.00832774508123385,
+      "integral": 0.00832569260369921
+    },
+    {
+      "nombre": "E, triaxial normalmente consolidado (cono, casquete y rotura)",
+      "ley": {
+        "e_ur_ref": 90000.0,
+        "nu": 0.25,
+        "m": 0.55,
+        "p_ref": 100.0,
+        "c": 0.0,
+        "phi": 42.0,
+        "psi": 16.0,
+        "rf": 0.9,
+        "e_i_ref": 65488.0,
+        "alpha": 1.47,
+        "ks_kc": 1.84,
+        "s_min": 1.0
+      },
+      "ocr": 1.0,
+      "analisis": "axisimetria",
+      "sigma3": 300.0,
+      "ensayo": "lateral -300 kPa; axial en deformacion hasta 0.12 en 60 escalones",
+      "referencia": "identidad del punto y la probeta (T6 y Q8)",
+      "niveles": [
+        "punto",
+        "probeta T6",
+        "probeta Q8"
+      ]
+    }
+  ],
+  "comparaciones": {
+    "F": "los internos de Benz (2007), ap. D, tablas D.1 a D.3: con ellos la ley y la calibracion (D7) dan E_50, E_oed y K_0nc; sin tolerancia (spec 026, D18)",
+    "G": "Hostun suelta y densa (VER-CNS-01 D4 y D5) con la Tabla 4.1 de Schanz (1998), frente a sus Figs. 4.18 y 4.20; sin tolerancia (D18)"
+  }
+}
