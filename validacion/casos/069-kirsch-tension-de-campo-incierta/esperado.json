@@ -45,6 +45,16 @@
       "tolerancia_relativa": 0.005
     },
     {
+      "nombre": "D, estimas puntuales con correlacion",
+      "metodo": "point_estimate",
+      "correlacion": -0.5,
+      "calculos": 4,
+      "referencia": "mu como A; sigma = sqrt(a^2 s1^2 + b^2 s3^2 + 2 a b rho s1 s3), a = 1 - 2c, b = 1 + 2c, con los pesos de Rosenblueth (1975, Fig. 1)",
+      "clave_theta_90": {"media": 75000.0, "desviacion": 16093.47693943108},
+      "hastial_theta_0": {"media": 15000.0, "desviacion": 9539.392014169456},
+      "tolerancia_relativa": 0.005
+    },
+    {
       "nombre": "C, identidad",
       "referencia": "la media de A igual al calculo base en cada punto sobre r = a",
       "tolerancia_relativa": 1e-09

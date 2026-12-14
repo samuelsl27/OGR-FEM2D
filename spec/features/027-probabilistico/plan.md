@@ -105,3 +105,62 @@ c = cos 2θ; con σ1 y σ3 independientes, μ_θ = (1 − 2c) σ̄1 + (1 + 2c) �
   `tests/test_case_069_v0117.py`.
 - Fichas: `VER-SLP-91` y `EJ-SEE-03`, su «Seguimiento».
 - `plan_de_desarrollo.md`, el changelog.
+
+# La ampliación (D27–D38), escrita el 2026-12-14
+
+## Formulación
+
+**Los pesos con correlación** (Rosenblueth 1975, Figs. 1–2). Vértice i con signos s ∈ {−1, +1}ⁿ (el
+bit k de i); las parejas correlacionadas (a, b, ρ), disjuntas (una correlación por variable):
+w_i = 2⁻ⁿ Π_(a,b) (1 + s_a s_b ρ_ab). Con una pareja es la Fig. 1; con tres variables y una sola
+ρ no nula, la Fig. 2. Suman 1: el factor (1 + s_a s_b ρ), promediado sobre los cuatro signos de su pareja,
+vale 1 (los términos en ρ se anulan), y cada variable suelta lleva ½ por signo. Los momentos de la pareja:
+E[s_a] = 0, E[s_a²] = 1, E[s_a s_b] = ρ, de modo que X tiene la media, la varianza y la covarianza
+dadas; **la identidad lineal** se extiende: Var y = Σ b_k² σ_k² + 2 Σ_pares b_a b_b ρ_ab σ_a σ_b,
+exacta.
+
+**Welford con pesos.** Con W₀ = 0, para cada (x, w): W ← W + w; δ = x − μ; μ ← μ + w δ / W;
+M ← M + w δ (x − μ). Por inducción, μ = Σ w x / W y M = Σ w (x − μ)² (la demostración, dos líneas:
+la de Welford con la suma pesada). σ² = M / W. Con w = 1 las operaciones son las de hoy (w δ = δ).
+Para Monte Carlo y el hipercubo, w = 1 y σ² = M / (W − 1).
+
+**μ + kσ** en los nudos de cada elemento, con la media y la desviación de D7.
+
+**La curva de error**: en cada punto de la consulta, la media y la desviación interpoladas con las
+funciones de forma del elemento desde sus nudos (como `results/statistics.at`).
+
+**Los soportes** (por muestra y fase): de `liners.rows`, (N, V, M) en los dos extremos de cada viga
+y `yielded`; de `bolts.tables`, N de cada barra y `at_limit`, y por bulón max |N| y la longitud en
+el límite sobre la total (en %).
+
+## Parte E — v0.0.120: el motor
+
+- `model/model.py`: `Statistics.keep_samples`; `model/statistics.py`: las reglas (la correlación en
+  las estimas puntuales), `Plan.weights`, `point_weights(signs, pairs)`, los vértices de peso 0.
+- `results/probabilistic.py`: `Moments.add(x, w)`; los soportes en `StageValues` y `StageMoments`;
+  guardar la muestra (`keep`); `written` con los pesos, los soportes y la carpeta.
+- `results/store.py`: los grupos `liners` y `bolts` de una fase de `/statistics`; el atributo
+  `weights`.
+- `model/ogr_file.py`: versión 24; `fingerprint`: `keep_samples` fuera.
+- Tests: `test_statistics_extension_v0120.py`.
+
+## Parte F — v0.0.121: la lectura y las operaciones
+
+- `results/statistics.py`: `condition` con k; el rango ±3σ; `along` (la curva de error); los
+  soportes; `samples_csv` y la consulta estadística a CSV (en `results/table.py`).
+- `api/ops/statistics.py`: `statistics_query` con `line` y `boundary`; `statistics_table`
+  (exportar); `statistics_supports`; `results_open`/`results_field`/`results_query` con `sample`.
+- Tests: `test_statistics_reading_v0121.py`.
+
+## Parte G — v0.0.122: la ventana
+
+- `gui/dialogs/statistics.py`: «Guardar cada muestra» y el tamaño estimado.
+- `gui/interpret/window.py` y `gui/interpret/statistics.py`: μ + kσ y el rango ±3σ; el selector de
+  muestra; la curva de error; las exportaciones; la estadística de revestimientos y bulones.
+- Tests: `test_gui_statistics_extension_v0122.py`; la lista por componente.
+
+## Parte H — v0.0.123: el caso y el cierre
+
+- 069 (D) en `caso.md` y `esperado.json` (escrito en T11b); `_case_069.py` y su test.
+- La identidad de los soportes; el changelog; la spec y el plan de desarrollo.
+

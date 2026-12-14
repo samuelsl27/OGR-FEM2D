@@ -77,3 +77,44 @@ propone la rama corta (AGENTS.md).
   0.388 %, B 0.372 % y 0.417 %, C 2.1·10⁻¹⁴, frente a 0.5 % y 10⁻⁹). Las partes B a D van en un
   commit, con la suite entera. Cerrada por la propietaria el 2026-12-14 («Si»), con D1–D26 aprobadas y los hallazgos
   aceptados; el fallo de `Calculated.path`, corregido en la v0.0.118.
+
+## La ampliación (D27–D38), escrita el 2026-12-14
+
+- [x] T11. **Spec, plan y tareas de la ampliación**, para el OK de la propietaria.
+- [x] T11b. **069 (D) escrito antes de medir**: ρ = −0.5 entre σ1 y σ3, la referencia con la
+  covarianza en `_kirsch_069.py`, su tolerancia (0.5 %) y su porqué.
+
+### Parte E — v0.0.120: el motor
+
+- [ ] T12. **La correlación en las estimas puntuales y los pesos** (D27, D28).
+
+  *Hecho cuando:* los pesos de la Fig. 1 y de la Fig. 2 (una ρ) exactos y su suma 1; la salida
+  lineal con correlación exacta (la identidad con la covarianza); Welford con pesos igual a la ec. 1
+  directa (10⁻¹²) y, sin pesos, los mismos bits que la v0.0.119; un vértice de peso 0 no se calcula.
+- [ ] T13. **La estadística de los soportes** (D29).
+
+  *Hecho cuando:* un túnel revestido y bulonado da, por fase, la media y la desviación de N, V y M de
+  cada viga y de N de cada barra, el mayor N y el porcentaje en el límite; las probabilidades.
+- [ ] T14. **Guardar las muestras y el archivo 24** (D33, D34): la carpeta, rehecha al calcular otra
+  vez; la huella sin `keep_samples`; el changelog, la versión 0.0.120, la suite entera.
+
+### Parte F — v0.0.121: la lectura y las operaciones
+
+- [ ] T15. **μ + kσ y el rango ±3σ; la curva de error; los soportes; la muestra en las operaciones de
+  resultados** (D29–D31, D33).
+- [ ] T16. **La exportación a CSV** (D32): la consulta estadística y las muestras, leídas de vuelta;
+  el catálogo de operaciones; el changelog, la versión 0.0.121, la suite entera.
+
+### Parte G — v0.0.122: la ventana
+
+- [ ] T17. **Los ajustes (guardar las muestras, el tamaño), μ + kσ, la muestra, la curva de error,
+  las exportaciones y la estadística de revestimientos y bulones** (D35); la traducción; la lista por
+  componente; el changelog, la versión 0.0.122, la suite entera.
+
+### Parte H — v0.0.123: el caso y el cierre
+
+- [ ] T18. **069 (D)**: la medida y el test.
+- [ ] T19. **La identidad de los soportes** (D36).
+- [ ] T20. **Cierre**: «Los RF, uno a uno» de RF-16 a RF-21; el plan de desarrollo; el changelog, la
+  versión 0.0.123, la suite entera.
+

@@ -49,6 +49,21 @@ def moments(theta: float, mean_1: float = MEAN_1, mean_3: float = MEAN_3,
     return a * mean_1 + b * mean_3, math.sqrt((a * s_1) ** 2 + (b * s_3) ** 2)
 
 
+#: the correlation of variant D (spec 027, D36)
+RHO = -0.5
+
+
+def moments_correlated(theta: float, rho: float = RHO, mean_1: float = MEAN_1,
+                       mean_3: float = MEAN_3, s_1: float = S_1,
+                       s_3: float = S_3) -> tuple[float, float]:
+    """(mean, standard deviation) of sigma_theta at ``theta`` for field
+    stresses with correlation ``rho``: the variance of a linear combination,
+    a^2 s1^2 + b^2 s3^2 + 2 a b rho s1 s3."""
+    a, b = coefficients(theta)
+    var = (a * s_1) ** 2 + (b * s_3) ** 2 + 2.0 * a * b * rho * s_1 * s_3
+    return a * mean_1 + b * mean_3, math.sqrt(var)
+
+
 def sample_moments(theta: float, samples) -> tuple[float, float]:
     """(mean, standard deviation with n - 1) of Kirsch's sigma_theta at
     ``theta`` over the (sigma_1, sigma_3) of ``samples``."""

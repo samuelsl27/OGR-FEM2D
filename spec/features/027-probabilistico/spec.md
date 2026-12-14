@@ -3,6 +3,10 @@
 > **Cerrada el 2026-12-14 por la propietaria** («Si»): D1–D26 aprobadas, con los hallazgos y «Los
 > RF, uno a uno»; el fallo de `Calculated.path`, corregido con su OK (v0.0.118).
 >
+> **Ampliada el 2026-12-14 (D27–D38), para el OK de la propietaria**: la correlación en las
+> estimas puntuales, la estadística de los soportes, μ + kσ, la curva de error, la exportación y
+> guardar las muestras (abajo, «Ampliación»).
+>
 > **Rosenblueth (1975), leída después del cierre** (2026-12-14, v0.0.119; la bajó la propietaria):
 > el programa hace lo que el artículo dice para dos puntos sin asimetría (P± = ½, x± = X̄ ± σ_X,
 > ecs. 6–8; los momentos por la ec. 1; con una variable, sus ecs. 9–10) y, con varias variables
@@ -46,6 +50,54 @@
 > cálculo), **v0.0.115** (B, el archivo 23, los resultados y las operaciones), **v0.0.116** (C, la
 > ventana) y **v0.0.117** (D, el caso 069 y el cierre). Lo que sigue a la revisión es el alcance
 > revisado; donde el borrador no coincida, mandan las decisiones.
+
+## Ampliación del 2026-12-14 (D27–D38), para el OK de la propietaria
+
+Pedida por la propietaria después del cierre («amplía el plan, las spec y las task para hacer todas
+las ampliaciones»): la correlación en las estimas puntuales, que la fuente sí trata, y lo que D24
+dejó fuera salvo `VER-SLP-91`, `EJ-SEE-03`, las variables de soporte, cargas, agua y geometría, los
+campos aleatorios y las variantes de las estimas con asimetría o más puntos, que siguen fuera (sin
+fuente o sin caso). Lo hecho (D1–D26) no cambia salvo D9 y D24, que se corrigen aquí.
+
+### Lo que ya hay (v0.0.119)
+
+- `model/statistics.py`: los planes; la correlación por rangos solo en Monte Carlo y el hipercubo;
+  con estimas puntuales y sensibilidad, negada (D9).
+- `results/probabilistic.py`: los acumuladores de Welford, sin pesos; cada muestra a un temporal
+  que se borra; de cada fase, las magnitudes del catálogo, los tensores y los modos.
+- `results/liners.py` (`rows`: N, V y M en los extremos de cada viga y si plastificó) y
+  `results/bolts.py` (`tables`: N de cada barra y si está en su límite): lo que una muestra puede dar
+  de sus soportes.
+- `results/table.py`: las consultas a CSV (UTF-8, punto decimal, la cabecera con lo que son); la
+  interpretación tiene consultas en una línea, una poligonal y un contorno, y el gráfico XY de
+  `ogr_ui` (series de puntos).
+
+### La fuente
+
+Rosenblueth (1975), Fig. 1 y Fig. 2 (pág. 3813): con correlación, los mismos 2ⁿ vértices X̄ᵢ ± σᵢ y
+los pesos (1 ± ρ)/4 con dos variables (el signo de ρ en los vértices de signos iguales) y (1/8)(1 ±
+ρ₁₂ ± ρ₂₃ ± ρ₃₁) con tres, el signo de cada ρᵢⱼ el producto de los signos de i y j. Para más
+variables remite a Rosenblueth (1974), que no está. Con nuestra regla de una correlación por variable
+(D9), las parejas son independientes entre sí y **el peso de un vértice es el producto de los de sus
+parejas por ½ de cada variable suelta**: w = 2⁻ⁿ Π (1 + sₐ s_b ρₐ_b), que es el de la Fig. 1 para una
+pareja y el de la Fig. 2 con una sola ρ no nula. Los momentos, por la ec. 1 con esos pesos.
+
+### Decisiones
+
+| # | Qué | Decisión | Por qué |
+|---|---|---|---|
+| D27 | La correlación en las estimas puntuales (corrige D9) | **Se admite**, entre dos variables del mismo objeto, una correlación por variable, como en Monte Carlo: los pesos de Rosenblueth (Fig. 1) en producto por parejas (arriba); los vértices, los mismos. **Un vértice de peso 0** (ρ = ±1) no se calcula y se dice. La sensibilidad sigue negándola (barre una variable cada vez) | La fuente la da; nada inventado |
+| D28 | Los acumuladores con pesos | **Welford con pesos** (la forma de West 1979, que no está: se deduce en el plan y un test la compara con la ec. 1 directa): W += w; μ += (w/W) δ; M += w δ (x − μ); σ² = M/W. Con todos los pesos 1, **los mismos bits que hoy** (w δ / W es δ / W) | Lo que hay no cambia |
+| D29 | La estadística de los soportes (I05 §5.6) | Por fase: de **cada viga de revestimiento**, la media y la desviación de N, V y M en sus dos extremos y la probabilidad de que plastifique; de **cada barra de bulón**, la media y la desviación de N y la probabilidad de estar en su límite; de **cada bulón**, la media y la desviación del mayor N y del porcentaje de su longitud en el límite. En `/statistics/stages/NNNN/liners` y `bolts`. Las juntas, no (I05 no las trata; se anotan) | Lo que la fuente de la interfaz describe, con lo que la muestra ya da |
+| D30 | La condición μ + kσ (I05 §5.3) | **El estadístico `condition`** con **k de −3 a 3** (0 por defecto: la media), dibujado μ + kσ en los nudos de cada elemento; **«fijar el rango a μ ± 3σ»**, una opción de la leyenda. Definición nuestra (la fuente de la interfaz no la documenta), dicha en la leyenda | Regla 12 |
+| D31 | La curva de error (I05 §5.4) | Sobre una consulta de línea, poligonal o contorno: **la media y la media ± σ en cada punto**, interpolados como se dibujan (D7), en el gráfico XY como tres series; la operación `statistics_query` con los tipos `line` y `boundary` | Lo que el gráfico de `ogr_ui` puede |
+| D32 | La exportación (I05 §5.5) | **A CSV**, como las consultas (`results/table.py`): la consulta estadística (la media, la desviación y el CV por punto) y **la tabla de muestras** (los valores de las variables, el estado, el factor y su motivo, el mayor desplazamiento y la fracción plastificada por fase), con la cabecera de lo que son (método, semilla, variables con su media, huella). **No a Excel**: sería una dependencia nueva; la hoja abre el CSV | Sin dependencias nuevas |
+| D33 | Guardar las muestras (corrige D7, «no los campos de cada muestra») | **Una opción del análisis, `keep_samples`, apagada por defecto**: con ella, cada muestra se guarda en `<raíz>.samples/NNNN.h5` (comprimido, con sus valores recuperados), y los resultados la abren como una fase más (`sample` en las operaciones de resultados, como `trial`). El aviso de D14 dice además el tamaño estimado (el del base por las muestras). Sin ella, como hoy. Fuera de la huella (no cambia ningún número); al volver a calcular, la carpeta se rehace | Lo que pide I05 §5.10; el disco, a la vista |
+| D34 | El archivo | **La versión 24**: `keep_samples` en `statistics`; lee la 23 | Como siempre |
+| D35 | La ventana | **Los ajustes**: «Guardar cada muestra». **La interpretación**: el estadístico «μ + kσ» con k en una caja, «fijar a μ ± 3σ»; el selector «Muestra» con las guardadas; «Curva de error» en el menú de consultas (sobre la última consulta); «Exportar la consulta estadística» y «Exportar las muestras»; **«Estadística de revestimientos» y «de bulones»**, una tabla y sus gráficos de error (la media ± σ de N, V y M a lo largo del revestimiento; el N máximo y el porcentaje en el límite por bulón) | Reglas 2 y 3 |
+| D36 | El caso | **069 (D)**: las estimas puntuales con **ρ = −0.5 entre σ1 y σ3**, contra Kirsch con correlación: σ² = a² s1² + b² s3² + 2ab ρ s1 s3 (la identidad lineal con la covarianza, que la Fig. 1 conserva), 0.5 % en los puntos del contorno; escrito antes de medir. **Los soportes**: identidad, en un túnel revestido elástico con la tensión de campo incierta, el N de cada viga es lineal en las tensiones de campo: la media de las estimas puntuales igual al N del base (10⁻⁹) | Regla 1 |
+| D37 | Partes y versiones | **E, v0.0.120**: la correlación, los pesos, los soportes y guardar las muestras (motor y `/statistics`, archivo 24); **F, v0.0.121**: la lectura y las operaciones (μ + kσ, la curva de error, la exportación, los soportes, la muestra); **G, v0.0.122**: la ventana; **H, v0.0.123**: 069 (D), la identidad de los soportes y el cierre | Como A–D |
+| D38 | Lo que sigue fuera | `VER-SLP-91`, `EJ-SEE-03`, las variables de soporte, cargas, agua y geometría, los campos aleatorios, las estimas con asimetría o con tres puntos, la estadística de las juntas | Sin fuente o sin caso |
 
 ## Revisión del 2026-12-14
 
@@ -280,7 +332,7 @@ puntuales el número de cálculos crece como 2ⁿ; con SSR cada muestra es una b
 
 ## Fuera de alcance
 
-D24.
+D24; la ampliación (D27–D38) trae lo que tiene fuente y deja fuera lo de D38.
 
 ## Criterios de finalización
 
@@ -311,6 +363,39 @@ D24.
 | RF-13 | Hecho: el motor no cambia; nada en `rust/` | — |
 | RF-14 | Hecho: la muestra es un modelo, traducido como cualquiera (la conversión única de la 004) | `statistics.with_values` |
 | RF-15 | Hecho: regla 7 de cada ajuste; `tr()` y su traducción; las acciones en Statistics | `TestRuleSeven`; `test_gui_statistics_v0116`; el censo de la ventana |
+
+## La ampliación: requisitos, validación y criterios (D27–D38)
+
+- RF-16: CON estimas puntuales, EL SISTEMA admite la correlación entre dos variables del mismo
+  objeto con los pesos de Rosenblueth (1975, Fig. 1) y lo dice con el resultado (D27, D28).
+- RF-17: EL SISTEMA da, por fase, la media y la desviación de las fuerzas de cada viga de
+  revestimiento y de cada barra de bulón, el mayor N y el porcentaje en el límite de cada bulón, y la
+  probabilidad de plastificar o de llegar al límite (D29).
+- RF-18: EL SISTEMA dibuja μ + kσ con k de −3 a 3, y la leyenda puede fijarse a μ ± 3σ (D30).
+- RF-19: SOBRE una consulta de línea, poligonal o contorno, EL SISTEMA da la media y la media ± σ en
+  cada punto y su gráfico (D31).
+- RF-20: EL SISTEMA exporta a CSV la consulta estadística y la tabla de muestras, con su cabecera
+  (D32).
+- RF-21: CUANDO se pide guardar las muestras, EL SISTEMA guarda cada una en su archivo, la abre en
+  la interpretación como una fase y dice antes de lanzar el tamaño estimado (D33).
+- Regla 7: k, el rango fijado, la correlación de las estimas puntuales y `keep_samples` (este, el
+  número: se abren otras muestras), cada uno con su test.
+
+| Caso | Referencia | Qué se compara |
+|---|---|---|
+| **069** (D) estimas puntuales con ρ = −0.5 | Kirsch con la covarianza (D36) | μ y σ de σθ en el contorno, 0.5 % |
+| Pesos de Rosenblueth | La Fig. 1 y la Fig. 2 (pág. 3813) | Los pesos de 2 y 3 variables, exactos; su suma, 1 |
+| Welford con pesos | La ec. 1 directa | 10⁻¹²; sin pesos, los mismos bits que antes |
+| Soportes en elástico | Identidad (linealidad) | La media de las estimas puntuales igual al base, 10⁻⁹ |
+| μ + kσ | Identidad | k = 0 es la media; k = 1 − k = −1 es 2σ |
+| Muestra guardada | Identidad | La muestra k abierta es el cálculo de su modelo, bit a bit |
+| Exportación | Lectura de vuelta | Los números del CSV son los del archivo (repr) |
+
+- [ ] D27–D38 aprobadas por la propietaria
+- [ ] RF-16 a RF-21 con su test y la regla 7
+- [ ] 069 (D) y las identidades, dentro de tolerancia y con dientes
+- [ ] Toda acción nueva en un menú, con su traducción; la lista por componente de la guía
+- [ ] Changelog v0.0.120 a v0.0.123
 
 Las referencias D06 y P06 son de la carpeta A del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/`, `dialogos/` y `reproducciones/`);

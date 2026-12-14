@@ -50,9 +50,15 @@ En r = a, con c = cos 2θ (θ desde x): σθ = (1 − 2c) σ1 + (1 + 2c) σ3 (JC
 - **(C) Identidad**: la media de las estimas puntuales en cada punto es el cálculo base (las medias)
   en ese punto: la media de cuatro soluciones de un problema lineal es la solución de la media.
 
+- **(D) Estimas puntuales con correlación** (spec 027, ampliación, D36; escrito antes de medir el
+  2026-12-14): **ρ = −0.5** entre σ1 y σ3, los pesos de Rosenblueth (1975, Fig. 1), (1 ± ρ)/4. La
+  media, la de (A); la desviación, **σ_θ = √(a² s1² + b² s3² + 2ab ρ s1 s3)**, a = 1 − 2c, b = 1 + 2c
+  (los pesos dan a la pareja la covarianza ρ s1 s3, y la salida es lineal): en la clave 75 ± 16.09
+  MPa; en el hastial 15 ± 9.54 MPa.
+
 ## Tolerancia y por qué
 
-- **(A) y (B): 0.5 %** relativo al valor de Kirsch en el punto, en la media y en la desviación, en
+- **(A), (B) y (D): 0.5 %** relativo al valor de Kirsch en el punto, en la media y en la desviación, en
   **todos** los puntos sobre r = a. Es la del caso 005 en la misma malla y el mismo elemento (regla
   9): su identidad anisótropa (σ1 = 30, σ2 = 15 MPa) dio 0.344 % en el peor σθ, y el contorno fijo
   a 100 m, menos de 0.1 %. La media es una solución del 005 con la tensión media; la desviación,
