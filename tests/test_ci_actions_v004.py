@@ -55,11 +55,16 @@ def _workflow_files() -> list[Path]:
 
 def _pins(text_of=None) -> list[tuple[str, str, str]]:
     """Every ``uses:`` in the workflows as ``(file, action, ref)``.
-    ``text_of`` stands in for reading a file (a test gives made-up ones)."""
+    ``text_of`` stands in for reading a file (a test gives made-up ones).
+    A reusable workflow of this repository (``./.github/workflows/...``,
+    since 2026-12-14: ``platform.yml``) is not an action and declares no
+    runtime: its own ``uses:`` are scanned in its file."""
     found = []
     for path in _workflow_files():
         text = text_of(path) if text_of else path.read_text(encoding="utf-8")
         for ref in _USES.findall(text):
+            if ref.startswith("./"):
+                continue
             action, _, version = ref.partition("@")
             found.append((path.name, action, version))
     return found
@@ -98,6 +103,13 @@ class TestActionPins:
 
     def test_every_action_in_use_has_a_floor(self):
         assert _unvetted(_pins()) == [], _unvetted(_pins())
+
+
+class TestTheLocalWorkflow:
+    def test_a_workflow_of_the_repository_is_not_a_pin(self):
+        text = "    uses: ./.github/workflows/platform.yml\n      - uses: actions/checkout@v7\n"
+        pins = _pins(lambda _path: text)
+        assert {action for _, action, _ in pins} == {"actions/checkout"}
 
 
 class TestTheGuardBites:
