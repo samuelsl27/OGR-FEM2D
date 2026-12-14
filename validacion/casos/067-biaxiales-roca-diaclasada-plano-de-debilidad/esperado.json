@@ -1,0 +1,1827 @@
+{
+  "id": "067-biaxiales-roca-diaclasada-plano-de-debilidad",
+  "ficha": "ninguna (ningun caso del indice pide la roca diaclasada; spec 025, D1)",
+  "fuente": "Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.a ed., sec. 3.5 y 4.9, ecs. (3.21)-(3.22) y (4.42)-(4.46) (Jaeger 1960); Barton y Choubey (1977), ec. (2); Hoek, Carranza-Torres y Corkum (2002), ec. (1)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 1e-06,
+  "por_que_la_tolerancia": "Escrita antes de medir el programa (spec 025, T0b, 2026-12-14): la ley es perfectamente plastica, su retorno deja la tension en la superficie a redondeo (10^-12 de la escala), y el ensayo es homogeneo: la probeta de una celda reproduce el campo exacto (el parche) y no hay error de malla. Quedan las tolerancias del Newton del banco (10^-12 en el punto, 10^-10 en la probeta). Se pide 10^-6 de la meseta de sigma1 (el ultimo escalon del tramo) en todas las variantes; en E, la meseta tras la caida frente a la residual, y el mayor sigma1 de antes no por encima del pico",
+  "unidades": {
+    "tension": "kPa, compresion positiva",
+    "angulos": "grados; beta = |alfa|, la normal de los planos desde el eje axial"
+  },
+  "modelo": {
+    "nivel": "el banco de ensayos (engine/laboratory): el punto (point_test) y la probeta (element_test) de T6 (dos triangulos), con el cortante libre (spec 025, D17); Q8 (2 x 2) en la suite para dos variantes",
+    "ensayo": "biaxial en deformacion plana: sigma3 lateral fijo, tau = 0 con gamma libre, la deformacion axial impuesta en 30 escalones hasta tres veces la de la rotura elastica de la referencia (en E, hasta seis); sigma_z queda intermedia",
+    "malla": {
+      "elemento": "T6",
+      "probeta": "el cuadrado 1 x 1 del banco, una celda: estado homogeneo, sin malla que converger (regla 9)"
+    }
+  },
+  "referencia": {
+    "que": "tests/_jointed_rock_025.strength: la menor de JCZ (4.42) de cada familia de Coulomb, la primera raiz de |tau| = tau_B(sigma_n) en el plano (JCZ 3.21-3.22) de Barton-Bandis, y la de la matriz, JCZ (4.45) o Hoek et al. (2002) ec. 1",
+    "por_que": "JCZ, pag. 104: 'the value of sigma1 required to cause failure somewhere within the rock will then be equal to the smaller of two values given by (4.42) and (4.45)'; con sigma3 fijo y tau = 0, la tension de cada mecanismo depende solo de sigma1, y la primera que se alcanza al cargar es la meseta de una ley perfectamente plastica"
+  },
+  "comparacion": "La Fig. 4.18 de JCZ leida a ojo (comprobaciones/figura_418.py de la spec 025): mesetas 7.7 y 11.4, minimos 3.3 y 5.9 (sigma/S_w); las ecuaciones dan 7.68 y 11.37, 3.24 y 5.85",
+  "variantes": [
+    {
+      "nombre": "A, sigma3/Sw = 0, beta = 0",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 0,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3841.3111231467406,
+      "rige": "rock",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 0, beta = 10",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 10,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3841.3111231467406,
+      "rige": "rock",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 0, beta = 20",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 20,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3841.3111231467406,
+      "rige": "rock",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 0, beta = 30",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 30,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3841.3111231467406,
+      "rige": "rock",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 0, beta = 40",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 40,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 2512.6659458838462,
+      "rige": "family 1",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 0, beta = 50",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 50,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 1749.37770571216,
+      "rige": "family 1",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 0, beta = 60",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 60,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 1623.309678231911,
+      "rige": "family 1",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 0, beta = 70",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 70,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 1901.8282667523883,
+      "rige": "family 1",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 0, beta = 80",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 80,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3206.5006930890854,
+      "rige": "family 1",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 0, beta = 90",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 90,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3841.3111231467406,
+      "rige": "rock",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 1, beta = 0",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 0,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5685.7700162481,
+      "rige": "rock",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 1, beta = 10",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 10,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5685.7700162481,
+      "rige": "rock",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 1, beta = 20",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 20,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5685.7700162481,
+      "rige": "rock",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 1, beta = 30",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 30,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5685.7700162481,
+      "rige": "rock",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 1, beta = 40",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 40,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 4268.99891882577,
+      "rige": "family 1",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 1, beta = 50",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 50,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3124.06655856824,
+      "rige": "family 1",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 1, beta = 60",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 60,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 2934.964517347866,
+      "rige": "family 1",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 1, beta = 70",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 70,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3352.742400128582,
+      "rige": "family 1",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 1, beta = 80",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 80,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5309.751039633628,
+      "rige": "family 1",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "A, sigma3/Sw = 1, beta = 90",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 34.99202019855866,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 90,
+          "criterio": "mohr_coulomb",
+          "c": 500.0,
+          "phi": 26.56505117707799,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5685.7700162481,
+      "rige": "rock",
+      "por_que": "Fig. 4.18 de JCZ: mu_w = 0.5, mu_o = 0.7, S_o = 2 S_w (= 1000 kPa); sigma3/S_w = 0 y 1 (la errata de los rotulos)"
+    },
+    {
+      "nombre": "B, una familia, beta = 0",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 0,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 384.1964253942331,
+      "rige": "rock",
+      "por_que": "T07a 9.6: matriz phi = 35, c = 100; planos phi = 30, c = 40; compresion simple"
+    },
+    {
+      "nombre": "B, una familia, beta = 10",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 10,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 384.1964253942331,
+      "rige": "rock",
+      "por_que": "T07a 9.6: matriz phi = 35, c = 100; planos phi = 30, c = 40; compresion simple"
+    },
+    {
+      "nombre": "B, una familia, beta = 20",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 20,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 384.1964253942331,
+      "rige": "rock",
+      "por_que": "T07a 9.6: matriz phi = 35, c = 100; planos phi = 30, c = 40; compresion simple"
+    },
+    {
+      "nombre": "B, una familia, beta = 30",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 30,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 384.1964253942331,
+      "rige": "rock",
+      "por_que": "T07a 9.6: matriz phi = 35, c = 100; planos phi = 30, c = 40; compresion simple"
+    },
+    {
+      "nombre": "B, una familia, beta = 40",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 40,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 260.4152580317996,
+      "rige": "family 1",
+      "por_que": "T07a 9.6: matriz phi = 35, c = 100; planos phi = 30, c = 40; compresion simple"
+    },
+    {
+      "nombre": "B, una familia, beta = 50",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 50,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 157.5692404819533,
+      "rige": "family 1",
+      "por_que": "T07a 9.6: matriz phi = 35, c = 100; planos phi = 30, c = 40; compresion simple"
+    },
+    {
+      "nombre": "B, una familia, beta = 60",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 60,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 138.5640646055102,
+      "rige": "family 1",
+      "por_que": "T07a 9.6: matriz phi = 35, c = 100; planos phi = 30, c = 40; compresion simple"
+    },
+    {
+      "nombre": "B, una familia, beta = 70",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 70,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 157.56924048195327,
+      "rige": "family 1",
+      "por_que": "T07a 9.6: matriz phi = 35, c = 100; planos phi = 30, c = 40; compresion simple"
+    },
+    {
+      "nombre": "B, una familia, beta = 80",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 80,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 260.4152580317995,
+      "rige": "family 1",
+      "por_que": "T07a 9.6: matriz phi = 35, c = 100; planos phi = 30, c = 40; compresion simple"
+    },
+    {
+      "nombre": "B, una familia, beta = 90",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 90,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 384.1964253942331,
+      "rige": "rock",
+      "por_que": "T07a 9.6: matriz phi = 35, c = 100; planos phi = 30, c = 40; compresion simple"
+    },
+    {
+      "nombre": "B, dos familias, beta = 0 y 90",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 0,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        },
+        {
+          "inclinacion": 90,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 384.1964253942331,
+      "rige": "rock",
+      "por_que": "T07a 9.6, dos familias perpendiculares"
+    },
+    {
+      "nombre": "B, dos familias, beta = 10 y 100",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 10,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        },
+        {
+          "inclinacion": 100,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 260.4152580317995,
+      "rige": "family 2",
+      "por_que": "T07a 9.6, dos familias perpendiculares"
+    },
+    {
+      "nombre": "B, dos familias, beta = 20 y 110",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 20,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        },
+        {
+          "inclinacion": 110,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 157.56924048195327,
+      "rige": "family 2",
+      "por_que": "T07a 9.6, dos familias perpendiculares"
+    },
+    {
+      "nombre": "B, dos familias, beta = 30 y 120",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 30,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        },
+        {
+          "inclinacion": 120,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 138.5640646055102,
+      "rige": "family 2",
+      "por_que": "T07a 9.6, dos familias perpendiculares"
+    },
+    {
+      "nombre": "B, dos familias, beta = 40 y 130",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 40,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        },
+        {
+          "inclinacion": 130,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 157.5692404819533,
+      "rige": "family 2",
+      "por_que": "T07a 9.6, dos familias perpendiculares"
+    },
+    {
+      "nombre": "B, dos familias, beta = 50 y 140",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 50,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        },
+        {
+          "inclinacion": 140,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 157.5692404819533,
+      "rige": "family 1",
+      "por_que": "T07a 9.6, dos familias perpendiculares"
+    },
+    {
+      "nombre": "B, dos familias, beta = 60 y 150",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 60,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        },
+        {
+          "inclinacion": 150,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 138.5640646055102,
+      "rige": "family 1",
+      "por_que": "T07a 9.6, dos familias perpendiculares"
+    },
+    {
+      "nombre": "B, dos familias, beta = 70 y 160",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 70,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        },
+        {
+          "inclinacion": 160,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 157.56924048195327,
+      "rige": "family 1",
+      "por_que": "T07a 9.6, dos familias perpendiculares"
+    },
+    {
+      "nombre": "B, dos familias, beta = 80 y 170",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 80,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        },
+        {
+          "inclinacion": 170,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 260.4152580317995,
+      "rige": "family 1",
+      "por_que": "T07a 9.6, dos familias perpendiculares"
+    },
+    {
+      "nombre": "B, dos familias, beta = 90 y 180",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 100000.0,
+        "nu": 0.25,
+        "c": 100.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 0.0,
+      "familias": [
+        {
+          "inclinacion": 90,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        },
+        {
+          "inclinacion": 180,
+          "criterio": "mohr_coulomb",
+          "c": 40.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 384.1964253942331,
+      "rige": "rock",
+      "por_que": "T07a 9.6, dos familias perpendiculares"
+    },
+    {
+      "nombre": "C, Barton-Bandis, beta = 30",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "c": 5000.0,
+        "phi": 40.0,
+        "psi": 0.0
+      },
+      "sigma3": 1000.0,
+      "familias": [
+        {
+          "inclinacion": 30,
+          "criterio": "barton_bandis",
+          "jrc": 10.0,
+          "jcs": 20000.0,
+          "phi_r": 25.0,
+          "phi_max": 70.0,
+          "psi": 5.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 14123.133068839,
+      "rige": "family 1",
+      "por_que": "un plano de Barton-Bandis (BC77, ec. 2), nuestro; psi = 5"
+    },
+    {
+      "nombre": "C, Barton-Bandis, beta = 40",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "c": 5000.0,
+        "phi": 40.0,
+        "psi": 0.0
+      },
+      "sigma3": 1000.0,
+      "familias": [
+        {
+          "inclinacion": 40,
+          "criterio": "barton_bandis",
+          "jrc": 10.0,
+          "jcs": 20000.0,
+          "phi_r": 25.0,
+          "phi_max": 70.0,
+          "psi": 5.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 6011.76781216308,
+      "rige": "family 1",
+      "por_que": "un plano de Barton-Bandis (BC77, ec. 2), nuestro; psi = 5"
+    },
+    {
+      "nombre": "C, Barton-Bandis, beta = 50",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "c": 5000.0,
+        "phi": 40.0,
+        "psi": 0.0
+      },
+      "sigma3": 1000.0,
+      "familias": [
+        {
+          "inclinacion": 50,
+          "criterio": "barton_bandis",
+          "jrc": 10.0,
+          "jcs": 20000.0,
+          "phi_r": 25.0,
+          "phi_max": 70.0,
+          "psi": 5.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 4244.6373188733105,
+      "rige": "family 1",
+      "por_que": "un plano de Barton-Bandis (BC77, ec. 2), nuestro; psi = 5"
+    },
+    {
+      "nombre": "C, Barton-Bandis, beta = 60",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "c": 5000.0,
+        "phi": 40.0,
+        "psi": 0.0
+      },
+      "sigma3": 1000.0,
+      "familias": [
+        {
+          "inclinacion": 60,
+          "criterio": "barton_bandis",
+          "jrc": 10.0,
+          "jcs": 20000.0,
+          "phi_r": 25.0,
+          "phi_max": 70.0,
+          "psi": 5.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3833.31703951467,
+      "rige": "family 1",
+      "por_que": "un plano de Barton-Bandis (BC77, ec. 2), nuestro; psi = 5"
+    },
+    {
+      "nombre": "C, Barton-Bandis, beta = 70",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "c": 5000.0,
+        "phi": 40.0,
+        "psi": 0.0
+      },
+      "sigma3": 1000.0,
+      "familias": [
+        {
+          "inclinacion": 70,
+          "criterio": "barton_bandis",
+          "jrc": 10.0,
+          "jcs": 20000.0,
+          "phi_r": 25.0,
+          "phi_max": 70.0,
+          "psi": 5.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 4173.006822454061,
+      "rige": "family 1",
+      "por_que": "un plano de Barton-Bandis (BC77, ec. 2), nuestro; psi = 5"
+    },
+    {
+      "nombre": "C, Barton-Bandis, beta = 80",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "c": 5000.0,
+        "phi": 40.0,
+        "psi": 0.0
+      },
+      "sigma3": 1000.0,
+      "familias": [
+        {
+          "inclinacion": 80,
+          "criterio": "barton_bandis",
+          "jrc": 10.0,
+          "jcs": 20000.0,
+          "phi_r": 25.0,
+          "phi_max": 70.0,
+          "psi": 5.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 6163.552432232436,
+      "rige": "family 1",
+      "por_que": "un plano de Barton-Bandis (BC77, ec. 2), nuestro; psi = 5"
+    },
+    {
+      "nombre": "D, Hoek-Brown, beta = 0",
+      "matriz": {
+        "ley": "hoek_brown",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "sigma_ci": 20000.0,
+        "mb": 2.0,
+        "s": 0.004,
+        "a": 0.51,
+        "mg": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 0,
+          "criterio": "mohr_coulomb",
+          "c": 100.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5013.88835492836,
+      "rige": "rock",
+      "por_que": "una matriz de Hoek-Brown generalizado, nuestra"
+    },
+    {
+      "nombre": "D, Hoek-Brown, beta = 10",
+      "matriz": {
+        "ley": "hoek_brown",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "sigma_ci": 20000.0,
+        "mb": 2.0,
+        "s": 0.004,
+        "a": 0.51,
+        "mg": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 10,
+          "criterio": "mohr_coulomb",
+          "c": 100.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5013.88835492836,
+      "rige": "rock",
+      "por_que": "una matriz de Hoek-Brown generalizado, nuestra"
+    },
+    {
+      "nombre": "D, Hoek-Brown, beta = 20",
+      "matriz": {
+        "ley": "hoek_brown",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "sigma_ci": 20000.0,
+        "mb": 2.0,
+        "s": 0.004,
+        "a": 0.51,
+        "mg": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 20,
+          "criterio": "mohr_coulomb",
+          "c": 100.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5013.88835492836,
+      "rige": "rock",
+      "por_que": "una matriz de Hoek-Brown generalizado, nuestra"
+    },
+    {
+      "nombre": "D, Hoek-Brown, beta = 30",
+      "matriz": {
+        "ley": "hoek_brown",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "sigma_ci": 20000.0,
+        "mb": 2.0,
+        "s": 0.004,
+        "a": 0.51,
+        "mg": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 30,
+          "criterio": "mohr_coulomb",
+          "c": 100.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5013.88835492836,
+      "rige": "rock",
+      "por_que": "una matriz de Hoek-Brown generalizado, nuestra"
+    },
+    {
+      "nombre": "D, Hoek-Brown, beta = 40",
+      "matriz": {
+        "ley": "hoek_brown",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "sigma_ci": 20000.0,
+        "mb": 2.0,
+        "s": 0.004,
+        "a": 0.51,
+        "mg": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 40,
+          "criterio": "mohr_coulomb",
+          "c": 100.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3030.4233866513155,
+      "rige": "family 1",
+      "por_que": "una matriz de Hoek-Brown generalizado, nuestra"
+    },
+    {
+      "nombre": "D, Hoek-Brown, beta = 50",
+      "matriz": {
+        "ley": "hoek_brown",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "sigma_ci": 20000.0,
+        "mb": 2.0,
+        "s": 0.004,
+        "a": 0.51,
+        "mg": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 50,
+          "criterio": "mohr_coulomb",
+          "c": 100.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 2031.0811438081407,
+      "rige": "family 1",
+      "por_que": "una matriz de Hoek-Brown generalizado, nuestra"
+    },
+    {
+      "nombre": "D, Hoek-Brown, beta = 60",
+      "matriz": {
+        "ley": "hoek_brown",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "sigma_ci": 20000.0,
+        "mb": 2.0,
+        "s": 0.004,
+        "a": 0.51,
+        "mg": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 60,
+          "criterio": "mohr_coulomb",
+          "c": 100.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 1846.4101615137754,
+      "rige": "family 1",
+      "por_que": "una matriz de Hoek-Brown generalizado, nuestra"
+    },
+    {
+      "nombre": "D, Hoek-Brown, beta = 70",
+      "matriz": {
+        "ley": "hoek_brown",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "sigma_ci": 20000.0,
+        "mb": 2.0,
+        "s": 0.004,
+        "a": 0.51,
+        "mg": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 70,
+          "criterio": "mohr_coulomb",
+          "c": 100.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 2031.0811438081405,
+      "rige": "family 1",
+      "por_que": "una matriz de Hoek-Brown generalizado, nuestra"
+    },
+    {
+      "nombre": "D, Hoek-Brown, beta = 80",
+      "matriz": {
+        "ley": "hoek_brown",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "sigma_ci": 20000.0,
+        "mb": 2.0,
+        "s": 0.004,
+        "a": 0.51,
+        "mg": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 80,
+          "criterio": "mohr_coulomb",
+          "c": 100.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 3030.4233866513146,
+      "rige": "family 1",
+      "por_que": "una matriz de Hoek-Brown generalizado, nuestra"
+    },
+    {
+      "nombre": "D, Hoek-Brown, beta = 90",
+      "matriz": {
+        "ley": "hoek_brown",
+        "E": 10000000.0,
+        "nu": 0.25,
+        "sigma_ci": 20000.0,
+        "mb": 2.0,
+        "s": 0.004,
+        "a": 0.51,
+        "mg": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 90,
+          "criterio": "mohr_coulomb",
+          "c": 100.0,
+          "phi": 30.0,
+          "psi": 0.0,
+          "sigma_t": 0.0
+        }
+      ],
+      "niveles": [
+        "punto",
+        "probeta"
+      ],
+      "sigma1": 5013.88835492836,
+      "rige": "rock",
+      "por_que": "una matriz de Hoek-Brown generalizado, nuestra"
+    },
+    {
+      "nombre": "E, residual, beta = 50",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 50,
+          "criterio": "mohr_coulomb",
+          "c": 200.0,
+          "phi": 35.0,
+          "psi": 0.0,
+          "sigma_t": 0.0,
+          "residual": {
+            "c": 0.0,
+            "phi": 25.0,
+            "sigma_t": 0.0
+          }
+        }
+      ],
+      "niveles": [
+        "probeta"
+      ],
+      "sigma1": 3208.603358864783,
+      "rige": "family 1",
+      "por_que": "el residual de un plano: lo marca el solver (solo en la probeta)",
+      "sigma1_residual": 1277.8619134302062,
+      "rige_residual": "family 1"
+    },
+    {
+      "nombre": "E, residual, beta = 60",
+      "matriz": {
+        "ley": "mohr_coulomb",
+        "E": 1000000.0,
+        "nu": 0.25,
+        "c": 1000.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "sigma3": 500.0,
+      "familias": [
+        {
+          "inclinacion": 60,
+          "criterio": "mohr_coulomb",
+          "c": 200.0,
+          "phi": 35.0,
+          "psi": 0.0,
+          "sigma_t": 0.0,
+          "residual": {
+            "c": 0.0,
+            "phi": 25.0,
+            "sigma_t": 0.0
+          }
+        }
+      ],
+      "niveles": [
+        "probeta"
+      ],
+      "sigma1": 2632.5090173685003,
+      "rige": "family 1",
+      "por_que": "el residual de un plano: lo marca el solver (solo en la probeta)",
+      "sigma1_residual": 1236.8124542027808,
+      "rige_residual": "family 1"
+    }
+  ]
+}

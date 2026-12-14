@@ -1,0 +1,6 @@
+sigma_3 / S = 0.0: the figure 7.7 and 3.3
+  as printed (/S_o):  plateau 3.841, minimum 1.618, planes from 35 to 81 degrees
+  read as /S_w:       plateau 7.683, minimum 3.236, planes from 35 to 81 degrees
+sigma_3 / S = 1.0: the figure 11.4 and 5.9
+  as printed (/S_o):  plateau 7.530, minimum 4.236, planes from 37 to 80 degrees
+  read as /S_w:       plateau 11.372, minimum 5.855, planes from 36 to 80 degrees
