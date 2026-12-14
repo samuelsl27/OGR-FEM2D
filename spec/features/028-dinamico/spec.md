@@ -1,69 +1,125 @@
 # Spec 028 — Análisis dinámico en el tiempo
 
-> **Borrador de alcance (2026-11-23), sin aprobar.** Fase 7 del plan de desarrollo
-> (`spec/constitution/plan_de_desarrollo.md`, «Fase 7 — Campos especiales»: dinámico). Solo el
-> **qué** y el **porqué**, sin fórmulas ni decisiones tomadas. **Antes de abrirla hay que
-> reevaluarla** (sección siguiente); después, plan y tareas con el OK de la propietaria.
+> **Revisada el 2026-12-15 y abierta por la propietaria** («vamos a continuar con el desarrollo de la
+> spec 028, evalúa el código existente y adapta la spec en función del estado actual del código, así
+> como de la bibliografía y la documentación existente. Redacta el plan, las tareas y empieza con las
+> tareas hasta completar la spec»). Las dudas del borrador (2026-11-23) pasan a decisiones (D1–D28)
+> tomadas con el código de la v0.0.123 y las fuentes que ya están en `Referencias/Bibliografia`.
+> **Las decisiones van con este documento para su OK**; las de fondo, las primeras a revisar: **una
+> sola spec por partes y lo que queda fuera (D1)**; **las fuentes (D2)**: Newmark, Rayleigh y las
+> masas, de Zienkiewicz y Taylor (2000), y la impedancia, la reflexión y la cavidad esférica, de
+> Jaeger, Cook y Zimmerman (2007), sin las originales; **la inercia como un grupo más del
+> `solve_stage` (D4)**, con su Newton, sus cortes y sus leyes; **el contorno absorbente deducido y
+> no copiado (D12)**; **la base flexible con su factor 2 a la vista (D14)**; **el campo libre
+> elástico (D15)**; y **los casos propios 070–074 (D26)**. El cómo, en `plan.md`; las tareas, en
+> `tasks.md`. Versiones (D27): **v0.0.124** (A, el motor), **v0.0.125** (B, los contornos),
+> **v0.0.126** (C, el modelo, el archivo 25, los resultados y las operaciones), **v0.0.127** (D, la
+> ventana) y **v0.0.128** (E, los casos y el cierre).
 
-## Antes de abrirla: reevaluar esta spec
+## Revisión del 2026-12-15
 
-Este borrador se escribió antes de que existieran las specs que lo preceden; el código, el núcleo y
-OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
+### Lo que hay hoy en el código (v0.0.123)
 
-- [ ] Contrastarla con el código de este programa y con las specs cerradas desde el 2026-11-23: qué
-      ya está hecho, qué cambió y qué se movió de sitio.
-- [ ] Mirar qué tienen ya OGR Slip2D y `ogr_core` en la etiqueta fijada. Lo genérico se pide a la
-      sesión de OGR-Core, no se copia (`AGENTS.md`, «Un núcleo y varios programas»). Puntos de
-      partida vistos al escribir el borrador (núcleo v0.2.6):
-      - Aquí, `ogr_fem2d/engine/`: motor estático. `interface.py` (una llamada por iteración,
-        patrón de rigidez fijo, `stiffness_pattern`), `reference/solver.py` (`solve_stage`) y
-        `docs/motor/entrada.md` (fases en totales). **No hay** masa, densidad, tiempo, velocidad
-        ni aceleración.
-      - Núcleo: `ogr_core/loads/seismic_record.py` (`SeismicRecord`: una aceleración horizontal a
-        intervalo constante, guardada en g dentro del proyecto, con lectura de texto y conversión
-        de g, cm/s² y m/s²). Se escribió para el bloque deslizante de Slip2D: no tiene velocidad,
-        desplazamiento, dos componentes ni intervalo variable.
-      - En Slip2D, solo lectura: `ogr_slip2d/newmark.py` y `spec/features/007-analisis-de-newmark/`
-        son el **bloque rígido deslizante** (Newmark 1965, con el esquema que publica Jibson
-        1993), otra teoría que el método de integración en el tiempo de Newmark (1959). Solo
-        sirven como antecedente de cómo se guarda y se lee un acelerograma.
-      - Specs vecinas: la 016 dejó aquí los muelles y los contornos absorbentes; la 021, los
-        cuadriláteros que piden DYN-05 a -09; la 019 y la 018 piden funciones del tiempo
-        (`C-TIEMPO`) antes que esta.
-      - Lo observado: nada; la versión observada no tenía dinámico (carpeta B, `modelo/M26`).
-        Documentación: carpeta B, `modelo/M26_dinamico.md` y `compute_interpret/I05` §4. Teoría:
-        `C_teoria/T10`; erratas en `T00` §3.3 y fuentes incompletas en `T00` §3.4.
-- [ ] Leer y comprobar las fuentes de «Validación numérica» y de «Fuentes por conseguir»; las fichas
-      de los casos no son fuente.
-- [ ] Releer las fichas de los casos que la cierran y su «Seguimiento».
-- [ ] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
-      la propietaria.
+- **Nada dinámico**: ni masa, ni densidad, ni velocidad, ni función del tiempo. `engine/model.Stage`
+  tiene `duration` (la consolidación de la 019) y `seismic` (las pseudoestáticas de la 020); el
+  modelo, `Stage.time` (018) y `consolidation`.
+- **La 019 dejó hecho el hueco**: `solver.solve_stage` admite grupos con estado propio, y el
+  acoplamiento (`reference/coupling.py`) es uno que recibe **su paso de tiempo antes de cada
+  incremento** (`dt` = su parte del factor de carga por la duración), con su tangente y su corte a la
+  mitad. La inercia y el amortiguamiento son otro grupo del mismo tipo (D4): el Newton, el criterio,
+  la partición, la caída frágil (008, D5 bis) y las estructuras (013–016) sirven sin tocarlos.
+- **Las dependencias del borrador están cerradas**: 008–016 (leyes, SSR, agua, fases, vigas, bulones,
+  juntas, infinitos), 018 y 019 (tiempo por fase), 021 (Q4 y Q8), 022–026 (leyes). Los cuadriláteros
+  que pedía DYN-08 existen; los muelles discretos, no.
+- **El motor compilado delega por ley, no por fase**: los grupos (vigas, juntas, acoplamiento) son
+  de la referencia para las dos variantes. La masa también (D5): **no se toca `rust/`**.
+- **El archivo** va por la versión 24; los menús, sin ninguno dinámico y sin `FUTURE`.
+
+### Las fuentes
+
+| Qué | Fuente | Dónde |
+|---|---|---|
+| La ecuación semidiscreta y la masa consistente, M = ∫ NᵀρN dΩ | Zienkiewicz y Taylor (2000), vol. 1 | ecs. (17.13)–(17.15), pág. 471 |
+| Las masas concentradas: escalado de la diagonal, positivas en T6 (3/57 y 16/57) | Ídem, §17.2.4 y Fig. 17.1 | ec. (17.20), págs. 474–475 |
+| **Newmark** (GN22): u̇ y ü al final del paso, y el sistema en desplazamientos | Ídem, §18.3.3 | ecs. (18.62)–(18.69), págs. 515–516 |
+| Estabilidad incondicional: θ₂ ≥ θ₁ ≥ ½, con γ = θ₁ y 2β = θ₂ | Ídem | ec. (18.52), pág. 512; Fig. 18.13, pág. 531 |
+| Rayleigh, C = αM + βK, y su razón modal | Ídem | ecs. (17.16), (17.67)–(17.68), págs. 472 y 490 |
+| Frecuencias naturales, (−ω²M + K) a = 0 | Ídem, §17.4 | ecs. (17.22)–(17.27), págs. 477–478 |
+| La respuesta de un grado de libertad (el espectro) | Ídem | ecs. (17.64)–(17.65), págs. 489–490 |
+| La forma débil de un contorno que radia, C̃ = ∫ Nᵀ(1/c)N dΓ (en el fluido) | Ídem, §19.2.2–19.2.4 | ecs. (19.14)–(19.20), (19.29), págs. 548–550 |
+| La onda en 1D, u = f(x − ct) + g(x + ct); σ = ρc u̇; R = (Z₁ − Z₂)/(Z₁ + Z₂) | Jaeger, Cook y Zimmerman (2007), §11.2 | ecs. (11.3)–(11.25), págs. 322–327 |
+| c_T = √(G/ρ), c_L = √((λ + 2G)/ρ) | Ídem, §11.4 | ecs. (11.55), (11.57)–(11.58), págs. 333–334 |
+| **La cavidad esférica con presión súbita** | Ídem, §11.7 | ecs. (11.130)–(11.144), págs. 349–351 (leída sobre la página) |
+
+**Ninguna de las que pedía el borrador hace falta**: Newmark (1959), Bathe (1982), Lysmer y
+Kuhlemeyer (1969), Blake (1952) y Smith y Griffiths (2004) siguen sin estar, y lo que se tomaría de
+ellas está en las dos de arriba o se deduce en el plan y se comprueba con una identidad. **No se han
+buscado en la red.** Si la propietaria las consigue, se contrastan.
+
+**Las erratas de T10, resueltas** (T00 §3.3) con Zienkiewicz y Taylor:
+
+- ec. 1.4: el término de la masa va **con signo más y sin el Δt** delante de la aceleración (ec.
+  18.68: −((1 − β₂)/β₂) ä_n, que es −(1/(2β) − 1) ä_n);
+- ec. 2.15: el β₂ sin definir es **el de GN22, 2β**: el error local del paso frente a la aceleración
+  lineal es (β − 1/6) Δt² (ä_{n+1} − ä_n) (deducido en el plan), que es su ½Δt²(β₂ − ⅓);
+- el arranque de la iteración (ec. 1.14): no se usa; el Newton es el del programa.
+
+**Hallazgos en la documentación** (regla 6):
+
+- **La base flexible de T10 (ecs. 2.25–2.26), F = ρV·v, vale solo si v es el movimiento de
+  afloramiento**: con la onda **incidente** hace falta el factor 2 (la superficie libre dobla la
+  onda: JCZ, pág. 326). La documentación no dice cuál pide. Aquí se elige y se muestra (D14).
+- **La Fig. 17.1 de Zienkiewicz y Taylor da 1/36 y 8/36 para el Q8 escalado**: es la diagonal
+  integrada con 2 × 2. Con la masa exacta son 3/76 y 16/76. Se usa la exacta (D6).
+- **La ficha de DYN-14** copia una expresión con corchetes sin cerrar: se usa la (11.144) de JCZ, que
+  además avisa de una errata de signo en Graff (1975).
+- **DYN-10 y DYN-11**: E en kPa y no en MPa (con γ = 20 kN/m³ sale su 62.64 m/s). **DYN-07**: su
+  periodo no sale de sus datos. **DYN-08**: su ec. 8.3 lleva mal R y el factor P₀/K.
+
+### Decisiones
+
+| # | Duda | Decisión | Por qué |
+|---|---|---|---|
+| D1 | 1. Partir la spec | **Una sola, en cinco partes** (D27). Entra: lineal y **no lineal** (sale del Newton que ya hay), muelles, amortiguadores y masas, funciones del tiempo, movimiento impuesto, absorbente, base flexible, campo libre, atado, historias, frecuencias naturales y espectro. Fuera, D28 | Las dependencias ya están cerradas: no queda motivo para partirla |
+| D2 | Las fuentes | **Las dos de la tabla**; las originales, citadas por ellas y no leídas | «No inventes»: cada fórmula, leída sobre la página o deducida en el plan con su identidad |
+| D3 | 2. El esquema | **Newmark implícito, γ = ½ y β = ¼ por defecto** (aceleración media), **editables** con 2β ≥ γ ≥ ½; fuera de ahí **se niega** (solo hay estabilidad condicional). Van con el resultado | (18.52); regla 12. Con γ > ½ amortigua las frecuencias altas |
+| D4 | — : la inercia en el motor | **Un grupo del `solve_stage`** (`reference/dynamics.py`) con su paso, su estado (velocidad y aceleración) y su tangente, M/(βΔt²) + γC/(βΔt). Cada incremento de la fase es un paso; el Newton usa la tangente consistente; un paso que no converge **se parte en dos** | El mismo camino que la 019: las leyes, las juntas y las vigas sirven sin cambios. Sin fase dinámica, **los mismos bits** |
+| D5 | ADR-0001: Rust | **La masa y el amortiguamiento, solo en la referencia**, para las dos variantes, como las vigas y el acoplamiento | Se forman una vez por fase; lo que se repite (los puntos y la factorización) ya es de Rust |
+| D6 | 3. La masa | **Consistente por defecto**, integrada exacta (T3 y T6 con la regla de grado 5; Q4 y Q8 con 3 × 3); **concentrada** por escalado de la diagonal, como opción. **ρ = γ/g**, con el peso de cada punto en la fase (el saturado bajo el nivel) y **g = 9.81 m/s²** editable y a la vista. Los revestimientos, su masa y su inercia de giro repartidas en sus nudos; los bulones y las juntas, sin masa, dicho | «We would recommend the use of lumped matrices only as a convenient numerical device» (pág. 475) |
+| D7 | 4. El paso de tiempo | **Fijo, el del usuario** (se ajusta para caber un número entero de veces en la fase, y se dice), con el corte a la mitad si no converge. **El error local del paso** (arriba), relativo al mayor desplazamiento, **se calcula y se muestra**; no cambia el paso. El control automático, fuera | Su fuente no está; el estimador sí se deduce |
+| D8 | 5. Rayleigh | **Uno por modelo**: α y β dados, o dos frecuencias **en Hz** y una razón. K es **la elástica del principio de la fase** del terreno y de los revestimientos (no la de juntas, bulones ni muelles, que darían amortiguamientos enormes), constante en la fase. Con cero, ninguno | T10 no dice más; con la tangente plástica el amortiguamiento cambiaría con la rotura |
+| D9 | 7. Las funciones del tiempo | **Dos formas**: **tabla** (t, valor), lineal entre puntos, que empieza en t = 0, y **armónica**, A sen(2πf(t − t₀) + φ) con su retraso y su número de ciclos (medio ciclo es un pulso). Pasado el final de la tabla: la fuerza y el desplazamiento **se quedan en su último valor**; la velocidad y la aceleración **valen cero**. El tiempo, **el del modelo**, desde la primera fase dinámica | Con las dos se dan todos los casos; lo que pasa al final cambia el número y se dice |
+| D10 | El movimiento impuesto | **Aceleración**: el desplazamiento sale del propio Newmark. **Velocidad**: por trapecios, y la aceleración es su pendiente. **Desplazamiento**: la velocidad y la aceleración, por diferencias del paso. No se deriva con la recurrencia de Newmark, que con γ = ½ oscila sin amortiguarse ante un escalón (demostrado en el plan) | T10 §1.4 (4) integra por trapecios; lo demás, nuestro |
+| D11 | 6. De estático a dinámico | **Las dos cosas**: la fase dinámica empieza con las tensiones de la anterior; lo que cambia en ella (peso, cargas, excavación) **actúa de golpe** en t = 0⁺; y un apoyo que se suelta **deja su reacción** como fuerza constante. Velocidad cero, la uniforme que se dé, o la del final de la fase dinámica anterior. La aceleración inicial, del equilibrio en t = 0 | DYN-01 (peso de golpe) y T10 §1.4 (1) (reacciones) |
+| D12 | El contorno absorbente | **σ = −ρc_L u̇ₙ, τ = −ρc_T u̇ₜ**, deducido de la onda plana (JCZ 11.22 y 11.25) e integrado con las funciones de forma del lado (la forma de (19.29)). La impedancia, **la del elemento de cada lado**: dos materiales no se promedian, porque cada lado es de uno. Opcional, la del medio de detrás (c_L, c_T y γ) | Exacto solo con incidencia normal; se dice |
+| D13 | Muelles, amortiguadores y masas | **En los vértices**, por dirección: kx, ky (kN/m por metro), cx, cy (kN·s/m por metro), m (t por metro) | DYN-08; 016 los dejó aquí |
+| D14 | 9. La base flexible | El movimiento, **velocidad o aceleración**, entra como la tracción **Z·v si es de afloramiento, 2Z·v si es la onda incidente**, sobre un lado absorbente; el usuario dice cuál es, sin valor por defecto oculto (afloramiento, escrito en el diálogo y en el resultado) | Deducido de JCZ 11.13–11.19; el hallazgo de arriba |
+| D15 | 9. El campo libre | Cada lateral vertical lleva **su columna**: los nudos del lado, en una dimensión, con sus materiales, resuelta con el mismo paso, **elástica**, con la base que tenga el modelo (fija, movida o flexible). Al modelo le llega t = σ′ n + Z(u̇′ − u̇). Acoplamiento en un sentido. **Con materiales plásticos, la columna sigue elástica y se dice** | Deducido; es la ec. 2.6 de T10. Se comprueba con la columna sola |
+| D16 | 11. El contorno atado | **Entra**: los nudos de dos laterales a la misma cota son el mismo nudo (los alias de la 015). Si la malla no los empareja, **se niega diciendo cuáles** | Barato, y es la otra cara de la identidad del campo libre |
+| D17 | 8. El acelerograma | **Nuestra función de tabla**: se lee con el lector del núcleo (`ogr_core.loads`, una columna a intervalo constante) o de dos columnas (t, valor), con su unidad (g, cm/s², m/s²; m/s, cm/s), **convertida una vez** a m y s. Si no empieza en cero, si un tiempo retrocede o si termina con velocidad residual, **se dice** | `SeismicRecord` es del bloque deslizante de Slip2D; nada que pedir al núcleo |
+| D18 | Las fases | **La fase dinámica es una más** (`Stage.dynamic`), con su tiempo de final; puede haber varias seguidas: cada una guarda sus campos completos, y así se piden los instantes. Después de una dinámica no hay estática | El mismo modelo del programa de referencia; la 018 y la 019 ya tienen `time` |
+| D19 | Lo que no se junta | **Se niega**, diciendo por qué: con consolidación o material no drenado, con contorno infinito, con una fase de SSR dinámica o posterior, y con flujo transitorio. El agua de la fase (presiones y peso saturado) sí; el camino regularizado de la 011 no se usa en ella | Cada par pediría su fuente y su caso |
+| D20 | Los resultados | Por fase dinámica: la **velocidad** y la **aceleración** de cada nudo al final, y **los máximos** de cada componente en la fase, en valor absoluto; las **historias** de los puntos declarados, en todos los pasos: u, v, a, σ y ε (interpolados en su elemento); el paso, el esquema, el amortiguamiento y el error local | I05 §4; regla 12 |
+| D21 | 10. Frecuencias y espectro | **Entran**: las n primeras frecuencias con su periodo, su forma y su masa participante (`scipy.sparse.linalg.eigsh`, ya instalado), y el **espectro de respuesta** de una historia de aceleración, con la solución exacta del oscilador entre muestras | Con ellas se eligen las dos frecuencias de Rayleigh; DYN-16 compara espectros |
+| D22 | Las historias | **Puntos** (x, y) con nombre, y una **línea** que pone de 2 a 10 | I05 §4.1 |
+| D23 | 14. El menú | **Dinámico**, entre Agua y Estadística: ajustes, funciones del tiempo, cargas dinámicas, contornos dinámicos, puntos de control, frecuencias naturales | Reglas 2 y 3 |
+| D24 | El tamaño del elemento | **Un aviso, no un límite**: cuántos elementos caben en la onda de corte más corta de la mayor frecuencia de las funciones armónicas. La regla de la fuente no está: se da el número y no un umbral | Kuhlemeyer y Lysmer (1973), sin leer |
+| D25 | El archivo | **La versión 25**: los ajustes, las funciones, las cargas, los contornos y los puntos; lee la 24. Todo entra en la huella solo si el modelo tiene una fase dinámica | Como siempre |
+| D26 | 13. Los casos | **070** (DYN-01), **071** (DYN-02), **072** (DYN-08), **073** (DYN-10) y **074** (DYN-14), contra la solución cerrada y con los datos corregidos; sus tolerancias, **escritas antes de medir** con un prototipo de una dimensión ajeno al programa (`comprobaciones/ondas_1d.py`). **En la suite**: DYN-09, la viga de DYN-03, el estrato sobre base flexible, el campo libre y el atado | Reglas 1 y 9 |
+| D27 | Partes | A a E, arriba | — |
+| D28 | Fuera | Licuefacción (DYN-18) y amortiguamiento histerético (DYN-12); masa hidrodinámica; filtro y línea base del registro; control automático del paso; método explícito; grandes deformaciones; historias en los revestimientos; DYN-11 y DYN-15 (sin la solución de su fuente), DYN-13 (Miller 1978 no está), DYN-05, -06 y -07 (sin caso propio) y DYN-16 y -17 (solo otros programas) | Sin fuente, sin caso, o specs propias |
 
 ## Depende de
 
-- Spec 002 (motor) y 007 (Newton, criterio de convergencia), con el **tiempo** y la **masa** como
-  dimensiones nuevas; 008 (Mohr-Coulomb en DYN-17); 011 (miles de pasos por análisis).
-- Specs `004-modelo-y-proyecto` (densidad por material, duración de fase, funciones del tiempo) y
-  012 (fase estática previa; coacciones estáticas que se retiran en la dinámica).
-- Specs `005-resultados` (historias y campos por instante) y `006-interfaz-y-calculo` (progreso por
-  paso de tiempo).
-- Para casos concretos: 013 (viga: DYN-03, -04, -15), 015 (junta: DYN-13), 021 (cuadriláteros:
-  DYN-05 a -09) y 019 (funciones del tiempo, si llegan allí; no drenado para la licuefacción).
+- 002 y 007 (motor, Newton y criterio), 008–016 (leyes, agua, fases y estructuras), 019 (el grupo con
+  paso de tiempo), 021 (cuadriláteros): todas cerradas.
+- El núcleo `ogr_core` v0.2.26, sin cambios: el lector de registros. **Nada que pedir a OGR-Core.**
 
 ## Contexto y objetivo
 
-Hasta aquí todo es estático: el motor busca el equilibrio al final de cada fase. En dinámica cuentan
-la inercia y el amortiguamiento, y la respuesta es una historia en el tiempo: vibraciones, ondas que
-viajan y se reflejan en los contornos, sismos. T10 describe la integración implícita de la familia
-de Newmark (Newmark 1959), el amortiguamiento de Rayleigh, los contornos absorbentes de Lysmer y
-Kuhlemeyer (1969), los de campo libre (Zienkiewicz, Bicanic y Shen 1989; Wolf 1988) y la base
-flexible. Los casos piden también cargas y desplazamientos función del tiempo, acelerogramas,
-historias en puntos, muelles y amortiguadores discretos y, en un caso, licuefacción.
-
-Hay 18 casos `VER-DYN` y 2 `VER-XFM` dinámicos. Diez tienen solución analítica y dos aproximada;
-DYN-09 no tiene referencia; DYN-06, -12, -16, -17 y -18 solo se comparan con otros programas. Los
-dos casos de campo libre (DYN-16 y -17) son comparaciones: esa función solo se puede validar con
-identidades. Es la spec más grande de la fase: la duda 1 propone cómo partirla.
+Hasta aquí todo es estático o cuasiestático. En dinámica cuentan la inercia y el amortiguamiento, y
+la respuesta es una historia: vibraciones, ondas que viajan y se reflejan en los contornos, sismos.
+Esta spec añade la fase dinámica a la secuencia de fases que ya existe.
 
 ## Usuarios / actores
 
@@ -75,7 +131,7 @@ identidades. Es la spec más grande de la fase: la duda 1 propone cómo partirla
 
 - H1: Como ingeniero quiero aplicar un acelerograma en la base de un modelo, con contornos que no
   reflejen las ondas, y ver la historia de la aceleración en coronación.
-- H2: Como ingeniero quiero cargas y desplazamientos que varían en el tiempo (armónicas, pulsos,
+- H2: Como ingeniero quiero cargas y movimientos que varían en el tiempo (armónicas, pulsos,
   escalones, tablas) sobre los contornos dibujados.
 - H3: Como ingeniero quiero fijar el amortiguamiento y ver con el resultado cada parámetro del
   esquema temporal y del amortiguamiento, porque cambian el número.
@@ -84,192 +140,84 @@ identidades. Es la spec más grande de la fase: la duda 1 propone cómo partirla
 
 ## Requisitos funcionales (EARS)
 
-**Integración en el tiempo**
-
-- RF-1: EL SISTEMA resuelve el equilibrio dinámico en deformación plana y en axisimetría con la
-  integración implícita de la familia de Newmark (Newmark 1959) y los parámetros que se decidan
-  (duda 2), que se muestran con el resultado (regla 12).
-- RF-2: EL SISTEMA forma la masa con la densidad de cada material, como se decida (duda 3); la
-  gravedad con que se pasa de peso a masa se muestra con el resultado (regla 12).
-- RF-3: EL SISTEMA admite fases dinámicas con su duración, después de fases estáticas que dan el
-  estado inicial, y velocidades iniciales impuestas (DYN-02); cómo se pasa de una a otra, según la
-  duda 6.
-- RF-4: EL SISTEMA integra con el paso que fija el usuario y, si se decide, con control automático
-  (duda 4); el paso usado se guarda y se muestra. Cada caso fija la malla, el orden del elemento
-  y el paso de tiempo (regla 9).
-- RF-5: CON leyes plásticas (008) o juntas (015), EL SISTEMA itera el equilibrio en cada paso con
-  el Newton del motor (spec 001, D7: la rigidez inicial se descartó) y el criterio de la 007; SI un
-  paso no converge, ENTONCES lo dice con el instante.
-
-**Amortiguamiento y elementos discretos**
-
-- RF-6: EL SISTEMA aplica amortiguamiento de Rayleigh dado por sus dos coeficientes o por dos
-  frecuencias y una razón (duda 5); con cero, no hay amortiguamiento oculto.
-- RF-7: EL SISTEMA admite muelles y amortiguadores discretos en nudos o vértices, por dirección
-  (`MUELLE`, DYN-08; la 016 los dejó aquí).
-
-**Cargas y contornos**
-
-- RF-8: EL SISTEMA admite cargas y movimientos función del tiempo (`C-TIEMPO`): fuerza puntual o
-  repartida, desplazamiento, velocidad y aceleración impuestos, en X, en Y o normales al contorno,
-  dados por tabla o por las formas que se decidan (duda 7). Entran al motor en totales en cada
-  instante (spec 001, D2).
-- RF-9: EL SISTEMA lee un acelerograma o una historia de velocidades (`SISMO-REG`), convierte sus
-  unidades en un único sitio y lo aplica donde se diga; SI el registro no empieza en cero o no es
-  regular, ENTONCES lo dice (duda 8).
-- RF-10: EL SISTEMA ofrece contornos absorbentes (`CC-ABS`, Lysmer y Kuhlemeyer 1969) calculados
-  con las propiedades del material vecino; SI el segmento separa dos materiales, ENTONCES aplica
-  la regla que se decida con fuente (T10 da una sin fuente).
-- RF-11: EL SISTEMA ofrece contornos laterales de campo libre (`CC-LIBRE`) y base flexible, según
-  la duda 9, y el contorno atado de DYN-16 si se decide (duda 11).
-
-**Resultados**
-
-- RF-12: EL SISTEMA registra en cada paso las historias en los puntos que el usuario declara antes
-  de calcular (`POST-HIST`): desplazamiento, velocidad, aceleración, tensión y deformación,
-  interpoladas en su elemento; y guarda los campos completos en los instantes que se decidan, en
-  `modelo.h5` con la huella (ADR-0003).
-- RF-13: EL SISTEMA dibuja y exporta las historias; el espectro de respuesta, según la duda 10.
-
-**Motor y reglas transversales**
-
-- RF-14: El motor recibe nudos, elementos, densidades, coeficientes de amortiguamiento,
-  amortiguadores y muelles discretos, historias discretas por grado de libertad, paso y parámetros
-  del esquema; no sabe de contornos, registros ni unidades de usuario (regla 11).
-- RF-15: Cada término nuevo (masa, amortiguamiento, contorno viscoso, esquema) tiene su referencia
-  en Python, que es el oráculo de Rust, con su identidad (ADR-0001).
-- RF-16: Un único convenio: tracción positiva dentro del motor; velocidades y aceleraciones del
-  registro en el sentido de los ejes del modelo, convertidas en un único sitio (regla 10).
-- RF-17: Cada parámetro nuevo (esquema, paso, amortiguamiento, tipo de masa, contornos, muelles)
-  lleva su test que mueve el número (regla 7); los textos pasan por `tr()` y las acciones están en
-  un menú (reglas 2 y 3; duda 14).
+- RF-1: EL SISTEMA resuelve el equilibrio dinámico en deformación plana y en axisimetría con Newmark
+  implícito (D3), y muestra γ, β, el paso y el error local con el resultado.
+- RF-2: EL SISTEMA forma la masa con ρ = γ/g del peso de la fase, consistente o concentrada (D6).
+- RF-3: EL SISTEMA admite fases dinámicas con su duración, una tras otra, después de fases estáticas
+  o desde el principio, con velocidad inicial uniforme (D11, D18).
+- RF-4: EL SISTEMA integra con el paso del usuario; SI un paso no converge, ENTONCES lo parte, y si
+  agota los cortes lo dice con el instante al que llegó (D7).
+- RF-5: CON leyes plásticas, vigas, bulones o juntas, EL SISTEMA itera el equilibrio en cada paso con
+  el Newton y el criterio de la 007 (D4).
+- RF-6: EL SISTEMA aplica Rayleigh por coeficientes o por dos frecuencias y una razón (D8); con cero,
+  no hay amortiguamiento oculto.
+- RF-7: EL SISTEMA admite muelles, amortiguadores y masas en los vértices, por dirección (D13).
+- RF-8: EL SISTEMA admite fuerzas en vértices y lados, y desplazamiento, velocidad y aceleración
+  impuestos, en X, en Y o normales al contorno, con una función del tiempo (D9, D10).
+- RF-9: EL SISTEMA lee un registro, convierte su unidad en un único sitio y avisa de lo que tenga de
+  irregular (D17).
+- RF-10: EL SISTEMA ofrece contornos absorbentes con la impedancia del elemento de cada lado, o del
+  medio que se dé (D12).
+- RF-11: EL SISTEMA ofrece la base flexible (D14), el campo libre (D15) y el contorno atado (D16).
+- RF-12: EL SISTEMA guarda las historias de los puntos declarados en todos los pasos, y la velocidad,
+  la aceleración y los máximos de cada fase (D20).
+- RF-13: EL SISTEMA dibuja y exporta las historias y su espectro de respuesta (D21).
+- RF-14: EL SISTEMA calcula las frecuencias naturales del modelo (D21).
+- RF-15: El motor recibe elementos, pesos, coeficientes, funciones discretas y lados; no sabe de
+  contornos dibujados, registros ni unidades de usuario (regla 11).
+- RF-16: SI el modelo junta lo que D19 separa, ENTONCES se niega diciendo por qué.
+- RF-17: Un modelo sin fases dinámicas da los mismos bits que antes, y la misma huella.
+- RF-18: Cada parámetro nuevo lleva su test que mueve el número (regla 7); los textos pasan por
+  `tr()` y las acciones están en el menú Dinámico (reglas 2 y 3).
 
 ## Validación numérica
 
-| Caso | Fuente científica (por comprobar) | Qué se compararía |
-|---|---|---|
-| `VER-DYN-01`, periodo de una columna (T3) | Barra elástica fija-libre; la ficha la toma del manual de otro programa: fuente científica por localizar | Periodo del desplazamiento de coronación con el peso aplicado de golpe |
-| `VER-DYN-02`, barra con velocidad inicial (T3) | Smith y Griffiths (2004), analítica y numérica publicada | Periodo y amplitud junto al apoyo; la ficha anota que su cálculo propio no da el periodo del manual |
-| `VER-DYN-08`, elemento sobre muelles | Oscilador de un grado de libertad (la ficha no cita fuente; DYN-04 y -07 citan Chopra 1995 para el oscilador: por comprobar) | Historia sin amortiguar, con amortiguadores y con Rayleigh proporcional a la masa; la ficha anota una errata en su ec. 8.3. Necesita la 021 o dos triángulos (021, duda 1) |
-| `VER-DYN-10`, onda S en una columna | Propagación de una onda de corte (fuente por localizar) | Llegada al punto medio, con contorno fijo y absorbente; la ficha anota una posible errata de unidades |
-| `VER-DYN-11`, problema de Lamb (axisimétrico) | Lamb, sin referencia en la ficha: por localizar | Llegada de las ondas P y S; posible errata de unidades en la ficha |
-| `VER-DYN-14`, voladura interior | Blake (1952) | Onda esférica; la ficha duda del tipo de análisis atribuido |
-| `VER-DYN-13`, onda armónica y junta | Miller (1978) | Coeficientes de transmisión, reflexión y absorción; necesita la 015 |
-| `VER-DYN-03`, `-04`, `-05`, vigas | Chopra (1995) para la -04 y la -05; la -03 cita el manual de otro programa | Respuesta modal; necesitan la 013 (viga) o la 021 (cuadriláteros) |
-| `VER-DYN-07`, `-15` | Chopra (1995), aproximada; Gazetas y Roesset (1979), aproximada | Respuesta de un grado de libertad; flexibilidad de una zapata (la ficha anota una errata de unidades) |
-| `VER-DYN-09`, dos elementos | Sin referencia | **Identidad**: fuerza nodal, aceleración impuesta y desplazamiento impuesto dan el mismo movimiento relativo |
-| `VER-DYN-06`, `-12`, `-16`, `-17`, `-18` | Solo otros programas | **Comparaciones**, no validaciones |
-| Límite cuasiestático | — (identidad) | Una carga aplicada muy despacio da la solución estática de la 002 |
-| Propiedades del esquema | Newmark (1959); Bathe (1982) | La estabilidad incondicional que T10 atribuye a la aceleración media, y las demás propiedades que dé la fuente para el caso lineal sin amortiguamiento |
-| Absorción con incidencia normal | Lysmer y Kuhlemeyer (1969) (T10 §1.6) | Una onda plana sale por el contorno sin reflejarse |
-| Campo libre | — (identidad) | Un estrato horizontal con campo libre en los laterales responde como la columna sola; contorno atado y campo libre dan lo mismo en ese estrato (DYN-16) |
-| Convergencia en el tiempo | — | El resultado con tres pasos; la tolerancia se fija con el elegido (regla 9) |
-| Referencia y Rust | — (identidad) | Mismas historias hasta el redondeo |
+Las tolerancias, de `comprobaciones/ondas_1d.txt`: el error que esa malla y ese paso ponen en una
+dimensión, sin el programa, con margen. **No se mueven por ninguna medida.**
 
-Se proponen como los que la cierran **DYN-01, DYN-02, DYN-08 y DYN-10** (analíticos y con
-elementos que ya hay o que pide la 021), **DYN-14** para la axisimetría con absorbentes, y las
-identidades de campo libre, que no tiene otra validación.
+| Caso | Ficha | Referencia | Qué se compara y tolerancia |
+|---|---|---|---|
+| 070 | `VER-DYN-01` | La caída de la columna, de JCZ §11.2 | El periodo, 0.2 %; el mínimo, 0.5 %; la historia entera, 0.5 % del mínimo |
+| 071 | `VER-DYN-02` | JCZ (11.11) con imágenes | La meseta, 0.5 %; el periodo, 0.5 %; la media cuadrática de la historia, 5 % (la velocidad salta) |
+| 072 | `VER-DYN-08` | El oscilador, deducido y contrastado con un integrador ajeno | 0.5 % del mayor desplazamiento, en las tres variantes |
+| 073 | `VER-DYN-10` | El frente que viaja y se refleja (JCZ 11.19) | La llegada, 1 %; los niveles entre frentes, 1 % de U |
+| 074 | `VER-DYN-14` | JCZ (11.144) | 1.5 % en media cuadrática y 5 % en máximo, del pico de cada punto |
 
-## Fuentes por conseguir
-
-- Newmark (1959) y Bathe (1982): el esquema y su linealización. Las erratas de T10 (T00 §3.3: el
-  término de masa de la ec. 1.4, la ec. 1.11 y el arranque de la iteración) solo se resuelven con
-  ellas. Nelson y Mak (1982), estabilidad del implícito no lineal.
-- Lysmer y Kuhlemeyer (1969); Kuhlemeyer y Lysmer (1973), tamaño de elemento frente a la longitud
-  de onda (carpeta B, M26 §10); Cohen y Jennings (1983), contornos silenciosos (incompleta).
-- Zienkiewicz, Bicanic y Shen (1989) y Wolf (1988), campo libre; T10 no describe cómo se
-  discretiza la columna lateral.
-- Zienkiewicz y Xie (1991), control del paso, y Hudson et al. (1994), elección de las frecuencias
-  de Rayleigh: **solo autor y año** (T00 §3.4); completarlas antes de citarlas.
-- Las de los casos: Smith y Griffiths (2004), Chopra (1995), Miller (1978), Blake (1952), Gazetas
-  y Roesset (1979), la solución de Lamb.
-- Si entra el tratamiento del registro: Arias (1970); la corrección de línea base de T10 sale de un
-  informe técnico de software (Jones, Kalkan y Stephens 2017).
-- En `Referencias/Bibliografia` no hay ninguna. Zienkiewicz y Taylor (2000), vol. 1, está; no se
-  ha comprobado si sus capítulos del tiempo bastan.
+**Identidades en la suite**: la energía de la vibración libre, constante con γ = ½ y β = ¼; una carga
+muy lenta da la estática; masa total exacta y T6 3/57–16/57; el coeficiente de reflexión (Z₁ − Z₂)/(Z₁
++ Z₂) con el medio de detrás; la razón de Rayleigh medida en un modo; DYN-09 (fuerza, aceleración y
+desplazamiento, el mismo movimiento relativo); la viga biapoyada (frecuencias y DYN-03); el estrato
+sobre base flexible, su amplificación armónica; el campo libre y el atado frente a la columna sola;
+el orden 2 en el tiempo; sin fase dinámica, los mismos bits; la ley plástica con inercia despreciable
+da la estática.
 
 ## Requisitos no funcionales
 
-- Miles de pasos por análisis, cada uno con su sistema: el coste se mide con la 011 (reutilizar la
-  factorización cuando la matriz no cambia es su duda 4).
-- Registros largos (DYN-16: 25 s) y muchas historias: el tamaño de `modelo.h5` se mide.
-- Unidades de tiempo, de densidad y de aceleración convertidas en un único sitio.
+- **El coste**: en elástico y con paso fijo la matriz no cambia, y se factoriza una vez por fase; el
+  tiempo por paso se mide y se anota.
+- **El tamaño**: las historias, por punto y paso, 16 números; se mide con un registro de 25 s.
 
 ## Casos límite
 
-- Paso grande frente al periodo de interés; elementos grandes frente a la longitud de onda.
-- Base rígida con contornos absorbentes (la carpeta B dice que la base rígida anula su efecto).
-- ν = 0 (DYN-01) y ν cercano a 0.5; región sin densidad; elemento casi rígido (DYN-08).
-- Junta que se abre o desliza durante el sismo; junta que corta un contorno de campo libre (la
-  carpeta B exige extremo cerrado en él).
-- Carga puntual en axisimetría (DYN-11: la ficha reparte la carga por radián).
-- Registro con otra unidad o con otro intervalo que el paso del cálculo.
+- Paso grande frente al periodo; elementos grandes frente a la longitud de onda (D24).
+- ν = 0 (DYN-01) y ν cercano a 0.5; material sin peso (sin masa: se niega si deja un grado de libertad
+  sin masa ni rigidez); elemento casi rígido (DYN-08).
+- Junta que abre o desliza durante el sismo; junta que llega a un contorno de campo libre (se niega).
+- El eje en axisimetría: u_r = 0, como siempre; el lado del eje no puede ser absorbente.
 
 ## Fuera de alcance
 
-- **Licuefacción** (`LICUEF`, DYN-18): necesita la ley de Finn (T07c §3, con erratas en las
-  constantes según T00 §3.3 y la propia ficha), el no drenado de la 019 y presión intersticial en
-  dinámico; su único caso es una comparación. Se propone una spec propia después de esta.
-- Amortiguamiento histerético (DYN-12): es elasticidad no lineal (T07, fase 5); solo comparación.
-- Masa hidrodinámica (Westergaard 1933): ningún caso, fórmula incompleta en T10.
-- Frecuencias naturales por autovalores y el tratamiento del registro (filtro, línea base,
-  intensidad de Arias), salvo lo que decida la duda 10.
-- Método lineal equivalente (T10 lo describe para no usarlo); bloque deslizante (es de Slip2D);
-  sismo pseudoestático (020); integración explícita (después del FEM).
-- Dinámico con SSR, con flujo en fases dinámicas o con térmico; grandes deformaciones.
+D28. La licuefacción pide su ley y el no drenado en dinámico: una spec propia.
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria
+- [ ] D1–D28 aprobadas por la propietaria
 - [ ] Todos los RF con su test en verde, y la regla 7 en cada parámetro nuevo
-- [ ] Referencia en Python y Rust con su identidad (ADR-0001)
-- [ ] Los casos que la cierran dentro de tolerancia, con su malla y su paso fijados (regla 9)
-- [ ] Las identidades de la tabla, en verde y con dientes
+- [ ] Los casos 070–074 dentro de tolerancia, con su malla y su paso fijados (regla 9)
+- [ ] Las identidades, en verde y con dientes
 - [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
 - [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
 
-## Dudas abiertas
-
-- [NECESITA ACLARACIÓN] **1. Partir la spec.** Opciones vistas: (a) 028a, dinámico lineal (masa,
-  Newmark, Rayleigh, muelles, funciones del tiempo, historias: DYN-01, -02, -07, -08, -09); 028b,
-  contornos (absorbente, campo libre, base flexible, atado, acelerograma: DYN-10, -11, -14, -16,
-  -17); 028c, no lineal y estructuras en dinámico (DYN-03, -04, -05, -13, -15; XFM-14 y -15 con la
-  031); (b) partir por dependencias (lo que no necesita la 013, la 015 ni la 021, primero); (c)
-  una sola spec con tareas por bloques.
-- [NECESITA ACLARACIÓN] **2. Esquema.** T10 usa la regla de aceleración media y cita otros
-  parámetros para amortiguar altas frecuencias. ¿Fijos o editables? T10 deja sin decir si linealiza
-  con rigidez inicial o tangente; aquí el motor usa la tangente (spec 001, D7).
-- [NECESITA ACLARACIÓN] **3. Masa** consistente o concentrada; con T6, la concentrada necesita una
-  regla con fuente.
-- [NECESITA ACLARACIÓN] **4. Paso de tiempo**: fijo, o automático según Zienkiewicz y Xie (1991),
-  cita incompleta y con dos símbolos sin definir en T10; la tolerancia fija del programa de
-  referencia sería un valor por defecto a la vista (regla 12).
-- [NECESITA ACLARACIÓN] **5. Rayleigh**: global o por material (T10 no lo dice); frecuencias en Hz
-  o en rad/s (T10 mezcla las dos); notación que choca con la de Newmark.
-- [NECESITA ACLARACIÓN] **6. Paso de estático a dinámico**: las coacciones estáticas se cambian por
-  sus reacciones (T10 §1.4; la carpeta B tiene «impedir el giro de la base»). DYN-01, en cambio,
-  aplica el peso de golpe desde tensión nula. ¿Las dos cosas?
-- [NECESITA ACLARACIÓN] **7. Funciones del tiempo**: tabla con interpolación lineal o con otra
-  (carpeta B: no documentado); formas armónicas, pulso y escalón como tablas o como tipos. Totales
-  en cada instante: la misma pregunta que la duda 7 de la 019 (S06, duda 12).
-- [NECESITA ACLARACIÓN] **8. Acelerograma**: ampliar `SeismicRecord` del núcleo (velocidad,
-  desplazamiento, dos componentes, intervalo variable: petición a OGR-Core) o un tipo propio.
-- [NECESITA ACLARACIÓN] **9. Campo libre y base flexible**: T10 no dice cómo se resuelve la columna
-  lateral ni qué longitud multiplica las fuerzas de la base flexible, que solo vale con velocidad o
-  aceleración. ¿Con qué fuente?
-- [NECESITA ACLARACIÓN] **10. Espectro de respuesta y frecuencias naturales**: DYN-16 compara un
-  espectro; las frecuencias ayudan a elegir Rayleigh. ¿Entran?
-- [NECESITA ACLARACIÓN] **11. Contorno atado** (DYN-16): pide nudos emparejados a la misma cota en
-  los dos laterales; es una petición al mallador (003).
-- [NECESITA ACLARACIÓN] **12. `C-TIEMPO` antes de esta spec**: CON-01, -04, -05 y -06 (019) lo
-  piden como rampa o velocidad de carga, y la 018 pregunta por condiciones dentro de una etapa. Si
-  entra antes, aquí se amplía (velocidad, aceleración, registro) y no se define.
-- [NECESITA ACLARACIÓN] **13. Datos de los casos con erratas** (DYN-02, -08, -10, -11, -15): los
-  datos se fijan con la fuente científica, no con la tabla del manual; ¿y si la fuente no da todos?
-- [NECESITA ACLARACIÓN] **14. Menú**: la 006 no tiene menú dinámico; la versión actual del
-  programa de referencia lo añade (S01 §4). ¿Uno propio o repartido entre Análisis, Cargas y
-  Contornos?
-
-Las referencias T00, T07c y T10 son de la carpeta C del análisis de interfaz
-(`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/C_teoria/`); M26 e I05, de la carpeta B
-(`modelo/` y `compute_interpret/`); S01 y S06, de `D_sintesis/`.
+Las referencias T00 y T10 son de la carpeta C del análisis de interfaz
+(`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/C_teoria/`); M26 e I05, de la carpeta B.
+El borrador de alcance (2026-11-23), con sus catorce dudas, queda en el historial de este archivo.

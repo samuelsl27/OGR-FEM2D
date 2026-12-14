@@ -1,0 +1,34 @@
+{
+  "id": "070-columna-que-cae-por-su-peso",
+  "ficha": "VER-DYN-01",
+  "fuente": "Jaeger, Cook y Zimmerman (2007), sec. 11.2, ecs. (11.3)-(11.11) y (11.19), pags. 322-326",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.005,
+  "esperado": {
+    "periodo": 0.2554203427256404,
+    "minimo": -0.040000000000000015
+  },
+  "tolerancias": {
+    "periodo": 0.002,
+    "minimo": 0.005,
+    "historia": 0.005
+  },
+  "modelo": {
+    "L": 10.0,
+    "w": 1.0,
+    "E": 50000.0,
+    "nu": 0.0,
+    "gamma": 20.0,
+    "g": 9.81,
+    "dt": 0.0005,
+    "fin": 1.0,
+    "gamma_newmark": 0.5,
+    "beta_newmark": 0.25,
+    "malla": {
+      "elemento": "T6",
+      "nx": 1,
+      "ny": 10,
+      "origen": "estructurada (regla 9)"
+    }
+  }
+}

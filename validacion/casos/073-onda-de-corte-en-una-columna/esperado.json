@@ -1,0 +1,43 @@
+{
+  "id": "073-onda-de-corte-en-una-columna",
+  "ficha": "VER-DYN-10",
+  "fuente": "Jaeger, Cook y Zimmerman (2007), ecs. (11.19) y (11.55), pags. 326 y 333",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "esperado": {
+    "llegada": 0.1596377142035252,
+    "niveles_A": [
+      0.01,
+      0.0,
+      0.01
+    ],
+    "niveles_B": [
+      0.01,
+      0.01,
+      0.01
+    ]
+  },
+  "tolerancias": {
+    "llegada": 0.01,
+    "niveles": 0.01
+  },
+  "modelo": {
+    "L": 20.0,
+    "w": 2.0,
+    "E": 20000.0,
+    "nu": 0.25,
+    "gamma": 20.0,
+    "g": 9.81,
+    "U": 0.01,
+    "dt": 0.001,
+    "fin": 1.1,
+    "gamma_newmark": 0.5,
+    "beta_newmark": 0.25,
+    "malla": {
+      "elemento": "T6",
+      "nx": 4,
+      "ny": 40,
+      "origen": "estructurada (regla 9)"
+    }
+  }
+}

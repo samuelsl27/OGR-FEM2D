@@ -1,0 +1,36 @@
+{
+  "id": "071-barra-con-velocidad-inicial",
+  "ficha": "VER-DYN-02",
+  "fuente": "Jaeger, Cook y Zimmerman (2007), sec. 11.2, ec. (11.11), pag. 324",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.05,
+  "esperado": {
+    "meseta": 0.005,
+    "periodo": 0.42
+  },
+  "tolerancias": {
+    "meseta": 0.005,
+    "periodo": 0.005,
+    "media_cuadratica": 0.05
+  },
+  "modelo": {
+    "L": 10.5,
+    "h": 0.5,
+    "E": 10000.0,
+    "nu": 0.0,
+    "gamma": 9.81,
+    "g": 9.81,
+    "v0": 1.0,
+    "x": 0.5,
+    "dt": 0.0005,
+    "fin": 1.0,
+    "gamma_newmark": 0.5,
+    "beta_newmark": 0.25,
+    "malla": {
+      "elemento": "T6",
+      "nx": 42,
+      "ny": 2,
+      "origen": "estructurada (regla 9)"
+    }
+  }
+}
