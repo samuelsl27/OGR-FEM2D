@@ -80,5 +80,5 @@ propone la rama corta (AGENTS.md).
 
   *T9 y T10 hechas el 2026-12-14* (CHANGELOG_v0.0.113): 068 cumple, el peor 2.3·10⁻¹² en el punto
   y en la probeta frente a 10⁻⁹ y 10⁻⁸; la identidad de E, 3.8·10⁻¹¹. Las partes A a D van en un
-  commit, con la suite entera. Lo que queda para su OK: D1–D26, los hallazgos y «Los RF, uno a
-  uno».
+  commit, con la suite entera. Cerrada por la propietaria el 2026-12-14
+  («ok a todo cierra 026»), con D1–D26 aprobadas y los hallazgos aceptados.

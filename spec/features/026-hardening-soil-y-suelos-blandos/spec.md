@@ -1,5 +1,8 @@
 # Spec 026 — Hardening Soil (y los modelos de suelo blando y fluencia, fuera)
 
+> **Cerrada el 2026-12-14 por la propietaria** («ok a todo cierra 026»): D1–D26 aprobadas, con los
+> hallazgos y «Los RF, uno a uno».
+>
 > **Hecha el 2026-12-14 (v0.0.110 a v0.0.113).** La ley de Hardening Soil (el cono, la rotura, el
 > casquete y el corte con sus esquinas, la rigidez con σ3, Rowe) en el motor, con su calibración de
 > los tres internos, el modelo (archivo 22), los resultados (γᵖ, p_p, φm), el informe y la ventana;
@@ -13,7 +16,7 @@
 > deformaciones); **Hostun** (G): σ1/σ3 a 1–5 % de
 > la figura de Schanz y la dilatancia de la densa a menos de 0.01, pero una contracción de la suelta
 > cinco veces mayor; un túnel de prueba con c = 10 kPa que no converge en 4 escalones; el cálculo,
-> lento. Lo que queda para su OK: D1–D26, los hallazgos y «Los RF, uno a uno».
+> lento. Aprobado todo por la propietaria el 2026-12-14.
 >
 > **Revisada el 2026-12-14 y abierta por la propietaria** («vamos a continuar con el desarrollo de
 > la spec 026 … hasta completar la spec»). Las dudas del borrador (2026-11-23) pasan a decisiones
@@ -246,7 +249,7 @@ de sus ecuaciones y deja fuera, anotados, los modelos del catálogo sin publicac
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D26)
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D26, 2026-12-14)
 - [x] Hardening Soil con su fuente leída (Schanz 1998, Benz 2007), su prueba en un punto (068) y su
       tangente contra la derivada numérica; los demás modelos fuera de los menús y anotados en el
       changelog (v0.0.110)
