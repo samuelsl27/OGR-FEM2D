@@ -87,3 +87,5 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
 
   *T9 y T10 hechas el 2026-12-14* (CHANGELOG_v0.0.109): 067 cumple, el peor 9.2·10⁻¹³ en el punto y
   2.1·10⁻¹¹ en la probeta frente a 10⁻⁶. Las partes A a D van en un commit, con la suite entera.
+
+*Cerrada el 2026-12-14 por la propietaria*, con D1–D24 aprobadas y los hallazgos aceptados.

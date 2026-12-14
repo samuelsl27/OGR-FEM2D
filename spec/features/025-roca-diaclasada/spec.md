@@ -1,6 +1,9 @@
 # Spec 025 — Roca diaclasada (juntas ubicuas)
 
-> **Hecha el 2026-12-14 (v0.0.106 a v0.0.109), para el OK de la propietaria.** La roca diaclasada
+> **Cerrada el 2026-12-14 por la propietaria** («sí»): D1–D24 aprobadas, con los hallazgos y
+> «Los RF, uno a uno».
+>
+> **Hecha el 2026-12-14 (v0.0.106 a v0.0.109).** La roca diaclasada
 > (una matriz elástica, Mohr-Coulomb o Hoek-Brown con 1 a 3 familias de planos con la resistencia
 > de una propiedad de junta) en el motor, el modelo (archivo 21), los resultados, el banco (con el
 > cortante libre) y la ventana, y el postproceso de juntas ubicuas (*Juntas → Juntas ubicuas…*);
@@ -277,8 +280,8 @@ la ley la envolvente del plano.
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D24, para su OK); el
-      pendiente de S06, con destino (hecho)
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D24, 2026-12-14); el
+      pendiente de S06, con destino
 - [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
 - [x] La ley probada en un punto contra el plano de debilidad (caso 067)
 - [x] Las identidades de la tabla, en verde y con dientes (mutaciones 12 de 12), con la tolerancia
