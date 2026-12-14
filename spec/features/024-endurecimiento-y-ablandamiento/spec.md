@@ -1,5 +1,8 @@
 # Spec 024 — Endurecimiento y ablandamiento
 
+> **Cerrada el 2026-12-14 por la propietaria** («ok, haz commit y súbelo»): D1–D24 aprobadas, con
+> los hallazgos y «Los RF, uno a uno».
+>
 > **Hecha el 2026-12-13 (v0.0.102 a v0.0.105).** La ley de Vermeer y de Borst (1984) (la de la
 > fuente y la tabla, con la dilatancia de Rowe) en el motor, el modelo (archivo 20), los
 > resultados, el banco y la ventana; **el caso 066 cumple con 32 escalones por fila** (el peor,
@@ -254,12 +257,12 @@ es **gradual**, gobernado por la deformación plástica, que es otra cosa (D22).
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
-- [ ] La ley probada en un punto de Gauss contra su fuente y la identidad de RF-3
-- [ ] El caso 066 dentro de la tolerancia fijada antes de medir
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; la ficha `VER-CNS-01` con su «Seguimiento»
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria
+- [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
+- [x] La ley probada en un punto de Gauss contra su fuente y la identidad de RF-3
+- [x] El caso 066 dentro de la tolerancia fijada antes de medir
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog con lo encontrado; la ficha `VER-CNS-01` con su «Seguimiento»
 
 ## Los RF, uno a uno (2026-12-13)
 

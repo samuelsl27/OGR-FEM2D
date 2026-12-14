@@ -83,3 +83,5 @@ una tarea pide tocar `rust/`, se para y se propone la rama corta (AGENTS.md).
   *T8 y T9 hechas el 2026-12-13* (CHANGELOG_v0.0.105): 066 cumple con 32 escalones por fila (el
   peor, 0.61 %; con 16, 1.23 %), en la suite. Las partes A a D van en un commit, con la suite
   entera.
+
+*Cerrada el 2026-12-14 por la propietaria*, con D1–D24 aprobadas y los hallazgos aceptados.
