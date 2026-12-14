@@ -103,7 +103,7 @@ class TestTheFile:
             assert md.problems(m) == [], md.problems(m)
             text = ogr_file.dumps(m)
             d = json.loads(text)
-            assert d["format_version"] == 22 and d["materials"][0]["law"] == md.HARDENING_SOIL
+            assert d["format_version"] == 23 and d["materials"][0]["law"] == md.HARDENING_SOIL
             assert set(d["materials"][0]["parameters"]) == set(md.LAW_PARAMETERS[md.HARDENING_SOIL])
             back = ogr_file.loads(text)
             assert back == m and ogr_file.dumps(back) == text
@@ -111,6 +111,7 @@ class TestTheFile:
     def test_not_in_a_file_of_version_21(self):
         d = json.loads(ogr_file.dumps(_with(**GIVEN)))
         d["format_version"] = 21
+        d.pop("statistics")                             # spec 027
         try:
             ogr_file.loads(json.dumps(d))
         except ogr_file.FileFormatError as err:
@@ -119,6 +120,7 @@ class TestTheFile:
             raise AssertionError("the law was read in a file of version 21")
         d = json.loads(ogr_file.dumps(_models.tunnel()))
         d["format_version"] = 21
+        d.pop("statistics")                             # spec 027
         assert ogr_file.loads(json.dumps(d)) == _models.tunnel()      # read the same
 
 

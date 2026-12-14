@@ -164,6 +164,10 @@ class MainWindow(QMainWindow):
                  "project_settings")
         self._mk("solver_settings", "Calculation Settings...", self.act_solver_settings, None)
         self._mk("ssr_settings", "Strength Reduction...", self.act_ssr_settings, None)
+        # the probabilistic analysis (spec 027, T8)
+        self._mk("statistics_settings", "Probabilistic Settings...", self.act_statistics_settings,
+                 None)
+        self._mk("random_variables", "Random Variables...", self.act_random_variables, None)
         # the laboratory bench (spec 022, D17)
         self._mk("laboratory_test", "Laboratory Test...", self.act_laboratory, None)
         self._mk("ssr_area_search", "Add Search Area",
@@ -346,6 +350,7 @@ class MainWindow(QMainWindow):
         m = self.session.model
         self.analysis_label.setText(self.analysis_text())
         for key in ("project_settings", "solver_settings", "ssr_settings", "report",
+                    "statistics_settings", "random_variables",
                     "laboratory_test", "stage_insert",
                     "stage_rename", "field_stress",
                     "mesh_setup", "mesh_discretize", "mesh_generate", "define_materials",
@@ -707,6 +712,26 @@ class MainWindow(QMainWindow):
     def act_ssr_settings(self) -> None:
         if self.session.model is not None:
             self.ssr_settings_dialog().exec()
+
+    def statistics_settings_dialog(self):
+        """The dialog, connected: what it gives is one ``statistics_configure``
+        (spec 027, T8)."""
+        from .dialogs.statistics import StatisticsSettingsDialog
+        return StatisticsSettingsDialog(self.session.model,
+                                        self._applying("statistics_configure"), self)
+
+    def act_statistics_settings(self) -> None:
+        if self.session.model is not None:
+            self.statistics_settings_dialog().exec()
+
+    def random_variables_dialog(self):
+        """The random variables (spec 027, T8): each change, an operation."""
+        from .dialogs.statistics import RandomVariablesDialog
+        return RandomVariablesDialog(lambda: self.session.model, self.said, self)
+
+    def act_random_variables(self) -> None:
+        if self.session.model is not None:
+            self.random_variables_dialog().exec()
 
     def laboratory_dialog(self):
         """The laboratory test on a material of the model (spec 022, D17):

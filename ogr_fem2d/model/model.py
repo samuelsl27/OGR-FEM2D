@@ -3303,6 +3303,11 @@ def validate_document(m: Model) -> Model:
     return m
 
 
+def raise_problems(rule: str, where: str, messages) -> None:
+    """ModelError with one problem of ``rule`` at ``where`` per message."""
+    raise ModelError([Problem(rule, where, why) for why in messages])
+
+
 def refuse_new_problems(before: Model, after: Model) -> Model:
     """``after`` when it has no problem that ``before`` did not have;
     ModelError with the new ones otherwise (spec 006, T5). An edit of a

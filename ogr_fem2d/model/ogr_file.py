@@ -125,7 +125,13 @@ law ``hardening_soil`` with its parameters ``cohesion``, ``phi``, ``psi``,
 ``hs_k0``, ``hs_tension``, ``hs_ocr``, ``hs_smin``, ``hs_internal``
 (``calibrated`` or ``given``), ``hs_ei``, ``hs_alpha`` and ``hs_kskc``, only
 in a file of version 22; a file of version 21 is read the same and written
-back as 22.
+back as 22. 23 (spec 027, D17) adds to the file ``statistics``, the
+probabilistic analysis ({``active``, ``method``, ``samples``, ``seed``,
+``points``, ``variables``}, each variable {``target``, ``target_id``,
+``parameter``, ``distribution``, ``std_dev``, ``rel_min``, ``rel_max``,
+``correlated_with``, ``correlation``}; its means are the model's values,
+not written twice); a file of an earlier version is read with none, and is
+written back as 23.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -150,7 +156,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 22
+FORMAT_VERSION = 23
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -293,6 +299,7 @@ def to_dict(m: md.Model) -> dict:
         "tension_cracks": [{k: getattr(c, k) for k in CRACK_KEYS} for c in m.tension_cracks],
         "ubiquitous": {"families": _families_list(m.ubiquitous.families),
                        "rock": m.ubiquitous.rock},
+        "statistics": statistics_dict(m.statistics),
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -560,9 +567,12 @@ _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis"
         "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
         "liner_properties", "liners", "bolt_properties", "bolts", "joint_properties", "joints",
         "joint_networks", "interfaces", "piles", "infinite_pole", "flow_conditions", "flow",
-        "discharge_sections", "tension_cracks", "ubiquitous", "mesh_settings", "mesh")
+        "discharge_sections", "tension_cracks", "ubiquitous", "statistics", "mesh_settings",
+        "mesh")
+#: the keys of versions 21 and 22, which had no probabilistic analysis
+_TOP_22 = tuple(k for k in _TOP if k != "statistics")
 #: the keys of versions 15 to 20, which had no ubiquitous joints
-_TOP_20 = tuple(k for k in _TOP if k != "ubiquitous")
+_TOP_20 = tuple(k for k in _TOP_22 if k != "ubiquitous")
 #: the keys of versions 12 to 14, which had no tension cracks
 _TOP_14 = tuple(k for k in _TOP_20 if k != "tension_cracks")
 #: the keys of version 11, which had no flow
@@ -603,7 +613,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 21 else _TOP_20 if version >= 15
+    top = r.obj(data, "file", _TOP if version >= 23 else _TOP_22 if version >= 21
+                else _TOP_20 if version >= 15
                 else _TOP_14 if version >= 12
                 else _TOP_11 if version >= 11
                 else _TOP_10 if version >= 10
@@ -687,7 +698,51 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
                             if "discharge_sections" in d else ()),
         tension_cracks=(tuple(_tension_cracks(r, d["tension_cracks"]))
                         if "tension_cracks" in d else ()),
-        ubiquitous=_ubiquitous(r, d["ubiquitous"]) if "ubiquitous" in d else md.Ubiquitous())
+        ubiquitous=_ubiquitous(r, d["ubiquitous"]) if "ubiquitous" in d else md.Ubiquitous(),
+        statistics=(_statistics(r, d["statistics"]) if "statistics" in d
+                    else md.Statistics()))
+
+
+#: the keys of the probabilistic analysis and of a random variable (spec 027)
+STATISTICS_KEYS = ("active", "method", "samples", "seed", "points", "variables")
+VARIABLE_KEYS = ("target", "target_id", "parameter", "distribution", "std_dev", "rel_min",
+                 "rel_max", "correlated_with", "correlation")
+
+
+def statistics_dict(s: md.Statistics) -> dict:
+    return {"active": s.active, "method": s.method, "samples": s.samples, "seed": s.seed,
+            "points": s.points,
+            "variables": [{k: getattr(v, k) for k in VARIABLE_KEYS} for v in s.variables]}
+
+
+def _statistics(r, value):
+    o = r.obj(value, "statistics", STATISTICS_KEYS)
+    if o is None:
+        return md.Statistics()
+    ok = (r.typed(o["active"], "statistics, active", bool)
+          & r.typed(o["method"], "statistics, method", str)
+          & r.typed(o["samples"], "statistics, samples", int)
+          & r.typed(o["seed"], "statistics, seed", int)
+          & r.typed(o["points"], "statistics, points", int))
+    variables = []
+    for k, x in enumerate(r.lst(o["variables"], "statistics, variables")):
+        w = f"statistics, variables, {k}"
+        v = r.obj(x, w, VARIABLE_KEYS)
+        if v is None:
+            continue
+        if all((r.typed(v[n], f"{w}, {n}", str) for n in ("target", "target_id", "parameter",
+                                                        "distribution"))) \
+                and all([r.typed(v[n], f"{w}, {n}", _NUM) for n in ("std_dev", "rel_min",
+                                                                     "rel_max", "correlation")]) \
+                and r.typed(v["correlated_with"], f"{w}, correlated_with", str, nullable=True):
+            variables.append(md.RandomVariable(
+                v["target"], v["target_id"], v["parameter"], v["distribution"],
+                float(v["std_dev"]), float(v["rel_min"]), float(v["rel_max"]),
+                v["correlated_with"], float(v["correlation"])))
+    if not ok:
+        return md.Statistics()
+    return md.Statistics(o["active"], o["method"], o["samples"], o["seed"], o["points"],
+                         tuple(variables))
 
 
 def _families(r, value, w):

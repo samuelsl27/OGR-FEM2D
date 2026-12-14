@@ -64,6 +64,10 @@ KIND_TEXT = {"analysis": "Calculation", "mesh": "Meshing"}
 STATE_TEXT = {"queued": "Queued", "running": "Running", "done": "Done", "failed": "Failed",
               "cancelled": "Cancelled", "crashed": "Crashed"}
 
+#: the states of a sample of the probabilistic analysis (spec 027, D6)
+SAMPLE_TEXT = {"complete": "complete", "incomplete": "a stage did not converge",
+               "invalid": "a value the program does not take"}
+
 COLUMNS = ("Model", "Kind", "State", "Time (s)")
 
 
@@ -95,6 +99,9 @@ class ComputeWindow(QDialog):
         #: in it (spec 009, T17)
         self._ssr_begun: set = set()
         self._ssr_logged: dict[str, int] = {}
+        #: the samples of the probabilistic analysis logged, by job (spec 027)
+        self._samples_begun: set = set()
+        self._samples_logged: dict[str, int] = {}
         #: the job whose log is shown, and how many of its lines
         self._shown_log: tuple = (None, 0)
         #: job -> its final status, its summary text, whether its cancel killed it
@@ -328,11 +335,31 @@ class ComputeWindow(QDialog):
                       else tr("    trial %d: F = %.6g does not converge") % (k, factor))
         self._ssr_logged[job] = max(logged, len(heard))
 
+    def _samples(self, job: str, prog: dict) -> None:
+        """Log the samples of the probabilistic analysis heard since the
+        last reading (spec 027, D18): the progress carries every one
+        (``samples``: number, state)."""
+        heard = prog.get("samples") if isinstance(prog.get("samples"), list) else []
+        if prog.get("event") == calc.STATISTICS_STARTED or heard:
+            if job not in self._samples_begun:
+                self._samples_begun.add(job)
+                n = int(prog.get("samples_total") or prog.get("total") or 0)
+                base = prog.get("seconds")
+                self._say(job, tr("Probabilistic analysis: %d calculations after the base.") % n
+                          + ("" if base is None else " " + tr(
+                              "The base took %.1f s: about %.0f s in one process.")
+                              % (base, base * n)))
+        logged = self._samples_logged.get(job, 0)
+        for number, status in heard[logged:]:
+            self._say(job, tr("    sample %d: %s") % (number, tr(SAMPLE_TEXT.get(status, status))))
+        self._samples_logged[job] = max(logged, len(heard))
+
     def _heard(self, job: str, prog: dict) -> None:
         self._progress[job] = prog
         event, done = prog.get("event"), int(prog.get("done", 0))
         self._iterations(job, prog)
         self._trials(job, prog)
+        self._samples(job, prog)
         if event == calc.DONE:
             self._done_up_to(job, done, prog)
         elif event in (calc.STARTED, calc.ITERATION):
@@ -347,6 +374,7 @@ class ComputeWindow(QDialog):
             self._iterations(job, heard)
             self._done_up_to(job, written)
             self._trials(job, heard)
+            self._samples(job, heard)
             text = self._summary_done(job, s)
         elif state == "cancelled":
             killed = self._killed.get(job)
@@ -384,7 +412,7 @@ class ComputeWindow(QDialog):
                 text = tr("Complete: the stage is solved, written in %s.") % where
             else:
                 text = tr("Complete: the %d stages are solved, written in %s.") % (written, where)
-            return text + self._ssr_summary(s)
+            return text + self._ssr_summary(s) + self._statistics_summary(s)
         if status == store.INCOMPLETE:
             stopped = s.get("stopped_at")
             reason = str(s.get("reason", ""))
@@ -403,6 +431,15 @@ class ComputeWindow(QDialog):
                                                                engine) + reached
         return tr("Cancelled: the stages solved before are written, and the results say they "
                   "are cancelled.")
+
+    @staticmethod
+    def _statistics_summary(s: dict) -> str:
+        """The probabilistic analysis of a calculation done (spec 027)."""
+        if s.get("statistics_status") == store.COMPLETE:
+            return " " + tr("Probabilistic analysis: done (Interpret > Statistics).")
+        if s.get("statistics_reason"):
+            return " " + tr("Probabilistic analysis: %s") % s["statistics_reason"]
+        return ""
 
     @staticmethod
     def _ssr_summary(s: dict) -> str:
@@ -476,6 +513,9 @@ class ComputeWindow(QDialog):
         self.bar.setValue(min(done, total))
         if going and job in self._cancelling:
             self.stage_label.setText(tr("Cancelling..."))
+        elif going and prog.get("event") in (calc.STATISTICS_STARTED, calc.SAMPLE):
+            self.stage_label.setText(tr("Probabilistic analysis: %d of %d samples...") % (
+                int(prog.get("samples_done") or 0), int(prog.get("samples_total") or 0)))
         elif going and prog.get("event") in (calc.SSR_STARTED, calc.SSR_TRIAL):
             self.stage_label.setText(tr("Strength reduction: trial %d...")
                                      % (len(prog.get("ssr") or []) + 1))
@@ -486,7 +526,10 @@ class ComputeWindow(QDialog):
             self.stage_label.setText(tr("Starting the calculation..."))
         else:
             self.stage_label.setText(tr(STATE_TEXT.get(self._ended[job]["state"], "")))
-        if going and prog.get("event") == calc.SSR_TRIAL:
+        if going and prog.get("event") == calc.SAMPLE:
+            self.step_label.setText(tr("Samples that failed so far: %d.") % int(
+                prog.get("failed") or 0))
+        elif going and prog.get("event") == calc.SSR_TRIAL:
             self.step_label.setText(self.trial_text(prog))
         elif prog.get("event") == calc.DONE and prog.get("solved"):
             self.step_label.setText(tr("Stage %s: %d steps, last iteration %d.") % (

@@ -50,10 +50,10 @@ propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.115: el archivo, la huella, las operaciones y la lectura
 
-- [ ] T5. **El archivo 23 y la huella** (`ogr_file`, `formato.md`, `fingerprint`).
-- [ ] T6. **Las operaciones** (`statistics_configure`, `random_variable_*`, `statistics_get`) y la
+- [x] T5. **El archivo 23 y la huella** (`ogr_file`, `formato.md`, `fingerprint`).
+- [x] T6. **Las operaciones** (`statistics_configure`, `random_variable_*`, `statistics_get`) y la
   lectura (`results_field` con `statistic`, las consultas, `results/statistics.py`).
-- [ ] T7. **El informe**; el changelog, la versión 0.0.115, la suite entera.
+- [x] T7. **El informe**; el changelog, la versión 0.0.115, la suite entera.
 
   *Hecho cuando:* un modelo con variables se guarda, se abre, se calcula por `analysis_run` y su
   resumen dice los dos PF con su método, las falladas y la semilla; la media dibujada de una
@@ -61,12 +61,19 @@ propone la rama corta (AGENTS.md).
 
 ## Parte C — v0.0.116: la ventana
 
-- [ ] T8. **El menú Statistics, sus diálogos, la estadística en la interpretación, el resumen y la
+- [x] T8. **El menú Statistics, sus diálogos, la estadística en la interpretación, el resumen y la
   sensibilidad**; la traducción; la lista por componente de la guía; el changelog, la versión
   0.0.116, la suite entera.
 
 ## Parte D — v0.0.117: el caso y el cierre
 
-- [ ] T9. **069**: la medida (A a C), el test.
-- [ ] T10. **Cierre**: «Los RF, uno a uno» en `spec.md`; las fichas `VER-SLP-91` y `EJ-SEE-03`; el
+- [x] T9. **069**: la medida (A a C), el test.
+- [x] T10. **Cierre**: «Los RF, uno a uno» en `spec.md`; las fichas `VER-SLP-91` y `EJ-SEE-03`; el
   plan de desarrollo; el changelog, la versión 0.0.117, la suite entera.
+
+  *T5 a T10 hechas el 2026-12-14* (CHANGELOG_v0.0.115 a v0.0.117): el archivo 23, la huella, las
+  operaciones, la lectura y el informe; la ventana (el menú Statistics, sus dos diálogos, el
+  estadístico en la interpretación, el resumen y la sensibilidad); **069 cumple** (A 0.366 % y
+  0.388 %, B 0.372 % y 0.417 %, C 2.1·10⁻¹⁴, frente a 0.5 % y 10⁻⁹). Las partes B a D van en un
+  commit, con la suite entera. Pendiente: el OK de la propietaria a D1–D26 y a los hallazgos.
+

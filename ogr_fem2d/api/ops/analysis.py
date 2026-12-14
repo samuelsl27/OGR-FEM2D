@@ -198,6 +198,7 @@ def analysis_run(ws, project_id: Optional[str] = None, variant: str = DEFAULT_VA
             translate.to_engine(m)                  # what would fail at once
             if m.ssr.active:
                 translate.ssr_input(m)              # and what the SSR cannot reduce
+            calc.statistics_input(m)               # and a point of the estimates (spec 027)
         results = str(calc.results_path(handle.path))
         job = ws.jobs.start("analysis", {"model": m, "model_path": str(handle.path)}, handle.id,
                             handle.document_hash(), {"variant": variant, "results": results})

@@ -27,7 +27,12 @@ El modelo del caso 005: hueco de radio a = 1 m en un cuadrado de semilado 100 m,
 MPa, ν = 0.2 (en elasticidad plana con el hueco libre, σθ no depende de E ni de ν); T6, 28 066
 elementos, la malla guardada. **La tensión de campo**, la del ejemplo de T08 (compresión positiva):
 σ1 = **30 MPa**, horizontal (ángulo 0), σ3 = **15 MPa**, σz = 10 MPa. **Las variables**: σ1, normal,
-**s1 = 5 MPa**; σ3, normal, **s3 = 2 MPa**; límites relativos ±3σ (15–45 y 9–21 MPa); independientes.
+**s1 = 5 MPa**; σ3, normal, **s3 = 2 MPa**; límites relativos ±2σ (20–40 y 11–19 MPa); independientes.
+
+> **Cambiado al escribir el modelo, antes de medir** (2026-12-14, spec 027, T9): los límites eran
+> ±3σ (15–45 y 9–21 MPa), y con ellos una muestra puede tener σ1 < σ3, que el modelo niega (σ1 es la
+> mayor: regla `field`). Con ±2σ los dos rangos no se tocan. El truncamiento no entra en (A), que lee
+> solo σ, ni en (B), que compara con Kirsch en las mismas muestras: no mueve ninguna referencia.
 
 ## Valor esperado y de dónde sale
 
@@ -61,4 +66,6 @@ En r = a, con c = cos 2θ (θ desde x): σθ = (1 − 2c) σ1 + (1 + 2c) σ3 (JC
 
 ## Seguimiento
 
-- [ ] Medido (spec 027, T9)
+- [x] Medido (spec 027, T9, 2026-12-14, v0.0.117): **cumple**. En los 212 puntos de integración
+  del contorno, el peor: (A) la media a 0.366 % y la desviación a 0.388 %; (B) 0.372 % y 0.417 %
+  (8 muestras, semilla 1); (C) 2.1·10⁻¹⁴. Unos 2 min (`tests/test_case_069_v0117.py`).

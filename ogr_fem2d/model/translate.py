@@ -793,6 +793,7 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
                     say("fem.deciding.point_loads.why")))
     out += construction_values(m)
     out += ssr_values(m)
+    out += statistics_values(m)
     out += water_values(m)
     out += flow_values(m)
     out += consolidation_values(m)
@@ -802,6 +803,63 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += joint_values(m)
     out += jointed_values(m)
     out += interface_values(m)
+    return out
+
+
+def statistics_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the probabilistic analysis (rule 12; spec 027, D4, D8,
+    D9, D11, D13, D14), when it is done: its method, its samples, seed or
+    points (the program's default or the user's), how the standard
+    deviation of an output is taken, and every variable with its mean (the
+    model's value), its scatter and its correlation."""
+    from . import statistics as stx
+    from .report_messages import say
+    s = m.statistics
+    if not s.active:
+        return []
+    default = md.Statistics()
+
+    def why(name):
+        return say("fem.deciding.statistics_default" if getattr(s, name) == getattr(default, name)
+                   else "fem.deciding.solver_user")
+
+    out = [(say("fem.deciding.statistics_method"), s.method,
+            say("fem.deciding.statistics_method.why"))]
+    if s.method in (md.MONTE_CARLO, md.LATIN_HYPERCUBE):
+        out += [(say("fem.deciding.statistics_samples"), s.samples, why("samples")),
+                (say("fem.deciding.statistics_seed"), s.seed, why("seed")),
+                (say("fem.deciding.statistics_deviation"),
+                 say("fem.deciding.statistics_deviation.sample"),
+                 say("fem.deciding.statistics_deviation.why"))]
+    elif s.method == md.POINT_ESTIMATE:
+        out.append((say("fem.deciding.statistics_deviation"),
+                    say("fem.deciding.statistics_deviation.population"),
+                    say("fem.deciding.statistics_deviation.why")))
+    else:
+        out.append((say("fem.deciding.statistics_points"), s.points, why("points")))
+    for v in s.variables:
+        mean = stx.value_of(m, v.key)
+        name = stx.variable_name(v).replace("random variable ", "")
+        if mean is None:
+            continue
+        lo, hi = stx.low_high(v, mean)
+        if s.method == md.POINT_ESTIMATE:
+            value = say("fem.deciding.statistics_variable.point", mean=f"{mean:g}",
+                        std=f"{v.std_dev:g}")
+        elif s.method == md.SENSITIVITY:
+            value = say("fem.deciding.statistics_variable.swept", mean=f"{mean:g}",
+                        low=f"{lo:g}", high=f"{hi:g}")
+        else:
+            value = say("fem.deciding.statistics_variable.value", mean=f"{mean:g}",
+                        distribution=v.distribution, std=f"{v.std_dev:g}",
+                        low=f"{abs(v.rel_min):g}", high=f"{abs(v.rel_max):g}")
+        out.append((say("fem.deciding.statistics_variable", variable=name), value,
+                    say("fem.deciding.statistics_variable.why")))
+        if v.correlated_with is not None and s.method in (md.MONTE_CARLO, md.LATIN_HYPERCUBE):
+            out.append((say("fem.deciding.statistics_correlation", variable=name),
+                        say("fem.deciding.statistics_correlation.value", rho=f"{v.correlation:g}",
+                            other=v.correlated_with),
+                        say("fem.deciding.statistics_correlation.why")))
     return out
 
 

@@ -85,7 +85,7 @@ class TestTheFile:
         assert md.problems(m) == [], md.problems(m)
         text = ogr_file.dumps(m)
         d = json.loads(text)
-        assert d["format_version"] == 22
+        assert d["format_version"] == 23
         assert d["materials"][0]["families"] == [{"inclination": 30.0, "property": "weak"},
                                                  {"inclination": -60.5, "property": "bb"}]
         assert d["ubiquitous"] == {"families": [{"inclination": 45.0, "property": "bb"}],
@@ -96,6 +96,7 @@ class TestTheFile:
     def test_version_20(self):
         d = json.loads(ogr_file.dumps(_with(())))
         d["format_version"] = 20
+        d.pop("statistics")                             # spec 027
         del d["ubiquitous"]
         for x in d["materials"]:
             del x["families"]
@@ -103,6 +104,7 @@ class TestTheFile:
         assert back.materials[0].families == () and back.ubiquitous == md.Ubiquitous()
         d = json.loads(ogr_file.dumps(_with()))
         d["format_version"] = 20
+        d.pop("statistics")                             # spec 027
         del d["ubiquitous"]
         try:
             ogr_file.loads(json.dumps(d))

@@ -53,6 +53,16 @@ session, and are read only through the operations (``results_open``,
   chart, not modal;
 * **the displacement vectors** (View): an arrow per node, the largest drawn
   as a twentieth of the model, its scale said in the legend;
+* **the probabilistic analysis** (spec 027, T8; D19): with results that
+  have one, the selector «Statistic» draws, instead of the calculation with
+  the means (the base), the mean, the standard deviation or the
+  coefficient of variation of the quantity, or the probability of yielding
+  of each element (the same in Interpret > Statistics); the legend says
+  which, with the method and the samples; Statistics > Summary says the
+  method, the samples and those that failed, and with a strength reduction
+  the two probabilities of failure, each with its method (the threshold
+  asked: 1 by default), and the histogram; Statistics > Sensitivity Plot,
+  the factor and the largest displacement of every variable swept;
 * **results that are not valid are said**, above the canvas and in the
   legend and the title: stale (of another model), incomplete or cancelled
   (only the stages written). They are shown, as the operations show them
@@ -137,6 +147,13 @@ STATE_TEXT = {
 #: the states of the results, as the panel of what decided it says them
 STATE_WORD = {"valid": "Valid", "stale": "Stale", "incomplete": "Incomplete",
               "cancelled": "Cancelled"}
+#: the statistics of the probabilistic analysis (spec 027, D19), as the window offers them
+STATISTIC_NAMES = (("base", "Base (the calculation with the means)"), ("mean", "Mean"),
+                   ("std", "Standard deviation"), ("cv", "Coefficient of variation"),
+                   ("yield", "Probability of yielding"))
+#: the methods, as the legend says them
+METHOD_TEXT = {"point_estimate": "point estimates", "monte_carlo": "Monte Carlo",
+               "latin_hypercube": "Latin hypercube", "sensitivity": "sensitivity"}
 #: the queries drawn on the canvas
 QUERY_PEN = "#111111"
 #: the marks of the yielded points, of those at their residual strength and
@@ -418,6 +435,10 @@ class InterpretWindow(QMainWindow):
         self._defaulted = False
         #: the scale of the vectors drawn (model length per unit of displacement), or None
         self.vector_scale: Optional[float] = None
+        #: the probabilistic analysis of the results (results_open's ``statistics``), and
+        #: the statistic drawn (spec 027)
+        self.statistics: Optional[dict] = None
+        self.statistic = "base"
 
         self.view = ResultsView()
         self.view.cursor_moved.connect(self.show_value)
@@ -466,6 +487,10 @@ class InterpretWindow(QMainWindow):
         self.range_box.currentIndexChanged.connect(self._range_chosen)
         self.trial_box = QComboBox()
         self.trial_box.currentIndexChanged.connect(self._trial_chosen)
+        self.statistic_box = QComboBox()
+        for key, text in STATISTIC_NAMES:
+            self.statistic_box.addItem(tr(text), key)
+        self.statistic_box.currentIndexChanged.connect(self._statistic_chosen)
         self.value_label = QLabel()
         self.statusBar().addPermanentWidget(self.value_label, 1)
         self._build_actions()
@@ -481,6 +506,9 @@ class InterpretWindow(QMainWindow):
         bar.addSeparator()
         bar.addWidget(QLabel(tr("Trial:") + " "))
         bar.addWidget(self.trial_box)
+        bar.addSeparator()
+        bar.addWidget(QLabel(tr("Statistic:") + " "))
+        bar.addWidget(self.statistic_box)
         self.resize(1100, 720)
 
     # ------------------------------------------------------------ actions
@@ -537,6 +565,16 @@ class InterpretWindow(QMainWindow):
         self._mk("query_history", "Through the Stages at a Point...",
                  lambda: self.pick("history"))
         self._mk("query_clear", "Clear the Queries Drawn", self.act_query_clear)
+        # the probabilistic analysis (spec 027, T8)
+        group = QActionGroup(self)
+        for key, text in STATISTIC_NAMES:
+            act = self._mk("statistic_" + key, text,
+                           lambda _c=False, k=key: self.set_statistic(k))
+            act.setCheckable(True)
+            group.addAction(act)
+        self._actions["statistic_base"].setChecked(True)
+        self._mk("statistics_summary", "Summary...", self.act_statistics_summary)
+        self._mk("sensitivity_plot", "Sensitivity Plot...", self.act_sensitivity_plot)
         self._mk("window_model", "Model", self.act_model)
         self._mk("report", "Report...", lambda: self.main.act_report())
         self._mk("close", "Close", self.close)
@@ -550,6 +588,8 @@ class InterpretWindow(QMainWindow):
                  ("Joints", ("joint_values", "joint_table", "show_joint_states", "-",
                              "ubiquitous")),
                  ("Flow", ("flow_results", "show_flow")),
+                 ("Statistics", tuple("statistic_" + k for k, _t in STATISTIC_NAMES)
+                  + ("-", "statistics_summary", "sensitivity_plot")),
                  ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors",
                            "support_diagram")),
                  ("Window", ("window_model",)))
@@ -573,8 +613,10 @@ class InterpretWindow(QMainWindow):
         self.stages = got["stages"]
         self.opened_info = got
         self.ssr = got.get("ssr")
+        self.statistics = got.get("statistics")
         self._merges.clear()                       # the results may be others
         self._fill_trials()
+        self._fill_statistics()
         if not self.stages:
             text = tr("No results to show: %s") % (got.get("message") or self.state)
             self.statusBar().showMessage(text, 15000)
@@ -893,6 +935,8 @@ class InterpretWindow(QMainWindow):
     def _trial_chosen(self, _k: int) -> None:
         self.trial = self.trial_box.currentData()
         self.stage_tabs.setEnabled(self.trial is None)
+        if self.statistics is not None:              # a trial is of the base (spec 027)
+            self.statistic_box.setEnabled(self.trial is None and bool(self.statistics.get("stages")))
         self.redraw()
 
     def where(self) -> dict:
@@ -1091,10 +1135,14 @@ class InterpretWindow(QMainWindow):
     # ------------------------------------------------------------ drawing
     def factor(self, quantity: Optional[str] = None) -> float:
         """The units shown in one unit kept, of ``quantity``."""
+        if quantity is None and self.drawn_statistic() in ("cv", "yield"):
+            return 1.0                       # a ratio (spec 027)
         uq = UNIT_Q[qt.get(quantity or self.quantity).unit]
         return 1.0 if uq is None else units.to_user_value(self.session.model, 1.0, uq)
 
     def unit_text(self, quantity: Optional[str] = None) -> str:
+        if quantity is None and self.drawn_statistic() in ("cv", "yield"):
+            return tr("dimensionless")
         q = qt.get(quantity or self.quantity)
         uq = UNIT_Q[q.unit]
         if uq is not None:
@@ -1113,6 +1161,8 @@ class InterpretWindow(QMainWindow):
         kw = {"quantity": self.quantity, "absolute": self.absolute,
               "range_mode": self.range_mode, "allow_invalid": True, "as_arrays": True,
               **self.where()}
+        if self.drawn_statistic() != "base":
+            kw.update(statistic=self.statistic, absolute=False)
         if self.range_mode == drawing.CUSTOM:
             lo, hi = sorted((s.vmin / f, s.vmax / f))
             kw.update(low=lo, high=hi)
@@ -1235,7 +1285,15 @@ class InterpretWindow(QMainWindow):
         q = qt.get(self.quantity)
         st = self.stages[self.stage_tabs.currentIndex()]
         lines = [f"{tr(q.name(m.analysis))} [{self.unit_text()}]"]
-        if self.absolute:
+        stat = self.drawn_statistic()
+        if stat == "yield":
+            lines = [tr("Probability of yielding of each element [dimensionless]")]
+        if stat != "base":
+            info = self.statistics or {}
+            lines.insert(0, tr("%s of the probabilistic analysis: %s, %d samples") % (
+                tr(dict(STATISTIC_NAMES)[stat]), tr(METHOD_TEXT.get(info.get("method"), "")),
+                int(info.get("computed") or 0)))
+        if self.absolute and stat == "base":
             lines.append(tr("Absolute value"))
         lines.append(tr(CONVENTION_TEXT[q.convention]))
         trial = None if self.trial is None else next(
@@ -1366,11 +1424,174 @@ class InterpretWindow(QMainWindow):
         self.view.show_field(self.view.drawn, self.view.opacity)
 
     # ------------------------------------------------------------ the cursor
+    # ------------------------------------------------- the probabilistic analysis
+    def _fill_statistics(self) -> None:
+        """The selector of the statistic (spec 027): on with results that have
+        a probabilistic analysis with statistics, off (and the base) without,
+        saying why; the summary and the sensitivity plot the same."""
+        from ogr_ui import disabled_reasons
+        info = self.statistics
+        on = bool(info and info.get("stages"))
+        why = tr("These results have no probabilistic analysis: Statistics > Probabilistic "
+                 "Settings and Statistics > Random Variables, then Compute.")
+        if info and not info.get("stages"):
+            why = tr("This probabilistic analysis has no statistics of the fields (a "
+                     "sensitivity, or samples missing): Statistics > Summary.")
+        if not on:
+            self.statistic = "base"
+        self.statistic_box.blockSignals(True)
+        self.statistic_box.setCurrentIndex(max(self.statistic_box.findData(self.statistic), 0))
+        self.statistic_box.blockSignals(False)
+        self.statistic_box.setEnabled(on and self.trial is None)
+        self.statistic_box.setToolTip("" if on else why)
+        for key, _t in STATISTIC_NAMES[1:]:
+            disabled_reasons.gate(self._actions["statistic_" + key], on, why)
+        self._actions["statistic_" + self.statistic].setChecked(True)
+        disabled_reasons.gate(self._actions["statistics_summary"], info is not None, tr(
+            "These results have no probabilistic analysis: Statistics > Probabilistic "
+            "Settings, then Compute."))
+        disabled_reasons.gate(self._actions["sensitivity_plot"],
+                              bool(info) and info.get("method") == "sensitivity", tr(
+                                  "These results have no sensitivity: Statistics > "
+                                  "Probabilistic Settings, method Sensitivity, then Compute."))
+
+    def drawn_statistic(self) -> str:
+        """The statistic drawn: the base with a trial of the strength
+        reduction (its trials are of the base)."""
+        return self.statistic if self.trial is None else "base"
+
+    def set_statistic(self, key: str) -> None:
+        self.statistic_box.setCurrentIndex(max(self.statistic_box.findData(key), 0))
+
+    def _statistic_chosen(self, _k: int) -> None:
+        self.statistic = self.statistic_box.currentData() or "base"
+        self._actions["statistic_" + self.statistic].setChecked(True)
+        self.redraw()
+
+    def statistic_at(self, x: float, y: float) -> str:
+        """The statistic drawn at (x, y), as the status bar says it."""
+        try:
+            got = self.session.call("statistics_query", quantity=self.quantity,
+                                    statistic=self.statistic, x=x, y=y, allow_invalid=True,
+                                    stage=self.stage_id)
+        except OgrApiError as err:
+            return fem_i18n.say(getattr(err, "message", str(err)))
+        m = self.session.model
+        name = tr(dict(STATISTIC_NAMES)[self.statistic])
+        f = self.factor()
+        out = []
+        for row in got["rows"]:
+            if row["value"] is None:
+                out.append(f"{name}: " + tr(REASON_TEXT.get(row.get("reason", ""),
+                                                           row.get("reason", ""))))
+            else:
+                out.append(f"{name} = {units.number(row['value'] * f)} {self.unit_text()}")
+        ux, uy = units.to_user(m, (x, y))
+        return (f"x = {units.number(ux)}, y = {units.number(uy)} {units.length_label(m)}: "
+                + "; ".join(out))
+
+    def statistics_summary_html(self, threshold: float = 1.0) -> Optional[str]:
+        """The summary of the probabilistic analysis (spec 027, D10, D19), in
+        HTML; None without one (said)."""
+        from html import escape
+        try:
+            got = self.session.call("statistics_get", threshold=threshold, allow_invalid=True)
+        except OgrApiError as err:
+            self._said(err)
+            return None
+        rows = [(tr("Method"), tr(METHOD_TEXT.get(got["method"], got["method"]))),
+                (tr("Samples"), tr("%d of %d computed: %d complete, %d with a stage that did "
+                                   "not converge, %d that the program does not take")
+                 % (got["computed"], got["planned"], got["counts"]["complete"],
+                    got["counts"]["incomplete"], got["counts"]["invalid"]))]
+        if got["seed"] is not None:
+            rows.append((tr("Seed of the generator"), str(got["seed"])))
+        for v in got["variables"]:
+            rows.append((tr("Random variable"), f"{v['name']}: {units.number(v['mean'])}"))
+        for f_ in got["failed"]:
+            rows.append((tr("Sample %d") % f_["sample"], f_["reason"]))
+        ssr = got.get("ssr")
+        if ssr is not None and got["method"] != "sensitivity":
+            mean, std = ssr["mean"], ssr["std"]
+            rows.append((tr("Factor of safety"), tr("no factor to combine") if mean is None
+                         else tr("mean %s, standard deviation %s (%d samples with a factor)")
+                         % (units.number(mean), "-" if std is None else units.number(std),
+                            ssr["with_factor"])))
+            for key, label in (("pf_normal", "Probability of failure (normal)"),
+                               ("pf_fraction", "Probability of failure (fraction)")):
+                pf = ssr.get(key)
+                if pf is not None and pf["value"] is not None:
+                    rows.append((tr(label) + " " + tr("F < %s") % units.number(threshold),
+                                 f"{units.number(100 * pf['value'])} % — " + tr(pf["method"])))
+            if ssr.get("reliability_index") is not None:
+                rows.append((tr("Reliability index β"), units.number(ssr["reliability_index"])))
+            hist = ssr.get("histogram") or []
+            if hist:
+                rows.append((tr("Histogram of the factors"), "; ".join(
+                    f"{units.number(c)}: {k}" for c, k in hist if k)))
+        body = "".join(f"<tr><td>{escape(a)}</td><td>{escape(b)}</td></tr>" for a, b in rows)
+        return f"<table>{body}</table>"
+
+    def act_statistics_summary(self):
+        """The summary in its own window, with the threshold asked (1 by
+        default, D10); None without a summary."""
+        if self.statistics is None:
+            return None
+        value, ok = QInputDialog.getDouble(self, tr("Probabilistic Summary"),
+                                           tr("Threshold of the factor of safety (F < u):"),
+                                           1.0, 0.0, 100.0, 3)
+        html = self.statistics_summary_html(value if ok else 1.0)
+        if html is None:
+            return None
+        box = QTextBrowser()
+        box.setWindowTitle(tr("Probabilistic Summary"))
+        box.setHtml(html)
+        box.resize(640, 480)
+        box.show()
+        self.query_windows.append(box)
+        return box
+
+    def sensitivity_series(self) -> list:
+        """The curves of the sensitivity: [(label, xs, ys)] of the factor of
+        each variable (or, without a strength reduction, the largest
+        displacement of the last stage, in the units shown)."""
+        try:
+            got = self.session.call("statistics_get", allow_invalid=True)
+        except OgrApiError as err:
+            self._said(err)
+            return []
+        m = self.session.model
+        f = units.to_user_value(m, 1.0, UNIT_Q[qt.LENGTH])
+        out = []
+        for c in got.get("sensitivity") or []:
+            if any(v is not None for v in c["factor"]):
+                pts = [(x, y) for x, y in zip(c["x"], c["factor"]) if y is not None]
+                out.append((c["variable"], [p[0] for p in pts], [p[1] for p in pts]))
+            else:
+                pts = [(x, ys[-1]) for x, ys in zip(c["x"], c["largest"]) if ys and ys[-1] is not None]
+                out.append((c["variable"], [p[0] for p in pts], [p[1] * f for p in pts]))
+        return out
+
+    def act_sensitivity_plot(self):
+        """The curves of the sensitivity in their own window; None without."""
+        series = self.sensitivity_series()
+        if not series:
+            return None
+        from ogr_ui.xy_chart import show_xy_chart
+        has_ssr = bool((self.ssr or {}).get("trials"))
+        return show_xy_chart(self, tr("Sensitivity Plot"), series,
+                             tr("Value of the variable (the model's units)"),
+                             tr("Factor of safety F") if has_ssr else
+                             tr("Largest displacement of the last stage (%s)")
+                             % units.length_label(self.session.model))
+
     def value_at(self, x: float, y: float) -> str:
         """The value at (x, y) in the stage shown, as the status bar says
         it; the query's, interpolated exactly (D11)."""
         if not self.stages:
             return ""
+        if self.drawn_statistic() != "base":
+            return self.statistic_at(x, y)
         try:
             got = self.session.call("results_query", quantity=self.quantity, kind="at",
                                     x=x, y=y, allow_invalid=True, **self.where())

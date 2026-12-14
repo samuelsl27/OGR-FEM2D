@@ -2055,4 +2055,195 @@ ES = {
         "usa, cada una con la dispersión que su método lee (una desviación típica, o los "
         "límites relativos), y correlaciones dentro de un mismo objeto: Estadística > "
         "Variables aleatorias, o Estadística > Ajustes del análisis probabilístico.",
+    # El análisis probabilístico en la ventana (spec 027, parte C)
+    '    sample %d: %s':
+        '    muestra %d: %s',
+    '%d of %d computed: %d complete, %d with a stage that did not converge, %d that the program does not take':
+        '%d de %d calculadas: %d completas, %d con una fase que no convergió, %d que el programa no admite',
+    '%s of the probabilistic analysis: %s, %d samples':
+        '%s del análisis probabilístico: %s, %d muestras',
+    'A parameter is added with a standard deviation of a tenth of its mean and its limits at three deviations (the three-sigma rule): change them to your data.':
+        'Un parámetro se añade con una desviación típica de la décima parte de su media y sus límites a tres desviaciones (la regla de las tres sigmas): cámbialos por tus datos.',
+    'Calculations after the base: %d (%d random variables).':
+        'Cálculos después del base: %d (%d variables aleatorias).',
+    'Defaults of the program: %s, %d samples, seed %d, %d points.':
+        'Valores por defecto del programa: %s, %d muestras, semilla %d, %d puntos.',
+    'Do the probabilistic analysis when computing':
+        'Hacer el análisis probabilístico al calcular',
+    'Every parameter the model uses has its variable, or the model uses none yet.':
+        'Cada parámetro que usa el modelo tiene ya su variable, o el modelo aún no usa ninguno.',
+    'Factor of safety':
+        'Factor de seguridad',
+    'Field stress, stratum %s':
+        'Tensión de campo, estrato %s',
+    'Histogram of the factors':
+        'Histograma de los factores',
+    'Joint property %s':
+        'Propiedad de junta %s',
+    'Largest displacement of the last stage (%s)':
+        'Mayor desplazamiento de la última fase (%s)',
+    'Material %s':
+        'Material %s',
+    'More than %d calculations: each takes about the time of the calculation with the means, divided among the processes of Analysis > Calculation Settings.':
+        'Más de %d cálculos: cada uno tarda más o menos lo que el cálculo con las medias, repartidos entre los procesos de Análisis > Ajustes del cálculo.',
+    'Only Monte Carlo and the Latin hypercube draw samples.':
+        'Solo Monte Carlo y el hipercubo latino sacan muestras.',
+    'Only Monte Carlo and the Latin hypercube use the generator.':
+        'Solo Monte Carlo y el hipercubo latino usan el generador.',
+    'Only the sensitivity sweeps the variables.':
+        'Solo la sensibilidad barre las variables.',
+    'Parameter:':
+        'Parámetro:',
+    'Points per variable (sensitivity)':
+        'Puntos por variable (sensibilidad)',
+    'Probabilistic Settings':
+        'Ajustes del análisis probabilístico',
+    'Probabilistic Settings...':
+        'Ajustes del análisis probabilístico...',
+    'Random Variables...':
+        'Variables aleatorias...',
+    'Probabilistic Summary':
+        'Resumen probabilístico',
+    'Probabilistic analysis: %d calculations after the base.':
+        'Análisis probabilístico: %d cálculos después del base.',
+    'Probabilistic analysis: %d of %d samples...':
+        'Análisis probabilístico: %d de %d muestras...',
+    'Probabilistic analysis: %s':
+        'Análisis probabilístico: %s',
+    'Probabilistic analysis: done (Interpret > Statistics).':
+        'Análisis probabilístico: hecho (Interpretar > Estadística).',
+    'Probability of yielding of each element [dimensionless]':
+        'Probabilidad de plastificación de cada elemento [adimensional]',
+    'Random Variables':
+        'Variables aleatorias',
+    'Reliability index β':
+        'Índice de fiabilidad β',
+    'Sample %d':
+        'Muestra %d',
+    'Samples (Monte Carlo, Latin hypercube)':
+        'Muestras (Monte Carlo, hipercubo latino)',
+    'Samples that failed so far: %d.':
+        'Muestras que han fallado hasta ahora: %d.',
+    'Seed of the generator':
+        'Semilla del generador',
+    'Sensitivity Plot':
+        'Gráfico de sensibilidad',
+    'Sensitivity Plot...':
+        'Gráfico de sensibilidad...',
+    'Summary...':
+        'Resumen...',
+    'Statistic:':
+        'Estadístico:',
+    'The base took %.1f s: about %.0f s in one process.':
+        'El base tardó %.1f s: unos %.0f s en un proceso.',
+    "The mean of every random variable is the model's value (Properties, Loading > Field Stress): it is not edited here. The relative minimum and maximum are distances below and above the mean. The point estimates read the standard deviation only; the sensitivity sweeps from the minimum to the maximum.":
+        'La media de cada variable aleatoria es el valor del modelo (Propiedades, Carga > Tensión de campo): aquí no se edita. El mínimo y el máximo relativos son distancias por debajo y por encima de la media. Las estimas puntuales solo leen la desviación típica; la sensibilidad barre del mínimo al máximo.',
+    'The model has no random variable yet: Statistics > Random Variables.':
+        'El modelo aún no tiene variables aleatorias: Estadística > Variables aleatorias.',
+    'The probabilistic analysis calculates the model again with its random variables (Statistics > Random Variables) and gives the mean and the standard deviation of every quantity and, with a strength reduction, the probability of failure. The calculation with the means is the one of always.':
+        'El análisis probabilístico calcula otra vez el modelo con sus variables aleatorias (Estadística > Variables aleatorias) y da la media y la desviación típica de cada magnitud y, con una reducción de resistencia, la probabilidad de rotura. El cálculo con las medias es el de siempre.',
+    'There is no random variable.':
+        'No hay ninguna variable aleatoria.',
+    'These results have no probabilistic analysis: Statistics > Probabilistic Settings and Statistics > Random Variables, then Compute.':
+        'Estos resultados no tienen análisis probabilístico: Estadística > Ajustes del análisis probabilístico y Estadística > Variables aleatorias, y luego Calcular.',
+    'These results have no probabilistic analysis: Statistics > Probabilistic Settings, then Compute.':
+        'Estos resultados no tienen análisis probabilístico: Estadística > Ajustes del análisis probabilístico, y luego Calcular.',
+    'These results have no sensitivity: Statistics > Probabilistic Settings, method Sensitivity, then Compute.':
+        'Estos resultados no tienen sensibilidad: Estadística > Ajustes del análisis probabilístico, método Sensibilidad, y luego Calcular.',
+    'This probabilistic analysis has no statistics of the fields (a sensitivity, or samples missing): Statistics > Summary.':
+        'Este análisis probabilístico no tiene estadísticos de los campos (una sensibilidad, o faltan muestras): Estadística > Resumen.',
+    'Threshold of the factor of safety (F < u):':
+        'Umbral del factor de seguridad (F < u):',
+    "Value of the variable (the model's units)":
+        'Valor de la variable (en las unidades del modelo)',
+    'mean %s, standard deviation %s (%d samples with a factor)':
+        'media %s, desviación típica %s (%d muestras con factor)',
+    'Point estimates (Rosenblueth)':
+        'Estimas puntuales (Rosenblueth)',
+    'Monte Carlo':
+        'Monte Carlo',
+    'Latin hypercube':
+        'Hipercubo latino',
+    'Sensitivity':
+        'Sensibilidad',
+    'Two points per variable, mean - sigma and mean + sigma: 2^n calculations. It reads the standard deviation only, and takes independent variables.':
+        'Dos puntos por variable, media - sigma y media + sigma: 2^n cálculos. Solo lee la desviación típica, y toma variables independientes.',
+    'Samples drawn from each distribution, truncated by the relative limits; the seed makes them the same every time.':
+        'Muestras sacadas de cada distribución, truncadas por los límites relativos; la semilla las hace las mismas cada vez.',
+    "As Monte Carlo, each variable's range in equal strata, one sample in each: smoother with fewer samples.":
+        'Como Monte Carlo, con el rango de cada variable en estratos iguales y una muestra en cada uno: más suave con menos muestras.',
+    'Every variable alone from its minimum to its maximum, the others at their means: the curve of the factor and of the largest displacement.':
+        'Cada variable sola, de su mínimo a su máximo, las demás en su media: la curva del factor y la del mayor desplazamiento.',
+    'Normal':
+        'Normal',
+    'Triangular':
+        'Triangular',
+    'Beta':
+        'Beta',
+    'Exponential':
+        'Exponencial',
+    'Lognormal':
+        'Lognormal',
+    'Gamma':
+        'Gamma',
+    "Mean (the model's)":
+        'Media (la del modelo)',
+    'Distribution':
+        'Distribución',
+    'Standard deviation':
+        'Desviación típica',
+    'Relative minimum':
+        'Mínimo relativo',
+    'Relative maximum':
+        'Máximo relativo',
+    'Correlated with':
+        'Correlacionada con',
+    'Correlation':
+        'Correlación',
+    'Base (the calculation with the means)':
+        'Base (el cálculo con las medias)',
+    'Mean':
+        'Media',
+    'Coefficient of variation':
+        'Coeficiente de variación',
+    'Probability of yielding':
+        'Probabilidad de plastificación',
+    'point estimates':
+        'estimas puntuales',
+    'sensitivity':
+        'sensibilidad',
+    'complete':
+        'completa',
+    'a stage did not converge':
+        'una fase no convergió',
+    'a value the program does not take':
+        'un valor que el programa no admite',
+    'Probability of failure (normal)':
+        'Probabilidad de rotura (normal)',
+    'Probability of failure (fraction)':
+        'Probabilidad de rotura (fracción)',
+    'Unit weight γ':
+        'Peso específico γ',
+    'K (in plane)':
+        'K (en el plano)',
+    'Kz (out of plane)':
+        'Kz (fuera del plano)',
+    'σ1 (major, in plane)':
+        'σ1 (mayor, en el plano)',
+    'σ3 (minor, in plane)':
+        'σ3 (menor, en el plano)',
+    'σz (out of plane)':
+        'σz (fuera del plano)',
+    'Angle of σ1 from x':
+        'Ángulo de σ1 desde x',
+    'Residual friction angle φr':
+        'Ángulo de rozamiento residual φr',
+    'Uniaxial compressive strength σci':
+        'Resistencia a compresión simple σci',
+    'GSI':
+        'GSI',
+    'Disturbance D':
+        'Alteración D',
+    'F < %s':
+        'F < %s',
 }

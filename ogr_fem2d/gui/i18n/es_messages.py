@@ -61,6 +61,15 @@ ES = {
     'automatic must be {{"desired_iterations", "first", "largest", "smallest"}}.':
         'automatic tiene que ser {{"desired_iterations", "first", "largest", "smallest"}}.',
     "Give the stage or last_stage, not both.": "Da la fase o last_stage, no las dos.",
+    "Give correlated_with or uncorrelated, not both.":
+        "Da correlated_with o uncorrelated, no los dos.",
+    "A statistic at a point needs its x and y.": "Un estadístico en un punto necesita su x y su y.",
+    "The results have no statistics to give: {what}.":
+        "Los resultados no tienen estadísticos que dar: {what}.",
+    "Statistics > Probabilistic Settings: activate the analysis, give its random "
+    "variables (Statistics > Random Variables) and compute.":
+        "Estadística > Ajustes del análisis probabilístico: actívalo, da sus variables "
+        "aleatorias (Estadística > Variables aleatorias) y calcula.",
     "Give hu or clear it, not both.": "Da hu o bórralo, no las dos cosas.",
     "Clear the hydraulic property alone, without values.":
         "Borra la propiedad hidráulica sola, sin valores.",

@@ -29,11 +29,9 @@ from __future__ import annotations
 ORDER = ("File", "Edit", "View", "Analysis", "Boundaries", "Mesh", "Loading", "Displacements",
          "Support", "Groundwater", "Statistics", "Properties", "Tools", "Window", "Help")
 
-#: menu -> (the key of its disabled entry, its text, why: when it comes)
-FUTURE = {
-    "Statistics": ("soon_statistics", "Probabilistic analysis",
-                   "The probabilistic analysis comes in phase 6 (spec 027)."),
-}
+#: menu -> (the key of its disabled entry, its text, why: when it comes); none since spec
+#: 027 filled Statistics
+FUTURE: dict = {}
 
 #: entries of this phase's menus whose content comes later: disabled, saying when
 SOON = {"soon_tools": ("Drawing tools and annotations",
@@ -72,6 +70,8 @@ MENUS = {
                    "infinite_boundary", "-", "add_tension_crack", "tension_crack_water"),
     "Window": ("window_main", "window_compute", "interpret"),
     "Tools": ("agent_bridge", "-", "soon_tools"),
+    # the probabilistic analysis (spec 027, T8); its results are in Interpret > Statistics
+    "Statistics": ("statistics_settings", "random_variables"),
     "Groundwater": ("water_table_add", "piezo_add", "water_move_vertex", "water_delete", "-",
                     "hydraulic", "water_settings", "water_grid", "-",
                     "hydraulic_property", "flow_condition", "flow_conditions",

@@ -1461,6 +1461,10 @@ are (for the interface, in the same process); otherwise as lists.
 A quantity of the flow (total_head, pressure_head, flow_pressure,
 discharge_x, discharge_y, discharge, gradient, permeability_x,
 permeability_y) is drawn on the triangles of the flow of the stage.
+``statistic`` (spec 027): "base" (the calculation with the means, the
+default), or of the probabilistic analysis "mean", "std" (the standard
+deviation), "cv" (std / |mean|) or "yield" (the probability of yielding
+of each element; the quantity is then not read).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1475,6 +1479,7 @@ permeability_y) is drawn on the triangles of the flow of the stage.
 | `allow_invalid` | `bool` | `False` |
 | `as_arrays` | `bool` | `False` |
 | `trial` | `int o None` | `None` |
+| `statistic` | `str` | `'base'` |
 
 ### `results_open`
 
@@ -1625,6 +1630,117 @@ unless ``overwrite``).
 | `owner` | `int o None` | `None` |
 | `path` | `str o None` | `None` |
 | `overwrite` | `bool` | `False` |
+| `allow_invalid` | `bool` | `False` |
+
+## statistics
+
+### `random_variable_delete` (edita)
+
+Take a random variable away (a correlation with it goes too).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `target` | `str` | obligatorio |
+| `parameter` | `str` | obligatorio |
+| `target_id` | `str` | `''` |
+| `project_id` | `str o None` | `None` |
+
+### `random_variable_list`
+
+The random variables of the model, with their means (the model's
+values), and every parameter the model offers for one, with its value
+(of a material some region has, of a joint property something uses, of
+the field stress).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+
+### `random_variable_set` (edita)
+
+Add a random variable, or change the one of that object and
+parameter: target "material", "joint" (a joint property) or "field";
+target_id the material's or the joint property's id, or for the field
+"" (the constant one) or the number of a stratum from 1 (the
+gravitational one); parameter one of those random_variable_list offers.
+Its mean is the model's value. distribution (normal, uniform,
+triangular, beta, exponential, lognormal, gamma), std_dev, rel_min and
+rel_max (how far below and above the mean it may go: Monte Carlo and the
+Latin hypercube need them, and the sensitivity sweeps them),
+correlated_with (another parameter of the same object) and correlation
+(-1 to 1; Monte Carlo and the Latin hypercube); uncorrelated true takes
+the correlation away.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `target` | `str` | obligatorio |
+| `parameter` | `str` | obligatorio |
+| `target_id` | `str` | `''` |
+| `project_id` | `str o None` | `None` |
+| `distribution` | `str o None` | `None` |
+| `std_dev` | `float o None` | `None` |
+| `rel_min` | `float o None` | `None` |
+| `rel_max` | `float o None` | `None` |
+| `correlated_with` | `str o None` | `None` |
+| `correlation` | `float o None` | `None` |
+| `uncorrelated` | `bool` | `False` |
+
+### `statistics_configure` (edita)
+
+Change the probabilistic analysis: active (true or false: done after
+the stages when computing), method ("point_estimate": Rosenblueth's
+two-point estimates, 2^n calculations; "monte_carlo"; "latin_hypercube",
+the default; "sensitivity": every variable alone from its minimum to its
+maximum), samples (of Monte Carlo and the Latin hypercube, 100 by
+default), seed (1 by default) and points (of the sensitivity, 11 by
+default). Without arguments it changes nothing and returns the
+settings, with how many calculations they make (the base not counted)
+and whether that is above the threshold of the warning.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `active` | `bool o None` | `None` |
+| `method` | `str o None` | `None` |
+| `samples` | `int o None` | `None` |
+| `seed` | `int o None` | `None` |
+| `points` | `int o None` | `None` |
+
+### `statistics_get`
+
+What the probabilistic analysis of the results gives: its method and
+what it was computed with, the variables with their means, the samples
+by state (those that failed, with why), and, with a strength reduction,
+the factor of every sample, their mean and standard deviation, the
+probability of a factor below ``threshold`` (1 by default) by the normal
+of that mean and deviation and, with Monte Carlo and the Latin
+hypercube, as the fraction of the samples (each with its method), the
+reliability index and the histogram; with the sensitivity, the curves
+of every variable and where the factor crosses the threshold.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `threshold` | `float` | `1.0` |
+| `allow_invalid` | `bool` | `False` |
+
+### `statistics_query`
+
+A statistic of the probabilistic analysis ("mean", "std", "cv" or
+"yield") of a quantity in a stage: at (x, y) (kind "at", interpolated
+from the nodes of its element as it is drawn, one row per material at a
+contact) or at every integration point (kind "points", the engine's
+values; not of a displacement).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `quantity` | `str` | obligatorio |
+| `statistic` | `str` | obligatorio |
+| `kind` | `str` | `'at'` |
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `x` | `float o None` | `None` |
+| `y` | `float o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 
 ## water

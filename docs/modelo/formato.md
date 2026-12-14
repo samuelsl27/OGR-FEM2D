@@ -593,3 +593,19 @@ propiedad por su lugar.
 
 Sin claves nuevas: un archivo de la 21 se lee igual y se escribe como 22; la ley `hardening_soil`
 solo se acepta en un archivo de la 22.
+
+### Versión 23 (spec 027)
+
+- `statistics`: **el análisis probabilístico** (D17), `{"active", "method", "samples", "seed",
+  "points", "variables"}`: si se hace al calcular; el método (`point_estimate`, `monte_carlo`,
+  `latin_hypercube` —el de defecto— o `sensitivity`); las muestras de Monte Carlo y del hipercubo
+  (100), la semilla (1) y los puntos de la sensibilidad (11). Cada variable, `{"target",
+  "target_id", "parameter", "distribution", "std_dev", "rel_min", "rel_max", "correlated_with",
+  "correlation"}`: el objeto (`material`, `joint` —una propiedad de junta— o `field`), su id (el
+  del material o de la propiedad; del campo, `""` el constante o el número del estrato desde 1), el
+  parámetro, la distribución del núcleo, la desviación, los límites relativos (distancias bajo y
+  sobre la media) y la correlación con otro parámetro del mismo objeto (`null`: ninguna). **La
+  media no se escribe**: es el valor del modelo (D4).
+
+Un archivo de la 22 se lee sin análisis y se escribe como 23. La huella lleva el análisis solo
+cuando está activo, con el material o la propiedad de cada variable por su lugar.

@@ -77,6 +77,12 @@ _ENTRIES = [
     _spec("fem.solver.automatic", "automatic must be {{\"desired_iterations\", \"first\", "
                                   "\"largest\", \"smallest\"}}."),
     _spec("fem.ssr.stage_twice", "Give the stage or last_stage, not both."),
+    _spec("fem.statistics.correlated_twice", "Give correlated_with or uncorrelated, not both."),
+    _spec("fem.statistics.none", "The results have no statistics to give: {what}."),
+    _spec("fem.statistics.at_needs_xy", "A statistic at a point needs its x and y."),
+    _spec("fem.statistics.none.hint",
+          "Statistics > Probabilistic Settings: activate the analysis, give its random "
+          "variables (Statistics > Random Variables) and compute."),
     _spec("fem.water.hu_twice", "Give hu or clear it, not both."),
     _spec("fem.flow.clear_alone", "Clear the hydraulic property alone, without values."),
     _spec("fem.flow.value", "A condition {kind} needs its value."),
@@ -157,6 +163,9 @@ _ENTRIES = [
     _spec("fem.step.ssr_configure", "Strength reduction"),
     _spec("fem.step.ssr_area_set", "Strength reduction area"),
     _spec("fem.step.ssr_area_delete", "Delete strength reduction area"),
+    _spec("fem.step.statistics_configure", "Probabilistic analysis"),
+    _spec("fem.step.random_variable_set", "Random variable"),
+    _spec("fem.step.random_variable_delete", "Delete random variable"),
     _spec("fem.step.water_surface_set", "Water surface"),
     _spec("fem.step.water_surface_delete", "Delete water surface"),
     _spec("fem.step.hydraulic_set", "Water of a material"),

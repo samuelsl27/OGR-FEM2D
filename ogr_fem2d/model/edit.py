@@ -1179,6 +1179,57 @@ def delete_ssr_area(m: md.Model, area_id: str) -> md.Model:
     return replace(m, ssr_areas=tuple(a for a in m.ssr_areas if a.id != area_id))
 
 
+# ----------------------------------------------- the probabilistic analysis
+def set_statistics(m: md.Model, **changes) -> md.Model:
+    """The settings of the probabilistic analysis (spec 027, D1, D13, D14):
+    whether it is done, its method, the samples, the seed and the points of
+    the sensitivity, checked with its rules (D15)."""
+    s = _changed(m.statistics, changes, "probabilistic analysis",
+                 _fields(md.Statistics, drop=("variables",)))
+    return md.refuse_new_problems(m, replace(m, statistics=s))
+
+
+def set_random_variable(m: md.Model, target: str, target_id: str, parameter: str,
+                        **changes) -> md.Model:
+    """A random variable added, or changed (the one of that object and
+    parameter), with its scatter (spec 027, D3, D9): checked for the model's
+    method even when the analysis is off, so that a variable that could
+    never be random is said when it is given."""
+    from . import statistics as stx
+    s = m.statistics
+    allowed = _fields(md.RandomVariable, drop=("target", "target_id", "parameter"))
+    key = (target, target_id, parameter)
+    old = next((v for v in s.variables if v.key == key), None)
+    v = _changed(old if old is not None else md.RandomVariable(*key), changes,
+                 "random variable", allowed)
+    why = stx.variable_problems(m, v, s.method)
+    if why:
+        md.raise_problems("statistics", stx.variable_name(v), why)
+    variables = (tuple(v if x.key == key else x for x in s.variables) if old is not None
+                 else s.variables + (v,))
+    return md.refuse_new_problems(m, replace(m, statistics=replace(s, variables=variables)))
+
+
+def delete_random_variable(m: md.Model, target: str, target_id: str, parameter: str) -> md.Model:
+    """The random variable of that object and parameter taken away (spec
+    027); a correlation with it is taken away too."""
+    s = m.statistics
+    key = (target, target_id, parameter)
+    if all(v.key != key for v in s.variables):
+        from . import statistics as stx
+        known = ", ".join(stx.variable_name(v) for v in s.variables) or "none"
+        _fail("statistics", stx.variable_name(md.RandomVariable(*key)),
+              f"does not exist (the random variables are: {known})")
+    kept = []
+    for v in s.variables:
+        if v.key == key:
+            continue
+        if v.correlated_with == parameter and (v.target, v.target_id) == (target, target_id):
+            v = replace(v, correlated_with=None, correlation=0.0)
+        kept.append(v)
+    return md.refuse_new_problems(m, replace(m, statistics=replace(s, variables=tuple(kept))))
+
+
 # --------------------------------------------------------------- the water
 def next_water_surface_id(m: md.Model) -> str:
     """A free id for a new water surface."""

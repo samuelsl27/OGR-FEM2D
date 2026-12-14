@@ -1,5 +1,21 @@
 # Spec 027 — Análisis probabilístico y de sensibilidad
 
+> **Hecha el 2026-12-14 (v0.0.114 a v0.0.117), para el OK de la propietaria.** Las variables de
+> material, de junta y de tensión de campo con la media del modelo; las estimas puntuales de
+> Rosenblueth, Monte Carlo y el hipercubo latino del núcleo, y la sensibilidad; cada muestra es el
+> cálculo de siempre de su modelo, en un pool de procesos y sumada en su orden (los mismos bits con
+> cualquier reparto); por fase, la media y la desviación de cada magnitud en los puntos y en los
+> nudos de cada elemento, el tensor medio y su covarianza y la probabilidad de plastificación, en
+> `/statistics`; con SSR, el factor de cada muestra y las dos probabilidades de rotura con su método;
+> el archivo 23, las operaciones, la ventana y el informe. **El caso 069 cumple**: el peor punto del
+> contorno a 0.366 % (media) y 0.388 % (desviación) con estimas puntuales y a 0.372 % y 0.417 % con el
+> hipercubo latino, frente al 0.5 % del 005; la identidad del base, 2.1·10⁻¹⁴. **Hallazgos para su
+> OK**: Rosenblueth (1975) no se pudo bajar (se le pide que la baje con el navegador); la normal de
+> P06 da 39.21 %, no su 35.21 %; **`Calculated.path` es `None` en un cálculo `incomplete`** (un fallo
+> de antes, rodeado y sin corregir); D18 revisada al programarla (el probabilístico también con el
+> base incompleto); los límites del caso 069, de ±3σ a ±2σ antes de medir (con ±3σ una muestra podía
+> tener σ1 < σ3); la media de una magnitud no lineal no es la del base.
+>
 > **Revisada el 2026-12-14 y abierta por la propietaria** («vamos a continuar con el desarrollo de
 > la spec 027 … hasta completar la spec»). Las dudas del borrador (2026-11-23) pasan a decisiones
 > (D1–D26) tomadas con el código de la v0.0.113, el núcleo `ogr-core` v0.2.26 (su
@@ -256,11 +272,32 @@ D24.
 ## Criterios de finalización
 
 - [ ] Dudas convertidas en decisiones y aprobadas por la propietaria (D1–D26)
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
-- [ ] El caso 069 y las identidades de la tabla, dentro de tolerancia y con dientes
-- [ ] Coste medido y el umbral del aviso fijado con esa medida delante
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento» (`VER-SLP-91`, `EJ-SEE-03`)
+- [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
+- [x] El caso 069 y las identidades de la tabla, dentro de tolerancia y con dientes
+- [x] Coste medido (el caso 005, 20 s por cálculo) y el umbral del aviso (200) fijado con esa medida
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog con lo encontrado (v0.0.114 a v0.0.117); fichas con su «Seguimiento» (`VER-SLP-91`,
+      `EJ-SEE-03`)
+
+## Los RF, uno a uno (2026-12-14)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: los parámetros que el modelo usa (D3), con la media del modelo; los demás, negados | `model/statistics.offered`, `variable_problems`; `test_statistics_model_v0114::TestTheOffer`, `TestTheRules` |
+| RF-2 | Hecho: estimas puntuales, Monte Carlo, hipercubo latino y sensibilidad; la semilla en el modelo | `statistics.plan`; `TestThePointEstimates`, `TestTheSamples` |
+| RF-3 | Hecho: cada regla de D15 con su frase; lo que un método no lee, dicho en «lo que decide» | `statistics.problems`; `translate.statistics_values` |
+| RF-4 | Hecho: el truncamiento y la correlación por rangos del núcleo, escritos con el resultado | `test_the_correlation_by_ranks`; `/statistics` (`variables`) |
+| RF-5 | Hecho: cuántos cálculos antes de lanzar (operaciones y ventana), el aviso por encima de 200, el tiempo del base al empezar | `statistics_configure`; `StatisticsSettingsDialog`; el evento `statistics_started` |
+| RF-6 | Hecho: cada muestra sobre una copia; 1 y 3 procesos, los mismos bits | `test_probabilistic_run_v0114::TestTheProcessesAndTheSeed` |
+| RF-7 | Hecho: las inválidas y las que no convergen, contadas con su porqué; sin un punto, las estimas puntuales no dan la fase | `TestTheSamplesThatFail` |
+| RF-8 | Hecho: en el subproceso del cálculo, cancelable, con el progreso por muestra | `api/worker.py`; `test_a_stop_leaves_the_base`; la ventana del cálculo |
+| RF-9 | Hecho: media, desviación y CV en los puntos y en los nudos; la probabilidad de plastificación por punto y por elemento | `results/statistics.py`; `results_field(statistic=…)`; caso 069 |
+| RF-10 | Hecho: el factor de cada muestra, su media, su desviación, el histograma y las dos probabilidades con su método; el umbral, de la lectura | `statistics_get`; `TestTheFailure`; `test_a_job_and_what_it_says` |
+| RF-11 | Hecho: `/statistics` con la huella, las variables, el método, las muestras y la semilla; el archivo 23 | `store.Writer.add_statistics`; `test_statistics_api_v0115::TestTheFile` |
+| RF-12 | Hecho: cada variable de su mínimo a su máximo, los puntos con el resultado, los cruces | `TestTheSensitivity`; el gráfico de sensibilidad |
+| RF-13 | Hecho: el motor no cambia; nada en `rust/` | — |
+| RF-14 | Hecho: la muestra es un modelo, traducido como cualquiera (la conversión única de la 004) | `statistics.with_values` |
+| RF-15 | Hecho: regla 7 de cada ajuste; `tr()` y su traducción; las acciones en Statistics | `TestRuleSeven`; `test_gui_statistics_v0116`; el censo de la ventana |
 
 Las referencias D06 y P06 son de la carpeta A del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/`, `dialogos/` y `reproducciones/`);

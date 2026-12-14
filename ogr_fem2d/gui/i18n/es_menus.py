@@ -115,6 +115,8 @@ ES = {
     "Strength reduction": "Reducción de resistencia",
     "Strength reduction area": "Área de la reducción de resistencia",
     "Delete strength reduction area": "Borrar área de la reducción de resistencia",
+    "Random variable": "Variable aleatoria",
+    "Delete random variable": "Borrar variable aleatoria",
     "Water surface": "Superficie de agua",
     "Delete water surface": "Borrar superficie de agua",
     "Water of a material": "Agua de un material",

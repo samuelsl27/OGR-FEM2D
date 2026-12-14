@@ -40,7 +40,9 @@ writes them (the shortest text that reads back to the same number).
   discharge sections are always out: they are read from the results, they
   change none; so is the post-process of ubiquitous joints (spec 025, D21).
   The families of a jointed rock (spec 025) are in when a material has
-  some, their joint property named by its place. Of spec 018 (D15): the times of the stages and the settings
+  some, their joint property named by its place. The probabilistic analysis
+  of spec 027 (D17) is in when it is active (its variables naming their
+  material or joint property by its place), out when not. Of spec 018 (D15): the times of the stages and the settings
   of the transient are in with a transient flow, mv with it, the retention
   with it or with a chi, and chi and se when given; out otherwise (a model
   without them keeps its fingerprint). Of spec 019 (D15): the consolidation of
@@ -352,6 +354,18 @@ def model_fingerprint(m) -> str:
             x.pop("variations", None)
     if not d.get("tension_cracks"):
         d.pop("tension_cracks", None)
+    # spec 027 (D17): the probabilistic analysis, in only when it is active,
+    # so a model without it keeps its fingerprint; its variables name their
+    # material or joint property by its place
+    stats = d.pop("statistics", None)
+    if stats is not None and stats["active"]:
+        places = {"material": [x.id for x in m.materials],
+                  "joint": [x.id for x in m.joint_properties]}
+        for v in stats["variables"]:
+            ids = places.get(v["target"])
+            if ids is not None and v["target_id"] in ids:
+                v["target_id"] = ids.index(v["target_id"])
+        d["statistics"] = stats
     return digest(_by_place(d))
 
 

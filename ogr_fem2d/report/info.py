@@ -678,7 +678,55 @@ def report(m: md.Model, opened=None) -> tuple[Section, ...]:
     if consolidated is not None:
         out = out + (consolidated,)
     ssr = _ssr(m, u, opened)
-    return out if ssr is None else out + (ssr,)
+    out = out if ssr is None else out + (ssr,)
+    stats = _statistics(m, opened)
+    return out if stats is None else out + (stats,)
+
+
+def _statistics(m: md.Model, opened) -> Section | None:
+    """The probabilistic analysis (spec 027, D10, D19; rule 12): its method,
+    its samples by state, the factor's mean and deviation and the two
+    probabilities of failure with their method (the threshold 1); what
+    decides it is in ``deciding``. None for a model without it whose results
+    have none: its report does not change."""
+    from ..results import statistics as rs
+    got = None
+    try:
+        r = opened.read_anyway() if opened is not None else None
+        got = rs.summary(r) if r is not None and r.statistics() is not None else None
+    except Exception:                                          # missing, damaged
+        got = None
+    if got is None and not m.statistics.active:
+        return None
+    title = say("fem.report.title.statistics")
+    if got is None:
+        return Section("statistics", title, ((say("fem.report.state"),
+                                              say("fem.report.statistics.not_calculated")),))
+    c = got["counts"]
+    rows = [(say("fem.report.statistics.method"), got["method"]),
+            (say("fem.report.statistics.samples"),
+             say("fem.report.statistics.samples.value", computed=got["computed"],
+                 planned=got["planned"], complete=c["complete"], incomplete=c["incomplete"],
+                 invalid=c["invalid"], workers=got["workers"]))]
+    if got["status"] == "cancelled":
+        rows.append((say("fem.report.state"), say("fem.report.statistics.cancelled")))
+    for f in got["failed"]:
+        rows.append((say("fem.report.statistics.failed", sample=f["sample"]),
+                     f"{word(f['status'])}: {f['reason']}"))
+    ssr = got.get("ssr")
+    if ssr is not None and got["method"] != md.SENSITIVITY:
+        rows.append((say("fem.report.statistics.factor"),
+                     say("fem.report.statistics.no_factor") if ssr["mean"] is None else
+                     say("fem.report.statistics.factor.value", mean=_n(ssr["mean"]),
+                         std=_n(ssr["std"]) if ssr["std"] is not None else "-",
+                         n=ssr["with_factor"])))
+        for key in ("pf_normal", "pf_fraction"):
+            pf = ssr.get(key)
+            if pf is not None and pf["value"] is not None:
+                rows.append((say(f"fem.report.statistics.{key}"),
+                             say("fem.report.statistics.pf.value", pf=_n(100 * pf["value"]),
+                                 method=part(f"fem.report.statistics.{key}.method"))))
+    return Section("statistics", title, tuple(rows))
 
 
 def _liners(m: md.Model, u, opened) -> Section | None:

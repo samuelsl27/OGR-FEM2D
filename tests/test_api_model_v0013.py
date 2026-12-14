@@ -38,6 +38,8 @@ from ogr_fem2d.model import model as md
 
 #: the operation that reaches each public edit (the next_* give ids inside them)
 EDITS = {
+    "set_statistics": "statistics_configure", "set_random_variable": "random_variable_set",
+    "delete_random_variable": "random_variable_delete",
     "add_boundary": "boundary_add", "delete_boundary": "boundary_edit",
     "rename_boundary": "boundary_edit", "set_boundary_kind": "boundary_edit",
     "set_closed": "boundary_edit", "translate_boundary": "boundary_edit",

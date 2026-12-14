@@ -278,7 +278,7 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
     else:
         engine, flows = translate.to_engine(m), {}
     ssr = _ssr_input(m, engine)
-    _statistics_input(m)
+    statistics_input(m)
     began = time.monotonic()
     g = st.geometry(engine.nodes, engine.elements, engine.analysis)
     path = results_path(model_path)
@@ -379,7 +379,7 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
     return Calculated(path, status, k, stopped, reason, reached, smallest, *done, *stats)
 
 
-def _statistics_input(m: md.Model) -> None:
+def statistics_input(m: md.Model) -> None:
     """Refuse, before anything is written, a point of the point estimates
     that the program does not take (spec 027, D6, D15)."""
     if not m.statistics.active:

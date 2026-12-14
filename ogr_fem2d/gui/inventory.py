@@ -37,6 +37,9 @@ MAPPED = {
     "project_settings": "project_settings",
     "solver_settings": "analysis_configure",
     "ssr_settings": "ssr_configure",
+    # the probabilistic analysis (spec 027, T8)
+    "statistics_settings": "statistics_configure",
+    "random_variables": "random_variable_set",
     "ssr_area_search": "ssr_area_set",
     "ssr_area_exclusion": "ssr_area_set",
     "ssr_area_move": "ssr_area_set",
@@ -128,6 +131,5 @@ UI_ONLY = {
     "show_mesh": "shows or hides the mesh in the canvas",
     "draw_arc": "a step of drawing: the boundary goes in by boundary_add when it is finished",
     "coords_table": "a step of drawing: the boundary goes in by boundary_add when it is finished",
-    "soon_statistics": "disabled: says when its phase comes (D4)",
     "soon_tools": "disabled: says when it comes (D4)",
 }

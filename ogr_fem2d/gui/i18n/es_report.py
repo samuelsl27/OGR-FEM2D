@@ -788,6 +788,58 @@ ES = {
     "every trial solves it again from the end of the stage before (spec 009, D4)":
         "cada prueba la resuelve otra vez desde el final de la fase anterior (spec 009, D4)",
     "SSR: search mode": "SSR: modo de búsqueda",
+    "Probabilistic analysis": "Análisis probabilístico",
+    "not calculated": "sin calcular",
+    "Method": "Método",
+    "Samples": "Muestras",
+    "{computed} of {planned} computed: {complete} complete, {incomplete} with a stage "
+    "that did not converge, {invalid} that the program does not take; in {workers} "
+    "processes":
+        "{computed} de {planned} calculadas: {complete} completas, {incomplete} con una fase "
+        "que no convergió, {invalid} que el programa no admite; en {workers} procesos",
+    "stopped before its end": "parado antes de terminar",
+    "Sample {sample}": "Muestra {sample}",
+    "Factor of the strength reduction": "Factor de la reducción de resistencia",
+    "no factor to combine": "ningún factor que combinar",
+    "mean {mean}, standard deviation {std} ({n} samples with a factor)":
+        "media {mean}, desviación típica {std} ({n} muestras con factor)",
+    "Probability of failure (F < 1), normal": "Probabilidad de rotura (F < 1), normal",
+    "Probability of failure (F < 1), fraction": "Probabilidad de rotura (F < 1), fracción",
+    "{pf} %, by the {method}": "{pf} %, por la {method}",
+    "normal distribution of the mean and the standard deviation of the factors":
+        "distribución normal de la media y la desviación típica de los factores",
+    "fraction of the samples below the threshold": "fracción de las muestras bajo el umbral",
+    "Probabilistic: method": "Probabilístico: método",
+    "point estimates: Rosenblueth's two points, 2^n calculations (T08); Monte Carlo and "
+    "the Latin hypercube: the core's sampling (spec 027, D1, D2)":
+        "estimas puntuales: los dos puntos de Rosenblueth, 2^n cálculos (T08); Monte Carlo y el "
+        "hipercubo latino: el muestreo del núcleo (spec 027, D1, D2)",
+    "Probabilistic: samples": "Probabilístico: muestras",
+    "Probabilistic: seed of the generator": "Probabilístico: semilla del generador",
+    "Probabilistic: points of the sensitivity": "Probabilístico: puntos de la sensibilidad",
+    "the program's default (spec 027, D11, D13, D14)":
+        "el defecto del programa (spec 027, D11, D13, D14)",
+    "Probabilistic: standard deviation of an output":
+        "Probabilístico: desviación típica de una salida",
+    "of the population, with weights 1/2^n (T08, Eq. 2)":
+        "la de la población, con pesos 1/2^n (T08, ec. 2)",
+    "of the sample, with n - 1": "la muestral, con n - 1",
+    "the definition of spec 027, D8": "la definición de la spec 027, D8",
+    "Probabilistic: {variable}": "Probabilístico: {variable}",
+    "mean {mean} (the model's), {distribution}, sigma {std}, from -{low} to +{high}":
+        "media {mean} (la del modelo), {distribution}, sigma {std}, de -{low} a +{high}",
+    "mean {mean} (the model's), sigma {std}: mean - sigma and mean + sigma":
+        "media {mean} (la del modelo), sigma {std}: media - sigma y media + sigma",
+    "from {low} to {high} (the mean {mean}, the model's), the others at their means":
+        "de {low} a {high} (la media {mean}, la del modelo), las demás en su media",
+    "the point estimates read the mean and sigma only; Monte Carlo and the Latin "
+    "hypercube truncate by the relative limits (spec 027, D4, D9)":
+        "las estimas puntuales solo leen la media y sigma; Monte Carlo y el hipercubo latino "
+        "truncan por los límites relativos (spec 027, D4, D9)",
+    "Probabilistic: correlation of {variable}": "Probabilístico: correlación de {variable}",
+    "{rho} with {other}, by ranks": "{rho} con {other}, por rangos",
+    "the core's reordering by ranks keeps each marginal (spec 027, D9)":
+        "la reordenación por rangos del núcleo conserva cada marginal (spec 027, D9)",
     "SSR: first factor": "SSR: primer factor",
     "SSR: step": "SSR: paso",
     "SSR: tolerance of the factor": "SSR: tolerancia del factor",

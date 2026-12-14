@@ -216,6 +216,14 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
                          "regularized": failed.regularized}
     out["engine"] = r.header.engine_variant
     out["ssr"] = _ssr_dict(r)
+    # the probabilistic analysis (spec 027, D19): its method, its samples and
+    # the stages that have statistics (None without it)
+    sd = r.statistics()
+    out["statistics"] = None if sd is None else {
+        "method": sd.attrs["method"], "status": sd.attrs["status"],
+        "planned": int(sd.attrs["samples"]), "computed": len(sd.rows["status"]),
+        "stages": [out["stages"][k]["id"] for k, g in sorted(sd.stages.items())
+                   if g[1] and k < len(out["stages"])]}
     # what decided these results, as they were written with them (rule 12;
     # spec 006, T33: the interpretation shows it beside the field)
     out["deciding"] = [[what, value, why] for what, value, why in r.deciding]
@@ -391,7 +399,7 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
                   absolute: bool = False, range_mode: str = drawing.AUTO_STAGE,
                   low: Optional[float] = None, high: Optional[float] = None,
                   allow_invalid: bool = False, as_arrays: bool = False,
-                  trial: Optional[int] = None) -> dict:
+                  trial: Optional[int] = None, statistic: str = "base") -> dict:
     """A quantity ready to be drawn: the triangles of every active element
     subdivided (level), their values and the range of the legend
     (auto_stage, auto_all or custom). With ``as_arrays`` the arrays as they
@@ -399,25 +407,42 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
     ``trial``: of a trial of the strength reduction instead of a stage.
     A quantity of the flow (total_head, pressure_head, flow_pressure,
     discharge_x, discharge_y, discharge, gradient, permeability_x,
-    permeability_y) is drawn on the triangles of the flow of the stage."""
+    permeability_y) is drawn on the triangles of the flow of the stage.
+    ``statistic`` (spec 027): "base" (the calculation with the means, the
+    default), or of the probabilistic analysis "mean", "std" (the standard
+    deviation), "cv" (std / |mean|) or "yield" (the probability of yielding
+    of each element; the quantity is then not read)."""
+    from ...results import statistics as rs
     quantity = _quantity(quantity, flow=True)
+    statistic = coerce_value(statistic, str, "statistic")
+    if statistic not in rs.STATISTICS:
+        raise unknown("statistic", statistic, list(rs.STATISTICS))
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
     view = _view(r, views, stage, trial, handle.project.model)
     lvl = coerce_value(level, int, "level")
     ab = coerce_value(absolute, bool, "absolute")
+    lo = None if low is None else coerce_value(low, float, "low")
+    hi = None if high is None else coerce_value(high, float, "high")
     try:
-        f = drawing.field(view, quantity, lvl, ab)
-        rng = drawing.value_range(view, quantity, range_mode, lvl, ab,
-                                  None if low is None else coerce_value(low, float, "low"),
-                                  None if high is None else coerce_value(high, float, "high"),
-                                  views=views, drawn=f)
+        if statistic != rs.BASE:
+            if trial is not None or quantity in rflow.BY_ID or ab:
+                raise ValueError("a statistic is of a stage, of a quantity of the catalogue, "
+                                 "not absolute")
+            f = rs.field(r, view.stage, quantity, statistic, lvl)
+            rng = rs.value_range(r, view.stage, quantity, statistic, range_mode, lvl, lo, hi, f)
+        else:
+            f = drawing.field(view, quantity, lvl, ab)
+            rng = drawing.value_range(view, quantity, range_mode, lvl, ab, lo, hi,
+                                      views=views, drawn=f)
     except ValueError as err:
         raise InvalidArgument(say("fem.field.refused", what=str(err))) from None
     q = rflow.get(quantity) if quantity in rflow.BY_ID else qt.get(quantity)
     out = {"state": opened.status, "quantity": quantity, "stage": view.info["id"],
            "trial": None if trial is None else coerce_value(trial, int, "trial"),
            "unit": q.unit, "convention": q.convention, "level": lvl, "absolute": ab,
-           "range": list(rng), "range_mode": range_mode}
+           "range": list(rng), "range_mode": range_mode, "statistic": statistic}
+    if statistic in (rs.CV, rs.YIELD):
+        out["unit"] = "dimensionless"
     arrays = {"xy": f.xy, "triangles": f.triangles, "values": f.values,
               "element": f.element, "material": f.material}
     if coerce_value(as_arrays, bool, "as_arrays"):

@@ -99,7 +99,7 @@ class TestTheFile:
     def test_it_is_read_back_the_same(self):
         m = self._full()
         text = ogr_file.dumps(m)
-        assert '"format_version": 22' in text
+        assert '"format_version": 23' in text
         back = ogr_file.loads(text)
         assert back == m
         assert ogr_file.dumps(back) == text
@@ -113,6 +113,7 @@ class TestTheFile:
         d["format_version"] = 14
         d.pop("tension_cracks")
         d.pop("ubiquitous")                             # spec 025
+        d.pop("statistics")                             # spec 027
         for s in d["stages"]:
             s.pop("kh"), s.pop("kv")
         for x in d["materials"]:
