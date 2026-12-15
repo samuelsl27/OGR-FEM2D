@@ -10,12 +10,15 @@ the point and the specimen with the cone, the cap and the failure at once.
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import _case_068 as case
 from ogr_fem2d.engine import laboratory as lab
 
 
 class TestCase068:
 
+    @registro.caso("068-ensayos-hardening-soil")
     def test_every_variant_at_every_level(self):
         for v in case.CASE["variantes"]:
             key = v["nombre"].split(",")[0]
@@ -25,9 +28,11 @@ class TestCase068:
                 if key == "E":
                     if level != "punto":
                         got = lab.compare(point, steps)
+                        registro.mide(got)
                         assert got < case.SPECIMEN, (v["nombre"], level, got)
                     continue
                 got = case.error(v, steps)
+                registro.mide(got)
                 tol = case.TOLERANCE if level == "punto" else case.SPECIMEN
                 assert got <= tol, (v["nombre"], level, got)
 

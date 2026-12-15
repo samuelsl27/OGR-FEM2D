@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <filter id="filter-1" filterUnits="userSpaceOnUse" x="3.6" y="11.6" width="120.8" height="112.8" data-vc-blend="multiply" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/><feOffset dx="0" dy="1.6" result="shadow"/><feFlood flood-color="#0b1220" flood-opacity="0.22"/><feComposite in2="shadow" operator="in" result="paint"/><feMerge><feMergeNode in="paint"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="clip-path-1">
+      <path d="M12 25 C12 21.667 13.667 20 17 20 L111 20 C114.333 20 116 21.667 116 25 L116 106 C116 112.667 112.667 116 106 116 L22 116 C15.333 116 12 112.667 12 106 Z"/>
+    </clipPath>
+    <linearGradient id="linear-gradient-1" x1="12" y1="20" x2="12" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.349"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="filter-2" filterUnits="userSpaceOnUse" x="30.82" y="39.32" width="66.36" height="55.74" data-vc-blend="multiply" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/><feOffset dx="0" dy="1.6" result="shadow"/><feFlood flood-color="#0b1220" flood-opacity="0.22"/><feComposite in2="shadow" operator="in" result="paint"/><feMerge><feMergeNode in="paint"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="linear-gradient-2" x1="43" y1="51.5" x2="43" y2="84.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#33415c"/>
+      <stop offset="1" stop-color="#0e1525"/>
+    </linearGradient>
+  </defs>
+  <title>ogr-fem2d.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g filter="url(#filter-1)">
+      <g id="sombra-1">
+        <path d="M12 25 C12 21.667 13.667 20 17 20 L111 20 C114.333 20 116 21.667 116 25 L116 106 C116 112.667 112.667 116 106 116 L22 116 C15.333 116 12 112.667 12 106 Z" fill="#e9edf3"/>
+      </g>
+    </g>
+    <g clip-path="url(#clip-path-1)">
+      <polygon points="12,20 40,20 12,52" fill="#e3e8ef"/>
+      <polygon points="40,20 36,55 12,52" fill="#d6dde7"/>
+      <polygon points="40,20 64,20 69,52" fill="#dde3eb"/>
+      <polygon points="40,20 69,52 36,55" fill="#cfd7e2"/>
+      <polygon points="64,20 90,20 69,52" fill="#e3e8ef"/>
+      <polygon points="90,20 90,56 69,52" fill="#d6dde7"/>
+      <polygon points="90,20 116,20 116,52" fill="#dde3eb"/>
+      <polygon points="90,20 116,52 90,56" fill="#cfd7e2"/>
+      <polygon points="12,52 36,55 45,84" fill="#e3e8ef"/>
+      <polygon points="12,52 45,84 12,84" fill="#d6dde7"/>
+      <polygon points="36,55 69,52 45,84" fill="#dde3eb"/>
+      <polygon points="69,52 64,79 45,84" fill="#cfd7e2"/>
+      <polygon points="69,52 90,56 90,87" fill="#e3e8ef"/>
+      <polygon points="69,52 90,87 64,79" fill="#d6dde7"/>
+      <polygon points="90,56 116,52 90,87" fill="#dde3eb"/>
+      <polygon points="116,52 116,84 90,87" fill="#cfd7e2"/>
+      <polygon points="12,84 45,84 12,116" fill="#e3e8ef"/>
+      <polygon points="45,84 40,116 12,116" fill="#d6dde7"/>
+      <polygon points="45,84 64,79 64,116" fill="#dde3eb"/>
+      <polygon points="45,84 64,116 40,116" fill="#cfd7e2"/>
+      <polygon points="64,79 90,87 64,116" fill="#e3e8ef"/>
+      <polygon points="90,87 90,116 64,116" fill="#d6dde7"/>
+      <polygon points="90,87 116,84 116,116" fill="#dde3eb"/>
+      <polygon points="90,87 116,116 90,116" fill="#cfd7e2"/>
+      <path d="M12 25 C12 21.667 13.667 20 17 20 L111 20 C114.333 20 116 21.667 116 25 L116 106 C116 112.667 112.667 116 106 116 L22 116 C15.333 116 12 112.667 12 106 Z" fill="url(#linear-gradient-1)"/>
+      <ellipse cx="64" cy="68" rx="47.25" ry="37.13" fill="#277a66" fill-opacity="0.14"/>
+      <ellipse cx="64" cy="68" rx="37.8" ry="29.7" fill="#277a66" fill-opacity="0.3"/>
+      <ellipse cx="64" cy="68" rx="29.82" ry="23.43" fill="#277a66" fill-opacity="0.58"/>
+    </g>
+    <path d="M86.08 62.21 L92.93 59.01 M77.27 52.07 L81.38 45.73 M64 48.14 L64 40.58 M50.73 52.07 L46.62 45.73 M41.92 62.21 L35.07 59.01" fill="#000000" stroke="#f7f9fc" stroke-width="3" stroke-linecap="round"/>
+    <g filter="url(#filter-2)">
+      <g id="sombra-2">
+        <polygon points="88.78,72.5 88.66,70.07 88.3,67.67 87.71,65.31 86.89,63.02 85.85,60.82 84.6,58.73 83.16,56.78 81.52,54.98 79.72,53.34 77.77,51.9 75.68,50.65 73.48,49.61 71.19,48.79 68.83,48.2 66.43,47.84 64,47.72 61.57,47.84 59.17,48.2 56.81,48.79 54.52,49.61 52.32,50.65 50.23,51.9 48.28,53.34 46.48,54.98 44.84,56.78 43.4,58.73 42.15,60.82 41.11,63.02 40.29,65.31 39.7,67.67 39.34,70.07 39.22,72.5 39.34,73.89 39.7,75.26 40.29,76.61 41.11,77.92 42.15,79.17 43.4,80.37 44.84,81.48 46.48,82.51 48.28,83.45 50.23,84.27 52.32,84.99 54.52,85.58 56.81,86.05 59.17,86.39 61.57,86.59 64,86.66 66.43,86.59 68.83,86.39 71.19,86.05 73.48,85.58 75.68,84.99 77.77,84.27 79.72,83.45 81.52,82.51 83.16,81.48 84.6,80.37 85.85,79.17 86.89,77.92 87.71,76.61 88.3,75.26 88.66,73.89" fill="#f7f9fc"/>
+      </g>
+    </g>
+    <polygon points="85,72.5 84.9,70.44 84.6,68.4 84.1,66.4 83.4,64.46 82.52,62.6 81.46,60.83 80.23,59.18 78.85,57.65 77.32,56.27 75.67,55.04 73.9,53.98 72.04,53.1 70.1,52.4 68.1,51.9 66.06,51.6 64,51.5 61.94,51.6 59.9,51.9 57.9,52.4 55.96,53.1 54.1,53.98 52.33,55.04 50.68,56.27 49.15,57.65 47.77,59.18 46.54,60.83 45.48,62.6 44.6,64.46 43.9,66.4 43.4,68.4 43.1,70.44 43,72.5 43.1,73.68 43.4,74.84 43.9,75.98 44.6,77.09 45.48,78.16 46.54,79.17 47.77,80.11 49.15,80.99 50.68,81.78 52.33,82.48 54.1,83.08 55.96,83.59 57.9,83.98 59.9,84.27 61.94,84.44 64,84.5 66.06,84.44 68.1,84.27 70.1,83.98 72.04,83.59 73.9,83.08 75.67,82.48 77.32,81.78 78.85,80.99 80.23,80.11 81.46,79.17 82.52,78.16 83.4,77.09 84.1,75.98 84.6,74.84 84.9,73.68" fill="url(#linear-gradient-2)"/>
+  </g>
+</svg>

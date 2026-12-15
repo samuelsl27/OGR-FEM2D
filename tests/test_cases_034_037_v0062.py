@@ -36,6 +36,8 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import importlib.util
 import json
 import math
@@ -91,6 +93,7 @@ def _kirsch_errors(field, infinite=True, nodes=64, h=0.2):
 
 
 class TestCase034:
+    @registro.caso("034-kirsch-contorno-infinito")
     def test_kirsch_with_the_boundary_near_and_infinite(self):
         case = _case("034-kirsch-contorno-infinito")
         tol = case["tolerancias"]
@@ -118,6 +121,7 @@ def _worst_n(case: dict, variant: str, eng) -> float:
 
 
 class TestCase035:
+    @registro.caso("035-tunel-revestido-infinito-y-deslizamiento")
     def test_the_liner_with_the_boundary_infinite_bonded_and_slipping(self):
         case = _case("035-tunel-revestido-infinito-y-deslizamiento")
         tol = case["tolerancias"]["N"]["valor"]
@@ -143,6 +147,7 @@ def _bracket(case, variant):
 
 
 class TestCase036:
+    @registro.caso("036-pilote-en-arena")
     def test_the_ultimate_load_of_the_pile(self):
         case = _case("036-pilote-en-arena")
         for v in case["variantes"]:
@@ -198,6 +203,7 @@ class TestCase037:
         m = c16.embankment(2.0)
         assert (m.liner_properties[0].tensile_strength, m.joint_properties[0].phi) == (200.0, 30.96)
 
+    @registro.caso("037-terraplen-geosintetico-ssr")
     def test_circles_a_and_b_cut_the_geosynthetic_and_the_face_cannot_stand(self):
         case = _case("037-terraplen-geosintetico-ssr")
         for name in ("A", "B"):

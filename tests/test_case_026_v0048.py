@@ -23,6 +23,8 @@ Invariants protected:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 from pathlib import Path
@@ -68,6 +70,7 @@ def _tolerance(case, form, arc=False):
 
 
 class TestCase026:
+    @registro.caso("026-vigas-clasicas")
     def test_the_straight_beams(self):
         case = _case()
         for form in bm.FORMULATIONS:
@@ -84,6 +87,7 @@ class TestCase026:
                         assert abs(v - r["V"]) <= _tolerance(case, form) * scale, (form, k, r, v)
                         assert abs(m - r["M"]) <= _tolerance(case, form) * scale, (form, k, r, m)
 
+    @registro.caso("026-vigas-clasicas")
     def test_the_arcs(self):
         case = _case()
         rows = case["vigas"][4]["muestras"]
@@ -94,6 +98,7 @@ class TestCase026:
             tol = _tolerance(case, form, arc=True)
             eng = _lined.arc_beam(n, form)
             out = analysis.run(eng, RUST)[0]
+            registro.mide(out)
             at = _ends(eng, out, bisector=True)
             for r in rows:
                 a = math.radians(r["phi"])

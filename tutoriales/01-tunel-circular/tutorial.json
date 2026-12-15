@@ -1,0 +1,10 @@
+{
+  "id": "01-tunel-circular",
+  "fuente": "Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §8.4: σθ en la pared = 3σv − σh en los hastiales y 3σh − σv en la clave",
+  "tolerancia_relativa": 0.05,
+  "por_que_la_tolerancia": "Escrita en el plan de la spec 032 (parte C) antes de medir: la malla es la de un tutorial (64 nudos en el túnel, gradual) y la caja, finita (20 diámetros); un 5 % de la mayor (25 MPa) deja ver un error del programa. No es un caso de validación (regla 9): el del túnel elástico es el 005.",
+  "comparaciones": {
+    "hastial": {"magnitud": "sigma_yy", "punto": [2.0, 0.0], "valor": 25000.0, "escala": 25000.0, "unidad": "kPa, compresión positiva"},
+    "clave": {"magnitud": "sigma_xx", "punto": [0.0, 2.0], "valor": 5000.0, "escala": 25000.0, "unidad": "kPa, compresión positiva"}
+  }
+}

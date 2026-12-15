@@ -232,7 +232,7 @@ class TestNoNetwork:
                     h.show_page(key)
                     for link in re.findall(r"href='([^']*)'", hp.page(key)):
                         assert link.split(":", 1)[0] in hp.SCHEMES, (key, link)
-                        if not link.startswith("case:"):
+                        if not link.startswith(("case:", "tutorial:")):   # they ask a folder
                             assert h.follow(QUrl(link)) is None, link
                 dlg = o.w.about_dialog()
                 notices = dlg.show_notices()
@@ -246,8 +246,8 @@ class TestNoNetwork:
 
 class TestTheHelpMenu:
     def test_its_entries(self):
-        assert menus.MENUS["Help"] == ("help", "validation_cases", "-", "check_updates", "-",
-                                       "about")
+        assert menus.MENUS["Help"] == ("help", "tutorials", "validation_cases", "-",
+                                       "check_updates", "-", "about")
         with _Window() as o:
             o.w.actions_by_key["validation_cases"].trigger()
             assert o.w.help_window.key == "cases"

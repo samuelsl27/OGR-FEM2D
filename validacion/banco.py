@@ -49,6 +49,7 @@ CASES = ROOT / "validacion" / "casos"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
+from validacion import registro                                     # noqa: E402
 import _cases_model as cm                                           # noqa: E402
 import _footing as ft                                               # noqa: E402
 from ogr_fem2d.engine import analysis                               # noqa: E402
@@ -487,7 +488,12 @@ def run_in_processes(names: list[str], jobs: int, command=_command, say=print) -
     return failed
 
 
-def main(argv=None) -> int:
+def main(argv=None, record: bool = False) -> int:
+    """The bench. ``record``: write what each case measured in the version's
+    record (``validacion/registro.py``, when ``OGR_FEM2D_REGISTRO`` is set); only
+    the program does, never a test that calls this with runners of its own
+    (spec 032, found in the run of v0.0.149: the fakes of test_bench_v0020
+    wrote 19 false verdicts)."""
     parser = argparse.ArgumentParser(description="The validation cases that do not run in the suite.")
     parser.add_argument("filtro", nargs="*", help="run the cases whose name contains any of these")
     parser.add_argument("--lista", action="store_true", help="name the bench cases and run nothing")
@@ -525,10 +531,16 @@ def main(argv=None) -> int:
         print(f"  {time.perf_counter() - t0:.0f} s", flush=True)
         if not all(check.met for check in checks):
             failed.append(name)
+        # spec 032 (D9): what the case measured, in the version's record
+        if record:
+            registro.anota(name, "validacion/banco.py",
+                           registro.CUMPLE if all(c.met for c in checks) else registro.NO_CUMPLE,
+                           "", [{"comprobacion": c.name, "valor": c.value, "limite": c.limit,
+                                 "cumple": c.met, "texto": c.text} for c in checks])
     print(f"banco: {len(cases) - len(failed)} de {len(cases)} casos cumplen"
           + (f"; NO CUMPLEN: {', '.join(failed)}" if failed else ""))
     return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(record=True))

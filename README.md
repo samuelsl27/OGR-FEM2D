@@ -3,12 +3,25 @@
 **Análisis geotécnico 2D por elementos finitos de código abierto** — programa 03 de la suite
 [OpenGeoRock](https://opengeorock.org).
 
-> **Estado: en preparación; fase 0 cerrada (2026-10-27).** La prueba de concepto del motor
-> ([spec 001](spec/features/001-prueba-de-concepto/spec.md)) decidió que el motor se escribe en
-> Rust ([ADR-0001](docs/decisiones/ADR-0001-lenguaje-motor.md), aceptada), con la implementación de
-> referencia en Python como oráculo: triángulo de 6 nudos, Mohr-Coulomb con su tangente consistente
-> y escalones con Newton, validados contra Kirsch y Salençon, y ruedas para Windows, macOS ARM y
-> Linux. Todavía no hay interfaz.
+> **Estado: en desarrollo, sin versión publicada todavía** (2026-12-15, v0.0.149). El programa tiene
+> su interfaz, su ayuda y sus tutoriales, y 83 casos de validación, cada uno contra una referencia
+> externa (solución cerrada, caso publicado o identidad). El motor está escrito en Rust
+> ([ADR-0001](docs/decisiones/ADR-0001-lenguaje-motor.md)) con la implementación de referencia en
+> Python como oráculo.
+
+## Instalación
+
+**Con instalador** (spec 032): cada versión publicada (una etiqueta `vX.Y.Z`) trae, en la página de
+[versiones](https://github.com/samuelsl27/OGR-FEM2D/releases), un instalador por sistema que no
+necesita Python: `OGR-FEM2D-<v>-windows-x64-setup.exe` o `.msi` (Windows), `…-macos-arm64.pkg`
+(macOS Apple Silicon), `ogr-fem2d_<v>_amd64.deb` y `ogr-fem2d-<v>-1.x86_64.rpm` (Linux x86_64). **No
+están firmados**: la primera vez, Windows SmartScreen («Más información» > «Ejecutar de todas
+formas») y macOS (Ajustes del Sistema > Privacidad y seguridad > «Abrir igualmente») avisan. Cada
+instalador lleva la licencia, los avisos de las bibliotecas que incluye
+([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)), los casos de validación y los tutoriales, y no
+hace ninguna llamada de red. Cómo se publica: [docs/publicar.md](docs/publicar.md).
+
+**Desde el código** (con Python y la línea de órdenes o el servidor MCP): la sección «Desarrollo».
 
 ## Qué será
 
@@ -23,7 +36,9 @@ y validado contra soluciones analíticas y casos publicados.
 |---|---|
 | `spec/constitution/` | Misión, stack y hoja de ruta |
 | `spec/features/` | Una carpeta por función: `spec.md`, `plan.md`, `tasks.md` |
-| `validacion/` | Casos de validación: modelo, valor esperado y su fuente |
+| `validacion/` | Casos de validación: modelo, valor esperado y su fuente; el registro y las páginas |
+| `tutoriales/` | Los tres tutoriales: su modelo y su solución cerrada |
+| `packaging/` | Los instaladores (spec 032) y los avisos de terceros |
 | `docs/decisiones/` | Registro de decisiones de arquitectura (ADR) |
 | `docs/changelog/` | Qué cambió y qué se encontró en cada versión |
 

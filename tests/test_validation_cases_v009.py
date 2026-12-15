@@ -27,6 +27,8 @@ Invariants protected:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 from dataclasses import replace
 from functools import lru_cache
 
@@ -90,11 +92,14 @@ class TestCase005:
     def test_the_engine_input_is_the_hand_written_one(self):
         assert translate.to_engine(_opened(C005)) == _hand_engine_005()
 
+    @registro.caso("005-kirsch-malla-general")
     def test_005_through_the_model(self):
         m = _opened(C005)
         engine = translate.to_engine(m)
         out = analysis.run(engine)[0]
+        registro.mide(out)
         worst = cm.errors_005(m, engine, out)
+        registro.mide(worst)
         tolerance = cm.case(C005)["tolerancia_relativa"]
         assert abs(worst["sigma_theta"]) <= tolerance and abs(worst["u_r"]) <= tolerance, worst
 
@@ -179,20 +184,24 @@ def _close(a, b, where):
 
 
 class TestCase006:
+    @registro.caso("006-carga-en-faja-malla-general")
     def test_006_michell_through_the_model(self):
         m = _opened(C006)
         engine = translate.to_engine(m)
         out = analysis.run(engine)[0]
+        registro.mide(out)
         e1, e3, count = cm.errors_006(engine, out)
         tolerance = cm.case(C006)["tolerancia_absoluta"]
         assert count > 0 and e1 <= tolerance and e3 <= tolerance, (e1, e3, count)
 
 
 class TestCase007:
+    @registro.caso("007-cavidad-esferica-malla-general")
     def test_007_lame_through_the_model(self):
         m = _opened(C007)
         engine = translate.to_engine(m)
         out = analysis.run(engine)[0]
+        registro.mide(out)
         sigma_t, u, points, nodes = cm.errors_007(m, engine, out)
         tolerance = cm.case(C007)["tolerancia_relativa"]
         assert points > 0 and nodes > 0 and sigma_t <= tolerance and u <= tolerance, (sigma_t, u)

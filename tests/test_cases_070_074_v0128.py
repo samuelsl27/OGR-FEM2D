@@ -35,6 +35,8 @@ velocity left out. Each one makes the test fail.
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import math
 from dataclasses import replace
 
@@ -67,50 +69,59 @@ class TestTheModelFiles:
 
 
 class TestCase070:
+    @registro.caso("070-columna-que-cae-por-su-peso")
     def test_the_column_that_falls(self):
         case = c.case("070")
         e, tol = case["esperado"], case["tolerancias"]
         assert _close(e["periodo"], 4 * ref.COLUMN["L"] / ref.COLUMN["c"], 1e-12)
         got = c.measure_070()
+        registro.mide(got)
         assert _close(got["periodo"], e["periodo"], tol["periodo"]), got
         assert _close(got["minimo"], e["minimo"], tol["minimo"]), got
         assert got["historia"] <= tol["historia"], got
 
 
 class TestCase071:
+    @registro.caso("071-barra-con-velocidad-inicial")
     def test_the_bar_with_an_initial_velocity(self):
         case = c.case("071")
         e, tol = case["esperado"], case["tolerancias"]
         got = c.measure_071()
+        registro.mide(got)
         assert _close(got["meseta"], e["meseta"], tol["meseta"]), got
         assert _close(got["periodo"], e["periodo"], tol["periodo"]), got
         assert got["media_cuadratica"] <= tol["media_cuadratica"], got
 
 
 class TestCase072:
+    @registro.caso("072-elemento-sobre-muelles")
     def test_the_three_variants(self):
         case = c.case("072")
         e, tol = case["esperado"], case["tolerancias"]["historia"]
         largest = {"A": e["mayor_sin"], "B": e["mayor_con"], "C": e["mayor_con"]}
         for variant in "ABC":
             got = c.measure_072(variant)
+            registro.mide(got)
             assert got["historia"] <= tol, (variant, got)
             assert _close(got["mayor"], largest[variant], tol), (variant, got)
 
 
 class TestCase073:
+    @registro.caso("073-onda-de-corte-en-una-columna")
     def test_the_wave_with_the_top_fixed_and_absorbing(self):
         case = c.case("073")
         e, tol = case["esperado"], case["tolerancias"]
         u = case["modelo"]["U"]
         for variant in "AB":
             got = c.measure_073(variant)
+            registro.mide(got)
             assert _close(got["llegada"], e["llegada"], tol["llegada"]), (variant, got)
             for level, want in zip(got["niveles"], e["niveles_" + variant]):
                 assert abs(level - want / u) <= tol["niveles"], (variant, got)
 
 
 class TestCase074:
+    @registro.caso("074-voladura-en-cavidad-esferica")
     def test_the_blast_in_a_spherical_cavity(self):
         case = c.case("074")
         tol = case["tolerancias"]
@@ -118,6 +129,7 @@ class TestCase074:
             exact = max(abs(ref.blast(r, t)) for t in (k * 1e-5 for k in range(4001)))
             assert _close(exact, peak, 1e-3), (r, exact, peak)
         got = c.measure_074()
+        registro.mide(got)
         assert max(got["media_cuadratica"]) <= tol["media_cuadratica"], got
         assert max(got["maximo"]) <= tol["maximo"], got
         assert not any(math.isnan(x) for x in got["picos"])

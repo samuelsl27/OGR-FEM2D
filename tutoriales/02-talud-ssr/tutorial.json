@@ -1,0 +1,9 @@
+{
+  "id": "02-talud-ssr",
+  "fuente": "Bishop y Morgenstern (1960), a través de Griffiths y Lane (1999), Géotechnique 49(3), 387-403, ejemplo 1: FOS = 1.380 (la del caso 019)",
+  "tolerancia_relativa": 0.08,
+  "por_que_la_tolerancia": "Escrita en el plan de la spec 032 (parte C) antes de medir: la malla del tutorial (uniforme, 1 m) es la de H/10 del estudio del caso 019, que daba +1.9 %; el FE de desplazamientos sobrestima el factor con la malla gruesa. Un 8 % deja ver un error del método sin pedir la malla del caso.",
+  "comparaciones": {
+    "factor": {"como": "ssr", "valor": 1.38}
+  }
+}

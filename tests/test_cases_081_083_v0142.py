@@ -23,6 +23,8 @@ Invariants protected:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 import sys
@@ -99,6 +101,7 @@ def _tunnel(case, kn):
 
 
 class TestCase081:
+    @registro.caso("081-junta-tunel-kirsch-xfem")
     def test_the_tractions_of_the_joint_against_kirsch(self):
         case = _case("081-junta-tunel-kirsch-xfem")
         tmax = case["comparaciones"][0]["max_abs_tau"]
@@ -106,6 +109,7 @@ class TestCase081:
             tol = case["tolerancias"][v["nombre"]]
             m, a = _tunnel(case, v["kn"])
             out = analysis.run(m, RUST)[0]
+            registro.mide(out)
             seen = 0
             for sg, vs in zip(m.xfem_segments, out.joint_values[len(m.joints):]):
                 (x0, y0), (x1, y1) = sg.start, sg.end
@@ -130,6 +134,7 @@ def _column_082(case, v):
 
 
 class TestCase082:
+    @registro.caso("082-columna-con-junta-xfem")
     def test_str06_by_load_as_the_card(self):
         case = _case("082-columna-con-junta-xfem")
         for v in case["variantes"]:
@@ -147,6 +152,7 @@ class TestCase082:
                 failed = None
             assert len(solved) == 3 and failed is not None, (v["nombre"], len(solved))
 
+    @registro.caso("082-columna-con-junta-xfem")
     def test_str27_the_plateau_of_the_reaction(self):
         case = _case("082-columna-con-junta-xfem")
         w = case["modelo"]["geometria"]["ancho"]
@@ -159,11 +165,13 @@ class TestCase082:
             top = [n for n, (_x, y) in enumerate(m.nodes) if abs(y - h) < 1e-9]
             for out in analysis.run(m, RUST)[-2:]:
                 got = -sum(out.reactions.get(n, (0.0, 0.0))[1] for n in top) / w
+                registro.mide(got)
                 assert abs(got / s1 - 1.0) <= v["tolerancia"], (v["nombre"], got, s1)
 
 
 # ------------------------------------------------------------------- 083
 class TestCase083:
+    @registro.caso("083-corte-directo-junta-uniforme-xfem")
     def test_every_point_follows_the_law(self):
         case = _case("083-corte-directo-junta-uniforme-xfem")
         c, tol = case["modelo"], case["tolerancia_relativa"]
@@ -214,5 +222,6 @@ class TestCase083:
                         for got in values:
                             for k, key in enumerate(keys):
                                 err = abs(got[k] - want[key]) / scale[k]
+                                registro.mide(err)
                                 assert err <= tol, (npe, v["nombre"], want["fase"], key,
                                                     got[k], want[key])

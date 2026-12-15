@@ -82,6 +82,29 @@ los que el banco corre, para que ninguno salga de la suite sin que quede escrito
 (`tests/test_bench_v0020.py`). Decisión de la propietaria del 2026-12-04, como el banco de
 verificación de OGR Slip2D.
 
+## Lo que mide cada versión y las páginas de los casos
+
+Desde la v0.0.147 (spec 032, D9) **cada test que mide un caso lleva el decorador
+`@registro.caso("NNN-…")`** (`validacion/registro.py`) y anota lo medido con `registro.mide(...)`; el
+banco anota igual. Sin la variable `OGR_FEM2D_REGISTRO` no hace nada; con ella, cada test escribe en
+esa carpeta su veredicto («cumple» o «no cumple», con el mensaje) y lo que midió, con la versión y el
+commit. Un test (`tests/test_case_record_v0147.py`) exige que **cada caso tenga un test decorado, vaya
+al banco o esté declarado pendiente** (un hallazgo sin malla fijada).
+
+Las páginas se generan del registro de una corrida:
+
+```bash
+OGR_FEM2D_REGISTRO=build/registro QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py --jobs 8
+OGR_FEM2D_REGISTRO=build/registro .venv/Scripts/python validacion/banco.py --jobs 8   # los del banco
+.venv/Scripts/python validacion/paginas.py --registro build/registro                 # en build/paginas
+```
+
+Una página por caso y un índice, en HTML sin nada de fuera: la fuente, el tipo de referencia (una
+comparación se dice como tal), la malla, la tolerancia, lo esperado, la ficha y lo medido con su
+veredicto. **Un caso que no cumple sale en rojo; uno sin anotación, «no medido en esta versión».** Una
+página cuyo texto nombre un producto comercial no se escribe: el índice dice que está retenida y por
+qué (hoy, el 037).
+
 ## Reglas
 
 - **La tolerancia va en el caso, no en el test**, porque depende de la calidad de la fuente y de la

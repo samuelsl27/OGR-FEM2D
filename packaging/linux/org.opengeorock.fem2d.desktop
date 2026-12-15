@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The menu entry of OGR FEM2D on Linux (spec 032 RF-7): its name, icon and the .ogrfem2d type it opens.
+[Desktop Entry]
+Type=Application
+Name=OGR FEM2D
+GenericName=Geotechnical finite elements
+GenericName[es]=Elementos finitos geotécnicos
+Comment=2-D geotechnical analysis by finite elements: stresses by stages, strength reduction, groundwater, supports, joints, dynamics and heat
+Comment[es]=Análisis geotécnico 2D por elementos finitos: tensiones por fases, reducción de resistencia, agua, sostenimientos, juntas, dinámica y calor
+Exec=ogr-fem2d %f
+Icon=ogr-fem2d
+Terminal=false
+Categories=Science;Engineering;Education;
+Keywords=finite elements;geotechnical;tunnel;excavation;rock;soil;elementos finitos;geotecnia;túnel;
+MimeType=application/x-ogr-fem2d;

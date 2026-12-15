@@ -18,6 +18,8 @@ Invariants protected:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 import sys
@@ -95,6 +97,7 @@ def _tunnel(case, kn):
 
 
 class TestCase030:
+    @registro.caso("030-junta-tunel-kirsch")
     def test_the_tractions_of_the_joint_against_kirsch(self):
         case = _case("030-junta-tunel-kirsch")
         a = case["modelo"]["geometria"]["a"]
@@ -197,6 +200,7 @@ def stages_of(m, factors):
 
 
 class TestCase031:
+    @registro.caso("031-columna-con-junta-plano-de-debilidad")
     def test_str06_by_load_as_the_card(self):
         # converges at (1 - tol) sigma_1 and fails before (1 + tol) sigma_1
         from ogr_fem2d.engine.reference.solver import INCREMENT_FAILURES
@@ -215,6 +219,7 @@ class TestCase031:
                 failed = None
             assert len(solved) == 3 and failed is not None, (v["nombre"], len(solved))
 
+    @registro.caso("031-columna-con-junta-plano-de-debilidad")
     def test_str27_the_plateau_of_the_reaction(self):
         case = _case("031-columna-con-junta-plano-de-debilidad")
         w = case["modelo"]["geometria"]["ancho"]
@@ -229,6 +234,7 @@ class TestCase031:
             for outs in (_runs(m) if first else [analysis.run(m, RUST)]):
                 for out in outs[-2:]:                       # the plateau
                     got = -sum(out.reactions.get(n, (0.0, 0.0))[1] for n in top) / w
+                    registro.mide(got)
                     assert abs(got / s1 - 1.0) <= v["tolerancia"], (v["nombre"], got, s1)
             first = False
 
@@ -246,6 +252,7 @@ def _law_032(c, v):
 
 
 class TestCase032:
+    @registro.caso("032-corte-directo-junta-uniforme")
     def test_every_pair_follows_the_law(self):
         case = _case("032-corte-directo-junta-uniforme")
         c, mesh, tol = case["modelo"], case["modelo"]["malla"], case["tolerancia_relativa"]
@@ -276,6 +283,7 @@ class TestCase032:
                         for got in values:
                             for k, key in enumerate(keys):
                                 err = abs(got[k] - want[key]) / scale[k]
+                                registro.mide(err)
                                 assert err <= tol, (v["nombre"], want["fase"], key, got[k],
                                                     want[key])
 
@@ -306,6 +314,7 @@ def _column(case, v):
 
 
 class TestCase033:
+    @registro.caso("033-columnas-con-juntas-en-serie")
     def test_the_rock_and_the_joints_in_series(self):
         case = _case("033-columnas-con-juntas-en-serie")
         tol = case["tolerancia_relativa"]

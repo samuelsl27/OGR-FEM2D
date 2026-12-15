@@ -1,5 +1,14 @@
 # Spec 032 — Distribución, ayuda y páginas de los casos
 
+> **Hecha el 2026-12-15** (v0.0.144 a v0.0.149), **a falta del OK de la propietaria a D1–D22**, a
+> las herramientas de D2 (Inno Setup 6 y WiX 7.0.1, ya en este PC) y al archivo del agente de D13. Los
+> instaladores de Windows, construidos, instalados, comprobados y desinstalados en este PC; los de
+> macOS y Linux, escritos en `release.yml`, **sin correr en la CI** (corre con una etiqueta o a mano).
+> La ayuda describe cada entrada de los menús de las dos ventanas y cada cálculo con sus fuentes, sus
+> valores por defecto y sus casos; tres tutoriales vivos; el registro de lo que mide cada caso y sus
+> páginas. Hallazgos: el caso 037 nombra el programa comercial (su página, retenida; el caso, sin
+> tocar); la suite tiene dos modelos de ayuda (D7).
+>
 > **Revisada el 2026-12-15 y abierta por la propietaria** («vamos a continuar con el desarrollo de la
 > spec 032, evalúa el código existente y adapta la spec en función del estado actual del código, así
 > como de la bibliografía y la documentación existente. Redacta el plan, las tareas y empieza con las
@@ -244,15 +253,35 @@ comprobaciones sustituyen a los casos:
 ## Criterios de finalización
 
 - [ ] Decisiones aprobadas por la propietaria (y su OK a las herramientas de D2 y al archivo de D13)
-- [ ] Los instaladores de Windows construidos, instalados, comprobados, actualizados y desinstalados
-      en este PC; el flujo de publicación escrito para los cinco
-- [ ] Licencias y avisos dentro del instalador, con su test
-- [ ] Toda acción de menú con su descripción, todo diálogo con su tema, en español y en inglés, con test
-- [ ] Cada tutorial con su `modelo.ogrfem2d` construido y calculado por un test
-- [ ] Cada caso de `validacion/casos/` con su página generada y su resultado de la versión
-- [ ] La orden de publicación de este repositorio, con su test de versiones; el test de marcas
-- [ ] Changelog con lo encontrado
+- [x] Los instaladores de Windows construidos; el `.exe` instalado, comprobado, actualizado y
+      desinstalado en este PC; el flujo de publicación escrito para los cinco. **El `.msi`, con dos
+      comprobaciones pendientes** (fuera de la app) y **macOS y Linux, sin correr** en la CI
+- [x] Licencias y avisos dentro del instalador, con su test
+- [x] Toda acción de menú con su descripción, todo diálogo con su tema, en español y en inglés, con test
+- [x] Cada tutorial con su `modelo.ogrfem2d` construido y calculado por un test
+- [x] Cada caso de `validacion/casos/` con su página generada y su resultado de la versión (los del
+      banco, «no medidos» en esta versión)
+- [x] La orden de publicación de este repositorio, con su test de versiones; el test de marcas
+- [x] Changelog con lo encontrado
 
 S06 es de `D_sintesis/` del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/`); el árbol de menús, de su carpeta A. El
 borrador de alcance (2026-11-23), con sus quince dudas, queda en el historial de este archivo.
+
+## Los RF, uno a uno (2026-12-15)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Escrito: `release.yml` con la etiqueta (o a mano, sin publicar), la etiqueta = la versión, los cinco instaladores. **Sin correr en la CI** hasta que la propietaria suba una etiqueta o lo lance a mano | `packaging/build.py`, `.github/workflows/release.yml`; `test_packaging_v0148::TestTheTag`, `TestTheWorkflow` |
+| RF-2 | Hecho en Windows (en este PC): la autoprueba del congelado, fuera del árbol y en una carpeta con «ñ», y la del programa instalado (caso 007 y tutorial 1). macOS y Linux, en la CI | `ogr_fem2d/gui/selftest.py`; `TestTheSelfTestAndTheLauncher` |
+| RF-3 | Hecho: `LICENSE`, `THIRD-PARTY-NOTICES.md` (cada distribución y cada crate) y el enlace al fuente de la versión, en el instalador y en «Acerca de» | `packaging/notices.py`; `test_help_v0145::TestTheNotices`, `TestTheHelpMenu` |
+| RF-4 | Hecho: ningún socket en la ayuda, «Acerca de», sus avisos ni «Buscar actualizaciones»; la autoprueba no toca las preferencias de la persona | `test_help_v0145::TestNoNetwork` |
+| RF-5 | Hecho: `.ogrfem2d` asociado en los tres sistemas (con sus identificadores propios); un archivo que no se abre deja la ventana vacía y lo dice | `TestTheProjectType`, `TestTheArgument`; `check_installers.py` |
+| RF-6 | Hecho: la ayuda en el programa, sin red, en los dos idiomas, desde el menú y con F1 en cada diálogo | `test_help_v0145::TestEveryDialog`, `TestBothLanguages` |
+| RF-7 | Hecho: doce páginas de cálculo con fuentes, valores por defecto y casos; ninguna marca | `TestTheCalculations`; `test_no_vendor_names_v0144` |
+| RF-8 | Hecho: tres tutoriales construidos por las operaciones y calculados por un test | `test_tutorials_v0146` |
+| RF-9 | Hecho: los censos de entradas, diálogos, casos y textos, con dientes | `test_help_v0145::TestEveryEntry`, `TestEveryDialog`, `TestTheCalculations` |
+| RF-10 | Hecho: una página por caso con lo medido en la versión | `validacion/paginas.py`; `test_case_record_v0147::TestThePages` |
+| RF-11 | Hecho: ninguna página con una marca; la del 037, retenida | `test_no_page_names_a_product_nor_loads_anything` |
+| RF-12 | Hecho: un caso que falla, en rojo; uno sin medir, dicho | `test_each_case_and_its_verdict` |
+| RF-13 | Hecho: `docs/publicar.md`, `.claude/commands/release.md` y el test de versiones | `test_release_v0144` |

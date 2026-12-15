@@ -28,6 +28,8 @@ Invariants protected:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 from pathlib import Path
@@ -142,6 +144,7 @@ def check(variant=RUST):
 
 
 class TestCase024:
+    @registro.caso("024-salencon-relajacion")
     def test_both_stages_within_their_tolerances(self):
         measured, out = check(RUST)
         assert len(measured) == 2

@@ -28,6 +28,8 @@ n - 1. Each one makes the test fail.
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import numpy as np
 
 import _case_069 as case
@@ -66,8 +68,10 @@ class TestTheModel:
 
 
 class TestTheCase:
+    @registro.caso("069-kirsch-tension-de-campo-incierta")
     def test_within_its_tolerance(self):
         got = case.measure()
+        registro.mide(got)
         a, b, c = _variant("A"), _variant("B"), _variant("C")
         assert got["A"]["samples"] == a["calculos"] and got["A"]["points"] >= 64
         assert got["A"]["worst_mean"] <= a["tolerancia_relativa"], got["A"]

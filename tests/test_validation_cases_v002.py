@@ -41,6 +41,8 @@ Invariants protected:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 from pathlib import Path
@@ -77,6 +79,7 @@ class TestCase003:
         u = next(x for x in c["comparaciones"] if x["magnitud"] == "u_R")
         assert abs(u["valor"] - _sphere.closed.sphere_infinite(_sphere.A)[2]) < 1e-15
 
+    @registro.caso("003-cavidad-esferica-elastica")
     def test_003_lame_sphere(self):
         c, (mesh, model, outcome) = run_003()
         sigma_t, u = _sphere.worst_errors(mesh, model, outcome, _sphere.closed.sphere_infinite)
@@ -121,6 +124,7 @@ class TestCase004:
         assert (model["material"]["E"], model["material"]["nu"]) == (_strip.E, _strip.NU)
         assert model["analisis"] == "deformacion_plana"
 
+    @registro.caso("004-carga-en-faja-elastica")
     def test_004_michell_strip(self):
         c, (mesh, model, outcome) = run_004()
         e1, e3 = _strip.worst_errors(mesh, model, outcome)

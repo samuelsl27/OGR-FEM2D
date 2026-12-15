@@ -19,6 +19,8 @@ And the models of the cases' folders are those built here.
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 from dataclasses import replace
 
 import _case_078_080 as cs
@@ -26,11 +28,13 @@ from ogr_fem2d.model import ogr_file, translate
 
 
 class TestCase078:
+    @registro.caso("078-columna-que-se-dilata")
     def test_the_column(self):
         e = cs.case("078")
         tol = e["tolerancia_relativa"]
         for variant in ("A", "B"):
             got = cs.measure_078(variant)
+            registro.mide(got)
             want = e["esperado"][variant]
             for k in (2, 3):
                 assert got[f"fase{k}"]["error"] <= tol, (variant, got)
@@ -39,19 +43,23 @@ class TestCase078:
 
 
 class TestCase079:
+    @registro.caso("079-viga-que-se-dilata")
     def test_the_beam(self):
         e = cs.case("079")
         tol = e["tolerancia_relativa"]
         got = cs.measure_079()
+        registro.mide(got)
         assert got["error"] <= tol and got["esfuerzos"] <= tol, got
         assert abs(got["cabeza"] - e["esperado"]["duy_cabeza_fase2"]) <= tol * 0.02, got
 
 
 class TestCase080:
+    @registro.caso("080-cilindro-hueco-termico")
     def test_the_hollow_cylinder(self):
         e = cs.case("080")
         tol, want = e["tolerancias"], e["esperado"]
         got = cs.measure_080()
+        registro.mide(got)
         assert got["u"] <= tol["u"], got
         for key in ("sigma_r", "sigma_theta", "sigma_z"):
             assert got[key] <= tol["tensiones"], (key, got)

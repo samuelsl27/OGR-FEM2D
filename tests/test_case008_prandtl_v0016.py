@@ -41,6 +41,8 @@ Invariants protected (T8; RF-2, D2):
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 from pathlib import Path
 
@@ -134,6 +136,7 @@ class TestRustIsTheReference:
 
 
 class TestTheCase:
+    @registro.caso("008-prandtl-zapata-tresca")
     def test_variant_a_reaches_the_plateau_within_its_tolerance(self):
         e = _expected()
         g, mesh_spec = e["modelo"]["geometria"], e["modelo"]["malla"]
@@ -151,6 +154,7 @@ class TestTheCase:
         assert abs(p[-1] - p[-2]) / p[-1] <= comparisons["meseta"]["tolerancia_relativa"]
 
 
+    @registro.caso("008-prandtl-zapata-tresca")
     def test_variant_b_with_the_defaults(self):
         e = _expected()
         g, mesh_spec = e["modelo"]["geometria"], e["modelo"]["malla"]

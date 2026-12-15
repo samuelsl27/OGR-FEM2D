@@ -19,6 +19,8 @@ And the model files of each case's folder are the models of
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 from dataclasses import replace
 
 import _case_075_077 as cs
@@ -30,22 +32,28 @@ def _expected(k):
 
 
 class TestCase075:
+    @registro.caso("075-placa-cuadrada-estacionaria")
     def test_eight_triangles(self):
         got = cs.measure_075("A")
+        registro.mide(got)
         e = _expected("075")
         assert (got["elementos"], got["nudos"]) == (8, 9)
         assert abs(got["centro"] - e["esperado"]["centro"]) <= e["tolerancias"]["A_centro"]
 
+    @registro.caso("075-placa-cuadrada-estacionaria")
     def test_the_fine_mesh(self):
         got = cs.measure_075("B")
+        registro.mide(got)
         e = _expected("075")
         assert got["elementos"] == 800
         assert max(got["error"]) <= e["tolerancias"]["B_puntos"], got["error"]
 
 
 class TestCase076:
+    @registro.caso("076-barra-con-flujo-en-el-extremo")
     def test_the_profile(self):
         got = cs.measure_076()
+        registro.mide(got)
         e = _expected("076")
         assert got["elementos"] == 400
         assert got["error"] <= e["tolerancias"]["perfil"], got
@@ -53,8 +61,10 @@ class TestCase076:
 
 
 class TestCase077:
+    @registro.caso("077-superficie-convectiva")
     def test_the_history_of_the_surface(self):
         got = cs.measure_077()
+        registro.mide(got)
         e = _expected("077")
         assert got["pasos"] == 200 and got["elementos"] == 87
         assert got["error_desde_600"] <= e["tolerancias"]["historia_desde_600_s"], got

@@ -64,6 +64,8 @@ plane strain taken as Hoek-Brown.
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import math
 from dataclasses import replace
 
@@ -170,6 +172,7 @@ class TestTheModelIsTheCase:
 
 
 class TestTheCase:
+    @registro.caso("012-hueco-hoek-brown-fragil")
     def test_the_stresses_and_the_plastic_radius(self):
         case = bh.Case("012")
         _radii, result, out = _measured(case, *case.mesh())

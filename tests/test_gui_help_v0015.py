@@ -73,8 +73,9 @@ class TestNoNetwork:
                     o.h.show_page(key)
                     for link in _links(hp.page(key)):
                         assert link.split(":", 1)[0] in hp.SCHEMES, (key, link)
-                        if link.startswith("case:"):
-                            continue                       # asks for a folder (below)
+                        if link.startswith(("case:", "tutorial:")):
+                            continue                       # asks for a folder (below; a
+                            # tutorial's since spec 032, part C: test_tutorials_v0146)
                         assert o.h.follow(QUrl(link)) is None, link
                 said = o.h.follow(QUrl("https://example.org/x"))
                 assert said and "follows no link" in said

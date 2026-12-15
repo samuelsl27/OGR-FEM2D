@@ -42,6 +42,8 @@ Invariants protected:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 from pathlib import Path
 
@@ -172,12 +174,15 @@ class TestValidationCases:
             pending = any(_unfixed(m) for m in _meshes(case))
             assert pending == (name in PENDING), name
 
+    @registro.caso("001-kirsch-hueco-elastico")
     def test_001_kirsch(self):
         check_001(solver.REFERENCE)
 
+    @registro.caso("002-salencon-hueco-mohr-coulomb")
     def test_002_salencon_with_the_edge_zone(self):
         check_002(solver.REFERENCE)
 
+    @registro.caso("005-kirsch-malla-general")
     def test_005_kirsch_with_the_general_mesh(self):
         check_005()
 
@@ -214,6 +219,7 @@ def check_005():
     tolerance = case["tolerancia_relativa"]
     engine_model, outcome = km.run_case(mesh)
     worst = km.worst_errors(mesh, engine_model, outcome, km.P0, km.P0)
+    registro.mide(worst)
     for comparison in case["comparaciones"]:
         # the values of the case are Kirsch's, which worst_errors computes
         assert comparison["magnitud"] in ("sigma_theta", "u_r")
@@ -223,6 +229,7 @@ def check_005():
         s1, s2 = field["sigma_1"], field["sigma_2"]
         engine_model, outcome = km.run_identity(mesh, s1, s2)
         worst = km.worst_errors(mesh, engine_model, outcome, s1, s2)
+        registro.mide(worst)
         for key in ("sigma_theta", "u_r"):
             assert abs(worst[key]) <= tolerance, (field, key, worst)
 
@@ -234,6 +241,7 @@ def check_001(engine):
     tolerance = case["tolerancia_relativa"]
     for comparison in case["comparaciones"]:
         worst = _worst(mesh, result, comparison)
+        registro.mide(worst)
         assert abs(worst) <= tolerance, (comparison["magnitud"], worst)
 
 
@@ -253,6 +261,7 @@ def check_002(engine):
                     variant["psi"], farthest, size)
                 continue
             worst = _worst(mesh, result, comparison)
+            registro.mide(worst)
             assert abs(worst) <= tolerance, (variant["psi"], worst)
         size = _element_size_at(mesh, r_e)
         on_edge = on_plane = 0

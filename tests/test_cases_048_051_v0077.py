@@ -21,6 +21,8 @@ estudios_048_051.txt) and their tolerances written before measuring (T0b).
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 from pathlib import Path
@@ -42,6 +44,7 @@ def _mesh(case: dict) -> dict:
 
 
 class TestCase048:
+    @registro.caso("048-consolidacion-terzaghi")
     def test_terzaghi(self):
         case = _case("048-consolidacion-terzaghi")
         mesh = _mesh(case)
@@ -54,6 +57,7 @@ class TestCase048:
 
 
 class TestCase049:
+    @registro.caso("049-consolidacion-mandel")
     def test_mandel(self):
         case = _case("049-consolidacion-mandel")
         mesh = _mesh(case)
@@ -72,6 +76,7 @@ class TestCase050:
     def _mesh(self):
         return _mesh(_case("050-cilindro-grueso-consolidacion"))
 
+    @registro.caso("050-cilindro-grueso-consolidacion")
     def test_undrained_against_hill(self):
         mesh = self._mesh()
         m = cs.cylinder_050(True, mesh["h"], steps=mesh["escalones"])
@@ -81,6 +86,7 @@ class TestCase050:
         last = r["rows"][-1][0]
         assert r["collapse"] * 0.97 <= last < r["collapse"] < r["failed"], (last, r["failed"])
 
+    @registro.caso("050-cilindro-grueso-consolidacion")
     def test_drained(self):
         mesh = self._mesh()
         m = cs.cylinder_050(False, mesh["h"], steps=mesh["escalones"])
@@ -106,6 +112,7 @@ class TestCase050:
 
 
 class TestCase051:
+    @registro.caso("051-zapata-no-drenada")
     def test_the_collapse(self):
         case = _case("051-zapata-no-drenada")
         mesh = _mesh(case)

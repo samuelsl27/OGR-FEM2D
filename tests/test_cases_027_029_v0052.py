@@ -28,6 +28,8 @@ Invariants protected:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 import sys
@@ -69,6 +71,7 @@ def _block(case, pulls, section=None):
 
 
 class TestCase027:
+    @registro.caso("027-arranque-bulon-friccion")
     def test_the_bar_with_its_interface(self):
         case = _case("027-arranque-bulon-friccion")
         tol = case["tolerancias"]
@@ -82,6 +85,7 @@ class TestCase027:
                 ns = [b[2] for b in f.bars]
                 for x in c["muestras"]:
                     err = abs(_linear(mids, ns, x["s"]) - x["N"]) / c["F"]
+                    registro.mide(err)
                     assert err <= tol["N"]["valor"], (c["F"], x["s"], err)
                 head = -f.points[0][1]
                 assert abs(head / c["cabeza"] - 1.0) <= tol["cabeza"]["valor"], (c["F"], head)
@@ -95,6 +99,7 @@ class TestCase027:
 
 
 class TestCase028:
+    @registro.caso("028-bulon-adherido-farmer")
     def test_the_elastic_interface(self):
         case = _case("028-bulon-adherido-farmer")
         tol = case["tolerancias"]
@@ -108,6 +113,7 @@ class TestCase028:
         q0 = c["muestras"][0]["q"]
         for x in c["muestras"]:
             err = abs(_linear(s, q, x["s"]) - x["q"]) / q0
+            registro.mide(err)
             assert err <= tol["q"]["valor"], (x["s"], err)
         assert abs(-f.points[0][1] / c["cabeza"] - 1.0) <= tol["cabeza"]["valor"]
         # Farmer (the card's law): its rounded numbers, 5.5 % below at the head
@@ -116,6 +122,7 @@ class TestCase028:
 
 
 class TestCase029:
+    @registro.caso("029-tunel-bulonado-carranza-torres")
     def test_the_comparison_with_the_smeared_solution(self):
         case = _case("029-tunel-bulonado-carranza-torres")
         coarse = case["modelo"]["malla"]
@@ -125,6 +132,7 @@ class TestCase029:
         smeared = {k: carranza_torres.derived(k, **carranza_torres.CASE)
                    for k in (mb.END_ANCHORED, mb.FULLY_BONDED)}
         measured = case["medido"]
+        registro.mide(measured)
         b = case["modelo"]["geometria"]["b"]
         found = {}
         for kind in (mb.END_ANCHORED, mb.FULLY_BONDED):
@@ -132,6 +140,7 @@ class TestCase029:
             for n_radial, n_theta, growth in meshes:
                 mesh, m = _bolted.tunnel(kind, n_radial, n_theta, growth, b)
                 out = analysis.run(m)[0]
+                registro.mide(out)
                 u = out.displacement
                 ur = np.mean([-(u[2 * n] * mesh.nodes[n][0] + u[2 * n + 1] * mesh.nodes[n][1])
                               for n in mesh.hole])

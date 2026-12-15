@@ -40,6 +40,8 @@ Invariants protected:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import math
 
 import _brittle_hole as bh
@@ -117,10 +119,12 @@ class TestTheModelIsTheCase:
 
 
 class TestTheCase:
+    @registro.caso("011-hueco-mohr-coulomb-fragil")
     def test_the_stresses_and_the_plastic_radius(self):
         case = bh.Case("011")
         radii, mesh, result = bh.solve(case, *case.mesh(), RUST)
         out = bh.compare(case, radii, mesh, result)
+        registro.mide(out)
         assert out["stress_error"] <= _tolerance(case, "tensiones"), out["stress_error"]
         assert out["c_ok"], (out["marked_far"], out["unmarked_near"], out["c"], out["h"])
         assert result.cuts == 0 and result.repeats > 0

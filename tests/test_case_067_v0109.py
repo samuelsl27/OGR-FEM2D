@@ -17,6 +17,8 @@ against the plane of weakness of Jaeger, Cook and Zimmerman (2007), §4.9:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import _case_067 as case
 
 
@@ -26,25 +28,32 @@ def _variants(prefix=None):
 
 class TestAtThePoint:
 
+    @registro.caso("067-biaxiales-roca-diaclasada-plano-de-debilidad")
     def test_every_variant(self):
         worst = 0.0
+        registro.mide(worst)
         for v in _variants():
             if "punto" not in v["niveles"]:
                 continue
             got = case.error(v, case.run(v, "punto"))
+            registro.mide(got)
             assert got <= case.TOLERANCE, (v["nombre"], got)
             assert case.governs(v), v["nombre"]
             worst = max(worst, got)
+            registro.mide(worst)
         assert worst <= case.TOLERANCE
 
 
 class TestInTheSpecimen:
 
+    @registro.caso("067-biaxiales-roca-diaclasada-plano-de-debilidad")
     def test_the_residual(self):
         for v in _variants("E"):
             got = case.error(v, case.run(v, "probeta"))
+            registro.mide(got)
             assert got <= case.TOLERANCE, (v["nombre"], got)
 
+    @registro.caso("067-biaxiales-roca-diaclasada-plano-de-debilidad")
     def test_a_few_with_t6_and_q8(self):
         names = ("A, sigma3/Sw = 1, beta = 60", "B, dos familias, beta = 30 y 120",
                  "C, Barton-Bandis, beta = 60", "D, Hoek-Brown, beta = 20")
@@ -53,4 +62,5 @@ class TestInTheSpecimen:
                 continue
             for element in (("T6", "Q8") if v["nombre"].startswith(("A", "C")) else ("T6",)):
                 got = case.error(v, case.run(v, "probeta", element))
+                registro.mide(got)
                 assert got <= case.TOLERANCE, (v["nombre"], element, got)

@@ -15,6 +15,8 @@ each); here, that its models on the case's mesh are the ones measured:
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 from pathlib import Path
 
@@ -32,6 +34,7 @@ def _case():
 
 
 class TestCase047:
+    @registro.caso("047-presa-desembalse-ssr")
     def test_the_states(self):
         h = _case()["modelo"]["malla"]["h"]
         for state, stage, n in (("dry", None, 1), ("steady", "1", 1), ("90h", "2", 3),
@@ -43,6 +46,7 @@ class TestCase047:
         assert [s.time for s in m.stages] == [0.0, 90 * 3600.0, 1500 * 3600.0]
         assert all(ld.factors == (1.0, 0.0, 0.0) for ld in m.loads)
 
+    @registro.caso("047-presa-desembalse-ssr")
     def test_the_steady_flow(self):
         h = _case()["modelo"]["malla"]["h"]
         m = translate.mesh(c.dam_047("steady", h))

@@ -38,6 +38,7 @@ ES = {
     "Grid": "Rejilla",
     "About OGR FEM2D...": "Acerca de OGR FEM2D...",
     # spec 032 (D19): the rest of the Help menu
+    "Tutorials": "Tutoriales",
     "Validation Cases": "Casos de validación",
     "Check for Updates...": "Buscar actualizaciones...",
     "Check for Updates": "Buscar actualizaciones",

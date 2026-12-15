@@ -17,6 +17,8 @@ tests with unloading and reloading of Duncan and Chang (1970), Figs. 15 and
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 from pathlib import Path
@@ -50,16 +52,19 @@ def vertices(v, steps: int) -> dict[str, float]:
 
 class TestCase062:
 
+    @registro.caso("062-triaxiales-duncan-chang")
     def test_the_vertices_of_the_source_s_curves(self):
         steps = CASE["escalones"]["por_tramo"]
         for v in CASE["variantes"]:
             got = vertices(v, steps)
+            registro.mide(got)
             finer = vertices(v, 2 * steps)
             assert max(abs(got[k] - finer[k]) for k in got) <= 1e-6, (v["nombre"], got, finer)
             for c in v["comparaciones"]:
                 error = got[c["vertice"]] - c["eps_a"]
                 assert abs(error) <= v["tolerancia_absoluta"], (v["nombre"], c, got)
 
+    @registro.caso("062-triaxiales-duncan-chang")
     def test_the_point_and_the_specimen(self):
         dense = CASE["variantes"][0]
         t = _test(dense, 10)

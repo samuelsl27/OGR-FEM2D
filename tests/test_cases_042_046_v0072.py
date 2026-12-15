@@ -21,6 +21,8 @@ and the mesh written in each esperado.json is the one measured.
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 from pathlib import Path
 
@@ -34,25 +36,30 @@ def _case(name):
 
 
 class TestCase042:
+    @registro.caso("042-columna-no-saturada-gardner")
     def test_within_its_tolerance(self):
         case = _case("042-columna-no-saturada-gardner")
         mesh, tol = case["modelo"]["malla"], case["tolerancia_relativa"]
         for q in case["modelo"]["flujo"]["infiltracion_arriba"]:
             got = c.measure_042(c.column_042(q, mesh["h"], 3), q)
+            registro.mide(got)
             assert got["converged"] and got["error"] < tol, (q, got)
 
 
 class TestCase043:
+    @registro.caso("043-disipacion-terzaghi")
     def test_within_its_tolerance(self):
         case = _case("043-disipacion-terzaghi")
         mesh, tol = case["modelo"]["malla"], case["tolerancia_relativa"]
         assert tuple(case["modelo"]["tiempos_s"]) == c.TIMES_043
         for k in (1, 2):
             got = c.measure_043(c.column_043(k, mesh["h"], mesh["pasos_por_fase"]), k)
+            registro.mide(got)
             assert got["worst"] < tol, (k, got)
 
 
 class TestCase044:
+    @registro.caso("044-disipacion-dos-capas")
     def test_within_its_tolerance(self):
         case = _case("044-disipacion-dos-capas")
         mesh, tol = case["modelo"]["malla"], case["tolerancia_relativa"]
@@ -61,10 +68,12 @@ class TestCase044:
             got = c.measure_044(c.column_044(k, mesh["h"], mesh["pasos_por_fase"],
                                              window=(mesh["ventana_profundidad"],
                                                      mesh["ventana_h"])), k)
+            registro.mide(got)
             assert got["worst"] < tol, (k, got)
 
 
 class TestCase045:
+    @registro.caso("045-acuifero-confinado-transitorio")
     def test_within_its_tolerance(self):
         case = _case("045-acuifero-confinado-transitorio")
         mesh, tol = case["modelo"]["malla"], case["tolerancia_relativa"]
@@ -72,13 +81,16 @@ class TestCase045:
             got = c.measure_045(c.aquifer_045(k, mesh["h_ft"] * c.FT, mesh["pasos_por_fase"],
                                               window=(mesh["ventana_ft"] * c.FT,
                                                       mesh["ventana_h_ft"] * c.FT)), k)
+            registro.mide(got)
             assert got["worst"] < tol, (k, got)
 
 
 class TestCase046:
+    @registro.caso("046-tension-efectiva-bishop")
     def test_within_its_tolerance(self):
         case = _case("046-tension-efectiva-bishop")
         mesh, tol = case["modelo"]["malla"], case["tolerancia_relativa"]
         for chi in case["modelo"]["metodos"]:
             got = c.measure_046(c.column_046(chi, mesh["h"], 6), chi)
+            registro.mide(got)
             assert got["error"] < tol, (chi, got)

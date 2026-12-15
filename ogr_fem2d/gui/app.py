@@ -29,9 +29,26 @@ def application():
         set_language(lang)
         qt_catalog.install_qt_translator(app, lang)   # Qt's own Yes, No, Save
     apply_theme(app, PREFERENCES.saved_theme() or "light")
+    app.setWindowIcon(app_icon())                    # spec 032, D20: the program's icon
     wheel_guard.install(app)
     button_floor.install(app)
     return app
+
+
+def icon_folder():
+    """The folder of the program's icon (spec 032, D20): in the package, or
+    inside the frozen program."""
+    from pathlib import Path
+    return Path(__file__).resolve().parent / "resources" / "app"
+
+
+def app_icon():
+    """The icon of OGR FEM2D, at every size it is drawn at."""
+    from PySide6.QtGui import QIcon
+    icon = QIcon()
+    for png in sorted(icon_folder().glob("ogr-fem2d-*.png")):
+        icon.addFile(str(png))
+    return icon
 
 
 def warm_up() -> None:

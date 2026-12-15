@@ -21,6 +21,8 @@ tests of modified Cam-Clay against the closed form of Potts and Zdravkovic
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import _cam_clay_023 as cc
 import _case_065 as case
 from ogr_fem2d.engine import laboratory as lab
@@ -28,6 +30,7 @@ from ogr_fem2d.engine import laboratory as lab
 
 class TestCase065:
 
+    @registro.caso("065-triaxiales-cam-clay-modificado")
     def test_the_nine_runs(self):
         n = case.CASE["modelo"]["malla"]["subescalones_por_fila"]
         tol = case.CASE["tolerancia_relativa"]
@@ -40,6 +43,7 @@ class TestCase065:
             worst_half = max(worst_half, *case.errors(got, ref))
         assert worst_half > tol, worst_half
 
+    @registro.caso("065-triaxiales-cam-clay-modificado")
     def test_the_point_and_the_specimen(self):
         for name, control in (("ejemplo 2, G constante", "carga"),
                               ("ejemplo 3, nu constante", "desplazamiento")):

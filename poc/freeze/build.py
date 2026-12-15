@@ -66,6 +66,9 @@ def executable(name: str = NAME) -> Path:
 def build_gui() -> int:
     sep = os.pathsep
     data = ["--add-data", f"{ROOT / 'validacion' / 'casos'}{sep}validacion/casos",
+            # spec 032 (D5, D10, D16): the tutorials, the notices and the program's icon
+            "--add-data", f"{ROOT / 'tutoriales'}{sep}tutoriales",
+            "--add-data", f"{ROOT / 'THIRD-PARTY-NOTICES.md'}{sep}.",
             "--add-data", f"{CLOSED_FORMS / 'soluciones_cerradas.py'}{sep}comprobaciones_002"]
     command = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
                "--name", GUI_NAME, "--windowed",

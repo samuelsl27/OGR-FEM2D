@@ -19,6 +19,8 @@ measuring (T0b):
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 from pathlib import Path
@@ -59,6 +61,7 @@ class TestTheSolution:
 
 class TestCase061:
 
+    @registro.caso("061-hueco-transversalmente-isotropo-q8")
     def test_the_hole_at_both_angles(self):
         case = _case()
         mesh = case["modelo"]["malla"]

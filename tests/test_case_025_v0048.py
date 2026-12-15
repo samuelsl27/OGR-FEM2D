@@ -24,6 +24,8 @@ stays in PENDING until she decides (tests/test_validation_cases_v001.py).
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 import sys
@@ -69,10 +71,12 @@ def _thrust(case, theta):
 
 
 class TestCase025:
+    @registro.caso("025-tunel-revestido-einstein-schwartz")
     def test_the_thrust_and_the_face(self):
         case = _case()
         _mesh, eng = _model(case)
         out = analysis.run(eng, RUST)[0]
+        registro.mide(out)
         tol = case["tolerancias"]["N"]["valor"]
         values = _lined.liner_values(eng, out)
         assert len(values) == 2 * case["modelo"]["malla"]["n_theta"] + 1

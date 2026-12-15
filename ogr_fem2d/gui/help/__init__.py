@@ -40,8 +40,9 @@ from .. import units
 
 #: the program's name, which is not translated
 NAME = "OGR FEM2D"
-#: the schemes of the help's links: a page, a case's model, a case's sheet
-SCHEMES = ("page", "case", "sheet")
+#: the schemes of the help's links: a page, a case's model, a case's sheet, a
+#: tutorial's model (spec 032, C)
+SCHEMES = ("page", "case", "sheet", "tutorial")
 
 
 # ------------------------------------------------------------------ the cases
@@ -377,6 +378,41 @@ def menu_page(window: str, title: str) -> str:
             + "".join(rows) + "</table>")
 
 
+def _entry_name(window: str, key: str) -> str:
+    from . import entries
+    texts = entries.MAIN_TEXT if window == "main" else entries.INTERPRET_TEXT
+    return texts[key][0]
+
+
+def tutorial_page(t) -> str:
+    """A tutorial (spec 032, D10): what it is, each step by its menu and
+    entry, what the closed form says, and its model to open as a copy."""
+    from ... import tutorials
+    steps = []
+    for s in t.steps + t.after:
+        where = f"{tr(s.menu)} &gt; {tr(_entry_name(s.window, s.entry))}"
+        if s.window == "interpret":
+            where = tr("Interpretation") + ": " + where
+        steps.append(f"<li><b>{where}</b>. {escape(tr(s.note))}</li>")
+    has_model = tutorials.folder() is not None and tutorials.model_path(t.key).exists()
+    link = (_p(f"<a href='tutorial:{escape(t.key)}'>{tr('Open a copy of the model')}</a> — "
+               + tr("the model of these steps, meshed; only Compute is left."))
+            if has_model else "")
+    return (f"<h1>{tr(t.title)}</h1>" + _p(tr(t.intro)) + link
+            + f"<h2>{tr('The steps')}</h2><ol>" + "".join(steps) + "</ol>"
+            + f"<h2>{tr('What it should give')}</h2>" + _p(tr(t.closing)))
+
+
+def _tutorials() -> str:
+    from ... import tutorials
+    return (f"<h1>{tr('Tutorials')}</h1>"
+            + _p(tr("Three models of our own, each built step by step from the menus, with the "
+                    "closed form it is checked against. A test builds and calculates each one "
+                    "in every version, so that the steps never fall behind the program."))
+            + _ul(*(f"<a href='page:tutorial-{escape(t.key)}'>{tr(t.title)}</a>"
+                    for t in tutorials.TUTORIALS)))
+
+
 #: File > Open Recent, a submenu and not an action
 RECENT_ENTRY = "@recent"
 RECENT_TEXT = "The models opened last, kept on this computer; Clear the List empties it."
@@ -400,8 +436,12 @@ def _groups() -> tuple:
                  for m, _keys in menu_entries("main"))
     interp = tuple((f"menu-interpret-{m}", m, (lambda m=m: menu_page("interpret", m)))
                    for m, _keys in menu_entries("interpret"))
+    from ... import tutorials
+    tuts = tuple((f"tutorial-{tt.key}", tt.title, (lambda tt=tt: tutorial_page(tt)))
+                 for tt in tutorials.TUTORIALS)
     return (("Getting started", FIRST), ("Calculations", calcs),
             ("Menus of the model window", main), ("Menus of the interpretation", interp),
+            ("Tutorials", (("tutorials", "Tutorials", _tutorials),) + tuts),
             ("Validation cases", (("cases", "The validation cases", _cases),)))
 
 
@@ -492,6 +532,8 @@ class HelpWindow(QDialog):
             self.show_sheet(what)
         elif scheme == "case":
             return self.open_case(what)
+        elif scheme == "tutorial":
+            return self.open_tutorial(what)
         else:
             said = tr("The help follows no link out of it: %s") % url.toString()
             self.main.statusBar().showMessage(said, 15000)
@@ -515,5 +557,21 @@ class HelpWindow(QDialog):
             self.main.statusBar().showMessage(said, 15000)
             return said
         shutil.copyfile(c.model, target)
+        self.main.open_path(str(target))
+        return None
+
+    def open_tutorial(self, key: str) -> Optional[str]:
+        """A copy of a tutorial's model, in a folder asked for, opened in the
+        window; the tutorial's own file is never opened. What was said, or None."""
+        from ... import tutorials
+        folder = self.ask_folder()
+        if not folder:
+            return None
+        target = Path(folder) / f"tutorial-{key.split('-')[0]}.ogrfem2d"
+        if target.exists():
+            said = tr("There is already a file %s: choose another folder.") % target.name
+            self.main.statusBar().showMessage(said, 15000)
+            return said
+        shutil.copyfile(tutorials.model_path(key), target)
         self.main.open_path(str(target))
         return None

@@ -20,6 +20,8 @@ before measuring (T0b):
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import json
 import math
 from pathlib import Path
@@ -40,6 +42,7 @@ def _case(name):
 
 class TestCase057:
 
+    @registro.caso("057-kirsch-malla-mapeada-q8")
     def test_kirsch_through_the_program(self):
         case = _case("057-kirsch-malla-mapeada-q8")
         mesh = case["modelo"]["malla"]
@@ -62,6 +65,7 @@ class TestCase057:
 
 class TestCase058:
 
+    @registro.caso("058-salencon-cuadrilateros")
     def test_the_four_variants(self):
         case = _case("058-salencon-cuadrilateros")
         tol = case["tolerancia_relativa"]
@@ -83,6 +87,7 @@ class TestCase058:
                     continue
                 worst = max((_hole.radial_inward(mesh, result, k) / comparison["valor"] - 1.0
                              for k in mesh.hole), key=abs)
+                registro.mide(worst)
                 assert abs(worst) <= tol, (v["nombre"], worst)
 
 

@@ -362,4 +362,6 @@ ES = {
         'Dibuja los vectores de desplazamiento.',
     'Draws the diagram of the axial force of the liners, of the normal stress of the joints and of the links on the model.':
         'Dibuja el diagrama del axil de los revestimientos, de la tensión normal de las juntas y de los enlaces sobre el modelo.',
+    'Opens the tutorials of this help.':
+        'Abre los tutoriales de esta ayuda.',
 }

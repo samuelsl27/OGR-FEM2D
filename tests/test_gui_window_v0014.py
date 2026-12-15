@@ -64,6 +64,17 @@ EXCEPTIONS = {
     ("help/about.py", "{}/tree/v{}"): "the link to the source of a version: an address",
     ("help/__init__.py", "menu-main-{}"): "the key of the page of a menu: never shown",
     ("help/__init__.py", "menu-interpret-{}"): "the key of the page of a menu: never shown",
+    # spec 032, part C and E (v0.0.146, v0.0.148)
+    ("help/__init__.py", "{} &gt; {}"): "a menu and its entry, each through tr(), joined by >",
+    ("help/__init__.py", "tutorial-{}"): "the key of the page of a tutorial: never shown",
+    ("help/__init__.py", "tutorial-{}.ogrfem2d"): "the name of the copy of a tutorial's model: a file",
+    ("selftest.py", 'OGR FEM2D {}, {}'): "the self-test's report (spec 032, D16): a file for whoever builds or installs the program, in English as its log; never shown in the window",
+    ("selftest.py", 'cases: {} ({})'): "the self-test's report (spec 032, D16): a file for whoever builds or installs the program, in English as its log; never shown in the window",
+    ("selftest.py", "mesh: {} elements, {}'s bit for bit"): "the self-test's report (spec 032, D16): a file for whoever builds or installs the program, in English as its log; never shown in the window",
+    ("selftest.py", 'calculation: {}, results {}, engine {}; {}'): "the self-test's report (spec 032, D16): a file for whoever builds or installs the program, in English as its log; never shown in the window",
+    ("selftest.py", '{} {}: {} points, worst {} {} (tolerance {}) {}'): "the self-test's report (spec 032, D16): a file for whoever builds or installs the program, in English as its log; never shown in the window",
+    ("selftest.py", 'tutorial {}: built by its steps, {} model it carries'): "the self-test's report (spec 032, D16): a file for whoever builds or installs the program, in English as its log; never shown in the window",
+    ("selftest.py", 'tutorial {}: {} against {}, error {} % {}'): "the self-test's report (spec 032, D16): a file for whoever builds or installs the program, in English as its log; never shown in the window",
     ("interpret/queries.py", "x ({})"): "a column of a query: the coordinate's symbol and its unit",
     ("interpret/queries.py", "y ({})"): "a column of a query: the coordinate's symbol and its unit",
     ("interpret/window.py", "x = {}, y = {} {}: "):

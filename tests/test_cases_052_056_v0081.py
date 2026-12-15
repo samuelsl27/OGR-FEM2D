@@ -19,6 +19,8 @@ their tolerances written before measuring (T0b).
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 from dataclasses import replace
 
 import _cases_020 as c20
@@ -28,6 +30,7 @@ from ogr_fem2d.model import ogr_file, translate
 
 
 class TestCase052:
+    @registro.caso("052-carga-en-faja-gibson")
     def test_gibson(self):
         case = c20.case(c20.GIBSON)
         mesh = case["modelo"]["malla"]
@@ -35,6 +38,7 @@ class TestCase052:
         o = analysis.run(translate.to_engine(m), RUST)[0]
         comp = case["comparaciones"][0]
         got = c20.settlement_052(m, o, comp["x"])
+        registro.mide(got)
         for x, v, want in zip(comp["x"], got, comp["valores"]):
             assert abs(1e3 * v / want - 1.0) <= comp["tolerancia_relativa"], (x, 1e3 * v, want)
 

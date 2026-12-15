@@ -17,13 +17,14 @@ from .es_dialogs import ES as _DIALOGS
 from .es_help import ES as _HELP
 from .es_help_entries import ES as _HELP_ENTRIES
 from .es_help_topics import ES as _HELP_TOPICS
+from .es_help_tutorials import ES as _HELP_TUTORIALS
 from .es_messages import ES as _MESSAGES
 from .es_report import ES as _REPORT
 
 #: every Spanish text of this program, by area
 AREAS = {"menus": _MENUS, "canvas": _CANVAS, "dialogs": _DIALOGS, "messages": _MESSAGES,
          "report": _REPORT, "help": _HELP, "help_entries": _HELP_ENTRIES,
-         "help_topics": _HELP_TOPICS}
+         "help_topics": _HELP_TOPICS, "help_tutorials": _HELP_TUTORIALS}
 
 
 def spanish() -> dict[str, str]:

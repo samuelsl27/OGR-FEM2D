@@ -21,6 +21,8 @@ equations of Vermeer and de Borst (1984)
 """
 from __future__ import annotations
 
+from validacion import registro  # spec 032, D9: what each case measures
+
 import numpy as np
 
 import _case_066 as case
@@ -30,6 +32,7 @@ from ogr_fem2d.engine import laboratory as lab
 
 class TestCase066:
 
+    @registro.caso("066-triaxiales-endurecimiento-ablandamiento")
     def test_the_eight_tests(self):
         n = case.CASE["modelo"]["malla"]["subescalones_por_fila"]
         tol = case.CASE["tolerancia_relativa"]
@@ -42,6 +45,7 @@ class TestCase066:
             worst_half = max(worst_half, *case.errors(got, ref))
         assert worst_half > tol, worst_half
 
+    @registro.caso("066-triaxiales-endurecimiento-ablandamiento")
     def test_the_point_and_the_specimen(self):
         for name in ("A, sigma3 = 10", "C, biaxial"):
             v = next(x for x in case.CASE["variantes"] if x["nombre"] == name)

@@ -163,6 +163,7 @@ class MainWindow(QMainWindow):
         self._mk("help", "Help Topics", self.act_help, "help", "F1")
         self._mk("about", "About OGR FEM2D...", self.act_about, "about")
         # spec 032 (D19): the rest of the Help menu
+        self._mk("tutorials", "Tutorials", lambda: self.help_at("tutorials"), None)
         self._mk("validation_cases", "Validation Cases", lambda: self.help_at("cases"), None)
         self._mk("check_updates", "Check for Updates...", self.act_check_updates, None)
         self._mk("project_settings", "Project Settings...", self.act_project_settings,
