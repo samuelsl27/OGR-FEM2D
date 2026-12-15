@@ -455,6 +455,15 @@ class Stage:
     #: that move as one in it (D16)
     dynamic: Dynamic | None = None
     tied: tuple[tuple[int, int], ...] = ()
+    #: the thermal strain of the stage (spec 030, D3, D8), TOTALS: the free
+    #: thermal strain eps of every integration point (eps m, m = (1, 1, 1,
+    #: 0); tension positive: a heating is positive) since its element was
+    #: born, element by element in the order of the element's rule (None:
+    #: nought everywhere); the engine takes the difference with the stage
+    #: before at the points active in both. ``beam_thermal_strains``, the
+    #: same per beam and point of the beam (solver: one list per beam)
+    thermal_strains: tuple[float, ...] | None = None
+    beam_thermal_strains: tuple[tuple[float, ...], ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -532,6 +541,7 @@ RULES = (
     "coupling", "coupling_element", "joint_coupled",
     "seismic", "point_values", "anisotropic", "duncan_chang", "cam_clay",
     "strain_hardening", "jointed_rock", "hardening_soil", "dynamic",
+    "thermal_strain",
 )
 
 
@@ -1489,6 +1499,18 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
             add("stage_settings", "regularized", why)
     if not (len(s.seismic) == 2 and _finite(*s.seismic)):
         add("seismic", "coefficients", f"(kh, kv) has to be two finite numbers, not {s.seismic!r}")
+    if s.thermal_strains is not None:
+        if len(s.thermal_strains) != m.n_points:
+            add("thermal_strain", "integration points",
+                f"{len(s.thermal_strains)} thermal strains for {m.n_points} integration points")
+        elif not _finite(*s.thermal_strains):
+            add("thermal_strain", "integration points", "not all finite")
+    if s.beam_thermal_strains is not None:
+        if len(s.beam_thermal_strains) != len(m.beams):
+            add("thermal_strain", "beams",
+                f"{len(s.beam_thermal_strains)} lists of thermal strains for {len(m.beams)} beams")
+        elif not all(_finite(*row) for row in s.beam_thermal_strains):
+            add("thermal_strain", "beams", "not all finite")
     for name in ("pore_pressures", "unit_weights"):
         values = getattr(s, name)
         if values is None:

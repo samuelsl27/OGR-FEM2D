@@ -1,277 +1,243 @@
-# Spec 030 — Térmico acoplado: cambio de fase, agua y mecánica
+# Spec 030 — Térmico acoplado con la mecánica: la deformación térmica
 
-> **Borrador de alcance (2026-11-23), sin aprobar.** Fase 7 del plan de desarrollo
-> (`spec/constitution/plan_de_desarrollo.md`, «Fase 7 — Campos especiales»: térmico, «conducción y
-> después acoplamientos»). Solo el **qué** y el **porqué**, sin fórmulas ni decisiones tomadas.
-> **Antes de abrirla hay que reevaluarla** (sección siguiente); después, plan y tareas con el OK de
-> la propietaria.
+> **Revisada el 2026-12-15 y abierta por la propietaria** («vamos a continuar con el desarrollo de la
+> spec 030, evalúa el código existente y adapta la spec en función del estado actual del código, así
+> como de la bibliografía y la documentación existente. Redacta el plan, las tareas y empieza con las
+> tareas hasta completar la spec»). Las quince dudas del borrador (2026-11-23) pasan a decisiones
+> (D1–D22) tomadas con el código de la v0.0.133 y las fuentes que ya están en
+> `Referencias/Bibliografia`. **Las decisiones van con este documento para su OK**; las de fondo, las
+> primeras a revisar: **la spec se parte (D1)**: esta es la del acoplamiento termomecánico, el único
+> bloque del borrador con todas sus fuentes en la carpeta; el cambio de fase, el agua con el calor y
+> los contornos especiales pasan a tres borradores nuevos (033, 034 y 035); **las fuentes (D2)**:
+> Zienkiewicz y Taylor (2000) para la deformación inicial, Jaeger, Cook y Zimmerman (2007) para la
+> termoelasticidad y Timoshenko y Goodier para el cilindro hueco; **cómo entra en el motor (D3)**:
+> desplazando la tensión de partida de cada incremento, sin tocar `rust/` ni el núcleo; **la
+> deformación plana con su componente fuera del plano (D5)**, que es lo que dicen las fuentes y no lo
+> que hace la referencia (hallazgo de THM-15); **la referencia de temperatura, la de la primera fase
+> (D7)**; y **los casos 078 a 080 (D19)**, escritos antes de medir. El cómo, en `plan.md`; las
+> tareas, en `tasks.md`. Versiones (D21): **v0.0.134** (A, el motor), **v0.0.135** (B, el modelo, el
+> archivo 27, los resultados y las operaciones), **v0.0.136** (C, la ventana) y **v0.0.137** (D, los
+> casos y el cierre).
 
-## Antes de abrirla: reevaluar esta spec
+## Revisión del 2026-12-15
 
-Este borrador se escribió antes de que existieran las specs que lo preceden; el código, el núcleo y
-OGR Slip2D habrán avanzado. Al abrirla, y antes de escribir el plan:
+### Lo que hay hoy en el código (v0.0.133)
 
-- [ ] Contrastarla con el código de este programa y con las specs cerradas desde el 2026-11-23: qué
-      ya está hecho, qué cambió y qué se movió de sitio.
-- [ ] Mirar qué tienen ya OGR Slip2D y `ogr_core` en la etiqueta fijada. Lo genérico se pide a la
-      sesión de OGR-Core, no se copia (`AGENTS.md`, «Un núcleo y varios programas»). Puntos de
-      partida vistos al escribir el borrador (núcleo v0.2.6):
-      - Lo que deje la 029: el solver térmico, la malla térmica frente a la tensional y la
-        temperatura en los puntos de integración.
-      - `ogr_core/fem/seepage.py`: velocidades de Darcy por elemento (`element_fluxes`) del flujo
-        estacionario y del transitorio, que la advección necesita; el transitorio no tiene término
-        de flotabilidad (convección natural) ni succión añadida por el hielo. La eliminación de
-        Dirichlet conserva la simetría; la advección hace la matriz no simétrica (T12 §1.4).
-      - `ogr_core/hydraulic/hydraulic_properties.py`: **una sola curva de retención, la de van
-        Genuchten, para todos los modelos** (018, duda 2), que condiciona el agua no congelada
-        «a partir del contenido de agua» y el bloqueo de poros por hielo; `permeability_models.py`
-        (los modelos k(ψ) que el bloqueo usaría).
-      - Aquí: `ogr_fem2d/engine/` (la deformación inicial no existe en el motor: la térmica sería
-        la primera) y lo que dejen las specs 008 (leyes plásticas), 010 (geosintéticos), 013
-        (vigas), 015 (juntas) y 017–018 (agua).
-      - Lo observado: nada (la versión observada no tenía térmico). Documentación: carpeta B,
-        `modelo/M25_termico.md` (§2: la referencia excluye el térmico con dinámico, XFEM y
-        consolidación), `M13`, `compute_interpret/I05`. Teoría: `C_teoria/T12` (bloques B a K);
-        erratas en `T00` §3.3 («unidades de las tablas de constantes y radiación de onda larga»).
-- [ ] Leer y comprobar las fuentes de «Validación numérica» y de «Fuentes por conseguir»; las fichas
-      de los casos no son fuente.
-- [ ] Releer las fichas de los casos que la cierran y su «Seguimiento».
-- [ ] Convertir las «Dudas abiertas» en decisiones propuestas (D1, D2…) con su porqué, para el OK de
-      la propietaria.
+- **El calor de la 029** (`engine/reference/thermal.py`, `model/thermal.py`, `results/thermal.py`):
+  la temperatura de cada nudo al final de cada fase, en la malla de la fase (T3, T6, Q4, Q8,
+  axisimetría), con la junta que no aísla (las copias de un nudo toman la temperatura del original) y
+  los nudos propios de un revestimiento sin temperatura (NaN). Se calcula **fase a fase junto a las
+  tensionales** (`results/calculate.py`), pero hoy no les pasa nada: los dos cálculos no se tocan
+  (029, D17).
+- **El motor tensional** (`engine/reference/solver.py`, `solve_stage`) no tiene deformación inicial.
+  Cada iteración pide a la variante (referencia, NumPy o Rust) «la tensión de cada punto desde la del
+  comienzo del paso con este incremento de desplazamiento»; la deformación en deformación plana cruza
+  con tres componentes (xx, yy, xy), sin la fuera del plano, y la tensión con cuatro
+  (xx, yy, zz, xy; en axisimetría, r, z, θ, rz).
+- **Las leyes** con elasticidad lineal integran desde la tensión de prueba σ + DΔε (el predictor
+  elástico de de Souza Neto et al. 2008, Box 4.2 y §7.2) y, con ella y las variables de estado,
+  devuelven a su superficie: Mohr-Coulomb, Drucker-Prager y Hoek-Brown (también en Rust), la curva
+  potencial (020), el endurecimiento y ablandamiento (024), la roca diaclasada (025) y las elásticas
+  isótropa y anisótropa (022). **Duncan-Chang (022), Cam-Clay (023) y Hardening Soil (026) tienen una
+  rigidez que cambia con la tensión**: para ellas la deformación térmica no es un desplazamiento del
+  predictor.
+- **Las vigas de los revestimientos** (`engine/reference/beam.py`, 013) integran la sección con la
+  deformación axial y la curvatura del paso, el módulo E/(1 − ν²) de la tira en deformación plana
+  (013, D5), y no existen en axisimetría (013, D12).
+- **El SSR** (009) resuelve sus pruebas con `analysis.stage_from`, el mismo código que las fases: lo
+  que lleve la fase lo lleva la prueba.
+- **El archivo** va por la versión 26; `ThermalProperty` no tiene coeficiente de dilatación, ni
+  `LinerProperty`.
+- **El núcleo `ogr_core` v0.2.26 y OGR Slip2D** no tienen nada térmico. Nada que pedirles.
+
+### Las fuentes
+
+| Qué | Fuente | Dónde |
+|---|---|---|
+| La ley con deformación y tensión iniciales, σ = D(ε − ε₀) + σ₀, y la fuerza de la deformación inicial, −∫BᵀDε₀ dV | Zienkiewicz y Taylor (2000), vol. 1, §2.2 | ec. (2.5), pág. 22 (PDF 38); ec. (2.13b) |
+| **La deformación térmica isótropa**, ε₀ = αθ(1, 1, 1, 0, 0, 0), sin cortante | Ídem, §4.2.4 | ec. (4.26), pág. 94 (PDF 110) |
+| **En deformación plana**, la tensión fuera del plano que aparece, y la deformación inicial equivalente en el plano, (1 + ν)αθ(1, 1, 0) | Ídem, §4.2.4 | ecs. (4.27)–(4.28), pág. 94 |
+| En axisimetría, ε₀ = αθ(1, 1, 1, 0) en (r, z, θ, rz) | Ídem, §5.2.3 | ec. (5.8), pág. 115 (PDF 131) |
+| La termoelasticidad lineal, ε = (1/2G)τ − ν/(2G(1 + ν)) tr(τ) I − βϑ I y su inversa, con la «tensión térmica» 3βKϑ (convenio de compresión positiva) | Jaeger, Cook y Zimmerman (2007), §7.8 | ecs. (7.125)–(7.132), págs. 198–199 |
+| **El cilindro largo en deformación plana** (w = 0) con temperatura radial: (239), la σ_z de (a), las ecuaciones de deformación plana (b) y la solución (c)–(f) | Timoshenko y Goodier, *Theory of Elasticity*, 2.ª ed., §135 | págs. 408–409 (PDF 214) |
+| **El cilindro hueco con flujo estacionario**, T = T_i ln(b/r)/ln(b/a): σ_r, σ_θ y σ_z | Ídem | ecs. (244)–(247), págs. 412–413 (PDF 216) |
+| El predictor elástico y la vuelta a la superficie, que solo dependen de la tensión de prueba y del estado del comienzo del paso | de Souza Neto, Perić y Owen (2008) | Box 4.2; §7.2.3, Box 7.1 |
+
+**Lo que se deduce de esas en el plan, con su comprobación independiente** (`comprobaciones/`):
+
+- **el bloque coaccionado** (ε = 0): σ_xx = σ_yy = σ_zz = −3KαΔT = −EαΔT/(1 − 2ν), en deformación plana
+  y en axisimetría (JCZ 7.128 con ε = 0, en el convenio de tracción positiva);
+- **la columna libre** en deformación plana (σ_xx = 0, ε_zz = 0, sin carga vertical): ε_yy = (1 + ν)αΔT,
+  y σ_zz = −EαΔT; en axisimetría con los laterales libres, ε = αΔT en todas las direcciones y ninguna
+  tensión (ZT 4.28 y 5.8; T&G (b));
+- **las constantes del cilindro hueco en deformación plana** (w = 0, sin la C₃ de los extremos libres):
+  C₁ y C₂ de la pág. 412, y u de (c); σ_r y σ_θ son las de (247), que no dependen de C₃, y σ_z la de (f);
+- **la viga coaccionada**: N = −E′A(1 + ν)αΔT en cada componente, E′ = E/(1 − ν²), y la viga libre se
+  alarga (1 + ν)αΔT (ZT 4.28 aplicada a la tira en deformación plana: es la misma hipótesis que da su
+  E′ a la 013);
+- **los vértices de las leyes**: un bloque coaccionado que se enfría hasta el vértice de Mohr-Coulomb
+  queda en σ = c cot φ en las tres normales; el de Hoek-Brown, en s σ_ci/m_b.
+
+**Ninguna de las que pedía el borrador para este bloque falta.** Las del cambio de fase, el agua y los
+contornos especiales (Carslaw y Jaeger, Johansen, Côté y Konrad, Jame, Newman, Lunardini, Kurylyk,
+Bredehoeft y Papadopulos, Frivik y Comini, Frind, Hwang, Haynes y Zarling) **no están en la carpeta y
+no se han buscado en la red**: por eso van a sus borradores (D1).
+
+**Hallazgos en la documentación** (regla 6):
+
+- **THM-15: la deformación αΔT de la ficha no es la de la deformación plana.** Con la columna libre y la
+  deformación fuera del plano nula, las fuentes dan (1 + ν)αΔT (ZT 4.28; T&G §135, (b): «(1 + ν)α for
+  α»). La teoría de la referencia escribe la deformación térmica «solo en las componentes normales
+  i = 1 o 3» (T12 §1.2.E, ecs. 1.40–1.42): sin la componente fuera del plano, y por eso le sale αΔT.
+  Las dos coinciden solo con ν = 0. La ficha ya lo sospechaba.
+- **THM-16: lo mismo en la viga.** La 013 da a la viga el módulo de la tira en deformación plana,
+  E/(1 − ν²); su deformación térmica coherente es (1 + ν)αΔT. Con ν = 0 coinciden.
+- **M25, «Expansion Coefficient» en 1/longitud** (la errata que ya anotó M25): es 1/temperatura
+  (ZT 4.26, JCZ 7.125: «dimension [1/°K]»).
+
+### Decisiones
+
+| # | Duda | Decisión | Por qué |
+|---|---|---|---|
+| D1 | 1. Partir la spec | **Se parte en cuatro** (la opción (a) del borrador, en el orden de la (b)). **Esta, la 030, es el acoplamiento termomecánico**: la deformación térmica en el análisis tensional, en sólidos y en vigas (THM-15, THM-16 y el cilindro hueco de Timoshenko y Goodier). **Tres borradores nuevos**, con el texto del borrador que les toca: **033**, cambio de fase y leyes de propiedades térmicas (calor latente, agua no congelada, Jame-Newman, Johansen, Côté y Konrad, de Vries; THM-05, -06, -11, -12); **034**, agua y calor (advección, convección natural, bloqueo de poros por hielo; THM-07, -08, -09); **035**, contornos térmicos especiales (balance energético superficial, termosifones, aislamiento de juntas, temperatura estática sin transferencia; THM-10, -13, -14) | Es el único bloque con todas sus fuentes en la carpeta y sin nada que pedir al núcleo; el borrador ya decía que podía ir primero. Los otros tres no tienen ninguna de sus fuentes |
+| D2 | Las fuentes | **Las de la tabla**; lo demás, deducido en el plan y comprobado por separado | «No inventes» |
+| D3 | — : cómo entra en el motor | **Como deformación inicial en `solve_stage`** (ZT 2.5 en incrementos: Δσ = D(Δε − Δε₀) en el predictor). En cada incremento, de la fracción Δλ de la carga de la fase a la siguiente, **la tensión de partida de cada punto se desplaza en −Δλ·D·Δε₀** antes de pedir la actualización a la variante: la tensión de prueba queda σ + D(Δε − Δλ Δε₀), **con la componente fuera del plano**, que la deformación de tres componentes no puede llevar. Las vigas restan la suya de su deformación axial. **Sin tocar `rust/`**: la variante Rust recibe la tensión desplazada, como la de la referencia | Exacto para toda ley que solo dependa de la tensión de prueba y del estado del comienzo del paso (dSN Box 4.2), y se comprueba ley a ley (D4); deja las tres variantes como están |
+| D4 | — : las leyes | **Admitidas**: las elásticas isótropa y anisótropa (lineales), Mohr-Coulomb, Drucker-Prager, Hoek-Brown, la curva potencial, el endurecimiento y ablandamiento y la roca diaclasada, **cada una con el test del mismo predictor** (dos tensiones de partida y dos deformaciones con la misma tensión de prueba dan la misma tensión y el mismo estado). **Negadas**, con el material y el porqué: Duncan-Chang, Cam-Clay y Hardening Soil (su rigidez depende de la tensión: la deformación térmica no es un desplazamiento de su predictor, y no hay fuente para ellas aquí). D de cada ley, la suya: E y ν; la anisótropa, la inversa de su flexibilidad 4 × 4 | El test es la condición de D3 |
+| D5 | 9. La componente fuera del plano | **La de las fuentes**: Δε₀ = αΔT (1, 1, 1, 0) en (xx, yy, zz, xy) en deformación plana (con ε_zz = 0 total: aparece σ_zz, ZT 4.28 y T&G (a)) y en (r, z, θ, rz) en axisimetría (ZT 5.8). **No se ofrece** la variante «solo en el plano» de la referencia (T12, i = 1 o 3): no tiene fuente y no es deformación plana. **α isótropo y por material** (1/°C, D12); el anisótropo de ZT (4.29)–(4.31), fuera (ningún caso) | Hallazgo de THM-15; regla 1 |
+| D6 | — : la temperatura de un punto | **La interpolada con las funciones de forma de su elemento** desde la de sus nudos al final de la fase (029, D4: «la temperatura de cada punto de integración del motor sale de la del elemento») | ZT toma «la media del elemento» por comodidad; la interpolación es la del propio elemento y no cambia nada con temperatura uniforme |
+| D7 | 9. La temperatura de referencia | **La del final de la primera fase**: la primera fase (la de las tensiones iniciales) no tiene deformación térmica; **en cada fase siguiente, el incremento α(T_k − T_{k−1})** con el α del material del elemento en la fase k, en los elementos activos en las dos. **Un elemento que entra en la fase k nace sin deformación térmica** a la temperatura de su fase, y se dilata desde la siguiente. Va con el resultado (regla 12) | THM-15 y -16 parten de la temperatura de su primera fase; la «inicial» del transitorio no existe en el estacionario (029, D6); un revestimiento o un relleno se construye a la temperatura que hay |
+| D8 | — : el convenio (regla 10) | **El motor recibe totales**: por fase y por punto, la deformación térmica acumulada desde que nació su elemento (D7); el motor resta la de la fase anterior en los puntos activos en las dos. **Tracción positiva**: un calentamiento (ΔT > 0, α > 0) es una deformación positiva | Regla 10 («en totales», como las cargas) |
+| D9 | 9. Vigas, geosintéticos y los demás | **Las vigas de los revestimientos** (013): α por propiedad del revestimiento; deformación axial uniforme en el canto, **(1 + ν_i)αΔT en cada componente** (la tira en deformación plana, la hipótesis del E/(1 − ν²) de la 013, D5); la temperatura de cada punto, la interpolada de sus nudos, y la de un nudo propio, la del nudo de la malla en su sitio. **Sin gradiente a través del canto** (ninguna fuente da la temperatura de sus caras aquí). **Geosintéticos, bulones, juntas, elementos infinitos y enlaces: sin deformación térmica**, y se dice | THM-16; lo demás, sin caso ni fuente |
+| D10 | — : cuándo actúa | **Cuando el análisis térmico está activado y algún material o revestimiento tiene α ≠ 0**; sin interruptor aparte (sería un ajuste que no hace nada sin α: regla 7). **α = 0 por defecto**: sin dilatación, y se dice | Reglas 7 y 12 |
+| D11 | 14. Lo que se niega | **Una fase dinámica (028) o acoplada con el agua (019) con deformación térmica** se niega antes de calcular, nombrando la fase (la referencia tampoco los junta, M25 §2). Las leyes de D4. α no finito. **Nada más**: el transitorio térmico, la consolidación y el dinámico en fases distintas, sí | Sin fuente para el acoplamiento termo-hidro-mecánico (la presurización térmica) ni para el térmico en el dinámico |
+| D12 | 13. Unidades | **α en 1/°C**, como el resto del programa (029, D12); las tensiones en kPa | Una sola unidad por magnitud |
+| D13 | 15. SSR con temperaturas | **El SSR de una fase toma su deformación térmica como parte de su carga**, con las temperaturas de esa fase fijas, como el agua en la 009; sale solo, porque sus pruebas son `stage_from`. Con su test de que mueve el número | Sin código propio; EJ-THM-08 no tiene referencia |
+| D14 | — : los resultados | Las tensiones, los desplazamientos y las fuerzas de las vigas ya llevan el efecto. Además, por fase, **la deformación térmica de cada punto** (la lineal, acumulada desde la referencia de D7) en el grupo `thermal` del `.h5`, y en el catálogo **«deformación térmica»** por elemento. Con el resultado: α de cada material y revestimiento, la referencia (D7), la hipótesis fuera del plano (D5) y lo que no se dilata (D9) | RF-6; regla 12 |
+| D15 | — : el archivo | **La versión 27**: `ThermalProperty.expansion` y `LinerProperty.expansion` (1/°C, 0 por defecto); lee la 26. En la huella, **solo si el térmico está activado** (como la 029) | Como siempre |
+| D16 | — : la ventana | **El campo α** en el diálogo de propiedades térmicas (menú Térmico) y en el de la propiedad del revestimiento (menú Soporte); la deformación térmica en Interpretar. Sin acción nueva: las dos están ya en un menú | Reglas 2 y 3 |
+| D17 | — : las operaciones | Las de la 029 y la 013 que fijan esas propiedades aceptan `expansion`; la consulta da la deformación térmica | Lo mismo que la ventana |
+| D18 | — : rendimiento | Con α = 0 en todo, **el mismo código y los mismos bits** que antes. Con α, un vector por punto y fase; D se calcula una vez por fase | RF-10 |
+| D19 | — : los casos | **078 (THM-15)**: la columna, con ν = 0 (la ficha) y con ν = 0.3 ((1 + ν)αΔT); **079 (THM-16)**: la viga en una columna de suelo blando que se dilata igual; **080 (Timoshenko y Goodier, 247)**: el cilindro hueco con flujo estacionario, en axisimetría con w = 0 y una fila de Q8, sus tolerancias de un prototipo de una dimensión ajeno al programa, escrito antes de medir | Reglas 1 y 9; 078 y 079 son exactos por construcción (campo de deformación uniforme) |
+| D20 | — : identidades en la suite | Sin α, los mismos bits; el bloque coaccionado y la columna libre (plano y axisimetría); el mismo predictor ley a ley, y su fallo en las negadas; el bloque enfriado hasta el vértice de Mohr-Coulomb y de Hoek-Brown, en la referencia y en Rust; la viga coaccionada y la libre; el anillo en deformación plana frente a (247), con la convergencia medida; el elemento que entra sin deformación térmica; los incrementos cortados y automáticos con el mismo final elástico; el SSR que se mueve; la fase dinámica o acoplada negada | Reglas 1, 7 y 8 |
+| D21 | Partes | **A, v0.0.134**, el motor (`solve_stage`, las vigas, la traducción por punto, `docs/motor/termico.md`); **B, v0.0.135**, el modelo, el archivo 27, la traducción de la temperatura a deformación, el `.h5`, el catálogo, las operaciones y el informe; **C, v0.0.136**, la ventana; **D, v0.0.137**, los casos y el cierre | — |
+| D22 | Fuera | Lo de 033, 034 y 035; α anisótropo; el gradiente de temperatura a través del canto de una viga; la dilatación de geosintéticos, bulones, juntas, elementos infinitos y enlaces; las leyes de rigidez dependiente de la tensión; la deformación térmica en una fase dinámica o acoplada; la presurización térmica del agua; el levantamiento por helada; EJ-THM-06 (ejemplo de Hoek-Brown sin cierre, con 1000 años de transitorio) y EJ-THM-08 (sin referencia; pide geosintético y clima) | Sin fuente, sin caso, o de otro borrador |
 
 ## Depende de
 
-- **Spec 029** (conducción, contornos, condición inicial, tiempo): todo lo de aquí va encima.
-- **Specs 017 y 018** (flujo estacionario, transitorio y no saturado): las velocidades para la
-  advección, la retención para el agua no congelada y el bloqueo por hielo. La 018 dejó el hielo y
-  el balance superficial para esta fase.
-- Para la deformación térmica: 002 (motor), 008 (Hoek-Brown en EJ-THM-06), 012 (fases), 013 (viga:
-  THM-16), 010 (geosintético: EJ-THM-08). Para el aislamiento de juntas: 015.
-- Specs `005-resultados` y `006-interfaz-y-calculo`, y la 028 si define antes las funciones del
-  tiempo.
+- 002, 008, 009, 012, 013 (motor, leyes, SSR, fases, vigas), 022–025 (las leyes admitidas) y **029**
+  (el calor): todas cerradas.
+- El núcleo `ogr_core` v0.2.26, sin cambios. **Nada que pedir a OGR-Core.**
 
 ## Contexto y objetivo
 
-Sobre la conducción de la 029 quedan los fenómenos que hacen útil el térmico en geotecnia: el
-**cambio de fase agua-hielo** con su calor latente y su curva de agua no congelada (`TER-CAMBIO`,
-13 casos), con la capacidad calorífica de Jame y Newman (`OTRO`, 2) y las conductividades que
-dependen de la saturación y del estado helado (`TER-K`, según la 029, duda 8); el **acoplamiento
-con el agua**: la advección del calor por el flujo (`TER-ADV`, 6), la convección natural por la
-densidad (`TER-NAT`, 1) y el bloqueo de poros por hielo (`OTRO`, 2); el **acoplamiento
-termomecánico** en sólidos y en vigas (`TER-MEC`, 4); y dos **contornos especiales**: el balance
-energético superficial con datos climáticos (`TER-SEB`, 4) y los termosifones (`TER-SIFON`, 2).
-T12 da a este escalón dificultad alta, y le faltan piezas: el esquema de iteración, la
-«compensación de entalpía» que la referencia usa para el cambio de fase y el esquema de
-acoplamiento entre módulos no están documentados (T12 §1.4). Es demasiado para una spec: la duda 1
-propone cómo partirla.
+La 029 calcula la temperatura y la deja a un lado. Esta spec la lleva al análisis tensional: un cambio
+de temperatura dilata el terreno y los soportes, y donde algo lo impide aparecen tensiones (JCZ §7.8:
+«thermally induced stresses are not caused by temperature changes per se, but rather by the combination
+of a change in temperature and a mechanical restraint»). El acoplamiento es en un sentido: la
+deformación no cambia la temperatura (JCZ, ibídem). Es el `TER-MEC` del índice de casos (THM-15,
+THM-16, EJ-THM-06, EJ-THM-08).
 
 ## Usuarios / actores
 
-- **Ingeniero de congelación artificial, permafrost y obras en climas fríos.**
-- **Ingeniero de almacenamientos y obras con calor** (EJ-THM-06), que necesita las tensiones
-  térmicas en un modelo elastoplástico.
-- **El SSR de la 009**, si se decide un SSR con temperaturas (EJ-THM-08).
+- **Ingeniero de almacenamientos, conducciones y obras con calor**, que necesita las tensiones que
+  produce un calentamiento en un modelo elastoplástico por fases.
+- **Ingeniero de estructuras de sostenimiento**, que quiere los esfuerzos de un revestimiento que se
+  calienta o se enfría.
+- **El SSR de la 009**, con las temperaturas de su fase.
 
 ## Historias de usuario
 
-- H1: Como ingeniero quiero activar el calor latente y elegir la curva de agua no congelada de cada
-  material, para ver avanzar un frente de congelación o de deshielo.
-- H2: Como ingeniero quiero que el flujo de agua transporte calor, y que el hielo frene el flujo,
-  para estudiar una pared helada con agua que la rodea.
-- H3: Como ingeniero quiero que un cambio de temperatura dilate el terreno y los soportes, y ver
-  las tensiones y esfuerzos que eso produce.
-- H4: Como ingeniero quiero imponer en superficie el clima de un año o un termosifón, y ver con el
-  resultado cada constante y parámetro que el programa tomó por defecto.
+- H1: Como ingeniero quiero dar a cada material y a cada revestimiento su coeficiente de dilatación y
+  que el campo de temperaturas de cada fase deforme el modelo.
+- H2: Como ingeniero quiero ver con el resultado desde qué temperatura se mide la dilatación, la
+  hipótesis fuera del plano y qué elementos no se dilatan.
+- H3: Como investigadora quiero comprobar la columna, la viga y el cilindro hueco contra su solución,
+  con la malla fijada.
 
 ## Requisitos funcionales (EARS)
 
-**Cambio de fase y propiedades**
+**La deformación térmica**
 
-- RF-1: CUANDO un material tiene calor latente, EL SISTEMA lo incluye con el método que se decida
-  con su fuente (duda 2) y con la curva de agua no congelada que elija el usuario (duda 3).
-- RF-2: EL SISTEMA ofrece la capacidad calorífica constante (helada y no helada), por tabla y la de
-  Jame (1977) y Newman (1995), y las conductividades que se decidan (029, duda 8; duda 5), cada una
-  probada en un punto contra su fuente antes de usarse en un modelo (regla 8).
-- RF-3: EL SISTEMA da con el resultado la posición del frente (la isoterma de congelación) y su
-  evolución, y el balance de energía por etapa con el calor latente incluido.
+- RF-1: CUANDO el análisis térmico está activado y un material tiene α ≠ 0, EL SISTEMA añade a cada
+  fase la deformación térmica αΔT de sus puntos, con la componente fuera del plano en deformación
+  plana y la circunferencial en axisimetría (D3, D5, D6).
+- RF-2: EL SISTEMA mide ΔT desde la temperatura del final de la primera fase, fase a fase, y un
+  elemento que entra nace sin deformación térmica (D7).
+- RF-3: CUANDO un revestimiento tiene α ≠ 0, EL SISTEMA alarga sus vigas (1 + ν)αΔT en cada
+  componente (D9).
+- RF-4: SI un material con α ≠ 0 tiene una ley de rigidez dependiente de la tensión, o una fase
+  dinámica o acoplada con el agua tiene deformación térmica, ENTONCES EL SISTEMA no calcula y lo dice
+  con el material o la fase (D4, D11).
+- RF-5: EL SISTEMA aplica en el SSR de una fase su deformación térmica (D13).
 
-**Acoplamiento con el agua**
+**Resultados**
 
-- RF-4: CUANDO se activa la advección, EL SISTEMA transporta el calor con las velocidades del flujo
-  de la 017 o la 018, con el esquema de acoplamiento que se decida (duda 6); SI el número de Péclet
-  de un elemento pasa el límite que dé la fuente, ENTONCES lo avisa con el elemento.
-- RF-5: CUANDO se activa la convección natural, EL SISTEMA añade al flujo de agua la fuerza por la
-  densidad dependiente de la temperatura, con la relación que dé una fuente (duda 7).
-- RF-6: CUANDO se activa el bloqueo de poros por hielo, EL SISTEMA añade la succión que da la
-  temperatura y la lleva a la permeabilidad del modelo no saturado (duda 8); SI el material no tiene
-  modelo no saturado, ENTONCES lo dice y no lo aplica en silencio.
+- RF-6: EL SISTEMA da la deformación térmica de cada punto y de cada elemento, y con el resultado α de
+  cada material y revestimiento, la referencia, la hipótesis fuera del plano y lo que no se dilata
+  (D14).
 
-**Acoplamiento termomecánico**
+**Motor y reglas transversales**
 
-- RF-7: EL SISTEMA añade la deformación térmica, con su coeficiente de dilatación por material y
-  por elemento estructural, al análisis tensional de cada fase, desde la temperatura de referencia
-  que se decida, con la hipótesis fuera del plano a la vista (duda 9).
-- RF-8: La deformación térmica entra al motor como deformación inicial discreta por punto, en el
-  convenio de tracción positiva (regla 10); el motor no sabe de temperaturas ni de unidades (regla
-  11).
-
-**Contornos especiales**
-
-- RF-9: EL SISTEMA aplica el balance energético superficial con series climáticas por etapa, cada
-  término con su fuente y cada constante a la vista (regla 12), según la duda 10.
-- RF-10: EL SISTEMA aplica termosifones con la regla de activación y el método de conductancia que
-  se decidan con su fuente (duda 11), y el aislamiento de juntas si se decide (duda 12).
-
-**Reglas transversales**
-
-- RF-11: Cada ley nueva (agua no congelada, capacidad, conductividad, succión criogénica) tiene su
-  referencia en Python, oráculo de Rust si va al motor (ADR-0001).
-- RF-12: Las constantes del agua, el hielo y el aire salen de una fuente, no de la tabla de T12 con
-  sus erratas de unidades, y se muestran con el resultado (regla 12; duda 13).
-- RF-13: Cada opción nueva lleva su test que mueve el número (regla 7); los textos pasan por `tr()`
-  y las acciones están en un menú (reglas 2 y 3).
+- RF-7: La deformación térmica entra al motor como deformación inicial por punto, en totales y con
+  tracción positiva; el motor no sabe de temperaturas (reglas 10 y 11; D3, D8).
+- RF-8: Cada ley admitida pasa el test del mismo predictor en un punto antes de usarse (regla 8; D4).
+- RF-9: α lleva su test que mueve el número en el sólido, en la viga y en el SSR (regla 7); sus
+  textos pasan por `tr()` y sus campos están en diálogos de un menú (reglas 2 y 3; D16).
+- RF-10: Un modelo sin α da los mismos bits que antes, y la misma huella (D18).
 
 ## Validación numérica
 
-| Caso | Fuente científica (por comprobar) | Qué se compararía |
-|---|---|---|
-| `VER-THM-05`, deshielo de una columna | Solución de Neumann, en Carslaw y Jaeger (la ficha cita 1986) | Perfiles de temperatura a 10, 50 y 100 días; necesita Jame-Newman y una curva muy empinada |
-| `VER-THM-07`, advección en una columna | Bredehoeft y Papadopulos (1965) | Perfil estacionario con flujo descendente, ascendente y horizontal; la ficha anota una errata de signo en la ecuación impresa y que el convenio de signo del caudal no se documenta |
-| `VER-THM-08`, deshielo con advección | Lunardini (1998), aproximada (cuasiestacionaria); condiciones de Kurylyk et al. (2014) | Profundidad del frente en 20 días; α, velocidad y número de Stefan sin documentar en la ficha |
-| `VER-THM-15`, dilatación en sólidos | Deformación térmica libre (la ficha no cita fuente; Jaeger, Cook y Zimmerman 2007, §7.8, está en la carpeta) | Desplazamiento vertical en dos fases; la ficha avisa de que en deformación plana estricta con laterales libres no saldría la deformación libre que publica el manual (duda 9) |
-| `VER-THM-16`, dilatación de una viga | Deformación térmica libre (sin fuente en la ficha) | Desplazamiento a lo largo de la viga; necesita la 013 |
-| `VER-THM-11`, conductividad de Côté y Konrad | Côté y Konrad (2005), forma cerrada; Kersten (1949), ensayos | Conductividad frente a saturación, helado y no helado; es una prueba de la ley en un punto (regla 8) |
-| `VER-THM-12`, conductividad de Johansen y de Lu | Johansen (1975, tesis; traducción de 1977); Lu et al. (2007); Tarnawski et al. (2009), ensayos | Conductividad frente a contenido de agua en cuatro suelos; prueba de la ley en un punto |
-| `VER-THM-06`, tubería enterrada que congela | Coutts y Konrad (1994), numérica publicada | Extensión del frente bajo la tubería y a su lado a 730 días (la ficha no dice desde dónde se mide) |
-| `VER-THM-09`, convección natural | Yang, Feng, Luo y Chen (2010), numérica, comparación cualitativa | Mapas de temperatura y vectores; la ficha dice que los parámetros se ajustaron para parecerse: no valida |
-| `VER-THM-10`, balance energético superficial | Hwang (1976), numérica, y medidas de campo | Temperatura frente al tiempo en un punto que la ficha no documenta |
-| `VER-THM-13`, `-14`, termosifones | Solo otro programa (el montaje de la -13 sigue a Haynes y Zarling 1988, sin sus datos) | **Comparaciones**, no validaciones |
-| `EJ-THM-01`, `-04`, `-05`, `-06` | Yan et al. (2019); McKenzie, Voss y Siegel (2007); Carvalho y Zivković (2018): numéricas publicadas | Frentes, isotermas, historias y zona plástica; ejemplos, no casos de cierre |
-| `EJ-THM-02`, `-03`, `-07`, `-08` | Sin referencia | Ninguna validación posible |
-| Sin calor latente, sin advección, sin dilatación | — (identidad) | El mismo campo que la 029 y el mismo análisis tensional que sin térmico |
-| Barra coaccionada | — (identidad, derivación propia a comprobar con la fuente) | Calentada sin poder dilatar: la tensión que da la ley elástica, sin desplazamiento |
-| Péclet nulo | — (identidad) | Advección con caudal nulo igual a conducción pura |
-| Contornos especiales degenerados | — (identidad) | Balance superficial con solo el término convectivo, o termosifón con coeficiente manual: lo mismo que la convección de la 029 |
-| Balance de energía con cambio de fase | — (identidad) | Calor almacenado, latente incluido, igual al flujo neto en cada etapa |
-| Convergencia en malla y en tiempo | — | Con el paso y la malla fijados por caso (regla 9): la referencia presume de capturar el frente con pasos grandes (THM-05, -08), y eso no es un valor esperado |
+Las tolerancias de 080, de `comprobaciones/cilindro_hueco.txt`: el error que esa malla pone sin el
+programa, con margen. 078 y 079 son exactos por construcción (la deformación térmica es uniforme y el
+desplazamiento, lineal: todo elemento lo reproduce). **No se mueven por ninguna medida.**
 
-Se proponen como los que la cierran **THM-05** (cambio de fase), **THM-07** (advección),
-**THM-15** y **THM-16** (termomecánico), y **THM-11** y **THM-12** como pruebas de las leyes en un
-punto; THM-08 según la duda 2. El balance superficial, los termosifones y la convección natural no
-tienen caso validable: solo identidades y comparaciones.
+| Caso | Ficha | Referencia | Qué se compara |
+|---|---|---|---|
+| 078 | `VER-THM-15` | ZT (4.28) y T&G §135 (b): la columna libre | El cambio del desplazamiento vertical a lo largo de la columna en las fases 2 y 3: A, ν = 0, αΔT·y (la ficha); B, ν = 0.3, (1 + ν)αΔT·y |
+| 079 | `VER-THM-16` | ZT (4.28) en la tira; la viga libre | El desplazamiento vertical a lo largo de la viga en la fase 2: αΔT·y con ν = 0 |
+| 080 | — | Timoshenko y Goodier, ecs. (247) y (c)–(f) | El cilindro hueco con T_i dentro y 0 fuera, en deformación plana (w = 0): u en los nudos y σ_r, σ_θ, σ_z en los puntos de integración |
 
-## Fuentes por conseguir
-
-- En `Referencias/Bibliografia` no hay ninguna térmica. Está Jaeger, Cook y Zimmerman (2007), con
-  un §7.8 de termoelasticidad (pág. 197 del libro), por leer para RF-7. Timoshenko y Goodier está
-  escaneado y no se ha buscado en él.
-- Cambio de fase: Carslaw y Jaeger (solución de Neumann); el método de calor latente efectivo de T12
-  y la «compensación de entalpía», sin fuente ni formulación publicadas (por localizar); Lunardini
-  (1998); Kurylyk et al. (2014).
-- Agua no congelada: Mackenzie, Voss y Siegel (T12: 2006, incompleta, escrito «Mackenze»; la ficha
-  de EJ-THM-04 cita McKenzie, Voss y Siegel 2007); Lebeau y Konrad (2009); Anderson y Tice (1972)
-  (T12 cita también un «Tice y Anderson 1976» que no está en su lista).
-- Capacidad: Jame (1977), tesis; Newman (1995), tesis de máster.
-- Conductividad: Johansen (T12: 1977; THM-12: tesis de 1975 y traducción de 1977); Farouki (1981)
-  (Johansen y De Vries); Lu et al. (2007) (T12 lo cita como «1977»); Côté y Konrad (2005);
-  Tarnawski et al. (2009); Kersten (1949).
-- Agua y calor: Frivik y Comini (1982), advección; Frind (1982), convección natural, escrita para
-  solutos con una concentración media (T12 no da la relación densidad-temperatura); Kurylyk y
-  Watanabe (2013), succión por el hielo; Bredehoeft y Papadopulos (1965).
-- Balance superficial: Hwang (1976), incompleta; Allen et al. (1998); Dingman (2008); Saito y
-  Šimůnek (2009). Termosifones: Haynes y Zarling (1988); la fórmula atribuida a Yarmak (1983) es una
-  comunicación personal y no se cita.
-- Las de los casos: Coutts y Konrad (1994), Yang et al. (2010), Yan et al. (2019), Carvalho y
-  Zivković (2018), McKenzie, Voss y Siegel (2007).
+**Identidades en la suite** (D20): con α = 0, los mismos bits; el bloque coaccionado,
+σ = −EαΔT/(1 − 2ν), y la columna libre, (1 + ν)αΔT, en deformación plana y en axisimetría; el mismo
+predictor en cada ley admitida, y su fallo en Duncan-Chang; el bloque enfriado hasta el vértice de
+Mohr-Coulomb (c cot φ) y de Hoek-Brown (s σ_ci/m_b) en la referencia y en Rust; la viga coaccionada
+(N = −E′A(1 + ν)αΔT) y la libre; el anillo en deformación plana frente a (247) con la convergencia
+medida; el elemento que entra sin deformación térmica; los incrementos cortados y los automáticos con el
+mismo final elástico; el SSR que se mueve con α; las fases dinámica y acoplada negadas.
 
 ## Requisitos no funcionales
 
-- Transitorios muy largos (THM-14: 4 años; THM-09: 206 años; EJ-THM-06: 1000 años) cancelables y
-  con el tamaño de `modelo.h5` medido.
-- Temperatura en kelvin donde la fuente lo pida (relación de Clapeyron, radiación), convertida en
-  un único sitio.
-- Lo que se pida al núcleo (succión por hielo, flotabilidad) deja a Slip2D bit a bit.
+- Sin α, ni una operación más en el bucle de las fases (D18).
+- Nada se pide al núcleo; `rust/` no cambia; Slip2D no cambia.
 
 ## Casos límite
 
-- Curva de agua no congelada casi vertical (THM-05: sólido total a −0.001 °C); temperatura
-  exactamente en la de congelación; frente más fino que un elemento; paso que salta el frente.
-- Péclet grande (T12: inestable por encima de un límite, sin estabilización por defecto).
-- Material sin modelo no saturado con bloqueo activado; material seco con calor latente.
-- Columna libre en deformación plana (THM-15); viga con extremos coaccionados; geosintético que
-  pasa su resistencia por contracción (EJ-THM-08).
-- Clima con nieve y sin ella; termosifón que se apaga por la regla de activación.
+- Temperatura uniforme que cambia en un modelo libre: se dilata sin tensión (sin carga: la fase se
+  resuelve igual, porque la deformación térmica es su carga).
+- Elemento activo en la fase 1 y excavado después; elemento que entra con otra temperatura; material
+  que cambia de α entre fases (D7).
+- Revestimiento instalado después de calentar: nace sin deformación térmica.
+- Material con α ≠ 0 y ley negada que no está activo en ninguna fase con deformación térmica: no se
+  niega (solo lo que actúa).
+- Una fase sin temperatura en un punto activo (el calor no la resolvió: un transitorio parado): la
+  fase no se calcula con deformación térmica, y se dice.
 
 ## Fuera de alcance
 
-- Radiación salvo dentro del balance superficial; dispersividad térmica (T12 §1.2.D, con una duda
-  de dimensiones y ningún caso que la pida); el factor N del contorno de temperatura (ningún caso
-  leído lo pide; sin fuente en T12).
-- Levantamiento por helada y presión de hinchamiento del hielo; transporte de solutos; gases.
-- Térmico con dinámico, XFEM o consolidación (la referencia los excluye, M25 §2; duda 14); SSR con
-  temperaturas, según la duda 15.
+D22. El cambio de fase y las propiedades térmicas que dependen del agua y del hielo son la 033; el agua
+y el calor, la 034; los contornos especiales y la temperatura estática, la 035.
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria; la spec, partida o no
+- [ ] D1–D22 aprobadas por la propietaria
 - [ ] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
-- [ ] Cada ley, probada en un punto contra su fuente (regla 8), con su oráculo en Python
-- [ ] Los casos que la cierran dentro de tolerancia, con su malla y su paso fijados (regla 9)
+- [ ] Cada ley admitida, con su test del mismo predictor (regla 8)
+- [ ] Los casos 078–080 dentro de tolerancia, con su malla y su elemento fijados (regla 9)
 - [ ] Las identidades de la tabla, en verde y con dientes
-- [ ] Lo pedido a OGR-Core, en una versión etiquetada y fijada aquí
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
-
-## Dudas abiertas
-
-- [NECESITA ACLARACIÓN] **1. Partir la spec.** Opciones vistas: (a) cuatro: 030a, cambio de fase y
-  leyes de propiedades, sin agua (THM-05, -06, -11, -12); 030b, agua y calor (advección, convección
-  natural, bloqueo por hielo: THM-07, -08, -09); 030c, termomecánico en sólidos y vigas (THM-15,
-  -16, EJ-THM-06); 030d, contornos especiales (balance superficial, termosifones, aislamiento:
-  THM-10, -13, -14); (b) por dependencias: la 030c solo necesita la 029, el motor y la 013, y
-  podría ir primero; (c) una sola spec con tareas por bloques.
-- [NECESITA ACLARACIÓN] **2. Método del cambio de fase**: capacidad aparente con la pendiente de la
-  curva (lo que escribe T12), entalpía u otro, con fuente. La «compensación» de la referencia no
-  tiene formulación publicada: no se puede reproducir ni conviene imitarla sin fuente.
-- [NECESITA ACLARACIÓN] **3. Curvas de agua no congelada**: cuáles (la exponencial de T12, la de
-  Anderson y Tice, la derivada del modelo hidráulico, la instantánea, la tabla). T12 duda del signo
-  del exponente de Anderson y Tice, de una temperatura mal escrita en la exponencial y de las
-  unidades de la conversión a succión; la derivada del modelo hidráulico hereda la retención única
-  del núcleo (018, duda 2).
-- [NECESITA ACLARACIÓN] **4. Jame-Newman**: T12 la escribe con pesos unitarios y la ficha de THM-05
-  da el calor específico en kJ/t/°C; las dimensiones se fijan con la fuente original.
-- [NECESITA ACLARACIÓN] **5. Conductividades de estado**: ¿todas (Johansen, Johansen para turbas,
-  Johansen-Lu, De Vries, Côté y Konrad) o las que pide un caso? ¿La saturación sale del flujo
-  (THM-11, -12) o se da?
-- [NECESITA ACLARACIÓN] **6. Esquema de acoplamiento** agua-calor: secuencial por paso, iterado o
-  monolítico, y cada cuánto se intercambian; la referencia no lo documenta. ¿Estabilización contra
-  Péclet grande, con fuente, o solo el aviso?
-- [NECESITA ACLARACIÓN] **7. Convección natural**: un solo caso (THM-09), sin validación posible y
-  con la relación densidad-temperatura sin fuente. ¿Entra?
-- [NECESITA ACLARACIÓN] **8. Bloqueo por hielo**: es un cambio en el flujo no saturado del núcleo
-  (petición a OGR-Core); sus dos casos (EJ-THM-03 sin referencia; EJ-THM-04 numérica). ¿Entra, y
-  con qué identidad?
-- [NECESITA ACLARACIÓN] **9. Deformación térmica**: la componente fuera del plano en deformación
-  plana (en THM-15 la referencia da la deformación libre, no la de la deformación plana estricta); la
-  temperatura de referencia (la inicial de cada fase, la de la primera, o una por material); con
-  leyes plásticas (EJ-THM-06, Hoek-Brown); en vigas y geosintéticos (013 y 010). ¿Y el modo sin
-  transferencia, con la temperatura dada, de la 029, duda 4?
-- [NECESITA ACLARACIÓN] **10. Balance superficial**: T12 anota erratas (el exponente de la constante
-  de Stefan-Boltzmann, un factor que con el valor de la referencia anula la onda larga, unidades
-  inglesas, un calor latente incoherente, referencias cruzadas erróneas) y su fuente principal
-  está incompleta. Cuatro casos, ninguno validable. ¿Entra, y con qué términos?
-- [NECESITA ACLARACIÓN] **11. Termosifones**: dos casos, los dos comparaciones; los títulos de las
-  dos tablas de T12 están cruzados y las unidades del viento no se dan. ¿Entran?
-- [NECESITA ACLARACIÓN] **12. Aislamiento en juntas** (solo elementos de junta, 015): ¿aquí o en la
-  015? Ningún caso lo pide.
-- [NECESITA ACLARACIÓN] **13. Constantes térmicas**: T12 da la densidad del hielo con una unidad que
-  no cuadra y calores específicos con magnitudes de otra unidad (T00 §3.3). Valores con fuente,
-  ¿constantes o dependientes de la temperatura?, y siempre a la vista (regla 12).
-- [NECESITA ACLARACIÓN] **14. Incompatibilidades**: la referencia no deja combinar el térmico con el
-  dinámico, el XFEM ni la consolidación. ¿Las mismas aquí, y con qué mensaje?
-- [NECESITA ACLARACIÓN] **15. SSR con temperaturas** (EJ-THM-08, sin referencia): ¿se ofrece, con las
-  temperaturas de un instante fijas, como el agua en la 009, o queda fuera?
+- [ ] Todo texto nuevo con traducción española y todo campo nuevo en un diálogo de un menú
+- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»; los borradores 033–035 en su sitio
 
 Las referencias T00 y T12 son de la carpeta C del análisis de interfaz
-(`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/C_teoria/`); M13, M25 e I05, de la
-carpeta B (`modelo/` y `compute_interpret/`).
+(`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/C_teoria/`); M25, de la carpeta B. El
+borrador de alcance (2026-11-23), con sus quince dudas, queda en el historial de este archivo y, en lo
+que no es de esta spec, en los borradores 033 a 035.

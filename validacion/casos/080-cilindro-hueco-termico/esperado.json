@@ -1,0 +1,24 @@
+{
+  "id": "080-cilindro-hueco-termico",
+  "ficha": "ninguna (el caso sale de la fuente)",
+  "fuente": "Timoshenko y Goodier, Theory of Elasticity, 2a ed., par. 135: (c)-(f), pags. 408-409, C1 y C2 de la pag. 412; ec. (247), pag. 413",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.0005,
+  "tolerancias": {"u": 1e-05, "tensiones": 0.0005},
+  "esperado": {
+    "u_a": 1.233923627e-04,
+    "u_b": 4.113078757e-04,
+    "sigma_theta_a": -976.584752,
+    "sigma_theta_b": 451.986677,
+    "sigma_z_a": -1292.975426,
+    "sigma_z_b": 135.596003,
+    "max_u": 4.262718e-04,
+    "max_sigma_theta": 976.584752,
+    "prototipo_16": {"u": 3.379e-06, "sigma_r": 1.025e-04, "sigma_theta": 1.543e-04, "sigma_z": 5.196e-05}
+  },
+  "modelo": {
+    "a": 0.3, "b": 1.0, "alto": 0.05,
+    "E": 1000000.0, "nu": 0.3, "alpha": 1e-05, "k": 1.0, "Ti": 100.0,
+    "malla": {"elemento": "Q8", "nx": 16, "ny": 1, "origen": "mapeada (regla 9)"}
+  }
+}

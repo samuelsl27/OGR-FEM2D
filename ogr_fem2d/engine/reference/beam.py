@@ -208,7 +208,7 @@ class SectionResult:
 
 
 def update(s: Section, state: tuple[float, ...], d_eps: float, d_chi: float,
-           d_gamma: float) -> SectionResult:
+           d_gamma: float, d_thermal: float = 0.0) -> SectionResult:
     """The section from the state at the start of the step with the strain
     increments of the whole step (path independent within it, as the points
     of the triangles; de Souza Neto et al. 2008, Box 4.2). Elastic
@@ -217,7 +217,13 @@ def update(s: Section, state: tuple[float, ...], d_eps: float, d_chi: float,
     sigma + E' (d_eps - y d_chi), held between -sigma_c and sigma_t, with
     the tangent E' inside and 0 on a limit; N_i = sum sigma dA,
     M_i = -sum sigma y dA and the tangent EA, EX, EI of Crisfield (1991),
-    Eqs. (7.26)-(7.27). Q += kappa G A d_gamma (elastic)."""
+    Eqs. (7.26)-(7.27). Q += kappa G A d_gamma (elastic).
+
+    ``d_thermal``, the free thermal strain of the step at the point (spec
+    030, D9), uniform through the depth: every component takes
+    d_eps - (1 + nu) d_thermal, the strip of one metre in plane strain
+    (Zienkiewicz and Taylor 2000, Eq. 4.28; thermal_strain.beam_factor). With
+    nought, the numbers of before, bit for bit."""
     out_state: list[float] = []
     n_total = m_total = 0.0
     ea = ex = ei = 0.0
@@ -226,10 +232,11 @@ def update(s: Section, state: tuple[float, ...], d_eps: float, d_chi: float,
     k = 0
     for c in s.components:
         e = c.modulus
+        d_axial = d_eps - (1.0 + c.poisson) * d_thermal if d_thermal else d_eps
         if c.plastic:
             n_i = m_i = 0.0
             for y, da in layers_of(c, s.layers):
-                sigma = state[k] + e * (d_eps - y * d_chi)
+                sigma = state[k] + e * (d_axial - y * d_chi)
                 k += 1
                 if sigma > c.tension:
                     sigma, et, yielded = c.tension, 0.0, True
@@ -244,7 +251,7 @@ def update(s: Section, state: tuple[float, ...], d_eps: float, d_chi: float,
                 ex -= et * y * da
                 ei += et * y * y * da
         else:
-            n_i = state[k] + e * c.a * d_eps
+            n_i = state[k] + e * c.a * d_axial
             m_i = state[k + 1] + e * c.i * d_chi
             k += 2
             out_state += [n_i, m_i]
@@ -289,6 +296,16 @@ def _functions(n: int, xi: float) -> tuple[list[float], list[float]]:
         return [0.5 * (1.0 - xi), 0.5 * (1.0 + xi)], [-0.5, 0.5]
     return ([0.5 * xi * (xi - 1.0), 1.0 - xi * xi, 0.5 * xi * (xi + 1.0)],
             [xi - 0.5, -2.0 * xi, xi + 0.5])
+
+
+def point_functions(n: int, formulation: str) -> list[list[float]]:
+    """h of the n nodes at every integration point of a beam, in the order of
+    ``points``: what interpolates a value of its nodes there (the temperature
+    of spec 030, D9)."""
+    if not nodes_for(formulation, n):
+        raise ValueError(f"a {formulation} beam does not have {n} nodes")
+    rule = GAUSS_2 if formulation == EULER_BERNOULLI or n == 3 else GAUSS_1
+    return [_functions(n, xi)[0] for xi, _w in rule]
 
 
 def _frame(xy, xi: float) -> tuple[Point, Point, float]:
@@ -504,13 +521,19 @@ class Beams:
                     cols.append(j)
         return rows, cols
 
-    def update(self, states, du) -> BeamsUpdate:
+    def update(self, states, du, thermal=None) -> BeamsUpdate:
+        """``thermal``, if given, the free thermal strain of the step at every
+        point of every beam (spec 030, D9; one list per beam, its points in
+        order): taken from the axial strain of each component, times its
+        1 + nu."""
         f = [0.0] * self.n_dofs
         values: list[float] = []
         out_states, out_results = [], []
-        for b, pts, start in zip(self.beams, self.points, states):
+        for j, (b, pts, start) in enumerate(zip(self.beams, self.points, states)):
             de = [du[d] for d in b.dofs]
-            results = [update(b.section, s0, *strains(p, de)) for p, s0 in zip(pts, start)]
+            heat = thermal[j] if thermal is not None else (0.0,) * len(pts)
+            results = [update(b.section, s0, *strains(p, de), d_thermal=float(h))
+                       for p, s0, h in zip(pts, start, heat)]
             fe = internal_forces(pts, [(r.n, r.m, r.q) for r in results])
             for d, v in zip(b.dofs, fe):
                 f[d] += v

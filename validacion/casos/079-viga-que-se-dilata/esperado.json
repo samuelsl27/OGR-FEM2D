@@ -1,0 +1,20 @@
+{
+  "id": "079-viga-que-se-dilata",
+  "ficha": "VER-THM-16",
+  "fuente": "Zienkiewicz y Taylor (2000), ec. (4.28), pag. 94, en la tira de la viga (spec 030, D9): la viga libre se alarga (1 + nu) alpha dT; nu = 0",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 1e-09,
+  "esperado": {
+    "duy_cabeza_fase2": 0.02,
+    "perfil": "duy(y) = alpha dT y en los nudos de la viga, desde la fase 1",
+    "esfuerzos": "N, M y Q nulos a 1e-9 de E' A alpha dT = 4e4 kN"
+  },
+  "modelo": {
+    "alto": 10.0,
+    "ancho": 1.0,
+    "viga": {"E": 2.0e8, "nu": 0.0, "espesor": 0.1, "gamma": 77.0, "alpha": 5e-05},
+    "columna": {"E": 1000.0, "nu": 0.0, "gamma": 0.0, "alpha": 5e-05, "k": 30.0},
+    "temperaturas": [20.0, 60.0],
+    "malla": {"elemento": "Q8", "nx": 2, "ny": 20, "origen": "mapeada (regla 9)"}
+  }
+}

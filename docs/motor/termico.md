@@ -8,7 +8,8 @@
 
 ρc ∂T/∂t = ∇ᵀ(k∇T) + Q (Zienkiewicz y Taylor 2000, ecs. 7.6 y 17.1; Jaeger, Cook y Zimmerman 2007, ec.
 7.138), estacionario o transitorio, en deformación plana y en axisimetría, con T3, T6, Q4 y Q8. El
-térmico de la spec 029 **no toca la mecánica**: no hay deformación térmica ni acoplamiento (spec 030).
+calor no depende de la mecánica (Jaeger, Cook y Zimmerman 2007, §7.8); la mecánica sí del calor desde la
+spec 030: la deformación térmica, al final de este documento.
 
 Unidades SI y fijas (D12), sin conversión en el motor: m, s, °C, W, J. Conductividad W/(m·°C),
 capacidad volumétrica J/(m³·°C), coeficiente de convección W/(m²·°C), flujo en un lado W/m², flujo en
@@ -84,3 +85,39 @@ La temperatura de cada nudo de la malla (NaN fuera del dominio); si es estaciona
 los instantes (el comienzo y el final de cada paso), los pasos, las pasadas de Picard; el balance, las
 reacciones y los avisos; con `probes` (nudos y pesos de un punto, `probe_of`), su temperatura en cada
 instante. `element_fields`: el gradiente y el flujo de cada elemento en su centro.
+
+## La deformación térmica en el análisis tensional (spec 030)
+
+> Spec 030 (D1–D22). Código: `ogr_fem2d/engine/reference/thermal_strain.py` (D de cada ley, el
+> desplazamiento y las leyes negadas), `solve_stage` en `solver.py`, `beam.update` y los totales de las
+> fases en `analysis.py`. Las deducciones, en `spec/features/030-termico-acoplado/plan.md`. Tests:
+> `tests/test_thermal_strain_v0134.py`.
+
+**Qué recibe el motor** (regla 11, D8): por fase, `Stage.thermal_strains`, **la deformación térmica libre
+de cada punto de integración en totales** (ε, con ε₀ = ε·m, m = (1, 1, 1, 0) en el orden de la tensión;
+tracción positiva: un calentamiento es positivo), y `Stage.beam_thermal_strains`, la de cada punto de
+cada viga. El motor no sabe de temperaturas. En la fase k toma ε(k) − ε(k − 1) en los puntos activos en
+las dos fases, y ε(k) en los que entran (el modelo se la da nula: nacen sin deformación térmica).
+
+**La ley** (Zienkiewicz y Taylor 2000, ec. 2.5, 4.26, 4.28 y 5.8; Jaeger, Cook y Zimmerman 2007, ecs.
+7.125–7.132): σ = D(ε − ε₀) + σ₀, con la componente **fuera del plano** en deformación plana (con
+ε_zz = 0 total aparece σ_zz; una columna libre se alarga (1 + ν)αΔT) y la circunferencial en
+axisimetría.
+
+**Cómo entra** (D3): en el incremento de λₙ a λₙ₊₁ de la fase, la tensión de partida de cada punto se da
+a la variante como σₙ − Δλ·S, con S = D·ε₀ de la fase entera (4 componentes): el predictor elástico queda
+σₙ + D(Δε − Δλ ε₀). Ninguna variante cambia (Rust incluido). La fuerza ∫BᵀS dV es parte de la carga de la
+fase en la escala del residuo; si cae entera en grados de libertad impedidos (un bloque coaccionado), es
+la escala. Las vigas restan (1 + ν_i)·Δλ·ε₀ᵥ de la deformación axial de cada componente (la tira en
+deformación plana, como el E/(1 − ν²) de la 013) y su iteración 0 se actualiza para ver esa carga.
+
+**Las leyes** (D4): exacto para toda ley que solo dependa de la tensión de prueba y de su estado, y se
+comprueba ley a ley (el mismo predictor): las elásticas isótropa y anisótropa, Mohr-Coulomb,
+Drucker-Prager, Hoek-Brown, la curva potencial, el endurecimiento y ablandamiento (con su estado ya
+iniciado: si no, inicia su parámetro con la tensión de partida, 024 D8) y la roca diaclasada. **Negadas**:
+Duncan-Chang, Cam-Clay y Hardening Soil (rigidez que depende de la tensión). También una fase dinámica o
+acoplada con el agua con deformación térmica (D11).
+
+**Anomalía de antes, sin corregir** (regla 6): la referencia no resuelve una fase sin ningún grado de
+libertad libre (`factorise_tangent` reduce una matriz vacía); Rust sí. Con deformación térmica aparece
+en un bloque con todos sus nudos coaccionados.

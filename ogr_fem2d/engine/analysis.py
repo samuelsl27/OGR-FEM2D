@@ -647,6 +647,33 @@ def _reactions(result_reactions: dict[int, float], used: list[int],
     return {n: (r[0], r[1]) for n, r in sorted(out.items())}
 
 
+def _thermal_increments(m: EngineModel, i: int, points, per_element: int, was_active,
+                        on_beams, was_beam):
+    """The thermal strain of stage ``i`` (spec 030, D8): its totals less those
+    of the stage before at the points active in both (an element that enters
+    takes its total, which the model gives as nought: it is born with no
+    thermal strain, D7); for the integration points ``points`` of the stage
+    and the beams ``on_beams``. (None, None) when no stage has any."""
+    stage = m.stages[i]
+    before = m.stages[i - 1] if i > 0 else None
+    heat = beam_heat = None
+    now, then = stage.thermal_strains, before.thermal_strains if before is not None else None
+    if now is not None or then is not None:
+        heat = [(now[g] if now is not None else 0.0)
+                - (then[g] if then is not None and was_active[g // per_element] else 0.0)
+                for g in points]
+    now = stage.beam_thermal_strains
+    then = before.beam_thermal_strains if before is not None else None
+    if (now is not None or then is not None) and on_beams:
+        beam_heat = []
+        for j in on_beams:
+            k = len(now[j]) if now is not None else len(then[j])
+            a = now[j] if now is not None else (0.0,) * k
+            b = then[j] if then is not None and was_beam[j] else (0.0,) * k
+            beam_heat.append(tuple(x - y for x, y in zip(a, b)))
+    return heat, beam_heat
+
+
 def same_data(a, b) -> bool:
     """Whether two stages ask for the same state: the same active elements,
     restraints, imposed displacements and loads (spec 008, D14). The
@@ -661,7 +688,8 @@ def same_data(a, b) -> bool:
             and a.bolts_active == b.bolts_active and a.bolt_loads == b.bolt_loads
             and a.joints_active == b.joints_active and a.links_active == b.links_active
             and a.drained == b.drained and a.duration == 0.0 and b.duration == 0.0
-            and a.seismic == b.seismic)
+            and a.seismic == b.seismic and a.thermal_strains == b.thermal_strains
+            and a.beam_thermal_strains == b.beam_thermal_strains)
 
 
 def run(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
@@ -1037,6 +1065,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         construction = dict(entered_nodes=entered_nodes, entered_elements=entered,
                             held=None if stage.held is None else tuple(stage.held),
                             excavation_forces=dict(forces), unbounded=unbounded)
+        # what was active in the stage before, for the thermal strain (spec 030, D8)
+        active_before, beams_before = was_active, was_beam
         was_active = tuple(stage.active)
         was_beam = beam_on
         was_bolt = bolt_on
@@ -1213,6 +1243,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             recorder = dn.Recorder(m, stage, active, local_dof, np.concatenate(
                 [displacement, rotations, bolt_displacement])[dofs], per_element)
             increments = {}
+        heat, beam_heat = _thermal_increments(m, i, points, per_element, active_before,
+                                              on_beams, beams_before)
         try:
             # a coupled stage has no line search and no regularized path
             # (spec 019, D12)
@@ -1236,7 +1268,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                         initial_coupling_states=(coupling_start if on_coupled
                                                                  else None),
                                         imposed_at_start=p_imposed, dynamics=moving,
-                                        observe=recorder)
+                                        observe=recorder, thermal_strain=heat,
+                                        beam_thermal_strain=beam_heat)
         except solver.NoLoadError:
             yield unsolved()
             continue

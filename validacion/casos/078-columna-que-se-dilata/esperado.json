@@ -1,0 +1,22 @@
+{
+  "id": "078-columna-que-se-dilata",
+  "ficha": "VER-THM-15",
+  "fuente": "Zienkiewicz y Taylor (2000), ecs. (4.26)-(4.28), pag. 94; Timoshenko y Goodier, par. 135 (b), pag. 408: la columna libre en deformacion plana, eps = (1 + nu) alpha dT",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 1e-09,
+  "esperado": {
+    "A": {"nu": 0.0, "duy_cabeza_fase2": 0.00125, "duy_cabeza_fase3": 0.00375},
+    "B": {"nu": 0.3, "duy_cabeza_fase2": 0.001625, "duy_cabeza_fase3": 0.004875},
+    "perfil": "duy(y) = (1 + nu) alpha dT y y dux(x) = (1 + nu) alpha dT x en todos los nudos, desde la fase 1"
+  },
+  "modelo": {
+    "ancho": 0.1,
+    "alto": 1.0,
+    "gamma": 20.0,
+    "E": 100000.0,
+    "alpha": 1e-05,
+    "k": 1.0,
+    "temperaturas": [125.0, 250.0, 500.0],
+    "malla": {"elemento": "Q8", "nx": 2, "ny": 10, "origen": "mapeada (regla 9)"}
+  }
+}

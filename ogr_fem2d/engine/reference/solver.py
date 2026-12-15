@@ -305,6 +305,7 @@ from . import cam_clay as ccl
 from . import strain_hardening as shl
 from . import hardening_soil as hsl
 from . import jointed_rock as jrk
+from . import thermal_strain as tsx
 from . import triangle
 from .laws import SHEAR, state_width
 from .elastic import Elastic, axisymmetric_matrix, plane_strain_matrix
@@ -1314,9 +1315,11 @@ class _Structures:
                 cols += c
         return rows, cols
 
-    def update(self, states, du) -> _StructuresUpdate:
+    def update(self, states, du, thermal=None) -> _StructuresUpdate:
+        """``thermal``: the free thermal strain of the step at the points of the
+        beams (spec 030, D9), or None."""
         return _StructuresUpdate(
-            None if self.beams is None else self.beams.update(states[0], du),
+            None if self.beams is None else self.beams.update(states[0], du, thermal),
             None if self.bolts is None else self.bolts.update(states[1], du), self.n_dofs,
             None if self.joints is None else self.joints.update(states[2], du),
             None if self.infinites is None else self.infinites.update(states[3], du),
@@ -1489,7 +1492,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 initial_coupling_states=None,
                 imposed_at_start: dict[int, float] | None = None,
                 dynamics: dy.SystemDynamics | None = None,
-                observe: Callable | None = None) -> StageResult:
+                observe: Callable | None = None,
+                thermal_strain=None, beam_thermal_strain=None) -> StageResult:
     """Solve one stage from ``initial_stresses`` (one per integration point,
     in integration_points() order; the displacements start at zero) to the
     TOTAL ``external_load`` (one value per dof; on the restrained and imposed
@@ -1559,6 +1563,21 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     hears every step converged, the start first: (time of the functions, the
     displacement since the start of the stage, the dynamics.Dynamics, the
     stresses).
+
+    ``thermal_strain`` (spec 030, D3), if given, the free thermal strain of
+    the stage at every point, eps m with m = (1, 1, 1, 0) (thermal_strain.py),
+    taken off in its increments as the load: in the increment from lambda_n
+    to lambda_n+1 the stress at its start is given to the variant as
+    sigma_n - (lambda_n+1 - lambda_n) S, S = D eps m, so that the trial of
+    every law is sigma_n + D (d_eps - d_lambda eps m), the component out of
+    the plane included (Zienkiewicz and Taylor 2000, Eq. 2.5; de Souza Neto
+    et al. 2008, Box 4.2). Its force, int B^T S dV, is part of the stage's
+    load in the size of the residual, and the iteration 0 of every increment
+    already sees it (that of the beams, with an update at iteration 0).
+    ``beam_thermal_strain``, the same for the points of the beams (one list
+    per beam, D9). A law that cannot take it, a hardening-softening law whose
+    state has not started, a dynamic stage and a coupled one refuse it (D4,
+    D11). Without them, or with them all nought, nothing of it runs.
 
     ``progress``, if given, hears every iteration (an ``Iteration``); it
     decides nothing, and the numbers are the same with it and without it.
@@ -1652,6 +1671,34 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     beam_yield = [None]
     states0 = (np.zeros((len(points), width)) if initial_states is None
                else np.array(initial_states, dtype=np.float64).reshape(len(points), width))
+    # the thermal strain of the stage (spec 030, D3): the shift of the stress at
+    # the start of every increment, S = D eps m per point, and that of the beams
+    shift = beam_heat = None
+    if thermal_strain is not None and np.any(np.asarray(thermal_strain, dtype=np.float64)):
+        shift = tsx.stress_shift([law_of(model, p.element, p.index) for p in points],
+                                 thermal_strain)
+    if beam_thermal_strain is not None and any(any(row) for row in beam_thermal_strain):
+        if beams is None or beams.beams is None or len(beam_thermal_strain) != len(model.beams):
+            raise ValueError("one list of thermal strains per beam (spec 030, D9)")
+        beam_heat = [tuple(float(x) for x in row) for row in beam_thermal_strain]
+    if (shift is not None or beam_heat is not None) and (dynamics is not None
+                                                          or coupled is not None):
+        raise ValueError("a thermal strain in a dynamic or a coupled stage is out of spec 030 "
+                         "(D11)")
+    if shift is not None:
+        # the hardening-softening law starts its parameter from the stress at the
+        # start when its state is not marked (spec 024, D8): a shifted start would
+        # start it from another stress (spec 030, D4)
+        unmarked = [i for i, p in enumerate(points)
+                    if int(law_of(model, p.element, p.index).KIND) == interface.STRAIN_HARDENING
+                    and shift[i].any() and states0[i, 1] == 0.0]
+        if unmarked:
+            p = points[unmarked[0]]
+            raise ValueError(f"element {p.element}: a hardening-softening law whose state has "
+                             "not started yet cannot take a thermal strain in the same stage "
+                             "(spec 030, D4)")
+    # the share of the beams' thermal strain of the increment being solved
+    beam_share = [None]
     # the points whose law has a mark that this solver writes (D5 bis)
     brittle = np.array([model.materials[p.element].brittle for p in points], dtype=bool)
     # and those whose law has one mark per mechanism (spec 025, D10): the law
@@ -1676,7 +1723,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             raise StateUpdateError(err.element, err.point, number, iteration,
                                    err.reason) from None
         if beams is not None:
-            beam_last[0] = beams.update(beam_now[0], du)
+            beam_last[0] = beams.update(beam_now[0], du, beam_share[0])
             result = _WithBeams(result, beam_last[0])
         if moving_mass[0] is not None:
             result = moving_mass[0].add(result, du)
@@ -1824,9 +1871,20 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     else:
         imposed_force = k_elastic.tocsr() @ du_imposed if imposed else np.zeros(n_dofs)
     driving = load - imposed_force if (imposed or at_start) else load
+    # the force of the thermal strain (spec 030, D3): shifting the start by
+    # -S takes int B^T S dV off the internal forces, which is a load
+    thermal_force = np.zeros(n_dofs)
+    if shift is not None:
+        thermal_force += np.asarray(prepared.internal_forces(shift), dtype=np.float64)
+    if beam_heat is not None:
+        thermal_force += (np.asarray(beams.internal_forces(beam_first))
+                          - np.asarray(beams.update(beam_first, np.zeros(n_dofs),
+                                                    beam_heat).forces))
+    if shift is not None or beam_heat is not None:
+        driving = driving + thermal_force
     scale = _norm(driving, free)
     level = max(float(np.linalg.norm(f_start)), float(np.linalg.norm(f_end)),
-                float(np.linalg.norm(imposed_force)))
+                float(np.linalg.norm(imposed_force)), float(np.linalg.norm(thermal_force)))
     if coupled is not None and duration > 0.0:
         # what a stage that only dissipates takes away: the force of the
         # excess at its start (spec 019, D12)
@@ -1835,6 +1893,11 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         level = max(level, float(np.linalg.norm(excess_force)))
     if beams is not None and beams.infinites is not None:
         level = max(level, in_force)
+    if (shift is not None or beam_heat is not None) and scale <= NO_LOAD * level:
+        # a thermal strain whose force falls on held dofs only (a clamped
+        # block, spec 030): the stresses change with nothing free to move; its
+        # whole force is the size of the residual
+        scale = max(scale, float(np.linalg.norm(thermal_force)))
     if scale <= NO_LOAD * level and dynamics is None:
         # Imposed displacements that move nothing free can still strain the
         # model (every node of a block moved alike over a joint, spec 015,
@@ -1864,6 +1927,24 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         searches_before = searched[0]
         target = f_start + factor * load
         size, floor_level = scale, level
+        # the thermal strain of the increment (spec 030, D3): the start of its
+        # points shifted by its share (their forces at iteration 0 are those of
+        # the shifted start), the beams' share for their updates (their forces at
+        # iteration 0 need one: ``heating``)
+        heating = beam_heat is not None and factor > before
+        if shift is not None:
+            start = start - (factor - before) * shift
+        beam_share[0] = (None if beam_heat is None else
+                         [tuple((factor - before) * x for x in row) for row in beam_heat])
+        try:
+            return _increment(number, start, start_states, before, factor, searching,
+                              searches_before, target, size, floor_level, heating)
+        finally:
+            beam_share[0] = None
+
+    def _increment(number, start, start_states, before, factor, searching,
+                   searches_before, target, size, floor_level, heating):
+        """The body of ``increment``, from its (shifted) start."""
         if dynamics is not None:
             # the step of time (spec 028): the loads at its end, what moves
             changing, du_moved = moving_mass[0].begin(before, factor)
@@ -1886,7 +1967,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         # stress-dependent law (D30)
         refresh = moving or stress_dependent
         first_share = bool(at_start) and before == 0.0
-        if imposed or first_share:
+        if imposed or first_share or heating:
             # the imposed share of the increment goes in first; the residual
             # of iteration 0 is then what it and the load leave unbalanced
             du += (factor - before) * du_imposed

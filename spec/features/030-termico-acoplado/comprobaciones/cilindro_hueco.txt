@@ -1,0 +1,20 @@
+Case 080, the hollow cylinder (Timoshenko and Goodier, §135), outside the program
+a = 0.3, b = 1.0 m; T_i = 100.0 C, 0 outside; E = 1e+06 kPa, nu = 0.3, alpha = 1e-05 /C
+C1 = 1.175165359235e-04, C2 = 2.644122058279e-05
+1. Checks of the closed form
+   |sigma_r - (247)|max     = 1.954e-13 kPa
+   |sigma_theta - (247)|max = 4.547e-13 kPa
+   |sigma_z + C3 - (247)|max = 3.411e-13 kPa (C3 = 316.390674)
+   equilibrium residual max = 1.640e-07 kPa/m
+   sigma_r(a), sigma_r(b)   = -4.170e-14, 0.000e+00 kPa
+   Hooke (239) residuals    = 3.524e-19, 1.156e-13, 2.168e-19
+   values: u(a) = 1.233923627e-04 m, u(b) = 4.113078757e-04 m
+           sigma_theta(a) = -976.584752, sigma_theta(b) = 451.986677 kPa
+           sigma_z(a) = -1292.975426, sigma_z(b) = 135.596003 kPa
+2. The element of one dimension (quadratic; heat 3-point, stress 2-point Gauss)
+   n   |T - exact|max C   u/max|u|     s_r/max|s_t|  s_t/max|s_t|  s_z/max|s_t|
+   4   2.154e-02        5.454e-04    3.216e-03     5.405e-03     2.236e-03
+   8   2.018e-03        4.590e-05    6.362e-04     9.941e-04     3.612e-04
+   16  1.563e-04        3.379e-06    1.025e-04     1.543e-04     5.196e-05
+   32  1.092e-05        2.303e-07    1.467e-05     2.165e-05     6.994e-06
+   scales: max|u| = 4.262718e-04 m, max|sigma_theta| = 976.584752 kPa
