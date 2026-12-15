@@ -2,8 +2,8 @@
 
 > **Cerrada por la propietaria el 2026-12-15** («Apruebo y cierra»): D1–D28 aprobadas; hecha en
 > v0.0.124 a v0.0.128, los casos 070 a 074 dentro de tolerancia. Quedan anotados, sin hacer: RF-5 en
-> parte (ningún test dinámico con bulones ni juntas) y la leyenda de la interpretación sin la
-> procedencia de los estados de las specs 023 a 026 (regla 6).
+> parte (ningún test dinámico con bulones ni juntas). La leyenda de la interpretación sin la
+> procedencia de los estados de las specs 023 a 026 (regla 6), arreglada a petición suya en v0.0.129.
 >
 > **Revisada el 2026-12-15 y abierta por la propietaria** («vamos a continuar con el desarrollo de la
 > spec 028, evalúa el código existente y adapta la spec en función del estado actual del código, así

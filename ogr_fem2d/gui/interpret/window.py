@@ -122,6 +122,12 @@ SOURCE_TEXT = {qt.STRESS: "Recovered at the nodes (SPR, material by material)",
                qt.PORE: "Recovered at the nodes (SPR, material by material)",
                qt.EXCESS: "Recovered at the nodes (SPR, material by material)",
                qt.STRAIN: "Recovered at the nodes (SPR, material by material)",
+               # the states of the laws (specs 023 to 026): values of the integration points,
+               # recovered as the stresses (queries.View.recovered)
+               qt.CAM_CLAY: "Recovered at the nodes (SPR, material by material)",
+               qt.STRAIN_HARDENING: "Recovered at the nodes (SPR, material by material)",
+               qt.HARDENING_SOIL: "Recovered at the nodes (SPR, material by material)",
+               qt.JOINTED_ROCK: "Recovered at the nodes (SPR, material by material)",
                qt.DISPLACEMENT: "At the nodes (the finite-element field)",
                # the dynamic stages (spec 028): at the nodes, at the end of the stage or
                # the largest of its steps
