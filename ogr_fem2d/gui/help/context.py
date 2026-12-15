@@ -31,6 +31,8 @@ DIALOG_TOPICS = {
     # spec 037 (D9, D10): the editing of the boundaries selected
     "OffsetDialog": "model", "RotateDialog": "model", "ScaleDialog": "model",
     "ConvertDialog": "model", "EditCoordinatesDialog": "model", "SelectionFilterDialog": "model",
+    # spec 037 (D15, D16): the display options and the limits
+    "DisplayOptionsDialog": "model", "LimitsDialog": "model", "ValuesDialog": "model",
     "MeshSetupDialog": "mesh", "SolverSettingsDialog": "compute", "ComputeWindow": "compute",
     # materials and laws
     "MaterialsDialog": "calc-plastic", "VariationsDialog": "calc-elastic",

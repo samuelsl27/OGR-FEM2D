@@ -66,6 +66,8 @@ EXCEPTIONS = {
     ("help/__init__.py", "menu-interpret-{}"): "the key of the page of a menu: never shown",
     # spec 037, part A (v0.0.150)
     ("figures.py", ".png"): "the suffix of an image file",
+    ("main_window.py", "X: {}   Y: {}"): ("the coordinates of the cursor, written as the status bar of "
+                                          "ogr_ui writes them (symbols, the same in every language)"),
     # spec 032, part C and E (v0.0.146, v0.0.148)
     ("help/__init__.py", "{} &gt; {}"): "a menu and its entry, each through tr(), joined by >",
     ("help/__init__.py", "tutorial-{}"): "the key of the page of a tutorial: never shown",
@@ -84,7 +86,9 @@ EXCEPTIONS = {
         "the values (each said through tr())",
 }
 #: Spanish words that are the English ones
-SAME = {"Material", "XFEM", "X (%s)", "Y (%s)", "dx (%s)", "dy (%s)", "General", "K", "Kz", "Material %d", "vertical",
+SAME = {"Material", "XFEM", "X (%s)", "Y (%s)", "dx (%s)", "dy (%s)",
+        # the table of the materials (spec 037, D17): symbols the same in Spanish
+        "%s: E = %s %s, ν = %s, γ = %s %s", ", c = %s %s, φ = %s°", "General", "K", "Kz", "Material %d", "vertical",
         "horizontal",
         # the catalogue's names that are the same in Spanish (T31)
         "Sigma xx", "Sigma r (radial)", "Sigma yy", "Sigma z (axial)", "Tau xy", "Tau rz",

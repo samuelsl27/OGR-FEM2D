@@ -47,7 +47,8 @@ writes them (the shortest text that reads back to the same number).
   thermal property of the materials, its conditions (without their names,
   by the place of their spans and stages, each with the content of its
   function of time) and, in a transient, the times of the stages; the heat
-  sections are always out (read from the results). The thermal expansion of
+  sections are always out (read from the results). The annotations of spec
+  037 (D17) are always out: they take no part in the analysis. The thermal expansion of
   spec 030 (D15), of a material or a liner property, is in when the thermal
   analysis is enabled and it is not nought. Of spec 018 (D15): the times of the stages and the settings
   of the transient are in with a transient flow, mv with it, the retention
@@ -325,6 +326,8 @@ def model_fingerprint(m) -> str:
     # (or, spec 019, when the model couples its pore water: its conditions
     # drain and its hydraulic properties give the permeability)
     d.pop("discharge_sections", None)
+    # spec 037 (D17): the annotations take no part in the analysis
+    d.pop("annotations", None)
     # spec 025 (D21): the post-process of ubiquitous joints is always out (it
     # is read from the results); the families of a material, in only when it
     # has some, by the place of their joint property

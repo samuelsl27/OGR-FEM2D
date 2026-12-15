@@ -127,6 +127,13 @@ MAPPED = {
     "segment_divisions": "boundary_edit",
     # spec 037 (D9, D10): the boundaries selected
     "delete_selected": "boundary_edit",
+    "add_text": "annotation_set",
+    "add_arrow": "annotation_set",
+    "add_line": "annotation_set",
+    "add_dimension": "annotation_set",
+    "add_material_table": "annotation_set",
+    "edit_annotation": "annotation_set",
+    "delete_annotation": "annotation_delete",
     "move_boundary": "boundary_edit",
     "copy_boundary": "boundary_edit",
     "rotate_boundary": "boundary_edit",
@@ -155,6 +162,13 @@ UI_ONLY = {
     "copy_image": "puts the view of this window on the clipboard (spec 037, D2)",
     "show_toolbar": "shows or hides this window's toolbar (spec 037, D5)",
     "show_ruler": "shows or hides the canvas's rulers (spec 037, D7)",
+    "zoom_window": "fits a window dragged in the view (spec 037, D16)",
+    "pan": "the left button moves the view (spec 037, D16)",
+    "limits": "fits a rectangle typed in the view (spec 037, D16)",
+    "previous_stage": "shows the stage before (spec 037, D16)",
+    "next_stage": "shows the stage after (spec 037, D16)",
+    "measure": "says the distance and the angle between two clicks (spec 037, D16)",
+    "display_options": "chooses what the canvases draw, kept on this machine (spec 037, D15)",
     "validation_cases": "shows the page of the validation cases in the help (spec 032, D19)",
     "check_updates": "says the version and where the versions are published; it contacts no "
                      "server (spec 032, D19)",
@@ -169,5 +183,4 @@ UI_ONLY = {
     "show_mesh": "shows or hides the mesh in the canvas",
     "draw_arc": "a step of drawing: the boundary goes in by boundary_add when it is finished",
     "coords_table": "a step of drawing: the boundary goes in by boundary_add when it is finished",
-    "soon_tools": "disabled: says when it comes (D4)",
 }

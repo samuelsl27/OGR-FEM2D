@@ -82,9 +82,6 @@ ES = {
     "Probabilistic analysis": "Análisis probabilístico",
     "The probabilistic analysis comes in phase 6 (spec 027).":
         "El análisis probabilístico llega en la fase 6 (spec 027).",
-    "Drawing tools and annotations": "Herramientas de dibujo y anotaciones",
-    "Annotations and measuring tools come in a later spec.":
-        "Las anotaciones y las herramientas de medida llegan en una spec posterior.",
     # the state of the window
     "Untitled": "Sin título",
     "Plane strain": "Deformación plana",
@@ -163,6 +160,8 @@ ES = {
     "Heat transfer section": "Sección de transferencia de calor",
     "Delete heat transfer section": "Borrar sección de transferencia de calor",
     "Discharge section": "Sección de descarga",
+    "Annotation": "Anotación",
+    "Delete annotation": "Borrar anotación",
     "Delete discharge section": "Borrar sección de descarga",
     # the trials of the strength reduction in the interpretation (spec 009, T18)
     "Displacement Vectors": "Vectores de desplazamiento",

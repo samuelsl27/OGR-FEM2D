@@ -1613,3 +1613,47 @@ def infinite_pole_set(ws, pole: Optional[list] = None, project_id: Optional[str]
     handle, _m = edit(ws, project_id, say("fem.step.infinite_pole_set"),
                       lambda m: ed.set_infinite_pole(m, p))
     return {"project_id": handle.id, "pole": None if p is None else list(p)}
+
+
+# ------------------------------------------------------------------ annotations (spec 037, D17)
+@OPERATIONS.operation("annotation_set", toolset="model", mutates=True)
+def annotation_set(ws, project_id: Optional[str] = None, kind: Optional[str] = None,
+                   points: Optional[list] = None, text: Optional[str] = None,
+                   colour: Optional[str] = None, size: Optional[float] = None,
+                   annotation: Optional[int] = None) -> dict:
+    """Add an annotation (``kind``: text, arrow, line, dimension or
+    material_table; its ``points``, [[x, y], ...]: one for a text and the
+    table of the materials, two for the others; ``text``, ``colour``
+    #rrggbb and ``size`` of its text in points) or change one
+    (``annotation``, its index). Annotations take no part in the analysis:
+    a result is not made old by one."""
+    from ogr_core.api import coerce as co
+    ps = None if points is None else co.points(points, "points", minimum=1)
+    given = {k: v for k, v in (("text", text), ("colour", colour)) if v is not None}
+    for k, v in given.items():
+        coerce_value(v, str, k)
+    if size is not None:
+        given["size"] = coerce_value(size, float, "size")
+    out: dict = {}
+
+    def change(m):
+        if annotation is None:
+            if kind is None or ps is None:
+                raise InvalidArgument(say("fem.annotation.needs"))
+            out["annotation"] = len(m.annotations)
+            return ed.add_annotation(m, coerce_value(kind, str, "kind"), ps, **given)
+        k = coerce_value(annotation, int, "annotation")
+        out["annotation"] = k
+        return ed.set_annotation(m, k, ps, **given)
+
+    handle, _m = edit(ws, project_id, say("fem.step.annotation_set"), change)
+    return {"project_id": handle.id, "annotation": out["annotation"]}
+
+
+@OPERATIONS.operation("annotation_delete", toolset="model", mutates=True)
+def annotation_delete(ws, annotation: int, project_id: Optional[str] = None) -> dict:
+    """Delete an annotation, by its index."""
+    k = coerce_value(annotation, int, "annotation")
+    handle, _m = edit(ws, project_id, say("fem.step.annotation_delete"),
+                      lambda m: ed.delete_annotation(m, k))
+    return {"project_id": handle.id, "deleted": k}

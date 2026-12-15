@@ -1899,3 +1899,29 @@ def add_heat_section(m: md.Model, vertices, name: str = "") -> md.Model:
 def delete_heat_section(m: md.Model, index: int) -> md.Model:
     k = _index(m.heat_sections, index, "heat section")
     return replace(m, heat_sections=m.heat_sections[:k] + m.heat_sections[k + 1:])
+
+
+# ------------------------------------------------------------- annotations (spec 037, D17)
+def add_annotation(m: md.Model, kind: str, points, text: str = "",
+                   colour: str = md.ANNOTATION_COLOUR, size: float = 10.0) -> md.Model:
+    """Add an annotation: it takes no part in the analysis (the model's
+    fingerprint does not move)."""
+    a = md.Annotation(kind, tuple(_pt(v) for v in points), text, colour, size)
+    return md.refuse_new_problems(m, replace(m, annotations=m.annotations + (a,)))
+
+
+def set_annotation(m: md.Model, index: int, points=None, text=None, colour=None,
+                   size=None) -> md.Model:
+    k = _index(m.annotations, index, "annotation")
+    changes = {key: v for key, v in (("text", text), ("colour", colour), ("size", size))
+               if v is not None}
+    if points is not None:
+        changes["points"] = tuple(_pt(v) for v in points)
+    a = replace(m.annotations[k], **changes)
+    return md.refuse_new_problems(m, replace(
+        m, annotations=m.annotations[:k] + (a,) + m.annotations[k + 1:]))
+
+
+def delete_annotation(m: md.Model, index: int) -> md.Model:
+    k = _index(m.annotations, index, "annotation")
+    return replace(m, annotations=m.annotations[:k] + m.annotations[k + 1:])

@@ -635,6 +635,34 @@ elements (uniform), windows ([{polygon, size}]).
 
 ## model
 
+### `annotation_delete` (edita)
+
+Delete an annotation, by its index.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `annotation` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `annotation_set` (edita)
+
+Add an annotation (``kind``: text, arrow, line, dimension or
+material_table; its ``points``, [[x, y], ...]: one for a text and the
+table of the materials, two for the others; ``text``, ``colour``
+#rrggbb and ``size`` of its text in points) or change one
+(``annotation``, its index). Annotations take no part in the analysis:
+a result is not made old by one.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `kind` | `str o None` | `None` |
+| `points` | `list o None` | `None` |
+| `text` | `str o None` | `None` |
+| `colour` | `str o None` | `None` |
+| `size` | `float o None` | `None` |
+| `annotation` | `int o None` | `None` |
+
 ### `bolt_add` (edita)
 
 Put a bolt of ``property`` from ``head`` to ``tail`` (points [x, y];

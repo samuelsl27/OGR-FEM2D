@@ -86,6 +86,8 @@ ES = {
     "A condition {kind} has no value.": "Una condición {kind} no tiene valor.",
     "Give max_switches or core_switches, not both.":
         "Da max_switches o core_switches, no las dos cosas.",
+    "A new annotation needs its kind and its points.":
+        "Una anotación nueva necesita su clase y sus puntos.",
     "A new discharge section needs its vertices.":
         "Una sección de descarga nueva necesita sus vértices.",
     "Stage {stage} has no flow: no material takes its pore pressure from it.":

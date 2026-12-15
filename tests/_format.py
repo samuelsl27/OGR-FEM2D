@@ -38,7 +38,8 @@ every material, and ``theta`` to ``solver``. Version 15 (spec 020, D16) adds
 ``dynamic`` in every stage (``without_25``), and 26 (spec 029, D24) ``thermal`` at the top
 and in every material (``without_26``), and 27 (spec 030, D15) ``expansion`` in the thermal
 property of every material and in every liner property (``without_27``), and 28 (spec 031, D18) ``xfem`` in every
-joint and every joint network (``without_28``).
+joint and every joint network (``without_28``), and 29 (spec 037, D17) ``annotations`` at the
+top (``without_29``).
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -59,9 +60,17 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def without_29(d: dict) -> dict:
+    """``d`` without what version 29 adds (spec 037, D17): ``annotations`` at
+    the top."""
+    d.pop("annotations", None)
+    return d
+
+
 def without_28(d: dict) -> dict:
     """``d`` without what version 28 adds (spec 031, D18): ``xfem`` in every
-    joint and every joint network."""
+    joint and every joint network; and what came after."""
+    without_29(d)
     for x in d.get("joints", ()):
         x.pop("xfem", None)
     for x in d.get("joint_networks", ()):
@@ -144,7 +153,7 @@ def as_version_14(d: dict) -> dict:
 def as_version_13(d: dict) -> dict:
     """The content ``d`` of a file of version 15 or 14 (parsed), as version
     13 wrote it: the same dict, changed (spec 019, D15)."""
-    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28):
+    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29):
         as_version_14(d)
     for s in d["stages"]:
         s.pop("consolidation")
@@ -316,7 +325,7 @@ def lines_as_version_3(lines: list[str]) -> list[str]:
     add, and with its number: the lines version 3 wrote for the same model."""
     if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                                                                     19, 20, 21, 22, 23, 24, 25,
-                                                                    26, 27, 28)):
+                                                                    26, 27, 28, 29)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

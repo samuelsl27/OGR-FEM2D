@@ -252,8 +252,6 @@ ES = {
         'La lista de los pilotes: su fuste y su punta.',
     'Lets the MCP server of this program work on the model of this window, only on this computer and only with its key.':
         'Deja que el servidor MCP de este programa trabaje sobre el modelo de esta ventana, solo en este equipo y solo con su clave.',
-    'Annotations and measuring tools come in a later version.':
-        'Las anotaciones y las herramientas de medida llegan en una versión posterior.',
     'Brings the window of the model to the front.':
         'Trae al frente la ventana del modelo.',
     'The calculation window: the queue, the stage being solved, its log and its summary.':
@@ -398,4 +396,32 @@ ES = {
         'Convierte los contornos seleccionados en otra clase (exterior, excavación, material, fase, grieta de tracción).',
     'The vertices of the boundary selected, in a table to edit, with Paste from a spreadsheet.':
         'Los vértices del contorno seleccionado, en una tabla que se edita, con Pegar desde una hoja de cálculo.',
+    'Drag a window on the canvas: it fills the view (a click zooms in about the point).':
+        'Arrastre una ventana en el lienzo: llena la vista (un clic acerca alrededor del punto).',
+    'The left button moves the view until Esc or a right click (the middle button always does).':
+        'El botón izquierdo mueve la vista hasta Esc o un clic derecho (el botón central siempre lo hace).',
+    'Fits in the view the rectangle typed, in the units shown.':
+        'Encaja en la vista el rectángulo escrito, en las unidades mostradas.',
+    'Shows the stage before the one shown.':
+        'Muestra la fase anterior a la mostrada.',
+    'Shows the stage after the one shown.':
+        'Muestra la fase siguiente a la mostrada.',
+    'Two clicks: the distance between them, dx, dy and the angle from the x axis, on the status bar.':
+        'Dos clics: la distancia entre ellos, dx, dy y el ángulo con el eje x, en la barra de estado.',
+    'What the canvases of both windows draw (loads, conditions, supports, joints, water, field stress, numbers of the mesh), the size of the arrows of the loads, the decimals of the coordinates and the grey scale; kept on this machine.':
+        'Lo que dibujan los lienzos de las dos ventanas (cargas, condiciones, sostenimiento, juntas, agua, tensión de campo, números de la malla), el tamaño de las flechas de las cargas, los decimales de las coordenadas y la escala de grises; se guarda en este equipo.',
+    'Click where the text goes and type it: it is saved with the model and takes no part in the analysis.':
+        'Pulse donde va el texto y escríbalo: se guarda con el modelo y no interviene en el análisis.',
+    'Two clicks: an arrow from the first to the second.':
+        'Dos clics: una flecha del primero al segundo.',
+    'Two clicks: a line between them.':
+        'Dos clics: una línea entre ellos.',
+    'Two clicks: a line that says the distance between them, in the units shown.':
+        'Dos clics: una línea que dice la distancia entre ellos, en las unidades mostradas.',
+    'Click where the table of the properties of the materials goes; it follows the materials when they change.':
+        'Pulse donde va la tabla de las propiedades de los materiales; sigue a los materiales cuando cambian.',
+    'Click a text annotation to change its text.':
+        'Pulse una anotación de texto para cambiar su texto.',
+    'Click an annotation to delete it (also from its context menu).':
+        'Pulse una anotación para borrarla (también desde su menú contextual).',
 }

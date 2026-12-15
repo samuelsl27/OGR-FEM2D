@@ -38,9 +38,11 @@ la ayuda.
 
 ## Parte D — v0.0.153: vista, medida y anotaciones
 
-- [ ] T12. **Opciones de visualización** (D15).
-- [ ] T13. **Zoom ventana, pan, límites, Re Pág/Av Pág y medir** (D16).
-- [ ] T14. **Anotaciones** (D17). Changelog v0.0.153, suite, commit.
+- [x] T12. **Opciones de visualización** (D15).
+- [x] T13. **Zoom ventana, pan, límites, Re Pág/Av Pág y medir** (D16).
+- [x] T14. **Anotaciones** (D17). Changelog v0.0.153, suite, commit.
+
+  *T12 a T14 hechas el 2026-12-16* (CHANGELOG_v0.0.153): el archivo pasa a la versión 29.
 
 ## Parte E — v0.0.154: interpretación
 

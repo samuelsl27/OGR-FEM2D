@@ -26,6 +26,9 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+import dataclasses
+import math
+
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QGraphicsEllipseItem, QGraphicsItem, QGraphicsLineItem,
@@ -38,6 +41,7 @@ from ogr_ui.themes import current_theme, theme_color
 
 from ...engine import topology as tp
 from ...model import model as md
+from .. import display as dsp
 from . import marks, paths
 
 #: kind -> (colour in the light theme, in the dark one, dashed)
@@ -144,6 +148,43 @@ class MeshItem(QGraphicsItem):
         painter.drawPath(self._path)
 
 
+#: the numbers of the nodes and of the elements (D15)
+NODE_NUMBER_PEN, ELEMENT_NUMBER_PEN = "#1565c0", "#6d4c41"
+
+
+class NumbersItem(QGraphicsItem):
+    """Labels at model points, of a fixed size on screen: each is drawn in
+    the device's coordinates, so the view's flip of y does not turn them
+    upside down."""
+
+    def __init__(self, labels, tone=lambda c: c):
+        super().__init__()
+        self.labels = [(p, text, tone(QColor(colour))) for p, text, colour in labels]
+        xs = [p[0] for p, _t, _c in self.labels]
+        ys = [p[1] for p, _t, _c in self.labels]
+        self._rect = QRectF(min(xs), min(ys), max(max(xs) - min(xs), 1e-9),
+                            max(max(ys) - min(ys), 1e-9))
+        self.setZValue(15)
+
+    def boundingRect(self) -> QRectF:  # noqa: N802 - Qt's name
+        return self._rect.adjusted(-1e3, -1e3, 1e3, 1e3) if self._rect.width() < 1e-6 \
+            else self._rect.adjusted(-0.1 * self._rect.width(), -0.1 * self._rect.height(),
+                                     0.1 * self._rect.width(), 0.1 * self._rect.height())
+
+    def paint(self, painter: QPainter, option, widget=None) -> None:
+        to_device = painter.transform()
+        painter.save()
+        painter.resetTransform()
+        font = painter.font()
+        font.setPointSizeF(7.5)
+        painter.setFont(font)
+        for (x, y), text, colour in self.labels:
+            q = to_device.map(QPointF(x, y))
+            painter.setPen(colour)
+            painter.drawText(QPointF(q.x() + 2, q.y() - 2), text)
+        painter.restore()
+
+
 class ModelView(QGraphicsView):
     """The canvas of a model (see the module's notes)."""
 
@@ -156,6 +197,22 @@ class ModelView(QGraphicsView):
     #: the left button let go, at its model coordinates (spec 037, D9, D11:
     #: the end of a drag, a window of selection or a vertex dragged)
     released = Signal(float, float)
+    #: two points measured (spec 037, D16): x0, y0, x1, y1
+    measured = Signal(float, float, float, float)
+    #: the mode of navigating or measuring changed (its name, or None)
+    nav_changed = Signal(object)
+    #: the points of an annotation placed (spec 037, D17): its kind and its points
+    annotated = Signal(str, object)
+    #: a point clicked in the mode of picking (an annotation to edit or delete)
+    picked = Signal(float, float)
+
+    #: the modes of navigating and measuring (spec 037, D16), the view's own:
+    #: a window to zoom to, the left button panning, two clicks measured
+    ZOOM_WINDOW, PAN, MEASURE = "zoom_window", "pan", "measure"
+    #: placing an annotation: its points clicked (spec 037, D17)
+    ANNOTATE = "annotate"
+    #: one click picks a point (``picked``), and the mode ends
+    PICK = "pick"
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -198,6 +255,16 @@ class ModelView(QGraphicsView):
         #: the units shown in one metre (``gui.units``): the grid is round in them
         self.length_factor = 1.0
         self._pan_from = None
+        #: what is drawn and how (spec 037, D15), the preferences' (``gui.display``)
+        self.display = dsp.DisplayOptions()
+        self.number_items: list = []
+        #: the mode of navigating or measuring, and its first point
+        self.nav_mode = None
+        self._nav_from = None
+        #: the annotation being placed: its kind and the points clicked
+        self.annotate_kind = None
+        self._annotate_points: list = []
+        self.annotation_items: list = []
         self.setBackgroundBrush(QBrush(QColor(theme_color("canvas_bg"))))
 
     # ------------------------------------------------------------ drawing
@@ -301,6 +368,7 @@ class ModelView(QGraphicsView):
         self.seismic_item = None
         self.water_items, self.water_labels, self.ponded_items = {}, {}, []
         self.selection_items, self.band_item, self.drag_item = [], None, None
+        self.annotation_items = []
         m = self.model
         if m is None:
             return
@@ -315,7 +383,7 @@ class ModelView(QGraphicsView):
             if r.material is not None and not r.excavated:
                 c = QColor(colours.get(r.material, "#cccccc"))
                 c.setAlphaF(REGION_ALPHA)
-                item.setBrush(QBrush(c))
+                item.setBrush(QBrush(self.tone(c)))
             else:
                 item.setBrush(QBrush(Qt.BrushStyle.NoBrush))
             item.setData(0, ("region", r.assignment, r.material, r.excavated))
@@ -328,7 +396,9 @@ class ModelView(QGraphicsView):
             self._draw_copies()
         for b in m.boundaries:
             item = QGraphicsPathItem(_path(paths.boundary_line(b), False))
-            item.setPen(kind_pen(b.kind))
+            pen = kind_pen(b.kind)
+            pen.setColor(self.tone(pen.color()))
+            item.setPen(pen)
             item.setData(0, ("boundary", b.id))
             item.setZValue(2)
             scene.addItem(item)
@@ -340,18 +410,69 @@ class ModelView(QGraphicsView):
             scene.setSceneRect(QRectF(x0 - 10 * w, y0 - 10 * h, 21 * w, 21 * h))
         if m.analysis == md.AXISYMMETRIC:
             self._draw_axis(box)
-        self._draw_field()
-        self._draw_liners()
-        self._draw_bolts()
-        self._draw_joints()
-        self._draw_conditions()
-        self._draw_loads()
+        d = self.display
+        if d.field:
+            self._draw_field()
+        if d.supports:
+            self._draw_liners()
+            self._draw_bolts()
+        if d.joints:
+            self._draw_joints()
+        if d.conditions:
+            self._draw_conditions()
+        if d.loads:
+            self._draw_loads()
         self._draw_ssr_areas()
-        self._draw_water()
+        if d.water:
+            self._draw_water()
         self._draw_flow()
         self._draw_thermal()
         self._draw_dynamic()
         self._draw_seismic(box)
+        self._draw_numbers()
+        if d.annotations:
+            self._draw_annotations()
+        if self.selected:
+            self.set_selection(self.selected)
+
+    # ------------------------------------------------------------ display options (spec 037, D15)
+    def tone(self, colour: QColor) -> QColor:
+        """``colour``, in grey when the grey scale is on."""
+        return dsp.grey(colour) if self.display.grayscale else colour
+
+    def set_display(self, options: dsp.DisplayOptions) -> None:
+        self.display = options
+        self._draw()
+
+    def _draw_annotations(self) -> None:
+        from .annotations import annotation_items
+        for k, a in enumerate(self.model.annotations):
+            for item in annotation_items(self.model, a, self.tone):
+                item.setData(0, ("annotation", k))
+                self.scene().addItem(item)
+                self.annotation_items.append(item)
+
+    def _draw_numbers(self) -> None:
+        """The numbers of the nodes and of the elements of the mesh (from 1,
+        as the tables say them), each a label of a fixed size on screen."""
+        self.number_items = []
+        m = self.model
+        if m is None or m.mesh is None:
+            return
+        mesh = m.mesh
+        labels = []
+        if self.display.node_numbers:
+            labels += [(p, str(k + 1), NODE_NUMBER_PEN) for k, p in enumerate(mesh.nodes)]
+        if self.display.element_numbers:
+            for k, e in enumerate(mesh.elements):
+                corners = [mesh.nodes[i] for i in tp.ring(e)]
+                c = (sum(p[0] for p in corners) / len(corners),
+                     sum(p[1] for p in corners) / len(corners))
+                labels.append((c, str(k + 1), ELEMENT_NUMBER_PEN))
+        if labels:
+            item = NumbersItem(labels, self.tone)
+            self.scene().addItem(item)
+            self.number_items.append(item)
 
     def _draw_seismic(self, box) -> None:
         """The arrow of kh and kv of the stage shown (spec 020, D17), over
@@ -644,7 +765,8 @@ class ModelView(QGraphicsView):
             self.ssr_area_items[a.id] = item
 
     def _pen(self, colours, width: float = 1.5) -> QPen:
-        pen = QPen(QColor(colours[1] if current_theme() == "dark" else colours[0]), width)
+        pen = QPen(self.tone(QColor(colours[1] if current_theme() == "dark" else colours[0])),
+                   width)
         pen.setCosmetic(True)
         return pen
 
@@ -821,9 +943,14 @@ class ModelView(QGraphicsView):
             self.joint_items.append(item)
 
     def _draw_loads(self) -> None:
-        """Each load's arrows (``marks.load_arrows``), one item a load."""
+        """Each load's arrows (``marks.load_arrows``), one item a load; their
+        length times the scale of the display options (D15), from the tip."""
         paths_of: dict[int, QPainterPath] = {}
+        s = self.display.arrow_scale
         for a in marks.load_arrows(self.model, self.stage):
+            if s != 1.0:
+                a = dataclasses.replace(a, tail=(a.tip[0] + s * (a.tail[0] - a.tip[0]),
+                                     a.tip[1] + s * (a.tail[1] - a.tip[1])))
             path = paths_of.setdefault(a.load, QPainterPath())
             path.moveTo(QPointF(*a.tail))
             path.lineTo(QPointF(*a.tip))
@@ -941,6 +1068,67 @@ class ModelView(QGraphicsView):
         if s > 0:
             self.translate(-dx / s, dy / s)
 
+    def start_annotation(self, kind: str) -> None:
+        """Place an annotation of ``kind``: its points clicked, then
+        ``annotated`` is said and the mode ends."""
+        self.set_nav_mode(self.ANNOTATE)
+        self.annotate_kind = kind
+
+    def set_nav_mode(self, mode) -> None:
+        """Start (or, with None, end) a mode of navigating or measuring."""
+        self.nav_mode, self._nav_from = mode, None
+        self.annotate_kind, self._annotate_points = None, []
+        self._pan_from = None
+        self.show_band(None, None)
+        self.show_drag(None, None)
+        self.setCursor(Qt.CursorShape.OpenHandCursor if mode == self.PAN
+                       else Qt.CursorShape.CrossCursor if mode else Qt.CursorShape.ArrowCursor)
+        self.nav_changed.emit(mode)
+
+    def nav_press(self, x: float, y: float) -> None:
+        if self.nav_mode == self.PICK:
+            self.set_nav_mode(None)
+            self.picked.emit(x, y)
+            return
+        if self.nav_mode == self.ANNOTATE:
+            self._annotate_points.append((x, y))
+            self._nav_from = (x, y)
+            if len(self._annotate_points) >= md.ANNOTATION_POINTS[self.annotate_kind]:
+                kind, points = self.annotate_kind, list(self._annotate_points)
+                self.set_nav_mode(None)
+                self.annotated.emit(kind, points)
+            return
+        if self.nav_mode == self.ZOOM_WINDOW:
+            self._nav_from = (x, y)
+        elif self.nav_mode == self.MEASURE:
+            if self._nav_from is None:
+                self._nav_from = (x, y)
+            else:
+                (x0, y0), self._nav_from = self._nav_from, None
+                self.show_drag(None, None)
+                self.measured.emit(x0, y0, x, y)
+
+    def nav_move(self, x: float, y: float) -> None:
+        if self._nav_from is None:
+            return
+        if self.nav_mode == self.ZOOM_WINDOW:
+            self.show_band(self._nav_from, (x, y))
+        elif self.nav_mode in (self.MEASURE, self.ANNOTATE):
+            self.show_drag(self._nav_from, (x, y))
+
+    def nav_release(self, x: float, y: float) -> None:
+        """The end of a window to zoom to: fitted, and the mode ends; a
+        window of less than 4 pixels is a click, and zooms in about it."""
+        if self.nav_mode != self.ZOOM_WINDOW or self._nav_from is None:
+            return
+        (x0, y0), self._nav_from = self._nav_from, None
+        self.show_band(None, None)
+        if math.dist((x0, y0), (x, y)) * self.pixels_per_unit() > 4.0:
+            self.show_extent(min(x0, x), min(y0, y), max(x0, x), max(y0, y))
+        else:
+            self.zoom_by(ZOOM_STEP ** 2, QPointF(x, y))
+        self.set_nav_mode(None)
+
     def model_point(self, pos) -> tuple[float, float]:
         p = self.mapToScene(pos.toPoint() if hasattr(pos, "toPoint") else pos)
         return p.x(), p.y()
@@ -952,8 +1140,16 @@ class ModelView(QGraphicsView):
         event.accept()
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
-        if event.button() == Qt.MouseButton.MiddleButton:
+        pan = self.nav_mode == self.PAN and event.button() == Qt.MouseButton.LeftButton
+        if event.button() == Qt.MouseButton.MiddleButton or pan:
             self._pan_from = event.position()
+            event.accept()
+            return
+        if self.nav_mode is not None:
+            if event.button() == Qt.MouseButton.RightButton:
+                self.set_nav_mode(None)               # a right click ends it
+            elif event.button() == Qt.MouseButton.LeftButton:
+                self.nav_press(*self.model_point(event.position()))
             event.accept()
             return
         if event.button() in (Qt.MouseButton.LeftButton, Qt.MouseButton.RightButton):
@@ -964,6 +1160,10 @@ class ModelView(QGraphicsView):
         super().mousePressEvent(event)
 
     def keyPressEvent(self, event) -> None:  # noqa: N802
+        if self.nav_mode is not None and event.key() == Qt.Key.Key_Escape:
+            self.set_nav_mode(None)
+            event.accept()
+            return
         self.key_pressed.emit(event.key())
         super().keyPressEvent(event)
 
@@ -976,11 +1176,20 @@ class ModelView(QGraphicsView):
             self.translate_pixels(-d.x(), -d.y())
             event.accept()
             return
+        if self.nav_mode is not None:
+            self.nav_move(x, y)
+            event.accept()
+            return
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802
-        if event.button() == Qt.MouseButton.MiddleButton:
+        if event.button() == Qt.MouseButton.MiddleButton or self._pan_from is not None:
             self._pan_from = None
+            event.accept()
+            return
+        if self.nav_mode is not None:
+            if event.button() == Qt.MouseButton.LeftButton:
+                self.nav_release(*self.model_point(event.position()))
             event.accept()
             return
         if event.button() == Qt.MouseButton.LeftButton:

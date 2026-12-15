@@ -62,6 +62,9 @@ EDITS = {
     # spec 037 (D10): rotate, scale, copy and the vertices written again
     "rotate_boundary": "boundary_edit", "scale_boundary": "boundary_edit",
     "copy_boundary": "boundary_edit", "set_vertices": "boundary_edit",
+    # spec 037 (D17): the annotations
+    "add_annotation": "annotation_set", "set_annotation": "annotation_set",
+    "delete_annotation": "annotation_delete",
     "move_vertex": "boundary_edit", "insert_vertex": "boundary_edit",
     "delete_vertex": "boundary_edit", "set_arc": "boundary_edit", "set_divisions": "boundary_edit",
     "add_material": "material_set", "set_material": "material_set",

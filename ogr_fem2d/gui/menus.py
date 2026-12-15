@@ -35,9 +35,9 @@ ORDER = ("File", "Edit", "View", "Analysis", "Boundaries", "Mesh", "Loading", "D
 #: 027 filled Statistics
 FUTURE: dict = {}
 
-#: entries of this phase's menus whose content comes later: disabled, saying when
-SOON = {"soon_tools": ("Drawing tools and annotations",
-                       "Annotations and measuring tools come in a later spec.")}
+#: entries of this phase's menus whose content comes later: disabled, saying when; none
+#: since spec 037 (D16, D17) gave Tools its measure and its annotations
+SOON: dict = {}
 
 #: menu -> the task of spec 006 that gives it its entries
 PENDING: dict = {}
@@ -67,8 +67,9 @@ MENUS = {
                  "ssr_area_exclusion", "ssr_area_move", "ssr_area_delete", "-", "stage_insert",
                  "stage_rename", "stage_delete", "stage_summary", "-",
                  "compute", "interpret", "report", "-", "laboratory_test"),
-    "View": ("zoom_all", "zoom_in", "zoom_out", "-", "show_grid", "show_mesh", "show_ruler",
-             "-", "show_toolbar"),
+    "View": ("zoom_all", "zoom_in", "zoom_out", "zoom_window", "pan", "limits", "-",
+             "previous_stage", "next_stage", "-", "show_grid", "show_mesh", "show_ruler", "-",
+             "display_options", "show_toolbar"),
     "Boundaries": ("add_excavation", "add_external", "add_material", "add_stage", "add_circle",
                    "-", "draw_arc", "coords_table", "finish_boundary", "-", "move_vertex",
                    "insert_vertex", "delete_vertex", "delete_boundary", "-", "move_boundary",
@@ -77,7 +78,9 @@ MENUS = {
                    "joint_networks", "delete_joint", "-", "add_interface", "add_pile", "-",
                    "infinite_boundary", "-", "add_tension_crack", "tension_crack_water"),
     "Window": ("window_main", "window_compute", "interpret", "-", WINDOWS),
-    "Tools": ("agent_bridge", "-", "soon_tools"),
+    "Tools": ("measure", "-", "add_text", "add_arrow", "add_line", "add_dimension",
+              "add_material_table", "edit_annotation", "delete_annotation", "-",
+              "agent_bridge"),
     # the dynamic analysis (spec 028, T13, D23); its histories are in Interpret > Dynamic
     "Dynamic": ("dynamic_settings", "dynamic_stages", "-", "time_functions", "dynamic_loads",
                 "dynamic_boundaries", "-", "history_points", "-", "natural_frequencies"),
@@ -122,6 +125,8 @@ SHORTCUTS = {
     "add_bolt": ("Ctrl+B",), "new_window": ("Ctrl+Shift+N",),
     # the selection (spec 037, D9): Slip2D's filter key, and the usual Select All
     "selection_filter": ("Ctrl+F",), "select_all": ("Ctrl+A",),
+    # the stages, as the pages of a document (spec 037, D16)
+    "previous_stage": ("PgUp",), "next_stage": ("PgDown",),
     # while drawing
     "draw_arc": ("A",), "coords_table": ("T",),
 }

@@ -95,7 +95,7 @@ from ...results import calculate as calc
 from ...results import drawing
 from ...results import quantities as qt
 from .. import i18n as fem_i18n
-from .. import units
+from .. import navigation, units
 from ..canvas.view import ModelView
 from .drawn import Drawn, draw, merging
 from .field_item import FieldItem
@@ -212,8 +212,9 @@ INTERPRET_MENUS = (("Results", ("contour_options", "absolute", "-", "range_" + d
                        "error_curve", "liner_statistics", "bolt_statistics", "-",
                        "export_samples", "export_curve")),
                    ("Dynamic", ("dynamic_histories", "dynamic_solved", "-", "export_histories")),
-                   ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors",
-                             "support_diagram")),
+                   ("View", ("zoom_all", "zoom_window", "pan", "limits", "-", "previous_stage",
+                             "next_stage", "-", "show_mesh", "show_yielded", "show_vectors",
+                             "support_diagram", "-", "measure", "-", "display_options")),
                    ("Window", ("window_model",)))
 #: the methods, as the legend says them
 METHOD_TEXT = {"point_estimate": "point estimates", "monte_carlo": "Monte Carlo",
@@ -296,8 +297,10 @@ class ResultsView(ModelView):
         if self.model is None:
             return
         self._draw_yielded()
-        self._draw_joint_marks()
-        self._draw_support_lines()
+        if self.display.joints:
+            self._draw_joint_marks()
+        if self.display.supports:
+            self._draw_support_lines()
         self._draw_vectors()
         self._draw_flow_shown()
         pen = QPen(QColor(QUERY_PEN), 2.0)
@@ -679,6 +682,8 @@ class InterpretWindow(QMainWindow):
         self._mk("window_model", "Model", self.act_model)
         self._mk("report", "Report...", lambda: self.main.act_report())
         # spec 037 (D2): the view as a figure, with its legend
+        # spec 037 (D15, D16): navigating, measuring and the display options
+        navigation.build(self)
         self._mk("export_image", "Export Image...", self.act_export_image)
         self._mk("copy_image", "Copy Image", self.act_copy_image)
         self._mk("close", "Close", self.close)

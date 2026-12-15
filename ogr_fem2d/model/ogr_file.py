@@ -154,7 +154,10 @@ of a material and to every liner property; a file of an earlier version is
 read with 0 (none), and is written back as 27. 28 (spec 031, D18) adds
 ``xfem`` to every joint and every joint network (whether the mesh does not
 follow it); a file of an earlier version is read with false, and is written
-back as 28.
+back as 28. 29 (spec 037, D17) adds ``annotations`` (each its ``kind``, its
+``points``, ``text``, ``colour`` and ``size``), which take no part in the
+analysis; a file of an earlier version is read with none, and is written back
+as 29.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -179,7 +182,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 28
+FORMAT_VERSION = 29
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -330,6 +333,8 @@ def to_dict(m: md.Model) -> dict:
         "statistics": statistics_dict(m.statistics),
         "dynamics": dynamics_dict(m),
         "thermal": thermal_dict(m),
+        "annotations": [{k: (getattr(a, k) if k != "points" else [_pt(v) for v in a.points])
+                         for k in ANNOTATION_KEYS} for a in m.annotations],
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -598,9 +603,11 @@ _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis"
         "liner_properties", "liners", "bolt_properties", "bolts", "joint_properties", "joints",
         "joint_networks", "interfaces", "piles", "infinite_pole", "flow_conditions", "flow",
         "discharge_sections", "tension_cracks", "ubiquitous", "statistics", "dynamics",
-        "thermal", "mesh_settings", "mesh")
+        "thermal", "annotations", "mesh_settings", "mesh")
+#: the keys of versions 26 to 28, which had no annotations
+_TOP_28 = tuple(k for k in _TOP if k != "annotations")
 #: the keys of version 25, which had no thermal analysis
-_TOP_25 = tuple(k for k in _TOP if k != "thermal")
+_TOP_25 = tuple(k for k in _TOP_28 if k != "thermal")
 #: the keys of versions 23 and 24, which had no dynamic analysis
 _TOP_24 = tuple(k for k in _TOP_25 if k != "dynamics")
 #: the keys of versions 21 and 22, which had no probabilistic analysis
@@ -647,7 +654,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 26 else _TOP_25 if version >= 25
+    top = r.obj(data, "file", _TOP if version >= 29 else _TOP_28 if version >= 26
+                else _TOP_25 if version >= 25
                 else _TOP_24 if version >= 23
                 else _TOP_22 if version >= 21
                 else _TOP_20 if version >= 15
@@ -741,6 +749,7 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
         statistics=(_statistics(r, d["statistics"]) if "statistics" in d
                     else md.Statistics()),
         dynamics=(_dynamics(r, d["dynamics"], ids) if "dynamics" in d else md.Dynamics()),
+        annotations=(tuple(_annotations(r, d["annotations"])) if "annotations" in d else ()),
         **(_thermal(r, d["thermal"], ids) if "thermal" in d else {}))
 
 
@@ -1087,6 +1096,29 @@ def _flow(r, value):
                & r.typed(o["time_steps"], "flow, time_steps", int)
                & r.typed(o["step_iterations"], "flow, step_iterations", int))
     return md.FlowSettings(**o) if ok else md.FlowSettings()
+
+
+ANNOTATION_KEYS = ("kind", "points", "text", "colour", "size")
+
+
+def _annotations(r, value):
+    """The annotations (spec 037, D17); what they say is checked by the
+    model's rules (``annotation``)."""
+    out = []
+    for k, d in enumerate(r.lst(value, "annotations")):
+        w = f"annotations, {k}"
+        o = r.obj(d, w, ANNOTATION_KEYS)
+        if o is None or not (r.typed(o["kind"], f"{w}, kind", str)
+                             & r.typed(o["text"], f"{w}, text", str)
+                             & r.typed(o["colour"], f"{w}, colour", str)
+                             & r.typed(o["size"], f"{w}, size", _NUM)):
+            continue
+        points = tuple(r.point(v, f"{w}, point {i}")
+                       for i, v in enumerate(r.lst(o["points"], f"{w}, points")))
+        if all(v is not None for v in points):
+            out.append(md.Annotation(o["kind"], points, o["text"], o["colour"],
+                                     float(o["size"])))
+    return out
 
 
 def _discharge_sections(r, value):

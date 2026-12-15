@@ -14,6 +14,20 @@ from __future__ import annotations
 
 #: the window of the model: action key -> what it does
 MAIN = {
+    'delete_annotation': 'Click an annotation to delete it (also from its context menu).',
+    'edit_annotation': 'Click a text annotation to change its text.',
+    'add_material_table': 'Click where the table of the properties of the materials goes; it follows the materials when they change.',
+    'add_dimension': 'Two clicks: a line that says the distance between them, in the units shown.',
+    'add_line': 'Two clicks: a line between them.',
+    'add_arrow': 'Two clicks: an arrow from the first to the second.',
+    'add_text': 'Click where the text goes and type it: it is saved with the model and takes no part in the analysis.',
+    'display_options': 'What the canvases of both windows draw (loads, conditions, supports, joints, water, field stress, numbers of the mesh), the size of the arrows of the loads, the decimals of the coordinates and the grey scale; kept on this machine.',
+    'measure': 'Two clicks: the distance between them, dx, dy and the angle from the x axis, on the status bar.',
+    'next_stage': 'Shows the stage after the one shown.',
+    'previous_stage': 'Shows the stage before the one shown.',
+    'limits': 'Fits in the view the rectangle typed, in the units shown.',
+    'pan': 'The left button moves the view until Esc or a right click (the middle button always does).',
+    'zoom_window': 'Drag a window on the canvas: it fills the view (a click zooms in about the point).',
     'edit_coordinates': 'The vertices of the boundary selected, in a table to edit, with Paste from a spreadsheet.',
     'convert_boundary': 'Turns the boundaries selected into another kind (external, excavation, material, stage, tension crack).',
     'scale_boundary': 'Scales the boundaries selected about a pivot; a boundary with arcs, by the same factor along x and y.',
@@ -152,7 +166,6 @@ MAIN = {
     'structural_interfaces': 'The list of the structural interfaces and their properties.',
     'piles': 'The list of the piles: their shaft and their tip.',
     'agent_bridge': 'Lets the MCP server of this program work on the model of this window, only on this computer and only with its key.',
-    'soon_tools': 'Annotations and measuring tools come in a later version.',
     'window_main': 'Brings the window of the model to the front.',
     'window_compute': 'The calculation window: the queue, the stage being solved, its log and its summary.',
     'help': 'Opens this help.',
@@ -164,6 +177,13 @@ MAIN = {
 
 #: the interpretation window: action key -> what it does
 INTERPRET = {
+    'display_options': 'What the canvases of both windows draw (loads, conditions, supports, joints, water, field stress, numbers of the mesh), the size of the arrows of the loads, the decimals of the coordinates and the grey scale; kept on this machine.',
+    'measure': 'Two clicks: the distance between them, dx, dy and the angle from the x axis, on the status bar.',
+    'next_stage': 'Shows the stage after the one shown.',
+    'previous_stage': 'Shows the stage before the one shown.',
+    'limits': 'Fits in the view the rectangle typed, in the units shown.',
+    'pan': 'The left button moves the view until Esc or a right click (the middle button always does).',
+    'zoom_window': 'Drag a window on the canvas: it fills the view (a click zooms in about the point).',
     'query_delete': 'Deletes the query drawn that the next click picks, and closes its window; the right button on a query does it too.',
     'copy_image': 'Puts what the canvas shows on the clipboard.',
     'export_image': 'Writes the results drawn, with their legend at the right, as a PNG image of the width asked.',
@@ -222,6 +242,20 @@ INTERPRET = {
 #: the text of each entry as its menu says it (through ``tr()``) and its key;
 #: a test holds them to the actions of the windows
 MAIN_TEXT = {
+    'delete_annotation': ('Delete Annotation', ''),
+    'edit_annotation': ('Edit Annotation Text...', ''),
+    'add_material_table': ('Add Material Table', ''),
+    'add_dimension': ('Add Dimension', ''),
+    'add_line': ('Add Line', ''),
+    'add_arrow': ('Add Arrow', ''),
+    'add_text': ('Add Text', ''),
+    'display_options': ('Display Options...', ''),
+    'measure': ('Measure', ''),
+    'next_stage': ('Next Stage', 'PgDown'),
+    'previous_stage': ('Previous Stage', 'PgUp'),
+    'limits': ('Zoom to Limits...', ''),
+    'pan': ('Pan', ''),
+    'zoom_window': ('Zoom Window', ''),
     'edit_coordinates': ('Edit Coordinates...', ''),
     'convert_boundary': ('Convert Boundary...', ''),
     'scale_boundary': ('Scale Boundary...', ''),
@@ -360,7 +394,6 @@ MAIN_TEXT = {
     'structural_interfaces': ('Structural Interfaces...', ''),
     'piles': ('Piles...', ''),
     'agent_bridge': ('Agent Bridge (MCP)', ''),
-    'soon_tools': ('Drawing tools and annotations', ''),
     'window_main': ('Model', ''),
     'window_compute': ('Calculation', ''),
     'help': ('Help Topics', 'F1'),
@@ -371,6 +404,13 @@ MAIN_TEXT = {
 }
 
 INTERPRET_TEXT = {
+    'display_options': ('Display Options...', ''),
+    'measure': ('Measure', ''),
+    'next_stage': ('Next Stage', 'PgDown'),
+    'previous_stage': ('Previous Stage', 'PgUp'),
+    'limits': ('Zoom to Limits...', ''),
+    'pan': ('Pan', ''),
+    'zoom_window': ('Zoom Window', ''),
     'query_delete': ('Delete a Query', ''),
     'copy_image': ('Copy Image', ''),
     'export_image': ('Export Image...', ''),

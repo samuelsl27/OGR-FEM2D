@@ -105,6 +105,7 @@ _ENTRIES = [
     _spec("fem.flow.no_value", "A condition {kind} has no value."),
     _spec("fem.flow.switches_twice", "Give max_switches or core_switches, not both."),
     _spec("fem.flow.section_vertices", "A new discharge section needs its vertices."),
+    _spec("fem.annotation.needs", "A new annotation needs its kind and its points."),
     _spec("fem.flow.no_flow", "Stage {stage} has no flow: no material takes its pore pressure "
                               "from it."),
     _spec("fem.flow.lines", "Give points_xy or count, one of the two."),
@@ -221,6 +222,8 @@ _ENTRIES = [
     _spec("fem.step.flow_settings", "Flow settings"),
     _spec("fem.step.discharge_section_set", "Discharge section"),
     _spec("fem.step.discharge_section_delete", "Delete discharge section"),
+    _spec("fem.step.annotation_set", "Annotation"),
+    _spec("fem.step.annotation_delete", "Delete annotation"),
     _spec("fem.step.liner_property_set", "Liner property"),
     _spec("fem.step.liner_property_delete", "Delete liner property"),
     _spec("fem.step.liner_add", "Add liner"),

@@ -260,7 +260,7 @@ class TestTheSamplesKept:
         assert fingerprint.model_fingerprint(kept) == fingerprint.model_fingerprint(m)
         text = ogr_file.dumps(kept)
         d = json.loads(text)
-        assert d["format_version"] == 28 and d["statistics"]["keep_samples"] is True
+        assert d["format_version"] == 29 and d["statistics"]["keep_samples"] is True
         assert ogr_file.loads(text) == kept
         _format.without_25(d)                           # spec 028
         d["format_version"] = 23

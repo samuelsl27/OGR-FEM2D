@@ -852,6 +852,35 @@ class DischargeSection:
     name: str = ""
 
 
+# -------------------------------------------------- annotations (spec 037, D17)
+#: a text at a point, an arrow and a line between two, a dimension (the
+#: distance between two points, said) and the table of the properties of the
+#: materials at a point
+ANNOTATION_TEXT, ANNOTATION_ARROW, ANNOTATION_LINE = "text", "arrow", "line"
+ANNOTATION_DIMENSION, ANNOTATION_MATERIALS = "dimension", "material_table"
+ANNOTATION_KINDS = (ANNOTATION_TEXT, ANNOTATION_ARROW, ANNOTATION_LINE, ANNOTATION_DIMENSION,
+                    ANNOTATION_MATERIALS)
+#: how many points each kind has
+ANNOTATION_POINTS = {ANNOTATION_TEXT: 1, ANNOTATION_ARROW: 2, ANNOTATION_LINE: 2,
+                     ANNOTATION_DIMENSION: 2, ANNOTATION_MATERIALS: 1}
+#: the colour of an annotation nobody coloured (``ogr_core.annotations``)
+ANNOTATION_COLOUR = "#202020"
+
+
+@dataclass(frozen=True)
+class Annotation:
+    """A drawing on the model that takes no part in the analysis (spec 037,
+    D17): saved with the model and out of its fingerprint, so drawing one
+    never makes a result old. The table of the materials is written from
+    the materials when it is drawn, so it follows them."""
+    kind: str
+    points: tuple[Point, ...]
+    text: str = ""
+    colour: str = ANNOTATION_COLOUR
+    #: the size of its text, in points
+    size: float = 10.0
+
+
 # -------------------------------------------------- conditions and loads
 @dataclass(frozen=True)
 class Condition:
@@ -1648,6 +1677,8 @@ class Model:
     thermal: ThermalSettings = ThermalSettings()
     thermal_conditions: tuple[ThermalCondition, ...] = ()
     heat_sections: tuple[HeatSection, ...] = ()
+    #: the annotations (spec 037, D17): no part of the analysis
+    annotations: tuple[Annotation, ...] = ()
 
     def joint_property(self, property_id: str) -> JointProperty | None:
         for x in self.joint_properties:
@@ -1716,6 +1747,7 @@ RULES = (
     "discharge_section", "consolidation", "crack", "variation", "seismic",
     "quadrilaterals", "anisotropic", "duncan_chang", "cam_clay", "strain_hardening",
     "jointed_rock", "ubiquitous", "hardening_soil", "statistics", "dynamic", "thermal",
+    "annotation",
 )
 
 
@@ -3301,7 +3333,32 @@ def problems(m: Model) -> list[Problem]:
     _statistics_problems(m, add)
     _dynamic_problems(m, add)
     _thermal_problems(m, add)
+    _annotation_problems(m, add)
     return out
+
+
+def _annotation_problems(m: Model, add) -> None:
+    """The annotations (spec 037, D17): a kind this version knows, its
+    number of points, each two finite numbers, a text where it is one, a
+    colour of the form #rrggbb and a size > 0."""
+    for k, a in enumerate(m.annotations):
+        where = f"annotation {k}"
+        if a.kind not in ANNOTATION_KINDS:
+            add("annotation", where, f"kind {a.kind!r} is not one of {ANNOTATION_KINDS}")
+            continue
+        n = ANNOTATION_POINTS[a.kind]
+        if not (isinstance(a.points, tuple) and len(a.points) == n
+                and all(_point(v) for v in a.points)):
+            add("annotation", where, f"a {a.kind} has {n} point(s), each two finite numbers")
+        elif n == 2 and a.points[0] == a.points[1]:
+            add("annotation", where, "its two points are the same")
+        if a.kind == ANNOTATION_TEXT and not (isinstance(a.text, str) and a.text.strip()):
+            add("annotation", where, "a text annotation needs its text")
+        if not (isinstance(a.colour, str) and len(a.colour) == 7 and a.colour[0] == "#"
+                and all(c in "0123456789abcdefABCDEF" for c in a.colour[1:])):
+            add("annotation", where, f"colour {a.colour!r} is not of the form #rrggbb")
+        if not (_finite(a.size) and a.size > 0):
+            add("annotation", where, f"size {a.size!r} is not a number > 0")
 
 
 def _thermal_problems(m: Model, add) -> None:

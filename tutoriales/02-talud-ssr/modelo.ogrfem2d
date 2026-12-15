@@ -1,7 +1,7 @@
 {
   "format": "ogr-fem2d",
-  "format_version": 28,
-  "written_by": "OGR FEM2D 0.0.148",
+  "format_version": 29,
+  "written_by": "OGR FEM2D 0.0.153",
   "summary": {
     "title": "Tutorial 2",
     "author": "",
@@ -254,6 +254,7 @@
     "conditions": [],
     "sections": []
   },
+  "annotations": [],
   "mesh_settings": {
     "kind": "uniform",
     "nodes_per_element": 6,

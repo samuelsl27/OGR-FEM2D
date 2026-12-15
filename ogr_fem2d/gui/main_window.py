@@ -34,6 +34,7 @@ from ogr_core.api import OgrApiError
 from ogr_core.units import Quantity as Q
 from ogr_ui import disabled_reasons
 from ogr_ui.i18n import tr
+from ogr_ui.numbers import format_number
 from ogr_ui.resources.icons import icon
 from ogr_ui.user_prefs import Preferences
 from ogr_ui.widgets.status_bar import OgrStatusBar
@@ -41,7 +42,7 @@ from ogr_ui.widgets.status_bar import OgrStatusBar
 from ..api.ops.project import mesh_state
 from ..model import model as md
 from . import i18n as fem_i18n
-from . import menus, units
+from . import menus, navigation, units
 from .canvas import controller as tc
 from .assign_panel import AssignPanel
 from .canvas.view import ModelView
@@ -108,6 +109,9 @@ class MainWindow(QMainWindow):
         self.assign_panel.hide()
         self.view.clicked.connect(self.tools.clicked)
         self.view.released.connect(self.tools.released)      # spec 037, D9, D11
+        self.view.annotated.connect(self.place_annotation)   # spec 037, D17
+        self.view.picked.connect(self.annotation_picked)
+        self._pick_purpose = None
         #: the boundaries selected, and the kinds a click may select (spec 037, D9)
         self.selection: list[str] = []
         self.selection_kinds: set = set(md.BOUNDARY_KINDS)
@@ -159,6 +163,20 @@ class MainWindow(QMainWindow):
         self._mk("import_dxf", "Import DXF...", lambda: self.act_import("DXF (*.dxf)"),
                  "import_dxf")
         self._mk("clear_recent", "Clear the List", self.act_clear_recent, None)
+        # spec 037 (D15, D16): navigating, measuring and the display options
+        navigation.build(self)
+        # spec 037 (D17): the annotations
+        for kind, key, text in ((md.ANNOTATION_TEXT, "add_text", "Add Text"),
+                                (md.ANNOTATION_ARROW, "add_arrow", "Add Arrow"),
+                                (md.ANNOTATION_LINE, "add_line", "Add Line"),
+                                (md.ANNOTATION_DIMENSION, "add_dimension", "Add Dimension"),
+                                (md.ANNOTATION_MATERIALS, "add_material_table",
+                                 "Add Material Table")):
+            self._mk(key, text, lambda _c=False, k=kind: self.act_annotate(k), None)
+        self._mk("edit_annotation", "Edit Annotation Text...",
+                 lambda: self.pick_annotation("edit"), None)
+        self._mk("delete_annotation", "Delete Annotation",
+                 lambda: self.pick_annotation("delete"), None)
         # spec 037 (D9, D10): the selection and the editing of boundaries
         self._mk("select_all", "Select All", self.act_select_all, None)
         self._mk("selection_filter", "Selection Filter...", self.act_selection_filter, None)
@@ -616,8 +634,12 @@ class MainWindow(QMainWindow):
         return "\n".join(lines)
 
     def _show_cursor(self, x: float, y: float) -> None:
-        """The cursor's coordinates in the units shown."""
-        self.statusBar().update_coords(*units.to_user(self.session.model, (x, y)))
+        """The cursor's coordinates in the units shown, with the decimals of
+        the display options (spec 037, D15)."""
+        ux, uy = units.to_user(self.session.model, (x, y))
+        d = self.view.display.decimals
+        self.statusBar().coord_label.setText(
+            f"X: {format_number(ux, d, signed=True)}   Y: {format_number(uy, d, signed=True)}")
 
     def _fill_stage_tabs(self, m) -> None:
         """One tab per stage, the one shown kept (RF-15)."""
@@ -842,6 +864,59 @@ class MainWindow(QMainWindow):
             pts = [list(units.from_user(m, p)) for p in dlg.result_points]
             self._do("boundary_edit", boundary=self.selection[0], op="set_vertices",
                      vertices_xy=pts)
+
+    # ------------------------------------------------------------ annotations (spec 037)
+    ANNOTATION_PROMPTS = {
+        md.ANNOTATION_TEXT: "Click where the text goes.",
+        md.ANNOTATION_ARROW: "Click the tail of the arrow, then its head.",
+        md.ANNOTATION_LINE: "Click the two ends of the line.",
+        md.ANNOTATION_DIMENSION: "Click the two points to measure.",
+        md.ANNOTATION_MATERIALS: "Click where the table of the materials goes."}
+
+    def act_annotate(self, kind: str) -> None:
+        self.tools.cancel()
+        self.view.start_annotation(kind)
+        self.statusBar().showMessage(tr(self.ANNOTATION_PROMPTS[kind]) + " "
+                                     + tr("Esc cancels."), 15000)
+
+    def annotation_text(self, current: str = "") -> Optional[str]:
+        """The text of an annotation, asked (None: cancelled)."""
+        text, ok = QInputDialog.getText(self, tr("Annotation"), tr("Text:"), text=current)
+        return text if ok and text.strip() else None
+
+    def place_annotation(self, kind: str, points) -> None:
+        text = ""
+        if kind == md.ANNOTATION_TEXT:
+            text = self.annotation_text()
+            if text is None:
+                return
+        self.statusBar().clearMessage()
+        self._do("annotation_set", kind=kind, points=[list(p) for p in points], text=text)
+
+    def pick_annotation(self, purpose: str) -> None:
+        """Click an annotation to edit its text or to delete it."""
+        self.tools.cancel()
+        self._pick_purpose = purpose
+        self.view.set_nav_mode(self.view.PICK)
+        self.statusBar().showMessage(tr("Click the annotation.") + " " + tr("Esc cancels."), 15000)
+
+    def annotation_picked(self, x: float, y: float) -> None:
+        from .canvas.annotations import pick
+        m, purpose, self._pick_purpose = self.session.model, self._pick_purpose, None
+        k = pick(m, (x, y), self.tools.tol) if m is not None else None
+        if k is None:
+            self.statusBar().showMessage(tr("There is no annotation there."), 8000)
+        elif purpose == "delete":
+            self._do("annotation_delete", annotation=k)
+        elif m.annotations[k].kind == md.ANNOTATION_TEXT:
+            self.edit_annotation(k)
+        else:
+            self.statusBar().showMessage(tr("Only a text annotation has a text to edit."), 8000)
+
+    def edit_annotation(self, k: int) -> None:
+        got = self.annotation_text(self.session.model.annotations[k].text)
+        if got is not None:
+            self._do("annotation_set", annotation=k, text=got)
 
     def delete_selected(self) -> None:
         """Delete the boundaries selected (Del): one step of undo each."""
@@ -1750,6 +1825,14 @@ class MainWindow(QMainWindow):
             menu.addAction(tr("Cancel")).triggered.connect(lambda: t.cancel())
             return menu
         p = (x, y)
+        from .canvas.annotations import pick as pick_annotation
+        k = pick_annotation(m, p, t.tol) if m is not None else None
+        if k is not None:                                   # spec 037, D17
+            if m.annotations[k].kind == md.ANNOTATION_TEXT:
+                self._entry(menu, "edit_annotation", lambda: self.edit_annotation(k))
+            self._entry(menu, "delete_annotation", lambda: self._do("annotation_delete",
+                                                                    annotation=k))
+            return menu
         v = ct.pick_vertex(m, p, t.tol) if m is not None else None
         s = ct.pick_segment(m, p, t.tol) if m is not None and v is None else None
         if v is not None:

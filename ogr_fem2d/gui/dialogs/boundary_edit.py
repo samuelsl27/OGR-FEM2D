@@ -36,7 +36,7 @@ def _fmt(v: float) -> str:
     return f"{v:.6g}"
 
 
-class _Values(QDialog):
+class ValuesDialog(QDialog):
     """A dialog of numbers: its fields, read on OK; the reason said if one
     is not a number, and the dialog stays."""
 
@@ -91,7 +91,7 @@ class _Values(QDialog):
         return ""
 
 
-class OffsetDialog(_Values):
+class OffsetDialog(ValuesDialog):
     """Move or copy: by how much (dx, dy)."""
 
     def __init__(self, copy: bool, length: str = "m", parent=None):
@@ -102,7 +102,7 @@ class OffsetDialog(_Values):
                           ("dy", tr("dy (%s)") % length, 0.0)), parent)
 
 
-class RotateDialog(_Values):
+class RotateDialog(ValuesDialog):
     """Rotate: the angle (degrees, counter-clockwise) and the pivot."""
 
     def __init__(self, pivot, length: str = "m", parent=None):
@@ -114,7 +114,7 @@ class RotateDialog(_Values):
                           ("py", tr("Pivot Y (%s)") % length, pivot[1])), parent)
 
 
-class ScaleDialog(_Values):
+class ScaleDialog(ValuesDialog):
     """Scale: the factors along x and y (the same with Uniform) and the pivot."""
 
     def __init__(self, pivot, length: str = "m", parent=None):

@@ -68,6 +68,9 @@ RULE_TEXT = {
     "flow": "The settings of the flow are not well given: Groundwater > Flow Settings.",
     "discharge_section": "A discharge section is not well given: Groundwater > Discharge "
                          "Sections.",
+    # spec 037 (D17)
+    "annotation": "An annotation is not well given: Tools > Delete Annotation, and draw it "
+                  "again.",
     "consolidation": "The coupling to the pore water is not well given: Groundwater > Drainage "
                      "and Pore Water, Stage Times, or Analysis > Settings.",
     "crack": "A tension crack or its water is not well given: Boundaries > Add Tension Crack "
