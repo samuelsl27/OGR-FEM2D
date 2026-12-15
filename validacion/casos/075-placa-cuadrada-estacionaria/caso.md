@@ -34,4 +34,6 @@ A, a redondeo. B: los elementos lineales en la rejilla de 1/20 se equivocan como
 
 ## Seguimiento
 
-- [ ] Medido
+- [x] Medido (spec 029, T10, 2026-12-15, v0.0.133): **cumple**. Los modelos, en `modelo_a.ogrfem2d` (8 T3, 9
+  nudos) y `modelo_b.ogrfem2d` (800 T6). A: el centro, 200 a 3·10⁻¹⁴. B: el error mayor de los siete
+  puntos, 2.5·10⁻⁴ °C en (0.5, 0.75); el centro, 200 a 3·10⁻¹². Lo mide `tests/test_cases_075_077_v0133.py`.

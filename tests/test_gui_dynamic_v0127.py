@@ -116,7 +116,8 @@ class TestTheMenu:
     def test_the_entries_and_their_operations(self):
         order = list(menus.ORDER)
         assert order.index("Dynamic") == order.index("Groundwater") + 1
-        assert order.index("Statistics") == order.index("Dynamic") + 1
+        # Thermal between them since spec 029 (D22)
+        assert order.index("Statistics") == order.index("Dynamic") + 2
         assert tuple(k for k in menus.MENUS["Dynamic"] if k != "-") == ENTRIES
         from ogr_fem2d import api
         for key in ENTRIES:

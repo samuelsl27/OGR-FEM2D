@@ -7,7 +7,7 @@ The menus, in the order of the work (spec 006, RF-13; D4).
 ``tr()``) and its entries, action keys of the window's registry, ``"-"``
 for a separator. The order is the reference program's and the engineer's:
 File, Edit, View, Analysis, Boundaries, Mesh, Loading, Displacements,
-Support, Groundwater, Dynamic, Statistics, Properties, Tools, Window, Help.
+Support, Groundwater, Dynamic, Thermal, Statistics, Properties, Tools, Window, Help.
 The Groundwater menu has its entries since spec 010 (T11); Dynamic, since
 spec 028 (T13, D23).
 
@@ -28,7 +28,8 @@ Author: Samuel Sáez López (UPCT)
 from __future__ import annotations
 
 ORDER = ("File", "Edit", "View", "Analysis", "Boundaries", "Mesh", "Loading", "Displacements",
-         "Support", "Groundwater", "Dynamic", "Statistics", "Properties", "Tools", "Window", "Help")
+         "Support", "Groundwater", "Dynamic", "Thermal", "Statistics", "Properties", "Tools",
+         "Window", "Help")
 
 #: menu -> (the key of its disabled entry, its text, why: when it comes); none since spec
 #: 027 filled Statistics
@@ -74,6 +75,10 @@ MENUS = {
     # the dynamic analysis (spec 028, T13, D23); its histories are in Interpret > Dynamic
     "Dynamic": ("dynamic_settings", "dynamic_stages", "-", "time_functions", "dynamic_loads",
                 "dynamic_boundaries", "-", "history_points", "-", "natural_frequencies"),
+    # the heat (spec 029, T8, D22); its results are in Interpret > Heat
+    "Thermal": ("thermal_settings", "thermal_property", "-", "thermal_condition",
+                "thermal_conditions", "delete_thermal_condition", "-", "thermal_functions",
+                "thermal_points", "-", "heat_section_add", "heat_sections", "-", "thermal_run"),
     # the probabilistic analysis (spec 027, T8); its results are in Interpret > Statistics
     "Statistics": ("statistics_settings", "random_variables"),
     "Groundwater": ("water_table_add", "piezo_add", "water_move_vertex", "water_delete", "-",

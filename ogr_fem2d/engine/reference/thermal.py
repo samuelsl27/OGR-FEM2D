@@ -490,8 +490,13 @@ def bound(system: ThermalSystem, theta: float) -> float:
     """The largest rho c e^2 / (6 k theta) of the elements (the plan): e the
     shortest side between corners, k the least conductivity of the element
     (of its table, the least of the table)."""
+    return bound_at(system, theta)[0]
+
+
+def bound_at(system: ThermalSystem, theta: float) -> tuple[float, tuple[float, float]]:
+    """(the bound, the centre of the element that gives it)."""
     nodes = np.asarray(system.nodes, dtype=float)
-    out = 0.0
+    out, where = 0.0, (math.nan, math.nan)
     for e, el in enumerate(system.elements):
         corners = el[:loads.CORNERS[len(el)]]
         xy = nodes[list(corners)]
@@ -500,8 +505,10 @@ def bound(system: ThermalSystem, theta: float) -> float:
         if system.table_of is not None and system.table_of[e] >= 0:
             table = system.tables[system.table_of[e]]
             k = min(p[1] for p in table) * min(1.0, float(system.ratio[e]))
-        out = max(out, float(system.capacity[e]) * float(sides.min()) ** 2 / (6.0 * k * theta))
-    return out
+        value = float(system.capacity[e]) * float(sides.min()) ** 2 / (6.0 * k * theta)
+        if value > out:
+            out, where = value, tuple(float(v) for v in xy.mean(axis=0))
+    return out, where
 
 
 def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: float,
@@ -527,13 +534,14 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
     result = ThermalResult(np.full(asm.n, np.nan), steady=False, theta=theta, lumped=lumped,
                            times=[float(start)])
     if not lumped:
-        b = bound(system, theta)
+        b, (bx, by) = bound_at(system, theta)
         if sizes.min() < b:
             result.warnings.append(
                 f"the shortest step, {sizes.min():.6g} s, is below the bound of the consistent "
-                f"capacity, {b:.6g} s (rho c e^2 / 6 k theta, an estimate of one dimension): "
-                "the temperature may go beyond those of the data near a sudden change; the "
-                "lumped capacity, or longer steps, do not")
+                f"capacity, {b:.6g} s, of the element at ({bx:.6g}, {by:.6g}) (rho c e^2 / 6 k "
+                "theta, e its shortest side: an estimate of one dimension): where the "
+                "temperature changes fast in such an element it may go beyond those of the "
+                "data; the lumped capacity, smaller elements there, or longer steps, do not")
     balance = {"fixed": 0.0, "convection": 0.0, "flux": 0.0, "source": 0.0}
     history = [_probe(temperature, probes)] if probes else []
     reactions: dict[int, float] = {}

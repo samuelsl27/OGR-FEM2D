@@ -109,10 +109,13 @@ DEFAULT_PALETTE = "Viridis"
 #: the core's quantity of each unit of the catalogue (None: shown as it is)
 UNIT_Q = {qt.PRESSURE: Q.PRESSURE, qt.LENGTH: Q.LENGTH, qt.DIMENSIONLESS: None,
           qt.ANGLE: None, "flux": None,
+          # the heat, in SI in every system (spec 029, D12)
+          "temperature": None, "heat_flux": None, "temperature_gradient": None,
           # the velocity and the acceleration, in m/s and m/s2 in every system (spec 028)
           qt.SPEED: None, qt.RATE: None}
 #: the units of those kept as they are
-OWN_UNIT = {"flux": "m/s", qt.SPEED: "m/s", qt.RATE: "m/s2", qt.ANGLE: "°"}
+OWN_UNIT = {"flux": "m/s", qt.SPEED: "m/s", qt.RATE: "m/s2", qt.ANGLE: "°",
+            "temperature": "°C", "heat_flux": "W/m²", "temperature_gradient": "°C/m"}
 #: the ranges, as the window offers them
 RANGES = ((drawing.AUTO_STAGE, "This stage"), (drawing.AUTO_ALL, "All stages"),
           (drawing.CUSTOM, "Custom (Contour Options)"))
@@ -137,7 +140,11 @@ SOURCE_TEXT = {qt.STRESS: "Recovered at the nodes (SPR, material by material)",
                qt.LARGEST_V: "At the nodes: the largest of every step of the stage",
                qt.LARGEST_A: "At the nodes: the largest of every step of the stage",
                "flow": "The flow of the stage: linear in its triangles (heads), constant in "
-                       "each (velocities)"}
+                       "each (velocities)",
+               # the heat (spec 029): the temperature of the element's shape functions,
+               # the flux of its centre
+               "thermal": "The heat of the stage: the temperature with the shape functions of "
+                          "each element, the flux and the gradient of its centre"}
 #: the conventions of the catalogue, said
 CONVENTION_TEXT = {"compression positive": "Compression positive",
                    "shortening positive": "Shortening positive",
@@ -158,7 +165,10 @@ CONVENTION_TEXT = {"compression positive": "Compression positive",
                    "along +x and +y, m/s2": "Positive along +x and +y",
                    "without sign": "The largest of the stage, without sign",
                    "without sign, m/s": "The largest of the stage, without sign",
-                   "without sign, m/s2": "The largest of the stage, without sign"}
+                   "without sign, m/s2": "The largest of the stage, without sign",
+                   # the heat (spec 029)
+                   "temperature in C; the heat flux q = -k grad T along +x and +y, W/m2; the "
+                   "gradient in C/m": "Temperature in °C; heat flux q = −k∇T along +x and +y"}
 #: results that are not valid, said above the canvas
 STATE_TEXT = {
     calc.STALE: "These results are of another model: it changed after the calculation. "
@@ -581,6 +591,8 @@ class InterpretWindow(QMainWindow):
         # spec 017 (T12): the flow
         self._mk("show_flow", "Flow Lines and Free Surface", self.act_show_flow).setCheckable(True)
         self._mk("flow_results", "Flow of the Stage...", self.act_flow_results)
+        # spec 029 (T9): the heat
+        self._mk("heat_results", "Heat of the Stage...", self.act_heat_results)
         self._mk("refresh", "Read the Results Again", self.open, "F5")
         self._mk("ssr_curve", "Strength Reduction Curve...", self.act_ssr_curve)
         self._mk("liner_forces", "Liner Forces...", self.act_liner_forces)
@@ -644,6 +656,7 @@ class InterpretWindow(QMainWindow):
                  ("Joints", ("joint_values", "joint_table", "show_joint_states", "-",
                              "ubiquitous")),
                  ("Flow", ("flow_results", "show_flow")),
+                 ("Heat", ("heat_results",)),
                  ("Statistics", tuple("statistic_" + k for k, _t in STATISTIC_NAMES)
                   + ("three_sigma", "-", "statistics_summary", "sensitivity_plot", "-",
                      "error_curve", "liner_statistics", "bolt_statistics", "-",
@@ -660,6 +673,7 @@ class InterpretWindow(QMainWindow):
                 else:
                     m.addAction(self._actions[k])
         self._fill_dynamic()
+        self._fill_heat()
 
     # ------------------------------------------------------------ opening
     def open(self) -> Optional[str]:
@@ -678,6 +692,7 @@ class InterpretWindow(QMainWindow):
         self._fill_trials()
         self._fill_statistics()
         self._fill_dynamic()
+        self._fill_heat()
         if not self.stages:
             text = tr("No results to show: %s") % (got.get("message") or self.state)
             self.statusBar().showMessage(text, 15000)
@@ -794,6 +809,12 @@ class InterpretWindow(QMainWindow):
         if fl.uses_flow(m):
             self.quantity_box.insertSeparator(self.quantity_box.count())
             for q in rflow.CATALOGUE:
+                self.quantity_box.addItem(tr(q.name(m.analysis)), q.id)
+        # the heat (spec 029, T9): its quantities, on the elements of its domain
+        from ...results import thermal as rthermal
+        if m.thermal.enabled:
+            self.quantity_box.insertSeparator(self.quantity_box.count())
+            for q in rthermal.CATALOGUE:
                 self.quantity_box.addItem(tr(q.name(m.analysis)), q.id)
         self.quantity_box.setCurrentIndex(self.quantity_box.findData(self.quantity))
         self.quantity_box.blockSignals(False)
@@ -1057,6 +1078,18 @@ class InterpretWindow(QMainWindow):
         FlowRunDialog({"stages": [got]}, self).exec()
         return None
 
+    def act_heat_results(self) -> Optional[str]:
+        """What the heat of the stage shown said (spec 029, T9): how it was
+        solved, its range, its balance, the heat across every section and
+        the warnings, in a window to read."""
+        from ..dialogs.thermal import HeatTextDialog
+        try:
+            got = self.session.call("thermal_results", allow_invalid=True, stage=self.stage_id)
+        except OgrApiError as err:
+            return self._said(err)
+        HeatTextDialog({"stages": [got]}, "Heat of the Stage", self).exec()
+        return None
+
     def act_show_vectors(self, on: bool) -> Optional[str]:
         """The displacement vectors of what is shown (or take them away):
         the largest drawn as ``VECTOR_SHARE`` of the model. The refusal's
@@ -1250,7 +1283,9 @@ class InterpretWindow(QMainWindow):
         s.vmin, s.vmax = (min(lo, hi), max(lo, hi))
         from ...results import flow as rflow
         # the triangles of the flow are not those of the elements (spec 017)
-        key = (got["stage"], got.get("trial"), got["level"], got["quantity"] in rflow.BY_ID)
+        from ...results import thermal as rthermal
+        key = (got["stage"], got.get("trial"), got["level"], got["quantity"] in rflow.BY_ID,
+               got["quantity"] in rthermal.BY_ID)
         if key not in self._merges:
             self._merges[key] = merging(got["xy"], got["triangles"], got["material"])
         drawn = draw(got["xy"], got["triangles"], got["values"] * f, got["material"], s,
@@ -1510,6 +1545,15 @@ class InterpretWindow(QMainWindow):
         """Whether the results open have a dynamic stage (spec 028)."""
         info = getattr(self, "opened_info", None) or {}
         return any(s.get("dynamic") for s in info.get("stages", ()))
+
+    def _fill_heat(self) -> None:
+        """The Heat menu (spec 029, T9): on with a model whose thermal
+        analysis is enabled, saying why not."""
+        from ogr_ui import disabled_reasons
+        m = self.session.model
+        disabled_reasons.gate(self._actions["heat_results"], m is not None and m.thermal.enabled,
+                              tr("This model has no thermal analysis: Thermal > Thermal "
+                                 "Settings in the model, then Compute."))
 
     def _fill_dynamic(self) -> None:
         """The Dynamic menu (spec 028, T14): on with results of a dynamic

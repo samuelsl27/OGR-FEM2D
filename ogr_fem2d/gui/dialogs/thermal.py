@@ -1,0 +1,461 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+The heat of the model (spec 029, T8; D6, D8-D16, D19, D22): the dialogs of
+the menu Thermal.
+
+* **Thermal Settings**: whether there is a thermal analysis, steady or
+  transient, where it starts, theta, the capacity, the steps of a stage and
+  how they grow, and the iteration of a table, with the defaults said. ONE
+  ``thermal_settings``.
+* **Thermal Properties**: of one material at a time, its conductivity k1,
+  k2/k1 and the angle of k1, or a table of k1 with the temperature; its
+  heat capacity rho c, its source and its own initial temperature. ONE
+  ``thermal_property_set``.
+* **Add Thermal Condition**: its kind, its value, the coefficient of a
+  convection and a function of time; the condition goes where the next
+  clicks put it (a segment or a vertex), as the restraints.
+* **Thermal Conditions**: every condition with its value and whether it
+  acts in the stage shown; a change is ONE ``thermal_condition_set`` from
+  that stage on (or in it only); a row is deleted with
+  ``thermal_condition_delete``.
+* **Heat Transfer Sections**: the sections drawn, deleted with
+  ``heat_section_delete``.
+* **Compute Heat Only** and **Heat of the Stage**: what ``thermal_run`` or
+  ``thermal_results`` said, to read.
+
+Units: SI (D12). A refusal is said in the dialog, which stays open.
+
+Author: Samuel Sáez López (UPCT)
+"""
+from __future__ import annotations
+
+from typing import Callable, Optional
+
+from PySide6.QtCore import QSize
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
+                               QGroupBox, QLabel, QLineEdit, QPlainTextEdit, QPushButton,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout)
+
+from ogr_ui.dialog_size import open_at_content_size
+from ogr_ui.i18n import tr
+
+from ...model import model as md
+from .flow import _buttons, _checked, _float, _note, _text
+
+#: the kinds of a thermal condition, as the dialog says them
+KINDS = ((md.THERMAL_TEMPERATURE, "Temperature (°C)"),
+         (md.THERMAL_FLUX, "Heat flux on a segment (W/m², positive into the ground)"),
+         (md.THERMAL_NODAL_FLUX, "Heat flux at a vertex (W per metre, positive into the ground)"),
+         (md.THERMAL_CONVECTION, "Convection on a segment (temperature of the medium, °C)"))
+#: their short names on the canvas
+SHORT = {md.THERMAL_TEMPERATURE: "T", md.THERMAL_FLUX: "q", md.THERMAL_NODAL_FLUX: "Q",
+         md.THERMAL_CONVECTION: "h"}
+
+
+class ThermalSettingsDialog(QDialog):
+    """``apply(kwargs)`` does ``thermal_settings``; the refusal's text, or
+    None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Thermal Settings"))
+        self.model, self._apply = m, apply
+        s = m.thermal
+        lay = QVBoxLayout(self)
+        self.enabled = QCheckBox(tr("Thermal analysis: the heat of every stage is solved with "
+                                    "the calculation"))
+        self.enabled.setChecked(s.enabled)
+        lay.addWidget(self.enabled)
+        box = QGroupBox(tr("Transient"))
+        form = QFormLayout(box)
+        self.transient = QCheckBox(tr("Each stage evolves over its time from the stage before"))
+        self.transient.setChecked(s.transient)
+        form.addRow(self.transient)
+        self.initial = QComboBox()
+        self.initial.addItem(tr("A uniform temperature"), md.THERMAL_UNIFORM)
+        self.initial.addItem(tr("The steady state of the first stage"), md.THERMAL_STEADY)
+        self.initial.setCurrentIndex(max(self.initial.findData(s.initial), 0))
+        form.addRow(tr("Initial field"), self.initial)
+        self.t0 = QLineEdit(_text(s.initial_temperature))
+        form.addRow(tr("Initial temperature (°C; no default)"), self.t0)
+        self.theta = QLineEdit(_text(s.theta))
+        form.addRow(tr("θ of the scheme (1/2 to 1)"), self.theta)
+        self.lumped = QCheckBox(tr("Lumped capacity (at the nodes)"))
+        self.lumped.setChecked(s.lumped)
+        form.addRow(self.lumped)
+        self.steps = QLineEdit(str(s.steps))
+        form.addRow(tr("Steps of a stage"), self.steps)
+        self.growth = QLineEdit(_text(s.growth))
+        form.addRow(tr("Growth of each step over the one before"), self.growth)
+        form.addRow(_note(tr("The time of each stage is in Groundwater > Stage Times; every "
+                             "material of a transient needs its heat capacity.")))
+        lay.addWidget(box)
+        picard = QGroupBox(tr("A conductivity given by a table"))
+        pf = QFormLayout(picard)
+        self.tolerance = QLineEdit(_text(s.tolerance))
+        pf.addRow(tr("Tolerance (°C)"), self.tolerance)
+        self.iterations = QLineEdit(str(s.max_iterations))
+        pf.addRow(tr("Passes"), self.iterations)
+        lay.addWidget(picard)
+        d = md.ThermalSettings()
+        lay.addWidget(_note(tr("The defaults: θ = %g (implicit), the consistent capacity, %d "
+                               "equal steps, tolerance %g °C and %d passes. A boundary without a "
+                               "thermal condition is adiabatic. They go with the result.")
+                            % (d.theta, d.steps, d.tolerance, d.max_iterations)))
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept))
+        self.transient.toggled.connect(self._visible)
+        self.initial.currentIndexChanged.connect(self._visible)
+        self._visible()
+        open_at_content_size(self, QSize(480, 520))
+
+    def _visible(self) -> None:
+        on = self.transient.isChecked()
+        for w in (self.initial, self.theta, self.lumped, self.steps, self.growth):
+            w.setEnabled(on)
+        self.t0.setEnabled(on and self.initial.currentData() == md.THERMAL_UNIFORM)
+
+    def changes(self) -> dict:
+        s = self.model.thermal
+        out = {"enabled": self.enabled.isChecked(), "transient": self.transient.isChecked(),
+               "initial": self.initial.currentData(), "theta": float(self.theta.text()),
+               "lumped": self.lumped.isChecked(), "steps": int(self.steps.text()),
+               "growth": float(self.growth.text()), "tolerance": float(self.tolerance.text()),
+               "max_iterations": int(self.iterations.text())}
+        t0 = _float(self.t0)
+        if t0 is not None:
+            out["initial_temperature"] = t0
+        return {k: v for k, v in out.items() if v != getattr(s, k)}
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A box does not hold a number."))
+            return
+        refused = self._apply(changes) if changes else None
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+
+class ThermalPropertyDialog(QDialog):
+    """``apply(kwargs)`` does ``thermal_property_set``; the refusal's text,
+    or None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None,
+                 material: Optional[str] = None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Thermal Properties"))
+        self.model, self._apply = m, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr("The conduction of heat of a material. Every material in the "
+                               "domain of a stage needs its conductivity, which has no default; "
+                               "a transient needs its heat capacity too.")))
+        form = QFormLayout()
+        self.material = QComboBox()
+        for x in m.materials:
+            self.material.addItem(x.name or x.id, x.id)
+        form.addRow(tr("Material"), self.material)
+        self.conductivity = QLineEdit()
+        form.addRow(tr("Conductivity k1 (W/m/°C)"), self.conductivity)
+        self.ratio = QLineEdit()
+        form.addRow(tr("Ratio k2/k1"), self.ratio)
+        self.angle = QLineEdit()
+        form.addRow(tr("Angle of k1 from x (degrees, anticlockwise)"), self.angle)
+        self.table = QPlainTextEdit()
+        self.table.setPlaceholderText(tr("T (°C), k1 (W/m/°C): one point per line; empty, k1 "
+                                         "constant"))
+        form.addRow(tr("Conductivity with the temperature"), self.table)
+        self.capacity = QLineEdit()
+        form.addRow(tr("Heat capacity ρc (J/m³/°C)"), self.capacity)
+        self.source = QLineEdit()
+        form.addRow(tr("Source of heat (W/m³)"), self.source)
+        self.initial = QLineEdit()
+        form.addRow(tr("Its own initial temperature (°C; empty, the model's)"), self.initial)
+        lay.addLayout(form)
+        self.clear = QCheckBox(tr("No thermal property"))
+        lay.addWidget(self.clear)
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept))
+        self.material.currentIndexChanged.connect(self._show)
+        if material is not None and self.material.findData(material) >= 0:
+            self.material.setCurrentIndex(self.material.findData(material))
+        self._show()
+        open_at_content_size(self, QSize(480, 480))
+
+    def _show(self) -> None:
+        x = self.model.material(self.material.currentData()) if self.material.count() else None
+        p = (x.thermal if x is not None else None) or md.ThermalProperty()
+        self.conductivity.setText(_text(p.conductivity))
+        self.ratio.setText(_text(p.ratio))
+        self.angle.setText(_text(p.angle))
+        self.table.setPlainText("\n".join(f"{a!r}, {b!r}" for a, b in p.table))
+        self.capacity.setText(_text(p.capacity))
+        self.source.setText(_text(p.source))
+        self.initial.setText(_text(p.initial))
+        self.clear.setChecked(x is not None and x.thermal is None)
+
+    def changes(self) -> dict:
+        """The arguments of ``thermal_property_set`` (ValueError when a box
+        does not hold a number)."""
+        out = {"material": self.material.currentData()}
+        if self.clear.isChecked():
+            return dict(out, clear=True)
+        for key in ("conductivity", "ratio", "angle", "capacity", "source", "initial"):
+            value = _float(getattr(self, key))
+            if value is not None:
+                out[key] = value
+        pts = []
+        for line in self.table.toPlainText().splitlines():
+            if line.strip():
+                a, b = line.replace(";", ",").split(",")[:2]
+                pts.append([float(a), float(b)])
+        out["table"] = pts
+        return out
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A box does not hold a number."))
+            return
+        refused = self._apply(changes)
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+
+class ThermalConditionDialog(QDialog):
+    """The condition to put: ``params()`` for ``thermal_condition_set``."""
+
+    def __init__(self, m: md.Model, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Add Thermal Condition"))
+        lay = QVBoxLayout(self)
+        form = QFormLayout()
+        self.kind = QComboBox()
+        for key, text in KINDS:
+            self.kind.addItem(tr(text), key)
+        form.addRow(tr("Kind"), self.kind)
+        self.value = QLineEdit("0.0")
+        form.addRow(tr("Value"), self.value)
+        self.h = QLineEdit("0.0")
+        form.addRow(tr("Coefficient h (W/m²/°C)"), self.h)
+        self.function = QComboBox()
+        self.function.addItem(tr("None: constant"), None)
+        for f in m.dynamics.functions:
+            self.function.addItem(f.name or f.id, f.id)
+        form.addRow(tr("Function of time (it multiplies the value)"), self.function)
+        lay.addLayout(form)
+        lay.addWidget(_note(tr("A boundary without a thermal condition is adiabatic; a vertex "
+                               "rules over a segment at its node. Then click the segments or the "
+                               "vertices [Esc: stop].")))
+        self.error = QLabel("")
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept, "Place"))
+        self.kind.currentIndexChanged.connect(self._visible)
+        self._visible()
+        open_at_content_size(self, QSize(460, 260))
+
+    def _visible(self) -> None:
+        self.h.setEnabled(self.kind.currentData() == md.THERMAL_CONVECTION)
+
+    def params(self) -> dict:
+        kind = self.kind.currentData()
+        out = {"kind": kind, "value": float(self.value.text())}
+        if kind == md.THERMAL_CONVECTION:
+            out["h"] = float(self.h.text())
+        if self.function.currentData() is not None:
+            out["function"] = self.function.currentData()
+        return out
+
+    def _accept(self) -> None:
+        try:
+            self.params()
+        except ValueError:
+            self.error.setText(tr("The value is not a number."))
+            return
+        self.accept()
+
+
+class ThermalConditionsDialog(QDialog):
+    """``apply(op, kwargs)`` does ``thermal_condition_set`` or
+    ``thermal_condition_delete``; the refusal's text, or None."""
+
+    def __init__(self, m: md.Model, stage: int, apply: Callable[[str, dict], Optional[str]],
+                 parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Thermal Conditions"))
+        self.model, self.stage, self._apply = m, stage, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr("In the stage %s: a change acts from it on, or in it only.")
+                            % m.stages[stage].id))
+        self.table = QTableWidget(len(m.thermal_conditions), 4)
+        self.table.setHorizontalHeaderLabels([tr("Kind"), tr("Where"), tr("Value"), tr("Acts")])
+        names = dict(KINDS)
+        for k, c in enumerate(m.thermal_conditions):
+            where = (f"{c.span.boundary} {c.span.start}-{c.span.end}" if c.span is not None
+                     else str(c.vertex))
+            self.table.setItem(k, 0, QTableWidgetItem(tr(names[c.kind])))
+            self.table.setItem(k, 1, QTableWidgetItem(where))
+            self.table.setItem(k, 2, QTableWidgetItem(_text(c.values[stage])))
+            box = QTableWidgetItem()
+            box.setCheckState(_checked(c.active[stage]))
+            self.table.setItem(k, 3, box)
+        lay.addWidget(self.table)
+        self.only = QCheckBox(tr("In this stage only"))
+        lay.addWidget(self.only)
+        delete = QPushButton(tr("Delete the condition selected"))
+        delete.clicked.connect(self._delete)
+        lay.addWidget(delete)
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        lay.addWidget(_buttons(self, self._accept))
+        open_at_content_size(self, QSize(620, 360))
+
+    def changes(self) -> list[dict]:
+        """One ``thermal_condition_set`` per row that changed."""
+        m, k0 = self.model, self.stage
+        ids = [s.id for s in m.stages]
+        last = k0 + 1 if self.only.isChecked() else len(ids)
+        out = []
+        for k, c in enumerate(m.thermal_conditions):
+            on = self.table.item(k, 3).checkState() == _checked(True)
+            value = float(self.table.item(k, 2).text())
+            if on == c.active[k0] and value == c.values[k0]:
+                continue
+            active = [a if not (k0 <= i < last) else on for i, a in enumerate(c.active)]
+            values = {ids[i]: value for i in range(k0, last)}
+            where = ({"vertex": list(c.vertex)} if c.vertex is not None else
+                     {"boundary": c.span.boundary, "start": list(c.span.start),
+                      "end": list(c.span.end)})
+            args = dict(condition=k, kind=c.kind, values=values, function=c.function,
+                        name=c.name, active_stages=[i for i, a in zip(ids, active) if a],
+                        **where)
+            if c.kind == md.THERMAL_CONVECTION:
+                args["h"] = c.h
+            out.append(args)
+        return out
+
+    def _delete(self) -> None:
+        k = self.table.currentRow()
+        if k < 0:
+            self.error.setText(tr("Select a row first."))
+            return
+        refused = self._apply("thermal_condition_delete", {"condition": k})
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A value is not a number."))
+            return
+        for args in changes:
+            refused = self._apply("thermal_condition_set", args)
+            if refused:
+                self.error.setText(refused)
+                return
+        self.accept()
+
+
+class HeatSectionsDialog(QDialog):
+    """``apply(kwargs)`` does ``heat_section_delete``; the refusal's text,
+    or None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Heat Transfer Sections"))
+        self.model, self._apply = m, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr("A heat transfer section is a polyline: the heat across it is "
+                               "positive to the left of the way it was drawn. Draw one with "
+                               "Thermal > Add Heat Transfer Section.")))
+        self.table = QTableWidget(len(m.heat_sections), 2)
+        self.table.setHorizontalHeaderLabels([tr("Name"), tr("Vertices")])
+        for k, d in enumerate(m.heat_sections):
+            self.table.setItem(k, 0, QTableWidgetItem(d.name or "-"))
+            self.table.setItem(k, 1, QTableWidgetItem(", ".join(str(v) for v in d.vertices)))
+        lay.addWidget(self.table)
+        delete = QPushButton(tr("Delete the section selected"))
+        delete.clicked.connect(self._delete)
+        lay.addWidget(delete)
+        self.error = QLabel("")
+        lay.addWidget(self.error)
+        close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        close.rejected.connect(self.reject)
+        lay.addWidget(close)
+        open_at_content_size(self, QSize(520, 300))
+
+    def _delete(self) -> None:
+        k = self.table.currentRow()
+        if k < 0:
+            self.error.setText(tr("Select a row first."))
+            return
+        refused = self._apply({"section": k})
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+
+def heat_text(got: dict) -> str:
+    """What ``thermal_run`` or ``thermal_results`` said, as a dialog shows it."""
+    lines = []
+    for s in got["stages"]:
+        n, b = s["notes"], s["balance"]
+        lines.append(tr("Stage %s") % s["stage"])
+        mode = tr("transient") if n.get("mode") == "transient" else tr("steady")
+        lines.append("  " + (tr("%s, converged") if n.get("converged") else
+                             tr("%s, NOT converged")) % mode)
+        if "steps" in n:
+            lines.append("  " + tr("%d steps from %.6g to %.6g s (θ = %g, %s capacity), the "
+                                   "shortest %.4g s") % (
+                n["steps"], n["start"], n["end"], n["theta"],
+                tr("lumped") if n["capacity"] == "lumped" else tr("consistent"),
+                n["smallest_step"]))
+        if s["temperature"] is not None:
+            lines.append("  " + tr("temperature from %.6g to %.6g °C") % tuple(s["temperature"]))
+        lines.append("  " + tr("stored %.6g; entered by the temperatures %.6g, by convection "
+                               "%.6g, by fluxes %.6g, by sources %.6g")
+                     % (b.get("stored", 0.0), b.get("fixed", 0.0), b.get("convection", 0.0),
+                        b.get("flux", 0.0), b.get("source", 0.0)))
+        for sec in s["sections"]:
+            lines.append("  " + tr("section %s: %.6g W per metre") % (sec["name"] or "-",
+                                                                     sec["heat"]))
+        for w in n.get("warnings", []):
+            lines.append("  " + tr("warning: %s") % w)
+        for name in n.get("ignored", []):
+            lines.append("  " + tr("%s does not touch the domain of the stage") % name)
+        lines.append("  " + tr("A boundary without a thermal condition is adiabatic."))
+    return "\n".join(lines) if lines else tr("No stage has heat: Thermal > Thermal Settings.")
+
+
+class HeatTextDialog(QDialog):
+    """What ``thermal_run`` or ``thermal_results`` said, to read."""
+
+    def __init__(self, got: dict, title: str, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr(title))
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr("J per metre in a transient, W per metre in a steady state; the "
+                               "whole ring in axisymmetry.")))
+        self.text = QPlainTextEdit(heat_text(got))
+        self.text.setReadOnly(True)
+        lay.addWidget(self.text)
+        close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        close.rejected.connect(self.reject)
+        lay.addWidget(close)
+        open_at_content_size(self, QSize(560, 380))

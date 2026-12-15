@@ -214,6 +214,22 @@ class MainWindow(QMainWindow):
         self._mk("discharge_sections", "Discharge Sections...", self.act_discharge_sections,
                  None)
         self._mk("flow_run", "Compute Flow Only", self.act_flow_run, None)
+        # the heat (spec 029, T8)
+        self._mk("thermal_settings", "Thermal Settings...", self.act_thermal_settings, None)
+        self._mk("thermal_property", "Thermal Properties...", self.act_thermal_property, None)
+        self._mk("thermal_condition", "Add Thermal Condition...", self.act_thermal_condition,
+                 None)
+        self._mk("thermal_conditions", "Thermal Conditions...", self.act_thermal_conditions, None)
+        self._mk("delete_thermal_condition", "Delete Thermal Condition",
+                 lambda: self.tools.start_place({"op": "thermal_condition_delete"}), None)
+        self._mk("thermal_functions", "Time Functions (Thermal)...",
+                 lambda: self.act_dynamic("time_functions"), None)
+        self._mk("thermal_points", "History Points (Thermal)...",
+                 lambda: self.act_dynamic("history_points"), None)
+        self._mk("heat_section_add", "Add Heat Transfer Section",
+                 lambda: self.tools.start(tc.DRAW, "heat_section"), None)
+        self._mk("heat_sections", "Heat Transfer Sections...", self.act_heat_sections, None)
+        self._mk("thermal_run", "Compute Heat Only", self.act_thermal_run, None)
         self._mk("stage_insert", "Add Stage", self.act_stage_insert, None)
         self._mk("stage_rename", "Rename Stage...", self.act_stage_rename, None)
         self._mk("stage_delete", "Delete Stage", self.act_stage_delete, None)
@@ -395,6 +411,25 @@ class MainWindow(QMainWindow):
                                   no_model if not has else
                                   tr("There are no flow conditions: Groundwater > Add Flow "
                                      "Condition."))
+        for key in ("thermal_settings", "thermal_property", "thermal_condition",
+                    "thermal_functions", "thermal_points", "heat_section_add"):
+            disabled_reasons.gate(self._actions[key], has, no_model)
+        heat = () if m is None else m.thermal_conditions
+        for key in ("thermal_conditions", "delete_thermal_condition"):
+            disabled_reasons.gate(self._actions[key], bool(heat),
+                                  no_model if not has else
+                                  tr("There are no thermal conditions: Thermal > Add Thermal "
+                                     "Condition."))
+        disabled_reasons.gate(self._actions["heat_sections"], has and bool(m.heat_sections),
+                              no_model if not has else
+                              tr("There are no heat transfer sections: Thermal > Add Heat "
+                                 "Transfer Section."))
+        heated = has and m.mesh is not None and m.thermal.enabled
+        disabled_reasons.gate(self._actions["thermal_run"], heated,
+                              no_model if not has else
+                              tr("The heat is solved on the mesh with the thermal analysis "
+                                 "enabled: Thermal > Thermal Settings, then Mesh > Discretize "
+                                 "and Mesh."))
         meshed = has and m.mesh is not None
         disabled_reasons.gate(self._actions["flow_run"], meshed,
                               no_model if not has else
@@ -891,6 +926,63 @@ class MainWindow(QMainWindow):
         got = self.do("flow_run")
         if got is not None:
             FlowRunDialog(got, self).exec()
+
+    # ------------------------------------------------------------ the heat
+    def thermal_settings_dialog(self):
+        from .dialogs.thermal import ThermalSettingsDialog
+        return ThermalSettingsDialog(self.session.model, self._applying("thermal_settings"),
+                                     self)
+
+    def act_thermal_settings(self) -> None:
+        if self.session.model is not None:
+            self.thermal_settings_dialog().exec()
+
+    def thermal_property_dialog(self, material: Optional[str] = None):
+        from .dialogs.thermal import ThermalPropertyDialog
+        return ThermalPropertyDialog(self.session.model, self._applying("thermal_property_set"),
+                                     self, material)
+
+    def act_thermal_property(self) -> None:
+        if self.session.model is not None:
+            self.thermal_property_dialog().exec()
+
+    def thermal_condition_dialog(self):
+        from .dialogs.thermal import ThermalConditionDialog
+        return ThermalConditionDialog(self.session.model, self)
+
+    def act_thermal_condition(self) -> None:
+        """The condition chosen goes where the next clicks put it (spec 029,
+        T8), as the restraints."""
+        dlg = self.thermal_condition_dialog()
+        if self.session.model is not None and dlg.exec():
+            self.tools.start_place({"op": "thermal_condition_set", **dlg.params()})
+
+    def thermal_conditions_dialog(self):
+        from .dialogs.thermal import ThermalConditionsDialog
+        return ThermalConditionsDialog(self.session.model, self.stage,
+                                       lambda op, kw: self._applying(op)(kw), self)
+
+    def act_thermal_conditions(self) -> None:
+        if self.session.model is not None and self.session.model.thermal_conditions:
+            self.thermal_conditions_dialog().exec()
+
+    def heat_sections_dialog(self):
+        from .dialogs.thermal import HeatSectionsDialog
+        return HeatSectionsDialog(self.session.model, self._applying("heat_section_delete"),
+                                  self)
+
+    def act_heat_sections(self) -> None:
+        if self.session.model is not None:
+            self.heat_sections_dialog().exec()
+
+    def act_thermal_run(self) -> None:
+        """The heat of every stage alone (spec 029, D22): what it said."""
+        from .dialogs.thermal import HeatTextDialog
+        if self.session.model is None:
+            return
+        got = self.do("thermal_run")
+        if got is not None:
+            HeatTextDialog(got, "Compute Heat Only", self).exec()
 
     def water_settings_dialog(self):
         """The dialog, connected: one ``water_settings``."""
@@ -1686,7 +1778,8 @@ class MainWindow(QMainWindow):
         last = self._last_stretch
         if (vertex is None and last is not None and last[0] is action
                 and last[3] == boundary
-                and op in ("condition_set", "load_set", "flow_condition_set")):
+                and op in ("condition_set", "load_set", "flow_condition_set",
+                           "thermal_condition_set")):
             _a, key, k, _b, s0, e0 = last
             span = ((s0, end) if tuple(start) == tuple(e0) else
                     (start, e0) if tuple(end) == tuple(s0) else None)
@@ -1700,13 +1793,23 @@ class MainWindow(QMainWindow):
                 return
         where = ({"vertex": list(vertex)} if vertex is not None else
                  {"boundary": boundary, "start": list(start), "end": list(end)})
-        if op in ("condition_delete", "load_delete", "flow_condition_delete"):
+        if op in ("condition_delete", "load_delete", "flow_condition_delete",
+                  "thermal_condition_delete"):
             k = self._found(m, op, vertex, boundary, start, end)
             if k is None:
                 self.statusBar().showMessage(tr("Nothing of that kind there."), 5000)
             else:
                 self._do(op, **({"load": k} if op == "load_delete" else {"condition": k}))
             return
+        if op == "thermal_condition_set":
+            kind = action["kind"]
+            if (kind == md.THERMAL_NODAL_FLUX and vertex is None) or (
+                    kind in (md.THERMAL_FLUX, md.THERMAL_CONVECTION) and vertex is not None):
+                self.statusBar().showMessage(
+                    tr("A heat flux at a node goes on a vertex.")
+                    if kind == md.THERMAL_NODAL_FLUX else
+                    tr("A heat flux or a convection goes on a segment."), 8000)
+                return
         if op == "flow_condition_set":
             kind = action["kind"]
             if (kind == md.NODAL_FLOW and vertex is None) or (
@@ -1789,7 +1892,8 @@ class MainWindow(QMainWindow):
     def _found(m, op, vertex, boundary, start, end):
         """The last condition (or load) at that vertex or on that segment."""
         items = (m.conditions if op == "condition_delete" else m.flow_conditions
-                 if op == "flow_condition_delete" else m.loads)
+                 if op == "flow_condition_delete" else m.thermal_conditions
+                 if op == "thermal_condition_delete" else m.loads)
         for k in range(len(items) - 1, -1, -1):
             it = items[k]
             v = getattr(it, "vertex", None)

@@ -35,4 +35,8 @@ arranque no se compara.
 
 ## Seguimiento
 
-- [ ] Medido
+- [x] Medido (spec 029, T10, 2026-12-15, v0.0.133): **cumple**. El modelo, en `modelo.ogrfem2d` (87 Q4). Al
+  cabo del día, −12.6510 °C (la exacta, −12.6642: a 0.013 °C); desde los 600 s, 0.061 °C como mucho; en el
+  arranque, 0.43 °C a los 7 s (no se compara). Los mismos números que el prototipo. El aviso de la cota de la
+  capacidad consistente lo da el elemento grueso del fondo (0.1 × 0.5 m), donde la temperatura no cambia.
+  Lo mide `tests/test_cases_075_077_v0133.py`.

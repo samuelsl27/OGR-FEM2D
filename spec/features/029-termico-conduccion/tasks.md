@@ -54,12 +54,19 @@ propone la rama corta (AGENTS.md).
 
 ## Parte C — v0.0.132: la ventana
 
-- [ ] T8. **El menú Térmico, sus diálogos y sus marcas** (D22).
-- [ ] T9. **Las magnitudes, la sección y el balance en la interpretación**; la traducción; la lista
+- [x] T8. **El menú Térmico, sus diálogos y sus marcas** (D22).
+- [x] T9. **Las magnitudes, la sección y el balance en la interpretación**; la traducción; la lista
   por componente; el cierre de la parte C.
+
+  *T8 y T9 hechas el 2026-12-15* (CHANGELOG_v0.0.132): el menú Térmico con sus diálogos, las marcas del
+  lienzo, las magnitudes y el menú Calor de la interpretación; 13 tests. Mutaciones, 4 de 4.
 
 ## Parte D — v0.0.133: los casos y el cierre
 
-- [ ] T10. **075 a 077**: los modelos, la medida y los tests.
-- [ ] T11. **Cierre**: «Los RF, uno a uno» en `spec.md`; las fichas `VER-THM`; el plan de desarrollo;
+- [x] T10. **075 a 077**: los modelos, la medida y los tests.
+- [x] T11. **Cierre**: «Los RF, uno a uno» en `spec.md`; las fichas `VER-THM`; el plan de desarrollo;
   el changelog, la versión 0.0.133, la suite entera.
+
+  *T10 y T11 hechas el 2026-12-15* (CHANGELOG_v0.0.133): los tres casos **cumplen** con los números del
+  prototipo (075 A, 200 a 3·10⁻¹⁴; 075 B, 2.5·10⁻⁴ °C; 076, 0.130 %; 077, 0.061 y 0.013 °C); 5 tests. Las
+  partes C y D van en un commit. Queda el OK de la propietaria a D1–D26.

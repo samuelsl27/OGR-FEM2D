@@ -127,7 +127,8 @@ class TestMenus:
             titles = [a.text() for a in w.menuBar().actions()]
             # RF-13, as the spec writes it (and the reference program has it)
             assert titles == ["File", "Edit", "View", "Analysis", "Boundaries", "Mesh", "Loading",
-                              "Displacements", "Support", "Groundwater", "Dynamic", "Statistics",
+                              "Displacements", "Support", "Groundwater", "Dynamic", "Thermal",
+                              "Statistics",
                               "Properties",
                               "Tools", "Window", "Help"]
             for menu, (key, _text, why) in menus.FUTURE.items():

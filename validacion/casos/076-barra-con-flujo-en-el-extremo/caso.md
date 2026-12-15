@@ -32,4 +32,7 @@ El prototipo con esta malla y estos pasos da un error máximo de 0.0015 (0.13 % 
 
 ## Seguimiento
 
-- [ ] Medido
+- [x] Medido (spec 029, T10, 2026-12-15, v0.0.133): **cumple**. El modelo, en `modelo.ogrfem2d` (400 Q4).
+  T(0, 1) = 1.12691 (la exacta, 1.12838); el error mayor del perfil, 0.130 % de T(0, 1), el del prototipo:
+  el Q4 de un elemento de ancho es el elemento de una dimensión. Todo el calor que entró (1 J/m), almacenado.
+  Lo mide `tests/test_cases_075_077_v0133.py`.

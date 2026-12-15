@@ -259,20 +259,23 @@ def water_result(drawing: BoundaryDrawing) -> dict:
     return {"kind": WATER_KINDS[drawing.kind], "vertices": [list(v) for v in d.vertices]}
 
 
-#: the kind a drawing has for a discharge section (spec 017, T11)
+#: the kind a drawing has for a discharge section (spec 017, T11) and for a heat transfer
+#: section (spec 029, T8)
 SECTION_KIND = "discharge_section"
+HEAT_SECTION_KIND = "heat_section"
 
 
 def section_result(drawing: BoundaryDrawing) -> dict:
-    """The arguments of ``discharge_section_set`` for a section drawn: an
-    open polyline of straight sides, two vertices or more (spec 017, D10)."""
+    """The arguments of ``discharge_section_set`` (or ``heat_section_set``)
+    for a section drawn: an open polyline of straight sides, two vertices or
+    more (spec 017, D10; spec 029, D19)."""
     d = drawing.drawn
     if d is None:
         raise EntryError("Nothing is drawn yet.")
     if d.closed:
-        raise EntryError("A discharge section is open: undo the last step.")
+        raise EntryError("A section is open: undo the last step.")
     if len(d.vertices) < 2:
-        raise EntryError("A discharge section needs two vertices.")
+        raise EntryError("A section needs two vertices.")
     return {"vertices": [list(v) for v in d.vertices]}
 
 

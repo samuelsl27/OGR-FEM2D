@@ -2516,4 +2516,121 @@ ES = {
         "Una fuerza va en un vértice; una tracción y una onda, en un tramo de un contorno.",
     "The largest of the stage, without sign": "El mayor de la fase, sin signo",
     "At the nodes: the largest of every step of the stage": "En los nudos: el mayor de todos los pasos de la fase",
+    # the heat (spec 029, T8, T9)
+    'Thermal Settings': 'Ajustes térmicos',
+    'Thermal analysis: the heat of every stage is solved with the calculation':
+        'Análisis térmico: el calor de cada fase se resuelve con el cálculo',
+    'Transient': 'Transitorio',
+    'A uniform temperature': 'Una temperatura uniforme',
+    'The steady state of the first stage': 'El estacionario de la primera fase',
+    'Initial temperature (°C; no default)': 'Temperatura inicial (°C; sin valor por defecto)',
+    'θ of the scheme (1/2 to 1)': 'θ del esquema (de 1/2 a 1)',
+    'Lumped capacity (at the nodes)': 'Capacidad concentrada (en los nudos)',
+    'Steps of a stage': 'Pasos de una fase',
+    'Growth of each step over the one before': 'Crecimiento de cada paso sobre el anterior',
+    'The time of each stage is in Groundwater > Stage Times; every material of a transient needs its heat capacity.':
+        'El tiempo de cada fase está en Agua > Tiempos de las fases; cada material de un '
+        'transitorio necesita su capacidad calorífica.',
+    'A conductivity given by a table': 'Una conductividad dada por una tabla',
+    'Tolerance (°C)': 'Tolerancia (°C)',
+    'Passes': 'Pasadas',
+    'The defaults: θ = %g (implicit), the consistent capacity, %d equal steps, tolerance %g °C and %d passes. A boundary without a thermal condition is adiabatic. They go with the result.':
+        'Los valores por defecto: θ = %g (implícito), la capacidad consistente, %d pasos '
+        'iguales, tolerancia %g °C y %d pasadas. Un contorno sin condición térmica es '
+        'adiabático. Van con el resultado.',
+    'Thermal Properties': 'Propiedades térmicas',
+    'The conduction of heat of a material. Every material in the domain of a stage needs its conductivity, which has no default; a transient needs its heat capacity too.':
+        'La conducción de calor de un material. Cada material del dominio de una fase necesita '
+        'su conductividad, que no tiene valor por defecto; un transitorio necesita también su '
+        'capacidad calorífica.',
+    'Conductivity k1 (W/m/°C)': 'Conductividad k1 (W/m/°C)',
+    'Ratio k2/k1': 'Cociente k2/k1',
+    'Angle of k1 from x (degrees, anticlockwise)': 'Ángulo de k1 desde x (grados, antihorario)',
+    'T (°C), k1 (W/m/°C): one point per line; empty, k1 constant':
+        'T (°C), k1 (W/m/°C): un punto por línea; vacío, k1 constante',
+    'Conductivity with the temperature': 'Conductividad con la temperatura',
+    'Heat capacity ρc (J/m³/°C)': 'Capacidad calorífica ρc (J/m³/°C)',
+    'Source of heat (W/m³)': 'Fuente de calor (W/m³)',
+    "Its own initial temperature (°C; empty, the model's)":
+        'Su propia temperatura inicial (°C; vacío, la del modelo)',
+    'No thermal property': 'Sin propiedad térmica',
+    'Add Thermal Condition': 'Añadir condición térmica',
+    'Temperature (°C)': 'Temperatura (°C)',
+    'Heat flux on a segment (W/m², positive into the ground)':
+        'Flujo de calor en un tramo (W/m², positivo hacia dentro)',
+    'Heat flux at a vertex (W per metre, positive into the ground)':
+        'Flujo de calor en un vértice (W por metro, positivo hacia dentro)',
+    'Convection on a segment (temperature of the medium, °C)':
+        'Convección en un tramo (temperatura del medio, °C)',
+    'Coefficient h (W/m²/°C)': 'Coeficiente h (W/m²/°C)',
+    'None: constant': 'Ninguna: constante',
+    'Function of time (it multiplies the value)': 'Función del tiempo (multiplica el valor)',
+    'A boundary without a thermal condition is adiabatic; a vertex rules over a segment at its node. Then click the segments or the vertices [Esc: stop].':
+        'Un contorno sin condición térmica es adiabático; un vértice manda sobre un tramo en su '
+        'nudo. Después, pulsa los tramos o los vértices [Esc: terminar].',
+    'Thermal Conditions': 'Condiciones térmicas',
+    'Heat Transfer Sections': 'Secciones de transferencia de calor',
+    'A heat transfer section is a polyline: the heat across it is positive to the left of the way it was drawn. Draw one with Thermal > Add Heat Transfer Section.':
+        'Una sección de transferencia de calor es una polilínea: el calor que la atraviesa es '
+        'positivo a la izquierda del sentido en que se dibujó. Dibuja una con Térmico > Añadir '
+        'sección de transferencia de calor.',
+    'transient': 'transitorio',
+    'steady': 'estacionario',
+    '%s, converged': '%s, convergió',
+    '%s, NOT converged': '%s, NO convergió',
+    '%d steps from %.6g to %.6g s (θ = %g, %s capacity), the shortest %.4g s':
+        '%d pasos de %.6g a %.6g s (θ = %g, capacidad %s), el más corto %.4g s',
+    'lumped': 'concentrada',
+    'consistent': 'consistente',
+    'temperature from %.6g to %.6g °C': 'temperatura de %.6g a %.6g °C',
+    'stored %.6g; entered by the temperatures %.6g, by convection %.6g, by fluxes %.6g, by sources %.6g':
+        'almacenado %.6g; entrado por las temperaturas %.6g, por convección %.6g, por flujos '
+        '%.6g, por fuentes %.6g',
+    'section %s: %.6g W per metre': 'sección %s: %.6g W por metro',
+    'warning: %s': 'aviso: %s',
+    '%s does not touch the domain of the stage': '%s no toca el dominio de la fase',
+    'A boundary without a thermal condition is adiabatic.':
+        'Un contorno sin condición térmica es adiabático.',
+    'No stage has heat: Thermal > Thermal Settings.':
+        'Ninguna fase tiene calor: Térmico > Ajustes térmicos.',
+    'J per metre in a transient, W per metre in a steady state; the whole ring in axisymmetry.':
+        'J por metro en un transitorio, W por metro en un estacionario; el anillo entero en '
+        'axisimetría.',
+    'Compute Heat Only': 'Calcular solo el calor',
+    'Heat of the Stage': 'Calor de la fase',
+    'There are no thermal conditions: Thermal > Add Thermal Condition.':
+        'No hay condiciones térmicas: Térmico > Añadir condición térmica.',
+    'There are no heat transfer sections: Thermal > Add Heat Transfer Section.':
+        'No hay secciones de transferencia de calor: Térmico > Añadir sección de transferencia '
+        'de calor.',
+    'The heat is solved on the mesh with the thermal analysis enabled: Thermal > Thermal Settings, then Mesh > Discretize and Mesh.':
+        'El calor se resuelve sobre la malla con el análisis térmico activado: Térmico > Ajustes '
+        'térmicos, y después Malla > Discretizar y Mallar.',
+    'A heat flux at a node goes on a vertex.': 'Un flujo de calor en un nudo va en un vértice.',
+    'A heat flux or a convection goes on a segment.':
+        'Un flujo de calor o una convección van en un tramo.',
+    'A section is open: undo the last step.': 'Una sección es abierta: deshaz el último paso.',
+    'A section needs two vertices.': 'Una sección necesita dos vértices.',
+    'A section has straight sides: no arcs.': 'Una sección tiene los lados rectos: sin arcos.',
+    'Heat transfer section added: it does not enter the mesh.':
+        'Sección de transferencia de calor añadida: no entra en la malla.',
+    'Thermal condition %d: %s': 'Condición térmica %d: %s',
+    'Heat transfer section %s: the heat across it is positive to its left':
+        'Sección de transferencia de calor %s: el calor que la atraviesa es positivo a su '
+        'izquierda',
+    'Temperature': 'Temperatura',
+    'Horizontal heat flux': 'Flujo de calor horizontal',
+    'Radial heat flux': 'Flujo de calor radial',
+    'Vertical heat flux': 'Flujo de calor vertical',
+    'Axial heat flux': 'Flujo de calor axial',
+    'Heat flux': 'Flujo de calor',
+    'Temperature gradient': 'Gradiente de temperatura',
+    'The heat of the stage: the temperature with the shape functions of each element, the flux and the gradient of its centre':
+        'El calor de la fase: la temperatura con las funciones de forma de cada elemento, el '
+        'flujo y el gradiente de su centro',
+    'This model has no thermal analysis: Thermal > Thermal Settings in the model, then Compute.':
+        'Este modelo no tiene análisis térmico: Térmico > Ajustes térmicos en el modelo, y '
+        'después Calcular.',
+    'Temperature in °C; heat flux q = −k∇T along +x and +y':
+        'Temperatura en °C; flujo de calor q = −k∇T positivo según +x y +y',
 }

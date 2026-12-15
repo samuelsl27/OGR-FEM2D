@@ -261,4 +261,18 @@ ES = {
     'Histories and Spectrum...': 'Historias y espectro...',
     'How the Dynamic Stages Were Solved...': 'Cómo se resolvieron las fases dinámicas...',
     'Export the Histories...': 'Exportar las historias...',
+    # the menu Thermal of the model and Heat of the interpretation (spec 029, T8, T9)
+    'Thermal': 'Térmico',
+    'Thermal Settings...': 'Ajustes térmicos...',
+    'Thermal Properties...': 'Propiedades térmicas...',
+    'Add Thermal Condition...': 'Añadir condición térmica...',
+    'Thermal Conditions...': 'Condiciones térmicas...',
+    'Delete Thermal Condition': 'Borrar condición térmica',
+    'Time Functions (Thermal)...': 'Funciones del tiempo (térmico)...',
+    'History Points (Thermal)...': 'Puntos de control (térmico)...',
+    'Add Heat Transfer Section': 'Añadir sección de transferencia de calor',
+    'Heat Transfer Sections...': 'Secciones de transferencia de calor...',
+    'Compute Heat Only': 'Calcular solo el calor',
+    'Heat': 'Calor',
+    'Heat of the Stage...': 'Calor de la fase...',
 }

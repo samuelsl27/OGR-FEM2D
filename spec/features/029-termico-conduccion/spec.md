@@ -1,5 +1,10 @@
 # Spec 029 — Conducción de calor
 
+> **Hecha el 2026-12-15** (v0.0.130 a v0.0.133), **a falta del OK de la propietaria a D1–D26**: los
+> casos 075 a 077 cumplen con los números que predijo el prototipo antes de medir. Lo encontrado: el
+> centro de THM-01 es 200 °C exactos (no 200.11); la cota de la capacidad consistente es conservadora
+> en una malla graduada (el aviso dice ahora el elemento). Fuera, D26.
+>
 > **Revisada el 2026-12-15 y abierta por la propietaria** («vamos a continuar con el desarrollo de la
 > spec 029, evalúa el código existente y adapta la spec en función del estado actual del código, así
 > como de la bibliografía y la documentación existente. Redacta el plan, las tareas y empieza con las
@@ -259,11 +264,30 @@ D26. El acoplamiento con la mecánica, con el agua y el cambio de fase son la sp
 ## Criterios de finalización
 
 - [ ] D1–D26 aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
-- [ ] Los casos 075–077 dentro de tolerancia, con su malla, su elemento y sus pasos fijados
-- [ ] Las identidades de la tabla, en verde y con dientes
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
+- [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva (RF-5, fuera: D7)
+- [x] Los casos 075–077 dentro de tolerancia, con su malla, su elemento y sus pasos fijados
+- [x] Las identidades de la tabla, en verde y con dientes
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog con lo encontrado; fichas con su «Seguimiento»
+
+## Los RF, uno a uno (2026-12-15)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: estacionario y transitorio, plano y axisimetría, T3, T6, Q4 y Q8, k isótropa y anisótropa | `engine/reference/thermal.py`; `test_thermal_v0130::TestTheMatrices` (el perfil lineal y el tensor girado a 10⁻¹², el cilindro hueco), `test_the_same_problem_as_water_in_the_core`; casos 075–077 |
+| RF-2 | Hecho: k₁ en tabla con la temperatura, Picard; si no converge se dice con su historia y la fase se para | `TestTheTable`; `test_thermal_model_v0131::TestEverySettingMovesTheNumber` |
+| RF-3 | Hecho: la fuente por material | `test_the_slab_with_a_source`, `test_a_section_that_closes_the_domain` |
+| RF-4 | Hecho: temperatura, flujo en un tramo y en un vértice, convección, por fase y con función del tiempo; el contorno adiabático, dicho | `TestTheSteadyState`, `test_a_function_of_time`; `TestTheTranslation`; `translate.thermal_values` |
+| RF-5 | Fuera (D7) | — |
+| RF-6 | Hecho: el estacionario que nada fija se niega | `test_what_it_refuses` (motor y modelo) |
+| RF-7 | Hecho: uniforme, por material o estacionaria, con el resultado; sin ella, el transitorio se niega | `test_the_initial_field_and_the_function`, `test_a_steady_start` |
+| RF-8 | Hecho: el método θ, los pasos que crecen, el balance de cada fase a redondeo | `test_the_balance_with_everything`, `test_the_order_in_time`; casos 076 y 077 |
+| RF-9 | Hecho: la cota de la capacidad consistente se avisa, con el elemento que la da | `test_the_bound_of_the_consistent_capacity`; caso 077 |
+| RF-10 | Hecho: temperatura en nudos y en cualquier punto, gradiente y flujo, isotermas, perfiles por línea, historias, sección y balance | `results/thermal.py`; `TestTheResults`, `TestTheOperations` (`results_query` en un punto y en una polilínea); `test_gui_thermal_v0132::TestTheInterpretation` |
+| RF-11 | Hecho: el motor recibe nudos, elementos, propiedades y condiciones por nudo y lado | `ThermalSystem`; `model/thermal.py` lo traduce |
+| RF-12 | Hecho: el flujo impuesto, positivo si entra; la conversión, en `thermal.py` | `docs/motor/termico.md`; `test_the_flux_at_the_end_of_a_bar` |
+| RF-13 | Hecho: la regla 7 de cada opción, sus valores con el resultado, `tr()` y su español, el menú Térmico | `TestEveryOptionMovesTheNumber`, `TestEverySettingMovesTheNumber`; `test_gui_thermal_v0132`; los censos de la ventana |
+| RF-14 | Hecho: sin análisis térmico, ni grupo en el `.h5` ni valores que decidan, la misma huella | `test_out_without_a_thermal_analysis`, `test_without_a_thermal_analysis_nothing_is_written`; la suite entera |
 
 Las referencias T00 y T12 son de la carpeta C del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/C_teoria/`); M25 e I05, de la carpeta B.

@@ -76,6 +76,8 @@ FLOW_PEN = ("#0277bd", "#4fc3f7")
 DYNAMIC_PEN = ("#e65100", "#ffb74d")
 HISTORY_PEN = ("#4e342e", "#bcaaa4")
 SECTION_PEN = ("#2e7d32", "#a5d6a7")
+#: the heat (spec 029, T8; light, dark): its conditions and the heat transfer sections
+THERMAL_PEN = ("#b71c1c", "#ff8a80")
 REGION_ALPHA = 0.55
 ZOOM_STEP = 1.15
 #: what the canvas shows of a model with nothing drawn yet, in metres
@@ -275,6 +277,7 @@ class ModelView(QGraphicsView):
         self._draw_ssr_areas()
         self._draw_water()
         self._draw_flow()
+        self._draw_thermal()
         self._draw_dynamic()
         self._draw_seismic(box)
 
@@ -380,6 +383,72 @@ class ModelView(QGraphicsView):
             label.setZValue(4)
             self.scene().addItem(label)
             self.flow_items.append((item, label))
+
+    def _draw_thermal(self) -> None:
+        """The heat (spec 029, T8): every thermal condition acting in the
+        stage, a thick light red line along its span or a diamond at its
+        vertex, with its kind and its value; the heat transfer sections, a
+        red polyline with their name at the start."""
+        from ..dialogs.thermal import SHORT
+        self.thermal_items = []
+        m, k = self.model, self.stage or 0
+        pen = self._pen(THERMAL_PEN, 5.0)
+        colour = QColor(pen.color())
+        colour.setAlphaF(0.5)
+        pen.setColor(colour)
+        for i, c in enumerate(m.thermal_conditions):
+            if k >= len(c.active) or not c.active[k]:
+                continue
+            text = f"{SHORT.get(c.kind, c.kind)}={c.values[k]:g}" + (
+                f" ({c.function})" if c.function else "")
+            if c.span is not None:
+                b = m.boundary(c.span.boundary)
+                segs = (md.span_indices(b, c.span) or []) if b is not None else []
+                if not segs:
+                    continue
+                pts = [b.segment(j)[0] for j in segs] + [b.segment(segs[-1])[1]]
+                item = QGraphicsPathItem(_path(pts, False))
+                item.setPen(pen)
+                at = pts[len(pts) // 2] if len(pts) > 2 else (
+                    0.5 * (pts[0][0] + pts[1][0]), 0.5 * (pts[0][1] + pts[1][1]))
+            else:
+                diamond = QPainterPath()
+                s = MARK_PX
+                diamond.moveTo(0.0, -s)
+                diamond.lineTo(s, 0.0)
+                diamond.lineTo(0.0, s)
+                diamond.lineTo(-s, 0.0)
+                diamond.closeSubpath()
+                item = QGraphicsPathItem(diamond)
+                item.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
+                item.setPos(QPointF(*c.vertex))
+                item.setPen(self._pen(THERMAL_PEN, 2.0))
+                at = c.vertex
+            item.setData(0, ("thermal_condition", i, c.kind))
+            item.setToolTip(tr("Thermal condition %d: %s") % (i, text))
+            item.setZValue(5)
+            self.scene().addItem(item)
+            label = QGraphicsSimpleTextItem(text)
+            label.setBrush(QBrush(self._pen(THERMAL_PEN).color()))
+            label.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
+            label.setPos(*at)
+            label.setZValue(5)
+            self.scene().addItem(label)
+            self.thermal_items.append((item, label))
+        for i, d in enumerate(m.heat_sections):
+            item = QGraphicsPathItem(_path(d.vertices, False))
+            item.setPen(self._pen(THERMAL_PEN, 2.0))
+            item.setData(0, ("heat_section", i))
+            item.setToolTip(tr("Heat transfer section %s: the heat across it is positive to its "
+                               "left") % (d.name or i))
+            item.setZValue(4)
+            self.scene().addItem(item)
+            label = QGraphicsSimpleTextItem(d.name or str(i + 1))
+            label.setBrush(QBrush(self._pen(THERMAL_PEN).color()))
+            label.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
+            label.setPos(*d.vertices[0])
+            label.setZValue(4)
+            self.scene().addItem(label)
 
     def _draw_dynamic(self) -> None:
         """The dynamic analysis (spec 028, T13): in a dynamic stage, every
