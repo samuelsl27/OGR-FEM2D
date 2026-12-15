@@ -1,0 +1,28 @@
+{
+  "id": "076-barra-con-flujo-en-el-extremo",
+  "ficha": "VER-THM-03",
+  "fuente": "Jaeger, Cook y Zimmerman (2007), ec. (7.144), pag. 203, para el flujo -k dT/dx; T = (q/k)(4 alpha t)^(1/2) ierfc (deducida, tests/_thermal_029.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.005,
+  "esperado": {
+    "T0_t1": 1.1283791670955126,
+    "perfil": "half_space_flux(x, 1) en 0 <= x <= 2.5 m, cada 0.05 m"
+  },
+  "tolerancias": {
+    "perfil": 0.005
+  },
+  "modelo": {
+    "L": 20.0,
+    "ancho": 1.0,
+    "k": 1.0,
+    "rho_c": 1.0,
+    "q": 1.0,
+    "T0": 0.0,
+    "fin": 1.0,
+    "pasos": 100,
+    "crecimiento": 1.0,
+    "theta": 1.0,
+    "capacidad": "consistente",
+    "malla": {"elemento": "Q4", "nx": 400, "ny": 1, "origen": "mapeada (regla 9)"}
+  }
+}

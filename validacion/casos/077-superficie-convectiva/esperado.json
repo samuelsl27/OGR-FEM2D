@@ -1,0 +1,31 @@
+{
+  "id": "077-superficie-convectiva",
+  "ficha": "VER-THM-04",
+  "fuente": "Jaeger, Cook y Zimmerman (2007), ec. (7.144), pag. 203, para w = T - (k/h) dT/dz; Ti + (Tm - Ti)[1 - exp(H^2 alpha t) erfc(H (alpha t)^(1/2))] (deducida, tests/_thermal_029.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_absoluta": 0.25,
+  "esperado": {
+    "T_un_dia": -12.664200534466993,
+    "historia": "convective_surface(t, 20, -15, 40, 0.52, 0.52/3.772e6) en los instantes de los pasos"
+  },
+  "tolerancias": {
+    "historia_desde_600_s": 0.25,
+    "un_dia": 0.05
+  },
+  "modelo": {
+    "alto": 10.0,
+    "ancho": 0.1,
+    "k": 0.52,
+    "rho_c": 3772000.0,
+    "h": 40.0,
+    "T_medio": -15.0,
+    "T0": 20.0,
+    "T_base": 20.0,
+    "fin": 86400.0,
+    "pasos": 200,
+    "crecimiento": 1.03,
+    "theta": 1.0,
+    "capacidad": "consistente",
+    "malla": {"elemento": "Q4", "tramos_desde_arriba": [[0.02, 20], [0.08, 16], [0.4, 20], [1.5, 15], [8.0, 16]], "ny": 1, "origen": "mapeada por regiones (regla 9)"}
+  }
+}

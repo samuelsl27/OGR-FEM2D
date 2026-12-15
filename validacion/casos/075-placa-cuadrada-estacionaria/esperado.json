@@ -1,0 +1,26 @@
+{
+  "id": "075-placa-cuadrada-estacionaria",
+  "ficha": "VER-THM-01",
+  "fuente": "El centro por superposicion, (Tsup + 3 Tlat)/4; la serie de Fourier por separacion de variables (deducidas, tests/_thermal_029.py); la conduccion, Zienkiewicz y Taylor (2000), ecs. (7.6)-(7.17), pags. 141-144",
+  "tipo_referencia": "analitica",
+  "tolerancia_absoluta": 0.5,
+  "esperado": {
+    "centro": 200.0,
+    "puntos": [[0.5, 0.5], [0.25, 0.25], [0.5, 0.25], [0.75, 0.25], [0.25, 0.5], [0.75, 0.5], [0.5, 0.75]],
+    "serie": [200.0, 127.1887, 138.1656, 127.1887, 172.8113, 172.8113, 316.2117]
+  },
+  "tolerancias": {
+    "A_centro": 1e-09,
+    "B_puntos": 0.5
+  },
+  "modelo": {
+    "lado": 1.0,
+    "T_superior": 500.0,
+    "T_lateral": 100.0,
+    "k": 10.0,
+    "malla": {
+      "A": {"elemento": "T3", "divisiones": 2, "origen": "mapeada, 8 T3 y 9 nudos (D5)"},
+      "B": {"elemento": "T6", "divisiones": 20, "origen": "mapeada (regla 9)"}
+    }
+  }
+}

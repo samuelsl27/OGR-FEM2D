@@ -1,0 +1,33 @@
+== The closed forms, checked apart
+  flux, x = 0.0: ierfc form 1.128379167096, quadrature 1.128379167096
+  flux, x = 0.5: ierfc form 0.698177324460, quadrature 0.698177324460
+  flux, x = 1.0: ierfc form 0.399282456748, quadrature 0.399282456748
+  flux, x = 2.0: ierfc form 0.100509083320, quadrature 0.100509083320
+  T(0, 1) = 1.1283791671, 2/sqrt(pi) = 1.1283791671
+  convection, t = 60 s: closed 0.207779553552, quadrature 0.207779553552, profile at 0 0.207779553552
+  convection, t = 3600 s: closed 0.710192863773, quadrature 0.710192863773, profile at 0 0.710192863773
+  convection, t = 86400 s: closed 0.933262872413, quadrature 0.933262872413, profile at 0 0.933262872413
+  THM-04 at one day: -12.6642 C (the sheet: -12.7)
+== The plate of THM-01: the series and the centre
+    1 terms: T(0.5, 0.5) = 201.486567
+    3 terms: T(0.5, 0.5) = 199.961639
+    5 terms: T(0.5, 0.5) = 200.001181
+  401 terms: T(0.5, 0.5) = 200.000000
+  by superposition: 200.0
+  bottom (y = 0): max |T - 100| = 0.00e+00; left (x = 0): 0.00e+00
+== 076 (THM-03): a bar of 20 m, flux 1 W/m2 at x = 0, k = rho c = 1, t = 1
+  theta 1.0, 100 steps, consistent: max |T - T*| on 0-2.5 m = 0.00147 (0.130 % of T(0) = 1.1284); at x = 0: 1.12691
+  theta 1.0, 200 steps, consistent: max |T - T*| on 0-2.5 m = 0.00076 (0.068 % of T(0) = 1.1284); at x = 0: 1.12762
+  theta 1.0, 100 steps, lumped: max |T - T*| on 0-2.5 m = 0.00159 (0.141 % of T(0) = 1.1284); at x = 0: 1.12679
+  theta 0.5, 50 steps, consistent: max |T - T*| on 0-2.5 m = 0.00075 (0.066 % of T(0) = 1.1284); at x = 0: 1.12763
+  theta 0.5, 100 steps, consistent: max |T - T*| on 0-2.5 m = 0.00007 (0.006 % of T(0) = 1.1284); at x = 0: 1.12832
+  bound of the consistent capacity, e = 0.05: 0.000417 s (theta 1); the step 0.01 s is above it
+== 077 (THM-04): a column of 10 m, convection h = 40 to -15 C at the top, 20 C at the base, k = 0.52, rho c = 3.772e6, one day
+  the mesh: ((0.02, 20), (0.08, 16), (0.4, 20), (1.5, 15), (8.0, 16)) (length m, divisions), 87 Q4
+  200 steps x 1.03, theta 1.0, consistent: first step 7.04 s; max |error| 0.4299 C (at 7 s), after 600 s 0.0609 C; at one day -12.6510 vs -12.6642
+  200 steps x 1.03, theta 1.0, lumped: first step 7.04 s; max |error| 0.5873 C (at 7 s), after 600 s 0.0642 C; at one day -12.6499 vs -12.6642
+  400 steps x 1.015, theta 1.0, consistent: first step 3.37 s; max |error| 0.3661 C (at 3 s), after 600 s 0.0306 C; at one day -12.6573 vs -12.6642
+  100 steps x 1.06, theta 1.0, consistent: first step 15.32 s; max |error| 0.5534 C (at 15 s), after 600 s 0.1228 C; at one day -12.6387 vs -12.6642
+  200 steps x 1.0, theta 1.0, consistent: first step 432.00 s; max |error| 1.9957 C (at 432 s), after 600 s 1.2232 C; at one day -12.6594 vs -12.6642
+  200 steps x 1.03, theta 0.5, consistent: first step 7.04 s; max |error| 0.4988 C (at 7 s), after 600 s 0.0050 C; at one day -12.6638 vs -12.6642
+  bound of the consistent capacity, e = 0.001 m: 1.209 s
