@@ -949,6 +949,10 @@ class LinerProperty:
     tensile_stiffness: float | None = None
     tensile_strength: float | None = None
     tensile_residual: float | None = None
+    #: the linear thermal expansion of its beams (1/C; spec 030, D9, D12): 0,
+    #: none; with the thermal analysis, every component stretches
+    #: (1 + nu) alpha dT (a geosynthetic does not expand)
+    expansion: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -1518,7 +1522,10 @@ class ThermalProperty:
     and the angle of k1 from x (degrees, anticlockwise), or a ``table`` of
     (T, k1) that gives k1 at each temperature; the volumetric heat capacity
     rho c (J/m3/C; None until given, a transient needs it); the source of
-    heat (W/m3); and its own initial temperature (C; None: the model's)."""
+    heat (W/m3); and its own initial temperature (C; None: the model's). The
+    linear thermal expansion alpha (1/C; spec 030, D5, D12): 0, none; with it
+    the temperature of every stage after the first strains the material in the
+    stress analysis."""
     conductivity: float | None = None
     ratio: float = 1.0
     angle: float = 0.0
@@ -1526,6 +1533,7 @@ class ThermalProperty:
     capacity: float | None = None
     source: float = 0.0
     initial: float | None = None
+    expansion: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -2889,6 +2897,13 @@ def _liner_problems(m: Model, add) -> None:
         seen.add(x.id)
         for why in liner_section_problems(x):
             add("liner_property", where, why)
+        # spec 030 (D9): the expansion of its beams, finite; a geosynthetic has none
+        if not _finite(x.expansion):
+            add("liner_property", where, f"its thermal expansion {x.expansion!r} is not a "
+                                         "finite number (1/C)")
+        elif x.expansion and x.tensile_stiffness is not None:
+            add("liner_property", where, "a geosynthetic does not expand (spec 030, D9): its "
+                                         "thermal expansion is 0")
     n = len(m.stages)
     if m.liners and m.analysis == AXISYMMETRIC:
         add("liner", "model", "liners in axisymmetry are out of spec 013 (D12)")

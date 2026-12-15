@@ -177,6 +177,13 @@ class ThermalPropertyDialog(QDialog):
         form.addRow(tr("Source of heat (W/m³)"), self.source)
         self.initial = QLineEdit()
         form.addRow(tr("Its own initial temperature (°C; empty, the model's)"), self.initial)
+        # spec 030 (D5, D10): the thermal expansion of the material
+        self.expansion = QLineEdit()
+        self.expansion.setToolTip(tr(
+            "The linear thermal expansion α. With it the temperature of every stage after the "
+            "first strains the material in the stress analysis, measured from the end of the "
+            "first stage; in plane strain with its component out of the plane. 0: none."))
+        form.addRow(tr("Thermal expansion α (1/°C)"), self.expansion)
         lay.addLayout(form)
         self.clear = QCheckBox(tr("No thermal property"))
         lay.addWidget(self.clear)
@@ -200,6 +207,7 @@ class ThermalPropertyDialog(QDialog):
         self.capacity.setText(_text(p.capacity))
         self.source.setText(_text(p.source))
         self.initial.setText(_text(p.initial))
+        self.expansion.setText(_text(p.expansion))
         self.clear.setChecked(x is not None and x.thermal is None)
 
     def changes(self) -> dict:
@@ -208,7 +216,8 @@ class ThermalPropertyDialog(QDialog):
         out = {"material": self.material.currentData()}
         if self.clear.isChecked():
             return dict(out, clear=True)
-        for key in ("conductivity", "ratio", "angle", "capacity", "source", "initial"):
+        for key in ("conductivity", "ratio", "angle", "capacity", "source", "initial",
+                    "expansion"):
             value = _float(getattr(self, key))
             if value is not None:
                 out[key] = value

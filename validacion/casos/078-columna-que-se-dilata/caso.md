@@ -45,4 +45,7 @@ de las fuentes solo con ν = 0. Con ν = 0.3, (1 + ν)αΔT·y.
 
 ## Seguimiento
 
-- [ ] Medido
+- [x] Medido (spec 030, T10, 2026-12-15, v0.0.137): **cumple**. Los modelos, en `modelo_a.ogrfem2d` y
+  `modelo_b.ogrfem2d` (20 Q8). A: 0.00125 y 0.00375 m en la cabeza (la ficha), el mayor error en los
+  nudos, 7·10⁻¹³ de la cabeza; B: 0.001625 y 0.004875 m, (1 + ν)αΔT, 2·10⁻¹². Lo mide
+  `tests/test_cases_078_080_v0137.py`.

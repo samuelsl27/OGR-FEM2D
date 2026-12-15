@@ -47,7 +47,9 @@ writes them (the shortest text that reads back to the same number).
   thermal property of the materials, its conditions (without their names,
   by the place of their spans and stages, each with the content of its
   function of time) and, in a transient, the times of the stages; the heat
-  sections are always out (read from the results). Of spec 018 (D15): the times of the stages and the settings
+  sections are always out (read from the results). The thermal expansion of
+  spec 030 (D15), of a material or a liner property, is in when the thermal
+  analysis is enabled and it is not nought. Of spec 018 (D15): the times of the stages and the settings
   of the transient are in with a transient flow, mv with it, the retention
   with it or with a chi, and chi and se when given; out otherwise (a model
   without them keeps its fingerprint). Of spec 019 (D15): the consolidation of
@@ -365,6 +367,15 @@ def model_fingerprint(m) -> str:
     for x in d["materials"]:
         if "thermal" in x and x["thermal"] is None:
             x.pop("thermal")
+    # spec 030 (D15): the thermal expansion, in only when the thermal analysis is
+    # enabled and it is not nought, so a model without it keeps its fingerprint
+    enabled = heat is not None and heat["enabled"]
+    for x in d["materials"]:
+        if x.get("thermal") is not None and not x["thermal"].get("expansion"):
+            x["thermal"].pop("expansion", None)
+    for x in d.get("liner_properties", ()):
+        if not (enabled and x.get("expansion")):
+            x.pop("expansion", None)
     # spec 028 (D25): the dynamic analysis, in only when some stage is dynamic, with the
     # times of the stages, so a model without it keeps its fingerprint
     moving = [s.pop("dynamic", False) for s in d["stages"]]

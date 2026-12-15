@@ -2554,6 +2554,15 @@ ES = {
     "Its own initial temperature (°C; empty, the model's)":
         'Su propia temperatura inicial (°C; vacío, la del modelo)',
     'No thermal property': 'Sin propiedad térmica',
+    'Thermal expansion α (1/°C)': 'Dilatación térmica α (1/°C)',
+    'The linear thermal expansion α. With it the temperature of every stage after the first strains the material in the stress analysis, measured from the end of the first stage; in plane strain with its component out of the plane. 0: none.':
+        'La dilatación térmica lineal α. Con ella la temperatura de cada fase después de la '
+        'primera deforma el material en el análisis tensional, medida desde el final de la '
+        'primera fase; en deformación plana con su componente fuera del plano. 0: ninguna.',
+    'The linear thermal expansion α of its beams: with the thermal analysis, every component stretches (1 + ν) α ΔT from the temperature at the end of the first stage. 0: none; a geosynthetic has none.':
+        'La dilatación térmica lineal α de sus vigas: con el análisis térmico, cada componente '
+        'se alarga (1 + ν) α ΔT desde la temperatura del final de la primera fase. 0: ninguna; '
+        'un geosintético no tiene.',
     'Add Thermal Condition': 'Añadir condición térmica',
     'Temperature (°C)': 'Temperatura (°C)',
     'Heat flux on a segment (W/m², positive into the ground)':
@@ -2625,6 +2634,12 @@ ES = {
     'Axial heat flux': 'Flujo de calor axial',
     'Heat flux': 'Flujo de calor',
     'Temperature gradient': 'Gradiente de temperatura',
+    'Thermal strain': 'Deformación térmica',
+    'α ΔT since the end of the first stage (or since its element entered): the mean of the points of each element':
+        'α ΔT desde el final de la primera fase (o desde que entró su elemento): la media de los '
+        'puntos de cada elemento',
+    'Positive when it lengthens (a heating, α > 0)':
+        'Positiva cuando alarga (un calentamiento, α > 0)',
     'The heat of the stage: the temperature with the shape functions of each element, the flux and the gradient of its centre':
         'El calor de la fase: la temperatura con las funciones de forma de cada elemento, el '
         'flujo y el gradiente de su centro',

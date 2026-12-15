@@ -278,7 +278,11 @@ SI y fijas (D12).
   la temperatura de cada punto, lineal entre puntos y constante fuera; con ella `conductivity` no se
   usa), `capacity` (ρc, J/(m³·°C), sin defecto; la necesita un transitorio), `source` (W/m³, 0) e
   `initial` (su temperatura inicial, °C; `None`, la del modelo). Todo material del dominio de una
-  fase necesita su conductividad (se comprueba al calcular, D10).
+  fase necesita su conductividad (se comprueba al calcular, D10). Desde la spec 030, `expansion`
+  (α, la dilatación térmica lineal, 1/°C, 0: ninguna): con el análisis térmico, la temperatura de
+  cada fase después de la primera deforma el material en el análisis tensional (spec 030, D5–D10).
+- **`LinerProperty.expansion`** (spec 030, D9): la dilatación térmica de las vigas del revestimiento
+  (1/°C, 0); cada componente se alarga (1 + ν)αΔT. Un geosintético no tiene (se niega).
 - **`ThermalCondition(kind, span, vertex, active, values, h, function, name)`**: `temperature`
   (°C, en un tramo o un vértice), `flux` (en un tramo, W/m², positivo hacia dentro), `nodal_flux`
   (en un vértice, W/m; el anillo entero en axisimetría) y `convection` (en un tramo: el valor es la
@@ -658,3 +662,9 @@ cuando está activo, con el material o la propiedad de cada variable por su luga
   solo con el análisis térmico activado: los ajustes, la propiedad térmica de los materiales, las
   condiciones (sin nombres, sus tramos y fases por su lugar, con el contenido de su función del
   tiempo) y, en un transitorio, los tiempos de las fases; las secciones, nunca.
+
+### Versión 27 (spec 030, D15)
+
+- `expansion` en la propiedad `thermal` de cada material y en cada `liner_properties` (1/°C). Un
+  archivo de la 26 se lee con 0 (sin dilatación) y se escribe como 27. La huella lleva la dilatación
+  solo con el análisis térmico activado y si no es nula: un modelo sin ella guarda su huella.

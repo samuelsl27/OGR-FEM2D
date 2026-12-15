@@ -1282,9 +1282,13 @@ def thermal_values(m: md.Model) -> list[tuple[str, object, str]]:
     def why(same, code):
         return say("fem.deciding.thermal_default" if same else "fem.deciding.solver_user") + \
             "; " + say(code)
+    from . import thermal as _thermal
+    coupled = _thermal.expands(m)
     out = [(say("fem.deciding.thermal_mode"),
             say("fem.deciding.thermal_mode.transient" if s.transient
-                else "fem.deciding.thermal_mode.steady"), say("fem.deciding.thermal_mode.why")),
+                else "fem.deciding.thermal_mode.steady"),
+            say("fem.deciding.thermal_mode.why_coupled" if coupled
+                else "fem.deciding.thermal_mode.why")),
            (say("fem.deciding.thermal_adiabatic"), say("fem.deciding.thermal_adiabatic.value"),
             say("fem.deciding.thermal_adiabatic.why")),
            (say("fem.deciding.thermal_picard"), [s.tolerance, s.max_iterations],
@@ -1311,6 +1315,16 @@ def thermal_values(m: md.Model) -> list[tuple[str, object, str]]:
             out.append((say("fem.deciding.thermal_tensor", material=repr(mat.id)),
                         [p.ratio, p.angle] if not p.table else [list(r) for r in p.table],
                         say("fem.deciding.thermal_tensor.why")))
+    if coupled:
+        # spec 030 (D14): every expansion, nought included, and what it means
+        for mat in m.materials:
+            if mat.thermal is not None:
+                out.append((say("fem.deciding.thermal_expansion", material=repr(mat.id)),
+                            mat.thermal.expansion, say("fem.deciding.thermal_expansion.why")))
+        for x in m.liner_properties:
+            if x.tensile_stiffness is None:
+                out.append((say("fem.deciding.thermal_liner_expansion", property=repr(x.id)),
+                            x.expansion, say("fem.deciding.thermal_expansion.why")))
     return out
 
 

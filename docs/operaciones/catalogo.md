@@ -1196,7 +1196,10 @@ compression (kPa, both or neither: elastic) and unit_weight (kN/m3). In
 plane strain the modulus of a component is E / (1 - nu^2), per metre.
 A geosynthetic (formulation geosynthetic, spec 016, D5): no bending,
 tension only; its tensile_stiffness J (kN/m, no default), its
-tensile_strength (kN/m; none: elastic) and its tensile_residual.
+tensile_strength (kN/m; none: elastic) and its tensile_residual. The
+expansion (spec 030): the linear thermal expansion alpha of its beams
+(1/C, 0: none); with the thermal analysis every component stretches
+(1 + nu) alpha dT (a geosynthetic has none).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1210,6 +1213,7 @@ tensile_strength (kN/m; none: elastic) and its tensile_residual.
 | `tensile_stiffness` | `float o None` | `None` |
 | `tensile_strength` | `float o None` | `None` |
 | `tensile_residual` | `float o None` | `None` |
+| `expansion` | `float o None` | `None` |
 
 ### `material_assign` (edita)
 
@@ -2197,7 +2201,10 @@ anticlockwise, 0), or a table [[T, k1], ...] of the conductivity with
 the temperature (straight between its points, constant beyond them; an
 empty list removes it); capacity, the volumetric heat capacity rho c
 (J/m3/C; a transient needs it), source (W/m3, 0) and initial, its own
-initial temperature (C). ``clear`` removes the property.
+initial temperature (C); expansion, the linear thermal expansion alpha
+(1/C, 0: none; spec 030): with it the temperature of every stage after the
+first strains the material in the stress analysis. ``clear`` removes the
+property.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -2210,6 +2217,7 @@ initial temperature (C). ``clear`` removes the property.
 | `capacity` | `float o None` | `None` |
 | `source` | `float o None` | `None` |
 | `initial` | `float o None` | `None` |
+| `expansion` | `float o None` | `None` |
 | `clear` | `bool` | `False` |
 
 ### `thermal_run`

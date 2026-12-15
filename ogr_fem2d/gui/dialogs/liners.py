@@ -118,6 +118,13 @@ class LinerPropertiesDialog(QDialog):
         self.tensile_residual = QLineEdit()
         self.tensile_residual.setToolTip(tr("Empty: the strength itself (perfectly plastic)."))
         form.addRow(tr("Residual tensile strength"), self.tensile_residual)
+        # spec 030 (D9): the thermal expansion of its beams
+        self.expansion = QLineEdit()
+        self.expansion.setToolTip(tr(
+            "The linear thermal expansion α of its beams: with the thermal analysis, every "
+            "component stretches (1 + ν) α ΔT from the temperature at the end of the first "
+            "stage. 0: none; a geosynthetic has none."))
+        form.addRow(tr("Thermal expansion α (1/°C)"), self.expansion)
         right.addLayout(form)
         note = QLabel(tr(
             "Per metre of tunnel, in plane strain (modulus E/(1 - ν²)). A component is given by "
@@ -180,7 +187,8 @@ class LinerPropertiesDialog(QDialog):
         on = 0 <= k < len(m.liner_properties)
         for w in (self.name, self.colour, self.formulation, self.layers, self.table,
                   self.add_component, self.remove_component, self.delete_button,
-                  self.tensile_stiffness, self.tensile_strength, self.tensile_residual):
+                  self.tensile_stiffness, self.tensile_strength, self.tensile_residual,
+                  self.expansion):
             w.setEnabled(on)
         if not on:
             self.current = None
@@ -195,7 +203,7 @@ class LinerPropertiesDialog(QDialog):
         self.layers.setValue(p.layers)
         for w, v in ((self.tensile_stiffness, p.tensile_stiffness),
                      (self.tensile_strength, p.tensile_strength),
-                     (self.tensile_residual, p.tensile_residual)):
+                     (self.tensile_residual, p.tensile_residual), (self.expansion, p.expansion)):
             w.setText("" if v is None else units.number(v, ".6g"))
         self.table.setRowCount(len(p.components))
         for r, c in enumerate(p.components):
@@ -258,7 +266,8 @@ class LinerPropertiesDialog(QDialog):
         geo = {}
         for key, w in (("tensile_stiffness", self.tensile_stiffness),
                        ("tensile_strength", self.tensile_strength),
-                       ("tensile_residual", self.tensile_residual)):
+                       ("tensile_residual", self.tensile_residual),
+                       ("expansion", self.expansion)):
             text = w.text().strip()
             if text:
                 try:

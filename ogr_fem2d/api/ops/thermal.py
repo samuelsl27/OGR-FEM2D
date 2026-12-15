@@ -40,7 +40,7 @@ _SETTINGS = {"enabled": bool, "transient": bool, "initial": str, "initial_temper
              "theta": float, "lumped": bool, "steps": int, "growth": float, "tolerance": float,
              "max_iterations": int}
 _PROPERTY = {"conductivity": float, "ratio": float, "angle": float, "capacity": float,
-             "source": float, "initial": float}
+             "source": float, "initial": float, "expansion": float}
 UNITS = {"temperature": "C", "flux": "W/m2", "heat": "W per metre (J per metre in a transient)"}
 
 
@@ -85,17 +85,22 @@ def thermal_property_set(ws, material: str, project_id: Optional[str] = None,
                          conductivity: Optional[float] = None, ratio: Optional[float] = None,
                          angle: Optional[float] = None, table: Optional[list] = None,
                          capacity: Optional[float] = None, source: Optional[float] = None,
-                         initial: Optional[float] = None, clear: bool = False) -> dict:
+                         initial: Optional[float] = None, expansion: Optional[float] = None,
+                         clear: bool = False) -> dict:
     """The thermal property of a material: conductivity k1 (W/m/C, no
     default), ratio k2/k1 (1) and the angle of k1 from x (degrees,
     anticlockwise, 0), or a table [[T, k1], ...] of the conductivity with
     the temperature (straight between its points, constant beyond them; an
     empty list removes it); capacity, the volumetric heat capacity rho c
     (J/m3/C; a transient needs it), source (W/m3, 0) and initial, its own
-    initial temperature (C). ``clear`` removes the property."""
+    initial temperature (C); expansion, the linear thermal expansion alpha
+    (1/C, 0: none; spec 030): with it the temperature of every stage after the
+    first strains the material in the stress analysis. ``clear`` removes the
+    property."""
     values = {k: coerce_value(v, _PROPERTY[k], k) for k, v in
               dict(conductivity=conductivity, ratio=ratio, angle=angle, capacity=capacity,
-                   source=source, initial=initial).items() if v is not None}
+                   source=source, initial=initial, expansion=expansion).items()
+              if v is not None}
     if table is not None:
         values["table"] = tuple(points(table, "table")) if table else ()
     mid = coerce_value(material, str, "material")

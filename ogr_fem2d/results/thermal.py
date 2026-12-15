@@ -26,7 +26,11 @@ heat of a stage, its quantities, and the questions asked of it.
 * ``balance``: the heat that entered in the stage (D19) by the imposed
   temperatures, the convection, the fluxes and the sources, and the heat
   stored (J per metre, or W in a steady state);
-* ``history``: the instants and the temperature of every history point.
+* ``history``: the instants and the temperature of every history point;
+* **the thermal strain** (spec 030, D14): alpha dT since the reference (the
+  end of the first stage), linear, of every integration point when the
+  temperatures strain the model (``strain``), its mean in every element;
+  nought where nothing expands.
 
 Units: SI (spec 029, D12): C, W/m2, C/m, W per metre.
 
@@ -45,6 +49,7 @@ from . import quantities as qt
 
 THERMAL = "thermal"
 TEMPERATURE, HEAT_FLUX, GRADIENT = "temperature", "heat_flux", "temperature_gradient"
+THERMAL_STRAIN = "thermal_strain"
 _ZT = "Zienkiewicz and Taylor (2000), Eq. (7.18)"
 
 #: the quantities of the heat (D21)
@@ -60,9 +65,14 @@ CATALOGUE: tuple[qt.Quantity, ...] = (
                 "|q|, q = -k grad T", _ZT),
     qt.Quantity("temperature_gradient", THERMAL, GRADIENT, "Temperature gradient",
                 "Temperature gradient", "|grad T|", "spec 029"),
+    qt.Quantity("thermal_strain", THERMAL_STRAIN, THERMAL_STRAIN, "Thermal strain",
+                "Thermal strain",
+                "alpha dT since the end of the first stage, linear, the mean of the element "
+                "(tension positive: a heating lengthens)",
+                "Zienkiewicz and Taylor (2000), Eq. (4.26); spec 030"),
 )
 BY_ID = {q.id: q for q in CATALOGUE}
-UNITS = {TEMPERATURE: "°C", HEAT_FLUX: "W/m²", GRADIENT: "°C/m"}
+UNITS = {TEMPERATURE: "°C", HEAT_FLUX: "W/m²", GRADIENT: "°C/m", THERMAL_STRAIN: "—"}
 #: the five points of Gauss along a piece of a section, on [0, 1]
 _G5 = tuple((0.5 * (1.0 + x), 0.5 * w) for x, w in (
     (-0.906179845938664, 0.236926885056189), (-0.538469310105683, 0.478628670499366),
@@ -74,10 +84,11 @@ def get(quantity_id: str) -> qt.Quantity:
     return BY_ID[quantity_id]
 
 
-def as_stored(st, n_nodes: int | None = None) -> dict:
+def as_stored(st, n_nodes: int | None = None, strain=None) -> dict:
     """The heat of a stage (``model/thermal.StageThermal``) as the results
     file keeps it, on ``n_nodes`` nodes (those of the engine: the own nodes
-    of the liners after those of the mesh, NaN)."""
+    of the liners after those of the mesh, NaN); ``strain``, the thermal
+    strain of every integration point (spec 030, D14), or None."""
     n_el = len(st.gradient)
     tensor = np.full((n_el, 3), np.nan) if st.tensors is None else st.tensors
     temperature = np.asarray(st.temperature, dtype=float)
@@ -89,6 +100,7 @@ def as_stored(st, n_nodes: int | None = None) -> dict:
             "conductivity": np.asarray(tensor, dtype=float).reshape(-1, 3),
             "times": np.asarray(st.times, dtype=float),
             "history": np.asarray(st.history, dtype=float).reshape(len(st.times), -1),
+            "strain": None if strain is None else np.asarray(strain, dtype=float),
             "notes": dict(st.notes)}
 
 
@@ -129,6 +141,15 @@ class ThermalView:
             return np.hypot(q[:, 0], q[:, 1])
         if quantity == "temperature_gradient":
             return np.hypot(g[:, 0], g[:, 1])
+        if quantity == "thermal_strain":
+            # spec 030 (D14): the mean of the points of every element; nought
+            # where nothing expands, NaN out of the domain
+            out = np.where(self.active, 0.0, np.nan)
+            strain = self.data.get("strain")
+            if strain is not None and len(self.elements):
+                per = np.asarray(strain, dtype=float).reshape(len(self.elements), -1)
+                out = np.where(self.active, per.mean(axis=1), np.nan)
+            return out
         raise KeyError(f"{quantity!r} is not a quantity of the elements")
 
     def field(self, quantity: str, absolute: bool = False, level: int = 2):
@@ -194,6 +215,8 @@ class ThermalView:
                                 self.temperature[self.elements[e]]))
         if quantity == "temperature_gradient":
             return float(np.hypot(*self._gradient(e, local)))
+        if quantity == "thermal_strain":
+            return float(self.per_element(quantity)[e])
         q = self._flux(e, local)
         return float({"heat_flux_x": q[0], "heat_flux_y": q[1],
                       "heat_flux": math.hypot(*q)}[quantity])

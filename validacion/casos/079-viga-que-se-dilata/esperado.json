@@ -15,6 +15,6 @@
     "viga": {"E": 2.0e8, "nu": 0.0, "espesor": 0.1, "gamma": 77.0, "alpha": 5e-05},
     "columna": {"E": 1000.0, "nu": 0.0, "gamma": 0.0, "alpha": 5e-05, "k": 30.0},
     "temperaturas": [20.0, 60.0],
-    "malla": {"elemento": "Q8", "nx": 2, "ny": 20, "origen": "mapeada (regla 9)"}
+    "malla": {"elemento": "T6", "nx": 2, "ny": 20, "origen": "mapeada (regla 9)"}
   }
 }

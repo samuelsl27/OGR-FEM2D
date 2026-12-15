@@ -208,6 +208,9 @@ STATISTICS_OPTIONAL_ATTRS = ("kept",)
 STATISTICS_STATUSES = (COMPLETE, CANCELLED)
 #: the fields of the heat of a stage (optional; spec 029, D21)
 THERMAL_FIELDS = ("temperature", "gradient", "flux", "conductivity", "times", "history")
+#: and, when the temperatures strain the model (spec 030, D14), the thermal
+#: strain of every integration point since the reference (alpha dT, linear)
+THERMAL_OPTIONAL = ("strain",)
 #: the fields of the flow of a stage (optional; spec 017, D10)
 FLOW_FIELDS = ("head", "triangles", "parent", "velocity", "gradient", "kr", "permeability",
                "seepage_nodes", "fixed_nodes", "fixed_flux", "applied_nodes", "applied_flux")
@@ -795,6 +798,9 @@ class Writer:
         g = self._last.create_group("thermal")
         for name in THERMAL_FIELDS:
             _big(g, name, np.asarray(heat[name], dtype=float), self.level)
+        for name in THERMAL_OPTIONAL:                    # spec 030
+            if heat.get(name) is not None:
+                _big(g, name, np.asarray(heat[name], dtype=float), self.level)
         g.attrs["notes"] = json.dumps(heat["notes"], ensure_ascii=False)
 
     def add_ssr(self, stage: int, stage_id: str, settings: dict, workers: int,
@@ -1063,7 +1069,8 @@ def _stage_problems(g, where: str, sizes) -> list[str]:
             out.append(f"{where}: 'thermal' is not as written")
         elif tg["temperature"].shape != (n_nodes,) or tg["gradient"].shape != (n_el, 2) \
                 or tg["flux"].shape != (n_el, 2) or tg["conductivity"].shape != (n_el, 3) \
-                or tg["history"].ndim != 2 or tg["history"].shape[0] != tg["times"].shape[0]:
+                or tg["history"].ndim != 2 or tg["history"].shape[0] != tg["times"].shape[0] \
+                or ("strain" in tg and tg["strain"].shape != (n_pt,)):
             out.append(f"{where}: 'thermal' has fields of another shape")
     if "pore_pressure" in g and g["pore_pressure"].shape != (n_pt,):
         out.append(f"{where}: 'pore_pressure' is not one per integration point")
@@ -1317,6 +1324,7 @@ class Results:
                 return None
             tg = g["thermal"]
             out = {name: tg[name][()] for name in THERMAL_FIELDS}
+            out.update({name: tg[name][()] for name in THERMAL_OPTIONAL if name in tg})
             out["notes"] = json.loads(tg.attrs["notes"])
             return out
 

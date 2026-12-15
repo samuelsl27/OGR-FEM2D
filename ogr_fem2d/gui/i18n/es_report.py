@@ -1074,6 +1074,12 @@ ES = {
     "heat: steady or transient": "calor: estacionario o transitorio",
     "Heat": "Calor",
     "The thermal analysis": "El análisis térmico",
+    "The thermal expansion of {owner}": "La dilatación térmica de {owner}",
+    "{alpha} 1/C, from the temperature at the end of the first stage (spec 030)":
+        "{alpha} 1/°C, desde la temperatura del final de la primera fase (spec 030)",
+    "{stage}: the thermal strain": "{stage}: la deformación térmica",
+    "from {low} to {high} since the end of the first stage":
+        "de {low} a {high} desde el final de la primera fase",
     "{stage}: the heat": "{stage}: el calor",
     "temperature from {low} to {high} C, converged {converged}, {steps} steps; stored {stored}, entered by the temperatures {fixed}, by convection {convection}, by fluxes {flux}, by sources {source} (J per metre, or W in a steady state)":
         "temperatura de {low} a {high} °C, convergió {converged}, {steps} pasos; almacenado "
@@ -1113,6 +1119,16 @@ ES = {
     "k1 along the angle from x, k2 across it; a table gives k1 at the temperature of every point (spec 029, D10)":
         "k1 según el ángulo desde x, k2 en la perpendicular; una tabla da k1 a la temperatura de "
         "cada punto (spec 029, D10)",
+    "the heat does not depend on the stresses, and its temperatures strain the stress analysis of every stage after the first through the expansion of the materials and the liners (spec 030, D10)":
+        "el calor no depende de las tensiones, y sus temperaturas deforman el análisis "
+        "tensional de cada fase después de la primera con la dilatación de los materiales y los "
+        "revestimientos (spec 030, D10)",
+    "heat: the thermal expansion of material {material} (1/C)":
+        "calor: la dilatación térmica del material {material} (1/°C)",
+    "heat: the thermal expansion of liner property {property} (1/C)":
+        "calor: la dilatación térmica de la propiedad de revestimiento {property} (1/°C)",
+    "measured from the temperature at the end of the first stage, and an element or a beam that enters is born without it; in plane strain with its component out of the plane (a free column stretches (1 + nu) alpha dT), a beam (1 + nu) alpha dT in each component; joints, bolts, geosynthetics, infinite elements and links do not expand (spec 030, D5, D7, D9)":
+        "medida desde la temperatura del final de la primera fase, y un elemento o una viga que entra nace sin ella; en deformación plana con su componente fuera del plano (una columna libre se alarga (1 + nu) alfa dT), una viga (1 + nu) alfa dT en cada componente; juntas, bulones, geosintéticos, elementos infinitos y enlaces no se dilatan (spec 030, D5, D7, D9)",
     "it stays elastic beside a plastic ground (spec 028, D15)":
         "sigue elástica junto a un terreno plástico (spec 028, D15)",
     "dynamic stages: the highest harmonic frequency (Hz), the elements in its shortest shear wave and the steps in its period":

@@ -98,6 +98,9 @@ def property_problems(p) -> list[str]:
         out.append(f"the source {p.source!r} is not a finite number (W/m3)")
     if p.initial is not None and not finite(p.initial):
         out.append(f"the initial temperature {p.initial!r} is not a finite number")
+    if not finite(p.expansion):
+        out.append(f"the thermal expansion {p.expansion!r} is not a finite number (1/C; "
+                   "spec 030)")
     return out
 
 
@@ -563,4 +566,169 @@ def _said(s: md.ThermalSettings, r: th.ThermalResult) -> dict:
                    largest_step=float(max(r.steps)) if r.steps else 0.0)
     else:
         out.update(time=float(r.times[0]))
+    return out
+
+
+# ------------------------------------------------ the thermal strain (spec 030)
+#: what goes with every result of a model whose temperatures strain it (rule 12)
+EXPANSION_REFERENCE = ("the thermal strain is measured from the temperature at the end of the "
+                       "first stage; an element or a beam that enters is born without it "
+                       "(spec 030, D7)")
+EXPANSION_PLANE = ("in plane strain the thermal strain has its component out of the plane: "
+                   "a free column stretches (1 + nu) alpha dT (spec 030, D5)")
+EXPANSION_NONE = ("joints, bolts, geosynthetics, infinite elements and links do not expand "
+                  "(spec 030, D9)")
+
+
+def expands(m: md.Model) -> bool:
+    """Whether the temperatures strain the model (spec 030, D10): the thermal
+    analysis on, and some material or liner property with an expansion."""
+    if not enabled(m):
+        return False
+    return (any(getattr(x, "thermal", None) is not None and x.thermal.expansion
+                for x in m.materials)
+            or any(x.expansion for x in m.liner_properties))
+
+
+def _point_functions(engine):
+    """N of the nodes of an element at every point of the engine's rule
+    (g, n), in the order of the rule (solver.integration_points)."""
+    from ..engine.reference.quadrature import rule_for
+    n = engine.nodes_per_element
+    shape = SHAPES[n]
+    return np.array([shape.shape_functions(*p) for p, _w in rule_for(n, engine.analysis).points])
+
+
+def _node_temperatures(engine, temperature) -> np.ndarray:
+    """The temperature of every node of the engine: the mesh's, and an own
+    node of a liner (NaN in the heat) that of the node of the mesh in its
+    place (spec 030, D9)."""
+    t = np.full(len(engine.nodes), np.nan)
+    t[:len(temperature)] = np.asarray(temperature, dtype=float)[:len(engine.nodes)]
+    known = {tuple(engine.nodes[n]): n for n in range(len(temperature))
+             if math.isfinite(t[n])}
+    for n in range(len(t)):
+        if not math.isfinite(t[n]):
+            m_ = known.get(tuple(engine.nodes[n]))
+            if m_ is not None:
+                t[n] = t[m_]
+    return t
+
+
+def with_strains(m: md.Model, engine, heat, ctx=None):
+    """The engine's model with the thermal strain of every stage (spec 030,
+    D5-D9), from the heat of every stage (``stages``, one StageThermal each):
+    per integration point, in TOTALS since its element entered (D8),
+    eps(1) = 0 and eps(k) = eps(k - 1) + alpha (T(k) - T(k - 1)) with T
+    interpolated at the point by the shape functions of its element (D6) and
+    the alpha of its material in stage k; nought where the element is not
+    active, and in the stage it enters (D7). The beams the same at their
+    points, with the alpha of their liner property. Refuses (ModelError),
+    naming it, a stage whose heat is missing or did not converge, a law that
+    cannot take the strain (D4), and a dynamic or coupled stage with one
+    (D11)."""
+    from dataclasses import replace
+    from ..engine import model as em
+    from ..engine.reference import beam as bm
+    from ..engine.reference import thermal_strain as tsx
+    from . import liners as _liners
+    from . import translate
+    ctx = translate.context(m) if ctx is None else ctx
+    n_st = len(m.stages)
+    heat = list(heat)
+    for k in range(n_st):
+        st = heat[k] if k < len(heat) else None
+        if st is None or not st.converged:
+            raise md.ModelError([Problem(
+                "thermal", f"stage {m.stages[k].id!r}",
+                "its heat was not solved or did not converge: the thermal strain of the stress "
+                "analysis cannot be computed (spec 030)")])
+    index = {mat.id: i for i, mat in enumerate(m.materials)}
+
+    def alpha_of(i: int) -> float:
+        p = m.materials[i].thermal
+        return float(p.expansion) if p is not None else 0.0
+    big_n = _point_functions(engine) if engine.elements else np.zeros((0, 0))
+    elements = np.asarray(engine.elements, dtype=np.int64) if engine.elements else None
+    ppe = big_n.shape[0]
+    temps = [_node_temperatures(engine, heat[k].temperature) for k in range(n_st)]
+    # the beams: their liner property, their functions, their nodes' temperatures
+    lined = _liners.engine_liners(ctx)
+    props = {k: prop for k, prop, *_rest in _liners.runs(ctx)}
+    beam_alpha = [float(props[o].expansion) if o in props else 0.0 for o in lined.beam_liner]
+    beam_h = [np.array(bm.point_functions(len(b.nodes), engine.sections[b.section].formulation))
+              for b in engine.beams]
+    eps = np.zeros((len(engine.elements), ppe))
+    beam_eps = [np.zeros(len(h)) for h in beam_h]
+    stages = []
+    for k in range(n_st):
+        stage = engine.stages[k]
+        active = np.asarray(stage.active, dtype=bool)
+        beams_on = (np.ones(len(engine.beams), dtype=bool) if stage.beams_active is None
+                    else np.asarray(stage.beams_active, dtype=bool))
+        if k == 0 or elements is None:
+            eps[:] = 0.0
+        else:
+            before = np.asarray(engine.stages[k - 1].active, dtype=bool)
+            mats = np.asarray(ctx.element_materials(k, index))
+            alpha = np.array([alpha_of(int(i)) for i in mats])
+            both = active & before
+            dt = (temps[k][elements] - temps[k - 1][elements]) @ big_n.T      # (e, g)
+            grow = alpha[:, None] * dt
+            missing = both & (alpha != 0.0) & ~np.all(np.isfinite(grow), axis=1)
+            if missing.any():
+                e = int(np.flatnonzero(missing)[0])
+                raise md.ModelError([Problem(
+                    "thermal", f"stage {m.stages[k].id!r}",
+                    f"an element of the region of the assignment at {ctx.regions_of([e])[0]} "
+                    "has no temperature at its points (spec 030)")])
+            eps = np.where(both[:, None], eps + np.nan_to_num(grow), 0.0)
+        for j, b in enumerate(engine.beams):
+            if k == 0:
+                beam_eps[j][:] = 0.0
+                continue
+            was = (True if engine.stages[k - 1].beams_active is None
+                   else bool(engine.stages[k - 1].beams_active[j]))
+            if not (beams_on[j] and was):
+                beam_eps[j][:] = 0.0
+                continue
+            if beam_alpha[j]:
+                dt = beam_h[j] @ (temps[k][list(b.nodes)] - temps[k - 1][list(b.nodes)])
+                if not np.all(np.isfinite(dt)):
+                    raise md.ModelError([Problem(
+                        "thermal", f"stage {m.stages[k].id!r}",
+                        f"{_liners.owner_name(m, lined.beam_liner[j])} has no temperature at "
+                        "its nodes (spec 030, D9)")])
+                beam_eps[j] = beam_eps[j] + beam_alpha[j] * dt
+        stages.append(replace(stage, thermal_strains=tuple(float(x) for x in eps.ravel()),
+                              beam_thermal_strains=(tuple(tuple(float(x) for x in row)
+                                                          for row in beam_eps)
+                                                    if engine.beams else None)))
+    out = replace(engine, stages=tuple(stages))
+    # what refuses it (D4, D11), at the points that strain in a stage
+    for k in range(1, n_st):
+        now, then = np.asarray(out.stages[k].thermal_strains), np.asarray(
+            out.stages[k - 1].thermal_strains)
+        before = np.asarray(engine.stages[k - 1].active, dtype=bool)
+        straining = np.zeros(len(engine.elements), dtype=bool)
+        if ppe:
+            d = (now - np.where(np.repeat(before, ppe), then, 0.0)).reshape(-1, ppe)
+            straining = np.any(d != 0.0, axis=1)
+        beam_moves = any(any(a != b for a, b in zip(x, y)) for x, y in zip(
+            out.stages[k].beam_thermal_strains or (), out.stages[k - 1].beam_thermal_strains or ()))
+        if not (straining.any() or beam_moves):
+            continue
+        where = f"stage {m.stages[k].id!r}"
+        if engine.stages[k].dynamic is not None or any(em.coupled_elements(engine, k)):
+            raise md.ModelError([Problem(
+                "thermal", where, "a dynamic stage, or one coupled with the pore water, cannot "
+                                  "take a thermal strain (spec 030, D11)")])
+        mats = engine.stages[k].element_material or engine.element_material
+        for e in np.flatnonzero(straining):
+            why = tsx.refusal(engine.materials[mats[e]].law)
+            if why is not None:
+                model_mat = m.materials[ctx.element_materials(k, index)[e]]
+                raise md.ModelError([Problem(
+                    "thermal", f"material {model_mat.id!r}",
+                    f"in {where} its temperature changes and it has an expansion, but {why}")])
     return out

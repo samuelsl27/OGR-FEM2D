@@ -208,11 +208,13 @@ malla del modelo (los nudos propios de los revestimientos, NaN).
 | `conductivity` | E × 3, f8 | kxx, kyy y kxy de cada elemento en su centro (W/(m·°C)) |
 | `times` | T, f8 | los instantes de la fase: su comienzo y el final de cada paso (uno en un estacionario) |
 | `history` | T × P, f8 | la temperatura de cada punto de control en cada instante; NaN fuera del dominio |
+| `strain` (opcional, v0.0.135) | G, f8 | la deformación térmica lineal αΔT de cada punto de integración, acumulada desde el final de la primera fase (o desde que entró su elemento); solo cuando las temperaturas deforman el modelo (spec 030, D14) |
 | atributo `notes` | JSON | `mode` (estacionario o transitorio), θ, la capacidad, los pasos y su crecimiento, el comienzo y el final, el paso menor y el mayor, el campo inicial, las pasadas de Picard y si convergió, `balance` (`fixed`, `convection`, `flux`, `source`, `stored`: J por metro, o W en un estacionario; el anillo entero en axisimetría), los avisos (la cota de la capacidad consistente), las condiciones que no tocan el dominio (`ignored`), el contorno adiabático, `axisymmetric` y los puntos (`points`) |
 
 Las preguntas (`results/thermal.py`): la temperatura y el flujo en un punto (con las funciones de
 forma de su elemento), el calor por una sección (Gauss en cada trozo dentro de un elemento, positivo
-a la izquierda), el balance y las historias.
+a la izquierda), el balance y las historias; desde la spec 030, la deformación térmica de cada
+elemento (la media de sus puntos; nula donde nada se dilata).
 
 ### `/stages/NNNN/recovered/<tensor>` (opcional; `stress` y `strain`)
 

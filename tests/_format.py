@@ -36,7 +36,8 @@ every material, and ``theta`` to ``solver``. Version 15 (spec 020, D16) adds
 ``families`` to every material (``without_21``), and 23 (spec 027, D17)
 ``statistics`` at the top (``without_23``), and 25 (spec 028, D25) ``dynamics`` at the top and
 ``dynamic`` in every stage (``without_25``), and 26 (spec 029, D24) ``thermal`` at the top
-and in every material (``without_26``).
+and in every material (``without_26``), and 27 (spec 030, D15) ``expansion`` in the thermal
+property of every material and in every liner property (``without_27``).
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -57,9 +58,21 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def without_27(d: dict) -> dict:
+    """``d`` without what version 27 adds (spec 030, D15): ``expansion`` in the
+    thermal property of every material and in every liner property."""
+    for x in d["materials"]:
+        if x.get("thermal") is not None:
+            x["thermal"].pop("expansion", None)
+    for x in d.get("liner_properties", ()):
+        x.pop("expansion", None)
+    return d
+
+
 def without_26(d: dict) -> dict:
     """``d`` without what version 26 adds (spec 029, D24): ``thermal`` at the
-    top and in every material."""
+    top and in every material; and what came after."""
+    without_27(d)
     d.pop("thermal", None)
     for x in d["materials"]:
         x.pop("thermal", None)
@@ -118,7 +131,7 @@ def as_version_14(d: dict) -> dict:
 def as_version_13(d: dict) -> dict:
     """The content ``d`` of a file of version 15 or 14 (parsed), as version
     13 wrote it: the same dict, changed (spec 019, D15)."""
-    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26):
+    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27):
         as_version_14(d)
     for s in d["stages"]:
         s.pop("consolidation")
@@ -290,7 +303,7 @@ def lines_as_version_3(lines: list[str]) -> list[str]:
     add, and with its number: the lines version 3 wrote for the same model."""
     if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                                                                     19, 20, 21, 22, 23, 24, 25,
-                                                                    26)):
+                                                                    26, 27)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

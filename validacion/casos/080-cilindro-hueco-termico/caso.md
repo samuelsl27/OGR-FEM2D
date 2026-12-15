@@ -36,4 +36,7 @@ programa debería dar además los números del prototipo a redondeo.
 
 ## Seguimiento
 
-- [ ] Medido
+- [x] Medido (spec 030, T10, 2026-12-15, v0.0.137): **cumple**. El modelo, en `modelo.ogrfem2d` (16
+  Q8). u a 3.378·10⁻⁶ de max|u|; σ_r a 1.025·10⁻⁴, σ_θ a 1.543·10⁻⁴ y σ_z a 5.20·10⁻⁵ de max|σ_θ|: los
+  errores del prototipo de una dimensión a sus cuatro cifras, como se predijo. w, 2·10⁻¹⁶. Lo mide
+  `tests/test_cases_078_080_v0137.py`.

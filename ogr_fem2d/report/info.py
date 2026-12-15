@@ -1019,6 +1019,15 @@ def _thermal(m: md.Model, opened) -> Section | None:
     rows = [(say("fem.report.thermal_mode"),
              say("fem.deciding.thermal_mode.transient" if m.thermal.transient
                  else "fem.deciding.thermal_mode.steady"))]
+    from ..model import thermal as _thermal
+    if _thermal.expands(m):
+        # spec 030 (D14): every expansion that acts, of a material or a liner property
+        owners = [(f"{mat.id!r}", mat.thermal.expansion) for mat in m.materials
+                  if mat.thermal is not None and mat.thermal.expansion]
+        owners += [(f"{x.id!r}", x.expansion) for x in m.liner_properties if x.expansion]
+        for owner, alpha in owners:
+            rows.append((say("fem.report.thermal_expansion", owner=owner),
+                         say("fem.report.thermal_expansion.value", alpha=_n(alpha))))
     if opened is not None:
         try:
             r = opened.read_anyway()
@@ -1043,6 +1052,12 @@ def _thermal(m: md.Model, opened) -> Section | None:
                              flux=_n(b.get("flux", 0.0)), source=_n(b.get("source", 0.0)))))
             for w in n.get("warnings", []):
                 rows.append((say("fem.report.thermal_warning", stage=label), w))
+            strain = d.get("strain")
+            if strain is not None and np.isfinite(strain).any():
+                rows.append((say("fem.report.thermal_strain", stage=label),
+                             say("fem.report.thermal_strain.value",
+                                 low=_n(float(np.nanmin(strain))),
+                                 high=_n(float(np.nanmax(strain))))))
     return Section("thermal", say("fem.report.title.thermal"), tuple(rows))
 
 

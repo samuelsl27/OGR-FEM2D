@@ -118,7 +118,9 @@ CONVENTION = {STRESS: "compression positive", STRAIN: "shortening positive",
               "flow": "heads in m; pressure compression positive; velocities along +x and +y",
               # the heat (spec 029, results/thermal.py)
               "thermal": "temperature in C; the heat flux q = -k grad T along +x and +y, W/m2; "
-                         "the gradient in C/m"}
+                         "the gradient in C/m",
+              # the thermal strain (spec 030, D14)
+              "thermal_strain": "positive when it lengthens (a heating, alpha > 0)"}
 
 
 @dataclass(frozen=True)

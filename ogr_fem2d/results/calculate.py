@@ -280,10 +280,19 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
     ssr = _ssr_input(m, engine)
     statistics_input(m)
     # the heat of every stage (spec 029), refused before anything is written, and
-    # solved stage by stage with the stages (its translation is the model's)
+    # solved stage by stage with the stages (its translation is the model's); when
+    # its temperatures strain the model (spec 030), all of it first, and the engine
+    # takes the thermal strain of every stage (the heat does not depend on the
+    # stresses: Jaeger, Cook and Zimmerman 2007, §7.8)
     from ..model import thermal as _thermal
     _thermal.check(m)
     heat = _thermal.stages(m) if _thermal.enabled(m) else None
+    strains = None
+    if _thermal.expands(m):
+        solved = list(heat)
+        engine = _thermal.with_strains(m, engine, solved)
+        strains = [s.thermal_strains for s in engine.stages]
+        heat = iter(solved)
     began = time.monotonic()
     g = st.geometry(engine.nodes, engine.elements, engine.analysis)
     path = results_path(model_path)
@@ -333,7 +342,9 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                     st_heat = next(heat)
                     if st_heat is not None:
                         from . import thermal as rthermal
-                        w.add_thermal(rthermal.as_stored(st_heat, len(engine.nodes)))
+                        w.add_thermal(rthermal.as_stored(
+                            st_heat, len(engine.nodes),
+                            None if strains is None else strains[k]))
                 if ssr is not None and k == ssr.stage - 1:
                     before_ssr = outcome
                 if recovered:

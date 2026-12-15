@@ -148,7 +148,10 @@ settings (``enabled``, ``transient``, ``initial``, ``initial_temperature``,
 ``max_iterations``), its ``conditions`` (on a span or at a vertex, with the
 stages where they are ``active``, their ``values`` per stage, ``h`` and the
 ``function`` of time) and its heat ``sections``; a file of an earlier version
-is read with none, and is written back as 26.
+is read with none, and is written back as 26. 27 (spec 030, D15) adds
+``expansion`` (the linear thermal expansion, 1/C) to the ``thermal`` property
+of a material and to every liner property; a file of an earlier version is
+read with 0 (none), and is written back as 27.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -173,7 +176,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 26
+FORMAT_VERSION = 27
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -272,7 +275,8 @@ def to_dict(m: md.Model) -> dict:
                               "formulation": x.formulation, "layers": x.layers,
                               "components": [{k: getattr(c, k) for k in LINER_COMPONENT_KEYS}
                                              for c in x.components],
-                              **{k: getattr(x, k) for k in GEOSYNTHETIC_KEYS}}
+                              **{k: getattr(x, k) for k in GEOSYNTHETIC_KEYS},
+                              "expansion": x.expansion}
                              for x in m.liner_properties],
         "liners": [{"property": ln.property, "name": ln.name, "span": _span(ln.span),
                     "installed": _stage_map(m, ln.installed),
@@ -750,7 +754,8 @@ THERMAL_CONDITION_KEYS = ("kind", "name", "span", "vertex", "active", "values", 
 def thermal_property_dict(p) -> dict | None:
     if p is None:
         return None
-    return {**{k: getattr(p, k) for k in THERMAL_PROPERTY}, "table": [list(r) for r in p.table]}
+    return {**{k: getattr(p, k) for k in THERMAL_PROPERTY}, "table": [list(r) for r in p.table],
+            "expansion": p.expansion}
 
 
 def thermal_dict(m: md.Model) -> dict:
@@ -770,9 +775,12 @@ def _thermal_property(r, value, w):
     if value is None:
         return None
     w = f"{w}, thermal"
-    o = r.obj(value, w, tuple(THERMAL_PROPERTY) + ("table",))
+    expands = getattr(r, "version", FORMAT_VERSION) >= 27       # spec 030
+    o = r.obj(value, w, tuple(THERMAL_PROPERTY) + ("table",) + (("expansion",) if expands else ()))
     if o is None or not all([r.typed(o[k], f"{w}, {k}", _NUM, nullable=null)
                              for k, null in THERMAL_PROPERTY.items()]):
+        return False
+    if expands and not r.typed(o["expansion"], f"{w}, expansion", _NUM):
         return False
     rows = []
     for i, row in enumerate(r.lst(o["table"], f"{w}, table")):
@@ -781,7 +789,8 @@ def _thermal_property(r, value, w):
             return False
         rows.append(point)
     return md.ThermalProperty(**{k: (None if o[k] is None else float(o[k]))
-                                 for k in THERMAL_PROPERTY}, table=tuple(rows))
+                                 for k in THERMAL_PROPERTY}, table=tuple(rows),
+                              expansion=float(o["expansion"]) if expands else 0.0)
 
 
 def _thermal(r, value, stages) -> dict:
@@ -1270,6 +1279,8 @@ def _liner_properties(r, value):
         keys = ("id", "name", "color", "formulation", "layers", "components")
         if getattr(r, "version", FORMAT_VERSION) >= 11:
             keys += GEOSYNTHETIC_KEYS                  # spec 016
+        if getattr(r, "version", FORMAT_VERSION) >= 27:
+            keys += ("expansion",)                     # spec 030
         o = r.obj(x, w, keys)
         if o is None:
             continue
@@ -1290,6 +1301,9 @@ def _liner_properties(r, value):
         geo = {key: o[key] for key in GEOSYNTHETIC_KEYS if key in o}
         for key, v in geo.items():
             ok &= r.typed(v, f"{w}, {key}", _NUM, nullable=True)
+        if "expansion" in o:
+            ok &= r.typed(o["expansion"], f"{w}, expansion", _NUM)
+            geo["expansion"] = o["expansion"]
         if ok:
             out.append(md.LinerProperty(o["id"], o["name"], o["color"], o["formulation"],
                                         tuple(comps), o["layers"], **geo))

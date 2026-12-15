@@ -895,7 +895,8 @@ def liner_property_set(ws, project_id: Optional[str] = None, property: Optional[
                        components: Optional[list] = None,
                        tensile_stiffness: Optional[float] = None,
                        tensile_strength: Optional[float] = None,
-                       tensile_residual: Optional[float] = None) -> dict:
+                       tensile_residual: Optional[float] = None,
+                       expansion: Optional[float] = None) -> dict:
     """Create a liner property (without ``property``) or change one (spec
     013): name, colour, the formulation of its beams (euler_bernoulli, the
     default, or timoshenko), the layers of its plastic components (100 by
@@ -905,7 +906,10 @@ def liner_property_set(ws, project_id: Optional[str] = None, property: Optional[
     plane strain the modulus of a component is E / (1 - nu^2), per metre.
     A geosynthetic (formulation geosynthetic, spec 016, D5): no bending,
     tension only; its tensile_stiffness J (kN/m, no default), its
-    tensile_strength (kN/m; none: elastic) and its tensile_residual."""
+    tensile_strength (kN/m; none: elastic) and its tensile_residual. The
+    expansion (spec 030): the linear thermal expansion alpha of its beams
+    (1/C, 0: none); with the thermal analysis every component stretches
+    (1 + nu) alpha dT (a geosynthetic has none)."""
     given: dict = {}
     if name is not None:
         given["name"] = coerce_value(name, str, "name")
@@ -921,7 +925,7 @@ def liner_property_set(ws, project_id: Optional[str] = None, property: Optional[
         given["components"] = _components(components)
     for key, value in (("tensile_stiffness", tensile_stiffness),
                        ("tensile_strength", tensile_strength),
-                       ("tensile_residual", tensile_residual)):
+                       ("tensile_residual", tensile_residual), ("expansion", expansion)):
         if value is not None:
             given[key] = coerce_value(value, float, key)
     out: dict = {}

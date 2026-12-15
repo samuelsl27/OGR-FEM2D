@@ -675,6 +675,11 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec('fem.deciding.thermal_initial.why', 'uniform, or that of each material that gives its own, or the steady state of the first stage (spec 029, D6)'),
     _spec('fem.deciding.thermal_tensor', 'heat: the conductivity of material {material} (k2/k1 and the angle, or its table)'),
     _spec('fem.deciding.thermal_tensor.why', 'k1 along the angle from x, k2 across it; a table gives k1 at the temperature of every point (spec 029, D10)'),
+    # the thermal strain (spec 030, D10, D14)
+    _spec('fem.deciding.thermal_mode.why_coupled', 'the heat does not depend on the stresses, and its temperatures strain the stress analysis of every stage after the first through the expansion of the materials and the liners (spec 030, D10)'),
+    _spec('fem.deciding.thermal_expansion', 'heat: the thermal expansion of material {material} (1/C)'),
+    _spec('fem.deciding.thermal_liner_expansion', 'heat: the thermal expansion of liner property {property} (1/C)'),
+    _spec('fem.deciding.thermal_expansion.why', 'measured from the temperature at the end of the first stage, and an element or a beam that enters is born without it; in plane strain with its component out of the plane (a free column stretches (1 + nu) alpha dT), a beam (1 + nu) alpha dT in each component; joints, bolts, geosynthetics, infinite elements and links do not expand (spec 030, D5, D7, D9)'),
     # the reading of a record (spec 028, D17)
     _spec('fem.record.uneven', 'the interval of the record is not constant: from {least} to {most} s; it is taken as it is, straight between its points'),
     _spec('fem.record.shifted', 'the record starts at {start} s: its times are moved to start at 0'),
@@ -836,6 +841,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec('fem.report.thermal_stage', '{stage}: the heat'),
     _spec('fem.report.thermal_stage.value', 'temperature from {low} to {high} C, converged {converged}, {steps} steps; stored {stored}, entered by the temperatures {fixed}, by convection {convection}, by fluxes {flux}, by sources {source} (J per metre, or W in a steady state)'),
     _spec('fem.report.thermal_warning', '{stage}: a warning of the heat'),
+    _spec('fem.report.thermal_expansion', 'The thermal expansion of {owner}'),
+    _spec('fem.report.thermal_expansion.value', '{alpha} 1/C, from the temperature at the end of the first stage (spec 030)'),
+    _spec('fem.report.thermal_strain', '{stage}: the thermal strain'),
+    _spec('fem.report.thermal_strain.value', 'from {low} to {high} since the end of the first stage'),
     _spec('fem.report.consolidation_stage', '{stage}: consolidation and time (s)'),
     _spec('fem.report.consolidation_stage.value', '{consolidation}; time {time}'),
     _spec('fem.report.consolidation_result', '{stage}: the coupling'),
