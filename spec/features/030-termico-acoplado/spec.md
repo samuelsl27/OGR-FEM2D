@@ -1,5 +1,11 @@
 # Spec 030 — Térmico acoplado con la mecánica: la deformación térmica
 
+> **Cerrada por la propietaria el 2026-12-15** («Apruebo y cierra»): D1–D22 aprobadas, con la
+> partición de D1 (los borradores 033, 034 y 035); hecha en v0.0.134 a v0.0.137, los casos 078 a 080
+> dentro de tolerancia. Quedan anotados, sin hacer: la anomalía previa de la referencia, que no resuelve
+> una fase sin ningún grado de libertad libre (Rust sí), sin corregir; y los diálogos de la dilatación,
+> no revisados a mano, solo con los tests sin pantalla.
+>
 > **Hecha el 2026-12-15** (v0.0.134 a v0.0.137), **a falta del OK de la propietaria a D1–D22**: los
 > casos 078 a 080 cumplen con los números que se predijeron antes de medir (el 080, los errores del
 > prototipo de una dimensión a sus cuatro cifras). Lo encontrado: THM-15 y THM-16 dan αΔT porque la
@@ -237,7 +243,7 @@ y el calor, la 034; los contornos especiales y la temperatura estática, la 035.
 
 ## Criterios de finalización
 
-- [ ] D1–D22 aprobadas por la propietaria
+- [x] D1–D22 aprobadas por la propietaria (2026-12-15)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
 - [x] Cada ley admitida, con su test del mismo predictor (regla 8)
 - [x] Los casos 078–080 dentro de tolerancia, con su malla y su elemento fijados (regla 9)
