@@ -799,7 +799,9 @@ Edit or delete a boundary: delete, rename, change_type, set_closed,
 translate, move_vertex (point_xy to to_xy, in every boundary that has
 it), insert_vertex (point_xy on segment), delete_vertex (index),
 set_arc (segment, centre or null), set_divisions (segment, divisions
-or null).
+or null); and (spec 037, D10) rotate (angle in degrees about centre),
+scale (sx, and sy or sx, about centre), copy (moved by dx, dy: its id
+in ``copy``), set_vertices (vertices_xy).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -819,6 +821,10 @@ or null).
 | `divisions` | `int o None` | `None` |
 | `with_dependents` | `bool` | `False` |
 | `cut` | `bool` | `True` |
+| `angle` | `float o None` | `None` |
+| `sx` | `float o None` | `None` |
+| `sy` | `float o None` | `None` |
+| `vertices_xy` | `list o None` | `None` |
 
 ### `condition_default` (edita)
 

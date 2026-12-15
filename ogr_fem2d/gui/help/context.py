@@ -28,6 +28,9 @@ from PySide6.QtWidgets import QApplication, QDialog
 DIALOG_TOPICS = {
     # the model, the mesh, the calculation
     "ProjectSettingsDialog": "model", "CoordinatesDialog": "model", "ImportReportDialog": "model",
+    # spec 037 (D9, D10): the editing of the boundaries selected
+    "OffsetDialog": "model", "RotateDialog": "model", "ScaleDialog": "model",
+    "ConvertDialog": "model", "EditCoordinatesDialog": "model", "SelectionFilterDialog": "model",
     "MeshSetupDialog": "mesh", "SolverSettingsDialog": "compute", "ComputeWindow": "compute",
     # materials and laws
     "MaterialsDialog": "calc-plastic", "VariationsDialog": "calc-elastic",

@@ -315,16 +315,98 @@ def translate_boundary(m: md.Model, boundary_id: str, dx: float, dy: float) -> m
     b = _boundary(m, boundary_id)
     if not md._finite(dx, dy):
         _fail("boundary", md.boundary_name(b), f"({dx!r}, {dy!r}) is not two finite numbers")
+    return _transformed(m, b, lambda p: (p[0] + float(dx), p[1] + float(dy)))
+
+
+def _transformed(m: md.Model, b: md.Boundary, f) -> md.Model:
+    """``b`` with every vertex and arc centre taken through ``f`` (a
+    similarity: arcs stay arcs), and what is at its vertices with them
+    (spec 037, D10). Refused if it shares a vertex with another boundary."""
     for x in m.boundaries:
         if x.id != b.id and set(x.vertices) & set(b.vertices):
             _fail("shared_vertex", md.boundary_name(b),
                   f"shares a vertex with {md.boundary_name(x)}: moving it would pull them apart")
-    shift = lambda p: (p[0] + float(dx), p[1] + float(dy))
-    moved = {v: shift(v) for v in b.vertices}
+    moved = {v: f(v) for v in b.vertices}
     nb = replace(b, vertices=tuple(moved[v] for v in b.vertices),
-                 segments=tuple(replace(s, arc=None if s.arc is None else shift(s.arc))
+                 segments=tuple(replace(s, arc=None if s.arc is None else f(s.arc))
                                 for s in b.segments))
     out = _moved_references(_put(m, nb), moved, only=b.id)
+    _check(out, nb)
+    return out
+
+
+def rotate_boundary(m: md.Model, boundary_id: str, pivot, angle_deg: float) -> md.Model:
+    """The boundary turned ``angle_deg`` (counter-clockwise) about
+    ``pivot``, with what is at its vertices (spec 037, D10)."""
+    import math
+    b = _boundary(m, boundary_id)
+    px, py = _pt(pivot)
+    if not md._finite(px, py, angle_deg):
+        _fail("boundary", md.boundary_name(b), "the pivot and the angle must be finite numbers")
+    quarter = float(angle_deg) / 90.0
+    if quarter == round(quarter):                # a right angle: exact, no 6e-16 left
+        c, s = ((1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0))[int(round(quarter)) % 4]
+    else:
+        c, s = math.cos(math.radians(angle_deg)), math.sin(math.radians(angle_deg))
+    return _transformed(m, b, lambda p: (px + c * (p[0] - px) - s * (p[1] - py),
+                                         py + s * (p[0] - px) + c * (p[1] - py)))
+
+
+def scale_boundary(m: md.Model, boundary_id: str, pivot, sx: float,
+                   sy: float | None = None) -> md.Model:
+    """The boundary scaled by ``sx`` along x and ``sy`` along y (``sx`` when
+    not given) about ``pivot`` (spec 037, D10). An arc stays an arc only
+    under a uniform factor: with arcs, ``sx`` and ``sy`` must be equal."""
+    b = _boundary(m, boundary_id)
+    sy = sx if sy is None else sy
+    px, py = _pt(pivot)
+    if not md._finite(px, py, sx, sy) or sx <= 0.0 or sy <= 0.0:
+        _fail("boundary", md.boundary_name(b), "the factors must be positive numbers")
+    if sx != sy and any(s.arc is not None for s in b.segments):
+        _fail("boundary", md.boundary_name(b),
+              "has arcs: only a uniform factor keeps an arc an arc")
+    return _transformed(m, b, lambda p: (px + sx * (p[0] - px), py + sy * (p[1] - py)))
+
+
+def copy_boundary(m: md.Model, boundary_id: str, dx: float, dy: float) -> tuple[md.Model, str]:
+    """A copy of the boundary moved by (dx, dy), with its arcs and its
+    segment attributes, a new boundary of the same kind (spec 037, D10):
+    the model and the copy's id. Nothing at its vertices is copied."""
+    b = _boundary(m, boundary_id)
+    if not md._finite(dx, dy):
+        _fail("boundary", md.boundary_name(b), f"({dx!r}, {dy!r}) is not two finite numbers")
+    shift = lambda p: (p[0] + float(dx), p[1] + float(dy))
+    bid = next_id(m, b.kind)
+    out = add_boundary(m, b.kind, [shift(v) for v in b.vertices], b.closed,
+                       tuple(replace(s, arc=None if s.arc is None else shift(s.arc))
+                             for s in b.segments), bid, "")
+    return out, bid
+
+
+def set_vertices(m: md.Model, boundary_id: str, vertices) -> md.Model:
+    """The boundary's vertices written again, as a table gives them (spec
+    037, D10: Edit Coordinates). With as many vertices as before, each keeps
+    its segment attributes and what is at it moves with it; with another
+    number, the segment attributes go (arcs, divisions), and it is refused
+    if a condition or a load is on it (they would lose their place)."""
+    b = _boundary(m, boundary_id)
+    new = tuple(_pt(v) for v in vertices)
+    if len(new) == len(b.vertices):
+        moved = dict(zip(b.vertices, new))
+        for x in m.boundaries:
+            if x.id != b.id and any(v in moved and moved[v] != v for v in x.vertices):
+                _fail("shared_vertex", md.boundary_name(b),
+                      f"shares a moved vertex with {md.boundary_name(x)}")
+        nb = replace(b, vertices=new)
+        out = _moved_references(_put(m, nb), moved, only=b.id)
+        _check(out, nb)
+        return out
+    conds, lds = _dependents(m, b)
+    if conds or lds:
+        _fail("boundary", md.boundary_name(b),
+              "has conditions or loads on it: change its vertices one by one, or delete them")
+    nb = replace(b, vertices=new, segments=())
+    out = _put(m, nb)
     _check(out, nb)
     return out
 

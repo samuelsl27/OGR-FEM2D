@@ -153,6 +153,9 @@ class ModelView(QGraphicsView):
     clicked = Signal(float, float, object)
     #: a key pressed on the canvas (the tools take Esc, Enter, Backspace)
     key_pressed = Signal(object)
+    #: the left button let go, at its model coordinates (spec 037, D9, D11:
+    #: the end of a drag, a window of selection or a vertex dragged)
+    released = Signal(float, float)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -169,6 +172,12 @@ class ModelView(QGraphicsView):
         self.show_mesh = True
         #: the rulers along the top and the left of the canvas (spec 037, D7)
         self.show_ruler = False
+        #: the boundaries selected, drawn over the model (spec 037, D9)
+        self.selected: tuple = ()
+        self.selection_items: list = []
+        #: the window of selection being dragged, and the vertex being dragged
+        self.band_item = None
+        self.drag_item = None
         self.copy_items: list = []
         self.stage = 0
         self.model: md.Model | None = None
@@ -211,6 +220,63 @@ class ModelView(QGraphicsView):
             else:
                 self.show_extent(*EMPTY_EXTENT)
 
+    # ------------------------------------------------------------ selection (spec 037)
+    SELECTION_COLOUR = "#f08c00"
+
+    def set_selection(self, ids) -> None:
+        """Draw the boundaries ``ids`` as selected (over the model)."""
+        self.selected = tuple(ids)
+        scene = self.scene()
+        for item in self.selection_items:
+            if item.scene() is scene:
+                scene.removeItem(item)
+        self.selection_items = []
+        if self.model is None:
+            return
+        pen = QPen(QColor(self.SELECTION_COLOUR), 4.0)
+        pen.setCosmetic(True)
+        for b in self.model.boundaries:
+            if b.id in self.selected:
+                item = QGraphicsPathItem(_path(paths.boundary_line(b), False))
+                item.setPen(pen)
+                item.setZValue(20)
+                scene.addItem(item)
+                self.selection_items.append(item)
+
+    def show_band(self, corner, other) -> None:
+        """The window of selection from ``corner`` to ``other`` (None: off)."""
+        scene = self.scene()
+        if self.band_item is not None and self.band_item.scene() is scene:
+            scene.removeItem(self.band_item)
+        self.band_item = None
+        if other is None:
+            return
+        from PySide6.QtWidgets import QGraphicsRectItem
+        r = QRectF(QPointF(*corner), QPointF(*other)).normalized()
+        item = QGraphicsRectItem(r)
+        pen = QPen(QColor(self.SELECTION_COLOUR), 1.0, Qt.PenStyle.DashLine)
+        pen.setCosmetic(True)
+        item.setPen(pen)
+        item.setZValue(21)
+        scene.addItem(item)
+        self.band_item = item
+
+    def show_drag(self, start, end) -> None:
+        """A dashed line from a dragged vertex to where it goes (None: off)."""
+        scene = self.scene()
+        if self.drag_item is not None and self.drag_item.scene() is scene:
+            scene.removeItem(self.drag_item)
+        self.drag_item = None
+        if end is None:
+            return
+        item = QGraphicsLineItem(start[0], start[1], end[0], end[1])
+        pen = QPen(QColor(self.SELECTION_COLOUR), 2.0, Qt.PenStyle.DashLine)
+        pen.setCosmetic(True)
+        item.setPen(pen)
+        item.setZValue(21)
+        scene.addItem(item)
+        self.drag_item = item
+
     def show_extent(self, x0: float, y0: float, x1: float, y1: float) -> None:
         """Fit the rectangle (x0, y0)-(x1, y1) in the view."""
         self.fitInView(QRectF(x0, y0, x1 - x0, y1 - y0), Qt.AspectRatioMode.KeepAspectRatio)
@@ -234,6 +300,7 @@ class ModelView(QGraphicsView):
         self.ssr_area_items = {}
         self.seismic_item = None
         self.water_items, self.water_labels, self.ponded_items = {}, {}, []
+        self.selection_items, self.band_item, self.drag_item = [], None, None
         m = self.model
         if m is None:
             return
@@ -916,6 +983,9 @@ class ModelView(QGraphicsView):
             self._pan_from = None
             event.accept()
             return
+        if event.button() == Qt.MouseButton.LeftButton:
+            x, y = self.model_point(event.position())
+            self.released.emit(x, y)
         super().mouseReleaseEvent(event)
 
     def drawBackground(self, painter: QPainter, rect: QRectF) -> None:  # noqa: N802

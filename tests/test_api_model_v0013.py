@@ -59,6 +59,9 @@ EDITS = {
     "add_boundary": "boundary_add", "delete_boundary": "boundary_edit",
     "rename_boundary": "boundary_edit", "set_boundary_kind": "boundary_edit",
     "set_closed": "boundary_edit", "translate_boundary": "boundary_edit",
+    # spec 037 (D10): rotate, scale, copy and the vertices written again
+    "rotate_boundary": "boundary_edit", "scale_boundary": "boundary_edit",
+    "copy_boundary": "boundary_edit", "set_vertices": "boundary_edit",
     "move_vertex": "boundary_edit", "insert_vertex": "boundary_edit",
     "delete_vertex": "boundary_edit", "set_arc": "boundary_edit", "set_divisions": "boundary_edit",
     "add_material": "material_set", "set_material": "material_set",

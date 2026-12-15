@@ -23,14 +23,18 @@ la ayuda.
 
 ## Parte B — v0.0.151: atajos y varias ventanas
 
-- [ ] T7. **Los atajos** (D6), tras la decisión de la propietaria, con su tabla y su test.
-- [ ] T8. **Varias ventanas** (D8). Changelog v0.0.151, suite, commit.
+- [x] T7. **Los atajos** (D6), tras la decisión de la propietaria, con su tabla y su test.
+- [x] T8. **Varias ventanas** (D8). Changelog v0.0.151, suite, commit.
+
+  *T7 y T8 hechas el 2026-12-15* (CHANGELOG_v0.0.151): D6 decidida por la propietaria («Sí, así»).
 
 ## Parte C — v0.0.152: selección y edición
 
-- [ ] T9. **Seleccionar** (D9): clic, Mayús, ventana, filtro, resaltado, Suprimir.
-- [ ] T10. **Mover, copiar, girar, escalar, convertir y editar coordenadas** (D10), por operaciones.
-- [ ] T11. **Arrastrar vértices** (D11). Changelog v0.0.152, suite, commit.
+- [x] T9. **Seleccionar** (D9): clic, Mayús, ventana, filtro, resaltado, Suprimir.
+- [x] T10. **Mover, copiar, girar, escalar, convertir y editar coordenadas** (D10), por operaciones.
+- [x] T11. **Arrastrar vértices** (D11). Changelog v0.0.152, suite, commit.
+
+  *T9 a T11 hechas el 2026-12-15* (CHANGELOG_v0.0.152): las transformaciones por valores; por clics, no.
 
 ## Parte D — v0.0.153: vista, medida y anotaciones
 

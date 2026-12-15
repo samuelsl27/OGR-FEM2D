@@ -62,6 +62,7 @@ _ENTRIES = [
     _spec("fem.sh_table.shape",
           "sh_table is a list of rows [kappa, phi, c] of numbers (phi in degrees, c in kPa)."),
     _spec("fem.circle.one", "Give the radius or a point the circle goes through, one of the two."),
+    _spec("fem.vertices.few", "Give the vertices of the boundary: a list of two points or more."),
     _spec("fem.stage.index", "There is no place {index} for a stage: there are {count} stages, "
                              "from 0 to {count}."),
     _spec("fem.strata.shape", "strata[{index}] must be {{\"bottom\", \"unit_weight\", \"k\", \"kz\"}}."),

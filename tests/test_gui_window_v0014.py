@@ -84,7 +84,7 @@ EXCEPTIONS = {
         "the values (each said through tr())",
 }
 #: Spanish words that are the English ones
-SAME = {"Material", "XFEM", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "vertical",
+SAME = {"Material", "XFEM", "X (%s)", "Y (%s)", "dx (%s)", "dy (%s)", "General", "K", "Kz", "Material %d", "vertical",
         "horizontal",
         # the catalogue's names that are the same in Spanish (T31)
         "Sigma xx", "Sigma r (radial)", "Sigma yy", "Sigma z (axial)", "Tau xy", "Tau rz",

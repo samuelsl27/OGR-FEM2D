@@ -378,4 +378,24 @@ ES = {
         'Pone en el portapapeles lo que muestra el lienzo.',
     'Deletes the query drawn that the next click picks, and closes its window; the right button on a query does it too.':
         'Borra la consulta dibujada que elija el clic siguiente y cierra su ventana; el botón derecho sobre una consulta también lo hace.',
+    'Opens another window of the program, with a model of its own; several models can be open at once.':
+        'Abre otra ventana del programa, con su propio modelo; puede haber varios modelos abiertos a la vez.',
+    'Selects every boundary the selection filter lets be picked.':
+        'Selecciona todos los contornos que el filtro de selección deja elegir.',
+    'Chooses which kinds of boundary a click or a window of selection picks.':
+        'Elige qué clases de contorno elige un clic o una ventana de selección.',
+    'Deletes the boundaries selected (also the Delete key on the canvas); Undo brings them back.':
+        'Borra los contornos seleccionados (también la tecla Supr en el lienzo); Deshacer los recupera.',
+    'Moves the boundaries selected by (dx, dy), with what is at their vertices.':
+        'Mueve los contornos seleccionados en (dx, dy), con lo que hay en sus vértices.',
+    'Copies the boundaries selected, moved by (dx, dy); the copies are selected.':
+        'Copia los contornos seleccionados, movidos en (dx, dy); quedan seleccionadas las copias.',
+    'Turns the boundaries selected by an angle about a pivot (by default their centre).':
+        'Gira los contornos seleccionados un ángulo alrededor de un pivote (por defecto, su centro).',
+    'Scales the boundaries selected about a pivot; a boundary with arcs, by the same factor along x and y.':
+        'Escala los contornos seleccionados respecto a un pivote; un contorno con arcos, con el mismo factor en x y en y.',
+    'Turns the boundaries selected into another kind (external, excavation, material, stage, tension crack).':
+        'Convierte los contornos seleccionados en otra clase (exterior, excavación, material, fase, grieta de tracción).',
+    'The vertices of the boundary selected, in a table to edit, with Paste from a spreadsheet.':
+        'Los vértices del contorno seleccionado, en una tabla que se edita, con Pegar desde una hoja de cálculo.',
 }

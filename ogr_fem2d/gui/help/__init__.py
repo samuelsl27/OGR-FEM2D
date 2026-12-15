@@ -368,6 +368,8 @@ def menu_page(window: str, title: str) -> str:
     for key in dict(menu_entries(window))[title]:
         if key == RECENT_ENTRY:
             name, short, text = "Open Recent", "", RECENT_TEXT
+        elif key == WINDOWS_ENTRY:
+            name, short, text = "Open Windows", "", WINDOWS_TEXT
         else:
             (name, short), text = texts[key], said[key]
         rows.append(f"<tr><td><b>{escape(tr(name))}</b></td><td>{escape(short)}</td>"
@@ -416,6 +418,9 @@ def _tutorials() -> str:
 #: File > Open Recent, a submenu and not an action
 RECENT_ENTRY = "@recent"
 RECENT_TEXT = "The models opened last, kept on this computer; Clear the List empties it."
+#: Window > Open Windows, a submenu and not an action (spec 037, D8)
+WINDOWS_ENTRY = "@windows"
+WINDOWS_TEXT = "The windows of the program open now; choosing one brings it to the front."
 
 
 #: the first pages, in the order of the list: (key, title, body)

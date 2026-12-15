@@ -61,6 +61,10 @@ RESTRAINT_NAMES = {md.X: "Restrained in X", md.Y: "Restrained in Y",
                    md.XY: "Restrained in X and Y", md.FREE: "Free (no restraint)"}
 
 
+#: the windows opened with File > New Window, kept alive until they close
+_OPEN: list = []
+
+
 class MainWindow(QMainWindow):
     def __init__(self, session: Optional[Session] = None, parent=None):
         super().__init__(parent)
@@ -103,12 +107,17 @@ class MainWindow(QMainWindow):
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.assign_panel)
         self.assign_panel.hide()
         self.view.clicked.connect(self.tools.clicked)
+        self.view.released.connect(self.tools.released)      # spec 037, D9, D11
+        #: the boundaries selected, and the kinds a click may select (spec 037, D9)
+        self.selection: list[str] = []
+        self.selection_kinds: set = set(md.BOUNDARY_KINDS)
         self.view.cursor_moved.connect(self.tools.moved)
         self.view.key_pressed.connect(self.tools.key)
         # the X, Y field reads absolute, relative and polar points itself (ogr_ui 0.1.3),
         # from the reference the tools give it; the point comes absolute, in the units shown
         self.statusBar().manual_coords_submitted.connect(self.tools.typed_point)
         self._build_actions()
+        self._apply_shortcuts()
         self._build_menus()
         self._build_toolbar()
         self._wire_snap()                     # spec 037, D1: the toggles govern the canvas
@@ -126,6 +135,9 @@ class MainWindow(QMainWindow):
 
     def _mk(self, key: str, text: str, slot, icon_key: Optional[str] = None,
             shortcut: Optional[str] = None) -> QAction:
+        """An action of the window. Its keys are those of ``menus.SHORTCUTS``,
+        applied after every action is made (spec 037, D6); ``shortcut`` here
+        is overridden by the table."""
         act = QAction(tr(text), self)
         if icon_key:
             act.setIcon(icon(icon_key))
@@ -138,6 +150,7 @@ class MainWindow(QMainWindow):
 
     def _build_actions(self) -> None:
         self._mk("new", "New", self.act_new, "new_project", "Ctrl+N")
+        self._mk("new_window", "New Window", self.act_new_window, None, "Ctrl+Shift+N")
         self._mk("open", "Open...", self.act_open, "open_project", "Ctrl+O")
         self._mk("save", "Save", self.act_save, "save", "Ctrl+S")
         self._mk("save_as", "Save As...", self.act_save_as, "save_as", "Ctrl+Shift+S")
@@ -146,6 +159,18 @@ class MainWindow(QMainWindow):
         self._mk("import_dxf", "Import DXF...", lambda: self.act_import("DXF (*.dxf)"),
                  "import_dxf")
         self._mk("clear_recent", "Clear the List", self.act_clear_recent, None)
+        # spec 037 (D9, D10): the selection and the editing of boundaries
+        self._mk("select_all", "Select All", self.act_select_all, None)
+        self._mk("selection_filter", "Selection Filter...", self.act_selection_filter, None)
+        self._mk("delete_selected", "Delete Selected", self.delete_selected, "delete")
+        self._mk("move_boundary", "Move Boundary...", lambda: self.act_move_boundary(False),
+                 None)
+        self._mk("copy_boundary", "Copy Boundary...", lambda: self.act_move_boundary(True),
+                 "copy")
+        self._mk("rotate_boundary", "Rotate Boundary...", self.act_rotate_boundary, None)
+        self._mk("scale_boundary", "Scale Boundary...", self.act_scale_boundary, None)
+        self._mk("convert_boundary", "Convert Boundary...", self.act_convert_boundary, None)
+        self._mk("edit_coordinates", "Edit Coordinates...", self.act_edit_coordinates, None)
         # spec 037 (D2): the view as a figure
         self._mk("export_image", "Export Image...", self.act_export_image, None)
         self._mk("copy_image", "Copy Image", self.act_copy_image, "copy")
@@ -295,7 +320,7 @@ class MainWindow(QMainWindow):
             {"op": "bolt_delete"}), None)
         # the joints (spec 015)
         self._mk("joint_properties", "Joint Properties...", self.act_joint_properties, None)
-        self._mk("add_joint", "Add Joint", self.act_add_joint, None, "Ctrl+J")
+        self._mk("add_joint", "Add Joint", self.act_add_joint, None)
         self._mk("joints", "Joints...", self.act_joints, None)
         self._mk("joint_networks", "Joint Networks...", self.act_joint_networks, None)
         # the structural interfaces, the piles and the infinite boundary (spec 016)
@@ -308,16 +333,16 @@ class MainWindow(QMainWindow):
                  None)
         self._mk("define_materials", "Define Materials...", self.act_materials,
                  "define_materials")
-        self._mk("assign", "Assign Properties...", self.act_assign, "assign", "Ctrl+A")
+        self._mk("assign", "Assign Properties...", self.act_assign, "assign")
         t = self.tools
         self._mk("add_excavation", "Add Excavation", lambda: t.start(tc.DRAW, md.EXCAVATION),
-                 "add_polygon", "Ctrl+1")
+                 "add_polygon")
         self._mk("add_external", "Add External", lambda: t.start(tc.DRAW, md.EXTERNAL),
-                 "ext_boundary", "Ctrl+2")
+                 "ext_boundary")
         self._mk("add_material", "Add Material Boundary", lambda: t.start(tc.DRAW, md.MATERIAL),
-                 "mat_boundary", "Ctrl+3")
+                 "mat_boundary")
         self._mk("add_stage", "Add Stage Boundary", lambda: t.start(tc.DRAW, md.STAGE),
-                 "add_polyline", "Ctrl+4")
+                 "add_polyline")
         self._mk("add_tension_crack", "Add Tension Crack",
                  lambda: t.start(tc.DRAW, md.TENSION_CRACK), "tension_crack")
         self._mk("add_circle", "Add Circular Excavation",
@@ -352,6 +377,13 @@ class MainWindow(QMainWindow):
                ("water_table_add", "piezo_add", "add_tension_crack"),
                ("define_materials", "assign"), ("copy_image", "help"))
 
+    def _apply_shortcuts(self) -> None:
+        """The keys of ``menus.SHORTCUTS`` (spec 037, D6): the table rules;
+        an action not in it has none."""
+        for key, act in self._actions.items():
+            keys = menus.SHORTCUTS.get(key, ())
+            act.setShortcuts([QKeySequence(k) for k in keys])
+
     def _build_toolbar(self) -> None:
         from PySide6.QtWidgets import QToolBar
         tb = QToolBar(tr("Main"), self)
@@ -382,6 +414,10 @@ class MainWindow(QMainWindow):
             for entry in menus.MENUS.get(title, ()):
                 if entry == "-":
                     m.addSeparator()
+                elif entry == menus.WINDOWS:
+                    self.windows_menu = m.addMenu(tr("Open Windows"))
+                    self.windows_menu.aboutToShow.connect(self.fill_windows)
+                    self.fill_windows()
                 elif entry == menus.RECENT:
                     self.recent_menu = m.addMenu(tr("Open Recent"))
                     self.recent_menu.aboutToShow.connect(self.fill_recent)
@@ -520,6 +556,10 @@ class MainWindow(QMainWindow):
             self.refresh_tools()
         self._fill_stage_tabs(m)
         self.view.set_model(m, self.stage_tabs.currentIndex() if m is not None else 0)
+        ids = {b.id for b in m.boundaries} if m is not None else set()
+        self.selection = [i for i in self.selection if i in ids]
+        self.view.set_selection(self.selection)
+        self.refresh_selection_actions()
         if m is not None and not m.boundaries:
             self.statusBar().showMessage(
                 tr("Draw the external boundary: Boundaries > Add External."), 10000)
@@ -656,7 +696,7 @@ class MainWindow(QMainWindow):
         bar.osnap_toggled.connect(lambda on: setattr(self.tools.snap.settings, "osnap", bool(on)))
         bar.grid_toggled.connect(self.set_grid)
         self._snap_keys = []
-        for key, label in (("F8", bar.ortho), ("F3", bar.osnap)):
+        for key, label in (("F8", bar.ortho), ("F3", bar.osnap), (menus.SNAP_KEY, bar.snap)):
             sc = QShortcut(QKeySequence(key), self)
             sc.activated.connect(lambda lb=label: lb.setChecked(not lb.isChecked()))
             self._snap_keys.append(sc)
@@ -664,6 +704,149 @@ class MainWindow(QMainWindow):
     def act_show_mesh(self) -> None:
         self.view.show_mesh = self._actions["show_mesh"].isChecked()
         self.view.set_model(self.session.model)
+        self.view.set_selection(self.selection)
+
+    # ------------------------------------------------------------ selection (spec 037)
+    SELECTION_KEYS = ("move_boundary", "copy_boundary", "rotate_boundary", "scale_boundary",
+                      "convert_boundary", "edit_coordinates", "delete_selected")
+
+    def select(self, ids, add: bool = False) -> None:
+        """Select the boundaries ``ids`` (D9); with ``add``, a boundary
+        already selected is taken away and a new one added (Shift)."""
+        if add:
+            sel = list(self.selection)
+            for i in ids:
+                if i in sel:
+                    sel.remove(i)
+                else:
+                    sel.append(i)
+        else:
+            sel = list(dict.fromkeys(ids))
+        self.selection = sel
+        self.view.set_selection(sel)
+        self.refresh_selection_actions()
+        m = self.session.model
+        if sel and m is not None:
+            names = ", ".join(md.boundary_name(m.boundary(i)) for i in sel[:4])
+            more = "…" if len(sel) > 4 else ""
+            self.statusBar().showMessage(tr("Selected: %s") % (names + more), 8000)
+
+    def refresh_selection_actions(self) -> None:
+        if not hasattr(self, "_actions") or "move_boundary" not in self._actions:
+            return
+        why = tr("Select a boundary first: click it, or drag a window around it.")
+        for key in self.SELECTION_KEYS:
+            disabled_reasons.gate(self._actions[key], bool(self.selection), why)
+        disabled_reasons.gate(self._actions["edit_coordinates"], len(self.selection) == 1,
+                              tr("Select one boundary: Edit Coordinates edits one at a time."))
+        disabled_reasons.gate(self._actions["select_all"], self.session.model is not None,
+                              tr("There is no model: File > New."))
+
+    def act_select_all(self) -> None:
+        m = self.session.model
+        if m is not None:
+            self.select([b.id for b in m.boundaries if b.kind in self.selection_kinds])
+
+    def selection_filter_dialog(self):
+        from .dialogs.boundary_edit import SelectionFilterDialog
+        return SelectionFilterDialog(self.selection_kinds, self)
+
+    def act_selection_filter(self) -> None:
+        dlg = self.selection_filter_dialog()
+        if dlg.exec():
+            self.selection_kinds = dlg.allowed()
+            m = self.session.model
+            kinds = {b.id: b.kind for b in m.boundaries} if m is not None else {}
+            self.select([i for i in self.selection if kinds.get(i) in self.selection_kinds])
+
+    def selection_pivot(self) -> tuple[float, float]:
+        """The centre of the box of the boundaries selected, in the units shown."""
+        m = self.session.model
+        pts = [v for b in m.boundaries if b.id in self.selection for v in b.vertices]
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        return units.to_user(m, (0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))))
+
+    def _each_selected(self, op: str, **kwargs) -> int:
+        """``boundary_edit`` with ``op`` on each boundary selected: how many
+        were done (a refusal is said, and the others go on)."""
+        done = 0
+        for bid in list(self.selection):
+            if self._do("boundary_edit", boundary=bid, op=op, **kwargs) is not None:
+                done += 1
+        return done
+
+    def offset_dialog(self, copy: bool):
+        from .dialogs.boundary_edit import OffsetDialog
+        return OffsetDialog(copy, units.length_label(self.session.model), self)
+
+    def act_move_boundary(self, copy: bool = False) -> None:
+        """Move or copy the boundaries selected by (dx, dy) (D10)."""
+        dlg = self.offset_dialog(copy)
+        if not dlg.exec():
+            return
+        m = self.session.model
+        dx, dy = (units.from_user_value(m, dlg.values[k], units.Q.LENGTH) for k in ("dx", "dy"))
+        if not copy:
+            self._each_selected("translate", dx=dx, dy=dy)
+            return
+        new = []
+        for bid in list(self.selection):
+            got = self._do("boundary_edit", boundary=bid, op="copy", dx=dx, dy=dy)
+            if got is not None:
+                new.append(got["copy"])
+        self.select(new)
+
+    def rotate_dialog(self):
+        from .dialogs.boundary_edit import RotateDialog
+        return RotateDialog(self.selection_pivot(), units.length_label(self.session.model), self)
+
+    def act_rotate_boundary(self) -> None:
+        dlg = self.rotate_dialog()
+        if dlg.exec():
+            v = dlg.values
+            pivot = units.from_user(self.session.model, (v["px"], v["py"]))
+            self._each_selected("rotate", angle=v["angle"], centre=list(pivot))
+
+    def scale_dialog(self):
+        from .dialogs.boundary_edit import ScaleDialog
+        return ScaleDialog(self.selection_pivot(), units.length_label(self.session.model), self)
+
+    def act_scale_boundary(self) -> None:
+        dlg = self.scale_dialog()
+        if dlg.exec():
+            v = dlg.values
+            pivot = units.from_user(self.session.model, (v["px"], v["py"]))
+            self._each_selected("scale", sx=v["sx"], sy=v["sy"], centre=list(pivot))
+
+    def convert_dialog(self):
+        from .dialogs.boundary_edit import ConvertDialog
+        m = self.session.model
+        return ConvertDialog(m.boundary(self.selection[0]).kind, self)
+
+    def act_convert_boundary(self) -> None:
+        dlg = self.convert_dialog()
+        if dlg.exec():
+            self._each_selected("change_type", new_type=dlg.new_kind())
+
+    def coordinates_edit_dialog(self):
+        from .dialogs.boundary_edit import EditCoordinatesDialog
+        m = self.session.model
+        b = m.boundary(self.selection[0])
+        return EditCoordinatesDialog([units.to_user(m, v) for v in b.vertices],
+                                     units.length_label(m), self)
+
+    def act_edit_coordinates(self) -> None:
+        dlg = self.coordinates_edit_dialog()
+        if dlg.exec():
+            m = self.session.model
+            pts = [list(units.from_user(m, p)) for p in dlg.result_points]
+            self._do("boundary_edit", boundary=self.selection[0], op="set_vertices",
+                     vertices_xy=pts)
+
+    def delete_selected(self) -> None:
+        """Delete the boundaries selected (Del): one step of undo each."""
+        self._each_selected("delete")
+        self.select([])
 
     def show_error(self, err: Exception) -> None:
         """An operation's refusal, on the status bar (it does not insist,
@@ -769,6 +952,40 @@ class MainWindow(QMainWindow):
         files = [p] + [f for f in self.recent_files() if f != p]
         self._store_recent(files[:RECENT_MAX])
         self.fill_recent()
+
+    # ------------------------------------------------------------ windows (spec 037, D8)
+    def act_new_window(self) -> "MainWindow":
+        """File > New Window: another window of the program with a model of
+        its own (spec 006, D6: «una ventana principal por modelo, varias a
+        la vez»). Independent, not a view of the same model, as Slip2D's: two
+        windows on one model would let one change the results shown in the
+        other without a sign."""
+        win = MainWindow()
+        win.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        _OPEN.append(win)
+        win.destroyed.connect(lambda _o=None, w=win: _OPEN.remove(w) if w in _OPEN else None)
+        win.show()
+        win.raise_()
+        return win
+
+    @staticmethod
+    def open_windows() -> list:
+        """The windows of the program shown now, in their order."""
+        from PySide6.QtWidgets import QApplication
+        return [w for w in QApplication.topLevelWidgets()
+                if isinstance(w, MainWindow) and w.isVisible()]
+
+    def fill_windows(self) -> None:
+        """Window > Open Windows: every window of the program, this one
+        ticked; choosing one brings it to the front."""
+        menu = self.windows_menu
+        menu.clear()
+        for k, win in enumerate(self.open_windows() or [self], 1):
+            act = menu.addAction(f"&{k} {win.windowTitle()}")
+            act.setCheckable(True)
+            act.setChecked(win is self)
+            act.triggered.connect(lambda _c=False, w=win: (w.show(), w.raise_(),
+                                                           w.activateWindow()))
 
     def fill_recent(self) -> None:
         menu = self.recent_menu

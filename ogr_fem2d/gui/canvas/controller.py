@@ -38,9 +38,11 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+import math
+
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QPainterPath, QPen
-from PySide6.QtWidgets import QGraphicsPathItem
+from PySide6.QtWidgets import QApplication, QGraphicsPathItem
 
 from ogr_ui.canvas.snap_engine import SnapEngine, SnapPoint, SnapSettings, SnapShape
 from ogr_ui.i18n import tr
@@ -78,6 +80,10 @@ class ToolController:
         self.picked = None                      # (boundary, index, vertex) to move
         self.cursor = None
         self.snap = SnapEngine(SnapSettings(snap=True, ortho=False, osnap=False))
+        #: selection (spec 037, D9, D11): where the left button went down
+        #: with no tool, and the vertex grabbed there, if any
+        self.press = None
+        self.grabbed = None
         self._preview = None
         self.action: dict = {}
         self.bolt_head = None                   # the head of the bolt being placed
@@ -162,6 +168,72 @@ class ToolController:
     def moved(self, x: float, y: float) -> None:
         self.cursor = self.snapped(x, y) if self.mode in (DRAW, CIRCLE, BOLT) else (x, y)
         self._show_preview()
+        if self.mode == NONE and self.press is not None:
+            self.dragging_to(x, y)
+
+    # ------------------------------------------------------------ selection (spec 037)
+    #: how far (pixels) the button must travel to be a drag and not a click
+    DRAG_PX = 4.0
+
+    def _far(self, a, b) -> bool:
+        return math.dist(a, b) * self.view.pixels_per_unit() > self.DRAG_PX
+
+    def pressed(self, x: float, y: float) -> None:
+        """The left button down with no tool: a vertex of a boundary the
+        filter lets be picked is grabbed (to drag it, D11); else the start
+        of a click or of a window of selection (D9)."""
+        m = self.w.session.model
+        self.press, self.grabbed = (x, y), None
+        if m is None:
+            return
+        v = tools.pick_vertex(m, (x, y), self.tol)
+        if v is not None and m.boundary(v[0]).kind in self.w.selection_kinds:
+            self.grabbed = v
+
+    def dragging_to(self, x: float, y: float) -> None:
+        if not self._far(self.press, (x, y)):
+            return
+        if self.grabbed is not None:
+            self.view.show_drag(self.grabbed[2], self.snapped(x, y))
+        else:
+            self.view.show_band(self.press, (x, y))
+
+    def released(self, x: float, y: float) -> None:
+        """The left button up with no tool: a dragged vertex goes where it
+        was let go (snapped; one step of undo); a window selects what is
+        wholly inside it; a click selects the boundary under it (Shift adds
+        or takes away), and a click on nothing clears the selection."""
+        if self.mode != NONE or self.press is None:
+            return
+        start, grabbed = self.press, self.grabbed
+        self.press = self.grabbed = None
+        self.view.show_drag(None, None)
+        self.view.show_band(None, None)
+        add = bool(QApplication.keyboardModifiers() & Qt.KeyboardModifier.ShiftModifier)
+        m = self.w.session.model
+        if m is None:
+            return
+        far = self._far(start, (x, y))
+        if grabbed is not None and far:
+            to = self.snapped(x, y)
+            self.w.do("boundary_edit", boundary=grabbed[0], op="move_vertex",
+                      point_xy=list(grabbed[2]), to_xy=list(to))
+            return
+        if grabbed is not None:
+            self.w.select([grabbed[0]], add=add)
+            return
+        if far:
+            x0, x1 = sorted((start[0], x))
+            y0, y1 = sorted((start[1], y))
+            inside = [b.id for b in m.boundaries if b.kind in self.w.selection_kinds
+                      and all(x0 <= vx <= x1 and y0 <= vy <= y1 for vx, vy in b.vertices)]
+            self.w.select(inside, add=add)
+            return
+        s = tools.pick_segment(m, (x, y), self.tol)
+        if s is not None and m.boundary(s[0]).kind in self.w.selection_kinds:
+            self.w.select([s[0]], add=add)
+        elif not add:
+            self.w.select([])
 
     def start_place(self, action: dict) -> None:
         """Put ``action`` (a condition or a load, the window's) on what
@@ -219,6 +291,8 @@ class ToolController:
         if self.mode == NONE:
             if button == Qt.MouseButton.RightButton:
                 self.w.canvas_context(x, y)          # the object's menu (spec 037, D3)
+            else:
+                self.pressed(x, y)                   # select or drag (spec 037, D9, D11)
             return
         if self.mode == PLACE and button == Qt.MouseButton.LeftButton:
             self.place_at((x, y))
@@ -300,6 +374,12 @@ class ToolController:
     def key(self, key) -> bool:
         """A key of the canvas; True if it was a tool's."""
         if self.mode == NONE:
+            if key == Qt.Key.Key_Delete and self.w.selection:
+                self.w.delete_selected()            # spec 037, D9
+                return True
+            if key == Qt.Key.Key_Escape and self.w.selection:
+                self.w.select([])
+                return True
             return False
         if key == Qt.Key.Key_Escape:
             self.cancel()

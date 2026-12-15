@@ -38,6 +38,8 @@ ES = {
         "sh_table es una lista de filas [kappa, phi, c] de números (phi en grados, c en kPa).",
     'arcs[{index}] must be {{"segment": k, "centre": [x, y]}}.':
         'arcs[{index}] tiene que ser {{"segment": k, "centre": [x, y]}}.',
+    "Give the vertices of the boundary: a list of two points or more.":
+        "Dé los vértices del contorno: una lista de dos puntos o más.",
     "Give the radius or a point the circle goes through, one of the two.":
         "Da el radio o un punto por el que pase el círculo, uno de los dos.",
     "There is no place {index} for a stage: there are {count} stages, from 0 to {count}.":

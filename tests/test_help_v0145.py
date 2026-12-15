@@ -69,7 +69,8 @@ def _spanish():
 
 
 def _menu_keys(window):
-    return [(m, k) for m, keys in hp.menu_entries(window) for k in keys if k != hp.RECENT_ENTRY]
+    return [(m, k) for m, keys in hp.menu_entries(window) for k in keys
+            if k not in (hp.RECENT_ENTRY, hp.WINDOWS_ENTRY)]
 
 
 class TestEveryEntry:
@@ -101,7 +102,7 @@ class TestEveryEntry:
             for menu, keys in hp.menu_entries(window):
                 html = hp.page(f"menu-{window}-{menu}")
                 for k in keys:
-                    if k != hp.RECENT_ENTRY:
+                    if k not in (hp.RECENT_ENTRY, hp.WINDOWS_ENTRY):
                         assert texts[k][0].replace("&", "&amp;") in html, (menu, k)
 
     def test_a_missing_description_fails_the_census(self):
@@ -192,6 +193,7 @@ def _texts_of_the_help():
     out |= {g for g, _p in hp.GROUPS} | {title for _k, title, _b in hp.PAGES if title != hp.NAME}
     out |= {m for m, _k in hp.menu_entries("main")} | {m for m, _k in hp.menu_entries("interpret")}
     out.add(hp.RECENT_TEXT)
+    out.add(hp.WINDOWS_TEXT)
     return out
 
 

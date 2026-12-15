@@ -322,4 +322,7 @@ ES = {
         "Las versiones, con sus instaladores y sus notas, se publican en %s.",
     "The program does not look for them itself: it contacts no server.":
         "El programa no las busca por su cuenta: no contacta con ningún servidor.",
+    # spec 037 (D8)
+    "The windows of the program open now; choosing one brings it to the front.":
+        "Las ventanas del programa abiertas ahora; elegir una la trae al frente.",
 }

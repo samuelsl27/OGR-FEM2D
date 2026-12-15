@@ -44,11 +44,14 @@ PENDING: dict = {}
 
 #: where File > Open Recent goes (a submenu filled when it opens)
 RECENT = "@recent"
+#: where Window > Open Windows goes (a submenu filled when it opens; spec 037, D8)
+WINDOWS = "@windows"
 
 MENUS = {
-    "File": ("new", "open", RECENT, "-", "save", "save_as", "-", "import_slip2d",
+    "File": ("new", "new_window", "open", RECENT, "-", "save", "save_as", "-", "import_slip2d",
              "import_dxf", "-", "export_image", "-", "prefs", "-", "exit"),
-    "Edit": ("undo", "redo", "-", "copy_image"),
+    "Edit": ("undo", "redo", "-", "select_all", "selection_filter", "delete_selected", "-",
+             "copy_image"),
     "Mesh": ("mesh_setup", "-", "segment_divisions", "-", "mesh_discretize", "mesh_generate",
              "-", "mesh_reset"),
     "Loading": ("field_stress", "-", "add_distributed", "add_point", "delete_load", "-",
@@ -68,10 +71,12 @@ MENUS = {
              "-", "show_toolbar"),
     "Boundaries": ("add_excavation", "add_external", "add_material", "add_stage", "add_circle",
                    "-", "draw_arc", "coords_table", "finish_boundary", "-", "move_vertex",
-                   "insert_vertex", "delete_vertex", "delete_boundary", "-", "add_joint",
+                   "insert_vertex", "delete_vertex", "delete_boundary", "-", "move_boundary",
+                   "copy_boundary", "rotate_boundary", "scale_boundary", "convert_boundary",
+                   "edit_coordinates", "-", "add_joint",
                    "joint_networks", "delete_joint", "-", "add_interface", "add_pile", "-",
                    "infinite_boundary", "-", "add_tension_crack", "tension_crack_water"),
-    "Window": ("window_main", "window_compute", "interpret"),
+    "Window": ("window_main", "window_compute", "interpret", "-", WINDOWS),
     "Tools": ("agent_bridge", "-", "soon_tools"),
     # the dynamic analysis (spec 028, T13, D23); its histories are in Interpret > Dynamic
     "Dynamic": ("dynamic_settings", "dynamic_stages", "-", "time_functions", "dynamic_loads",
@@ -91,3 +96,34 @@ MENUS = {
     "Help": ("help", "tutorials", "validation_cases", "-", "check_updates", "-", "about"),
     **{menu: (key,) for menu, (key, _t, _w) in FUTURE.items()},
 }
+
+
+#: The keys of the window of the model (spec 037, D6, decided by the owner on
+#: 2026-12-15: «Sí, así»): OGR Slip2D's wherever the action is the same (spec
+#: 006 and the interface guide, §1), but F9 (Compute) and F10 (Interpret),
+#: which the help and the tutorials teach and which stay; Slip2D's keys of
+#: those two are added (Ctrl+T, Ctrl+I). The actions this program has and
+#: Slip2D has not take keys Slip2D does not use. The first key of each is the
+#: one the menu shows. A test holds the window to this table.
+SHORTCUTS = {
+    # the same as Slip2D
+    "new": ("Ctrl+N",), "open": ("Ctrl+O",), "save": ("Ctrl+S",),
+    "save_as": ("Ctrl+Shift+S",), "exit": ("Ctrl+Q",), "undo": ("Ctrl+Z",),
+    "redo": ("Ctrl+Y",), "zoom_all": ("F2",), "zoom_in": ("F5",), "zoom_out": ("F4",),
+    "show_grid": ("F7",), "help": ("F1",), "project_settings": ("Ctrl+J",),
+    "add_external": ("Ctrl+1",), "add_material": ("Ctrl+2",), "water_table_add": ("Ctrl+3",),
+    "piezo_add": ("Ctrl+5",), "add_tension_crack": ("Ctrl+6",),
+    # the two that stay, with Slip2D's as a second key
+    "compute": ("F9", "Ctrl+T"), "interpret": ("F10",), "report": ("F11", "Ctrl+I"),
+    # this program's own, on keys Slip2D does not use
+    "add_excavation": ("Ctrl+E",), "add_stage": ("Ctrl+Shift+E",),
+    "add_joint": ("Ctrl+Shift+J",), "assign": ("Ctrl+Shift+A",),
+    "mesh_setup": ("Ctrl+U",), "mesh_generate": ("Ctrl+M",), "add_liner": ("Ctrl+L",),
+    "add_bolt": ("Ctrl+B",), "new_window": ("Ctrl+Shift+N",),
+    # the selection (spec 037, D9): Slip2D's filter key, and the usual Select All
+    "selection_filter": ("Ctrl+F",), "select_all": ("Ctrl+A",),
+    # while drawing
+    "draw_arc": ("A",), "coords_table": ("T",),
+}
+#: the key of the general snap (SNAP of the status bar): Slip2D's F9 is Compute here
+SNAP_KEY = "Ctrl+F9"

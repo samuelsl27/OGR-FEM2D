@@ -38,6 +38,8 @@ ES = {
     "Grid": "Rejilla",
     "About OGR FEM2D...": "Acerca de OGR FEM2D...",
     # spec 037 (D2-D5, D7): figures, toolbar, ruler, context menus, queries
+    "New Window": "Nueva ventana",
+    "Open Windows": "Ventanas abiertas",
     "Export Image...": "Exportar imagen...",
     "Export Image": "Exportar imagen",
     "Copy Image": "Copiar imagen",

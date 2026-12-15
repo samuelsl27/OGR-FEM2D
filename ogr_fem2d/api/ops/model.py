@@ -39,7 +39,9 @@ from ..registry import OPERATIONS
 from ..workspace import edit, model_errors
 
 BOUNDARY_OPS = ("delete", "rename", "change_type", "set_closed", "translate", "move_vertex",
-                "insert_vertex", "delete_vertex", "set_arc", "set_divisions")
+                "insert_vertex", "delete_vertex", "set_arc", "set_divisions",
+                # spec 037 (D10)
+                "rotate", "scale", "copy", "set_vertices")
 
 
 def _opt(value, hint, where):
@@ -146,16 +148,21 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
                   point_xy: Optional[list] = None, to_xy: Optional[list] = None,
                   index: Optional[int] = None, segment: Optional[int] = None,
                   centre: Any = None, divisions: Optional[int] = None,
-                  with_dependents: bool = False, cut: bool = True) -> dict:
+                  with_dependents: bool = False, cut: bool = True,
+                  angle: Optional[float] = None, sx: Optional[float] = None,
+                  sy: Optional[float] = None, vertices_xy: Optional[list] = None) -> dict:
     """Edit or delete a boundary: delete, rename, change_type, set_closed,
     translate, move_vertex (point_xy to to_xy, in every boundary that has
     it), insert_vertex (point_xy on segment), delete_vertex (index),
     set_arc (segment, centre or null), set_divisions (segment, divisions
-    or null)."""
+    or null); and (spec 037, D10) rotate (angle in degrees about centre),
+    scale (sx, and sy or sx, about centre), copy (moved by dx, dy: its id
+    in ``copy``), set_vertices (vertices_xy)."""
     if op not in BOUNDARY_OPS:
         raise unknown("boundary_edit op", op, list(BOUNDARY_OPS))
     do_cut = coerce_value(cut, bool, "cut")
     added: list = []
+    copied: list = []
 
     def change(m):
         if op == "delete":
@@ -176,6 +183,25 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
         if op == "move_vertex":
             m = ed.move_vertex(m, point(point_xy, "point_xy"), point(to_xy, "to_xy"))
             return _cut(m, boundary, do_cut, added)
+        if op == "rotate":
+            m = ed.rotate_boundary(m, boundary, point(centre, "centre"),
+                                   coerce_value(angle, float, "angle"))
+            return _cut(m, boundary, do_cut, added)
+        if op == "scale":
+            m = ed.scale_boundary(m, boundary, point(centre, "centre"),
+                                  coerce_value(sx, float, "sx"), _opt(sy, float, "sy"))
+            return _cut(m, boundary, do_cut, added)
+        if op == "copy":
+            m, new_id = ed.copy_boundary(m, boundary, coerce_value(dx, float, "dx"),
+                                         coerce_value(dy, float, "dy"))
+            copied.append(new_id)
+            return _cut(m, new_id, do_cut, added)
+        if op == "set_vertices":
+            if not isinstance(vertices_xy, (list, tuple)) or len(vertices_xy) < 2:
+                raise InvalidArgument(say("fem.vertices.few"))
+            m = ed.set_vertices(m, boundary, [point(v, f"vertices_xy[{k}]")
+                                              for k, v in enumerate(vertices_xy)])
+            return _cut(m, boundary, do_cut, added)
         if op == "insert_vertex":
             return ed.insert_vertex(m, boundary, coerce_value(segment, int, "segment"),
                                     point(point_xy, "point_xy"))
@@ -188,7 +214,10 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
                                 _opt(divisions, int, "divisions"))
 
     handle, _m = edit(ws, project_id, say("fem.step.boundary_edit", op=op), change)
-    return {"project_id": handle.id, "boundary": boundary, "op": op, "cuts": added}
+    out = {"project_id": handle.id, "boundary": boundary, "op": op, "cuts": added}
+    if copied:
+        out["copy"] = copied[0]
+    return out
 
 
 # ------------------------------------------------------------- materials
