@@ -1,5 +1,10 @@
 # Spec 029 — Conducción de calor
 
+> **Cerrada por la propietaria el 2026-12-15** («Apruebo y cierra»): D1–D26 aprobadas; hecha en
+> v0.0.130 a v0.0.133, los casos 075 a 077 dentro de tolerancia. Quedan anotados, sin hacer: los
+> avisos del motor térmico salen en inglés en las notas (sin traducir) y la ventana térmica no se ha
+> revisado a mano, solo con los tests sin pantalla.
+>
 > **Hecha el 2026-12-15** (v0.0.130 a v0.0.133), **a falta del OK de la propietaria a D1–D26**: los
 > casos 075 a 077 cumplen con los números que predijo el prototipo antes de medir. Lo encontrado: el
 > centro de THM-01 es 200 °C exactos (no 200.11); la cota de la capacidad consistente es conservadora
@@ -263,7 +268,7 @@ D26. El acoplamiento con la mecánica, con el agua y el cambio de fase son la sp
 
 ## Criterios de finalización
 
-- [ ] D1–D26 aprobadas por la propietaria
+- [x] D1–D26 aprobadas por la propietaria (2026-12-15)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva (RF-5, fuera: D7)
 - [x] Los casos 075–077 dentro de tolerancia, con su malla, su elemento y sus pasos fijados
 - [x] Las identidades de la tabla, en verde y con dientes

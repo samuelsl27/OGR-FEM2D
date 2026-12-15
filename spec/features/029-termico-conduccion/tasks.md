@@ -70,3 +70,6 @@ propone la rama corta (AGENTS.md).
   *T10 y T11 hechas el 2026-12-15* (CHANGELOG_v0.0.133): los tres casos **cumplen** con los números del
   prototipo (075 A, 200 a 3·10⁻¹⁴; 075 B, 2.5·10⁻⁴ °C; 076, 0.130 %; 077, 0.061 y 0.013 °C); 5 tests. Las
   partes C y D van en un commit. Queda el OK de la propietaria a D1–D26.
+
+**Cerrada por la propietaria el 2026-12-15** («Apruebo y cierra»): D1–D26 aprobadas. El código es el
+de 2430d46. Sin subir.
