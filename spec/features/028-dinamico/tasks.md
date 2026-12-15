@@ -22,34 +22,42 @@ propone la rama corta (AGENTS.md).
 
 ## Parte A — v0.0.124: el motor
 
-- [ ] T1. **Las funciones del tiempo, la masa y Rayleigh** (`reference/dynamics.py`).
+- [x] T1. **Las funciones del tiempo, la masa y Rayleigh** (`reference/dynamics.py`).
 
   *Hecho cuando:* la masa total es exacta en T3, T6, Q4 y Q8, en plano y en axisimetría; la matriz
   del T3 es la de ZT (17.18); la concentrada, la de la Fig. 17.1 (T3, T6) y 3/76–16/76 (Q8); las dos
   frecuencias dan ζ en las dos; cada función vale lo que dice antes, dentro y después de su tabla.
-- [ ] T2. **El paso en `solve_stage`** (D3, D4, D7, D10, D11).
+- [x] T2. **El paso en `solve_stage`** (D3, D4, D7, D10, D11).
 
   *Hecho cuando:* el oscilador contra su forma cerrada con orden 2; la energía constante con γ = ½, β
   = ¼ y decreciente con γ > ½; el movimiento impuesto por sus tres caminos; un paso que se parte; la
   ley plástica; sin `dynamics`, los mismos bits.
-- [ ] T3. **La fase dinámica** (`model.Stage.dynamic`, `analysis`): el peso de golpe, la reacción del
+- [x] T3. **La fase dinámica** (`model.Stage.dynamic`, `analysis`): el peso de golpe, la reacción del
   apoyo soltado, la continuación entre fases, las historias y los máximos, las reglas de D19.
-- [ ] T4. **Las frecuencias naturales** (D21): la columna, f_i = (2i − 1)c/(4L); la viga biapoyada,
+- [x] T4. **Las frecuencias naturales** (D21): la columna, f_i = (2i − 1)c/(4L); la viga biapoyada,
   ω_n = n²π²√(EI/m)/L²; la masa participante suma la total.
-- [ ] T5. **Cierre de la parte A**: regla 7, `docs/motor/dinamico.md`, el changelog, la suite entera.
+- [x] T5. **Cierre de la parte A**: regla 7, `docs/motor/dinamico.md`, el changelog, la suite entera.
+
+  *T1 a T5 hechas el 2026-12-15* (CHANGELOG_v0.0.124): 31 tests; el oscilador con orden 2, la
+  energía a 10⁻⁹, la viga de DYN-03 al 1 %. Lo encontrado: la aceleración de lo que se mueve tiene que
+  pasar de una fase a otra (con ella, dos fases son una a 10⁻¹³; sin ella, a 10⁻³). Mutaciones, 8 de 8
+  (la de β en los revestimientos sobrevivió a la primera y trajo su test).
 
 ## Parte B — v0.0.125: los contornos
 
-- [ ] T6. **El contorno absorbente y la base flexible** (D12, D14).
+- [x] T6. **El contorno absorbente y la base flexible** (D12, D14).
 
   *Hecho cuando:* una onda P y otra S salen sin reflejarse; con otro medio detrás, (Z₁ − Z₂)/(Z₁ +
   Z₂); el estrato sobre la base flexible da su amplificación armónica cerrada; la onda incidente a la
   mitad da lo mismo que la de afloramiento.
-- [ ] T7. **El campo libre y el atado** (D15, D16).
+- [x] T7. **El campo libre y el atado** (D15, D16).
 
   *Hecho cuando:* el estrato con campo libre y con atado es la columna sola (Q4, redondeo; T6,
   medido); con los laterales fijos, no.
-- [ ] T8. **Los muelles, los amortiguadores y las masas** (D13), y el cierre de la parte B.
+- [x] T8. **Los muelles, los amortiguadores y las masas** (D13), y el cierre de la parte B.
+
+  *T6 a T8 hechas el 2026-12-15* (CHANGELOG_v0.0.125): 19 tests; el campo libre y el atado, iguales a
+  10⁻¹³ con Q4 y Q8 y a 8·10⁻⁴ con T6. Mutaciones, 8 de 8. Las partes A y B van en un commit.
 
 ## Parte C — v0.0.126: el modelo, el archivo, los resultados y las operaciones
 

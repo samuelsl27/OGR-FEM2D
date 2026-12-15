@@ -148,6 +148,15 @@ the next:
   direction, the stage says so (``unbounded``: Zienkiewicz and Taylor
   2000, p. 233, the displacement of such a load in plane strain depends on
   the size of the model);
+* the dynamic stages (spec 028; docs/motor/dinamico.md; dynamic.py): a
+  stage with ``Stage.dynamic`` starts from the stresses of the one before,
+  with what it changes acting at once; a support it lets go leaves its
+  reaction as a constant force (D11), and in a first stage that of the
+  initial state on the boundaries that absorb. No restraint is needed
+  against the rigid motions: the mass holds the piece. It carries the
+  velocities to the next dynamic stage, and gives ``StageOutcome.dynamic``.
+  ``natural_frequencies`` solves the free vibration of a stage. Without
+  them every number is the one of before, bit for bit;
 * progress and cancelling (spec 007, D10): ``progress(stage, iteration)``
   hears every iteration of every stage (the stage's index and the solver's
   ``Iteration``), and ``should_stop()`` is asked before every correction; a
@@ -160,10 +169,11 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
+from . import dynamic as dn
 from . import interface
 from .model import (AXISYMMETRIC, EngineModel, beams_active, bolt_hosts, bolts_active,
                     coupled_elements, held_of, joints_active, joints_on, links_active,
@@ -330,6 +340,8 @@ class StageOutcome:
     coupled: tuple[bool, ...] = ()
     duration: float = 0.0
     theta: float = 1.0
+    #: the dynamics of the stage (spec 028, D20), None in a static one
+    dynamic: dn.DynamicOutcome | None = None
 
 
 def axis_nodes(m: EngineModel) -> tuple[int, ...]:
@@ -697,10 +709,13 @@ def stage_from(m: EngineModel, i: int, before: StageOutcome | None,
 
 def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             before: StageOutcome | None = None, force: bool = False,
-            project_start: bool = False) -> Iterator[StageOutcome]:
+            project_start: bool = False, probe: Callable | None = None
+            ) -> Iterator[StageOutcome]:
     """``stages`` from stage ``first`` on, starting from ``before`` (None:
     the initial state); with ``force``, a stage with the data of the one
-    before is solved all the same."""
+    before is solved all the same. ``probe``, if given, is called with the
+    system of the first one and what it starts with, and nothing is
+    solved (``natural_frequencies``)."""
     validate(m)
     per_element = m.n_points // len(m.elements) if m.elements else 0
     axis = set(axis_nodes(m))
@@ -728,6 +743,11 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         excess_points = [0.0 if x is None else float(x) for x in before.excess_points]
     rule = rule_for(m.nodes_per_element, m.analysis) if m.elements else None
     all_points: list = []
+    # the dynamics (spec 028): what the stage before leaves, and the reactions of its
+    # supports (model dof -> force)
+    n_model = base + n_rot + n_bdofs
+    carried = None if before is None or before.dynamic is None else before.dynamic.carried
+    supports = {} if before is None else _support_forces(before, base)
     if before is None:
         stresses: list[Stress | None] = (list(m.initial_stresses)
                                          if m.initial_stresses is not None
@@ -911,7 +931,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             own = set(index) & constrained
             free = free_motions([m.nodes[n] for n in nodes], m.analysis,
                                 {index[d] for d in own}, len(spins))
-            if free and not (held_far & set(nodes)):
+            if free and not (held_far & set(nodes)) and stage.dynamic is None and probe is None:
                 raise InsufficientRestraintError(i, free, tuple(piece), len(whole) == 1,
                                                  tuple(piece_beams))
 
@@ -943,6 +963,20 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             load[2 * r] += load[2 * n]
             load[2 * r + 1] += load[2 * n + 1]
             load[2 * n] = load[2 * n + 1] = 0.0
+        released: dict[int, float] = {}
+        if stage.dynamic is not None:
+            # what the stage lets go leaves its reaction (spec 028, D11)
+            given = dict(carried.released) if carried is not None else {}
+            if i == 0:
+                given = _initial_supports(m, stage, per_element)
+            for d, r in supports.items():
+                given.setdefault(d, r)
+            kept = held | set(imposed_total) | {2 * x.node + x.component
+                                                for x in stage.dynamic.motions}
+            released = {d: r for d, r in given.items()
+                        if d in local_dof and d not in kept and r != 0.0}
+            for d, r in released.items():
+                load[root.get(d // 2, d // 2) * 2 + d % 2 if d < base else d] += r
         unbounded = (_unbounded(load[:base], balance, held | set(imposed_total))
                      if balance is not None else ())
         load = load[dofs]
@@ -1145,8 +1179,12 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 rotation_reactions=_rotation_reactions(reactions, turning, n_translations),
                 **construction, **extra, **water_outcome())
 
+        if probe is not None:
+            probe(engine_model, start, [tuple(states[g]) for g in points], beam_start, bolt_start,
+                  joint_start, link_start, active, local_dof, dofs, constrained)
+            return
         # a stage in which the strength of a joint starts acting is solved (D7)
-        if not force and i > 0 and same_data(stage, m.stages[i - 1]) and not any(
+        if not force and i > 0 and stage.dynamic is None and same_data(stage, m.stages[i - 1]) and not any(
                 joint.slip_from == i for joint in m.joints):
             yield unsolved()
             continue
@@ -1159,6 +1197,22 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         # the rest of its own for a later stage (an elastic stage between two
         # of Duncan-Chang, spec 022: the elastic laws keep none)
         stage_width = state_width(engine_model.materials)
+        moving = recorder = None
+        if stage.dynamic is not None:
+            if carried is None:
+                v0 = np.zeros(n_model)
+                v0[0:base:2], v0[1:base:2] = stage.dynamic.initial_velocity
+                carried = dn.Carried(np.zeros(n_model), v0, np.zeros(n_model))
+            moving, notes = dn.build(
+                m, i, stage, active, local_dof, len(dofs), system_beams, stresses, states,
+                per_element, constrained, increments, carried, dofs)
+            # a tie may hold one more dof: the solver's restraints are those of ``constrained``
+            engine_model = replace(engine_model, restrained=frozenset(
+                constrained - {x.dof for x in moving.motions}))
+            notes["released"] = len(released)
+            recorder = dn.Recorder(m, stage, active, local_dof, np.concatenate(
+                [displacement, rotations, bolt_displacement])[dofs], per_element)
+            increments = {}
         try:
             # a coupled stage has no line search and no regularized path
             # (spec 019, D12)
@@ -1171,7 +1225,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                         None if on_coupled else stage.line_search,
                                         [tuple(states[g])[:stage_width] for g in points],
                                         project_start=project,
-                                        regularized=None if on_coupled else stage.regularized,
+                                        regularized=(None if on_coupled or moving is not None
+                                                     else stage.regularized),
                                         initial_beam_states=beam_start,
                                         initial_bolt_states=bolt_start,
                                         initial_joint_states=joint_start,
@@ -1180,7 +1235,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                         duration=float(stage.duration) if on_coupled else 0.0,
                                         initial_coupling_states=(coupling_start if on_coupled
                                                                  else None),
-                                        imposed_at_start=p_imposed)
+                                        imposed_at_start=p_imposed, dynamics=moving,
+                                        observe=recorder)
         except solver.NoLoadError:
             yield unsolved()
             continue
@@ -1191,6 +1247,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         for k, d in enumerate(sliding):
             bolt_displacement[d] += solved[n_translations + len(turning) + k]
         _copy_to_aliases(displacement, root)
+        dynamic = None
+        if moving is not None:
+            dynamic, carried = _dynamic_outcome(m, stage, result.dynamics, recorder, dofs, root,
+                                                n_model, base, carried, released, notes)
         new: list[Stress | None] = [None] * m.n_points
         new_states: list[tuple[float, ...] | None] = [None] * m.n_points
         plastic = [False] * m.n_points
@@ -1243,8 +1303,105 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             tuple(stage.active), removed, tuple(result.increments),
             tuple(states), tuple(modes), regularized=result.regularized,
             rotation_reactions=_rotation_reactions(result.reactions, turning, n_translations),
-            **construction, **extra, **water_outcome())
+            dynamic=dynamic, **construction, **extra, **water_outcome())
+        supports = _support_forces(outcome, base)
         yield outcome
+
+
+def _support_forces(outcome: StageOutcome, base: int) -> dict[int, float]:
+    """The reactions of the end of a stage by dof of the model (spec 028,
+    D11): those of the nodes and of the rotations held."""
+    out = {2 * n + c: float(r[c]) for n, r in outcome.reactions.items() for c in (0, 1)}
+    out.update({base + r: float(x) for r, x in outcome.rotation_reactions.items()})
+    return out
+
+
+def _initial_supports(m: EngineModel, stage, per_element: int) -> dict[int, float]:
+    """What held the nodes of the boundaries that absorb, or that have a free
+    field, in the initial state (spec 028, D11), for a first stage that is
+    dynamic: the out-of-balance of that state (``initial_balance``) there."""
+    sides = [(a.element, a.side) for a in stage.dynamic.absorbing]
+    sides += [x for f in stage.dynamic.free_fields for x in f.sides]
+    if not sides or m.initial_stresses is None:
+        return {}
+    balance = initial_balance(m, per_element)
+    nodes = {n for e, side in sides for n in dn._side_nodes(m, e, side)}
+    return {2 * n + c: -float(balance[2 * n + c]) for n in nodes for c in (0, 1)}
+
+
+def _dynamic_outcome(m: EngineModel, stage, result, recorder, dofs, root, n_model: int,
+                     base: int, carried, released, notes):
+    """(the dynamic part of the outcome, what the next dynamic stage starts
+    from) of a stage solved: on the dofs of the model, a copy as its root."""
+    def whole(x, start=None) -> np.ndarray:
+        out = np.zeros(n_model) if start is None else np.array(start, dtype=np.float64)
+        out[dofs] = x
+        for n, r in root.items():
+            out[2 * n:2 * n + 2] = out[2 * r:2 * r + 2]
+        return out
+    velocity = whole(result.velocity)
+    acceleration = whole(result.acceleration)
+    after = dn.Carried(whole(result.displacement, carried.displacement), velocity, acceleration,
+                       tuple(result.column_states), dict(released))
+    largest = [tuple(float(x) for x in whole(v)[:base]) for v in recorder.largest]
+    d = stage.dynamic
+    return dn.DynamicOutcome(
+        d.start + d.duration, tuple(float(x) for x in velocity[:base]),
+        tuple(float(x) for x in acceleration[:base]), *largest,
+        np.asarray(recorder.times), recorder.records(), result.error, result.smallest_step,
+        result.largest_step, notes, after), after
+
+
+def natural_frequencies(m: EngineModel, i: int, n: int, gravity: float = dn.STANDARD_G,
+                        lumped: bool = False, variant: interface.Variant = solver.REFERENCE):
+    """The ``n`` lowest natural frequencies of stage ``i`` (spec 028, D21;
+    dynamics.Modes, its shapes on the translations of the model's nodes): the
+    elastic stiffness at the stress of the initial state, the supports of
+    the stage, what moves in it held, its springs and its masses, and no
+    damping (an absorbing boundary is then a free one)."""
+    from .reference import dynamics as dy
+    if not 0 <= i < len(m.stages):
+        raise ValueError(f"the model has no stage {i}")
+    if n < 1:
+        raise ValueError("at least one frequency")
+    stage = m.stages[i]
+    own = stage.dynamic if stage.dynamic is not None else dn.Dynamic(1.0)
+    stage = replace(stage, duration=0.0, drained=(),
+                    dynamic=replace(own, gravity=gravity, lumped=lumped))
+    # the stage alone: the ones before it change the stresses, not this stiffness
+    alone = replace(m, stages=m.stages[:i] + (stage,))
+    found: list = []
+
+    def probe(model, start, states, beam_start, bolt_start, joint_start, link_start, active,
+              local_dof, dofs, constrained) -> None:
+        n_model = 2 * len(m.nodes) + m.n_rotations + m.n_bolt_dofs
+        rest = dn.Carried(*(np.zeros(n_model) for _ in range(3)))
+        all_stresses = (list(m.initial_stresses) if m.initial_stresses is not None
+                        else [(0.0, 0.0, 0.0, 0.0)] * m.n_points)
+        per = m.n_points // len(m.elements) if m.elements else 0
+        width = state_width(model.materials)
+        system, _notes = dn.build(alone, i, stage, active, local_dof, len(dofs), model.beams,
+                                  all_stresses, [(0.0,) * max(width, 1)] * m.n_points, per,
+                                  constrained, {}, rest, dofs)
+        k = solver.start_stiffness(model, start, [s[:width] for s in states], variant, beam_start,
+                                   bolt_start, joint_start, link_start)
+        if system.springs is not None:
+            k = k + system.springs
+        tie = system.tie(len(dofs))
+        out = (set(constrained) | {x.dof for x in system.motions}
+               | {a for a, _b in system.ties})
+        free = np.array([d for d in range(len(dofs)) if d not in out], dtype=np.int64)
+        modes = dy.natural_modes(dy.folded(k, tie), dy.folded(system.mass, tie), free, n,
+                                 2 * len(model.nodes))
+        shapes = np.zeros((len(modes.frequencies), 2 * len(m.nodes)))
+        shape = modes.shapes[:, tie]
+        for d, at in local_dof.items():
+            if d < 2 * len(m.nodes):
+                shapes[:, d] = shape[:, at]
+        found.append(dy.Modes(modes.frequencies, shapes, modes.mass_x, modes.mass_y))
+    for _ in _stages(alone, variant, None, None, first=i, probe=probe):
+        pass
+    return found[0]
 
 
 def _mobility(material, water_unit_weight: float) -> tuple[float, float, float]:

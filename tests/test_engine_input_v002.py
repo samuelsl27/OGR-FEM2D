@@ -443,4 +443,6 @@ HS_WET = m.Material(_HS(6e4, 0.25, 0.5, 100.0, 0.0, 0.6, 0.0, 0.9, 0.0, 4e4, 1.5
                     permeability=(1e-6, 1e-6, 0.0), undrained=True)
 CASES.update({
     "hardening_soil": (replace(square(6), materials=(HS_WET,)), "elements"),
+    # spec 028: a dynamic stage that lasts nothing
+    "dynamic": (with_stage(square(), dynamic=m.Dynamic(0.0)), "stage 0"),
 })

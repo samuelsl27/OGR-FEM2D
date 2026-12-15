@@ -206,6 +206,19 @@ failed (the forced path raises its own, RegularizedPathError). With
 ``regularized`` None, or a stage that converges, nothing of this happens and
 every number is the same, bit for bit (RF-12).
 
+A dynamic stage (spec 028; dynamics.py): with ``dynamics``, each increment
+is a step of time, its share of the stage's duration. The load of the stage,
+``external_load``, acts whole from the start (what it changes against the
+stage before is suddenly there: the weight of a column, an excavation), and
+the forces that change in time, at their value at the end of the step; the
+inertia, the damping and the springs join the internal forces and the
+tangent after everything else, so the iterations, the cuts (a step in two),
+the brittle drop and the structures work as in any stage. The residual is
+divided by the largest force of the stage so far (``Dynamics.scale``). The
+tangent is factorised only when its values change: in an elastic stage, once
+for every length of step. There is no regularized path in it, and no stage
+"with no load". Without ``dynamics`` nothing of this runs, bit for bit.
+
 Progress and cancelling (spec 007, D10): ``progress`` hears every iteration
 and ``should_stop`` is asked before every correction. Neither changes a
 number.
@@ -273,6 +286,7 @@ from scipy.sparse.linalg import splu
 from .. import interface
 from . import beam as bm
 from . import coupling as cp
+from . import dynamics as dy
 from . import bolt as bt
 from . import joint as jt
 from . import infinite as inf
@@ -763,6 +777,8 @@ class StageResult:
     #: the coupling (spec 019): the excess of every pressure dof at the end,
     #: in the order of ``Coupling.dofs`` (the sorted pressure dofs)
     coupling_states: list = field(default_factory=list)
+    #: how a dynamic stage ended (spec 028; dynamics.DynamicResult), or None
+    dynamics: dy.DynamicResult | None = None
 
 
 def element_kind(model: Model):
@@ -1385,6 +1401,76 @@ def _norm(v, free) -> float:
     return float(np.sqrt(np.sum(v[free] ** 2)))
 
 
+def _factorised_own(solver, values, number: int, iteration: int):
+    """The variant's own solver with ``values`` factorised."""
+    try:
+        empty = solver.factorize(values)
+    except RuntimeError as err:
+        raise SingularTangentError(number, iteration, str(err)) from None
+    if empty:
+        raise SingularTangentError(number, iteration,
+                                   f"{empty} degrees of freedom with no stiffness")
+    return solver
+
+
+def start_stiffness(model: Model, stresses, states, variant: interface.Variant = REFERENCE,
+                    beam_states=None, bolt_states=None, joint_states=None, link_states=None):
+    """The stiffness of a system with no increment, from its stresses and the
+    states of its points and structures (spec 028, D21): the elastic one,
+    or the tangent of the start where a law depends on the stress."""
+    n_dofs = model.n_dofs
+    rows, cols, values = [np.zeros(0, np.int64)], [np.zeros(0, np.int64)], [np.zeros(0)]
+    if model.elements:
+        points = integration_points(model)
+        g = geometry(model, points)
+        width = state_width(model.materials)
+        start, zero = np.array(stresses, dtype=np.float64), np.zeros(n_dofs)
+        prepared = variant.prepare(g)
+        got = (prepared.update(start, zero, np.array(states, dtype=np.float64).reshape(
+            len(points), width)) if width else prepared.update(start, zero))
+        r, c = interface.stiffness_pattern(g)
+        rows.append(r)
+        cols.append(c)
+        values.append(np.asarray(got.stiffness, dtype=np.float64).ravel())
+    if model.beams or model.bolts or model.joints or model.links:
+        group = _Structures(model, n_dofs)
+        r, c = group.pattern()
+        at = group.start(beam_states, bolt_states, joint_states, None, link_states)
+        rows.append(np.asarray(r, dtype=np.int64))
+        cols.append(np.asarray(c, dtype=np.int64))
+        values.append(np.asarray(group.update(at, np.zeros(n_dofs)).values, dtype=np.float64))
+    return coo_matrix((np.concatenate(values), (np.concatenate(rows), np.concatenate(cols))),
+                      shape=(n_dofs, n_dofs)).tocsr()
+
+
+def _dynamics_of(system: dy.SystemDynamics, model: Model, prepared, stresses, states, width: int,
+                 rows, cols, structures, structure_states, external_load, n_dofs: int, free
+                 ) -> dy.Dynamics:
+    """The dynamics of a stage (spec 028) from the state it starts with: the
+    out-of-balance of the start gives its acceleration, and the tangent with
+    no increment of the points, with the elastic one of the beams, the K of
+    the damping of Rayleigh (D8)."""
+    start = np.array(stresses, dtype=np.float64)
+    balance = (np.asarray(prepared.internal_forces(start), dtype=np.float64)
+               - np.asarray(external_load, dtype=np.float64))
+    if structures is not None:
+        balance = balance + np.asarray(structures.internal_forces(structure_states))
+    k = None
+    if system.beta:
+        zero = np.zeros(n_dofs)
+        values = np.asarray((prepared.update(start, zero, states) if width
+                             else prepared.update(start, zero)).stiffness, dtype=np.float64).ravel()
+        r, c = rows[:len(values)], cols[:len(values)]
+        if model.beams:
+            beams = bm.Beams(model.beams, n_dofs)
+            b_rows, b_cols = beams.pattern()
+            r = np.concatenate([r, np.asarray(b_rows, dtype=np.int64)])
+            c = np.concatenate([c, np.asarray(b_cols, dtype=np.int64)])
+            values = np.concatenate([values, np.asarray(beams.elastic_values(), dtype=np.float64)])
+        k = coo_matrix((values, (r, c)), shape=(n_dofs, n_dofs)).tocsr()
+    return dy.Dynamics(system, n_dofs, k, balance, free)
+
+
 def solve_stage(model: Model, initial_stresses: list[Stress],
                 external_load: list[float], steps: int, tolerance: float,
                 max_iterations: int, max_cuts: int = 0,
@@ -1401,7 +1487,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 initial_joint_states=None, initial_infinite_states=None,
                 initial_link_states=None, duration: float = 0.0,
                 initial_coupling_states=None,
-                imposed_at_start: dict[int, float] | None = None) -> StageResult:
+                imposed_at_start: dict[int, float] | None = None,
+                dynamics: dy.SystemDynamics | None = None,
+                observe: Callable | None = None) -> StageResult:
     """Solve one stage from ``initial_stresses`` (one per integration point,
     in integration_points() order; the displacements start at zero) to the
     TOTAL ``external_load`` (one value per dof; on the restrained and imposed
@@ -1466,6 +1554,12 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     imposed whole in the first increment of the stage and held after it: the
     excess of a node that starts draining goes to nought at once (D8).
 
+    ``dynamics`` makes it a dynamic stage (spec 028; the module's notes),
+    without coupling, ``imposed`` nor ``regularized``; ``observe``, if given,
+    hears every step converged, the start first: (time of the functions, the
+    displacement since the start of the stage, the dynamics.Dynamics, the
+    stresses).
+
     ``progress``, if given, hears every iteration (an ``Iteration``); it
     decides nothing, and the numbers are the same with it and without it.
     ``should_stop``, if given, is asked before every correction: when it says
@@ -1501,7 +1595,25 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     if (set(imposed) | set(at_start)) & model.restrained or set(imposed) & set(at_start):
         raise ValueError("a dof is both restrained and imposed")
     constrained = set(model.restrained) | set(imposed) | set(at_start)
-    free = np.array([i for i in range(n_dofs) if i not in constrained],
+    if dynamics is not None:
+        if imposed or at_start or regularized is not None or duration or model.coupling:
+            raise ValueError("a dynamic stage has no coupling, no regularized path, and its "
+                             "imposed motion in its dynamics (spec 028, D10, D19)")
+        moved = {motion.dof for motion in dynamics.motions}
+        if len(moved) != len(dynamics.motions) or moved & constrained:
+            raise ValueError("a dof is moved twice, or moved and restrained")
+        constrained |= moved
+        # a tied dof moves with another: not an unknown, its equation added to that one's
+        tie = dynamics.tie(n_dofs)
+        tied = {k for k, _master in dynamics.ties}
+        if any((k in constrained) != (int(tie[k]) in constrained) or int(tie[k]) in tied
+               for k in tied):
+            raise ValueError("a tied dof and the one it moves with are both held or both free, "
+                             "and nothing is tied to a tied one (spec 028, D16)")
+        tied -= constrained
+    else:
+        tie, tied = None, set()
+    free = np.array([i for i in range(n_dofs) if i not in constrained and i not in tied],
                     dtype=np.int64)
     du_imposed = np.zeros(n_dofs)
     for dof, value in imposed.items():
@@ -1551,6 +1663,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     # later one, factorise the variant's tangent, as in a coupled stage
     stress_dependent = any(getattr(law, "stress_dependent", False)
                            for law in (tuple(model.materials) + tuple(model.point_laws or ())))
+    # the dynamics (spec 028), made below once the forces of the start are known
+    moving_mass: list = [None]
 
     def update(start, states, du, number, iteration):
         """The variant's call of an iteration, with the state only when a
@@ -1564,6 +1678,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         if beams is not None:
             beam_last[0] = beams.update(beam_now[0], du)
             result = _WithBeams(result, beam_last[0])
+        if moving_mass[0] is not None:
+            result = moving_mass[0].add(result, du)
         if width and result.states is None:
             raise TypeError(f"the {variant.name} variant does not carry the state "
                             "variables a law of the model keeps (spec 008, D2)")
@@ -1577,6 +1693,13 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         b_rows, b_cols = beams.pattern()
         rows = np.concatenate([rows, np.asarray(b_rows, dtype=np.int64)])
         cols = np.concatenate([cols, np.asarray(b_cols, dtype=np.int64)])
+    if dynamics is not None:
+        moving_mass[0] = _dynamics_of(dynamics, model, prepared, initial_stresses, states0, width,
+                                      rows, cols, beams, beam_first, external_load, n_dofs, free)
+        rows = np.concatenate([rows, moving_mass[0].rows])
+        cols = np.concatenate([cols, moving_mass[0].cols])
+        if tied:
+            rows, cols = tie[rows], tie[cols]
     # the variant's own linear solver, if it has one (spec 011, B2): the Rust one assembles
     # the free part with a map and factorises with faer's sparse LU; else SuperLU, here
     own = None if coupled is not None else getattr(variant, "linear_solver", None)
@@ -1600,6 +1723,19 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     def factorise_values(values, number: int, iteration: int):
         """The tangent of an iteration from the stiffness of every point
         (the pattern ``rows``, ``cols``)."""
+        if dynamics is not None:
+            # a dynamic stage (spec 028) too, with either solver
+            values = np.asarray(values, dtype=np.float64)
+            if last_factorised[0] is not None and np.array_equal(values, last_factorised[0]):
+                return last_factorised[1]
+            last_factorised[0] = None
+            if tangent_solver is None:
+                got = factorise_tangent(coo_matrix((values, (rows, cols)),
+                                                   shape=(n_dofs, n_dofs)), number, iteration)
+            else:
+                got = _factorised_own(tangent_solver, values, number, iteration)
+            last_factorised[0], last_factorised[1] = values.copy(), got
+            return got
         if tangent_solver is None:
             if coupled is not None:
                 values = np.asarray(values, dtype=np.float64)
@@ -1611,14 +1747,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 return got
             return factorise_tangent(coo_matrix((values, (rows, cols)),
                                                 shape=(n_dofs, n_dofs)), number, iteration)
-        try:
-            empty = tangent_solver.factorize(values)
-        except RuntimeError as err:
-            raise SingularTangentError(number, iteration, str(err)) from None
-        if empty:
-            raise SingularTangentError(number, iteration,
-                                       f"{empty} degrees of freedom with no stiffness")
-        return tangent_solver
+        return _factorised_own(tangent_solver, values, number, iteration)
 
     def factorise_tangent(matrix: coo_matrix, number: int, iteration: int):
         """The tangent of an iteration; singular, the increment fails (T2).
@@ -1641,12 +1770,13 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         except RuntimeError as err:
             raise SingularTangentError(number, iteration, str(err)) from None
 
-    if coupled is None and not stress_dependent:
+    if coupled is None and not stress_dependent and dynamics is None:
         k_elastic, elastic = _elastic_of(model, free, factorise)
     else:
         k_elastic = elastic = None          # a coupled stage: below, from the variant's
 
     start0 = np.array(initial_stresses, dtype=np.float64)
+    started_with = start0
     if project_start is None or isinstance(project_start, (bool, np.bool_)):
         if project_start:
             start0 = np.array(update(start0, states0, np.zeros(n_dofs), 0, 0)[0].stresses,
@@ -1660,7 +1790,11 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             projected = np.array(update(start0, states0, np.zeros(n_dofs), 0, 0)[0].stresses,
                                  dtype=np.float64)
             start0 = np.where(mask[:, None], projected, start0)
-    if coupled is not None or stress_dependent:
+    if dynamics is not None and start0 is not started_with:
+        # points returned to their surface (a material that changes): its out-of-balance too
+        moving_mass[0].restart(np.asarray(prepared.internal_forces(start0))
+                               - np.asarray(prepared.internal_forces(started_with)))
+    if (coupled is not None or stress_dependent) and dynamics is None:
         # the elastic stiffness of a coupled stage (spec 019): the variant's
         # tangent with no increment (elastic: every point inside or on its
         # surface) and the coupling's of the instant, factorised only if an
@@ -1701,7 +1835,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         level = max(level, float(np.linalg.norm(excess_force)))
     if beams is not None and beams.infinites is not None:
         level = max(level, in_force)
-    if scale <= NO_LOAD * level:
+    if scale <= NO_LOAD * level and dynamics is None:
         # Imposed displacements that move nothing free can still strain the
         # model (every node of a block moved alike over a joint, spec 015,
         # T3; found then, decided by the owner on 2026-12-08): the force
@@ -1729,6 +1863,11 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         search)."""
         searches_before = searched[0]
         target = f_start + factor * load
+        size, floor_level = scale, level
+        if dynamics is not None:
+            # the step of time (spec 028): the loads at its end, what moves
+            changing, du_moved = moving_mass[0].begin(before, factor)
+            target = f_end + changing
         # the step of time of the increment (spec 019, D4): the instant
         # keeps the elastic factorisation, a step longer than nought does not
         moving = False
@@ -1758,18 +1897,33 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                                         result.internal_forces, result.plastic)
             if _yielding(result) or refresh:
                 solver = factorise_values(result.stiffness.ravel(), number, 0)
-        elif refresh:
+        elif refresh and dynamics is None:
             first = update(start, start_states, du, number, 0)[0]
             solver = factorise_values(first.stiffness.ravel(), number, 0)
+        if dynamics is not None:
+            # the prediction of the step, with what moves where it is
+            refresh, f_before = True, f_int
+            du = du_moved
+            result, states, modes = update(start, start_states, du, number, 0)
+            stresses, f_int, plastic = (result.stresses, result.internal_forces, result.plastic)
+            solver = factorise_values(result.stiffness, number, 0)
+            unbalanced = target - f_int
+            size, own_level = moving_mass[0].scale(
+                target - f_start, f_before - f_start,
+                dy.folded_vector(unbalanced, tie) if tied else unbalanced)
+            floor_level = max(level, own_level)
         for iteration in range(0, max_iterations + 1):
             # r = f_ext - f_int with the sign of the right-hand side of (4.71)
             r = target - f_int
-            relative = _norm(r, free) / scale
+            if tied:
+                r = dy.folded_vector(r, tie)
+            relative = (_norm(r, free) / size if size > 0.0
+                        else math.inf if _norm(r, free) > 0.0 else 0.0)
             history.append((number, iteration, relative))
             if progress is not None:
                 progress(Iteration(number, before, factor, iteration, relative, cuts))
             if iteration > 0 and (relative <= tolerance
-                                  or _norm(r, free) <= NO_LOAD * level):
+                                  or _norm(r, free) <= NO_LOAD * floor_level):
                 return (du, stresses, plastic, states, modes, iteration,
                         relative > tolerance, searched[0] - searches_before)
             if iteration == max_iterations:
@@ -1782,6 +1936,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 step[free] = solver.solve(r[free])
             except RuntimeError as err:          # faer: a solution that is not finite
                 raise SingularTangentError(number, iteration, str(err)) from None
+            if tied:
+                step = step[tie]
             base = du.copy()
 
             def trial(eta: float):
@@ -1799,7 +1955,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 if s0 < 0.0:                 # downhill: search (Fig. 9.5)
                     etas, ratios, bound = [0.0, 1.0], [1.0], 0
                     for _ in range(line_search.searches):
-                        ratio = -float(step[free] @ (target - result.internal_forces)[free]) / s0
+                        g = target - result.internal_forces
+                        if tied:
+                            g = dy.folded_vector(g, tie)
+                        ratio = -float(step[free] @ g[free]) / s0
                         ratios.append(ratio)
                         if abs(ratio) < line_search.tolerance:
                             break
@@ -1846,6 +2005,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         modes = np.zeros(len(points), dtype=np.uint8)
         pending = schedule()
         factor, number, repeats = 0.0, 0, 0
+        if dynamics is not None and observe is not None:
+            observe(moving_mass[0].t, displacement, moving_mass[0], converged)
         while pending:
             number += 1
             searched_before = searched[0]
@@ -1920,6 +2081,10 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                 beam_yield[0] = beams.flags(beam_last[0])
             displacement = displacement + du
             repeats += again
+            if dynamics is not None:
+                moving_mass[0].accept(du)
+                if observe is not None:
+                    observe(moving_mass[0].t, displacement, moving_mass[0], converged)
         return displacement, converged, plastic, converged_states, modes, repeats, number
 
     def finished(displacement, converged, plastic, converged_states, modes, repeats,
@@ -1932,7 +2097,13 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             closing = beams.update(beam_now[0], np.zeros(n_dofs))
             f_int = f_int + closing.forces
             beam_out = beams.final(closing, beam_yield[0])
-        reactions = {dof: float(f_int[dof] - f_end[dof]) for dof in sorted(constrained)}
+        ended = None
+        outside = f_end
+        if dynamics is not None:
+            # the reactions of the end carry the inertia and the damping
+            inertial, changing = moving_mass[0].closing()
+            f_int, outside, ended = f_int + inertial, f_end + changing, moving_mass[0].result()
+        reactions = {dof: float(f_int[dof] - outside[dof]) for dof in sorted(constrained)}
         return StageResult([float(u) for u in displacement],
                            [tuple(float(x) for x in s) for s in converged],
                            [bool(x) for x in plastic], points, history,
@@ -1942,7 +2113,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                                     if inc.status not in (CUT, RELAXED)),
                            tolerance, cuts, reactions,
                            [tuple(float(x) for x in row) for row in converged_states],
-                           [int(m) for m in modes], repeats, run, *beam_out)
+                           [int(m) for m in modes], repeats, run, *beam_out, dynamics=ended)
 
     # The regularized path (spec 011; the module's notes): which laws take
     # the viscous term, and their eta_bar (D17), one per element

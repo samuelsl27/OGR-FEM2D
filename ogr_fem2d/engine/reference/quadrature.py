@@ -115,6 +115,14 @@ _G = GAUSS_ABSCISSA
 GAUSS_2X2 = Rule("gauss_2x2", 3, (((-_G, -_G), 1.0), ((_G, -_G), 1.0),
                                   ((_G, _G), 1.0), ((-_G, _G), 1.0)))
 
+#: Table 9.1, n = 3 (spec 028, D6): +-sqrt(0.6), weight 5/9, and 0, weight 8/9, in each
+#: direction; exact for every monomial xi^p eta^q with p, q <= 5. Only for the mass of the
+#: quadrilaterals: N^2 is of degree 4 in each direction (5 with the radius)
+_S = math.sqrt(0.6)
+GAUSS_3 = ((-_S, 5.0 / 9.0), (0.0, 8.0 / 9.0), (_S, 5.0 / 9.0))
+GAUSS_3X3 = Rule("gauss_3x3", 5, tuple(((x, y), wx * wy) for y, wy in GAUSS_3
+                                       for x, wx in GAUSS_3))
+
 #: Table 9.1 as printed for n = 2, for the tests: (abscissa, weight)
 PRINTED_GAUSS_2 = (0.577350269189626, 1.000000000000000)
 
@@ -139,3 +147,14 @@ def rule_for(nodes_per_element: int, analysis: str) -> Rule:
     if nodes_per_element == 6 and analysis == AXISYMMETRIC:
         return QUINTIC
     raise ValueError(f"no rule for {nodes_per_element}-node elements in {analysis!r}")
+
+
+def mass_rule(nodes_per_element: int) -> Rule:
+    """The rule of the consistent mass (spec 028, D6), exact for N^T N over an
+    element with straight sides in both analyses: the quintic one on a triangle (N^2
+    is of degree 4 with six nodes, 5 with the radius), 3 x 3 on a quadrilateral."""
+    if nodes_per_element in (3, 6):
+        return QUINTIC
+    if nodes_per_element in (4, 8):
+        return GAUSS_3X3
+    raise ValueError(f"no rule of mass for {nodes_per_element}-node elements")

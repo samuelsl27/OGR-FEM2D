@@ -60,6 +60,7 @@ from .reference.jointed_rock import JointedRock, jointed_rock_problems
 from .reference.hardening_soil import HardeningSoil, hardening_soil_problems
 from .reference.solver import Automatic, LineSearch, Regularized, factor_problems
 from .reference.quadrature import AXISYMMETRIC, PLANE_STRAIN, rule_for
+from .dynamic import Dynamic, dynamic_problems
 
 ANALYSES = (PLANE_STRAIN, AXISYMMETRIC)
 
@@ -155,6 +156,10 @@ class Material:
     #: where the material's own holds; only the points of the elements of
     #: this material are read (``law_at``)
     point_values: tuple[tuple[str, tuple[float | None, ...]], ...] = ()
+    #: the unit weight whose mass the material has in a dynamic stage (spec
+    #: 028, D6) when its self weight does not act or is not that one; None:
+    #: the weight of the stage
+    inertia: float | None = None
 
 
 #: The parameters that may vary from point to point (spec 020, D12), by law:
@@ -445,6 +450,11 @@ class Stage:
     #: a point of the ground is gamma (kh, kv - 1) with the unit weight the
     #: stage gives it, and nothing else carries it
     seismic: tuple[float, float] = (0.0, 0.0)
+    #: what makes the stage a dynamic one (spec 028; dynamic.Dynamic), its
+    #: ``steps`` the steps of time, and the pairs of nodes of two laterals
+    #: that move as one in it (D16)
+    dynamic: Dynamic | None = None
+    tied: tuple[tuple[int, int], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -521,7 +531,7 @@ RULES = (
     "link_law", "link", "links_active", "link_node",
     "coupling", "coupling_element", "joint_coupled",
     "seismic", "point_values", "anisotropic", "duncan_chang", "cam_clay",
-    "strain_hardening", "jointed_rock", "hardening_soil",
+    "strain_hardening", "jointed_rock", "hardening_soil", "dynamic",
 )
 
 
@@ -1502,6 +1512,7 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
                     add("stage_material", f"element {e}", f"material {k!r} does not exist")
     out.extend(_held_problems(m, i, s))
     _coupling_stage_problems(m, i, s, add)
+    dynamic_problems(m, i, s, add)
     alive = _beam_stage_problems(m, i, s, add)
     _bolt_stage_problems(m, i, s, add)
     _joint_stage_problems(m, i, s, add)
