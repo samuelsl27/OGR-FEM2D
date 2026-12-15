@@ -2047,6 +2047,16 @@ ES = {
     "Schanz (1998) and Benz (2007); its case of validation, 068: a cone of hyperbolic yield loci (the drained triaxial of Kondner, E50 its secant at qf/2), the Mohr-Coulomb failure of c and φ with Rowe's dilatancy (not below 0), an elliptic cap hardened by the plastic volumetric strain, the tension cut-off, and Ei, Eur ∝ ((σ3 + c cot φ)/(p_ref + c cot φ))^m. The internal parameters Ei, α and Ks/Kc are calibrated so that the law gives E50 in a drained triaxial at σ3 = p_ref and Eoed and K0nc in the oedometer at σ1 = p_ref (a calculation of some seconds, once per material), or given. At each point the cone and the cap start through its initial stress, the cap times the OCR. It is integrated by the reference in Python, also with the Rust engine: slower.":
         'Schanz (1998) y Benz (2007); su caso de validación, el 068: un cono de superficies de fluencia hiperbólicas (el triaxial drenado de Kondner, E50 su secante en qf/2), la rotura de Mohr-Coulomb de c y φ con la dilatancia de Rowe (no por debajo de 0), un casquete elíptico que endurece con la deformación volumétrica plástica, el corte a tracción, y Ei, Eur ∝ ((σ3 + c cot φ)/(p_ref + c cot φ))^m. Los parámetros internos Ei, α y Ks/Kc se calibran para que la ley dé E50 en un triaxial drenado con σ3 = p_ref y Eoed y K0nc en el edómetro con σ1 = p_ref (un cálculo de algunos segundos, una vez por material), o se dan. En cada punto el cono y el casquete empiezan por su tensión inicial, el casquete por el OCR. Lo integra la referencia en Python, también con el motor de Rust: más lento.',
     # El análisis probabilístico (spec 027, parte A)
+    "The thermal analysis needs, in every material of the domain, its conductivity (and in a "
+    "transient its heat capacity), the initial temperature of a transient that starts from it, "
+    "and the time of every stage of a transient; a thermal condition goes on a stretch or at a "
+    "vertex of the model, with a value in every stage: Thermal > Thermal Settings, Thermal > "
+    "Thermal Properties, Thermal > Thermal Conditions.":
+        "El análisis térmico necesita, en cada material del dominio, su conductividad (y en un "
+        "transitorio su capacidad calorífica), la temperatura inicial de un transitorio que "
+        "parte de ella y el tiempo de cada fase de un transitorio; una condición térmica va en "
+        "un tramo o en un vértice del modelo, con un valor en cada fase: Térmico > Ajustes "
+        "térmicos, Térmico > Propiedades térmicas, Térmico > Condiciones térmicas.",
     "The probabilistic analysis needs random variables of parameters the model "
     "uses, each with the scatter its method reads (a standard deviation, or the "
     "relative limits), and correlations within one object: Statistics > Random "

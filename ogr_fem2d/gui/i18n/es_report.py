@@ -1071,6 +1071,48 @@ ES = {
         "la superficie libre de un afloramiento dobla la onda (Jaeger, Cook y Zimmerman 2007, pág. 326; spec 028, D14)",
     "dynamic stages: the column of the free field": "fases dinámicas: la columna del campo libre",
     "elastic": "elástica",
+    "heat: steady or transient": "calor: estacionario o transitorio",
+    "Heat": "Calor",
+    "The thermal analysis": "El análisis térmico",
+    "{stage}: the heat": "{stage}: el calor",
+    "temperature from {low} to {high} C, converged {converged}, {steps} steps; stored {stored}, entered by the temperatures {fixed}, by convection {convection}, by fluxes {flux}, by sources {source} (J per metre, or W in a steady state)":
+        "temperatura de {low} a {high} °C, convergió {converged}, {steps} pasos; almacenado "
+        "{stored}, entrado por las temperaturas {fixed}, por convección {convection}, por flujos "
+        "{flux}, por fuentes {source} (J por metro, o W en un estacionario)",
+    "{stage}: a warning of the heat": "{stage}: un aviso del calor",
+    "steady, each stage its own": "estacionario, cada fase el suyo",
+    "transient, each stage from the one before over its time":
+        "transitorio, cada fase desde la anterior a lo largo de su tiempo",
+    "the heat does not move the stresses in this version (spec 029, D17)":
+        "el calor no mueve las tensiones en esta versión (spec 029, D17)",
+    "heat: the boundary without a thermal condition": "calor: el contorno sin condición térmica",
+    "adiabatic": "adiabático",
+    "no heat crosses it (spec 029, RF-4)": "no lo atraviesa calor (spec 029, RF-4)",
+    "heat: the tolerance (C) and the passes of the iteration of a conductivity in a table":
+        "calor: la tolerancia (°C) y las pasadas de la iteración de una conductividad en tabla",
+    "Picard, K with the temperatures of the pass before (spec 029, D15)":
+        "Picard, K con las temperaturas de la pasada anterior (spec 029, D15)",
+    "heat: theta of the scheme in time": "calor: theta del esquema en el tiempo",
+    "1, implicit, of order one; 1/2 of order two, but it rings after a sudden change; stable from 1/2 to 1 (Zienkiewicz and Taylor 2000, Eq. 18.13 and p. 501; spec 029, D11)":
+        "1, implícito, de orden uno; 1/2, de orden dos, pero oscila tras un cambio brusco; "
+        "estable de 1/2 a 1 (Zienkiewicz y Taylor 2000, ec. 18.13 y pág. 501; spec 029, D11)",
+    "heat: the capacity": "calor: la capacidad",
+    "the consistent one may overshoot below a step of rho c e^2 / (6 k theta), and it is said; the lumped one does not (spec 029, D11)":
+        "la consistente puede pasarse por debajo de un paso de rho c e^2 / (6 k theta), y se "
+        "dice; la concentrada no (spec 029, D11)",
+    "heat: the steps of a stage and how each grows over the one before":
+        "calor: los pasos de una fase y cuánto crece cada uno sobre el anterior",
+    "they fix the error in time as the mesh fixes it in space (rule 9; spec 029, D11)":
+        "fijan el error en el tiempo como la malla lo fija en el espacio (regla 9; spec 029, D11)",
+    "heat: the temperature it starts from (C)": "calor: la temperatura de la que parte (°C)",
+    "uniform, or that of each material that gives its own, or the steady state of the first stage (spec 029, D6)":
+        "uniforme, o la de cada material que da la suya, o el estacionario de la primera fase "
+        "(spec 029, D6)",
+    "heat: the conductivity of material {material} (k2/k1 and the angle, or its table)":
+        "calor: la conductividad del material {material} (k2/k1 y el ángulo, o su tabla)",
+    "k1 along the angle from x, k2 across it; a table gives k1 at the temperature of every point (spec 029, D10)":
+        "k1 según el ángulo desde x, k2 en la perpendicular; una tabla da k1 a la temperatura de "
+        "cada punto (spec 029, D10)",
     "it stays elastic beside a plastic ground (spec 028, D15)":
         "sigue elástica junto a un terreno plástico (spec 028, D15)",
     "dynamic stages: the highest harmonic frequency (Hz), the elements in its shortest shear wave and the steps in its period":

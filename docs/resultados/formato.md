@@ -196,6 +196,24 @@ Por nudos de la malla del modelo; los triángulos son los del flujo (un T6 son c
 Las preguntas (`results/flow.py`): el caudal por una sección (exacto, positivo a la izquierda de la
 polilínea), el balance, las líneas de flujo y la superficie libre (p = 0).
 
+### `/stages/NNNN/thermal` (opcional, v0.0.131: el calor de la fase, spec 029)
+
+Solo con el análisis térmico activado. El formato no cambia de versión. Por nudos y elementos de la
+malla del modelo (los nudos propios de los revestimientos, NaN).
+
+| Qué | Forma | Qué es |
+|---|---|---|
+| `temperature` | N, f8 | la temperatura de cada nudo (°C), NaN fuera del dominio de la fase |
+| `gradient`, `flux` | E × 2, f8 | ∇T (°C/m) y q = −k∇T (W/m²) de cada elemento en su centro; NaN si está inactivo |
+| `conductivity` | E × 3, f8 | kxx, kyy y kxy de cada elemento en su centro (W/(m·°C)) |
+| `times` | T, f8 | los instantes de la fase: su comienzo y el final de cada paso (uno en un estacionario) |
+| `history` | T × P, f8 | la temperatura de cada punto de control en cada instante; NaN fuera del dominio |
+| atributo `notes` | JSON | `mode` (estacionario o transitorio), θ, la capacidad, los pasos y su crecimiento, el comienzo y el final, el paso menor y el mayor, el campo inicial, las pasadas de Picard y si convergió, `balance` (`fixed`, `convection`, `flux`, `source`, `stored`: J por metro, o W en un estacionario; el anillo entero en axisimetría), los avisos (la cota de la capacidad consistente), las condiciones que no tocan el dominio (`ignored`), el contorno adiabático, `axisymmetric` y los puntos (`points`) |
+
+Las preguntas (`results/thermal.py`): la temperatura y el flujo en un punto (con las funciones de
+forma de su elemento), el calor por una sección (Gauss en cada trozo dentro de un elemento, positivo
+a la izquierda), el balance y las historias.
+
 ### `/stages/NNNN/recovered/<tensor>` (opcional; `stress` y `strain`)
 
 Atributos: `method` (`recovery.METHOD`, hoy `"spr-by-material/1"`; cambia cuando un cambio de la

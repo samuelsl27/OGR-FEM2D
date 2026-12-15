@@ -129,6 +129,12 @@ ES = {
     "Delete flow condition": "Borrar condición del flujo",
     "Flow condition in a stage": "Condición del flujo en una fase",
     "Flow settings": "Ajustes del flujo",
+    "Thermal settings": "Ajustes térmicos",
+    "Thermal property": "Propiedad térmica",
+    "Thermal condition": "Condición térmica",
+    "Delete thermal condition": "Borrar condición térmica",
+    "Heat transfer section": "Sección de transferencia de calor",
+    "Delete heat transfer section": "Borrar sección de transferencia de calor",
     "Discharge section": "Sección de descarga",
     "Delete discharge section": "Borrar sección de descarga",
     # the trials of the strength reduction in the interpretation (spec 009, T18)

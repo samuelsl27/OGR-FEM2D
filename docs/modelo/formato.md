@@ -267,6 +267,33 @@ Desde la spec 017 (D3–D5, D8, D9, D11). El flujo lo resuelve el núcleo sobre 
 - **`DischargeSection(vertices, name)`**: una polilínea fuera de la malla; el caudal se integra
   sobre ella con los resultados (D10).
 
+### El calor (`ThermalProperty`, `ThermalCondition`, `ThermalSettings`, `HeatSection`)
+
+Desde la spec 029 (D4–D16, D19, D24). El calor lo resuelve el motor de este programa sobre la malla
+de cada fase (`model/thermal.py` lo traduce; la formulación, en `docs/motor/termico.md`). Unidades
+SI y fijas (D12).
+
+- **`Material.thermal`**, `ThermalProperty` o `None`: `conductivity` (k₁, W/(m·°C), sin defecto),
+  `ratio` (k₂/k₁, 1), `angle` (el de k₁ desde x, antihorario, 0°), `table` (`((T, k₁), …)`: k₁ en
+  la temperatura de cada punto, lineal entre puntos y constante fuera; con ella `conductivity` no se
+  usa), `capacity` (ρc, J/(m³·°C), sin defecto; la necesita un transitorio), `source` (W/m³, 0) e
+  `initial` (su temperatura inicial, °C; `None`, la del modelo). Todo material del dominio de una
+  fase necesita su conductividad (se comprueba al calcular, D10).
+- **`ThermalCondition(kind, span, vertex, active, values, h, function, name)`**: `temperature`
+  (°C, en un tramo o un vértice), `flux` (en un tramo, W/m², positivo hacia dentro), `nodal_flux`
+  (en un vértice, W/m; el anillo entero en axisimetría) y `convection` (en un tramo: el valor es la
+  temperatura del medio, °C, y `h` el coeficiente, W/(m²·°C)). `active` y `values`, uno por fase;
+  `function`, el id de una función del tiempo del modelo (`Model.dynamics.functions`, spec 028)
+  que multiplica el valor (D8). Un vértice manda sobre un tramo en su nudo; un contorno sin
+  condición es adiabático.
+- **`ThermalSettings`**: `enabled` (no), `transient` (no: cada fase su estacionario), `initial`
+  (`uniform` o `steady`), `initial_temperature` (°C, sin defecto), `theta` (1, de ½ a 1), `lumped`
+  (no), `steps` (10) y `growth` (1) de cada fase, `tolerance` (10⁻⁴ °C) y `max_iterations` (50) de
+  Picard.
+- **`HeatSection(vertices, name)`**: una polilínea; el calor se integra sobre ella con los
+  resultados (D19).
+- **`Stage.time`** (spec 018): en un transitorio térmico, el final de cada fase en segundos desde 0.
+
 ## El archivo `.ogrfem2d`
 
 JSON en UTF-8, con estas secciones en este orden (`ogr_file.to_dict`). Todas las claves se escriben
@@ -615,3 +642,19 @@ solo se acepta en un archivo de la 22.
 
 Un archivo de la 22 se lee sin análisis y se escribe como 23. La huella lleva el análisis solo
 cuando está activo, con el material o la propiedad de cada variable por su lugar.
+
+### Versión 25 (spec 028, D25)
+
+- `dynamic` en cada fase y `dynamics` en el archivo: los ajustes, las funciones del tiempo, las
+  cargas, los contornos y los puntos de control. Un archivo anterior se lee sin ellos.
+
+### Versión 26 (spec 029, D24)
+
+- `thermal` en cada material (`null` o `conductivity`, `ratio`, `angle`, `table`, `capacity`,
+  `source`, `initial`) y en el archivo: los ajustes (`enabled`, `transient`, `initial`,
+  `initial_temperature`, `theta`, `lumped`, `steps`, `growth`, `tolerance`, `max_iterations`), las
+  `conditions` (`kind`, `name`, `span`, `vertex`, `active`, `values`, `h`, `function`) y las
+  `sections`. Un archivo de la 25 se lee sin calor y se escribe como 26. La huella lleva el calor
+  solo con el análisis térmico activado: los ajustes, la propiedad térmica de los materiales, las
+  condiciones (sin nombres, sus tramos y fases por su lugar, con el contenido de su función del
+  tiempo) y, en un transitorio, los tiempos de las fases; las secciones, nunca.

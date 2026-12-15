@@ -1,0 +1,300 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+The thermal analysis (spec 029, T7): its settings, the thermal property of a
+material, the thermal conditions, the sections of heat transfer; the heat
+of the results (a stage's notes, balance, sections and histories) and
+``thermal_run``, the heat of every stage alone. The calculation is
+``analysis_run``, as any other: with the thermal analysis enabled it solves
+the heat of every stage too.
+
+The order of the work: ``thermal_settings`` (enabled, steady or transient,
+the initial temperature), ``thermal_property_set`` for every material,
+``thermal_condition_set``; in a transient, the time of every stage
+(``stage_time``, s from the start).
+
+Units: SI, fixed (D12): C, W/m/C, J/m3/C, W/m2/C, W/m2 (a flux along a
+stretch, positive into the ground), W per metre (at a vertex; the whole ring
+in axisymmetry), W/m3.
+
+Author: Samuel Sáez López (UPCT)
+"""
+from __future__ import annotations
+
+from typing import Optional
+
+import numpy as np
+from ogr_core.api import InvalidArgument, unknown
+from ogr_core.api.coerce import coerce_value, points
+
+from ...model import edit as ed
+from ...model import model as md
+from ...model import ogr_file
+from ...model import thermal as mt
+from ..messages import say
+from ..registry import OPERATIONS
+from ..workspace import edit
+from .model import _opt, _where
+
+_SETTINGS = {"enabled": bool, "transient": bool, "initial": str, "initial_temperature": float,
+             "theta": float, "lumped": bool, "steps": int, "growth": float, "tolerance": float,
+             "max_iterations": int}
+_PROPERTY = {"conductivity": float, "ratio": float, "angle": float, "capacity": float,
+             "source": float, "initial": float}
+UNITS = {"temperature": "C", "flux": "W/m2", "heat": "W per metre (J per metre in a transient)"}
+
+
+def _summary(m: md.Model) -> dict:
+    d = ogr_file.thermal_dict(m)
+    return {"settings": {k: d[k] for k in _SETTINGS},
+            "conditions": len(m.thermal_conditions), "sections": len(m.heat_sections),
+            "materials": {x.id: ogr_file.thermal_property_dict(x.thermal) for x in m.materials},
+            "problems": [f"{w}: {y}" for w, y in mt.problems(m)]}
+
+
+@OPERATIONS.operation("thermal_settings", toolset="thermal", mutates=True)
+def thermal_settings(ws, project_id: Optional[str] = None, enabled: Optional[bool] = None,
+                     transient: Optional[bool] = None, initial: Optional[str] = None,
+                     initial_temperature: Optional[float] = None, theta: Optional[float] = None,
+                     lumped: Optional[bool] = None, steps: Optional[int] = None,
+                     growth: Optional[float] = None, tolerance: Optional[float] = None,
+                     max_iterations: Optional[int] = None) -> dict:
+    """Change the thermal analysis: enabled (the heat of every stage is
+    solved with the calculation), transient (each stage evolves over its
+    time from the one before; false, each stage is its own steady state),
+    initial ("uniform": initial_temperature, C, no default, or that of each
+    material that gives its own; "steady": the steady state of the first
+    stage), theta (1, implicit; 1/2 to 1), lumped (the capacity at the
+    nodes; false, the consistent one), steps of every stage (10) and the
+    growth of each over the one before (1, equal), and the tolerance (C,
+    1e-4) and the passes (50) of the iteration of a conductivity given by a
+    table. Without arguments it changes nothing and returns the settings."""
+    args = dict(enabled=enabled, transient=transient, initial=initial,
+                initial_temperature=initial_temperature, theta=theta, lumped=lumped,
+                steps=steps, growth=growth, tolerance=tolerance, max_iterations=max_iterations)
+    given = {k: coerce_value(v, _SETTINGS[k], k) for k, v in args.items() if v is not None}
+    if "initial" in given and given["initial"] not in md.THERMAL_INITIALS:
+        raise unknown("initial", given["initial"], list(md.THERMAL_INITIALS))
+    handle, m = edit(ws, project_id, say("fem.step.thermal_settings"),
+                     lambda m: ed.set_thermal(m, **given))
+    return dict(_summary(m), project_id=handle.id)
+
+
+@OPERATIONS.operation("thermal_property_set", toolset="thermal", mutates=True)
+def thermal_property_set(ws, material: str, project_id: Optional[str] = None,
+                         conductivity: Optional[float] = None, ratio: Optional[float] = None,
+                         angle: Optional[float] = None, table: Optional[list] = None,
+                         capacity: Optional[float] = None, source: Optional[float] = None,
+                         initial: Optional[float] = None, clear: bool = False) -> dict:
+    """The thermal property of a material: conductivity k1 (W/m/C, no
+    default), ratio k2/k1 (1) and the angle of k1 from x (degrees,
+    anticlockwise, 0), or a table [[T, k1], ...] of the conductivity with
+    the temperature (straight between its points, constant beyond them; an
+    empty list removes it); capacity, the volumetric heat capacity rho c
+    (J/m3/C; a transient needs it), source (W/m3, 0) and initial, its own
+    initial temperature (C). ``clear`` removes the property."""
+    values = {k: coerce_value(v, _PROPERTY[k], k) for k, v in
+              dict(conductivity=conductivity, ratio=ratio, angle=angle, capacity=capacity,
+                   source=source, initial=initial).items() if v is not None}
+    if table is not None:
+        values["table"] = tuple(points(table, "table")) if table else ()
+    mid = coerce_value(material, str, "material")
+    handle, m = edit(ws, project_id, say("fem.step.thermal_property_set"),
+                     lambda m: ed.set_material_thermal(m, mid, clear=bool(clear), **values))
+    return {"project_id": handle.id, "material": mid,
+            "thermal": ogr_file.thermal_property_dict(m.material(mid).thermal)}
+
+
+def _stage_values(m: md.Model, value, values, old):
+    """One value per stage: ``values`` {stage id: value} over ``value`` (or
+    the old ones) for the stages it does not name."""
+    base = (md.every_stage(m, float(value)) if value is not None
+            else old if old is not None else md.every_stage(m, 0.0))
+    if values is None:
+        return base
+    if not isinstance(values, dict):
+        raise InvalidArgument(say("fem.thermal.values"))
+    ids = [s.id for s in m.stages]
+    out = list(base)
+    for sid, v in values.items():
+        if sid not in ids:
+            raise unknown("stage", sid, ids)
+        out[ids.index(sid)] = coerce_value(v, float, f"values[{sid}]")
+    return tuple(out)
+
+
+def _active(m: md.Model, active_stages, old):
+    if active_stages is None:
+        return old if old is not None else md.every_stage(m)
+    ids = [s.id for s in m.stages]
+    chosen = [coerce_value(x, str, "active_stages") for x in active_stages]
+    for x in chosen:
+        if x not in ids:
+            raise unknown("stage", x, ids)
+    return tuple(i in chosen for i in ids)
+
+
+@OPERATIONS.operation("thermal_condition_set", toolset="thermal", mutates=True)
+def thermal_condition_set(ws, kind: str, project_id: Optional[str] = None,
+                          value: Optional[float] = None, values: Optional[dict] = None,
+                          boundary: Optional[str] = None, start: Optional[list] = None,
+                          end: Optional[list] = None, vertex: Optional[list] = None,
+                          h: Optional[float] = None, function: Optional[str] = None,
+                          active_stages: Optional[list] = None, name: str = "",
+                          condition: Optional[int] = None) -> dict:
+    """A thermal condition on a stretch of a boundary or at a vertex:
+    "temperature" (C), "flux" (along a stretch, W/m2, positive into the
+    ground), "nodal_flux" (at a vertex, W per metre, positive into the
+    ground; the whole ring in axisymmetry) or "convection" (along a
+    stretch: value, the temperature of the medium, C, and h, W/m2/C). Its
+    value in every stage (``value``; ``values``: {stage id: value} for some),
+    times the function of time ``function`` (one of the model's, D8) when
+    given. ``active_stages``: the ids of the stages where it acts (every
+    one). A vertex rules over a stretch at its node. A boundary without
+    condition is adiabatic. With ``condition`` (its index), that one is
+    changed instead."""
+    if kind not in md.THERMAL_KINDS:
+        raise unknown("thermal condition kind", kind, list(md.THERMAL_KINDS))
+    span, v = _where(boundary, start, end, vertex)
+    fid = _opt(function, str, "function")
+    out: dict = {}
+
+    def change(m):
+        if condition is None:
+            out["condition"] = len(m.thermal_conditions)
+            m = ed.add_thermal_condition(m, kind, 0.0, span=span, vertex=v,
+                                         h=_opt(h, float, "h") or 0.0, function=fid, name=name)
+            k, old = out["condition"], None
+        else:
+            k = out["condition"] = coerce_value(condition, int, "condition")
+            old = m.thermal_conditions[k] if 0 <= k < len(m.thermal_conditions) else None
+        prior = old.values if old is not None else None
+        changes = dict(kind=kind, span=span, vertex=v, function=fid, name=name,
+                       values=_stage_values(m, value, values, prior),
+                       active=_active(m, active_stages, old.active if old else None))
+        if h is not None or old is None:
+            changes["h"] = _opt(h, float, "h") or 0.0
+        return ed.set_thermal_condition(m, k, **changes)
+    handle, m = edit(ws, project_id, say("fem.step.thermal_condition_set"), change)
+    c = ogr_file.thermal_dict(m)["conditions"][out["condition"]]
+    return {"project_id": handle.id, "condition": out["condition"], "values": c}
+
+
+@OPERATIONS.operation("thermal_condition_delete", toolset="thermal", mutates=True)
+def thermal_condition_delete(ws, condition: int, project_id: Optional[str] = None) -> dict:
+    """Delete a thermal condition, by its index."""
+    k = coerce_value(condition, int, "condition")
+    handle, _m = edit(ws, project_id, say("fem.step.thermal_condition_delete"),
+                      lambda m: ed.delete_thermal_condition(m, k))
+    return {"project_id": handle.id, "deleted": k}
+
+
+@OPERATIONS.operation("heat_section_set", toolset="thermal", mutates=True)
+def heat_section_set(ws, vertices: list, project_id: Optional[str] = None,
+                     name: str = "") -> dict:
+    """A section of heat transfer: a polyline [[x, y], ...] across which the
+    heat of the results is integrated (positive to its left)."""
+    pts = points(vertices, "vertices")
+    out: dict = {}
+
+    def change(m):
+        out["section"] = len(m.heat_sections)
+        return ed.add_heat_section(m, pts, name)
+    handle, _m = edit(ws, project_id, say("fem.step.heat_section_set"), change)
+    return {"project_id": handle.id, "section": out["section"]}
+
+
+@OPERATIONS.operation("heat_section_delete", toolset="thermal", mutates=True)
+def heat_section_delete(ws, section: int, project_id: Optional[str] = None) -> dict:
+    """Delete a section of heat transfer, by its index."""
+    k = coerce_value(section, int, "section")
+    handle, _m = edit(ws, project_id, say("fem.step.heat_section_delete"),
+                      lambda m: ed.delete_heat_section(m, k))
+    return {"project_id": handle.id, "deleted": k}
+
+
+# ------------------------------------------------------------- the results
+def heat_summary(tv, m) -> dict:
+    """What the heat of a stage says: its range of temperature, how it was
+    solved, the balance, the heat across every section of the model, the
+    history of the points."""
+    t = tv.temperature[~np.isnan(tv.temperature)]
+    times, values = tv.history()
+    names = [p[2] for p in tv.data["notes"].get("points", [])]
+    return {"temperature": [float(t.min()), float(t.max())] if len(t) else None,
+            "balance": tv.balance(),
+            "sections": [{"name": s.name, "heat": tv.section(s.vertices)}
+                         for s in (m.heat_sections if m is not None else ())],
+            "history": {"times": [float(x) for x in times],
+                        "points": [{"name": n, "temperature": [None if np.isnan(v) else float(v)
+                                                               for v in values[:, i]]}
+                                   for i, n in enumerate(names)] if values.size else []},
+            "notes": tv.data["notes"]}
+
+
+def _view(ws, project_id, stage, allow_invalid):
+    from ...results import thermal as rt
+    from .results import _results_of, _view as _stage_view
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    view = _stage_view(r, views, stage)
+    try:
+        return opened, view.info["id"], rt.ThermalView(r, view.stage)
+    except ValueError:
+        raise InvalidArgument(say("fem.thermal.no_heat", stage=view.info["id"])) from None
+
+
+@OPERATIONS.operation("thermal_results", toolset="results")
+def thermal_results(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
+                    allow_invalid: bool = False) -> dict:
+    """The heat of a stage of the results (spec 029): the range of the
+    temperature (C), the balance (what entered by the imposed temperatures,
+    the convection, the fluxes and the sources, and what was stored; W per
+    metre in a steady state, J per metre in a transient), the heat across
+    every section of the model (positive to the left of the way it is
+    drawn), the temperature of every history point at every instant, and
+    the notes (steady or transient, theta, the capacity, the steps, the
+    initial field, the iteration of a table, the warnings, the conditions
+    left out, the adiabatic boundary)."""
+    opened, sid, tv = _view(ws, project_id, stage, allow_invalid)
+    with ws.reading(ws.get(project_id).id, "results") as held:
+        m = held.model
+    return {"state": opened.status, "stage": sid, "units": UNITS, **heat_summary(tv, m)}
+
+
+@OPERATIONS.operation("thermal_section", toolset="results")
+def thermal_section(ws, vertices: list, project_id: Optional[str] = None,
+                    stage: Optional[str] = None, allow_invalid: bool = False) -> dict:
+    """The heat across a polyline ([[x, y], ...]) in a stage, W per metre
+    (the whole ring in axisymmetry), positive to the left of the way it is
+    drawn."""
+    pts = points(vertices, "vertices")
+    opened, sid, tv = _view(ws, project_id, stage, allow_invalid)
+    return {"state": opened.status, "stage": sid, "unit": "W per metre", "heat": tv.section(pts)}
+
+
+@OPERATIONS.operation("thermal_run", toolset="thermal")
+def thermal_run(ws, project_id: Optional[str] = None) -> dict:
+    """Solve the heat of every stage alone, without the analysis of the
+    stresses and without writing its results, and say what it gave: per
+    stage what thermal_results says. The fields are drawn from the results
+    of the calculation (analysis_run), which solves the heat too."""
+    from ...results import thermal as rt
+    handle = ws.get(project_id)
+    with ws.reading(handle.id, "thermal") as held:
+        m = held.model
+    if not mt.enabled(m):
+        raise InvalidArgument(say("fem.thermal.disabled"))
+    if m.mesh is None:
+        raise InvalidArgument(say("fem.thermal.refused", what="the model has no mesh"))
+    out = []
+    try:
+        mt.check(m)
+        for st in mt.stages(m):
+            if st is None:
+                continue
+            data = rt.as_stored(st)
+            tv = rt.ThermalView(None, st.stage, data, m.mesh.nodes, m.mesh.elements)
+            out.append({"stage": m.stages[st.stage].id, **heat_summary(tv, m)})
+    except md.ModelError as err:
+        raise InvalidArgument(say("fem.thermal.refused", what=str(err))) from None
+    return {"project_id": handle.id, "units": UNITS, "stages": out}

@@ -616,14 +616,14 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
 
 
 # ------------------------------------------------------------------ fields
-def element_fields(system: ThermalSystem, temperature: np.ndarray
-                   ) -> tuple[np.ndarray, np.ndarray]:
+def element_fields(system: ThermalSystem, temperature: np.ndarray, tensors: bool = False):
     """(gradient, flux) of every element at its centre, (e, 2) each: grad T =
     grad N a and q = -k grad T (Eq. 7.18), k1 of its table at the
-    temperature of the centre."""
+    temperature of the centre; with ``tensors``, also (kxx, kyy, kxy) of
+    each there, (e, 3)."""
     nodes = np.asarray(system.nodes, dtype=float)
     tensor = _unit_tensor(system.ratio, system.angle)
-    grads, fluxes = [], []
+    grads, fluxes, ks = [], [], []
     for e, el in enumerate(system.elements):
         shape = SHAPES[len(el)]
         local = shape.local_of(*shape.CENTRE)
@@ -639,7 +639,9 @@ def element_fields(system: ThermalSystem, temperature: np.ndarray
             k1 = float(table_value(system.tables[system.table_of[e]], at))
         grads.append(grad)
         fluxes.append(-k1 * tensor[e] @ grad)
-    return np.array(grads).reshape(-1, 2), np.array(fluxes).reshape(-1, 2)
+        ks.append((k1 * tensor[e][0, 0], k1 * tensor[e][1, 1], k1 * tensor[e][0, 1]))
+    out = np.array(grads).reshape(-1, 2), np.array(fluxes).reshape(-1, 2)
+    return out + (np.array(ks).reshape(-1, 3),) if tensors else out
 
 
 def probe_of(system: ThermalSystem, element: int, x: float, y: float

@@ -810,6 +810,7 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += flow_values(m)
     out += consolidation_values(m)
     out += dynamic_values(m)
+    out += thermal_values(m)
     out += complement_values(m)
     out += liner_values(m)
     out += bolt_values(m)
@@ -1264,6 +1265,52 @@ def dynamic_values(m: md.Model) -> list[tuple[str, object, str]]:
         out.append((say("fem.deciding.dynamic_waves"),
                     [check["frequency"], check["fewest"], check["steps"]],
                     say("fem.deciding.dynamic_waves.why")))
+    return out
+
+
+def thermal_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the heat (rule 12; spec 029), when the thermal analysis
+    is enabled: steady or transient, the scheme, the capacity, the steps,
+    the initial field, Picard's tolerance and passes, the conductivity of
+    every material and the boundary without a condition."""
+    from .report_messages import say
+    s = m.thermal
+    if not s.enabled:
+        return []
+    default = md.ThermalSettings()
+
+    def why(same, code):
+        return say("fem.deciding.thermal_default" if same else "fem.deciding.solver_user") + \
+            "; " + say(code)
+    out = [(say("fem.deciding.thermal_mode"),
+            say("fem.deciding.thermal_mode.transient" if s.transient
+                else "fem.deciding.thermal_mode.steady"), say("fem.deciding.thermal_mode.why")),
+           (say("fem.deciding.thermal_adiabatic"), say("fem.deciding.thermal_adiabatic.value"),
+            say("fem.deciding.thermal_adiabatic.why")),
+           (say("fem.deciding.thermal_picard"), [s.tolerance, s.max_iterations],
+            why((s.tolerance, s.max_iterations) == (default.tolerance, default.max_iterations),
+                "fem.deciding.thermal_picard.why"))]
+    if s.transient:
+        out += [(say("fem.deciding.thermal_theta"), s.theta,
+                 why(s.theta == default.theta, "fem.deciding.thermal_theta.why")),
+                (say("fem.deciding.thermal_capacity"),
+                 say("fem.deciding.dynamic_mass.lumped" if s.lumped
+                     else "fem.deciding.dynamic_mass.consistent"),
+                 why(not s.lumped, "fem.deciding.thermal_capacity.why")),
+                (say("fem.deciding.thermal_steps"), [s.steps, s.growth],
+                 why((s.steps, s.growth) == (default.steps, default.growth),
+                     "fem.deciding.thermal_steps.why")),
+                (say("fem.deciding.thermal_initial"),
+                 s.initial_temperature if s.initial == md.THERMAL_UNIFORM else s.initial,
+                 say("fem.deciding.thermal_initial.why"))]
+    for mat in m.materials:
+        p = mat.thermal
+        if p is not None and (p.ratio, p.angle) == (1.0, 0.0) and not p.table:
+            continue
+        if p is not None:
+            out.append((say("fem.deciding.thermal_tensor", material=repr(mat.id)),
+                        [p.ratio, p.angle] if not p.table else [list(r) for r in p.table],
+                        say("fem.deciding.thermal_tensor.why")))
     return out
 
 

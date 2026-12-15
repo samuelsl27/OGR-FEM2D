@@ -279,6 +279,11 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
         engine, flows = translate.to_engine(m), {}
     ssr = _ssr_input(m, engine)
     statistics_input(m)
+    # the heat of every stage (spec 029), refused before anything is written, and
+    # solved stage by stage with the stages (its translation is the model's)
+    from ..model import thermal as _thermal
+    _thermal.check(m)
+    heat = _thermal.stages(m) if _thermal.enabled(m) else None
     began = time.monotonic()
     g = st.geometry(engine.nodes, engine.elements, engine.analysis)
     path = results_path(model_path)
@@ -323,6 +328,12 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                 if k in flows:
                     # the flow of the stage (spec 017, D10)
                     w.add_flow(rflow.as_stored(flows[k], len(engine.nodes), m))
+                if heat is not None:
+                    # the heat of the stage (spec 029, D21); None after a transient stopped
+                    st_heat = next(heat)
+                    if st_heat is not None:
+                        from . import thermal as rthermal
+                        w.add_thermal(rthermal.as_stored(st_heat, len(engine.nodes)))
                 if ssr is not None and k == ssr.stage - 1:
                     before_ssr = outcome
                 if recovered:

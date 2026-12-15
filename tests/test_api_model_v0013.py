@@ -48,6 +48,12 @@ EDITS = {
     "delete_dynamic_boundary": "dynamic_boundary_delete",
     "add_history_points": "history_point_add", "add_history_line": "history_point_add",
     "delete_history_point": "history_point_delete",
+    # the thermal analysis (spec 029, T7)
+    "set_thermal": "thermal_settings", "set_material_thermal": "thermal_property_set",
+    "add_thermal_condition": "thermal_condition_set",
+    "set_thermal_condition": "thermal_condition_set",
+    "delete_thermal_condition": "thermal_condition_delete",
+    "add_heat_section": "heat_section_set", "delete_heat_section": "heat_section_delete",
     "set_statistics": "statistics_configure", "set_random_variable": "random_variable_set",
     "delete_random_variable": "random_variable_delete",
     "add_boundary": "boundary_add", "delete_boundary": "boundary_edit",

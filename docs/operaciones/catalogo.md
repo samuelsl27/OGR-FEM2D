@@ -1929,6 +1929,37 @@ unless ``overwrite``).
 | `overwrite` | `bool` | `False` |
 | `allow_invalid` | `bool` | `False` |
 
+### `thermal_results`
+
+The heat of a stage of the results (spec 029): the range of the
+temperature (C), the balance (what entered by the imposed temperatures,
+the convection, the fluxes and the sources, and what was stored; W per
+metre in a steady state, J per metre in a transient), the heat across
+every section of the model (positive to the left of the way it is
+drawn), the temperature of every history point at every instant, and
+the notes (steady or transient, theta, the capacity, the steps, the
+initial field, the iteration of a table, the warnings, the conditions
+left out, the adiabatic boundary).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
+### `thermal_section`
+
+The heat across a polyline ([[x, y], ...]) in a stage, W per metre
+(the whole ring in axisymmetry), positive to the left of the way it is
+drawn.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `vertices` | `list` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
 ## statistics
 
 ### `random_variable_delete` (edita)
@@ -2096,6 +2127,128 @@ existing file is not replaced unless ``overwrite``.
 | `side` | `str o None` | `None` |
 | `overwrite` | `bool` | `False` |
 | `allow_invalid` | `bool` | `False` |
+
+## thermal
+
+### `heat_section_delete` (edita)
+
+Delete a section of heat transfer, by its index.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `section` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `heat_section_set` (edita)
+
+A section of heat transfer: a polyline [[x, y], ...] across which the
+heat of the results is integrated (positive to its left).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `vertices` | `list` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `name` | `str` | `''` |
+
+### `thermal_condition_delete` (edita)
+
+Delete a thermal condition, by its index.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `condition` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `thermal_condition_set` (edita)
+
+A thermal condition on a stretch of a boundary or at a vertex:
+"temperature" (C), "flux" (along a stretch, W/m2, positive into the
+ground), "nodal_flux" (at a vertex, W per metre, positive into the
+ground; the whole ring in axisymmetry) or "convection" (along a
+stretch: value, the temperature of the medium, C, and h, W/m2/C). Its
+value in every stage (``value``; ``values``: {stage id: value} for some),
+times the function of time ``function`` (one of the model's, D8) when
+given. ``active_stages``: the ids of the stages where it acts (every
+one). A vertex rules over a stretch at its node. A boundary without
+condition is adiabatic. With ``condition`` (its index), that one is
+changed instead.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `kind` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `value` | `float o None` | `None` |
+| `values` | `dict o None` | `None` |
+| `boundary` | `str o None` | `None` |
+| `start` | `list o None` | `None` |
+| `end` | `list o None` | `None` |
+| `vertex` | `list o None` | `None` |
+| `h` | `float o None` | `None` |
+| `function` | `str o None` | `None` |
+| `active_stages` | `list o None` | `None` |
+| `name` | `str` | `''` |
+| `condition` | `int o None` | `None` |
+
+### `thermal_property_set` (edita)
+
+The thermal property of a material: conductivity k1 (W/m/C, no
+default), ratio k2/k1 (1) and the angle of k1 from x (degrees,
+anticlockwise, 0), or a table [[T, k1], ...] of the conductivity with
+the temperature (straight between its points, constant beyond them; an
+empty list removes it); capacity, the volumetric heat capacity rho c
+(J/m3/C; a transient needs it), source (W/m3, 0) and initial, its own
+initial temperature (C). ``clear`` removes the property.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `material` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `conductivity` | `float o None` | `None` |
+| `ratio` | `float o None` | `None` |
+| `angle` | `float o None` | `None` |
+| `table` | `list o None` | `None` |
+| `capacity` | `float o None` | `None` |
+| `source` | `float o None` | `None` |
+| `initial` | `float o None` | `None` |
+| `clear` | `bool` | `False` |
+
+### `thermal_run`
+
+Solve the heat of every stage alone, without the analysis of the
+stresses and without writing its results, and say what it gave: per
+stage what thermal_results says. The fields are drawn from the results
+of the calculation (analysis_run), which solves the heat too.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+
+### `thermal_settings` (edita)
+
+Change the thermal analysis: enabled (the heat of every stage is
+solved with the calculation), transient (each stage evolves over its
+time from the one before; false, each stage is its own steady state),
+initial ("uniform": initial_temperature, C, no default, or that of each
+material that gives its own; "steady": the steady state of the first
+stage), theta (1, implicit; 1/2 to 1), lumped (the capacity at the
+nodes; false, the consistent one), steps of every stage (10) and the
+growth of each over the one before (1, equal), and the tolerance (C,
+1e-4) and the passes (50) of the iteration of a conductivity given by a
+table. Without arguments it changes nothing and returns the settings.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `enabled` | `bool o None` | `None` |
+| `transient` | `bool o None` | `None` |
+| `initial` | `str o None` | `None` |
+| `initial_temperature` | `float o None` | `None` |
+| `theta` | `float o None` | `None` |
+| `lumped` | `bool o None` | `None` |
+| `steps` | `int o None` | `None` |
+| `growth` | `float o None` | `None` |
+| `tolerance` | `float o None` | `None` |
+| `max_iterations` | `int o None` | `None` |
 
 ## water
 

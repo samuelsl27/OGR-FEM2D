@@ -140,6 +140,15 @@ stage ``dynamic`` and to the file ``dynamics``: its settings
 ``functions``, ``loads``, ``boundaries`` (the last two on a span or at a
 vertex, with the stages where they are ``active``) and history ``points``;
 a file of an earlier version is read with none, and is written back as 25.
+26 (spec 029, D24) adds to every material its ``thermal`` property (null, or
+``conductivity``, ``ratio``, ``angle``, ``table`` (a list of rows [T, k1]),
+``capacity``, ``source`` and ``initial``) and to the file ``thermal``: its
+settings (``enabled``, ``transient``, ``initial``, ``initial_temperature``,
+``theta``, ``lumped``, ``steps``, ``growth``, ``tolerance``,
+``max_iterations``), its ``conditions`` (on a span or at a vertex, with the
+stages where they are ``active``, their ``values`` per stage, ``h`` and the
+``function`` of time) and its heat ``sections``; a file of an earlier version
+is read with none, and is written back as 26.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -164,7 +173,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 25
+FORMAT_VERSION = 26
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -228,6 +237,7 @@ def to_dict(m: md.Model) -> dict:
                        "parameters": {k: getattr(x, k) for k in md.LAW_PARAMETERS.get(x.law, ())},
                        "water": material_water_dict(m, x),
                        "hydraulic": hydraulic_dict(x.hydraulic),
+                       "thermal": thermal_property_dict(x.thermal),
                        "variations": [{k: getattr(v, k) for k in VARIATION_KEYS}
                                       for v in x.variations],
                        "families": _families_list(x.families)}
@@ -310,6 +320,7 @@ def to_dict(m: md.Model) -> dict:
                        "rock": m.ubiquitous.rock},
         "statistics": statistics_dict(m.statistics),
         "dynamics": dynamics_dict(m),
+        "thermal": thermal_dict(m),
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -578,9 +589,11 @@ _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis"
         "liner_properties", "liners", "bolt_properties", "bolts", "joint_properties", "joints",
         "joint_networks", "interfaces", "piles", "infinite_pole", "flow_conditions", "flow",
         "discharge_sections", "tension_cracks", "ubiquitous", "statistics", "dynamics",
-        "mesh_settings", "mesh")
+        "thermal", "mesh_settings", "mesh")
+#: the keys of version 25, which had no thermal analysis
+_TOP_25 = tuple(k for k in _TOP if k != "thermal")
 #: the keys of versions 23 and 24, which had no dynamic analysis
-_TOP_24 = tuple(k for k in _TOP if k != "dynamics")
+_TOP_24 = tuple(k for k in _TOP_25 if k != "dynamics")
 #: the keys of versions 21 and 22, which had no probabilistic analysis
 _TOP_22 = tuple(k for k in _TOP_24 if k != "statistics")
 #: the keys of versions 15 to 20, which had no ubiquitous joints
@@ -625,7 +638,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 25 else _TOP_24 if version >= 23
+    top = r.obj(data, "file", _TOP if version >= 26 else _TOP_25 if version >= 25
+                else _TOP_24 if version >= 23
                 else _TOP_22 if version >= 21
                 else _TOP_20 if version >= 15
                 else _TOP_14 if version >= 12
@@ -717,7 +731,98 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
         ubiquitous=_ubiquitous(r, d["ubiquitous"]) if "ubiquitous" in d else md.Ubiquitous(),
         statistics=(_statistics(r, d["statistics"]) if "statistics" in d
                     else md.Statistics()),
-        dynamics=(_dynamics(r, d["dynamics"], ids) if "dynamics" in d else md.Dynamics()))
+        dynamics=(_dynamics(r, d["dynamics"], ids) if "dynamics" in d else md.Dynamics()),
+        **(_thermal(r, d["thermal"], ids) if "thermal" in d else {}))
+
+
+#: the thermal analysis (spec 029, D24): its settings with their types, the keys of a
+#: material's property, of a condition and of a section
+THERMAL_SETTINGS = {"enabled": (bool, False), "transient": (bool, False),
+                    "initial": (str, False), "initial_temperature": (_NUM, True),
+                    "theta": (_NUM, False), "lumped": (bool, False), "steps": (int, False),
+                    "growth": (_NUM, False), "tolerance": (_NUM, False),
+                    "max_iterations": (int, False)}
+THERMAL_PROPERTY = {"conductivity": True, "ratio": False, "angle": False, "capacity": True,
+                    "source": False, "initial": True}
+THERMAL_CONDITION_KEYS = ("kind", "name", "span", "vertex", "active", "values", "h", "function")
+
+
+def thermal_property_dict(p) -> dict | None:
+    if p is None:
+        return None
+    return {**{k: getattr(p, k) for k in THERMAL_PROPERTY}, "table": [list(r) for r in p.table]}
+
+
+def thermal_dict(m: md.Model) -> dict:
+    s = m.thermal
+    return {**{k: getattr(s, k) for k in THERMAL_SETTINGS},
+            "conditions": [{"kind": c.kind, "name": c.name, "span": _span(c.span),
+                            "vertex": _pt(c.vertex), "active": _stage_map(m, c.active),
+                            "values": _stage_map(m, c.values), "h": c.h,
+                            "function": c.function} for c in m.thermal_conditions],
+            "sections": [{"name": x.name, "vertices": [_pt(v) for v in x.vertices]}
+                         for x in m.heat_sections]}
+
+
+def _thermal_property(r, value, w):
+    """The thermal property of a material (file version 26), None, or False
+    when it is not as written."""
+    if value is None:
+        return None
+    w = f"{w}, thermal"
+    o = r.obj(value, w, tuple(THERMAL_PROPERTY) + ("table",))
+    if o is None or not all([r.typed(o[k], f"{w}, {k}", _NUM, nullable=null)
+                             for k, null in THERMAL_PROPERTY.items()]):
+        return False
+    rows = []
+    for i, row in enumerate(r.lst(o["table"], f"{w}, table")):
+        point = r.point(row, f"{w}, table, {i}")
+        if point is None:
+            return False
+        rows.append(point)
+    return md.ThermalProperty(**{k: (None if o[k] is None else float(o[k]))
+                                 for k in THERMAL_PROPERTY}, table=tuple(rows))
+
+
+def _thermal(r, value, stages) -> dict:
+    o = r.obj(value, "thermal", tuple(THERMAL_SETTINGS) + ("conditions", "sections"))
+    if o is None:
+        return {}
+    ok = all([r.typed(o[k], f"thermal, {k}", kind, nullable=null)
+              for k, (kind, null) in THERMAL_SETTINGS.items()])
+    conditions, sections = [], []
+    for k, x in enumerate(r.lst(o["conditions"], "thermal, conditions")):
+        w = f"thermal, conditions, {k}"
+        c = r.obj(x, w, THERMAL_CONDITION_KEYS)
+        if c is None or not (r.typed(c["kind"], f"{w}, kind", str)
+                             & r.typed(c["name"], f"{w}, name", str)
+                             & r.typed(c["h"], f"{w}, h", _NUM)
+                             & r.typed(c["function"], f"{w}, function", str, nullable=True)):
+            continue
+        active = r.stage_map(c["active"], f"{w}, active", stages, bool)
+        values = r.stage_map(c["values"], f"{w}, values", stages, _NUM)
+        if active is None or values is None:
+            continue
+        conditions.append(md.ThermalCondition(
+            c["kind"], _span_of(r, c["span"], f"{w}, span"),
+            r.point(c["vertex"], f"{w}, vertex", nullable=True), active,
+            tuple(float(v) for v in values), float(c["h"]), c["function"], c["name"]))
+    for k, x in enumerate(r.lst(o["sections"], "thermal, sections")):
+        w = f"thermal, sections, {k}"
+        s = r.obj(x, w, ("name", "vertices"))
+        if s is None or not r.typed(s["name"], f"{w}, name", str):
+            continue
+        vertices = tuple(r.point(v, f"{w}, vertex {i}")
+                         for i, v in enumerate(r.lst(s["vertices"], f"{w}, vertices")))
+        if all(v is not None for v in vertices):
+            sections.append(md.HeatSection(vertices, s["name"]))
+    settings = md.ThermalSettings()
+    if ok:
+        settings = md.ThermalSettings(**{
+            k: (float(o[k]) if kind is _NUM and o[k] is not None else o[k])
+            for k, (kind, _n) in THERMAL_SETTINGS.items()})
+    return {"thermal": settings, "thermal_conditions": tuple(conditions),
+            "heat_sections": tuple(sections)}
 
 
 #: the dynamic analysis (spec 028, D25): its settings, with their types, and the keys of a
@@ -1400,6 +1505,7 @@ def _materials(r, value, stages=()):
     with_flow = getattr(r, "version", FORMAT_VERSION) >= 12
     with_variations = getattr(r, "version", FORMAT_VERSION) >= 15        # spec 020
     with_families = getattr(r, "version", FORMAT_VERSION) >= 21          # spec 025
+    with_heat = getattr(r, "version", FORMAT_VERSION) >= 26              # spec 029
     for k, x in enumerate(r.lst(value, "materials")):
         w = f"materials, {k}"
         o = r.obj(x, w, keys + (("ssr",) if with_ssr else ())
@@ -1407,7 +1513,8 @@ def _materials(r, value, stages=()):
                   + (("water",) if with_water else ())
                   + (("hydraulic",) if with_flow else ())
                   + (("variations",) if with_variations else ())
-                  + (("families",) if with_families else ()))
+                  + (("families",) if with_families else ())
+                  + (("thermal",) if with_heat else ()))
         if o is None:
             continue
         if (r.typed(o["id"], f"{w}, id", str) & r.typed(o["name"], f"{w}, name", str)
@@ -1437,6 +1544,11 @@ def _materials(r, value, stages=()):
                 if hydraulic is False:
                     continue
                 values["hydraulic"] = hydraulic
+            if with_heat:
+                heat = _thermal_property(r, o["thermal"], w)
+                if heat is False:
+                    continue
+                values["thermal"] = heat
             if with_ssr:
                 if not r.typed(o["ssr"], f"{w}, ssr", bool):
                     continue

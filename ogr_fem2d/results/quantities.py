@@ -115,7 +115,10 @@ CONVENTION = {STRESS: "compression positive", STRAIN: "shortening positive",
               VELOCITY: "along +x and +y, m/s", ACCELERATION: "along +x and +y, m/s2",
               LARGEST_U: "without sign", LARGEST_V: "without sign, m/s",
               LARGEST_A: "without sign, m/s2",
-              "flow": "heads in m; pressure compression positive; velocities along +x and +y"}
+              "flow": "heads in m; pressure compression positive; velocities along +x and +y",
+              # the heat (spec 029, results/thermal.py)
+              "thermal": "temperature in C; the heat flux q = -k grad T along +x and +y, W/m2; "
+                         "the gradient in C/m"}
 
 
 @dataclass(frozen=True)
@@ -351,9 +354,11 @@ def get(quantity_id: str) -> Quantity:
     try:
         return BY_ID[quantity_id]
     except KeyError:
-        from . import flow
+        from . import flow, thermal
         if quantity_id in flow.BY_ID:
             return flow.BY_ID[quantity_id]
+        if quantity_id in thermal.BY_ID:            # spec 029
+            return thermal.BY_ID[quantity_id]
         raise KeyError(f"no quantity {quantity_id!r}; the catalogue has "
                        f"{', '.join(BY_ID)}") from None
 

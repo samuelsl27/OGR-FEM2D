@@ -94,6 +94,18 @@ ES = {
         "Una magnitud del flujo se pregunta en un punto (kind at, con x e y): flow_section y "
         "flow_lines preguntan lo demás.",
     "The flow cannot be solved: {what}": "El flujo no se puede resolver: {what}",
+    "Stage {stage} has no heat: the thermal analysis is not enabled, or the stage was not "
+    "solved.":
+        "La fase {stage} no tiene calor: el análisis térmico no está activado, o la fase no se "
+        "resolvió.",
+    "The heat cannot be solved: {what}": "El calor no se puede resolver: {what}",
+    "The thermal analysis is not enabled (thermal_settings, enabled=true).":
+        "El análisis térmico no está activado (thermal_settings, enabled=true).",
+    "values is {{stage id: value}}.": "values es {{id de la fase: valor}}.",
+    "A quantity of the heat is asked at a point (kind at, with x and y) or along a polyline "
+    "(kind line, with points_xy).":
+        "Una magnitud del calor se pide en un punto (kind at, con x e y) o a lo largo de una "
+        "polilínea (kind line, con points_xy).",
     "Give surface (one for every stage) or surfaces (a list, one per stage), not both.":
         "Da surface (una para todas las fases) o surfaces (una lista, una por fase), no las dos.",
     "materials is a list of the ids of the materials that take the water surface.":

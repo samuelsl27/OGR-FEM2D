@@ -41,11 +41,16 @@ propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.131: el modelo, el archivo, los resultados y las operaciones
 
-- [ ] T4. **El modelo y su traducción** (D4, D6, D8–D10, D14, D16, D18), con sus reglas.
-- [ ] T5. **El archivo 26 y la huella** (D24).
-- [ ] T6. **Los resultados**: `/stages/NNNN/thermal`, el catálogo, la consulta, la sección, el balance
+- [x] T4. **El modelo y su traducción** (D4, D6, D8–D10, D14, D16, D18), con sus reglas.
+- [x] T5. **El archivo 26 y la huella** (D24).
+- [x] T6. **Los resultados**: `/stages/NNNN/thermal`, el catálogo, la consulta, la sección, el balance
   y las historias (D19–D21).
-- [ ] T7. **Las operaciones, el informe** y el cierre de la parte B.
+- [x] T7. **Las operaciones, el informe** y el cierre de la parte B.
+
+  *T4 a T7 hechas el 2026-12-15* (CHANGELOG_v0.0.131): el modelo, la traducción por fase (con la junta
+  que no aísla y el vértice que manda en una esquina), el archivo 26, la huella, el grupo `thermal`
+  del `.h5`, el catálogo, la sección, el balance, las historias, nueve operaciones y el informe; 18
+  tests. Mutaciones, 7 de 7.
 
 ## Parte C — v0.0.132: la ventana
 

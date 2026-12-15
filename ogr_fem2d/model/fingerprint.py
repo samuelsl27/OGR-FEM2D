@@ -42,7 +42,12 @@ writes them (the shortest text that reads back to the same number).
   The families of a jointed rock (spec 025) are in when a material has
   some, their joint property named by its place. The probabilistic analysis
   of spec 027 (D17) is in when it is active (its variables naming their
-  material or joint property by its place), out when not. Of spec 018 (D15): the times of the stages and the settings
+  material or joint property by its place), out when not. The thermal
+  analysis of spec 029 (D24) is in when it is enabled: its settings, the
+  thermal property of the materials, its conditions (without their names,
+  by the place of their spans and stages, each with the content of its
+  function of time) and, in a transient, the times of the stages; the heat
+  sections are always out (read from the results). Of spec 018 (D15): the times of the stages and the settings
   of the transient are in with a transient flow, mv with it, the retention
   with it or with a chi, and chi and se when given; out otherwise (a model
   without them keeps its fingerprint). Of spec 019 (D15): the consolidation of
@@ -225,6 +230,10 @@ def _by_place(d: dict) -> dict:
             c["function"] = function.get(c["function"], c["function"])
         for p in x["points"]:
             p.pop("name")
+    for c in d.get("thermal", {}).get("conditions", ()):          # spec 029
+        c.pop("name")
+        c["span"] = span(c["span"])
+        c["active"], c["values"] = per_stage(c["active"]), per_stage(c["values"])
     for c in d.get("flow_conditions", ()):
         c.pop("name")
         c["span"] = span(c["span"])
@@ -334,6 +343,28 @@ def model_fingerprint(m) -> str:
     # they change a number, so a model without them keeps its fingerprint:
     # the times of the stages and the settings of the transient with a
     # transient flow; mv with it; the retention with it or with a chi
+    # spec 029 (D24): the thermal analysis, in only when it is enabled (its settings, the
+    # thermal property of the materials, the conditions with the content of their function
+    # of time, and the times of the stages in a transient), so a model without it keeps its
+    # fingerprint; the heat sections are read from the results and change no number
+    heat = d.pop("thermal", None)
+    if heat is not None and heat["enabled"]:
+        heat.pop("sections", None)
+        functions = {f.id: f for f in m.dynamics.functions}
+        for c in heat["conditions"]:
+            f = functions.get(c["function"])
+            c["function"] = None if f is None else {
+                "kind": f.kind, "points": [list(q) for q in f.points],
+                **{k: getattr(f, k) for k in ogr_file.FUNCTION_NUMBERS}}
+        if heat["transient"]:
+            heat["stage_times"] = [s.get("time") for s in d["stages"]]
+        d["thermal"] = heat
+    else:
+        for x in d["materials"]:
+            x.pop("thermal", None)
+    for x in d["materials"]:
+        if "thermal" in x and x["thermal"] is None:
+            x.pop("thermal")
     # spec 028 (D25): the dynamic analysis, in only when some stage is dynamic, with the
     # times of the stages, so a model without it keeps its fingerprint
     moving = [s.pop("dynamic", False) for s in d["stages"]]

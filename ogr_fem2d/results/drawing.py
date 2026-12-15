@@ -112,8 +112,14 @@ def field(view: View, quantity: str, level: int = DEFAULT_LEVEL,
     flow (spec 017, ``results/flow.py``) is drawn on the triangles of the
     flow; ValueError in a stage without it."""
     from . import flow as rflow
+    from . import thermal as rthermal
     if quantity in rflow.BY_ID:
         return rflow.FlowView(view.results, view.stage).field(quantity, absolute)
+    if quantity in rthermal.BY_ID:                     # spec 029: its own elements
+        try:
+            return rthermal.ThermalView(view.results, view.stage).field(quantity, absolute, level)
+        except ValueError as err:
+            raise ValueError(f"{quantity!r}: {err}") from None
     q = qt.get(quantity)
     mesh = view.mesh
     elements = np.flatnonzero(view.active)
@@ -179,6 +185,9 @@ def value_range(view: View, quantity: str, mode: str = AUTO_STAGE, level: int = 
             from . import flow as rflow
             if quantity in rflow.BY_ID and view.results.flow(k) is None:
                 continue                        # a stage without flow (spec 017)
+            from . import thermal as rthermal
+            if quantity in rthermal.BY_ID and view.results.thermal(k) is None:
+                continue                        # a stage without heat (spec 029)
             got = _min_max(field(v, quantity, level, absolute).values)
         if got is not None:
             found.append(got)

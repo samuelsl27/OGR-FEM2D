@@ -6,4 +6,4 @@ The operations, by toolset; importing this registers them all.
 Author: Samuel Sáez López (UPCT)
 """
 from . import (analysis, dynamic, flow, history, laboratory, mesh, model, project,  # noqa: F401
-               results, statistics, water)
+               results, statistics, thermal, water)

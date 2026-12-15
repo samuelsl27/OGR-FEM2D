@@ -677,6 +677,9 @@ def report(m: md.Model, opened=None) -> tuple[Section, ...]:
     consolidated = _consolidation(m, u, opened)
     if consolidated is not None:
         out = out + (consolidated,)
+    heated = _thermal(m, opened)
+    if heated is not None:
+        out = out + (heated,)
     ssr = _ssr(m, u, opened)
     out = out if ssr is None else out + (ssr,)
     stats = _statistics(m, opened)
@@ -1005,6 +1008,42 @@ def _consolidation(m: md.Model, u, opened) -> Section | None:
                                  duration=_n(c["duration"]), theta=_n(c["theta"]),
                                  coupled=c["coupled"], excess=u(top, Q.PRESSURE))))
     return Section("consolidation", say("fem.report.title.consolidation"), tuple(rows))
+
+
+def _thermal(m: md.Model, opened) -> Section | None:
+    """The heat (spec 029; rule 12): per stage, with results, how it was
+    solved, its range of temperature, its balance and its warnings. None for
+    a model without a thermal analysis: its report does not change."""
+    if not m.thermal.enabled:
+        return None
+    rows = [(say("fem.report.thermal_mode"),
+             say("fem.deciding.thermal_mode.transient" if m.thermal.transient
+                 else "fem.deciding.thermal_mode.steady"))]
+    if opened is not None:
+        try:
+            r = opened.read_anyway()
+        except Exception:                                          # missing, damaged
+            r = None
+        for k in range(r.n_stages if r is not None else 0):
+            d = r.thermal(k)
+            if d is None:
+                continue
+            info = r.stage_info(k)
+            label = (part("fem.report.stage_named", stage=info["id"], name=info["name"])
+                     if info["name"] else part("fem.report.stage", stage=info["id"]))
+            n, b = d["notes"], d["notes"].get("balance", {})
+            t = d["temperature"][~np.isnan(d["temperature"])]
+            rows.append((say("fem.report.thermal_stage", stage=label),
+                         say("fem.report.thermal_stage.value",
+                             low=_n(float(t.min()) if len(t) else float("nan")),
+                             high=_n(float(t.max()) if len(t) else float("nan")),
+                             converged=word("yes" if n.get("converged") else "no"),
+                             steps=n.get("steps", 0), stored=_n(b.get("stored", 0.0)),
+                             fixed=_n(b.get("fixed", 0.0)), convection=_n(b.get("convection", 0.0)),
+                             flux=_n(b.get("flux", 0.0)), source=_n(b.get("source", 0.0)))))
+            for w in n.get("warnings", []):
+                rows.append((say("fem.report.thermal_warning", stage=label), w))
+    return Section("thermal", say("fem.report.title.thermal"), tuple(rows))
 
 
 def _ssr(m: md.Model, u, opened) -> Section | None:

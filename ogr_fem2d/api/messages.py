@@ -190,6 +190,20 @@ _ENTRIES = [
     _spec("fem.step.dynamic_boundary_delete", "Delete dynamic boundary"),
     _spec("fem.step.history_point_add", "History points"),
     _spec("fem.step.history_point_delete", "Delete history point"),
+    _spec("fem.step.thermal_settings", "Thermal settings"),
+    _spec("fem.step.thermal_property_set", "Thermal property"),
+    _spec("fem.step.thermal_condition_set", "Thermal condition"),
+    _spec("fem.step.thermal_condition_delete", "Delete thermal condition"),
+    _spec("fem.step.heat_section_set", "Heat transfer section"),
+    _spec("fem.step.heat_section_delete", "Delete heat transfer section"),
+    _spec("fem.thermal.no_heat", "Stage {stage} has no heat: the thermal analysis is not "
+                                 "enabled, or the stage was not solved."),
+    _spec("fem.thermal.refused", "The heat cannot be solved: {what}"),
+    _spec("fem.thermal.disabled", "The thermal analysis is not enabled (thermal_settings, "
+                                  "enabled=true)."),
+    _spec("fem.thermal.values", "values is {{stage id: value}}."),
+    _spec("fem.thermal.at_only", "A quantity of the heat is asked at a point (kind at, with x "
+                                 "and y) or along a polyline (kind line, with points_xy)."),
     _spec("fem.step.random_variable_set", "Random variable"),
     _spec("fem.step.random_variable_delete", "Delete random variable"),
     _spec("fem.step.water_surface_set", "Water surface"),

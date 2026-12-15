@@ -102,6 +102,18 @@ its passes, the stage it was solved in (one with the data of the stage
 before takes its result) and its notes (JSON). A file without it has no
 flow.
 
+Since v0.0.131 (spec 029, D21) a stage MAY carry its heat, in a ``thermal``
+group (optional, like the flow; the format's version does not change): the
+temperature at every node of the mesh (NaN out of the domain of the stage),
+per element at its centre the gradient, the flux of heat and the
+conductivity tensor (kxx, kyy, kxy; NaN where inactive), the instants of
+the stage (its start and the end of every step; one in a steady state) and
+the temperature of every history point at each (NaN where the domain is
+not); and, as an attribute, its notes (JSON: steady or transient, theta, the
+capacity, the steps, the initial field, Picard, the balance, the warnings,
+the conditions left out, the adiabatic boundary, the history points). A file
+without it has no heat.
+
 Since v0.0.38 (spec 011, D22) a stage solved by the regularized path MAY
 carry how (``regularized``, an attribute of its group, JSON: kappa, the
 viscous terms, the iterations of the viscous loading, the relaxations, the
@@ -194,6 +206,8 @@ STATISTICS_ROWS = ("values", "status", "reason", "stages_reached", "largest", "y
 STATISTICS_OPTIONAL_ROWS = ("weight",)
 STATISTICS_OPTIONAL_ATTRS = ("kept",)
 STATISTICS_STATUSES = (COMPLETE, CANCELLED)
+#: the fields of the heat of a stage (optional; spec 029, D21)
+THERMAL_FIELDS = ("temperature", "gradient", "flux", "conductivity", "times", "history")
 #: the fields of the flow of a stage (optional; spec 017, D10)
 FLOW_FIELDS = ("head", "triangles", "parent", "velocity", "gradient", "kr", "permeability",
                "seepage_nodes", "fixed_nodes", "fixed_flux", "applied_nodes", "applied_flux")
@@ -775,6 +789,14 @@ class Writer:
         g.attrs["solved_in"] = int(flow["solved_in"])
         g.attrs["notes"] = json.dumps(flow["notes"], ensure_ascii=False)
 
+    def add_thermal(self, heat: dict) -> None:
+        """The heat of the stage just added (spec 029, D21): ``heat`` holds
+        THERMAL_FIELDS as arrays and ``notes`` (results/thermal.as_stored)."""
+        g = self._last.create_group("thermal")
+        for name in THERMAL_FIELDS:
+            _big(g, name, np.asarray(heat[name], dtype=float), self.level)
+        g.attrs["notes"] = json.dumps(heat["notes"], ensure_ascii=False)
+
     def add_ssr(self, stage: int, stage_id: str, settings: dict, workers: int,
                 reduced_elements: int, elastic_elements: int) -> None:
         """Open ``/ssr`` (spec 009, D14): the stage it was done on and its
@@ -1035,6 +1057,14 @@ def _stage_problems(g, where: str, sizes) -> list[str]:
         elif any(d[n].shape != (n_nodes, 2) for n in DYNAMIC_FIELDS) \
                 or d["records"].ndim != 3 or d["records"].shape[1] != d["times"].shape[0]:
             out.append(f"{where}: 'dynamic' has fields of another shape")
+    if "thermal" in g:
+        tg = g["thermal"]
+        if any(name not in tg for name in THERMAL_FIELDS) or "notes" not in tg.attrs:
+            out.append(f"{where}: 'thermal' is not as written")
+        elif tg["temperature"].shape != (n_nodes,) or tg["gradient"].shape != (n_el, 2) \
+                or tg["flux"].shape != (n_el, 2) or tg["conductivity"].shape != (n_el, 3) \
+                or tg["history"].ndim != 2 or tg["history"].shape[0] != tg["times"].shape[0]:
+            out.append(f"{where}: 'thermal' has fields of another shape")
     if "pore_pressure" in g and g["pore_pressure"].shape != (n_pt,):
         out.append(f"{where}: 'pore_pressure' is not one per integration point")
     if "flow" in g:
@@ -1276,6 +1306,19 @@ class Results:
         with self._open() as f:
             g = f[self._key(k)]
             return json.loads(g["flow"].attrs["notes"]) if "flow" in g else None
+
+    def thermal(self, k: int) -> dict | None:
+        """The heat of stage ``k`` (spec 029, D21): THERMAL_FIELDS as arrays
+        and ``notes``; None for a stage without heat."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            if "thermal" not in g:
+                return None
+            tg = g["thermal"]
+            out = {name: tg[name][()] for name in THERMAL_FIELDS}
+            out["notes"] = json.loads(tg.attrs["notes"])
+            return out
 
     def flow(self, k: int) -> dict | None:
         """The flow of stage ``k`` (spec 017, D10): FLOW_FIELDS as arrays and

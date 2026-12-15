@@ -162,6 +162,7 @@ CASES = {
     # the dynamic analysis (spec 028): a dynamic stage without the step of time
     "dynamic": (replace(T, stages=(replace(T.stages[0], dynamic=True, time=1.0),)),
                 "dynamic"),
+    "thermal": (replace(T, thermal=md.ThermalSettings(theta=0.2)), "thermal"),
 }
 
 

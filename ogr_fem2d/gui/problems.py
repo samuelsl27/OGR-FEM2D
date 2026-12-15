@@ -99,6 +99,12 @@ RULE_TEXT = {
                "exists, and the boundaries that absorb go on the outside of the ground. They do not "
                "go with consolidation, undrained materials, a transient flow or an infinite "
                "boundary.",
+    "thermal": "The thermal analysis needs, in every material of the domain, its conductivity "
+               "(and in a transient its heat capacity), the initial temperature of a transient "
+               "that starts from it, and the time of every stage of a transient; a thermal "
+               "condition goes on a stretch or at a vertex of the model, with a value in every "
+               "stage: Thermal > Thermal Settings, Thermal > Thermal Properties, Thermal > "
+               "Thermal Conditions.",
     "statistics": "The probabilistic analysis needs random variables of parameters the model "
                   "uses, each with the scatter its method reads (a standard deviation, or the "
                   "relative limits), and correlations within one object: Statistics > Random "

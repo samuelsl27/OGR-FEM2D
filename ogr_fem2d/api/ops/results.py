@@ -185,7 +185,9 @@ def _ssr_dict(r) -> dict | None:
 def _quantity(quantity: str, flow: bool = False) -> str:
     """A quantity of the catalogue; with ``flow``, of the flow too (spec
     017, results/flow.py)."""
-    ids = [q.id for q in qt.CATALOGUE] + ([q.id for q in rflow.CATALOGUE] if flow else [])
+    from ...results import thermal as rthermal
+    ids = [q.id for q in qt.CATALOGUE] + ([q.id for q in rflow.CATALOGUE + rthermal.CATALOGUE]
+                                          if flow else [])
     if quantity not in ids:
         raise unknown("quantity", quantity, ids)
     return quantity
@@ -340,6 +342,36 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
                 "settings": [], "rows": [{"point": 0, "x": xx, "y": yy, "distance": None,
                                           "value": value, "element": None, "material": None,
                                           "source": "flow", "reason": reason}]}
+    from ...results import thermal as rthermal
+    if quantity in rthermal.BY_ID:
+        # the heat (spec 029): at (x, y), or along a polyline (n points, or its vertices)
+        view = _view(r, views, stage, trial, handle.project.model, sample)
+        q = rthermal.get(quantity)
+        if kind == "at" and x is not None and y is not None:
+            pts = [(coerce_value(x, float, "x"), coerce_value(y, float, "y"))]
+        elif kind == "line" and points_xy is not None:
+            try:
+                pts, _d = queries.spread([point(p, "points_xy") for p in points_xy],
+                                         None if n is None else coerce_value(n, int, "n"))
+            except ValueError as err:
+                raise InvalidArgument(say("fem.field.refused", what=str(err))) from None
+        else:
+            raise InvalidArgument(say("fem.thermal.at_only"))
+        try:
+            tv = rthermal.ThermalView(r, view.stage)
+        except ValueError:
+            raise InvalidArgument(say("fem.thermal.no_heat", stage=view.info["id"])) from None
+        rows, run = [], 0.0
+        for i, (px, py) in enumerate(pts):
+            if i:
+                run += float(np.hypot(px - pts[i - 1][0], py - pts[i - 1][1]))
+            value = tv.at(quantity, px, py)
+            rows.append({"point": i, "x": px, "y": py, "distance": run if kind == "line" else None,
+                         "value": value, "element": None, "material": None, "source": "thermal",
+                         "reason": "" if value is not None else "outside"})
+        return {"state": opened.status, "quantity": quantity, "stage": view.info["id"],
+                "what": kind, "unit": rthermal.UNITS[q.unit], "convention": q.convention,
+                "method": "thermal", "settings": [], "rows": rows}
     if kind == "history":
         h = _query(handle, None, r, quantity, kind, points_xy, n, boundary, distance, side, x, y,
                    views)
@@ -484,7 +516,7 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
                                       views=views, drawn=f)
     except ValueError as err:
         raise InvalidArgument(say("fem.field.refused", what=str(err))) from None
-    q = rflow.get(quantity) if quantity in rflow.BY_ID else qt.get(quantity)
+    q = qt.get(quantity)
     out = {"state": opened.status, "quantity": quantity, "stage": view.info["id"],
            "trial": None if trial is None else coerce_value(trial, int, "trial"),
            "unit": q.unit, "convention": q.convention, "level": lvl, "absolute": ab,

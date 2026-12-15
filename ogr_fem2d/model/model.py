@@ -490,6 +490,8 @@ class Material:
     kz: float | None = None
     #: the hydraulic property of the flow (spec 017, D8; None: none given)
     hydraulic: Hydraulic | None = None
+    #: the thermal property (spec 029, D9, D10; None: none given)
+    thermal: "ThermalProperty | None" = None
     #: the effective stress over the free surface (spec 018, D8, D9): the
     #: method of chi (CHI_METHODS; "none": the suction is cut, spec 017, D6),
     #: only with the method ``fem``; se (kPa) of Khalili, no default
@@ -1494,6 +1496,85 @@ class Dynamics:
     points: tuple[HistoryPoint, ...] = ()
 
 
+# ------------------------------------------------- the heat (spec 029)
+#: the thermal conditions (D13, D14): a temperature (C) on a span or at a
+#: vertex, a flux entering along a span (W/m2), a flux entering at a vertex
+#: (W/m; the whole ring in axisymmetry, W), a convection along a span (its
+#: value, the temperature of the medium, C; ``h`` its coefficient, W/m2/C)
+THERMAL_TEMPERATURE, THERMAL_FLUX = "temperature", "flux"
+THERMAL_NODAL_FLUX, THERMAL_CONVECTION = "nodal_flux", "convection"
+THERMAL_KINDS = (THERMAL_TEMPERATURE, THERMAL_FLUX, THERMAL_NODAL_FLUX, THERMAL_CONVECTION)
+#: where the first stage of a transient starts (D6): a uniform temperature
+#: (with that of each material that gives its own), or the steady state of
+#: the conditions of the first stage
+THERMAL_UNIFORM, THERMAL_STEADY = "uniform", "steady"
+THERMAL_INITIALS = (THERMAL_UNIFORM, THERMAL_STEADY)
+
+
+@dataclass(frozen=True)
+class ThermalProperty:
+    """The thermal property of a material (spec 029, D9, D10, D12): the
+    conductivity k1 (W/m/C; None until given, no default), the ratio k2/k1
+    and the angle of k1 from x (degrees, anticlockwise), or a ``table`` of
+    (T, k1) that gives k1 at each temperature; the volumetric heat capacity
+    rho c (J/m3/C; None until given, a transient needs it); the source of
+    heat (W/m3); and its own initial temperature (C; None: the model's)."""
+    conductivity: float | None = None
+    ratio: float = 1.0
+    angle: float = 0.0
+    table: tuple[tuple[float, float], ...] = ()
+    capacity: float | None = None
+    source: float = 0.0
+    initial: float | None = None
+
+
+@dataclass(frozen=True)
+class ThermalCondition:
+    """A thermal condition on a span or at a vertex (spec 029, D13, D14;
+    THERMAL_KINDS): ``active`` in each stage and its value in each stage;
+    of a convection, its coefficient ``h``; and the id of a function of time
+    of the model (``Model.dynamics.functions``) that multiplies the value
+    (D8; None: constant)."""
+    kind: str
+    span: Span | None = None
+    vertex: Point | None = None
+    active: tuple[bool, ...] = ()
+    values: tuple[float, ...] = ()
+    h: float = 0.0
+    function: str | None = None
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class HeatSection:
+    """A section of heat transfer (spec 029, D19): a polyline of the user,
+    across which the flux of heat is integrated."""
+    vertices: tuple[Point, ...]
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class ThermalSettings:
+    """The thermal analysis (spec 029): whether there is one; steady (each
+    stage its own) or transient (each stage from the one before, over its
+    time, ``Stage.time``); where it starts (THERMAL_INITIALS) and the
+    uniform temperature (C; None until given, a transient that starts from
+    it needs it: no hidden default, D6); theta, the lumped capacity, the
+    steps of a stage and how each grows over the one before (D11); the
+    tolerance (C) and the passes of Picard with a table k(T) (D15). Every
+    value goes with the result (rule 12)."""
+    enabled: bool = False
+    transient: bool = False
+    initial: str = THERMAL_UNIFORM
+    initial_temperature: float | None = None
+    theta: float = 1.0
+    lumped: bool = False
+    steps: int = 10
+    growth: float = 1.0
+    tolerance: float = 1.0e-4
+    max_iterations: int = 50
+
+
 @dataclass(frozen=True)
 class Model:
     """Everything the engineer defines (see the module's notes)."""
@@ -1549,6 +1630,11 @@ class Model:
     statistics: Statistics = Statistics()
     #: the dynamic analysis (spec 028)
     dynamics: Dynamics = Dynamics()
+    #: the thermal analysis (spec 029): its settings, its conditions and the
+    #: sections of heat transfer
+    thermal: ThermalSettings = ThermalSettings()
+    thermal_conditions: tuple[ThermalCondition, ...] = ()
+    heat_sections: tuple[HeatSection, ...] = ()
 
     def joint_property(self, property_id: str) -> JointProperty | None:
         for x in self.joint_properties:
@@ -1616,7 +1702,7 @@ RULES = (
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
     "discharge_section", "consolidation", "crack", "variation", "seismic",
     "quadrilaterals", "anisotropic", "duncan_chang", "cam_clay", "strain_hardening",
-    "jointed_rock", "ubiquitous", "hardening_soil", "statistics", "dynamic",
+    "jointed_rock", "ubiquitous", "hardening_soil", "statistics", "dynamic", "thermal",
 )
 
 
@@ -3151,7 +3237,15 @@ def problems(m: Model) -> list[Problem]:
     _ubiquitous_problems(m, add)
     _statistics_problems(m, add)
     _dynamic_problems(m, add)
+    _thermal_problems(m, add)
     return out
+
+
+def _thermal_problems(m: Model, add) -> None:
+    """The thermal analysis (spec 029): ``thermal.problems``."""
+    from . import thermal as _th
+    for where, why in _th.problems(m):
+        add("thermal", where, why)
 
 
 def _dynamic_problems(m: Model, add) -> None:

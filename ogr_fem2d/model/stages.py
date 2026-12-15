@@ -81,10 +81,12 @@ def _each_stage_table(m: md.Model, change) -> md.Model:
     dynamics = replace(d, loads=tuple(replace(x, active=change(x.active)) for x in d.loads),
                        boundaries=tuple(replace(x, active=change(x.active))
                                         for x in d.boundaries))
+    heat = tuple(replace(c, active=change(c.active), values=change(c.values))
+                 for c in m.thermal_conditions)                      # spec 029
     return replace(m, dynamics=dynamics, assignments=assignments, conditions=conditions,
                    loads=loads,
                    materials=materials, liners=liners, bolts=bolts, joints=joints,
-                   joint_networks=networks, flow_conditions=flow)
+                   joint_networks=networks, flow_conditions=flow, thermal_conditions=heat)
 
 
 def insert_stage(m: md.Model, index: int, stage_id: str, name: str = "") -> md.Model:

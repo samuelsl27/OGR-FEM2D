@@ -226,6 +226,13 @@ def _dynamics_on(m: md.Model, b: md.Boundary) -> tuple[list[int], list[int]]:
                  for items in (m.dynamics.loads, m.dynamics.boundaries))
 
 
+def _heat_on(m: md.Model, b: md.Boundary) -> list[int]:
+    """The thermal conditions on a span of ``b`` or at a vertex only it has
+    (spec 029)."""
+    only = _only(m, b)
+    return [k for k, c in enumerate(m.thermal_conditions) if _on(b, c, only)]
+
+
 def _liners_on(m: md.Model, b: md.Boundary) -> list[int]:
     """The liners on a span of ``b`` (spec 013)."""
     return [k for k, ln in enumerate(m.liners) if ln.span.boundary == b.id]
@@ -239,11 +246,13 @@ def delete_boundary(m: md.Model, boundary_id: str, with_dependents: bool = False
     lns = _liners_on(m, b)
     flows = _flow_on(m, b)
     dyn, bounds = _dynamics_on(m, b)
-    if (conds or lds or lns or flows or dyn or bounds) and not with_dependents:
+    heat = _heat_on(m, b)
+    if (conds or lds or lns or flows or dyn or bounds or heat) and not with_dependents:
         names = ([f"condition {k}" for k in conds] + [f"load {k}" for k in lds]
                  + [f"liner {k}" for k in lns] + [f"flow condition {k}" for k in flows]
                  + [f"dynamic load {k}" for k in dyn]
-                 + [f"dynamic boundary {k}" for k in bounds])
+                 + [f"dynamic boundary {k}" for k in bounds]
+                 + [f"thermal condition {k}" for k in heat])
         _fail("in_use", md.boundary_name(b),
               f"{', '.join(names)} depend on it: delete them first, or delete it with "
               "its dependents")
@@ -257,6 +266,8 @@ def delete_boundary(m: md.Model, boundary_id: str, with_dependents: bool = False
                    flow_conditions=tuple(c for k, c in enumerate(m.flow_conditions)
                                          if k not in flows),
                    tension_cracks=tuple(c for c in m.tension_cracks if c.boundary != b.id),
+                   thermal_conditions=tuple(c for k, c in enumerate(m.thermal_conditions)
+                                            if k not in heat),
                    dynamics=replace(
                        m.dynamics,
                        loads=tuple(x for k, x in enumerate(m.dynamics.loads) if k not in dyn),
@@ -341,7 +352,8 @@ def _moved_references(m: md.Model, moved: dict, only: str | None = None) -> md.M
     dynamics = replace(m.dynamics, loads=tuple(placed(c) for c in m.dynamics.loads),
                        boundaries=tuple(placed(c) for c in m.dynamics.boundaries))
     return replace(m, conditions=conds, loads=lds, liners=lns, flow_conditions=flows,
-                   dynamics=dynamics)
+                   dynamics=dynamics,
+                   thermal_conditions=tuple(placed(c) for c in m.thermal_conditions))
 
 
 def move_vertex(m: md.Model, point, to) -> md.Model:
@@ -475,6 +487,7 @@ def delete_vertex(m: md.Model, boundary_id: str, index: int) -> md.Model:
               if c.span is not None and c.span.boundary == b.id and p in (c.span.start, c.span.end)]
     moving = [(f"dynamic load {k}", c) for k, c in enumerate(m.dynamics.loads)]
     moving += [(f"dynamic boundary {k}", c) for k, c in enumerate(m.dynamics.boundaries)]
+    moving += [(f"thermal condition {k}", c) for k, c in enumerate(m.thermal_conditions)]
     users += [name for name, c in moving if c.span is not None and c.span.boundary == b.id
               and p in (c.span.start, c.span.end)]
     if not any(x.id != b.id and p in x.vertices for x in m.boundaries):
@@ -1632,10 +1645,12 @@ def delete_time_function(m: md.Model, function_id: str) -> md.Model:
     where = f"time function {function_id!r}"
     if not any(f.id == function_id for f in m.dynamics.functions):
         _fail("argument", where, "does not exist")
-    users = [str(k) for k, x in enumerate(m.dynamics.loads) if x.function == function_id]
+    users = [f"dynamic load {k}" for k, x in enumerate(m.dynamics.loads)
+             if x.function == function_id]
+    users += [f"thermal condition {k}" for k, x in enumerate(m.thermal_conditions)
+              if x.function == function_id]
     if users:
-        _fail("in_use", where, f"the dynamic loads {', '.join(users)} follow it: change or delete "
-                               "them first")
+        _fail("in_use", where, f"{', '.join(users)} follow it: change or delete them first")
     return _with_dynamics(m, functions=tuple(f for f in m.dynamics.functions
                                              if f.id != function_id))
 
@@ -1717,3 +1732,85 @@ def add_history_line(m: md.Model, start, end, n: int, name: str = "") -> md.Mode
 def delete_history_point(m: md.Model, index: int) -> md.Model:
     k = _index(m.dynamics.points, index, "history point")
     return _with_dynamics(m, points=m.dynamics.points[:k] + m.dynamics.points[k + 1:])
+
+
+# ------------------------------------------------------ the heat (spec 029)
+#: the thermal property of a material (D9, D10)
+_THERMAL_FIELDS = _fields(md.ThermalProperty)
+
+
+def set_material_thermal(m: md.Model, material_id: str, clear: bool = False,
+                         **changes) -> md.Model:
+    """The thermal property of a material (spec 029, D9, D10): a new one from
+    the changes, one changed, or none (``clear``)."""
+    mat = _material(m, material_id)
+    if clear:
+        new = replace(mat, thermal=None)
+    else:
+        unknown = [k for k in changes if k not in _THERMAL_FIELDS]
+        if unknown:
+            _fail("argument", f"material {material_id!r}",
+                  f"has no thermal value {', '.join(map(repr, unknown))} (it has "
+                  f"{', '.join(_THERMAL_FIELDS)})")
+        if "table" in changes:
+            changes["table"] = tuple((float(a), float(b)) for a, b in (changes["table"] or ()))
+        new = replace(mat, thermal=replace(mat.thermal or md.ThermalProperty(), **changes))
+    return md.refuse_new_problems(m, replace(m, materials=tuple(
+        new if x.id == material_id else x for x in m.materials)))
+
+
+def set_thermal(m: md.Model, **changes) -> md.Model:
+    """The settings of the thermal analysis (spec 029, D6, D11, D15)."""
+    s = _changed(m.thermal, changes, "thermal settings", _fields(md.ThermalSettings))
+    return md.refuse_new_problems(m, replace(m, thermal=s))
+
+
+def _thermal_changes(values: dict) -> dict:
+    out = dict(values)
+    if out.get("vertex") is not None:
+        out["vertex"] = _pt(out["vertex"])
+    if "h" in out:
+        out["h"] = float(out["h"])
+    if "active" in out:
+        out["active"] = tuple(bool(v) for v in out["active"])
+    if "values" in out:
+        out["values"] = tuple(float(v) for v in out["values"])
+    return out
+
+
+def add_thermal_condition(m: md.Model, kind: str, value: float = 0.0,
+                          span: md.Span | None = None, vertex=None, h: float = 0.0,
+                          function: str | None = None, name: str = "") -> md.Model:
+    """A thermal condition (spec 029, D13, D14) on a span or at a vertex,
+    acting in every stage with ``value`` in all of them; its state stage by
+    stage is changed afterwards with ``set_thermal_condition`` (``active``,
+    ``values``)."""
+    c = md.ThermalCondition(kind, span, None if vertex is None else _pt(vertex),
+                            md.every_stage(m, True), md.every_stage(m, float(value)), float(h),
+                            function, name)
+    return md.refuse_new_problems(m, replace(m, thermal_conditions=m.thermal_conditions + (c,)))
+
+
+def set_thermal_condition(m: md.Model, index: int, **changes) -> md.Model:
+    k = _index(m.thermal_conditions, index, "thermal condition")
+    c = _changed(m.thermal_conditions[k], _thermal_changes(changes), f"thermal condition {k}",
+                 _fields(md.ThermalCondition))
+    return md.refuse_new_problems(m, replace(
+        m, thermal_conditions=m.thermal_conditions[:k] + (c,) + m.thermal_conditions[k + 1:]))
+
+
+def delete_thermal_condition(m: md.Model, index: int) -> md.Model:
+    k = _index(m.thermal_conditions, index, "thermal condition")
+    return replace(m, thermal_conditions=m.thermal_conditions[:k]
+                   + m.thermal_conditions[k + 1:])
+
+
+def add_heat_section(m: md.Model, vertices, name: str = "") -> md.Model:
+    """A section of heat transfer (spec 029, D19)."""
+    x = md.HeatSection(tuple(_pt(v) for v in vertices), name)
+    return md.refuse_new_problems(m, replace(m, heat_sections=m.heat_sections + (x,)))
+
+
+def delete_heat_section(m: md.Model, index: int) -> md.Model:
+    k = _index(m.heat_sections, index, "heat section")
+    return replace(m, heat_sections=m.heat_sections[:k] + m.heat_sections[k + 1:])
