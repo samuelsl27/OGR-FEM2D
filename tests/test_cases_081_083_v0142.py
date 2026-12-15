@@ -10,8 +10,9 @@ Invariants protected:
 * **case 081, VER-STR-28** (a validation, Kirsch): the joint of case 030
   cutting the six-node triangles of a quarter annulus with no line of nodes
   at 32 degrees; sigma_n and tau at every point within 10 a, within the
-  tolerances of case 030 (the joint of the card), and the nearly rigid one
-  within its 1 % in sigma_n; its tau, the finding of T9 (esperado.json);
+  tolerances of case 030, the joint of the card and the nearly rigid one,
+  with the mesh of its study (100 x 352: the middle points of the stretches
+  converge slower than their ends, esperado.json);
 * **case 082, VER-STR-06 and VER-STR-27** (a validation, Jaeger, Cook and
   Zimmerman 2007, Eq. 3.28): the column of case 031 meshed without the
   joint, which cuts the elements: STR-06 converges at (1 - tol) sigma_1 and
@@ -101,7 +102,6 @@ class TestCase081:
     def test_the_tractions_of_the_joint_against_kirsch(self):
         case = _case("081-junta-tunel-kirsch-xfem")
         tmax = case["comparaciones"][0]["max_abs_tau"]
-        found = case["hallazgo"]
         for v in case["variantes"]:
             tol = case["tolerancias"][v["nombre"]]
             m, a = _tunnel(case, v["kn"])
@@ -118,9 +118,6 @@ class TestCase081:
                     wall = r < 1.001 * a
                     limit = (tol["tau"].get("en_la_pared", tol["tau"]["valor"]) if wall
                              else tol["tau"]["valor"])
-                    if v["nombre"] == "rigida":
-                        # the finding of T9 (esperado.json): for the owner
-                        limit = found["tau_medido"] * 1.05
                     assert abs(got[1] - tau) <= limit * tmax, (v["nombre"], r, got, tau)
                     seen += 1
             assert seen >= 100, seen

@@ -36,20 +36,21 @@ malla y el sitio de los puntos, que se fijan con el estudio (regla 9).
 
 ## Malla y resultado
 
-`quarter_annulus` de T6 sin línea de nudos en 32°: **100 × 176, crecimiento 1.08**. El estudio (el error mayor
+`quarter_annulus` de T6 sin línea de nudos en 32°: **100 × 352, crecimiento 1.08**. El estudio (el error mayor
 en r ≤ 10a; σn relativo en cada punto; τ del mayor |τ|; τ en la pared):
 
 | Malla | Ficha: σn | τ | pared | Rígida: σn | τ | pared |
 |---|---|---|---|---|---|---|
 | 30 × 44, 1.1675 | 1.54 % | 4.37 % | 2.92 % | 2.94 % | 4.62 % | 1.26 % |
 | 60 × 88, 1.08 | 0.70 % | 2.54 % | 3.66 % | 0.63 % | 2.74 % | 1.43 % |
-| 80 × 88, 1.08 | 0.84 % | 2.61 % | 3.27 % | 0.35 % | 2.73 % | 0.43 % |
-| **100 × 176, 1.08** | **0.81 %** | **2.54 %** | **2.89 %** | **0.17 %** | **1.09 %** | **0.05 %** |
+| 100 × 176, 1.08 | 0.81 % | 2.54 % | 2.89 % | 0.17 % | 1.09 % | 0.05 % |
 | 120 × 176, 1.06 | 0.81 % | 2.45 % | 2.90 % | 0.17 % | 1.10 % | 0.07 % |
+| 60 × 352, 1.08 | 0.64 % | 3.06 % | 3.88 % | 0.61 % | 0.79 % | 0.05 % |
+| **100 × 352, 1.08** | **0.82 %** | **2.23 %** | **2.67 %** | **0.09 %** | **0.78 %** | **0.01 %** |
 
-- **Junta de la ficha**: dentro de sus tres tolerancias.
-- **Junta casi rígida**: σn dentro de su 1 %; **τ fuera** (hallazgo, regla 6): 1.09 % en su meseta (1.10 % más fina), frente a
-  0.35 % con la junta por los lados (030). Con la junta cortando los elementos, los puntos de Newton-Cotes de un tramo ya no son
-  pares de nudos desacoplados (cada uno depende de todos los nudos del elemento), y la penalización deja ese residuo. Pendiente de
-  la propietaria; el test lo fija en lo medido.
-
+Las dos juntas, **dentro de todas sus tolerancias** con 100 × 352. Lo que pedía esa malla (investigado el 2026-12-15, a
+petición de la propietaria): con 100 × 176 la junta casi rígida daba τ al 1.09 %, y **todo el error estaba en el punto
+medio de los tramos** (la regla de Simpson del T6); en los extremos, sobre los lados de los elementos, 0.11 %. No es la
+penalización: con kn de 10⁶ a 10¹⁰ el error del punto medio no cambia. Converge al refinar en ángulo, más despacio que
+el de los extremos (punto medio 2.73, 1.09 y 0.78 % con 88, 176 y 352 divisiones; extremos 0.28, 0.11 y 0.05 %), así que
+el caso XFEM pide una malla más fina en ángulo que el 030 (60 × 90).

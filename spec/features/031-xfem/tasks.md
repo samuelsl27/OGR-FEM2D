@@ -63,5 +63,6 @@ propone la rama corta (AGENTS.md).
 
   *T5 a T10 hechas el 2026-12-15* (CHANGELOG_v0.0.140 a v0.0.142, un commit): el 082 y el 083 cumplen;
   el 081 cumple con la junta de la ficha y, con la casi rígida, en σn y no en τ (1.09 % frente a 1 %:
-  hallazgo). Encontrado además: el tramo que no partía su elemento (Shapely), el extremo en un contorno
+  hallazgo). Investigado a petición de la propietaria (v0.0.143): el error está en el punto medio de los
+  tramos y converge al refinar en ángulo; con 100 × 352 el 081 cumple todo. Encontrado además: el tramo que no partía su elemento (Shapely), el extremo en un contorno
   curvo y el extremo cerrado por defecto de la red conforme. Queda el OK de la propietaria a D1–D25.

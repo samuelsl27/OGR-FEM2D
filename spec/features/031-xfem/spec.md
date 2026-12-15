@@ -1,9 +1,10 @@
 # Spec 031 — Juntas no conformes con la malla (XFEM)
 
-> **Hecha el 2026-12-15** (v0.0.139 a v0.0.142), **a falta del OK de la propietaria a D1–D25 y a los
-> hallazgos**: el 082 (STR-06 y STR-27) y el 083 (JNT-23) cumplen; el 081 (STR-28) cumple con la junta de
-> la ficha, y con la casi rígida en σn, **no en τ (1.09 % frente a 1 %)**: hallazgo, pendiente de su
-> decisión. Lo encontrado además: las condiciones de contorno sobre las copias (D25), la junta muy rígida
+> **Hecha el 2026-12-15** (v0.0.139 a v0.0.143), **a falta del OK de la propietaria a D1–D25 y a los
+> hallazgos**: **los tres casos cumplen** con sus tolerancias de la 015. El 081 (STR-28) pide una malla más
+> fina en ángulo que el 030 (100 × 352): con 100 × 176 la junta casi rígida daba τ al 1.09 %, todo en el
+> punto medio de los tramos, que converge más despacio que sus extremos (investigado a petición de la
+> propietaria, v0.0.143; no es la penalización). Lo encontrado además: las condiciones de contorno sobre las copias (D25), la junta muy rígida
 > no es la malla sin ella, la tensión de las astillas, el extremo en un contorno curvo y, en una red, el
 > extremo cerrado por defecto de la conforme frente al abierto de la XFEM (24 % en el asiento).
 >

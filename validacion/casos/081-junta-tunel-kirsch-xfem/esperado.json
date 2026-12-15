@@ -57,9 +57,9 @@
       "generador": "ogr_fem2d.engine.mesh_radial.quarter_annulus",
       "elemento": "T6",
       "n_radial": 100,
-      "n_theta": 176,
+      "n_theta": 352,
       "crecimiento": 1.08,
-      "estudio": "quarter_annulus T6 sin línea de nudos en 32 grados, el error máximo en r <= 10a (sigma_n relativo en cada punto; tau, del mayor |tau|; tau en la pared aparte). Junta de la ficha: 30x44 g 1.1675: 1.54 %, 4.37 %, 2.92 %; 40x44 g 1.12: 1.18 %, 4.38 %, 2.62 %; 60x88 g 1.08: 0.70 %, 2.54 %, 3.66 %; 80x88 g 1.08: 0.84 %, 2.61 %, 3.27 %; 100x176 g 1.08: 0.81 %, 2.54 %, 2.89 %; 120x176 g 1.06: 0.81 %, 2.45 %, 2.90 %. Casi rígida: 2.94 %, 4.62 %, 1.26 %; 2.03 %, 4.69 %, 1.90 %; 0.63 %, 2.74 %, 1.43 %; 0.35 %, 2.73 %, 0.43 %; 0.17 %, 1.09 %, 0.05 %; 0.17 %, 1.10 %, 0.07 %. La de 100x176 es la primera con la junta de la ficha y sigma_n de la rígida dentro y tau de la rígida en su meseta (spec 031, T9)"
+      "estudio": "quarter_annulus T6 sin línea de nudos en 32 grados, el error máximo en r <= 10a (sigma_n relativo en cada punto; tau, del mayor |tau|; tau en la pared aparte). Junta de la ficha: 30x44 g 1.1675: 1.54 %, 4.37 %, 2.92 %; 40x44 g 1.12: 1.18 %, 4.38 %, 2.62 %; 60x88 g 1.08: 0.70 %, 2.54 %, 3.66 %; 80x88 g 1.08: 0.84 %, 2.61 %, 3.27 %; 100x176 g 1.08: 0.81 %, 2.54 %, 2.89 %; 120x176 g 1.06: 0.81 %, 2.45 %, 2.90 %. Casi rígida: 2.94 %, 4.62 %, 1.26 %; 2.03 %, 4.69 %, 1.90 %; 0.63 %, 2.74 %, 1.43 %; 0.35 %, 2.73 %, 0.43 %; 0.17 %, 1.09 %, 0.05 %; 0.17 %, 1.10 %, 0.07 %. 100x352 g 1.08: ficha 0.82 %, 2.23 %, 2.67 %; rígida 0.09 %, 0.78 %, 0.01 %. 60x352 g 1.08: ficha 0.64 %, 3.06 %, 3.88 % (fuera). La de 100x352 es la primera con todo dentro (spec 031, T9 y la investigación del 2026-12-15)"
     }
   },
   "variantes": [
@@ -137,9 +137,7 @@
   ],
   "origen": "030-junta-tunel-kirsch",
   "xfem": "spec 031: la junta XFEM, que corta los elementos sin que la malla la siga (D2-D7); tolerancias, las de su caso de la 015, escritas antes de medir (031, T0b)",
-  "hallazgo": {
-    "tau_medido": 0.0109,
-    "variante": "rigida",
-    "texto": "Junta casi rígida: tau al 1.09 % del mayor |tau| (tolerancia 1 %), en su meseta desde 100x176 (1.10 % con 120x176): no es la malla. Con la junta en los lados (caso 030) era 0.35 %; con la junta cortando los elementos, la regla de Newton-Cotes por tramo ya no desacopla los puntos (cada uno depende de todos los nudos del elemento) y la rigidez de penalización deja un residuo en tau. Pendiente de la decisión de la propietaria (regla 6); el test lo fija en su valor medido"
+  "hallazgo_resuelto": {
+    "texto": "Con 100x176 la junta casi rígida daba tau al 1.09 % (tolerancia 1 %). El error está solo en el punto medio de los tramos (Simpson, T6): en los extremos, sobre los lados de los elementos, 0.11 %. No es la penalización: con kn de 1e6 a 1e10 el error del punto medio no cambia (60x88: 1.06 % y 2.74 % en los dos tipos de triángulo). Converge al refinar en ángulo, más despacio que en los extremos: punto medio 2.73, 1.09 y 0.78 % con 88, 176 y 352 divisiones (100 radiales); extremos 0.28, 0.11 y 0.05 %. La malla del caso se fija por su estudio (regla 9) en 100x352, sin tocar las tolerancias"
   }
 }
