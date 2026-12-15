@@ -93,3 +93,6 @@ propone la rama corta (AGENTS.md).
   072, 4·10⁻⁵; 073, la llegada a 0.14 %; 074, 0.83 % y 3.8 % en el punto lejano); 7 tests. RF-5 queda
   en parte (sin test dinámico con bulones ni juntas). Las partes C, D y E van en un commit: la suite de
   la parte C vio la leyenda sin velocidades antes de su commit.
+
+**Cerrada por la propietaria el 2026-12-15** («Apruebo y cierra»): D1–D28 aprobadas. El código es el
+de c24c3be (suite 2523 de 2523). Sin subir.
