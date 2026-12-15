@@ -118,6 +118,6 @@ iniciado: si no, inicia su parámetro con la tensión de partida, 024 D8) y la r
 Duncan-Chang, Cam-Clay y Hardening Soil (rigidez que depende de la tensión). También una fase dinámica o
 acoplada con el agua con deformación térmica (D11).
 
-**Anomalía de antes, sin corregir** (regla 6): la referencia no resuelve una fase sin ningún grado de
-libertad libre (`factorise_tangent` reduce una matriz vacía); Rust sí. Con deformación térmica aparece
-en un bloque con todos sus nudos coaccionados.
+**Una fase sin ningún grado de libertad libre** (un bloque con todos sus nudos coaccionados que se
+calienta): la referencia no la resolvía (`factorise_tangent` reducía una matriz vacía), y Rust sí.
+Reportado en la spec 030 y corregido en la v0.0.138 con el OK de la propietaria: las dos la resuelven.

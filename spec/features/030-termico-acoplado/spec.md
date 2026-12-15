@@ -2,9 +2,9 @@
 
 > **Cerrada por la propietaria el 2026-12-15** («Apruebo y cierra»): D1–D22 aprobadas, con la
 > partición de D1 (los borradores 033, 034 y 035); hecha en v0.0.134 a v0.0.137, los casos 078 a 080
-> dentro de tolerancia. Quedan anotados, sin hacer: la anomalía previa de la referencia, que no resuelve
-> una fase sin ningún grado de libertad libre (Rust sí), sin corregir; y los diálogos de la dilatación,
-> no revisados a mano, solo con los tests sin pantalla.
+> dentro de tolerancia. La anomalía previa de la referencia, que no resolvía una fase sin ningún grado
+> de libertad libre (Rust sí), corregida después del cierre con su OK (v0.0.138). Queda anotado, sin
+> hacer: los diálogos de la dilatación, no revisados a mano, solo con los tests sin pantalla.
 >
 > **Hecha el 2026-12-15** (v0.0.134 a v0.0.137), **a falta del OK de la propietaria a D1–D22**: los
 > casos 078 a 080 cumplen con los números que se predijeron antes de medir (el 080, los errores del

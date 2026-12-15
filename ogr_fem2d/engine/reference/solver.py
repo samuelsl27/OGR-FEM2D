@@ -1805,10 +1805,16 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         ("failed to factorize matrix at line ... in dpanel_bmod.c") that on
         the CI's macOS is a segmentation fault (spec 007, T5a). Any other
         failure of the factorisation is a zero pivot too, in the words of the
-        platform ("Factor is exactly singular" here), kept in the reason."""
+        platform ("Factor is exactly singular" here), kept in the reason.
+
+        A stage with no free dof (every node held: a clamped block that only
+        heats, spec 030) has nothing to count nor to solve: SuperLU takes the
+        matrix of size nought as it is, and solves it as Rust does."""
         free_matrix = matrix.tocsr()[free][:, free]
-        stiffness_of_row = abs(free_matrix).max(axis=1).toarray().ravel()
-        empty = int((stiffness_of_row == 0.0).sum())
+        empty = 0
+        if free_matrix.shape[0]:
+            stiffness_of_row = abs(free_matrix).max(axis=1).toarray().ravel()
+            empty = int((stiffness_of_row == 0.0).sum())
         if empty:
             raise SingularTangentError(number, iteration,
                                        f"{empty} degrees of freedom with no stiffness")

@@ -276,8 +276,9 @@ class TestTheApexes:
     the apex of the law (the plan: c cot phi for Mohr-Coulomb, s sigma_ci /
     m_b for Hoek-Brown). In both variants, at their points (the shifted start
     and no strain: what solve_stage gives them in a clamped block); and a
-    whole stage with no dof free, in Rust (the reference cannot solve a stage
-    with no free dof: an anomaly of before, reported, spec 030, T2)."""
+    whole stage with no dof free, in both (the reference could not solve one
+    until v0.0.138: an anomaly of before, reported in T2 and corrected with
+    the owner's OK)."""
     COOL = -ALPHA * 200.0
 
     def _points(self, law, kind=em.PLANE_STRAIN):
@@ -314,18 +315,20 @@ class TestTheApexes:
             for name, s in self._points(hb.HoekBrown(E, NU, sci, mb, s_, 0.5, 1.0), kind).items():
                 assert np.allclose(s[:, :3], apex, rtol=1e-10, atol=0.0), (name, kind, s[0])
 
-    def test_a_whole_stage_in_rust(self):
+    def test_a_whole_stage_with_no_free_dof(self):
         nodes, elements, boundary = block(4, nx=1, ny=1)
         npts = len(elements) * per_element(4)
         held = clamped(nodes, boundary)
+        assert len(held) == len(nodes)                    # nothing free
         c, phi = 10.0, R(30.0)
         stages = [stage(elements, held, 0.0, npts), stage(elements, held, self.COOL, npts, steps=5)]
-        out = analysis.run(engine(nodes, elements, mc.MohrCoulomb(E, NU, c, phi, phi), stages),
-                           RUST)[1]
-        for s in out.stresses:
-            for k in range(3):
-                close(s[k], c / math.tan(phi), 17.0, 1e-10)
-        assert all(out.plastic)
+        for variant in (solver.REFERENCE, RUST):
+            out = analysis.run(engine(nodes, elements, mc.MohrCoulomb(E, NU, c, phi, phi),
+                                      stages), variant)[1]
+            for s in out.stresses:
+                for k in range(3):
+                    close(s[k], c / math.tan(phi), 17.0, 1e-10)
+            assert all(out.plastic), variant.name
 
     def test_plastic_flow_in_both_variants(self):
         """A column held on its sides and its base, free on top, heated past
