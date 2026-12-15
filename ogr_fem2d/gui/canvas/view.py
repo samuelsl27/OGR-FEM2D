@@ -167,6 +167,8 @@ class ModelView(QGraphicsView):
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.show_grid = True
         self.show_mesh = True
+        #: the rulers along the top and the left of the canvas (spec 037, D7)
+        self.show_ruler = False
         self.copy_items: list = []
         self.stage = 0
         self.model: md.Model | None = None
@@ -920,6 +922,68 @@ class ModelView(QGraphicsView):
         super().drawBackground(painter, rect)
         if self.show_grid:
             self.draw_grid(painter, rect)
+
+    #: the rulers' width, in pixels
+    RULER_PX = 22
+
+    def drawForeground(self, painter: QPainter, rect: QRectF) -> None:  # noqa: N802
+        super().drawForeground(painter, rect)
+        if self.show_ruler:
+            self.draw_rulers(painter)
+
+    def ruler_ticks(self) -> tuple[list, list]:
+        """The ticks of the two rulers: [(pixel, value in the units shown)]
+        along the top (x) and along the left (y), at the grid's step (spec
+        037, D7)."""
+        import math
+        step = self.grid_step()
+        vp = self.viewport().rect()
+        if step <= 0 or vp.width() <= 0:
+            return [], []
+        top_left = self.mapToScene(vp.topLeft())
+        bottom_right = self.mapToScene(vp.bottomRight())
+        x0, x1 = sorted((top_left.x(), bottom_right.x()))
+        y0, y1 = sorted((top_left.y(), bottom_right.y()))
+        xs, ys = [], []
+        x = math.ceil(x0 / step) * step
+        while x <= x1 and len(xs) < 500:
+            xs.append((self.mapFromScene(QPointF(x, y0)).x(), x * self.length_factor))
+            x += step
+        y = math.ceil(y0 / step) * step
+        while y <= y1 and len(ys) < 500:
+            ys.append((self.mapFromScene(QPointF(x0, y)).y(), y * self.length_factor))
+            y += step
+        return xs, ys
+
+    def draw_rulers(self, painter: QPainter) -> None:
+        from ..units import number
+        xs, ys = self.ruler_ticks()
+        w = self.RULER_PX
+        vp = self.viewport().rect()
+        painter.save()
+        painter.resetTransform()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+        back = QColor(theme_color("canvas_bg")).darker(108)
+        ink = QColor(theme_color("grid_major")).darker(180)
+        painter.fillRect(QRectF(0, 0, vp.width(), w), back)
+        painter.fillRect(QRectF(0, 0, w, vp.height()), back)
+        painter.setPen(QPen(ink, 1.0))
+        font = painter.font()
+        font.setPointSizeF(7.5)
+        painter.setFont(font)
+        for px, value in xs:
+            if px > w:
+                painter.drawLine(QPointF(px, w - 6), QPointF(px, w))
+                painter.drawText(QPointF(px + 2, w - 8), number(value, ".4g"))
+        for py, value in ys:
+            if py > w:
+                painter.drawLine(QPointF(w - 6, py), QPointF(w, py))
+                painter.save()
+                painter.translate(w - 8, py - 2)
+                painter.rotate(-90)
+                painter.drawText(QPointF(0, 0), number(value, ".4g"))
+                painter.restore()
+        painter.restore()
 
     def grid_step(self) -> float:
         """The grid's spacing in metres: about 60 pixels, rounded to 1-2-5

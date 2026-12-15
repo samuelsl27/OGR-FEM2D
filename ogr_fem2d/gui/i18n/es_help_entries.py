@@ -364,4 +364,18 @@ ES = {
         'Dibuja el diagrama del axil de los revestimientos, de la tensión normal de las juntas y de los enlaces sobre el modelo.',
     'Opens the tutorials of this help.':
         'Abre los tutoriales de esta ayuda.',
+    'Writes the whole model as a PNG image of the width asked, on white, for a report.':
+        'Escribe el modelo entero como una imagen PNG del ancho pedido, sobre blanco, para un informe.',
+    'Puts what the canvas shows on the clipboard, to paste it in another program.':
+        'Pone en el portapapeles lo que muestra el lienzo, para pegarlo en otro programa.',
+    'Shows or hides the toolbar of the frequent actions.':
+        'Muestra u oculta la barra de herramientas de las acciones frecuentes.',
+    'Shows or hides the rulers along the top and the left of the canvas, in the units shown.':
+        'Muestra u oculta las reglas en los bordes superior e izquierdo del lienzo, en las unidades mostradas.',
+    'Writes the results drawn, with their legend at the right, as a PNG image of the width asked.':
+        'Escribe los resultados dibujados, con su leyenda a la derecha, como una imagen PNG del ancho pedido.',
+    'Puts what the canvas shows on the clipboard.':
+        'Pone en el portapapeles lo que muestra el lienzo.',
+    'Deletes the query drawn that the next click picks, and closes its window; the right button on a query does it too.':
+        'Borra la consulta dibujada que elija el clic siguiente y cierra su ventana; el botón derecho sobre una consulta también lo hace.',
 }

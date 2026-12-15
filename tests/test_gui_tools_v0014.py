@@ -173,7 +173,9 @@ def _draw_square(w, side=10.0):
     w.tools.start(tc.DRAW, md.EXTERNAL)
     for p in ((0, 0), (side, 0), (side, side), (0, side)):
         w.tools.clicked(*p, LEFT)
-    w.tools.clicked(0.3, 0.3, RIGHT)                  # the right button finishes
+    # the right button opens the drawing's menu (spec 037, D3): its first entry finishes
+    menu = w.canvas_menu(0.3, 0.3)
+    menu.actions()[0].trigger()
 
 
 class TestTheWindowsTools:

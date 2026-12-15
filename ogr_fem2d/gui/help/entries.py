@@ -14,6 +14,10 @@ from __future__ import annotations
 
 #: the window of the model: action key -> what it does
 MAIN = {
+    'show_ruler': 'Shows or hides the rulers along the top and the left of the canvas, in the units shown.',
+    'show_toolbar': 'Shows or hides the toolbar of the frequent actions.',
+    'copy_image': 'Puts what the canvas shows on the clipboard, to paste it in another program.',
+    'export_image': 'Writes the whole model as a PNG image of the width asked, on white, for a report.',
     'new': 'Starts an empty model; the one open is closed first, asking if it has changes.',
     'open': 'Opens a model (.ogrfem2d), with its mesh and, next to it, its results (.h5).',
     'clear_recent': 'Empties the list of the models opened last, kept on this computer.',
@@ -150,6 +154,9 @@ MAIN = {
 
 #: the interpretation window: action key -> what it does
 INTERPRET = {
+    'query_delete': 'Deletes the query drawn that the next click picks, and closes its window; the right button on a query does it too.',
+    'copy_image': 'Puts what the canvas shows on the clipboard.',
+    'export_image': 'Writes the results drawn, with their legend at the right, as a PNG image of the width asked.',
     'contour_options': 'The intervals, the palette and the range of the contours.',
     'absolute': 'Draws the absolute value of the quantity.',
     'range_auto_stage': 'The range of the contours is that of the stage shown.',
@@ -205,6 +212,10 @@ INTERPRET = {
 #: the text of each entry as its menu says it (through ``tr()``) and its key;
 #: a test holds them to the actions of the windows
 MAIN_TEXT = {
+    'show_ruler': ('Ruler', ''),
+    'show_toolbar': ('Toolbar', ''),
+    'copy_image': ('Copy Image', ''),
+    'export_image': ('Export Image...', ''),
     'new': ('New', 'Ctrl+N'),
     'open': ('Open...', 'Ctrl+O'),
     'clear_recent': ('Clear the List', ''),
@@ -340,6 +351,9 @@ MAIN_TEXT = {
 }
 
 INTERPRET_TEXT = {
+    'query_delete': ('Delete a Query', ''),
+    'copy_image': ('Copy Image', ''),
+    'export_image': ('Export Image...', ''),
     'contour_options': ('Contour Options...', ''),
     'absolute': ('Absolute Value', ''),
     'range_auto_stage': ('This stage', ''),

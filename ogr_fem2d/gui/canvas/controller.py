@@ -218,7 +218,7 @@ class ToolController:
     def clicked(self, x: float, y: float, button) -> None:
         if self.mode == NONE:
             if button == Qt.MouseButton.RightButton:
-                self.w.region_context(x, y)          # the region's menu (D7)
+                self.w.canvas_context(x, y)          # the object's menu (spec 037, D3)
             return
         if self.mode == PLACE and button == Qt.MouseButton.LeftButton:
             self.place_at((x, y))
@@ -238,7 +238,7 @@ class ToolController:
             return
         if button == Qt.MouseButton.RightButton:
             if self.mode == DRAW:
-                self.finish()
+                self.w.canvas_context(x, y)          # Finish, Undo, Arc, Cancel (spec 037, D3)
             else:
                 self.cancel()
             return

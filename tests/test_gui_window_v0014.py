@@ -64,6 +64,8 @@ EXCEPTIONS = {
     ("help/about.py", "{}/tree/v{}"): "the link to the source of a version: an address",
     ("help/__init__.py", "menu-main-{}"): "the key of the page of a menu: never shown",
     ("help/__init__.py", "menu-interpret-{}"): "the key of the page of a menu: never shown",
+    # spec 037, part A (v0.0.150)
+    ("figures.py", ".png"): "the suffix of an image file",
     # spec 032, part C and E (v0.0.146, v0.0.148)
     ("help/__init__.py", "{} &gt; {}"): "a menu and its entry, each through tr(), joined by >",
     ("help/__init__.py", "tutorial-{}"): "the key of the page of a tutorial: never shown",

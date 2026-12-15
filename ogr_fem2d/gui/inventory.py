@@ -140,6 +140,10 @@ UI_ONLY = {
     "about": "shows who made the program and its licences",
     "help": "shows the help, written in the program, with the validation cases (RF-21)",
     "tutorials": "shows the tutorials in the help (spec 032, D10)",
+    "export_image": "writes the view of this window as an image (spec 037, D2)",
+    "copy_image": "puts the view of this window on the clipboard (spec 037, D2)",
+    "show_toolbar": "shows or hides this window's toolbar (spec 037, D5)",
+    "show_ruler": "shows or hides the canvas's rulers (spec 037, D7)",
     "validation_cases": "shows the page of the validation cases in the help (spec 032, D19)",
     "check_updates": "says the version and where the versions are published; it contacts no "
                      "server (spec 032, D19)",

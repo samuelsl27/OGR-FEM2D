@@ -47,8 +47,8 @@ RECENT = "@recent"
 
 MENUS = {
     "File": ("new", "open", RECENT, "-", "save", "save_as", "-", "import_slip2d",
-             "import_dxf", "-", "prefs", "-", "exit"),
-    "Edit": ("undo", "redo"),
+             "import_dxf", "-", "export_image", "-", "prefs", "-", "exit"),
+    "Edit": ("undo", "redo", "-", "copy_image"),
     "Mesh": ("mesh_setup", "-", "segment_divisions", "-", "mesh_discretize", "mesh_generate",
              "-", "mesh_reset"),
     "Loading": ("field_stress", "-", "add_distributed", "add_point", "delete_load", "-",
@@ -64,7 +64,8 @@ MENUS = {
                  "ssr_area_exclusion", "ssr_area_move", "ssr_area_delete", "-", "stage_insert",
                  "stage_rename", "stage_delete", "stage_summary", "-",
                  "compute", "interpret", "report", "-", "laboratory_test"),
-    "View": ("zoom_all", "zoom_in", "zoom_out", "-", "show_grid", "show_mesh"),
+    "View": ("zoom_all", "zoom_in", "zoom_out", "-", "show_grid", "show_mesh", "show_ruler",
+             "-", "show_toolbar"),
     "Boundaries": ("add_excavation", "add_external", "add_material", "add_stage", "add_circle",
                    "-", "draw_arc", "coords_table", "finish_boundary", "-", "move_vertex",
                    "insert_vertex", "delete_vertex", "delete_boundary", "-", "add_joint",

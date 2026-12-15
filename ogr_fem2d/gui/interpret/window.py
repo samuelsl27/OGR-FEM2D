@@ -197,9 +197,10 @@ STATISTIC_NAMES = (("base", "Base (the calculation with the means)"), ("mean", "
 #: separator (the help describes every entry: spec 032, D8)
 INTERPRET_MENUS = (("Results", ("contour_options", "absolute", "-", "range_" + drawing.AUTO_STAGE,
                                  "range_" + drawing.AUTO_ALL, "range_" + drawing.CUSTOM, "-",
-                                 "refresh", "report", "-", "ssr_curve", "-", "close")),
+                                 "refresh", "report", "-", "export_image", "copy_image", "-",
+                                 "ssr_curve", "-", "close")),
                    ("Query", ("query_line", "query_polyline", "query_boundary", "query_nodes",
-                              "-", "query_history", "-", "query_clear")),
+                              "-", "query_history", "-", "query_delete", "query_clear")),
                    ("Liners", ("liner_forces", "liner_table", "-", "link_table")),
                    ("Bolts", ("bolt_forces", "bolt_table")),
                    ("Joints", ("joint_values", "joint_table", "show_joint_states", "-",
@@ -239,7 +240,8 @@ VECTOR_SHARE = 0.05
 PICK_TEXT = {"line": "Click the two ends of the line (Esc: cancel).",
              "polyline": "Click the vertices of the polyline; right click or Enter ends it "
                          "(Esc: cancel).",
-             "history": "Click the point (Esc: cancel)."}
+             "history": "Click the point (Esc: cancel).",
+             "delete": "Click the query to delete (Esc: cancel)."}
 #: why a point has no value
 REASON_TEXT = {"outside": "outside the mesh", "excavated": "in an excavated region",
                "removed": "no active element", "no_flow": "no flow in this stage"}
@@ -647,6 +649,7 @@ class InterpretWindow(QMainWindow):
         self._mk("query_nodes", "All Nodes", self.act_query_nodes)
         self._mk("query_history", "Through the Stages at a Point...",
                  lambda: self.pick("history"))
+        self._mk("query_delete", "Delete a Query", lambda: self.pick("delete"))
         self._mk("query_clear", "Clear the Queries Drawn", self.act_query_clear)
         # the probabilistic analysis (spec 027, T8)
         group = QActionGroup(self)
@@ -675,6 +678,9 @@ class InterpretWindow(QMainWindow):
         self._mk("export_histories", "Export the Histories...", self.act_export_histories)
         self._mk("window_model", "Model", self.act_model)
         self._mk("report", "Report...", lambda: self.main.act_report())
+        # spec 037 (D2): the view as a figure, with its legend
+        self._mk("export_image", "Export Image...", self.act_export_image)
+        self._mk("copy_image", "Copy Image", self.act_copy_image)
         self._mk("close", "Close", self.close)
         for title, keys in INTERPRET_MENUS:
             m = self.menuBar().addMenu(tr(title))
@@ -685,6 +691,28 @@ class InterpretWindow(QMainWindow):
                     m.addAction(self._actions[k])
         self._fill_dynamic()
         self._fill_heat()
+
+    # ------------------------------------------------------------ figures
+    def act_export_image(self) -> Optional[str]:
+        """Results > Export Image…: the results drawn, with their legend
+        (spec 037, D2)."""
+        from .. import figures
+        path, width = figures.ask(self)
+        if not path:
+            return None
+        return self.export_image(path, width)
+
+    def export_image(self, path: str, width: int) -> str:
+        from .. import figures
+        _ok, said = figures.export(self.view.scene(), path, width, legend=self.legend)
+        self.statusBar().showMessage(said, 10000)
+        return said
+
+    def act_copy_image(self) -> str:
+        from .. import figures
+        said = figures.copy(self.view)
+        self.statusBar().showMessage(said, 5000)
+        return said
 
     # ------------------------------------------------------------ opening
     def open(self) -> Optional[str]:
@@ -1460,6 +1488,19 @@ class InterpretWindow(QMainWindow):
     def _clicked(self, x: float, y: float, button) -> None:
         p = self.picking
         if p is None:
+            if button == Qt.MouseButton.RightButton:     # a query's menu (spec 037, D4)
+                menu = self.query_menu(x, y)
+                if menu is not None:
+                    from PySide6.QtGui import QCursor
+                    menu.exec(QCursor.pos())
+            return
+        if p["kind"] == "delete":                         # Query > Delete a Query
+            k = self.query_at(x, y)
+            if k is None:
+                self.statusBar().showMessage(tr("No query within 8 pixels of the click."), 5000)
+            else:
+                self.picking = None
+                self.delete_query(k)
             return
         if button == Qt.MouseButton.RightButton:
             if p["kind"] == "polyline" and len(p["points"]) >= 2:
@@ -1516,7 +1557,9 @@ class InterpretWindow(QMainWindow):
         self.last_line = [tuple(map(float, p)) for p in points]
         out = self._query("line", points_xy=[list(map(float, p)) for p in points], n=n)
         if not isinstance(out, str):
-            self.view.queries.append([tuple(p) for p in points])
+            drawn = [tuple(p) for p in points]
+            self.view.queries.append(drawn)
+            out.drawn = drawn                       # its line on the canvas (spec 037, D4)
             self.view.show_field(self.view.drawn, self.view.opacity)
         return out
 
@@ -1549,6 +1592,58 @@ class InterpretWindow(QMainWindow):
     def act_query_clear(self) -> None:
         self.view.queries = []
         self.view.show_field(self.view.drawn, self.view.opacity)
+
+    # ------------------------------------------------------------ one query (spec 037, D4)
+    def query_at(self, x: float, y: float) -> Optional[int]:
+        """The index of the query drawn nearest (x, y), within 8 pixels;
+        None."""
+        import math
+        tol = 8.0 / max(self.view.pixels_per_unit(), 1e-12)
+        best = None
+        for k, points in enumerate(self.view.queries):
+            for a, b in zip(points, points[1:]):
+                ax, ay = a
+                dx, dy = b[0] - ax, b[1] - ay
+                length = dx * dx + dy * dy
+                s = 0.0 if length == 0 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy)
+                                                         / length))
+                d = math.hypot(x - ax - s * dx, y - ay - s * dy)
+                if d <= tol and (best is None or d < best[0]):
+                    best = (d, k)
+        return None if best is None else best[1]
+
+    def query_window_of(self, k: int):
+        drawn = self.view.queries[k]
+        return next((w for w in self.query_windows if getattr(w, "drawn", None) is drawn), None)
+
+    def delete_query(self, k: int) -> None:
+        """The query drawn ``k``, off the canvas, and its window closed."""
+        w = self.query_window_of(k)
+        del self.view.queries[k]
+        if w is not None:
+            w.close()
+            self.query_windows.remove(w)
+        self.view.show_field(self.view.drawn, self.view.opacity)
+        self.statusBar().showMessage(tr("Query deleted."), 5000)
+
+    def query_menu(self, x: float, y: float):
+        """The menu of the query drawn at (x, y): show it, copy its values,
+        delete it alone; None if none is there."""
+        from PySide6.QtWidgets import QMenu
+        k = self.query_at(x, y)
+        if k is None:
+            return None
+        menu = QMenu(self)
+        w = self.query_window_of(k)
+        show = menu.addAction(tr("Show the Query"))
+        show.triggered.connect(lambda: (w.show(), w.raise_()) if w is not None else None)
+        copy = menu.addAction(tr("Copy the Query's Values"))
+        copy.triggered.connect(lambda: w.copy_values() if w is not None else None)
+        for act in (show, copy):
+            act.setEnabled(w is not None)
+        menu.addSeparator()
+        menu.addAction(tr("Delete This Query")).triggered.connect(lambda: self.delete_query(k))
+        return menu
 
     # ------------------------------------------------------------ the cursor
     # ------------------------------------------------- the probabilistic analysis

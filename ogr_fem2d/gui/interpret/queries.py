@@ -232,6 +232,19 @@ class QueryWindow(QDialog):
                 self.table.setItem(i, j, item)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
 
+    def copy_values(self) -> str:
+        """The table, with its header, on the clipboard as tab-separated
+        text (spec 037, D4: Copy the Query's Values)."""
+        from PySide6.QtWidgets import QApplication
+        cols = [self.table.horizontalHeaderItem(j).text() for j in range(self.table.columnCount())]
+        lines = ["\t".join(cols)]
+        for i in range(self.table.rowCount()):
+            lines.append("\t".join(self.table.item(i, j).text() if self.table.item(i, j) else ""
+                                   for j in range(self.table.columnCount())))
+        text = "\n".join(lines) + "\n"
+        QApplication.clipboard().setText(text)
+        return text
+
     # ------------------------------------------------------------ the chart
     def series(self) -> list[tuple[str, list, list]]:
         """What the chart draws: one series per material (on a contact, a

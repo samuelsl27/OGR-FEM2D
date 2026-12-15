@@ -110,6 +110,8 @@ class MainWindow(QMainWindow):
         self.statusBar().manual_coords_submitted.connect(self.tools.typed_point)
         self._build_actions()
         self._build_menus()
+        self._build_toolbar()
+        self._wire_snap()                     # spec 037, D1: the toggles govern the canvas
         # F1 in a dialog opens its page (spec 032, D8)
         from .help import context as help_context
         self._f1 = help_context.install(self)
@@ -144,6 +146,9 @@ class MainWindow(QMainWindow):
         self._mk("import_dxf", "Import DXF...", lambda: self.act_import("DXF (*.dxf)"),
                  "import_dxf")
         self._mk("clear_recent", "Clear the List", self.act_clear_recent, None)
+        # spec 037 (D2): the view as a figure
+        self._mk("export_image", "Export Image...", self.act_export_image, None)
+        self._mk("copy_image", "Copy Image", self.act_copy_image, "copy")
         self._mk("prefs", "Preferences...", self.act_preferences, "preferences")
         self._mk("exit", "Exit", self.close, None, "Ctrl+Q")
         self._mk("undo", "Undo", self.act_undo, "undo", "Ctrl+Z")
@@ -152,12 +157,15 @@ class MainWindow(QMainWindow):
         self._mk("window_compute", "Calculation", self.act_compute_window, None)
         self._mk("compute", "Compute", self.act_compute, "compute", "F9")
         self._mk("interpret", "Interpret", self.act_interpret, "interpret", "F10")
-        self._mk("report", "Report...", self.act_report, None, "F11")
+        self._mk("report", "Report...", self.act_report, "info_viewer", "F11")
         self._mk("zoom_all", "Zoom All", self.view.zoom_all, "zoom_all", "F2")
         self._mk("zoom_in", "Zoom In", lambda: self.view.zoom_by(1.5), "zoom_in", "F5")
         self._mk("zoom_out", "Zoom Out", lambda: self.view.zoom_by(1 / 1.5), "zoom_out", "F4")
         self._mk("show_grid", "Grid", self.act_show_grid, "grid", "F7").setCheckable(True)
         self._mk("show_mesh", "Mesh", self.act_show_mesh, None).setCheckable(True)
+        # spec 037 (D5, D7): the toolbar and the rulers, shown or not
+        self._mk("show_toolbar", "Toolbar", self.act_show_toolbar, None).setCheckable(True)
+        self._mk("show_ruler", "Ruler", self.act_show_ruler, "ruler").setCheckable(True)
         self._actions["show_grid"].setChecked(self.view.show_grid)
         self._actions["show_mesh"].setChecked(self.view.show_mesh)
         self._mk("help", "Help Topics", self.act_help, "help", "F1")
@@ -194,9 +202,9 @@ class MainWindow(QMainWindow):
         self._mk("ssr_area_delete", "Delete Area", lambda: self.tools.start(tc.DELETE_AREA), None)
         # the water (spec 010, T11 and T12)
         self._mk("water_table_add", "Add Water Table",
-                 lambda: self.tools.start(tc.DRAW, "water_table"), None)
+                 lambda: self.tools.start(tc.DRAW, "water_table"), "water_table")
         self._mk("piezo_add", "Add Piezometric Line",
-                 lambda: self.tools.start(tc.DRAW, "piezometric"), None)
+                 lambda: self.tools.start(tc.DRAW, "piezometric"), "piezo_line")
         self._mk("water_move_vertex", "Move Water Surface Vertex",
                  lambda: self.tools.start(tc.MOVE_WATER_VERTEX), None)
         self._mk("water_delete", "Delete Water Surface",
@@ -266,7 +274,7 @@ class MainWindow(QMainWindow):
         self._mk("stage_factors", "Factors by Stage...", self.act_stage_factors, None)
         self._mk("relaxation", "Excavation Relaxation...", self.act_relaxation, None)
         # spec 020 (D17): the seismic, the tension cracks
-        self._mk("seismic", "Seismic Loading...", self.act_seismic, None)
+        self._mk("seismic", "Seismic Loading...", self.act_seismic, "seismic_load")
         self._mk("tension_crack_water", "Tension Crack Water...", self.act_crack_water, None)
         # the liners (spec 013)
         self._mk("liner_properties", "Liner Properties...", self.act_liner_properties, None)
@@ -311,7 +319,7 @@ class MainWindow(QMainWindow):
         self._mk("add_stage", "Add Stage Boundary", lambda: t.start(tc.DRAW, md.STAGE),
                  "add_polyline", "Ctrl+4")
         self._mk("add_tension_crack", "Add Tension Crack",
-                 lambda: t.start(tc.DRAW, md.TENSION_CRACK), None)
+                 lambda: t.start(tc.DRAW, md.TENSION_CRACK), "tension_crack")
         self._mk("add_circle", "Add Circular Excavation",
                  lambda: t.start(tc.CIRCLE, md.EXCAVATION), "add_circle")
         self._mk("draw_arc", "Arc", t.start_arc, None, "A")
@@ -331,6 +339,40 @@ class MainWindow(QMainWindow):
         for menu, (key, text, why) in menus.FUTURE.items():
             act = self._mk(key, text, lambda: None)
             disabled_reasons.gate(act, False, tr(why))
+
+    #: the toolbar's groups (spec 037, D5): OGR Slip2D's, for this program's
+    #: actions; an action without an icon is left out
+    TOOLBAR = (("new", "open", "save", "save_as"), ("undo", "redo"),
+               ("project_settings", "compute", "interpret", "report"),
+               ("zoom_all", "zoom_in", "zoom_out", "show_grid", "show_ruler"),
+               ("add_external", "add_excavation", "add_material", "add_stage", "add_circle",
+                "delete_boundary"),
+               ("move_vertex", "insert_vertex", "delete_vertex"),
+               ("add_distributed", "add_point", "seismic", "delete_load"),
+               ("water_table_add", "piezo_add", "add_tension_crack"),
+               ("define_materials", "assign"), ("copy_image", "help"))
+
+    def _build_toolbar(self) -> None:
+        from PySide6.QtWidgets import QToolBar
+        tb = QToolBar(tr("Main"), self)
+        tb.setObjectName("main_toolbar")
+        tb.setMovable(False)
+        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
+        for group in self.TOOLBAR:
+            for key in group:
+                act = self._actions[key]
+                if act.property("ogr_icon_key"):
+                    tb.addAction(act)
+            tb.addSeparator()
+        self.toolbar = tb
+        self._actions["show_toolbar"].setChecked(True)
+
+    def act_show_toolbar(self) -> None:
+        self.toolbar.setVisible(self._actions["show_toolbar"].isChecked())
+
+    def act_show_ruler(self) -> None:
+        self.view.show_ruler = self._actions["show_ruler"].isChecked()
+        self.view.viewport().update()
 
     def _build_menus(self) -> None:
         bar = self.menuBar()
@@ -364,6 +406,8 @@ class MainWindow(QMainWindow):
         undo, redo = self.session.history()
         disabled_reasons.gate(self._actions["save"], has, tr("There is no model: File > New."))
         disabled_reasons.gate(self._actions["save_as"], has, tr("There is no model: File > New."))
+        for key in ("export_image", "copy_image"):
+            disabled_reasons.gate(self._actions[key], has, tr("There is no model: File > New."))
         disabled_reasons.gate(self._actions["undo"], bool(undo), tr("Nothing to undo."))
         disabled_reasons.gate(self._actions["redo"], bool(redo), tr("Nothing to redo."))
         if undo:
@@ -557,9 +601,65 @@ class MainWindow(QMainWindow):
         """The stage shown, which is the one edited (RF-15)."""
         return max(self.stage_tabs.currentIndex(), 0)
 
+    def ask_image(self):
+        from . import figures
+        return figures.ask(self)
+
+    def act_export_image(self) -> Optional[str]:
+        """File > Export Image…: the whole model as a PNG (spec 037, D2)."""
+        path, width = self.ask_image()
+        if not path:
+            return None
+        return self.export_image(path, width)
+
+    def export_image(self, path: str, width: int) -> str:
+        from . import figures
+        _ok, said = figures.export(self.view.scene(), path, width)
+        self.statusBar().showMessage(said, 10000)
+        return said
+
+    def act_copy_image(self) -> str:
+        """Edit > Copy Image: what the canvas shows, on the clipboard."""
+        from . import figures
+        said = figures.copy(self.view)
+        self.statusBar().showMessage(said, 5000)
+        return said
+
     def act_show_grid(self) -> None:
-        self.view.show_grid = self._actions["show_grid"].isChecked()
+        self.set_grid(self._actions["show_grid"].isChecked())
+
+    def set_grid(self, on: bool) -> None:
+        """The grid drawn, View > Grid (F7) and GRID of the status bar: one
+        state, whichever is used (spec 037, D1)."""
+        self.view.show_grid = bool(on)
+        if self._actions["show_grid"].isChecked() != bool(on):
+            self._actions["show_grid"].setChecked(bool(on))
+        if self.statusBar().grid.isChecked() != bool(on):
+            self.statusBar().grid.setChecked(bool(on))
         self.view.viewport().update()
+
+    def _wire_snap(self) -> None:
+        """SNAP, ORTHO and OSNAP of the status bar set the canvas's snap
+        engine, GRID the grid drawn (spec 037, D1: until v0.0.150 they were
+        shown and did nothing, the snap fixed at its defaults). F8 and F3
+        press the status bar's toggles, as OGR Slip2D: one place holds the
+        state, and the word on screen and the engine cannot disagree."""
+        from PySide6.QtGui import QShortcut
+        bar = self.statusBar()
+        settings = self.tools.snap.settings
+        bar.snap.setChecked(settings.snap)
+        bar.ortho.setChecked(settings.ortho)
+        bar.osnap.setChecked(settings.osnap)
+        bar.grid.setChecked(self.view.show_grid)
+        bar.snap_toggled.connect(lambda on: setattr(self.tools.snap.settings, "snap", bool(on)))
+        bar.ortho_toggled.connect(lambda on: setattr(self.tools.snap.settings, "ortho", bool(on)))
+        bar.osnap_toggled.connect(lambda on: setattr(self.tools.snap.settings, "osnap", bool(on)))
+        bar.grid_toggled.connect(self.set_grid)
+        self._snap_keys = []
+        for key, label in (("F8", bar.ortho), ("F3", bar.osnap)):
+            sc = QShortcut(QKeySequence(key), self)
+            sc.activated.connect(lambda lb=label: lb.setChecked(not lb.isChecked()))
+            self._snap_keys.append(sc)
 
     def act_show_mesh(self) -> None:
         self.view.show_mesh = self._actions["show_mesh"].isChecked()
@@ -1390,10 +1490,102 @@ class MainWindow(QMainWindow):
         return menu
 
     def region_context(self, x: float, y: float) -> None:
+        self.canvas_context(x, y)
+
+    def canvas_context(self, x: float, y: float) -> None:
+        """The right button on the canvas (spec 037, D3)."""
         from PySide6.QtGui import QCursor
-        menu = self.region_menu(x, y)
-        if menu is not None:
-            menu.exec(QCursor.pos())
+        self.canvas_menu(x, y).exec(QCursor.pos())
+
+    def _entry(self, menu: QMenu, key: str, slot) -> QAction:
+        """An entry of a context menu: the text and the icon of the action
+        ``key`` of the menus (rule 3: the same thing is in its menu), done
+        on the object the menu is of."""
+        source = self._actions[key]
+        act = menu.addAction(source.icon(), source.text())
+        act.triggered.connect(lambda _c=False: slot())
+        return act
+
+    def _on_object(self, start, **target) -> None:
+        """An action that asks its values in a dialog and then waits for a
+        click (a load, an imposed displacement), done at once on the object
+        of the context menu: what it would place, placed on ``target``."""
+        start()
+        if self.tools.mode == tc.PLACE:
+            action = self.tools.action
+            self.tools.cancel(quiet=True)
+            self.place(action, **target)
+
+    def canvas_menu(self, x: float, y: float) -> QMenu:
+        """The context menu at (x, y) (spec 037, D3; spec 006, D7): while a
+        boundary is drawn, its steps; else that of the nearest object, a
+        vertex before a segment before a region; on nothing, the view's."""
+        from .canvas import tools as ct
+        menu = QMenu(self)
+        m = self.session.model
+        t = self.tools
+        if t.mode == tc.DRAW:
+            self._entry(menu, "finish_boundary", t.finish)
+            menu.addAction(tr("Undo the Last Vertex")).triggered.connect(
+                lambda: t.key(Qt.Key.Key_Backspace))
+            self._entry(menu, "draw_arc", t.start_arc)
+            menu.addSeparator()
+            menu.addAction(tr("Cancel")).triggered.connect(lambda: t.cancel())
+            return menu
+        p = (x, y)
+        v = ct.pick_vertex(m, p, t.tol) if m is not None else None
+        s = ct.pick_segment(m, p, t.tol) if m is not None and v is None else None
+        if v is not None:
+            bid, index, xy = v
+
+            def move():
+                t.start(tc.MOVE)
+                t.picked = v
+                t.say(tr("Click or type where the vertex goes."))
+            self._entry(menu, "move_vertex", move)
+            self._entry(menu, "delete_vertex", lambda: self._do(
+                "boundary_edit", boundary=bid, op="delete_vertex", index=index))
+            menu.addSeparator()
+            self._entry(menu, "add_point", lambda: self._on_object(
+                lambda: self.act_load("point"), vertex=xy))
+            for key, kind in (("restrain_x", md.X), ("restrain_y", md.Y),
+                              ("restrain_xy", md.XY), ("release", md.FREE)):
+                self._entry(menu, key, lambda k=kind: self.place(
+                    {"op": "condition_set", "kind": k}, vertex=xy))
+            self._entry(menu, "impose", lambda: self._on_object(self.act_impose, vertex=xy))
+            menu.addSeparator()
+            self._entry(menu, "delete_condition", lambda: self.place(
+                {"op": "condition_delete"}, vertex=xy))
+            self._entry(menu, "delete_load", lambda: self.place({"op": "load_delete"}, vertex=xy))
+            return menu
+        if s is not None:
+            bid, segment, at = s
+            start, end = m.boundary(bid).segment(segment)
+            target = {"boundary": bid, "start": start, "end": end}
+            for key, kind in (("restrain_x", md.X), ("restrain_y", md.Y),
+                              ("restrain_xy", md.XY), ("release", md.FREE)):
+                self._entry(menu, key, lambda k=kind: self.place(
+                    {"op": "condition_set", "kind": k}, **target))
+            self._entry(menu, "impose", lambda: self._on_object(self.act_impose, **target))
+            self._entry(menu, "add_distributed", lambda: self._on_object(
+                lambda: self.act_load("distributed"), **target))
+            menu.addSeparator()
+            self._entry(menu, "delete_condition", lambda: self.place(
+                {"op": "condition_delete"}, **target))
+            self._entry(menu, "delete_load", lambda: self.place({"op": "load_delete"}, **target))
+            menu.addSeparator()
+            self._entry(menu, "insert_vertex", lambda: self._do(
+                "boundary_edit", boundary=bid, op="insert_vertex", segment=segment,
+                point_xy=list(at)))
+            self._entry(menu, "delete_boundary", lambda: self._do(
+                "boundary_edit", boundary=bid, op="delete"))
+            return menu
+        region = self.region_menu(x, y)
+        if region is not None:
+            return region
+        for key in ("zoom_all", "show_grid", "show_mesh"):
+            menu.addAction(self._actions[key])
+        return menu
 
     # ------------------------------------------------------------ conditions, loads
     def impose_dialog(self):
