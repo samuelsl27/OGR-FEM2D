@@ -1,5 +1,10 @@
 # Spec 032 — Distribución, ayuda y páginas de los casos
 
+> **Los instaladores, en pausa por decisión de la propietaria (2026-12-15)**: «de momento no vamos a
+> hacer instaladores, vamos a terminar todas las spec primero». `packaging/` y `release.yml` quedan
+> escritos y sin usar (el flujo solo corre con una etiqueta o a mano); el `.msi` y macOS y Linux, sin
+> comprobar. La ayuda, los tutoriales, el registro y las páginas de los casos siguen en uso.
+>
 > **Hecha el 2026-12-15** (v0.0.144 a v0.0.149), **a falta del OK de la propietaria a D1–D22**, a
 > las herramientas de D2 (Inno Setup 6 y WiX 7.0.1, ya en este PC) y al archivo del agente de D13. Los
 > instaladores de Windows, construidos, instalados, comprobados y desinstalados en este PC; los de
