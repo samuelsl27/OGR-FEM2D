@@ -85,6 +85,9 @@ class Context:
     segment_of: dict
     #: index of the segment in the geometry -> its mesh boundary
     mesh_boundary: tuple
+    #: the XFEM joints laid on the mesh (spec 031; model/xfem.XfemMesh), or
+    #: None; ``mesh`` has then their copies and its elements renumbered
+    xfem: object = None
 
     def segments_of_span(self, span: md.Span) -> list[int]:
         b = self.model.boundary(span.boundary)
@@ -98,7 +101,15 @@ class Context:
         """The node of a vertex and its copies (spec 015: a node a joint
         splits; a condition there holds every copy)."""
         n = self.node_of(vertex)
-        return [n, *self.mesh.copies.get(n, ())]
+        out = [n, *self.mesh.copies.get(n, ())]
+        if self.xfem is not None:
+            # the copies of an XFEM joint whose piece borders a side of the
+            # mesh's boundary through the node (spec 031, D25)
+            en = self.xfem.enrichment
+            outer = conditions.outer_sides(self)
+            out += [c for c, sides in en.borders if c != n and en.origin[c] == n
+                    and sides & outer]
+        return out
 
     def active_elements(self, k: int) -> tuple[bool, ...]:
         excavated = [self.model.assignments[r.assignment].excavated[k]
@@ -182,7 +193,13 @@ def context(m: md.Model) -> Context:
     geo = regions.build(m)
     segment_of = {origin: k for k, s in enumerate(geo.segments) for origin in s.origin}
     bnd = tuple(m.mesh.boundary(s.a, s.b) for s in geo.segments)
-    return Context(m, geo, m.mesh, segment_of, bnd)
+    from . import xfem as _xfem
+    laid = _xfem.laid(m, m.mesh)
+    if laid is None:
+        return Context(m, geo, m.mesh, segment_of, bnd)
+    # the XFEM joints (spec 031): the mesh with their copies
+    mesh = replace(m.mesh, nodes=laid.engine.nodes, elements=laid.engine.elements)
+    return Context(m, geo, mesh, segment_of, bnd, laid)
 
 
 # -------------------------------------------------------------- the engine
@@ -570,6 +587,9 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
                                bolt_loads=bolted.bolt_loads[k],
                                joints_active=jointed.joints_active[k],
                                links_active=linked.links_active[k],
+                               xfem_active=(None if ctx.xfem is None else
+                                            tuple(m.joints[j].installed[k]
+                                                  for j in ctx.xfem.joints)),
                                **(timed if durations[k] > 0.0 else settings)))
         if coupling:
             # an instant drains nothing: no water flows in no time (D8)
@@ -589,7 +609,12 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
                           beams=lined.beams, bolt_sections=bolted.sections, bolts=bolted.bolts,
                           joint_laws=jointed.laws, joints=jointed.joints, infinites=far,
                           infinite_pole=pole, link_laws=linked.laws, links=linked.links,
-                          water_unit_weight=m.water.gamma_w)
+                          water_unit_weight=m.water.gamma_w,
+                          **({} if ctx.xfem is None else dict(
+                              cut_elements=ctx.xfem.engine.cut_elements,
+                              xfem_segments=ctx.xfem.engine.segments,
+                              xfem_separated=ctx.xfem.engine.separated,
+                              n_xfem_joints=ctx.xfem.engine.n_joints)))
     # what varies from point to point (spec 020, D12): the variations with
     # depth and the zone of the tension cracks
     in_zone = cracks.zone(m, base.nodes, base.elements) if any(

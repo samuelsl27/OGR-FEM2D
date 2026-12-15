@@ -300,7 +300,10 @@ def _element(e: int, corners, joints) -> _Element | None:
     inside = _split_at_crossings(inside)
     ring = LineString(_CORNERS + (_CORNERS[0],))
     if inside:
-        lines = shapely.union_all([ring] + [LineString([p, q]) for _, p, q in inside])
+        # each stretch a little longer than it is (1e-7 of the element), so
+        # that one that ends on a side crosses the ring and is noded with it:
+        # the snapped end can be 1e-17 off the side's line
+        lines = shapely.union_all([ring] + [LineString(_longer(p, q)) for _, p, q in inside])
         polygons = [g for g in shapely.get_parts(shapely.polygonize(shapely.get_parts(lines)))
                     if g.area > EPS * EPS]
     else:
@@ -343,6 +346,13 @@ def _split_at_crossings(inside):
     return out
 
 
+def _longer(p, q, d: float = 1e-7):
+    """The segment p-q lengthened by d at each end."""
+    L = math.dist(p, q)
+    ux, uy = (q[0] - p[0]) / L, (q[1] - p[1]) / L
+    return [(p[0] - d * ux, p[1] - d * uy), (q[0] + d * ux, q[1] + d * uy)]
+
+
 def _whole(e: int, corners) -> _Element:
     return _Element(e, corners, [_Face(Polygon(_CORNERS), [[(0.0, 1.0)], [(0.0, 1.0)], [(0.0, 1.0)]])],
                     [[], [], []], [])
@@ -380,6 +390,7 @@ def enrich(nodes, elements, joints, tau: float = TAU) -> Enrichment:
     k_nodes = kinds.pop() if kinds else 3
     lines = [[tuple(map(float, p)) for p in line] for line in joints]
     drawn = tuple(sum(math.dist(a, b) for a, b in zip(line, line[1:])) for line in lines)
+    lines = [_reaching(line, nodes, elements) for line in lines]
     boxes = [(min(p[0] for p in ln), min(p[1] for p in ln), max(p[0] for p in ln),
               max(p[1] for p in ln)) for ln in lines]
 
@@ -647,6 +658,40 @@ def enrich(nodes, elements, joints, tau: float = TAU) -> Enrichment:
     return Enrichment(tuple(new_nodes), tuple(origin), tuple(out_elements), tuple(cut),
                       tuple(segments), tuple(separated), drawn, tuple(represented), merged, tau,
                       tuple(borders))
+
+
+#: how much each end of a joint is lengthened, in the size of the element it
+#: falls in (D3): beyond the chord of a curved side of the mesh (a sagitta of
+#: h / (8 R) of h), and short of crossing the next element
+REACH = 0.05
+
+
+def _reaching(line, nodes, elements):
+    """The polyline with each end lengthened by REACH times the size of the
+    element nearest to it (D3, D5): an end on a curved boundary of the mesh,
+    inside the chord of its element, reaches that side; one inside the
+    material stays a tip, which stops at the last side it crosses as
+    before."""
+    if len(line) < 2:
+        return line
+    out = list(line)
+    for end, before in ((0, 1), (-1, -2)):
+        p, q = out[end], out[before]
+        L = math.dist(p, q)
+        if L == 0.0:
+            continue
+        best, h = math.inf, 0.0
+        for element in elements:
+            c = [nodes[n] for n in element[:3]]
+            cx, cy = sum(x for x, _ in c) / 3.0, sum(y for _, y in c) / 3.0
+            d = math.hypot(cx - p[0], cy - p[1])
+            if d < best:
+                area = abs((c[1][0] - c[0][0]) * (c[2][1] - c[0][1])
+                           - (c[2][0] - c[0][0]) * (c[1][1] - c[0][1])) / 2.0
+                best, h = d, math.sqrt(2.0 * area)
+        t = REACH * h / L
+        out[end] = (p[0] + t * (p[0] - q[0]), p[1] + t * (p[1] - q[1]))
+    return out
 
 
 def _on_t(k: int, t: float) -> tuple[float, float]:

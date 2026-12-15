@@ -54,11 +54,43 @@ def segment_nodes(ctx, seg: int) -> list[int]:
     bd = ctx.mesh_boundary[seg]
     nodes = list(bd.nodes) + list(bd.mids)
     copies = ctx.mesh.copies
-    return nodes + [c for n in nodes for c in copies.get(n, ())] if copies else nodes
+    out = nodes + [c for n in nodes for c in copies.get(n, ())] if copies else nodes
+    xfem = getattr(ctx, "xfem", None)
+    if xfem is not None:
+        # the copies of an XFEM joint whose piece borders a side of the
+        # segment (spec 031, D25)
+        en = xfem.enrichment
+        seen = set(out)
+        for k, (a, b) in enumerate(zip(bd.nodes, bd.nodes[1:])):
+            for n in (a, b) + ((bd.mids[k],) if bd.mids else ()):
+                for c in en.bordering(n, (a, b)):
+                    if c not in seen:
+                        seen.add(c)
+                        out.append(c)
+    return out
+
+
+def outer_sides(ctx) -> set[tuple[int, int]]:
+    """The sides of the stored mesh with one element: its boundary, (a, b)
+    with a < b."""
+    count: dict = {}
+    for element in ctx.model.mesh.elements:
+        for i in range(3 if len(element) in (3, 6) else 4):
+            a, b = element[i], element[(i + 1) % (3 if len(element) in (3, 6) else 4)]
+            key = (min(a, b), max(a, b))
+            count[key] = count.get(key, 0) + 1
+    return {k for k, v in count.items() if v == 1}
 
 
 def _active_nodes(ctx, active) -> set[int]:
-    return {n for e, on in zip(ctx.mesh.elements, active) if on for n in e}
+    out = {n for e, on in zip(ctx.mesh.elements, active) if on for n in e}
+    xfem = getattr(ctx, "xfem", None)
+    if xfem is not None:
+        # the nodes of the parts of the cut elements (spec 031)
+        for c in xfem.engine.cut_elements:
+            if active[c.element]:
+                out.update(n for q in c.points for n in q.nodes)
+    return out
 
 
 def stage_conditions(ctx, k: int, active) -> tuple[tuple, tuple]:

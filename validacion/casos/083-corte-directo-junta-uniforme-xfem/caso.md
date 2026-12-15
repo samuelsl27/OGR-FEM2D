@@ -29,4 +29,7 @@ El del 032, en todos los puntos de la junta.
 
 ## Malla y resultado
 
-Malla estructurada de T3 y de T6 con la junta en y = 0.4 h de una fila: el estudio, en la T9.
+Malla estructurada de 2 × 5 (filas de 0.4 m) con la junta en y = 1 m, a media altura de la tercera fila; con T6 los
+nudos intermedios de esa fila están sobre la junta. T3 y T6: las seis variantes, las cuatro fases y todos los puntos,
+dentro de 1e-5.
+

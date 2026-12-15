@@ -275,7 +275,7 @@ class JointsDialog(QDialog):
     """The joints of the model; ``do(op, **kwargs)`` writes a change."""
 
     COLUMNS = ("Joint", "Property", "First end open", "Last end open", "Installed in",
-               "Slips from", "Network")
+               "Slips from", "Network", "XFEM")
 
     def __init__(self, m: md.Model, do: Callable, parent=None):
         super().__init__(parent)
@@ -285,7 +285,9 @@ class JointsDialog(QDialog):
         note = QLabel(tr("A joint is drawn with Boundaries > Add Joint and deleted with Boundaries > "
                          "Delete Joint. Closed ends: its two faces are one node there; open, "
                          "where it reaches a free boundary or another joint. Before the stage it "
-                         "slips from, it is elastic."))
+                         "slips from, it is elastic. XFEM: the mesh does not follow the joint, which "
+                         "cuts the elements; its ends are then what the geometry gives (one inside "
+                         "the material stops at the last side of an element it crosses)."))
         note.setWordWrap(True)
         lay.addWidget(note)
         self.table = QTableWidget(len(m.joints), len(self.COLUMNS))
@@ -312,7 +314,15 @@ class JointsDialog(QDialog):
             for c, w in ((1, prop), (2, first), (3, last), (4, install), (5, slip)):
                 self.table.setCellWidget(k, c, w)
             self.table.setItem(k, 6, QTableWidgetItem(j.network or "-"))
-            self.rows.append((prop, first, last, install, slip))
+            xfem = QCheckBox()
+            xfem.setChecked(j.xfem)
+            self.table.setCellWidget(k, 7, xfem)
+            # the ends of an XFEM joint are the geometry's (spec 031, D3)
+            for box in (first, last):
+                box.setEnabled(not j.xfem)
+            xfem.toggled.connect(lambda on, f=first, la=last: (f.setEnabled(not on),
+                                                                la.setEnabled(not on)))
+            self.rows.append((prop, first, last, install, slip, xfem))
         lay.addWidget(self.table, 1)
         self.message = QLabel("")
         self.message.setWordWrap(True)
@@ -328,7 +338,7 @@ class JointsDialog(QDialog):
         """(joint, the arguments of ``joint_edit``) of the rows changed."""
         m = self.model
         out = []
-        for k, (prop, first, last, install, slip) in enumerate(self.rows):
+        for k, (prop, first, last, install, slip, xfem) in enumerate(self.rows):
             j = m.joints[k]
             args = {}
             if prop.currentData() != j.property:
@@ -337,6 +347,8 @@ class JointsDialog(QDialog):
                 args["open_start"] = first.isChecked()
             if last.isChecked() != j.open_end:
                 args["open_end"] = last.isChecked()
+            if xfem.isChecked() != j.xfem:
+                args["xfem"] = xfem.isChecked()
             was_i = j.installed.index(True) if True in j.installed else 0
             was_s = j.slips.index(True) if True in j.slips else was_i
             if install.currentIndex() != was_i or slip.currentIndex() != was_s:
@@ -395,6 +407,8 @@ class JointNetworksDialog(QDialog):
         form.addRow(tr("Shift from a line to the next (fraction)"), self.shift)
         self.open_ends = QCheckBox(tr("Open ends"))
         form.addRow(self.open_ends)
+        self.xfem = QCheckBox(tr("XFEM: the mesh does not follow its joints (they cut the elements)"))
+        form.addRow(self.xfem)
         stage_names = [s.name or s.id for s in m.stages]
         self.install, self.slip = QComboBox(), QComboBox()
         self.install.addItems(stage_names)
@@ -449,6 +463,7 @@ class JointNetworksDialog(QDialog):
                             units.number(units.to_user_value(m, x.length, Q.LENGTH), ".6g"))
         self.shift.setText(units.number(x.shift, ".6g"))
         self.open_ends.setChecked(x.open_ends)
+        self.xfem.setChecked(x.xfem)
 
     def arguments(self) -> dict:
         """What ``joint_network_add`` takes (TableError: not a number)."""
@@ -462,7 +477,7 @@ class JointNetworksDialog(QDialog):
                 "origin": [length(self.x) or 0.0, length(self.y) or 0.0],
                 "length": length(self.length), "bridge": length(self.bridge) or 0.0,
                 "shift": read_number(self.shift.text() or "0"),
-                "open_ends": self.open_ends.isChecked(),
+                "open_ends": self.open_ends.isChecked(), "xfem": self.xfem.isChecked(),
                 "install": m.stages[self.install.currentIndex()].id,
                 "slip": m.stages[self.slip.currentIndex()].id}
 
@@ -481,7 +496,7 @@ class JointNetworksDialog(QDialog):
                 self.message.setText(why)
             return why is None
         values = {k: args[k] for k in ("angle", "spacing", "origin", "length", "bridge", "shift",
-                                       "open_ends", "property")}
+                                       "open_ends", "property", "xfem")}
         _got, why = self._do("joint_network_edit", network=x.id, values=values)
         self.message.setText(why or tr("Applied."))
         return why is None

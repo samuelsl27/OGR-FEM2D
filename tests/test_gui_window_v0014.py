@@ -67,7 +67,7 @@ EXCEPTIONS = {
         "the values (each said through tr())",
 }
 #: Spanish words that are the English ones
-SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "vertical",
+SAME = {"Material", "XFEM", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "vertical",
         "horizontal",
         # the catalogue's names that are the same in Spanish (T31)
         "Sigma xx", "Sigma r (radial)", "Sigma yy", "Sigma z (axial)", "Tau xy", "Tau rz",
@@ -91,7 +91,7 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         "b", "d", "kh", "kv",
         # spec 016 (T13, T16): a support, an interface or a pile by its name; a file
         # filter and two symbols with their unit
-        "{stage}: {owner}", "{interface}", "{pile}", "CSV (*.csv)", "D (m)", "S (m)",
+        "{stage}: {owner}", "{joint}, XFEM", "{interface}", "{pile}", "CSV (*.csv)", "D (m)", "S (m)",
         # spec 017 (T4, T10): a word and a ratio the same in Spanish
         "impermeable", "K2/K1", "Ks (m/s)", "Gardner (1958)", "van Genuchten (1980)",
         "ψb (kPa)", "a (kPa)", "a (1/mⁿ)", "α (1/m)",

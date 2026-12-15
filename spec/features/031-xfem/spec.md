@@ -1,5 +1,12 @@
 # Spec 031 — Juntas no conformes con la malla (XFEM)
 
+> **Hecha el 2026-12-15** (v0.0.139 a v0.0.142), **a falta del OK de la propietaria a D1–D25 y a los
+> hallazgos**: el 082 (STR-06 y STR-27) y el 083 (JNT-23) cumplen; el 081 (STR-28) cumple con la junta de
+> la ficha, y con la casi rígida en σn, **no en τ (1.09 % frente a 1 %)**: hallazgo, pendiente de su
+> decisión. Lo encontrado además: las condiciones de contorno sobre las copias (D25), la junta muy rígida
+> no es la malla sin ella, la tensión de las astillas, el extremo en un contorno curvo y, en una red, el
+> extremo cerrado por defecto de la conforme frente al abierto de la XFEM (24 % en el asiento).
+>
 > **Revisada el 2026-12-15 y abierta por la propietaria** («vamos a continuar con el desarrollo de la
 > spec 031, evalúa el código existente y adapta la spec en función del estado actual del código, así
 > como de la bibliografía y la documentación existente. Redacta el plan, las tareas y empieza con las
@@ -254,3 +261,22 @@ Las referencias T00 y T13 son de la carpeta C del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/C_teoria/`); M04a, M20 y M26, de la carpeta
 B (`modelo/`). El borrador de alcance (2026-11-23), con sus doce dudas, queda en el historial de este
 archivo y, en lo que no es de esta spec, en el borrador 036.
+
+## Los RF, uno a uno (2026-12-15)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: una copia por trozo del soporte, T3 y T6 | `mesh/xfem.py`, `model/xfem.py`; `test_xfem_v0139::TestThePatch`, `TestIdentities` |
+| RF-2 | Hecho: X, T y extremos en otra junta con la misma regla; una junta sobre el contorno exterior, error | `TestTheGeometry::test_a_crossing_in_x…`, `test_two_joints_in_x`, `test_a_joint_on_the_outer_boundary_is_refused` |
+| RF-3 | Hecho: la punta acaba en el último lado; la longitud representada, en el informe | `test_a_tip_stops_at_the_last_side…`; `test_xfem_model_v0140::TestTheReport` |
+| RF-4 | Hecho: τ = 10⁻⁴, que mueve el número; la junta por un lado = la de la 015 | `test_tau_joins_a_sliver_and_moves_the_number`, `test_the_joint_along_the_sides_is_the_joint_of_spec_015` |
+| RF-5 | Hecho: subtriángulos (1 y 3 puntos) y Newton-Cotes por tramo | `TestThePatch`, `test_the_self_weight_with_six_nodes` |
+| RF-6 | Hecho: las leyes de la 015 (`update_point`) | caso 083 (`test_cases_081_083_v0142::TestCase083`) |
+| RF-7 | Hecho: los valores de la 015 por punto, en el `.h5`, la tabla y el gráfico | `TestTheResults` |
+| RF-8 | Hecho: trazo discontinuo y anillos en los nudos con copias | `test_gui_xfem_v0141::TestTheCanvas` |
+| RF-9 | Hecho: por junta y por red, en los diálogos y las operaciones | `test_xfem_model_v0140::TestTheModel`, `test_gui_xfem_v0141::TestTheDialogs` |
+| RF-10 | Hecho: la regla de la 015 por propiedad (los tramos usan las leyes reducidas del SSR) | `strength_reduction.trial_model` (sin test propio del SSR con XFEM: el factor de un SSR con juntas XFEM no tiene caso con solución) |
+| RF-11 | Hecho: el elemento cortado que se excava | `test_a_cut_element_excavated_with_the_joint_not_installed` |
+| RF-12 | Hecho: agua, dinámico, acoplado, térmico, axisimetría, cuadriláteros, bulones, infinitos, probabilístico, negados | `TestTheRules`, `test_xfem_with_quadrilaterals_is_refused`; `test_engine_input_v002` |
+| RF-13 | Hecho: el motor recibe puntos y tramos; Rust = referencia | `test_rust_is_the_reference` |
+| RF-14 | Hecho: la elección mueve la discretización y el número; τ también; textos en español, opciones en menús | `test_rule_7_the_choice_moves_the_number`, `test_tau_…`, `test_gui_xfem_v0141` |

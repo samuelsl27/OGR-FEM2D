@@ -919,7 +919,8 @@ def joint_stages(m: md.Model, install: str | None = None,
 
 
 def _with_joints(m: md.Model, lines, property_id: str, open_start: bool, open_end: bool,
-                 installed, slips, network: str = "", name: str = "") -> md.Model:
+                 installed, slips, network: str = "", name: str = "",
+                 xfem: bool = False) -> md.Model:
     """``m`` with a joint on every polyline of ``lines``, each cut with the
     other boundaries (cuts.cut)."""
     from . import cuts
@@ -933,7 +934,7 @@ def _with_joints(m: md.Model, lines, property_id: str, open_start: bool, open_en
         out = replace(out, boundaries=out.boundaries + (b,),
                       joints=out.joints + (md.Joint(bid, property_id, bool(open_start),
                                                     bool(open_end), tuple(installed),
-                                                    tuple(slips), network),))
+                                                    tuple(slips), network, bool(xfem)),))
         ids.append(bid)
     out = md.refuse_new_problems(m, out)
     for bid in ids:
@@ -968,13 +969,14 @@ def _trimmed(m: md.Model, bid: str) -> md.Model:
 
 def add_joint(m: md.Model, property_id: str, vertices, open_start: bool = False,
               open_end: bool = False, install: str | None = None, slip: str | None = None,
-              name: str = "") -> md.Model:
+              name: str = "", xfem: bool = False) -> md.Model:
     """A joint of ``property_id`` along the polyline ``vertices`` (spec 015,
     D3, D9): a boundary of kind joint, cut with those it crosses as any
-    boundary, installed from ``install`` and slipping from ``slip``."""
+    boundary, installed from ``install`` and slipping from ``slip``; with
+    ``xfem``, one the mesh does not follow (spec 031, D16)."""
     installed, slips = joint_stages(m, install, slip)
     return _with_joints(m, [vertices], property_id, open_start, open_end, installed, slips,
-                        name=name)
+                        name=name, xfem=xfem)
 
 
 def set_joint(m: md.Model, index: int, **changes) -> md.Model:
@@ -1015,13 +1017,14 @@ def _generate(m: md.Model, x: md.JointNetwork) -> md.Model:
     if not lines:
         _fail("joint_network", f"joint network {x.id!r}", "no joint falls inside its boundary")
     return _with_joints(m, lines, x.property, x.open_ends, x.open_ends, x.installed, x.slips,
-                        network=x.id)
+                        network=x.id, xfem=x.xfem)
 
 
 def add_joint_network(m: md.Model, region: str, angle: float, spacing: float, property_id: str,
                       origin=(0.0, 0.0), length: float | None = None, bridge: float = 0.0,
                       shift: float = 0.0, open_ends: bool = False, install: str | None = None,
-                      slip: str | None = None, network_id: str | None = None) -> md.Model:
+                      slip: str | None = None, network_id: str | None = None,
+                      xfem: bool = False) -> md.Model:
     """A family of parallel joints inside the closed boundary ``region``
     (spec 015, D10; ``networks.segments``), its joints in the model with the
     network's id."""
@@ -1029,7 +1032,7 @@ def add_joint_network(m: md.Model, region: str, angle: float, spacing: float, pr
     x = md.JointNetwork(next_network_id(m) if network_id is None else network_id, region,
                         float(angle), float(spacing), property_id, _pt(origin),
                         None if length is None else float(length), float(bridge), float(shift),
-                        bool(open_ends), installed, slips)
+                        bool(open_ends), installed, slips, bool(xfem))
     checked = md.refuse_new_problems(m, replace(m, joint_networks=m.joint_networks + (x,)))
     return _generate(checked, x)
 

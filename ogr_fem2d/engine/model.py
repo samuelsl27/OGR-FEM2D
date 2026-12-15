@@ -1766,7 +1766,8 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
         add("no_active_element", "elements", "no element is active")
     for e, element in enumerate(m.elements):
         if s.active[e]:
-            alive.update(element)
+            # a cut element's: those of its parts (spec 031)
+            alive.update(element if not m.cut_elements else m.element_nodes(e))
     _support_stage_problems(m, s, alive, add)
 
     def node_ok(n: int, what: str, active: bool = True) -> bool:

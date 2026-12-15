@@ -102,6 +102,13 @@ class _Piece:
         for n in list(self.s):
             for c in ctx.mesh.copies.get(n, ()):
                 self.s[c] = self.s[n]
+        # and the copies of the XFEM joints (spec 031): where their node is
+        xfem = getattr(ctx, "xfem", None)
+        if xfem is not None:
+            origin = xfem.enrichment.origin
+            for c in range(len(ctx.model.mesh.nodes), len(origin)):
+                if origin[c] in self.s:
+                    self.s[c] = self.s[origin[c]]
 
     def tangent(self, x) -> tuple[float, float]:
         if self.arc is None:

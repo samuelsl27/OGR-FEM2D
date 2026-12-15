@@ -83,7 +83,7 @@ class TestTheFile:
             assert md.problems(m) == [], md.problems(m)
             text = ogr_file.dumps(m)
             d = json.loads(text)
-            assert d["format_version"] == 27 and d["materials"][0]["law"] == md.CAM_CLAY
+            assert d["format_version"] == 28 and d["materials"][0]["law"] == md.CAM_CLAY
             assert set(d["materials"][0]["parameters"]) == set(md.LAW_PARAMETERS[md.CAM_CLAY])
             back = ogr_file.loads(text)
             assert back == m and ogr_file.dumps(back) == text

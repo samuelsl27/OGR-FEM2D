@@ -34,6 +34,10 @@ ES = {
         "{property}, {vertices} vértices, extremos {ends}; instalada en {stages}, desliza en "
         "{slips}",
     "{stage}: {joint}": "{stage}: {joint}",
+    "{joint}, XFEM": "{joint}, XFEM",
+    "represented {represented} of {drawn} m; {cut} elements cut, {copies} nodes with copies; slivers joined {merged} (tau {tau}); Newton-Cotes at the ends of each stretch":
+        "representada {represented} de {drawn} m; {cut} elementos cortados, {copies} nudos con "
+        "copias; astillas unidas {merged} (tau {tau}); Newton-Cotes en los extremos de cada tramo",
     "max sigma_n {sigma_n} (compression positive), max |tau| {tau}; {slipping} pairs slipping and {open} open of {points}":
         "σn máx. {sigma_n} (compresión positiva), |τ| máx. {tau}; {slipping} pares deslizando y "
         "{open} abiertos de {points}",

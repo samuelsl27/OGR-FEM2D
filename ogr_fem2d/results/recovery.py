@@ -163,6 +163,14 @@ def recover(nodes, elements, element_material, active, points_xy, point_element,
     comps = values.shape[1]
     point_element = np.asarray(point_element)
     per = len(point_element) // n_el
+    # the points of each element: a fixed number, or, with the elements XFEM
+    # joints cut (spec 031, D12), those of its parts
+    fixed = len(point_element) == per * n_el
+    first = np.searchsorted(point_element, np.arange(n_el))
+    last = np.searchsorted(point_element, np.arange(n_el), side="right")
+
+    def points_of(e):
+        return np.arange(e * per, (e + 1) * per) if fixed else np.arange(first[e], last[e])
     out = np.full((n_el, n_per, comps), np.nan)
     source = np.full((n_el, n_per), NONE, dtype=np.int8)
     notes = {"patches": 0, "patches_refused": 0, "nodes_by_element": 0}
@@ -198,7 +206,8 @@ def recover(nodes, elements, element_material, active, points_xy, point_element,
             if centre_node in boundary:
                 continue
             patch = around[centre_node]
-            idx = (np.asarray(patch)[:, None] * per + own_points).ravel()
+            idx = ((np.asarray(patch)[:, None] * per + own_points).ravel() if fixed
+                   else np.concatenate([points_of(e) for e in patch]))
             poly = fit(points_xy[idx], values[idx], degree, nodes[centre_node])
             if poly is None:
                 notes["patches_refused"] += 1
@@ -228,7 +237,7 @@ def recover(nodes, elements, element_material, active, points_xy, point_element,
             missing = [a for a in range(n_per) if el[e][a] not in total]
             if not missing:
                 continue
-            idx = np.arange(e * per, (e + 1) * per)
+            idx = points_of(e)
             own = fit(points_xy[idx], values[idx], OWN[n_per], points_xy[idx].mean(axis=0))
             if own is None:                       # degree - 1 = 0 or 1 always fits here
                 own = fit(points_xy[idx], values[idx], 0, points_xy[idx].mean(axis=0))

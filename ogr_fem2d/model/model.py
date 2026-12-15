@@ -1148,6 +1148,9 @@ class Joint:
     installed: tuple[bool, ...] = ()
     slips: tuple[bool, ...] = ()
     network: str = ""
+    #: spec 031 (D16): the mesh does not follow it; it cuts the elements
+    #: (XFEM). Its ends are then what the geometry gives (D3)
+    xfem: bool = False
 
 
 @dataclass(frozen=True)
@@ -1170,6 +1173,8 @@ class JointNetwork:
     open_ends: bool = False
     installed: tuple[bool, ...] = ()
     slips: tuple[bool, ...] = ()
+    #: spec 031 (D16): its joints are XFEM ones
+    xfem: bool = False
 
 
 # ------------------------------------------------------------------ mesh
@@ -3068,6 +3073,48 @@ def joint_property_problems(p: JointProperty) -> list[str]:
     return out + _jt.law_problems(joint_law(p))
 
 
+def _xfem_joint_problems(m: Model, add, kinds) -> None:
+    """The XFEM joints (spec 031, D1, D16): the flag true or false; with
+    triangles; with no bolts; not crossing nor touching a joint that the mesh
+    follows, an interface or a pile (their crossing has no source)."""
+    xfem = [k for k, j in enumerate(m.joints) if getattr(j, "xfem", False) is True]
+    for k, j in enumerate(m.joints):
+        if not isinstance(getattr(j, "xfem", False), bool):
+            add("joint", f"joint {k}", "whether it is XFEM is true or false")
+    for x in m.joint_networks:
+        if not isinstance(getattr(x, "xfem", False), bool):
+            add("joint_network", f"joint network {x.id!r}", "whether it is XFEM is true or false")
+    if not xfem:
+        return
+    if m.mesh_settings.nodes_per_element in (4, 8):
+        add("joint", "model", "XFEM joints need triangles of three or six nodes (spec 031, D1)")
+    if m.bolts:
+        add("joint", "model", "XFEM joints with bolts are out of spec 031 (D1)")
+    if m.statistics.active:
+        add("joint", "model", "XFEM joints with the probabilistic analysis are out of spec 031 "
+                              "(D1): its points vary from element to element")
+    from shapely.geometry import LineString
+    others = []
+    for k, j in enumerate(m.joints):
+        b = kinds.get(j.boundary)
+        if k not in xfem and b is not None and len(b.vertices) >= 2:
+            others.append((f"joint {k}", LineString(b.vertices)))
+    for kind, items in (("interface", m.interfaces), ("pile", m.piles)):
+        for k, x in enumerate(items):
+            b = kinds.get(x.boundary)
+            if b is not None and len(b.vertices) >= 2:
+                others.append((f"{kind} {k}", LineString(b.vertices)))
+    for k in xfem:
+        b = kinds.get(m.joints[k].boundary)
+        if b is None or len(b.vertices) < 2:
+            continue
+        line = LineString(b.vertices)
+        for name, other in others:
+            if line.intersects(other):
+                add("joint", f"joint {k}", f"an XFEM joint meets {name}, which the mesh follows: "
+                                           "out of spec 031 (D16)")
+
+
 def _joint_problems(m: Model, add) -> None:
     """The joints (spec 015, D9, D10): their properties, with unique ids and
     valid numbers; each joint on a boundary of kind joint (one joint per
@@ -3090,6 +3137,7 @@ def _joint_problems(m: Model, add) -> None:
     kinds = {b.id: b for b in m.boundaries}
     used = set()
     flags = lambda v: isinstance(v, bool)
+    _xfem_joint_problems(m, add, kinds)
     for k, j in enumerate(m.joints):
         b = kinds.get(j.boundary)
         where = f"joint {k}" + (f" ({b.name})" if b is not None and b.name else "")

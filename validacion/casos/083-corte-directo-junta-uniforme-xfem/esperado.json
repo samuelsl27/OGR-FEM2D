@@ -43,10 +43,13 @@
       }
     ],
     "malla": {
-      "generador": "una malla estructurada de los dos bloques con la junta a media altura de una fila de elementos (y = 0.4 h de la fila), que la corta",
+      "generador": "ogr_fem2d.engine.mesh_structured.rectangle, alternate",
       "elemento": "T3 y T6",
-      "estudio": "por hacer (T9)",
-      "contorno_xfem": "el u impuesto en todos los nudos del bloque de arriba y en las copias de arriba de los nudos de los elementos cortados"
+      "filas": 5,
+      "columnas": 2,
+      "junta": "y = 1 m, a media altura de la tercera fila (0.8 a 1.2 m); con T6 los nudos intermedios de esa fila están sobre la junta",
+      "estudio": "T3 y T6 de 2 x 5: las seis variantes, las cuatro fases y todos los puntos de la junta dentro de 1e-5 (spec 031, T9)",
+      "contorno_xfem": "el u impuesto en los nudos de encima y en las copias de la cara + de cada tramo; u = 0 en los de debajo y las copias de la cara -"
     }
   },
   "variantes": [

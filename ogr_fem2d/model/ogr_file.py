@@ -151,7 +151,10 @@ stages where they are ``active``, their ``values`` per stage, ``h`` and the
 is read with none, and is written back as 26. 27 (spec 030, D15) adds
 ``expansion`` (the linear thermal expansion, 1/C) to the ``thermal`` property
 of a material and to every liner property; a file of an earlier version is
-read with 0 (none), and is written back as 27.
+read with 0 (none), and is written back as 27. 28 (spec 031, D18) adds
+``xfem`` to every joint and every joint network (whether the mesh does not
+follow it); a file of an earlier version is read with false, and is written
+back as 28.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -176,7 +179,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 27
+FORMAT_VERSION = 28
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -296,13 +299,15 @@ def to_dict(m: md.Model) -> dict:
                              for x in m.joint_properties],
         "joints": [{"boundary": j.boundary, "property": j.property, "open_start": j.open_start,
                     "open_end": j.open_end, "installed": _stage_map(m, j.installed),
-                    "slips": _stage_map(m, j.slips), "network": j.network} for j in m.joints],
+                    "slips": _stage_map(m, j.slips), "network": j.network, "xfem": j.xfem}
+                   for j in m.joints],
         "joint_networks": [{"id": x.id, "region": x.region, "angle": x.angle,
                             "spacing": x.spacing, "property": x.property,
                             "origin": _pt(x.origin), "length": x.length, "bridge": x.bridge,
                             "shift": x.shift, "open_ends": x.open_ends,
                             "installed": _stage_map(m, x.installed),
-                            "slips": _stage_map(m, x.slips)} for x in m.joint_networks],
+                            "slips": _stage_map(m, x.slips), "xfem": x.xfem}
+                           for x in m.joint_networks],
         "interfaces": [{"boundary": x.boundary, "liner": x.liner, "joint_plus": x.joint_plus,
                         "joint_minus": x.joint_minus, "open_start": x.open_start,
                         "open_end": x.open_end, "installed": _stage_map(m, x.installed),
@@ -1195,18 +1200,22 @@ def _joint_properties(r, value):
 def _joints(r, value, stages):
     out = []
     keys = ("boundary", "property", "open_start", "open_end", "installed", "slips", "network")
+    xfem = getattr(r, "version", FORMAT_VERSION) >= 28
+    keys += ("xfem",) if xfem else ()
     for k, x in enumerate(r.lst(value, "joints")):
         w = f"joints, {k}"
         o = r.obj(x, w, keys)
         if o is None:
             continue
+        o.setdefault("xfem", False)
         ok = all([r.typed(o[key], f"{w}, {key}", str) for key in ("boundary", "property", "network")]
-                 + [r.typed(o[key], f"{w}, {key}", bool) for key in ("open_start", "open_end")])
+                 + [r.typed(o[key], f"{w}, {key}", bool) for key in ("open_start", "open_end",
+                                                                     "xfem")])
         installed = r.stage_map(o["installed"], f"{w}, installed", stages, bool)
         slips = r.stage_map(o["slips"], f"{w}, slips", stages, bool)
         if ok and installed is not None and slips is not None:
             out.append(md.Joint(o["boundary"], o["property"], o["open_start"], o["open_end"],
-                                installed, slips, o["network"]))
+                                installed, slips, o["network"], o["xfem"]))
     return out
 
 
@@ -1214,10 +1223,15 @@ def _joint_networks(r, value, stages):
     out = []
     keys = ("id", "region", "angle", "spacing", "property", "origin", "length", "bridge", "shift",
             "open_ends", "installed", "slips")
+    xfem = getattr(r, "version", FORMAT_VERSION) >= 28
+    keys += ("xfem",) if xfem else ()
     for k, x in enumerate(r.lst(value, "joint_networks")):
         w = f"joint_networks, {k}"
         o = r.obj(x, w, keys)
         if o is None:
+            continue
+        o.setdefault("xfem", False)
+        if not r.typed(o["xfem"], f"{w}, xfem", bool):
             continue
         ok = all([r.typed(o[key], f"{w}, {key}", str) for key in ("id", "region", "property")]
                  + [r.typed(o[key], f"{w}, {key}", _NUM) for key in ("angle", "spacing", "bridge",
@@ -1230,7 +1244,8 @@ def _joint_networks(r, value, stages):
         if ok and origin and installed is not None and slips is not None:
             out.append(md.JointNetwork(o["id"], o["region"], o["angle"], o["spacing"],
                                        o["property"], origin, o["length"], o["bridge"],
-                                       o["shift"], o["open_ends"], installed, slips))
+                                       o["shift"], o["open_ends"], installed, slips,
+                                       o["xfem"]))
     return out
 
 

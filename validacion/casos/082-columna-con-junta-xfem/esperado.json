@@ -51,7 +51,7 @@
       "tipo": "uniforme",
       "h": 0.5,
       "nudos_por_elemento": 6,
-      "estudio": "por hacer (T9), con h = 1, 0.5 y 0.25 m como el 031",
+      "estudio": "Mallador general, T6, sin seguir la junta. h = 1 y 0.5 m: las seis de STR-06 convergen en (1 - tol) sigma_1 y fallan antes de (1 + tol) sigma_1; la meseta de STR-27, exacta (menos de 5e-5). h = 0.25 m: STR-06 igual; STR-27 a 60 grados exacta, a 45 grados 0.23 % a 0.34 % (7 astillas unidas, spec 031 D4), dentro de su 0.5 %. La malla del caso, la del 031: h = 0.5 m (spec 031, T9)",
       "xfem": "la junta XFEM no se fuerza en la malla: el mallador general malla la columna sin ella y la junta corta los T6 (spec 031, D17)"
     }
   },

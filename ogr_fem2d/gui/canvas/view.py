@@ -28,7 +28,8 @@ from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import (QGraphicsItem, QGraphicsLineItem, QGraphicsPathItem,
+from PySide6.QtWidgets import (QGraphicsEllipseItem, QGraphicsItem, QGraphicsLineItem,
+                               QGraphicsPathItem,
                                QGraphicsScene, QGraphicsSimpleTextItem, QGraphicsView)
 
 from ogr_core.numbers import nice_step
@@ -166,6 +167,7 @@ class ModelView(QGraphicsView):
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.show_grid = True
         self.show_mesh = True
+        self.copy_items: list = []
         self.stage = 0
         self.model: md.Model | None = None
         self.boundary_items: dict[str, QGraphicsPathItem] = {}
@@ -254,6 +256,7 @@ class ModelView(QGraphicsView):
         if self.show_mesh and m.mesh is not None:
             self.mesh_item = MeshItem(m.mesh, stale=self.mesh_stale)
             scene.addItem(self.mesh_item)
+            self._draw_copies()
         for b in m.boundaries:
             item = QGraphicsPathItem(_path(paths.boundary_line(b), False))
             item.setPen(kind_pen(b.kind))
@@ -696,6 +699,33 @@ class ModelView(QGraphicsView):
             self.scene().addItem(head)
             self.bolt_items.append(head)
 
+    def _draw_copies(self) -> None:
+        """The nodes with copies of the XFEM joints (spec 031, D14): a ring on
+        each, over the mesh; nothing when the joints cannot be laid."""
+        self.copy_items = []
+        m = self.model
+        if self.mesh_stale or not any(j.xfem for j in m.joints):
+            return
+        from ...model import xfem as mx
+        try:
+            laid = mx.laid(m, m.mesh)
+        except (md.ModelError, ValueError):
+            return
+        if laid is None:
+            return
+        box = paths.bounds(m)
+        r = 0.004 * max(box[2] - box[0], box[3] - box[1]) if box else 0.05
+        pen = QPen(QColor(theme_color("accent")), 1.5)
+        pen.setCosmetic(True)
+        for n in sorted(laid.enrichment.copies):
+            x, y = m.mesh.nodes[n]
+            item = QGraphicsEllipseItem(x - r, y - r, 2 * r, 2 * r)
+            item.setPen(pen)
+            item.setData(0, ("xfem_copy", n))
+            item.setZValue(3.6)
+            self.scene().addItem(item)
+            self.copy_items.append(item)
+
     def _draw_joints(self) -> None:
         """Each joint (spec 015) over its boundary, thicker, in its
         property's colour, faint in a stage it is not installed in."""
@@ -711,6 +741,9 @@ class ModelView(QGraphicsView):
                 colour.setAlphaF(0.3)
             pen = QPen(colour, 3.0)
             pen.setCosmetic(True)
+            if j.xfem:
+                # an XFEM joint (spec 031, D14): the mesh does not follow it
+                pen.setStyle(Qt.PenStyle.DashLine)
             item = QGraphicsPathItem(_path(paths.boundary_line(b), False))
             item.setPen(pen)
             item.setData(0, ("joint", k, on))

@@ -244,13 +244,48 @@ def _joints_of(m: md.Model):
     stored mesh for the results file (spec 015, D8), or None without
     joints; the owner, the joint of the model, or a side of an interface or
     of a pile (spec 016, model/joints.joint_owners)."""
-    if m.mesh is None or not m.mesh.joints:
+    if m.mesh is None:
         return None
     from ..model import joints as _joints
-    owners = _joints.engine_joints(translate.context(m)).of
-    nodes = m.mesh.nodes
-    return [(o, j.piece, *nodes[j.minus[0]], *nodes[j.minus[1]], len(j.minus))
-            for o, j in zip(owners, m.mesh.joints)]
+    ctx = translate.context(m)
+    rows = []
+    if m.mesh.joints:
+        owners = _joints.engine_joints(ctx).of
+        nodes = m.mesh.nodes
+        rows = [(o, j.piece, *nodes[j.minus[0]], *nodes[j.minus[1]], len(j.minus))
+                for o, j in zip(owners, m.mesh.joints)]
+    if ctx.xfem is not None:
+        # the stretches of the XFEM joints (spec 031, D13), after them, in
+        # order along each joint
+        rows += xfem_rows(ctx.xfem, m)
+    return rows or None
+
+
+def xfem_rows(laid, m) -> list[tuple]:
+    """(owner, piece, x0, y0, x1, y1, points) of every XFEM stretch, in the
+    engine's order; ``piece``, its place along its joint."""
+    import math as _math
+    segments = laid.engine.segments
+    place = {}
+    for j in range(laid.engine.n_joints):
+        line = m.boundary(m.joints[laid.joints[j]].boundary).vertices
+        mine = [s for s, sg in enumerate(segments) if sg.joint == j]
+
+        def along(p, line=line):
+            best, at, s0 = _math.inf, 0.0, 0.0
+            for u, v in zip(line, line[1:]):
+                L = _math.dist(u, v)
+                t = 0.0 if L == 0.0 else max(0.0, min(1.0, ((p[0] - u[0]) * (v[0] - u[0])
+                                                            + (p[1] - u[1]) * (v[1] - u[1])) / L ** 2))
+                d = _math.dist(p, (u[0] + t * (v[0] - u[0]), u[1] + t * (v[1] - u[1])))
+                if d < best:
+                    best, at = d, s0 + t * L
+                s0 += L
+            return at
+        for k, s in enumerate(sorted(mine, key=lambda s: along(segments[s].start))):
+            place[s] = k
+    return [(laid.joints[sg.joint], place[s], *sg.start, *sg.end, len(sg.minus_local))
+            for s, sg in enumerate(segments)]
 
 
 def _links_of(m: md.Model, engine):
@@ -294,7 +329,7 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
         strains = [s.thermal_strains for s in engine.stages]
         heat = iter(solved)
     began = time.monotonic()
-    g = st.geometry(engine.nodes, engine.elements, engine.analysis)
+    g = st.geometry(engine.nodes, engine.elements, engine.analysis, engine.cut_elements)
     path = results_path(model_path)
     n = len(m.stages)
     status, stopped, reason, k = store.COMPLETE, None, "", 0

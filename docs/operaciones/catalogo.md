@@ -962,7 +962,9 @@ and trimmed at the external one; its plus face on its left; its ends
 closed (its two faces one node there) or open (they part, where it
 reaches a free boundary or another joint); installed from stage
 ``install`` (the first by default) and slipping from ``slip`` (from its
-installation by default; elastic before).
+installation by default; elastic before). With ``xfem`` the mesh does not
+follow it: it cuts the elements (spec 031); its ends are then what the
+geometry gives.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -974,6 +976,7 @@ installation by default; elastic before).
 | `install` | `str o None` | `None` |
 | `slip` | `str o None` | `None` |
 | `name` | `str` | `''` |
+| `xfem` | `bool` | `False` |
 
 ### `joint_delete` (edita)
 
@@ -988,7 +991,8 @@ Delete a joint, by its index, and its boundary.
 
 Change a joint, by its index (project_summary counts them): its
 property, its ends, the stage it is installed in and the one it slips
-from (spec 015, D7).
+from (spec 015, D7), and whether the mesh follows it or it cuts the
+elements (``xfem``, spec 031).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -999,6 +1003,7 @@ from (spec 015, D7).
 | `open_end` | `bool o None` | `None` |
 | `install` | `str o None` | `None` |
 | `slip` | `str o None` | `None` |
+| `xfem` | `bool o None` | `None` |
 
 ### `joint_network_add` (edita)
 
@@ -1009,6 +1014,7 @@ infinite length (cut by the boundary) or ``length`` (m) with ``bridge``
 (m) between two of one line and the lines shifted by ``shift`` (a
 fraction of length + bridge). With no randomness: the same data, the
 same network. Its joints share its id (``joint_ungroup`` undoes it).
+With ``xfem`` its joints cut the elements (spec 031).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1024,6 +1030,7 @@ same network. Its joints share its id (``joint_ungroup`` undoes it).
 | `open_ends` | `bool` | `False` |
 | `install` | `str o None` | `None` |
 | `slip` | `str o None` | `None` |
+| `xfem` | `bool` | `False` |
 
 ### `joint_network_delete` (edita)
 
@@ -1037,7 +1044,7 @@ Delete a network and its joints.
 ### `joint_network_edit` (edita)
 
 Change a network (``values``: angle, spacing, origin, length, bridge,
-shift, open_ends, property) and make its joints again.
+shift, open_ends, property, xfem) and make its joints again.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|

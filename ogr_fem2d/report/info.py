@@ -885,6 +885,24 @@ def _joints(m: md.Model, u, opened) -> Section | None:
                          ends=f"{'open' if j.open_start else 'closed'}, "
                               f"{'open' if j.open_end else 'closed'}",
                          stages=", ".join(on) or "-", slips=", ".join(slips) or "-")))
+    if any(j.xfem for j in m.joints) and m.mesh is not None:
+        # the XFEM joints (spec 031, D3, D4, D6; rule 12): what is represented
+        # of each, the slivers and the rule
+        from ..model import xfem as mx
+        try:
+            laid = mx.laid(m, m.mesh)
+        except (md.ModelError, ValueError):
+            laid = None
+        if laid is not None:
+            en = laid.enrichment
+            for i, k in enumerate(laid.joints):
+                cut = sum(1 for c in en.cut if any(s.joint == i and s.minus_element == c.element
+                                                   for s in en.segments))
+                rows.append((say("fem.report.joint_xfem", joint=mj.joint_name(m, k)),
+                             say("fem.report.joint_xfem.value",
+                                 represented=_n(en.represented[i]), drawn=_n(en.drawn[i]),
+                                 cut=cut, copies=len(en.copies), merged=en.merged,
+                                 tau=_n(en.tau))))
     if opened is not None:
         try:
             r = opened.read_anyway()

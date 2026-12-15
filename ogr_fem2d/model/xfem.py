@@ -74,3 +74,40 @@ def to_engine(en: xf.Enrichment, nodes_per_element: int, laws, slips) -> EngineX
         for s in en.segments)
     return EngineXfem(tuple(en.nodes), tuple(en.elements), tuple(cut), segments,
                       tuple(en.separated), len(en.drawn))
+
+
+@dataclass(frozen=True)
+class XfemMesh:
+    """The XFEM joints of a model laid on its mesh (spec 031, D10, D17): the
+    geometry, the engine's input and, per XFEM joint of the engine, the
+    index of its joint in the model."""
+    enrichment: xf.Enrichment
+    engine: EngineXfem
+    joints: tuple[int, ...]
+
+
+def xfem_joints(m) -> list[int]:
+    """The XFEM joints of the model, by their index."""
+    return [k for k, j in enumerate(m.joints) if j.xfem]
+
+
+def laid(m, mesh) -> XfemMesh | None:
+    """The XFEM joints of ``m`` on ``mesh`` (its stored mesh), or None
+    without them. Not kept: it comes out of the mesh and the joints, the
+    same every time (D10). ModelError when a joint cannot be laid (RF-2)."""
+    from ..engine.model import Problem
+    from . import model as md
+    joints = xfem_joints(m)
+    if not joints or mesh is None:
+        return None
+    lines = [tuple(m.boundary(m.joints[k].boundary).vertices) for k in joints]
+    try:
+        en = xf.enrich(mesh.nodes, mesh.elements, lines)
+    except xf.GeometryError as err:
+        raise md.ModelError([Problem("joint", "XFEM joints", str(err))]) from None
+    index = {p.id: i for i, p in enumerate(m.joint_properties)}
+    n = len(m.stages)
+    laws = [index[m.joints[k].property] for k in joints]
+    slips = [m.joints[k].slips.index(True) if True in m.joints[k].slips else n for k in joints]
+    npe = len(mesh.elements[0]) if mesh.elements else 3
+    return XfemMesh(en, to_engine(en, npe, laws, slips), tuple(joints))

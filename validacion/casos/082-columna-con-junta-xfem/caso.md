@@ -33,4 +33,7 @@ malla como en el 031.
 
 ## Malla y resultado
 
-Mallador general, T6, h = 0.5 m, sin seguir la junta: el estudio (h = 1, 0.5 y 0.25 m), en la T9.
+Mallador general, T6, **h = 0.5 m** (la del 031), sin seguir la junta. Estudio: con h = 1 y 0.5 m las diez variantes
+cumplen (STR-06 converge en (1 − tol) σ1 y falla antes de (1 + tol) σ1; la meseta de STR-27, exacta); con h = 0.25 m también,
+con STR-27 a 45° al 0.23–0.34 % (7 astillas unidas, D4 de la 031), dentro de su 0.5 %.
+

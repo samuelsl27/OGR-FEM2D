@@ -45,7 +45,7 @@ from __future__ import annotations
 
 from ..engine import initial_stress as ini
 from ..engine import topology as tp
-from ..engine.model import POINTS_PER_ELEMENT, EngineModel, Problem
+from ..engine.model import EngineModel, Problem
 from . import conventions
 from . import model as md
 
@@ -79,13 +79,15 @@ def initial_stresses(m: md.Model, base: EngineModel, pressures=None):
             field = _per_element_stratum(base, m.field, field, pressures)
     except ini.InitialStressError as err:
         raise md.ModelError([Problem("field", "field stress", str(err))]) from None
-    per = POINTS_PER_ELEMENT[(base.nodes_per_element, base.analysis)]
     zero = (0.0, 0.0, 0.0, 0.0)
     out = []
     for e, start in enumerate(starts):
-        out.extend(field[e * per:(e + 1) * per] if start else (zero,) * per)
+        # the points of each element: those of its rule, or of its parts when
+        # XFEM joints cut it (spec 031, D12)
+        points = base.points_of(e)
+        out.extend(field[points.start:points.stop] if start else (zero,) * len(points))
     if pressures is not None and isinstance(m.field, md.ConstantField):
-        out = [(s[0] + p, s[1] + p, s[2] + p, s[3]) if starts[g // per] else s
+        out = [(s[0] + p, s[1] + p, s[2] + p, s[3]) if starts[base.point_element(g)] else s
                for g, (s, p) in enumerate(zip(out, pressures))]
     if all(s == zero for s in out):
         return None
@@ -106,11 +108,10 @@ def _per_element_stratum(base: EngineModel, f: md.GravityField, field, pressures
     the first stage (spec 010, D6), K and Kz multiply the vertical EFFECTIVE
     stress, sigma'_v = sigma_v - u (Davis and Selvadurai 2002, Eq. 2.29):
     tension positive, sigma'_yy = sigma_yy + p."""
-    per = POINTS_PER_ELEMENT[(base.nodes_per_element, base.analysis)]
     out = []
     for e, element in enumerate(base.elements):
         s = _stratum_of(tp.centroid(base.nodes, element)[1], f)
-        for g in range(e * per, (e + 1) * per):
+        for g in base.points_of(e):
             _sxx, syy, _szz, txy = field[g]
             if pressures is not None:
                 syy += pressures[g]

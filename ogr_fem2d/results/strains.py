@@ -51,10 +51,17 @@ class PointGeometry:
         return 4 if self.analysis == AXISYMMETRIC else 3
 
 
-def geometry(nodes, elements, analysis: str) -> PointGeometry:
-    """The points of the mesh, with the engine's own B."""
+def geometry(nodes, elements, analysis: str, cut_elements=()) -> PointGeometry:
+    """The points of the mesh, with the engine's own B; with the points of
+    the elements XFEM joints cut (spec 031, D12)."""
+    cut = None
+    if cut_elements:
+        by = {c.element: c for c in cut_elements}
+        cut = tuple(None if e not in by else tuple((q.nodes, q.local, q.weight)
+                                                   for q in by[e].points)
+                    for e in range(len(elements)))
     model = solver.Model(list(nodes), [tuple(e) for e in elements], [None] * len(elements),
-                         frozenset(), analysis)
+                         frozenset(), analysis, cut=cut)
     points = solver.integration_points(model)
     n = len(elements[0])
     axi = analysis == AXISYMMETRIC

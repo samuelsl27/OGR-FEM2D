@@ -43,20 +43,25 @@ propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.140: la malla, el modelo, el archivo y los resultados
 
-- [ ] T5. **El modelo y el mallador** (D16, D17): `xfem` en `Joint` y `JointNetwork`, las reglas, las
+- [x] T5. **El modelo y el mallador** (D16, D17): `xfem` en `Joint` y `JointNetwork`, las reglas, las
   juntas XFEM fuera del grafo, el enriquecimiento al mallar.
-- [ ] T6. **La traducción** y **el archivo 28** con su huella (D18).
-- [ ] T7. **Los resultados** (D13): los tramos en el `.h5`, la tabla a lo largo de la junta, la
+- [x] T6. **La traducción** y **el archivo 28** con su huella (D18).
+- [x] T7. **Los resultados** (D13): los tramos en el `.h5`, la tabla a lo largo de la junta, la
   longitud representada; `recovery.py` y `probabilistic.py` con puntos variables; las operaciones y el
   informe; el SSR (D15); el cierre de la parte B.
 
 ## Parte C — v0.0.141: la ventana
 
-- [ ] T8. **La casilla XFEM** en los diálogos de juntas y redes, **el dibujo** (D14), la traducción, la
+- [x] T8. **La casilla XFEM** en los diálogos de juntas y redes, **el dibujo** (D14), la traducción, la
   lista por componente; el cierre de la parte C.
 
 ## Parte D — v0.0.142: los casos y el cierre
 
-- [ ] T9. **081 a 083**: los modelos, los estudios de malla y los tests; la medida de una red (D19).
-- [ ] T10. **Cierre**: «Los RF, uno a uno» en `spec.md`; las fichas; el plan de desarrollo; el
+- [x] T9. **081 a 083**: los modelos, los estudios de malla y los tests; la medida de una red (D19).
+- [x] T10. **Cierre**: «Los RF, uno a uno» en `spec.md`; las fichas; el plan de desarrollo; el
   borrador 036; el changelog, la versión 0.0.142, la suite entera.
+
+  *T5 a T10 hechas el 2026-12-15* (CHANGELOG_v0.0.140 a v0.0.142, un commit): el 082 y el 083 cumplen;
+  el 081 cumple con la junta de la ficha y, con la casi rígida, en σn y no en τ (1.09 % frente a 1 %:
+  hallazgo). Encontrado además: el tramo que no partía su elemento (Shapely), el extremo en un contorno
+  curvo y el extremo cerrado por defecto de la red conforme. Queda el OK de la propietaria a D1–D25.

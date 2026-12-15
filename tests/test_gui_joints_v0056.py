@@ -149,7 +149,7 @@ class TestDrawing:
             _with_property(w)
             w.do("joint_add", property="j1", vertices=[[0.0, 3.0], [10.0, 5.0]])
             dlg = w.joints_dialog()
-            prop, first, last, install, slip = dlg.rows[0]
+            prop, first, last, install, slip, _xfem = dlg.rows[0]
             first.setChecked(True)
             slip.setCurrentIndex(1)
             assert dlg.apply()

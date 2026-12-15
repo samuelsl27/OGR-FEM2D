@@ -831,6 +831,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.joint.value",
           "{property}, {vertices} vertices, ends {ends}; installed in {stages}, slipping in "
           "{slips}"),
+    _spec("fem.report.joint_xfem", "{joint}, XFEM"),
+    _spec("fem.report.joint_xfem.value",
+          "represented {represented} of {drawn} m; {cut} elements cut, {copies} nodes with copies; "
+          "slivers joined {merged} (tau {tau}); Newton-Cotes at the ends of each stretch"),
     _spec("fem.report.joint_values", "{stage}: {joint}"),
     _spec("fem.report.joint_values.value",
           "max sigma_n {sigma_n} (compression positive), max |tau| {tau}; {slipping} pairs "

@@ -33,7 +33,9 @@ def mesh_joints(m: md.Model, geo) -> tuple[g.JointInput, ...]:
     """The joints of the mesher input, in the order of the model's, then
     the lines of its interfaces and of its piles (spec 016, D4, D7): their
     index there is the LINE of each (``line_of``)."""
-    out = [g.JointInput(points, j.open_start, j.open_end) for j, points in zip(m.joints, geo.joints)]
+    # the XFEM joints are not the mesher's (spec 031, D17)
+    out = [g.JointInput(points, j.open_start, j.open_end) for j, points in zip(m.joints, geo.joints)
+           if not j.xfem]
     lines = list(geo.lines)
     for x in m.interfaces:
         sides = ("both" if x.joint_plus and x.joint_minus else "plus" if x.joint_plus
@@ -46,7 +48,13 @@ def mesh_joints(m: md.Model, geo) -> tuple[g.JointInput, ...]:
 
 def line_of(m: md.Model, kind: str, k: int) -> int:
     """The index in the mesher input of the line of interface or pile k."""
-    return len(m.joints) + (k if kind == "interface" else len(m.interfaces) + k)
+    return len(conforming(m)) + (k if kind == "interface" else len(m.interfaces) + k)
+
+
+def conforming(m: md.Model) -> list[int]:
+    """The joints the mesh follows (not XFEM, spec 031): their index in the
+    model, in the order of the mesher input."""
+    return [k for k, j in enumerate(m.joints) if not j.xfem]
 
 
 @dataclass(frozen=True)
@@ -91,15 +99,16 @@ def engine_joints(ctx) -> EngineJoints:
     index = {p.id: k for k, p in enumerate(m.joint_properties)}
     laws = tuple(md.joint_law(p) for p in m.joint_properties)
     owners = {o: k for k, o in enumerate(joint_owners(m))}
-    lines = len(m.joints)
+    conf = conforming(m)
+    lines = len(conf)
     out, of, installed = [], [], []
     for je in ctx.mesh.joints:
         if je.joint < lines:
-            j = m.joints[je.joint]
+            j = m.joints[conf[je.joint]]
             slip = j.slips.index(True) if True in j.slips else n
             out.append(em.Joint(tuple(je.minus), tuple(je.plus), tuple(je.elements),
                                 index[j.property], slip))
-            of.append(je.joint)
+            of.append(conf[je.joint])
             installed.append(j.installed)
             continue
         # spec 016: the joint of a side of an interface or of a pile

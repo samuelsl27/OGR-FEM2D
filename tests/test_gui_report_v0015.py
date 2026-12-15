@@ -52,7 +52,7 @@ SAME = {"material", "no", "m, kN, kPa, kN/m3", "{value} ({why})", "{state}",
         # a joint by its name, and in a stage (spec 015)
         "{joint}", "{stage}: {joint}",
         # an interface, a pile and a support by their names (spec 016)
-        "{interface}", "{pile}", "{stage}: {owner}",
+        "{interface}", "{pile}", "{stage}: {owner}", "{joint}, XFEM",
         # a word of the flow the same in Spanish (spec 017)
         "impermeable",
         # a symbol with its unit (spec 018)
