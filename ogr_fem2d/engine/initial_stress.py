@@ -54,9 +54,15 @@ class InitialStressError(ValueError):
 def integration_point_coordinates(m: EngineModel) -> list[tuple[float, float]]:
     """(x, y) of every integration point of ``m``, in the order of
     EngineModel.initial_stresses (element by element, then the rule's)."""
+    cut = None
+    if m.cut_elements:
+        # the points of the cut elements, where they are (spec 031, D12)
+        cut = tuple(None if m.cut(e) is None else tuple((q.nodes, q.local, q.weight)
+                                                          for q in m.cut(e).points)
+                    for e in range(len(m.elements)))
     engine = solver.Model(list(m.nodes), list(m.elements),
                           [m.materials[k].law for k in m.element_material], frozenset(),
-                          m.analysis)
+                          m.analysis, cut=cut)
     return [p.xy for p in solver.integration_points(engine)]
 
 

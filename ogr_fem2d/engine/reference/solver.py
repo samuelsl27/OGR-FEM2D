@@ -664,6 +664,10 @@ class Model:
     #: in the order of the element's rule, when some parameter varies from
     #: point to point; None: the law of each point is its element's
     point_laws: tuple | None = None
+    #: the elements XFEM joints cut (spec 031, D2, D12): one entry per
+    #: element, None for one that is not cut and, for one that is, its points
+    #: as (nodes, (L1, L2, L3), weight in its rule); None: none is cut
+    cut: tuple | None = None
 
     @property
     def axisymmetric(self) -> bool:
@@ -678,7 +682,24 @@ def law_of(model: Model, element: int, index: int):
     """The law of point ``index`` of ``element`` (spec 020, D12)."""
     if model.point_laws is None:
         return model.materials[element]
+    if model.cut is not None:
+        return model.point_laws[first_points(model)[element] + index]
     return model.point_laws[element * points_per_element(model) + index]
+
+
+def first_points(model: Model) -> list[int]:
+    """The index of the first point of every element (spec 031, D12)."""
+    got = model.__dict__.get("_first_points")
+    if got is not None:
+        return got
+    per = points_per_element(model)
+    out, at = [], 0
+    for e in range(len(model.elements)):
+        out.append(at)
+        c = model.cut[e] if model.cut is not None else None
+        at += per if c is None else len(c)
+    object.__setattr__(model, "_first_points", out)
+    return out
 
 
 def points_per_element(model: Model) -> int:
@@ -801,6 +822,25 @@ def integration_points(model: Model) -> list[IntegrationPoint]:
     points = []
     for e, element in enumerate(model.elements):
         xy = [model.nodes[n] for n in element]
+        cut = model.cut[e] if model.cut is not None else None
+        if cut is not None:
+            # the points of its parts (spec 031, D2): those of the element's
+            # shape functions, with the nodes of their part
+            for g, (nodes, local, w) in enumerate(cut):
+                try:
+                    b, det = triangle.b_matrix(shape, xy, *local, axisymmetric=axi)
+                except ValueError as err:
+                    raise ValueError(f"element {e}: {err}") from None
+                n = len(element)
+                nn = shape.shape_functions(*local)
+                points.append(IntegrationPoint(
+                    e, g, tuple(nodes),
+                    tuple(b[0][2 * a] for a in range(n)),
+                    tuple(b[1][2 * a + 1] for a in range(n)),
+                    triangle.weight(shape, xy, *local, w=w, det=det, axisymmetric=axi),
+                    (sum(nn[a] * xy[a][0] for a in range(n)), sum(nn[a] * xy[a][1] for a in range(n))),
+                    tuple(b[2][2 * a] for a in range(n)) if axi else ()))
+            continue
         where = triangle.point_coordinates(shape, xy, rule)
         for g, (local, w) in enumerate(rule.points):
             try:
@@ -837,16 +877,34 @@ def stiffness(model: Model) -> coo_matrix:
     if model.elements:
         shape, rule = element_kind(model)
         per = len(rule.points)
+        cut_points: dict[int, list] = {}
+        if model.cut is not None and any(c is not None for c in model.cut):
+            # a cut element (spec 031): point by point, with the nodes of its part
+            for p in integration_points(model):
+                if model.cut[p.element] is not None:
+                    cut_points.setdefault(p.element, []).append(p)
         for e, (element, material) in enumerate(zip(model.elements, model.materials)):
             xy = [model.nodes[n] for n in element]
+            if e in cut_points:
+                for p in cut_points[e]:
+                    k = point_stiffness(p, elastic_matrix(model, law_of(model, e, p.index)))
+                    dofs = [2 * n + c for n in p.nodes for c in (0, 1)]
+                    m = len(dofs)
+                    for r in range(m):
+                        for c in range(m):
+                            rows.append(dofs[r])
+                            cols.append(dofs[c])
+                            values.append(k[r * m + c])
+                continue
             if model.point_laws is None:
                 k = triangle.stiffness(shape, xy, elastic_matrix(model, material), rule,
                                        model.axisymmetric)
             else:
                 # the D of each point (spec 020, D12)
+                at = first_points(model)[e] if model.cut is not None else e * per
                 k = triangle.stiffness_at(
                     shape, xy, [elastic_matrix(model, law) for law in
-                                model.point_laws[e * per:(e + 1) * per]], rule, model.axisymmetric)
+                                model.point_laws[at:at + per]], rule, model.axisymmetric)
             dofs = [2 * n + c for n in element for c in (0, 1)]
             for r in range(len(dofs)):
                 for c in range(len(dofs)):
@@ -912,9 +970,9 @@ def _elastic_of(model: Model, free, factorise):
     dofs; or made now."""
     kept = _KEPT.get()
     key = (getattr(factorise, "variant", ""), model.analysis, tuple(model.nodes),
-           tuple(model.elements), model.beams, model.n_extra, model.bolts,
-           tuple((j.minus, j.plus, j.start, j.end, j.law.kn, j.law.ks, j.scale)
-                 for j in model.joints),
+           tuple(model.elements), model.cut, model.beams, model.n_extra, model.bolts,
+           tuple((j.minus, j.plus, j.start, j.end, j.law.kn, j.law.ks, j.scale,
+                  getattr(j, "shapes", ())) for j in model.joints),
            model.infinites, tuple((k.a, k.b, k.direction, k.length, k.law.stiffness)
                                   for k in model.links),
            model.coupling,

@@ -34,7 +34,7 @@ Author: Samuel Sáez López (UPCT)
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .reference import beam as _beam
 from .reference import bolt as _bolt
@@ -361,6 +361,51 @@ class Link:
 
 
 @dataclass(frozen=True)
+class CutPoint:
+    """A point of an element that XFEM joints cut (spec 031, D2, D5): the k
+    nodes of its part (copies or not, in the element's order), its local
+    coordinates (L1, L2, L3) in the element and its weight in the element's
+    rule (the weights of an element add up to 1, as those of its rule)."""
+    nodes: tuple[int, ...]
+    local: tuple[float, float, float]
+    weight: float
+
+
+@dataclass(frozen=True)
+class CutElement:
+    """An element that XFEM joints cut (spec 031, D2, D12): its points, part
+    after part. Its own row of ``EngineModel.elements`` gives its geometry
+    (the copies are at the place of their nodes)."""
+    element: int
+    points: tuple[CutPoint, ...]
+    #: its parts, (nodes, triangles in (xi, eta)): where a load on it goes
+    parts: tuple = ()
+
+
+@dataclass(frozen=True)
+class XfemSegment:
+    """A stretch of an XFEM joint (spec 031, D6, D7, D11): the element and
+    the k nodes of the part on its right (minus) and of the part on its left
+    (plus); its ends, from the joint's first vertex towards its last; the
+    local coordinates (L1, L2, L3) of its points in the element of each
+    side (its two ends, then its middle with six-node triangles); its law,
+    an index into ``EngineModel.joint_laws``; the first stage its strength
+    acts in (spec 015, D7); and its XFEM joint, an index into
+    ``Stage.xfem_active``."""
+    joint: int
+    minus_element: int
+    minus: tuple[int, ...]
+    plus_element: int
+    plus: tuple[int, ...]
+    start: tuple[float, float]
+    end: tuple[float, float]
+    minus_local: tuple[tuple[float, float, float], ...]
+    plus_local: tuple[tuple[float, float, float], ...]
+    law: int
+    slip_from: int = 0
+
+
+@dataclass(frozen=True)
 class Stage:
     """One stage: which elements exist, how the boundary is held, what acts
     on the model at its end (totals), and the settings of its solution,
@@ -464,6 +509,26 @@ class Stage:
     #: same per beam and point of the beam (solver: one list per beam)
     thermal_strains: tuple[float, ...] | None = None
     beam_thermal_strains: tuple[tuple[float, ...], ...] | None = None
+    #: the XFEM joints of the stage (spec 031, D9): whether each is installed
+    #: (None: all of them); before it is, the copies it separates are one
+    xfem_active: tuple[bool, ...] | None = None
+
+
+class _CutTable(tuple):
+    """The cut elements of a model with the tables of its points (spec 031,
+    D12): a tuple, equal to the plain one."""
+
+    def __new__(cls, m: "EngineModel"):
+        out = super().__new__(cls, m.cut_elements)
+        cut = {c.element: c for c in out if isinstance(c, CutElement)}
+        per = POINTS_PER_ELEMENT.get((m.nodes_per_element, m.analysis), 0)
+        ranges, at = [], 0
+        for e in range(len(m.elements)):
+            n = len(cut[e].points) if e in cut else per
+            ranges.append((at, at + n))
+            at += n
+        out.tables = (tuple(ranges), cut, [r[0] for r in ranges])
+        return out
 
 
 @dataclass(frozen=True)
@@ -499,6 +564,22 @@ class EngineModel:
     #: the unit weight of the water (spec 019, D10): the conductivity of a
     #: material over it is the mobility of the excess
     water_unit_weight: float = 9.81
+    #: the XFEM joints (spec 031): the elements they cut, their stretches,
+    #: and (a, b, joint), two copies of one node the joint separates (one
+    #: node while it is not installed, D9); ``n_xfem_joints`` of them
+    cut_elements: tuple[CutElement, ...] = ()
+    xfem_segments: tuple[XfemSegment, ...] = ()
+    xfem_separated: tuple[tuple[int, int, int], ...] = ()
+    n_xfem_joints: int = 0
+    def __post_init__(self):
+        # the tables of the points of the cut elements (spec 031, D12) travel
+        # with them: per element, (first, last + 1) of its points; the cut
+        # elements by element; the first point of each
+        if self.cut_elements:
+            object.__setattr__(self, "cut_elements", _CutTable(self))
+
+    def _tables(self):
+        return self.cut_elements.tables
 
     @property
     def nodes_per_element(self) -> int:
@@ -517,8 +598,39 @@ class EngineModel:
 
     @property
     def n_points(self) -> int:
+        if self.cut_elements:
+            ranges = self._tables()[0]
+            return ranges[-1][1] if ranges else 0
         key = (self.nodes_per_element, self.analysis)
         return POINTS_PER_ELEMENT.get(key, 0) * len(self.elements)
+
+    def points_of(self, e: int) -> range:
+        """The indices of the points of element ``e`` (spec 031, D12): a
+        cut element has those of its parts."""
+        if not self.cut_elements:
+            per = POINTS_PER_ELEMENT.get((self.nodes_per_element, self.analysis), 0)
+            return range(e * per, (e + 1) * per)
+        return range(*self._tables()[0][e])
+
+    def cut(self, e: int) -> CutElement | None:
+        """The cut element ``e`` is, or None."""
+        return self._tables()[1].get(e) if self.cut_elements else None
+
+    def element_nodes(self, e: int) -> tuple[int, ...]:
+        """The nodes element ``e`` works with: its own, or, cut, those of
+        its parts (each once, in the order they come)."""
+        c = self.cut(e)
+        if c is None:
+            return self.elements[e]
+        return tuple(dict.fromkeys(n for q in c.points for n in q.nodes))
+
+    def point_element(self, g: int) -> int:
+        """The element of point ``g``."""
+        if not self.cut_elements:
+            per = POINTS_PER_ELEMENT.get((self.nodes_per_element, self.analysis), 0)
+            return g // per
+        import bisect
+        return bisect.bisect_right(self._tables()[2], g) - 1
 
 
 # ---------------------------------------------------------------- problems
@@ -541,7 +653,7 @@ RULES = (
     "coupling", "coupling_element", "joint_coupled",
     "seismic", "point_values", "anisotropic", "duncan_chang", "cam_clay",
     "strain_hardening", "jointed_rock", "hardening_soil", "dynamic",
-    "thermal_strain",
+    "thermal_strain", "xfem",
 )
 
 
@@ -691,6 +803,9 @@ def _model_problems(m: EngineModel) -> list[Problem]:
                 "anticlockwise (Zienkiewicz and Taylor 2000, §4.2.1)")
     for b in m.beams:
         used.update(n for n in b.nodes if isinstance(n, int))
+    for c in m.cut_elements:
+        if isinstance(c, CutElement):
+            used.update(n for q in c.points for n in q.nodes if isinstance(n, int))
     for lk in m.links:
         # a node of links only: the liner of a geosynthetic between two joints (spec 016)
         used.update(n for n in (lk.a, lk.b) if isinstance(n, int))
@@ -702,6 +817,7 @@ def _model_problems(m: EngineModel) -> list[Problem]:
     out.extend(_beam_problems(m))
     out.extend(_bolt_problems(m))
     out.extend(_joint_problems(m))
+    out.extend(_xfem_problems(m))
     out.extend(_infinite_problems(m))
     out.extend(_link_problems(m))
 
@@ -1340,6 +1456,113 @@ def _link_problems(m: EngineModel) -> list[Problem]:
     return out
 
 
+def _xfem_problems(m: EngineModel) -> list[Problem]:
+    """The XFEM joints (spec 031, D1, D2, D11): plane strain and triangles;
+    every cut element existing, once, with points of as many nodes as its
+    element, existing, whose weights add up to 1; every stretch with its two
+    elements, their nodes, its points, an existing law and joint, a stage of
+    "slips from" from 0; the copies it separates, existing."""
+    out: list[Problem] = []
+    add = lambda rule, where, message: out.append(Problem(rule, where, message))
+    if not (m.cut_elements or m.xfem_segments or m.xfem_separated):
+        return out
+    if m.analysis == AXISYMMETRIC:
+        add("xfem", "model", "XFEM joints in axisymmetry are out of spec 031 (D1)")
+    k = m.nodes_per_element
+    if k not in (3, 6):
+        add("xfem", "model", "XFEM joints need triangles of three or six nodes (spec 031, D1)")
+        return out
+    n_nodes, n_elements = len(m.nodes), len(m.elements)
+    seen = set()
+    for c in m.cut_elements:
+        if not (isinstance(c, CutElement) and isinstance(c.element, int)
+                and 0 <= c.element < n_elements) or c.element in seen:
+            add("xfem", "cut elements", f"{c!r}: an element that does not exist, or twice")
+            continue
+        seen.add(c.element)
+        where = f"cut element {c.element}"
+        if not c.points or any(len(q.nodes) != k or len(q.local) != 3 for q in c.points):
+            add("xfem", where, f"needs points of {k} nodes and three local coordinates")
+            continue
+        if not all(isinstance(n, int) and 0 <= n < n_nodes for q in c.points for n in q.nodes):
+            add("xfem", where, "a node that does not exist")
+        if abs(sum(q.weight for q in c.points) - 1.0) > 1e-9 or any(
+                not (_finite(q.weight) and q.weight > 0.0) for q in c.points):
+            add("xfem", where, "the weights of its points are above 0 and add up to 1")
+    for s, sg in enumerate(m.xfem_segments):
+        where = f"XFEM stretch {s}"
+        if not (isinstance(sg.law, int) and 0 <= sg.law < len(m.joint_laws)):
+            add("xfem", where, f"law {sg.law!r} does not exist")
+        if not (isinstance(sg.joint, int) and 0 <= sg.joint < m.n_xfem_joints):
+            add("xfem", where, f"XFEM joint {sg.joint!r} does not exist")
+        if not (isinstance(sg.slip_from, int) and not isinstance(sg.slip_from, bool)
+                and sg.slip_from >= 0):
+            add("xfem", where, "the stage it slips from is a whole number from 0")
+        n_points = 3 if k == 6 else 2
+        if not all(isinstance(e, int) and 0 <= e < n_elements
+                   for e in (sg.minus_element, sg.plus_element)):
+            add("xfem", where, "an element that does not exist")
+            continue
+        if (len(sg.minus) != k or len(sg.plus) != k or len(sg.minus_local) != n_points
+                or len(sg.plus_local) != n_points):
+            add("xfem", where, f"needs {k} nodes on each side and {n_points} points")
+            continue
+        if not all(isinstance(n, int) and 0 <= n < n_nodes for n in (*sg.minus, *sg.plus)):
+            add("xfem", where, "a node that does not exist")
+        if math.dist(sg.start, sg.end) <= 0.0:
+            add("xfem", where, "no length")
+    if m.infinites:
+        add("xfem", "model", "XFEM joints with infinite elements: out of spec 031 (D1)")
+    if m.bolts:
+        add("xfem", "model", "XFEM joints with bolts: out of spec 031 (D1)")
+    copied = {n for a, b, _j in m.xfem_separated for n in (a, b)}
+    if copied & ({n for b in m.beams for n in b.nodes} | {n for lk in m.links
+                                                          for n in (lk.a, lk.b)}):
+        add("xfem", "model", "a liner or a link on a node an XFEM joint separates: out of "
+                             "spec 031 (D1)")
+    for a, b, j in m.xfem_separated:
+        if not (all(isinstance(n, int) and 0 <= n < n_nodes for n in (a, b))
+                and isinstance(j, int) and 0 <= j < m.n_xfem_joints):
+            add("xfem", "separated copies", f"({a}, {b}, {j}): a node or a joint that does "
+                                            "not exist")
+    return out
+
+
+def xfem_active(s: Stage, n: int) -> tuple[bool, ...]:
+    """Whether each of the ``n`` XFEM joints is installed in stage ``s``."""
+    return (True,) * n if s.xfem_active is None else tuple(bool(a) for a in s.xfem_active)
+
+
+def segments_on(m: EngineModel, s: Stage) -> tuple[bool, ...]:
+    """Whether each XFEM stretch is in stage ``s``: its joint installed and
+    the elements of its two sides active (spec 031, D9)."""
+    inst = xfem_active(s, m.n_xfem_joints)
+    return tuple(inst[sg.joint] and s.active[sg.minus_element] and s.active[sg.plus_element]
+                 for sg in m.xfem_segments)
+
+
+def _xfem_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
+    """The XFEM joints of a stage (spec 031, D1, D9): one flag per joint; no
+    water, dynamics, coupling or thermal strain with them."""
+    if not (m.cut_elements or m.xfem_segments or m.n_xfem_joints):
+        return
+    if s.xfem_active is not None and len(s.xfem_active) != m.n_xfem_joints:
+        add("xfem", "XFEM joints", f"{len(s.xfem_active)} flags for {m.n_xfem_joints} XFEM joints")
+    why = []
+    if s.pore_pressures is not None or s.unit_weights is not None:
+        why.append("water")
+    if s.dynamic is not None:
+        why.append("a dynamic analysis")
+    if s.duration or s.drained or any(mat.undrained or mat.permeability is not None
+                                      for mat in m.materials):
+        why.append("the pore water coupled")
+    if s.thermal_strains is not None and any(s.thermal_strains):
+        why.append("a thermal strain")
+    if why:
+        add("xfem", "XFEM joints", "XFEM joints with " + ", ".join(why) + ": out of spec 031 "
+                                   "(D1; the draft 036)")
+
+
 def links_active(s: Stage, n: int) -> tuple[bool, ...]:
     """Whether each of the ``n`` links is installed in stage ``s``."""
     return (True,) * n if s.links_active is None else tuple(bool(a) for a in s.links_active)
@@ -1538,6 +1761,7 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
     alive = _beam_stage_problems(m, i, s, add)
     _bolt_stage_problems(m, i, s, add)
     _joint_stage_problems(m, i, s, add)
+    _xfem_stage_problems(m, i, s, add)
     if not any(s.active) and not alive:
         add("no_active_element", "elements", "no element is active")
     for e, element in enumerate(m.elements):

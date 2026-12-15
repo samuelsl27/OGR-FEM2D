@@ -397,6 +397,50 @@ class SystemJoint:
         return [self.axes] * len(self.minus)
 
 
+@dataclass(frozen=True)
+class SystemSegment:
+    """A stretch of an XFEM joint in the system of a stage (spec 031, D6,
+    D7): the dofs (x, y) of the k nodes of the part on its right (minus) and
+    of the part on its left (plus); the shape functions of each part's
+    element at its points (one tuple of k values per point: its two ends,
+    then its middle with six-node triangles), so that the jump at a point is
+    sum_a N_a+ u_a+ - sum_a N_a- u_a- (Wells 2001, Eq. 5.20; Belytschko et
+    al. 2001, Eq. 58); its ends, its law and whether its strength acts. The
+    Newton-Cotes weights of the joint elements (D6): L/2 (1, 1), or L/2
+    (1/3, 1/3, 4/3) with the middle."""
+    minus: tuple[tuple[int, int], ...]
+    plus: tuple[tuple[int, int], ...]
+    minus_shapes: tuple[tuple[float, ...], ...]
+    plus_shapes: tuple[tuple[float, ...], ...]
+    start: tuple[float, float]
+    end: tuple[float, float]
+    law: JointLaw
+    elastic: bool = False
+    scale: float = 1.0
+    middle: None = None
+
+    @property
+    def shapes(self) -> tuple:
+        return self.minus_shapes, self.plus_shapes
+
+    @property
+    def length(self) -> float:
+        return math.hypot(self.end[0] - self.start[0], self.end[1] - self.start[1])
+
+    @property
+    def axes(self) -> tuple[tuple[float, float], tuple[float, float]]:
+        L = self.length
+        s = ((self.end[0] - self.start[0]) / L, (self.end[1] - self.start[1]) / L)
+        return s, (-s[1], s[0])
+
+    @property
+    def weights(self) -> tuple[float, ...]:
+        return tuple(0.5 * self.length * w for w in WEIGHTS[len(self.minus_shapes)])
+
+    def pair_axes(self) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+        return [self.axes] * len(self.minus_shapes)
+
+
 #: eta of the nodes of a side of three, in the order corners then middle
 _ETAS = (-1.0, 1.0, 0.0)
 
@@ -444,6 +488,21 @@ class _Element:
         self.dofs = sorted({d for pair in (*j.minus, *j.plus) for d in pair})
         where = {d: k for k, d in enumerate(self.dofs)}
         self.rows = []
+        if isinstance(j, SystemSegment):
+            # the jump interpolated from the two parts (spec 031, D7)
+            for nm, np_, w, (s, n) in zip(j.minus_shapes, j.plus_shapes, j.weights,
+                                          j.pair_axes()):
+                rn = [0.0] * len(self.dofs)
+                rs = [0.0] * len(self.dofs)
+                for pairs, shapes, sign in ((j.minus, nm, -1.0), (j.plus, np_, 1.0)):
+                    for (dx, dy), na in zip(pairs, shapes):
+                        rn[where[dx]] += sign * na * n[0]
+                        rs[where[dx]] += sign * na * s[0]
+                        rn[where[dy]] += sign * na * n[1]
+                        rs[where[dy]] += sign * na * s[1]
+                same = not any(abs(v) > 1e-14 for v in (*rn, *rs))
+                self.rows.append((rn, rs, w, same))
+            return
         for (mx, my), (px, py), w, (s, n) in zip(j.minus, j.plus, j.weights, j.pair_axes()):
             rn = [0.0] * len(self.dofs)
             rs = [0.0] * len(self.dofs)
@@ -579,8 +638,7 @@ class Joints:
         values: list[float] = []
         for e in self.elements:
             j = e.joint
-            el = _Element(SystemJoint(j.minus, j.plus, j.start, j.end, elastic_law(j.law), True,
-                                      j.scale, j.middle))
+            el = _Element(replace(j, law=elastic_law(j.law), elastic=True))
             values.extend(el.update([(0.0,) * STATE] * len(el.rows), [0.0] * self.n_dofs)[2])
         return values
 

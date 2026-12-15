@@ -130,6 +130,8 @@ CASES = {
     "seismic": (with_stage(square(), seismic=(math.nan, 0.0)), "stage 0"),
     # spec 030 (D8): one thermal strain per integration point
     "thermal_strain": (with_stage(square(), thermal_strains=(0.0,)), "stage 0"),
+    # spec 031: a cut element that does not exist
+    "xfem": (replace(square(), cut_elements=(m.CutElement(99, ()),)), "cut elements"),
     "point_values": (replace(square(), materials=(m.Material(
         Elastic(1e4, 0.2), point_values=(("young", (1e4, -1.0)),)),)), "integration point 1"),
 }

@@ -1,0 +1,146 @@
+{
+  "id": "082-columna-con-junta-xfem",
+  "ficha": "VER-STR-06",
+  "fuente": "Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §3.5, ec. (3.28); comprobada con Hoek y Brown (1980), ec. (57) (spec/features/015-juntas/comprobaciones/plano_debilidad.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.005,
+  "por_que_la_tolerancia": "Las del caso 031: la carga de colapso por la junta es exacta para cualquier reparto de tracciones, y la cinemática de la junta no cambia la resultante. Escritas antes de medir (spec 031, T0b)",
+  "modelo": {
+    "geometria": {
+      "ancho": 5.0,
+      "alto": 10.0,
+      "junta": "recta por el centro, de lado a lado"
+    },
+    "str06": {
+      "roca": {
+        "E": 170.27,
+        "nu": 0.216216,
+        "c": 0.002,
+        "phi": 40.0,
+        "psi": 0.0,
+        "unidad": "MPa"
+      },
+      "junta": {
+        "kn": 1000.0,
+        "ks": 1000.0,
+        "c": 0.001,
+        "phi": 30.0,
+        "psi": 0.0,
+        "tension": 0.0,
+        "unidad": "MPa, MPa/m"
+      }
+    },
+    "str27": {
+      "roca": {
+        "E": 100000.0,
+        "nu": 0.3,
+        "unidad": "MPa"
+      },
+      "junta": {
+        "kn": 100000.0,
+        "ks": 100000.0,
+        "phi": 30.0,
+        "psi": 0.0,
+        "tension": 0.0,
+        "unidad": "MPa, MPa/m"
+      }
+    },
+    "contorno": "base con v = 0 y un punto con u = 0; arriba, v impuesto y u libre; lados libres (STR-06) o con sigma_3 (STR-27)",
+    "fases": "STR-06, por carga (como la ficha): la presión arriba en fases de 0.5, 0.9, 1 - tol y 1 + tol veces sigma_1; converge hasta 1 - tol y falla antes de 1 + tol. STR-27, por desplazamiento: el de arriba crece hasta tres veces el de la rotura estimada; la meseta, en las dos últimas",
+    "malla": {
+      "tipo": "uniforme",
+      "h": 0.5,
+      "nudos_por_elemento": 6,
+      "estudio": "por hacer (T9), con h = 1, 0.5 y 0.25 m como el 031",
+      "xfem": "la junta XFEM no se fuerza en la malla: el mallador general malla la columna sin ella y la junta corta los T6 (spec 031, D17)"
+    }
+  },
+  "variantes": [
+    {
+      "nombre": "str06_30",
+      "desde_la_vertical": 30,
+      "buzamiento": 60,
+      "rige": "junta",
+      "sigma_1": 3.464101615137755,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str06_40",
+      "desde_la_vertical": 40,
+      "buzamiento": 50,
+      "rige": "junta",
+      "sigma_1": 3.9392310120488325,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str06_45",
+      "desde_la_vertical": 45,
+      "buzamiento": 45,
+      "rige": "junta",
+      "sigma_1": 4.7320508075688785,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str06_50",
+      "desde_la_vertical": 50,
+      "buzamiento": 40,
+      "rige": "junta",
+      "sigma_1": 6.51038145079499,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str06_60",
+      "desde_la_vertical": 60,
+      "buzamiento": 30,
+      "rige": "roca",
+      "sigma_1": 8.578027682038233,
+      "tolerancia": 0.01
+    },
+    {
+      "nombre": "str06_90",
+      "desde_la_vertical": 90,
+      "buzamiento": 0,
+      "rige": "roca",
+      "sigma_1": 8.578027682038233,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str27_35_45",
+      "sigma_3": 35.0,
+      "c_junta": 11.135,
+      "buzamiento": 45,
+      "rige": "junta",
+      "sigma_1": 183.31316400719018,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str27_35_60",
+      "sigma_3": 35.0,
+      "c_junta": 11.135,
+      "buzamiento": 60,
+      "rige": "junta",
+      "sigma_1": 143.57277148455893,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str27_70_45",
+      "sigma_3": 70.0,
+      "c_junta": 0.2749,
+      "buzamiento": 45,
+      "rige": "junta",
+      "sigma_1": 262.5443972968221,
+      "tolerancia": 0.005
+    },
+    {
+      "nombre": "str27_70_60",
+      "sigma_3": 70.0,
+      "c_junta": 0.2749,
+      "buzamiento": 60,
+      "rige": "junta",
+      "sigma_1": 210.95228153400137,
+      "tolerancia": 0.005
+    }
+  ],
+  "origen": "031-columna-con-junta-plano-de-debilidad",
+  "xfem": "spec 031: la junta XFEM, que corta los elementos sin que la malla la siga (D2-D7); tolerancias, las de su caso de la 015, escritas antes de medir (031, T0b)"
+}
