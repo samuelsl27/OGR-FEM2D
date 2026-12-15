@@ -19,19 +19,29 @@ ES = {
     "or axisymmetry, by stages of construction.":
         "Análisis geotécnico 2D por elementos finitos: tensiones y desplazamientos en "
         "deformación plana o en axisimetría, por fases de construcción.",
-    "The materials are linear elastic and isotropic, or plastic: Mohr-Coulomb with a tension "
-    "cut-off and a brittle drop to residual values, Drucker-Prager, and the generalized "
-    "Hoek-Brown. The elements are triangles of three or six nodes. The water is hydrostatic "
-    "(Groundwater): water tables, piezometric lines, Ru, a constant u or a grid, with the ponded "
-    "water, and the laws work in effective stresses. Supports and joints come in later phases: "
-    "their menus are there, disabled, saying when.":
-        "Los materiales son elásticos lineales e isótropos, o plásticos: Mohr-Coulomb con límite "
-        "de tracción y caída frágil a valores residuales, Drucker-Prager y Hoek-Brown "
-        "generalizado. Los elementos son triángulos de tres o seis nudos. El agua es "
-        "hidrostática (Agua): niveles freáticos, líneas piezométricas, Ru, una u constante o una "
-        "rejilla, con el agua embalsada, y las leyes trabajan en tensiones efectivas. El "
-        "sostenimiento y las juntas llegan en fases posteriores: sus menús están, "
-        "deshabilitados, diciendo cuándo.",
+    "The materials are elastic, isotropic or anisotropic, or follow a plastic law: Mohr-Coulomb, "
+    "Drucker-Prager, Hoek-Brown, Cam-Clay, Duncan-Chang, the hardening-softening law, the jointed "
+    "rock and Hardening Soil. The elements are triangles and quadrilaterals, linear or quadratic. "
+    "The water is hydrostatic or comes from the finite-element flow, steady or transient, "
+    "saturated or not; a material can be undrained or consolidate. The supports are liners, "
+    "bolts, structural interfaces, piles and infinite boundaries; the joints follow the mesh or "
+    "cut the elements (XFEM). The factor of safety by strength reduction, the dynamic analysis, "
+    "the heat and the probabilistic analysis complete it.":
+        "Los materiales son elásticos, isótropos o anisótropos, o siguen una ley plástica: "
+        "Mohr-Coulomb, Drucker-Prager, Hoek-Brown, Cam-Clay, Duncan-Chang, la ley con "
+        "endurecimiento y ablandamiento, la roca diaclasada y Hardening Soil. Los elementos son "
+        "triángulos y cuadriláteros, lineales o cuadráticos. El agua es hidrostática o sale del "
+        "flujo por elementos finitos, estacionario o transitorio, saturado o no; un material "
+        "puede ser no drenado o consolidar. Los sostenimientos son revestimientos, bulones, "
+        "interfaces estructurales, pilotes y contornos infinitos; las juntas siguen la malla o "
+        "cortan los elementos (XFEM). El factor de seguridad por reducción de resistencia, el "
+        "análisis dinámico, el calor y el análisis probabilístico lo completan.",
+    "Each calculation has its page under Calculations, with its sources, the values by default "
+    "that change its result and the validation cases that check it; each menu has its page, with "
+    "every entry; F1 in a dialog opens the page of what it sets.":
+        "Cada cálculo tiene su página en Cálculos, con sus fuentes, los valores por defecto que "
+        "cambian su resultado y los casos de validación que lo comprueban; cada menú tiene su "
+        "página, con todas sus entradas; F1 en un diálogo abre la página de lo que ajusta.",
     # the model
     "Analysis > Project Settings sets the analysis (plane strain or axisymmetry), the units "
     "shown and the title. Every value is kept in m, kN and kPa; the units shown only change "
@@ -282,4 +292,34 @@ ES = {
         'La ley de endurecimiento y ablandamiento (Vermeer y de Borst 1984) es un Mohr-Coulomb con el rozamiento y la cohesión movilizados con κ, la deformación plástica efectiva: la ley de la fuente, con el φ límite, la c intacta, εᶠ y εᶜ, o una tabla de κ, φ, c; el ψ límite da el φcv de la dilatancia de Rowe, que contrae por debajo de él. Su estado está en la interpretación: κ y el rozamiento, la cohesión y la dilatancia movilizados, y Puntos plastificados marca en naranja los que ablandan, donde el resultado depende de la malla.',
     'Modified Cam-Clay is given by M, λ, κ and N, the specific volume of the virgin line at p′ = p_ref (1 kPa by default), with G or ν constant and the initial surface by the OCR or by the preconsolidation pressure. Its state is in the interpretation: the preconsolidation pressure, the specific volume, the OCR and 2p′/pc (above 1 the wet side, below 1 the dry side), and Yielded Points marks in blue the points yielding on the dry side, where it softens and the result depends on the mesh.':
         'Cam-Clay modificado se da con M, λ, κ y N, el volumen específico de la línea virgen a p′ = p_ref (1 kPa por defecto), con G o ν constantes y la superficie inicial por el OCR o por la presión de preconsolidación. Su estado está en la interpretación: la presión de preconsolidación, el volumen específico, el OCR y 2p′/pc (por encima de 1 el lado húmedo, por debajo el seco), y Puntos plastificados marca en azul los que plastifican del lado seco, donde ablanda y el resultado depende de la malla.',
+    # spec 032 (D8): the tree, the pages of the menus and of the calculations
+    "Getting started": "Primeros pasos",
+    "Calculations": "Cálculos",
+    "Menus of the model window": "Menús de la ventana del modelo",
+    "Menus of the interpretation": "Menús de la interpretación",
+    "Validation cases": "Casos de validación",
+    "Sources": "Fuentes",
+    "Values by default that change the result": "Valores por defecto que cambian el resultado",
+    "a comparison, not a validation": "una comparación, no una validación",
+    "A menu of %s.": "Un menú de %s.",
+    "the window of the model": "la ventana del modelo",
+    "the interpretation window": "la ventana de interpretación",
+    "Entry": "Entrada",
+    "Key": "Tecla",
+    "What it does": "Qué hace",
+    "The models opened last, kept on this computer; Clear the List empties it.":
+        "Los últimos modelos abiertos, guardados en este equipo; Vaciar la lista la vacía.",
+    # spec 032 (D5, D19): About and Check for Updates
+    "Core: ogr-core %s. Interface pieces: ogr-gui %s.":
+        "Núcleo: ogr-core %s. Piezas de interfaz: ogr-gui %s.",
+    "Licence: AGPL-3.0-or-later. This program comes with no warranty.":
+        "Licencia: AGPL-3.0-or-later. Este programa se ofrece sin ninguna garantía.",
+    "The source of this version: %s": "El código fuente de esta versión: %s",
+    "Third-Party Notices...": "Avisos de terceros...",
+    "Third-Party Notices": "Avisos de terceros",
+    "This is OGR FEM2D %s.": "Esto es OGR FEM2D %s.",
+    "The versions, with their installers and their notes, are published at %s.":
+        "Las versiones, con sus instaladores y sus notas, se publican en %s.",
+    "The program does not look for them itself: it contacts no server.":
+        "El programa no las busca por su cuenta: no contacta con ningún servidor.",
 }

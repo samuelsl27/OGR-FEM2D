@@ -38,7 +38,6 @@ from ogr_ui.resources.icons import icon
 from ogr_ui.user_prefs import Preferences
 from ogr_ui.widgets.status_bar import OgrStatusBar
 
-import ogr_fem2d
 from ..api.ops.project import mesh_state
 from ..model import model as md
 from . import i18n as fem_i18n
@@ -111,6 +110,9 @@ class MainWindow(QMainWindow):
         self.statusBar().manual_coords_submitted.connect(self.tools.typed_point)
         self._build_actions()
         self._build_menus()
+        # F1 in a dialog opens its page (spec 032, D8)
+        from .help import context as help_context
+        self._f1 = help_context.install(self)
         disabled_reasons.install(self)
         self.session.on_changed(lambda _op: self.refresh())
         self.refresh()
@@ -160,6 +162,9 @@ class MainWindow(QMainWindow):
         self._actions["show_mesh"].setChecked(self.view.show_mesh)
         self._mk("help", "Help Topics", self.act_help, "help", "F1")
         self._mk("about", "About OGR FEM2D...", self.act_about, "about")
+        # spec 032 (D19): the rest of the Help menu
+        self._mk("validation_cases", "Validation Cases", lambda: self.help_at("cases"), None)
+        self._mk("check_updates", "Check for Updates...", self.act_check_updates, None)
         self._mk("project_settings", "Project Settings...", self.act_project_settings,
                  "project_settings")
         self._mk("solver_settings", "Calculation Settings...", self.act_solver_settings, None)
@@ -1229,6 +1234,21 @@ class MainWindow(QMainWindow):
         w.show()
         w.raise_()
 
+    def help_at(self, key: str, window=None):
+        """The help at the page ``key``: in this window's help, or, from
+        another window (a dialog where F1 was pressed, spec 032, D8), in a
+        help of that window's own, which goes with it. The help shown."""
+        if window is None or window is self:
+            w = self.help_window
+        else:
+            from .help import HelpWindow
+            w = HelpWindow(self, parent=window)
+            window._ogr_help = w                  # kept as long as the dialog
+        w.show_page(key)
+        w.show()
+        w.raise_()
+        return w
+
     @property
     def info_window(self):
         """The report's window, made the first time it is asked for."""
@@ -1968,8 +1988,20 @@ class MainWindow(QMainWindow):
         apply_theme(QApplication.instance(), name)
         PREFERENCES.save_theme(name)
 
+    def about_dialog(self):
+        """About OGR FEM2D (spec 032, D5, D19): the versions, the licence,
+        the source of this version and the notices of what it carries."""
+        from .help.about import AboutDialog
+        return AboutDialog(self)
+
     def act_about(self) -> None:
-        QMessageBox.about(self, tr("About OGR FEM2D"), about_text())
+        self.about_dialog().exec()
+
+    def act_check_updates(self) -> None:
+        """What version this is and where the versions are; nothing is
+        asked of any server (spec 032, D19; RF-4)."""
+        from .help.about import updates_text
+        QMessageBox.information(self, tr("Check for Updates"), updates_text())
 
     # ------------------------------------------------------------ closing
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt's name
@@ -1994,11 +2026,3 @@ class MainWindow(QMainWindow):
         if self._own_session:
             self.session.close()
         super().closeEvent(event)
-
-
-def about_text() -> str:
-    return (f"OGR FEM2D {ogr_fem2d.__version__}\n\n" + tr(
-        "2-D geotechnical analysis by finite elements, part of the OpenGeoRock Suite.") + "\n\n"
-        + "Samuel Sáez López, Universidad Politécnica de Cartagena (UPCT).\n"
-        + tr("Licence: AGPL-3.0-or-later.") + "\n"
-        + tr("Icons: Font Awesome Free (CC BY 4.0, SIL OFL 1.1), through qtawesome (MIT)."))

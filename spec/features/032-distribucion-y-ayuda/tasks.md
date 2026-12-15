@@ -17,24 +17,29 @@ componente de `spec/constitution/guia-de-interfaz.md`.
 
 ## Parte A — v0.0.144: la base de la publicación
 
-- [ ] T1. **El test de versiones** (D13).
+- [x] T1. **El test de versiones** (D13).
   *Hecho cuando:* cada sitio, cambiado en una copia, lo hace fallar; los dos pines son etiquetas.
-- [ ] T2. **El test de marcas** (D14). Lo que encuentre, informado antes de corregir.
+- [x] T2. **El test de marcas** (D14). Lo que encuentre, informado antes de corregir.
   *Hecho cuando:* una marca escrita en un archivo temporal de su alcance lo hace fallar.
-- [ ] T3. **La orden de publicación**: `docs/publicar.md` y `.claude/commands/release.md`.
-- [ ] T4. Cierre de la parte A: changelog v0.0.144, suite entera, commit.
+- [x] T3. **La orden de publicación**: `docs/publicar.md` y `.claude/commands/release.md`.
+- [x] T4. Cierre de la parte A: changelog v0.0.144, suite entera, commit.
+
+  *T0 a T4 hechas el 2026-12-15* (CHANGELOG_v0.0.144, `5f86bfc`): la suite entera en verde (2678).
 
 ## Parte B — v0.0.145: la ayuda
 
-- [ ] T5. **La estructura**: el árbol de páginas, `entries.py` con cada acción de las dos ventanas
+- [x] T5. **La estructura**: el árbol de páginas, `entries.py` con cada acción de las dos ventanas
   descrita, las páginas de menú generadas.
-- [ ] T6. **Los temas** (`topics.py`): fuentes, valores por defecto, casos; `TOPIC_CASES`;
+- [x] T6. **Los temas** (`topics.py`): fuentes, valores por defecto, casos; `TOPIC_CASES`;
   `DIALOG_TOPICS` y F1 en los diálogos; las páginas de primeros pasos, al día.
-- [ ] T7. **El menú Ayuda** (D19): tutoriales, casos, buscar actualizaciones, «Acerca de» con las
+- [x] T7. **El menú Ayuda** (D19): tutoriales, casos, buscar actualizaciones, «Acerca de» con las
   versiones, el enlace al fuente y los avisos; `THIRD-PARTY-NOTICES.md` y su test (D5).
-- [ ] T8. **El español** de todo lo nuevo; los tests de la parte; la lista de la guía de interfaz;
+- [x] T8. **El español** de todo lo nuevo; los tests de la parte; la lista de la guía de interfaz;
   changelog v0.0.145, suite entera, commit.
   *Hecho cuando:* los censos de RF-9 en verde y con dientes; ningún socket.
+
+  *T5 a T8 hechas el 2026-12-15* (CHANGELOG_v0.0.145): 23 tests; el censo de los diálogos cazó dos que
+  faltaban en la tabla al escribirla.
 
 ## Parte C — v0.0.146: los tutoriales
 

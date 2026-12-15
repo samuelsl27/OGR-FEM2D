@@ -32,8 +32,8 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import QUrl
-from PySide6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QListWidget, QListWidgetItem,
-                               QTextBrowser)
+from PySide6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QTextBrowser, QTreeWidget,
+                               QTreeWidgetItem)
 from ogr_ui.i18n import tr
 
 from .. import units
@@ -108,13 +108,19 @@ def _start() -> str:
     return (f"<h1>{NAME}</h1>"
             + _p(tr("2-D geotechnical analysis by finite elements: stresses and displacements "
                     "in plane strain or axisymmetry, by stages of construction."),
-                 tr("The materials are linear elastic and isotropic, or plastic: Mohr-Coulomb "
-                    "with a tension cut-off and a brittle drop to residual values, "
-                    "Drucker-Prager, and the generalized Hoek-Brown. The elements are triangles "
-                    "of three or six nodes. The water is hydrostatic (Groundwater): water "
-                    "tables, piezometric lines, Ru, a constant u or a grid, with the ponded "
-                    "water, and the laws work in effective stresses. Supports and joints come "
-                    "in later phases: their menus are there, disabled, saying when."))
+                 tr("The materials are elastic, isotropic or anisotropic, or follow a plastic law: "
+                    "Mohr-Coulomb, Drucker-Prager, Hoek-Brown, Cam-Clay, Duncan-Chang, the "
+                    "hardening-softening law, the jointed rock and Hardening Soil. The elements are "
+                    "triangles and quadrilaterals, linear or quadratic. The water is hydrostatic or "
+                    "comes from the finite-element flow, steady or transient, saturated or not; a "
+                    "material can be undrained or consolidate. The supports are liners, bolts, "
+                    "structural interfaces, piles and infinite boundaries; the joints follow the "
+                    "mesh or cut the elements (XFEM). The factor of safety by strength reduction, "
+                    "the dynamic analysis, the heat and the probabilistic analysis complete it."),
+                 tr("Each calculation has its page under Calculations, with its sources, the values "
+                    "by default that change its result and the validation cases that check it; "
+                    "each menu has its page, with every entry; F1 in a dialog opens the page of "
+                    "what it sets."))
             + f"<h2>{tr('The work, in order')}</h2>"
             + _ul(f"<a href='page:model'>{tr('Drawing the model')}</a>",
                   f"<a href='page:mesh'>{tr('Meshing')}</a>",
@@ -308,13 +314,100 @@ def _cases() -> str:
             f"<th></th></tr>" + "".join(rows) + "</table>")
 
 
-#: the pages, in the order of the list: (key, title, body)
-PAGES = (("start", NAME, _start), ("model", "Drawing the model", _model),
+# ------------------------------------------------------------ menus and topics
+def _case_links(numbers) -> str:
+    """The cases of a topic, by their number, as links to their sheet and,
+    when they have a model, to a copy of it."""
+    found = {c.id.split("-")[0]: c for c in cases()}
+    if not found:
+        return _p(tr("The cases are not with this copy of the program: they are in the "
+                     "folder validacion/casos of its source repository."))
+    items = []
+    for n in numbers:
+        c = found.get(n)
+        if c is None:
+            continue
+        links = [f"<a href='sheet:{escape(c.id)}'>{escape(c.title)}</a>"]
+        if c.model is not None:
+            links.append(f"<a href='case:{escape(c.id)}'>{tr('Open a copy of the model')}</a>")
+        kind = tr("a comparison, not a validation") if c.reference == "comparacion" else \
+            escape(c.source.split(":")[0].split(",")[0])
+        items.append(" · ".join(links) + f" <i>({kind})</i>")
+    return _ul(*items)
+
+
+def topic_page(topic) -> str:
+    """The page of a calculation (spec 032, D8; RF-7)."""
+    return (f"<h1>{tr(topic.title)}</h1>" + _p(*(tr(w) for w in topic.what))
+            + f"<h2>{tr('Sources')}</h2>" + _ul(*(escape(s) for s in topic.sources))
+            + f"<h2>{tr('Values by default that change the result')}</h2>"
+            + _ul(*(tr(d) for d in topic.defaults))
+            + f"<h2>{tr('Validation cases')}</h2>" + _case_links(topic.cases))
+
+
+def menu_entries(window: str) -> tuple:
+    """The menus of a window, in order: (title, entries) without the
+    separators; ``window`` is "main" or "interpret"."""
+    if window == "main":
+        from .. import menus
+        return tuple((m, tuple(k for k in menus.MENUS.get(m, ()) if k != "-"))
+                     for m in menus.ORDER)
+    from ..interpret.window import INTERPRET_MENUS
+    return tuple((m, tuple(k for k in keys if k != "-")) for m, keys in INTERPRET_MENUS)
+
+
+def menu_page(window: str, title: str) -> str:
+    """The page of a menu: each entry, its key and what it does (D8)."""
+    from . import entries
+    texts = entries.MAIN_TEXT if window == "main" else entries.INTERPRET_TEXT
+    said = entries.MAIN if window == "main" else entries.INTERPRET
+    where = tr("the window of the model") if window == "main" else \
+        tr("the interpretation window")
+    rows = []
+    for key in dict(menu_entries(window))[title]:
+        if key == RECENT_ENTRY:
+            name, short, text = "Open Recent", "", RECENT_TEXT
+        else:
+            (name, short), text = texts[key], said[key]
+        rows.append(f"<tr><td><b>{escape(tr(name))}</b></td><td>{escape(short)}</td>"
+                    f"<td>{escape(tr(text))}</td></tr>")
+    return (f"<h1>{escape(tr(title))}</h1>" + _p(tr("A menu of %s.") % where)
+            + "<table border='1' cellspacing='0' cellpadding='4'>"
+            + f"<tr><th>{tr('Entry')}</th><th>{tr('Key')}</th><th>{tr('What it does')}</th></tr>"
+            + "".join(rows) + "</table>")
+
+
+#: File > Open Recent, a submenu and not an action
+RECENT_ENTRY = "@recent"
+RECENT_TEXT = "The models opened last, kept on this computer; Clear the List empties it."
+
+
+#: the first pages, in the order of the list: (key, title, body)
+FIRST = (("start", NAME, _start), ("model", "Drawing the model", _model),
          ("mesh", "Meshing", _mesh), ("compute", "Calculating", _compute),
          ("interpret", "Interpreting the results", _interpret),
          ("ssr", "The strength reduction (SSR)", _ssr),
          ("conventions", "Units, signs and what decided a result", _conventions),
-         ("bridge", "The agent bridge", _bridge), ("cases", "The validation cases", _cases))
+         ("bridge", "The agent bridge", _bridge))
+
+
+def _groups() -> tuple:
+    """The help's tree: (group title, ((key, title, body), ...)). Every page
+    is in one group; ``PAGES`` is them all, in order."""
+    from .topic_data import TOPICS
+    calcs = tuple(("calc-" + t.key, t.title, (lambda t=t: topic_page(t))) for t in TOPICS)
+    main = tuple((f"menu-main-{m}", m, (lambda m=m: menu_page("main", m)))
+                 for m, _keys in menu_entries("main"))
+    interp = tuple((f"menu-interpret-{m}", m, (lambda m=m: menu_page("interpret", m)))
+                   for m, _keys in menu_entries("interpret"))
+    return (("Getting started", FIRST), ("Calculations", calcs),
+            ("Menus of the model window", main), ("Menus of the interpretation", interp),
+            ("Validation cases", (("cases", "The validation cases", _cases),)))
+
+
+GROUPS = _groups()
+#: every page, in the order of the tree: (key, title, body)
+PAGES = tuple(p for _g, pages in GROUPS for p in pages)
 
 
 def page(key: str) -> str:
@@ -342,36 +435,47 @@ class LocalBrowser(QTextBrowser):
 
 
 class HelpWindow(QDialog):
-    """The pages on the left, the page on the right."""
+    """The pages as a tree on the left (``GROUPS``), the page on the right.
+    ``parent`` is the window it belongs to: the window of the model, or the
+    dialog where F1 was pressed (a modal dialog blocks every window that is
+    not its own; spec 032, D8)."""
 
-    def __init__(self, main):
-        super().__init__(main)
+    def __init__(self, main, parent=None):
+        super().__init__(parent if parent is not None else main)
         self.main = main
         self.setWindowTitle(tr("Help"))
         lay = QHBoxLayout(self)
-        self.list = QListWidget()
-        for key, title, _body in PAGES:
-            item = QListWidgetItem(tr(title))
-            item.setData(256, key)                       # Qt.UserRole
-            self.list.addItem(item)
-        self.list.setMaximumWidth(240)
-        self.list.currentRowChanged.connect(lambda k: self.show_page(PAGES[k][0]))
+        self.tree = QTreeWidget()
+        self.tree.setHeaderHidden(True)
+        self.items: dict[str, QTreeWidgetItem] = {}
+        for group, pages in GROUPS:
+            top = QTreeWidgetItem([tr(group)])
+            top.setData(0, 256, pages[0][0])                 # a group shows its first page
+            self.tree.addTopLevelItem(top)
+            for key, title, _body in pages:
+                item = QTreeWidgetItem([tr(title)])
+                item.setData(0, 256, key)                    # Qt.UserRole
+                top.addChild(item)
+                self.items[key] = item
+        self.tree.setMaximumWidth(300)
+        self.tree.currentItemChanged.connect(
+            lambda item, _old: item is not None and self.show_page(item.data(0, 256)))
         self.browser = LocalBrowser()
         self.browser.anchorClicked.connect(self.follow)
-        lay.addWidget(self.list)
+        lay.addWidget(self.tree)
         lay.addWidget(self.browser, 1)
-        self.resize(900, 640)
+        self.resize(980, 680)
         self.key = ""
-        self.list.setCurrentRow(0)
+        self.show_page("start")
 
     def show_page(self, key: str) -> None:
         self.key = key
         self.browser.setHtml(page(key))
-        k = [p[0] for p in PAGES].index(key)
-        if self.list.currentRow() != k:
-            self.list.blockSignals(True)
-            self.list.setCurrentRow(k)
-            self.list.blockSignals(False)
+        item = self.items[key]
+        if self.tree.currentItem() is not item:
+            self.tree.blockSignals(True)
+            self.tree.setCurrentItem(item)
+            self.tree.blockSignals(False)
 
     def show_sheet(self, case_id: str) -> None:
         c = next(c for c in cases() if c.id == case_id)

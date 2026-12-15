@@ -193,6 +193,27 @@ STATE_WORD = {"valid": "Valid", "stale": "Stale", "incomplete": "Incomplete",
 STATISTIC_NAMES = (("base", "Base (the calculation with the means)"), ("mean", "Mean"),
                    ("std", "Standard deviation"), ("cv", "Coefficient of variation"),
                    ("yield", "Probability of yielding"), ("condition", "μ + kσ"))
+#: the menus of the interpretation window, in order: (title, entries); "-" a
+#: separator (the help describes every entry: spec 032, D8)
+INTERPRET_MENUS = (("Results", ("contour_options", "absolute", "-", "range_" + drawing.AUTO_STAGE,
+                                 "range_" + drawing.AUTO_ALL, "range_" + drawing.CUSTOM, "-",
+                                 "refresh", "report", "-", "ssr_curve", "-", "close")),
+                   ("Query", ("query_line", "query_polyline", "query_boundary", "query_nodes",
+                              "-", "query_history", "-", "query_clear")),
+                   ("Liners", ("liner_forces", "liner_table", "-", "link_table")),
+                   ("Bolts", ("bolt_forces", "bolt_table")),
+                   ("Joints", ("joint_values", "joint_table", "show_joint_states", "-",
+                               "ubiquitous")),
+                   ("Flow", ("flow_results", "show_flow")),
+                   ("Heat", ("heat_results",)),
+                   ("Statistics", tuple("statistic_" + k for k, _t in STATISTIC_NAMES)
+                    + ("three_sigma", "-", "statistics_summary", "sensitivity_plot", "-",
+                       "error_curve", "liner_statistics", "bolt_statistics", "-",
+                       "export_samples", "export_curve")),
+                   ("Dynamic", ("dynamic_histories", "dynamic_solved", "-", "export_histories")),
+                   ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors",
+                             "support_diagram")),
+                   ("Window", ("window_model",)))
 #: the methods, as the legend says them
 METHOD_TEXT = {"point_estimate": "point estimates", "monte_carlo": "Monte Carlo",
                "latin_hypercube": "Latin hypercube", "sensitivity": "sensitivity"}
@@ -655,26 +676,7 @@ class InterpretWindow(QMainWindow):
         self._mk("window_model", "Model", self.act_model)
         self._mk("report", "Report...", lambda: self.main.act_report())
         self._mk("close", "Close", self.close)
-        menus = (("Results", ("contour_options", "absolute", "-", "range_" + drawing.AUTO_STAGE,
-                              "range_" + drawing.AUTO_ALL, "range_" + drawing.CUSTOM, "-",
-                              "refresh", "report", "-", "ssr_curve", "-", "close")),
-                 ("Query", ("query_line", "query_polyline", "query_boundary", "query_nodes",
-                            "-", "query_history", "-", "query_clear")),
-                 ("Liners", ("liner_forces", "liner_table", "-", "link_table")),
-                 ("Bolts", ("bolt_forces", "bolt_table")),
-                 ("Joints", ("joint_values", "joint_table", "show_joint_states", "-",
-                             "ubiquitous")),
-                 ("Flow", ("flow_results", "show_flow")),
-                 ("Heat", ("heat_results",)),
-                 ("Statistics", tuple("statistic_" + k for k, _t in STATISTIC_NAMES)
-                  + ("three_sigma", "-", "statistics_summary", "sensitivity_plot", "-",
-                     "error_curve", "liner_statistics", "bolt_statistics", "-",
-                     "export_samples", "export_curve")),
-                 ("Dynamic", ("dynamic_histories", "dynamic_solved", "-", "export_histories")),
-                 ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors",
-                           "support_diagram")),
-                 ("Window", ("window_model",)))
-        for title, keys in menus:
+        for title, keys in INTERPRET_MENUS:
             m = self.menuBar().addMenu(tr(title))
             for k in keys:
                 if k == "-":

@@ -87,6 +87,6 @@ MENUS = {
                     "delete_flow_condition", "flow_settings", "stage_times", "-",
                     "discharge_add",
                     "discharge_sections", "-", "flow_run", "-", "drainage"),
-    "Help": ("help", "-", "about"),
+    "Help": ("help", "validation_cases", "-", "check_updates", "-", "about"),
     **{menu: (key,) for menu, (key, _t, _w) in FUTURE.items()},
 }

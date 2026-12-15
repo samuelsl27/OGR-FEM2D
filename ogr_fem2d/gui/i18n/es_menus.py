@@ -37,6 +37,10 @@ ES = {
     "Zoom Out": "Alejar",
     "Grid": "Rejilla",
     "About OGR FEM2D...": "Acerca de OGR FEM2D...",
+    # spec 032 (D19): the rest of the Help menu
+    "Validation Cases": "Casos de validación",
+    "Check for Updates...": "Buscar actualizaciones...",
+    "Check for Updates": "Buscar actualizaciones",
     "About OGR FEM2D": "Acerca de OGR FEM2D",
     # the menus of later phases (D4)
     "Bolts": "Bulones",
@@ -76,7 +80,6 @@ ES = {
         "El idioma cambia la próxima vez que se abra OGR FEM2D.",
     "2-D geotechnical analysis by finite elements, part of the OpenGeoRock Suite.":
         "Análisis geotécnico 2D por elementos finitos, parte de OpenGeoRock Suite.",
-    "Licence: AGPL-3.0-or-later.": "Licencia: AGPL-3.0-or-later.",
     "Icons: Font Awesome Free (CC BY 4.0, SIL OFL 1.1), through qtawesome (MIT).":
         "Iconos: Font Awesome Free (CC BY 4.0, SIL OFL 1.1), a través de qtawesome (MIT).",
     # the names of the undo steps (api/messages.py, fem.step.*)

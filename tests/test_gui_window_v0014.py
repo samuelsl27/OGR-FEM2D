@@ -59,7 +59,11 @@ EXCEPTIONS = {
     ("main_window.py", "{}{} — {} — OGR FEM2D"):
         "the window's title: the model's name, its star and the kind of analysis (each through "
         "tr()) joined with the program's name, which is not translated",
-    ("main_window.py", "OGR FEM2D {}\n\n"): "the program's name and its version in About",
+    # spec 032 (v0.0.145): About moved to help/about.py; the keys of the help's pages
+    ("help/about.py", "<h3>OGR FEM2D {}</h3>"): "the program's name and its version in About",
+    ("help/about.py", "{}/tree/v{}"): "the link to the source of a version: an address",
+    ("help/__init__.py", "menu-main-{}"): "the key of the page of a menu: never shown",
+    ("help/__init__.py", "menu-interpret-{}"): "the key of the page of a menu: never shown",
     ("interpret/queries.py", "x ({})"): "a column of a query: the coordinate's symbol and its unit",
     ("interpret/queries.py", "y ({})"): "a column of a query: the coordinate's symbol and its unit",
     ("interpret/window.py", "x = {}, y = {} {}: "):
