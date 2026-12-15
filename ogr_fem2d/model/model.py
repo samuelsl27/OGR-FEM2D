@@ -646,6 +646,9 @@ class Stage:
     #: point of the ground is gamma (kh, kv - 1)
     kh: float = 0.0
     kv: float = 0.0
+    #: whether it is a dynamic stage (spec 028, D18): it lasts from the time of
+    #: the dynamic stage before (0 for the first) to its own, with inertia
+    dynamic: bool = False
 
 
 @dataclass(frozen=True)
@@ -1367,6 +1370,130 @@ class Statistics:
     keep_samples: bool = False
 
 
+# ------------------------------------------------- the dynamics (spec 028)
+#: the forms of a function of time (D9), the engine's names
+FUNCTION_TABLE, FUNCTION_HARMONIC = "table", "harmonic"
+TIME_FUNCTIONS = (FUNCTION_TABLE, FUNCTION_HARMONIC)
+#: what a dynamic load is: a force at a vertex, a traction along a span; a motion
+#: imposed; a wave that comes in through an absorbing boundary, by its velocity or by its
+#: acceleration (D10, D14)
+DYN_FORCE, DYN_TRACTION = "force", "traction"
+DYN_DISPLACEMENT, DYN_VELOCITY, DYN_ACCELERATION = "displacement", "velocity", "acceleration"
+DYN_WAVE_VELOCITY, DYN_WAVE_ACCELERATION = "wave_velocity", "wave_acceleration"
+DYNAMIC_MOTIONS = (DYN_DISPLACEMENT, DYN_VELOCITY, DYN_ACCELERATION)
+DYNAMIC_WAVES = (DYN_WAVE_VELOCITY, DYN_WAVE_ACCELERATION)
+DYNAMIC_LOADS = (DYN_FORCE, DYN_TRACTION) + DYNAMIC_MOTIONS + DYNAMIC_WAVES
+#: the dynamic boundaries (D12, D15, D16) and the springs, dampers and masses of a vertex
+#: (D13)
+DYN_ABSORBING, DYN_FREE_FIELD, DYN_TIED, DYN_NODE = "absorbing", "free_field", "tied", "node"
+DYNAMIC_BOUNDARIES = (DYN_ABSORBING, DYN_FREE_FIELD, DYN_TIED, DYN_NODE)
+#: how the damping of Rayleigh is given (D8)
+DAMPING_COEFFICIENTS, DAMPING_FREQUENCIES = "coefficients", "frequencies"
+DAMPINGS = (DAMPING_COEFFICIENTS, DAMPING_FREQUENCIES)
+
+
+@dataclass(frozen=True)
+class TimeFunction:
+    """A function of time of the model (spec 028, D9): a ``table`` of (t,
+    value), straight between its points, from t = 0; or ``harmonic``:
+    amplitude sin(2 pi frequency (t - delay) + phase), phase in degrees,
+    during ``cycles`` cycles (0: without end). Its values are in the unit of
+    what it drives (kN, kPa, m, m/s, m/s2) or plain numbers: the load
+    multiplies them by its components."""
+    id: str
+    name: str = ""
+    kind: str = FUNCTION_TABLE
+    points: tuple[tuple[float, float], ...] = ((0.0, 1.0),)
+    amplitude: float = 1.0
+    frequency: float = 1.0
+    phase: float = 0.0
+    delay: float = 0.0
+    cycles: float = 0.0
+
+    def engine(self):
+        from ..engine.reference.dynamics import TimeFunction as Function
+        return Function(self.kind, self.points, self.amplitude, self.frequency, self.phase,
+                        self.delay, self.cycles)
+
+
+@dataclass(frozen=True)
+class DynamicLoad:
+    """A load of the dynamic stages (spec 028; DYNAMIC_LOADS): what it is,
+    its function (the id of a TimeFunction), where (a span or a vertex), its
+    components in x and in y (of a motion, None: that one is not imposed)
+    and, of a traction, normal to the span (positive into the ground);
+    whether a wave is given by its ``outcrop`` or is the one that goes up
+    (D14); and whether it acts in each stage (a static one ignores it)."""
+    kind: str
+    function: str
+    span: Span | None = None
+    vertex: Point | None = None
+    x: float | None = None
+    y: float | None = None
+    normal: float = 0.0
+    outcrop: bool = True
+    active: tuple[bool, ...] = ()
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class DynamicBoundary:
+    """A boundary of the dynamic stages (spec 028; DYNAMIC_BOUNDARIES): on
+    a span, ``absorbing`` (with a medium behind it of its own: the
+    velocities of its P and S waves, m/s, and its unit weight, kN/m3; None,
+    the ground beside it), ``free_field`` or ``tied``; or, at a vertex,
+    ``node``: springs (kN/m per metre), dampers (kN s/m per metre) and a
+    mass (t per metre)."""
+    kind: str
+    span: Span | None = None
+    vertex: Point | None = None
+    medium_cl: float | None = None
+    medium_ct: float | None = None
+    medium_weight: float | None = None
+    kx: float = 0.0
+    ky: float = 0.0
+    cx: float = 0.0
+    cy: float = 0.0
+    mass: float = 0.0
+    active: tuple[bool, ...] = ()
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class HistoryPoint:
+    """A point whose history every dynamic stage keeps, step by step
+    (spec 028, D22)."""
+    point: Point
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class Dynamics:
+    """The dynamic analysis (spec 028): the step of time (s; None: not
+    given, and a dynamic stage needs it), Newmark's beta and gamma, the
+    damping of Rayleigh (``alpha`` 1/s and ``beta_k`` s, or the ratio at two
+    frequencies in Hz), the kind of mass, the gravity that turns weight
+    into mass, the velocity everything starts with (m/s); and its functions,
+    loads, boundaries and history points (``model/dynamic.py``)."""
+    time_step: float | None = None
+    beta: float = 0.25
+    gamma: float = 0.5
+    damping: str = DAMPING_COEFFICIENTS
+    alpha: float = 0.0
+    beta_k: float = 0.0
+    f1: float = 1.0
+    f2: float = 10.0
+    ratio: float = 0.05
+    lumped: bool = False
+    gravity: float = 9.81
+    vx0: float = 0.0
+    vy0: float = 0.0
+    functions: tuple[TimeFunction, ...] = ()
+    loads: tuple[DynamicLoad, ...] = ()
+    boundaries: tuple[DynamicBoundary, ...] = ()
+    points: tuple[HistoryPoint, ...] = ()
+
+
 @dataclass(frozen=True)
 class Model:
     """Everything the engineer defines (see the module's notes)."""
@@ -1420,6 +1547,8 @@ class Model:
     ubiquitous: Ubiquitous = Ubiquitous()
     #: the probabilistic analysis (spec 027)
     statistics: Statistics = Statistics()
+    #: the dynamic analysis (spec 028)
+    dynamics: Dynamics = Dynamics()
 
     def joint_property(self, property_id: str) -> JointProperty | None:
         for x in self.joint_properties:
@@ -1487,7 +1616,7 @@ RULES = (
     "interface", "pile", "infinite", "hydraulic", "flow_condition", "flow",
     "discharge_section", "consolidation", "crack", "variation", "seismic",
     "quadrilaterals", "anisotropic", "duncan_chang", "cam_clay", "strain_hardening",
-    "jointed_rock", "ubiquitous", "hardening_soil", "statistics",
+    "jointed_rock", "ubiquitous", "hardening_soil", "statistics", "dynamic",
 )
 
 
@@ -3021,7 +3150,15 @@ def problems(m: Model) -> list[Problem]:
     _jointed_rock_model_problems(m, add)
     _ubiquitous_problems(m, add)
     _statistics_problems(m, add)
+    _dynamic_problems(m, add)
     return out
+
+
+def _dynamic_problems(m: Model, add) -> None:
+    """The dynamic analysis (spec 028): ``dynamic.problems``."""
+    from . import dynamic as _dy
+    for where, why in _dy.problems(m):
+        add("dynamic", where, why)
 
 
 def _family_problems(m: Model, families, where: str, add, rule: str) -> None:

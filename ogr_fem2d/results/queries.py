@@ -152,6 +152,18 @@ class View:
                 self.results.field(self.stage, "displacement"))
         return self._cache["u"]
 
+    def nodal(self, kind: str) -> np.ndarray:
+        """The pair (x, y) of every node of a kind of ``quantities.NODAL``:
+        the displacement, or (spec 028) the velocity, the acceleration or
+        the largest values of a dynamic stage; NaN in a static one."""
+        if kind == qt.DISPLACEMENT:
+            return self.displacement()
+        if kind not in self._cache:
+            got = self.results.dynamic(self.stage, kind)
+            self._cache[kind] = (np.full((len(self.mesh.nodes), 2), np.nan) if got is None
+                                 else got)
+        return self._cache[kind]
+
     def pressures(self):
         """The pore pressure of the stage at its points (spec 010), NaN
         where inactive, or None without water."""
@@ -412,8 +424,8 @@ class View:
             seen.add(mat)
             n = np.asarray(self.shape.shape_functions(*lc))
             nodes = self.mesh.elements[e]
-            if kind == qt.DISPLACEMENT:
-                tensor, source = n @ self.displacement()[nodes], FE
+            if kind in qt.NODAL:
+                tensor, source = n @ self.nodal(kind)[nodes], FE
             else:
                 rec = self.recovered(kind)
                 tensor = n @ rec.values[e]
@@ -422,13 +434,13 @@ class View:
                                   if s in present)
             out.append((float(self.value(quantity, tensor[None, :], [e])[0]), int(e), mat,
                         source))
-            if kind == qt.DISPLACEMENT:
+            if kind in qt.NODAL:
                 break
         return out
 
 
 def method_of(quantity: str) -> str:
-    if qt.get(quantity).kind == qt.DISPLACEMENT:
+    if qt.get(quantity).kind in qt.NODAL:
         return "finite-element field (shape functions)"
     return ("superconvergent patch recovery per material (Zienkiewicz and Taylor 2000, §14.4), "
             "interpolated with the shape functions (Eq. 14.27)")
@@ -504,8 +516,8 @@ def all_nodes(view: View, quantity: str) -> Query:
     m = view.mesh
     kind = qt.get(quantity).kind
     rows = []
-    if kind == qt.DISPLACEMENT:
-        values = qt.of(quantity, view.displacement())
+    if kind in qt.NODAL:
+        values = qt.of(quantity, view.nodal(kind))
         for i, (x, y) in enumerate(m.nodes):
             rows.append(Row(i, float(x), float(y), None, float(values[i]), source=FE))
         return Query(quantity, view.stage, view.info["id"], tuple(rows), "nodes", method_of(quantity))
@@ -539,8 +551,10 @@ def all_points(view: View, quantity: str) -> Query:
     """The quantity at every integration point, the engine's value (RF-13).
     A displacement is not a quantity of the points: ``all_nodes``."""
     kind = qt.get(quantity).kind
-    if kind == qt.DISPLACEMENT:
-        raise ValueError(f"{quantity!r} is a displacement: it is at the nodes (all_nodes)")
+    if kind in qt.NODAL:
+        raise ValueError(f"{quantity!r} is a displacement: it is at the nodes (all_nodes)"
+                         if kind == qt.DISPLACEMENT else
+                         f"{quantity!r} is at the nodes (all_nodes)")
     m = view.mesh
     values = view.point_values(quantity)
     rows = []
@@ -833,6 +847,8 @@ def summary(view: View, m=None, quantities=None) -> Summary:
     # the state of a jointed rock only with one; the post-process when defined (spec 025)
     no_jointed = not q_jointed_rock(view)
     no_ubiquitous = not view.ubiquitous.defined
+    # those of the dynamic stages, in one (spec 028)
+    still = view.results.dynamic_info(view.stage) is None
     ids = ([q.id for q in qt.CATALOGUE
             if not (dry and q.kind == qt.PORE) and not (dry and q.kind == qt.EFFECTIVE
                                                          and q.id not in qt.NEEDS_LAW)
@@ -842,13 +858,14 @@ def summary(view: View, m=None, quantities=None) -> Summary:
             and not (no_strain_hardening and q.kind == qt.STRAIN_HARDENING)
             and not (no_hardening_soil and q.kind == qt.HARDENING_SOIL)
             and not (no_jointed and q.kind == qt.JOINTED_ROCK)
+            and not (still and q.kind in qt.DYNAMIC)
             and not (no_ubiquitous and q.id == qt.UBIQUITOUS)]
            if quantities is None else list(quantities))
     extremes = []
     for qid in ids:
         kind = qt.get(qid).kind
-        if kind == qt.DISPLACEMENT:
-            got = _extreme(qid, "nodes", qt.of(qid, view.displacement()), mesh.nodes)
+        if kind in qt.NODAL:
+            got = _extreme(qid, "nodes", qt.of(qid, view.nodal(kind)), mesh.nodes)
             extremes += [got] if got else []
             continue
         rec = view.recovered(kind)

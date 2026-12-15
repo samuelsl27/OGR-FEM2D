@@ -48,7 +48,8 @@ def to_csv(query: Query | History, units: str = "metric_kpa", analysis: str = "p
         raise ValueError(f"unknown unit system {units!r}")
     q = qt.get(query.quantity)
     unit = _UNITS.get(q.unit)
-    label = system.label_for(unit) if unit else ("degrees" if q.unit == qt.ANGLE else "-")
+    label = (system.label_for(unit) if unit else "degrees" if q.unit == qt.ANGLE
+             else {qt.SPEED: "m/s", qt.RATE: "m/s2"}.get(q.unit, "-"))
     length = system.label_for(Q.LENGTH)
 
     def value(v):

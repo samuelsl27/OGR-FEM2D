@@ -224,6 +224,291 @@ its mesh, the materials without E or nu.
 |---|---|---|
 | `project_id` | `str o None` | `None` |
 
+## dynamic
+
+### `dynamic_boundary_delete` (edita)
+
+Delete a boundary of the dynamic stages, by its index.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `dynamic_boundary` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `dynamic_boundary_set` (edita)
+
+A boundary of the dynamic stages. On a stretch of a boundary, where
+it takes the place of the restraints: "absorbing" (lets the waves out,
+exactly at a normal incidence, into ground like the one beside it, or
+into a medium of its own: medium_cl and medium_ct, the velocities of its
+P and S waves in m/s, and medium_weight, kN/m3), "free_field" (a
+vertical lateral with the same ground going on beyond it, elastic) or
+"tied" (two vertical laterals whose nodes, at the same elevations, move
+as one). At a vertex, "node": springs kx and ky (kN/m per metre),
+dampers cx and cy (kN s/m per metre) and a mass (t per metre). With
+``dynamic_boundary`` (its index), that one is changed instead.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `kind` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `boundary` | `str o None` | `None` |
+| `start` | `list o None` | `None` |
+| `end` | `list o None` | `None` |
+| `vertex` | `list o None` | `None` |
+| `medium_cl` | `float o None` | `None` |
+| `medium_ct` | `float o None` | `None` |
+| `medium_weight` | `float o None` | `None` |
+| `kx` | `float` | `0.0` |
+| `ky` | `float` | `0.0` |
+| `cx` | `float` | `0.0` |
+| `cy` | `float` | `0.0` |
+| `mass` | `float` | `0.0` |
+| `active_stages` | `list o None` | `None` |
+| `name` | `str` | `''` |
+| `dynamic_boundary` | `int o None` | `None` |
+
+### `dynamic_get`
+
+The dynamic analysis of the model: its settings, its functions of time,
+its loads, its boundaries, its history points, the dynamic stages with
+their steps, and what is wrong with it.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+
+### `dynamic_load_delete` (edita)
+
+Delete a dynamic load, by its index.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `load` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `dynamic_load_set` (edita)
+
+A load of the dynamic stages that follows a function of time, on a
+stretch of a boundary or at a vertex: "force" (at a vertex, kN per
+metre, by x and y), "traction" (on a stretch, kPa, by x, y and normal,
+positive into the ground), "displacement" (m), "velocity" (m/s) or
+"acceleration" (m/s2) imposed (by x and y; a component not given is not
+imposed; it takes the place of its restraint), "wave_velocity" or
+"wave_acceleration", a wave that comes in through an absorbing boundary:
+``outcrop`` true, its function is the motion of an outcrop of that
+medium; false, the wave that goes up, half of it. ``active_stages``: the
+ids of the stages where it acts (every one; a static one ignores it).
+With ``load`` (its index), that one is changed instead.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `kind` | `str` | obligatorio |
+| `function` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `boundary` | `str o None` | `None` |
+| `start` | `list o None` | `None` |
+| `end` | `list o None` | `None` |
+| `vertex` | `list o None` | `None` |
+| `x` | `float o None` | `None` |
+| `y` | `float o None` | `None` |
+| `normal` | `float` | `0.0` |
+| `outcrop` | `bool` | `True` |
+| `active_stages` | `list o None` | `None` |
+| `name` | `str` | `''` |
+| `load` | `int o None` | `None` |
+
+### `dynamic_settings` (edita)
+
+Change the dynamic analysis: time_step (s; no default, the dynamic
+stages need it), Newmark's gamma and beta (1/2 and 1/4; stable with 2
+beta >= gamma >= 1/2; gamma over 1/2 damps the high frequencies), the
+damping of Rayleigh C = alpha M + beta K (damping "coefficients": alpha,
+1/s, and beta_k, s; "frequencies": the ratio at f1 and f2, Hz), lumped
+(the mass at the nodes; false, the consistent one), gravity (m/s2, what
+turns the unit weight into mass, 9.81) and vx0 and vy0 (m/s, the
+velocity everything starts with). Without arguments it changes nothing
+and returns the settings, the coefficients, the dynamic stages with
+their steps and the elements and the steps in the shortest wave of the
+harmonic functions.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `time_step` | `float o None` | `None` |
+| `beta` | `float o None` | `None` |
+| `gamma` | `float o None` | `None` |
+| `damping` | `str o None` | `None` |
+| `alpha` | `float o None` | `None` |
+| `beta_k` | `float o None` | `None` |
+| `f1` | `float o None` | `None` |
+| `f2` | `float o None` | `None` |
+| `ratio` | `float o None` | `None` |
+| `lumped` | `bool o None` | `None` |
+| `gravity` | `float o None` | `None` |
+| `vx0` | `float o None` | `None` |
+| `vy0` | `float o None` | `None` |
+
+### `history_get`
+
+The history of a point along the dynamic stages (one after another, or
+``stages_of``): the channel "ux", "uy" (m), "vx", "vy" (m/s), "ax", "ay"
+(m/s2), "sxx", "syy", "szz", "sxy" (kPa, effective, compression positive)
+or "exx", "eyy", "ezz", "gxy" (shortening positive); its times, its
+values (one of ``every``) and the largest with its time.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `index` | `int` | obligatorio |
+| `channel` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `stages_of` | `list o None` | `None` |
+| `every` | `int` | `1` |
+| `allow_invalid` | `bool` | `False` |
+
+### `history_point_add` (edita)
+
+Points whose history the dynamic stages keep at every step
+(displacement, velocity, acceleration, stresses and strains): one at
+``at`` [x, y], or ``n`` of them, 2 to 10, from ``start`` to ``end``. They
+are given before computing.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `at` | `list o None` | `None` |
+| `start` | `list o None` | `None` |
+| `end` | `list o None` | `None` |
+| `n` | `int o None` | `None` |
+| `name` | `str` | `''` |
+| `project_id` | `str o None` | `None` |
+
+### `history_point_delete` (edita)
+
+Delete a history point, by its index.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `index` | `int` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `history_table`
+
+Write the histories of the dynamic stages as a CSV table, a row per
+step: every point and channel, or those given. Another existing file is
+not replaced unless ``overwrite``.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `path` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `channels` | `list o None` | `None` |
+| `indices` | `list o None` | `None` |
+| `overwrite` | `bool` | `False` |
+| `allow_invalid` | `bool` | `False` |
+
+### `natural_frequencies`
+
+The ``n`` lowest natural frequencies (Hz) of the model in a stage (the
+last one), with their periods and the share of the mass that each mode
+moves in x and in y, and the damping ratio of Rayleigh at each: with the
+elastic stiffness, the supports of the stage (what moves in it, held) and
+the mass of the settings; an absorbing boundary counts as a free one.
+They help to choose the two frequencies of the damping.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `stage` | `str o None` | `None` |
+| `n` | `int` | `6` |
+| `project_id` | `str o None` | `None` |
+
+### `response_spectrum`
+
+The response spectrum of the acceleration ("ax" or "ay") of a history
+point: for ``n`` periods up to ``longest`` (s), the largest relative
+displacement (m), the largest total acceleration and the
+pseudo-acceleration (m/s2) of an oscillator with the damping ratio
+``ratio``; with ``path``, written as a CSV table too.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `index` | `int` | obligatorio |
+| `channel` | `str` | `'ax'` |
+| `ratio` | `float` | `0.05` |
+| `longest` | `float` | `4.0` |
+| `n` | `int` | `200` |
+| `project_id` | `str o None` | `None` |
+| `path` | `str o None` | `None` |
+| `overwrite` | `bool` | `False` |
+| `allow_invalid` | `bool` | `False` |
+
+### `stage_dynamic` (edita)
+
+Make a stage dynamic, or static: a dynamic one lasts from the time of
+the dynamic stage before (0 for the first) to ``time`` (s), and the
+functions of time follow that clock. What it changes against the stage
+before acts at once; a support it lets go leaves its reaction. A static
+stage cannot follow a dynamic one.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `stage` | `str` | obligatorio |
+| `dynamic` | `bool` | `True` |
+| `time` | `float o None` | `None` |
+| `project_id` | `str o None` | `None` |
+
+### `time_function_delete` (edita)
+
+Delete a function of time; refused while a dynamic load follows it.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `function` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `time_function_import` (edita)
+
+Read a record into a function of time of kind "table": a text file
+with pairs of time (s) and value, or with one value per line every ``dt``
+seconds; what is not a number is skipped. ``quantity`` and ``unit``:
+"acceleration" in "g", "m/s2" or "cm/s2"; "velocity" in "m/s" or "cm/s";
+"displacement" in "m", "cm" or "mm"; it is kept in m and s. The answer
+says what is irregular in it: an interval that changes, a start that is
+not nought, a velocity left at its end.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `path` | `str` | obligatorio |
+| `quantity` | `str` | `'acceleration'` |
+| `unit` | `str` | `'g'` |
+| `dt` | `float o None` | `None` |
+| `function` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
+| `project_id` | `str o None` | `None` |
+
+### `time_function_set` (edita)
+
+Add a function of time (without ``function``, or with a new id), or
+change the one with that id. Kind "table": points [[t, value], ...],
+straight between them, the first at t = 0; after the last, a force and a
+displacement keep their value, a velocity and an acceleration are
+nought. Kind "harmonic": amplitude sin(2 pi frequency (t - delay) +
+phase), frequency in Hz, phase in degrees, nought before the delay (s),
+for ``cycles`` cycles (0, without end; 0.5, a pulse). The load that
+follows it multiplies it by its components.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `function` | `str o None` | `None` |
+| `project_id` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
+| `kind` | `str o None` | `None` |
+| `points` | `list o None` | `None` |
+| `amplitude` | `float o None` | `None` |
+| `frequency` | `float o None` | `None` |
+| `phase` | `float o None` | `None` |
+| `delay` | `float o None` | `None` |
+| `cycles` | `float o None` | `None` |
+
 ## history
 
 ### `project_history` (edita)
@@ -1502,7 +1787,9 @@ before it stopped. ``ssr``: the strength reduction (None without it):
 its stage, status, factor, interval, why the search stopped, and its
 table of trials, each with its index (``trial`` in the other results
 operations), factor, whether it converged, how far it got and whether
-it has fields.
+it has fields. ``dynamic`` of a stage (None for a static one, spec 028):
+the time of its end, the error of its steps, the smallest and the
+largest step, its notes, how many steps and its history points.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|

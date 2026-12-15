@@ -159,6 +159,9 @@ CASES = {
                    "ubiquitous joints"),
     # spec 027 (D15): the probabilistic analysis active without a random variable
     "statistics": (replace(T, statistics=md.Statistics(True)), "statistics"),
+    # the dynamic analysis (spec 028): a dynamic stage without the step of time
+    "dynamic": (replace(T, stages=(replace(T.stages[0], dynamic=True, time=1.0),)),
+                "dynamic"),
 }
 
 

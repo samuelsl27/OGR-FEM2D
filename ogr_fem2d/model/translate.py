@@ -67,6 +67,7 @@ from ..mesh import geometry as g
 from ..mesh import mesher
 from . import bolts, conditions, field, fingerprint, infinite, interfaces, joints, liners, loads
 from . import cracks, variations
+from . import dynamic as dynamics
 from . import flow as fl
 from . import water
 from . import model as md
@@ -393,9 +394,14 @@ def _materials(m: md.Model) -> tuple[em.Material, ...]:
     problems: list[em.Problem] = []
     out = []
     coupling = consolidates(m)
+    moving = dynamics.has_dynamics(m)
     for mat in m.materials:
         try:
-            out.append(em.Material(engine_law(mat, m), field.unit_weight(mat),
+            weight = field.unit_weight(mat)
+            out.append(em.Material(engine_law(mat, m), weight,
+                                   # the mass of a ground whose weight does not act (spec 028, D6)
+                                   inertia=(float(mat.unit_weight or 0.0)
+                                            if moving and not weight else None),
                                    **(pore_water(mat) if coupling else {})))
         except md.ModelError as err:
             problems.extend(err.problems)
@@ -569,6 +575,12 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
             # an instant drains nothing: no water flows in no time (D8)
             stages[-1] = replace(stages[-1], duration=durations[k],
                                  drained=drained_nodes(ctx, k) if durations[k] > 0.0 else ())
+        moving = dynamics.stage_dynamic(ctx, k, active)
+        if moving is not None:
+            # a dynamic stage (spec 028): its steps are those of time
+            stages[-1] = replace(stages[-1], **{**timed, "steps": moving[2], "factors": None,
+                                                "automatic": None, "regularized": None},
+                                 dynamic=moving[0], tied=moving[1])
         if linked.head_loads and linked.head_loads[k]:
             stages[-1] = replace(stages[-1],
                                  nodal_loads=stages[-1].nodal_loads + linked.head_loads[k])
@@ -797,6 +809,7 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += water_values(m)
     out += flow_values(m)
     out += consolidation_values(m)
+    out += dynamic_values(m)
     out += complement_values(m)
     out += liner_values(m)
     out += bolt_values(m)
@@ -1199,6 +1212,58 @@ def consolidation_values(m: md.Model) -> list[tuple[str, object, str]]:
                     say("fem.deciding.consolidation_k.none") if permeability(h) is None
                     else [h.ks if h.ks is not None else h.user_curve[0][1], h.k2_k1, h.angle],
                     say("fem.deciding.consolidation_k.why")))
+    return out
+
+
+def dynamic_values(m: md.Model) -> list[tuple[str, object, str]]:
+    """What decides the dynamic stages (rule 12; spec 028), when the model
+    has any: the steps of each, the scheme, the damping, the mass, what a
+    function does after its end, and how each wave is given."""
+    from .report_messages import say
+    if not dynamics.has_dynamics(m):
+        return []
+    d, default = m.dynamics, md.Dynamics()
+    times = [t for t in dynamics.stage_times(m) if t is not None]
+
+    def why(same, code):
+        return say("fem.deciding.dynamic_default" if same else "fem.deciding.solver_user") + "; " + \
+            say(code)
+    alpha, beta = dynamics.rayleigh(d)
+    out = [(say("fem.deciding.dynamic_steps"),
+            [[dynamics.steps_of(t, d.time_step), t / dynamics.steps_of(t, d.time_step)]
+             for _s, t in times], say("fem.deciding.dynamic_steps.why")),
+           (say("fem.deciding.dynamic_scheme"), [d.gamma, d.beta],
+            why((d.gamma, d.beta) == (default.gamma, default.beta),
+                "fem.deciding.dynamic_scheme.why")),
+           (say("fem.deciding.dynamic_rayleigh"), [alpha, beta],
+            say("fem.deciding.dynamic_rayleigh.two", f1=f"{d.f1:g}", f2=f"{d.f2:g}",
+                ratio=f"{d.ratio:g}") if d.damping == md.DAMPING_FREQUENCIES
+            else why((alpha, beta) == (0.0, 0.0), "fem.deciding.dynamic_rayleigh.why")),
+           (say("fem.deciding.dynamic_mass"),
+            say("fem.deciding.dynamic_mass.lumped" if d.lumped
+                else "fem.deciding.dynamic_mass.consistent"),
+            why(not d.lumped, "fem.deciding.dynamic_mass.why")),
+           (say("fem.deciding.dynamic_gravity"), d.gravity,
+            why(d.gravity == default.gravity, "fem.deciding.dynamic_gravity.why")),
+           (say("fem.deciding.dynamic_start"), [d.vx0, d.vy0],
+            say("fem.deciding.dynamic_start.why")),
+           (say("fem.deciding.dynamic_after"), say("fem.deciding.dynamic_after.value"),
+            say("fem.deciding.dynamic_after.why"))]
+    for k, x in enumerate(d.loads):
+        if x.kind in md.DYNAMIC_WAVES and any(x.active):
+            out.append((say("fem.deciding.dynamic_wave", load=repr(dynamics.load_name(m, k))),
+                        say("fem.deciding.dynamic_wave.outcrop" if x.outcrop
+                            else "fem.deciding.dynamic_wave.incident"),
+                        say("fem.deciding.dynamic_wave.why")))
+    if any(b.kind == md.DYN_FREE_FIELD and any(b.active) for b in d.boundaries):
+        out.append((say("fem.deciding.dynamic_free_field"),
+                    say("fem.deciding.dynamic_free_field.value"),
+                    say("fem.deciding.dynamic_free_field.why")))
+    check = dynamics.wave_check(m)
+    if check is not None and check["fewest"] is not None:
+        out.append((say("fem.deciding.dynamic_waves"),
+                    [check["frequency"], check["fewest"], check["steps"]],
+                    say("fem.deciding.dynamic_waves.why")))
     return out
 
 

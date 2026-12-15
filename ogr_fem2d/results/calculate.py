@@ -309,7 +309,8 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                       deciding=translate.deciding_values(m), level=level,
                       materials=[x.law for x in engine.materials],
                       beams=_beams_of(m, engine), bolts=_bolts_of(m),
-                      joints=_joints_of(m), links=_links_of(m, engine)) as w:
+                      joints=_joints_of(m), links=_links_of(m, engine),
+                      history_points=[(*p.point, p.name) for p in m.dynamics.points]) as w:
         solving = analysis.stages(engine, variant, heard if progress is not None else None,
                                   should_stop)
         try:

@@ -305,4 +305,12 @@ ES = {
         "components: una lista de objetos, cada uno con E, nu, thickness o area e inertia, y "
         "si se quiere tension, compression y unit_weight",
     "hinges: a list of points [x, y]": "hinges: una lista de puntos [x, y]",
+    # the dynamic analysis (spec 028)
+    "{name} cannot be read as a record: {what}.": "{name} no se puede leer como registro: {what}.",
+    "Give one point (at), or a line of them (start, end and n).":
+        "Da un punto (at) o una línea de ellos (start, end y n).",
+    "Ask for at least one frequency.": "Pide al menos una frecuencia.",
+    "The results have no dynamic stage.": "Los resultados no tienen ninguna fase dinámica.",
+    "Make a stage dynamic (stage_dynamic), add history points and calculate.":
+        "Haz dinámica una fase (stage_dynamic), añade puntos de control y calcula.",
 }

@@ -218,6 +218,14 @@ def _flow_on(m: md.Model, b: md.Boundary) -> list[int]:
     return [k for k, c in enumerate(m.flow_conditions) if _on(b, c, only)]
 
 
+def _dynamics_on(m: md.Model, b: md.Boundary) -> tuple[list[int], list[int]]:
+    """The dynamic loads and the dynamic boundaries on a span of ``b`` or
+    at a vertex only it has (spec 028)."""
+    only = _only(m, b)
+    return tuple([k for k, c in enumerate(items) if _on(b, c, only)]
+                 for items in (m.dynamics.loads, m.dynamics.boundaries))
+
+
 def _liners_on(m: md.Model, b: md.Boundary) -> list[int]:
     """The liners on a span of ``b`` (spec 013)."""
     return [k for k, ln in enumerate(m.liners) if ln.span.boundary == b.id]
@@ -230,9 +238,12 @@ def delete_boundary(m: md.Model, boundary_id: str, with_dependents: bool = False
     conds, lds = _dependents(m, b)
     lns = _liners_on(m, b)
     flows = _flow_on(m, b)
-    if (conds or lds or lns or flows) and not with_dependents:
+    dyn, bounds = _dynamics_on(m, b)
+    if (conds or lds or lns or flows or dyn or bounds) and not with_dependents:
         names = ([f"condition {k}" for k in conds] + [f"load {k}" for k in lds]
-                 + [f"liner {k}" for k in lns] + [f"flow condition {k}" for k in flows])
+                 + [f"liner {k}" for k in lns] + [f"flow condition {k}" for k in flows]
+                 + [f"dynamic load {k}" for k in dyn]
+                 + [f"dynamic boundary {k}" for k in bounds])
         _fail("in_use", md.boundary_name(b),
               f"{', '.join(names)} depend on it: delete them first, or delete it with "
               "its dependents")
@@ -245,7 +256,12 @@ def delete_boundary(m: md.Model, boundary_id: str, with_dependents: bool = False
                    liners=tuple(ln for k, ln in enumerate(m.liners) if k not in lns),
                    flow_conditions=tuple(c for k, c in enumerate(m.flow_conditions)
                                          if k not in flows),
-                   tension_cracks=tuple(c for c in m.tension_cracks if c.boundary != b.id))
+                   tension_cracks=tuple(c for c in m.tension_cracks if c.boundary != b.id),
+                   dynamics=replace(
+                       m.dynamics,
+                       loads=tuple(x for k, x in enumerate(m.dynamics.loads) if k not in dyn),
+                       boundaries=tuple(x for k, x in enumerate(m.dynamics.boundaries)
+                                        if k not in bounds)))
 
 
 def rename_boundary(m: md.Model, boundary_id: str, name: str) -> md.Model:
@@ -319,7 +335,13 @@ def _moved_references(m: md.Model, moved: dict, only: str | None = None) -> md.M
                         hinges=tuple(moved.get(h, h) for h in ln.hinges)) for ln in m.liners)
     flows = tuple(replace(c, span=span(c.span)) if c.span is not None
                   else replace(c, vertex=moved.get(c.vertex, c.vertex)) for c in m.flow_conditions)
-    return replace(m, conditions=conds, loads=lds, liners=lns, flow_conditions=flows)
+    def placed(c):
+        return (replace(c, span=span(c.span)) if c.span is not None
+                else replace(c, vertex=moved.get(c.vertex, c.vertex)))
+    dynamics = replace(m.dynamics, loads=tuple(placed(c) for c in m.dynamics.loads),
+                       boundaries=tuple(placed(c) for c in m.dynamics.boundaries))
+    return replace(m, conditions=conds, loads=lds, liners=lns, flow_conditions=flows,
+                   dynamics=dynamics)
 
 
 def move_vertex(m: md.Model, point, to) -> md.Model:
@@ -451,12 +473,17 @@ def delete_vertex(m: md.Model, boundary_id: str, index: int) -> md.Model:
               and p in (ld.span.start, ld.span.end)]
     users += [f"flow condition {k}" for k, c in enumerate(m.flow_conditions)
               if c.span is not None and c.span.boundary == b.id and p in (c.span.start, c.span.end)]
+    moving = [(f"dynamic load {k}", c) for k, c in enumerate(m.dynamics.loads)]
+    moving += [(f"dynamic boundary {k}", c) for k, c in enumerate(m.dynamics.boundaries)]
+    users += [name for name, c in moving if c.span is not None and c.span.boundary == b.id
+              and p in (c.span.start, c.span.end)]
     if not any(x.id != b.id and p in x.vertices for x in m.boundaries):
         users += [f"condition {k}" for k, c in enumerate(m.conditions) if c.vertex == p]
         users += [f"flow condition {k}" for k, c in enumerate(m.flow_conditions)
                   if c.vertex == p]
         users += [f"load {k}" for k, ld in enumerate(m.loads)
                   if isinstance(ld, md.PointLoad) and ld.vertex == p]
+        users += [name for name, c in moving if c.vertex == p]
     if users:
         _fail("in_use", where, f"{', '.join(users)} name it: change or delete them first")
 
@@ -1561,3 +1588,132 @@ def set_infinite_pole(m: md.Model, pole) -> md.Model:
     """The pole of the infinite boundary (spec 016, D2); None: the centroid
     of the external boundary."""
     return md.refuse_new_problems(m, replace(m, infinite_pole=None if pole is None else _pt(pole)))
+
+
+# --------------------------------------------------- the dynamics (spec 028)
+def _with_dynamics(m: md.Model, **changes) -> md.Model:
+    return md.refuse_new_problems(m, replace(m, dynamics=replace(m.dynamics, **changes)))
+
+
+def set_dynamics(m: md.Model, **changes) -> md.Model:
+    """The settings of the dynamic analysis (spec 028, D3, D6-D8): the step
+    of time, Newmark's beta and gamma, the damping of Rayleigh, the mass,
+    the gravity and the velocity of the start."""
+    allowed = _fields(md.Dynamics, drop=("functions", "loads", "boundaries", "points"))
+    return md.refuse_new_problems(m, replace(
+        m, dynamics=_changed(m.dynamics, changes, "dynamic settings", allowed)))
+
+
+def next_function_id(m: md.Model) -> str:
+    """A free id for a new function of time: ``f`` and the first number not
+    taken."""
+    taken = {f.id for f in m.dynamics.functions}
+    k = 1
+    while f"f{k}" in taken:
+        k += 1
+    return f"f{k}"
+
+
+def set_time_function(m: md.Model, function_id: str, **values) -> md.Model:
+    """The function of time ``function_id`` with ``values`` (spec 028, D9):
+    a new one at the end, or that one changed."""
+    values = {k: (tuple(_pt(p) for p in v) if k == "points" else v) for k, v in values.items()}
+    allowed = _fields(md.TimeFunction, drop=("id",))
+    old = next((f for f in m.dynamics.functions if f.id == function_id), None)
+    new = _changed(old or md.TimeFunction(function_id), values,
+                   f"time function {function_id!r}", allowed)
+    functions = (m.dynamics.functions + (new,) if old is None else
+                 tuple(new if f.id == function_id else f for f in m.dynamics.functions))
+    return _with_dynamics(m, functions=functions)
+
+
+def delete_time_function(m: md.Model, function_id: str) -> md.Model:
+    """Refused while a dynamic load follows it."""
+    where = f"time function {function_id!r}"
+    if not any(f.id == function_id for f in m.dynamics.functions):
+        _fail("argument", where, "does not exist")
+    users = [str(k) for k, x in enumerate(m.dynamics.loads) if x.function == function_id]
+    if users:
+        _fail("in_use", where, f"the dynamic loads {', '.join(users)} follow it: change or delete "
+                               "them first")
+    return _with_dynamics(m, functions=tuple(f for f in m.dynamics.functions
+                                             if f.id != function_id))
+
+
+def _dynamic_changes(values: dict) -> dict:
+    out = dict(values)
+    if out.get("vertex") is not None:
+        out["vertex"] = _pt(out["vertex"])
+    for k in ("x", "y", "normal", "medium_cl", "medium_ct", "medium_weight", "kx", "ky", "cx", "cy",
+              "mass"):
+        if out.get(k) is not None:
+            out[k] = float(out[k])
+    if "active" in out:
+        out["active"] = tuple(bool(v) for v in out["active"])
+    return out
+
+
+def add_dynamic_load(m: md.Model, kind: str, function: str, **values) -> md.Model:
+    """A dynamic load (spec 028, D10, D14) that acts in every dynamic stage
+    unless ``active`` says otherwise."""
+    new = _changed(md.DynamicLoad(kind, function, active=md.every_stage(m)),
+                   _dynamic_changes(values), "dynamic load", _fields(md.DynamicLoad))
+    return _with_dynamics(m, loads=m.dynamics.loads + (new,))
+
+
+def set_dynamic_load(m: md.Model, index: int, **changes) -> md.Model:
+    k = _index(m.dynamics.loads, index, "dynamic load")
+    new = _changed(m.dynamics.loads[k], _dynamic_changes(changes), f"dynamic load {k}",
+                   _fields(md.DynamicLoad))
+    return _with_dynamics(m, loads=m.dynamics.loads[:k] + (new,) + m.dynamics.loads[k + 1:])
+
+
+def delete_dynamic_load(m: md.Model, index: int) -> md.Model:
+    k = _index(m.dynamics.loads, index, "dynamic load")
+    return _with_dynamics(m, loads=m.dynamics.loads[:k] + m.dynamics.loads[k + 1:])
+
+
+def add_dynamic_boundary(m: md.Model, kind: str, **values) -> md.Model:
+    """A dynamic boundary or the springs, dampers and mass of a vertex (spec
+    028, D12-D16), in every dynamic stage unless ``active`` says otherwise."""
+    new = _changed(md.DynamicBoundary(kind, active=md.every_stage(m)), _dynamic_changes(values),
+                   "dynamic boundary", _fields(md.DynamicBoundary))
+    return _with_dynamics(m, boundaries=m.dynamics.boundaries + (new,))
+
+
+def set_dynamic_boundary(m: md.Model, index: int, **changes) -> md.Model:
+    k = _index(m.dynamics.boundaries, index, "dynamic boundary")
+    new = _changed(m.dynamics.boundaries[k], _dynamic_changes(changes), f"dynamic boundary {k}",
+                   _fields(md.DynamicBoundary))
+    b = m.dynamics.boundaries
+    return _with_dynamics(m, boundaries=b[:k] + (new,) + b[k + 1:])
+
+
+def delete_dynamic_boundary(m: md.Model, index: int) -> md.Model:
+    b = m.dynamics.boundaries
+    k = _index(b, index, "dynamic boundary")
+    return _with_dynamics(m, boundaries=b[:k] + b[k + 1:])
+
+
+def add_history_points(m: md.Model, points, name: str = "") -> md.Model:
+    """Points whose history the dynamic stages keep (spec 028, D22): one, or
+    several with ``name`` and their number."""
+    pts = [_pt(p) for p in points]
+    new = tuple(md.HistoryPoint(p, name if len(pts) == 1 else f"{name} {k}".strip())
+                for k, p in enumerate(pts, 1))
+    return _with_dynamics(m, points=m.dynamics.points + new)
+
+
+def add_history_line(m: md.Model, start, end, n: int, name: str = "") -> md.Model:
+    """``n`` history points, 2 to 10, from ``start`` to ``end``, alike
+    apart."""
+    if not (md._int(n) and 2 <= n <= 10):
+        _fail("argument", "history line", f"{n!r} points: a line has from 2 to 10")
+    a, b = _pt(start), _pt(end)
+    return add_history_points(m, [(a[0] + (b[0] - a[0]) * k / (n - 1),
+                                   a[1] + (b[1] - a[1]) * k / (n - 1)) for k in range(n)], name)
+
+
+def delete_history_point(m: md.Model, index: int) -> md.Model:
+    k = _index(m.dynamics.points, index, "history point")
+    return _with_dynamics(m, points=m.dynamics.points[:k] + m.dynamics.points[k + 1:])

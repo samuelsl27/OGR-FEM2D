@@ -212,11 +212,34 @@ D28. La licuefacción pide su ley y el no drenado en dinámico: una spec propia.
 ## Criterios de finalización
 
 - [ ] D1–D28 aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada parámetro nuevo
-- [ ] Los casos 070–074 dentro de tolerancia, con su malla y su paso fijados (regla 9)
-- [ ] Las identidades, en verde y con dientes
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
+- [x] Todos los RF con su test en verde, y la regla 7 en cada parámetro nuevo (RF-5, en parte: abajo)
+- [x] Los casos 070–074 dentro de tolerancia, con su malla y su paso fijados (regla 9)
+- [x] Las identidades, en verde y con dientes
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú
+- [x] Changelog con lo encontrado; fichas con su «Seguimiento»
+
+## Los RF, uno a uno (2026-12-15)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: Newmark implícito en deformación plana y en axisimetría; γ, β, los pasos y su error en «lo que decide» y en la tabla de cómo se resolvió cada fase | `engine/reference/dynamics.py`, `solver.solve_stage`; `test_dynamics_v0124::TestTheStep`; caso 074 (axisimetría); `translate.dynamic_values`; Interpretar > Dinámico |
+| RF-2 | Hecho: ρ = γ/g, consistente o concentrada, y la masa de un terreno cuyo peso no actúa | `TestTheMass`; `test_dynamic_model_v0126::test_the_mass_without_the_weight` |
+| RF-3 | Hecho: fases dinámicas tras las estáticas o desde el principio, una tras otra con su reloj; la velocidad inicial; un apoyo liberado deja su reacción | `TestTheStage` (`test_two_stages_are_one`, `test_a_support_let_go_leaves_its_reaction`); `test_the_clock_of_several_stages`; caso 071 |
+| RF-4 | Hecho: los pasos del usuario, los menos que caben; el que no converge se parte; sin cortes, dice hasta dónde llegó | `test_a_step_that_does_not_converge_is_halved`; `test_the_steps` |
+| RF-5 | **En parte**: con una ley plástica (las dos variantes del motor, a 10⁻⁷) y con vigas, el Newton de la 007 en cada paso. Los bulones y las juntas pasan por el mismo camino (sus fuerzas internas entran como las de cualquier grupo), **pero ningún test dinámico los lleva**: queda para la propietaria si se añade | `test_both_variants_with_a_law`; `test_a_slow_load_is_the_static_one`; `test_the_beam_with_a_sudden_load` |
+| RF-6 | Hecho: Rayleigh por coeficientes o por dos frecuencias (la razón medida en un modo); sin él, la energía de la vibración libre constante | `test_the_ratio_of_rayleigh_in_a_mode`, `test_the_energy_of_a_free_vibration`; caso 072 C |
+| RF-7 | Hecho: muelles, amortiguadores y masas por dirección en los vértices | `TestTheNodes`; caso 072 B |
+| RF-8 | Hecho: fuerzas en vértices, tracciones en lados, desplazamiento, velocidad y aceleración impuestos, la onda que entra; con una función del tiempo | `test_the_three_ways_of_moving_a_support`, `test_the_motions_and_the_loads`; casos 072 y 073 |
+| RF-9 | Hecho: un registro de una o varias columnas, su unidad en un único sitio (`RECORD_UNITS`), lo irregular dicho | `TestTheRecords`; `time_function_import`; el diálogo de funciones |
+| RF-10 | Hecho: la impedancia de cada lado o la de un medio dado; el coeficiente de reflexión | `TestTheWaveThatLeaves`; casos 073 B y 074 |
+| RF-11 | Hecho: la base flexible, el campo libre y el atado | `TestTheWaveThatComesIn`, `TestTheFreeField`; `test_the_tied_laterals` |
+| RF-12 | Hecho: las historias de cada paso y la velocidad, la aceleración y los máximos de cada fase, en `/stages/NNNN/dynamic` | `test_dynamic_results_v0126::TestTheFileOfResults`, `TestTheQuantities` |
+| RF-13 | Hecho: las historias y el espectro, dibujados y exportados | `TestTheHistories`, `TestTheSpectrum`; `test_gui_dynamic_v0127::TestTheInterpretation` |
+| RF-14 | Hecho: las frecuencias naturales, su periodo, la masa de cada modo y su amortiguamiento | `TestTheFrequencies`; `natural_frequencies`; el diálogo |
+| RF-15 | Hecho: el motor recibe nudos, pesos, coeficientes, funciones y lados (`engine/dynamic.py`); la traducción, en `model/dynamic.py` | `test_engine_input_v002` (la regla `dynamic`) |
+| RF-16 | Hecho: la consolidación, lo no drenado, el flujo transitorio y el contorno infinito, negados con su porqué | `TestItsRules::test_what_does_not_go_with_it`; `TestTheRules` |
+| RF-17 | Hecho: toda rama nueva cuelga de una fase dinámica; la suite entera, con los casos 001–069 en sus números; la huella, sin cambio | `TestTheFingerprint::test_out_without_a_dynamic_stage`; la suite |
+| RF-18 | Hecho: la regla 7 de cada ajuste; `tr()` y su español; el menú Dinámico | `TestEveryParameterMovesTheNumber`, `test_rule_7_of_each`; `test_gui_dynamic_v0127`; el censo de la ventana |
 
 Las referencias T00 y T10 son de la carpeta C del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/C_teoria/`); M26 e I05, de la carpeta B.

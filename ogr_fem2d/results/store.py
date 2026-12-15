@@ -465,6 +465,31 @@ def _read_infinite(g):
                 unbounded=tuple(x for x in str(g.attrs["unbounded"]).split(",") if x))
 
 
+#: the fields of a dynamic stage (spec 028, D20): per node, two each
+DYNAMIC_FIELDS = ("velocity", "acceleration", "largest_displacement", "largest_velocity",
+                  "largest_acceleration")
+DYNAMIC_ATTRS = ("time", "error", "smallest_step", "largest_step", "notes")
+
+
+def _write_dynamic(g, d, names, level) -> None:
+    """``/stages/NNNN/dynamic`` (spec 028, D20): how it was solved, its
+    nodal fields and its histories: the times, and per record and time the
+    channels of ``dynamic.CHANNELS`` (the engine's signs), with where each
+    record is and its name."""
+    from ..engine.dynamic import CHANNELS
+    g.attrs["time"], g.attrs["error"] = float(d.time), float(d.error)
+    g.attrs["smallest_step"] = float(d.smallest_step)
+    g.attrs["largest_step"] = float(d.largest_step)
+    g.attrs["notes"] = json.dumps(d.notes)
+    for name in DYNAMIC_FIELDS:
+        _big(g, name, np.asarray(getattr(d, name), dtype=float).reshape(-1, 2), level)
+    _big(g, "times", np.asarray(d.times, dtype=float), level)
+    _big(g, "records", np.asarray(d.records, dtype=float), level)
+    g.attrs["channels"] = json.dumps(list(CHANNELS))
+    points = [] if names is None else list(names)
+    g.attrs["points"] = json.dumps([[float(x), float(y), name] for x, y, name in points])
+
+
 def _write_increments(group, increments) -> None:
     rows = [tuple(getattr(i, name) for name in INCREMENT_COLUMNS) for i in increments]
     group.create_dataset("increments", data=np.asarray(rows, dtype=float)
@@ -602,8 +627,11 @@ class Writer:
     def __init__(self, path, *, written_by: str, core: str, engine_variant: str,
                  model_fingerprint: str, analysis: str, mesh: MeshData,
                  deciding: list[tuple[str, object, str]], level: int = GZIP_LEVEL,
-                 materials=None, beams=None, bolts=None, joints=None, links=None):
+                 materials=None, beams=None, bolts=None, joints=None, links=None,
+                 history_points=None):
         self.path = Path(path)
+        #: (x, y, name) of every history point of the dynamic stages (spec 028)
+        self.records = history_points
         self.tmp = self.path.with_name(self.path.name + ".tmp")
         self.level = level
         self.n = 0
@@ -722,6 +750,8 @@ class Writer:
             _big(g, "coupled", np.asarray(outcome.coupled, dtype=np.uint8), lvl)
             g.attrs["duration"] = float(outcome.duration)
             g.attrs["theta"] = float(outcome.theta)
+        if getattr(outcome, "dynamic", None) is not None:
+            _write_dynamic(g.create_group("dynamic"), outcome.dynamic, self.records, lvl)
         if outcome.modes:
             _big(g, "mode", np.asarray(outcome.modes, dtype=np.uint8), lvl)
             width = max((len(s) for s in outcome.states if s is not None), default=0)
@@ -997,6 +1027,14 @@ def _stage_problems(g, where: str, sizes) -> list[str]:
         out.append(f"{where}: 'mode' and 'state' go together")
     elif "mode" in g and (g["mode"].shape != (n_pt,) or g["state"].shape[0] != n_pt):
         out.append(f"{where}: 'mode' or 'state' is not one per integration point")
+    if "dynamic" in g:
+        d = g["dynamic"]
+        if any(n not in d for n in DYNAMIC_FIELDS + ("times", "records")) or any(
+                a not in d.attrs for a in DYNAMIC_ATTRS + ("channels", "points")):
+            out.append(f"{where}: 'dynamic' is not as written")
+        elif any(d[n].shape != (n_nodes, 2) for n in DYNAMIC_FIELDS) \
+                or d["records"].ndim != 3 or d["records"].shape[1] != d["times"].shape[0]:
+            out.append(f"{where}: 'dynamic' has fields of another shape")
     if "pore_pressure" in g and g["pore_pressure"].shape != (n_pt,):
         out.append(f"{where}: 'pore_pressure' is not one per integration point")
     if "flow" in g:
@@ -1195,6 +1233,41 @@ class Results:
                 return None
             return {"duration": float(g.attrs["duration"]), "theta": float(g.attrs["theta"]),
                     "coupled": int(np.count_nonzero(g["coupled"][()]))}
+
+    def dynamic_info(self, k: int) -> dict | None:
+        """How the dynamic stage ``k`` was solved (spec 028): the time of its
+        end, the error of its steps, the smallest and the largest, the notes
+        (mass, columns of free field, reactions let go), how many steps it
+        has and its history points (x, y, name); None for a static one."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            if "dynamic" not in g:
+                return None
+            d = g["dynamic"]
+            return {**{a: float(d.attrs[a]) for a in DYNAMIC_ATTRS[:-1]},
+                    "notes": json.loads(d.attrs["notes"]), "steps": int(len(d["times"]) - 1),
+                    "start": float(d["times"][0]),
+                    "points": [tuple(p) for p in json.loads(d.attrs["points"])]}
+
+    def dynamic(self, k: int, name: str) -> np.ndarray | None:
+        """A nodal field of the dynamic stage ``k`` (N, 2), one of
+        ``DYNAMIC_FIELDS``; None for a static one."""
+        if name not in DYNAMIC_FIELDS:
+            raise KeyError(f"{name!r} is not one of {DYNAMIC_FIELDS}")
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            return g["dynamic"][name][()] if "dynamic" in g else None
+
+    def histories(self, k: int) -> tuple[np.ndarray, np.ndarray] | None:
+        """(times, values (record, time, channel)) of the dynamic stage
+        ``k`` as the engine gave them, or None for a static one."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            return ((g["dynamic"]["times"][()], g["dynamic"]["records"][()]) if "dynamic" in g
+                    else None)
 
     def flow_notes(self, k: int) -> dict | None:
         """The notes of the flow of stage ``k`` alone (its time in a

@@ -212,6 +212,19 @@ def _by_place(d: dict) -> dict:
         for key in ("joint_plus", "joint_minus"):
             x[key] = joint_prop.get(x[key], x[key]) if x[key] else x[key]
         x["installed"] = per_stage(x["installed"])
+    if "dynamics" in d:
+        # spec 028: its spans and stages by place, its functions too
+        x = d["dynamics"]
+        function = {f.pop("id"): k for k, f in enumerate(x["functions"])}
+        for f in x["functions"]:
+            f.pop("name")
+        for c in x["loads"] + x["boundaries"]:
+            c.pop("name")
+            c["span"], c["active"] = span(c["span"]), per_stage(c["active"])
+        for c in x["loads"]:
+            c["function"] = function.get(c["function"], c["function"])
+        for p in x["points"]:
+            p.pop("name")
     for c in d.get("flow_conditions", ()):
         c.pop("name")
         c["span"] = span(c["span"])
@@ -321,6 +334,14 @@ def model_fingerprint(m) -> str:
     # they change a number, so a model without them keeps its fingerprint:
     # the times of the stages and the settings of the transient with a
     # transient flow; mv with it; the retention with it or with a chi
+    # spec 028 (D25): the dynamic analysis, in only when some stage is dynamic, with the
+    # times of the stages, so a model without it keeps its fingerprint
+    moving = [s.pop("dynamic", False) for s in d["stages"]]
+    if any(moving):
+        d["stage_dynamic"] = [s.get("time") if on else None
+                              for s, on in zip(d["stages"], moving)]
+    else:
+        d.pop("dynamics", None)
     transient = "flow" in d and d["flow"].get("transient") is True
     times = [s.pop("time", None) for s in d["stages"]]
     if transient:

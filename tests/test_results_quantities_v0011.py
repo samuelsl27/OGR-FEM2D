@@ -157,8 +157,10 @@ class TestTheCatalogue:
             # spec 023 (D17), that of the hardening-softening law since spec 024
             assert q.kind in (qt.STRESS, qt.STRAIN, qt.DISPLACEMENT, qt.EFFECTIVE,
                               qt.PORE, qt.EXCESS, qt.CAM_CLAY, qt.STRAIN_HARDENING,
-                              qt.JOINTED_ROCK, qt.HARDENING_SOIL), q.id     # spec 025, 026
-            assert q.unit in (qt.PRESSURE, qt.LENGTH, qt.DIMENSIONLESS, qt.ANGLE), q.id
+                              qt.JOINTED_ROCK, qt.HARDENING_SOIL) + qt.DYNAMIC, q.id
+            # the velocity and the acceleration since spec 028
+            assert q.unit in (qt.PRESSURE, qt.LENGTH, qt.DIMENSIONLESS, qt.ANGLE, qt.SPEED,
+                              qt.RATE), q.id
             assert q.definition and q.source and q.convention and q.label and q.label_axi, q.id
 
     def test_the_names_in_axisymmetry(self):
@@ -173,7 +175,8 @@ class TestTheCatalogue:
             tensor = {qt.STRESS: s, qt.STRAIN: e, qt.DISPLACEMENT: u, qt.EFFECTIVE: s,
                       qt.PORE: s, qt.EXCESS: s, qt.CAM_CLAY: s,
                       qt.STRAIN_HARDENING: s, qt.HARDENING_SOIL: s,
-                      qt.JOINTED_ROCK: np.hstack([s, s[:, :2]])}[q.kind]      # spec 025
+                      qt.JOINTED_ROCK: np.hstack([s, s[:, :2]]),             # spec 025
+                      **{k: u for k in qt.DYNAMIC}}[q.kind]                 # spec 028
             # the strength factor needs the law of each point (spec 008, D10)
             laws = [(Elastic(1.0, 0.2), ())] * 3 if q.id in qt.NEEDS_LAW else None
             assert qt.of(q.id, tensor, laws).shape == (3,), q.id

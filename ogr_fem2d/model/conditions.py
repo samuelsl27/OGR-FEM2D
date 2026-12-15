@@ -25,6 +25,10 @@ For every stage:
    An imposed displacement at a node with no active element is an error
    (the engine would lose it).
 
+5. **In a dynamic stage** (spec 028) the dynamic boundaries of a span take
+   the place of the restraints of its segments (those of the vertices stay),
+   and an imposed motion, of the restraint of its component at its nodes.
+
 The engine's restraints come sorted by node, and its imposed displacements by
 node and component.
 
@@ -71,8 +75,12 @@ def stage_conditions(ctx, k: int, active) -> tuple[tuple, tuple]:
             flags = said.setdefault(s, [False, False])
             flags[0], flags[1] = flags[0] or fx, flags[1] or fy
     default = _FLAGS[m.default_restraint]
+    from . import dynamic as _dynamic
+    replaced = _dynamic.replaced_segments(ctx, k)
     flags_of: dict[int, list[bool]] = {}
     for s, seg in enumerate(ctx.geometry.segments):
+        if s in replaced:
+            continue
         if s in said:
             fx, fy = said[s]
         elif any(b == external for b, _k in seg.origin):
@@ -129,6 +137,14 @@ def stage_conditions(ctx, k: int, active) -> tuple[tuple, tuple]:
         flags = flags_of.get(n)
         if flags is not None:
             flags[comp] = False
+    for n, comp in _dynamic.moved_components(ctx, k):
+        if n in flags_of:
+            flags_of[n][comp] = False
+        if (n, comp) in imposed:
+            problems.append(em.Problem(
+                "condition_conflict", f"stage {stage.id!r}, {_name(m, imposed[(n, comp)][1])}",
+                f"imposes u{'xy'[comp]} at node {n} {ctx.mesh.nodes[n]}, which a dynamic load "
+                "moves"))
     if problems:
         raise md.ModelError(problems)
     restraints = tuple(em.Restraint(n, fx, fy) for n, (fx, fy) in sorted(flags_of.items())

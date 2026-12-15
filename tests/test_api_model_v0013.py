@@ -38,6 +38,16 @@ from ogr_fem2d.model import model as md
 
 #: the operation that reaches each public edit (the next_* give ids inside them)
 EDITS = {
+    # the dynamic analysis (spec 028, T12)
+    "set_dynamics": "dynamic_settings", "next_function_id": "time_function_set",
+    "set_time_function": "time_function_set", "delete_time_function": "time_function_delete",
+    "add_dynamic_load": "dynamic_load_set", "set_dynamic_load": "dynamic_load_set",
+    "delete_dynamic_load": "dynamic_load_delete",
+    "add_dynamic_boundary": "dynamic_boundary_set",
+    "set_dynamic_boundary": "dynamic_boundary_set",
+    "delete_dynamic_boundary": "dynamic_boundary_delete",
+    "add_history_points": "history_point_add", "add_history_line": "history_point_add",
+    "delete_history_point": "history_point_delete",
     "set_statistics": "statistics_configure", "set_random_variable": "random_variable_set",
     "delete_random_variable": "random_variable_delete",
     "add_boundary": "boundary_add", "delete_boundary": "boundary_edit",
@@ -96,7 +106,7 @@ STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "rename_stage": "stage_rename", "set_excavated": "region_excavate",
                "set_stage_time": "stage_time",
                "set_stage_consolidation": "stage_consolidation",
-               "set_stage_seismic": "stage_seismic",
+               "set_stage_seismic": "stage_seismic", "set_stage_dynamic": "stage_dynamic",
                "assign_material": "material_assign", "set_condition_active": "condition_stage",
                "set_condition_factor": "condition_stage", "set_load_factor": "load_stage",
                "set_water_surface": "hydraulic_stage", "set_released": "region_release",

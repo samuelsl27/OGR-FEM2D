@@ -37,4 +37,7 @@ de U con β = ¼. Se fijan **1 % en la llegada y 1 % de U en los niveles**. Las 
 
 ## Seguimiento
 
-- [ ] Medido (spec 028, T15).
+- [x] Medido (spec 028, T15, 2026-12-15, v0.0.128): **cumple**. Los modelos, en
+  `modelo_a.ogrfem2d` y `modelo_b.ogrfem2d` (320 T6). La llegada, 0.159854 s (a 0.14 %, en las dos);
+  los niveles, A: 0.99963, −0.00080 y 1.00067 de U; B: 0.99973, 0.99990 y 0.99993 de U (a 0.08 % y
+  0.03 % de U). Lo mide `tests/test_cases_070_074_v0128.py`.

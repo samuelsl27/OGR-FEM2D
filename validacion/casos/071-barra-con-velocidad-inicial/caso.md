@@ -37,4 +37,7 @@ la meseta, 0.5 % en el periodo y 5 % en la media cuadrática**; el máximo se an
 
 ## Seguimiento
 
-- [ ] Medido (spec 028, T15).
+- [x] Medido (spec 028, T15, 2026-12-15, v0.0.128): **cumple**. El modelo, en
+  `modelo.ogrfem2d` (168 T6). La meseta, 0.0050001 m (a 0.001 %); el periodo, 0.42052 s (a 0.12 %);
+  la media cuadrática del error, 3.1 % de la meseta. El máximo, 22 % en los frentes (el prototipo daba
+  18 %): se anota, no se compara. Lo mide `tests/test_cases_070_074_v0128.py`.

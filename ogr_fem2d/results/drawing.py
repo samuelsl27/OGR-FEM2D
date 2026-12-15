@@ -123,8 +123,8 @@ def field(view: View, quantity: str, level: int = DEFAULT_LEVEL,
                   else subdivision(level))
     n = np.array([shape.shape_functions(*b) for b in bary])          # (S, nn)
     xy = np.einsum("sn,enk->esk", n, mesh.nodes[conn])                 # (E, S, 2)
-    if q.kind == qt.DISPLACEMENT:
-        at_nodes = view.displacement()[conn]                           # (E, nn, 2)
+    if q.kind in qt.NODAL:
+        at_nodes = view.nodal(q.kind)[conn]                            # (E, nn, 2)
     else:
         at_nodes = view.recovered(q.kind).values[elements]             # (E, nn, 4)
     tensor = np.einsum("sn,enc->esc", n, at_nodes)

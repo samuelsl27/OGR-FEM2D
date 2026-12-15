@@ -43,6 +43,7 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
+import _format
 import _models
 import numpy as np
 from ogr_core.api import InvalidArgument, NotConfigured
@@ -116,7 +117,7 @@ class TestTheFile:
                         correlation=-0.4)))
         text = ogr_file.dumps(m)
         d = json.loads(text)
-        assert d["format_version"] == 24 == ogr_file.FORMAT_VERSION
+        assert d["format_version"] == 25 == ogr_file.FORMAT_VERSION
         assert d["statistics"]["method"] == md.MONTE_CARLO
         assert d["statistics"]["variables"][1]["correlated_with"] == "sigma_1"
         back = ogr_file.loads(text)
@@ -124,12 +125,12 @@ class TestTheFile:
 
     def test_a_version_22_without_it(self):
         d = json.loads(ogr_file.dumps(_models.tunnel()))
-        d.pop("statistics")
+        _format.without_23(d)
         d["format_version"] = 22
         back = ogr_file.loads(json.dumps(d))
         assert back == _models.tunnel() and back.statistics == md.Statistics()
-        assert json.loads(ogr_file.dumps(back))["format_version"] == 24
-        d = json.loads(ogr_file.dumps(_with_stats(variables=(S1,))))
+        assert json.loads(ogr_file.dumps(back))["format_version"] == 25
+        d = _format.without_25(json.loads(ogr_file.dumps(_with_stats(variables=(S1,)))))
         d["format_version"] = 22
         _refused(lambda: ogr_file.loads(json.dumps(d)), ogr_file.FileFormatError, "statistics")
 

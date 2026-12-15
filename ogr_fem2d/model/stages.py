@@ -77,7 +77,12 @@ def _each_stage_table(m: md.Model, change) -> md.Model:
                      for x in m.joint_networks)
     flow = tuple(replace(c, active=change(c.active), values=change(c.values) if c.values else ())
                  for c in m.flow_conditions)
-    return replace(m, assignments=assignments, conditions=conditions, loads=loads,
+    d = m.dynamics
+    dynamics = replace(d, loads=tuple(replace(x, active=change(x.active)) for x in d.loads),
+                       boundaries=tuple(replace(x, active=change(x.active))
+                                        for x in d.boundaries))
+    return replace(m, dynamics=dynamics, assignments=assignments, conditions=conditions,
+                   loads=loads,
                    materials=materials, liners=liners, bolts=bolts, joints=joints,
                    joint_networks=networks, flow_conditions=flow)
 
@@ -122,6 +127,17 @@ def set_stage_consolidation(m: md.Model, stage_id: str, consolidation: bool) -> 
     time of the stage before to its own."""
     k = m.stage_index(stage_id)
     stages = m.stages[:k] + (replace(m.stages[k], consolidation=bool(consolidation)),) \
+        + m.stages[k + 1:]
+    return md.refuse_new_problems(m, replace(m, stages=stages))
+
+
+def set_stage_dynamic(m: md.Model, stage_id: str, dynamic: bool, time: float | None = None
+                      ) -> md.Model:
+    """Whether a stage is dynamic (spec 028, D18) and the time of its end (s
+    from the start of the dynamic stages); static, it has none."""
+    k = m.stage_index(stage_id)
+    value = None if time is None or not dynamic else float(time)
+    stages = m.stages[:k] + (replace(m.stages[k], dynamic=bool(dynamic), time=value),) \
         + m.stages[k + 1:]
     return md.refuse_new_problems(m, replace(m, stages=stages))
 

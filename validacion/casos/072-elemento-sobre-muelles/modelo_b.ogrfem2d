@@ -1,0 +1,440 @@
+{
+  "format": "ogr-fem2d",
+  "format_version": 25,
+  "written_by": "OGR FEM2D 0.0.127",
+  "summary": {
+    "title": "Caso 072 B",
+    "author": "",
+    "date": "2026-12-15",
+    "notes": "validacion/casos"
+  },
+  "units": "metric_kpa",
+  "analysis": "plane_strain",
+  "boundaries": [
+    {
+      "id": "e",
+      "kind": "external",
+      "name": "Exterior",
+      "closed": true,
+      "vertices": [
+        [0.0, 0.0],
+        [0.5, 0.0],
+        [0.5, 0.5],
+        [0.0, 0.5]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 1,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 2,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 3,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "m",
+      "name": "Terreno",
+      "color": "#d4a373",
+      "E": 100000000.0,
+      "nu": 0.0,
+      "unit_weight": 9.81,
+      "initial_loading": "none",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "variations": [],
+      "families": []
+    }
+  ],
+  "stages": [
+    {
+      "id": "1",
+      "name": "Dinámica",
+      "time": 0.25,
+      "consolidation": false,
+      "kh": 0.0,
+      "kv": 0.0,
+      "dynamic": true
+    }
+  ],
+  "assignments": [
+    {
+      "point": [0.25, 0.25],
+      "material": "m",
+      "excavated": {
+        "1": false
+      },
+      "materials": null,
+      "released": null
+    }
+  ],
+  "field_stress": {
+    "kind": "constant",
+    "sigma_1": 0.0,
+    "sigma_3": 0.0,
+    "sigma_z": 0.0,
+    "angle": 0.0
+  },
+  "default_restraint": "xy",
+  "conditions": [
+    {
+      "kind": "x",
+      "name": "",
+      "span": {
+        "boundary": "e",
+        "start": [0.0, 0.5],
+        "end": [0.0, 0.0]
+      },
+      "vertex": null,
+      "active": {
+        "1": true
+      },
+      "ux": null,
+      "uy": null,
+      "factors": null
+    },
+    {
+      "kind": "x",
+      "name": "",
+      "span": {
+        "boundary": "e",
+        "start": [0.5, 0.0],
+        "end": [0.5, 0.5]
+      },
+      "vertex": null,
+      "active": {
+        "1": true
+      },
+      "ux": null,
+      "uy": null,
+      "factors": null
+    },
+    {
+      "kind": "free",
+      "name": "",
+      "span": {
+        "boundary": "e",
+        "start": [0.0, 0.0],
+        "end": [0.5, 0.0]
+      },
+      "vertex": null,
+      "active": {
+        "1": true
+      },
+      "ux": null,
+      "uy": null,
+      "factors": null
+    },
+    {
+      "kind": "free",
+      "name": "",
+      "span": {
+        "boundary": "e",
+        "start": [0.5, 0.5],
+        "end": [0.0, 0.5]
+      },
+      "vertex": null,
+      "active": {
+        "1": true
+      },
+      "ux": null,
+      "uy": null,
+      "factors": null
+    }
+  ],
+  "loads": [],
+  "solver": {
+    "cpu_percent": 50,
+    "tolerance": 1e-07,
+    "max_iterations": 50,
+    "max_cuts": 4,
+    "steps": 20,
+    "factors": null,
+    "automatic": null,
+    "line_search": true,
+    "regularized": true,
+    "regularized_kappa": 1.25,
+    "regularized_relaxations": 1000,
+    "theta": 1.0
+  },
+  "ssr": {
+    "active": false,
+    "stage": null,
+    "mode": "search",
+    "initial": 1.0,
+    "step": 0.5,
+    "tolerance": 0.01,
+    "final": 2.0,
+    "f_min": 0.01,
+    "f_max": 100.0,
+    "max_trials": 40
+  },
+  "ssr_areas": [],
+  "water_surfaces": [],
+  "water": {
+    "gamma_w": 9.81,
+    "default_hu": 1.0,
+    "auto_hu": false,
+    "grid": null
+  },
+  "liner_properties": [],
+  "liners": [],
+  "bolt_properties": [],
+  "bolts": [],
+  "joint_properties": [],
+  "joints": [],
+  "joint_networks": [],
+  "interfaces": [],
+  "piles": [],
+  "infinite_pole": null,
+  "flow_conditions": [],
+  "flow": {
+    "tolerance": 0.0001,
+    "max_iterations": 200,
+    "relaxation": 0.5,
+    "max_switches": null,
+    "transient": false,
+    "initial": "steady",
+    "initial_pressure_head": null,
+    "time_steps": 0,
+    "step_iterations": 30
+  },
+  "discharge_sections": [],
+  "tension_cracks": [],
+  "ubiquitous": {
+    "families": [],
+    "rock": false
+  },
+  "statistics": {
+    "active": false,
+    "method": "latin_hypercube",
+    "samples": 100,
+    "seed": 1,
+    "points": 11,
+    "variables": [],
+    "keep_samples": false
+  },
+  "dynamics": {
+    "time_step": 0.00025,
+    "beta": 0.25,
+    "gamma": 0.5,
+    "damping": "coefficients",
+    "alpha": 0.0,
+    "beta_k": 0.0,
+    "f1": 1.0,
+    "f2": 10.0,
+    "ratio": 0.05,
+    "lumped": false,
+    "gravity": 9.81,
+    "vx0": 0.0,
+    "vy0": 0.0,
+    "functions": [
+      {
+        "id": "f",
+        "name": "",
+        "kind": "harmonic",
+        "points": [
+          [0.0, 1.0]
+        ],
+        "amplitude": 1.0,
+        "frequency": 10.0,
+        "phase": 0.0,
+        "delay": 0.0,
+        "cycles": 0.0
+      }
+    ],
+    "loads": [
+      {
+        "kind": "force",
+        "function": "f",
+        "span": null,
+        "vertex": [0.0, 0.0],
+        "x": null,
+        "y": 10.0,
+        "normal": 0.0,
+        "outcrop": true,
+        "active": {
+          "1": true
+        },
+        "name": ""
+      },
+      {
+        "kind": "force",
+        "function": "f",
+        "span": null,
+        "vertex": [0.5, 0.0],
+        "x": null,
+        "y": 10.0,
+        "normal": 0.0,
+        "outcrop": true,
+        "active": {
+          "1": true
+        },
+        "name": ""
+      }
+    ],
+    "boundaries": [
+      {
+        "kind": "node",
+        "span": null,
+        "vertex": [0.0, 0.0],
+        "medium_cl": null,
+        "medium_ct": null,
+        "medium_weight": null,
+        "kx": 0.0,
+        "ky": 100.0,
+        "cx": 0.0,
+        "cy": 0.7071067811865476,
+        "mass": 0.0,
+        "active": {
+          "1": true
+        },
+        "name": ""
+      },
+      {
+        "kind": "node",
+        "span": null,
+        "vertex": [0.5, 0.0],
+        "medium_cl": null,
+        "medium_ct": null,
+        "medium_weight": null,
+        "kx": 0.0,
+        "ky": 100.0,
+        "cx": 0.0,
+        "cy": 0.7071067811865476,
+        "mass": 0.0,
+        "active": {
+          "1": true
+        },
+        "name": ""
+      }
+    ],
+    "points": [
+      {
+        "point": [0.25, 0.25],
+        "name": "centro"
+      }
+    ]
+  },
+  "mesh_settings": {
+    "kind": "mapped",
+    "nodes_per_element": 4,
+    "quality_bound": 1.4142135623730951,
+    "boundary_nodes": null,
+    "max_size": null,
+    "size": null,
+    "elements": null,
+    "windows": []
+  },
+  "mesh": {
+    "source": "52407a36296931ea7da9c777ec82352f315ac93627a5aba755b61944553eb596",
+    "nodes": [
+      [0.0, 0.0],
+      [0.5, 0.0],
+      [0.5, 0.5],
+      [0.0, 0.5]
+    ],
+    "elements": [
+      [0, 1, 2, 3]
+    ],
+    "element_region": [0],
+    "boundaries": [
+      {
+        "name": "segment 0-1",
+        "nodes": [0, 1],
+        "sides": [
+          [[0, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 1-2",
+        "nodes": [1, 2],
+        "sides": [
+          [[0, 1]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 2-3",
+        "nodes": [2, 3],
+        "sides": [
+          [[0, 2]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 3-0",
+        "nodes": [3, 0],
+        "sides": [
+          [[0, 3]]
+        ],
+        "mids": []
+      }
+    ],
+    "warnings": [],
+    "notes": {
+      "kind": "mapped",
+      "nodes_per_element": 4,
+      "size": null,
+      "divisions_asked": [
+        ["segment 0-1", 1],
+        ["segment 1-2", 1],
+        ["segment 2-3", 1],
+        ["segment 3-0", 1]
+      ],
+      "divisions": [
+        ["segment 0-1", 1],
+        ["segment 1-2", 1],
+        ["segment 2-3", 1],
+        ["segment 3-0", 1]
+      ],
+      "regions": [
+        {
+          "region": 0,
+          "corners": [0, 1, 2, 3],
+          "cells": [1, 1]
+        }
+      ],
+      "source": "Zienkiewicz and Taylor (2000), §9.12, Eqs. (9.45)-(9.49)"
+    },
+    "joints": [],
+    "copies": [],
+    "liners": []
+  }
+}

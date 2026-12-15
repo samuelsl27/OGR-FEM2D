@@ -164,6 +164,15 @@ class MainWindow(QMainWindow):
                  "project_settings")
         self._mk("solver_settings", "Calculation Settings...", self.act_solver_settings, None)
         self._mk("ssr_settings", "Strength Reduction...", self.act_ssr_settings, None)
+        # the dynamic analysis (spec 028, T13)
+        for key, text in (("dynamic_settings", "Dynamic Settings..."),
+                          ("dynamic_stages", "Dynamic Stages..."),
+                          ("time_functions", "Time Functions..."),
+                          ("dynamic_loads", "Dynamic Loads..."),
+                          ("dynamic_boundaries", "Dynamic Boundaries..."),
+                          ("history_points", "History Points..."),
+                          ("natural_frequencies", "Natural Frequencies...")):
+            self._mk(key, text, lambda _=False, k=key: self.act_dynamic(k), None)
         # the probabilistic analysis (spec 027, T8)
         self._mk("statistics_settings", "Probabilistic Settings...", self.act_statistics_settings,
                  None)
@@ -351,6 +360,8 @@ class MainWindow(QMainWindow):
         self.analysis_label.setText(self.analysis_text())
         for key in ("project_settings", "solver_settings", "ssr_settings", "report",
                     "statistics_settings", "random_variables",
+                    "dynamic_settings", "dynamic_stages", "time_functions", "dynamic_loads",
+                    "dynamic_boundaries", "history_points", "natural_frequencies",
                     "laboratory_test", "stage_insert",
                     "stage_rename", "field_stress",
                     "mesh_setup", "mesh_discretize", "mesh_generate", "define_materials",
@@ -726,6 +737,26 @@ class MainWindow(QMainWindow):
     def act_statistics_settings(self) -> None:
         if self.session.model is not None:
             self.statistics_settings_dialog().exec()
+
+    # ------------------------------------------------------- the dynamic analysis
+    def dynamic_dialog(self, key: str):
+        """The dialog of a Dynamic entry (spec 028, T13), connected: every
+        change, an operation; its refusal said in the dialog."""
+        from .dialogs import dynamic as dd
+        if key == "dynamic_settings":
+            return dd.DynamicSettingsDialog(self.session.model,
+                                            self._applying("dynamic_settings"), self)
+        dialog = {"dynamic_stages": dd.DynamicStagesDialog,
+                  "time_functions": dd.TimeFunctionsDialog,
+                  "dynamic_loads": dd.DynamicLoadsDialog,
+                  "dynamic_boundaries": dd.DynamicBoundariesDialog,
+                  "history_points": dd.HistoryPointsDialog,
+                  "natural_frequencies": dd.NaturalFrequenciesDialog}[key]
+        return dialog(lambda: self.session.model, self.said, self)
+
+    def act_dynamic(self, key: str) -> None:
+        if self.session.model is not None:
+            self.dynamic_dialog(key).exec()
 
     def random_variables_dialog(self):
         """The random variables (spec 027, T8): each change, an operation."""

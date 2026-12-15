@@ -39,6 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
+import _format
 from ogr_core.geometry.boundary import Boundary
 from ogr_core.geometry.boundary_type import BoundaryType
 from ogr_core.geometry.primitives import Polyline, Vertex
@@ -99,7 +100,7 @@ class TestTheFile:
     def test_it_is_read_back_the_same(self):
         m = self._full()
         text = ogr_file.dumps(m)
-        assert '"format_version": 24' in text
+        assert '"format_version": 25' in text
         back = ogr_file.loads(text)
         assert back == m
         assert ogr_file.dumps(back) == text
@@ -114,6 +115,7 @@ class TestTheFile:
         d.pop("tension_cracks")
         d.pop("ubiquitous")                             # spec 025
         d.pop("statistics")                             # spec 027
+        _format.without_25(d)                           # spec 028
         for s in d["stages"]:
             s.pop("kh"), s.pop("kv")
         for x in d["materials"]:

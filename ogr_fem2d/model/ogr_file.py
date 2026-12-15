@@ -133,7 +133,13 @@ probabilistic analysis ({``active``, ``method``, ``samples``, ``seed``,
 not written twice); a file of an earlier version is read with none, and is
 written back as 23. 24 (spec 027, D34) adds ``keep_samples`` to
 ``statistics`` (whether every sample's results are kept); a file of version 23
-is read with false, and written back as 24.
+is read with false, and written back as 24. 25 (spec 028, D25) adds to every
+stage ``dynamic`` and to the file ``dynamics``: its settings
+(``time_step``, ``beta``, ``gamma``, ``damping``, ``alpha``, ``beta_k``,
+``f1``, ``f2``, ``ratio``, ``lumped``, ``gravity``, ``vx0``, ``vy0``), its
+``functions``, ``loads``, ``boundaries`` (the last two on a span or at a
+vertex, with the stages where they are ``active``) and history ``points``;
+a file of an earlier version is read with none, and is written back as 25.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -158,7 +164,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 24
+FORMAT_VERSION = 25
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -227,7 +233,8 @@ def to_dict(m: md.Model) -> dict:
                        "families": _families_list(x.families)}
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name, "time": s.time,
-                    "consolidation": s.consolidation, "kh": s.kh, "kv": s.kv}
+                    "consolidation": s.consolidation, "kh": s.kh, "kv": s.kv,
+                    "dynamic": s.dynamic}
                    for s in m.stages],
         "assignments": [{"point": _pt(a.point), "material": a.material,
                          "excavated": _stage_map(m, a.excavated),
@@ -302,6 +309,7 @@ def to_dict(m: md.Model) -> dict:
         "ubiquitous": {"families": _families_list(m.ubiquitous.families),
                        "rock": m.ubiquitous.rock},
         "statistics": statistics_dict(m.statistics),
+        "dynamics": dynamics_dict(m),
         "mesh_settings": {"kind": st.kind, "nodes_per_element": st.nodes_per_element,
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
@@ -569,10 +577,12 @@ _TOP = ("format", "format_version", "written_by", "summary", "units", "analysis"
         "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
         "liner_properties", "liners", "bolt_properties", "bolts", "joint_properties", "joints",
         "joint_networks", "interfaces", "piles", "infinite_pole", "flow_conditions", "flow",
-        "discharge_sections", "tension_cracks", "ubiquitous", "statistics", "mesh_settings",
-        "mesh")
+        "discharge_sections", "tension_cracks", "ubiquitous", "statistics", "dynamics",
+        "mesh_settings", "mesh")
+#: the keys of versions 23 and 24, which had no dynamic analysis
+_TOP_24 = tuple(k for k in _TOP if k != "dynamics")
 #: the keys of versions 21 and 22, which had no probabilistic analysis
-_TOP_22 = tuple(k for k in _TOP if k != "statistics")
+_TOP_22 = tuple(k for k in _TOP_24 if k != "statistics")
 #: the keys of versions 15 to 20, which had no ubiquitous joints
 _TOP_20 = tuple(k for k in _TOP_22 if k != "ubiquitous")
 #: the keys of versions 12 to 14, which had no tension cracks
@@ -615,7 +625,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 23 else _TOP_22 if version >= 21
+    top = r.obj(data, "file", _TOP if version >= 25 else _TOP_24 if version >= 23
+                else _TOP_22 if version >= 21
                 else _TOP_20 if version >= 15
                 else _TOP_14 if version >= 12
                 else _TOP_11 if version >= 11
@@ -645,19 +656,22 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
     timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
     coupled = getattr(r, "version", FORMAT_VERSION) >= 14        # spec 019
     seismic = getattr(r, "version", FORMAT_VERSION) >= 15        # spec 020
+    moving = getattr(r, "version", FORMAT_VERSION) >= 25         # spec 028
     for k, st in enumerate(r.lst(d["stages"], "stages")):
         o = r.obj(st, f"stages, {k}", ("id", "name") + (("time",) if timed else ())
-                  + (("consolidation",) if coupled else ()) + (("kh", "kv") if seismic else ()))
+                  + (("consolidation",) if coupled else ()) + (("kh", "kv") if seismic else ())
+                  + (("dynamic",) if moving else ()))
         if o is not None and r.typed(o["id"], f"stages, {k}, id", str) \
                 and r.typed(o["name"], f"stages, {k}, name", str) \
                 and (not timed or r.typed(o["time"], f"stages, {k}, time", _NUM, nullable=True)) \
                 and (not coupled or r.typed(o["consolidation"], f"stages, {k}, consolidation",
                                             bool)) \
                 and (not seismic or (r.typed(o["kh"], f"stages, {k}, kh", _NUM)
-                                     & r.typed(o["kv"], f"stages, {k}, kv", _NUM))):
+                                     & r.typed(o["kv"], f"stages, {k}, kv", _NUM))) \
+                and (not moving or r.typed(o["dynamic"], f"stages, {k}, dynamic", bool)):
             stages.append(md.Stage(o["id"], o["name"], o.get("time"),
                                    o.get("consolidation", False), o.get("kh", 0.0),
-                                   o.get("kv", 0.0)))
+                                   o.get("kv", 0.0), o.get("dynamic", False)))
     ids = [s.id for s in stages]
     return md.Model(
         analysis=d["analysis"], units=d["units"], summary=summary,
@@ -702,7 +716,112 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
                         if "tension_cracks" in d else ()),
         ubiquitous=_ubiquitous(r, d["ubiquitous"]) if "ubiquitous" in d else md.Ubiquitous(),
         statistics=(_statistics(r, d["statistics"]) if "statistics" in d
-                    else md.Statistics()))
+                    else md.Statistics()),
+        dynamics=(_dynamics(r, d["dynamics"], ids) if "dynamics" in d else md.Dynamics()))
+
+
+#: the dynamic analysis (spec 028, D25): its settings, with their types, and the keys of a
+#: function, a load, a boundary and a history point
+DYNAMIC_SETTINGS = {"time_step": (_NUM, True), "beta": (_NUM, False), "gamma": (_NUM, False),
+                    "damping": (str, False), "alpha": (_NUM, False), "beta_k": (_NUM, False),
+                    "f1": (_NUM, False), "f2": (_NUM, False), "ratio": (_NUM, False),
+                    "lumped": (bool, False), "gravity": (_NUM, False), "vx0": (_NUM, False),
+                    "vy0": (_NUM, False)}
+FUNCTION_NUMBERS = ("amplitude", "frequency", "phase", "delay", "cycles")
+DYNAMIC_LOAD_KEYS = ("kind", "function", "span", "vertex", "x", "y", "normal", "outcrop", "active",
+                     "name")
+DYNAMIC_BOUNDARY_MEDIUM = ("medium_cl", "medium_ct", "medium_weight")
+DYNAMIC_BOUNDARY_NUMBERS = ("kx", "ky", "cx", "cy", "mass")
+
+
+def dynamics_dict(m: md.Model) -> dict:
+    d = m.dynamics
+    return {**{k: getattr(d, k) for k in DYNAMIC_SETTINGS},
+            "functions": [{"id": f.id, "name": f.name, "kind": f.kind,
+                           "points": [_pt(p) for p in f.points],
+                           **{k: getattr(f, k) for k in FUNCTION_NUMBERS}} for f in d.functions],
+            "loads": [{"kind": x.kind, "function": x.function, "span": _span(x.span),
+                       "vertex": _pt(x.vertex), "x": x.x, "y": x.y, "normal": x.normal,
+                       "outcrop": x.outcrop, "active": _stage_map(m, x.active), "name": x.name}
+                      for x in d.loads],
+            "boundaries": [{"kind": b.kind, "span": _span(b.span), "vertex": _pt(b.vertex),
+                            **{k: getattr(b, k) for k in DYNAMIC_BOUNDARY_MEDIUM
+                               + DYNAMIC_BOUNDARY_NUMBERS},
+                            "active": _stage_map(m, b.active), "name": b.name}
+                           for b in d.boundaries],
+            "points": [{"point": _pt(p.point), "name": p.name} for p in d.points]}
+
+
+def _dynamics(r, value, stages):
+    o = r.obj(value, "dynamics", tuple(DYNAMIC_SETTINGS) + ("functions", "loads", "boundaries",
+                                                            "points"))
+    if o is None:
+        return md.Dynamics()
+    ok = all([r.typed(o[k], f"dynamics, {k}", kind, nullable=null)
+              for k, (kind, null) in DYNAMIC_SETTINGS.items()])
+    functions, loads, boundaries, points = [], [], [], []
+    for k, x in enumerate(r.lst(o["functions"], "dynamics, functions")):
+        w = f"dynamics, functions, {k}"
+        f = r.obj(x, w, ("id", "name", "kind", "points") + FUNCTION_NUMBERS)
+        if f is None or not all([r.typed(f[n], f"{w}, {n}", str) for n in ("id", "name", "kind")]
+                                + [r.typed(f[n], f"{w}, {n}", _NUM) for n in FUNCTION_NUMBERS]):
+            continue
+        pts = [r.point(p, f"{w}, points, {i}")
+               for i, p in enumerate(r.lst(f["points"], f"{w}, points"))]
+        if any(p is None for p in pts):
+            continue
+        functions.append(md.TimeFunction(f["id"], f["name"], f["kind"], tuple(pts),
+                                         *(float(f[n]) for n in FUNCTION_NUMBERS)))
+    for k, x in enumerate(r.lst(o["loads"], "dynamics, loads")):
+        w = f"dynamics, loads, {k}"
+        c = r.obj(x, w, DYNAMIC_LOAD_KEYS)
+        if c is None or not all([r.typed(c[n], f"{w}, {n}", str)
+                                 for n in ("kind", "function", "name")]
+                                + [r.typed(c[n], f"{w}, {n}", _NUM, nullable=True)
+                                   for n in ("x", "y")]
+                                + [r.typed(c["normal"], f"{w}, normal", _NUM),
+                                   r.typed(c["outcrop"], f"{w}, outcrop", bool)]):
+            continue
+        active = r.stage_map(c["active"], f"{w}, active", stages, bool)
+        if active is None:
+            continue
+        loads.append(md.DynamicLoad(
+            c["kind"], c["function"], _span_of(r, c["span"], f"{w}, span"),
+            r.point(c["vertex"], f"{w}, vertex", nullable=True),
+            None if c["x"] is None else float(c["x"]), None if c["y"] is None else float(c["y"]),
+            float(c["normal"]), c["outcrop"], active, c["name"]))
+    for k, x in enumerate(r.lst(o["boundaries"], "dynamics, boundaries")):
+        w = f"dynamics, boundaries, {k}"
+        c = r.obj(x, w, ("kind", "span", "vertex") + DYNAMIC_BOUNDARY_MEDIUM
+                  + DYNAMIC_BOUNDARY_NUMBERS + ("active", "name"))
+        if c is None or not all([r.typed(c[n], f"{w}, {n}", str) for n in ("kind", "name")]
+                                + [r.typed(c[n], f"{w}, {n}", _NUM, nullable=True)
+                                   for n in DYNAMIC_BOUNDARY_MEDIUM]
+                                + [r.typed(c[n], f"{w}, {n}", _NUM)
+                                   for n in DYNAMIC_BOUNDARY_NUMBERS]):
+            continue
+        active = r.stage_map(c["active"], f"{w}, active", stages, bool)
+        if active is None:
+            continue
+        boundaries.append(md.DynamicBoundary(
+            c["kind"], _span_of(r, c["span"], f"{w}, span"),
+            r.point(c["vertex"], f"{w}, vertex", nullable=True),
+            *(None if c[n] is None else float(c[n]) for n in DYNAMIC_BOUNDARY_MEDIUM),
+            *(float(c[n]) for n in DYNAMIC_BOUNDARY_NUMBERS), active, c["name"]))
+    for k, x in enumerate(r.lst(o["points"], "dynamics, points")):
+        w = f"dynamics, points, {k}"
+        p = r.obj(x, w, ("point", "name"))
+        if p is None or not r.typed(p["name"], f"{w}, name", str):
+            continue
+        at = r.point(p["point"], f"{w}, point")
+        if at is not None:
+            points.append(md.HistoryPoint(at, p["name"]))
+    if not ok:
+        return md.Dynamics()
+    return md.Dynamics(**{k: (float(o[k]) if kind is _NUM and o[k] is not None else o[k])
+                          for k, (kind, _n) in DYNAMIC_SETTINGS.items()},
+                       functions=tuple(functions), loads=tuple(loads),
+                       boundaries=tuple(boundaries), points=tuple(points))
 
 
 #: the keys of the probabilistic analysis and of a random variable (spec 027)

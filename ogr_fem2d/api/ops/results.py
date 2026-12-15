@@ -217,7 +217,9 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
     its stage, status, factor, interval, why the search stopped, and its
     table of trials, each with its index (``trial`` in the other results
     operations), factor, whether it converged, how far it got and whether
-    it has fields."""
+    it has fields. ``dynamic`` of a stage (None for a static one, spec 028):
+    the time of its end, the error of its steps, the smallest and the
+    largest step, its notes, how many steps and its history points."""
     handle = ws.get(project_id)
     if handle.path is None:
         raise InvalidArgument(say("fem.run.no_file", model=handle.id),
@@ -238,6 +240,8 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
         nodes, elements, held = r.construction(i)
         s["entered_nodes"], s["entered_elements"] = len(nodes), len(elements)
         s["holding"] = 0 if held is None else sum(1 for h in held if h > 0.0)
+        # how a dynamic stage was solved (spec 028, D20; rule 12)
+        s["dynamic"] = r.dynamic_info(i)
     failed = r.failed()
     if failed is not None:
         out["failed"] = {"stage": r.header.stopped_at, "reached": failed.reached,

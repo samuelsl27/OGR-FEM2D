@@ -94,6 +94,11 @@ RULE_TEXT = {
                       "consolidate or be reduced in a strength reduction: Properties > Define "
                       "Materials (take it out of the reduction), another law, or Analysis > "
                       "Strength Reduction.",
+    "dynamic": "The dynamic stages go last, each with the time of its end, and need the step of "
+               "time (Dynamic > Dynamic Settings); a dynamic load follows a function of time that "
+               "exists, and the boundaries that absorb go on the outside of the ground. They do not "
+               "go with consolidation, undrained materials, a transient flow or an infinite "
+               "boundary.",
     "statistics": "The probabilistic analysis needs random variables of parameters the model "
                   "uses, each with the scatter its method reads (a standard deviation, or the "
                   "relative limits), and correlations within one object: Statistics > Random "

@@ -121,7 +121,10 @@ class TestTheSelectorAndTheStages:
                            if (q.kind not in (qt.EFFECTIVE, qt.PORE) or q.id in qt.NEEDS_LAW)
                            and q.kind not in (qt.EXCESS, qt.CAM_CLAY, qt.STRAIN_HARDENING,
                                               qt.JOINTED_ROCK, qt.HARDENING_SOIL)
-                           and q.id not in qt.MATERIAL_AXES and q.id != qt.UBIQUITOUS]
+                           and q.id not in qt.MATERIAL_AXES and q.id != qt.UBIQUITOUS
+                           # nor the velocity, the acceleration and the largest values
+                           # without a dynamic stage (spec 028)
+                           and q.kind not in qt.DYNAMIC]
             assert box.itemText(box.findData("sigma_xx")) == "Sigma xx"
             o.win._fill_quantities(replace(o.m, analysis=md.AXISYMMETRIC))
             assert box.itemText(box.findData("sigma_xx")) == "Sigma r (radial)"

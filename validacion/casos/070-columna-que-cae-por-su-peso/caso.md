@@ -38,4 +38,7 @@ los instantes de la historia**.
 
 ## Seguimiento
 
-- [ ] Medido (spec 028, T15).
+- [x] Medido (spec 028, T15, 2026-12-15, v0.0.128): **cumple**. El modelo, en
+  `modelo.ogrfem2d` (malla mapeada, 20 T6); el motor compilado. El periodo, 0.255476 s (a 0.022 %);
+  el mínimo, −0.040006 m (a 0.015 %); la historia de la cabeza, a 0.12 % del mínimo en todos los
+  instantes. Lo mide `tests/test_cases_070_074_v0128.py`.

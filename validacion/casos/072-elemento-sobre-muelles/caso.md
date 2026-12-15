@@ -38,4 +38,8 @@ todos los instantes, en las tres variantes.
 
 ## Seguimiento
 
-- [ ] Medido (spec 028, T15).
+- [x] Medido (spec 028, T15, 2026-12-15, v0.0.128): **cumple**. Los modelos, en
+  `modelo_a.ogrfem2d`, `modelo_b.ogrfem2d` y `modelo_c.ogrfem2d` (un Q4). El mayor error de la
+  historia del centro, 3.9·10⁻⁵ (A), 3.5·10⁻⁵ (B) y 3.5·10⁻⁵ (C) del mayor desplazamiento; el mayor,
+  0.076039 m sin amortiguamiento y 0.066929 m con él (los de B y C difieren en 9·10⁻⁹ m). Lo mide
+  `tests/test_cases_070_074_v0128.py`.

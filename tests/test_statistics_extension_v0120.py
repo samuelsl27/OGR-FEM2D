@@ -38,6 +38,7 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
+import _format
 import _models
 import numpy as np
 
@@ -259,8 +260,9 @@ class TestTheSamplesKept:
         assert fingerprint.model_fingerprint(kept) == fingerprint.model_fingerprint(m)
         text = ogr_file.dumps(kept)
         d = json.loads(text)
-        assert d["format_version"] == 24 and d["statistics"]["keep_samples"] is True
+        assert d["format_version"] == 25 and d["statistics"]["keep_samples"] is True
         assert ogr_file.loads(text) == kept
+        _format.without_25(d)                           # spec 028
         d["format_version"] = 23
         d["statistics"].pop("keep_samples")
         assert ogr_file.loads(json.dumps(d)).statistics.keep_samples is False

@@ -1031,4 +1031,59 @@ ES = {
         "y sus esquinas (Benz 2007, 7.4; Schanz 1998, 4.2.7), de primer orden: el resultado "
         "depende del tamaño de los escalones (spec 026, D5); integrado por la referencia en "
         "Python, también con el motor de Rust",
+    # the dynamic stages (spec 028)
+    "dynamic stages: the steps of each and how long one is (s)":
+        "fases dinámicas: los pasos de cada una y cuánto dura uno (s)",
+    "the fewest, all alike, none longer than the step of the settings; one that does not converge is halved (spec 028, D7)":
+        "los menos posibles, todos iguales, ninguno más largo que el paso de los ajustes; uno que no converge se parte en dos (spec 028, D7)",
+    "dynamic stages: gamma and beta of Newmark": "fases dinámicas: γ y β de Newmark",
+    "1/2 and 1/4 (the mean acceleration) take nothing from any frequency; gamma over 1/2 damps the high ones; stable with 2 beta >= gamma >= 1/2 (Zienkiewicz and Taylor 2000, Eq. 18.52; spec 028, D3)":
+        "1/2 y 1/4 (la aceleración media) no quitan nada a ninguna frecuencia; γ mayor que 1/2 amortigua las altas; estable con 2β ≥ γ ≥ 1/2 (Zienkiewicz y Taylor 2000, ec. 18.52; spec 028, D3)",
+    "dynamic stages: alpha (1/s) and beta (s) of Rayleigh":
+        "fases dinámicas: α (1/s) y β (s) de Rayleigh",
+    "C = alpha M + beta K, K the elastic stiffness of the ground and the liners at the start of the stage (spec 028, D8)":
+        "C = αM + βK, con K la rigidez elástica del terreno y los revestimientos al principio de la fase (spec 028, D8)",
+    "of a damping ratio of {ratio} at {f1} Hz and at {f2} Hz; below it between them and above it outside; K the elastic stiffness of the ground and the liners at the start of the stage (spec 028, D8)":
+        "de una razón de amortiguamiento de {ratio} a {f1} Hz y a {f2} Hz; por debajo de ella entre las dos y por encima fuera; K, la rigidez elástica del terreno y los revestimientos al principio de la fase (spec 028, D8)",
+    "dynamic stages: the mass": "fases dinámicas: la masa",
+    "consistent": "consistente",
+    "lumped": "concentrada",
+    "of the unit weight of each stage, whether or not the weight acts; the bolts and the joints have none (spec 028, D6)":
+        "del peso específico de cada fase, actúe o no el peso; los bulones y las juntas no tienen (spec 028, D6)",
+    "dynamic stages: the gravity that turns weight into mass (m/s2)":
+        "fases dinámicas: la gravedad que pasa el peso a masa (m/s2)",
+    "the mass of a unit weight is that weight over it (spec 028, D6)":
+        "la masa de un peso específico es ese peso entre ella (spec 028, D6)",
+    "dynamic stages: the velocity everything starts with (m/s)":
+        "fases dinámicas: la velocidad con que empieza todo (m/s)",
+    "what the first one changes acts at once, and a support it lets go leaves its reaction as a force (spec 028, D11)":
+        "lo que cambia la primera actúa de golpe, y un apoyo que suelta deja su reacción como fuerza (spec 028, D11)",
+    "dynamic stages: a table of time after its last point":
+        "fases dinámicas: una tabla del tiempo después de su último punto",
+    "a force and a displacement keep their last value; a velocity and an acceleration are nought":
+        "una fuerza y un desplazamiento se quedan en su último valor; una velocidad y una aceleración valen cero",
+    "spec 028, D9": "spec 028, D9",
+    "{load}: the wave that comes in": "{load}: la onda que entra",
+    "the motion of an outcrop of the medium": "el movimiento de un afloramiento del medio",
+    "the wave that goes up, half of that of an outcrop":
+        "la onda que sube, la mitad de la de un afloramiento",
+    "the free surface of an outcrop doubles the wave (Jaeger, Cook and Zimmerman 2007, p. 326; spec 028, D14)":
+        "la superficie libre de un afloramiento dobla la onda (Jaeger, Cook y Zimmerman 2007, pág. 326; spec 028, D14)",
+    "dynamic stages: the column of the free field": "fases dinámicas: la columna del campo libre",
+    "elastic": "elástica",
+    "it stays elastic beside a plastic ground (spec 028, D15)":
+        "sigue elástica junto a un terreno plástico (spec 028, D15)",
+    "dynamic stages: the highest harmonic frequency (Hz), the elements in its shortest shear wave and the steps in its period":
+        "fases dinámicas: la mayor frecuencia armónica (Hz), los elementos que caben en su onda de corte más corta y los pasos en su periodo",
+    "by the largest side of the elements of each material; no limit is set (spec 028, D24)":
+        "con el lado mayor de los elementos de cada material; no se fija ningún límite (spec 028, D24)",
+    "the interval of the record is not constant: from {least} to {most} s; it is taken as it is, straight between its points":
+        "el intervalo del registro no es constante: de {least} a {most} s; se toma como es, en línea recta entre sus puntos",
+    "the record starts at {start} s: its times are moved to start at 0":
+        "el registro empieza en {start} s: sus tiempos se mueven para que empiece en 0",
+    "the record starts at {value} and not at 0: it acts at once":
+        "el registro empieza en {value} y no en 0: actúa de golpe",
+    "the acceleration leaves a velocity of {value} m/s at its end (its largest is {peak} m/s): the base goes on moving at its last velocity":
+        "la aceleración deja una velocidad de {value} m/s al final (la mayor es de {peak} m/s): la base se sigue moviendo con su última velocidad",
+    "the default of the program": "el valor por defecto del programa",
 }

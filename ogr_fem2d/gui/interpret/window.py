@@ -108,7 +108,11 @@ FIRST = "sigma_1"
 DEFAULT_PALETTE = "Viridis"
 #: the core's quantity of each unit of the catalogue (None: shown as it is)
 UNIT_Q = {qt.PRESSURE: Q.PRESSURE, qt.LENGTH: Q.LENGTH, qt.DIMENSIONLESS: None,
-          qt.ANGLE: None, "flux": None}
+          qt.ANGLE: None, "flux": None,
+          # the velocity and the acceleration, in m/s and m/s2 in every system (spec 028)
+          qt.SPEED: None, qt.RATE: None}
+#: the units of those kept as they are
+OWN_UNIT = {"flux": "m/s", qt.SPEED: "m/s", qt.RATE: "m/s2", qt.ANGLE: "°"}
 #: the ranges, as the window offers them
 RANGES = ((drawing.AUTO_STAGE, "This stage"), (drawing.AUTO_ALL, "All stages"),
           (drawing.CUSTOM, "Custom (Contour Options)"))
@@ -119,6 +123,13 @@ SOURCE_TEXT = {qt.STRESS: "Recovered at the nodes (SPR, material by material)",
                qt.EXCESS: "Recovered at the nodes (SPR, material by material)",
                qt.STRAIN: "Recovered at the nodes (SPR, material by material)",
                qt.DISPLACEMENT: "At the nodes (the finite-element field)",
+               # the dynamic stages (spec 028): at the nodes, at the end of the stage or
+               # the largest of its steps
+               qt.VELOCITY: "At the nodes (the finite-element field)",
+               qt.ACCELERATION: "At the nodes (the finite-element field)",
+               qt.LARGEST_U: "At the nodes: the largest of every step of the stage",
+               qt.LARGEST_V: "At the nodes: the largest of every step of the stage",
+               qt.LARGEST_A: "At the nodes: the largest of every step of the stage",
                "flow": "The flow of the stage: linear in its triangles (heads), constant in "
                        "each (velocities)"}
 #: the conventions of the catalogue, said
@@ -135,7 +146,13 @@ CONVENTION_TEXT = {"compression positive": "Compression positive",
                    "p_p compression positive; phi_m in degrees":
                        "p_p compression positive; φm in degrees",
                    "heads in m; pressure compression positive; velocities along +x and +y":
-                       "Heads in m; pressure compression positive; velocities along +x and +y"}
+                       "Heads in m; pressure compression positive; velocities along +x and +y",
+                   # the dynamic stages (spec 028)
+                   "along +x and +y, m/s": "Positive along +x and +y",
+                   "along +x and +y, m/s2": "Positive along +x and +y",
+                   "without sign": "The largest of the stage, without sign",
+                   "without sign, m/s": "The largest of the stage, without sign",
+                   "without sign, m/s2": "The largest of the stage, without sign"}
 #: results that are not valid, said above the canvas
 STATE_TEXT = {
     calc.STALE: "These results are of another model: it changed after the calculation. "
@@ -603,6 +620,11 @@ class InterpretWindow(QMainWindow):
         self._mk("export_curve", "Export the Curve of Error of the Last Line...",
                  lambda: self.act_export("line"))
         self._mk("sensitivity_plot", "Sensitivity Plot...", self.act_sensitivity_plot)
+        # the dynamic stages (spec 028, T14)
+        self._mk("dynamic_histories", "Histories and Spectrum...", self.act_dynamic_histories)
+        self._mk("dynamic_solved", "How the Dynamic Stages Were Solved...",
+                 self.act_dynamic_solved)
+        self._mk("export_histories", "Export the Histories...", self.act_export_histories)
         self._mk("window_model", "Model", self.act_model)
         self._mk("report", "Report...", lambda: self.main.act_report())
         self._mk("close", "Close", self.close)
@@ -620,6 +642,7 @@ class InterpretWindow(QMainWindow):
                   + ("three_sigma", "-", "statistics_summary", "sensitivity_plot", "-",
                      "error_curve", "liner_statistics", "bolt_statistics", "-",
                      "export_samples", "export_curve")),
+                 ("Dynamic", ("dynamic_histories", "dynamic_solved", "-", "export_histories")),
                  ("View", ("zoom_all", "show_mesh", "show_yielded", "show_vectors",
                            "support_diagram")),
                  ("Window", ("window_model",)))
@@ -630,6 +653,7 @@ class InterpretWindow(QMainWindow):
                     m.addSeparator()
                 else:
                     m.addAction(self._actions[k])
+        self._fill_dynamic()
 
     # ------------------------------------------------------------ opening
     def open(self) -> Optional[str]:
@@ -647,6 +671,7 @@ class InterpretWindow(QMainWindow):
         self._merges.clear()                       # the results may be others
         self._fill_trials()
         self._fill_statistics()
+        self._fill_dynamic()
         if not self.stages:
             text = tr("No results to show: %s") % (got.get("message") or self.state)
             self.statusBar().showMessage(text, 15000)
@@ -716,6 +741,9 @@ class InterpretWindow(QMainWindow):
         # with it the pore pressure and the effective stresses
         coupled = translate.consolidates(m)
         wet = water.has_water(m) or coupled
+        # the velocities, the accelerations and the largest values only in a model with a dynamic
+        # stage (spec 028)
+        moving = any(s.dynamic for s in m.stages)
         # the axes of the material only with an anisotropic material (spec 022, D10)
         aniso = any(x.law == md.ANISOTROPIC for x in m.materials)
         # the state of Cam-Clay only with a material of it (spec 023, D17)
@@ -734,6 +762,8 @@ class InterpretWindow(QMainWindow):
             if not wet and q.kind in (qt.EFFECTIVE, qt.PORE) and q.id not in qt.NEEDS_LAW:
                 continue
             if not coupled and q.kind == qt.EXCESS:
+                continue
+            if not moving and q.kind in qt.DYNAMIC:
                 continue
             if not aniso and q.id in qt.MATERIAL_AXES:
                 continue
@@ -1181,9 +1211,7 @@ class InterpretWindow(QMainWindow):
         uq = UNIT_Q[q.unit]
         if uq is not None:
             return units.label(self.session.model, uq)
-        if q.unit == "flux":
-            return "m/s"
-        return "°" if q.unit == qt.ANGLE else tr("dimensionless")
+        return OWN_UNIT.get(q.unit) or tr("dimensionless")
 
     def redraw(self) -> Optional[str]:
         """Ask the field of the quantity in the stage shown, and draw it
@@ -1472,6 +1500,61 @@ class InterpretWindow(QMainWindow):
 
     # ------------------------------------------------------------ the cursor
     # ------------------------------------------------- the probabilistic analysis
+    def has_dynamic_results(self) -> bool:
+        """Whether the results open have a dynamic stage (spec 028)."""
+        info = getattr(self, "opened_info", None) or {}
+        return any(s.get("dynamic") for s in info.get("stages", ()))
+
+    def _fill_dynamic(self) -> None:
+        """The Dynamic menu (spec 028, T14): on with results of a dynamic
+        stage, the histories only with history points, saying why."""
+        from ogr_ui import disabled_reasons
+        on = self.has_dynamic_results()
+        why = tr("These results have no dynamic stage: Dynamic > Dynamic Stages in the model, "
+                 "then Compute.")
+        points = on and any(s["dynamic"].get("points") for s in self.opened_info["stages"]
+                            if s.get("dynamic"))
+        disabled_reasons.gate(self._actions["dynamic_solved"], on, why)
+        for key in ("dynamic_histories", "export_histories"):
+            disabled_reasons.gate(self._actions[key], points, why if not on else tr(
+                "These results have no history points: Dynamic > History Points in the model, "
+                "then Compute."))
+
+    def act_dynamic_histories(self):
+        """The histories and the spectrum of the history points (spec 028,
+        T14), in a dialog; None without dynamic results."""
+        if not self.has_dynamic_results():
+            return None
+        from .dynamic import HistoryDialog
+        dialog = HistoryDialog(self)
+        dialog.show()
+        self.query_windows.append(dialog)
+        return dialog
+
+    def act_dynamic_solved(self):
+        """How the dynamic stages were solved, in a window to read (rule 12);
+        None without dynamic results."""
+        if not self.has_dynamic_results():
+            return None
+        from .dynamic import solved_html
+        box = QTextBrowser()
+        box.setWindowTitle(tr("How the Dynamic Stages Were Solved"))
+        box.setHtml(solved_html(self.opened_info))
+        box.resize(820, 320)
+        box.show()
+        self.query_windows.append(box)
+        return box
+
+    def act_export_histories(self) -> Optional[str]:
+        """The histories as a CSV table; the refusal's text, or None."""
+        if not self.has_dynamic_results():
+            return None
+        path = self.ask_csv_path()
+        if not path:
+            return None
+        from .dynamic import export_histories
+        return export_histories(self, path)
+
     def _fill_statistics(self) -> None:
         """The selector of the statistic (spec 027): on with results that have
         a probabilistic analysis with statistics, off (and the base) without,

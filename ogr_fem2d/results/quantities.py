@@ -87,6 +87,17 @@ JOINTED_ROCK = "jointed_rock"
 #: (gamma_p, p_p, phi_m) of each point, phi_m in degrees from its stress, NaN
 #: at the points of another law
 HARDENING_SOIL = "hardening_soil"
+#: the dynamic stages (spec 028, D20): the velocity and the acceleration of every node
+#: at the end of the stage, and the largest |u|, |v| and |a| of each component in it: at the
+#: nodes, as the displacement
+VELOCITY, ACCELERATION = "velocity", "acceleration"
+LARGEST_U, LARGEST_V, LARGEST_A = ("largest_displacement", "largest_velocity",
+                                   "largest_acceleration")
+DYNAMIC = (VELOCITY, ACCELERATION, LARGEST_U, LARGEST_V, LARGEST_A)
+#: the kinds whose values are at the nodes, two per node
+NODAL = (DISPLACEMENT,) + DYNAMIC
+#: the units of a velocity and of an acceleration, which the core has not
+SPEED, RATE = "speed", "acceleration"
 #: the core's quantities (ogr_core.units.Quantity) of each unit
 PRESSURE, LENGTH, DIMENSIONLESS, ANGLE = "pressure", "length", "dimensionless", "angle"
 
@@ -101,6 +112,9 @@ CONVENTION = {STRESS: "compression positive", STRAIN: "shortening positive",
                             "family (its sign, anticlockwise from it), the opening positive",
               # the flow (spec 017, results/flow.py): heads and pressures as the
               # core gives them, velocities along +x and +y
+              VELOCITY: "along +x and +y, m/s", ACCELERATION: "along +x and +y, m/s2",
+              LARGEST_U: "without sign", LARGEST_V: "without sign, m/s",
+              LARGEST_A: "without sign, m/s2",
               "flow": "heads in m; pressure compression positive; velocities along +x and +y"}
 
 
@@ -131,6 +145,7 @@ class Quantity:
 
 
 _JCZ = "Jaeger, Cook and Zimmerman (2007)"
+_ZT_18 = "Zienkiewicz and Taylor (2000), Eq. (18.67)"
 CATALOGUE: tuple[Quantity, ...] = (
     Quantity("sigma_xx", STRESS, PRESSURE, "Sigma xx", "Sigma r (radial)",
              "the normal stress along x", "-"),
@@ -206,6 +221,31 @@ CATALOGUE: tuple[Quantity, ...] = (
              "the displacement along +y", "-"),
     Quantity("u", DISPLACEMENT, LENGTH, "Total displacement", "Total displacement",
              "sqrt(u_x^2 + u_y^2)", "-"),
+    # the dynamic stages (spec 028, D20), only in one
+    Quantity("v_x", VELOCITY, SPEED, "Horizontal velocity", "Radial velocity",
+             "the velocity along +x at the end of the stage", _ZT_18),
+    Quantity("v_y", VELOCITY, SPEED, "Vertical velocity", "Axial velocity",
+             "the velocity along +y at the end of the stage", _ZT_18),
+    Quantity("v", VELOCITY, SPEED, "Total velocity", "Total velocity", "sqrt(v_x^2 + v_y^2)",
+             _ZT_18),
+    Quantity("a_x", ACCELERATION, RATE, "Horizontal acceleration", "Radial acceleration",
+             "the acceleration along +x at the end of the stage", _ZT_18),
+    Quantity("a_y", ACCELERATION, RATE, "Vertical acceleration", "Axial acceleration",
+             "the acceleration along +y at the end of the stage", _ZT_18),
+    Quantity("a", ACCELERATION, RATE, "Total acceleration", "Total acceleration",
+             "sqrt(a_x^2 + a_y^2)", _ZT_18),
+    Quantity("max_u_x", LARGEST_U, LENGTH, "Largest horizontal displacement",
+             "Largest radial displacement", "the largest |u_x| of the stage, step by step", "-"),
+    Quantity("max_u_y", LARGEST_U, LENGTH, "Largest vertical displacement",
+             "Largest axial displacement", "the largest |u_y| of the stage, step by step", "-"),
+    Quantity("max_v_x", LARGEST_V, SPEED, "Largest horizontal velocity",
+             "Largest radial velocity", "the largest |v_x| of the stage, step by step", "-"),
+    Quantity("max_v_y", LARGEST_V, SPEED, "Largest vertical velocity", "Largest axial velocity",
+             "the largest |v_y| of the stage, step by step", "-"),
+    Quantity("max_a_x", LARGEST_A, RATE, "Largest horizontal acceleration",
+             "Largest radial acceleration", "the largest |a_x| of the stage, step by step", "-"),
+    Quantity("max_a_y", LARGEST_A, RATE, "Largest vertical acceleration",
+             "Largest axial acceleration", "the largest |a_y| of the stage, step by step", "-"),
     Quantity("eps_xx", STRAIN, DIMENSIONLESS, "Strain xx", "Strain r (radial)",
              "the normal strain along x", f"{_JCZ}, Eq. (2.181)"),
     Quantity("eps_yy", STRAIN, DIMENSIONLESS, "Strain yy", "Strain z (axial)",
@@ -403,13 +443,15 @@ def strain_quantity(quantity_id: str, e) -> np.ndarray:
 
 
 def displacement_quantity(quantity_id: str, u) -> np.ndarray:
-    """A displacement quantity of ``u`` (last axis (u_x, u_y))."""
+    """A displacement quantity of ``u`` (last axis (u_x, u_y)), or one of the
+    other pairs of the nodes (NODAL; spec 028): a velocity, an acceleration
+    or a largest value."""
     u = np.asarray(u, dtype=float)
-    if quantity_id == "u_x":
+    if quantity_id.endswith("_x"):
         return u[..., 0].copy()
-    if quantity_id == "u_y":
+    if quantity_id.endswith("_y"):
         return u[..., 1].copy()
-    if quantity_id == "u":
+    if quantity_id in ("u", "v", "a"):
         return np.hypot(u[..., 0], u[..., 1])
     raise KeyError(f"{quantity_id!r} is not a displacement quantity")
 

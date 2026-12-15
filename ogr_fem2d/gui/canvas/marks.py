@@ -17,7 +17,10 @@ T27; RF-15), without Qt.
   D6): its arrow points into the model and out of an excavation; the other
   orientations are the core's directions
   (``ogr_core.loads.DistributedLoad.direction_vector``), and a point load's
-  vertical is downward, as the core's.
+  vertical is downward, as the core's;
+* **the dynamic analysis** (spec 028, T13): the boundaries and the loads of
+  a dynamic stage, along their stretch or at their vertex, and the history
+  points in every stage.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -282,4 +285,57 @@ def liner_lines(m: md.Model, stage: int = 0) -> list[LinerLine]:
         on = bool(ln.installed[stage]) if stage < len(ln.installed) else False
         out.append(LinerLine(k, line, colours.get(ln.property, "#1f4e79"), on,
                              tuple(ln.hinges), middle, tangent))
+    return out
+
+
+# ------------------------------------------------------------ the dynamic analysis
+@dataclass(frozen=True)
+class DynamicMark:
+    """What the dynamic analysis puts on the canvas (spec 028, T13): a
+    boundary or a load of a dynamic stage (``line``: the points of its
+    stretch, or one point for a vertex) with its short text; or a history
+    point (``what`` "point"), drawn in every stage."""
+    what: str                       # "boundary", "load" or "point"
+    index: int
+    kind: str
+    line: tuple[Point, ...]
+    text: str
+
+
+#: the short text of each kind on the canvas (not translated: symbols)
+DYNAMIC_TEXT = {md.DYN_ABSORBING: "abs", md.DYN_FREE_FIELD: "ff", md.DYN_TIED: "tied",
+                md.DYN_NODE: "k c m", md.DYN_FORCE: "F(t)", md.DYN_TRACTION: "q(t)",
+                md.DYN_DISPLACEMENT: "u(t)", md.DYN_VELOCITY: "v(t)",
+                md.DYN_ACCELERATION: "a(t)", md.DYN_WAVE_VELOCITY: "v(t) in",
+                md.DYN_WAVE_ACCELERATION: "a(t) in"}
+
+
+def dynamic_marks(m: md.Model, stage: int = 0) -> list[DynamicMark]:
+    """The boundaries and the loads acting in ``stage`` if it is dynamic,
+    and the history points always."""
+    out: list[DynamicMark] = []
+    d = m.dynamics
+    dynamic = 0 <= stage < len(m.stages) and m.stages[stage].dynamic
+
+    def line(x) -> tuple[Point, ...]:
+        if x.vertex is not None:
+            return (tuple(x.vertex),)
+        b, segs = _span_segments(m, x.span)
+        if b is None or not segs:
+            return ()
+        return tuple(b.segment(j)[0] for j in segs) + (b.segment(segs[-1])[1],)
+
+    if dynamic:
+        for what, items in (("boundary", d.boundaries), ("load", d.loads)):
+            for i, x in enumerate(items):
+                if stage < len(x.active) and not x.active[stage]:
+                    continue
+                pts = line(x)
+                if pts:
+                    text = DYNAMIC_TEXT.get(x.kind, x.kind)
+                    if what == "load" and x.function:
+                        text += f" [{x.function}]"
+                    out.append(DynamicMark(what, i, x.kind, pts, text))
+    for i, p in enumerate(d.points):
+        out.append(DynamicMark("point", i, "point", (tuple(p.point),), p.name or str(i + 1)))
     return out

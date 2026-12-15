@@ -231,4 +231,28 @@ ES = {
         'Añadir grieta de tracción',
     'Laboratory Test...':
         'Ensayo de laboratorio...',
+    # the steps of the dynamic analysis (spec 028)
+    "Dynamic settings": "Ajustes dinámicos",
+    "Dynamic stage": "Fase dinámica",
+    "Time function": "Función del tiempo",
+    "Import record": "Importar registro",
+    "Delete time function": "Borrar función del tiempo",
+    "Dynamic load": "Carga dinámica",
+    "Delete dynamic load": "Borrar carga dinámica",
+    "Dynamic boundary": "Contorno dinámico",
+    "Delete dynamic boundary": "Borrar contorno dinámico",
+    "History points": "Puntos de control",
+    "Delete history point": "Borrar punto de control",
+    # the menus Dynamic of the model and of the interpretation (spec 028, T13, T14)
+    'Dynamic': 'Dinámico',
+    'Dynamic Settings...': 'Ajustes dinámicos...',
+    'Dynamic Stages...': 'Fases dinámicas...',
+    'Time Functions...': 'Funciones del tiempo...',
+    'Dynamic Loads...': 'Cargas dinámicas...',
+    'Dynamic Boundaries...': 'Contornos dinámicos...',
+    'History Points...': 'Puntos de control...',
+    'Natural Frequencies...': 'Frecuencias naturales...',
+    'Histories and Spectrum...': 'Historias y espectro...',
+    'How the Dynamic Stages Were Solved...': 'Cómo se resolvieron las fases dinámicas...',
+    'Export the Histories...': 'Exportar las historias...',
 }

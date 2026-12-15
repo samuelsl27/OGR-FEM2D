@@ -61,19 +61,35 @@ propone la rama corta (AGENTS.md).
 
 ## Parte C — v0.0.126: el modelo, el archivo, los resultados y las operaciones
 
-- [ ] T9. **El modelo y su traducción** (D8–D18, D22, D24), con sus reglas y sus avisos.
-- [ ] T10. **El archivo 25 y la huella** (D25).
-- [ ] T11. **Los resultados**: `/stages/NNNN/dynamic`, las historias, el CSV y el espectro (D20, D21).
-- [ ] T12. **Las operaciones, el informe** y el cierre de la parte C.
+- [x] T9. **El modelo y su traducción** (D8–D18, D22, D24), con sus reglas y sus avisos.
+- [x] T10. **El archivo 25 y la huella** (D25).
+- [x] T11. **Los resultados**: `/stages/NNNN/dynamic`, las historias, el CSV y el espectro (D20, D21).
+- [x] T12. **Las operaciones, el informe** y el cierre de la parte C.
+
+  *T9 a T12 hechas el 2026-12-15* (CHANGELOG_v0.0.126): el modelo (`Model.dynamics`, `Stage.dynamic`), su
+  traducción, el archivo 25, la huella, los resultados (`/stages/NNNN/dynamic`, las magnitudes de los
+  nudos, las historias y el espectro) y 16 operaciones; 42 tests. Mutaciones, en el changelog.
 
 ## Parte D — v0.0.127: la ventana
 
-- [ ] T13. **El menú Dinámico, sus diálogos y sus marcas** (D23).
-- [ ] T14. **Las historias, el espectro y las magnitudes en la interpretación**; la traducción; la
+- [x] T13. **El menú Dinámico, sus diálogos y sus marcas** (D23).
+- [x] T14. **Las historias, el espectro y las magnitudes en la interpretación**; la traducción; la
   lista por componente; el cierre de la parte D.
+
+  *T13 y T14 hechas el 2026-12-15* (CHANGELOG_v0.0.127): el menú Dinámico con siete diálogos, las
+  marcas del lienzo y el menú Dinámico de la interpretación (historias, espectro, cómo se resolvió
+  cada fase y la tabla); `results_open` da el `dynamic` de cada fase; 23 tests; dos hallazgos del
+  diálogo (el orden de las fases y la casilla del vértice). Mutaciones, en el changelog.
 
 ## Parte E — v0.0.128: los casos y el cierre
 
-- [ ] T15. **070 a 074**: los modelos, la medida y los tests.
-- [ ] T16. **Cierre**: «Los RF, uno a uno» en `spec.md`; las fichas `VER-DYN`; el plan de desarrollo; el
+- [x] T15. **070 a 074**: los modelos, la medida y los tests.
+- [x] T16. **Cierre**: «Los RF, uno a uno» en `spec.md`; las fichas `VER-DYN`; el plan de desarrollo; el
   changelog, la versión 0.0.128, la suite entera.
+
+  *T15 y T16 hechas el 2026-12-15* (CHANGELOG_v0.0.128): los cinco casos, construidos por el programa
+  con la malla mapeada de cada uno y guardados en su carpeta, **cumplen** todos dentro de las
+  tolerancias escritas antes de medir (070, la historia a 0.12 %; 071, la media cuadrática a 3.1 %;
+  072, 4·10⁻⁵; 073, la llegada a 0.14 %; 074, 0.83 % y 3.8 % en el punto lejano); 7 tests. RF-5 queda
+  en parte (sin test dinámico con bulones ni juntas). Las partes C, D y E van en un commit: la suite de
+  la parte C vio la leyenda sin velocidades antes de su commit.

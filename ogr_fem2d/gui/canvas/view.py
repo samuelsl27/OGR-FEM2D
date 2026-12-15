@@ -72,6 +72,9 @@ WATER_PENS = {md.WATER_TABLE: ("#1565c0", "#64b5f6"), md.PIEZOMETRIC: ("#00897b"
 WATER_MARK_PX = 7.0
 #: the flow (spec 017; light, dark): its conditions and the discharge sections
 FLOW_PEN = ("#0277bd", "#4fc3f7")
+#: the dynamic analysis (spec 028, T13): its boundaries and loads, and its history points
+DYNAMIC_PEN = ("#e65100", "#ffb74d")
+HISTORY_PEN = ("#4e342e", "#bcaaa4")
 SECTION_PEN = ("#2e7d32", "#a5d6a7")
 REGION_ALPHA = 0.55
 ZOOM_STEP = 1.15
@@ -219,6 +222,7 @@ class ModelView(QGraphicsView):
         self.discretization_item = None
         self.condition_items, self.load_items = [], []
         self.flow_items = []
+        self.dynamic_items = []
         self.liner_items = []
         self.bolt_items = []
         self.ssr_area_items = {}
@@ -271,6 +275,7 @@ class ModelView(QGraphicsView):
         self._draw_ssr_areas()
         self._draw_water()
         self._draw_flow()
+        self._draw_dynamic()
         self._draw_seismic(box)
 
     def _draw_seismic(self, box) -> None:
@@ -375,6 +380,50 @@ class ModelView(QGraphicsView):
             label.setZValue(4)
             self.scene().addItem(label)
             self.flow_items.append((item, label))
+
+    def _draw_dynamic(self) -> None:
+        """The dynamic analysis (spec 028, T13): in a dynamic stage, every
+        boundary and load acting in it, a dashed orange line along its
+        stretch or a square at its vertex, with its kind (abs, ff, tied,
+        u(t), a(t)...); the history points, a cross with their name, in
+        every stage."""
+        self.dynamic_items = []
+        s = MARK_PX
+        for mk in marks.dynamic_marks(self.model, self.stage or 0):
+            point = mk.what == "point"
+            if len(mk.line) > 1:
+                pen = self._pen(DYNAMIC_PEN, 3.0)
+                pen.setStyle(Qt.PenStyle.DashLine)
+                item = QGraphicsPathItem(_path(list(mk.line), False))
+                item.setPen(pen)
+                at = mk.line[len(mk.line) // 2]
+            else:
+                shape = QPainterPath()
+                if point:
+                    shape.moveTo(-s, -s)
+                    shape.lineTo(s, s)
+                    shape.moveTo(-s, s)
+                    shape.lineTo(s, -s)
+                else:
+                    shape.addRect(QRectF(-s / 2, -s / 2, s, s))
+                item = QGraphicsPathItem(shape)
+                item.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
+                item.setPos(QPointF(*mk.line[0]))
+                item.setPen(self._pen(HISTORY_PEN if point else DYNAMIC_PEN, 2.0))
+                at = mk.line[0]
+            item.setData(0, ("dynamic_" + mk.what, mk.index, mk.kind))
+            item.setToolTip((tr("History point %s") if point else
+                             tr("Dynamic boundary %s") if mk.what == "boundary" else
+                             tr("Dynamic load %s")) % mk.text)
+            item.setZValue(5)
+            self.scene().addItem(item)
+            label = QGraphicsSimpleTextItem(mk.text)
+            label.setBrush(QBrush(self._pen(HISTORY_PEN if point else DYNAMIC_PEN).color()))
+            label.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
+            label.setPos(*at)
+            label.setZValue(5)
+            self.scene().addItem(label)
+            self.dynamic_items.append((item, label))
 
     def _draw_water(self) -> None:
         """The water surfaces (spec 010): a line in the colour of its kind

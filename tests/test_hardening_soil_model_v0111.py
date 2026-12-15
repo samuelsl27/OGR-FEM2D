@@ -103,7 +103,7 @@ class TestTheFile:
             assert md.problems(m) == [], md.problems(m)
             text = ogr_file.dumps(m)
             d = json.loads(text)
-            assert d["format_version"] == 24 and d["materials"][0]["law"] == md.HARDENING_SOIL
+            assert d["format_version"] == 25 and d["materials"][0]["law"] == md.HARDENING_SOIL
             assert set(d["materials"][0]["parameters"]) == set(md.LAW_PARAMETERS[md.HARDENING_SOIL])
             back = ogr_file.loads(text)
             assert back == m and ogr_file.dumps(back) == text
@@ -112,6 +112,7 @@ class TestTheFile:
         d = json.loads(ogr_file.dumps(_with(**GIVEN)))
         d["format_version"] = 21
         d.pop("statistics")                             # spec 027
+        _format.without_25(d)                           # spec 028
         try:
             ogr_file.loads(json.dumps(d))
         except ogr_file.FileFormatError as err:
@@ -121,6 +122,7 @@ class TestTheFile:
         d = json.loads(ogr_file.dumps(_models.tunnel()))
         d["format_version"] = 21
         d.pop("statistics")                             # spec 027
+        _format.without_25(d)                           # spec 028
         assert ogr_file.loads(json.dumps(d)) == _models.tunnel()      # read the same
 
 

@@ -41,4 +41,7 @@ cuadrática y 5 % en máximo**, del pico de cada punto.
 
 ## Seguimiento
 
-- [ ] Medido (spec 028, T15).
+- [x] Medido (spec 028, T15, 2026-12-15, v0.0.128): **cumple**. El modelo, en `modelo.ogrfem2d`
+  (4320 T6, 800 pasos; minuto y medio). En media cuadrática, 0.24, 0.29 y 0.83 % del pico de cada
+  punto; en máximo, 1.2, 1.5 y 3.8 %; como estimó el prototipo (0.11, 0.24 y 0.82 %; 1.4, 2.0 y
+  3.5 %), y el del punto lejano, del contorno. Lo mide `tests/test_cases_070_074_v0128.py`.

@@ -37,6 +37,14 @@ MAPPED = {
     "project_settings": "project_settings",
     "solver_settings": "analysis_configure",
     "ssr_settings": "ssr_configure",
+    # the dynamic analysis (spec 028, T13)
+    "dynamic_settings": "dynamic_settings",
+    "dynamic_stages": "stage_dynamic",
+    "time_functions": "time_function_set",
+    "dynamic_loads": "dynamic_load_set",
+    "dynamic_boundaries": "dynamic_boundary_set",
+    "history_points": "history_point_add",
+    "natural_frequencies": "natural_frequencies",
     # the probabilistic analysis (spec 027, T8)
     "statistics_settings": "statistics_configure",
     "random_variables": "random_variable_set",

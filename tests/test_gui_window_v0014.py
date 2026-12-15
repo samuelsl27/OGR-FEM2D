@@ -72,7 +72,7 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         # the catalogue's names that are the same in Spanish (T31)
         "Sigma xx", "Sigma r (radial)", "Sigma yy", "Sigma z (axial)", "Tau xy", "Tau rz",
         # the report's lines that are the same in Spanish (T33)
-        "m, kN, kPa, kN/m3", "material", "no", "spec 003", "{stage}: {value}", "{state}",
+        "m, kN, kPa, kN/m3", "material", "no", "spec 003", "spec 028, D9", "{stage}: {value}", "{state}",
         "{state}: {message}", "{value} ({why})", "{stages}",
         # the names of the laws and the symbols of Hoek-Brown (spec 008, T20)
         "Mohr-Coulomb", "Drucker-Prager", "mb", "s", "a", "mi",
@@ -98,6 +98,8 @@ SAME = {"Material", "X (%s)", "Y (%s)", "General", "K", "Kz", "Material %d", "ve
         # spec 018 (T10, T11): a symbol with its unit, a time, the four chi by
         # their authors and formulas, the same in Spanish
         "mv (1/kPa)", "material {material}: mv (1/kPa)", "(t = %s s)",
+        # spec 028 (T13): the components and the coefficients of Rayleigh, symbols
+        "x", "y", "α", "β",
         "Bishop (1959): χ = Sr", "Bolzon et al. (1996): χ = Se",
         "Gudehus (1995): χ = Sr (2 − Sr)", "Khalili et al. (2004): χ = (s/se)^−0.55",
         # spec 022 (T10): the symbols of the anisotropic material and of the test,
@@ -125,7 +127,8 @@ class TestMenus:
             titles = [a.text() for a in w.menuBar().actions()]
             # RF-13, as the spec writes it (and the reference program has it)
             assert titles == ["File", "Edit", "View", "Analysis", "Boundaries", "Mesh", "Loading",
-                              "Displacements", "Support", "Groundwater", "Statistics", "Properties",
+                              "Displacements", "Support", "Groundwater", "Dynamic", "Statistics",
+                              "Properties",
                               "Tools", "Window", "Help"]
             for menu, (key, _text, why) in menus.FUTURE.items():
                 entries = [a for a in w._menus[menu].actions() if not a.isSeparator()]
