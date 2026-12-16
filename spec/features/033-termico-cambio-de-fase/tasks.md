@@ -69,8 +69,8 @@ propone la rama corta (AGENTS.md).
 
 - [x] T13. **Los casos 084 a 086** medidos contra su referencia con su tolerancia escrita antes; las
   fichas con su «Seguimiento».
-- [ ] T14. **Cierre de la spec**: los RF uno a uno, el changelog, la suite entera, y el OK de la
+- [x] T14. **Cierre de la spec**: los RF uno a uno, el changelog, la suite entera, y el OK de la
   propietaria a D1–D24.
 
   *T1b y T13 hechas el 2026-12-16* (CHANGELOG_v0.0.159): los tres casos cumplen, con los números del
-  prototipo; T14, a falta del OK de la propietaria.
+  prototipo. T14: cerrada por la propietaria el 2026-12-16, D1–D24 aprobadas.

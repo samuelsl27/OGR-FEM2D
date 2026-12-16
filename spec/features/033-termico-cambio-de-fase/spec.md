@@ -1,6 +1,10 @@
 # Spec 033 — Térmico: cambio de fase y leyes de propiedades térmicas
 
-> **Hecha el 2026-12-16** (v0.0.156 a v0.0.159), **a falta del OK de la propietaria a D1–D24**: los
+> **Cerrada por la propietaria el 2026-12-16** («Apruebo y cierra»): D1–D24 aprobadas; hecha en
+> v0.0.156 a v0.0.159 (commit 76a2eef). Quedan dichos, sin hacer: el test de cancelación que compara
+> con el reloj fuera del tramo en serie y el banco sin correr (CHANGELOG_v0.0.159).
+>
+> **Hecha el 2026-12-16** (v0.0.156 a v0.0.159): los
 > casos 084 a 086 cumplen con los números del prototipo, escrito antes de medir (en 084 y 085 el error del
 > programa es el del prototipo a sus cifras). Lo encontrado: la «compensación de entalpía» de la referencia
 > tiene formulación publicada (Tubini et al. 2021); **esa fuente tiene el signo de Q del NCZ cambiado**
@@ -235,7 +239,7 @@ del flujo, la curva desde la retención) son la 034; los contornos especiales, l
 
 ## Criterios de finalización
 
-- [ ] D1–D24 aprobadas por la propietaria
+- [x] D1–D24 aprobadas por la propietaria (2026-12-16)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
 - [x] Cada ley y cada curva, probada en un punto contra su fuente (regla 8)
 - [x] Los casos 084–086 dentro de tolerancia, con su malla y su elemento fijados (regla 9)
