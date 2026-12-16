@@ -106,10 +106,14 @@ class TestTheStop:
             o.w.compute()
             win = o.w.compute_window
             job = o.w.session.ws.jobs.get(win.followed)
-            deadline = time.monotonic() + 120.0
+            began = time.monotonic()
+            deadline = began + 120.0
+            turns, slowest, last = 0, 0.0, began
             while time.monotonic() < deadline:
                 APP.processEvents()
                 win.poll()
+                now = time.monotonic()
+                turns, slowest, last = turns + 1, max(slowest, now - last), now
                 prog = win._progress.get(win.followed, {})
                 # a job waits "queued" until the pool of processes has room for it:
                 # with the machine busy (the suite in 8 processes) it starts so, and
@@ -118,8 +122,12 @@ class TestTheStop:
                         or job.status()["state"] not in ("queued", "running"):
                     break
                 time.sleep(0.05)
+            st = job.status()
             assert win._progress.get(win.followed, {}).get("event") == calc.SSR_TRIAL, \
-                (job.status()["state"], win._progress.get(win.followed))
+                (st["state"], win._progress.get(win.followed), "job %s s" % st.get("elapsed_s"),
+                 "loop %.2f s, %d turns, slowest %.2f s" % (time.monotonic() - began, turns,
+                                                           slowest),
+                 {k: st.get(k) for k in ("summary", "result") if k in st})
             win.cancel()
             win.wait()
             assert job.status()["state"] == "cancelled"

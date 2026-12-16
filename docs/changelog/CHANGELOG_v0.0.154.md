@@ -65,3 +65,19 @@ cola queda descartada**: el trabajo no estaba en `queued`, había **terminado** 
 ventana oyera ningún progreso, así que el cálculo entero (la fase y el SSR) acabó antes del primer
 sondeo del test, o el sondeo no llegó en todo ese tiempo. Sin corregir: falta saber cuál de las dos,
 y es de la propietaria decidir si se sigue.
+
+## Después del commit: el test del SSR, investigado (a petición de la propietaria)
+
+- El test dice ahora, si falla, además del estado y el último progreso, cuánto duró el trabajo,
+  cuánto el bucle, cuántas vueltas dio y la más lenta: lo que falta para saber si el cálculo acabó
+  antes del primer sondeo o si el bucle se quedó parado.
+- **No se reproduce fuera de la suite**: 25 repeticiones seguidas en un proceso, con la suite entera
+  corriendo a la vez, pasaron todas (3,1 a 3,7 s cada una). La suite instrumentada (2788 tests)
+  tampoco lo reprodujo: pasó.
+- **El equipo estaba cargado por otros programas**, y eso explica los fallos de recursos de estos
+  días (WinError 1450 en el caso 069, la primera apertura del caso 005 en 1,2 s y, en esta suite,
+  un `MemoryError` al reservar 5 MiB en `test_the_reference_takes_it_too`): había **16 procesos
+  huérfanos de `multiprocessing` de un Python 3.12** (el de `uv`, no el de este proyecto) del 14 de
+  diciembre, sin padre, con 24,8 GB de memoria comprometida, y mientras corría la suite **la suite
+  de OGR-SupraBlock** estaba en marcha con su propio grupo de procesos; además, una docena de
+  servidores MCP de OGR Slip2D. Ninguno es de esta sesión: no se han cerrado.
