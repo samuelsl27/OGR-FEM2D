@@ -1,6 +1,8 @@
 # Spec 035 — Térmico: contornos especiales
 
-> **Hecha el 2026-12-16** (v0.0.166 a v0.0.169), **para el OK de la propietaria a D1–D30**: los casos 090
+> **Cerrada por la propietaria el 2026-12-16** («Las apruebo»): D1–D30 aprobadas.
+>
+> **Hecha el 2026-12-16** (v0.0.166 a v0.0.169): los casos 090
 > y 091 cumplen con las tolerancias escritas antes (090 al redondeo en el estacionario y a 0.017 °C de
 > 0.0256 en el transitorio; 091 a menos de 10⁻⁶ °C de la raíz). Lo encontrado: la corrección de
 > estabilidad de la referencia (T12, ec. 2.19) es la inversa de la de su fuente en la estable; su G_sc
@@ -196,7 +198,7 @@ de pendientes (`spec/pendientes.md`).
 
 ## Criterios de finalización
 
-- [ ] D1–D30 aprobadas por la propietaria
+- [x] D1–D30 aprobadas por la propietaria (2026-12-16)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
 - [x] El contacto, el factor n y el balance superficial, probados contra su fuente o su deducción (regla 8)
 - [x] Los casos 090 y 091 dentro de tolerancia, con su malla y su elemento fijados (regla 9)

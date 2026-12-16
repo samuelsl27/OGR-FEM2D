@@ -69,10 +69,10 @@ propone la rama corta (AGENTS.md).
 
 - [x] T13. **Los casos 090 y 091** medidos contra su referencia con su tolerancia escrita antes; las
   fichas con su «Seguimiento»; el tema de ayuda.
-- [ ] T14. **Cierre de la spec**: los RF uno a uno, el registro de pendientes, el changelog, la suite
+- [x] T14. **Cierre de la spec**: los RF uno a uno, el registro de pendientes, el changelog, la suite
   entera, y el OK de la propietaria a D1–D30.
 
   *T1b y T13 hechas el 2026-12-16* (CHANGELOG_v0.0.169): los dos casos cumplen con las tolerancias escritas
   antes (el transitorio de 090, tras corregir antes de medir lo que el plan pedía: la malla de T3 mapeada no
   es una de una dimensión); el tema de ayuda. T14: los RF, el registro de pendientes (035-08 a 035-13) y la
-  suite entera, hechos; **falta el OK de la propietaria a D1–D30**.
+  suite entera, hechos; cerrada por la propietaria el 2026-12-16 («Las apruebo»), D1–D30 aprobadas.
