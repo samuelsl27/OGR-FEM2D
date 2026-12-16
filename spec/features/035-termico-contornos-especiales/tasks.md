@@ -19,7 +19,7 @@ propone la rama corta (AGENTS.md).
   en su `00_LEEME.md`, con lo que falta.
 - [x] T1. **Las comprobaciones**: la junta y el factor n; el FAO-56, la columna con el balance y el
   Picard.
-- [ ] T1b. **Los casos 090 y 091 escritos antes de medir el programa** (D26), con el prototipo del
+- [x] T1b. **Los casos 090 y 091 escritos antes de medir el programa** (D26), con el prototipo del
   transitorio de 090.
 
 ## Parte A — v0.0.166: el motor
@@ -58,13 +58,21 @@ propone la rama corta (AGENTS.md).
 
 ## Parte C — v0.0.168: la ventana
 
-- [ ] T11. **Los diálogos** (D25): rejillas, climas, ajustes (estática), propiedades (rejilla),
+- [x] T11. **Los diálogos** (D25): rejillas, climas, ajustes (estática), propiedades (rejilla),
   condiciones (termosifón, balance, factores n, función de h), juntas (aislamiento).
-- [ ] T12. **Cierre de la parte C**: la lista de la guía de interfaz, el changelog, la suite entera.
+- [x] T12. **Cierre de la parte C**: la lista de la guía de interfaz, el changelog, la suite entera.
+
+  *T11 y T12 hechas el 2026-12-16* (CHANGELOG_v0.0.168): 6 tests y cuatro mutaciones; las entradas
+  nuevas del menú Térmico, con su consejo y su ayuda.
 
 ## Parte D — v0.0.169: los casos y el cierre
 
-- [ ] T13. **Los casos 090 y 091** medidos contra su referencia con su tolerancia escrita antes; las
+- [x] T13. **Los casos 090 y 091** medidos contra su referencia con su tolerancia escrita antes; las
   fichas con su «Seguimiento»; el tema de ayuda.
 - [ ] T14. **Cierre de la spec**: los RF uno a uno, el registro de pendientes, el changelog, la suite
   entera, y el OK de la propietaria a D1–D30.
+
+  *T1b y T13 hechas el 2026-12-16* (CHANGELOG_v0.0.169): los dos casos cumplen con las tolerancias escritas
+  antes (el transitorio de 090, tras corregir antes de medir lo que el plan pedía: la malla de T3 mapeada no
+  es una de una dimensión); el tema de ayuda. T14: los RF, el registro de pendientes (035-08 a 035-13) y la
+  suite entera, hechos; **falta el OK de la propietaria a D1–D30**.

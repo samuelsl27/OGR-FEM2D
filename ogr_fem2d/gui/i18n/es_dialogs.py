@@ -2905,4 +2905,115 @@ ES = {
     'The end of each stage, in the unit of time of the project (Analysis > Project Settings), from the start of the transient flow. The times grow strictly; only the first stage may have 0, and then it is the steady flow of its conditions.': 'El final de cada fase, en la unidad de tiempo del proyecto (Análisis > Ajustes del proyecto), desde el inicio del flujo transitorio. Los tiempos crecen estrictamente; solo la primera fase puede tener 0, y entonces es el flujo estacionario de sus condiciones.',
     'Ks (%s)': 'Ks (%s)',
     'suction (kPa), k (%s): one point per line': 'succión (kPa), k (%s): un punto por línea',
+    # spec 035 (D25): the special thermal boundaries
+    'Without heat transfer':
+        'Sin transferencia de calor',
+    'Static temperature: no heat is solved':
+        'Temperatura estática: no se resuelve el calor',
+    "Every stage takes the temperature given by its materials (their grid, their own initial temperature, or the model's), for the results and the thermal strain. Not transient, without advection and without active thermal conditions.":
+        'Cada fase toma la temperatura dada por sus materiales (su rejilla, su temperatura inicial propia o la del modelo), para los resultados y la deformación térmica. Ni transitorio, ni advección, ni condiciones térmicas activas.',
+    'The temperature given by a grid (Thermal > Temperature Grids): the start of a transient, or the static one, in place of its own initial temperature.':
+        'La temperatura dada por una rejilla (Térmico > Rejillas de temperatura): el comienzo de un transitorio, o la estática, en lugar de su temperatura inicial propia.',
+    'Its temperature from a grid':
+        'Su temperatura de una rejilla',
+    'Function of time of h (it multiplies h)':
+        'Función del tiempo de h (multiplica h)',
+    "n-factor of freezing n_f (the value is the air's)":
+        'Factor n de helada n_f (el valor es el del aire)',
+    'n-factor of thawing n_t':
+        'Factor n de deshielo n_t',
+    'It works with the air at or below (°C; no default)':
+        'Trabaja con el aire a o por debajo de (°C; sin defecto)',
+    'and the ground warmer than the air by (°C; no default)':
+        'y el terreno más caliente que el aire en (°C; sin defecto)',
+    'Climate (Thermal > Climates)':
+        'Clima (Térmico > Climas)',
+    'Temperature Grids':
+        'Rejillas de temperatura',
+    'Grid (a new name adds one)':
+        'Rejilla (un nombre nuevo añade una)',
+    'Choose a method':
+        'Elija un método',
+    'x (m), y (m), T (°C): one point per line':
+        'x (m), y (m), T (°C): un punto por línea',
+    'Climates':
+        'Climas',
+    'Climate (a new name adds one)':
+        'Clima (un nombre nuevo añade uno)',
+    'Stability of the air':
+        'Estabilidad del aire',
+    'Solar radiation':
+        'Radiación solar',
+    'Delete Climate':
+        'Borrar clima',
+    "A grid gives a material its temperature (Thermal Properties): the start of a transient, or the static one. Its method has no default; outside the hull of a TIN, or where a spline cannot be solved, the core's secondary method answers, and it is said.":
+        'Una rejilla da a un material su temperatura (Propiedades térmicas): el comienzo de un transitorio, o la estática. Su método no tiene defecto; fuera de la envolvente de un TIN, o donde un spline no se resuelve, responde el método secundario del núcleo, y se dice.',
+    'The grid needs a name.':
+        'La rejilla necesita un nombre.',
+    'The surface energy balance of Saito and Šimůnek (2009): G = (1 − α)S + ε_s ε_a σT_a⁴ − ε_s σT_s⁴ − C_a(T_s − T_a)/r_a − ρ_w L_w E, the heat into the ground. The values without a default are given; those of bare soil (d = 0, z_H = z_m = 0.001 m), the Richardson number, the FAO-56 a_s = 0.25 and b_s = 0.50 and no evaporation go with the result.':
+        'El balance energético superficial de Saito y Šimůnek (2009): G = (1 − α)S + ε_s ε_a σT_a⁴ − ε_s σT_s⁴ − C_a(T_s − T_a)/r_a − ρ_w L_w E, el calor que entra en el terreno. Los valores sin defecto se dan; los de suelo desnudo (d = 0, z_H = z_m = 0.001 m), el número de Richardson, a_s = 0.25 y b_s = 0.50 del FAO-56 y la evaporación nula van con el resultado.',
+    'The climate needs a name.':
+        'El clima necesita un nombre.',
+    'A box does not hold a number, or no climate is chosen.':
+        'Una casilla no tiene un número, o no se ha elegido el clima.',
+    'A line is not three numbers.':
+        'Una línea no son tres números.',
+    '   its function of time':
+        '   su función del tiempo',
+    'Thermosyphon on a segment (temperature of the air, °C)':
+        'Termosifón en un tramo (temperatura del aire, °C)',
+    'Surface energy balance on a segment (its climate)':
+        'Balance energético superficial en un tramo (su clima)',
+    'Triangles (TIN)':
+        'Triángulos (TIN)',
+    'Linear with the elevation':
+        'Lineal con la cota',
+    'Air temperature (°C)':
+        'Temperatura del aire (°C)',
+    'Wind speed at the reference height (m/s)':
+        'Velocidad del viento a la altura de referencia (m/s)',
+    'Emissivity of the soil ε_s':
+        'Emisividad del suelo ε_s',
+    'Emissivity of the air ε_a':
+        'Emisividad del aire ε_a',
+    'Heat capacity of the air C_a (J/m³/°C)':
+        'Capacidad calorífica del aire C_a (J/m³/°C)',
+    'Reference height z_ref (m)':
+        'Altura de referencia z_ref (m)',
+    'Displacement d (m)':
+        'Desplazamiento d (m)',
+    'Roughness for the heat z_H (m)':
+        'Rugosidad para el calor z_H (m)',
+    'Roughness for the momentum z_m (m)':
+        'Rugosidad para la cantidad de movimiento z_m (m)',
+    'Solar radiation measured (W/m²)':
+        'Radiación solar medida (W/m²)',
+    'Latitude (degrees, north positive)':
+        'Latitud (grados, norte positivo)',
+    'Day of the year at t = 0':
+        'Día del año en t = 0',
+    'Fraction of sunshine n/N':
+        'Fracción de insolación n/N',
+    "Ångström's a_s":
+        'a_s de Ångström',
+    "Ångström's b_s":
+        'b_s de Ångström',
+    'Evaporation (m/s of water)':
+        'Evaporación (m/s de agua)',
+    'Corrected by the Richardson number':
+        'Corregida por el número de Richardson',
+    'Calculated by the FAO-56':
+        'Calculada con el FAO-56',
+    'The heat (thermal analysis)':
+        'El calor (análisis térmico)',
+    'Insulation':
+        'Aislamiento',
+    'Conductance h_j (W/m²/°C; no default)':
+        'Conductancia h_j (W/m²/°C; sin defecto)',
+    'None: the heat crosses as if there were no joint':
+        'Ninguno: el calor cruza como si no hubiera junta',
+    'Perfect: no heat crosses':
+        'Perfecto: no cruza calor',
+    'Through a conductance':
+        'Por una conductancia',
 }

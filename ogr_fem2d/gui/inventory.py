@@ -95,6 +95,8 @@ MAPPED = {
     "thermal_property": "thermal_property_set",
     "thermal_condition": "thermal_condition_set",
     "thermal_conditions": "thermal_condition_set",
+    "temperature_grids": "temperature_grid_set",        # spec 035, D25
+    "climates": "climate_set",
     "delete_thermal_condition": "thermal_condition_delete",
     "thermal_functions": "time_function_set",
     "thermal_points": "history_point_add",

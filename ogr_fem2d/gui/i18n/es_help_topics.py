@@ -116,4 +116,10 @@ ES = {
         'El calor que lleva el agua: la velocidad de Darcy del flujo de cada fase en la ecuación del calor (convección forzada), estacionario o transitorio, con agua que se hiela o sin ella; el calor que trae, en el balance, y el número de Péclet de celda, dicho donde pasa de 1.',
     'Off; ρ_w and c_w of the constants of the water; Galerkin without stabilization; with a transient flow, the velocity at the end of the stage.':
         'Desactivada; ρ_w y c_w de las constantes del agua; Galerkin sin estabilización; con un flujo transitorio, la velocidad del final de la fase.',
+    'Heat: the special boundaries':
+        'Calor: los contornos especiales',
+    'A joint that insulates (perfect or through a conductance), a temperature given by a grid (the start of a transient, or the static temperature without heat transfer), the n-factors of a temperature, a convection whose h changes with the time, a thermosyphon that works by its rule, and the surface energy balance of a climate (the radiation, the sensible heat with the stability of the air and the evaporation).':
+        'Una junta que aísla (perfecta o por una conductancia), una temperatura dada por una rejilla (el comienzo de un transitorio, o la temperatura estática sin transferencia de calor), los factores n de una temperatura, una convección cuyo h cambia con el tiempo, un termosifón que trabaja por su regla y el balance energético superficial de un clima (la radiación, el calor sensible con la estabilidad del aire y la evaporación).',
+    'A joint does not insulate; the n-factors 1; bare soil (d = 0, z_H = z_m = 0.001 m), the Richardson number, the FAO-56 a_s = 0.25 and b_s = 0.50 and no evaporation; no default for the conductance, the rule of a thermosyphon, the emissivities, C_a, z_ref nor the method of a grid.':
+        'Una junta no aísla; los factores n, 1; suelo desnudo (d = 0, z_H = z_m = 0.001 m), el número de Richardson, a_s = 0.25 y b_s = 0.50 del FAO-56 y sin evaporación; sin defecto la conductancia, la regla de un termosifón, las emisividades, C_a, z_ref ni el método de una rejilla.',
 }

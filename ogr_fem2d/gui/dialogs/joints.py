@@ -63,6 +63,10 @@ NUMBERS = (("kn", "Normal stiffness kn", Q.JOINT_STIFFNESS),
 MC = ("cohesion", "phi", "tension")
 BB = ("jrc", "jcs", "phi_r", "max_angle")
 MC_RESIDUAL = ("residual_cohesion", "residual_phi", "residual_tension")
+#: how the joint lets the heat cross (spec 035, D3), as the dialog says it
+INSULATIONS = (("none", "None: the heat crosses as if there were no joint"),
+               ("perfect", "Perfect: no heat crosses"),
+               ("conductance", "Through a conductance"))
 
 
 def _shown(m, value, q) -> str:
@@ -134,6 +138,16 @@ class JointPropertiesDialog(QDialog):
             right.addWidget(box)
         self.ssr = QCheckBox(tr("The strength reduction (SSR) reduces it"))
         right.addWidget(self.ssr)
+        # spec 035 (D3, D25): the heat across the joint
+        heat = QGroupBox(tr("The heat (thermal analysis)"))
+        heat_form = QFormLayout(heat)
+        self.insulation = QComboBox()
+        for key, text in INSULATIONS:
+            self.insulation.addItem(tr(text), key)
+        heat_form.addRow(tr("Insulation"), self.insulation)
+        self.conductance = QLineEdit()
+        heat_form.addRow(tr("Conductance h_j (W/m²/°C; no default)"), self.conductance)
+        right.addWidget(heat)
         note = QLabel(tr(
             "Tension positive in the engine; an open joint carries no traction. The stiffnesses "
             "by default are those of the program of reference, and go with the result."))
@@ -152,6 +166,7 @@ class JointPropertiesDialog(QDialog):
         self.delete_button.clicked.connect(self.delete)
         self.list.currentRowChanged.connect(self._show)
         self.criterion.currentIndexChanged.connect(self._enable)
+        self.insulation.currentIndexChanged.connect(self._enable)
         self.residual.toggled.connect(self._enable)
         self._colour = md.JointProperty("").color
         self.current: Optional[str] = None
@@ -176,7 +191,7 @@ class JointPropertiesDialog(QDialog):
         m = self._model()
         on = 0 <= k < len(m.joint_properties)
         for w in (self.name, self.colour, self.criterion, self.residual, self.ssr,
-                  self.delete_button, *self.fields.values()):
+                  self.delete_button, self.insulation, self.conductance, *self.fields.values()):
             w.setEnabled(on)
         if not on:
             self.current = None
@@ -191,6 +206,8 @@ class JointPropertiesDialog(QDialog):
             self.fields[key].setText(_shown(m, getattr(p, key), q))
         self.residual.setChecked(p.residual)
         self.ssr.setChecked(p.ssr)
+        self.insulation.setCurrentIndex(max(self.insulation.findData(p.insulation), 0))
+        self.conductance.setText("" if p.conductance is None else repr(p.conductance))
         self._enable()
 
     def _enable(self, *_a) -> None:
@@ -208,6 +225,7 @@ class JointPropertiesDialog(QDialog):
         self.fields["psi"].setEnabled(mc or bb)
         self.residual.setEnabled(mc or bb)
         self.ssr.setEnabled(mc or bb)
+        self.conductance.setEnabled(self.insulation.currentData() == "conductance")
         for key in MC_RESIDUAL:
             on = mc and self.residual.isChecked()
             self.fields[key].setEnabled(on)
@@ -235,6 +253,15 @@ class JointPropertiesDialog(QDialog):
                 out[key] = v
         out["residual"] = self.residual.isChecked() if self.residual.isEnabled() else False
         out["ssr"] = self.ssr.isChecked()
+        out["insulation"] = self.insulation.currentData()
+        text = self.conductance.text().strip()
+        if out["insulation"] == "conductance" and text:
+            try:
+                out["conductance"] = float(text)
+            except ValueError:
+                raise TableError(text) from None
+        else:
+            out["conductance"] = None
         return out
 
     def say(self, text: str) -> None:

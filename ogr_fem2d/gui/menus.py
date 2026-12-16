@@ -86,8 +86,9 @@ MENUS = {
     "Dynamic": ("dynamic_settings", "dynamic_stages", "-", "time_functions", "dynamic_loads",
                 "dynamic_boundaries", "-", "history_points", "-", "natural_frequencies"),
     # the heat (spec 029, T8, D22); its results are in Interpret > Heat
-    "Thermal": ("thermal_settings", "thermal_property", "-", "thermal_condition",
-                "thermal_conditions", "delete_thermal_condition", "-", "thermal_functions",
+    "Thermal": ("thermal_settings", "thermal_property", "temperature_grids", "-",
+                "thermal_condition", "thermal_conditions", "delete_thermal_condition", "climates",
+                "-", "thermal_functions",
                 "thermal_points", "-", "heat_section_add", "heat_sections", "-", "thermal_run"),
     # the probabilistic analysis (spec 027, T8); its results are in Interpret > Statistics
     "Statistics": ("statistics_settings", "random_variables"),

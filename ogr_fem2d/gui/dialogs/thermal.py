@@ -26,6 +26,13 @@ the menu Thermal.
   ``heat_section_delete``.
 * **Compute Heat Only** and **Heat of the Stage**: what ``thermal_run`` or
   ``thermal_results`` said, to read.
+* **Temperature Grids** and **Climates** (spec 035, D25): a grid of
+  temperatures (its points and its method), ONE ``temperature_grid_set`` or
+  ``temperature_grid_delete``; a climate of the surface balance, ONE
+  ``climate_set`` or ``climate_delete``. The static temperature in Thermal
+  Settings, the grid of a material in Thermal Properties, the thermosyphon,
+  the surface balance, the n-factors and the function of h in Add Thermal
+  Condition.
 
 Units: SI (D12). A refusal is said in the dialog, which stays open.
 
@@ -50,7 +57,37 @@ from .flow import _buttons, _checked, _float, _note, _text
 KINDS = ((md.THERMAL_TEMPERATURE, "Temperature (°C)"),
          (md.THERMAL_FLUX, "Heat flux on a segment (W/m², positive into the ground)"),
          (md.THERMAL_NODAL_FLUX, "Heat flux at a vertex (W per metre, positive into the ground)"),
-         (md.THERMAL_CONVECTION, "Convection on a segment (temperature of the medium, °C)"))
+         (md.THERMAL_CONVECTION, "Convection on a segment (temperature of the medium, °C)"),
+         (md.THERMAL_THERMOSYPHON, "Thermosyphon on a segment (temperature of the air, °C)"),
+         (md.THERMAL_SURFACE, "Surface energy balance on a segment (its climate)"))
+#: the methods of a temperature grid (spec 035, D7), as the dialog says them
+GRID_METHODS = (("inverse_distance", "Inverse distance"),
+                ("tin", "Triangles (TIN)"),
+                ("thin_plate_spline", "Thin plate spline (reproduces a plane)"),
+                ("linear_by_elevation", "Linear with the elevation"))
+#: the numbers of a climate (spec 035, D19), as the dialog says them: (key, label,
+#: the key of its function of time or None)
+CLIMATE_NUMBERS = (
+    ("air", "Air temperature (°C)", "air_function"),
+    ("wind", "Wind speed at the reference height (m/s)", "wind_function"),
+    ("albedo", "Albedo", "albedo_function"),
+    ("emissivity_soil", "Emissivity of the soil ε_s", None),
+    ("emissivity_air", "Emissivity of the air ε_a", None),
+    ("air_capacity", "Heat capacity of the air C_a (J/m³/°C)", None),
+    ("reference_height", "Reference height z_ref (m)", None),
+    ("displacement", "Displacement d (m)", None),
+    ("roughness_heat", "Roughness for the heat z_H (m)", None),
+    ("roughness_momentum", "Roughness for the momentum z_m (m)", None),
+    ("solar", "Solar radiation measured (W/m²)", "solar_function"),
+    ("latitude", "Latitude (degrees, north positive)", None),
+    ("day", "Day of the year at t = 0", None),
+    ("sunshine", "Fraction of sunshine n/N", "sunshine_function"),
+    ("a_s", "Ångström's a_s", None),
+    ("b_s", "Ångström's b_s", None),
+    ("evaporation", "Evaporation (m/s of water)", "evaporation_function"))
+STABILITIES = (("richardson", "Corrected by the Richardson number"),
+               ("neutral", "Neutral"))
+SOLAR = (("measured", "Measured"), ("calculated", "Calculated by the FAO-56"))
 #: the constants of the water and of the ice (spec 033, D13), as the dialog says them
 CONSTANTS = (("water_density", "Density of water ρ_w (kg/m³)"),
              ("latent_heat", "Latent heat of fusion L (J/kg)"),
@@ -82,7 +119,7 @@ WATER_NUMBERS = (("porosity", "Porosity n"), ("content", "Water content θ (wate
                  ("surface", "Specific surface S_s (m²/g)"))
 #: their short names on the canvas
 SHORT = {md.THERMAL_TEMPERATURE: "T", md.THERMAL_FLUX: "q", md.THERMAL_NODAL_FLUX: "Q",
-         md.THERMAL_CONVECTION: "h"}
+         md.THERMAL_CONVECTION: "h", md.THERMAL_THERMOSYPHON: "TS", md.THERMAL_SURFACE: "G"}
 
 
 class ThermalSettingsDialog(QDialog):
@@ -152,6 +189,17 @@ class ThermalSettingsDialog(QDialog):
                            "Where the cell Péclet number passes 1 the temperatures may oscillate, "
                            "and it is said. It goes with the result.")))
         lay.addWidget(flowing)
+        # spec 035 (D10): the static temperature
+        still = QGroupBox(tr("Without heat transfer"))
+        sf = QFormLayout(still)
+        self.static = QCheckBox(tr("Static temperature: no heat is solved"))
+        self.static.setChecked(s.static)
+        sf.addRow(self.static)
+        sf.addRow(_note(tr("Every stage takes the temperature given by its materials (their "
+                           "grid, their own initial temperature, or the model's), for the "
+                           "results and the thermal strain. Not transient, without advection "
+                           "and without active thermal conditions.")))
+        lay.addWidget(still)
         d = md.ThermalSettings()
         lay.addWidget(_note(tr("The defaults: θ = %g (implicit), the consistent capacity, %d "
                                "equal steps, tolerance %g °C and %d passes. A boundary without a "
@@ -179,7 +227,7 @@ class ThermalSettingsDialog(QDialog):
                "lumped": self.lumped.isChecked(), "steps": int(self.steps.text()),
                "growth": float(self.growth.text()), "tolerance": float(self.tolerance.text()),
                "max_iterations": int(self.iterations.text()),
-               "advection": self.advection.isChecked()}
+               "advection": self.advection.isChecked(), "static": self.static.isChecked()}
         for key, box in self.constants.items():
             out[key] = float(box.text())
         t0 = _float(self.t0)
@@ -234,6 +282,15 @@ class ThermalPropertyDialog(QDialog):
         form.addRow(tr("Source of heat (W/m³)"), self.source)
         self.initial = QLineEdit()
         form.addRow(tr("Its own initial temperature (°C; empty, the model's)"), self.initial)
+        # spec 035 (D7, D8): its temperature from a grid
+        self.grid = QComboBox()
+        self.grid.addItem(tr("None"), "")
+        for g in m.temperature_grids:
+            self.grid.addItem(g.name or g.id, g.id)
+        self.grid.setToolTip(tr("The temperature given by a grid (Thermal > Temperature Grids): "
+                                "the start of a transient, or the static one, in place of its "
+                                "own initial temperature."))
+        form.addRow(tr("Its temperature from a grid"), self.grid)
         # spec 030 (D5, D10): the thermal expansion of the material
         self.expansion = QLineEdit()
         self.expansion.setToolTip(tr(
@@ -308,6 +365,7 @@ class ThermalPropertyDialog(QDialog):
         self.capacity.setText(_text(p.capacity))
         self.source.setText(_text(p.source))
         self.initial.setText(_text(p.initial))
+        self.grid.setCurrentIndex(max(self.grid.findData(p.grid or ""), 0))
         self.expansion.setText(_text(p.expansion))
         self.clear.setChecked(x is not None and x.thermal is None)
         w = p.freezing
@@ -355,6 +413,8 @@ class ThermalPropertyDialog(QDialog):
                 pts.append([float(a), float(b)])
         out["table"] = pts
         w = self.model.material(out["material"]).thermal if self.material.count() else None
+        if self.grid.currentData() or (w is not None and w.grid):
+            out["grid"] = self.grid.currentData()
         had = w is not None and w.freezing is not None
         if self.water.isChecked():
             out["freezing"] = self.water_changes()
@@ -418,6 +478,25 @@ class ThermalConditionDialog(QDialog):
         for f in m.dynamics.functions:
             self.function.addItem(f.name or f.id, f.id)
         form.addRow(tr("Function of time (it multiplies the value)"), self.function)
+        # spec 035 (D9, D12, D13, D15)
+        self.h_function = QComboBox()
+        self.h_function.addItem(tr("None: constant"), None)
+        for f in m.dynamics.functions:
+            self.h_function.addItem(f.name or f.id, f.id)
+        form.addRow(tr("Function of time of h (it multiplies h)"), self.h_function)
+        self.n_freezing = QLineEdit("1.0")
+        form.addRow(tr("n-factor of freezing n_f (the value is the air's)"), self.n_freezing)
+        self.n_thawing = QLineEdit("1.0")
+        form.addRow(tr("n-factor of thawing n_t"), self.n_thawing)
+        self.maximum = QLineEdit()
+        form.addRow(tr("It works with the air at or below (°C; no default)"), self.maximum)
+        self.difference = QLineEdit()
+        form.addRow(tr("and the ground warmer than the air by (°C; no default)"),
+                    self.difference)
+        self.climate = QComboBox()
+        for c in m.climates:
+            self.climate.addItem(c.name or c.id, c.id)
+        form.addRow(tr("Climate (Thermal > Climates)"), self.climate)
         lay.addLayout(form)
         lay.addWidget(_note(tr("A boundary without a thermal condition is adiabatic; a vertex "
                                "rules over a segment at its node. Then click the segments or the "
@@ -430,22 +509,48 @@ class ThermalConditionDialog(QDialog):
         open_at_content_size(self, QSize(460, 260))
 
     def _visible(self) -> None:
-        self.h.setEnabled(self.kind.currentData() == md.THERMAL_CONVECTION)
+        """Only the boxes of the kind chosen (rule 7)."""
+        kind = self.kind.currentData()
+        exchange = kind in (md.THERMAL_CONVECTION, md.THERMAL_THERMOSYPHON)
+        self.h.setEnabled(exchange)
+        self.h_function.setEnabled(exchange)
+        for w in (self.n_freezing, self.n_thawing):
+            w.setEnabled(kind == md.THERMAL_TEMPERATURE)
+        for w in (self.maximum, self.difference):
+            w.setEnabled(kind == md.THERMAL_THERMOSYPHON)
+        surface = kind == md.THERMAL_SURFACE
+        self.climate.setEnabled(surface)
+        self.value.setEnabled(not surface)
+        self.function.setEnabled(not surface)
 
     def params(self) -> dict:
         kind = self.kind.currentData()
-        out = {"kind": kind, "value": float(self.value.text())}
-        if kind == md.THERMAL_CONVECTION:
+        surface = kind == md.THERMAL_SURFACE
+        out = {"kind": kind, "value": 0.0 if surface else float(self.value.text())}
+        if kind in (md.THERMAL_CONVECTION, md.THERMAL_THERMOSYPHON):
             out["h"] = float(self.h.text())
-        if self.function.currentData() is not None:
+            if self.h_function.currentData() is not None:
+                out["h_function"] = self.h_function.currentData()
+        if self.function.currentData() is not None and not surface:
             out["function"] = self.function.currentData()
+        if kind == md.THERMAL_TEMPERATURE:
+            nf, nt = float(self.n_freezing.text()), float(self.n_thawing.text())
+            if (nf, nt) != (1.0, 1.0):
+                out.update(n_freezing=nf, n_thawing=nt)
+        if kind == md.THERMAL_THERMOSYPHON:
+            out.update(maximum=float(self.maximum.text()),
+                       difference=float(self.difference.text()))
+        if surface:
+            if self.climate.currentData() is None:
+                raise ValueError("no climate")
+            out["climate"] = self.climate.currentData()
         return out
 
     def _accept(self) -> None:
         try:
             self.params()
         except ValueError:
-            self.error.setText(tr("The value is not a number."))
+            self.error.setText(tr("A box does not hold a number, or no climate is chosen."))
             return
         self.accept()
 
@@ -623,3 +728,209 @@ class HeatTextDialog(QDialog):
         close.rejected.connect(self.reject)
         lay.addWidget(close)
         open_at_content_size(self, QSize(560, 380))
+
+
+class TemperatureGridsDialog(QDialog):
+    """The grids of temperatures (spec 035, D7, D25): ``apply(op, kwargs)``
+    does ``temperature_grid_set`` or ``temperature_grid_delete``; the
+    refusal's text, or None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[str, dict], Optional[str]], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Temperature Grids"))
+        self.model, self._apply = m, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr("A grid gives a material its temperature (Thermal Properties): the "
+                               "start of a transient, or the static one. Its method has no "
+                               "default; outside the hull of a TIN, or where a spline cannot be "
+                               "solved, the core's secondary method answers, and it is said.")))
+        form = QFormLayout()
+        self.grid = QComboBox()
+        self.grid.setEditable(True)
+        for g in m.temperature_grids:
+            self.grid.addItem(g.id, g.id)
+        form.addRow(tr("Grid (a new name adds one)"), self.grid)
+        self.method = QComboBox()
+        self.method.addItem(tr("Choose a method"), "")
+        for key, text in GRID_METHODS:
+            self.method.addItem(tr(text), key)
+        form.addRow(tr("Method"), self.method)
+        lay.addLayout(form)
+        self.points = QPlainTextEdit()
+        self.points.setPlaceholderText(tr("x (m), y (m), T (°C): one point per line"))
+        lay.addWidget(self.points, 1)
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        buttons = _buttons(self, self._accept)
+        self.delete_button = QPushButton(tr("Delete Grid"))
+        buttons.addButton(self.delete_button, QDialogButtonBox.ButtonRole.DestructiveRole)
+        self.delete_button.clicked.connect(self._delete)
+        lay.addWidget(buttons)
+        self.grid.currentIndexChanged.connect(self._show)
+        self._show()
+        open_at_content_size(self, QSize(460, 460))
+
+    def _show(self) -> None:
+        g = next((x for x in self.model.temperature_grids
+                  if x.id == self.grid.currentText().strip()), None)
+        self.delete_button.setEnabled(g is not None)
+        if g is None:
+            return
+        self.method.setCurrentIndex(max(self.method.findData(g.method), 0))
+        self.points.setPlainText("\n".join(f"{x!r}, {y!r}, {t!r}" for x, y, t in g.points))
+
+    def changes(self) -> dict:
+        """The arguments of ``temperature_grid_set`` (ValueError when a line
+        is not three numbers)."""
+        pts = []
+        for line in self.points.toPlainText().splitlines():
+            if line.strip():
+                values = [float(v) for v in line.replace(";", ",").split(",")[:3]]
+                if len(values) != 3:
+                    raise ValueError(line)
+                pts.append(values)
+        out = {"grid": self.grid.currentText().strip(), "points_xyt": pts}
+        if self.method.currentData():
+            out["method"] = self.method.currentData()
+        return out
+
+    def _delete(self) -> None:
+        refused = self._apply("temperature_grid_delete", {"grid": self.grid.currentText().strip()})
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A line is not three numbers."))
+            return
+        if not changes["grid"]:
+            self.error.setText(tr("The grid needs a name."))
+            return
+        refused = self._apply("temperature_grid_set", changes)
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+
+class ClimatesDialog(QDialog):
+    """The climates of the surface energy balance (spec 035, D15-D19, D25):
+    ``apply(op, kwargs)`` does ``climate_set`` or ``climate_delete``; the
+    refusal's text, or None."""
+
+    def __init__(self, m: md.Model, apply: Callable[[str, dict], Optional[str]], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Climates"))
+        self.model, self._apply = m, apply
+        lay = QVBoxLayout(self)
+        lay.addWidget(_note(tr(
+            "The surface energy balance of Saito and Šimůnek (2009): G = (1 − α)S + ε_s ε_a σT_a⁴ − "
+            "ε_s σT_s⁴ − C_a(T_s − T_a)/r_a − ρ_w L_w E, the heat into the ground. The values "
+            "without a default are given; those of bare soil (d = 0, z_H = z_m = 0.001 m), the "
+            "Richardson number, the FAO-56 a_s = 0.25 and b_s = 0.50 and no evaporation go with "
+            "the result.")))
+        form = QFormLayout()
+        self.climate = QComboBox()
+        self.climate.setEditable(True)
+        for c in m.climates:
+            self.climate.addItem(c.id, c.id)
+        form.addRow(tr("Climate (a new name adds one)"), self.climate)
+        self.stability = QComboBox()
+        for key, text in STABILITIES:
+            self.stability.addItem(tr(text), key)
+        form.addRow(tr("Stability of the air"), self.stability)
+        self.solar_method = QComboBox()
+        for key, text in SOLAR:
+            self.solar_method.addItem(tr(text), key)
+        form.addRow(tr("Solar radiation"), self.solar_method)
+        self.boxes, self.functions = {}, {}
+        for key, label, fkey in CLIMATE_NUMBERS:
+            self.boxes[key] = QLineEdit()
+            form.addRow(tr(label), self.boxes[key])
+            if fkey is not None:
+                combo = QComboBox()
+                combo.addItem(tr("None: constant"), None)
+                for f in m.dynamics.functions:
+                    combo.addItem(f.name or f.id, f.id)
+                self.functions[fkey] = combo
+                form.addRow(tr("   its function of time"), combo)
+        lay.addLayout(form)
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        buttons = _buttons(self, self._accept)
+        self.delete_button = QPushButton(tr("Delete Climate"))
+        buttons.addButton(self.delete_button, QDialogButtonBox.ButtonRole.DestructiveRole)
+        self.delete_button.clicked.connect(self._delete)
+        lay.addWidget(buttons)
+        self.climate.currentIndexChanged.connect(self._show)
+        self.solar_method.currentIndexChanged.connect(self._visible)
+        self._show()
+        open_at_content_size(self, QSize(520, 640))
+
+    def _current(self):
+        return next((c for c in self.model.climates if c.id == self.climate.currentText().strip()),
+                    None)
+
+    def _show(self) -> None:
+        c = self._current()
+        self.delete_button.setEnabled(c is not None)
+        c = c or md.Climate("")
+        for key, box in self.boxes.items():
+            box.setText(_text(getattr(c, key)))
+        for key, combo in self.functions.items():
+            combo.setCurrentIndex(max(combo.findData(getattr(c, key)), 0))
+        self.stability.setCurrentIndex(max(self.stability.findData(c.stability), 0))
+        self.solar_method.setCurrentIndex(max(self.solar_method.findData(c.solar_method), 0))
+        self._visible()
+
+    def _visible(self) -> None:
+        """Only the boxes of the solar radiation chosen (rule 7)."""
+        measured = self.solar_method.currentData() == "measured"
+        self.boxes["solar"].setEnabled(measured)
+        self.functions["solar_function"].setEnabled(measured)
+        for key in ("latitude", "day", "sunshine", "a_s", "b_s"):
+            self.boxes[key].setEnabled(not measured)
+        self.functions["sunshine_function"].setEnabled(not measured)
+
+    def changes(self) -> dict:
+        """The arguments of ``climate_set`` (ValueError when a box does not
+        hold a number)."""
+        values = {"stability": self.stability.currentData(),
+                  "solar_method": self.solar_method.currentData()}
+        for key, box in self.boxes.items():
+            values[key] = _float(box) if box.isEnabled() else None
+        for key in ("a_s", "b_s", "displacement", "roughness_heat", "roughness_momentum",
+                    "evaporation"):
+            if values[key] is None:                      # empty: the default
+                values[key] = getattr(md.Climate(""), key)
+        for key, combo in self.functions.items():
+            values[key] = combo.currentData() if combo.isEnabled() else None
+        return {"climate": self.climate.currentText().strip(), "values": values}
+
+    def _delete(self) -> None:
+        refused = self._apply("climate_delete", {"climate": self.climate.currentText().strip()})
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()
+
+    def _accept(self) -> None:
+        try:
+            changes = self.changes()
+        except ValueError:
+            self.error.setText(tr("A box does not hold a number."))
+            return
+        if not changes["climate"]:
+            self.error.setText(tr("The climate needs a name."))
+            return
+        refused = self._apply("climate_set", changes)
+        if refused:
+            self.error.setText(refused)
+            return
+        self.accept()

@@ -230,6 +230,10 @@ ES = {
         'Los puntos cuya temperatura en el tiempo se guarda.',
     'Draws a section across which the heat is measured.':
         'Dibuja una sección a través de la que se mide el calor.',
+    'The grids of temperatures (x, y, T and a method) that give a material its initial or static temperature.':
+        'Las rejillas de temperatura (x, y, T y un método) que dan a un material su temperatura inicial o estática.',
+    'The climates of the surface energy balance: the air, the wind, the radiation, the albedo and the evaporation.':
+        'Los climas del balance energético superficial: el aire, el viento, la radiación, el albedo y la evaporación.',
     'The list of the heat transfer sections.':
         'La lista de las secciones de transferencia de calor.',
     'Calculates the heat of every stage alone, without the stresses.':

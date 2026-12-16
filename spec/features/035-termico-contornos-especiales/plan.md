@@ -126,8 +126,11 @@ Sus tolerancias, de las comprobaciones, **antes de medir**:
   horizontal en y = 2 m de h_j = 1 W/m² °C; 0 °C abajo y 10 °C arriba; **T3, malla mapeada 1 × 30**.
   Estacionario: **|T − exacta| ≤ 10⁻⁹ °C** en todos los nudos (la exacta es lineal a trozos: el
   prototipo, 3.6·10⁻¹⁵) y el flujo 2.5 W/m² a 10⁻⁹. Con «perfect»: cada capa a su extremo, ≤ 10⁻⁹. Un
-  transitorio de 30 días desde 0 °C (ρc = 2·10⁶): **|T − prototipo| ≤ 10⁻⁶ °C** (el prototipo de una
-  dimensión con el mismo método, a escribir en `comprobaciones/` antes de medir).
+  transitorio de 30 días desde 0 °C (ρc = 2·10⁶), 300 pasos: **|T − referencia| ≤ 0.0256 °C**. *Corregido
+  antes de medir* (la primera redacción pedía 10⁻⁶ frente a un prototipo «con el mismo método», y la malla
+  de T3 mapeada con la capacidad concentrada no es una de una dimensión): la referencia es la de una
+  dimensión convergida y la tolerancia, cinco veces el error del prototipo de una dimensión a la
+  discretización del caso (`comprobaciones/caso_090_transitorio.txt`).
 - **091**: la columna de 1 × 10 m, k = 1.5, 2 °C en la base, el clima de la comprobación §2 en la
   superficie (S calculada del FAO-56 a 65° N el día 180 con n/N = 0.6), **T3, 1 × 10**; estacionario con
   tolerancia de Picard 10⁻⁹ °C y 200 pasadas: **|T_s − 15.2370498749| ≤ 10⁻⁶ °C** (Richardson) y

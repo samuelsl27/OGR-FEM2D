@@ -297,6 +297,8 @@ ES = {
     'Thermal Properties...': 'Propiedades térmicas...',
     'Add Thermal Condition...': 'Añadir condición térmica...',
     'Thermal Conditions...': 'Condiciones térmicas...',
+    'Temperature Grids...': 'Rejillas de temperatura...',
+    'Climates...': 'Climas...',
     'Delete Thermal Condition': 'Borrar condición térmica',
     'Time Functions (Thermal)...': 'Funciones del tiempo (térmico)...',
     'History Points (Thermal)...': 'Puntos de control (térmico)...',

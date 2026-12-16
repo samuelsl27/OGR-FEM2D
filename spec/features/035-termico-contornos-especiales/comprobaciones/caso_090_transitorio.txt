@@ -1,0 +1,11 @@
+Spec 035, the transient of case 090 outside the program
+
+The reference (400 + 200 elements, 6000 steps of Crank-Nicolson, consistent):
+   y (m):           0.5           1.0           1.5     2.0 below     2.0 above           2.5
+   T (C):    0.32287417    0.68616587    1.12617603    1.67085605    4.08443819    6.80767841
+   against 800 + 400 and 12 000 steps: largest difference 6.27e-05 C
+
+The case's discretization in one dimension (20 + 10, 300 steps, implicit, lumped):
+   T (C):    0.32250848    0.68532303    1.12470527    1.66868185    4.07973866    6.80256386
+   error:      3.66e-04      8.43e-04      1.47e-03      2.17e-03      4.70e-03      5.11e-03
+   the largest 5.115e-03 C: the tolerance of case 090's transient, five times it, 2.557e-02 C

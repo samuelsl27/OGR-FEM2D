@@ -1,0 +1,21 @@
+{
+  "id": "090-columna-con-junta-que-aisla",
+  "ficha": "ninguna (spec 035, D26: ningún caso del manual lo pide)",
+  "fuente": "Las resistencias en serie: la ley de Fourier en cada capa y el contacto q = h_j (T- - T+) de la convección de Zienkiewicz y Taylor (2000), ec. (7.7b), con la otra cara como medio; deducido en spec/features/035-termico-contornos-especiales/plan.md y comprobado en comprobaciones/juntas_y_factor_n.txt",
+  "tipo_referencia": "analitica",
+  "tolerancia_absoluta": 1e-09,
+  "tolerancias": {"estacionario": 1e-09, "flujo": 1e-09, "transitorio": 0.02557, "balance_relativo": 1e-06},
+  "esperado": {
+    "conductancia": {"q": 2.5, "cara_inferior": 2.5, "cara_superior": 5.0},
+    "perfecto": {"q": 0.0, "cara_inferior": 0.0, "cara_superior": 10.0},
+    "sin_junta": {"q": 3.3333333333, "cara": 3.3333333333},
+    "transitorio_30_dias": {"y": [0.5, 1.0, 1.5, 2.0, 2.0, 2.5],
+                            "T": [0.32287417, 0.68616587, 1.12617603, 1.67085605, 4.08443819, 6.80767841]}
+  },
+  "modelo": {
+    "ancho": 1.0, "alto": 3.0, "junta_en_y": 2.0, "k_inferior": 2.0, "k_superior": 0.5,
+    "conductancia": 1.0, "capacidad": 2000000.0, "abajo": 0.0, "arriba": 10.0,
+    "dias": 30, "pasos": 300,
+    "malla": {"elemento": "T3", "nx": 1, "ny": [20, 10], "origen": "mapeada (regla 9)"}
+  }
+}

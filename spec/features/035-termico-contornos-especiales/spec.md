@@ -1,5 +1,14 @@
 # Spec 035 — Térmico: contornos especiales
 
+> **Hecha el 2026-12-16** (v0.0.166 a v0.0.169), **para el OK de la propietaria a D1–D30**: los casos 090
+> y 091 cumplen con las tolerancias escritas antes (090 al redondeo en el estacionario y a 0.017 °C de
+> 0.0256 en el transitorio; 091 a menos de 10⁻⁶ °C de la raíz). Lo encontrado: la corrección de
+> estabilidad de la referencia (T12, ec. 2.19) es la inversa de la de su fuente en la estable; su G_sc
+> por día va con el factor de la de por minuto; su L_a es por m³; la columna de T3 mapeada da unas 3.6
+> veces el error del prototipo de una dimensión en el transitorio (como en la 034); una junta de borde a
+> borde con los extremos cerrados no parte nudos en una malla de un elemento de ancho. Lo que queda, en
+> `spec/pendientes.md` (035-06 a 035-13).
+>
 > **Revisada el 2026-12-16 y abierta por la propietaria** («vamos a continuar con el desarrollo de la
 > spec 035, evalúa el código existente y adapta la spec en función del estado actual del código, así
 > como de la bibliografía y la documentación existente. Redacta el plan, las tareas y empieza con las
@@ -188,12 +197,26 @@ de pendientes (`spec/pendientes.md`).
 ## Criterios de finalización
 
 - [ ] D1–D30 aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
-- [ ] El contacto, el factor n y el balance superficial, probados contra su fuente o su deducción (regla 8)
-- [ ] Los casos 090 y 091 dentro de tolerancia, con su malla y su elemento fijados (regla 9)
-- [ ] Las identidades de D27, en verde y con dientes
-- [ ] Todo texto nuevo con traducción española y todo campo nuevo en un diálogo de un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»; el registro de pendientes al día
+- [x] Todos los RF con su test en verde, y la regla 7 en cada ajuste nuevo
+- [x] El contacto, el factor n y el balance superficial, probados contra su fuente o su deducción (regla 8)
+- [x] Los casos 090 y 091 dentro de tolerancia, con su malla y su elemento fijados (regla 9)
+- [x] Las identidades de D27, en verde y con dientes
+- [x] Todo texto nuevo con traducción española y todo campo nuevo en un diálogo de un menú
+- [x] Changelog con lo encontrado; fichas con su «Seguimiento»; el registro de pendientes al día
+
+## Los RF, uno a uno (2026-12-16)
+
+| RF | Estado | Dónde |
+|---|---|---|
+| RF-1 | Hecho: las copias separadas por las juntas que aíslan; el contacto con conductancia | `thermal.Contact`, `Assembly._contacts`; `model/thermal.heat_nodes`, `contacts`; `test_boundaries_v0166::TestTheJoint`, `test_boundaries_model_v0167::TestTheJoint`; caso 090 |
+| RF-2 | Hecho: la rejilla de un material como campo inicial o estático | `TemperatureGrid`, `ThermalProperty.grid`, `ThermalSettings.static`; `_initial`, `_static_stage`; `TestTheGrid`, `TestTheStatic` |
+| RF-3 | Hecho: n_t T_a o n_f T_a según el signo | `Fixed.n_*`, `_imposed`; `TestTheNFactor`, `test_the_n_factors_through_the_model` |
+| RF-4 | Hecho: h × su función; el termosifón por su regla al principio de cada paso | `Convection.h_function`, `device`, `Thermosyphon`, `working`; `TestAnHThatChanges`, `TestTheThermosyphon`, `test_the_thermosyphon_through_the_model` |
+| RF-5 | Hecho: el balance de Saito y Šimůnek con S medida o del FAO-56, por Picard en los tres solvers | `engine/reference/climate.py`, `SurfaceSide`, `surface_at`; `TestTheFAO56`, `TestTheBalanceAtAPoint`, `TestTheBalanceInTheSolvers`; caso 091 |
+| RF-6 | Hecho: en `notes` (`insulation`, `n_factors`, `thermosyphons`, `surface_balance`, `given`), en `deciding` y en el informe | `special_notes`, `translate._special_values`, `report/info.py` |
+| RF-7 | Hecho: el motor recibe contactos, factores, funciones, reglas y climas | `ThermalSystem.contacts`, `thermosyphons`, `surfaces`, `climates` |
+| RF-8 | Hecho: cada ajuste mueve el número; los textos con su español; en Térmico y en Juntas | `test_the_conductance_moves_the_number`, `test_every_datum_moves_the_number`; `test_gui_boundaries_v0168` |
+| RF-9 | Hecho: sin nada nuevo, los mismos bits (los tests térmicos de antes sin cambios) y la misma huella | `test_one_gives_the_same_bits`, `test_without_insulation_the_nodes_of_before`, `test_the_fingerprint`; la suite entera |
 
 Las referencias T12 y M25 son del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/`). El borrador de alcance (2026-12-15),

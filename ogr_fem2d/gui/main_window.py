@@ -277,6 +277,9 @@ class MainWindow(QMainWindow):
         self._mk("thermal_condition", "Add Thermal Condition...", self.act_thermal_condition,
                  None)
         self._mk("thermal_conditions", "Thermal Conditions...", self.act_thermal_conditions, None)
+        # spec 035 (D25): the grids of temperatures and the climates
+        self._mk("temperature_grids", "Temperature Grids...", self.act_temperature_grids, None)
+        self._mk("climates", "Climates...", self.act_climates, None)
         self._mk("delete_thermal_condition", "Delete Thermal Condition",
                  lambda: self.tools.start_place({"op": "thermal_condition_delete"}), None)
         self._mk("thermal_functions", "Time Functions (Thermal)...",
@@ -517,7 +520,8 @@ class MainWindow(QMainWindow):
                                   tr("There are no flow conditions: Groundwater > Add Flow "
                                      "Condition."))
         for key in ("thermal_settings", "thermal_property", "thermal_condition",
-                    "thermal_functions", "thermal_points", "heat_section_add"):
+                    "thermal_functions", "thermal_points", "heat_section_add",
+                    "temperature_grids", "climates"):
             disabled_reasons.gate(self._actions[key], has, no_model)
         heat = () if m is None else m.thermal_conditions
         for key in ("thermal_conditions", "delete_thermal_condition"):
@@ -1364,6 +1368,23 @@ class MainWindow(QMainWindow):
     def act_thermal_conditions(self) -> None:
         if self.session.model is not None and self.session.model.thermal_conditions:
             self.thermal_conditions_dialog().exec()
+
+    def temperature_grids_dialog(self):
+        from .dialogs.thermal import TemperatureGridsDialog
+        return TemperatureGridsDialog(self.session.model,
+                                      lambda op, kw: self._applying(op)(kw), self)
+
+    def act_temperature_grids(self) -> None:
+        if self.session.model is not None:
+            self.temperature_grids_dialog().exec()
+
+    def climates_dialog(self):
+        from .dialogs.thermal import ClimatesDialog
+        return ClimatesDialog(self.session.model, lambda op, kw: self._applying(op)(kw), self)
+
+    def act_climates(self) -> None:
+        if self.session.model is not None:
+            self.climates_dialog().exec()
 
     def heat_sections_dialog(self):
         from .dialogs.thermal import HeatSectionsDialog

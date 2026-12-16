@@ -29,7 +29,7 @@
 
 ## Resumen
 
-**449 entradas**, **417 abiertas** y 32 resueltas después de anotarse (se
+**455 entradas**, **413 abiertas** y 42 resueltas después de anotarse (se
 conservan). **201 de las 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 ### Lo más importante, ordenado por lo que bloquea
@@ -72,8 +72,9 @@ evidencia, AGENTS.md). Ninguno está redactado como pedido todavía:
 
 **3. Bloques enteros por abrir** (cada uno sería una spec):
 
-- **El borrador 035**, contornos térmicos especiales: [035-00](#p-035-00) (balance energético
-  superficial, termosifones, aislamiento en juntas, temperatura estática, factor N).
+- **Lo que la 035 dejó fuera** (contornos térmicos especiales): [035-08](#p-035-08) a [035-13](#p-035-13)
+  (la nieve, Haynes y Zarling, la vegetación, la evaporación calculada, la T_f del factor n y los casos
+  que no se montan).
 - **El borrador 036**, XFEM con agua, drenes y dinámico: [036-00](#p-036-00).
 - **Lo que la 034 dejó fuera** (el agua y el calor en las dos direcciones): [034-01](#p-034-01) a [034-05](#p-034-05).
 - **Licuefacción y lo demás del dinámico**: [028-02](#p-028-02) y siguientes.
@@ -196,7 +197,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 
-### Decisión de la propietaria (139)
+### Decisión de la propietaria (132)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -303,8 +304,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [028-02](#p-028-02) | Licuefacción | fuente; caso de validación; decisión de la propietaria (abrir una spec propia). |
 | [028-09](#p-028-09) | Historias en los revestimientos | nada (solo tiempo) y decisión de la propietaria. |
 | [029-02](#p-029-02) | La ventana térmica no se ha revisado a mano | decisión de la propietaria o revisión manual. |
-| [029-06](#p-029-06) | Temperatura estática sin transferencia | caso de validación y decisión de la propietaria. |
-| [029-12](#p-029-12) | La junta no aísla | caso de validación (ninguno lo pide) y decisión de la propietaria. |
 | [030-01](#p-030-01) | Diálogos de la dilatación no revisados a mano | decisión de la propietaria o revisión manual. |
 | [031-01](#p-031-01) | Falta el OK de la propietaria a D1–D25 y a los hallazgos | decisión de la propietaria. |
 | [031-02](#p-031-02) | D25: condiciones de contorno sobre las copias, para su OK | decisión de la propietaria. |
@@ -325,11 +324,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [032-14](#p-032-14) | Otras plataformas y tiendas | plataforma/CI; decisión de la propietaria. |
 | [032-15](#p-032-15) | Lo demás fuera de la distribución | decisión de la propietaria. |
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
-| [035-00](#p-035-00) | Resumen del bloque pendiente | decisión de la propietaria; fuente; caso de validación. «El balance superficial y los termosifones no tienen caso valid… |
-| [035-01](#p-035-01) | Balance energético superficial (duda 1) | fuente: Hwang (1976, incompleta), Allen et al. (1998), Dingman (2008), Saito y Šimůnek (2009). También caso de validaci… |
-| [035-02](#p-035-02) | Termosifones (duda 2) | fuente: Haynes y Zarling (1988). La fórmula atribuida a Yarmak (1983) «es una comunicación personal y no se cita». Tamb… |
-| [035-03](#p-035-03) | Aislamiento en juntas (duda 3) | decisión de la propietaria; caso de validación. |
-| [035-04](#p-035-04) | Temperatura estática sin transferencia (duda 4) | caso de validación; decisión de la propietaria. |
 | [036-00](#p-036-00) | Resumen del bloque pendiente | fuente; caso de validación; decisión de la propietaria. Si toca el flujo del núcleo, también núcleo (OGR-Core): el borr… |
 | [036-01](#p-036-01) | La presión del agua en la junta (duda 1) | fuente: Khoei, Vahab, Haghighat y Moallemi (2014), por conseguir. de Borst (2017) está en la carpeta, pero «Sin leer».… |
 | [036-02](#p-036-02) | Los drenes (duda 2) | decisión de la propietaria; fuente. |
@@ -340,7 +334,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 
-### Una fuente que falta (189)
+### Una fuente que falta (188)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -491,7 +485,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [028-17](#p-028-17) | El contorno absorbente solo es exacto con incidencia normal | fuente (Lysmer y Kuhlemeyer, 1969, sin conseguir). |
 | [028-18](#p-028-18) | Tamaño del elemento: aviso sin umbral | fuente (Kuhlemeyer y Lysmer, 1973, «sin leer»). |
 | [028-19](#p-028-19) | Fuentes originales sin leer | fuente. Newmark (1959), Bathe (1982), Lysmer y Kuhlemeyer (1969), Blake (1952) y Smith y Griffiths (2004). `00_LEEME.md… |
-| [029-07](#p-029-07) | Radiación | fuente; caso de validación. |
 | [029-08](#p-029-08) | Dispersividad | fuente; caso de validación. |
 | [029-09](#p-029-09) | Capacidad en tabla | fuente o caso de validación. |
 | [029-10](#p-029-10) | Dominio que cambia en un transitorio | fuente; caso de validación. |
@@ -524,17 +517,17 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [034-07](#p-034-07) | Sin estabilización de la advección dominante | fuente (Zienkiewicz, Taylor y Nithiarasu, 2005, vol. 3, cap. 2; o Brooks y Hughes, 1982). |
 | [034-11](#p-034-11) | NCZ con una matriz no simétrica | fuente. |
 | [034-12](#p-034-12) | Originales sin conseguir | fuente. |
-| [035-00](#p-035-00) | Resumen del bloque pendiente | decisión de la propietaria; fuente; caso de validación. «El balance superficial y los termosifones no tienen caso valid… |
-| [035-01](#p-035-01) | Balance energético superficial (duda 1) | fuente: Hwang (1976, incompleta), Allen et al. (1998), Dingman (2008), Saito y Šimůnek (2009). También caso de validaci… |
-| [035-02](#p-035-02) | Termosifones (duda 2) | fuente: Haynes y Zarling (1988). La fórmula atribuida a Yarmak (1983) «es una comunicación personal y no se cita». Tamb… |
-| [035-05](#p-035-05) | El factor N del contorno de temperatura (duda 5) | fuente; caso de validación. |
 | [036-00](#p-036-00) | Resumen del bloque pendiente | fuente; caso de validación; decisión de la propietaria. Si toca el flujo del núcleo, también núcleo (OGR-Core): el borr… |
 | [036-01](#p-036-01) | La presión del agua en la junta (duda 1) | fuente: Khoei, Vahab, Haghighat y Moallemi (2014), por conseguir. de Borst (2017) está en la carpeta, pero «Sin leer».… |
 | [036-02](#p-036-02) | Los drenes (duda 2) | decisión de la propietaria; fuente. |
 | [036-03](#p-036-03) | La masa del elemento cortado en el dinámico (duda 3) | nada (la fuente está), más un caso de validación. |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
+| [035-08](#p-035-08) | La nieve sobre el balance superficial | fuente; caso de validación. |
+| [035-09](#p-035-09) | El termosifón de Haynes y Zarling | fuente; caso de validación. |
+| [035-10](#p-035-10) | La vegetación por su altura | fuente. |
+| [035-12](#p-035-12) | La temperatura de congelación del factor n | fuente. |
 
-### Un caso de validación (146)
+### Un caso de validación (138)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -643,13 +636,9 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [028-15](#p-028-15) | Bulones y juntas sin masa | fuente o caso de validación. |
 | [029-03](#p-029-03) | Temperatura que varía a lo largo de un contorno | caso de validación. |
 | [029-04](#p-029-04) | Convección en un nudo | caso de validación. |
-| [029-05](#p-029-05) | Condición inicial por rejilla y gradiente con la cota | caso de validación. |
-| [029-06](#p-029-06) | Temperatura estática sin transferencia | caso de validación y decisión de la propietaria. |
-| [029-07](#p-029-07) | Radiación | fuente; caso de validación. |
 | [029-08](#p-029-08) | Dispersividad | fuente; caso de validación. |
 | [029-09](#p-029-09) | Capacidad en tabla | fuente o caso de validación. |
 | [029-10](#p-029-10) | Dominio que cambia en un transitorio | fuente; caso de validación. |
-| [029-12](#p-029-12) | La junta no aísla | caso de validación (ninguno lo pide) y decisión de la propietaria. |
 | [029-13](#p-029-13) | Nudos sin temperatura | fuente o caso de validación. |
 | [030-02](#p-030-02) | α anisótropo | caso de validación. |
 | [030-04](#p-030-04) | Lo que no se dilata | fuente; caso de validación. |
@@ -673,17 +662,13 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [034-05](#p-034-05) | El contenido de agua desde el flujo | caso de validación. Haría falta el θ de cada fase del flujo del núcleo, que ya existe en el transitorio no saturado de… |
 | [034-06](#p-034-06) | Ejemplos EJ-THM-03, -04 y -05 | caso de validación. |
 | [034-10](#p-034-10) | Axisimetría con advección, sin caso | caso de validación. |
-| [035-00](#p-035-00) | Resumen del bloque pendiente | decisión de la propietaria; fuente; caso de validación. «El balance superficial y los termosifones no tienen caso valid… |
-| [035-01](#p-035-01) | Balance energético superficial (duda 1) | fuente: Hwang (1976, incompleta), Allen et al. (1998), Dingman (2008), Saito y Šimůnek (2009). También caso de validaci… |
-| [035-02](#p-035-02) | Termosifones (duda 2) | fuente: Haynes y Zarling (1988). La fórmula atribuida a Yarmak (1983) «es una comunicación personal y no se cita». Tamb… |
-| [035-03](#p-035-03) | Aislamiento en juntas (duda 3) | decisión de la propietaria; caso de validación. |
-| [035-04](#p-035-04) | Temperatura estática sin transferencia (duda 4) | caso de validación; decisión de la propietaria. |
-| [035-05](#p-035-05) | El factor N del contorno de temperatura (duda 5) | fuente; caso de validación. |
 | [035-06](#p-035-06) | Ejemplos EJ-THM-07 y -08 | caso de validación. |
 | [036-00](#p-036-00) | Resumen del bloque pendiente | fuente; caso de validación; decisión de la propietaria. Si toca el flujo del núcleo, también núcleo (OGR-Core): el borr… |
 | [036-03](#p-036-03) | La masa del elemento cortado en el dinámico (duda 3) | nada (la fuente está), más un caso de validación. |
 | [036-04](#p-036-04) | Qué se valida (duda 4) | caso de validación. |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
+| [035-11](#p-035-11) | La evaporación calculada, las emisividades por fórmula y Monin-Obukhov | caso de validación. |
+| [035-13](#p-035-13) | Los casos de los contornos especiales que no se montan | caso de validación. |
 
 ### Nada: solo tiempo (44)
 
@@ -4535,7 +4520,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D14 y D26; 033, D23.
 
 <a id="p-029-05"></a>
-#### 029-05. Condición inicial por rejilla y gradiente con la cota
+#### 029-05. Condición inicial por rejilla y gradiente con la cota (resuelto en spec 035, v0.0.167: la rejilla y «linear_by_elevation»)
 
 - **Qué falta**: una temperatura inicial dada por rejilla o con gradiente en la cota.
 - **Por qué quedó fuera**: D6, «ningún caso de esta spec».
@@ -4545,7 +4530,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D6 y D26.
 
 <a id="p-029-06"></a>
-#### 029-06. Temperatura estática sin transferencia
+#### 029-06. Temperatura estática sin transferencia (resuelto en spec 035, v0.0.167)
 
 - **Qué falta**: dar la temperatura sin resolver el calor.
 - **Por qué quedó fuera**: D6 y D26 («la estática es de la 030»). La 030 la manda al borrador 035, donde es la duda 4.
@@ -4555,7 +4540,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D6 y D26; 030, D1; 035, duda 4.
 
 <a id="p-029-07"></a>
-#### 029-07. Radiación
+#### 029-07. Radiación (resuelto en spec 035, v0.0.166: dentro del balance superficial)
 
 - **Qué falta**: un contorno de radiación, con la temperatura en kelvin en un único sitio.
 - **Por qué quedó fuera**: D26, «Sin fuente, sin caso».
@@ -4611,7 +4596,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D10 y D26.
 
 <a id="p-029-12"></a>
-#### 029-12. La junta no aísla
+#### 029-12. La junta no aísla (resuelto en spec 035, v0.0.166–0.0.167)
 
 - **Qué falta**: el aislamiento térmico de las juntas.
 - **Por qué quedó fuera**: D4, «la junta no aísla: el aislamiento es de la 030». Hoy es la duda 3 del borrador 035.
@@ -5416,7 +5401,7 @@ Además de D19:
 ### Spec 035 — Contornos térmicos especiales (BORRADOR) (`spec/features/035-termico-contornos-especiales/spec.md`)
 
 <a id="p-035-00"></a>
-#### 035-00. Resumen del bloque pendiente
+#### 035-00. Resumen del bloque pendiente (resuelto en spec 035, v0.0.166–0.0.169; lo que queda, 035-08 a 035-13)
 
 - **Qué falta**: toda la spec. Su alcance:
   - el balance energético superficial con series climáticas por etapa (`TER-SEB`, 4 casos);
@@ -5431,7 +5416,7 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 035; 030, D1; `plan_de_desarrollo.md`, fila 035.
 
 <a id="p-035-01"></a>
-#### 035-01. Balance energético superficial (duda 1)
+#### 035-01. Balance energético superficial (duda 1) (resuelto en spec 035, v0.0.166–0.0.168; la nieve, en 035-08)
 
 - **Qué falta**: decidir si entra y con qué términos, cada uno con su fuente y sus constantes a la vista (regla 12).
 - **Por qué quedó fuera**: T12 anota erratas (el exponente de la constante de Stefan-Boltzmann, un factor que con el valor de la referencia anula la onda larga, unidades inglesas, un calor latente incoherente y referencias cruzadas erróneas) y su fuente principal está incompleta. Cuatro casos, ninguno validable.
@@ -5441,7 +5426,7 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 035, duda 1, «Validación» y «Fuentes por conseguir».
 
 <a id="p-035-02"></a>
-#### 035-02. Termosifones (duda 2)
+#### 035-02. Termosifones (duda 2) (resuelto en spec 035, v0.0.166–0.0.168, el método manual; Haynes y Zarling, en 035-09)
 
 - **Qué falta**: decidir si entran, con su regla de activación y su método de conductancia.
 - **Por qué quedó fuera**: «dos casos, los dos comparaciones; los títulos de las dos tablas de T12 están cruzados y las unidades del viento no se dan».
@@ -5451,7 +5436,7 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 035, duda 2.
 
 <a id="p-035-03"></a>
-#### 035-03. Aislamiento en juntas (duda 3)
+#### 035-03. Aislamiento en juntas (duda 3) (resuelto en spec 035, v0.0.166–0.0.168)
 
 - **Qué falta**: decidir si va aquí o en la 015.
 - **Por qué quedó fuera**: «Ningún caso lo pide».
@@ -5461,7 +5446,7 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 035, duda 3; 029, D4.
 
 <a id="p-035-04"></a>
-#### 035-04. Temperatura estática sin transferencia (duda 4)
+#### 035-04. Temperatura estática sin transferencia (duda 4) (resuelto en spec 035, v0.0.167–0.0.168)
 
 - **Qué falta**: «Static Temperature» de M25, constante o por rejilla.
 - **Por qué quedó fuera**: «ningún caso cerrado la pide».
@@ -5471,7 +5456,7 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 035, duda 4; 029, D6.
 
 <a id="p-035-05"></a>
-#### 035-05. El factor N del contorno de temperatura (duda 5)
+#### 035-05. El factor N del contorno de temperatura (duda 5) (resuelto en spec 035, v0.0.166–0.0.168, con la fuente TM 5-852-6; la T_f, en 035-12)
 
 - **Qué falta**: el factor N de T12 §1.2.F.
 - **Por qué quedó fuera**: «sin fuente», y «ningún caso leído lo pide».
@@ -5502,6 +5487,66 @@ Además de D19:
 - **Lo que ya hay**: la cancelación de la 006.
 - **Casos/fichas que lo piden**: VER-THM-14.
 - **Dónde está anotado**: spec.md de la 035, RNF y «Casos límite».
+
+<a id="p-035-08"></a>
+#### 035-08. La nieve sobre el balance superficial
+
+- **Qué falta**: el manto de nieve en el balance superficial (T12, ecs. 2.21–2.22: Q_snow = −k_snow(T_g − T_snow)/h_snow).
+- **Por qué quedó fuera**: D29: «sin fuente»: el término de la referencia no está en Saito y Šimůnek (2009), y la nieve como capa con su propio balance encima (Koivusalo et al. 2001, por conseguir) no se programó.
+- **Depende de**: fuente (Koivusalo, Heikinheimo y Karvonen 2001; Hwang 1976); caso de validación.
+- **Lo que ya hay**: el balance superficial sin nieve (spec 035).
+- **Casos/fichas que lo piden**: VER-THM-10, VER-THM-14, EJ-THM-07, EJ-THM-08.
+- **Dónde está anotado**: spec.md de la 035, D29.
+
+<a id="p-035-09"></a>
+#### 035-09. El termosifón de Haynes y Zarling
+
+- **Qué falta**: la conductancia del termosifón por las tablas de Haynes y Zarling (T12, tablas 2.1–2.2, con los títulos cruzados) y la k_eq = C/longitud (T12, ec. 2.4).
+- **Por qué quedó fuera**: D14: sus tablas solo están en el artículo de 1988 (de pago); Zarling et al. (1990) las dan en una gráfica; la referencia no dice cómo entra k_eq.
+- **Depende de**: fuente (Haynes y Zarling 1988; Zarling y Haynes 1985, UAF INE, y Wagner 2014, ERDC/CRREL TR-14-1, abiertos pero con 403 a la descarga automática: desde un navegador).
+- **Lo que ya hay**: el termosifón con h × su función del tiempo y su regla (spec 035).
+- **Casos/fichas que lo piden**: VER-THM-13 (modelo 2).
+- **Dónde está anotado**: spec.md de la 035, D14.
+
+<a id="p-035-10"></a>
+#### 035-10. La vegetación por su altura
+
+- **Qué falta**: d = 2/3 h_veg y z_H, z_m = 0.1 y 0.123 h_veg (T12, §1.2.G).
+- **Por qué quedó fuera**: D29: sin fuente; se dan d, z_H y z_m (suelo desnudo por defecto).
+- **Depende de**: fuente.
+- **Lo que ya hay**: d, z_H y z_m dados en el clima (spec 035).
+- **Casos/fichas que lo piden**: VER-THM-10, EJ-THM-07.
+- **Dónde está anotado**: spec.md de la 035, D29.
+
+<a id="p-035-11"></a>
+#### 035-11. La evaporación calculada, las emisividades por fórmula y Monin-Obukhov
+
+- **Qué falta**: la evaporación de la ec. (27) de Saito y Šimůnek (2009) con la resistencia del suelo (ecs. 42–48), las emisividades por fórmula (ecs. 16–26) y la estabilidad de Monin-Obukhov (ecs. 32–38).
+- **Por qué quedó fuera**: D29: la evaporación pide el agua y el vapor en el suelo (acoplado con el flujo); las demás tienen fuente pero ningún caso las pide.
+- **Depende de**: caso de validación; la evaporación, el flujo no saturado acoplado con el calor.
+- **Lo que ya hay**: la fuente, bajada (Saito y Šimůnek 2009; Saito et al. 2006); E, ε_s y ε_a dados (spec 035).
+- **Casos/fichas que lo piden**: ninguna.
+- **Dónde está anotado**: spec.md de la 035, D19 y D29.
+
+<a id="p-035-12"></a>
+#### 035-12. La temperatura de congelación del factor n
+
+- **Qué falta**: la T_f de T12, ec. 2.1 (T = N(T_a − T_f) + T_f).
+- **Por qué quedó fuera**: D9: TM 5-852-6 define los índices respecto a 32 °F (0 °C); la T_f de la referencia no tiene fuente.
+- **Depende de**: fuente.
+- **Lo que ya hay**: el factor n con la referencia en 0 °C (spec 035).
+- **Casos/fichas que lo piden**: ninguna.
+- **Dónde está anotado**: spec.md de la 035, D9.
+
+<a id="p-035-13"></a>
+#### 035-13. Los casos de los contornos especiales que no se montan
+
+- **Qué falta**: VER-THM-10, -13, -14 (comparaciones con un numérico o con otro programa, con los datos solo en gráficas) y EJ-THM-07, -08 (sin referencia).
+- **Por qué quedó fuera**: D26 y D29: ninguno es validable con lo que da la ficha.
+- **Depende de**: caso de validación (los datos digitalizados de las gráficas, o Hwang 1976).
+- **Lo que ya hay**: las funciones que piden, salvo la nieve (spec 035).
+- **Casos/fichas que lo piden**: VER-THM-10, -13, -14; EJ-THM-07, -08.
+- **Dónde está anotado**: spec.md de la 035, D26; las fichas, «Seguimiento».
 
 ### Spec 036 — XFEM con agua, consolidación y dinámico (BORRADOR) (`spec/features/036-xfem-agua-y-dinamico/spec.md`)
 

@@ -206,4 +206,16 @@ TOPICS = (
           (
            'Off; ρ_w and c_w of the constants of the water; Galerkin without stabilization; with a transient flow, the velocity at the end of the stage.',),
           ('088', '089')),
+    Topic('special_boundaries', 'Heat: the special boundaries',
+          (
+           'A joint that insulates (perfect or through a conductance), a temperature given by a grid (the start of a transient, or the static temperature without heat transfer), the n-factors of a temperature, a convection whose h changes with the time, a thermosyphon that works by its rule, and the surface energy balance of a climate (the radiation, the sensible heat with the stability of the air and the evaporation).',),
+          (
+           'Saito y Šimůnek (2009)',
+           'Saito, Šimůnek y Mohanty (2006)',
+           'Allen et al. (1998), FAO-56',
+           'TM 5-852-6 (1988)',
+           'Zienkiewicz y Taylor (2000)',),
+          (
+           'A joint does not insulate; the n-factors 1; bare soil (d = 0, z_H = z_m = 0.001 m), the Richardson number, the FAO-56 a_s = 0.25 and b_s = 0.50 and no evaporation; no default for the conductance, the rule of a thermosyphon, the emissivities, C_a, z_ref nor the method of a grid.',),
+          ('090', '091')),
 )

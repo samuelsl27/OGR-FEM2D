@@ -67,6 +67,7 @@ DIALOG_TOPICS = {
     "ThermalSettingsDialog": "calc-thermal", "ThermalPropertyDialog": "calc-thermal",
     "ThermalConditionDialog": "calc-thermal", "ThermalConditionsDialog": "calc-thermal",
     "HeatSectionsDialog": "calc-thermal", "HeatTextDialog": "calc-thermal",
+    "TemperatureGridsDialog": "calc-thermal", "ClimatesDialog": "calc-thermal",
     "StatisticsSettingsDialog": "calc-statistics", "RandomVariablesDialog": "calc-statistics",
     # the interpretation
     "InterpretWindow": "interpret", "QueryWindow": "interpret", "BoundaryQueryDialog": "interpret",

@@ -55,9 +55,9 @@ from ogr_fem2d.model import model as md  # noqa: E402
 from ogr_fem2d.results import calculate as calc  # noqa: E402
 
 APP = QApplication.instance() or QApplication([])
-ENTRIES = ("thermal_settings", "thermal_property", "thermal_condition", "thermal_conditions",
-           "delete_thermal_condition", "thermal_functions", "thermal_points", "heat_section_add",
-           "heat_sections", "thermal_run")
+ENTRIES = ("thermal_settings", "thermal_property", "temperature_grids", "thermal_condition",
+           "thermal_conditions", "delete_thermal_condition", "climates", "thermal_functions",
+           "thermal_points", "heat_section_add", "heat_sections", "thermal_run")
 
 
 class _Open:

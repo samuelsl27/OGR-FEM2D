@@ -1,0 +1,22 @@
+{
+  "id": "091-columna-con-balance-superficial",
+  "ficha": "ninguna (VER-THM-10 compara con un numérico en un punto que la ficha no documenta, con el clima solo en gráficas: spec 035, D26)",
+  "fuente": "El balance energético superficial de Saito y Šimůnek (2009), Journal of Hydrology 373, 545-561, ecs. (1), (8), (14), (15), (30), (39)-(41), (49), con L_w de Saito, Šimůnek y Mohanty (2006), y la radiación de Allen et al. (1998), FAO-56, ecs. 21-25 y 34-35; la columna estacionaria, la raíz de su ecuación resuelta aparte (spec/features/035-termico-contornos-especiales/comprobaciones/balance_superficial.txt)",
+  "tipo_referencia": "analitica",
+  "tolerancia_absoluta": 1e-06,
+  "tolerancias": {"superficie": 1e-06, "flujo": 1e-05, "balance": 1e-08},
+  "esperado": {
+    "richardson": {"Ts": 15.2370498749, "G": 1.9855574812},
+    "neutral": {"Ts": 17.9233977351, "G": 2.3885096603},
+    "S_W_m2": 261.584936
+  },
+  "modelo": {
+    "ancho": 1.0, "alto": 10.0, "k": 1.5, "base": 2.0,
+    "clima": {"aire": 10.0, "viento": 2.0, "albedo": 0.2, "emisividad_suelo": 0.95,
+              "emisividad_aire": 0.75, "capacidad_aire": 1200.0, "altura_referencia": 2.0,
+              "desplazamiento": 0.0, "rugosidades": 0.001, "evaporacion": 1e-08,
+              "latitud": 65.0, "dia": 180.0, "insolacion": 0.6, "a_s": 0.25, "b_s": 0.5},
+    "picard": {"tolerancia": 1e-09, "pasadas": 200},
+    "malla": {"elemento": "T3", "nx": 1, "ny": 10, "origen": "mapeada (regla 9)"}
+  }
+}
