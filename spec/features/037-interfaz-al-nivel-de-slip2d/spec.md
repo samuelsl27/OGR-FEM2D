@@ -1,5 +1,11 @@
 # Spec 037 — La interfaz al nivel de OGR Slip2D
 
+> **Cerrada el 2026-12-16 por la propietaria («Sí, ciérrala»)**, con D1–D20 aprobadas (D6 y D12,
+> decididas por ella al hacerlas), v0.0.150 a v0.0.155. Al cerrarla quedan dichos: el repaso de la
+> guía de interfaz componente a componente, sin hacer; la propuesta a OGR-GUI
+> (`propuesta-ogr-gui.md`), por llevar a su sesión; y el hallazgo de la deformada, que no abre las
+> juntas XFEM.
+>
 > **Abierta el 2026-12-15 por la propietaria**, antes de los borradores 033 a 036 («Sí, la 037
 > primero»), a partir de la auditoría de la interfaz del mismo día
 > (`../Promts_desarrollo/2026_12_15_auditoria_interfaz.md`): «veo que el programa a nivel de interfaz
@@ -125,13 +131,14 @@ por D10 y redibujado a mano da el mismo archivo.
 
 ## Criterios de finalización
 
-- [ ] Decisiones aprobadas por la propietaria (D6, la de los atajos, y D12, «por elemento», decididas
-      por ella; el resto, pendiente de su OK)
+- [x] Decisiones aprobadas por la propietaria: D1–D20 al cerrarla, el 2026-12-16 (D6, la de los
+      atajos, y D12, «por elemento», las decidió ella al hacerlas)
 - [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva (RF-1 a RF-11:
       `test_interface_v0150`, `test_view_options_v0153`, `test_interpret_v0154`,
       `test_settings_v0155`; la regla 7 encontró la rejilla de los gráficos que no se apagaba)
 - [x] Todo texto nuevo con su español; toda acción en un menú; la ayuda (032) describe cada entrada
       nueva (sus censos, en verde)
 - [ ] La lista de la guía de interfaz, en cada componente: sin repasar componente a componente
+      (queda dicho al cerrarla)
 - [x] Changelog por parte con lo encontrado (v0.0.150 a v0.0.155); la propuesta a OGR-GUI de lo
       genérico (D18), en `propuesta-ogr-gui.md`, por llevar a su sesión
