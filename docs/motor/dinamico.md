@@ -64,6 +64,13 @@ recurrencia de Newmark un escalón oscilaría sin fin).
 | `Stage.tied` | Pares de nudos que se mueven igual desde donde estaban | — |
 | `NodeElement` | Muelle, amortiguador y masa en un nudo | El muelle parte sin fuerza |
 
+## Con juntas y con juntas XFEM (spec 036)
+
+Las juntas conformes entran como cualquier grupo del Newton, sin masa (D4, D6). Las XFEM, con la masa de
+las partes de cada elemento cortado (`part_mass`, Wells 2001, ec. 5.23; `xfem.md`), la densidad media
+por los pesos de sus puntos y el registrador en la parte del punto; ningún contorno dinámico sobre el
+lado de un elemento cortado. El caso 093 lleva una junta de cada clase.
+
 ## Lo que no va en una fase dinámica (D19)
 
 Consolidación o material no drenado, contorno infinito, el camino regularizado de la 011. Cada uno se

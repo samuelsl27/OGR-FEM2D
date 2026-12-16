@@ -1,0 +1,26 @@
+{
+  "id": "092-columna-con-junta-y-presion-de-poro",
+  "ficha": "VER-STR-27",
+  "fuente": "Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §3.5, ec. (3.28), con la tensión efectiva; la junta en efectivas con la presión del terreno, de Borst (2017), §3.1, ec. (48) (spec/features/036-xfem-agua-y-dinamico/comprobaciones/plano_debilidad_con_agua.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.005,
+  "por_que_la_tolerancia": "La del caso 031 y el 082 donde rige la junta: la carga de colapso por la junta es exacta para cualquier reparto de tracciones, y la presión constante no cambia eso. Escrita antes de medir (spec 036, T1b)",
+  "modelo": {
+    "base": "la columna de STR-27 del caso 031 (5 x 10 m, roca elástica E = 100000 MPa, nu = 0.3; junta kn = ks = 100000 MPa/m, phi = 30, psi = 0, sin tracción, la cohesión de cada variante; sigma_3 en los lados y en el campo total; la cabeza desplazada hasta tres veces la rotura estimada en seis fases)",
+    "agua": "la roca con presión de poro constante p = sigma_3 / 2 (método constante de la spec 010) en todas las fases",
+    "juntas": ["conforme", "xfem"],
+    "malla": {
+      "tipo": "uniforme",
+      "h": 0.5,
+      "nudos_por_elemento": 6,
+      "estudio": "la del 031 y el 082 (regla 9): la meseta de STR-27 exacta con h = 1 y 0.5 m sin agua"
+    }
+  },
+  "variantes": [
+    {"nombre": "str27_35_45", "sigma_3": 35.0, "c_junta": 11.135, "buzamiento": 45, "p": 17.5, "sigma_1": 135.50227487473484, "sigma_1_sin_agua": 183.31316400719018, "tolerancia": 0.005},
+    {"nombre": "str27_35_60", "sigma_3": 35.0, "c_junta": 11.135, "buzamiento": 60, "p": 17.5, "sigma_1": 108.5727714845589, "sigma_1_sin_agua": 143.57277148455893, "tolerancia": 0.005},
+    {"nombre": "str27_70_45", "sigma_3": 70.0, "c_junta": 0.2749, "buzamiento": 45, "p": 35.0, "sigma_1": 166.9226190319114, "sigma_1_sin_agua": 262.5443972968221, "tolerancia": 0.005},
+    {"nombre": "str27_70_60", "sigma_3": 70.0, "c_junta": 0.2749, "buzamiento": 60, "p": 35.0, "sigma_1": 140.95228153400137, "sigma_1_sin_agua": 210.95228153400137, "tolerancia": 0.005}
+  ],
+  "unidad": "MPa"
+}

@@ -353,8 +353,15 @@ def densities(m, stage, materials, active, gravity: float, per: int) -> np.ndarr
     out = np.array([x.unit_weight if x.inertia is None else x.inertia for x in own], dtype=float)
     if stage.unit_weights is not None:
         w = np.array([w for _p, w in rule_for(len(m.elements[0]), m.analysis).points])
-        values = np.asarray(stage.unit_weights, dtype=float).reshape(-1, per)[list(active)] @ w
-        out = np.where([x.inertia is None for x in own], values / w.sum(), out)
+        weights = np.asarray(stage.unit_weights, dtype=float)
+        values = []
+        for e in active:
+            rng = m.points_of(e)
+            c = m.cut(e)
+            # a cut element (spec 036, D6): the weights of its points
+            wg = w if c is None else np.array([q.weight for q in c.points])
+            values.append(float(weights[rng.start:rng.stop] @ wg / wg.sum()))
+        out = np.where([x.inertia is None for x in own], np.array(values), out)
     return out / gravity
 
 
@@ -392,12 +399,27 @@ def build(m, i: int, stage, active, local_dof: dict, n_dofs: int, beams, stresse
     materials = material_of(m, i)
     rho = densities(m, stage, materials, active, d.gravity, per)
     where = {e: k for k, e in enumerate(active)}
-    local_node = {n: local_dof[2 * n] // 2 for e in active for n in m.elements[e]}
-    elements = [tuple(local_node[n] for n in m.elements[e]) for e in active]
+    local_node = {n: local_dof[2 * n] // 2 for e in active for n in m.element_nodes(e)}
+    whole = [e for e in active if m.cut(e) is None]
+    elements = [tuple(local_node[n] for n in m.elements[e]) for e in whole]
     xy_local = np.zeros((max(local_node.values(), default=-1) + 1, 2))
     for n, k in local_node.items():
         xy_local[k] = m.nodes[n]
-    mass = dy.mass_matrix(xy_local, elements, rho, n_dofs, axi, d.lumped)
+    mass = dy.mass_matrix(xy_local, elements, rho[[where[e] for e in whole]], n_dofs, axi,
+                          d.lumped)
+    if len(whole) < len(active):
+        # the elements an XFEM joint cuts (spec 036, D6): the mass of each part,
+        # on its copies
+        blocks = []
+        for e in active:
+            c = m.cut(e)
+            if c is None:
+                continue
+            xy = [m.nodes[n] for n in m.elements[e]]
+            for nodes, triangles in c.parts:
+                blocks.append(([local_node[n] for n in nodes],
+                               dy.part_mass(xy, triangles, float(rho[where[e]]), d.lumped)))
+        mass = dy.add_masses(mass, blocks, n_dofs)
     extra = np.zeros(n_dofs)
     if beams:
         extra += dy.beam_mass_diagonal(beams, d.gravity, n_dofs)
@@ -415,7 +437,7 @@ def build(m, i: int, stage, active, local_dof: dict, n_dofs: int, beams, stresse
 
     def ground(e: int) -> tuple[float, float, float]:
         if e not in moduli:
-            moduli[e] = wave_moduli(m.materials[materials[e]], range(e * per, (e + 1) * per),
+            moduli[e] = wave_moduli(m.materials[materials[e]], m.points_of(e),
                                     stresses, states, axi)
         return (*moduli[e], float(rho[where[e]]))
 
@@ -572,12 +594,20 @@ class Recorder:
         self.times: list[float] = []
         self.rows: list[np.ndarray] = []
         self.points = []
-        where = {e: k for k, e in enumerate(active)}
+        # where the points of each active element start among those of the
+        # system (a cut element has those of its parts: spec 036, D6)
+        where, at = {}, 0
+        for e in active:
+            where[e] = at
+            at += len(m.points_of(e))
         for r in stage.dynamic.records:
             element = m.elements[r.element]
             shape = dy.SHAPES[len(element)]
             xy = [m.nodes[k] for k in element]
             local = loads.local_coordinates(shape, xy, r.x, r.y)
+            c = m.cut(r.element)
+            if c is not None:
+                element, at_part = _record_part(c, local)
             big_n = np.asarray(shape.shape_functions(*local))
             on_axis = self.axi and r.x == 0.0
             if on_axis:
@@ -589,7 +619,12 @@ class Recorder:
                 if not self.axi:
                     b = np.vstack([b[0], b[1], np.zeros(b.shape[1]), b[2]])
             dofs = np.array([[local_dof[2 * k], local_dof[2 * k + 1]] for k in element])
-            first = where[r.element] * per
+            first = where[r.element]
+            if c is not None:
+                # the stress of the part it is in: the mean of its points
+                self.points.append((big_n, b, dofs, first + np.asarray(at_part),
+                                    np.full(len(at_part), 1.0 / len(at_part))))
+                continue
             self.points.append((big_n, b, dofs, np.arange(first, first + per),
                                 stress_weights(len(element), m.analysis, local)))
 
@@ -613,6 +648,21 @@ class Recorder:
         if not self.rows:
             return np.zeros((len(self.points), len(self.times), len(CHANNELS)))
         return np.stack(self.rows, axis=1)
+
+
+def _record_part(c, local) -> tuple[tuple[int, ...], list[int]]:
+    """(the nodes of the part of cut element ``c`` that holds the local point,
+    the indices of its points in the element's)."""
+    xi, eta = local[1], local[2]
+    for nodes, triangles in c.parts:
+        for (x0, y0), (x1, y1), (x2, y2) in triangles:
+            det = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+            a = ((x1 - xi) * (y2 - eta) - (x2 - xi) * (y1 - eta)) / det
+            b = ((x2 - xi) * (y0 - eta) - (x0 - xi) * (y2 - eta)) / det
+            if min(a, b, 1.0 - a - b) >= -1e-9:
+                return tuple(nodes), [k for k, q in enumerate(c.points)
+                                      if tuple(q.nodes) == tuple(nodes)]
+    raise ValueError("a record in none of the parts of its element")
 
 
 def stress_weights(n_nodes: int, analysis: str, local) -> np.ndarray:

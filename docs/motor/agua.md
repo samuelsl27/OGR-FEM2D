@@ -44,6 +44,12 @@ Con p uniforme, f_int(p m) es la presión sobre el contorno, ∮ N p n ds (teore
 En un T6 de lados rectos B es lineal, y la regla de tres puntos lo integra exacto con p lineal. Lo
 comprueba `tests/test_water_engine_v0031.py`.
 
+**Las juntas** (spec 036, D2): f_int(p m) deja en las caras de una junta ∮ N p n ds; la junta lleva la
+presión del terreno, ∫B_dᵀ(t_d − p n) dΓ (de Borst 2017, ec. 48), y su término de p entra en la carga
+igual (`joint_water_force`), con la regla de Newton-Cotes de la junta: con p uniforme se anulan. **Los
+elementos cortados por juntas XFEM**: sus puntos, en su sitio (`model_points`). Ver `juntas.md` y
+`xfem.md`.
+
 ## El estado inicial: efectivas, sin sumar nada
 
 **Las tensiones iniciales que recibe el motor son efectivas**, como todas las suyas, y el motor no les

@@ -224,6 +224,61 @@ def mass_matrix(nodes, elements, densities, n_dofs: int, axisymmetric: bool = Fa
     return out
 
 
+def part_mass(xy, triangles, density: float, lumped: bool = False) -> np.ndarray:
+    """(n, n): the scalar mass of one part of an element an XFEM joint cuts
+    (spec 036, D6), the same for its two components: int rho N_a N_b dV over
+    the part, with the element's shape functions on the nodes of the part
+    (Wells 2001, Eq. 5.23, in the basis of the copies of spec 031, D2).
+    ``xy``, the element's nodes; ``triangles``, the part in (xi, eta). Each
+    triangle takes the rule of the mass (Eq. 17.15; spec 028, D6), the point
+    of area coordinates l at sum l_i P_i, its weight w A_s det J (A_s the
+    triangle's area in (xi, eta)): exact with straight sides. With
+    ``lumped``, its diagonal scaled to the mass of the part (Eq. 17.20)."""
+    xy = np.asarray(xy, dtype=float)
+    n = len(xy)
+    shape, rule = SHAPES[n], mass_rule(n)
+    out = np.zeros((n, n))
+    volume = 0.0
+    for (x1, y1), (x2, y2), (x3, y3) in triangles:
+        area = 0.5 * abs((x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1))
+        for (l1, l2, l3), w in rule.points:
+            xi = l1 * x1 + l2 * x2 + l3 * x3
+            eta = l1 * y1 + l2 * y2 + l3 * y3
+            local = (1.0 - xi - eta, xi, eta)
+            big_n = np.asarray(shape.shape_functions(*local))
+            jac = np.asarray(shape.shape_derivatives_local(*local)).T @ xy
+            det = jac[0, 0] * jac[1, 1] - jac[0, 1] * jac[1, 0]
+            factor = w * det * area
+            out += density * factor * np.outer(big_n, big_n)
+            volume += factor
+    if lumped:
+        diagonal = np.diag(out).copy()
+        trace = diagonal.sum()
+        out = np.diag(diagonal * (density * volume / trace if trace else 0.0))
+    return out
+
+
+def add_masses(mass, blocks, n_dofs: int) -> csr_matrix:
+    """``mass`` plus the scalar masses ``blocks`` ((nodes, matrix)) on the
+    dofs (2 n, 2 n + 1) of their nodes."""
+    rows, cols, vals = [], [], []
+    for nodes, mm in blocks:
+        nodes = np.asarray(nodes, dtype=np.int64)
+        k = len(nodes)
+        r, c = np.repeat(nodes, k), np.tile(nodes, k)
+        v = np.asarray(mm, dtype=float).ravel()
+        rows += [2 * r, 2 * r + 1]
+        cols += [2 * c, 2 * c + 1]
+        vals += [v, v]
+    if not rows:
+        return mass
+    extra = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                       shape=(n_dofs, n_dofs))
+    out = (mass + extra).tocsr()
+    out.eliminate_zeros()
+    return out
+
+
 #: the share of a beam's mass each of its nodes takes (first, [middle,] last): halves, or
 #: the weights of Simpson's rule, positive
 BEAM_SHARES = {2: (0.5, 0.5), 3: (1.0 / 6.0, 4.0 / 6.0, 1.0 / 6.0)}

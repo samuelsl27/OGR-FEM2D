@@ -624,6 +624,14 @@ class EngineModel:
             return self.elements[e]
         return tuple(dict.fromkeys(n for q in c.points for n in q.nodes))
 
+    def point_elements(self) -> tuple[int, ...]:
+        """The element of every point, in order (spec 036, D11): ``g // per``
+        with no cut element; with them, by the table of the points."""
+        if not self.cut_elements:
+            per = POINTS_PER_ELEMENT.get((self.nodes_per_element, self.analysis), 0)
+            return tuple(g // per for g in range(per * len(self.elements)))
+        return tuple(e for e, (a, b) in enumerate(self._tables()[0]) for _g in range(a, b))
+
     def point_element(self, g: int) -> int:
         """The element of point ``g``."""
         if not self.cut_elements:
@@ -647,7 +655,7 @@ RULES = (
     "section", "beam", "rotation", "beam_axisymmetric", "beams_active",
     "rotation_restraint", "beam_load",
     "bolt_section", "bolt", "bolt_axisymmetric", "bolts_active", "bolt_host", "bolt_load",
-    "joint_law", "joint", "joint_axisymmetric", "joints_active", "joint_water",
+    "joint_law", "joint", "joint_axisymmetric", "joints_active",
     "joint_face", "infinite", "infinite_axisymmetric", "infinite_inactive",
     "link_law", "link", "links_active", "link_node",
     "coupling", "coupling_element", "joint_coupled",
@@ -1112,6 +1120,19 @@ def _coupling_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
             add("joint_coupled", f"joint {j}",
                 "a joint of a plastic law next to an element coupled to its pore water: its "
                 "strength would act on the total stress (spec 019, D13)")
+    # the stretches of the XFEM joints too (spec 036, D4)
+    inst = xfem_active(s, m.n_xfem_joints)
+    for k, sg in enumerate(m.xfem_segments):
+        if not (isinstance(sg.joint, int) and 0 <= sg.joint < len(inst) and inst[sg.joint]
+                and 0 <= sg.law < len(m.joint_laws)):
+            continue
+        if m.joint_laws[sg.law].criterion == _joint.ELASTIC:
+            continue
+        if any(isinstance(e, int) and 0 <= e < len(coupled) and coupled[e]
+               for e in (sg.minus_element, sg.plus_element)):
+            add("joint_coupled", f"XFEM stretch {k}",
+                "an XFEM joint of a plastic law next to an element coupled to its pore water: "
+                "its strength would act on the total stress (spec 019, D13; spec 036, D4)")
 
 
 def _beam_problems(m: EngineModel) -> list[Problem]:
@@ -1543,24 +1564,24 @@ def segments_on(m: EngineModel, s: Stage) -> tuple[bool, ...]:
 
 def _xfem_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
     """The XFEM joints of a stage (spec 031, D1, D9): one flag per joint; no
-    water, dynamics, coupling or thermal strain with them."""
+    thermal strain with them (spec 036, D7: the water, the coupling and the
+    dynamics are fine since spec 036)."""
     if not (m.cut_elements or m.xfem_segments or m.n_xfem_joints):
         return
     if s.xfem_active is not None and len(s.xfem_active) != m.n_xfem_joints:
         add("xfem", "XFEM joints", f"{len(s.xfem_active)} flags for {m.n_xfem_joints} XFEM joints")
-    why = []
-    if s.pore_pressures is not None or s.unit_weights is not None:
-        why.append("water")
-    if s.dynamic is not None:
-        why.append("a dynamic analysis")
-    if s.duration or s.drained or any(mat.undrained or mat.permeability is not None
-                                      for mat in m.materials):
-        why.append("the pore water coupled")
     if s.thermal_strains is not None and any(s.thermal_strains):
-        why.append("a thermal strain")
-    if why:
-        add("xfem", "XFEM joints", "XFEM joints with " + ", ".join(why) + ": out of spec 031 "
-                                   "(D1; the draft 036)")
+        add("xfem", "XFEM joints", "XFEM joints with a thermal strain: out of spec 036 (D7)")
+    d = getattr(s, "dynamic", None)
+    if d is not None and m.cut_elements:
+        sides = [(a.element, "a boundary that absorbs") for a in d.absorbing]
+        sides += [(e, "a free field") for f in d.free_fields for e, _side in f.sides]
+        sides += [(w.element, "a dynamic input") for w in d.inputs]
+        sides += [(f.element, "a dynamic force on a side") for f in d.side_forces]
+        for e, what in sides:
+            if isinstance(e, int) and m.cut(e) is not None:
+                add("xfem", f"element {e}", f"{what} on a side of an element an XFEM joint cuts: "
+                                            "out of spec 036 (D6)")
 
 
 def links_active(s: Stage, n: int) -> tuple[bool, ...]:
@@ -1583,25 +1604,12 @@ def joints_on(m: EngineModel, s: Stage) -> tuple[bool, ...]:
 
 
 def _joint_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
-    """The joints of a stage (D7): one flag per joint element; no joint in
-    the stage with water (its pressure inside the joint is of phase 4)."""
+    """The joints of a stage (D7): one flag per joint element. A stage with
+    water is fine since spec 036 (D2): the pressure inside a joint is that
+    of the ground (``analysis.joint_water_force``)."""
     nj = len(m.joints)
     if s.joints_active is not None and len(s.joints_active) != nj:
         add("joints_active", "joints", f"{len(s.joints_active)} flags for {nj} joint elements")
-        return
-    ne = len(m.elements)
-    if not (nj and s.pore_pressures is not None and len(s.active) == ne):
-        return
-    inst = joints_active(s, nj)
-    live = [inst[j] and len(jt.elements) == 2
-            and all(e is None or (isinstance(e, int) and 0 <= e < ne) for e in jt.elements)
-            and all(s.active[e] for name, e in zip(("minus", "plus"), jt.elements)
-                    if name != jt.liner and e is not None)
-            for j, jt in enumerate(m.joints)]
-    if any(live):
-        add("joint_water", "joints",
-            "a joint in a stage with water: the pressure of the water inside the joint is of "
-            "phase 4 (spec 015, D7)")
 
 
 def bolts_active(s: Stage, n: int) -> tuple[bool, ...]:

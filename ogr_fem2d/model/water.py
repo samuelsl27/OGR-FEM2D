@@ -186,7 +186,8 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
     of the flow of the stage at every point (spec 017; None: no flow in it).
     ModelError when a point's surface does not cover it (D11)."""
     xy = integration_point_coordinates(base) if xy is None else xy
-    per = base.n_points // len(base.elements)
+    # the element of every point (spec 036, D11: a cut element has those of its parts)
+    elem = base.point_elements()
     mats = [m.materials[i] for i in base.element_material]
     surfaces = stage_surfaces(m, k)
     gamma_w = m.water.gamma_w
@@ -199,7 +200,7 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
     # the column of every point of a material of Ru (D7), on the mesh
     sigma_v, ground = {}, {}
     ru_points = [g for g in range(base.n_points)
-                 if active[g // per] and mats[g // per].pore_pressure == md.PORE_RU]
+                 if active[elem[g]] and mats[elem[g]].pore_pressure == md.PORE_RU]
     if ru_points:
         xs = [xy[g][0] for g in ru_points]
         ys = [xy[g][1] for g in ru_points]
@@ -214,7 +215,7 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
     retention = {x.id: core_properties(x.hydraulic) for x in m.materials
                  if x.chi != "none" and x.pore_pressure == md.PORE_FEM and x.hydraulic is not None}
     for g, (x, y) in enumerate(xy):
-        e = g // per
+        e = elem[g]
         mat = mats[e]
         if not active[e]:
             pressures.append(0.0)
@@ -258,7 +259,7 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
     if any(x.use_sat_unit_weight for x in m.materials):
         weights = []
         for g, (x, y) in enumerate(xy):
-            mat = mats[g // per]
+            mat = mats[elem[g]]
             if field.unit_weight(mat) == 0.0:
                 weights.append(0.0)
                 continue
@@ -271,7 +272,7 @@ def stage_water(m: md.Model, base: em.EngineModel, k: int, active,
             wt = wr.water_table_level(surfaces, x)
             # a point on the water table (a mid-side point of a side on it) is
             # of the side its element is on (found in T7: the field moved)
-            centroid = tp.centroid(base.nodes, base.elements[g // per])[1]
+            centroid = tp.centroid(base.nodes, base.elements[elem[g]])[1]
             below = wt is not None and (wt > y or (wt == y and centroid < wt))
             weights.append(float(wr.unit_weight_for(
                 mat.unit_weight, mat.sat_unit_weight if mat.sat_unit_weight is not None
@@ -292,7 +293,7 @@ def surface_field(m: md.Model, base: em.EngineModel, pressures=None) -> tuple:
     field gives no K or Kz."""
     from . import field as _field
     xy = integration_point_coordinates(base)
-    per = base.n_points // len(base.elements)
+    elem = base.point_elements()
     mats = [m.materials[i] for i in base.element_material]
     missing = sorted({x.id for x in mats if x.initial_loading in _field.WITH_FIELD
                       and (x.k is None or x.kz is None)})
@@ -320,7 +321,7 @@ def surface_field(m: md.Model, base: em.EngineModel, pressures=None) -> tuple:
                                                     float(ground[g]))
         if pressures is not None:
             sv -= pressures[g]
-        mat = mats[g // per]
+        mat = mats[elem[g]]
         k, kz = (mat.k or 0.0), (mat.kz or 0.0)
         out.append((-k * sv, -sv, -kz * sv, 0.0))
     return tuple(out)

@@ -29,7 +29,7 @@
 
 ## Resumen
 
-**455 entradas**, **413 abiertas** y 42 resueltas después de anotarse (se
+**462 entradas**, **414 abiertas** y 48 resueltas después de anotarse (se
 conservan). **201 de las 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 ### Lo más importante, ordenado por lo que bloquea
@@ -75,20 +75,20 @@ evidencia, AGENTS.md). Ninguno está redactado como pedido todavía:
 - **Lo que la 035 dejó fuera** (contornos térmicos especiales): [035-08](#p-035-08) a [035-13](#p-035-13)
   (la nieve, Haynes y Zarling, la vegetación, la evaporación calculada, la T_f del factor n y los casos
   que no se montan).
-- **El borrador 036**, XFEM con agua, drenes y dinámico: [036-00](#p-036-00).
+- **Lo que la 036 dejó fuera** (juntas con agua; XFEM con agua y dinámico): los drenes ([036-02](#p-036-02)), la junta seca, el flujo y la presión propia en la junta ([036-06](#p-036-06) a [036-08](#p-036-08)) y **la anomalía del térmico con XFEM** ([036-12](#p-036-12)).
 - **Lo que la 034 dejó fuera** (el agua y el calor en las dos direcciones): [034-01](#p-034-01) a [034-05](#p-034-05).
 - **Licuefacción y lo demás del dinámico**: [028-02](#p-028-02) y siguientes.
 - **Las leyes que solo existen en Python**, a Rust: [020-01](#p-020-01), [022-07](#p-022-07), [023-05](#p-023-05), [024-05](#p-024-05), [025-05](#p-025-05), [026-05](#p-026-05)
   (curva potencial, anisótropa y Duncan-Chang, Cam-Clay, endurecimiento, roca diaclasada, Hardening Soil).
 - **Geosintéticos** con su caso SLP-48: [010-01](#p-010-01) y [016-02](#p-016-02).
 - **Consolidación**: CON-03 de Booker, [019-01](#p-019-01); y lo demás de la 019.
-- **XFEM**: propagación, axisimetría, cuadriláteros, bulones y revestimientos cortados ([031-03](#p-031-03) a [031-12](#p-031-12)).
+- **XFEM**: propagación, axisimetría, cuadriláteros, bulones y revestimientos cortados ([031-04](#p-031-04) a [031-12](#p-031-12)).
 
 **4. Decisiones de la propietaria pendientes** (el índice completo, abajo):
 
 - [031-01](#p-031-01) y [031-02](#p-031-02) — el OK a D1–D25 de la 031 (XFEM) y a D25.
 - [032-01](#p-032-01) y [032-02](#p-032-02) — el OK a D1–D22 de la 032 y los instaladores, en pausa.
-- [028-01](#p-028-01) — si se añade un test dinámico con bulones y juntas (RF-5 de la 028, en parte).
+- [028-01](#p-028-01) — si se añade un test dinámico con bulones (las juntas ya lo tienen: caso 093).
 - [033-01](#p-033-01) y [037-09](#p-037-09) — los dos tests que comparan con el reloj (el de
   cancelación de la 033 y el intermitente del SSR, que vuelve a salir en cada suite).
 - [022-01](#p-022-01) y [032-08](#p-032-08) — las zapatas 063 y 064 y los casos 037, 063 y 064 sin
@@ -145,8 +145,8 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [034-05](#p-034-05) | El contenido de agua desde el flujo | caso de validación. Haría falta el θ de cada fase del flujo del núcleo, que ya existe en el transitorio no saturado de… |
 | [034-08](#p-034-08) | Con flujo transitorio, la velocidad es la del final de la fase | núcleo (OGR-Core), que solo da la velocidad al final de cada fase. |
 | [034-09](#p-034-09) | Advección con cuadriláteros | núcleo (OGR-Core: el flujo solo admite triángulos lineales). |
-| [036-00](#p-036-00) | Resumen del bloque pendiente | fuente; caso de validación; decisión de la propietaria. Si toca el flujo del núcleo, también núcleo (OGR-Core): el borr… |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
+| [036-07](#p-036-07) | El flujo a lo largo de la junta y una presión propia dentro de ella | núcleo (OGR-Core); fuente. |
 
 ### Rust (`rust/`) (25)
 
@@ -197,7 +197,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 
-### Decisión de la propietaria (132)
+### Decisión de la propietaria (131)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -258,7 +258,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [012-08](#p-012-08) | Un elemento que entra en plástico con σ = 0 y c = 0 no tiene rigidez a cortante | Rust (la ley de Mohr-Coulomb); decisión de la propietaria. |
 | [013-04](#p-013-04) | El momento del caso 025 es solo informativo | fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada). |
 | [014-08](#p-014-08) | Un patrón de soportes común sobre polilíneas | núcleo; decisión de la propietaria. |
-| [015-06](#p-015-06) | El agua dentro de la junta | fuente; decisión de la propietaria. |
 | [015-15](#p-015-15) | La reducción de Barton-Bandis en el SSR sin fuente; el tope de 70° para Slip2D | fuente; núcleo; decisión de la propietaria. |
 | [016-01](#p-016-01) | Dos fallos del motor encontrados en el caso 037 | Rust (la ley de Mohr-Coulomb); decisión de la propietaria. |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
@@ -307,7 +306,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [030-01](#p-030-01) | Diálogos de la dilatación no revisados a mano | decisión de la propietaria o revisión manual. |
 | [031-01](#p-031-01) | Falta el OK de la propietaria a D1–D25 y a los hallazgos | decisión de la propietaria. |
 | [031-02](#p-031-02) | D25: condiciones de contorno sobre las copias, para su OK | decisión de la propietaria. |
-| [031-03](#p-031-03) | XFEM con agua, consolidación con drenes y dinámico | fuente (Khoei et al., 2014); decisión de la propietaria. |
 | [031-07](#p-031-07) | Bulón que cruza una junta XFEM | decisión de la propietaria; fuente. |
 | [031-10](#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | nada (solo tiempo) o decisión de la propietaria. |
 | [031-13](#p-031-13) | Hallazgo de la red: el extremo cerrado de la conforme frente al abierto de la XFEM | decisión de la propietaria. |
@@ -324,8 +322,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [032-14](#p-032-14) | Otras plataformas y tiendas | plataforma/CI; decisión de la propietaria. |
 | [032-15](#p-032-15) | Lo demás fuera de la distribución | decisión de la propietaria. |
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
-| [036-00](#p-036-00) | Resumen del bloque pendiente | fuente; caso de validación; decisión de la propietaria. Si toca el flujo del núcleo, también núcleo (OGR-Core): el borr… |
-| [036-01](#p-036-01) | La presión del agua en la junta (duda 1) | fuente: Khoei, Vahab, Haghighat y Moallemi (2014), por conseguir. de Borst (2017) está en la carpeta, pero «Sin leer».… |
 | [036-02](#p-036-02) | Los drenes (duda 2) | decisión de la propietaria; fuente. |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
 | [037-03](#p-037-03) | La deformada no abre las juntas XFEM | decisión de la propietaria; nada (solo tiempo). |
@@ -333,8 +329,11 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [037-07](#p-037-07) | Animación y vídeo; perfil de suelo y sondeos; árbol del proyecto | decisión de la propietaria. |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
+| [036-06](#p-036-06) | La junta «seca» | fuente; decisión de la propietaria. |
+| [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
+| [036-12](#p-036-12) | Anomalía: el térmico separa las copias de una junta XFEM | decisión de la propietaria. |
 
-### Una fuente que falta (188)
+### Una fuente que falta (185)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -396,7 +395,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [015-03](#p-015-03) | La rigidez normal no lineal de Bandis | fuente (Bandis, Lumsden y Barton 1983; sus ecuaciones están en JCZ, ecs. 12.18 a 12.20). |
 | [015-04](#p-015-04) | Las redes estadísticas (RF-9) | fuente (Baecher, Lanney y Einstein 1978; Dershowitz 1985; Veneziano); núcleo (`ogr_core.statistics` necesitaría distrib… |
 | [015-05](#p-015-05) | Bulón-junta (RF-10) | fuente (Dight 1982; Grasselli 2005); caso de validación. |
-| [015-06](#p-015-06) | El agua dentro de la junta | fuente; decisión de la propietaria. |
 | [015-08](#p-015-08) | La «deformación inicial» de la junta del programa de referencia | fuente (Crouch y Starfield). |
 | [015-09](#p-015-09) | Los casos de juntas que no se cierran | fuente (Chen 2007/2008; Goodman y Bray 1976); caso de validación. |
 | [015-12](#p-015-12) | El huelgo (gap) de una junta abierta | fuente. |
@@ -495,7 +493,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [030-05](#p-030-05) | Leyes de rigidez dependiente de la tensión con deformación térmica | fuente. |
 | [030-06](#p-030-06) | Deformación térmica en una fase dinámica o acoplada, y presurización térmica del agua | fuente. |
 | [030-07](#p-030-07) | Levantamiento por helada | fuente; caso de validación. |
-| [031-03](#p-031-03) | XFEM con agua, consolidación con drenes y dinámico | fuente (Khoei et al., 2014); decisión de la propietaria. |
 | [031-06](#p-031-06) | Propagación de grietas, punta singular y función de rama | fuente (Belytschko y Black, 1999; Moës y Belytschko, 2002, sin conseguir). |
 | [031-07](#p-031-07) | Bulón que cruza una junta XFEM | decisión de la propietaria; fuente. |
 | [031-08](#p-031-08) | Revestimiento cortado por una junta XFEM | fuente; caso de validación. |
@@ -517,15 +514,14 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [034-07](#p-034-07) | Sin estabilización de la advección dominante | fuente (Zienkiewicz, Taylor y Nithiarasu, 2005, vol. 3, cap. 2; o Brooks y Hughes, 1982). |
 | [034-11](#p-034-11) | NCZ con una matriz no simétrica | fuente. |
 | [034-12](#p-034-12) | Originales sin conseguir | fuente. |
-| [036-00](#p-036-00) | Resumen del bloque pendiente | fuente; caso de validación; decisión de la propietaria. Si toca el flujo del núcleo, también núcleo (OGR-Core): el borr… |
-| [036-01](#p-036-01) | La presión del agua en la junta (duda 1) | fuente: Khoei, Vahab, Haghighat y Moallemi (2014), por conseguir. de Borst (2017) está en la carpeta, pero «Sin leer».… |
 | [036-02](#p-036-02) | Los drenes (duda 2) | decisión de la propietaria; fuente. |
-| [036-03](#p-036-03) | La masa del elemento cortado en el dinámico (duda 3) | nada (la fuente está), más un caso de validación. |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
 | [035-08](#p-035-08) | La nieve sobre el balance superficial | fuente; caso de validación. |
 | [035-09](#p-035-09) | El termosifón de Haynes y Zarling | fuente; caso de validación. |
 | [035-10](#p-035-10) | La vegetación por su altura | fuente. |
 | [035-12](#p-035-12) | La temperatura de congelación del factor n | fuente. |
+| [036-06](#p-036-06) | La junta «seca» | fuente; decisión de la propietaria. |
+| [036-07](#p-036-07) | El flujo a lo largo de la junta y una presión propia dentro de ella | núcleo (OGR-Core); fuente. |
 
 ### Un caso de validación (138)
 
@@ -663,12 +659,12 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [034-06](#p-034-06) | Ejemplos EJ-THM-03, -04 y -05 | caso de validación. |
 | [034-10](#p-034-10) | Axisimetría con advección, sin caso | caso de validación. |
 | [035-06](#p-035-06) | Ejemplos EJ-THM-07 y -08 | caso de validación. |
-| [036-00](#p-036-00) | Resumen del bloque pendiente | fuente; caso de validación; decisión de la propietaria. Si toca el flujo del núcleo, también núcleo (OGR-Core): el borr… |
-| [036-03](#p-036-03) | La masa del elemento cortado en el dinámico (duda 3) | nada (la fuente está), más un caso de validación. |
-| [036-04](#p-036-04) | Qué se valida (duda 4) | caso de validación. |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
 | [035-11](#p-035-11) | La evaporación calculada, las emisividades por fórmula y Monin-Obukhov | caso de validación. |
 | [035-13](#p-035-13) | Los casos de los contornos especiales que no se montan | caso de validación. |
+| [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
+| [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
+| [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
 ### Nada: solo tiempo (44)
 
@@ -713,11 +709,11 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [033-18](#p-033-18) | Kersten (1949) sin leer a fondo | nada (la fuente ya está; solo tiempo). |
 | [033-19](#p-033-19) | Diálogos térmicos sin validación en línea | nada (solo tiempo). |
 | [035-07](#p-035-07) | Requisitos no funcionales del borrador | nada (solo tiempo, cuando se abra). |
-| [036-03](#p-036-03) | La masa del elemento cortado en el dinámico (duda 3) | nada (la fuente está), más un caso de validación. |
 | [037-01](#p-037-01) | El repaso de la guía de interfaz, componente a componente | nada (solo tiempo) y revisión manual. |
 | [037-03](#p-037-03) | La deformada no abre las juntas XFEM | decisión de la propietaria; nada (solo tiempo). |
 | [037-04](#p-037-04) | Transformaciones de contornos por clics | nada (solo tiempo). |
 | [037-05](#p-037-05) | Importar y exportar coordenadas en la tabla de un contorno | nada (solo tiempo). |
+| [036-11](#p-036-11) | La presión de cada punto de junta en el `.h5` | nada (solo tiempo). |
 
 ## Operativo (2026-12-16)
 
@@ -2460,9 +2456,10 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D1 y duda 8; `tasks.md`, T20.
 
 <a id="p-015-06"></a>
-#### 015-06. El agua dentro de la junta
+#### 015-06. El agua dentro de la junta (resuelto en spec 036, v0.0.170–v0.0.172)
 
 - **Qué falta**: la presión de agua dentro de la junta. Hoy una junta con agua en la fase da el error `joint_water`, que la 019 (D13) mantiene; la 036 es un borrador.
+- **Resuelto**: spec 036, D2 (v0.0.170): la junta lleva la presión del terreno (de Borst 2017, §3.1) y trabaja en efectivas; `joint_water` desaparece; casos 092 y, con consolidación, 094. Lo que no: 036-06 a 036-08.
 - **Por qué quedó fuera**: D7, «Con agua en la fase, error (la presión dentro de la junta es de la fase 4)».
 - **Depende de**: fuente; decisión de la propietaria.
 - **Lo que ya hay**: el rechazo.
@@ -2632,7 +2629,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Qué falta**: la presión de agua en la interfaz. Sigue sin resolver (ver 015-06).
 - **Por qué quedó fuera**: «fase 4».
 - **Depende de**: fuente; decisión de la propietaria.
-- **Lo que ya hay**: nada.
+- **Lo que ya hay**: desde la spec 036 (D2, v0.0.170), el motor pone en una junta con una cara de revestimiento la presión de su cara de terreno; **sin test ni caso con un revestimiento**: falta un caso de validación.
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: `spec.md`, «Fuera de alcance».
 
@@ -3169,7 +3166,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Qué falta**: Los drenes (`DREN`) y la fluencia secundaria.
 - **Por qué quedó fuera**: Están en «Fuera de alcance», junto con XFEM.
 - **Depende de**: fuente; caso de validación.
-- **Lo que ya hay**: Los drenes pasaron al borrador 036 («consolidación con drenes», XFM-13). Ahí la presión enriquecida está sin fuente en la carpeta (Khoei et al. 2014). Sigue pendiente.
+- **Lo que ya hay**: Los drenes pasaron al borrador 036 («consolidación con drenes», XFM-13), y la 036 los saca a una spec del agua (D9; 036-02). Sigue pendiente.
 - **Casos/fichas que lo piden**: VER-XFM-13.
 - **Dónde está anotado**: `019-…/spec.md` («Fuera de alcance», D18); `spec/features/036-…/spec.md` (duda 2).
 
@@ -4278,7 +4275,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 028 — Dinámico (`spec/features/028-dinamico/`)
 
 <a id="p-028-01"></a>
-#### 028-01. RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas
+#### 028-01. RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas (las juntas, resuelto en spec 036, v0.0.172: caso 093; los bulones, abierto)
 
 - **Qué falta**: un test de una fase dinámica con bulones y con juntas. Con leyes plásticas y vigas sí está probado.
 - **Por qué quedó fuera**: «Los bulones y las juntas pasan por el mismo camino (sus fuerzas internas entran como las de cualquier grupo), **pero ningún test dinámico los lleva**: queda para la propietaria si se añade».
@@ -4750,7 +4747,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D25; CHANGELOG_v0.0.139 y CHANGELOG_v0.0.140.
 
 <a id="p-031-03"></a>
-#### 031-03. XFEM con agua, consolidación con drenes y dinámico
+#### 031-03. XFEM con agua, consolidación con drenes y dinámico (resuelto en spec 036, v0.0.170–v0.0.172)
 
 - **Qué falta**: todo esto pasa al borrador 036 (ver la sección de la 036).
 - **Por qué quedó fuera**: D1, «la presión enriquecida pide Khoei et al. (2014), sin conseguir»; la carpeta B dice que la referencia desactiva el dinámico con XFEM.
@@ -5548,10 +5545,10 @@ Además de D19:
 - **Casos/fichas que lo piden**: VER-THM-10, -13, -14; EJ-THM-07, -08.
 - **Dónde está anotado**: spec.md de la 035, D26; las fichas, «Seguimiento».
 
-### Spec 036 — XFEM con agua, consolidación y dinámico (BORRADOR) (`spec/features/036-xfem-agua-y-dinamico/spec.md`)
+### Spec 036 — Juntas con agua; XFEM con agua, consolidación y dinámico (`spec/features/036-xfem-agua-y-dinamico/`)
 
 <a id="p-036-00"></a>
-#### 036-00. Resumen del bloque pendiente
+#### 036-00. Resumen del bloque pendiente (resuelto en spec 036, v0.0.170–v0.0.172)
 
 - **Qué falta**: toda la spec: la junta XFEM con flujo (XFM-11), con agua y SSR (XFM-12), con consolidación y drenes (XFM-13) y con dinámico (XFM-14 y -15). «Antes de abrirla hay que reevaluarla como la 031 (contrastar con el código, mirar el núcleo, leer las fuentes, convertir las dudas en decisiones)».
 - **Por qué quedó fuera**: es un borrador sin aprobar que sale de la partición de la 031 (D1). La carpeta B se contradice: T13 dice que el XFEM funciona con flujo y dinámico, y M04a §3.4 y M26 §2 que activarlo desactiva el dinámico. La presión enriquecida y el flujo dentro de la junta piden fuentes que no están en la carpeta.
@@ -5561,7 +5558,7 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036; 031, D1; `plan_de_desarrollo.md`, fila 036.
 
 <a id="p-036-01"></a>
-#### 036-01. La presión del agua en la junta (duda 1)
+#### 036-01. La presión del agua en la junta (duda 1) (resuelto en spec 036, v0.0.170–v0.0.172)
 
 - **Qué falta**: decidir si la presión es continua, discontinua o con flujo propio. Es la presión dentro de una junta que «la 015 dejó para la fase 4 y que tampoco tiene la junta convencional».
 - **Por qué quedó fuera**: faltan las fuentes.
@@ -5573,15 +5570,15 @@ Además de D19:
 <a id="p-036-02"></a>
 #### 036-02. Los drenes (duda 2)
 
-- **Qué falta**: los drenes (`DREN`), que ninguna spec tiene; decidir si van aquí o en una spec del agua.
-- **Por qué quedó fuera**: no hay decisión.
+- **Qué falta**: los drenes (`DREN`), que ninguna spec tiene. **La 036 decidió (D9, para el OK de la propietaria) llevarlos a una spec del agua**: no son XFEM; piden un contorno interior que la malla siga, condiciones en el flujo transitorio del núcleo y en el acoplado, y su fuente (Barron 1948; Hansbo 1981, no están).
+- **Por qué quedó fuera**: spec 036, D9.
 - **Depende de**: decisión de la propietaria; fuente.
 - **Lo que ya hay**: nada.
 - **Casos/fichas que lo piden**: VER-XFM-13.
 - **Dónde está anotado**: spec.md de la 036, duda 2.
 
 <a id="p-036-03"></a>
-#### 036-03. La masa del elemento cortado en el dinámico (duda 3)
+#### 036-03. La masa del elemento cortado en el dinámico (duda 3) (resuelto en spec 036, v0.0.170–v0.0.172)
 
 - **Qué falta**: la masa de un elemento cortado. W01, ec. (5.23), la da; falta comprobar el paso crítico y la regla de integración.
 - **Por qué quedó fuera**: no está comprobado.
@@ -5591,7 +5588,7 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036, duda 3.
 
 <a id="p-036-04"></a>
-#### 036-04. Qué se valida (duda 4)
+#### 036-04. Qué se valida (duda 4) (resuelto en spec 036, v0.0.170–v0.0.172)
 
 - **Qué falta**: un caso de validación. Las cinco fichas comparan con la referencia con juntas convencionales y sin la geometría completa.
 - **Por qué quedó fuera**: no hay caso con solución.
@@ -5609,6 +5606,76 @@ Además de D19:
 - **Lo que ya hay**: nada.
 - **Casos/fichas que lo piden**: VER-XFM-16.
 - **Dónde está anotado**: spec.md de la 036, «Fuera de alcance».
+
+<a id="p-036-06"></a>
+#### 036-06. La junta «seca»
+
+- **Qué falta**: una junta sin la presión del agua (su ley en totales), como la «Pressure from Groundwater Analysis: No» de la referencia (VER-XFM-12).
+- **Por qué quedó fuera**: D3, «no tiene fuente en la carpeta, y su estado inicial pediría convertir las tensiones efectivas en totales solo para ella».
+- **Depende de**: fuente; decisión de la propietaria.
+- **Lo que ya hay**: la junta con la presión del terreno (D2).
+- **Casos/fichas que lo piden**: VER-XFM-12 (una comparación).
+- **Dónde está anotado**: spec.md de la 036, D3 y «Fuera de alcance».
+
+<a id="p-036-07"></a>
+#### 036-07. El flujo a lo largo de la junta y una presión propia dentro de ella
+
+- **Qué falta**: el flujo por la junta (ley cúbica, la de Reynolds) y una presión independiente dentro de ella (la fractura hidráulica): de Borst 2017, ecs. (58) y §3.3.
+- **Por qué quedó fuera**: D1, «pide fuentes o el núcleo»: el flujo es del núcleo, que no tiene elementos de flujo de una dimensión.
+- **Depende de**: núcleo (OGR-Core); fuente (las ecuaciones de la junta están en de Borst 2017; faltan casos).
+- **Lo que ya hay**: la presión continua (D2) y la impermeable de la consolidación (D4).
+- **Casos/fichas que lo piden**: VER-XFM-11 (comparación, sin datos de la junta).
+- **Dónde está anotado**: spec.md de la 036, D1 y «Fuera de alcance».
+
+<a id="p-036-08"></a>
+#### 036-08. La junta plástica junto a un elemento acoplado
+
+- **Qué falta**: una junta (conforme o XFEM) con ley plástica junto a un elemento acoplado; hoy se niega (`joint_coupled`). La hipótesis más simple, la presión de dentro como la media de las de sus caras (de Borst 2017, pág. 13), queda por decidir y validar.
+- **Por qué quedó fuera**: 019, D13 y 036, D4: su resistencia actuaría sobre la total.
+- **Depende de**: decisión de la propietaria; caso de validación.
+- **Lo que ya hay**: la negativa, también para los tramos XFEM (v0.0.170).
+- **Casos/fichas que lo piden**: VER-XFM-13 (comparación).
+- **Dónde está anotado**: spec.md de la 036, D4 y «Fuera de alcance».
+
+<a id="p-036-09"></a>
+#### 036-09. Contornos dinámicos sobre el lado de un elemento cortado
+
+- **Qué falta**: un contorno que absorbe, de campo libre, una entrada o una fuerza dinámica sobre el lado de un elemento que corta una junta XFEM (su reparto por partes, como `_cut_edge_forces`).
+- **Por qué quedó fuera**: D6, «su reparto por partes no tiene caso».
+- **Depende de**: caso de validación.
+- **Lo que ya hay**: la negativa.
+- **Casos/fichas que lo piden**: VER-XFM-14 (las juntas llegan a los contornos que absorben; comparación).
+- **Dónde está anotado**: spec.md de la 036, D6.
+
+<a id="p-036-10"></a>
+#### 036-10. XFEM con deformación térmica
+
+- **Qué falta**: las juntas XFEM en una fase con deformación térmica (030).
+- **Por qué quedó fuera**: D7, «sin fuente ni caso en esta spec».
+- **Depende de**: caso de validación; y antes, 036-12.
+- **Lo que ya hay**: la negativa («out of spec 036»).
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: spec.md de la 036, D7.
+
+<a id="p-036-11"></a>
+#### 036-11. La presión de cada punto de junta en el `.h5`
+
+- **Qué falta**: guardar y dibujar la presión del agua de cada punto de junta (hoy solo su σn efectiva).
+- **Por qué quedó fuera**: D13, «lo mínimo; la presión del terreno ya se ve».
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: `analysis.joint_pressures` la calcula en cada fase.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: spec.md de la 036, D13.
+
+<a id="p-036-12"></a>
+#### 036-12. Anomalía: el térmico separa las copias de una junta XFEM
+
+- **Qué falta**: decidir y corregir. `thermal.heat_nodes` parte de `flow.canonical_nodes(ctx.mesh)`, que solo une las copias de las juntas conformes: con una junta XFEM sus copias quedan como nudos del calor aparte (21 de 21 en el rectángulo de `test_xfem_water_model_v0171`), así que **la junta XFEM aísla del todo** en el análisis térmico, cuando la 035 da por hecho que «una junta XFEM no parte los nudos del calor» (por eso niega la XFEM que aísla).
+- **Por qué quedó fuera**: regla 6: se reporta antes de corregir. Encontrada en la T7 de la 036 (2026-12-16).
+- **Depende de**: decisión de la propietaria. El arreglo: pasar el origen de las copias XFEM a `canonical_nodes` en `heat_nodes`, como ya hace el flujo (`flow.xfem_origin`), con su test.
+- **Lo que ya hay**: el flujo sí las une desde la 036 (D5).
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: CHANGELOG_v0.0.171, «Qué se encontró»; spec.md de la 036.
 
 ### Spec 037 — Interfaz al nivel de Slip2D (`spec/features/037-interfaz-al-nivel-de-slip2d/`)
 
@@ -5744,7 +5811,7 @@ Lo que cada lectura encontró común a varias specs (los identificadores enlazan
   - 034-09: el flujo solo con triángulos;
   - 032-10: publicar las ruedas;
   - 032-12: el hijo de un trabajo en el programa congelado;
-  - 036 posiblemente (presión y flujo en la junta).
+  - 036-07: el flujo a lo largo de una junta (elementos de flujo de una dimensión en el núcleo).
 - **Lo que depende de OGR-GUI:** 037-02 y, en parte, 032-10.
 - **Rust (`rust/`):** ningún pendiente depende de Rust. Todas las specs de la 028 a la 034 y la 037 declaran «`rust/` no cambia». La masa (028, D5) y el solver térmico (029, D3) son solo de la referencia en Python, por diseño y no como pendiente.
 - **Lo que solo se ha revisado con tests sin pantalla:** 029-02, 030-01, 031-14 y 037-01.

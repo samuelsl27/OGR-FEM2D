@@ -1,0 +1,26 @@
+{
+  "id": "093-onda-de-corte-a-traves-de-una-junta",
+  "ficha": "VER-DYN-10",
+  "fuente": "La onda plana de corte y su impedancia, Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., ecs. (11.9), (11.22) y (11.25); la junta de rigidez finita y la que desliza, deducidas con ellas en spec/features/036-xfem-agua-y-dinamico/comprobaciones/onda_por_junta.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_absoluta": 0.001,
+  "tolerancias": {"v_cabeza_sobre_v0": 0.01},
+  "por_que_la_tolerancia": "Algo más de tres veces el mayor error del prototipo de una dimensión con la malla y el paso del caso (2.4e-3 v0, la junta que desliza), 1 % de v0. Escrita antes de medir (spec 036, T1b)",
+  "modelo": {
+    "ancho": 2.0, "alto": 40.0, "E": 20000.0, "nu": 0.25, "gamma": 20.0, "g": 9.81,
+    "c_T": 62.641839, "Z": 127.710171,
+    "junta": {"y": 20.25, "clases": ["conforme", "xfem"]},
+    "base": {"velocidad": 0.1, "rampa": 0.05},
+    "cabeza": "contorno absorbente",
+    "contorno": "movimiento vertical impedido en todo el contorno",
+    "paso": 0.001, "hasta": 1.15,
+    "ventana": [0.738551, 1.138551],
+    "malla": {"tipo": "estructurada", "nx": 4, "ny": 80, "nudos_por_elemento": 6}
+  },
+  "variantes": [
+    {"nombre": "a_elastica", "ley": "elastica", "kn": 1277.101714, "ks": 1277.101714, "tau_c": 0.05},
+    {"nombre": "b_desliza", "ley": "mohr_coulomb", "kn": 1000000.0, "ks": 1000000.0, "c": 5.0, "phi": 0.0, "tension": 5.0, "v_limite": 0.03915115},
+    {"nombre": "c_pegada", "ley": "mohr_coulomb", "kn": 1000000.0, "ks": 1000000.0, "c": 50.0, "phi": 0.0, "tension": 50.0}
+  ],
+  "unidad": "m/s"
+}

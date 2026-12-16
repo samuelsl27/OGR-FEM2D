@@ -644,7 +644,8 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
         # point, the ponded water as edge loads; and the flow's (spec 017, D6)
         from ..engine.initial_stress import integration_point_coordinates
         xy = integration_point_coordinates(base)
-        per = base.n_points // len(base.elements)
+        # the element of every point (spec 036, D11: a cut element has its parts')
+        per = base.point_elements()
         wet = []
         for k, s in enumerate(base.stages):
             fp = (flows[k].point_pressures(xy, per, m.water.gamma_w) if k in flows else None)
@@ -986,6 +987,14 @@ def joint_values(m: md.Model) -> list[tuple[str, object, str]]:
             say("fem.deciding.joint_tension.why")),
            (say("fem.deciding.joint_entry"), say("fem.deciding.joint_entry.value"),
             say("fem.deciding.joint_entry.why"))]
+    # the water inside the joints (spec 036, D2, D4, D12)
+    if water.has_water(m) or fl.uses_flow(m):
+        out.append((say("fem.deciding.joint_water"), say("fem.deciding.joint_water.value"),
+                    say("fem.deciding.joint_water.why")))
+    if any(j.xfem for j in m.joints) and consolidates(m):
+        out.append((say("fem.deciding.joint_xfem_coupled"),
+                    say("fem.deciding.joint_xfem_coupled.value"),
+                    say("fem.deciding.joint_xfem_coupled.why")))
     used = [p for p in m.joint_properties if any(j.property == p.id for j in m.joints)]
     for p in used:
         out.append((say("fem.deciding.joint_stiffness", property=repr(p.id)), (p.kn, p.ks),

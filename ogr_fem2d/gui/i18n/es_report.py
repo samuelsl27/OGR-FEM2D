@@ -71,6 +71,16 @@ ES = {
         "en equilibrio con el terreno (sin salto inicial)",
     "the traction is the mean of sigma . n of the elements of its two faces (spec 015, D5)":
         "la tracción es la media de σ·n de los elementos de sus dos caras (spec 015, D5)",
+    "joints: the water inside them": "juntas: el agua dentro de ellas",
+    "the pressure of the ground on their two sides (their mean where it differs); their tractions are effective":
+        "la presión del terreno a sus dos lados (su media donde difiere); sus tracciones son efectivas",
+    "one pressure, continuous across the joint, int B^T (t - p n) (de Borst 2017, Sec. 3.1, Eq. 48; spec 036, D2)":
+        "una sola presión, continua a través de la junta, ∫Bᵀ(t − p n) (de Borst 2017, §3.1, ec. 48; spec 036, D2)",
+    "XFEM joints in a consolidation": "juntas XFEM en una consolidación",
+    "impermeable: the excess on each side, none inside the joint":
+        "impermeables: el exceso a cada lado, ninguno dentro de la junta",
+    "as the conforming joints of spec 019, D13 (de Borst 2017, Sec. 3.2, Eq. 70; spec 036, D4)":
+        "como las juntas conformes de la spec 019, D13 (de Borst 2017, §3.2, ec. 70; spec 036, D4)",
     "joint property {property}: kn and ks (kPa/m)":
         "propiedad de junta {property}: kn y ks (kPa/m)",
     "the defaults are those of the program of reference (spec 015, D9)":

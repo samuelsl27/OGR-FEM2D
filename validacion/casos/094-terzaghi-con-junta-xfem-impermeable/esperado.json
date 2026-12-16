@@ -1,0 +1,21 @@
+{
+  "id": "094-terzaghi-con-junta-xfem-impermeable",
+  "ficha": "VER-CON-01",
+  "fuente": "Terzaghi (1923), la serie del caso 048 en cada capa (spec/features/019-no-drenado-y-consolidacion/comprobaciones/terzaghi.py); la junta impermeable sin el exceso en una fase acoplada, de Borst (2017), §3.2, ec. (70) (spec/features/036-xfem-agua-y-dinamico/comprobaciones/terzaghi_dos_capas.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_absoluta": 0.01,
+  "tolerancias": {"p_sobre_q": 0.01, "U": 0.01, "cierre_instantaneo_m": 1e-06},
+  "por_que_la_tolerancia": "Las del caso 048 (1 % de q en p, 0.01 en U), con la malla uniforme y fases desde Tv = 0.05 en la capa de arriba. Escritas antes de medir (spec 036, T1b)",
+  "modelo": {
+    "alto": 10.0, "ancho": 1.0, "E": 200.0, "nu": 0.3, "k": 0.01, "gamma_w": 9.81, "q": 1.0,
+    "junta": {"y": 3.1, "xfem": true, "kn": 1000.0, "ks": 1000.0, "ley": "elastica"},
+    "drenaje": "arriba y abajo (presión nula); lados impermeables",
+    "fases": {"tv_arriba": [0.05, 0.2, 0.5], "t": [8.673862, 34.695447, 86.738619], "pasos": 100, "theta": 1.0},
+    "malla": {"tipo": "uniforme", "h": 0.25, "nudos_por_elemento": 6}
+  },
+  "esperado": {
+    "instante": {"p_sobre_q": 1.0, "asiento": 0.001},
+    "asiento": [0.013911, 0.024624, 0.032073],
+    "s_inf_capas": 0.037143
+  }
+}

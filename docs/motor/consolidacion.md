@@ -59,6 +59,13 @@ solver lo dice.
 | La factorización | SuperLU (pivota). En una fase acoplada se guarda la última: una matriz igual, valor a valor (una fase elástica con pasos iguales), no se factoriza otra vez; la elástica de la fase se monta con la tangente de la variante y se factoriza solo si un escalón sin tiempo la pide (v0.0.77: los mismos bits, el caso 048 de 97 s a 32 s) |
 | Juntas | Una junta entre elementos acoplados es impermeable (cada cara su presión); con ley plástica junto a un elemento acoplado, se niega (`joint_coupled`, D13) |
 
+## Con juntas XFEM (spec 036, D4)
+
+Un elemento cortado se acopla parte a parte: sus seis nudos y sus tres esquinas son las copias de la
+parte, y Q, H y S se integran con los puntos de la parte (`coupling.SystemCoupling.parts`,
+`part_matrices`). La presión queda partida por la junta: impermeable, como la conforme (D13). El exceso
+de un nudo intermedio y de un punto sale de las esquinas de su parte. El caso 094.
+
 ## Lo que da
 
 `StageOutcome.excess_nodes` (por nudo; el de un nudo intermedio, la media de sus dos esquinas),

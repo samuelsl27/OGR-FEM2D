@@ -72,7 +72,20 @@ El estado de un par: (σn, τ, marca, δn, δs, deslizamiento plástico, modo), 
   `test_joints_stages_v0053`): el reparto en los nudos del trapecio (constante por triángulo) y de
   Simpson (lineal) es el de los triángulos. Sin la «deformación inicial» de la referencia.
 - **Une las piezas** (012, D7): los nudos de sus dos caras van en la misma pieza.
-- **Con agua en la fase, error** (`joint_water`): la presión dentro de la junta es de la fase 4.
+- **Con agua en la fase** (spec 036, D2; antes, el error `joint_water` de la «fase 4»): la junta lleva
+  **la presión del terreno**, una sola y continua (de Borst 2017, §3.1): su fuerza es
+  ∫B_dᵀ(t_d − p n) dΓ (su ec. 48), t_d la tracción de su ley, **en efectivas**. El término de p no
+  depende de u en la fase y pasa a la carga en totales, como la fuerza del agua de los elementos
+  (`agua.md`): `analysis.joint_water_force`, Σ_k w_k p_k r_n,k con la regla de Newton-Cotes de la
+  junta. p_k, la media de las caras que tienen elemento, cada una el campo de presión de su elemento
+  en el punto (constante en el T3, el plano por sus tres puntos en el T6; en una parte de un elemento
+  cortado, la media o el plano de los puntos de la parte): con el campo continuo, la del terreno;
+  donde cambia de un material a otro, la media de los dos lados (de Borst 2017, pág. 13). **La
+  identidad**: con p uniforme y el agua también por fuera, la fuerza de la junta anula la que los
+  elementos dejan en sus caras y nada se mueve; sin ella, la junta se cierra (`test_joint_water_v0170`).
+  **En una fase acoplada** (019, D13) la junta sigue sin el exceso (de Borst 2017, ec. 70) y la
+  plástica junto a un elemento acoplado se niega (`joint_coupled`); la presión de la fase (la de la
+  010 bajo el exceso), como arriba.
 
 ## El SSR
 

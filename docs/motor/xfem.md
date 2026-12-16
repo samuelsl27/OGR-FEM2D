@@ -63,6 +63,25 @@ lo encontró el parche de la T4.)
 - Un elemento cortado que se excava deja su fuerza (las de sus partes) como la de cualquiera.
 - El estado con que entra un tramo (D8): la media de σ·n de sus dos partes en cada punto.
 
+## Con agua, consolidación y dinámico (spec 036)
+
+- **El agua** (D2, D5): cada punto de un elemento cortado lleva su presión y su peso en su sitio, como
+  cualquier punto (`model_points`, `pore_force`, el peso por punto, la excavación con agua); **la junta
+  lleva la presión del terreno** con su fuerza en la carga (`juntas.md`): en su punto, el campo de la
+  parte de cada lado (la media de sus puntos con T3, su plano con T6).
+- **La consolidación** (D4): la presión del exceso va en las esquinas de cada parte, con sus copias:
+  **la junta es impermeable**, como la conforme de la 019 (D13); en el XFEM es la presión partida por
+  la Heaviside (de Borst 2017, pág. 2). Q, H y S de un cortado, parte a parte con los puntos de la
+  parte (`coupling.part_matrices`; tres por subtriángulo, exactos: Q y S de grado 2, H constante). Una
+  junta sin instalar une las copias: la presión es una. La plástica junto a un acoplado se niega.
+- **El dinámico** (D6): la masa de un cortado es la de sus partes con sus copias (Wells 2001, ec. 5.23,
+  en la base de las copias): `dynamics.part_mass`, la regla de la masa de la 028 llevada a cada
+  subtriángulo; la concentrada, la diagonal escalada por parte. Las partes suman la masa del elemento y,
+  con la junta sin instalar, su matriz. La 028 solo admite Newmark incondicionalmente estable: una
+  astilla no limita el paso. Un contorno que absorbe, de campo libre o con entrada sobre el lado de un
+  cortado se niega (su reparto por partes no tiene caso).
+- **Sigue negada** la deformación térmica (D7).
+
 ## Lo que no es una identidad
 
 **Una junta muy rígida no es la malla sin ella** (hallazgo de la T4): con salto nulo en la junta, el

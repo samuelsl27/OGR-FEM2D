@@ -169,20 +169,34 @@ class FlowMesh:
     per: int
 
 
-def canonical_nodes(mesh: md.StoredMesh) -> np.ndarray:
+def canonical_nodes(mesh: md.StoredMesh, origin=None) -> np.ndarray:
     """Every node of the mesh, or the node it is a copy of (spec 015: a
-    joint splits a node into copies; the flow sees one)."""
-    canon = np.arange(len(mesh.nodes))
+    joint splits a node into copies; the flow sees one). ``origin``, the
+    node of the stored mesh of every node of a mesh with the copies of the
+    XFEM joints (spec 036, D5: they are one node of the flow too); None
+    without them."""
+    n_stored = len(mesh.nodes) if origin is None else 1 + max(origin, default=-1)
+    canon = np.arange(max(len(mesh.nodes), n_stored))
     for original, copies in mesh.copies.items():
         for c in copies:
             canon[c] = original
-    return canon
+    if origin is None:
+        return canon
+    return np.array([canon[o] for o in origin], dtype=int)
 
 
-def flow_mesh(mesh: md.StoredMesh, active, element_material) -> FlowMesh:
+def xfem_origin(ctx):
+    """The node of the stored mesh of every node of ``ctx.mesh`` when it has
+    the copies of XFEM joints (spec 036, D5), else None."""
+    laid = getattr(ctx, "xfem", None)
+    return None if laid is None else tuple(laid.enrichment.origin)
+
+
+def flow_mesh(mesh: md.StoredMesh, active, element_material, origin=None) -> FlowMesh:
     """The mesh of the flow of the active elements, each triangle with the
-    id of its material (``element_material[e]``, a string)."""
-    canon = canonical_nodes(mesh)
+    id of its material (``element_material[e]``, a string); ``origin`` as in
+    ``canonical_nodes`` (the XFEM joints, spec 036, D5)."""
+    canon = canonical_nodes(mesh, origin)
     six = bool(mesh.elements) and len(mesh.elements[0]) == 6
     per = 4 if six else 1
     tris, parent = [], []
@@ -344,14 +358,15 @@ class StageFlow:
         out[on] = np.asarray(self.result.total_head)[self.mesh.flow_node[on]]
         return out
 
-    def point_pressures(self, xy, per_point: int, gamma_w: float) -> list[float | None]:
+    def point_pressures(self, xy, per_point, gamma_w: float) -> list[float | None]:
         """gamma_w (h - y) at every integration point (``xy``, element by
-        element, ``per_point`` each), linear in the triangle of the flow that
-        holds it; None at the points of an element the flow does not have."""
+        element, ``per_point`` each, or ``per_point`` the element of every
+        point: spec 036, D11), linear in the triangle of the flow that holds
+        it; None at the points of an element the flow does not have."""
         core, head = self.mesh.core, self.result.total_head
         out: list[float | None] = []
         for g, (x, y) in enumerate(xy):
-            e = g // per_point
+            e = g // per_point if isinstance(per_point, int) else per_point[g]
             t0 = self.mesh.first[e]
             if t0 < 0:
                 out.append(None)
@@ -473,7 +488,7 @@ def _transient_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
         mats = materials_of_stage(k)
         _refuse_materials(m, stage, actives[k], mats, True)
         ids = tuple(m.materials[i].id for i in mats)
-        fm = flow_mesh(ctx.mesh, actives[k], ids)
+        fm = flow_mesh(ctx.mesh, actives[k], ids, xfem_origin(ctx))
         sc = stage_conditions(ctx, fm, k)
         solver = _solver(m, fm, transient=True)
         span = times[k] - (times[k - 1] if k else 0.0)
@@ -540,7 +555,7 @@ def stage_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
                 "material takes its pore pressure from the flow in an axisymmetric model")])
         _refuse_materials(m, stage, active, mats, False)
         ids = tuple(m.materials[i].id for i in mats)
-        fm = flow_mesh(ctx.mesh, active, ids)
+        fm = flow_mesh(ctx.mesh, active, ids, xfem_origin(ctx))
         sc = stage_conditions(ctx, fm, k)
         key = (tuple(active), ids, sc)
         if last is not None and last[0] == key:

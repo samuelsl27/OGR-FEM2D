@@ -76,6 +76,10 @@ ES = {
         'Una junta es un elemento de espesor nulo entre dos caras: elástica, Mohr-Coulomb con tracción y valores residuales, o Barton-Bandis. Sigue la malla (conforme) o corta los elementos (XFEM: una copia de cada nudo cuyo soporte parte, y los elementos cortados integrados por partes). Las redes de juntas paralelas se generan sobre una región.',
     'A new joint property: kn = 10⁸ kPa/m, ks = 10⁷ kPa/m, φ = 35°, ψ = 0, no cohesion and no tension; Barton-Bandis with JRC 9, JCS 90 MPa and φr 28°.':
         'Una propiedad de junta nueva: kn = 10⁸ kPa/m, ks = 10⁷ kPa/m, φ = 35°, ψ = 0, sin cohesión ni tracción; Barton-Bandis con JRC 9, JCS 90 MPa y φr 28°.',
+    'With water in the stage a joint carries the pressure of the ground on its two sides (their mean where it differs) and works in effective stresses; in a consolidation it is impermeable. XFEM joints work with the water, the flow, the consolidation and the dynamic analysis: the cut elements keep the pressure, the weight and the mass of their parts.':
+        'Con agua en la fase una junta lleva la presión del terreno a sus dos lados (su media donde difiere) y trabaja en tensiones efectivas; en una consolidación es impermeable. Las juntas XFEM funcionan con el agua, el flujo, la consolidación y el análisis dinámico: los elementos cortados conservan la presión, el peso y la masa de sus partes.',
+    'The pressure inside a joint is that of the ground, always: there is no dry joint; its σn is effective.':
+        'La presión dentro de una junta es siempre la del terreno: no hay junta seca; su σn es efectiva.',
     'A joint is conforming unless it says XFEM; an XFEM joint ends at the last side it crosses, joins slivers smaller than 10⁻⁴ of the support, and says its represented length.':
         'Una junta es conforme salvo que diga XFEM; una junta XFEM acaba en el último lado que cruza, une las astillas menores que 10⁻⁴ del soporte y dice su longitud representada.',
     'Advanced laws and the laboratory bench':

@@ -90,6 +90,12 @@ class SystemCoupling:
     mobility: tuple[tuple[float, float, float], ...]
     storage: tuple[float, ...]
     theta: float = 1.0
+    #: the elements an XFEM joint cuts (spec 036, D4): per coupled element,
+    #: None or its parts, each (its six nodes in the system, the system dofs
+    #: of the excess at its three corners, its points ((L1, L2, L3),
+    #: weight)); the excess is then on the copies of each part: the joint
+    #: is impermeable, as a joint of spec 015 between coupled elements
+    parts: tuple | None = None
 
 
 def element_matrices(xy, mobility, storage: float, axisymmetric: bool):
@@ -118,6 +124,32 @@ def element_matrices(xy, mobility, storage: float, axisymmetric: bool):
     return q, h, s
 
 
+def part_matrices(xy, points, mobility, storage: float, axisymmetric: bool):
+    """(Q, H, S) of one part of a six-node triangle an XFEM joint cuts (spec
+    036, D4): the element's shape functions at the part's ``points``
+    ((L1, L2, L3), w), w the weight of the point in the element's rule
+    (the weights of a whole element add up to 1). Three points per
+    subtriangle (spec 031, D5) integrate them exactly with straight sides:
+    Q and S are of degree 2, H constant."""
+    kxx, kyy, kxy = mobility
+    k = np.array([[kxx, kxy], [kxy, kyy]])
+    q = np.zeros((12, 3))
+    h = np.zeros((3, 3))
+    s = np.zeros((3, 3))
+    for (l1, l2, l3), w in points:
+        b, det = triangle.b_matrix(t6, xy, l1, l2, l3, axisymmetric=axisymmetric)
+        weight = triangle.weight(t6, xy, l1, l2, l3, w=w, det=det, axisymmetric=axisymmetric)
+        b = np.asarray(b)
+        m_b = b[0] + b[1] + (b[2] if axisymmetric else 0.0)
+        n_p = np.array([l1, l2, l3])
+        jac = np.asarray(t6.jacobian(xy, l1, l2, l3)[0])
+        grad = np.linalg.solve(jac, _DL)
+        q += weight * np.outer(m_b, n_p)
+        h += weight * grad.T @ k @ grad
+        s += weight * storage * np.outer(n_p, n_p)
+    return q, h, s
+
+
 class _Update:
     """What the coupling gives back for an increment."""
     plastic = False
@@ -139,7 +171,10 @@ class Coupling:
         self.theta = float(system.theta)
         #: the time of the step being solved (spec 019, D4); 0 the instant
         self.dt = 0.0
-        self.dofs = np.array(sorted({d for ds in system.pressure_dofs for d in ds}),
+        # every pressure dof, those of the parts of the cut elements too (spec 036, D4)
+        self.dofs = np.array(sorted({d for ds in system.pressure_dofs for d in ds}
+                                    | {d for cut in (system.parts or ()) if cut
+                                       for _nodes, ds, _points in cut for d in ds}),
                              dtype=np.int64)
         self._index = {int(d): k for k, d in enumerate(self.dofs)}
         self._u: list[np.ndarray] = []
@@ -149,14 +184,24 @@ class Coupling:
         self._s: list[np.ndarray] = []
         rows_q, cols_q, vals_q = [], [], []
         rows_p, cols_p, vals_h, vals_s = [], [], [], []
-        for e, pdofs, mob, sto in zip(system.elements, system.pressure_dofs, system.mobility,
-                                      system.storage):
+        parts = system.parts or (None,) * len(system.elements)
+        blocks = []
+        for e, pdofs, mob, sto, cut in zip(system.elements, system.pressure_dofs,
+                                           system.mobility, system.storage, parts):
             element = elements[e]
             if len(element) != 6:
                 raise ValueError(f"element {e}: the coupling needs six-node triangles "
                                  "(spec 019, D3)")
-            xy = [tuple(nodes[n]) for n in element]
-            q, h, s = element_matrices(xy, mob, sto, axisymmetric)
+            if cut is None:
+                xy = [tuple(nodes[n]) for n in element]
+                blocks.append((element, pdofs, element_matrices(xy, mob, sto, axisymmetric)))
+                continue
+            # a cut element (spec 036, D4): part by part, on its copies
+            for part_nodes, part_pdofs, points in cut:
+                xy = [tuple(nodes[n]) for n in part_nodes]
+                blocks.append((part_nodes, part_pdofs,
+                               part_matrices(xy, points, mob, sto, axisymmetric)))
+        for element, pdofs, (q, h, s) in blocks:
             u = np.array([2 * n + c for n in element for c in (0, 1)], dtype=np.int64)
             p = np.asarray(pdofs, dtype=np.int64)
             self._u.append(u)

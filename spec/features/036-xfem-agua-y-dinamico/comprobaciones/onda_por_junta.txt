@@ -1,0 +1,11 @@
+c_T = 62.641839 m/s, Z = 127.710171 kPa s/m, k elástica = 1277.101714 kPa/m
+ventana de la cabeza: 0.738551 a 1.138551 s; el reflejo llega a 1.285084 s
+a_elastica: v_cabeza al final de la ventana = 0.09999220 m/s (0.999922 v0)
+   prototipo h = 0.5 m, dt = 0.001 s: error 1.305e-04 v0
+   prototipo h = 0.25 m, dt = 0.0005 s: error 3.621e-05 v0
+b_desliza: v_cabeza al final de la ventana = 0.03915115 m/s (0.391511 v0)
+   prototipo h = 0.5 m, dt = 0.001 s: error 2.383e-03 v0
+   prototipo h = 0.25 m, dt = 0.0005 s: error 4.959e-04 v0
+c_pegada: v_cabeza al final de la ventana = 0.10000000 m/s (1.000000 v0)
+   prototipo h = 0.5 m, dt = 0.001 s: error 1.275e-03 v0
+   prototipo h = 0.25 m, dt = 0.0005 s: error 2.070e-04 v0

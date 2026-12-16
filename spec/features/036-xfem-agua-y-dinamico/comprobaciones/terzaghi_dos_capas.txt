@@ -1,0 +1,5 @@
+c_v = 0.274445 m2/s; capas L = 3.1 m (abajo) y 6.9 m (arriba)
+cierre de la junta q/kn = 1.000000e-03 m; s_inf de las capas = 0.037143 m
+Tv arriba = 0.05: t = 8.673862 s; Tv abajo = 0.247711; s = 0.013911 m; U arriba = 0.252313; p/q en y = 0.5 Y_J = 0.489826, en y = Y_J + 0.5 L = 0.886152
+Tv arriba = 0.2: t = 34.695447 s; Tv abajo = 0.990843; s = 0.024624 m; U arriba = 0.504088; p/q en y = 0.5 Y_J = 0.078096, en y = Y_J + 0.5 L = 0.553176
+Tv arriba = 0.5: t = 86.738619 s; Tv abajo = 2.477107; s = 0.032073 m; U arriba = 0.763950; p/q en y = 0.5 Y_J = 0.001995, en y = Y_J + 0.5 L = 0.262188

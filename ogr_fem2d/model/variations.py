@@ -45,9 +45,10 @@ def law_of(v: md.Variation, value: float) -> UndrainedDepthFromDatum:
         cutoff_enabled=v.cutoff is not None)
 
 
-def layer_tops(geo, element_region, per: int, xy, points) -> dict[int, float]:
+def layer_tops(geo, element_region, per, xy, points) -> dict[int, float]:
     """y_top of every point in ``points`` (indices of the model's points):
-    the upper end of the stretch of its vertical inside its region."""
+    the upper end of the stretch of its vertical inside its region. ``per``,
+    the points of an element, or the element of every point (spec 036)."""
     polys = []
     for r in geo.regions:
         shell = [geo.points[i] for i in r.outline]
@@ -56,7 +57,8 @@ def layer_tops(geo, element_region, per: int, xy, points) -> dict[int, float]:
     out = {}
     by_region: dict[int, list[int]] = {}
     for g in points:
-        by_region.setdefault(element_region[g // per], []).append(g)
+        e = g // per if isinstance(per, int) else per[g]
+        by_region.setdefault(element_region[e], []).append(g)
     for r, gs in by_region.items():
         poly = polys[r]
         lo, hi = poly.bounds[1] - 1.0, poly.bounds[3] + 1.0
@@ -81,18 +83,18 @@ def point_values(m: md.Model, ctx, base, xy, used) -> dict[int, list]:
     values per point)]}: the value at every point of the elements of that
     material in any stage (``used``: material index -> set of elements);
     None elsewhere. ModelError with the point where E <= 0 or c < 0."""
-    per = base.n_points // len(base.elements)
+    elem = base.point_elements()
     out: dict[int, list] = {}
     problems = []
     tops = None
     for k, mat in enumerate(m.materials):
         if not mat.variations or k not in used:
             continue
-        points = sorted(g for e in used[k] for g in range(e * per, (e + 1) * per))
+        points = sorted(g for e in used[k] for g in base.points_of(e))
         if any(v.reference == md.LAYER_TOP for v in mat.variations) and tops is None:
             every = sorted(g for es in used.values() for e in es
-                           for g in range(e * per, (e + 1) * per))
-            tops = layer_tops(ctx.geometry, ctx.mesh.element_region, per, xy, every)
+                           for g in base.points_of(e))
+            tops = layer_tops(ctx.geometry, ctx.mesh.element_region, elem, xy, every)
         rows = []
         for v in mat.variations:
             own = mat.E if v.parameter == "E" else mat.cohesion

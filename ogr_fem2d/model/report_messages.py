@@ -808,6 +808,19 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.joint_entry.value", "in equilibrium with the ground (no initial jump)"),
     _spec("fem.deciding.joint_entry.why",
           "the traction is the mean of sigma . n of the elements of its two faces (spec 015, D5)"),
+    _spec("fem.deciding.joint_water", "joints: the water inside them"),
+    _spec("fem.deciding.joint_water.value",
+          "the pressure of the ground on their two sides (their mean where it differs); their "
+          "tractions are effective"),
+    _spec("fem.deciding.joint_water.why",
+          "one pressure, continuous across the joint, int B^T (t - p n) (de Borst 2017, Sec. 3.1, "
+          "Eq. 48; spec 036, D2)"),
+    _spec("fem.deciding.joint_xfem_coupled", "XFEM joints in a consolidation"),
+    _spec("fem.deciding.joint_xfem_coupled.value",
+          "impermeable: the excess on each side, none inside the joint"),
+    _spec("fem.deciding.joint_xfem_coupled.why",
+          "as the conforming joints of spec 019, D13 (de Borst 2017, Sec. 3.2, Eq. 70; spec 036, "
+          "D4)"),
     _spec("fem.deciding.joint_stiffness", "joint property {property}: kn and ks (kPa/m)"),
     _spec("fem.deciding.joint_stiffness.why",
           "the defaults are those of the program of reference (spec 015, D9)"),

@@ -89,7 +89,6 @@ def zone_values(m: md.Model, base, in_zone, used, values: dict) -> dict:
     (Mohr-Coulomb), d 0 (the power curve). ModelError for another law."""
     if not any(z is not None for z in in_zone):
         return values
-    per = base.n_points // len(base.elements)
     problems = []
     out = {k: list(rows) for k, rows in values.items()}
     for k, elements in used.items():
@@ -112,7 +111,7 @@ def zone_values(m: md.Model, base, in_zone, used, values: dict) -> dict:
                 continue
             column = list(rows.get(name, [None] * base.n_points))
             for e in zoned:
-                for g in range(e * per, (e + 1) * per):
+                for g in base.points_of(e):
                     if name == "d":
                         column[g] = 0.0
                         continue
@@ -134,17 +133,17 @@ def stage_pressures(m: md.Model, base, k: int, active, xy, pressures, in_zone):
     if not any(c.water != md.CRACK_DRY for _b, c in lines):
         return pressures
     from .water import _Mesh
-    per = base.n_points // len(base.elements)
+    elem = base.point_elements()
     gamma_w = m.water.gamma_w
-    points = [g for g in range(base.n_points) if active[g // per]
-              and in_zone[g // per] is not None
-              and lines[in_zone[g // per]][1].water != md.CRACK_DRY]
+    points = [g for g in range(base.n_points) if active[elem[g]]
+              and in_zone[elem[g]] is not None
+              and lines[in_zone[elem[g]]][1].water != md.CRACK_DRY]
     if not points:
         return pressures
     ground = _Mesh(base, active).ground([xy[g][0] for g in points])
     out = list(pressures) if pressures is not None else [0.0] * base.n_points
     for g, top in zip(points, ground):
-        b, c = lines[in_zone[g // per]]
+        b, c = lines[in_zone[elem[g]]]
         x, y = xy[g]
         bottom = y_on(b.vertices, x)
         if bottom is None or np.isnan(top):

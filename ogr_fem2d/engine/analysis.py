@@ -429,8 +429,15 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
         if not stage.active[e]:
             continue
         if stage.unit_weights is not None:
-            weights = stage.unit_weights[e * per:(e + 1) * per]
+            rng = m.points_of(e)
+            weights = stage.unit_weights[rng.start:rng.stop]
             if any(weights):
+                if m.cut(e) is not None:
+                    # a cut element (spec 036, D5): the weight of each point
+                    for nodes, forces in _cut_body_forces(
+                            m, e, [loads.weight_force(w, stage.seismic) for w in weights]):
+                        add(nodes, forces)
+                    continue
                 xy = [m.nodes[n] for n in element]
                 add(element, loads.body_forces_at(shape, xy, list(weights), rule, axi,
                                                   stage.seismic))
@@ -446,6 +453,9 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
                                            rule, axi))
     if stage.pore_pressures is not None:
         f[:2 * len(m.nodes)] += pore_force(m, i)
+        if m.joints or m.xfem_segments:
+            # the water inside the joints (spec 036, D2)
+            f[:2 * len(m.nodes)] += joint_water_force(m, i)
     for p in stage.point_loads:
         element = m.elements[p.element]
         if axi and p.x == 0.0 and p.fx != 0.0:
@@ -515,26 +525,169 @@ def beam_load(m: EngineModel, i: int) -> np.ndarray:
     return f
 
 
+def model_points(m: EngineModel) -> list:
+    """Every integration point of ``m`` (solver.IntegrationPoint), in the
+    order of its stresses: the points of the cut elements where they are,
+    with the nodes of their parts (spec 031, D12; spec 036, D10)."""
+    cut = None
+    if m.cut_elements:
+        cut = tuple(None if m.cut(e) is None else tuple((q.nodes, q.local, q.weight)
+                                                          for q in m.cut(e).points)
+                    for e in range(len(m.elements)))
+    engine = solver.Model(list(m.nodes), list(m.elements),
+                          [m.materials[k].law for k in m.element_material], frozenset(),
+                          m.analysis, cut=cut)
+    return solver.integration_points(engine)
+
+
 def pore_force(m: EngineModel, i: int) -> np.ndarray:
     """f_int(p m) of stage ``i``, one value per dof: the force of its pore
     pressure on its active elements, int B^T m p dV (Zienkiewicz and Taylor
     2000, Eq. 4.46), with the reference's internal forces (the hoop
-    component in axisymmetry included)."""
+    component in axisymmetry included); the points of the cut elements,
+    those of their parts (spec 036, D5)."""
     stage = m.stages[i]
     f = np.zeros(2 * len(m.nodes))
     if stage.pore_pressures is None:
         return f
-    engine = solver.Model(list(m.nodes), list(m.elements),
-                          [m.materials[k].law for k in m.element_material], frozenset(),
-                          m.analysis)
-    per = m.n_points // len(m.elements)
     points, pressures = [], []
-    for g, point in enumerate(solver.integration_points(engine)):
-        if stage.active[g // per]:
+    for g, point in enumerate(model_points(m)):
+        if stage.active[point.element]:
             points.append(point)
             p = stage.pore_pressures[g]
             pressures.append((p, p, p, 0.0))
     f += solver.internal_forces(points, pressures, len(f))
+    return f
+
+
+class _SameDof(dict):
+    """The model's dofs as the system's (``_system_joint`` on the model)."""
+
+    def __missing__(self, key):
+        return key
+
+
+def _pressure_field(m: EngineModel, e: int, values, L, nodes=None) -> float | None:
+    """The pore pressure of element ``e`` at its local point L (spec 036,
+    D2), from the values of its points: its one value (three nodes), or the
+    plane through its three points at the middle of its sides (six nodes,
+    p(L) = sum_q p_q (1 - 2 L_(q+2)), as the stress of spec 015, D5); a cut
+    element, the points of the part that uses ``nodes`` (or holds the node
+    ``nodes`` when it is one), their mean (three nodes) or their plane by
+    least squares (six), as its stress (spec 031, D8). None without values."""
+    rng = m.points_of(e)
+    c = m.cut(e)
+    if c is None:
+        pts = [values[g] for g in rng]
+        if not pts or any(p is None for p in pts):
+            return None
+        if len(pts) == 3 and m.nodes_per_element == 6:
+            return float(sum((1.0 - 2.0 * L[(q + 2) % 3]) * p for q, p in enumerate(pts)))
+        return float(sum(pts) / len(pts))
+    if isinstance(nodes, int):
+        own = [(q.local, values[g]) for q, g in zip(c.points, rng) if nodes in q.nodes]
+    else:
+        own = [(q.local, values[g]) for q, g in zip(c.points, rng) if tuple(q.nodes) == tuple(nodes)]
+    if not own:
+        own = [(q.local, values[g]) for q, g in zip(c.points, rng)]
+    own = [(loc, v) for loc, v in own if v is not None]
+    if not own:
+        return None
+    if m.nodes_per_element == 3 or len(own) < 3:
+        return float(sum(v for _l, v in own) / len(own))
+    a = np.array([[1.0, loc[1], loc[2]] for loc, _v in own])
+    coef = np.linalg.lstsq(a, np.array([v for _l, v in own]), rcond=None)[0]
+    return float(coef[0] + coef[1] * L[1] + coef[2] * L[2])
+
+
+def _node_local(m: EngineModel, e: int, node: int) -> tuple[float, float, float] | None:
+    """(L1, L2, L3) of node ``node`` of element ``e`` (a copy at the place of
+    its node), None if it is not one of the element's."""
+    nodes = list(m.elements[e])
+    c = m.cut(e)
+    if node not in nodes and c is not None:
+        for q in c.points:
+            if node in q.nodes:
+                nodes = list(q.nodes)
+                break
+    if node not in nodes:
+        return None
+    k = nodes.index(node)
+    if k < 3:
+        return tuple(1.0 if a == k else 0.0 for a in range(3))
+    return tuple(0.5 if a in (k - 3, (k - 2) % 3) else 0.0 for a in range(3))
+
+
+def joint_pressures(m: EngineModel, i: int) -> list[tuple[float, ...] | None]:
+    """The pore pressure at every point of every joint element and XFEM
+    stretch in stage ``i`` (spec 036, D2), in the order of the joint states
+    (the joint elements, then the stretches); None for one not in the stage.
+    At a point, the mean of its faces that have an element, each the
+    pressure field of that element there (``_pressure_field``): the
+    pressure of the ground where it is continuous (de Borst 2017, Sec. 3.1),
+    the mean of the two sides where it is not (p. 13)."""
+    stage = m.stages[i]
+    values = stage.pore_pressures
+    out: list = []
+    on = joints_on(m, stage) if m.joints else ()
+    for j, joint in enumerate(m.joints):
+        if values is None or not on[j]:
+            out.append(None)
+            continue
+        ps = []
+        for k in range(len(joint.minus)):
+            got = []
+            for face, e in zip((joint.minus, joint.plus), joint.elements):
+                if e is None or not stage.active[e]:
+                    continue
+                L = _node_local(m, e, face[k])
+                if L is None:
+                    continue
+                p = _pressure_field(m, e, values, L, face[k])
+                if p is not None:
+                    got.append(p)
+            ps.append(sum(got) / len(got) if got else 0.0)
+        out.append(tuple(ps))
+    on = segments_on(m, stage) if m.xfem_segments else ()
+    for s, sg in enumerate(m.xfem_segments):
+        if values is None or not on[s]:
+            out.append(None)
+            continue
+        ps = []
+        for k in range(len(sg.minus_local)):
+            got = [p for p in (
+                _pressure_field(m, sg.minus_element, values, sg.minus_local[k], sg.minus),
+                _pressure_field(m, sg.plus_element, values, sg.plus_local[k], sg.plus))
+                if p is not None]
+            ps.append(sum(got) / len(got) if got else 0.0)
+        out.append(tuple(ps))
+    return out
+
+
+def joint_water_force(m: EngineModel, i: int) -> np.ndarray:
+    """The force of the water inside the joints of stage ``i`` (spec 036,
+    D2), one value per translation dof: the term -p n of the traction of a
+    joint, int B_d^T (t_d - p n) dGamma (de Borst 2017, Eq. 48), moved to
+    the load as the force of the pore pressure of the elements is (spec
+    010, D1): sum_k w_k p_k r_n,k, w_k the joint's Newton-Cotes weight and
+    r_n,k the row of the normal jump at point k. It pushes the faces apart;
+    with a uniform p it cancels what the elements' own force leaves on them.
+    A joint's traction is then effective (its law), as the stress of the
+    ground."""
+    f = np.zeros(2 * len(m.nodes))
+    same = _SameDof()
+    n_joints = len(m.joints)
+    for j, ps in enumerate(joint_pressures(m, i)):
+        if ps is None or not any(ps):
+            continue
+        system = (_system_joint(m, j, i, same) if j < n_joints
+                  else _system_segment(m, j - n_joints, i, same))
+        element = jt._Element(system)
+        for (rn, _rs, w, coincide), p in zip(element.rows, ps):
+            if coincide or not p:
+                continue
+            for d, r in zip(element.dofs, rn):
+                f[d] += w * r * p
     return f
 
 
@@ -560,8 +713,9 @@ def excavation_force(m: EngineModel, i: int, e: int, stresses) -> np.ndarray:
     engine = solver.Model(xy, [tuple(range(len(element)))], [law], frozenset(), m.analysis)
     points = solver.integration_points(engine)
     f = solver.internal_forces(points, list(stresses), 2 * len(element))
+    rng = m.points_of(e)
     if stage.unit_weights is not None:
-        weights = stage.unit_weights[e * per:(e + 1) * per]
+        weights = stage.unit_weights[rng.start:rng.stop]
         body = (loads.body_forces_at(shape, xy, list(weights), rule, axi, stage.seismic)
                 if any(weights) else ())
     else:
@@ -572,7 +726,7 @@ def excavation_force(m: EngineModel, i: int, e: int, stresses) -> np.ndarray:
         f[2 * a] -= fx
         f[2 * a + 1] -= fy
     if stage.pore_pressures is not None:
-        pressures = [(p, p, p, 0.0) for p in stage.pore_pressures[e * per:(e + 1) * per]]
+        pressures = [(p, p, p, 0.0) for p in stage.pore_pressures[rng.start:rng.stop]]
         f -= solver.internal_forces(points, pressures, 2 * len(element))
     return np.asarray(f, dtype=np.float64)
 
@@ -590,33 +744,46 @@ def _cut_points(m: EngineModel, e: int) -> list:
 
 
 def _cut_body_forces(m: EngineModel, e: int, b) -> list:
-    """(nodes, forces) of a constant body force b on cut element ``e``, point
-    by point: int N^T b dV over each part, on the nodes of the part."""
+    """(nodes, forces) of a body force b on cut element ``e``, point by point:
+    int N^T b dV over each part, on the nodes of the part; b one pair, or
+    one per point (spec 036, D5)."""
     shape = solver.SHAPES[m.nodes_per_element]
     out = []
-    for q, p in zip(m.cut(e).points, _cut_points(m, e)):
+    points = m.cut(e).points
+    each = b if (len(b) == len(points) and not isinstance(b[0], (int, float))) else [b] * len(points)
+    for q, p, bq in zip(points, _cut_points(m, e), each):
         n = shape.shape_functions(*q.local)
-        out.append((p.nodes, [(p.weight * na * b[0], p.weight * na * b[1]) for na in n]))
+        out.append((p.nodes, [(p.weight * na * bq[0], p.weight * na * bq[1]) for na in n]))
     return out
 
 
 def _cut_excavation_force(m: EngineModel, data: int, e: int, stresses) -> np.ndarray:
     """E of cut element ``e`` (spec 012, D1; spec 031, D9): the internal
-    force of its parts less their self weight, on ``m.element_nodes(e)``."""
+    force of its parts less their self weight and the force of their pore
+    pressure (spec 036, D5), on ``m.element_nodes(e)``."""
     nodes = m.element_nodes(e)
     where = {n: k for k, n in enumerate(nodes)}
     f = np.zeros(2 * len(nodes))
     points = _cut_points(m, e)
-    for p, s in zip(points, stresses):
+    stage = m.stages[data]
+    rng = m.points_of(e)
+    water = (stage.pore_pressures[rng.start:rng.stop] if stage.pore_pressures is not None
+             else (0.0,) * len(points))
+    for p, s, u in zip(points, stresses, water):
         if s is None:
             continue
+        # the effective stress less the pore pressure: sigma = sigma' - p m
+        sx, sy, sxy = s[0] - u, s[1] - u, s[3]
         for n, dx, dy in zip(p.nodes, p.dndx, p.dndy):
             k = where[n]
-            f[2 * k] += p.weight * (dx * s[0] + dy * s[3])
-            f[2 * k + 1] += p.weight * (dy * s[1] + dx * s[3])
-    weight = m.materials[material_of(m, data)[e]].unit_weight
-    if weight:
-        b = loads.weight_force(weight, m.stages[data].seismic)
+            f[2 * k] += p.weight * (dx * sx + dy * sxy)
+            f[2 * k + 1] += p.weight * (dy * sy + dx * sxy)
+    if stage.unit_weights is not None:
+        b = [loads.weight_force(w, stage.seismic) for w in stage.unit_weights[rng.start:rng.stop]]
+    else:
+        weight = m.materials[material_of(m, data)[e]].unit_weight
+        b = loads.weight_force(weight, stage.seismic) if weight else None
+    if b is not None:
         for part_nodes, forces in _cut_body_forces(m, e, b):
             for n, (fx, fy) in zip(part_nodes, forces):
                 f[2 * where[n]] -= fx
@@ -1059,7 +1226,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         # drained ones held at nought, or brought to it along the stage
         coupled = (coupled_elements(m, i) if porous else (False,) * len(m.elements))
         on_coupled = [e for e in active if coupled[e]]
-        p_nodes = sorted({root.get(n, n) for e in on_coupled for n in m.elements[e][:3]})
+        p_nodes = sorted({root.get(n, n) for e in on_coupled for nodes in _coupled_parts(m, e)
+                          for n in nodes[:3]})
         p_base = n_translations + len(turning) + len(sliding)
         local_p = {n: p_base + k for k, n in enumerate(p_nodes)}
         drained = {root.get(n, n) for n in stage.drained} & set(local_p)
@@ -1072,11 +1240,12 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             mats = material_of(m, i)
             system_coupling = cp.SystemCoupling(
                 tuple(where[e] for e in on_coupled),
-                tuple(tuple(local_p[root.get(n, n)] for n in m.elements[e][:3])
+                tuple(tuple(local_p[root.get(n, n)] for n in _coupled_parts(m, e)[0][:3])
                       for e in on_coupled),
                 tuple(_mobility(m.materials[mats[e]], m.water_unit_weight) for e in on_coupled),
                 tuple(float(m.materials[mats[e]].storage) for e in on_coupled),
-                float(stage.theta))
+                float(stage.theta),
+                _coupled_cut(m, on_coupled, local, local_p, root) if m.cut_elements else None)
         coupling_start = [float(excess_nodes[n]) for n in p_nodes]
 
         imposed_total = {2 * d.node + d.component: d.value for d in stage.imposed}
@@ -1122,10 +1291,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                       if excess_points[g]]
             if frozen:
                 if not all_points:
-                    all_points.extend(solver.integration_points(solver.Model(
-                        list(m.nodes), list(m.elements),
-                        [m.materials[k].law for k in m.element_material], frozenset(),
-                        m.analysis)))
+                    all_points.extend(model_points(m))
                 load[:base] += solver.internal_forces(
                     [all_points[g] for g in frozen],
                     [(excess_points[g], excess_points[g], excess_points[g], 0.0)
@@ -1456,15 +1622,23 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 if r in local_p:
                     excess_nodes[n] = excess_nodes[r]
             for e in on_coupled:
-                element = m.elements[e]
-                for k in range(3, len(element)):
-                    excess_nodes[element[k]] = 0.5 * (excess_nodes[element[k - 3]]
-                                                      + excess_nodes[element[(k - 2) % 3]])
+                for element in _coupled_parts(m, e):
+                    for k in range(3, len(element)):
+                        excess_nodes[element[k]] = 0.5 * (excess_nodes[element[k - 3]]
+                                                          + excess_nodes[element[(k - 2) % 3]])
             for e in on_coupled:
+                c = m.cut(e)
+                if c is not None:
+                    # the points of a cut element, from the corners of their part
+                    for g, q in zip(m.points_of(e), c.points):
+                        excess_points[g] = sum(lv * excess_nodes[n]
+                                               for lv, n in zip(q.local, q.nodes[:3]))
+                    continue
                 corners = [excess_nodes[n] for n in m.elements[e][:3]]
+                g0 = m.points_of(e).start
                 for k, ((l1, l2, l3), _w) in enumerate(rule.points):
-                    excess_points[e * per_element + k] = (l1 * corners[0] + l2 * corners[1]
-                                                          + l3 * corners[2])
+                    excess_points[g0 + k] = (l1 * corners[0] + l2 * corners[1]
+                                             + l3 * corners[2])
         extra = beam_outcome(result.beam_states, result.beam_results) if n_beams else {}
         if n_beams:
             beam_states = list(extra["beam_states"])
@@ -1587,6 +1761,32 @@ def natural_frequencies(m: EngineModel, i: int, n: int, gravity: float = dn.STAN
     for _ in _stages(alone, variant, None, None, first=i, probe=probe):
         pass
     return found[0]
+
+
+def _coupled_parts(m: EngineModel, e: int) -> list[tuple[int, ...]]:
+    """The nodes of element ``e`` for its excess: its own, or, cut, those of
+    each of its parts (spec 036, D4)."""
+    c = m.cut(e)
+    if c is None:
+        return [tuple(m.elements[e])]
+    return [tuple(nodes) for nodes, _triangles in c.parts]
+
+
+def _coupled_cut(m: EngineModel, on_coupled, local, local_p, root) -> tuple:
+    """``SystemCoupling.parts`` (spec 036, D4): per coupled element, None or
+    its parts with their nodes in the system, the dofs of the excess at
+    their corners and their points."""
+    out = []
+    for e in on_coupled:
+        c = m.cut(e)
+        if c is None:
+            out.append(None)
+            continue
+        out.append(tuple(
+            (tuple(local[n] for n in nodes), tuple(local_p[root.get(n, n)] for n in nodes[:3]),
+             tuple((tuple(q.local), q.weight) for q in c.points if tuple(q.nodes) == tuple(nodes)))
+            for nodes, _triangles in c.parts))
+    return tuple(out)
 
 
 def _mobility(material, water_unit_weight: float) -> tuple[float, float, float]:
@@ -1772,10 +1972,7 @@ def initial_balance(m: EngineModel, per_element: int) -> np.ndarray:
     f_ext = stage_load(alone, 0)[:base]
     if not m.elements:
         return f_ext
-    model = solver.Model(list(m.nodes), list(m.elements),
-                         [m.materials[k].law for k in material_of(alone, 0)], frozenset(),
-                         m.analysis)
-    points = solver.integration_points(model)
+    points = model_points(m)
     stresses = (list(m.initial_stresses) if m.initial_stresses is not None
                 else [(0.0, 0.0, 0.0, 0.0)] * len(points))
     f_int = np.array(solver.internal_forces(points, stresses, base))

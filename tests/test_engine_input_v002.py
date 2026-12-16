@@ -265,7 +265,6 @@ CASES.update({
     "joint": (jointed(joint=m.Joint((0, 2), (4, 5), (1, 0), 0)), "joint element 0"),
     "joint_axisymmetric": (jointed(m.AXISYMMETRIC), "model"),
     "joints_active": (jointed(joints_active=(True, True)), "stage 0"),
-    "joint_water": (jointed(pore_pressures=(0.0, 0.0)), "stage 0"),
 })
 
 # the coupling to the pore water (spec 019, T3)

@@ -1,0 +1,4 @@
+str27_35_45: sigma_3 = 35.0 MPa, p = 17.5 MPa: sigma_1 = 135.50227487473484 MPa (sin agua, 183.31316400719018)
+str27_35_60: sigma_3 = 35.0 MPa, p = 17.5 MPa: sigma_1 = 108.5727714845589 MPa (sin agua, 143.57277148455893)
+str27_70_45: sigma_3 = 70.0 MPa, p = 35.0 MPa: sigma_1 = 166.9226190319114 MPa (sin agua, 262.5443972968221)
+str27_70_60: sigma_3 = 70.0 MPa, p = 35.0 MPa: sigma_1 = 140.95228153400137 MPa (sin agua, 210.95228153400137)

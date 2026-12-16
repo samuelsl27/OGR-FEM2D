@@ -124,7 +124,8 @@ TOPICS = (
           ('025', '026', '027', '028', '029', '034', '035', '036', '037')),
     Topic('joints', 'Joints, conforming or XFEM',
           (
-           'A joint is an element of zero thickness between two faces: elastic, Mohr-Coulomb with tension and residual values, or Barton-Bandis. It follows the mesh (conforming) or cuts the elements (XFEM: a copy of each node whose support it splits, and the cut elements integrated by parts). Networks of parallel joints are generated over a region.',),
+           'A joint is an element of zero thickness between two faces: elastic, Mohr-Coulomb with tension and residual values, or Barton-Bandis. It follows the mesh (conforming) or cuts the elements (XFEM: a copy of each node whose support it splits, and the cut elements integrated by parts). Networks of parallel joints are generated over a region.',
+           'With water in the stage a joint carries the pressure of the ground on its two sides (their mean where it differs) and works in effective stresses; in a consolidation it is impermeable. XFEM joints work with the water, the flow, the consolidation and the dynamic analysis: the cut elements keep the pressure, the weight and the mass of their parts.',),
           (
            'Goodman, Taylor y Brekke (1968)',
            'Schellekens y de Borst (1993)',
@@ -133,11 +134,13 @@ TOPICS = (
            'Belytschko, Moës, Usui y Parimi (2001)',
            'Daux, Moës, Dolbow, Sukumar y Belytschko (2000)',
            'Moës, Dolbow y Belytschko (1999)',
-           'Wells (2001)',),
+           'Wells (2001)',
+           'de Borst (2017)',),
           (
            'A new joint property: kn = 10⁸ kPa/m, ks = 10⁷ kPa/m, φ = 35°, ψ = 0, no cohesion and no tension; Barton-Bandis with JRC 9, JCS 90 MPa and φr 28°.',
-           'A joint is conforming unless it says XFEM; an XFEM joint ends at the last side it crosses, joins slivers smaller than 10⁻⁴ of the support, and says its represented length.',),
-          ('030', '031', '032', '033', '081', '082', '083')),
+           'A joint is conforming unless it says XFEM; an XFEM joint ends at the last side it crosses, joins slivers smaller than 10⁻⁴ of the support, and says its represented length.',
+           'The pressure inside a joint is that of the ground, always: there is no dry joint; its σn is effective.',),
+          ('030', '031', '032', '033', '081', '082', '083', '092', '093', '094')),
     Topic('advanced', 'Advanced laws and the laboratory bench',
           (
            'Duncan-Chang (hyperbolic), modified Cam-Clay, the hardening-softening Mohr-Coulomb, the jointed rock (a matrix with up to three families of smeared planes), Hardening Soil and the anisotropic elasticity. Analysis > Laboratory Test runs a test of homogeneous state on a point or a specimen, to see a law before using it.',),
