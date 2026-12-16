@@ -60,3 +60,20 @@ de su grupo de procesos, con los ocho tramos a la vez, y pasó solo (es del equi
 y el test intermitente del SSR de la v0.0.152. La repetición dio **2777 de 2778**: solo ese test
 intermitente, con la causa probable (el estado `queued`) dicha en el changelog v0.0.152 y sin
 corregir hasta el OK de la propietaria (regla 6).
+
+## Después del commit: el test intermitente del SSR (con el OK de la propietaria)
+
+Corregido en `tests/test_gui_ssr_progress_v0028.py`: el bucle espera mientras el trabajo esté en
+`queued` o en `running`, y si vuelve a fallar dice el estado del trabajo y el último progreso, en
+vez de un `KeyError`. **La causa no queda probada**: una sonda que registraba los estados del
+trabajo con la suite entera corriendo a la vez lo vio siempre en `running` desde los 0,05 s y con
+su primer tanteo a los 2,5 s, como sin carga; repetir en serie los archivos que lo preceden en su
+tramo tampoco lo reprodujo. La espera corregida cubre el caso de la cola, y el mensaje nuevo dirá
+la causa si vuelve.
+
+La suite entera con la corrección: **2777 de 2778**; el test del SSR pasó. Falló
+`test_gui_interpret_v0015::TestD15::test_case_005`, que compara la primera apertura de la
+interpretación con 1,0 s: midió 1,18 s. **No es de este cambio**: el árbol de la parte A (2e2dd82)
+mide lo mismo en este momento, alternando con el actual (primeras aperturas de 1,13 a 1,39 s en
+los dos), aunque esa misma mañana lo pasaba. Su propio comentario dice que con el equipo cargado
+se miden de 1,1 a 1,3 s. Hay en el equipo procesos de Python de sesiones anteriores, parados.

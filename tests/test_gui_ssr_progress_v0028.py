@@ -111,11 +111,15 @@ class TestTheStop:
                 APP.processEvents()
                 win.poll()
                 prog = win._progress.get(win.followed, {})
-                if prog.get("event") == calc.SSR_TRIAL or job.status()["state"] != "running":
+                # a job waits "queued" until the pool of processes has room for it:
+                # with the machine busy (the suite in 8 processes) it starts so, and
+                # waiting only while "running" left before any progress (v0.0.153)
+                if prog.get("event") == calc.SSR_TRIAL \
+                        or job.status()["state"] not in ("queued", "running"):
                     break
                 time.sleep(0.05)
-            assert win._progress[win.followed].get("event") == calc.SSR_TRIAL, \
-                win._progress[win.followed]
+            assert win._progress.get(win.followed, {}).get("event") == calc.SSR_TRIAL, \
+                (job.status()["state"], win._progress.get(win.followed))
             win.cancel()
             win.wait()
             assert job.status()["state"] == "cancelled"
