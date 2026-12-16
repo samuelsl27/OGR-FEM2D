@@ -1,0 +1,28 @@
+{
+  "id": "085-tres-zonas-lunardini",
+  "ficha": "ninguna (el caso sale de la fuente)",
+  "fuente": "Tubini, Gruber y Rigon (2021), The Cryosphere 15, ap. F, ecs. (F1)-(F8) y tabla F1, pags. 2558-2559, tras McKenzie, Voss y Siegel (2007); deducida de nuevo en spec/features/033-termico-cambio-de-fase/plan.md",
+  "tipo_referencia": "analitica",
+  "tolerancia_absoluta": 0.13,
+  "tolerancias": {
+    "-0.1": {"temperatura": 0.035, "frente": 0.006},
+    "-1.0": {"temperatura": 0.13, "frente": 0.0025},
+    "-4.0": {"temperatura": 0.08, "frente": 0.0007},
+    "prototipo_relativa": 0.1
+  },
+  "esperado": {
+    "-0.1": {"psi": 0.1588, "gamma": 5.6162, "x1": 0.20906, "x": 0.21625,
+             "prototipo": {"temperatura": 0.0214, "frente": 0.003975}},
+    "-1.0": {"psi": 0.1374, "gamma": 2.0600, "x1": 0.18093, "x": 0.24971,
+             "prototipo": {"temperatura": 0.0833, "frente": 0.001517}},
+    "-4.0": {"psi": 0.0617, "gamma": 1.3973, "x1": 0.08129, "x": 0.33380,
+             "prototipo": {"temperatura": 0.0501, "frente": 0.000418}}
+  },
+  "modelo": {
+    "ancho": 0.1, "largo": 2.0, "capacidad": 690030.0,
+    "k": [3.462696, 2.939946, 2.417196], "densidad_seca": 1680.0, "xi0": 0.2, "xif": 0.0782,
+    "porosidad": 0.4, "calor_latente": 334560.0, "inicial": 4.0, "frio": -6.0,
+    "solidus": [-0.1, -1.0, -4.0], "horas": 24, "pasos": 24, "tolerancia_calor": 1e-07,
+    "malla": {"elemento": "Q4", "nx": 1, "ny": 200, "origen": "mapeada (regla 9)"}
+  }
+}

@@ -121,3 +121,42 @@ acoplada con el agua con deformación térmica (D11).
 **Una fase sin ningún grado de libertad libre** (un bloque con todos sus nudos coaccionados que se
 calienta): la referencia no la resolvía (`factorise_tangent` reducía una matriz vacía), y Rust sí.
 Reportado en la spec 030 y corregido en la v0.0.138 con el OK de la propietaria: las dos la resuelven.
+
+## El agua que se hiela: el cambio de fase (spec 033)
+
+> Spec 033 (D1–D24). Código: `ogr_fem2d/engine/reference/freezing.py` (las curvas, la capacidad, la
+> entalpía y las conductividades, en un punto) y, en `thermal.py`, `_Enthalpy`, `_ncz`,
+> `_enthalpy_transient` y `water_fields`. Las deducciones, en
+> `spec/features/033-termico-cambio-de-fase/plan.md`; las comprobaciones, en su `comprobaciones/`.
+> Tests: `tests/test_freezing_v0156.py`. Fuentes: `Bibliografia/13_Termico_y_cambio_de_fase/`.
+
+**El agua de un material** (`Water`): la porosidad n, el contenido de agua θ (agua y hielo, como agua) y
+la densidad seca ρ_d; **la curva** de la fracción no helada f(T) (lineal, exponencial o tabla: McKenzie
+et al. 2007, ecs. 6–10); el calor latente activado o no; la capacidad **constante** (la ρc de la 029) o
+**por componentes**, C_T = ρ_d c_s + ρ_w θ[c_w f + c_i(1 − f)] (TM 5-852-6, ecs. 2-1 y 2-2); y la
+conductividad de la 029 o una **ley**: Johansen o Côté y Konrad, k = k_dry + K_e(k_sat − k_dry), con
+k_sat la media geométrica (helado, con el agua no congelada: Boulanger-Martel et al. 2018, ec. 4),
+evaluada en cada punto de integración. **Helado es f < 1.** Las constantes del agua y del hielo
+(`Constants`), con su fuente.
+
+**La entalpía** (Tubini et al. 2021, ec. 8): h = C_T(T − T_ref) + ρ_w L θ f, T_ref = 0 °C. **Por nudo**,
+Hᵢ(T) = Σ_e m_ie h_e(T), con m_ie la capacidad concentrada de la 028 con densidad 1: diagonal, positiva
+y exacta con temperatura uniforme.
+
+**El paso** (Tubini ec. 12): H(T¹) − H(T⁰) + Δt[K(T¹)T¹ − f¹] = 0, Euler implícito; **conserva la energía
+sea cual sea Δt** (la condición de Roe, su ec. 9), que es lo que hace el frente independiente del paso.
+Por eso un transitorio con agua pide θ = 1 y la capacidad concentrada (D14). Sin agua, el código de la
+029 sin cambios (los mismos bits).
+
+**El solver: NCZ** (Tubini §3.2): T* de cada nudo, el máximo de su capacidad aparente entre los
+candidatos de sus curvas; la descomposición de Jordan h = h₁ − h₂; la iteración exterior linealiza h₂ y
+resuelve **h₁(T) + (A − Q)T = b + h₂(T') − QT'** (sus ecs. 22 y 24–26 escriben A + Q: errata, su punto
+fijo no es la solución); la interior, Newton sobre h₁; el arranque, min(Tⁿ, T*). El criterio, |rᵢ|/(Pᵢ −
+Qᵢ + Aᵢᵢ) < tolerancia (°C). **Picard sobre k** alrededor (Tubini ap. C): si no se asienta (una ley cuya
+k salta al helarse, en un suelo no saturado, puede ciclar), el paso se queda con la k de su última pasada
+y se dice: cada pasada conserva la energía. **Si el NCZ no converge, la fase se para y se dice** (su
+prueba de convergencia es para volúmenes finitos).
+
+**El balance**: almacenado = Σᵢ[Hᵢ(T_fin) − Hᵢ(T_ini)], igual a lo que entra a la tolerancia; su
+**parte latente**, aparte (`balance["latent"]`). **El estacionario** no tiene almacenamiento: Picard con
+las leyes. **Los campos** (`water_fields`): f, θ_u y θ_i de cada elemento en su centro.

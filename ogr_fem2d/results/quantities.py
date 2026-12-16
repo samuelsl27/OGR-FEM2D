@@ -120,7 +120,9 @@ CONVENTION = {STRESS: "compression positive", STRAIN: "shortening positive",
               "thermal": "temperature in C; the heat flux q = -k grad T along +x and +y, W/m2; "
                          "the gradient in C/m",
               # the thermal strain (spec 030, D14)
-              "thermal_strain": "positive when it lengthens (a heating, alpha > 0)"}
+              "thermal_strain": "positive when it lengthens (a heating, alpha > 0)",
+              # the water that freezes (spec 033, D15)
+              "water_state": "contents of water and of ice by volume, the ice as the water it comes from; the fraction from 0 to 1"}
 
 
 @dataclass(frozen=True)

@@ -64,6 +64,16 @@ extremes) if dt >= rho c e^2 / (6 k theta). It is said when the first step
 of a stage is below it in some element (e its shortest side, k its least
 conductivity: an estimate of one dimension); the lumped capacity has none.
 
+**The water that freezes** (spec 033; ``freezing.py``): an element may have
+a ``Water`` (its curve of the unfrozen fraction, its latent heat, its
+capacity and its law of conductivity). A transient with water is solved **in
+enthalpy** (Tubini, Gruber and Rigon 2021, The Cryosphere 15, Eqs. 8 and 12):
+H(T1) - H(T0) + dt [K(T1) T1 - f1] = 0, the enthalpy of every node H_i =
+sum_e m_ie h_e with m_ie the lumped capacity of spec 028 of density 1, by
+**NCZ** (their Eqs. 17-26, with the sign of their Eq. 21: A - Q) and Picard
+on k around it (their ap. C). It conserves the energy whatever the step.
+Without water, nothing of the above changes.
+
 Units: SI and fixed (D12): m, s, degrees C, W, J. The engine converts
 nothing.
 
@@ -75,9 +85,10 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
-from scipy.sparse import coo_matrix, csr_matrix
+from scipy.sparse import coo_matrix, csr_matrix, diags
 from scipy.sparse.linalg import splu
 
+from . import freezing as fz
 from . import loads
 from .dynamics import SHAPES, TimeFunction, element_masses
 from .quadrature import mass_rule
@@ -148,6 +159,11 @@ class ThermalSystem:
     source: np.ndarray
     table_of: np.ndarray | None = None
     tables: tuple[tuple[tuple[float, float], ...], ...] = ()
+    #: the water of every element (spec 033): the index of its ``Water`` in
+    #: ``waters`` (-1: none), and the constants of the water and of the ice
+    water_of: np.ndarray | None = None
+    waters: tuple[fz.Water, ...] = ()
+    constants: fz.Constants = fz.Constants()
     axisymmetric: bool = False
     fixed: tuple[Fixed, ...] = ()
     fluxes: tuple[NodalFlux, ...] = ()
@@ -172,6 +188,14 @@ class ThermalSystem:
                 out.append(f"table {i}: points (T, k1) with k1 positive")
             elif any(b[0] <= a[0] for a, b in zip(table, table[1:])):
                 out.append(f"table {i}: its temperatures increase")
+        if self.water_of is not None:
+            w = np.asarray(self.water_of)
+            if w.shape != (n,) or np.any(w >= len(self.waters)) or np.any(w < -1):
+                out.append("water_of: one index of ``waters`` (or -1) per element")
+        for i, water in enumerate(self.waters):
+            out += [f"water {i}: {why}" for why in water.problems()]
+        if self.waters:
+            out += self.constants.problems()
         domain = {a for e in self.elements for a in e}
         seen: dict[int, float] = {}
         for c in self.fixed:
@@ -214,6 +238,8 @@ class ThermalResult:
     warnings: list[str] = field(default_factory=list)
     history: np.ndarray | None = None
     reactions: dict = field(default_factory=dict)
+    #: solved in enthalpy by NCZ (spec 033, D3, D4): some element has water
+    enthalpy: bool = False
 
 
 # ------------------------------------------------------------------ assembly
@@ -303,6 +329,13 @@ class Assembly:
         self.table_of = (np.asarray(system.table_of, dtype=int) if system.table_of is not None
                          else np.full(len(system.elements), -1))
         self.has_tables = bool(np.any(self.table_of >= 0))
+        self.water_of = (np.asarray(system.water_of, dtype=int) if system.water_of is not None
+                         else np.full(len(system.elements), -1))
+        self.has_water = bool(np.any(self.water_of >= 0))
+        #: the waters whose conductivity is a law (D9)
+        self.laws = [i for i, w in enumerate(system.waters) if w.law is not None
+                     and np.any(self.water_of == i)]
+        self.has_laws = bool(self.laws)
         self._sides = self._side_parts()
 
     # -- conduction
@@ -311,12 +344,17 @@ class Assembly:
         out = csr_matrix((self.n, self.n))
         for kind in self.kinds:
             k1 = np.repeat(self.k1[kind.index][:, None], kind.factor.shape[1], axis=1)
-            if self.has_tables and temperature is not None:
+            if (self.has_tables or self.has_laws) and temperature is not None:
                 at = np.einsum("gn,en->eg", kind.big_n, temperature[kind.conn])
                 for i, table in enumerate(self.system.tables):
                     rows = self.table_of[kind.index] == i
                     if np.any(rows):
                         k1[rows] = table_value(table, at[rows])
+                for i in self.laws:
+                    rows = self.water_of[kind.index] == i
+                    if np.any(rows):
+                        k1[rows] = self.system.waters[i].conductivity(at[rows],
+                                                                      self.system.constants)
             d = k1[..., None, None] * self.tensor[kind.index][:, None]           # (e, g, 2, 2)
             blocks = np.einsum("eg,egca,egcd,egdb->eab", kind.factor, kind.grad, d, kind.grad)
             out = out + _scatter(kind.conn, blocks, self.n)
@@ -439,7 +477,7 @@ def steady(system: ThermalSystem, t: float = 0.0, tolerance: float = TOLERANCE,
     f = parts["flux"] + parts["convection"] + parts["source"]
     result = ThermalResult(np.full(asm.n, np.nan), steady=True, times=[t])
     iterations, changes = 1, []
-    if not asm.has_tables:
+    if not (asm.has_tables or asm.has_laws):
         temperature = np.zeros(asm.n)
         big_k = asm.conduction(None) + asm.convection_matrix
         _solve(big_k, f, free, fixed_idx, fixed_val, temperature)
@@ -522,8 +560,19 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
         raise ThermalError([f"theta {theta} is not in [1/2, 1]: the method would be stable "
                             "only for some steps (Zienkiewicz and Taylor 2000, p. 501)"])
     asm = Assembly(system)
-    if np.any(np.asarray(system.capacity) <= 0.0):
+    own = np.array([asm.water_of[e] >= 0 and system.waters[asm.water_of[e]].components
+                    for e in range(len(system.elements))], dtype=bool)
+    if np.any((np.asarray(system.capacity) <= 0.0) & ~own):
         raise ThermalError(["every element of a transient has a positive heat capacity"])
+    if asm.has_water:
+        if theta != 1.0 or not lumped:
+            raise ThermalError([
+                "the water that freezes is solved in enthalpy by implicit Euler with the "
+                "capacity lumped (spec 033, D3; Tubini et al. 2021, Eq. 12): a transient with "
+                f"water needs theta = 1 and the lumped capacity, not theta = {theta:g}"
+                + ("" if lumped else " and the consistent capacity")])
+        return _enthalpy_transient(system, asm, initial, start, end, steps, growth, tolerance,
+                                   max_iterations, probes)
     sizes = step_sizes(end - start, steps, growth)
     temperature = np.asarray(initial, dtype=float).copy()
     if np.any(~np.isfinite(temperature[asm.domain])):
@@ -623,6 +672,275 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
     return result
 
 
+# ------------------------------------------------------------------ the enthalpy (spec 033)
+class _Enthalpy:
+    """The enthalpy of every node (D3): H_i(T) = sum_e m_ie h_e(T), m_ie the
+    lumped capacity of spec 028 with density 1 (the diagonal scaled, Z&T
+    17.20: positive, adding up to the volume of the element). The elements
+    are grouped in classes of one (water, rho c); those without water add up
+    to a linear part, sum m_ie rho_c (T - T_ref). With them, T*_i (the
+    maximum of the apparent capacity of the node, among the candidates of the
+    curves of its materials) and the Jordan decomposition of Tubini et al.
+    (2021), Eqs. (18)-(19)."""
+
+    def __init__(self, system: ThermalSystem, asm: "Assembly") -> None:
+        self.c = system.constants
+        n = asm.n
+        self.linear = np.zeros(n)
+        weights: dict[tuple[int, float], np.ndarray] = {}
+        capacity = np.asarray(system.capacity, dtype=float)
+        for kind in asm.kinds:
+            m = element_masses(system.nodes, kind.conn, np.ones(len(kind.index)),
+                               system.axisymmetric, lumped=True)
+            diag = np.einsum("eaa->ea", m)                                  # (e, n)
+            w_of = asm.water_of[kind.index]
+            dry = w_of < 0
+            if np.any(dry):
+                np.add.at(self.linear, kind.conn[dry],
+                          diag[dry] * capacity[kind.index][dry][:, None])
+            for row in np.flatnonzero(~dry):
+                w = int(w_of[row])
+                rc = 0.0 if system.waters[w].components else float(capacity[kind.index[row]])
+                weights.setdefault((w, rc), np.zeros(n))
+                np.add.at(weights[(w, rc)], kind.conn[row], diag[row])
+        #: (water, rho c, weights, the nodes where the weight is not 0)
+        self.classes = [(system.waters[w], rc, wt, np.flatnonzero(wt > 0.0))
+                        for (w, rc), wt in sorted(weights.items())]
+        self.lowest = max((water.lowest(self.c) for water, *_ in self.classes),
+                          default=-math.inf)
+        self._star(n)
+
+    def _star(self, n: int) -> None:
+        """T*_i and C_a,i(T*_i) (D4): +inf at a node without water."""
+        self.tstar = np.full(n, np.inf)
+        self.castar = np.zeros(n)
+        signature: dict[tuple[int, ...], list[int]] = {}
+        member = [set(nodes.tolist()) for *_x, nodes in self.classes]
+        for i in sorted(set().union(*member)) if member else ():
+            signature.setdefault(tuple(c for c, s in enumerate(member) if i in s), []).append(i)
+        for sig, nodes in signature.items():
+            nodes = np.asarray(nodes)
+            cands = np.unique(np.concatenate([self.classes[c][0].curve.candidates()
+                                              for c in sig]))
+            ca = np.repeat(self.linear[nodes][:, None], len(cands), axis=1)
+            for c in sig:
+                water, rc, wt, _nd = self.classes[c]
+                ca = ca + wt[nodes][:, None] * water.apparent(cands, rc, self.c)[None, :]
+            j = np.argmax(ca, axis=1)
+            self.tstar[nodes] = cands[j]
+            self.castar[nodes] = ca[np.arange(len(nodes)), j]
+        finite = np.isfinite(self.tstar)
+        self.hstar = np.zeros(n)
+        self.hstar[finite] = self.value(np.where(finite, self.tstar, 0.0))[finite]
+
+    def value(self, t: np.ndarray) -> np.ndarray:
+        """H(T), one per node."""
+        out = self.linear * (t - fz.T_REF)
+        for water, rc, wt, nodes in self.classes:
+            out[nodes] += wt[nodes] * water.enthalpy(t[nodes], rc, self.c)
+        return out
+
+    def apparent(self, t: np.ndarray) -> np.ndarray:
+        out = self.linear.copy()
+        for water, rc, wt, nodes in self.classes:
+            out[nodes] += wt[nodes] * water.apparent(t[nodes], rc, self.c)
+        return out
+
+    def latent(self, t: np.ndarray) -> np.ndarray:
+        """The latent heat held in the liquid water of every node."""
+        out = np.zeros(len(t))
+        for water, _rc, wt, nodes in self.classes:
+            out[nodes] += wt[nodes] * water.latent_part(t[nodes], self.c)
+        return out
+
+    def p(self, t):
+        return np.where(t <= self.tstar, self.apparent(t), self.castar)
+
+    def q(self, t):
+        return np.where(t <= self.tstar, 0.0, self.castar - self.apparent(t))
+
+    def h1(self, t):
+        return np.where(t <= self.tstar, self.value(t),
+                        self.hstar + self.castar * (t - np.where(np.isfinite(self.tstar),
+                                                                 self.tstar, 0.0)))
+
+    def h2(self, t):
+        return self.h1(t) - self.value(t)
+
+
+def _ncz(asm: "Assembly", ent: _Enthalpy, big_k, b, t, fixed_idx, fixed_val, free,
+         tolerance, max_iterations):
+    """One implicit Euler step H(T) + A T = b, A = dt K, by NCZ (Tubini et al.
+    2021, Eqs. 20-26) **with the sign of their Eq. (21)**: the outer iterates
+    solve h1(T) + (A - Q) T = b + h2(T_prev) - Q T_prev (their Eqs. 22, 24-26
+    write A + Q, whose fixed point is not the solution: spec 033, plan). The
+    convergence: |r_i| / (P_i - Q_i + A_ii) < tolerance at every free node.
+    Returns (T, outer passes, converged)."""
+    a = big_k
+    a_ff = a[free][:, free].tocsr()
+    a_fx = a[free][:, fixed_idx]
+    adiag = a.diagonal()
+    rhs_fixed = a_fx @ fixed_val if len(fixed_idx) else 0.0
+    tk = np.where(free, np.minimum(t, ent.tstar), t)
+    tk[fixed_idx] = fixed_val
+    passes = 0
+    for _outer in range(max_iterations):
+        passes += 1
+        qd = ent.q(tk)
+        d = b + ent.h2(tk) - qd * tk
+        tl = tk
+        for _inner in range(max_iterations):
+            pd = ent.p(tl)
+            lhs = (a_ff + diags((pd - qd)[free])).tocsc()
+            rhs = (d - ent.h1(tl) + pd * tl)[free] - rhs_fixed
+            new = tl.copy()
+            try:
+                new[free] = splu(lhs).solve(rhs)
+            except RuntimeError as exc:                          # singular
+                raise ThermalError([f"the system is singular: {exc}"]) from None
+            r_in = (ent.h1(new) - qd * new + a @ new - d)[free]
+            scale = np.abs(pd - qd + adiag)[free]
+            tl = new
+            if np.all(np.abs(r_in) <= tolerance * scale):
+                break
+        r_out = (ent.value(tl) + a @ tl - b)[free]
+        scale = np.abs(ent.p(tl) - ent.q(tl) + adiag)[free]
+        tk = tl
+        if np.all(np.abs(r_out) <= tolerance * scale):
+            return tk, passes, True
+    return tk, passes, False
+
+
+def _enthalpy_transient(system: ThermalSystem, asm: "Assembly", initial, start, end, steps,
+                        growth, tolerance, max_iterations, probes) -> ThermalResult:
+    """The transient with water (spec 033, D3, D4): every step H(T1) - H(T0) +
+    dt [K(T1) T1 - f1] = 0, by NCZ, with Picard on K when a table or a law
+    makes it depend on the temperature (Tubini et al. 2021, ap. C: every
+    pass conserves the energy). The balance (D16): the heat stored is
+    sum_i [H_i(T_end) - H_i(T_start)], its latent part apart."""
+    sizes = step_sizes(end - start, steps, growth)
+    temperature = np.asarray(initial, dtype=float).copy()
+    if np.any(~np.isfinite(temperature[asm.domain])):
+        raise ThermalError(["the initial temperature is not given at every node of the domain"])
+    ent = _Enthalpy(system, asm)
+    result = ThermalResult(np.full(asm.n, np.nan), steady=False, theta=1.0, lumped=True,
+                           times=[float(start)], enthalpy=True)
+    zero = np.where(asm.domain, temperature, 0.0)
+    stored0, latent0 = float(np.sum(ent.value(zero))), float(np.sum(ent.latent(zero)))
+    balance = {"fixed": 0.0, "convection": 0.0, "flux": 0.0, "source": 0.0}
+    history = [_probe(temperature, probes)] if probes else []
+    reactions: dict[int, float] = {}
+    t = start
+    varying = asm.has_tables or asm.has_laws
+    constant_k = None if varying else asm.conduction(None) + asm.convection_matrix
+    coldest = np.inf
+    lagging = []                     # (t, the last change) where Picard did not settle
+    for dt in sizes:
+        dt = float(dt)
+        t1 = t + dt
+        fixed = asm.fixed_values(t1)
+        fixed_idx = np.array(sorted(fixed), dtype=np.int64)
+        fixed_val = np.array([fixed[i] for i in fixed_idx])
+        free = asm.domain.copy()
+        free[fixed_idx] = False
+        parts = asm.loads(t1)
+        f = parts["flux"] + parts["convection"] + parts["source"]
+        old = np.where(asm.domain, temperature, 0.0)
+        b = ent.value(old) + dt * f
+        guess = old.copy()
+        guess[fixed_idx] = fixed_val
+        passes, changes, converged = 0, [], False
+        for _pass in range(max_iterations if varying else 1):
+            big_k = (asm.conduction(guess) + asm.convection_matrix) if varying else constant_k
+            new, used, ok = _ncz(asm, ent, (dt * big_k).tocsr(), b, guess, fixed_idx,
+                                 fixed_val, free, tolerance, max_iterations)
+            passes += used
+            change = float(np.max(np.abs(new[asm.domain] - guess[asm.domain])))
+            changes.append(change)
+            guess = new
+            converged = ok and (not varying or change < tolerance)
+            if not ok or converged:
+                break
+        if ok and not converged:
+            # Picard on k did not settle (a law whose k jumps where the water freezes
+            # may cycle): every pass conserves the energy, and its convergence is not
+            # needed for a conservative step (Tubini et al. 2021, ap. C): the step
+            # stands, with k of its last pass, and it is said
+            lagging.append((t1, changes[-1]))
+            converged = True
+        new = guess
+        coldest = min(coldest, float(np.min(new[asm.domain])))
+        residual = ent.value(new) - ent.value(old) + dt * (big_k @ new - f)
+        step_reactions = {int(i): float(residual[i]) for i in fixed_idx}
+        for i, v in step_reactions.items():
+            reactions[i] = reactions.get(i, 0.0) + v
+        balance["fixed"] += sum(step_reactions.values())
+        balance["convection"] += dt * float(np.sum(parts["convection"]
+                                                   - asm.convection_matrix @ new))
+        balance["flux"] += dt * float(np.sum(parts["flux"]))
+        balance["source"] += dt * float(np.sum(parts["source"]))
+        result.steps.append(dt)
+        result.times.append(t1)
+        result.iterations.append(passes)
+        result.changes.extend(changes)
+        temperature = np.where(asm.domain, new, np.nan)
+        if probes:
+            history.append(_probe(temperature, probes))
+        t = t1
+        if not converged:
+            result.converged = False
+            result.warnings.append(
+                f"the phase change: NCZ did not converge at t = {t1:.6g} s in {max_iterations} "
+                f"passes (tolerance {tolerance:g} C; Tubini et al. 2021 prove its convergence "
+                "for finite volumes, not for every element: spec 033, D4): the stage stops "
+                "there and its temperatures are not valid")
+            break
+    end_t = np.where(asm.domain, temperature, 0.0)
+    balance["stored"] = float(np.sum(ent.value(end_t))) - stored0
+    balance["latent"] = float(np.sum(ent.latent(end_t))) - latent0
+    if lagging:
+        worst = max(c for _t, c in lagging)
+        result.warnings.append(
+            f"the conductivity: in {len(lagging)} step(s), the first at t = {lagging[0][0]:.6g} "
+            f"s, Picard did not settle in {max_iterations} passes (largest last change "
+            f"{worst:.3g} C, tolerance {tolerance:g} C); those steps keep the conductivity of "
+            "their last pass, and the energy is conserved all the same (Tubini et al. 2021, "
+            "ap. C; spec 033, D4)")
+    if coldest < ent.lowest:
+        result.warnings.append(
+            f"the temperature fell to {coldest:.6g} C, below {ent.lowest:.6g} C, where the "
+            "apparent capacity by components may be negative (spec 033, plan): the enthalpy "
+            "is not monotonic there")
+    result.balance = balance
+    result.reactions = reactions
+    result.temperature = temperature
+    if probes:
+        result.history = np.array(history)
+    return result
+
+
+def water_fields(system: ThermalSystem, temperature: np.ndarray):
+    """(f, theta_u, theta_i) of every element at its centre, with the
+    temperature there (spec 033, D15): the unfrozen fraction, the unfrozen water
+    and the ice (as water); NaN in an element without water."""
+    n = len(system.elements)
+    out = np.full((3, n), np.nan)
+    if system.water_of is None:
+        return out
+    nodes = np.asarray(system.nodes, dtype=float)
+    for e, el in enumerate(system.elements):
+        w = int(system.water_of[e])
+        if w < 0:
+            continue
+        water = system.waters[w]
+        shape = SHAPES[len(el)]
+        at = float(np.dot(shape.shape_functions(*shape.local_of(*shape.CENTRE)),
+                          temperature[list(el)]))
+        f = float(water.fraction(at))
+        out[:, e] = (f, water.content * f, water.content * (1.0 - f))
+    return out
+
+
 # ------------------------------------------------------------------ fields
 def element_fields(system: ThermalSystem, temperature: np.ndarray, tensors: bool = False):
     """(gradient, flux) of every element at its centre, (e, 2) each: grad T =
@@ -645,6 +963,11 @@ def element_fields(system: ThermalSystem, temperature: np.ndarray, tensors: bool
         if system.table_of is not None and system.table_of[e] >= 0:
             at = float(np.dot(shape.shape_functions(*local), a))
             k1 = float(table_value(system.tables[system.table_of[e]], at))
+        if system.water_of is not None and system.water_of[e] >= 0:
+            water = system.waters[system.water_of[e]]
+            if water.law is not None:
+                at = float(np.dot(shape.shape_functions(*local), a))
+                k1 = float(water.conductivity(at, system.constants))
         grads.append(grad)
         fluxes.append(-k1 * tensor[e] @ grad)
         ks.append((k1 * tensor[e][0, 0], k1 * tensor[e][1, 1], k1 * tensor[e][0, 1]))

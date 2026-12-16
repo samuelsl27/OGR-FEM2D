@@ -39,8 +39,10 @@ every material, and ``theta`` to ``solver``. Version 15 (spec 020, D16) adds
 and in every material (``without_26``), and 27 (spec 030, D15) ``expansion`` in the thermal
 property of every material and in every liner property (``without_27``), and 28 (spec 031, D18) ``xfem`` in every
 joint and every joint network (``without_28``), and 29 (spec 037, D17) ``annotations`` at the
-top (``without_29``), and 30 (spec 037, D19) ``time_unit`` and ``permeability_unit`` at
-the top (``without_30``).
+top (``without_29``), 30 (spec 037, D19) ``time_unit`` and ``permeability_unit`` at
+the top (``without_30``), and 31 (spec 033, D17) ``freezing`` in the thermal property of
+every material and the constants of the water and of the ice in the thermal settings
+(``without_31``).
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -61,9 +63,23 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def without_31(d: dict) -> dict:
+    """``d`` without what version 31 adds (spec 033, D17): ``freezing`` in the
+    thermal property of every material, and the constants of the water and of
+    the ice in the thermal settings."""
+    for x in d.get("materials", ()):
+        if x.get("thermal") is not None:
+            x["thermal"].pop("freezing", None)
+    if isinstance(d.get("thermal"), dict):
+        for k in ogr_file.THERMAL_CONSTANTS:
+            d["thermal"].pop(k, None)
+    return d
+
+
 def without_30(d: dict) -> dict:
     """``d`` without what version 30 adds (spec 037, D19): ``time_unit`` and
-    ``permeability_unit`` at the top."""
+    ``permeability_unit`` at the top; and what came after."""
+    without_31(d)
     d.pop("time_unit", None)
     d.pop("permeability_unit", None)
     return d
@@ -163,7 +179,7 @@ def as_version_14(d: dict) -> dict:
 def as_version_13(d: dict) -> dict:
     """The content ``d`` of a file of version 15 or 14 (parsed), as version
     13 wrote it: the same dict, changed (spec 019, D15)."""
-    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30):
+    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31):
         as_version_14(d)
     for s in d["stages"]:
         s.pop("consolidation")
@@ -335,7 +351,7 @@ def lines_as_version_3(lines: list[str]) -> list[str]:
     add, and with its number: the lines version 3 wrote for the same model."""
     if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                                                                     19, 20, 21, 22, 23, 24, 25,
-                                                                    26, 27, 28, 29, 30)):
+                                                                    26, 27, 28, 29, 30, 31)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

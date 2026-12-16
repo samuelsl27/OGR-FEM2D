@@ -1,7 +1,7 @@
 {
   "format": "ogr-fem2d",
-  "format_version": 30,
-  "written_by": "OGR FEM2D 0.0.155",
+  "format_version": 31,
+  "written_by": "OGR FEM2D 0.0.159",
   "summary": {
     "title": "Tutorial 3",
     "author": "",
@@ -253,6 +253,12 @@
     "growth": 1.0,
     "tolerance": 0.0001,
     "max_iterations": 50,
+    "water_density": 1000.0,
+    "latent_heat": 333700.0,
+    "water_heat": 4187.0,
+    "ice_heat": 2108.0,
+    "water_conductivity": 0.6,
+    "ice_conductivity": 2.24,
     "conditions": [],
     "sections": []
   },

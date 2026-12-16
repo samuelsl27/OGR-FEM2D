@@ -1,0 +1,40 @@
+Spec 033, the phase change outside the program (cases 084 and 085)
+
+1. Neumann, deduced again and checked by finite differences
+   freezing, Tubini E1 (pure water, +5 -> -5 C): lambda = 0.116233764728; X(86400 s) = 0.068038857 m
+     heat equation (relative residual, zones 1 and 2) = 9.17e-07, 5.36e-08
+     T(X) - T_m = 0.00e+00 C; Stefan (relative, first-order differences) = 9.14e-06
+   thawing, case 084 (VER-THM-05: -2 C, +2 at the top): lambda = 0.106268550304; X(8.64e+06 s) = 0.374113197 m
+     heat equation (relative residual, zones 1 and 2) = 2.34e-06, 8.42e-07
+     T(X) - T_m = 0.00e+00 C; Stefan (relative, first-order differences) = 3.91e-06
+     front depth X at 10, 50, 100 days = 0.118305, 0.264538, 0.374113 m (the card reads about 0.15, 0.30, 0.45 from the figure)
+     T at 3 m depth (cota 7 m) at 10, 50, 100 days = -1.9850, -1.5049, -1.1422 C (the card reads about -2, -1.5, -1.1)
+
+2. Lunardini (Table F1 of Tubini et al.), deduced again
+   solidus  -0.1 C: psi = 0.1588 (Table F1 0.158), gamma = 5.6162 (Table F1 5.616); X1(24 h) = 0.20906 m, X(24 h) = 0.21625 m
+   solidus  -1.0 C: psi = 0.1374 (Table F1 0.137), gamma = 2.0600 (Table F1 2.06); X1(24 h) = 0.18093 m, X(24 h) = 0.24971 m
+   solidus  -4.0 C: psi = 0.0617 (Table F1 0.061), gamma = 1.3973 (Table F1 1.397); X1(24 h) = 0.08129 m, X(24 h) = 0.33380 m
+     continuity of the flux at X1: 3.73e-05 (relative, first-order differences); T(X1) = -1.000000 C
+     continuity of the flux at X: 5.16e-05 (relative, first-order differences); T(X) = 0.000000 C
+
+3. The prototype of one dimension (linear elements, lumped enthalpy, NCZ)
+   Case 084: 10 m, the top at +2 C and the base at -2 C, from -2 C; k = 1.5 W/m/C
+     100 elements, 10 steps per stage: |T - Neumann| max in the top 3 m = 0.3080 C; |front - X| max = 35.33 mm (102 outer passes, 0 steps not converged)
+     200 elements, 10 steps per stage: |T - Neumann| max in the top 3 m = 0.3078 C; |front - X| max = 24.12 mm (126 outer passes, 0 steps not converged)
+     400 elements, 10 steps per stage: |T - Neumann| max in the top 3 m = 0.0699 C; |front - X| max = 9.87 mm (166 outer passes, 0 steps not converged)
+     400 elements, 40 steps per stage: |T - Neumann| max in the top 3 m = 0.0916 C; |front - X| max = 10.30 mm (506 outer passes, 0 steps not converged)
+     800 elements, 10 steps per stage: |T - Neumann| max in the top 3 m = 0.0975 C; |front - X| max = 5.81 mm (216 outer passes, 0 steps not converged)
+
+   Case 085: Lunardini, from +4 C, -6 C at x = 0, 2 m, the time 24 h
+     solidus  -0.1: 200 elements, 24 steps: |T - Lunardini| max in 0.5 m = 0.0214 C; |X(0 C) - X| = 3.975 mm (667 outer passes, 0 steps not converged)
+     solidus  -0.1: 400 elements, 24 steps: |T - Lunardini| max in 0.5 m = 0.0740 C; |X(0 C) - X| = 0.940 mm (1104 outer passes, 0 steps not converged)
+     solidus  -0.1: 400 elements, 96 steps: |T - Lunardini| max in 0.5 m = 0.0107 C; |X(0 C) - X| = 0.636 mm (1748 outer passes, 0 steps not converged)
+     solidus  -0.1: 800 elements, 24 steps: |T - Lunardini| max in 0.5 m = 0.0711 C; |X(0 C) - X| = 0.961 mm (1556 outer passes, 0 steps not converged)
+     solidus  -1.0: 200 elements, 24 steps: |T - Lunardini| max in 0.5 m = 0.0833 C; |X(0 C) - X| = 1.517 mm (695 outer passes, 0 steps not converged)
+     solidus  -1.0: 400 elements, 24 steps: |T - Lunardini| max in 0.5 m = 0.0743 C; |X(0 C) - X| = 1.132 mm (367 outer passes, 0 steps not converged)
+     solidus  -1.0: 400 elements, 96 steps: |T - Lunardini| max in 0.5 m = 0.0282 C; |X(0 C) - X| = 0.508 mm (4028 outer passes, 0 steps not converged)
+     solidus  -1.0: 800 elements, 24 steps: |T - Lunardini| max in 0.5 m = 0.0747 C; |X(0 C) - X| = 1.080 mm (956 outer passes, 0 steps not converged)
+     solidus  -4.0: 200 elements, 24 steps: |T - Lunardini| max in 0.5 m = 0.0501 C; |X(0 C) - X| = 0.418 mm (593 outer passes, 0 steps not converged)
+     solidus  -4.0: 400 elements, 24 steps: |T - Lunardini| max in 0.5 m = 0.0478 C; |X(0 C) - X| = 0.132 mm (852 outer passes, 0 steps not converged)
+     solidus  -4.0: 400 elements, 96 steps: |T - Lunardini| max in 0.5 m = 0.0134 C; |X(0 C) - X| = 0.189 mm (1942 outer passes, 0 steps not converged)
+     solidus  -4.0: 800 elements, 24 steps: |T - Lunardini| max in 0.5 m = 0.0483 C; |X(0 C) - X| = 0.154 mm (808 outer passes, 0 steps not converged)

@@ -2559,6 +2559,105 @@ ES = {
         'Su propia temperatura inicial (°C; vacío, la del modelo)',
     'No thermal property': 'Sin propiedad térmica',
     'Thermal expansion α (1/°C)': 'Dilatación térmica α (1/°C)',
+    # spec 033: the water that freezes
+    'The water and the ice (the water that freezes)':
+        'El agua y el hielo (el agua que se hiela)',
+    'ρ_w, L, c_w and c_i: Tubini et al. (2021), Table E1; k_w and k_i: Côté and Konrad (2004). They go with the result.':
+        'ρ_w, L, c_w y c_i: Tubini et al. (2021), tabla E1; k_w y k_i: Côté y Konrad (2004). Van con el resultado.',
+    'Density of water ρ_w (kg/m³)':
+        'Densidad del agua ρ_w (kg/m³)',
+    'Latent heat of fusion L (J/kg)':
+        'Calor latente de fusión L (J/kg)',
+    'Specific heat of water c_w (J/kg/°C)':
+        'Calor específico del agua c_w (J/kg/°C)',
+    'Specific heat of ice c_i (J/kg/°C)':
+        'Calor específico del hielo c_i (J/kg/°C)',
+    'Conductivity of water k_w (W/m/°C)':
+        'Conductividad del agua k_w (W/m/°C)',
+    'Conductivity of ice k_i (W/m/°C)':
+        'Conductividad del hielo k_i (W/m/°C)',
+    'Linear between the liquidus and the solidus':
+        'Lineal entre la líquidus y la sólidus',
+    'Exponential (McKenzie et al. 2007)':
+        'Exponencial (McKenzie et al. 2007)',
+    'A table of the unfrozen fraction':
+        'Una tabla de la fracción no helada',
+    'The heat capacity ρc above, frozen or not':
+        'La capacidad calorífica ρc de arriba, helado o no',
+    'By components: solids, water and ice (TM 5-852-6)':
+        'Por componentes: sólidos, agua y hielo (TM 5-852-6)',
+    'The conductivity above (constant or its table)':
+        'La conductividad de arriba (constante o su tabla)',
+    "Johansen's law":
+        'La ley de Johansen',
+    "Côté and Konrad's law":
+        'La ley de Côté y Konrad',
+    'Coarse':
+        'Grueso',
+    'Fine':
+        'Fino',
+    'Natural soil':
+        'Suelo natural',
+    'Crushed rock':
+        'Roca triturada',
+    'Water content θ (water and ice, ≤ n)':
+        'Contenido de agua θ (agua y hielo, ≤ n)',
+    'Dry density ρ_d (kg/m³)':
+        'Densidad seca ρ_d (kg/m³)',
+    'Liquidus T_f (°C)':
+        'Líquidus T_f (°C)',
+    'Solidus T_s (°C)':
+        'Sólidus T_s (°C)',
+    'Width w (°C)':
+        'Anchura w (°C)',
+    'Residual unfrozen fraction':
+        'Fracción residual no helada',
+    'Specific heat of the solids c_s (J/kg/°C)':
+        'Calor específico de los sólidos c_s (J/kg/°C)',
+    'Conductivity of the particles k_s (W/m/°C)':
+        'Conductividad de las partículas k_s (W/m/°C)',
+    'κ unfrozen':
+        'κ sin helar',
+    'κ frozen':
+        'κ helado',
+    'χ of the dry soil (W/m/°C)':
+        'χ del suelo seco (W/m/°C)',
+    'η of the dry soil':
+        'η del suelo seco',
+    'Water that freezes':
+        'Agua que se hiela',
+    'Its latent heat and its unfrozen water make a front of freezing or of thawing advance; a transient with it needs θ = 1 and the lumped capacity (Thermal Settings).':
+        'Su calor latente y su agua no congelada hacen avanzar un frente de congelación o de deshielo; un transitorio con ella pide θ = 1 y la capacidad concentrada (Ajustes térmicos).',
+    'Curve of the unfrozen fraction':
+        'Curva de la fracción no helada',
+    'Unfrozen fraction with the temperature':
+        'Fracción no helada con la temperatura',
+    'T (°C), f (0 to 1): one point per line':
+        'T (°C), f (0 a 1): un punto por línea',
+    'Latent heat':
+        'Calor latente',
+    'Heat capacity':
+        'Capacidad calorífica',
+    'Conductivity':
+        'Conductividad',
+    "Johansen's texture":
+        'Textura de Johansen',
+    "Johansen's dry soil":
+        'Suelo seco de Johansen',
+    'Frozen is a fraction below one. The liquidus is 0 °C and the residual fraction 0 by default; they go with the result.':
+        'Helado es una fracción menor que uno. La líquidus es 0 °C y la fracción residual 0 por defecto; van con el resultado.',
+    'Unfrozen water content':
+        'Contenido de agua no congelada',
+    'Ice content':
+        'Contenido de hielo',
+    'Frozen fraction':
+        'Fracción helada',
+    'theta_u = theta f, the volumetric content of liquid water, at the centre of the element':
+        'θ_u = θ f, el contenido volumétrico de agua líquida, en el centro del elemento',
+    'theta_i = theta (1 - f), the ice measured as the water it comes from, at the centre of the element':
+        'θ_i = θ (1 − f), el hielo medido como el agua de la que sale, en el centro del elemento',
+    '1 - f, the fraction of the water that is ice, at the centre of the element':
+        '1 − f, la fracción del agua que es hielo, en el centro del elemento',
     'The linear thermal expansion α. With it the temperature of every stage after the first strains the material in the stress analysis, measured from the end of the first stage; in plane strain with its component out of the plane. 0: none.':
         'La dilatación térmica lineal α. Con ella la temperatura de cada fase después de la '
         'primera deforma el material en el análisis tensional, medida desde el final de la '
@@ -2642,6 +2741,11 @@ ES = {
     'α ΔT since the end of the first stage (or since its element entered): the mean of the points of each element':
         'α ΔT desde el final de la primera fase (o desde que entró su elemento): la media de los '
         'puntos de cada elemento',
+    'The water of the stage: the unfrozen fraction at the temperature of the centre of each element':
+        'El agua de la fase: la fracción no helada con la temperatura del centro de cada '
+        'elemento',
+    'Contents by volume; the ice as the water it comes from; the fraction from 0 to 1':
+        'Contenidos en volumen; el hielo como el agua de la que sale; la fracción de 0 a 1',
     'Positive when it lengthens (a heating, α > 0)':
         'Positiva cuando alarga (un calentamiento, α > 0)',
     'The heat of the stage: the temperature with the shape functions of each element, the flux and the gradient of its centre':

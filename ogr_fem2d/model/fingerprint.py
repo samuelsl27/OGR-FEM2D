@@ -50,7 +50,9 @@ writes them (the shortest text that reads back to the same number).
   sections are always out (read from the results). The annotations of spec
   037 (D17) are always out: they take no part in the analysis. The thermal expansion of
   spec 030 (D15), of a material or a liner property, is in when the thermal
-  analysis is enabled and it is not nought. Of spec 018 (D15): the times of the stages and the settings
+  analysis is enabled and it is not nought. The water that freezes of spec 033
+  (D17) is in when a material has it, and with it the constants of the water
+  and of the ice; out otherwise. Of spec 018 (D15): the times of the stages and the settings
   of the transient are in with a transient flow, mv with it, the retention
   with it or with a chi, and chi and se when given; out otherwise (a model
   without them keeps its fingerprint). Of spec 019 (D15): the consolidation of
@@ -380,6 +382,19 @@ def model_fingerprint(m) -> str:
     for x in d.get("liner_properties", ()):
         if not (enabled and x.get("expansion")):
             x.pop("expansion", None)
+    # spec 033 (D17): the water that freezes, in only when a material has it, and the
+    # constants of the water and of the ice with it, so a model without it keeps its
+    # fingerprint
+    freezes = False
+    for x in d["materials"]:
+        if x.get("thermal") is not None:
+            if x["thermal"].get("freezing") is None:
+                x["thermal"].pop("freezing", None)
+            else:
+                freezes = True
+    if "thermal" in d and not freezes:
+        for k in ogr_file.THERMAL_CONSTANTS:
+            d["thermal"].pop(k, None)
     # spec 028 (D25): the dynamic analysis, in only when some stage is dynamic, with the
     # times of the stages, so a model without it keeps its fingerprint
     moving = [s.pop("dynamic", False) for s in d["stages"]]

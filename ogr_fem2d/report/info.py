@@ -1068,6 +1068,9 @@ def _thermal(m: md.Model, opened) -> Section | None:
                              steps=n.get("steps", 0), stored=_n(b.get("stored", 0.0)),
                              fixed=_n(b.get("fixed", 0.0)), convection=_n(b.get("convection", 0.0)),
                              flux=_n(b.get("flux", 0.0)), source=_n(b.get("source", 0.0)))))
+            if "latent" in b:                                  # spec 033 (D16)
+                rows.append((say("fem.report.thermal_latent", stage=label),
+                             say("fem.report.thermal_latent.value", latent=_n(b["latent"]))))
             for w in n.get("warnings", []):
                 rows.append((say("fem.report.thermal_warning", stage=label), w))
             strain = d.get("strain")

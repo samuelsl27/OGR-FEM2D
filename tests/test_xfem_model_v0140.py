@@ -131,13 +131,15 @@ class TestTheFile:
         back = ogr_file.from_dict(ogr_file.to_dict(m))
         assert [j.xfem for j in back.joints] == [j.xfem for j in m.joints]
         assert back.joint_networks[0].xfem
-        assert ogr_file.to_dict(m)["format_version"] == 30
+        assert ogr_file.to_dict(m)["format_version"] == 31
 
     def test_a_file_of_27_reads_false(self):
         d = ogr_file.to_dict(_column(True))
         d["format_version"] = 27
         d.pop("annotations")                                # spec 037, version 29
         d.pop("time_unit"), d.pop("permeability_unit")              # and 30
+        import _format
+        _format.without_31(d)                                       # and 31 (spec 033)
         for j in d["joints"]:
             del j["xfem"]
         back = ogr_file.from_dict(d)

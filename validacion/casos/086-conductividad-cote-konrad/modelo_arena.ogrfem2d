@@ -1,0 +1,1818 @@
+{
+  "format": "ogr-fem2d",
+  "format_version": 31,
+  "written_by": "OGR FEM2D 0.0.159",
+  "summary": {
+    "title": "Caso 086, arena_fairbanks",
+    "author": "",
+    "date": "2026-12-16",
+    "notes": "validacion/casos"
+  },
+  "units": "metric_kpa",
+  "time_unit": "s",
+  "permeability_unit": "m/s",
+  "analysis": "plane_strain",
+  "boundaries": [
+    {
+      "id": "e",
+      "kind": "external",
+      "name": "Columna",
+      "closed": true,
+      "vertices": [
+        [0.0, 0.0],
+        [0.1, 0.0],
+        [0.1, 0.1],
+        [0.1, 0.2],
+        [0.1, 0.3],
+        [0.1, 0.4],
+        [0.1, 0.5],
+        [0.1, 0.6],
+        [0.1, 0.7],
+        [0.1, 0.8],
+        [0.1, 0.9],
+        [0.1, 1.0],
+        [0.1, 1.1],
+        [0.0, 1.1],
+        [0.0, 1.0],
+        [0.0, 0.9],
+        [0.0, 0.8],
+        [0.0, 0.7],
+        [0.0, 0.6],
+        [0.0, 0.5],
+        [0.0, 0.4],
+        [0.0, 0.3],
+        [0.0, 0.2],
+        [0.0, 0.1]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 1,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 2,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 3,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 4,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 5,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 6,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 7,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 8,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 9,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 10,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 11,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 12,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 13,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 14,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 15,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 16,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 17,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 18,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 19,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 20,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 21,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 22,
+          "arc": null,
+          "divisions": 1
+        },
+        {
+          "index": 23,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    },
+    {
+      "id": "c0",
+      "kind": "material",
+      "name": "",
+      "closed": false,
+      "vertices": [
+        [0.0, 0.1],
+        [0.1, 0.1]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    },
+    {
+      "id": "c1",
+      "kind": "material",
+      "name": "",
+      "closed": false,
+      "vertices": [
+        [0.0, 0.2],
+        [0.1, 0.2]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "kind": "material",
+      "name": "",
+      "closed": false,
+      "vertices": [
+        [0.0, 0.3],
+        [0.1, 0.3]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "kind": "material",
+      "name": "",
+      "closed": false,
+      "vertices": [
+        [0.0, 0.4],
+        [0.1, 0.4]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "kind": "material",
+      "name": "",
+      "closed": false,
+      "vertices": [
+        [0.0, 0.5],
+        [0.1, 0.5]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "kind": "material",
+      "name": "",
+      "closed": false,
+      "vertices": [
+        [0.0, 0.6],
+        [0.1, 0.6]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "kind": "material",
+      "name": "",
+      "closed": false,
+      "vertices": [
+        [0.0, 0.7],
+        [0.1, 0.7]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "kind": "material",
+      "name": "",
+      "closed": false,
+      "vertices": [
+        [0.0, 0.8],
+        [0.1, 0.8]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "kind": "material",
+      "name": "",
+      "closed": false,
+      "vertices": [
+        [0.0, 0.9],
+        [0.1, 0.9]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "kind": "material",
+      "name": "",
+      "closed": false,
+      "vertices": [
+        [0.0, 1.0],
+        [0.1, 1.0]
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "arc": null,
+          "divisions": 1
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "s00",
+      "name": "S_r = 0",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.0,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    },
+    {
+      "id": "s01",
+      "name": "S_r = 0.1",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.029,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    },
+    {
+      "id": "s02",
+      "name": "S_r = 0.2",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.058,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    },
+    {
+      "id": "s03",
+      "name": "S_r = 0.3",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.087,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    },
+    {
+      "id": "s04",
+      "name": "S_r = 0.4",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.116,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    },
+    {
+      "id": "s05",
+      "name": "S_r = 0.5",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.145,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    },
+    {
+      "id": "s06",
+      "name": "S_r = 0.6",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.174,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    },
+    {
+      "id": "s07",
+      "name": "S_r = 0.7",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.203,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    },
+    {
+      "id": "s08",
+      "name": "S_r = 0.8",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.232,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    },
+    {
+      "id": "s09",
+      "name": "S_r = 0.9",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.261,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    },
+    {
+      "id": "s10",
+      "name": "S_r = 1",
+      "color": "#d4a373",
+      "E": 10000.0,
+      "nu": 0.3,
+      "unit_weight": 0.0,
+      "initial_loading": "field_stress",
+      "ssr": true,
+      "law": "elastic",
+      "parameters": {},
+      "water": {
+        "pore_pressure": "none",
+        "water_surfaces": null,
+        "hu": null,
+        "auto_hu": false,
+        "ru": 0.0,
+        "constant_u": 0.0,
+        "use_grid": true,
+        "sat_unit_weight": null,
+        "use_sat_unit_weight": false,
+        "k": null,
+        "kz": null,
+        "chi": "none",
+        "chi_se": null,
+        "drainage": "drained",
+        "porosity": null,
+        "fluid_bulk": null
+      },
+      "hydraulic": null,
+      "thermal": {
+        "conductivity": null,
+        "ratio": 1.0,
+        "angle": 0.0,
+        "capacity": null,
+        "source": 0.0,
+        "initial": null,
+        "table": [],
+        "expansion": 0.0,
+        "freezing": {
+          "porosity": 0.29,
+          "content": 0.29,
+          "dry_density": null,
+          "curve": "linear",
+          "liquidus": 0.0,
+          "solidus": -1.0,
+          "width": null,
+          "residual": 0.0,
+          "latent": true,
+          "capacity": "constant",
+          "solid_heat": null,
+          "law": "cote_konrad",
+          "solid_conductivity": 5.3,
+          "texture": "coarse",
+          "dry": "natural",
+          "kappa_unfrozen": 4.6,
+          "kappa_frozen": 1.7,
+          "chi": 0.75,
+          "eta": 1.2,
+          "table": []
+        }
+      },
+      "variations": [],
+      "families": []
+    }
+  ],
+  "stages": [
+    {
+      "id": "1",
+      "name": "Sin helar",
+      "time": null,
+      "consolidation": false,
+      "kh": 0.0,
+      "kv": 0.0,
+      "dynamic": false
+    },
+    {
+      "id": "2",
+      "name": "Helado",
+      "time": null,
+      "consolidation": false,
+      "kh": 0.0,
+      "kv": 0.0,
+      "dynamic": false
+    }
+  ],
+  "assignments": [
+    {
+      "point": [0.05, 0.05],
+      "material": "s00",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    },
+    {
+      "point": [0.05, 0.15000000000000002],
+      "material": "s01",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    },
+    {
+      "point": [0.05, 0.25],
+      "material": "s02",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    },
+    {
+      "point": [0.05, 0.35000000000000003],
+      "material": "s03",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    },
+    {
+      "point": [0.05, 0.45],
+      "material": "s04",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    },
+    {
+      "point": [0.05, 0.55],
+      "material": "s05",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    },
+    {
+      "point": [0.05, 0.65],
+      "material": "s06",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    },
+    {
+      "point": [0.05, 0.75],
+      "material": "s07",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    },
+    {
+      "point": [0.05, 0.8500000000000001],
+      "material": "s08",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    },
+    {
+      "point": [0.05, 0.9500000000000001],
+      "material": "s09",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    },
+    {
+      "point": [0.05, 1.05],
+      "material": "s10",
+      "excavated": {
+        "1": false,
+        "2": false
+      },
+      "materials": null,
+      "released": null
+    }
+  ],
+  "field_stress": {
+    "kind": "constant",
+    "sigma_1": 0.0,
+    "sigma_3": 0.0,
+    "sigma_z": 0.0,
+    "angle": 0.0
+  },
+  "default_restraint": "xy",
+  "conditions": [],
+  "loads": [],
+  "solver": {
+    "cpu_percent": 50,
+    "tolerance": 1e-07,
+    "max_iterations": 50,
+    "max_cuts": 4,
+    "steps": 20,
+    "factors": null,
+    "automatic": null,
+    "line_search": true,
+    "regularized": true,
+    "regularized_kappa": 1.25,
+    "regularized_relaxations": 1000,
+    "theta": 1.0
+  },
+  "ssr": {
+    "active": false,
+    "stage": null,
+    "mode": "search",
+    "initial": 1.0,
+    "step": 0.5,
+    "tolerance": 0.01,
+    "final": 2.0,
+    "f_min": 0.01,
+    "f_max": 100.0,
+    "max_trials": 40
+  },
+  "ssr_areas": [],
+  "water_surfaces": [],
+  "water": {
+    "gamma_w": 9.81,
+    "default_hu": 1.0,
+    "auto_hu": false,
+    "grid": null
+  },
+  "liner_properties": [],
+  "liners": [],
+  "bolt_properties": [],
+  "bolts": [],
+  "joint_properties": [],
+  "joints": [],
+  "joint_networks": [],
+  "interfaces": [],
+  "piles": [],
+  "infinite_pole": null,
+  "flow_conditions": [],
+  "flow": {
+    "tolerance": 0.0001,
+    "max_iterations": 200,
+    "relaxation": 0.5,
+    "max_switches": null,
+    "transient": false,
+    "initial": "steady",
+    "initial_pressure_head": null,
+    "time_steps": 0,
+    "step_iterations": 30
+  },
+  "discharge_sections": [],
+  "tension_cracks": [],
+  "ubiquitous": {
+    "families": [],
+    "rock": false
+  },
+  "statistics": {
+    "active": false,
+    "method": "latin_hypercube",
+    "samples": 100,
+    "seed": 1,
+    "points": 11,
+    "variables": [],
+    "keep_samples": false
+  },
+  "dynamics": {
+    "time_step": null,
+    "beta": 0.25,
+    "gamma": 0.5,
+    "damping": "coefficients",
+    "alpha": 0.0,
+    "beta_k": 0.0,
+    "f1": 1.0,
+    "f2": 10.0,
+    "ratio": 0.05,
+    "lumped": false,
+    "gravity": 9.81,
+    "vx0": 0.0,
+    "vy0": 0.0,
+    "functions": [],
+    "loads": [],
+    "boundaries": [],
+    "points": []
+  },
+  "thermal": {
+    "enabled": true,
+    "transient": false,
+    "initial": "uniform",
+    "initial_temperature": null,
+    "theta": 1.0,
+    "lumped": false,
+    "steps": 10,
+    "growth": 1.0,
+    "tolerance": 0.0001,
+    "max_iterations": 50,
+    "water_density": 1000.0,
+    "latent_heat": 333700.0,
+    "water_heat": 4187.0,
+    "ice_heat": 2108.0,
+    "water_conductivity": 0.6,
+    "ice_conductivity": 2.24,
+    "conditions": [
+      {
+        "kind": "temperature",
+        "name": "cabeza",
+        "span": {
+          "boundary": "e",
+          "start": [0.1, 1.1],
+          "end": [0.0, 1.1]
+        },
+        "vertex": null,
+        "active": {
+          "1": true,
+          "2": true
+        },
+        "values": {
+          "1": 20.0,
+          "2": -5.0
+        },
+        "h": 0.0,
+        "function": null
+      },
+      {
+        "kind": "temperature",
+        "name": "base",
+        "span": {
+          "boundary": "e",
+          "start": [0.0, 0.0],
+          "end": [0.1, 0.0]
+        },
+        "vertex": null,
+        "active": {
+          "1": true,
+          "2": true
+        },
+        "values": {
+          "1": 20.0,
+          "2": -5.0
+        },
+        "h": 0.0,
+        "function": null
+      }
+    ],
+    "sections": []
+  },
+  "annotations": [],
+  "mesh_settings": {
+    "kind": "mapped",
+    "nodes_per_element": 4,
+    "quality_bound": 1.4142135623730951,
+    "boundary_nodes": null,
+    "max_size": null,
+    "size": null,
+    "elements": null,
+    "windows": []
+  },
+  "mesh": {
+    "source": "d53cad8c5f4184e4861460fb01cf29ed32306fa9bee0ddb722e403191e94de6a",
+    "nodes": [
+      [0.0, 0.0],
+      [0.1, 0.0],
+      [0.1, 0.1],
+      [0.1, 0.2],
+      [0.1, 0.3],
+      [0.1, 0.4],
+      [0.1, 0.5],
+      [0.1, 0.6],
+      [0.1, 0.7],
+      [0.1, 0.8],
+      [0.1, 0.9],
+      [0.1, 1.0],
+      [0.1, 1.1],
+      [0.0, 1.1],
+      [0.0, 1.0],
+      [0.0, 0.9],
+      [0.0, 0.8],
+      [0.0, 0.7],
+      [0.0, 0.6],
+      [0.0, 0.5],
+      [0.0, 0.4],
+      [0.0, 0.3],
+      [0.0, 0.2],
+      [0.0, 0.1]
+    ],
+    "elements": [
+      [0, 1, 2, 23],
+      [2, 3, 22, 23],
+      [3, 4, 21, 22],
+      [4, 5, 20, 21],
+      [5, 6, 19, 20],
+      [6, 7, 18, 19],
+      [7, 8, 17, 18],
+      [8, 9, 16, 17],
+      [9, 10, 15, 16],
+      [10, 11, 14, 15],
+      [11, 12, 13, 14]
+    ],
+    "element_region": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "boundaries": [
+      {
+        "name": "segment 0-1",
+        "nodes": [0, 1],
+        "sides": [
+          [[0, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 1-2",
+        "nodes": [1, 2],
+        "sides": [
+          [[0, 1]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 2-23",
+        "nodes": [2, 23],
+        "sides": [
+          [[0, 2], [1, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 23-0",
+        "nodes": [23, 0],
+        "sides": [
+          [[0, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 2-3",
+        "nodes": [2, 3],
+        "sides": [
+          [[1, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 3-22",
+        "nodes": [3, 22],
+        "sides": [
+          [[1, 1], [2, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 22-23",
+        "nodes": [22, 23],
+        "sides": [
+          [[1, 2]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 3-4",
+        "nodes": [3, 4],
+        "sides": [
+          [[2, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 4-21",
+        "nodes": [4, 21],
+        "sides": [
+          [[2, 1], [3, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 21-22",
+        "nodes": [21, 22],
+        "sides": [
+          [[2, 2]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 4-5",
+        "nodes": [4, 5],
+        "sides": [
+          [[3, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 5-20",
+        "nodes": [5, 20],
+        "sides": [
+          [[3, 1], [4, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 20-21",
+        "nodes": [20, 21],
+        "sides": [
+          [[3, 2]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 5-6",
+        "nodes": [5, 6],
+        "sides": [
+          [[4, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 6-19",
+        "nodes": [6, 19],
+        "sides": [
+          [[4, 1], [5, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 19-20",
+        "nodes": [19, 20],
+        "sides": [
+          [[4, 2]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 6-7",
+        "nodes": [6, 7],
+        "sides": [
+          [[5, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 7-18",
+        "nodes": [7, 18],
+        "sides": [
+          [[5, 1], [6, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 18-19",
+        "nodes": [18, 19],
+        "sides": [
+          [[5, 2]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 7-8",
+        "nodes": [7, 8],
+        "sides": [
+          [[6, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 8-17",
+        "nodes": [8, 17],
+        "sides": [
+          [[6, 1], [7, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 17-18",
+        "nodes": [17, 18],
+        "sides": [
+          [[6, 2]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 8-9",
+        "nodes": [8, 9],
+        "sides": [
+          [[7, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 9-16",
+        "nodes": [9, 16],
+        "sides": [
+          [[7, 1], [8, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 16-17",
+        "nodes": [16, 17],
+        "sides": [
+          [[7, 2]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 9-10",
+        "nodes": [9, 10],
+        "sides": [
+          [[8, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 10-15",
+        "nodes": [10, 15],
+        "sides": [
+          [[8, 1], [9, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 15-16",
+        "nodes": [15, 16],
+        "sides": [
+          [[8, 2]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 10-11",
+        "nodes": [10, 11],
+        "sides": [
+          [[9, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 11-14",
+        "nodes": [11, 14],
+        "sides": [
+          [[9, 1], [10, 3]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 14-15",
+        "nodes": [14, 15],
+        "sides": [
+          [[9, 2]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 11-12",
+        "nodes": [11, 12],
+        "sides": [
+          [[10, 0]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 12-13",
+        "nodes": [12, 13],
+        "sides": [
+          [[10, 1]]
+        ],
+        "mids": []
+      },
+      {
+        "name": "segment 13-14",
+        "nodes": [13, 14],
+        "sides": [
+          [[10, 2]]
+        ],
+        "mids": []
+      }
+    ],
+    "warnings": [],
+    "notes": {
+      "kind": "mapped",
+      "nodes_per_element": 4,
+      "size": null,
+      "divisions_asked": [
+        ["segment 0-1", 1],
+        ["segment 1-2", 1],
+        ["segment 2-23", 1],
+        ["segment 23-0", 1],
+        ["segment 2-3", 1],
+        ["segment 3-22", 1],
+        ["segment 22-23", 1],
+        ["segment 3-4", 1],
+        ["segment 4-21", 1],
+        ["segment 21-22", 1],
+        ["segment 4-5", 1],
+        ["segment 5-20", 1],
+        ["segment 20-21", 1],
+        ["segment 5-6", 1],
+        ["segment 6-19", 1],
+        ["segment 19-20", 1],
+        ["segment 6-7", 1],
+        ["segment 7-18", 1],
+        ["segment 18-19", 1],
+        ["segment 7-8", 1],
+        ["segment 8-17", 1],
+        ["segment 17-18", 1],
+        ["segment 8-9", 1],
+        ["segment 9-16", 1],
+        ["segment 16-17", 1],
+        ["segment 9-10", 1],
+        ["segment 10-15", 1],
+        ["segment 15-16", 1],
+        ["segment 10-11", 1],
+        ["segment 11-14", 1],
+        ["segment 14-15", 1],
+        ["segment 11-12", 1],
+        ["segment 12-13", 1],
+        ["segment 13-14", 1]
+      ],
+      "divisions": [
+        ["segment 0-1", 1],
+        ["segment 1-2", 1],
+        ["segment 2-23", 1],
+        ["segment 23-0", 1],
+        ["segment 2-3", 1],
+        ["segment 3-22", 1],
+        ["segment 22-23", 1],
+        ["segment 3-4", 1],
+        ["segment 4-21", 1],
+        ["segment 21-22", 1],
+        ["segment 4-5", 1],
+        ["segment 5-20", 1],
+        ["segment 20-21", 1],
+        ["segment 5-6", 1],
+        ["segment 6-19", 1],
+        ["segment 19-20", 1],
+        ["segment 6-7", 1],
+        ["segment 7-18", 1],
+        ["segment 18-19", 1],
+        ["segment 7-8", 1],
+        ["segment 8-17", 1],
+        ["segment 17-18", 1],
+        ["segment 8-9", 1],
+        ["segment 9-16", 1],
+        ["segment 16-17", 1],
+        ["segment 9-10", 1],
+        ["segment 10-15", 1],
+        ["segment 15-16", 1],
+        ["segment 10-11", 1],
+        ["segment 11-14", 1],
+        ["segment 14-15", 1],
+        ["segment 11-12", 1],
+        ["segment 12-13", 1],
+        ["segment 13-14", 1]
+      ],
+      "regions": [
+        {
+          "region": 0,
+          "corners": [0, 1, 2, 23],
+          "cells": [1, 1]
+        },
+        {
+          "region": 1,
+          "corners": [2, 3, 22, 23],
+          "cells": [1, 1]
+        },
+        {
+          "region": 2,
+          "corners": [3, 4, 21, 22],
+          "cells": [1, 1]
+        },
+        {
+          "region": 3,
+          "corners": [4, 5, 20, 21],
+          "cells": [1, 1]
+        },
+        {
+          "region": 4,
+          "corners": [5, 6, 19, 20],
+          "cells": [1, 1]
+        },
+        {
+          "region": 5,
+          "corners": [6, 7, 18, 19],
+          "cells": [1, 1]
+        },
+        {
+          "region": 6,
+          "corners": [7, 8, 17, 18],
+          "cells": [1, 1]
+        },
+        {
+          "region": 7,
+          "corners": [8, 9, 16, 17],
+          "cells": [1, 1]
+        },
+        {
+          "region": 8,
+          "corners": [9, 10, 15, 16],
+          "cells": [1, 1]
+        },
+        {
+          "region": 9,
+          "corners": [10, 11, 14, 15],
+          "cells": [1, 1]
+        },
+        {
+          "region": 10,
+          "corners": [11, 12, 13, 14],
+          "cells": [1, 1]
+        }
+      ],
+      "source": "Zienkiewicz and Taylor (2000), §9.12, Eqs. (9.45)-(9.49)"
+    },
+    "joints": [],
+    "copies": [],
+    "liners": []
+  }
+}

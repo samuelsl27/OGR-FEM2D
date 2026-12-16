@@ -281,6 +281,15 @@ SI y fijas (D12).
   fase necesita su conductividad (se comprueba al calcular, D10). Desde la spec 030, `expansion`
   (α, la dilatación térmica lineal, 1/°C, 0: ninguna): con el análisis térmico, la temperatura de
   cada fase después de la primera deforma el material en el análisis tensional (spec 030, D5–D10).
+  Desde la spec 033, `freezing` (`FreezingWater` o `None`): el agua del material que se hiela, con
+  `porosity`, `content` (θ, agua y hielo como agua, ≤ n), `dry_density` (kg/m³), la curva de su
+  fracción no helada (`curve`: `linear` con `solidus`, `exponential` con `width` o `table` de (T, f);
+  `liquidus`, 0 °C, y `residual`, 0), `latent` (sí), `capacity` (`constant`, la ρc de la propiedad,
+  o `components` con `solid_heat`, J/(kg·°C)) y `law` (`""`, la conductividad de la propiedad;
+  `johansen` con `solid_conductivity`, `texture` y `dry`; `cote_konrad` con `solid_conductivity`,
+  `kappa_unfrozen`, `kappa_frozen`, `chi` y `eta`). Los ajustes térmicos llevan las constantes del agua
+  y del hielo (`water_density`, `latent_heat`, `water_heat`, `ice_heat`, `water_conductivity`,
+  `ice_conductivity`; spec 033, D13).
 - **`LinerProperty.expansion`** (spec 030, D9): la dilatación térmica de las vigas del revestimiento
   (1/°C, 0); cada componente se alarga (1 + ν)αΔT. Un geosintético no tiene (se niega).
 - **`ThermalCondition(kind, span, vertex, active, values, h, function, name)`**: `temperature`
@@ -668,3 +677,10 @@ cuando está activo, con el material o la propiedad de cada variable por su luga
 - `expansion` en la propiedad `thermal` de cada material y en cada `liner_properties` (1/°C). Un
   archivo de la 26 se lee con 0 (sin dilatación) y se escribe como 27. La huella lleva la dilatación
   solo con el análisis térmico activado y si no es nula: un modelo sin ella guarda su huella.
+
+### Versión 31 (spec 033, D17)
+
+- `freezing` en la propiedad `thermal` de cada material (`null` o el agua que se hiela, con sus
+  claves y `table`) y las constantes del agua y del hielo en `thermal`. Un archivo de la 30 se lee sin
+  agua y con las constantes de D13, y se escribe como 31. La huella lleva el agua solo si algún
+  material la tiene, y con ella las constantes: un modelo sin agua guarda su huella.

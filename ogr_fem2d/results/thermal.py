@@ -30,7 +30,12 @@ heat of a stage, its quantities, and the questions asked of it.
 * **the thermal strain** (spec 030, D14): alpha dT since the reference (the
   end of the first stage), linear, of every integration point when the
   temperatures strain the model (``strain``), its mean in every element;
-  nought where nothing expands.
+  nought where nothing expands;
+* **the water that freezes** (spec 033, D15): the unfrozen water theta_u, the
+  ice theta_i (as water) and the frozen fraction 1 - f of every element at its
+  centre, when a material has water (``water``); NaN where none has.
+  The front is the isotherm of the liquidus: the frozen fraction and the
+  temperature show it.
 
 Units: SI (spec 029, D12): C, W/m2, C/m, W per metre.
 
@@ -50,6 +55,9 @@ from . import quantities as qt
 THERMAL = "thermal"
 TEMPERATURE, HEAT_FLUX, GRADIENT = "temperature", "heat_flux", "temperature_gradient"
 THERMAL_STRAIN = "thermal_strain"
+WATER_STATE = "water_state"
+#: the columns of ``water`` (spec 033): f, theta_u, theta_i
+_WATER = {"unfrozen_water": 1, "ice_content": 2}
 _ZT = "Zienkiewicz and Taylor (2000), Eq. (7.18)"
 
 #: the quantities of the heat (D21)
@@ -70,9 +78,21 @@ CATALOGUE: tuple[qt.Quantity, ...] = (
                 "alpha dT since the end of the first stage, linear, the mean of the element "
                 "(tension positive: a heating lengthens)",
                 "Zienkiewicz and Taylor (2000), Eq. (4.26); spec 030"),
+    qt.Quantity("unfrozen_water", WATER_STATE, WATER_STATE, "Unfrozen water content",
+                "Unfrozen water content",
+                "theta_u = theta f, the volumetric content of liquid water, at the centre of "
+                "the element", "McKenzie, Voss and Siegel (2007), Eqs. (6)-(9); spec 033"),
+    qt.Quantity("ice_content", WATER_STATE, WATER_STATE, "Ice content", "Ice content",
+                "theta_i = theta (1 - f), the ice measured as the water it comes from, at the "
+                "centre of the element", "spec 033, D6"),
+    qt.Quantity("frozen_fraction", WATER_STATE, WATER_STATE, "Frozen fraction",
+                "Frozen fraction",
+                "1 - f, the fraction of the water that is ice, at the centre of the element",
+                "spec 033, D6"),
 )
 BY_ID = {q.id: q for q in CATALOGUE}
-UNITS = {TEMPERATURE: "°C", HEAT_FLUX: "W/m²", GRADIENT: "°C/m", THERMAL_STRAIN: "—"}
+UNITS = {TEMPERATURE: "°C", HEAT_FLUX: "W/m²", GRADIENT: "°C/m", THERMAL_STRAIN: "—",
+         WATER_STATE: "—"}
 #: the five points of Gauss along a piece of a section, on [0, 1]
 _G5 = tuple((0.5 * (1.0 + x), 0.5 * w) for x, w in (
     (-0.906179845938664, 0.236926885056189), (-0.538469310105683, 0.478628670499366),
@@ -101,6 +121,8 @@ def as_stored(st, n_nodes: int | None = None, strain=None) -> dict:
             "times": np.asarray(st.times, dtype=float),
             "history": np.asarray(st.history, dtype=float).reshape(len(st.times), -1),
             "strain": None if strain is None else np.asarray(strain, dtype=float),
+            "water": (None if getattr(st, "water", None) is None
+                      else np.asarray(st.water, dtype=float).T.copy()),
             "notes": dict(st.notes)}
 
 
@@ -150,6 +172,15 @@ class ThermalView:
                 per = np.asarray(strain, dtype=float).reshape(len(self.elements), -1)
                 out = np.where(self.active, per.mean(axis=1), np.nan)
             return out
+        if quantity in ("unfrozen_water", "ice_content", "frozen_fraction"):
+            # spec 033 (D15): NaN where no material has water
+            water = self.data.get("water")
+            if water is None:
+                return np.full(len(self.elements), np.nan)
+            water = np.asarray(water, dtype=float)
+            if quantity == "frozen_fraction":
+                return 1.0 - water[:, 0]
+            return water[:, _WATER[quantity]].copy()
         raise KeyError(f"{quantity!r} is not a quantity of the elements")
 
     def field(self, quantity: str, absolute: bool = False, level: int = 2):
@@ -215,8 +246,9 @@ class ThermalView:
                                 self.temperature[self.elements[e]]))
         if quantity == "temperature_gradient":
             return float(np.hypot(*self._gradient(e, local)))
-        if quantity == "thermal_strain":
-            return float(self.per_element(quantity)[e])
+        if quantity in ("thermal_strain", "unfrozen_water", "ice_content", "frozen_fraction"):
+            v = float(self.per_element(quantity)[e])
+            return None if math.isnan(v) else v
         q = self._flux(e, local)
         return float({"heat_flux_x": q[0], "heat_flux_y": q[1],
                       "heat_flux": math.hypot(*q)}[quantity])

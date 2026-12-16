@@ -10,8 +10,11 @@ the menu Thermal.
   ``thermal_settings``.
 * **Thermal Properties**: of one material at a time, its conductivity k1,
   k2/k1 and the angle of k1, or a table of k1 with the temperature; its
-  heat capacity rho c, its source and its own initial temperature. ONE
-  ``thermal_property_set``.
+  heat capacity rho c, its source and its own initial temperature; and
+  **the water that freezes** (spec 033, D18): its water, the curve of its
+  unfrozen fraction, the latent heat, the capacity and the law of its
+  conductivity. ONE ``thermal_property_set``. The Thermal Settings carry the
+  constants of the water and of the ice (D13).
 * **Add Thermal Condition**: its kind, its value, the coefficient of a
   convection and a function of time; the condition goes where the next
   clicks put it (a segment or a vertex), as the restraints.
@@ -48,6 +51,32 @@ KINDS = ((md.THERMAL_TEMPERATURE, "Temperature (°C)"),
          (md.THERMAL_FLUX, "Heat flux on a segment (W/m², positive into the ground)"),
          (md.THERMAL_NODAL_FLUX, "Heat flux at a vertex (W per metre, positive into the ground)"),
          (md.THERMAL_CONVECTION, "Convection on a segment (temperature of the medium, °C)"))
+#: the constants of the water and of the ice (spec 033, D13), as the dialog says them
+CONSTANTS = (("water_density", "Density of water ρ_w (kg/m³)"),
+             ("latent_heat", "Latent heat of fusion L (J/kg)"),
+             ("water_heat", "Specific heat of water c_w (J/kg/°C)"),
+             ("ice_heat", "Specific heat of ice c_i (J/kg/°C)"),
+             ("water_conductivity", "Conductivity of water k_w (W/m/°C)"),
+             ("ice_conductivity", "Conductivity of ice k_i (W/m/°C)"))
+#: the curves, the capacities and the laws of the water that freezes (spec 033), said
+CURVES = (("linear", "Linear between the liquidus and the solidus"),
+          ("exponential", "Exponential (McKenzie et al. 2007)"),
+          ("table", "A table of the unfrozen fraction"))
+CAPACITIES = (("constant", "The heat capacity ρc above, frozen or not"),
+              ("components", "By components: solids, water and ice (TM 5-852-6)"))
+LAWS = (("", "The conductivity above (constant or its table)"),
+        ("johansen", "Johansen's law"), ("cote_konrad", "Côté and Konrad's law"))
+TEXTURES = (("coarse", "Coarse"), ("fine", "Fine"))
+DRY = (("natural", "Natural soil"), ("crushed", "Crushed rock"))
+#: the boxes of numbers of the water, with their labels
+WATER_NUMBERS = (("porosity", "Porosity n"), ("content", "Water content θ (water and ice, ≤ n)"),
+                 ("dry_density", "Dry density ρ_d (kg/m³)"), ("liquidus", "Liquidus T_f (°C)"),
+                 ("solidus", "Solidus T_s (°C)"), ("width", "Width w (°C)"),
+                 ("residual", "Residual unfrozen fraction"),
+                 ("solid_heat", "Specific heat of the solids c_s (J/kg/°C)"),
+                 ("solid_conductivity", "Conductivity of the particles k_s (W/m/°C)"),
+                 ("kappa_unfrozen", "κ unfrozen"), ("kappa_frozen", "κ frozen"),
+                 ("chi", "χ of the dry soil (W/m/°C)"), ("eta", "η of the dry soil"))
 #: their short names on the canvas
 SHORT = {md.THERMAL_TEMPERATURE: "T", md.THERMAL_FLUX: "q", md.THERMAL_NODAL_FLUX: "Q",
          md.THERMAL_CONVECTION: "h"}
@@ -98,6 +127,16 @@ class ThermalSettingsDialog(QDialog):
         self.iterations = QLineEdit(str(s.max_iterations))
         pf.addRow(tr("Passes"), self.iterations)
         lay.addWidget(picard)
+        # spec 033 (D13): the constants of the water and of the ice, with their source
+        water = QGroupBox(tr("The water and the ice (the water that freezes)"))
+        wf = QFormLayout(water)
+        self.constants = {}
+        for key, label in CONSTANTS:
+            self.constants[key] = QLineEdit(_text(getattr(s, key)))
+            wf.addRow(tr(label), self.constants[key])
+        wf.addRow(_note(tr("ρ_w, L, c_w and c_i: Tubini et al. (2021), Table E1; k_w and k_i: "
+                           "Côté and Konrad (2004). They go with the result.")))
+        lay.addWidget(water)
         d = md.ThermalSettings()
         lay.addWidget(_note(tr("The defaults: θ = %g (implicit), the consistent capacity, %d "
                                "equal steps, tolerance %g °C and %d passes. A boundary without a "
@@ -125,6 +164,8 @@ class ThermalSettingsDialog(QDialog):
                "lumped": self.lumped.isChecked(), "steps": int(self.steps.text()),
                "growth": float(self.growth.text()), "tolerance": float(self.tolerance.text()),
                "max_iterations": int(self.iterations.text())}
+        for key, box in self.constants.items():
+            out[key] = float(box.text())
         t0 = _float(self.t0)
         if t0 is not None:
             out["initial_temperature"] = t0
@@ -185,6 +226,50 @@ class ThermalPropertyDialog(QDialog):
             "first stage; in plane strain with its component out of the plane. 0: none."))
         form.addRow(tr("Thermal expansion α (1/°C)"), self.expansion)
         lay.addLayout(form)
+        # spec 033 (D6-D10, D18): the water that freezes
+        self.water = QGroupBox(tr("Water that freezes"))
+        self.water.setCheckable(True)
+        self.water.setToolTip(tr(
+            "Its latent heat and its unfrozen water make a front of freezing or of thawing "
+            "advance; a transient with it needs θ = 1 and the lumped capacity (Thermal "
+            "Settings)."))
+        wf = QFormLayout(self.water)
+        self.boxes = {}
+        self.combos = {}
+        for key, items in (("curve", CURVES), ("capacity", CAPACITIES), ("law", LAWS),
+                           ("texture", TEXTURES), ("dry", DRY)):
+            combo = QComboBox()
+            for value, label in items:
+                combo.addItem(tr(label), value)
+            self.combos[key] = combo
+        for key, label in WATER_NUMBERS:
+            self.boxes[key] = QLineEdit()
+        rows = (("porosity", None), ("content", None), ("dry_density", None),
+                ("curve", "Curve of the unfrozen fraction"), ("liquidus", None),
+                ("solidus", None), ("width", None), ("residual", None),
+                ("table", "Unfrozen fraction with the temperature"),
+                ("latent", None), ("capacity", "Heat capacity"), ("solid_heat", None),
+                ("law", "Conductivity"), ("solid_conductivity", None),
+                ("texture", "Johansen's texture"), ("dry", "Johansen's dry soil"),
+                ("kappa_unfrozen", None), ("kappa_frozen", None), ("chi", None), ("eta", None))
+        labels = dict(WATER_NUMBERS)
+        self.water_table = QPlainTextEdit()
+        self.water_table.setPlaceholderText(tr("T (°C), f (0 to 1): one point per line"))
+        self.latent = QCheckBox(tr("Latent heat"))
+        self._rows = {}
+        for key, label in rows:
+            widget = (self.boxes.get(key) or self.combos.get(key)
+                      or {"table": self.water_table, "latent": self.latent}[key])
+            if key == "latent":
+                wf.addRow(widget)
+            else:
+                wf.addRow(tr(label or labels[key]), widget)
+            self._rows[key] = widget
+        wf.addRow(_note(tr("Frozen is a fraction below one. The liquidus is 0 °C and the "
+                           "residual fraction 0 by default; they go with the result.")))
+        lay.addWidget(self.water)
+        for combo in self.combos.values():
+            combo.currentIndexChanged.connect(self._water_visible)
         self.clear = QCheckBox(tr("No thermal property"))
         lay.addWidget(self.clear)
         self.error = QLabel("")
@@ -209,6 +294,29 @@ class ThermalPropertyDialog(QDialog):
         self.initial.setText(_text(p.initial))
         self.expansion.setText(_text(p.expansion))
         self.clear.setChecked(x is not None and x.thermal is None)
+        w = p.freezing
+        self.water.setChecked(w is not None)
+        w = w or md.FreezingWater()
+        for key, box in self.boxes.items():
+            box.setText(_text(getattr(w, key)))
+        for key, combo in self.combos.items():
+            combo.setCurrentIndex(max(combo.findData(getattr(w, key)), 0))
+        self.water_table.setPlainText("\n".join(f"{a!r}, {b!r}" for a, b in w.table))
+        self.latent.setChecked(w.latent)
+        self._water_visible()
+
+    def _water_visible(self) -> None:
+        """Only the boxes of the curve, the capacity and the law chosen (rule 7)."""
+        curve, capacity, law = (self.combos[k].currentData() for k in
+                                ("curve", "capacity", "law"))
+        shown = {"solidus": curve == "linear", "width": curve == "exponential",
+                 "table": curve == "table", "solid_heat": capacity == "components",
+                 "solid_conductivity": bool(law), "texture": law == "johansen",
+                 "dry": law == "johansen",
+                 **{k: law == "cote_konrad" for k in ("kappa_unfrozen", "kappa_frozen", "chi",
+                                                      "eta")}}
+        for key, on in shown.items():
+            self._rows[key].setEnabled(on)
 
     def changes(self) -> dict:
         """The arguments of ``thermal_property_set`` (ValueError when a box
@@ -227,6 +335,34 @@ class ThermalPropertyDialog(QDialog):
                 a, b = line.replace(";", ",").split(",")[:2]
                 pts.append([float(a), float(b)])
         out["table"] = pts
+        w = self.model.material(out["material"]).thermal if self.material.count() else None
+        had = w is not None and w.freezing is not None
+        if self.water.isChecked():
+            out["freezing"] = self.water_changes()
+        elif had:
+            out["freezing"] = {}
+        return out
+
+    def water_changes(self) -> dict:
+        """Every value of the water: those of the curve, the capacity and the law
+        not chosen, empty (rule 7)."""
+        out = {k: c.currentData() for k, c in self.combos.items()}
+        for key, box in self.boxes.items():
+            out[key] = _float(box) if self._rows[key].isEnabled() else None
+        defaults = md.FreezingWater()
+        for key in ("liquidus", "residual"):           # empty: the model's default
+            if out[key] is None:
+                out[key] = getattr(defaults, key)
+        if out["law"] != "johansen":
+            out["texture"], out["dry"] = "coarse", "natural"
+        pts = []
+        if out["curve"] == "table":
+            for line in self.water_table.toPlainText().splitlines():
+                if line.strip():
+                    a, b = line.replace(";", ",").split(",")[:2]
+                    pts.append([float(a), float(b)])
+        out["table"] = pts
+        out["latent"] = self.latent.isChecked()
         return out
 
     def _accept(self) -> None:

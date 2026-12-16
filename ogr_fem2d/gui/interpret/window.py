@@ -113,6 +113,8 @@ UNIT_Q = {qt.PRESSURE: Q.PRESSURE, qt.LENGTH: Q.LENGTH, qt.DIMENSIONLESS: None,
           "temperature": None, "heat_flux": None, "temperature_gradient": None,
           # the thermal strain (spec 030, D14), dimensionless
           "thermal_strain": None,
+          # the water that freezes (spec 033, D15), dimensionless
+          "water_state": None,
           # the velocity and the acceleration, in m/s and m/s2 in every system (spec 028)
           qt.SPEED: None, qt.RATE: None}
 #: the quantities shown in the unit of permeability of the project (spec 037, D19); the
@@ -121,7 +123,7 @@ PERMEABILITIES = ("permeability_x", "permeability_y")
 #: the units of those kept as they are
 OWN_UNIT = {"flux": "m/s", qt.SPEED: "m/s", qt.RATE: "m/s2", qt.ANGLE: "°",
             "temperature": "°C", "heat_flux": "W/m²", "temperature_gradient": "°C/m",
-            "thermal_strain": "—"}
+            "thermal_strain": "—", "water_state": "—"}
 #: the ranges, as the window offers them
 RANGES = ((drawing.AUTO_STAGE, "This stage"), (drawing.AUTO_ALL, "All stages"),
           (drawing.CUSTOM, "Custom (Contour Options)"))
@@ -153,7 +155,9 @@ SOURCE_TEXT = {qt.STRESS: "Recovered at the nodes (SPR, material by material)",
                           "each element, the flux and the gradient of its centre",
                # the thermal strain (spec 030, D14)
                "thermal_strain": "α ΔT since the end of the first stage (or since its element "
-                                 "entered): the mean of the points of each element"}
+                                 "entered): the mean of the points of each element",
+               # the water that freezes (spec 033, D15)
+               "water_state": "The water of the stage: the unfrozen fraction at the temperature of the centre of each element"}
 #: the conventions of the catalogue, said
 CONVENTION_TEXT = {"compression positive": "Compression positive",
                    "shortening positive": "Shortening positive",
@@ -180,7 +184,11 @@ CONVENTION_TEXT = {"compression positive": "Compression positive",
                    "gradient in C/m": "Temperature in °C; heat flux q = −k∇T along +x and +y",
                    # the thermal strain (spec 030)
                    "positive when it lengthens (a heating, alpha > 0)":
-                       "Positive when it lengthens (a heating, α > 0)"}
+                       "Positive when it lengthens (a heating, α > 0)",
+                   # the water that freezes (spec 033)
+                   "contents of water and of ice by volume, the ice as the water it comes from; the fraction from 0 to 1":
+                       "Contents by volume; the ice as the water it comes from; the fraction "
+                       "from 0 to 1"}
 #: results that are not valid, said above the canvas
 STATE_TEXT = {
     calc.STALE: "These results are of another model: it changed after the calculation. "

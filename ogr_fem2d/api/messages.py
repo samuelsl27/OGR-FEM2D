@@ -205,6 +205,7 @@ _ENTRIES = [
     _spec("fem.thermal.disabled", "The thermal analysis is not enabled (thermal_settings, "
                                   "enabled=true)."),
     _spec("fem.thermal.values", "values is {{stage id: value}}."),
+    _spec("fem.thermal.freezing", "freezing is an object of the water that freezes (an empty one removes it)."),
     _spec("fem.thermal.at_only", "A quantity of the heat is asked at a point (kind at, with x "
                                  "and y) or along a polyline (kind line, with points_xy)."),
     _spec("fem.step.random_variable_set", "Random variable"),

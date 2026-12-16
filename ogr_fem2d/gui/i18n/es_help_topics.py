@@ -104,4 +104,10 @@ ES = {
         'La temperatura por conducción, estacionaria o transitoria (el método θ), con conductividad isótropa, anisótropa o en tabla, fuentes, temperaturas, flujos y convección por fase. Su cambio entra en las tensiones como una deformación térmica, de los sólidos y de las vigas.',
     'θ = 1 (backward Euler) with a consistent capacity; the reference temperature of the thermal strain is that of the first stage.':
         'θ = 1 (Euler implícito) con capacidad consistente; la temperatura de referencia de la deformación térmica es la de la primera fase.',
+    'Heat: the water that freezes':
+        'Calor: el agua que se hiela',
+    'The water that freezes: its unfrozen fraction (linear, exponential or a table), its latent heat in the enthalpy, solved by NCZ so that the energy is conserved whatever the step, the heat capacity by components, and the conductivity of Johansen or of Côté and Konrad, frozen and unfrozen.':
+        'El agua que se hiela: su fracción no helada (lineal, exponencial o en tabla), su calor latente en la entalpía, resuelta por NCZ para que la energía se conserve sea cual sea el paso, la capacidad calorífica por componentes y la conductividad de Johansen o de Côté y Konrad, helada y sin helar.',
+    'The liquidus at 0 °C and no residual fraction; the latent heat on; the constants of the water and of the ice of Tubini et al. (2021) and Côté and Konrad (2004); a transient with water needs θ = 1 and the lumped capacity.':
+        'La líquidus a 0 °C y sin fracción residual; el calor latente activado; las constantes del agua y del hielo de Tubini et al. (2021) y de Côté y Konrad (2004); un transitorio con agua pide θ = 1 y la capacidad concentrada.',
 }

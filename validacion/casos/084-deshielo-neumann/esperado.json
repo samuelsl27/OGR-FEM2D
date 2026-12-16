@@ -1,0 +1,21 @@
+{
+  "id": "084-deshielo-neumann",
+  "ficha": "VER-THM-05",
+  "fuente": "Tubini, Gruber y Rigon (2021), The Cryosphere 15, ap. E, ecs. (E5)-(E8), pag. 2557 (con dos erratas corregidas), deducida para el deshielo en spec/features/033-termico-cambio-de-fase/plan.md",
+  "tipo_referencia": "analitica",
+  "tolerancia_absoluta": 0.1,
+  "tolerancias": {"temperatura": 0.1, "frente": 0.015, "prototipo": 0.001},
+  "esperado": {
+    "lambda": 0.106268550304,
+    "frente": {"10": 0.118305, "50": 0.264538, "100": 0.374113},
+    "t_3m": {"10": -1.9850, "50": -1.5049, "100": -1.1422},
+    "prototipo_400_10": {"temperatura": 0.0699, "frente": 0.00987}
+  },
+  "modelo": {
+    "ancho": 0.1, "alto": 10.0, "porosidad": 0.99999, "contenido": 0.999, "densidad_seca": 0.0,
+    "calor_solidos": 755.0, "k": 1.5, "liquidus": 0.0, "solidus": -0.001,
+    "inicial": -2.0, "cabeza": 2.0, "base": -2.0, "dias": [10, 50, 100], "pasos": 10,
+    "tolerancia_calor": 1e-06,
+    "malla": {"elemento": "Q4", "nx": 1, "ny": 400, "origen": "mapeada (regla 9)"}
+  }
+}

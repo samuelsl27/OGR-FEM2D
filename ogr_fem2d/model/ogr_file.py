@@ -160,7 +160,16 @@ analysis; a file of an earlier version is read with none, and is written back
 as 29. 30 (spec 037, D19) adds ``time_unit`` and ``permeability_unit``, the
 units of time and of permeability shown (the values are kept in s and m/s);
 a file of an earlier version is read with s and m/s, and is written back as
-30.
+30. 31 (spec 033, D17) adds ``freezing`` to the ``thermal`` property of a
+material (null, or the water that freezes: ``porosity``, ``content``,
+``dry_density``, ``curve``, ``liquidus``, ``solidus``, ``width``,
+``residual``, ``table``, ``latent``, ``capacity``, ``solid_heat``, ``law``,
+``solid_conductivity``, ``texture``, ``dry``, ``kappa_unfrozen``,
+``kappa_frozen``, ``chi`` and ``eta``) and to the thermal settings the
+constants of the water and of the ice (``water_density``, ``latent_heat``,
+``water_heat``, ``ice_heat``, ``water_conductivity``, ``ice_conductivity``);
+a file of an earlier version is read with no water and the constants of D13,
+and is written back as 31.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -185,7 +194,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 30
+FORMAT_VERSION = 31
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -775,6 +784,23 @@ THERMAL_SETTINGS = {"enabled": (bool, False), "transient": (bool, False),
                     "max_iterations": (int, False)}
 THERMAL_PROPERTY = {"conductivity": True, "ratio": False, "angle": False, "capacity": True,
                     "source": False, "initial": True}
+#: the constants of the water and of the ice (spec 033, D13; file version 31)
+THERMAL_CONSTANTS = ("water_density", "latent_heat", "water_heat", "ice_heat",
+                     "water_conductivity", "ice_conductivity")
+#: the water that freezes (spec 033, D17): its keys and types (nullable)
+FREEZING = {"porosity": (_NUM, True), "content": (_NUM, True), "dry_density": (_NUM, True),
+            "curve": (str, False), "liquidus": (_NUM, False), "solidus": (_NUM, True),
+            "width": (_NUM, True), "residual": (_NUM, False), "latent": (bool, False),
+            "capacity": (str, False), "solid_heat": (_NUM, True), "law": (str, False),
+            "solid_conductivity": (_NUM, True), "texture": (str, False), "dry": (str, False),
+            "kappa_unfrozen": (_NUM, True), "kappa_frozen": (_NUM, True), "chi": (_NUM, True),
+            "eta": (_NUM, True)}
+
+
+def freezing_dict(w) -> dict | None:
+    if w is None:
+        return None
+    return {**{k: getattr(w, k) for k in FREEZING}, "table": [list(r) for r in w.table]}
 THERMAL_CONDITION_KEYS = ("kind", "name", "span", "vertex", "active", "values", "h", "function")
 
 
@@ -782,12 +808,13 @@ def thermal_property_dict(p) -> dict | None:
     if p is None:
         return None
     return {**{k: getattr(p, k) for k in THERMAL_PROPERTY}, "table": [list(r) for r in p.table],
-            "expansion": p.expansion}
+            "expansion": p.expansion, "freezing": freezing_dict(p.freezing)}
 
 
 def thermal_dict(m: md.Model) -> dict:
     s = m.thermal
     return {**{k: getattr(s, k) for k in THERMAL_SETTINGS},
+            **{k: getattr(s, k) for k in THERMAL_CONSTANTS},
             "conditions": [{"kind": c.kind, "name": c.name, "span": _span(c.span),
                             "vertex": _pt(c.vertex), "active": _stage_map(m, c.active),
                             "values": _stage_map(m, c.values), "h": c.h,
@@ -803,7 +830,9 @@ def _thermal_property(r, value, w):
         return None
     w = f"{w}, thermal"
     expands = getattr(r, "version", FORMAT_VERSION) >= 27       # spec 030
-    o = r.obj(value, w, tuple(THERMAL_PROPERTY) + ("table",) + (("expansion",) if expands else ()))
+    freezes = getattr(r, "version", FORMAT_VERSION) >= 31       # spec 033
+    o = r.obj(value, w, tuple(THERMAL_PROPERTY) + ("table",) + (("expansion",) if expands else ())
+              + (("freezing",) if freezes else ()))
     if o is None or not all([r.typed(o[k], f"{w}, {k}", _NUM, nullable=null)
                              for k, null in THERMAL_PROPERTY.items()]):
         return False
@@ -815,17 +844,43 @@ def _thermal_property(r, value, w):
         if point is None:
             return False
         rows.append(point)
+    freezing = None
+    if freezes and o["freezing"] is not None:
+        freezing = _freezing(r, o["freezing"], f"{w}, freezing")
+        if freezing is False:
+            return False
     return md.ThermalProperty(**{k: (None if o[k] is None else float(o[k]))
                                  for k in THERMAL_PROPERTY}, table=tuple(rows),
-                              expansion=float(o["expansion"]) if expands else 0.0)
+                              expansion=float(o["expansion"]) if expands else 0.0,
+                              freezing=freezing)
+
+
+def _freezing(r, value, w):
+    """The water that freezes of a material (file version 31), or False."""
+    o = r.obj(value, w, tuple(FREEZING) + ("table",))
+    if o is None or not all([r.typed(o[k], f"{w}, {k}", kind, nullable=null)
+                             for k, (kind, null) in FREEZING.items()]):
+        return False
+    rows = []
+    for i, row in enumerate(r.lst(o["table"], f"{w}, table")):
+        point = r.point(row, f"{w}, table, {i}")
+        if point is None:
+            return False
+        rows.append(point)
+    return md.FreezingWater(**{k: (float(o[k]) if kind is _NUM and o[k] is not None else o[k])
+                               for k, (kind, _n) in FREEZING.items()}, table=tuple(rows))
 
 
 def _thermal(r, value, stages) -> dict:
-    o = r.obj(value, "thermal", tuple(THERMAL_SETTINGS) + ("conditions", "sections"))
+    freezes = getattr(r, "version", FORMAT_VERSION) >= 31       # spec 033
+    o = r.obj(value, "thermal", tuple(THERMAL_SETTINGS) + ("conditions", "sections")
+              + (THERMAL_CONSTANTS if freezes else ()))
     if o is None:
         return {}
     ok = all([r.typed(o[k], f"thermal, {k}", kind, nullable=null)
               for k, (kind, null) in THERMAL_SETTINGS.items()])
+    if freezes:
+        ok = all([ok] + [r.typed(o[k], f"thermal, {k}", _NUM) for k in THERMAL_CONSTANTS])
     conditions, sections = [], []
     for k, x in enumerate(r.lst(o["conditions"], "thermal, conditions")):
         w = f"thermal, conditions, {k}"
@@ -856,7 +911,8 @@ def _thermal(r, value, stages) -> dict:
     if ok:
         settings = md.ThermalSettings(**{
             k: (float(o[k]) if kind is _NUM and o[k] is not None else o[k])
-            for k, (kind, _n) in THERMAL_SETTINGS.items()})
+            for k, (kind, _n) in THERMAL_SETTINGS.items()},
+            **({k: float(o[k]) for k in THERMAL_CONSTANTS} if freezes else {}))
     return {"thermal": settings, "thermal_conditions": tuple(conditions),
             "heat_sections": tuple(sections)}
 

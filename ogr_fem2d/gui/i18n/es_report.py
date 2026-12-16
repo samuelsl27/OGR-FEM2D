@@ -1082,6 +1082,27 @@ ES = {
     "{alpha} 1/C, from the temperature at the end of the first stage (spec 030)":
         "{alpha} 1/°C, desde la temperatura del final de la primera fase (spec 030)",
     "{stage}: the thermal strain": "{stage}: la deformación térmica",
+    # spec 033
+    "heat: the phase change": "calor: el cambio de fase",
+    "in enthalpy, by NCZ": "en entalpía, por NCZ",
+    "h = C_T (T - T_ref) + rho_w L theta f, T_ref = 0 C, by implicit Euler with the capacity lumped and NCZ (Tubini, Gruber and Rigon 2021): the energy is conserved whatever the step, and a transient needs theta = 1 and the lumped capacity (spec 033, D3-D5, D14)":
+        "h = C_T (T − T_ref) + ρ_w L θ f, T_ref = 0 °C, por Euler implícito con la capacidad "
+        "concentrada y NCZ (Tubini, Gruber y Rigon 2021): la energía se conserva sea cual sea el "
+        "paso, y un transitorio pide θ = 1 y la capacidad concentrada (spec 033, D3–D5, D14)",
+    "heat: the constants of the water and of the ice (rho_w kg/m3, L J/kg, c_w and c_i J/kg/C, k_w and k_i W/m/C)":
+        "calor: las constantes del agua y del hielo (ρ_w kg/m³, L J/kg, c_w y c_i J/kg·°C, k_w y "
+        "k_i W/m·°C)",
+    "rho_w, L, c_w and c_i: Tubini et al. (2021), Table E1; k_w and k_i: Côté and Konrad (2004), Eq. 4 (spec 033, D13)":
+        "ρ_w, L, c_w y c_i: Tubini et al. (2021), tabla E1; k_w y k_i: Côté y Konrad (2004), "
+        "ec. 4 (spec 033, D13)",
+    "heat: the water that freezes in material {material}":
+        "calor: el agua que se hiela del material {material}",
+    "the curve of its unfrozen fraction and its parameters, the latent heat, the capacity and the law of its conductivity; frozen is f < 1 (spec 033, D6-D10)":
+        "la curva de su fracción no helada y sus parámetros, el calor latente, la capacidad y la "
+        "ley de su conductividad; helado es f < 1 (spec 033, D6–D10)",
+    "{stage}: the latent heat": "{stage}: el calor latente",
+    "{latent} of the heat stored is latent (J per metre; negative where the water froze)":
+        "{latent} del calor almacenado es latente (J por metro; negativo donde el agua se heló)",
     "from {low} to {high} since the end of the first stage":
         "de {low} a {high} desde el final de la primera fase",
     "{stage}: the heat": "{stage}: el calor",

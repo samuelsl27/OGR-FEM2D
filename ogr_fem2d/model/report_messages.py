@@ -680,6 +680,16 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec('fem.deciding.thermal_expansion', 'heat: the thermal expansion of material {material} (1/C)'),
     _spec('fem.deciding.thermal_liner_expansion', 'heat: the thermal expansion of liner property {property} (1/C)'),
     _spec('fem.deciding.thermal_expansion.why', 'measured from the temperature at the end of the first stage, and an element or a beam that enters is born without it; in plane strain with its component out of the plane (a free column stretches (1 + nu) alpha dT), a beam (1 + nu) alpha dT in each component; joints, bolts, geosynthetics, infinite elements and links do not expand (spec 030, D5, D7, D9)'),
+    # the water that freezes (spec 033, D13, D15)
+    _spec('fem.deciding.thermal_freezing_method', 'heat: the phase change'),
+    _spec('fem.deciding.thermal_freezing_method.value', 'in enthalpy, by NCZ'),
+    _spec('fem.deciding.thermal_freezing_method.why', 'h = C_T (T - T_ref) + rho_w L theta f, T_ref = 0 C, by implicit Euler with the capacity lumped and NCZ (Tubini, Gruber and Rigon 2021): the energy is conserved whatever the step, and a transient needs theta = 1 and the lumped capacity (spec 033, D3-D5, D14)'),
+    _spec('fem.deciding.thermal_constants', 'heat: the constants of the water and of the ice (rho_w kg/m3, L J/kg, c_w and c_i J/kg/C, k_w and k_i W/m/C)'),
+    _spec('fem.deciding.thermal_constants.why', 'rho_w, L, c_w and c_i: Tubini et al. (2021), Table E1; k_w and k_i: Côté and Konrad (2004), Eq. 4 (spec 033, D13)'),
+    _spec('fem.deciding.thermal_freezing', 'heat: the water that freezes in material {material}'),
+    _spec('fem.deciding.thermal_freezing.why', 'the curve of its unfrozen fraction and its parameters, the latent heat, the capacity and the law of its conductivity; frozen is f < 1 (spec 033, D6-D10)'),
+    _spec('fem.report.thermal_latent', '{stage}: the latent heat'),
+    _spec('fem.report.thermal_latent.value', '{latent} of the heat stored is latent (J per metre; negative where the water froze)'),
     # the reading of a record (spec 028, D17)
     _spec('fem.record.uneven', 'the interval of the record is not constant: from {least} to {most} s; it is taken as it is, straight between its points'),
     _spec('fem.record.shifted', 'the record starts at {start} s: its times are moved to start at 0'),

@@ -1553,6 +1553,50 @@ THERMAL_UNIFORM, THERMAL_STEADY = "uniform", "steady"
 THERMAL_INITIALS = (THERMAL_UNIFORM, THERMAL_STEADY)
 
 
+#: the curves of the unfrozen fraction, the capacities and the laws of the conductivity of
+#: the water that freezes (spec 033, D6, D7, D9; the values of engine/reference/freezing.py)
+FREEZING_CURVES = ("linear", "exponential", "table")
+FREEZING_CAPACITIES = ("constant", "components")
+FREEZING_LAWS = ("", "johansen", "cote_konrad")
+FREEZING_TEXTURES = ("coarse", "fine")
+FREEZING_DRY = ("natural", "crushed")
+
+
+@dataclass(frozen=True)
+class FreezingWater:
+    """The water of a material that freezes (spec 033, D6-D10): its porosity
+    n, its volumetric water content theta (water and ice, as water; <= n) and
+    its dry density (kg/m3); the curve of its unfrozen fraction (FREEZING_CURVES:
+    the liquidus T_f, 0 C by default, with the solidus T_s, or the width w, or
+    the ``table`` of (T, f); the residual fraction, 0 by default); the latent
+    heat (on by default); the capacity (FREEZING_CAPACITIES: the material's
+    constant rho c, or by components with the heat of its solids c_s, J/kg/C);
+    and the law of its conductivity (FREEZING_LAWS: "" keeps the constant or the
+    table of the property; Johansen's or Côté and Konrad's with the conductivity
+    of the particles, W/m/C, and their parameters). Every value goes with the
+    result (rule 12)."""
+    porosity: float | None = None
+    content: float | None = None
+    dry_density: float | None = None
+    curve: str = "linear"
+    liquidus: float = 0.0
+    solidus: float | None = None
+    width: float | None = None
+    residual: float = 0.0
+    table: tuple[tuple[float, float], ...] = ()
+    latent: bool = True
+    capacity: str = "constant"
+    solid_heat: float | None = None
+    law: str = ""
+    solid_conductivity: float | None = None
+    texture: str = "coarse"
+    dry: str = "natural"
+    kappa_unfrozen: float | None = None
+    kappa_frozen: float | None = None
+    chi: float | None = None
+    eta: float | None = None
+
+
 @dataclass(frozen=True)
 class ThermalProperty:
     """The thermal property of a material (spec 029, D9, D10, D12): the
@@ -1563,7 +1607,8 @@ class ThermalProperty:
     heat (W/m3); and its own initial temperature (C; None: the model's). The
     linear thermal expansion alpha (1/C; spec 030, D5, D12): 0, none; with it
     the temperature of every stage after the first strains the material in the
-    stress analysis."""
+    stress analysis. ``freezing``: the water of the material that freezes (spec
+    033; None: none)."""
     conductivity: float | None = None
     ratio: float = 1.0
     angle: float = 0.0
@@ -1572,6 +1617,7 @@ class ThermalProperty:
     source: float = 0.0
     initial: float | None = None
     expansion: float = 0.0
+    freezing: FreezingWater | None = None
 
 
 @dataclass(frozen=True)
@@ -1619,6 +1665,15 @@ class ThermalSettings:
     growth: float = 1.0
     tolerance: float = 1.0e-4
     max_iterations: int = 50
+    #: the constants of the water and of the ice (spec 033, D13): rho_w (kg/m3), the
+    #: latent heat (J/kg), c_w and c_i (J/kg/C): Tubini et al. (2021), Table E1; k_w
+    #: and k_i (W/m/C): Côté and Konrad (2004), Eq. (4)
+    water_density: float = 1000.0
+    latent_heat: float = 333700.0
+    water_heat: float = 4187.0
+    ice_heat: float = 2108.0
+    water_conductivity: float = 0.6
+    ice_conductivity: float = 2.24
 
 
 @dataclass(frozen=True)

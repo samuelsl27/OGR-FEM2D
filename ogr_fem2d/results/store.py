@@ -210,7 +210,9 @@ STATISTICS_STATUSES = (COMPLETE, CANCELLED)
 THERMAL_FIELDS = ("temperature", "gradient", "flux", "conductivity", "times", "history")
 #: and, when the temperatures strain the model (spec 030, D14), the thermal
 #: strain of every integration point since the reference (alpha dT, linear)
-THERMAL_OPTIONAL = ("strain",)
+THERMAL_OPTIONAL = ("strain", "water")
+#: (``water``, spec 033, D15: the unfrozen fraction, the unfrozen water and the ice of
+#: every element at its centre, when some material has water)
 #: the fields of the flow of a stage (optional; spec 017, D10)
 FLOW_FIELDS = ("head", "triangles", "parent", "velocity", "gradient", "kr", "permeability",
                "seepage_nodes", "fixed_nodes", "fixed_flux", "applied_nodes", "applied_flux")
@@ -1070,7 +1072,8 @@ def _stage_problems(g, where: str, sizes) -> list[str]:
         elif tg["temperature"].shape != (n_nodes,) or tg["gradient"].shape != (n_el, 2) \
                 or tg["flux"].shape != (n_el, 2) or tg["conductivity"].shape != (n_el, 3) \
                 or tg["history"].ndim != 2 or tg["history"].shape[0] != tg["times"].shape[0] \
-                or ("strain" in tg and tg["strain"].shape != (n_pt,)):
+                or ("strain" in tg and tg["strain"].shape != (n_pt,)) \
+                or ("water" in tg and tg["water"].shape != (n_el, 3)):
             out.append(f"{where}: 'thermal' has fields of another shape")
     if "pore_pressure" in g and g["pore_pressure"].shape != (n_pt,):
         out.append(f"{where}: 'pore_pressure' is not one per integration point")

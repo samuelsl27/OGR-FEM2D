@@ -38,7 +38,15 @@ from .model import _opt, _where
 
 _SETTINGS = {"enabled": bool, "transient": bool, "initial": str, "initial_temperature": float,
              "theta": float, "lumped": bool, "steps": int, "growth": float, "tolerance": float,
-             "max_iterations": int}
+             "max_iterations": int, "water_density": float, "latent_heat": float,
+             "water_heat": float, "ice_heat": float, "water_conductivity": float,
+             "ice_conductivity": float}
+#: the water that freezes (spec 033): its fields and their types
+_FREEZING = {"porosity": float, "content": float, "dry_density": float, "curve": str,
+             "liquidus": float, "solidus": float, "width": float, "residual": float,
+             "latent": bool, "capacity": str, "solid_heat": float, "law": str,
+             "solid_conductivity": float, "texture": str, "dry": str, "kappa_unfrozen": float,
+             "kappa_frozen": float, "chi": float, "eta": float}
 _PROPERTY = {"conductivity": float, "ratio": float, "angle": float, "capacity": float,
              "source": float, "initial": float, "expansion": float}
 UNITS = {"temperature": "C", "flux": "W/m2", "heat": "W per metre (J per metre in a transient)"}
@@ -58,7 +66,11 @@ def thermal_settings(ws, project_id: Optional[str] = None, enabled: Optional[boo
                      initial_temperature: Optional[float] = None, theta: Optional[float] = None,
                      lumped: Optional[bool] = None, steps: Optional[int] = None,
                      growth: Optional[float] = None, tolerance: Optional[float] = None,
-                     max_iterations: Optional[int] = None) -> dict:
+                     max_iterations: Optional[int] = None,
+                     water_density: Optional[float] = None, latent_heat: Optional[float] = None,
+                     water_heat: Optional[float] = None, ice_heat: Optional[float] = None,
+                     water_conductivity: Optional[float] = None,
+                     ice_conductivity: Optional[float] = None) -> dict:
     """Change the thermal analysis: enabled (the heat of every stage is
     solved with the calculation), transient (each stage evolves over its
     time from the one before; false, each stage is its own steady state),
@@ -68,10 +80,17 @@ def thermal_settings(ws, project_id: Optional[str] = None, enabled: Optional[boo
     nodes; false, the consistent one), steps of every stage (10) and the
     growth of each over the one before (1, equal), and the tolerance (C,
     1e-4) and the passes (50) of the iteration of a conductivity given by a
-    table. Without arguments it changes nothing and returns the settings."""
+    table. The constants of the water and of the ice of the water that freezes
+    (spec 033, D13): water_density (kg/m3, 1000), latent_heat (J/kg, 333700),
+    water_heat and ice_heat (J/kg/C, 4187 and 2108), water_conductivity and
+    ice_conductivity (W/m/C, 0.6 and 2.24). Without arguments it changes
+    nothing and returns the settings."""
     args = dict(enabled=enabled, transient=transient, initial=initial,
                 initial_temperature=initial_temperature, theta=theta, lumped=lumped,
-                steps=steps, growth=growth, tolerance=tolerance, max_iterations=max_iterations)
+                steps=steps, growth=growth, tolerance=tolerance, max_iterations=max_iterations,
+                water_density=water_density, latent_heat=latent_heat, water_heat=water_heat,
+                ice_heat=ice_heat, water_conductivity=water_conductivity,
+                ice_conductivity=ice_conductivity)
     given = {k: coerce_value(v, _SETTINGS[k], k) for k, v in args.items() if v is not None}
     if "initial" in given and given["initial"] not in md.THERMAL_INITIALS:
         raise unknown("initial", given["initial"], list(md.THERMAL_INITIALS))
@@ -86,7 +105,7 @@ def thermal_property_set(ws, material: str, project_id: Optional[str] = None,
                          angle: Optional[float] = None, table: Optional[list] = None,
                          capacity: Optional[float] = None, source: Optional[float] = None,
                          initial: Optional[float] = None, expansion: Optional[float] = None,
-                         clear: bool = False) -> dict:
+                         freezing: Optional[dict] = None, clear: bool = False) -> dict:
     """The thermal property of a material: conductivity k1 (W/m/C, no
     default), ratio k2/k1 (1) and the angle of k1 from x (degrees,
     anticlockwise, 0), or a table [[T, k1], ...] of the conductivity with
@@ -95,8 +114,17 @@ def thermal_property_set(ws, material: str, project_id: Optional[str] = None,
     (J/m3/C; a transient needs it), source (W/m3, 0) and initial, its own
     initial temperature (C); expansion, the linear thermal expansion alpha
     (1/C, 0: none; spec 030): with it the temperature of every stage after the
-    first strains the material in the stress analysis. ``clear`` removes the
-    property."""
+    first strains the material in the stress analysis. ``freezing`` (spec 033),
+    the water of the material that freezes, an object with any of: porosity and
+    content (the volumetric water content, water and ice; both needed),
+    dry_density (kg/m3), curve ("linear" with solidus, "exponential" with width,
+    or "table" with table [[T, f], ...]), liquidus (C, 0), residual (0), latent
+    (true), capacity ("constant": the property's; "components" with solid_heat,
+    J/kg/C), law ("": the property's conductivity; "johansen" with
+    solid_conductivity, texture "coarse"/"fine" and dry "natural"/"crushed";
+    "cote_konrad" with solid_conductivity, kappa_unfrozen, kappa_frozen, chi and
+    eta); the values given change those it has; an empty object removes it.
+    ``clear`` removes the property."""
     values = {k: coerce_value(v, _PROPERTY[k], k) for k, v in
               dict(conductivity=conductivity, ratio=ratio, angle=angle, capacity=capacity,
                    source=source, initial=initial, expansion=expansion).items()
@@ -104,6 +132,17 @@ def thermal_property_set(ws, material: str, project_id: Optional[str] = None,
     if table is not None:
         values["table"] = tuple(points(table, "table")) if table else ()
     mid = coerce_value(material, str, "material")
+    if freezing is not None:
+        if not isinstance(freezing, dict):
+            raise InvalidArgument(say("fem.thermal.freezing"))
+        unknown_keys = [k for k in freezing if k not in _FREEZING and k != "table"]
+        if unknown_keys:
+            raise unknown("freezing", unknown_keys[0], list(_FREEZING) + ["table"])
+        given = {k: (None if v is None else coerce_value(v, _FREEZING[k], k))
+                 for k, v in freezing.items() if k != "table"}
+        if "table" in freezing:
+            given["table"] = tuple(points(freezing["table"], "table")) if freezing["table"] else ()
+        values["freezing"] = given
     handle, m = edit(ws, project_id, say("fem.step.thermal_property_set"),
                      lambda m: ed.set_material_thermal(m, mid, clear=bool(clear), **values))
     return {"project_id": handle.id, "material": mid,

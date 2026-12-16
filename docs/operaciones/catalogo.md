@@ -2290,8 +2290,17 @@ empty list removes it); capacity, the volumetric heat capacity rho c
 (J/m3/C; a transient needs it), source (W/m3, 0) and initial, its own
 initial temperature (C); expansion, the linear thermal expansion alpha
 (1/C, 0: none; spec 030): with it the temperature of every stage after the
-first strains the material in the stress analysis. ``clear`` removes the
-property.
+first strains the material in the stress analysis. ``freezing`` (spec 033),
+the water of the material that freezes, an object with any of: porosity and
+content (the volumetric water content, water and ice; both needed),
+dry_density (kg/m3), curve ("linear" with solidus, "exponential" with width,
+or "table" with table [[T, f], ...]), liquidus (C, 0), residual (0), latent
+(true), capacity ("constant": the property's; "components" with solid_heat,
+J/kg/C), law ("": the property's conductivity; "johansen" with
+solid_conductivity, texture "coarse"/"fine" and dry "natural"/"crushed";
+"cote_konrad" with solid_conductivity, kappa_unfrozen, kappa_frozen, chi and
+eta); the values given change those it has; an empty object removes it.
+``clear`` removes the property.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -2305,6 +2314,7 @@ property.
 | `source` | `float o None` | `None` |
 | `initial` | `float o None` | `None` |
 | `expansion` | `float o None` | `None` |
+| `freezing` | `dict o None` | `None` |
 | `clear` | `bool` | `False` |
 
 ### `thermal_run`
@@ -2329,7 +2339,11 @@ stage), theta (1, implicit; 1/2 to 1), lumped (the capacity at the
 nodes; false, the consistent one), steps of every stage (10) and the
 growth of each over the one before (1, equal), and the tolerance (C,
 1e-4) and the passes (50) of the iteration of a conductivity given by a
-table. Without arguments it changes nothing and returns the settings.
+table. The constants of the water and of the ice of the water that freezes
+(spec 033, D13): water_density (kg/m3, 1000), latent_heat (J/kg, 333700),
+water_heat and ice_heat (J/kg/C, 4187 and 2108), water_conductivity and
+ice_conductivity (W/m/C, 0.6 and 2.24). Without arguments it changes
+nothing and returns the settings.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -2344,6 +2358,12 @@ table. Without arguments it changes nothing and returns the settings.
 | `growth` | `float o None` | `None` |
 | `tolerance` | `float o None` | `None` |
 | `max_iterations` | `int o None` | `None` |
+| `water_density` | `float o None` | `None` |
+| `latent_heat` | `float o None` | `None` |
+| `water_heat` | `float o None` | `None` |
+| `ice_heat` | `float o None` | `None` |
+| `water_conductivity` | `float o None` | `None` |
+| `ice_conductivity` | `float o None` | `None` |
 
 ## water
 

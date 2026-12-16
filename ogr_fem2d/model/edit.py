@@ -1843,6 +1843,7 @@ def delete_history_point(m: md.Model, index: int) -> md.Model:
 # ------------------------------------------------------ the heat (spec 029)
 #: the thermal property of a material (D9, D10)
 _THERMAL_FIELDS = _fields(md.ThermalProperty)
+_FREEZING_FIELDS = _fields(md.FreezingWater)
 
 
 def set_material_thermal(m: md.Model, material_id: str, clear: bool = False,
@@ -1860,6 +1861,21 @@ def set_material_thermal(m: md.Model, material_id: str, clear: bool = False,
                   f"{', '.join(_THERMAL_FIELDS)})")
         if "table" in changes:
             changes["table"] = tuple((float(a), float(b)) for a, b in (changes["table"] or ()))
+        if isinstance(changes.get("freezing"), dict):
+            # spec 033: the values given change those of the water it has (an empty
+            # object removes it)
+            given = changes["freezing"]
+            unknown = [k for k in given if k not in _FREEZING_FIELDS]
+            if unknown:
+                _fail("argument", f"material {material_id!r}",
+                      f"has no value {', '.join(map(repr, unknown))} of the water that freezes "
+                      f"(it has {', '.join(_FREEZING_FIELDS)})")
+            if "table" in given:
+                given = dict(given, table=tuple((float(a), float(b))
+                                                for a, b in (given["table"] or ())))
+            old = mat.thermal.freezing if mat.thermal is not None else None
+            changes["freezing"] = (None if not given
+                                   else replace(old or md.FreezingWater(), **given))
         new = replace(mat, thermal=replace(mat.thermal or md.ThermalProperty(), **changes))
     return md.refuse_new_problems(m, replace(m, materials=tuple(
         new if x.id == material_id else x for x in m.materials)))

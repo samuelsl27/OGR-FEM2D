@@ -55,6 +55,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ..engine.model import Problem
+from ..engine.reference import freezing as fz
 from ..engine.reference import loads
 from ..engine.reference import thermal as th
 from ..engine.reference.dynamics import SHAPES
@@ -101,6 +102,121 @@ def property_problems(p) -> list[str]:
     if not finite(p.expansion):
         out.append(f"the thermal expansion {p.expansion!r} is not a finite number (1/C; "
                    "spec 030)")
+    if p.freezing is not None:
+        out += freezing_problems(p.freezing)
+        if isinstance(p.freezing, md.FreezingWater):
+            if p.freezing.law and (p.conductivity is not None or p.table):
+                out.append("the law of the water gives the conductivity: the conductivity "
+                           "and the table of the property would do nothing (rule 7)")
+            if p.freezing.capacity == "components" and p.capacity is not None:
+                out.append("the capacity by components gives the heat capacity: that of the "
+                           "property would do nothing (rule 7)")
+    return out
+
+
+# ------------------------------------------------------------- the water that freezes
+#: what goes with every result of a model whose water freezes (spec 033, rule 12)
+FREEZING_METHOD = ("the water that freezes is solved in enthalpy, h = C_T (T - T_ref) + rho_w L "
+                   "theta f, T_ref = 0 C, by implicit Euler with the lumped capacity and NCZ "
+                   "(Tubini, Gruber and Rigon 2021): the energy is conserved whatever the step "
+                   "(spec 033, D3-D5)")
+
+
+def freezing_problems(w) -> list[str]:
+    """What is wrong with the water of a material (spec 033, D14)."""
+    if not isinstance(w, md.FreezingWater):
+        return [f"{w!r} is not the water that freezes"]
+    out = []
+    finite = md._finite
+    for name, choices in (("curve", md.FREEZING_CURVES), ("capacity", md.FREEZING_CAPACITIES),
+                          ("law", md.FREEZING_LAWS), ("texture", md.FREEZING_TEXTURES),
+                          ("dry", md.FREEZING_DRY)):
+        if getattr(w, name) not in choices:
+            out.append(f"the {name} {getattr(w, name)!r} of the water is not one of {choices}")
+    if out:
+        return out
+    if w.porosity is None or w.content is None:
+        return ["the water that freezes needs its porosity and its water content (no default: "
+                "spec 033, D10)"]
+    if w.capacity == "components" and w.solid_heat is None:
+        out.append("the capacity by components needs the heat of the solids c_s (J/kg/C; "
+                   "spec 033, D7)")
+    if w.capacity == "components" and w.dry_density is None:
+        out.append("the capacity by components needs the dry density (kg/m3; spec 033, D7)")
+    if w.law == "johansen" and w.dry == "natural" and w.dry_density is None:
+        out.append("Johansen's natural dry soil needs the dry density (kg/m3; spec 033, D9)")
+    if w.capacity == "constant" and w.solid_heat is not None:
+        out.append("the heat of the solids goes with the capacity by components only (rule 7)")
+    if w.law != "johansen" and (w.texture, w.dry) != ("coarse", "natural"):
+        out.append("the texture and the dry soil are Johansen's (rule 7)")
+    if w.law != "cote_konrad" and any(v is not None for v in (w.kappa_unfrozen, w.kappa_frozen,
+                                                              w.chi, w.eta)):
+        out.append("kappa, chi and eta are Côté and Konrad's (rule 7)")
+    if not w.law and w.solid_conductivity is not None:
+        out.append("the conductivity of the particles goes with a law of conductivity (rule 7)")
+    if w.curve != "linear" and w.solidus is not None:
+        out.append("the solidus is the linear curve's (rule 7)")
+    if w.curve != "exponential" and w.width is not None:
+        out.append("the width is the exponential curve's (rule 7)")
+    if w.curve != "table" and w.table:
+        out.append("the table of the unfrozen fraction is the table curve's (rule 7)")
+    if not finite(w.liquidus) or not finite(w.residual):
+        out.append("the liquidus and the residual fraction are finite numbers")
+    if out:
+        return out
+    return engine_water(w).problems()
+
+
+def engine_water(w: md.FreezingWater) -> fz.Water:
+    """The engine's ``Water`` of a material's water (rule 11)."""
+    curve = fz.Curve(w.curve, float(w.liquidus),
+                     None if w.solidus is None else float(w.solidus),
+                     None if w.width is None else float(w.width), float(w.residual),
+                     tuple((float(a), float(b)) for a, b in w.table))
+    law = None
+    if w.law:
+        law = fz.Law(w.law, w.solid_conductivity, w.texture, w.dry, w.kappa_unfrozen,
+                     w.kappa_frozen, w.chi, w.eta)
+    return fz.Water(float(w.porosity), float(w.content),
+                    0.0 if w.dry_density is None else float(w.dry_density), curve,
+                    bool(w.latent),
+                    float(w.solid_heat) if w.capacity == "components" else None, law)
+
+
+def constants(s: md.ThermalSettings) -> fz.Constants:
+    return fz.Constants(float(s.water_density), float(s.latent_heat), float(s.water_heat),
+                        float(s.ice_heat), float(s.water_conductivity),
+                        float(s.ice_conductivity))
+
+
+def freezes(m: md.Model) -> bool:
+    """Whether some material of a model with the thermal analysis has water
+    that freezes (spec 033)."""
+    return enabled(m) and any(getattr(x, "thermal", None) is not None
+                              and x.thermal.freezing is not None for x in m.materials)
+
+
+def freezing_notes(m: md.Model) -> dict:
+    """What goes with the result of a model whose water freezes (rule 12)."""
+    s = m.thermal
+    out = {"method": FREEZING_METHOD, "reference_temperature": fz.T_REF,
+           "constants": {k: float(getattr(s, k)) for k in (
+               "water_density", "latent_heat", "water_heat", "ice_heat", "water_conductivity",
+               "ice_conductivity")},
+           "materials": {}}
+    for x in m.materials:
+        w = getattr(x.thermal, "freezing", None) if x.thermal is not None else None
+        if w is None:
+            continue
+        out["materials"][x.id] = {
+            "porosity": w.porosity, "content": w.content, "dry_density": w.dry_density,
+            "curve": w.curve, "liquidus": w.liquidus, "solidus": w.solidus, "width": w.width,
+            "residual": w.residual, "table": [list(r) for r in w.table], "latent": w.latent,
+            "capacity": w.capacity, "solid_heat": w.solid_heat, "law": w.law or "property",
+            **({"solid_conductivity": w.solid_conductivity} if w.law else {}),
+            **({"texture": w.texture, "dry": w.dry} if w.law == "johansen" else {}),
+            **({"kappa_unfrozen": w.kappa_unfrozen, "kappa_frozen": w.kappa_frozen,
+                "chi": w.chi, "eta": w.eta} if w.law == "cote_konrad" else {})}
     return out
 
 
@@ -136,6 +252,11 @@ def problems(m: md.Model) -> list[tuple[str, str]]:
         add("thermal settings", f"the tolerance {s.tolerance!r} is not > 0 (C)")
     if not (md._int(s.max_iterations) and s.max_iterations >= 1):
         add("thermal settings", f"the passes {s.max_iterations!r} are not an integer >= 1")
+    for name in ("water_density", "latent_heat", "water_heat", "ice_heat",
+                 "water_conductivity", "ice_conductivity"):
+        v = getattr(s, name)
+        if not (finite(v) and v > 0.0):
+            add("thermal settings", f"the constant {name} {v!r} is not > 0 (spec 033, D13)")
     for mat in m.materials:
         if getattr(mat, "thermal", None) is not None:
             where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
@@ -197,6 +318,10 @@ class StageThermal:
     notes: dict = field(default_factory=dict)
     #: (kxx, kyy, kxy) of every element of the mesh at its centre (NaN where inactive)
     tensors: np.ndarray | None = None
+    #: (3, elements): the unfrozen fraction, the unfrozen water and the ice of every
+    #: element at its centre (spec 033, D15; NaN without water or inactive); None
+    #: when no material has water
+    water: np.ndarray | None = None
 
     @property
     def converged(self) -> bool:
@@ -301,13 +426,22 @@ def _refuse(m: md.Model, k: int, materials: set[int], transient: bool) -> None:
         where = f"stage {m.stages[k].id!r}, material {mat.id!r}" + (
             f" ({mat.name})" if mat.name else "")
         p = getattr(mat, "thermal", None)
-        if p is None or (p.conductivity is None and not p.table):
+        w = p.freezing if p is not None else None
+        if p is None or (p.conductivity is None and not p.table and not (w is not None
+                                                                          and w.law)):
             problems.append(Problem("thermal", where, "is in the domain of the heat and gives "
                                                       "no conductivity (spec 029, D10: no "
                                                       "default)"))
-        elif transient and p.capacity is None:
+        elif transient and p.capacity is None and not (w is not None
+                                                       and w.capacity == "components"):
             problems.append(Problem("thermal", where, "is in a transient and gives no heat "
                                                       "capacity (spec 029, D11)"))
+        elif transient and w is not None and (m.thermal.theta != 1.0 or not m.thermal.lumped):
+            problems.append(Problem(
+                "thermal", where,
+                "has water that freezes: a transient with it is solved in enthalpy by implicit "
+                "Euler with the capacity lumped and needs theta = 1 and the lumped capacity "
+                "(spec 033, D3, D14)"))
     if problems:
         raise md.ModelError(problems)
 
@@ -321,10 +455,21 @@ def _system(ctx, k: int, active, canon, transient: bool):
     elements = tuple(tuple(int(canon[n]) for n in ctx.mesh.elements[e]) for e in on)
     domain = {n for el in elements for n in el}
     tables, table_index = [], {}
-    k1, ratio, angle, cap, source, table_of = [], [], [], [], [], []
+    waters, water_index = [], {}
+    k1, ratio, angle, cap, source, table_of, water_of = [], [], [], [], [], [], []
     for e in on:
         p = m.materials[mats[e]].thermal
-        if p.table:
+        if p.freezing is not None:
+            if mats[e] not in water_index:
+                water_index[mats[e]] = len(waters)
+                waters.append(engine_water(p.freezing))
+            water_of.append(water_index[mats[e]])
+        else:
+            water_of.append(-1)
+        if p.conductivity is None and not p.table:          # a law gives it (spec 033)
+            table_of.append(-1)
+            k1.append(1.0)
+        elif p.table:
             table_index.setdefault(mats[e], len(tables))
             if len(tables) == table_index[mats[e]]:
                 tables.append(tuple(p.table))
@@ -343,6 +488,8 @@ def _system(ctx, k: int, active, canon, transient: bool):
         k1=np.asarray(k1), ratio=np.asarray(ratio), angle=np.asarray(angle),
         capacity=np.asarray(cap), source=np.asarray(source),
         table_of=np.asarray(table_of, dtype=int), tables=tuple(tables),
+        water_of=np.asarray(water_of, dtype=int) if waters else None, waters=tuple(waters),
+        constants=constants(m.thermal),
         axisymmetric=m.analysis == md.AXISYMMETRIC, fixed=fixed, fluxes=fluxes,
         side_fluxes=sides, convections=conv)
     return system, on, mats, ignored
@@ -540,10 +687,15 @@ def stages(m: md.Model, ctx=None):
         grad, flux, tensors = _element_fields(system, on, n_el, result.temperature)
         notes.update(_said(s, result))
         notes["axisymmetric"] = m.analysis == md.AXISYMMETRIC
+        water = None
+        if system.waters:
+            water = np.full((3, n_el), np.nan)
+            water[:, on] = th.water_fields(system, result.temperature)
+            notes["freezing"] = freezing_notes(m)
         notes["points"] = [[float(p.point[0]), float(p.point[1]), p.name]
                            for p in m.dynamics.points]
         yield StageThermal(k, result, temp, grad, flux, np.asarray(result.times, dtype=float),
-                           _history(result, probes), notes, tensors)
+                           _history(result, probes), notes, tensors, water)
         if transient:
             temperature = result.temperature
             if not result.converged:
@@ -558,6 +710,8 @@ def _said(s: md.ThermalSettings, r: th.ThermalResult) -> dict:
            "warnings": list(r.warnings)}
     if not r.converged:
         out["changes"] = [float(c) for c in r.changes[-10:]]
+    if r.enthalpy:
+        out["enthalpy"] = True                   # spec 033: in enthalpy, by NCZ
     if not r.steady:
         out.update(theta=float(r.theta), capacity="lumped" if r.lumped else "consistent",
                    steps=len(r.steps), growth=float(s.growth), start=float(r.times[0]),

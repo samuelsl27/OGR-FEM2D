@@ -184,4 +184,16 @@ TOPICS = (
           (
            'θ = 1 (backward Euler) with a consistent capacity; the reference temperature of the thermal strain is that of the first stage.',),
           ('075', '076', '077', '078', '079', '080')),
+    Topic('freezing', 'Heat: the water that freezes',
+          (
+           'The water that freezes: its unfrozen fraction (linear, exponential or a table), its latent heat in the enthalpy, solved by NCZ so that the energy is conserved whatever the step, the heat capacity by components, and the conductivity of Johansen or of Côté and Konrad, frozen and unfrozen.',),
+          (
+           'Tubini, Gruber y Rigon (2021)',
+           'McKenzie, Voss y Siegel (2007)',
+           'U.S. Army TM 5-852-6 (1988)',
+           'Côté y Konrad (2004)',
+           'Dai et al. (2019)',),
+          (
+           'The liquidus at 0 °C and no residual fraction; the latent heat on; the constants of the water and of the ice of Tubini et al. (2021) and Côté and Konrad (2004); a transient with water needs θ = 1 and the lumped capacity.',),
+          ('084', '085', '086')),
 )

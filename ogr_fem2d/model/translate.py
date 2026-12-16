@@ -1340,6 +1340,23 @@ def thermal_values(m: md.Model) -> list[tuple[str, object, str]]:
             out.append((say("fem.deciding.thermal_tensor", material=repr(mat.id)),
                         [p.ratio, p.angle] if not p.table else [list(r) for r in p.table],
                         say("fem.deciding.thermal_tensor.why")))
+    if _thermal.freezes(m):
+        # spec 033 (D13, D15): the method, the constants and the water of every material
+        out.append((say("fem.deciding.thermal_freezing_method"),
+                    say("fem.deciding.thermal_freezing_method.value"),
+                    say("fem.deciding.thermal_freezing_method.why")))
+        out.append((say("fem.deciding.thermal_constants"),
+                    [s.water_density, s.latent_heat, s.water_heat, s.ice_heat,
+                     s.water_conductivity, s.ice_conductivity],
+                    why(all(getattr(s, k) == getattr(default, k) for k in (
+                        "water_density", "latent_heat", "water_heat", "ice_heat",
+                        "water_conductivity", "ice_conductivity")),
+                        "fem.deciding.thermal_constants.why")))
+        notes = _thermal.freezing_notes(m)["materials"]
+        for mid, w in notes.items():
+            out.append((say("fem.deciding.thermal_freezing", material=repr(mid)),
+                        [f"{k}={v}" for k, v in w.items() if v is not None and v != []],
+                        say("fem.deciding.thermal_freezing.why")))
     if coupled:
         # spec 030 (D14): every expansion, nought included, and what it means
         for mat in m.materials:
