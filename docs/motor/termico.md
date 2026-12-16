@@ -196,3 +196,43 @@ un nudo es (−1 − P)T_{i−1} + 2T_i + (−1 + P)T_{i+1} = 0, de raíz r = (1
 P > 1: los nudos oscilan. Si algún elemento pasa de 1 se avisa con el mayor y su centro; el mayor va en
 `ThermalResult.peclet` (P, su centro, cuántos pasan). **Sin estabilización** (Z&T remiten a su vol. 3,
 que no está).
+
+## Los contornos especiales (spec 035)
+
+> Spec 035 (D1–D30). Código: `ogr_fem2d/engine/reference/thermal.py` (`Contact`, `Fixed.n_*`,
+> `Convection.h_function` y `device`, `Thermosyphon`, `SurfaceSide`) y
+> `ogr_fem2d/engine/reference/climate.py` (el balance en un punto y el FAO-56). Las deducciones, en
+> `spec/features/035-termico-contornos-especiales/plan.md`; las comprobaciones, en su `comprobaciones/`.
+> Tests: `tests/test_boundaries_v0166.py`.
+
+**La junta que aísla** (D3–D5): un `Contact` entre las dos caras de un elemento de junta, q = h_j (T⁻ −
+T⁺) (la convección de Zienkiewicz y Taylor 2000, ec. 7.7b, con la otra cara como medio): **K_j = h_j
+[[M, −M], [−M, M]]**, M = ∫NᵀN dS, dentro de la conducción. Sus columnas suman cero: el balance no cambia.
+Con h_j = 0, las caras quedan apartadas; sin contactos, nada cambia.
+
+**El factor n** (D9; TM 5-852-6, §2-4): en una temperatura impuesta, el valor por su función es la del
+aire, T_a, y el nudo toma n_t T_a si T_a > 0 °C, n_f T_a si no. El índice de cada estación es n veces el
+del aire. Con los dos a 1, el mismo número.
+
+**h variable** (D12): h(t) = h × su función. **El método θ con K(t)**: (C/Δt + θK₁)a₁ = (C/Δt − (1 −
+θ)K₀)a₀ + θf₁ + (1 − θ)f₀, K₀ y K₁ con la convección del principio y del final del paso; el balance, con
+las dos. Sin nada que cambie, el código de antes (los mismos bits).
+
+**El termosifón** (D13): los lados de un aparato (`device`) son convecciones que **solo trabajan** en un
+paso si, al principio del paso, el aire está a T_máx o más frío y el terreno (la media de sus lados con
+∫N dS) está más caliente que el aire en ΔT o más; si no, h = 0 en todo el paso. `ThermalResult.devices`:
+los pasos en que trabajó y el calor por sus lados. En un estacionario se niega.
+
+**El balance energético superficial** (D15–D22; Saito y Šimůnek 2009, ecs. 1, 8, 15, 30, 39–41, 49;
+Saito et al. 2006 para L_w): el calor que entra en el terreno,
+
+    G = (1 − α)S + ε_s ε_a σT_a,K⁴ − ε_s σT_s,K⁴ − C_a(T_s − T_a)/r_a − ρ_w L_w(T_s) E
+
+con r_a = r_aa ψ, r_aa la neutra de la ec. 30 (k = 0.41) y ψ de Koivusalo por el número de Richardson
+(1/(1 − 10Ri) con Ri < 0, 1 + 10Ri con Ri > 0), o 1 («neutral»); sin viento, sin calor sensible. **El
+kelvin, solo aquí** (`climate.KELVIN`). **S** medida o calculada (FAO-56, ecs. 21–25, 34–35: R_a de la
+latitud y del día J = J₀ + t/86 400, R_s = (a_s + b_s n/N)R_a, la media del día en W/m²). **Picard**
+(D20): cada lado es, en cada pasada, una convección h = ε_s σT̄_K³ + C_a/r_a(T̄) con su flujo q₀
+(`climate.linear`, exacta en T̄), T̄ la media del lado en la pasada anterior; en el estacionario, en el
+método θ (el final del paso iterado) y en la entalpía (dentro de su Picard). **El balance**: la partida
+«surface»; la identidad de las filas sigue.

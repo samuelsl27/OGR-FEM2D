@@ -1,0 +1,20 @@
+Spec 035, the surface energy balance outside the program
+
+1. The radiation of the FAO-56 (Allen et al. 1998, Eqs. 21-25, 34, 35)
+   Example 8 (20 S, J = 246): dr = 0.9848 (0.985), delta = 0.1197 rad (0.120), ws = 1.5270 rad (1.527), Ra = 32.194 MJ/m2/day (the FAO: 32.2)
+   Example 9: N = 24 ws / pi = 11.666 h (the FAO: 11.7)
+   Example 10 (22 54' S, J = 135, n = 220/31 h): Ra = 25.111 (25.1), N = 10.895 h (10.9), Rs = 14.456 MJ/m2/day (14.5); in W/m2, Rs = 167.3160
+   The polar night (70 N, J = 355): ws = 0.0000, Ra = 0.0000 (nought)
+
+2. The balance of Saito and Simunek (2009) on a steady column
+   The data of the case 091: {'air': 10.0, 'wind': 2.0, 'solar': 261.58493608011133, 'albedo': 0.2, 'es': 0.95, 'ea': 0.75, 'ca': 1200.0, 'zr': 2.0, 'd': 0.0, 'zh': 0.001, 'zm': 0.001, 'stability': 'richardson', 'evaporation': 1e-08}
+   (S from the FAO-56 at 65 N on day 180 with n/N = 0.6: 261.584936 W/m2)
+   the column: k = 1.5 W/m/C, L = 10.0 m, its base at 2.0 C
+      neutral: Ts = 17.9233977351 C, G = 2.3885096603 W/m2 (the balance minus the conduction: 4.5e-14)
+   richardson: Ts = 15.2370498749 C, G = 1.9855574812 W/m2 (the balance minus the conduction: 9.1e-14)
+
+3. The Picard of the program on the same column (D20)
+      neutral, tolerance 0.0001 C: 17 passes, |Ts - exact| = 1.96e-05 C
+      neutral, tolerance 1e-08 C: 29 passes, |Ts - exact| = 2.17e-09 C
+   richardson, tolerance 0.0001 C: 33 passes, |Ts - exact| = 3.44e-05 C
+   richardson, tolerance 1e-08 C: 50 passes, |Ts - exact| = 6.29e-08 C

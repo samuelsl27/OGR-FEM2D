@@ -1,0 +1,21 @@
+Spec 035, the insulation of a joint and the n-factor outside the program
+
+1. A joint that insulates: two layers in series with the contact law q = h_j (T- - T+)
+   base T0 = 0.0 C, top T1 = 10.0 C; L1 = 2.0 m, k1 = 2.0; L2 = 1.0 m, k2 = 0.5 W/m/C
+   h_j =         0: q = 0.0000000000 W/m2 (top to base); faces 0.0000000000 | 10.0000000000 C; jump 10.0000000000 C
+               the prototype: faces within 0.0e+00 C, every node within 0.0e+00 C; the reactions +0.0000000000 and +0.0000000000 (sum +0.0e+00); the columns of K add up to 0.0e+00
+   h_j =      0.25: q = 1.4285714286 W/m2 (top to base); faces 1.4285714286 | 7.1428571429 C; jump 5.7142857143 C
+               the prototype: faces within 1.8e-15 C, every node within 2.7e-15 C; the reactions -1.4285714286 and +1.4285714286 (sum +6.0e-15); the columns of K add up to 0.0e+00
+   h_j =         1: q = 2.5000000000 W/m2 (top to base); faces 2.5000000000 | 5.0000000000 C; jump 2.5000000000 C
+               the prototype: faces within 2.7e-15 C, every node within 3.6e-15 C; the reactions -2.5000000000 and +2.5000000000 (sum +1.8e-15); the columns of K add up to 0.0e+00
+   h_j =         4: q = 3.0769230769 W/m2 (top to base); faces 3.0769230769 | 3.8461538462 C; jump 0.7692307692 C
+               the prototype: faces within 2.7e-15 C, every node within 2.7e-15 C; the reactions -3.0769230769 and +3.0769230769 (sum +5.3e-15); the columns of K add up to 0.0e+00
+   h_j =     1e+06: q = 3.3333322222 W/m2 (top to base); faces 3.3333322222 | 3.3333355556 C; jump 0.0000033333 C
+               the prototype: faces within 1.9e-11 C, every node within 1.9e-11 C; the reactions -3.3333322222 and +3.3333322222 (sum -2.9e-11); the columns of K add up to 0.0e+00
+   without the joint (h_j -> infinity): q = 3.3333333333 = (T1 - T0) / (L1/k1 + L2/k2) = 3.3333333333
+
+2. The n-factor (TM 5-852-6, Section 2-4): the surface index is n times the air index
+   n_f = 0.7, n_t = 1.4: air indices 2469.2185 (freezing) and 1739.2185 C-days (thawing); surface 1728.4530 and 2434.9059; ratios 0.7000000000 and 1.4000000000
+   n_f = 0.9, n_t = 1.0: air indices 2469.2185 (freezing) and 1739.2185 C-days (thawing); surface 2222.2967 and 1739.2185; ratios 0.9000000000 and 1.0000000000
+   n_f = 1.0, n_t = 2.0: air indices 2469.2185 (freezing) and 1739.2185 C-days (thawing); surface 2469.2185 and 3478.4370; ratios 1.0000000000 and 2.0000000000
+   (exact at every instant: min(n T_a, 0) = n min(T_a, 0) with n > 0, so at any quadrature)

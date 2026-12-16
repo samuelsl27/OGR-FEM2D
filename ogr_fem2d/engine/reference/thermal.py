@@ -104,6 +104,7 @@ import numpy as np
 from scipy.sparse import coo_matrix, csr_matrix, diags
 from scipy.sparse.linalg import splu
 
+from . import climate as cl
 from . import freezing as fz
 from . import loads
 from .dynamics import SHAPES, TimeFunction, element_masses
@@ -121,10 +122,16 @@ class ThermalError(ValueError):
 # ------------------------------------------------------------------ the input
 @dataclass(frozen=True)
 class Fixed:
-    """A temperature imposed at a node: ``value`` times its function at t."""
+    """A temperature imposed at a node: ``value`` times its function at t.
+    With n-factors (spec 035, D9; TM 5-852-6, Section 2-4) that is the
+    temperature of the air, T_a, and the node takes n_thawing T_a above 0 C
+    and n_freezing T_a below: the surface index of every season is n times
+    the air index."""
     node: int
     value: float
     function: TimeFunction | None = None
+    n_freezing: float = 1.0
+    n_thawing: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -148,11 +155,47 @@ class SideFlux:
 @dataclass(frozen=True)
 class Convection:
     """Convection along a side to a medium at ``medium`` (times its
-    function), through ``h`` (W/m2/C)."""
+    function), through ``h`` (W/m2/C), times ``h_function`` at t when it has
+    one (spec 035, D12). ``device``: the index of the thermosyphon (in
+    ``ThermalSystem.thermosyphons``) whose side this is, -1 none (spec 035,
+    D13): it exchanges heat only while its device works."""
     nodes: tuple[int, ...]
     h: float
     medium: float
     function: TimeFunction | None = None
+    h_function: TimeFunction | None = None
+    device: int = -1
+
+
+@dataclass(frozen=True)
+class Thermosyphon:
+    """The rule of a thermosyphon (spec 035, D13): it works, in a step, while
+    the air (the medium of its sides) is at ``maximum`` C or colder and the
+    ground (the mean temperature of its sides at the start of the step) is
+    warmer than the air by ``difference`` C or more; a thermosyphon carries
+    heat one way only, from the ground to the air."""
+    maximum: float
+    difference: float = 0.0
+
+
+@dataclass(frozen=True)
+class SurfaceSide:
+    """A side whose heat is the surface energy balance of the climate
+    ``climate`` (an index into ``ThermalSystem.climates``; spec 035, D15)."""
+    nodes: tuple[int, ...]
+    climate: int
+
+
+@dataclass(frozen=True)
+class Contact:
+    """A joint that lets the heat cross with the conductance ``conductance``
+    (W/m2/C; spec 035, D4): q = h_j (T_minus - T_plus) across it, the law of
+    Newton's convection with the other face as the medium (Zienkiewicz and
+    Taylor 2000, Eq. 7.7b). Its two faces, their nodes in the order of
+    ``loads.side_nodes`` (2 or 3), the copies of the same points."""
+    minus: tuple[int, ...]
+    plus: tuple[int, ...]
+    conductance: float
 
 
 def _at(value: float, function: TimeFunction | None, t: float) -> float:
@@ -189,6 +232,13 @@ class ThermalSystem:
     #: element (spec 034, D5): one (g, 2) array per element, its points those of
     #: ``integration_points``; None: no advection
     velocity: tuple[np.ndarray, ...] | None = None
+    #: the joints that let the heat cross with a conductance, and the rules of the
+    #: thermosyphons (spec 035, D4, D13)
+    contacts: tuple[Contact, ...] = ()
+    thermosyphons: tuple[Thermosyphon, ...] = ()
+    #: the sides of the surface energy balance and their climates (spec 035, D15)
+    surfaces: tuple[SurfaceSide, ...] = ()
+    climates: tuple[cl.Climate, ...] = ()
 
     def problems(self) -> list[str]:
         out = []
@@ -239,6 +289,35 @@ class ThermalSystem:
         for c in self.convections:
             if c.h < 0.0 or not math.isfinite(c.h):
                 out.append("a coefficient of convection is not negative")
+            if c.device >= len(self.thermosyphons) or c.device < -1:
+                out.append(f"a side of the thermosyphon {c.device}, which is not given")
+        for c in self.fixed:
+            if not (math.isfinite(c.n_freezing) and math.isfinite(c.n_thawing)
+                    and c.n_freezing > 0.0 and c.n_thawing > 0.0):
+                out.append(f"the n-factors of the temperature at node {c.node} are positive")
+        for i, d in enumerate(self.thermosyphons):
+            if not (math.isfinite(d.maximum) and math.isfinite(d.difference)
+                    and d.difference >= 0.0):
+                out.append(f"thermosyphon {i}: its maximum is a number and its difference is "
+                           "not negative")
+            media = {(c.medium, c.function) for c in self.convections if c.device == i}
+            if len(media) > 1:
+                out.append(f"thermosyphon {i}: its sides have one air temperature")
+        for i, c in enumerate(self.climates):
+            out += [f"climate {i}: {why}" for why in c.problems()]
+        for c in self.surfaces:
+            if not set(c.nodes) <= domain:
+                out.append(f"a side {c.nodes} of the surface balance out of the domain")
+            if not 0 <= c.climate < len(self.climates):
+                out.append(f"a side of the surface balance with the climate {c.climate}, which "
+                           "is not given")
+        for c in self.contacts:
+            if len(c.minus) != len(c.plus) or len(c.minus) not in (2, 3):
+                out.append(f"a joint {c.minus} | {c.plus}: two faces of 2 or 3 nodes each")
+            elif not (set(c.minus) | set(c.plus)) <= domain:
+                out.append(f"a joint {c.minus} | {c.plus} out of the domain")
+            if not (math.isfinite(c.conductance) and c.conductance >= 0.0):
+                out.append(f"the conductance of a joint {c.conductance!r} is not >= 0")
         return out
 
 
@@ -269,6 +348,10 @@ class ThermalResult:
     #: with advection (spec 034, D9): (the largest cell Peclet number, the centre of
     #: its element, how many elements pass 1); None without
     peclet: tuple | None = None
+    #: with thermosyphons (spec 035, D13): of each, the steps it worked in, the
+    #: steps, and the heat that entered by its sides (J per metre; negative: taken
+    #: out of the ground); None without
+    devices: list | None = None
 
 
 # ------------------------------------------------------------------ assembly
@@ -368,6 +451,57 @@ class Assembly:
         self._sides = self._side_parts()
         #: the advection (spec 034): constant in a stage (the velocity is), or None
         self.advection_matrix = self._advection() if system.velocity is not None else None
+        #: the joints that let the heat cross (spec 035, D4): part of the conduction
+        self.contact_matrix = self._contacts() if system.contacts else None
+        #: the surface energy balance (spec 035, D15-D22): not linear, by Picard
+        self.surface = bool(system.surfaces)
+        self._surf_sides = [(np.asarray(c.nodes), *self._side_integrals(c.nodes), c.climate)
+                            for c in system.surfaces]
+        #: a convection whose h changes with the time or that a thermosyphon switches
+        #: (spec 035, D12, D13), or a surface balance: built at every time asked
+        self.varying = self.surface or any(c.h_function is not None or c.device >= 0
+                                           for c in system.convections)
+        self.devices = len(system.thermosyphons)
+
+    def surface_at(self, t: float, temperature: np.ndarray) -> tuple[csr_matrix, np.ndarray]:
+        """The surface balance at t linear about ``temperature`` (D20): the
+        matrix int h N^T N dS and the vector int q0 N dS of every side, h and
+        q0 of ``climate.linear`` at the mean of the side (weighted by int N
+        dS); nothing without a surface balance."""
+        vector = np.zeros(self.n)
+        if not self.surface:
+            return csr_matrix((self.n, self.n)), vector
+        rows, cols, vals = [], [], []
+        for nd, vec, mat, k in self._surf_sides:
+            mean = float(vec @ temperature[nd]) / float(vec.sum())
+            h, q0 = cl.linear(self.system.climates[k], t, mean)
+            rows.append(np.repeat(nd, len(nd)))
+            cols.append(np.tile(nd, len(nd)))
+            vals.append((h * mat).ravel())
+            np.add.at(vector, nd, q0 * vec)
+        matrix = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                            shape=(self.n, self.n)).tocsr()
+        return matrix, vector
+
+    def surface_guess(self, t: float) -> list[float]:
+        """The temperatures of the air of the climates at t (a start for
+        Picard)."""
+        return [cl._at(c.air, c.air_function, t) for c in self.system.climates]
+
+    def _contacts(self) -> csr_matrix:
+        """h_j [[M, -M], [-M, M]] on the nodes (minus, plus) of every joint,
+        M = int N^T N dS over its face (spec 035, D4): its columns add up to
+        nought, as the conduction's (the balance keeps its identity)."""
+        rows, cols, vals = [], [], []
+        for c in self.system.contacts:
+            _vec, mat = self._side_integrals(c.minus)
+            nd = np.concatenate([np.asarray(c.minus), np.asarray(c.plus)])
+            block = c.conductance * np.block([[mat, -mat], [-mat, mat]])
+            rows.append(np.repeat(nd, len(nd)))
+            cols.append(np.tile(nd, len(nd)))
+            vals.append(block.ravel())
+        return coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                          shape=(self.n, self.n)).tocsr()
 
     def _advection(self) -> csr_matrix:
         """int N_i rho_w c_w q . grad N_j dV (spec 034, D3; Zienkiewicz and Taylor
@@ -406,6 +540,8 @@ class Assembly:
             d = k1[..., None, None] * self.tensor[kind.index][:, None]           # (e, g, 2, 2)
             blocks = np.einsum("eg,egca,egcd,egdb->eab", kind.factor, kind.grad, d, kind.grad)
             out = out + _scatter(kind.conn, blocks, self.n)
+        if self.contact_matrix is not None:
+            out = out + self.contact_matrix                      # spec 035, D4
         return out
 
     def capacity(self, lumped: bool = False) -> csr_matrix:
@@ -447,10 +583,14 @@ class Assembly:
                 self.system.side_fluxes]
         conv = []
         rows, cols, vals = [], [], []
+        #: every side of a convection with its integrals (spec 035: those whose h
+        #: changes, built at every time)
+        self._conv_sides = []
         for c in self.system.convections:
             vec, mat = self._side_integrals(c.nodes)
             conv.append((np.asarray(c.nodes), vec, c))
             nd = np.asarray(c.nodes)
+            self._conv_sides.append((nd, vec, mat, c))
             rows.append(np.repeat(nd, len(nd)))
             cols.append(np.tile(nd, len(nd)))
             vals.append((c.h * mat).ravel())
@@ -462,9 +602,10 @@ class Assembly:
             self.convection_matrix = csr_matrix((self.n, self.n))
         return flux, conv
 
-    def loads(self, t: float) -> dict[str, np.ndarray]:
+    def loads(self, t: float, working=None) -> dict[str, np.ndarray]:
         """The parts of f at time t: the fluxes (sides and nodes), the
-        convection (h T_m int N) and the sources."""
+        convection (h T_m int N) and the sources. ``working``: whether each
+        thermosyphon works (spec 035, D13; None: all of them)."""
         flux_sides, conv = self._sides
         flux = np.zeros(self.n)
         for nodes, vec, c in flux_sides:
@@ -473,11 +614,72 @@ class Assembly:
             flux[c.node] += _at(c.value, c.function, t)
         medium = np.zeros(self.n)
         for nodes, vec, c in conv:
-            np.add.at(medium, nodes, c.h * _at(c.medium, c.function, t) * vec)
+            if c.h_function is None and c.device < 0:
+                np.add.at(medium, nodes, c.h * _at(c.medium, c.function, t) * vec)
+            else:
+                np.add.at(medium, nodes,
+                          self._h(c, t, working) * _at(c.medium, c.function, t) * vec)
         return {"flux": flux, "convection": medium, "source": self.source()}
 
+    def _h(self, c: Convection, t: float, working) -> float:
+        """h of a side at t (spec 035, D12, D13): times its function, and 0
+        while its thermosyphon does not work."""
+        if c.device >= 0 and working is not None and not working[c.device]:
+            return 0.0
+        return _at(c.h, c.h_function, t)
+
+    def convection_at(self, t: float, working=None) -> csr_matrix:
+        """int h N^T N dS of every convection at t (spec 035): the matrix of
+        ``_side_parts`` when nothing changes it."""
+        if not self.varying or not self._conv_sides:
+            return self.convection_matrix
+        rows, cols, vals = [], [], []
+        for nd, _vec, mat, c in self._conv_sides:
+            rows.append(np.repeat(nd, len(nd)))
+            cols.append(np.tile(nd, len(nd)))
+            vals.append((self._h(c, t, working) * mat).ravel())
+        return coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                          shape=(self.n, self.n)).tocsr()
+
+    def working(self, t: float, temperature: np.ndarray) -> np.ndarray:
+        """Whether each thermosyphon works in the step that starts at t from
+        ``temperature`` (spec 035, D13): the air at its maximum or colder, and
+        the ground (the mean of its sides, weighted by int N dS) warmer than
+        the air by its difference or more."""
+        out = np.zeros(self.devices, dtype=bool)
+        for i, d in enumerate(self.system.thermosyphons):
+            sides = [(nd, vec, c) for nd, vec, _m, c in self._conv_sides if c.device == i]
+            if not sides:
+                continue
+            air = _at(sides[0][2].medium, sides[0][2].function, t)
+            weight = sum(float(vec.sum()) for _nd, vec, _c in sides)
+            ground = sum(float(vec @ temperature[nd]) for nd, vec, _c in sides) / weight
+            out[i] = air <= d.maximum and ground - air >= d.difference
+        return out
+
+    def device_heat(self, t: float, working, temperature: np.ndarray) -> np.ndarray:
+        """The heat that enters by the sides of every thermosyphon at t (W per
+        metre; negative: it takes heat out of the ground)."""
+        out = np.zeros(self.devices)
+        for nd, vec, mat, c in self._conv_sides:
+            if c.device >= 0:
+                h = self._h(c, t, working)
+                out[c.device] += h * (_at(c.medium, c.function, t) * float(vec.sum())
+                                      - float(np.sum(mat @ temperature[nd])))
+        return out
+
     def fixed_values(self, t: float) -> dict[int, float]:
-        return {c.node: _at(c.value, c.function, t) for c in self.system.fixed}
+        return {c.node: _imposed(c, t) for c in self.system.fixed}
+
+
+def _imposed(c: Fixed, t: float) -> float:
+    """The temperature of a node at t: its value times its function; with
+    n-factors (spec 035, D9), n_thawing or n_freezing times that, the
+    temperature of the air, as it is above or below 0 C."""
+    air = _at(c.value, c.function, t)
+    if c.n_freezing == 1.0 and c.n_thawing == 1.0:
+        return air
+    return (c.n_thawing if air > 0.0 else c.n_freezing) * air
 
 
 # ------------------------------------------------------------------ solving
@@ -513,9 +715,14 @@ def steady(system: ThermalSystem, t: float = 0.0, tolerance: float = TOLERANCE,
     f, Picard with tables (D15). A domain whose temperature no condition
     fixes (no temperature, no convection with h > 0) is refused (D18)."""
     asm = Assembly(system)
-    if not system.fixed and not any(c.h > 0.0 for c in system.convections):
+    if not system.fixed and not any(c.h > 0.0 for c in system.convections) and not asm.surface:
         raise ThermalError(["no temperature is imposed and no convection exchanges heat: "
                             "the steady state is not unique (spec 029, D18)"])
+    if asm.devices:
+        raise ThermalError(["a thermosyphon works by its rule, which looks at the temperature "
+                            "at the start of every step: it is solved in a transient only "
+                            "(spec 035, D13)"])
+    big_h = asm.convection_at(t)                       # spec 035: h at t
     fixed = asm.fixed_values(t)
     fixed_idx = np.array(sorted(fixed), dtype=np.int64)
     fixed_val = np.array([fixed[i] for i in fixed_idx])
@@ -525,33 +732,49 @@ def steady(system: ThermalSystem, t: float = 0.0, tolerance: float = TOLERANCE,
     f = parts["flux"] + parts["convection"] + parts["source"]
     result = ThermalResult(np.full(asm.n, np.nan), steady=True, times=[t])
     iterations, changes = 1, []
-    if not (asm.has_tables or asm.has_laws):
+    big_s, f_s = None, None
+    if not (asm.has_tables or asm.has_laws or asm.surface):
         temperature = np.zeros(asm.n)
-        big_k = asm.with_advection(asm.conduction(None) + asm.convection_matrix)
+        big_k = asm.with_advection(asm.conduction(None) + big_h)
         _solve(big_k, f, free, fixed_idx, fixed_val, temperature)
     else:
-        # Picard from a uniform field: the mean of the temperatures given
+        # Picard from a uniform field: the mean of the temperatures given (with the
+        # air of the climates, spec 035)
         given = list(fixed.values()) + [_at(c.medium, c.function, t)
                                         for c in system.convections if c.h > 0.0]
+        given += asm.surface_guess(t) if asm.surface else []
         temperature = np.full(asm.n, float(np.mean(given)))
         result.converged = False
         for iterations in range(1, max_iterations + 1):
-            big_k = asm.with_advection(asm.conduction(temperature) + asm.convection_matrix)
+            k_t = temperature if (asm.has_tables or asm.has_laws) else None
+            big_k = asm.with_advection(asm.conduction(k_t) + big_h)
+            rhs = f
+            if asm.surface:                              # spec 035, D20
+                big_s, f_s = asm.surface_at(t, temperature)
+                big_k, rhs = big_k + big_s, f + f_s
             new = temperature.copy()
-            _solve(big_k, f, free, fixed_idx, fixed_val, new)
+            _solve(big_k, rhs, free, fixed_idx, fixed_val, new)
             change = float(np.max(np.abs(new[asm.domain] - temperature[asm.domain])))
             changes.append(change)
             temperature = new
             if change < tolerance:
                 result.converged = True
                 break
+        if not result.converged and asm.surface:
+            result.warnings.append(
+                f"the surface energy balance: Picard did not converge in {max_iterations} passes "
+                f"(last change {changes[-1]:.3g} C, tolerance {tolerance:g} C): its "
+                "temperatures are not valid (spec 035, D20)")
     result.iterations, result.changes = [iterations], changes
-    residual = big_k @ temperature - f
+    residual = big_k @ temperature - f - (f_s if f_s is not None else 0.0)
     reactions = {int(i): float(residual[i]) for i in fixed_idx}
-    conv = float(np.sum(parts["convection"] - asm.convection_matrix @ temperature))
+    conv = float(np.sum(parts["convection"] - big_h @ temperature))
     result.balance = {"fixed": float(sum(reactions.values())), "convection": conv,
                       "flux": float(np.sum(parts["flux"])),
                       "source": float(np.sum(parts["source"])), "stored": 0.0}
+    if big_s is not None:
+        # the heat the surface energy balance puts in (spec 035, D21)
+        result.balance["surface"] = float(np.sum(f_s - big_s @ temperature))
     if asm.advection_matrix is not None:
         # the heat the water brings (spec 034, D10): -1^T K_adv T
         result.balance["advection"] = -float(np.sum(asm.advection_matrix @ temperature))
@@ -671,6 +894,26 @@ def _say_peclet(system: ThermalSystem, result: ThermalResult) -> None:
             "with linear elements); smaller elements along the flow do not")
 
 
+def _devices_start(asm: "Assembly", result: ThermalResult) -> None:
+    if asm.devices:
+        result.devices = [{"working_steps": 0, "steps": 0, "heat": 0.0}
+                          for _i in range(asm.devices)]
+
+
+def _devices_step(asm: "Assembly", result: ThermalResult, t0: float, t1: float, dt: float,
+                  theta: float, working, old: np.ndarray, new: np.ndarray) -> None:
+    """What every thermosyphon did in a step (spec 035, D13): whether it
+    worked, and the heat by its sides with the theta of the step."""
+    if not asm.devices:
+        return
+    heat = dt * (theta * asm.device_heat(t1, working, new)
+                 + (1.0 - theta) * asm.device_heat(t0, working, old))
+    for i, d in enumerate(result.devices):
+        d["steps"] += 1
+        d["working_steps"] += int(bool(working[i]))
+        d["heat"] += float(heat[i])
+
+
 def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: float,
               steps: int = 10, growth: float = 1.0, theta: float = 1.0, lumped: bool = False,
               tolerance: float = TOLERANCE, max_iterations: int = MAX_ITERATIONS,
@@ -716,15 +959,19 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
     balance = {"fixed": 0.0, "convection": 0.0, "flux": 0.0, "source": 0.0}
     if asm.advection_matrix is not None:
         balance["advection"] = 0.0                       # spec 034, D10
+    if asm.surface:
+        balance["surface"] = 0.0                         # spec 035, D21
     history = [_probe(temperature, probes)] if probes else []
     reactions: dict[int, float] = {}
     cache: dict = {}
     t = start
     parts0 = asm.loads(t)
-    constant_k = (None if asm.has_tables
+    constant_k = (None if asm.has_tables or asm.varying
                   else asm.with_advection(asm.conduction(None) + asm.convection_matrix))
     big_k = constant_k
     _say_peclet(system, result)
+    varying = asm.varying                       # spec 035, D12, D13
+    _devices_start(asm, result)
     for dt in sizes:
         t1 = t + float(dt)
         fixed = asm.fixed_values(t1)
@@ -732,12 +979,52 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
         fixed_val = np.array([fixed[i] for i in fixed_idx])
         free = asm.domain.copy()
         free[fixed_idx] = False
-        parts1 = asm.loads(t1)
+        working = None
+        if varying:
+            # h at the two ends of the step; a thermosyphon works in the whole step
+            # by its rule at its start (spec 035, D13)
+            working = asm.working(t, np.where(asm.domain, temperature, 0.0))
+            parts0 = asm.loads(t, working)
+            big_h0, big_h1 = asm.convection_at(t, working), asm.convection_at(t1, working)
+        parts1 = asm.loads(t1, working)
         f_theta = {k: theta * parts1[k] + (1.0 - theta) * parts0[k] for k in parts1}
         f = f_theta["flux"] + f_theta["convection"] + f_theta["source"]
         new = temperature.copy()
         iterations, changes, converged = 1, [], True
-        if asm.has_tables:
+        if varying:
+            old = np.where(asm.domain, temperature, 0.0)
+            guess = temperature.copy()
+            iterate = asm.has_tables or asm.surface
+            passes = max_iterations if iterate else 1
+            converged = not iterate
+            f_base = f
+            if asm.surface:
+                # the surface balance (spec 035, D20): the start of the step with its own
+                # temperature, the end iterated
+                big_s0, f_s0 = asm.surface_at(t, old)
+            for iterations in range(1, passes + 1):
+                at = theta * guess + (1.0 - theta) * temperature
+                cond = asm.with_advection(asm.conduction(np.where(asm.domain, at, 0.0)
+                                                         if asm.has_tables else None))
+                big_k0, big_k1 = cond + big_h0, cond + big_h1
+                f = f_base
+                if asm.surface:
+                    big_s1, f_s1 = asm.surface_at(t1, np.where(asm.domain, guess, 0.0))
+                    big_k0, big_k1 = big_k0 + big_s0, big_k1 + big_s1
+                    f = f_base + theta * f_s1 + (1.0 - theta) * f_s0
+                lhs = big_c / dt + theta * big_k1
+                rhs = (big_c / dt - (1.0 - theta) * big_k0) @ old + f
+                new = guess.copy()
+                _solve(lhs, rhs, free, fixed_idx, fixed_val, new)
+                if not iterate:
+                    break
+                change = float(np.max(np.abs(new[asm.domain] - guess[asm.domain])))
+                changes.append(change)
+                guess = new
+                if change < tolerance:
+                    converged = True
+                    break
+        elif asm.has_tables:
             converged = False
             guess = temperature.copy()
             for iterations in range(1, max_iterations + 1):
@@ -764,13 +1051,26 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
         old = np.where(asm.domain, temperature, 0.0)
         nw = np.where(asm.domain, new, 0.0)
         at = theta * nw + (1.0 - theta) * old
-        residual = big_c @ (nw - old) / dt + (big_k @ at) - f
+        if varying:
+            residual = (big_c @ (nw - old) / dt + theta * (big_k1 @ nw)
+                        + (1.0 - theta) * (big_k0 @ old) - f)
+        else:
+            residual = big_c @ (nw - old) / dt + (big_k @ at) - f
         step_reactions = {int(i): float(residual[i]) * dt for i in fixed_idx}
         for i, v in step_reactions.items():
             reactions[i] = reactions.get(i, 0.0) + v
         balance["fixed"] += sum(step_reactions.values())
-        balance["convection"] += dt * float(np.sum(f_theta["convection"]
-                                                   - asm.convection_matrix @ at))
+        if varying:
+            balance["convection"] += dt * float(np.sum(
+                theta * (parts1["convection"] - big_h1 @ nw)
+                + (1.0 - theta) * (parts0["convection"] - big_h0 @ old)))
+            if asm.surface:
+                balance["surface"] += dt * float(np.sum(
+                    theta * (f_s1 - big_s1 @ nw) + (1.0 - theta) * (f_s0 - big_s0 @ old)))
+            _devices_step(asm, result, t, t1, dt, theta, working, old, nw)
+        else:
+            balance["convection"] += dt * float(np.sum(f_theta["convection"]
+                                                       - asm.convection_matrix @ at))
         balance["flux"] += dt * float(np.sum(f_theta["flux"]))
         balance["source"] += dt * float(np.sum(f_theta["source"]))
         if asm.advection_matrix is not None:
@@ -785,8 +1085,9 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
         t, parts0 = t1, parts1
         if not converged:
             result.converged = False
+            what = "the surface energy balance" if asm.surface else "k(T)"
             result.warnings.append(
-                f"k(T): Picard did not converge at t = {t1:.6g} s in {max_iterations} passes "
+                f"{what}: Picard did not converge at t = {t1:.6g} s in {max_iterations} passes "
                 f"(last change {changes[-1]:.3g} C, tolerance {tolerance:g} C): the stage stops "
                 "there and its temperatures are not valid")
             break
@@ -961,11 +1262,14 @@ def _enthalpy_transient(system: ThermalSystem, asm: "Assembly", initial, start, 
     reactions: dict[int, float] = {}
     t = start
     varying = asm.has_tables or asm.has_laws
-    constant_k = (None if varying
+    constant_k = (None if varying or asm.varying
                   else asm.with_advection(asm.conduction(None) + asm.convection_matrix))
     if asm.advection_matrix is not None:
         balance["advection"] = 0.0                       # spec 034, D10
+    if asm.surface:
+        balance["surface"] = 0.0                         # spec 035, D21
     _say_peclet(system, result)
+    _devices_start(asm, result)
     coldest = np.inf
     lagging = []                     # (t, the last change) where Picard did not settle
     for dt in sizes:
@@ -976,23 +1280,31 @@ def _enthalpy_transient(system: ThermalSystem, asm: "Assembly", initial, start, 
         fixed_val = np.array([fixed[i] for i in fixed_idx])
         free = asm.domain.copy()
         free[fixed_idx] = False
-        parts = asm.loads(t1)
-        f = parts["flux"] + parts["convection"] + parts["source"]
         old = np.where(asm.domain, temperature, 0.0)
+        working = asm.working(t, old) if asm.varying else None          # spec 035, D13
+        big_h = asm.convection_at(t1, working)
+        parts = asm.loads(t1, working)
+        f = parts["flux"] + parts["convection"] + parts["source"]
         b = ent.value(old) + dt * f
         guess = old.copy()
         guess[fixed_idx] = fixed_val
         passes, changes, converged = 0, [], False
-        for _pass in range(max_iterations if varying else 1):
-            big_k = (asm.with_advection(asm.conduction(guess) + asm.convection_matrix)
-                     if varying else constant_k)
+        iterate = varying or asm.surface                 # spec 035, D20
+        f_s = None
+        for _pass in range(max_iterations if iterate else 1):
+            big_k = (asm.with_advection(asm.conduction(guess if varying else None) + big_h)
+                     if varying or asm.varying else constant_k)
+            if asm.surface:
+                big_s, f_s = asm.surface_at(t1, guess)
+                big_k = big_k + big_s
+                b = ent.value(old) + dt * (f + f_s)
             new, used, ok = _ncz(asm, ent, (dt * big_k).tocsr(), b, guess, fixed_idx,
                                  fixed_val, free, tolerance, max_iterations)
             passes += used
             change = float(np.max(np.abs(new[asm.domain] - guess[asm.domain])))
             changes.append(change)
             guess = new
-            converged = ok and (not varying or change < tolerance)
+            converged = ok and (not iterate or change < tolerance)
             if not ok or converged:
                 break
         if ok and not converged:
@@ -1004,17 +1316,21 @@ def _enthalpy_transient(system: ThermalSystem, asm: "Assembly", initial, start, 
             converged = True
         new = guess
         coldest = min(coldest, float(np.min(new[asm.domain])))
-        residual = ent.value(new) - ent.value(old) + dt * (big_k @ new - f)
+        residual = ent.value(new) - ent.value(old) + dt * (
+            big_k @ new - f - (f_s if f_s is not None else 0.0))
         step_reactions = {int(i): float(residual[i]) for i in fixed_idx}
         for i, v in step_reactions.items():
             reactions[i] = reactions.get(i, 0.0) + v
         balance["fixed"] += sum(step_reactions.values())
-        balance["convection"] += dt * float(np.sum(parts["convection"]
-                                                   - asm.convection_matrix @ new))
+        balance["convection"] += dt * float(np.sum(parts["convection"] - big_h @ new))
+        if f_s is not None:
+            balance["surface"] += dt * float(np.sum(f_s - big_s @ new))
         balance["flux"] += dt * float(np.sum(parts["flux"]))
         balance["source"] += dt * float(np.sum(parts["source"]))
         if asm.advection_matrix is not None:
             balance["advection"] -= dt * float(np.sum(asm.advection_matrix @ new))
+        if asm.varying:
+            _devices_step(asm, result, t, t1, dt, 1.0, working, old, new)
         result.steps.append(dt)
         result.times.append(t1)
         result.iterations.append(passes)
@@ -1037,7 +1353,8 @@ def _enthalpy_transient(system: ThermalSystem, asm: "Assembly", initial, start, 
     if lagging:
         worst = max(c for _t, c in lagging)
         result.warnings.append(
-            f"the conductivity: in {len(lagging)} step(s), the first at t = {lagging[0][0]:.6g} "
+            f"{'the conductivity or the surface balance' if asm.surface else 'the conductivity'}: "
+            f"in {len(lagging)} step(s), the first at t = {lagging[0][0]:.6g} "
             f"s, Picard did not settle in {max_iterations} passes (largest last change "
             f"{worst:.3g} C, tolerance {tolerance:g} C); those steps keep the conductivity of "
             "their last pass, and the energy is conserved all the same (Tubini et al. 2021, "
