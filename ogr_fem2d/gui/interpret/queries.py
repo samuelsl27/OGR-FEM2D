@@ -140,11 +140,16 @@ class QueryWindow(QDialog):
         self.btn_chart.setEnabled(kind != "nodes")
         self.btn_chart.setToolTip(tr("A chart needs a line, a boundary or the stages.")
                                   if kind == "nodes" else "")
+        # spec 037 (D13): the same query in every stage, one series each
+        self.btn_stages = QPushButton(tr("Chart in Every Stage..."))
+        self.btn_stages.clicked.connect(self.chart_stages)
+        self.btn_stages.setEnabled(kind in ("line", "boundary") and "trial" not in args
+                                   and "sample" not in args)
         self.btn_export = QPushButton(tr("Export Table..."))
         self.btn_export.clicked.connect(self.act_export)
         close = QPushButton(tr("Close"))
         close.clicked.connect(self.close)
-        for b in (self.btn_chart, self.btn_export, close):
+        for b in (self.btn_chart, self.btn_stages, self.btn_export, close):
             buttons.addWidget(b)
         lay.addLayout(buttons)
         self.resize(720, 520)
@@ -156,6 +161,10 @@ class QueryWindow(QDialog):
         if self.kind != "history":
             st = next((s for s in self.win.stages if s["id"] == g["stage"]), None)
             lines.append(tr("Stage: %s") % ((st or {}).get("name") or g["stage"]))
+            if g.get("reference"):                              # spec 037, D14
+                ref = next((s for s in self.win.stages if s["id"] == g["reference"]), None)
+                lines.append(tr("Difference with the stage %s: this stage less that one")
+                             % ((ref or {}).get("name") or g["reference"]))
             lines.append(tr(METHOD_TEXT.get(g["method"], g["method"])))
             for key, value in g["settings"]:
                 lines.append(f"{tr(SETTING_TEXT.get(key, key))}: {self._setting(key, value)}")
@@ -262,10 +271,45 @@ class QueryWindow(QDialog):
                 for name, (xs, ys) in by.items()]
 
     def chart(self):
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         xlabel = tr("Stage") if self.kind == "history" else tr("Distance (%s)") % self.length
         ylabel = f"{tr(self.q.name(self.m.analysis))} ({self.unit})"
         return show_xy_chart(self, self.windowTitle(), self.series(), xlabel, ylabel)
+
+    def stage_series(self) -> list[tuple[str, list, list]]:
+        """The query asked again in every stage of the results (spec 037,
+        D13): one series per stage (and per material, on a contact); a stage
+        that refuses it (a reference equal to it, say) is left out."""
+        out = []
+        for st in self.win.stages:
+            args = {k: v for k, v in self.args.items() if k != "stage"}
+            if args.get("reference") == st["id"]:
+                continue
+            try:
+                got = self.win.session.call("results_query", allow_invalid=True,
+                                            stage=st["id"], **args)
+            except OgrApiError:
+                continue
+            by: dict = {}
+            for r in got["rows"]:
+                if r["value"] is None:
+                    continue
+                by.setdefault(r.get("material"), ([], []))
+                by[r.get("material")][0].append(r["distance"] * self.lf)
+                by[r.get("material")][1].append(r["value"] * self.factor)
+            name = st["name"] or st["id"]
+            for mat, (xs, ys) in by.items():
+                label = name if len(by) == 1 or mat is None else "%s, %s" % (
+                    name, tr("material %s") % (self.m.materials[mat].name
+                                               or self.m.materials[mat].id))
+                out.append((label, xs, ys))
+        return out
+
+    def chart_stages(self):
+        from ..charts import show_chart
+        ylabel = f"{tr(self.q.name(self.m.analysis))} ({self.unit})"
+        return show_chart(self, tr("Query in Every Stage"), self.stage_series(),
+                          tr("Distance (%s)") % self.length, ylabel)
 
     # ------------------------------------------------------------ the table
     def ask_export_path(self) -> Optional[str]:

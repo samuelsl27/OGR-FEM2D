@@ -60,7 +60,7 @@ def error_curve(win, points, n: int = 20):
     series = error_curve_series(win, points, n)
     if isinstance(series, str):
         return series
-    from ogr_ui.xy_chart import show_xy_chart
+    from ..charts import show_chart as show_xy_chart
     m = win.session.model
     return show_xy_chart(win, tr("Curve of Error"), series,
                          tr("Distance along the line (%s)") % units.length_label(m),
@@ -146,7 +146,7 @@ def show_supports(win, kind: str):
     win.query_windows.append(box)
     series = supports_series(win, kind)
     if series:
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         show_xy_chart(win, box.windowTitle(), series,
                       tr("Beam") if kind == "liners" else tr("Bolt"),
                       tr("N (kN/m)") if kind == "liners" else tr("Largest N (kN)"))

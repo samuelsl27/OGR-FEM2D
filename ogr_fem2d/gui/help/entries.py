@@ -177,6 +177,10 @@ MAIN = {
 
 #: the interpretation window: action key -> what it does
 INTERPRET = {
+    'reference_stage': 'Takes from the values of the stage shown those of another stage, before the quantity is worked out: the displacement in between, the change of stress; the legend and the queries say it.',
+    'deformation_scale': 'The factor of the deformed shape: automatic (the largest displacement drawn as 5 % of the model) or the one typed; the legend says it.',
+    'deformed_contours': 'Draws the contours on the deformed shape, each element through its own displaced nodes.',
+    'deformed_mesh': 'Draws the mesh of the stage shown at x + f u: each node moved by its displacement times the factor of the deformation scale; the copies of a node at a joint move apart.',
     'display_options': 'What the canvases of both windows draw (loads, conditions, supports, joints, water, field stress, numbers of the mesh), the size of the arrows of the loads, the decimals of the coordinates and the grey scale; kept on this machine.',
     'measure': 'Two clicks: the distance between them, dx, dy and the angle from the x axis, on the status bar.',
     'next_stage': 'Shows the stage after the one shown.',
@@ -404,6 +408,10 @@ MAIN_TEXT = {
 }
 
 INTERPRET_TEXT = {
+    'reference_stage': ('Reference Stage...', ''),
+    'deformation_scale': ('Deformation Scale...', ''),
+    'deformed_contours': ('Contours on the Deformed Shape', ''),
+    'deformed_mesh': ('Deformed Mesh', ''),
     'display_options': ('Display Options...', ''),
     'measure': ('Measure', ''),
     'next_stage': ('Next Stage', 'PgDown'),

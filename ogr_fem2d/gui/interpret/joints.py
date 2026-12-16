@@ -118,7 +118,7 @@ class JointValuesDialog(QDialog):
         return [(self.joint.currentText(), xs, ys)]
 
     def chart(self):
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         key = self.quantity.currentData()
         text, q = next((t, qq) for k, t, qq in QUANTITIES if k == key)
         return show_xy_chart(self, tr("Joint Values"), self.series(key),

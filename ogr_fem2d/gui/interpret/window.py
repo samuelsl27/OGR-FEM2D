@@ -197,7 +197,8 @@ STATISTIC_NAMES = (("base", "Base (the calculation with the means)"), ("mean", "
 #: separator (the help describes every entry: spec 032, D8)
 INTERPRET_MENUS = (("Results", ("contour_options", "absolute", "-", "range_" + drawing.AUTO_STAGE,
                                  "range_" + drawing.AUTO_ALL, "range_" + drawing.CUSTOM, "-",
-                                 "refresh", "report", "-", "export_image", "copy_image", "-",
+                                 "reference_stage", "-", "refresh", "report", "-", "export_image",
+                                 "copy_image", "-",
                                  "ssr_curve", "-", "close")),
                    ("Query", ("query_line", "query_polyline", "query_boundary", "query_nodes",
                               "-", "query_history", "-", "query_delete", "query_clear")),
@@ -213,7 +214,8 @@ INTERPRET_MENUS = (("Results", ("contour_options", "absolute", "-", "range_" + d
                        "export_samples", "export_curve")),
                    ("Dynamic", ("dynamic_histories", "dynamic_solved", "-", "export_histories")),
                    ("View", ("zoom_all", "zoom_window", "pan", "limits", "-", "previous_stage",
-                             "next_stage", "-", "show_mesh", "show_yielded", "show_vectors",
+                             "next_stage", "-", "show_mesh", "deformed_mesh", "deformed_contours",
+                             "deformation_scale", "-", "show_yielded", "show_vectors",
                              "support_diagram", "-", "measure", "-", "display_options")),
                    ("Window", ("window_model",)))
 #: the methods, as the legend says them
@@ -237,6 +239,8 @@ SUPPORT_PEN = "#6a1b9a"
 #: the displacement vectors (spec 009, T18), and the size of the largest, of the model's
 VECTOR_PEN = "#1a1a1a"
 VECTOR_SHARE = 0.05
+#: the deformed mesh (spec 037, D12)
+DEFORMED_PEN = "#8e24aa"
 #: what a query picks on the canvas, said on the status bar
 PICK_TEXT = {"line": "Click the two ends of the line (Esc: cancel).",
              "polyline": "Click the vertices of the polyline; right click or Enter ends it "
@@ -286,6 +290,25 @@ class ResultsView(ModelView):
         self.free_surface: list = []
         self.face_nodes: list = []
         self.flow_conditions_shown = False
+        #: the deformed mesh shown (spec 037, D12): its nodes, at x + f u, and the
+        #: corners of its elements; and its item
+        self.deformed_mesh = None
+        self.deformed_item = None
+
+    def _draw_deformed(self) -> None:
+        self.deformed_item = None
+        if self.deformed_mesh is None:
+            return
+        from types import SimpleNamespace
+        from ..canvas.view import MeshItem
+        nodes, elements = self.deformed_mesh
+        item = MeshItem(SimpleNamespace(nodes=nodes, elements=elements))
+        pen = QPen(self.tone(QColor(DEFORMED_PEN)), 0.0)
+        pen.setCosmetic(True)
+        item._pen = pen
+        item.setZValue(2.9)
+        self.scene().addItem(item)
+        self.deformed_item = item
 
     def _draw(self) -> None:
         super()._draw()
@@ -302,6 +325,7 @@ class ResultsView(ModelView):
         if self.display.supports:
             self._draw_support_lines()
         self._draw_vectors()
+        self._draw_deformed()
         self._draw_flow_shown()
         pen = QPen(QColor(QUERY_PEN), 2.0)
         pen.setCosmetic(True)
@@ -503,6 +527,13 @@ class InterpretWindow(QMainWindow):
         self._defaulted = False
         #: the scale of the vectors drawn (model length per unit of displacement), or None
         self.vector_scale: Optional[float] = None
+        #: the deformed shape (spec 037, D12): the factor asked (None: the automatic
+        #: one) and the one drawn, with the largest displacement
+        self.deform_scale: Optional[float] = None
+        self.deform_used: Optional[float] = None
+        self.deform_largest: Optional[float] = None
+        #: the stage whose values are taken from those shown (spec 037, D14), or None
+        self.reference: Optional[str] = None
         #: the probabilistic analysis of the results (results_open's ``statistics``), and
         #: the statistic drawn (spec 027)
         self.statistics: Optional[dict] = None
@@ -623,6 +654,12 @@ class InterpretWindow(QMainWindow):
         self._mk("show_mesh", "Mesh", self.act_show_mesh).setCheckable(True)
         self._mk("show_yielded", "Yielded Points", self.act_show_yielded).setCheckable(True)
         self._mk("show_vectors", "Displacement Vectors", self.act_show_vectors).setCheckable(True)
+        # spec 037 (D12, D14): the deformed shape and the reference stage
+        self._mk("deformed_mesh", "Deformed Mesh", self.act_deformed_mesh).setCheckable(True)
+        self._mk("deformed_contours", "Contours on the Deformed Shape",
+                 lambda _on=False: self.redraw()).setCheckable(True)
+        self._mk("deformation_scale", "Deformation Scale...", self.act_deformation_scale)
+        self._mk("reference_stage", "Reference Stage...", self.act_reference_stage)
         # spec 017 (T12): the flow
         self._mk("show_flow", "Flow Lines and Free Surface", self.act_show_flow).setCheckable(True)
         self._mk("flow_results", "Flow of the Stage...", self.act_flow_results)
@@ -922,7 +959,7 @@ class InterpretWindow(QMainWindow):
         modal); None without a curve to draw."""
         if not (self.ssr or {}).get("trials"):
             return None
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         m = self.session.model
         return show_xy_chart(self, tr("Strength Reduction Curve"), self.ssr_curve_series(),
                              tr("Largest displacement during the trial (%s)")
@@ -1134,6 +1171,75 @@ class InterpretWindow(QMainWindow):
         HeatTextDialog({"stages": [got]}, "Heat of the Stage", self).exec()
         return None
 
+    # ------------------------------------------------------------ deformed (spec 037, D12, D14)
+    def by_reference(self) -> dict:
+        """``reference`` for an operation, when it applies: a stage of the
+        results (not a trial, a sample nor a statistic) and a quantity of the
+        catalogue (not of the flow nor of the heat)."""
+        from ...results import flow as rflow
+        from ...results import thermal as rthermal
+        if (self.reference is None or self.trial is not None or self.sample is not None
+                or self.drawn_statistic() != "base" or self.quantity in rflow.BY_ID
+                or self.quantity in rthermal.BY_ID or self.reference == self.stage_id):
+            return {}
+        return {"reference": self.reference}
+
+    def deformable(self) -> bool:
+        from ...results import flow as rflow
+        from ...results import thermal as rthermal
+        return (self.drawn_statistic() == "base" and self.quantity not in rflow.BY_ID
+                and self.quantity not in rthermal.BY_ID)
+
+    def act_deformed_mesh(self, on: bool) -> Optional[str]:
+        """The mesh at x + f u (or take it away). The refusal's text, or None."""
+        self.view.deformed_mesh = None
+        said = None
+        if on and self.stages:
+            try:
+                where = ({"trial": self.trial} if self.trial is not None
+                         else {"stage": self.stage_id, **self.by_reference()})
+                got = self.session.call("results_deformed", allow_invalid=True, as_arrays=True,
+                                        scale=self.deform_scale, **where)
+            except OgrApiError as err:
+                said = self._said(err)
+            else:
+                mesh = self.session.model.mesh
+                self.view.deformed_mesh = (got["nodes"],
+                                           [mesh.elements[e] for e in got["elements"]])
+                self.deform_used, self.deform_largest = got["scale"], got["largest_displacement"]
+        self.view.show_field(self.view.drawn, self.view.opacity)
+        self._legend(self.settings_of(self.quantity))
+        return said
+
+    def deformation_dialog(self):
+        from ..dialogs.display_options import DeformationScaleDialog
+        return DeformationScaleDialog(self.deform_scale, self)
+
+    def act_deformation_scale(self) -> None:
+        dlg = self.deformation_dialog()
+        if dlg.exec():
+            self.deform_scale = dlg.scale()
+            self.redraw()
+
+    def reference_dialog(self):
+        from ..dialogs.display_options import ReferenceStageDialog
+        return ReferenceStageDialog([(s["id"], s["name"] or s["id"]) for s in self.stages],
+                                    self.reference, self)
+
+    def act_reference_stage(self) -> None:
+        dlg = self.reference_dialog()
+        if dlg.exec():
+            self.set_reference(dlg.stage())
+
+    def set_reference(self, stage: Optional[str]) -> Optional[str]:
+        """Draw and ask the difference with ``stage`` (None: no reference).
+        A range of every stage becomes that of the stage shown (D14)."""
+        self.reference = stage
+        if stage is not None and self.range_mode == drawing.AUTO_ALL:
+            self._actions["range_" + drawing.AUTO_STAGE].setChecked(True)
+            self.range_mode = drawing.AUTO_STAGE
+        return self.redraw()
+
     def act_show_vectors(self, on: bool) -> Optional[str]:
         """The displacement vectors of what is shown (or take them away):
         the largest drawn as ``VECTOR_SHARE`` of the model. The refusal's
@@ -1316,11 +1422,18 @@ class InterpretWindow(QMainWindow):
         if self.range_mode == drawing.CUSTOM:
             lo, hi = sorted((s.vmin / f, s.vmax / f))
             kw.update(low=lo, high=hi)
+        if self.drawn_statistic() == "base":                    # spec 037, D12 and D14
+            kw.update(self.by_reference())
+            if self._actions["deformed_contours"].isChecked() and self.deformable():
+                kw.update(deformed=True, scale=self.deform_scale)
         try:
             got = self.session.call("results_field", **kw)
         except OgrApiError as err:
             return self._said(err)
         self.field = got
+        if got.get("scale") is not None:
+            self.deform_used = got["scale"]
+            self.deform_largest = got["largest_displacement"]
         lo, hi = (v * f for v in got["range"])
         if hi <= lo:                                     # a field of one value
             hi = lo + max(abs(lo) * 0.01, 1e-9)
@@ -1329,7 +1442,7 @@ class InterpretWindow(QMainWindow):
         # the triangles of the flow are not those of the elements (spec 017)
         from ...results import thermal as rthermal
         key = (got["stage"], got.get("trial"), got["level"], got["quantity"] in rflow.BY_ID,
-               got["quantity"] in rthermal.BY_ID)
+               got["quantity"] in rthermal.BY_ID, got.get("scale"), got.get("reference"))
         if key not in self._merges:
             self._merges[key] = merging(got["xy"], got["triangles"], got["material"])
         drawn = draw(got["xy"], got["triangles"], got["values"] * f, got["material"], s,
@@ -1340,6 +1453,8 @@ class InterpretWindow(QMainWindow):
             self.act_show_yielded(True)
         if self._actions["show_vectors"].isChecked():
             self.act_show_vectors(True)
+        if self._actions["deformed_mesh"].isChecked():
+            self.act_deformed_mesh(True)
         if self._actions["show_flow"].isChecked():
             self.act_show_flow(True)
         self.view.show_field(drawn, s.opacity)
@@ -1470,6 +1585,24 @@ class InterpretWindow(QMainWindow):
             lines.append(tr("Vectors: the largest, %s %s, drawn %s times its size") % (
                 units.number(units.to_user_value(m, self.largest_vector, UNIT_Q[qt.LENGTH])),
                 units.length_label(m), units.number(self.vector_scale)))
+        field = self.field or {}
+        if field.get("reference"):                              # spec 037, D14
+            name = next((s["name"] or s["id"] for s in self.stages
+                         if s["id"] == field["reference"]), field["reference"])
+            lines.insert(1, tr("Difference with the stage %s: this stage less that one") % name)
+        deformed = (field.get("scale") is not None
+                    or self.view.deformed_mesh is not None) and self.deform_used is not None
+        if deformed:                                            # spec 037, D12
+            lines.append(tr("Deformed shape: the displacements drawn %s times (%s); the "
+                            "largest, %s %s") % (
+                units.number(self.deform_used),
+                tr("automatic") if self.deform_scale is None else tr("typed"),
+                units.number(units.to_user_value(m, self.deform_largest or 0.0,
+                                                 UNIT_Q[qt.LENGTH])),
+                units.length_label(m)))
+            if any(j.xfem for j in m.joints) or any(n.xfem for n in m.joint_networks):
+                lines.append(tr("XFEM joints: the deformed shape does not open them (each cut "
+                                "element is drawn whole, with its own nodes)"))
         said = STATE_TEXT.get(self.state)
         if said:
             lines.insert(0, tr("NOT VALID: %s") % tr(self.state.capitalize()))
@@ -1547,6 +1680,7 @@ class InterpretWindow(QMainWindow):
         args = {"quantity": self.quantity, "kind": kind, **args}
         if kind != "history":
             args.update(self.where())
+            args.update(self.by_reference())                    # spec 037, D14
         try:
             got = self.session.call("results_query", allow_invalid=True, **args)
         except OgrApiError as err:
@@ -1953,7 +2087,7 @@ class InterpretWindow(QMainWindow):
         series = self.sensitivity_series()
         if not series:
             return None
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         has_ssr = bool((self.ssr or {}).get("trials"))
         return show_xy_chart(self, tr("Sensitivity Plot"), series,
                              tr("Value of the variable (the model's units)"),
@@ -1970,7 +2104,8 @@ class InterpretWindow(QMainWindow):
             return self.statistic_at(x, y)
         try:
             got = self.session.call("results_query", quantity=self.quantity, kind="at",
-                                    x=x, y=y, allow_invalid=True, **self.where())
+                                    x=x, y=y, allow_invalid=True, **self.where(),
+                                    **self.by_reference())
         except OgrApiError as err:
             return fem_i18n.say(getattr(err, "message", str(err)))
         m = self.session.model

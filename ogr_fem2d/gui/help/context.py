@@ -73,6 +73,9 @@ DIALOG_TOPICS = {
     "LinerForcesDialog": "calc-supports", "BoltForcesDialog": "calc-supports",
     "SupportsDialog": "calc-supports", "JointValuesDialog": "calc-joints",
     "HistoryDialog": "calc-dynamic",
+    # spec 037 (D12 to D14): the deformed shape, the reference stage and the charts
+    "DeformationScaleDialog": "interpret", "ReferenceStageDialog": "interpret",
+    "ChartWindow": "interpret",
 }
 
 

@@ -481,7 +481,7 @@ class TimeFunctionsDialog(QDialog):
         g = f.engine()
         end = g.end if g.end < float("inf") else g.delay + 4.0 / g.frequency
         ts = np.linspace(0.0, end * 1.1 if end else 1.0, 600)
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         return show_xy_chart(self, tr("Time Function"), [(f.name or f.id, ts.tolist(),
                                                           [g.value(t) for t in ts])],
                              tr("Time (s)"), tr("Value"), marker="")

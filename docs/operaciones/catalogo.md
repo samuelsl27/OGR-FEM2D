@@ -1781,6 +1781,24 @@ their limit.
 | `owner` | `int o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 
+### `results_deformed`
+
+The deformed mesh of a stage (spec 037, D12): every node at
+x + scale u (``scale`` None: the automatic one, the largest displacement
+drawn as 5 % of the mesh) and the elements active; with ``reference``
+(D14), u is the displacement since that stage. Each copy of a node at a
+joint or in an XFEM element moves with its own displacement.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `scale` | `float o None` | `None` |
+| `reference` | `str o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+| `trial` | `int o None` | `None` |
+| `as_arrays` | `bool` | `False` |
+
 ### `results_field`
 
 A quantity ready to be drawn: the triangles of every active element
@@ -1799,6 +1817,12 @@ sigma, ``k`` from -3 to 3); with a statistic, ``range_mode``
 "three_sigma" fixes the legend to mu - 3 sigma ... mu + 3 sigma.
 ``sample``: of a sample of the probabilistic analysis kept (its number,
 from 1) instead of the results (spec 027, D33).
+``deformed`` (spec 037, D12): on the deformed shape, every node at
+x + scale u (``scale`` None: the automatic one, the largest displacement
+drawn as 5 % of the mesh); the factor used is in ``scale``.
+``reference`` (spec 037, D14): the id of a stage whose values are taken
+from those of this one (the field of the difference); its legend's range
+is of this stage or custom.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1816,6 +1840,9 @@ from 1) instead of the results (spec 027, D33).
 | `statistic` | `str` | `'base'` |
 | `sample` | `int o None` | `None` |
 | `k` | `float` | `0.0` |
+| `deformed` | `bool` | `False` |
+| `scale` | `float o None` | `None` |
+| `reference` | `str o None` | `None` |
 
 ### `results_open`
 
@@ -1848,7 +1875,9 @@ every integration point, at (x, y) in the stage (at), or at (x, y)
 through the stages (history). ``trial``: of a trial of the strength
 reduction instead of a stage (its index in results_open's ssr). A
 quantity of the flow (spec 017) is asked at (x, y) only (``at``): its
-value in the triangle of the flow that holds the point.
+value in the triangle of the flow that holds the point. ``reference``
+(spec 037, D14): the id of a stage whose values are taken from those of
+this one (not with the flow, the heat, a history or a trial).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1866,6 +1895,7 @@ value in the triangle of the flow that holds the point.
 | `allow_invalid` | `bool` | `False` |
 | `trial` | `int o None` | `None` |
 | `sample` | `int o None` | `None` |
+| `reference` | `str o None` | `None` |
 
 ### `results_report`
 

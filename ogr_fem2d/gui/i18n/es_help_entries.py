@@ -424,4 +424,12 @@ ES = {
         'Pulse una anotación de texto para cambiar su texto.',
     'Click an annotation to delete it (also from its context menu).':
         'Pulse una anotación para borrarla (también desde su menú contextual).',
+    'Draws the mesh of the stage shown at x + f u: each node moved by its displacement times the factor of the deformation scale; the copies of a node at a joint move apart.':
+        'Dibuja la malla de la fase mostrada en x + f u: cada nudo movido por su desplazamiento por el factor de la escala de deformación; las copias de un nudo en una junta se separan.',
+    'Draws the contours on the deformed shape, each element through its own displaced nodes.':
+        'Dibuja los contornos sobre la deformada, cada elemento con sus propios nudos desplazados.',
+    'The factor of the deformed shape: automatic (the largest displacement drawn as 5 % of the model) or the one typed; the legend says it.':
+        'El factor de la deformada: automático (el mayor desplazamiento dibujado como el 5 % del modelo) o el escrito; la leyenda lo dice.',
+    'Takes from the values of the stage shown those of another stage, before the quantity is worked out: the displacement in between, the change of stress; the legend and the queries say it.':
+        'Resta a los valores de la fase mostrada los de otra fase, antes de calcular la magnitud: el desplazamiento entre las dos, el cambio de tensión; la leyenda y las consultas lo dicen.',
 }

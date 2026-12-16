@@ -144,7 +144,7 @@ class BoltForcesDialog(QDialog):
         return out
 
     def chart(self):
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         key = self.quantity.currentData()
         text = dict(QUANTITIES)[key]
         q = Q.FORCE if key == "N" else Q.BOND_STRENGTH

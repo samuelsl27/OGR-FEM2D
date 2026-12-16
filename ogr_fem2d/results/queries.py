@@ -439,6 +439,52 @@ class View:
         return out
 
 
+class Difference(View):
+    """A stage less a reference stage (spec 037, D14): its nodal values
+    (the displacement and the dynamic ones), its tensors and those recovered
+    at the nodes are those of the stage less those of the reference, taken
+    BEFORE a quantity is worked out, so the magnitude of the displacement is
+    that of the displacement in between and a principal stress that of the
+    change of stress. Only the elements active in both stages are active. A
+    quantity that needs the strength of the material has no difference.
+    Every query and every drawing of the stage works on it unchanged."""
+
+    #: the quantities refused: a factor of safety of a change of stress is
+    #: not a factor of anything
+    REFUSED = ("strength_factor", "ubiquitous_factor")
+
+    def __init__(self, view: View, reference: View):
+        self.base, self.reference = view, reference
+        self.results, self.stage = view.results, view.stage
+        self.mesh, self.analysis, self.info = view.mesh, view.analysis, view.info
+        self.shape = view.shape
+        self.active = view.active & reference.active
+        self.ubiquitous = view.ubiquitous
+        self._cache = {"locator": view.locator} if "locator" in view._cache else {}
+
+    def displacement(self) -> np.ndarray:
+        return self.base.displacement() - self.reference.displacement()
+
+    def nodal(self, kind: str) -> np.ndarray:
+        return self.base.nodal(kind) - self.reference.nodal(kind)
+
+    def tensor(self, kind: str) -> np.ndarray:
+        return self.base.tensor(kind) - self.reference.tensor(kind)
+
+    def recovered(self, kind: str) -> recovery.Recovered:
+        key = ("recovered", kind)
+        if key not in self._cache:
+            a, b = self.base.recovered(kind), self.reference.recovered(kind)
+            self._cache[key] = recovery.Recovered(a.values - b.values, a.source, dict(a.notes))
+        return self._cache[key]
+
+    def value(self, quantity: str, tensor, elements) -> np.ndarray:
+        if quantity in self.REFUSED:
+            raise ValueError(f"{quantity!r} needs the strength of the material: it has no "
+                             "difference with another stage")
+        return super().value(quantity, tensor, elements)
+
+
 def method_of(quantity: str) -> str:
     if qt.get(quantity).kind in qt.NODAL:
         return "finite-element field (shape functions)"

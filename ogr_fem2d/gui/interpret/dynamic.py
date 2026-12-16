@@ -168,7 +168,7 @@ class HistoryDialog(QDialog):
             self.error.setText(series)
             return series
         self.error.setText("")
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         label, unit, _s = rd.CHANNELS[self.channel.currentData()]
         chart = show_xy_chart(self.win, tr("History"), series, tr("Time (s)"),
                               f"{tr(label)} ({unit})", marker="")
@@ -187,7 +187,7 @@ class HistoryDialog(QDialog):
             self.error.setText(series)
             return series
         self.error.setText("")
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         chart = show_xy_chart(self.win, tr("Response Spectrum (damping %s %%)")
                               % units.number(self.ratio.value()), series, tr("Period (s)"),
                               tr("Acceleration (m/s2)"), marker="")

@@ -21,7 +21,14 @@ the queries of spec 005):
   T3, quadratic in a T6) is drawn exactly at every vertex;
 * every element has its own vertices: the picture is continuous inside a
   material and keeps the jump at a contact between two (spec 005, D9);
-* ``absolute`` draws the absolute value (spec 005, what it leaves to 006).
+* ``absolute`` draws the absolute value (spec 005, what it leaves to 006);
+* ``deform`` (spec 037, D12) draws the field on the deformed shape: the
+  positions go through the same map from the displaced nodes, x + f u, so
+  each node of an element is drawn at its own x + f u (identity) and the
+  copies of a node at a joint or in an XFEM element, each with its own
+  displacement, open as the joint does;
+* the field of the difference with a reference stage (spec 037, D14) is
+  this same drawing of a ``queries.Difference``.
 
 The picture is an image, not a number: what is compared with a source are
 the queries (spec 005), which interpolate exactly at the point asked; the
@@ -105,14 +112,40 @@ def subdivision(level: int) -> tuple[np.ndarray, np.ndarray]:
     return np.array(bary), np.array(tris, dtype=np.int64)
 
 
+def deformation_scale(view: View, share: float = 0.05) -> tuple[float, float]:
+    """The automatic factor of the deformed shape (spec 037, D12): the
+    largest displacement of the active elements' nodes drawn as ``share``
+    of the size of the mesh, as the displacement vectors; and that largest
+    displacement. (0, 0) when nothing moved."""
+    conn = view.mesh.elements[np.flatnonzero(view.active)]
+    u = np.nan_to_num(view.displacement()[np.unique(conn)])
+    largest = float(np.hypot(u[:, 0], u[:, 1]).max()) if len(u) else 0.0
+    nodes = np.asarray(view.mesh.nodes)
+    span = float(np.ptp(nodes, axis=0).max()) if len(nodes) else 1.0
+    return (share * span / largest if largest > 0.0 else 0.0), largest
+
+
+def deformed_nodes(view: View, scale: float) -> np.ndarray:
+    """Every node at x + f u (spec 037, D12; of a ``queries.Difference``, u
+    is the displacement since its reference, D14). A node without a
+    displacement (NaN) stays where it is."""
+    u = np.nan_to_num(view.displacement())
+    return np.asarray(view.mesh.nodes, dtype=float) + scale * u
+
+
 def field(view: View, quantity: str, level: int = DEFAULT_LEVEL,
-          absolute: bool = False) -> Field:
+          absolute: bool = False, deform: float = 0.0) -> Field:
     """The triangles of ``quantity`` in the stage of ``view`` (see the
     module's notes); no triangle for an inactive element. A quantity of the
     flow (spec 017, ``results/flow.py``) is drawn on the triangles of the
     flow; ValueError in a stage without it."""
     from . import flow as rflow
     from . import thermal as rthermal
+    from .queries import Difference
+    if (deform or isinstance(view, Difference)) and (quantity in rflow.BY_ID
+                                                     or quantity in rthermal.BY_ID):
+        raise ValueError(f"{quantity!r} is drawn on the triangles of the flow or of the heat: "
+                         "not on the deformed shape nor as a difference with another stage")
     if quantity in rflow.BY_ID:
         return rflow.FlowView(view.results, view.stage).field(quantity, absolute)
     if quantity in rthermal.BY_ID:                     # spec 029: its own elements
@@ -128,7 +161,9 @@ def field(view: View, quantity: str, level: int = DEFAULT_LEVEL,
     bary, tris = (square_subdivision(level) if conn.shape[1] in (4, 8)
                   else subdivision(level))
     n = np.array([shape.shape_functions(*b) for b in bary])          # (S, nn)
-    xy = np.einsum("sn,enk->esk", n, mesh.nodes[conn])                 # (E, S, 2)
+    nodes = (deformed_nodes(view, deform) if deform
+             else np.asarray(mesh.nodes, dtype=float))
+    xy = np.einsum("sn,enk->esk", n, nodes[conn])                      # (E, S, 2)
     if q.kind in qt.NODAL:
         at_nodes = view.nodal(q.kind)[conn]                            # (E, nn, 2)
     else:

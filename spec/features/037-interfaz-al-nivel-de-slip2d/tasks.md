@@ -46,9 +46,11 @@ la ayuda.
 
 ## Parte E — v0.0.154: interpretación
 
-- [ ] T15. **Malla deformada** (D12) con su identidad.
-- [ ] T16. **Ventana de gráficos** (D13) y consultas en varias fases.
-- [ ] T17. **Fase de referencia** (D14). Changelog v0.0.154, suite, commit.
+- [x] T15. **Malla deformada** (D12) con su identidad.
+- [x] T16. **Ventana de gráficos** (D13) y consultas en varias fases.
+- [x] T17. **Fase de referencia** (D14). Changelog v0.0.154, suite, commit.
+
+  *T15 a T17 hechas el 2026-12-16* (CHANGELOG_v0.0.154): la deformada por elemento, decisión de la propietaria; en XFEM no se abre (hallazgo).
 
 ## Parte F — v0.0.155: ajustes y cierre
 

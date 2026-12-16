@@ -196,7 +196,7 @@ class SupportsDialog(QDialog):
         return out
 
     def chart(self):
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         series = self.series()
         if not series:
             self.message.setText(tr("Nothing to chart in this stage."))
@@ -207,7 +207,7 @@ class SupportsDialog(QDialog):
     def evolution(self):
         """The quantity at the point nearest to s of the support chosen, stage
         by stage."""
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         k = self.owner.currentData()
         if k is None:
             self.message.setText(tr("Choose one support to follow a point of it."))

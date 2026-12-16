@@ -314,15 +314,21 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
                   distance: float = 0.0, side: Optional[str] = None,
                   x: Optional[float] = None, y: Optional[float] = None,
                   allow_invalid: bool = False, trial: Optional[int] = None,
-                  sample: Optional[int] = None) -> dict:
+                  sample: Optional[int] = None, reference: Optional[str] = None) -> dict:
     """A quantity along a line or polyline (points_xy; n points along it, or
     its vertices), on a boundary (at distance to a side), at every node, at
     every integration point, at (x, y) in the stage (at), or at (x, y)
     through the stages (history). ``trial``: of a trial of the strength
     reduction instead of a stage (its index in results_open's ssr). A
     quantity of the flow (spec 017) is asked at (x, y) only (``at``): its
-    value in the triangle of the flow that holds the point."""
+    value in the triangle of the flow that holds the point. ``reference``
+    (spec 037, D14): the id of a stage whose values are taken from those of
+    this one (not with the flow, the heat, a history or a trial)."""
     quantity = _quantity(quantity, flow=True)
+    if reference is not None and (quantity in rflow.BY_ID or kind == "history"
+                                  or trial is not None or sample is not None):
+        raise InvalidArgument(say("fem.field.refused", what="a difference with a stage is of a "
+                                  "stage of the results and of a quantity of the catalogue"))
     if kind not in QUERY_KINDS:
         raise unknown("query kind", kind, list(QUERY_KINDS))
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
@@ -345,6 +351,9 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
     from ...results import thermal as rthermal
     if quantity in rthermal.BY_ID:
         # the heat (spec 029): at (x, y), or along a polyline (n points, or its vertices)
+        if reference is not None:
+            raise InvalidArgument(say("fem.field.refused", what="a difference with a stage is "
+                                      "of a quantity of the catalogue, not of the heat"))
         view = _view(r, views, stage, trial, handle.project.model, sample)
         q = rthermal.get(quantity)
         if kind == "at" and x is not None and y is not None:
@@ -382,8 +391,18 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
                             "time": s.time,
                             "rows": [_row(row) for row in s.rows]} for s in h.stages]}
     view = _view(r, views, stage, trial, handle.project.model, sample)
-    q = _query(handle, view, r, quantity, kind, points_xy, n, boundary, distance, side, x, y)
-    return _query_dict(q, opened)
+    if reference is not None:                                         # spec 037, D14
+        view = queries.Difference(view, _stage_view(r, views,
+                                                    coerce_value(reference, str, "reference")))
+    try:
+        q = _query(handle, view, r, quantity, kind, points_xy, n, boundary, distance, side, x, y)
+    except ValueError as err:
+        if reference is None:
+            raise
+        raise InvalidArgument(say("fem.field.refused", what=str(err))) from None
+    out = _query_dict(q, opened)
+    out["reference"] = reference
+    return out
 
 
 @OPERATIONS.operation("results_summary", toolset="results")
@@ -472,7 +491,8 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
                   low: Optional[float] = None, high: Optional[float] = None,
                   allow_invalid: bool = False, as_arrays: bool = False,
                   trial: Optional[int] = None, statistic: str = "base",
-                  sample: Optional[int] = None, k: float = 0.0) -> dict:
+                  sample: Optional[int] = None, k: float = 0.0, deformed: bool = False,
+                  scale: Optional[float] = None, reference: Optional[str] = None) -> dict:
     """A quantity ready to be drawn: the triangles of every active element
     subdivided (level), their values and the range of the legend
     (auto_stage, auto_all or custom). With ``as_arrays`` the arrays as they
@@ -488,7 +508,13 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
     sigma, ``k`` from -3 to 3); with a statistic, ``range_mode``
     "three_sigma" fixes the legend to mu - 3 sigma ... mu + 3 sigma.
     ``sample``: of a sample of the probabilistic analysis kept (its number,
-    from 1) instead of the results (spec 027, D33)."""
+    from 1) instead of the results (spec 027, D33).
+    ``deformed`` (spec 037, D12): on the deformed shape, every node at
+    x + scale u (``scale`` None: the automatic one, the largest displacement
+    drawn as 5 % of the mesh); the factor used is in ``scale``.
+    ``reference`` (spec 037, D14): the id of a stage whose values are taken
+    from those of this one (the field of the difference); its legend's range
+    is of this stage or custom."""
     from ...results import statistics as rs
     quantity = _quantity(quantity, flow=True)
     statistic = coerce_value(statistic, str, "statistic")
@@ -511,7 +537,21 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
             rng = rs.value_range(stat_results, view.stage, quantity, statistic, range_mode, lvl,
                                  lo, hi, f, kk)
         else:
-            f = drawing.field(view, quantity, lvl, ab)
+            ref = None
+            if reference is not None:
+                if trial is not None or sample is not None:
+                    raise ValueError("a difference with a stage is of a stage of the results, "
+                                     "not of a trial nor of a sample")
+                if range_mode == drawing.AUTO_ALL:
+                    raise ValueError("the range of a difference with a stage is that of the "
+                                     "stage drawn or a custom one")
+                ref = _stage_view(r, views, coerce_value(reference, str, "reference"))
+                view = queries.Difference(view, ref)
+            f_used, largest = 0.0, None
+            if coerce_value(deformed, bool, "deformed"):
+                auto, largest = drawing.deformation_scale(view)
+                f_used = auto if scale is None else coerce_value(scale, float, "scale")
+            f = drawing.field(view, quantity, lvl, ab, f_used)
             rng = drawing.value_range(view, quantity, range_mode, lvl, ab, lo, hi,
                                       views=views, drawn=f)
     except ValueError as err:
@@ -524,12 +564,48 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
            "k": float(k) if statistic == rs.CONDITION else None, "sample": sample}
     if statistic in (rs.CV, rs.YIELD):
         out["unit"] = "dimensionless"
+    if statistic == rs.BASE:
+        out["scale"] = f_used if deformed else None
+        out["largest_displacement"] = largest
+        out["reference"] = None if ref is None else ref.info["id"]
     arrays = {"xy": f.xy, "triangles": f.triangles, "values": f.values,
               "element": f.element, "material": f.material}
     if coerce_value(as_arrays, bool, "as_arrays"):
         out.update(arrays)
     else:
         out.update({k: np.asarray(v).tolist() for k, v in arrays.items()})
+    return out
+
+
+@OPERATIONS.operation("results_deformed", toolset="results")
+def results_deformed(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
+                     scale: Optional[float] = None, reference: Optional[str] = None,
+                     allow_invalid: bool = False, trial: Optional[int] = None,
+                     as_arrays: bool = False) -> dict:
+    """The deformed mesh of a stage (spec 037, D12): every node at
+    x + scale u (``scale`` None: the automatic one, the largest displacement
+    drawn as 5 % of the mesh) and the elements active; with ``reference``
+    (D14), u is the displacement since that stage. Each copy of a node at a
+    joint or in an XFEM element moves with its own displacement."""
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    view = _view(r, views, stage, trial, handle.project.model)
+    ref = None
+    if reference is not None:
+        if trial is not None:
+            raise InvalidArgument(say("fem.field.refused", what="a difference with a stage is "
+                                      "of a stage of the results, not of a trial"))
+        ref = _stage_view(r, views, coerce_value(reference, str, "reference"))
+        view = queries.Difference(view, ref)
+    auto, largest = drawing.deformation_scale(view)
+    f = auto if scale is None else coerce_value(scale, float, "scale")
+    nodes = drawing.deformed_nodes(view, f)
+    elements = np.flatnonzero(view.active)
+    out = {"state": opened.status, "stage": view.info["id"], "scale": f, "automatic": auto,
+           "largest_displacement": largest, "reference": None if ref is None else ref.info["id"]}
+    if coerce_value(as_arrays, bool, "as_arrays"):
+        out.update(nodes=nodes, elements=elements)
+    else:
+        out.update(nodes=nodes.tolist(), elements=elements.tolist())
     return out
 
 

@@ -117,7 +117,7 @@ class LinerForcesDialog(QDialog):
         return xs, ys
 
     def chart(self):
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         key = self.quantity.currentData()
         text = dict((k, t) for k, t, _q in QUANTITIES)[key]
         q = dict((k, qq) for k, _t, qq in QUANTITIES)[key]

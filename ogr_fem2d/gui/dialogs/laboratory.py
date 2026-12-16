@@ -289,7 +289,7 @@ class LaboratoryDialog(QDialog):
             if column in lab.STRESS_COLUMNS else text
 
     def chart(self, key: str):
-        from ogr_ui.xy_chart import show_xy_chart
+        from ..charts import show_chart as show_xy_chart
         if self.result is None:
             return None
         _k, title, xc, yc = next(c for c in CURVES if c[0] == key)

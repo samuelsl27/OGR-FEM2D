@@ -78,3 +78,61 @@ class LimitsDialog(ValuesDialog):
         if values["x1"] <= values["x0"] or values["y1"] <= values["y0"]:
             return tr("The maximum must be greater than the minimum.")
         return ""
+
+
+class DeformationScaleDialog(QDialog):
+    """The factor of the deformed shape (spec 037, D12): automatic (the
+    largest displacement drawn as 5 % of the mesh) or the one typed."""
+
+    def __init__(self, scale, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Deformation Scale"))
+        lay = QVBoxLayout(self)
+        self.automatic = QCheckBox(tr("Automatic: the largest displacement drawn as 5 % of the "
+                                      "model"))
+        self.automatic.setChecked(scale is None)
+        lay.addWidget(self.automatic)
+        form = QFormLayout()
+        self.factor = QDoubleSpinBox()
+        self.factor.setRange(0.0, 1.0e9)
+        self.factor.setDecimals(3)
+        self.factor.setValue(1.0 if scale is None else float(scale))
+        self.factor.setEnabled(scale is not None)
+        self.automatic.toggled.connect(lambda on: self.factor.setEnabled(not on))
+        form.addRow(tr("Displacements drawn times"), self.factor)
+        lay.addLayout(form)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                                   | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        lay.addWidget(buttons)
+
+    def scale(self):
+        return None if self.automatic.isChecked() else float(self.factor.value())
+
+
+class ReferenceStageDialog(QDialog):
+    """The stage whose values are taken from those shown (spec 037, D14)."""
+
+    def __init__(self, stages, current, parent=None):
+        from PySide6.QtWidgets import QComboBox
+        super().__init__(parent)
+        self.setWindowTitle(tr("Reference Stage"))
+        lay = QVBoxLayout(self)
+        form = QFormLayout()
+        self.combo = QComboBox()
+        self.combo.addItem(tr("None: the values of the stage"), None)
+        for sid, name in stages:
+            self.combo.addItem(name, sid)
+        k = self.combo.findData(current)
+        self.combo.setCurrentIndex(max(k, 0))
+        form.addRow(tr("Less the values of"), self.combo)
+        lay.addLayout(form)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                                   | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        lay.addWidget(buttons)
+
+    def stage(self):
+        return self.combo.currentData()
