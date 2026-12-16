@@ -1,7 +1,7 @@
 {
   "format": "ogr-fem2d",
-  "format_version": 31,
-  "written_by": "OGR FEM2D 0.0.159",
+  "format_version": 32,
+  "written_by": "OGR FEM2D 0.0.160",
   "summary": {
     "title": "Caso 086, arcilla_healy",
     "author": "",
@@ -401,7 +401,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],
@@ -469,7 +471,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],
@@ -537,7 +541,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],
@@ -605,7 +611,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],
@@ -673,7 +681,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],
@@ -741,7 +751,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],
@@ -809,7 +821,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],
@@ -877,7 +891,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],
@@ -945,7 +961,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],
@@ -1013,7 +1031,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],
@@ -1081,7 +1101,9 @@
           "table": [
             [-3.0, 0.35714285714285715],
             [0.0, 1.0]
-          ]
+          ],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],

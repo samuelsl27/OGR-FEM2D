@@ -74,3 +74,11 @@ propone la rama corta (AGENTS.md).
 
   *T1b y T13 hechas el 2026-12-16* (CHANGELOG_v0.0.159): los tres casos cumplen, con los números del
   prototipo. T14: cerrada por la propietaria el 2026-12-16, D1–D24 aprobadas.
+
+## Ampliación — v0.0.160 (D25–D29, pedida por la propietaria el 2026-12-16)
+
+- [x] T15. **El motor**: Côté y Konrad helado con n_f y S_rf, la k_s del cuarzo, la curva de Anderson y Tice.
+- [x] T16. **El modelo, el archivo 32, las operaciones y el diálogo.**
+- [x] T17. **Los casos**: 086 rehecho y 087 (VER-THM-12, Johansen), escritos antes de medir.
+- [x] T18. **Cierre de la ampliación**: el changelog, la suite entera (2856/2857; el intermitente del
+  SSR, en verde solo) y el commit.

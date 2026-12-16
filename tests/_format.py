@@ -63,10 +63,22 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def without_32(d: dict) -> dict:
+    """``d`` without what version 32 adds (spec 033, ampliación, D29):
+    ``quartz`` and ``surface`` in ``freezing``."""
+    for x in d.get("materials", ()):
+        w = (x.get("thermal") or {}).get("freezing")
+        if isinstance(w, dict):
+            w.pop("quartz", None)
+            w.pop("surface", None)
+    return d
+
+
 def without_31(d: dict) -> dict:
     """``d`` without what version 31 adds (spec 033, D17): ``freezing`` in the
     thermal property of every material, and the constants of the water and of
-    the ice in the thermal settings."""
+    the ice in the thermal settings; and what came after."""
+    without_32(d)
     for x in d.get("materials", ()):
         if x.get("thermal") is not None:
             x["thermal"].pop("freezing", None)
@@ -179,7 +191,7 @@ def as_version_14(d: dict) -> dict:
 def as_version_13(d: dict) -> dict:
     """The content ``d`` of a file of version 15 or 14 (parsed), as version
     13 wrote it: the same dict, changed (spec 019, D15)."""
-    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31):
+    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32):
         as_version_14(d)
     for s in d["stages"]:
         s.pop("consolidation")
@@ -351,7 +363,7 @@ def lines_as_version_3(lines: list[str]) -> list[str]:
     add, and with its number: the lines version 3 wrote for the same model."""
     if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                                                                     19, 20, 21, 22, 23, 24, 25,
-                                                                    26, 27, 28, 29, 30, 31)):
+                                                                    26, 27, 28, 29, 30, 31, 32)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

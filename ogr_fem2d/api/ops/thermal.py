@@ -46,7 +46,8 @@ _FREEZING = {"porosity": float, "content": float, "dry_density": float, "curve":
              "liquidus": float, "solidus": float, "width": float, "residual": float,
              "latent": bool, "capacity": str, "solid_heat": float, "law": str,
              "solid_conductivity": float, "texture": str, "dry": str, "kappa_unfrozen": float,
-             "kappa_frozen": float, "chi": float, "eta": float}
+             "kappa_frozen": float, "chi": float, "eta": float, "quartz": float,
+             "surface": float}
 _PROPERTY = {"conductivity": float, "ratio": float, "angle": float, "capacity": float,
              "source": float, "initial": float, "expansion": float}
 UNITS = {"temperature": "C", "flux": "W/m2", "heat": "W per metre (J per metre in a transient)"}
@@ -123,7 +124,10 @@ def thermal_property_set(ws, material: str, project_id: Optional[str] = None,
     J/kg/C), law ("": the property's conductivity; "johansen" with
     solid_conductivity, texture "coarse"/"fine" and dry "natural"/"crushed";
     "cote_konrad" with solid_conductivity, kappa_unfrozen, kappa_frozen, chi and
-    eta); the values given change those it has; an empty object removes it.
+    eta; quartz, the quartz content 0 to 1, in place of solid_conductivity);
+    curve "anderson_tice" with surface, the specific surface (m2/g), liquidus 0
+    and no residual; the values given change those it has; an empty object
+    removes it.
     ``clear`` removes the property."""
     values = {k: coerce_value(v, _PROPERTY[k], k) for k, v in
               dict(conductivity=conductivity, ratio=ratio, angle=angle, capacity=capacity,

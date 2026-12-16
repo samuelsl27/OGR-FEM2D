@@ -2299,7 +2299,10 @@ or "table" with table [[T, f], ...]), liquidus (C, 0), residual (0), latent
 J/kg/C), law ("": the property's conductivity; "johansen" with
 solid_conductivity, texture "coarse"/"fine" and dry "natural"/"crushed";
 "cote_konrad" with solid_conductivity, kappa_unfrozen, kappa_frozen, chi and
-eta); the values given change those it has; an empty object removes it.
+eta; quartz, the quartz content 0 to 1, in place of solid_conductivity);
+curve "anderson_tice" with surface, the specific surface (m2/g), liquidus 0
+and no residual; the values given change those it has; an empty object
+removes it.
 ``clear`` removes the property.
 
 | Argumento | Tipo | Por defecto |

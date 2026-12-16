@@ -169,7 +169,9 @@ material (null, or the water that freezes: ``porosity``, ``content``,
 constants of the water and of the ice (``water_density``, ``latent_heat``,
 ``water_heat``, ``ice_heat``, ``water_conductivity``, ``ice_conductivity``);
 a file of an earlier version is read with no water and the constants of D13,
-and is written back as 31.
+and is written back as 31. 32 (spec 033, ampliación, D29) adds ``quartz`` and
+``surface`` to ``freezing``; a file of 31 is read without them, and is written
+back as 32.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -194,7 +196,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 31
+FORMAT_VERSION = 32
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -795,12 +797,15 @@ FREEZING = {"porosity": (_NUM, True), "content": (_NUM, True), "dry_density": (_
             "solid_conductivity": (_NUM, True), "texture": (str, False), "dry": (str, False),
             "kappa_unfrozen": (_NUM, True), "kappa_frozen": (_NUM, True), "chi": (_NUM, True),
             "eta": (_NUM, True)}
+#: what version 32 adds to ``freezing`` (spec 033, ampliación, D29)
+FREEZING_32 = {"quartz": (_NUM, True), "surface": (_NUM, True)}
 
 
 def freezing_dict(w) -> dict | None:
     if w is None:
         return None
-    return {**{k: getattr(w, k) for k in FREEZING}, "table": [list(r) for r in w.table]}
+    return {**{k: getattr(w, k) for k in FREEZING}, "table": [list(r) for r in w.table],
+            **{k: getattr(w, k) for k in FREEZING_32}}
 THERMAL_CONDITION_KEYS = ("kind", "name", "span", "vertex", "active", "values", "h", "function")
 
 
@@ -857,9 +862,10 @@ def _thermal_property(r, value, w):
 
 def _freezing(r, value, w):
     """The water that freezes of a material (file version 31), or False."""
-    o = r.obj(value, w, tuple(FREEZING) + ("table",))
+    keys = dict(FREEZING, **(FREEZING_32 if getattr(r, "version", FORMAT_VERSION) >= 32 else {}))
+    o = r.obj(value, w, tuple(keys) + ("table",))
     if o is None or not all([r.typed(o[k], f"{w}, {k}", kind, nullable=null)
-                             for k, (kind, null) in FREEZING.items()]):
+                             for k, (kind, null) in keys.items()]):
         return False
     rows = []
     for i, row in enumerate(r.lst(o["table"], f"{w}, table")):
@@ -868,7 +874,7 @@ def _freezing(r, value, w):
             return False
         rows.append(point)
     return md.FreezingWater(**{k: (float(o[k]) if kind is _NUM and o[k] is not None else o[k])
-                               for k, (kind, _n) in FREEZING.items()}, table=tuple(rows))
+                               for k, (kind, _n) in keys.items()}, table=tuple(rows))
 
 
 def _thermal(r, value, stages) -> dict:

@@ -16,7 +16,10 @@ esperado.json (``modelo``), read here and not copied.
 * **085**: Lunardini's bar 0.1 x 2 m of Tubini's Table F1, -6 C at x = 0
   (the top), one stage of 24 h; the solidus -0.1, -1 and -4 C.
 * **086** (VER-THM-11): two columns of eleven layers, S_r = 0 to 1, steady at
-  20 C and at -5 C; Côté and Konrad's law.
+  20 C and at -5 C; Côté and Konrad's law (the whole of their 2005 form since
+  the ampliación of spec 033, D25).
+* **087** (VER-THM-12, Johansen's part; spec 033, ampliación, D28): four columns
+  of eleven layers, steady at 20 C; Johansen's law with k_s from the quartz.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -37,7 +40,7 @@ from ogr_fem2d.results import calculate as calc
 
 CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
 IDS = {"084": "084-deshielo-neumann", "085": "085-tres-zonas-lunardini",
-       "086": "086-conductividad-cote-konrad"}
+       "086": "086-conductividad-cote-konrad", "087": "087-conductividad-johansen"}
 DAY = 86400.0
 
 
@@ -153,12 +156,37 @@ def model_086(soil: str) -> md.Model:
     return _temperature(m, md.Span("e", (0.0, 0.0), (w, 0.0)), temps, "base")
 
 
+def model_087(soil: str) -> md.Model:
+    c = case("087")
+    mo, s = c["modelo"], c["modelo"]["suelos"][soil]
+    sats = c["esperado"]["saturaciones"]
+    w, layer = mo["ancho"], mo["capa"]
+    levels = [round(layer * i, 12) for i in range(len(sats) + 1)]
+    materials, assignments = [], []
+    for i, sr in enumerate(sats):
+        water = md.FreezingWater(porosity=s["n"], content=round(s["n"] * sr, 12),
+                                 dry_density=s["rho_d"], law="johansen", quartz=s["q"],
+                                 texture=s["texture"], dry="natural", solidus=-1.0)
+        mid = f"s{i:02d}"
+        materials.append(md.Material(mid, f"S_r = {sr:g}", 1.0e4, 0.3,
+                                     thermal=md.ThermalProperty(freezing=water)))
+        assignments.append(((0.5 * w, layer * (i + 0.5)), mid))
+    m = _column(w, levels, materials, assignments, [md.Stage("1", "Sin helar")],
+                f"Caso 087, {soil}")
+    top = levels[-1]
+    t = [mo["temperatura"]]
+    m = _temperature(m, md.Span("e", (w, top), (0.0, top)), t, "cabeza")
+    return _temperature(m, md.Span("e", (0.0, 0.0), (w, 0.0)), t, "base")
+
+
 FILES = {("084", "modelo.ogrfem2d"): model_084,
          ("085", "modelo_01.ogrfem2d"): lambda: model_085(-0.1),
          ("085", "modelo_1.ogrfem2d"): lambda: model_085(-1.0),
          ("085", "modelo_4.ogrfem2d"): lambda: model_085(-4.0),
          ("086", "modelo_arena.ogrfem2d"): lambda: model_086("arena_fairbanks"),
-         ("086", "modelo_arcilla.ogrfem2d"): lambda: model_086("arcilla_healy")}
+         ("086", "modelo_arcilla.ogrfem2d"): lambda: model_086("arcilla_healy"),
+         **{("087", f"modelo_{soil}.ogrfem2d"): (lambda soil=soil: model_087(soil))
+            for soil in ("arena_1", "arena_2", "franco_limoso", "franco_arcillo_limoso")}}
 
 
 def file_path(k: str, name: str) -> Path:
@@ -258,6 +286,19 @@ def measure_086(soil: str) -> dict:
                for i in range(len(sats))]
         out[state] = got
     return out
+
+
+def measure_087(soil: str) -> list[float]:
+    r, m = results(model_087(soil))
+    c = case("087")
+    sats = c["esperado"]["saturaciones"]
+    nodes = np.asarray(r.mesh().nodes)
+    elements = np.asarray(r.mesh().elements)
+    centre = nodes[elements].mean(axis=1)[:, 1]
+    layer = c["modelo"]["capa"]
+    kxx = np.asarray(r.thermal(0)["conductivity"])[:, 0]
+    return [float(kxx[int(np.argmin(np.abs(centre - layer * (i + 0.5))))])
+            for i in range(len(sats))]
 
 
 if __name__ == "__main__":

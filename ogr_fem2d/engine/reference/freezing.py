@@ -28,7 +28,14 @@ Sources (read on the page, spec 033, D2; the derivations are in its
   (arXiv:1908.04579), Eqs. (1)-(7); and Côté, J. and Konrad, J.-M. (2004). On
   the assessment of the thermal conductivity of granular materials. *57th
   Canadian Geotechnical Conference*, Eqs. (2)-(4).
-* Côté and Konrad's (2005) generalized conductivity, through Dai et al.
+* Côté, J. and Konrad, J.-M. (2005). A generalized thermal conductivity model
+  for soils and construction materials. *Canadian Geotechnical Journal*
+  42(2), 443-458 (spec 033, ampliación, D25-D27): K_e, Eq. (13), p. 446; the
+  frozen saturated soil with the porosity n_f and the saturation S_rf of the
+  9 % expansion of the water that freezes, Eqs. (17)-(22), p. 447; Anderson
+  and Tice's unfrozen water, Eqs. (23)-(24), p. 447; Johansen's k_s from the
+  quartz, Eq. (27), p. 448; k_dry = chi 10^(-eta n), Eq. (28), p. 451. Before
+  the original was had, through Dai et al.
   (2019), Eqs. (12)-(13); Côté and Konrad (2004), Eqs. (8)-(9); and
   Boulanger-Martel, V., Poirier, A., Côté, J. and Bussière, B. (2018).
   Thermal conductivity of Meadowbank's mine waste rocks and tailings.
@@ -55,7 +62,11 @@ import numpy as np
 
 #: the curves of the unfrozen fraction (D6)
 LINEAR, EXPONENTIAL, TABLE = "linear", "exponential", "table"
-CURVES = (LINEAR, EXPONENTIAL, TABLE)
+#: Anderson and Tice's, of the specific surface (spec 033, D27)
+ANDERSON_TICE = "anderson_tice"
+CURVES = (LINEAR, EXPONENTIAL, TABLE, ANDERSON_TICE)
+#: the density of water of Côté and Konrad's Eq. (25) (D27)
+_RHO_W_AT = 1000.0
 #: the laws of the conductivity (D9)
 JOHANSEN, COTE_KONRAD = "johansen", "cote_konrad"
 LAWS = (JOHANSEN, COTE_KONRAD)
@@ -114,6 +125,8 @@ class Curve:
     width: float | None = None
     residual: float = 0.0
     table: tuple[tuple[float, float], ...] = ()
+    #: the specific surface of the solids (m2/g), of Anderson and Tice's curve (D27)
+    surface: float | None = None
 
     def problems(self) -> list[str]:
         out = []
@@ -131,6 +144,13 @@ class Curve:
         elif self.kind == EXPONENTIAL:
             if not (_finite(self.width) and self.width > 0.0):
                 out.append(f"the width {self.width!r} of the exponential curve is not > 0 (C)")
+        elif self.kind == ANDERSON_TICE:
+            if not (_finite(self.surface) and self.surface > 0.0):
+                out.append(f"the specific surface {self.surface!r} of Anderson and Tice's curve "
+                           "is not > 0 (m2/g)")
+            if self.liquidus != 0.0 or self.residual != 0.0:
+                out.append("Anderson and Tice's curve has its liquidus at 0 C and no residual "
+                           "fraction (Côté and Konrad 2005, Eq. 23; spec 033, D27)")
         else:
             rows = self.table
             if len(rows) < 2 or any(not (isinstance(r, tuple) and len(r) == 2 and _finite(*r))
@@ -146,8 +166,11 @@ class Curve:
         return out
 
     def fraction(self, t):
-        """f(T), the unfrozen fraction of the water."""
+        """f(T), the unfrozen fraction of the water (Anderson and Tice's needs
+        the water: ``Water.fraction``)."""
         t = np.asarray(t, dtype=float)
+        if self.kind == ANDERSON_TICE:
+            raise ValueError("Anderson and Tice's curve needs the water (Water.fraction)")
         r, tf = self.residual, self.liquidus
         if self.kind == LINEAR:
             return np.clip(r + (1.0 - r) * (t - self.solidus) / (tf - self.solidus), r, 1.0)
@@ -160,6 +183,8 @@ class Curve:
     def slope(self, t):
         """df/dT (0 where f is flat; at a corner, the slope on its right)."""
         t = np.asarray(t, dtype=float)
+        if self.kind == ANDERSON_TICE:
+            raise ValueError("Anderson and Tice's curve needs the water (Water.slope)")
         r, tf = self.residual, self.liquidus
         if self.kind == LINEAR:
             inside = (t >= self.solidus) & (t < tf)
@@ -216,12 +241,30 @@ class Law:
     kappa_frozen: float | None = None
     chi: float | None = None
     eta: float | None = None
+    #: the quartz content (0 to 1) that gives k_s by Johansen's Eq. (D26), in
+    #: place of ``solid``
+    quartz: float | None = None
+
+    @property
+    def particles(self) -> float:
+        """k_s: given, or from the quartz (Côté and Konrad 2005, Eq. 27:
+        Johansen's, 7.7^q 2.0^(1-q) for q > 0.2 and 7.7^q 3.0^(1-q) below)."""
+        if self.quartz is None:
+            return float(self.solid)
+        q = float(self.quartz)
+        return 7.7 ** q * (2.0 if q > 0.2 else 3.0) ** (1.0 - q)
 
     def problems(self, water: "Water | None" = None) -> list[str]:
         if self.kind not in LAWS:
             return [f"the law of the conductivity {self.kind!r} is not one of {LAWS}"]
         out = []
-        if not (_finite(self.solid) and self.solid > 0.0):
+        if (self.solid is None) == (self.quartz is None):
+            out.append("the conductivity of the particles is given, or its quartz content, one "
+                       "of the two (spec 033, D26)")
+        elif self.quartz is not None:
+            if not (_finite(self.quartz) and 0.0 <= self.quartz <= 1.0):
+                out.append(f"the quartz content {self.quartz!r} is not in [0, 1]")
+        elif not (_finite(self.solid) and self.solid > 0.0):
             out.append(f"the conductivity of the particles {self.solid!r} is not > 0 (W/m/C)")
         if self.kind == JOHANSEN:
             if self.texture not in TEXTURES:
@@ -270,7 +313,7 @@ class Law:
         n = porosity
         tu = np.asarray(unfrozen_water, dtype=float)
         frozen = np.asarray(frozen, dtype=bool)
-        base = self.solid ** (1.0 - n)
+        base = self.particles ** (1.0 - n)
         return np.where(frozen,
                         base * c.ice_conductivity ** (n - tu) * c.water_conductivity ** tu,
                         base * c.water_conductivity ** n)
@@ -309,12 +352,62 @@ class Water:
                                                 and self.solid_heat >= 0.0):
             out.append(f"the heat of the solids {self.solid_heat!r} is not >= 0 (J/kg/C)")
         out += self.curve.problems()
+        if self.curve.kind == ANDERSON_TICE and not (_finite(self.dry_density)
+                                                     and self.dry_density > 0.0):
+            out.append("Anderson and Tice's curve needs the dry density (kg/m3; spec 033, D27)")
         if self.law is not None:
             out += self.law.problems(self)
         return out
 
+    def _anderson_tice(self, t):
+        """theta_u of Anderson and Tice below 0 C (Côté and Konrad 2005, Eqs.
+        23-24): w_u = exp(0.2618 + 0.5519 ln S_s - 1.449 ln(-T) S_s^-0.264) %, and
+        theta_u = w_u rho_d / (100 rho_w); and its derivative."""
+        t = np.asarray(t, dtype=float)
+        ss = float(self.curve.surface)
+        b = 1.449 * ss ** -0.264
+        neg = np.where(t < 0.0, -t, 1.0)
+        w = np.exp(0.2618 + 0.5519 * math.log(ss) - b * np.log(neg))
+        theta_u = w * self.dry_density / (100.0 * _RHO_W_AT)
+        return theta_u, theta_u * (-b) / np.where(t < 0.0, t, -1.0)
+
     def fraction(self, t):
-        return self.curve.fraction(t)
+        """f(T), the unfrozen fraction of the water."""
+        if self.curve.kind != ANDERSON_TICE:
+            return self.curve.fraction(t)
+        t = np.asarray(t, dtype=float)
+        if self.content <= 0.0:
+            return np.ones(t.shape)
+        theta_u, _d = self._anderson_tice(t)
+        return np.where(t < 0.0, np.minimum(1.0, theta_u / self.content), 1.0)
+
+    def slope(self, t):
+        """df/dT."""
+        if self.curve.kind != ANDERSON_TICE:
+            return self.curve.slope(t)
+        t = np.asarray(t, dtype=float)
+        if self.content <= 0.0:
+            return np.zeros(t.shape)
+        theta_u, d = self._anderson_tice(t)
+        return np.where((t < 0.0) & (theta_u < self.content), d / self.content, 0.0)
+
+    def kink(self) -> float:
+        """Anderson and Tice's: the temperature where theta_u = theta (the
+        water starts to freeze below it)."""
+        ss = float(self.curve.surface)
+        b = 1.449 * ss ** -0.264
+        target = math.log(100.0 * _RHO_W_AT * self.content / self.dry_density)
+        return -math.exp((0.2618 + 0.5519 * math.log(ss) - target) / b)
+
+    def candidates(self) -> np.ndarray:
+        """Where the apparent capacity may have its maximum (D4)."""
+        if self.curve.kind != ANDERSON_TICE:
+            return self.curve.candidates()
+        if self.content <= 0.0:
+            return np.array([0.0])
+        k = self.kink()
+        grid = k * np.geomspace(1.0, 100.0, GRID)
+        return np.unique(np.concatenate([[k * (1.0 + 1e-9)], grid[1:]]))
 
     @property
     def components(self) -> bool:
@@ -326,7 +419,7 @@ class Water:
         t = np.asarray(t, dtype=float)
         if not self.components:
             return np.full(t.shape, float(rho_c))
-        f = self.curve.fraction(t)
+        f = self.fraction(t)
         return (self.dry_density * self.solid_heat + c.water_density * self.content
                 * (c.water_heat * f + c.ice_heat * (1.0 - f)))
 
@@ -336,7 +429,7 @@ class Water:
         t = np.asarray(t, dtype=float)
         out = self.capacity(t, rho_c, c) * (t - T_REF)
         if self.latent:
-            out = out + c.water_density * c.latent_heat * self.content * self.curve.fraction(t)
+            out = out + c.water_density * c.latent_heat * self.content * self.fraction(t)
         return out
 
     def latent_part(self, t, c: Constants):
@@ -344,12 +437,12 @@ class Water:
         t = np.asarray(t, dtype=float)
         if not self.latent:
             return np.zeros(t.shape)
-        return c.water_density * c.latent_heat * self.content * self.curve.fraction(t)
+        return c.water_density * c.latent_heat * self.content * self.fraction(t)
 
     def apparent(self, t, rho_c: float, c: Constants):
         """C_a = dh/dT = C_T + C_T' (T - T_ref) + rho_w L theta f'."""
         t = np.asarray(t, dtype=float)
-        df = self.curve.slope(t)
+        df = self.slope(t)
         out = self.capacity(t, rho_c, c)
         if self.components:
             out = out + c.water_density * self.content * (c.water_heat - c.ice_heat) * df * (
@@ -368,10 +461,22 @@ class Water:
     def conductivity(self, t, c: Constants):
         """k1 of the law at the temperatures ``t`` (D9)."""
         t = np.asarray(t, dtype=float)
-        f = self.curve.fraction(t)
+        f = self.fraction(t)
         frozen = f < 1.0
-        s = self.content / self.porosity
+        n, theta = self.porosity, self.content
+        theta_u = theta * f
         law = self.law
-        k_dry = law.dry_conductivity(self.porosity, self.dry_density)
-        k_sat = law.saturated(self.porosity, self.content * f, frozen, c)
-        return k_dry + law.kersten(np.full(t.shape, s), frozen) * (k_sat - k_dry)
+        k_dry = law.dry_conductivity(n, self.dry_density)
+        s = np.full(t.shape, theta / n)
+        if law.kind == COTE_KONRAD:
+            # D25: Côté and Konrad (2005), Eqs. (19) and (22): with ice, the porosity and
+            # the saturation of the soil whose water grew 9 % in volume as it froze
+            ice = theta - theta_u
+            n_f = np.where(frozen, (n + 0.09 * ice) / (1.0 + 0.09 * ice), n)
+            s = np.where(frozen, (1.09 * theta - 0.09 * theta_u) / (n + 0.09 * ice), s)
+            k_sat = np.where(frozen, law.particles ** (1.0 - n_f) * c.ice_conductivity
+                             ** (n_f - theta_u) * c.water_conductivity ** theta_u,
+                             law.particles ** (1.0 - n) * c.water_conductivity ** n)
+        else:
+            k_sat = law.saturated(n, theta_u, frozen, c)
+        return k_dry + law.kersten(s, frozen) * (k_sat - k_dry)

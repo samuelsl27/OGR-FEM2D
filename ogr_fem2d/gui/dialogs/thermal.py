@@ -61,7 +61,8 @@ CONSTANTS = (("water_density", "Density of water ρ_w (kg/m³)"),
 #: the curves, the capacities and the laws of the water that freezes (spec 033), said
 CURVES = (("linear", "Linear between the liquidus and the solidus"),
           ("exponential", "Exponential (McKenzie et al. 2007)"),
-          ("table", "A table of the unfrozen fraction"))
+          ("table", "A table of the unfrozen fraction"),
+          ("anderson_tice", "Anderson and Tice, of the specific surface (Côté and Konrad 2005)"))
 CAPACITIES = (("constant", "The heat capacity ρc above, frozen or not"),
               ("components", "By components: solids, water and ice (TM 5-852-6)"))
 LAWS = (("", "The conductivity above (constant or its table)"),
@@ -76,7 +77,9 @@ WATER_NUMBERS = (("porosity", "Porosity n"), ("content", "Water content θ (wate
                  ("solid_heat", "Specific heat of the solids c_s (J/kg/°C)"),
                  ("solid_conductivity", "Conductivity of the particles k_s (W/m/°C)"),
                  ("kappa_unfrozen", "κ unfrozen"), ("kappa_frozen", "κ frozen"),
-                 ("chi", "χ of the dry soil (W/m/°C)"), ("eta", "η of the dry soil"))
+                 ("chi", "χ of the dry soil (W/m/°C)"), ("eta", "η of the dry soil"),
+                 ("quartz", "Quartz content q (0 to 1; in place of k_s)"),
+                 ("surface", "Specific surface S_s (m²/g)"))
 #: their short names on the canvas
 SHORT = {md.THERMAL_TEMPERATURE: "T", md.THERMAL_FLUX: "q", md.THERMAL_NODAL_FLUX: "Q",
          md.THERMAL_CONVECTION: "h"}
@@ -246,10 +249,10 @@ class ThermalPropertyDialog(QDialog):
             self.boxes[key] = QLineEdit()
         rows = (("porosity", None), ("content", None), ("dry_density", None),
                 ("curve", "Curve of the unfrozen fraction"), ("liquidus", None),
-                ("solidus", None), ("width", None), ("residual", None),
+                ("solidus", None), ("width", None), ("surface", None), ("residual", None),
                 ("table", "Unfrozen fraction with the temperature"),
                 ("latent", None), ("capacity", "Heat capacity"), ("solid_heat", None),
-                ("law", "Conductivity"), ("solid_conductivity", None),
+                ("law", "Conductivity"), ("solid_conductivity", None), ("quartz", None),
                 ("texture", "Johansen's texture"), ("dry", "Johansen's dry soil"),
                 ("kappa_unfrozen", None), ("kappa_frozen", None), ("chi", None), ("eta", None))
         labels = dict(WATER_NUMBERS)
@@ -310,8 +313,11 @@ class ThermalPropertyDialog(QDialog):
         curve, capacity, law = (self.combos[k].currentData() for k in
                                 ("curve", "capacity", "law"))
         shown = {"solidus": curve == "linear", "width": curve == "exponential",
-                 "table": curve == "table", "solid_heat": capacity == "components",
-                 "solid_conductivity": bool(law), "texture": law == "johansen",
+                 "table": curve == "table", "surface": curve == "anderson_tice",
+                 "liquidus": curve != "anderson_tice", "residual": curve != "anderson_tice",
+                 "solid_heat": capacity == "components",
+                 "solid_conductivity": bool(law), "quartz": bool(law),
+                 "texture": law == "johansen",
                  "dry": law == "johansen",
                  **{k: law == "cote_konrad" for k in ("kappa_unfrozen", "kappa_frozen", "chi",
                                                       "eta")}}

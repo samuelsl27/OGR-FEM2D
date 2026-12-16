@@ -1,7 +1,7 @@
 {
   "format": "ogr-fem2d",
-  "format_version": 31,
-  "written_by": "OGR FEM2D 0.0.159",
+  "format_version": 32,
+  "written_by": "OGR FEM2D 0.0.160",
   "summary": {
     "title": "Caso 085, sólidus -1 °C",
     "author": "",
@@ -113,7 +113,9 @@
           "kappa_frozen": null,
           "chi": null,
           "eta": null,
-          "table": []
+          "table": [],
+          "quartz": null,
+          "surface": null
         }
       },
       "variations": [],

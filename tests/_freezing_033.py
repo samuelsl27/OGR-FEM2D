@@ -124,3 +124,36 @@ def cote_konrad(ks, n, theta, theta_u, frozen, kappa_u, kappa_f, chi, eta, kw=0.
     ke = kappa * s / (1 + (kappa - 1) * s)
     k_dry = chi * 10 ** (-eta * n)
     return k_dry + ke * (_saturated(ks, n, theta_u, frozen, kw, ki) - k_dry)
+
+
+# ------------------------------------------------ spec 033, ampliación (D25-D27)
+def cote_konrad_2005(ks, n, theta, theta_u, frozen, kappa_u, kappa_f, chi, eta, kw=0.6,
+                     ki=2.24):
+    """Côté and Konrad (2005), typed from the page: k_dry, Eq. (28), with the n of
+    Eq. (15); unfrozen, k_sat of Eq. (14) and K_e of Eq. (13) with S_r = theta / n;
+    frozen with ice, the porosity n_f of Eq. (19), the saturation S_rf of Eq.
+    (22), k_sat(f) of Eq. (18) and K_e with S_rf and kappa_f."""
+    k_dry = chi * 10 ** (-eta * n)
+    if frozen and theta > theta_u:
+        sru_nu = theta                                            # S_ru n_u
+        n_f = (n + 0.09 * (sru_nu - theta_u)) / (1 + 0.09 * (sru_nu - theta_u))
+        s = (1.09 * sru_nu - 0.09 * theta_u) / (n + 0.09 * (sru_nu - theta_u))
+        k_sat = ks ** (1 - n_f) * ki ** (n_f - theta_u) * kw ** theta_u
+        kappa = kappa_f
+    else:
+        s, k_sat, kappa = theta / n, ks ** (1 - n) * kw ** n, kappa_u
+    ke = kappa * s / (1 + (kappa - 1) * s)
+    return k_dry + ke * (k_sat - k_dry)
+
+
+def quartz_particles(q):
+    """Johansen's k_s of the quartz, Côté and Konrad (2005), Eq. (27)."""
+    return 7.7 ** q * 2.0 ** (1 - q) if q > 0.2 else 7.7 ** q * 3.0 ** (1 - q)
+
+
+def anderson_tice(temperature, surface, dry_density):
+    """theta_u of Côté and Konrad (2005), Eqs. (23)-(24), rho_w = 1000: w_u (%) =
+    exp(0.2618 + 0.5519 ln S_s - 1.449 ln(-T) S_s^-0.264)."""
+    w = math.exp(0.2618 + 0.5519 * math.log(surface)
+                 - 1.449 * math.log(-temperature) * surface ** -0.264)
+    return w * dry_density / (100.0 * 1000.0)

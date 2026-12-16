@@ -684,3 +684,9 @@ cuando está activo, con el material o la propiedad de cada variable por su luga
   claves y `table`) y las constantes del agua y del hielo en `thermal`. Un archivo de la 30 se lee sin
   agua y con las constantes de D13, y se escribe como 31. La huella lleva el agua solo si algún
   material la tiene, y con ella las constantes: un modelo sin agua guarda su huella.
+
+### Versión 32 (spec 033, ampliación, D29)
+
+- `quartz` (el contenido de cuarzo, que da la k de las partículas) y `surface` (la superficie específica
+  de la curva de Anderson y Tice, m²/g) en `freezing`. Un archivo de la 31 se lee sin ellos y se escribe
+  como 32.

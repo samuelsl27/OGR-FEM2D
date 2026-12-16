@@ -195,5 +195,5 @@ TOPICS = (
            'Dai et al. (2019)',),
           (
            'The liquidus at 0 °C and no residual fraction; the latent heat on; the constants of the water and of the ice of Tubini et al. (2021) and Côté and Konrad (2004); a transient with water needs θ = 1 and the lumped capacity.',),
-          ('084', '085', '086')),
+          ('084', '085', '086', '087')),
 )

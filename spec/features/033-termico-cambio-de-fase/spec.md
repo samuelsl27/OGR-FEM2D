@@ -1,5 +1,8 @@
 # Spec 033 — Térmico: cambio de fase y leyes de propiedades térmicas
 
+> **Ampliada el 2026-12-16** (v0.0.160, D25–D29, «Incorpóralo aquí»): el original de Côté y Konrad
+> (2005): su suelo helado completo, la k_s del cuarzo, Anderson y Tice; 086 rehecho y 087 nuevo, cumplen.
+>
 > **Cerrada por la propietaria el 2026-12-16** («Apruebo y cierra»): D1–D24 aprobadas; hecha en
 > v0.0.156 a v0.0.159 (commit 76a2eef). Quedan dichos, sin hacer: el test de cancelación que compara
 > con el reloj fuera del tramo en serie y el banco sin correr (CHANGELOG_v0.0.159).
@@ -139,6 +142,20 @@ Bajadas el 2026-12-16 de copias abiertas, leídas **sobre la página** y anotada
 
 **La duda 6** (el hielo y la deformación térmica de la 030) queda en D23: la α de cada material no
 cambia con el hielo y no hay levantamiento por helada.
+
+## Ampliación del 2026-12-16 (v0.0.160)
+
+> **Pedida por la propietaria después del cierre** («Incorpóralo aquí»), cuando consiguió **Côté y Konrad
+> (2005)** y **Kersten (1949)** (`Bibliografia/13_…`, anotados en el `00_LEEME.md`). El original de Côté y
+> Konrad resuelve tres cosas que D23 dejaba fuera por falta de fuente o por fuentes en desacuerdo.
+
+| # | Qué | Decisión | Por qué |
+|---|---|---|---|
+| D25 | El suelo helado de Côté y Konrad | **Su forma completa** (C&K 2005, ecs. 17–22, pág. 447): con hielo, **la porosidad helada n_f** (el 9 % de aumento de volumen del agua que se hiela: n_f = (n + 0.09(θ − θ_u))/(1 + 0.09(θ − θ_u)), ec. 19) y **la saturación helada S_rf** = (1.09θ − 0.09θ_u)/(n + 0.09(θ − θ_u)) (ec. 22); k_sat(f) = k_s^(1−n_f) k_i^(n_f−θ_u) k_w^θ_u (ec. 18) y K_e con S_rf y κ_f; k_dry con la n sin helar (ec. 28, con la n de la ec. 15). **Solo en la ley de Côté y Konrad**: Johansen sigue con n y S_r, como lo escriben Dai et al. y T12 (su k_sat helado no lleva el 9 %) | Es su modelo; el caso 086 helado no era su forma (hallazgo del 2026-12-16) |
+| D26 | La k de las partículas desde el cuarzo | **La de Johansen** (C&K 2005, ec. 27, pág. 448): k_s = 7.7^q · 2.0^(1−q) si q > 0.2, 7.7^q · 3.0^(1−q) si q ≤ 0.2; **q, el contenido de cuarzo** (0 a 1), en las dos leyes, **o** k_s dada, una de las dos (regla 7) | Resuelve el 8.8 de Dai et al.: es 7.7 (cuarzo 7.69) |
+| D27 | La curva de Anderson y Tice | **La de C&K 2005, ec. (23)** (pág. 447): ln w_u = 0.2618 + 0.5519 ln S_s − 1.449 ln(−T) S_s^(−0.264), w_u en % de peso, T en °C bajo 0, S_s la superficie específica (m²/g); θ_u = w_u ρ_d/(100 ρ_w) (ec. 24, ρ_w = 1000 kg/m³ como en su ec. 25), **f = min(1, θ_u/θ)**. **La líquidus es 0 °C** (la ecuación no tiene otra) y sin fracción residual: otro valor se niega (regla 7) | Con su signo, w_u baja al enfriar (la duda de T12) |
+| D28 | Los casos | **086 rehecho** con D25 (su helado, ahora la forma completa de C&K: lo esperado, calculado de nuevo antes de medir); **087 (VER-THM-12, Johansen)**: la k de Johansen de los cuatro suelos de la ficha con su cuarzo, frente a la forma escrita aparte, al redondeo. Lu et al. (2007), fuera (sin fuente) | Reglas 1 y 8 |
+| D29 | El archivo y la versión | **El archivo 32** (`quartz` y `surface` en `freezing`; lee la 31 sin ellos); **v0.0.160** | La 31 ya está publicada |
 
 ## Depende de
 

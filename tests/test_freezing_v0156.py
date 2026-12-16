@@ -184,15 +184,16 @@ class TestTheConductivities:
 
     def test_cote_konrad_with_the_sand_of_thm_11(self):
         """Fairbanks sand of the sheet (Table 11.1): k_s 5.3, kappa 4.6 / 1.7, chi
-        0.75, eta 1.2, n 0.29."""
+        0.75, eta 1.2, n 0.29. Frozen, the whole form of Côté and Konrad (2005), with
+        the 9 % of the water that freezes (spec 033, ampliación, D25)."""
         law = fz.Law(fz.COTE_KONRAD, 5.3, kappa_unfrozen=4.6, kappa_frozen=1.7, chi=0.75,
                      eta=1.2)
         for s in (0.0, 0.1, 0.5, 0.9, 1.0):
             w = fz.Water(0.29, 0.29 * s, 1900.0, fz.Curve(fz.LINEAR, 0.0, -3.0), law=law)
             for t in (20.0, -5.0):
                 f = float(w.fraction(t))
-                exp = ref.cote_konrad(5.3, 0.29, 0.29 * s, 0.29 * s * f, f < 1.0, 4.6, 1.7,
-                                      0.75, 1.2)
+                exp = ref.cote_konrad_2005(5.3, 0.29, 0.29 * s, 0.29 * s * f, f < 1.0, 4.6,
+                                           1.7, 0.75, 1.2)
                 assert math.isclose(float(w.conductivity(t, C)), exp, rel_tol=1e-12)
 
     def test_the_limits(self):
@@ -202,9 +203,11 @@ class TestTheConductivities:
         assert math.isclose(float(dry.conductivity(20.0, C)), 0.75 * 10 ** (-1.2 * 0.42))
         wet = replace(dry, content=0.42)
         assert math.isclose(float(wet.conductivity(20.0, C)), 2.8 ** 0.58 * 0.6 ** 0.42)
-        # all frozen, no unfrozen water: the solids and the ice
+        # all frozen, no unfrozen water: the solids and the ice, with the porosity of the
+        # soil whose water grew 9 % (Côté and Konrad 2005, Eq. 17; D25)
         ice = replace(wet, curve=fz.Curve(fz.LINEAR, 0.0, -3.0, residual=0.0))
-        assert math.isclose(float(ice.conductivity(-5.0, C)), 2.8 ** 0.58 * 2.24 ** 0.42)
+        n_f = 1.09 * 0.42 / (1 + 0.09 * 0.42)
+        assert math.isclose(float(ice.conductivity(-5.0, C)), 2.8 ** (1 - n_f) * 2.24 ** n_f)
 
     def test_bad_laws_are_said(self):
         assert fz.Law(fz.JOHANSEN, None).problems()

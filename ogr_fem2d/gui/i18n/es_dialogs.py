@@ -2560,6 +2560,12 @@ ES = {
     'No thermal property': 'Sin propiedad térmica',
     'Thermal expansion α (1/°C)': 'Dilatación térmica α (1/°C)',
     # spec 033: the water that freezes
+    'Anderson and Tice, of the specific surface (Côté and Konrad 2005)':
+        'Anderson y Tice, de la superficie específica (Côté y Konrad 2005)',
+    'Quartz content q (0 to 1; in place of k_s)':
+        'Contenido de cuarzo q (0 a 1; en lugar de k_s)',
+    'Specific surface S_s (m²/g)':
+        'Superficie específica S_s (m²/g)',
     'The water and the ice (the water that freezes)':
         'El agua y el hielo (el agua que se hiela)',
     'ρ_w, L, c_w and c_i: Tubini et al. (2021), Table E1; k_w and k_i: Côté and Konrad (2004). They go with the result.':

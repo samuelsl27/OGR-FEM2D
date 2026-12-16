@@ -152,8 +152,11 @@ def freezing_problems(w) -> list[str]:
     if w.law != "cote_konrad" and any(v is not None for v in (w.kappa_unfrozen, w.kappa_frozen,
                                                               w.chi, w.eta)):
         out.append("kappa, chi and eta are Côté and Konrad's (rule 7)")
-    if not w.law and w.solid_conductivity is not None:
-        out.append("the conductivity of the particles goes with a law of conductivity (rule 7)")
+    if not w.law and (w.solid_conductivity is not None or w.quartz is not None):
+        out.append("the conductivity of the particles and the quartz go with a law of "
+                   "conductivity (rule 7)")
+    if w.curve != "anderson_tice" and w.surface is not None:
+        out.append("the specific surface is Anderson and Tice's curve's (rule 7)")
     if w.curve != "linear" and w.solidus is not None:
         out.append("the solidus is the linear curve's (rule 7)")
     if w.curve != "exponential" and w.width is not None:
@@ -172,11 +175,12 @@ def engine_water(w: md.FreezingWater) -> fz.Water:
     curve = fz.Curve(w.curve, float(w.liquidus),
                      None if w.solidus is None else float(w.solidus),
                      None if w.width is None else float(w.width), float(w.residual),
-                     tuple((float(a), float(b)) for a, b in w.table))
+                     tuple((float(a), float(b)) for a, b in w.table),
+                     None if w.surface is None else float(w.surface))
     law = None
     if w.law:
         law = fz.Law(w.law, w.solid_conductivity, w.texture, w.dry, w.kappa_unfrozen,
-                     w.kappa_frozen, w.chi, w.eta)
+                     w.kappa_frozen, w.chi, w.eta, w.quartz)
     return fz.Water(float(w.porosity), float(w.content),
                     0.0 if w.dry_density is None else float(w.dry_density), curve,
                     bool(w.latent),
@@ -213,7 +217,9 @@ def freezing_notes(m: md.Model) -> dict:
             "curve": w.curve, "liquidus": w.liquidus, "solidus": w.solidus, "width": w.width,
             "residual": w.residual, "table": [list(r) for r in w.table], "latent": w.latent,
             "capacity": w.capacity, "solid_heat": w.solid_heat, "law": w.law or "property",
-            **({"solid_conductivity": w.solid_conductivity} if w.law else {}),
+            **({"solid_conductivity": w.solid_conductivity, "quartz": w.quartz} if w.law
+               else {}),
+            **({"surface": w.surface} if w.curve == "anderson_tice" else {}),
             **({"texture": w.texture, "dry": w.dry} if w.law == "johansen" else {}),
             **({"kappa_unfrozen": w.kappa_unfrozen, "kappa_frozen": w.kappa_frozen,
                 "chi": w.chi, "eta": w.eta} if w.law == "cote_konrad" else {})}

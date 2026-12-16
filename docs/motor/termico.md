@@ -160,3 +160,10 @@ prueba de convergencia es para volúmenes finitos).
 **El balance**: almacenado = Σᵢ[Hᵢ(T_fin) − Hᵢ(T_ini)], igual a lo que entra a la tolerancia; su
 **parte latente**, aparte (`balance["latent"]`). **El estacionario** no tiene almacenamiento: Picard con
 las leyes. **Los campos** (`water_fields`): f, θ_u y θ_i de cada elemento en su centro.
+
+**La ampliación** (spec 033, D25–D29; Côté y Konrad 2005, el original): en la ley de Côté y Konrad, **el
+suelo helado lleva el 9 % del agua que se hiela**: la porosidad helada n_f y la saturación helada S_rf
+(ecs. 19 y 22) en k_sat(f) y en K_e; Johansen sigue con n y S_r. **La k de las partículas, dada o desde
+el cuarzo** (ec. 27: 7.7^q 2.0^(1−q), o 3.0 con q ≤ 0.2). **La curva de Anderson y Tice** (ecs. 23–24),
+de la superficie específica, con la líquidus en 0 °C: f = min(1, θ_u/θ), y T* en el codo donde el agua
+empieza a helarse.

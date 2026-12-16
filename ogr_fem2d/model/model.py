@@ -1555,7 +1555,7 @@ THERMAL_INITIALS = (THERMAL_UNIFORM, THERMAL_STEADY)
 
 #: the curves of the unfrozen fraction, the capacities and the laws of the conductivity of
 #: the water that freezes (spec 033, D6, D7, D9; the values of engine/reference/freezing.py)
-FREEZING_CURVES = ("linear", "exponential", "table")
+FREEZING_CURVES = ("linear", "exponential", "table", "anderson_tice")
 FREEZING_CAPACITIES = ("constant", "components")
 FREEZING_LAWS = ("", "johansen", "cote_konrad")
 FREEZING_TEXTURES = ("coarse", "fine")
@@ -1568,13 +1568,14 @@ class FreezingWater:
     n, its volumetric water content theta (water and ice, as water; <= n) and
     its dry density (kg/m3); the curve of its unfrozen fraction (FREEZING_CURVES:
     the liquidus T_f, 0 C by default, with the solidus T_s, or the width w, or
-    the ``table`` of (T, f); the residual fraction, 0 by default); the latent
+    the ``table`` of (T, f), or Anderson and Tice's with the specific
+    ``surface``, m2/g; the residual fraction, 0 by default); the latent
     heat (on by default); the capacity (FREEZING_CAPACITIES: the material's
     constant rho c, or by components with the heat of its solids c_s, J/kg/C);
     and the law of its conductivity (FREEZING_LAWS: "" keeps the constant or the
     table of the property; Johansen's or Côté and Konrad's with the conductivity
-    of the particles, W/m/C, and their parameters). Every value goes with the
-    result (rule 12)."""
+    of the particles, W/m/C, or their ``quartz`` content, and their
+    parameters). Every value goes with the result (rule 12)."""
     porosity: float | None = None
     content: float | None = None
     dry_density: float | None = None
@@ -1595,6 +1596,10 @@ class FreezingWater:
     kappa_frozen: float | None = None
     chi: float | None = None
     eta: float | None = None
+    #: spec 033, ampliación (D26, D27): the quartz content that gives the conductivity
+    #: of the particles, and the specific surface of Anderson and Tice's curve
+    quartz: float | None = None
+    surface: float | None = None
 
 
 @dataclass(frozen=True)

@@ -720,7 +720,7 @@ class _Enthalpy:
             signature.setdefault(tuple(c for c, s in enumerate(member) if i in s), []).append(i)
         for sig, nodes in signature.items():
             nodes = np.asarray(nodes)
-            cands = np.unique(np.concatenate([self.classes[c][0].curve.candidates()
+            cands = np.unique(np.concatenate([self.classes[c][0].candidates()
                                               for c in sig]))
             ca = np.repeat(self.linear[nodes][:, None], len(cands), axis=1)
             for c in sig:
