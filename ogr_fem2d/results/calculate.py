@@ -321,7 +321,8 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
     # stresses: Jaeger, Cook and Zimmerman 2007, §7.8)
     from ..model import thermal as _thermal
     _thermal.check(m)
-    heat = _thermal.stages(m) if _thermal.enabled(m) else None
+    # with the advection (spec 034), each stage with the velocity of its flow
+    heat = _thermal.stages(m, flows=flows) if _thermal.enabled(m) else None
     strains = None
     if _thermal.expands(m):
         solved = list(heat)

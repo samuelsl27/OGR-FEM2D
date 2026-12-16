@@ -1679,6 +1679,9 @@ class ThermalSettings:
     ice_heat: float = 2108.0
     water_conductivity: float = 0.6
     ice_conductivity: float = 2.24
+    #: the heat the water carries (spec 034, D7): the Darcy velocity of the flow of every
+    #: stage in the equation of the heat; it needs the flow of every stage of the heat
+    advection: bool = False
 
 
 @dataclass(frozen=True)

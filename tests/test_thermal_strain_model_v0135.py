@@ -253,7 +253,7 @@ class TestTheFile:
             p = Path(d) / "a.ogrfem2d"
             ogr_file.write(m, p)
             data = json.loads(p.read_text(encoding="utf-8"))
-            assert data["format_version"] == 32
+            assert data["format_version"] == 33
             back = ogr_file.read(p)
             assert back.materials[0].thermal.expansion == ALPHA
             assert back.liner_properties[0].expansion == 2.0 * ALPHA

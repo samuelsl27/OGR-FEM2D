@@ -110,4 +110,10 @@ ES = {
         'El agua que se hiela: su fracción no helada (lineal, exponencial o en tabla), su calor latente en la entalpía, resuelta por NCZ para que la energía se conserve sea cual sea el paso, la capacidad calorífica por componentes y la conductividad de Johansen o de Côté y Konrad, helada y sin helar.',
     'The liquidus at 0 °C and no residual fraction; the latent heat on; the constants of the water and of the ice of Tubini et al. (2021) and Côté and Konrad (2004); a transient with water needs θ = 1 and the lumped capacity.':
         'La líquidus a 0 °C y sin fracción residual; el calor latente activado; las constantes del agua y del hielo de Tubini et al. (2021) y de Côté y Konrad (2004); un transitorio con agua pide θ = 1 y la capacidad concentrada.',
+    'Heat: the water that carries it':
+        'Calor: el agua que lo lleva',
+    'The heat the water carries: the Darcy velocity of the flow of every stage in the equation of the heat (forced convection), steady or transient, with water that freezes or without it; the heat it brings in the balance, and the cell Péclet number said where it passes 1.':
+        'El calor que lleva el agua: la velocidad de Darcy del flujo de cada fase en la ecuación del calor (convección forzada), estacionario o transitorio, con agua que se hiela o sin ella; el calor que trae, en el balance, y el número de Péclet de celda, dicho donde pasa de 1.',
+    'Off; ρ_w and c_w of the constants of the water; Galerkin without stabilization; with a transient flow, the velocity at the end of the stage.':
+        'Desactivada; ρ_w y c_w de las constantes del agua; Galerkin sin estabilización; con un flujo transitorio, la velocidad del final de la fase.',
 }

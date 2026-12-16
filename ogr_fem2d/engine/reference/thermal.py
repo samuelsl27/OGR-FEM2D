@@ -74,6 +74,22 @@ sum_e m_ie h_e with m_ie the lumped capacity of spec 028 of density 1, by
 on k around it (their ap. C). It conserves the energy whatever the step.
 Without water, nothing of the above changes.
 
+**The heat the water carries** (spec 034): with a ``velocity`` (the Darcy
+velocity q, m/s, at the integration points of every element) the equation is
+C dT/dt + rho_w c_w q . grad T = div(k grad T) + Q (McKenzie, Voss and Siegel
+2007, Eq. 14 without dispersion; Kurylyk et al. 2014, Eq. 16), and Galerkin's
+weak form (Zienkiewicz and Taylor 2000, Eqs. 3.36-3.38a, whose u is -rho_w c_w
+q: **this is the one place that converts**) adds
+
+    K_adv,ij = int N_i rho_w c_w q . grad N_j dV       (not symmetric)
+
+to the conduction, in the three solvers. rho_w c_w are the constants of
+spec 033. The balance has one more item, the heat the water brings, -dt 1^T
+K_adv T (D10). The cell Peclet number P = rho_w c_w |q| h / (2 k) (deduced:
+Galerkin's nodes of linear elements oscillate when P > 1, spec 034, plan) is
+said per element when it passes 1 (D9). Without a velocity, nothing of this
+changes.
+
 Units: SI and fixed (D12): m, s, degrees C, W, J. The engine converts
 nothing.
 
@@ -169,10 +185,20 @@ class ThermalSystem:
     fluxes: tuple[NodalFlux, ...] = ()
     side_fluxes: tuple[SideFlux, ...] = ()
     convections: tuple[Convection, ...] = ()
+    #: the Darcy velocity of the water (m/s) at the integration points of every
+    #: element (spec 034, D5): one (g, 2) array per element, its points those of
+    #: ``integration_points``; None: no advection
+    velocity: tuple[np.ndarray, ...] | None = None
 
     def problems(self) -> list[str]:
         out = []
         n = len(self.elements)
+        if self.velocity is not None:
+            if len(self.velocity) != n or any(
+                    np.shape(v) != (len(mass_rule(len(e)).points), 2)
+                    or not np.all(np.isfinite(v)) for v, e in zip(self.velocity, self.elements)):
+                out.append("velocity: one finite (q_x, q_y) per integration point of every "
+                           "element")
         for name in ("k1", "ratio", "angle", "capacity", "source"):
             v = np.asarray(getattr(self, name), dtype=float)
             if v.shape != (n,) or not np.all(np.isfinite(v)):
@@ -194,7 +220,7 @@ class ThermalSystem:
                 out.append("water_of: one index of ``waters`` (or -1) per element")
         for i, water in enumerate(self.waters):
             out += [f"water {i}: {why}" for why in water.problems()]
-        if self.waters:
+        if self.waters or self.velocity is not None:
             out += self.constants.problems()
         domain = {a for e in self.elements for a in e}
         seen: dict[int, float] = {}
@@ -240,6 +266,9 @@ class ThermalResult:
     reactions: dict = field(default_factory=dict)
     #: solved in enthalpy by NCZ (spec 033, D3, D4): some element has water
     enthalpy: bool = False
+    #: with advection (spec 034, D9): (the largest cell Peclet number, the centre of
+    #: its element, how many elements pass 1); None without
+    peclet: tuple | None = None
 
 
 # ------------------------------------------------------------------ assembly
@@ -337,6 +366,25 @@ class Assembly:
                      and np.any(self.water_of == i)]
         self.has_laws = bool(self.laws)
         self._sides = self._side_parts()
+        #: the advection (spec 034): constant in a stage (the velocity is), or None
+        self.advection_matrix = self._advection() if system.velocity is not None else None
+
+    def _advection(self) -> csr_matrix:
+        """int N_i rho_w c_w q . grad N_j dV (spec 034, D3; Zienkiewicz and Taylor
+        2000, Eq. 3.38a with u = -rho_w c_w q): rows by N_i, columns by grad N_j."""
+        rcw = float(self.system.constants.water_density) * float(self.system.constants.water_heat)
+        out = csr_matrix((self.n, self.n))
+        for kind in self.kinds:
+            q = np.array([self.system.velocity[e] for e in kind.index], dtype=float)  # (e, g, 2)
+            blocks = rcw * np.einsum("eg,ga,egc,egcb->eab", kind.factor, kind.big_n, q,
+                                     kind.grad)
+            out = out + _scatter(kind.conn, blocks, self.n)
+        return out
+
+    def with_advection(self, matrix: csr_matrix) -> csr_matrix:
+        """``matrix`` plus the advection, when there is one (the same object
+        without it: the same bits)."""
+        return matrix if self.advection_matrix is None else matrix + self.advection_matrix
 
     # -- conduction
     def conduction(self, temperature: np.ndarray | None = None) -> csr_matrix:
@@ -479,7 +527,7 @@ def steady(system: ThermalSystem, t: float = 0.0, tolerance: float = TOLERANCE,
     iterations, changes = 1, []
     if not (asm.has_tables or asm.has_laws):
         temperature = np.zeros(asm.n)
-        big_k = asm.conduction(None) + asm.convection_matrix
+        big_k = asm.with_advection(asm.conduction(None) + asm.convection_matrix)
         _solve(big_k, f, free, fixed_idx, fixed_val, temperature)
     else:
         # Picard from a uniform field: the mean of the temperatures given
@@ -488,7 +536,7 @@ def steady(system: ThermalSystem, t: float = 0.0, tolerance: float = TOLERANCE,
         temperature = np.full(asm.n, float(np.mean(given)))
         result.converged = False
         for iterations in range(1, max_iterations + 1):
-            big_k = asm.conduction(temperature) + asm.convection_matrix
+            big_k = asm.with_advection(asm.conduction(temperature) + asm.convection_matrix)
             new = temperature.copy()
             _solve(big_k, f, free, fixed_idx, fixed_val, new)
             change = float(np.max(np.abs(new[asm.domain] - temperature[asm.domain])))
@@ -504,6 +552,10 @@ def steady(system: ThermalSystem, t: float = 0.0, tolerance: float = TOLERANCE,
     result.balance = {"fixed": float(sum(reactions.values())), "convection": conv,
                       "flux": float(np.sum(parts["flux"])),
                       "source": float(np.sum(parts["source"])), "stored": 0.0}
+    if asm.advection_matrix is not None:
+        # the heat the water brings (spec 034, D10): -1^T K_adv T
+        result.balance["advection"] = -float(np.sum(asm.advection_matrix @ temperature))
+    _say_peclet(system, result)
     result.reactions = reactions
     temperature[~asm.domain] = np.nan
     result.temperature = temperature
@@ -549,6 +601,76 @@ def bound_at(system: ThermalSystem, theta: float) -> tuple[float, tuple[float, f
     return out, where
 
 
+def integration_points(nodes, elements) -> list[np.ndarray]:
+    """(g, 2): the points of the exact rule of every element (those of the
+    capacity and the conduction) in global coordinates, where the velocity of
+    the water is given (spec 034, D5)."""
+    xy = np.asarray(nodes, dtype=float)
+    out = []
+    for el in elements:
+        shape, rule = SHAPES[len(el)], mass_rule(len(el))
+        big_n = np.array([shape.shape_functions(*p) for p, _w in rule.points])
+        out.append(big_n @ xy[list(el)])
+    return out
+
+
+def _least_conductivity(system: ThermalSystem, e: int) -> float:
+    """The least conductivity of element ``e`` (D9): k1 min(1, k2/k1); of its
+    table, the least of the table; of a law, the least over its interval of
+    freezing (the candidates of its curve, and above and below it)."""
+    k = float(system.k1[e])
+    if system.table_of is not None and system.table_of[e] >= 0:
+        k = min(p[1] for p in system.tables[system.table_of[e]])
+    if system.water_of is not None and system.water_of[e] >= 0:
+        water = system.waters[system.water_of[e]]
+        if water.law is not None:
+            cands = np.asarray(water.candidates(), dtype=float)
+            temps = np.concatenate([cands, [cands.max() + 1.0, cands.min() - 10.0]])
+            k = float(np.min(water.conductivity(temps, system.constants)))
+    return k * min(1.0, float(system.ratio[e]))
+
+
+def peclet(system: ThermalSystem) -> tuple[np.ndarray, list[tuple[float, float]]]:
+    """The cell Peclet number of every element (D9; deduced in the plan):
+    P = rho_w c_w |q| h / (2 k), q the mean of its points, h the extent of its
+    corners along q, k its least conductivity; and the centre of each.
+    Galerkin's nodes of linear elements oscillate when P > 1 (an estimate of
+    one dimension elsewhere)."""
+    nodes = np.asarray(system.nodes, dtype=float)
+    rcw = float(system.constants.water_density) * float(system.constants.water_heat)
+    out, centres = np.zeros(len(system.elements)), []
+    for e, el in enumerate(system.elements):
+        corners = nodes[list(el[:loads.CORNERS[len(el)]])]
+        centres.append(tuple(float(v) for v in corners.mean(axis=0)))
+        q = np.asarray(system.velocity[e], dtype=float).mean(axis=0)
+        speed = float(np.hypot(*q))
+        if speed == 0.0:
+            continue
+        along = corners @ (q / speed)
+        h = float(along.max() - along.min())
+        out[e] = rcw * speed * h / (2.0 * _least_conductivity(system, e))
+    return out, centres
+
+
+def _say_peclet(system: ThermalSystem, result: ThermalResult) -> None:
+    """The largest cell Peclet number with the result, and the warning when
+    some element passes 1 (D9)."""
+    if system.velocity is None:
+        return
+    p, centres = peclet(system)
+    if not len(p):
+        return
+    e = int(np.argmax(p))
+    over = int(np.sum(p > 1.0))
+    result.peclet = (float(p[e]), centres[e], over)
+    if over:
+        result.warnings.append(
+            f"the advection: the cell Peclet number rho_w c_w |q| h / (2 k) passes 1 in {over} "
+            f"element(s), the largest {p[e]:.4g} at ({centres[e][0]:.6g}, {centres[e][1]:.6g}): "
+            "there Galerkin's temperatures may oscillate (spec 034, D9: deduced in one dimension "
+            "with linear elements); smaller elements along the flow do not")
+
+
 def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: float,
               steps: int = 10, growth: float = 1.0, theta: float = 1.0, lumped: bool = False,
               tolerance: float = TOLERANCE, max_iterations: int = MAX_ITERATIONS,
@@ -592,13 +714,17 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
                 "temperature changes fast in such an element it may go beyond those of the "
                 "data; the lumped capacity, smaller elements there, or longer steps, do not")
     balance = {"fixed": 0.0, "convection": 0.0, "flux": 0.0, "source": 0.0}
+    if asm.advection_matrix is not None:
+        balance["advection"] = 0.0                       # spec 034, D10
     history = [_probe(temperature, probes)] if probes else []
     reactions: dict[int, float] = {}
     cache: dict = {}
     t = start
     parts0 = asm.loads(t)
-    constant_k = None if asm.has_tables else asm.conduction(None) + asm.convection_matrix
+    constant_k = (None if asm.has_tables
+                  else asm.with_advection(asm.conduction(None) + asm.convection_matrix))
     big_k = constant_k
+    _say_peclet(system, result)
     for dt in sizes:
         t1 = t + float(dt)
         fixed = asm.fixed_values(t1)
@@ -616,7 +742,8 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
             guess = temperature.copy()
             for iterations in range(1, max_iterations + 1):
                 at = theta * guess + (1.0 - theta) * temperature
-                big_k = asm.conduction(np.where(asm.domain, at, 0.0)) + asm.convection_matrix
+                big_k = asm.with_advection(asm.conduction(np.where(asm.domain, at, 0.0))
+                                           + asm.convection_matrix)
                 lhs = big_c / dt + theta * big_k
                 rhs = (big_c / dt - (1.0 - theta) * big_k) @ np.where(asm.domain, temperature,
                                                                        0.0) + f
@@ -646,6 +773,8 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
                                                    - asm.convection_matrix @ at))
         balance["flux"] += dt * float(np.sum(f_theta["flux"]))
         balance["source"] += dt * float(np.sum(f_theta["source"]))
+        if asm.advection_matrix is not None:
+            balance["advection"] -= dt * float(np.sum(asm.advection_matrix @ at))
         result.steps.append(float(dt))
         result.times.append(t1)
         result.iterations.append(iterations)
@@ -832,7 +961,11 @@ def _enthalpy_transient(system: ThermalSystem, asm: "Assembly", initial, start, 
     reactions: dict[int, float] = {}
     t = start
     varying = asm.has_tables or asm.has_laws
-    constant_k = None if varying else asm.conduction(None) + asm.convection_matrix
+    constant_k = (None if varying
+                  else asm.with_advection(asm.conduction(None) + asm.convection_matrix))
+    if asm.advection_matrix is not None:
+        balance["advection"] = 0.0                       # spec 034, D10
+    _say_peclet(system, result)
     coldest = np.inf
     lagging = []                     # (t, the last change) where Picard did not settle
     for dt in sizes:
@@ -851,7 +984,8 @@ def _enthalpy_transient(system: ThermalSystem, asm: "Assembly", initial, start, 
         guess[fixed_idx] = fixed_val
         passes, changes, converged = 0, [], False
         for _pass in range(max_iterations if varying else 1):
-            big_k = (asm.conduction(guess) + asm.convection_matrix) if varying else constant_k
+            big_k = (asm.with_advection(asm.conduction(guess) + asm.convection_matrix)
+                     if varying else constant_k)
             new, used, ok = _ncz(asm, ent, (dt * big_k).tocsr(), b, guess, fixed_idx,
                                  fixed_val, free, tolerance, max_iterations)
             passes += used
@@ -879,6 +1013,8 @@ def _enthalpy_transient(system: ThermalSystem, asm: "Assembly", initial, start, 
                                                    - asm.convection_matrix @ new))
         balance["flux"] += dt * float(np.sum(parts["flux"]))
         balance["source"] += dt * float(np.sum(parts["source"]))
+        if asm.advection_matrix is not None:
+            balance["advection"] -= dt * float(np.sum(asm.advection_matrix @ new))
         result.steps.append(dt)
         result.times.append(t1)
         result.iterations.append(passes)

@@ -1082,6 +1082,19 @@ ES = {
     "{alpha} 1/C, from the temperature at the end of the first stage (spec 030)":
         "{alpha} 1/°C, desde la temperatura del final de la primera fase (spec 030)",
     "{stage}: the thermal strain": "{stage}: la deformación térmica",
+    # spec 034
+    "heat: the heat the water carries (rho_w kg/m3, c_w J/kg/C)":
+        "calor: el calor que lleva el agua (ρ_w kg/m³, c_w J/kg·°C)",
+    "C dT/dt + rho_w c_w q . grad T = div(k grad T) + Q (McKenzie, Voss and Siegel 2007, Eq. 14 without dispersion), q the Darcy velocity of the flow of the stage (of a transient flow, the one at its end), Galerkin without stabilization: where the cell Peclet number rho_w c_w |q| h / (2 k) passes 1 the temperatures may oscillate, and it is said (spec 034, D3-D9)":
+        "C ∂T/∂t + ρ_w c_w q·∇T = ∇·(k∇T) + Q (McKenzie, Voss y Siegel 2007, ec. 14 sin "
+        "dispersión), q la velocidad de Darcy del flujo de la fase (de un flujo transitorio, la de "
+        "su final), Galerkin sin estabilización: donde el número de Péclet de celda "
+        "ρ_w c_w |q| h / (2 k) pasa de 1 las temperaturas pueden oscilar, y se dice (spec 034, "
+        "D3–D9)",
+    "{stage}: the heat the water carries": "{stage}: el calor que lleva el agua",
+    "{advection} entered with the water (J per metre, or W in a steady state); the largest cell Peclet number {peclet}":
+        "{advection} entra con el agua (J por metro, o W en un estacionario); el mayor número de "
+        "Péclet de celda, {peclet}",
     # spec 033
     "heat: the phase change": "calor: el cambio de fase",
     "in enthalpy, by NCZ": "en entalpía, por NCZ",

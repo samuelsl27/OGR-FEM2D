@@ -690,3 +690,9 @@ cuando está activo, con el material o la propiedad de cada variable por su luga
 - `quartz` (el contenido de cuarzo, que da la k de las partículas) y `surface` (la superficie específica
   de la curva de Anderson y Tice, m²/g) en `freezing`. Un archivo de la 31 se lee sin ellos y se escribe
   como 32.
+
+### Versión 33 (spec 034, D12)
+
+- `advection` en `thermal` (el calor que lleva el agua: la velocidad de Darcy del flujo de cada fase en
+  la ecuación del calor). Un archivo de la 32 se lee con `false` y se escribe como 33. La huella lo lleva
+  solo si está activado, y con él ρ_w y c_w: un modelo sin advección guarda su huella.

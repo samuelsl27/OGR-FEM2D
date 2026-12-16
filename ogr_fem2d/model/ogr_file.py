@@ -171,7 +171,9 @@ constants of the water and of the ice (``water_density``, ``latent_heat``,
 a file of an earlier version is read with no water and the constants of D13,
 and is written back as 31. 32 (spec 033, ampliación, D29) adds ``quartz`` and
 ``surface`` to ``freezing``; a file of 31 is read without them, and is written
-back as 32.
+back as 32. 33 (spec 034, D12) adds ``advection`` to the thermal settings (the
+heat the water carries); a file of an earlier version is read with false, and
+is written back as 33.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -196,7 +198,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 32
+FORMAT_VERSION = 33
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -786,6 +788,8 @@ THERMAL_SETTINGS = {"enabled": (bool, False), "transient": (bool, False),
                     "max_iterations": (int, False)}
 THERMAL_PROPERTY = {"conductivity": True, "ratio": False, "angle": False, "capacity": True,
                     "source": False, "initial": True}
+#: what version 33 adds to the thermal settings (spec 034, D12)
+THERMAL_33 = {"advection": (bool, False)}
 #: the constants of the water and of the ice (spec 033, D13; file version 31)
 THERMAL_CONSTANTS = ("water_density", "latent_heat", "water_heat", "ice_heat",
                      "water_conductivity", "ice_conductivity")
@@ -820,6 +824,7 @@ def thermal_dict(m: md.Model) -> dict:
     s = m.thermal
     return {**{k: getattr(s, k) for k in THERMAL_SETTINGS},
             **{k: getattr(s, k) for k in THERMAL_CONSTANTS},
+            **{k: getattr(s, k) for k in THERMAL_33},
             "conditions": [{"kind": c.kind, "name": c.name, "span": _span(c.span),
                             "vertex": _pt(c.vertex), "active": _stage_map(m, c.active),
                             "values": _stage_map(m, c.values), "h": c.h,
@@ -879,14 +884,18 @@ def _freezing(r, value, w):
 
 def _thermal(r, value, stages) -> dict:
     freezes = getattr(r, "version", FORMAT_VERSION) >= 31       # spec 033
+    carries = getattr(r, "version", FORMAT_VERSION) >= 33       # spec 034
     o = r.obj(value, "thermal", tuple(THERMAL_SETTINGS) + ("conditions", "sections")
-              + (THERMAL_CONSTANTS if freezes else ()))
+              + (THERMAL_CONSTANTS if freezes else ()) + (tuple(THERMAL_33) if carries else ()))
     if o is None:
         return {}
     ok = all([r.typed(o[k], f"thermal, {k}", kind, nullable=null)
               for k, (kind, null) in THERMAL_SETTINGS.items()])
     if freezes:
         ok = all([ok] + [r.typed(o[k], f"thermal, {k}", _NUM) for k in THERMAL_CONSTANTS])
+    if carries:
+        ok = all([ok] + [r.typed(o[k], f"thermal, {k}", kind)
+                         for k, (kind, _n) in THERMAL_33.items()])
     conditions, sections = [], []
     for k, x in enumerate(r.lst(o["conditions"], "thermal, conditions")):
         w = f"thermal, conditions, {k}"
@@ -918,7 +927,8 @@ def _thermal(r, value, stages) -> dict:
         settings = md.ThermalSettings(**{
             k: (float(o[k]) if kind is _NUM and o[k] is not None else o[k])
             for k, (kind, _n) in THERMAL_SETTINGS.items()},
-            **({k: float(o[k]) for k in THERMAL_CONSTANTS} if freezes else {}))
+            **({k: float(o[k]) for k in THERMAL_CONSTANTS} if freezes else {}),
+            **({k: o[k] for k in THERMAL_33} if carries else {}))
     return {"thermal": settings, "thermal_conditions": tuple(conditions),
             "heat_sections": tuple(sections)}
 

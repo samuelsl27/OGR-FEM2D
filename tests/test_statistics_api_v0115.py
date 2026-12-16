@@ -117,7 +117,7 @@ class TestTheFile:
                         correlation=-0.4)))
         text = ogr_file.dumps(m)
         d = json.loads(text)
-        assert d["format_version"] == 32 == ogr_file.FORMAT_VERSION
+        assert d["format_version"] == 33 == ogr_file.FORMAT_VERSION
         assert d["statistics"]["method"] == md.MONTE_CARLO
         assert d["statistics"]["variables"][1]["correlated_with"] == "sigma_1"
         back = ogr_file.loads(text)
@@ -129,7 +129,7 @@ class TestTheFile:
         d["format_version"] = 22
         back = ogr_file.loads(json.dumps(d))
         assert back == _models.tunnel() and back.statistics == md.Statistics()
-        assert json.loads(ogr_file.dumps(back))["format_version"] == 32
+        assert json.loads(ogr_file.dumps(back))["format_version"] == 33
         d = _format.without_25(json.loads(ogr_file.dumps(_with_stats(variables=(S1,)))))
         d["format_version"] = 22
         _refused(lambda: ogr_file.loads(json.dumps(d)), ogr_file.FileFormatError, "statistics")

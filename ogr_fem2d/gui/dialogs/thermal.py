@@ -140,6 +140,18 @@ class ThermalSettingsDialog(QDialog):
         wf.addRow(_note(tr("ρ_w, L, c_w and c_i: Tubini et al. (2021), Table E1; k_w and k_i: "
                            "Côté and Konrad (2004). They go with the result.")))
         lay.addWidget(water)
+        # spec 034 (D13): the heat the water carries
+        flowing = QGroupBox(tr("The water that flows"))
+        ff = QFormLayout(flowing)
+        self.advection = QCheckBox(tr("Advection: the flow of the water carries heat (forced "
+                                      "convection)"))
+        self.advection.setChecked(s.advection)
+        ff.addRow(self.advection)
+        ff.addRow(_note(tr("With the Darcy velocity of the flow of each stage (Groundwater) and "
+                           "ρ_w c_w of the constants above; every stage of the heat needs its flow. "
+                           "Where the cell Péclet number passes 1 the temperatures may oscillate, "
+                           "and it is said. It goes with the result.")))
+        lay.addWidget(flowing)
         d = md.ThermalSettings()
         lay.addWidget(_note(tr("The defaults: θ = %g (implicit), the consistent capacity, %d "
                                "equal steps, tolerance %g °C and %d passes. A boundary without a "
@@ -166,7 +178,8 @@ class ThermalSettingsDialog(QDialog):
                "initial": self.initial.currentData(), "theta": float(self.theta.text()),
                "lumped": self.lumped.isChecked(), "steps": int(self.steps.text()),
                "growth": float(self.growth.text()), "tolerance": float(self.tolerance.text()),
-               "max_iterations": int(self.iterations.text())}
+               "max_iterations": int(self.iterations.text()),
+               "advection": self.advection.isChecked()}
         for key, box in self.constants.items():
             out[key] = float(box.text())
         t0 = _float(self.t0)

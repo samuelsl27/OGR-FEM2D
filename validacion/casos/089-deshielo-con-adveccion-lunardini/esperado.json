@@ -1,0 +1,22 @@
+{
+  "id": "089-deshielo-con-adveccion-lunardini",
+  "ficha": "VER-THM-08",
+  "fuente": "Lunardini (1998), por Kurylyk, McKenzie, MacQuarrie y Voss (2014), Advances in Water Resources 70, ec. (33), pag. 176; caso de referencia 3, tablas 1 y A1",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "tolerancias": {"latente_relativa": 0.01, "frente_t0": 0.004, "prototipo": 0.0002, "balance_relativo": 0.0001},
+  "esperado": {
+    "lunardini": {"5": 0.110442, "10": 0.165118, "15": 0.211374, "20": 0.253599},
+    "prototipo_latente": {"5": 0.10999, "10": 0.16431, "15": 0.21020, "20": 0.25206},
+    "prototipo_t0": {"5": 0.10998, "10": 0.16496, "15": 0.20997, "20": 0.24999},
+    "stefan": 0.019168
+  },
+  "modelo": {
+    "ancho": 0.01, "alto": 2.0, "ks": 3.17e-06, "cabezas": [3.0, 1.0], "k": 1.839,
+    "capacidad": 3201000.0, "porosidad": 0.5, "contenido": 0.5, "liquidus": 0.0, "solidus": -0.0005,
+    "calor_latente": 334000.0, "densidad_agua": 1000.0, "calor_agua": 4182.0,
+    "inicial": -0.001, "cabeza": 1.0, "base": -0.001, "dias": [5, 10, 15, 20], "pasos": 20,
+    "tolerancia_calor": 1e-06,
+    "malla": {"elemento": "T3", "nx": 1, "ny": 400, "origen": "mapeada (regla 9)"}
+  }
+}

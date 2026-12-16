@@ -167,3 +167,32 @@ suelo helado lleva el 9 % del agua que se hiela**: la porosidad helada n_f y la 
 el cuarzo** (ec. 27: 7.7^q 2.0^(1−q), o 3.0 con q ≤ 0.2). **La curva de Anderson y Tice** (ecs. 23–24),
 de la superficie específica, con la líquidus en 0 °C: f = min(1, θ_u/θ), y T* en el codo donde el agua
 empieza a helarse.
+
+## El calor que lleva el agua: la advección (spec 034)
+
+**La ecuación** (McKenzie, Voss y Siegel 2007, ec. 14 sin dispersión; Kurylyk et al. 2014, ec. 16):
+C ∂T/∂t + ρ_w c_w q·∇T = ∇·(k∇T) + Q, con **q la velocidad de Darcy** (m/s; el flujo advectivo es
+proporcional a ella, no a la del poro) y ρ_w c_w las constantes de la 033. **Galerkin** (Zienkiewicz y
+Taylor 2000, ecs. 3.36–3.38a): K_adv,ij = ∫ N_i ρ_w c_w q·∇N_j dV, que se suma a la conducción y **no es
+simétrica**. Z&T escriben +u·∇φ en A(φ) = 0: su u es −ρ_w c_w q; **este es el único sitio que
+convierte**. La matriz se integra con la regla de la masa, con q en cada punto.
+
+**La entrada**: `ThermalSystem.velocity`, una (g, 2) por elemento en los puntos de
+`integration_points` (los de su regla exacta); None, sin advección (**los mismos bits**: ni la matriz,
+ni la partida del balance, ni el aviso). La velocidad es constante en la fase: la matriz se monta una vez.
+
+**Los tres solvers** llevan K + K_adv: el estacionario (Picard con tabla o ley), el método θ y el NCZ
+con hielo (A = Δt (K + K_adv), no simétrica: la prueba del NCZ no la cubre; si no converge, la fase
+para y se dice).
+
+**El balance**: una partida más, **`balance["advection"]` = −Δt 1ᵀK_adv T** (con θ, en T^θ): el calor que
+trae el agua (con ∇·q = 0, el que entra con ella por el contorno, ∮ρ_w c_w T q·n con el signo de
+entrada). La identidad de las filas sigue.
+
+**El Péclet de celda** (`peclet`; spec 034, D9): P = ρ_w c_w |q| h/(2k), q la media de los puntos del
+elemento, h la extensión de sus esquinas a lo largo de q, k la menor (k₁ mín(1, k₂/k₁); de su tabla; de
+su ley en su intervalo de congelación). **Deducido**: en una dimensión con elementos lineales, la fila de
+un nudo es (−1 − P)T_{i−1} + 2T_i + (−1 + P)T_{i+1} = 0, de raíz r = (1 + P)/(1 − P), negativa con
+P > 1: los nudos oscilan. Si algún elemento pasa de 1 se avisa con el mayor y su centro; el mayor va en
+`ThermalResult.peclet` (P, su centro, cuántos pasan). **Sin estabilización** (Z&T remiten a su vol. 3,
+que no está).

@@ -217,7 +217,10 @@ forma de su elemento), el calor por una sección (Gauss en cada trozo dentro de 
 a la izquierda), el balance y las historias; desde la spec 030, la deformación térmica de cada
 elemento (la media de sus puntos; nula donde nada se dilata); desde la spec 033, el agua no
 congelada, el hielo y la fracción helada de cada elemento, y en `notes` `enthalpy`, `freezing` (el
-método, T_ref, las constantes y el agua de cada material) y la parte latente del balance (`latent`).
+método, T_ref, las constantes y el agua de cada material) y la parte latente del balance (`latent`);
+desde la spec 034, con la advección, en `notes` `advection` (el método, ρ_w, c_w, ρ_w c_w, de dónde
+sale la velocidad y `peclet`: el mayor Péclet de celda, su centro y cuántos elementos pasan de 1) y en
+el balance el calor que trae el agua (`advection`, positivo si entra).
 
 ### `/stages/NNNN/recovered/<tensor>` (opcional; `stress` y `strain`)
 

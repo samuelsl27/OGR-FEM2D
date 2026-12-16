@@ -688,6 +688,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec('fem.deciding.thermal_constants.why', 'rho_w, L, c_w and c_i: Tubini et al. (2021), Table E1; k_w and k_i: Côté and Konrad (2004), Eq. 4 (spec 033, D13)'),
     _spec('fem.deciding.thermal_freezing', 'heat: the water that freezes in material {material}'),
     _spec('fem.deciding.thermal_freezing.why', 'the curve of its unfrozen fraction and its parameters, the latent heat, the capacity and the law of its conductivity; frozen is f < 1 (spec 033, D6-D10)'),
+    _spec('fem.deciding.thermal_advection', 'heat: the heat the water carries (rho_w kg/m3, c_w J/kg/C)'),
+    _spec('fem.deciding.thermal_advection.why', 'C dT/dt + rho_w c_w q . grad T = div(k grad T) + Q (McKenzie, Voss and Siegel 2007, Eq. 14 without dispersion), q the Darcy velocity of the flow of the stage (of a transient flow, the one at its end), Galerkin without stabilization: where the cell Peclet number rho_w c_w |q| h / (2 k) passes 1 the temperatures may oscillate, and it is said (spec 034, D3-D9)'),
+    _spec('fem.report.thermal_advection', '{stage}: the heat the water carries'),
+    _spec('fem.report.thermal_advection.value', '{advection} entered with the water (J per metre, or W in a steady state); the largest cell Peclet number {peclet}'),
     _spec('fem.report.thermal_latent', '{stage}: the latent heat'),
     _spec('fem.report.thermal_latent.value', '{latent} of the heat stored is latent (J per metre; negative where the water froze)'),
     # the reading of a record (spec 028, D17)

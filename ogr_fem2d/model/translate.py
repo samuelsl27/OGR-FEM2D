@@ -1357,6 +1357,12 @@ def thermal_values(m: md.Model) -> list[tuple[str, object, str]]:
             out.append((say("fem.deciding.thermal_freezing", material=repr(mid)),
                         [f"{k}={v}" for k, v in w.items() if v is not None and v != []],
                         say("fem.deciding.thermal_freezing.why")))
+    if s.advection:
+        # spec 034 (D4, D11): the advection and the constants it takes
+        out.append((say("fem.deciding.thermal_advection"), [s.water_density, s.water_heat],
+                    why((s.water_density, s.water_heat) == (default.water_density,
+                                                            default.water_heat),
+                        "fem.deciding.thermal_advection.why")))
     if coupled:
         # spec 030 (D14): every expansion, nought included, and what it means
         for mat in m.materials:

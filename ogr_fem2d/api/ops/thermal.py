@@ -40,7 +40,7 @@ _SETTINGS = {"enabled": bool, "transient": bool, "initial": str, "initial_temper
              "theta": float, "lumped": bool, "steps": int, "growth": float, "tolerance": float,
              "max_iterations": int, "water_density": float, "latent_heat": float,
              "water_heat": float, "ice_heat": float, "water_conductivity": float,
-             "ice_conductivity": float}
+             "ice_conductivity": float, "advection": bool}
 #: the water that freezes (spec 033): its fields and their types
 _FREEZING = {"porosity": float, "content": float, "dry_density": float, "curve": str,
              "liquidus": float, "solidus": float, "width": float, "residual": float,
@@ -71,7 +71,8 @@ def thermal_settings(ws, project_id: Optional[str] = None, enabled: Optional[boo
                      water_density: Optional[float] = None, latent_heat: Optional[float] = None,
                      water_heat: Optional[float] = None, ice_heat: Optional[float] = None,
                      water_conductivity: Optional[float] = None,
-                     ice_conductivity: Optional[float] = None) -> dict:
+                     ice_conductivity: Optional[float] = None,
+                     advection: Optional[bool] = None) -> dict:
     """Change the thermal analysis: enabled (the heat of every stage is
     solved with the calculation), transient (each stage evolves over its
     time from the one before; false, each stage is its own steady state),
@@ -84,14 +85,17 @@ def thermal_settings(ws, project_id: Optional[str] = None, enabled: Optional[boo
     table. The constants of the water and of the ice of the water that freezes
     (spec 033, D13): water_density (kg/m3, 1000), latent_heat (J/kg, 333700),
     water_heat and ice_heat (J/kg/C, 4187 and 2108), water_conductivity and
-    ice_conductivity (W/m/C, 0.6 and 2.24). Without arguments it changes
-    nothing and returns the settings."""
+    ice_conductivity (W/m/C, 0.6 and 2.24). advection (spec 034, D7; false):
+    the heat the water carries, with the Darcy velocity of the flow of every
+    stage, rho_w c_w from water_density and water_heat; every stage of the
+    heat needs its flow. Without arguments it changes nothing and returns
+    the settings."""
     args = dict(enabled=enabled, transient=transient, initial=initial,
                 initial_temperature=initial_temperature, theta=theta, lumped=lumped,
                 steps=steps, growth=growth, tolerance=tolerance, max_iterations=max_iterations,
                 water_density=water_density, latent_heat=latent_heat, water_heat=water_heat,
                 ice_heat=ice_heat, water_conductivity=water_conductivity,
-                ice_conductivity=ice_conductivity)
+                ice_conductivity=ice_conductivity, advection=advection)
     given = {k: coerce_value(v, _SETTINGS[k], k) for k, v in args.items() if v is not None}
     if "initial" in given and given["initial"] not in md.THERMAL_INITIALS:
         raise unknown("initial", given["initial"], list(md.THERMAL_INITIALS))

@@ -2345,8 +2345,11 @@ growth of each over the one before (1, equal), and the tolerance (C,
 table. The constants of the water and of the ice of the water that freezes
 (spec 033, D13): water_density (kg/m3, 1000), latent_heat (J/kg, 333700),
 water_heat and ice_heat (J/kg/C, 4187 and 2108), water_conductivity and
-ice_conductivity (W/m/C, 0.6 and 2.24). Without arguments it changes
-nothing and returns the settings.
+ice_conductivity (W/m/C, 0.6 and 2.24). advection (spec 034, D7; false):
+the heat the water carries, with the Darcy velocity of the flow of every
+stage, rho_w c_w from water_density and water_heat; every stage of the
+heat needs its flow. Without arguments it changes nothing and returns
+the settings.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -2367,6 +2370,7 @@ nothing and returns the settings.
 | `ice_heat` | `float o None` | `None` |
 | `water_conductivity` | `float o None` | `None` |
 | `ice_conductivity` | `float o None` | `None` |
+| `advection` | `bool o None` | `None` |
 
 ## water
 

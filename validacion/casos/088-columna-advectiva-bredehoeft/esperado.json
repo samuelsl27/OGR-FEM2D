@@ -1,0 +1,16 @@
+{
+  "id": "088-columna-advectiva-bredehoeft",
+  "ficha": "VER-THM-07",
+  "fuente": "Bredehoeft y Papadopulos (1965), Water Resources Research 1(2), 325-328, por Kurylyk, McKenzie, MacQuarrie y Voss (2014), Advances in Water Resources 70, ecs. (21)-(28), pag. 176",
+  "tipo_referencia": "analitica",
+  "tolerancia_absoluta": 0.002,
+  "tolerancias": {"estacionario": 0.002, "horizontal": 1e-10, "transitorio": 0.003, "balance_relativo": 1e-9},
+  "esperado": {"peclet": 4.186, "t_mitad": {"abajo": 0.890221, "arriba": 0.109779}},
+  "modelo": {
+    "ancho": 0.02, "alto": 0.3, "ks": 1e-06, "k": 0.01, "capacidad": 2500000.0,
+    "densidad_agua": 1000.0, "calor_agua": 4186.0, "abajo": 0.0, "arriba": 1.0,
+    "cabezas": {"abajo": [0.31, 0.30], "arriba": [0.30, 0.31], "horizontal": [0.300666666667, 0.300]},
+    "dias": 150, "pasos": 150,
+    "malla": {"elemento": "T3", "nx": 2, "ny": 30, "origen": "mapeada (regla 9)"}
+  }
+}

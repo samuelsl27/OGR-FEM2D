@@ -1068,6 +1068,12 @@ def _thermal(m: md.Model, opened) -> Section | None:
                              steps=n.get("steps", 0), stored=_n(b.get("stored", 0.0)),
                              fixed=_n(b.get("fixed", 0.0)), convection=_n(b.get("convection", 0.0)),
                              flux=_n(b.get("flux", 0.0)), source=_n(b.get("source", 0.0)))))
+            if "advection" in b:                               # spec 034 (D10, D11)
+                pe = n.get("advection", {}).get("peclet", {}).get("largest")
+                rows.append((say("fem.report.thermal_advection", stage=label),
+                             say("fem.report.thermal_advection.value",
+                                 advection=_n(b["advection"]),
+                                 peclet=_n(pe) if pe is not None else "-")))
             if "latent" in b:                                  # spec 033 (D16)
                 rows.append((say("fem.report.thermal_latent", stage=label),
                              say("fem.report.thermal_latent.value", latent=_n(b["latent"]))))

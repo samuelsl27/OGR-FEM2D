@@ -2568,6 +2568,15 @@ ES = {
         'Superficie específica S_s (m²/g)',
     'The water and the ice (the water that freezes)':
         'El agua y el hielo (el agua que se hiela)',
+    # spec 034
+    'The water that flows':
+        'El agua que se mueve',
+    'Advection: the flow of the water carries heat (forced convection)':
+        'Advección: el flujo del agua lleva calor (convección forzada)',
+    'With the Darcy velocity of the flow of each stage (Groundwater) and ρ_w c_w of the constants above; every stage of the heat needs its flow. Where the cell Péclet number passes 1 the temperatures may oscillate, and it is said. It goes with the result.':
+        'Con la velocidad de Darcy del flujo de cada fase (Agua subterránea) y ρ_w c_w de las '
+        'constantes de arriba; cada fase del calor necesita su flujo. Donde el número de Péclet de '
+        'celda pasa de 1 las temperaturas pueden oscilar, y se dice. Va con el resultado.',
     'ρ_w, L, c_w and c_i: Tubini et al. (2021), Table E1; k_w and k_i: Côté and Konrad (2004). They go with the result.':
         'ρ_w, L, c_w y c_i: Tubini et al. (2021), tabla E1; k_w y k_i: Côté y Konrad (2004). Van con el resultado.',
     'Density of water ρ_w (kg/m³)':

@@ -41,7 +41,15 @@ What each thing of the model becomes, stage by stage (``stages``):
   elements do not change from one stage to the next (D16);
 * **the history points** of the model (spec 028, D22; D20) keep their
   temperature at every step of a transient (once in a steady stage): NaN
-  where the domain of the stage is not.
+  where the domain of the stage is not;
+* **the heat the water carries** (spec 034): with ``advection`` on, every
+  stage of the heat takes the Darcy velocity of the flow of the same stage
+  (spec 017; with a transient flow, the one at the end of the stage, which
+  is what the core gives: D5) at every integration point of its elements,
+  that of the triangle of the flow that holds the point (the four of a
+  six-node triangle). A stage without its flow, or an element of the heat
+  that the flow does not have, refuses the stage (D7: the setting would do
+  nothing).
 
 Units: SI (D12), as the engine takes them: m, s, C, W, J.
 
@@ -50,7 +58,7 @@ Author: Samuel Sáez López (UPCT)
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -239,7 +247,7 @@ def problems(m: md.Model) -> list[tuple[str, str]]:
     if not isinstance(s, md.ThermalSettings):
         add("thermal settings", f"{s!r} is not the thermal settings")
         return out
-    for name in ("enabled", "transient", "lumped"):
+    for name in ("enabled", "transient", "lumped", "advection"):
         if not isinstance(getattr(s, name), bool):
             add("thermal settings", f"{name} is true or false")
     if s.initial not in md.THERMAL_INITIALS:
@@ -602,6 +610,75 @@ def check(m: md.Model, ctx=None) -> None:
                                  for why in bad])
         if k == 0 and s.transient and s.initial == md.THERMAL_UNIFORM:
             _initial(m, system, on, mats)
+        if s.advection:
+            _refuse_without_flow(m, k, active, mats)
+
+
+# ------------------------------------------------ the water carries heat (spec 034)
+#: what goes with the result of a model whose water carries heat (rule 12)
+ADVECTION_METHOD = ("the heat the water carries: C dT/dt + rho_w c_w q . grad T = div(k grad T) + "
+                    "Q, q the Darcy velocity of the flow of the stage (McKenzie, Voss and Siegel "
+                    "2007, Eq. 14 without dispersion), Galerkin without stabilization (spec 034, "
+                    "D3, D9)")
+#: where the velocity comes from (D5)
+VELOCITY_STEADY = "the steady flow of the stage (spec 017)"
+VELOCITY_TRANSIENT = ("the transient flow at the end of the stage (spec 018), the same through all "
+                      "the stage of the heat (spec 034, D5)")
+
+
+def _refuse_without_flow(m: md.Model, k: int, active, mats) -> None:
+    """ModelError when the advection is on and stage ``k`` has no flow (D7)."""
+    from . import flow as fl
+    if not fl.stage_needs_flow(m, active, mats):
+        raise md.ModelError([Problem(
+            "thermal", f"stage {m.stages[k].id!r}",
+            "the advection carries the heat with the flow of the stage, and the stage has none "
+            "(no active material takes its pore pressure from the flow): turn the advection off "
+            "or give the flow (spec 034, D7)")])
+
+
+def _velocities(m: md.Model, k: int, system, on, flow) -> tuple[np.ndarray, ...]:
+    """The Darcy velocity (m/s) at the integration points of every element of
+    the heat of stage ``k`` (D5): that of the triangle of the flow, of those of
+    its element, with the greatest least barycentric coordinate."""
+    from . import flow as fl
+    if flow is None:
+        raise md.ModelError([Problem(
+            "thermal", f"stage {m.stages[k].id!r}",
+            "the advection needs the flow of the stage, and it was not solved (spec 034, D7)")])
+    core, velocity = flow.mesh.core, flow.result.velocity
+    points = th.integration_points(system.nodes, system.elements)
+    out = []
+    for e, xy in zip(on, points):
+        t0 = int(flow.mesh.first[e]) if e < len(flow.mesh.first) else -1
+        if t0 < 0:
+            raise md.ModelError([Problem(
+                "thermal", f"stage {m.stages[k].id!r}",
+                f"element {e} of the heat is not in the flow of the stage: the advection "
+                "cannot carry its heat (spec 034, D7)")])
+        rows = []
+        for x, y in xy:
+            best, tri = -np.inf, t0
+            for t in range(t0, t0 + flow.mesh.per):
+                lam = min(fl._barycentric(core, core.elements[t].nodes, x, y))
+                if lam > best:
+                    best, tri = lam, t
+            rows.append(velocity[tri])
+        out.append(np.asarray(rows, dtype=float))
+    return tuple(out)
+
+
+def advection_notes(m: md.Model, result: th.ThermalResult) -> dict:
+    """What goes with the result of a stage whose water carries heat (D11)."""
+    s = m.thermal
+    out = {"method": ADVECTION_METHOD, "water_density": float(s.water_density),
+           "water_heat": float(s.water_heat),
+           "rho_w_c_w": float(s.water_density) * float(s.water_heat),
+           "velocity": VELOCITY_TRANSIENT if m.flow.transient else VELOCITY_STEADY}
+    if result.peclet is not None:
+        p, (x, y), over = result.peclet
+        out["peclet"] = {"largest": float(p), "at": [float(x), float(y)], "over_one": int(over)}
+    return out
 
 
 def _check_times(m: md.Model) -> None:
@@ -628,12 +705,13 @@ def _changed_domain(m, ctx, k, first, active) -> None:
         "D16")])
 
 
-def stages(m: md.Model, ctx=None):
+def stages(m: md.Model, ctx=None, flows=None):
     """The heat of every stage in order (a generator: stage k is solved when
     it is asked for), or nothing without a thermal analysis. A stage that
     cannot be solved raises ModelError; one whose Picard does not converge
     is given with ``converged`` false, and in a transient the stages after
-    it are None (they start from it)."""
+    it are None (they start from it). ``flows``: the flow of every stage
+    (stage index -> ``StageFlow``), which the advection needs (spec 034)."""
     if not enabled(m):
         return
     from . import flow as fl
@@ -655,6 +733,10 @@ def stages(m: md.Model, ctx=None):
             _changed_domain(m, ctx, k, first_active, active)
         first_active = active
         system, on, mats, ignored = _system(ctx, k, active, canon, transient)
+        if s.advection:
+            _refuse_without_flow(m, k, active, mats)
+            system = replace(system, velocity=_velocities(m, k, system, on,
+                                                          (flows or {}).get(k)))
         probes = _probes(ctx, active, canon, system)
         live = tuple(p for p in probes if p is not None)
         notes = {"mode": "transient" if transient else "steady",
@@ -693,6 +775,8 @@ def stages(m: md.Model, ctx=None):
         grad, flux, tensors = _element_fields(system, on, n_el, result.temperature)
         notes.update(_said(s, result))
         notes["axisymmetric"] = m.analysis == md.AXISYMMETRIC
+        if s.advection:
+            notes["advection"] = advection_notes(m, result)
         water = None
         if system.waters:
             water = np.full((3, n_el), np.nan)

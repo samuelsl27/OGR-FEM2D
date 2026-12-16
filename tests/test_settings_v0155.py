@@ -76,7 +76,7 @@ class TestTheUnits:
     def test_the_file(self):
         m = ed.set_units_shown(strip(), "d", "m/d")
         d = ogr_file.to_dict(m)
-        assert d["format_version"] == 32 and (d["time_unit"], d["permeability_unit"]) == ("d",
+        assert d["format_version"] == 33 and (d["time_unit"], d["permeability_unit"]) == ("d",
                                                                                          "m/d")
         assert ogr_file.from_dict(d) == m
         d["format_version"] = 29
