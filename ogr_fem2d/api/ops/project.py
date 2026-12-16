@@ -208,25 +208,35 @@ def project_validate(ws, project_id: Optional[str] = None) -> dict:
 def project_settings(ws, project_id: Optional[str] = None, analysis: Optional[str] = None,
                      units: Optional[str] = None, title: Optional[str] = None,
                      author: Optional[str] = None, date: Optional[str] = None,
-                     notes: Optional[str] = None) -> dict:
+                     notes: Optional[str] = None, time_unit: Optional[str] = None,
+                     permeability_unit: Optional[str] = None) -> dict:
     """Change the kind of analysis, the unit system shown (the values do
-    not change) or the summary, as one undo step."""
+    not change) or the summary, as one undo step. ``time_unit`` (s, min, h,
+    d) and ``permeability_unit`` (m/s, cm/s, m/d): the units of time and of
+    permeability shown (spec 037, D19); the values are kept in s and m/s."""
     summary = {k: _text(v, k) for k, v in (("title", title), ("author", author), ("date", date),
                                            ("notes", notes)) if v is not None}
     if analysis is not None:
         _one_of(analysis, md.ANALYSES, "analysis")
     if units is not None:
         _one_of(units, tuple(SYSTEMS), "unit system")
+    if time_unit is not None:
+        _one_of(time_unit, tuple(md.TIME_UNITS), "unit of time")
+    if permeability_unit is not None:
+        _one_of(permeability_unit, tuple(md.PERMEABILITY_UNITS), "unit of permeability")
 
     def change(m):
         if analysis is not None:
             m = ed.set_analysis(m, analysis)
         if units is not None:
             m = ed.set_units(m, units)
+        if time_unit is not None or permeability_unit is not None:
+            m = ed.set_units_shown(m, time_unit, permeability_unit)
         if summary:
             m = ed.set_summary(m, **summary)
         return m
 
     handle, m = edit(ws, project_id, say("fem.step.project_settings"), change)
     return {"project_id": handle.id, "analysis": m.analysis, "units": m.units,
+            "time_unit": m.time_unit, "permeability_unit": m.permeability_unit,
             "summary": asdict(m.summary)}

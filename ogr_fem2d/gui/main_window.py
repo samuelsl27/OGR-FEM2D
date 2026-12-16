@@ -289,6 +289,7 @@ class MainWindow(QMainWindow):
         self._mk("thermal_run", "Compute Heat Only", self.act_thermal_run, None)
         self._mk("stage_insert", "Add Stage", self.act_stage_insert, None)
         self._mk("stage_rename", "Rename Stage...", self.act_stage_rename, None)
+        self._mk("stages_table", "Stages...", self.act_stages_table, None)       # spec 037, D19
         self._mk("stage_delete", "Delete Stage", self.act_stage_delete, None)
         self._mk("stage_summary", "Stage Summary...", self.act_stage_summary, None)
         self._mk("field_stress", "Field Stress...", self.act_field_stress, None)
@@ -483,7 +484,7 @@ class MainWindow(QMainWindow):
                     "dynamic_settings", "dynamic_stages", "time_functions", "dynamic_loads",
                     "dynamic_boundaries", "history_points", "natural_frequencies",
                     "laboratory_test", "stage_insert",
-                    "stage_rename", "field_stress",
+                    "stage_rename", "stages_table", "field_stress",
                     "mesh_setup", "mesh_discretize", "mesh_generate", "define_materials",
                     "assign", "restrain_x", "restrain_y", "restrain_xy", "release",
                     "impose", "default_restraint", "delete_condition", "add_distributed",
@@ -2436,6 +2437,14 @@ class MainWindow(QMainWindow):
         k = self.stage + 1
         if self._do("stage_add", index=k) is not None:
             self.stage_tabs.setCurrentIndex(k)
+
+    def stages_table_dialog(self):
+        from .dialogs.stages import StagesTableDialog
+        return StagesTableDialog(lambda: self.session.model, self.said, self)
+
+    def act_stages_table(self) -> None:
+        if self.session.model is not None:
+            self.stages_table_dialog().exec()
 
     def act_stage_rename(self) -> None:
         m = self.session.model

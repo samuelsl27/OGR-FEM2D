@@ -255,11 +255,11 @@ class TestTheAnnotationsOfTheModel:
         assert fp.model_fingerprint(a) == fp.model_fingerprint(m)
         assert fp.document_fingerprint(a) != fp.document_fingerprint(m)
         d = ogr_file.to_dict(a)
-        assert d["format_version"] == 29 and len(d["annotations"]) == 2
+        assert d["format_version"] == 30 and len(d["annotations"]) == 2   # 29 + spec 037, D19
         assert ogr_file.from_dict(d).annotations == a.annotations
         old = ogr_file.to_dict(m)
         old["format_version"] = 28
-        old.pop("annotations")
+        old.pop("annotations"), old.pop("time_unit"), old.pop("permeability_unit")
         assert ogr_file.from_dict(old).annotations == ()
         b = ed.set_annotation(a, 1, text="Otra")
         assert b.annotations[1].text == "Otra" and b.annotations[1].colour == "#aa0000"

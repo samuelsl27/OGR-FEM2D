@@ -88,7 +88,8 @@ EXCEPTIONS = {
 #: Spanish words that are the English ones
 SAME = {"Material", "XFEM", "X (%s)", "Y (%s)", "dx (%s)", "dy (%s)",
         # the table of the materials (spec 037, D17): symbols the same in Spanish
-        "%s: E = %s %s, ν = %s, γ = %s %s", ", c = %s %s, φ = %s°", "General", "K", "Kz", "Material %d", "vertical",
+        "%s: E = %s %s, ν = %s, γ = %s %s", ", c = %s %s, φ = %s°",
+        "Ks (%s)", "General", "K", "Kz", "Material %d", "vertical",
         "horizontal",
         # the catalogue's names that are the same in Spanish (T31)
         "Sigma xx", "Sigma r (radial)", "Sigma yy", "Sigma z (axial)", "Tau xy", "Tau rz",

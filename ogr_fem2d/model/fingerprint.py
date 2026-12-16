@@ -260,6 +260,7 @@ def model_fingerprint(m) -> str:
     d = ogr_file.to_dict(m)
     for key in ("format", "format_version", "written_by", "summary", "units"):
         d.pop(key)
+    d.pop("time_unit", None), d.pop("permeability_unit", None)        # spec 037, D19: shown
     for section, keys in _NAMES.items():
         for item in d[section]:
             for key in keys:

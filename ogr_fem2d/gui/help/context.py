@@ -76,6 +76,7 @@ DIALOG_TOPICS = {
     # spec 037 (D12 to D14): the deformed shape, the reference stage and the charts
     "DeformationScaleDialog": "interpret", "ReferenceStageDialog": "interpret",
     "ChartWindow": "interpret",
+    "StagesTableDialog": "model",                                     # spec 037, D19
 }
 
 

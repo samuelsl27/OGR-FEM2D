@@ -115,6 +115,9 @@ UNIT_Q = {qt.PRESSURE: Q.PRESSURE, qt.LENGTH: Q.LENGTH, qt.DIMENSIONLESS: None,
           "thermal_strain": None,
           # the velocity and the acceleration, in m/s and m/s2 in every system (spec 028)
           qt.SPEED: None, qt.RATE: None}
+#: the quantities shown in the unit of permeability of the project (spec 037, D19); the
+#: discharge, also in m/s, is a velocity of the water and stays in m/s
+PERMEABILITIES = ("permeability_x", "permeability_y")
 #: the units of those kept as they are
 OWN_UNIT = {"flux": "m/s", qt.SPEED: "m/s", qt.RATE: "m/s2", qt.ANGLE: "°",
             "temperature": "°C", "heat_flux": "W/m²", "temperature_gradient": "°C/m",
@@ -1390,6 +1393,8 @@ class InterpretWindow(QMainWindow):
         """The units shown in one unit kept, of ``quantity``."""
         if quantity is None and self.drawn_statistic() in ("cv", "yield"):
             return 1.0                       # a ratio (spec 027)
+        if (quantity or self.quantity) in PERMEABILITIES:      # spec 037, D19
+            return units.permeability_factor(self.session.model)
         uq = UNIT_Q[qt.get(quantity or self.quantity).unit]
         return 1.0 if uq is None else units.to_user_value(self.session.model, 1.0, uq)
 
@@ -1397,6 +1402,8 @@ class InterpretWindow(QMainWindow):
         if quantity is None and self.drawn_statistic() in ("cv", "yield"):
             return tr("dimensionless")
         q = qt.get(quantity or self.quantity)
+        if q.id in PERMEABILITIES:                              # spec 037, D19
+            return units.permeability_label(self.session.model)
         uq = UNIT_Q[q.unit]
         if uq is not None:
             return units.label(self.session.model, uq)

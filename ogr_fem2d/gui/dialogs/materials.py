@@ -137,7 +137,9 @@ class MaterialsDialog(QDialog):
         row = QHBoxLayout()
         self.add_button = QPushButton(tr("Add"))
         self.delete_button = QPushButton(tr("Delete"))
+        self.duplicate_button = QPushButton(tr("Duplicate"))       # spec 037, D19
         row.addWidget(self.add_button)
+        row.addWidget(self.duplicate_button)
         row.addWidget(self.delete_button)
         left.addLayout(row)
         lay.addLayout(left)
@@ -196,6 +198,7 @@ class MaterialsDialog(QDialog):
         self.loading.currentIndexChanged.connect(self._show_weight)
         self.add_button.clicked.connect(self.add)
         self.delete_button.clicked.connect(self.delete)
+        self.duplicate_button.clicked.connect(self.duplicate)
         self._shown_id: Optional[str] = None
         self._colour = "#d4a373"
         self.fill(material)
@@ -1094,6 +1097,16 @@ class MaterialsDialog(QDialog):
             return
         got, refused = self._do("material_set", name=tr("Material %d")
                                 % (len(self._model().materials) + 1))
+        if refused:
+            self.error.setText(refused)
+            return
+        self.fill(got["material"])
+
+    def duplicate(self) -> None:
+        """A copy of the material shown, with what is typed applied first."""
+        if self._shown_id is None or not self.apply_shown():
+            return
+        got, refused = self._do("material_duplicate", material=self._shown_id)
         if refused:
             self.error.setText(refused)
             return

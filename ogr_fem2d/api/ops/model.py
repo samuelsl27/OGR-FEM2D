@@ -536,6 +536,23 @@ def _variations(value) -> tuple:
     return tuple(out)
 
 
+@OPERATIONS.operation("material_duplicate", toolset="model", mutates=True)
+def material_duplicate(ws, material: str, project_id: Optional[str] = None,
+                       name: Optional[str] = None) -> dict:
+    """A copy of a material with every property, a new id and ``name`` (by
+    default the original's with " (copy)"); no region takes it until it is
+    assigned (spec 037, D19)."""
+    out: dict = {}
+
+    def change(m):
+        m, out["material"] = ed.duplicate_material(
+            m, coerce_value(material, str, "material"),
+            None if name is None else coerce_value(name, str, "name"))
+        return m
+    handle, _m = edit(ws, project_id, say("fem.step.material_duplicate"), change)
+    return {"project_id": handle.id, "material": out["material"]}
+
+
 @OPERATIONS.operation("material_delete", toolset="model", mutates=True)
 def material_delete(ws, material: str, project_id: Optional[str] = None) -> dict:
     """Delete a material no region has."""

@@ -697,6 +697,18 @@ def add_material(m: md.Model, material_id: str | None = None, **values) -> md.Mo
     return md.refuse_new_problems(m, replace(m, materials=m.materials + (mat,)))
 
 
+def duplicate_material(m: md.Model, material_id: str, name: str | None = None
+                       ) -> tuple[md.Model, str]:
+    """A copy of a material with every property, a new id and ``name`` (by
+    default the original's with " (copy)"); no region takes it (spec 037,
+    D19). The model and the new id."""
+    x = _material(m, material_id)
+    new = next_material_id(m)
+    copy = replace(x, id=new, name=name if name is not None
+                   else (x.name or x.id) + " (copy)")
+    return md.refuse_new_problems(m, replace(m, materials=m.materials + (copy,))), new
+
+
 def set_material(m: md.Model, material_id: str, **changes) -> md.Model:
     mat = _changed(_material(m, material_id), changes, f"material {material_id!r}",
                    _fields(md.Material, ("id",)))
@@ -1571,6 +1583,15 @@ def set_analysis(m: md.Model, analysis: str) -> md.Model:
     """Plane strain or axisymmetry. Refused if the geometry does not allow
     it (a vertex with x < 0 in axisymmetry)."""
     return md.refuse_new_problems(m, replace(m, analysis=analysis))
+
+
+def set_units_shown(m: md.Model, time_unit: str | None = None,
+                    permeability_unit: str | None = None) -> md.Model:
+    """The units of time and of permeability shown (spec 037, D19): the
+    values do not change."""
+    changes = {k: v for k, v in (("time_unit", time_unit),
+                                 ("permeability_unit", permeability_unit)) if v is not None}
+    return md.refuse_new_problems(m, replace(m, **changes))
 
 
 def set_units(m: md.Model, units: str) -> md.Model:

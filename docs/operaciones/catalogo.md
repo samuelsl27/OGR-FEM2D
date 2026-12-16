@@ -194,7 +194,9 @@ file is never replaced unless ``overwrite``.
 ### `project_settings` (edita)
 
 Change the kind of analysis, the unit system shown (the values do
-not change) or the summary, as one undo step.
+not change) or the summary, as one undo step. ``time_unit`` (s, min, h,
+d) and ``permeability_unit`` (m/s, cm/s, m/d): the units of time and of
+permeability shown (spec 037, D19); the values are kept in s and m/s.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -205,6 +207,8 @@ not change) or the summary, as one undo step.
 | `author` | `str o None` | `None` |
 | `date` | `str o None` | `None` |
 | `notes` | `str o None` | `None` |
+| `time_unit` | `str o None` | `None` |
+| `permeability_unit` | `str o None` | `None` |
 
 ### `project_summary`
 
@@ -1279,6 +1283,18 @@ Delete a material no region has.
 |---|---|---|
 | `material` | `str` | obligatorio |
 | `project_id` | `str o None` | `None` |
+
+### `material_duplicate` (edita)
+
+A copy of a material with every property, a new id and ``name`` (by
+default the original's with " (copy)"); no region takes it until it is
+assigned (spec 037, D19).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `material` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
 
 ### `material_set` (edita)
 

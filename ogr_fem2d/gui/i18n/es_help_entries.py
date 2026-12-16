@@ -432,4 +432,6 @@ ES = {
         'El factor de la deformada: automático (el mayor desplazamiento dibujado como el 5 % del modelo) o el escrito; la leyenda lo dice.',
     'Takes from the values of the stage shown those of another stage, before the quantity is worked out: the displacement in between, the change of stress; the legend and the queries say it.':
         'Resta a los valores de la fase mostrada los de otra fase, antes de calcular la magnitud: el desplazamiento entre las dos, el cambio de tensión; la leyenda y las consultas lo dicen.',
+    'Every stage in a table: its name, its time in the unit of the project, consolidation and dynamic; insert before or after, and delete.':
+        'Todas las fases en una tabla: su nombre, su tiempo en la unidad del proyecto, consolidación y dinámica; insertar antes o después, y borrar.',
 }

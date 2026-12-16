@@ -253,13 +253,14 @@ class TestTheFile:
             p = Path(d) / "a.ogrfem2d"
             ogr_file.write(m, p)
             data = json.loads(p.read_text(encoding="utf-8"))
-            assert data["format_version"] == 29
+            assert data["format_version"] == 30
             back = ogr_file.read(p)
             assert back.materials[0].thermal.expansion == ALPHA
             assert back.liner_properties[0].expansion == 2.0 * ALPHA
             # the 26: no expansion anywhere, read as nought
             data["format_version"] = 26
             data.pop("annotations")                       # spec 037, version 29
+            data.pop("time_unit"), data.pop("permeability_unit")      # and 30
             for x in data["materials"]:
                 x["thermal"].pop("expansion")
             for x in data["liner_properties"]:

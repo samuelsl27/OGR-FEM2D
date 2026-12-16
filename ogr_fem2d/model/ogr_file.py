@@ -157,7 +157,10 @@ follow it); a file of an earlier version is read with false, and is written
 back as 28. 29 (spec 037, D17) adds ``annotations`` (each its ``kind``, its
 ``points``, ``text``, ``colour`` and ``size``), which take no part in the
 analysis; a file of an earlier version is read with none, and is written back
-as 29.
+as 29. 30 (spec 037, D19) adds ``time_unit`` and ``permeability_unit``, the
+units of time and of permeability shown (the values are kept in s and m/s);
+a file of an earlier version is read with s and m/s, and is written back as
+30.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -182,7 +185,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 29
+FORMAT_VERSION = 30
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -234,6 +237,8 @@ def to_dict(m: md.Model) -> dict:
         "summary": {"title": m.summary.title, "author": m.summary.author,
                     "date": m.summary.date, "notes": m.summary.notes},
         "units": m.units,
+        "time_unit": m.time_unit,
+        "permeability_unit": m.permeability_unit,
         "analysis": m.analysis,
         "boundaries": [{"id": b.id, "kind": b.kind, "name": b.name, "closed": b.closed,
                         "vertices": [_pt(v) for v in b.vertices],
@@ -597,15 +602,18 @@ class _Reader:
         return tuple(out)
 
 
-_TOP = ("format", "format_version", "written_by", "summary", "units", "analysis", "boundaries",
+_TOP = ("format", "format_version", "written_by", "summary", "units", "time_unit",
+        "permeability_unit", "analysis", "boundaries",
         "materials", "stages", "assignments", "field_stress", "default_restraint",
         "conditions", "loads", "solver", "ssr", "ssr_areas", "water_surfaces", "water",
         "liner_properties", "liners", "bolt_properties", "bolts", "joint_properties", "joints",
         "joint_networks", "interfaces", "piles", "infinite_pole", "flow_conditions", "flow",
         "discharge_sections", "tension_cracks", "ubiquitous", "statistics", "dynamics",
         "thermal", "annotations", "mesh_settings", "mesh")
+#: the keys of version 29, which had no units of time and of permeability
+_TOP_29 = tuple(k for k in _TOP if k not in ("time_unit", "permeability_unit"))
 #: the keys of versions 26 to 28, which had no annotations
-_TOP_28 = tuple(k for k in _TOP if k != "annotations")
+_TOP_28 = tuple(k for k in _TOP_29 if k != "annotations")
 #: the keys of version 25, which had no thermal analysis
 _TOP_25 = tuple(k for k in _TOP_28 if k != "thermal")
 #: the keys of versions 23 and 24, which had no dynamic analysis
@@ -654,7 +662,8 @@ def from_dict(data) -> md.Model:
     if version < 1:
         raise FileFormatError([Problem("format_version", "file", f"version {version} does not exist")])
     r.version = version
-    top = r.obj(data, "file", _TOP if version >= 29 else _TOP_28 if version >= 26
+    top = r.obj(data, "file", _TOP if version >= 30 else _TOP_29 if version >= 29
+                else _TOP_28 if version >= 26
                 else _TOP_25 if version >= 25
                 else _TOP_24 if version >= 23
                 else _TOP_22 if version >= 21
@@ -682,6 +691,9 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
     if s is not None and all(r.typed(s[k], f"summary, {k}", str) for k in s):
         summary = md.Summary(s["title"], s["author"], s["date"], s["notes"])
     r.typed(d["units"], "units", str)
+    for key in ("time_unit", "permeability_unit"):                    # spec 037, D19
+        if key in d:
+            r.typed(d[key], key, str)
     r.typed(d["analysis"], "analysis", str)
     stages = []
     timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
@@ -706,6 +718,7 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
     ids = [s.id for s in stages]
     return md.Model(
         analysis=d["analysis"], units=d["units"], summary=summary,
+        time_unit=d.get("time_unit", "s"), permeability_unit=d.get("permeability_unit", "m/s"),
         boundaries=tuple(_boundaries(r, d["boundaries"])),
         materials=tuple(_materials(r, d["materials"], ids)),
         stages=tuple(stages),

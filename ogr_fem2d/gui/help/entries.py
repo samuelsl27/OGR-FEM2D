@@ -14,6 +14,7 @@ from __future__ import annotations
 
 #: the window of the model: action key -> what it does
 MAIN = {
+    'stages_table': 'Every stage in a table: its name, its time in the unit of the project, consolidation and dynamic; insert before or after, and delete.',
     'delete_annotation': 'Click an annotation to delete it (also from its context menu).',
     'edit_annotation': 'Click a text annotation to change its text.',
     'add_material_table': 'Click where the table of the properties of the materials goes; it follows the materials when they change.',
@@ -246,6 +247,7 @@ INTERPRET = {
 #: the text of each entry as its menu says it (through ``tr()``) and its key;
 #: a test holds them to the actions of the windows
 MAIN_TEXT = {
+    'stages_table': ('Stages...', ''),
     'delete_annotation': ('Delete Annotation', ''),
     'edit_annotation': ('Edit Annotation Text...', ''),
     'add_material_table': ('Add Material Table', ''),

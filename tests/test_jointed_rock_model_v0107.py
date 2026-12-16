@@ -86,7 +86,7 @@ class TestTheFile:
         assert md.problems(m) == [], md.problems(m)
         text = ogr_file.dumps(m)
         d = json.loads(text)
-        assert d["format_version"] == 29
+        assert d["format_version"] == 30
         assert d["materials"][0]["families"] == [{"inclination": 30.0, "property": "weak"},
                                                  {"inclination": -60.5, "property": "bb"}]
         assert d["ubiquitous"] == {"families": [{"inclination": 45.0, "property": "bb"}],

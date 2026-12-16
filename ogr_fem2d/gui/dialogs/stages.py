@@ -19,7 +19,7 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Optional
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHeaderView, QLabel, QPlainTextEdit,
@@ -170,3 +170,132 @@ class StageSummaryDialog(QDialog):
             lines += ["  " + s for s in (said or [tr("nothing changes")])]
             lines.append("")
         return "\n".join(lines).rstrip() + "\n"
+
+
+class StagesTableDialog(QDialog):
+    """Analysis > Stages… (spec 037, D19): every stage in a row, with its
+    name, its time in the unit of the project, whether it is a consolidation
+    and whether it is dynamic. Insert Before, Insert After and Delete are
+    done at once (each a step to undo) and the table is read again; OK
+    applies the names, the times and the flags that changed, each by its
+    operation (``stage_rename``, ``stage_time``, ``stage_consolidation``,
+    ``stage_dynamic``), and stops at the first refusal, which it says.
+
+    ``said(op, **kwargs)`` gives (the result, None) or (None, the refusal)."""
+
+    NAME, TIME, CONSOLIDATION, DYNAMIC = range(4)
+
+    def __init__(self, model: Callable[[], md.Model], said: Callable, parent=None):
+        from PySide6.QtWidgets import QHBoxLayout, QPushButton
+        super().__init__(parent)
+        self.setWindowTitle(tr("Stages"))
+        self._model, self._said = model, said
+        lay = QVBoxLayout(self)
+        note = QLabel(tr("The time is the end of the stage, in the unit of the project "
+                         "(Analysis > Project Settings): for a transient flow, a consolidation "
+                         "or a dynamic stage. Insert and Delete are done at once; the rest "
+                         "when OK is pressed."))
+        note.setWordWrap(True)
+        lay.addWidget(note)
+        self.table = QTableWidget(0, 4)
+        lay.addWidget(self.table, 1)
+        row = QHBoxLayout()
+        for text, slot in ((tr("Insert Before"), lambda: self.insert(0)),
+                           (tr("Insert After"), lambda: self.insert(1)),
+                           (tr("Delete"), self.delete)):
+            b = QPushButton(text)
+            b.clicked.connect(slot)
+            row.addWidget(b)
+        row.addStretch(1)
+        lay.addLayout(row)
+        self.error = QLabel("")
+        self.error.setWordWrap(True)
+        lay.addWidget(self.error)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                                   | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self._accept)
+        buttons.rejected.connect(self.reject)
+        lay.addWidget(buttons)
+        self.fill()
+        open_at_content_size(self, QSize(560, 380))
+
+    def fill(self) -> None:
+        """The table, from the model as it is now."""
+        m = self._model()
+        self.stages = m.stages
+        self.table.setRowCount(len(m.stages))
+        self.table.setHorizontalHeaderLabels([tr("Name"), tr("Time (%s)") % units.time_label(m),
+                                              tr("Consolidation"), tr("Dynamic")])
+        self.shown = []
+        for k, s in enumerate(m.stages):
+            time = units.shown(units.time_to_user(m, s.time))
+            self.shown.append(time)
+            self.table.setItem(k, self.NAME, QTableWidgetItem(s.name))
+            self.table.setItem(k, self.TIME, QTableWidgetItem(time))
+            for col, on in ((self.CONSOLIDATION, s.consolidation), (self.DYNAMIC, s.dynamic)):
+                flag = QTableWidgetItem("")
+                flag.setFlags((flag.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                              & ~Qt.ItemFlag.ItemIsEditable)
+                flag.setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
+                self.table.setItem(k, col, flag)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+
+    def _row(self) -> int:
+        r = self.table.currentRow()
+        return r if 0 <= r < len(self.stages) else len(self.stages) - 1
+
+    def insert(self, after: int) -> Optional[str]:
+        """A stage before (0) or after (1) the row chosen; the refusal, or None."""
+        k = self._row() + after
+        _got, refused = self._said("stage_add", index=k)
+        self.error.setText(refused or "")
+        if not refused:
+            self.fill()
+            self.table.setCurrentCell(k, self.NAME)
+        return refused
+
+    def delete(self) -> Optional[str]:
+        _got, refused = self._said("stage_delete", stage=self.stages[self._row()].id)
+        self.error.setText(refused or "")
+        if not refused:
+            self.fill()
+        return refused
+
+    def changes(self) -> list[tuple[str, dict]]:
+        """The operations of what changed, in the order of the rows (ValueError
+        when a time is not a number)."""
+        m = self._model()
+        out = []
+        for k, s in enumerate(self.stages):
+            name = self.table.item(k, self.NAME).text()
+            if name != s.name:
+                out.append(("stage_rename", {"stage": s.id, "name": name}))
+            text = self.table.item(k, self.TIME).text().strip()
+            time = s.time if text == self.shown[k] else (
+                units.time_from_user(m, read_number(text)) if text else None)
+            dynamic = self.table.item(k, self.DYNAMIC).checkState() == Qt.CheckState.Checked
+            consolidation = (self.table.item(k, self.CONSOLIDATION).checkState()
+                             == Qt.CheckState.Checked)
+            if dynamic != s.dynamic or (dynamic and time != s.time):
+                out.append(("stage_dynamic", {"stage": s.id, "dynamic": dynamic,
+                                              "time": time if dynamic else None}))
+            elif time != s.time:
+                out.append(("stage_time", {"stage": s.id, "time": time}))
+            if consolidation != s.consolidation:
+                out.append(("stage_consolidation", {"stage": s.id,
+                                                    "consolidation": consolidation}))
+        return out
+
+    def _accept(self) -> None:
+        try:
+            calls = self.changes()
+        except TableError:
+            self.error.setText(tr("A time is not a number."))
+            return
+        for op, kwargs in calls:
+            _got, refused = self._said(op, **kwargs)
+            if refused:
+                self.error.setText(refused)
+                self.fill()
+                return
+        self.accept()

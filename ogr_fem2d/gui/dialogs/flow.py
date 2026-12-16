@@ -40,6 +40,7 @@ from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
+from .. import units
 from .fields import Number
 
 #: the functions k(psi), as the dialog says them
@@ -110,7 +111,7 @@ class HydraulicPropertyDialog(QDialog):
             self.material.addItem(x.name or x.id, x.id)
         form.addRow(tr("Material"), self.material)
         self.ks = QLineEdit()
-        form.addRow(tr("Ks (m/s)"), self.ks)
+        form.addRow(tr("Ks (%s)") % units.permeability_label(m), self.ks)
         self.k2_k1 = Number(m, 1.0, Q.DIMENSIONLESS, decimals=4, lo=1e-6, hi=1e6)
         form.addRow(tr("K2/K1"), self.k2_k1.box)
         self.angle = Number(m, 0.0, Q.ANGLE, decimals=2, lo=-360.0, hi=360.0)
@@ -127,7 +128,8 @@ class HydraulicPropertyDialog(QDialog):
         self.kr_min = QLineEdit()
         form.addRow(tr("Floor of kr"), self.kr_min)
         self.curve = QPlainTextEdit()
-        self.curve.setPlaceholderText(tr("suction (kPa), k (m/s): one point per line"))
+        self.curve.setPlaceholderText(tr("suction (kPa), k (%s): one point per line")
+                                      % units.permeability_label(m))
         form.addRow(tr("Table of the user"), self.curve)
         # the retention of van Genuchten (1980) and mv (spec 018, D3, D4): no defaults
         self.retention = {}
@@ -156,7 +158,10 @@ class HydraulicPropertyDialog(QDialog):
     def _show(self) -> None:
         x = self.model.material(self.material.currentData()) if self.material.count() else None
         h = (x.hydraulic if x is not None else None) or md.Hydraulic()
-        self.ks.setText(_text(h.ks))
+        f = units.permeability_factor(self.model)
+        self.ks_shown = units.shown(None if h.ks is None else h.ks * f)
+        self.ks.setText(self.ks_shown)
+        self.ks_kept = h.ks
         self.k2_k1.set(h.k2_k1)
         self.angle.set(h.angle)
         self.function.setCurrentIndex(self.function.findData(h.model))
@@ -165,7 +170,9 @@ class HydraulicPropertyDialog(QDialog):
         self.kr_min.setText(_text(h.kr_min))
         for key, edit in self.retention.items():
             edit.setText(_text(getattr(h, key)))
-        self.curve.setPlainText("\n".join(f"{a!r}, {b!r}" for a, b in h.user_curve))
+        self.curve_shown = "\n".join(f"{a!r}, {units.shown(b * f)}" for a, b in h.user_curve)
+        self.curve.setPlainText(self.curve_shown)
+        self.curve_kept = [list(p) for p in h.user_curve]
         self._visible()
 
     def _visible(self) -> None:
@@ -185,8 +192,10 @@ class HydraulicPropertyDialog(QDialog):
         out = {"material": self.material.currentData(), "model": model,
                "k2_k1": self.k2_k1.value(), "angle": self.angle.value(),
                "kr_min": _float(self.kr_min)}
+        f = units.permeability_factor(self.model)           # spec 037, D19
         if model != "user":
-            out["ks"] = _float(self.ks)
+            out["ks"] = (self.ks_kept if self.ks.text().strip() == self.ks_shown
+                         else None if _float(self.ks) is None else _float(self.ks) / f)
         for key in md.K_PSI_PARAMETERS.get(model, ()):
             value = _float(self.params[key])
             if value is not None:
@@ -196,8 +205,9 @@ class HydraulicPropertyDialog(QDialog):
             for line in self.curve.toPlainText().splitlines():
                 if line.strip():
                     a, b = line.replace(";", ",").split(",")[:2]
-                    pts.append([float(a), float(b)])
-            out["user_curve"] = pts
+                    pts.append([float(a), float(b) / f])
+            out["user_curve"] = (self.curve_kept
+                                 if self.curve.toPlainText() == self.curve_shown else pts)
         for key, _text_ in RETENTION:
             if key in md.RETENTION_OWN and model == "van_genuchten":
                 continue
@@ -472,19 +482,24 @@ class StageTimesDialog(QDialog):
         self.setWindowTitle(tr("Stage Times"))
         self.model, self._apply, self._consolidate = m, apply, consolidate
         lay = QVBoxLayout(self)
-        lay.addWidget(_note(tr("The end of each stage, in seconds from the start of the "
-                               "transient flow. The times grow strictly; only the first stage "
-                               "may have 0, and then it is the steady flow of its conditions.")))
+        lay.addWidget(_note(tr("The end of each stage, in the unit of time of the project "
+                               "(Analysis > Project Settings), from the start of the transient "
+                               "flow. The times grow strictly; only the first stage may have 0, "
+                               "and then it is the steady flow of its conditions.")))
         lay.addWidget(_note(tr("A consolidation couples the pore water and lasts from the time "
                                "of the stage before (0 for the first) to its own, its loads "
                                "linear in time along it; any other stage is an instant.")))
         self.table = QTableWidget(len(m.stages), 3)
-        self.table.setHorizontalHeaderLabels([tr("Stage"), tr("Time (s)"), tr("Consolidation")])
+        self.table.setHorizontalHeaderLabels([tr("Stage"), tr("Time (%s)") % units.time_label(m),
+                                              tr("Consolidation")])
+        #: the times as shown: a cell whose text is the same changes nothing (a
+        #: time read back through the unit would not be the same float)
+        self.shown = [units.shown(units.time_to_user(m, s.time)) for s in m.stages]
         for k, s in enumerate(m.stages):
             name = QTableWidgetItem(s.name or s.id)
             name.setFlags(name.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self.table.setItem(k, 0, name)
-            self.table.setItem(k, 1, QTableWidgetItem(_text(s.time)))
+            self.table.setItem(k, 1, QTableWidgetItem(self.shown[k]))
             flag = QTableWidgetItem("")
             flag.setFlags((flag.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                           & ~Qt.ItemFlag.ItemIsEditable)
@@ -508,7 +523,9 @@ class StageTimesDialog(QDialog):
         out = []
         for k, s in enumerate(self.model.stages):
             text = self.table.item(k, 1).text().strip()
-            value = float(text) if text else None
+            if text == self.shown[k]:
+                continue
+            value = units.time_from_user(self.model, float(text)) if text else None
             if value != s.time:
                 out.append({"stage": s.id, "time": value})
         return out

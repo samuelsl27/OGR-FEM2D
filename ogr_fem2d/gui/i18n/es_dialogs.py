@@ -2768,4 +2768,22 @@ ES = {
     'Query in Every Stage': 'Consulta en todas las fases',
     'XFEM joints: the deformed shape does not open them (each cut element is drawn whole, with its own nodes)':
         'Juntas XFEM: la deformada no las abre (cada elemento cortado se dibuja entero, con sus propios nudos)',
+    # spec 037 (D19): the stages, the units of time and permeability, duplicate
+    'Stages...': 'Fases...',
+    'Insert Before': 'Insertar antes',
+    'Insert After': 'Insertar después',
+    'The time is the end of the stage, in the unit of the project (Analysis > Project Settings): for a transient flow, a consolidation or a dynamic stage. Insert and Delete are done at once; the rest when OK is pressed.': 'El tiempo es el final de la fase, en la unidad del proyecto (Análisis > Ajustes del proyecto): para un flujo transitorio, una consolidación o una fase dinámica. Insertar y Borrar se hacen al momento; lo demás, al pulsar Aceptar.',
+    'Time (%s)': 'Tiempo (%s)',
+    'A time is not a number.': 'Un tiempo no es un número.',
+    'Duplicate': 'Duplicar',
+    'Duplicate material': 'Duplicar material',
+    'seconds (s)': 'segundos (s)',
+    'minutes (min)': 'minutos (min)',
+    'hours (h)': 'horas (h)',
+    'days (d)': 'días (d)',
+    'Permeability': 'Permeabilidad',
+    'The values are kept in m, kN, kPa, s and m/s: the units change what is shown and how what is typed is read, never the values.': 'Los valores se guardan en m, kN, kPa, s y m/s: las unidades cambian lo que se muestra y cómo se lee lo que se escribe, nunca los valores.',
+    'The end of each stage, in the unit of time of the project (Analysis > Project Settings), from the start of the transient flow. The times grow strictly; only the first stage may have 0, and then it is the steady flow of its conditions.': 'El final de cada fase, en la unidad de tiempo del proyecto (Análisis > Ajustes del proyecto), desde el inicio del flujo transitorio. Los tiempos crecen estrictamente; solo la primera fase puede tener 0, y entonces es el flujo estacionario de sus condiciones.',
+    'Ks (%s)': 'Ks (%s)',
+    'suction (kPa), k (%s): one point per line': 'succión (kPa), k (%s): un punto por línea',
 }

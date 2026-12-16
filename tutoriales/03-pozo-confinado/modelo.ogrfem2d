@@ -1,7 +1,7 @@
 {
   "format": "ogr-fem2d",
-  "format_version": 29,
-  "written_by": "OGR FEM2D 0.0.153",
+  "format_version": 30,
+  "written_by": "OGR FEM2D 0.0.155",
   "summary": {
     "title": "Tutorial 3",
     "author": "",
@@ -9,6 +9,8 @@
     "notes": ""
   },
   "units": "metric_kpa",
+  "time_unit": "s",
+  "permeability_unit": "m/s",
   "analysis": "axisymmetric",
   "boundaries": [
     {

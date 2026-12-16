@@ -152,6 +152,10 @@ ORIENTATIONS = tuple(o.value for o in LoadOrientation)
 POINT_ORIENTATIONS = (VERTICAL, HORIZONTAL, ANGLE_FROM_HORIZONTAL)
 
 DEFAULT_UNITS = "metric_kpa"
+#: the units of time and of permeability shown (spec 037, D19), each its
+#: number of seconds and of metres per second: what is kept is in s and m/s
+TIME_UNITS = {"s": 1.0, "min": 60.0, "h": 3600.0, "d": 86400.0}
+PERMEABILITY_UNITS = {"m/s": 1.0, "cm/s": 0.01, "m/d": 1.0 / 86400.0}
 
 #: The laws of a material (spec 008, D15) and the parameters of each, in
 #: kPa and degrees (the engine's in radians, converted in translate).
@@ -1622,6 +1626,10 @@ class Model:
     """Everything the engineer defines (see the module's notes)."""
     analysis: str = PLANE_STRAIN
     units: str = DEFAULT_UNITS
+    #: the units of time and of permeability shown (spec 037, D19): like
+    #: ``units``, what is shown and how what is typed is read, never the values
+    time_unit: str = "s"
+    permeability_unit: str = "m/s"
     summary: Summary = Summary()
     boundaries: tuple[Boundary, ...] = ()
     materials: tuple[Material, ...] = ()
@@ -3302,6 +3310,11 @@ def problems(m: Model) -> list[Problem]:
     if m.units not in SYSTEMS:
         add("units", "model", f"unit system {m.units!r} is not one of {tuple(SYSTEMS)} "
                               "(D5: an unknown one is an error, not replaced)")
+    if m.time_unit not in TIME_UNITS:
+        add("units", "model", f"unit of time {m.time_unit!r} is not one of {tuple(TIME_UNITS)}")
+    if m.permeability_unit not in PERMEABILITY_UNITS:
+        add("units", "model", f"unit of permeability {m.permeability_unit!r} is not one of "
+                              f"{tuple(PERMEABILITY_UNITS)}")
     _boundary_problems(m, add)
     _material_problems(m, add)
     _stage_problems(m, add)

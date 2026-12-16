@@ -103,6 +103,7 @@ MAPPED = {
     "thermal_run": "thermal_run",
     "stage_insert": "stage_add",
     "stage_rename": "stage_rename",
+    "stages_table": "stage_rename",                   # spec 037, D19: and the other stage ops
     "stage_delete": "stage_delete",
     "field_stress": "field_set",
     "mesh_setup": "mesh_settings",

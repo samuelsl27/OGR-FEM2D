@@ -63,7 +63,8 @@ class TestTheDialogs:
     def test_stage_times(self):
         with _Open(_model(transient=True)) as o:
             d = o.w.stage_times_dialog()
-            assert [d.table.item(k, 1).text() for k in range(3)] == ["0.0", "100.0", "1000.0"]
+            # in the unit of time of the project, 12 figures (spec 037, D19): s by default
+            assert [d.table.item(k, 1).text() for k in range(3)] == ["0", "100", "1000"]
             d.table.item(1, 1).setText("250")
             d.table.item(2, 1).setText("abc")
             d._accept()

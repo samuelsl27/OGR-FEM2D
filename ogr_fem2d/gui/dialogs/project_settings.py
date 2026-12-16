@@ -39,6 +39,11 @@ def _note(text: str) -> QLabel:
     return label
 
 
+#: the units of time, as the dialog says them (spec 037, D19)
+TIME_TEXT = (("s", "seconds (s)"), ("min", "minutes (min)"), ("h", "hours (h)"),
+             ("d", "days (d)"))
+
+
 class ProjectSettingsDialog(QDialog):
     """``apply(changes)`` does the change and gives the refusal's text, or
     None; the dialog closes only when there is none."""
@@ -101,8 +106,20 @@ class ProjectSettingsDialog(QDialog):
         self._show_units()
         u.addRow(tr("Shown in"), self.units)
         u.addRow("", self.units_shown)
-        u.addRow(_note(tr("The values are kept in m, kN and kPa: the unit system changes what is "
-                          "shown and how what is typed is read, never the values.")))
+        # spec 037 (D19): the time and the permeability shown
+        self.time_unit = QComboBox()
+        for key, text in TIME_TEXT:
+            self.time_unit.addItem(tr(text), key)
+        self.time_unit.setCurrentIndex(max(self.time_unit.findData(m.time_unit), 0))
+        u.addRow(tr("Time"), self.time_unit)
+        self.permeability_unit = QComboBox()
+        for key in md.PERMEABILITY_UNITS:
+            self.permeability_unit.addItem(key, key)
+        self.permeability_unit.setCurrentIndex(
+            max(self.permeability_unit.findData(m.permeability_unit), 0))
+        u.addRow(tr("Permeability"), self.permeability_unit)
+        u.addRow(_note(tr("The values are kept in m, kN, kPa, s and m/s: the units change what "
+                          "is shown and how what is typed is read, never the values.")))
         lay.addWidget(units)
         lay.addStretch(1)
         return page
@@ -130,9 +147,12 @@ class ProjectSettingsDialog(QDialog):
         m = self.model
         now = {"analysis": md.AXISYMMETRIC if self.axisymmetric.isChecked() else md.PLANE_STRAIN,
                "units": self.units.currentData(),
+               "time_unit": self.time_unit.currentData(),
+               "permeability_unit": self.permeability_unit.currentData(),
                "title": self.title_edit.text(), "author": self.author_edit.text(),
                "date": self.date_edit.text(), "notes": self.notes_edit.toPlainText()}
-        was = {"analysis": m.analysis, "units": m.units, "title": m.summary.title,
+        was = {"analysis": m.analysis, "units": m.units, "time_unit": m.time_unit,
+               "permeability_unit": m.permeability_unit, "title": m.summary.title,
                "author": m.summary.author, "date": m.summary.date, "notes": m.summary.notes}
         return {k: v for k, v in now.items() if v != was[k]}
 

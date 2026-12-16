@@ -153,6 +153,7 @@ _ENTRIES = [
     _spec("fem.step.boundary_edit", "Edit boundary ({op})"),
     _spec("fem.step.material_set", "Material"),
     _spec("fem.step.material_delete", "Delete material"),
+    _spec("fem.step.material_duplicate", "Duplicate material"),
     _spec("fem.step.ubiquitous_set", "Ubiquitous joints"),
     _spec("fem.step.material_assign", "Assign material"),
     _spec("fem.step.region_excavate", "Excavate"),

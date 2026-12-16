@@ -70,7 +70,7 @@ se usa a cada minuto: enganchar, seleccionar, mover, mirar, sacar una figura. Ad
 | D16 | Navegación y medida | **Zoom ventana, Pan como modo, Límites** (encajar unos límites escritos) y **Re Pág/Av Pág** entre fases; **Herramientas > Medir** (distancia y ángulo entre dos clics, en la barra de estado) | M03 §2; S06 |
 | D17 | Anotaciones | **Herramientas**: texto, flecha, línea, cota y tabla de propiedades de los materiales, guardadas con el modelo (versión del archivo) y dibujadas también en la interpretación, con las de `ogr_core` (S02) si sirven | M08; la entrada «en una spec posterior» deja de estar deshabilitada |
 | D18 | Lo genérico y lo de Slip2D | **La propietaria (2026-12-15): «lo que puedas reaprovechar de Slip2D, genial»**: las piezas de OGR Slip2D (selección, arrastre, contextuales, opciones de visualización, regla, medida, anotaciones, diálogos de DXF, barra de herramientas) se adaptan a este programa, leyéndolas y sin tocar Slip2D. Lo que sirva igual a Slip2D (exportar imagen, ventana de gráficos, regla, filtro de selección) se escribe **aquí, para esta ventana**, y se **propone a OGR-GUI** con su evidencia para que Slip2D y FEM2D lo compartan; aquí no se toca `ogr_ui` | AGENTS.md, «Un núcleo y varios programas»; no esperar a otro repositorio |
-| D19 | Ajustes del proyecto y diálogos | **Una tabla de fases** (nombre, tiempo, dinámica, consolidación, insertar antes o después) en Análisis > Fases…; **unidades** de tiempo (s, min, h, días) y de permeabilidad mostradas; **Duplicar material**. Lo físico que falta (muelles estáticos, tipos de carga y de restricción nuevos, juntas con agua) **no es de esta spec**: va a las de cálculo | El mismo convenio: las unidades no cambian lo guardado (004 D5) |
+| D19 | Ajustes del proyecto y diálogos | **Una tabla de fases** (nombre, tiempo, dinámica, consolidación, insertar antes o después) en Análisis > Fases…; **unidades** de tiempo (s, min, h, días) y de permeabilidad mostradas; **Duplicar material**. Lo físico que falta (muelles estáticos, tipos de carga y de restricción nuevos, juntas con agua) **no es de esta spec**: va a las de cálculo **Al hacerla (2026-12-16)**: el tiempo y la permeabilidad mostrados van en el modelo junto a `units` (archivo 30, fuera de la huella) y se cambian en Ajustes del proyecto; el tiempo vale para el reloj del flujo transitorio y de la consolidación (Tiempos de las fases y la tabla de fases), y lo dinámico sigue en segundos; la permeabilidad, para Ks, la tabla k(ψ) y los contornos de permeabilidad (no la descarga, que es una velocidad); Duplicar, en Definir materiales | El mismo convenio: las unidades no cambian lo guardado (004 D5) |
 | D20 | Partes y versiones | **A, v0.0.150**: D1 a D5 y D7 (el fallo y lo aprobado). **B, v0.0.151**: D6 y D8 (atajos, tras su decisión, y varias ventanas). **C, v0.0.152**: D9 a D11 (selección y edición). **D, v0.0.153**: D15 a D17 (vista, medida, anotaciones). **E, v0.0.154**: D12 a D14 (interpretación). **F, v0.0.155**: D19 y el cierre. Cada parte, su suite entera y su commit | Lo más usado y lo ya aprobado, primero |
 
 ## Requisitos funcionales (EARS)
@@ -125,9 +125,13 @@ por D10 y redibujado a mano da el mismo archivo.
 
 ## Criterios de finalización
 
-- [ ] Decisiones aprobadas por la propietaria (D6, la de los atajos, decidida por ella)
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
-- [ ] Todo texto nuevo con su español; toda acción en un menú; la ayuda (032) describe cada entrada
-      nueva (su censo lo exige)
-- [ ] La lista de la guía de interfaz, en cada componente
-- [ ] Changelog por parte con lo encontrado; la propuesta a OGR-GUI de lo genérico (D18)
+- [ ] Decisiones aprobadas por la propietaria (D6, la de los atajos, y D12, «por elemento», decididas
+      por ella; el resto, pendiente de su OK)
+- [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva (RF-1 a RF-11:
+      `test_interface_v0150`, `test_view_options_v0153`, `test_interpret_v0154`,
+      `test_settings_v0155`; la regla 7 encontró la rejilla de los gráficos que no se apagaba)
+- [x] Todo texto nuevo con su español; toda acción en un menú; la ayuda (032) describe cada entrada
+      nueva (sus censos, en verde)
+- [ ] La lista de la guía de interfaz, en cada componente: sin repasar componente a componente
+- [x] Changelog por parte con lo encontrado (v0.0.150 a v0.0.155); la propuesta a OGR-GUI de lo
+      genérico (D18), en `propuesta-ogr-gui.md`, por llevar a su sesión

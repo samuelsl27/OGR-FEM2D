@@ -54,5 +54,7 @@ la ayuda.
 
 ## Parte F — v0.0.155: ajustes y cierre
 
-- [ ] T18. **Tabla de fases, unidades de tiempo y permeabilidad, duplicar material** (D19).
-- [ ] T19. **La propuesta a OGR-GUI** (D18) y **el cierre**: criterios, la fila del plan, changelog.
+- [x] T18. **Tabla de fases, unidades de tiempo y permeabilidad, duplicar material** (D19).
+- [x] T19. **La propuesta a OGR-GUI** (D18) y **el cierre**: criterios, la fila del plan, changelog.
+
+*T18 y T19 hechas el 2026-12-16* (CHANGELOG_v0.0.155): la spec queda hecha, a falta del OK de la propietaria a D1–D20 (salvo D6 y D12) y del repaso de la guía de interfaz.

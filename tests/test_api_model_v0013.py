@@ -65,6 +65,8 @@ EDITS = {
     # spec 037 (D17): the annotations
     "add_annotation": "annotation_set", "set_annotation": "annotation_set",
     "delete_annotation": "annotation_delete",
+    # spec 037 (D19): duplicate a material, the units of time and permeability shown
+    "duplicate_material": "material_duplicate", "set_units_shown": "project_settings",
     "move_vertex": "boundary_edit", "insert_vertex": "boundary_edit",
     "delete_vertex": "boundary_edit", "set_arc": "boundary_edit", "set_divisions": "boundary_edit",
     "add_material": "material_set", "set_material": "material_set",
