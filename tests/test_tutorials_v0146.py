@@ -51,7 +51,8 @@ class TestBuiltByTheirSteps:
         for t in tutorials.TUTORIALS:
             with tempfile.TemporaryDirectory() as d:
                 built = tutorials.build(t.key, Path(d))
-                assert tutorials.same_model(built, tutorials.model_path(t.key)), t.key
+                found = tutorials.differences(built, tutorials.model_path(t.key))
+                assert not found, (t.key, found[:5])
 
     def test_the_comparison_has_teeth(self):
         """Only the version that wrote a file is left out: anything of the
@@ -67,6 +68,31 @@ class TestBuiltByTheirSteps:
             data["summary"]["title"] = "Another"
             other.write_text(json.dumps(data), encoding="utf-8")
             assert not tutorials.same_model(other, tutorials.model_path(key))
+
+    def test_the_notes_of_the_mesh_to_the_rounding_the_rest_exact(self):
+        """The last digit of a quality angle of the notes (math.acos of another
+        system) is the same model; that of a node is not, and it is said where
+        (found in the CI of v0.0.155 on Linux and macOS)."""
+        import json
+        key = "01-tunel-circular"
+        with tempfile.TemporaryDirectory() as d:
+            data = json.loads(tutorials.model_path(key).read_text(encoding="utf-8"))
+            other = Path(d) / "a.ogrfem2d"
+            worst = data["mesh"]["notes"]["quality"]["min_angle"]["worst"]
+            data["mesh"]["notes"]["quality"]["min_angle"]["worst"] = worst * (1 + 4e-16)
+            other.write_text(json.dumps(data), encoding="utf-8")
+            assert data["mesh"]["notes"]["quality"]["min_angle"]["worst"] != worst
+            assert tutorials.same_model(other, tutorials.model_path(key))
+            data["mesh"]["notes"]["quality"]["min_angle"]["worst"] = worst + 1e-6
+            other.write_text(json.dumps(data), encoding="utf-8")
+            assert tutorials.differences(other, tutorials.model_path(key)) == [
+                f"/mesh/notes/quality/min_angle/worst: {worst + 1e-6!r} against {worst!r}"]
+            data["mesh"]["notes"]["quality"]["min_angle"]["worst"] = worst
+            x = data["mesh"]["nodes"][7][0]
+            data["mesh"]["nodes"][7][0] = x * (1 + 4e-16) if x else 1e-300
+            other.write_text(json.dumps(data), encoding="utf-8")
+            assert tutorials.differences(other, tutorials.model_path(key))[0].startswith(
+                "/mesh/nodes[7][0]: ")
 
 
 class TestTheyCalculate:

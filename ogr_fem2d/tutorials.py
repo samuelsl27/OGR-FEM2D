@@ -227,15 +227,55 @@ def run_steps(call, steps) -> None:
             call(name, **args)
 
 
-def same_model(a: Path, b: Path) -> bool:
-    """Two model files say the same model: their JSON, but the version of
-    the program that wrote each (``written_by``), which every version
-    changes without changing the model (found freezing v0.0.148)."""
+#: the relative tolerance of the numbers of the notes of a mesh (``differences``)
+NOTES_TOLERANCE = 1e-12
+
+
+def differences(a: Path, b: Path) -> list[str]:
+    """Where two model files say different models: the paths of their JSON
+    that differ. Everything is compared exactly (the nodes and the elements
+    of the mesh bit for bit, spec 003, D11) but two things: the version of
+    the program that wrote each (``written_by``), which every version changes
+    without changing the model (found freezing v0.0.148); and **the numbers of
+    the notes of the mesh**, to 1e-12 relative: the record of how it was made,
+    out of the model's fingerprint, whose quality angles come from math.acos,
+    and the library of another system may round their last digit another way
+    (found in the CI of v0.0.9 for the cases, and in that of v0.0.155 for the
+    tutorial of the tunnel on Linux and macOS: test_validation_cases_v009
+    compares them so since then)."""
     def content(path):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         data.pop("written_by", None)
         return data
-    return content(a) == content(b)
+
+    out: list[str] = []
+
+    def walk(x, y, where: str, loose: bool) -> None:
+        if isinstance(x, dict) and isinstance(y, dict):
+            if x.keys() != y.keys():
+                out.append(f"{where}: keys {sorted(set(x) ^ set(y))}")
+                return
+            for k in x:
+                walk(x[k], y[k], f"{where}/{k}", loose or where + "/" + k == "/mesh/notes")
+        elif isinstance(x, list) and isinstance(y, list):
+            if len(x) != len(y):
+                out.append(f"{where}: {len(x)} items against {len(y)}")
+                return
+            for i, (u, v) in enumerate(zip(x, y)):
+                walk(u, v, f"{where}[{i}]", loose)
+        elif (loose and isinstance(x, float) and isinstance(y, float)
+              and abs(x - y) <= NOTES_TOLERANCE * max(1.0, abs(x))):
+            return
+        elif x != y or type(x) is not type(y):
+            out.append(f"{where}: {x!r} against {y!r}")
+
+    walk(content(a), content(b), "", False)
+    return out
+
+
+def same_model(a: Path, b: Path) -> bool:
+    """Two model files say the same model (``differences``: none)."""
+    return not differences(a, b)
 
 
 def build(key: str, workdir: Path) -> Path:

@@ -79,6 +79,7 @@ EXCEPTIONS = {
     ("selftest.py", '{} {}: {} points, worst {} {} (tolerance {}) {}'): "the self-test's report (spec 032, D16): a file for whoever builds or installs the program, in English as its log; never shown in the window",
     ("selftest.py", 'tutorial {}: built by its steps, {} model it carries'): "the self-test's report (spec 032, D16): a file for whoever builds or installs the program, in English as its log; never shown in the window",
     ("selftest.py", 'tutorial {}: {} against {}, error {} % {}'): "the self-test's report (spec 032, D16): a file for whoever builds or installs the program, in English as its log; never shown in the window",
+    ("selftest.py", '  differs at {}'): "the self-test's report (spec 032, D16; v0.0.161: where the tutorial differs): a file for whoever builds or installs the program, in English as its log; never shown in the window",
     ("interpret/queries.py", "x ({})"): "a column of a query: the coordinate's symbol and its unit",
     ("interpret/queries.py", "y ({})"): "a column of a query: the coordinate's symbol and its unit",
     ("interpret/window.py", "x = {}, y = {} {}: "):

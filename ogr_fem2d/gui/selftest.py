@@ -179,9 +179,12 @@ def _tutorial(say) -> bool:
         work = Path(d)
         (work / "built").mkdir()
         built = tutorials.build(TUTORIAL, work / "built")
-        same = tutorials.same_model(built, tutorials.model_path(TUTORIAL))
+        found = tutorials.differences(built, tutorials.model_path(TUTORIAL))
+        same = not found
         say(f"tutorial {TUTORIAL}: built by its steps, {'the' if same else 'NOT the'} model it "
             "carries")
+        for line in found[:5]:                       # where, to tell it from a log
+            say(f"  differs at {line}")
         (work / "run").mkdir()
         copy = work / "run" / "tutorial.ogrfem2d"
         shutil.copyfile(tutorials.model_path(TUTORIAL), copy)
