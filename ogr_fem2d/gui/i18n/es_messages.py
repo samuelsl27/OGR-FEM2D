@@ -106,6 +106,7 @@ ES = {
     "The thermal analysis is not enabled (thermal_settings, enabled=true).":
         "El análisis térmico no está activado (thermal_settings, enabled=true).",
     "values is {{stage id: value}}.": "values es {{id de la fase: valor}}.",
+    "points_xyt is a list of [x, y, T].": "points_xyt es una lista de [x, y, T].",
     "freezing is an object of the water that freezes (an empty one removes it).":
         "freezing es un objeto con el agua que se hiela (uno vacío la quita).",
     "A quantity of the heat is asked at a point (kind at, with x and y) or along a polyline "

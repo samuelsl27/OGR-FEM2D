@@ -1110,7 +1110,10 @@ residual_cohesion, residual_phi, residual_tension, jrc, jcs (kPa), phi_r
 and max_angle (degrees, 70 by default: Barton and Choubey 1977), ssr
 (true: the strength reduction reduces it, the default). The defaults are
 those of the program of reference: kn 1e8 and ks 1e7 kPa/m, phi 35, JRC
-9, JCS 90000 kPa, phi_r 28.
+9, JCS 90000 kPa, phi_r 28. The heat (spec 035, D3): insulation ("none",
+the default: the joint does not insulate; "perfect": no heat crosses it;
+"conductance": it crosses through conductance, W/m2/C, no default), in
+the stages the joint is installed.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -2221,6 +2224,35 @@ existing file is not replaced unless ``overwrite``.
 
 ## thermal
 
+### `climate_delete` (edita)
+
+Delete a climate (one no surface balance uses).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `climate` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `climate_set` (edita)
+
+A climate of the surface energy balance (spec 035, D15-D19), new or
+changed: ``values``, an object with any of air (C), wind (m/s), albedo,
+each with its ``*_function`` (the id of a function of time); emissivity_soil,
+emissivity_air, air_capacity (Ca, J/m3/C) and reference_height (m), with no
+default; displacement, roughness_heat, roughness_momentum (m; 0, 0.001,
+0.001: bare soil); stability ("richardson" or "neutral"); solar_method
+("measured": solar, W/m2, and solar_function; "calculated": latitude,
+degrees, day, the day of the year at t = 0, and sunshine, n/N, with
+sunshine_function, a_s 0.25 and b_s 0.50: the FAO-56); evaporation (m/s of
+water, 0) and evaporation_function; null clears a value. A new climate
+needs every value without a default at once.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `climate` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `values` | `dict o None` | `None` |
+
 ### `heat_section_delete` (edita)
 
 Delete a section of heat transfer, by its index.
@@ -2240,6 +2272,31 @@ heat of the results is integrated (positive to its left).
 | `vertices` | `list` | obligatorio |
 | `project_id` | `str o None` | `None` |
 | `name` | `str` | `''` |
+
+### `temperature_grid_delete` (edita)
+
+Delete a grid of temperatures (one no material uses).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `grid` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+
+### `temperature_grid_set` (edita)
+
+A grid of temperatures (spec 035, D7), new or changed: its points
+[[x, y, T], ...] (m, C) and its method, one of the core's
+ScatteredField: "inverse_distance", "tin", "thin_plate_spline" or
+"linear_by_elevation" (no default). A material takes it with
+``thermal_property_set(grid=...)``.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `grid` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `points_xyt` | `list o None` | `None` |
+| `method` | `str o None` | `None` |
+| `name` | `str o None` | `None` |
 
 ### `thermal_condition_delete` (edita)
 
@@ -2264,6 +2321,17 @@ one). A vertex rules over a stretch at its node. A boundary without
 condition is adiabatic. With ``condition`` (its index), that one is
 changed instead.
 
+Spec 035: a temperature may take the n-factors of TM 5-852-6
+(``n_freezing``, ``n_thawing``; 1, none): its value is the air's, T_a,
+and the ground takes n_thawing T_a above 0 C and n_freezing T_a below. A
+convection may take ``h_function``, a function of time that multiplies
+h. "thermosyphon" (along a stretch): a convection to the air (value, C)
+through h (times h_function) that works only while the air is at
+``maximum`` C or colder and the ground is warmer than the air by
+``difference`` C or more (both needed; a transient only).
+"surface_balance" (along a stretch): the surface energy balance of the
+climate ``climate`` (climate_set); its values are 0.
+
 | Argumento | Tipo | Por defecto |
 |---|---|---|
 | `kind` | `str` | obligatorio |
@@ -2279,6 +2347,12 @@ changed instead.
 | `active_stages` | `list o None` | `None` |
 | `name` | `str` | `''` |
 | `condition` | `int o None` | `None` |
+| `n_freezing` | `float o None` | `None` |
+| `n_thawing` | `float o None` | `None` |
+| `h_function` | `str o None` | `None` |
+| `maximum` | `float o None` | `None` |
+| `difference` | `float o None` | `None` |
+| `climate` | `str o None` | `None` |
 
 ### `thermal_property_set` (edita)
 
@@ -2302,7 +2376,9 @@ solid_conductivity, texture "coarse"/"fine" and dry "natural"/"crushed";
 eta; quartz, the quartz content 0 to 1, in place of solid_conductivity);
 curve "anderson_tice" with surface, the specific surface (m2/g), liquidus 0
 and no residual; the values given change those it has; an empty object
-removes it.
+removes it. ``grid`` (spec 035, D7): the id of a temperature grid that
+gives the material its temperature (the start of a transient, or the
+static one) in place of ``initial``; an empty string removes it.
 ``clear`` removes the property.
 
 | Argumento | Tipo | Por defecto |
@@ -2318,6 +2394,7 @@ removes it.
 | `initial` | `float o None` | `None` |
 | `expansion` | `float o None` | `None` |
 | `freezing` | `dict o None` | `None` |
+| `grid` | `str o None` | `None` |
 | `clear` | `bool` | `False` |
 
 ### `thermal_run`
@@ -2348,8 +2425,11 @@ water_heat and ice_heat (J/kg/C, 4187 and 2108), water_conductivity and
 ice_conductivity (W/m/C, 0.6 and 2.24). advection (spec 034, D7; false):
 the heat the water carries, with the Darcy velocity of the flow of every
 stage, rho_w c_w from water_density and water_heat; every stage of the
-heat needs its flow. Without arguments it changes nothing and returns
-the settings.
+heat needs its flow. static (spec 035, D10; false): no heat is solved;
+every stage takes the temperature given by its materials (their grid,
+their own, the model's), for the results and the thermal strain; not
+transient, without advection nor active conditions. Without arguments it
+changes nothing and returns the settings.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -2371,6 +2451,7 @@ the settings.
 | `water_conductivity` | `float o None` | `None` |
 | `ice_conductivity` | `float o None` | `None` |
 | `advection` | `bool o None` | `None` |
+| `static` | `bool o None` | `None` |
 
 ## water
 

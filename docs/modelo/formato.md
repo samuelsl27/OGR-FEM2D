@@ -696,3 +696,21 @@ cuando está activo, con el material o la propiedad de cada variable por su luga
 - `advection` en `thermal` (el calor que lleva el agua: la velocidad de Darcy del flujo de cada fase en
   la ecuación del calor). Un archivo de la 32 se lee con `false` y se escribe como 33. La huella lo lleva
   solo si está activado, y con él ρ_w y c_w: un modelo sin advección guarda su huella.
+
+### Versión 34 (spec 035, D24)
+
+- En `thermal`: `static` (la temperatura estática: no se resuelve el calor), `grids` (las rejillas de
+  temperatura: `id`, `name`, `method`, uno de los de `ScatteredField` del núcleo, y `points`, [x, y, T])
+  y `climates` (los climas del balance superficial, con sus valores y las funciones del tiempo de cada
+  dato).
+- En cada condición térmica: `n_freezing` y `n_thawing` (los factores n de una temperatura; 1),
+  `h_function` (la función del tiempo de h de una convección o un termosifón), `maximum` y `difference`
+  (la regla de un termosifón) y `climate` (el clima de un balance superficial). Las clases nuevas,
+  `thermosyphon` y `surface_balance`.
+- `grid` en la propiedad térmica de cada material (la rejilla que da su temperatura).
+- `insulation` («none», «perfect», «conductance») y `conductance` (W/m²·°C) en cada propiedad de junta.
+
+Un archivo de la 33 se lee sin todo esto (las juntas no aíslan, ni rejillas, ni climas, ni estática) y
+se escribe como 34. La huella lleva cada cosa solo donde se usa: un modelo sin nada de esto guarda la
+suya.
+

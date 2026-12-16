@@ -1902,14 +1902,19 @@ def _thermal_changes(values: dict) -> dict:
 
 def add_thermal_condition(m: md.Model, kind: str, value: float = 0.0,
                           span: md.Span | None = None, vertex=None, h: float = 0.0,
-                          function: str | None = None, name: str = "") -> md.Model:
+                          function: str | None = None, name: str = "", **special) -> md.Model:
     """A thermal condition (spec 029, D13, D14) on a span or at a vertex,
     acting in every stage with ``value`` in all of them; its state stage by
     stage is changed afterwards with ``set_thermal_condition`` (``active``,
-    ``values``)."""
+    ``values``). ``special``: the fields of spec 035 (n_freezing, n_thawing,
+    h_function, maximum, difference, climate)."""
+    allowed = ("n_freezing", "n_thawing", "h_function", "maximum", "difference", "climate")
+    unknown = [k for k in special if k not in allowed]
+    if unknown:
+        _fail("argument", "thermal condition", f"has no {', '.join(map(repr, unknown))}")
     c = md.ThermalCondition(kind, span, None if vertex is None else _pt(vertex),
                             md.every_stage(m, True), md.every_stage(m, float(value)), float(h),
-                            function, name)
+                            function, name, **special)
     return md.refuse_new_problems(m, replace(m, thermal_conditions=m.thermal_conditions + (c,)))
 
 
@@ -1936,6 +1941,56 @@ def add_heat_section(m: md.Model, vertices, name: str = "") -> md.Model:
 def delete_heat_section(m: md.Model, index: int) -> md.Model:
     k = _index(m.heat_sections, index, "heat section")
     return replace(m, heat_sections=m.heat_sections[:k] + m.heat_sections[k + 1:])
+
+
+
+# ------------------------------------------------------------- spec 035: grids and climates
+def set_temperature_grid(m: md.Model, grid_id: str, points=None, method: str | None = None,
+                         name: str | None = None) -> md.Model:
+    """A grid of temperatures (spec 035, D7), new or changed: its points
+    (x, y, T) and its method (``TEMPERATURE_GRID_METHODS``)."""
+    old = next((g for g in m.temperature_grids if g.id == grid_id), None)
+    g = old or md.TemperatureGrid(grid_id)
+    if points is not None:
+        g = replace(g, points=tuple(tuple(float(v) for v in q) for q in points))
+    if method is not None:
+        g = replace(g, method=method)
+    if name is not None:
+        g = replace(g, name=name)
+    grids = (tuple(g if x.id == grid_id else x for x in m.temperature_grids) if old
+             else m.temperature_grids + (g,))
+    return md.refuse_new_problems(m, replace(m, temperature_grids=grids))
+
+
+def delete_temperature_grid(m: md.Model, grid_id: str) -> md.Model:
+    """Delete a grid of temperatures; a material that uses it is refused."""
+    if not any(g.id == grid_id for g in m.temperature_grids):
+        _fail("argument", f"temperature grid {grid_id!r}", "does not exist")
+    users = [x.id for x in m.materials if x.thermal is not None and x.thermal.grid == grid_id]
+    if users:
+        _fail("argument", f"temperature grid {grid_id!r}",
+              f"is the temperature of the materials {', '.join(map(repr, users))}")
+    return replace(m, temperature_grids=tuple(g for g in m.temperature_grids if g.id != grid_id))
+
+
+def set_climate(m: md.Model, climate_id: str, **changes) -> md.Model:
+    """A climate of a surface energy balance (spec 035, D15-D19), new or
+    changed; None clears a value."""
+    old = next((c for c in m.climates if c.id == climate_id), None)
+    c = _changed(old or md.Climate(climate_id), changes, f"climate {climate_id!r}",
+                 _fields(md.Climate))
+    climates = (tuple(c if x.id == climate_id else x for x in m.climates) if old
+                else m.climates + (c,))
+    return md.refuse_new_problems(m, replace(m, climates=climates))
+
+
+def delete_climate(m: md.Model, climate_id: str) -> md.Model:
+    """Delete a climate; a surface balance that uses it is refused."""
+    if not any(c.id == climate_id for c in m.climates):
+        _fail("argument", f"climate {climate_id!r}", "does not exist")
+    if any(c.climate == climate_id for c in m.thermal_conditions):
+        _fail("argument", f"climate {climate_id!r}", "is the climate of a surface balance")
+    return replace(m, climates=tuple(c for c in m.climates if c.id != climate_id))
 
 
 # ------------------------------------------------------------- annotations (spec 037, D17)

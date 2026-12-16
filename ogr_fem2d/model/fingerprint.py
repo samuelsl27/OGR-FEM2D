@@ -401,6 +401,13 @@ def model_fingerprint(m) -> str:
         for k in ogr_file.THERMAL_CONSTANTS:
             if not (carries and k in ("water_density", "water_heat")):
                 d["thermal"].pop(k, None)
+    # spec 035 (D24): the special boundaries, in only where they are used, so a model
+    # without them keeps its fingerprint: the static temperature when on; the new
+    # keys of a condition when not their defaults (a function of h by its content);
+    # the grids and the climates when there are some (by their content, their
+    # functions too); the grid of a material when it has one; the insulation of a
+    # joint property when the heat is on and it insulates
+    _special_fingerprint(m, d, enabled)
     # spec 028 (D25): the dynamic analysis, in only when some stage is dynamic, with the
     # times of the stages, so a model without it keeps its fingerprint
     moving = [s.pop("dynamic", False) for s in d["stages"]]
@@ -463,3 +470,55 @@ def document_fingerprint(m) -> str:
     d = ogr_file.to_dict(m)
     d.pop("written_by")
     return digest(d)
+
+
+def _special_fingerprint(m: md.Model, d: dict, enabled: bool) -> None:
+    """Spec 035 (D24) in the fingerprint: only what is used."""
+    from . import ogr_file
+    functions = {f.id: f for f in m.dynamics.functions}
+
+    def content(fid):
+        f = functions.get(fid)
+        return None if f is None else {"kind": f.kind, "points": [list(q) for q in f.points],
+                                       **{k: getattr(f, k) for k in ogr_file.FUNCTION_NUMBERS}}
+
+    for x in d.get("joint_properties", ()):
+        if not enabled or x.get("insulation", "none") == "none":
+            x.pop("insulation", None)
+            x.pop("conductance", None)
+    for x in d["materials"]:
+        if x.get("thermal") is not None and x["thermal"].get("grid") is None:
+            x["thermal"].pop("grid", None)
+    heat = d.get("thermal")
+    if heat is None:
+        return
+    if not heat.get("static"):
+        heat.pop("static", None)
+    defaults = {"n_freezing": 1.0, "n_thawing": 1.0, "h_function": None, "maximum": None,
+                "difference": None, "climate": None}
+    climates = {c["id"]: c for c in heat.get("climates", ())}
+    for c in heat["conditions"]:
+        for key, value in defaults.items():
+            if c.get(key, value) == value:
+                c.pop(key, None)
+        if "h_function" in c:
+            c["h_function"] = content(c["h_function"])
+        if "climate" in c:
+            x = dict(climates.get(c["climate"], {}))
+            x.pop("id", None)
+            x.pop("name", None)
+            for key in list(x):
+                if key.endswith("_function"):
+                    x[key] = content(x[key])
+            c["climate"] = x
+    heat.pop("climates", None)
+    grids = heat.pop("grids", [])
+    used = {x["thermal"].get("grid") for x in d["materials"] if x.get("thermal") is not None}
+    grids = [g for g in grids if g["id"] in used]
+    if grids:
+        index = {g["id"]: k for k, g in enumerate(grids)}
+        for x in d["materials"]:
+            if x.get("thermal") is not None and "grid" in x["thermal"]:
+                x["thermal"]["grid"] = index.get(x["thermal"]["grid"], x["thermal"]["grid"])
+        heat["grids"] = [{"method": g["method"], "points": g["points"]} for g in grids]
+

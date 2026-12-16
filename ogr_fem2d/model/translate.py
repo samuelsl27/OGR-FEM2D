@@ -1293,6 +1293,50 @@ def dynamic_values(m: md.Model) -> list[tuple[str, object, str]]:
     return out
 
 
+def _special_values(m: md.Model, why, say) -> list[tuple[str, object, str]]:
+    """What decides the special boundaries of spec 035 (rule 12)."""
+    out = []
+    if m.thermal.static:
+        out.append((say("fem.deciding.thermal_static"), "static",
+                    say("fem.deciding.thermal_static.why")))
+    grids = {g.id: g for g in m.temperature_grids}
+    for mat in m.materials:
+        p = mat.thermal
+        if p is not None and p.grid in grids:
+            out.append((say("fem.deciding.thermal_grid", material=repr(mat.id)),
+                        [p.grid, grids[p.grid].method, len(grids[p.grid].points)],
+                        say("fem.deciding.thermal_grid.why")))
+    used = {j.property for j in m.joints if not j.xfem}
+    for x in m.joint_properties:
+        if x.id in used and x.insulation != "none":
+            out.append((say("fem.deciding.thermal_joint", property=repr(x.id)),
+                        [x.insulation] + ([x.conductance] if x.insulation == "conductance"
+                                          else []),
+                        say("fem.deciding.thermal_joint.why")))
+    for k, c in enumerate(m.thermal_conditions):
+        name = repr(c.name) if c.name else str(k)
+        if c.kind == md.THERMAL_TEMPERATURE and (c.n_freezing, c.n_thawing) != (1.0, 1.0):
+            out.append((say("fem.deciding.thermal_n_factor", condition=name),
+                        [c.n_freezing, c.n_thawing], say("fem.deciding.thermal_n_factor.why")))
+        if c.kind == md.THERMAL_THERMOSYPHON:
+            out.append((say("fem.deciding.thermal_thermosyphon", condition=name),
+                        [c.h, c.maximum, c.difference] + ([c.h_function] if c.h_function else []),
+                        say("fem.deciding.thermal_thermosyphon.why")))
+    climates = {c.climate for c in m.thermal_conditions if c.kind == md.THERMAL_SURFACE}
+    default = md.Climate("")
+    for c in m.climates:
+        if c.id in climates:
+            fixed = [f"{k}={getattr(c, k)}" for k in (
+                "displacement", "roughness_heat", "roughness_momentum", "stability", "a_s", "b_s",
+                "evaporation")]
+            same = all(getattr(c, k) == getattr(default, k) for k in (
+                "displacement", "roughness_heat", "roughness_momentum", "stability", "a_s", "b_s",
+                "evaporation"))
+            out.append((say("fem.deciding.thermal_climate", climate=repr(c.id)), fixed,
+                        why(same, "fem.deciding.thermal_climate.why")))
+    return out
+
+
 def thermal_values(m: md.Model) -> list[tuple[str, object, str]]:
     """What decides the heat (rule 12; spec 029), when the thermal analysis
     is enabled: steady or transient, the scheme, the capacity, the steps,
@@ -1363,6 +1407,7 @@ def thermal_values(m: md.Model) -> list[tuple[str, object, str]]:
                     why((s.water_density, s.water_heat) == (default.water_density,
                                                             default.water_heat),
                         "fem.deciding.thermal_advection.why")))
+    out += _special_values(m, why, say)
     if coupled:
         # spec 030 (D14): every expansion, nought included, and what it means
         for mat in m.materials:

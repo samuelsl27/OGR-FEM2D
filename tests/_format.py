@@ -43,7 +43,10 @@ top (``without_29``), 30 (spec 037, D19) ``time_unit`` and ``permeability_unit``
 the top (``without_30``), and 31 (spec 033, D17) ``freezing`` in the thermal property of
 every material and the constants of the water and of the ice in the thermal settings
 (``without_31``), 32 (spec 033, ampliación) ``quartz`` and ``surface`` in it (``without_32``),
-and 33 (spec 034, D12) ``advection`` in the thermal settings (``without_33``).
+and 33 (spec 034, D12) ``advection`` in the thermal settings (``without_33``), and 34
+(spec 035, D24) ``static``, ``grids`` and ``climates`` in the thermal settings, the new keys
+of a thermal condition, ``grid`` in the thermal property of every material and ``insulation``
+and ``conductance`` in every joint property (``without_34``).
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -64,9 +67,27 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def without_34(d: dict) -> dict:
+    """``d`` without what version 34 adds (spec 035, D24)."""
+    if isinstance(d.get("thermal"), dict):
+        for k in tuple(ogr_file.THERMAL_34) + ("grids", "climates"):
+            d["thermal"].pop(k, None)
+        for c in d["thermal"].get("conditions", ()):
+            for k in ogr_file.CONDITION_34:
+                c.pop(k, None)
+    for x in d.get("materials", ()):
+        if isinstance(x.get("thermal"), dict):
+            x["thermal"].pop("grid", None)
+    for x in d.get("joint_properties", ()):
+        x.pop("insulation", None)
+        x.pop("conductance", None)
+    return d
+
+
 def without_33(d: dict) -> dict:
     """``d`` without what version 33 adds (spec 034, D12): ``advection`` in
-    the thermal settings."""
+    the thermal settings; and what came after."""
+    without_34(d)
     if isinstance(d.get("thermal"), dict):
         for k in ogr_file.THERMAL_33:
             d["thermal"].pop(k, None)
@@ -202,7 +223,7 @@ def as_version_14(d: dict) -> dict:
 def as_version_13(d: dict) -> dict:
     """The content ``d`` of a file of version 15 or 14 (parsed), as version
     13 wrote it: the same dict, changed (spec 019, D15)."""
-    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33):
+    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34):
         as_version_14(d)
     for s in d["stages"]:
         s.pop("consolidation")
@@ -374,7 +395,7 @@ def lines_as_version_3(lines: list[str]) -> list[str]:
     add, and with its number: the lines version 3 wrote for the same model."""
     if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                                                                     19, 20, 21, 22, 23, 24, 25,
-                                                                    26, 27, 28, 29, 30, 31, 32, 33)):
+                                                                    26, 27, 28, 29, 30, 31, 32, 33, 34)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

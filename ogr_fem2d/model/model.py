@@ -1131,6 +1131,9 @@ class Bolt:
 JOINT_ELASTIC, JOINT_MOHR_COULOMB, JOINT_BARTON_BANDIS = (
     "elastic", "mohr_coulomb", "barton_bandis")
 JOINT_CRITERIA = (JOINT_ELASTIC, JOINT_MOHR_COULOMB, JOINT_BARTON_BANDIS)
+#: how a joint lets the heat cross (spec 035, D3): as no joint (its copies one node
+#: of the heat), not at all, or through a conductance (W/m2/C)
+JOINT_INSULATIONS = ("none", "perfect", "conductance")
 
 
 @dataclass(frozen=True)
@@ -1163,6 +1166,10 @@ class JointProperty:
     phi_r: float = 28.0
     max_angle: float = 70.0
     ssr: bool = True
+    #: the heat (spec 035, D3): JOINT_INSULATIONS, and the conductance of the joint
+    #: (W/m2/C; no default) when it is "conductance"
+    insulation: str = "none"
+    conductance: float | None = None
 
 
 @dataclass(frozen=True)
@@ -1545,7 +1552,19 @@ class Dynamics:
 #: value, the temperature of the medium, C; ``h`` its coefficient, W/m2/C)
 THERMAL_TEMPERATURE, THERMAL_FLUX = "temperature", "flux"
 THERMAL_NODAL_FLUX, THERMAL_CONVECTION = "nodal_flux", "convection"
-THERMAL_KINDS = (THERMAL_TEMPERATURE, THERMAL_FLUX, THERMAL_NODAL_FLUX, THERMAL_CONVECTION)
+#: spec 035 (D13, D15): a thermosyphon along a span (its value, the temperature of
+#: the air, C) and the surface energy balance of a climate along a span
+THERMAL_THERMOSYPHON, THERMAL_SURFACE = "thermosyphon", "surface_balance"
+THERMAL_KINDS = (THERMAL_TEMPERATURE, THERMAL_FLUX, THERMAL_NODAL_FLUX, THERMAL_CONVECTION,
+                 THERMAL_THERMOSYPHON, THERMAL_SURFACE)
+#: the methods of a temperature grid (spec 035, D7): those of the core's
+#: ``ogr_core.interpolation.ScatteredField``
+TEMPERATURE_GRID_METHODS = ("inverse_distance", "tin", "thin_plate_spline",
+                            "linear_by_elevation")
+#: the stability of the air over a surface balance and where its solar radiation
+#: comes from (spec 035, D17, D18)
+CLIMATE_STABILITIES = ("richardson", "neutral")
+CLIMATE_SOLAR = ("measured", "calculated")
 #: where the first stage of a transient starts (D6): a uniform temperature
 #: (with that of each material that gives its own), or the steady state of
 #: the conditions of the first stage
@@ -1623,6 +1642,64 @@ class ThermalProperty:
     initial: float | None = None
     expansion: float = 0.0
     freezing: FreezingWater | None = None
+    #: spec 035 (D7, D8): the id of a temperature grid that gives the material its
+    #: temperature (the initial field, or the static one), in place of ``initial``
+    grid: str | None = None
+
+
+@dataclass(frozen=True)
+class TemperatureGrid:
+    """A grid of temperatures (spec 035, D7): points (x, y, T in C) and the
+    method of the core's ``ScatteredField`` that reads it anywhere
+    (TEMPERATURE_GRID_METHODS; no default: it is given)."""
+    id: str
+    name: str = ""
+    points: tuple[tuple[float, float, float], ...] = ()
+    method: str = ""
+
+
+@dataclass(frozen=True)
+class Climate:
+    """The climate of a surface energy balance (spec 035, D15-D19), in SI: the
+    air (C), the wind (m/s at the reference height), the albedo, each a value
+    times the id of a function of time (None: constant); the emissivities of
+    the soil and of the air, the heat capacity of the air Ca (J/m3/C) and the
+    reference height (m), with no default; the displacement and the roughness
+    lengths for heat and for momentum (m; 0, 0.001 and 0.001 by default, bare
+    soil: Saito and Šimůnek 2009 with Oke 1978); the stability
+    (CLIMATE_STABILITIES, Richardson by default); the solar radiation
+    (CLIMATE_SOLAR): measured (W/m2, times its function) or calculated by the
+    FAO-56 from the latitude (degrees, north positive), the day of the year at
+    t = 0 and the fraction of sunshine n/N (times its function) with as = 0.25
+    and bs = 0.50 by default; the evaporation (m/s of water, times its
+    function; 0 by default). Every value goes with the result (rule 12)."""
+    id: str
+    name: str = ""
+    air: float | None = None
+    air_function: str | None = None
+    wind: float | None = None
+    wind_function: str | None = None
+    albedo: float | None = None
+    albedo_function: str | None = None
+    emissivity_soil: float | None = None
+    emissivity_air: float | None = None
+    air_capacity: float | None = None
+    reference_height: float | None = None
+    displacement: float = 0.0
+    roughness_heat: float = 0.001
+    roughness_momentum: float = 0.001
+    stability: str = "richardson"
+    solar_method: str = "measured"
+    solar: float | None = None
+    solar_function: str | None = None
+    latitude: float | None = None
+    day: float | None = None
+    sunshine: float | None = None
+    sunshine_function: str | None = None
+    a_s: float = 0.25
+    b_s: float = 0.50
+    evaporation: float = 0.0
+    evaporation_function: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1640,6 +1717,16 @@ class ThermalCondition:
     h: float = 0.0
     function: str | None = None
     name: str = ""
+    #: spec 035: the n-factors of a temperature (D9; 1: none), the function of time
+    #: of h of a convection or a thermosyphon (D12), the rule of a thermosyphon
+    #: (D13: the maximum temperature of the air, C, and the difference of the ground
+    #: over the air, C; no default) and the climate of a surface balance (D15)
+    n_freezing: float = 1.0
+    n_thawing: float = 1.0
+    h_function: str | None = None
+    maximum: float | None = None
+    difference: float | None = None
+    climate: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1682,6 +1769,9 @@ class ThermalSettings:
     #: the heat the water carries (spec 034, D7): the Darcy velocity of the flow of every
     #: stage in the equation of the heat; it needs the flow of every stage of the heat
     advection: bool = False
+    #: the static temperature (spec 035, D10): no heat is solved; every stage takes the
+    #: temperature given by its materials (their grid, their own, the model's)
+    static: bool = False
 
 
 @dataclass(frozen=True)
@@ -1748,6 +1838,9 @@ class Model:
     thermal: ThermalSettings = ThermalSettings()
     thermal_conditions: tuple[ThermalCondition, ...] = ()
     heat_sections: tuple[HeatSection, ...] = ()
+    #: spec 035: the grids of temperature (D7) and the climates (D15)
+    temperature_grids: tuple[TemperatureGrid, ...] = ()
+    climates: tuple[Climate, ...] = ()
     #: the annotations (spec 037, D17): no part of the analysis
     annotations: tuple[Annotation, ...] = ()
 
@@ -3173,6 +3266,18 @@ def joint_property_problems(p: JointProperty) -> list[str]:
     for flag in (p.residual, p.ssr):
         if not isinstance(flag, bool):
             out.append("its marks are true or false")
+    # spec 035 (D3): the heat
+    insulation = getattr(p, "insulation", "none")
+    conductance = getattr(p, "conductance", None)
+    if insulation not in JOINT_INSULATIONS:
+        out.append(f"its insulation {insulation!r} is not one of {JOINT_INSULATIONS}")
+    elif insulation == "conductance":
+        if conductance is None or not (_finite(conductance) and conductance >= 0.0):
+            out.append("a joint that lets the heat cross through a conductance needs it, >= 0 "
+                       "(W/m2/C; no default)")
+    elif conductance is not None:
+        out.append("its conductance would do nothing: only a joint whose insulation is "
+                   "'conductance' takes it (rule 7)")
     return out + _jt.law_problems(joint_law(p))
 
 

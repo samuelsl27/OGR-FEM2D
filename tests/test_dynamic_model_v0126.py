@@ -349,7 +349,7 @@ class TestTheFile:
         m = everything()
         text = ogr_file.dumps(m)
         d = json.loads(text)
-        assert d["format_version"] == ogr_file.FORMAT_VERSION == 33
+        assert d["format_version"] == ogr_file.FORMAT_VERSION == 34
         assert d["stages"][1]["dynamic"] is True and d["dynamics"]["loads"][0]["outcrop"] is False
         back = ogr_file.loads(text)
         assert back == m and ogr_file.dumps(back) == text

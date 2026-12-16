@@ -46,12 +46,15 @@ propone la rama corta (AGENTS.md).
 
 ## Parte B — v0.0.167: el modelo, el archivo, los resultados y las operaciones
 
-- [ ] T6. **La junta en el modelo** (D3, D5, D6): la propiedad, los nudos del calor, los contactos, las
+- [x] T6. **La junta en el modelo** (D3, D5, D6): la propiedad, los nudos del calor, los contactos, las
   negativas.
-- [ ] T7. **Las rejillas, el campo dado y la estática** (D7, D8, D10, D11).
-- [ ] T8. **Las condiciones nuevas y los climas** (D9, D12, D13, D19, D23) al motor, con sus reglas.
-- [ ] T9. **El archivo 34** (D24) y la huella; las notas (regla 12), el informe; las operaciones.
-- [ ] T10. **Cierre de la parte B**: la regla 7 en cada ajuste, el changelog, la suite entera.
+- [x] T7. **Las rejillas, el campo dado y la estática** (D7, D8, D10, D11).
+- [x] T8. **Las condiciones nuevas y los climas** (D9, D12, D13, D19, D23) al motor, con sus reglas.
+- [x] T9. **El archivo 34** (D24) y la huella; las notas (regla 12), el informe; las operaciones.
+- [x] T10. **Cierre de la parte B**: la regla 7 en cada ajuste, el changelog, la suite entera.
+
+  *T6 a T10 hechas el 2026-12-16* (CHANGELOG_v0.0.167): 19 tests y cinco mutaciones; el archivo 34; la
+  columna del caso 091 por el modelo a 3·10⁻¹⁰ °C de la raíz.
 
 ## Parte C — v0.0.168: la ventana
 

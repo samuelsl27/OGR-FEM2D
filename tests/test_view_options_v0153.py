@@ -255,7 +255,7 @@ class TestTheAnnotationsOfTheModel:
         assert fp.model_fingerprint(a) == fp.model_fingerprint(m)
         assert fp.document_fingerprint(a) != fp.document_fingerprint(m)
         d = ogr_file.to_dict(a)
-        assert d["format_version"] == 33 and len(d["annotations"]) == 2   # 29 + spec 037, D19
+        assert d["format_version"] == 34 and len(d["annotations"]) == 2   # 29 + spec 037, D19
         assert ogr_file.from_dict(d).annotations == a.annotations
         old = ogr_file.to_dict(m)
         old["format_version"] = 28

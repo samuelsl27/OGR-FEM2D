@@ -1095,6 +1095,45 @@ ES = {
     "{advection} entered with the water (J per metre, or W in a steady state); the largest cell Peclet number {peclet}":
         "{advection} entra con el agua (J por metro, o W en un estacionario); el mayor número de "
         "Péclet de celda, {peclet}",
+    # spec 035
+    "heat: the static temperature": "calor: la temperatura estática",
+    "no heat is solved: every stage takes the temperature given by its materials (their grid, their own, the model's; spec 035, D10)":
+        "no se resuelve el calor: cada fase toma la temperatura dada por sus materiales (su "
+        "rejilla, la suya, la del modelo; spec 035, D10)",
+    "heat: the temperature of material {material} (grid, method, points)":
+        "calor: la temperatura del material {material} (rejilla, método, puntos)",
+    "read by the core's ScatteredField; outside a TIN, or where a spline cannot be solved, its secondary method answers (spec 035, D7, D8)":
+        "leída con ScatteredField del núcleo; fuera de un TIN, o donde un spline no se resuelve, "
+        "responde su método secundario (spec 035, D7, D8)",
+    "heat: the joint property {property} (insulation, conductance W/m2/C)":
+        "calor: la propiedad de junta {property} (aislamiento, conductancia W/m²·°C)",
+    "the copies of the nodes of its joints stay apart in the heat; with a conductance they exchange q = h_j (T- - T+) (Zienkiewicz and Taylor 2000, Eq. 7.7b; spec 035, D3-D6)":
+        "las copias de los nudos de sus juntas quedan separadas en el calor; con una "
+        "conductancia intercambian q = h_j (T⁻ − T⁺) (Zienkiewicz y Taylor 2000, ec. 7.7b; spec "
+        "035, D3–D6)",
+    "heat: the n-factors of thermal condition {condition} (freezing, thawing)":
+        "calor: los factores n de la condición térmica {condition} (helada, deshielo)",
+    "TM 5-852-6, Section 2-4: the ground takes n_t T_a above 0 C and n_f T_a below; a ratio of seasonal indices, kept season by season, not day by day (spec 035, D9)":
+        "TM 5-852-6, §2-4: el terreno toma n_t T_a sobre 0 °C y n_f T_a bajo 0 °C; una razón de "
+        "índices estacionales, que se conserva estación a estación, no día a día (spec 035, D9)",
+    "heat: the thermosyphon {condition} (h W/m2/C, maximum C, difference C, function of h)":
+        "calor: el termosifón {condition} (h W/m²·°C, máxima °C, diferencia °C, función de h)",
+    "it works in a step when, at its start, the air is at its maximum or colder and the ground is warmer than the air by its difference or more (spec 035, D13)":
+        "trabaja en un paso si, al principio del paso, el aire está a su máxima o más frío y el "
+        "terreno está más caliente que el aire en su diferencia o más (spec 035, D13)",
+    "heat: the climate {climate} (its values with a default)":
+        "calor: el clima {climate} (sus valores con defecto)",
+    "Saito and Šimůnek (2009): bare soil d = 0 and zH = zm = 0.001 m (Oke 1978), the stability by the Richardson number; the FAO-56 as = 0.25 and bs = 0.50; no evaporation (spec 035, D17-D19)":
+        "Saito y Šimůnek (2009): suelo desnudo d = 0 y z_H = z_m = 0.001 m (Oke 1978), la "
+        "estabilidad por el número de Richardson; el FAO-56 a_s = 0.25 y b_s = 0.50; sin "
+        "evaporación (spec 035, D17–D19)",
+    "{stage}: the surface energy balance": "{stage}: el balance energético superficial",
+    "{surface} entered by the surface balance (J per metre, or W in a steady state)":
+        "{surface} entra por el balance superficial (J por metro, o W en un estacionario)",
+    "{stage}: thermosyphon {condition}": "{stage}: termosifón {condition}",
+    "worked in {working} of {steps} steps; {heat} entered by it (J per metre; negative: taken out)":
+        "trabajó en {working} de {steps} pasos; {heat} entra por él (J por metro; negativo: "
+        "sale)",
     # spec 033
     "heat: the phase change": "calor: el cambio de fase",
     "in enthalpy, by NCZ": "en entalpía, por NCZ",

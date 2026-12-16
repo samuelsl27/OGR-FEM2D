@@ -247,9 +247,12 @@ def problems(m: md.Model) -> list[tuple[str, str]]:
     if not isinstance(s, md.ThermalSettings):
         add("thermal settings", f"{s!r} is not the thermal settings")
         return out
-    for name in ("enabled", "transient", "lumped", "advection"):
+    for name in ("enabled", "transient", "lumped", "advection", "static"):
         if not isinstance(getattr(s, name), bool):
             add("thermal settings", f"{name} is true or false")
+    if s.static is True and (s.transient is True or s.advection is True):
+        add("thermal settings", "the static temperature solves no heat: it is not transient and "
+                                "carries no advection (spec 035, D10)")
     if s.initial not in md.THERMAL_INITIALS:
         add("thermal settings", f"the initial field {s.initial!r} is not one of "
                                 f"{md.THERMAL_INITIALS}")
@@ -291,7 +294,8 @@ def problems(m: md.Model) -> list[tuple[str, str]]:
                 add(where, "its span is not a stretch of a boundary of the model")
         elif c.vertex not in vertices:
             add(where, f"{c.vertex!r} is not a vertex of the model")
-        if c.kind in (md.THERMAL_FLUX, md.THERMAL_CONVECTION) and c.span is None:
+        if c.kind in (md.THERMAL_FLUX, md.THERMAL_CONVECTION, md.THERMAL_THERMOSYPHON,
+                      md.THERMAL_SURFACE) and c.span is None:
             add(where, f"a {c.kind} goes on a span (D14)")
         if c.kind == md.THERMAL_NODAL_FLUX and c.vertex is None:
             add(where, "a nodal flux goes at a vertex")
@@ -299,19 +303,168 @@ def problems(m: md.Model) -> list[tuple[str, str]]:
             add(where, f"needs one active flag per stage ({n})")
         if not md._per_stage(c.values, n, lambda v: finite(v)):
             add(where, f"needs one value (a finite number) per stage ({n})")
-        if c.kind == md.THERMAL_CONVECTION:
+        if c.kind in (md.THERMAL_CONVECTION, md.THERMAL_THERMOSYPHON):
             if not (finite(c.h) and c.h >= 0.0):
                 add(where, f"the coefficient h {c.h!r} is not >= 0 (W/m2/C)")
         elif c.h != 0.0:
-            add(where, "only a convection has a coefficient h (rule 7)")
+            add(where, "only a convection or a thermosyphon has a coefficient h (rule 7)")
         if c.function is not None and c.function not in functions:
             add(where, f"the function of time {c.function!r} does not exist")
+        _special_condition_problems(m, c, where, add, functions)
     for k, x in enumerate(m.heat_sections):
         where = f"heat section {k}" + (f" ({x.name})" if x.name else "")
         if not (isinstance(x.vertices, tuple) and len(x.vertices) >= 2
                 and all(md._point(p) for p in x.vertices)):
             add(where, "needs two points or more, each two finite numbers")
+    _grid_problems(m, add)
+    _climate_problems(m, add, functions)
+    _joint_heat_problems(m, add)
+    if s.static is True and any(any(c.active) for c in m.thermal_conditions):
+        add("thermal settings", "the static temperature solves no heat: an active thermal "
+                                "condition would do nothing (rule 7; spec 035, D10)")
     return out
+
+
+# ------------------------------------------------------- the special boundaries (spec 035)
+def _special_condition_problems(m: md.Model, c, where: str, add, functions) -> None:
+    """The fields of spec 035 of a condition: each only where it acts (rule 7)."""
+    finite = md._finite
+    if not (finite(c.n_freezing, c.n_thawing) and c.n_freezing > 0.0 and c.n_thawing > 0.0):
+        add(where, "the n-factors are positive (spec 035, D9)")
+    elif c.kind != md.THERMAL_TEMPERATURE and (c.n_freezing, c.n_thawing) != (1.0, 1.0):
+        add(where, "only a temperature has n-factors (rule 7)")
+    if c.h_function is not None:
+        if c.kind not in (md.THERMAL_CONVECTION, md.THERMAL_THERMOSYPHON):
+            add(where, "only a convection or a thermosyphon has a function of h (rule 7)")
+        elif c.h_function not in functions:
+            add(where, f"the function of time of h {c.h_function!r} does not exist")
+    if c.kind == md.THERMAL_THERMOSYPHON:
+        if c.maximum is None or c.difference is None:
+            add(where, "a thermosyphon needs its maximum temperature of the air and its "
+                       "difference of the ground over the air (C; no default: spec 035, D13)")
+        elif not (finite(c.maximum, c.difference) and c.difference >= 0.0):
+            add(where, "its maximum is a number and its difference is not negative")
+    elif c.maximum is not None or c.difference is not None:
+        add(where, "only a thermosyphon has a maximum and a difference (rule 7)")
+    if c.kind == md.THERMAL_SURFACE:
+        if c.climate is None or not any(x.id == c.climate for x in m.climates):
+            add(where, f"a surface balance needs a climate of the model, not {c.climate!r}")
+        if any(v != 0.0 for v in c.values if finite(v)) or c.function is not None:
+            add(where, "a surface balance takes everything from its climate: its values are 0 "
+                       "and it has no function (rule 7)")
+    elif c.climate is not None:
+        add(where, "only a surface balance has a climate (rule 7)")
+
+
+def _grid_problems(m: md.Model, add) -> None:
+    ids = [g.id for g in m.temperature_grids]
+    for k, g in enumerate(m.temperature_grids):
+        where = f"temperature grid {g.id!r}" + (f" ({g.name})" if g.name else "")
+        if not g.id or ids.count(g.id) > 1:
+            add(where, "needs an id of its own")
+        if g.method not in md.TEMPERATURE_GRID_METHODS:
+            add(where, f"its method {g.method!r} is not one of {md.TEMPERATURE_GRID_METHODS} "
+                       "(no default: spec 035, D7)")
+        if not (isinstance(g.points, tuple) and g.points and all(
+                isinstance(q, tuple) and len(q) == 3 and md._finite(*q) for q in g.points)):
+            add(where, "needs one point or more, each (x, y, T), three finite numbers")
+    for mat in m.materials:
+        p = getattr(mat, "thermal", None)
+        if p is not None and getattr(p, "grid", None) is not None:
+            where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
+            if p.grid not in ids:
+                add(where, f"its temperature grid {p.grid!r} does not exist")
+            if p.initial is not None:
+                add(where, "its grid gives its temperature: its own initial temperature would "
+                           "do nothing (rule 7)")
+
+
+#: the numbers of a climate that have no default (spec 035, D19)
+CLIMATE_GIVEN = ("air", "wind", "albedo", "emissivity_soil", "emissivity_air", "air_capacity",
+                 "reference_height")
+
+
+def _climate_problems(m: md.Model, add, functions) -> None:
+    ids = [c.id for c in m.climates]
+    for c in m.climates:
+        where = f"climate {c.id!r}" + (f" ({c.name})" if c.name else "")
+        if not c.id or ids.count(c.id) > 1:
+            add(where, "needs an id of its own")
+        missing = [n for n in CLIMATE_GIVEN if getattr(c, n) is None]
+        if c.solar_method not in md.CLIMATE_SOLAR:
+            add(where, f"its solar radiation {c.solar_method!r} is not one of {md.CLIMATE_SOLAR}")
+        elif c.solar_method == "measured":
+            missing += ["solar"] if c.solar is None else []
+            if any(v is not None for v in (c.latitude, c.day, c.sunshine, c.sunshine_function)):
+                add(where, "a measured solar radiation does not use the latitude, the day nor "
+                           "the sunshine (rule 7)")
+        else:
+            missing += [n for n in ("latitude", "day", "sunshine") if getattr(c, n) is None]
+            if c.solar is not None or c.solar_function is not None:
+                add(where, "a calculated solar radiation does not use the measured one (rule 7)")
+        if missing:
+            add(where, f"needs {', '.join(missing)} (no default: spec 035, D19)")
+        for name in ("air_function", "wind_function", "albedo_function", "solar_function",
+                     "sunshine_function", "evaporation_function"):
+            f = getattr(c, name)
+            if f is not None and f not in functions:
+                add(where, f"its {name.replace('_', ' ')} {f!r} does not exist")
+        if c.stability not in md.CLIMATE_STABILITIES:
+            add(where, f"its stability {c.stability!r} is not one of {md.CLIMATE_STABILITIES}")
+            continue
+        if not missing and c.solar_method in md.CLIMATE_SOLAR:
+            try:
+                bad = engine_climate(m, c).problems()
+            except (TypeError, ValueError, StopIteration):
+                bad = ["its values are numbers"]
+            for why in bad:
+                add(where, why.replace("the climate: ", ""))
+
+
+def _joint_heat_problems(m: md.Model, add) -> None:
+    """A joint property that insulates where the heat cannot use it (D6):
+    on an interface, a pile or an XFEM joint (rule 7)."""
+    insulating = {p.id for p in m.joint_properties
+                  if getattr(p, "insulation", "none") != "none"}
+    if not insulating:
+        return
+    for x in m.interfaces:
+        for prop in (x.joint_minus, x.joint_plus):
+            if prop in insulating:
+                add(f"joint property {prop!r}",
+                    "insulates the heat, and an interface's joint does not (its liner has no "
+                    "temperature): it would do nothing there (rule 7; spec 035, D6)")
+    for x in m.piles:
+        if x.shaft in insulating:
+            add(f"joint property {x.shaft!r}",
+                "insulates the heat, and a pile's joint does not (rule 7; spec 035, D6)")
+    for j in m.joints:
+        if j.xfem and j.property in insulating:
+            add(f"joint property {j.property!r}",
+                "insulates the heat, and an XFEM joint does not split the nodes of the heat "
+                "(rule 7; spec 035, D6)")
+
+
+def engine_climate(m: md.Model, c: md.Climate):
+    """The engine's climate of a climate of the model (D15-D19)."""
+    from ..engine.reference import climate as cl
+    f = lambda fid: _engine_function(m, fid)
+    calc = c.solar_method == "calculated"
+    return cl.Climate(
+        air=float(c.air), wind=float(c.wind), albedo=float(c.albedo),
+        emissivity_soil=float(c.emissivity_soil), emissivity_air=float(c.emissivity_air),
+        air_capacity=float(c.air_capacity), reference_height=float(c.reference_height),
+        air_function=f(c.air_function), wind_function=f(c.wind_function),
+        albedo_function=f(c.albedo_function), displacement=float(c.displacement),
+        roughness_heat=float(c.roughness_heat), roughness_momentum=float(c.roughness_momentum),
+        stability=c.stability, solar=0.0 if calc else float(c.solar),
+        solar_function=None if calc else f(c.solar_function), calculated=calc,
+        latitude=float(c.latitude) if calc else 0.0, day=float(c.day) if calc else 1.0,
+        sunshine=float(c.sunshine) if calc else 0.0,
+        sunshine_function=f(c.sunshine_function) if calc else None, a_s=float(c.a_s),
+        b_s=float(c.b_s), evaporation=float(c.evaporation),
+        evaporation_function=f(c.evaporation_function),
+        water_density=float(m.thermal.water_density))
 
 
 # ------------------------------------------------------------------- a stage
@@ -374,15 +527,19 @@ def _span_nodes(ctx, span) -> list[int]:
                               for n in conditions.segment_nodes(ctx, s)))
 
 
-def stage_conditions(ctx, k: int, canon, domain) -> tuple[tuple, tuple, tuple, tuple, list]:
+def stage_conditions(ctx, k: int, canon, domain, special: dict | None = None
+                     ) -> tuple[tuple, tuple, tuple, tuple, list]:
     """(fixed, fluxes, side fluxes, convections, ignored) of stage ``k``
     (the module's notes), on canonical nodes. ModelError when two
-    temperatures disagree at a node."""
+    temperatures disagree at a node. ``special`` (spec 035), when given,
+    gets the thermosyphons, the sides of the surface balance and the
+    climates."""
     m = ctx.model
     stage = m.stages[k]
     fixed: dict[int, tuple[float, int]] = {}
     clashes: dict[str, dict[int, Problem]] = {"span": {}, "vertex": {}}
     fluxes, side_fluxes, convections, ignored = [], [], [], []
+    devices, surfaces, climates = [], [], {}
     for level in ("span", "vertex"):
         here: dict[int, tuple[float, int, object]] = {}
         problems = clashes[level]
@@ -400,15 +557,17 @@ def stage_conditions(ctx, k: int, canon, domain) -> tuple[tuple, tuple, tuple, t
                 if c.kind == md.THERMAL_NODAL_FLUX:
                     fluxes += [th.NodalFlux(n, value, function) for n in nodes]
                     continue
+                factors = (float(c.n_freezing), float(c.n_thawing))
                 for n in nodes:
                     old = here.get(n)
-                    if old is not None and (old[0], old[2]) != (value, c.function):
+                    if old is not None and (old[0], old[2], old[3]) != (value, c.function,
+                                                                        factors):
                         problems[n] = (Problem(
                             "thermal", f"stage {stage.id!r}, {condition_name(m, old[1])} and "
                                        f"{condition_name(m, i)}",
                             f"ask the temperatures {old[0]} and {value} at the node at "
                             f"{tuple(ctx.mesh.nodes[n])}"))
-                    here[n] = (value, i, c.function)
+                    here[n] = (value, i, c.function, factors)
             else:
                 sides, _out = _side_nodes(ctx, c.span, canon, domain)
                 if not sides:
@@ -416,10 +575,21 @@ def stage_conditions(ctx, k: int, canon, domain) -> tuple[tuple, tuple, tuple, t
                     continue
                 if c.kind == md.THERMAL_FLUX:
                     side_fluxes += [th.SideFlux(s, value, function) for s in sides]
+                elif c.kind == md.THERMAL_SURFACE:                        # spec 035, D15
+                    if c.climate not in climates:
+                        climates[c.climate] = len(climates)
+                    surfaces += [th.SurfaceSide(s, climates[c.climate]) for s in sides]
                 else:
-                    convections += [th.Convection(s, float(c.h), value, function) for s in sides]
-        for n, (value, i, fid) in here.items():
-            fixed[n] = (value, i, fid)
+                    device = -1
+                    if c.kind == md.THERMAL_THERMOSYPHON:                 # spec 035, D13
+                        device = len(devices)
+                        devices.append((th.Thermosyphon(float(c.maximum), float(c.difference)),
+                                        i))
+                    convections += [th.Convection(s, float(c.h), value, function,
+                                                  _engine_function(m, c.h_function), device)
+                                    for s in sides]
+        for n, (value, i, fid, factors) in here.items():
+            fixed[n] = (value, i, fid, factors)
         if level == "vertex":
             # two spans that ask different temperatures where they meet: the vertex
             # there settles it (it rules over a span at its node)
@@ -428,8 +598,13 @@ def stage_conditions(ctx, k: int, canon, domain) -> tuple[tuple, tuple, tuple, t
     found = list(clashes["span"].values()) + list(clashes["vertex"].values())
     if found:
         raise md.ModelError(found)
-    out_fixed = tuple(th.Fixed(n, v, _engine_function(m, fid))
-                      for n, (v, _i, fid) in sorted(fixed.items()))
+    out_fixed = tuple(th.Fixed(n, v, _engine_function(m, fid), *factors)
+                      for n, (v, _i, fid, factors) in sorted(fixed.items()))
+    if special is not None:
+        special.update(thermosyphons=tuple(d for d, _i in devices),
+                       devices=[i for _d, i in devices], surfaces=tuple(surfaces),
+                       climates=tuple(engine_climate(m, next(x for x in m.climates if x.id == cid))
+                                      for cid in climates), climate_ids=list(climates))
     return out_fixed, tuple(fluxes), tuple(side_fluxes), tuple(convections), ignored
 
 
@@ -496,7 +671,8 @@ def _system(ctx, k: int, active, canon, transient: bool):
         angle.append(float(p.angle))
         cap.append(float(p.capacity) if p.capacity is not None else 0.0)
         source.append(float(p.source))
-    fixed, fluxes, sides, conv, ignored = stage_conditions(ctx, k, canon, domain)
+    special: dict = {}
+    fixed, fluxes, sides, conv, ignored = stage_conditions(ctx, k, canon, domain, special)
     system = th.ThermalSystem(
         nodes=np.asarray(ctx.mesh.nodes, dtype=float), elements=elements,
         k1=np.asarray(k1), ratio=np.asarray(ratio), angle=np.asarray(angle),
@@ -505,36 +681,174 @@ def _system(ctx, k: int, active, canon, transient: bool):
         water_of=np.asarray(water_of, dtype=int) if waters else None, waters=tuple(waters),
         constants=constants(m.thermal),
         axisymmetric=m.analysis == md.AXISYMMETRIC, fixed=fixed, fluxes=fluxes,
-        side_fluxes=sides, convections=conv)
+        side_fluxes=sides, convections=conv,
+        contacts=contacts(ctx, k, canon, domain),
+        thermosyphons=special["thermosyphons"], surfaces=special["surfaces"],
+        climates=special["climates"])
     return system, on, mats, ignored
 
 
-def _initial(m: md.Model, system, on, mats) -> np.ndarray:
-    """The uniform initial field (D6): the model's temperature, or that of
-    the material of each element that gives its own (the mean of them at a
-    node between two)."""
+# ------------------------------------------------------- the joints and the heat (spec 035)
+def _insulating(m: md.Model, k: int, je, conf, lines):
+    """The property of the joint of a joint element if it insulates in stage
+    ``k`` (installed then), else None (D3, D6)."""
+    if je.joint >= lines:
+        return None                              # an interface or a pile: never (D6)
+    j = m.joints[conf[je.joint]]
+    p = m.joint_property(j.property)
+    if p is None or getattr(p, "insulation", "none") == "none":
+        return None
+    installed = j.installed[k] if k < len(j.installed) else True
+    return p if installed else None
+
+
+def heat_nodes(ctx, k: int) -> np.ndarray:
+    """The node of the heat of every node of the mesh in stage ``k`` (D5):
+    the copies of a node one node, but across the joints that insulate in
+    the stage, where they stay apart. Only the nodes that such a joint
+    splits are looked at again (the others keep ``canonical_nodes``: the
+    same nodes as before spec 035): their copies are joined by the pairs of
+    faces of the joint elements that do not insulate, and each class takes
+    its least node."""
+    from . import flow as fl
+    from . import joints as jn
+    canon = fl.canonical_nodes(ctx.mesh)
+    m = ctx.model
+    if not any(getattr(p, "insulation", "none") != "none" for p in m.joint_properties):
+        return canon
+    conf = jn.conforming(m)
+    lines = len(conf)
+    elements = list(ctx.mesh.joints)
+    split = {a for je in elements if _insulating(m, k, je, conf, lines) is not None
+             for a in tuple(je.minus) + tuple(je.plus)}
+    groups = {int(canon[a]) for a in split}
+    if not groups:
+        return canon
+    parent = {a: a for a in range(len(canon)) if int(canon[a]) in groups}
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for je in elements:
+        if _insulating(m, k, je, conf, lines) is not None:
+            continue
+        for a, b in zip(je.minus, je.plus):
+            if a in parent and b in parent:
+                ra, rb = find(a), find(b)
+                if ra != rb:
+                    parent[max(ra, rb)] = min(ra, rb)
+    out = canon.copy()
+    for a in parent:
+        out[a] = find(a)
+    return out
+
+
+def _side_order(face) -> tuple[int, ...]:
+    """The nodes of a face of a joint element (two corners, then the middle)
+    in the order of ``loads.side_nodes`` (corner, middle, corner)."""
+    return tuple(face) if len(face) == 2 else (face[0], face[2], face[1])
+
+
+def contacts(ctx, k: int, canon, domain) -> tuple:
+    """The contacts of the joints whose insulation is a conductance in stage
+    ``k`` (D4), on the nodes of the heat; a joint whose faces the domain does
+    not have is left out."""
+    from . import joints as jn
+    m = ctx.model
+    if not any(getattr(p, "insulation", "none") == "conductance" for p in m.joint_properties):
+        return ()
+    conf = jn.conforming(m)
+    lines = len(conf)
+    out = []
+    for je in ctx.mesh.joints:
+        p = _insulating(m, k, je, conf, lines)
+        if p is None or p.insulation != "conductance":
+            continue
+        minus = tuple(int(canon[a]) for a in _side_order(je.minus))
+        plus = tuple(int(canon[a]) for a in _side_order(je.plus))
+        if set(minus) | set(plus) <= domain:
+            out.append(th.Contact(minus, plus, float(p.conductance)))
+    return tuple(out)
+
+
+def insulation_notes(m: md.Model) -> dict | None:
+    """What goes with the result when a joint insulates (D3, rule 12)."""
+    used = {j.property for j in m.joints if not j.xfem}
+    props = [p for p in m.joint_properties if p.id in used
+             and getattr(p, "insulation", "none") != "none"]
+    if not props:
+        return None
+    return {"method": INSULATION_METHOD,
+            "properties": {p.id: {"insulation": p.insulation,
+                                  **({"conductance": float(p.conductance)}
+                                     if p.insulation == "conductance" else {})} for p in props}}
+
+
+#: what goes with a result whose joints insulate (rule 12)
+INSULATION_METHOD = ("a joint that insulates keeps the copies of its nodes apart in the heat; with a "
+                     "conductance h_j they exchange q = h_j (T- - T+) (Newton's law with the other "
+                     "face as the medium: Zienkiewicz and Taylor 2000, Eq. 7.7b; spec 035, D3-D5)")
+
+
+def _initial(m: md.Model, system, on, mats, said: dict | None = None) -> np.ndarray:
+    """The given field (D6; spec 035, D8): at the nodes of every element, the
+    grid of its material (spec 035), or the material's own temperature, or
+    the model's; the mean of them at a node between two. ``said`` gets where
+    each material's temperature came from (rule 12)."""
+    from ogr_core.interpolation import ScatteredField
     base = m.thermal.initial_temperature
     n = len(system.nodes)
     total, count = np.zeros(n), np.zeros(n)
     missing = []
+    grids = {g.id: g for g in m.temperature_grids}
+    fields: dict = {}
+    origin: dict = {}
+    xy = np.asarray(system.nodes, dtype=float)
     for el, e in zip(system.elements, on):
         mat = m.materials[mats[e]]
-        own = mat.thermal.initial
-        value = own if own is not None else base
-        if value is None:
-            missing.append(mat.id)
-            continue
-        for a in el:
-            total[a] += value
+        grid = getattr(mat.thermal, "grid", None)
+        if grid is not None:
+            if grid not in fields:
+                g = grids[grid]
+                fields[grid] = ScatteredField(list(g.points), g.method)
+            field = fields[grid]
+            values = [field.value_at(*xy[a]) for a in el]
+            origin[mat.id] = {"grid": grid, "method": grids[grid].method}
+        else:
+            own = mat.thermal.initial
+            value = own if own is not None else base
+            if value is None:
+                missing.append(mat.id)
+                continue
+            values = [value] * len(el)
+            origin[mat.id] = ({"own": float(own)} if own is not None
+                              else {"model": float(base)})
+        for a, v in zip(el, values):
+            total[a] += v
             count[a] += 1
     if missing:
         raise md.ModelError([Problem(
             "thermal", "thermal settings",
-            "a transient that starts from a uniform temperature needs it: give the initial "
-            "temperature of the model, or one of each of the materials "
+            "the temperature given (the start of a transient, or the static one) needs it: give "
+            "the initial temperature of the model, or one (or a grid) of each of the materials "
             f"{', '.join(repr(x) for x in sorted(set(missing)))} (spec 029, D6: no default)")])
+    if said is not None:
+        said["materials"] = origin
+        if fields:
+            said["grids"] = GRID_NOTE
     with np.errstate(invalid="ignore"):
         return np.where(count > 0, total / np.maximum(count, 1), np.nan)
+
+
+#: what goes with a temperature given by a grid (spec 035, D8)
+GRID_NOTE = ("a grid is read by the core's ScatteredField (ogr_core.interpolation); outside the "
+             "convex hull of a TIN, or where a spline cannot be solved, its secondary method (the "
+             "local thin plate spline, then the inverse distance) answers (spec 035, D8)")
+STATIC_METHOD = ("the static temperature: no heat is solved; every stage takes the temperature "
+                 "given by its materials (their grid, their own, the model's; spec 035, D10)")
 
 
 def _probes(ctx, active, canon, system):
@@ -592,19 +906,28 @@ def check(m: md.Model, ctx=None) -> None:
     ctx = translate.context(m) if ctx is None else ctx
     s = m.thermal
     _check_times(m)
-    canon = fl.canonical_nodes(ctx.mesh)
-    first = None
+    first, first_canon = None, None
     for k in range(len(m.stages)):
         active = ctx.active_elements(k)
+        canon = heat_nodes(ctx, k)                      # spec 035, D5
+        if s.static:
+            _static_field(ctx, k, active, canon)
+            continue
         if s.transient and first is not None and active != first:
             _changed_domain(m, ctx, k, first, active)
-        first = active
+        if s.transient and first_canon is not None and not np.array_equal(canon, first_canon):
+            _changed_joints(m, k)
+        first, first_canon = active, canon
         system, on, mats, _ignored = _system(ctx, k, active, canon, s.transient)
         bad = system.problems()
         steady = not s.transient or (k == 0 and s.initial == md.THERMAL_STEADY)
-        if steady and not system.fixed and not any(c.h > 0.0 for c in system.convections):
+        if steady and not system.fixed and not any(c.h > 0.0 for c in system.convections) \
+                and not system.surfaces:
             bad.append("no temperature is imposed and no convection exchanges heat: the steady "
                        "state is not unique (spec 029, D18)")
+        if steady and system.thermosyphons:
+            bad.append("a thermosyphon works by its rule, which looks at the temperature at the "
+                       "start of every step: it is solved in a transient only (spec 035, D13)")
         if bad:
             raise md.ModelError([Problem("thermal", f"stage {m.stages[k].id!r}", why)
                                  for why in bad])
@@ -696,6 +1019,33 @@ def _check_times(m: md.Model) -> None:
         before = st.time
 
 
+def _changed_joints(m, k) -> None:
+    raise md.ModelError([Problem(
+        "thermal", f"stage {m.stages[k].id!r}",
+        "a joint that insulates is installed in a transient after the first stage: the nodes of "
+        "the heat would change from one stage to the next (spec 035, D6)")])
+
+
+def _static_field(ctx, k: int, active, canon, said: dict | None = None):
+    """The static temperature of stage ``k`` (D10): the given field of its
+    materials, on the nodes of the heat; (temperature, on, elements, mats)."""
+    from types import SimpleNamespace
+    m = ctx.model
+    index = {mat.id: i for i, mat in enumerate(m.materials)}
+    mats = ctx.element_materials(k, index)
+    on = [e for e, a in enumerate(active) if a]
+    missing = sorted({m.materials[mats[e]].id for e in on
+                      if getattr(m.materials[mats[e]], "thermal", None) is None})
+    if missing:
+        raise md.ModelError([Problem(
+            "thermal", f"stage {m.stages[k].id!r}",
+            f"the materials {', '.join(repr(x) for x in missing)} are in the domain and give no "
+            "temperature (a thermal property with its own, or a grid; spec 035, D10)")])
+    elements = tuple(tuple(int(canon[n]) for n in ctx.mesh.elements[e]) for e in on)
+    shell = SimpleNamespace(nodes=np.asarray(ctx.mesh.nodes, dtype=float), elements=elements)
+    return _initial(m, shell, on, mats, said), on, elements, mats
+
+
 def _changed_domain(m, ctx, k, first, active) -> None:
     changed = [e for e, (a, b) in enumerate(zip(first, active)) if a != b]
     raise md.ModelError([Problem(
@@ -718,20 +1068,25 @@ def stages(m: md.Model, ctx=None, flows=None):
     from . import translate
     ctx = translate.context(m) if ctx is None else ctx
     s = m.thermal
-    canon = fl.canonical_nodes(ctx.mesh)
     n_el = len(ctx.mesh.elements)
     times = _times(m)
     transient = bool(s.transient)
     _check_times(m)
-    temperature, first_active, stopped = None, None, None
+    temperature, first_active, stopped, first_canon = None, None, None, None
     for k in range(len(m.stages)):
         if stopped is not None:
             yield None
             continue
         active = ctx.active_elements(k)
+        canon = heat_nodes(ctx, k)                      # spec 035, D5
+        if s.static:
+            yield _static_stage(ctx, k, active, canon, times[k], n_el)
+            continue
         if transient and first_active is not None and active != first_active:
             _changed_domain(m, ctx, k, first_active, active)
-        first_active = active
+        if transient and first_canon is not None and not np.array_equal(canon, first_canon):
+            _changed_joints(m, k)
+        first_active, first_canon = active, canon
         system, on, mats, ignored = _system(ctx, k, active, canon, transient)
         if s.advection:
             _refuse_without_flow(m, k, active, mats)
@@ -755,9 +1110,12 @@ def stages(m: md.Model, ctx=None, flows=None):
                                                 ).temperature
                         notes["initial"] = "the steady state of the first stage at t = 0"
                     else:
-                        temperature = _initial(m, system, on, mats)
+                        given: dict = {}
+                        temperature = _initial(m, system, on, mats, given)
                         notes["initial"] = "uniform"
                         notes["initial_temperature"] = s.initial_temperature
+                        if any("grid" in v for v in given.get("materials", {}).values()):
+                            notes["given"] = given             # spec 035, D8
                 else:
                     notes["initial"] = "the end of the stage before"
                 if times[k] == start:                       # the first at 0: the steady state
@@ -777,6 +1135,7 @@ def stages(m: md.Model, ctx=None, flows=None):
         notes["axisymmetric"] = m.analysis == md.AXISYMMETRIC
         if s.advection:
             notes["advection"] = advection_notes(m, result)
+        notes.update(special_notes(m, k, system, result))          # spec 035
         water = None
         if system.waters:
             water = np.full((3, n_el), np.nan)
@@ -790,6 +1149,99 @@ def stages(m: md.Model, ctx=None, flows=None):
             temperature = result.temperature
             if not result.converged:
                 stopped = k
+
+
+def _static_stage(ctx, k: int, active, canon, t: float, n_el: int) -> StageThermal:
+    """The heat of a static stage (D10, D11): the given field, its gradient in
+    every element; no flux (no heat is solved)."""
+    m = ctx.model
+    said: dict = {}
+    temperature, on, elements, mats = _static_field(ctx, k, active, canon, said)
+    result = th.ThermalResult(temperature.copy(), steady=True, times=[float(t)])
+    grad = np.full((n_el, 2), np.nan)
+    flux = np.full((n_el, 2), np.nan)
+    if on:
+        e = len(elements)
+        shell = th.ThermalSystem(nodes=np.asarray(ctx.mesh.nodes, dtype=float),
+                                 elements=elements, k1=np.ones(e), ratio=np.ones(e),
+                                 angle=np.zeros(e), capacity=np.ones(e), source=np.zeros(e))
+        g, _q = th.element_fields(shell, temperature)
+        grad[on] = g
+        probes = _probes(ctx, active, canon, shell)
+        live = tuple(p for p in probes if p is not None)
+        if live:
+            result.history = th._probe(temperature, live)[None, :]
+    else:
+        probes = []
+    notes = {"mode": "static", "method": STATIC_METHOD, "converged": True, "time": float(t),
+             "warnings": [], "balance": {}, "given": said,
+             "axisymmetric": m.analysis == md.AXISYMMETRIC,
+             "points": [[float(p.point[0]), float(p.point[1]), p.name] for p in m.dynamics.points]}
+    return StageThermal(k, result, _full(canon, temperature), grad, flux,
+                        np.asarray(result.times, dtype=float), _history(result, probes), notes,
+                        np.full((n_el, 3), np.nan), None)
+
+
+#: what goes with a temperature with n-factors (spec 035, D9; rule 12)
+N_FACTOR_NOTE = ("the n-factors of TM 5-852-6 (Section 2-4) are the ratio of a surface index to an air "
+                 "index of a month or a season: imposed at every instant (n_t T_a above 0 C, n_f T_a "
+                 "below), they keep the index of every season, not the temperature of every day "
+                 "(spec 035, D9)")
+THERMOSYPHON_RULE = ("a thermosyphon works in a step when, at its start, the air is at its maximum or "
+                     "colder and the ground (the mean of its sides) is warmer than the air by its "
+                     "difference or more; otherwise it does nothing in that step (spec 035, D13)")
+SURFACE_METHOD = ("the surface energy balance of Saito and Šimůnek (2009), Eq. 1: G = (1 - albedo) S + "
+                  "es ea sigma Ta^4 - es sigma Ts^4 - Ca (Ts - Ta) / ra - rho_w Lw(Ts) E, temperatures "
+                  "in kelvin in sigma T^4 and in Ri; ra of their Eq. 30 with k = 0.41 corrected by the "
+                  "Richardson number (Koivusalo et al. 2001; their Eqs. 39-41) or neutral; Lw of Saito "
+                  "et al. (2006); S measured, or by the FAO-56 (Allen et al. 1998, Eqs. 21-25, 34-35); "
+                  "by Picard (spec 035, D15-D20)")
+
+
+def special_notes(m: md.Model, k: int, system, result) -> dict:
+    """What goes with the result of a stage of the special boundaries of
+    spec 035 (rule 12)."""
+    out: dict = {}
+    ins = insulation_notes(m)
+    if ins is not None:
+        out["insulation"] = ins
+    factors = [condition_name(m, i) for i, c in enumerate(m.thermal_conditions)
+               if c.kind == md.THERMAL_TEMPERATURE and c.active[k]
+               and (c.n_freezing, c.n_thawing) != (1.0, 1.0)]
+    if factors:
+        out["n_factors"] = {"note": N_FACTOR_NOTE, "conditions": factors}
+    devices = [i for i, c in enumerate(m.thermal_conditions)
+               if c.kind == md.THERMAL_THERMOSYPHON and c.active[k]]
+    if devices and result.devices:
+        out["thermosyphons"] = {"rule": THERMOSYPHON_RULE, "devices": [
+            {"condition": condition_name(m, i), "maximum": float(m.thermal_conditions[i].maximum),
+             "difference": float(m.thermal_conditions[i].difference), **d}
+            for i, d in zip(devices, result.devices)]}
+    used = [c.climate for c in m.thermal_conditions
+            if c.kind == md.THERMAL_SURFACE and c.active[k]]
+    if used:
+        from ..engine.reference import climate as cl
+        climates = {}
+        for c in m.climates:
+            if c.id in used:
+                d = {key: getattr(c, key) for key in (
+                    "air", "air_function", "wind", "wind_function", "albedo", "albedo_function",
+                    "emissivity_soil", "emissivity_air", "air_capacity", "reference_height",
+                    "displacement", "roughness_heat", "roughness_momentum", "stability",
+                    "solar_method", "evaporation", "evaporation_function")}
+                if c.solar_method == "calculated":
+                    d.update(latitude=c.latitude, day=c.day, sunshine=c.sunshine,
+                             sunshine_function=c.sunshine_function, a_s=c.a_s, b_s=c.b_s)
+                    if abs(c.latitude) > cl.HIGH_LATITUDE:
+                        d["warning"] = (f"the FAO-56 warns its extraterrestrial radiation is of "
+                                        f"little use in winter beyond {cl.HIGH_LATITUDE:g} degrees "
+                                        "of latitude")
+                else:
+                    d.update(solar=c.solar, solar_function=c.solar_function)
+                climates[c.id] = d
+        out["surface_balance"] = {"method": SURFACE_METHOD, "von_karman": cl.VON_KARMAN,
+                                  "sigma": cl.SIGMA, "kelvin": cl.KELVIN, "climates": climates}
+    return out
 
 
 def _said(s: md.ThermalSettings, r: th.ThermalResult) -> dict:

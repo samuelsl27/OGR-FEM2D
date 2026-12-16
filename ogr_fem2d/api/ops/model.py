@@ -1286,7 +1286,10 @@ def joint_property_set(ws, project_id: Optional[str] = None, property: Optional[
     and max_angle (degrees, 70 by default: Barton and Choubey 1977), ssr
     (true: the strength reduction reduces it, the default). The defaults are
     those of the program of reference: kn 1e8 and ks 1e7 kPa/m, phi 35, JRC
-    9, JCS 90000 kPa, phi_r 28."""
+    9, JCS 90000 kPa, phi_r 28. The heat (spec 035, D3): insulation ("none",
+    the default: the joint does not insulate; "perfect": no heat crosses it;
+    "conductance": it crosses through conductance, W/m2/C, no default), in
+    the stages the joint is installed."""
     given: dict = {}
     if name is not None:
         given["name"] = coerce_value(name, str, "name")
@@ -1299,10 +1302,17 @@ def joint_property_set(ws, project_id: Optional[str] = None, property: Optional[
     for key, value in (values or {}).items():
         if key in ("residual", "ssr"):
             given[key] = coerce_value(value, bool, key)
+        elif key == "insulation":
+            if value not in md.JOINT_INSULATIONS:
+                raise unknown("insulation", value, list(md.JOINT_INSULATIONS))
+            given[key] = value
+        elif key == "conductance":
+            given[key] = None if value is None else coerce_value(value, float, key)
         elif key in _JOINT_NUMBERS:
             given[key] = coerce_value(value, float, key)
         else:
-            raise unknown("joint value", key, list(_JOINT_NUMBERS) + ["residual", "ssr"])
+            raise unknown("joint value", key, list(_JOINT_NUMBERS)
+                          + ["residual", "ssr", "insulation", "conductance"])
     out: dict = {}
 
     def change(m):

@@ -1074,6 +1074,14 @@ def _thermal(m: md.Model, opened) -> Section | None:
                              say("fem.report.thermal_advection.value",
                                  advection=_n(b["advection"]),
                                  peclet=_n(pe) if pe is not None else "-")))
+            if "surface" in b:                                 # spec 035 (D21)
+                rows.append((say("fem.report.thermal_surface", stage=label),
+                             say("fem.report.thermal_surface.value", surface=_n(b["surface"]))))
+            for dv in n.get("thermosyphons", {}).get("devices", []):      # spec 035 (D13)
+                rows.append((say("fem.report.thermal_device", stage=label,
+                                 condition=dv["condition"]),
+                             say("fem.report.thermal_device.value", working=dv["working_steps"],
+                                 steps=dv["steps"], heat=_n(dv["heat"]))))
             if "latent" in b:                                  # spec 033 (D16)
                 rows.append((say("fem.report.thermal_latent", stage=label),
                              say("fem.report.thermal_latent.value", latent=_n(b["latent"]))))

@@ -40,7 +40,7 @@ _SETTINGS = {"enabled": bool, "transient": bool, "initial": str, "initial_temper
              "theta": float, "lumped": bool, "steps": int, "growth": float, "tolerance": float,
              "max_iterations": int, "water_density": float, "latent_heat": float,
              "water_heat": float, "ice_heat": float, "water_conductivity": float,
-             "ice_conductivity": float, "advection": bool}
+             "ice_conductivity": float, "advection": bool, "static": bool}
 #: the water that freezes (spec 033): its fields and their types
 _FREEZING = {"porosity": float, "content": float, "dry_density": float, "curve": str,
              "liquidus": float, "solidus": float, "width": float, "residual": float,
@@ -72,7 +72,7 @@ def thermal_settings(ws, project_id: Optional[str] = None, enabled: Optional[boo
                      water_heat: Optional[float] = None, ice_heat: Optional[float] = None,
                      water_conductivity: Optional[float] = None,
                      ice_conductivity: Optional[float] = None,
-                     advection: Optional[bool] = None) -> dict:
+                     advection: Optional[bool] = None, static: Optional[bool] = None) -> dict:
     """Change the thermal analysis: enabled (the heat of every stage is
     solved with the calculation), transient (each stage evolves over its
     time from the one before; false, each stage is its own steady state),
@@ -88,14 +88,17 @@ def thermal_settings(ws, project_id: Optional[str] = None, enabled: Optional[boo
     ice_conductivity (W/m/C, 0.6 and 2.24). advection (spec 034, D7; false):
     the heat the water carries, with the Darcy velocity of the flow of every
     stage, rho_w c_w from water_density and water_heat; every stage of the
-    heat needs its flow. Without arguments it changes nothing and returns
-    the settings."""
+    heat needs its flow. static (spec 035, D10; false): no heat is solved;
+    every stage takes the temperature given by its materials (their grid,
+    their own, the model's), for the results and the thermal strain; not
+    transient, without advection nor active conditions. Without arguments it
+    changes nothing and returns the settings."""
     args = dict(enabled=enabled, transient=transient, initial=initial,
                 initial_temperature=initial_temperature, theta=theta, lumped=lumped,
                 steps=steps, growth=growth, tolerance=tolerance, max_iterations=max_iterations,
                 water_density=water_density, latent_heat=latent_heat, water_heat=water_heat,
                 ice_heat=ice_heat, water_conductivity=water_conductivity,
-                ice_conductivity=ice_conductivity, advection=advection)
+                ice_conductivity=ice_conductivity, advection=advection, static=static)
     given = {k: coerce_value(v, _SETTINGS[k], k) for k, v in args.items() if v is not None}
     if "initial" in given and given["initial"] not in md.THERMAL_INITIALS:
         raise unknown("initial", given["initial"], list(md.THERMAL_INITIALS))
@@ -110,7 +113,8 @@ def thermal_property_set(ws, material: str, project_id: Optional[str] = None,
                          angle: Optional[float] = None, table: Optional[list] = None,
                          capacity: Optional[float] = None, source: Optional[float] = None,
                          initial: Optional[float] = None, expansion: Optional[float] = None,
-                         freezing: Optional[dict] = None, clear: bool = False) -> dict:
+                         freezing: Optional[dict] = None, grid: Optional[str] = None,
+                         clear: bool = False) -> dict:
     """The thermal property of a material: conductivity k1 (W/m/C, no
     default), ratio k2/k1 (1) and the angle of k1 from x (degrees,
     anticlockwise, 0), or a table [[T, k1], ...] of the conductivity with
@@ -131,7 +135,9 @@ def thermal_property_set(ws, material: str, project_id: Optional[str] = None,
     eta; quartz, the quartz content 0 to 1, in place of solid_conductivity);
     curve "anderson_tice" with surface, the specific surface (m2/g), liquidus 0
     and no residual; the values given change those it has; an empty object
-    removes it.
+    removes it. ``grid`` (spec 035, D7): the id of a temperature grid that
+    gives the material its temperature (the start of a transient, or the
+    static one) in place of ``initial``; an empty string removes it.
     ``clear`` removes the property."""
     values = {k: coerce_value(v, _PROPERTY[k], k) for k, v in
               dict(conductivity=conductivity, ratio=ratio, angle=angle, capacity=capacity,
@@ -139,6 +145,8 @@ def thermal_property_set(ws, material: str, project_id: Optional[str] = None,
               if v is not None}
     if table is not None:
         values["table"] = tuple(points(table, "table")) if table else ()
+    if grid is not None:
+        values["grid"] = coerce_value(grid, str, "grid") or None
     mid = coerce_value(material, str, "material")
     if freezing is not None:
         if not isinstance(freezing, dict):
@@ -193,7 +201,10 @@ def thermal_condition_set(ws, kind: str, project_id: Optional[str] = None,
                           end: Optional[list] = None, vertex: Optional[list] = None,
                           h: Optional[float] = None, function: Optional[str] = None,
                           active_stages: Optional[list] = None, name: str = "",
-                          condition: Optional[int] = None) -> dict:
+                          condition: Optional[int] = None, n_freezing: Optional[float] = None,
+                          n_thawing: Optional[float] = None, h_function: Optional[str] = None,
+                          maximum: Optional[float] = None, difference: Optional[float] = None,
+                          climate: Optional[str] = None) -> dict:
     """A thermal condition on a stretch of a boundary or at a vertex:
     "temperature" (C), "flux" (along a stretch, W/m2, positive into the
     ground), "nodal_flux" (at a vertex, W per metre, positive into the
@@ -204,18 +215,39 @@ def thermal_condition_set(ws, kind: str, project_id: Optional[str] = None,
     given. ``active_stages``: the ids of the stages where it acts (every
     one). A vertex rules over a stretch at its node. A boundary without
     condition is adiabatic. With ``condition`` (its index), that one is
-    changed instead."""
+    changed instead.
+
+    Spec 035: a temperature may take the n-factors of TM 5-852-6
+    (``n_freezing``, ``n_thawing``; 1, none): its value is the air's, T_a,
+    and the ground takes n_thawing T_a above 0 C and n_freezing T_a below. A
+    convection may take ``h_function``, a function of time that multiplies
+    h. "thermosyphon" (along a stretch): a convection to the air (value, C)
+    through h (times h_function) that works only while the air is at
+    ``maximum`` C or colder and the ground is warmer than the air by
+    ``difference`` C or more (both needed; a transient only).
+    "surface_balance" (along a stretch): the surface energy balance of the
+    climate ``climate`` (climate_set); its values are 0."""
     if kind not in md.THERMAL_KINDS:
         raise unknown("thermal condition kind", kind, list(md.THERMAL_KINDS))
     span, v = _where(boundary, start, end, vertex)
     fid = _opt(function, str, "function")
     out: dict = {}
 
+    special = {}
+    for key, value_ in (("n_freezing", n_freezing), ("n_thawing", n_thawing),
+                        ("maximum", maximum), ("difference", difference)):
+        if value_ is not None:
+            special[key] = coerce_value(value_, float, key)
+    for key, value_ in (("h_function", h_function), ("climate", climate)):
+        if value_ is not None:
+            special[key] = coerce_value(value_, str, key) or None
+
     def change(m):
         if condition is None:
             out["condition"] = len(m.thermal_conditions)
             m = ed.add_thermal_condition(m, kind, 0.0, span=span, vertex=v,
-                                         h=_opt(h, float, "h") or 0.0, function=fid, name=name)
+                                         h=_opt(h, float, "h") or 0.0, function=fid, name=name,
+                                         **special)
             k, old = out["condition"], None
         else:
             k = out["condition"] = coerce_value(condition, int, "condition")
@@ -226,6 +258,7 @@ def thermal_condition_set(ws, kind: str, project_id: Optional[str] = None,
                        active=_active(m, active_stages, old.active if old else None))
         if h is not None or old is None:
             changes["h"] = _opt(h, float, "h") or 0.0
+        changes.update(special)
         return ed.set_thermal_condition(m, k, **changes)
     handle, m = edit(ws, project_id, say("fem.step.thermal_condition_set"), change)
     c = ogr_file.thermal_dict(m)["conditions"][out["condition"]]
@@ -239,6 +272,79 @@ def thermal_condition_delete(ws, condition: int, project_id: Optional[str] = Non
     handle, _m = edit(ws, project_id, say("fem.step.thermal_condition_delete"),
                       lambda m: ed.delete_thermal_condition(m, k))
     return {"project_id": handle.id, "deleted": k}
+
+
+#: the numbers and the texts of a climate (spec 035, D19), as the operation takes them
+_CLIMATE = {k: (str if k.endswith("function") or k in ("name", "stability", "solar_method")
+                else float) for k in ogr_file.CLIMATE_KEYS if k != "id"}
+
+
+@OPERATIONS.operation("temperature_grid_set", toolset="thermal", mutates=True)
+def temperature_grid_set(ws, grid: str, project_id: Optional[str] = None,
+                         points_xyt: Optional[list] = None, method: Optional[str] = None,
+                         name: Optional[str] = None) -> dict:
+    """A grid of temperatures (spec 035, D7), new or changed: its points
+    [[x, y, T], ...] (m, C) and its method, one of the core's
+    ScatteredField: "inverse_distance", "tin", "thin_plate_spline" or
+    "linear_by_elevation" (no default). A material takes it with
+    ``thermal_property_set(grid=...)``."""
+    gid = coerce_value(grid, str, "grid")
+    pts = None
+    if points_xyt is not None:
+        if not isinstance(points_xyt, list) or not all(
+                isinstance(q, (list, tuple)) and len(q) == 3 for q in points_xyt):
+            raise InvalidArgument(say("fem.thermal.grid_points"))
+        pts = [tuple(coerce_value(v, float, "points_xyt") for v in q) for q in points_xyt]
+    if method is not None and method not in md.TEMPERATURE_GRID_METHODS:
+        raise unknown("method", method, list(md.TEMPERATURE_GRID_METHODS))
+    handle, m = edit(ws, project_id, say("fem.step.temperature_grid_set"),
+                     lambda m: ed.set_temperature_grid(m, gid, pts, method, name))
+    g = next(x for x in m.temperature_grids if x.id == gid)
+    return {"project_id": handle.id, "grid": gid, "method": g.method, "points": len(g.points)}
+
+
+@OPERATIONS.operation("temperature_grid_delete", toolset="thermal", mutates=True)
+def temperature_grid_delete(ws, grid: str, project_id: Optional[str] = None) -> dict:
+    """Delete a grid of temperatures (one no material uses)."""
+    gid = coerce_value(grid, str, "grid")
+    handle, _m = edit(ws, project_id, say("fem.step.temperature_grid_delete"),
+                      lambda m: ed.delete_temperature_grid(m, gid))
+    return {"project_id": handle.id, "deleted": gid}
+
+
+@OPERATIONS.operation("climate_set", toolset="thermal", mutates=True)
+def climate_set(ws, climate: str, project_id: Optional[str] = None,
+                values: Optional[dict] = None) -> dict:
+    """A climate of the surface energy balance (spec 035, D15-D19), new or
+    changed: ``values``, an object with any of air (C), wind (m/s), albedo,
+    each with its ``*_function`` (the id of a function of time); emissivity_soil,
+    emissivity_air, air_capacity (Ca, J/m3/C) and reference_height (m), with no
+    default; displacement, roughness_heat, roughness_momentum (m; 0, 0.001,
+    0.001: bare soil); stability ("richardson" or "neutral"); solar_method
+    ("measured": solar, W/m2, and solar_function; "calculated": latitude,
+    degrees, day, the day of the year at t = 0, and sunshine, n/N, with
+    sunshine_function, a_s 0.25 and b_s 0.50: the FAO-56); evaporation (m/s of
+    water, 0) and evaporation_function; null clears a value. A new climate
+    needs every value without a default at once."""
+    cid = coerce_value(climate, str, "climate")
+    given = {}
+    for key, value in (values or {}).items():
+        if key not in _CLIMATE:
+            raise unknown("climate value", key, list(_CLIMATE))
+        given[key] = None if value is None else coerce_value(value, _CLIMATE[key], key)
+    handle, m = edit(ws, project_id, say("fem.step.climate_set"),
+                     lambda m: ed.set_climate(m, cid, **given))
+    c = next(x for x in m.climates if x.id == cid)
+    return {"project_id": handle.id, "climate": {k: getattr(c, k) for k in ogr_file.CLIMATE_KEYS}}
+
+
+@OPERATIONS.operation("climate_delete", toolset="thermal", mutates=True)
+def climate_delete(ws, climate: str, project_id: Optional[str] = None) -> dict:
+    """Delete a climate (one no surface balance uses)."""
+    cid = coerce_value(climate, str, "climate")
+    handle, _m = edit(ws, project_id, say("fem.step.climate_delete"),
+                      lambda m: ed.delete_climate(m, cid))
+    return {"project_id": handle.id, "deleted": cid}
 
 
 @OPERATIONS.operation("heat_section_set", toolset="thermal", mutates=True)

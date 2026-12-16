@@ -220,7 +220,13 @@ congelada, el hielo y la fracción helada de cada elemento, y en `notes` `enthal
 método, T_ref, las constantes y el agua de cada material) y la parte latente del balance (`latent`);
 desde la spec 034, con la advección, en `notes` `advection` (el método, ρ_w, c_w, ρ_w c_w, de dónde
 sale la velocidad y `peclet`: el mayor Péclet de celda, su centro y cuántos elementos pasan de 1) y en
-el balance el calor que trae el agua (`advection`, positivo si entra).
+el balance el calor que trae el agua (`advection`, positivo si entra); desde la spec 035, en `notes`
+`insulation` (las propiedades de junta que aíslan), `n_factors` (las condiciones con factor n y su
+nota), `thermosyphons` (de cada termosifón, su regla, los pasos en que trabajó y el calor por sus
+lados), `surface_balance` (el método, k, σ, el kelvin y los valores de cada clima, con el aviso de
+latitud) y `given` (de dónde sale la temperatura dada de cada material: su rejilla con su método, la
+suya o la del modelo); en el balance, el calor del balance superficial (`surface`); y una fase
+**estática** (`mode` = `static`): la temperatura dada, su gradiente, sin flujo ni balance.
 
 ### `/stages/NNNN/recovered/<tensor>` (opcional; `stress` y `strain`)
 

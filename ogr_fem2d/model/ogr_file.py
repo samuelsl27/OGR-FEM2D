@@ -198,7 +198,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 33
+FORMAT_VERSION = 34
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -316,7 +316,8 @@ def to_dict(m: md.Model) -> dict:
                    "pattern": b.pattern} for b in m.bolts],
         "joint_properties": [{"id": x.id, "name": x.name, "color": x.color,
                               "criterion": x.criterion,
-                              **{k: getattr(x, k) for k in JOINT_PROPERTY_KEYS}}
+                              **{k: getattr(x, k) for k in JOINT_PROPERTY_KEYS},
+                              "insulation": x.insulation, "conductance": x.conductance}
                              for x in m.joint_properties],
         "joints": [{"boundary": j.boundary, "property": j.property, "open_start": j.open_start,
                     "open_end": j.open_end, "installed": _stage_map(m, j.installed),
@@ -790,6 +791,24 @@ THERMAL_PROPERTY = {"conductivity": True, "ratio": False, "angle": False, "capac
                     "source": False, "initial": True}
 #: what version 33 adds to the thermal settings (spec 034, D12)
 THERMAL_33 = {"advection": (bool, False)}
+#: what version 34 adds (spec 035, D24): to the settings, to a condition, and the
+#: keys of a temperature grid and of a climate (with their types, nullable)
+THERMAL_34 = {"static": (bool, False)}
+CONDITION_34 = {"n_freezing": (_NUM, False), "n_thawing": (_NUM, False),
+                "h_function": (str, True), "maximum": (_NUM, True), "difference": (_NUM, True),
+                "climate": (str, True)}
+CLIMATE_KEYS = {"id": (str, False), "name": (str, False), "air": (_NUM, True),
+                "air_function": (str, True), "wind": (_NUM, True), "wind_function": (str, True),
+                "albedo": (_NUM, True), "albedo_function": (str, True),
+                "emissivity_soil": (_NUM, True), "emissivity_air": (_NUM, True),
+                "air_capacity": (_NUM, True), "reference_height": (_NUM, True),
+                "displacement": (_NUM, False), "roughness_heat": (_NUM, False),
+                "roughness_momentum": (_NUM, False), "stability": (str, False),
+                "solar_method": (str, False), "solar": (_NUM, True),
+                "solar_function": (str, True), "latitude": (_NUM, True), "day": (_NUM, True),
+                "sunshine": (_NUM, True), "sunshine_function": (str, True), "a_s": (_NUM, False),
+                "b_s": (_NUM, False), "evaporation": (_NUM, False),
+                "evaporation_function": (str, True)}
 #: the constants of the water and of the ice (spec 033, D13; file version 31)
 THERMAL_CONSTANTS = ("water_density", "latent_heat", "water_heat", "ice_heat",
                      "water_conductivity", "ice_conductivity")
@@ -817,7 +836,7 @@ def thermal_property_dict(p) -> dict | None:
     if p is None:
         return None
     return {**{k: getattr(p, k) for k in THERMAL_PROPERTY}, "table": [list(r) for r in p.table],
-            "expansion": p.expansion, "freezing": freezing_dict(p.freezing)}
+            "expansion": p.expansion, "freezing": freezing_dict(p.freezing), "grid": p.grid}
 
 
 def thermal_dict(m: md.Model) -> dict:
@@ -825,12 +844,18 @@ def thermal_dict(m: md.Model) -> dict:
     return {**{k: getattr(s, k) for k in THERMAL_SETTINGS},
             **{k: getattr(s, k) for k in THERMAL_CONSTANTS},
             **{k: getattr(s, k) for k in THERMAL_33},
+            **{k: getattr(s, k) for k in THERMAL_34},
             "conditions": [{"kind": c.kind, "name": c.name, "span": _span(c.span),
                             "vertex": _pt(c.vertex), "active": _stage_map(m, c.active),
                             "values": _stage_map(m, c.values), "h": c.h,
-                            "function": c.function} for c in m.thermal_conditions],
+                            "function": c.function,
+                            **{k: getattr(c, k) for k in CONDITION_34}}
+                           for c in m.thermal_conditions],
             "sections": [{"name": x.name, "vertices": [_pt(v) for v in x.vertices]}
-                         for x in m.heat_sections]}
+                         for x in m.heat_sections],
+            "grids": [{"id": g.id, "name": g.name, "method": g.method,
+                       "points": [list(q) for q in g.points]} for g in m.temperature_grids],
+            "climates": [{k: getattr(c, k) for k in CLIMATE_KEYS} for c in m.climates]}
 
 
 def _thermal_property(r, value, w):
@@ -841,8 +866,9 @@ def _thermal_property(r, value, w):
     w = f"{w}, thermal"
     expands = getattr(r, "version", FORMAT_VERSION) >= 27       # spec 030
     freezes = getattr(r, "version", FORMAT_VERSION) >= 31       # spec 033
+    gridded = getattr(r, "version", FORMAT_VERSION) >= 34       # spec 035
     o = r.obj(value, w, tuple(THERMAL_PROPERTY) + ("table",) + (("expansion",) if expands else ())
-              + (("freezing",) if freezes else ()))
+              + (("freezing",) if freezes else ()) + (("grid",) if gridded else ()))
     if o is None or not all([r.typed(o[k], f"{w}, {k}", _NUM, nullable=null)
                              for k, null in THERMAL_PROPERTY.items()]):
         return False
@@ -859,10 +885,12 @@ def _thermal_property(r, value, w):
         freezing = _freezing(r, o["freezing"], f"{w}, freezing")
         if freezing is False:
             return False
+    if gridded and not r.typed(o["grid"], f"{w}, grid", str, nullable=True):
+        return False
     return md.ThermalProperty(**{k: (None if o[k] is None else float(o[k]))
                                  for k in THERMAL_PROPERTY}, table=tuple(rows),
                               expansion=float(o["expansion"]) if expands else 0.0,
-                              freezing=freezing)
+                              freezing=freezing, grid=o["grid"] if gridded else None)
 
 
 def _freezing(r, value, w):
@@ -885,8 +913,10 @@ def _freezing(r, value, w):
 def _thermal(r, value, stages) -> dict:
     freezes = getattr(r, "version", FORMAT_VERSION) >= 31       # spec 033
     carries = getattr(r, "version", FORMAT_VERSION) >= 33       # spec 034
+    special = getattr(r, "version", FORMAT_VERSION) >= 34       # spec 035
     o = r.obj(value, "thermal", tuple(THERMAL_SETTINGS) + ("conditions", "sections")
-              + (THERMAL_CONSTANTS if freezes else ()) + (tuple(THERMAL_33) if carries else ()))
+              + (THERMAL_CONSTANTS if freezes else ()) + (tuple(THERMAL_33) if carries else ())
+              + (tuple(THERMAL_34) + ("grids", "climates") if special else ()))
     if o is None:
         return {}
     ok = all([r.typed(o[k], f"thermal, {k}", kind, nullable=null)
@@ -896,15 +926,25 @@ def _thermal(r, value, stages) -> dict:
     if carries:
         ok = all([ok] + [r.typed(o[k], f"thermal, {k}", kind)
                          for k, (kind, _n) in THERMAL_33.items()])
+    if special:
+        ok = all([ok] + [r.typed(o[k], f"thermal, {k}", kind)
+                         for k, (kind, _n) in THERMAL_34.items()])
     conditions, sections = [], []
     for k, x in enumerate(r.lst(o["conditions"], "thermal, conditions")):
         w = f"thermal, conditions, {k}"
-        c = r.obj(x, w, THERMAL_CONDITION_KEYS)
+        c = r.obj(x, w, THERMAL_CONDITION_KEYS + (tuple(CONDITION_34) if special else ()))
         if c is None or not (r.typed(c["kind"], f"{w}, kind", str)
                              & r.typed(c["name"], f"{w}, name", str)
                              & r.typed(c["h"], f"{w}, h", _NUM)
                              & r.typed(c["function"], f"{w}, function", str, nullable=True)):
             continue
+        extra = {}
+        if special:
+            if not all([r.typed(c[key], f"{w}, {key}", kind, nullable=null)
+                        for key, (kind, null) in CONDITION_34.items()]):
+                continue
+            extra = {key: (float(c[key]) if kind is _NUM and c[key] is not None else c[key])
+                     for key, (kind, _n) in CONDITION_34.items()}
         active = r.stage_map(c["active"], f"{w}, active", stages, bool)
         values = r.stage_map(c["values"], f"{w}, values", stages, _NUM)
         if active is None or values is None:
@@ -912,7 +952,7 @@ def _thermal(r, value, stages) -> dict:
         conditions.append(md.ThermalCondition(
             c["kind"], _span_of(r, c["span"], f"{w}, span"),
             r.point(c["vertex"], f"{w}, vertex", nullable=True), active,
-            tuple(float(v) for v in values), float(c["h"]), c["function"], c["name"]))
+            tuple(float(v) for v in values), float(c["h"]), c["function"], c["name"], **extra))
     for k, x in enumerate(r.lst(o["sections"], "thermal, sections")):
         w = f"thermal, sections, {k}"
         s = r.obj(x, w, ("name", "vertices"))
@@ -922,15 +962,43 @@ def _thermal(r, value, stages) -> dict:
                          for i, v in enumerate(r.lst(s["vertices"], f"{w}, vertices")))
         if all(v is not None for v in vertices):
             sections.append(md.HeatSection(vertices, s["name"]))
+    grids, climates = [], []
+    if special:
+        for k, x in enumerate(r.lst(o["grids"], "thermal, grids")):
+            w = f"thermal, grids, {k}"
+            g = r.obj(x, w, ("id", "name", "method", "points"))
+            if g is None or not all([r.typed(g[key], f"{w}, {key}", str)
+                                     for key in ("id", "name", "method")]):
+                continue
+            points = []
+            for i, row in enumerate(r.lst(g["points"], f"{w}, points")):
+                if not (isinstance(row, list) and len(row) == 3 and all(
+                        r.typed(v, f"{w}, points, {i}", _NUM) for v in row)):
+                    points = None
+                    break
+                points.append(tuple(float(v) for v in row))
+            if points is not None:
+                grids.append(md.TemperatureGrid(g["id"], g["name"], tuple(points), g["method"]))
+        for k, x in enumerate(r.lst(o["climates"], "thermal, climates")):
+            w = f"thermal, climates, {k}"
+            c = r.obj(x, w, tuple(CLIMATE_KEYS))
+            if c is None or not all([r.typed(c[key], f"{w}, {key}", kind, nullable=null)
+                                     for key, (kind, null) in CLIMATE_KEYS.items()]):
+                continue
+            climates.append(md.Climate(**{
+                key: (float(c[key]) if kind is _NUM and c[key] is not None else c[key])
+                for key, (kind, _n) in CLIMATE_KEYS.items()}))
     settings = md.ThermalSettings()
     if ok:
         settings = md.ThermalSettings(**{
             k: (float(o[k]) if kind is _NUM and o[k] is not None else o[k])
             for k, (kind, _n) in THERMAL_SETTINGS.items()},
             **({k: float(o[k]) for k in THERMAL_CONSTANTS} if freezes else {}),
-            **({k: o[k] for k in THERMAL_33} if carries else {}))
+            **({k: o[k] for k in THERMAL_33} if carries else {}),
+            **({k: o[k] for k in THERMAL_34} if special else {}))
     return {"thermal": settings, "thermal_conditions": tuple(conditions),
-            "heat_sections": tuple(sections)}
+            "heat_sections": tuple(sections), "temperature_grids": tuple(grids),
+            "climates": tuple(climates)}
 
 
 #: the dynamic analysis (spec 028, D25): its settings, with their types, and the keys of a
@@ -1299,16 +1367,23 @@ def _piles(r, value, stages):
 
 
 def _joint_properties(r, value):
+    heat = getattr(r, "version", FORMAT_VERSION) >= 34          # spec 035, D24
     out = []
     for k, x in enumerate(r.lst(value, "joint_properties")):
         w = f"joint_properties, {k}"
-        o = r.obj(x, w, ("id", "name", "color", "criterion") + JOINT_PROPERTY_KEYS)
+        o = r.obj(x, w, ("id", "name", "color", "criterion") + JOINT_PROPERTY_KEYS
+                  + (("insulation", "conductance") if heat else ()))
         if o is None:
             continue
         ok = all([r.typed(o[key], f"{w}, {key}", str)
                   for key in ("id", "name", "color", "criterion")])
         for key in JOINT_PROPERTY_KEYS:
             ok &= r.typed(o[key], f"{w}, {key}", bool if key in _JOINT_BOOLS else _NUM)
+        if heat:
+            ok &= r.typed(o["insulation"], f"{w}, insulation", str)
+            ok &= r.typed(o["conductance"], f"{w}, conductance", _NUM, nullable=True)
+            if ok and o["conductance"] is not None:
+                o["conductance"] = float(o["conductance"])
         if ok:
             out.append(md.JointProperty(**o))
     return out

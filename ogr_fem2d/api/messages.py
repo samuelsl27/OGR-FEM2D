@@ -199,6 +199,11 @@ _ENTRIES = [
     _spec("fem.step.thermal_condition_delete", "Delete thermal condition"),
     _spec("fem.step.heat_section_set", "Heat transfer section"),
     _spec("fem.step.heat_section_delete", "Delete heat transfer section"),
+    _spec("fem.step.temperature_grid_set", "Temperature grid"),
+    _spec("fem.step.temperature_grid_delete", "Delete temperature grid"),
+    _spec("fem.step.climate_set", "Climate"),
+    _spec("fem.step.climate_delete", "Delete climate"),
+    _spec("fem.thermal.grid_points", "points_xyt is a list of [x, y, T]."),
     _spec("fem.thermal.no_heat", "Stage {stage} has no heat: the thermal analysis is not "
                                  "enabled, or the stage was not solved."),
     _spec("fem.thermal.refused", "The heat cannot be solved: {what}"),

@@ -145,7 +145,7 @@ class TestTheModel:
         back = ogr_file.from_dict(json.loads(text))
         assert back == m and ogr_file.dumps(back) == text
         d = json.loads(text)
-        assert d["format_version"] == 33 == ogr_file.FORMAT_VERSION
+        assert d["format_version"] == 34 == ogr_file.FORMAT_VERSION
         assert d["materials"][0]["thermal"]["freezing"]["quartz"] == 0.6
         old = _format.without_32(json.loads(ogr_file.dumps(fm.column())))
         old["format_version"] = 31
