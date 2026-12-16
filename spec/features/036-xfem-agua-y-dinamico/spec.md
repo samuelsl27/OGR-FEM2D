@@ -1,7 +1,9 @@
 # Spec 036 — Juntas con agua; XFEM con agua, consolidación y dinámico
 
-> **Hecha el 2026-12-16** (v0.0.170 a v0.0.172), **a falta del OK de la propietaria a D1–D22 y a los
-> hallazgos**: **los tres casos cumplen** con sus tolerancias escritas antes de medir: el 092 (la meseta
+> **Cerrada por la propietaria el 2026-12-16** («apruebo D1–D22 de la 036»): D1–D22 aprobadas.
+>
+> **Hecha el 2026-12-16** (v0.0.170 a v0.0.173): **los tres casos cumplen** con sus tolerancias
+> escritas antes de medir: el 092 (la meseta
 > con la tensión efectiva, conforme a 10⁻¹³ y XFEM a 2·10⁻⁹), el 093 (la onda de corte a través de una
 > junta, conforme y XFEM, a 2.6·10⁻³ v₀ como mucho, lo que daba el prototipo) y el 094 (Terzaghi en dos
 > capas con la junta XFEM impermeable, 0.19 % de q y 6.5·10⁻⁴ en U). Lo encontrado: **una anomalía**,
@@ -224,7 +226,7 @@ Todo esto, al cerrar, a `spec/pendientes.md` (D22).
 
 ## Criterios de finalización
 
-- [ ] Decisiones aprobadas por la propietaria
+- [x] Decisiones aprobadas por la propietaria (2026-12-16)
 - [x] Todos los RF con su test en verde
 - [x] 092 a 094 dentro de sus tolerancias; la malla de cada uno, la de su caso de partida (031/082, 073,
       048) o la del prototipo que fija la tolerancia (093)

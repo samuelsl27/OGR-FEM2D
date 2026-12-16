@@ -5569,7 +5569,7 @@ Además de D19:
 <a id="p-036-02"></a>
 #### 036-02. Los drenes (duda 2)
 
-- **Qué falta**: los drenes (`DREN`), que ninguna spec tiene. **La 036 decidió (D9, para el OK de la propietaria) llevarlos a una spec del agua**: no son XFEM; piden un contorno interior que la malla siga, condiciones en el flujo transitorio del núcleo y en el acoplado, y su fuente (Barron 1948; Hansbo 1981, no están).
+- **Qué falta**: los drenes (`DREN`), que ninguna spec tiene. **La 036 decidió (D9, aprobada por la propietaria el 2026-12-16) llevarlos a una spec del agua**: no son XFEM; piden un contorno interior que la malla siga, condiciones en el flujo transitorio del núcleo y en el acoplado, y su fuente (Barron 1948; Hansbo 1981, no están).
 - **Por qué quedó fuera**: spec 036, D9.
 - **Depende de**: decisión de la propietaria; fuente.
 - **Lo que ya hay**: nada.
