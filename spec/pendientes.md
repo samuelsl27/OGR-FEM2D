@@ -29,7 +29,7 @@
 
 ## Resumen
 
-**462 entradas**, **414 abiertas** y 48 resueltas después de anotarse (se
+**462 entradas**, **413 abiertas** y 49 resueltas después de anotarse (se
 conservan). **201 de las 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 ### Lo más importante, ordenado por lo que bloquea
@@ -75,7 +75,7 @@ evidencia, AGENTS.md). Ninguno está redactado como pedido todavía:
 - **Lo que la 035 dejó fuera** (contornos térmicos especiales): [035-08](#p-035-08) a [035-13](#p-035-13)
   (la nieve, Haynes y Zarling, la vegetación, la evaporación calculada, la T_f del factor n y los casos
   que no se montan).
-- **Lo que la 036 dejó fuera** (juntas con agua; XFEM con agua y dinámico): los drenes ([036-02](#p-036-02)), la junta seca, el flujo y la presión propia en la junta ([036-06](#p-036-06) a [036-08](#p-036-08)) y **la anomalía del térmico con XFEM** ([036-12](#p-036-12)).
+- **Lo que la 036 dejó fuera** (juntas con agua; XFEM con agua y dinámico): los drenes ([036-02](#p-036-02)), la junta seca, el flujo y la presión propia en la junta ([036-06](#p-036-06) a [036-08](#p-036-08)) y la anomalía del térmico con XFEM, ya corregida ([036-12](#p-036-12), v0.0.173).
 - **Lo que la 034 dejó fuera** (el agua y el calor en las dos direcciones): [034-01](#p-034-01) a [034-05](#p-034-05).
 - **Licuefacción y lo demás del dinámico**: [028-02](#p-028-02) y siguientes.
 - **Las leyes que solo existen en Python**, a Rust: [020-01](#p-020-01), [022-07](#p-022-07), [023-05](#p-023-05), [024-05](#p-024-05), [025-05](#p-025-05), [026-05](#p-026-05)
@@ -197,7 +197,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 
-### Decisión de la propietaria (131)
+### Decisión de la propietaria (130)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -331,7 +331,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 | [036-06](#p-036-06) | La junta «seca» | fuente; decisión de la propietaria. |
 | [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
-| [036-12](#p-036-12) | Anomalía: el térmico separa las copias de una junta XFEM | decisión de la propietaria. |
 
 ### Una fuente que falta (185)
 
@@ -5668,12 +5667,13 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036, D13.
 
 <a id="p-036-12"></a>
-#### 036-12. Anomalía: el térmico separa las copias de una junta XFEM
+#### 036-12. Anomalía: el térmico separa las copias de una junta XFEM (resuelto en spec 036, v0.0.173)
 
 - **Qué falta**: decidir y corregir. `thermal.heat_nodes` parte de `flow.canonical_nodes(ctx.mesh)`, que solo une las copias de las juntas conformes: con una junta XFEM sus copias quedan como nudos del calor aparte (21 de 21 en el rectángulo de `test_xfem_water_model_v0171`), así que **la junta XFEM aísla del todo** en el análisis térmico, cuando la 035 da por hecho que «una junta XFEM no parte los nudos del calor» (por eso niega la XFEM que aísla).
 - **Por qué quedó fuera**: regla 6: se reporta antes de corregir. Encontrada en la T7 de la 036 (2026-12-16).
 - **Depende de**: decisión de la propietaria. El arreglo: pasar el origen de las copias XFEM a `canonical_nodes` en `heat_nodes`, como ya hace el flujo (`flow.xfem_origin`), con su test.
 - **Lo que ya hay**: el flujo sí las une desde la 036 (D5).
+- **Resuelto**: con el OK de la propietaria del 2026-12-16 («Corrígela»), v0.0.173: `heat_nodes` pasa el origen de las copias XFEM a `canonical_nodes`; `tests/test_xfem_heat_v0173.py`.
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: CHANGELOG_v0.0.171, «Qué se encontró»; spec.md de la 036.
 

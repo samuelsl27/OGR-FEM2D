@@ -709,10 +709,12 @@ def heat_nodes(ctx, k: int) -> np.ndarray:
     splits are looked at again (the others keep ``canonical_nodes``: the
     same nodes as before spec 035): their copies are joined by the pairs of
     faces of the joint elements that do not insulate, and each class takes
-    its least node."""
+    its least node. The copies of an XFEM joint are one node of the heat
+    (spec 035: an XFEM joint does not split them; spec 036, 036-12: they
+    were left apart, and the joint insulated)."""
     from . import flow as fl
     from . import joints as jn
-    canon = fl.canonical_nodes(ctx.mesh)
+    canon = fl.canonical_nodes(ctx.mesh, fl.xfem_origin(ctx))
     m = ctx.model
     if not any(getattr(p, "insulation", "none") != "none" for p in m.joint_properties):
         return canon

@@ -4,11 +4,11 @@
 > hallazgos**: **los tres casos cumplen** con sus tolerancias escritas antes de medir: el 092 (la meseta
 > con la tensión efectiva, conforme a 10⁻¹³ y XFEM a 2·10⁻⁹), el 093 (la onda de corte a través de una
 > junta, conforme y XFEM, a 2.6·10⁻³ v₀ como mucho, lo que daba el prototipo) y el 094 (Terzaghi en dos
-> capas con la junta XFEM impermeable, 0.19 % de q y 6.5·10⁻⁴ en U). Lo encontrado: **una anomalía sin
-> corregir** (regla 6): el análisis térmico separa las copias de una junta XFEM, que así aísla del todo
-> (036-12); la «presión uniforme» solo deja quieto un bloque con el agua también fuera (es lo correcto);
+> capas con la junta XFEM impermeable, 0.19 % de q y 6.5·10⁻⁴ en U). Lo encontrado: **una anomalía**,
+> reportada antes de corregirla (regla 6) y **corregida con su OK en la v0.0.173**: el análisis térmico
+> separaba las copias de una junta XFEM, que así aislaba del todo (036-12); la «presión uniforme» solo deja quieto un bloque con el agua también fuera (es lo correcto);
 > la identidad hidrostática pide ν = 0 con la base sobre rodillos. Lo que queda fuera, en
-> `spec/pendientes.md` (036-02 y 036-06 a 036-12).
+> `spec/pendientes.md` (036-02 y 036-06 a 036-11).
 >
 > **Revisada el 2026-12-16 y abierta por la propietaria** («vamos a continuar con el desarrollo de la
 > spec 036, evalúa el código existente y adapta la spec en función del estado actual del código, así
