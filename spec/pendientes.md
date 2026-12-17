@@ -24,6 +24,11 @@
   resuelva de aquí se marca «(resuelto en spec NNN, vX.Y.Z)» en su título, sin borrarlo.
 - **Al abrir una spec**, se buscan aquí sus pendientes (por el área, por la ficha o por la dependencia)
   y se dice en su revisión cuáles recoge.
+- **Una entrada se cierra de dos maneras** (2026-12-17): «(resuelto en spec NNN, vX.Y.Z)» o «(cerrado sin
+  hacer: decisión de la propietaria, fecha)», con una línea del porqué. Las specs cerradas están en
+  `spec/completed/` y no se reabren: lo de aquí se resuelve en specs nuevas (`AGENTS.md`).
+- **El plan para cerrarlo todo**: [`plan-de-cierre.md`](plan-de-cierre.md) (2026-12-17, borrador), con la
+  acción propuesta para cada entrada abierta (hacer, decidir, fuente, núcleo o cerrar) y las specs nuevas.
 - Lo marcado «(resuelto en spec NNN)» lo está según el texto de una spec posterior; lo que se cita de una
   ficha (§«Fichas») se copia como lo dice la ficha, que puede estar desfasada.
 
