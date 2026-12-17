@@ -3,10 +3,30 @@
 
 # Plan para cerrar lo pendiente
 
-> **Borrador para la propietaria, 2026-12-17** (v0.0.177). Con las 37 specs cerradas y en `spec/completed/`,
-> este plan dice qué hacer con cada una de las **407 entradas abiertas** de [`pendientes.md`](pendientes.md):
-> hacerla, pedirla a OGR-Core u OGR-GUI, conseguir su fuente, decidirla o cerrarla sin acción. **Nada de lo
-> de aquí está aprobado**; las entradas no cambian en `pendientes.md` hasta que la propietaria responda.
+> **Aprobado por la propietaria el 2026-12-17**, sección a sección (§«Las respuestas»), y aplicado en la v0.0.178.
+> Con las 37 specs cerradas y en `spec/completed/`, este plan dice qué se hace con cada una de las **413 entradas
+> que estaban abiertas** en [`pendientes.md`](pendientes.md). Allí, cada entrada lleva ya su línea «Plan» (adónde va)
+> o «Cierre» (por qué se cierra). Las tablas de las §2 a §5 son el triaje tal como se propuso; la §1, lo que quedó.
+
+## Las respuestas (2026-12-17)
+
+| Sección | Pregunta | Respuesta |
+|---|---|---|
+| §5 | ¿Se cierran sin acción las 49 propuestas? | «Sí, todas» |
+| §2.a | ¿Se cierran sin hacer las 102 en que la recomendación era no hacerlo? | «Sí, todas» |
+| §2.b | ¿Se hacen como se propone las 73 en que la recomendación era hacerlo, con el OK a D1–D25 de la 031 y a D1–D22 de la 032? | «Sí, todas» |
+| §3 | ¿Un pedido a OGR-Core, otro a OGR-GUI y una nota a OGR Slip2D, en `spec/pedidos/`, sin enviar nada sin su OK? | «Sí, así» |
+| §4 | ¿Se buscan las fuentes de las listas A y B y se cierra el resto como «sin fuente»? | «Sí, así» |
+| §2.c | ¿Una ficha solo se monta como caso si el programa hace su función y tiene una referencia externa? | «Sí, así» |
+| §1 | ¿Las specs 038 a 051, en ese orden? | «Sí, así» |
+
+Ajustes al aplicarlo, dichos al presentar cada sección: 004-02 se cierra aquí y se entrega a Slip2D (su recomendación
+lo decía); los drenes (019-09, 036-02), el levantamiento por helada (030-07) y el no drenado dinámico (028-14) se
+cierran con las entradas de la §2.a que los reunían; 020-13 va a la 038 con 016-01 y 011-06 a la 044 con 007-04;
+017-08, 036-07 y 031-07 se cierran porque su condición (abrir XFM-13, conseguir Dight 1982) no se cumple. Seis
+entradas abiertas que no estaban en los índices (009-10, 029-11, 030-09, 031-14, 032-16 y 036-05) se cierran como
+registros de un reparto, salvo 031-14, que va a la 040. **Resultado**: 234 cerradas sin hacer, 3 resueltas por el
+OK (031-01, 031-02, 032-01) y 176 abiertas: 121 en una spec, 35 a la espera de una fuente y 20 en un pedido.
 
 ## El procedimiento
 
@@ -47,171 +67,202 @@ De las 175 decisiones, **en 102 la recomendación es no hacerlo y cerrarla**, y 
 
 ## 1. Las specs nuevas
 
-Lo que se puede hacer ya (acción «Hacer ya») y lo que entraría si la propietaria dice que sí en la §2.b,
-repartido en cinco specs. El orden es el propuesto: primero los fallos conocidos del motor, que bloquean
-casos y rodeos; después lo operativo, que es barato y limpia el registro; la validación al final, porque
-necesita la máquina libre. Las decisiones grandes de la §2.b (longitud de arco, HS-Small, exportar a Slip2D,
-las leyes a Rust) serían specs propias en cuanto se aprueben.
+En este orden. Primero, los fallos conocidos del motor; después, lo operativo, la interfaz, el agua y el térmico, las
+juntas y las leyes, y la validación, que necesita la máquina libre; luego las grandes, cada una con su alcance; los
+instaladores, al final de todo. Cada spec sigue el ciclo de siempre y, al abrirla, se leen el origen de cada
+entrada que recoge y lo que diga su línea «Plan». Lo que llegue de las fuentes (§4) o de los pedidos (§3) entra en
+la spec de su área si sigue abierta, o en una nueva.
 
-### Spec 038 — Robustez del motor y Rust
+### Spec 038 — Robustez del motor (14)
 
-11 entradas que se pueden hacer ya y 10 que entran si se aprueban en la §2.b.
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [002-06](pendientes.md#p-002-06) | Un pánico de Rust tumba la suite, y la rigidez de Rust en elástico no se vigila | Convertir los pánicos de Rust en excepción de Python que no tumbe el runner, y añadir un test que compare la rigidez elástica de Rust con la de Python. |
+| [007-08](pendientes.md#p-007-08) | Mutaciones en `rust/` sin hacer | Pasar mutaciones al código de rust/ (p. ej. cargo-mutants) contra la identidad con la referencia en Python; recompilar. |
+| [011-09](pendientes.md#p-011-09) | Las pruebas del 019 con H/40 que fallan, sin diagnosticar | Diagnosticar en un worktree, cuando no corra la suite, por qué fallan las pruebas 1.35156 y 1.35938 del 019 con H/40 (más de 1 h cada una). |
+| [011-12](pendientes.md#p-011-12) | El Mohr-Coulomb de Rust se cae con un NaN | Cambiar el unwrap de partial_cmp de mohr_coulomb.rs:621 por un error y añadir un test con NaN; mantener el rodeo de solve_stage. |
+| [011-13](pendientes.md#p-011-13) | La memoria del SSR en muchos procesos | Medir el pico de memoria por proceso de un SSR fino y comprobar que workers_for_memory lo recorta; si no basta, pedirlo a OGR-Core. |
+| [012-08](pendientes.md#p-012-08) | Un elemento que entra en plástico con σ = 0 y c = 0 no tiene rigidez a cortante | ¿Abrir una spec de robustez para c = 0 (rigidez a cortante con σ = 0) junto a 016-01? Recomiendo: sí; es fallo conocido del motor en Rust (ley de Mohr-Coulomb). |
+| [013-07](pendientes.md#p-013-07) | El coste de las capas en Python y la rama de Rust | Medir el coste de las 100 capas por punto en el 025/026; proponer la rama corta de Rust solo si pesa. |
+| [015-13](pendientes.md#p-015-13) | STR-06 con desplazamiento impuesto no es robusto | Corregir en rust/ la vuelta al vértice de Mohr-Coulomb con ψ = 0 (de Souza Neto, Perić y Owen 2008 y Clausen 2007, ya en Bibliografía) y medir STR-06 con desplazamiento impuesto. Misma raíz que 016-01. |
+| [015-14](pendientes.md#p-015-14) | El rendimiento de una red con miles de juntas | Medir mallado y cálculo de una red con miles de juntas (script de banco); solo si sale lento, abrir el paso a Rust. |
+| [016-01](pendientes.md#p-016-01) | Dos fallos del motor encontrados en el caso 037 | Corregir en rust/ el vértice de Mohr-Coulomb con c′ = 0 y tensión nula (de Souza Neto 2008, Clausen 2007) y la tangente singular de juntas c = 0 sin tracción; quitar el rodeo c = 0.1 del 054. |
+| [020-13](pendientes.md#p-020-13) | Mohr-Coulomb con c = 0 en una superficie libre | Fallo del motor sin corregir: conseguir Abbo y Sloan (1995, MC hiperbólico) o Clausen et al. (2007, retorno al vértice); mientras, avisar si c=0 en superficie libre. |
+| [021-05](pendientes.md#p-021-05) | Otros elementos e integraciones | ¿Regla 3×3 opcional para Q8 (modo de energía nula, STR-13/29)? Recomiendo: sí, Zienkiewicz y Taylor basta; Q9, B-bar, orden superior y adaptativo, cerrar. |
+| [027-07](pendientes.md#p-027-07) | Coste del ensamblaje elástico | Llevar a rust/ el ensamblaje de la rigidez elástica (33 de 47 s en el caso 005) para que la variante compilada no delegue en Python. |
+| [INF-03](pendientes.md#p-inf-03) | `rust/Cargo.toml` sigue en 0.0.2 | Subir la versión de rust/Cargo.toml (sigue en 0.0.2) a la del programa y añadir un test que ate las dos; recompilar. |
 
-| Id | Qué | Qué hacer | Coste | Estado |
-|---|---|---|---|---|
-| [002-06](pendientes.md#p-002-06) | Un pánico de Rust tumba la suite, y la rigidez de Rust en elástico no se vigila | Convertir los pánicos de Rust en excepción de Python que no tumbe el runner, y añadir un test que compare la rigidez elástica de Rust con la de Python. | M | Hacer ya |
-| [007-08](pendientes.md#p-007-08) | Mutaciones en `rust/` sin hacer | Pasar mutaciones al código de rust/ (p. ej. cargo-mutants) contra la identidad con la referencia en Python; recompilar. | M | Hacer ya |
-| [011-09](pendientes.md#p-011-09) | Las pruebas del 019 con H/40 que fallan, sin diagnosticar | Diagnosticar en un worktree, cuando no corra la suite, por qué fallan las pruebas 1.35156 y 1.35938 del 019 con H/40 (más de 1 h cada una). | M | Hacer ya |
-| [011-12](pendientes.md#p-011-12) | El Mohr-Coulomb de Rust se cae con un NaN | Cambiar el unwrap de partial_cmp de mohr_coulomb.rs:621 por un error y añadir un test con NaN; mantener el rodeo de solve_stage. | S | Hacer ya |
-| [011-13](pendientes.md#p-011-13) | La memoria del SSR en muchos procesos | Medir el pico de memoria por proceso de un SSR fino y comprobar que workers_for_memory lo recorta; si no basta, pedirlo a OGR-Core. | M | Hacer ya |
-| [013-07](pendientes.md#p-013-07) | El coste de las capas en Python y la rama de Rust | Medir el coste de las 100 capas por punto en el 025/026; proponer la rama corta de Rust solo si pesa. | S | Hacer ya |
-| [015-13](pendientes.md#p-015-13) | STR-06 con desplazamiento impuesto no es robusto | Corregir en rust/ la vuelta al vértice de Mohr-Coulomb con ψ = 0 (de Souza Neto, Perić y Owen 2008 y Clausen 2007, ya en Bibliografía) y medir STR-06 con desplazamiento impuesto. Misma raíz que 016-01. | M | Hacer ya |
-| [015-14](pendientes.md#p-015-14) | El rendimiento de una red con miles de juntas | Medir mallado y cálculo de una red con miles de juntas (script de banco); solo si sale lento, abrir el paso a Rust. | M | Hacer ya |
-| [016-01](pendientes.md#p-016-01) | Dos fallos del motor encontrados en el caso 037 | Corregir en rust/ el vértice de Mohr-Coulomb con c′ = 0 y tensión nula (de Souza Neto 2008, Clausen 2007) y la tangente singular de juntas c = 0 sin tracción; quitar el rodeo c = 0.1 del 054. | L | Hacer ya |
-| [027-07](pendientes.md#p-027-07) | Coste del ensamblaje elástico | Llevar a rust/ el ensamblaje de la rigidez elástica (33 de 47 s en el caso 005) para que la variante compilada no delegue en Python. | M | Hacer ya |
-| [INF-03](pendientes.md#p-inf-03) | `rust/Cargo.toml` sigue en 0.0.2 | Subir la versión de rust/Cargo.toml (sigue en 0.0.2) a la del programa y añadir un test que ate las dos; recompilar. | S | Hacer ya |
-| [007-01](pendientes.md#p-007-01) | Longitud de arco | ¿Control por longitud de arco? Recomiendo: sí, junto con 007-04; da el post-pico del ablandamiento (024) y la meseta de colapso. Spec propia. | L | Si dice que sí |
-| [007-04](pendientes.md#p-007-04) | No converge sobre la meseta de colapso con flujo asociado y mallas finas | Fallo conocido: no converge en la meseta con mallas finas y flujo asociado. ¿Atacarlo (longitud de arco 007-01 o control por desplazamiento)? Recomiendo: sí, en la misma spec. | L | Si dice que sí |
-| [012-08](pendientes.md#p-012-08) | Un elemento que entra en plástico con σ = 0 y c = 0 no tiene rigidez a cortante | ¿Abrir una spec de robustez para c = 0 (rigidez a cortante con σ = 0) junto a 016-01? Recomiendo: sí; es fallo conocido del motor en Rust (ley de Mohr-Coulomb). | L | Si dice que sí |
-| [020-01](pendientes.md#p-020-01) | La curva potencial en Rust | ¿Llevar la curva potencial a rust/? Recomiendo: sí, en una sola rama dev/ junto con las leyes PYTHON_ONLY (022-07, 023-05, 024-05, 025-05); el 055 tarda una hora. | M | Si dice que sí |
-| [021-05](pendientes.md#p-021-05) | Otros elementos e integraciones | ¿Regla 3×3 opcional para Q8 (modo de energía nula, STR-13/29)? Recomiendo: sí, Zienkiewicz y Taylor basta; Q9, B-bar, orden superior y adaptativo, cerrar. | M | Si dice que sí |
-| [022-07](pendientes.md#p-022-07) | La anisótropa y Duncan-Chang en Rust | ¿Llevar los tipos 5 y 6 a rust/? Recomiendo: sí, en la misma rama dev/ que 020-01, 023-05, 024-05 y 025-05. | M | Si dice que sí |
-| [023-05](pendientes.md#p-023-05) | Cam-Clay en Rust | ¿Llevar Cam-Clay (tipo 7) a rust/? Recomiendo: sí, en la rama dev/ común de las leyes PYTHON_ONLY. | M | Si dice que sí |
-| [024-05](pendientes.md#p-024-05) | La ley en Rust y la tabla | ¿Tipo 8 a rust/ y ensanchar la tabla de 16 columnas? Recomiendo: sí, ensanchar una vez para 024-05 y 025-05 en la rama dev/ común. | M | Si dice que sí |
-| [025-05](pendientes.md#p-025-05) | La ley en Rust | ¿Tipo 9 a rust/? Recomiendo: sí, en la rama dev/ común, con la tabla ensanchada de 024-05. | M | Si dice que sí |
-| [026-05](pendientes.md#p-026-05) | La ley en Rust y el rendimiento | ¿Llevar Hardening Soil (tipo 10) a rust/? Recomiendo: sí tras decidir HS-Small (026-01); además investigar el túnel c=10 kPa que no converge, fallo abierto. | L | Si dice que sí |
+### Spec 039 — Operativo y documentación (14)
 
-### Spec 039 — Operativo y documentación
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [006-09](pendientes.md#p-006-09) | El tamaño del congelado | Mirar qué arrastra el congelado sin interfaz en Linux (519 MB frente a 120 MB) y excluirlo en packaging; la 032 ya está cerrada. |
+| [008-09](pendientes.md#p-008-09) | Avisos del cierre de la 008 | Robustecer los dos tests de reloj de la interfaz que fallan a veces en la CI; el margen del 013 y el coste de Rust ya están aceptados. |
+| [010-14](pendientes.md#p-010-14) | Criterios de finalización sin marcar | Marcar los cinco [ ] de criterios de finalización según el T17 de CHANGELOG_v0.0.34; la spec ya está cerrada por ella, es documental. |
+| [011-14](pendientes.md#p-011-14) | El estado de las filas de `00_INDICE.md` | ¿Pasar las 14 fichas de PENDIENTE a VALIDADO o CON DIFERENCIAS? Recomiendo: sí, con una propuesta por ficha preparada aquí para que ella la apruebe (las fichas están fuera del repositorio). |
+| [017-01](pendientes.md#p-017-01) | Criterios de finalización sin marcar | Marcar los seis criterios de finalización de la 017 remitiendo a los RF de CHANGELOG_v0.0.66.md; es documental y la spec ya está cerrada. |
+| [017-18](pendientes.md#p-017-18) | El test de reloj del caso 005 falla | ¿Subir el umbral de test_case_005 (mide 1.03–1.39 s frente a 1 s)? Recomiendo: sí, a 1.5 s: falla siempre por el equipo, no por el programa. |
+| [020-15](pendientes.md#p-020-15) | Hallazgos aceptados y observaciones técnicas | Dos ya resueltos (v0.0.82) y E0≈0 en la ayuda; documentar en la ayuda el límite de memoria de la LU con varios estudios y el pool desde stdin en Windows, y cerrar. |
+| [022-02](pendientes.md#p-022-02) | «Seguimiento» de las fichas | ¿Escribe ella el «Seguimiento» de VER-STR-14, -15 y -29? Recomiendo: preparar un borrador para que ella lo copie a las fichas y cerrar. |
+| [032-05](pendientes.md#p-032-05) | La CI de Linux y macOS, en rojo por el tutorial 01 | ¿Mirar el registro de la CI de Linux/macOS (regla: CI solo si ella lo pide)? Recomiendo: sí, leer tutorials.differences con gh y ajustar la tolerancia si es solo math.acos. |
+| [033-01](pendientes.md#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | ¿Pasar test_the_default_grace_stops_between_stages a SERIAL_LANE? Recomiendo: sí; compara con el reloj y solo falla con el equipo cargado. Misma raíz que 037-09. |
+| [037-09](pendientes.md#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | ¿Seguir investigando test_during_the_ssr? Recomiendo: pasarlo a SERIAL_LANE (como 033-01) y cerrar los procesos huérfanos; investigar solo si falla en serie. |
+| [INF-01](pendientes.md#p-inf-01) | El registro del benchmark no dice con cuántos hilos cargó NumPy | ¿Registrar en el benchmark los hilos con que cargó NumPy y decirlo en el veredicto? Recomiendo: sí; es pequeño y lo pide la regla 12. |
+| [INF-02](pendientes.md#p-inf-02) | En la CI, un sistema caído deja a los otros dos sin probar | ¿Desacoplar los tres sistemas en wheels.yml para que un fallo no deje sin probar a los otros? Recomiendo: sí (fail-fast: false o trabajos independientes), como platform.yml. |
+| [INF-04](pendientes.md#p-inf-04) | Restos en el entorno local | Borrar ~gr_slip2d-0.1.204.dist-info del Python del sistema y renormalizar la copia de trabajo a LF (git add --renormalize o checkout limpio). |
 
-6 entradas que se pueden hacer ya y 11 que entran si se aprueban en la §2.b.
+### Spec 040 — Interfaz y resultados (19)
 
-| Id | Qué | Qué hacer | Coste | Estado |
-|---|---|---|---|---|
-| [006-09](pendientes.md#p-006-09) | El tamaño del congelado | Mirar qué arrastra el congelado sin interfaz en Linux (519 MB frente a 120 MB) y excluirlo en packaging; la 032 ya está cerrada. | M | Hacer ya |
-| [008-09](pendientes.md#p-008-09) | Avisos del cierre de la 008 | Robustecer los dos tests de reloj de la interfaz que fallan a veces en la CI; el margen del 013 y el coste de Rust ya están aceptados. | S | Hacer ya |
-| [010-14](pendientes.md#p-010-14) | Criterios de finalización sin marcar | Marcar los cinco [ ] de criterios de finalización según el T17 de CHANGELOG_v0.0.34; la spec ya está cerrada por ella, es documental. | S | Hacer ya |
-| [017-01](pendientes.md#p-017-01) | Criterios de finalización sin marcar | Marcar los seis criterios de finalización de la 017 remitiendo a los RF de CHANGELOG_v0.0.66.md; es documental y la spec ya está cerrada. | S | Hacer ya |
-| [020-15](pendientes.md#p-020-15) | Hallazgos aceptados y observaciones técnicas | Dos ya resueltos (v0.0.82) y E0≈0 en la ayuda; documentar en la ayuda el límite de memoria de la LU con varios estudios y el pool desde stdin en Windows, y cerrar. | S | Hacer ya |
-| [INF-04](pendientes.md#p-inf-04) | Restos en el entorno local | Borrar ~gr_slip2d-0.1.204.dist-info del Python del sistema y renormalizar la copia de trabajo a LF (git add --renormalize o checkout limpio). | S | Hacer ya |
-| [017-18](pendientes.md#p-017-18) | El test de reloj del caso 005 falla | ¿Subir el umbral de test_case_005 (mide 1.03–1.39 s frente a 1 s)? Recomiendo: sí, a 1.5 s: falla siempre por el equipo, no por el programa. | S | Si dice que sí |
-| [022-02](pendientes.md#p-022-02) | «Seguimiento» de las fichas | ¿Escribe ella el «Seguimiento» de VER-STR-14, -15 y -29? Recomiendo: preparar un borrador para que ella lo copie a las fichas y cerrar. | S | Si dice que sí |
-| [032-01](pendientes.md#p-032-01) | Falta el OK a D1–D22, a las herramientas de D2 y al archivo de D13 | ¿Aprueba D1-D22, Inno Setup 6 y WiX 7.0.1 (D2) y .claude/commands/release.md (D13)? Recomiendo: sí, ya implementado; luego marcar el criterio. | S | Si dice que sí |
-| [032-02](pendientes.md#p-032-02) | Instaladores en pausa | ¿Cuándo se reanudan los instaladores? Recomiendo: al cerrar el resto de pendientes, en una tanda con 032-03 y 032-04, porque packaging/ y release.yml ya están escritos. | S | Si dice que sí |
-| [032-03](pendientes.md#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | ¿Idioma del .msi? Recomiendo: español, como la interfaz. Después, correr check_installers.py --scope user --only msi en un terminal normal para (a). Va con 032-02. | S | Si dice que sí |
-| [032-04](pendientes.md#p-032-04) | macOS y Linux sin correr en la CI | ¿Lanzar release.yml a mano (sin etiqueta) para probar .pkg/.deb/.rpm? Recomiendo: sí, a mano, al reanudar instaladores (032-02); macOS sin máquina como en la 027. | S | Si dice que sí |
-| [032-05](pendientes.md#p-032-05) | La CI de Linux y macOS, en rojo por el tutorial 01 | ¿Mirar el registro de la CI de Linux/macOS (regla: CI solo si ella lo pide)? Recomiendo: sí, leer tutorials.differences con gh y ajustar la tolerancia si es solo math.acos. | S | Si dice que sí |
-| [033-01](pendientes.md#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | ¿Pasar test_the_default_grace_stops_between_stages a SERIAL_LANE? Recomiendo: sí; compara con el reloj y solo falla con el equipo cargado. Misma raíz que 037-09. | S | Si dice que sí |
-| [037-09](pendientes.md#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | ¿Seguir investigando test_during_the_ssr? Recomiendo: pasarlo a SERIAL_LANE (como 033-01) y cerrar los procesos huérfanos; investigar solo si falla en serie. | S | Si dice que sí |
-| [INF-01](pendientes.md#p-inf-01) | El registro del benchmark no dice con cuántos hilos cargó NumPy | ¿Registrar en el benchmark los hilos con que cargó NumPy y decirlo en el veredicto? Recomiendo: sí; es pequeño y lo pide la regla 12. | S | Si dice que sí |
-| [INF-02](pendientes.md#p-inf-02) | En la CI, un sistema caído deja a los otros dos sin probar | ¿Desacoplar los tres sistemas en wheels.yml para que un fallo no deje sin probar a los otros? Recomiendo: sí (fail-fast: false o trabajos independientes), como platform.yml. | S | Si dice que sí |
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [005-01](pendientes.md#p-005-01) | Datos de usuario por expresión, líneas de flujo de tensiones e isolíneas | ¿Datos por expresión, líneas de flujo de tensiones e isolíneas? Recomiendo: comprobar si la 033 ya hizo isolíneas; las otras dos, solo si se piden (spec de interpretación). |
+| [005-02](pendientes.md#p-005-02) | Animación e informes en PDF o impresos | ¿Informe en PDF, imprimir y animar resultados? Recomiendo: PDF sí (desde el HTML ya hecho); impresión y animación no por ahora. |
+| [005-03](pendientes.md#p-005-03) | Tensiones normal y tangencial sobre la línea de una consulta | ¿Tensiones normal y tangencial a lo largo de una consulta? Recomiendo: sí; es girar el tensor recuperado a la dirección de la línea, barato y útil. |
+| [006-02](pendientes.md#p-006-02) | Pérdida de volumen de la excavación | ¿Calcular la pérdida de volumen (área de la cubeta de asiento entre el área excavada)? Recomiendo: sí, con esa definición dicha; útil en túneles. |
+| [007-07](pendientes.md#p-007-07) | Cancelar en mitad de una fase larga, sin probar en la ventana | Test de la ventana que cancele en mitad de una fase plástica larga (modelo plástico de usuario), además del de la capa inferior. |
+| [008-07](pendientes.md#p-008-07) | Cuántos incrementos repitió la caída frágil no llega al `.h5` | Guardar StageResult.repeats en el .h5 con el resultado y decirlo en el informe de la fase. |
+| [018-12](pendientes.md#p-018-12) | La historia de un punto no admite las magnitudes del flujo | Añadir las magnitudes del flujo (carga, presión, velocidad) a la historia de un punto; barato y sin dependencias. |
+| [018-15](pendientes.md#p-018-15) | Requisitos no funcionales sin cumplir | ¿Unidades de tiempo del proyecto? Recomiendo: sí, solo en la GUI (entrada y salida en s, h o días; interno en s); y medir EJ-UNS-01. |
+| [027-04](pendientes.md#p-027-04) | Estadística de las juntas y exportación a Excel | ¿Estadística de juntas y exportación a Excel? Recomiendo: juntas sí (como bulones y revestimientos); Excel no, el CSV basta y evita una dependencia nueva. |
+| [029-01](pendientes.md#p-029-01) | Avisos del motor térmico en inglés | Traducir los avisos del motor térmico en las notas (translate.thermal_values), como ya se hace en la ventana; con test. |
+| [029-02](pendientes.md#p-029-02) | La ventana térmica no se ha revisado a mano | Revisar en pantalla el menú Térmico, diálogos e interpretación (lanzando la aplicación, con capturas) y anotar defectos. |
+| [030-01](pendientes.md#p-030-01) | Diálogos de la dilatación no revisados a mano | Revisar en pantalla los campos α de los diálogos de dilatación (con la aplicación y capturas), junto con 029-02. |
+| [031-14](pendientes.md#p-031-14) | La ventana XFEM no se ha revisado en pantalla | Revisar a mano la ventana XFEM en pantalla, con la 029-02. |
+| [033-19](pendientes.md#p-033-19) | Diálogos térmicos sin validación en línea | Añadir validación en línea a los diálogos térmicos, con el mismo mecanismo que usen otros diálogos que ya la tengan. |
+| [036-11](pendientes.md#p-036-11) | La presión de cada punto de junta en el `.h5` | Guardar analysis.joint_pressures en el .h5 por punto de junta y dibujarla como el resto de resultados de junta. |
+| [037-01](pendientes.md#p-037-01) | El repaso de la guía de interfaz, componente a componente | Pasar la lista de guia-de-interfaz.md por cada componente nuevo de la 037 y marcar el criterio. |
+| [037-03](pendientes.md#p-037-03) | La deformada no abre las juntas XFEM | ¿Abrir las juntas XFEM en la deformada subdividiendo los elementos cortados? Recomiendo: sí, los resultados ya guardan las copias; si no, cerrar con la leyenda. |
+| [037-04](pendientes.md#p-037-04) | Transformaciones de contornos por clics | Añadir mover, copiar, girar y escalar contornos con el ratón (D10), reutilizando los diálogos por valores y el arrastre de vértices. |
+| [037-05](pendientes.md#p-037-05) | Importar y exportar coordenadas en la tabla de un contorno | Añadir Importar y Exportar coordenadas (CSV) a la tabla de gui/dialogs/boundary_edit.py, como pide D10. |
 
-### Spec 040 — Interfaz y resultados
+### Spec 041 — Agua, consolidación y térmico (10)
 
-11 entradas que se pueden hacer ya y 8 que entran si se aprueban en la §2.b.
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [010-11](pendientes.md#p-010-11) | El embalse en un lado que el nivel corta | Partir el lado en el punto de corte del nivel e integrar la presión exacta en el tramo mojado; añadir una identidad. Puede mover números de casos con embalse. |
+| [018-04](pendientes.md#p-018-04) | El almacenamiento derivado de la elasticidad | ¿Consolidación desacoplada (Ss de la elasticidad)? Recomiendo: sí, validable con Terzaghi 1D (deducido en comprobaciones/terzaghi.py), que en 1D es exacta. Misma raíz que 019-03 y 019-11. |
+| [019-03](pendientes.md#p-019-03) | Consolidación desacoplada | ¿Consolidación desacoplada? Recomiendo: sí, con 018-04 en una sola tarea, validada con Terzaghi 1D (exacta en 1D). |
+| [019-07](pendientes.md#p-019-07) | Cavitación, exceso inicial impuesto y caudal impuesto del exceso | ¿Cavitación, exceso inicial y caudal del exceso? Recomiendo: sí el exceso inicial impuesto (validable con Terzaghi, p0 uniforme); no la cavitación ni el caudal sin caso. |
+| [019-10](pendientes.md#p-019-10) | U (grado de consolidación) como resultado | ¿Dar U como resultado? Recomiendo: sí, por disipación del exceso (U = 1 − ∫pe/∫pe0), que no necesita asiento de referencia. |
+| [019-12](pendientes.md#p-019-12) | Término S ∂pₛ/∂t omitido | ¿Incluir S ∂pₛ/∂t (no exacto con Kw finito)? Recomiendo: sí; es un término de la ecuación de masa (de Borst 2017); test con Kw finito y pₛ que cambia. |
+| [020-03](pendientes.md#p-020-03) | Agua de la grieta por nivel freático o piezométrica | ¿Agua de la grieta por nivel freático o piezométrica? Recomiendo: sí, el núcleo ya tiene water_level_at; validar con un caso sintético comparado con Slip2D. |
+| [029-03](pendientes.md#p-029-03) | Temperatura que varía a lo largo de un contorno | ¿Temperatura que varía a lo largo de un tramo? Recomiendo: sí, interpolación lineal en el tramo con test analítico (campo lineal exacto); THM-02 quedaría como comparación. |
+| [034-04](pendientes.md#p-034-04) | Curva de agua no congelada desde la curva de retención | ¿Hacer la curva no congelada desde la retención (Dall'Amico 2011, ecs. 17 y 19) sin caso que la mueva? Recomiendo: sí, junto con 034-05, verificada con la identidad analítica. |
+| [034-05](pendientes.md#p-034-05) | El contenido de agua desde el flujo | ¿Tomar θ y S_r del flujo de la 018? Recomiendo: sí, en la misma tanda que 034-04; el θ por fase ya existe y no parece pedir nada al núcleo. |
 
-| Id | Qué | Qué hacer | Coste | Estado |
-|---|---|---|---|---|
-| [007-07](pendientes.md#p-007-07) | Cancelar en mitad de una fase larga, sin probar en la ventana | Test de la ventana que cancele en mitad de una fase plástica larga (modelo plástico de usuario), además del de la capa inferior. | S | Hacer ya |
-| [008-07](pendientes.md#p-008-07) | Cuántos incrementos repitió la caída frágil no llega al `.h5` | Guardar StageResult.repeats en el .h5 con el resultado y decirlo en el informe de la fase. | S | Hacer ya |
-| [018-12](pendientes.md#p-018-12) | La historia de un punto no admite las magnitudes del flujo | Añadir las magnitudes del flujo (carga, presión, velocidad) a la historia de un punto; barato y sin dependencias. | S | Hacer ya |
-| [029-01](pendientes.md#p-029-01) | Avisos del motor térmico en inglés | Traducir los avisos del motor térmico en las notas (translate.thermal_values), como ya se hace en la ventana; con test. | S | Hacer ya |
-| [029-02](pendientes.md#p-029-02) | La ventana térmica no se ha revisado a mano | Revisar en pantalla el menú Térmico, diálogos e interpretación (lanzando la aplicación, con capturas) y anotar defectos. | S | Hacer ya |
-| [030-01](pendientes.md#p-030-01) | Diálogos de la dilatación no revisados a mano | Revisar en pantalla los campos α de los diálogos de dilatación (con la aplicación y capturas), junto con 029-02. | S | Hacer ya |
-| [033-19](pendientes.md#p-033-19) | Diálogos térmicos sin validación en línea | Añadir validación en línea a los diálogos térmicos, con el mismo mecanismo que usen otros diálogos que ya la tengan. | M | Hacer ya |
-| [036-11](pendientes.md#p-036-11) | La presión de cada punto de junta en el `.h5` | Guardar analysis.joint_pressures en el .h5 por punto de junta y dibujarla como el resto de resultados de junta. | S | Hacer ya |
-| [037-01](pendientes.md#p-037-01) | El repaso de la guía de interfaz, componente a componente | Pasar la lista de guia-de-interfaz.md por cada componente nuevo de la 037 y marcar el criterio. | M | Hacer ya |
-| [037-04](pendientes.md#p-037-04) | Transformaciones de contornos por clics | Añadir mover, copiar, girar y escalar contornos con el ratón (D10), reutilizando los diálogos por valores y el arrastre de vértices. | M | Hacer ya |
-| [037-05](pendientes.md#p-037-05) | Importar y exportar coordenadas en la tabla de un contorno | Añadir Importar y Exportar coordenadas (CSV) a la tabla de gui/dialogs/boundary_edit.py, como pide D10. | S | Hacer ya |
-| [005-01](pendientes.md#p-005-01) | Datos de usuario por expresión, líneas de flujo de tensiones e isolíneas | ¿Datos por expresión, líneas de flujo de tensiones e isolíneas? Recomiendo: comprobar si la 033 ya hizo isolíneas; las otras dos, solo si se piden (spec de interpretación). | M | Si dice que sí |
-| [005-02](pendientes.md#p-005-02) | Animación e informes en PDF o impresos | ¿Informe en PDF, imprimir y animar resultados? Recomiendo: PDF sí (desde el HTML ya hecho); impresión y animación no por ahora. | M | Si dice que sí |
-| [005-03](pendientes.md#p-005-03) | Tensiones normal y tangencial sobre la línea de una consulta | ¿Tensiones normal y tangencial a lo largo de una consulta? Recomiendo: sí; es girar el tensor recuperado a la dirección de la línea, barato y útil. | S | Si dice que sí |
-| [006-02](pendientes.md#p-006-02) | Pérdida de volumen de la excavación | ¿Calcular la pérdida de volumen (área de la cubeta de asiento entre el área excavada)? Recomiendo: sí, con esa definición dicha; útil en túneles. | M | Si dice que sí |
-| [018-15](pendientes.md#p-018-15) | Requisitos no funcionales sin cumplir | ¿Unidades de tiempo del proyecto? Recomiendo: sí, solo en la GUI (entrada y salida en s, h o días; interno en s); y medir EJ-UNS-01. | M | Si dice que sí |
-| [027-04](pendientes.md#p-027-04) | Estadística de las juntas y exportación a Excel | ¿Estadística de juntas y exportación a Excel? Recomiendo: juntas sí (como bulones y revestimientos); Excel no, el CSV basta y evita una dependencia nueva. | M | Si dice que sí |
-| [037-02](pendientes.md#p-037-02) | La propuesta a OGR-GUI, por llevar | ¿Llevar propuesta-ogr-gui.md a la sesión de OGR-GUI? Recomiendo: sí; el código ya está con tests y evita que cada programa lo repita. | S | Si dice que sí |
-| [037-03](pendientes.md#p-037-03) | La deformada no abre las juntas XFEM | ¿Abrir las juntas XFEM en la deformada subdividiendo los elementos cortados? Recomiendo: sí, los resultados ya guardan las copias; si no, cerrar con la leyenda. | M | Si dice que sí |
+### Spec 042 — Juntas, XFEM, leyes y modelo (24)
 
-### Spec 041 — Modelo, juntas, leyes, flujo y térmico: lo que se puede hacer ya
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [003-08](pendientes.md#p-003-08) | Una mutación sobrevive en `pslg` | Buscar una geometría (vacío cuyo punto candidato caiga en un casquete de arco) que mate la mutación de pslg; si no existe, documentarla como equivalente. |
+| [004-06](pendientes.md#p-004-06) | Un punto sobre la cuerda de un arco cuenta como fuera de la región | Aplicar el arreglo propuesto: contar el casquete del lado del arco cuando el punto cae sobre la cuerda; test con la asignación original del caso 007. |
+| [006-01](pendientes.md#p-006-01) | Contorno externo automático | ¿Contorno externo automático con regla de tamaño propia y dicha? Recomiendo: sí, como ayuda opcional que avisa de que el tamaño no tiene fuente. |
+| [006-05](pendientes.md#p-006-05) | Un tramo en común entre dos contornos | ¿Resolver un tramo común entre contornos como lado compartido en vez de rechazarlo? Recomiendo: sí; evita rechazos al dibujar e importar. Hacerlo en model/cuts.py con tests. |
+| [008-04](pendientes.md#p-008-04) | Opciones de corte a tracción en Hoek-Brown | Hoek y Martin (2014) ya está conseguido. ¿Añadir el corte a tracción de Hoek-Brown según esa fuente, con un caso? Recomiendo: leerla primero; sí si da una regla explícita. |
+| [012-07](pendientes.md#p-012-07) | Una mutación sin escribir | Escribir la mutación de los ids por su lugar en la huella de materials y un test que renombre un material de una tabla. |
+| [015-03](pendientes.md#p-015-03) | La rigidez normal no lineal de Bandis | ¿Añadir kn(σn) de Bandis con JCZ ecs. 12.18–12.20, ya disponibles? Recomiendo: sí si es barato en Rust; si no, cerrar (ningún caso lo pide). |
+| [016-06](pendientes.md#p-016-06) | La presión de agua en la interfaz | Añadir un test y un caso deducido (revestimiento circular con presión de agua exterior, Lamé) para la presión que el motor pone desde la 036 (D2). Ver 015-06. |
+| [020-07](pendientes.md#p-020-07) | Propiedades variables | ¿Qué variaciones traer del núcleo? Recomiendo: DiscreteFunction y la distancia al talud (RF-6) con un caso sintético; φ, residual y HB variables, y E con consolidación, cerrar. |
+| [020-10](pendientes.md#p-020-10) | Clavos (SLP-99) | ¿Qué spec cierra VER-SLP-99 (clavos en SSR)? Recomiendo: sí, un caso SSR con el bulón con interfaz de la 014, comparado con Slip2D. |
+| [021-06](pendientes.md#p-021-06) | Malla mapeada: limitaciones | Añadir la razón de crecimiento por segmento y las ventanas en la malla mapped; el círculo de cuatro arcos queda resuelto con núcleo cuadrado (decirlo en la ayuda). |
+| [022-03](pendientes.md#p-022-03) | Duncan-Chang: lo que no se trae | ¿Traer φ variable con σ3 (Duncan et al. 1980, págs. 30–31, ya disponible)? Recomiendo: sí; el módulo volumétrico en rotura, sin fuente, cerrar. |
+| [022-08](pendientes.md#p-022-08) | Banco de ensayos: lo que falta | Añadir al banco el corte directo de junta (RF-7 de la 015, VER-JNT-22/23; el 032 ya lo hace fuera); el no drenado con u y guardar ensayos, decidir aparte. |
+| [023-01](pendientes.md#p-023-01) | Variantes de Cam-Clay no hechas | ¿Cam-Clay original, G = g p0′ y M(θ)? Recomiendo: G = g p0′ sí (fuente ya está, §9.7.2); original y M(θ) cerrar salvo caso (Peric 2006 no está). |
+| [024-07](pendientes.md#p-024-07) | Probeta con las dos direcciones en deformación | Comprobar con un test de la probeta a volumen constante si v0.0.138 lo resolvió; si sí, cerrar; si no, corregir. |
+| [028-01](pendientes.md#p-028-01) | RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas (las juntas, resuelto en spec 036, v0.0.172: caso 093; los bulones, abierto) | Las juntas ya las cubre el caso 093 (036). Añadir un test de fase dinámica con bulones por el mismo camino del solve_stage. |
+| [028-09](pendientes.md#p-028-09) | Historias en los revestimientos | ¿Historias en el tiempo de los esfuerzos de las vigas? Recomiendo: sí, no pide fuente y reutiliza el registro de historias de puntos. |
+| [031-05](pendientes.md#p-031-05) | XFEM con cuadriláteros | ¿XFEM con Q4/Q8? Recomiendo: sí solo si se quiere coherencia con la 021; se probaría contra el mismo modelo en T6. Si no, cerrar. |
+| [031-10](pendientes.md#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | ¿Probabilístico y elementos infinitos con XFEM? Recomiendo: infinitos sí si es solo levantar la negativa con test; probabilístico no (puntos variables por elemento). |
+| [031-11](pendientes.md#p-031-11) | RF-10: el SSR con XFEM no tiene test propio | Test del SSR con juntas XFEM comparando su factor con el de la misma junta conforme en la misma geometría (deben coincidir). |
+| [036-08](pendientes.md#p-036-08) | La junta plástica junto a un elemento acoplado | ¿Junta plástica junto a elemento acoplado con la presión media de sus caras (de Borst 2017, pág. 13)? Recomiendo: sí, con un caso propio sencillo antes de VER-XFM-13. |
+| [036-09](pendientes.md#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | ¿Levantar la negativa de D6 con un reparto por partes como _cut_edge_forces? Recomiendo: sí, validado con la identidad junta cerrada igual a sin junta. |
+| [036-10](pendientes.md#p-036-10) | XFEM con deformación térmica | ¿XFEM con deformación térmica? 036-12 ya se corrigió (v0.0.173). Recomiendo: sí, validado con la identidad expansión libre con junta cerrada igual a sin junta. |
+| [037-08](pendientes.md#p-037-08) | Lo físico que falta en los diálogos | ¿En qué spec van muelles estáticos y cargas/restricciones nuevas? Recomiendo: una spec pequeña de muelles estáticos sobre NodeElement; comprobar si las juntas con agua ya las cubre la 036. |
 
-10 entradas que se pueden hacer ya y 36 que entran si se aprueban en la §2.b.
+### Spec 043 — Validación y banco (y el reparto de las 201 fichas) (21)
 
-| Id | Qué | Qué hacer | Coste | Estado |
-|---|---|---|---|---|
-| [003-08](pendientes.md#p-003-08) | Una mutación sobrevive en `pslg` | Buscar una geometría (vacío cuyo punto candidato caiga en un casquete de arco) que mate la mutación de pslg; si no existe, documentarla como equivalente. | S | Hacer ya |
-| [004-06](pendientes.md#p-004-06) | Un punto sobre la cuerda de un arco cuenta como fuera de la región | Aplicar el arreglo propuesto: contar el casquete del lado del arco cuando el punto cae sobre la cuerda; test con la asignación original del caso 007. | S | Hacer ya |
-| [010-11](pendientes.md#p-010-11) | El embalse en un lado que el nivel corta | Partir el lado en el punto de corte del nivel e integrar la presión exacta en el tramo mojado; añadir una identidad. Puede mover números de casos con embalse. | S | Hacer ya |
-| [012-07](pendientes.md#p-012-07) | Una mutación sin escribir | Escribir la mutación de los ids por su lugar en la huella de materials y un test que renombre un material de una tabla. | S | Hacer ya |
-| [016-06](pendientes.md#p-016-06) | La presión de agua en la interfaz | Añadir un test y un caso deducido (revestimiento circular con presión de agua exterior, Lamé) para la presión que el motor pone desde la 036 (D2). Ver 015-06. | M | Hacer ya |
-| [021-06](pendientes.md#p-021-06) | Malla mapeada: limitaciones | Añadir la razón de crecimiento por segmento y las ventanas en la malla mapped; el círculo de cuatro arcos queda resuelto con núcleo cuadrado (decirlo en la ayuda). | M | Hacer ya |
-| [022-08](pendientes.md#p-022-08) | Banco de ensayos: lo que falta | Añadir al banco el corte directo de junta (RF-7 de la 015, VER-JNT-22/23; el 032 ya lo hace fuera); el no drenado con u y guardar ensayos, decidir aparte. | M | Hacer ya |
-| [024-07](pendientes.md#p-024-07) | Probeta con las dos direcciones en deformación | Comprobar con un test de la probeta a volumen constante si v0.0.138 lo resolvió; si sí, cerrar; si no, corregir. | S | Hacer ya |
-| [028-01](pendientes.md#p-028-01) | RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas (las juntas, resuelto en spec 036, v0.0.172: caso 093; los bulones, abierto) | Las juntas ya las cubre el caso 093 (036). Añadir un test de fase dinámica con bulones por el mismo camino del solve_stage. | S | Hacer ya |
-| [031-11](pendientes.md#p-031-11) | RF-10: el SSR con XFEM no tiene test propio | Test del SSR con juntas XFEM comparando su factor con el de la misma junta conforme en la misma geometría (deben coincidir). | S | Hacer ya |
-| [004-01](pendientes.md#p-004-01) | Exportar una fase a OGR Slip2D | ¿Abrir una spec para exportar una fase al .ogr de Slip2D? Recomiendo: sí, es el intercambio natural de la suite (FEM frente a equilibrio límite). | L | Si dice que sí |
-| [004-02](pendientes.md#p-004-02) | Que OGR Slip2D abra un `.ogrfem2d` | ¿Pedir a la sesión de Slip2D que lea el .ogrfem2d? Recomiendo: entregarle docs/modelo/formato.md como propuesta y cerrarlo aquí; no es trabajo de este repositorio. | S | Si dice que sí |
-| [004-05](pendientes.md#p-004-05) | Lo que la apertura de un `.ogr` de Slip2D no trae | ¿Qué más traer del .ogr de Slip2D (grietas, soportes, sismo, búsquedas, curva potencial)? Recomiendo: soportes y sismo si tienen equivalente FEM; el resto cerrar (el informe ya lo dice). | M | Si dice que sí |
-| [006-01](pendientes.md#p-006-01) | Contorno externo automático | ¿Contorno externo automático con regla de tamaño propia y dicha? Recomiendo: sí, como ayuda opcional que avisa de que el tamaño no tiene fuente. | M | Si dice que sí |
-| [006-05](pendientes.md#p-006-05) | Un tramo en común entre dos contornos | ¿Resolver un tramo común entre contornos como lado compartido en vez de rechazarlo? Recomiendo: sí; evita rechazos al dibujar e importar. Hacerlo en model/cuts.py con tests. | M | Si dice que sí |
-| [008-04](pendientes.md#p-008-04) | Opciones de corte a tracción en Hoek-Brown | Hoek y Martin (2014) ya está conseguido. ¿Añadir el corte a tracción de Hoek-Brown según esa fuente, con un caso? Recomiendo: leerla primero; sí si da una regla explícita. | M | Si dice que sí |
-| [010-08](pendientes.md#p-010-08) | Desembalse rápido y exceso de presión por carga | ¿Hacer el desembalse rápido con el transitorio (018) y la consolidación (019) en vez de las funciones de equilibrio límite del núcleo? Recomiendo: sí, con VER-SLP-120 como caso. | L | Si dice que sí |
-| [015-03](pendientes.md#p-015-03) | La rigidez normal no lineal de Bandis | ¿Añadir kn(σn) de Bandis con JCZ ecs. 12.18–12.20, ya disponibles? Recomiendo: sí si es barato en Rust; si no, cerrar (ningún caso lo pide). | M | Si dice que sí |
-| [017-08](pendientes.md#p-017-08) | Juntas permeables o impermeables (JUNTA-HID) | ¿Juntas que cortan o conducen el agua? Recomiendo: solo si se abre XFM-13 o un caso XFM; la fuente (de Borst 2017) está; el flujo es del núcleo: habría que pedirlo a OGR-Core. | L | Si dice que sí |
-| [018-04](pendientes.md#p-018-04) | El almacenamiento derivado de la elasticidad | ¿Consolidación desacoplada (Ss de la elasticidad)? Recomiendo: sí, validable con Terzaghi 1D (deducido en comprobaciones/terzaghi.py), que en 1D es exacta. Misma raíz que 019-03 y 019-11. | M | Si dice que sí |
-| [019-03](pendientes.md#p-019-03) | Consolidación desacoplada | ¿Consolidación desacoplada? Recomiendo: sí, con 018-04 en una sola tarea, validada con Terzaghi 1D (exacta en 1D). | M | Si dice que sí |
-| [019-07](pendientes.md#p-019-07) | Cavitación, exceso inicial impuesto y caudal impuesto del exceso | ¿Cavitación, exceso inicial y caudal del exceso? Recomiendo: sí el exceso inicial impuesto (validable con Terzaghi, p0 uniforme); no la cavitación ni el caudal sin caso. | M | Si dice que sí |
-| [019-10](pendientes.md#p-019-10) | U (grado de consolidación) como resultado | ¿Dar U como resultado? Recomiendo: sí, por disipación del exceso (U = 1 − ∫pe/∫pe0), que no necesita asiento de referencia. | S | Si dice que sí |
-| [019-12](pendientes.md#p-019-12) | Término S ∂pₛ/∂t omitido | ¿Incluir S ∂pₛ/∂t (no exacto con Kw finito)? Recomiendo: sí; es un término de la ecuación de masa (de Borst 2017); test con Kw finito y pₛ que cambia. | M | Si dice que sí |
-| [020-03](pendientes.md#p-020-03) | Agua de la grieta por nivel freático o piezométrica | ¿Agua de la grieta por nivel freático o piezométrica? Recomiendo: sí, el núcleo ya tiene water_level_at; validar con un caso sintético comparado con Slip2D. | M | Si dice que sí |
-| [020-07](pendientes.md#p-020-07) | Propiedades variables | ¿Qué variaciones traer del núcleo? Recomiendo: DiscreteFunction y la distancia al talud (RF-6) con un caso sintético; φ, residual y HB variables, y E con consolidación, cerrar. | M | Si dice que sí |
-| [020-10](pendientes.md#p-020-10) | Clavos (SLP-99) | ¿Qué spec cierra VER-SLP-99 (clavos en SSR)? Recomiendo: sí, un caso SSR con el bulón con interfaz de la 014, comparado con Slip2D. | M | Si dice que sí |
-| [022-03](pendientes.md#p-022-03) | Duncan-Chang: lo que no se trae | ¿Traer φ variable con σ3 (Duncan et al. 1980, págs. 30–31, ya disponible)? Recomiendo: sí; el módulo volumétrico en rotura, sin fuente, cerrar. | M | Si dice que sí |
-| [023-01](pendientes.md#p-023-01) | Variantes de Cam-Clay no hechas | ¿Cam-Clay original, G = g p0′ y M(θ)? Recomiendo: G = g p0′ sí (fuente ya está, §9.7.2); original y M(θ) cerrar salvo caso (Peric 2006 no está). | M | Si dice que sí |
-| [023-03](pendientes.md#p-023-03) | Cam-Clay con otras funciones | ¿Cam-Clay con acoplamiento, SSR, infinitos y variaciones? Recomiendo: acoplamiento de la 019 sí (uso típico, con caso); SSR y el resto, cerrar. | L | Si dice que sí |
-| [026-01](pendientes.md#p-026-01) | HS-Small (pequeñas deformaciones) | ¿Abrir una spec de HS-Small? Recomiendo: sí, la fuente (Benz 2007) ya es local y resolvería también la comparación 068 F (026-06). | L | Si dice que sí |
-| [027-02](pendientes.md#p-027-02) | Variables no admitidas | ¿Qué variables aleatorias añadir (cargas, agua, soportes, geometría, campos)? Recomiendo: cargas y nivel de agua con caso Monte Carlo propio; campos aleatorios solo con fuente. | L | Si dice que sí |
-| [027-05](pendientes.md#p-027-05) | Las estimas puntuales al núcleo | ¿Quiere OGR Slip2D las estimas puntuales? Recomiendo: preguntarlo a la sesión de Slip2D; si sí, pedirlas a OGR-Core y quitar model/statistics.py; si no, cerrar. | S | Si dice que sí |
-| [028-09](pendientes.md#p-028-09) | Historias en los revestimientos | ¿Historias en el tiempo de los esfuerzos de las vigas? Recomiendo: sí, no pide fuente y reutiliza el registro de historias de puntos. | S | Si dice que sí |
-| [029-03](pendientes.md#p-029-03) | Temperatura que varía a lo largo de un contorno | ¿Temperatura que varía a lo largo de un tramo? Recomiendo: sí, interpolación lineal en el tramo con test analítico (campo lineal exacto); THM-02 quedaría como comparación. | S | Si dice que sí |
-| [031-01](pendientes.md#p-031-01) | Falta el OK de la propietaria a D1–D25 y a los hallazgos | ¿Aprueba D1-D25 y los hallazgos de la 031? Recomiendo: sí, los RF están hechos y 081-083 cumplen; luego marcar los criterios. | S | Si dice que sí |
-| [031-02](pendientes.md#p-031-02) | D25: condiciones de contorno sobre las copias, para su OK | ¿Aprueba D25 (contorno sobre las copias, distinto de Wells 2001)? Recomiendo: sí, ya implementado; misma raíz que 031-01. | S | Si dice que sí |
-| [031-05](pendientes.md#p-031-05) | XFEM con cuadriláteros | ¿XFEM con Q4/Q8? Recomiendo: sí solo si se quiere coherencia con la 021; se probaría contra el mismo modelo en T6. Si no, cerrar. | M | Si dice que sí |
-| [031-07](pendientes.md#p-031-07) | Bulón que cruza una junta XFEM | ¿Abrir el bulón que cruza una junta (aplazado desde la 015)? Recomiendo: tratar 015 y XFEM juntos en una spec, si hay fuente; si no, cerrar. | L | Si dice que sí |
-| [031-10](pendientes.md#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | ¿Probabilístico y elementos infinitos con XFEM? Recomiendo: infinitos sí si es solo levantar la negativa con test; probabilístico no (puntos variables por elemento). | M | Si dice que sí |
-| [034-04](pendientes.md#p-034-04) | Curva de agua no congelada desde la curva de retención | ¿Hacer la curva no congelada desde la retención (Dall'Amico 2011, ecs. 17 y 19) sin caso que la mueva? Recomiendo: sí, junto con 034-05, verificada con la identidad analítica. | M | Si dice que sí |
-| [034-05](pendientes.md#p-034-05) | El contenido de agua desde el flujo | ¿Tomar θ y S_r del flujo de la 018? Recomiendo: sí, en la misma tanda que 034-04; el θ por fase ya existe y no parece pedir nada al núcleo. | M | Si dice que sí |
-| [036-08](pendientes.md#p-036-08) | La junta plástica junto a un elemento acoplado | ¿Junta plástica junto a elemento acoplado con la presión media de sus caras (de Borst 2017, pág. 13)? Recomiendo: sí, con un caso propio sencillo antes de VER-XFM-13. | M | Si dice que sí |
-| [036-09](pendientes.md#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | ¿Levantar la negativa de D6 con un reparto por partes como _cut_edge_forces? Recomiendo: sí, validado con la identidad junta cerrada igual a sin junta. | M | Si dice que sí |
-| [036-10](pendientes.md#p-036-10) | XFEM con deformación térmica | ¿XFEM con deformación térmica? 036-12 ya se corrigió (v0.0.173). Recomiendo: sí, validado con la identidad expansión libre con junta cerrada igual a sin junta. | M | Si dice que sí |
-| [037-08](pendientes.md#p-037-08) | Lo físico que falta en los diálogos | ¿En qué spec van muelles estáticos y cargas/restricciones nuevas? Recomiendo: una spec pequeña de muelles estáticos sobre NodeElement; comprobar si las juntas con agua ya las cubre la 036. | M | Si dice que sí |
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [001-06](pendientes.md#p-001-06) | El resultado de Mohr-Coulomb depende del número de escalones | Buscar una fuente con criterio de independencia de escalones (no está en dSN ni Crisfield). Si no aparece, cerrar como limitación: cada caso fija sus escalones. Misma raíz que 007-05. |
+| [002-05](pendientes.md#p-002-05) | Caso 003 a lo largo del radio, contra el medio infinito | Caso nuevo con el contorno esférico mucho más lejano, comparando σR, σt y ur de R = a a 5 m contra Lamé en medio infinito (VER-STR-09). |
+| [007-05](pendientes.md#p-007-05) | El criterio de escalones no se cumple en el caso 002 con ψ = 0 | Recalcular la referencia del caso 002 con ψ = 0 con muchos más escalones (160–320) para ver si converge; si no, cerrar como hallazgo. Misma raíz que 001-06. |
+| [010-05](pendientes.md#p-010-05) | VER-SLP-104 no sirve como validación | ¿Descartar SLP-104 y corregir la ficha (φ′ = 25°, psf)? Recomiendo: sí; buscar otro caso para PESO-SAT y AGUA-EXT solo si ningún caso cerrado los cubre ya. |
+| [013-04](pendientes.md#p-013-04) | El momento del caso 025 es solo informativo | Comprobar la hipótesis calculando M del 025 con la curvatura (u″ + u)/R² de la ec. A.24b de Schwartz y Einstein (1980), que ya está; la decisión (M informativo) se mantiene. |
+| [016-02](pendientes.md#p-016-02) | El SSR del caso 037, sin medir | ¿Medir el SSR del 037 cuando se corrija 016-01, o dejarlo cerrado como hallazgo (círculos A/B)? Recomiendo: medirlo tras 016-01 como comparación con Slip2D; si la cara de 39° domina, cerrar. |
+| [017-05](pendientes.md#p-017-05) | El caso 041 (SLP-36), comparación incompleta | Medir el F de OGR Slip2D en el mismo modelo y reproducir el BrokenProcessPool con la malla de 8 ft (es un fallo, no se cierra). |
+| [018-13](pendientes.md#p-018-13) | El caso 047 (SLP-67), en `PENDING` | Hacer el estudio de malla del 047 y meter su SSR en la suite como comparación; la diferencia del 6–14 % queda como hallazgo (Huang y Jia no publican ks ni θ(ψ)). |
+| [020-05](pendientes.md#p-020-05) | El dominio del pseudoestático | Escribir la regla «cada caso con sismo mide su dominio» en la guía de casos de validación y cerrar; Kontoe et al. (2013) completo es opcional. |
+| [021-01](pendientes.md#p-021-01) | Plasticidad con cuadriláteros | Repetir los casos ya validados de DP, HB, curva potencial y MC (Q4 axisimetría) con Q4/Q8 y abrir VALIDATED donde cumplan; arrastra 025-07. |
+| [021-10](pendientes.md#p-021-10) | Casos del índice que nombran cuadriláteros | Revisar qué fichas EL-Q4/EL-Q8 cerraron las specs posteriores y cerrar las demás como «no lo necesitan por la física» o pasarlas a 021-01. |
+| [022-01](pendientes.md#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | Correr las pruebas largas (063 r=3,4 con cuatro escalones; 064 r=4) y probar la hipótesis de K0; luego fijar malla o cerrar como hallazgo. Las mallas de 1970 quizá no existan. |
+| [023-02](pendientes.md#p-023-02) | T3 y Q4, y ningún caso de contorno | ¿Un caso de contorno con Cam-Clay y T3/Q4? Recomiendo: sí, con un problema de Potts y Zdravković (1999), ya disponible; cubre también 024-03 (T3/Q4). |
+| [025-07](pendientes.md#p-025-07) | Q8 con una matriz de Hoek-Brown | Tras abrir HB con Q8 (021-01), ensayar la roca diaclasada con matriz HB en Q8. |
+| [025-08](pendientes.md#p-025-08) | Comparación entre la junta difuminada y la discreta | ¿Un caso de comparación (no validación) difuminada frente a discreta en la columna del 031/067? Recomiendo: sí, como comparación interna sin solución publicada, porque ambas ya existen. |
+| [028-12](pendientes.md#p-028-12) | DYN-05, DYN-06 y DYN-07 | DYN-05 tiene solución analítica (Timoshenko modal, Chopra): hacer su caso. DYN-07 como comparación aproximada de 1 GDL. DYN-06 solo compara con MIDAS: cerrar. |
+| [032-06](pendientes.md#p-032-06) | Página del caso 037 retenida | ¿Cambiar el nombre comercial en caso.md y en la clave de esperado.json del caso 037 por «el programa de referencia»? Recomiendo: sí; es un renombrado sin cambio de cifras. |
+| [032-07](pendientes.md#p-032-07) | El banco sin correr: 19 casos «no medidos en esta versión» | Correr validacion/banco.py --jobs 8 con el registro cuando la máquina esté libre (no con otra suite en marcha) y regenerar las páginas; cubre también 033-02. |
+| [032-08](pendientes.md#p-032-08) | Casos 037, 063 y 064 pendientes | ¿037, 063 y 064 siguen en PENDING como hallazgos aceptados? Recomiendo: sí, marcarlos en el registro como «hallazgo aceptado» con su motivo, en lugar de buscar una malla que no existe. |
+| [033-18](pendientes.md#p-033-18) | Kersten (1949) sin leer a fondo | Leer Kersten (1949) en las páginas localizadas y comparar el caso 086 con sus ensayos; añadirlo a la ficha VER-THM-11. |
+| [035-07](pendientes.md#p-035-07) | Requisitos no funcionales del borrador | Medir cancelación y tamaño de modelo.h5 con un transitorio de 4 años, comprobar que kelvin se convierte en un único sitio y testear el termosifón apagado; la nieve va con 035-08. |
 
-### Spec 042 — Casos de validación y banco
+### Spec 044 — Longitud de arco y la meseta de colapso (3)
 
-14 entradas que se pueden hacer ya y 8 que entran si se aprueban en la §2.b.
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [007-01](pendientes.md#p-007-01) | Longitud de arco | ¿Control por longitud de arco? Recomiendo: sí, junto con 007-04; da el post-pico del ablandamiento (024) y la meseta de colapso. Spec propia. |
+| [007-04](pendientes.md#p-007-04) | No converge sobre la meseta de colapso con flujo asociado y mallas finas | Fallo conocido: no converge en la meseta con mallas finas y flujo asociado. ¿Atacarlo (longitud de arco 007-01 o control por desplazamiento)? Recomiendo: sí, en la misma spec. |
+| [011-06](pendientes.md#p-011-06) | La meseta de colapso con flujo asociado | Buscar fuente posterior a Clausen (2007) sobre la meseta de colapso con flujo asociado; los casos 008, 009, 013 y 014 cumplen con sus mallas actuales. Fallo conocido: no cerrar. |
 
-| Id | Qué | Qué hacer | Coste | Estado |
-|---|---|---|---|---|
-| [002-05](pendientes.md#p-002-05) | Caso 003 a lo largo del radio, contra el medio infinito | Caso nuevo con el contorno esférico mucho más lejano, comparando σR, σt y ur de R = a a 5 m contra Lamé en medio infinito (VER-STR-09). | M | Hacer ya |
-| [007-05](pendientes.md#p-007-05) | El criterio de escalones no se cumple en el caso 002 con ψ = 0 | Recalcular la referencia del caso 002 con ψ = 0 con muchos más escalones (160–320) para ver si converge; si no, cerrar como hallazgo. Misma raíz que 001-06. | M | Hacer ya |
-| [013-04](pendientes.md#p-013-04) | El momento del caso 025 es solo informativo | Comprobar la hipótesis calculando M del 025 con la curvatura (u″ + u)/R² de la ec. A.24b de Schwartz y Einstein (1980), que ya está; la decisión (M informativo) se mantiene. | S | Hacer ya |
-| [017-05](pendientes.md#p-017-05) | El caso 041 (SLP-36), comparación incompleta | Medir el F de OGR Slip2D en el mismo modelo y reproducir el BrokenProcessPool con la malla de 8 ft (es un fallo, no se cierra). | M | Hacer ya |
-| [018-13](pendientes.md#p-018-13) | El caso 047 (SLP-67), en `PENDING` | Hacer el estudio de malla del 047 y meter su SSR en la suite como comparación; la diferencia del 6–14 % queda como hallazgo (Huang y Jia no publican ks ni θ(ψ)). | M | Hacer ya |
-| [020-05](pendientes.md#p-020-05) | El dominio del pseudoestático | Escribir la regla «cada caso con sismo mide su dominio» en la guía de casos de validación y cerrar; Kontoe et al. (2013) completo es opcional. | S | Hacer ya |
-| [021-01](pendientes.md#p-021-01) | Plasticidad con cuadriláteros | Repetir los casos ya validados de DP, HB, curva potencial y MC (Q4 axisimetría) con Q4/Q8 y abrir VALIDATED donde cumplan; arrastra 025-07. | M | Hacer ya |
-| [021-10](pendientes.md#p-021-10) | Casos del índice que nombran cuadriláteros | Revisar qué fichas EL-Q4/EL-Q8 cerraron las specs posteriores y cerrar las demás como «no lo necesitan por la física» o pasarlas a 021-01. | S | Hacer ya |
-| [022-01](pendientes.md#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | Correr las pruebas largas (063 r=3,4 con cuatro escalones; 064 r=4) y probar la hipótesis de K0; luego fijar malla o cerrar como hallazgo. Las mallas de 1970 quizá no existan. | L | Hacer ya |
-| [025-07](pendientes.md#p-025-07) | Q8 con una matriz de Hoek-Brown | Tras abrir HB con Q8 (021-01), ensayar la roca diaclasada con matriz HB en Q8. | S | Hacer ya |
-| [028-12](pendientes.md#p-028-12) | DYN-05, DYN-06 y DYN-07 | DYN-05 tiene solución analítica (Timoshenko modal, Chopra): hacer su caso. DYN-07 como comparación aproximada de 1 GDL. DYN-06 solo compara con MIDAS: cerrar. | M | Hacer ya |
-| [032-07](pendientes.md#p-032-07) | El banco sin correr: 19 casos «no medidos en esta versión» | Correr validacion/banco.py --jobs 8 con el registro cuando la máquina esté libre (no con otra suite en marcha) y regenerar las páginas; cubre también 033-02. | M | Hacer ya |
-| [033-18](pendientes.md#p-033-18) | Kersten (1949) sin leer a fondo | Leer Kersten (1949) en las páginas localizadas y comparar el caso 086 con sus ensayos; añadirlo a la ficha VER-THM-11. | M | Hacer ya |
-| [035-07](pendientes.md#p-035-07) | Requisitos no funcionales del borrador | Medir cancelación y tamaño de modelo.h5 con un transitorio de 4 años, comprobar que kelvin se convierte en un único sitio y testear el termosifón apagado; la nieve va con 035-08. | M | Hacer ya |
-| [010-05](pendientes.md#p-010-05) | VER-SLP-104 no sirve como validación | ¿Descartar SLP-104 y corregir la ficha (φ′ = 25°, psf)? Recomiendo: sí; buscar otro caso para PESO-SAT y AGUA-EXT solo si ningún caso cerrado los cubre ya. | S | Si dice que sí |
-| [011-14](pendientes.md#p-011-14) | El estado de las filas de `00_INDICE.md` | ¿Pasar las 14 fichas de PENDIENTE a VALIDADO o CON DIFERENCIAS? Recomiendo: sí, con una propuesta por ficha preparada aquí para que ella la apruebe (las fichas están fuera del repositorio). | M | Si dice que sí |
-| [016-02](pendientes.md#p-016-02) | El SSR del caso 037, sin medir | ¿Medir el SSR del 037 cuando se corrija 016-01, o dejarlo cerrado como hallazgo (círculos A/B)? Recomiendo: medirlo tras 016-01 como comparación con Slip2D; si la cara de 39° domina, cerrar. | M | Si dice que sí |
-| [023-02](pendientes.md#p-023-02) | T3 y Q4, y ningún caso de contorno | ¿Un caso de contorno con Cam-Clay y T3/Q4? Recomiendo: sí, con un problema de Potts y Zdravković (1999), ya disponible; cubre también 024-03 (T3/Q4). | M | Si dice que sí |
-| [025-08](pendientes.md#p-025-08) | Comparación entre la junta difuminada y la discreta | ¿Un caso de comparación (no validación) difuminada frente a discreta en la columna del 031/067? Recomiendo: sí, como comparación interna sin solución publicada, porque ambas ya existen. | M | Si dice que sí |
-| [026-06](pendientes.md#p-026-06) | Comparación con los internos de Benz (068 F) | Misma raíz que 026-01: las tablas de Benz son de HS-Small. Recomiendo: resolverla dentro de la spec de HS-Small; sin ella, dejar como comparación. | M | Si dice que sí |
-| [032-06](pendientes.md#p-032-06) | Página del caso 037 retenida | ¿Cambiar el nombre comercial en caso.md y en la clave de esperado.json del caso 037 por «el programa de referencia»? Recomiendo: sí; es un renombrado sin cambio de cifras. | S | Si dice que sí |
-| [032-08](pendientes.md#p-032-08) | Casos 037, 063 y 064 pendientes | ¿037, 063 y 064 siguen en PENDING como hallazgos aceptados? Recomiendo: sí, marcarlos en el registro como «hallazgo aceptado» con su motivo, en lugar de buscar una malla que no existe. | S | Si dice que sí |
+### Spec 045 — Las leyes de Python a Rust (rama `dev/…`) (5)
+
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [020-01](pendientes.md#p-020-01) | La curva potencial en Rust | ¿Llevar la curva potencial a rust/? Recomiendo: sí, en una sola rama dev/ junto con las leyes PYTHON_ONLY (022-07, 023-05, 024-05, 025-05); el 055 tarda una hora. |
+| [022-07](pendientes.md#p-022-07) | La anisótropa y Duncan-Chang en Rust | ¿Llevar los tipos 5 y 6 a rust/? Recomiendo: sí, en la misma rama dev/ que 020-01, 023-05, 024-05 y 025-05. |
+| [023-05](pendientes.md#p-023-05) | Cam-Clay en Rust | ¿Llevar Cam-Clay (tipo 7) a rust/? Recomiendo: sí, en la rama dev/ común de las leyes PYTHON_ONLY. |
+| [024-05](pendientes.md#p-024-05) | La ley en Rust y la tabla | ¿Tipo 8 a rust/ y ensanchar la tabla de 16 columnas? Recomiendo: sí, ensanchar una vez para 024-05 y 025-05 en la rama dev/ común. |
+| [025-05](pendientes.md#p-025-05) | La ley en Rust | ¿Tipo 9 a rust/? Recomiendo: sí, en la rama dev/ común, con la tabla ensanchada de 024-05. |
+
+### Spec 046 — HS-Small, y después Hardening Soil en Rust (3)
+
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [026-01](pendientes.md#p-026-01) | HS-Small (pequeñas deformaciones) | ¿Abrir una spec de HS-Small? Recomiendo: sí, la fuente (Benz 2007) ya es local y resolvería también la comparación 068 F (026-06). |
+| [026-05](pendientes.md#p-026-05) | La ley en Rust y el rendimiento | ¿Llevar Hardening Soil (tipo 10) a rust/? Recomiendo: sí tras decidir HS-Small (026-01); además investigar el túnel c=10 kPa que no converge, fallo abierto. |
+| [026-06](pendientes.md#p-026-06) | Comparación con los internos de Benz (068 F) | Misma raíz que 026-01: las tablas de Benz son de HS-Small. Recomiendo: resolverla dentro de la spec de HS-Small; sin ella, dejar como comparación. |
+
+### Spec 047 — Cam-Clay con la consolidación acoplada (1)
+
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [023-03](pendientes.md#p-023-03) | Cam-Clay con otras funciones | ¿Cam-Clay con acoplamiento, SSR, infinitos y variaciones? Recomiendo: acoplamiento de la 019 sí (uso típico, con caso); SSR y el resto, cerrar. |
+
+### Spec 048 — Desembalse rápido (espera las condiciones que cambian dentro de una fase, pedidas a OGR-Core) (1)
+
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [010-08](pendientes.md#p-010-08) | Desembalse rápido y exceso de presión por carga | ¿Hacer el desembalse rápido con el transitorio (018) y la consolidación (019) en vez de las funciones de equilibrio límite del núcleo? Recomiendo: sí, con VER-SLP-120 como caso. |
+
+### Spec 049 — Exportar una fase al `.ogr` de OGR Slip2D (2)
+
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [004-01](pendientes.md#p-004-01) | Exportar una fase a OGR Slip2D | ¿Abrir una spec para exportar una fase al .ogr de Slip2D? Recomiendo: sí, es el intercambio natural de la suite (FEM frente a equilibrio límite). |
+| [004-05](pendientes.md#p-004-05) | Lo que la apertura de un `.ogr` de Slip2D no trae | ¿Qué más traer del .ogr de Slip2D (grietas, soportes, sismo, búsquedas, curva potencial)? Recomiendo: soportes y sismo si tienen equivalente FEM; el resto cerrar (el informe ya lo dice). |
+
+### Spec 050 — Cargas y nivel de agua como variables aleatorias (1)
+
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [027-02](pendientes.md#p-027-02) | Variables no admitidas | ¿Qué variables aleatorias añadir (cargas, agua, soportes, geometría, campos)? Recomiendo: cargas y nivel de agua con caso Monte Carlo propio; campos aleatorios solo con fuente. |
+
+### Spec 051 — Instaladores, al final de todo (3)
+
+| Id | Qué | Qué hacer |
+|---|---|---|
+| [032-02](pendientes.md#p-032-02) | Instaladores en pausa | ¿Cuándo se reanudan los instaladores? Recomiendo: al cerrar el resto de pendientes, en una tanda con 032-03 y 032-04, porque packaging/ y release.yml ya están escritos. |
+| [032-03](pendientes.md#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | ¿Idioma del .msi? Recomiendo: español, como la interfaz. Después, correr check_installers.py --scope user --only msi en un terminal normal para (a). Va con 032-02. |
+| [032-04](pendientes.md#p-032-04) | macOS y Linux sin correr en la CI | ¿Lanzar release.yml a mano (sin etiqueta) para probar .pkg/.deb/.rpm? Recomiendo: sí, a mano, al reanudar instaladores (032-02); macOS sin máquina como en la 027. |
 
 ## 2. Las decisiones de la propietaria
 
@@ -378,7 +429,7 @@ Cada fila lleva la pregunta y mi recomendación. Basta con contestar «de acuerd
 
 ### 2.b. Recomiendo hacerlo, entero o en parte (73)
 
-Las que se aprueben pasan a la spec de su área (§1).
+Aprobadas todas; cada una está en su spec de la §1.
 
 **Motor** (4)
 
@@ -548,6 +599,23 @@ la de OGR-GUI (aquí no se rodea). Lo que el núcleo no acepte se cierra como li
 Ninguna se puede hacer sin la fuente. **Propuesta: la propietaria elige qué fuentes se buscan de verdad** (las
 de `pendientes.md`, §«Las fuentes por conseguir», desbloquean más); las demás entradas se cierran sin hacer
 ahora y se reabren si la fuente aparece.
+
+**Lo que se decidió** (2026-12-17): se buscan solo las fuentes de dos listas; las entradas de las demás se cerraron
+«sin fuente», con la fuente que haría falta anotada en su línea «Cierre».
+
+- **Lista A, de acceso abierto** (se bajan desde un navegador, con el permiso de la propietaria archivo a archivo, o
+  las baja ella a `Referencias/Bibliografia`): Farouki (1981), Johansen (1977) y Lunardini (1980), de DTIC (033-04,
+  033-10, 033-20); Voss y Provost (2002), del USGS (034-03, 029-08); Zarling y Haynes (1985) y Wagner (2014) (035-09);
+  FAO-56, Allen et al. (1998) (035-10); IAPWS y Feistel y Wagner (2006) (033-15).
+- **Lista B, por la biblioteca de la UPCT** (desbloquean un fallo del motor o un caso): Rosati y Valoroso (2004) y
+  Simo, Kennedy y Govindjee (1988) (011-01, 011-02); Leshchinsky y Han (2004) y Borges y Cardoso (2002) (010-01,
+  016-03); Giam y Donald (1989) (010-03); Spencer (1969) y Baker (1980) (010-04); Morgenstern (1963) (010-12);
+  Chen (1975), Tschuchnigg et al. (2015), Oberhollenzer (2018) y Rafiei Renani y Martin (2020) (009-07, 009-08);
+  Duncan y Wright (2005), Baker (2003) y Gibson (1967) (020-09, 020-14); Pockoski y Duncan (2000) (014-03); Harr
+  (1990) (017-02, 017-03); Booker (1974) (019-01); Benz, Schwab, Kauther y Vermeer (2008) (009-01); Pietruszczak
+  (2010), Schanz y Vermeer (1996) y Schanz, Vermeer y Bonnier (1999) (024-01, 024-08, 026-07, 026-10); Sloan y
+  Randolph (1982) (001-04, 002-04); Zingoni (1997) (013-01); Reed (1986) (008-12); Lu et al. (2007) (033-03); Coutts
+  y Konrad (1994) (033-12); Brooks y Hughes (1982) (034-07). Si la biblioteca no la consigue, la entrada se cierra.
 
 **Motor** (6)
 

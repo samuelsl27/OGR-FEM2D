@@ -1,5 +1,8 @@
 # Spec 031 — Juntas no conformes con la malla (XFEM)
 
+> **Cerrada por la propietaria el 2026-12-17**: OK a D1–D25 (D25 incluida) y a los hallazgos, en el plan de
+> cierre de lo pendiente (`spec/plan-de-cierre.md`, §2.b; `pendientes.md`, 031-01 y 031-02).
+>
 > **Hecha el 2026-12-15** (v0.0.139 a v0.0.143), **a falta del OK de la propietaria a D1–D25 y a los
 > hallazgos**: **los tres casos cumplen** con sus tolerancias de la 015. El 081 (STR-28) pide una malla más
 > fina en ángulo que el 030 (100 × 352): con 100 × 176 la junta casi rígida daba τ al 1.09 %, todo en el

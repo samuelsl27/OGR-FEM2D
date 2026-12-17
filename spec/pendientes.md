@@ -34,10 +34,19 @@
 
 ## Resumen
 
-**462 entradas**, **413 abiertas** y 49 resueltas después de anotarse (se
-conservan). **201 de las 274 fichas** no tienen todavía caso de validación (§«Fichas»).
+**462 entradas**, **176 abiertas**, 52 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
+274 fichas** no tienen todavía caso de validación (§«Fichas»).
+
+**El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
+entrada abierta lleva una línea «**Plan**» con su destino, sea una de las specs 038 a 051, una fuente que se busca
+(lista A, de acceso abierto, o B, por la biblioteca) o un pedido de `spec/pedidos/`; cada una cerrada ese día lleva
+una línea «**Cierre**» con su porqué. Los índices de abajo ya no listan las cerradas. Las 201 fichas sin caso se
+reparten en la spec 043, con el criterio de la §2.c del plan.
 
 ### Lo más importante, ordenado por lo que bloquea
+
+> Es el retrato del 2026-12-16, anterior al plan de cierre: algunas de las entradas que cita ya están cerradas
+> (lo dice su línea «Cierre»).
 
 **1. Fallos conocidos del motor, sin corregir** (regla 6: se reportaron antes de corregir y se dejaron
 para una spec posterior):
@@ -107,7 +116,7 @@ el plan de desarrollo desfasado y la columna «Estado» del índice de fichas, q
 
 Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el detalle).
 
-### Núcleo (OGR-Core) u OGR-GUI (41)
+### Núcleo (OGR-Core) u OGR-GUI (23)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -117,64 +126,39 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [004-08](#p-004-08) | Límites del lector DXF y de las regiones del núcleo | núcleo (OGR-Core). |
 | [006-06](#p-006-06) | El ángulo del enganche ortogonal no hace nada | núcleo (el paquete hermano OGR-GUI, no OGR-Core). |
 | [006-08](#p-006-08) | El programa congelado no puede ser el hijo de un trabajo del núcleo | núcleo (OGR-Core). |
-| [006-10](#p-006-10) | La cola de cálculos | núcleo (OGR-Core); decisión de la propietaria. |
 | [006-11](#p-006-11) | El informe del DXF no dice de qué capa era lo que no se leyó | núcleo (OGR-Core). |
-| [008-02](#p-008-02) | Convertir una envolvente no lineal (curva potencial) a Hoek-Brown generalizado | decisión de la propietaria; núcleo (OGR-Core, si es genérico); fuente (la σ3 máxima de T07a §8). |
 | [009-09](#p-009-09) | Límites del pool de procesos del núcleo | núcleo (OGR-Core). |
-| [TRA-02](#p-tra-02) | Un `.ogr` común con Slip2D | decisión de la propietaria; núcleo (OGR-Core). |
 | [TRA-04](#p-tra-04) | Las filas de este programa en otros repositorios | núcleo (OGR-Core); decisión de la propietaria. |
-| [010-06](#p-010-06) | Interpoladores de Chugh y de Chugh modificado | fuente (sin localizar); núcleo. |
 | [010-08](#p-010-08) | Desembalse rápido y exceso de presión por carga | núcleo, cuyas funciones (`drawdown_levels`, `drawdown_envelopes`, `excess_pore_pressure`) son de equilibrio límite segú… |
-| [010-10](#p-010-10) | Lo que la apertura de un `.ogr` de Slip2D no trae | núcleo; los datos de Slip2D (sus condiciones van por nudo de su malla). |
 | [011-15](#p-011-15) | El rendimiento del flujo del núcleo y del mallador | núcleo. |
-| [014-08](#p-014-08) | Un patrón de soportes común sobre polilíneas | núcleo; decisión de la propietaria. |
-| [015-04](#p-015-04) | Las redes estadísticas (RF-9) | fuente (Baecher, Lanney y Einstein 1978; Dershowitz 1985; Veneziano); núcleo (`ogr_core.statistics` necesitaría distrib… |
-| [015-15](#p-015-15) | La reducción de Barton-Bandis en el SSR sin fuente; el tope de 70° para Slip2D | fuente; núcleo; decisión de la propietaria. |
 | [017-07](#p-017-07) | Condiciones de flujo que el núcleo no tiene | núcleo. |
 | [017-11](#p-017-11) | Flujo con cuadriláteros | núcleo. |
 | [017-14](#p-017-14) | La sección de descarga con superficie libre no conserva la masa | nada; núcleo (kr por elemento). |
 | [017-15](#p-017-15) | Las condiciones de filtración de Slip2D no se traen | núcleo; Slip2D. |
-| [017-17](#p-017-17) | La fila de FEM2D en `docs/consumidores.md` de OGR-Core | núcleo. |
-| [018-02](#p-018-02) | El balance de masa integrado en el tiempo (RF-5) | núcleo. |
-| [018-08](#p-018-08) | El campo inicial por material | núcleo (no lo tiene); caso de validación. |
 | [018-09](#p-018-09) | Condiciones que cambian dentro de una fase | núcleo (solo etapas). |
-| [018-10](#p-018-10) | Un dominio del flujo que cambia con el tiempo | nada (solo tiempo); núcleo. |
-| [021-02](#p-021-02) | Lo que se niega con cuadriláteros | caso de validación. El flujo, además, depende del núcleo (es de triángulos). |
-| [025-09](#p-025-09) | Postproceso y núcleo | decisión de la propietaria (el Barton-Bandis, también el núcleo si se armonizara). |
 | [027-05](#p-027-05) | Las estimas puntuales al núcleo | núcleo (OGR-Core); decisión de la propietaria. |
 | [027-08](#p-027-08) | Fuentes no presentes | fuente. La de `correlate_pair`, del núcleo. |
-| [032-10](#p-032-10) | Las ruedas no se publican en el índice de Python | núcleo (OGR-Core); OGR-GUI; decisión de la propietaria. |
 | [032-12](#p-032-12) | El hijo de un trabajo en el programa congelado | núcleo (OGR-Core). |
-| [034-01](#p-034-01) | Convección natural (duda 2) | - núcleo (OGR-Core): el flujo no tiene término de flotabilidad; |
-| [034-02](#p-034-02) | Bloqueo de los poros por el hielo (duda 3) | - núcleo (OGR-Core); |
 | [034-05](#p-034-05) | El contenido de agua desde el flujo | caso de validación. Haría falta el θ de cada fase del flujo del núcleo, que ya existe en el transitorio no saturado de… |
 | [034-08](#p-034-08) | Con flujo transitorio, la velocidad es la del final de la fase | núcleo (OGR-Core), que solo da la velocidad al final de cada fase. |
 | [034-09](#p-034-09) | Advección con cuadriláteros | núcleo (OGR-Core: el flujo solo admite triángulos lineales). |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
-| [036-07](#p-036-07) | El flujo a lo largo de la junta y una presión propia dentro de ella | núcleo (OGR-Core); fuente. |
 
-### Rust (`rust/`) (25)
+### Rust (`rust/`) (18)
 
 | Id | Qué | Depende de |
 |---|---|---|
-| [001-01](#p-001-01) | Paralelismo del motor en hilos (rayon) | Rust; decisión de la propietaria. |
-| [002-03](#p-002-03) | El bucle global en Rust (P4) | Rust; decisión de la propietaria. |
 | [002-06](#p-002-06) | Un pánico de Rust tumba la suite, y la rigidez de Rust en elástico no se vigila | Rust. |
-| [003-04](#p-003-04) | Mallado en Rust | Rust; decisión de la propietaria. |
 | [INF-03](#p-inf-03) | `rust/Cargo.toml` sigue en 0.0.2 | Rust. |
 | [007-08](#p-007-08) | Mutaciones en `rust/` sin hacer | Rust. |
-| [008-01](#p-008-01) | Una ley de usuario cargada desde código externo | decisión de la propietaria; Rust. |
 | [008-09](#p-008-09) | Avisos del cierre de la 008 | plataforma/CI (los tests); Rust (el coste). |
-| [TRA-01](#p-tra-01) | Métodos explícitos (diferencias finitas, elementos discretos) | Rust; decisión de la propietaria. |
 | [011-01](#p-011-01) | Retorno al vértice con viscosidad, y retornos con más superficies activas que sin ella | fuente (Rosati y Valoroso 2004; Simo, Kennedy y Govindjee 1988); Rust (`mohr_coulomb.rs`) además de la referencia. |
-| [011-11](#p-011-11) | Lo que el solver no adoptó | Rust; decisión de la propietaria. |
 | [011-12](#p-011-12) | El Mohr-Coulomb de Rust se cae con un NaN | Rust. |
 | [012-08](#p-012-08) | Un elemento que entra en plástico con σ = 0 y c = 0 no tiene rigidez a cortante | Rust (la ley de Mohr-Coulomb); decisión de la propietaria. |
 | [013-07](#p-013-07) | El coste de las capas en Python y la rama de Rust | Rust. |
 | [015-13](#p-015-13) | STR-06 con desplazamiento impuesto no es robusto | Rust (la ley de Mohr-Coulomb y su vértice); fuente. |
 | [015-14](#p-015-14) | El rendimiento de una red con miles de juntas | Rust (si lo pide). |
 | [016-01](#p-016-01) | Dos fallos del motor encontrados en el caso 037 | Rust (la ley de Mohr-Coulomb); decisión de la propietaria. |
-| [018-05](#p-018-05) | La resistencia no saturada con φb (Fredlund) y Vanapalli | Rust; fuente (Fredlund, Morgenstern y Widger 1978; Vanapalli et al. 1996). |
 | [020-01](#p-020-01) | La curva potencial en Rust | Rust; decisión de la propietaria. |
 | [022-07](#p-022-07) | La anisótropa y Duncan-Chang en Rust | Rust; decisión de la propietaria. |
 | [023-05](#p-023-05) | Cam-Clay en Rust | Rust; decisión de la propietaria. |
@@ -183,494 +167,212 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [026-05](#p-026-05) | La ley en Rust y el rendimiento | Rust; decisión de la propietaria. |
 | [027-07](#p-027-07) | Coste del ensamblaje elástico | Rust (no anotado como tarea). |
 
-### Plataforma o CI (14)
+### Plataforma o CI (11)
 
 | Id | Qué | Depende de |
 |---|---|---|
 | [INF-02](#p-inf-02) | En la CI, un sistema caído deja a los otros dos sin probar | plataforma/CI; decisión de la propietaria. |
-| [INF-06](#p-inf-06) | Ajustes del repositorio y la receta del README sin probar | decisión de la propietaria; plataforma/CI. |
 | [006-09](#p-006-09) | El tamaño del congelado | plataforma/CI. |
 | [008-09](#p-008-09) | Avisos del cierre de la 008 | plataforma/CI (los tests); Rust (el coste). |
 | [011-13](#p-011-13) | La memoria del SSR en muchos procesos | plataforma/CI; nada (solo tiempo). |
 | [017-18](#p-017-18) | El test de reloj del caso 005 falla | plataforma/CI. |
 | [020-15](#p-020-15) | Hallazgos aceptados y observaciones técnicas | nada (las de memoria y procesos: plataforma). |
-| [027-06](#p-027-06) | CI en macOS sin máquina | plataforma/CI. |
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
 | [032-05](#p-032-05) | La CI de Linux y macOS, en rojo por el tutorial 01 | plataforma/CI. |
-| [032-14](#p-032-14) | Otras plataformas y tiendas | plataforma/CI; decisión de la propietaria. |
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 
-### Decisión de la propietaria (130)
+### Decisión de la propietaria (61)
 
 | Id | Qué | Depende de |
 |---|---|---|
-| [001-01](#p-001-01) | Paralelismo del motor en hilos (rayon) | Rust; decisión de la propietaria. |
-| [002-01](#p-002-01) | K variable con la profundidad en la tensión gravitatoria | fuente; decisión de la propietaria. |
-| [002-03](#p-002-03) | El bucle global en Rust (P4) | Rust; decisión de la propietaria. |
-| [003-01](#p-003-01) | Malla radial alrededor de un hueco elíptico | decisión de la propietaria. |
-| [003-02](#p-003-02) | Refinamiento adaptativo por estimación de error | decisión de la propietaria. |
-| [003-03](#p-003-03) | Suavizado y mallas anisótropas | decisión de la propietaria. |
-| [003-04](#p-003-04) | Mallado en Rust | Rust; decisión de la propietaria. |
-| [003-05](#p-003-05) | Garantías con B = √2 | decisión de la propietaria (ya tomada); fuente. |
 | [INF-01](#p-inf-01) | El registro del benchmark no dice con cuántos hilos cargó NumPy | decisión de la propietaria. |
 | [INF-02](#p-inf-02) | En la CI, un sistema caído deja a los otros dos sin probar | plataforma/CI; decisión de la propietaria. |
-| [INF-06](#p-inf-06) | Ajustes del repositorio y la receta del README sin probar | decisión de la propietaria; plataforma/CI. |
 | [004-01](#p-004-01) | Exportar una fase a OGR Slip2D | decisión de la propietaria (abrir la spec). |
-| [004-02](#p-004-02) | Que OGR Slip2D abra un `.ogrfem2d` | decisión de la propietaria (otra sesión). |
-| [004-03](#p-004-03) | Condiciones y cargas por nudo | decisión de la propietaria. |
-| [004-04](#p-004-04) | Tensión de campo propia de cada material y tensiones residuales | decisión de la propietaria; fuente. |
 | [004-05](#p-004-05) | Lo que la apertura de un `.ogr` de Slip2D no trae | decisión de la propietaria; núcleo (OGR-Core). |
 | [005-01](#p-005-01) | Datos de usuario por expresión, líneas de flujo de tensiones e isolíneas | decisión de la propietaria. |
 | [005-02](#p-005-02) | Animación e informes en PDF o impresos | decisión de la propietaria. |
 | [005-03](#p-005-03) | Tensiones normal y tangencial sobre la línea de una consulta | decisión de la propietaria. |
-| [005-04](#p-005-04) | Superconvergencia de la recuperación no asegurada | decisión de la propietaria; caso de validación (uno que discrimine); fuente (Moan 1974, no está en la bibliografía). |
 | [006-01](#p-006-01) | Contorno externo automático | fuente; decisión de la propietaria. |
 | [006-02](#p-006-02) | Pérdida de volumen de la excavación | decisión de la propietaria. |
-| [006-03](#p-006-03) | Mallas por regiones avanzadas, e importar o exportar de programas ajenos a la suite | decisión de la propietaria. |
-| [006-04](#p-006-04) | El servidor MCP sin OAuth | decisión de la propietaria. |
 | [006-05](#p-006-05) | Un tramo en común entre dos contornos | decisión de la propietaria. |
-| [006-10](#p-006-10) | La cola de cálculos | núcleo (OGR-Core); decisión de la propietaria. |
-| [006-12](#p-006-12) | Propuestas a OGR Slip2D | decisión de la propietaria (sesión de Slip2D). |
 | [007-01](#p-007-01) | Longitud de arco | decisión de la propietaria. |
-| [007-02](#p-007-02) | El tamaño automático del incremento no tiene valores por defecto | decisión de la propietaria. |
-| [007-03](#p-007-03) | Rigidez añadida en las direcciones singulares (Clausen 2007, cap. 8) | decisión de la propietaria; fuente. |
 | [007-04](#p-007-04) | No converge sobre la meseta de colapso con flujo asociado y mallas finas | decisión de la propietaria; fuente. |
-| [007-09](#p-007-09) | El `stash@{0}` sin borrar | decisión de la propietaria. |
-| [008-01](#p-008-01) | Una ley de usuario cargada desde código externo | decisión de la propietaria; Rust. |
-| [008-02](#p-008-02) | Convertir una envolvente no lineal (curva potencial) a Hoek-Brown generalizado | decisión de la propietaria; núcleo (OGR-Core, si es genérico); fuente (la σ3 máxima de T07a §8). |
 | [008-04](#p-008-04) | Opciones de corte a tracción en Hoek-Brown | decisión de la propietaria; caso de validación. |
-| [008-06](#p-008-06) | La caída frágil: sin algoritmo con fuente, y el resultado depende de la malla | fuente; decisión de la propietaria. |
-| [009-03](#p-009-03) | Reducir juntas, interfaces y soporte, y las presiones del flujo en el SSR | decisión de la propietaria. |
-| [009-04](#p-009-04) | Grieta de tracción, sismo, curva potencial y propiedades variables | decisión de la propietaria; fuente. |
-| [009-05](#p-009-05) | SSR probabilístico | decisión de la propietaria. |
-| [TRA-01](#p-tra-01) | Métodos explícitos (diferencias finitas, elementos discretos) | Rust; decisión de la propietaria. |
-| [TRA-02](#p-tra-02) | Un `.ogr` común con Slip2D | decisión de la propietaria; núcleo (OGR-Core). |
-| [TRA-03](#p-tra-03) | Que Slip2D y OGR Data adopten las piezas comunes | decisión de la propietaria (otras sesiones). |
 | [TRA-04](#p-tra-04) | Las filas de este programa en otros repositorios | núcleo (OGR-Core); decisión de la propietaria. |
 | [010-04](#p-010-04) | VER-SLP-14 (Ru = 0.5), medido sin criterio | fuente (Spencer 1969; Baker 1980); decisión de la propietaria. |
 | [010-05](#p-010-05) | VER-SLP-104 no sirve como validación | decisión de la propietaria (la ficha está fuera del repositorio); caso de validación. |
-| [010-07](#p-010-07) | Succión: presión negativa sobre el nivel (u ≥ 0, `allow_suction` rechazado) | decisión de la propietaria. |
 | [010-14](#p-010-14) | Criterios de finalización sin marcar | decisión de la propietaria (documental). |
-| [011-07](#p-011-07) | La malla del caso 013, como opción | decisión de la propietaria. |
-| [011-08](#p-011-08) | El tope de relajaciones en el SSR y su coste | decisión de la propietaria. |
-| [011-10](#p-011-10) | Un resultado único con ψ < φ, y otros modelos | fuente; decisión de la propietaria. |
-| [011-11](#p-011-11) | Lo que el solver no adoptó | Rust; decisión de la propietaria. |
 | [011-14](#p-011-14) | El estado de las filas de `00_INDICE.md` | decisión de la propietaria (fuera del repositorio). |
-| [011-16](#p-011-16) | Una variante del caso 002 con 16 × 64 por el camino regularizado | decisión de la propietaria. |
-| [012-01](#p-012-01) | Propiedades de un material por fase (RF-4) | decisión de la propietaria. |
 | [012-08](#p-012-08) | Un elemento que entra en plástico con σ = 0 y c = 0 no tiene rigidez a cortante | Rust (la ley de Mohr-Coulomb); decisión de la propietaria. |
 | [013-04](#p-013-04) | El momento del caso 025 es solo informativo | fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada). |
-| [014-08](#p-014-08) | Un patrón de soportes común sobre polilíneas | núcleo; decisión de la propietaria. |
-| [015-15](#p-015-15) | La reducción de Barton-Bandis en el SSR sin fuente; el tope de 70° para Slip2D | fuente; núcleo; decisión de la propietaria. |
 | [016-01](#p-016-01) | Dos fallos del motor encontrados en el caso 037 | Rust (la ley de Mohr-Coulomb); decisión de la propietaria. |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
 | [016-06](#p-016-06) | La presión de agua en la interfaz | fuente; decisión de la propietaria. |
 | [017-01](#p-017-01) | Criterios de finalización sin marcar | decisión de la propietaria (documental). |
-| [017-13](#p-017-13) | `TI-GRAV` con un material de flujo que pesa saturado | decisión de la propietaria; caso de validación. |
-| [018-01](#p-018-01) | La gráfica de k(ψ) y θ(ψ) (RF-1) | decisión de la propietaria. |
-| [018-07](#p-018-07) | χ solo en los materiales del método `fem` | decisión de la propietaria. |
 | [018-15](#p-018-15) | Requisitos no funcionales sin cumplir | decisión de la propietaria; nada (solo tiempo). |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
-| [019-06](#p-019-06) | Transitorio de la 018 y consolidación en el mismo modelo | decisión de la propietaria; caso de validación. |
-| [019-08](#p-019-08) | Cargas no lineales en el tiempo dentro de una fase | caso de validación; decisión de la propietaria. |
 | [019-10](#p-019-10) | U (grado de consolidación) como resultado | decisión de la propietaria. |
-| [019-11](#p-019-11) | Permeabilidad intrínseca y almacenamiento derivado de la elasticidad | decisión de la propietaria. |
 | [019-12](#p-019-12) | Término S ∂pₛ/∂t omitido | fuente; decisión de la propietaria. |
 | [020-01](#p-020-01) | La curva potencial en Rust | Rust; decisión de la propietaria. |
-| [020-02](#p-020-02) | Otras formas de grieta | decisión de la propietaria; caso de validación. |
 | [020-03](#p-020-03) | Agua de la grieta por nivel freático o piezométrica | caso de validación; decisión de la propietaria. |
 | [020-10](#p-020-10) | Clavos (SLP-99) | caso de validación; decisión de la propietaria. |
-| [020-11](#p-020-11) | Geosintéticos con grieta | decisión de la propietaria. |
 | [020-13](#p-020-13) | Mohr-Coulomb con c = 0 en una superficie libre | fuente; decisión de la propietaria. |
-| [021-07](#p-021-07) | Calidad del Q8 y variante de NumPy | decisión de la propietaria. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
 | [022-02](#p-022-02) | «Seguimiento» de las fichas | decisión de la propietaria. |
 | [022-07](#p-022-07) | La anisótropa y Duncan-Chang en Rust | Rust; decisión de la propietaria. |
 | [022-08](#p-022-08) | Banco de ensayos: lo que falta | caso de validación; decisión de la propietaria. |
-| [022-10](#p-022-10) | Esquemas descartados | decisión de la propietaria. |
 | [023-02](#p-023-02) | T3 y Q4, y ningún caso de contorno | caso de validación; decisión de la propietaria. |
 | [023-05](#p-023-05) | Cam-Clay en Rust | Rust; decisión de la propietaria. |
-| [023-06](#p-023-06) | Casquete común con la 024 y la 026 | decisión de la propietaria. |
-| [023-07](#p-023-07) | Sustepping de Sloan | decisión de la propietaria. |
 | [024-05](#p-024-05) | La ley en Rust y la tabla | Rust; decisión de la propietaria. |
-| [025-03](#p-025-03) | Orientación, axisimetría, agua y más familias | caso de validación; decisión de la propietaria. |
 | [025-05](#p-025-05) | La ley en Rust | Rust; decisión de la propietaria. |
-| [025-09](#p-025-09) | Postproceso y núcleo | decisión de la propietaria (el Barton-Bandis, también el núcleo si se armonizara). |
 | [026-01](#p-026-01) | HS-Small (pequeñas deformaciones) | decisión de la propietaria. La fuente ya es local. |
 | [026-05](#p-026-05) | La ley en Rust y el rendimiento | Rust; decisión de la propietaria. |
 | [026-06](#p-026-06) | Comparación con los internos de Benz (068 F) | fuente (el código de Benz, o HS-Small); decisión de la propietaria. |
-| [026-09](#p-026-09) | Modelo de usuario cargado desde código externo | decisión de la propietaria. |
 | [027-04](#p-027-04) | Estadística de las juntas y exportación a Excel | decisión de la propietaria. |
 | [027-05](#p-027-05) | Las estimas puntuales al núcleo | núcleo (OGR-Core); decisión de la propietaria. |
 | [028-01](#p-028-01) | RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas | decisión de la propietaria; después, nada (solo tiempo). |
-| [028-02](#p-028-02) | Licuefacción | fuente; caso de validación; decisión de la propietaria (abrir una spec propia). |
 | [028-09](#p-028-09) | Historias en los revestimientos | nada (solo tiempo) y decisión de la propietaria. |
 | [029-02](#p-029-02) | La ventana térmica no se ha revisado a mano | decisión de la propietaria o revisión manual. |
 | [030-01](#p-030-01) | Diálogos de la dilatación no revisados a mano | decisión de la propietaria o revisión manual. |
-| [031-01](#p-031-01) | Falta el OK de la propietaria a D1–D25 y a los hallazgos | decisión de la propietaria. |
-| [031-02](#p-031-02) | D25: condiciones de contorno sobre las copias, para su OK | decisión de la propietaria. |
-| [031-07](#p-031-07) | Bulón que cruza una junta XFEM | decisión de la propietaria; fuente. |
 | [031-10](#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | nada (solo tiempo) o decisión de la propietaria. |
-| [031-13](#p-031-13) | Hallazgo de la red: el extremo cerrado de la conforme frente al abierto de la XFEM | decisión de la propietaria. |
-| [032-01](#p-032-01) | Falta el OK a D1–D22, a las herramientas de D2 y al archivo de D13 | decisión de la propietaria. |
 | [032-02](#p-032-02) | Instaladores en pausa | decisión de la propietaria. |
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
 | [032-06](#p-032-06) | Página del caso 037 retenida | decisión de la propietaria. |
 | [032-08](#p-032-08) | Casos 037, 063 y 064 pendientes | caso de validación (fijar una malla); decisión de la propietaria. |
-| [032-09](#p-032-09) | Dos modelos de ayuda en la suite | decisión de la propietaria. |
-| [032-10](#p-032-10) | Las ruedas no se publican en el índice de Python | núcleo (OGR-Core); OGR-GUI; decisión de la propietaria. |
-| [032-11](#p-032-11) | El empaquetado se repite en cada programa | decisión de la propietaria. |
-| [032-13](#p-032-13) | Firmar y notarizar | decisión de la propietaria. |
-| [032-14](#p-032-14) | Otras plataformas y tiendas | plataforma/CI; decisión de la propietaria. |
-| [032-15](#p-032-15) | Lo demás fuera de la distribución | decisión de la propietaria. |
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
-| [036-02](#p-036-02) | Los drenes (duda 2) | decisión de la propietaria; fuente. |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
 | [037-03](#p-037-03) | La deformada no abre las juntas XFEM | decisión de la propietaria; nada (solo tiempo). |
-| [037-06](#p-037-06) | Imprimir y *Page Setup* | decisión de la propietaria. |
-| [037-07](#p-037-07) | Animación y vídeo; perfil de suelo y sondeos; árbol del proyecto | decisión de la propietaria. |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
-| [036-06](#p-036-06) | La junta «seca» | fuente; decisión de la propietaria. |
 | [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
 
-### Una fuente que falta (185)
+### Una fuente que falta (59)
 
 | Id | Qué | Depende de |
 |---|---|---|
 | [001-04](#p-001-04) | El posible bloqueo del T6 con flujo plástico, sin fuente | fuente (Sloan y Randolph 1982, *IJNAMG* 6, 47–76, «por conseguir» en la 007 y en la 009). |
 | [001-06](#p-001-06) | El resultado de Mohr-Coulomb depende del número de escalones | fuente. |
-| [001-07](#p-001-07) | Desplazamiento del hueco de Salençon con dilatancia no nula | fuente (Salençon 1966). |
-| [002-01](#p-002-01) | K variable con la profundidad en la tensión gravitatoria | fuente; decisión de la propietaria. |
 | [002-04](#p-002-04) | Leyes plásticas con T3, y Drucker-Prager en axisimetría | caso de validación; fuente sobre el bloqueo del T3 (Sloan y Randolph 1982). |
-| [002-08](#p-002-08) | La fuente de la ficha STR-04 | fuente (no bloquea). |
-| [003-05](#p-003-05) | Garantías con B = √2 | decisión de la propietaria (ya tomada); fuente. |
-| [003-06](#p-003-06) | Fuentes de mallado sin conseguir o sin leer entera | fuente. |
-| [004-04](#p-004-04) | Tensión de campo propia de cada material y tensiones residuales | decisión de la propietaria; fuente. |
-| [004-07](#p-004-07) | Fuente de las caras de un grafo plano | fuente. |
-| [005-04](#p-005-04) | Superconvergencia de la recuperación no asegurada | decisión de la propietaria; caso de validación (uno que discrimine); fuente (Moan 1974, no está en la bibliografía). |
-| [005-05](#p-005-05) | Definiciones propias sin fuente en los resultados | fuente. |
 | [006-01](#p-006-01) | Contorno externo automático | fuente; decisión de la propietaria. |
-| [007-03](#p-007-03) | Rigidez añadida en las direcciones singulares (Clausen 2007, cap. 8) | decisión de la propietaria; fuente. |
 | [007-04](#p-007-04) | No converge sobre la meseta de colapso con flujo asociado y mallas finas | decisión de la propietaria; fuente. |
 | [007-05](#p-007-05) | El criterio de escalones no se cumple en el caso 002 con ψ = 0 | fuente. |
-| [007-06](#p-007-06) | Fuentes pendientes de la 007 | fuente. |
-| [008-02](#p-008-02) | Convertir una envolvente no lineal (curva potencial) a Hoek-Brown generalizado | decisión de la propietaria; núcleo (OGR-Core, si es genérico); fuente (la σ3 máxima de T07a §8). |
-| [008-03](#p-008-03) | Drucker-Prager con residual o con corte a tracción | fuente; caso de validación. |
-| [008-05](#p-008-05) | E residual, reiniciar la plastificación por fase y «material elástico con criterio» | fuente; caso de validación. |
-| [008-06](#p-008-06) | La caída frágil: sin algoritmo con fuente, y el resultado depende de la malla | fuente; decisión de la propietaria. |
-| [008-08](#p-008-08) | El factor de resistencia no tiene fuente | fuente. |
-| [008-10](#p-008-10) | En el caso 011, u(a) solo es informativa | fuente; caso de validación. |
 | [008-12](#p-008-12) | Fuentes de la 008 sin conseguir | fuente. |
 | [009-01](#p-009-01) | Hoek-Brown en el SSR | fuente (Benz, Schwab, Kauther y Vermeer 2008, *IJRMMS* 45(2)). |
-| [009-04](#p-009-04) | Grieta de tracción, sismo, curva potencial y propiedades variables | decisión de la propietaria; fuente. |
-| [009-06](#p-009-06) | Reglas propias sin fuente en el SSR | fuente. |
 | [009-07](#p-009-07) | Las fichas de SSR que no se convirtieron en casos | fuente; caso de validación. |
 | [009-08](#p-009-08) | Fuentes del SSR por conseguir | fuente. |
 | [010-01](#p-010-01) | Geosintéticos (RF-7) | fuente (Leshchinsky y Han 2004; Borges y Cardoso 2002); caso de validación. |
 | [010-03](#p-010-03) | VER-SLP-07 (ACADS 5, rejilla de alturas totales) | fuente (Giam y Donald 1989); caso de validación. |
 | [010-04](#p-010-04) | VER-SLP-14 (Ru = 0.5), medido sin criterio | fuente (Spencer 1969; Baker 1980); decisión de la propietaria. |
-| [010-06](#p-010-06) | Interpoladores de Chugh y de Chugh modificado | fuente (sin localizar); núcleo. |
 | [010-12](#p-010-12) | La curva F–L/H del ej. 5 de Griffiths y Lane (1999), sin referencia | fuente (Morgenstern 1963). |
-| [010-13](#p-010-13) | Fuentes no conseguidas | fuente. |
 | [011-01](#p-011-01) | Retorno al vértice con viscosidad, y retornos con más superficies activas que sin ella | fuente (Rosati y Valoroso 2004; Simo, Kennedy y Govindjee 1988); Rust (`mohr_coulomb.rs`) además de la referencia. |
 | [011-02](#p-011-02) | El término viscoso de las aristas y de los planos de Rankine, programado sin fuente | fuente. Por conseguir, en el orden de la spec: Rosati y Valoroso (2004), Simo et al. (1988), Zienkiewicz, Humpheson y L… |
-| [011-03](#p-011-03) | La relajación a carga constante, sin la fuente del método | fuente (Zienkiewicz y Cormeau 1974). |
-| [011-05](#p-011-05) | Hoek-Brown y los materiales con caída frágil, sin camino regularizado | fuente; caso de validación. |
 | [011-06](#p-011-06) | La meseta de colapso con flujo asociado | fuente. |
-| [011-10](#p-011-10) | Un resultado único con ψ < φ, y otros modelos | fuente; decisión de la propietaria. |
-| [012-05](#p-012-05) | Fuentes de las fases | fuente (Potts y Zdravković 1999; Panet 1995; AFTES 1993). |
 | [013-01](#p-013-01) | Vigas en axisimetría | fuente (Zingoni 1997); caso de validación. |
-| [013-02](#p-013-02) | Tipos y opciones de revestimiento fuera (RF-10) | fuente; caso de validación. |
-| [013-03](#p-013-03) | Sin residual en las capas; cortante elástico | fuente (Owen y Hinton 1980/1986, sin conseguir); caso de validación. |
 | [013-04](#p-013-04) | El momento del caso 025 es solo informativo | fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada). |
-| [013-09](#p-013-09) | Fuentes no conseguidas | fuente. |
-| [014-01](#p-014-01) | El cable de cordón simple (RF-4) | fuente (Moosavi 1997, tesis). |
 | [014-03](#p-014-03) | Clavos en el SSR | fuente (Pockoski y Duncan 2000); caso de validación. |
-| [014-05](#p-014-05) | La interacción bulón-junta (Dight 1982) | fuente (Dight 1982; Grasselli 2005); caso de validación. |
-| [014-06](#p-014-06) | VER-STR-21, solo comparación | fuente (Carranza-Torres 2002/2009). |
-| [014-07](#p-014-07) | Sin residual en la interfaz; acero sin límite a compresión | fuente; caso de validación. |
-| [014-09](#p-014-09) | Fuentes no conseguidas y lo que quedó fuera | fuente. |
-| [015-01](#p-015-01) | La ley hiperbólica (RF-4) | fuente (Esterhuizen, Filz y Duncan 2001); caso de validación. |
-| [015-02](#p-015-02) | La dilatancia con límite o direccional (RF-5) | fuente. |
 | [015-03](#p-015-03) | La rigidez normal no lineal de Bandis | fuente (Bandis, Lumsden y Barton 1983; sus ecuaciones están en JCZ, ecs. 12.18 a 12.20). |
-| [015-04](#p-015-04) | Las redes estadísticas (RF-9) | fuente (Baecher, Lanney y Einstein 1978; Dershowitz 1985; Veneziano); núcleo (`ogr_core.statistics` necesitaría distrib… |
-| [015-05](#p-015-05) | Bulón-junta (RF-10) | fuente (Dight 1982; Grasselli 2005); caso de validación. |
-| [015-08](#p-015-08) | La «deformación inicial» de la junta del programa de referencia | fuente (Crouch y Starfield). |
-| [015-09](#p-015-09) | Los casos de juntas que no se cierran | fuente (Chen 2007/2008; Goodman y Bray 1976); caso de validación. |
-| [015-12](#p-015-12) | El huelgo (gap) de una junta abierta | fuente. |
 | [015-13](#p-015-13) | STR-06 con desplazamiento impuesto no es robusto | Rust (la ley de Mohr-Coulomb y su vértice); fuente. |
-| [015-15](#p-015-15) | La reducción de Barton-Bandis en el SSR sin fuente; el tope de 70° para Slip2D | fuente; núcleo; decisión de la propietaria. |
-| [015-16](#p-015-16) | Fuentes no conseguidas | fuente. |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
 | [016-03](#p-016-03) | Los demás casos GEOSINT | fuente (Leshchinsky y Han 2004); caso de validación. |
 | [016-06](#p-016-06) | La presión de agua en la interfaz | fuente; decisión de la propietaria. |
-| [016-07](#p-016-07) | El elemento infinito de orden superior y en axisimetría | fuente (Zienkiewicz, Emson y Bettess 1983; Bettess y Bettess 1984; Bettess 1977/1992; Marques y Owen 1984). |
-| [016-08](#p-016-08) | El pilote embebido y la cabeza articulada o semirrígida | fuente (Cernica 1995, no conseguida). |
-| [016-09](#p-016-09) | La interfaz hiperbólica del geosintético | fuente. |
-| [016-12](#p-016-12) | Fuentes no conseguidas | fuente. |
 | [017-02](#p-017-02) | VER-GW-04 (presa con dren de pie) deja de ser caso de cierre | fuente (Harr 1990; Raudkivi y Callander 1976); caso de validación. |
 | [017-03](#p-017-03) | VER-GW-12, -13 y -16, sin hacer | fuente (Vedernikov 1934, en Harr 1990; Davis y DeWiest 1966, Dupuit); caso de validación. |
-| [017-04](#p-017-04) | Otros casos de agua de la tabla, sin tratar | fuente; caso de validación. |
-| [017-08](#p-017-08) | Juntas permeables o impermeables (JUNTA-HID) | caso de validación; fuente. |
-| [017-09](#p-017-09) | El modelo k(ψ) *Simple* | fuente. |
-| [017-19](#p-017-19) | Fuentes no conseguidas | fuente. |
-| [018-05](#p-018-05) | La resistencia no saturada con φb (Fredlund) y Vanapalli | Rust; fuente (Fredlund, Morgenstern y Widger 1978; Vanapalli et al. 1996). |
-| [018-06](#p-018-06) | Los χ de Aitchison y de Kohgo, y las tablas de χ | fuente (Aitchison 1960/1961; Kohgo et al. 1993). |
-| [018-11](#p-018-11) | Otras cosas fuera de alcance | fuente; caso de validación. |
-| [018-14](#p-018-14) | Casos no saturados y transitorios que no se tomaron | fuente; caso de validación. |
-| [018-16](#p-018-16) | Fuentes no conseguidas | fuente. |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
-| [019-02](#p-019-02) | Consolidación no saturada | fuente (Lewis y Schrefler 1998, §5.7); caso de validación. |
-| [019-04](#p-019-04) | α ≠ 1 y Ks (compresibilidad del grano) | fuente; caso de validación. |
-| [019-09](#p-019-09) | Drenes de mecha y fluencia secundaria | fuente; caso de validación. |
 | [019-12](#p-019-12) | Término S ∂pₛ/∂t omitido | fuente; decisión de la propietaria. |
-| [019-13](#p-019-13) | Restricciones de la fase acoplada | caso de validación; fuente (para un elemento mixto cuadrilátero). |
-| [019-14](#p-019-14) | Casos y fuentes no conseguidos | fuente. |
-| [019-15](#p-019-15) | Dinámico y licuefacción | fuente; caso de validación. |
-| [020-04](#p-020-04) | Alcance del sismo | fuente; caso de validación. |
 | [020-05](#p-020-05) | El dominio del pseudoestático | caso de validación; fuente (Kontoe, Pelecanos y Potts 2013, leído solo por su resumen). |
-| [020-06](#p-020-06) | c y W de la curva potencial | fuente; caso de validación. |
-| [020-08](#p-020-08) | Otros criterios de equilibrio límite | caso de validación; fuente. |
 | [020-09](#p-020-09) | Fichas de la familia no cerradas | fuente; caso de validación. |
-| [020-12](#p-020-12) | Sismo dinámico, acelerogramas y Newmark | fuente; caso de validación. |
 | [020-13](#p-020-13) | Mohr-Coulomb con c = 0 en una superficie libre | fuente; decisión de la propietaria. |
 | [020-14](#p-020-14) | Fuentes no conseguidas | fuente. |
-| [021-03](#p-021-03) | Mallado no estructurado de cuadriláteros | fuente. |
 | [021-05](#p-021-05) | Otros elementos e integraciones | fuente; caso de validación. |
-| [021-09](#p-021-09) | Fuentes que completarían D6 y D8 | fuente. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
 | [022-03](#p-022-03) | Duncan-Chang: lo que no se trae | fuente. |
-| [022-04](#p-022-04) | Duncan-Chang con otras funciones | fuente. |
-| [022-05](#p-022-05) | Otras elasticidades no lineales y viscoelásticas | fuente; caso de validación. |
-| [022-06](#p-022-06) | Anisotropía: lo que falta | fuente; caso de validación. |
-| [022-11](#p-022-11) | Fuentes no conseguidas | fuente. |
 | [023-01](#p-023-01) | Variantes de Cam-Clay no hechas | caso de validación; fuente (Peric 2006). |
 | [023-03](#p-023-03) | Cam-Clay con otras funciones | fuente; caso de validación. |
-| [023-04](#p-023-04) | Regularización del ablandamiento del lado seco | fuente. |
-| [023-08](#p-023-08) | Fuentes no conseguidas | fuente. |
 | [024-01](#p-024-01) | El modelo de Pietruszczak y VER-CNS-01 | fuente (Pietruszczak 2010; Schanz y Vermeer 1996); caso de validación. |
-| [024-03](#p-024-03) | La ley con otras funciones | fuente; caso de validación. |
-| [024-04](#p-024-04) | Regularización del ablandamiento | fuente. |
-| [024-06](#p-024-06) | Modelos de T07b §2 y §3 | fuente. |
 | [024-08](#p-024-08) | Fuentes no conseguidas | fuente. |
-| [025-02](#p-025-02) | Otros criterios | fuente (Mercer 2012, 2013). |
-| [025-06](#p-025-06) | El algoritmo sin una fuente que lo describa entero | fuente. |
-| [025-10](#p-025-10) | Fuentes no conseguidas | fuente. |
 | [026-01](#p-026-01) | HS-Small (pequeñas deformaciones) | decisión de la propietaria. La fuente ya es local. |
-| [026-02](#p-026-02) | Los otros modelos del catálogo | fuente; caso de validación. |
-| [026-03](#p-026-03) | EJ-EXC-01 | caso de validación; fuente. |
-| [026-04](#p-026-04) | Hardening Soil con otras funciones | fuente; caso de validación. |
 | [026-06](#p-026-06) | Comparación con los internos de Benz (068 F) | fuente (el código de Benz, o HS-Small); decisión de la propietaria. |
 | [026-07](#p-026-07) | Hostun (068 G, VER-CNS-01 D4 y D5) | fuente; caso de validación. |
-| [026-08](#p-026-08) | Definiciones propias sin fuente | fuente. |
 | [026-10](#p-026-10) | Fuentes no conseguidas | fuente. |
-| [027-01](#p-027-01) | VER-SLP-91 y EJ-SEE-03 | fuente (Perry 1993); caso de validación. |
 | [027-02](#p-027-02) | Variables no admitidas | caso de validación; fuente. |
-| [027-03](#p-027-03) | Variantes de las estimas puntuales | fuente (Rosenblueth 1974). |
 | [027-08](#p-027-08) | Fuentes no presentes | fuente. La de `correlate_pair`, del núcleo. |
-| [028-02](#p-028-02) | Licuefacción | fuente; caso de validación; decisión de la propietaria (abrir una spec propia). |
-| [028-03](#p-028-03) | Amortiguamiento histerético | fuente; caso de validación. |
-| [028-04](#p-028-04) | Masa hidrodinámica | fuente; caso de validación. |
-| [028-05](#p-028-05) | Filtro y corrección de línea base del registro | fuente. |
-| [028-06](#p-028-06) | Control automático del paso de tiempo | fuente. |
-| [028-07](#p-028-07) | Método explícito | fuente; caso de validación. |
-| [028-08](#p-028-08) | Grandes deformaciones | fuente; caso de validación. |
-| [028-10](#p-028-10) | Fichas sin la solución de su fuente: DYN-11 y DYN-15 | fuente. |
-| [028-11](#p-028-11) | DYN-13 | fuente (Miller, 1978). |
-| [028-14](#p-028-14) | Combinaciones que se niegan | fuente; caso de validación. |
-| [028-15](#p-028-15) | Bulones y juntas sin masa | fuente o caso de validación. |
-| [028-16](#p-028-16) | El campo libre es siempre elástico y en un sentido | fuente. |
-| [028-17](#p-028-17) | El contorno absorbente solo es exacto con incidencia normal | fuente (Lysmer y Kuhlemeyer, 1969, sin conseguir). |
-| [028-18](#p-028-18) | Tamaño del elemento: aviso sin umbral | fuente (Kuhlemeyer y Lysmer, 1973, «sin leer»). |
-| [028-19](#p-028-19) | Fuentes originales sin leer | fuente. Newmark (1959), Bathe (1982), Lysmer y Kuhlemeyer (1969), Blake (1952) y Smith y Griffiths (2004). `00_LEEME.md… |
 | [029-08](#p-029-08) | Dispersividad | fuente; caso de validación. |
-| [029-09](#p-029-09) | Capacidad en tabla | fuente o caso de validación. |
-| [029-10](#p-029-10) | Dominio que cambia en un transitorio | fuente; caso de validación. |
-| [029-13](#p-029-13) | Nudos sin temperatura | fuente o caso de validación. |
-| [029-14](#p-029-14) | Fuentes sin leer | fuente: Lewis, Nithiarasu y Seetharamu (2004); Nithiarasu y Lewis (2012); Carslaw y Jaeger (1959); Bergheau y Fortunier… |
-| [030-03](#p-030-03) | Gradiente de temperatura a través del canto de una viga | fuente. |
-| [030-04](#p-030-04) | Lo que no se dilata | fuente; caso de validación. |
-| [030-05](#p-030-05) | Leyes de rigidez dependiente de la tensión con deformación térmica | fuente. |
-| [030-06](#p-030-06) | Deformación térmica en una fase dinámica o acoplada, y presurización térmica del agua | fuente. |
-| [030-07](#p-030-07) | Levantamiento por helada | fuente; caso de validación. |
-| [031-06](#p-031-06) | Propagación de grietas, punta singular y función de rama | fuente (Belytschko y Black, 1999; Moës y Belytschko, 2002, sin conseguir). |
-| [031-07](#p-031-07) | Bulón que cruza una junta XFEM | decisión de la propietaria; fuente. |
-| [031-08](#p-031-08) | Revestimiento cortado por una junta XFEM | fuente; caso de validación. |
-| [031-09](#p-031-09) | Junta XFEM que cruza o toca una conforme, una interfaz o un pilote | fuente. |
-| [031-12](#p-031-12) | VER-XFM-01 a -10 no se pueden reproducir | fuente (la geometría completa); caso de validación. |
-| [031-15](#p-031-15) | Fuentes no conseguidas | fuente. |
 | [033-03](#p-033-03) | La ley de Lu et al. (2007) | fuente (Lu, Ren, Gong y Horton, 2007, de pago). |
 | [033-04](#p-033-04) | de Vries y Johansen para turbas | fuente (Farouki, 1981, por conseguir); caso de validación. |
-| [033-08](#p-033-08) | Levantamiento por helada y α del hielo | fuente; caso de validación. |
 | [033-10](#p-033-10) | Capacidad constante helada y sin helar con un salto | fuente. |
-| [033-11](#p-033-11) | Calor latente de vaporización, sales e histéresis | fuente; caso de validación. |
 | [033-12](#p-033-12) | VER-THM-06 | fuente (Coutts y Konrad, 1994, de pago); caso de validación. |
 | [033-15](#p-033-15) | Constantes del agua y del hielo que no dependen de la temperatura | fuente. |
-| [033-16](#p-033-16) | Agua y hielo solo en los materiales del terreno | fuente; caso de validación. |
-| [033-17](#p-033-17) | Límites del NCZ y de Picard | fuente (la prueba del NCZ es para volúmenes finitos). |
 | [033-18](#p-033-18) | Kersten (1949) sin leer a fondo | nada (la fuente ya está; solo tiempo). |
 | [033-20](#p-033-20) | Fuentes por conseguir | fuente. |
 | [034-03](#p-034-03) | Dispersividad térmica (duda 4) | caso de validación; fuente: el manual de SUTRA (Voss y Provost, 2002, USGS WRI 02-4231), por conseguir. |
 | [034-07](#p-034-07) | Sin estabilización de la advección dominante | fuente (Zienkiewicz, Taylor y Nithiarasu, 2005, vol. 3, cap. 2; o Brooks y Hughes, 1982). |
-| [034-11](#p-034-11) | NCZ con una matriz no simétrica | fuente. |
-| [034-12](#p-034-12) | Originales sin conseguir | fuente. |
-| [036-02](#p-036-02) | Los drenes (duda 2) | decisión de la propietaria; fuente. |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
-| [035-08](#p-035-08) | La nieve sobre el balance superficial | fuente; caso de validación. |
 | [035-09](#p-035-09) | El termosifón de Haynes y Zarling | fuente; caso de validación. |
 | [035-10](#p-035-10) | La vegetación por su altura | fuente. |
-| [035-12](#p-035-12) | La temperatura de congelación del factor n | fuente. |
-| [036-06](#p-036-06) | La junta «seca» | fuente; decisión de la propietaria. |
-| [036-07](#p-036-07) | El flujo a lo largo de la junta y una presión propia dentro de ella | núcleo (OGR-Core); fuente. |
 
-### Un caso de validación (138)
+### Un caso de validación (54)
 
 | Id | Qué | Depende de |
 |---|---|---|
 | [002-04](#p-002-04) | Leyes plásticas con T3, y Drucker-Prager en axisimetría | caso de validación; fuente sobre el bloqueo del T3 (Sloan y Randolph 1982). |
 | [002-05](#p-002-05) | Caso 003 a lo largo del radio, contra el medio infinito | caso de validación. |
 | [003-08](#p-003-08) | Una mutación sobrevive en `pslg` | caso de validación (una geometría de prueba). |
-| [005-04](#p-005-04) | Superconvergencia de la recuperación no asegurada | decisión de la propietaria; caso de validación (uno que discrimine); fuente (Moan 1974, no está en la bibliografía). |
-| [008-03](#p-008-03) | Drucker-Prager con residual o con corte a tracción | fuente; caso de validación. |
 | [008-04](#p-008-04) | Opciones de corte a tracción en Hoek-Brown | decisión de la propietaria; caso de validación. |
-| [008-05](#p-008-05) | E residual, reiniciar la plastificación por fase y «material elástico con criterio» | fuente; caso de validación. |
-| [008-10](#p-008-10) | En el caso 011, u(a) solo es informativa | fuente; caso de validación. |
-| [008-11](#p-008-11) | Caso 012: el error no baja de 32 a 64 elementos | caso de validación. |
 | [009-07](#p-009-07) | Las fichas de SSR que no se convirtieron en casos | fuente; caso de validación. |
 | [010-01](#p-010-01) | Geosintéticos (RF-7) | fuente (Leshchinsky y Han 2004; Borges y Cardoso 2002); caso de validación. |
 | [010-03](#p-010-03) | VER-SLP-07 (ACADS 5, rejilla de alturas totales) | fuente (Giam y Donald 1989); caso de validación. |
 | [010-05](#p-010-05) | VER-SLP-104 no sirve como validación | decisión de la propietaria (la ficha está fuera del repositorio); caso de validación. |
 | [010-08](#p-010-08) | Desembalse rápido y exceso de presión por carga | núcleo, cuyas funciones (`drawdown_levels`, `drawdown_envelopes`, `excess_pore_pressure`) son de equilibrio límite segú… |
-| [011-05](#p-011-05) | Hoek-Brown y los materiales con caída frágil, sin camino regularizado | fuente; caso de validación. |
-| [012-06](#p-012-06) | Casos con fases que piden otras specs | caso de validación. |
 | [013-01](#p-013-01) | Vigas en axisimetría | fuente (Zingoni 1997); caso de validación. |
-| [013-02](#p-013-02) | Tipos y opciones de revestimiento fuera (RF-10) | fuente; caso de validación. |
-| [013-03](#p-013-03) | Sin residual en las capas; cortante elástico | fuente (Owen y Hinton 1980/1986, sin conseguir); caso de validación. |
-| [013-08](#p-013-08) | Casos que piden vigas y son de otras specs | caso de validación. |
-| [014-02](#p-014-02) | Bulones en axisimetría | caso de validación. |
 | [014-03](#p-014-03) | Clavos en el SSR | fuente (Pockoski y Duncan 2000); caso de validación. |
-| [014-04](#p-014-04) | Puntales y forjados de EJ-EXC-01 | caso de validación (referencia de campo). |
-| [014-05](#p-014-05) | La interacción bulón-junta (Dight 1982) | fuente (Dight 1982; Grasselli 2005); caso de validación. |
-| [014-07](#p-014-07) | Sin residual en la interfaz; acero sin límite a compresión | fuente; caso de validación. |
-| [015-01](#p-015-01) | La ley hiperbólica (RF-4) | fuente (Esterhuizen, Filz y Duncan 2001); caso de validación. |
-| [015-05](#p-015-05) | Bulón-junta (RF-10) | fuente (Dight 1982; Grasselli 2005); caso de validación. |
-| [015-07](#p-015-07) | Juntas en axisimetría | caso de validación. |
-| [015-09](#p-015-09) | Los casos de juntas que no se cierran | fuente (Chen 2007/2008; Goodman y Bray 1976); caso de validación. |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
 | [016-03](#p-016-03) | Los demás casos GEOSINT | fuente (Leshchinsky y Han 2004); caso de validación. |
-| [016-10](#p-016-10) | Limitaciones dichas de la interfaz | nada (solo tiempo); caso de validación. |
-| [016-11](#p-016-11) | Casos con contornos infinitos que se dejaron fuera | caso de validación. |
 | [017-02](#p-017-02) | VER-GW-04 (presa con dren de pie) deja de ser caso de cierre | fuente (Harr 1990; Raudkivi y Callander 1976); caso de validación. |
 | [017-03](#p-017-03) | VER-GW-12, -13 y -16, sin hacer | fuente (Vedernikov 1934, en Harr 1990; Davis y DeWiest 1966, Dupuit); caso de validación. |
-| [017-04](#p-017-04) | Otros casos de agua de la tabla, sin tratar | fuente; caso de validación. |
 | [017-05](#p-017-05) | El caso 041 (SLP-36), comparación incompleta | caso de validación (k, k(ψ) y las condiciones no están documentados); nada (solo tiempo). |
-| [017-06](#p-017-06) | La permeabilidad variable en el espacio (PERM-VAR) | caso de validación. |
-| [017-08](#p-017-08) | Juntas permeables o impermeables (JUNTA-HID) | caso de validación; fuente. |
-| [017-10](#p-017-10) | Drenes y pozos | caso de validación. |
-| [017-12](#p-017-12) | Permeabilidad función de la deformación | caso de validación. |
-| [017-13](#p-017-13) | `TI-GRAV` con un material de flujo que pesa saturado | decisión de la propietaria; caso de validación. |
 | [018-04](#p-018-04) | El almacenamiento derivado de la elasticidad | caso de validación. |
-| [018-08](#p-018-08) | El campo inicial por material | núcleo (no lo tiene); caso de validación. |
-| [018-11](#p-018-11) | Otras cosas fuera de alcance | fuente; caso de validación. |
 | [018-13](#p-018-13) | El caso 047 (SLP-67), en `PENDING` | caso de validación (Huang y Jia 2009 no publican ks, θ(ψ) ni Ss). |
-| [018-14](#p-018-14) | Casos no saturados y transitorios que no se tomaron | fuente; caso de validación. |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
-| [019-02](#p-019-02) | Consolidación no saturada | fuente (Lewis y Schrefler 1998, §5.7); caso de validación. |
 | [019-03](#p-019-03) | Consolidación desacoplada | caso de validación. |
-| [019-04](#p-019-04) | α ≠ 1 y Ks (compresibilidad del grano) | fuente; caso de validación. |
-| [019-05](#p-019-05) | SSR no drenado o sobre una fase acoplada | caso de validación. |
-| [019-06](#p-019-06) | Transitorio de la 018 y consolidación en el mismo modelo | decisión de la propietaria; caso de validación. |
 | [019-07](#p-019-07) | Cavitación, exceso inicial impuesto y caudal impuesto del exceso | caso de validación. |
-| [019-08](#p-019-08) | Cargas no lineales en el tiempo dentro de una fase | caso de validación; decisión de la propietaria. |
-| [019-09](#p-019-09) | Drenes de mecha y fluencia secundaria | fuente; caso de validación. |
-| [019-13](#p-019-13) | Restricciones de la fase acoplada | caso de validación; fuente (para un elemento mixto cuadrilátero). |
-| [019-15](#p-019-15) | Dinámico y licuefacción | fuente; caso de validación. |
-| [020-02](#p-020-02) | Otras formas de grieta | decisión de la propietaria; caso de validación. |
 | [020-03](#p-020-03) | Agua de la grieta por nivel freático o piezométrica | caso de validación; decisión de la propietaria. |
-| [020-04](#p-020-04) | Alcance del sismo | fuente; caso de validación. |
 | [020-05](#p-020-05) | El dominio del pseudoestático | caso de validación; fuente (Kontoe, Pelecanos y Potts 2013, leído solo por su resumen). |
-| [020-06](#p-020-06) | c y W de la curva potencial | fuente; caso de validación. |
 | [020-07](#p-020-07) | Propiedades variables | caso de validación. |
-| [020-08](#p-020-08) | Otros criterios de equilibrio límite | caso de validación; fuente. |
 | [020-09](#p-020-09) | Fichas de la familia no cerradas | fuente; caso de validación. |
 | [020-10](#p-020-10) | Clavos (SLP-99) | caso de validación; decisión de la propietaria. |
-| [020-12](#p-020-12) | Sismo dinámico, acelerogramas y Newmark | fuente; caso de validación. |
 | [021-01](#p-021-01) | Plasticidad con cuadriláteros | caso de validación. |
-| [021-02](#p-021-02) | Lo que se niega con cuadriláteros | caso de validación. El flujo, además, depende del núcleo (es de triángulos). |
-| [021-04](#p-021-04) | Mezcla de triángulos y cuadriláteros | caso de validación. |
 | [021-05](#p-021-05) | Otros elementos e integraciones | fuente; caso de validación. |
 | [021-10](#p-021-10) | Casos del índice que nombran cuadriláteros | caso de validación. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
-| [022-05](#p-022-05) | Otras elasticidades no lineales y viscoelásticas | fuente; caso de validación. |
-| [022-06](#p-022-06) | Anisotropía: lo que falta | fuente; caso de validación. |
 | [022-08](#p-022-08) | Banco de ensayos: lo que falta | caso de validación; decisión de la propietaria. |
 | [023-01](#p-023-01) | Variantes de Cam-Clay no hechas | caso de validación; fuente (Peric 2006). |
 | [023-02](#p-023-02) | T3 y Q4, y ningún caso de contorno | caso de validación; decisión de la propietaria. |
 | [023-03](#p-023-03) | Cam-Clay con otras funciones | fuente; caso de validación. |
 | [024-01](#p-024-01) | El modelo de Pietruszczak y VER-CNS-01 | fuente (Pietruszczak 2010; Schanz y Vermeer 1996); caso de validación. |
-| [024-02](#p-024-02) | Mecanismos y elasticidades no hechos | caso de validación. |
-| [024-03](#p-024-03) | La ley con otras funciones | fuente; caso de validación. |
-| [025-01](#p-025-01) | Rigidez propia de los planos | caso de validación. |
-| [025-03](#p-025-03) | Orientación, axisimetría, agua y más familias | caso de validación; decisión de la propietaria. |
-| [025-04](#p-025-04) | La ley con otras funciones | caso de validación. |
 | [025-07](#p-025-07) | Q8 con una matriz de Hoek-Brown | caso de validación. |
 | [025-08](#p-025-08) | Comparación entre la junta difuminada y la discreta | caso de validación. |
-| [026-02](#p-026-02) | Los otros modelos del catálogo | fuente; caso de validación. |
-| [026-03](#p-026-03) | EJ-EXC-01 | caso de validación; fuente. |
-| [026-04](#p-026-04) | Hardening Soil con otras funciones | fuente; caso de validación. |
 | [026-07](#p-026-07) | Hostun (068 G, VER-CNS-01 D4 y D5) | fuente; caso de validación. |
-| [027-01](#p-027-01) | VER-SLP-91 y EJ-SEE-03 | fuente (Perry 1993); caso de validación. |
 | [027-02](#p-027-02) | Variables no admitidas | caso de validación; fuente. |
-| [028-02](#p-028-02) | Licuefacción | fuente; caso de validación; decisión de la propietaria (abrir una spec propia). |
-| [028-03](#p-028-03) | Amortiguamiento histerético | fuente; caso de validación. |
-| [028-04](#p-028-04) | Masa hidrodinámica | fuente; caso de validación. |
-| [028-07](#p-028-07) | Método explícito | fuente; caso de validación. |
-| [028-08](#p-028-08) | Grandes deformaciones | fuente; caso de validación. |
 | [028-12](#p-028-12) | DYN-05, DYN-06 y DYN-07 | caso de validación. |
-| [028-13](#p-028-13) | DYN-16 y DYN-17 | caso de validación. |
-| [028-14](#p-028-14) | Combinaciones que se niegan | fuente; caso de validación. |
-| [028-15](#p-028-15) | Bulones y juntas sin masa | fuente o caso de validación. |
 | [029-03](#p-029-03) | Temperatura que varía a lo largo de un contorno | caso de validación. |
-| [029-04](#p-029-04) | Convección en un nudo | caso de validación. |
 | [029-08](#p-029-08) | Dispersividad | fuente; caso de validación. |
-| [029-09](#p-029-09) | Capacidad en tabla | fuente o caso de validación. |
-| [029-10](#p-029-10) | Dominio que cambia en un transitorio | fuente; caso de validación. |
-| [029-13](#p-029-13) | Nudos sin temperatura | fuente o caso de validación. |
-| [030-02](#p-030-02) | α anisótropo | caso de validación. |
-| [030-04](#p-030-04) | Lo que no se dilata | fuente; caso de validación. |
-| [030-07](#p-030-07) | Levantamiento por helada | fuente; caso de validación. |
-| [030-08](#p-030-08) | Ejemplos EJ-THM-06 y EJ-THM-08 | caso de validación; 035 (clima). |
-| [031-04](#p-031-04) | XFEM en axisimetría | caso de validación. |
 | [031-05](#p-031-05) | XFEM con cuadriláteros | caso de validación. |
-| [031-08](#p-031-08) | Revestimiento cortado por una junta XFEM | fuente; caso de validación. |
 | [031-11](#p-031-11) | RF-10: el SSR con XFEM no tiene test propio | caso de validación. |
-| [031-12](#p-031-12) | VER-XFM-01 a -10 no se pueden reproducir | fuente (la geometría completa); caso de validación. |
 | [032-08](#p-032-08) | Casos 037, 063 y 064 pendientes | caso de validación (fijar una malla); decisión de la propietaria. |
 | [033-04](#p-033-04) | de Vries y Johansen para turbas | fuente (Farouki, 1981, por conseguir); caso de validación. |
-| [033-07](#p-033-07) | La curva desde la retención y la saturación desde el flujo | caso de validación. |
-| [033-08](#p-033-08) | Levantamiento por helada y α del hielo | fuente; caso de validación. |
-| [033-11](#p-033-11) | Calor latente de vaporización, sales e histéresis | fuente; caso de validación. |
 | [033-12](#p-033-12) | VER-THM-06 | fuente (Coutts y Konrad, 1994, de pago); caso de validación. |
-| [033-14](#p-033-14) | Ejemplos EJ-THM-01 y EJ-THM-02 | caso de validación. |
-| [033-16](#p-033-16) | Agua y hielo solo en los materiales del terreno | fuente; caso de validación. |
 | [034-03](#p-034-03) | Dispersividad térmica (duda 4) | caso de validación; fuente: el manual de SUTRA (Voss y Provost, 2002, USGS WRI 02-4231), por conseguir. |
 | [034-04](#p-034-04) | Curva de agua no congelada desde la curva de retención | caso de validación. |
 | [034-05](#p-034-05) | El contenido de agua desde el flujo | caso de validación. Haría falta el θ de cada fase del flujo del núcleo, que ya existe en el transitorio no saturado de… |
-| [034-06](#p-034-06) | Ejemplos EJ-THM-03, -04 y -05 | caso de validación. |
-| [034-10](#p-034-10) | Axisimetría con advección, sin caso | caso de validación. |
-| [035-06](#p-035-06) | Ejemplos EJ-THM-07 y -08 | caso de validación. |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
-| [035-11](#p-035-11) | La evaporación calculada, las emisividades por fórmula y Monin-Obukhov | caso de validación. |
-| [035-13](#p-035-13) | Los casos de los contornos especiales que no se montan | caso de validación. |
 | [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
 | [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
 | [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
-### Nada: solo tiempo (44)
+### Nada: solo tiempo (28)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -679,37 +381,21 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [007-07](#p-007-07) | Cancelar en mitad de una fase larga, sin probar en la ventana | nada (solo tiempo). |
 | [008-07](#p-008-07) | Cuántos incrementos repitió la caída frágil no llega al `.h5` | nada (solo tiempo). |
 | [010-11](#p-010-11) | El embalse en un lado que el nivel corta | nada (solo tiempo). |
-| [011-04](#p-011-04) | El desvío de la relajación (hallazgo de la E4) | nada; la propietaria lo aprobó al corregir D18 a D20. |
 | [011-09](#p-011-09) | Las pruebas del 019 con H/40 que fallan, sin diagnosticar | nada (solo tiempo). |
 | [011-13](#p-011-13) | La memoria del SSR en muchos procesos | plataforma/CI; nada (solo tiempo). |
 | [012-07](#p-012-07) | Una mutación sin escribir | nada (solo tiempo). |
-| [012-09](#p-012-09) | Lo que la 012 dejó fuera y otras specs hicieron | nada. |
-| [013-06](#p-013-06) | El suelo de redondeo con vigas | nada. |
-| [015-11](#p-015-11) | Limitaciones que quedan dichas | nada (solo tiempo). |
-| [016-05](#p-016-05) | Los contornos absorbentes y de campo libre | nada. |
-| [016-10](#p-016-10) | Limitaciones dichas de la interfaz | nada (solo tiempo); caso de validación. |
 | [017-05](#p-017-05) | El caso 041 (SLP-36), comparación incompleta | caso de validación (k, k(ψ) y las condiciones no están documentados); nada (solo tiempo). |
 | [017-14](#p-017-14) | La sección de descarga con superficie libre no conserva la masa | nada; núcleo (kr por elemento). |
-| [018-10](#p-018-10) | Un dominio del flujo que cambia con el tiempo | nada (solo tiempo); núcleo. |
 | [018-12](#p-018-12) | La historia de un punto no admite las magnitudes del flujo | nada (solo tiempo). |
 | [018-15](#p-018-15) | Requisitos no funcionales sin cumplir | decisión de la propietaria; nada (solo tiempo). |
-| [019-16](#p-019-16) | Hallazgos aceptados (sin acción) | nada. |
 | [020-15](#p-020-15) | Hallazgos aceptados y observaciones técnicas | nada (las de memoria y procesos: plataforma). |
 | [021-06](#p-021-06) | Malla mapeada: limitaciones | nada (solo tiempo). |
-| [021-08](#p-021-08) | Hallazgos aceptados | nada. |
-| [022-12](#p-022-12) | Hallazgos aceptados | nada. |
-| [023-09](#p-023-09) | Hallazgos aceptados | nada. |
 | [024-07](#p-024-07) | Probeta con las dos direcciones en deformación | nada. **Posiblemente resuelto en v0.0.138** (spec 030: «La referencia resuelve una fase sin ningún grado de libertad li… |
-| [024-09](#p-024-09) | Hallazgos aceptados | nada. |
-| [025-11](#p-025-11) | Hallazgos aceptados | nada. |
-| [026-11](#p-026-11) | Hallazgos aceptados | nada. |
-| [027-10](#p-027-10) | Hallazgos aceptados | nada. |
 | [028-01](#p-028-01) | RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas | decisión de la propietaria; después, nada (solo tiempo). |
 | [028-09](#p-028-09) | Historias en los revestimientos | nada (solo tiempo) y decisión de la propietaria. |
 | [029-01](#p-029-01) | Avisos del motor térmico en inglés | nada (solo tiempo). |
 | [031-10](#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | nada (solo tiempo) o decisión de la propietaria. |
 | [032-07](#p-032-07) | El banco sin correr: 19 casos «no medidos en esta versión» | nada (solo tiempo de máquina). |
-| [033-02](#p-033-02) | El banco sin correr | nada (solo tiempo). |
 | [033-18](#p-033-18) | Kersten (1949) sin leer a fondo | nada (la fuente ya está; solo tiempo). |
 | [033-19](#p-033-19) | Diálogos térmicos sin validación en línea | nada (solo tiempo). |
 | [035-07](#p-035-07) | Requisitos no funcionales del borrador | nada (solo tiempo, cuando se abra). |
@@ -753,7 +439,9 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | `spec/completed/017-flujo-estacionario/pedido_ogr_core_flujo.md` | El flujo en axisimetría | **Resuelto** en v0.2.24 (FEM2D v0.0.68) |
 | `spec/completed/018-flujo-no-saturado-y-transitorio/pedido_ogr_core_018.md` | `_node_props` del transitorio, el almacenamiento por elemento | **Resuelto** en v0.2.26 (FEM2D v0.0.73) |
 | (sin redactar) | Las líneas de corriente sin normalizar | **Resuelto** en v0.2.25 (FEM2D v0.0.73) |
-| (sin redactar) | Lo del punto 2 del resumen: kr por elemento, flotabilidad, velocidad dentro de la fase, cuadriláteros, condiciones, campo inicial, balance, desembalse, mallador, pool, congelado, ruedas | **Abiertos**: el índice «Núcleo» de arriba |
+| `spec/pedidos/pedido-ogr-core-2026-12-17.md` | El flujo con Q4 y Q8, kr por elemento, condiciones nuevas y dentro de una fase, la velocidad intermedia; el `.ogr` por contorno y el DXF; el hijo en un programa congelado, el pool; lo administrativo (plan de cierre, §3) | **Redactado, sin enviar** (2026-12-17); lo que el plan cerró (flotabilidad, campo inicial, ruedas…) ya no va |
+| `spec/pedidos/pedido-ogr-gui-2026-12-17.md` | La propuesta de la 037 y el ángulo del enganche ortogonal | **Redactado, sin enviar** (2026-12-17) |
+| `spec/pedidos/nota-ogr-slip2d-2026-12-17.md` | Para la sesión de Slip2D: leer el `.ogrfem2d`, la paleta y los puntos, y la pregunta de las estimas puntuales | **Redactada, sin enviar** (2026-12-17) |
 
 ## El detalle, spec a spec
 
@@ -762,8 +450,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 001 — Prueba de concepto (v0.0.1)
 
 <a id="p-001-01"></a>
-#### 001-01. Paralelismo del motor en hilos (rayon)
+#### 001-01. Paralelismo del motor en hilos (rayon) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Con faer varios hilos van más lentos y el SSR ya reparte en procesos.
 - **Qué falta**: paralelizar el motor en hilos. La prueba de concepto midió todo en un solo hilo.
 - **Por qué quedó fuera**: «se mide en un hilo; el paralelo (rayon) se mira después, si la prueba sale bien».
 - **Depende de**: Rust; decisión de la propietaria.
@@ -797,6 +486,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-001-04"></a>
 #### 001-04. El posible bloqueo del T6 con flujo plástico, sin fuente
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Sloan y Randolph (1982), IJNAMG 6. Si no se consigue, cerrar: la anomalía vigilada no apareció en los casos 008 a 010.
 - **Qué falta**: respaldar con una fuente la «firma de bloqueo del T6 por la restricción del flujo plástico». Se vio en el anillo con diagonales alternas: las esquinas oscilan −22/+30 %.
 - **Por qué quedó fuera**: «está por respaldar con una fuente».
 - **Depende de**: fuente (Sloan y Randolph 1982, *IJNAMG* 6, 47–76, «por conseguir» en la 007 y en la 009).
@@ -820,6 +510,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-001-06"></a>
 #### 001-06. El resultado de Mohr-Coulomb depende del número de escalones
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un criterio de independencia de escalones. En la malla gruesa, 8 y 32 escalones se apartan un 0.31 % y un 0.17 % en ur(a).
 - **Por qué quedó fuera**: la proyección de Euler implícito solo es exacta dentro de una región. La 007 (D4) dice: «Sin criterio de independencia de escalones… Ninguna fuente da uno».
 - **Depende de**: fuente.
@@ -828,8 +519,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.1; 007 `spec.md`, D4.
 
 <a id="p-001-07"></a>
-#### 001-07. Desplazamiento del hueco de Salençon con dilatancia no nula
+#### 001-07. Desplazamiento del hueco de Salençon con dilatancia no nula (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Salençon (1966). Si no se consigue, cerrar: la integración propia coincide con la ficha a 1e-12.
 - **Qué falta**: una fórmula impresa de ur con ψ ≠ 0.
 - **Por qué quedó fuera**: Salençon (1969) la da solo para k = 1 y remite a su artículo de 1966. Ninguno de los textos leídos dice que ese artículo se consiguiera.
 - **Depende de**: fuente (Salençon 1966).
@@ -840,8 +532,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 002 — Motor elástico general (v0.0.2)
 
 <a id="p-002-01"></a>
-#### 002-01. K variable con la profundidad en la tensión gravitatoria
+#### 002-01. K variable con la profundidad en la tensión gravitatoria (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No hasta que un caso lo pida.
 - **Qué falta**: K = a + b·zᶜ, o cualquier K(z), en el campo gravitatorio.
 - **Por qué quedó fuera**: «K = a + b·zᶜ (S01) no tiene fuente; la ec. (13.10) de JCZ es otra forma» (D3).
 - **Depende de**: fuente; decisión de la propietaria.
@@ -863,8 +556,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 002 D3; 004 D14; 009 D13; 010 `spec.md`, D6.
 
 <a id="p-002-03"></a>
-#### 002-03. El bucle global en Rust (P4)
+#### 002-03. El bucle global en Rust (P4) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: El perfil da como mucho un 14 % (SuperLU domina, 011 D9).
 - **Qué falta**: llevar a Rust los escalones, las iteraciones, el ensamblaje y la factorización. Hoy Rust solo integra los puntos, con una llamada por iteración.
 - **Por qué quedó fuera**: «Llevar el bucle global a Rust (P4: fase 2)». Las specs 007 a 009 dicen «el bucle en Rust es de la 011». La 011, en su D9: «No ahora: según el perfil gana como mucho un 14 %».
 - **Depende de**: Rust; decisión de la propietaria.
@@ -878,6 +572,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-002-04"></a>
 #### 002-04. Leyes plásticas con T3, y Drucker-Prager en axisimetría
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Sloan y Randolph (1982) y diseñar un caso T3 plástico. Si no, mantener el rechazo y cerrar como limitación dicha. Misma fuente que 001-04.
 - **Qué falta**: admitir cualquier ley plástica con T3, y Drucker-Prager en axisimetría.
 - **Por qué quedó fuera**: se rechazan «hasta que un caso lo valide». El T3 tiene problemas conocidos de bloqueo en plasticidad (002 D6; 008 D12).
 - **Depende de**: caso de validación; fuente sobre el bloqueo del T3 (Sloan y Randolph 1982).
@@ -888,6 +583,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-002-05"></a>
 #### 002-05. Caso 003 a lo largo del radio, contra el medio infinito
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: comparar σR, σt y ur de R = a a 5 m contra Lamé en medio infinito.
 - **Por qué quedó fuera**: con la esfera fija a 21 m el modelo se aparta como R³ (1.3 % en ur hacia R = 4.9 m). «Haría falta un contorno más lejano y otro caso» (T15).
 - **Depende de**: caso de validación.
@@ -898,6 +594,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-002-06"></a>
 #### 002-06. Un pánico de Rust tumba la suite, y la rigidez de Rust en elástico no se vigila
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - un pánico de Rust (índice fuera de rango) tumba el runner con código 1, sin informe de los demás tests;
   - en elástico, la rigidez de Rust no llega al resultado y solo la vigilan los tests de los puntos.
@@ -918,8 +615,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.2, T9; 004 RF-4.
 
 <a id="p-002-08"></a>
-#### 002-08. La fuente de la ficha STR-04
+#### 002-08. La fuente de la ficha STR-04 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Michell (Timoshenko y Goodier) da la misma solución y está comprobada contra Flamant; Poulos y Davis no bloquea. Basta citar Michell en la ficha.
 - **Qué falta**: Poulos y Davis (1974), que cita la ficha.
 - **Por qué quedó fuera**: no está en la bibliografía; Michell en Timoshenko y Goodier da la misma solución.
 - **Depende de**: fuente (no bloquea).
@@ -930,8 +628,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 003 — Malla (v0.0.8; versiones intermedias v0.0.3 a v0.0.7)
 
 <a id="p-003-01"></a>
-#### 003-01. Malla radial alrededor de un hueco elíptico
+#### 003-01. Malla radial alrededor de un hueco elíptico (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: El mallador de calidad ya malla elipses y ningún caso lo pide.
 - **Qué falta**: la malla radial para un hueco elíptico.
 - **Por qué quedó fuera**: «Fuera de alcance».
 - **Depende de**: decisión de la propietaria.
@@ -940,8 +639,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 003 `spec.md`, «Fuera de alcance».
 
 <a id="p-003-02"></a>
-#### 003-02. Refinamiento adaptativo por estimación de error
+#### 003-02. Refinamiento adaptativo por estimación de error (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Dos specs lo dejaron fuera y ningún caso lo pide. Si se quiere, spec propia.
 - **Qué falta**: refinar la malla según el error estimado (Zienkiewicz y Taylor 2000, cap. 15).
 - **Por qué quedó fuera**: «Fuera de alcance». La 021 lo vuelve a dejar fuera.
 - **Depende de**: decisión de la propietaria.
@@ -950,8 +650,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 003 `spec.md`, «Fuera de alcance»; 021 `spec.md`, «Fuera de alcance».
 
 <a id="p-003-03"></a>
-#### 003-03. Suavizado y mallas anisótropas
+#### 003-03. Suavizado y mallas anisótropas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide.
 - **Qué falta**: suavizar la malla y mallar con elementos anisótropos.
 - **Por qué quedó fuera**: «Fuera de alcance».
 - **Depende de**: decisión de la propietaria.
@@ -960,8 +661,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 003 `spec.md`, «Fuera de alcance».
 
 <a id="p-003-04"></a>
-#### 003-04. Mallado en Rust
+#### 003-04. Mallado en Rust (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La condición fijada («solo si se mide que hace falta») no se cumple: la T16 midió 16 s para 108 403 elementos. Además el mallador es del núcleo.
 - **Qué falta**: el mallado en Rust (el plan nombraba `spade`).
 - **Por qué quedó fuera**: «solo si se mide que hace falta». La T16 midió que no lo pide: 2.9 s el caso 005 y 16 s una malla de 108 403 elementos.
 - **Depende de**: Rust; decisión de la propietaria.
@@ -970,8 +672,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 003 `spec.md` («Fuera de alcance» y requisitos no funcionales); CHANGELOG_v0.0.8, T16.
 
 <a id="p-003-05"></a>
-#### 003-05. Garantías con B = √2
+#### 003-05. Garantías con B = √2 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Decisión ya tomada (D15, RF-5 enmendado): se dice en la malla y corta el tope de elementos. No hay prueba que buscar para B = √2.
 - **Qué falta**: con arcos, la terminación del refinado solo está probada con B ≥ 1.77 (tramos de 10°). Con el B = √2 por defecto no hay prueba. La graduación (teorema 8) tampoco está garantizada con B = √2.
 - **Por qué quedó fuera**: es una decisión tomada (D15 y la enmienda de RF-5). Se dice con la malla y, si no termina, corta el tope de elementos.
 - **Depende de**: decisión de la propietaria (ya tomada); fuente.
@@ -980,8 +683,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 003 `spec.md`, RF-4, RF-5, RF-9 y D15; 003 `plan.md`, «Anomalías».
 
 <a id="p-003-06"></a>
-#### 003-06. Fuentes de mallado sin conseguir o sin leer entera
+#### 003-06. Fuentes de mallado sin conseguir o sin leer entera (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Lo necesario se tomó de Shewchuk (2002a, 2002b) y Pav y Walkington; las pruebas sin leer son de la sesión del núcleo. Nada bloquea.
 - **Qué falta**:
   - Babuška y Aziz (1976), Zlámal (1968) y Boivin y Ollivier-Gooch (2002), sin conseguir; la última es de pago;
   - Ruppert (1995), solo hojeado;
@@ -995,6 +699,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-003-07"></a>
 #### 003-07. `generate_mesh` del núcleo cae por debajo de su propio suelo
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: el generador del núcleo da 4.9° frente a su suelo de 25° (es la malla de filtración de Slip2D).
 - **Por qué quedó fuera**: va como nota a OGR-Core, «sin pedir que lo cambie».
 - **Depende de**: núcleo (OGR-Core).
@@ -1005,6 +710,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-003-08"></a>
 #### 003-08. Una mutación sobrevive en `pslg`
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: ningún test caza que se quiten los casquetes al buscar el punto de un vacío.
 - **Por qué quedó fuera**: «no se ha encontrado un hueco de los razonables donde cambie».
 - **Depende de**: caso de validación (una geometría de prueba).
@@ -1027,6 +733,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-inf-01"></a>
 #### INF-01. El registro del benchmark no dice con cuántos hilos cargó NumPy
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que el benchmark registre los hilos con que cargó NumPy y que el veredicto lo diga (regla 12).
 - **Por qué quedó fuera**: es un cambio de la herramienta de la spec 001; «va aparte, con el OK».
 - **Depende de**: decisión de la propietaria.
@@ -1037,6 +744,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-inf-02"></a>
 #### INF-02. En la CI, un sistema caído deja a los otros dos sin probar
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que un fallo de `build` en un sistema no impida probar los otros dos.
 - **Por qué quedó fuera**: «cambiarlo es otra decisión».
 - **Depende de**: plataforma/CI; decisión de la propietaria.
@@ -1047,6 +755,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-inf-03"></a>
 #### INF-03. `rust/Cargo.toml` sigue en 0.0.2
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que la versión del crate siga a la del programa.
 - **Por qué quedó fuera**: «ningún test ata las dos». Además, cambiarla obliga a recompilar.
 - **Depende de**: Rust.
@@ -1057,6 +766,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-inf-04"></a>
 #### INF-04. Restos en el entorno local
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - borrar `~gr_slip2d-0.1.204.dist-info` del Python del sistema;
   - 35 archivos rastreados están con CRLF en la copia de trabajo de esta máquina (en el índice están en LF).
@@ -1069,6 +779,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-inf-05"></a>
 #### INF-05. La lista de carpetas ocultas del censo de licencias
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: retirar la lista propia cuando el núcleo traiga la suya.
 - **Por qué quedó fuera**: está en «Cambios en curso» de OGR-Core.
 - **Depende de**: núcleo (OGR-Core).
@@ -1077,8 +788,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.5.
 
 <a id="p-inf-06"></a>
-#### INF-06. Ajustes del repositorio y la receta del README sin probar
+#### INF-06. Ajustes del repositorio y la receta del README sin probar (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No hace falta (commits directos en main). La receta del README, probarla en la próxima máquina limpia o cerrarla.
 - **Qué falta**:
   - el ajuste `delete_branch_on_merge` está desactivado;
   - no se ha probado la receta instalando Rust y las Build Tools desde cero.
@@ -1093,6 +805,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-004-01"></a>
 #### 004-01. Exportar una fase a OGR Slip2D
 
+- **Plan (2026-12-17)**: spec 049, exportar una fase a OGR Slip2D (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: exportar una fase del modelo al `.ogr` de equilibrio límite.
 - **Por qué quedó fuera**: «Exportar una fase a Slip2D, en una spec posterior» (D1). Ninguna spec posterior lo recoge en la búsqueda que hice.
 - **Depende de**: decisión de la propietaria (abrir la spec).
@@ -1101,8 +814,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 004 `spec.md`, D1 y «Fuera de alcance»; ADR-0004.
 
 <a id="p-004-02"></a>
-#### 004-02. Que OGR Slip2D abra un `.ogrfem2d`
+#### 004-02. Que OGR Slip2D abra un `.ogrfem2d` (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Entregarle docs/modelo/formato.md como propuesta y cerrarlo aquí; no es trabajo de este repositorio. Se entrega a la sesión de OGR Slip2D en spec/pedidos/nota-ogr-slip2d-2026-12-17.md.
 - **Qué falta**: la lectura del `.ogrfem2d` en Slip2D.
 - **Por qué quedó fuera**: «cosa de su sesión».
 - **Depende de**: decisión de la propietaria (otra sesión).
@@ -1111,8 +825,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 004 D1; ADR-0004; CHANGELOG_v0.0.9, T19.
 
 <a id="p-004-03"></a>
-#### 004-03. Condiciones y cargas por nudo
+#### 004-03. Condiciones y cargas por nudo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Se perderían al remallar y ningún caso lo pide.
 - **Qué falta**: poner condiciones y cargas en nudos concretos de la malla.
 - **Por qué quedó fuera**: «Solo sobre la geometría… Por nudo, cuando lo pida la 006» (D7). La 006 lo deja también fuera.
 - **Depende de**: decisión de la propietaria.
@@ -1121,8 +836,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 004 D7; 006 `spec.md`, «Fuera de alcance».
 
 <a id="p-004-04"></a>
-#### 004-04. Tensión de campo propia de cada material y tensiones residuales
+#### 004-04. Tensión de campo propia de cada material y tensiones residuales (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No hasta que un caso lo pida.
 - **Qué falta**: un campo inicial distinto por material, y tensiones residuales.
 - **Por qué quedó fuera**: «Fuera de alcance», observado en la referencia (D02 §3).
 - **Depende de**: decisión de la propietaria; fuente.
@@ -1133,6 +849,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-004-05"></a>
 #### 004-05. Lo que la apertura de un `.ogr` de Slip2D no trae
 
+- **Plan (2026-12-17)**: spec 049, exportar una fase a OGR Slip2D (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: grietas, soportes, sismo, búsquedas y curva potencial.
 - **Por qué quedó fuera**: «el informe dice lo que no se trae» (D16).
 - **Depende de**: decisión de la propietaria; núcleo (OGR-Core).
@@ -1146,6 +863,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-004-06"></a>
 #### 004-06. Un punto sobre la cuerda de un arco cuenta como fuera de la región
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: tratar bien un punto que cae justo sobre la cuerda de un arco.
 - **Por qué quedó fuera**: «anotado, sin cambio». El arreglo propuesto es contar el casquete del lado del arco.
 - **Depende de**: nada (solo tiempo).
@@ -1154,8 +872,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 004 `spec.md`, «Lo que se encontró» (T17); CHANGELOG_v0.0.9, T15 a T17.
 
 <a id="p-004-07"></a>
-#### 004-07. Fuente de las caras de un grafo plano
+#### 004-07. Fuente de las caras de un grafo plano (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir de Berg et al. (2008), cap. 2. Si no se consigue, cerrar: las identidades de área y de Euler validan las caras.
 - **Qué falta**: de Berg, Cheong, van Kreveld y Overmars (2008), cap. 2.
 - **Por qué quedó fuera**: «no está en la bibliografía»; se valida con identidades.
 - **Depende de**: fuente.
@@ -1166,6 +885,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-004-08"></a>
 #### 004-08. Límites del lector DXF y de las regiones del núcleo
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**:
   - las `SPLINE` llegan aplanadas y las `ELLIPSE` no se leen;
   - el núcleo devuelve los vértices de su subdivisión movidos unos 10⁻⁹.
@@ -1194,6 +914,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-005-01"></a>
 #### 005-01. Datos de usuario por expresión, líneas de flujo de tensiones e isolíneas
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: esas tres salidas en la interpretación.
 - **Por qué quedó fuera**: «Fuera de alcance». La 006 vuelve a dejarlas fuera.
 - **Depende de**: decisión de la propietaria.
@@ -1204,6 +925,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-005-02"></a>
 #### 005-02. Animación e informes en PDF o impresos
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: animar los resultados, imprimir e informes en PDF.
 - **Por qué quedó fuera**: «Fuera de alcance». La 037 vuelve a dejar fuera «Imprimir y Page Setup (006 D7); animación y vídeo (otra spec si se pide)».
 - **Depende de**: decisión de la propietaria.
@@ -1214,6 +936,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-005-03"></a>
 #### 005-03. Tensiones normal y tangencial sobre la línea de una consulta
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: esas tensiones a lo largo de una consulta (I03 §7).
 - **Por qué quedó fuera**: «006, si las pide». La 006 las dejó fuera.
 - **Depende de**: decisión de la propietaria.
@@ -1222,8 +945,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 005 y 006 `spec.md`, «Fuera de alcance».
 
 <a id="p-005-04"></a>
-#### 005-04. Superconvergencia de la recuperación no asegurada
+#### 005-04. Superconvergencia de la recuperación no asegurada (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No tocar la regla del motor (002 D1); cerrar como hallazgo y no afirmar superconvergencia.
 - **Qué falta**:
   - los puntos de integración del T6 en deformación plana son los medios de los lados, no los óptimos de Zienkiewicz y Taylor (fig. 14.6);
   - las tolerancias de los casos no distinguen los parches (SPR) del promedio.
@@ -1234,8 +958,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 005 `spec.md`, «Lo que se encontró»; 005 `plan.md`, «Anomalías»; CHANGELOG_v0.0.11, T7 y T14 a T16.
 
 <a id="p-005-05"></a>
-#### 005-05. Definiciones propias sin fuente en los resultados
+#### 005-05. Definiciones propias sin fuente en los resultados (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Son reglas propias dichas como tales (Z&T no trata el caso) y fijadas por tests de identidad; no hay fuente que buscar.
 - **Qué falta**: fuente para dos reglas propias:
   - el valor de un nudo que no alcanza ningún parche (D5);
   - el desplazamiento de una consulta sobre un contorno a una distancia, por la bisectriz (D12).
@@ -1260,6 +985,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-006-01"></a>
 #### 006-01. Contorno externo automático
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: crear el contorno externo de forma automática (caja, círculo o envolvente).
 - **Por qué quedó fuera**: «La regla de su tamaño no tiene fuente; sería propia» (D18).
 - **Depende de**: fuente; decisión de la propietaria.
@@ -1270,6 +996,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-006-02"></a>
 #### 006-02. Pérdida de volumen de la excavación
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: calcular la pérdida de volumen de una excavación.
 - **Por qué quedó fuera**: «pide definir el área deformada: no es de la fase 1» (D17).
 - **Depende de**: decisión de la propietaria.
@@ -1278,8 +1005,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 006 D17 y «Fuera de alcance».
 
 <a id="p-006-03"></a>
-#### 006-03. Mallas por regiones avanzadas, e importar o exportar de programas ajenos a la suite
+#### 006-03. Mallas por regiones avanzadas, e importar o exportar de programas ajenos a la suite (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance mientras nadie pida un formato concreto.
 - **Qué falta**: las mallas por regiones avanzadas, y abrir o guardar modelos de programas que no son de la suite.
 - **Por qué quedó fuera**: «Fuera de alcance».
 - **Depende de**: decisión de la propietaria.
@@ -1288,8 +1016,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 006 `spec.md`, «Fuera de alcance».
 
 <a id="p-006-04"></a>
-#### 006-04. El servidor MCP sin OAuth
+#### 006-04. El servidor MCP sin OAuth (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: El servidor es local por stdio y OAuth solo tiene sentido con transporte HTTP.
 - **Qué falta**: autenticación en el servidor MCP.
 - **Por qué quedó fuera**: «sin OAuth en la fase 1» (D1; ADR-0005).
 - **Depende de**: decisión de la propietaria.
@@ -1300,6 +1029,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-006-05"></a>
 #### 006-05. Un tramo en común entre dos contornos
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: resolver un tramo en común como lado compartido. Hoy se rechaza, y un lado con divisiones forzadas no se corta.
 - **Por qué quedó fuera**: «Propuesta para más adelante… No se ha hecho sin preguntarlo».
 - **Depende de**: decisión de la propietaria.
@@ -1310,6 +1040,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-006-06"></a>
 #### 006-06. El ángulo del enganche ortogonal no hace nada
 
+- **Plan (2026-12-17)**: Pedido a OGR-GUI en `spec/pedidos/pedido-ogr-gui-2026-12-17.md`.
 - **Qué falta**: el control `ortho_snap_angle_deg` del diálogo de enganche no hace nada, y por eso el diálogo no está en un menú.
 - **Por qué quedó fuera**: está «pendiente en OGR-GUI»; no va en un menú hasta que se arregle (regla 7).
 - **Depende de**: núcleo (el paquete hermano OGR-GUI, no OGR-Core).
@@ -1336,6 +1067,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-006-08"></a>
 #### 006-08. El programa congelado no puede ser el hijo de un trabajo del núcleo
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: el núcleo lanza el hijo como `sys.executable -m ogr_core.api.jobs.worker`, y un programa congelado no entiende `-m`.
 - **Por qué quedó fuera**: se resolvió en el punto de entrada de este programa y se propuso a OGR-Core. La 032 lo da como «pendiente en OGR-Core».
 - **Depende de**: núcleo (OGR-Core).
@@ -1346,6 +1078,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-006-09"></a>
 #### 006-09. El tamaño del congelado
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el congelado sin interfaz pesa en la CI mucho más que en local (519 MB en Linux frente a 120 MB). Falta un congelado más pequeño.
 - **Por qué quedó fuera**: «no se ha mirado qué arrastra allí»; «Un congelado más pequeño es de la distribución (spec 032)». La 032 está abierta, sin cerrar.
 - **Depende de**: plataforma/CI.
@@ -1354,8 +1087,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.15, T36.
 
 <a id="p-006-10"></a>
-#### 006-10. La cola de cálculos
+#### 006-10. La cola de cálculos (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No hace falta por ahora: `job_list` y el rechazo «Busy» bastan; si un día se quiere, se pide a OGR-Core.
 - **Qué falta**: una cola de verdad. El gestor de trabajos del núcleo no encola: rechaza un segundo trabajo (`Busy`), y la «cola» de la ventana es `job_list`.
 - **Por qué quedó fuera**: así es el núcleo.
 - **Depende de**: núcleo (OGR-Core); decisión de la propietaria.
@@ -1366,6 +1100,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-006-11"></a>
 #### 006-11. El informe del DXF no dice de qué capa era lo que no se leyó
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: decir de qué capa era cada entidad saltada.
 - **Por qué quedó fuera**: el núcleo cuenta lo saltado (`skipped`) en todo el dibujo, no por capa.
 - **Depende de**: núcleo (OGR-Core).
@@ -1374,8 +1109,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.12, «La fijación sube a OGR-Core v0.2.8».
 
 <a id="p-006-12"></a>
-#### 006-12. Propuestas a OGR Slip2D
+#### 006-12. Propuestas a OGR Slip2D (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Entregarlas y cerrarlo aquí; no es trabajo de FEM2D. Se entregan a la sesión de OGR Slip2D en spec/pedidos/nota-ogr-slip2d-2026-12-17.md.
 - **Qué falta**: que Slip2D adopte la paleta por defecto (D5) y los puntos relativos y polares (D10).
 - **Por qué quedó fuera**: son solo propuestas, entregadas a la propietaria.
 - **Depende de**: decisión de la propietaria (sesión de Slip2D).
@@ -1388,6 +1124,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-007-01"></a>
 #### 007-01. Longitud de arco
 
+- **Plan (2026-12-17)**: spec 044, longitud de arco y meseta de colapso (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el control por longitud de arco.
 - **Por qué quedó fuera**: «cambia qué es una fase en totales; hará falta con el ablandamiento (024)» (D5). En la 024 no encontré la longitud de arco.
 - **Depende de**: decisión de la propietaria.
@@ -1396,8 +1133,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 007 `spec.md`, «Fuera de alcance» y D5.
 
 <a id="p-007-02"></a>
-#### 007-02. El tamaño automático del incremento no tiene valores por defecto
+#### 007-02. El tamaño automático del incremento no tiene valores por defecto (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Mantener el modo programado por defecto y exigir el mínimo.
 - **Qué falta**: valores por defecto para el tamaño automático de Crisfield (1991), ec. (9.40).
 - **Por qué quedó fuera**: «sin mínimo no termina»; «El estudio de la T7 no dio valores para el tamaño automático».
 - **Depende de**: decisión de la propietaria.
@@ -1406,8 +1144,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 007 D3; CHANGELOG_v0.0.16, «Por qué el tamaño automático no termina»; CHANGELOG_v0.0.17, T14.
 
 <a id="p-007-03"></a>
-#### 007-03. Rigidez añadida en las direcciones singulares (Clausen 2007, cap. 8)
+#### 007-03. Rigidez añadida en las direcciones singulares (Clausen 2007, cap. 8) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No salvo un caso que no converja con búsqueda lineal; la fuente dice que falta trabajo.
 - **Qué falta**: probar ese remedio.
 - **Por qué quedó fuera**: «No se ha probado aquí». La propia fuente dice que «requires further work».
 - **Depende de**: decisión de la propietaria; fuente.
@@ -1418,6 +1157,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-007-04"></a>
 #### 007-04. No converge sobre la meseta de colapso con flujo asociado y mallas finas
 
+- **Plan (2026-12-17)**: spec 044, longitud de arco y meseta de colapso (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: llegar a la última fase en las zapatas con mallas finas. Con los valores por defecto agotan las 4 particiones en 24 δe.
 - **Por qué quedó fuera**: «quedan como están»; se mandó a la 011. Al cerrar la 008 se vio que el borrador de la 011 no lo tenía. La 011, cerrada, lo deja como hallazgo (su D26).
 - **Depende de**: decisión de la propietaria; fuente.
@@ -1428,6 +1168,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-007-05"></a>
 #### 007-05. El criterio de escalones no se cumple en el caso 002 con ψ = 0
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: ningún número de escalones cumple el protocolo. Con 20 escalones el caso 002 con ψ = 0 se aparta un 1.0 %.
 - **Por qué quedó fuera**: la referencia de 40 escalones no está convergida (flujo no asociado). Queda como hallazgo.
 - **Depende de**: fuente.
@@ -1436,8 +1177,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 007 D3; CHANGELOG_v0.0.16, T7.
 
 <a id="p-007-06"></a>
-#### 007-06. Fuentes pendientes de la 007
+#### 007-06. Fuentes pendientes de la 007 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Priorizar Hill (1950) o Prandtl (1921) para D6 (zapata flexible frente a rígida) y Sloan y Randolph (1982); el resto no bloquea y puede cerrarse.
 - **Qué falta**:
   - Hill (1950) o Prandtl (1921): el original de (2 + π) c, y si la zapata flexible tiene la misma carga límite que la rígida (D6, «por comprobar»);
   - van Langen y Vermeer (1990);
@@ -1453,6 +1195,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-007-07"></a>
 #### 007-07. Cancelar en mitad de una fase larga, sin probar en la ventana
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un test de la ventana que cancele en mitad de una fase plástica larga.
 - **Por qué quedó fuera**: en la 007 el modelo de usuario era elástico. La parada solo se prueba una capa más abajo (T13).
 - **Depende de**: nada (solo tiempo).
@@ -1463,6 +1206,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-007-08"></a>
 #### 007-08. Mutaciones en `rust/` sin hacer
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: mutaciones del código de Rust en la 007.
 - **Por qué quedó fuera**: «piden recompilar».
 - **Depende de**: Rust.
@@ -1471,8 +1215,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.16, T1 y T5a.
 
 <a id="p-007-09"></a>
-#### 007-09. El `stash@{0}` sin borrar
+#### 007-09. El `stash@{0}` sin borrar (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Git stash list está vacío en esta máquina: el stash@{0} ya no existe (PC nuevo) y su trabajo está en la T11.
 - **Qué falta**: borrar `stash@{0}` («T11 en curso»). Su trabajo ya está dentro de la T11.
 - **Por qué quedó fuera**: «no se borra sin el OK de la propietaria».
 - **Depende de**: decisión de la propietaria.
@@ -1493,8 +1238,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 008 — Leyes plásticas (v0.0.18 a v0.0.25)
 
 <a id="p-008-01"></a>
-#### 008-01. Una ley de usuario cargada desde código externo
+#### 008-01. Una ley de usuario cargada desde código externo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Pide ABI, frontera de seguridad y licencia, y ningún caso lo pide.
 - **Qué falta**: que el usuario cargue su propia ley desde fuera del programa.
 - **Por qué quedó fuera**: «pide un ABI, una frontera de seguridad y una licencia… ningún caso lo pide» (D1). La 026 lo vuelve a dejar fuera.
 - **Depende de**: decisión de la propietaria; Rust.
@@ -1503,8 +1249,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 008 D1 y «Fuera de alcance»; 026 `spec.md`.
 
 <a id="p-008-02"></a>
-#### 008-02. Convertir una envolvente no lineal (curva potencial) a Hoek-Brown generalizado
+#### 008-02. Convertir una envolvente no lineal (curva potencial) a Hoek-Brown generalizado (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La 020 dice que no sirve para el SSR. Cerrar salvo que SLP-31 lo exija.
 - **Qué falta**: la conversión a GHB.
 - **Por qué quedó fuera**: pasó a la 020 (D9). La 020, cerrada, lo deja como [NECESITA ACLARACIÓN] y dice que esa conversión «no sirve para el SSR».
 - **Depende de**: decisión de la propietaria; núcleo (OGR-Core, si es genérico); fuente (la σ3 máxima de T07a §8).
@@ -1513,8 +1260,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 008 RF-4 y D9; 020 `spec.md`.
 
 <a id="p-008-03"></a>
-#### 008-03. Drucker-Prager con residual o con corte a tracción
+#### 008-03. Drucker-Prager con residual o con corte a tracción (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar una fuente de Drucker-Prager con corte a tracción y residual. Si no aparece, cerrar como limitación dicha (D7).
 - **Qué falta**: valores residuales y corte a tracción en Drucker-Prager.
 - **Por qué quedó fuera**: «ninguna fuente da DP con tracción; ningún caso pide su residual» (D7).
 - **Depende de**: fuente; caso de validación.
@@ -1525,6 +1273,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-008-04"></a>
 #### 008-04. Opciones de corte a tracción en Hoek-Brown
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: opciones para cortar la tracción en Hoek-Brown. Hoy la tracción es la del propio criterio.
 - **Por qué quedó fuera**: «Hoek y Martin 2014 no está; y el recorte silencioso a T_max de T07a va contra el RF-7» (D8). La misma spec dice después que la propietaria consiguió Hoek y Martin (2014) el 2026-12-03.
 - **Depende de**: decisión de la propietaria; caso de validación.
@@ -1533,8 +1282,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 008 D8 y «Fuentes por conseguir».
 
 <a id="p-008-05"></a>
-#### 008-05. E residual, reiniciar la plastificación por fase y «material elástico con criterio»
+#### 008-05. E residual, reiniciar la plastificación por fase y «material elástico con criterio» (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar fuente para E residual, reinicio de la plastificación por fase y «elástico con criterio». Si no aparece, cerrar como fuera de alcance (D15).
 - **Qué falta**: esas tres opciones del programa de referencia.
 - **Por qué quedó fuera**: «sin fuente ni caso» (D15).
 - **Depende de**: fuente; caso de validación.
@@ -1543,8 +1293,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 008 D15 y «Fuera de alcance».
 
 <a id="p-008-06"></a>
-#### 008-06. La caída frágil: sin algoritmo con fuente, y el resultado depende de la malla
+#### 008-06. La caída frágil: sin algoritmo con fuente, y el resultado depende de la malla (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Regularizar sería spec propia.
 - **Qué falta**:
   - un algoritmo con fuente para la caída frágil;
   - una solución única: no la hay;
@@ -1559,6 +1310,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-008-07"></a>
 #### 008-07. Cuántos incrementos repitió la caída frágil no llega al `.h5`
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: guardar `StageResult.repeats` con el resultado.
 - **Por qué quedó fuera**: «Anotado, sin hacer». No cambia el número.
 - **Depende de**: nada (solo tiempo).
@@ -1567,8 +1319,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.22, barrido de la regla 12; CHANGELOG_v0.0.25, «El cierre».
 
 <a id="p-008-08"></a>
-#### 008-08. El factor de resistencia no tiene fuente
+#### 008-08. El factor de resistencia no tiene fuente (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Es una definición del programa dicha como tal (D10, 005 D4) y validada con identidades; no hace falta fuente.
 - **Qué falta**: una fuente para el cociente que define el factor de resistencia.
 - **Por qué quedó fuera**: «Una definición del programa, dicha como tal (sin fuente)» (D10). Viene de 005 D4.
 - **Depende de**: fuente.
@@ -1579,6 +1332,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-008-09"></a>
 #### 008-09. Avisos del cierre de la 008
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - el caso 013 cumple con poco margen (+1.884 % frente al 2 %);
   - dos tests de la interfaz fallan a veces por tiempo en la CI (`test_an_edit_while_calculating` y el primer dibujo del caso 005);
@@ -1590,8 +1344,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.25, «El cierre»; 008 `spec.md`, requisitos no funcionales; CHANGELOG_v0.0.22.
 
 <a id="p-008-10"></a>
-#### 008-10. En el caso 011, u(a) solo es informativa
+#### 008-10. En el caso 011, u(a) solo es informativa (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: U(a) es informativa como preveía el caso; hay integración propia con los dos mecanismos de la arista. Hallazgo aceptado.
 - **Qué falta**: una referencia para u(a). La de Park y Kim no aplica, porque σz no es la intermedia (el material está en la arista σz = σθ).
 - **Por qué quedó fuera**: «u(a), informativa, como preveía el caso».
 - **Depende de**: fuente; caso de validación.
@@ -1600,8 +1355,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.18, T9; CHANGELOG_v0.0.21.
 
 <a id="p-008-11"></a>
-#### 008-11. Caso 012: el error no baja de 32 a 64 elementos
+#### 008-11. Caso 012: el error no baja de 32 a 64 elementos (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hallazgo con causa (frente en borde de celda); la propietaria fijó la malla de 128 elementos. Nada que hacer.
 - **Qué falta**: el error no baja de 32 a 64 elementos (con causa: el frente es un borde de celda); hay inestabilidad con p_i = 0 y s_r = 0 (Park, Tontavanich y Lee 2008); la dilatancia de la ficha es ambigua («0, 30»).
 - **Por qué quedó fuera**: es un hallazgo con su causa; la malla de 128 elementos la decidió la propietaria.
 - **Depende de**: caso de validación.
@@ -1612,6 +1368,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-008-12"></a>
 #### 008-12. Fuentes de la 008 sin conseguir
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir solo Reed (1986), fuente de la ficha STR-30; el resto ya no bloquea (citado vía Park y Kim y dSN) y puede cerrarse.
 - **Qué falta**:
   - Reed (1986), la de la ficha STR-30;
   - Brown, Bray, Ladanyi y Hoek (1983); Cox, Eason y Hopkins (1961); Chen (1975);
@@ -1637,6 +1394,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-009-01"></a>
 #### 009-01. Hoek-Brown en el SSR
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Benz, Schwab, Kauther y Vermeer (2008), IJRMMS 45(2). Si no se consigue, cerrar con NotReducible como limitación dicha.
 - **Qué falta**: reducir la resistencia de un material de Hoek-Brown. Hoy se rechaza con su motivo.
 - **Por qué quedó fuera**: «hasta conseguir Benz et al. (2008)». El ajuste de Hammah et al. (2005) depende de un rango sin regla (D9). La 020, cerrada, sigue sin reducirlo.
 - **Depende de**: fuente (Benz, Schwab, Kauther y Vermeer 2008, *IJRMMS* 45(2)).
@@ -1658,8 +1416,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 009 D7; CHANGELOG_v0.0.30, T21 y T22; 011 `spec.md`, cabecera.
 
 <a id="p-009-03"></a>
-#### 009-03. Reducir juntas, interfaces y soporte, y las presiones del flujo en el SSR
+#### 009-03. Reducir juntas, interfaces y soporte, y las presiones del flujo en el SSR (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Resuelto: juntas e interfaces se reducen (015 D11, 016 D10), soportes sin reducir por decisión (013/014 D10) y presiones del flujo fijas en el SSR (017 D7, RF-12).
 - **Qué falta**: reducir la resistencia de juntas, interfaces y soporte (fase 3), y mantener las presiones del flujo durante el SSR (fase 4).
 - **Por qué quedó fuera**: «Fuera de alcance; aquí solo queda previsto en el resultado: qué se redujo». Las presiones hidrostáticas las mantiene fijas la 010.
 - **Depende de**: decisión de la propietaria.
@@ -1668,8 +1427,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 009 `spec.md`, «Fuera de alcance».
 
 <a id="p-009-04"></a>
-#### 009-04. Grieta de tracción, sismo, curva potencial y propiedades variables
+#### 009-04. Grieta de tracción, sismo, curva potencial y propiedades variables (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hecho en la 020 (grieta D2, sismo D6, curva potencial, propiedades variables D14); sus [NECESITA ACLARACIÓN] los resolvieron D1–D22. Lo que la 020 dejó fuera (D21) va en sus entradas.
 - **Qué falta**: esos cuatro complementos del SSR.
 - **Por qué quedó fuera**: pasaron a la spec 020. La 020, cerrada, deja la curva potencial, las propiedades variables y el sismo sobre el agua como [NECESITA ACLARACIÓN].
 - **Depende de**: decisión de la propietaria; fuente.
@@ -1678,8 +1438,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 009 «Fuera de alcance»; 020 `spec.md`.
 
 <a id="p-009-05"></a>
-#### 009-05. SSR probabilístico
+#### 009-05. SSR probabilístico (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Resuelto por la 027: SSR probabilístico con el factor de cada muestra (D12, RF-10).
 - **Qué falta**: el SSR con variables aleatorias (fase 6).
 - **Por qué quedó fuera**: «Fuera de alcance».
 - **Depende de**: decisión de la propietaria.
@@ -1688,8 +1449,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 009 «Fuera de alcance».
 
 <a id="p-009-06"></a>
-#### 009-06. Reglas propias sin fuente en el SSR
+#### 009-06. Reglas propias sin fuente en el SSR (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sí y cerrar; antes mirar si Zhang et al. (2022), ya leído en la 020, sostiene D5. Antes, mirar en la spec 042 si Zhang et al. (2022) sostiene D5.
 - **Qué falta**: fuente para tres reglas propias:
   - reducir la tracción, σt / max(F, 1) (D5);
   - reducir el residual por el mismo F (D10);
@@ -1703,6 +1465,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-009-07"></a>
 #### 009-07. Las fichas de SSR que no se convirtieron en casos
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Pedir Chen (1975) o Chen y Shao (1988) para SLP-20/86. Cerrar SLP-56–59, 61, 62, 65 y 74 como no validables; la anomalía de SLP-47, anotada en su ficha.
 - **Qué falta**: el recuento cuenta 40 VER-SLP que se alcanzan con la 008 y la 009, y solo hay 6 casos cerrados (016 a 021).
   - SLP-20 y SLP-86 necesitan Chen (1975) o Chen y Shao (1988).
   - SLP-56 a 58 son una comparación (Pruska 2003).
@@ -1719,6 +1482,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-009-08"></a>
 #### 009-08. Fuentes del SSR por conseguir
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Pedir por la biblioteca UPCT, priorizando Chen (1975) y Tschuchnigg et al. (2015); bajar a mano Oberhollenzer (2018) y Rafiei Renani y Martin (2020), de acceso abierto. Raíz común con 009-07.
 - **Qué falta**:
   - Dawson, Roth y Drescher (1999); Tschuchnigg, Schweiger y Sloan (2015, I y II); Chen (1975);
   - Zienkiewicz, Humpheson y Lewis (1975); Li, Merifield y Lyamin (2008); Cheng, Lansivaara y Wei (2007);
@@ -1734,6 +1498,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-009-09"></a>
 #### 009-09. Límites del pool de procesos del núcleo
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**:
   - el evento de parada es uno para todo el pool: una prueba en marcha no se para sola;
   - el pool se recorta por memoria pero nunca crece;
@@ -1745,8 +1510,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.26, T6b; CHANGELOG_v0.0.30.
 
 <a id="p-009-10"></a>
-#### 009-10. SLP-12, `TI-GRAV` y la identidad «peso como tensión inicial = peso desde cero» (pasados a spec 010)
+#### 009-10. SLP-12, `TI-GRAV` y la identidad «peso como tensión inicial = peso desde cero» (pasados a spec 010) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Registro de lo que pasó a la spec 010 (D6, `TI-GRAV`); no queda nada en la 009.
 - **Qué falta**: nada en la 009.
 - **Por qué quedó fuera**: SLP-12 necesita el nivel freático (D13 y D16). La identidad «se escribirá allí».
 - **Depende de**: —
@@ -1757,8 +1523,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Transversal (ADR y administrativo)
 
 <a id="p-tra-01"></a>
-#### TRA-01. Métodos explícitos (diferencias finitas, elementos discretos)
+#### TRA-01. Métodos explícitos (diferencias finitas, elementos discretos) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Horizonte del ADR-0001, fuera del alcance de un programa de elementos finitos implícito.
 - **Qué falta**: el motor para métodos explícitos con millones de pasos.
 - **Por qué quedó fuera**: es el horizonte que justificó Rust («en el futuro»).
 - **Depende de**: Rust; decisión de la propietaria.
@@ -1767,8 +1534,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `docs/decisiones/ADR-0001-lenguaje-motor.md`, «Contexto».
 
 <a id="p-tra-02"></a>
-#### TRA-02. Un `.ogr` común con Slip2D
+#### TRA-02. Un `.ogr` común con Slip2D (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ya descartado en el ADR-0004; la apertura del .ogr de Slip2D cubre el uso actual. Se reabre solo si los dos programas editan el mismo modelo.
 - **Qué falta**: un archivo común a los dos programas.
 - **Por qué quedó fuera**: descartado. «Puede volver si algún día los dos programas necesitan editar el mismo modelo».
 - **Depende de**: decisión de la propietaria; núcleo (OGR-Core).
@@ -1777,8 +1545,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `docs/decisiones/ADR-0004-formato-ogrfem2d.md`.
 
 <a id="p-tra-03"></a>
-#### TRA-03. Que Slip2D y OGR Data adopten las piezas comunes
+#### TRA-03. Que Slip2D y OGR Data adopten las piezas comunes (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Lo deciden las sesiones de Slip2D y OGR Data, no este repositorio (Slip2D intocable desde FEM2D); no es trabajo de FEM2D.
 - **Qué falta**: que Slip2D y OGR Data usen las piezas de `ogr-core` y de `ogr-gui`.
 - **Por qué quedó fuera**: «cuando su sesión lo decida».
 - **Depende de**: decisión de la propietaria (otras sesiones).
@@ -1789,6 +1558,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-tra-04"></a>
 #### TRA-04. Las filas de este programa en otros repositorios
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: corregir la fila de FEM2D en `docs/consumidores.md` de OGR-Core y de OGR-GUI, y en `suite.toml`, en cada subida de fijación.
 - **Por qué quedó fuera**: «se corrige allí, en su sesión».
 - **Depende de**: núcleo (OGR-Core); decisión de la propietaria.
@@ -1801,6 +1571,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-010-01"></a>
 #### 010-01. Geosintéticos (RF-7)
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Pedir Leshchinsky y Han (2004) y Borges y Cardoso (2002) para SLP-24/48; si no llegan, cerrar con el 037 como comparación. Misma raíz que 016-01/016-02.
 - **Qué falta**: un refuerzo que solo trabaja a tracción, con rigidez axial, resistencia y contacto con el suelo, y los casos VER-SLP-24 y VER-SLP-48.
 - **Por qué quedó fuera**: «Necesitan un elemento de tracción y su interfaz (P22), de la fase 3. SLP-24 no da la rigidez y Leshchinsky y Han (2004) no está. Ninguno es agua».
 - **Depende de**: fuente (Leshchinsky y Han 2004; Borges y Cardoso 2002); caso de validación.
@@ -1821,6 +1592,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-010-03"></a>
 #### 010-03. VER-SLP-07 (ACADS 5, rejilla de alturas totales)
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Pedir Giam y Donald (1989) para los valores de la rejilla; si no se consigue, cerrar SLP-07 como no construible.
 - **Qué falta**: construir y medir el caso.
 - **Por qué quedó fuera**: «los valores de la rejilla no están documentados en la ficha ni en el manual. No se puede construir sin Giam y Donald (1989)».
 - **Depende de**: fuente (Giam y Donald 1989); caso de validación.
@@ -1831,6 +1603,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-010-04"></a>
 #### 010-04. VER-SLP-14 (Ru = 0.5), medido sin criterio
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Pedir Spencer (1969) y Baker (1980); si no llegan, dejar SLP-14 como comparación con Slip2D (Spencer 1.0170) y cerrar.
 - **Qué falta**: un criterio de validación.
 - **Por qué quedó fuera**: «sus dos referencias difieren un 7 % (Spencer 1969: 1.08; Baker 1980: 1.02) y no tenemos ninguna. Se mide sin criterio».
 - **Depende de**: fuente (Spencer 1969; Baker 1980); decisión de la propietaria.
@@ -1841,6 +1614,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-010-05"></a>
 #### 010-05. VER-SLP-104 no sirve como validación
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: corregir la ficha, o buscar otro caso para PESO-SAT y AGUA-EXT.
 - **Por qué quedó fuera**: «la ficha no coincide con la fuente… φ′ = 25°, no 35°… psf… 2.71 es Bishop en un círculo dado… No sirve como validación».
 - **Depende de**: decisión de la propietaria (la ficha está fuera del repositorio); caso de validación.
@@ -1849,8 +1623,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Las fichas releídas»; `CHANGELOG_v0.0.34.md`, T17.
 
 <a id="p-010-06"></a>
-#### 010-06. Interpoladores de Chugh y de Chugh modificado (el defecto del programa de referencia)
+#### 010-06. Interpoladores de Chugh y de Chugh modificado (el defecto del programa de referencia) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide y TPS e IDW bastan.
 - **Qué falta**: ofrecerlos en la rejilla.
 - **Por qué quedó fuera**: «ni Chugh ni Chugh modificado (sin fuente y no están en el núcleo)».
 - **Depende de**: fuente (sin localizar); núcleo.
@@ -1859,8 +1634,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D9, «Fuentes por conseguir» y la duda del interpolador.
 
 <a id="p-010-07"></a>
-#### 010-07. Succión: presión negativa sobre el nivel (u ≥ 0, `allow_suction` rechazado)
+#### 010-07. Succión: presión negativa sobre el nivel (u ≥ 0, `allow_suction` rechazado) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Quien quiera succión usa el método fem; u ≥ 0 es conservador.
 - **Qué falta**: la succión con superficies de agua y con la rejilla.
 - **Por qué quedó fuera**: «Sin la tensión efectiva no saturada (UNSAT-MEC, fase 4), una succión subiría la resistencia con χ = 1, y eso no tiene fuente».
 - **Depende de**: decisión de la propietaria.
@@ -1871,6 +1647,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-010-08"></a>
 #### 010-08. Desembalse rápido y exceso de presión por carga
 
+- **Plan (2026-12-17)**: spec 048, desembalse rápido (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el desembalse rápido y el exceso de presión por carga en elementos finitos.
 - **Por qué quedó fuera**: «están en el núcleo para equilibrio límite».
 - **Depende de**: núcleo, cuyas funciones (`drawdown_levels`, `drawdown_envelopes`, `excess_pore_pressure`) son de equilibrio límite según la revisión de la 019; caso de validación.
@@ -1889,8 +1666,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Fuera de alcance».
 
 <a id="p-010-10"></a>
-#### 010-10. Lo que la apertura de un `.ogr` de Slip2D no trae
+#### 010-10. Lo que la apertura de un `.ogr` de Slip2D no trae (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide y D3 ya avisa de lo que no trae.
 - **Qué falta**: la filtración (sus condiciones), el desembalse, B-bar, `allow_suction`, el agua transitoria, φb y el no drenado.
 - **Por qué quedó fuera**: D3, «dice lo que no trae».
 - **Depende de**: núcleo; los datos de Slip2D (sus condiciones van por nudo de su malla).
@@ -1901,6 +1679,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-010-11"></a>
 #### 010-11. El embalse en un lado que el nivel corta
 
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: una integración exacta.
 - **Por qué quedó fuera**: «Un lado que el nivel corta lleva la presión de sus extremos, una aproximación que la malla afina».
 - **Depende de**: nada (solo tiempo).
@@ -1911,6 +1690,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-010-12"></a>
 #### 010-12. La curva F–L/H del ej. 5 de Griffiths y Lane (1999), sin referencia
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Pedir Morgenstern (1963) para ver qué γ/γw usa su 1.85; si no se consigue o no casa, cerrar como curva medida sin referencia.
 - **Qué falta**: el 1.85 de Morgenstern como valor esperado.
 - **Por qué quedó fuera**: «G&L no dan γ/γw, así que el 1.85 de Morgenstern no se puede usar como referencia».
 - **Depende de**: fuente (Morgenstern 1963).
@@ -1919,8 +1699,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D16; `CHANGELOG_v0.0.31.md` y `CHANGELOG_v0.0.34.md`, T16.
 
 <a id="p-010-13"></a>
-#### 010-13. Fuentes no conseguidas
+#### 010-13. Fuentes no conseguidas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Pedir a la UPCT solo las que desbloquean casos: Giam y Donald, Spencer, Baker, Morgenstern, Leshchinsky y Han, Borges y Cardoso. Las de interpoladores, cerrar. Duplica 010-01/03/04/12.
 - **Qué falta**: Arai y Tagyo (1985); Spencer (1969); Baker (1980); Giam y Donald (1989); Morgenstern (1963); Bishop y Morgenstern (1960) en original; Shepard (1968); Harder y Desmarais (1972); Duchon (1976); Franke (1985); Borges y Cardoso (2002); Leshchinsky y Han (2004). Chugh: sin fuente localizada.
 - **Por qué quedó fuera**: «ninguna bloquea con las decisiones de abajo».
 - **Depende de**: fuente.
@@ -1931,6 +1712,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-010-14"></a>
 #### 010-14. Criterios de finalización sin marcar
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: marcar los cinco `[ ]`, aunque la spec está cerrada.
 - **Por qué quedó fuera**: no se dice.
 - **Depende de**: decisión de la propietaria (documental).
@@ -1953,6 +1735,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-011-01"></a>
 #### 011-01. Retorno al vértice con viscosidad, y retornos con más superficies activas que sin ella
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Pedir Rosati y Valoroso (2004) y Simo, Kennedy y Govindjee (1988); luego programar los retornos en mohr_coulomb.rs. Fallo conocido (el camino se para). Misma raíz que 011-02.
 - **Qué falta**: el retorno al vértice con viscosidad (ψ = 0) y los retornos que activan los tres planos de Mohr-Coulomb, o cuatro superficies en la esquina del corte. Hoy se rechazan y el camino se para. En el talud de Tschuchnigg el factor sigue dependiendo de la malla (1.58, 1.50 y 1.25).
 - **Por qué quedó fuera**: D16, «El vértice con ψ = 0 sigue rechazado»; los trials con más superficies «Ninguno tiene fuente, y no se programan».
 - **Depende de**: fuente (Rosati y Valoroso 2004; Simo, Kennedy y Govindjee 1988); Rust (`mohr_coulomb.rs`) además de la referencia.
@@ -1963,6 +1746,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-011-02"></a>
 #### 011-02. El término viscoso de las aristas y de los planos de Rankine, programado sin fuente
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Pedir Rosati y Valoroso (2004), Simo et al. (1988), Zienkiewicz y Cormeau (1974); si no llegan, dejarlo como regla propia apoyada en de Souza Neto ecs. 16.91–16.92. Raíz de 011-01/03.
 - **Qué falta**: una fuente para Mohr-Coulomb con varias superficies.
 - **Por qué quedó fuera**: «Sin fuente para Mohr-Coulomb… el único análogo es de Souza Neto, ecs. 16.91–16.92».
 - **Depende de**: fuente. Por conseguir, en el orden de la spec: Rosati y Valoroso (2004), Simo et al. (1988), Zienkiewicz, Humpheson y Lewis (1975), Zienkiewicz y Cormeau (1974), Smith y Griffiths (cap. 6). Van Langen y Vermeer (1990) y Krabbenhoft et al. (2012) «ya no hacen falta».
@@ -1971,8 +1755,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Las fuentes, comprobadas», «Por conseguir», D16 y D18; `plan.md`, «Riesgos».
 
 <a id="p-011-03"></a>
-#### 011-03. La relajación a carga constante, sin la fuente del método
+#### 011-03. La relajación a carga constante, sin la fuente del método (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Basta la identidad de cierre (D18); Zienkiewicz y Cormeau (1974) solo se buscaría junto con 011-02.
 - **Qué falta**: leer la fuente primaria del método.
 - **Por qué quedó fuera**: «Nadie lo enuncia en prosa. La fuente primaria, Zienkiewicz y Cormeau (1974), no está». Se sustituyó por la identidad de cierre (D18).
 - **Depende de**: fuente (Zienkiewicz y Cormeau 1974).
@@ -1981,8 +1766,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, tabla de fuentes y D18.
 
 <a id="p-011-04"></a>
-#### 011-04. El desvío de la relajación (hallazgo de la E4)
+#### 011-04. El desvío de la relajación (hallazgo de la E4) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Limitación aceptada por la propietaria al corregir D18–D20; κ = 1.25 ya es el de menos desvío.
 - **Qué falta**: nada que programar. Es una limitación aceptada: un punto que cambia de región al relajar acaba en otro estado admisible, no en el retorno sin viscosidad (hasta el 47 % de la corrección, con η̄ = 2G y corte).
 - **Por qué quedó fuera**: es cómo es el método; «El desvío crece con η̄ y tiende a cero con η̄ → 0».
 - **Depende de**: nada; la propietaria lo aprobó al corregir D18 a D20.
@@ -1991,8 +1777,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D18, D19 y D20 (corregidas el 2026-12-07); `CHANGELOG_v0.0.35.md`, E4.
 
 <a id="p-011-05"></a>
-#### 011-05. Hoek-Brown y los materiales con caída frágil, sin camino regularizado
+#### 011-05. Hoek-Brown y los materiales con caída frágil, sin camino regularizado (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide y el rechazo (E3) avisa; cerrar salvo que aparezca fuente viscosa de HB.
 - **Qué falta**: el camino regularizado en esas dos leyes. Hoek-Brown con su m_g = 0 por defecto lo necesitaría.
 - **Por qué quedó fuera**: «HB devuelve por Newton sin fuente viscosa… La caída frágil tiene su propio bucle (D5 bis), y mezclarlo con la relajación no tiene fuente ni caso».
 - **Depende de**: fuente; caso de validación.
@@ -2003,6 +1790,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-011-06"></a>
 #### 011-06. La meseta de colapso con flujo asociado
 
+- **Plan (2026-12-17)**: spec 044, longitud de arco y meseta de colapso (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que converjan el 013 (Tresca) con h = 0.125 m y la última fase del 009 (64 δe).
 - **Por qué quedó fuera**: es flujo asociado (RF-12) y no hay remedio con fuente; Clausen (2007, cap. 8) dice que «requires further work». Queda «para una spec propia si aparece una fuente».
 - **Depende de**: fuente.
@@ -2011,8 +1799,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D26 y «La meseta con flujo asociado»; `tasks.md`, G5; `CHANGELOG_v0.0.37.md`, G5; `docs/motor/convergencia.md`.
 
 <a id="p-011-07"></a>
-#### 011-07. La malla del caso 013, como opción
+#### 011-07. La malla del caso 013, como opción (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Cumple con 0.5 m (+1.884 %) y cambiar la malla es cambiar el caso; dejar la opción anotada.
 - **Qué falta**: decidir si el caso pasa a la malla de 0.25 m.
 - **Por qué quedó fuera**: «cambiar la malla de un caso es cambiar el caso, regla 9: lo decide la propietaria… No se toca el caso: se anota como opción». Hoy cumple con 0.5 m, a +1.884 % frente al 2 %.
 - **Depende de**: decisión de la propietaria.
@@ -2021,8 +1810,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.37.md`, G5; `tasks.md`, G5.
 
 <a id="p-011-08"></a>
-#### 011-08. El tope de relajaciones en el SSR y su coste
+#### 011-08. El tope de relajaciones en el SSR y su coste (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Mantener 1000 (Griffiths y Lane), pues un tope menor cambia el criterio; el coste se dice con el resultado.
 - **Qué falta**: decidir el tope. El camino regularizado cuesta hasta 24 veces más (019 con H/40: 2 h 20 min); en el 017 con ψ = 0 tarda 10 veces más sin cambiar el factor.
 - **Por qué quedó fuera**: «Para la propietaria: dejarlo como está (el tope de Griffiths y Lane), o un tope menor… No se cambia sin su decisión».
 - **Depende de**: decisión de la propietaria.
@@ -2033,6 +1823,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-011-09"></a>
 #### 011-09. Las pruebas del 019 con H/40 que fallan, sin diagnosticar
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: saber por qué fallan las pruebas de 1.35156 y 1.35938.
 - **Por qué quedó fuera**: «no se ha diagnosticado. Cada una costaría más de una hora en un proceso».
 - **Depende de**: nada (solo tiempo).
@@ -2041,8 +1832,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.39.md`.
 
 <a id="p-011-10"></a>
-#### 011-10. Un resultado único con ψ < φ, y otros modelos
+#### 011-10. Un resultado único con ψ < φ, y otros modelos (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance; la dependencia de la malla con ψ < φ ya se dice con el resultado.
 - **Qué falta**: un resultado con ψ < φ que no dependa de la malla. Pide Cosserat, un modelo no local o endurecimiento por encima del crítico. También quedan fuera la resistencia reducida de Davis, la viscosidad como propiedad física (fluencia) y la longitud de arco.
 - **Por qué quedó fuera**: «pide cambiar el modelo… y eso es otra spec»; la longitud de arco, «fuera desde la spec 007 (D5)».
 - **Depende de**: fuente; decisión de la propietaria.
@@ -2051,8 +1843,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Fuera de alcance».
 
 <a id="p-011-11"></a>
-#### 011-11. Lo que el solver no adoptó
+#### 011-11. Lo que el solver no adoptó (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Con D6–D10 (≤14 % de ganancia, cambia el criterio); reabrir si un perfil nuevo lo pide.
 - **Qué falta**:
   - el bucle a Rust (RF-6);
   - el Newton modificado (reutilizar la factorización);
@@ -2073,6 +1866,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-011-12"></a>
 #### 011-12. El Mohr-Coulomb de Rust se cae con un NaN
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que dé un error en lugar de caerse (`unwrap` de `partial_cmp`, `mohr_coulomb.rs:621`).
 - **Por qué quedó fuera**: «es anterior a esta spec y queda anotado». Se rodeó tratando una solución no finita de `faer` como tangente singular.
 - **Depende de**: Rust.
@@ -2083,6 +1877,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-011-13"></a>
 #### 011-13. La memoria del SSR en muchos procesos
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que un SSR de malla fina en muchos procesos no se quede sin memoria (cada proceso tiene su factorización).
 - **Por qué quedó fuera**: el caso 010 se cayó «memory allocation… failed» con el banco y la suite a la vez; «Queda anotado para el SSR en muchos procesos de una malla fina».
 - **Depende de**: plataforma/CI; nada (solo tiempo).
@@ -2093,6 +1888,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-011-14"></a>
 #### 011-14. El estado de las filas de `00_INDICE.md`
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: pasar las filas de PENDIENTE a VALIDADO o CON DIFERENCIAS (14 fichas con «Resultados comparados»).
 - **Por qué quedó fuera**: «es un juicio de cada ficha, y queda para la propietaria».
 - **Depende de**: decisión de la propietaria (fuera del repositorio).
@@ -2103,6 +1899,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-011-15"></a>
 #### 011-15. El rendimiento del flujo del núcleo y del mallador
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: medir si el solver de filtración del núcleo ganaría con `faer`, y el rendimiento del mallador.
 - **Por qué quedó fuera**: «eso se pide a OGR-Core, no se toca»; los dos, en «Fuera de alcance».
 - **Depende de**: núcleo.
@@ -2111,8 +1908,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Antes de abrirla» y «Fuera de alcance».
 
 <a id="p-011-16"></a>
-#### 011-16. Una variante del caso 002 con 16 × 64 por el camino regularizado
+#### 011-16. Una variante del caso 002 con 16 × 64 por el camino regularizado (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La alternativa de D20 no se eligió; RF-10 ya está en la suite (test_nonassociated_v0016).
 - **Qué falta**: añadirla al `esperado.json` del 002.
 - **Por qué quedó fuera**: era la alternativa de D20, «decisión de la propietaria»; no se eligió, y RF-10 va en la suite.
 - **Depende de**: decisión de la propietaria.
@@ -2123,8 +1921,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 012 — fases de construcción (v0.0.40 a v0.0.44)
 
 <a id="p-012-01"></a>
-#### 012-01. Propiedades de un material por fase (RF-4)
+#### 012-01. Propiedades de un material por fase (RF-4) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Decidido fuera en D4: lo cubre D3 (un material tratado por fase) y ningún caso lo pide.
 - **Qué falta**: factores o valores de las propiedades de un material por fase.
 - **Por qué quedó fuera**: D4, «Fuera. Se cubren con D3: un material "tratado" asignado desde la fase… La rejilla de factores… no se llegó a observar con varias fases (S06)».
 - **Depende de**: decisión de la propietaria.
@@ -2163,8 +1962,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.41.md`, `CHANGELOG_v0.0.43.md` y `CHANGELOG_v0.0.44.md`.
 
 <a id="p-012-05"></a>
-#### 012-05. Fuentes de las fases
+#### 012-05. Fuentes de las fases (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Pedir Potts y Zdravković (1999) y Panet (1995); si no llegan, cerrar con D2 (el equilibrio) dicho con el resultado; el caso 024 ya cumple.
 - **Qué falta**: una fuente para el estado con que entra un elemento (relleno) y para la relajación como representación del frente en 2D.
 - **Por qué quedó fuera**: «ninguna fuente para el estado con que entra un elemento… Potts y Zdravković (1999)… no está»; D2 se apoya en el equilibrio.
 - **Depende de**: fuente (Potts y Zdravković 1999; Panet 1995; AFTES 1993).
@@ -2173,8 +1973,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «No conseguidas» y «Fuentes por conseguir».
 
 <a id="p-012-06"></a>
-#### 012-06. Casos con fases que piden otras specs
+#### 012-06. Casos con fases que piden otras specs (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No y cerrar; EXC-01 (026 D24), XFM-16 (031) y SEE-02 (sin referencia) ya están descartados. Duplica 013-08 y 014-04.
 - **Qué falta**: VER-JNT-21 (comparación con otro programa); EJ-EXC-01 (fuera también en la 026, D24: referencia de campo con parámetros incompletos); VER-XFM-16 (fuera en la 031); EJ-SEE-02 (sin referencia). Ningún caso del índice pide relleno, reactivación ni cambio de material.
 - **Por qué quedó fuera**: «que esta no cierra».
 - **Depende de**: caso de validación.
@@ -2185,6 +1986,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-012-07"></a>
 #### 012-07. Una mutación sin escribir
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: la mutación «el cambio de los ids por su lugar en la huella de `materials`».
 - **Por qué quedó fuera**: «ningún test renombra un material de una tabla».
 - **Depende de**: nada (solo tiempo).
@@ -2195,6 +1997,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-012-08"></a>
 #### 012-08. Un elemento que entra en plástico con σ = 0 y c = 0 no tiene rigidez a cortante
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: resolverlo. Es el mismo fallo de c = 0 que encontró la 016 (ver 016-01).
 - **Por qué quedó fuera**: «Es física, no del motor; las identidades del relleno son elásticas».
 - **Depende de**: Rust (la ley de Mohr-Coulomb); decisión de la propietaria.
@@ -2203,8 +2006,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `plan.md`, «Riesgos».
 
 <a id="p-012-09"></a>
-#### 012-09. Lo que la 012 dejó fuera y otras specs hicieron
+#### 012-09. Lo que la 012 dejó fuera y otras specs hicieron (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Registro histórico: lo hicieron 009, 010/017, 013–016, 019 y 028 (fases dinámicas, D4).
 - **Qué falta**: nada, salvo lo que se indica:
   - los elementos estructurales: specs 013 a 016;
   - el agua por fase: specs 010 y 017;
@@ -2222,6 +2026,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-013-01"></a>
 #### 013-01. Vigas en axisimetría
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Pedir Zingoni (1997) para la lámina de revolución y construir VER-STR-10; si no llega, cerrar con el rechazo.
 - **Qué falta**: la lámina de revolución, con su esfuerzo circunferencial.
 - **Por qué quedó fuera**: D12, «el motor rechaza vigas en axisimetría… Sin fuente (Zingoni no está) y sin caso de la fase».
 - **Depende de**: fuente (Zingoni 1997); caso de validación.
@@ -2230,8 +2035,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec/completed/013-revestimientos/spec.md`, D12 y dudas 7 y 8.
 
 <a id="p-013-02"></a>
-#### 013-02. Tipos y opciones de revestimiento fuera (RF-10)
+#### 013-02. Tipos y opciones de revestimiento fuera (RF-10) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso los pide y dos no tienen fuente.
 - **Qué falta**: pretensado, holgura de deslizamiento, propiedades por fase, hormigón armado y cercha de cable.
 - **Por qué quedó fuera**: D8, «Ningún caso de la fase pide los otros». Además, «Hormigón armado y holgura de deslizamiento: sin fuente en el catálogo».
 - **Depende de**: fuente; caso de validación.
@@ -2240,8 +2046,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D8, RF-10 y duda 6.
 
 <a id="p-013-03"></a>
-#### 013-03. Sin residual en las capas; cortante elástico
+#### 013-03. Sin residual en las capas; cortante elástico (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide y Owen y Hinton (1980) falta.
 - **Qué falta**: la residual de las capas que RF-4 pedía, y la plastificación por cortante.
 - **Por qué quedó fuera**: D6, «Sin residual… La caída a residual no tiene caso que la pida y es un problema frágil (spec 008)»; «El cortante, elástico».
 - **Depende de**: fuente (Owen y Hinton 1980/1986, sin conseguir); caso de validación.
@@ -2252,6 +2059,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-013-04"></a>
 #### 013-04. El momento del caso 025 es solo informativo
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: comprobar la hipótesis de por qué M no se acerca a la fuente (−12.6 % de max|M|). La ec. (A.24b) de la fuente usaría la curvatura (u″ + u)/R² sin la parte de la extensión del anillo.
 - **Por qué quedó fuera**: «hipótesis, sin comprobar». **Decidido**: el caso valida N y la cara traccionada, y M es una comparación informativa.
 - **Depende de**: fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada).
@@ -2270,8 +2078,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D4 y «Fuera de alcance».
 
 <a id="p-013-06"></a>
-#### 013-06. El suelo de redondeo con vigas
+#### 013-06. El suelo de redondeo con vigas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Limitación dicha en docs/motor/vigas.md; los casos 025 y 026 ya van a 1e-8.
 - **Qué falta**: nada que hacer; es una limitación dicha. La tolerancia de fase de 1e-10 no se alcanza con vigas, y los casos 025 y 026 pasaron a 1e-8 antes de medir.
 - **Por qué quedó fuera**: regla 6.
 - **Depende de**: nada.
@@ -2282,6 +2091,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-013-07"></a>
 #### 013-07. El coste de las capas en Python y la rama de Rust
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: medir el coste de las 100 capas por punto. El plan decía «se mide en la T6» y no consta medido. Si el coste lo pidiera, la rama corta de Rust.
 - **Por qué quedó fuera**: D11, «Si el coste lo pidiera, se mediría y se propondría la rama corta».
 - **Depende de**: Rust.
@@ -2290,8 +2100,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D11; `plan.md`, «Riesgos».
 
 <a id="p-013-08"></a>
-#### 013-08. Casos que piden vigas y son de otras specs
+#### 013-08. Casos que piden vigas y son de otras specs (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Cada caso está en su spec: STR-11 fuera (016), DYN-03 en la 028, THM-16 caso 079 (030), XFM-16 (031), EXC-01 (026 D24), CON-02 (019). Comprobar que DYN-04/15 tienen entrada de la 028.
 - **Qué falta**:
   - VER-STR-11: comparación con otro programa; necesita Drucker-Prager; la 016 lo deja fuera;
   - VER-DYN-03, -04 y -15, y VER-THM-16: fase 7;
@@ -2306,8 +2117,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Validación numérica».
 
 <a id="p-013-09"></a>
-#### 013-09. Fuentes no conseguidas
+#### 013-09. Fuentes no conseguidas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Pedir Zingoni (1997) (STR-10); Flügge (1966) solo para 013-04. Owen y Hinton y Zienkiewicz-Taylor vol. 2, cerrar si 013-03 se cierra. Duplica 013-01/03/04.
 - **Qué falta**: Owen y Hinton (1980/1986); Zingoni (1997); Flügge (1966); Zienkiewicz y Taylor, vol. 2. Carranza-Torres (2004) es una nota no publicada y no se cita.
 - **Por qué quedó fuera**: «ninguna bloquea».
 - **Depende de**: fuente.
@@ -2318,8 +2130,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 014 — bulones (v0.0.49 a v0.0.52)
 
 <a id="p-014-01"></a>
-#### 014-01. El cable de cordón simple (RF-4)
+#### 014-01. El cable de cordón simple (RF-4) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide y los cuatro tipos bastan.
 - **Qué falta**: el tipo de bulón de cable.
 - **Por qué quedó fuera**: D1, «sin formulación en el manual ni sus fuentes… pide la ley de Moosavi (1997), que no está».
 - **Depende de**: fuente (Moosavi 1997, tesis).
@@ -2328,8 +2141,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec/completed/014-bulones/spec.md`, D1, RF-4 y duda 3.
 
 <a id="p-014-02"></a>
-#### 014-02. Bulones en axisimetría
+#### 014-02. Bulones en axisimetría (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Rechazo decidido en D12 (sería otro elemento, un anillo) y ningún caso lo pide.
 - **Qué falta**: bulones en axisimetría (serían anillos).
 - **Por qué quedó fuera**: D12, «Un bulón en axisimetría sería un anillo: otro elemento, sin caso».
 - **Depende de**: caso de validación.
@@ -2340,6 +2154,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-014-03"></a>
 #### 014-03. Clavos en el SSR
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Pedir Pockoski y Duncan (2000) para VER-SLP-99; si no llega, cerrar (es una comparación y el clavo ya entra sin reducir).
 - **Qué falta**: el caso VER-SLP-99. No encontrado resuelto: la spec 020 dice que los clavos «son soporte de la fase 3».
 - **Por qué quedó fuera**: D10, «VER-SLP-99 (SSR, comparación) es de la 020».
 - **Depende de**: fuente (Pockoski y Duncan 2000); caso de validación.
@@ -2348,8 +2163,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D10 y «Consecuencias» (spec 020).
 
 <a id="p-014-04"></a>
-#### 014-04. Puntales y forjados de EJ-EXC-01
+#### 014-04. Puntales y forjados de EJ-EXC-01 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: EJ-EXC-01 fuera en la 026 D24 (referencia de campo incompleta); el puntal ya es el anclado. Duplica 012-06 y 013-08.
 - **Qué falta**: el caso EJ-EXC-01 y decidir si los forjados son apoyos, vigas o puntales (duda 6).
 - **Por qué quedó fuera**: D10, «EJ-EXC-01 (no drenado) es de la fase 5». La 026 también lo deja fuera (D24).
 - **Depende de**: caso de validación (referencia de campo).
@@ -2358,8 +2174,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D10 y duda 6.
 
 <a id="p-014-05"></a>
-#### 014-05. La interacción bulón-junta (Dight 1982)
+#### 014-05. La interacción bulón-junta (Dight 1982) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Aplazado ya en 015 y 031, ningún caso lo pide y falta la fuente.
 - **Qué falta**: la resistencia de pasador de un bulón que cruza una junta. Sigue aplazado en la 015 (D1) y en la 031 («el bulón-junta sigue aplazado desde la 015»).
 - **Por qué quedó fuera**: «spec 015».
 - **Depende de**: fuente (Dight 1982; Grasselli 2005); caso de validación.
@@ -2368,8 +2185,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Fuera de alcance» y «Consecuencias».
 
 <a id="p-014-06"></a>
-#### 014-06. VER-STR-21, solo comparación
+#### 014-06. VER-STR-21, solo comparación (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Aceptado por la propietaria como comparación; aun con Carranza-Torres el motivo sigue (carga puntual en 2D no converge a la repartida).
 - **Qué falta**: validar STR-21. El caso 029 queda como comparación, y su banda escrita antes de medir no se cumplió (aceptado por la propietaria).
 - **Por qué quedó fuera**: un bulón atado en un punto es una carga puntual en 2D, y la solución discreta no converge a la repartida. Además, «Carranza-Torres (2002/2009) no se ha podido conseguir».
 - **Depende de**: fuente (Carranza-Torres 2002/2009).
@@ -2378,8 +2196,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, cabecera y D15; `CHANGELOG_v0.0.52.md`.
 
 <a id="p-014-07"></a>
-#### 014-07. Sin residual en la interfaz; acero sin límite a compresión
+#### 014-07. Sin residual en la interfaz; acero sin límite a compresión (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente ni caso que lo pida.
 - **Qué falta**: la residual de la adherencia y un límite del acero a compresión.
 - **Por qué quedó fuera**: D3, «la caída de la adherencia no tiene ni fuente ni caso»; D4, «A compresión, elástica sin límite».
 - **Depende de**: fuente; caso de validación.
@@ -2388,8 +2207,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D3 y D4.
 
 <a id="p-014-08"></a>
-#### 014-08. Un patrón de soportes común sobre polilíneas
+#### 014-08. Un patrón de soportes común sobre polilíneas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No hasta que Slip2D lo pida.
 - **Qué falta**: compartir con Slip2D el patrón sobre polilíneas.
 - **Por qué quedó fuera**: «si más adelante los dos programas compartieran un patrón sobre polilíneas, sería una petición a OGR-Core con este código como evidencia».
 - **Depende de**: núcleo; decisión de la propietaria.
@@ -2398,8 +2218,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «El núcleo y OGR Slip2D».
 
 <a id="p-014-09"></a>
-#### 014-09. Fuentes no conseguidas y lo que quedó fuera
+#### 014-09. Fuentes no conseguidas y lo que quedó fuera (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Pedir solo Pockoski y Duncan (2000) (SLP-99) y Carranza-Torres si hiciera falta; las demás sin caso, cerrar. Duplica 014-01/03/05/06.
 - **Qué falta**: Farmer (1975); Hyett et al. (1995, 1996); Moosavi (1997); Cook, Malkus y Plesha (la edición no casa); Pockoski y Duncan (2000); Dight (1982); la tesis de los Split Set (sin autor). También quedan fuera el bulón helicoidal y las fuerzas de equilibrio límite del núcleo.
 - **Por qué quedó fuera**: «ninguna bloquea»; «Fuera de alcance».
 - **Depende de**: fuente.
@@ -2410,8 +2231,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 015 — juntas (v0.0.53 a v0.0.57)
 
 <a id="p-015-01"></a>
-#### 015-01. La ley hiperbólica (RF-4)
+#### 015-01. La ley hiperbólica (RF-4) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Pedir Esterhuizen, Filz y Duncan (2001); si no llega, cerrar (JNT-22 es experimental).
 - **Qué falta**: el criterio hiperbólico de las juntas. La 025 también lo excluye.
 - **Por qué quedó fuera**: D1, «Esterhuizen et al. 2001, sin conseguir; JNT-22 es experimental».
 - **Depende de**: fuente (Esterhuizen, Filz y Duncan 2001); caso de validación.
@@ -2420,8 +2242,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec/completed/015-juntas/spec.md`, D1 y D16; `tasks.md`, T20 (RF-4).
 
 <a id="p-015-02"></a>
-#### 015-02. La dilatancia con límite o direccional (RF-5)
+#### 015-02. La dilatancia con límite o direccional (RF-5) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar fuente de la dilatancia con límite (p. ej. en JCZ o Barton); si no aparece, cerrar con ψ constante (JNT-23 no da los datos).
 - **Qué falta**: la dilatancia con límite de desplazamiento o con dmín y dmáx.
 - **Por qué quedó fuera**: D1, «sin fuente: ni la ficha de JNT-23 la da».
 - **Depende de**: fuente.
@@ -2432,6 +2255,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-015-03"></a>
 #### 015-03. La rigidez normal no lineal de Bandis
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: la rigidez normal que depende de la tensión.
 - **Por qué quedó fuera**: D1 y duda 10, «solo resistencia».
 - **Depende de**: fuente (Bandis, Lumsden y Barton 1983; sus ecuaciones están en JCZ, ecs. 12.18 a 12.20).
@@ -2440,8 +2264,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D1 y duda 10.
 
 <a id="p-015-04"></a>
-#### 015-04. Las redes estadísticas (RF-9)
+#### 015-04. Las redes estadísticas (RF-9) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Baecher, Lanney y Einstein 1978 y Dershowitz 1985 (Veneziano); luego pedir a OGR-Core distribuciones de orientación. Si no se consiguen.
 - **Qué falta**: las redes estadísticas (Baecher, Veneziano, Voronoi y las cruzadas), con su semilla.
 - **Por qué quedó fuera**: D1, «sin fuentes, a una spec propia»; «Spec nueva (sin número aún)».
 - **Depende de**: fuente (Baecher, Lanney y Einstein 1978; Dershowitz 1985; Veneziano); núcleo (`ogr_core.statistics` necesitaría distribuciones de orientación: «una petición al núcleo, si se abre»).
@@ -2450,8 +2275,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D1, D10 y «Consecuencias».
 
 <a id="p-015-05"></a>
-#### 015-05. Bulón-junta (RF-10)
+#### 015-05. Bulón-junta (RF-10) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Dight 1982 (y Grasselli 2005) y un caso con referencia; si no aparecen, cerrar el bulón-junta como fuera de alcance.
 - **Qué falta**: la resistencia de pasador de un bulón adherido que cruza una junta. Sigue «aplazado desde la 015» según la 031, D1.
 - **Por qué quedó fuera**: D1, «Dight 1982 sin conseguir, sin caso, transcripción dudosa: aplazado».
 - **Depende de**: fuente (Dight 1982; Grasselli 2005); caso de validación.
@@ -2471,8 +2297,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D7, «Consecuencias» y «Fuera de alcance».
 
 <a id="p-015-07"></a>
-#### 015-07. Juntas en axisimetría
+#### 015-07. Juntas en axisimetría (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Limitación dicha: el rechazo ya existe. Se reabre si llega un caso.
 - **Qué falta**: las juntas en axisimetría.
 - **Por qué quedó fuera**: D14, «Sin caso; la referencia tampoco».
 - **Depende de**: caso de validación.
@@ -2481,8 +2308,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D2 y D14.
 
 <a id="p-015-08"></a>
-#### 015-08. La «deformación inicial» de la junta del programa de referencia
+#### 015-08. La «deformación inicial» de la junta del programa de referencia (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Crouch y Starfield 1983 para la «deformación inicial»; si no, cerrar: la junta ya entra en equilibrio con la tensión inicial (D5).
 - **Qué falta**: la opción de la referencia que cierra la junta con la tensión inicial.
 - **Por qué quedó fuera**: D5, «Sin la "deformación inicial"… su fuente, Crouch y Starfield, sin conseguir».
 - **Depende de**: fuente (Crouch y Starfield).
@@ -2491,8 +2319,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D5 y duda 5.
 
 <a id="p-015-09"></a>
-#### 015-09. Los casos de juntas que no se cierran
+#### 015-09. Los casos de juntas que no se cierran (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Chen 2007/2008 y Goodman y Bray 1976; JNT-01 a -21 dependen de las redes de 015-04. VER-CON-02 ya está hecho (caso 049, spec 019): quitarlo de la lista.
 - **Qué falta**:
   - VER-STR-24 (Chen) y VER-JNT-22, fuera;
   - VER-JNT-01 a -21: SSR con juntas, «a la spec 020», donde no los encontré;
@@ -2514,8 +2343,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Fuera de alcance».
 
 <a id="p-015-11"></a>
-#### 015-11. Limitaciones que quedan dichas
+#### 015-11. Limitaciones que quedan dichas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Dejarlas como limitación con un aviso en la validación del modelo; ningún caso lo pide.
 - **Qué falta**: que una carga puntual en un vértice que una junta parte actúe sobre todas las copias, y no solo sobre el nudo. Y que un revestimiento que cruza el extremo de una junta no quede atado a uno de sus lados (la 016 no lo cambia).
 - **Por qué quedó fuera**: «Limitaciones que quedan dichas».
 - **Depende de**: nada (solo tiempo).
@@ -2524,8 +2354,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.57.md`, «Limitaciones que quedan dichas».
 
 <a id="p-015-12"></a>
-#### 015-12. El huelgo (gap) de una junta abierta
+#### 015-12. El huelgo (gap) de una junta abierta (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar una ley de huelgo publicada (p. ej. Goodman, Taylor y Brekke 1968 o un texto de mecánica de contacto); si no aparece, cerrar como limitación documentada en docs/motor/juntas.md.
 - **Qué falta**: una ley de huelgo. Hoy, abierta, es plasticidad: al cerrarse toma compresión desde la posición abierta.
 - **Por qué quedó fuera**: «Un modelo de huelgo necesitaría otra ley, que ninguna fuente leída da».
 - **Depende de**: fuente.
@@ -2536,6 +2367,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-015-13"></a>
 #### 015-13. STR-06 con desplazamiento impuesto no es robusto
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que STR-06 converja con desplazamiento impuesto. Falla por la vuelta al vértice con ψ = 0 en la iteración 0 de un escalón.
 - **Por qué quedó fuera**: decisión de la propietaria: «STR-06 se acota por carga, como hace la ficha».
 - **Depende de**: Rust (la ley de Mohr-Coulomb y su vértice); fuente.
@@ -2546,6 +2378,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-015-14"></a>
 #### 015-14. El rendimiento de una red con miles de juntas
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: medir si una red grande se malla y se calcula en un tiempo razonable. No consta medido.
 - **Por qué quedó fuera**: D13, «la 011 medirá si una red grande lo pide»; requisito no funcional.
 - **Depende de**: Rust (si lo pide).
@@ -2554,8 +2387,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D13 y «Requisitos no funcionales».
 
 <a id="p-015-15"></a>
-#### 015-15. La reducción de Barton-Bandis en el SSR sin fuente; el tope de 70° para Slip2D
+#### 015-15. La reducción de Barton-Bandis en el SSR sin fuente; el tope de 70° para Slip2D (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No desde FEM2D (es cosa de Slip2D); la reducción tan φ/F queda dicha con el resultado.
 - **Qué falta**: una fuente para la reducción (tan φ total / F en cada σn). Y, si Slip2D lo quisiera, el tope de 70° de Barton-Bandis en el núcleo (que hoy usa 75°).
 - **Por qué quedó fuera**: D11, «sin fuente propia, dicho con el resultado»; el tope, «sería una petición a OGR-Core… (anotado para la propietaria)».
 - **Depende de**: fuente; núcleo; decisión de la propietaria.
@@ -2564,8 +2398,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D11 y «El núcleo y OGR Slip2D».
 
 <a id="p-015-16"></a>
-#### 015-16. Fuentes no conseguidas
+#### 015-16. Fuentes no conseguidas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Una sola búsqueda de las fuentes de juntas listadas (Goodman 1968, Bandis 1983, Dight, Baecher, Crouch y Starfield…); lo que no aparezca, cerrar sus entradas (015-04/05/08/09/12).
 - **Qué falta**: Goodman, Taylor y Brekke (1968); Bandis et al. (1983); Deb y Das (2009, 2010); Esterhuizen et al. (2001); Chen; Dight (1982); Baecher et al. (1978); Dershowitz (1985); Veneziano; Crouch y Starfield; Goodman y Bray (1976); Jaeger y Cook (1979); Grasselli (2005).
 - **Por qué quedó fuera**: «ninguna bloquea».
 - **Depende de**: fuente.
@@ -2578,6 +2413,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-016-01"></a>
 #### 016-01. Dos fallos del motor encontrados en el caso 037
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - Mohr-Coulomb con c′ = 0 en una superficie libre: con tensión nula, en el vértice del cono, sin rigidez;
   - las juntas del geosintético con c = 0 y sin tracción: la tangente es singular en el paso 5.
@@ -2590,6 +2426,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-016-02"></a>
 #### 016-02. El SSR del caso 037, sin medir
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: medir el SSR del 037. El caso sigue en `PENDING`, con la malla a null.
 - **Por qué quedó fuera**: «La propietaria decidió comparar los círculos A y B y dejarlo como hallazgo». Además, la cara del relleno está a 39°, más que φ′ = 35° (F ≈ 0.86), y la ficha no dice cómo evita la cara.
 - **Depende de**: decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo petición).
@@ -2600,6 +2437,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-016-03"></a>
 #### 016-03. Los demás casos GEOSINT
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Leshchinsky y Han 2004 (y Borges y Cardoso 2002, con la rigidez J); si no, cerrar SLP-48 a -55 y SLP-88 como fuera.
 - **Qué falta**: los casos con geosintéticos y SSR. SLP-24 y SLP-88 son el mismo problema y dan factores distintos; SLP-48 a 55 se comparan con Leshchinsky y Han (2004).
 - **Por qué quedó fuera**: «sin rigidez ni fuente, fuera»; «Spec 020: los casos de SSR con geosintéticos… si llegan su rigidez y sus fuentes». La 020 tiene una duda abierta sobre los geosintéticos.
 - **Depende de**: fuente (Leshchinsky y Han 2004); caso de validación.
@@ -2618,8 +2456,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D11 y «Fuera de alcance».
 
 <a id="p-016-05"></a>
-#### 016-05. Los contornos absorbentes y de campo libre (la spec 028, D1, dice que entran el absorbente y el campo libre)
+#### 016-05. Los contornos absorbentes y de campo libre (la spec 028, D1, dice que entran el absorbente y el campo libre) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Resuelto por la spec 028 (D1): los contornos absorbente y de campo libre entraron allí.
 - **Qué falta**: nada, según la 028.
 - **Por qué quedó fuera**: «fase 7».
 - **Depende de**: nada.
@@ -2630,6 +2469,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-016-06"></a>
 #### 016-06. La presión de agua en la interfaz
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: la presión de agua en la interfaz. Sigue sin resolver (ver 015-06).
 - **Por qué quedó fuera**: «fase 4».
 - **Depende de**: fuente; decisión de la propietaria.
@@ -2638,8 +2478,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Fuera de alcance».
 
 <a id="p-016-07"></a>
-#### 016-07. El elemento infinito de orden superior y en axisimetría
+#### 016-07. El elemento infinito de orden superior y en axisimetría (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Zienkiewicz, Emson y Bettess 1983 o Marques y Owen 1984; si no, cerrar: el contorno lejano cubre el caso 034 con K = 0.5.
 - **Qué falta**: el elemento infinito con decaimiento 1/r² o 1/r³, y en axisimetría. Hoy, con K = 0.5, el término a⁴/r³ no se representa.
 - **Por qué quedó fuera**: «Fuera de alcance»; D1, «Solo en deformación plana».
 - **Depende de**: fuente (Zienkiewicz, Emson y Bettess 1983; Bettess y Bettess 1984; Bettess 1977/1992; Marques y Owen 1984).
@@ -2648,8 +2489,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D1, «Fuentes por conseguir» y «Fuera de alcance».
 
 <a id="p-016-08"></a>
-#### 016-08. El pilote embebido y la cabeza articulada o semirrígida
+#### 016-08. El pilote embebido y la cabeza articulada o semirrígida (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Cernica 1995 (o otra fuente del pilote embebido); si no, cerrar: STR-31 ya se resuelve como interfaz (D7).
 - **Qué falta**: el pilote embebido que cruza la malla, y una cabeza articulada o semirrígida.
 - **Por qué quedó fuera**: «sin el pilote embebido de la referencia (que cruza la malla: sin fuente)».
 - **Depende de**: fuente (Cernica 1995, no conseguida).
@@ -2658,8 +2500,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D7 y «Fuera de alcance».
 
 <a id="p-016-09"></a>
-#### 016-09. La interfaz hiperbólica del geosintético
+#### 016-09. La interfaz hiperbólica del geosintético (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Esterhuizen, Filz y Duncan 2001; si no aparece.
 - **Qué falta**: la interfaz hiperbólica del geosintético.
 - **Por qué quedó fuera**: «Esterhuizen, Filz y Duncan 2001, sin conseguir».
 - **Depende de**: fuente.
@@ -2668,8 +2511,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Fuera de alcance».
 
 <a id="p-016-10"></a>
-#### 016-10. Limitaciones dichas de la interfaz
+#### 016-10. Limitaciones dichas de la interfaz (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Limitaciones dichas: el cruce de interfaces da un error explícito, el anillo con ks = 0 es un mecanismo físico y _lined.py es un auxiliar de test; reabrir si un caso lo pide.
 - **Qué falta**:
   - dos interfaces que se cortan dan un error («sin caso», D14);
   - un anillo con ks = 0 gira como un sólido rígido, sin solución única;
@@ -2681,8 +2525,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D14; `tasks.md`, T5; `CHANGELOG_v0.0.58.md` y `CHANGELOG_v0.0.60.md`.
 
 <a id="p-016-11"></a>
-#### 016-11. Casos con contornos infinitos que se dejaron fuera
+#### 016-11. Casos con contornos infinitos que se dejaron fuera (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: STR-03/-30 ya validadas; CON-02 hecho (caso 049, spec 019); XFM-16 queda fuera por la 031 (D1) y se sigue allí; STR-11 y THM-08 sin referencia.
 - **Qué falta**:
   - VER-STR-11: comparación con otro programa, sin fuente;
   - VER-STR-03 y -30: ya validadas con contorno lejano;
@@ -2696,8 +2541,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Validación numérica».
 
 <a id="p-016-12"></a>
-#### 016-12. Fuentes no conseguidas
+#### 016-12. Fuentes no conseguidas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Una búsqueda conjunta con 015-16 (Bettess, Zienkiewicz-Emson-Bettess, Cernica, Borges y Cardoso, Leshchinsky y Han, Day y Potts); lo que no aparezca, cerrar sus entradas.
 - **Qué falta**: Bettess (1977, 1992); Zienkiewicz, Emson y Bettess (1983); Marques y Owen (1984); Pande, Beer y Williams (1990); Cernica (1995); Borges y Cardoso (2002); Leshchinsky y Han (2004); Day y Potts (1994).
 - **Por qué quedó fuera**: «Ninguna tiene copia abierta legítima (búsqueda del 2026-12-08)».
 - **Depende de**: fuente.
@@ -2710,6 +2556,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-01"></a>
 #### 017-01. Criterios de finalización sin marcar
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: marcar los seis `[ ]`, aunque la spec está cerrada.
 - **Por qué quedó fuera**: no se dice.
 - **Depende de**: decisión de la propietaria (documental).
@@ -2720,6 +2567,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-02"></a>
 #### 017-02. VER-GW-04 (presa con dren de pie) deja de ser caso de cierre
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Harr 1990 y Raudkivi y Callander 1976; si no, cerrar GW-04 como comparación aproximada (la superficie libre ya se valida con el 040).
 - **Qué falta**: el caso GW-04.
 - **Por qué quedó fuera**: D15, «referencia aproximada, errata, k(ψ) sin documentar».
 - **Depende de**: fuente (Harr 1990; Raudkivi y Callander 1976); caso de validación.
@@ -2730,6 +2578,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-03"></a>
 #### 017-03. VER-GW-12, -13 y -16, sin hacer
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Harr 1990 (Vedernikov) y Davis y DeWiest 1966; la parte de Dupuit de GW-13/-16 podría deducirse como Thiem si la fuente no llega.
 - **Qué falta**: estos tres casos. La 018 (D17) eligió otros, así que siguen sin hacer.
 - **Por qué quedó fuera**: D15, «a la 018 o a una spec posterior».
 - **Depende de**: fuente (Vedernikov 1934, en Harr 1990; Davis y DeWiest 1966, Dupuit); caso de validación.
@@ -2738,8 +2587,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D15 y «Consecuencias».
 
 <a id="p-017-04"></a>
-#### 017-04. Otros casos de agua de la tabla, sin tratar
+#### 017-04. Otros casos de agua de la tabla, sin tratar (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Harr 1990, Streeter 1948 y Duncan y Wright 2005; cerrar GW-05, -09 y -11 (solo comparación con otro programa).
 - **Qué falta**:
   - VER-GW-01 (Harr 1990) y VER-GW-02 (Streeter 1948);
   - VER-SLP-37, -40 y -114 (SSR con flujo; Duncan y Wright 2005);
@@ -2753,6 +2603,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-05"></a>
 #### 017-05. El caso 041 (SLP-36), comparación incompleta
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el F de OGR Slip2D en el mismo modelo, y la malla de 8 ft. Con 8 ft el pool de procesos murió (`BrokenProcessPool`).
 - **Por qué quedó fuera**: «OGR Slip2D, sin medir (su ventana no estaba abierta)»; «Sin investigar más: para una spec del rendimiento o para cuando se mida el 041 más fino».
 - **Depende de**: caso de validación (k, k(ψ) y las condiciones no están documentados); nada (solo tiempo).
@@ -2761,8 +2612,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.66.md`; `tasks.md`, T15.
 
 <a id="p-017-06"></a>
-#### 017-06. La permeabilidad variable en el espacio (PERM-VAR)
+#### 017-06. La permeabilidad variable en el espacio (PERM-VAR) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Los materiales por capas lo cubren; cerrar EJ-SEE-03/04 por esa vía.
 - **Qué falta**: un campo de permeabilidad que varía en el espacio.
 - **Por qué quedó fuera**: D17, «sin referencia; un campo por capas es lo mismo que materiales por capas».
 - **Depende de**: caso de validación.
@@ -2773,6 +2625,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-07"></a>
 #### 017-07. Condiciones de flujo que el núcleo no tiene
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: la infiltración vertical, la altura total que varía linealmente a lo largo de un contorno y la presión intersticial impuesta.
 - **Por qué quedó fuera**: D17, «ningún caso».
 - **Depende de**: núcleo.
@@ -2781,8 +2634,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D17 y «Lo que no tiene, visto».
 
 <a id="p-017-08"></a>
-#### 017-08. Juntas permeables o impermeables (JUNTA-HID)
+#### 017-08. Juntas permeables o impermeables (JUNTA-HID) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Dependía de abrir XFM-13, y ninguna spec lo abre (plan de cierre, §1).
 - **Qué falta**: que una junta corte el agua o la conduzca. Solo la 019 (D13) hace impermeable una junta entre elementos acoplados.
 - **Por qué quedó fuera**: D1 y D17, «la junta no corta el agua»; ningún caso.
 - **Depende de**: caso de validación; fuente.
@@ -2791,8 +2645,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D1, D17 y «Fuera de alcance».
 
 <a id="p-017-09"></a>
-#### 017-09. El modelo k(ψ) *Simple*
+#### 017-09. El modelo k(ψ) *Simple* (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar la definición del modelo Simple en la documentación del programa de referencia; si no hay fuente, cerrar: llega como k(ψ) constante y se dice.
 - **Qué falta**: el modelo *Simple*, que es el defecto de la referencia.
 - **Por qué quedó fuera**: D4, «el núcleo lo declara convención sin fuente».
 - **Depende de**: fuente.
@@ -2801,8 +2656,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D4 y D14.
 
 <a id="p-017-10"></a>
-#### 017-10. Drenes y pozos
+#### 017-10. Drenes y pozos (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide salvo XFM-13, que no se abre; con esta se cierran 019-09 y 036-02.
 - **Qué falta**: drenes y pozos. La 019 (D18) deja los drenes fuera; la 031 dice «DREN, que ninguna spec tiene».
 - **Por qué quedó fuera**: «DREN solo lo pide VER-XFM-13… POZO, ningún caso».
 - **Depende de**: caso de validación.
@@ -2813,6 +2669,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-11"></a>
 #### 017-11. Flujo con cuadriláteros
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: el flujo sobre una malla de cuadriláteros. En la 021 (D12) se niega, porque el flujo del núcleo sigue en triángulos.
 - **Por qué quedó fuera**: «flujo con cuadriláteros (spec 021)».
 - **Depende de**: núcleo.
@@ -2821,8 +2678,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Fuera de alcance»; spec 021, D12.
 
 <a id="p-017-12"></a>
-#### 017-12. Permeabilidad función de la deformación
+#### 017-12. Permeabilidad función de la deformación (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso con referencia lo pide.
 - **Qué falta**: una permeabilidad que depende de la deformación.
 - **Por qué quedó fuera**: «EJ-SEE-02, sin referencia».
 - **Depende de**: caso de validación.
@@ -2831,8 +2689,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Fuera de alcance».
 
 <a id="p-017-13"></a>
-#### 017-13. `TI-GRAV` con un material de flujo que pesa saturado
+#### 017-13. `TI-GRAV` con un material de flujo que pesa saturado (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Mantener la negativa con su motivo y cerrar (ningún caso lo pide).
 - **Qué falta**: el campo gravitatorio con la superficie real cuando un material de flujo pesa saturado. Hoy se niega.
 - **Por qué quedó fuera**: «habría que resolver el flujo antes y seguir su isolínea p = 0… Se niega con su motivo, sin inventar un criterio. Ningún caso… lo pide».
 - **Depende de**: decisión de la propietaria; caso de validación.
@@ -2843,6 +2702,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-14"></a>
 #### 017-14. La sección de descarga con superficie libre no conserva la masa
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: una integral de sección conservativa donde la superficie libre corta un triángulo (hasta un 10 % de diferencia entre verticales).
 - **Por qué quedó fuera**: el caso 040 se mide por las reacciones, que es la medida conservativa.
 - **Depende de**: nada; núcleo (kr por elemento).
@@ -2853,6 +2713,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-15"></a>
 #### 017-15. Las condiciones de filtración de Slip2D no se traen
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: traer las condiciones de filtración de un `.ogr`.
 - **Por qué quedó fuera**: D14, «van por nudo de su malla».
 - **Depende de**: núcleo; Slip2D.
@@ -2871,8 +2732,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `pedido_ogr_core_flujo.md`; `CHANGELOG_v0.0.68.md` y `CHANGELOG_v0.0.73.md`.
 
 <a id="p-017-17"></a>
-#### 017-17. La fila de FEM2D en `docs/consumidores.md` de OGR-Core
+#### 017-17. La fila de FEM2D en `docs/consumidores.md` de OGR-Core (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La fila de FEM2D en docs/consumidores.md de OGR-Core ya dice v0.2.26 (su v0.0.73), la etiqueta vigente; nada que corregir hoy.
 - **Qué falta**: poner al día esa fila.
 - **Por qué quedó fuera**: «la corrige la sesión de OGR-Core».
 - **Depende de**: núcleo.
@@ -2883,6 +2745,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-18"></a>
 #### 017-18. El test de reloj del caso 005 falla
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que pase `test_gui_interpret_v0015::test_case_005` (primera apertura ≤ 1 s); mide 1.03–1.39 s. Sigue fallando en la 020 (tasks) y en v0.0.153.
 - **Por qué quedó fuera**: «la máquina… No se toca su umbral; se dice».
 - **Depende de**: plataforma/CI.
@@ -2891,8 +2754,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.65.md` y `CHANGELOG_v0.0.66.md`; `tasks.md`, T12.
 
 <a id="p-017-19"></a>
-#### 017-19. Fuentes no conseguidas
+#### 017-19. Fuentes no conseguidas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Una búsqueda de fuentes del agua (Harr 1990, Davis y DeWiest 1966, Duncan y Wright 2005, Fredlund y Rahardjo 1993…); unir con 018-16; lo que no aparezca, cerrar sus casos.
 - **Qué falta**: Rushton y Redshaw (1979); Davis y DeWiest (1966); Harr (1990); Raudkivi y Callander (1976); Vedernikov (1934); Streeter (1948); Duncan y Wright (2005); Fredlund y Rahardjo (1993); Neuman (1973); Bathe y Khoshgoftaar (1979); las de k(ψ). En `Bibliografia` no hay ninguna fuente de agua.
 - **Por qué quedó fuera**: «Ninguna bloquea».
 - **Depende de**: fuente.
@@ -2903,8 +2767,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 018 — no saturado y transitorio (v0.0.69 a v0.0.73)
 
 <a id="p-018-01"></a>
-#### 018-01. La gráfica de k(ψ) y θ(ψ) (RF-1)
+#### 018-01. La gráfica de k(ψ) y θ(ψ) (RF-1) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La propietaria ya decidió dejarlo como está (sin la gráfica de k(ψ) y θ(ψ)).
 - **Qué falta**: la gráfica en el diálogo de la propiedad hidráulica.
 - **Por qué quedó fuera**: «no se hizo (para el OK de la propietaria: la 017 tampoco la tiene)». La propietaria la deja como está.
 - **Depende de**: decisión de la propietaria.
@@ -2913,8 +2778,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec/completed/018-flujo-no-saturado-y-transitorio/spec.md`, cabecera y «Los RF, uno a uno» (RF-1); `tasks.md` (cierre).
 
 <a id="p-018-02"></a>
-#### 018-02. El balance de masa integrado en el tiempo (RF-5)
+#### 018-02. El balance de masa integrado en el tiempo (RF-5) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La propietaria ya decidió dejarlo como está; el núcleo da solo el último paso y la identidad de un paso está en los tests.
 - **Qué falta**: el balance integrado en el tiempo.
 - **Por qué quedó fuera**: D13, «fuera (el núcleo da solo el último paso)». La propietaria lo deja como está.
 - **Depende de**: núcleo.
@@ -2935,6 +2801,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-018-04"></a>
 #### 018-04. El almacenamiento derivado de la elasticidad
 
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: la consolidación desacoplada. La 019 lo dejó fuera también (019 D18: «sin un caso con referencia, sigue fuera»).
 - **Por qué quedó fuera**: D10, «a la 019. Es consolidación».
 - **Depende de**: caso de validación.
@@ -2943,8 +2810,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D10 y duda 6; spec 019, D18.
 
 <a id="p-018-05"></a>
-#### 018-05. La resistencia no saturada con φb (Fredlund) y Vanapalli
+#### 018-05. La resistencia no saturada con φb (Fredlund) y Vanapalli (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Fredlund, Morgenstern y Widger 1978 y Vanapalli et al. 1996; luego la ley en rust/; si no, cerrar con Bishop-χ.
 - **Qué falta**: la resistencia no saturada de Fredlund y la de Vanapalli.
 - **Por qué quedó fuera**: D8, «cambiarían la ley del motor (Rust)».
 - **Depende de**: Rust; fuente (Fredlund, Morgenstern y Widger 1978; Vanapalli et al. 1996).
@@ -2953,8 +2821,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D8 y D18.
 
 <a id="p-018-06"></a>
-#### 018-06. Los χ de Aitchison y de Kohgo, y las tablas de χ
+#### 018-06. Los χ de Aitchison y de Kohgo, y las tablas de χ (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Aitchison 1961 legible y Kohgo et al. 1993; si no, cerrar: CON-09 se cerró con Bishop, Bolzon, Gudehus y Khalili.
 - **Qué falta**: esos métodos de χ.
 - **Por qué quedó fuera**: D9, «Aitchison (expresión ilegible), Kohgo (su χ impreso es la derivada de ueq) y las tablas, fuera».
 - **Depende de**: fuente (Aitchison 1960/1961; Kohgo et al. 1993).
@@ -2963,8 +2832,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D9.
 
 <a id="p-018-07"></a>
-#### 018-07. χ solo en los materiales del método `fem`
+#### 018-07. χ solo en los materiales del método `fem` (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin flujo no hay campo de succión; cerrar como decisión de diseño (D8).
 - **Qué falta**: la succión en los demás métodos, que siguen con u ≥ 0.
 - **Por qué quedó fuera**: D8, «Solo en los materiales del método `fem`: la succión la da el flujo».
 - **Depende de**: decisión de la propietaria.
@@ -2973,8 +2843,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D8.
 
 <a id="p-018-08"></a>
-#### 018-08. El campo inicial por material
+#### 018-08. El campo inicial por material (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No mientras ningún caso lo pida; el estacionario de la primera fase lo cubre.
 - **Qué falta**: un campo inicial por material (seco, presión, Ru, rejilla o interpolada, como la referencia).
 - **Por qué quedó fuera**: D5, «ningún caso».
 - **Depende de**: núcleo (no lo tiene); caso de validación.
@@ -2985,6 +2856,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-018-09"></a>
 #### 018-09. Condiciones que cambian dentro de una fase
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: condiciones de flujo que son funciones del tiempo dentro de una fase.
 - **Por qué quedó fuera**: D2, «las condiciones cambian solo por fase».
 - **Depende de**: núcleo (solo etapas).
@@ -2993,8 +2865,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D2, D18 y RF-6.
 
 <a id="p-018-10"></a>
-#### 018-10. Un dominio del flujo que cambia con el tiempo
+#### 018-10. Un dominio del flujo que cambia con el tiempo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No mientras ningún caso lo pida; mantener la negativa y.
 - **Qué falta**: que los elementos activos del flujo cambien de una fase a otra en un transitorio.
 - **Por qué quedó fuera**: D2, «a una spec posterior».
 - **Depende de**: nada (solo tiempo); núcleo.
@@ -3003,8 +2876,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D2 y D18.
 
 <a id="p-018-11"></a>
-#### 018-11. Otras cosas fuera de alcance
+#### 018-11. Otras cosas fuera de alcance (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin caso.
 - **Qué falta**:
   - el peso que depende de la saturación (CON-11, modelo 3);
   - Crank-Nicolson (el esquema no se expone: Euler implícito, sin elección);
@@ -3021,6 +2895,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-018-12"></a>
 #### 018-12. La historia de un punto no admite las magnitudes del flujo
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que la historia de un punto dé las magnitudes del flujo.
 - **Por qué quedó fuera**: «Sin cambio: no lo pide ningún caso».
 - **Depende de**: nada (solo tiempo).
@@ -3031,6 +2906,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-018-13"></a>
 #### 018-13. El caso 047 (SLP-67), en `PENDING`
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el estudio de malla (hoy T6 de 4 m sin estudio) y su SSR en la suite (se mide fuera). Los estados transitorios salen un 6–14 % por debajo de la referencia.
 - **Por qué quedó fuera**: «la permeabilidad, la retención y el almacenamiento no se documentan: el caso es una comparación»; «T6 de 4 m sin estudio (comparación)».
 - **Depende de**: caso de validación (Huang y Jia 2009 no publican ks, θ(ψ) ni Ss).
@@ -3039,8 +2915,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, cabecera y D17; `tasks.md`, T14; `CHANGELOG_v0.0.72.md`.
 
 <a id="p-018-14"></a>
-#### 018-14. Casos no saturados y transitorios que no se tomaron
+#### 018-14. Casos no saturados y transitorios que no se tomaron (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Clement et al. 1996, Lam y Fredlund 1984, Fredlund y Rahardjo 1993 y Gureghian 1981; cerrar GW-05/-09/-11/-19 (comparaciones).
 - **Qué falta**:
   - VER-GW-10 (Clement et al. 1996);
   - VER-GW-06, -07, -20, -21 y -22 (Lam y Fredlund 1984; Fredlund y Rahardjo 1993);
@@ -3058,6 +2935,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-018-15"></a>
 #### 018-15. Requisitos no funcionales sin cumplir
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: las unidades de tiempo del proyecto (s, h, días) convertidas en un sitio; hoy el tiempo va fijo en segundos. Y que un transitorio largo como EJ-UNS-01 (cinco años) termine en un tiempo razonable; no consta medido.
 - **Por qué quedó fuera**: D2, «Stage.time, en segundos… las unidades del modelo son fijas».
 - **Depende de**: decisión de la propietaria; nada (solo tiempo).
@@ -3066,8 +2944,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Requisitos no funcionales» y D2.
 
 <a id="p-018-16"></a>
-#### 018-16. Fuentes no conseguidas
+#### 018-16. Fuentes no conseguidas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Una búsqueda conjunta con 017-19 (van Genuchten 1980, Fredlund y Xing 1994, Brooks y Corey 1964, Lewis y Schrefler…); las deducciones de comprobaciones/ ya bastan para 042–047.
 - **Qué falta**:
   - de las funciones y del transitorio: van Genuchten (1980); Fredlund y Xing (1994); Brooks y Corey (1964); Gardner (1958); Mualem; Fredlund y Rahardjo (1993); Celia et al. (1990); Lewis y Schrefler;
   - de la tensión efectiva y la resistencia: Bishop (1959); Khalili et al. (2004); Gudehus (1995); Bolzon et al. (1996); Kohgo et al. (1993); Aitchison; Fredlund, Morgenstern y Widger (1978); Vanapalli et al. (1996);
@@ -3084,6 +2963,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-019-01"></a>
 #### 019-01. CON-03 (Booker), por deducir
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Booker 1974 (la doble transformada); si no, cerrar CON-03 como fuera (la propietaria ya lo dejó fuera del cierre).
 - **Qué falta**: Validar la consolidación con `VER-CON-03` (faja flexible sobre una capa finita, asiento frente a Tv). No se ha deducido su solución.
 - **Por qué quedó fuera**: «su solución, una doble transformada que no está en la carpeta, queda por deducir». El manual la imprime con erratas. La propietaria la dejó fuera de los casos que cierran la spec.
 - **Depende de**: fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria.
@@ -3092,8 +2972,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec/completed/019-no-drenado-y-consolidacion/spec.md` (D17, «Consecuencias»); `tasks.md` (cierre de T14 y nota final); `spec/constitution/plan_de_desarrollo.md` (fila 019 y §Fase 4).
 
 <a id="p-019-02"></a>
-#### 019-02. Consolidación no saturada
+#### 019-02. Consolidación no saturada (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Lewis y Schrefler 1998 (§5.7) y los datos de Liakopoulos para CON-10; si no.
 - **Qué falta**: La consolidación acoplada con el suelo no saturado.
 - **Por qué quedó fuera**: «Ningún caso de esta spec las pide, o no tienen fuente». Según el RNF, el sistema deja de ser simétrico.
 - **Depende de**: fuente (Lewis y Schrefler 1998, §5.7); caso de validación.
@@ -3104,6 +2985,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-019-03"></a>
 #### 019-03. Consolidación desacoplada
 
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Los enfoques desacoplados de la consolidación.
 - **Por qué quedó fuera**: La D10 de la 018 la mandaba a la 019, pero «sin un caso con referencia, sigue fuera». Las fichas son solo una comparación interna.
 - **Depende de**: caso de validación.
@@ -3112,8 +2994,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D18, duda 9).
 
 <a id="p-019-04"></a>
-#### 019-04. α ≠ 1 y Ks (compresibilidad del grano)
+#### 019-04. α ≠ 1 y Ks (compresibilidad del grano) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar 1/M = (α − n)/Ks + n/Kw (p. ej. Detournay y Cheng 1993, o de Borst 2017 si lo da) y un caso (Mandel con α ≠ 1); si no.
 - **Qué falta**: El coeficiente de Biot distinto de 1 y el módulo del grano Ks.
 - **Por qué quedó fuera**: «ningún caso lo pide y el término (α − n)/Ks no tiene fuente en la carpeta».
 - **Depende de**: fuente; caso de validación.
@@ -3122,8 +3005,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D7, D18, nota de RF-3).
 
 <a id="p-019-05"></a>
-#### 019-05. SSR no drenado o sobre una fase acoplada
+#### 019-05. SSR no drenado o sobre una fase acoplada (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Basta el SSR sobre la fase estática posterior con el exceso congelado.
 - **Qué falta**: Calcular la reducción de resistencia sobre una fase acoplada.
 - **Por qué quedó fuera**: «Sin validación del SSR no drenado».
 - **Depende de**: caso de validación.
@@ -3132,8 +3016,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D14, D18, «Fuera de alcance»).
 
 <a id="p-019-06"></a>
-#### 019-06. Transitorio de la 018 y consolidación en el mismo modelo
+#### 019-06. Transitorio de la 018 y consolidación en el mismo modelo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: El flujo acoplado es la consolidación; mantener la negativa y.
 - **Qué falta**: Que el transitorio de la 018 y la consolidación convivan en un modelo. Hoy se niega.
 - **Por qué quedó fuera**: «el flujo acoplado es la consolidación».
 - **Depende de**: decisión de la propietaria; caso de validación.
@@ -3144,6 +3029,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-019-07"></a>
 #### 019-07. Cavitación, exceso inicial impuesto y caudal impuesto del exceso
 
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Tres cosas:
   - el corte del exceso por cavitación;
   - un exceso inicial impuesto (RF-8 se hizo solo con exceso nulo);
@@ -3155,8 +3041,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D18; «Los RF, uno a uno» de RF-6 y RF-8; D8).
 
 <a id="p-019-08"></a>
-#### 019-08. Cargas no lineales en el tiempo dentro de una fase
+#### 019-08. Cargas no lineales en el tiempo dentro de una fase (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No mientras ningún caso lo pida; varias fases con rampas ya lo aproximan.
 - **Qué falta**: Cargas que no varíen linealmente dentro de una fase de consolidación (el `C-TIEMPO` general).
 - **Por qué quedó fuera**: «Sin función del tiempo nueva»: las de CON-01, -04 y -05 son rampas o escalones.
 - **Depende de**: caso de validación; decisión de la propietaria.
@@ -3165,8 +3052,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D5, D18, duda 7).
 
 <a id="p-019-09"></a>
-#### 019-09. Drenes de mecha y fluencia secundaria
+#### 019-09. Drenes de mecha y fluencia secundaria (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Los drenes se cerraron con 017-10 (plan de cierre, §4).
 - **Qué falta**: Los drenes (`DREN`) y la fluencia secundaria.
 - **Por qué quedó fuera**: Están en «Fuera de alcance», junto con XFEM.
 - **Depende de**: fuente; caso de validación.
@@ -3177,6 +3065,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-019-10"></a>
 #### 019-10. U (grado de consolidación) como resultado
 
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Dar el grado de consolidación U como magnitud de resultados.
 - **Por qué quedó fuera**: «depende de un asiento de referencia; lo calculan los casos».
 - **Depende de**: decisión de la propietaria.
@@ -3185,8 +3074,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D11, D18, RF-9).
 
 <a id="p-019-11"></a>
-#### 019-11. Permeabilidad intrínseca y almacenamiento derivado de la elasticidad
+#### 019-11. Permeabilidad intrínseca y almacenamiento derivado de la elasticidad (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide fuera del acoplamiento con la temperatura; el almacenamiento elástico va con 018-04 (spec 041).
 - **Qué falta**: Dos cosas:
   - la permeabilidad intrínseca con la viscosidad (hoy solo conductividad en m/s);
   - el almacenamiento derivado de la elasticidad de la 018 (su D10).
@@ -3199,6 +3089,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-019-12"></a>
 #### 019-12. Término S ∂pₛ/∂t omitido
 
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: El término del agua de la fase que cambia dentro de una fase de consolidación.
 - **Por qué quedó fuera**: Se omite porque es exacto con S = 0 (el defecto). Con Kw dado, no es exacto.
 - **Depende de**: fuente; decisión de la propietaria.
@@ -3207,8 +3098,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D2).
 
 <a id="p-019-13"></a>
-#### 019-13. Restricciones de la fase acoplada
+#### 019-13. Restricciones de la fase acoplada (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La del T3 (LBB, correcta) y las juntas; Q8/Q4 acoplado solo con fuente (Lewis y Schrefler) si se quiere la malla mapeada.
 - **Qué falta**: Cuatro limitaciones de la fase acoplada:
   - no hay búsqueda lineal ni camino regularizado;
   - una junta plástica junto a un elemento acoplado se niega, y las juntas entre elementos acoplados son impermeables;
@@ -3221,8 +3113,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D3, D12, D13); `021-…/spec.md` (D12).
 
 <a id="p-019-14"></a>
-#### 019-14. Casos y fuentes no conseguidos
+#### 019-14. Casos y fuentes no conseguidos (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar Mandel (1953), Terzaghi (1923) y Lewis y Schrefler (1998) para CON-06 y las erratas de T00 §3.3; si no se consiguen, cerrar: no hacen falta para D1–D20.
 - **Qué falta**: Las fuentes de la formulación y de los casos, y los casos que se apartaron. Fuentes sin conseguir:
   - Biot (1941);
   - Lewis y Schrefler (1998);
@@ -3242,8 +3135,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` («Las fuentes», «Fuentes por conseguir», D18).
 
 <a id="p-019-15"></a>
-#### 019-15. Dinámico y licuefacción
+#### 019-15. Dinámico y licuefacción (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance: haría falta una ley con fuente (p. ej. Beaty y Byrne 2011, UBCSand) y un caso.
 - **Qué falta**: La licuefacción (`LICUEF`) y el no drenado en dinámico.
 - **Por qué quedó fuera**: «Fuera de alcance» (fase 7). El dinámico se hizo en la 028 (resuelto en spec 028). La licuefacción sigue fuera: la 028 (D28) la deja para «una spec propia».
 - **Depende de**: fuente; caso de validación.
@@ -3252,8 +3146,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` («Fuera de alcance»); `028-dinamico/spec.md` (D19, D28).
 
 <a id="p-019-16"></a>
-#### 019-16. Hallazgos aceptados (sin acción)
+#### 019-16. Hallazgos aceptados (sin acción) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hallazgos aceptados y anotados en los changelogs v0.0.74 y v0.0.77; nada que programar.
 - **Qué falta**: Nada que programar. Quedan anotados:
   - la horquilla del colapso del 051 depende también de las fases;
   - una placa demasiado rígida deja el residuo en el redondeo (049);
@@ -3270,6 +3165,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-020-01"></a>
 #### 020-01. La curva potencial en Rust
 
+- **Plan (2026-12-17)**: spec 045, las leyes de Python a Rust (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Llevar la ley de la curva potencial (tipo 4) a `rust/`.
 - **Por qué quedó fuera**: «AGENTS.md: un cambio en `rust/` lo elige ella». Se haría en una rama `dev/…`. El caso 055 tarda una hora por búsqueda.
 - **Depende de**: Rust; decisión de la propietaria.
@@ -3278,8 +3174,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-complementos-ssr/spec.md` (D10, D21, segunda vuelta de D10); `CHANGELOG_v0.0.78.md`.
 
 <a id="p-020-02"></a>
-#### 020-02. Otras formas de grieta
+#### 020-02. Otras formas de grieta (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La discreta ya se dibuja como junta (decirlo en la ayuda) y la franja sustituida es otro modelo.
 - **Qué falta**: Dos formas de grieta:
   - la grieta discreta (con juntas);
   - la grieta que quita la franja y la sustituye por su peso como carga.
@@ -3292,6 +3189,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-020-03"></a>
 #### 020-03. Agua de la grieta por nivel freático o piezométrica
 
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Que el agua de la grieta siga el nivel freático o una piezométrica.
 - **Por qué quedó fuera**: «el nivel freático y la piezométrica del núcleo, fuera». Al abrir un `.ogr` de Slip2D, «No viene, y se dice».
 - **Depende de**: caso de validación; decisión de la propietaria.
@@ -3300,8 +3198,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-…/spec.md` (D3, D20, D21).
 
 <a id="p-020-04"></a>
-#### 020-04. Alcance del sismo
+#### 020-04. Alcance del sismo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No sin un caso que lo pida.
 - **Qué falta**: Tres cosas:
   - el sismo sobre las cargas, los revestimientos, los bulones, las juntas y el agua embalsada;
   - la presión hidrodinámica;
@@ -3315,6 +3214,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-020-05"></a>
 #### 020-05. El dominio del pseudoestático
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Que cada caso nuevo con sismo mida la extensión de su dominio. La fuerza de masa actúa también en el terreno lejano.
 - **Por qué quedó fuera**: Es una nota de la segunda vuelta: «un caso nuevo con sismo mide su dominio (como el 018)».
 - **Depende de**: caso de validación; fuente (Kontoe, Pelecanos y Potts 2013, leído solo por su resumen).
@@ -3323,8 +3223,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-…/spec.md` (segunda vuelta, D6); `CHANGELOG_v0.0.82.md`.
 
 <a id="p-020-06"></a>
-#### 020-06. c y W de la curva potencial
+#### 020-06. c y W de la curva potencial (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Comprobar que al abrir el .ogr se avisa de que llega elástico y cerrar. Antes, comprobar en la spec 042 que al abrir el .ogr se avisa de que la curva potencial llega elástica.
 - **Qué falta**: La curva potencial con c ≠ 0 o W ≠ 0.
 - **Por qué quedó fuera**: Esos valores «dejan la envolvente sin vértice en el eje y ningún caso los usa». Al abrir un `.ogr` con ellos, el material llega elástico.
 - **Depende de**: fuente; caso de validación.
@@ -3335,6 +3236,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-020-07"></a>
 #### 020-07. Propiedades variables
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Cuatro cosas:
   - la variación de φ, de la resistencia residual y de Hoek-Brown;
   - la variación con la distancia al talud (RF-6 la pedía);
@@ -3347,8 +3249,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-…/spec.md` (D13, D14, D21).
 
 <a id="p-020-08"></a>
-#### 020-08. Otros criterios de equilibrio límite
+#### 020-08. Otros criterios de equilibrio límite (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Cero casos y son de equilibrio límite; cerrar (SHANSEP solo si un caso lo pide).
 - **Qué falta**: SHANSEP, la razón de tensión vertical, Barton-Bandis, el hiperbólico y la función por puntos (`CRIT-OTROS`).
 - **Por qué quedó fuera**: Ningún caso los pide (cero casos).
 - **Depende de**: caso de validación; fuente.
@@ -3359,6 +3262,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-020-09"></a>
 #### 020-09. Fichas de la familia no cerradas
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Duncan y Wright (2005) para SLP-45/119 y Baker (2003) para SLP-32/95; las de datos incompletos, otro programa o sin documentar (Perry), cerrar.
 - **Qué falta**: Las fichas de grieta, sismo y curva potencial que no se tomaron.
 - **Por qué quedó fuera**: Por grupos:
   - SLP-03 y SLP-72: comparación con ACADS 1(d);
@@ -3373,6 +3277,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-020-10"></a>
 #### 020-10. Clavos (SLP-99)
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Validar los clavos de suelo en el SSR.
 - **Por qué quedó fuera**: La 014 (D10) dice que «VER-SLP-99 (SSR, comparación) es de la 020». La 020 dice que los clavos son «soporte de la fase 3». Ninguna de las dos lo cerró.
 - **Depende de**: caso de validación; decisión de la propietaria.
@@ -3381,8 +3286,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-…/spec.md` («Contexto», «Fuera de alcance»); `014-bulones/spec.md` (D10).
 
 <a id="p-020-11"></a>
-#### 020-11. Geosintéticos con grieta
+#### 020-11. Geosintéticos con grieta (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: SLP-90 está «sin documentar cómo se modela» (020-09).
 - **Qué falta**: Los casos de grieta que llevan geosintéticos.
 - **Por qué quedó fuera**: Es una duda abierta del borrador («¿vienen aquí o a la fase 3?») sin una decisión que la nombre en D1–D22.
 - **Depende de**: decisión de la propietaria.
@@ -3391,8 +3297,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-…/spec.md` («Dudas abiertas»).
 
 <a id="p-020-12"></a>
-#### 020-12. Sismo dinámico, acelerogramas y Newmark
+#### 020-12. Sismo dinámico, acelerogramas y Newmark (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Es de equilibrio límite (Slip2D); el filtro y la corrección de línea base del registro sí, con fuente (Boore y Bommer 2005).
 - **Qué falta**: El análisis de Newmark (bloque deslizante) y los acelerogramas sobre el talud.
 - **Por qué quedó fuera**: Son de la fase 7. El dinámico por elementos finitos llegó con la 028 (resuelto en parte en spec 028). La 028 deja fuera el filtro y la línea base del registro.
 - **Depende de**: fuente; caso de validación.
@@ -3403,6 +3310,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-020-13"></a>
 #### 020-13. Mohr-Coulomb con c = 0 en una superficie libre
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Rigidez en el vértice del cono. Con c = 0 en una superficie libre, el motor no tiene rigidez allí y aparecen colapsos falsos. Con ψ = 0, el retorno al vértice se niega.
 - **Por qué quedó fuera**: Es un fallo conocido del motor (spec 016). Se rodeó dando al terraplén del 054 una c de 0.1 kPa.
 - **Depende de**: fuente; decisión de la propietaria.
@@ -3413,6 +3321,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-020-14"></a>
 #### 020-14. Fuentes no conseguidas
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Buscar Duncan y Wright (2005), Gibson (1967) y Baker (2003) primero; las demás, si no se consiguen, cerrar con lo deducido en comprobaciones/.
 - **Qué falta**: Las fuentes de los casos y de las funciones:
   - Gibson (1967);
   - Craig (1997);
@@ -3435,6 +3344,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-020-15"></a>
 #### 020-15. Hallazgos aceptados y observaciones técnicas
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Nada que programar. Quedan anotados:
   - el borde del 054 a, aceptado hasta un 5.5 % (resuelto en v0.0.82);
   - el 056, que pasó al equilibrio límite del mismo modelo (resuelto en v0.0.82);
@@ -3452,6 +3362,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-021-01"></a>
 #### 021-01. Plasticidad con cuadriláteros
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Abrir con cuadriláteros:
   - Drucker-Prager, Hoek-Brown y la curva potencial con Q4 y Q8 (hoy solo con T6);
   - Mohr-Coulomb con Q4 en axisimetría.
@@ -3464,8 +3375,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `021-cuadrilateros-y-malla-mapeada/spec.md` (D6); `CHANGELOG_v0.0.87.md` («Lo demás»).
 
 <a id="p-021-02"></a>
-#### 021-02. Lo que se niega con cuadriláteros
+#### 021-02. Lo que se niega con cuadriláteros (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La malla mapeada con T6 lo cubre; cerrar. El flujo pediría Q4/Q8 a OGR-Core.
 - **Qué falta**: Con Q4 y Q8 se niegan juntas, interfaces estructurales, pilotes, geosintéticos, elementos infinitos, bulones, revestimientos, el flujo por elementos finitos (`fem`) y la consolidación.
 - **Por qué quedó fuera**: «Ningún caso de la spec los usa con cuadriláteros; cada uno, cuando un caso lo pida». La malla de juntas parte nudos de triángulos y el flujo del núcleo es de triángulos. La XFEM de la 031 también niega los cuadriláteros.
 - **Depende de**: caso de validación. El flujo, además, depende del núcleo (es de triángulos).
@@ -3474,8 +3386,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `021-…/spec.md` (D12, RF-8, «Fuera de alcance»).
 
 <a id="p-021-03"></a>
-#### 021-03. Mallado no estructurado de cuadriláteros
+#### 021-03. Mallado no estructurado de cuadriláteros (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Owen et al. (1999, Q-Morph) o Remacle et al. (2012, Blossom-Quad); si no, cerrar: la mapeada cubre los cuadriláteros.
 - **Qué falta**: Q4 y Q8 en las mallas graduada y uniforme.
 - **Por qué quedó fuera**: «Sin fuente de mallado no estructurado de cuadriláteros».
 - **Depende de**: fuente.
@@ -3484,8 +3397,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `021-…/spec.md` (D9, «Fuera de alcance»).
 
 <a id="p-021-04"></a>
-#### 021-04. Mezcla de triángulos y cuadriláteros
+#### 021-04. Mezcla de triángulos y cuadriláteros (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin caso y obliga a cambiar la interfaz de variantes (k fija).
 - **Qué falta**: Admitir varios tipos de elemento en un modelo.
 - **Por qué quedó fuera**: «Lo que hay; sin un caso que pida la mezcla». La interfaz de las variantes pasa una k fija por llamada.
 - **Depende de**: caso de validación.
@@ -3496,6 +3410,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-021-05"></a>
 #### 021-05. Otros elementos e integraciones
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Cinco cosas:
   - el elemento de nueve nudos (Lagrange);
   - elementos de orden superior o incompatibles;
@@ -3511,6 +3426,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-021-06"></a>
 #### 021-06. Malla mapeada: limitaciones
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Tres cosas:
   - la razón de crecimiento por segmento («graduar con bloques, de momento»);
   - las ventanas con la malla `mapped` (se niegan);
@@ -3522,8 +3438,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `021-…/spec.md` («Fuera de alcance», D8, «Casos límite»); `plan.md`; `CHANGELOG_v0.0.84.md`.
 
 <a id="p-021-07"></a>
-#### 021-07. Calidad del Q8 y variante de NumPy
+#### 021-07. Calidad del Q8 y variante de NumPy (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Son decisiones ya tomadas y dichas (D7 y corrección de RF-1); nada que hacer.
 - **Qué falta**: Dos cosas:
   - el det J del Q8 es un mínimo muestreado, no exacto;
   - la variante de NumPy (la de la prueba de concepto) no sirve para cuadriláteros y no se mantiene.
@@ -3534,8 +3451,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `021-…/spec.md` (D7, RF-1); `CHANGELOG_v0.0.83.md`.
 
 <a id="p-021-08"></a>
-#### 021-08. Hallazgos aceptados
+#### 021-08. Hallazgos aceptados (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hallazgos aceptados por la propietaria el 2026-12-12; nada que programar.
 - **Qué falta**: Nada que programar. Quedan anotados:
   - el Q4 con ψ = 30° solo cumple con 64 × 256;
   - el 060 solo cumple con h0 = 0.125, fuera de la familia escrita;
@@ -3549,8 +3467,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.87.md`; `021-…/spec.md` (cabecera).
 
 <a id="p-021-09"></a>
-#### 021-09. Fuentes que completarían D6 y D8
+#### 021-09. Fuentes que completarían D6 y D8 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La spec dice «ninguna imprescindible»; reabrir con Hughes (1980) solo si se aborda B-bar (021-05).
 - **Qué falta**: Hughes (1980, B-bar); Nagtegaal, Parks y Rice (1974); Gordon y Hall (1973); Hinton y Campbell (1974).
 - **Por qué quedó fuera**: «Ninguna imprescindible».
 - **Depende de**: fuente.
@@ -3561,6 +3480,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-021-10"></a>
 #### 021-10. Casos del índice que nombran cuadriláteros
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Las fichas que piden Q4 o Q8: `EL-Q4` (STR-03, -07, -15, -21, -30; CON-10, -11; DYN-05 a -09; GW-09) y `EL-Q8` (STR-11, -18, -19; CON-07, entre otras).
 - **Por qué quedó fuera**: «Ninguno lo necesita por la física». No comprobé cuáles cerraron las specs posteriores.
 - **Depende de**: caso de validación.
@@ -3573,6 +3493,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-022-01"></a>
 #### 022-01. Las zapatas 063 y 064 fuera de tolerancia
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Que las dos zapatas con Duncan-Chang cumplan su tolerancia. 063 queda un 49 % por encima de la fuente a 1.5 t/ft². 064 se hunde entre 5 y 10 psi. Siguen así:
   - sin malla fijada;
   - pendientes en la suite (`PENDING`) con su motivo.
@@ -3587,6 +3508,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-022-02"></a>
 #### 022-02. «Seguimiento» de las fichas
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Escribir el «Seguimiento» de VER-STR-14, -15 y -29. Están fuera del repositorio, «para la propietaria».
 - **Por qué quedó fuera**: Las fichas no están en el repositorio.
 - **Depende de**: decisión de la propietaria.
@@ -3597,6 +3519,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-022-03"></a>
 #### 022-03. Duncan-Chang: lo que no se trae
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Dos cosas:
   - mantener el módulo volumétrico en rotura (quitaría la dependencia de los escalones cerca del hundimiento);
   - el ángulo de rozamiento variable con σ3 (φ0 y Δφ de Duncan et al. 1980, págs. 30–31).
@@ -3607,8 +3530,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `022-…/spec.md` (D33, «Revisión del 2026-12-13»); `CHANGELOG_v0.0.96.md`.
 
 <a id="p-022-04"></a>
-#### 022-04. Duncan-Chang con otras funciones
+#### 022-04. Duncan-Chang con otras funciones (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente ni caso; cerrar como negación dicha.
 - **Qué falta**: Duncan-Chang con el SSR, el no drenado de la 019, la consolidación, los elementos infinitos y las variaciones con la profundidad. Hoy se niega.
 - **Por qué quedó fuera**: «ni la fuente ni la spec 009 tienen regla para reducir esta ley». La fuente hace el no drenado en totales.
 - **Depende de**: fuente.
@@ -3617,8 +3541,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `022-…/spec.md` (D29).
 
 <a id="p-022-05"></a>
-#### 022-05. Otras elasticidades no lineales y viscoelásticas
+#### 022-05. Otras elasticidades no lineales y viscoelásticas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin caso ni fuente.
 - **Qué falta**: Las elasticidades no lineales de T07a §3 (el potencial en p y la degradación del corte) y las viscoelásticas.
 - **Por qué quedó fuera**: «Sin caso ni fuente».
 - **Depende de**: fuente; caso de validación.
@@ -3627,8 +3552,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `022-…/spec.md` (D11, «Fuera de alcance»).
 
 <a id="p-022-06"></a>
-#### 022-06. Anisotropía: lo que falta
+#### 022-06. Anisotropía: lo que falta (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide y la 025 cubre la resistencia por planos.
 - **Qué falta**: Cuatro cosas:
   - la plasticidad anisótropa (la ley es elástica sola);
   - la orientación punto a punto (la superficie anisótropa del núcleo);
@@ -3643,6 +3569,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-022-07"></a>
 #### 022-07. La anisótropa y Duncan-Chang en Rust
 
+- **Plan (2026-12-17)**: spec 045, las leyes de Python a Rust (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Llevar los tipos 5 y 6 a `rust/`.
 - **Por qué quedó fuera**: «sería una rama `dev/…` que ella elige». Mientras tanto, el diálogo dice que es «más lento».
 - **Depende de**: Rust; decisión de la propietaria.
@@ -3653,6 +3580,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-022-08"></a>
 #### 022-08. Banco de ensayos: lo que falta
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Tres cosas:
   - el ensayo no drenado con presión intersticial (el banco es drenado);
   - el corte directo de juntas (RF-7 de la 015);
@@ -3676,8 +3604,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `022-…/plan.md` («El banco»); `CHANGELOG_v0.0.90.md`; `CHANGELOG_v0.0.106.md`.
 
 <a id="p-022-10"></a>
-#### 022-10. Esquemas descartados
+#### 022-10. Esquemas descartados (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Esquemas medidos y rechazados (D25, D33); reabrir la sustepping solo si 022-01 lo pide.
 - **Qué falta**: La sustepping de Potts y Zdravković (ap. IX.1.6), y el Newton completo o modificado con Duncan-Chang.
 - **Por qué quedó fuera**: «No se hace» la sustepping. Los Newton se midieron y se rechazaron (ninguno pasa de 5 psi en el 064).
 - **Depende de**: decisión de la propietaria.
@@ -3686,8 +3615,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `022-…/spec.md` (D25, D33); `CHANGELOG_v0.0.96.md`.
 
 <a id="p-022-11"></a>
-#### 022-11. Fuentes no conseguidas
+#### 022-11. Fuentes no conseguidas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar Amadei (1983) y Tomlinson (2001); si no se consiguen, cerrar: el 061 está comprobado como identidad.
 - **Qué falta**: Tomlinson (2001), Amadei (1983), Lekhnitskii (1963, 1968) y Christensen (1979).
 - **Por qué quedó fuera**: «sin copia». Amadei «completaría D19».
 - **Depende de**: fuente.
@@ -3696,8 +3626,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `022-…/spec.md` («Fuentes por conseguir»).
 
 <a id="p-022-12"></a>
-#### 022-12. Hallazgos aceptados
+#### 022-12. Hallazgos aceptados (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hallazgos aceptados el 2026-12-13; Duncan-Chang ya resuelto en la parte F.
 - **Qué falta**: Nada que programar. Quedan anotados:
   - en la probeta, la deformación se impone en todos los nudos;
   - dos erratas de Jaeger, Cook y Zimmerman (5.182 y 5.191), sin uso;
@@ -3716,6 +3647,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-023-01"></a>
 #### 023-01. Variantes de Cam-Clay no hechas
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Tres cosas:
   - Cam-Clay original (RF-2);
   - G = g p0′ (la tercera opción de la fuente);
@@ -3729,6 +3661,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-023-02"></a>
 #### 023-02. T3 y Q4, y ningún caso de contorno
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Validar la ley con T3 y Q4, y con un problema de contorno. Hoy solo se valida en estados homogéneos.
 - **Por qué quedó fuera**: El flujo es isócoro y no hay prueba de bloqueo. «**Para revisión de la propietaria**: no hay un caso de contorno con esta ley en el índice».
 - **Depende de**: caso de validación; decisión de la propietaria.
@@ -3739,6 +3672,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-023-03"></a>
 #### 023-03. Cam-Clay con otras funciones
 
+- **Plan (2026-12-17)**: spec 047, Cam-Clay con la consolidación acoplada (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Cam-Clay con el SSR, el acoplamiento de la 019, los elementos infinitos, las variaciones y los valores por punto. Hoy se niega.
 - **Por qué quedó fuera**: «reducir M no tiene fuente aquí». Lo demás, «hasta que un caso lo valide».
 - **Depende de**: fuente; caso de validación.
@@ -3747,8 +3681,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `023-…/spec.md` (D13, D14, RF-10).
 
 <a id="p-023-04"></a>
-#### 023-04. Regularización del ablandamiento del lado seco
+#### 023-04. Regularización del ablandamiento del lado seco (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir una fuente de regularización (Brinkgreve 1994 o Galavi y Schweiger 2010); tratar junto con 024-04; si no, cerrar con el aviso DRY.
 - **Qué falta**: Regularizar el ablandamiento y tratar la localización.
 - **Por qué quedó fuera**: Está en «Fuera de alcance». Solo se avisa una vez de la dependencia de la malla.
 - **Depende de**: fuente.
@@ -3759,6 +3694,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-023-05"></a>
 #### 023-05. Cam-Clay en Rust
 
+- **Plan (2026-12-17)**: spec 045, las leyes de Python a Rust (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Llevar el tipo 7 a `rust/`. La identidad Python–Rust de RF-7 no se aplica.
 - **Por qué quedó fuera**: «una rama `dev/…` la elige ella».
 - **Depende de**: Rust; decisión de la propietaria.
@@ -3767,8 +3703,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `023-…/spec.md` (D1, RF-7).
 
 <a id="p-023-06"></a>
-#### 023-06. Casquete común con la 024 y la 026
+#### 023-06. Casquete común con la 024 y la 026 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Reabrir si surge un tercer uso.
 - **Qué falta**: Decidir la pieza común de la elástica volumétrica y del endurecimiento. La D22 dice «la pieza común se decide allí». Ni la 024 (sin casquete) ni la 026 (su propio casquete) la decidieron.
 - **Por qué quedó fuera**: «Sin un segundo uso no hay forma que compartir».
 - **Depende de**: decisión de la propietaria.
@@ -3777,8 +3714,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `023-…/spec.md` (D22).
 
 <a id="p-023-07"></a>
-#### 023-07. Sustepping de Sloan
+#### 023-07. Sustepping de Sloan (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin tangente consistente y Borja basta.
 - **Qué falta**: La sustepping de Sloan (1987).
 - **Por qué quedó fuera**: «No se hace … (sin tangente consistente)».
 - **Depende de**: decisión de la propietaria.
@@ -3787,8 +3725,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `023-…/spec.md` (D9).
 
 <a id="p-023-08"></a>
-#### 023-08. Fuentes no conseguidas
+#### 023-08. Fuentes no conseguidas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La spec dice que no hacen falta; las de pago quedan anotadas en «Las fuentes».
 - **Qué falta**: Peric (2006), Borja y Lee (1990), Borja (1991), Wood (1990), Roscoe y Burland (1968) y Roscoe y Schofield (1963).
 - **Por qué quedó fuera**: «de pago, sin copia local … No hacen falta».
 - **Depende de**: fuente.
@@ -3797,8 +3736,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `023-…/spec.md` («Las fuentes»).
 
 <a id="p-023-09"></a>
-#### 023-09. Hallazgos aceptados
+#### 023-09. Hallazgos aceptados (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hallazgos aceptados el 2026-12-13; nada que programar.
 - **Qué falta**: Nada que programar. Quedan anotados:
   - la tabla 13.1 del manual lleva λ y κ cambiados (anotado en S06 y en la ficha);
   - la errata de la (IX.83);
@@ -3815,6 +3755,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-024-01"></a>
 #### 024-01. El modelo de Pietruszczak y VER-CNS-01
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Pietruszczak (2010) y Schanz y Vermeer (1996); si no, cerrar VER-CNS-01 como no validable (queda la comparación 068 G).
 - **Qué falta**: El modelo del catálogo de Pietruszczak (2010): tan φ hiperbólica en la deformación desviadora, potencial logarítmico y casquete. Con él, la ficha `VER-CNS-01`, que sigue PENDIENTE. La duda 11 (el φ de la Hostun densa) también queda sin resolver.
 - **Por qué quedó fuera**: «sin el libro no hay fórmula comprobable». Los parámetros de la ficha son de otra formulación y están ajustados a curvas. La duda 11 necesita Schanz y Vermeer (1996). En la 026 se hizo con Hostun una comparación (068 G), no una validación (resuelto en parte en spec 026).
 - **Depende de**: fuente (Pietruszczak 2010; Schanz y Vermeer 1996); caso de validación.
@@ -3823,8 +3764,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `024-endurecimiento-y-ablandamiento/spec.md` (D1, D21); `CHANGELOG_v0.0.105.md`; `026-…/spec.md` (D18).
 
 <a id="p-024-02"></a>
-#### 024-02. Mecanismos y elasticidades no hechos
+#### 024-02. Mecanismos y elasticidades no hechos (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hardening Soil de la 026 ya trae casquete.
 - **Qué falta**: Cuatro cosas:
   - el casquete;
   - el corte a tracción;
@@ -3837,8 +3779,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `024-…/spec.md` (D5, D11, D23).
 
 <a id="p-024-03"></a>
-#### 024-03. La ley con otras funciones
+#### 024-03. La ley con otras funciones (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente; T3/Q4 junto con el caso de contorno de 023-02. La parte de T3 y Q4 va con el caso de contorno de Cam-Clay, 023-02 (spec 043).
 - **Qué falta**: La ley con el SSR, el acoplamiento de la 019, las variaciones y los valores por punto (hoy se niega). Además, la validación con T3 y Q4.
 - **Por qué quedó fuera**: «no hay fuente para decidir qué se reduce». T3 y Q4, «sin un caso de contorno no hay prueba de su bloqueo».
 - **Depende de**: fuente; caso de validación.
@@ -3847,8 +3790,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `024-…/spec.md` (D12, D13, D14).
 
 <a id="p-024-04"></a>
-#### 024-04. Regularización del ablandamiento
+#### 024-04. Regularización del ablandamiento (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Misma raíz que 023-04: fuente de regularización (Brinkgreve 1994 o Galavi y Schweiger 2010); si no, cerrar con el aviso SOFTENING.
 - **Qué falta**: Regularizar el ablandamiento y la localización en bandas de corte. Un túnel con εᶜ = 1 % no converge.
 - **Por qué quedó fuera**: Está en «Fuera de alcance». Es el aviso de la fuente.
 - **Depende de**: fuente.
@@ -3859,6 +3803,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-024-05"></a>
 #### 024-05. La ley en Rust y la tabla
 
+- **Plan (2026-12-17)**: spec 045, las leyes de Python a Rust (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Llevar el tipo 8 a `rust/`. Hoy una ley rehecha de su fila del archivo de resultados no integra, porque la tabla viaja con el objeto de la ley.
 - **Por qué quedó fuera**: «Ensanchar la tabla obliga a cambiar Rust (comprueba 16 columnas)».
 - **Depende de**: Rust; decisión de la propietaria.
@@ -3867,8 +3812,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `024-…/spec.md` (D1, D24); `CHANGELOG_v0.0.102.md`.
 
 <a id="p-024-06"></a>
-#### 024-06. Modelos de T07b §2 y §3
+#### 024-06. Modelos de T07b §2 y §3 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Identificar las publicaciones originales de T07b §2 y §3 y buscarlas; si no se consiguen.
 - **Qué falta**: Los modelos de rozamiento movilizado de T07b §2 y §3.
 - **Por qué quedó fuera**: Se mandaron a la 026, y la 026 (D1) también los dejó fuera por falta de publicación original.
 - **Depende de**: fuente.
@@ -3879,6 +3825,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-024-07"></a>
 #### 024-07. Probeta con las dos direcciones en deformación
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Calcular en la probeta del banco un ensayo con las dos direcciones en deformación (el de volumen constante). Sin ningún grado de libertad libre, salía «zero-size array». Es anterior a esta spec, «dicho y sin cambiar».
 - **Por qué quedó fuera**: Regla 6: se dice y no se cambia aquí.
 - **Depende de**: nada. **Posiblemente resuelto en v0.0.138** (spec 030: «La referencia resuelve una fase sin ningún grado de libertad libre»). Ese changelog no nombra la 024 ni el banco, y no lo comprobé. La D15 de la 026 dice que el banco a volumen constante «ya puede hacerse».
@@ -3889,6 +3836,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-024-08"></a>
 #### 024-08. Fuentes no conseguidas
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Misma raíz que 024-01 (Pietruszczak, Schanz y Vermeer); las demás no son imprescindibles: cerrar si no aparecen.
 - **Qué falta**: Pietruszczak (2010), Schanz y Vermeer (1996), Castro (1969), Kolymbas y Wu (1990), Alshibli y Sture (2000), Widulinski et al. (2009), Vermeer (1978, 1984) y Rowe (1962/1971).
 - **Por qué quedó fuera**: «de pago o sin copia local».
 - **Depende de**: fuente.
@@ -3897,8 +3845,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `024-…/spec.md` («Las fuentes»).
 
 <a id="p-024-09"></a>
-#### 024-09. Hallazgos aceptados
+#### 024-09. Hallazgos aceptados (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hallazgos aceptados el 2026-12-14; nada que programar.
 - **Qué falta**: Nada que programar. Quedan anotados:
   - la errata o aproximación del ritmo de κ tras la (7.4);
   - los picos de la fig. 7.3 confirmados;
@@ -3912,8 +3861,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 025 — Roca diaclasada (v0.0.106–v0.0.109)
 
 <a id="p-025-01"></a>
-#### 025-01. Rigidez propia de los planos
+#### 025-01. Rigidez propia de los planos (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin caso.
 - **Qué falta**: Que kn y ks de la propiedad de junta actúen en una familia. Sería la rigidez equivalente de JCZ, cap. 12, con la elasticidad anisótropa de la 022.
 - **Por qué quedó fuera**: «otra spec, si un caso la pide».
 - **Depende de**: caso de validación.
@@ -3922,8 +3872,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `025-roca-diaclasada/spec.md` (D4, «Fuera de alcance»).
 
 <a id="p-025-02"></a>
-#### 025-02. Otros criterios
+#### 025-02. Otros criterios (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin caso ni fuente (Mercer 2012, 2013).
 - **Qué falta**: Los criterios anisótropos de equilibrio límite de T07c §5 y el criterio hiperbólico de junta.
 - **Por qué quedó fuera**: Los de T07c §5, «sin fuente citable de elementos finitos (Mercer no está)». El hiperbólico, «015, D1: sin fuente».
 - **Depende de**: fuente (Mercer 2012, 2013).
@@ -3932,8 +3883,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `025-…/spec.md` (D3, D7).
 
 <a id="p-025-03"></a>
-#### 025-03. Orientación, axisimetría, agua y más familias
+#### 025-03. Orientación, axisimetría, agua y más familias (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide.
 - **Qué falta**: Cinco cosas:
   - la orientación desde el buzamiento y su dirección;
   - la superficie anisótropa del núcleo;
@@ -3947,8 +3899,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `025-…/spec.md` (D3, D6, D14, «Fuera de alcance»).
 
 <a id="p-025-04"></a>
-#### 025-04. La ley con otras funciones
+#### 025-04. La ley con otras funciones (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No sin caso.
 - **Qué falta**: Tres cosas:
   - la ley con el acoplamiento de la 019, las variaciones y los valores por punto;
   - el término viscoso de la 011 en la matriz;
@@ -3962,6 +3915,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-025-05"></a>
 #### 025-05. La ley en Rust
 
+- **Plan (2026-12-17)**: spec 045, las leyes de Python a Rust (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Llevar el tipo 9 a `rust/`.
 - **Por qué quedó fuera**: «La tabla tiene 16 columnas y Rust comprueba el ancho».
 - **Depende de**: Rust; decisión de la propietaria.
@@ -3970,8 +3924,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `025-…/spec.md` (D13).
 
 <a id="p-025-06"></a>
-#### 025-06. El algoritmo sin una fuente que lo describa entero
+#### 025-06. El algoritmo sin una fuente que lo describa entero (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar Zienkiewicz y Pande (1977) y Azami et al. (2012); si no se consiguen, cerrar como hallazgo aceptado (defensas y mínimos cuadrados).
 - **Qué falta**: Una fuente del retorno de una roca con planos difuminados. Con flujo no asociado, el conjunto activo puede no ser único. Se añadieron dos defensas y mínimos cuadrados como último recurso.
 - **Por qué quedó fuera**: Zienkiewicz y Pande (1977) y Azami et al. (2012) no están. Queda como hallazgo aceptado.
 - **Depende de**: fuente.
@@ -3982,6 +3937,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-025-07"></a>
 #### 025-07. Q8 con una matriz de Hoek-Brown
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Ensayar la roca diaclasada con matriz de Hoek-Brown en Q8.
 - **Por qué quedó fuera**: Hoek-Brown solo está validado con T6, y la roca diaclasada hereda lo de su matriz.
 - **Depende de**: caso de validación.
@@ -3992,6 +3948,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-025-08"></a>
 #### 025-08. Comparación entre la junta difuminada y la discreta
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Comparar en una misma columna la junta difuminada con la discreta.
 - **Por qué quedó fuera**: «se deja al investigador (H3), sin caso».
 - **Depende de**: caso de validación.
@@ -4000,8 +3957,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `025-…/spec.md` (D2).
 
 <a id="p-025-09"></a>
-#### 025-09. Postproceso y núcleo
+#### 025-09. Postproceso y núcleo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No armonizar (dos métodos, dicho) y dibujar los planos solo si se pide.
 - **Qué falta**: Dos cosas:
   - el postproceso no dibuja los planos;
   - Barton-Bandis del núcleo (tope de 75°, pendiente por diferencias) es distinto del de la 015 (70°) y no se armoniza.
@@ -4012,8 +3970,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `025-…/spec.md` (D21, D23); `CHANGELOG_v0.0.106.md`.
 
 <a id="p-025-10"></a>
-#### 025-10. Fuentes no conseguidas
+#### 025-10. Fuentes no conseguidas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Zienkiewicz y Pande 1977; Azami et al. 2012; Bandis et al. 1983; Hoek 1983; Pande et al. 1990. Nada lo pide: si no se consiguen, cerrar (JCZ y de Souza Neto bastan).
 - **Qué falta**: Zienkiewicz y Pande (1977); Azami, Yacoub y Curran (2012); Bandis, Lumsden y Barton (1983); Hoek (1983); Pande, Beer y Williams (1990).
 - **Por qué quedó fuera**: «de pago … sin copia».
 - **Depende de**: fuente.
@@ -4022,8 +3981,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `025-…/spec.md` («Las fuentes»).
 
 <a id="p-025-11"></a>
-#### 025-11. Hallazgos aceptados
+#### 025-11. Hallazgos aceptados (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hallazgos aceptados el 2026-12-14 y anotados en los changelogs; nada que programar.
 - **Qué falta**: Nada que programar. Quedan anotados:
   - la errata de rótulos de la Fig. 4.18 de JCZ;
   - un túnel sin sostenimiento con planos débiles colapsa y la fase acaba con la negativa de la ley;
@@ -4040,6 +4000,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-026-01"></a>
 #### 026-01. HS-Small (pequeñas deformaciones)
 
+- **Plan (2026-12-17)**: spec 046, HS-Small (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: El modelo de pequeñas deformaciones: la historia de deformaciones por punto y el endurecimiento de la ec. 7.33.
 - **Por qué quedó fuera**: «va en su propia spec cuando la propietaria la abra».
 - **Depende de**: decisión de la propietaria. La fuente ya es local.
@@ -4048,8 +4009,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `026-hardening-soil-y-suelos-blandos/spec.md` (D1, D3).
 
 <a id="p-026-02"></a>
-#### 026-02. Los otros modelos del catálogo
+#### 026-02. Los otros modelos del catálogo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Publicaciones originales de rozamiento movilizado, suelo blando, fluencia y roca expansiva (T07b §2-8). Sin ellas y sin caso.
 - **Qué falta**: Rozamiento movilizado (T07b §2 y §3), suelo blando (§6), fluencia (§7) y roca expansiva (§8). Además, las erratas del catálogo de esos modelos (15.10, 18.4, 19.5), sin resolver.
 - **Por qué quedó fuera**: «sin publicación original local». «Una spec por modelo cuando tenga fuente y caso».
 - **Depende de**: fuente; caso de validación.
@@ -4058,8 +4020,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `026-…/spec.md` (D1, D4, D25, D26).
 
 <a id="p-026-03"></a>
-#### 026-03. EJ-EXC-01
+#### 026-03. EJ-EXC-01 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Faltan exponente, p_ref, R_f y K0 de EJ-EXC-01 (publicación de campo original). Si no se consiguen, cerrar la ficha como no reproducible.
 - **Qué falta**: El ejemplo de excavación EJ-EXC-01.
 - **Por qué quedó fuera**: «referencia de campo con parámetros incompletos». Faltan el exponente, p_ref, R_f y K0.
 - **Depende de**: caso de validación; fuente.
@@ -4068,8 +4031,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `026-…/spec.md` (D24).
 
 <a id="p-026-04"></a>
-#### 026-04. Hardening Soil con otras funciones
+#### 026-04. Hardening Soil con otras funciones (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente que diga qué se reduce en el SSR de Hardening Soil (p. ej. Brinkgreve/Benz). El probabilístico con recalibración, decidir aparte por coste.
 - **Qué falta**: El SSR de un material marcado, el acoplamiento de la 019, las variaciones y los valores por punto (hoy se niega). Tampoco se ofrece en el probabilístico con los internos calibrados (027, D3).
 - **Por qué quedó fuera**: «sin fuente que diga qué se reduce». En el probabilístico, porque cada muestra recalibraría (de 20 a 80 s ocultos).
 - **Depende de**: fuente; caso de validación.
@@ -4080,6 +4044,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-026-05"></a>
 #### 026-05. La ley en Rust y el rendimiento
 
+- **Plan (2026-12-17)**: spec 046, HS-Small (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Llevar el tipo 10 a `rust/`. La calibración tarda de 20 a 80 s por material. El cálculo es lento (Newton con paso complejo en cada punto). El túnel de prueba con c = 10 kPa no converge en 4 escalones.
 - **Por qué quedó fuera**: D13: solo en la referencia. Lo demás está dicho como límite de robustez y velocidad.
 - **Depende de**: Rust; decisión de la propietaria.
@@ -4090,6 +4055,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-026-06"></a>
 #### 026-06. Comparación con los internos de Benz (068 F)
 
+- **Plan (2026-12-17)**: spec 046, HS-Small (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Explicar las diferencias en los suelos con cohesión:
   - del 7 al 35 % en las arcillas, los Keuper y la caliza;
   - un 75 % en el E_i de los Keuper;
@@ -4103,6 +4069,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-026-07"></a>
 #### 026-07. Hostun (068 G, VER-CNS-01 D4 y D5)
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Internos de Schanz para Hostun (Schanz, Vermeer y Bonnier 1999; Schanz y Vermeer 1996). Sin ella, cerrar VER-CNS-01 como comparación (ya lo es).
 - **Qué falta**: Explicar la contracción de la arena suelta: 0.95 % frente a unos 0.15 % de la figura. VER-CNS-01 queda como comparación, no como validación.
 - **Por qué quedó fuera**: La diferencia está en el casquete, y «los internos de Schanz no se publican». Un ajuste no valida (regla 1).
 - **Depende de**: fuente; caso de validación.
@@ -4111,8 +4078,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.113.md`; `026-…/spec.md` (D18).
 
 <a id="p-026-08"></a>
-#### 026-08. Definiciones propias sin fuente
+#### 026-08. Definiciones propias sin fuente (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente del estado inicial de HS, s_min y la dilatancia simplificada (Schanz et al. 1999; manuales). Si no aparece, cerrar como definición propia ya dicha con el resultado.
 - **Qué falta**: Una fuente para tres definiciones que hoy son nuestras:
   - el estado inicial (γᵖ0 del cono y p_p0 = OCR·…), definición nuestra;
   - s_min = p_ref/100;
@@ -4124,8 +4092,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `026-…/spec.md` (D8, D9, D10).
 
 <a id="p-026-09"></a>
-#### 026-09. Modelo de usuario cargado desde código externo
+#### 026-09. Modelo de usuario cargado desde código externo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance: seguridad, mantenimiento y validación imposibles.
 - **Qué falta**: Cargar una ley de usuario desde código externo (RF-8 de la 008).
 - **Por qué quedó fuera**: Está en «Fuera de alcance».
 - **Depende de**: decisión de la propietaria.
@@ -4136,6 +4105,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-026-10"></a>
 #### 026-10. Fuentes no conseguidas
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Schanz, Vermeer y Bonnier 1999; Vermeer 1978; Schanz y Vermeer 1996 y 1998; Bonnier 2000. Duplica la raíz de 026-07; si no se consiguen, cerrar.
 - **Qué falta**: Schanz, Vermeer y Bonnier (1999), Vermeer (1978), Schanz y Vermeer (1996 y 1998) y Bonnier (2000).
 - **Por qué quedó fuera**: «actas, sin copia abierta … de pago».
 - **Depende de**: fuente.
@@ -4144,8 +4114,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `026-…/spec.md` («Las fuentes»).
 
 <a id="p-026-11"></a>
-#### 026-11. Hallazgos aceptados
+#### 026-11. Hallazgos aceptados (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hallazgos aprobados el 2026-12-14 y anotados en CHANGELOG_v0.0.110; nada que programar.
 - **Qué falta**: Nada que programar. Quedan anotados:
   - la errata del signo de p² en Benz (7.20);
   - E_i^ref puede pasar de E_ur^ref;
@@ -4161,8 +4132,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 027 — Probabilístico y sensibilidad (v0.0.114–v0.0.123)
 
 <a id="p-027-01"></a>
-#### 027-01. VER-SLP-91 y EJ-SEE-03
+#### 027-01. VER-SLP-91 y EJ-SEE-03 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Perry (1993) para VER-SLP-91. EJ-SEE-03 pide campos aleatorios y permeabilidad variable (027-02, 017 duda 12); si no hay fuente, cerrar ambas como comparación.
 - **Qué falta**: Dos fichas:
   - la sensibilidad de A y b de la curva potencial;
   - el desembalse con permeabilidad aleatoria (campos aleatorios y permeabilidad variable en el espacio, que no existe).
@@ -4175,6 +4147,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-027-02"></a>
 #### 027-02. Variables no admitidas
 
+- **Plan (2026-12-17)**: spec 050, cargas y nivel de agua aleatorios (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Variables aleatorias de soportes, cargas, agua y geometría, y los campos aleatorios.
 - **Por qué quedó fuera**: «Sin fuente o sin caso».
 - **Depende de**: caso de validación; fuente.
@@ -4183,8 +4156,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `027-…/spec.md` (D3, D24, D38).
 
 <a id="p-027-03"></a>
-#### 027-03. Variantes de las estimas puntuales
+#### 027-03. Variantes de las estimas puntuales (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Rosenblueth (1974) para más variables correlacionadas y estimas con asimetría. Sin ella, cerrar manteniendo las negativas actuales.
 - **Qué falta**: Tres cosas:
   - estimas con asimetría o con tres puntos;
   - correlación general (más de una por variable, o más de tres variables correlacionadas);
@@ -4198,6 +4172,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-027-04"></a>
 #### 027-04. Estadística de las juntas y exportación a Excel
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: La estadística de las juntas y la exportación a Excel.
 - **Por qué quedó fuera**: «I05 no las trata». Excel «sería una dependencia nueva».
 - **Depende de**: decisión de la propietaria.
@@ -4208,6 +4183,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-027-05"></a>
 #### 027-05. Las estimas puntuales al núcleo
 
+- **Plan (2026-12-17)**: Se pregunta a la sesión de OGR Slip2D en `spec/pedidos/nota-ogr-slip2d-2026-12-17.md`; si la quiere, se pide a OGR-Core; si no, se cierra.
 - **Qué falta**: Si OGR Slip2D las quiere, pedir las estimas puntuales a OGR-Core y quitarlas de aquí.
 - **Por qué quedó fuera**: «si OGR Slip2D las quiere, se piden a OGR-Core y se quitan de aquí (decisión de la propietaria)».
 - **Depende de**: núcleo (OGR-Core); decisión de la propietaria.
@@ -4216,8 +4192,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `027-…/spec.md` (D23).
 
 <a id="p-027-06"></a>
-#### 027-06. CI en macOS sin máquina
+#### 027-06. CI en macOS sin máquina (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La propietaria dio por bueno macOS sin máquina; no hay acción en este repositorio.
 - **Qué falta**: Correr toda la CI en macOS. Solo pasó Python 3.12; los demás trabajos de macOS se cancelaron sin máquina.
 - **Por qué quedó fuera**: «macOS sin máquina dado por bueno» por la propietaria.
 - **Depende de**: plataforma/CI.
@@ -4228,6 +4205,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-027-07"></a>
 #### 027-07. Coste del ensamblaje elástico
 
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Que el ensamblaje de la rigidez elástica no se haga en Python. En el caso 005, 33 de cada 47 s del perfil son ese ensamblaje: la variante compilada lo delega en Python. Cada muestra tarda 20 s.
 - **Por qué quedó fuera**: «Medido al revisar», no está programado. `elastic_kept` lo evita solo cuando E y ν no cambian.
 - **Depende de**: Rust (no anotado como tarea).
@@ -4238,6 +4216,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-027-08"></a>
 #### 027-08. Fuentes no presentes
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: Valley, Kaiser y Duff (2010); Hoek (1992); Iman, Davenport y Zeigler (1980); Startzman y Wattenbarger (1985); Law y Kelton (1991); Duncan (2000); West (1979); Rosenblueth (1974). Además, `correlate_pair` del núcleo cita a «Iman y Conover … sin referencia completa».
 - **Por qué quedó fuera**: «no hacen falta (nada de lo que dan se programa aquí)».
 - **Depende de**: fuente. La de `correlate_pair`, del núcleo.
@@ -4260,8 +4239,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `027-…/spec.md` (cabecera, D27–D38); `CHANGELOG_v0.0.118.md` a `v0.0.123`.
 
 <a id="p-027-10"></a>
-#### 027-10. Hallazgos aceptados
+#### 027-10. Hallazgos aceptados (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Hallazgos aceptados el 2026-12-14, anotados en los changelogs y en la spec; nada que programar.
 - **Qué falta**: Nada que programar. Quedan anotados:
   - la normal de P06 da 39.21 %, no 35.21 %;
   - la «Rosenblueth (1972)» de la carpeta B es probablemente una errata;
@@ -4281,6 +4261,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-028-01"></a>
 #### 028-01. RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas (las juntas, resuelto en spec 036, v0.0.172: caso 093; los bulones, abierto)
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un test de una fase dinámica con bulones y con juntas. Con leyes plásticas y vigas sí está probado.
 - **Por qué quedó fuera**: «Los bulones y las juntas pasan por el mismo camino (sus fuerzas internas entran como las de cualquier grupo), **pero ningún test dinámico los lleva**: queda para la propietaria si se añade».
 - **Depende de**: decisión de la propietaria; después, nada (solo tiempo).
@@ -4289,8 +4270,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, cabecera del cierre y «Los RF, uno a uno», RF-5; tasks.md, nota de T15–T16; CHANGELOG_v0.0.128, «Lo encontrado».
 
 <a id="p-028-02"></a>
-#### 028-02. Licuefacción
+#### 028-02. Licuefacción (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance: haría falta una ley con fuente (p. ej. PM4Sand o UBCSAND) y VER-DYN-18 reproducible.
 - **Qué falta**: una ley de licuefacción y el comportamiento no drenado en dinámico.
 - **Por qué quedó fuera**: D28. En «Fuera de alcance»: «La licuefacción pide su ley y el no drenado en dinámico: una spec propia».
 - **Depende de**: fuente; caso de validación; decisión de la propietaria (abrir una spec propia).
@@ -4299,8 +4281,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D28 y «Fuera de alcance».
 
 <a id="p-028-03"></a>
-#### 028-03. Amortiguamiento histerético
+#### 028-03. Amortiguamiento histerético (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente del amortiguamiento histerético (ley de Masing o similar) con la solución de VER-DYN-12. Sin ella, cerrar con Rayleigh.
 - **Qué falta**: amortiguamiento histerético; hoy solo hay Rayleigh.
 - **Por qué quedó fuera**: D28, «Sin fuente, sin caso, o specs propias».
 - **Depende de**: fuente; caso de validación.
@@ -4309,8 +4292,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D28.
 
 <a id="p-028-04"></a>
-#### 028-04. Masa hidrodinámica
+#### 028-04. Masa hidrodinámica (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Westergaard (1933) o Zienkiewicz y Bettess para la masa añadida. Ningún caso la pide: si no se consigue.
 - **Qué falta**: la masa añadida del agua.
 - **Por qué quedó fuera**: D28, el mismo motivo.
 - **Depende de**: fuente; caso de validación.
@@ -4319,8 +4303,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D28.
 
 <a id="p-028-05"></a>
-#### 028-05. Filtro y corrección de línea base del registro
+#### 028-05. Filtro y corrección de línea base del registro (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente de filtrado y corrección de línea base (p. ej. Boore y Bommer 2005). Ningún caso lo pide: sin ella, cerrar con los avisos de D17.
 - **Qué falta**: filtrar el acelerograma y corregirle la línea base.
 - **Por qué quedó fuera**: D28. Hoy D17 solo avisa si el registro «no empieza en cero, si un tiempo retrocede o si termina con velocidad residual».
 - **Depende de**: fuente.
@@ -4329,8 +4314,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D17 y D28.
 
 <a id="p-028-06"></a>
-#### 028-06. Control automático del paso de tiempo
+#### 028-06. Control automático del paso de tiempo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Zienkiewicz y Xie (1991), ya listada en 028-19, para el control del paso con el estimador que ya se calcula.
 - **Qué falta**: ajustar el paso de forma automática; hoy es fijo y se parte en dos si no converge.
 - **Por qué quedó fuera**: D7, «Su fuente no está; el estimador sí se deduce»; D28.
 - **Depende de**: fuente.
@@ -4339,8 +4325,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D7 y D28.
 
 <a id="p-028-07"></a>
-#### 028-07. Método explícito
+#### 028-07. Método explícito (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente y caso para un integrador explícito (diferencias centrales, Bathe 1982). Ningún caso lo pide: si no se consigue.
 - **Qué falta**: un integrador explícito.
 - **Por qué quedó fuera**: D28.
 - **Depende de**: fuente; caso de validación.
@@ -4349,8 +4336,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D28.
 
 <a id="p-028-08"></a>
-#### 028-08. Grandes deformaciones
+#### 028-08. Grandes deformaciones (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance: sin fuente ni caso, y con un coste muy alto.
 - **Qué falta**: dinámico con grandes deformaciones.
 - **Por qué quedó fuera**: D28.
 - **Depende de**: fuente; caso de validación.
@@ -4361,6 +4349,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-028-09"></a>
 #### 028-09. Historias en los revestimientos
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: historias en el tiempo de los esfuerzos de las vigas; hoy solo hay historias en puntos (x, y).
 - **Por qué quedó fuera**: D28. D20 y D22 recogen solo puntos y líneas.
 - **Depende de**: nada (solo tiempo) y decisión de la propietaria.
@@ -4369,8 +4358,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D20, D22 y D28.
 
 <a id="p-028-10"></a>
-#### 028-10. Fichas sin la solución de su fuente: DYN-11 y DYN-15
+#### 028-10. Fichas sin la solución de su fuente: DYN-11 y DYN-15 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Soluciones de las fuentes de DYN-11 (Lamb) y DYN-15 (cimentación de máquina). Sin ellas, cerrar las fichas como no reproducibles.
 - **Qué falta**: validar estas dos fichas.
 - **Por qué quedó fuera**: D28, «sin la solución de su fuente».
 - **Depende de**: fuente.
@@ -4379,8 +4369,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D28 y «Hallazgos en la documentación».
 
 <a id="p-028-11"></a>
-#### 028-11. DYN-13
+#### 028-11. DYN-13 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Miller (1978) para DYN-13. Sin ella, cerrar la ficha.
 - **Qué falta**: el caso de DYN-13.
 - **Por qué quedó fuera**: D28, «Miller 1978 no está».
 - **Depende de**: fuente (Miller, 1978).
@@ -4391,6 +4382,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-028-12"></a>
 #### 028-12. DYN-05, DYN-06 y DYN-07
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un caso propio para cada una.
 - **Por qué quedó fuera**: D28, «sin caso propio». Además, el periodo de DYN-07 «no sale de sus datos».
 - **Depende de**: caso de validación.
@@ -4399,8 +4391,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D28 y hallazgos.
 
 <a id="p-028-13"></a>
-#### 028-13. DYN-16 y DYN-17
+#### 028-13. DYN-16 y DYN-17 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fichas no validables.
 - **Qué falta**: estas fichas solo se pueden comparar con otros programas.
 - **Por qué quedó fuera**: D28, «solo otros programas».
 - **Depende de**: caso de validación.
@@ -4409,8 +4402,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D21 y D28.
 
 <a id="p-028-14"></a>
-#### 028-14. Combinaciones que se niegan
+#### 028-14. Combinaciones que se niegan (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La licuefacción se cerró con 028-02; el no drenado dinámico iba ligado a ella (plan de cierre, §4).
 - **Qué falta**: dinámico junto con consolidación o material no drenado, con contorno infinito, con una fase de SSR dinámica o posterior, y con flujo transitorio. Tampoco se usa el camino regularizado de la 011 en una fase dinámica. Una fase estática no puede ir después de una dinámica (D18).
 - **Por qué quedó fuera**: D19, «Cada par pediría su fuente y su caso».
 - **Depende de**: fuente; caso de validación.
@@ -4419,8 +4413,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D18 y D19.
 
 <a id="p-028-15"></a>
-#### 028-15. Bulones y juntas sin masa
+#### 028-15. Bulones y juntas sin masa (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente o caso que exija masa en bulones y juntas. Ninguno la pide: si no aparece, cerrar como limitación dicha (D6).
 - **Qué falta**: masa en los bulones y en las juntas.
 - **Por qué quedó fuera**: D6, «los bulones y las juntas, sin masa, dicho».
 - **Depende de**: fuente o caso de validación.
@@ -4429,8 +4424,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D6.
 
 <a id="p-028-16"></a>
-#### 028-16. El campo libre es siempre elástico y en un sentido
+#### 028-16. El campo libre es siempre elástico y en un sentido (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente de campo libre no lineal y acoplado (p. ej. manual de FLAC, Itasca). Sin ella, cerrar como limitación dicha (D15).
 - **Qué falta**: un campo libre no lineal y acoplado en las dos direcciones. Hoy una junta que llega a un contorno de campo libre se niega.
 - **Por qué quedó fuera**: D15, «Con materiales plásticos, la columna sigue elástica y se dice»; «Acoplamiento en un sentido».
 - **Depende de**: fuente.
@@ -4439,8 +4435,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D15 y «Casos límite»; CHANGELOG_v0.0.125.
 
 <a id="p-028-17"></a>
-#### 028-17. El contorno absorbente solo es exacto con incidencia normal
+#### 028-17. El contorno absorbente solo es exacto con incidencia normal (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Lysmer y Kuhlemeyer (1969) para contornos oblicuos. Si no se consigue, cerrar: el error del 3.5 % ya está dicho (D12, caso 074).
 - **Qué falta**: un contorno no reflejante para ondas oblicuas. El viscoso es exacto solo con incidencia normal; el plan estima un 3.5 % de error con ondas esféricas (caso 074).
 - **Por qué quedó fuera**: D12, «Exacto solo con incidencia normal; se dice».
 - **Depende de**: fuente (Lysmer y Kuhlemeyer, 1969, sin conseguir).
@@ -4449,8 +4446,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D12; plan.md, «Riesgos».
 
 <a id="p-028-18"></a>
-#### 028-18. Tamaño del elemento: aviso sin umbral
+#### 028-18. Tamaño del elemento: aviso sin umbral (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Kuhlemeyer y Lysmer (1973) para el umbral de elementos por onda. Con ella, añadir el umbral al aviso (S); sin ella.
 - **Qué falta**: un límite de elementos por longitud de onda; hoy solo se da el número.
 - **Por qué quedó fuera**: D24, «La regla de la fuente no está: se da el número y no un umbral».
 - **Depende de**: fuente (Kuhlemeyer y Lysmer, 1973, «sin leer»).
@@ -4459,8 +4457,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D24.
 
 <a id="p-028-19"></a>
-#### 028-19. Fuentes originales sin leer
+#### 028-19. Fuentes originales sin leer (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Newmark 1959, Bathe 1982, Lysmer-Kuhlemeyer 1969, Chopra 1995, etc. y contrastar. Si no, cerrar: lo usado está leído en ZT y JCZ.
 - **Qué falta**: contrastar con las fuentes originales lo que se tomó de Zienkiewicz y Taylor (ZT) y de JCZ.
 - **Por qué quedó fuera**: «siguen sin estar … **No se han buscado en la red.** Si la propietaria las consigue, se contrastan».
 - **Depende de**: fuente. Newmark (1959), Bathe (1982), Lysmer y Kuhlemeyer (1969), Blake (1952) y Smith y Griffiths (2004). `00_LEEME.md` añade Kuhlemeyer y Lysmer (1973), Chopra (1995), Miller (1978), Gazetas y Roesset (1979), Zienkiewicz, Bicanic y Shen (1989), Wolf (1988) y Zienkiewicz y Xie (1991).
@@ -4483,6 +4482,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-029-01"></a>
 #### 029-01. Avisos del motor térmico en inglés
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: traducir los avisos del motor térmico que salen en las notas.
 - **Por qué quedó fuera**: «Quedan anotados, sin hacer: los avisos del motor térmico salen en inglés en las notas (sin traducir)».
 - **Depende de**: nada (solo tiempo).
@@ -4493,6 +4493,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-029-02"></a>
 #### 029-02. La ventana térmica no se ha revisado a mano
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: revisar en pantalla el menú Térmico, sus diálogos y la interpretación.
 - **Por qué quedó fuera**: «la ventana térmica no se ha revisado a mano, solo con los tests sin pantalla».
 - **Depende de**: decisión de la propietaria o revisión manual.
@@ -4503,6 +4504,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-029-03"></a>
 #### 029-03. Temperatura que varía a lo largo de un contorno
 
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: imponer una temperatura que varíe a lo largo de un tramo.
 - **Por qué quedó fuera**: RF-5 y D7, «Fuera»; «Solo la pide THM-02, que es una comparación».
 - **Depende de**: caso de validación.
@@ -4511,8 +4513,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D7, RF-5 y D26.
 
 <a id="p-029-04"></a>
-#### 029-04. Convección en un nudo
+#### 029-04. Convección en un nudo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). EJ-THM-01 se apoya en Yan et al. (2019); sin sus datos el ejemplo no se valida. Sin la fuente, cerrar la convección en un nudo.
 - **Qué falta**: convección en un vértice; hoy solo hay convección en tramos.
 - **Por qué quedó fuera**: D14, «Fuera … Su caso (EJ-THM-01) es de la 030». Ni la 030 ni la 033 lo hicieron: la 033 deja EJ-THM-01 fuera en su D23.
 - **Depende de**: caso de validación.
@@ -4553,6 +4556,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-029-08"></a>
 #### 029-08. Dispersividad
 
+- **Plan (2026-12-17)**: espera su fuente, de acceso abierto (lista A del plan de cierre, §4): Fuente y caso de dispersividad térmica (p. ej. Bear 1972, de Marsily 1986). Misma raíz que 034-03: tratar juntas.
 - **Qué falta**: la dispersión térmica. Se mandó a la 034 y la 034 la volvió a dejar fuera (ver 034-03).
 - **Por qué quedó fuera**: D26.
 - **Depende de**: fuente; caso de validación.
@@ -4561,8 +4565,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D26; 034, D19.
 
 <a id="p-029-09"></a>
-#### 029-09. Capacidad en tabla
+#### 029-09. Capacidad en tabla (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso la pide; si un día se quiere, es una interpolación sencilla con test propio.
 - **Qué falta**: una capacidad ρc(T) dada en tabla. La 033 añadió la capacidad por componentes, no la tabla.
 - **Por qué quedó fuera**: D26.
 - **Depende de**: fuente o caso de validación.
@@ -4571,8 +4576,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D26.
 
 <a id="p-029-10"></a>
-#### 029-10. Dominio que cambia en un transitorio
+#### 029-10. Dominio que cambia en un transitorio (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente y caso de un transitorio térmico con dominio que cambia de fase a fase. Sin ellos, cerrar con la negativa que ya dice cuáles.
 - **Qué falta**: que los elementos activos cambien de una fase a otra en un transitorio; hoy se niega.
 - **Por qué quedó fuera**: D16, «si cambian, se niega diciendo cuáles»; D26.
 - **Depende de**: fuente; caso de validación.
@@ -4581,8 +4587,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D16 y D26.
 
 <a id="p-029-11"></a>
-#### 029-11. Lo que la 029 mandaba a la 030
+#### 029-11. Lo que la 029 mandaba a la 030 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Registro de un reparto: (a), (b) y (c) los resolvieron la 033, la 034 y la 030; (f) la 035; (d) de Vries sigue en 033-04 (fuente de la lista A) y (e) se cerró con 034-01 y 034-02.
 - **Qué falta**:
   - (a) Calor latente, agua no congelada y conductividades de Johansen, Côté y Konrad y lo helado: **(resuelto en spec 033)**.
   - (b) Advección: **(resuelto en spec 034)**.
@@ -4607,8 +4614,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D4; 035, duda 3.
 
 <a id="p-029-13"></a>
-#### 029-13. Nudos sin temperatura
+#### 029-13. Nudos sin temperatura (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La 030 ya toma la del nudo de la malla en su sitio y ningún caso lo pide.
 - **Qué falta**: temperatura en los nudos propios de un revestimiento y en los elementos infinitos.
 - **Por qué quedó fuera**: D4, «no tienen temperatura».
 - **Depende de**: fuente o caso de validación.
@@ -4617,8 +4625,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D4.
 
 <a id="p-029-14"></a>
-#### 029-14. Fuentes sin leer
+#### 029-14. Fuentes sin leer (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Lewis et al. 2004; Nithiarasu y Lewis 2012; Carslaw y Jaeger 1959; Bergheau y Fortunier 2008 (cota del paso). Si no se consiguen, cerrar con las deducciones.
 - **Qué falta**: contrastar con las fuentes. La cota del paso es la ec. 1.17 de T12 (Bergheau y Fortunier 2008, «sin leer»), deducida aquí.
 - **Por qué quedó fuera**: «siguen sin estar … **No se han buscado en la red.** Si la propietaria las consigue, se contrastan».
 - **Depende de**: fuente: Lewis, Nithiarasu y Seetharamu (2004); Nithiarasu y Lewis (2012); Carslaw y Jaeger (1959); Bergheau y Fortunier (2008).
@@ -4631,6 +4640,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-030-01"></a>
 #### 030-01. Diálogos de la dilatación no revisados a mano
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: revisar en pantalla los campos α.
 - **Por qué quedó fuera**: «Queda anotado, sin hacer: los diálogos de la dilatación, no revisados a mano, solo con los tests sin pantalla».
 - **Depende de**: decisión de la propietaria o revisión manual.
@@ -4639,8 +4649,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, cabecera del cierre.
 
 <a id="p-030-02"></a>
-#### 030-02. α anisótropo
+#### 030-02. α anisótropo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso la pide. Si se quiere, su test analítico (expansión libre) es trivial.
 - **Qué falta**: la dilatación anisótropa de ZT (4.29)–(4.31).
 - **Por qué quedó fuera**: D5, «fuera (ningún caso)»; D22.
 - **Depende de**: caso de validación.
@@ -4649,8 +4660,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D5 y D22.
 
 <a id="p-030-03"></a>
-#### 030-03. Gradiente de temperatura a través del canto de una viga
+#### 030-03. Gradiente de temperatura a través del canto de una viga (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente para la temperatura de las caras de una viga en el modelo. Sin ella, cerrar con la dilatación axial uniforme ya dicha.
 - **Qué falta**: un gradiente térmico en el canto de las vigas.
 - **Por qué quedó fuera**: D9, «ninguna fuente da la temperatura de sus caras aquí»; D22.
 - **Depende de**: fuente.
@@ -4659,8 +4671,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D9 y D22.
 
 <a id="p-030-04"></a>
-#### 030-04. Lo que no se dilata
+#### 030-04. Lo que no se dilata (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente y caso de dilatación de geosintéticos, bulones, juntas, infinitos y enlaces. Solo EJ-THM-08 lo pide y no tiene referencia (030-08).
 - **Qué falta**: dilatación de geosintéticos, bulones, juntas, elementos infinitos y enlaces.
 - **Por qué quedó fuera**: D9, «sin caso ni fuente»; D22.
 - **Depende de**: fuente; caso de validación.
@@ -4669,8 +4682,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D9 y D22.
 
 <a id="p-030-05"></a>
-#### 030-05. Leyes de rigidez dependiente de la tensión con deformación térmica
+#### 030-05. Leyes de rigidez dependiente de la tensión con deformación térmica (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente de deformación térmica con leyes de rigidez dependiente de la tensión (p. ej. Hueckel y Borsetto 1990 para Cam-Clay). Sin ella, cerrar con las negativas.
 - **Qué falta**: deformación térmica con Duncan-Chang, Cam-Clay y Hardening Soil, y con el endurecimiento y ablandamiento sin su estado iniciado.
 - **Por qué quedó fuera**: D4, «su rigidez depende de la tensión: la deformación térmica no es un desplazamiento de su predictor, y no hay fuente para ellas aquí»; D22.
 - **Depende de**: fuente.
@@ -4679,8 +4693,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D4 y D22; CHANGELOG_v0.0.134.
 
 <a id="p-030-06"></a>
-#### 030-06. Deformación térmica en una fase dinámica o acoplada, y presurización térmica del agua
+#### 030-06. Deformación térmica en una fase dinámica o acoplada, y presurización térmica del agua (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Lewis y Schrefler (1998) o similar para THM y presurización térmica. Sin ella, cerrar con las negativas.
 - **Qué falta**: deformación térmica en fases dinámicas (028) o acopladas con el agua (019), y la presurización térmica del agua.
 - **Por qué quedó fuera**: D11, «Sin fuente para el acoplamiento termo-hidro-mecánico (la presurización térmica) ni para el térmico en el dinámico»; D22.
 - **Depende de**: fuente.
@@ -4689,8 +4704,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D11 y D22.
 
 <a id="p-030-07"></a>
-#### 030-07. Levantamiento por helada
+#### 030-07. Levantamiento por helada (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: El levantamiento por helada se cerró con 033-08 (plan de cierre, §4).
 - **Qué falta**: el levantamiento por helada (también en 033-08).
 - **Por qué quedó fuera**: D22.
 - **Depende de**: fuente; caso de validación.
@@ -4699,8 +4715,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D22; 033, D23.
 
 <a id="p-030-08"></a>
-#### 030-08. Ejemplos EJ-THM-06 y EJ-THM-08
+#### 030-08. Ejemplos EJ-THM-06 y EJ-THM-08 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). EJ-THM-06: Carvalho y Zivković (2018, ARMA 18-1373). EJ-THM-08 no tiene referencia: cerrarlo como ejemplo no validable.
 - **Qué falta**: estos dos ejemplos. EJ-THM-06 es un ejemplo de Hoek-Brown sin cierre, con 1000 años de transitorio. EJ-THM-08 no tiene referencia y pide un geosintético y clima.
 - **Por qué quedó fuera**: D22; D13, «EJ-THM-08 no tiene referencia».
 - **Depende de**: caso de validación; 035 (clima).
@@ -4709,8 +4726,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D13 y D22.
 
 <a id="p-030-09"></a>
-#### 030-09. Reparto del borrador en 033, 034 y 035
+#### 030-09. Reparto del borrador en 033, 034 y 035 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Registro de un reparto: la 035 se cerró (v0.0.166 a v0.0.169); lo que dejó fuera está en sus entradas.
 - **Qué falta**: el bloque de contornos especiales.
 - **Por qué quedó fuera**: D1, porque esos bloques no tenían sus fuentes en la carpeta.
 - **Depende de**: ver 035.
@@ -4731,8 +4749,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 031 — XFEM (`spec/completed/031-xfem/`)
 
 <a id="p-031-01"></a>
-#### 031-01. Falta el OK de la propietaria a D1–D25 y a los hallazgos
+#### 031-01. Falta el OK de la propietaria a D1–D25 y a los hallazgos (resuelto: OK de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: OK de la propietaria a las decisiones, 2026-12-17; anotado en el spec.md de la spec.
 - **Qué falta**: aprobar la spec. Los seis «Criterios de finalización» están sin marcar.
 - **Por qué quedó fuera**: «Hecha el 2026-12-15 … **a falta del OK de la propietaria a D1–D25 y a los hallazgos**».
 - **Depende de**: decisión de la propietaria.
@@ -4741,8 +4760,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, cabecera y criterios; tasks.md, T5–T10; CHANGELOG_v0.0.142; `plan_de_desarrollo.md`, fila 031.
 
 <a id="p-031-02"></a>
-#### 031-02. D25: condiciones de contorno sobre las copias, para su OK
+#### 031-02. D25: condiciones de contorno sobre las copias, para su OK (resuelto: OK de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: OK de la propietaria a las decisiones, 2026-12-17; anotado en el spec.md de la spec.
 - **Qué falta**: aprobar D25. La condición de un lado se aplica a las copias cuyo trozo toca ese lado, en lugar de anular el enriquecimiento como hace Wells (2001, §5.3.1).
 - **Por qué quedó fuera**: «(De la T4, para su OK.)».
 - **Depende de**: decisión de la propietaria.
@@ -4761,8 +4781,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D1 y «Fuera de alcance».
 
 <a id="p-031-04"></a>
-#### 031-04. XFEM en axisimetría
+#### 031-04. XFEM en axisimetría (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Con la negativa, como las juntas de la 015 (D14), sin caso que lo pida.
 - **Qué falta**: juntas XFEM en axisimetría.
 - **Por qué quedó fuera**: D1, «como la 015, D14»; D5, «en axisimetría, nada».
 - **Depende de**: caso de validación.
@@ -4773,6 +4794,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-031-05"></a>
 #### 031-05. XFEM con cuadriláteros
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: juntas XFEM con Q4 y Q8.
 - **Por qué quedó fuera**: D1, «la 015 tampoco los junta, D12 de la 021».
 - **Depende de**: caso de validación.
@@ -4781,8 +4803,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D1.
 
 <a id="p-031-06"></a>
-#### 031-06. Propagación de grietas, punta singular y función de rama
+#### 031-06. Propagación de grietas, punta singular y función de rama (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Belytschko y Black (1999); Moës y Belytschko (2002). Sin ellas, cerrar con la discontinuidad hasta el último lado ya dicha.
 - **Qué falta**: la propagación, la punta singular y la función de rama (B01, ec. 10).
 - **Por qué quedó fuera**: D1, D3 y «Fuera de alcance».
 - **Depende de**: fuente (Belytschko y Black, 1999; Moës y Belytschko, 2002, sin conseguir).
@@ -4791,8 +4814,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D1, D3 y «Fuera de alcance»; `00_LEEME.md`, §12.
 
 <a id="p-031-07"></a>
-#### 031-07. Bulón que cruza una junta XFEM
+#### 031-07. Bulón que cruza una junta XFEM (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Dependía de Dight (1982), que quedó fuera de las fuentes que se buscan (plan de cierre, §4).
 - **Qué falta**: un bulón que cruce una junta XFEM.
 - **Por qué quedó fuera**: D1, «el bulón-junta sigue aplazado desde la 015».
 - **Depende de**: decisión de la propietaria; fuente.
@@ -4801,8 +4825,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D1.
 
 <a id="p-031-08"></a>
-#### 031-08. Revestimiento cortado por una junta XFEM
+#### 031-08. Revestimiento cortado por una junta XFEM (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente y caso de revestimiento cortado por XFEM para VER-XFM-16. Sin ellos, cerrar con la negativa.
 - **Qué falta**: revestimientos cortados por juntas XFEM.
 - **Por qué quedó fuera**: D1 y D22.
 - **Depende de**: fuente; caso de validación.
@@ -4811,8 +4836,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D1 y D22.
 
 <a id="p-031-09"></a>
-#### 031-09. Junta XFEM que cruza o toca una conforme, una interfaz o un pilote
+#### 031-09. Junta XFEM que cruza o toca una conforme, una interfaz o un pilote (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Fuente del cruce de una junta XFEM con conforme, interfaz o pilote. Sin ella, cerrar con el error que ya da.
 - **Qué falta**: estos cruces; hoy son un error.
 - **Por qué quedó fuera**: D16, «el cruce de dos clases no tiene fuente».
 - **Depende de**: fuente.
@@ -4823,6 +4849,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-031-10"></a>
 #### 031-10. XFEM con el probabilístico y con los elementos infinitos
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el probabilístico con XFEM («sus puntos varían de elemento a elemento») y los elementos infinitos.
 - **Por qué quedó fuera**: RF-12 y la regla `xfem` del motor.
 - **Depende de**: nada (solo tiempo) o decisión de la propietaria.
@@ -4833,6 +4860,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-031-11"></a>
 #### 031-11. RF-10: el SSR con XFEM no tiene test propio
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un test del SSR con juntas XFEM.
 - **Por qué quedó fuera**: «el factor de un SSR con juntas XFEM no tiene caso con solución».
 - **Depende de**: caso de validación.
@@ -4841,8 +4869,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, «Los RF, uno a uno», RF-10.
 
 <a id="p-031-12"></a>
-#### 031-12. VER-XFM-01 a -10 no se pueden reproducir
+#### 031-12. VER-XFM-01 a -10 no se pueden reproducir (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Geometría completa de VER-XFM-01 a -10 (manual o artículos). Si no aparece, cerrar como fichas de comportamiento ya dichas.
 - **Qué falta**: estas fichas no dan la geometría completa y quedan como fichas de comportamiento. Además, XFM-06 da factores distintos con juntas convencionales y con XFEM sin comentarlo.
 - **Por qué quedó fuera**: D20 y D22, «una comparación sin geometría no prueba nada».
 - **Depende de**: fuente (la geometría completa); caso de validación.
@@ -4851,8 +4880,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, «Las fichas releídas», D20 y D22.
 
 <a id="p-031-13"></a>
-#### 031-13. Hallazgo de la red: el extremo cerrado de la conforme frente al abierto de la XFEM
+#### 031-13. Hallazgo de la red: el extremo cerrado de la conforme frente al abierto de la XFEM (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Documentarla en la ayuda y.
 - **Qué falta**: decidir sobre el hallazgo. El asiento difiere un 24 % porque la red conforme deja sus extremos cerrados por defecto, mientras la XFEM los abre por geometría en un contorno libre.
 - **Por qué quedó fuera**: anotado como hallazgo, sin decisión.
 - **Depende de**: decisión de la propietaria.
@@ -4863,6 +4893,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-031-14"></a>
 #### 031-14. La ventana XFEM no se ha revisado en pantalla
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: revisar a mano la ventana XFEM.
 - **Por qué quedó fuera**: «sin revisión a mano en pantalla: solo los tests sin pantalla».
 - **Depende de**: revisión manual.
@@ -4871,8 +4902,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.141.
 
 <a id="p-031-15"></a>
-#### 031-15. Fuentes no conseguidas
+#### 031-15. Fuentes no conseguidas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: La spec dice que ninguna bloquea; Belytschko-Black y Moës-Belytschko ya están en 031-06. Cerrar esta entrada.
 - **Qué falta**: Belytschko y Black (1999); Moës y Belytschko (2002); Moallemi, Curran y Yacoub (2018); Khoei et al. (2014); An, Fu y Ma (2011); Hansbo y Hansbo (2004); y el artículo de Wells y Sluys (2001).
 - **Por qué quedó fuera**: «ninguna bloquea».
 - **Depende de**: fuente.
@@ -4893,8 +4925,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 032 — Distribución y ayuda (`spec/completed/032-distribucion-y-ayuda/`)
 
 <a id="p-032-01"></a>
-#### 032-01. Falta el OK a D1–D22, a las herramientas de D2 y al archivo de D13
+#### 032-01. Falta el OK a D1–D22, a las herramientas de D2 y al archivo de D13 (resuelto: OK de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: OK de la propietaria a las decisiones, 2026-12-17; anotado en el spec.md de la spec.
 - **Qué falta**: el OK de la propietaria a D1–D22, a Inno Setup 6 y WiX 7.0.1 (D2) y a `.claude/commands/release.md` (D13). El primer criterio está sin marcar.
 - **Por qué quedó fuera**: «a falta del OK de la propietaria a D1–D22, a las herramientas de D2 … y al archivo del agente de D13».
 - **Depende de**: decisión de la propietaria.
@@ -4905,6 +4938,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-032-02"></a>
 #### 032-02. Instaladores en pausa
 
+- **Plan (2026-12-17)**: spec 051, instaladores (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: usar los instaladores. `packaging/` y `release.yml` están escritos y sin usar.
 - **Por qué quedó fuera**: decisión de la propietaria (2026-12-15): «de momento no vamos a hacer instaladores, vamos a terminar todas las spec primero».
 - **Depende de**: decisión de la propietaria.
@@ -4915,6 +4949,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-032-03"></a>
 #### 032-03. El `.msi` tiene dos comprobaciones pendientes
 
+- **Plan (2026-12-17)**: spec 051, instaladores (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - (a) Comprobar el tipo `.ogrfem2d`: la aplicación ve una copia privada del registro.
   - (b) Decidir el idioma: la interfaz de este PC está en español y el formato regional en inglés; WiX aplicó el inglés.
@@ -4928,6 +4963,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-032-04"></a>
 #### 032-04. macOS y Linux sin correr en la CI
 
+- **Plan (2026-12-17)**: spec 051, instaladores (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: los instaladores `.pkg`, `.deb` y `.rpm` y su autoprueba. RF-1 solo está «Escrito».
 - **Por qué quedó fuera**: el flujo corre con una etiqueta o a mano, y no se ha lanzado.
 - **Depende de**: plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano).
@@ -4938,6 +4974,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-032-05"></a>
 #### 032-05. La CI de Linux y macOS, en rojo por el tutorial 01
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: comprobar en Linux la causa probable: las notas de la malla (`math.acos`) difieren en la última cifra. Ahora se comparan a 10⁻¹².
 - **Por qué quedó fuera**: «Causa probable, sin comprobar aquí (no hay Linux en este equipo)»; «si la CI sigue en rojo, el registro dirá qué cambia en Linux».
 - **Depende de**: plataforma/CI.
@@ -4948,6 +4985,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-032-06"></a>
 #### 032-06. Página del caso 037 retenida
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el caso 037 nombra el programa comercial en su `caso.md` y en una clave de su `esperado.json`.
 - **Por qué quedó fuera**: «un caso no se toca para hacer pasar un cambio». Para la propietaria: cambiar el nombre por «el programa de referencia».
 - **Depende de**: decisión de la propietaria.
@@ -4958,6 +4996,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-032-07"></a>
 #### 032-07. El banco sin correr: 19 casos «no medidos en esta versión»
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: correr `validacion/banco.py --jobs 8` con el registro antes de una versión publicada.
 - **Por qué quedó fuera**: «el banco (horas…) no se corrió en esta versión». Lo mismo en la 033 (ver 033-02).
 - **Depende de**: nada (solo tiempo de máquina).
@@ -4968,6 +5007,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-032-08"></a>
 #### 032-08. Casos 037, 063 y 064 pendientes
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que algún test los mida.
 - **Por qué quedó fuera**: «037 (su SSR es un hallazgo…), 063 y 064 (hallazgos aceptados de la 022: ninguna malla de su familia cumple su criterio)»; están en `PENDING`.
 - **Depende de**: caso de validación (fijar una malla); decisión de la propietaria.
@@ -4976,8 +5016,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.147 y CHANGELOG_v0.0.149.
 
 <a id="p-032-09"></a>
-#### 032-09. Dos modelos de ayuda en la suite
+#### 032-09. Dos modelos de ayuda en la suite (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Mantener la ayuda local sin red en FEM2D (funciona sin conexión) y cerrar; unificar con la web es trabajo de la web.
 - **Qué falta**: decidir el modelo de ayuda. FEM2D tiene la ayuda dentro del programa y sin red; en Slip2D, F1 abre el sitio web. Llevar la ayuda al sitio es «trabajo de la web, fuera».
 - **Por qué quedó fuera**: D7, hallazgo para la propietaria.
 - **Depende de**: decisión de la propietaria.
@@ -4986,8 +5027,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D7 y «Consecuencias»; CHANGELOG_v0.0.149.
 
 <a id="p-032-10"></a>
-#### 032-10. Las ruedas no se publican en el índice de Python
+#### 032-10. Las ruedas no se publican en el índice de Python (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance hasta que se publiquen `ogr-core` y `ogr-gui` (es cosa de sus sesiones).
 - **Qué falta**: publicar las ruedas. Antes habría que publicar `ogr-core` y `ogr-gui`.
 - **Por qué quedó fuera**: D6, «petición a sus sesiones, **no ahora**».
 - **Depende de**: núcleo (OGR-Core); OGR-GUI; decisión de la propietaria.
@@ -4996,8 +5038,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D6.
 
 <a id="p-032-11"></a>
-#### 032-11. El empaquetado se repite en cada programa
+#### 032-11. El empaquetado se repite en cada programa (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No desde FEM2D; si los programas Block traen instalador (tercer programa, criterio de D2), proponerlo a OGR-Core; si no.
 - **Qué falta**: una pieza común de empaquetado para la suite.
 - **Por qué quedó fuera**: D2 y «Consecuencias»: «candidato a una pieza común si llega un tercer programa con instalador».
 - **Depende de**: decisión de la propietaria.
@@ -5008,6 +5051,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-032-12"></a>
 #### 032-12. El hijo de un trabajo en el programa congelado
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: resolverlo en el núcleo; hoy cada programa lo resuelve por su cuenta.
 - **Por qué quedó fuera**: «sigue resuelto en cada programa (pendiente en OGR-Core)», en `docs/consumidores.md` del núcleo.
 - **Depende de**: núcleo (OGR-Core).
@@ -5016,8 +5060,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, «Lo que hay hoy» y «Consecuencias».
 
 <a id="p-032-13"></a>
-#### 032-13. Firmar y notarizar
+#### 032-13. Firmar y notarizar (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance; el README ya explica cómo abrirlos.
 - **Qué falta**: firmar los instaladores; hoy van sin firmar.
 - **Por qué quedó fuera**: D3, «Firmar pide cuentas de pago de Microsoft y Apple: decisión y coste suyos».
 - **Depende de**: decisión de la propietaria.
@@ -5026,8 +5071,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D3 y «Fuera de alcance».
 
 <a id="p-032-14"></a>
-#### 032-14. Otras plataformas y tiendas
+#### 032-14. Otras plataformas y tiendas (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance hasta que haya usuarios que lo pidan.
 - **Qué falta**: macOS en Intel; ARM en Linux y Windows; winget, Homebrew y Flathub.
 - **Por qué quedó fuera**: D4 y «Fuera de alcance».
 - **Depende de**: plataforma/CI; decisión de la propietaria.
@@ -5036,8 +5082,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D4 y «Fuera de alcance».
 
 <a id="p-032-15"></a>
-#### 032-15. Lo demás fuera de la distribución
+#### 032-15. Lo demás fuera de la distribución (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Todo como fuera de alcance de FEM2D; el instalador de la suite es de la suite.
 - **Qué falta**: la línea de órdenes y el servidor MCP en el instalador (siguen por pip); los informes en PDF; un servicio alojado; el sitio web; el instalador de la suite (D12); traducciones a otros idiomas que el español y el inglés.
 - **Por qué quedó fuera**: «Fuera de alcance».
 - **Depende de**: decisión de la propietaria.
@@ -5046,8 +5093,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, «Fuera de alcance» y D12.
 
 <a id="p-032-16"></a>
-#### 032-16. Los pendientes de interfaz de S06
+#### 032-16. Los pendientes de interfaz de S06 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Lo resolvió en parte la 037; lo demás sigue en 037-05 a 037-08.
 - **Qué falta**: estaban fuera de la 032. **(resuelto en parte en la spec 037)**; lo que no recogió la 037 está en 037-05 a 037-08.
 - **Por qué quedó fuera**: «Fuera de alcance».
 - **Depende de**: ver la 037.
@@ -5060,6 +5108,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-033-01"></a>
 #### 033-01. El test de cancelación compara con el reloj fuera del tramo en serie
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: decidir si `test_api_analysis_v0013::test_the_default_grace_stops_between_stages` pasa al tramo en serie (`SERIAL_LANE`). Falla en paralelo con el equipo cargado y pasa solo.
 - **Por qué quedó fuera**: «Quedan dichos, sin hacer»; «Queda para que la propietaria decida si pasa al tramo en serie».
 - **Depende de**: decisión de la propietaria; plataforma/CI (la carga de la máquina).
@@ -5068,8 +5117,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, cabecera; CHANGELOG_v0.0.159, «Anomalía de antes, sin corregir».
 
 <a id="p-033-02"></a>
-#### 033-02. El banco sin correr
+#### 033-02. El banco sin correr (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Duplicado de 032-07: se resuelve al correr el banco allí.
 - **Qué falta**: correr el banco.
 - **Por qué quedó fuera**: «sus casos son mecánicos … y ninguno usa el análisis térmico».
 - **Depende de**: nada (solo tiempo).
@@ -5080,6 +5130,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-033-03"></a>
 #### 033-03. La ley de Lu et al. (2007)
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Lu, Ren, Gong y Horton (2007) (de pago) para k_dry, α y β; si no se consigue, cerrar la parte de Lu de VER-THM-12 como sin fuente.
 - **Qué falta**: la conductividad de Lu et al. (2007).
 - **Por qué quedó fuera**: D23, «Dai y T12 discrepan en el signo de su k_dry y nadie da sus α y β»; D28, «fuera (sin fuente)». Schjønning (2021), conseguido con el nombre de Johansen, «no resuelve Lu».
 - **Depende de**: fuente (Lu, Ren, Gong y Horton, 2007, de pago).
@@ -5090,6 +5141,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-033-04"></a>
 #### 033-04. de Vries y Johansen para turbas
 
+- **Plan (2026-12-17)**: espera su fuente, de acceso abierto (lista A del plan de cierre, §4): Bajar Farouki (1981), DTIC ADA111734 (abierto, desde un navegador); con él decidir de Vries y Johansen para turbas. Sin caso; si no aparece, cerrar.
 - **Qué falta**: estas dos leyes. Côté y Konrad (2005) corrigen una errata de la ley de la turba, pero «la turba sigue fuera».
 - **Por qué quedó fuera**: D23, «dos manuales comerciales en desacuerdo; ningún caso».
 - **Depende de**: fuente (Farouki, 1981, por conseguir); caso de validación.
@@ -5118,8 +5170,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D23 y D27; `00_LEEME.md`, §13.
 
 <a id="p-033-07"></a>
-#### 033-07. La curva desde la retención y la saturación desde el flujo
+#### 033-07. La curva desde la retención y la saturación desde el flujo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Duplicado: la curva desde la retención es 034-04 y la saturación desde el flujo es 034-05; se siguen allí.
 - **Qué falta**: estas dos cosas. Se mandaron a la 034 y la 034 las volvió a dejar fuera (ver 034-04 y 034-05).
 - **Por qué quedó fuera**: D10 y D23.
 - **Depende de**: caso de validación.
@@ -5128,8 +5181,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D10 y D23.
 
 <a id="p-033-08"></a>
-#### 033-08. Levantamiento por helada y α del hielo
+#### 033-08. Levantamiento por helada y α del hielo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance: es un modelo de segregación entero (coste L).
 - **Qué falta**: el levantamiento por helada y que α cambie con el hielo.
 - **Por qué quedó fuera**: D23, duda 6: «sin fuente ni caso; la 030 sigue igual»; «la α de cada material no cambia con el hielo».
 - **Depende de**: fuente; caso de validación.
@@ -5150,6 +5204,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-033-10"></a>
 #### 033-10. Capacidad constante helada y sin helar con un salto
 
+- **Plan (2026-12-17)**: espera su fuente, de acceso abierto (lista A del plan de cierre, §4): Buscar la capacidad con salto en Lunardini (1981) o Andersland y Ladanyi (2004); si no se encuentra, cerrar: la capacidad continua por componentes ya cubre el uso.
 - **Qué falta**: este modo de capacidad.
 - **Por qué quedó fuera**: D7, «sin fuente de cómo se pasa de una a otra»; D23.
 - **Depende de**: fuente.
@@ -5158,8 +5213,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D7 y D23.
 
 <a id="p-033-11"></a>
-#### 033-11. Calor latente de vaporización, sales e histéresis
+#### 033-11. Calor latente de vaporización, sales e histéresis (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance.
 - **Qué falta**: estas tres cosas.
 - **Por qué quedó fuera**: D23, «Sin fuente o sin caso».
 - **Depende de**: fuente; caso de validación.
@@ -5170,6 +5226,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-033-12"></a>
 #### 033-12. VER-THM-06
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Coutts y Konrad (1994) (de pago); si no, cerrar VER-THM-06 como no validable (comparación con numérica leída en figuras y curva normalizada).
 - **Qué falta**: el caso de esta ficha.
 - **Por qué quedó fuera**: D23, «comparación con una numérica de pago leída en figuras». Además, la curva de su figura 6.3 es la normalizada.
 - **Depende de**: fuente (Coutts y Konrad, 1994, de pago); caso de validación.
@@ -5188,8 +5245,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D23 y D28; `00_LEEME.md`, §13.
 
 <a id="p-033-14"></a>
-#### 033-14. Ejemplos EJ-THM-01 y EJ-THM-02
+#### 033-14. Ejemplos EJ-THM-01 y EJ-THM-02 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No como validación; montarlos solo como tutoriales si sirven al usuario, si no.
 - **Qué falta**: estos dos ejemplos.
 - **Por qué quedó fuera**: D23, son ejemplos.
 - **Depende de**: caso de validación.
@@ -5200,6 +5258,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-033-15"></a>
 #### 033-15. Constantes del agua y del hielo que no dependen de la temperatura
 
+- **Plan (2026-12-17)**: espera su fuente, de acceso abierto (lista A del plan de cierre, §4): Tomar las propiedades del agua de IAPWS y las del hielo de Feistel y Wagner (2006), ambas abiertas; sin caso que lo pida, también se puede cerrar.
 - **Qué falta**: constantes que varíen con la temperatura.
 - **Por qué quedó fuera**: D13, «la tabla de la referencia, de −100 a 100 °C, no tiene fuente aquí».
 - **Depende de**: fuente.
@@ -5208,8 +5267,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D13.
 
 <a id="p-033-16"></a>
-#### 033-16. Agua y hielo solo en los materiales del terreno
+#### 033-16. Agua y hielo solo en los materiales del terreno (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance: el agua y el hielo, solo en los materiales del terreno. La parte «la junta no aísla» ya la resolvió la 035 (v0.0.166–0.0.167).
 - **Qué falta**: agua y hielo en los revestimientos; los revestimientos siguen con propiedades constantes y la junta no aísla.
 - **Por qué quedó fuera**: D11, «Sin caso ni fuente».
 - **Depende de**: fuente; caso de validación.
@@ -5218,8 +5278,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D11.
 
 <a id="p-033-17"></a>
-#### 033-17. Límites del NCZ y de Picard
+#### 033-17. Límites del NCZ y de Picard (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Límites teóricos ya dichos con aviso (no convergencia se notifica); ningún caso falla. Basta dejarlos en la documentación.
 - **Qué falta**:
   - (a) La convergencia del NCZ no está garantizada con elementos cuadráticos ni en un nudo entre dos materiales con dos máximos de C_a.
   - (b) Picard sobre k puede ciclar con Johansen no saturado: el paso se queda con la k de su última pasada.
@@ -5233,6 +5294,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-033-18"></a>
 #### 033-18. Kersten (1949) sin leer a fondo
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: comparar el caso 086 con los ensayos de Kersten. Su ficha dice: «Los ensayos con los que comparar el caso 086».
 - **Por qué quedó fuera**: «Sin leer a fondo».
 - **Depende de**: nada (la fuente ya está; solo tiempo).
@@ -5243,6 +5305,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-033-19"></a>
 #### 033-19. Diálogos térmicos sin validación en línea
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: validar los campos mientras se escriben; hoy solo se valida al aceptar.
 - **Por qué quedó fuera**: «sin validación en línea: queda como estaba».
 - **Depende de**: nada (solo tiempo).
@@ -5253,6 +5316,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-033-20"></a>
 #### 033-20. Fuentes por conseguir
 
+- **Plan (2026-12-17)**: espera su fuente, de acceso abierto (lista A del plan de cierre, §4): Bajar desde un navegador Johansen (1977), Farouki (1981), Lunardini (1980) (abiertas); pedir las de pago (Lu 2007, Tarnawski 2009, Anderson y Tice 1972, Coutts y Konrad 1994).
 - **Qué falta**: Johansen (1977), DTIC ADA044002; Farouki (1981), DTIC ADA111734; Lunardini (1980), CRREL 80-22; Lu et al. (2007); Tarnawski et al. (2009); Anderson y Tice (1972); Coutts y Konrad (1994). Jame (1977), Newman (1995) y Carslaw y Jaeger (1959) «no hacen falta».
 - **Por qué quedó fuera**: DTIC estaba en mantenimiento; varias son de pago o bloquean la descarga automática.
 - **Depende de**: fuente.
@@ -5267,8 +5331,9 @@ Lo que D19 deja fuera, con todo su detalle:
 ### Spec 034 — El agua y el calor (`spec/completed/034-termico-agua-y-calor/`)
 
 <a id="p-034-01"></a>
-#### 034-01. Convección natural (duda 2)
+#### 034-01. Convección natural (duda 2) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Un solo caso cualitativo con parámetros ajustados no lo justifica.
 - **Qué falta**: la convección libre, es decir, el flujo movido por la diferencia de densidad con la temperatura, con su término de flotabilidad.
 - **Por qué quedó fuera**: D19. «un solo caso (THM-09), comparación cualitativa con parámetros ajustados para parecerse, la relación densidad-temperatura sin fuente (Frind 1982 es para solutos) y el flujo del núcleo sin flotabilidad». D6 añade que el acoplamiento en un sentido «es exacto» solo «mientras el flujo no dependa de la temperatura (sin flotabilidad ni bloqueo)».
 - **Depende de**:
@@ -5280,8 +5345,9 @@ Lo que D19 deja fuera, con todo su detalle:
 - **Dónde está anotado**: spec.md, D6, D19 y «Lo que hay hoy»; `00_LEEME.md`, §13, «Por conseguir (spec 034)».
 
 <a id="p-034-02"></a>
-#### 034-02. Bloqueo de los poros por el hielo (duda 3)
+#### 034-02. Bloqueo de los poros por el hielo (duda 3) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Aplazar hasta tener un caso que cierre; fuentes ya hay.
 - **Qué falta**: que el hielo reduzca la permeabilidad del flujo. Pide dos cosas que el núcleo no tiene:
   - una permeabilidad relativa por elemento, dada desde fuera, en el flujo del núcleo;
   - un acoplamiento en las dos direcciones (el calor cambia el flujo); hoy el esquema va en una sola dirección (D6).
@@ -5300,6 +5366,7 @@ Lo que D19 deja fuera, con todo su detalle:
 <a id="p-034-03"></a>
 #### 034-03. Dispersividad térmica (duda 4)
 
+- **Plan (2026-12-17)**: espera su fuente, de acceso abierto (lista A del plan de cierre, §4): Bajar Voss y Provost (2002), USGS WRI 02-4231 (libre); sin caso que la pida, recomiendo cerrar si no aparece uno.
 - **Qué falta**: el tensor de dispersión térmica, dentro de la conducción con ρ_w c_w (McKenzie, ec. 14).
 - **Por qué quedó fuera**: D19, «ningún caso la pide». Hallazgo: la dispersividad de T12 (ecs. 1.38–1.39) lleva ρ_w c_w en la fuente original del programa de flujo; «Queda fuera igual (D19), sin caso».
 - **Depende de**: caso de validación; fuente: el manual de SUTRA (Voss y Provost, 2002, USGS WRI 02-4231), por conseguir.
@@ -5310,6 +5377,7 @@ Lo que D19 deja fuera, con todo su detalle:
 <a id="p-034-04"></a>
 #### 034-04. Curva de agua no congelada desde la curva de retención
 
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el método que T12 (ec. 3.30) llama «a partir del contenido de agua»: la temperatura de fusión con succión, T* = T_m + g T_m ψ_w0/L_f (ec. 17), y ψ(T) = ψ_w0 + L_f (T − T*)/(g T*) (ec. 19), con van Genuchten.
 - **Por qué quedó fuera**: D19, «ningún caso las mueve».
 - **Depende de**: caso de validación.
@@ -5320,6 +5388,7 @@ Lo que D19 deja fuera, con todo su detalle:
 <a id="p-034-05"></a>
 #### 034-05. El contenido de agua desde el flujo
 
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: tomar θ y S_r del flujo (017 y 018) en lugar de darlos constantes por material (033, D10: porosidad, θ ≤ n y ρ_d).
 - **Por qué quedó fuera**: D19, «ningún caso las mueve (en THM-07 el agua "del flujo" no cambia nada: capacidad y k constantes)».
 - **Depende de**: caso de validación. Haría falta el θ de cada fase del flujo del núcleo, que ya existe en el transitorio no saturado de la 018. Que haga falta pedir algo al núcleo no está dicho.
@@ -5328,8 +5397,9 @@ Lo que D19 deja fuera, con todo su detalle:
 - **Dónde está anotado**: spec.md, D19; 033, D10.
 
 <a id="p-034-06"></a>
-#### 034-06. Ejemplos EJ-THM-03, -04 y -05
+#### 034-06. Ejemplos EJ-THM-03, -04 y -05 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ejemplos sin referencia con la que validarlos (EJ-THM-04 depende además de 034-02, también cerrada).
 - **Qué falta**: estos tres ejemplos.
 - **Por qué quedó fuera**: D19, son ejemplos sin referencia o numéricos.
 - **Depende de**: caso de validación.
@@ -5342,6 +5412,7 @@ Además de D19:
 <a id="p-034-07"></a>
 #### 034-07. Sin estabilización de la advección dominante
 
+- **Plan (2026-12-17)**: espera su fuente, por la biblioteca (lista B del plan de cierre, §4): Conseguir Brooks y Hughes (1982) o Zienkiewicz, Taylor y Nithiarasu (2005) vol. 3 para SUPG; si no, cerrar con el aviso de Péclet como está.
 - **Qué falta**: una estabilización (SUPG u otra) para la advección dominante; hoy solo se avisa del Péclet de celda P > 1.
 - **Por qué quedó fuera**: D9, «ninguna fuente en la carpeta: Z&T remiten a su vol. 3».
 - **Depende de**: fuente (Zienkiewicz, Taylor y Nithiarasu, 2005, vol. 3, cap. 2; o Brooks y Hughes, 1982).
@@ -5352,6 +5423,7 @@ Además de D19:
 <a id="p-034-08"></a>
 #### 034-08. Con flujo transitorio, la velocidad es la del final de la fase
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: seguir la velocidad dentro de la fase; hoy se toma constante en toda la fase.
 - **Por qué quedó fuera**: D5, «El núcleo da la velocidad al final de cada fase; partir la fase acerca el calor al flujo».
 - **Depende de**: núcleo (OGR-Core), que solo da la velocidad al final de cada fase.
@@ -5362,6 +5434,7 @@ Además de D19:
 <a id="p-034-09"></a>
 #### 034-09. Advección con cuadriláteros
 
+- **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: advección con Q4 y Q8.
 - **Por qué quedó fuera**: D22, «el flujo ya se niega con ellos (021, D12)».
 - **Depende de**: núcleo (OGR-Core: el flujo solo admite triángulos lineales).
@@ -5370,8 +5443,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md, D22.
 
 <a id="p-034-10"></a>
-#### 034-10. Axisimetría con advección, sin caso
+#### 034-10. Axisimetría con advección, sin caso (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: D21 aprobada lo acepta: sin caso, la identidad de q = 0 y el balance cubren la axisimetría con advección.
 - **Qué falta**: un caso de validación en axisimetría.
 - **Por qué quedó fuera**: D21, «Sin coste; sin caso, la identidad de q = 0 y el balance la cubren».
 - **Depende de**: caso de validación.
@@ -5380,8 +5454,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md, D21.
 
 <a id="p-034-11"></a>
-#### 034-11. NCZ con una matriz no simétrica
+#### 034-11. NCZ con una matriz no simétrica (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Limitación teórica dicha (D8): converge en 4–6 pasadas y la fase se para y avisa si no; el caso 089 cumple.
 - **Qué falta**: una garantía teórica de convergencia; la prueba del NCZ (matrices de Stieltjes) no cubre una matriz no simétrica. En la práctica converge en 4 a 6 pasadas por paso (CHANGELOG_v0.0.165).
 - **Por qué quedó fuera**: D8.
 - **Depende de**: fuente.
@@ -5390,8 +5465,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md, D8; CHANGELOG_v0.0.165.
 
 <a id="p-034-12"></a>
-#### 034-12. Originales sin conseguir
+#### 034-12. Originales sin conseguir (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: No bloquea: Kurylyk et al. (2014) deducen las dos soluciones y los casos 088 y 089 cumplen; dejar los originales como referencia opcional.
 - **Qué falta**: Bredehoeft y Papadopulos (1965), cuyo escaneo de la NRC da «Access Denied», y Lunardini (1998), el original de la ec. 33.
 - **Por qué quedó fuera**: «No bloquea»; Kurylyk et al. (2014) deducen las dos soluciones de nuevo.
 - **Depende de**: fuente.
@@ -5467,8 +5543,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 035, duda 5.
 
 <a id="p-035-06"></a>
-#### 035-06. Ejemplos EJ-THM-07 y -08
+#### 035-06. Ejemplos EJ-THM-07 y -08 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ejemplos sin referencia con la que validarlos.
 - **Qué falta**: estos dos ejemplos; «Ninguna validación posible».
 - **Por qué quedó fuera**: no tienen referencia.
 - **Depende de**: caso de validación.
@@ -5479,6 +5556,7 @@ Además de D19:
 <a id="p-035-07"></a>
 #### 035-07. Requisitos no funcionales del borrador
 
+- **Plan (2026-12-17)**: spec 043, validación y banco (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - transitorios muy largos (THM-14: 4 años) que se puedan cancelar, con el tamaño de `modelo.h5` medido;
   - la temperatura en kelvin donde la fuente lo pida (radiación), convertida en un único sitio;
@@ -5490,8 +5568,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 035, RNF y «Casos límite».
 
 <a id="p-035-08"></a>
-#### 035-08. La nieve sobre el balance superficial
+#### 035-08. La nieve sobre el balance superficial (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Conseguir Koivusalo, Heikinheimo y Karvonen (2001) y Hwang (1976) para la nieve; si no, cerrar y dejar VER-THM-10/14 sin nieve.
 - **Qué falta**: el manto de nieve en el balance superficial (T12, ecs. 2.21–2.22: Q_snow = −k_snow(T_g − T_snow)/h_snow).
 - **Por qué quedó fuera**: D29: «sin fuente»: el término de la referencia no está en Saito y Šimůnek (2009), y la nieve como capa con su propio balance encima (Koivusalo et al. 2001, por conseguir) no se programó.
 - **Depende de**: fuente (Koivusalo, Heikinheimo y Karvonen 2001; Hwang 1976); caso de validación.
@@ -5502,6 +5581,7 @@ Además de D19:
 <a id="p-035-09"></a>
 #### 035-09. El termosifón de Haynes y Zarling
 
+- **Plan (2026-12-17)**: espera su fuente, de acceso abierto (lista A del plan de cierre, §4): Bajar Zarling y Haynes (1985) y Wagner (2014) desde un navegador (abiertos); Haynes y Zarling (1988) de pago. Con ellos, la conductancia y k_eq del termosifón.
 - **Qué falta**: la conductancia del termosifón por las tablas de Haynes y Zarling (T12, tablas 2.1–2.2, con los títulos cruzados) y la k_eq = C/longitud (T12, ec. 2.4).
 - **Por qué quedó fuera**: D14: sus tablas solo están en el artículo de 1988 (de pago); Zarling et al. (1990) las dan en una gráfica; la referencia no dice cómo entra k_eq.
 - **Depende de**: fuente (Haynes y Zarling 1988; Zarling y Haynes 1985, UAF INE, y Wagner 2014, ERDC/CRREL TR-14-1, abiertos pero con 403 a la descarga automática: desde un navegador).
@@ -5512,6 +5592,7 @@ Además de D19:
 <a id="p-035-10"></a>
 #### 035-10. La vegetación por su altura
 
+- **Plan (2026-12-17)**: espera su fuente, de acceso abierto (lista A del plan de cierre, §4): FAO-56 (Allen et al., 1998, abierto) da d = 2/3 h y z_om = 0.123 h; ojo: allí z_oh = 0.1 z_om, no 0.1 h como T12. Verificar antes de programarlo.
 - **Qué falta**: d = 2/3 h_veg y z_H, z_m = 0.1 y 0.123 h_veg (T12, §1.2.G).
 - **Por qué quedó fuera**: D29: sin fuente; se dan d, z_H y z_m (suelo desnudo por defecto).
 - **Depende de**: fuente.
@@ -5520,8 +5601,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 035, D29.
 
 <a id="p-035-11"></a>
-#### 035-11. La evaporación calculada, las emisividades por fórmula y Monin-Obukhov
+#### 035-11. La evaporación calculada, las emisividades por fórmula y Monin-Obukhov (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Ningún caso lo pide.
 - **Qué falta**: la evaporación de la ec. (27) de Saito y Šimůnek (2009) con la resistencia del suelo (ecs. 42–48), las emisividades por fórmula (ecs. 16–26) y la estabilidad de Monin-Obukhov (ecs. 32–38).
 - **Por qué quedó fuera**: D29: la evaporación pide el agua y el vapor en el suelo (acoplado con el flujo); las demás tienen fuente pero ningún caso las pide.
 - **Depende de**: caso de validación; la evaporación, el flujo no saturado acoplado con el calor.
@@ -5530,8 +5612,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 035, D19 y D29.
 
 <a id="p-035-12"></a>
-#### 035-12. La temperatura de congelación del factor n
+#### 035-12. La temperatura de congelación del factor n (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar la T_f del factor n en el original de T12; si no aparece, cerrar: TM 5-852-6 fija 0 °C y así está.
 - **Qué falta**: la T_f de T12, ec. 2.1 (T = N(T_a − T_f) + T_f).
 - **Por qué quedó fuera**: D9: TM 5-852-6 define los índices respecto a 32 °F (0 °C); la T_f de la referencia no tiene fuente.
 - **Depende de**: fuente.
@@ -5540,8 +5623,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 035, D9.
 
 <a id="p-035-13"></a>
-#### 035-13. Los casos de los contornos especiales que no se montan
+#### 035-13. Los casos de los contornos especiales que no se montan (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Esas fichas y EJ-THM-07/-08 como no validables.
 - **Qué falta**: VER-THM-10, -13, -14 (comparaciones con un numérico o con otro programa, con los datos solo en gráficas) y EJ-THM-07, -08 (sin referencia).
 - **Por qué quedó fuera**: D26 y D29: ninguno es validable con lo que da la ficha.
 - **Depende de**: caso de validación (los datos digitalizados de las gráficas, o Hwang 1976).
@@ -5572,8 +5656,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036, duda 1 y «Depende de»; `00_LEEME.md` (fila de de Borst, 2017).
 
 <a id="p-036-02"></a>
-#### 036-02. Los drenes (duda 2)
+#### 036-02. Los drenes (duda 2) (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Los drenes se cerraron con 017-10 (plan de cierre, §4).
 - **Qué falta**: los drenes (`DREN`), que ninguna spec tiene. **La 036 decidió (D9, aprobada por la propietaria el 2026-12-16) llevarlos a una spec del agua**: no son XFEM; piden un contorno interior que la malla siga, condiciones en el flujo transitorio del núcleo y en el acoplado, y su fuente (Barron 1948; Hansbo 1981, no están).
 - **Por qué quedó fuera**: spec 036, D9.
 - **Depende de**: decisión de la propietaria; fuente.
@@ -5602,8 +5687,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036, duda 4.
 
 <a id="p-036-05"></a>
-#### 036-05. Lo que también queda fuera de la 036
+#### 036-05. Lo que también queda fuera de la 036 (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Remite a 031-04 a 031-08, que tienen cada una su destino en este plan.
 - **Qué falta**: lo que la 031 dejó fuera por otras razones: la axisimetría, los cuadriláteros, la propagación, el bulón que cruza una junta XFEM y el revestimiento cortado (XFM-16).
 - **Por qué quedó fuera**: ver 031-04 a 031-08.
 - **Depende de**: ver la 031.
@@ -5612,8 +5698,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036, «Fuera de alcance».
 
 <a id="p-036-06"></a>
-#### 036-06. La junta «seca»
+#### 036-06. La junta «seca» (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance: ningún caso ni fuente la pide.
 - **Qué falta**: una junta sin la presión del agua (su ley en totales), como la «Pressure from Groundwater Analysis: No» de la referencia (VER-XFM-12).
 - **Por qué quedó fuera**: D3, «no tiene fuente en la carpeta, y su estado inicial pediría convertir las tensiones efectivas en totales solo para ella».
 - **Depende de**: fuente; decisión de la propietaria.
@@ -5622,8 +5709,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036, D3 y «Fuera de alcance».
 
 <a id="p-036-07"></a>
-#### 036-07. El flujo a lo largo de la junta y una presión propia dentro de ella
+#### 036-07. El flujo a lo largo de la junta y una presión propia dentro de ella (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Dependía de abrir XFM-13, y ninguna spec lo abre (plan de cierre, §1).
 - **Qué falta**: el flujo por la junta (ley cúbica, la de Reynolds) y una presión independiente dentro de ella (la fractura hidráulica): de Borst 2017, ecs. (58) y §3.3.
 - **Por qué quedó fuera**: D1, «pide fuentes o el núcleo»: el flujo es del núcleo, que no tiene elementos de flujo de una dimensión.
 - **Depende de**: núcleo (OGR-Core); fuente (las ecuaciones de la junta están en de Borst 2017; faltan casos).
@@ -5634,6 +5722,7 @@ Además de D19:
 <a id="p-036-08"></a>
 #### 036-08. La junta plástica junto a un elemento acoplado
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: una junta (conforme o XFEM) con ley plástica junto a un elemento acoplado; hoy se niega (`joint_coupled`). La hipótesis más simple, la presión de dentro como la media de las de sus caras (de Borst 2017, pág. 13), queda por decidir y validar.
 - **Por qué quedó fuera**: 019, D13 y 036, D4: su resistencia actuaría sobre la total.
 - **Depende de**: decisión de la propietaria; caso de validación.
@@ -5644,6 +5733,7 @@ Además de D19:
 <a id="p-036-09"></a>
 #### 036-09. Contornos dinámicos sobre el lado de un elemento cortado
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un contorno que absorbe, de campo libre, una entrada o una fuerza dinámica sobre el lado de un elemento que corta una junta XFEM (su reparto por partes, como `_cut_edge_forces`).
 - **Por qué quedó fuera**: D6, «su reparto por partes no tiene caso».
 - **Depende de**: caso de validación.
@@ -5654,6 +5744,7 @@ Además de D19:
 <a id="p-036-10"></a>
 #### 036-10. XFEM con deformación térmica
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: las juntas XFEM en una fase con deformación térmica (030).
 - **Por qué quedó fuera**: D7, «sin fuente ni caso en esta spec».
 - **Depende de**: caso de validación; y antes, 036-12.
@@ -5664,6 +5755,7 @@ Además de D19:
 <a id="p-036-11"></a>
 #### 036-11. La presión de cada punto de junta en el `.h5`
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: guardar y dibujar la presión del agua de cada punto de junta (hoy solo su σn efectiva).
 - **Por qué quedó fuera**: D13, «lo mínimo; la presión del terreno ya se ve».
 - **Depende de**: nada (solo tiempo).
@@ -5687,6 +5779,7 @@ Además de D19:
 <a id="p-037-01"></a>
 #### 037-01. El repaso de la guía de interfaz, componente a componente
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: pasar la lista de `guia-de-interfaz.md` por cada componente nuevo. Es el único criterio sin marcar.
 - **Por qué quedó fuera**: «sin repasar componente a componente (queda dicho al cerrarla)».
 - **Depende de**: nada (solo tiempo) y revisión manual.
@@ -5697,6 +5790,7 @@ Además de D19:
 <a id="p-037-02"></a>
 #### 037-02. La propuesta a OGR-GUI, por llevar
 
+- **Plan (2026-12-17)**: Pedido a OGR-GUI en `spec/pedidos/pedido-ogr-gui-2026-12-17.md`.
 - **Qué falta**: llevar `propuesta-ogr-gui.md` a la sesión de OGR-GUI. Recoge la ventana de gráficos, exportar y copiar la imagen, la regla, el filtro y los diálogos de editar contornos, las opciones de visualización, la navegación y la medida, y las anotaciones dibujadas.
 - **Por qué quedó fuera**: «**no se ha pedido aún** a esa sesión (lo hace la propietaria o se le pide con su OK)».
 - **Depende de**: OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria.
@@ -5707,6 +5801,7 @@ Además de D19:
 <a id="p-037-03"></a>
 #### 037-03. La deformada no abre las juntas XFEM
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que la deformada abra las juntas XFEM. La malla guardada usa solo los nudos originales; abrirlas «exige subdividir los elementos cortados por sus caras».
 - **Por qué quedó fuera**: «La leyenda lo dice; queda para la propietaria».
 - **Depende de**: decisión de la propietaria; nada (solo tiempo).
@@ -5717,6 +5812,7 @@ Además de D19:
 <a id="p-037-04"></a>
 #### 037-04. Transformaciones de contornos por clics
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: mover, copiar, girar y escalar con el ratón. D10 dice «por clics o por valores» y solo se hizo por valores.
 - **Por qué quedó fuera**: «las transformaciones por valores; por clics, no».
 - **Depende de**: nada (solo tiempo).
@@ -5727,6 +5823,7 @@ Además de D19:
 <a id="p-037-05"></a>
 #### 037-05. Importar y exportar coordenadas en la tabla de un contorno
 
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: importar y exportar coordenadas. D10 pide la tabla «con importar, pegar y exportar»; `gui/dialogs/boundary_edit.py` solo tiene «Pegar».
 - **Por qué quedó fuera**: no está dicho. Es una diferencia que he visto comparando D10 con el código y con CHANGELOG_v0.0.152.
 - **Depende de**: nada (solo tiempo).
@@ -5735,8 +5832,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md, D10 (sin anotación de pendiente).
 
 <a id="p-037-06"></a>
-#### 037-06. Imprimir y *Page Setup*
+#### 037-06. Imprimir y *Page Setup* (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Exportar a PNG y copiar bastan.
 - **Qué falta**: imprimir y configurar la página.
 - **Por qué quedó fuera**: D2 y «Fuera de alcance» (006, D7).
 - **Depende de**: decisión de la propietaria.
@@ -5745,8 +5843,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md, D2 y «Fuera de alcance».
 
 <a id="p-037-07"></a>
-#### 037-07. Animación y vídeo; perfil de suelo y sondeos; árbol del proyecto
+#### 037-07. Animación y vídeo; perfil de suelo y sondeos; árbol del proyecto (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
+- **Cierre (2026-12-17)**: Fuera de alcance: ningún caso lo pide. El DXF real ya está en `model/import_dxf.py`.
 - **Qué falta**: estas tres cosas. Del «DXF real» que nombraba S06, el «Por qué» lo menciona pero ninguna decisión lo recoge; ya existe `model/import_dxf.py`, y la spec no dice qué falta.
 - **Por qué quedó fuera**: «Fuera de alcance»: animación y vídeo, «otra spec si se pide».
 - **Depende de**: decisión de la propietaria.
@@ -5757,6 +5856,7 @@ Además de D19:
 <a id="p-037-08"></a>
 #### 037-08. Lo físico que falta en los diálogos
 
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: muelles estáticos (la 016 dejó «los muelles, fuera»; la 028 solo los hizo en dinámico, D13), tipos de carga y de restricción nuevos, y juntas con agua.
 - **Por qué quedó fuera**: D19, «**no es de esta spec**: va a las de cálculo».
 - **Depende de**: decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la 036.
@@ -5767,6 +5867,7 @@ Además de D19:
 <a id="p-037-09"></a>
 #### 037-09. El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr`
 
+- **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: encontrar la causa. Falla de forma intermitente en la suite en paralelo; el último mensaje fue `('done', None)`: el trabajo terminó sin que la ventana oyera ningún progreso. La hipótesis de la cola (`queued`) quedó descartada.
 - **Por qué quedó fuera**: «Sin corregir: falta saber cuál de las dos, y es de la propietaria decidir si se sigue». No se reproduce fuera de la suite (25 de 25). Sigue apareciendo en v0.0.159, v0.0.160 y v0.0.161.
 - **Depende de**: decisión de la propietaria; plataforma/CI (la carga del equipo).

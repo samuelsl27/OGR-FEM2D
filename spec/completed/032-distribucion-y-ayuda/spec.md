@@ -1,5 +1,9 @@
 # Spec 032 — Distribución, ayuda y páginas de los casos
 
+> **Cerrada por la propietaria el 2026-12-17**: OK a D1–D22, a las herramientas de D2 (Inno Setup 6 y WiX 7.0.1)
+> y al archivo de D13, en el plan de cierre de lo pendiente (`spec/plan-de-cierre.md`, §2.b; `pendientes.md`,
+> 032-01). Los instaladores se reanudan en la spec 051, al final de todo.
+>
 > **Los instaladores, en pausa por decisión de la propietaria (2026-12-15)**: «de momento no vamos a
 > hacer instaladores, vamos a terminar todas las spec primero». `packaging/` y `release.yml` quedan
 > escritos y sin usar (el flujo solo corre con una etiqueta o a mano); el `.msi` y macOS y Linux, sin

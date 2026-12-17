@@ -1,0 +1,64 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena -->
+
+# Pedido de OGR FEM2D a OGR-Core (2026-12-17)
+
+> **Borrador para la propietaria; no se ha enviado.** Lo lleva ella a la sesión de OGR-Core, o se le pide a
+> esa sesión con su OK (`AGENTS.md`: el código de `ogr_core` solo se cambia en OGR-Core, y aquí no se rodea). Sale
+> del plan de cierre de lo pendiente (`spec/plan-de-cierre.md`, §3). Cada punto cita su entrada de
+> `spec/pendientes.md`, que tiene el detalle y dónde está anotado. Lo que el núcleo no acepte se cierra en FEM2D
+> como limitación dicha.
+>
+> FEM2D fija hoy `ogr-core v0.2.26` (desde su v0.0.73).
+
+## Lo que más desbloquea: el flujo
+
+1. **El flujo con cuadriláteros, Q4 y Q8** (017-11 y 034-09). Hoy el flujo del núcleo solo admite triángulos
+   lineales, así que FEM2D niega el agua y la advección térmica en su malla mapeada de cuadriláteros (spec 021, D12;
+   spec 034, D22). Con T6, FEM2D parte cada triángulo en cuatro T3 para el flujo. **Para qué**: que la malla
+   mapeada valga para el agua y el calor. Ningún caso de validación lo pide todavía.
+2. **La permeabilidad relativa por elemento** (017-14). Donde la superficie libre corta un triángulo, la integral del
+   caudal sobre una sección no conserva la masa (hasta un 10 % de diferencia entre verticales en el caso 040 de FEM2D);
+   el balance por las reacciones sí cierra, a 1e-13. Un kr por elemento dado desde fuera también lo necesitaría el
+   bloqueo de los poros por el hielo, que FEM2D ha cerrado por ahora.
+3. **Condiciones de flujo que el núcleo no tiene** (017-07): la infiltración vertical, la altura total que varía
+   linealmente a lo largo de un contorno y la presión intersticial impuesta. Hoy FEM2D usa las seis condiciones de su
+   spec 017, D5.
+4. **Condiciones de flujo que cambian con el tiempo dentro de una fase** (018-09). Hoy las condiciones cambian solo de
+   una etapa a otra. **Para qué**: el desembalse rápido de la spec 048 de FEM2D (VER-SLP-120), aprobada el 2026-12-17;
+   esa spec espera a este punto.
+5. **La velocidad del flujo en los pasos intermedios de un transitorio** (034-08). Hoy el núcleo la da al final de cada
+   fase, y FEM2D la toma constante en toda la fase para la advección del calor (se dice con el resultado; partir la fase
+   lo acerca).
+
+## El modelo y el intercambio
+
+6. **Las condiciones de filtración de un `.ogr` por contorno** (017-15). Hoy van por nudo de la malla de Slip2D y FEM2D
+   no puede traerlas al abrir el `.ogr` (su spec 017, D14).
+7. **El lector DXF** (004-08 y 006-11): las `SPLINE` llegan aplanadas y las `ELLIPSE` no se leen; las regiones
+   devuelven los vértices de su subdivisión movidos unos 10⁻⁹; y lo saltado (`skipped`) se cuenta en todo el dibujo, no
+   por capa (ya anotado en `docs/consumidores.md` del núcleo como «sin pedir»: esto lo pide). FEM2D lo dice en el
+   informe de la importación y toma los vértices dibujados.
+8. **Una nota, sin pedir cambio** (003-07): `generate_mesh` da un ángulo mínimo de 4.9° frente a su propio suelo de 25°
+   (la malla de filtración de Slip2D). FEM2D usa `ogr_core.fem.refine` desde la v0.2.5.
+
+## Procesos y programa congelado
+
+9. **El hijo de un trabajo en un programa congelado** (006-08 y 032-12). El núcleo lanza el hijo con
+   `sys.executable -m ogr_core.api.jobs.worker`, que un programa congelado no entiende. Ya está en `docs/consumidores.md`
+   del núcleo como «sin decidir». FEM2D lo resuelve en su punto de entrada y en `packaging/launcher.py`, y quitaría ese
+   apaño cuando el núcleo lo resuelva (por ejemplo, una función que el programa llame al empezar, como
+   `multiprocessing.freeze_support`, o lanzar el hijo de otra manera cuando `sys.frozen`).
+10. **Los límites del pool de `ogr_core.processes`** (009-09), baja prioridad: el evento de parada es uno para todo el
+    pool (una prueba en marcha no se para sola); el pool se recorta por memoria pero nunca crece; y si la memoria libre
+    no se conoce, no se recorta.
+11. **Medir faer en el solver de filtración y el rendimiento del mallador** (011-15), baja prioridad: solo si un perfil
+    de FEM2D lo señalara; hoy ninguno lo hace.
+
+## Administrativo
+
+12. **La fila de FEM2D en `docs/consumidores.md` y en `suite.toml`** (TRA-04): que se corrija en cada subida de la
+    fijación, como paso fijo de la sesión del núcleo. Hoy está bien (`v0.2.26`).
+13. **El censo de licencias y las carpetas ocultas** (INF-05): ¿trae ya el núcleo la lista de carpetas ocultas? Si la
+    trae, FEM2D retira la suya de sus tests.
+14. **La cita de `correlate_pair`** (027-08): cita a «Iman y Conover» sin referencia completa (Iman y Conover, 1982).
