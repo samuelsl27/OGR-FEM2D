@@ -23,7 +23,7 @@ comparisons, as in the cases.
 Cases 003 and 004 are built and compared by the same code as their tests,
 tests/_sphere.py and tests/_strip.py (the strip's mesh is defined there),
 which go inside the program with the closed forms they compare against
-(spec/features/002-motor-elastico/comprobaciones/soluciones_cerradas.py):
+(spec/completed/002-motor-elastico/comprobaciones/soluciones_cerradas.py):
 here that file is loaded first, from the tree or from inside the program,
 under the name the two modules look for.
 
@@ -46,7 +46,7 @@ def _load_closed_forms() -> None:
     import importlib.util
     frozen = getattr(sys, "_MEIPASS", None)
     where = (Path(frozen) / "comprobaciones_002" if frozen else
-             _ROOT / "spec" / "features" / "002-motor-elastico" / "comprobaciones")
+             _ROOT / "spec" / "completed" / "002-motor-elastico" / "comprobaciones")
     spec = importlib.util.spec_from_file_location("soluciones_cerradas_002",
                                                   where / "soluciones_cerradas.py")
     module = importlib.util.module_from_spec(spec)

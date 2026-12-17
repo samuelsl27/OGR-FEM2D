@@ -35,7 +35,7 @@ Invariants protected:
 * **Rust is the reference** (D11): the beams are the reference's in both.
 
 Mutations (v0.0.45, by hand on engine/reference/beam.py and solver.py):
-listed in spec/features/013-revestimientos/tasks.md, T1 to T4.
+listed in spec/completed/013-revestimientos/tasks.md, T1 to T4.
 """
 from __future__ import annotations
 

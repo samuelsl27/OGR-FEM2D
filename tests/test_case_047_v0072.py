@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """
 v0.0.72 (spec 018, T14; D11, D17) — case 047, VER-SLP-67, a comparison:
-its strength reductions are measured outside the suite (spec/features/
+its strength reductions are measured outside the suite (spec/completed/
 018-flujo-no-saturado-y-transitorio/comprobaciones/ssr_047.txt, minutes
 each); here, that its models on the case's mesh are the ones measured:
 

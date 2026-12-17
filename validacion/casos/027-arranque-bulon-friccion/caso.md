@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-12` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | La ecuación de la barra con interfaz lineal, EA u″ + k(u_r − u) = 0: el equilibrio de un tramo ds y la ley de Hooke. La ficha y el manual de teoría de la referencia la atribuyen a Farmer (1975) y a Hyett, Moosavi y Bawden (1996), que no se han podido conseguir. Resuelta aquí en forma cerrada con la roca rígida y la interfaz perfectamente plástica: `spec/features/014-bulones/comprobaciones/barra_interfaz.py` |
+| Fuente científica | La ecuación de la barra con interfaz lineal, EA u″ + k(u_r − u) = 0: el equilibrio de un tramo ds y la ley de Hooke. La ficha y el manual de teoría de la referencia la atribuyen a Farmer (1975) y a Hyett, Moosavi y Bawden (1996), que no se han podido conseguir. Resuelta aquí en forma cerrada con la roca rígida y la interfaz perfectamente plástica: `spec/completed/014-bulones/comprobaciones/barra_interfaz.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; roca elástica; bulón con interfaz que desliza (no lineal); tres fuerzas de arranque |
 

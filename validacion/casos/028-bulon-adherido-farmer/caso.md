@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-20` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | La ecuación de la barra con interfaz lineal (la del caso 027) con la roca rígida, en forma cerrada: `spec/features/014-bulones/comprobaciones/barra_interfaz.py`. La ley exponencial de Farmer (1975) que da la ficha, τ/σ0 = 0.1 exp(−0.2 x/a), es la misma ecuación con sus números redondeados: se compara |
+| Fuente científica | La ecuación de la barra con interfaz lineal (la del caso 027) con la roca rígida, en forma cerrada: `spec/completed/014-bulones/comprobaciones/barra_interfaz.py`. La ley exponencial de Farmer (1975) que da la ficha, τ/σ0 = 0.1 exp(−0.2 x/a), es la misma ecuación con sus números redondeados: se compara |
 | Tipo de referencia | analítica (Farmer, comparación) |
 | Tipo de análisis | deformación plana; roca elástica; bulón con interfaz elástica; una fuerza de arranque |
 

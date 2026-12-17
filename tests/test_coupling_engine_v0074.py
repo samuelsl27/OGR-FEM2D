@@ -48,7 +48,7 @@ from ogr_fem2d.engine.reference import coupling as cp
 from ogr_fem2d.engine.reference import solver
 from ogr_fem2d.engine.reference.elastic import Elastic
 
-CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "features"
+CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "completed"
           / "019-no-drenado-y-consolidacion" / "comprobaciones")
 if str(CHECKS) not in sys.path:
     sys.path.insert(0, str(CHECKS))

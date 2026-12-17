@@ -33,7 +33,7 @@ Invariants protected:
 * **Rust is the reference** with rupture and pretension (D11).
 
 Mutations (v0.0.49, by hand on engine/analysis.py, solver.py and bolt.py):
-listed in spec/features/014-bulones/tasks.md, T3 and T4.
+listed in spec/completed/014-bulones/tasks.md, T3 and T4.
 """
 from __future__ import annotations
 

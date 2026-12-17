@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-GW-18` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Desarrollo en autofunciones deducido aquí (Pyrah 1996, la de la ficha, no se ha conseguido), comprobado contra volúmenes finitos en `spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/disipacion.py` |
+| Fuente científica | Desarrollo en autofunciones deducido aquí (Pyrah 1996, la de la ficha, no se ha conseguido), comprobado contra volúmenes finitos en `spec/completed/018-flujo-no-saturado-y-transitorio/comprobaciones/disipacion.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; flujo transitorio saturado en dos materiales; altura de presión inicial impuesta; tres configuraciones |
 
@@ -12,7 +12,7 @@
 El transitorio con dos materiales de distinto k y mv y el mismo cv (spec 018, D2, D4, D5): la
 continuidad del caudal en la interfaz y el almacenamiento de cada capa. **El riesgo conocido**: el
 núcleo da a un nudo entre dos materiales las propiedades de uno solo
-(`spec/features/018-flujo-no-saturado-y-transitorio/pedido_ogr_core_018.md`); este caso lo mide.
+(`spec/completed/018-flujo-no-saturado-y-transitorio/pedido_ogr_core_018.md`); este caso lo mide.
 
 ## Geometría, material, condiciones y fases
 

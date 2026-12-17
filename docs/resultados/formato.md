@@ -1,6 +1,6 @@
 # Los resultados: `modelo.h5` y lo que se interpreta de él
 
-Spec 005 (`spec/features/005-resultados/`), ADR-0003. El código, en `ogr_fem2d/results/`. Este
+Spec 005 (`spec/completed/005-resultados/`), ADR-0003. El código, en `ogr_fem2d/results/`. Este
 documento sirve para leer el archivo con cualquier herramienta de HDF5 (h5py, MATLAB, HDFView…) sin
 este programa, y para saber qué es cada número que entrega la capa de interpretación.
 

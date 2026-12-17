@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """
 The closed forms of spec 029 (heat conduction), with their sources; the
-derivations are in ``spec/features/029-termico-conduccion/plan.md`` and they
+derivations are in ``spec/completed/029-termico-conduccion/plan.md`` and they
 are checked apart from the program in its ``comprobaciones/``.
 
 * ``half_space_step``: the surface of a half-space raised by dT at t = 0,

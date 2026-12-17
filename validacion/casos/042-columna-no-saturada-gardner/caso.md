@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-GW-14` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Gardner (1958), la solución de la ficha, deducida de Darcy con k = Ks e^(−αψ) y comprobada contra la integración de su ecuación diferencial en `spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/columna_gardner.py` |
+| Fuente científica | Gardner (1958), la solución de la ficha, deducida de Darcy con k = Ks e^(−αψ) y comprobada contra la integración de su ecuación diferencial en `spec/completed/018-flujo-no-saturado-y-transitorio/comprobaciones/columna_gardner.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; flujo estacionario no saturado con k(ψ); dos variantes (infiltración y exfiltración) |
 

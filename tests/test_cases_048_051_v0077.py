@@ -3,7 +3,7 @@
 """
 v0.0.77 (spec 019, part D: T11 to T13; D17) — the cases of the coupling to
 the pore water, with their meshes and steps fixed by their studies
-(spec/features/019-no-drenado-y-consolidacion/comprobaciones/
+(spec/completed/019-no-drenado-y-consolidacion/comprobaciones/
 estudios_048_051.txt) and their tolerances written before measuring (T0b).
 
 * **048** (VER-CON-01, Terzaghi): p/q along the axis within 1 % of q and U

@@ -21,7 +21,7 @@ Sources:
       sigma_1 = sigma_3 + 2 (S_w + mu_w sigma_3) / ((1 - mu_w cot beta) sin 2 beta),
   where 1 - mu_w cot beta > 0 (beta > phi_w) and beta < 90 degrees; there is
   no slip otherwise. Checked with Hoek and Brown (1980), Eq. (57), in
-  spec/features/015-juntas/comprobaciones/plano_debilidad.py;
+  spec/completed/015-juntas/comprobaciones/plano_debilidad.py;
 * the normal and shear tractions on the plane, JCZ Eqs. (3.21)-(3.23):
       sigma_n = (sigma_1 + sigma_3)/2 + (sigma_1 - sigma_3)/2 cos 2 beta,
       |tau| = (sigma_1 - sigma_3)/2 sin 2 beta;

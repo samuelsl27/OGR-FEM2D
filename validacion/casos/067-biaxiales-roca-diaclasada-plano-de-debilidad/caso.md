@@ -23,7 +23,7 @@ traza desde +x (D6). Compresión positiva en este archivo; el motor usa tracció
 - **A, la Fig. 4.18 de JCZ**: matriz Mohr-Coulomb con S_o = c = 1000 kPa y µ_o = tan φ = 0.7 (φ =
   34.992°), ψ = 0; planos Coulomb con S_w = 500 kPa y µ_w = 0.5 (φ = 26.565°), ψ = 0, σt = 0; E =
   10⁶ kPa, ν = 0.25. σ3 = 0 y 500 kPa (**σ3/S_w = 0 y 1**: los rótulos de la figura dicen S_o donde
-  sus números son de S_w, la errata vista en la página; `spec/features/025-roca-diaclasada/
+  sus números son de S_w, la errata vista en la página; `spec/completed/025-roca-diaclasada/
   comprobaciones/figura_418.py`). β = 0°, 10°, …, 90°.
 - **B, los datos de T07a §9.6** (el análisis de interfaz): matriz φ = 35°, c = 100 kPa; planos φ =
   30°, c = 40 kPa; E = 10⁵ kPa, ν = 0.25; compresión simple; **una familia** con β = 0°, …, 90°, y
@@ -60,7 +60,7 @@ y 5.9 (σ/S_w); las ecuaciones dan 7.68 y 11.37, 3.24 y 5.85.
 
 ## Resultado
 
-**Cumple** (medido el 2026-12-14, `spec/features/025-roca-diaclasada/comprobaciones/estudio_067.txt`):
+**Cumple** (medido el 2026-12-14, `spec/completed/025-roca-diaclasada/comprobaciones/estudio_067.txt`):
 las 58 variantes, en el punto y en la probeta de T6 (y de Q8 donde la matriz lo admite: no con
 Hoek-Brown, D16). El peor error, **9.2·10⁻¹³ en el punto** (el plano de Barton-Bandis a 30°: la
 bisección de la referencia) y **2.1·10⁻¹¹ en la probeta** (Barton-Bandis a 80°: la tolerancia del

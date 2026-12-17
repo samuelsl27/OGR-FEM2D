@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-08` (en `../Referencias/Ejemplos/Casos_por_problema/`), que pide Q8 y la elasticidad transversalmente isótropa |
-| Fuente científica | La solución de Lekhnitskii por Amadei (1983) que transcribe la ficha, **comprobada como identidad** (`spec/features/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/lekhnitskii.py`) con la unicidad de Jaeger, Cook y Zimmerman (2007), §5.9; la ley, su §5.10, ecs. (5.185)–(5.188) |
+| Fuente científica | La solución de Lekhnitskii por Amadei (1983) que transcribe la ficha, **comprobada como identidad** (`spec/completed/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/lekhnitskii.py`) con la unicidad de Jaeger, Cook y Zimmerman (2007), §5.9; la ley, su §5.10, ecs. (5.185)–(5.188) |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; elástico anisótropo (spec 022, D2–D6); una fase de excavación; Q8 con Gauss 2 × 2 en la malla mapeada del programa (spec 021) |
 

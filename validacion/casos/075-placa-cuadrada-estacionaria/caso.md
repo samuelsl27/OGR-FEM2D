@@ -3,13 +3,13 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-THM-01` |
-| Fuente científica | La conducción, Zienkiewicz y Taylor (2000), ecs. (7.6)–(7.17), págs. 141–144; el centro, exacto por superposición, y la serie de Fourier, deducidos (`spec/features/029-termico-conduccion/plan.md`) |
+| Fuente científica | La conducción, Zienkiewicz y Taylor (2000), ecs. (7.6)–(7.17), págs. 141–144; el centro, exacto por superposición, y la serie de Fourier, deducidos (`spec/completed/029-termico-conduccion/plan.md`) |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; solo térmico, estacionario; conductividad constante |
 | Modelo | placa de 1 × 1 m; A, la malla mapeada de 8 T3; B, la mapeada de 20 × 20 con T6 |
 
 > **Escrito antes de medir el programa** (spec 029, T0b, 2026-12-15). Las tolerancias salen de
-> `spec/features/029-termico-conduccion/comprobaciones/placa.txt` (elementos lineales sobre la misma
+> `spec/completed/029-termico-conduccion/comprobaciones/placa.txt` (elementos lineales sobre la misma
 > rejilla, ajenos al programa), con margen, y no se mueven por ninguna medida.
 
 ## Datos

@@ -100,7 +100,7 @@ def package_data_files() -> list[tuple[Path, str]]:
             if path.is_file() and "__pycache__" not in path.parts and path.suffix not in (".h5",):
                 found.append((path, (Path(inside) / path.parent.relative_to(base)).as_posix()))
     found.append((ROOT / "THIRD-PARTY-NOTICES.md", "."))
-    found.append((ROOT / "spec" / "features" / "002-motor-elastico" / "comprobaciones"
+    found.append((ROOT / "spec" / "completed" / "002-motor-elastico" / "comprobaciones"
                   / "soluciones_cerradas.py", "comprobaciones_002"))
     return found
 

@@ -5,7 +5,7 @@
 ## Lo nuevo
 
 - **Los casos** (`tests/_cases_018.py`, `tests/test_cases_042_046_v0072.py`; D17), cada uno con su
-  malla y su paso fijados por su estudio (`spec/features/018-…/comprobaciones/estudios_042_046.txt`)
+  malla y su paso fijados por su estudio (`spec/completed/018-…/comprobaciones/estudios_042_046.txt`)
   y medido contra su solución en `comprobaciones/` (tolerancias del 1 %, escritas antes de medir):
 
   | Caso | Ficha | Solución | Malla y paso | Medido |

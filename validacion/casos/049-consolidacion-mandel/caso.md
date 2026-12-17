@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-CON-02` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Mandel (1953), no está en la carpeta: la solución se deduce aquí de las ecuaciones de Biot (Zienkiewicz y Taylor 2000, §19.3, con α = 1 y agua incompresible) con las hipótesis de Mandel, y se comprueba contra diferencias finitas en `spec/features/019-no-drenado-y-consolidacion/comprobaciones/mandel.py` |
+| Fuente científica | Mandel (1953), no está en la carpeta: la solución se deduce aquí de las ecuaciones de Biot (Zienkiewicz y Taylor 2000, §19.3, con α = 1 y agua incompresible) con las hipótesis de Mandel, y se comprueba contra diferencias finitas en `spec/completed/019-no-drenado-y-consolidacion/comprobaciones/mandel.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; consolidación acoplada; placa rígida y lisa sobre una junta (spec 015) |
 

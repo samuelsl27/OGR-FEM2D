@@ -61,7 +61,7 @@ Por su estudio (regla 9), en `esperado.json`: la de la fuente tenía 204 element
 ## Medido: un hallazgo (2026-12-13, spec 022, T19)
 
 Con el escalón del cálculo de la fuente (D33, v0.0.96) y la familia de `tests/_footings_022.py`,
-r = 1 a 4, uno y cuatro escalones por incremento (`spec/features/022-…/comprobaciones/estudio_063_064.txt`):
+r = 1 a 4, uno y cuatro escalones por incremento (`spec/completed/022-…/comprobaciones/estudio_063_064.txt`):
 
 - **La zapata se hunde entre 5 y 10 psi** con todas las mallas y los dos números de escalones; desde
   7.5 psi el asiento salta con la malla y con los escalones (de 0.10 a 5.7 in a 7.5 psi): no hay

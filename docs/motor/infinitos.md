@@ -1,6 +1,6 @@
 # Los elementos infinitos en el motor
 
-Spec 016, D1–D3 (`spec/features/016-interfaz-estructural-y-contornos-infinitos/`). El código de
+Spec 016, D1–D3 (`spec/completed/016-interfaz-estructural-y-contornos-infinitos/`). El código de
 referencia, `ogr_fem2d/engine/reference/infinite.py`; lo usan todas las variantes (D17). Tracción
 positiva; por metro fuera del plano; **solo en deformación plana**.
 

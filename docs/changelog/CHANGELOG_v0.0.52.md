@@ -6,7 +6,7 @@
 
 - **Caso 027, VER-STR-12** (validación): el bulón de fricción arrancado con 53, 84 y 87 kN del bloque
   de la ficha (roca elástica, borde superior fijo), frente a la barra con interfaz sobre roca rígida
-  en forma cerrada (`spec/features/014-bulones/comprobaciones/barra_interfaz.py`). Malla 8 × 24 T6 por
+  en forma cerrada (`spec/completed/014-bulones/comprobaciones/barra_interfaz.py`). Malla 8 × 24 T6 por
   su estudio: N a 0.006 % de F (tolerancia 1 %), la cabeza a +0.034 a +0.046 % (tolerancia 2 %; la
   cesión de la roca, que el refinamiento no quita, estimada en 0.1 %); la zona deslizante, la de la
   solución.

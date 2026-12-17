@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-31` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Coulomb en el fuste con σn = K γ z (la integral de la ley); la punta, la resistencia dada: `spec/features/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/fuste_coulomb.py` |
+| Fuente científica | Coulomb en el fuste con σn = K γ z (la integral de la ley); la punta, la resistencia dada: `spec/completed/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/fuste_coulomb.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; suelo elástico con peso; pilote con interfaz y punta (spec 016, D7); carga en cabeza por fases |
 

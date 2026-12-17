@@ -1,7 +1,7 @@
 {
   "id": "028-bulon-adherido-farmer",
   "ficha": "VER-STR-20",
-  "fuente": "La ecuación de la barra con interfaz lineal (la de la ficha 027) con la roca rígida, en forma cerrada (spec/features/014-bulones/comprobaciones/barra_interfaz.py); la ley exponencial de Farmer (1975) que da la ficha es la misma ecuación con sus números redondeados (0.2 / a por sqrt(k / EA) y 0.1 sigma_0 por F w / (2 pi a)), y se compara",
+  "fuente": "La ecuación de la barra con interfaz lineal (la de la ficha 027) con la roca rígida, en forma cerrada (spec/completed/014-bulones/comprobaciones/barra_interfaz.py); la ley exponencial de Farmer (1975) que da la ficha es la misma ecuación con sus números redondeados (0.2 / a por sqrt(k / EA) y 0.1 sigma_0 por F w / (2 pi a)), y se compara",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.02,
   "tolerancias": {

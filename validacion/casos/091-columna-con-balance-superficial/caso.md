@@ -9,7 +9,7 @@
 | Modelo | columna de 1 × 10 m; T3, la malla mapeada de 1 × 10 |
 
 > **Escrito antes de medir el programa en este caso** (spec 035, T1b, 2026-12-16). Los valores y la
-> tolerancia salen de `spec/features/035-termico-contornos-especiales/comprobaciones/balance_superficial.txt`.
+> tolerancia salen de `spec/completed/035-termico-contornos-especiales/comprobaciones/balance_superficial.txt`.
 > No se mueven por ninguna medida.
 
 ## Datos

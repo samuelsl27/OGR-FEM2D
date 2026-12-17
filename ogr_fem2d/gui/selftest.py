@@ -44,7 +44,7 @@ def _bundle() -> Path:
 def _closed_forms():
     import importlib.util
     where = (_bundle() / "comprobaciones_002" if getattr(sys, "frozen", False) else
-             _ROOT / "spec" / "features" / "002-motor-elastico" / "comprobaciones")
+             _ROOT / "spec" / "completed" / "002-motor-elastico" / "comprobaciones")
     spec = importlib.util.spec_from_file_location("soluciones_cerradas_002",
                                                   where / "soluciones_cerradas.py")
     module = importlib.util.module_from_spec(spec)

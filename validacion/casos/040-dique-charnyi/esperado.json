@@ -1,7 +1,7 @@
 {
   "id": "040-dique-charnyi",
   "ficha": "ninguna: el dique rectangular de Charnyi (1951), el del test del núcleo (OGR-Core, tests/test_unsaturated_v127.py); sustituye a VER-GW-04 como caso de la superficie libre (spec 017, D15)",
-  "fuente": "Charnyi (1951): Q = k (H1^2 - H2^2) / (2L) en un dique rectangular sobre base impermeable, deducido de Darcy y continuidad en spec/features/017-flujo-estacionario/comprobaciones/pozo_y_dique.py; el dique, el del test del núcleo (OGR-Core, tests/test_unsaturated_v127.py)",
+  "fuente": "Charnyi (1951): Q = k (H1^2 - H2^2) / (2L) en un dique rectangular sobre base impermeable, deducido de Darcy y continuidad en spec/completed/017-flujo-estacionario/comprobaciones/pozo_y_dique.py; el dique, el del test del núcleo (OGR-Core, tests/test_unsaturated_v127.py)",
   "tipo_referencia": "identidad",
   "tolerancia_relativa": 0.05,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 017, T0b): el solver deja conducir la zona sobre la superficie libre con k kr(psi), y el caudal tiende al de Charnyi solo al afilar kr; con la Gardner de a = 1e4 y n = 5 el núcleo lo midió por debajo del 5 % (su test). Además, el caudal tiene que bajar hacia el de Charnyi al afilar la función",

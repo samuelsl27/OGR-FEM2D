@@ -8,7 +8,7 @@ tarea.
 ## La spec, el plan y las tareas (2026-11-24)
 
 Revisados contra el código, el núcleo (`v0.2.7`), OGR Slip2D, las fuentes y las fichas, y aprobados
-con D1–D16 (`spec/features/005-resultados/`). Lo que se encontró al revisarla:
+con D1–D16 (`spec/completed/005-resultados/`). Lo que se encontró al revisarla:
 
 - **La cita de la recuperación estaba mal.** El §14.2 de Zienkiewicz y Taylor (2000) es el de los
   puntos de muestreo óptimos. La recuperación es el §14.3, donde dicen que el promedio en los nudos es

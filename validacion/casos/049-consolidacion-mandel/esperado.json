@@ -1,7 +1,7 @@
 {
   "id": "049-consolidacion-mandel",
   "ficha": "VER-CON-02",
-  "fuente": "Mandel (1953), deducida aqui: p/q = sum sin(a_i)/(a_i - sin(a_i) cos(a_i)) (cos(a_i x/a) - cos(a_i)) exp(-a_i^2 c t/a^2), tan(a_i) = 2 (1 - nu)/(1 - 2 nu) a_i, c = k (lambda + 2G)/gamma_w; comprobada contra diferencias finitas de las ecuaciones reducidas en spec/features/019-no-drenado-y-consolidacion/comprobaciones/mandel.py",
+  "fuente": "Mandel (1953), deducida aqui: p/q = sum sin(a_i)/(a_i - sin(a_i) cos(a_i)) (cos(a_i x/a) - cos(a_i)) exp(-a_i^2 c t/a^2), tan(a_i) = 2 (1 - nu)/(1 - 2 nu) a_i, c = k (lambda + 2G)/gamma_w; comprobada contra diferencias finitas de las ecuaciones reducidas en spec/completed/019-no-drenado-y-consolidacion/comprobaciones/mandel.py",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.01,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 019, T0b): 1 % de q, como el 048. La placa del modelo no es infinitamente rigida ni la junta infinitamente rigida en normal: su efecto se barre en el estudio y entra en el presupuesto",

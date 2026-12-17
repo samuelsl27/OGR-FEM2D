@@ -8,7 +8,7 @@ test file: the runner only collects test_*.py).
   symmetry, the strip of 10 kPa on 0 <= x <= 1, E = E0 + 299 (-y) from the
   datum y = 0 (the surface), nu = 0.495, elastic; the settlement of the
   surface nodes compared with the series of
-  spec/features/020-complementos-ssr/comprobaciones/gibson.py;
+  spec/completed/020-complementos-ssr/comprobaciones/gibson.py;
 * **053** to **056**: the slopes of the strength reduction, built as
   ``_cases_model.slope`` builds those of spec 009 (the contour, the material,
   the weight from nought in the one stage, the sides held in x, the base

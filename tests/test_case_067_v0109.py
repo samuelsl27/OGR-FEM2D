@@ -13,7 +13,7 @@ against the plane of weakness of Jaeger, Cook and Zimmerman (2007), §4.9:
 * **in the specimen** (T6; Q8 for two): the residual of a plane, which the
   solver marks (the plateau after the drop is the residual's, and no step
   above the peak), and a few of the others; the study of the case runs them
-  all (spec/features/025-roca-diaclasada/comprobaciones/estudio_067.py).
+  all (spec/completed/025-roca-diaclasada/comprobaciones/estudio_067.py).
 """
 from __future__ import annotations
 

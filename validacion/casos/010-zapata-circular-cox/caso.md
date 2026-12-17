@@ -38,7 +38,7 @@ is less than 2 %») no es valor esperado.
 ## Tolerancia y estudios
 
 En `esperado.json`, escritos antes de la primera medida (spec 008, T7). Lo que dieron los estudios
-(T8, 2026-12-04; `spec/features/008-leyes-plasticas/comprobaciones/estudios_2026-12-04/`), con los
+(T8, 2026-12-04; `spec/completed/008-leyes-plasticas/comprobaciones/estudios_2026-12-04/`), con los
 criterios como estaban:
 
 - **Dominio**: W = D = 30 m, el del caso 009. Con 60 m, P_lim cambia un 0.71 %, menos del 0.75 % del

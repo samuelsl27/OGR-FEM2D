@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-GW-15` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Thiem (1906), la que la ficha cita de Davis y DeWiest (1966): `spec/features/017-flujo-estacionario/comprobaciones/pozo_y_dique.py` |
+| Fuente científica | Thiem (1906), la que la ficha cita de Davis y DeWiest (1966): `spec/completed/017-flujo-estacionario/comprobaciones/pozo_y_dique.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | axisimétrico; flujo estacionario saturado y confinado; una fase |
 

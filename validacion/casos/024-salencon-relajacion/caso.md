@@ -42,7 +42,7 @@ E = 10 000 MPa, ν = 0.2, c = 3.45 MPa, φ = 30°, ψ = 0°.
 
 ## Valor esperado y de dónde sale
 
-`spec/features/012-fases-de-construccion/comprobaciones/salencon_pi.py`, con las funciones de la
+`spec/completed/012-fases-de-construccion/comprobaciones/salencon_pi.py`, con las funciones de la
 001; con pi = 0 reproduce los valores del 002 (lo comprueba al correr).
 
 | Fase | pi | R0 | r_e (arista) | ur(a), hacia el centro |

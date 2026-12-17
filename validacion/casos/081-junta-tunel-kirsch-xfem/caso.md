@@ -4,7 +4,7 @@
 |---|---|
 | Ficha de trabajo | `VER-STR-28` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
 | Caso de la 015 | `030-junta-tunel-kirsch`: el mismo modelo con la malla partida por la junta |
-| Fuente científica | Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), §8.5, ecs. (8.103)–(8.106), proyectada sobre la junta: `spec/features/015-juntas/comprobaciones/kirsch_junta.py` |
+| Fuente científica | Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), §8.5, ecs. (8.103)–(8.106), proyectada sobre la junta: `spec/completed/015-juntas/comprobaciones/kirsch_junta.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; roca elástica; junta elástica **XFEM**; una fase de excavación |
 

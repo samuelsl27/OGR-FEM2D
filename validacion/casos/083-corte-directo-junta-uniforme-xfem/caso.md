@@ -4,7 +4,7 @@
 |---|---|
 | Ficha de trabajo | `VER-JNT-23` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
 | Caso de la 015 | `032-corte-directo-junta-uniforme`: el mismo ensayo con la junta entre filas de elementos |
-| Fuente científica | Lourenço (1996), §4.2; Barton y Choubey (1977), ec. (2); en forma cerrada: `spec/features/015-juntas/comprobaciones/corte_uniforme.py` |
+| Fuente científica | Lourenço (1996), §4.2; Barton y Choubey (1977), ec. (2); en forma cerrada: `spec/completed/015-juntas/comprobaciones/corte_uniforme.py` |
 | Tipo de referencia | identidad (la ley contra su fuente en un ensayo uniforme) |
 | Tipo de análisis | deformación plana; bloques elásticos; junta Mohr-Coulomb o Barton-Bandis **XFEM**; cuatro fases |
 

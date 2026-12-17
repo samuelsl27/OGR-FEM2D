@@ -4,7 +4,7 @@
 Case 067 (spec 025, D18): the biaxial tests of a jointed rock at the bench,
 with the free shear, against the plane of weakness in closed form; not a
 test file (the runner only collects test_*.py). The test of the suite and
-the study of the case (spec/features/025-roca-diaclasada/comprobaciones/
+the study of the case (spec/completed/025-roca-diaclasada/comprobaciones/
 estudio_067.py) share it.
 
 ``esperado.json`` gives every variant: its matrix, its families, sigma_3

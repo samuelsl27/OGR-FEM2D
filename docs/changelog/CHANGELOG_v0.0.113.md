@@ -6,7 +6,7 @@ propietaria: D1–D26, los hallazgos y «Los RF, uno a uno» de `spec.md`.
 ## El caso 068 — ensayos de Hardening Soil en un punto
 
 **Cumple** (`validacion/casos/068-ensayos-hardening-soil/`,
-`spec/features/026-…/comprobaciones/estudio_068.txt`), con la tolerancia por la teoría (10⁻⁹ en el
+`spec/completed/026-…/comprobaciones/estudio_068.txt`), con la tolerancia por la teoría (10⁻⁹ en el
 punto, 10⁻⁸ en la probeta):
 
 | Variante | Referencia | Punto | Probeta |

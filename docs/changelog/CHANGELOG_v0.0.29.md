@@ -148,7 +148,7 @@ solver.
 ### El banco con `faer` (D7)
 
 Los casos del banco, con la variante Rust y `faer`
-(`spec/features/011-rendimiento-bucle-global/banco_faer_2026-12-05.txt`), dan **los mismos errores
+(`spec/completed/011-rendimiento-bucle-global/banco_faer_2026-12-05.txt`), dan **los mismos errores
 que con SuperLU**:
 
 | Caso | Error en P_lim | Tolerancia | Segundos |

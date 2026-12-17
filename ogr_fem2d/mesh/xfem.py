@@ -9,7 +9,7 @@ elements renumbered with the copies, the elements that a joint cuts with the
 points of their parts, and the stretches of joint that the engine integrates.
 No Qt, no model: nodes, elements and lines.
 
-Sources (spec/features/031-xfem/plan.md, "Formulación"):
+Sources (spec/completed/031-xfem/plan.md, "Formulación"):
 
 * Belytschko, T., Moës, N., Usui, S. and Parimi, C. (2001). "Arbitrary
   discontinuities in finite elements". Int. J. Numer. Meth. Engng 50,

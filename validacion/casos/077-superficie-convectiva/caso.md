@@ -3,13 +3,13 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-THM-04` |
-| Fuente científica | Jaeger, Cook y Zimmerman (2007), ec. (7.144), pág. 203, aplicada a w = T − (k/h) ∂T/∂z; la temperatura de la superficie, deducida (`spec/features/029-termico-conduccion/plan.md`) |
+| Fuente científica | Jaeger, Cook y Zimmerman (2007), ec. (7.144), pág. 203, aplicada a w = T − (k/h) ∂T/∂z; la temperatura de la superficie, deducida (`spec/completed/029-termico-conduccion/plan.md`) |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; solo térmico, transitorio; convección en la superficie |
 | Modelo | columna de 0.1 × 10 m; Q4, cinco regiones apiladas con mallas mapeadas cada vez más finas hacia arriba |
 
 > **Escrito antes de medir el programa** (spec 029, T0b, 2026-12-15). Las tolerancias salen de
-> `spec/features/029-termico-conduccion/comprobaciones/conduccion_1d.txt`, con margen, y no se mueven
+> `spec/completed/029-termico-conduccion/comprobaciones/conduccion_1d.txt`, con margen, y no se mueven
 > por ninguna medida.
 
 ## Datos

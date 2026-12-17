@@ -13,7 +13,7 @@ only collects test_*.py.
 * ``homogeneous``: a block whose boundary nodes take the displacement of a
   homogeneous strain, with a bolt of any kind across it.
 
-The closed solutions are those of spec/features/014-bulones/comprobaciones/
+The closed solutions are those of spec/completed/014-bulones/comprobaciones/
 barra_interfaz.py. Units: MN and m.
 
 Author: Samuel Sáez López (UPCT)
@@ -29,7 +29,7 @@ from ogr_fem2d.engine.reference.bolt import BoltSection
 from ogr_fem2d.engine.reference.elastic import Elastic
 from ogr_fem2d.model import bolts as mb
 
-_CHECKS = Path(__file__).resolve().parents[1] / "spec" / "features" / "014-bulones" / "comprobaciones"
+_CHECKS = Path(__file__).resolve().parents[1] / "spec" / "completed" / "014-bulones" / "comprobaciones"
 if str(_CHECKS) not in sys.path:
     sys.path.insert(0, str(_CHECKS))
 import barra_interfaz  # noqa: E402

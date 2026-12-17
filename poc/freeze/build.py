@@ -52,7 +52,7 @@ WORK = ROOT / "build" / "freeze"
 #: The cases of poc/freeze/casos.py, whose esperado.json go inside.
 CASES = ("001-kirsch-hueco-elastico", "002-salencon-hueco-mohr-coulomb",
          "003-cavidad-esferica-elastica", "004-carga-en-faja-elastica")
-CLOSED_FORMS = ROOT / "spec" / "features" / "002-motor-elastico" / "comprobaciones"
+CLOSED_FORMS = ROOT / "spec" / "completed" / "002-motor-elastico" / "comprobaciones"
 
 
 GUI_NAME = "ogr-fem2d"

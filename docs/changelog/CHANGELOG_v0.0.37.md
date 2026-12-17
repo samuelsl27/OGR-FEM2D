@@ -127,7 +127,7 @@ camino también con ψ = φ», que es **equivalente**: con ψ = φ la fórmula d
 
 ## G3: el estudio y los valores por defecto (2026-12-07)
 
-`spec/features/011-rendimiento-bucle-global/comprobaciones/estudio_regularizado.py` y su salida,
+`spec/completed/011-rendimiento-bucle-global/comprobaciones/estudio_regularizado.py` y su salida,
 `estudio_regularizado.jsonl` (una línea por corrida). Todo con Rust, los valores por defecto del
 motor y ψ = 0, con el equipo sin otra carga.
 
@@ -298,7 +298,7 @@ proyectar; el cierre sin su residuo; el resultado del análisis sin el `Regulari
 
 ## G5: el diagnóstico de la meseta con flujo asociado (2026-12-07; D26, sin código)
 
-`spec/features/011-rendimiento-bucle-global/comprobaciones/diagnostico_meseta.py` y sus salidas,
+`spec/completed/011-rendimiento-bucle-global/comprobaciones/diagnostico_meseta.py` y sus salidas,
 `meseta_*.txt`. Las zapatas en faja con mallas finas no llegaban a su última fase. Los estudios de
 malla de la 008 (v0.0.18 y v0.0.25) usaban sus propios ajustes: 1e-10, 25 iteraciones y 8
 particiones. Aquí van con los del programa: 1e-7, 20 escalones, 50 iteraciones, búsqueda lineal y 4

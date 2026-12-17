@@ -5,7 +5,7 @@
 ## T4: el núcleo, de v0.2.22 a v0.2.23
 
 OGR-Core v0.2.23 trae lo que se le pidió el 2026-12-06 (spec 010, D2;
-`spec/features/010-presiones-hidrostaticas/pedido_ogr_core_agua.md`): **las reglas del agua sin
+`spec/completed/010-presiones-hidrostaticas/pedido_ogr_core_agua.md`): **las reglas del agua sin
 proyecto**, `ogr_core.hydraulic.water_rules`. Son la presión de un material en un punto
 (`pore_pressure_for`, que devuelve None si su superficie no cubre esa x), Hu y el Hu automático, la
 rejilla y su recorte, los niveles del freático y del embalse, y el peso de una banda. Las funciones

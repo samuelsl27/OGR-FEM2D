@@ -1,7 +1,7 @@
 # ADR-0005 — La interfaz común: lo genérico sin Qt en OGR-Core, lo de Qt en `ogr-gui`
 
 - **Estado:** ACEPTADA (2026-11-24, propietaria). Decisión D1 de la spec 006
-  (`spec/features/006-interfaz-y-calculo/spec.md`), que concreta la decisión P1 del plan de
+  (`spec/completed/006-interfaz-y-calculo/spec.md`), que concreta la decisión P1 del plan de
   desarrollo (opción (b), tomada el 2026-10-27). **Modificada el mismo día** por la propietaria, al
   hacer `ogr-gui` v0.1.0 (abajo, «Modificación»): se importa como `ogr_ui` y no depende de
   `ogr-core`.

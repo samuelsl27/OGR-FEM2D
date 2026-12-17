@@ -44,7 +44,7 @@ from ogr_fem2d.engine.compiled import RUST
 from ogr_fem2d.model import model as md
 from ogr_fem2d.model import ogr_file, translate
 
-STUDIES = (Path(__file__).resolve().parents[1] / "spec" / "features"
+STUDIES = (Path(__file__).resolve().parents[1] / "spec" / "completed"
            / "010-presiones-hidrostaticas" / "comprobaciones" / "estudios_2026-12-06")
 SUBMERGED, ARAI_3 = cm.WET_SLOPES
 

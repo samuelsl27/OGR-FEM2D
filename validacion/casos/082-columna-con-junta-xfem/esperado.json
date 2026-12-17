@@ -1,7 +1,7 @@
 {
   "id": "082-columna-con-junta-xfem",
   "ficha": "VER-STR-06",
-  "fuente": "Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §3.5, ec. (3.28); comprobada con Hoek y Brown (1980), ec. (57) (spec/features/015-juntas/comprobaciones/plano_debilidad.py)",
+  "fuente": "Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §3.5, ec. (3.28); comprobada con Hoek y Brown (1980), ec. (57) (spec/completed/015-juntas/comprobaciones/plano_debilidad.py)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.005,
   "por_que_la_tolerancia": "Las del caso 031: la carga de colapso por la junta es exacta para cualquier reparto de tracciones, y la cinemática de la junta no cambia la resultante. Escritas antes de medir (spec 031, T0b)",

@@ -10,7 +10,7 @@
 
 > **Escrito antes de medir el programa** (spec 028, T0b, 2026-12-15). Las tolerancias salen del error
 > que pone esta malla y este paso en un prototipo de una dimensión que no usa el programa
-> (`spec/features/028-dinamico/comprobaciones/ondas_1d.txt`), con margen, y no se mueven por ninguna
+> (`spec/completed/028-dinamico/comprobaciones/ondas_1d.txt`), con margen, y no se mueven por ninguna
 > medida.
 
 ## Datos

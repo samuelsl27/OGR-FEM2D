@@ -3,13 +3,13 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-THM-03` |
-| Fuente científica | Jaeger, Cook y Zimmerman (2007), ec. (7.144), pág. 203, aplicada al flujo; la forma con ierfc, deducida (`spec/features/029-termico-conduccion/plan.md`) |
+| Fuente científica | Jaeger, Cook y Zimmerman (2007), ec. (7.144), pág. 203, aplicada al flujo; la forma con ierfc, deducida (`spec/completed/029-termico-conduccion/plan.md`) |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; solo térmico, transitorio; propiedades constantes |
 | Modelo | barra de 20 × 1 m; Q4, la malla mapeada de 400 × 1 |
 
 > **Escrito antes de medir el programa** (spec 029, T0b, 2026-12-15). Las tolerancias salen de
-> `spec/features/029-termico-conduccion/comprobaciones/conduccion_1d.txt` (un elemento de una dimensión
+> `spec/completed/029-termico-conduccion/comprobaciones/conduccion_1d.txt` (un elemento de una dimensión
 > ajeno al programa; el Q4 de un elemento de ancho, con los lados adiabáticos, es ese elemento), con
 > margen, y no se mueven por ninguna medida.
 

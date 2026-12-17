@@ -61,7 +61,7 @@ es el propio esquema de la fuente en forma cerrada. Queda el Newton del punto (1
 
 - [x] El caso medido en el programa (T9, 2026-12-14, v0.0.113): **cumple**; el peor error, 2.3·10⁻¹²
   en el punto y en la probeta (A1), frente a 10⁻⁹ y 10⁻⁸; la identidad de E, 3.8·10⁻¹¹
-  (`spec/features/026-hardening-soil-y-suelos-blandos/comprobaciones/estudio_068.txt`). Al medir se
+  (`spec/completed/026-hardening-soil-y-suelos-blandos/comprobaciones/estudio_068.txt`). Al medir se
   corrigió A2: con 0.1 de deformación no llegaba a la rotura y la meseta no se podía comprobar (0.15
   en 150 escalones); no cambia la tolerancia.
 - [x] Las comparaciones F y G (`comprobaciones/internos_benz.txt` y `hostun.txt`).

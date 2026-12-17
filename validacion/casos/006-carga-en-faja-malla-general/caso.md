@@ -44,7 +44,7 @@ T6, malla graduada de la spec 003, B = √2, con una **ventana** 0 ≤ x ≤ 6, 
 **h = 0.125 m**, el tramo de la faja en 8 divisiones (piezas de h), una **cota máxima de 6.25 m**
 (50 h) y 4 nudos repartidos en los demás tramos del contorno (el mínimo: entran con sus extremos y el
 refinado gradúa). 17 532 elementos. `tests/_cases_model.py` construye el modelo;
-`spec/features/004-modelo-y-proyecto/comprobaciones/estudio_006_007.py` rehace el estudio.
+`spec/completed/004-modelo-y-proyecto/comprobaciones/estudio_006_007.py` rehace el estudio.
 
 | h (m) | Elementos | σ1 | σ3 |
 |---|---|---|---|

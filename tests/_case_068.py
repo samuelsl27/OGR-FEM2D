@@ -4,7 +4,7 @@
 Case 068 (spec 026, D17): the tests of Hardening Soil at the bench against
 the closed forms of its sources (tests/_hardening_soil_026.py); not a test
 file (the runner only collects test_*.py). The test of the suite and the
-study of the case (spec/features/026-hardening-soil-y-suelos-blandos/
+study of the case (spec/completed/026-hardening-soil-y-suelos-blandos/
 comprobaciones/estudio_068.py) share it.
 
 ``esperado.json`` gives every variant: its law (compression positive, kPa,

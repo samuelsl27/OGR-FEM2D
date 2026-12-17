@@ -46,7 +46,7 @@ El modelo del caso 005 de Slip2D: el talud del 021 con su nivel freático. Compa
 
 ## T16: las medidas sin criterio
 
-`spec/features/010-presiones-hidrostaticas/comprobaciones/` (`estudio_agua.py`,
+`spec/completed/010-presiones-hidrostaticas/comprobaciones/` (`estudio_agua.py`,
 `medidas_sin_criterio.py`, `estudios_2026-12-06/`).
 
 - **La curva F–L/H del ej. 5 de Griffiths y Lane (1999)**: el talud del caso 019, con su malla, y un

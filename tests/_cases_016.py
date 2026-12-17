@@ -114,7 +114,7 @@ def bolted(kind, b=6.0, n_radial=8, n_theta=36, growth=1.12, infinite=True):
 
 
 # ------------------------------------------------------------- case 036
-QS, QB = 271.4342981, 222.0      # kN per pile (spec/features/016-.../fuste_coulomb.py)
+QS, QB = 271.4342981, 222.0      # kN per pile (spec/completed/016-.../fuste_coulomb.py)
 
 
 def pile(factors, tip: bool, h=0.5, W=10.0, H=15.0) -> md.Model:

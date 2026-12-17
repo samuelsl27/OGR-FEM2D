@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-THM-15` |
-| Fuente científica | Zienkiewicz y Taylor (2000), §4.2.4, ecs. (4.26)–(4.28), pág. 94; Timoshenko y Goodier, §135, (b), pág. 408; la columna libre, deducida (`spec/features/030-termico-acoplado/plan.md`) |
+| Fuente científica | Zienkiewicz y Taylor (2000), §4.2.4, ecs. (4.26)–(4.28), pág. 94; Timoshenko y Goodier, §135, (b), pág. 408; la columna libre, deducida (`spec/completed/030-termico-acoplado/plan.md`) |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; elástico; térmico estacionario acoplado (spec 030); tres fases |
 | Modelo | columna de 0.1 × 1 m; Q8, la malla mapeada de 2 × 10 |

@@ -1,7 +1,7 @@
 {
   "id": "048-consolidacion-terzaghi",
   "ficha": "VER-CON-01",
-  "fuente": "Terzaghi (1923), la serie de la ficha: p/q = sum (2/M) sin(M z/H) exp(-M^2 Tv), M = pi (2m+1)/2, U = 1 - sum (2/M^2) exp(-M^2 Tv), Tv = cv t/H^2, cv = k Eoed/gamma_w; deducida de las ecuaciones de Biot (Zienkiewicz y Taylor 2000, §19.3) y comprobada contra diferencias finitas en spec/features/019-no-drenado-y-consolidacion/comprobaciones/terzaghi.py",
+  "fuente": "Terzaghi (1923), la serie de la ficha: p/q = sum (2/M) sin(M z/H) exp(-M^2 Tv), M = pi (2m+1)/2, U = 1 - sum (2/M^2) exp(-M^2 Tv), Tv = cv t/H^2, cv = k Eoed/gamma_w; deducida de las ecuaciones de Biot (Zienkiewicz y Taylor 2000, §19.3) y comprobada contra diferencias finitas en spec/completed/019-no-drenado-y-consolidacion/comprobaciones/terzaghi.py",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.01,
   "tolerancia_U": 0.01,

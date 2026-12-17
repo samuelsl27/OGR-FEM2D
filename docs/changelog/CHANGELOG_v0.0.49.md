@@ -54,7 +54,7 @@
 - **Las erratas del manual de la referencia en STR-21** (en la revisión de la spec, dichas a la
   propietaria antes de corregirlas): ρb = rb/a por a/rb; en los anclados, (1 + ρb + β) por
   (1 + ρb + βρb) en el numerador de σr^b y el signo de C1. Con ellas corregidas, la forma cerrada
-  coincide con la solución deducida aquí (`spec/features/014-bulones/comprobaciones/carranza_torres.py`).
+  coincide con la solución deducida aquí (`spec/completed/014-bulones/comprobaciones/carranza_torres.py`).
 - **Un anclado solo necesita sus extremos en la malla**: al construir el bulón por sus cruces, un
   anclado que cruzaba un hueco (un puntal) se rechazaba; ahora solo se buscan sus dos extremos.
 - **La ayuda se caía con un caso sin tolerancia** (el 029, una comparación, escrito en la T0b): la

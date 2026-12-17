@@ -64,7 +64,7 @@ Si falla 5, se reabre esta decisión con las medidas delante.
 Medido con la implementación de referencia en Python validada antes contra soluciones cerradas
 (Kirsch; Salençon con la zona de arista, D8), y las variantes NumPy (`poc/vectorized.py`) y Rust
 (`rust/`, módulo `ogr_fem2d._engine`) detrás de la misma interfaz (`ogr_fem2d/engine/interface.py`).
-El detalle, en `spec/features/001-prueba-de-concepto/tasks.md` y en `docs/changelog/CHANGELOG_v0.0.1.md`.
+El detalle, en `spec/completed/001-prueba-de-concepto/tasks.md` y en `docs/changelog/CHANGELOG_v0.0.1.md`.
 
 | # | Criterio | Resultado | ¿Cumple? |
 |---|---|---|---|

@@ -2,7 +2,7 @@
 
 **Spec 020, segunda vuelta: D1–D22 revisadas y los casos 054 y 056 explicados.** A petición de la
 propietaria, cada decisión se contrastó con la documentación, la bibliografía y la red; la tabla de
-veredictos está en `spec/features/020-complementos-ssr/spec.md` («Segunda vuelta de D1–D22»). La
+veredictos está en `spec/completed/020-complementos-ssr/spec.md` («Segunda vuelta de D1–D22»). La
 nueva referencia independiente es el equilibrio límite de OGR Slip2D 0.1.549 sobre los mismos
 modelos. Los números completos están en `Referencias/Analisis_spec020/`, fuera del repositorio.
 

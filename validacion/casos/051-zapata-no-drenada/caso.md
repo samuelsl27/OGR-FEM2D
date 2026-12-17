@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-CON-05` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Prandtl (1921), a través de de Souza Neto, Perić y Owen (2008), ec. (7.178), como el caso 008; cu = c′ cos φ′ del Mohr-Coulomb no drenado con ψ = 0, deducido en `spec/features/019-no-drenado-y-consolidacion/comprobaciones/cilindro.py` |
+| Fuente científica | Prandtl (1921), a través de de Souza Neto, Perić y Owen (2008), ec. (7.178), como el caso 008; cu = c′ cos φ′ del Mohr-Coulomb no drenado con ψ = 0, deducido en `spec/completed/019-no-drenado-y-consolidacion/comprobaciones/cilindro.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; Mohr-Coulomb con ψ = 0 en tensiones efectivas, no drenado; fases de carga |
 

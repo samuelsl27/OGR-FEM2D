@@ -1,7 +1,7 @@
 {
   "id": "085-tres-zonas-lunardini",
   "ficha": "ninguna (el caso sale de la fuente)",
-  "fuente": "Tubini, Gruber y Rigon (2021), The Cryosphere 15, ap. F, ecs. (F1)-(F8) y tabla F1, pags. 2558-2559, tras McKenzie, Voss y Siegel (2007); deducida de nuevo en spec/features/033-termico-cambio-de-fase/plan.md",
+  "fuente": "Tubini, Gruber y Rigon (2021), The Cryosphere 15, ap. F, ecs. (F1)-(F8) y tabla F1, pags. 2558-2559, tras McKenzie, Voss y Siegel (2007); deducida de nuevo en spec/completed/033-termico-cambio-de-fase/plan.md",
   "tipo_referencia": "analitica",
   "tolerancia_absoluta": 0.13,
   "tolerancias": {

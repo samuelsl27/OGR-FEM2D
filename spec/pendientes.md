@@ -744,9 +744,9 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 
 | Pedido | Qué | Estado |
 |---|---|---|
-| `spec/features/010-presiones-hidrostaticas/pedido_ogr_core_agua.md` | Las reglas del agua sin proyecto de Slip2D (`ogr_core.hydraulic.water_rules`) | **Resuelto** en OGR-Core v0.2.23 (FEM2D v0.0.32) |
-| `spec/features/017-flujo-estacionario/pedido_ogr_core_flujo.md` | El flujo en axisimetría | **Resuelto** en v0.2.24 (FEM2D v0.0.68) |
-| `spec/features/018-flujo-no-saturado-y-transitorio/pedido_ogr_core_018.md` | `_node_props` del transitorio, el almacenamiento por elemento | **Resuelto** en v0.2.26 (FEM2D v0.0.73) |
+| `spec/completed/010-presiones-hidrostaticas/pedido_ogr_core_agua.md` | Las reglas del agua sin proyecto de Slip2D (`ogr_core.hydraulic.water_rules`) | **Resuelto** en OGR-Core v0.2.23 (FEM2D v0.0.32) |
+| `spec/completed/017-flujo-estacionario/pedido_ogr_core_flujo.md` | El flujo en axisimetría | **Resuelto** en v0.2.24 (FEM2D v0.0.68) |
+| `spec/completed/018-flujo-no-saturado-y-transitorio/pedido_ogr_core_018.md` | `_node_props` del transitorio, el almacenamiento por elemento | **Resuelto** en v0.2.26 (FEM2D v0.0.73) |
 | (sin redactar) | Las líneas de corriente sin normalizar | **Resuelto** en v0.2.25 (FEM2D v0.0.73) |
 | (sin redactar) | Lo del punto 2 del resumen: kr por elemento, flotabilidad, velocidad dentro de la fase, cuadriláteros, condiciones, campo inicial, balance, desembalse, mallador, pool, congelado, ruedas | **Abiertos**: el índice «Núcleo» de arriba |
 
@@ -767,7 +767,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
   - el SSR reparte las pruebas en varios procesos (009, D18);
   - con `faer`, varios hilos «no cambia ningún bit, pero va más lenta», así que se usa un hilo por proceso (ADR-0001, «Seguimiento»).
 - **Casos/fichas que lo piden**: —
-- **Dónde está anotado**: `spec/features/001-prueba-de-concepto/spec.md`, «Fuera de alcance»; `docs/decisiones/ADR-0001-lenguaje-motor.md`, «Seguimiento»; `spec/features/009-…/spec.md`, D18 («el solver en varios hilos es de la spec 011»).
+- **Dónde está anotado**: `spec/completed/001-prueba-de-concepto/spec.md`, «Fuera de alcance»; `docs/decisiones/ADR-0001-lenguaje-motor.md`, «Seguimiento»; `spec/completed/009-…/spec.md`, D18 («el solver en varios hilos es de la spec 011»).
 
 <a id="p-001-02"></a>
 #### 001-02. Solver lineal definitivo (resuelto en spec 011)
@@ -868,7 +868,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
   - en elástico Rust apenas acelera (caso 004: de 9.4 s a 6.3 s, v0.0.2, T13);
   - `faer` en la 011.
 - **Casos/fichas que lo piden**: —
-- **Dónde está anotado**: 002 `spec.md`, «Fuera de alcance»; CHANGELOG_v0.0.2, T13; CHANGELOG_v0.0.15, «El motor de Rust, por defecto»; `spec/features/011-…/spec.md`, D9.
+- **Dónde está anotado**: 002 `spec.md`, «Fuera de alcance»; CHANGELOG_v0.0.2, T13; CHANGELOG_v0.0.15, «El motor de Rust, por defecto»; `spec/completed/011-…/spec.md`, D9.
 
 <a id="p-002-04"></a>
 #### 002-04. Leyes plásticas con T3, y Drucker-Prager en axisimetría
@@ -1136,7 +1136,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
   - la 020 da el agua por traída (cita la 010);
   - en la 020 (cerrada) siguen como [NECESITA ACLARACIÓN] el sismo sobre el agua y la curva potencial.
 - **Casos/fichas que lo piden**: —
-- **Dónde está anotado**: 004 D16; `spec/features/020-complementos-ssr/spec.md`.
+- **Dónde está anotado**: 004 D16; `spec/completed/020-complementos-ssr/spec.md`.
 
 <a id="p-004-06"></a>
 #### 004-06. Un punto sobre la cuerda de un arco cuenta como fuera de la región
@@ -1204,7 +1204,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: decisión de la propietaria.
 - **Lo que ya hay**: el informe en texto y HTML (006, D17); exportar la imagen (037, D2).
 - **Casos/fichas que lo piden**: —
-- **Dónde está anotado**: 005 `spec.md`, «Fuera de alcance»; 006 D7; `spec/features/037-…/spec.md`, «Fuera de alcance».
+- **Dónde está anotado**: 005 `spec.md`, «Fuera de alcance»; 006 D7; `spec/completed/037-…/spec.md`, «Fuera de alcance».
 
 <a id="p-005-03"></a>
 #### 005-03. Tensiones normal y tangencial sobre la línea de una consulta
@@ -1326,7 +1326,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: —
 - **Lo que ya hay**: la 037, cerrada.
 - **Casos/fichas que lo piden**: —
-- **Dónde está anotado**: CHANGELOG_v0.0.14, «La lista de la guía»; `spec/features/037-…/spec.md`, revisión y D18.
+- **Dónde está anotado**: CHANGELOG_v0.0.14, «La lista de la guía»; `spec/completed/037-…/spec.md`, revisión y D18.
 
 <a id="p-006-08"></a>
 #### 006-08. El programa congelado no puede ser el hijo de un trabajo del núcleo
@@ -1336,7 +1336,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: núcleo (OGR-Core).
 - **Lo que ya hay**: el arreglo en el punto de entrada.
 - **Casos/fichas que lo piden**: —
-- **Dónde está anotado**: CHANGELOG_v0.0.15, T36, «Para OGR-Core»; `spec/features/032-…/spec.md`.
+- **Dónde está anotado**: CHANGELOG_v0.0.15, T36, «Para OGR-Core»; `spec/completed/032-…/spec.md`.
 
 <a id="p-006-09"></a>
 #### 006-09. El tamaño del congelado
@@ -1418,7 +1418,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: decisión de la propietaria; fuente.
 - **Lo que ya hay**: con 50 iteraciones y 8 particiones convergen las de RF-8.
 - **Casos/fichas que lo piden**: casos 008 y 009 (h = 0.125); 013 (h = 0.25 y 0.125); 014 (h = 0.125).
-- **Dónde está anotado**: 007 `tasks.md`, T9; CHANGELOG_v0.0.18, T8; CHANGELOG_v0.0.25, «El cierre»; `spec/features/011-…/spec.md`, cabecera y D26.
+- **Dónde está anotado**: 007 `tasks.md`, T9; CHANGELOG_v0.0.18, T8; CHANGELOG_v0.0.25, «El cierre»; `spec/completed/011-…/spec.md`, cabecera y D26.
 
 <a id="p-007-05"></a>
 #### 007-05. El criterio de escalones no se cumple en el caso 002 con ψ = 0
@@ -1801,7 +1801,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: fuente (Leshchinsky y Han 2004; Borges y Cardoso 2002); caso de validación.
 - **Lo que ya hay**: resuelto en parte en la spec 016, con la formulación `geosynthetic` (016 D5) y el caso 037 solo como comparación (ver 016-01 y 016-02). SLP-48 sigue fuera.
 - **Casos/fichas que lo piden**: VER-SLP-24, VER-SLP-48, la familia GEOSINT (12 casos).
-- **Dónde está anotado**: `spec/features/010-presiones-hidrostaticas/spec.md`, D14, RF-7 tachado y duda 13; `tasks.md`, T17 (RF-7 «fuera»).
+- **Dónde está anotado**: `spec/completed/010-presiones-hidrostaticas/spec.md`, D14, RF-7 tachado y duda 13; `tasks.md`, T17 (RF-7 «fuera»).
 
 <a id="p-010-02"></a>
 #### 010-02. Robustez con ψ < φ (resuelto en spec 011)
@@ -1953,7 +1953,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: fuente (Rosati y Valoroso 2004; Simo, Kennedy y Govindjee 1988); Rust (`mohr_coulomb.rs`) además de la referencia.
 - **Lo que ya hay**: el plano principal y las aristas, con un término por mecanismo sin fuente.
 - **Casos/fichas que lo piden**: el talud de Tschuchnigg (spec 009); C5 del estudio de la G1.
-- **Dónde está anotado**: `spec/features/011-rendimiento-bucle-global/spec.md`, cabecera y D16; `CHANGELOG_v0.0.35.md` (E1, hallazgo); `CHANGELOG_v0.0.39.md` (I2); `docs/motor/convergencia.md`, «Lo que el estudio no pudo cerrar».
+- **Dónde está anotado**: `spec/completed/011-rendimiento-bucle-global/spec.md`, cabecera y D16; `CHANGELOG_v0.0.35.md` (E1, hallazgo); `CHANGELOG_v0.0.39.md` (I2); `docs/motor/convergencia.md`, «Lo que el estudio no pudo cerrar».
 
 <a id="p-011-02"></a>
 #### 011-02. El término viscoso de las aristas y de los planos de Rankine, programado sin fuente
@@ -2125,7 +2125,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: decisión de la propietaria.
 - **Lo que ya hay**: un material por elemento y por fase (D3).
 - **Casos/fichas que lo piden**: ninguno.
-- **Dónde está anotado**: `spec/features/012-fases-de-construccion/spec.md`, D4, RF-4 y duda 5.
+- **Dónde está anotado**: `spec/completed/012-fases-de-construccion/spec.md`, D4, RF-4 y duda 5.
 
 <a id="p-012-02"></a>
 #### 012-02. Instalación y retirada de soportes (RF-7 y RF-8) (resuelto en specs 013 a 016)
@@ -2222,7 +2222,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: fuente (Zingoni 1997); caso de validación.
 - **Lo que ya hay**: el rechazo.
 - **Casos/fichas que lo piden**: VER-STR-10.
-- **Dónde está anotado**: `spec/features/013-revestimientos/spec.md`, D12 y dudas 7 y 8.
+- **Dónde está anotado**: `spec/completed/013-revestimientos/spec.md`, D12 y dudas 7 y 8.
 
 <a id="p-013-02"></a>
 #### 013-02. Tipos y opciones de revestimiento fuera (RF-10)
@@ -2320,7 +2320,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: fuente (Moosavi 1997, tesis).
 - **Lo que ya hay**: cuatro tipos (anclado, adherido, con interfaz y anclaje).
 - **Casos/fichas que lo piden**: ninguno.
-- **Dónde está anotado**: `spec/features/014-bulones/spec.md`, D1, RF-4 y duda 3.
+- **Dónde está anotado**: `spec/completed/014-bulones/spec.md`, D1, RF-4 y duda 3.
 
 <a id="p-014-02"></a>
 #### 014-02. Bulones en axisimetría
@@ -2412,7 +2412,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: fuente (Esterhuizen, Filz y Duncan 2001); caso de validación.
 - **Lo que ya hay**: la ley elástica, Mohr-Coulomb y Barton-Bandis.
 - **Casos/fichas que lo piden**: VER-JNT-22.
-- **Dónde está anotado**: `spec/features/015-juntas/spec.md`, D1 y D16; `tasks.md`, T20 (RF-4).
+- **Dónde está anotado**: `spec/completed/015-juntas/spec.md`, D1 y D16; `tasks.md`, T20 (RF-4).
 
 <a id="p-015-02"></a>
 #### 015-02. La dilatancia con límite o direccional (RF-5)
@@ -2580,7 +2580,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: Rust (la ley de Mohr-Coulomb); decisión de la propietaria.
 - **Lo que ya hay**: con c′ = 1 kPa, o con juntas elásticas o de c = 10 kPa, converge.
 - **Casos/fichas que lo piden**: el caso 037 (VER-SLP-24); el caso 054 (spec 020).
-- **Dónde está anotado**: `spec/features/016-interfaz-estructural-y-contornos-infinitos/spec.md`, cabecera; `tasks.md`, T19; `CHANGELOG_v0.0.62.md`; `validacion/casos/037-terraplen-geosintetico-ssr/esperado.json` («hallazgo»); `PENDING` de `tests/test_validation_cases_v001.py`.
+- **Dónde está anotado**: `spec/completed/016-interfaz-estructural-y-contornos-infinitos/spec.md`, cabecera; `tasks.md`, T19; `CHANGELOG_v0.0.62.md`; `validacion/casos/037-terraplen-geosintetico-ssr/esperado.json` («hallazgo»); `PENDING` de `tests/test_validation_cases_v001.py`.
 
 <a id="p-016-02"></a>
 #### 016-02. El SSR del caso 037, sin medir
@@ -2710,7 +2710,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: decisión de la propietaria (documental).
 - **Lo que ya hay**: los RF uno a uno, en `CHANGELOG_v0.0.66.md`.
 - **Casos/fichas que lo piden**: ninguno.
-- **Dónde está anotado**: `spec/features/017-flujo-estacionario/spec.md`, «Criterios de finalización».
+- **Dónde está anotado**: `spec/completed/017-flujo-estacionario/spec.md`, «Criterios de finalización».
 
 <a id="p-017-02"></a>
 #### 017-02. VER-GW-04 (presa con dren de pie) deja de ser caso de cierre
@@ -2905,7 +2905,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: decisión de la propietaria.
 - **Lo que ya hay**: los parámetros en `gui/dialogs/flow.py`.
 - **Casos/fichas que lo piden**: ninguno.
-- **Dónde está anotado**: `spec/features/018-flujo-no-saturado-y-transitorio/spec.md`, cabecera y «Los RF, uno a uno» (RF-1); `tasks.md` (cierre).
+- **Dónde está anotado**: `spec/completed/018-flujo-no-saturado-y-transitorio/spec.md`, cabecera y «Los RF, uno a uno» (RF-1); `tasks.md` (cierre).
 
 <a id="p-018-02"></a>
 #### 018-02. El balance de masa integrado en el tiempo (RF-5)
@@ -3084,7 +3084,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria.
 - **Lo que ya hay**: El motor acoplado, validado con 048 a 051. Las deducciones de `comprobaciones/terzaghi.py` y `mandel.py` sirven de patrón.
 - **Casos/fichas que lo piden**: VER-CON-03.
-- **Dónde está anotado**: `spec/features/019-no-drenado-y-consolidacion/spec.md` (D17, «Consecuencias»); `tasks.md` (cierre de T14 y nota final); `spec/constitution/plan_de_desarrollo.md` (fila 019 y §Fase 4).
+- **Dónde está anotado**: `spec/completed/019-no-drenado-y-consolidacion/spec.md` (D17, «Consecuencias»); `tasks.md` (cierre de T14 y nota final); `spec/constitution/plan_de_desarrollo.md` (fila 019 y §Fase 4).
 
 <a id="p-019-02"></a>
 #### 019-02. Consolidación no saturada
@@ -3167,7 +3167,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Depende de**: fuente; caso de validación.
 - **Lo que ya hay**: Los drenes pasaron al borrador 036 («consolidación con drenes», XFM-13), y la 036 los saca a una spec del agua (D9; 036-02). Sigue pendiente.
 - **Casos/fichas que lo piden**: VER-XFM-13.
-- **Dónde está anotado**: `019-…/spec.md` («Fuera de alcance», D18); `spec/features/036-…/spec.md` (duda 2).
+- **Dónde está anotado**: `019-…/spec.md` («Fuera de alcance», D18); `spec/completed/036-…/spec.md` (duda 2).
 
 <a id="p-019-10"></a>
 #### 019-10. U (grado de consolidación) como resultado
@@ -4271,7 +4271,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Casos/fichas que lo piden**: 069.
 - **Dónde está anotado**: `CHANGELOG_v0.0.114.md`, `v0.0.115`, `v0.0.117`, `v0.0.119`; `027-…/spec.md` (cabecera, «Casos límite»).
 
-### Spec 028 — Dinámico (`spec/features/028-dinamico/`)
+### Spec 028 — Dinámico (`spec/completed/028-dinamico/`)
 
 <a id="p-028-01"></a>
 #### 028-01. RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas (las juntas, resuelto en spec 036, v0.0.172: caso 093; los bulones, abierto)
@@ -4473,7 +4473,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: CHANGELOG_v0.0.127, «Lo encontrado»; CHANGELOG_v0.0.129; spec.md, cabecera.
 
-### Spec 029 — Conducción de calor (`spec/features/029-termico-conduccion/`)
+### Spec 029 — Conducción de calor (`spec/completed/029-termico-conduccion/`)
 
 <a id="p-029-01"></a>
 #### 029-01. Avisos del motor térmico en inglés
@@ -4621,7 +4621,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: spec.md, «Las fuentes».
 
-### Spec 030 — Deformación térmica (`spec/features/030-termico-acoplado/`)
+### Spec 030 — Deformación térmica (`spec/completed/030-termico-acoplado/`)
 
 <a id="p-030-01"></a>
 #### 030-01. Diálogos de la dilatación no revisados a mano
@@ -4723,7 +4723,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: spec.md, cabecera; CHANGELOG_v0.0.134 y CHANGELOG_v0.0.138.
 
-### Spec 031 — XFEM (`spec/features/031-xfem/`)
+### Spec 031 — XFEM (`spec/completed/031-xfem/`)
 
 <a id="p-031-01"></a>
 #### 031-01. Falta el OK de la propietaria a D1–D25 y a los hallazgos
@@ -4885,7 +4885,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Casos/fichas que lo piden**: caso 081 (VER-STR-28).
 - **Dónde está anotado**: CHANGELOG_v0.0.142 y CHANGELOG_v0.0.143.
 
-### Spec 032 — Distribución y ayuda (`spec/features/032-distribucion-y-ayuda/`)
+### Spec 032 — Distribución y ayuda (`spec/completed/032-distribucion-y-ayuda/`)
 
 <a id="p-032-01"></a>
 #### 032-01. Falta el OK a D1–D22, a las herramientas de D2 y al archivo de D13
@@ -5050,7 +5050,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: spec.md, «Fuera de alcance».
 
-### Spec 033 — Cambio de fase (`spec/features/033-termico-cambio-de-fase/`)
+### Spec 033 — Cambio de fase (`spec/completed/033-termico-cambio-de-fase/`)
 
 <a id="p-033-01"></a>
 #### 033-01. El test de cancelación compara con el reloj fuera del tramo en serie
@@ -5259,7 +5259,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 
 Lo que D19 deja fuera, con todo su detalle:
 
-### Spec 034 — El agua y el calor (`spec/features/034-termico-agua-y-calor/`)
+### Spec 034 — El agua y el calor (`spec/completed/034-termico-agua-y-calor/`)
 
 <a id="p-034-01"></a>
 #### 034-01. Convección natural (duda 2)
@@ -5394,7 +5394,7 @@ Además de D19:
 - **Casos/fichas que lo piden**: casos 088 y 089.
 - **Dónde está anotado**: `00_LEEME.md`, §13, «Por conseguir (spec 034)».
 
-### Spec 035 — Contornos térmicos especiales (BORRADOR) (`spec/features/035-termico-contornos-especiales/spec.md`)
+### Spec 035 — Contornos térmicos especiales (BORRADOR) (`spec/completed/035-termico-contornos-especiales/spec.md`)
 
 <a id="p-035-00"></a>
 #### 035-00. Resumen del bloque pendiente (resuelto en spec 035, v0.0.166–0.0.169; lo que queda, 035-08 a 035-13)
@@ -5544,7 +5544,7 @@ Además de D19:
 - **Casos/fichas que lo piden**: VER-THM-10, -13, -14; EJ-THM-07, -08.
 - **Dónde está anotado**: spec.md de la 035, D26; las fichas, «Seguimiento».
 
-### Spec 036 — Juntas con agua; XFEM con agua, consolidación y dinámico (`spec/features/036-xfem-agua-y-dinamico/`)
+### Spec 036 — Juntas con agua; XFEM con agua, consolidación y dinámico (`spec/completed/036-xfem-agua-y-dinamico/`)
 
 <a id="p-036-00"></a>
 #### 036-00. Resumen del bloque pendiente (resuelto en spec 036, v0.0.170–v0.0.172)
@@ -5677,7 +5677,7 @@ Además de D19:
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: CHANGELOG_v0.0.171, «Qué se encontró»; spec.md de la 036.
 
-### Spec 037 — Interfaz al nivel de Slip2D (`spec/features/037-interfaz-al-nivel-de-slip2d/`)
+### Spec 037 — Interfaz al nivel de Slip2D (`spec/completed/037-interfaz-al-nivel-de-slip2d/`)
 
 <a id="p-037-01"></a>
 #### 037-01. El repaso de la guía de interfaz, componente a componente

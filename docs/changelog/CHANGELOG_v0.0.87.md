@@ -41,7 +41,7 @@ valida (D6); Drucker-Prager, Hoek-Brown y la curva potencial siguen solo con T6.
 - La plasticidad, por la tabla `model.VALIDATED`: Mohr-Coulomb con (Q4, deformación plana), (Q8,
   deformación plana) y (Q8, axisimetría); el mensaje lo dice (`docs/motor/entrada.md`).
 - El modelo del caso 057 (`modelo.ogrfem2d`, con su malla) lo hace `tests/_cases_021.py`; los
-  estudios, en `spec/features/021-cuadrilateros-y-malla-mapeada/comprobaciones/`.
+  estudios, en `spec/completed/021-cuadrilateros-y-malla-mapeada/comprobaciones/`.
 - La consulta de un punto, probada en las cuatro cuartas partes de su elemento (una mutación de la
   localización sobrevivía con un punto solo); el anillo de cada elemento, con su test (una mutación
   sobrevivía al test del lienzo, que dibuja Q4).

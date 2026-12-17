@@ -22,7 +22,7 @@ the spherical cavity with a sudden pressure, Eqs. (11.142)-(11.144), pp.
 * ``shear``: a base that moves U at once; the front travels at c_T, returns
   inverted from a fixed top, and does not return from an absorbing one;
 * ``oscillator``: m u'' + c u' + k u = P sin(w t) from rest (checked against a
-  numerical integration in spec/features/028-dinamico/comprobaciones).
+  numerical integration in spec/completed/028-dinamico/comprobaciones).
 """
 from __future__ import annotations
 

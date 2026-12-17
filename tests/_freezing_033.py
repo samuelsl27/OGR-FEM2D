@@ -3,7 +3,7 @@
 """
 The closed forms of spec 033 (the phase change and the laws of the thermal
 properties), with their sources, written apart from the program; the
-derivations are in ``spec/features/033-termico-cambio-de-fase/plan.md`` and
+derivations are in ``spec/completed/033-termico-cambio-de-fase/plan.md`` and
 they are checked there in ``comprobaciones/cambio_de_fase.py`` (finite
 differences, and psi and gamma of Lunardini against Table F1 of Tubini et
 al. 2021 to all their digits).

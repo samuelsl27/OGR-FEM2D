@@ -12,7 +12,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-_PATH = (Path(__file__).resolve().parents[1] / "spec" / "features" / "003-malla"
+_PATH = (Path(__file__).resolve().parents[1] / "spec" / "completed" / "003-malla"
          / "comprobaciones" / "soluciones_cerradas.py")
 _NAME = "soluciones_cerradas_003"
 if _NAME in sys.modules:

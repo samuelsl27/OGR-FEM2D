@@ -15,7 +15,7 @@ compression.
 
 The comparisons (its esperado.json), against the solution the card
 transcribes, checked as an identity in
-spec/features/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/lekhnitskii.py
+spec/completed/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/lekhnitskii.py
 (compression positive, displacements along +x and +y):
 
 * sigma_theta at the Gauss points of the elements with a side on the hole,
@@ -39,7 +39,7 @@ from ogr_fem2d.engine.reference.quadrature import GAUSS_2X2
 from ogr_fem2d.model import model as md
 from ogr_fem2d.model import translate
 
-_PATH = (Path(__file__).resolve().parents[1] / "spec" / "features"
+_PATH = (Path(__file__).resolve().parents[1] / "spec" / "completed"
          / "022-elasticidad-anisotropa-y-no-lineal" / "comprobaciones" / "lekhnitskii.py")
 _NAME = "lekhnitskii_022"
 if _NAME in sys.modules:

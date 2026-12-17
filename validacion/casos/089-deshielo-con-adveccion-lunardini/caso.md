@@ -9,7 +9,7 @@
 | Modelo | columna de 0.01 × 2 m; T3, la malla mapeada de 1 × 400 (h = 5 mm) |
 
 > **Escrito antes de medir el programa en este caso** (spec 034, T1b, 2026-12-16). Las tolerancias salen
-> de `spec/features/034-termico-agua-y-calor/comprobaciones/adveccion.txt` (el prototipo de una
+> de `spec/completed/034-termico-agua-y-calor/comprobaciones/adveccion.txt` (el prototipo de una
 > dimensión con la entalpía y el NCZ de la 033) y de `plan.md`. No se mueven por ninguna medida.
 
 ## Datos

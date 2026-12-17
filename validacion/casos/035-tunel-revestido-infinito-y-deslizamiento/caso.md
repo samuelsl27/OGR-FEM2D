@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-07` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Schwartz y Einstein (1980), vol. 1, §2.4, ecs. (2.3a–f) (deslizamiento total) y (2.4a–h) (sin deslizamiento): `spec/features/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/einstein_schwartz_deslizamiento.py` |
+| Fuente científica | Schwartz y Einstein (1980), vol. 1, §2.4, ecs. (2.3a–f) (deslizamiento total) y (2.4a–h) (sin deslizamiento): `spec/completed/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/einstein_schwartz_deslizamiento.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; elástico; dos fases; contorno exterior infinito; interfaz estructural |
 

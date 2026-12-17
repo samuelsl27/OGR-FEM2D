@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-CON-04` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Hill (1950), a través de de Souza Neto, Perić y Owen (2008), §7.5.1, ecs. (7.155)–(7.162) (con su errata: Y = 2k), y Yu (2006), pág. 478; la equivalencia del Mohr-Coulomb no drenado con ψ = 0 y un Tresca de cu = c′ cos φ′, y el colapso drenado, deducidos en `spec/features/019-no-drenado-y-consolidacion/comprobaciones/cilindro.py` |
+| Fuente científica | Hill (1950), a través de de Souza Neto, Perić y Owen (2008), §7.5.1, ecs. (7.155)–(7.162) (con su errata: Y = 2k), y Yu (2006), pág. 478; la equivalencia del Mohr-Coulomb no drenado con ψ = 0 y un Tresca de cu = c′ cos φ′, y el colapso drenado, deducidos en `spec/completed/019-no-drenado-y-consolidacion/comprobaciones/cilindro.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | axisimetría (franja con εz = 0); Mohr-Coulomb con ψ = 0; no drenado y drenado; rampas de consolidación |
 

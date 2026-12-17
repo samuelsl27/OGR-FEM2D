@@ -1,7 +1,7 @@
 {
   "id": "090-columna-con-junta-que-aisla",
   "ficha": "ninguna (spec 035, D26: ningún caso del manual lo pide)",
-  "fuente": "Las resistencias en serie: la ley de Fourier en cada capa y el contacto q = h_j (T- - T+) de la convección de Zienkiewicz y Taylor (2000), ec. (7.7b), con la otra cara como medio; deducido en spec/features/035-termico-contornos-especiales/plan.md y comprobado en comprobaciones/juntas_y_factor_n.txt",
+  "fuente": "Las resistencias en serie: la ley de Fourier en cada capa y el contacto q = h_j (T- - T+) de la convección de Zienkiewicz y Taylor (2000), ec. (7.7b), con la otra cara como medio; deducido en spec/completed/035-termico-contornos-especiales/plan.md y comprobado en comprobaciones/juntas_y_factor_n.txt",
   "tipo_referencia": "analitica",
   "tolerancia_absoluta": 1e-09,
   "tolerancias": {"estacionario": 1e-09, "flujo": 1e-09, "transitorio": 0.02557, "balance_relativo": 1e-06},

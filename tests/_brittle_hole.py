@@ -44,7 +44,7 @@ from ogr_fem2d.engine.reference import solver
 from ogr_fem2d.engine.reference.quadrature import AXISYMMETRIC
 
 _ROOT = Path(__file__).resolve().parents[1]
-_CHECKS = _ROOT / "spec" / "features" / "008-leyes-plasticas" / "comprobaciones"
+_CHECKS = _ROOT / "spec" / "completed" / "008-leyes-plasticas" / "comprobaciones"
 if str(_CHECKS) not in sys.path:
     sys.path.insert(0, str(_CHECKS))
 import hueco_fragil as closed  # noqa: E402

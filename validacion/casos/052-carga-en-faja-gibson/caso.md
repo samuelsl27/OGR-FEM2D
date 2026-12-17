@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-25` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Gibson (1967), deducido aquí: el asiento p/(2m) del semiespacio incompresible con G = m z; la capa del caso, por una serie de Fourier en x con un problema en z por modo resuelto aparte (`spec/features/020-complementos-ssr/comprobaciones/gibson.py`) |
+| Fuente científica | Gibson (1967), deducido aquí: el asiento p/(2m) del semiespacio incompresible con G = m z; la capa del caso, por una serie de Fourier en x con un problema en z por modo resuelto aparte (`spec/completed/020-complementos-ssr/comprobaciones/gibson.py`) |
 | Tipo de referencia | analítica (la serie de la capa, con su convergencia medida) |
 | Tipo de análisis | deformación plana; elástico; E variable en cada punto de integración (spec 020, D12, D13) |
 

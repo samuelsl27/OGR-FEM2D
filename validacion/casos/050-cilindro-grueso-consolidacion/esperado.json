@@ -1,7 +1,7 @@
 {
   "id": "050-cilindro-grueso-consolidacion",
   "ficha": "VER-CON-04",
-  "fuente": "Hill (1950), a traves de de Souza Neto, Peric y Owen (2008), §7.5.1, ecs. 7.155-7.162 (Y = 2k: errata del libro, que escribe Y = sigma_y/sqrt(3); su ec. 7.159 y Yu 2006, p. 478, confirman 2k); cu = c' cos phi' y el colapso drenado Y/(alpha - 1) ((b/a)^((alpha-1)/alpha) - 1), deducidos y comprobados en spec/features/019-no-drenado-y-consolidacion/comprobaciones/cilindro.py",
+  "fuente": "Hill (1950), a traves de de Souza Neto, Peric y Owen (2008), §7.5.1, ecs. 7.155-7.162 (Y = 2k: errata del libro, que escribe Y = sigma_y/sqrt(3); su ec. 7.159 y Yu 2006, p. 478, confirman 2k); cu = c' cos phi' y el colapso drenado Y/(alpha - 1) ((b/a)^((alpha-1)/alpha) - 1), deducidos y comprobados en spec/completed/019-no-drenado-y-consolidacion/comprobaciones/cilindro.py",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.02,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 019, T0b): 2 % en el desplazamiento de la curva no drenada (el frente plastico cae dentro de una celda, como los huecos de la 008); el colapso no drenado, la ultima fase convergida dentro del 3 % por debajo; el drenado, 1 % en el tramo elastico (lineal) y +-5 % en el colapso (la banda de la variante (b) del 008)",

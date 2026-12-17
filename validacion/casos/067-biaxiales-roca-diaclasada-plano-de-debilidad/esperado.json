@@ -1824,5 +1824,5 @@
       "rige_residual": "family 1"
     }
   ],
-  "resultado": "Medido el 2026-12-14 (spec/features/025-roca-diaclasada/comprobaciones/estudio_067.txt): las 58 variantes cumplen; el peor, 9.2e-13 en el punto (Barton-Bandis a 30 grados) y 2.1e-11 en la probeta de T6 y en la de Q8 (Barton-Bandis a 80 grados), frente a 1e-6. En E, la meseta tras la caida es la residual a 7.4e-16 (T6) y ningun escalon queda por encima del pico"
+  "resultado": "Medido el 2026-12-14 (spec/completed/025-roca-diaclasada/comprobaciones/estudio_067.txt): las 58 variantes cumplen; el peor, 9.2e-13 en el punto (Barton-Bandis a 30 grados) y 2.1e-11 en la probeta de T6 y en la de Q8 (Barton-Bandis a 80 grados), frente a 1e-6. En E, la meseta tras la caida es la residual a 7.4e-16 (T6) y ningun escalon queda por encima del pico"
 }

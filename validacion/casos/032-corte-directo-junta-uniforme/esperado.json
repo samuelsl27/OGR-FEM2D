@@ -1,7 +1,7 @@
 {
   "id": "032-corte-directo-junta-uniforme",
   "ficha": "VER-JNT-23",
-  "fuente": "La ley de la junta: Lourenço (1996), Computational strategies for masonry structures, tesis, TU Delft, §4.2, ecs. (4.10), (4.13) y (4.15) sin ablandamiento; Barton y Choubey (1977), Rock Mechanics 10, ec. (2); en forma cerrada a lo largo del ensayo (spec/features/015-juntas/comprobaciones/corte_uniforme.py)",
+  "fuente": "La ley de la junta: Lourenço (1996), Computational strategies for masonry structures, tesis, TU Delft, §4.2, ecs. (4.10), (4.13) y (4.15) sin ablandamiento; Barton y Choubey (1977), Rock Mechanics 10, ec. (2); en forma cerrada a lo largo del ensayo (spec/completed/015-juntas/comprobaciones/corte_uniforme.py)",
   "tipo_referencia": "identidad",
   "tolerancia_relativa": 1e-05,
   "por_que_la_tolerancia": "El retorno de la ley es exacto y el campo es uniforme: queda la tolerancia del solver y el redondeo. Escrita antes de medir (spec 015, T0b)",

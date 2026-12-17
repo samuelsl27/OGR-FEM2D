@@ -1,7 +1,7 @@
 {
   "id": "058-salencon-cuadrilateros",
   "ficha": "VER-STR-02",
-  "fuente": "Salençon (1969), Annales des Ponts et Chaussées IV, págs. 231-236: §5, ecs. (2''), (3'') y (9''), pág. 235, para las tensiones y R0; el desplazamiento, la solución exacta del modelo del caso 002 (spec 001, D8; spec/features/001-prueba-de-concepto/comprobaciones/soluciones_cerradas.py, salencon_edge_infinite)",
+  "fuente": "Salençon (1969), Annales des Ponts et Chaussées IV, págs. 231-236: §5, ecs. (2''), (3'') y (9''), pág. 235, para las tensiones y R0; el desplazamiento, la solución exacta del modelo del caso 002 (spec 001, D8; spec/completed/001-prueba-de-concepto/comprobaciones/soluciones_cerradas.py, salencon_edge_infinite)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.02,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 021, T0b): la del caso 002 (spec 001, D3), el mismo problema con T6",
@@ -184,7 +184,7 @@
       "que": "por variante, familia anidada 2x8, 4x16, 8x32, 16x64 (y 32x128 si hace falta) con crecimiento 1.69^(1/2^k), la del caso 002, 5 escalones",
       "criterio": "el error de u_r(a) tiene que bajar al refinar; la malla de la variante es la primera que cumple el 2 % y R0. Si ninguna cumple o el error no baja, es un hallazgo (spec 021, D6: el Q4 con psi = 0 puede bloquearse) y no se afloja la tolerancia; la plasticidad de ese elemento con ese flujo queda negada"
     },
-    "resultado": "spec/features/021-cuadrilateros-y-malla-mapeada/comprobaciones/estudio_058.py: el Q8 cumple con 8 x 32 en las dos dilatancias (la malla del caso 002 con T6); el Q4 necesita 32 x 128 con psi = 0 y 64 x 256 con psi = 30 (rigido, error negativo, orden 2). La reproduccion P02 del programa de referencia (Q4 -11 %, Q8 -1.9 % con 840 elementos) tiene el mismo signo y el mismo orden"
+    "resultado": "spec/completed/021-cuadrilateros-y-malla-mapeada/comprobaciones/estudio_058.py: el Q8 cumple con 8 x 32 en las dos dilatancias (la malla del caso 002 con T6); el Q4 necesita 32 x 128 con psi = 0 y 64 x 256 con psi = 30 (rigido, error negativo, orden 2). La reproduccion P02 del programa de referencia (Q4 -11 %, Q8 -1.9 % con 840 elementos) tiene el mismo signo y el mismo orden"
   },
   "notas": "Escrito antes de la primera medida (spec 021, T0b): las mallas a null. La reproduccion P02 del programa de referencia (Q4 -11.1 %, Q8 -1.9 % con su malla de 840 elementos) no es valor esperado."
 }

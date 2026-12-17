@@ -1,7 +1,7 @@
 {
   "id": "084-deshielo-neumann",
   "ficha": "VER-THM-05",
-  "fuente": "Tubini, Gruber y Rigon (2021), The Cryosphere 15, ap. E, ecs. (E5)-(E8), pag. 2557 (con dos erratas corregidas), deducida para el deshielo en spec/features/033-termico-cambio-de-fase/plan.md",
+  "fuente": "Tubini, Gruber y Rigon (2021), The Cryosphere 15, ap. E, ecs. (E5)-(E8), pag. 2557 (con dos erratas corregidas), deducida para el deshielo en spec/completed/033-termico-cambio-de-fase/plan.md",
   "tipo_referencia": "analitica",
   "tolerancia_absoluta": 0.1,
   "tolerancias": {"temperatura": 0.1, "frente": 0.015, "prototipo": 0.001},

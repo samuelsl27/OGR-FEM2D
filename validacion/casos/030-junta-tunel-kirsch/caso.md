@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-28` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), *Fundamentals of Rock Mechanics*, 4.ª ed., §8.5, ecs. (8.103)–(8.106), proyectada sobre la junta: `spec/features/015-juntas/comprobaciones/kirsch_junta.py` |
+| Fuente científica | Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), *Fundamentals of Rock Mechanics*, 4.ª ed., §8.5, ecs. (8.103)–(8.106), proyectada sobre la junta: `spec/completed/015-juntas/comprobaciones/kirsch_junta.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; roca elástica; junta elástica; una fase de excavación |
 

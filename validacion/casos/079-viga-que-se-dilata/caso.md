@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-THM-16` |
-| Fuente científica | Zienkiewicz y Taylor (2000), §4.2.4, ec. (4.28), pág. 94, en la tira de la viga (spec 030, D9); la viga libre, deducida (`spec/features/030-termico-acoplado/plan.md`) |
+| Fuente científica | Zienkiewicz y Taylor (2000), §4.2.4, ec. (4.28), pág. 94, en la tira de la viga (spec 030, D9); la viga libre, deducida (`spec/completed/030-termico-acoplado/plan.md`) |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; elástico; viga de Euler-Bernoulli (013); térmico estacionario acoplado; dos fases |
 | Modelo | viga vertical de 10 m en el lado izquierdo de una columna de 1 × 10 m; T6, la malla mapeada de 2 × 20 |

@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """
 The closed form of spec 030 (the thermal strain), with its source; the
-constants are deduced in ``spec/features/030-termico-acoplado/plan.md`` and
+constants are deduced in ``spec/completed/030-termico-acoplado/plan.md`` and
 checked apart from the program in its ``comprobaciones/cilindro_hueco.py``
 (against Eq. (247), the equilibrium and the law (239), to 1e-13).
 

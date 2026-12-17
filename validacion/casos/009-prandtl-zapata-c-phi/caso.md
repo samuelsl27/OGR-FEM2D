@@ -43,7 +43,7 @@ conos de Drucker-Prager) **no** es valor esperado: es su discretización. Se ano
 ## Tolerancia y estudios
 
 En `esperado.json`, escritos antes de la primera medida (spec 008, T7). Lo que dieron los estudios
-(T8 y T12, 2026-12-04; `spec/features/008-leyes-plasticas/comprobaciones/estudios_2026-12-04/`), con
+(T8 y T12, 2026-12-04; `spec/completed/008-leyes-plasticas/comprobaciones/estudios_2026-12-04/`), con
 los criterios como estaban:
 
 - **Dominio**: W = D = 30 m. Con 60 m, P(32 δe) cambia un 0.42 %, menos del 0.5 % del criterio (la de

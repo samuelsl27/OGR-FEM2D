@@ -7,7 +7,7 @@ caso 002. Este archivo cuenta lo que fue entrando, tarea a tarea.
 ## La spec, el plan y las tareas (2026-11-28)
 
 Revisados contra el código, el núcleo `v0.2.13`, las fuentes y la ficha STR-05, y aprobados con
-D1–D14 (`spec/features/007-convergencia-y-colapso/`, commit `ee437eb`). Lo que se encontró al
+D1–D14 (`spec/completed/007-convergencia-y-colapso/`, commit `ee437eb`). Lo que se encontró al
 revisarla:
 
 - **No hay regla con fuente para el número ni el reparto de los escalones** con carga impuesta: de
@@ -74,7 +74,7 @@ plazo.
 
 ## T2 — El diagnóstico de la robustez (2026-11-28)
 
-`spec/features/007-convergencia-y-colapso/comprobaciones/diagnostico_robustez.py` (D5, 1; regla 6).
+`spec/completed/007-convergencia-y-colapso/comprobaciones/diagnostico_robustez.py` (D5, 1; regla 6).
 Mira el motor desde fuera, sin cambiar código: una variante que envuelve la de Rust y anota cada
 actualización (las regiones de los puntos, el tamaño de la corrección, el punto que se rechaza y
 su tensión de prueba). Los incrementos y la historia de una fase que falla se leen de las variables
@@ -391,7 +391,7 @@ Linux, Windows y macOS**, construcción, congelado y los nueve trabajos de test.
 
 ## T6 — Los estudios de dominio y de malla del caso 008 (2026-11-28)
 
-`spec/features/007-convergencia-y-colapso/comprobaciones/estudio_zapata.py`; variante (a), zapata
+`spec/completed/007-convergencia-y-colapso/comprobaciones/estudio_zapata.py`; variante (a), zapata
 rígida y lisa, asientos f·δ_e con f = 0.25 … 32, Rust. Con los ajustes de los estudios del
 `esperado.json`, tras sus dos enmiendas.
 
@@ -441,7 +441,7 @@ ajustes del `esperado.json`.
 
 ## T7 (en curso) — El estudio de los valores por defecto (2026-11-28)
 
-`spec/features/007-convergencia-y-colapso/comprobaciones/estudio_defectos.py` (parte `run`, una
+`spec/completed/007-convergencia-y-colapso/comprobaciones/estudio_defectos.py` (parte `run`, una
 corrida por proceso, y `compare`), con la malla del caso 008 que fijó la T6 (30 m, h0 = 0.25) y el
 protocolo de su `esperado.json`. El resto de ajustes son los de los estudios (20 escalones, 8
 particiones, 25 iteraciones, búsqueda lineal), también para el caso 002.
@@ -489,7 +489,7 @@ compare <archivo>`.
 
 ## T7 y RF-8 — El diagnóstico de los escalones y de la robustez (2026-11-29)
 
-`spec/features/007-convergencia-y-colapso/comprobaciones/diagnostico_escalones.py` (regla 6). Mira
+`spec/completed/007-convergencia-y-colapso/comprobaciones/diagnostico_escalones.py` (regla 6). Mira
 el motor desde fuera, como el de la T2: no cambia código, casos, criterios ni valores por defecto.
 Su salida, en `comprobaciones/diagnostico_escalones_t7.txt`. **Todo lo de abajo está pendiente de
 decisión de la propietaria.**
@@ -781,7 +781,7 @@ costaban 20 actualizaciones de cada punto para nada.
 
 ## T8 — La variante (b) del caso 008 con los valores por defecto (2026-11-29)
 
-`spec/features/007-convergencia-y-colapso/comprobaciones/estudio_flexible.py`; el test,
+`spec/completed/007-convergencia-y-colapso/comprobaciones/estudio_flexible.py`; el test,
 `test_case008_prandtl_v0016.py` (RF-2, D2). La zapata flexible con presión uniforme, en fases en
 totales de 0.4, 0.8, 0.9, 0.95 y 1.05 (2 + π) c, con los valores por defecto del motor.
 
@@ -866,7 +866,7 @@ por encima del colapso.
 
 ## T10 — El coste A/B del bucle (2026-11-29)
 
-`spec/features/007-convergencia-y-colapso/comprobaciones/coste_ab.py`. A, el `solver.py` de la
+`spec/completed/007-convergencia-y-colapso/comprobaciones/coste_ab.py`. A, el `solver.py` de la
 v0.0.15 (`c719eae`, el último cambio antes de la spec 007), leído de git y cargado como módulo del
 mismo paquete; B, el de ahora. Los dos con la variante de Rust, en el mismo proceso, alternados, con
 los ajustes que la v0.0.15 podía usar (escalones iguales, sin búsqueda, sin progreso). El menor de 7
@@ -890,7 +890,7 @@ tolerancia, una fase por encima del colapso «convergía»; aquí no converge co
 
 ## RF-8 — Por qué no converge con ψ = 0, y qué remedios hay (2026-11-29)
 
-`spec/features/007-convergencia-y-colapso/comprobaciones/diagnostico_no_asociado.py`, y su salida en
+`spec/completed/007-convergencia-y-colapso/comprobaciones/diagnostico_no_asociado.py`, y su salida en
 `diagnostico_no_asociado.txt`. A petición de la propietaria: la causa a fondo, la bibliografía e
 internet. **No cambia ningún código del programa**: mira el motor desde fuera, y los remedios son
 prototipos que solo viven en ese script. **Todo lo que se propone está pendiente de decisión.**

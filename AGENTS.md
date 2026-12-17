@@ -24,7 +24,12 @@ Autor y titular del copyright: Samuel Sáez López (UPCT). Licencia AGPL-3.0-or-
 - Los casos de verificación, uno por carpeta con su ficha, en
   `../Referencias/Ejemplos/Casos_por_problema/00_INDICE.md`.
 - Trabajo guiado por especificaciones (SDD): constitución en `spec/constitution/`, una carpeta por
-  función en `spec/features/NNN-nombre/` con `spec.md`, `plan.md` y `tasks.md`.
+  función con `spec.md`, `plan.md` y `tasks.md`: en `spec/features/NNN-nombre/` mientras está
+  abierta y en `spec/completed/NNN-nombre/` desde que la propietaria la cierra (el cierre la mueve,
+  con las rutas que la citan). **Una spec cerrada no se reabre ni vuelve a `features`**: lo que deja
+  fuera va a `spec/pendientes.md`, y se resuelve en una spec nueva, que en su revisión dice qué
+  identificadores recoge y enlaza su origen, o, si es un fallo de una cerrada, en una versión
+  puntual que cita su identificador (decisión de la propietaria del 2026-12-17).
 - **Antes de diseñar o revisar cualquier pantalla, diálogo, menú o mensaje**, la guía de interfaz:
   `spec/constitution/guia-de-interfaz.md` (la estética de Slip2D como base, las buenas prácticas
   que la mejoran, los patrones que no se usan y la lista por componente).

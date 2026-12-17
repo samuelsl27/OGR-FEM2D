@@ -41,7 +41,7 @@ from ogr_fem2d.engine.reference import solver
 from ogr_fem2d.engine.reference.elastic import Elastic
 from ogr_fem2d.engine.reference.joint import JointLaw
 
-_ES = (Path(__file__).resolve().parents[1] / "spec" / "features"
+_ES = (Path(__file__).resolve().parents[1] / "spec" / "completed"
        / "016-interfaz-estructural-y-contornos-infinitos" / "comprobaciones"
        / "einstein_schwartz_deslizamiento.py")
 _spec = importlib.util.spec_from_file_location("es_016", _ES)

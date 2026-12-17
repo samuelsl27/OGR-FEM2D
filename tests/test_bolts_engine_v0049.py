@@ -28,7 +28,7 @@ Invariants protected:
 * **Rust is the reference** in all of them (D11).
 
 Mutations (v0.0.49, by hand): listed in
-spec/features/014-bulones/tasks.md, T1 and T3.
+spec/completed/014-bulones/tasks.md, T1 and T3.
 """
 from __future__ import annotations
 

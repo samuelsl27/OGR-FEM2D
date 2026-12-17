@@ -29,7 +29,7 @@ Invariants protected:
   (D11), by the rules of the materials;
 * **Rust is the reference** with joints (D13).
 
-Mutations (v0.0.53, by hand): listed in spec/features/015-juntas/tasks.md,
+Mutations (v0.0.53, by hand): listed in spec/completed/015-juntas/tasks.md,
 T1, T3 and T4.
 """
 from __future__ import annotations

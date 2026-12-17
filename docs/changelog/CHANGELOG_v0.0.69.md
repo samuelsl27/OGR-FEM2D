@@ -35,7 +35,7 @@ una presión por punto (010).
 - **`TransientSeepageSolver._node_props` del núcleo da a cada nudo las propiedades del primer
   elemento** que lo contiene, no su media (su docstring dice «averaged»): en un nudo entre dos
   materiales el almacenamiento concentrado entero toma el Ss de uno solo. Reportado antes de medir
-  (`spec/features/018-…/pedido_ogr_core_018.md`); el caso 044 (dos capas) lo medirá.
+  (`spec/completed/018-…/pedido_ogr_core_018.md`); el caso 044 (dos capas) lo medirá.
 - La comprobación de los tiempos de un transitorio iba en las reglas del modelo y bloqueaba añadir
   una fase a un modelo transitorio (`refuse_new_problems`): se hace al calcular, como la falta de la
   propiedad hidráulica de la 017.

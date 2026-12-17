@@ -3,7 +3,7 @@
 """
 The models of the cases of spec 019 (not a test file: the runner only
 collects test_*.py), with what each measures against the solutions of
-spec/features/019-no-drenado-y-consolidacion/comprobaciones/.
+spec/completed/019-no-drenado-y-consolidacion/comprobaciones/.
 
 * ``column_048``: VER-CON-01, the column of Terzaghi; ``measure_048`` the
   largest error of p/q along the axis and of U at each Tv of the ficha;
@@ -31,7 +31,7 @@ from ogr_fem2d.mesh import geometry as g
 from ogr_fem2d.model import model as md
 from ogr_fem2d.model import translate
 
-CHECKS = Path(__file__).resolve().parents[1] / "spec" / "features" / \
+CHECKS = Path(__file__).resolve().parents[1] / "spec" / "completed" / \
     "019-no-drenado-y-consolidacion" / "comprobaciones"
 if str(CHECKS) not in sys.path:
     sys.path.insert(0, str(CHECKS))

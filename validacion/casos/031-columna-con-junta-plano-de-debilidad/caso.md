@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fichas de trabajo | `VER-STR-06` y `VER-STR-27` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), §3.5, ec. (3.28); comprobada con Hoek y Brown (1980), ec. (57): `spec/features/015-juntas/comprobaciones/plano_debilidad.py` |
+| Fuente científica | Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), §3.5, ec. (3.28); comprobada con Hoek y Brown (1980), ec. (57): `spec/completed/015-juntas/comprobaciones/plano_debilidad.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; roca Mohr-Coulomb (STR-06) o elástica (STR-27); junta Mohr-Coulomb; desplazamiento impuesto |
 

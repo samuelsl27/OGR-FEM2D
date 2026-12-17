@@ -3,7 +3,7 @@
 """
 v0.0.72 (spec 018, T12, T13; D17) — the cases of the unsaturated and
 transient flow, with the meshes and steps their studies fixed (rule 9;
-spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/
+spec/completed/018-flujo-no-saturado-y-transitorio/comprobaciones/
 estudios_042_046.txt), each against its solution in comprobaciones/:
 
 * **042, VER-GW-14** (Gardner): the pressure head along the axis within 1 %

@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-JNT-23` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | La ley de la junta: Lourenço (1996), tesis, TU Delft, §4.2, ecs. (4.10), (4.13) y (4.15), sin ablandamiento; Barton y Choubey (1977), ec. (2); en forma cerrada a lo largo del ensayo: `spec/features/015-juntas/comprobaciones/corte_uniforme.py` |
+| Fuente científica | La ley de la junta: Lourenço (1996), tesis, TU Delft, §4.2, ecs. (4.10), (4.13) y (4.15), sin ablandamiento; Barton y Choubey (1977), ec. (2); en forma cerrada a lo largo del ensayo: `spec/completed/015-juntas/comprobaciones/corte_uniforme.py` |
 | Tipo de referencia | identidad (la ley contra su fuente en un ensayo uniforme, spec 015, RF-7) |
 | Tipo de análisis | deformación plana; bloques elásticos; junta Mohr-Coulomb o Barton-Bandis; cuatro fases |
 

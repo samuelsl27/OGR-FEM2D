@@ -54,7 +54,7 @@ comprobaciones, en su commit. Sin tocar `rust/` ni el núcleo.
 
 ## Comprobado
 
-- `spec/features/033-termico-cambio-de-fase/comprobaciones/cambio_de_fase.py`: Neumann (congelación de
+- `spec/completed/033-termico-cambio-de-fase/comprobaciones/cambio_de_fase.py`: Neumann (congelación de
   Tubini y deshielo de 084) y Lunardini, con diferencias finitas sobre la ecuación del calor y las
   condiciones de los frentes; el prototipo de una dimensión, con las tolerancias de 084 y 085.
 - `tests/test_freezing_v0156.py` (23): las curvas y sus derivadas; dh/dT = C_a; la capacidad del TM; el

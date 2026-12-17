@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fichas de trabajo | `VER-DYN-10` (la columna, caso 073) y `VER-XFM-15` (la junta horizontal que desliza; una comparación sin datos completos) |
-| Fuente científica | La onda plana de corte y su impedancia, Jaeger, Cook y Zimmerman (2007), ecs. (11.9), (11.22) y (11.25); la junta de rigidez finita y la que desliza, deducidas con ellas: `spec/features/036-xfem-agua-y-dinamico/comprobaciones/onda_por_junta.py` |
+| Fuente científica | La onda plana de corte y su impedancia, Jaeger, Cook y Zimmerman (2007), ecs. (11.9), (11.22) y (11.25); la junta de rigidez finita y la que desliza, deducidas con ellas: `spec/completed/036-xfem-agua-y-dinamico/comprobaciones/onda_por_junta.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; elástico lineal; una fase dinámica; junta horizontal **conforme y XFEM** |
 

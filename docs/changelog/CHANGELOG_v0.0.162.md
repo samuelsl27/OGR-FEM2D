@@ -40,7 +40,7 @@ las comprobaciones, en su commit. Sin tocar `rust/` ni el núcleo.
 
 ## Comprobado
 
-- `spec/features/034-termico-agua-y-calor/comprobaciones/adveccion.py`: la solución estacionaria
+- `spec/completed/034-termico-agua-y-calor/comprobaciones/adveccion.py`: la solución estacionaria
   (residuo por diferencias, la lectura de la ficha), el Péclet de celda, Lunardini (su ec. 33 y su ec.
   diferencial integrada) y el prototipo con la entalpía y el NCZ de la 033 más la advección.
 - `tests/test_advection_v0162.py` (11): la matriz de un T3 frente a su integral; un campo lineal en T3 y

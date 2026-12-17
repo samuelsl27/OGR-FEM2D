@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-01` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), §8.4–8.5; el elemento infinito, Zienkiewicz y Taylor (2000), vol. 1, §9.13: `spec/features/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/kirsch_lame.py` |
+| Fuente científica | Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), §8.4–8.5; el elemento infinito, Zienkiewicz y Taylor (2000), vol. 1, §9.13: `spec/completed/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/kirsch_lame.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; elástico; una fase; contorno exterior infinito |
 

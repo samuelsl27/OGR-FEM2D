@@ -22,7 +22,7 @@
 
 ## Lo que se encontró
 
-- **Tarea T1, las fuentes** (`spec/features/001-prueba-de-concepto/plan.md`, «Formulación»):
+- **Tarea T1, las fuentes** (`spec/completed/001-prueba-de-concepto/plan.md`, «Formulación»):
   - el desplazamiento del hueco en Mohr-Coulomb con dilatancia no nula no está impreso en Salençon
     (1969); la fórmula de la ficha coincide a 1e-12 con la integración de su modelo en pequeñas
     deformaciones, y ese es su respaldo;

@@ -4,12 +4,12 @@
 |---|---|
 | Ficha de trabajo | ninguna: ningún caso del manual de la referencia pide la junta que aísla (spec 035, D26) |
 | Fuente científica | Las resistencias en serie: Fourier en cada capa y el contacto q = h_j (T⁻ − T⁺), la convección de Zienkiewicz y Taylor (2000), ec. (7.7b), con la otra cara como medio |
-| Tipo de referencia | analítica (deducida en `spec/features/035-termico-contornos-especiales/plan.md`) |
+| Tipo de referencia | analítica (deducida en `spec/completed/035-termico-contornos-especiales/plan.md`) |
 | Tipo de análisis | deformación plana; calor estacionario y transitorio de 30 días (spec 029) con una junta (spec 015) que aísla (spec 035) |
 | Modelo | columna de 1 × 3 m; T3, la malla mapeada de 1 × (20 + 10) |
 
 > **Escrito antes de medir el programa en este caso** (spec 035, T1b, 2026-12-16). Las tolerancias salen
-> de `spec/features/035-termico-contornos-especiales/comprobaciones/` (`juntas_y_factor_n.txt` y
+> de `spec/completed/035-termico-contornos-especiales/comprobaciones/` (`juntas_y_factor_n.txt` y
 > `caso_090_transitorio.txt`) y de `plan.md`. No se mueven por ninguna medida.
 
 ## Datos

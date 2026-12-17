@@ -50,6 +50,7 @@ marcar «resuelto» lo que resuelva.]
 - [ ] Todo texto nuevo con traducción española
 - [ ] Lo que queda fuera, anotado en `spec/pendientes.md`; lo resuelto de allí, marcado
 - [ ] Toda acción nueva en un menú
+- [ ] Al cerrarla la propietaria, la carpeta pasa a `spec/completed/` con las rutas que la citan
 
 ## Dudas abiertas
 

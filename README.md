@@ -35,7 +35,9 @@ y validado contra soluciones analíticas y casos publicados.
 | Ruta | Contenido |
 |---|---|
 | `spec/constitution/` | Misión, stack y hoja de ruta |
-| `spec/features/` | Una carpeta por función: `spec.md`, `plan.md`, `tasks.md` |
+| `spec/features/` | Las specs abiertas, una carpeta por función: `spec.md`, `plan.md`, `tasks.md` |
+| `spec/completed/` | Las specs cerradas por la propietaria |
+| `spec/pendientes.md` | Lo que cada spec dejó fuera, con lo que lo bloquea |
 | `validacion/` | Casos de validación: modelo, valor esperado y su fuente; el registro y las páginas |
 | `tutoriales/` | Los tres tutoriales: su modelo y su solución cerrada |
 | `packaging/` | Los instaladores (spec 032) y los avisos de terceros |

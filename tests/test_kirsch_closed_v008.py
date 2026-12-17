@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """
 v0.0.8 (spec 003, T10) — Kirsch with a non-hydrostatic field: the
-displacement the excavation causes (spec/features/003-malla/comprobaciones/
+displacement the excavation causes (spec/completed/003-malla/comprobaciones/
 soluciones_cerradas.py), the external side of case 005's identity.
 
 Source: Jaeger, Cook and Zimmerman (2007), §8.5: stresses (8.113)-(8.115),

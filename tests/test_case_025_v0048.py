@@ -39,7 +39,7 @@ from ogr_fem2d.engine.reference import solver
 
 CASE = (Path(__file__).resolve().parents[1] / "validacion" / "casos"
         / "025-tunel-revestido-einstein-schwartz" / "esperado.json")
-_CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "features" / "013-revestimientos"
+_CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "completed" / "013-revestimientos"
            / "comprobaciones")
 if str(_CHECKS) not in sys.path:
     sys.path.insert(0, str(_CHECKS))

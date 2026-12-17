@@ -61,7 +61,7 @@ Por su estudio (regla 9), en `esperado.json`: la de la fuente tenía 125 element
 
 Con el escalón del cálculo de la fuente (D33, v0.0.96; el Newton sobre la actualización exacta no
 convergía, CHANGELOG_v0.0.95) y la familia de `tests/_footings_022.py`, r = 1 a 4, uno y cuatro
-escalones por incremento (`spec/features/022-…/comprobaciones/estudio_063_064.txt`):
+escalones por incremento (`spec/completed/022-…/comprobaciones/estudio_063_064.txt`):
 
 | q (t/ft²) | 1.5 | 2.0 | 2.5 | 3.0 |
 |---|---|---|---|---|

@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-GW-03` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Solución exacta por transformación conforme (sn de Jacobi, DLMF §22.18(ii); la integral elíptica de primera especie, DLMF 19.2.4 y 22.15.11): `spec/features/017-flujo-estacionario/comprobaciones/presa_confinada.py` |
+| Fuente científica | Solución exacta por transformación conforme (sn de Jacobi, DLMF §22.18(ii); la integral elíptica de primera especie, DLMF 19.2.4 y 22.15.11): `spec/completed/017-flujo-estacionario/comprobaciones/presa_confinada.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; flujo estacionario saturado y confinado; una fase |
 

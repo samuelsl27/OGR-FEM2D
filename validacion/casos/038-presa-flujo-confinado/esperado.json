@@ -1,7 +1,7 @@
 {
   "id": "038-presa-flujo-confinado",
   "ficha": "VER-GW-03",
-  "fuente": "Solución exacta por transformación conforme (Jacobi sn, DLMF §22.18(ii); la integral elíptica de primera especie, DLMF 19.2.4 y 22.15.11), deducida en spec/features/017-flujo-estacionario/comprobaciones/presa_confinada.py y comprobada con diferencias finitas; la ficha cita las curvas de Rushton y Redshaw (1979), sin conseguir",
+  "fuente": "Solución exacta por transformación conforme (Jacobi sn, DLMF §22.18(ii); la integral elíptica de primera especie, DLMF 19.2.4 y 22.15.11), deducida en spec/completed/017-flujo-estacionario/comprobaciones/presa_confinada.py y comprobada con diferencias finitas; la ficha cita las curvas de Rushton y Redshaw (1979), sin conseguir",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.005,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 017, T0b): 0.5 % de H = 5 m (2.5 cm) en la altura total de las líneas 1-1 y 2-2, que pasan lejos de los dos puntos singulares (B y C, donde cambia la condición y el gradiente es infinito); con T3 el error de la altura va con h^2 fuera de ellos. El caudal de una sección vertical, 1 % de Q (la velocidad es constante por triángulo: una potencia menos)",
@@ -65,7 +65,7 @@
       "elemento": "T6",
       "h": 2.0,
       "ventana_h": 0.5,
-      "estudio": "2026-12-08 (spec/features/017-flujo-estacionario/comprobaciones/estudio_038.txt). Uniforme T3, h = 2, 1, 0.5, 0.25: 2-2 al 2.72, 1.23, 0.56 y 0.30 % de H; flujo +4.8, +2.0, +1.0, +0.56 %. Uniforme T6, h = 2, 1, 0.5, 0.25: 2-2 al 1.30, 0.45, 0.26 y 0.15 %; flujo +2.3, +0.98, +0.49, +0.28 %. Graduada T6 (2, 0.5), (1, 0.25), (0.5, 0.125): 1-1 al 0.134, 0.068 y 0.026 %; 2-2 al 0.246, 0.144 y 0.062 %; flujo +0.56, +0.30 y +0.13 %. El error va con h (no h^2): los puntos singulares B y C, y la 2-2 empieza en C. La primera graduada cumple las dos tolerancias: la del caso"
+      "estudio": "2026-12-08 (spec/completed/017-flujo-estacionario/comprobaciones/estudio_038.txt). Uniforme T3, h = 2, 1, 0.5, 0.25: 2-2 al 2.72, 1.23, 0.56 y 0.30 % de H; flujo +4.8, +2.0, +1.0, +0.56 %. Uniforme T6, h = 2, 1, 0.5, 0.25: 2-2 al 1.30, 0.45, 0.26 y 0.15 %; flujo +2.3, +0.98, +0.49, +0.28 %. Graduada T6 (2, 0.5), (1, 0.25), (0.5, 0.125): 1-1 al 0.134, 0.068 y 0.026 %; 2-2 al 0.246, 0.144 y 0.062 %; flujo +0.56, +0.30 y +0.13 %. El error va con h (no h^2): los puntos singulares B y C, y la 2-2 empieza en C. La primera graduada cumple las dos tolerancias: la del caso"
     }
   },
   "comparaciones": [

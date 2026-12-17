@@ -4,7 +4,7 @@
 |---|---|
 | Ficha de trabajo | `VER-STR-27` (en `../Referencias/Ejemplos/Casos_por_problema/`), con agua que la ficha no tiene |
 | Casos de las specs 015 y 031 | `031-columna-con-junta-plano-de-debilidad` y `082-columna-con-junta-xfem`: el mismo modelo sin agua |
-| Fuente científica | Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), §3.5, ec. (3.28), con la tensión efectiva; la junta en efectivas con la presión del terreno, de Borst (2017), §3.1, ec. (48): `spec/features/036-xfem-agua-y-dinamico/comprobaciones/plano_debilidad_con_agua.py` |
+| Fuente científica | Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), §3.5, ec. (3.28), con la tensión efectiva; la junta en efectivas con la presión del terreno, de Borst (2017), §3.1, ec. (48): `spec/completed/036-xfem-agua-y-dinamico/comprobaciones/plano_debilidad_con_agua.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; roca elástica; junta Mohr-Coulomb **conforme y XFEM**; presión de poro constante |
 

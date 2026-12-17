@@ -1,7 +1,7 @@
 {
   "id": "026-vigas-clasicas",
   "ficha": "VER-STR-16",
-  "fuente": "Estática de las vigas (equilibrio; la viga 3 por compatibilidad con el método de las fuerzas), calculada en spec/features/013-revestimientos/comprobaciones/vigas_clasicas.py. La ficha no cita autor y la ley de M impresa de su viga 4 no se anula en la rótula (errata): no se usa su tabla",
+  "fuente": "Estática de las vigas (equilibrio; la viga 3 por compatibilidad con el método de las fuerzas), calculada en spec/completed/013-revestimientos/comprobaciones/vigas_clasicas.py. La ficha no cita autor y la ley de M impresa de su viga 4 no se anula en la rótula (errata): no se usa su tabla",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.01,
   "tolerancias": {

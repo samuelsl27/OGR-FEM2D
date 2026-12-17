@@ -30,7 +30,7 @@ fibras.
 ## Valor esperado y de dónde sale
 
 Con P = 15 MPa, K = 2, R = a: C* = 1.5, F* = 450, a₀* = 0.54463, b₂* = −0.69158, a₂* = −0.20658
-(`spec/features/013-revestimientos/comprobaciones/einstein_schwartz.py`). T(0°) = 14.611 MN/m,
+(`spec/completed/013-revestimientos/comprobaciones/einstein_schwartz.py`). T(0°) = 14.611 MN/m,
 T(90°) = 36.618 MN/m; M(0°) = −0.70309 y M(90°) = +0.70309 MN·m/m con el signo de la fuente. Son los
 valores de control de la ficha. El 12 % de error en M del programa de referencia (P03) es suyo.
 

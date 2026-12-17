@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-21` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Solución con la que se compara | El refuerzo repartido, deducido del equilibrio de la corona de roca y bulones y de la ley de Hooke (`spec/features/014-bulones/comprobaciones/carranza_torres.py`). Coincide a redondeo con la forma cerrada del manual de la referencia (Carranza-Torres 2002; publicado en Rock Mech. Rock Eng. 42, 175–228, 2009, que no se ha podido conseguir) con **tres erratas suyas corregidas** en los anclados: ρb = rb/a por a/rb; (1 + ρb + β) por (1 + ρb + βρb) en el numerador de σr^b; el signo de C1 |
+| Solución con la que se compara | El refuerzo repartido, deducido del equilibrio de la corona de roca y bulones y de la ley de Hooke (`spec/completed/014-bulones/comprobaciones/carranza_torres.py`). Coincide a redondeo con la forma cerrada del manual de la referencia (Carranza-Torres 2002; publicado en Rock Mech. Rock Eng. 42, 175–228, 2009, que no se ha podido conseguir) con **tres erratas suyas corregidas** en los anclados: ρb = rb/a por a/rb; (1 + ρb + β) por (1 + ρb + βρb) en el numerador de σr^b; el signo de C1 |
 | Tipo de referencia | **comparación** (decisión de la propietaria del 2026-12-07, spec 014, D15) |
 | Tipo de análisis | deformación plana; roca y bulones elásticos; excavación y bulones en la misma fase |
 

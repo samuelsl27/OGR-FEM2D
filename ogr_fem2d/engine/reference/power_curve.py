@@ -17,7 +17,7 @@ c = 0 and no waviness (D11).
 With tension positive and sigma_1 >= sigma_2 >= sigma_3, the circle has the
 centre s = -(sigma_1 + sigma_3) / 2 and the radius R = (sigma_1 - sigma_3) / 2
 in the (compressive) Mohr plane. With x = sigma_n + d at the point of
-tangency (spec/features/020-complementos-ssr/comprobaciones/curva_potencial.py):
+tangency (spec/completed/020-complementos-ssr/comprobaciones/curva_potencial.py):
 
 * s = x - d + T T', increasing in x when b >= 1/2: one point of tangency;
 * the distance of the centre to the envelope is D(s) = T sqrt(1 + T'^2);

@@ -28,7 +28,7 @@ from pathlib import Path
 from ogr_fem2d.engine.mesh_radial import quarter_annulus
 from ogr_fem2d.engine.reference import solver
 
-_CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "features"
+_CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "completed"
            / "001-prueba-de-concepto" / "comprobaciones")
 if str(_CHECKS) not in sys.path:
     sys.path.insert(0, str(_CHECKS))

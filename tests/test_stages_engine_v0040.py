@@ -48,7 +48,7 @@ Invariants protected:
 * **Rust is the reference** (identity 9) in all of them.
 
 Mutations (v0.0.40, by hand on engine/analysis.py, model.py, solver.py and
-strength_reduction.py): listed in spec/features/012-fases-de-construccion/
+strength_reduction.py): listed in spec/completed/012-fases-de-construccion/
 tasks.md, T1 to T5.
 """
 from __future__ import annotations

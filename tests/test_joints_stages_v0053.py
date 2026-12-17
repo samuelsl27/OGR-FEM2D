@@ -26,7 +26,7 @@ Invariants protected:
   weight, with c = 0, is tan(phi) / tan(beta) (the sliding block; D11);
 * **Rust is the reference** through the stages (D13).
 
-Mutations (v0.0.53, by hand): listed in spec/features/015-juntas/tasks.md,
+Mutations (v0.0.53, by hand): listed in spec/completed/015-juntas/tasks.md,
 T3 and T4.
 """
 from __future__ import annotations

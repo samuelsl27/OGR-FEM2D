@@ -2,7 +2,7 @@
 
 > Spec 029 (D1–D26). Código: `ogr_fem2d/engine/reference/thermal.py` (la formulación, el estacionario,
 > el transitorio y los campos de cada elemento). Las deducciones, en
-> `spec/features/029-termico-conduccion/plan.md`. Tests: `tests/test_thermal_v0130.py`.
+> `spec/completed/029-termico-conduccion/plan.md`. Tests: `tests/test_thermal_v0130.py`.
 
 ## Qué se resuelve
 
@@ -90,7 +90,7 @@ instante. `element_fields`: el gradiente y el flujo de cada elemento en su centr
 
 > Spec 030 (D1–D22). Código: `ogr_fem2d/engine/reference/thermal_strain.py` (D de cada ley, el
 > desplazamiento y las leyes negadas), `solve_stage` en `solver.py`, `beam.update` y los totales de las
-> fases en `analysis.py`. Las deducciones, en `spec/features/030-termico-acoplado/plan.md`. Tests:
+> fases en `analysis.py`. Las deducciones, en `spec/completed/030-termico-acoplado/plan.md`. Tests:
 > `tests/test_thermal_strain_v0134.py`.
 
 **Qué recibe el motor** (regla 11, D8): por fase, `Stage.thermal_strains`, **la deformación térmica libre
@@ -127,7 +127,7 @@ Reportado en la spec 030 y corregido en la v0.0.138 con el OK de la propietaria:
 > Spec 033 (D1–D24). Código: `ogr_fem2d/engine/reference/freezing.py` (las curvas, la capacidad, la
 > entalpía y las conductividades, en un punto) y, en `thermal.py`, `_Enthalpy`, `_ncz`,
 > `_enthalpy_transient` y `water_fields`. Las deducciones, en
-> `spec/features/033-termico-cambio-de-fase/plan.md`; las comprobaciones, en su `comprobaciones/`.
+> `spec/completed/033-termico-cambio-de-fase/plan.md`; las comprobaciones, en su `comprobaciones/`.
 > Tests: `tests/test_freezing_v0156.py`. Fuentes: `Bibliografia/13_Termico_y_cambio_de_fase/`.
 
 **El agua de un material** (`Water`): la porosidad n, el contenido de agua θ (agua y hielo, como agua) y
@@ -202,7 +202,7 @@ que no está).
 > Spec 035 (D1–D30). Código: `ogr_fem2d/engine/reference/thermal.py` (`Contact`, `Fixed.n_*`,
 > `Convection.h_function` y `device`, `Thermosyphon`, `SurfaceSide`) y
 > `ogr_fem2d/engine/reference/climate.py` (el balance en un punto y el FAO-56). Las deducciones, en
-> `spec/features/035-termico-contornos-especiales/plan.md`; las comprobaciones, en su `comprobaciones/`.
+> `spec/completed/035-termico-contornos-especiales/plan.md`; las comprobaciones, en su `comprobaciones/`.
 > Tests: `tests/test_boundaries_v0166.py`.
 
 **La junta que aísla** (D3–D5): un `Contact` entre las dos caras de un elemento de junta, q = h_j (T⁻ −

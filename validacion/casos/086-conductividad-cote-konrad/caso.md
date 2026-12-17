@@ -11,7 +11,7 @@
 > **Escrito antes de medir el programa** (spec 033, T1b, 2026-12-16), y **rehecho con el original de
 > Côté y Konrad (2005) el mismo día** (ampliación, D25, D28): helado, la porosidad n_f y la saturación
 > S_rf del 9 % del agua que se hiela (ecs. 19 y 22), que la primera versión no llevaba. Lo esperado sale de
-> `spec/features/033-termico-cambio-de-fase/comprobaciones/conductividad_thm11.txt`, calculado con la
+> `spec/completed/033-termico-cambio-de-fase/comprobaciones/conductividad_thm11.txt`, calculado con la
 > forma escrita aparte. No se mueve por ninguna medida.
 
 ## Datos

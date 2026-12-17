@@ -41,7 +41,7 @@ from ogr_fem2d.engine.mesh_structured import graded, rectangle
 from ogr_fem2d.engine.reference import loads
 from ogr_fem2d.engine.reference.elastic import Elastic
 
-_CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "features"
+_CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "completed"
            / "002-motor-elastico" / "comprobaciones" / "soluciones_cerradas.py")
 # the same module as tests/_sphere.py, under the same name
 _NAME = "soluciones_cerradas_002"

@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-26` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Jaeger, Cook y Zimmerman (2007), §12.3, ec. (12.15), en deformación plana: `spec/features/015-juntas/comprobaciones/columna_en_serie.py` |
+| Fuente científica | Jaeger, Cook y Zimmerman (2007), §12.3, ec. (12.15), en deformación plana: `spec/completed/015-juntas/comprobaciones/columna_en_serie.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; roca elástica; juntas elásticas; una fase |
 

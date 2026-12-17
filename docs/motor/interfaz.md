@@ -1,6 +1,6 @@
 # La interfaz estructural, el pilote, el geosintético y el enlace axial en el motor
 
-Spec 016, D4–D9 (`spec/features/016-interfaz-estructural-y-contornos-infinitos/`). El código de
+Spec 016, D4–D9 (`spec/completed/016-interfaz-estructural-y-contornos-infinitos/`). El código de
 referencia, `ogr_fem2d/engine/reference/joint.py` (la junta, de la spec 015, `juntas.md`) y
 `link.py` (el enlace); lo usan todas las variantes (D17). Tracción positiva (regla 10); por metro
 fuera del plano.

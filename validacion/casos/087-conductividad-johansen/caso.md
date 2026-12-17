@@ -9,7 +9,7 @@
 | Modelo | cuatro columnas de 0.1 × 1.1 m de once capas, S_r = 0, 0.1, …, 1; Q4, la malla mapeada de 1 × 11 |
 
 > **Escrito antes de medir el programa** (spec 033, ampliación, D28, 2026-12-16). Lo esperado sale de
-> `spec/features/033-termico-cambio-de-fase/comprobaciones/conductividad_thm12.txt`, calculado con la
+> `spec/completed/033-termico-cambio-de-fase/comprobaciones/conductividad_thm12.txt`, calculado con la
 > forma escrita aparte. No se mueve por ninguna medida.
 
 ## Datos

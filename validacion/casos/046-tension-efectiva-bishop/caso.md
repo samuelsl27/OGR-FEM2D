@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-CON-09` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Bishop (1959), σ′ = σ − χu, con la retención de van Genuchten (1980) y el χ de Bishop (1959), Bolzon et al. (1996), Gudehus (1995) y Khalili et al. (2004); `spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/bishop.py` |
+| Fuente científica | Bishop (1959), σ′ = σ − χu, con la retención de van Genuchten (1980) y el χ de Bishop (1959), Bolzon et al. (1996), Gudehus (1995) y Khalili et al. (2004); `spec/completed/018-flujo-no-saturado-y-transitorio/comprobaciones/bishop.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; flujo estacionario (hidrostático); elástico; el peso desde cero; cinco variantes |
 

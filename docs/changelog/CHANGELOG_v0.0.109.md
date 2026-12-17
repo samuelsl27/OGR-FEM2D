@@ -12,7 +12,7 @@ v0.0.109) para el OK de la propietaria, con D1–D24 y «Los RF, uno a uno».
   sus dos confinamientos (leídos con la errata de sus rótulos), los datos de T07a §9.6 con una
   familia y con dos perpendiculares, un plano de Barton-Bandis, una matriz de Hoek-Brown y el
   residual de un plano (en la probeta: lo marca el solver). Tolerancia 10⁻⁶.
-- El estudio (`spec/features/025-roca-diaclasada/comprobaciones/estudio_067.py` y su `.txt`) y el
+- El estudio (`spec/completed/025-roca-diaclasada/comprobaciones/estudio_067.py` y su `.txt`) y el
   test de la suite (`tests/test_case_067_v0109.py`, con `tests/_case_067.py`).
 - La spec, el plan de desarrollo, la tabla de fuentes de `Bibliografia/00_LEEME.md` (JCZ §3.5 y
   §4.9, con la errata de la Fig. 4.18; de Souza Neto et al. §6.3 y §16.4–16.6) y S06 (*Define

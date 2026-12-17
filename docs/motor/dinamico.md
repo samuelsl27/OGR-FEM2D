@@ -3,7 +3,7 @@
 > Spec 028 (D1–D28). Código: `ogr_fem2d/engine/reference/dynamics.py` (la formulación),
 > `ogr_fem2d/engine/dynamic.py` (la entrada, sus reglas, el sistema de una fase y lo que se guarda),
 > `solver.solve_stage` (el paso de tiempo) y `analysis.py` (las fases y las frecuencias). Las
-> deducciones, en `spec/features/028-dinamico/plan.md`. Tests: `tests/test_dynamics_v0124.py` y
+> deducciones, en `spec/completed/028-dinamico/plan.md`. Tests: `tests/test_dynamics_v0124.py` y
 > `tests/test_dynamic_boundaries_v0125.py`.
 
 ## Qué se resuelve

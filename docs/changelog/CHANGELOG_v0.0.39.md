@@ -58,7 +58,7 @@ frente a [1.40625, 1.40820] del asociado. El camino solo cambia el factor con ma
 ## I2: las medidas (2026-12-07)
 
 Con el script de la 009 y 16 procesos; las salidas, en
-`spec/features/011-rendimiento-bucle-global/comprobaciones/ssr_019_psi0.*` y `ssr_tschuchnigg_psi0.*`.
+`spec/completed/011-rendimiento-bucle-global/comprobaciones/ssr_019_psi0.*` y `ssr_tschuchnigg_psi0.*`.
 Por qué fallan las pruebas, con `diagnostico_pruebas_ssr.py` (su salida, en `diagnostico_pruebas_ssr.txt`).
 
 | Medida | Antes (v0.0.30) | Con el camino | Asociado, misma malla | Criterio |

@@ -1,7 +1,7 @@
 {
   "id": "094-terzaghi-con-junta-xfem-impermeable",
   "ficha": "VER-CON-01",
-  "fuente": "Terzaghi (1923), la serie del caso 048 en cada capa (spec/features/019-no-drenado-y-consolidacion/comprobaciones/terzaghi.py); la junta impermeable sin el exceso en una fase acoplada, de Borst (2017), §3.2, ec. (70) (spec/features/036-xfem-agua-y-dinamico/comprobaciones/terzaghi_dos_capas.py)",
+  "fuente": "Terzaghi (1923), la serie del caso 048 en cada capa (spec/completed/019-no-drenado-y-consolidacion/comprobaciones/terzaghi.py); la junta impermeable sin el exceso en una fase acoplada, de Borst (2017), §3.2, ec. (70) (spec/completed/036-xfem-agua-y-dinamico/comprobaciones/terzaghi_dos_capas.py)",
   "tipo_referencia": "analitica",
   "tolerancia_absoluta": 0.01,
   "tolerancias": {"p_sobre_q": 0.01, "U": 0.01, "cierre_instantaneo_m": 1e-06},

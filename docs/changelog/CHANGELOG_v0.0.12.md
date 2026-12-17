@@ -8,7 +8,7 @@ comunes que se han pedido (ADR-0005). Este archivo cuenta lo que fue entrando, t
 ## La spec, el plan y las tareas (2026-11-24)
 
 Revisados contra el código, contra OGR Slip2D v0.1.486, OGR Data y el núcleo `v0.2.7`, y aprobados
-con D1–D18 (`spec/features/006-interfaz-y-calculo/`). Lo que se encontró al revisarla:
+con D1–D18 (`spec/completed/006-interfaz-y-calculo/`). Lo que se encontró al revisarla:
 
 - **Nadie había planeado extraer la interfaz**, y OGR Data ya copia a mano el aspecto, el `tr()` y
   el patrón de operaciones de Slip2D: la copia que diverge que P1 quería evitar ya existía.

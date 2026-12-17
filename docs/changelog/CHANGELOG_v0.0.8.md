@@ -8,7 +8,7 @@ cuenta lo que fue entrando, tarea a tarea.
 
 ## La spec, el plan y las tareas (2026-11-22)
 
-Aprobados con D1–D13 tal como se propusieron (`spec/features/003-malla/`). Lo que se encontró al
+Aprobados con D1–D13 tal como se propusieron (`spec/completed/003-malla/`). Lo que se encontró al
 escribirlos:
 
 - **El generador del núcleo no cumple su propio suelo de calidad.** `ogr_core.fem.generate_mesh`
@@ -231,7 +231,7 @@ cambiaba nada (`{} or {…}` vale el segundo); rehecha, cazada. Al final, 10 de 
 
 ## T10 — Kirsch con campo no hidrostático (2026-11-22)
 
-`spec/features/003-malla/comprobaciones/soluciones_cerradas.py`: las tensiones de Kirsch
+`spec/completed/003-malla/comprobaciones/soluciones_cerradas.py`: las tensiones de Kirsch
 (Jaeger, Cook y Zimmerman 2007, ecs. 8.113–8.115, pág. 219) y el desplazamiento que causa la
 excavación: el de las ecs. (8.121)–(8.125), págs. 220–221, menos el del medio sin hueco (A = B = C =
 0 en la 8.122, derivación propia), con σ2 girando 90°; y su paso al convenio del motor. Es el lado

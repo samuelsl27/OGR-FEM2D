@@ -1,7 +1,7 @@
 {
   "id": "046-tension-efectiva-bishop",
   "ficha": "VER-CON-09",
-  "fuente": "Bishop (1959): sigma'_v = sigma_v - chi p, con la retención de van Genuchten (1980) y chi de Bishop (1959), Bolzon et al. (1996), Gudehus (1995) y Khalili et al. (2004); spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/bishop.py",
+  "fuente": "Bishop (1959): sigma'_v = sigma_v - chi p, con la retención de van Genuchten (1980) y chi de Bishop (1959), Bolzon et al. (1996), Gudehus (1995) y Khalili et al. (2004); spec/completed/018-flujo-no-saturado-y-transitorio/comprobaciones/bishop.py",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.01,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 018, T0b): 1 % del mayor sigma'_v de la columna (30.19 kPa) en sigma'_v a lo largo del eje, con cada chi y sin chi. El T6 no representa exacto el campo de chi p sobre el nivel freático (no es polinómico): converge con la malla",

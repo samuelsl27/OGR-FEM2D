@@ -3,7 +3,7 @@
 """
 The models of the cases of spec 018 (not a test file: the runner only
 collects test_*.py), with what each measures against the solutions of
-spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/.
+spec/completed/018-flujo-no-saturado-y-transitorio/comprobaciones/.
 
 * ``column_042``: VER-GW-14, the column of Gardner (q > 0 infiltration, q <
   0 exfiltration); ``measure_042`` the largest error of the pressure head
@@ -35,7 +35,7 @@ from ogr_fem2d.model import model as md
 from ogr_fem2d.model import translate
 from ogr_fem2d.results import flow as rflow
 
-CHECKS = Path(__file__).resolve().parents[1] / "spec" / "features" / \
+CHECKS = Path(__file__).resolve().parents[1] / "spec" / "completed" / \
     "018-flujo-no-saturado-y-transitorio" / "comprobaciones"
 if str(CHECKS) not in sys.path:
     sys.path.insert(0, str(CHECKS))

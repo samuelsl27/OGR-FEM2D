@@ -24,7 +24,7 @@
 ## Lo que se encontró
 
 - **Tarea T0** (2026-10-27): el propietario aprueba D1–D7 tal como se propusieron.
-- **Tarea T1, las fuentes** (`spec/features/002-motor-elastico/plan.md`, «Formulación»):
+- **Tarea T1, las fuentes** (`spec/completed/002-motor-elastico/plan.md`, «Formulación»):
   - la solución de Michell para la carga en faja (Timoshenko y Goodier 1951, §34) coincide a
     2·10⁻¹⁶ MPa con la superposición numérica de la fuerza puntual de Flamant (§33): las dos
     fuentes se comprueban una contra otra;

@@ -1,7 +1,7 @@
 {
   "id": "036-pilote-en-arena",
   "ficha": "VER-STR-31",
-  "fuente": "Coulomb en el fuste con la tensión del terreno en reposo, sigma_n = K gamma z: Q_s = pi D tan(phi_s) K gamma L^2 / 2 (la integral de la ley de Coulomb; la ficha cita a Cernica 1995, sin conseguir); la punta, la resistencia dada Q_b = 0.222 MN (spec/features/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/fuste_coulomb.py)",
+  "fuente": "Coulomb en el fuste con la tensión del terreno en reposo, sigma_n = K gamma z: Q_s = pi D tan(phi_s) K gamma L^2 / 2 (la integral de la ley de Coulomb; la ficha cita a Cernica 1995, sin conseguir); la punta, la resistencia dada Q_b = 0.222 MN (spec/completed/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/fuste_coulomb.py)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.03,
   "tolerancias": {

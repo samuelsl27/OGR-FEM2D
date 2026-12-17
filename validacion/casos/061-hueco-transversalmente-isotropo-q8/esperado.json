@@ -1,7 +1,7 @@
 {
   "id": "061-hueco-transversalmente-isotropo-q8",
   "ficha": "VER-STR-08",
-  "fuente": "Lekhnitskii, por Amadei (1983), la solución que transcribe la ficha, comprobada como identidad (spec/features/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/lekhnitskii.py: equilibrio, Hooke, borde libre y campo lejano; unicidad de Jaeger, Cook y Zimmerman 2007, §5.9); la ley, Jaeger, Cook y Zimmerman (2007), §5.10, ecs. (5.185)-(5.188)",
+  "fuente": "Lekhnitskii, por Amadei (1983), la solución que transcribe la ficha, comprobada como identidad (spec/completed/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/lekhnitskii.py: equilibrio, Hooke, borde libre y campo lejano; unicidad de Jaeger, Cook y Zimmerman 2007, §5.9); la ley, Jaeger, Cook y Zimmerman (2007), §5.10, ecs. (5.185)-(5.188)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.01,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 022, T0b): 1 % en sigma_theta, que varía con el ángulo alrededor del hueco (en 057 y 005, hidrostático e isótropo, constante: 0.5 %); 0.5 % en ux y uy, la de los desplazamientos de 057 y 005",
@@ -71,7 +71,7 @@
       "elemento": "Q8",
       "n": 40,
       "m": 20,
-      "estudio": "familia n = 10, 20, 40 con m = n/2 (900 a 14 400 Q8), medida el 2026-12-12 (spec 022, T11): con alpha = 0, sigma_theta 2.464, 0.985, 0.336 % y u 0.102, 0.038, 0.038 %; con alpha = 30, sigma_theta 4.148, 1.897, 0.682 % y u 0.423, 0.093, 0.032 %. La de n = 40 (14 400 Q8) es la primera que cumple las dos tolerancias con los dos ángulos (spec/features/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/estudio_061.py). El error de u se queda en 0.038 % con alpha = 0 de n = 20 a 40: el del contorno fijo a 100 m, del orden de (a/L)^2"
+      "estudio": "familia n = 10, 20, 40 con m = n/2 (900 a 14 400 Q8), medida el 2026-12-12 (spec 022, T11): con alpha = 0, sigma_theta 2.464, 0.985, 0.336 % y u 0.102, 0.038, 0.038 %; con alpha = 30, sigma_theta 4.148, 1.897, 0.682 % y u 0.423, 0.093, 0.032 %. La de n = 40 (14 400 Q8) es la primera que cumple las dos tolerancias con los dos ángulos (spec/completed/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/estudio_061.py). El error de u se queda en 0.038 % con alpha = 0 de n = 20 a 40: el del contorno fijo a 100 m, del orden de (a/L)^2"
     }
   },
   "estudios": {

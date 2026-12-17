@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-CON-01` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Terzaghi (1923), la serie de la ficha, deducida otra vez de las ecuaciones de Biot (Zienkiewicz y Taylor 2000, §19.3, con α = 1) y comprobada contra diferencias finitas en `spec/features/019-no-drenado-y-consolidacion/comprobaciones/terzaghi.py` |
+| Fuente científica | Terzaghi (1923), la serie de la ficha, deducida otra vez de las ecuaciones de Biot (Zienkiewicz y Taylor 2000, §19.3, con α = 1) y comprobada contra diferencias finitas en `spec/completed/019-no-drenado-y-consolidacion/comprobaciones/terzaghi.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; consolidación acoplada (spec 019); una fase estática no drenada y fases de consolidación |
 

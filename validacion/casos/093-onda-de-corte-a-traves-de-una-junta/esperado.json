@@ -1,7 +1,7 @@
 {
   "id": "093-onda-de-corte-a-traves-de-una-junta",
   "ficha": "VER-DYN-10",
-  "fuente": "La onda plana de corte y su impedancia, Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., ecs. (11.9), (11.22) y (11.25); la junta de rigidez finita y la que desliza, deducidas con ellas en spec/features/036-xfem-agua-y-dinamico/comprobaciones/onda_por_junta.py",
+  "fuente": "La onda plana de corte y su impedancia, Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., ecs. (11.9), (11.22) y (11.25); la junta de rigidez finita y la que desliza, deducidas con ellas en spec/completed/036-xfem-agua-y-dinamico/comprobaciones/onda_por_junta.py",
   "tipo_referencia": "analitica",
   "tolerancia_absoluta": 0.001,
   "tolerancias": {"v_cabeza_sobre_v0": 0.01},

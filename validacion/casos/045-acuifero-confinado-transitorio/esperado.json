@@ -1,7 +1,7 @@
 {
   "id": "045-acuifero-confinado-transitorio",
   "ficha": "VER-GW-23",
-  "fuente": "Ferris (a través de Tao y Xi 2006), la de la ficha: h = h0 + dH erfc(x / sqrt(4 D t)), D = k/(gamma_w mv); comprobada contra diferencias finitas en el acuífero finito en spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/acuifero.py",
+  "fuente": "Ferris (a través de Tao y Xi 2006), la de la ficha: h = h0 + dH erfc(x / sqrt(4 D t)), D = k/(gamma_w mv); comprobada contra diferencias finitas en el acuífero finito en spec/completed/018-flujo-no-saturado-y-transitorio/comprobaciones/acuifero.py",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.01,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 018, T0b): 1 % de dH en h(x) para x <= 50 ft en cada tiempo de la ficha",

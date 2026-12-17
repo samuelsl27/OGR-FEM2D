@@ -6,7 +6,7 @@
 ## T0 — La spec, el plan y las tareas (2026-12-03)
 
 Revisados contra el código, el núcleo `v0.2.13`, OGR Slip2D, las fuentes y las fichas, y aprobados
-con D1–D16 (`spec/features/008-leyes-plasticas/`, commit `a5ee0d3`). Lo que se encontró al
+con D1–D16 (`spec/completed/008-leyes-plasticas/`, commit `a5ee0d3`). Lo que se encontró al
 revisarla:
 
 - **El motor no tiene variables de estado**: la frontera con las variantes pasa tensiones y nada más.
@@ -231,7 +231,7 @@ zona de arista del caso 002, informativa).
 ## T8 — Los estudios de los casos 009 y 010, y el banco (2026-12-04)
 
 Con el protocolo de sus `esperado.json`, escrito antes de medir (T7), y sin tocar un criterio. Las
-salidas, en `spec/features/008-leyes-plasticas/comprobaciones/estudios_2026-12-04/`.
+salidas, en `spec/completed/008-leyes-plasticas/comprobaciones/estudios_2026-12-04/`.
 
 **Caso 009** (Prandtl con φ = 20°, deformación plana; tolerancia 2 %). P/(N_c c) por asiento:
 

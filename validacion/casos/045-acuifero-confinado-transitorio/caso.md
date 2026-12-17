@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-GW-23` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Ferris (a través de Tao y Xi 2006), la de la ficha: h = h0 + ΔH erfc(x/√(4Dt)); comprobada contra diferencias finitas en `spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/acuifero.py` |
+| Fuente científica | Ferris (a través de Tao y Xi 2006), la de la ficha: h = h0 + ΔH erfc(x/√(4Dt)); comprobada contra diferencias finitas en `spec/completed/018-flujo-no-saturado-y-transitorio/comprobaciones/acuifero.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; flujo estacionario inicial y transitorio saturado; dos casos |
 

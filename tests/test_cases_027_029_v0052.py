@@ -43,7 +43,7 @@ from ogr_fem2d.engine.reference.bolt import BoltSection
 from ogr_fem2d.model import bolts as mb
 
 CASES = Path(__file__).resolve().parents[1] / "validacion" / "casos"
-_CHECKS = Path(__file__).resolve().parents[1] / "spec" / "features" / "014-bulones" / "comprobaciones"
+_CHECKS = Path(__file__).resolve().parents[1] / "spec" / "completed" / "014-bulones" / "comprobaciones"
 if str(_CHECKS) not in sys.path:
     sys.path.insert(0, str(_CHECKS))
 import carranza_torres  # noqa: E402

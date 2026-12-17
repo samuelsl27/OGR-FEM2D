@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """
 v0.0.66 (spec 017, T13, T14; D15) — the cases of the flow, with the meshes
-their studies fixed (rule 9; spec/features/017-flujo-estacionario/
+their studies fixed (rule 9; spec/completed/017-flujo-estacionario/
 comprobaciones/estudio_038.txt and estudio_040.txt).
 
 Invariants protected:

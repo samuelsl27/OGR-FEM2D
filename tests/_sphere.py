@@ -29,7 +29,7 @@ from ogr_fem2d.engine import model as m
 from ogr_fem2d.engine.mesh_radial import quarter_annulus
 from ogr_fem2d.engine.reference.elastic import Elastic
 
-_CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "features"
+_CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "completed"
            / "002-motor-elastico" / "comprobaciones" / "soluciones_cerradas.py")
 # Loaded by its path under its own name: spec 001 has a module of the same
 # name (tests/_hole.py), and whichever came first would take the name. Taken

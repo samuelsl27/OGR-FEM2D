@@ -1,7 +1,7 @@
 {
   "id": "091-columna-con-balance-superficial",
   "ficha": "ninguna (VER-THM-10 compara con un numérico en un punto que la ficha no documenta, con el clima solo en gráficas: spec 035, D26)",
-  "fuente": "El balance energético superficial de Saito y Šimůnek (2009), Journal of Hydrology 373, 545-561, ecs. (1), (8), (14), (15), (30), (39)-(41), (49), con L_w de Saito, Šimůnek y Mohanty (2006), y la radiación de Allen et al. (1998), FAO-56, ecs. 21-25 y 34-35; la columna estacionaria, la raíz de su ecuación resuelta aparte (spec/features/035-termico-contornos-especiales/comprobaciones/balance_superficial.txt)",
+  "fuente": "El balance energético superficial de Saito y Šimůnek (2009), Journal of Hydrology 373, 545-561, ecs. (1), (8), (14), (15), (30), (39)-(41), (49), con L_w de Saito, Šimůnek y Mohanty (2006), y la radiación de Allen et al. (1998), FAO-56, ecs. 21-25 y 34-35; la columna estacionaria, la raíz de su ecuación resuelta aparte (spec/completed/035-termico-contornos-especiales/comprobaciones/balance_superficial.txt)",
   "tipo_referencia": "analitica",
   "tolerancia_absoluta": 1e-06,
   "tolerancias": {"superficie": 1e-06, "flujo": 1e-05, "balance": 1e-08},

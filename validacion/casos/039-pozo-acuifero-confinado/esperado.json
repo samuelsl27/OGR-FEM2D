@@ -1,7 +1,7 @@
 {
   "id": "039-pozo-acuifero-confinado",
   "ficha": "VER-GW-15",
-  "fuente": "Thiem (1906), la que la ficha cita de Davis y DeWiest (1966): Darcy y continuidad en un cilindro, deducida en spec/features/017-flujo-estacionario/comprobaciones/pozo_y_dique.py",
+  "fuente": "Thiem (1906), la que la ficha cita de Davis y DeWiest (1966): Darcy y continuidad en un cilindro, deducida en spec/completed/017-flujo-estacionario/comprobaciones/pozo_y_dique.py",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.005,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 017, T0b): 0.5 % de h(r) para r >= 0.5 m (lejos de la pared el campo es suave, ln r; junto a ella el estudio de malla dice cuánto); el caudal de una sección vertical, 1 % de Q",

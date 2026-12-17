@@ -27,7 +27,7 @@ v0.1.370 (2026-10-27):
    programas. Destino: **`ogr_core/fem/`**, donde Slip2D ya había movido en v0.1.342 la malla y los
    datos de filtración; faltan el generador, el solver, las líneas de corriente y los códigos
    `seepage.*`. El núcleo pasa a contener ese solver compartido. La extracción completa está
-   especificada en Slip2D, `spec/features/009-extraer-ogr-core/` (decisiones P1–P7 del
+   especificada en Slip2D, `spec/completed/009-extraer-ogr-core/` (decisiones P1–P7 del
    2026-10-27: `ogr-core` con serie de versiones propia desde 0.1.0, dependencia git con etiqueta,
    runner de tests único en `ogr-core`, carpeta `C:\Samuel\OGR_Suite\Core\OGR-Core`).
 3. Slip2D y FEM2D dependen de una **versión fijada** de `ogr-core` en cada publicación; durante el

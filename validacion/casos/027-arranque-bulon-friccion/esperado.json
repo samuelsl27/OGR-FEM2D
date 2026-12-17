@@ -1,7 +1,7 @@
 {
   "id": "027-arranque-bulon-friccion",
   "ficha": "VER-STR-12",
-  "fuente": "La ecuación de la barra con interfaz lineal, EA u'' + k (u_r - u) = 0 (equilibrio de un tramo ds y ley de Hooke; la ficha y el manual de teoría de la referencia la atribuyen a Farmer 1975 y a Hyett, Moosavi y Bawden 1996, que no se han podido conseguir), con la interfaz perfectamente plástica en q_max y la roca rígida, resuelta en forma cerrada en spec/features/014-bulones/comprobaciones/barra_interfaz.py",
+  "fuente": "La ecuación de la barra con interfaz lineal, EA u'' + k (u_r - u) = 0 (equilibrio de un tramo ds y ley de Hooke; la ficha y el manual de teoría de la referencia la atribuyen a Farmer 1975 y a Hyett, Moosavi y Bawden 1996, que no se han podido conseguir), con la interfaz perfectamente plástica en q_max y la roca rígida, resuelta en forma cerrada en spec/completed/014-bulones/comprobaciones/barra_interfaz.py",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.02,
   "tolerancias": {

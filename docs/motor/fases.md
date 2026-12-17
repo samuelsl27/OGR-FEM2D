@@ -1,7 +1,7 @@
 # Las fases de construcción en el motor
 
 > Spec 012 (D1, D2, D3, D7; v0.0.40). Las decisiones, con su porqué, en
-> `spec/features/012-fases-de-construccion/spec.md`; los campos, en `entrada.md`.
+> `spec/completed/012-fases-de-construccion/spec.md`; los campos, en `entrada.md`.
 
 Z&T es Zienkiewicz y Taylor (2000), vol. 1; A09, Alcoverro (2009). Tracción positiva (regla 10).
 f_int(e, s) = Σ Bᵀ s w sobre los puntos del elemento e: la rutina `solver.internal_forces` de la

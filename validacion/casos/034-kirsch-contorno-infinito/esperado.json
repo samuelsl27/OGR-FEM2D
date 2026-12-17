@@ -1,7 +1,7 @@
 {
   "id": "034-kirsch-contorno-infinito",
   "ficha": "VER-STR-01",
-  "fuente": "Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §8.4-8.5, ecs. (8.90)-(8.92) y (8.113)-(8.125) (spec/features/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/kirsch_lame.py); el elemento infinito, Zienkiewicz y Taylor (2000), vol. 1, §9.13",
+  "fuente": "Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §8.4-8.5, ecs. (8.90)-(8.92) y (8.113)-(8.125) (spec/completed/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/kirsch_lame.py); el elemento infinito, Zienkiewicz y Taylor (2000), vol. 1, §9.13",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.005,
   "tolerancias": {

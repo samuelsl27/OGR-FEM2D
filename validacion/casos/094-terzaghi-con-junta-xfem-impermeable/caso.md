@@ -4,7 +4,7 @@
 |---|---|
 | Ficha de trabajo | `VER-CON-01` (en `../Referencias/Ejemplos/Casos_por_problema/`), con una junta que la ficha no tiene |
 | Caso de la spec 019 | `048-consolidacion-terzaghi`: la misma columna sin junta |
-| Fuente científica | Terzaghi (1923), la serie del 048 (`spec/features/019-no-drenado-y-consolidacion/comprobaciones/terzaghi.py`) en cada capa; la junta impermeable en una fase acoplada sin el exceso, de Borst (2017), §3.2, ec. (70): `spec/features/036-xfem-agua-y-dinamico/comprobaciones/terzaghi_dos_capas.py` |
+| Fuente científica | Terzaghi (1923), la serie del 048 (`spec/completed/019-no-drenado-y-consolidacion/comprobaciones/terzaghi.py`) en cada capa; la junta impermeable en una fase acoplada sin el exceso, de Borst (2017), §3.2, ec. (70): `spec/completed/036-xfem-agua-y-dinamico/comprobaciones/terzaghi_dos_capas.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; consolidación acoplada (spec 019); junta elástica **XFEM** (spec 036, D4) |
 

@@ -9,7 +9,7 @@
 | Modelo | anillo de r = 0.3 a 1.0 m y 0.05 m de alto; Q8, la malla mapeada de 16 × 1 |
 
 > **Escrito antes de medir el programa** (spec 030, T0b, 2026-12-15). Las tolerancias salen de
-> `spec/features/030-termico-acoplado/comprobaciones/cilindro_hueco.txt` (el elemento cuadrático de
+> `spec/completed/030-termico-acoplado/comprobaciones/cilindro_hueco.txt` (el elemento cuadrático de
 > una dimensión con las reglas del motor, ajeno al programa; una fila de Q8 con w = 0 arriba y abajo
 > es ese elemento), con margen, y no se mueven por ninguna medida.
 

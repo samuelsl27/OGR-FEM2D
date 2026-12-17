@@ -30,7 +30,7 @@ E = 10 000 MPa, ν = 0.2 (los de la ficha).
   de compresión en las tres direcciones (σzz incluida); una fase, la excavación (la región del hueco
   desactivada), sin presión interior.
 - **La identidad**, con la **misma malla**: en el contorno exterior se impone el desplazamiento que la
-  excavación causa en el medio infinito (`spec/features/003-malla/comprobaciones/`, la (8.124)–(8.125)
+  excavación causa en el medio infinito (`spec/completed/003-malla/comprobaciones/`, la (8.124)–(8.125)
   menos el campo sin hueco), con el campo hidrostático y con σ1 = 30, σ2 = 15 MPa (σ1 según x; en
   elasticidad σzz no interviene en el plano). Así el modelo tiene por solución exacta la de
   Kirsch y lo que se mide es solo la discretización; la diferencia entre el caso y la identidad
@@ -64,7 +64,7 @@ T6, malla graduada de la spec 003 (`mesher.mesh`, OGR-Core 0.2.6), B = √2, con
 - una **cota máxima de 5 m** (50 h).
 
 20 136 elementos de 6 nudos (28 066 con la cota). `tests/_kirsch_mesh.py` la construye;
-`spec/features/003-malla/comprobaciones/estudio_005.py` rehace el estudio.
+`spec/completed/003-malla/comprobaciones/estudio_005.py` rehace el estudio.
 
 **Cómo se llegó (2026-11-23, el changelog v0.0.8 da las tablas).** El estudio previsto, el de las
 divisiones del hueco con la graduada sola, **no convergía**: con 36, 64, 128 y 256 nudos (16 y 32 no

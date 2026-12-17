@@ -9,7 +9,7 @@ collects test_*.py), with what each measures.
   rest impermeable; ``measure_038`` gives the largest error of the head on
   the lines 1-1 (y = -4) and 2-2 (x = 20) over H, and that of the flux
   across the vertical x = 14 over Q (the closed form of
-  spec/features/017-flujo-estacionario/comprobaciones/presa_confinada.py);
+  spec/completed/017-flujo-estacionario/comprobaciones/presa_confinada.py);
 * ``dam_040``: the rectangular dam of Charnyi (``tests/_flow.dam`` with the
   Gardner function of the case), ``measure_040`` the discharge that enters
   by the upstream face against k (H1^2 - H2^2)/(2L);
@@ -33,7 +33,7 @@ from ogr_fem2d.model import model as md
 from ogr_fem2d.model import translate
 from ogr_fem2d.results import flow as rflow
 
-CHECKS = Path(__file__).resolve().parents[1] / "spec" / "features" / "017-flujo-estacionario" \
+CHECKS = Path(__file__).resolve().parents[1] / "spec" / "completed" / "017-flujo-estacionario" \
     / "comprobaciones"
 if str(CHECKS) not in sys.path:
     sys.path.insert(0, str(CHECKS))

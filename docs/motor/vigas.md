@@ -1,7 +1,7 @@
 # Las vigas de los revestimientos en el motor
 
 > Spec 013 (D1–D3, D5–D11, D13; v0.0.45). Las decisiones, con su porqué, en
-> `spec/features/013-revestimientos/spec.md`; los campos, en `entrada.md`. Código:
+> `spec/completed/013-revestimientos/spec.md`; los campos, en `entrada.md`. Código:
 > `ogr_fem2d/engine/reference/beam.py` (la referencia, que usan todas las variantes, D11) y
 > `engine/analysis.py`. Tests: `tests/test_beams_engine_v0045.py`, `tests/test_beams_stages_v0045.py`.
 

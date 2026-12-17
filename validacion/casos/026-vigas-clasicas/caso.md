@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-STR-16` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | La estática de cada viga (equilibrio; la viga hiperestática por compatibilidad con el método de las fuerzas), calculada en `spec/features/013-revestimientos/comprobaciones/vigas_clasicas.py`. La ficha no cita autor y la ley de M impresa de su viga 4 no se anula en la rótula (errata): su tabla no se usa |
+| Fuente científica | La estática de cada viga (equilibrio; la viga hiperestática por compatibilidad con el método de las fuerzas), calculada en `spec/completed/013-revestimientos/comprobaciones/vigas_clasicas.py`. La ficha no cita autor y la ley de M impresa de su viga 4 no se anula en la rótula (errata): su tabla no se usa |
 | Tipo de referencia | analítica |
 | Tipo de análisis | vigas solas en el plano, sin terreno; elástico; una fase |
 

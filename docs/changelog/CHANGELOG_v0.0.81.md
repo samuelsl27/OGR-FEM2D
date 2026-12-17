@@ -1,7 +1,7 @@
 # OGR FEM2D v0.0.81
 
 **Spec 020, parte D (T11 a T14): los casos 052 a 056 y el cierre.** Las mallas, fijadas por sus
-estudios (`spec/features/020-complementos-ssr/comprobaciones/estudios_052_056.txt`); las
+estudios (`spec/completed/020-complementos-ssr/comprobaciones/estudios_052_056.txt`); las
 tolerancias, las escritas antes de medir (T0b).
 
 ## Los casos

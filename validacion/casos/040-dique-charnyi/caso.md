@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | ninguna (sustituye a `VER-GW-04` como caso de la superficie libre, spec 017, D15) |
-| Fuente científica | Charnyi (1951): Q = k(H1² − H2²)/(2L), deducido de Darcy y continuidad en `spec/features/017-flujo-estacionario/comprobaciones/pozo_y_dique.py` |
+| Fuente científica | Charnyi (1951): Q = k(H1² − H2²)/(2L), deducido de Darcy y continuidad en `spec/completed/017-flujo-estacionario/comprobaciones/pozo_y_dique.py` |
 | Tipo de referencia | identidad |
 | Tipo de análisis | deformación plana; flujo estacionario con superficie libre (k(ψ) de Gardner) y cara de rezume; una fase |
 

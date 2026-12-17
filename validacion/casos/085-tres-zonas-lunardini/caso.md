@@ -3,13 +3,13 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | — (no hay ficha: el caso sale de la fuente) |
-| Fuente científica | Tubini, Gruber y Rigon (2021), *The Cryosphere* 15, ap. F, ecs. (F1)–(F8) y tabla F1, págs. 2558–2559, tras McKenzie, Voss y Siegel (2007); deducida de nuevo de sus condiciones en `spec/features/033-termico-cambio-de-fase/plan.md` (F3 y F8 tienen erratas) |
+| Fuente científica | Tubini, Gruber y Rigon (2021), *The Cryosphere* 15, ap. F, ecs. (F1)–(F8) y tabla F1, págs. 2558–2559, tras McKenzie, Voss y Siegel (2007); deducida de nuevo de sus condiciones en `spec/completed/033-termico-cambio-de-fase/plan.md` (F3 y F8 tienen erratas) |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; térmico transitorio con cambio de fase (spec 033); una fase de 24 h, tres variantes |
 | Modelo | barra de 0.1 × 2 m; Q4, la malla mapeada de 1 × 200 (Δx = 0.01 m, el de Tubini) |
 
 > **Escrito antes de medir el programa** (spec 033, T1b, 2026-12-16). Las tolerancias salen de
-> `spec/features/033-termico-cambio-de-fase/comprobaciones/cambio_de_fase.txt`. No se mueven por ninguna
+> `spec/completed/033-termico-cambio-de-fase/comprobaciones/cambio_de_fase.txt`. No se mueven por ninguna
 > medida.
 
 ## Datos

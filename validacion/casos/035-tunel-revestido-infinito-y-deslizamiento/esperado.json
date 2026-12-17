@@ -1,7 +1,7 @@
 {
   "id": "035-tunel-revestido-infinito-y-deslizamiento",
   "ficha": "VER-STR-07",
-  "fuente": "Schwartz y Einstein (1980), Improved Design of Tunnel Supports, vol. 1, §2.4, ecs. (2.3a)-(2.3f), págs. 23-24 (deslizamiento total) y (2.4a)-(2.4h) (sin deslizamiento) (spec/features/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/einstein_schwartz_deslizamiento.py)",
+  "fuente": "Schwartz y Einstein (1980), Improved Design of Tunnel Supports, vol. 1, §2.4, ecs. (2.3a)-(2.3f), págs. 23-24 (deslizamiento total) y (2.4a)-(2.4h) (sin deslizamiento) (spec/completed/016-interfaz-estructural-y-contornos-infinitos/comprobaciones/einstein_schwartz_deslizamiento.py)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.0225,
   "tolerancias": {

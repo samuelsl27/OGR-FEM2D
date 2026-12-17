@@ -1,7 +1,7 @@
 {
   "id": "081-junta-tunel-kirsch-xfem",
   "ficha": "VER-STR-28",
-  "fuente": "Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §8.5, ecs. (8.103)-(8.106), proyectada sobre una junta radial (spec/features/015-juntas/comprobaciones/kirsch_junta.py)",
+  "fuente": "Kirsch (1898), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §8.5, ecs. (8.103)-(8.106), proyectada sobre una junta radial (spec/completed/015-juntas/comprobaciones/kirsch_junta.py)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.03,
   "tolerancias": {

@@ -29,7 +29,7 @@ Invariants protected:
 * **Rust is the reference** with ground and beams.
 
 Mutations (v0.0.45, by hand on engine/analysis.py and solver.py): listed
-in spec/features/013-revestimientos/tasks.md, T3 and T4.
+in spec/completed/013-revestimientos/tasks.md, T3 and T4.
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ from ogr_fem2d.engine.compiled import RUST
 from ogr_fem2d.engine.reference import beam as bm
 from ogr_fem2d.engine.reference import solver
 
-_CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "features" / "013-revestimientos"
+_CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "completed" / "013-revestimientos"
            / "comprobaciones")
 if str(_CHECKS) not in sys.path:
     sys.path.insert(0, str(_CHECKS))

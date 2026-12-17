@@ -42,7 +42,7 @@
 ## El cierre
 
 - Las fichas VER-STR-01, -07, -21, -31 y VER-SLP-24 con su «Seguimiento»; S06, duda 13.
-- Los RF, uno a uno, en `spec/features/016-.../tasks.md` (T19).
+- Los RF, uno a uno, en `spec/completed/016-.../tasks.md` (T19).
 - La regla 7: A, 15 de 15; B, 4 de 4; C, 5 de 5; la escala del fuste: con la normal escalada otra vez
   (la mutación), fallan su test del motor y el caso 036.
 - La regla 12: el polo y los tramos infinitos, la entrada de las juntas de una interfaz, S, el

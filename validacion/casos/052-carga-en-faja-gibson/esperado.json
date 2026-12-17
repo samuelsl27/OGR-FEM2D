@@ -1,7 +1,7 @@
 {
   "id": "052-carga-en-faja-gibson",
   "ficha": "VER-STR-25",
-  "fuente": "Gibson (1967), deducido en spec/features/020-complementos-ssr/comprobaciones/gibson.py: el semiespacio incompresible con G = m z asienta p/(2m); la capa del caso, por la serie de Fourier en x con un problema en z por modo (elementos cuadraticos 1D)",
+  "fuente": "Gibson (1967), deducido en spec/completed/020-complementos-ssr/comprobaciones/gibson.py: el semiespacio incompresible con G = m z asienta p/(2m); la capa del caso, por la serie de Fourier en x con un problema en z por modo (elementos cuadraticos 1D)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.01,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 020, T0b): el 1 % de los casos elasticos de la carga en faja (004, 006); la serie, convergida a menos de 0.03 %",

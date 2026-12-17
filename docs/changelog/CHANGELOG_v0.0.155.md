@@ -22,7 +22,7 @@ Duplicar material, y el cierre.** Sin cambios en el cálculo. **El archivo pasa 
 - **Duplicar material (D19)**: el botón Duplicar de Definir materiales; la copia lleva todas las
   propiedades, un id nuevo y el nombre con « (copy)», y ninguna región la toma. Operación nueva
   `material_duplicate`.
-- **La propuesta a OGR-GUI (D18)**, en `spec/features/037-interfaz-al-nivel-de-slip2d/propuesta-ogr-gui.md`:
+- **La propuesta a OGR-GUI (D18)**, en `spec/completed/037-interfaz-al-nivel-de-slip2d/propuesta-ogr-gui.md`:
   la ventana de gráficos (con la misma firma que `show_xy_chart`), exportar y copiar la imagen, la
   regla, los diálogos de editar contornos y el filtro, las opciones de visualización, la navegación
   y la medida, y las anotaciones dibujadas, cada una con su evidencia. Está escrita; **no se ha

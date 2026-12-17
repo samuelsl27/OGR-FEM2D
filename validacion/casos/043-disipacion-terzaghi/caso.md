@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-GW-17` (en `../Referencias/Ejemplos/Casos_por_problema/`) |
-| Fuente científica | Terzaghi (1923), la serie de la ficha (a través de Lambe y Whitman 1979); comprobada contra volúmenes finitos en `spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/disipacion.py` |
+| Fuente científica | Terzaghi (1923), la serie de la ficha (a través de Lambe y Whitman 1979); comprobada contra volúmenes finitos en `spec/completed/018-flujo-no-saturado-y-transitorio/comprobaciones/disipacion.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; flujo transitorio saturado; altura de presión inicial impuesta; dos casos |
 

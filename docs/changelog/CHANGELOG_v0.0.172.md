@@ -12,7 +12,7 @@ Fecha: 2026-12-16.
 - **Caso 094** (VER-CON-01 con una junta; validación, la serie de Terzaghi del 048 en cada capa): la
   columna drenada arriba y abajo con una junta XFEM impermeable en y = 3.1 m.
 - Los tres, escritos antes de medir (T1b), con sus comprobaciones en
-  `spec/features/036-xfem-agua-y-dinamico/comprobaciones/` y sus modelos en `tests/_cases_036.py`.
+  `spec/completed/036-xfem-agua-y-dinamico/comprobaciones/` y sus modelos en `tests/_cases_036.py`.
 - El «Seguimiento» de las fichas VER-XFM-11 a -15 y VER-DYN-10; `spec/pendientes.md` (resueltos 015-06,
   031-03, 036-00, 036-01, 036-03, 036-04 y las juntas de 028-01; nuevos 036-06 a 036-12);
   `plan_de_desarrollo.md`; la fila de de Borst (2017) y la ec. (5.23) de Wells (2001) en el índice de la

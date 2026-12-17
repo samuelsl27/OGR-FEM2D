@@ -52,7 +52,7 @@ from ogr_fem2d.model import translate
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "validacion" / "casos"
-_SC = ROOT / "spec" / "features" / "003-malla" / "comprobaciones" / "soluciones_cerradas.py"
+_SC = ROOT / "spec" / "completed" / "003-malla" / "comprobaciones" / "soluciones_cerradas.py"
 _spec = importlib.util.spec_from_file_location("soluciones_cerradas_003", _SC)
 sc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sc)

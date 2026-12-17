@@ -1,6 +1,6 @@
 {
   "id": "03-pozo-confinado",
-  "fuente": "Thiem (1906), la que cita Davis y DeWiest (1966): h(r) = H − Q/(2πkb) ln(re/r), con Q/(2πkb) = 1.98944 m (spec/features/017-flujo-estacionario/comprobaciones/pozo_y_dique.py; la del caso 039)",
+  "fuente": "Thiem (1906), la que cita Davis y DeWiest (1966): h(r) = H − Q/(2πkb) ln(re/r), con Q/(2πkb) = 1.98944 m (spec/completed/017-flujo-estacionario/comprobaciones/pozo_y_dique.py; la del caso 039)",
   "tolerancia_relativa": 0.02,
   "por_que_la_tolerancia": "Escrita en el plan de la spec 032 (parte C) antes de medir: un 2 % de h en cada punto; la malla del tutorial tiene una ventana de 0.1 m junto al pozo, donde h se curva.",
   "comparaciones": {

@@ -24,7 +24,7 @@ p0 a / (2 G) inward. Signs: the engine is tension-positive with u
 outward; converted here.
 
 **Case 058**: the quarter annulus of case 002 with Q4 and Q8 (the study is
-spec/features/021-cuadrilateros-y-malla-mapeada/comprobaciones/estudio_058.py).
+spec/completed/021-cuadrilateros-y-malla-mapeada/comprobaciones/estudio_058.py).
 """
 from __future__ import annotations
 

@@ -3,7 +3,7 @@
 """
 The models of the cases of spec 036 (not a test file: the runner only
 collects test_*.py), with what each measures against the solutions of
-spec/features/036-xfem-agua-y-dinamico/comprobaciones/.
+spec/completed/036-xfem-agua-y-dinamico/comprobaciones/.
 
 * ``column_092``: VER-STR-27 with a constant pore pressure, the column of
   case 031 with its joint conforming or XFEM; ``plateau_092`` the total
@@ -44,8 +44,8 @@ from ogr_fem2d.model import xfem as mx
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "validacion" / "casos"
-CHECKS = ROOT / "spec" / "features" / "036-xfem-agua-y-dinamico" / "comprobaciones"
-for folder in (CHECKS, ROOT / "spec" / "features" / "019-no-drenado-y-consolidacion"
+CHECKS = ROOT / "spec" / "completed" / "036-xfem-agua-y-dinamico" / "comprobaciones"
+for folder in (CHECKS, ROOT / "spec" / "completed" / "019-no-drenado-y-consolidacion"
                / "comprobaciones"):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))

@@ -33,7 +33,7 @@ Invariants protected:
 * **what decides the result** (rule 12): the regions that enter, the
   material by stage and the fractions released, when the model has them.
 
-Mutations (v0.0.41): listed in spec/features/012-fases-de-construccion/
+Mutations (v0.0.41): listed in spec/completed/012-fases-de-construccion/
 tasks.md, T7 to T11.
 """
 from __future__ import annotations

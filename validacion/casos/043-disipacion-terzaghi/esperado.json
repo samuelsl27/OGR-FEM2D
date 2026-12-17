@@ -1,7 +1,7 @@
 {
   "id": "043-disipacion-terzaghi",
   "ficha": "VER-GW-17",
-  "fuente": "Terzaghi (1923), la serie de la ficha (a través de Lambe y Whitman 1979): ue/u0 = sum (2/M) sin(M Z) exp(-M^2 T), M = pi (2m + 1)/2, T = cv t / H^2, cv = k/(mv gamma_w); comprobada contra volúmenes finitos en spec/features/018-flujo-no-saturado-y-transitorio/comprobaciones/disipacion.py",
+  "fuente": "Terzaghi (1923), la serie de la ficha (a través de Lambe y Whitman 1979): ue/u0 = sum (2/M) sin(M Z) exp(-M^2 T), M = pi (2m + 1)/2, T = cv t / H^2, cv = k/(mv gamma_w); comprobada contra volúmenes finitos en spec/completed/018-flujo-no-saturado-y-transitorio/comprobaciones/disipacion.py",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.01,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 018, T0b): 1 % de u0 en el exceso de cada nudo del eje en cada tiempo de la ficha. El exceso es el de la altura de presión sobre la del estado final (caso 1, nula; caso 2, la hidrostática 1 - y), con la solución exacta de ese campo inicial (la serie con sus coeficientes), no la de u0 uniforme: la altura de presión inicial uniforme de la ficha deja en el caso 2 un exceso inicial de 100 - (1 - y)",

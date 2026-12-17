@@ -10,7 +10,7 @@ el plan y las tareas aprobados por la propietaria el 2026-12-06. Ese mismo día 
   fuentes, con su plan y sus tareas. **Lo que se encontró**: las reglas del agua del núcleo
   (`pore_pressure_at`, el agua embalsada, la columna de Ru) piden un proyecto de Slip2D. Por eso se
   pidió a OGR-Core una capa sin proyecto
-  (`spec/features/010-presiones-hidrostaticas/pedido_ogr_core_agua.md`), que la parte B necesita.
+  (`spec/completed/010-presiones-hidrostaticas/pedido_ogr_core_agua.md`), que la parte B necesita.
   Las anomalías de las fichas (SLP-104 distinta del USACE, SLP-07 sin su rejilla, SLP-14 con dos
   referencias que difieren un 7 %), anotadas en la spec.
 - **T0b**: los casos 022 (el talud sumergido de Duncan, Wright y Brandon 2014) y 023 (Arai y Tagyo,

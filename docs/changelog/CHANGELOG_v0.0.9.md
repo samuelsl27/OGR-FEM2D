@@ -7,7 +7,7 @@ del motor. Este archivo cuenta lo que fue entrando, tarea a tarea.
 ## La spec, el plan y las tareas (2026-11-23)
 
 Revisados contra el estado del código, del núcleo (`v0.2.6`) y de OGR Slip2D, y aprobados con D1–D16
-(`spec/features/004-modelo-y-proyecto/`). Lo que se encontró al revisarla:
+(`spec/completed/004-modelo-y-proyecto/`). Lo que se encontró al revisarla:
 
 - **El `Project` del núcleo no sirve como modelo FEM ni como archivo común.** Es el modelo de
   equilibrio límite: no tiene E ni ν, ni contornos de excavación o de fase, ni arcos. Lee una lista
@@ -210,7 +210,7 @@ excavación y fase); los arcos llegan aplanados y el informe dice cuántas entid
 ## T15 a T17 — los casos por el modelo (2026-11-23)
 
 `tests/_cases_model.py` construye los modelos de los casos 005, 006 y 007, en kPa (D5), y sus
-comparaciones; `spec/features/004-modelo-y-proyecto/comprobaciones/estudio_006_007.py` rehace los
+comparaciones; `spec/completed/004-modelo-y-proyecto/comprobaciones/estudio_006_007.py` rehace los
 estudios y escribe los `modelo.ogrfem2d`; `tests/test_validation_cases_v009.py`, 7 tests.
 
 - **Caso 005 por el modelo, idéntico al escrito a mano.** El `MeshInput` es el de

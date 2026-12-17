@@ -1,7 +1,7 @@
 # Los bulones en el motor
 
 > Spec 014 (D2–D6, D8–D13; v0.0.49). Las decisiones, con su porqué, en
-> `spec/features/014-bulones/spec.md`; los campos, en `entrada.md`. Código:
+> `spec/completed/014-bulones/spec.md`; los campos, en `entrada.md`. Código:
 > `ogr_fem2d/engine/reference/bolt.py` (la referencia, que usan todas las variantes, D11),
 > `engine/analysis.py` y, fuera del motor, `model/bolts.py` (los cruces con la malla). Tests:
 > `tests/test_bolts_engine_v0049.py`, `tests/test_bolts_stages_v0049.py`.

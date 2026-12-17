@@ -1,7 +1,7 @@
 {
   "id": "051-zapata-no-drenada",
   "ficha": "VER-CON-05",
-  "fuente": "Prandtl (1921), a traves de de Souza Neto, Peric y Owen (2008), ec. 7.178, con cu = c' cos phi' (spec/features/019-no-drenado-y-consolidacion/comprobaciones/cilindro.py)",
+  "fuente": "Prandtl (1921), a traves de de Souza Neto, Peric y Owen (2008), ec. 7.178, con cu = c' cos phi' (spec/completed/019-no-drenado-y-consolidacion/comprobaciones/cilindro.py)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.05,
   "por_que_la_tolerancia": "Escrita antes de medir (spec 019, T0b): la banda de la variante (b) del caso 008 (zapata flexible con carga uniforme), +-5 %",

@@ -11,7 +11,7 @@ measuring (T0b):
   degrees; sigma_theta at the Gauss points of the elements on the hole
   within 1 % and u_x, u_y at its nodes within 0.5 % of the solution the
   card transcribes, checked as an identity
-  (spec/features/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/
+  (spec/completed/022-elasticidad-anisotropa-y-no-lineal/comprobaciones/
   lekhnitskii.py);
 * **the identity of the solution** itself: equilibrium, the strains of
   Hooke's law from its displacements, the free wall and the far field,

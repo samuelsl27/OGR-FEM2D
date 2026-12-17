@@ -49,7 +49,7 @@ from ogr_fem2d.engine import strength_reduction as sr
 from ogr_fem2d.engine.compiled import RUST
 from ogr_fem2d.model import ogr_file, translate
 
-STUDIES = (Path(__file__).resolve().parents[1] / "spec" / "features"
+STUDIES = (Path(__file__).resolve().parents[1] / "spec" / "completed"
            / "009-reduccion-de-resistencia" / "comprobaciones" / "estudios_2026-12-05")
 COARSE = 1.5
 

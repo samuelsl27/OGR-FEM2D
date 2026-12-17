@@ -1,7 +1,7 @@
 {
   "id": "033-columnas-con-juntas-en-serie",
   "ficha": "VER-STR-26",
-  "fuente": "Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §12.3, ec. (12.15), en deformación plana (spec/features/015-juntas/comprobaciones/columna_en_serie.py)",
+  "fuente": "Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §12.3, ec. (12.15), en deformación plana (spec/completed/015-juntas/comprobaciones/columna_en_serie.py)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 1e-06,
   "por_que_la_tolerancia": "Campo uniforme, exacto con T3 y T6 y con la junta integrada en los nudos: la tolerancia del solver. Escrita antes de medir (spec 015, T0b)",

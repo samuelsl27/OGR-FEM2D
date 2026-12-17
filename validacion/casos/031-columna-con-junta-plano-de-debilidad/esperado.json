@@ -1,7 +1,7 @@
 {
   "id": "031-columna-con-junta-plano-de-debilidad",
   "ficha": "VER-STR-06",
-  "fuente": "Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §3.5, ec. (3.28); comprobada con Hoek y Brown (1980), ec. (57) (spec/features/015-juntas/comprobaciones/plano_debilidad.py)",
+  "fuente": "Jaeger (1960), en Jaeger, Cook y Zimmerman (2007), Fundamentals of Rock Mechanics, 4.ª ed., §3.5, ec. (3.28); comprobada con Hoek y Brown (1980), ec. (57) (spec/completed/015-juntas/comprobaciones/plano_debilidad.py)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.005,
   "por_que_la_tolerancia": "Donde desliza la junta, la carga de colapso del bloque es exacta para cualquier reparto de tracciones; con la junta horizontal, la roca en un campo uniforme. 1 % donde rige la roca con la junta inclinada (reparto no uniforme previo y psi = 0). Escritas antes de medir (spec 015, T0b)",

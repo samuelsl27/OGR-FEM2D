@@ -1,7 +1,7 @@
 # ADR-0004 — Formato propio `.ogrfem2d`, con la malla, que abre el `.ogr` de Slip2D
 
 - **Estado:** ACEPTADA (2026-11-23, propietaria). Decisiones D1 y D3 de la spec 004
-  (`spec/features/004-modelo-y-proyecto/spec.md`). Modifica la fila «Formato `.ogr` compartido con
+  (`spec/completed/004-modelo-y-proyecto/spec.md`). Modifica la fila «Formato `.ogr` compartido con
   Slip2D» de `spec/constitution/tech-stack.md` y el nombre del archivo del modelo del ADR-0003.
 
 ## Contexto

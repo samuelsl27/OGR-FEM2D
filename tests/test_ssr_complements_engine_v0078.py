@@ -51,7 +51,7 @@ from ogr_fem2d.engine.reference.elastic import Elastic
 from ogr_fem2d.engine.reference.mohr_coulomb import MohrCoulomb, ReturnMappingError, principal_in_plane
 from ogr_fem2d.engine.reference.reduction import reduced
 
-CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "features"
+CHECKS = (Path(__file__).resolve().parents[1] / "spec" / "completed"
           / "020-complementos-ssr" / "comprobaciones")
 if str(CHECKS) not in sys.path:
     sys.path.insert(0, str(CHECKS))

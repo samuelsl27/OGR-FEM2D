@@ -37,7 +37,7 @@ el estudio de dominio.
 En cualquier punto, con α el ángulo entre los radios a los dos bordes de la faja y compresión
 positiva: **σ1 = q/π (α + sen α)**, **σ3 = q/π (α − sen α)**, con σ1 en la bisectriz de ese ángulo
 (T&G §34, ec. f, con 2πA = q). En el eje, a 1 m de profundidad, σ1 = 0.818310 y σ3 = 0.181690 MPa; a
-5 m, 0.248093 y 0.003239 MPa (`spec/features/002-motor-elastico/comprobaciones/`).
+5 m, 0.248093 y 0.003239 MPa (`spec/completed/002-motor-elastico/comprobaciones/`).
 
 Se compara el **peor** punto: σ1 y σ3 en todos los puntos de integración de la primera columna de
 elementos, junto al eje, con 0.25 ≤ z ≤ 5 m, cada uno contra Michell en su (x, z). Tolerancia de D4,

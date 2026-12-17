@@ -52,7 +52,7 @@ leyes de las specs 020 a 024.
 - **La Fig. 4.18 de Jaeger, Cook y Zimmerman (2007) tiene los ejes mal rotulados** (regla 6): dice
   σ1/S_o y σ3/S_o, y sus números son de S_w (con S_o = 2 S_w): con las ecuaciones impresas las
   mesetas serían 3.84 y 7.53, y la figura muestra 7.7 y 11.4, lo que dan las ecuaciones con σ/S_w
-  (`spec/features/025-roca-diaclasada/comprobaciones/figura_418.txt`). Las ecuaciones son las que se
+  (`spec/completed/025-roca-diaclasada/comprobaciones/figura_418.txt`). Las ecuaciones son las que se
   usan.
 - **Ninguna fuente local describe el retorno de una roca con planos difuminados** (Zienkiewicz y
   Pande 1977 y Azami et al. 2012 no están): el algoritmo se arma con piezas de de Souza Neto et al.

@@ -3,13 +3,13 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | `VER-THM-05` |
-| Fuente científica | Tubini, Gruber y Rigon (2021), *The Cryosphere* 15, ap. E, ecs. (E5)–(E8), pág. 2557, con dos erratas corregidas (B con erfc; λ_w en E7); deducida para el deshielo en `spec/features/033-termico-cambio-de-fase/plan.md` |
+| Fuente científica | Tubini, Gruber y Rigon (2021), *The Cryosphere* 15, ap. E, ecs. (E5)–(E8), pág. 2557, con dos erratas corregidas (B con erfc; λ_w en E7); deducida para el deshielo en `spec/completed/033-termico-cambio-de-fase/plan.md` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; térmico transitorio con cambio de fase (spec 033); tres fases (10, 50 y 100 días) |
 | Modelo | columna de 0.1 × 10 m; Q4, la malla mapeada de 1 × 400 |
 
 > **Escrito antes de medir el programa** (spec 033, T1b, 2026-12-16). Las tolerancias salen de
-> `spec/features/033-termico-cambio-de-fase/comprobaciones/cambio_de_fase.txt`: el prototipo de una
+> `spec/completed/033-termico-cambio-de-fase/comprobaciones/cambio_de_fase.txt`: el prototipo de una
 > dimensión con la entalpía concentrada y el NCZ, que es este elemento (una fila de Q4 con los lados
 > adiabáticos). No se mueven por ninguna medida.
 
