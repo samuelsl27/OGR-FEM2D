@@ -15,7 +15,8 @@
 ## Cómo se usa y cómo se mantiene
 
 - **Cada entrada tiene un identificador fijo**, `NNN-xx` (la spec que la anotó y su número), `INF-xx`
-  (infraestructura de las versiones intermedias) o `TRA-xx` (transversal). Los índices de abajo enlazan
+  (infraestructura de las versiones intermedias) `TRA-xx` (transversal) o `REP-xx` (de la reproducción de los ejemplos del programa de referencia,
+  2026-12-17). Los índices de abajo enlazan
   a su detalle. **Un identificador no se reutiliza**: lo resuelto se queda, marcado.
 - **Cada entrada dice**: qué falta, por qué quedó fuera (con la cita), de qué depende, lo que ya hay,
   los casos o fichas que lo piden y **dónde está anotado** (archivo y decisión). **Antes de abrir una
@@ -34,7 +35,7 @@
 
 ## Resumen
 
-**462 entradas**, **176 abiertas**, 52 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
+**492 entradas**, **206 abiertas**, 52 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -116,7 +117,7 @@ el plan de desarrollo desfasado y la columna «Estado» del índice de fichas, q
 
 Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el detalle).
 
-### Núcleo (OGR-Core) u OGR-GUI (23)
+### Núcleo (OGR-Core) u OGR-GUI (24)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -143,6 +144,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [034-08](#p-034-08) | Con flujo transitorio, la velocidad es la del final de la fase | núcleo (OGR-Core), que solo da la velocidad al final de cada fase. |
 | [034-09](#p-034-09) | Advección con cuadriláteros | núcleo (OGR-Core: el flujo solo admite triángulos lineales). |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
+| [REP-02](#p-rep-02) | El proceso de cálculo se cae al escribir en JSON los `Problem` de un rechazo | núcleo (OGR-Core: `_write_json`); en FEM2D, nada. |
 
 ### Rust (`rust/`) (18)
 
@@ -183,7 +185,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 
-### Decisión de la propietaria (61)
+### Decisión de la propietaria (62)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -248,6 +250,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 | [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
+| [REP-30](#p-rep-30) | Gravedad con superficie real en axisimetría | decisión de la propietaria. |
 
 ### Una fuente que falta (59)
 
@@ -372,7 +375,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
 | [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
-### Nada: solo tiempo (28)
+### Nada: solo tiempo (56)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -404,6 +407,34 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [037-04](#p-037-04) | Transformaciones de contornos por clics | nada (solo tiempo). |
 | [037-05](#p-037-05) | Importar y exportar coordenadas en la tabla de un contorno | nada (solo tiempo). |
 | [036-11](#p-036-11) | La presión de cada punto de junta en el `.h5` | nada (solo tiempo). |
+| [REP-01](#p-rep-01) | El SSR se cae con `TypeError` cuando un ensayo falla en el primer incremento | nada (solo tiempo). |
+| [REP-03](#p-rep-03) | Un vértice de corte guardado con ruido de redondeo hace fallar el mallador | nada (solo tiempo). |
+| [REP-04](#p-rep-04) | La validación dice «listo» y el cálculo rechaza el modelo | nada (solo tiempo). |
+| [REP-05](#p-rep-05) | El SSR toma por rotura un fallo local | nada (solo tiempo). |
+| [REP-06](#p-rep-06) | Una junta XFEM que desliza en una onda armónica no termina | nada (solo tiempo). |
+| [REP-07](#p-rep-07) | Un modelo elástico con un material muy blando no converge | nada (solo tiempo). |
+| [REP-08](#p-rep-08) | El SSR de una fase que cambia materiales mide ese cambio | nada (solo tiempo). |
+| [REP-09](#p-rep-09) | «Solo esta fase» con una única fase se guarda como asignación global | nada (solo tiempo). |
+| [REP-10](#p-rep-10) | La variación con la profundidad no convierte las unidades imperiales | nada (solo tiempo). |
+| [REP-11](#p-rep-11) | Las restricciones por defecto fijan también la superficie del terreno | nada (solo tiempo). |
+| [REP-12](#p-rep-12) | Los extremos de una junta que llega al contorno quedan cerrados por defecto | nada (solo tiempo). |
+| [REP-13](#p-rep-13) | Un desplazamiento impuesto solo en ux deja uy fijo | nada (solo tiempo). |
+| [REP-14](#p-rep-14) | La comprobación de movimientos libres trata como corte una junta con rigidez | nada (solo tiempo). |
+| [REP-15](#p-rep-15) | «Factors by Stage» enseña en blanco restricciones que actúan | nada (solo tiempo). |
+| [REP-16](#p-rep-16) | Los mensajes de la interfaz no dicen qué falta | nada (solo tiempo). |
+| [REP-17](#p-rep-17) | Diálogos más altos que la pantalla y formularios que se desplazan | nada (solo tiempo). |
+| [REP-18](#p-rep-18) | Dibujar y elegir | nada (solo tiempo). |
+| [REP-19](#p-rep-19) | Revestimientos e interfaces en la interfaz | nada (solo tiempo). |
+| [REP-20](#p-rep-20) | El agua y el tiempo, en un solo sitio | nada (solo tiempo). |
+| [REP-21](#p-rep-21) | Las unidades del proyecto en todas las magnitudes | nada (solo tiempo). |
+| [REP-22](#p-rep-22) | La ventana de resultados | nada (solo tiempo). |
+| [REP-23](#p-rep-23) | Fases y pilotes en la interfaz | nada (solo tiempo). |
+| [REP-24](#p-rep-24) | El cálculo y la cola | nada (solo tiempo). |
+| [REP-25](#p-rep-25) | Varios de la interfaz | nada (solo tiempo). |
+| [REP-26](#p-rep-26) | Interfaz estructural sobre un contorno de región, y retirarla en una fase | nada (solo tiempo). |
+| [REP-27](#p-rep-27) | Fases con un pilote | nada (solo tiempo). |
+| [REP-28](#p-rep-28) | Masa sin peso como carga en el dinámico | nada (solo tiempo). |
+| [REP-29](#p-rep-29) | El caudal de un pozo axisimétrico como el del anillo entero | nada (solo tiempo). |
 
 ## Operativo (2026-12-16)
 
@@ -5874,6 +5905,370 @@ Además de D19:
 - **Lo que ya hay**: el test instrumentado (estado, duración, vueltas). En el equipo había 16 procesos huérfanos de `multiprocessing` de un Python 3.12 (24,8 GB comprometidos) y la suite de OGR-SupraBlock en marcha; «no se han cerrado». En las mismas suites fallaron otras cosas atribuidas a la carga: `test_gui_interpret_v0015::TestD15::test_case_005` midió 1,18 s frente a 1,0 s; el caso 069 dio WinError 1450; hubo un `MemoryError`.
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: CHANGELOG_v0.0.151 a v0.0.154 (cada uno con su parte del diagnóstico); también CHANGELOG_v0.0.159 a v0.0.161.
+
+### La reproducción de los ejemplos del programa de referencia (2026-12-17)
+
+> Lo que la reproducción a mano de los ejemplos y casos de verificación del programa de referencia
+> (`Referencias/Ejemplos/Reproduccion_RS2/`, fuera del repositorio) encontró que falla o falta y no tenía
+> entrada. Identificadores `REP-xx`; cada uno con su spec en «La reproducción» de
+> [`plan-de-cierre.md`](plan-de-cierre.md). El detalle de cada caso, en su `comparacion.md`; los hallazgos de
+> interfaz (I-xx), en `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-01"></a>
+
+#### REP-01. El SSR se cae con `TypeError` cuando un ensayo falla en el primer incremento
+
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: `strength_reduction.py:460` hace `float(err.reached)` con `None` y el SSR se cae con `TypeError` en vez de dar el motivo.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: tratar `reached = None` (fase sin ningún incremento) como «0 de la carga».
+- **Cómo verificarlo**: test con un ensayo que falla en el primer incremento.
+- **Depende de**: nada (solo tiempo).
+- **Dónde, en el código**: `ogr_fem2d/engine/strength_reduction.py:460`.
+- **Casos/fichas que lo piden**: SLP-08 y SLP-40 traducidos (`_registros`).
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
+
+<a id="p-rep-02"></a>
+
+#### REP-02. El proceso de cálculo se cae al escribir en JSON los `Problem` de un rechazo
+
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: El proceso de cálculo cae al escribir en JSON los `Problem` de un rechazo («Object of type Problem is not JSON serializable», I-75).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: en FEM2D, pasar en `details` dicts, no `Problem`; pedir a OGR-Core que `_write_json` no caiga (§3 del plan, pedido a OGR-Core).
+- **Cómo verificarlo**: test de un trabajo rechazado por un `InvalidArgument` con `Problem` en los detalles.
+- **Depende de**: núcleo (OGR-Core: `_write_json`, pedido).
+- **Dónde, en el código**: `ogr_core/api/jobs/worker.py` (`_write_json`) y los `details` que pasa FEM2D.
+- **Casos/fichas que lo piden**: THM-01: dos condiciones de temperatura que se tocan en una esquina.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-03"></a>
+
+#### REP-03. Un vértice de corte guardado con ruido de redondeo hace fallar el mallador
+
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: El vértice de corte de dos contornos se guarda con ruido de redondeo (y = −5,6000000000000005) y el mallador falla: «QualityMeshError: the seed of region … lies on a segment» (I-83).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: redondear los cortes al casar con vértices existentes (tolerancia relativa) y buscar la semilla de la región lejos de los segmentos.
+- **Cómo verificarlo**: test con la geometría de EJ-EXC-01 (contacto y = −5,6 con la línea de fase x = 21,5).
+- **Depende de**: nada (solo tiempo).
+- **Dónde, en el código**: `model/cuts.py` (corte) y `mesh/pslg.py` (semilla).
+- **Casos/fichas que lo piden**: EJ-EXC-01 (`fem2d/…_antes_de_corregir_vertice`).
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-04"></a>
+
+#### REP-04. La validación dice «listo» y el cálculo rechaza el modelo
+
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: La validación no ve lo que el cálculo rechaza. `project_validate` dice «ready» y el cálculo rechaza: el peso saturado con flujo por EF (I-90), σt,r = 0 con c_r = 0 (I-91), dos temperaturas en un nudo (I-75), K/Kz que faltan con la superficie real (I-63).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: que `project_validate` pase por las mismas reglas que el arranque del cálculo (una sola función de reglas).
+- **Cómo verificarlo**: test que recorra los rechazos del arranque y compruebe que `project_validate` los da.
+- **Depende de**: nada (solo tiempo).
+- **Dónde, en el código**: validación del modelo y de la API.
+- **Casos/fichas que lo piden**: THM-01, EJ-UNS-01, SLP-36.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-05"></a>
+
+#### REP-05. El SSR toma por rotura un fallo local
+
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: El SSR cuenta como rotura un fallo local. Sus ensayos se paran en un elemento (la esquina coronación-lateral en SLP-68; la capa de 0,5 m de la coronación en EJ-UNS-01) y el factor es aquel en que el cálculo se rompe allí, no el de un mecanismo. En SLP-68, F cae al refinar (1,27 → 0,39 con kh = 0,3); en EJ-UNS-01 F ≈ 2,4–2,6 sin deslizamiento frente a ≈ 1,0–1,15 publicados.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: 038. Que el SSR diga si los ensayos fallan siempre en el mismo elemento o región (I-71) y lo marque como «rotura local, no mecanismo», con el sitio; criterio de rotura por mecanismo (desplazamiento que crece sin límite en una región conexa que corta el talud), con fuente (Griffiths y Lane 1999 ya usado en la 009).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: SLP-68, EJ-UNS-01.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
+
+<a id="p-rep-06"></a>
+
+#### REP-06. Una junta XFEM que desliza en una onda armónica no termina
+
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Junta XFEM que desliza en una onda armónica: no termina (c = 5 kPa; o ks = 10⁷ con c = 10 kPa).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: 038 (el dinámico con juntas, [028-01], ya cubierto por el caso 093 sin deslizar).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: XFM-15.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
+
+<a id="p-rep-07"></a>
+
+#### REP-07. Un modelo elástico con un material muy blando no converge
+
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Un modelo elástico con un material muy blando (E = 1e-5 frente a 2e5) no converge con la tolerancia 1e-7: 50 iteraciones, residuo 1,2e-7 (I-36).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: 038: tolerancia relativa a la mayor rigidez, o un solo paso directo en elástico lineal.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: STR-16.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-08"></a>
+
+#### REP-08. El SSR de una fase que cambia materiales mide ese cambio
+
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: El SSR de una fase en la que cambia el material (de c = 3000 a 3 kPa) mide ese cambio, no la estabilidad: 1,125 en v4 frente a 2,49 en v3 con el mismo campo de agua; el movimiento del último ensayo está dentro del cuerpo.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: 038: avisar si el SSR va en una fase que cambia materiales o resistencias, o hacerlo sobre el estado equilibrado de esa fase.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: EJ-UNS-01.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
+
+<a id="p-rep-09"></a>
+
+#### REP-09. «Solo esta fase» con una única fase se guarda como asignación global
+
+- **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: «Solo esta fase» con una única fase se guarda como asignación global y las fases nuevas la copian: la capa de c = 3000 quedó en las 14 fases y el SSR dio F = 7,67 sin aviso (I-92).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: EJ-UNS-01.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-10"></a>
+
+#### REP-10. La variación con la profundidad no convierte las unidades imperiales
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Variation with Depth guarda el datum y la tasa sin convertir en un modelo imperial (I-73).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: SLP-46.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-11"></a>
+
+#### REP-11. Las restricciones por defecto fijan también la superficie del terreno
+
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Las restricciones por defecto fijan en XY todo el contorno exterior, también la superficie del terreno; el SSR da un factor sin avisar (I-69).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: SLP-36.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-12"></a>
+
+#### REP-12. Los extremos de una junta que llega al contorno quedan cerrados por defecto
+
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Los extremos de una junta que llega al contorno quedan cerrados por defecto; la carga pasa por las esquinas (σn 0,6 kPa en vez de la esperada) (I-61).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: JNT-23.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-13"></a>
+
+#### REP-13. Un desplazamiento impuesto solo en ux deja uy fijo
+
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Un desplazamiento impuesto solo en ux sobre un tramo con la restricción por defecto deja uy fijo aunque el diálogo diga «uy: not imposed» (I-62).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: JNT-23.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-14"></a>
+
+#### REP-14. La comprobación de movimientos libres trata como corte una junta con rigidez
+
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: La comprobación de movimientos libres trata como corte una junta con rigidez y rechaza el modelo (I-79).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: XFM-15.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-15"></a>
+
+#### REP-15. «Factors by Stage» enseña en blanco restricciones que actúan
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Factors by Stage enseña en blanco restricciones que actúan (I-23).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: STR-03.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-16"></a>
+
+#### REP-16. Los mensajes de la interfaz no dicen qué falta
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Los mensajes no dicen qué falta (la API sí lo dice): hallazgos I-14, I-32, I-41, I-42, I-63, I-64, I-66, I-68, I-70, I-71, I-75, I-84.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: La interfaz enseña el `Problem` completo de la API (regla, sitio, cómo arreglarlo) en un diálogo, no solo en la barra; la casilla culpable resaltada (I-84).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: los de sus hallazgos.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-17"></a>
+
+#### REP-17. Diálogos más altos que la pantalla y formularios que se desplazan
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Diálogos más altos que la pantalla y formularios que se desplazan: hallazgos I-05, I-52, I-74, I-80, I-88, I-34.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: Define Materials, Thermal Properties y Hydraulic Property (Flow) con desplazamiento interno y botones fijos; formularios de disposición fija (mostrar/ocultar sin insertar filas); no aplicar al cambiar de material dentro del diálogo (I-88); avisar de cambios sin Apply (I-52).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: los de sus hallazgos.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-18"></a>
+
+#### REP-18. Dibujar y elegir
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Dibujar y elegir: hallazgos I-04, I-02, I-03, I-18, I-12, I-27, I-76, I-85, I-28, I-13.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: Enter vacío termina el contorno; lo tecleado va a la línea de coordenadas; «a» para arco; un contorno de material a medias no invalida el modelo; elegir tramos cortos (clic que prefiere el tramo, o teclear el punto medio); un tramo puede ser un anillo entero; zoom de rueda más rápido.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: los de sus hallazgos.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-19"></a>
+
+#### REP-19. Revestimientos e interfaces en la interfaz
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Revestimientos e interfaces: hallazgos I-25, I-26, I-37, I-66, I-67, I-80, I-81, I-82.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: Revestir un hueco circular entero (cuatro arcos); retirar una interfaz en una fase (I-81); interfaz sobre un contorno de región (I-82).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: los de sus hallazgos.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-20"></a>
+
+#### REP-20. El agua y el tiempo, en un solo sitio
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: El agua y el tiempo en un solo sitio: hallazgos I-49, I-50, I-54, I-56, I-58, I-77, I-78.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: Una pestaña «Agua» en Define Materials (método, propiedad hidráulica, χ); Stages guarda lo escrito en filas nuevas (I-78) y sus casillas no desaparecen (I-49); el tiempo de las fases en un solo diálogo.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: los de sus hallazgos.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-21"></a>
+
+#### REP-21. Las unidades del proyecto en todas las magnitudes
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Unidades: hallazgos I-72, I-73, I-35, I-59.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: Todas las magnitudes en las unidades del proyecto (permeabilidad, α, mv, alturas, variación con la profundidad); sin decimales fijos que dejen «0.000» (I-35); caudal axisimétrico rotulado (I-59).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: los de sus hallazgos.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-22"></a>
+
+#### REP-22. La ventana de resultados
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Interpret: hallazgos I-07, I-08, I-09, I-11, I-38, I-39, I-53, I-57.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: Leyenda con formato según el rango (no «0.00»); encuadrar al maximizar; teclear los puntos de una línea de consulta; decir si γ es ingenieril; ejes con unidades; orden estable de Quantity.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: los de sus hallazgos.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-23"></a>
+
+#### REP-23. Fases y pilotes en la interfaz
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Fases y pilotes: hallazgos I-44, I-24, I-45, I-48.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: Añadir fases con un pilote; nombre por defecto de las fases nuevas; no bloquear la ventana al preparar el cálculo.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: los de sus hallazgos.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-24"></a>
+
+#### REP-24. El cálculo y la cola
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Cálculo y cola: hallazgos I-17, I-20, I-43, I-51, I-65.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: Progreso correcto con escalones automáticos y en consolidación; F9 abre el diálogo; el diálogo de cálculo se abre siempre; la cola conserva el nombre del modelo.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: los de sus hallazgos.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-25"></a>
+
+#### REP-25. Varios de la interfaz
+
+- **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Varios: hallazgos I-06, I-10, I-16, I-21, I-22, I-29, I-30, I-33, I-46, I-47, I-86, I-87.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Qué hacer (propuesta de la reproducción)**: Botón Mesh del diálogo; guardar en la carpeta del modelo (I-10); conservar los ajustes de malla; símbolo del contorno infinito; Factors by Stage con columnas legibles; Laboratory Test > Export (I-29); colores distintos por material (I-33); borrar varias condiciones; «Points (t, value)» sin texto real.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: los de sus hallazgos.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-26"></a>
+
+#### REP-26. Interfaz estructural sobre un contorno de región, y retirarla en una fase
+
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Interfaz estructural sobre un contorno de región, y retirarla en una fase (I-81, I-82).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: EJ-EXC-01.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-27"></a>
+
+#### REP-27. Fases con un pilote
+
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Fases con un pilote (I-44).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: STR-31.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-28"></a>
+
+#### REP-28. Masa sin peso como carga en el dinámico
+
+- **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Masa sin peso como carga: un material con densidad para la dinámica sin que su peso actúe (I-55).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: DYN-10.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-29"></a>
+
+#### REP-29. El caudal de un pozo axisimétrico como el del anillo entero
+
+- **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Caudal de un pozo axisimétrico como el del anillo entero (I-59).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: GW-15.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-30"></a>
+
+#### REP-30. Gravedad con superficie real en axisimetría
+
+- **Plan (2026-12-17)**: decide la propietaria; mientras, en las dudas de la spec 042 (`spec/plan-de-cierre.md`, «La reproducción»).
+- **Qué falta**: Gravedad con superficie real en axisimetría (I-31; la spec 010 D6 la excluye).
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
+- **Depende de**: decisión de la propietaria (la spec 010, D6, la excluye).
+- **Casos/fichas que lo piden**: STR-15.
+- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 ## Notas transversales de cada bloque
 

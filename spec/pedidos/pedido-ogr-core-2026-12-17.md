@@ -55,6 +55,13 @@
 11. **Medir faer en el solver de filtración y el rendimiento del mallador** (011-15), baja prioridad: solo si un perfil
     de FEM2D lo señalara; hoy ninguno lo hace.
 
+11 bis. **El proceso de un trabajo no debe caerse al escribir su resultado** (REP-02, añadido el 2026-12-17 con lo
+    que encontró la reproducción de los ejemplos del programa de referencia). `ogr_core/api/jobs/worker.py`
+    (`_write_json`) cae con «Object of type Problem is not JSON serializable» cuando los `details` de un rechazo
+    llevan objetos que no sabe escribir, y el trabajo muere sin decir por qué. FEM2D dejará de pasar `Problem` en
+    los detalles (spec 038, D22); al núcleo se le pide que escriba lo que no sepa serializar como texto (o que
+    devuelva el error del rechazo sin el detalle) en lugar de caerse.
+
 ## Administrativo
 
 12. **La fila de FEM2D en `docs/consumidores.md` y en `suite.toml`** (TRA-04): que se corrija en cada subida de la

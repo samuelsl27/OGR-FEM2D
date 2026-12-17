@@ -264,6 +264,58 @@ la spec de su área si sigue abierta, o en una nueva.
 | [032-03](pendientes.md#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | ¿Idioma del .msi? Recomiendo: español, como la interfaz. Después, correr check_installers.py --scope user --only msi en un terminal normal para (a). Va con 032-02. |
 | [032-04](pendientes.md#p-032-04) | macOS y Linux sin correr en la CI | ¿Lanzar release.yml a mano (sin etiqueta) para probar .pkg/.deb/.rpm? Recomiendo: sí, a mano, al reanudar instaladores (032-02); macOS sin máquina como en la 027. |
 
+### La reproducción de los ejemplos (2026-12-17)
+
+La reproducción a mano de los ejemplos y casos de verificación del programa de referencia
+(`Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md`, fuera del repositorio) encontró 30 cosas sin
+entrada. Van a `pendientes.md` como REP-01 a REP-30 y a estas specs (propuesta de la reproducción, §8):
+
+| Spec | Lo que recoge |
+|---|---|
+| 038 | [REP-01](pendientes.md#p-rep-01) a [REP-09](pendientes.md#p-rep-09): fallos de código (el SSR, el proceso, el mallador), la validación que no ve lo que el cálculo rechaza, el SSR que toma un fallo local por rotura, y la asignación «solo esta fase» que da un F equivocado sin avisar. Además, SLP-46 y EJ-UNS-01 como modelos de prueba de 016-01 (también falla con c = 1–3 kPa) y Hoek-Brown frágil con m_g = 0 (STR-03) |
+| 040 | [REP-10](pendientes.md#p-rep-10) (las unidades de la variación con la profundidad: cambia el resultado), [REP-15](pendientes.md#p-rep-15) a [REP-25](pendientes.md#p-rep-25) (la interfaz, por temas) |
+| 041 | [REP-29](pendientes.md#p-rep-29) |
+| 042 | [REP-11](pendientes.md#p-rep-11) a [REP-14](pendientes.md#p-rep-14) (restricciones y juntas por defecto), [REP-26](pendientes.md#p-rep-26) a [REP-28](pendientes.md#p-rep-28) |
+| decide la propietaria | [REP-30](pendientes.md#p-rep-30) (gravedad con superficie real en axisimetría; la 010, D6, la excluye) |
+
+**Dos entradas cerradas el 2026-12-17 porque «ningún caso lo pide» tienen ahora un caso, y un caso pide algo sin entrada**. Una spec cerrada no
+se reabre: si la propietaria las quiere, entran como entradas nuevas en la spec que se dice, que las lleva en sus
+dudas:
+- [018-08](pendientes.md#p-018-08), empezar un transitorio desde un nivel freático (EJ-UNS-01), en la 041;
+- [029-04](pendientes.md#p-029-04), convección en un nudo con perímetro (EJ-THM-01), en la 041;
+- el material propio de los elementos infinitos (I-19, STR-03), en la 042. La reproducción lo atribuía a
+  [016-07](pendientes.md#p-016-07) y [016-11](pendientes.md#p-016-11), pero esas son el elemento infinito de orden
+  superior y los casos dejados fuera: si se quiere, es una entrada nueva.
+
+**Las carpetas de las specs 038 a 051** se montaron el mismo día en `spec/features/`, cada una con `spec.md`,
+`plan.md` y `tasks.md` en borrador, para resolverlas una a una en sesiones aparte (decisión de la propietaria del
+2026-12-17). La 038 tiene D1–D20 aprobadas; las demás llevan sus decisiones para el OK al abrirlas.
+
+**Lo que encontraron los borradores** (2026-12-17), para cuando se abra cada spec:
+- **REP-27 (las fases con un pilote o una interfaz)**: es un fallo de la spec 016, ya cerrada.
+  `model/stages.py`, `_each_stage_table`, no alarga lo instalado de pilotes e interfaces, así que con uno de ellos
+  no se puede añadir ni borrar una fase. La 040 (D17) y la 042 lo recogen las dos. Por la regla de `AGENTS.md`,
+  propongo una **versión puntual** antes de ellas.
+- **REP-29 son solo rótulos**: el caudal ya es el del anillo entero (017, D2, caso 039). Está en la 041 y la 040
+  lo menciona.
+- **REP-14 no es del motor**: el modelo de XFM-15 solo fija y, y entero puede deslizar en x. Lo que engaña es el
+  texto del aviso. Está en la 042.
+- **I-60 no es 034-04 ni 034-05**: es la regla de la 018, D3, la retención exigida en todo transitorio. **018-08
+  no necesita el núcleo**: ya se pasa `initial_head` por nudo. Las dos van en las dudas de la 041.
+- **Ya hechas o casi**:
+  - INF-02 (la CI por plataforma), 022-02 (el «Seguimiento») y 004-05 (lo que trae la apertura del `.ogr`,
+    menos los soportes);
+  - 018-15 en parte (`Model.time_unit`, de la 037);
+  - 024-07 probablemente (v0.0.138);
+  - 021-06 (`graded_radii`).
+
+  Lo dicen sus specs (039, 042, 049 y 040), y cada una se cierra con el OK al abrirla.
+- **La 044 puede no arreglar la meseta**: los casos ya van con el asiento impuesto, donde la longitud de arco no
+  aporta (011, D26). Su D2 pide un prototipo antes de programar.
+- **Demasiado grandes para una sesión**: la 040 (propone 040a a 040d) y la 042 (tres sesiones, o partirla).
+- **La tabla de 16 columnas** no basta para la 024: la 045 propone 24 columnas más un vector aparte para las
+  tablas de la 024 y la 025.
+
 ## 2. Las decisiones de la propietaria
 
 Cada fila lleva la pregunta y mi recomendación. Basta con contestar «de acuerdo salvo …».

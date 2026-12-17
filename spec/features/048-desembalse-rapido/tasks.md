@@ -1,0 +1,51 @@
+# Tareas — Spec 048, desembalse rápido
+
+> **Borrador del 2026-12-17**, con las decisiones propuestas D1–D12 de `spec.md` y el plan de `plan.md`. Se ajustan
+> al OK de la propietaria y a lo que dé el núcleo.
+
+Pequeñas y verificables. Al terminar cada parte:
+- este archivo y el changelog de su parte, al día;
+- la suite entera en verde (`QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py --jobs 8`);
+- el commit en `main`, sin push hasta que la propietaria lo pida.
+
+Cada test lleva su cabecera y tiene dientes.
+
+## Lo que la bloquea
+
+- [ ] B1. La propietaria decide si se amplía el punto 4 del pedido a OGR-Core con la cara de rezume de una altura
+  que baja (D2), y lo envía.
+- [ ] B2. OGR-Core publica una etiqueta con las condiciones de flujo que cambian dentro de una etapa.
+- [ ] B3. FEM2D fija esa etiqueta en un commit propio, con la suite entera en verde.
+- Si OGR-Core no lo acepta: la propietaria elige entre la vía de D11 y cerrar 010-08 como limitación.
+
+## Antes de programar
+
+- [ ] T0. **El OK de la propietaria** a D1–D12.
+- [ ] T1. **Leer y medir, sin tocar el programa** (scripts en `comprobaciones/`):
+  - la solución de Duhamel de la columna con la cara que baja a velocidad constante, comprobada con diferencias
+    finitas finas;
+  - el desembalse acoplado de D6 en la presa del 047, con lo que hay hoy: ¿funciona? (si no, se cierra esa mitad);
+  - la interfaz que dio el núcleo: qué recibe, qué hace con la cara de rezume, qué pasos toma;
+  - el coste de EJ-UNS-01 con su tabla de 273 puntos.
+  - Si algo no sale como dicen las decisiones, se para y se reporta (regla 6).
+
+## Parte A — (versión al abrirla): la función del tiempo en el flujo
+
+- [ ] T2. `FlowCondition` con su función (D3), la negativa en un estacionario, el archivo (una versión más), la
+  huella y las ediciones. Tests: f ≡ 1 = hoy, bit a bit; la negativa.
+- [ ] T3. La traducción al núcleo en `model/flow`. Tests: la función en escalones = las fases partidas; el balance
+  de una infiltración f(t); la regla 7.
+- [ ] T4. El aviso del embalse que no coincide con la altura del paramento (D4), con su test.
+- [ ] T5. Lo que se dice con el resultado (D5); la API, el MCP y el diálogo de condiciones del flujo, con su
+  traducción y en su menú.
+- [ ] T6. `docs/motor/flujo.md`; el changelog; la suite; el commit.
+
+## Parte B — (versión al abrirla): los casos y el cierre
+
+- [ ] T7. La columna de Duhamel como caso o test, con la tolerancia escrita antes de medir (regla 9: malla y pasos
+  fijados).
+- [ ] T8. SLP-120 caso 2 como comparación (D8): `caso.md` con la velocidad del desembalse elegida aquí y dicha;
+  `esperado.json` sin tolerancia, con los FS de Huang y Jia del manual al lado.
+- [ ] T9. El desembalse acoplado (D6), si T1 dijo que funciona: la identidad Δpₑ = Δσ_v y un ejemplo.
+- [ ] T10. `pendientes.md`: 010-08 marcada; 018-09, si se resuelve aquí; lo que quede fuera.
+- [ ] T11. Los criterios de finalización; el changelog; la suite; el commit.
