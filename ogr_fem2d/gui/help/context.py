@@ -5,15 +5,26 @@ F1 in a dialog opens the page of what it sets (spec 032, D8; RF-6, H2).
 
 The window of the model has F1 as the shortcut of Help > Help Topics; a
 dialog is a window of its own, where that shortcut does not reach. One
-event filter, installed in the application by the window of the model and
-owned by it (it goes with the window), sees F1 pressed in any other window
-of the program: if the window's class is in ``DIALOG_TOPICS`` it opens that
-page, and any other dialog opens the start; the help's own window and the
-window of the model are left alone. A test holds every dialog of
-``gui/dialogs`` to this table. No dialog had to change.
+event filter, installed in the application by the first window of the model
+and shared by every later one, sees F1 pressed in any other window of the
+program: if the window's class is in ``DIALOG_TOPICS`` it opens that page,
+and any other dialog opens the start; the help's own window and the windows
+of the model are left alone. A test holds every dialog of ``gui/dialogs``
+to this table. No dialog had to change.
 
 The help opened from a dialog is a help window **of that dialog** (a modal
-dialog blocks every window but its own children): it closes with it.
+dialog blocks every window but its own children): it closes with it, and it
+is opened by the window of the model the dialog belongs to.
+
+**One filter for the whole application** (v0.0.174). From v0.0.145 to
+v0.0.173 every window of the model installed a filter of its own, and every
+event of every object of the program went through a call to Python for
+each: in the suite, where the windows the tests close stay alive until the
+end of the run, the first reading of the calculation's window took 0.3 to
+0.6 s with hundreds of them (in the CI of OGR Core and in this program's,
+on Linux and on Windows), and 5 ms with the same windows and no filters.
+The filter now finds the window of the model from the window where F1 was
+pressed; before, the window made last answered for every dialog.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -90,32 +101,55 @@ def topic_for(window) -> Optional[str]:
     return "start" if isinstance(window, QDialog) else None
 
 
-class F1Filter(QObject):
-    """F1 in a window of the program other than the model's and the help's."""
+def main_of(window):
+    """The window of the model ``window`` belongs to: itself, or the first
+    of its parents that is one; for a window of nobody's, one of the windows
+    of the model shown, the last; None if there is none."""
+    from ..main_window import MainWindow
+    w = window
+    while w is not None:
+        if isinstance(w, MainWindow):
+            return w
+        w = w.parentWidget()
+    shown = MainWindow.open_windows()
+    return shown[-1] if shown else None
 
-    def __init__(self, main):
-        super().__init__(main)
-        self.main = main
+
+class F1Filter(QObject):
+    """F1 in a window of the program other than a model's and the help's:
+    one for the whole application, however many windows are open."""
 
     def eventFilter(self, watched, event):  # noqa: N802 - Qt's name
         if event.type() != QEvent.Type.KeyPress or event.key() != Qt.Key.Key_F1:
             return False
         window = QApplication.activeWindow()
-        if window is None or window is self.main:
+        if window is None:
             return False
         from . import HelpWindow
         if isinstance(window, HelpWindow):
             return False
+        main = main_of(window)
+        if main is None or window is main:
+            return False
         key = topic_for(window)
         if key is None:
             return False
-        self.main.help_at(key, window)
+        main.help_at(key, window)
         return True
 
 
-def install(main) -> F1Filter:
-    """The filter of ``main``, installed in the application (it goes with
-    ``main``: a deleted QObject leaves the application's filters)."""
-    f = F1Filter(main)
-    QApplication.instance().installEventFilter(f)
-    return f
+#: the application's filter, made by the first window of the model
+_FILTER: Optional[F1Filter] = None
+
+
+def install() -> F1Filter:
+    """The application's filter: installed the first time a window of the
+    model is made, and the same one for every window after it (it finds the
+    window of the model from the window where F1 was pressed)."""
+    global _FILTER
+    import shiboken6
+    if _FILTER is None or not shiboken6.isValid(_FILTER):
+        app = QApplication.instance()
+        _FILTER = F1Filter(app)
+        app.installEventFilter(_FILTER)
+    return _FILTER

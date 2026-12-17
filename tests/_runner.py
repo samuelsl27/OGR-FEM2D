@@ -89,6 +89,9 @@ ALLOWED = (
                 "main one: the runner frees it before every file"),
     leaks.Allow("mod:ogr_ui.wheel_guard._guard", leaks.INSTALLED,
                 "the wheel guard, installed once in the application by the first window"),
+    leaks.Allow("mod:ogr_fem2d.gui.help.context._FILTER", leaks.INSTALLED,
+                "the F1 filter of the dialogs, installed once in the application by the "
+                "first window of the model and shared by every later one (v0.0.174)"),
     leaks.Allow("mod:ogr_ui.button_floor._floor", leaks.INSTALLED,
                 "the button floor, installed in the application by the first theme applied"),
     leaks.Allow("mod:ogr_ui.themes._ORIGINAL_PALETTE", leaks.INSTALLED,

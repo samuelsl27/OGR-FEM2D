@@ -125,9 +125,9 @@ class MainWindow(QMainWindow):
         self._build_menus()
         self._build_toolbar()
         self._wire_snap()                     # spec 037, D1: the toggles govern the canvas
-        # F1 in a dialog opens its page (spec 032, D8)
+        # F1 in a dialog opens its page (spec 032, D8): one filter for every window (v0.0.174)
         from .help import context as help_context
-        self._f1 = help_context.install(self)
+        self._f1 = help_context.install()
         disabled_reasons.install(self)
         self.session.on_changed(lambda _op: self.refresh())
         self.refresh()
