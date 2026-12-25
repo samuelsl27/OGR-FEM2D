@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 VER-GW-14: the steady unsaturated column of Gardner (case 042, spec 018,
 D7, D17).
@@ -28,7 +28,7 @@ table of the user is between its points (log-linear,
 ``kr_user_defined``): two points (0, Ks) and (s1, Ks exp(-alpha s1 /
 gamma_w)), s1 in kPa, give the exponential exactly up to s1.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

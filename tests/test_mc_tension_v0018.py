@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.18 (spec 008, T5; RF-1, D3; rule 8) — the tension cut-off of the
 Mohr-Coulomb law at a Gauss point: the "Modified Mohr-Coulomb" of Clausen,

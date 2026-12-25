@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.70 (spec 018, part B: T7 to T9; D13 to D16) — the transient and the
 suction in the results, their operations, the report and the opening of a

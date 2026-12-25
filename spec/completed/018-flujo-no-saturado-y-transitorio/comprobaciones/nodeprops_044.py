@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The finding of _node_props in case 044 (pedido_ogr_core_018.md).
 
 With OGR Core 0.2.24 (the measure of 2026-12-09, nodeprops_044.txt) the

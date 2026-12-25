@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.9 (spec 004, T6) — the loads of the model on the sides and nodes of
 the mesh (RF-10, D6, D10).

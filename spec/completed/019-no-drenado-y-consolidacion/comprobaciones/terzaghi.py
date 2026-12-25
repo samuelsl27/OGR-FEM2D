@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 VER-CON-01: the one-dimensional consolidation of a layer drained at the top
 and impermeable at the base (case 048, spec 019, D17), and the oedometric
@@ -34,7 +34,7 @@ integral of p (the settlement is int (q - p)/Eoed dz).
 
 Run: ``python terzaghi.py`` prints the check and the values of the case.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

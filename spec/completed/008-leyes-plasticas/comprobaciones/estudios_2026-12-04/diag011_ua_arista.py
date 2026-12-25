@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Caso 011: de dónde sale lo que u(a) se aparta de Park y Kim (2006) cuando
 la simetría axial se impone (spec 008, T9, el hallazgo). Desde comprobaciones/.
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Trigonometry that gives the same bits on every platform (spec 003, RF-11 and
 D11: the same input, the same mesh, bit for bit).
@@ -27,7 +27,7 @@ Nothing here is a new formula; they are the textbook series and identities:
 They agree with ``math`` to a few units in the last place; tests check both
 that and that they never call it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

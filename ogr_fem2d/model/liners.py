@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The liners of the model as beams of the engine (spec 013, D1, D3, D7, D9,
 D14; docs/motor/vigas.md).
@@ -28,7 +28,7 @@ D14; docs/motor/vigas.md).
   spacing (its area and inertia); a geosynthetic has no beams (its links,
   model/interfaces.py).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.55 (spec 015, part C: T10 to T14; D3, D7-D11) — the joints in the
 model, the file, the translation, the networks, the operations, the results

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The measurement of the solver of spec 011 (its part of the solver, D4 and
 D5; tasks A1 to B3): a trial of the strength reduction timed with the method
@@ -22,7 +22,7 @@ CPU share of every block between 0.9 and 1.1); it is written in
 
     python poc/medida_solver.py [--repeats 3] [--force]
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

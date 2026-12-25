@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Perfectly plastic Mohr-Coulomb in plane strain: implicit (backward Euler)
 elastic predictor / return mapping in principal stresses.
@@ -122,7 +122,7 @@ region without looking at its multipliers (the edge of SUMC, the
 admissibility of the cut-off) the viscous one also checks them (Kuhn-Tucker:
 non-negative multipliers, the inactive surfaces not violated).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

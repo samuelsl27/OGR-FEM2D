@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Heat conduction (spec 029): steady and transient, on the elements of the
 engine (three- and six-node triangles, four- and eight-node
@@ -93,7 +93,7 @@ changes.
 Units: SI and fixed (D12): m, s, degrees C, W, J. The engine converts
 nothing.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

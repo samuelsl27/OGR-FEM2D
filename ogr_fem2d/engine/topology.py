@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The topology of an element, whatever its kind (spec 021, part B), in one
 place: what the mesher, the model, the results and the window ask of an
@@ -11,7 +11,7 @@ the quadrilaterals): the c corners anticlockwise (c = 3 or 4), then, in the
 quadratic elements (six and eight nodes), the mid-side node of side k at
 c + k. Side k goes from corner k to corner (k + 1) % c.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

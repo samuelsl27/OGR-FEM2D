@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.159 (spec 033, part D, T13) — cases 084 to 086 through the program,
 against their esperado.json, written before the program was measured (T1b):

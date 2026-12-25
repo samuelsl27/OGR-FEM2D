@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Case 069 measured by the program (validacion/casos/069-kirsch-tension-de-campo-incierta;
 spec 027, D22): the model of case 005 with T08's field and its two random

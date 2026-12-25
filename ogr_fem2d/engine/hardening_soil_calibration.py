@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The calibration of the internal parameters of the Hardening Soil law (spec
 026, D7, RF-4): E_i^ref, alpha and K_s/K_c from the data of the standard
@@ -34,7 +34,7 @@ The tests and the numerical scheme are ours (D7):
   R_f) (the cone alone: Benz Eq. 7.15 with E_50 the secant at q_f / 2),
   alpha = 1 and K_s/K_c = 2; to 1e-8.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

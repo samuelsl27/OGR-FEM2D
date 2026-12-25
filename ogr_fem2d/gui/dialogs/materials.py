@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The materials (spec 006, T26; RF-14; spec 004, D9, D11 and D16): the list
 of the model's materials on the left, each with its colour, and the one
@@ -39,7 +39,7 @@ chosen on the right, as the reference program's dialog had them.
   κ, φ, c with buttons to add and take away rows), the limit ψ and the
   dilatancy (Rowe's, or with no contraction); E and ν are its elasticity.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

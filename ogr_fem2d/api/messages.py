@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The messages of the operations of OGR FEM2D, each with a stable code (spec
 006, RF-7; rule 2).
@@ -15,7 +15,7 @@ message) travel inside ``fem.model.invalid`` as a list in the error's
 details, each with its rule: the rule is the stable key the interface
 translates by (spec 006, part C).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

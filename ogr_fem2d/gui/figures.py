@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A view as a figure (spec 037, D2; spec 006, D7, approved and not built until
 v0.0.150): **File > Export Image…** writes the whole scene of a canvas to a
@@ -11,7 +11,7 @@ its right: a contour without its scale says nothing.
 As OGR Slip2D's ``_export_image`` and ``act_copy_image``, written here for
 this program's scenes; proposed to OGR-GUI as a common piece (D18).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

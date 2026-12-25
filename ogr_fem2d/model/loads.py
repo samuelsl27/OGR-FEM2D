@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The loads of the model on the sides and nodes of the mesh, stage by stage
 (spec 004, RF-10, D6, D10).
@@ -31,7 +31,7 @@ mesher input is node i): a ``NodalLoad`` of factor x magnitude along the
 orientation. In axisymmetry, the force of the whole ring (spec 002, D2). A
 point load at a node with no active element is an error.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

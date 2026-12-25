@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The queries of the interpretation (spec 006, T32; RF-19, RF-20; spec 005,
 RF-11 to RF-15): a line or a polyline, a boundary (on it, or at a distance
@@ -12,7 +12,7 @@ rule 12); its chart is of those rows (against the distance along the
 query, or against the stage); its table is ``results_table``'s, written in
 the units the model shows (spec 005, D15).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

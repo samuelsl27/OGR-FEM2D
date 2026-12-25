@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.83 (spec 021, part A) — the four- and eight-node quadrilaterals in the
 engine, against their source (Zienkiewicz and Taylor 2000, vol. 1) and its

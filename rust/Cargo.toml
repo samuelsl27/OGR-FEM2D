@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 #
 # The Rust variant of the engine (spec 001, T12; ADR-0001), compiled with
 # maturin as the module ogr_fem2d._engine. Dependencies approved in spec 001,

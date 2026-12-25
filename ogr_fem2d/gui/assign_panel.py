@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The assignment panel (spec 006, T26; RF-14; D7): a panel beside the canvas,
 as the reference program's floating «Assign» window, that stays open while
@@ -16,7 +16,7 @@ the regions are clicked.
   region with its material in the stage shown;
 * the list is the model's materials with their colour, kept up to date.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

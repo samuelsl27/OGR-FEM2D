@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Freeze poc/freeze/casos.py with PyInstaller and check the executable
 (spec 001, RF-10, task T15; ADR-0001, criterion 3, second part).
@@ -34,7 +34,7 @@ sources or on an installed Python: it must say it is frozen, solve all
 the cases within their tolerances with the compiled engine that travels inside
 it (not one found elsewhere), and exit with 0.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

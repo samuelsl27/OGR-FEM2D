@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.9 (spec 004, T9) — the ``.ogrfem2d`` file (RF-13, ADR-0004;
 docs/modelo/formato.md).

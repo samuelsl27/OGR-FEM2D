@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.124 (spec 028, part A, T1 to T4) — the dynamics of the engine: the
 functions of time, the mass, Rayleigh, Newmark's step, the dynamic stage

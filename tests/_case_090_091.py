@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of cases 090 and 091 (spec 035, T13) through the program: built
 as an engineer would (``tests/_boundaries_models.py``: the boundaries, the
@@ -11,7 +11,7 @@ are in ``tests/_boundaries_035.py``.
 
 Run ``python tests/_case_090_091.py`` to write the model files of the cases.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

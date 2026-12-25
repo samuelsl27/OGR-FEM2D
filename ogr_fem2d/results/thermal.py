@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The heat of the results (spec 029, D19-D21; RF-10): what is kept of the
 heat of a stage, its quantities, and the questions asked of it.
@@ -39,7 +39,7 @@ heat of a stage, its quantities, and the questions asked of it.
 
 Units: SI (spec 029, D12): C, W/m2, C/m, W per metre.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

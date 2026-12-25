@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.32 (spec 010, T9; D3, D10, D11) — opening a ``.ogr`` of OGR Slip2D
 brings its water, with the meaning it has there (P07).

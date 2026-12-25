@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.48 (spec 013, T15; D15) — case 025, the lined circular tunnel of
 VER-STR-07 against Schwartz and Einstein (1980), Eq. (2.4a), with the mesh

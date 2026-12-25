@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The interpretation's window (spec 006, T31; RF-12, RF-19, RF-20; D11, D15;
 the guide, §4 and §6).
@@ -71,7 +71,7 @@ session, and are read only through the operations (``results_open``,
 Values come from the operations in m, kN and kPa and are shown in the
 model's units (``gui/units.py``, the window's one place for that).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

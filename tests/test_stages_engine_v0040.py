@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.40 (spec 012, part A: T1 to T5; D1, D2, D3, D6, D7, D12) — the
 construction in the engine: what enters a stage, the material of each stage,

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.63 (spec 017, part A: T4, T5; D6, D7, D9, rule 7, rule 12) — the
 pressures of the flow in the analysis (model/water.py, model/translate.py).

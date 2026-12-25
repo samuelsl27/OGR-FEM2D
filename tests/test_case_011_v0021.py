@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.21 (spec 008, T9; D5 bis, D13) — case 011, the circular hole in an
 elastic-brittle-plastic Mohr-Coulomb medium (ficha VER-STR-30), against the

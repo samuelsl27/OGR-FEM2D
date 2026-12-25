@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Models of spec 019 at the level of the model (not a test file: the runner
 only collects test_*.py): a column loaded on its top, rollers on its sides
@@ -9,7 +9,7 @@ its top by a condition of zero pressure of the flow.
 * ``column``: the first stage an instant (the load, the material undrained),
   then a consolidation to each of ``times``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

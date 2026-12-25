@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.101 (spec 023, part D) — case 065 (VER-STR-13): the drained triaxial
 tests of modified Cam-Clay against the closed form of Potts and Zdravkovic

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.53 (spec 015, part A: T1, T3, T4; D2, D4, D6, D13) — the joint in the
 engine: its law at a point against its sources, and its element.

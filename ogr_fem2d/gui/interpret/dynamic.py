@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The interpretation of the dynamic stages (spec 028, T14; D20-D22; the guide,
 §4, §6, §11): what the window shows of them outside the field drawn,
@@ -19,7 +19,7 @@ through the operations.
 Every function takes the interpretation's window (``InterpretWindow``) and
 gives what it shows, or the refusal's text.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The lines of the structural interfaces and the piles on the mesh (spec
 016, D4, D7; docs/motor/interfaz.md).
@@ -25,7 +25,7 @@ mesher input). Nothing is cited: pure topology, checked by identities in the
 tests (the copies at the place of their node; each joint element with the
 faces it says; the triangles untouched).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

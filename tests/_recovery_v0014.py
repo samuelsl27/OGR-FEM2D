@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The recovery as v0.0.14 wrote it (``ogr_fem2d/results/recovery.py`` at
 76cadf5), kept for one test only: the recovery of v0.0.15 has the same fits

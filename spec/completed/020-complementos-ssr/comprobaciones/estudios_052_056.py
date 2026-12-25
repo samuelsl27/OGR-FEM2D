@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Spec 020, part D: the studies of the meshes of cases 052 to 056, each run
 as the program runs it (``translate`` and the Rust engine; the strength
@@ -10,7 +10,7 @@ Run from the repository: ``.venv/Scripts/python
 spec/completed/020-complementos-ssr/comprobaciones/estudios_052_056.py 053 a
 2.5`` (case, variant, h), or ``052 - 0.05,0.4`` (h near the load, far).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

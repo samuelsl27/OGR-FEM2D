@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What a calculation does in its child process (spec 006, T13; RF-9 to RF-11;
 D9), on the core's jobs (``ogr_core.api.jobs``).
@@ -46,7 +46,7 @@ it tried (spec 007, D2). Its result is the summary and the iterations heard
 to its end (``seen``, ``recent``): those after the last progress anybody
 read.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

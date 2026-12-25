@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.29 (spec 011, B1 and B2; D2, D6 to D8) — the linear solver of the Rust
 variant: the free part assembled with a map and factorised by faer's sparse

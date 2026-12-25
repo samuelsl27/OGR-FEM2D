@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.30 (spec 009, T21 and T22; D16) — the slopes 018 to 021 by strength
 reduction, with the mesh their study gave and in the bench

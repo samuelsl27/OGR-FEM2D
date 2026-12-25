@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The zone of tension cracks and the water in it (spec 020, D2-D4).
 
@@ -22,7 +22,7 @@ within its stretch of x. In the zone:
   to any plane is <= -p: the water pushes the faces of the cracks that open
   with p, Hoek's (2023) V = 1/2 gamma_w z_w^2 summed along the vertical (D3).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

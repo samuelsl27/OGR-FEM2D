@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The operations of OGR FEM2D, without Qt (spec 006, part B; ADR-0005).
 
@@ -15,7 +15,7 @@ interface, the command line and the MCP server call them through
 
 This package does not import Qt, the interface or the MCP SDK.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

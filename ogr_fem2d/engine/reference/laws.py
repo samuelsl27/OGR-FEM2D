@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The common contract of a constitutive law (spec 008, D1 and RF-8; the
 documentation, docs/motor/leyes.md).
@@ -54,7 +54,7 @@ cap of a law with volumetric hardening, and FAILURE, a return of a hardening
 law to its ultimate (Mohr-Coulomb) surface (the Hardening Soil of spec 026,
 D12). 0 is elastic.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

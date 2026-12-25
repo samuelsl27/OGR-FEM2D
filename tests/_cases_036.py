@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of the cases of spec 036 (not a test file: the runner only
 collects test_*.py), with what each measures against the solutions of
@@ -15,7 +15,7 @@ spec/completed/036-xfem-agua-y-dinamico/comprobaciones/.
 * ``column_094``: VER-CON-01 drained at both ends with an impermeable XFEM
   joint at 3.1 m; ``measure_094`` the errors of p/q and U at each stage.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

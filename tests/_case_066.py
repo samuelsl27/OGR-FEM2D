@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Case 066 (spec 024, D15) run by the bench, for its test and its study (not a
 test file: the runner only collects test_*.py). The values, those of
@@ -13,7 +13,7 @@ bench's steps), each row (q, eps_a, eps_v or p'), compression positive.
 ``errors(got, ref)``: the largest error of q and of the third column in the
 rows, relative to the largest absolute value of each in the test.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+// Copyright (C) 2026 Samuel Sáez López
 //! Linear isotropic elasticity in plane strain and in axisymmetry: the twin
 //! of ogr_fem2d/engine/reference/elastic.py.
 //!

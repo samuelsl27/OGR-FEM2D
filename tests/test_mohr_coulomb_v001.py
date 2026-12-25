@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.1 (spec 001, T5) — the reference Mohr-Coulomb returns every trial stress
 to where de Souza Neto, Perić and Owen (2008, §8.2) say it must go, by the

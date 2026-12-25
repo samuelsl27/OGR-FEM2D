@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.8 (spec 003, T12, RF-12 and D7) — the quality of a mesh, element by
 element and in summary (ogr_fem2d/mesh/quality.py).

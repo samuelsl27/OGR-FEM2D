@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The operations of the flow of a model (spec 017, D5, D8, D9, D11, D13): the
 hydraulic property of a material, the conditions of the flow, its settings
@@ -11,7 +11,7 @@ whole ring in axisymmetry), an infiltration in m/s (positive into the
 ground), suctions in kPa (or m of water for Gardner and van Genuchten, as the
 core writes them).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

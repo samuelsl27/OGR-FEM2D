@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The interpretation of the extension of the probabilistic analysis (spec 027,
 T17; D29-D33, D35; the guide, §4, §6, §11): what the window shows of it
@@ -18,7 +18,7 @@ outside the field drawn, through the operations.
 Every function takes the interpretation's window (``InterpretWindow``) and
 gives what it shows, or the refusal's text.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

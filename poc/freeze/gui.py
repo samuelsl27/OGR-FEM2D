@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The program with its interface, frozen with PyInstaller (spec 006, T36).
 
@@ -21,7 +21,7 @@ of the core is copied or changed: its worker is called as it is.
 is the program's own, ``ogr_fem2d.gui.selftest`` (spec 032, D16, moved there
 from this file in v0.0.148): case 007 through the window and tutorial 1.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

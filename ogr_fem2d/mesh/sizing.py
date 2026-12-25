@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The size bound of the refinement (spec 003, RF-5 to RF-7, D5 and D9).
 
@@ -18,7 +18,7 @@ above a positive constant the refinement still terminates (Shewchuk 2002a,
 Where it is evaluated for a triangle (its centroid, its circumcentre) is the
 refinement's business; this is the function.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

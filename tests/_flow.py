@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Small models of the flow (spec 017) the tests share (not a test file: the
 runner only collects test_*.py).
@@ -13,7 +13,7 @@ runner only collects test_*.py).
   fixed, the weight from nothing: the identity of the coupling;
 * ``solve``: the flow of every stage of a meshed model (``model/flow.py``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.115 (spec 027, T5-T7; D16, D17, D19, D20) — the probabilistic analysis
 in the file, the fingerprint, the operations, the reading and the report.

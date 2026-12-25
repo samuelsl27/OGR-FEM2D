@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Comparison F of case 068 (spec 026, D18): the internal parameters that Benz
 (2007) publishes, App. D, Tables D.1-D.3 (pp. 179-181), for ten materials.
@@ -12,7 +12,7 @@ internos_benz.txt.
 
     .venv/Scripts/python spec/completed/026-hardening-soil-y-suelos-blandos/comprobaciones/internos_benz.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

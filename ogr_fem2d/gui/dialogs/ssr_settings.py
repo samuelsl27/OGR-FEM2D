@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The strength reduction (spec 009, T15; RF-12; D1, D2, D4, D15; the guide,
 §2, §8, §10): Analysis > Strength Reduction.
@@ -22,7 +22,7 @@ is said in the dialog, which stays open. Every setting but whether it is
 done and the stage decides only how the factor is bracketed; the tolerance
 and the limits go with the result (rule 12).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

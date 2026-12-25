@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The strip load of spec 002 (case 004, ficha VER-STR-04), built for the
 engine, and Michell's stresses the tests compare (not a test file).

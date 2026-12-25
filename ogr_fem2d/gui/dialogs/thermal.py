@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The heat of the model (spec 029, T8; D6, D8-D16, D19, D22): the dialogs of
 the menu Thermal.
@@ -36,7 +36,7 @@ the menu Thermal.
 
 Units: SI (D12). A refusal is said in the dialog, which stays open.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

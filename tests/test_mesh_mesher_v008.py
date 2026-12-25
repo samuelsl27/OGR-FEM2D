@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.8 (spec 003, T12) — the mesher in two steps, from a geometry to the
 input of the engine (``mesher.mesh``), with the core's quality triangulation

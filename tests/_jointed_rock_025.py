@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The strength of a jointed rock in a biaxial test of plane strain, in closed
 form (spec 025, D18; case 067), written from the sources and not from the
@@ -40,7 +40,7 @@ Sources:
 * two families or more: the least of all (the theory applied to each
   family, the check of T07a §9.6 of the interface analysis).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

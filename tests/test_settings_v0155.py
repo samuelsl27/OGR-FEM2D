@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.155 (spec 037, part F; D19): the table of the stages, the units of time
 and of permeability shown, and Duplicate Material.
@@ -14,7 +14,7 @@ and of permeability shown, and Duplicate Material.
 * **The table of the stages** inserts before and after, deletes, renames and
   sets times and flags by their operations, one step each.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

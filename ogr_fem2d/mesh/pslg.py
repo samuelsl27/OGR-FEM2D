@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What FEM2D hands to the core's quality triangulation, and what it does with
 the arcs afterwards (spec 003, D2, D3 and D13).
@@ -52,7 +52,7 @@ refinement (Pav and Walkington, after Boivin and Ollivier-Gooch 2002), so
 that no vertex is left on a chord. ``onto_arcs`` stays as the record of the
 finding, and is not part of the mesher.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

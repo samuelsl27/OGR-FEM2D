@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.36 (spec 011, F1; D16, D24; ADR-0001) — the viscous term of the returns
 in Rust gives what the reference gives.

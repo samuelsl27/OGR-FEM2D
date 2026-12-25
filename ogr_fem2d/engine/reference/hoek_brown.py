@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The generalized Hoek-Brown law in plane strain and in axisymmetry,
 perfectly plastic, with an optional brittle drop to residual values (spec
@@ -53,7 +53,7 @@ sigma_theta, tau_rz), the hoop strain is a variable of the problem and the
 tangent is 4 x 4 on (eps_r, eps_z, eps_theta, gamma_rz), with the hoop row
 and column that plane strain drops.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

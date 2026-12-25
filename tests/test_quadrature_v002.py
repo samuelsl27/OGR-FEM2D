@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.2 (spec 002, T3) — the integration rules of the triangles
 (reference/quadrature.py; Zienkiewicz and Taylor 2000, Table 9.2, p. 222).

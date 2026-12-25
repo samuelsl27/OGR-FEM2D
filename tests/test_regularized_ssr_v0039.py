@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.39 (spec 011, I1; D21, RF-12; rules 1, 7, 12) — the regularized path in
 the strength reduction: each trial says whether it went by it, and the

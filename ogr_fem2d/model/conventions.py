@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The one place where the model's signs become the engine's (spec 004, RF-8,
 D6; rule 10 of AGENTS.md).
@@ -32,7 +32,7 @@ the results file keeps them, become the user's here and nowhere else:
   x* = x - u, Eq. 2.168, is NOT followed: the model's displacements are
   along the axes, spec 004, D6).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

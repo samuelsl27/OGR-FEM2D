@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 One trial of the measures of spec 011, I2 (D21), with the whole text of its
 failure: why the normal path stopped and why the regularized one did not
@@ -14,7 +14,7 @@ on its mesh of size <h>, with dilatancy <psi> (degrees), the trial with
 the relaxations of a trial that converged by the path; a failed one keeps
 the increments of its normal path, so it says 0 there.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 import sys
 import time

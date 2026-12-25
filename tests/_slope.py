@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A coarse slope for the identities of the strength reduction (spec 009, T6),
 built for the engine (not a test file: the runner only collects test_*.py).

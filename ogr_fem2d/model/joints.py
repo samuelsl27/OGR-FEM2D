@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The joints of a model on its mesh and in the engine (spec 015, D3, D7, D9).
 
@@ -12,7 +12,7 @@ The joints of a model on its mesh and in the engine (spec 015, D3, D7, D9).
   installed;
 * ``joint_name``: a joint by its index and its boundary's name.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

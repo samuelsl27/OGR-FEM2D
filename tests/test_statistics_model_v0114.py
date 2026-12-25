@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.114 (spec 027, T1, T4; D1-D4, D8, D9, D11, D13-D15, D25) — the random
 variables of the probabilistic analysis and the samples they give

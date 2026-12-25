@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Spec 020, T0b: the settlement of a strip load on a layer whose Young's
 modulus grows linearly with depth (case 052, VER-STR-25), computed apart from
@@ -38,7 +38,7 @@ depth), where the series converges and a mesh can resolve the top.
 
 Run: ``.venv/Scripts/python gibson.py`` (about a minute).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

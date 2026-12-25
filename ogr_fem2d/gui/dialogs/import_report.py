@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The report of a conversion (spec 006, T28; RF-17; ADR-0004): what opening a
 ``.ogr`` of OGR Slip2D or a DXF brought, what it did not, the defaults it
@@ -12,7 +12,7 @@ reader's language: the report's lines carry their code
 (``model/import_messages.py``), and a problem is said by its rule
 (``gui/problems.py``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

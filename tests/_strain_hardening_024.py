@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The triaxial and biaxial tests of the hardening-softening Mohr-Coulomb of
 Vermeer and de Borst (1984) in closed form, parametrised by the hardening
@@ -46,7 +46,7 @@ phi*) linear in kappa between rows, the last row beyond.
 flow and the hardening at the END of the step, D7): what the point of the
 bench must give to rounding, and the a priori error of the case.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

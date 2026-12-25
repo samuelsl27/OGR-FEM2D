@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of cases 088 and 089 (spec 034, T12) through the program: built
 as an engineer would (``tests/_advection_models.py``: boundaries, the
@@ -11,7 +11,7 @@ test_*.py. The closed forms are in ``tests/_advection_034.py``.
 
 Run ``python tests/_case_088_089.py`` to write the model files of the cases.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

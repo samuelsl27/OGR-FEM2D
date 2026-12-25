@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The strip footing of case 008 (ficha VER-STR-05; spec 007, D6), built for the
 engine, in its two variants (not a test file: the runner only collects

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What a test of the window keeps of this machine's settings, put back as it
 was (rule 5): the list of recent models (spec 006, T28), which opening or
 saving a model through the window changes, and the application's style,
 which choosing a theme changes.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

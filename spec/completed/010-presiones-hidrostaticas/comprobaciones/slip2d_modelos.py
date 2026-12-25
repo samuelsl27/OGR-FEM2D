@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of OGR Slip2D for the comparisons of spec 010 without a
 criterion («F_slip2d» of case 022, and SLP-14), written from the
@@ -20,7 +20,7 @@ radius 27.11 m, inside the grid); SLP-14, Bishop 1.0025 and Spencer 1.0170
 (centre (71.2, 97.6), radius 87.58 m); case 005, Bishop 1.1200 and Spencer
 1.1191.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

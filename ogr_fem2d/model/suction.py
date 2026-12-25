@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The suction in the effective stress (spec 018, D8, D9; the formulation in
 docs/motor/flujo.md).
@@ -31,7 +31,7 @@ head psi = s / gamma_w (m):
 All of them are in [0, 1] (Sr and Se are, and the power of Khalili with
 s > se is below 1), and 1 at no suction.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

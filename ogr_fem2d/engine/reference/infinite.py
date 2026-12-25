@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The infinite elements of the outer boundary (spec 016, D1-D3): from a side
 of the boundary to infinity along the lines from the POLE, elastic. The
@@ -46,7 +46,7 @@ The group (D3). Linear: its state is the vector of its internal forces at
 the start of the step, f = f0 + K du; f0 is what the outer boundary held in
 the initial state (the analysis gives it, docs/motor/infinitos.md).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

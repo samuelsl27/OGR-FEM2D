@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The cuts between boundaries (spec 006, RF-2; spec 004, D15).
 
@@ -27,7 +27,7 @@ The arithmetic is elementary analytic geometry (a line with a line, with a
 circle; a circle with a circle), with no source to cite; the tests check it
 by identities: every point put is on both segments.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

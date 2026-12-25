@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Help > Help Topics (F1): the help of this program, in its own window, with
 the validation cases (spec 006, RF-21, T36).
@@ -19,7 +19,7 @@ the validation cases (spec 006, RF-21, T36).
   chooses (the case's own file is never the one edited). Without the
   folder (an installed wheel), the page says where the cases are.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

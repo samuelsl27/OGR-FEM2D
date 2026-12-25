@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of cases 075 to 077 (spec 029, T10) through the program: built
 as an engineer would (boundaries, materials, the thermal settings and
@@ -20,7 +20,7 @@ esperado.json (``modelo``), read here and not copied.
   -15 C through h = 40 at its top; five regions stacked, finer upwards; one
   day in 200 steps growing 3 %; the history of the middle of its top.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

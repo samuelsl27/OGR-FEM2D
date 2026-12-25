@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.69 (spec 018, part A: T3, T5; D8, D9, rule 7, rule 8) — the suction in
 the effective stress (model/suction.py, model/water.py).

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The MCP server of OGR FEM2D (spec 006, T16; D1): one tool per operation of
 ``ogr_fem2d.api``, so an agent builds, meshes, calculates and reads a model
@@ -30,7 +30,7 @@ window, and says what to open when there is none.
 This module imports the SDK (the extra ``[mcp]``); ``ogr_fem2d.api`` does
 not.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

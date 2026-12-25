@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Huella numérica de los casos del motor, para comprobar «bit a bit» que un
 cambio del motor no mueve ningún número (spec 008, T1 y siguientes).

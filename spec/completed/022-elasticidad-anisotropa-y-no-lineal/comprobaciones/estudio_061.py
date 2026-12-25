@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The mesh study of case 061 (spec 022, T11), by the protocol its
 esperado.json wrote before measuring: the family of case 057, n = 10, 20, 40
@@ -9,7 +9,7 @@ the first that meets 1 % in sigma_theta and 0.5 % in u with both angles.
 
     python estudio_061.py [n ...]
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

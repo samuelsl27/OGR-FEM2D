@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The dynamic stage of the engine's input (spec 028, D6-D20; docs/motor/
 dinamico.md): what a stage says when it lasts in time with its inertia
@@ -14,7 +14,7 @@ moduli of the ground beside a boundary that absorbs, from the laws of its
 elements (the tangent of the start of the stage, where the law depends on the
 stress).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

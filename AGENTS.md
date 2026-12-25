@@ -8,7 +8,7 @@ suite; **OGR FEM2D** es este programa (el 03 de la hoja de ruta). Hermano de **O
 (equilibrio límite), con el que comparte filosofía, interfaz, núcleo y reglas; cada uno tiene su
 formato de proyecto (ADR-0004).
 
-Autor y titular del copyright: Samuel Sáez López (UPCT). Licencia AGPL-3.0-or-later.
+Autor y titular del copyright: Samuel Sáez López. Licencia AGPL-3.0-or-later.
 
 > Este archivo es el **contrato de trabajo** con cualquier agente de IA. Se consulta antes de cada
 > acción. **Estado: APROBADO por el propietario (2026-10-27)**, derivado del `AGENTS.md` de OGR
@@ -194,4 +194,4 @@ manual se puede usar citando la fuente; si es el resultado de ese programa, el c
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — AGPL-3.0-or-later
+© 2026 Samuel Sáez López — AGPL-3.0-or-later

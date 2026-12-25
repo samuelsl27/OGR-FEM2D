@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The Mohr-Coulomb of the engine in Python and in Rust, side by side, for the
 owner to judge whether he reads the Rust one at least as well as the Python
@@ -13,7 +13,7 @@ comments), so it cannot drift from the code: rebuild it whenever either file
 changes. The notes between the pieces say only what differs between the two
 languages.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

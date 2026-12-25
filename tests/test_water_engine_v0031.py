@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.31 (spec 010, T1 and T2; D1, D5) — the water in the engine: a pore
 pressure p and a unit weight per integration point in a stage.

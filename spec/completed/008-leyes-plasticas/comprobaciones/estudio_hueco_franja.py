@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 El estudio de malla de los casos 011 y 012 con la simetría axial impuesta
 (spec 008, T9 y T15, D5 bis): la franja en axisimetría de tests/_brittle_

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Opening a DXF: its polylines, by layer, as the boundaries of a model (spec
 004, RF-14, D13).
@@ -32,7 +32,7 @@ The boundaries come as they are drawn: a model needs them to meet only at
 shared vertices (D15), and its validation says where they do not. The
 materials, assignments, stages and conditions are the user's to give.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

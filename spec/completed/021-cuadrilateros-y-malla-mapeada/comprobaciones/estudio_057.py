@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The mesh study of case 057 (spec 021, T13): Kirsch's hole through the
 program, the mapped mesh of Q8 in blocks (tests/_cases_021.py), the family

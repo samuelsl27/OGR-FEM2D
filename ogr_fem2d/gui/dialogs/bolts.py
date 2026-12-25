@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The bolts (spec 014, part C).
 
@@ -28,7 +28,7 @@ The bolts (spec 014, part C).
   without deleting it), its pull-out force (D9), its pattern and its name;
   Apply writes what changed with ``bolt_edit``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The dialogs of the conditions and the loads (spec 006, T27; RF-14, RF-16;
 spec 004, D6, D7 and D10): what an imposed displacement, a distributed load
@@ -16,7 +16,7 @@ factors of every load and condition in every stage.
   empty does not act there. Each change is one operation
   (``load_stage``, ``condition_stage``) in that stage only.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.14 (spec 006, T26) — the materials and the assignment panel, with the
 region's menu (RF-14; D7; spec 004, D9, D11, D16; P03).

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 VER-GW-17 and VER-GW-18: the dissipation of an excess pore pressure in a
 column (cases 043 and 044, spec 018, D17).
@@ -38,7 +38,7 @@ weight, and c_n = int w e0 phi_n / int w phi_n^2.
 time, of Ss de/dt = (k e')' with the harmonic mean of k on the faces, on a
 fine grid; and, for one layer, the series of the ficha.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

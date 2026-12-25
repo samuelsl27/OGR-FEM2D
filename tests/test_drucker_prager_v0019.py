@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.19 (spec 008, T11 and T12; RF-2, RF-5, RF-7, D7; rule 8) — the
 Drucker-Prager law at a Gauss point.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.84 (spec 021, part B) — the mapped mesh (mesh/mapped.py), the radial
 mesh with quadrilaterals and the checks of a quadrilateral, against the

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The annotations of the model, drawn (spec 037, D17).
 
@@ -16,7 +16,7 @@ core's (``to_core``); the table of the materials becomes a text written from
 the materials when it is drawn, so it follows them; the lengths and the
 stresses in the units shown.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

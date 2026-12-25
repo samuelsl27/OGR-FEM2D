@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The circular tunnel reinforced by radial bolts whose effect is spread round
 the tunnel and along its axis ("smeared"), in an elastic medium under a
@@ -51,7 +51,7 @@ bonded formulas are as printed (with rho_b = a / rb).
 
 Run: python carranza_torres.py  (prints the values of case 029)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

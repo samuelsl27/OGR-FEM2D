@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The laboratory test of a material of the project (spec 022, D12-D16;
 ``model/laboratory.py``): run it at a point, in the specimen or both, and
 have its steps back, and as a CSV table if asked. The test is not kept in
 the project.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

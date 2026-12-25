@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The axial links of the model and the forces at the heads of its piles
 (spec 016, D5-D7; docs/motor/interfaz.md).
@@ -19,7 +19,7 @@ The axial links of the model and the forces at the heads of its piles
 The OWNERS of the links are those of the beams (model/liners.py): the
 liners, then the interfaces, then the piles.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The mesher of a geometry, in two steps, its output and the translation of
 the output into the input of the engine (spec 003, RF-3, RF-11, RF-15;
@@ -70,7 +70,7 @@ A mesh carries, besides its nodes and elements:
 ``boundary_map`` refuses a chain that is not made of sides of the mesh:
 that is RF-3, every segment a union of sides.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

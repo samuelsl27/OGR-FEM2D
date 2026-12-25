@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The mesh's settings, in two steps (spec 006, T25; RF-14, RF-20; spec 003):
 **Discretize** shows the nodes the boundaries will have without changing
@@ -27,7 +27,7 @@ Lengths are shown in the model's units and kept in metres (``gui.units``).
 What the dialog gives is the arguments of ONE ``mesh_settings``, only what
 changed; a refusal is said in the dialog, which stays open.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

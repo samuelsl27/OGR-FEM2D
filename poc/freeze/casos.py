@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The program that is frozen with PyInstaller (spec 001, RF-10, task T15;
 ADR-0001, criterion 3): it solves the validation cases with the Rust
@@ -27,7 +27,7 @@ which go inside the program with the closed forms they compare against
 here that file is loaded first, from the tree or from inside the program,
 under the name the two modules look for.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The radial mesh: a structured mesh of a full annulus a <= r <= b around one
 circular hole (spec 003, RF-8, D8). It is for verification: reproducible and
@@ -28,7 +28,7 @@ Taylor 2000, Eq. 2.13b). Meshing the disc in a polar grid would put a fan of
 degenerate triangles at its centre. The radial mesh is plane strain: about a
 centre, the annulus reaches x < 0.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

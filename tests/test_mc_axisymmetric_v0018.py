@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.18 (spec 008, T4; RF-10, D12; rule 8) — Mohr-Coulomb in axisymmetry,
 at a Gauss point and in a model.

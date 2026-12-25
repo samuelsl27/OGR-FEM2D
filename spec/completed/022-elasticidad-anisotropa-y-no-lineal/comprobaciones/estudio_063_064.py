@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The mesh and step study of the footings of cases 063 and 064 (spec 022, T18
 and T19), by the protocol their esperado.json wrote before measuring: the
@@ -13,7 +13,7 @@ the step of the calculation of D33 (v0.0.96).
 
 The results, in estudio_063_064.txt.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

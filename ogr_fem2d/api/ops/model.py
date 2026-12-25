@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The operations that edit a model (spec 006, T12; RF-6 to RF-8): every edit
 of ``model/edit.py``, ``stages.py``, ``cuts.py`` and ``shapes.py`` as a named
@@ -21,7 +21,7 @@ Drawing a boundary or moving one puts the vertices of its cuts with the
 others (``cuts.cut``, RF-2) unless ``cut`` is false, and the answer lists
 them.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

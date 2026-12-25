@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The thermal analysis (spec 029, T7): its settings, the thermal property of a
 material, the thermal conditions, the sections of heat transfer; the heat
@@ -17,7 +17,7 @@ Units: SI, fixed (D12): C, W/m/C, J/m3/C, W/m2/C, W/m2 (a flux along a
 stretch, positive into the ground), W per metre (at a vertex; the whole ring
 in axisymmetry), W/m3.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

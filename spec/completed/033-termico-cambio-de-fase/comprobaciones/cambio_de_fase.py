@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The phase change of cases 084 and 085, outside the program (spec 033, T1).
 
@@ -38,7 +38,7 @@ The phase change of cases 084 and 085, outside the program (spec 033, T1).
 
 Run: python cambio_de_fase.py  (NumPy and SciPy); writes cambio_de_fase.txt.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

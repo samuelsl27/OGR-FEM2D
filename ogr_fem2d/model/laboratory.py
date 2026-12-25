@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The laboratory test of the user (spec 022, D12-D16): a material of the
 project, the analysis, the initial isotropic stress and the legs, in kPa
@@ -42,7 +42,7 @@ The quantities of each step (D16), the user's convention:
 * sigma_1 / sigma_3, the greatest over the least of the three normal
   stresses, none where the least is not a compression.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

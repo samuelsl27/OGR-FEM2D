@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The axial links in the engine (spec 016, T2-T4; D6; docs/motor/interfaz.md).
 
@@ -19,7 +19,7 @@ grown); the side of the limit swapped; the reached flag without the
 residual's test; the tangent of the force on b with the sign of a; the
 links out of ``same_data``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

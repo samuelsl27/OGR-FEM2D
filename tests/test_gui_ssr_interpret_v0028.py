@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.28 (spec 009, T18; RF-11, D14) — a trial of the strength reduction in
 the interpretation's window: its selector, its fields, the displacement

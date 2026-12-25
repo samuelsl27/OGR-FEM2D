@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Write the model of each tutorial, built by the operations of its steps
 (spec 032, D10; ``ogr_fem2d/tutorials.py``).
@@ -7,7 +7,7 @@ Write the model of each tutorial, built by the operations of its steps
     .venv/Scripts/python tutoriales/construir.py            # the three
     .venv/Scripts/python tutoriales/construir.py --medir    # and calculate them
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

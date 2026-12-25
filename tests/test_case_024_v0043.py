@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.43 (spec 012, T15; D1, D11) — case 024: Salençon's hole with the
 excavation force held in two stages (validacion/casos/024-salencon-relajacion).

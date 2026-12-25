@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of spec 035 through the program's model (not a test file: the
 runner only collects test_*.py):
@@ -17,7 +17,7 @@ runner only collects test_*.py):
   comprobaciones at the top (S by the FAO-56 at 65 N on day 180 with n/N =
   0.6), three-node triangles 1 x 10, steady.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

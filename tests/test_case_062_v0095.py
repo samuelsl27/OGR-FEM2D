@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.95 (spec 022, part F3) — case 062 (VER-STR-29): the drained triaxial
 tests with unloading and reloading of Duncan and Chang (1970), Figs. 15 and

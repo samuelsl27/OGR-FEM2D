@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.23 (spec 008, RF-16; D10, D11, D15) — the laws, the points that
 yielded and the strength factor in the report of a model and of its results.

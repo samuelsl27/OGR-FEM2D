@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Linear isotropic elasticity in plane strain and in axisymmetry.
 
@@ -29,7 +29,7 @@ Stresses are tension-positive (spec 001, D1). The stress vector of the engine
 is (sigma_xx, sigma_yy, sigma_zz, tau_xy): sigma_zz is kept because the
 Mohr-Coulomb law of plane strain needs it to order the principal stresses.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

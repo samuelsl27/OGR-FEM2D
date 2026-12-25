@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.1 (spec 001, T11) — the NumPy variant (poc/vectorized.py) computes what
 the Python reference computes, at a material point and on a mesh. The checks

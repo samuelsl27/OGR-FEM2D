@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 One stage of a static analysis: load steps, full Newton-Raphson equilibrium
 iterations with the consistent tangent, and the convergence history (spec
@@ -268,7 +268,7 @@ of ogr_fem2d.engine.interface (spec 001, T10), solve_stage() drives any
 variant; ReferenceVariant is this module's, and update_laws() is its one
 call per global iteration.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

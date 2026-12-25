@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The hyperbolic law of Duncan and Chang (1970), with the bulk modulus of
 Duncan et al. (1980) as the other choice of Poisson's ratio (spec 022, part
@@ -91,7 +91,7 @@ whole previous one.
 Units: consistent (K, Kur, Kb, n, m, Rf are pure numbers; c, pa and E_f in
 the stress unit); phi in radians (rule 11).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

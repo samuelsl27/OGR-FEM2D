@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.20 (spec 008, T20; RF-16, RF-17; rules 2, 3, 7) — the law in the
 materials dialog, and the yielded points in the interpretation.

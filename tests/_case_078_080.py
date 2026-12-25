@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of cases 078 to 080 (spec 030, T10) through the program: built
 as an engineer would (boundaries, materials with their thermal property and
@@ -21,7 +21,7 @@ case's esperado.json (``modelo``), read here and not copied.
   strain of Timoshenko and Goodier); 0 C in stage 1, 100 C inside and 0
   outside in stage 2.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

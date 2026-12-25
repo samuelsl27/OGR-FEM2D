@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.114 (spec 027, T2-T4; D5-D8, D10-D13, D16, D18) — the probabilistic
 analysis computed (``results/probabilistic.py``), in ``calculate`` and in

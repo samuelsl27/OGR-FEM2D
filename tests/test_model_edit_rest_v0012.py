@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.12 (spec 006, T5) — the edits of materials, field, conditions, loads,
 mesh settings and project, as pure functions (RF-1, RF-7).
@@ -170,7 +170,7 @@ class TestSettings:
         _refused(lambda: edit.set_analysis(_models.tunnel(), AXISYMMETRIC), "left_of_axis")
         assert edit.set_analysis(m, AXISYMMETRIC).analysis == AXISYMMETRIC
         assert edit.set_summary(m, title="Faja").summary.title == "Faja"
-        _refused(lambda: edit.set_summary(m, company="UPCT"), "argument", "'company'")
+        _refused(lambda: edit.set_summary(m, company="Acme"), "argument", "'company'")
 
     def test_free_ids_and_undo(self):
         m = _models.with_stages(_models.strip(), 2)

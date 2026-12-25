@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The FEM model of OGR FEM2D (spec 004): what the engineer defines, kept in a
 ``.ogrfem2d`` file (ADR-0004), and its deterministic translation into the
@@ -11,5 +11,5 @@ regions and segments; the model knows boundaries, materials, stages, the
 field stress, conditions and loads on the geometry. No Qt here: the model is
 used from scripts, tests, the command line and the MCP server.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """

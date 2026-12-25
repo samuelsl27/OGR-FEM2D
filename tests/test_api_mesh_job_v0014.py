@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.14 (decided on 2026-11-25) — meshing as a job in a child process:
 ``mesh_generate(background=True)``, ``mesh_collect``, and the window's

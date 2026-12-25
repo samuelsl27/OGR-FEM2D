@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The jointed rock (spec 025): an isotropic matrix crossed by one to three
 families of planes of weakness smeared over the volume, each plane with the
@@ -113,7 +113,7 @@ the matrix, the number of families and the matrix's own parameters (its
 travel with the law (interface.Geometry.laws, as the table of spec 024,
 D24); a law rebuilt from its row has none and refuses to integrate.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

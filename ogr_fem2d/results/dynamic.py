@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The histories of the dynamic stages read from a results file (spec 028,
 D20-D22): the channels of every history point, step by step, in the user's
@@ -28,7 +28,7 @@ convention; their table; and the response spectrum of an acceleration.
   A and B from the displacement and the velocity at its start (checked
   against a numerical integration in the tests).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

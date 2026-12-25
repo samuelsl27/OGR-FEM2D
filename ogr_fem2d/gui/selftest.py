@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The self-test of the program (spec 006, T36; spec 032, D16; RF-2): what the
 frozen or installed program runs with ``--self-test REPORT``, without a
@@ -24,7 +24,7 @@ PASSES or SELF-TEST FAILS, and the exit code is 0 only when it passes.
 Moved here from ``poc/freeze/gui.py`` (v0.0.148) so that the frozen program,
 the installers and the source tree run the same one.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

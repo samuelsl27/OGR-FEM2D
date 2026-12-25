@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.32 (spec 010, T5 and T8; D3, D5, D10, D11) — the water in the model,
 in its file, in its fingerprint, in its edits and in its operations.

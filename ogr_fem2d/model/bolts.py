@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The bolts on the mesh (spec 014, D2; docs/motor/bulones.md).
 
@@ -23,7 +23,7 @@ the mesh: the engine gets it as a chain of bars between its points (rule
   whose side is the arc). A point or a bar in no element is out of the mesh:
   ``BoltPathError``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

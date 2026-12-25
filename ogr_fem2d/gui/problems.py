@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A problem of the model, said in the reader's language (spec 006, decided on
 2026-11-25; rule 2).
@@ -12,7 +12,7 @@ program's objects in the reader's language (a boundary, a material, a
 stage...), its ids and coordinates as they are. A rule without its sentence
 keeps the English message (a test holds every rule of the model to one).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

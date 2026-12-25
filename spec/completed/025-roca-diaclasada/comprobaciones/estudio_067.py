@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The measure of case 067 (spec 025, T9): every variant at the levels the case
 gives it (the point of the bench and the specimen of T6, one cell, with the
@@ -10,7 +10,7 @@ against the tolerance of the case. With ``--q8``, the specimen also with Q8
 
 Run: python estudio_067.py [--q8]  (writes estudio_067.txt beside it)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

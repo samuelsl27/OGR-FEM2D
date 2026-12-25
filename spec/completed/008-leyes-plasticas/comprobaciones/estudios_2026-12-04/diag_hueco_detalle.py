@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """El detalle del diagnóstico de los huecos frágiles (spec 008, T9 y T15):
 
     python estudios_2026-12-04/diag_hueco_detalle.py premarcado <011|012> <patron> <n_radial> <n_theta> <crecimiento>

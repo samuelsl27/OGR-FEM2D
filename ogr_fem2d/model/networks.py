@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The networks of parallel joints (spec 015, D10): a deterministic family of
 straight joints inside a closed boundary.
@@ -19,7 +19,7 @@ no source to cite; the tests check it with identities (the joints are on
 their lines, apart by the spacing, inside the boundary, with the lengths
 and bridges asked).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

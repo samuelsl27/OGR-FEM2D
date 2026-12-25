@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The structural interface, the curved joint and the scale in the engine
 (spec 016, T3, T4; D4, D7, D9; docs/motor/interfaz.md).
@@ -22,7 +22,7 @@ with the ground's traction; the share of one element at 0.5; the tangent
 of a curved side from the chord; the Simpson weight without |x'|; the scale
 left out of the weights.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 VER-CON-04, the thick cylinder (case 050), and the undrained strength of
 VER-CON-05 (case 051): spec 019, D17.
@@ -50,7 +50,7 @@ integrating). sigma_z = 0 is the intermediate stress (nu' = 0): sigma_r <=
 
 Run: ``python cilindro.py``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

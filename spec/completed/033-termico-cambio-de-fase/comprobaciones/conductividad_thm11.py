@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The conductivity of case 086 (VER-THM-11), outside the program (spec 033, T1b).
 
@@ -27,7 +27,7 @@ gives none for the sand: frozen with no unfrozen water.
 
 Run: python conductividad_thm11.py; writes conductividad_thm11.txt.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

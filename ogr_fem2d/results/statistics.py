@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The probabilistic analysis of a results file, read (spec 027, D7, D8, D10,
 D11, D19): what ``/statistics`` holds, ready to be drawn, asked and said.
@@ -28,7 +28,7 @@ D11, D19): what ``/statistics`` holds, ready to be drawn, asked and said.
   sensitivity, every variable's curves and where the factor crosses the
   threshold (D11).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of the cases of spec 020 (052 to 056) and their measures (not a
 test file: the runner only collects test_*.py).
@@ -17,7 +17,7 @@ test file: the runner only collects test_*.py).
   the top of the clay (054), the power curve (055), the tension crack full
   of water (056).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

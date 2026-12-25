@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Models with an infinite outer boundary for the tests of spec 016 (not a test
 file: the runner only collects test_*.py).
@@ -14,7 +14,7 @@ file: the runner only collects test_*.py).
 
 Units: MPa, m, MN/m3.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

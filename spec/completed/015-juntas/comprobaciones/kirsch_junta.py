@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The tractions on a radial joint from the wall of a circular hole in an
 elastic medium under a biaxial field (case 030, VER-STR-28; spec 015, D16):
@@ -24,7 +24,7 @@ sign of the normal stress changed: checked below.
 
 Run: python kirsch_junta.py  (prints the values of case 030)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

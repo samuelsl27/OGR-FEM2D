@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A query as a table (spec 005, RF-14; D15).
 
@@ -19,7 +19,7 @@ units of the system the model shows (``ogr_core.units``, its ``to_user``):
 the results keep m, kN and kPa (D15). A history (``queries.History``) is a
 table with a row per stage: ``point`` is the stage's index.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

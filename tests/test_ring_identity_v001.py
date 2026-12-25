@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.1 (spec 001, T8) — the ring of the case sheets, with its outer boundary
 FIXED at 21 m, against the exact solution of that same ring (D3 bis): what is

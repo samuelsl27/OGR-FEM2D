@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.49 (spec 014, part A: T3, T4; D4, D5, D8, D10, D11) — the bolts
 through the stages: their rupture, their pretension, their installation and

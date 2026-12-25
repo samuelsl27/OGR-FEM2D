@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The joints (spec 015, part D).
 
@@ -22,7 +22,7 @@ The joints (spec 015, part D).
   parallel joints in a closed boundary (D10): new, or one of the model's to
   edit (its joints made again), ungroup or delete.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

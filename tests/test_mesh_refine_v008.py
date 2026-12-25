@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.8 (spec 003, T11 and T13) — the core's quality triangulation
 (``ogr_core.fem.refine``, OGR-Core 0.2.5, asked for in D2; with arcs since

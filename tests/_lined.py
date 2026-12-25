@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The lined circular tunnel of spec 013 (case 025, VER-STR-07) built for the
 engine, and the beams alone of case 026 (not a test file: the runner only
@@ -15,7 +15,7 @@ beams per side of the wall; Timoshenko: one of three nodes per side.
 
 Units of the case: MPa and m (forces in MN per metre).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

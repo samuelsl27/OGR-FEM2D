@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.16 (spec 007, T5) — case 008, the strip footing on Tresca
 (validacion/casos/008-prandtl-zapata-tresca; ficha VER-STR-05), as the

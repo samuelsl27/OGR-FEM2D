@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The field stress (spec 006, T24; RF-14, RF-16; spec 004, D6 and D14): the
 stress in the ground before the first stage.
@@ -28,7 +28,7 @@ the bottom of the model; its unit weight, K and Kz, and every cell of a
 stratum added, are the user's to write (no default that moves the number,
 guide §10).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

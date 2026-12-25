@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of cases 088 and 089 (spec 034, D15) through the program's model
 (not a test file: the runner only collects test_*.py), as their ``caso.md``
@@ -19,7 +19,7 @@ gives them:
   334 000 J/kg, c_w = 4182 J/kg/C; -0.001 C at the start and at the base, 1
   C at the top; stages at 5, 10, 15 and 20 days.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

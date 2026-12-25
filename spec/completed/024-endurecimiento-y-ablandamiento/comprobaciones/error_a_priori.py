@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The error of the implicit return of D7 in the tests of case 066, estimated
 before measuring the program (spec 024, T0b; the tolerance of the case). In
@@ -14,7 +14,7 @@ absolute value in the test.
 
     python error_a_priori.py      (the results, in error_a_priori.txt)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

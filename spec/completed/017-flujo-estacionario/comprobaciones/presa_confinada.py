@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The exact solution of case 038 (VER-GW-03, confined flow under the base of a
 dam, spec 017, T0b): the total head h(x, y) and the discharge, by conformal
@@ -54,7 +54,7 @@ condition changes (B and C), where the gradient is singular.
 
 Run: python presa_confinada.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

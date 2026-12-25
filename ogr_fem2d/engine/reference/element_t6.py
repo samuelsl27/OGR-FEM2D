@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The six-node (quadratic) triangle, isoparametric, plane strain, small strain.
 
@@ -28,7 +28,7 @@ triangle det J = 2 x area and this is area x sum_g w_g f_g, as in the table.
 
 Local coordinates: L1 = 1 - xi - eta, L2 = xi, L3 = eta.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

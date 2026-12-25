@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.14 (spec 006, T20) — the main window: its menus, its actions, its
 texts, and the model it shows through the operations (RF-13, RF-21; D3, D4,

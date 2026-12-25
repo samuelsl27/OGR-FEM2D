@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Los estudios de dominio y de malla de los casos 009 y 010 (spec 008, T8),
 con el protocolo de su esperado.json, escrito antes de medir (T7).

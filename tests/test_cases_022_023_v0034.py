@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.34 (spec 010, T14 and T15; D15, D16) — the slopes with water, 022 (the
 submerged slope of Duncan, Wright and Brandon, two heights of water) and

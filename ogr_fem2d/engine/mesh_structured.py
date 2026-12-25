@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Structured mesh of triangles on a rectangle, graded (spec 002, T10).
 
@@ -29,7 +29,7 @@ The checks are identities (exact area, every inner side shared by two
 elements with the same mid-side node, positive Jacobians), in
 tests/test_mesh_structured_v002.py.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

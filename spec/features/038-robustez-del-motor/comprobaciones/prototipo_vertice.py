@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Spec 038, T1: the prototype of D2 and D3 without touching the engine.
 
@@ -22,7 +22,7 @@ displacement to compare the solutions.
 Use (from the root of the repository):
     .venv/Scripts/python spec/features/038-robustez-del-motor/comprobaciones/prototipo_vertice.py 054 d 1.0
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

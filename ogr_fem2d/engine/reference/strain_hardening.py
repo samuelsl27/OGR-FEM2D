@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The hardening-softening Mohr-Coulomb of Vermeer and de Borst (spec 024):
 friction hardening and cohesion softening with the effective plastic strain,
@@ -86,7 +86,7 @@ dilatancy and the rows of the table. The table does not fit in the row: it
 travels with the law (interface.Geometry.laws); a law rebuilt from its row
 has no table and refuses to integrate.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

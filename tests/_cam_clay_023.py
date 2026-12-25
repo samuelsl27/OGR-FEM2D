@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The drained and undrained triaxial tests of modified Cam-Clay in closed form
 (spec 023, D15, D16), for the tests and for case 065 (not a test file: the
@@ -32,7 +32,7 @@ end, with v the specific volume at the start of the step (frozen in it) and
 updated at its end with v exp(-d eps_v), as the law does (D5). With more
 steps it converges to the solution of the rate equations with v varying.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

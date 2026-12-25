@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Spec 036, T1 (caso 093): la onda plana de corte a través de una junta horizontal, en
 forma cerrada, y un prototipo de una dimensión, sin el programa, con la malla y el paso
@@ -37,7 +37,7 @@ Coulomb en la que desliza) y la cabeza con su amortiguador; Newton en cada paso.
 
     .venv/Scripts/python spec/completed/036-xfem-agua-y-dinamico/comprobaciones/onda_por_junta.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

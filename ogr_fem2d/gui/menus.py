@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The menus, in the order of the work (spec 006, RF-13; D4).
 
@@ -23,7 +23,7 @@ and saying when.
 ``PENDING`` are the menus of this phase still without their entries, each
 with the task that fills it: the list only gets shorter (a test holds it).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

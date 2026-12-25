@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 #
 # The release of OGR FEM2D (spec 032, D2, D11, D17; from OGR Slip2D's, its
 # spec 011). On a tag vX.Y.Z, which only the owner pushes: the tag must be the

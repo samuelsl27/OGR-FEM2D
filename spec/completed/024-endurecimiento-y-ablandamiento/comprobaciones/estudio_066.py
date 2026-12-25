@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The study of the steps of case 066 (spec 024, T8; D15): the point of the
 bench with n = 1, 2, 4, ..., 64 steps per row against the closed form of
@@ -11,7 +11,7 @@ steps per row in the eight tests.
     python estudio_066.py                 (estudio_066.txt)
     python estudio_066.py --specimen 32   (estudio_066_probeta.txt)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

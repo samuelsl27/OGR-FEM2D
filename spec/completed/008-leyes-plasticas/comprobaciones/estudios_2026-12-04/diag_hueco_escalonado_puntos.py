@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """El prototipo de las marcas congeladas con la marca en el PUNTO de
 integración, como la llevaría el motor (spec 008, T9 y T15, el hallazgo):
 

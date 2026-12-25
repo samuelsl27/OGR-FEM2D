@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.32 (spec 010, T6; D2, D4, D5, D7 to D11) — the water of a model for the
 engine (model/water.py): the pressure of every integration point, the unit

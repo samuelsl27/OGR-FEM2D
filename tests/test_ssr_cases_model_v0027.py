@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.27 (spec 009, T14; D16) — the models of cases 016 to 021, built from
 their esperado.json by tests/_cases_model.py (``model_ssr_footing``,

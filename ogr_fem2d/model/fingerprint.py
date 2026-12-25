@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The fingerprints of a model (spec 004, RF-16, D12; ADR-0003).
 
@@ -66,7 +66,7 @@ writes them (the shortest text that reads back to the same number).
 * ``digest``: the fingerprint of any value made of dataclasses, tuples,
   lists, dictionaries and numbers (the mesher input of a stored mesh, D3).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

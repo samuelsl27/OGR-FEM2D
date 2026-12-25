@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.11 (spec 005, T1) — the field quantities and the sign of what the
 results give (RF-5 to RF-7; D1, D2, D16).

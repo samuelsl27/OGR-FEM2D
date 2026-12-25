@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The dialogs of the construction by stages (spec 012, part C).
 
@@ -15,7 +15,7 @@ The dialogs of the construction by stages (spec 012, part C).
 * ``StageSummaryDialog`` (Analysis > Stage Summary...): what changes in
   each stage (``stage_summary``, D8), as text, read only.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

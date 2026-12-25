@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The thermal strain of the points of the stress analysis (spec 030, D3-D5,
 D9): an initial strain, eps0 = eps m with m = (1, 1, 1, 0), on the stress
@@ -39,7 +39,7 @@ The beams (D9): every component of a section, a strip of one metre in plane
 strain (E / (1 - nu^2), spec 013, D5), stretches (1 + nu) eps along its
 axis (Eq. 4.28 with the strip in the place of the plane): ``beam_factor``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

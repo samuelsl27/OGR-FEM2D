@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The structural interfaces, the piles and the infinite boundary (spec 016,
 part D).
@@ -28,7 +28,7 @@ part D).
 Each action is its operation, one step to undo each; what the model refuses
 is said.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

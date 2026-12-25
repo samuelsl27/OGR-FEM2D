@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Un prototipo, fuera del motor, de la caída frágil con las marcas
 CONGELADAS dentro de las iteraciones (spec 008, T9 y T15, el hallazgo):
 

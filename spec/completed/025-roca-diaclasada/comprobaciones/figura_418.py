@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The reading of the source (spec 025, T0b): Jaeger, Cook and Zimmerman (2007),
 §4.9, Eqs. (4.42)-(4.46) and their Fig. 4.18 (p. 105, PDF 118 of the copy
@@ -20,7 +20,7 @@ of S_w (an erratum of the figure, rule 6); the equations are the ones used.
 
 Run: python figura_418.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

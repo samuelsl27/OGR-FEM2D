@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Models with XFEM joints for the engine (spec 031), not a test file: the
 runner only collects test_*.py.
@@ -12,7 +12,7 @@ runner only collects test_*.py.
 node, a pressure p on its top and elastic joints: under a uniform stress
 the exact solution is in the space (spec 031, plan, "Lo que se deduce").
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

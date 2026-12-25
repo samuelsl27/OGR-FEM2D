@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Every entry of every menu of the two windows, described (spec 032, D8; RF-9):
 one or two sentences in English, shown through ``tr()`` (their Spanish is in
@@ -8,7 +8,7 @@ these and from the entry's own text and key (``pages.menu_page``). A test
 holds them to the windows: every entry of a menu has its description, and no
 description is of an action that does not exist.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

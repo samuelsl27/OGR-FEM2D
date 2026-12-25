@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 VER-CON-02: the layer of Mandel, compressed between rigid smooth plates
 and drained at its two ends (case 049, spec 019, D17). Mandel (1953) is not
@@ -46,7 +46,7 @@ p0 = q/2.
 
 Run: ``python mandel.py``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

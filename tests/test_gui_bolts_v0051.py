@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.51 (spec 014, part C: T11 to T13) — the bolts in the window: their
 properties, putting them on the model one by one and in rows, changing

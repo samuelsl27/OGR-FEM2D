@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The operations of the mesh (spec 006, T12; RF-12, RF-14): its settings, the
 first step (``mesh_discretize``: the nodes the boundaries will have, without
@@ -11,7 +11,7 @@ it was made: after an edit of either it is the mesh of another geometry,
 ``project_validate`` says ``stale`` and calculating is refused (spec 004,
 RF-11); it is not deleted (the reference program deleted it, P10).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

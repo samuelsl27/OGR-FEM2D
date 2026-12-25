@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.142 (spec 031, T9; D21) — the cases of the XFEM joints, the joints of
 the cases 030 to 032 cutting the elements (validacion/casos/081-…, 082-…,

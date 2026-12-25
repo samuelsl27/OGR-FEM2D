@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena -->
+<!-- Copyright (C) 2026 Samuel Sáez López -->
 <!-- The macOS Installer wizard of OGR FEM2D (spec 032 RF-6): welcome, licence,
      destination, install. build.py puts the version in and runs productbuild. -->
 <installer-gui-script minSpecVersion="2">

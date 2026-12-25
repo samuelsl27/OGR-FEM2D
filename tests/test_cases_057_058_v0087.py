@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.87 (spec 021, part E) — the cases 057 and 058, with the meshes their
 studies fixed (regla 9), against the values and the tolerances written

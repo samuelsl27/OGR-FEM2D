@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Install, check and uninstall the installers of OGR FEM2D (spec 032, D17; from OGR Slip2D's, its spec 011).
 
     python packaging/check_installers.py --scope user      # Windows, this PC, no administrator rights

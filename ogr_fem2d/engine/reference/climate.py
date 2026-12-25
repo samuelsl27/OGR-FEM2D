@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The surface energy balance (spec 035, D15-D22): the heat that the climate
 puts into the ground at its surface, in a point (pure functions, rule 8).
@@ -34,7 +34,7 @@ nowhere else** (D16): sigma T^4 and Ri take T + 273.15.
 h = es sigma Tbar_K^3 + Ca / ra(Tbar) and q0 the rest, ra and Lw of Tbar;
 the solver iterates it (Picard) to the fixed point, where it is G itself.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

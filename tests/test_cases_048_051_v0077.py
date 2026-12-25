@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.77 (spec 019, part D: T11 to T13; D17) — the cases of the coupling to
 the pore water, with their meshes and steps fixed by their studies

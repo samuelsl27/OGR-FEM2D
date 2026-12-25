@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.162 (spec 034, part A, T2 and T3) — the heat the water carries, in the
 engine (``engine/reference/thermal.py``). Against:

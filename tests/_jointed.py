@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Blocks with a joint for the engine (spec 015), not a test file: the runner
 only collects test_*.py.
@@ -12,7 +12,7 @@ sides run at ``slope`` (a parallelogram); its nodes split along the joint
 lower block is on the minus face, the upper on the plus one (the joint runs
 from x = 0 to x = width: the plus face is on its left, above).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.20 (spec 008, T19; RF-6, RF-16, D10, D11) — the strength factor, and
 the mode and the state of every point in the results file.

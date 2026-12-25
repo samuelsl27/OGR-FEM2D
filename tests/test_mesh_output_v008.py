@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.8 (spec 003, T9) — the output of the mesher and its translation into
 the engine's input (RF-15; ogr_fem2d/mesh/mesher.py), on the core's mesh of

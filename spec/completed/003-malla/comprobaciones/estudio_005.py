@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The mesh study of case 005 (spec 003, D12, task T15): the case and its two
 identities on the graded six-node mesh with a window of size h around the
@@ -17,7 +17,7 @@ at most 10 degrees (D15) a circle needs 36 at least. That study (36, 64, 128,
 identity; the owner chose (2026-11-23) a window around the hole, and the
 study is made with its size h = 0.2, 0.1 and 0.05 m.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

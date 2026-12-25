@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The values of case 034 (VER-STR-01 with the outer boundary near and
 infinite, spec 016, T0b) and the estimate its tolerance rests on.
@@ -26,7 +26,7 @@ attenuated; this share at the boundary is the bound the tolerance takes.
 
 Run: python kirsch_lame.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

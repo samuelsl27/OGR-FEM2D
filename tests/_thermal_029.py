@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The closed forms of spec 029 (heat conduction), with their sources; the
 derivations are in ``spec/completed/029-termico-conduccion/plan.md`` and they
@@ -22,7 +22,7 @@ are checked apart from the program in its ``comprobaciones/``.
 * ``hollow_cylinder``: T = A ln r + B between two radii.
 * ``slab_with_source``: -k T'' = Q with T = 0 at both ends, Q x (L - x) / 2k.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

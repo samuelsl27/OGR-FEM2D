@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Small models of the transient flow (spec 018) the tests share (not a test
 file: the runner only collects test_*.py).
@@ -10,7 +10,7 @@ file: the runner only collects test_*.py).
   ``right``, one value per stage), the stages at ``times``;
 * ``RETENTION``: a retention of van Genuchten (1980) for the tests.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

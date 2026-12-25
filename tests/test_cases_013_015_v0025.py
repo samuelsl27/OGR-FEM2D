@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.25 (spec 008, T21; spec 004, D4) — cases 013, 014 and 015: the footings
 of cases 008, 009 and 010 with the general mesh of spec 003 and through the

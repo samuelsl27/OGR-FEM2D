@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.45 (spec 013, part A: T3, T4; D3, D9, D11, D15) — the liner with the
 ground and the stages: the lined tunnel of tests/_lined.py (case 025's

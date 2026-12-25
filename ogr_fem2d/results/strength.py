@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The strength factor of a point (spec 008, D10; the quantity of spec 005,
 D4, moved here).
@@ -51,7 +51,7 @@ interface analysis).
 The stresses come in the engine's convention, tension positive; the
 results give the user's (``model/conventions.py`` converts, in one place).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

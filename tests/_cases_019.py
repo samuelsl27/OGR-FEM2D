@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of the cases of spec 019 (not a test file: the runner only
 collects test_*.py), with what each measures against the solutions of
@@ -16,7 +16,7 @@ spec/completed/019-no-drenado-y-consolidacion/comprobaciones/.
 Each with its mesh and its steps as parameters: the studies of the cases fix
 them (rule 9).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

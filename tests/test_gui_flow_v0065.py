@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.65 (spec 017, part C: T10 to T12; D3, D5, D8 to D10, D13) — the flow in
 the window: the Groundwater menu, its dialogs, the conditions and the

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.127 (spec 028, part D, T13 and T14; D3, D6-D24; the guide, §2, §4, §6,
 §8, §10, §11) — the dynamic analysis in the window: the Dynamic menu and its

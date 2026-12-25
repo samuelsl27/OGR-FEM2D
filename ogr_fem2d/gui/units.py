@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The lengths the window shows and reads, in the model's unit system (spec
 006, T23; spec 004, D5).
@@ -11,7 +11,7 @@ cursor's coordinates, a typed point, the table of coordinates, the grid's
 spacing and the fields of every dialog go through it, so that choosing feet shows feet and a point
 typed in feet lands where it says.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

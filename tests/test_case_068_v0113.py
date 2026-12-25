@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.113 (spec 026, part D) — case 068, the tests of Hardening Soil at a
 point (rule 8): every variant of ``esperado.json`` against the closed forms

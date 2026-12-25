@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The results of a calculation and their interpretation, without Qt (spec 005).
 
@@ -13,5 +13,5 @@ The results of a calculation and their interpretation, without Qt (spec 005).
   element (D11), the values at the nodes (D5), the queries (D9, D12, D14)
   and the exported table (D15).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """

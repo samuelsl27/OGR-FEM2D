@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Linear anisotropic elasticity: orthotropic in the axes of the material, the
 transversely isotropic as a case of it (spec 022, D2-D7; docs/motor/leyes.md).
@@ -50,7 +50,7 @@ A law of the common contract (laws.py) with no state; it never yields. Only
 in the reference: the Rust variant hands a stage with a row of kind 5 to it
 (spec 022, D9; compiled.py).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

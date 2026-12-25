@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.64 (spec 017, part B: T6 to T9; D10, D12 to D14) — the flow in the
 results, its questions, its operations, the report and the opening of a

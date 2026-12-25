@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The lined circular tunnel of VER-STR-07 with FULL SLIP between the ground
 and the support (case 035, spec 016, T0b), next to the no-slip solution of
@@ -18,7 +18,7 @@ the sign of the source (spec 013, D2 reads which face it puts in tension).
 
 Run: python einstein_schwartz_deslizamiento.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

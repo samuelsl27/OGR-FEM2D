@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.12 (spec 006, T5) — assigning a material, one region at a time
 (spec 004, D15, RF-4; the anomaly found in T5).

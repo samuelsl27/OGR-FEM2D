@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The results file, ``modelo.h5`` (spec 005, RF-1, RF-2, RF-4; D6, D7, D13;
 ADR-0003). Its layout, field by field, is in docs/resultados/formato.md.
@@ -149,7 +149,7 @@ from. A file without ``/ssr`` is read as before (``ssr`` is None).
 h5py (BSD-3-Clause), declared by this program (D8); gzip, the compression
 every HDF5 reader has, on the large fields.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

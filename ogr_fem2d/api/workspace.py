@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models a caller has open, over the core's ``Workspace`` (spec 006, T11;
 ADR-0005).
@@ -23,7 +23,7 @@ the moment, and:
 nothing. A ``ModelError`` comes out as an ``InvalidArgument`` with every
 problem in its details (``model_errors``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The joints (spec 015, D2, D4, D6, D7): an element of zero thickness between
 two rows of coincident nodes, and the law of its points. The formulation,
@@ -90,7 +90,7 @@ opening is a permanent displacement, as in the source). The state of a
 point: (sigma_n, tau, mark, d_n, d_s, d_s plastic, mode), with mode 0
 elastic, 1 slipping, 2 open (the tension cut-off or the corner).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

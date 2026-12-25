@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.11 (spec 005, T14 to T16) — the validation cases through the queries
 (``POST-LINEA`` of their fichas), with the tolerances their esperado.json

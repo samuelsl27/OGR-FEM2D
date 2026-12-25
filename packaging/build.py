@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Freeze OGR FEM2D with PyInstaller, check it and build its installers (spec 032, D2).
 
     python packaging/build.py                     # freeze, self-test and the installers of this system
@@ -49,7 +49,7 @@ RELEASE = ROOT / "build" / "release"
 APP_NAME = "OGR FEM2D"
 LINUX_NAME = "ogr-fem2d"
 REPOSITORY = "https://github.com/samuelsl27/OGR-FEM2D"
-PUBLISHER = "Samuel Sáez López (UPCT)"
+PUBLISHER = "Samuel Sáez López"
 SUMMARY = "2-D geotechnical analysis by finite elements"
 BUNDLE_ID = "org.opengeorock.fem2d"
 UTI = "org.opengeorock.fem2d.project"

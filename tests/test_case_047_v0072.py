@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.72 (spec 018, T14; D11, D17) — case 047, VER-SLP-67, a comparison:
 its strength reductions are measured outside the suite (spec/completed/

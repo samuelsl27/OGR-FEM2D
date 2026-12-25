@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The circular hole in an elastic-brittle-plastic Mohr-Coulomb or Hoek-Brown
 medium under a hydrostatic field (spec 008, T9 and T15; cases 011 and 012).
