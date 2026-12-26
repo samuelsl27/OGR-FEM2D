@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Small models of spec 004 the tests share (not a test file: the runner only
 collects test_*.py).
@@ -14,7 +14,7 @@ collects test_*.py).
 
 Every model is valid as a document; ``meshed`` adds its mesh.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

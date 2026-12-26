@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The references of case 068 (spec 026, D17): what the equations of the
 Hardening Soil law give in closed form on the paths of the case, written
@@ -33,7 +33,7 @@ the elasticity of the START of the step (Schanz §4.2.7) and the hardening
 at its end. The discrete sums below are that scheme with the stress steps
 of the test, in closed form; the integrals, its limit.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

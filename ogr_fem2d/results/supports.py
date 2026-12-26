@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The supports in a table, as they are exported, and a point of one followed
 stage by stage (spec 016, D12; RF-6, RF-7).
@@ -17,7 +17,7 @@ stage by stage (spec 016, D12; RF-6, RF-7).
   a support nearest to the distance ``s`` along it, in every stage (none,
   with its reason, where it has no value).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

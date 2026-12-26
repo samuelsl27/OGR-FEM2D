@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The analytical columns of the reference program's manual (tables 13.2-13.6,
 the card VER-STR-13; kept in case 065's esperado.json as a comparison)
@@ -12,7 +12,7 @@ difference in eps_a and in eps_v (eps_v relative to its largest value).
 
     python tabla_del_manual.py      (the results, in tabla_del_manual.txt)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

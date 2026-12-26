@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A number of a dialog (spec 006, T24 and T26): kept in SI, shown in the
 model's units (``gui.units``) with the unit in the box; a value the user did
@@ -7,7 +7,7 @@ not touch is given back exactly as it was, not through the rounding of what
 is shown. A value that may be missing (E and nu until given, D16) shows
 ``none_text`` at the box's minimum and gives None there.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Where the canvas draws the conditions and the loads of a stage (spec 006,
 T27; RF-15), without Qt.
@@ -22,7 +22,7 @@ T27; RF-15), without Qt.
   a dynamic stage, along their stretch or at their vertex, and the history
   points in every stage.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.13 (spec 006, T11) — the operations on a whole model and its history
 (RF-6 to RF-8), on the core's framework (``ogr_core.api``, ADR-0005).
@@ -84,10 +84,10 @@ class TestUndo:
         ws, pid = _with(_models.tunnel())
         before = ws.get(pid).project.model
         api.call(ws, "project_settings", project_id=pid, units="metric_mpa", title="Túnel",
-                 author="UPCT")
+                 author="A. Author")
         after = ws.get(pid).project.model
         assert (after.units, after.summary.title, after.summary.author) == \
-            ("metric_mpa", "Túnel", "UPCT")
+            ("metric_mpa", "Túnel", "A. Author")
         h = api.call(ws, "project_history", project_id=pid)
         assert h["undo"] == ["Project settings"] and h["redo"] == []
         api.call(ws, "project_history", project_id=pid, action="undo")

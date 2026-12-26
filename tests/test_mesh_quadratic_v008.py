@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.8 (spec 003, T5) — from three-node to six-node triangles (RF-10, D4;
 ogr_fem2d/mesh/quadratic.py), on three-node meshes that already exist: the

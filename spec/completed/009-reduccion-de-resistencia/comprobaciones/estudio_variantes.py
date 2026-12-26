@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The measures of spec 009, T21 and T22, on the slopes with the mesh of each
 case (the owner's decision of 2026-12-06: the finest of family A): what the
@@ -26,7 +26,7 @@ cases' esperado.json ask in «estudios» without a criterion, and D7.
 Each run appends a line to estudios_2026-12-05/<out>.txt with the factor, the
 interval, the reason and the trials, and writes the runs to <out>.json.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 From three-node to six-node triangles (spec 003, RF-10, D4).
 
@@ -33,7 +33,7 @@ anticlockwise gets the mid-side nodes of its sides 0-1, 1-2, 2-3 and 3-0,
 the eight-node element of ``engine/reference/element_q8.py`` (Zienkiewicz
 and Taylor 2000, Fig. 8.10), each on the arc or in the middle as above.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

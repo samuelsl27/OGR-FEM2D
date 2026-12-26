@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Rock columns with horizontal joints under a uniform pressure on top (case
 033, VER-STR-26; spec 015, D16): the rock and the joints in series.
@@ -17,7 +17,7 @@ held vertically, one point of it horizontally. Units MPa and m.
 
 Run: python columna_en_serie.py  (prints the values of case 033)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

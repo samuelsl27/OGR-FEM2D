@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Spec 028, T0b: un prototipo de una dimensión, sin el programa, para comprobar las
 soluciones cerradas de los casos y estimar, ANTES de medir el programa, el error de

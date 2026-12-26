@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The joints that cut the elements (spec 031, XFEM): the geometry. Given a mesh
 of three- or six-node triangles and the polylines of the XFEM joints, this
@@ -62,7 +62,7 @@ joint).
 One tolerance (D4): a point within EPS of a line, in the coordinates of an
 element (whose sides are 1 or sqrt 2 long), is on it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

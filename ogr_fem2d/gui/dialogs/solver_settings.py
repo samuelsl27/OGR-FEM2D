@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The calculation settings (spec 007, T14; D9; the guide, §2, §8, §10): how
 every stage of the model is solved, the same for all its stages.
@@ -43,7 +43,7 @@ results say it.
 consolidation, 1/2 to 1, 1 (backward Euler) by default. It moves the number
 of a consolidation only, and the results say it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

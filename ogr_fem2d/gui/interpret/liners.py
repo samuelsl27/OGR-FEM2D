@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The forces of the liners in the interpretation (spec 013, D13; brought
 forward from spec 016 by the owner): Liners > Liner Forces....
@@ -13,7 +13,7 @@ between two beams is seen. N is COMPRESSION POSITIVE; M positive pulls the
 face on the right of the liner's direction, V = dM/ds (D2): the dialog says
 it, as the diagram's axis does.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

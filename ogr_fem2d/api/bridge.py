@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The live bridge between the MCP server and an open window (spec 006, T34;
 D8), on the core's protocol (``ogr_core.api.bridge``): what names this
@@ -12,7 +12,7 @@ own models otherwise.
 
 No Qt here.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

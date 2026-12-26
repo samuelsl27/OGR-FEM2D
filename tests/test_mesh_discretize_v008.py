@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.8 (spec 003, T4) — step 1 of the mesher: the nodes of every segment
 (RF-2, D5, D10; ogr_fem2d/mesh/discretize.py).

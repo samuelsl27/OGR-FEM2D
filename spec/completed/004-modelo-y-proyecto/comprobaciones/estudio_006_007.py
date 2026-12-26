@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The convergence studies of cases 006 and 007 (spec 004, T16 and T17), and
 the writing of the ``modelo.ogrfem2d`` of cases 005, 006 and 007.
@@ -14,7 +14,7 @@ bound 50 h for h halving, and prints the worst errors of its esperado.json
 with the mesh of its esperado.json, 006 and 007 with the h their esperado.json
 fixes.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

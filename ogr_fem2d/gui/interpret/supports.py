@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The tables and charts of the supports in the interpretation (spec 016, D12;
 RF-6, RF-7): Liners > Liner Table and Charts..., Bolts > Bolt Table and
@@ -19,7 +19,7 @@ Pile Tips..., and View > Support Diagram.
   liners, the joints or the links of the stage, offset normal to each by its
   value, the largest a twentieth of the model.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The diagnosis of spec 007, T7 (rule 6): why u_r(a) of case 002 with psi = 0
 depends on the number of load steps at the level of 1 %, why Crisfield's

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 #
 # The wheel of OGR FEM2D on ONE platform (called by wheels.yml once per
 # platform): built with maturin-action, installed, the whole test suite on

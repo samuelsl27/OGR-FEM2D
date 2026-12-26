@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.74 (spec 019, part A: T1 to T4) — the coupling of the pore water in the
 engine: Biot's consolidation on the six-node triangle with a linear,

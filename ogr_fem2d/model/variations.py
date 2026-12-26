@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The parameters that vary with depth (spec 020, D12, D13): E and c of a
 material, evaluated at every integration point and given to the engine as
@@ -21,7 +21,7 @@ same in both programs). The depth z:
 A value of E <= 0 or of c < 0 at a point is an error with the point, not a
 cut (the draft of the spec: "error, no un recorte").
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

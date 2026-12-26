@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Navigating, measuring and the display options (spec 037, D15 and D16), the
 same in the model's window and in the interpretation: the actions are made
@@ -16,7 +16,7 @@ here for both, over their canvas (``ModelView``, whose modes they are).
 * **Display Options**: ``gui.display``, kept on this machine and applied at
   once to every window open.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

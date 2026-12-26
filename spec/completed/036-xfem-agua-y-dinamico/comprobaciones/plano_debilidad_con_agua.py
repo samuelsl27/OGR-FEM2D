@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Spec 036, T1 (caso 092): la resistencia de la columna del caso 031 (VER-STR-27) con una
 presión de poro constante p en la roca y en la junta.
@@ -20,7 +20,7 @@ sigma_1 total. La presión p = sigma_3 / 2.
 
     .venv/Scripts/python spec/completed/036-xfem-agua-y-dinamico/comprobaciones/plano_debilidad_con_agua.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

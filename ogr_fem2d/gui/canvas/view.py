@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The canvas: the model drawn, and moving about it (spec 006, T21; RF-15;
 guide §3, §4, §6).
@@ -22,7 +22,7 @@ The view draws the session's model again when the session says it changed
 (``refresh``); the stage shown is the one edited (RF-15), chosen in the tabs
 under it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The coupling of the pore water to the skeleton (spec 019): the consolidation
 of Biot and its limit with no time, the undrained response, on the
@@ -55,7 +55,7 @@ values in that order, its forces and its state (the pressure of every
 pressure dof at the start of the step). The element matrices are made once
 per stage with NumPy, the same for every variant of the engine.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

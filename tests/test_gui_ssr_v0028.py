@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.28 (spec 009, T15; RF-12, D11, D15, D18; the guide, §2, §8, §10) — the
 strength reduction in the window: Analysis > Strength Reduction, the mark

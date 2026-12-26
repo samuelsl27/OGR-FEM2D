@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+// Copyright (C) 2026 Samuel Sáez López
 //
 // The linear solver of the Rust variant (spec 011, part of the solver, B1;
 // D2, D6, D8): the global stiffness assembled into the free degrees of
@@ -21,7 +21,7 @@
 //   is a solution that is not finite (a zero pivot faer did not stop at).
 // * The threads are faer's global setting (`set_threads`): one by default.
 //
-// Author: Samuel Sáez López (UPCT)
+// Author: Samuel Sáez López
 
 use faer::linalg::solvers::Solve;
 use faer::sparse::linalg::solvers::{Lu, SymbolicLu};

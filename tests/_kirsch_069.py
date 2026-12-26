@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The reference of case 069 (validacion/casos/069-kirsch-tension-de-campo-incierta/caso.md;
 spec 027, D22) in closed form, without the program (not a test file: the

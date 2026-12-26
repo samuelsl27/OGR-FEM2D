@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.17 (spec 007, T13; RF-3, RF-4, RF-9, RF-10; D2, D10, D11, D12) — what
 the results keep of how each stage was solved, the progress by iteration and

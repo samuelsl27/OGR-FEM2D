@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The thermal analysis of the model (spec 029, part B): the rules of
 ``Model.thermal``, its conditions and its sections, and the translation of
@@ -53,7 +53,7 @@ What each thing of the model becomes, stage by stage (``stages``):
 
 Units: SI (D12), as the engine takes them: m, s, C, W, J.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

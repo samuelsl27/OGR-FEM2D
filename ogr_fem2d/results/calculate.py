@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Calculate a model and write its results; open them, with their state (spec
 005, RF-1 to RF-3; D7, D13; ADR-0003).
@@ -80,7 +80,7 @@ written, valid, and ``/ssr`` ``cancelled``; the calculation says it
 (``ssr_status``). The table of trials and the factor are the same, bit for
 bit, with progress and without it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

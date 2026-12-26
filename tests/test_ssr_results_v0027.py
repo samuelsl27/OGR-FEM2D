@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.27 (spec 009, T11; D14, RF-10) — the strength reduction in the results
 file: ``/ssr`` and its trials, written by ``store.Writer`` and read by

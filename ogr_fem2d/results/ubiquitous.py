@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The factor against slip on planes of a given orientation (spec 025, D8,
 D21): the post-process of ubiquitous joints, and the share of the planes of
@@ -24,7 +24,7 @@ of spec 008 of the point's law, results/strength.py: a definition of this
 program, said as such) or of the joints only. It reads the stresses of the
 results and changes none: it is not in the fingerprint of the model.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

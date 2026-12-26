@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.42 (spec 012, part C: T12 to T14) — the construction by stages in the
 window: each region drawn with its material in the stage shown, the dialog

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The pages of the calculations (spec 032, D8; RF-7): what each one does, the
 scientific sources of its formulas (author and year, as their specs give
@@ -11,7 +11,7 @@ names and years, not translated.
 A test holds every case of ``validacion/casos`` to some topic, and every
 case named here to a folder.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The circular hole in an infinite anisotropic medium under a far-field
 stress (VER-STR-08; spec 022, D19), CHECKED AS AN IDENTITY.
@@ -39,7 +39,7 @@ the point turned back, with its tensors turned (``solution`` does it).
 
 Run it to print the checks: ``python lekhnitskii.py``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

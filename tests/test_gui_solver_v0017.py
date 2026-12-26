@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.17 (spec 007, T14; D9, D10; RF-10; the guide, §2, §4, §5, §8, §10) —
 the calculation settings in the window, and the calculation's window

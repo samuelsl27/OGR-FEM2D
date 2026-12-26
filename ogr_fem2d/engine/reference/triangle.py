@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The isoparametric element, whatever its number of nodes (spec 002, T4):
 what element_t3 (three nodes) and element_t6 (six) have in common, and
@@ -44,7 +44,7 @@ the weight); without it, plane strain (three rows). The local coordinates of
 a point are passed as they are (``*local``); what follows them is given by
 keyword.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

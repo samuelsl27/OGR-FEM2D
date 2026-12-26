@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.154 (spec 037, part E): the deformed shape (D12), the window of the
 charts (D13) and the reference stage (D14).
@@ -19,7 +19,7 @@ Validated against identities (rule 1), not against what the code prints:
 * **D13**: the data of a chart are its series, every number back to the
   same float; the image is written as PNG and as SVG.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

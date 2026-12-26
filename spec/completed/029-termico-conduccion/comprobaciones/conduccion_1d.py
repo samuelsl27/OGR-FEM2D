@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Spec 029, T0b: the closed forms of cases 076 and 077 checked apart, and the
 error that the mesh and the steps of each case put, with a finite element
@@ -13,7 +13,7 @@ that does not depend on the width it is this element of one dimension.
 
 writes conduccion_1d.txt next to it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

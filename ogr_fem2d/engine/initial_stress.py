@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The initial stress fields, computed outside the engine (spec 002, RF-7, D3
 and its amendment; task T8).
@@ -34,7 +34,7 @@ convention, COMPRESSION POSITIVE, and gives the engine's, tension positive
   anything else is refused with the reason, because the engine would turn
   it into a load nobody applied.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

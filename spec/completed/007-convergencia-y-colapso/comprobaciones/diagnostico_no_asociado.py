@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Why Newton stops with psi = 0 on the dense meshes (spec 007, RF-8), and what
 the published remedies do on these two problems. Not a test, and it changes

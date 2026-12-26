@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+// Copyright (C) 2026 Samuel Sáez López
 //! The Rust variant of the engine, module ogr_fem2d._engine (spec 001, T12;
 //! ADR-0001). The Python side is ogr_fem2d/engine/compiled.py, which puts it
 //! behind the common interface (ogr_fem2d/engine/interface.py).

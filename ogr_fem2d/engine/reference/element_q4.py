@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The four-node (bilinear) quadrilateral, isoparametric (spec 021, D2).
 
@@ -31,7 +31,7 @@ weights of Table 9.1 add up to 4, so int f dA = sum_g w_g f det J);
 ``CENTRE``, where Newton starts when the map is inverted; ``local_of`` and
 ``outside`` (``loads.local_coordinates``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

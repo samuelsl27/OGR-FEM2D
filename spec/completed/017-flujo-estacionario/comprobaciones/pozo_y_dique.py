@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The closed forms of cases 039 (VER-GW-15, a well in a confined aquifer) and
 040 (the rectangular dam of Charnyi), spec 017, T0b, each deduced from Darcy
@@ -40,7 +40,7 @@ tests/test_unsaturated_v127.py): L = 20, H1 = 10, H2 = 2 m, k = 1e-5 m/s,
 
 Run: python pozo_y_dique.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

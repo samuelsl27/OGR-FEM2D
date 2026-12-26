@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of the validation cases that have a ``modelo.ogrfem2d`` (spec 004,
 D4), and the comparisons of cases 006 and 007 (not a test file: the runner
@@ -22,7 +22,7 @@ are integers, so the factor 1000 is exact. The comparisons convert the
 engine's stresses back to MPa, the unit of the closed forms of specs 001 and
 002, and to compression positive (D6), here and nowhere else.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

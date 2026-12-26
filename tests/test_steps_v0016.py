@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.16 (spec 007, T4; RF-5, RF-6, D3) — the three ways of stepping a stage:
 equal steps, the load factors given (de Souza Neto et al. 2008, §5.4.1:

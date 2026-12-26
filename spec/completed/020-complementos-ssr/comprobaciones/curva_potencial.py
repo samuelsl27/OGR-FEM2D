@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Spec 020, T0b: the geometry of the power curve as a Mohr envelope (D8), and
 the parameters of the examples of Baker (2003) in it (case 055).
@@ -28,7 +28,7 @@ Pa^(1 - n), b = n, d = T Pa (the ficha's conversion, checked here).
 
 Run: ``.venv/Scripts/python curva_potencial.py``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

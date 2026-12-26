@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.27 (spec 009, T8; RF-7, D9, D12, D18) — the validation of the strength
 reduction in the model: the rules ``ssr``, ``ssr_area`` and

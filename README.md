@@ -108,4 +108,4 @@ Las contribuciones se aceptan con el [CLA](CLA.md) de la suite; antes, lee
 
 ## Licencia
 
-AGPL-3.0-or-later. © 2026 Samuel Sáez López — Universidad Politécnica de Cartagena.
+AGPL-3.0-or-later. © 2026 Samuel Sáez López.

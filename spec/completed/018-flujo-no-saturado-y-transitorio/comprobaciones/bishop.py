@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 VER-CON-09: the effective stress of Bishop over and under the water table
 (case 046, spec 018, D8, D9, D17).
@@ -37,7 +37,7 @@ The parameters of the ficha: alpha = 2.24 1/m, n = 2.286, theta_s = 0.36
 about 0.33, sigma'_v about 3.2 kPa; under the table about 30 kPa at the
 base, 20-22 at the table), and each chi at one suction written out by hand.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

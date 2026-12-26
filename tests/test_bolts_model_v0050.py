@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.50 (spec 014, part B: T6 to T10; D2, D6-D9, D13, D14) — the bolts in
 the model, the file, the translation, the pattern, the operations, the

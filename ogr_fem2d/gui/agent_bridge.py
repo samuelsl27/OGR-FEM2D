@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The window's side of the agent bridge (spec 006, T34; D8): Tools > Agent
 Bridge (MCP) serves the window's model to the program's MCP server, on the
@@ -21,7 +21,7 @@ core's protocol (``ogr_core.api.bridge``, ``api/bridge.CONFIG``).
 * The greeting's working folder becomes the window's when it has none, so
   a relative path means the same in the window as in the MCP server.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

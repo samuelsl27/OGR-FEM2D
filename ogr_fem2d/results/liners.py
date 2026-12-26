@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The forces of the liners in a stage, as the user reads them (spec 013,
 D2, D13): one row per beam, along its liner from its start, with N
@@ -21,7 +21,7 @@ axes (``BeamForces.ends``). What the results file keeps
 its beams (``beam.length``: the chord of an Euler-Bernoulli beam, the arc of
 a curved Timoshenko one).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.63 (spec 017, part A: T1, T2; D3-D5, D8, D9, D11) — the flow in the
 model, the file and the operations.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The insulation of a joint and the n-factor of a temperature, outside the
 program (spec 035, T1).
@@ -30,7 +30,7 @@ program (spec 035, T1).
 
 Run: python juntas_y_factor_n.py  (NumPy); writes juntas_y_factor_n.txt.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

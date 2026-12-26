@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.153 (spec 037, part D): the display options (D15), navigating and
 measuring (D16).
@@ -12,7 +12,7 @@ those of the coordinates said. A measure is the Euclidean distance and the
 angle of atan2 (identity). The options are kept in the preferences and
 restored after each test (rule 5).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

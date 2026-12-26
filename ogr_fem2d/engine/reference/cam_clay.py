@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The modified Cam-Clay law (Roscoe and Burland 1968) as Potts and Zdravković
 write it, with its implicit integration (spec 023; docs/motor/leyes.md).
@@ -75,7 +75,7 @@ Units: consistent (p_ref and G in the stress unit; M, lambda, kappa, N,
 nu, OCR pure numbers). N is the specific volume on the virgin
 consolidation line at p' = p_ref (D3).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

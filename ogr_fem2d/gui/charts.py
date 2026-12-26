@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The window of every chart of this program (spec 037, D13): the queries, the
 curve of the strength reduction, the forces of the supports, the joints,
@@ -22,7 +22,7 @@ its logarithmic scale and its numbers with a point), so that nothing that a
 chart said before is lost. Written here for this program and proposed to
 OGR-GUI (spec 037, D18), which is not touched from here.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

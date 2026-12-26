@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Variant (b) of case 008, the flexible strip under a uniform pressure, with
 the engine's default settings (spec 007, T8; RF-2, D2). Not a test: what it

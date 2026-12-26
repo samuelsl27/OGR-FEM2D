@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Step 1 of the mesher: the nodes of every segment of the geometry (spec 003,
 RF-2, D5 and D10). The result is shown before meshing, and it is what the
@@ -44,7 +44,7 @@ are its two input points, shared with the segments that meet there; the new
 nodes are added after the input points, segment by segment in the order of
 ``geometry.segments``, so the same input gives the same points (D11).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

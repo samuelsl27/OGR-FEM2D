@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The Spanish of this program's interface (spec 006, D3; rule 2), by area,
 added to the suite's ``tr()`` (``ogr_ui.i18n.add_translations``). The
 texts of the pieces of ``ogr_ui`` are its own; the key is the English text.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

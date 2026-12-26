@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The report of a model and of its results, as text or HTML (spec 006, RF-4,
 D17), without Qt.
@@ -40,7 +40,7 @@ reader's language (rule 2). Values are in the units the model shows
 (``ogr_core.units``), with their label; the model keeps m, kN and kPa, and
 the report says so. ``to_text`` and ``to_html`` say the same.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

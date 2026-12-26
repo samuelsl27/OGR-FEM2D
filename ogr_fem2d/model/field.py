@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The initial state of the engine from the model: the stress at every
 integration point and the self weight of every material (spec 004, RF-7,
@@ -39,7 +39,7 @@ and K and Kz are those of the stratum that holds the element's centroid
 (Eq. 13.5 per stratum: the horizontal stress jumps at the contact, and each
 element has its side of the jump).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

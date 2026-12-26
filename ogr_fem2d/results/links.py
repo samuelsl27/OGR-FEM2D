@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The axial links in a stage, as the user reads them (spec 016, D6, D8): per
 owner (a geosynthetic liner, the geosynthetic of an interface, the tip of a
@@ -9,7 +9,7 @@ the plane, as the engine gives it), the strain, its state (elastic, slack,
 at its limit) and whether it is on its residual. What is not installed is
 not there. What the results file keeps (``Results.links``, ``link_stage``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

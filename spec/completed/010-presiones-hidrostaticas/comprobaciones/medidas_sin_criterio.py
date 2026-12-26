@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The measures of spec 010, T16, without a criterion (D16: «medido igual y
 sin criterio»), with the Rust engine in the processes given:
@@ -25,7 +25,7 @@ The solution and the search are those of the slope cases (case 019's
 «fase» and «ssr»). Each run appends a line to
 ``estudios_2026-12-06/<out>.txt``, and the runs go to ``<out>.json``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

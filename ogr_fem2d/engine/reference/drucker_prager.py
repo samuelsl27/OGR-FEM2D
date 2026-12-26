@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Perfectly plastic Drucker-Prager in plane strain: implicit elastic
 predictor / return mapping (spec 008, RF-2, D7).
@@ -61,7 +61,7 @@ Plane strain: the trial stress is three-dimensional with eps_zz = 0; the
 tangent is built on (eps_xx, eps_yy, eps_zz, gamma_xy) and the zz column is
 dropped. Axisymmetry is refused until a case validates it (spec 008, D12).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

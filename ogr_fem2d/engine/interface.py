@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The common interface of the three variants of the engine: Python reference,
 NumPy vectorised and Rust (spec 001, RF-3; ADR-0001).
@@ -44,7 +44,7 @@ not give ``modes`` has them made from ``plastic`` (SHEAR where plastic).
 ``integrate`` is the constitutive integration alone, for the identity at a
 material point and for the measure of criterion 5 of ADR-0001.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The input of the mesher and its validation (spec 003, RF-1; the schema,
 field by field, in docs/malla/entrada.md).
@@ -35,7 +35,7 @@ validate() checks everything at once and raises MeshInputError with every
 problem found, each naming the point, region, segment or setting at fault
 and the rule it breaks (``Problem.rule``, one of RULES).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

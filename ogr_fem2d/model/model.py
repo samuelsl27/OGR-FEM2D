@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The FEM model and its validation (spec 004, RF-1, RF-3, RF-5, RF-6; the
 file, section by section, in docs/modelo/formato.md).
@@ -84,7 +84,7 @@ ModelError with all of them. A model can be valid as a document and still
 not be ready for the engine (a material without E): that the translation
 says (``translate``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

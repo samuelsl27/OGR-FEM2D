@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The drained triaxial test of Potts and Zdravkovic (1999), §9.7.2 (Table
 9.3: v1 = 1.788, lambda = 0.066, kappa = 0.0077, M_J = 0.693, G = 100 p0',
@@ -12,7 +12,7 @@ in each and updated with v exp(-d eps_v) (D5), or constant (the source's
 
     python potts_972.py      (the results, in potts_972.txt)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of cases 084 to 086 (spec 033, T13) through the program: built as
 an engineer would (boundaries, materials with their thermal property and their
@@ -21,7 +21,7 @@ esperado.json (``modelo``), read here and not copied.
 * **087** (VER-THM-12, Johansen's part; spec 033, ampliación, D28): four columns
   of eleven layers, steady at 20 C; Johansen's law with k_s from the quartz.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

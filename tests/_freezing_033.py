@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The closed forms of spec 033 (the phase change and the laws of the thermal
 properties), with their sources, written apart from the program; the
@@ -18,7 +18,7 @@ al. 2021 to all their digits).
   Dai et al. (2019), Eqs. (1)-(7), (12)-(13), Côté and Konrad (2004), Eqs.
   (2)-(4), (8)-(9) and Boulanger-Martel et al. (2018), Eq. (4).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

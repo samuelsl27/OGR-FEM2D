@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The reading of the source checked with its own figure (spec 024, T0b): the
 peaks of |sigma1 - sigma3| of Fig. 7.3 of Vermeer and de Borst (1984), p. 39
@@ -17,7 +17,7 @@ its highest dark pixel (624, 724, 824, 910 and 982).
 
     python figura_73.py      (the results, in figura_73.txt)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

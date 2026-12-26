@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The queries of a results file (spec 005, RF-11 to RF-13 and RF-15; D9,
 D12, D14).
@@ -31,7 +31,7 @@ the jump is shown, not averaged (D9). A displacement, continuous, has one.
 ``View(results, stage)`` keeps what the queries of a stage share (the
 locator, the tensors, the recovered values); the functions take it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

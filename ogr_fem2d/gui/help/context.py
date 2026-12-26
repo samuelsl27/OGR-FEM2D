@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 F1 in a dialog opens the page of what it sets (spec 032, D8; RF-6, H2).
 
@@ -26,7 +26,7 @@ on Linux and on Windows), and 5 ms with the same windows and no filters.
 The filter now finds the window of the model from the window where F1 was
 pressed; before, the window made last answered for every dialog.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

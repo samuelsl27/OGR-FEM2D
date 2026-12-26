@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The axial links (spec 016, D6): a bar between two nodes along a direction,
 that may not resist on one side (SLACK) and may have a limit on the other,
@@ -39,7 +39,7 @@ is lower, the solver marks it and solves the step again (the brittle drop
 of spec 008, D5 bis, as the bars of the bolts, spec 014, D4); when it is not,
 it is perfectly plastic.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

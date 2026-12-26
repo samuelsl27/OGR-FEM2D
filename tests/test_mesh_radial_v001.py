@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.1 (spec 001, T6) — the radial mesh of six-node triangles covers the
 quarter annulus it says, with its curved edges where the circles are, and no

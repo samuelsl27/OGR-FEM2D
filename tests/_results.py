@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Models calculated into a results file, for the tests of spec 005 (not a
 test file: the runner only collects test_*.py).
@@ -13,7 +13,7 @@ test file: the runner only collects test_*.py).
 * ``calculated(model, directory)``: the model written to
   ``directory/modelo.ogrfem2d``, calculated, and its results opened (valid).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

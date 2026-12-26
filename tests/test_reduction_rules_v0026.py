@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.26 (spec 009, T1; D5, D6, D8, D9, D10) — the rules of the shear
 strength reduction, ``engine/reference/reduction.py``.

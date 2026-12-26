@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.14 (spec 006, T29) — the close of part C: case 006 (a strip load on a
 half-space, general mesh) drawn from nothing by the window's actions, as a

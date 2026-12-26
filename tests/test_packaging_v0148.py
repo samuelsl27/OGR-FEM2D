@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.148 (spec 032, part E; D2, D5, D11, D16, D17, D18, D20; RF-1 to RF-5)
 — the installers are this program's.
@@ -90,6 +90,17 @@ class TestTheNamesAndIdentifiers:
         assert BUILD.product_code("1.0.0") != BUILD.product_code("1.0.1")
         assert (BUILD.APP_NAME, BUILD.LINUX_NAME, BUILD.BUNDLE_ID) == (
             "OGR FEM2D", "ogr-fem2d", "org.opengeorock.fem2d")
+
+    def test_the_publisher_is_the_author_and_no_institution(self):
+        # the university is only where the author does the doctorate (the owner, 2026-12-25)
+        iss = (PACKAGING / "windows" / "ogr-fem2d.iss").read_text(encoding="utf-8")
+        wxs = (PACKAGING / "windows" / "ogr-fem2d.wxs").read_text(encoding="utf-8")
+        assert BUILD.PUBLISHER == "Samuel Sáez López"
+        assert "\nAppPublisher=Samuel Sáez López\n" in iss
+        assert 'Manufacturer="Samuel Sáez López"' in wxs
+        for path in (PACKAGING / "README.txt", PACKAGING / "macos" / "welcome.html"):
+            text = path.read_text(encoding="utf-8")
+            assert "UPCT" not in text and "Cartagena" not in text, path.name
 
     def test_nothing_left_of_slip2d_s_names(self):
         left = []

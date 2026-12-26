@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Case 067 (spec 025, D18): the biaxial tests of a jointed rock at the bench,
 with the free shear, against the plane of weakness in closed form; not a
@@ -15,7 +15,7 @@ in the variants with a residual ``sigma1_residual``. A variant is one leg of
 failure of the reference (six with a residual), sigma_3 held, tau = 0 with
 gamma free; its plateau, sigma_1 of the last step.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

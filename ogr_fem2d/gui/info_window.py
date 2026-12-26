@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The report of the model and of its results, in a window (spec 006, T33;
 RF-4, RF-20; D17).
@@ -12,7 +12,7 @@ that language, with ``report.info.to_html`` and ``to_text``, the
 operation's own layout; the operation writes it in English
 (``results_report`` with ``path``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

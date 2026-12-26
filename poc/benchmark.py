@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The measure of spec 001 (RF-8, task T13): what each variant of the engine
 costs, for criterion 5 of ADR-0001 (Rust at least 10 times faster than
@@ -59,7 +59,7 @@ What is measured:
    three variants) and **the linear solution** (SuperLU factorisation and
    one solve), RF-8.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

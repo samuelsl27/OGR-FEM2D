@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The infinite boundary of the model on its mesh (spec 016, D1, D2;
 docs/motor/infinitos.md).
@@ -15,7 +15,7 @@ docs/motor/infinitos.md).
 * **The pole**: the model's, or the centroid of the area of the external
   boundary's polygon (D2), which goes with the result (rule 12).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

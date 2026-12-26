@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The dynamics of a stage (spec 028): its functions of time, the mass, the
 damping, the boundaries that absorb, the column of the free field, the
@@ -55,7 +55,7 @@ with the result.
 
 Units: those of the engine, m, kN, kPa, s: the mass, kN s^2 / m = t.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

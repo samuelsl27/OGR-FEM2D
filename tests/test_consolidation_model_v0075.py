@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.75 (spec 019, part B: T5 to T8) — the coupling to the pore water in the
 model, the file, the translation, the results, the operations and the

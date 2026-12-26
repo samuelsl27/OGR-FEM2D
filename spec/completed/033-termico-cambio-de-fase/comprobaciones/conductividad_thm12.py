@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The conductivity of case 087 (VER-THM-12, Johansen's part), outside the
 program (spec 033, ampliación, D28).
@@ -16,7 +16,7 @@ reference's T12, Eq. 3.2). k_w = 0.6 W/m/C. The four soils of the sheet (Table
 
 Run: python conductividad_thm12.py; writes conductividad_thm12.txt.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.110 (spec 026, part A) — the Hardening Soil law (engine/reference/
 hardening_soil.py) at a point (rule 8), against the closed forms of its

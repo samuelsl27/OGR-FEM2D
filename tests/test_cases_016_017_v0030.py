@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.30 (spec 009, T20; D16) — cases 016 and 017, the pressure of Prandtl
 by strength reduction, with the mesh their study fixed and in the bench

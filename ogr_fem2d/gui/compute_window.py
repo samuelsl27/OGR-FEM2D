@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The calculation's window (spec 006, T30; RF-9 to RF-11, RF-18; D9; the
 guide, §4, §5 and §14).
@@ -36,7 +36,7 @@ runs, and this one follows it by asking ``job_get`` every
 Every text of the window is said through ``tr()``; the engine's own words
 in a failure are quoted as they are.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.16 (spec 007, T7 and T8) — the solver settings of a stage: the
 identities that hold whatever they are, and (T7) that each of them moves

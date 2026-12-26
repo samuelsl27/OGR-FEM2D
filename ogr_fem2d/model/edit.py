@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The edits of a model, as pure functions: a model in, a new model out (spec
 006, RF-1, RF-7). The operations and the interface apply them through
@@ -52,7 +52,7 @@ The mesh is kept: an edit of the geometry makes it the mesh of another
 geometry, which ``translate.context`` refuses to calculate with, saying so
 (spec 004, RF-11; the reference program deleted it, P10).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

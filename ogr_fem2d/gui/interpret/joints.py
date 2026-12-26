@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The joints in the interpretation (spec 015, D8; brought forward from spec
 016, as the liners' and the bolts' were): Joints > Joint Values....
@@ -13,7 +13,7 @@ residual), and the chart of a quantity against the distance
 convention, as the chart's axis does. What is not in the stage is not in
 the table: no data, never a number in its place.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

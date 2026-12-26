@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Non-associated flow and the loss of ellipticity: why RF-8 of spec 007 is a
 finding and not a defect (spec 007, T9; changelog v0.0.16, "RF-8 — Por qué

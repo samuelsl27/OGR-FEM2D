@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Coste A/B de la llamada por iteración de Rust (spec 008, requisito no
 funcional: una ley nueva no hace más lenta la integración de las demás).

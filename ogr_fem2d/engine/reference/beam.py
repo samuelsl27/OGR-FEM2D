@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The beam of the liners (spec 013, D1, D2, D5, D6, D8, D10): its section,
 elastic or by layers, and its two elements, Euler-Bernoulli and Timoshenko,
@@ -57,7 +57,7 @@ Element dofs: (u1, v1, theta1, u2, v2, theta2[, u3, v3, theta3]); a beam of
 three nodes (Timoshenko on a side of a six-node triangle) has them FIRST,
 MIDDLE, LAST, the order of the side (loads.side_nodes).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

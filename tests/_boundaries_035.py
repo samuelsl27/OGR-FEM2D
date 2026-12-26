@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The closed forms of spec 035, typed again from their sources for the tests
 (not imported from the program; the derivations in the spec's ``plan.md``,
@@ -16,7 +16,7 @@ checked in its ``comprobaciones/``):
 * ``steady_surface``: the root of G(Ts) = k (Ts - Tb) / L, a column in a
   steady state under the balance.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

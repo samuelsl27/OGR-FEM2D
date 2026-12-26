@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The mesh studies of cases 059 and 060 (spec 021, T15): the rigid smooth
 footings of cases 008 (Prandtl, Tresca, plane strain) and 010 (Cox et al.,

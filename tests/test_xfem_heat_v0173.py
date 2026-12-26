@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.173 (spec 036, the anomaly 036-12, corrected with the owner's OK of
 2026-12-16) — an XFEM joint does not cut the heat.

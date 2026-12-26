@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.2 (spec 002, T6) — restraints, imposed displacements in totals and
 reactions, stage after stage (analysis.run over model.EngineModel).

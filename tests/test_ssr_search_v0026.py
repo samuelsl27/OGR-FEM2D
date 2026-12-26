@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.26 (spec 009, T2; D1, D2, D18; RF-1, RF-2, RF-4) — the search of the
 critical factor and the sweep, ``engine/strength_reduction.py``, over

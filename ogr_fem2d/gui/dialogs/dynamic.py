@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The dynamic analysis in the window (spec 028, T13; D3, D6-D18, D21-D24; the
 guide, §2, §8, §10, §11): the dialogs of the Dynamic menu, every change an
@@ -26,7 +26,7 @@ stays open.
 * ``NaturalFrequenciesDialog``: the frequencies of a stage, their periods,
   the share of the mass of each mode and its damping ratio.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

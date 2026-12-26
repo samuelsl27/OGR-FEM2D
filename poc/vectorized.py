@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The NumPy variant of the engine (spec 001, RF-3 and T11): the same
 computation as the Python reference, vectorised over all the integration
@@ -25,7 +25,7 @@ there; this module only changes how they are evaluated. Its identity with
 the reference (to 1e-10, at material points and on a mesh) is checked in
 tests/test_numpy_variant_v001.py.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.15 (spec 006, T32) — the queries of the interpretation: a line, a
 polyline, a boundary (on it, or at a distance to one side), every node and

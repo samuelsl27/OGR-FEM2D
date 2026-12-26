@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The forces of the bolts in the interpretation (spec 014, D13; brought
 forward from spec 016, as the liners' were): Bolts > Bolt Forces....
@@ -14,7 +14,7 @@ capacity and its residual drawn, as the program of reference offers. PER
 BOLT, TENSION POSITIVE (D3, D6): the dialog says it, as the chart's axis
 does.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

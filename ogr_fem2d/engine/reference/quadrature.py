@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The integration rules of the elements, in one place (spec 002, T3 and D1;
 the quadrilaterals, spec 021, D3).
@@ -65,7 +65,7 @@ and Owen 2008, §4.1.3, pp. 92-93), the one the sources of plasticity use for
 both; with it the quadratic quadrilateral loses no order of convergence
 (Zienkiewicz and Taylor 2000, §9.11.2, p. 224).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The discrete input of the engine and its validation (spec 002, RF-1 and
 RF-2; rule 11 of AGENTS.md). The schema, field by field, is documented in
@@ -29,7 +29,7 @@ or node and the rule it breaks (``Problem.rule``, one of RULES). What can
 only be found while computing (a singular stiffness, a point load outside
 its element once the element map is inverted) is the solver's to report.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

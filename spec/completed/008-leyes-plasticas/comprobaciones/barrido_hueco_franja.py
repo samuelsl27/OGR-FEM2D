@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Dónde cae el frente de rotura de los casos 011 y 012 según dónde caigan los
 bordes de las celdas de la malla (spec 008, T15; changelog v0.0.22).

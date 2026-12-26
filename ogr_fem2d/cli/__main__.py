@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The command line of OGR FEM2D (spec 006, T15; RF-6): the operations of
 ``ogr_fem2d.api``, from a terminal or a script, without Qt.
@@ -25,7 +25,7 @@ JSON on the standard error, ``{"error": {"code": …, "message": …}}``, with
 exit status 2; any other failure, status 1. Relative paths mean
 ``--workdir`` (the current folder by default).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

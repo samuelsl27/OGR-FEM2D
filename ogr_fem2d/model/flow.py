@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The steady flow of a model, stage by stage, on the mesh of the stage (spec
 017, T3; D1, D3 to D9, D18; the formulation in docs/motor/flujo.md).
@@ -75,7 +75,7 @@ vertex given for the ring goes to the core over 2 pi (``RING``); the
 reactions and the fluxes come back times 2 pi. An infiltration is a
 velocity (m/s), per area: it goes as it is.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Las páginas de los casos de validación (spec 032, D9; RF-10 a RF-12).
 
@@ -27,7 +27,7 @@ del registro que escriben los tests de los casos y el banco
 Sin dependencias: un conversor mínimo de Markdown (títulos, párrafos,
 listas, tablas, código y énfasis) basta para las fichas.
 
-Autor: Samuel Sáez López (UPCT)
+Autor: Samuel Sáez López
 """
 from __future__ import annotations
 

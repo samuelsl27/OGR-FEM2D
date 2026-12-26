@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The rules of the shear strength reduction (spec 009, D5, D6, D8, D9, D10;
 the documentation, docs/motor/reduccion.md).
@@ -37,7 +37,7 @@ material table and the engine does not know it is reduced (rule 11):
 With F = 1 the law is returned itself, bit for bit: arctan(tan x) is not x
 in the last bit, and the trial with F = 1 has to be the stage as computed.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The nodes of a mesh split along its joints (spec 015, D3).
 
@@ -36,7 +36,7 @@ it by identities (the copies are at the place of their node; every side of a
 joint has its two faces on different nodes but at a closed end; the
 triangles keep their area and orientation).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

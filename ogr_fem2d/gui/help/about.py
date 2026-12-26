@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Help > About OGR FEM2D and Help > Check for Updates (spec 032, D5, D19).
 
@@ -13,7 +13,7 @@ Help > About OGR FEM2D and Help > Check for Updates (spec 032, D5, D19).
   are published. **It contacts no server** (RF-4): looking is the reader's
   choice, in their own browser.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def about_text() -> str:
     v = versions()
     return (f"<h3>OGR FEM2D {v['OGR FEM2D']}</h3>"
             + f"<p>{tr('2-D geotechnical analysis by finite elements, part of the OpenGeoRock Suite.')}</p>"
-            + "<p>Samuel Sáez López, Universidad Politécnica de Cartagena (UPCT).</p>"
+            + "<p>Samuel Sáez López.</p>"
             + f"<p>{tr('Core: ogr-core %s. Interface pieces: ogr-gui %s.') % (v['ogr-core'], v['ogr-gui'])}</p>"
             + f"<p>{tr('Licence: AGPL-3.0-or-later. This program comes with no warranty.')}</p>"
             + f"<p>{tr('The source of this version: %s') % source_link()}</p>"

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+// Copyright (C) 2026 Samuel Sáez López
 //! Perfectly plastic Drucker-Prager in plane strain: the twin of
 //! ogr_fem2d/engine/reference/drucker_prager.py, function by function, so
 //! that the two can be read side by side (spec 008, RF-2, D7).

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The field quantities (spec 005, RF-5 to RF-7; D1, D2, D3, D16): the
 catalogue, and each quantity computed from the user's tensors.
@@ -60,7 +60,7 @@ The out-of-plane direction is principal: in a plane problem tau_xz = tau_yz
 = 0, so z is an eigenvector of the stress (JCZ §2.5), and the three
 principal stresses are sigma_1, sigma_3 and sigma_z, ordered (D2).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

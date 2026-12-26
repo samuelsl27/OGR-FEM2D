@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Structured radial mesh of six-node triangles on a quarter of an annulus,
 a <= r <= b, 0 <= theta <= 90 degrees (spec 001, RF-7).
@@ -46,7 +46,7 @@ the checks of the mesh are identities (its area against Archimedes'
 quadrature of the parabola; positive Jacobians), in
 tests/test_mesh_radial_v001.py.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

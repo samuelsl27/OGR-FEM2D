@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.18 (spec 008, T7 and T8; D12, D13) — cases 009 (the strip footing on a
 frictional Mohr-Coulomb, Prandtl's N_c c) and 010 (the circular footing in

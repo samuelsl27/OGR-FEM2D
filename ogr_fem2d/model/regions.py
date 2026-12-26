@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 From the boundaries of a model to its regions (spec 004, RF-1, D15).
 
@@ -41,7 +41,7 @@ points as above; every ring starting at its smallest point index; the
 regions by their outline, the holes by theirs, as tuples. The same model
 gives the same geometry, bit for bit.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

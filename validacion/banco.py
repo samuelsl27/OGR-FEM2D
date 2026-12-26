@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The bench: the validation cases that do not run in the test suite.
 
@@ -29,7 +29,7 @@ tolerances and the comparisons are read from esperado.json; a case that
 fails here is a finding, and the case is not touched (validacion/README.md).
 It exits with 1 if a case fails or does not converge.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

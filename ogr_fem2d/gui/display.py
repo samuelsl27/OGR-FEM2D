@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The display options (spec 037, D15): what the canvases of both windows draw
 and how, kept in the preferences of this machine, not in the model (a model
@@ -14,7 +14,7 @@ coordinates the status bar says; and the grey scale, for printing.
 
 Every option moves something drawn or said; a test shows each (rule 7).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

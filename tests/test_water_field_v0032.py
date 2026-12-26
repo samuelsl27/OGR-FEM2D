@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.32 (spec 010, T7; D6, D16-7) — the gravitational field with the real
 ground surface (``TI-GRAV``) and the water in the gravitational fields.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What the canvas draws of a model, as points (spec 006, T21; RF-15), without
 Qt: the line of every boundary (its arcs as short chords) and every region
@@ -14,7 +14,7 @@ and the canvas says so.
 The chords of an arc are for the picture only: every model value, the mesh
 and the queries keep the arc itself.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

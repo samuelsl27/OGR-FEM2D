@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.38 (spec 011, H1; D22; rules 2, 3, 7, 12) — the regularized path in the
 model, the file, the operations and the window.

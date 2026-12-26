@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The probabilistic analysis (spec 027, D19, D20): its settings, its random
 variables and what its results say. The names are OGR Slip2D's
@@ -23,7 +23,7 @@ after the stages, D18).
   with the threshold of the probability of failure (1 by default, a
   setting of the reading: it changes no calculation).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

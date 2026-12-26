@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The closed form of spec 030 (the thermal strain), with its source; the
 constants are deduced in ``spec/completed/030-termico-acoplado/plan.md`` and
@@ -13,7 +13,7 @@ checked apart from the program in its ``comprobaciones/cilindro_hueco.py``
   (f), with C1 and C2 of p. 412 from sigma_r = 0 at both faces). Tension
   positive, as the book's.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

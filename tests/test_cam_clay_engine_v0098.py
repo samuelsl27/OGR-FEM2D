@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.98 (spec 023, part A) — modified Cam-Clay in the engine
 (engine/reference/cam_clay.py), at a point (rule 8), against its source,

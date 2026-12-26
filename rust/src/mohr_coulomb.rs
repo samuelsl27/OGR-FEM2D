@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+// Copyright (C) 2026 Samuel Sáez López
 //! Perfectly plastic Mohr-Coulomb in plane strain and in axisymmetry (spec
 //! 008, D12: the hoop direction in the place of zz, as SUMC, lines 57-65,
 //! with a 4 x 4 tangent): the twin of

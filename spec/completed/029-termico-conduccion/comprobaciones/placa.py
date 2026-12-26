@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Spec 029, T0b: case 075 (VER-THM-01) apart from the program. The square
 plate of 1 m, its top at 500 C and the other sides at 100 C, solved with
@@ -12,7 +12,7 @@ six-node triangles of the case's fine mesh (h = 1/20).
 
 writes placa.txt next to it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

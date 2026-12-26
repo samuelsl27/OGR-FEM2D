@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The lined circular tunnel in an elastic medium, with the support installed
 as the tunnel is opened ("excavation unloading"), for the case of VER-STR-07
@@ -22,7 +22,7 @@ puts in tension (spec 013, D2 says how the case reads it).
 
 Run: python einstein_schwartz.py  (prints the values of case 025)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

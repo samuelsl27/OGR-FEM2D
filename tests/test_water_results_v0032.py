@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.32 (spec 010, T10; D12) — the water in the results: the pore pressure
 of every point in ``modelo.h5``, the total and the effective stresses and the

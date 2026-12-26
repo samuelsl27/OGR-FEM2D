@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The laboratory bench of the engine (spec 022, D12-D15; docs/motor/ensayos.md):
 tests of a homogeneous state, at a point and in a specimen of a few
@@ -66,7 +66,7 @@ Its strain is then (u(1, 0), v(0, 1), 0, u(0, 1)): eps_x, eps_y and gamma.
 and the strains of the two levels, relative to their scale; above 1e-8 the
 bench is no good and says so.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

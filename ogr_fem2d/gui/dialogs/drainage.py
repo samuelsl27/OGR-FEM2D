@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The coupling of the materials to their pore water (spec 019, D6, D7; the
 guide, §2, §8, §10): Groundwater > Drainage and Pore Water.
@@ -19,7 +19,7 @@ in Groundwater > Stage Times. What it gives is ONE ``drainage_set`` for the
 material shown, only what changed (one step to undo). A refusal is said in
 the dialog, which stays open.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of cases 070 to 074 (spec 028, T15) through the program: built
 as an engineer would (boundaries, materials, conditions, the dynamic
@@ -33,7 +33,7 @@ The closed forms and what is read from a history are in
   arc absorbing, no weight. The histories at r = 20.51, 34.24 and 48.67 m
   on y = 0.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

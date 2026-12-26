@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+// Copyright (C) 2026 Samuel Sáez López
 //! What a triangle of k nodes (k = 3 or 6, one kind per model; spec 002, T4)
 //! needs per integration point, from the derivatives of its shape functions:
 //! the twin of IntegrationPoint.strain, internal_forces, point_stiffness and

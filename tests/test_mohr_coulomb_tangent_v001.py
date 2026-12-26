@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.1 (spec 001, D7) — the consistent tangent of the reference
 Mohr-Coulomb is the derivative of its own stress update, and the principal

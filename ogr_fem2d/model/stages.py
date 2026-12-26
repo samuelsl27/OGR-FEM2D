@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The stages of a model and the edits that depend on them (spec 004, RF-3,
 RF-4, D10).
@@ -32,7 +32,7 @@ is refused when it adds a problem to the model (``refuse_new_problems``),
 not when the model had one before it: a model being drawn is edited too
 (spec 006, T5; until then they asked the whole model to be valid).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A direct shear test with uniform stresses on a joint (case 032, VER-JNT-23;
 spec 015, D16, RF-7): the law of one point of the joint followed along the
@@ -20,7 +20,7 @@ to 1 mm; (3) p = 9 MPa; (4) slip to 2 mm. Units MPa and m.
 
 Run: python corte_uniforme.py  (prints the values of case 032)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

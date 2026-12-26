@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Undo and redo of the edits of a model (spec 004, RF-15).
 
@@ -12,7 +12,7 @@ the one after: the same objects, so the same fingerprint, bit for bit.
 
 An edit that changes nothing leaves no step to undo.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

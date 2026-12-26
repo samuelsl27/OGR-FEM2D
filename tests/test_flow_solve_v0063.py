@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.63 (spec 017, part A: T3; D1, D3, D5, D7, D8, D18) — the flow of a
 model on the mesh of its stage (model/flow.py), with the core's solver.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Starting the interface (spec 006, T20): the application, the theme and the
 language kept on this machine, the guards of the suite, and the window.
@@ -7,7 +7,7 @@ language kept on this machine, the guards of the suite, and the window.
     python -m ogr_fem2d            # the window
     python -m ogr_fem2d modelo.ogrfem2d
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

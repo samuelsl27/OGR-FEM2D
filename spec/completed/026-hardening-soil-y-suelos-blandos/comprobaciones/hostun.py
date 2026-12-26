@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Comparison G of case 068 (spec 026, D18; VER-CNS-01 D4 and D5): the drained
 triaxial tests on loose and dense Hostun sand at sigma_3 = 300 kPa with the
@@ -17,7 +17,7 @@ parameters calibrated (D7) with Eur/E50 the one in brackets.
 
     .venv/Scripts/python spec/completed/026-hardening-soil-y-suelos-blandos/comprobaciones/hostun.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

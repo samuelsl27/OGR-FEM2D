@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.90 (spec 022, part C) — the laboratory bench: a homogeneous state at a
 point and in a specimen of a few elements (engine/laboratory.py), the

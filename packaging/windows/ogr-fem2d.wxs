@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena -->
+<!-- Copyright (C) 2026 Samuel Sáez López -->
 <!--
   Windows Installer package of OGR FEM2D (spec 032, calqued on OGR FEM2D's spec 032), for WiX Toolset v7.
   Build it through packaging/build.py, once per language (en-US.wxl,
@@ -15,7 +15,7 @@
 
   <!-- spec 032: one package for both modes; WixUI_Advanced asks "all users / just for you" -->
   <Package Name="OGR FEM2D"
-           Manufacturer="Samuel Sáez López (UPCT)"
+           Manufacturer="Samuel Sáez López"
            Version="$(var.AppVersion)"
            ProductCode="$(var.ProductCode)"
            UpgradeCode="$(var.UpgradeCode)"

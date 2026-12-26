@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The measures of spec 010, part D (T14 to T16), on the slopes with water:
 cases 022 (both variants) and 023, with the settings of their esperado.json
@@ -23,7 +23,7 @@ the whole interval is within the case's tolerance, the trials and the
 seconds; appended as it goes to ``estudios_2026-12-06/<out>.txt``, and the
 runs at the end to ``<out>.json``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Case 068 (spec 026, D17): the tests of Hardening Soil at the bench against
 the closed forms of its sources (tests/_hardening_soil_026.py); not a test
@@ -15,7 +15,7 @@ the largest strain of the variant (and, at the failure, relative to q_f);
 "E" gives instead the difference of the level and the point (the bench's
 identity).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

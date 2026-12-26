@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The joints in a stage, as the user reads them (spec 015, D8): per joint of
 the model, its pairs of nodes along it from its first vertex, each with its
@@ -13,7 +13,7 @@ installed) is not there: "no data", never a huge number (the program of
 reference writes 1.79769e+308, D07). What the results file keeps
 (``Results.joints``, ``joint_stage``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

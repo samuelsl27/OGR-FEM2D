@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The flow of the results (spec 017, D10; RF-7 to RF-9): what is kept of the
 flow of a stage, its quantities, and the questions asked of it.
@@ -47,7 +47,7 @@ flow of a stage, its quantities, and the questions asked of it.
   (``drawing.Field``): those of the flow, continuous for a quantity of the
   nodes and constant per triangle for one of the triangles.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

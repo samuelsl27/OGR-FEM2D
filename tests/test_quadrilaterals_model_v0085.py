@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.85 (spec 021, part C) — the quadrilaterals and the mapped mesh through
 the program: the model, the file, the calculation, the results, the

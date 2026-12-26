@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 From the model to the input of the mesher and of the engine (spec 004,
 RF-11, RF-12, D3).
@@ -42,7 +42,7 @@ nodes, materials and stages by theirs) are written again with the boundary,
 the vertex, the region, the material or the stage they come from, the
 original kept after it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.21 (spec 008, D5 bis; T9) — the brittle drop to residual as the SOLVER
 does it: the marks frozen inside the iterations of an increment, the

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.160 (spec 033, ampliación, D28) — case 087 through the program: Johansen's
 conductivity of the four soils of VER-THM-12, with k_s from their quartz

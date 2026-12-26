@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The main window of OGR FEM2D (spec 006, T20; RF-13, RF-21; D4, D13).
 
@@ -18,7 +18,7 @@ The main window of OGR FEM2D (spec 006, T20; RF-13, RF-21; D4, D13).
   its own (``ask_open_path``, ``confirm_discard``), so that a test drives
   the window without a modal dialog.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

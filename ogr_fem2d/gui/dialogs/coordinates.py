@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The table of coordinates (spec 006, T22; D10): the vertices of a boundary
 typed as rows of X and Y, which the reference program's prompt opened with
@@ -9,7 +9,7 @@ A cell takes a number with a point as its decimal mark, never a comma (D12,
 modified by the owner on 2026-11-28); an empty row is skipped; a cell that
 is not a number is said, naming its row, and no point is taken.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Write ``THIRD-PARTY-NOTICES.md`` (spec 032, D5; RF-3): every library the
 frozen program carries, with its licence and where its source is.
@@ -20,7 +20,7 @@ And one written here: the native libraries that come inside those wheels
 ``tests/test_help_v0145.py`` holds the file to ``Cargo.lock`` and to the
 distributions the program imports.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

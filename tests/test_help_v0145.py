@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.145 (spec 032, part B; D5, D7, D8, D19; RF-3, RF-4, RF-6, RF-7, RF-9)
 — the help covers the program, and says it in both languages.
@@ -263,6 +263,9 @@ class TestTheHelpMenu:
         assert about.source_link() == \
             f"https://github.com/samuelsl27/OGR-FEM2D/tree/v{ogr_fem2d.__version__}"
         assert about.source_link() in text
+        # the university is only where the author does the doctorate
+        assert "Samuel Sáez López" in text
+        assert "UPCT" not in text and "Cartagena" not in text
 
     def test_the_tree_holds_every_page_once(self):
         keys = [k for k, _t, _b in hp.PAGES]

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.8 (spec 003, T11-T12, the parts that do not wait for the core) — what
 FEM2D hands to the quality triangulation (ogr_fem2d/mesh/pslg.py) and the

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.128 (spec 028, T15; D26) — cases 070 to 074, the dynamic analysis of
 the whole program against the closed forms (validacion/casos/070 to 074,

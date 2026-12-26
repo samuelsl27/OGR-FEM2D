@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The operations on the results of a model (spec 006, T14; RF-6; spec 005):
 their state, the queries, the summary by stage, the table, the report and
@@ -26,7 +26,7 @@ a query, the summary, the table, the field and the yielded points of a
 trial are those of its fields, as of a stage (its displacement from the
 start of its stage, D14).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

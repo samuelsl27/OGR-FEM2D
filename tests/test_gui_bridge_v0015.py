@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.15 (spec 006, T34; D8) — the agent bridge: Tools > Agent Bridge (MCP)
 serves the window's model to the MCP server, on the core's protocol.

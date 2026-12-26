@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The operations of the water of a model (spec 010, D3; T5 and T8): its water
 tables and piezometric lines, the water of each material, the water settings
@@ -12,7 +12,7 @@ mesh (``water_surface_set``, ``water_surface_delete``). The meaning of
 every value is the core's (``ogr_core.hydraulic.water_rules``), the same as
 in OGR Slip2D (P07). Values in m, kPa and kN/m3.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

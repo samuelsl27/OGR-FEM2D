@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The expected values of case 024 (spec 012, D11): Salençon's hole with an
 internal pressure p_i, the closed forms of spec 001 with their ``PI``.

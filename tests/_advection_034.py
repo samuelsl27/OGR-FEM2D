@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The closed forms of spec 034, typed again from their sources for the tests
 (not imported from the program):
@@ -13,7 +13,7 @@ The closed forms of spec 034, typed again from their sources for the tests
 * the advection matrix of a three-node triangle, by its definition int N_i q
   . grad N_j dA with the integral of N_i over a triangle, A / 3.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

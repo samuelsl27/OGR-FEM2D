@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The study of the steps of case 065 (spec 023, T8), by the protocol its
 esperado.json wrote before measuring: n equal substeps per row of the
@@ -12,7 +12,7 @@ with n substeps (minutes).
 
     python estudio_065.py [--specimen n]      (the results, in estudio_065.txt)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

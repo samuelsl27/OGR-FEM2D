@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The strains at the integration points, B u (spec 005, D6).
 
@@ -23,7 +23,7 @@ engine's, point by point, and the product is written with NumPy so that the
 The points of an element that is not active in the stage get NaN: they have
 no strain, as they have no stress (RF-9).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

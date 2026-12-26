@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The XFEM joints on their way to the engine (spec 031, D2, D5, D11): the
 geometry of mesh/xfem.py turned into what the engine receives, the points of
@@ -13,7 +13,7 @@ eta): one point (the centre) with three-node triangles, the three of the
 quadratic rule with six (Wells 2001, Sec. 5.4.3; Zienkiewicz and Taylor
 2000, Table 9.2). The weights of an element add up to 1, as its rule's.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

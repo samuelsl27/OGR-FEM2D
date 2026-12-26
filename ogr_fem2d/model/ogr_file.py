@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The ``.ogrfem2d`` file (spec 004, RF-13; ADR-0004; section by section in
 docs/modelo/formato.md).
@@ -182,7 +182,7 @@ mesh, D3). Floats are written as Python writes them, the shortest text that
 reads back to the same number, so writing what was read gives the same
 bytes.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

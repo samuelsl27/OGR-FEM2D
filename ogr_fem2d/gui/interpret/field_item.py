@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A field on the canvas, in ONE item (spec 006, T31; D11, D15): the bands of
 ``drawn.draw`` filled with their colours and its iso-lines, as paths in
 model coordinates, so a zoom or a pan only paints them again (with the
 mesh of case 005, 20 502 vertices) and never contours again.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

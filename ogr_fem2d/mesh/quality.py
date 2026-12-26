@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The quality of a mesh, element by element and in summary (spec 003, RF-12,
 D7).
@@ -29,7 +29,7 @@ D15), and the summary says which.
 These are notes (rule 12): they use acos and sqrt, and nothing in the mesh
 depends on them.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

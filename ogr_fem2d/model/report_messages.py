@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The lines of the report of a model and of its results (``report/info.py``)
 and of what decides the result (``translate.deciding_values``), each with a
@@ -14,7 +14,7 @@ code and values, so that the window says it in the reader's language.
 What the user wrote (a title, a name, an id) and the numbers are values,
 never translated.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

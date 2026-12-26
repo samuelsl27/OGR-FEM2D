@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The flow of the model (spec 017, T10 and T11; D3 to D5, D8, D9, D11, D13):
 the dialogs of Groundwater.
@@ -24,7 +24,7 @@ the dialogs of Groundwater.
 Small numbers (a permeability of 1e-8 m/s) are typed as text, in any form
 Python reads (``2e-6``). A refusal is said in the dialog, which stays open.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

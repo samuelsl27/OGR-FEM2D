@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.14 (spec 006, T25) — the mesh in two steps: its settings, discretize,
 mesh, reset; its drawing and its notes (RF-14, RF-20; spec 003; P10).

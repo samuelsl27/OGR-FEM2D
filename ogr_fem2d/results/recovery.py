@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 From the integration points to the nodes: superconvergent patch recovery,
 material by material (spec 005, RF-8, RF-9; D5).
@@ -58,7 +58,7 @@ The result is per element node, ``values[e, a]``: continuous within a
 material, a value per material at a contact; NaN for the elements that are
 not active.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

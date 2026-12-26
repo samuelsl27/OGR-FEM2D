@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The water that freezes in a material (spec 033): its unfrozen fraction, its
 heat capacity, its enthalpy with the latent heat, and the conductivity of the
@@ -51,7 +51,7 @@ used). **Frozen** is f < 1.
 
 Units: SI (spec 029, D12): m, s, C, W, J, kg.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

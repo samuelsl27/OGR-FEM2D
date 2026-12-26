@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Consistent nodal forces of the loads (spec 002, RF-6 and T7).
 
@@ -47,7 +47,7 @@ in s, the normal force per ds is t_n (dy, -dx) and the tangential one
 t_t (dx, dy), both already multiplied by |dx/ds|. t_n > 0 pulls (tension
 positive); a pressure is t_n < 0.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

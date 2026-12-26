@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.102 (spec 024, part A) — the hardening-softening Mohr-Coulomb of
 Vermeer and de Borst (1984) in the engine (engine/reference/

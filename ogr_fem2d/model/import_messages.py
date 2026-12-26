@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The lines of the report of a conversion (``import_slip2d``, ``import_dxf``),
 each with a stable code (spec 006, decided on 2026-11-25; rule 2).
@@ -10,7 +10,7 @@ agent read it as before, and it also carries its code and values, so that
 the window says it in the reader's language. The operations' catalogue
 (``api.messages.FEM_MESSAGES``) includes this one.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

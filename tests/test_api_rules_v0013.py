@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.13 (spec 006, T18) — rules 7 and 12 on what part B adds: every option
 of an operation moves what it says it moves, and what decided a result goes

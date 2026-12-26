@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The models of the cases of spec 016 (not a test file: the runner only
 collects test_*.py).
@@ -20,7 +20,7 @@ collects test_*.py).
 
 Units: kPa, kN, m (034, 036, 037); MPa, m (035 and STR-21, as cases 025 and 029).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

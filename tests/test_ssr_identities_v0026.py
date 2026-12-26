@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.26 (spec 009, T6; RF-6, D8, D11, D12) — the identities of the strength
 reduction in the engine, on a coarse slope with its weight loaded from zero

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The dialogs of editing the boundaries selected (spec 037, D9, D10), adapted
 from OGR Slip2D's (``ogr_gui/dialogs/boundary_dialogs.py``: Scale, Rotate,
@@ -10,7 +10,7 @@ Every length is in the units shown (``units``), as the X, Y field and the
 table of coordinates; the window turns it into metres. Every value is read
 with a point as its decimal mark (006, D12).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

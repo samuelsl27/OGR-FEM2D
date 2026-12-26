@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.16 (spec 007, T3) — what the loop of a stage tells and how it stops:
 the progress by iteration and the stop between iterations (D10), every

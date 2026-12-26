@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The infinite elements of the outer boundary in the engine (spec 016, T1,
 T3, T4; D1-D3; docs/motor/infinitos.md).
@@ -28,7 +28,7 @@ sign of d/deta in ``derivatives``; the starting force left at nought; the
 resultant without that of R0; a piece with an infinite element taken as
 free.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

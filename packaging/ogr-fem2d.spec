@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 # PyInstaller spec of OGR FEM2D (spec 032, D2; from OGR Slip2D's, its spec 011).
 # Run it through packaging/build.py, which sets OGR_FEM2D_ICON and checks the
 # result. One folder (onedir): Qt and PySide6 stay as separate, replaceable

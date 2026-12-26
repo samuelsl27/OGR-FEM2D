@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The lined tunnel of spec 013 (tests/_lined.py) with a STRUCTURAL INTERFACE
 between the liner and the ground (spec 016, D4, D9), for the tests (not a
@@ -15,7 +15,7 @@ carry the hole in the first stage).
 
 Units of the case: MPa and m.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

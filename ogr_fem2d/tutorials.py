@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The tutorials (spec 032, D10; RF-8): three models of our own, each built
 step by step **by the operations of the menus it names**, so that its page
@@ -19,7 +19,7 @@ so its tolerance is its own, not a case's; rule 9).
 No Qt here: the command line, the tests and the frozen program's
 self-test use it as the help does.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

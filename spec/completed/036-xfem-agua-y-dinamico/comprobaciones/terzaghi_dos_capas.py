@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Spec 036, T1 (caso 094): la columna de Terzaghi del caso 048 drenada arriba y abajo y
 partida por una junta horizontal IMPERMEABLE en y = Y_J (la junta XFEM en una fase
@@ -18,7 +18,7 @@ Las fases del caso: Tv de la capa de arriba (L = H - Y_J) = 0.05, 0.2 y 0.5.
 
     .venv/Scripts/python spec/completed/036-xfem-agua-y-dinamico/comprobaciones/terzaghi_dos_capas.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

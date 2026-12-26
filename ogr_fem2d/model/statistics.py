@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The random variables of the probabilistic analysis and the samples they
 give (spec 027, D1-D4, D9, D11, D13-D15; the plan, «Formulación»), without
@@ -48,7 +48,7 @@ the engine: what the model's ``statistics`` (``model.Statistics``) asks.
   model is a value and is never touched, RF-6), and the analysis off (a
   sample is a deterministic calculation).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

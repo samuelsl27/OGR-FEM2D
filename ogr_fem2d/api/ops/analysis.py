@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Calculating a model, as a job in a child process (spec 006, T13; RF-9 to
 RF-12): ``analysis_run`` starts it, ``job_get`` says where it is (with its
@@ -22,7 +22,7 @@ changed since: the results are written beside the file, with the file's
 fingerprint), a model that is not valid, without a mesh or with the mesh of
 another geometry, or with a material without E or nu.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

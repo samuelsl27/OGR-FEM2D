@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The error of the implicit return of D9 in the drained triaxial test under
 load control, estimated before measuring the program (spec 023, T0b; the
@@ -14,7 +14,7 @@ n equal substeps per row: the largest relative error of eps_a in the rows.
 
     python error_a_priori.py      (the results, in error_a_priori.txt)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

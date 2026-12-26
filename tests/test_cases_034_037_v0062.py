@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.62 (spec 016, T17, T18; D16) — the cases of the infinite boundary, the
 structural interface and the pile, with the meshes of their studies
@@ -32,7 +32,7 @@ structural interface and the pile, with the meshes of their studies
 The numbers of each case, its study and its findings, in its
 esperado.json and in CHANGELOG_v0.0.62.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

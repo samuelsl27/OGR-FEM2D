@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Blocks with bolts for the engine (spec 014), not a test file: the runner
 only collects test_*.py.
@@ -16,7 +16,7 @@ only collects test_*.py.
 The closed solutions are those of spec/completed/014-bulones/comprobaciones/
 barra_interfaz.py. Units: MN and m.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

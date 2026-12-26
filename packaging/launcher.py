@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Entry script of the frozen OGR FEM2D (spec 032, D2; as OGR Slip2D's).
 
 * A frozen program has no ``python -m``. The core's jobs start their child

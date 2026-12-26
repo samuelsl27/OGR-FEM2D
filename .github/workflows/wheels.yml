@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 #
 # Wheels of OGR FEM2D (spec 001, RF-9, task T14; ADR-0001, criterion 3): one
 # abi3 wheel per platform (Python >= 3.11), built with maturin-action on

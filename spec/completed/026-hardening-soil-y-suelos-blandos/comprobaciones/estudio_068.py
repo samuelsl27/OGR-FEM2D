@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The study of case 068 (spec 026, T9): every variant at every level, its
 worst error against the closed form of the source (or, in E, the
@@ -7,7 +7,7 @@ difference of the specimen and the point), written to estudio_068.txt.
 
     .venv/Scripts/python spec/completed/026-hardening-soil-y-suelos-blandos/comprobaciones/estudio_068.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

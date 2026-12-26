@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The water of a model for the engine (spec 010, T6; D2, D4, D5, D7 to D11):
 the pore pressure of every integration point, the unit weight of every point
@@ -63,7 +63,7 @@ this program's is how the data are FOUND:
   ``model/suction.py``, the one place of the conversion), the points
   counted (``suction_taken``); without a chi, max(p, 0) as above.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.45 (spec 013, part A: T1 to T4; D1, D2, D5-D8, D10, D11) — the beam
 of the liners in the engine, alone: its elements, its section, and the

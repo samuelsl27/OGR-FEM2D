@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The transient of case 090 outside the program (spec 035, T1b), written before
 the program is measured.
@@ -23,7 +23,7 @@ step). One dimension, linear elements, the contact element h_j [[1, -1], [-1,
 
 Run: python caso_090_transitorio.py  (NumPy, SciPy); writes caso_090_transitorio.txt.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

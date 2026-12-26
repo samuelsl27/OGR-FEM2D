@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The diagnosis of spec 007, T2 (D5, 1; rule 6): where and why Newton fails
 with psi = 0 in the two meshes that spec 001 left without convergence, and

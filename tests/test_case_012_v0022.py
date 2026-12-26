@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.22 (spec 008, T15; D5 bis, D12, D13) — case 012, the circular hole in an
 elastic-brittle-plastic Hoek-Brown medium (ficha VER-STR-03), against the

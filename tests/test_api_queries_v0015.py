@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.15 (spec 006, T32) — what a query refuses is refused saying it (RF-7):
 a line with two points the same, n < 2, a distance on

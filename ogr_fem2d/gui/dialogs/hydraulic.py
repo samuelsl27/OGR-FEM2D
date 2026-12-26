@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The water of the materials (spec 010, T12; D3, D8, D11; the guide, §2, §8,
 §10): Groundwater > Hydraulic Properties.
@@ -20,7 +20,7 @@ What it gives is ONE ``hydraulic_set`` for the material shown, only what
 changed (one step to undo). A refusal is said in the dialog, which stays
 open. The saturated unit weight, K and Kz are in Define Materials.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

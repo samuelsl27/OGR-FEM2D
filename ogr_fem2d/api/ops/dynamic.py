@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The dynamic analysis (spec 028, T12): its stages, its settings, its
 functions of time, its loads, its boundaries and its history points; the
@@ -11,7 +11,7 @@ The order of the work: ``dynamic_settings`` with the step of time,
 ``time_function_set`` (or ``time_function_import``, a record), then
 ``dynamic_load_set``, ``dynamic_boundary_set`` and ``history_point_add``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

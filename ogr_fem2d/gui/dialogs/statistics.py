@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The probabilistic analysis (spec 027, T8; D1, D3, D4, D9, D11, D13-D15; the
 guide, §2, §8, §10, §11): Statistics > Probabilistic Settings and Statistics
@@ -26,7 +26,7 @@ guide, §2, §8, §10, §11): Statistics > Probabilistic Settings and Statistics
   chosen away (``random_variable_delete``). A refusal is said in the dialog,
   which stays open.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

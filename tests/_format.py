@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What each version of the ``.ogrfem2d`` format adds, taken back off, for the
 tests that read a file of an earlier version (not a test file: the runner
@@ -48,7 +48,7 @@ and 33 (spec 034, D12) ``advection`` in the thermal settings (``without_33``), a
 of a thermal condition, ``grid`` in the thermal property of every material and ``insulation``
 and ``conductance`` in every joint property (``without_34``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

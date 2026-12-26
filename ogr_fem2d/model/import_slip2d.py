@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Opening a ``.ogr`` of OGR Slip2D: its model converted to a FEM model, with a
 report of what came, what did not and what was put by default (spec 004,
@@ -69,7 +69,7 @@ unsaturated strength (phi_b), the other boundaries of limit equilibrium,
 supports, the excess pore pressure of the seismic load and the records,
 searches and methods, statistics.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

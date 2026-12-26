@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.121 (spec 027, ampliación, T15-T16; D29-D33) — reading the extension:
 mu + k sigma and the range at three sigmas, the curve of error, the

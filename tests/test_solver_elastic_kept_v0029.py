@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.29 (spec 011, A3; D3) — the elastic stiffness of a stage and its
 factorisation kept, inside a scope of ``solver.elastic_kept``, for the next

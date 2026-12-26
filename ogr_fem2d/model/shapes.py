@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Arcs and circles as the segments of a boundary (spec 006, RF-3, D10).
 
@@ -27,7 +27,7 @@ points, a point turned about a centre), with no source to cite; the tests
 check it by identities: every vertex on its circle, the area of a circle of
 four arcs equal to pi r^2 through the model's own region areas.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

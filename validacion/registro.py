@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 El registro de lo que mide cada caso de validación en una versión (spec 032,
 D9; RF-10 a RF-12).
@@ -27,7 +27,7 @@ versión y el commit; y vuelve a lanzar lo que el test lanzó. Un archivo por
 test y caso: dos tramos del runner no chocan. El banco anota igual, con
 ``anota``. ``validacion/paginas.py`` lee la carpeta.
 
-Autor: Samuel Sáez López (UPCT)
+Autor: Samuel Sáez López
 """
 from __future__ import annotations
 

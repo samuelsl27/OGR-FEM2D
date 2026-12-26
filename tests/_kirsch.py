@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The closed forms of spec 003 (comprobaciones/soluciones_cerradas.py), loaded
 by their path under a name of their own: specs 001 and 002 have modules of

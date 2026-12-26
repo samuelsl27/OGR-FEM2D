@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.52 (spec 014, T14, T15; D15) — the cases of the bolts, with the meshes
 of their studies (validacion/casos/027-…, 028-…, 029-…).

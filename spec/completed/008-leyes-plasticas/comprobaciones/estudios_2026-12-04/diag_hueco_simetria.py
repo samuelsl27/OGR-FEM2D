@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Por qué los huecos frágiles 011 y 012 no dan la solución (spec 008, T9 y
 T15, el hallazgo): la misma ley y el mismo solver con la simetría axial
 impuesta, con una malla que la conserva y con la malla de los estudios.

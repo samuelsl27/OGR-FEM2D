@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.19 (spec 008, T13 and T14; RF-3, RF-5, RF-7, D5, D8; rule 8) — the
 generalized Hoek-Brown law at a Gauss point.

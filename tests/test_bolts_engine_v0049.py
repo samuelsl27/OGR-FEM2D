@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.49 (spec 014, part A: T1, T3; D2, D3, D11, D15) — the bolt in the
 engine: its bar, its tie to the rock and its interface, against exact

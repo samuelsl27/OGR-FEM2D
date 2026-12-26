@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A bar bonded to a rigid medium by a linear interface with a strength, pulled
 at its head and free at its tail: the closed solution of the equation of the
@@ -29,7 +29,7 @@ s = 0), N(0) = F, N(L) = 0, omega = sqrt(k / EA):
 
 Run: python barra_interfaz.py  (prints the values of cases 027 and 028)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

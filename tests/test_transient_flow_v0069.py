@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.69 (spec 018, part A: T4; D2, D4, D5, D13, D19, rule 7) — the
 transient flow on the mesh (model/flow.py), each against its closed form

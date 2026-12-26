@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.26 (spec 009, T3; D4) — one stage solved again from a given state,
 ``analysis.stage_from``: what a trial of the strength reduction is (the

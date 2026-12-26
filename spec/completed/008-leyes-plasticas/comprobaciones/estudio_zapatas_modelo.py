@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 El estudio de malla de los casos 013, 014 y 015: las zapatas de los casos
 008, 009 y 010 con la malla general y por el modelo (spec 008, T21).

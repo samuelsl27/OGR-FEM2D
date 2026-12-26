@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.60 (spec 016, part C: T9 to T13; D2, D4-D8, D12, D13) — the
 structural interfaces, the piles, the geosynthetics and the infinite

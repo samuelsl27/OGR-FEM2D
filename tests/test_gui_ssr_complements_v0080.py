@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.80 (spec 020, part C: T9, T10; D17) — the seismic, the tension cracks,
 the power curve and the variations with depth in the window.

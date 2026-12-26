@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The power curve as a law: a Mohr envelope with a flow rule, perfectly
 plastic, in plane strain (spec 020, D8-D11; docs/motor/leyes.md).
@@ -43,7 +43,7 @@ With b = 1 it is Mohr-Coulomb with phi = arctan a, c = a d, psi = r phi and
 no tension cut-off (the identity of rule 8). The strength reduction (D11):
 a / F, the rest unchanged (reduction.py).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

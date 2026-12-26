@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The eight-node (quadratic, serendipity) quadrilateral, isoparametric (spec
 021, D2).
@@ -35,7 +35,7 @@ which disappears when two or more are assembled.
 What a shape tells ``triangle.py`` besides its functions, as the
 four-node quadrilateral (``element_q4``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

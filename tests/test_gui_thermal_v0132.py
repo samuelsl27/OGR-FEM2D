@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.132 (spec 029, part C, T8 and T9; D22; the guide, §2, §4, §6, §8, §10,
 §11) — the heat in the window: the Thermal menu and its dialogs, the marks

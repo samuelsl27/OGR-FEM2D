@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The mesh studies of cases 016 to 021 (spec 009, part D, T20 to T22; D16):
 the strength reduction of each case, variant, family and size h, with the
@@ -15,7 +15,7 @@ Written as it goes to ``<out>.txt`` (one block per run) and at the end to
     python estudio_malla.py <case-prefix> [--workers 16] [--h 0.5 0.25] [--families A B]
                                           [--out name]
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The ultimate head load of the pile of VER-STR-31 (case 036, spec 016, T0b).
 
@@ -21,7 +21,7 @@ by perimeter / (2 S), the tip by 1 / S; the head load per pile, / S.
 
 Run: python fuste_coulomb.py
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

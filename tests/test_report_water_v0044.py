@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.44 — the report of a model with water surfaces (found in spec 012,
 v0.0.41; corrected with the owner's OK of 2026-12-07).

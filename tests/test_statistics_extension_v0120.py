@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.0.120 (spec 027, ampliación, T12-T14; D27-D29, D33, D34) — the point
 estimates with correlation, the weighted accumulators, the statistics of the

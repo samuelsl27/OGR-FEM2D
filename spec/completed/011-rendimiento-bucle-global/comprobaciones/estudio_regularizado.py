@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The study of the defaults of the regularized path (spec 011, G3; D19), by
 the protocol written before measuring in docs/changelog/CHANGELOG_v0.0.37.md

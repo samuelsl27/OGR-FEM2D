@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 VER-GW-23: the transient flow in a fully confined aquifer (case 045, spec
 018, D17).
@@ -24,7 +24,7 @@ that reading is the one.
 **The check** (independent): Crank-Nicolson finite differences on the
 finite aquifer (h0 held at x = 100 ft), against the closed form.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

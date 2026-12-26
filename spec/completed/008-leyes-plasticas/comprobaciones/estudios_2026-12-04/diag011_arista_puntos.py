@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Caso 011 como franja en axisimetría (32 elementos): a qué distancia de la
 arista sigma_z = sigma_theta queda cada punto marcado (spec 008, T9, el
 hallazgo). Desde comprobaciones/. La cuenta «arista» de diag_hueco_simetria

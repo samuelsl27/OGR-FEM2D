@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The closed solutions of the queries of cases 005, 006 and 007 (their
 ``comparaciones_consulta``), as the error of one row over the scale its
@@ -21,7 +21,7 @@ Values are in the units kept (m, kPa), compression positive as the
 queries give them; ``EXACT[name]()`` is the closed form at (x, y) and the
 scales of the case's tolerances.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 
