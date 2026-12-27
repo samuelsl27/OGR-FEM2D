@@ -17,7 +17,7 @@ la cabecera de los archivos.
 
 ## Qué queda
 
-- **Un proyecto nuevo sigue naciendo con la empresa «UPCT», y el pie del informe la nombra**: los dos textos vienen
-  de OGR-Core, y este programa fija la `v0.2.26`. OGR-Core ya lo tiene corregido en su `main`; aquí llega al subir
-  la fijación a la versión que lo lleve.
+- **Corregido en la v0.0.181**: aquí se decía que un proyecto nuevo de este programa nacía con la empresa «UPCT» y
+  que el pie de su informe la nombraba. No es así. Eso pasaba con el resumen y el informe de OGR-Core, que este
+  programa no usa: tiene los suyos, sin campo de empresa.
 - El motor no cambia: en `rust/` solo cambian las cabeceras.
