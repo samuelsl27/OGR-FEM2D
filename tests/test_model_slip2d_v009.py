@@ -95,6 +95,27 @@ class TestTheGeometry:
         assert translate.mesh(m).mesh.elements
 
 
+class TestAnExternalThatFoldsBack:
+    """v0.0.181 (ogr-core v0.2.36, D526 of OGR Slip2D): a file saved with an
+    external boundary that crosses or touches itself and has no single ground
+    to give is refused with this program's message. With the core v0.2.26
+    the region builder failed inside (``'MultiPolygon' object has no attribute
+    'exterior'``)."""
+
+    def test_refused_with_its_message(self):
+        for ring in ([(0, 0), (10, 0), (10, 10), (4, -2), (0, 10)],            # crosses
+                     [(0, 0), (20, 0), (20, 10), (10, 0), (0, 10)]):           # a vertex on a side
+            p = Project("talud")
+            p.boundaries.append(Boundary(polyline=Polyline([V(*xy) for xy in ring], closed=True),
+                                         btype=BoundaryType.EXTERNAL))
+            try:
+                _open(p)
+            except md.ModelError as err:
+                assert "the Slip2D model has no external boundary or no regions" in str(err), (ring, err)
+            else:
+                raise AssertionError(f"imported: {ring}")
+
+
 class TestTheMaterials:
     def test_no_e_nor_nu_until_given(self):
         assert [(x.name, x.E, x.nu, x.unit_weight) for x in MODEL.materials] == [
