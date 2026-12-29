@@ -89,6 +89,7 @@ class TestItSolves:
         got = ls.solve(rhs)
         assert np.allclose(got, want, rtol=1e-9, atol=1e-12 * np.abs(want).max())
         assert ls.factorize(k.data) == 0 and np.array_equal(ls.solve(rhs), got)  # same bits
+        assert ls.nnz == k.tocsr()[free][:, free].nnz               # what it says it holds
 
     def test_a_tangent_that_is_not_symmetric(self):
         law = MohrCoulomb(ft.E, ft.NU, ft.C, np.radians(30.0), 0.0)

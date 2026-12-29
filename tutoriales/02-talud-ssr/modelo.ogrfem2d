@@ -1,7 +1,7 @@
 {
   "format": "ogr-fem2d",
-  "format_version": 34,
-  "written_by": "OGR FEM2D 0.0.167",
+  "format_version": 35,
+  "written_by": "OGR FEM2D 0.0.185",
   "summary": {
     "title": "Tutorial 2",
     "author": "",
@@ -90,7 +90,9 @@
         "1": false
       },
       "materials": null,
-      "released": null
+      "released": null,
+      "materials_under": null,
+      "excavated_under": null
     }
   ],
   "field_stress": {
@@ -275,7 +277,8 @@
     "max_size": null,
     "size": 1.0,
     "elements": null,
-    "windows": []
+    "windows": [],
+    "integration": "reduced"
   },
   "mesh": {
     "source": "b17ae30ac4929dcb015f57968f4f69cf815da41cd1730b28a35a2a3f653a6d25",

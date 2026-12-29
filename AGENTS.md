@@ -111,6 +111,8 @@ este programa (las reglas del núcleo, en el `AGENTS.md` de OGR-Core y en su `do
 - **El `main` de este repositorio tiene que estar verde**: la CI de OGR-Core lo coge y corre esta
   suite en cada commit del núcleo. Después de cada push se mira la CI (Linux, Windows y macOS), y
   un rojo se arregla antes de seguir.
+- **Un cambio en `rust/` sube la versión del crate** (`rust/Cargo.toml` y `Cargo.lock`) a la del programa en
+  que sale (spec 038, D11). `ogr_fem2d._engine.__version__` la dice, y un test la compara con la del programa.
 - **En OGR-Core no cambia nada**: allí cada cambio sigue en una rama corta con su PR.
 - **El código de `ogr_core` solo se cambia en OGR-Core, y aquí no se copia.** Lo que este programa
   necesite del núcleo se pide a la sesión de OGR-Core, con lo que se encontró y la evidencia; aquí

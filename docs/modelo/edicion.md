@@ -95,7 +95,7 @@ pone su vértice donde se dibuja (sin el 6·10⁻¹⁷ de cos π/2).
 |---|---|
 | `add_material(m, id=None, name=…, E=…, nu=…, unit_weight=…, initial_loading=…, color=…)` | Un material nuevo; **E y ν quedan sin valor hasta que se dan** (spec 004, D16), y la traducción al motor dice cuál falta |
 | `set_material`, `delete_material` | Cambiarlo; borrarlo, solo si ninguna región lo tiene |
-| `stages.assign_material(m, punto, material, stage_id=None, this_stage_only=False)` | La región del punto toma el material. Se busca con la geometría sola (`regions.region_of`): una región se asigna aunque otra siga sin material. Se rechaza en un punto sobre un contorno o fuera del modelo, si la geometría no deja encontrar las regiones (un cruce, sin externo) y en una región que ya tiene dos asignaciones |
+| `stages.assign_material(m, punto, material, stage_id=None, this_stage_only=False)` | La región del punto toma el material. Se busca con la geometría sola (`regions.region_of`): una región se asigna aunque otra siga sin material. Se rechaza en un punto sobre un contorno o fuera del modelo, si la geometría no deja encontrar las regiones (un cruce, sin externo) y en una región que ya tiene dos asignaciones. Con `this_stage_only`, una fase añadida detrás no copia el material: toma el que la región tendría sin él (spec 038, D29); lo mismo `set_excavated` |
 | `stages.set_excavated`, `insert_stage`, `delete_stage`, `rename_stage`, `set_condition_active`, `set_condition_factor`, `set_load_factor` | Las de la spec 004: excavar, las fases y el estado de condiciones y cargas fase a fase; `next_stage_id` da un id libre |
 
 Una región tiene una asignación y ninguna por defecto (spec 004, D15). OGR Slip2D lo hace de otro

@@ -53,6 +53,8 @@ UNIFORM = "uniform"
 #: the mapped mesh of regions of four corners (spec 021, D8; mesh/mapped.py)
 MAPPED = "mapped"
 KINDS = (GRADED, UNIFORM, MAPPED)
+#: the integration of the eight-node quadrilaterals (spec 038, D15): 2 x 2, or 3 x 3
+REDUCED, FULL = INTEGRATIONS = ("reduced", "full")
 #: the elements of each kind of mesh (spec 021, D8, D9): the quadrilaterals
 #: only with the mapped one (and the radial, which has its own settings)
 ELEMENTS = {GRADED: (3, 6), UNIFORM: (3, 6), MAPPED: (3, 6, 4, 8)}
@@ -142,7 +144,10 @@ class MeshSettings:
     * uniform: ``size``, the bound on the length of every edge, or
       ``elements``, an approximate number of elements to derive it from
       (D5), one of the two;
-    * ``windows``: zones with a smaller bound (D9)."""
+    * ``windows``: zones with a smaller bound (D9);
+    * ``integration``: of the eight-node quadrilaterals (spec 038, D15),
+      ``"reduced"``, the 2 x 2 Gauss rule, or ``"full"``, the 3 x 3 one. It
+      moves no node: it goes with the element, and the mesh says it."""
     kind: str = GRADED
     nodes_per_element: int = 6
     quality_bound: float = DEFAULT_QUALITY_BOUND
@@ -151,6 +156,7 @@ class MeshSettings:
     size: float | None = None
     elements: int | None = None
     windows: tuple[Window, ...] = ()
+    integration: str = REDUCED
 
 
 @dataclass(frozen=True)
@@ -534,6 +540,13 @@ def _settings_problems(m: MeshInput, add) -> None:
         add("element_kind", "settings",
             f"{st.nodes_per_element}-node quadrilaterals only with the mapped mesh (spec 021, "
             "D9): there is no source here for an unstructured mesh of quadrilaterals")
+    if st.integration not in INTEGRATIONS:
+        add("element_kind", "settings",
+            f"integration {st.integration!r} is not one of {INTEGRATIONS}")
+    elif st.integration == FULL and st.nodes_per_element != 8:
+        add("element_kind", "settings",
+            "the complete integration (3 x 3) is of the eight-node quadrilaterals: with "
+            f"{st.nodes_per_element} nodes per element it would do nothing (spec 038, D15)")
     if st.kind == MAPPED:
         _mapped_settings_problems(m, add)
         return

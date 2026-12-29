@@ -667,12 +667,21 @@ class Assignment:
     (``materials[0]`` is ``material``, the material of the initial state
     too); and ``released``, the fraction of the region's excavation force
     released by the end of each stage, a total from 0 to 1 (1 everywhere
-    when empty: all of it, when it is excavated)."""
+    when empty: all of it, when it is excavated).
+
+    Since spec 038 (D29), what was said of ONE stage alone keeps what the
+    region would have there without it: ``materials_under`` and
+    ``excavated_under``, a value per stage, None where nothing was said of
+    it alone, empty when there is none. They decide nothing of the
+    calculation: they are what a stage added after that one takes, so that
+    it does not copy what was of one stage only."""
     point: Point
     material: str
     excavated: tuple[bool, ...]
     materials: tuple[str, ...] = ()
     released: tuple[float, ...] = ()
+    materials_under: tuple[str | None, ...] = ()
+    excavated_under: tuple[bool | None, ...] = ()
 
     def material_in(self, k: int) -> str:
         """The material of the region in stage ``k``."""
@@ -2473,6 +2482,14 @@ def _assignment_problems(m: Model, add) -> None:
                     add("assignment", where, f"the material of the first stage "
                                              f"{a.materials[0]!r} is not the region's "
                                              f"{a.material!r}")
+        for name, kind in (("materials_under", str), ("excavated_under", bool)):
+            table = getattr(a, name)
+            if table and not _per_stage(table, n, lambda v: v is None or isinstance(v, kind)):
+                add("assignment", where, f"needs one value of {name} per stage ({n}), or none")
+            elif kind is str:
+                for mid in table:
+                    if mid is not None and mid not in ids:
+                        add("assignment", where, f"material {mid!r} does not exist")
         _released_problems(m, a, where, add)
 
 

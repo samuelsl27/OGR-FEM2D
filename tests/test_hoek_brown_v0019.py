@@ -256,7 +256,12 @@ class TestRust:
             n = 2000
             start = np.column_stack([rng.uniform(-20, 0.5, (n, 3)), rng.uniform(-5, 5, n)])
             strains = rng.uniform(-3e-3, 3e-3, (n, 3))
-            states = rng.integers(0, 2, (n, 1)).astype(float)
+            # and as many next to the apex, where its conditions decide (spec 038, D12)
+            near = law.s * law.sigma_ci / law.mb
+            start = np.vstack([start, np.column_stack([rng.uniform(-3 * near, 3 * near, (n, 3)),
+                                                       rng.uniform(-near, near, n)])])
+            strains = np.vstack([strains, rng.uniform(-1, 1, (n, 3)) * near / E])
+            states = rng.integers(0, 2, (2 * n, 1)).astype(float)
             ok, ref = [], []
             for s, e, a in zip(start, strains, states):
                 try:

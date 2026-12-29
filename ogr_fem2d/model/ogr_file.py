@@ -173,7 +173,14 @@ and is written back as 31. 32 (spec 033, ampliación, D29) adds ``quartz`` and
 ``surface`` to ``freezing``; a file of 31 is read without them, and is written
 back as 32. 33 (spec 034, D12) adds ``advection`` to the thermal settings (the
 heat the water carries); a file of an earlier version is read with false, and
-is written back as 33.
+is written back as 33. 34 (spec 035, D24) adds ``static``, ``grids`` and
+``climates`` to the thermal settings and what its conditions need. 35 (spec
+038, D15) adds ``integration`` to the mesh settings (the rule of the
+eight-node quadrilaterals) and to every assignment ``materials_under`` and
+``excavated_under`` (D29: what the region would have in a stage without what
+was said of that stage alone, keyed by the stage ids, null where nothing was;
+or null); a file of an earlier version is read with the reduced rule and with
+null, and is written back as 35.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -198,7 +205,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 34
+FORMAT_VERSION = 35
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -276,7 +283,9 @@ def to_dict(m: md.Model) -> dict:
         "assignments": [{"point": _pt(a.point), "material": a.material,
                          "excavated": _stage_map(m, a.excavated),
                          "materials": _stage_map(m, a.materials) if a.materials else None,
-                         "released": _stage_map(m, a.released) if a.released else None}
+                         "released": _stage_map(m, a.released) if a.released else None,
+                         "materials_under": _stage_map(m, a.materials_under or None),
+                         "excavated_under": _stage_map(m, a.excavated_under or None)}
                         for a in m.assignments],
         "field_stress": fd,
         "default_restraint": m.default_restraint,
@@ -358,7 +367,8 @@ def to_dict(m: md.Model) -> dict:
                           "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
                           "max_size": st.max_size, "size": st.size, "elements": st.elements,
                           "windows": [{"polygon": [_pt(p) for p in w.polygon], "size": w.size}
-                                      for w in st.windows]},
+                                      for w in st.windows],
+                          "integration": st.integration},
         "mesh": None if m.mesh is None else {
             "source": m.mesh.source,
             "nodes": [_pt(p) for p in m.mesh.nodes],
@@ -1830,7 +1840,8 @@ def _assignments(r, value, stages):
     for k, a in enumerate(r.lst(value, "assignments")):
         w = f"assignments, {k}"
         keys = ("point", "material", "excavated") + (
-            ("materials", "released") if r.version >= 7 else ())
+            ("materials", "released") if r.version >= 7 else ()) + (
+            ("materials_under", "excavated_under") if r.version >= 35 else ())
         o = r.obj(a, w, keys)
         if o is None:
             continue
@@ -1848,6 +1859,15 @@ def _assignments(r, value, stages):
                 tables = None
                 break
             tables[key] = tuple(float(v) for v in got) if key == "released" else got
+        # what was said of one stage alone (spec 038, D29)
+        for key, kind in (("materials_under", str), ("excavated_under", bool)):
+            value = o.get(key)
+            if value is not None and tables is not None:
+                got = r.stage_map(value, f"{w}, {key}", stages, kind, nullable_values=True)
+                if got is None:
+                    tables = None
+                else:
+                    tables[key] = got
         if r.typed(o["material"], f"{w}, material", str) and p is not None and exc is not None                 and tables is not None:
             out.append(md.Assignment(p, o["material"], exc, **tables))
     return out
@@ -1961,6 +1981,9 @@ def _loads(r, value, stages):
 def _mesh_settings(r, value):
     keys = ("kind", "nodes_per_element", "quality_bound", "boundary_nodes", "max_size", "size",
             "elements", "windows")
+    ruled = getattr(r, "version", FORMAT_VERSION) >= 35          # spec 038, D15
+    if ruled:
+        keys += ("integration",)
     o = r.obj(value, "mesh_settings", keys)
     if o is None:
         return g.MeshSettings()
@@ -1970,7 +1993,8 @@ def _mesh_settings(r, value):
           & r.typed(o["boundary_nodes"], "mesh_settings, boundary_nodes", int, nullable=True)
           & r.typed(o["max_size"], "mesh_settings, max_size", _NUM, nullable=True)
           & r.typed(o["size"], "mesh_settings, size", _NUM, nullable=True)
-          & r.typed(o["elements"], "mesh_settings, elements", int, nullable=True))
+          & r.typed(o["elements"], "mesh_settings, elements", int, nullable=True)
+          & (not ruled or r.typed(o["integration"], "mesh_settings, integration", str)))
     windows = []
     for k, wv in enumerate(r.lst(o["windows"], "mesh_settings, windows")):
         wo = r.obj(wv, f"mesh_settings, windows, {k}", ("polygon", "size"))
@@ -1982,7 +2006,7 @@ def _mesh_settings(r, value):
         return g.MeshSettings()
     return g.MeshSettings(o["kind"], o["nodes_per_element"], o["quality_bound"],
                           o["boundary_nodes"], o["max_size"], o["size"], o["elements"],
-                          tuple(windows))
+                          tuple(windows), o["integration"] if ruled else g.REDUCED)
 
 
 def _mesh(r, value):

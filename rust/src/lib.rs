@@ -39,10 +39,16 @@
 //! vectors allocated once: nothing is allocated per point (the review before
 //! the measure, spec 001, T13). A non-contiguous input raises ValueError.
 //!
-//! A point whose stress cannot be updated (the viscous apex) does not
-//! raise here: the functions return its index as `failed` (-1 when all went
-//! well), and the Python side raises the engine's StateUpdateError with the
-//! element and point, as the other variants do.
+//! A point whose stress cannot be updated (the viscous apex, a strain that
+//! is not finite) does not raise here: the functions return its index as
+//! `failed` (-1 when all went well) with whether a number was not finite, and
+//! the Python side raises the engine's StateUpdateError with the element and
+//! point, as the other variants do.
+//!
+//! Nothing the module is given ends the process (spec 038, D9): every
+//! function runs inside `guarded`, which turns a panic into a RuntimeError.
+//! `__version__` is that of Cargo.toml: the version of the program in which
+//! rust/ last changed (D11).
 //!
 //! One thread (spec 001, "Fuera de alcance").
 
@@ -54,8 +60,8 @@ mod sparse;
 mod triangle;
 
 use numpy::ndarray::{Array1, Array2, Array3};
-use numpy::{IntoPyArray, PyArray1, PyArray2, PyArray3, PyReadonlyArray1, PyReadonlyArray2};
-use pyo3::exceptions::PyValueError;
+use numpy::{IntoPyArray, PyArray1, PyArray2, PyArray3, PyReadonlyArray1, PyReadonlyArray2, PyReadonlyArray3};
+use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 
 use mohr_coulomb::{MohrCoulomb, Region};
@@ -101,6 +107,14 @@ fn padded(d: [[f64; 3]; 3]) -> [[f64; 4]; 4] {
 /// (4 x 4; in plane strain, the 3 x 3 one in its top-left corner), or Err
 /// when the return has no solution.
 type Point = Result<([f64; 4], u8, [[f64; 4]; 4]), ()>;
+
+/// Why a point fails: its law refuses it, or a number is not finite (spec
+/// 038, D9).
+#[derive(Clone, Copy, PartialEq)]
+enum Refused {
+    ByItsLaw,
+    NotFinite,
+}
 
 /// Whether a point of a brittle law is marked. The mark is the first value
 /// of the state of the step start, which comes in ``state`` and leaves in
@@ -149,12 +163,48 @@ fn hoek_brown_mode(region: hoek_brown::HbRegion) -> u8 {
 }
 
 /// Stress update of one point with the material of its row. Three strains
-/// are plane strain, four axisymmetry (spec 008, D12).
-fn integrate_point(row: &[f64], start: [f64; 4], strain: &[f64], state: &mut [f64]) -> Point {
-    if strain.len() == 4 {
-        return integrate_axisymmetric(row, start, [strain[0], strain[1], strain[2], strain[3]], state);
+/// are plane strain, four axisymmetry (spec 008, D12). A stress or a strain
+/// that is not finite, given or found, is a point that cannot be updated
+/// (spec 038, D9).
+fn integrate_point(row: &[f64], start: [f64; 4], strain: &[f64], state: &mut [f64])
+                   -> Result<([f64; 4], u8, [[f64; 4]; 4]), Refused> {
+    let finite = |x: &[f64]| x.iter().all(|v| v.is_finite());
+    if !finite(&start) || !finite(strain) {
+        return Err(Refused::NotFinite);
     }
-    integrate_plane_strain(row, start, [strain[0], strain[1], strain[2]], state)
+    let point = if strain.len() == 4 {
+        integrate_axisymmetric(row, start, [strain[0], strain[1], strain[2], strain[3]], state)
+    } else {
+        integrate_plane_strain(row, start, [strain[0], strain[1], strain[2]], state)
+    };
+    match point {
+        Ok(p) if finite(&p.0) => Ok(p),
+        Ok(_) => Err(Refused::NotFinite),
+        // a trial that overflows is refused by the law: it is told apart here
+        Err(()) => {
+            let d = if strain.len() == 4 {
+                elastic::axisymmetric_stress_increment(row[1], row[2], [strain[0], strain[1], strain[2], strain[3]])
+            } else {
+                elastic::stress_increment(row[1], row[2], [strain[0], strain[1], strain[2]])
+            };
+            let trial = [start[0] + d[0], start[1] + d[1], start[2] + d[2], start[3] + d[3]];
+            // its principal stresses are as large as twice its components
+            Err(if finite(&trial.map(|x| 2.0 * x)) { Refused::ByItsLaw } else { Refused::NotFinite })
+        }
+    }
+}
+
+/// Runs the body of a function of the module: a panic (an index out of its
+/// array, a bug) becomes a RuntimeError of Python with its message, and not
+/// pyo3's PanicException, a BaseException that no ``except Exception``
+/// takes and that ended the process (spec 038, D9).
+pub(crate) fn guarded<T>(body: impl FnOnce() -> PyResult<T>) -> PyResult<T> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(body)).unwrap_or_else(|what| {
+        let said = what.downcast_ref::<&str>().map(|s| s.to_string())
+            .or_else(|| what.downcast_ref::<String>().cloned())
+            .unwrap_or_else(|| "no message".to_string());
+        Err(PyRuntimeError::new_err(format!("the compiled engine failed: {said}")))
+    })
 }
 
 /// integrate_point() in plane strain. The elastic and the Mohr-Coulomb
@@ -270,7 +320,7 @@ type Integrated<'py> = (
     Bound<'py, PyArray2<f64>>,
     Bound<'py, PyArray1<bool>>,
     Bound<'py, PyArray3<f64>>,
-    i64,
+    (i64, bool),
     Bound<'py, PyArray2<f64>>,
     Bound<'py, PyArray1<u8>>,
 );
@@ -285,34 +335,36 @@ fn integrate<'py>(
     strains: PyReadonlyArray2<'py, f64>,
     states: Option<PyReadonlyArray2<'py, f64>>,
 ) -> PyResult<Integrated<'py>> {
-    let (materials, start, strains) = (materials.as_array(), start.as_array(), strains.as_array());
-    check_width(&materials)?;
-    let (n, c) = (start.nrows(), strains.ncols());
-    let (m, s0, eps) = (data(&materials, "materials")?, data(&start, "start")?, data(&strains, "strains")?);
-    let (mut a, w) = states_in(&states, n)?;
-    let mut stresses = vec![0.0; 4 * n];
-    let mut tangents = vec![0.0; c * c * n];
-    let mut plastic = vec![false; n];
-    let mut modes = vec![0u8; n];
-    let mut failed = -1i64;
-    for p in 0..n {
-        match integrate_point(&m[WIDTH * p..WIDTH * p + WIDTH], stress_at(s0, p), &eps[c * p..c * p + c],
-                              &mut a[w * p..w * p + w]) {
-            Ok((s, mode, d)) => store(p, s, &d, c, mode, &mut stresses, &mut tangents, &mut plastic, &mut modes),
-            Err(()) => {
-                failed = p as i64;
-                break;
+    guarded(|| {
+        let (materials, start, strains) = (materials.as_array(), start.as_array(), strains.as_array());
+        check_width(&materials)?;
+        let (n, c) = (start.nrows(), strains.ncols());
+        let (m, s0, eps) = (data(&materials, "materials")?, data(&start, "start")?, data(&strains, "strains")?);
+        let (mut a, w) = states_in(&states, n)?;
+        let mut stresses = vec![0.0; 4 * n];
+        let mut tangents = vec![0.0; c * c * n];
+        let mut plastic = vec![false; n];
+        let mut modes = vec![0u8; n];
+        let mut failed = (-1i64, false);
+        for p in 0..n {
+            match integrate_point(&m[WIDTH * p..WIDTH * p + WIDTH], stress_at(s0, p), &eps[c * p..c * p + c],
+                                  &mut a[w * p..w * p + w]) {
+                Ok((s, mode, d)) => store(p, s, &d, c, mode, &mut stresses, &mut tangents, &mut plastic, &mut modes),
+                Err(why) => {
+                    failed = (p as i64, why == Refused::NotFinite);
+                    break;
+                }
             }
         }
-    }
-    Ok((
-        Array2::from_shape_vec((n, 4), stresses).unwrap().into_pyarray(py),
-        Array1::from(plastic).into_pyarray(py),
-        Array3::from_shape_vec((n, c, c), tangents).unwrap().into_pyarray(py),
-        failed,
-        Array2::from_shape_vec((n, w), a).unwrap().into_pyarray(py),
-        Array1::from(modes).into_pyarray(py),
-    ))
+        Ok((
+            Array2::from_shape_vec((n, 4), stresses).unwrap().into_pyarray(py),
+            Array1::from(plastic).into_pyarray(py),
+            Array3::from_shape_vec((n, c, c), tangents).unwrap().into_pyarray(py),
+            failed,
+            Array2::from_shape_vec((n, w), a).unwrap().into_pyarray(py),
+            Array1::from(modes).into_pyarray(py),
+        ))
+    })
 }
 
 /// int B^T sigma dA, assembled.
@@ -329,23 +381,25 @@ fn internal_forces<'py>(
     n_dofs: usize,
     n_over_r: Option<PyReadonlyArray2<'py, f64>>,
 ) -> PyResult<Bound<'py, PyArray1<f64>>> {
-    let (nodes, dndx, dndy, weight, stresses) =
-        (nodes.as_array(), dndx.as_array(), dndy.as_array(), weight.as_array(), stresses.as_array());
-    let hoop = n_over_r.as_ref().map(|a| a.as_array());
-    let k = nodes.ncols();
-    let (nd, dx, dy, w, s) = (data(&nodes, "nodes")?, data(&dndx, "dndx")?, data(&dndy, "dndy")?,
-                              data(&weight, "weight")?, data(&stresses, "stresses")?);
-    let nr = match &hoop {
-        Some(a) => Some(data(a, "n_over_r")?),
-        None => None,
-    };
-    let mut f = vec![0.0; n_dofs];
-    for p in 0..w.len() {
-        let r = k * p..k * p + k;
-        triangle::add_internal_forces(&nd[r.clone()], &dx[r.clone()], &dy[r.clone()], nr.map(|h| &h[r]),
-                                      w[p], stress_at(s, p), &mut f);
-    }
-    Ok(Array1::from(f).into_pyarray(py))
+    guarded(|| {
+        let (nodes, dndx, dndy, weight, stresses) =
+            (nodes.as_array(), dndx.as_array(), dndy.as_array(), weight.as_array(), stresses.as_array());
+        let hoop = n_over_r.as_ref().map(|a| a.as_array());
+        let k = nodes.ncols();
+        let (nd, dx, dy, w, s) = (data(&nodes, "nodes")?, data(&dndx, "dndx")?, data(&dndy, "dndy")?,
+                                  data(&weight, "weight")?, data(&stresses, "stresses")?);
+        let nr = match &hoop {
+            Some(a) => Some(data(a, "n_over_r")?),
+            None => None,
+        };
+        let mut f = vec![0.0; n_dofs];
+        for p in 0..w.len() {
+            let r = k * p..k * p + k;
+            triangle::add_internal_forces(&nd[r.clone()], &dx[r.clone()], &dy[r.clone()], nr.map(|h| &h[r]),
+                                          w[p], stress_at(s, p), &mut f);
+        }
+        Ok(Array1::from(f).into_pyarray(py))
+    })
 }
 
 type Updated<'py> = (
@@ -354,7 +408,7 @@ type Updated<'py> = (
     Bound<'py, PyArray1<bool>>,
     Bound<'py, PyArray3<f64>>,
     Bound<'py, PyArray2<f64>>,
-    i64,
+    (i64, bool),
     Bound<'py, PyArray2<f64>>,
     Bound<'py, PyArray1<u8>>,
 );
@@ -375,65 +429,125 @@ fn update<'py>(
     n_over_r: Option<PyReadonlyArray2<'py, f64>>,
     states: Option<PyReadonlyArray2<'py, f64>>,
 ) -> PyResult<Updated<'py>> {
-    let (nodes, dndx, dndy, weight) = (nodes.as_array(), dndx.as_array(), dndy.as_array(), weight.as_array());
-    let (materials, start, du) = (materials.as_array(), start.as_array(), du.as_array());
-    check_width(&materials)?;
-    let hoop = n_over_r.as_ref().map(|a| a.as_array());
-    let (nd, dx, dy, w) = (data(&nodes, "nodes")?, data(&dndx, "dndx")?, data(&dndy, "dndy")?, data(&weight, "weight")?);
-    let (m, s0, du) = (data(&materials, "materials")?, data(&start, "start")?, data(&du, "du")?);
-    let nr = match &hoop {
-        Some(a) => Some(data(a, "n_over_r")?),
-        None => None,
-    };
-    let (n, k) = (w.len(), nodes.ncols());
-    let c = if nr.is_some() { 4 } else { 3 };
-    let size = 4 * k * k;
-    let mut stresses = vec![0.0; 4 * n];
-    let mut tangents = vec![0.0; c * c * n];
-    let mut plastic = vec![false; n];
-    let mut modes = vec![0u8; n];
-    let (mut a, wa) = states_in(&states, n)?;
-    let mut stiffness = vec![0.0; size * n];
-    let mut f = vec![0.0; du.len()];
-    let mut failed = -1i64;
-    for p in 0..n {
-        let r = k * p..k * p + k;
-        let (pn, px, py_) = (&nd[r.clone()], &dx[r.clone()], &dy[r.clone()]);
-        let ph = nr.map(|h| &h[r]);
-        let eps = triangle::strain(pn, px, py_, ph, du);
-        let (s, mode, d) = match integrate_point(&m[WIDTH * p..WIDTH * p + WIDTH], stress_at(s0, p), &eps[..c],
-                                                 &mut a[wa * p..wa * p + wa]) {
-            Ok(result) => result,
-            Err(()) => {
-                failed = p as i64;
-                break;
-            }
+    guarded(|| {
+        let (nodes, dndx, dndy, weight) = (nodes.as_array(), dndx.as_array(), dndy.as_array(), weight.as_array());
+        let (materials, start, du) = (materials.as_array(), start.as_array(), du.as_array());
+        check_width(&materials)?;
+        let hoop = n_over_r.as_ref().map(|a| a.as_array());
+        let (nd, dx, dy, w) = (data(&nodes, "nodes")?, data(&dndx, "dndx")?, data(&dndy, "dndy")?, data(&weight, "weight")?);
+        let (m, s0, du) = (data(&materials, "materials")?, data(&start, "start")?, data(&du, "du")?);
+        let nr = match &hoop {
+            Some(a) => Some(data(a, "n_over_r")?),
+            None => None,
         };
-        store(p, s, &d, c, mode, &mut stresses, &mut tangents, &mut plastic, &mut modes);
-        triangle::add_internal_forces(pn, px, py_, ph, w[p], s, &mut f);
-        let kp = &mut stiffness[size * p..size * p + size];
-        match ph {
-            Some(h) => triangle::axisymmetric_point_stiffness(px, py_, h, w[p], &d, kp),
-            None => triangle::point_stiffness(px, py_, w[p], &d, kp),
+        let (n, k) = (w.len(), nodes.ncols());
+        let c = if nr.is_some() { 4 } else { 3 };
+        let size = 4 * k * k;
+        let mut stresses = vec![0.0; 4 * n];
+        let mut tangents = vec![0.0; c * c * n];
+        let mut plastic = vec![false; n];
+        let mut modes = vec![0u8; n];
+        let (mut a, wa) = states_in(&states, n)?;
+        let mut stiffness = vec![0.0; size * n];
+        let mut f = vec![0.0; du.len()];
+        let mut failed = (-1i64, false);
+        for p in 0..n {
+            let r = k * p..k * p + k;
+            let (pn, px, py_) = (&nd[r.clone()], &dx[r.clone()], &dy[r.clone()]);
+            let ph = nr.map(|h| &h[r]);
+            let eps = triangle::strain(pn, px, py_, ph, du);
+            let (s, mode, d) = match integrate_point(&m[WIDTH * p..WIDTH * p + WIDTH], stress_at(s0, p), &eps[..c],
+                                                     &mut a[wa * p..wa * p + wa]) {
+                Ok(result) => result,
+                Err(why) => {
+                    failed = (p as i64, why == Refused::NotFinite);
+                    break;
+                }
+            };
+            store(p, s, &d, c, mode, &mut stresses, &mut tangents, &mut plastic, &mut modes);
+            triangle::add_internal_forces(pn, px, py_, ph, w[p], s, &mut f);
+            let kp = &mut stiffness[size * p..size * p + size];
+            match ph {
+                Some(h) => triangle::axisymmetric_point_stiffness(px, py_, h, w[p], &d, kp),
+                None => triangle::point_stiffness(px, py_, w[p], &d, kp),
+            }
         }
-    }
-    Ok((
-        Array2::from_shape_vec((n, 4), stresses).unwrap().into_pyarray(py),
-        Array1::from(f).into_pyarray(py),
-        Array1::from(plastic).into_pyarray(py),
-        Array3::from_shape_vec((n, c, c), tangents).unwrap().into_pyarray(py),
-        Array2::from_shape_vec((n, size), stiffness).unwrap().into_pyarray(py),
-        failed,
-        Array2::from_shape_vec((n, wa), a).unwrap().into_pyarray(py),
-        Array1::from(modes).into_pyarray(py),
-    ))
+        Ok((
+            Array2::from_shape_vec((n, 4), stresses).unwrap().into_pyarray(py),
+            Array1::from(f).into_pyarray(py),
+            Array1::from(plastic).into_pyarray(py),
+            Array3::from_shape_vec((n, c, c), tangents).unwrap().into_pyarray(py),
+            Array2::from_shape_vec((n, size), stiffness).unwrap().into_pyarray(py),
+            failed,
+            Array2::from_shape_vec((n, wa), a).unwrap().into_pyarray(py),
+            Array1::from(modes).into_pyarray(py),
+        ))
+    })
+}
+
+/// The elastic stiffness of the elements, sum_p w_p B_p^T D_p B_p (spec 038,
+/// D13): `which` is the row of `ds` with the D of each point (3 x 3 on
+/// (eps_x, eps_y, gamma_xy), or 4 x 4 on (eps_r, eps_z, eps_theta, gamma_rz)
+/// with `n_over_r`), and `block` the block each point adds to, below
+/// `n_blocks`. One row per block, 2k x 2k row-major.
+#[pyfunction]
+#[pyo3(signature = (dndx, dndy, weight, which, ds, block, n_blocks, n_over_r=None))]
+fn elastic_stiffness<'py>(
+    py: Python<'py>,
+    dndx: PyReadonlyArray2<'py, f64>,
+    dndy: PyReadonlyArray2<'py, f64>,
+    weight: PyReadonlyArray1<'py, f64>,
+    which: PyReadonlyArray1<'py, i64>,
+    ds: PyReadonlyArray3<'py, f64>,
+    block: PyReadonlyArray1<'py, i64>,
+    n_blocks: usize,
+    n_over_r: Option<PyReadonlyArray2<'py, f64>>,
+) -> PyResult<Bound<'py, PyArray2<f64>>> {
+    guarded(|| {
+        let (bx, by) = (dndx.as_slice()?, dndy.as_slice()?);
+        let (w, which, block) = (weight.as_slice()?, which.as_slice()?, block.as_slice()?);
+        let hoop = match &n_over_r {
+            Some(a) => Some(a.as_slice()?),
+            None => None,
+        };
+        let ds = ds.as_array();
+        let size = if hoop.is_some() { 4 } else { 3 };
+        if ds.shape()[1] != size || ds.shape()[2] != size {
+            return Err(PyValueError::new_err("D is 3 x 3 in plane strain and 4 x 4 in axisymmetry"));
+        }
+        let nn = dndx.as_array().shape()[1];
+        let mm = 4 * nn * nn;
+        let mut out = vec![0.0f64; n_blocks * mm];
+        let mut k = vec![0.0f64; mm];
+        for p in 0..w.len() {
+            let mut d = [[0.0f64; 4]; 4];
+            for r in 0..size {
+                for c in 0..size {
+                    d[r][c] = ds[[which[p] as usize, r, c]];
+                }
+            }
+            let at = p * nn..(p + 1) * nn;
+            match hoop {
+                Some(nr) => triangle::axisymmetric_point_stiffness(
+                    &bx[at.clone()], &by[at.clone()], &nr[at], w[p], &d, &mut k),
+                None => triangle::point_stiffness(&bx[at.clone()], &by[at], w[p], &d, &mut k),
+            }
+            let b = block[p] as usize;
+            for (o, v) in out[b * mm..(b + 1) * mm].iter_mut().zip(&k) {
+                *o += v;
+            }
+        }
+        Ok(Array2::from_shape_vec((n_blocks, mm), out).unwrap().into_pyarray(py))
+    })
 }
 
 #[pymodule]
 fn _engine(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_function(wrap_pyfunction!(integrate, m)?)?;
     m.add_function(wrap_pyfunction!(internal_forces, m)?)?;
     m.add_function(wrap_pyfunction!(update, m)?)?;
+    m.add_function(wrap_pyfunction!(elastic_stiffness, m)?)?;
     // the linear solver (spec 011, B1): faer's sparse LU, sequential by default
     faer::set_global_parallelism(faer::Par::Seq);
     m.add_class::<sparse::SparseLu>()?;

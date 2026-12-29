@@ -112,6 +112,8 @@ def mesh_source(mesh_input) -> str:
     model's; a joint without ``sides`` (spec 016) is the one of before the
     interfaces."""
     plain = _plain(mesh_input)
+    if plain["settings"].get("integration") == "reduced":
+        plain["settings"].pop("integration")         # as before spec 038 (D15)
     if not plain.get("joints"):
         plain.pop("joints", None)
     else:
@@ -164,6 +166,10 @@ def _by_place(d: dict) -> dict:
         for key in ("materials", "released"):
             if a.get(key) is None:
                 a.pop(key, None)
+        # what a stage added later will take: nothing of this calculation
+        # (spec 038, D29)
+        a.pop("materials_under", None)
+        a.pop("excavated_under", None)
         if "materials" in a:
             a["materials"] = [material.get(x, x) for x in per_stage(a["materials"])]
         if "released" in a:
@@ -272,6 +278,8 @@ def model_fingerprint(m) -> str:
         d["mesh"].pop("notes")
         d["mesh"].pop("warnings")
         d["mesh"].pop("source")
+    if d["mesh_settings"].get("integration") == "reduced":
+        d["mesh_settings"].pop("integration")        # as before spec 038 (D15)
     from ..mesh.geometry import canonical_polygon
     for w in d["mesh_settings"]["windows"]:
         w["polygon"] = [list(p) for p in canonical_polygon(w["polygon"])]

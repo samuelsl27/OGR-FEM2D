@@ -215,6 +215,7 @@ ES = {
     "Integration": "Integración",
     "Gauss 2 x 2": "Gauss 2 × 2",
     "Gauss 2 x 2, reduced": "Gauss 2 × 2, reducida",
+    "Gauss 3 x 3, complete": "Gauss 3 × 3, completa",
     "Divisions of each segment (mapped mesh)": "Divisiones de cada segmento (malla mapeada)",
     "Size (mapped mesh)": "Tamaño (malla mapeada)",
     "Nodes": "Nudos",
@@ -302,6 +303,12 @@ ES = {
     "what its elements start with (D11)": "con lo que empiezan sus elementos (D11)",
     "mesh: kind": "malla: tipo",
     "mesh: nodes_per_element": "malla: nudos por elemento",
+    "mesh: integration of the 8-noded quadrilaterals":
+        "malla: integración de los cuadriláteros de 8 nudos",
+    "the rule of their stiffness and of their law: the reduced one has a mode "
+    "without energy when an element is alone (spec 021, D3; spec 038, D15)":
+        "la regla de su rigidez y de su ley: la reducida tiene un modo sin energía "
+        "cuando un elemento está solo (spec 021, D3; spec 038, D15)",
     "mesh: quality_bound": "malla: cota de calidad",
     "mesh: boundary_nodes": "malla: nudos del contorno",
     "mesh: max_size": "malla: tamaño máximo",

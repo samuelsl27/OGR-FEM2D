@@ -44,7 +44,7 @@ la vuelta en uno cerrado); con los dos a `None` es el contorno entero.
 |---|---|
 | `Material` | `id`, `name`, `color`; `E` y `nu` (elástico isótropo, D9; `None` hasta que se den, D16; sin uso con la ley anisótropa, spec 022); `unit_weight`; `initial_loading` (D11, abajo) |
 | `Stage` | `id`, `name` |
-| `Assignment` | `point` (dentro de la región), `material` (el de la primera fase, que es también el del estado inicial) y `excavated`, una bandera por fase; desde la spec 012, `materials` (el material de cada fase, vacío si es el mismo en todas; D3) y `released` (la fracción de su fuerza de excavación liberada al final de cada fase, de 0 a 1, vacía si es 1 en todas; D1) |
+| `Assignment` | `point` (dentro de la región), `material` (el de la primera fase, que es también el del estado inicial) y `excavated`, una bandera por fase; desde la spec 012, `materials` (el material de cada fase, vacío si es el mismo en todas; D3) y `released` (la fracción de su fuerza de excavación liberada al final de cada fase, de 0 a 1, vacía si es 1 en todas; D1); desde la spec 038 (D29), `materials_under` y `excavated_under`: donde algo se dijo de una sola fase, lo que la región tendría en ella sin eso, que es lo que toma una fase añadida detrás |
 
 **Carga inicial** (`initial_loading`, D11):
 
@@ -328,7 +328,7 @@ siempre (`null` cuando no hay nada).
 | `joint_properties`, `joints`, `joint_networks` | desde la versión 10 (spec 015, D9): las propiedades (`id`, `name`, `color`, `criterion` y los campos de `JointProperty`), las juntas (`boundary`, `property`, `open_start`, `open_end`, `installed` y `slips` como `{id de fase: true/false}`, `network`) y las redes (los campos de `JointNetwork`, `origin` como `[x, y]`, las fases como las juntas). Un archivo de la 9 se lee sin juntas |
 | `bolt_properties`, `bolts` | desde la versión 9 (spec 014, D14): las propiedades (`id`, `name`, `color`, `kind` y los campos de `BoltProperty`) y los bulones (`property`, `name`, `head`, `tail`, `installed` como `{id de fase: true/false}`, `pull`, `pull_factors` como `{id de fase: factor}` o `null`, `pattern`). Un archivo de la 8 se lee sin bulones |
 | `liner_properties`, `liners` | desde la versión 8 (spec 013, D14): las propiedades (`id`, `name`, `color`, `formulation`, `layers`, `components` con `E`, `nu`, `thickness`, `area`, `inertia`, `tension`, `compression`, `unit_weight`) y los revestimientos (`property`, `name`, `span`, `installed` como `{id de fase: true/false}`, `hinges`, `fixed_start`, `fixed_end`). Un archivo de la 7 se lee sin revestimientos |
-| `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`); desde la versión 7 (spec 012, D10), `materials` (`{id de fase: id de material}` o `null`) y `released` (`{id de fase: fracción}` o `null`). Un archivo de la 6 se lee con `null` en las dos |
+| `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`); desde la versión 7 (spec 012, D10), `materials` (`{id de fase: id de material}` o `null`) y `released` (`{id de fase: fracción}` o `null`). Un archivo de la 6 se lee con `null` en las dos. Desde la versión 35 (spec 038, D29), `materials_under` y `excavated_under` (`{id de fase: valor o null}` o `null`); un archivo anterior se lee con `null` |
 | `field_stress` | `{"kind": "constant", sigma_1, sigma_3, sigma_z, angle}` o `{"kind": "gravitational", surface, strata: [{bottom, unit_weight, k, kz}]}` |
 | `default_restraint` | `x`, `y`, `xy` o `free` |
 | `conditions` | `kind`, `name`, `span` (`{boundary, start, end}` o `null`), `vertex`, `active` (`{id: bool}`, o `null` en un impuesto), `ux`, `uy`, `factors` (`{id: número o null}`, o `null` en una restricción) |
@@ -493,7 +493,8 @@ SHA-256 de un JSON canónico (claves ordenadas, separadores fijos, ASCII, sin Na
   Las superficies van sin su id ni su nombre, y la superficie de cada material en cada fase, por el
   lugar de la superficie. Las tablas de la spec 012 (`materials`, `released`) entran cuando la región
   las tiene, con los materiales por su lugar, y quedan fuera cuando son `null`: un modelo sin ellas
-  conserva su huella.
+  conserva su huella. `materials_under` y `excavated_under` (spec 038) quedan fuera: no deciden nada del
+  cálculo. `integration` de la malla entra solo cuando es `"full"`: con la reducida, la huella es la de antes.
 - **Del documento**: todo menos `written_by`.
 
 ## Abrir otros formatos

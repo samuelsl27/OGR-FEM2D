@@ -11,7 +11,9 @@ ImportError, so tests/_variants.py notices that the variant is missing.
 All the work per integration point is in Rust; here only the arrays are put
 in the layout the module expects (contiguous float64 and int64) and a point
 the module could not update is turned into the engine's StateUpdateError,
-with its element and point, as the other variants report it.
+with its element and point, as the other variants report it. Nothing given to
+the module ends the process (spec 038, D9): a panic in Rust is a
+RuntimeError here.
 
 Triangles of three and of six nodes, in plane strain and in axisymmetry
 (spec 002, T13): the module reads k from the width of ``nodes``, and gets
@@ -71,13 +73,19 @@ class _Prepared:
             _check_viscous(self.materials)
         self.n_over_r = None if g.n_over_r is None else _f64(g.n_over_r)
 
-    def _check(self, failed: int) -> None:
-        if failed >= 0:
-            viscous = self.materials[failed, interface.VISCOSITY] != 0.0
-            raise StateUpdateError(int(self.g.element[failed]),
-                                   int(self.g.index[failed]), None, None,
-                                   _REFUSED_VISCOUS if viscous else _REFUSED.get(
-                                       int(self.materials[failed, 0]), _REFUSED_OTHER))
+    def _check(self, failed: tuple[int, bool]) -> None:
+        """``failed``: the first point the module could not update (-1:
+        none), and whether it was for a number that is not finite."""
+        k, not_finite = failed
+        if k < 0:
+            return
+        if not_finite:
+            why = interface.NOT_FINITE
+        elif self.materials[k, interface.VISCOSITY] != 0.0:
+            why = _REFUSED_VISCOUS
+        else:
+            why = _REFUSED.get(int(self.materials[k, 0]), _REFUSED_OTHER)
+        raise StateUpdateError(int(self.g.element[k]), int(self.g.index[k]), None, None, why)
 
     def internal_forces(self, stresses):
         return _engine.internal_forces(self.nodes, self.dndx, self.dndy,
@@ -118,6 +126,16 @@ class RustVariant:
             from ogr_fem2d.engine.reference.solver import REFERENCE
             return REFERENCE.prepare(g)
         return _Prepared(g)
+
+    def elastic_stiffness(self, g: interface.Geometry, which, ds, block, n_blocks: int):
+        """sum_p w B^T D B of each block of points (spec 038, D13), one row
+        per block: ``which`` the matrix of ``ds`` of each point, whatever
+        the law it comes from, and ``block`` the block it adds to."""
+        return _engine.elastic_stiffness(
+            _f64(g.dndx), _f64(g.dndy), _f64(g.weight),
+            np.ascontiguousarray(which, dtype=np.int64), _f64(ds),
+            np.ascontiguousarray(block, dtype=np.int64), int(n_blocks),
+            None if g.n_over_r is None else _f64(g.n_over_r))
 
     def linear_solver(self, rows, cols, n_dofs: int, free):
         """The solver of the pattern (``rows``, ``cols``) on the ``free``

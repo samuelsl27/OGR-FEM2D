@@ -352,7 +352,7 @@ def densities(m, stage, materials, active, gravity: float, per: int) -> np.ndarr
     own = [m.materials[materials[e]] for e in active]
     out = np.array([x.unit_weight if x.inertia is None else x.inertia for x in own], dtype=float)
     if stage.unit_weights is not None:
-        w = np.array([w for _p, w in rule_for(len(m.elements[0]), m.analysis).points])
+        w = np.array([w for _p, w in m.rule.points])
         weights = np.asarray(stage.unit_weights, dtype=float)
         values = []
         for e in active:
@@ -626,7 +626,8 @@ class Recorder:
                                     np.full(len(at_part), 1.0 / len(at_part))))
                 continue
             self.points.append((big_n, b, dofs, np.arange(first, first + per),
-                                stress_weights(len(element), m.analysis, local)))
+                                stress_weights(len(element), m.analysis, local,
+                                               m.full_integration)))
 
     def __call__(self, t: float, displacement, dynamics, stresses) -> None:
         u = self.start + displacement
@@ -665,12 +666,12 @@ def _record_part(c, local) -> tuple[tuple[int, ...], list[int]]:
     raise ValueError("a record in none of the parts of its element")
 
 
-def stress_weights(n_nodes: int, analysis: str, local) -> np.ndarray:
+def stress_weights(n_nodes: int, analysis: str, local, full: bool = False) -> np.ndarray:
     """How the stresses of the integration points of an element make the one
     at ``local`` (D20): the least-squares fit of 1, xi and eta (and xi eta on
     a quadrilateral) to them, exact for a linear field; the value itself in
     a three-node triangle."""
-    rule = rule_for(n_nodes, analysis)
+    rule = rule_for(n_nodes, analysis, full)
 
     def basis(p):
         if n_nodes == 3:

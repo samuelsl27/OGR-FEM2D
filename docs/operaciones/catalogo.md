@@ -621,7 +621,8 @@ or mapped: regions of four sides by blending functions, spec 021),
 nodes_per_element (3 or 6; with mapped also 4 or 8, quadrilaterals),
 quality_bound (B), boundary_nodes (graded: nodes on the excavations, or
 on the external without any), max_size, size (uniform and mapped) or
-elements (uniform), windows ([{polygon, size}]).
+elements (uniform), windows ([{polygon, size}]), integration (of the
+8-node quadrilaterals, spec 038: reduced, Gauss 2 x 2, or full, 3 x 3).
 ``clear`` lists the settings to set back to none.
 
 | Argumento | Tipo | Por defecto |
@@ -636,6 +637,7 @@ elements (uniform), windows ([{polygon, size}]).
 | `elements` | `int o None` | `None` |
 | `windows` | `list o None` | `None` |
 | `clear` | `list o None` | `None` |
+| `integration` | `str o None` | `None` |
 
 ## model
 

@@ -631,7 +631,9 @@ class MainWindow(QMainWindow):
             lines.append(tr("Smallest angle of the mesh: %.2f°") % worst)
         # the rule of the quadrilaterals (spec 021, D3, D15): it moves the number
         if notes.get("nodes_per_element") == 8:
-            lines.append(tr("Eight-node quadrilaterals with the reduced 2 x 2 Gauss rule"))
+            lines.append(tr("Eight-node quadrilaterals with the complete 3 x 3 Gauss rule")
+                         if notes.get("integration") == "full" else
+                         tr("Eight-node quadrilaterals with the reduced 2 x 2 Gauss rule"))
         elif notes.get("nodes_per_element") == 4:
             lines.append(tr("Four-node quadrilaterals with the 2 x 2 Gauss rule"))
         for w in m.mesh.warnings:

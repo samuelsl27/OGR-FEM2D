@@ -62,7 +62,7 @@ def integration_point_coordinates(m: EngineModel) -> list[tuple[float, float]]:
                     for e in range(len(m.elements)))
     engine = solver.Model(list(m.nodes), list(m.elements),
                           [m.materials[k].law for k in m.element_material], frozenset(),
-                          m.analysis, cut=cut)
+                          m.analysis, cut=cut, full_integration=m.full_integration)
     return [p.xy for p in solver.integration_points(engine)]
 
 

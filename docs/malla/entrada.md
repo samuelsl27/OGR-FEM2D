@@ -39,6 +39,7 @@ para el tipo de malla elegido se rechaza, no se ignora (regla 7).
 |---|---|---|
 | `kind` | `"graded"` | `"graded"` (graduada), `"uniform"` (uniforme) o `"mapped"` (mapeada, spec 021, D8: abajo). La malla radial (D8) no sale de una geometría y tiene sus propios ajustes |
 | `nodes_per_element` | 6 | 3 o 6; con la mapeada, también 4 u 8 (cuadriláteros, spec 021) |
+| `integration` | `"reduced"` | la regla de los Q8 (spec 038, D15): `"reduced"`, 2 × 2, la de las fuentes de plasticidad; `"full"`, 3 × 3, sin el modo de energía nula de un Q8 solo (Zienkiewicz y Taylor 2000, vol. 1, fig. 10.5), y más rígida en casi incompresible. Solo con `nodes_per_element` = 8: con otro tipo se rechaza |
 | `quality_bound` | √2 | la cota B del cociente circunradio / lado más corto de cada triángulo. Con √2, ningún ángulo menor de 20.7° (Shewchuk 2002a, §2, pág. 5); el refinado termina con B ≥ √2 (teorema 4, pág. 16); por debajo, se rechaza. La graduación solo está garantizada con B > √2 (teorema 8, pág. 23; spec 003, RF-5) |
 | `boundary_nodes` | — | graduada: los nudos que se reparten entre los segmentos de excavación, o entre los del contorno exterior si no hay excavación (D5). Los segmentos con divisiones forzadas no entran en el reparto |
 | `max_size` | sin cota | graduada: cota opcional de la longitud de cualquier lado |

@@ -352,7 +352,9 @@ def _mesh(m, u) -> Section:
              (say("fem.report.boundary_nodes"), _n(notes.get("boundary_nodes")))]
     npe = notes.get("nodes_per_element")
     if npe in (4, 8):
-        rows.append((say("fem.report.integration"), say(f"fem.report.integration.q{npe}")))
+        rows.append((say("fem.report.integration"), say(
+            "fem.report.integration.q8.full" if notes.get("integration") == "full"
+            else f"fem.report.integration.q{npe}")))
     if notes.get("kind") == "mapped":
         rows.append((say("fem.report.mapped_size"), _n(notes.get("size"))))
         rows.append((say("fem.report.mapped_divisions"),

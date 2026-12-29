@@ -31,7 +31,8 @@ from ..workspace import edit, model_errors
 from .project import mesh_state
 
 _SETTINGS = {"kind": str, "nodes_per_element": int, "quality_bound": float,
-             "boundary_nodes": int, "max_size": float, "size": float, "elements": int}
+             "boundary_nodes": int, "max_size": float, "size": float, "elements": int,
+             "integration": str}
 
 
 @OPERATIONS.operation("mesh_settings", toolset="mesh", mutates=True)
@@ -39,18 +40,20 @@ def mesh_settings(ws, project_id: Optional[str] = None, kind: Optional[str] = No
                   nodes_per_element: Optional[int] = None, quality_bound: Optional[float] = None,
                   boundary_nodes: Optional[int] = None, max_size: Optional[float] = None,
                   size: Optional[float] = None, elements: Optional[int] = None,
-                  windows: Optional[list] = None, clear: Optional[list] = None) -> dict:
+                  windows: Optional[list] = None, clear: Optional[list] = None,
+                  integration: Optional[str] = None) -> dict:
     """Change the settings of the mesher (spec 003): kind (graded, uniform
     or mapped: regions of four sides by blending functions, spec 021),
     nodes_per_element (3 or 6; with mapped also 4 or 8, quadrilaterals),
     quality_bound (B), boundary_nodes (graded: nodes on the excavations, or
     on the external without any), max_size, size (uniform and mapped) or
-    elements (uniform), windows ([{polygon, size}]).
+    elements (uniform), windows ([{polygon, size}]), integration (of the
+    8-node quadrilaterals, spec 038: reduced, Gauss 2 x 2, or full, 3 x 3).
     ``clear`` lists the settings to set back to none."""
     given = {k: coerce_value(v, _SETTINGS[k], k) for k, v in (
         ("kind", kind), ("nodes_per_element", nodes_per_element), ("quality_bound", quality_bound),
         ("boundary_nodes", boundary_nodes), ("max_size", max_size), ("size", size),
-        ("elements", elements)) if v is not None}
+        ("elements", elements), ("integration", integration)) if v is not None}
     for name in clear or ():
         if name not in ("boundary_nodes", "max_size", "size", "elements"):
             raise unknown("setting that can be none", name,
@@ -74,7 +77,7 @@ def mesh_settings(ws, project_id: Optional[str] = None, kind: Optional[str] = No
         "quality_bound": st.quality_bound, "boundary_nodes": st.boundary_nodes,
         "max_size": st.max_size, "size": st.size, "elements": st.elements,
         "windows": [{"polygon": [list(p) for p in w.polygon], "size": w.size}
-                    for w in st.windows]}, "mesh": mesh_state(m)}
+                    for w in st.windows], "integration": st.integration}, "mesh": mesh_state(m)}
 
 
 @OPERATIONS.operation("mesh_discretize", toolset="mesh")
@@ -120,14 +123,17 @@ def _meshed(handle, m) -> dict:
             "min_angle": quality.get("min_angle", {}).get("worst"),
             "arc_termination_proven": notes.get("arc_termination_proven"),
             "kind": notes.get("kind"),
-            "integration": _integration(notes.get("nodes_per_element")),
+            "integration": _integration(notes),
             "warnings": list(m.mesh.warnings)}
 
 
-def _integration(nodes_per_element) -> str | None:
+def _integration(notes) -> str | None:
     """The rule of the elements, said with the mesh (rule 12; spec 021,
-    D15): the 2 x 2 of the eight-node element is the reduced one."""
-    return {4: "gauss 2x2", 8: "gauss 2x2 (reduced)"}.get(nodes_per_element)
+    D15; spec 038, D15): the 2 x 2 of the eight-node element is the reduced
+    one, the 3 x 3 the full one."""
+    if notes.get("integration") == g.FULL:
+        return "gauss 3x3 (full)"
+    return {4: "gauss 2x2", 8: "gauss 2x2 (reduced)"}.get(notes.get("nodes_per_element"))
 
 
 def _start(ws, project_id, wait: float) -> dict:

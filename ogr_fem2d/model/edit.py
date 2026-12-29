@@ -742,7 +742,11 @@ def delete_material(m: md.Model, material_id: str) -> md.Model:
     if users:
         _fail("in_use", f"material {material_id!r}",
               f"{', '.join(users)} have it: assign another material first")
-    return replace(m, materials=tuple(x for x in m.materials if x.id != material_id))
+    # nor does a stage added later take it (spec 038, D29)
+    kept = tuple(a if material_id not in a.materials_under else replace(a, materials_under=tuple(
+        None if x == material_id else x for x in a.materials_under)) for a in m.assignments)
+    return replace(m, materials=tuple(x for x in m.materials if x.id != material_id),
+                   assignments=kept)
 
 
 # ---------------------------------------------------------------- liners

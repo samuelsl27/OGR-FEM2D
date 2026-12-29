@@ -151,6 +151,14 @@ ES = {
     "Mapped": "Mapeada",
     "not used by the mapped mesh": "no se usa en la malla mapeada",
     "Element type": "Tipo de elemento",
+    "Reduced (2 × 2)": "Reducida (2 × 2)",
+    "Complete (3 × 3)": "Completa (3 × 3)",
+    "Only for 8-noded quadrilaterals. The reduced rule has 4 points and lets an element "
+    "alone bend without energy; the complete one has 9 points, takes longer and is "
+    "stiffer when the material flows without changing its volume.":
+        "Solo para cuadriláteros de 8 nudos. La regla reducida tiene 4 puntos y deja que un "
+        "elemento solo se doble sin energía; la completa tiene 9 puntos, tarda más y es más "
+        "rígida cuando el material fluye sin cambiar de volumen.",
     "Quality bound B": "Cota de calidad B",
     "smallest angle guaranteed: %.1f°": "ángulo mínimo garantizado: %.1f°",
     "(to be given)": "(por dar)",
@@ -179,6 +187,8 @@ ES = {
     "Mesh: %d nodes, %d elements Q%d": "Malla: %d nudos, %d elementos Q%d",
     "Eight-node quadrilaterals with the reduced 2 x 2 Gauss rule":
         "Cuadriláteros de ocho nudos con la regla de Gauss 2 × 2 reducida",
+    "Eight-node quadrilaterals with the complete 3 x 3 Gauss rule":
+        "Cuadriláteros de ocho nudos con la regla de Gauss 3 × 3 completa",
     "Four-node quadrilaterals with the 2 x 2 Gauss rule":
         "Cuadriláteros de cuatro nudos con la regla de Gauss 2 × 2",
     "Quality bound B = %.4g (smallest angle guaranteed %.1f°)":

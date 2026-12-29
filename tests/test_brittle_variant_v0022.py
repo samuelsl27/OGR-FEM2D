@@ -42,6 +42,10 @@ class _Wrapped:
         # its linear solver too (spec 011, B2): the wrapper differs from Rust only in the states
         return RUST.linear_solver(*args)
 
+    def elastic_stiffness(self, *args):
+        # and the elastic stiffness (spec 038, D13), whose last bits are its own
+        return RUST.elastic_stiffness(*args)
+
     def prepare(self, geometry):
         inner, forgetful = RUST.prepare(geometry), self.forgetful
 

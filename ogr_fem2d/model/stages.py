@@ -56,12 +56,55 @@ def _write(values: tuple, k: int, value, only: bool) -> tuple:
     return values[:k] + (value,) * (end - k) + values[end:]
 
 
-def _each_stage_table(m: md.Model, change) -> md.Model:
-    """``m`` with ``change`` applied to every per-stage tuple."""
-    assignments = tuple(_normal(replace(a, excavated=change(a.excavated),
-                                        materials=change(a.materials) if a.materials else (),
-                                        released=change(a.released) if a.released else ()))
-                        for a in m.assignments)
+def _under(under: tuple, before: tuple, after: tuple, k: int, only: bool) -> tuple:
+    """What a table's stages would have without what was said of one alone
+    (spec 038, D29), once stages k..N (or k ``only``) are written: ``before``
+    and ``after``, the table around the write. A write from k on speaks of
+    all those stages, and takes away what was said of each alone."""
+    under = under or (None,) * len(before)
+    if not only:
+        out = under[:k] + (None,) * (len(under) - k)
+    else:
+        was = before[k] if under[k] is None else under[k]
+        out = under[:k] + (None if was == after[k] else was,) + under[k + 1:]
+    return out if any(v is not None for v in out) else ()
+
+
+def _copied(values: tuple, under: tuple, index: int, source: int) -> tuple:
+    """``values`` with a stage at ``index`` that takes what ``source`` has,
+    without what was said of ``source`` alone (spec 038, D29)."""
+    new = values[source] if not under or under[source] is None else under[source]
+    return values[:index] + (new,) + values[index:]
+
+
+def _each_stage_table(m: md.Model, change, copied=None) -> md.Model:
+    """``m`` with ``change`` applied to every per-stage tuple; ``copied(
+    values, under)``, when given, to the tables of the assignments that say
+    what was of one stage alone, and None to a stage it puts in."""
+    def table(values, under):
+        return change(values) if copied is None else copied(values, under)
+
+    def said(under):
+        if not under:
+            return ()
+        out = change(under) if copied is None else copied(under, None)
+        return out if any(v is not None for v in out) else ()
+
+    assignments = []
+    for a in m.assignments:
+        materials = a.materials
+        if copied is not None and a.materials_under and not materials:
+            materials = (a.material,) * len(a.excavated)
+        materials = table(materials, a.materials_under) if materials else ()
+        assignments.append(_normal(replace(
+            a, material=materials[0] if materials else a.material, materials=materials,
+            # a region with part of its force held cannot come back (spec
+            # 012, D1): the stage put in after it keeps it excavated
+            excavated=table(a.excavated, tuple(
+                None if a.released_in(k) < 1.0 else u for k, u in enumerate(a.excavated_under))),
+            released=change(a.released) if a.released else (),
+            materials_under=said(a.materials_under), excavated_under=said(a.excavated_under))))
+    assignments = tuple(assignments)
     conditions = tuple(replace(c, active=change(c.active)) if c.kind != md.DISPLACEMENT
                        else replace(c, factors=change(c.factors)) for c in m.conditions)
     loads = tuple(replace(ld, factors=change(ld.factors)) for ld in m.loads)
@@ -91,11 +134,16 @@ def _each_stage_table(m: md.Model, change) -> md.Model:
 
 def insert_stage(m: md.Model, index: int, stage_id: str, name: str = "") -> md.Model:
     """A new stage at position ``index`` (0 is in front of the first),
-    copying the stage before it, or the first one when it goes in front."""
+    copying the stage before it, or the first one when it goes in front;
+    but not what that one had alone of its materials and its excavation
+    (spec 038, D29: it takes what the region would have without it)."""
     if not 0 <= index <= len(m.stages):
         raise IndexError(index)
     source = index - 1 if index > 0 else 0
-    out = _each_stage_table(m, lambda v: _insert(v, index, source))
+    out = _each_stage_table(
+        m, lambda v: _insert(v, index, source),
+        lambda v, under: (v[:index] + (None,) + v[index:] if under is None
+                          else _copied(v, under, index, source)))
     stages = m.stages[:index] + (md.Stage(stage_id, name),) + m.stages[index:]
     return md.refuse_new_problems(m, replace(out, stages=stages))
 
@@ -173,7 +221,10 @@ def set_excavated(m: md.Model, point, stage_id: str, excavated: bool,
         raise md.ModelError([Problem("assignment_outside", f"point {point}",
                                      "lies in no region with an assignment")])
     old = m.assignments[a]
-    new = replace(old, excavated=_write(old.excavated, k, excavated, this_stage_only))
+    written = _write(old.excavated, k, excavated, this_stage_only)
+    new = replace(old, excavated=written,
+                  excavated_under=_under(old.excavated_under, old.excavated, written, k,
+                                         this_stage_only))
     assignments = m.assignments[:a] + (new,) + m.assignments[a + 1:]
     return md.refuse_new_problems(m, replace(m, assignments=assignments))
 
@@ -205,12 +256,14 @@ def assign_material(m: md.Model, point, material_id: str, stage_id: str | None =
         return replace(m, assignments=m.assignments + (new,))
     old = m.assignments[a]
     if stage_id is None:
-        new = replace(old, material=material_id, materials=())
+        new = replace(old, material=material_id, materials=(), materials_under=())
     else:
         k = m.stage_index(stage_id)
-        table = _write(old.materials or (old.material,) * len(m.stages), k, material_id,
-                       this_stage_only)
-        new = _normal(replace(old, material=table[0], materials=table))
+        before = old.materials or (old.material,) * len(m.stages)
+        table = _write(before, k, material_id, this_stage_only)
+        new = _normal(replace(old, material=table[0], materials=table,
+                              materials_under=_under(old.materials_under, before, table, k,
+                                                     this_stage_only)))
     assignments = m.assignments[:a] + (new,) + m.assignments[a + 1:]
     return md.refuse_new_problems(m, replace(m, assignments=assignments))
 

@@ -610,6 +610,7 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
                           joint_laws=jointed.laws, joints=jointed.joints, infinites=far,
                           infinite_pole=pole, link_laws=linked.laws, links=linked.links,
                           water_unit_weight=m.water.gamma_w,
+                          full_integration=ctx.mesh.notes.get("integration") == g.FULL,
                           **({} if ctx.xfem is None else dict(
                               cut_elements=ctx.xfem.engine.cut_elements,
                               xfem_segments=ctx.xfem.engine.segments,
@@ -815,6 +816,9 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     out += [
         (say("fem.deciding.mesh_kind"), st.kind, spec003),
         (say("fem.deciding.mesh_nodes_per_element"), st.nodes_per_element, spec003),
+        *(((say("fem.deciding.mesh_integration"),
+            say(f"fem.report.integration.q8{'.full' if st.integration == g.FULL else ''}"),
+            say("fem.deciding.mesh_integration.why")),) if st.nodes_per_element == 8 else ()),
         (say("fem.deciding.mesh_quality_bound"), st.quality_bound,
          say("fem.deciding.quality_bound.why")),
         (say("fem.deciding.mesh_boundary_nodes"), st.boundary_nodes,

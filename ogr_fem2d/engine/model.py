@@ -71,6 +71,8 @@ ANALYSES = (PLANE_STRAIN, AXISYMMETRIC)
 #: that none lies on the axis. Q4 and Q8 (spec 021, D3), the four points of
 #: the 2 x 2 Gauss rule in both analyses (Table 9.1).
 POINTS_PER_ELEMENT = {(n, a): len(rule_for(n, a)) for n in (3, 4, 6, 8) for a in ANALYSES}
+#: and of the eight-node quadrilaterals with the complete rule (spec 038, D15)
+FULL_POINTS = {(8, a): len(rule_for(8, a, True)) for a in ANALYSES}
 
 #: The kinds of element (spec 021, D4): one per model.
 ELEMENT_KINDS = (3, 6, 4, 8)
@@ -521,7 +523,7 @@ class _CutTable(tuple):
     def __new__(cls, m: "EngineModel"):
         out = super().__new__(cls, m.cut_elements)
         cut = {c.element: c for c in out if isinstance(c, CutElement)}
-        per = POINTS_PER_ELEMENT.get((m.nodes_per_element, m.analysis), 0)
+        per = m.points_per_element
         ranges, at = [], 0
         for e in range(len(m.elements)):
             n = len(cut[e].points) if e in cut else per
@@ -571,6 +573,10 @@ class EngineModel:
     xfem_segments: tuple[XfemSegment, ...] = ()
     xfem_separated: tuple[tuple[int, int, int], ...] = ()
     n_xfem_joints: int = 0
+    #: the eight-node quadrilaterals with the 3 x 3 Gauss rule instead of the
+    #: reduced 2 x 2 (spec 038, D15): their stiffness and their law
+    full_integration: bool = False
+
     def __post_init__(self):
         # the tables of the points of the cut elements (spec 031, D12) travel
         # with them: per element, (first, last + 1) of its points; the cut
@@ -584,6 +590,18 @@ class EngineModel:
     @property
     def nodes_per_element(self) -> int:
         return len(self.elements[0]) if self.elements else 0
+
+    @property
+    def rule(self):
+        """The rule of the elements (reference/quadrature.py)."""
+        return rule_for(self.nodes_per_element, self.analysis, self.full_integration)
+
+    @property
+    def points_per_element(self) -> int:
+        """The integration points of an element no joint cuts; 0 with no
+        rule for the elements (``validate`` says why)."""
+        table = FULL_POINTS if self.full_integration else POINTS_PER_ELEMENT
+        return table.get((self.nodes_per_element, self.analysis), 0)
 
     @property
     def n_rotations(self) -> int:
@@ -601,14 +619,13 @@ class EngineModel:
         if self.cut_elements:
             ranges = self._tables()[0]
             return ranges[-1][1] if ranges else 0
-        key = (self.nodes_per_element, self.analysis)
-        return POINTS_PER_ELEMENT.get(key, 0) * len(self.elements)
+        return self.points_per_element * len(self.elements)
 
     def points_of(self, e: int) -> range:
         """The indices of the points of element ``e`` (spec 031, D12): a
         cut element has those of its parts."""
         if not self.cut_elements:
-            per = POINTS_PER_ELEMENT.get((self.nodes_per_element, self.analysis), 0)
+            per = self.points_per_element
             return range(e * per, (e + 1) * per)
         return range(*self._tables()[0][e])
 
@@ -628,14 +645,14 @@ class EngineModel:
         """The element of every point, in order (spec 036, D11): ``g // per``
         with no cut element; with them, by the table of the points."""
         if not self.cut_elements:
-            per = POINTS_PER_ELEMENT.get((self.nodes_per_element, self.analysis), 0)
+            per = self.points_per_element
             return tuple(g // per for g in range(per * len(self.elements)))
         return tuple(e for e, (a, b) in enumerate(self._tables()[0]) for _g in range(a, b))
 
     def point_element(self, g: int) -> int:
         """The element of point ``g``."""
         if not self.cut_elements:
-            per = POINTS_PER_ELEMENT.get((self.nodes_per_element, self.analysis), 0)
+            per = self.points_per_element
             return g // per
         import bisect
         return bisect.bisect_right(self._tables()[2], g) - 1
@@ -786,6 +803,9 @@ def _model_problems(m: EngineModel) -> list[Problem]:
         add("element_kind", "model",
             f"elements with {sorted(kinds)} nodes: all must be triangles of 3 or "
             "all of 6 nodes, or quadrilaterals of 4 or all of 8 (one kind per model)")
+    elif m.full_integration and kinds != {8}:
+        add("element_kind", "model",
+            "the complete integration (3 x 3) is of the eight-node quadrilaterals (spec 038, D15)")
     used = set()
     n_nodes = len(m.nodes)
     for e, element in enumerate(m.elements):
@@ -837,7 +857,7 @@ def _model_problems(m: EngineModel) -> list[Problem]:
             add("element_material", f"element {e}", f"material {k!r} does not exist")
     used_points: dict[int, set[int]] = {}
     if any(mat.point_values for mat in m.materials):
-        per = POINTS_PER_ELEMENT.get((m.nodes_per_element, m.analysis), 0)
+        per = m.points_per_element
         tables = [m.element_material] + [st.element_material for st in m.stages
                                          if st.element_material is not None]
         for table in tables:

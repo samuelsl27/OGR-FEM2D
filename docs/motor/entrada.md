@@ -48,14 +48,16 @@ datos por punto van en el orden de `EngineModel.points_of(e)`**, elemento a elem
 | T3 | 1 (centroide) | 1 (centroide) |
 | T6 | 3 (centro de los lados) | 7 (interiores, ninguno sobre el eje) |
 | Q4 | 4 (Gauss 2 × 2, tabla 9.1) | 4 (los mismos, interiores) |
-| Q8 | 4 (Gauss 2 × 2, **reducida**: la de las fuentes de plasticidad, spec 021, D3) | 4 |
+| Q8 | 4 (Gauss 2 × 2, **reducida**: la de las fuentes de plasticidad, spec 021, D3); 9 (Gauss 3 × 3) con `full_integration` (spec 038, D15) | 4; 9 |
 
 Los cuadriláteros (spec 021): el Q4 de la ec. (8.22) y el serendípito Q8 de la ec. (8.23) de
 Zienkiewicz y Taylor (2000), isoparamétricos (`engine/reference/element_q4.py`, `element_q8.py`), con
 el elemento general de `triangle.py` (que, pese al nombre, recibe la forma). La variante de Rust no
 cambia: lee k de la anchura de `nodes` y recibe dN/dx, dN/dy, el peso y N/r de cada punto. **Un Q8
 solo con el mínimo de apoyos es singular** con 2 × 2 (fig. 9.14, fig. 10.5: 13 incógnitas y 12
-relaciones); dos ya no.
+relaciones); dos ya no. Con `EngineModel.full_integration` (3 × 3) uno solo tampoco lo es: sus únicos modos
+sin energía son los tres de sólido rígido. Es de todo el modelo, solo de Q8, y las tensiones iniciales y las
+tablas por punto llevan entonces nueve valores por elemento.
 
 ## Cada fase: `Stage`
 

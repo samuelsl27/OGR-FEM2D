@@ -113,7 +113,10 @@ class TestPointByPoint:
             for eta in ETAS:
                 law = mc.MohrCoulomb(E, NU, C, PHI, psi, viscosity=eta)
                 compared += _compare(law, *self._cloud(rng, 300, 4, -45.0))[1]
-        assert compared > 1000
+                # with the cut-off too (v0.0.185): at the corner the tangent is that of the set used
+                law = mc.MohrCoulomb(E, NU, C, PHI, psi, tension=1.0, viscosity=eta)
+                compared += _compare(law, *self._cloud(rng, 300, 4, -30.0))[1]
+        assert compared > 2000
 
     def test_the_relaxation(self):
         for law in _laws():

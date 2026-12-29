@@ -1291,10 +1291,9 @@ def expands(m: md.Model) -> bool:
 def _point_functions(engine):
     """N of the nodes of an element at every point of the engine's rule
     (g, n), in the order of the rule (solver.integration_points)."""
-    from ..engine.reference.quadrature import rule_for
     n = engine.nodes_per_element
     shape = SHAPES[n]
-    return np.array([shape.shape_functions(*p) for p, _w in rule_for(n, engine.analysis).points])
+    return np.array([shape.shape_functions(*p) for p, _w in engine.rule.points])
 
 
 def _node_temperatures(engine, temperature) -> np.ndarray:

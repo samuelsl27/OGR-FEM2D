@@ -329,8 +329,12 @@ struct Returned {
 fn returned_from(m: &HoekBrown, t: [f64; 4]) -> Result<Returned, ReturnMappingError> {
     let (p_hi, p_lo, theta) = principal_in_plane(t[0], t[1], t[3]);
     let named = [p_hi, p_lo, t[2]];
+    // a trial that is not finite has no return (spec 038, D9)
+    if !named.iter().all(|x| x.is_finite()) {
+        return Err(ReturnMappingError);
+    }
     let mut order = [0usize, 1, 2];
-    order.sort_by(|&a, &b| named[b].partial_cmp(&named[a]).unwrap());
+    order.sort_by(|&a, &b| named[b].total_cmp(&named[a]));
     let trial = [named[order[0]], named[order[1]], named[order[2]]];
     let (returned, region, y) = return_principal(m, trial)?;
     let p = principal_derivatives(m, region, trial, y);

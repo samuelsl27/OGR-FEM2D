@@ -120,6 +120,11 @@ class _Prepared:
         t_zz = start[:, 2] + self.poisson * (ds_xx + ds_yy)
         t_xy = start[:, 3] + self.d33 * gxy
         stresses = np.stack([t_xx, t_yy, t_zz, t_xy], axis=1)
+        bad = ~np.isfinite(stresses).all(axis=1)
+        if bad.any():                       # as the reference (spec 038, D9)
+            k = int(np.argmax(bad))
+            raise StateUpdateError(int(self.g.element[k]), int(self.g.index[k]), None, None,
+                                   interface.NOT_FINITE)
         tangents = self.d_elastic.copy()
         plastic = np.zeros(n, dtype=bool)
         if not self.mohr.any():

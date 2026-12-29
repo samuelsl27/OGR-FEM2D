@@ -46,7 +46,8 @@ every material and the constants of the water and of the ice in the thermal sett
 and 33 (spec 034, D12) ``advection`` in the thermal settings (``without_33``), and 34
 (spec 035, D24) ``static``, ``grids`` and ``climates`` in the thermal settings, the new keys
 of a thermal condition, ``grid`` in the thermal property of every material and ``insulation``
-and ``conductance`` in every joint property (``without_34``).
+and ``conductance`` in every joint property (``without_34``), and 35 (spec 038, D15)
+``integration`` in the mesh settings (``without_35``).
 
 Author: Samuel Sáez López
 """
@@ -67,8 +68,19 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def without_35(d: dict) -> dict:
+    """``d`` without what version 35 adds (spec 038, D15 and D29)."""
+    d["mesh_settings"].pop("integration", None)
+    for a in d.get("assignments", ()):
+        a.pop("materials_under", None)
+        a.pop("excavated_under", None)
+    return d
+
+
 def without_34(d: dict) -> dict:
-    """``d`` without what version 34 adds (spec 035, D24)."""
+    """``d`` without what version 34 adds (spec 035, D24), and what came
+    after."""
+    without_35(d)
     if isinstance(d.get("thermal"), dict):
         for k in tuple(ogr_file.THERMAL_34) + ("grids", "climates"):
             d["thermal"].pop(k, None)
@@ -223,7 +235,7 @@ def as_version_14(d: dict) -> dict:
 def as_version_13(d: dict) -> dict:
     """The content ``d`` of a file of version 15 or 14 (parsed), as version
     13 wrote it: the same dict, changed (spec 019, D15)."""
-    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34):
+    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35):
         as_version_14(d)
     for s in d["stages"]:
         s.pop("consolidation")
@@ -395,7 +407,7 @@ def lines_as_version_3(lines: list[str]) -> list[str]:
     add, and with its number: the lines version 3 wrote for the same model."""
     if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                                                                     19, 20, 21, 22, 23, 24, 25,
-                                                                    26, 27, 28, 29, 30, 31, 32, 33, 34)):
+                                                                    26, 27, 28, 29, 30, 31, 32, 33, 34, 35)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

@@ -188,7 +188,6 @@ from .reference import link as lk
 from .reference import loads, solver
 from .reference import mohr_coulomb as mc
 from .reference.laws import state_width
-from .reference.quadrature import rule_for
 
 Stress = tuple[float, float, float, float]
 
@@ -414,7 +413,7 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
     stage = m.stages[i]
     axi = m.analysis == AXISYMMETRIC
     shape = solver.SHAPES.get(m.nodes_per_element)
-    rule = rule_for(m.nodes_per_element, m.analysis) if m.elements else None
+    rule = m.rule if m.elements else None
     materials = material_of(m, i)
     f = np.zeros(2 * len(m.nodes) + m.n_rotations + m.n_bolt_dofs)
 
@@ -540,7 +539,7 @@ def model_points(m: EngineModel) -> list:
                     for e in range(len(m.elements)))
     engine = solver.Model(list(m.nodes), list(m.elements),
                           [m.materials[k].law for k in m.element_material], frozenset(),
-                          m.analysis, cut=cut)
+                          m.analysis, cut=cut, full_integration=m.full_integration)
     return solver.integration_points(engine)
 
 
@@ -711,10 +710,11 @@ def excavation_force(m: EngineModel, i: int, e: int, stresses) -> np.ndarray:
     xy = [m.nodes[n] for n in element]
     axi = m.analysis == AXISYMMETRIC
     shape = solver.SHAPES[m.nodes_per_element]
-    rule = rule_for(m.nodes_per_element, m.analysis)
+    rule = m.rule
     per = len(rule.points) if rule is not None else 0
     law = m.materials[material_of(m, data)[e]].law
-    engine = solver.Model(xy, [tuple(range(len(element)))], [law], frozenset(), m.analysis)
+    engine = solver.Model(xy, [tuple(range(len(element)))], [law], frozenset(), m.analysis,
+                          full_integration=m.full_integration)
     points = solver.integration_points(engine)
     f = solver.internal_forces(points, list(stresses), 2 * len(element))
     rng = m.points_of(e)
@@ -1081,7 +1081,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
     else:
         excess_nodes = np.array(before.excess_nodes, dtype=np.float64)
         excess_points = [0.0 if x is None else float(x) for x in before.excess_points]
-    rule = rule_for(m.nodes_per_element, m.analysis) if m.elements else None
+    rule = m.rule if m.elements else None
     all_points: list = []
     # the dynamics (spec 028): what the stage before leaves, and the reactions of its
     # supports (model dof -> force)
@@ -1358,7 +1358,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                                     len(turning) + len(sliding) + len(p_nodes), system_bolts,
                                     system_joints, system_infinites, system_links,
                                     system_coupling, point_laws,
-                                    _cut_of(m, active, local) if m.cut_elements else None)
+                                    _cut_of(m, active, local) if m.cut_elements else None,
+                                    m.full_integration)
         start = [stresses[g] for g in points]
         beam_start = ([beam_states[j] if beam_states[j] is not None
                        else [(0.0,) * bm.state_size(m.sections[m.beams[j].section])]

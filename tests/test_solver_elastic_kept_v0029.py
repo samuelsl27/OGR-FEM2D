@@ -134,9 +134,9 @@ class TestHowManyKept:
         seen = []
         real = solver._elastic_of
 
-        def spy(model, free, factorise):
+        def spy(*args):
             seen.append(solver._KEPT.get() is not None)
-            return real(model, free, factorise)
+            return real(*args)
         solver._elastic_of = spy
         try:
             sr.run(_model(), 0, sr.Settings(tolerance=0.2), variant=RUST)

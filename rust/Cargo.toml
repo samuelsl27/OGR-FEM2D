@@ -8,7 +8,10 @@
 
 [package]
 name = "ogr-fem2d-engine"
-version = "0.0.2"
+# the version of the program in which rust/ last changed (spec 038, D11): a
+# change in rust/ raises it, and tests/test_rust_boundary_v0185.py ties it to
+# the module that is loaded
+version = "0.0.185"
 edition = "2021"
 license = "AGPL-3.0-or-later"
 authors = ["Samuel Sáez López <samuel.saez@edu.upct.es>"]

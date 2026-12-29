@@ -189,6 +189,7 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.integration", "Integration"),
     _spec("fem.report.integration.q4", "Gauss 2 x 2"),
     _spec("fem.report.integration.q8", "Gauss 2 x 2, reduced"),
+    _spec("fem.report.integration.q8.full", "Gauss 3 x 3, complete"),
     _spec("fem.report.mapped_divisions", "Divisions of each segment (mapped mesh)"),
     _spec("fem.report.mapped_size", "Size (mapped mesh)"),
     _spec("fem.report.nodes", "Nodes"),
@@ -353,6 +354,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.hoek_brown.given", "given"),
     _spec("fem.deciding.mesh_kind", "mesh: kind"),
     _spec("fem.deciding.mesh_nodes_per_element", "mesh: nodes_per_element"),
+    _spec("fem.deciding.mesh_integration", "mesh: integration of the 8-noded quadrilaterals"),
+    _spec("fem.deciding.mesh_integration.why",
+          "the rule of their stiffness and of their law: the reduced one has a mode "
+          "without energy when an element is alone (spec 021, D3; spec 038, D15)"),
     _spec("fem.deciding.mesh_quality_bound", "mesh: quality_bound"),
     _spec("fem.deciding.mesh_boundary_nodes", "mesh: boundary_nodes"),
     _spec("fem.deciding.mesh_max_size", "mesh: max_size"),

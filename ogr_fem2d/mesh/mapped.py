@@ -326,6 +326,8 @@ def mesh(m: g.MeshInput):
         "regions": tuple(regions_notes),
         "source": "Zienkiewicz and Taylor (2000), §9.12, Eqs. (9.45)-(9.49)",
     }
+    if m.settings.integration == g.FULL:
+        notes["integration"] = g.FULL           # the reduced one is not said: it is the default
     boundaries = boundary_map(elements, [(name[k], chains[k]) for k in range(len(segs))])
     joint_elements, copies, liners = (), {}, {}
     if m.joints:

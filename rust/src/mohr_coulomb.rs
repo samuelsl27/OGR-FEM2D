@@ -720,8 +720,12 @@ fn returned_from(m: &MohrCoulomb, t: [f64; 4])
                  -> Result<([usize; 3], [f64; 3], [f64; 3], Region, f64), ReturnMappingError> {
     let (p_hi, p_lo, theta) = principal_in_plane(t[0], t[1], t[3]);
     let named = [p_hi, p_lo, t[2]];
+    // a trial that is not finite has no return (spec 038, D9)
+    if !named.iter().all(|x| x.is_finite()) {
+        return Err(ReturnMappingError);
+    }
     let mut order = [0usize, 1, 2];
-    order.sort_by(|&a, &b| named[b].partial_cmp(&named[a]).unwrap());
+    order.sort_by(|&a, &b| named[b].total_cmp(&named[a]));
     let trial = [named[order[0]], named[order[1]], named[order[2]]];
     let (returned, region) = return_principal(m, trial)?;
     Ok((order, trial, returned, region, theta))
@@ -768,31 +772,16 @@ pub fn update(
     strain_increment: [f64; 3],
 ) -> Result<Update, ReturnMappingError> {
     let d = crate::elastic::stress_increment(m.young, m.poisson, strain_increment);
-    let (t_xx, t_yy, t_zz, t_xy) = (stress[0] + d[0], stress[1] + d[1], stress[2] + d[2], stress[3] + d[3]);
+    let t = [stress[0] + d[0], stress[1] + d[1], stress[2] + d[2], stress[3] + d[3]];
     // (ii) spectral decomposition: two in-plane principal stresses and zz,
     // named 0 = hi, 1 = lo, 2 = zz, sorted descending (stable, as Python's)
-    let (p_hi, p_lo, theta) = principal_in_plane(t_xx, t_yy, t_xy);
-    let named = [p_hi, p_lo, t_zz];
-    let mut order = [0usize, 1, 2];
-    order.sort_by(|&a, &b| named[b].partial_cmp(&named[a]).unwrap());
-    let trial = [named[order[0]], named[order[1]], named[order[2]]];
-    let (returned, region) = return_principal(m, trial)?;
+    let (order, trial, returned, region, theta) = returned_from(m, t)?;
     let h = order.iter().position(|&n| n == 0).unwrap();
     let l = order.iter().position(|&n| n == 1).unwrap();
     let tangent = tangent(m, h, l, trial, returned, region, theta);
     if region == Region::Elastic {
-        return Ok(Update { stress: [t_xx, t_yy, t_zz, t_xy], region, tangent });
+        return Ok(Update { stress: t, region, tangent });
     }
     // (v) assembly: sigma = sum sigma_i e_i x e_i, same directions
-    let mut new = [0.0; 3];
-    for (k, &n) in order.iter().enumerate() {
-        new[n] = returned[k];
-    }
-    let (c, s) = (theta.cos(), theta.sin());
-    let (hi, lo) = (new[0], new[1]);
-    Ok(Update {
-        stress: [hi * c * c + lo * s * s, hi * s * s + lo * c * c, new[2], (hi - lo) * s * c],
-        region,
-        tangent,
-    })
+    Ok(Update { stress: assembled(order, returned, theta), region, tangent })
 }

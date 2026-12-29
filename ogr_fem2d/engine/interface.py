@@ -30,7 +30,8 @@ What comes back, ``PointsUpdate``: the stresses (n, 4), the internal forces
 nodes; ``stiffness_pattern`` gives the global row and column of each value,
 so the solver assembles K_T with one sparse constructor.
 
-A point whose stress cannot be updated raises solver.StateUpdateError with
+A point whose stress cannot be updated (a stress or a strain that is not
+finite is one, NOT_FINITE; spec 038, D9) raises solver.StateUpdateError with
 its element and point, in every variant (RF-4).
 
 State variables (spec 008, D2): when a law of the model keeps any
@@ -78,6 +79,9 @@ import numpy as np
 #: Mohr-Coulomb and Drucker-Prager take it (D15).
 MATERIAL_WIDTH = 16
 VISCOSITY = MATERIAL_WIDTH - 1
+
+#: why a point whose stress or strain is not finite is refused (spec 038, D9)
+NOT_FINITE = "the stress or the strain of the point is not a finite number"
 MATERIAL_COLUMNS = ("kind", "young", "poisson") + tuple(
     f"p{k}" for k in range(3, VISCOSITY)) + ("viscosity",)
 ELASTIC, MOHR_COULOMB, DRUCKER_PRAGER, HOEK_BROWN, POWER_CURVE, ANISOTROPIC = 0, 1, 2, 3, 4, 5

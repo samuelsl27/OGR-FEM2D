@@ -19,6 +19,8 @@ had them (Mesh is enabled once discretized).
   bound on the ratio of
   circumradius to shortest edge, with the smallest angle it guarantees
   written next to it (arcsin(1 / 2B), Shewchuk 2002a);
+* the **integration** of the eight-node quadrilaterals (spec 038, D15),
+  reduced (2 x 2) or complete (3 x 3), enabled only with them;
 * **windows**: rectangles whose elements are no longer than their size. A
   window that is not a rectangle (given through ``mesh_settings``) is shown
   and kept as it is.
@@ -97,6 +99,16 @@ class MeshSetupDialog(QDialog):
         self.element.setToolTip(tr("Quadrilaterals only with the mapped mesh."))
         self.element.setCurrentIndex(max(self.element.findData(st.nodes_per_element), 0))
         form.addRow(tr("Element type"), self.element)
+        self.integration = QComboBox()
+        self.integration.addItem(tr("Reduced (2 × 2)"), g.REDUCED)
+        self.integration.addItem(tr("Complete (3 × 3)"), g.FULL)
+        self.integration.setToolTip(tr(
+            "Only for 8-noded quadrilaterals. The reduced rule has 4 points and lets an element "
+            "alone bend without energy; the complete one has 9 points, takes longer and is "
+            "stiffer when the material flows without changing its volume."))
+        self.integration.setCurrentIndex(max(self.integration.findData(st.integration), 0))
+        self.element.currentIndexChanged.connect(self._show_element)
+        form.addRow(tr("Integration"), self.integration)
         self.bound = DecimalBox()
         self.bound.setDecimals(4)
         self.bound.setRange(g.DEFAULT_QUALITY_BOUND, 100.0)
@@ -181,6 +193,7 @@ class MeshSetupDialog(QDialog):
         lay.addWidget(buttons)
         self.kind.currentIndexChanged.connect(self._show_kind)
         self._show_kind()
+        self._show_element()
         open_at_content_size(self, QSize(560, 560))
 
     # ------------------------------------------------------------ pieces
@@ -222,6 +235,9 @@ class MeshSetupDialog(QDialog):
         else:
             self._show_bound()
         self.mesh_button.setEnabled(False)               # to discretize again first
+
+    def _show_element(self) -> None:
+        self.integration.setEnabled(self.element.currentData() == 8)
 
     def _shown(self, v: float) -> str:
         return units.number(units.to_user_value(self.model, v, Q.LENGTH), ".6g")
@@ -282,6 +298,8 @@ class MeshSetupDialog(QDialog):
         if mapped:
             bound = g.DEFAULT_QUALITY_BOUND        # not refined: B is not used (rule 7)
         now = {"kind": kind, "nodes_per_element": self.element.currentData(),
+               "integration": (self.integration.currentData()
+                               if self.element.currentData() == 8 else g.REDUCED),
                "quality_bound": bound,
                "boundary_nodes": (self.nodes.value() or None) if graded else None,
                "max_size": self._length_value(self.max_size) if graded else None,

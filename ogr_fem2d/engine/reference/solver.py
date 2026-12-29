@@ -670,6 +670,8 @@ class Model:
     #: element, None for one that is not cut and, for one that is, its points
     #: as (nodes, (L1, L2, L3), weight in its rule); None: none is cut
     cut: tuple | None = None
+    #: the eight-node quadrilaterals with the 3 x 3 rule (spec 038, D15)
+    full_integration: bool = False
 
     @property
     def axisymmetric(self) -> bool:
@@ -706,7 +708,8 @@ def first_points(model: Model) -> list[int]:
 
 def points_per_element(model: Model) -> int:
     """The length of the elements' rule."""
-    return len(rule_for(len(model.elements[0]), model.analysis).points) if model.elements else 0
+    return (len(rule_for(len(model.elements[0]), model.analysis, model.full_integration).points)
+            if model.elements else 0)
 
 
 @dataclass(frozen=True)
@@ -813,7 +816,7 @@ def element_kind(model: Model):
         raise ValueError(f"elements with {sorted(kinds)} nodes: all must have "
                          "three, all six, all four or all eight")
     n = kinds.pop()
-    return SHAPES[n], rule_for(n, model.analysis)
+    return SHAPES[n], rule_for(n, model.analysis, model.full_integration)
 
 
 def integration_points(model: Model) -> list[IntegrationPoint]:
@@ -871,12 +874,46 @@ def elastic_matrix(model: Model, material) -> list[list[float]]:
     return plane_strain_matrix(material.young, material.poisson)
 
 
-def stiffness(model: Model) -> coo_matrix:
+def _elastic_blocks(model: Model, variant, g: interface.Geometry) -> tuple:
+    """(rows, cols, values) of the elements' elastic stiffness by
+    ``variant.elastic_stiffness`` (spec 038, D13): the entries that
+    ``stiffness`` adds and in its order, one block per element, or per point
+    in a cut element, whose points have the nodes of their part (spec 031)."""
+    e = np.asarray(g.element)
+    starts = np.ones(len(e), dtype=bool)
+    starts[1:] = e[1:] != e[:-1]
+    if model.cut is not None:
+        starts |= np.array([c is not None for c in model.cut], dtype=bool)[e]
+    seen: dict = {}
+    ds: list = []
+    which = np.empty(len(e), dtype=np.int64)
+    for i, (element, index) in enumerate(zip(g.element, g.index)):
+        law = law_of(model, int(element), int(index))
+        key = an.elastic_key(law)
+        if key not in seen:
+            seen[key] = len(ds)
+            ds.append(elastic_matrix(model, law))
+        which[i] = seen[key]
+    nodes = np.asarray(g.nodes)[starts]
+    values = np.asarray(variant.elastic_stiffness(g, which, np.array(ds, dtype=np.float64),
+                                                  np.cumsum(starts) - 1, len(nodes)))
+    dofs = np.empty((len(nodes), 2 * nodes.shape[1]), dtype=np.int64)
+    dofs[:, 0::2], dofs[:, 1::2] = 2 * nodes, 2 * nodes + 1
+    m = dofs.shape[1]
+    return (np.repeat(dofs, m, axis=1).ravel().tolist(), np.tile(dofs, (1, m)).ravel().tolist(),
+            values.ravel().tolist())
+
+
+def stiffness(model: Model, variant=None, g: interface.Geometry | None = None) -> coo_matrix:
     """K = assembly of int B^T D B dA, with the ELASTIC D of each element,
     element by element with triangle.stiffness: the tangent of the first
-    correction of every step."""
+    correction of every step. With a ``variant`` that has its own
+    ``elastic_stiffness`` and the geometry ``g`` of the points, the elements'
+    part is the variant's (spec 038, D13)."""
     rows, cols, values = [], [], []
-    if model.elements:
+    if model.elements and g is not None and hasattr(variant, "elastic_stiffness"):
+        rows, cols, values = _elastic_blocks(model, variant, g)
+    elif model.elements:
         shape, rule = element_kind(model)
         per = len(rule.points)
         cut_points: dict[int, list] = {}
@@ -965,14 +1002,14 @@ def elastic_kept(kept: dict | None = None):
         _KEPT.reset(token)
 
 
-def _elastic_of(model: Model, free, factorise):
+def _elastic_of(model: Model, free, factorise, variant=None, g=None):
     """(K, its factorisation on the ``free`` dofs) of ``model``'s elastic
     stiffness: kept, inside a scope of ``elastic_kept``, from a solve with
     the same geometry, the same E and nu of every element and the same free
     dofs; or made now."""
     kept = _KEPT.get()
     key = (getattr(factorise, "variant", ""), model.analysis, tuple(model.nodes),
-           tuple(model.elements), model.cut, model.beams, model.n_extra, model.bolts,
+           tuple(model.elements), model.full_integration, model.cut, model.beams, model.n_extra, model.bolts,
            tuple((j.minus, j.plus, j.start, j.end, j.law.kn, j.law.ks, j.scale,
                   getattr(j, "shapes", ())) for j in model.joints),
            model.infinites, tuple((k.a, k.b, k.direction, k.length, k.law.stiffness)
@@ -984,7 +1021,7 @@ def _elastic_of(model: Model, free, factorise):
            free.tobytes())
     got = None if kept is None else kept.get(key)
     if got is None:
-        k = stiffness(model)
+        k = stiffness(model, variant, g)
         got = (k, factorise(k))
         if kept is not None and ELASTIC_KEEP > 0:
             while len(kept) >= ELASTIC_KEEP:
@@ -1094,11 +1131,15 @@ def integrate_laws(points: list[IntegrationPoint], materials: list,
     for p, material, s0, a0, strain in zip(points, materials, start, states, strains):
         own = material.n_state
         step = getattr(material, "increment", None) or material.integrate
+        if not all(map(math.isfinite, (*s0, *strain))):
+            raise StateUpdateError(p.element, p.index, None, None, interface.NOT_FINITE)
         try:
             result = step(s0, tuple(a0[:own]), strain)
         except mc.ReturnMappingError as err:
             raise StateUpdateError(p.element, p.index, None, None,
                                    str(err)) from None
+        if not all(map(math.isfinite, result.stress)):
+            raise StateUpdateError(p.element, p.index, None, None, interface.NOT_FINITE)
         stresses.append(result.stress)
         out_states.append(tuple(result.state) + tuple(a0[own:]))
         modes.append(result.mode)
@@ -1884,7 +1925,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             raise SingularTangentError(number, iteration, str(err)) from None
 
     if coupled is None and not stress_dependent and dynamics is None:
-        k_elastic, elastic = _elastic_of(model, free, factorise)
+        k_elastic, elastic = _elastic_of(model, free, factorise, variant, g)
     else:
         k_elastic = elastic = None          # a coupled stage: below, from the variant's
 

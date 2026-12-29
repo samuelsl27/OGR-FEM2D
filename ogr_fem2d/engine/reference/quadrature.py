@@ -116,8 +116,8 @@ GAUSS_2X2 = Rule("gauss_2x2", 3, (((-_G, -_G), 1.0), ((_G, -_G), 1.0),
                                   ((_G, _G), 1.0), ((-_G, _G), 1.0)))
 
 #: Table 9.1, n = 3 (spec 028, D6): +-sqrt(0.6), weight 5/9, and 0, weight 8/9, in each
-#: direction; exact for every monomial xi^p eta^q with p, q <= 5. Only for the mass of the
-#: quadrilaterals: N^2 is of degree 4 in each direction (5 with the radius)
+#: direction; exact for every monomial xi^p eta^q with p, q <= 5. For the mass of the
+#: quadrilaterals and, on request, for all of Q8 (spec 038, D15): N^2 is of degree 4 in each direction (5 with the radius)
 _S = math.sqrt(0.6)
 GAUSS_3 = ((-_S, 5.0 / 9.0), (0.0, 8.0 / 9.0), (_S, 5.0 / 9.0))
 GAUSS_3X3 = Rule("gauss_3x3", 5, tuple(((x, y), wx * wy) for y, wy in GAUSS_3
@@ -134,10 +134,19 @@ PRINTED_QUINTIC = (0.0597158717, 0.4701420641, 0.7974269853, 0.1012865073,
 PLANE_STRAIN, AXISYMMETRIC = "plane_strain", "axisymmetric"
 
 
-def rule_for(nodes_per_element: int, analysis: str) -> Rule:
+def rule_for(nodes_per_element: int, analysis: str, full: bool = False) -> Rule:
     """The rule of each element and analysis (spec 002, D1; the
     quadrilaterals, spec 021, D3: 2 x 2 in both analyses, every point inside
-    the element, so none on the axis)."""
+    the element, so none on the axis). ``full`` (spec 038, D15) is the 3 x 3
+    rule of the eight-node quadrilateral, exact for its stiffness when it is
+    a parallelogram: with it a lone element has no mode without energy but
+    the three of the rigid body (Zienkiewicz and Taylor 2000, Fig. 10.5);
+    the other elements have one rule each."""
+    if full:
+        if nodes_per_element == 8 and analysis in (PLANE_STRAIN, AXISYMMETRIC):
+            return GAUSS_3X3
+        raise ValueError("the complete integration (3 x 3) is of the eight-node quadrilateral, "
+                         f"not of {nodes_per_element}-node elements in {analysis!r}")
     if nodes_per_element in (4, 8) and analysis in (PLANE_STRAIN, AXISYMMETRIC):
         return GAUSS_2X2
     if nodes_per_element == 3 and analysis in (PLANE_STRAIN, AXISYMMETRIC):

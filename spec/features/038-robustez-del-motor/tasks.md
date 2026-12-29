@@ -29,22 +29,22 @@ Cada test lleva su cabecera y tiene dientes.
 
 ## Parte B — v0.0.185: Rust sin pánicos
 
-- [ ] T9. `total_cmp` y la entrada finita (D9, RF-5), con el test del NaN.
-- [ ] T10. `catch_unwind` en `lib.rs` (D9, RF-6), con un test que fuerza un pánico de prueba (una función solo
+- [x] T9. `total_cmp` y la entrada finita (D9, RF-5), con el test del NaN.
+- [x] T10. `catch_unwind` en `lib.rs` (D9, RF-6), con un test que fuerza un pánico de prueba (una función solo
   para tests, oculta).
-- [ ] T11. La versión del crate y su test (D11); la regla, en AGENTS.md.
-- [ ] T12. Las mutaciones (D12), si se aprueba la instalación: lista de supervivientes y tests nuevos.
-- [ ] T13. El changelog; la suite; el commit.
+- [x] T11. La versión del crate y su test (D11); la regla, en AGENTS.md.
+- [x] T12. Las mutaciones (D12), si se aprueba la instalación: lista de supervivientes y tests nuevos.
+- [x] T13. El changelog; la suite; el commit.
 
 ## Parte C — v0.0.185: el ensamblaje elástico y el Q8
 
-- [ ] T14. La rigidez elástica en Rust (D13) y su identidad con la referencia (D10).
-- [ ] T15. El caso 005, medido antes y después.
-- [ ] T16. Repasar con `grep` todo lo que supone un número fijo de puntos por elemento (plan, «El Q8»).
-- [ ] T17. El Q8 con 3 × 3 (D15): la regla en la malla, el elemento, los valores propios, la parcela y el test
+- [x] T14. La rigidez elástica en Rust (D13) y su identidad con la referencia (D10).
+- [x] T15. El caso 005, medido antes y después.
+- [x] T16. Repasar con `grep` todo lo que supone un número fijo de puntos por elemento (plan, «El Q8»).
+- [x] T17. El Q8 con 3 × 3 (D15): la regla en la malla, el elemento, los valores propios, la parcela y el test
   de la regla 7.
-- [ ] T18. La opción en «Ajustes de la malla» y la línea del resultado (D17), con su traducción.
-- [ ] T19. El changelog; la suite; el commit.
+- [x] T18. La opción en «Ajustes de la malla» y la línea del resultado (D17), con su traducción.
+- [x] T19. El changelog; la suite; el commit.
 
 ## Parte D — v0.0.186: las medidas, los casos y el cierre
 
@@ -62,7 +62,7 @@ Cada test lleva su cabecera y tiene dientes.
 - [ ] T28. REP-03: el corte casado con un vértice y la semilla lejos de los segmentos (D23), con EJ-EXC-01.
 - [ ] T29. REP-04: una sola función de reglas para validar y para arrancar (D24), con el test que recorre los
   rechazos.
-- [ ] T30. (En la v0.0.185, con el formato 35.) REP-09: «solo esta fase» guardada por fase (D29), con su test.
+- [x] T30. (En la v0.0.185, con el formato 35.) REP-09: «solo esta fase» guardada por fase (D29), con su test.
 - [ ] T31. REP-05: la marca de rotura local del SSR (D25); antes, Griffiths y Lane (1999) leído.
 - [ ] T32. REP-06, REP-07, REP-08 y Hoek-Brown con m_g = 0 (D26–D28, D30), con lo que diga T1.
   - *Completado el 2026-12-29 (sin aprobar)*: REP-06 empieza por XFM-15 con E = 2,5·10⁷ kPa, ν = 0,25 y
