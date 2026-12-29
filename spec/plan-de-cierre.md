@@ -340,10 +340,13 @@ borrador. Se abre antes de cerrar la 043, porque sus conclusiones deciden qué f
   (v0.0.179 a v0.0.182) ya estaban usadas.
 - El núcleo fijado es `ogr-core` v0.2.36, tanto en FEM2D, desde la v0.0.181, como en Slip2D.
 
-**Para la propietaria** (§7 del análisis):
-- **D-A**: cómo se cita en el repositorio público la carpeta, que lleva en el nombre el del programa comercial.
-- **D-B**: si la 052 va como spec propia o dentro de la 043.
-- **D-C**: 018-08, 029-04 e I-19, como ya estaban. Para 029-04 ya hay una diferencia medida en EJ-THM-01.
+**Decididas el 2026-12-29 por encargo de la propietaria** (§7 del análisis, con el porqué):
+- **D-A**: la carpeta se sigue citando por su ruta, como la única cita permitida.
+- **D-B**: la 052 va como spec propia, abierta antes de cerrar la 043.
+- **D-C**:
+  - 018-08: el inicio desde un nivel freático entra en la 041 (D18); el campo por material sigue cerrado.
+  - 029-04 sigue cerrada; EJ-THM-01 se mide en la 041 con los tubos como huecos (D19, T24).
+  - I-19 queda fuera: el material distinto de STR-03 va a REP-37 (052).
 
 ## 2. Las decisiones de la propietaria
 

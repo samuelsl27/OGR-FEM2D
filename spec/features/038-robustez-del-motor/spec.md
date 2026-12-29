@@ -355,7 +355,7 @@ Fuente: `EJ-UNS-01-concentrated-rainfall-slope-stability/comparacion.md`, `_inve
   - si el F de FEM2D baja con la lluvia y queda en el orden de la tabla;
   - si la rotura es un mecanismo de talud o D25 la marca «rotura local».
   - No lleva tolerancia, porque es una comparación. La lluvia sigue siendo la media de cada tramo hasta la 048 (su
-    D8), y el inicio desde el nivel freático espera a 018-08.
+    D8), y el inicio desde el nivel freático, a la 041 (D18).
 
 ### N2. La fase 2 de EJ-UNS-01: la referencia tampoco converge limpia (D28, REP-08)
 

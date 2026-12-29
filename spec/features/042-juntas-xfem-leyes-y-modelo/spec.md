@@ -564,7 +564,9 @@ que crea modelos con `project_new`; quien valida el motor.
     ficticio al suelo de alrededor.
   - Si la propietaria lo quiere, entra en la parte A como entrada nueva: levantar la negativa y una identidad
     (superficie horizontal = campo de estratos). Recomiendo sí: es pequeño.
-- [NECESITA ACLARACIÓN] **El material propio de los elementos infinitos** (I-19, STR-03).
+- ~~**El material propio de los elementos infinitos** (I-19, STR-03).~~ *Decidido el 2026-12-29 por encargo de la propietaria.* Queda fuera, sin
+  entrada: el elemento infinito continúa el mismo medio (Zienkiewicz y Taylor 2000, §9.13). El material distinto de
+  STR-03 va a REP-37 (052) (D-C del análisis, §7).
   - **Ni 016-07 ni 016-11 dicen eso**: 016-07 es el elemento de orden superior y en axisimetría (sin fuente), y
     016-11, los casos con contorno infinito que se dejaron fuera. El material propio no tiene entrada.
   - Hoy el elemento infinito toma la E y la ν del triángulo de dentro (`engine/reference/infinite.py`).

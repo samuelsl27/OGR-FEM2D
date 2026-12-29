@@ -2886,6 +2886,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 #### 018-08. El campo inicial por material (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
 - **Cierre (2026-12-17)**: No mientras ningún caso lo pida; el estacionario de la primera fase lo cubre.
+- **Revisado (2026-12-29, por encargo de la propietaria)**: EJ-UNS-01 pide empezar un transitorio desde un nivel
+  freático. Eso no necesita el núcleo y entra en la spec 041 (D18, T23). El campo **por material** sigue cerrado
+  (análisis de la reproducción, §7, D-C).
 - **Qué falta**: un campo inicial por material (seco, presión, Ru, rejilla o interpolada, como la referencia).
 - **Por qué quedó fuera**: D5, «ningún caso».
 - **Depende de**: núcleo (no lo tiene); caso de validación.
@@ -4556,6 +4559,10 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 #### 029-04. Convección en un nudo (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
 - **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). EJ-THM-01 se apoya en Yan et al. (2019); sin sus datos el ejemplo no se valida. Sin la fuente, cerrar la convección en un nudo.
+- **Revisado (2026-12-29, por encargo de la propietaria)**: sigue cerrado. Un tubo en un nudo es un sumidero lineal,
+  y la temperatura del nudo depende de la malla y no es la de la pared. EJ-THM-01 se mide en la spec 041 con los
+  tubos dibujados como huecos (D19, T24), y así se ve si la diferencia del lateral (N6) viene de la cortina continua
+  (análisis de la reproducción, §7, D-C).
 - **Qué falta**: convección en un vértice; hoy solo hay convección en tramos.
 - **Por qué quedó fuera**: D14, «Fuera … Su caso (EJ-THM-01) es de la 030». Ni la 030 ni la 033 lo hicieron: la 033 deja EJ-THM-01 fuera en su D23.
 - **Depende de**: caso de validación.
@@ -6350,10 +6357,10 @@ Además de D19:
 #### REP-37. Los datos del manual que no coinciden con los del modelo distribuido
 
 - **Plan (2026-12-29)**: spec 052, contraste con la reproducción (`spec/analisis-reproduccion-2026-12-29.md`, §5).
-- **Qué falta**: En GW-17 (k = 4,9·10⁻⁵ en el modelo frente a 10⁻⁵ en el manual) y en XFM-15 (E y ν), los datos del manual no coinciden con los del modelo distribuido. Revisar el resto antes de usar un modelo como contraste.
+- **Qué falta**: En GW-17 (k = 4,9·10⁻⁵ en el modelo frente a 10⁻⁵ en el manual), en XFM-15 (E y ν) y en STR-03 (sus elementos infinitos llevan E = 6777,9 MPa y ν = 0,21, frente a E = 10 GPa y ν = 0,25 del medio homogéneo del manual; añadido el 2026-12-29 con la D-C del análisis), los datos del manual no coinciden con los del modelo distribuido. Revisar el resto antes de usar un modelo como contraste.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.
 - **Depende de**: nada (solo tiempo).
-- **Casos/fichas que lo piden**: GW-17, XFM-15; el resto, sin revisar.
+- **Casos/fichas que lo piden**: GW-17, XFM-15, STR-03; el resto, sin revisar.
 - **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_INFORME.md` §5 (fuera del repositorio).
 
 <a id="p-rep-38"></a>

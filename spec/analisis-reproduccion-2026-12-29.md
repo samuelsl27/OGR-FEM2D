@@ -135,3 +135,52 @@ del reparto pasan de «en duda» a «con caso».
   - **018-08**, el campo inicial del flujo, que EJ-UNS-01 pide;
   - **029-04**, la convección en un nudo, que EJ-THM-01 pide y cuya diferencia N6 ya está medida;
   - **I-19**, el material propio de los elementos infinitos.
+
+### Las decisiones (2026-12-29)
+
+La propietaria pidió decidir las tres con criterio geotécnico y con lo visto del programa de referencia. *Decidido el 2026-12-29 por encargo de la propietaria.*
+Ella puede cambiar cualquiera.
+
+- **D-A: se sigue citando la ruta como hasta ahora**, como la única cita permitida, y sin el nombre en el texto.
+  - La regla de los nombres comerciales protege el código, la documentación y los casos. El test
+    `test_no_vendor_names_v0144` los vigila y deja fuera a propósito `spec/` y `docs/changelog/`: son registros de
+    trabajo que dicen lo que hizo el programa de referencia al reproducirlo, y no se distribuyen.
+  - La historia pública ya la tiene: quitarla de los 60 sitios de hoy no la borra y rompe el camino a la carpeta, que es lo que hace comprobable cada dato.
+  - No se renombra la carpeta: la usan los guiones de la reproducción, que van con rutas relativas a ella.
+- **D-B: la 052 va como spec propia**, abierta antes de cerrar la 043 (su D31).
+  - Las dos no son del mismo tipo. La 043 añade casos con una referencia externa y su tolerancia (regla 1). La 052
+    juzga si la referencia vale: si el SRF del programa de referencia es un mecanismo o una parada del cálculo
+    (REP-31, REP-32), y si el modelo distribuido es el del manual (REP-37).
+  - Mezclarlas metería en un caso de validación lo que todavía es una duda sobre la referencia. Además, la 043 ya es
+    la más grande de las abiertas, y cada spec se resuelve en una sesión.
+- **D-C**:
+  - **018-08: el inicio desde un nivel freático entra en la 041 (D18, T23); el campo por material sigue cerrado.**
+    - Es la condición inicial que manda la física: sin flujo, la carga total es la misma en todo el dominio. Por
+      encima del nivel, la presión es hidrostática negativa. Cualquier otro campo de partida, como la succión nula
+      o la uniforme, mueve agua desde el primer instante sin que nada la empuje. El test de T23 es esa identidad.
+    - El programa de referencia parte así en EJ-UNS-01: una fase estática con el nivel y cinco años de transitorio.
+      FEM2D lo aproximó con una fase estacionaria. En ese caso el efecto final es pequeño porque el nivel drena por
+      la base en los cinco años, pero en un transitorio corto, como una lluvia sobre un nivel alto, no lo sería.
+    - No pide nada al núcleo: `solve_transient(…, initial_head=…)` ya recibe una carga por nudo. El campo **por
+      material** sí es del núcleo, y ningún caso lo pide.
+  - **029-04: la convección en un nudo sigue cerrada; EJ-THM-01 se mide con los tubos dibujados como huecos (041,
+    D19, T24).**
+    - Un tubo de 2D en un nudo es un sumidero lineal. Alrededor, la temperatura va con ln r: la del nudo depende
+      del tamaño de los elementos que lo rodean y no es la de la pared del tubo. Corregirlo pide un radio
+      equivalente ligado a la malla, que no tiene fuente en la bibliografía, y la convección h P (T∞ − T) usaría
+      esa temperatura equivocada.
+    - El hueco con la convección en su contorno da la geometría y el intercambio verdaderos. Eso ya se puede hacer;
+      lo hace pesado I-85, de la 040.
+    - N6 va en la dirección que se espera: la cortina continua no deja suelo caliente entre los tubos, y en la clave
+      hiela un 10–16 % más que la referencia. La diferencia del lateral, mayor y sin investigar, es justo la que
+      los tubos separados pueden explicar. Medirlo con los huecos responde la pregunta sin abrir nada.
+  - **I-19: el material propio de los elementos infinitos queda fuera, sin entrada nueva.**
+    - Un elemento infinito no es un material más: aproxima cómo se apaga la solución en el mismo medio continuado
+      hasta el infinito, con la forma C₁/r + C₂/r² + … (Zienkiewicz y Taylor 2000, §9.13). Darle otro material
+      describe otro problema.
+    - De los tres modelos del programa de referencia con elementos infinitos, en STR-07 su material es el del
+      terreno. En STR-03 lleva E = 6777,9 MPa y ν = 0,21, mientras que el manual da un medio infinito homogéneo con
+      E = 10 GPa y ν = 0,25. Es un dato del modelo distribuido que no casa con el manual, y va a REP-37 (052), no
+      a una función de FEM2D.
+    - STR-03 ya se valida con contorno lejano (016-11), y la diferencia grande de esa comparación es del retorno
+      de Hoek-Brown frágil no dilatante (su `comparacion.md`), no del contorno.

@@ -179,8 +179,8 @@ Fuente: `EJ-UNS-01-concentrated-rainfall-slope-stability/comparacion.md`, `_inve
 - **Lo que mide esta spec**: la 048 no puede atribuir a la lluvia horaria ninguna diferencia con la tabla mientras la
   038 no esté cerrada. Lo que sí mide sin ella es cuánto cambia el campo de presiones (la franja somera mojada a las
   271 h) entre la media por tramo y la función del tiempo.
-- **El inicio desde el nivel freático** (018-08) es otra aproximación del montaje. Es una decisión de la propietaria
-  (análisis, §7, D-C).
+- **El inicio desde el nivel freático** (018-08) es otra aproximación del montaje. Lo resuelve la 041 (D18; D-C del
+  análisis, §7, decidido el 2026-12-29).
 
 ### SLP-120, caso 2: el SRF de la referencia por instante (D8)
 

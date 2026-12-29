@@ -285,7 +285,7 @@ aplicación, en EJ-THM-01, THM-01, THM-05, THM-15 y XFM-15. Sus defectos son I-7
     - I-40: 020-15, spec 039;
     - I-60 (034-04, 034-05) y REP-29: spec 041;
     - I-89 (018-09): spec 048;
-    - I-19 (016-07, 016-11): lo decide la propietaria (§6 de `00_NECESIDADES.md`).
+    - I-19 (016-07, 016-11): queda fuera, sin entrada (D-C del análisis, §7, decidido el 2026-12-29).
   - **REP-11 (I-69) y REP-13 (I-62)** vienen marcados «040/042». No se dieron a esta spec: son valores por defecto
     del modelo y se proponen para la 042 (duda 2).
   - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: repasados los 92 hallazgos de

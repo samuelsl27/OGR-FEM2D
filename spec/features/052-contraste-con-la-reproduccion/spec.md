@@ -67,7 +67,9 @@
   El modelo distribuido lleva E = 2,5·10⁷ kPa y ν = 0,25, y con él la referencia desliza con c = 100 kPa, mientras
   que en FEM2D esa junta no desliza. Con deslizamiento (c = 10 kPa), la teoría del caso 093 (v_t = min(v_i, c/Z))
   da 0,038 m/s en la cabeza y FEM2D, de 0,046 a 0,048. El deslizamiento que no termina es REP-06, de la 038.
-- **REP-37, el manual frente al modelo distribuido** (`00_INFORME.md`, §5): se han visto dos, GW-17 (k = 4,9·10⁻⁵
+- **REP-37, el manual frente al modelo distribuido** (`00_INFORME.md`, §5). *Decidido el 2026-12-29 por encargo de la propietaria.* Se suma un
+  tercero, STR-03: el material de sus elementos infinitos lleva E = 6777,9 MPa y ν = 0,21, frente al medio
+  homogéneo del manual, con E = 10 GPa y ν = 0,25 (D-C del análisis, I-19). Antes se habían visto dos, GW-17 (k = 4,9·10⁻⁵
   en el modelo y 10⁻⁵ en el manual) y XFM-15 (E y ν). **No se ha revisado el resto.**
 - **REP-38, el traductor** (`00_INFORME.md`, §1; `_scripts/fea_a_fem2d_avisos.md`): 346 de 396 modelos traducidos y
   96 calculados; nueve taludes a menos del 2 % del SRF de la referencia. Lo que bloquea la traducción se repite
@@ -284,8 +286,8 @@ No se valida nada nuevo: es una spec de comparación.
 
 ## Dudas abiertas
 
-- [NECESITA ACLARACIÓN] D2: ¿spec propia, abierta antes de cerrar la 043, o sus REP dentro de la 043? (la D-B del
-  análisis, §7).
+- ~~D2: ¿spec propia o dentro de la 043?~~ *Decidido el 2026-12-29 por encargo de la propietaria.* Spec propia, abierta antes de cerrar la 043
+  (D-B del análisis, §7).
 - [NECESITA ACLARACIÓN] D13: ¿se usa la licencia del programa de referencia para la cota superior de EJ-UNS-01 1-2,
   1-4 y 1-8, y para repetir JNT-03 y JNT-05 si la A lo pide?
 - [NECESITA ACLARACIÓN] D12: ¿se sigue calculando con el traductor más allá de los modelos que sirvan a D6 y a la 043?

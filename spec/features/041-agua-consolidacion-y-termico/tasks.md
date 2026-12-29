@@ -28,8 +28,8 @@ Cada test lleva su cabecera y tiene dientes.
     v0.0.178; se vuelve a mirar en la versión de `main` del día, también lo que la spec cita con archivo y línea
     en «Lo que bloquea al traductor en el agua»;
   - qué leyes tienen E y ν constantes (D5);
-  - si entra D19: la temperatura de un nudo con convección frente al tamaño de la malla, en un tubo con solución
-    radial.
+  - ~~si entra D19: la temperatura de un nudo con convección frente al tamaño de la malla~~ (D19 no entra:
+    decidido el 2026-12-29).
   - Si algo no sale como dicen las decisiones, se para y se reporta (regla 6).
 
 ## Parte A — v0.0.N: el agua en el modelo
@@ -87,7 +87,9 @@ Cada test lleva su cabecera y tiene dientes.
     traductor no es criterio de esta tarea (D17).
 - [ ] T23. 018-08 (D18): el campo inicial desde un nivel freático. Test: un transitorio sin cambios en las
   condiciones, hidrostático, se queda en h = constante.
-- [ ] T24. 029-04 (D19), si ella lo pide, con la dependencia de la malla de T1 dicha con el resultado.
+- [ ] T24. EJ-THM-01 con los 47 tubos dibujados como huecos y la convección en su contorno (D19, decidido el
+  2026-12-29: 029-04 sigue cerrada). Va como comparación, no como validación: Yan et al. (2019) no está en la
+  bibliografía.
   - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: si entra, EJ-THM-01 se vuelve a medir
     en la clave y en el lateral (y = 1 m) frente a lo de N6 (D19), como comparación; el lateral, sin investigar
     hasta hoy, se mira antes de dar una causa.

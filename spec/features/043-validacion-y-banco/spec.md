@@ -506,7 +506,8 @@ qué leyes y elementos están validados.
 - [NECESITA ACLARACIÓN] D5: ¿se añade Chopra (1995) a la lista B? Es la única fuente que desbloquea dos fichas con
   solución analítica (DYN-04 y DYN-05).
 - [NECESITA ACLARACIÓN] D6: ¿EJ-SEE-01 sin caso, o un caso de identidad con la deducción propia dicha como tal?
-- [NECESITA ACLARACIÓN] La reproducción pide reabrir tres entradas cerradas «porque ningún caso lo pide»: 018-08,
-  029-04 y 016-07 con 016-11 (su §6). Lo decide la propietaria. Si se reabren, EJ-THM-01 cambiaría de S-fuente.
-- [NECESITA ACLARACIÓN] D31 (completado con la reproducción terminada, 2026-12-29, sin aprobar): ¿la 052 va como spec
-  propia, abierta antes de cerrar esta, o sus REP entran en la 043 como una parte más? Es la D-B del análisis (§7).
+- ~~Las tres entradas cerradas que la reproducción pide reabrir (018-08, 029-04, 016-07 con 016-11)~~. *Decidido el 2026-12-29 por encargo de la propietaria.*
+  Va a la 041 el inicio desde un nivel freático (D18). 029-04 sigue cerrada, y EJ-THM-01 se mide con los tubos como
+  huecos (041, T24), como comparación: no cambia de S-fuente. I-19 queda fuera (D-C del análisis, §7).
+- ~~D31: ¿la 052 como spec propia o dentro de esta?~~ *Decidido el 2026-12-29 por encargo de la propietaria.* Spec propia, abierta antes de cerrar
+  esta (D-B del análisis, §7).

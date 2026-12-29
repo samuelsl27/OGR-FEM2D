@@ -334,12 +334,14 @@ Ya en `Bibliografia`, y leídas por las specs que se citan:
       la retención, y la ley «simple» y la tabla que usa el programa de referencia siguen fuera (018, D6).
     - Los ejemplos del recuento son desembalses (VER-SLP-120), donde el nivel baja. Cuántos de los 26 quedan
       saturados no se sabe, y no se supone: lo dirá REP-38 (052).
-- **D18. 018-08: el transitorio desde un nivel freático.**
+- **D18. 018-08: el transitorio desde un nivel freático.** *Decidido el 2026-12-29 por encargo de la propietaria.* Entra (D-C del análisis, §7).
   - `FLOW_INITIALS` gana `"water_table"`: h = y_nf(x) en cada nudo, la carga hidrostática bajo el nivel y la
     succión hidrostática encima. Va al núcleo como `initial_head`, como la altura uniforme.
   - El nivel lo nombra el modelo. Si no cubre la x de un nudo, se niega.
   - El campo **por material** sigue fuera (es del núcleo y ningún caso lo pide).
-- **D19. 029-04: recomiendo que siga cerrada.**
+- **D19. 029-04: recomiendo que siga cerrada.** *Decidido el 2026-12-29 por encargo de la propietaria.* Sigue cerrada, y EJ-THM-01 se mide
+  con los 47 tubos dibujados como huecos con convección en su contorno (T24), como comparación (D-C del análisis,
+  §7). La convección en un nudo no se hace.
   - La convección en un nudo, h P (T∞ − T), es un sumidero puntual. La temperatura del nudo no es la de la pared
     del tubo y depende del tamaño de la malla (por comprobar en T1). No hay fuente aquí para corregirlo.
   - Los tubos de EJ-THM-01 se pueden dibujar hoy como huecos con la convección en su contorno: eso es lo fiel.
@@ -482,10 +484,10 @@ helado; el agente vía MCP, que lee las unidades de la API.
 - [NECESITA ACLARACIÓN] **I-60** (GW-17): ¿entra como entrada nueva con D17? La reproducción la puso bajo 034-04 y
   034-05, que son otra cosa. *Recomiendo*: sí. Es pequeña y quita una retención inventada en cada transitorio
   saturado.
-- [NECESITA ACLARACIÓN] **018-08** (EJ-UNS-01), cerrada «mientras ningún caso lo pida». Ahora un caso lo pide,
+- *Decidido el 2026-12-29 por encargo de la propietaria.* ~~**018-08** (EJ-UNS-01)~~: entra con D18. Era: cerrada «mientras ningún caso lo pida». Ahora un caso lo pide,
   aunque allí el nivel drena en los cinco años y el efecto final es pequeño. ¿Entra con D18? *Recomiendo*: sí. No
   pide al núcleo, como decía su cierre, y es una opción más del campo inicial.
-- [NECESITA ACLARACIÓN] **029-04** (EJ-THM-01), cerrada sin fuente. ¿Entra con D19? *Recomiendo*: no; dibujar los
+- *Decidido el 2026-12-29 por encargo de la propietaria.* ~~**029-04** (EJ-THM-01)~~: sigue cerrada; los tubos, como huecos (D19, T24). Era: cerrada sin fuente. ¿Entra con D19? *Recomiendo*: no; dibujar los
   tubos como huecos, y aligerar I-85 en la 040.
   - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* Con el dato de N6 (D19): la cortina
     continua da en la clave un 10–16 % más que la referencia, y en el lateral bastante más, sin investigar. La
