@@ -128,7 +128,7 @@ licence text is in its source, at the repository given.
 | num-traits | 0.2.19 | MIT OR Apache-2.0 | https://github.com/rust-num/num-traits |
 | num_cpus | 1.17.0 | MIT OR Apache-2.0 | https://github.com/seanmonstar/num_cpus |
 | numpy | 0.30.0 | BSD-2-Clause | https://github.com/PyO3/rust-numpy |
-| ogr-fem2d-engine | 0.0.185 | AGPL-3.0-or-later | this program |
+| ogr-fem2d-engine | 0.0.188 | AGPL-3.0-or-later | this program |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 | https://github.com/matklad/once_cell |
 | paste | 1.0.15 | MIT OR Apache-2.0 | https://github.com/dtolnay/paste |
 | pin-project-lite | 0.2.19 | Apache-2.0 OR MIT | https://github.com/taiki-e/pin-project-lite |

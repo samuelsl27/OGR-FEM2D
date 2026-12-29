@@ -65,9 +65,10 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.linalg import eigh
 from scipy.sparse import coo_matrix, csr_matrix
-from scipy.sparse.linalg import eigsh, splu
+from scipy.sparse.linalg import eigsh
 
 from . import element_q4, element_q8, element_t3, element_t6, loads
+from .lu import factorised
 from .quadrature import GAUSS_3, mass_rule
 
 SHAPES = {3: element_t3, 4: element_q4, 6: element_t6, 8: element_q8}
@@ -713,7 +714,7 @@ class Dynamics:
         mass, r = folded(self.M, self.tie), folded_vector(r, self.tie)
         heavy = self.free[mass.diagonal()[self.free] > 0.0]
         if len(heavy):
-            a[heavy] = splu(mass[heavy][:, heavy].tocsc()).solve(r[heavy])
+            a[heavy] = factorised(mass[heavy][:, heavy].tocsc()).solve(r[heavy])
         return a[self.tie] if len(self.system.ties) else a
 
     def restart(self, change) -> None:

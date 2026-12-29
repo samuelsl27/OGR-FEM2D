@@ -32,7 +32,7 @@ not converge, ``incomplete`` from that stage on (D6).
 **The run** (``run``): the plan of the model (``statistics.plan``); the
 samples in this process, or in a pool of processes (the strength
 reduction's of spec 009: ``ogr_core.processes``, one thread of BLAS each, cut
-to the memory and halved if a process dies), as many as the model's share of
+to the memory and halved if a process dies or is refused memory), as many as the model's share of
 the processors and never more than the samples, in batches of that many;
 every sample in a scope of ``solver.elastic_kept`` (the elastic stiffness of
 a sample is reused by the next with the same E and nu: the same bits). The
@@ -365,9 +365,8 @@ def _here(tasks, variant, on_sample, should_stop, keep=None):
 
 
 def _in_pool(tasks, variant, workers, on_sample, should_stop, keep=None) -> tuple[int, int]:
-    from concurrent.futures.process import BrokenProcessPool
     from ogr_core.processes import BatchStopped, current_pool_scope, pool_scope, wait_or_stop
-    from ..engine.strength_reduction import _Pool, one_blas_thread
+    from ..engine.strength_reduction import NO_ROOM, _Pool, one_blas_thread
     with one_blas_thread(), pool_scope():
         scope = current_pool_scope()
         held = _Pool(scope.borrow, scope.discard, workers)
@@ -385,7 +384,7 @@ def _in_pool(tasks, variant, workers, on_sample, should_stop, keep=None) -> tupl
                                                      drop=held.drop)
                         for f in done:
                             got[futures[f]] = f.result()
-                except BrokenProcessPool:
+                except NO_ROOM:
                     if held.workers == 1:
                         held.drop()
                         raise

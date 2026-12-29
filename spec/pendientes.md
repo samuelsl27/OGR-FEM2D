@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**512 entradas**, **202 abiertas**, 76 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
+**512 entradas**, **201 abiertas**, 77 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -50,7 +50,7 @@ reparten en la spec 043, con el criterio de la §2.c del plan.
 > (lo dice su línea «Cierre»).
 
 > De los fallos del motor del punto 1, la spec 038 (v0.0.184 a v0.0.186) resolvió todos menos el 017-14; lo que
-> deja abierto, en su sección (038-01 a 038-09 y 038-11; la 038-10, resuelta en la v0.0.187).
+> deja abierto, en su sección (038-01 a 038-09; la 038-10 y la 038-11, resueltas en la v0.0.187 y la v0.0.188).
 
 **1. Fallos conocidos del motor, sin corregir** (regla 6: se reportaron antes de corregir y se dejaron
 para una spec posterior):
@@ -148,7 +148,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [034-09](#p-034-09) | Advección con cuadriláteros | núcleo (OGR-Core: el flujo solo admite triángulos lineales). |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
 
-### Rust (`rust/`) (12)
+### Rust (`rust/`) (11)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -163,7 +163,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [038-01](#p-038-01) | El vértice de Drucker-Prager, de Hoek-Brown y de la curva potencial | Rust (Drucker-Prager y Hoek-Brown); nada (solo tiempo). |
 | [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
 | [038-09](#p-038-09) | Quedarse sin memoria en Rust cierra el proceso | Rust (`faer`). |
-| [038-11](#p-038-11) | Sin memoria al factorizar, el ensayo puede contar como que no converge | Rust (`faer`). |
 
 ### Plataforma o CI (10)
 
@@ -6020,7 +6019,7 @@ Además de D19:
 - **Qué falta**: que una petición de memoria que el sistema niega salga como un error. Rust no la da como un pánico, y la D9 no la recoge: el proceso termina con «memory allocation of … bytes failed».
 - **Por qué quedó fuera**: visto al medir la D14, con la zapata circular en una malla más fina que la del caso 010 y otros cálculos en el equipo.
 - **Depende de**: Rust (`faer`).
-- **Lo que ya hay**: el SSR recorta sus procesos por la memoria libre, y si uno se cae repite con la mitad.
+- **Lo que ya hay**: el SSR recorta sus procesos por la memoria libre, y si uno se cae repite con la mitad. Desde la v0.0.188, las listas grandes de `rust/src/sparse.rs` ya salen como `MemoryError`; quedan las de la integración de los puntos y las que `faer` pide por dentro sin dar opción.
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: `CHANGELOG_v0.0.186.md`.
 
@@ -6039,9 +6038,9 @@ Además de D19:
 - **Dónde está anotado**: `CHANGELOG_v0.0.186.md`.
 
 <a id="p-038-11"></a>
-#### 038-11. Sin memoria al factorizar, el ensayo puede contar como que no converge
+#### 038-11. Sin memoria al factorizar, el ensayo puede contar como que no converge (resuelto en v0.0.188)
 
-- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Hecho (v0.0.188, 2026-12-29)**: reproducido (con F = 1, un ensayo que converge salía «no converge» al 17 % de la carga) y corregido. La falta de memoria es un `MemoryError` y nunca un ensayo: el SSR y el análisis probabilístico repiten la tanda con la mitad de los procesos, y con uno solo el cálculo se para y lo dice.
 - **Qué falta**: que una factorización a la que le falta memoria pare el cálculo diciéndolo. `faer` la devuelve como un error y `sparse.rs` la llama «the LU is singular: Generic(OutOfMemory)». En la rigidez elástica sale tal cual y para el cálculo (visto). Dentro de una iteración, `_factorised_own` (`engine/reference/solver.py`) la convierte en una tangente singular, que recorta el incremento y al final cuenta como que el ensayo no converge: **el SSR podría dar un factor más bajo de lo debido** (leído en el código, no reproducido). Tampoco repite con la mitad de los procesos, que solo lo hace si uno se cae.
 - **Por qué quedó fuera**: visto al repetir el 056 para la 038-10, con el equipo casi sin memoria; se reporta antes de corregirlo (regla 6).
 - **Depende de**: Rust (`faer`).

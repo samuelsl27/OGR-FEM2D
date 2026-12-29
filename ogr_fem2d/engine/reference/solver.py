@@ -291,7 +291,6 @@ from typing import NamedTuple
 
 import numpy as np
 from scipy.sparse import coo_matrix
-from scipy.sparse.linalg import splu
 
 from .. import interface
 from . import beam as bm
@@ -315,6 +314,7 @@ from . import cam_clay as ccl
 from . import strain_hardening as shl
 from . import hardening_soil as hsl
 from . import jointed_rock as jrk
+from . import lu
 from . import thermal_strain as tsx
 from . import triangle
 from .laws import SHEAR, state_width
@@ -1524,7 +1524,8 @@ def _norm(v, free) -> float:
 
 
 def _factorised_own(solver, values, number: int, iteration: int):
-    """The variant's own solver with ``values`` factorised."""
+    """The variant's own solver with ``values`` factorised. Its MemoryError
+    goes through: no memory is not a singular tangent (038-11)."""
     try:
         empty = solver.factorize(values)
     except RuntimeError as err:
@@ -1873,7 +1874,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
 
     def factorise(matrix: coo_matrix):
         if own is None:
-            return splu(matrix.tocsr()[free][:, free].tocsc())
+            return lu.factorised(matrix.tocsr()[free][:, free].tocsc())
         ls = own(matrix.row, matrix.col, n_dofs, free)
         if ls.factorize(matrix.data):
             raise RuntimeError("the elastic stiffness has degrees of freedom with no stiffness")
@@ -1924,7 +1925,9 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         ("failed to factorize matrix at line ... in dpanel_bmod.c") that on
         the CI's macOS is a segmentation fault (spec 007, T5a). Any other
         failure of the factorisation is a zero pivot too, in the words of the
-        platform ("Factor is exactly singular" here), kept in the reason.
+        platform ("Factor is exactly singular" here), kept in the reason; but
+        for memory refused, a MemoryError that no cut mends and that leaves
+        the stage as it is (``lu.factorised``, 038-11).
 
         A stage with no free dof (every node held: a clamped block that only
         heats, spec 030) has nothing to count nor to solve: SuperLU takes the
@@ -1938,7 +1941,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             raise SingularTangentError(number, iteration,
                                        f"{empty} degrees of freedom with no stiffness")
         try:
-            return splu(free_matrix.tocsc())
+            return lu.factorised(free_matrix.tocsc())
         except RuntimeError as err:
             raise SingularTangentError(number, iteration, str(err)) from None
 

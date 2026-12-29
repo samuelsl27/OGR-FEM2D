@@ -102,12 +102,12 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from scipy.sparse import coo_matrix, csr_matrix, diags
-from scipy.sparse.linalg import splu
 
 from . import climate as cl
 from . import freezing as fz
 from . import loads
 from .dynamics import SHAPES, TimeFunction, element_masses
+from .lu import factorised
 from .quadrature import mass_rule
 
 #: Picard's defaults (D15), shown with the result
@@ -696,7 +696,7 @@ def _solve(matrix: csr_matrix, rhs: np.ndarray, free: np.ndarray, fixed_idx: np.
     lu = cache.get(key) if (cache is not None and key is not None) else None
     if lu is None:
         try:
-            lu = splu(sub)
+            lu = factorised(sub)
         except RuntimeError as exc:                     # singular
             raise ThermalError([f"the system is singular: {exc}"]) from None
         if cache is not None and key is not None:
@@ -1225,7 +1225,7 @@ def _ncz(asm: "Assembly", ent: _Enthalpy, big_k, b, t, fixed_idx, fixed_val, fre
             rhs = (d - ent.h1(tl) + pd * tl)[free] - rhs_fixed
             new = tl.copy()
             try:
-                new[free] = splu(lhs).solve(rhs)
+                new[free] = factorised(lhs).solve(rhs)
             except RuntimeError as exc:                          # singular
                 raise ThermalError([f"the system is singular: {exc}"]) from None
             r_in = (ent.h1(new) - qd * new + a @ new - d)[free]

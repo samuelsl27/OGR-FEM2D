@@ -648,7 +648,7 @@ dependencies = [
 
 [[package]]
 name = "ogr-fem2d-engine"
-version = "0.0.185"
+version = "0.0.188"
 dependencies = [
  "faer",
  "numpy",

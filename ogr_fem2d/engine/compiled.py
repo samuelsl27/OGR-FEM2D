@@ -140,7 +140,8 @@ class RustVariant:
     def linear_solver(self, rows, cols, n_dofs: int, free):
         """The solver of the pattern (``rows``, ``cols``) on the ``free``
         dofs: ``factorize(values)`` (the number of free dofs with no
-        stiffness, or 0; RuntimeError on a zero pivot) and ``solve(rhs)``."""
+        stiffness, or 0; RuntimeError on a zero pivot, MemoryError
+        when there is no memory for the factors) and ``solve(rhs)``."""
         return _engine.SparseLu(np.ascontiguousarray(rows, dtype=np.int64),
                                 np.ascontiguousarray(cols, dtype=np.int64), int(n_dofs),
                                 np.ascontiguousarray(free, dtype=np.int64))

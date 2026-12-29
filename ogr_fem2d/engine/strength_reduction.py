@@ -57,8 +57,11 @@ scope caches nothing). The processes are as many as fit in the memory
 it, and after each batch the pool is cut, if it must be, to the processes
 that fit in the memory that was free before it was opened
 (``ogr_core.processes.workers_for_memory``); a process of the pool that dies
-anyway (out of memory, with a fine mesh) does not end the run: the batch is
-computed again in half the processes, down to one. The trials are the same
+anyway (out of memory, with a fine mesh), or whose trial is refused memory
+(MemoryError), does not end the run: the batch is computed again in half
+the processes, down to one. In one process, or in this one, it ends it with
+its error: a trial with no memory has not failed to converge, and it is
+never an answer of the search (038-11). The trials are the same
 with any number of processes (D18): only the time changes, and the result
 says the processes it ended with, the ones asked, and how many times the
 pool was cut for memory or broke. The processes of the pool start with one
@@ -80,6 +83,7 @@ import contextlib
 import math
 import os
 import time
+from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass, replace
 from typing import Any, Callable, NamedTuple, Optional, Sequence
 
@@ -519,7 +523,8 @@ class Reduction:
     processes its trials ran in (at the end), how many elements had their
     strength reduced, and the search's result, whose trials carry a
     ``TrialRun`` each; and the processes asked, how many times the pool
-    was cut to the memory, how many times it broke and was halved, and the
+    was cut to the memory, how many times it was halved because a process
+    died or was refused memory, and the
     largest peak memory of a process, in bytes (``_Pool``; 0 and None in
     this process)."""
     stage: int
@@ -593,6 +598,11 @@ def _here(m, stage, before, reduce, elastic, variant, progress, should_stop) -> 
     return oracle
 
 
+#: what a pool of too many processes for the memory gives: one that died, or a trial that
+#: was refused memory (038-11). The batch is then computed again in half of them
+NO_ROOM = (BrokenProcessPool, MemoryError)
+
+
 class _Pool:
     """The pool of a run's trials and how many processes it has (spec 009,
     part D; the owner's decision of 2026-12-05: limit and recover).
@@ -603,8 +613,9 @@ class _Pool:
       each, the largest peak a trial has said; never more processes than
       there are (``ogr_core.processes.workers_for_memory``, which does not
       cut when the memory free is not known);
-    * ``halve()``: when a process dies anyway (``BrokenProcessPool``), the
-      batch is computed again in a pool of half the processes, down to one.
+    * ``halve()``: when a process dies anyway (``BrokenProcessPool``) or is
+      refused memory (``MemoryError``; ``NO_ROOM`` are both), the batch is
+      computed again in a pool of half the processes, down to one.
 
     The trials are the same with any number of processes (D18), so nothing
     but the time changes. ``borrow(n)`` gives a pool of n processes,
@@ -642,7 +653,6 @@ class _Pool:
 
 def _in_pool(held: "_Pool", m, stage, before, reduce, elastic, variant, progress,
              should_stop) -> Oracle:
-    from concurrent.futures.process import BrokenProcessPool
     from ogr_core.processes import wait_or_stop
 
     def batch(factors):
@@ -673,7 +683,7 @@ def _in_pool(held: "_Pool", m, stage, before, reduce, elastic, variant, progress
         while True:
             try:
                 return batch(factors)
-            except BrokenProcessPool:
+            except NO_ROOM:
                 if held.workers == 1:
                     held.drop()
                     raise

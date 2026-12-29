@@ -19,19 +19,45 @@
 //   points are all at the apex, D^ep = 0) is counted before factorising and
 //   reported (spec 007, T5a); a zero pivot is an error with its words, and so
 //   is a solution that is not finite (a zero pivot faer did not stop at).
+// * Memory refused to an analysis or to a factorisation is a MemoryError and
+//   not a zero pivot: it says nothing of the matrix, and as a singular
+//   tangent it made a trial of the strength reduction count as one that does
+//   not converge (038-11, v0.0.188). The arrays of this file as long as the
+//   pattern are asked for the same way (`room`): `vec!` ends the process when
+//   it is refused.
 // * The threads are faer's global setting (`set_threads`): one by default.
 //
 // Author: Samuel Sáez López
 
 use faer::linalg::solvers::Solve;
 use faer::sparse::linalg::solvers::{Lu, SymbolicLu};
-use faer::sparse::{SparseColMatRef, SymbolicSparseColMatRef};
+use faer::sparse::linalg::LuError;
+use faer::sparse::{FaerError, SparseColMatRef, SymbolicSparseColMatRef};
 use faer::{Mat, Par};
 use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1};
-use pyo3::exceptions::{PyRuntimeError, PyValueError};
+use pyo3::exceptions::{PyMemoryError, PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 
 use crate::guarded;
+
+/// The error of a system of `n` unknowns that faer had no memory for.
+fn no_memory(n: usize) -> PyErr {
+    PyMemoryError::new_err(format!("not enough memory to factorise a system of {n} unknowns"))
+}
+
+/// An empty vector with room for `len` values, or `no_memory(n)`.
+fn room<T>(len: usize, n: usize) -> PyResult<Vec<T>> {
+    let mut v = Vec::new();
+    v.try_reserve_exact(len).map_err(|_| no_memory(n))?;
+    Ok(v)
+}
+
+/// `len` values `x`, or `no_memory(n)`.
+fn filled<T: Clone>(x: T, len: usize, n: usize) -> PyResult<Vec<T>> {
+    let mut v = room(len, n)?;
+    v.resize(len, x);
+    Ok(v)
+}
 
 /// The solver of one pattern and one set of free degrees of freedom.
 #[pyclass(module = "ogr_fem2d._engine")]
@@ -65,16 +91,16 @@ impl SparseLu {
             if rows.len() != cols.len() {
                 return Err(PyValueError::new_err("rows and cols of different lengths"));
             }
-            let mut local = vec![usize::MAX; n_dofs];
+            let n = free.len();
+            let mut local = filled(usize::MAX, n_dofs, n)?;
             for (k, &d) in free.iter().enumerate() {
                 if d < 0 || d as usize >= n_dofs {
                     return Err(PyValueError::new_err("a free dof outside the system"));
                 }
                 local[d as usize] = k;
             }
-            let n = free.len();
             // the distinct (column, row) of the free part, sorted
-            let mut keyed: Vec<(usize, usize, usize)> = Vec::with_capacity(rows.len());
+            let mut keyed: Vec<(usize, usize, usize)> = room(rows.len(), n)?;
             for k in 0..rows.len() {
                 let (r, c) = (rows[k], cols[k]);
                 if r < 0 || c < 0 || r as usize >= n_dofs || c as usize >= n_dofs {
@@ -86,9 +112,10 @@ impl SparseLu {
                 }
             }
             keyed.sort_unstable();
-            let mut col_ptr = vec![0usize; n + 1];
-            let mut row_idx = Vec::new();
-            let mut map = vec![usize::MAX; rows.len()];
+            let distinct = keyed.chunk_by(|a, b| (a.0, a.1) == (b.0, b.1)).count();
+            let mut col_ptr = filled(0usize, n + 1, n)?;
+            let mut row_idx = room(distinct, n)?;
+            let mut map = filled(usize::MAX, rows.len(), n)?;
             let mut last: Option<(usize, usize)> = None;
             for &(c, r, k) in &keyed {
                 if last != Some((c, r)) {
@@ -104,16 +131,20 @@ impl SparseLu {
             let symbolic = {
                 let s = SymbolicSparseColMatRef::new_checked(n, n, &col_ptr, None, &row_idx);
                 SymbolicLu::try_new(s)
-                    .map_err(|e| PyRuntimeError::new_err(format!("symbolic LU: {e:?}")))?
+                    .map_err(|e| match e {
+                        FaerError::OutOfMemory => no_memory(n),
+                        _ => PyRuntimeError::new_err(format!("symbolic LU: {e:?}")),
+                    })?
             };
-            let values = vec![0.0; row_idx.len()];
+            let values = filled(0.0, row_idx.len(), n)?;
             Ok(Self { n, col_ptr, row_idx, map, symbolic, values, lu: None })
         })
     }
 
     /// Assemble the values of the pattern (in their order) and factorise;
     /// the number of free degrees of freedom whose row has no stiffness (the
-    /// matrix is not factorised then), or 0. RuntimeError on a zero pivot.
+    /// matrix is not factorised then), or 0. RuntimeError on a zero pivot,
+    /// MemoryError when there is no memory for it.
     fn factorize(&mut self, values: PyReadonlyArray1<'_, f64>) -> PyResult<usize> {
         guarded(|| {
             let values = values.as_slice()?;
@@ -127,7 +158,7 @@ impl SparseLu {
                     self.values[at] += v;
                 }
             }
-            let mut row_max = vec![0.0f64; self.n];
+            let mut row_max = filled(0.0f64, self.n, self.n)?;
             for c in 0..self.n {
                 for at in self.col_ptr[c]..self.col_ptr[c + 1] {
                     let r = self.row_idx[at];
@@ -143,7 +174,10 @@ impl SparseLu {
                                                         &self.row_idx);
             let a = SparseColMatRef::new(s, &self.values);
             let lu = Lu::try_new_with_symbolic(self.symbolic.clone(), a)
-                .map_err(|e| PyRuntimeError::new_err(format!("the LU is singular: {e:?}")))?;
+                .map_err(|e| match e {
+                    LuError::Generic(FaerError::OutOfMemory) => no_memory(self.n),
+                    _ => PyRuntimeError::new_err(format!("the LU is singular: {e:?}")),
+                })?;
             self.lu = Some(lu);
             Ok(0)
         })
