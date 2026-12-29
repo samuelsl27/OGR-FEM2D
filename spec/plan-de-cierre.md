@@ -75,6 +75,10 @@ la spec de su área si sigue abierta, o en una nueva.
 
 ### Spec 038 — Robustez del motor (14)
 
+> **Hecha el 2026-12-29** (v0.0.184 a v0.0.186), en `spec/completed/038-robustez-del-motor/`. Resuelve estas 14 y
+> REP-01 a REP-05, REP-07 a REP-09 y REP-31. REP-06 sigue abierta, con otro diagnóstico, y lo que la spec deja
+> fuera está en `pendientes.md` como 038-01 a 038-10.
+
 | Id | Qué | Qué hacer |
 |---|---|---|
 | [002-06](pendientes.md#p-002-06) | Un pánico de Rust tumba la suite, y la rigidez de Rust en elástico no se vigila | Convertir los pánicos de Rust en excepción de Python que no tumbe el runner, y añadir un test que compare la rigidez elástica de Rust con la de Python. |

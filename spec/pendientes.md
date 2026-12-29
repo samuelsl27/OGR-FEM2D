@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**501 entradas**, **215 abiertas**, 52 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
+**511 entradas**, **202 abiertas**, 75 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -48,6 +48,9 @@ reparten en la spec 043, con el criterio de la §2.c del plan.
 
 > Es el retrato del 2026-12-16, anterior al plan de cierre: algunas de las entradas que cita ya están cerradas
 > (lo dice su línea «Cierre»).
+
+> De los fallos del motor del punto 1, la spec 038 (v0.0.184 a v0.0.186) resolvió todos menos el 017-14; lo que
+> deja abierto, en su sección (038-01 a 038-10).
 
 **1. Fallos conocidos del motor, sin corregir** (regla 6: se reportaron antes de corregir y se dejaron
 para una spec posterior):
@@ -117,7 +120,7 @@ el plan de desarrollo desfasado y la columna «Estado» del índice de fichas, q
 
 Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el detalle).
 
-### Núcleo (OGR-Core) u OGR-GUI (24)
+### Núcleo (OGR-Core) u OGR-GUI (23)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -144,39 +147,30 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [034-08](#p-034-08) | Con flujo transitorio, la velocidad es la del final de la fase | núcleo (OGR-Core), que solo da la velocidad al final de cada fase. |
 | [034-09](#p-034-09) | Advección con cuadriláteros | núcleo (OGR-Core: el flujo solo admite triángulos lineales). |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
-| [REP-02](#p-rep-02) | El proceso de cálculo se cae al escribir en JSON los `Problem` de un rechazo | núcleo (OGR-Core: `_write_json`); en FEM2D, nada. |
 
-### Rust (`rust/`) (18)
+### Rust (`rust/`) (11)
 
 | Id | Qué | Depende de |
 |---|---|---|
-| [002-06](#p-002-06) | Un pánico de Rust tumba la suite, y la rigidez de Rust en elástico no se vigila | Rust. |
-| [INF-03](#p-inf-03) | `rust/Cargo.toml` sigue en 0.0.2 | Rust. |
-| [007-08](#p-007-08) | Mutaciones en `rust/` sin hacer | Rust. |
 | [008-09](#p-008-09) | Avisos del cierre de la 008 | plataforma/CI (los tests); Rust (el coste). |
 | [011-01](#p-011-01) | Retorno al vértice con viscosidad, y retornos con más superficies activas que sin ella | fuente (Rosati y Valoroso 2004; Simo, Kennedy y Govindjee 1988); Rust (`mohr_coulomb.rs`) además de la referencia. |
-| [011-12](#p-011-12) | El Mohr-Coulomb de Rust se cae con un NaN | Rust. |
-| [012-08](#p-012-08) | Un elemento que entra en plástico con σ = 0 y c = 0 no tiene rigidez a cortante | Rust (la ley de Mohr-Coulomb); decisión de la propietaria. |
-| [013-07](#p-013-07) | El coste de las capas en Python y la rama de Rust | Rust. |
-| [015-13](#p-015-13) | STR-06 con desplazamiento impuesto no es robusto | Rust (la ley de Mohr-Coulomb y su vértice); fuente. |
-| [015-14](#p-015-14) | El rendimiento de una red con miles de juntas | Rust (si lo pide). |
-| [016-01](#p-016-01) | Dos fallos del motor encontrados en el caso 037 | Rust (la ley de Mohr-Coulomb); decisión de la propietaria. |
 | [020-01](#p-020-01) | La curva potencial en Rust | Rust; decisión de la propietaria. |
 | [022-07](#p-022-07) | La anisótropa y Duncan-Chang en Rust | Rust; decisión de la propietaria. |
 | [023-05](#p-023-05) | Cam-Clay en Rust | Rust; decisión de la propietaria. |
 | [024-05](#p-024-05) | La ley en Rust y la tabla | Rust; decisión de la propietaria. |
 | [025-05](#p-025-05) | La ley en Rust | Rust; decisión de la propietaria. |
 | [026-05](#p-026-05) | La ley en Rust y el rendimiento | Rust; decisión de la propietaria. |
-| [027-07](#p-027-07) | Coste del ensamblaje elástico | Rust (no anotado como tarea). |
+| [038-01](#p-038-01) | El vértice de Drucker-Prager, de Hoek-Brown y de la curva potencial | Rust (Drucker-Prager y Hoek-Brown); nada (solo tiempo). |
+| [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
+| [038-09](#p-038-09) | Quedarse sin memoria en Rust cierra el proceso | Rust (`faer`). |
 
-### Plataforma o CI (11)
+### Plataforma o CI (10)
 
 | Id | Qué | Depende de |
 |---|---|---|
 | [INF-02](#p-inf-02) | En la CI, un sistema caído deja a los otros dos sin probar | plataforma/CI; decisión de la propietaria. |
 | [006-09](#p-006-09) | El tamaño del congelado | plataforma/CI. |
 | [008-09](#p-008-09) | Avisos del cierre de la 008 | plataforma/CI (los tests); Rust (el coste). |
-| [011-13](#p-011-13) | La memoria del SSR en muchos procesos | plataforma/CI; nada (solo tiempo). |
 | [017-18](#p-017-18) | El test de reloj del caso 005 falla | plataforma/CI. |
 | [020-15](#p-020-15) | Hallazgos aceptados y observaciones técnicas | nada (las de memoria y procesos: plataforma). |
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
@@ -185,7 +179,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 
-### Decisión de la propietaria (63)
+### Decisión de la propietaria (62)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -207,9 +201,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [010-05](#p-010-05) | VER-SLP-104 no sirve como validación | decisión de la propietaria (la ficha está fuera del repositorio); caso de validación. |
 | [010-14](#p-010-14) | Criterios de finalización sin marcar | decisión de la propietaria (documental). |
 | [011-14](#p-011-14) | El estado de las filas de `00_INDICE.md` | decisión de la propietaria (fuera del repositorio). |
-| [012-08](#p-012-08) | Un elemento que entra en plástico con σ = 0 y c = 0 no tiene rigidez a cortante | Rust (la ley de Mohr-Coulomb); decisión de la propietaria. |
 | [013-04](#p-013-04) | El momento del caso 025 es solo informativo | fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada). |
-| [016-01](#p-016-01) | Dos fallos del motor encontrados en el caso 037 | Rust (la ley de Mohr-Coulomb); decisión de la propietaria. |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
 | [016-06](#p-016-06) | La presión de agua en la interfaz | fuente; decisión de la propietaria. |
 | [017-01](#p-017-01) | Criterios de finalización sin marcar | decisión de la propietaria (documental). |
@@ -220,7 +212,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [020-01](#p-020-01) | La curva potencial en Rust | Rust; decisión de la propietaria. |
 | [020-03](#p-020-03) | Agua de la grieta por nivel freático o piezométrica | caso de validación; decisión de la propietaria. |
 | [020-10](#p-020-10) | Clavos (SLP-99) | caso de validación; decisión de la propietaria. |
-| [020-13](#p-020-13) | Mohr-Coulomb con c = 0 en una superficie libre | fuente; decisión de la propietaria. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
 | [022-02](#p-022-02) | «Seguimiento» de las fichas | decisión de la propietaria. |
 | [022-07](#p-022-07) | La anisótropa y Duncan-Chang en Rust | Rust; decisión de la propietaria. |
@@ -252,6 +243,8 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
 | [REP-30](#p-rep-30) | Gravedad con superficie real en axisimetría | decisión de la propietaria. |
 | [REP-39](#p-rep-39) | EJ-UNS-01: la cota superior del SRF en los modelos 1-2, 1-4 y 1-8 | decisión de la propietaria (la licencia y el tiempo de máquina). |
+| [038-02](#p-038-02) | La membrana entre dos juntas que deslizan se queda sin rigidez | fuente; decisión de la propietaria. |
+| [038-05](#p-038-05) | Una resistencia residual a tracción nula con cohesión residual nula se rechaza | decisión de la propietaria. |
 
 ### Una fuente que falta (59)
 
@@ -278,7 +271,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [013-04](#p-013-04) | El momento del caso 025 es solo informativo | fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada). |
 | [014-03](#p-014-03) | Clavos en el SSR | fuente (Pockoski y Duncan 2000); caso de validación. |
 | [015-03](#p-015-03) | La rigidez normal no lineal de Bandis | fuente (Bandis, Lumsden y Barton 1983; sus ecuaciones están en JCZ, ecs. 12.18 a 12.20). |
-| [015-13](#p-015-13) | STR-06 con desplazamiento impuesto no es robusto | Rust (la ley de Mohr-Coulomb y su vértice); fuente. |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
 | [016-03](#p-016-03) | Los demás casos GEOSINT | fuente (Leshchinsky y Han 2004); caso de validación. |
 | [016-06](#p-016-06) | La presión de agua en la interfaz | fuente; decisión de la propietaria. |
@@ -288,9 +280,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [019-12](#p-019-12) | Término S ∂pₛ/∂t omitido | fuente; decisión de la propietaria. |
 | [020-05](#p-020-05) | El dominio del pseudoestático | caso de validación; fuente (Kontoe, Pelecanos y Potts 2013, leído solo por su resumen). |
 | [020-09](#p-020-09) | Fichas de la familia no cerradas | fuente; caso de validación. |
-| [020-13](#p-020-13) | Mohr-Coulomb con c = 0 en una superficie libre | fuente; decisión de la propietaria. |
 | [020-14](#p-020-14) | Fuentes no conseguidas | fuente. |
-| [021-05](#p-021-05) | Otros elementos e integraciones | fuente; caso de validación. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
 | [022-03](#p-022-03) | Duncan-Chang: lo que no se trae | fuente. |
 | [023-01](#p-023-01) | Variantes de Cam-Clay no hechas | caso de validación; fuente (Peric 2006). |
@@ -316,8 +306,11 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
 | [035-09](#p-035-09) | El termosifón de Haynes y Zarling | fuente; caso de validación. |
 | [035-10](#p-035-10) | La vegetación por su altura | fuente. |
+| [038-02](#p-038-02) | La membrana entre dos juntas que deslizan se queda sin rigidez | fuente; decisión de la propietaria. |
+| [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
+| [038-04](#p-038-04) | STR-06 con desplazamiento impuesto y buzamientos de 30° y 0° | fuente. |
 
-### Un caso de validación (54)
+### Un caso de validación (53)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -348,7 +341,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [020-09](#p-020-09) | Fichas de la familia no cerradas | fuente; caso de validación. |
 | [020-10](#p-020-10) | Clavos (SLP-99) | caso de validación; decisión de la propietaria. |
 | [021-01](#p-021-01) | Plasticidad con cuadriláteros | caso de validación. |
-| [021-05](#p-021-05) | Otros elementos e integraciones | fuente; caso de validación. |
 | [021-10](#p-021-10) | Casos del índice que nombran cuadriláteros | caso de validación. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
 | [022-08](#p-022-08) | Banco de ensayos: lo que falta | caso de validación; decisión de la propietaria. |
@@ -376,7 +368,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
 | [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
-### Nada: solo tiempo (64)
+### Nada: solo tiempo (59)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -385,8 +377,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [007-07](#p-007-07) | Cancelar en mitad de una fase larga, sin probar en la ventana | nada (solo tiempo). |
 | [008-07](#p-008-07) | Cuántos incrementos repitió la caída frágil no llega al `.h5` | nada (solo tiempo). |
 | [010-11](#p-010-11) | El embalse en un lado que el nivel corta | nada (solo tiempo). |
-| [011-09](#p-011-09) | Las pruebas del 019 con H/40 que fallan, sin diagnosticar | nada (solo tiempo). |
-| [011-13](#p-011-13) | La memoria del SSR en muchos procesos | plataforma/CI; nada (solo tiempo). |
 | [012-07](#p-012-07) | Una mutación sin escribir | nada (solo tiempo). |
 | [017-05](#p-017-05) | El caso 041 (SLP-36), comparación incompleta | caso de validación (k, k(ψ) y las condiciones no están documentados); nada (solo tiempo). |
 | [017-14](#p-017-14) | La sección de descarga con superficie libre no conserva la masa | nada; núcleo (kr por elemento). |
@@ -408,14 +398,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [037-04](#p-037-04) | Transformaciones de contornos por clics | nada (solo tiempo). |
 | [037-05](#p-037-05) | Importar y exportar coordenadas en la tabla de un contorno | nada (solo tiempo). |
 | [036-11](#p-036-11) | La presión de cada punto de junta en el `.h5` | nada (solo tiempo). |
-| [REP-01](#p-rep-01) | El SSR se cae con `TypeError` cuando un ensayo falla en el primer incremento | nada (solo tiempo). |
-| [REP-03](#p-rep-03) | Un vértice de corte guardado con ruido de redondeo hace fallar el mallador | nada (solo tiempo). |
-| [REP-04](#p-rep-04) | La validación dice «listo» y el cálculo rechaza el modelo | nada (solo tiempo). |
-| [REP-05](#p-rep-05) | El SSR toma por rotura un fallo local | nada (solo tiempo). |
 | [REP-06](#p-rep-06) | Una junta XFEM que desliza en una onda armónica no termina | nada (solo tiempo). |
-| [REP-07](#p-rep-07) | Un modelo elástico con un material muy blando no converge | nada (solo tiempo). |
-| [REP-08](#p-rep-08) | El SSR de una fase que cambia materiales mide ese cambio | nada (solo tiempo). |
-| [REP-09](#p-rep-09) | «Solo esta fase» con una única fase se guarda como asignación global | nada (solo tiempo). |
 | [REP-10](#p-rep-10) | La variación con la profundidad no convierte las unidades imperiales | nada (solo tiempo). |
 | [REP-11](#p-rep-11) | Las restricciones por defecto fijan también la superficie del terreno | nada (solo tiempo). |
 | [REP-12](#p-rep-12) | Los extremos de una junta que llega al contorno quedan cerrados por defecto | nada (solo tiempo). |
@@ -436,7 +419,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [REP-27](#p-rep-27) | Fases con un pilote | nada (solo tiempo). |
 | [REP-28](#p-rep-28) | Masa sin peso como carga en el dinámico | nada (solo tiempo). |
 | [REP-29](#p-rep-29) | El caudal de un pozo axisimétrico como el del anillo entero | nada (solo tiempo). |
-| [REP-31](#p-rep-31) | El SSR puede contar como rotura llegar al tope de iteraciones | nada (solo tiempo). |
 | [REP-32](#p-rep-32) | Los 11 SRF del programa de referencia en duda | nada (solo tiempo). |
 | [REP-33](#p-rep-33) | Las causas de los avisos de convergencia del programa de referencia | nada (solo tiempo). |
 | [REP-34](#p-rep-34) | STR-31: asientos del programa de referencia 1,4–1,7 veces los de FEM2D | nada (solo tiempo). |
@@ -444,6 +426,11 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [REP-36](#p-rep-36) | XFM-15 con la E y la ν del modelo distribuido | nada (solo tiempo). |
 | [REP-37](#p-rep-37) | Los datos del manual que no coinciden con los del modelo distribuido | nada (solo tiempo). |
 | [REP-38](#p-rep-38) | El traductor de modelos: lo que falta traducir y calcular | nada (solo tiempo). |
+| [038-01](#p-038-01) | El vértice de Drucker-Prager, de Hoek-Brown y de la curva potencial | Rust (Drucker-Prager y Hoek-Brown); nada (solo tiempo). |
+| [038-06](#p-038-06) | Borrar un material solo mira el de la primera fase | nada (solo tiempo). |
+| [038-07](#p-038-07) | Hoek-Brown frágil con m_g = 0 no termina en VER-STR-03 | nada (solo tiempo). |
+| [038-08](#p-038-08) | Dibujar una red de miles de juntas crece con el cuadrado | nada (solo tiempo). |
+| [038-10](#p-038-10) | El banco no imprime el resultado del caso 056 | nada (solo tiempo). |
 
 ## Operativo (2026-12-16)
 
@@ -632,8 +619,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 002 `spec.md`, «Validación numérica» (nota de la T15); CHANGELOG_v0.0.2, T15.
 
 <a id="p-002-06"></a>
-#### 002-06. Un pánico de Rust tumba la suite, y la rigidez de Rust en elástico no se vigila
+#### 002-06. Un pánico de Rust tumba la suite, y la rigidez de Rust en elástico no se vigila (resuelto en spec 038, v0.0.185)
 
+- **Hecho (v0.0.185, 2026-12-29)**: un pánico de Rust sale como un error de Python con su texto (D9), y la rigidez elástica de Rust se compara con la de la referencia a 10⁻¹² (D10, D13). Una petición de memoria que el sistema niega no es un pánico: sigue cerrando el proceso ([038-09](#p-038-09)).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - un pánico de Rust (índice fuera de rango) tumba el runner con código 1, sin informe de los demás tests;
@@ -793,8 +781,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.3, «Queda abierto».
 
 <a id="p-inf-03"></a>
-#### INF-03. `rust/Cargo.toml` sigue en 0.0.2
+#### INF-03. `rust/Cargo.toml` sigue en 0.0.2 (resuelto en spec 038, v0.0.185)
 
+- **Hecho (v0.0.185, 2026-12-29)**: el crate lleva la versión del programa en que cambia, el módulo la dice (`_engine.__version__`) y un test las compara (D11).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que la versión del crate siga a la del programa.
 - **Por qué quedó fuera**: «ningún test ata las dos». Además, cambiarla obliga a recompilar.
@@ -1244,8 +1233,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 007 `tasks.md`, T14.
 
 <a id="p-007-08"></a>
-#### 007-08. Mutaciones en `rust/` sin hacer
+#### 007-08. Mutaciones en `rust/` sin hacer (resuelto en spec 038, v0.0.185)
 
+- **Hecho (v0.0.185, 2026-12-29)**: mutaciones con `cargo-mutants` (D12): 2710 en los siete archivos, 2164 hacen fallar un test, 449 no compilan y 97 pasan; miradas por grupos, no se ha visto en ellas un resultado que cambie (tabla en el changelog).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: mutaciones del código de Rust en la 007.
 - **Por qué quedó fuera**: «piden recompilar».
@@ -1861,8 +1851,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.39.md`, «Lo que se encontró».
 
 <a id="p-011-09"></a>
-#### 011-09. Las pruebas del 019 con H/40 que fallan, sin diagnosticar
+#### 011-09. Las pruebas del 019 con H/40 que fallan, sin diagnosticar (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: diagnosticado (D16): no era el vértice, que ya tiene rigidez y no cambia el final. Las dos pruebas se paran al 45 % de la carga por la búsqueda lineal, y el camino regularizado no relaja en sus 1000 incrementos; ningún punto se niega. En 1.35156 la sobretensión aún baja (puede ser el tope de relajaciones); en 1.35938 sube.
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: saber por qué fallan las pruebas de 1.35156 y 1.35938.
 - **Por qué quedó fuera**: «no se ha diagnosticado. Cada una costaría más de una hora en un proceso».
@@ -1904,8 +1895,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D6, D8, D9, D10 y «Fuera de alcance»; `CHANGELOG_v0.0.29.md`.
 
 <a id="p-011-12"></a>
-#### 011-12. El Mohr-Coulomb de Rust se cae con un NaN
+#### 011-12. El Mohr-Coulomb de Rust se cae con un NaN (resuelto en spec 038, v0.0.185)
 
+- **Hecho (v0.0.185, 2026-12-29)**: un número que no es finito se rechaza con su motivo, igual en las tres variantes (D9).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que dé un error en lugar de caerse (`unwrap` de `partial_cmp`, `mohr_coulomb.rs:621`).
 - **Por qué quedó fuera**: «es anterior a esta spec y queda anotado». Se rodeó tratando una solución no finita de `faer` como tangente singular.
@@ -1915,8 +1907,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.29.md`, B2, «Lo que se encontró».
 
 <a id="p-011-13"></a>
-#### 011-13. La memoria del SSR en muchos procesos
+#### 011-13. La memoria del SSR en muchos procesos (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: medido (D14): un incremento de la zapata circular ocupa 0,5 GB por proceso con 4000 T6 y 0,9 GB con los 7696 del caso 010. El conjunto de procesos mide el pico del primer ensayo y se recorta con `workers_for_memory`: con 11 GB libres pasa de 32 procesos a 9. No hace falta pedir nada al núcleo.
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que un SSR de malla fina en muchos procesos no se quede sin memoria (cada proceso tiene su factorización).
 - **Por qué quedó fuera**: el caso 010 se cayó «memory allocation… failed» con el banco y la suite a la vez; «Queda anotado para el SSR en muchos procesos de una malla fina».
@@ -2035,8 +2028,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `tasks.md`, T11.
 
 <a id="p-012-08"></a>
-#### 012-08. Un elemento que entra en plástico con σ = 0 y c = 0 no tiene rigidez a cortante
+#### 012-08. Un elemento que entra en plástico con σ = 0 y c = 0 no tiene rigidez a cortante (resuelto en spec 038, v0.0.184)
 
+- **Hecho (v0.0.184, 2026-12-29)**: el vértice tiene rigidez para iterar, con cualquier dilatancia (D2, D3).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: resolverlo. Es el mismo fallo de c = 0 que encontró la 016 (ver 016-01).
 - **Por qué quedó fuera**: «Es física, no del motor; las identidades del relleno son elásticas».
@@ -2129,8 +2123,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.45.md`; `tasks.md`, T5.
 
 <a id="p-013-07"></a>
-#### 013-07. El coste de las capas en Python y la rama de Rust
+#### 013-07. El coste de las capas en Python y la rama de Rust (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: medido (D14): en el túnel del caso 025 con el revestimiento plastificable, 100 capas cuestan 0,41 s de 0,81 y 10 capas, 0,13 de 0,50. No pide una rama de Rust.
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: medir el coste de las 100 capas por punto. El plan decía «se mide en la T6» y no consta medido. Si el coste lo pidiera, la rama corta de Rust.
 - **Por qué quedó fuera**: D11, «Si el coste lo pidiera, se mediría y se propondría la rama corta».
@@ -2405,8 +2400,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.53.md`; `docs/motor/juntas.md`.
 
 <a id="p-015-13"></a>
-#### 015-13. STR-06 con desplazamiento impuesto no es robusto
+#### 015-13. STR-06 con desplazamiento impuesto no es robusto (resuelto en spec 038, v0.0.184)
 
+- **Hecho (v0.0.184, 2026-12-29)**: con desplazamiento impuesto da la meseta de Jaeger con buzamientos de 60, 50, 45 y 40° (D7). Lo que no llega, en [038-04](#p-038-04).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que STR-06 converja con desplazamiento impuesto. Falla por la vuelta al vértice con ψ = 0 en la iteración 0 de un escalón.
 - **Por qué quedó fuera**: decisión de la propietaria: «STR-06 se acota por carga, como hace la ficha».
@@ -2416,8 +2412,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.57.md`; `plan.md`, cabecera.
 
 <a id="p-015-14"></a>
-#### 015-14. El rendimiento de una red con miles de juntas
+#### 015-14. El rendimiento de una red con miles de juntas (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: medido (D14): con 1040 juntas (4332 T6), 5,5 s de mallado y 2,2 de cálculo; con 4970 (20 781 T6), 94,5 y 11,4 s. Dibujarlas tarda más que las dos cosas: [038-08](#p-038-08).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: medir si una red grande se malla y se calcula en un tiempo razonable. No consta medido.
 - **Por qué quedó fuera**: D13, «la 011 medirá si una red grande lo pide»; requisito no funcional.
@@ -2451,8 +2448,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 016 — interfaz estructural, elementos infinitos y resultados de soporte (v0.0.58 a v0.0.62)
 
 <a id="p-016-01"></a>
-#### 016-01. Dos fallos del motor encontrados en el caso 037
+#### 016-01. Dos fallos del motor encontrados en el caso 037 (resuelto en spec 038, v0.0.184)
 
+- **Hecho (v0.0.184, 2026-12-29)**: lo primero, el vértice con c′ = 0, resuelto (D2, D3). Lo segundo no era la esquina de las juntas, y sigue abierto con su causa: [038-02](#p-038-02).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - Mohr-Coulomb con c′ = 0 en una superficie libre: con tensión nula, en el vértice del cono, sin rigidez;
@@ -3351,8 +3349,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-…/spec.md` («Fuera de alcance», D20); `028-dinamico/spec.md` (D28).
 
 <a id="p-020-13"></a>
-#### 020-13. Mohr-Coulomb con c = 0 en una superficie libre
+#### 020-13. Mohr-Coulomb con c = 0 en una superficie libre (resuelto en spec 038, v0.0.184)
 
+- **Hecho (v0.0.184, 2026-12-29)**: el vértice con c = 0 tiene rigidez con cualquier dilatancia, y el caso 054 se corre con la c = 0 de su ficha (v0.0.186, D8).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Rigidez en el vértice del cono. Con c = 0 en una superficie libre, el motor no tiene rigidez allí y aparecen colapsos falsos. Con ψ = 0, el retorno al vértice se niega.
 - **Por qué quedó fuera**: Es un fallo conocido del motor (spec 016). Se rodeó dando al terraplén del 054 una c de 0.1 kPa.
@@ -3451,8 +3450,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `021-…/spec.md` (D4, «Fuera de alcance»).
 
 <a id="p-021-05"></a>
-#### 021-05. Otros elementos e integraciones
+#### 021-05. Otros elementos e integraciones (resuelto en spec 038, v0.0.185)
 
+- **Hecho (v0.0.185, 2026-12-29)**: la regla de 3 × 3 para el Q8, como opción (D15). El Lagrange de nueve nudos, los de orden superior, B-bar y el refinamiento adaptativo se quedan fuera, como decidió la 021: ninguna ficha los pide.
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Cinco cosas:
   - el elemento de nueve nudos (Lagrange);
@@ -4246,8 +4246,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `027-…/spec.md` (cabecera); `027-…/tasks.md` (cierre de T20).
 
 <a id="p-027-07"></a>
-#### 027-07. Coste del ensamblaje elástico
+#### 027-07. Coste del ensamblaje elástico (resuelto en spec 038, v0.0.185)
 
+- **Hecho (v0.0.185, 2026-12-29)**: la rigidez elástica se ensambla en Rust (D13): en el caso 005 pasa de 15,4 a 1,6 s.
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Que el ensamblaje de la rigidez elástica no se haga en Python. En el caso 005, 33 de cada 47 s del perfil son ese ensamblaje: la variante compilada lo delega en Python. Cada muestra tarda 20 s.
 - **Por qué quedó fuera**: «Medido al revisar», no está programado. `elastic_kept` lo evita solo cuando E y ν no cambian.
@@ -5922,6 +5923,120 @@ Además de D19:
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: CHANGELOG_v0.0.151 a v0.0.154 (cada uno con su parte del diagnóstico); también CHANGELOG_v0.0.159 a v0.0.161.
 
+### Spec 038 — Robustez del motor (`spec/completed/038-robustez-del-motor/`)
+
+<a id="p-038-01"></a>
+#### 038-01. El vértice de Drucker-Prager, de Hoek-Brown y de la curva potencial
+
+- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Qué falta**: que esas tres leyes tengan en el vértice la rigidez de la D3 y, las dos primeras, el retorno con dilatancia nula de la D2. Hoy lo rechazan, o dan una tangente nula.
+- **Por qué quedó fuera**: D4: la spec se limitó a Mohr-Coulomb.
+- **Depende de**: Rust (Drucker-Prager y Hoek-Brown); nada (solo tiempo).
+- **Lo que ya hay**: el retorno y la rigidez de Mohr-Coulomb, con su identidad y sus tests.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: `spec.md`, D4; `CHANGELOG_v0.0.184.md`.
+
+<a id="p-038-02"></a>
+#### 038-02. La membrana entre dos juntas que deslizan se queda sin rigidez
+
+- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Qué falta**: que el caso 037 (VER-SLP-24) con geosintético llegue al final. Se para con una tangente singular: un geosintético sin rigidez a flexión, entre dos juntas de c = 0 que deslizan o se abren, no tiene nada que lo sujete en una dirección.
+- **Por qué quedó fuera**: se creía que era la esquina de la junta (D5). Medido, no lo es, y la D5 se retiró por su alternativa.
+- **Depende de**: fuente; decisión de la propietaria.
+- **Lo que ya hay**: los modelos y las medidas de `comprobaciones/medidas_t1.txt`; en la reproducción, F = 0,945 [0,9453, 0,9531] con todos los ensayos parados por la tangente.
+- **Casos/fichas que lo piden**: el caso 037 (VER-SLP-24).
+- **Dónde está anotado**: `spec.md`, D5; `CHANGELOG_v0.0.184.md` y `CHANGELOG_v0.0.186.md`.
+
+<a id="p-038-03"></a>
+#### 038-03. Un terreno con c = 0 y ψ = 0 no llega al final de su peso
+
+- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Qué falta**: que la reproducción de VER-SLP-46 con c = 0 y ψ = 0 termine. Desde la v0.0.184 llega a 0,26 de la carga (antes, a 0). Puede pedir el vértice con viscosidad, que es [011-01](#p-011-01).
+- **Por qué quedó fuera**: la spec daba rigidez al vértice, no un camino regularizado hasta él.
+- **Depende de**: fuente (la de 011-01); Rust.
+- **Lo que ya hay**: el retorno al vértice con ψ = 0 en las tres variantes.
+- **Casos/fichas que lo piden**: VER-SLP-46.
+- **Dónde está anotado**: `CHANGELOG_v0.0.184.md`.
+
+<a id="p-038-04"></a>
+#### 038-04. STR-06 con desplazamiento impuesto y buzamientos de 30° y 0°
+
+- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Qué falta**: que el ensayo llegue a la meseta cuando manda la roca y no la junta. Con 30° y ψ = 0 en la roca la carga baja a 0,84–0,90 de la esperada, o se agota la búsqueda lineal.
+- **Por qué quedó fuera**: la D7 pedía los buzamientos en que manda la junta. Lo otro es del flujo no asociado, no del vértice.
+- **Depende de**: fuente.
+- **Lo que ya hay**: los buzamientos de 60, 50, 45 y 40° contra Jaeger, en `tests/test_apex_v0184.py`.
+- **Casos/fichas que lo piden**: el caso 031 (VER-STR-06).
+- **Dónde está anotado**: `CHANGELOG_v0.0.184.md`.
+
+<a id="p-038-05"></a>
+#### 038-05. Una resistencia residual a tracción nula con cohesión residual nula se rechaza
+
+- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Qué falta**: decidir si σ_t,r = 0 con c_r = 0 se admite: es un material sin cohesión que no resiste tracción. Hoy la ley pide un corte por encima de cero. Desde la v0.0.186 lo dice también la validación, y no solo el cálculo.
+- **Por qué quedó fuera**: la D24 pide que las dos digan lo mismo, no cambiar la regla.
+- **Depende de**: decisión de la propietaria.
+- **Lo que ya hay**: el vértice con c = 0, que ya tiene rigidez.
+- **Casos/fichas que lo piden**: EJ-UNS-01 (la reproducción, I-91).
+- **Dónde está anotado**: `spec.md`, D24.
+
+<a id="p-038-06"></a>
+#### 038-06. Borrar un material solo mira el de la primera fase
+
+- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Qué falta**: que `delete_material` se niegue también cuando el material solo se usa en una fase posterior. Hoy lo borra y deja el modelo con un problema, que la validación dice.
+- **Por qué quedó fuera**: se vio al hacer la D29 y no es de esta spec (regla 6).
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: la validación, que lo señala.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: `CHANGELOG_v0.0.185.md`.
+
+<a id="p-038-07"></a>
+#### 038-07. Hoek-Brown frágil con m_g = 0 no termina en VER-STR-03
+
+- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Qué falta**: diagnosticar por qué la caída frágil se para. Llega hasta un 82,5 % de la fase y se detiene mientras los puntos caen a su resistencia residual; no es el vértice.
+- **Por qué quedó fuera**: la D30 lo dejaba fuera si no era el vértice.
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: —
+- **Casos/fichas que lo piden**: VER-STR-03 (la reproducción).
+- **Dónde está anotado**: `spec.md`, D30; `CHANGELOG_v0.0.186.md`.
+
+<a id="p-038-08"></a>
+#### 038-08. Dibujar una red de miles de juntas crece con el cuadrado
+
+- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Qué falta**: que añadir una red grande no tarde más que mallarla: 1040 juntas tardan 11,6 s, 2070 tardan 40,7 s y 4970, 269 s (mallar esas, 94,5 s, que también crece más que la red).
+- **Por qué quedó fuera**: se midió con la D14, que solo pedía el mallado y el cálculo.
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: `spec/completed/038-robustez-del-motor/comprobaciones/medidas_coste.py`.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: `CHANGELOG_v0.0.186.md`.
+
+<a id="p-038-09"></a>
+#### 038-09. Quedarse sin memoria en Rust cierra el proceso
+
+- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Qué falta**: que una petición de memoria que el sistema niega salga como un error. Rust no la da como un pánico, y la D9 no la recoge: el proceso termina con «memory allocation of … bytes failed».
+- **Por qué quedó fuera**: visto al medir la D14, con la zapata circular en una malla más fina que la del caso 010 y otros cálculos en el equipo.
+- **Depende de**: Rust (`faer`).
+- **Lo que ya hay**: el SSR recorta sus procesos por la memoria libre, y si uno se cae repite con la mitad.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: `CHANGELOG_v0.0.186.md`.
+
+<a id="p-038-10"></a>
+#### 038-10. El banco no imprime el resultado del caso 056
+
+- **Plan**: sin spec asignada (anotada el 2026-12-29).
+- **Qué falta**: que `validacion/banco.py` diga si el 056 cumple. Calcula el factor y se cae con un `TypeError` al
+  escribir la comparación con el equilibrio límite: desde la v0.0.82 la ficha la guarda por modelo (con agua, seca y
+  sin grieta) y el banco espera un solo juego de valores. El factor sale bien, [1,5625, 1,5645] frente a 1,584.
+- **Por qué quedó fuera**: es de antes de esta spec, y se reporta antes de corregirlo (regla 6).
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: `noted` ya elige los valores por variante en el caso 054.
+- **Casos/fichas que lo piden**: el caso 056.
+- **Dónde está anotado**: `CHANGELOG_v0.0.186.md`.
+
 ### La reproducción de los ejemplos del programa de referencia (2026-12-17 y 2026-12-29)
 
 > Lo que la reproducción a mano de los ejemplos y casos de verificación del programa de referencia
@@ -5932,8 +6047,9 @@ Además de D19:
 
 <a id="p-rep-01"></a>
 
-#### REP-01. El SSR se cae con `TypeError` cuando un ensayo falla en el primer incremento
+#### REP-01. El SSR se cae con `TypeError` cuando un ensayo falla en el primer incremento (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: el ensayo cuenta como «0 de la carga» (D21).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: `strength_reduction.py:460` hace `float(err.reached)` con `None` y el SSR se cae con `TypeError` en vez de dar el motivo.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -5946,8 +6062,9 @@ Además de D19:
 
 <a id="p-rep-02"></a>
 
-#### REP-02. El proceso de cálculo se cae al escribir en JSON los `Problem` de un rechazo
+#### REP-02. El proceso de cálculo se cae al escribir en JSON los `Problem` de un rechazo (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: el proceso del cálculo pasa los problemas como texto y datos simples (D22). El pedido al núcleo sigue en `spec/pedidos/` (punto 11 bis), sin enviar.
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: El proceso de cálculo cae al escribir en JSON los `Problem` de un rechazo («Object of type Problem is not JSON serializable», I-75).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -5960,8 +6077,9 @@ Además de D19:
 
 <a id="p-rep-03"></a>
 
-#### REP-03. Un vértice de corte guardado con ruido de redondeo hace fallar el mallador
+#### REP-03. Un vértice de corte guardado con ruido de redondeo hace fallar el mallador (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: el corte toma el vértice o la cota exactos, y la semilla se busca lejos de los lados (D23). El modelo guardado con el ruido también se malla.
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: El vértice de corte de dos contornos se guarda con ruido de redondeo (y = −5,6000000000000005) y el mallador falla: «QualityMeshError: the seed of region … lies on a segment» (I-83).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -5974,8 +6092,9 @@ Además de D19:
 
 <a id="p-rep-04"></a>
 
-#### REP-04. La validación dice «listo» y el cálculo rechaza el modelo
+#### REP-04. La validación dice «listo» y el cálculo rechaza el modelo (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: validar pasa por las mismas comprobaciones que el arranque del cálculo (D24).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: La validación no ve lo que el cálculo rechaza. `project_validate` dice «ready» y el cálculo rechaza: el peso saturado con flujo por EF (I-90), σt,r = 0 con c_r = 0 (I-91), dos temperaturas en un nudo (I-75), K/Kz que faltan con la superficie real (I-63).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -5988,8 +6107,9 @@ Además de D19:
 
 <a id="p-rep-05"></a>
 
-#### REP-05. El SSR toma por rotura un fallo local
+#### REP-05. El SSR toma por rotura un fallo local (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: el resultado dice dónde y por qué se para cada ensayo, y avisa cuando todos se paran en el mismo elemento (D25). No cambia el factor: ninguna fuente leída da un criterio para separar un fallo local de un mecanismo.
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: El SSR cuenta como rotura un fallo local. Sus ensayos se paran en un elemento (la esquina coronación-lateral en SLP-68; la capa de 0,5 m de la coronación en EJ-UNS-01) y el factor es aquel en que el cálculo se rompe allí, no el de un mecanismo. En SLP-68, F cae al refinar (1,27 → 0,39 con kh = 0,3); en EJ-UNS-01 F ≈ 2,4–2,6 sin deslizamiento frente a ≈ 1,0–1,15 publicados.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6002,6 +6122,7 @@ Además de D19:
 
 #### REP-06. Una junta XFEM que desliza en una onda armónica no termina
 
+- **Visto en la spec 038 (2026-12-29)**: **no resuelto; el diagnóstico cambia**. Con los datos del modelo distribuido (E = 2,5·10⁷, ν = 0,25) la onda termina con c = 100 y con c = 5. Con los del manual (E = 10⁵, ν = 0,4) se para: en 0,347 de la fase con c = 5, en 0,399 con resistencia a tracción, en 0,554 con c = 10 y k_s = 10⁷, y en 0,193 sin búsqueda lineal. No es la esquina de la ley de la junta: es el deslizamiento de una junta mucho más rígida que el terreno.
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Junta XFEM que desliza en una onda armónica: no termina (c = 5 kPa; o ks = 10⁷ con c = 10 kPa).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6012,8 +6133,9 @@ Además de D19:
 
 <a id="p-rep-07"></a>
 
-#### REP-07. Un modelo elástico con un material muy blando no converge
+#### REP-07. Un modelo elástico con un material muy blando no converge (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: era redondeo: una iteración sin puntos plásticos converge también cuando el residuo es el de sumar sus fuerzas en doble precisión (D27).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Un modelo elástico con un material muy blando (E = 1e-5 frente a 2e5) no converge con la tolerancia 1e-7: 50 iteraciones, residuo 1,2e-7 (I-36).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6024,8 +6146,9 @@ Además de D19:
 
 <a id="p-rep-08"></a>
 
-#### REP-08. El SSR de una fase que cambia materiales mide ese cambio
+#### REP-08. El SSR de una fase que cambia materiales mide ese cambio (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: se avisa junto al factor (D28).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: El SSR de una fase en la que cambia el material (de c = 3000 a 3 kPa) mide ese cambio, no la estabilidad: 1,125 en v4 frente a 2,49 en v3 con el mismo campo de agua; el movimiento del último ensayo está dentro del cuerpo.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6036,8 +6159,9 @@ Además de D19:
 
 <a id="p-rep-09"></a>
 
-#### REP-09. «Solo esta fase» con una única fase se guarda como asignación global
+#### REP-09. «Solo esta fase» con una única fase se guarda como asignación global (resuelto en spec 038, v0.0.185)
 
+- **Hecho (v0.0.185, 2026-12-29)**: lo dado a una sola fase se guarda como tal (D29).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: «Solo esta fase» con una única fase se guarda como asignación global y las fases nuevas la copian: la capa de c = 3000 quedó en las 14 fases y el SSR dio F = 7,67 sin aviso (I-92).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6288,8 +6412,9 @@ Además de D19:
 
 <a id="p-rep-31"></a>
 
-#### REP-31. El SSR puede contar como rotura llegar al tope de iteraciones
+#### REP-31. El SSR puede contar como rotura llegar al tope de iteraciones (resuelto en spec 038, v0.0.186)
 
+- **Hecho (v0.0.186, 2026-12-29)**: el resultado dice qué ensayos agotan las iteraciones y avisa si uno de ellos cierra el intervalo (D31).
 - **Plan (2026-12-29)**: spec 038, robustez del motor (`spec/analisis-reproduccion-2026-12-29.md`, §5).
 - **Qué falta**: El SSR puede tomar por rotura una prueba que solo ha llegado al tope de iteraciones. Hay que decir si cada prueba falla por el tope o por divergencia, y no tomar el tope como rotura sin avisar.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.

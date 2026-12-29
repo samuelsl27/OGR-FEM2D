@@ -48,33 +48,33 @@ Cada test lleva su cabecera y tiene dientes.
 
 ## Parte D — v0.0.186: las medidas, los casos y el cierre
 
-- [ ] T20. El 054 con c = 0 (D8), contra sus tolerancias de hoy.
-- [ ] T21. Las tres medidas (D14), con el equipo libre.
-- [ ] T22. Las dos pruebas del 019 con H/40 (D16), en un worktree y con el equipo libre.
-- [ ] T23. `pendientes.md`: las 14 entradas marcadas, y las nuevas (D4 y lo que pidan D14 y D16).
-- [ ] T24. Los criterios de finalización; el changelog; la suite; el commit.
+- [x] T20. El 054 con c = 0 (D8), contra sus tolerancias de hoy.
+- [x] T21. Las tres medidas (D14), con el equipo libre.
+- [x] T22. Las dos pruebas del 019 con H/40 (D16), en un worktree y con el equipo libre.
+- [x] T23. `pendientes.md`: las 14 entradas marcadas, y las nuevas (D4 y lo que pidan D14 y D16).
+- [x] T24. Los criterios de finalización; el changelog; la suite; el commit.
 
 ## Parte E — v0.0.186: la ampliación de la reproducción (D21–D31)
 
 - [x] T25. D21–D31, por el encargo de la propietaria del 2026-12-29 (completar la spec), en una parte E.
-- [ ] T26. REP-01: el ensayo del SSR que falla en el primer incremento (D21), con su test.
-- [ ] T27. REP-02: los `details` sin `Problem` (D22), con su test; el punto del pedido a OGR-Core.
-- [ ] T28. REP-03: el corte casado con un vértice y la semilla lejos de los segmentos (D23), con EJ-EXC-01.
-- [ ] T29. REP-04: una sola función de reglas para validar y para arrancar (D24), con el test que recorre los
+- [x] T26. REP-01: el ensayo del SSR que falla en el primer incremento (D21), con su test.
+- [x] T27. REP-02: los `details` sin `Problem` (D22), con su test; el punto del pedido a OGR-Core.
+- [x] T28. REP-03: el corte casado con un vértice y la semilla lejos de los segmentos (D23), con EJ-EXC-01.
+- [x] T29. REP-04: una sola función de reglas para validar y para arrancar (D24), con el test que recorre los
   rechazos.
 - [x] T30. (En la v0.0.185, con el formato 35.) REP-09: «solo esta fase» guardada por fase (D29), con su test.
-- [ ] T31. REP-05: la marca de rotura local del SSR (D25); antes, Griffiths y Lane (1999) leído.
-- [ ] T32. REP-06, REP-07, REP-08 y Hoek-Brown con m_g = 0 (D26–D28, D30), con lo que diga T1.
+- [x] T31. REP-05: la marca de rotura local del SSR (D25); antes, Griffiths y Lane (1999) leído.
+- [x] T32. REP-06, REP-07, REP-08 y Hoek-Brown con m_g = 0 (D26–D28, D30), con lo que diga T1.
   - *Completado el 2026-12-29 (sin aprobar)*: REP-06 empieza por XFM-15 con E = 2,5·10⁷ kPa, ν = 0,25 y
     c = 100 kPa, los datos del modelo que se distribuye, con los que la referencia desliza (spec, N4).
-- [ ] T33. Repetir SLP-24, SLP-31, SLP-46, SLP-68 y EJ-UNS-01 con sus modelos de la reproducción (comparación),
+- [x] T33. Repetir SLP-24, SLP-31, SLP-46, SLP-68 y EJ-UNS-01 con sus modelos de la reproducción (comparación),
   y decirlo en el changelog.
   - *Completado el 2026-12-29 (sin aprobar)*: EJ-UNS-01 se compara con la tabla del SRF de la referencia según las
     horas de lluvia (spec, «Completado…», N1; fuente `EJ-UNS-01…/comparacion.md` y `_inventario/srf_rs2.csv`).
   - Hoy FEM2D da 2,41 / 2,63 / 2,44 a las 34 / 103 / 271 h, frente a ≥ 1,30 / 1,50–1,60 / 1,15 de la referencia.
   - Se dice si el F baja con la lluvia y si la rotura es un mecanismo de talud o local (D25).
   - El factor de la fase 2 no se compara con nada: la referencia tampoco converge limpia ahí (N2, D28).
-- [ ] T34. REP-31: el motivo de cada ensayo del SSR que falla y el aviso del tope de iteraciones (D31, propuesta
+- [x] T34. REP-31: el motivo de cada ensayo del SSR que falla y el aviso del tope de iteraciones (D31, propuesta
   del 2026-12-29).
   - Antes, buscar en Crisfield (1991, cap. 9) y dSN §5.4 un criterio para separar el tope con el residuo que baja del
     tope con el residuo que no baja. Sin fuente, solo la clase del error.

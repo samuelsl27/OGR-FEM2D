@@ -997,6 +997,16 @@ ES = {
     "Last trial: F = %.6g does not converge.": "Última prueba: F = %.6g no converge.",
     "Interval: [%s, %s].": "Intervalo: [%s, %s].",
     "Strength reduction: F = %.4g (%s).": "Reducción de resistencia: F = %.4g (%s).",
+    "Warning: the trial that closes the interval used up the iterations allowed; the factor "
+    "may be limited by them.":
+        "Aviso: la prueba que cierra el intervalo agotó las iteraciones permitidas; el factor "
+        "puede estar limitado por ellas.",
+    "Warning: every trial that does not converge stops at the same element; the failure may be "
+    "local and not a mechanism.":
+        "Aviso: todas las pruebas que no convergen se paran en el mismo elemento; la rotura "
+        "puede ser local y no un mecanismo.",
+    "Warning: this stage changes materials; the factor measures that change too.":
+        "Aviso: esta fase cambia materiales; el factor mide también ese cambio.",
     "found": "encontrado",
     "a lower bound: every trial converged up to the largest factor":
         "una cota inferior: todas las pruebas convergieron hasta el factor máximo",

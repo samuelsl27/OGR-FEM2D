@@ -389,6 +389,20 @@ def _reduced_values(mat: Material, factor: float):
     return tuple((name, tuple(out[name])) for name in names)
 
 
+def material_changes(m: EngineModel, stage: int) -> int:
+    """How many elements active in ``stage`` and in the stage before have
+    another law in ``stage`` (spec 038, D28): the trials start from the end
+    of the stage before, so their factor measures that change too."""
+    if stage == 0:
+        return 0
+    now, before = m.stages[stage], m.stages[stage - 1]
+    a, b = (m.element_material if s.element_material is None else s.element_material
+            for s in (now, before))
+    return sum(1 for e in range(len(m.elements))
+               if now.active[e] and before.active[e] and a[e] != b[e]
+               and m.materials[a[e]].law != m.materials[b[e]].law)
+
+
 def reducible(m: EngineModel, reduce: Optional[Sequence[bool]] = None,
               elastic: Optional[Sequence[bool]] = None) -> int:
     """How many elements of the trials have a strength to reduce; raises
@@ -409,6 +423,16 @@ def reducible(m: EngineModel, reduce: Optional[Sequence[bool]] = None,
     return count
 
 
+#: why a trial does not converge, as data (spec 038, D31): the iterations
+#: allowed were used up, a point could not be updated, the tangent was
+#: singular, the line search failed, the forced regularized path failed
+ITERATIONS, POINT, TANGENT, LINE_SEARCH, REGULARIZED = CAUSES = (
+    "iterations", "point", "tangent", "line_search", "regularized")
+_CAUSE_OF = {solver.NotConvergedError: ITERATIONS, solver.StateUpdateError: POINT,
+             solver.SingularTangentError: TANGENT, solver.LineSearchError: LINE_SEARCH,
+             solver.RegularizedPathError: REGULARIZED}
+
+
 class Row(NamedTuple):
     """A trial of the table (RF-10): the factor; whether it converged; when
     it converged, whether the stage was solved (False: it changed nothing,
@@ -416,8 +440,12 @@ class Row(NamedTuple):
     the trial; when it did not, the fraction of the stage's load it reached,
     the smallest increment tried and why it failed; and in both, the
     iterations and the increments tried, and whether the regularized path of
-    spec 011 was taken (D21: converged by it, or tried and failed). The same
-    with any process, order or progress."""
+    spec 011 was taken (D21: converged by it, or tried and failed). One that
+    did not converge says also its ``cause`` (CAUSES) and where it stopped
+    (spec 038, D25 and D31): ``place`` (x, y) and, when it was a point that
+    could not be updated, its ``element``. A trial whose first increment
+    failed reached 0 (D21 of the same spec). The same with any process,
+    order or progress."""
     factor: float
     converged: bool
     solved: bool
@@ -428,6 +456,9 @@ class Row(NamedTuple):
     increments: tuple
     failure: str = ""
     regularized: bool = False
+    cause: str = ""
+    place: Optional[tuple] = None
+    element: Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -457,13 +488,18 @@ def trial(m: EngineModel, stage: int, before: Optional[analysis.StageOutcome], f
                                   project_start=True)
     except solver.STAGE_FAILURES as err:
         increments = tuple(err.increments)
-        row = Row(factor, False, False, float(err.reached), float(err.smallest), None,
+        # a failure that says nothing of the load it reached accepted no
+        # increment: nought of the load (spec 038, D21)
+        row = Row(factor, False, False, float(err.reached or 0.0),
+                  None if err.smallest is None else float(err.smallest), None,
                   sum(inc.iterations for inc in increments), increments,
                   f"{type(err).__name__}: {err}" + (
                       f"; the regularized path: {err.regularized}"
                       if getattr(err, "regularized", None) else ""),
                   isinstance(err, solver.RegularizedPathError)
-                  or bool(getattr(err, "regularized", None)))
+                  or bool(getattr(err, "regularized", None)),
+                  next(c for k, c in _CAUSE_OF.items() if isinstance(err, k)),
+                  getattr(err, "place", None), getattr(err, "at_element", None))
         return TrialRun(row, None, time.perf_counter() - clock, os.getpid())
     start = (before.displacement if before is not None else [0.0] * len(out.displacement))
     moved = [a - b for a, b in zip(out.displacement, start)]

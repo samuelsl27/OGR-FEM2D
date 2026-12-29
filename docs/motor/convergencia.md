@@ -67,6 +67,15 @@ caution».
 **El suelo de redondeo.** Un residuo por debajo de 1e-12 de la mayor fuerza en juego también se da
 por convergido: es redondeo. El incremento queda marcado `floor`, y el resultado lo dice (D12).
 
+Ese suelo mira las cargas, y con una estructura muy rígida sobre un terreno muy blando no basta (spec 038, D27).
+En una viga con E = 2·10⁵ sobre un terreno con E = 10⁻⁵, las fuerzas que se cancelan en un nudo son 10¹⁰ veces la
+carga. Su redondeo queda en 2·10⁻⁶ de la carga, y con la tolerancia por defecto el cálculo agotaba las iteraciones
+sin converger, con la solución correcta desde la primera. Por eso una iteración en la que nada plastifica también
+converge cuando su residuo es menor que 10⁻¹⁵ · ‖ |K| |u| ‖: es lo que se pierde al sumar esas fuerzas en doble
+precisión. Medido en cuatro modelos, el residuo de una iteración lineal está entre 0,5 y 1,1·10⁻¹⁶ de esa norma.
+También se marca `floor`. Solo se mira si no se cumple la tolerancia, así que ningún otro número cambia. Las fases
+dinámicas y las acopladas con el agua no lo usan.
+
 **En una prueba del SSR** (spec 009, D4), la carga de la fase se mide desde las tensiones devueltas
 a la superficie reducida. Si la fase no trae carga propia, es solo ese desequilibrio. Medido en la
 T5 (`reduccion.md`): no cambia el factor ni ninguna decisión. Lo que cuesta es la prueba con F = 1,
@@ -209,7 +218,8 @@ vértice con el término viscoso, que se rechaza.
   = 0 y H/20, la prueba de 1.3613 acaba con la sobretensión aún bajando (2.26e-5, 2.10e-5 y
   1.96e-5 en las tres últimas), no quieta como en la zapata por encima del colapso. El extremo
   superior del intervalo puede ser el del tope de relajaciones; por eso el tope se dice junto al
-  resultado (regla 12).
+  resultado (regla 12). Con H/40 pasa lo mismo en 1.35156, también con la rigidez del vértice: la
+  sobretensión acaba en 8.2e-4, aún bajando. En 1.35938 acaba en 1.8e-3 y subiendo (spec 038, D16).
 
 ## Por qué: el flujo no asociado
 

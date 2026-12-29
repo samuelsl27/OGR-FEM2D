@@ -452,8 +452,17 @@ class ComputeWindow(QDialog):
         if s.get("ssr_status") == store.COMPLETE:
             if s.get("ssr_factor") is None:
                 return " " + tr("Strength reduction: no factor (%s).") % why.get(reason, reason)
-            return " " + tr("Strength reduction: F = %.4g (%s).") % (s["ssr_factor"],
-                                                                     why.get(reason, reason))
+            # what the factor may owe to something else than the failure
+            # (spec 038, D25, D28, D31; rule 12): the report says it whole
+            said = {"by_the_cap": tr("Warning: the trial that closes the interval used up the "
+                                     "iterations allowed; the factor may be limited by them."),
+                    "local": tr("Warning: every trial that does not converge stops at the same "
+                                "element; the failure may be local and not a mechanism."),
+                    "material_changes": tr("Warning: this stage changes materials; the factor "
+                                           "measures that change too.")}
+            return " ".join([" " + tr("Strength reduction: F = %.4g (%s).") % (
+                s["ssr_factor"], why.get(reason, reason))]
+                + [said[k] for k in s.get("ssr_warnings", ()) if k in said])
         if reason:
             return " " + tr("Strength reduction not done: an earlier stage did not converge, "
                             "and its trials start from the end of the stage before theirs.")

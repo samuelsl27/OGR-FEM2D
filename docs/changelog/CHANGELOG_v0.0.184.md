@@ -32,7 +32,7 @@ Fecha: 2026-12-29.
 - El ensayo STR-06 por desplazamiento impuesto da la meseta de Jaeger con buzamientos de 60, 50, 45 y 40°.
   Con 30° no: ahí manda la roca con ψ = 0, y baja a 0,84–0,90 o agota la búsqueda lineal.
 
-Las medidas: `spec/features/038-robustez-del-motor/comprobaciones/medidas_t1.txt`; se repiten con
+Las medidas: `spec/completed/038-robustez-del-motor/comprobaciones/medidas_t1.txt`; se repiten con
 `estudio_vertice.py`, en la misma carpeta.
 
 ## Tests

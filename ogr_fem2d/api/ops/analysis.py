@@ -38,7 +38,8 @@ from ...model.model import SSR_AREA_KINDS
 from ...results import calculate as calc
 from ..messages import say
 from ..registry import OPERATIONS
-from ..workspace import edit, model_errors
+from ...model import model as md
+from ..workspace import edit, model_errors, start_problems
 
 VARIANTS = ("reference", "rust")
 #: the engine a calculation runs on unless asked otherwise (the owner's decision of 2026-11-28,
@@ -195,10 +196,9 @@ def analysis_run(ws, project_id: Optional[str] = None, variant: str = DEFAULT_VA
                            hint=say("fem.run.unsaved.hint"))
         m = held.model
         with model_errors():
-            translate.to_engine(m)                  # what would fail at once
-            if m.ssr.active:
-                translate.ssr_input(m)              # and what the SSR cannot reduce
-            calc.statistics_input(m)               # and a point of the estimates (spec 027)
+            found = start_problems(held)            # what would fail at once
+            if found:
+                raise md.ModelError(found)
         results = str(calc.results_path(handle.path))
         job = ws.jobs.start("analysis", {"model": m, "model_path": str(handle.path)}, handle.id,
                             handle.document_hash(), {"variant": variant, "results": results})

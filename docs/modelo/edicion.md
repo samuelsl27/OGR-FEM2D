@@ -67,7 +67,9 @@ compartan, en los dos, y devuelve el modelo y la lista de lo que ha puesto (`Cut
 punto). Recto con recto, con arco, arco con arco.
 
 - En una T, el extremo entra exacto en el otro contorno; un cruce por un vértice que los dos tienen no
-  pone nada. Un punto de encuentro a menos de la tolerancia del mallador de un vértice es ese vértice.
+  pone nada. Un punto de encuentro a menos de la tolerancia del mallador de un vértice es ese vértice, sea del
+  contorno que sea; y sobre un lado horizontal o vertical toma la cota o la abscisa exactas del lado (spec 038,
+  D23): un corte en y = −5.6000000000000005 sobre la cota −5.6 dejaba una región sin altura, que no se podía mallar.
 - **Un tramo en común se rechaza** nombrando los dos segmentos: no es un corte. El mismo lado en dos
   contornos sí está permitido.
 - Un lado con divisiones forzadas no se corta.

@@ -178,8 +178,16 @@ def _ssr_dict(r) -> dict | None:
                         "max_displacement": t.displacement, "iterations": t.iterations,
                         "increments": t.increments, "seconds": t.seconds,
                         "failure": t.failure, "fields": t.fields,
-                        "regularized": t.regularized} for t in s.trials],
-            "regularized_trials": sum(t.regularized for t in s.trials)}
+                        "regularized": t.regularized, "cause": t.cause,
+                        "place": None if t.place is None else list(t.place),
+                        "element": t.element} for t in s.trials],
+            "regularized_trials": sum(t.regularized for t in s.trials),
+            # what the factor may owe to something else than the failure (spec 038,
+            # D25, D28, D31; rule 12)
+            "max_iterations": s.max_iterations, "by_the_cap": s.by_the_cap,
+            "local": None if s.local is None else {"element": s.local.element,
+                                                   "place": list(s.local.place)},
+            "material_changes": s.material_changes}
 
 
 def _quantity(quantity: str, flow: bool = False) -> str:

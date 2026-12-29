@@ -44,8 +44,7 @@
         "phi": 35.0,
         "psi": 35.0,
         "gamma": 125.0,
-        "c_kPa": 0.1,
-        "por_que_c": "c = 0 en la ficha; 0.1 kPa (2 psf) aquí (segunda vuelta de D18, 2026-12-11): con c = 0 en una superficie libre el motor no tiene rigidez en el vértice del cono (spec 016) y pruebas por debajo del colapso fallan (tangente singular, búsqueda lineal agotada): 1.014 en c y d con H/10, 0.19 con H/20. Con 0.1 kPa ninguna prueba falla por eso y a no cambia (0.789)"
+        "por_que_c": "La de la ficha. De la v0.0.82 a la v0.0.185 el caso llevaba 0.1 kPa, porque el motor no tenía rigidez en el vértice del cono (spec 016) y pruebas por debajo del colapso fallaban; desde la spec 038 (D3, v0.0.184) la tiene, y el caso vuelve a su c (D8)"
       },
       "arcilla": {
         "ley": "mohr_coulomb",
@@ -83,7 +82,7 @@
       "tipo": "uniforme",
       "elemento": "T6",
       "h": 0.6096,
-      "estudio": "2026-12-11 (spec 020), el terraplén con c = 0.1 kPa y la búsqueda lineal: h = 0.6096 m (H/10, 5541 T6): a 0.7891, b 0.9336, c 1.0586, d 1.1523; h = 0.3048 (H/20, 22031 T6): a 0.7871, d 1.1504 (0.25 % y 0.17 % de H/10). La del caso, H/10. Antes, con c = 0: comprobaciones/estudios_052_056.txt"
+      "estudio": "2026-12-29 (spec 038), el terraplén con su c = 0: H/10, los intervalos de cada variante; H/20 (22031 T6): a 0.7813 (1 % por debajo de H/10). 2026-12-11 (spec 020), el terraplén con c = 0.1 kPa y la búsqueda lineal: h = 0.6096 m (H/10, 5541 T6): a 0.7891, b 0.9336, c 1.0586, d 1.1523; h = 0.3048 (H/20, 22031 T6): a 0.7871, d 1.1504 (0.25 % y 0.17 % de H/10). La del caso, H/10. Antes, con c = 0: comprobaciones/estudios_052_056.txt"
     }
   },
   "variantes": [
@@ -132,8 +131,8 @@
       "archivo": "modelo_c.ogrfem2d",
       "medido": {
         "intervalo": [
-          1.05859375,
-          1.060546875
+          1.056640625,
+          1.05859375
         ]
       }
     },
@@ -147,8 +146,8 @@
       "archivo": "modelo_d.ogrfem2d",
       "medido": {
         "intervalo": [
-          1.15234375,
-          1.154296875
+          1.138671875,
+          1.140625
         ]
       }
     }

@@ -50,6 +50,7 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+import functools
 import time
 from pathlib import Path
 
@@ -79,6 +80,25 @@ def variant(name: str):
     return RUST
 
 
+def plain_problems(run):
+    """A refusal of ``run`` with its ``problems`` as plain data: the core's
+    job writes them as JSON, and an object there took the process down
+    without a word (spec 038, D22). The error is the same otherwise."""
+    @functools.wraps(run)
+    def told(ctx):
+        try:
+            return run(ctx)
+        except Exception as err:                      # noqa: BLE001 - raised again
+            found = getattr(err, "problems", None)
+            if found:
+                err.problems = [
+                    {"rule": p.rule, "where": p.where, "message": p.message}
+                    if hasattr(p, "rule") else str(p) for p in found]
+            raise
+    return told
+
+
+@plain_problems
 def run_calculation(ctx):
     data = ctx.data
     m, path = data["model"], Path(data["model_path"])
@@ -146,12 +166,14 @@ def run_calculation(ctx):
                "stopped_at": done.stopped_at, "reason": done.reason,
                "reached": done.reached, "smallest": done.smallest,
                "ssr_status": done.ssr_status, "ssr_factor": done.ssr_factor,
-               "ssr_reason": done.ssr_reason, "statistics_status": done.statistics_status,
+               "ssr_reason": done.ssr_reason, "ssr_warnings": list(done.ssr_warnings),
+               "statistics_status": done.statistics_status,
                "statistics_reason": done.statistics_reason}
     return dict(summary, seen=state["seen"], recent=list(recent), ssr=list(trials),
                 samples=list(samples)), summary
 
 
+@plain_problems
 def run_mesh(ctx):
     """Meshing in the child (decided on 2026-11-25: with the meshes of the
     cases it took 2 to 4 s, and the window stood still): the model's mesh,

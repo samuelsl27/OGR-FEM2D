@@ -245,6 +245,15 @@ therefore converged too: that residual is rounding, as a load that small
 would be. Where the tolerance is reachable the floor is far below it and
 changes nothing (the cases of spec 001 give the same numbers, bit for bit).
 
+That floor looks at the loads. When very stiff structures move with a very
+soft ground (a beam of E = 2e5 on E = 1e-5: spec 038, D27), the forces that
+cancel at a node, K_ij u_j, are 1e10 times the load, and their rounding stays
+above any tolerance although the solution is that of the linear system. An
+iteration in which nothing yields, whose residual is below ROUNDING times the
+norm of |K| |u| (K the elastic stiffness, u the increment), is therefore
+converged too, and is told apart as the other (FLOOR). It is looked at only
+when the tolerance is not met: elsewhere no number changes.
+
 The tolerance and the step count are the caller's: they change the result,
 and the result carries them (rule 12 of AGENTS.md).
 
@@ -345,6 +354,12 @@ class NoLoadError(ValueError):
 #: (spec 002, T6).
 NO_LOAD = 1e-12
 
+#: The rounding of a product K u, relative to the size of the terms it adds,
+#: |K| |u|: a few units in the last place of a double (spec 038, D27). In an
+#: elastic iteration the residual measured 0.5 to 1.1e-16 of them, in a
+#: model of any stiffness.
+ROUNDING = 1e-15
+
 
 class NotConvergedError(RuntimeError):
     """An increment did not reach the tolerance in the iterations allowed
@@ -355,8 +370,11 @@ class NotConvergedError(RuntimeError):
     increments: tuple = ()
     stage_history: tuple = ()
 
-    def __init__(self, step: int, history: list[tuple[int, int, float]]):
-        self.step, self.history = step, history
+    def __init__(self, step: int, history: list[tuple[int, int, float]],
+                 dof: int | None = None):
+        # the dof with the largest unbalanced force of the last iteration
+        # (spec 038, D25): where the increment did not reach the balance
+        self.step, self.history, self.dof = step, history, dof
         last = history[-1][2] if history else float("nan")
         super().__init__(f"step {step} did not converge: relative residual "
                          f"{last:.3e} after {history[-1][1] if history else 0} "
@@ -2114,8 +2132,15 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
                                   or _norm(r, free) <= NO_LOAD * floor_level):
                 return (du, stresses, plastic, states, modes, iteration,
                         relative > tolerance, searched[0] - searches_before)
+            if (iteration > 0 and solver is elastic and coupled is None and dynamics is None
+                    and _norm(r, free) <= ROUNDING * float(np.linalg.norm(
+                        abs(k_elastic.tocsr()) @ np.abs(du)))):
+                # a linear iteration whose residual is the rounding of K u
+                return (du, stresses, plastic, states, modes, iteration, True,
+                        searched[0] - searches_before)
             if iteration == max_iterations:
-                raise NotConvergedError(number, history)
+                raise NotConvergedError(number, history,
+                                        int(free[int(np.argmax(np.abs(r[free])))]))
             if should_stop is not None and should_stop():
                 raise Cancelled(f"stopped in increment {number} ({before:.6g} to "
                                 f"{factor:.6g} of the stage's load), iteration {iteration}")

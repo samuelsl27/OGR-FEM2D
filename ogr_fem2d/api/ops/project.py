@@ -37,7 +37,7 @@ from ...model import import_dxf, import_slip2d, ogr_file, translate
 from ...model import model as md
 from ..messages import say
 from ..registry import OPERATIONS
-from ..workspace import Held, edit, model_errors
+from ..workspace import Held, edit, model_errors, start_problems
 
 SUFFIX = ".ogrfem2d"
 OPENS = (SUFFIX, ".ogr", ".dxf")
@@ -192,7 +192,9 @@ def project_summary(ws, project_id: Optional[str] = None) -> dict:
 def project_validate(ws, project_id: Optional[str] = None) -> dict:
     """Whether the model can be calculated, and every reason it cannot:
     its problems, what its strength reduction cannot reduce, the state of
-    its mesh, the materials without E or nu."""
+    its mesh, the materials without E or nu; and, when nothing of that
+    fails, what the start of the calculation itself would refuse (it makes
+    the engine's model, the flow included, so it takes what that takes)."""
     handle = ws.get(project_id)
     with ws.reading(handle.id, "validate") as held:
         m = held.model
@@ -200,6 +202,10 @@ def project_validate(ws, project_id: Optional[str] = None) -> dict:
                  for p in md.problems(m) + md.ssr_material_problems(m)]
         mesh = mesh_state(m)
         missing = [x.id for x in m.materials if not x.complete]
+        if not found and mesh == "current" and not missing:
+            # one function of rules with the start (spec 038, D24)
+            found = [{"rule": p.rule, "where": p.where, "message": p.message}
+                     for p in start_problems(held)]
         return {"project_id": handle.id, "ready": not found and mesh == "current" and not missing,
                 "problems": found, "mesh": mesh, "materials_incomplete": missing}
 

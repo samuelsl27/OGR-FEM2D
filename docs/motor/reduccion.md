@@ -99,7 +99,8 @@ Con las leyes de la fase no cambia nada, bit a bit.
   - el factor y si converge;
   - si converge: si se resolvió (no se resuelve si no cambia nada, `NoLoadError`) y el mayor
     desplazamiento de un nudo durante la prueba;
-  - si no converge: `reached`, `smallest` y por qué;
+  - si no converge: `reached` (0 si falló su primer incremento), `smallest` y por qué: el texto del motor
+    (`failure`), su clase (`cause`) y el sitio (`place`; y `element`, si fue un punto);
   - siempre: las iteraciones y los incrementos.
 
   La fila es la misma con cualquier proceso, orden o progreso. Aparte quedan los campos (si
@@ -153,6 +154,33 @@ estricto, y cuesta más iteraciones (de 100 a 256, frente a 59–218), pero no c
 
 **No se propone otra norma**: no mueve el factor. Su coste se nota solo en la prueba con F = 1, que
 es la primera de la búsqueda por defecto.
+
+### Por qué no converge una prueba, y qué se avisa (spec 038, v0.0.186)
+
+`cause` es la clase del fallo (`CAUSES`):
+
+| Causa | Qué pasó | El sitio |
+|---|---|---|
+| `iterations` | se agotaron las iteraciones permitidas | el nudo con el mayor desequilibrio |
+| `point` | un punto no se pudo actualizar | el punto, y su elemento |
+| `tangent` | la matriz tangente es singular | — |
+| `line_search` | falló la búsqueda lineal | — |
+| `regularized` | falló también el camino regularizado | — |
+
+Junto al factor se avisa de tres cosas (regla 12), en la ventana del cálculo, en el informe y en la API:
+
+- **`by_the_cap`**: la prueba que cierra el intervalo agotó las iteraciones. Griffiths y Lane (1999, pág. 390)
+  definen la rotura así, con un tope que pone el usuario (el suyo, 1000), y la acompañan de un aumento brusco de
+  los desplazamientos: el tope decide. El factor puede ser el del tope y no el del terreno. En la banda flexible
+  del test, con 6 iteraciones F = 1,297 y con 50, F = 1,3125.
+- **`local`**: todas las pruebas que no convergen, dos como mínimo, se paran en un punto del mismo elemento. Puede
+  ser un fallo local y no un mecanismo. Ninguna de las fuentes leídas da un criterio para separarlos, así que el
+  programa dice el sitio y no juzga.
+- **`material_changes`**: la fase del SSR cambia la ley de algún elemento. Las pruebas parten del final de la fase
+  anterior, y el factor mide también ese cambio.
+
+Tampoco se juzga si el residuo bajaba o no cuando se agotaron las iteraciones: de Souza Neto et al. (2008, §5.4)
+hablan de iteraciones «diverging» sin dar un umbral, y en Crisfield (1991, cap. 9) no se ha encontrado ninguno.
 
 ## Las identidades (spec 009, T6)
 

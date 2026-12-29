@@ -589,6 +589,12 @@ class SsrTrial:
     #: whether the trial went by the regularized path (spec 011, D21);
     #: False in a file of before the v0.0.39
     regularized: bool = False
+    #: why it did not converge (strength_reduction.CAUSES) and where it
+    #: stopped (spec 038, D25, D31); "" and None in a file of before the
+    #: v0.0.188
+    cause: str = ""
+    place: tuple[float, float] | None = None
+    element: int | None = None
 
 
 @dataclass(frozen=True)
@@ -607,6 +613,40 @@ class Ssr:
     reduced_elements: int
     elastic_elements: int
     trials: tuple[SsrTrial, ...]
+    #: the iterations allowed per increment in the stage of the SSR, and how
+    #: many elements change their law in it (spec 038, D31, D28); None in a
+    #: file of before the v0.0.186
+    max_iterations: int | None = None
+    material_changes: int | None = None
+
+    @property
+    def warnings(self) -> tuple[str, ...]:
+        """What the factor may owe to something else than the failure of
+        the ground (rule 12): ``by_the_cap``, ``local``, ``material_changes``."""
+        return tuple(k for k in ("by_the_cap", "local", "material_changes") if getattr(self, k))
+
+    @property
+    def closing(self) -> SsrTrial | None:
+        """The trial that closes the critical interval: the smallest factor
+        that did not converge."""
+        return min((t for t in self.trials if not t.converged), key=lambda t: t.factor,
+                   default=None)
+
+    @property
+    def by_the_cap(self) -> bool:
+        """The closing trial used up the iterations allowed (spec 038,
+        D31): the factor may be that of the cap and not of the failure."""
+        return self.closing is not None and self.closing.cause == "iterations"
+
+    @property
+    def local(self) -> SsrTrial | None:
+        """A trial that says where, when every trial that did not converge
+        (two at least) stopped at a point of the same element that could not
+        be updated (spec 038, D25): the factor may be that of the element
+        and not of a mechanism. None otherwise."""
+        failed = [t for t in self.trials if not t.converged]
+        same = {t.element if t.cause == "point" else None for t in failed}
+        return failed[0] if len(failed) > 1 and len(same) == 1 and None not in same else None
 
 
 def _write_materials(group, materials) -> None:
@@ -811,9 +851,12 @@ class Writer:
         g.attrs["notes"] = json.dumps(heat["notes"], ensure_ascii=False)
 
     def add_ssr(self, stage: int, stage_id: str, settings: dict, workers: int,
-                reduced_elements: int, elastic_elements: int) -> None:
+                reduced_elements: int, elastic_elements: int,
+                max_iterations: int | None = None, material_changes: int | None = None) -> None:
         """Open ``/ssr`` (spec 009, D14): the stage it was done on and its
-        settings; ``incomplete`` until ``finish_ssr``."""
+        settings; ``incomplete`` until ``finish_ssr``. Optional (spec 038,
+        D31, D28): the iterations allowed per increment in that stage and how
+        many elements change their law in it."""
         g = self.f.create_group("ssr")
         a = g.attrs
         a["stage"], a["stage_id"], a["settings"] = int(stage), stage_id, json.dumps(settings)
@@ -822,6 +865,9 @@ class Writer:
         a["computed"], a["batches"], a["workers"] = 0, 0, int(workers)
         a["reduced_elements"], a["elastic_elements"] = int(reduced_elements), int(elastic_elements)
         a["n_trials"] = 0
+        for k, v in (("max_iterations", max_iterations), ("material_changes", material_changes)):
+            if v is not None:
+                a[k] = int(v)
         g.create_group("trials")
 
     def add_ssr_trial(self, stage_id: str, row, seconds: float, outcome=None, strain=None,
@@ -849,6 +895,12 @@ class Writer:
         # not "regularized": a trial with fields keeps there, as a stage, how
         # its stage went by the path (_write_stage)
         a["by_regularized_path"] = int(row.regularized)
+        if row.cause:                                    # spec 038, D25 and D31
+            a["cause"] = row.cause
+            if row.place is not None:
+                a["place"] = np.asarray(row.place, dtype=float)
+            if row.element is not None:
+                a["element"] = int(row.element)
         if materials is not None:
             _write_materials(g, materials)
             g.create_dataset("element_material", data=np.asarray(element_material,
@@ -1541,12 +1593,17 @@ class Results:
                     float(t["reached"]), num(t["smallest"]), num(t["displacement"]),
                     int(t["iterations"]), g["increments"].shape[0], float(t["seconds"]),
                     _text(t["failure"]), bool(t["fields"]),
-                    bool(t["by_regularized_path"]) if "by_regularized_path" in t else False))
+                    bool(t["by_regularized_path"]) if "by_regularized_path" in t else False,
+                    _text(t["cause"]) if "cause" in t else "",
+                    tuple(float(v) for v in t["place"]) if "place" in t else None,
+                    int(t["element"]) if "element" in t else None))
             return Ssr(int(a["stage"]), _text(a["stage_id"]), json.loads(_text(a["settings"])),
                        _text(a["status"]), num(a["factor"]), (num(a["lower"]), num(a["upper"])),
                        _text(a["reason"]), int(a["computed"]), int(a["batches"]),
                        int(a["workers"]), int(a["reduced_elements"]),
-                       int(a["elastic_elements"]), tuple(trials))
+                       int(a["elastic_elements"]), tuple(trials),
+                       *(int(a[k]) if k in a else None
+                         for k in ("max_iterations", "material_changes")))
 
     def statistics(self) -> StatisticsData | None:
         """The probabilistic analysis of the file (spec 027), or None."""

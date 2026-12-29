@@ -211,6 +211,9 @@ class Calculated:
     #: (complete, cancelled; empty when it was not done) and why not
     statistics_status: str = ""
     statistics_reason: str = ""
+    #: what the factor may owe to something else than the failure (spec
+    #: 038, D25, D28, D31): ``store.Ssr.warnings``
+    ssr_warnings: tuple = ()
 
 
 def mesh_data(m: md.Model, engine, g: st.PointGeometry) -> store.MeshData:
@@ -298,6 +301,37 @@ def _links_of(m: md.Model, engine):
     return [(o, *engine.nodes[k.a], *engine.nodes[k.b]) for o, k in zip(owners, engine.links)]
 
 
+def prepare(m: md.Model) -> tuple:
+    """Everything the start of a calculation asks of ``m`` before it writes
+    anything, refused by name (ModelError): the engine's model and the flow
+    of its stages, what the strength reduction gives the engine (None
+    without one), the points of the statistics and the heat. The ONE place
+    where a calculation is refused: ``calculate`` starts with it, and the
+    validation and the API ask the same (spec 038, D24)."""
+    from ..model import flow as fl
+    from ..model import thermal as _thermal
+    if fl.uses_flow(m):
+        # the flow of every stage too (spec 017, D10), written with it
+        engine, flows = translate.to_engine_with_flow(m)
+    else:
+        engine, flows = translate.to_engine(m), {}
+    ssr = _ssr_input(m, engine)
+    statistics_input(m)
+    # the heat of every stage (spec 029), refused before anything is written
+    _thermal.check(m)
+    return engine, flows, ssr
+
+
+def start_problems(m: md.Model) -> list[Problem]:
+    """Why a calculation of ``m`` would not start; empty when it would. It
+    does what the start does, the flow included."""
+    try:
+        prepare(m)
+    except md.ModelError as err:
+        return list(err.problems)
+    return []
+
+
 def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFERENCE,
               should_stop: Callable[[], bool] | None = None,
               level: int = store.GZIP_LEVEL,
@@ -306,21 +340,13 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
     """The model calculated into its results file, stage by stage; with
     ``recovered`` (the default), each stage with its values recovered at the
     nodes, so that drawing it does not wait for them (spec 006, T36)."""
-    from ..model import flow as fl
-    if fl.uses_flow(m):
-        # the flow of every stage too (spec 017, D10), written with it
-        engine, flows = translate.to_engine_with_flow(m)
-    else:
-        engine, flows = translate.to_engine(m), {}
-    ssr = _ssr_input(m, engine)
-    statistics_input(m)
-    # the heat of every stage (spec 029), refused before anything is written, and
-    # solved stage by stage with the stages (its translation is the model's); when
+    engine, flows, ssr = prepare(m)
+    # the heat of every stage (spec 029), checked by ``prepare``, and solved
+    # stage by stage with the stages (its translation is the model's); when
     # its temperatures strain the model (spec 030), all of it first, and the engine
     # takes the thermal strain of every stage (the heat does not depend on the
     # stresses: Jaeger, Cook and Zimmerman 2007, §7.8)
     from ..model import thermal as _thermal
-    _thermal.check(m)
     # with the advection (spec 034), each stage with the velocity of its flow
     heat = _thermal.stages(m, flows=flows) if _thermal.enabled(m) else None
     strains = None
@@ -438,7 +464,8 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                                     path)
         w.finish(status, stopped, reason)
     tell(FINISHED, k, status=status, reason=reason)
-    return Calculated(path, status, k, stopped, reason, reached, smallest, *done, *stats)
+    warned = store.read(path).ssr().warnings if done[0] == store.COMPLETE else ()
+    return Calculated(path, status, k, stopped, reason, reached, smallest, *done, *stats, warned)
 
 
 def statistics_input(m: md.Model) -> None:
@@ -516,18 +543,20 @@ def _strength_reduction(w, m, engine, ssr, before, variant, g, mesh, recovered, 
              trials=len(heard), lower=max(ok) if ok else None, upper=min(bad) if bad else None)
 
     elastic = sum(ssr.elastic)
+    said = (engine.stages[ssr.stage].max_iterations, sr.material_changes(engine, ssr.stage))
     try:
         red = sr.run(engine, ssr.stage, ssr.settings, ssr.reduce, ssr.elastic, variant, before,
                      ssr.workers, on_trial, should_stop)
     except solver.Cancelled as err:
-        w.add_ssr(ssr.stage, stage.id, ogr_file.ssr_dict(m.ssr), ssr.workers, 0, elastic)
+        w.add_ssr(ssr.stage, stage.id, ogr_file.ssr_dict(m.ssr), ssr.workers, 0, elastic,
+                  *said)
         why = f"stopped in the strength reduction: {err}"
         w.finish_ssr(store.CANCELLED, reason=why)
         tell(SSR_DONE, ssr.stage, status=store.CANCELLED, reason=why, trials=len(heard))
         return store.CANCELLED, None, why
     res = red.result
     w.add_ssr(ssr.stage, stage.id, ogr_file.ssr_dict(m.ssr), red.workers,
-              red.reduced_elements, elastic)
+              red.reduced_elements, elastic, *said)
     start = (before.displacement if before is not None
              else [0.0] * (2 * len(engine.nodes)))
     for t in res.trials:

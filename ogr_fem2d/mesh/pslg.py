@@ -137,8 +137,13 @@ def interior_point(rings: Sequence[Sequence[int]], pts: Sequence[Point],
     """A point strictly inside the set of rings (outline and holes, by odd
     and even crossings) and in none of ``caps``: the middle of the widest
     such interval, along the lines halfway between consecutive heights of
-    the vertices, checked exactly."""
+    the vertices, checked exactly. Two heights closer than the geometric
+    tolerance are one height with rounding: the lines between them come last
+    (spec 038, D23: halfway between -5.6000000000000005 and -5.6 there is no
+    number, and the seed fell on a segment)."""
     heights = sorted({pts[i][1] for ring in rings for i in ring})
+    xs = [pts[i][0] for ring in rings for i in ring]
+    tol = g.ARC_TOL * max(heights[-1] - heights[0], max(xs) - min(xs))
     found = []
     for lo, hi in zip(heights, heights[1:]):
         y = 0.5 * (lo + hi)
@@ -147,8 +152,8 @@ def interior_point(rings: Sequence[Sequence[int]], pts: Sequence[Point],
         for x0, x1 in zip(cuts, cuts[1:]):
             x = 0.5 * (x0 + x1)
             if x1 > x0 and sum(1 for v in xs if v < x) % 2 == 1:
-                found.append((-(x1 - x0), y, x))
-    for _w, y, x in sorted(found):
+                found.append((hi - lo <= tol, -(x1 - x0), y, x))
+    for _thin, _w, y, x in sorted(found):
         q = (x, y)
         if _inside(q, rings, pts) and not any(in_cap(q, cap) for cap in caps):
             return q

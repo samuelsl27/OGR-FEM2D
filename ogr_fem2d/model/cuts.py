@@ -20,8 +20,9 @@ stretch without being the same side are an error that names both: that is
 not a cut, and which of them should give way is the engineer's to say.
 
 A meeting point within the geometric tolerance of the mesher (``ARC_TOL`` of
-the size of the model) of a vertex of either segment is that vertex: a cut
-never puts a second vertex next to one there is.
+the size of the model) of a vertex of any boundary is that vertex: a cut
+never puts a second vertex next to one there is. On a horizontal or vertical
+segment it takes that segment's own height or abscissa (spec 038, D23).
 
 The arithmetic is elementary analytic geometry (a line with a line, with a
 circle; a circle with a circle), with no source to cite; the tests check it
@@ -140,12 +141,27 @@ def _meetings(u: _Seg, v: _Seg, tol: float) -> list[Point]:
     return [p for p in pts if _on_closed(u, p, tol) and _on_closed(v, p, tol)]
 
 
-def _snap(p: Point, u: _Seg, v: _Seg, tol: float) -> Point:
-    """A meeting point next to a vertex of either segment is that vertex."""
+def _snap(p: Point, u: _Seg, v: _Seg, tol: float, vertices=()) -> Point:
+    """A meeting point next to a vertex of either segment, or of any other
+    boundary (``vertices``), is that vertex; and on a straight segment that
+    is horizontal or vertical it has that segment's own height or abscissa,
+    not one a rounding away: a cut at y = -5.6000000000000005 on the line
+    y = -5.6 left a sliver of no height, and the seed of its region fell on a
+    segment (spec 038, D23)."""
     for e in u.ends + v.ends:
         if _trig.length(p, e) <= tol:
             return e
-    return p
+    for e in vertices:
+        if _trig.length(p, e) <= tol:
+            return e
+    x, y = p
+    for s in (u, v):
+        if s.arc is None:
+            if s.a[0] == s.b[0]:
+                x = s.a[0]
+            if s.a[1] == s.b[1]:
+                y = s.a[1]
+    return (x, y)
 
 
 def _same_side(u: _Seg, v: _Seg) -> bool:
@@ -183,9 +199,10 @@ def _pairs(m: md.Model, boundary_id: str):
 
 def _first(m: md.Model, boundary_id: str, tol: float):
     """The first vertex to put: (boundary, segment, point), or None."""
+    vertices = [p for b in m.boundaries for p in b.vertices]
     for u, v in _pairs(m, boundary_id):
         for p in _meetings(u, v, tol):
-            p = _snap(p, u, v, tol)
+            p = _snap(p, u, v, tol, vertices)
             if p not in u.ends:
                 return u.boundary, u.index, p
             if p not in v.ends:

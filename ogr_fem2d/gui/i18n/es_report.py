@@ -355,6 +355,28 @@ ES = {
     "set by the user": "dado por el usuario",
     "solver: steps mode": "resolución: modo de los escalones",
     "solver: line search": "resolución: búsqueda lineal",
+    "{said}; why: {cause}": "{said}; motivo: {cause}",
+    "{said}; at ({x}, {y})": "{said}; en ({x}, {y})",
+    "the iterations allowed were used up": "se agotaron las iteraciones permitidas",
+    "a point could not be updated": "un punto no se pudo actualizar",
+    "the tangent stiffness was singular": "la rigidez tangente era singular",
+    "the line search failed": "falló la búsqueda lineal",
+    "the regularized path did not converge": "el camino regularizado no convergió",
+    "The factor and the iterations allowed": "El factor y las iteraciones permitidas",
+    "the trial that closes the interval, F = {factor}, used up the {cap} iterations allowed "
+    "per increment: the factor may be limited by them and not by the failure":
+        "la prueba que cierra el intervalo, F = {factor}, agotó las {cap} iteraciones "
+        "permitidas por incremento: el factor puede estar limitado por ellas y no por la rotura",
+    "A failure at one element": "Una rotura en un solo elemento",
+    "every trial that does not converge stops at the same element, {element}, at ({x}, {y}): "
+    "the factor may be that of a local failure and not of a mechanism":
+        "todas las pruebas que no convergen se paran en el mismo elemento, el {element}, en "
+        "({x}, {y}): el factor puede ser el de una rotura local y no el de un mecanismo",
+    "The materials change in this stage": "Los materiales cambian en esta fase",
+    "{elements} elements have another material than in the stage before, where the trials "
+    "start: the factor measures that change too":
+        "{elements} elementos tienen otro material que en la fase anterior, de la que parten "
+        "las pruebas: el factor mide también ese cambio",
     "{said}; by the regularized path": "{said}; por el camino regularizado",
     "{said}; nor by the regularized path": "{said}; tampoco por el camino regularizado",
     "Trials by the regularized path": "Pruebas por el camino regularizado",

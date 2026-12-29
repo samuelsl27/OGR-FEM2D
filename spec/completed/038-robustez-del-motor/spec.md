@@ -1,5 +1,12 @@
 # Spec 038 — Robustez del motor
 
+> **Hecha y cerrada el 2026-12-29** (v0.0.184 a v0.0.186), por el encargo de la propietaria de ese día («…hasta
+> completar la spec. […] al completarla mueve la spec, el plan y las task a "Completadas"»). Resuelve sus 14 entradas
+> y nueve de la reproducción (REP-01 a REP-05, REP-07 a REP-09 y REP-31). **Quedan para su revisión**: D3 con
+> α = 1500, D5 por su alternativa y D21–D31, hechas sin una aprobación una a una; D27 va por su alternativa, el suelo
+> del redondeo. **No se resuelve** REP-06 (VER-XFM-15), que sigue abierta con otro diagnóstico. Lo que queda fuera, en
+> `spec/pendientes.md` (038-01 a 038-10).
+>
 > **Abierta por la propietaria el 2026-12-17** («Sí, abre la 038») **y D1–D20 aprobadas el mismo día** («Apruebo
 > D1–D20»): `main` para lo de `rust/` (D18) y `cargo-mutants` instalado (D12). Es la primera de las specs
 > nuevas del plan de cierre (`spec/plan-de-cierre.md`, §1). Recoge 14 entradas de `spec/pendientes.md`:
@@ -621,12 +628,13 @@ recibe el error en lugar de un proceso caído; quien mantiene el motor.
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde
-- [ ] El 031 por carga, STR-06 con desplazamiento en su test y el 054 con c = 0, dentro de tolerancia
-- [ ] Todo texto nuevo con traducción española
-- [ ] Lo que queda fuera, anotado en `spec/pendientes.md`; las 14 entradas, marcadas
-- [ ] Toda acción nueva en un menú
-- [ ] Al cerrarla la propietaria, la carpeta pasa a `spec/completed/` con las rutas que la citan
+- [x] Todos los RF con su test en verde (RF-3, retirado con D5)
+- [x] El 031 por carga, STR-06 con desplazamiento en su test y el 054 con c = 0, dentro de tolerancia (la
+  variante a del 054, por su error aceptado, como antes)
+- [x] Todo texto nuevo con traducción española
+- [x] Lo que queda fuera, anotado en `spec/pendientes.md`; las 14 entradas, marcadas
+- [x] Toda acción nueva en un menú (no hay ninguna: solo una opción en un diálogo que ya estaba)
+- [x] Al cerrarla la propietaria, la carpeta pasa a `spec/completed/` con las rutas que la citan
 
 ## Dudas abiertas
 

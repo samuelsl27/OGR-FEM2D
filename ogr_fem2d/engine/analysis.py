@@ -1021,6 +1021,23 @@ def stages(m: EngineModel, variant: interface.Variant = solver.REFERENCE,
     return _stages(m, variant, progress, should_stop)
 
 
+def _placed(err, stage_model: solver.Model, active) -> None:
+    """Where a stage that failed stopped (spec 038, D25), on its error:
+    ``place`` = (x, y), the centroid of the element whose point could not be
+    updated, and ``at_element`` its number in the whole model; or the node
+    with the largest unbalanced force of the last iteration, without an
+    element. The other failures say no place."""
+    err.place = err.at_element = None
+    if isinstance(err, solver.StateUpdateError):
+        xy = [stage_model.nodes[n] for n in stage_model.elements[err.element]]
+        err.place = (sum(p[0] for p in xy) / len(xy), sum(p[1] for p in xy) / len(xy))
+        err.at_element = int(active[err.element])
+    elif isinstance(err, solver.NotConvergedError) and err.dof is not None \
+            and err.dof < 2 * len(stage_model.nodes):
+        x, y = stage_model.nodes[err.dof // 2]
+        err.place = (float(x), float(y))
+
+
 def stage_from(m: EngineModel, i: int, before: StageOutcome | None,
                variant: interface.Variant = solver.REFERENCE,
                progress: Callable[[int, solver.Iteration], None] | None = None,
@@ -1596,6 +1613,9 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         except solver.NoLoadError:
             yield unsolved()
             continue
+        except solver.STAGE_FAILURES as err:
+            _placed(err, engine_model, active)
+            raise
         solved = np.array(result.displacement)
         displacement[dofs[:n_translations]] += solved[:n_translations]
         for r, k in local_rotation.items():

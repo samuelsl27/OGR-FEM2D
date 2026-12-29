@@ -54,3 +54,11 @@ Por su estudio (parte D).
   del 5 %. Diferencia de método, no de aplicación. El análisis, en `Referencias/Analisis_spec020/054_terraplen_su_variable.md`.
 
 **Aceptado por la propietaria el 2026-12-12**: la variante a pasa hasta su error aceptado (5.5 %, el campo «aceptado» de la variante); la tolerancia del caso sigue en el 5 % y el banco lo dice con el resultado.
+
+## Con la cohesión de la ficha (2026-12-29, spec 038, D8)
+
+El vértice del cono tiene rigidez para iterar desde la v0.0.184, y el terraplén vuelve a **c = 0**. Con H/10 y la
+búsqueda lineal: 0.789, 0.934, 1.057 y 1.139 (**+5.2, +3.7, +2.6 y +0.8 %** en el F del límite inferior), sin
+colapsos falsos: las cuatro búsquedas acotan F entre una prueba que converge y otra que no, a 0.002. La a da el
+mismo intervalo que con c = 0.1 kPa y sigue pasando por su error aceptado. La d baja de 1.152 a 1.139 al quitar los
+0.1 kPa. Con H/20, la a da 0.781 (+4.2 %), un 1 % por debajo de H/10; sin la rigidez del vértice daba 0.19.

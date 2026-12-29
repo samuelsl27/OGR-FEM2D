@@ -99,7 +99,7 @@
       "ssr": true,
       "law": "mohr_coulomb",
       "parameters": {
-        "cohesion": 0.1,
+        "cohesion": 0.0,
         "phi": 35.0,
         "psi": 35.0,
         "tension": null,

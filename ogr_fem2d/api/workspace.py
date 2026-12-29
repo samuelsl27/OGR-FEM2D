@@ -91,6 +91,18 @@ def document_hash(held: Held) -> str:
     return h
 
 
+def start_problems(held: Held) -> list:
+    """Why a calculation of the model would not start
+    (``results.calculate.start_problems``), worked out once per model, as its
+    fingerprint: validating and then calculating asks once."""
+    from ..results import calculate as calc
+    m = held.model
+    memo = getattr(held, "_start", None)
+    if memo is None or memo[0] is not m:
+        memo = held._start = (m, calc.start_problems(m))
+    return list(memo[1])
+
+
 NAMES = WorkspaceNames(new_op="project_new", open_op="project_open")
 
 

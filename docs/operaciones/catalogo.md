@@ -222,7 +222,9 @@ What the model holds, the state of its mesh, and its problems.
 
 Whether the model can be calculated, and every reason it cannot:
 its problems, what its strength reduction cannot reduce, the state of
-its mesh, the materials without E or nu.
+its mesh, the materials without E or nu; and, when nothing of that
+fails, what the start of the calculation itself would refuse (it makes
+the engine's model, the flow included, so it takes what that takes).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|

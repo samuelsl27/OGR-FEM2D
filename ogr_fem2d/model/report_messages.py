@@ -306,6 +306,25 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.ssr.trial.failed",
           "not converged: load factor reached {reached}; smallest increment tried "
           "{smallest}; iterations {iterations}"),
+    _spec("fem.report.ssr.trial.cause", "{said}; why: {cause}"),
+    _spec("fem.report.ssr.trial.place", "{said}; at ({x}, {y})"),
+    _spec("fem.report.ssr.cause.iterations", "the iterations allowed were used up"),
+    _spec("fem.report.ssr.cause.point", "a point could not be updated"),
+    _spec("fem.report.ssr.cause.tangent", "the tangent stiffness was singular"),
+    _spec("fem.report.ssr.cause.line_search", "the line search failed"),
+    _spec("fem.report.ssr.cause.regularized", "the regularized path did not converge"),
+    _spec("fem.report.ssr.by_the_cap", "The factor and the iterations allowed"),
+    _spec("fem.report.ssr.by_the_cap.value",
+          "the trial that closes the interval, F = {factor}, used up the {cap} iterations "
+          "allowed per increment: the factor may be limited by them and not by the failure"),
+    _spec("fem.report.ssr.local", "A failure at one element"),
+    _spec("fem.report.ssr.local.value",
+          "every trial that does not converge stops at the same element, {element}, at "
+          "({x}, {y}): the factor may be that of a local failure and not of a mechanism"),
+    _spec("fem.report.ssr.material_changes", "The materials change in this stage"),
+    _spec("fem.report.ssr.material_changes.value",
+          "{elements} elements have another material than in the stage before, where the "
+          "trials start: the factor measures that change too"),
     _spec("fem.report.ssr.trial.by_the_path", "{said}; by the regularized path"),
     _spec("fem.report.ssr.trial.nor_the_path",
           "{said}; nor by the regularized path"),

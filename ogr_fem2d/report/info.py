@@ -1107,6 +1107,26 @@ def _thermal(m: md.Model, opened) -> Section | None:
     return Section("thermal", say("fem.report.title.thermal"), tuple(rows))
 
 
+def ssr_warnings(s, u) -> list:
+    """What the factor may owe to something else than the failure of the
+    ground (spec 038, D25, D28, D31; rule 12), as rows of the report: the
+    cap of iterations, a single element, a change of materials in the
+    stage. Empty for the results of before the v0.0.186."""
+    rows = []
+    if s.by_the_cap:
+        rows.append((say("fem.report.ssr.by_the_cap"),
+                     say("fem.report.ssr.by_the_cap.value", factor=_n(s.closing.factor),
+                         cap=s.max_iterations)))
+    if s.local is not None:
+        rows.append((say("fem.report.ssr.local"),
+                     say("fem.report.ssr.local.value", x=u(s.local.place[0], Q.LENGTH),
+                         y=u(s.local.place[1], Q.LENGTH), element=s.local.element)))
+    if s.material_changes:
+        rows.append((say("fem.report.ssr.material_changes"),
+                     say("fem.report.ssr.material_changes.value", elements=s.material_changes)))
+    return rows
+
+
 def _ssr(m: md.Model, u, opened) -> Section | None:
     """The strength reduction (spec 009, T13; rule 12): the factor, the
     interval, why the search stopped, the counts and the table of trials;
@@ -1142,6 +1162,7 @@ def _ssr(m: md.Model, u, opened) -> Section | None:
     if taken:
         rows.append((say("fem.report.ssr.regularized"),
                      say("fem.report.ssr.regularized.value", n=taken, trials=len(s.trials))))
+    rows += ssr_warnings(s, u)
     for t in s.trials:
         if t.converged and not t.solved:
             value = say("fem.report.ssr.trial.unsolved")
@@ -1151,6 +1172,12 @@ def _ssr(m: md.Model, u, opened) -> Section | None:
         else:
             value = say("fem.report.ssr.trial.failed", reached=_n(t.reached),
                         smallest=_n(t.smallest), iterations=t.iterations)
+            if t.cause:
+                value = say("fem.report.ssr.trial.cause", said=as_nested(value),
+                            cause=as_nested(say(f"fem.report.ssr.cause.{t.cause}")))
+            if t.place is not None:
+                value = say("fem.report.ssr.trial.place", said=as_nested(value),
+                            x=u(t.place[0], Q.LENGTH), y=u(t.place[1], Q.LENGTH))
         if t.regularized:
             value = say("fem.report.ssr.trial.by_the_path" if t.converged
                         else "fem.report.ssr.trial.nor_the_path", said=as_nested(value))
