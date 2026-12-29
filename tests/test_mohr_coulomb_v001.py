@@ -16,8 +16,10 @@ Invariants protected, at one integration point:
   strain is dgamma_a N1 + dgamma_b N6 (Eqs. 8.57-8.58);
 * **left edge**: the same with N2, so sigma_1 = sigma_2 (Eq. 8.59). This is
   the test that would have caught the dgamma_b of Box 8.6 for sigma_1;
-* **apex**: hydrostatic at p = c cot(phi) (Eq. 8.81); with psi = 0 it is
-  refused (p. 300), not invented;
+* **apex**: hydrostatic at p = c cot(phi) (Eq. 8.81), whatever the
+  dilatancy, psi = 0 and c = 0 included (spec 038, D2: with c constant Eq.
+  8.83 has the same solution for every psi), with the volumetric plastic
+  strain (p_trial - p) / K of Eq. (8.82); with phi = 0 there is none;
 * **always admissible**: for a cloud of seeded trial stresses, the result
   never lies outside the surface, and lies on it whenever the trial did;
 * **isotropy**: rotating the trial tensor in the plane rotates the result
@@ -28,6 +30,7 @@ from __future__ import annotations
 
 import math
 import random
+from dataclasses import replace
 
 from ogr_fem2d.engine.reference import mohr_coulomb as mc
 from ogr_fem2d.engine.reference.elastic import stress_increment
@@ -101,27 +104,35 @@ class TestTheRegions:
             assert _close(_plastic_strain(m, trial, out), want)
 
     def test_apex(self):
-        for m in (MAT15, MAT30):
+        for m in (MAT0, MAT15, MAT30):
             trial = (30.0, 25.0, 20.0)        # tension, beyond the apex
             out, region, _ = mc.return_principal(m, trial)
             assert region == "apex", region
             p = m.cohesion / math.tan(m.phi)
             assert all(abs(s - p) < 1e-12 for s in out), out
+            volume = sum(_plastic_strain(m, trial, out))
+            assert math.isclose(volume, (25.0 - p) / m.bulk_modulus, rel_tol=1e-12)
 
-    def test_apex_with_zero_dilatancy_is_refused(self):
-        try:
-            mc.return_principal(MAT0, (30.0, 25.0, 20.0))
-        except mc.ReturnMappingError as exc:
-            assert "psi = 0" in str(exc)
-        else:
-            raise AssertionError("an apex return with psi = 0 gave a stress")
+    def test_apex_of_a_soil_with_no_cohesion(self):
+        for psi in (0.0, 15.0, 30.0):
+            m = replace(MAT0, cohesion=0.0, psi=math.radians(psi))
+            out, region, _ = mc.return_principal(m, (3.0, 2.0, -0.1))
+            assert region == "apex" and out == (0.0, 0.0, 0.0), (psi, region, out)
+
+    def test_with_no_friction_there_is_no_apex(self):
+        # the prism of Tresca: any pressure returns to it
+        tresca = mc.MohrCoulomb(10000.0, 0.2, 3.45, 0.0, 0.0)
+        for trial in ((300.0, 250.0, 200.0), (300.0, 200.0, 190.0), (300.0, 299.0, 200.0)):
+            out, region, _ = mc.return_principal(tresca, trial)
+            assert region != "apex", region
+            assert math.isclose(sum(out), sum(trial), rel_tol=1e-12), (trial, out)
 
 
 class TestAlwaysAdmissible:
     def test_a_seeded_cloud_of_trial_stresses(self):
         rng = random.Random(2026)
         seen = set()
-        for m in (MAT15, MAT30):
+        for m in (MAT0, MAT15, MAT30):
             for _ in range(3000):
                 trial = tuple(sorted((rng.uniform(-80.0, 20.0) for _ in range(3)),
                                      reverse=True))

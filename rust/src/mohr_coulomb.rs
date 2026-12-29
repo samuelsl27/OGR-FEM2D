@@ -16,7 +16,8 @@
 //! * principal stress update, Eq. (8.68);
 //! * the selection of Box 8.4: main plane, then the edge chosen by
 //!   (1 - sin psi) s1 - 2 s2 + (1 + sin psi) s3 >= 0 -> right (SUMC, line
-//!   97), then the apex, Eq. (8.81), refused with psi = 0 (p. 300);
+//!   97), then the apex, Eq. (8.81), with psi = 0 too since spec 038 (D2;
+//!   Clausen 2007, §5.1.3), and refused only with phi = 0;
 //! * perfect plasticity: every return in closed form (Remark 8.1);
 //! * the consistent tangent, §8.2.4 and Appendix A.3 (CTMC, DGISO2): the
 //!   derivatives P of the updated principal stresses with respect to the
@@ -46,6 +47,10 @@
 /// Relative tolerance of the yield check and of the sextant check: about a
 /// thousand ulps of the stress scale (the reference's TOLERANCE).
 pub const TOLERANCE: f64 = 1e-12;
+
+/// The alpha of Clausen (2007), Eq. (8.8), for the stiffness of the apex
+/// (the reference's APEX_ALPHA; spec 038, D3).
+pub const APEX_ALPHA: f64 = 1_500.0;
 
 /// Material: E, nu, cohesion c, friction phi and dilatancy psi (radians).
 #[derive(Clone, Copy, Debug)]
@@ -117,7 +122,7 @@ const TENSION_RETURNS: [(Region, &[&[Surface]]); 6] = [
     (Region::TensionAndEdge, &[&[Surface::M, Surface::MR, Surface::R1]]),
 ];
 
-/// The return to the apex with psi = 0 has no solution (p. 300).
+/// The stress has no return: the apex with phi = 0 or with the viscous term.
 #[derive(Debug)]
 pub struct ReturnMappingError;
 
@@ -426,8 +431,8 @@ fn return_mohr_coulomb(
         return Err(ReturnMappingError); // the viscous apex: no source (D16)
     }
 
-    // (iv.e) apex
-    if m.psi.sin() == 0.0 || m.phi.sin() == 0.0 {
+    // (iv.e) apex, with any dilatancy (spec 038, D2); with phi = 0 there is none
+    if m.phi.sin() == 0.0 {
         return Err(ReturnMappingError);
     }
     let p = m.cohesion / m.phi.tan(); // Eq. (8.81)
@@ -565,6 +570,34 @@ pub fn principal_derivatives(m: &MohrCoulomb, region: Region, trial: Option<[f64
     }
 }
 
+/// The stiffness of a point returned to the apex, (normal part, shear part)
+/// of D_Koiter / alpha in principal axes (spec 038, D3; the reference's
+/// `apex_stiffness`): Clausen (2007), Eqs. (8.5), (8.6) and (8.8). None when
+/// the trial is already at the apex: there is no plastic strain.
+fn apex_stiffness(m: &MohrCoulomb, trial: [f64; 3], returned: [f64; 3]) -> Option<([[f64; 3]; 3], f64)> {
+    let a = [trial[0] - returned[0], trial[1] - returned[1], trial[2] - returned[2]];
+    let largest = |s: [f64; 3]| s[0].abs().max(s[1].abs()).max(s[2].abs());
+    if largest(a) <= TOLERANCE * largest(trial).max(1.0) {
+        return None;
+    }
+    let (g, k, nu) = (m.shear_modulus(), m.bulk_modulus(), m.poisson);
+    let lam = k - 2.0 * g / 3.0;
+    let strain = [
+        (a[0] - nu * (a[1] + a[2])) / m.young,
+        (a[1] - nu * (a[0] + a[2])) / m.young,
+        (a[2] - nu * (a[0] + a[1])) / m.young,
+    ];
+    let work = dot(strain, a);
+    let mut c = [[0.0; 3]; 3];
+    for i in 0..3 {
+        for j in 0..3 {
+            let de = lam + if i == j { 2.0 * g } else { 0.0 };
+            c[i][j] = (de - a[i] * a[j] / work) / APEX_ALPHA;
+        }
+    }
+    Some((c, g / APEX_ALPHA))
+}
+
 /// Assemble d sigma / d eps on (xx, yy, xy) from the principal derivatives:
 /// Appendix A, Box A.3 and Eqs. (A.28)-(A.33), for the in-plane pair (hi, lo)
 /// at sorted positions `h` and `l`.
@@ -583,13 +616,19 @@ fn tangent(
     let de = |i: usize, j: usize| lam + if i == j { 2.0 * g } else { 0.0 };
     // (P De)[i][j], j in-plane
     let c = |i: usize, j: usize| (0..3).map(|q| p[i][q] * de(q, j)).sum::<f64>();
-    let (c_hh, c_hl, c_lh, c_ll) = (c(h, h), c(h, l), c(l, h), c(l, l));
+    let (mut c_hh, mut c_hl, mut c_lh, mut c_ll) = (c(h, h), c(h, l), c(l, h), c(l, l));
     let gap = trial[h] - trial[l];
-    let shear = if gap.abs() > TOLERANCE * trial[h].abs().max(trial[l].abs()).max(1.0) {
+    let mut shear = if gap.abs() > TOLERANCE * trial[h].abs().max(trial[l].abs()).max(1.0) {
         g * (returned[h] - returned[l]) / gap // (A.28)
     } else {
         g * (p[h][h] - p[h][l]) // (A.30)
     };
+    if region == Region::Apex {
+        if let Some((normal, s)) = apex_stiffness(m, trial, returned) {
+            (c_hh, c_hl, c_lh, c_ll) = (normal[h][h], normal[h][l], normal[l][h], normal[l][l]);
+            shear = s;
+        }
+    }
     let (cs, sn) = (theta.cos(), theta.sin());
     let a = [
         [cs * cs, sn * sn, -2.0 * sn * cs],
@@ -632,9 +671,15 @@ fn tangent_axisymmetric(
     let lam = k - 2.0 * g / 3.0;
     let p = principal_derivatives(m, region, if m.viscosity != 0.0 { Some(trial) } else { None });
     let de = |i: usize, j: usize| lam + if i == j { 2.0 * g } else { 0.0 };
-    let c = |i: usize, j: usize| (0..3).map(|q| p[i][q] * de(q, j)).sum::<f64>();
+    let apex = if region == Region::Apex { apex_stiffness(m, trial, returned) } else { None };
+    let c = |i: usize, j: usize| match &apex {
+        Some((normal, _)) => normal[i][j],
+        None => (0..3).map(|q| p[i][q] * de(q, j)).sum::<f64>(),
+    };
     let gap = trial[h] - trial[l];
-    let shear = if gap.abs() > TOLERANCE * trial[h].abs().max(trial[l].abs()).max(1.0) {
+    let shear = if let Some((_, s)) = &apex {
+        *s
+    } else if gap.abs() > TOLERANCE * trial[h].abs().max(trial[l].abs()).max(1.0) {
         g * (returned[h] - returned[l]) / gap // (A.28)
     } else {
         g * (p[h][h] - p[h][l]) // (A.30)

@@ -235,7 +235,7 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
         return out
     out["stages"] = [{k: r.solution(i)[k] for k in (
         "id", "name", "solved", "steps", "tolerance", "cuts", "increments", "at_floor",
-        "most_iterations", "regularized")} for i in range(r.n_stages)]
+        "most_iterations", "regularized", "apex_without_dilatancy")} for i in range(r.n_stages)]
     for i, s in enumerate(out["stages"]):
         # the construction (spec 012, D2, D1): how many nodes entered (their
         # displacement is after their placement) and how many elements hold

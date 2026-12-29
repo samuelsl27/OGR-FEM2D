@@ -52,10 +52,11 @@ outside a scope.
 
 Automatic increment cutting (§5.4.3, pp. 123-124, and Fig. 5.2): when an
 increment does not converge in the iterations allowed, a point cannot be
-updated (an iterate far from equilibrium can send a point to the apex, which
-psi = 0 refuses), or the tangent is singular (a zero pivot, also in Fig.
-5.2; spec 007, T2: with psi > 0 the points at the apex have no stiffness,
-Remark 8.3), the increment is split into two equal halves and restarted
+updated (an iterate far from equilibrium can send a point to a state a law
+refuses, as the apex of Drucker-Prager with psi = 0), or the tangent is
+singular (a zero pivot, also in Fig. 5.2; spec 007, T2: a point at an apex
+has no stiffness, Remark 8.3, but that of Mohr-Coulomb since spec 038, D3,
+which has the one of Clausen 2007), the increment is split into two equal halves and restarted
 from the last converged state. It stops, and the error is raised, after
 ``max_cuts`` cuts in the stage. (Counting successive cuts only, as the text
 of §5.4.3 does, never ends when the failure is tied to a load level and not
@@ -364,8 +365,9 @@ class NotConvergedError(RuntimeError):
 
 class SingularTangentError(RuntimeError):
     """The tangent stiffness of an iteration could not be factorised: it is
-    singular (spec 007, T2: with psi > 0 the points at the apex have no
-    stiffness, de Souza Neto et al. 2008, Remark 8.3). A zero pivot is one
+    singular (spec 007, T2: the points at the apex of Drucker-Prager or of a
+    tension cut-off have no stiffness, de Souza Neto et al. 2008, Remark
+    8.3; those of Mohr-Coulomb have one since spec 038, D3). A zero pivot is one
     of the failures that cut the increment (their Fig. 5.2)."""
     #: set when it leaves solve_stage (INCREMENT_FAILURES)
     reached: float | None = None

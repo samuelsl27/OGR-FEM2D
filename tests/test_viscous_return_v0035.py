@@ -28,7 +28,7 @@ Invariants protected (Mohr-Coulomb, E1):
 * **the tangent is the derivative** of the viscous update, in plane strain
   and in axisymmetry, in every region reached;
 * **the apex with the viscous term is refused** (no source, D16), with
-  psi > 0 too, and the one with psi = 0 as always;
+  psi > 0 or psi = 0; without it, psi = 0 returns too (spec 038, D2);
 * **eta_bar = 0 is the law of the source**: the field defaults to 0, and a
   law with viscosity 0 given explicitly is the same law.
 
@@ -289,13 +289,15 @@ class TestTheApex:
             else:
                 raise AssertionError("the viscous apex was not refused")
 
-    def test_with_psi_zero_as_always(self):
-        for eta in (0.0, 0.2 * G):
-            try:
-                mc.return_principal(_law(0.0, eta), (30.0, 29.0, 28.0))
-            except mc.ReturnMappingError:
-                continue
-            raise AssertionError("the apex with psi = 0 was not refused")
+    def test_with_psi_zero_only_the_viscous_one(self):
+        # without the viscous term it returns with psi = 0 too (spec 038, D2);
+        # with it, no source gives the return, whatever psi
+        assert mc.return_principal(_law(0.0, 0.0), (30.0, 29.0, 28.0))[1] == "apex"
+        try:
+            mc.return_principal(_law(0.0, 0.2 * G), (30.0, 29.0, 28.0))
+        except mc.ReturnMappingError:
+            return
+        raise AssertionError("the viscous apex with psi = 0 was not refused")
 
 
 class TestNoViscosityIsTheSource:

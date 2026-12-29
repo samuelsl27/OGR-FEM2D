@@ -73,6 +73,7 @@ ES = {
         "y ninguno de estos ajustes cambia el resultado.",
     "Non-associated flow (psi < phi)": "Flujo no asociado (psi < phi)",
     "Regularized path": "Camino regularizado",
+    "Apex without dilatancy": "Vértice sin dilatancia",
     "The regularized path": "El camino regularizado",
     "Regularized path when a stage does not converge":
         "Camino regularizado cuando una fase no converge",

@@ -355,6 +355,10 @@ ES = {
     "by it)":
         "{n} de {trials} (spec 011: una prueba que no converge con psi < phi se intenta otra "
         "vez por él)",
+    "{stage}: apex without dilatancy": "{stage}: vértice sin dilatancia",
+    "{points} points in tension at the Mohr-Coulomb apex with psi = 0: they expand although their dilatancy is zero":
+        "{points} puntos en tracción en el vértice de Mohr-Coulomb con psi = 0: aumentan de "
+        "volumen aunque su dilatancia es cero",
     "{stage}: regularized path": "{stage}: camino regularizado",
     "by the regularized path (spec 011): the normal path stopped at {normal} of the stage; kappa {kappa}, viscous term {viscosities}; {load} iterations of the viscous loading and {relaxations} relaxations with the load held; overstress before the projection {overstress}, residual of the closing {closing}":
         "por el camino regularizado (spec 011): el camino normal se paró en {normal} de la "

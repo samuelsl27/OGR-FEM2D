@@ -119,7 +119,10 @@ carry how (``regularized``, an attribute of its group, JSON: kappa, the
 viscous terms, the iterations of the viscous loading, the relaxations, the
 overstress before the projection, the residual of the closing, where the
 normal path stopped and why, and its increments), and ``failed`` why the
-regularized path did not converge either (``regularized``, text).
+regularized path did not converge either (``regularized``, text). Since
+v0.0.184 (spec 038, RF-4) a stage MAY carry how many points ended at the
+Mohr-Coulomb apex with psi = 0 (``apex_without_dilatancy``, an integer
+attribute of its group; without it, none).
 Optional: a file of before has neither, and is read as before.
 
 Since v0.0.27 (spec 009, D14) a file MAY carry the strength reduction, in
@@ -738,6 +741,8 @@ class Writer:
         _write_increments(g, outcome.increments)
         if getattr(outcome, "regularized", None) is not None:
             g.attrs["regularized"] = json.dumps(run_dict(outcome.regularized))
+        if getattr(outcome, "apex_without_dilatancy", 0):
+            g.attrs["apex_without_dilatancy"] = int(outcome.apex_without_dilatancy)
         # the construction of the stage (spec 012, D10), when there is any
         if outcome.entered_nodes or outcome.entered_elements:
             g.create_dataset("entered_nodes", data=np.asarray(outcome.entered_nodes,
@@ -1197,6 +1202,14 @@ class Results:
             a = f[self._key(k)].attrs
             return run_from(json.loads(a["regularized"])) if "regularized" in a else None
 
+    def apex_without_dilatancy(self, k: int) -> int:
+        """The points that ended stage ``k`` at the Mohr-Coulomb apex with
+        psi = 0 (spec 038, RF-4); 0 too in a file of before the v0.0.184,
+        whose engine refused that return."""
+        self._check_stage(k)
+        with self._open() as f:
+            return int(f[self._key(k)].attrs.get("apex_without_dilatancy", 0))
+
     def solution(self, k: int) -> dict:
         """How stage ``k`` was solved: its ``stage_info`` and, when the file
         keeps its increments, how many converged (``increments``), how many
@@ -1205,6 +1218,7 @@ class Results:
         (``most_iterations``) and the extra residuals of the line search
         (``searches``); ``increments`` is None in a file of before."""
         out = dict(self.stage_info(k), increments=None, at_floor=0, most_iterations=0, searches=0)
+        out["apex_without_dilatancy"] = self.apex_without_dilatancy(k)
         run = self.regularized(k)
         out["regularized"] = None if run is None else {
             key: value for key, value in run_dict(run).items() if key != "normal_increments"}
@@ -1481,7 +1495,8 @@ class Results:
             info["steps"], info["tolerance"], info["cuts"], tuple(bool(v) for v in active),
             tuple(int(n) for n in self.field(k, "removed_nodes")), self.increments(k) or (),
             *self._modes_and_states(k, element, active), pore_pressures=self._pressures(k, active),
-            regularized=self.regularized(k), **dict(zip(
+            regularized=self.regularized(k),
+            apex_without_dilatancy=self.apex_without_dilatancy(k), **dict(zip(
                 ("entered_nodes", "entered_elements", "held"), self.construction(k))),
             **self.beam_stage(k), **self.bolt_stage(k), **self.joint_stage(k),
             **self.link_stage(k), **self.infinite_stage(k))

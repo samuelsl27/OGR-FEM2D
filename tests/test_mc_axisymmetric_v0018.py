@@ -24,7 +24,8 @@ Invariants protected:
   the stress is that of the plane strain update and the 3 x 3 tangent is
   the 4 x 4 without the hoop row and column (to rounding);
 * **the tangent** is the numerical derivative of the update, 4 x 4, in the
-  plane, on the edges and at the apex;
+  plane and on the edges; at the apex, where the derivative is nought, it is
+  the stiffness of spec 038 (test_mohr_coulomb_tangent_v001);
 * **Rust gives what the reference gives** (1e-12 at a point; 1e-10 in the
   spherical cavity of case 003 made of Mohr-Coulomb and excavated), and the
   engine accepts Mohr-Coulomb with T6 in axisymmetry (T3 still refused).
@@ -137,6 +138,10 @@ class TestAtAPoint:
                         raise mc.ReturnMappingError("at a border")
                     numeric[:, j] = (np.array(a.stress) - np.array(b.stress)) / (2 * h)
             except mc.ReturnMappingError:
+                continue
+            if u.region == "apex":
+                assert np.abs(numeric).max() <= 1e-5 * LAW.young
+                seen.add(u.region)
                 continue
             assert np.allclose(u.tangent, numeric, rtol=1e-5, atol=1e-5 * LAW.young), u.region
             seen.add(u.region)

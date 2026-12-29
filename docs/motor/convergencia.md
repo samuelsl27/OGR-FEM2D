@@ -154,6 +154,32 @@ el peor nudo.
 **En el SSR** (desde la v0.0.39, D21) cada prueba toma los ajustes de su fase, así que una prueba
 que no converge con ψ < φ se intenta otra vez por este camino. Lo medido, en `reduccion.md`.
 
+## El vértice de Mohr-Coulomb (spec 038, v0.0.184)
+
+Un suelo sin cohesión con una superficie libre tiene puntos que se descargan del todo: su retorno acaba en el
+vértice del cono, p = c cot φ. Hasta la v0.0.183 eso paraba el cálculo de dos maneras, y las dos eran del
+método, no del terreno:
+
+- **Con ψ = 0 el retorno se rechazaba**, porque la fuente dice que no tiene sentido (de Souza Neto et al. 2008,
+  pág. 300): su α = cos φ / sin ψ, ec. (8.84), no está acotado. Pero α solo entra en el endurecimiento. Con c
+  constante, la (8.83) la cumple p = c cot φ con cualquier ψ, y es el retorno de Clausen (2007, §5.1.3). Desde la
+  v0.0.184 el punto vuelve al vértice con cualquier dilatancia. **Aumenta de volumen lo que necesita aunque ψ = 0**,
+  y el resultado dice cuántos puntos acabaron así en cada fase (regla 12). Con φ = 0 no hay vértice.
+- **Con ψ > 0 el punto no tenía rigidez** (Remark 8.3), y con varios juntos la matriz era singular o la búsqueda
+  lineal se agotaba. Desde la v0.0.184 la iteración toma allí D_Koiter/α (Clausen 2007, ecs. 8.5, 8.6 y 8.8): la
+  elástica sin la dirección de la deformación plástica del escalón, dividida por α.
+
+**α = 1500** (`mohr_coulomb.APEX_ALPHA`) es un medio de la iteración, no un ajuste: cambia por dónde van las
+iteraciones, nunca la tensión ni el residuo, así que no cambia la solución (`tests/test_apex_v0184.py`). Clausen da 15 000
+como óptimo de su ejemplo en deformación plana (pág. 98), 1500 y 1000 en los de axisimetría (tabla 8.1 y §8.4), y
+avisa de que depende de la malla y de los incrementos (pág. 102). Medido aquí
+(`spec/completed/038-robustez-del-motor/comprobaciones/medidas_t1.txt`), con 1500 converge todo lo que converge con
+15 000, en las mismas iteraciones o menos, y algún modelo más.
+
+**Lo que sigue sin converger**, y no es del vértice: un suelo con c = 0 y ψ = 0 cerca de su colapso (el flujo no
+asociado, abajo), los puntos en el vértice del corte a tracción o de Drucker-Prager, que siguen sin rigidez, y el
+vértice con el término viscoso, que se rechaza.
+
 ## Lo que el estudio no pudo cerrar
 
 - **Ningún número de escalones cumple su criterio en el caso 002 con ψ = 0.** El criterio compara

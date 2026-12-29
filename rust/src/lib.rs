@@ -39,7 +39,7 @@
 //! vectors allocated once: nothing is allocated per point (the review before
 //! the measure, spec 001, T13). A non-contiguous input raises ValueError.
 //!
-//! A point whose stress cannot be updated (the apex with psi = 0) does not
+//! A point whose stress cannot be updated (the viscous apex) does not
 //! raise here: the functions return its index as `failed` (-1 when all went
 //! well), and the Python side raises the engine's StateUpdateError with the
 //! element and point, as the other variants do.

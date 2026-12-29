@@ -122,7 +122,9 @@ SEED = 2026
 def _candidates(rng, n):
     """Trial states of two kinds: compressive, around the field of the
     cases (they give elastic points, the plane and the edges), and tensile
-    with dilatancy (they reach the apex, which psi = 0 refuses)."""
+    with dilatancy (those of the
+    apex; a point of it with psi = 0, which the law also returns since spec 038,
+    is left out: the set is the one the published times were measured with)."""
     half = n // 2
     psi = np.concatenate([rng.choice([0.0, 15.0, 30.0], half),
                           rng.choice([15.0, 30.0], n - half)])
@@ -137,10 +139,8 @@ def _candidates(rng, n):
 
 def _region(psi, start, strain):
     m = mc.MohrCoulomb(E, NU, C, PHI, math.radians(psi))
-    try:
-        return mc.update(m, tuple(start), tuple(strain)).region
-    except mc.ReturnMappingError:
-        return None
+    region = mc.update(m, tuple(start), tuple(strain)).region
+    return None if region == "apex" and psi == 0.0 else region
 
 
 def seeded_set(n: int, seed: int = SEED):

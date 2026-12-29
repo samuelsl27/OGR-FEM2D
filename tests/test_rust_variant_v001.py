@@ -8,8 +8,8 @@ order of 1e-10 at a material point and on a mesh.
 
 The checks are those of the NumPy variant (tests/test_numpy_variant_v001.py),
 run on this one: a seeded cloud over every region of the return, states on
-the yield surface where only the tolerance decides, the refusal of the apex
-with psi = 0 at the same point, and the excavation of the 21 m ring with
+the yield surface where only the tolerance decides, the apex with any
+dilatancy and with c = 0 (spec 038), and the excavation of the 21 m ring with
 psi = 0 and 15 degrees. When the test was written the agreement was 7e-16 in
 the stresses and 5e-16 in the tangents at a point, and 1e-14 on the mesh:
 Rust follows the reference's order of operations.
@@ -45,8 +45,8 @@ class TestRustVariant:
     def test_states_on_the_surface(self):
         checks.check_states_on_the_surface(RUST)
 
-    def test_the_apex_with_psi_zero_is_refused_at_the_same_point(self):
-        checks.check_the_apex_with_psi_zero_is_refused_at_the_same_point(RUST)
+    def test_the_apex_whatever_the_dilatancy(self):
+        checks.check_the_apex_whatever_the_dilatancy(RUST)
 
     def test_the_ring_gives_the_same_stage(self):
         checks.check_the_ring_gives_the_same_stage(RUST)

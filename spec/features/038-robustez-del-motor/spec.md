@@ -31,6 +31,63 @@
 > **Completada con la reproducción terminada (2026-12-29, sin aprobar)**: datos nuevos en D25, D26 y D28, la
 > propuesta D31 (REP-31, el tope de iteraciones en el SSR) con su tarea T34, y la regla de las versiones. D1–D20
 > no cambian de sentido; lo nuevo es propuesta (sección «Completado con la reproducción terminada», abajo).
+>
+> **Adaptada al código y resuelta desde el 2026-12-29**, por encargo de la propietaria («evalúa el código existente y
+> adapta la spec […]; redacta el plan, las tareas y empieza con las tareas hasta completar la spec»). Lo que cambia
+> está en «Adaptación al empezar», justo abajo, y manda sobre lo que sigue. **Tres cosas esperan su revisión**:
+> - **D3 va con α = 1500** y no con el 15 000 aprobado.
+> - **D5 no se programa**: se toma su alternativa aprobada, no tocar las juntas.
+> - **D21–D31 se hacen** sin una aprobación una a una, porque el encargo es completar la spec.
+
+## Adaptación al empezar (2026-12-29, v0.0.183)
+
+### El código
+
+Entre la v0.0.178 y la v0.0.183 no cambió el motor, así que «Lo que hay hoy en el código» sigue valiendo, con estas
+precisiones:
+
+- **Los tres motores**. Además de la referencia y Rust está la variante NumPy de la prueba de concepto
+  (`poc/vectorized.py`), que los tests comparan con las otras dos: D2 y D3 también van en ella.
+- **El modo de un punto no tiene un bit libre** (`laws.py`: los ocho de un `uint8` están usados). El recuento de RF-4
+  sale del resultado convergido: la ley del punto (la residual si está marcado), ψ = 0, φ > 0, el punto plastificó y su
+  tensión es c cot φ · I.
+- **c = 0 con σ_t = 0 no es un modelo posible**: la regla del motor pide 0 ≤ σ_t < c cot φ. Ese caso límite no existe.
+- **La deformación plástica del vértice no es volumétrica pura**, como decía el plan: la (8.82) da su parte
+  volumétrica, y la desviadora es s_trial/2G. La rigidez de D3 usa las dos.
+
+### Lo medido en T1
+
+Las cifras, en `comprobaciones/medidas_t1.txt`, con `comprobaciones/estudio_vertice.py`.
+
+- **D2 y D3 hacen lo que se esperaba en el 054 con c = 0**: converge, con la misma solución con cualquier α.
+- **α = 1500 es mejor que 15 000 en todo lo medido**, o igual. El 054 baja de 283 iteraciones (sin rigidez) a 229 con
+  15 000 y a 210 con 1500. El 037 con φ = ψ = 45° y c = 0 llega a 0.30 sin rigidez y a 0.825 con 15 000, y solo
+  converge con 1500. Está entre los óptimos de Clausen: 15 000 en su ejemplo de deformación plana (pág. 98), 1500 y
+  1000 en los de axisimetría (tabla 8.1 y §8.4).
+- **D5 no arregla nada**. El diagnóstico del que nació (hallazgo 3 de la v0.0.62) era incorrecto: en el 037 con
+  geosintético, lo que se queda sin rigidez son los nudos de la membrana, con sus dos juntas **deslizando** con c = 0 y
+  ella comprimida. No es la esquina de la junta. XFM-15 tampoco es la esquina: con D5 mejora o empeora según c.
+- **STR-06 con desplazamiento impuesto**: llega a la meseta en 60, 50, 45 y 40° de buzamiento, con h = 1 y 0.5 m. Con
+  30 y 0° no rige la junta sino la roca, con ψ = 0. Allí, con h = 0.5 m, se agota la búsqueda lineal con todos los α, y
+  con h = 1 m la carga de 30° cae a 0.84 de la meseta. Es el flujo no asociado, no el vértice.
+- **c = 0 con ψ = 0 sigue sin llegar al final** en un modelo cerca del colapso (SLP-46 de la reproducción): avanza
+  donde antes se negaba, y se para. El camino regularizado, que es el remedio, necesita el vértice viscoso, que espera
+  su fuente (011-01).
+- **Hoek-Brown con m_g = 0 (STR-03) y la curva potencial con r = 0 (SLP-31)** son el vértice sin dilatancia de su
+  propia ley: con D4, fuera, a una entrada nueva.
+
+### Lo que cambia en las decisiones
+
+- **D3**: α = **1500**. *Alternativa*: 15 000, el aprobado. Es una constante en dos archivos y los mismos resultados; se
+  pierde el 037 sin cohesión y se gasta alguna iteración más.
+- **D5**: **no se programa**, por su alternativa. Sin fuente y sin efecto medido no hay motivo. RF-3 se retira.
+  Quedan dos entradas nuevas en `pendientes.md`: la membrana entre juntas que deslizan, y XFM-15.
+- **D6**: el aviso de «c = 0 en una superficie libre» sigue sin hacer falta con ψ > 0. Con ψ = 0 ya avisa el del flujo no
+  asociado, y el resultado cuenta los puntos (RF-4).
+- **D7**: el test cubre los cuatro buzamientos en que rige la junta, con h = 1 m. Los de la roca, anotados.
+- **D19**: N = 184, y tres versiones en vez de cinco, porque cada una pide la suite entera (casi media hora) sobre
+  su árbol: la **v0.0.184** es la parte A; la **v0.0.185**, la B y la C, que tocan los mismos archivos de Rust, con
+  REP-09 (D29), que cambia el formato del archivo a la vez que D15; y la **v0.0.186**, la D y la E.
 
 ## Revisión del 2026-12-17
 
@@ -250,7 +307,7 @@
 - **D20. Lo que no se toca**: OGR-Core, OGR-GUI y Slip2D. Si D14 pide algo al núcleo, se redacta en
   `spec/pedidos/` y no se envía sin el OK de la propietaria.
 
-## Ampliación propuesta con la reproducción (2026-12-17, sin aprobar)
+## Ampliación propuesta con la reproducción (2026-12-17; se hace por el encargo del 2026-12-29)
 
 > La reproducción a mano de los ejemplos del programa de referencia
 > (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md`, fuera del repositorio) manda a esta spec
@@ -494,9 +551,8 @@ recibe el error en lugar de un proceso caído; quien mantiene el motor.
 - RF-1: CUANDO la tensión de prueba de un punto de Mohr-Coulomb con ψ = 0 cae en la región del vértice, EL
   SISTEMA la devuelve al vértice, σ = c cot φ I (D2), en la referencia y en Rust, con resultados idénticos.
 - RF-2: CUANDO un punto acaba en el vértice, EL SISTEMA usa en la matriz de iteración D_Koiter / α con α =
-  15 000 (D3), sin cambiar su tensión.
-- RF-3: CUANDO un punto de una junta acaba en la esquina con salto plástico no nulo, EL SISTEMA usa en la matriz
-  de iteración la rigidez de D5.
+  1500 (D3), sin cambiar su tensión.
+- RF-3: **retirado** (D5 no se programa).
 - RF-4: MIENTRAS una fase tenga puntos en el vértice sin dilatancia, EL SISTEMA lo dice en el resumen de la fase y
   en el informe (D2, regla 12).
 - RF-5: SI Rust recibe una deformación o una tensión que no es finita, ENTONCES EL SISTEMA da el error de un punto
@@ -508,12 +564,28 @@ recibe el error en lugar de un proceso caído; quien mantiene el motor.
 - RF-8: CUANDO el usuario elige la integración completa de los Q8, EL SISTEMA integra rigidez y ley con 3 × 3 y lo
   dice junto al resultado (D15).
 - RF-9: EL SISTEMA expone la versión del crate, y un test la ata a `Cargo.toml` y a la del programa (D11).
+- RF-10: SI un ensayo del SSR falla en el primer incremento, ENTONCES EL SISTEMA lo cuenta como no convergido, con 0 de
+  la carga y su motivo, y la búsqueda sigue (D21).
+- RF-11: SI el cálculo rechaza un modelo, ENTONCES EL SISTEMA devuelve el rechazo con sus problemas y el proceso no se
+  cae (D22).
+- RF-12: CUANDO dos contornos se cortan junto a un vértice, EL SISTEMA usa ese vértice y la malla sale (D23).
+- RF-13: EL SISTEMA da en la validación todo rechazo del arranque del cálculo (D24).
+- RF-14: CUANDO los ensayos del SSR que no convergen se paran en el mismo sitio, EL SISTEMA marca la rotura como local,
+  con el sitio (D25).
+- RF-15: CUANDO una fase es lineal, EL SISTEMA la resuelve sin que el redondeo de sus rigideces la dé por no convergida
+  (D27).
+- RF-16: SI la fase del SSR cambia materiales respecto de la anterior, ENTONCES EL SISTEMA lo avisa junto al factor
+  (D28).
+- RF-17: CUANDO el usuario asigna un material «solo a esta fase», EL SISTEMA lo guarda en esa fase, también si es la
+  única, y las fases nuevas no lo copian (D29).
+- RF-18: EL SISTEMA da el motivo de cada ensayo del SSR que no converge, y avisa si el que cierra el intervalo se paró
+  por el tope de iteraciones (D31).
 
 ## Validación numérica
 
 - **El vértice con ψ = 0** (D2): una identidad punto a punto. Cualquier prueba de la región del vértice acaba en
   p = c cot φ con q = 0, y Δε_v^p = (p_trial − c cot φ)/K (dSN 8.82–8.83). Referencia y Rust idénticas.
-- **La rigidez del vértice** (D3, D5): la solución convergida con α = 15 000 es la misma que con cualquier otra α
+- **La rigidez del vértice** (D3): la solución convergida con α = 1500 es la misma que con cualquier otra α
   con la que converja (regla 1: el residuo no cambia). Lo que mueve α se mide en iteraciones.
 - **STR-06 con desplazamiento impuesto** (D7): la meseta es la tensión de rotura del plano de Coulomb, ya en el
   caso 031, con su tolerancia de hoy.
@@ -533,9 +605,9 @@ recibe el error en lugar de un proceso caído; quien mantiene el motor.
 
 - Una prueba justo en el vértice (Δε^p = 0): la tangente sigue nula (D3).
 - φ = 0: no hay vértice, se sigue negando (D2).
-- c = 0 con corte de tracción σ_t = 0: las regiones de Rankine, como hoy. T1 dice si converge.
+- c = 0 con corte de tracción σ_t = 0: la regla del modelo ya lo niega (σ_t < c cot φ).
 - El vértice viscoso: se sigue negando (011-01).
-- Una junta abierta sin salto plástico: tangente nula, como hoy (D5).
+- Una junta abierta: tangente nula, como hoy (D5 no se programa).
 - NaN o infinito en la entrada de Rust: error del punto (D9).
 
 ## Fuera de alcance

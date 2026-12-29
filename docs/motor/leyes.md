@@ -118,6 +118,7 @@ estado para una ley que lo guarda se rechaza por su nombre.
 | Elástica isótropa | `elastic.py` | 0 | Zienkiewicz y Taylor (2000), ecs. (4.15)–(4.16) y (5.12) | spec 001 |
 | Mohr-Coulomb perfecto, deformación plana | `mohr_coulomb.py` | 0 | de Souza Neto et al. (2008), §8.2 | spec 001 |
 | — en axisimetría | `mohr_coulomb.py` | 0 | de Souza Neto et al. (2008), SUMC (p. 311, líneas 57–65) | spec 008, T4 |
+| — el vértice con cualquier ψ, y la rigidez que toma allí la iteración, D_Koiter/α con α = 1500 (`convergencia.md`) | `mohr_coulomb.py` (`apex_stiffness`), `rust/src/mohr_coulomb.rs` | 0 | Clausen (2007), §5.1.3 y ecs. (8.5), (8.6) y (8.8); de Souza Neto et al. (2008), ecs. (8.81)–(8.83) | spec 038, v0.0.184 |
 | — con corte a tracción (`tension`) | `mohr_coulomb.py` | 0 | Clausen (2007), §5.5, ecs. (5.25)–(5.29), tabla 5.4 | spec 008, T5 |
 | — frágil, con residual (`residual_cohesion`, `residual_phi`, `residual_tension`) | `mohr_coulomb.py` | 1: la marca de rotura, que escribe el solver | Sin fuente del algoritmo (D5 y D5 bis); lo valida el hueco frágil de Park y Kim (2006) con la simetría axial impuesta, el caso 011 | spec 008, T6 y T9 |
 | Drucker-Prager perfecto, deformación plana, con tres ajustes a Mohr-Coulomb (`fit`) | `drucker_prager.py` | 0 | de Souza Neto et al. (2008), ecs. (6.121)–(6.124), (6.162)–(6.165), §8.3 y SUDP | spec 008, T11 |

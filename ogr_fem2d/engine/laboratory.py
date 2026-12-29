@@ -36,8 +36,8 @@ imposed on every node not held in it, calculated by ``analysis.run`` like
 any model. The field is imposed on every node, not only on the face,
 because the engine's first iteration of a step moves only the imposed
 nodes: with the face alone a T6 has points in tension in that trial, and a
-law with little strength refuses it (Mohr-Coulomb's apex with psi = 0, spec
-008), where the test itself never goes. The mesh: two triangles
+law with little strength refuses it (the apex of Drucker-Prager with psi =
+0, spec 008) or takes it to its apex, where the test itself never goes. The mesh: two triangles
 by the diagonal (T3, T6), one quadrilateral (Q4) or a 2 x 2 mesh of Q8 (one
 alone has its zero-energy mode, spec 021, D3). One stage per step, with the
 step its own (``steps`` 1, no cuts, no line search, no regularized path, a

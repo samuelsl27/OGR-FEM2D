@@ -39,7 +39,7 @@ PAIRS = [
      "Rust declara el tipo (<code>f64</code>, el <code>float</code> de Python) y "
      "<code>pub</code> la hace visible fuera del módulo. Los comentarios <code>///</code> son la "
      "documentación del elemento que sigue, como el <code>#:</code> de Python."),
-    ("El error del vértice con ψ = 0", ["ReturnMappingError"], ["ReturnMappingError"],
+    ("El error de un punto sin retorno (el vértice con φ = 0 o con término viscoso)", ["ReturnMappingError"], ["ReturnMappingError"],
      "Rust no tiene excepciones. En vez de lanzar un error, la función devuelve un "
      "<code>Result</code>: <code>Ok(valor)</code> o <code>Err(error)</code>, y este tipo vacío "
      "es el error. Lo veréis en <code>return_principal</code>."),

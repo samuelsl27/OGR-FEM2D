@@ -263,6 +263,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.solution.old",
           "steps: {steps}; cuts: {cuts}; tolerance: {tolerance} (the version that wrote these "
           "results did not keep the increments)"),
+    _spec("fem.report.apex_no_dilatancy", "{stage}: apex without dilatancy"),
+    _spec("fem.report.apex_no_dilatancy.value",
+          "{points} points in tension at the Mohr-Coulomb apex with psi = 0: they expand although "
+          "their dilatancy is zero"),
     _spec("fem.report.regularized", "{stage}: regularized path"),
     _spec("fem.report.regularized.value",
           "by the regularized path (spec 011): the normal path stopped at {normal} of the stage; kappa {kappa}, viscous term {viscosities}; {load} iterations of the viscous loading and {relaxations} relaxations with the load held; overstress before the projection {overstress}, residual of the closing {closing}"),

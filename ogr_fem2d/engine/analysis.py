@@ -186,6 +186,7 @@ from .reference import infinite as inf
 from .reference import joint as jt
 from .reference import link as lk
 from .reference import loads, solver
+from .reference import mohr_coulomb as mc
 from .reference.laws import state_width
 from .reference.quadrature import rule_for
 
@@ -343,6 +344,9 @@ class StageOutcome:
     theta: float = 1.0
     #: the dynamics of the stage (spec 028, D20), None in a static one
     dynamic: dn.DynamicOutcome | None = None
+    #: the points that ended the stage at the Mohr-Coulomb apex with psi = 0
+    #: (spec 038, RF-4; mohr_coulomb.apex_without_dilatancy)
+    apex_without_dilatancy: int = 0
 
 
 def axis_nodes(m: EngineModel) -> tuple[int, ...]:
@@ -1662,7 +1666,11 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             tuple(stage.active), removed, tuple(result.increments),
             tuple(states), tuple(modes), regularized=result.regularized,
             rotation_reactions=_rotation_reactions(result.reactions, turning, n_translations),
-            dynamic=dynamic, **construction, **extra, **water_outcome())
+            dynamic=dynamic,
+            apex_without_dilatancy=mc.apex_without_dilatancy(
+                [law_at(m.materials[new_material[m.point_element(g)]], g) for g in points],
+                result.stresses, result.states, result.modes),
+            **construction, **extra, **water_outcome())
         supports = _support_forces(outcome, base)
         yield outcome
 

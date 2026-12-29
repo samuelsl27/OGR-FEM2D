@@ -429,6 +429,9 @@ def _results(m, u, opened) -> Section:
             if s_k.get("regularized"):
                 rows.append((say("fem.report.regularized", stage=label),
                              regularized(s_k["regularized"])))
+            if s_k["apex_without_dilatancy"]:
+                rows.append((say("fem.report.apex_no_dilatancy", stage=label),
+                             apex_no_dilatancy(s_k["apex_without_dilatancy"])))
             if plastic:
                 rows += _yield_state(r, view, label, u,
                                      [x.id for x in m.materials] if valid else None)
@@ -630,6 +633,12 @@ def not_converged(reached: float, smallest: float, increments: int, cuts: int):
     """How far a stage that did not converge got, as the report says it."""
     return say("fem.report.failed.value", reached=_n(reached), smallest=_n(smallest),
                increments=increments, cuts=cuts)
+
+
+def apex_no_dilatancy(points: int):
+    """The points of a stage at the Mohr-Coulomb apex with psi = 0 (spec 038,
+    RF-4), as the report and the window say it."""
+    return say("fem.report.apex_no_dilatancy.value", points=points)
 
 
 def regularized(run: dict):

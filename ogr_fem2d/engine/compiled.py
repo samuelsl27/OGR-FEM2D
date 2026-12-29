@@ -28,9 +28,15 @@ from ogr_fem2d import _engine
 from ogr_fem2d.engine import interface
 from ogr_fem2d.engine.reference.solver import StateUpdateError
 
-_REFUSED = ("return to the apex with psi = 0 (or phi = 0): the flow rule "
-            "produces no volumetric plastic strain, so no state satisfies it "
-            "(de Souza Neto et al. 2008, p. 300)")
+#: why each law of the module refuses a point (its kind in the table)
+_REFUSED = {
+    interface.DRUCKER_PRAGER: "return to the Drucker-Prager apex with psi = 0: the flow rule "
+                              "produces no volumetric plastic strain (de Souza Neto et al. "
+                              "2008, p. 327)",
+    interface.HOEK_BROWN: "no Hoek-Brown return satisfies its conditions, or a return to its "
+                          "apex with m_g = 0 (Clausen 2007, §6.4)",
+}
+_REFUSED_OTHER = "no return of the law satisfies its conditions"
 #: the same refusal with the viscous term in the row (spec 011, D16)
 _REFUSED_VISCOUS = ("return to the apex with the viscous term, or to more surfaces "
                     "than without it: it has no source (spec 011, D16)")
@@ -70,7 +76,8 @@ class _Prepared:
             viscous = self.materials[failed, interface.VISCOSITY] != 0.0
             raise StateUpdateError(int(self.g.element[failed]),
                                    int(self.g.index[failed]), None, None,
-                                   _REFUSED_VISCOUS if viscous else _REFUSED)
+                                   _REFUSED_VISCOUS if viscous else _REFUSED.get(
+                                       int(self.materials[failed, 0]), _REFUSED_OTHER))
 
     def internal_forces(self, stresses):
         return _engine.internal_forces(self.nodes, self.dndx, self.dndy,

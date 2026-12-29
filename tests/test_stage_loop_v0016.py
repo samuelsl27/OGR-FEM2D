@@ -52,6 +52,7 @@ import test_analysis_v002 as v002
 from ogr_fem2d.engine import analysis
 from ogr_fem2d.engine import model as em
 from ogr_fem2d.engine.compiled import RUST
+from ogr_fem2d.engine.reference import drucker_prager as dp
 from ogr_fem2d.engine.reference import mohr_coulomb as mc
 from ogr_fem2d.engine.reference import solver
 from ogr_fem2d.model import ogr_file
@@ -194,7 +195,10 @@ class TestRoundingFloor:
 
 def _singular(psi_degrees=1.0):
     ring = (100.0, 64, 16, 1.69 ** (1 / 8))          # case 002 on 16 x 64
-    material = mc.MohrCoulomb(closed.E, closed.NU, closed.COH, closed.PHI, math.radians(psi_degrees))
+    # Drucker-Prager, whose apex has no stiffness; that of Mohr-Coulomb has
+    # one since spec 038 (D3)
+    material = dp.DruckerPrager(closed.E, closed.NU, closed.COH, closed.PHI,
+                                math.radians(psi_degrees))
     return ring, material
 
 

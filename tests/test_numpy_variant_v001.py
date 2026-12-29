@@ -20,8 +20,9 @@ Invariants protected:
   reference's, and the cloud covers every region (elastic, plane, both edges,
   apex); and so for states on the surface with increments of 1e-9, where
   only the tolerance of the return decides;
-* **the refusal**: the apex with psi = 0 raises StateUpdateError naming the
-  same element and point as the reference;
+* **the apex** (spec 038): with psi = 0, 15 and 30 degrees and with c = 0,
+  in points with a stiffness (Clausen 2007, §8.1), the same stresses and the
+  same stiffness, relative to the size of that stiffness;
 * **mesh**: the excavation of the 21 m ring, psi = 0 and 15 degrees (the
   second with a non-symmetric tangent), gives the same displacements,
   stresses, plastic zone and number of iterations of every increment.
@@ -89,7 +90,7 @@ def check_a_cloud_over_every_region(variant):
     assert np.abs(got.tangents - ref_t).max() <= 1e-10 * E
     regions = {r[3] for r in kept}
     assert regions == {"elastic", "plane", "right edge", "left edge", "apex"}, regions
-    assert (~ok).any()                      # and some refusals to test below
+    assert ok.all()                         # Mohr-Coulomb refuses no point (spec 038)
 
 def check_states_on_the_surface(variant):
     # Starting ON the yield surface (the stresses the reference returned
@@ -112,18 +113,24 @@ def check_states_on_the_surface(variant):
     assert flags.any() and not flags.all()
     assert np.abs(got.stresses - np.array([r[0] for r in kept])).max() <= 1e-10 * 40.0
 
-def check_the_apex_with_psi_zero_is_refused_at_the_same_point(variant):
-    materials, start, strains = _cloud()
+def check_the_apex_whatever_the_dilatancy(variant):
+    materials, start, strains = _cloud(4000, seed=8)
+    rng = np.random.default_rng(9)
+    materials[rng.random(len(materials)) < 0.5, 3] = 0.0            # c = 0
+    start *= 0.1
+    strains[:, :2] = np.abs(strains[:, :2])
     ref = _reference(materials, start, strains)
-    first = next(i for i, r in enumerate(ref) if r is None)
-    g = _geometry(materials)
-    try:
-        variant.prepare(g).integrate(start, strains)
-    except solver.StateUpdateError as err:
-        assert (err.element, err.point) == (int(g.element[first]), 0)
-        assert "apex" in err.reason
-        return
-    raise AssertionError("the apex with psi = 0 was not refused")
+    at = [i for i, r in enumerate(ref) if r[3] == "apex"]
+    for psi in (0.0, 15.0, 30.0):
+        for c in (0.0, C):
+            assert any(math.isclose(materials[i, 5], math.radians(psi)) and materials[i, 3] == c
+                       for i in at), (psi, c)
+    got = variant.prepare(_geometry(materials[at])).integrate(start[at], strains[at])
+    assert np.abs(got.stresses - np.array([ref[i][0] for i in at])).max() <= 1e-10 * 40.0
+    want = np.array([ref[i][2] for i in at])
+    # the scale of the stiffness itself, E / alpha: against E it would pass empty
+    assert np.abs(want).max(axis=(1, 2)).min() > 0.1 * E / mc.APEX_ALPHA
+    assert np.abs(got.tangents - want).max() <= 1e-10 * E / mc.APEX_ALPHA
 
 
 def check_the_ring_gives_the_same_stage(variant):
@@ -147,8 +154,8 @@ class TestNumpyVariant:
     def test_states_on_the_surface(self):
         check_states_on_the_surface(NUMPY)
 
-    def test_the_apex_with_psi_zero_is_refused_at_the_same_point(self):
-        check_the_apex_with_psi_zero_is_refused_at_the_same_point(NUMPY)
+    def test_the_apex_whatever_the_dilatancy(self):
+        check_the_apex_whatever_the_dilatancy(NUMPY)
 
     def test_the_ring_gives_the_same_stage(self):
         check_the_ring_gives_the_same_stage(NUMPY)

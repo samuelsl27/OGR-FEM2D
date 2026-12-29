@@ -1,0 +1,51 @@
+Spec 038, T1: las medidas del vértice, de las juntas y de los modelos de la reproducción.
+2026-12-29. Motor de la v0.0.183 con D2 y D3 puestos en una copia (Rust), y alpha por una variable de
+entorno. Lo repite estudio_vertice.py (alpha: inf = sin rigidez en el vértice, como hasta la v0.0.183).
+
+1. CASO 054 (talud sobre arcilla blanda) CON c = 0 EN EL TERRAPLÉN, phi = psi = 35, H/10, 5541 T6
+   Iteraciones de cada prueba del SSR. La solución es la misma con los tres alpha (u, a 1e-10 sin particiones).
+                          inf     15 000     1500
+   d, F = 1.0             283       229       210
+   d, F = 1.0140625       309       252       224
+   d, F = 1.10            304       232       222
+   d, F = 1.15             --       256       257
+   c, F = 1.0140625       386       273       219
+   c, F = 1.05            236       227       216
+   Con c = 0.1 kPa, sin rigidez: d, F = 1.0, 161; d, F = 1.15, 193.
+   Los puntos del vértice de tracción (corte sigma_t = 2 kPa con c = 10 kPa), con y sin rigidez: lo mismo.
+   Con c = 0 y sigma_t = 0 no hay modelo: la regla pide 0 <= sigma_t < c cot(phi).
+
+2. CASO 037 (muro reforzado; h = 2 m, 3351 T6)
+   phi = 35, c = 0: la fase del peso es un colapso de verdad (cara a 39 grados, F = 0.86). No sirve para medir.
+   phi = 45, psi = 45, c = 0, sin geosintético: llega a 0.30 con inf, a 0.825 con 15 000 y CONVERGE con 1500 y
+   con 100 (u = 1.39781, igual que con c = 1 kPa).
+   phi = 45, psi = 0, c = 0: falla en el escalón 5 con todos los alpha, con y sin búsqueda lineal (flujo no asociado).
+   Con el geosintético: tangente singular con todos los alpha, y también con rigidez en la esquina de la junta (D5).
+   El vector nulo es el desplazamiento en x de los nudos del geosintético cerca de la cara: sus dos juntas DESLIZAN con
+   c = 0 (la tangente (4.18) no tiene rigidez tangencial) y la membrana, comprimida, tampoco la tiene. No es la esquina.
+
+3. STR-06 (caso 031) CON DESPLAZAMIENTO IMPUESTO: presión media arriba / resistencia de Jaeger, a 0.5, 1, 1.5 y 2 veces
+   la rotura estimada. alpha = 1500.
+   buzamiento  h = 1 m                              h = 0.5 m
+   60          0.529 1.0 1.0 1.0                    0.529 1.0 1.0 1.0
+   50, 45, 40  1.0 en las tres últimas              1.0 en las tres últimas
+   30          0.525 1.0 0.896 0.836                búsqueda lineal agotada (escalón 28)
+   0           0.524 1.0 1.0 1.0                    0.524, y búsqueda lineal agotada (escalón 27)
+   Con 30 y 0 grados no rige la junta sino la roca, con psi = 0. Con inf, 15 000 y 200: lo mismo.
+
+4. ANILLO DEL CASO 002, 16 x 64, tolerancia 1e-10, 25 iteraciones, 4 particiones
+   psi = 0: se para en 0.85 (5 escalones) y 0.859 (20) con todos los alpha; psi = 1, en 0.90 y 0.906.
+   Sin rigidez, por tangente singular; con ella, por no converger. psi = 5 y 30: convergen igual, mismas iteraciones.
+
+5. MODELOS DE LA REPRODUCCIÓN (fuera del repositorio)
+   VER-SLP-46, perfil 2, c = 0, phi = 35, psi = 0 (520 T6): antes, rechazo del vértice en 0. Ahora avanza: 0 con 15 000,
+     0.26 con 1500, 0.25-0.28 con 500, 0.30 con 10. Ninguno llega al final: c = 0 con psi = 0.
+   EJ-UNS-01 v4 (1568 elementos, 14 fases): las 14 fases convergen con inf y con 1500, con las mismas iteraciones.
+     Preparar el modelo tarda 6 min: es la filtración transitoria del núcleo, no el motor.
+   VER-SLP-31, curva potencial con r = 0: su propio vértice, rechazado en 0.1125. No es de Mohr-Coulomb.
+   VER-STR-03, Hoek-Brown con m_g = 0: el vértice sin dilatancia de Hoek-Brown, en 0.825.
+   VER-XFM-15, c = 5: 0.347 con inf en la esquina de la junta, 0.396 con 15 000 y 0.42 con 1500. c = 10, ks = 1e7: 0.554,
+     0.554 y 0.502. Sin búsqueda lineal, 0.17-0.20. La causa no es la esquina.
+
+6. LA ESQUINA DE LA JUNTA (D5), con D_Koiter/alpha también allí: ningún modelo pasa a converger, y XFM-15 mejora o
+   empeora según c. Sin fuente y sin efecto, no se pone (spec, «Lo medido en T1»).

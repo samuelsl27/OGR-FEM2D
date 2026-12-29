@@ -172,14 +172,12 @@ class _Prepared:
         is_plane = mohr & ~elastic & on_plane
         is_edge = mohr & ~elastic & ~on_plane & on_edge
         is_apex = mohr & ~elastic & ~on_plane & ~on_edge
-        refused = is_apex & ((sp == 0.0) | (sf == 0.0))
+        refused = is_apex & (sf == 0.0)     # with any psi since spec 038 (D2)
         if refused.any():
             k = int(np.argmax(refused))
             raise StateUpdateError(
                 int(self.g.element[k]), int(self.g.index[k]), None, None,
-                "return to the apex with psi = 0 (or phi = 0): the flow rule "
-                "produces no volumetric plastic strain, so no state satisfies "
-                "it (de Souza Neto et al. 2008, p. 300)")
+                "return to the apex with phi = 0: the prism of Tresca has none")
         with np.errstate(divide="ignore", invalid="ignore"):
             apex = np.repeat((c / self.tan_phi)[:, None], 3, axis=1)   # Eq. (8.81)
         returned = np.where(is_plane[:, None], plane,
@@ -265,6 +263,23 @@ class _Prepared:
             shear = np.where(distinct,
                              g * (returned[rows, h] - returned[rows, l_]) / gap,
                              g * (p_hh - p_hl))
+        if is_apex.any():
+            # the stiffness of the apex (mc.apex_stiffness; spec 038, D3)
+            back = trial - returned
+            nu = self.poisson
+            total = back.sum(axis=1)
+            young = 2.0 * g * (1.0 + nu)
+            strain = ((1.0 + nu)[:, None] * back - (nu * total)[:, None]) / young[:, None]
+            work = (strain * back).sum(axis=1)
+            at = is_apex & (np.abs(back).max(axis=1)
+                            > TOLERANCE * np.maximum(1.0, np.abs(trial).max(axis=1)))
+            b_h, b_l = back[rows, h], back[rows, l_]
+            with np.errstate(all="ignore"):
+                c_hh = np.where(at, (lam + 2.0 * g - b_h * b_h / work) / mc.APEX_ALPHA, c_hh)
+                c_ll = np.where(at, (lam + 2.0 * g - b_l * b_l / work) / mc.APEX_ALPHA, c_ll)
+                c_hl = np.where(at, (lam - b_h * b_l / work) / mc.APEX_ALPHA, c_hl)
+                c_lh = np.where(at, c_hl, c_lh)
+            shear = np.where(at, g / mc.APEX_ALPHA, shear)
         cs, sn = np.cos(theta), np.sin(theta)
         # the rows of A (stress transformation from the principal axes)
         a0 = np.stack([cs * cs, sn * sn, sn * cs], axis=1)            # A[:, 0]

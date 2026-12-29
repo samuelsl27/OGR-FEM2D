@@ -107,7 +107,7 @@ class TestSeededSet:
         for row, s0, eps, region in zip(materials, start, strains, regions):
             m = mc.MohrCoulomb(row[1], row[2], row[3], row[4], row[5])
             assert mc.update(m, tuple(s0), tuple(eps)).region == region
-        # the apex only with dilatancy (psi = 0 refuses it)
+        # the apex only with dilatancy (benchmark._region: the set of spec 001)
         assert all(row[5] > 0.0 for row, r in zip(materials, regions) if r == "apex")
 
     def test_the_same_seed_gives_the_same_set(self):

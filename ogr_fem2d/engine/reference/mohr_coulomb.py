@@ -20,9 +20,16 @@ Source: de Souza Neto, E. A., Perić, D. and Owen, D. R. J. (2008).
 * the selection strategy of Box 8.4: main plane first, then the edge chosen by
       (1 - sin psi) s1 - 2 s2 + (1 + sin psi) s3 >= 0  ->  right edge
   (as subroutine SUMC applies it, p. 311, line 97), then the apex;
-* the apex p = c cot(phi), Eq. (8.81), with Eq. (8.82); it "does not make
-  sense" with psi = 0 (p. 300; SUMC stops with an error, p. 313, line 223):
-  here it raises ReturnMappingError.
+* the apex p = c cot(phi), Eq. (8.81), with Eq. (8.82), with any dilatancy
+  (spec 038, D2). The source says that with psi = 0 the return to it "does
+  not make sense" (p. 300; SUMC stops, p. 313, line 223), because its alpha
+  = cos(phi) / sin(psi), Eq. (8.84), grows without bound; but alpha enters
+  only through the hardening, and with c constant Eq. (8.83) is solved by
+  any psi. It is the return of Clausen (2007, cited below), §5.1.3, whose
+  regions do not ask for psi > 0. The point then changes its volume as much
+  as it needs although psi = 0: the analysis counts those points
+  (``apex_without_dilatancy``) and the result says how many there are. With
+  phi = 0 there is no apex (the prism of Tresca): ReturnMappingError.
 
 Perfect plasticity (c constant, H = 0): by Remark 8.1 (p. 300) all four
 return equations are linear, and they are solved here in closed form: the
@@ -90,8 +97,10 @@ derivative of the update with respect to the strain, built as the source
 builds it: the derivatives of the updated principal stresses with respect to
 the trial ones (Eqs. 8.93-8.94 for the main plane, the linearised
 consistency of the edges, and zero at the apex without hardening, Remark
-8.3), then assembled as the derivative of an isotropic tensor function of
-the in-plane pair (Appendix A, §A.3; subroutine DGISO2). With perfect
+8.3, where the iteration takes ``apex_stiffness`` instead: with many points
+there the global matrix would be singular), then assembled as the
+derivative of an isotropic tensor function of the in-plane pair (Appendix A,
+§A.3; subroutine DGISO2). With perfect
 plasticity every return above is an AFFINE map of the trial principal
 stresses, sigma = P sigma_trial + const, so the derivatives are the constant
 matrix P of each region, written from the same linear equations the return
@@ -115,8 +124,8 @@ sources have ONE surface (Drucker-Prager, von Mises); here the main plane
 is that case, and **the edges and the Rankine surfaces take one term per
 mechanism, with no source** for Mohr-Coulomb (the only analogue read is the
 single crystal, de Souza Neto Eqs. 16.91-16.92, p. 724). The return to the
-Mohr-Coulomb apex with eta_bar > 0 has no source either and is refused, as
-the one with psi = 0 always is. With eta_bar = 0 every return is the one
+Mohr-Coulomb apex with eta_bar > 0 has no source either and is refused.
+With eta_bar = 0 every return is the one
 above, the same code and the same bits; where the inviscid return picks a
 region without looking at its multipliers (the edge of SUMC, the
 admissibility of the cut-off) the viscous one also checks them (Kuhn-Tucker:
@@ -139,9 +148,19 @@ from ..interface import viscosity_of
 #: precision, and far below any physical stress.
 TOLERANCE = 1e-12
 
+#: The alpha of Clausen (2007), Eq. (8.8): a point at the apex enters the
+#: iteration matrix with D_Koiter / alpha (spec 038, D3). It changes how the
+#: iterations go, never the stress nor the residual. It is no setting: "the
+#: optimum value seems to depend on the mesh density and the number of load
+#: steps" (p. 102). Clausen's best values are 15 000 (plane strain, p. 98),
+#: 1500 (axisymmetry, Table 8.1) and 1000 (his last example, §8.4); 1500 is
+#: the one that converged in more of the models of spec 038 (its study in
+#: spec/completed/038-robustez-del-motor/comprobaciones/).
+APEX_ALPHA = 1500.0
+
 
 class ReturnMappingError(ValueError):
-    """The stress cannot be returned to the surface (apex with psi = 0)."""
+    """The stress cannot be returned to the surface."""
 
 
 @dataclass(frozen=True)
@@ -242,6 +261,27 @@ class MohrCoulomb(LawParameters):
     @property
     def bulk_modulus(self) -> float:
         return self.young / (3.0 * (1.0 - 2.0 * self.poisson))
+
+
+def apex_without_dilatancy(laws, stresses, states, modes) -> int:
+    """How many of the points given ended their last step at the Mohr-Coulomb
+    apex with psi = 0 and phi > 0 (spec 038, RF-4): points that change their
+    volume although their dilatancy is zero. ``laws`` is the law of each
+    point; a marked point is its residual law."""
+    n = 0
+    for law, stress, state, mode in zip(laws, stresses, states, modes):
+        if not mode or stress is None or not isinstance(law, MohrCoulomb):
+            continue
+        if law.brittle:
+            law = law.residual() if state[0] else law.peak()
+        if law.psi != 0.0 or law.phi <= 0.0:
+            continue
+        p = law.cohesion / math.tan(law.phi)
+        # the return writes c cot(phi) in the three directions; with c = 0 it
+        # is nought, and the rounding of the rotation is far below 1e-12 E
+        gap = max(abs(stress[0] - p), abs(stress[1] - p), abs(stress[2] - p), abs(stress[3]))
+        n += gap <= max(1e-9 * p, 1e-12 * law.young)
+    return n
 
 
 @dataclass(frozen=True)
@@ -482,12 +522,10 @@ def _return_mohr_coulomb(m: MohrCoulomb, trial: tuple[float, float, float]
         raise ReturnMappingError(
             "return to the apex with the viscous term: it has no source (spec 011, D16)")
 
-    # (iv.e) apex
-    if math.sin(m.psi) == 0.0 or math.sin(m.phi) == 0.0:
+    # (iv.e) apex, with any dilatancy (spec 038, D2)
+    if math.sin(m.phi) == 0.0:
         raise ReturnMappingError(
-            "return to the apex with psi = 0 (or phi = 0): the flow rule "
-            "produces no volumetric plastic strain, so no state satisfies it "
-            "(de Souza Neto et al. 2008, p. 300)")
+            "return to the apex with phi = 0: the prism of Tresca has none")
     p_trial = (s1 + s2 + s3) / 3.0
     p = m.cohesion / math.tan(m.phi)                  # Eq. (8.81)
     dev_volumetric = (p_trial - p) / m.bulk_modulus   # Eq. (8.82)
@@ -604,6 +642,29 @@ def principal_derivatives(m: MohrCoulomb, region: str, trial=None) -> list[list[
              for j in range(3)] for i in range(3)]
 
 
+def apex_stiffness(m: MohrCoulomb, trial, returned):
+    """The stiffness of a point returned to the apex, (normal part, shear
+    part) of D_Koiter / alpha in principal axes (spec 038, D3), or None when
+    the trial is already at the apex and there is no plastic strain.
+
+    Clausen (2007), §8.1: D_Koiter = D - (D de_p)(D de_p)^T / (de_p^T D de_p)
+    (Eq. 8.5), de_p = D^-1 dsigma_p (Eq. 8.6), and D_Koiter / alpha (Eq. 8.8).
+    With a = D de_p = sigma_trial - sigma, which has no shear part in the
+    principal axes, the shear terms of D_Koiter are the elastic ones, G. The
+    plastic strain of the step has a deviatoric part too, s_trial / 2G: Eq.
+    (8.82) of de Souza Neto et al. gives its volumetric one."""
+    a = tuple(t - s for t, s in zip(trial, returned))
+    if max(abs(x) for x in a) <= TOLERANCE * max(1.0, *(abs(x) for x in trial)):
+        return None
+    g, k, nu = m.shear_modulus, m.bulk_modulus, m.poisson
+    lam = k - 2.0 * g / 3.0
+    strain = tuple((a[i] - nu * (a[(i + 1) % 3] + a[(i + 2) % 3])) / m.young for i in range(3))
+    work = sum(x * y for x, y in zip(strain, a))
+    normal = [[(lam + (2.0 * g if i == j else 0.0) - a[i] * a[j] / work) / APEX_ALPHA
+               for j in range(3)] for i in range(3)]
+    return normal, g / APEX_ALPHA
+
+
 def _tangent(m: MohrCoulomb, names: list[str], trial: tuple[float, float, float],
              returned: tuple[float, float, float], region: str,
              theta: float, axisymmetric: bool = False, p=None) -> list[list[float]]:
@@ -632,6 +693,7 @@ def _tangent(m: MohrCoulomb, names: list[str], trial: tuple[float, float, float]
     the region."""
     g, k = m.shear_modulus, m.bulk_modulus
     lam = k - 2.0 * g / 3.0
+    apex = apex_stiffness(m, trial, returned) if p is None and region == "apex" else None
     if p is None:
         p = principal_derivatives(m, region, trial if m.viscosity else None)
     where = {name: i for i, name in enumerate(names)}   # name -> sorted index
@@ -641,11 +703,15 @@ def _tangent(m: MohrCoulomb, names: list[str], trial: tuple[float, float, float]
         return lam + (2.0 * g if i == j else 0.0)
 
     def c(i, j):                        # (P De)[i][j], j in-plane
+        if apex is not None:
+            return apex[0][i][j]
         return sum(p[i][q] * de(q, j) for q in range(3))
 
     c_hh, c_hl, c_lh, c_ll = c(h, h), c(h, l_), c(l_, h), c(l_, l_)
     gap = trial[h] - trial[l_]
-    if abs(gap) > TOLERANCE * max(1.0, abs(trial[h]), abs(trial[l_])):
+    if apex is not None:
+        shear = apex[1]
+    elif abs(gap) > TOLERANCE * max(1.0, abs(trial[h]), abs(trial[l_])):
         shear = g * (returned[h] - returned[l_]) / gap
     else:
         shear = g * (p[h][h] - p[h][l_])

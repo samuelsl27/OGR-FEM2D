@@ -21,7 +21,8 @@ Invariants protected:
   a coupled element is refused;
 * **the power curve at a Gauss point** (rule 8; D8-D11): with b = 1 it is
   Mohr-Coulomb with phi = arctan a, c = a d, psi = r phi (stresses and
-  consistent tangents on random paths through every region); with b < 1 the
+  consistent tangents on random paths through every region; at the apex, the
+  stresses alone since spec 038); with b < 1 the
   circle of every plastic point is tangent to the envelope, the distance
   measured apart (comprobaciones/curva_potencial.py); the tangent against
   differences; the apex with r > 0 and its refusal with r = 0; tau / F is
@@ -282,7 +283,12 @@ class TestThePowerCurveAtAPoint:
                 for de in steps:
                     u1, u2 = pc.integrate(s, (), de), mc.integrate(s, (), de)
                     assert np.allclose(u1.stress, u2.stress, rtol=1e-12, atol=1e-12)
-                    assert np.allclose(u1.tangent, u2.tangent, rtol=1e-11, atol=1e-6)
+                    if u2.region == "apex":
+                        # the consistent tangent of a fixed point is nought; Mohr-Coulomb
+                        # iterates there with the stiffness of spec 038 (D3)
+                        assert not np.any(u1.tangent) and np.any(u2.tangent)
+                    else:
+                        assert np.allclose(u1.tangent, u2.tangent, rtol=1e-11, atol=1e-6)
                     regions.add(u2.region)
                     s = u2.stress
             assert {"elastic", "plane", "left edge", "right edge", "apex"} <= regions, regions

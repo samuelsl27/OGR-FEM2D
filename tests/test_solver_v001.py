@@ -38,7 +38,7 @@ Invariants protected:
 * **no convergence is detected and reported** (RF-6): with too few
   iterations allowed, NotConvergedError carries the step and the whole
   history, and no result is returned;
-* **a failed point update is located** (RF-4): the apex with psi = 0, which
+* **a failed point update is located** (RF-4): the apex of Drucker-Prager with psi = 0, which
   the Mohr-Coulomb refuses, comes out with its element, point, step and
   iteration;
 * **bad input is refused**: a degenerate element names itself, and the
@@ -49,6 +49,7 @@ from __future__ import annotations
 import math
 
 import _hole
+from ogr_fem2d.engine.reference import drucker_prager as dp
 from ogr_fem2d.engine.reference import element_t6 as t6
 from ogr_fem2d.engine.reference import mohr_coulomb as mc
 from ogr_fem2d.engine.reference import solver
@@ -56,6 +57,7 @@ from ogr_fem2d.engine.reference.elastic import Elastic
 
 ELASTIC = Elastic(10000.0, 0.2)
 MC0 = mc.MohrCoulomb(10000.0, 0.2, 3.45, math.radians(30.0), 0.0)
+DP0 = dp.DruckerPrager(10000.0, 0.2, 3.45, math.radians(30.0), 0.0)      # its apex is refused
 COARSE = (21.0, 4, 2, 1.5)                     # b, n_radial, n_theta, growth
 
 
@@ -221,9 +223,9 @@ class TestIncrementCutting:
         assert cut.history[-1][2] <= 1e-10
 
     def test_the_cuts_allowed_are_counted_over_the_stage(self):
-        # the apex with psi = 0 is refused whatever the increment: the cuts
+        # the Drucker-Prager apex with psi = 0 is refused whatever the increment: the cuts
         # run out and the located error comes out
-        model = _one_element_model(MC0)
+        model = _one_element_model(DP0)
         target = (100.0, 100.0, 40.0, 0.0)
         load = t6.internal_forces(model.nodes, [target] * 3)
         try:
@@ -233,7 +235,7 @@ class TestIncrementCutting:
             assert err.step == 3          # the first try and two cuts
             assert "apex" in err.reason
             return
-        raise AssertionError("the apex with psi = 0 was not refused")
+        raise AssertionError("the Drucker-Prager apex with psi = 0 was not refused")
 
 
 class TestNoConvergence:
@@ -268,10 +270,10 @@ def _one_element_model(material):
 
 class TestLocatedFailure:
     def test_the_apex_with_psi_zero_names_element_point_and_step(self):
-        model = _one_element_model(MC0)
+        model = _one_element_model(DP0)
         # A uniform biaxial tension far beyond c cot(phi): its nodal forces
         # stretch the element uniformly, and the trial stress returns to
-        # the apex, which psi = 0 refuses.
+        # the apex, which Drucker-Prager with psi = 0 refuses.
         target = (100.0, 100.0, 40.0, 0.0)
         load = t6.internal_forces(model.nodes, [target] * 3)
         try:
@@ -282,7 +284,7 @@ class TestLocatedFailure:
             assert err.point in (0, 1, 2)
             assert "apex" in err.reason
             return
-        raise AssertionError("the apex with psi = 0 was not refused")
+        raise AssertionError("the Drucker-Prager apex with psi = 0 was not refused")
 
 
 class TestBadInput:

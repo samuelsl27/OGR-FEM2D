@@ -1499,6 +1499,9 @@ class InterpretWindow(QMainWindow):
             if self.stages[k].get("regularized"):
                 results.append((tr("Regularized path"),
                                 said(info.regularized(self.stages[k]["regularized"]))))
+            if self.stages[k].get("apex_without_dilatancy"):
+                results.append((tr("Apex without dilatancy"), said(
+                    info.apex_no_dilatancy(self.stages[k]["apex_without_dilatancy"]))))
         if 0 <= k < len(self.stages) and self.stages[k].get("entered_nodes"):
             # spec 012, D2 (rule 12): what the displacement of these nodes means
             results.append((tr("Placed in this stage"), tr(

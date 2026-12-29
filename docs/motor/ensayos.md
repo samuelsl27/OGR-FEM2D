@@ -48,8 +48,8 @@ de energía nula, spec 021, D3). En una dirección controlada por tensión, la p
 su cara (carga de lado normal); **en una controlada por deformación, su campo homogéneo (u = ε x o
 v = ε y) impuesto en todos los nudos no sujetos en ella**: la primera iteración del motor mueve solo
 los nudos impuestos, y con solo la cara un T6 tiene puntos en tracción en ese tanteo, que una ley con
-poca resistencia no puede devolver (el vértice de Mohr-Coulomb con ψ = 0), aunque el ensayo no pase
-nunca por ahí. Una fase por escalón (`steps` 1, sin cortes, sin búsqueda lineal ni camino
+poca resistencia no puede devolver (el vértice de Drucker-Prager con ψ = 0) o lleva a su vértice,
+aunque el ensayo no pase nunca por ahí. Una fase por escalón (`steps` 1, sin cortes, sin búsqueda lineal ni camino
 regularizado, tolerancia 1e-10) y una primera con las cargas de σ0, que no mueve nada. **Cada
 tramo se calcula desde el final del anterior** (la reanudación de `analysis`, la de `stage_from`:
 los mismos números que calcularlo todo; desde la spec 023, cuando los 30 tramos de un ensayo de

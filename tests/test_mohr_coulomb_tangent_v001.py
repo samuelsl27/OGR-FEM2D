@@ -22,7 +22,12 @@ Invariants protected:
   lines 100-176 and 194-214), transcribed below with H = 0, for psi = 0, 15
   and 30 degrees. They are built in the engine from the return equations, not
   copied: two independent routes to the same matrix;
-* **apex**: without hardening the tangent is zero (Remark 8.3);
+* **apex**: without hardening the derivative is zero (Remark 8.3), and the
+  matrix the iteration takes there (spec 038, D3) is Clausen's (2007, §8.1)
+  D_Koiter / alpha, Eqs. (8.5), (8.6) and (8.8), built here with NumPy from
+  the whole 6 x 6 elastic matrix and the plastic strain of the step: another
+  route to it. It is symmetric, has no stiffness along that plastic strain
+  and is positive on the rest;
 * **elastic**: the tangent of an elastic update is the matrix of Eq. (4.16)
   of Zienkiewicz and Taylor (2000).
 """
@@ -30,6 +35,9 @@ from __future__ import annotations
 
 import math
 import random
+from dataclasses import replace
+
+import numpy as np
 
 from ogr_fem2d.engine.reference import mohr_coulomb as mc
 from ogr_fem2d.engine.reference.elastic import plane_strain_matrix
@@ -69,12 +77,13 @@ class TestItIsTheDerivative:
             m = rng.choice(MATERIALS)
             start = tuple(rng.uniform(-40.0, 5.0) for _ in range(3)) + (rng.uniform(-10.0, 10.0),)
             inc = tuple(rng.uniform(-3e-3, 3e-3) for _ in range(3))
-            try:
-                u = mc.update(m, start, inc, tangent=True)
-            except mc.ReturnMappingError:
-                continue                       # the apex with psi = 0
+            u = mc.update(m, start, inc, tangent=True)
             numerical = _numerical(m, start, inc)
             if numerical is None:
+                continue
+            if u.region == "apex":              # its derivative is nought
+                assert max(abs(x) for row in numerical for x in row) < 1e-8 * E
+                seen.add(u.region)
                 continue
             assert _largest_gap(u.tangent, numerical) < 1e-8 * E, (u.region, start, inc)
             seen.add(u.region)
@@ -96,11 +105,51 @@ class TestItIsTheDerivative:
         assert u.region == "elastic"
         assert _largest_gap(u.tangent, plane_strain_matrix(E, NU)) < 1e-9
 
-    def test_the_apex_tangent_is_zero(self):
-        m = MATERIALS[2]
-        u = mc.update(m, (0.0, 0.0, 0.0, 0.0), (5e-3, 5e-3, 0.0), tangent=True)
-        assert u.region == "apex"
-        assert max(abs(x) for row in u.tangent for x in row) == 0.0
+
+def _koiter(m, start, inc, stress):
+    """Clausen (2007), Eqs. (8.5), (8.6) and (8.8), on (xx, yy, zz, xy): the
+    axisymmetric components, of which plane strain takes xx, yy, xy."""
+    lam, g = m.bulk_modulus - 2.0 * m.shear_modulus / 3.0, m.shear_modulus
+    d = np.diag([2.0 * g] * 3 + [g])
+    d[:3, :3] += lam
+    whole = np.array([inc[0], inc[1], inc[2] if len(inc) == 4 else 0.0, inc[-1]])
+    back = np.array(start) + d @ whole - np.array(stress)
+    de_p = np.linalg.solve(d, back)
+    return (d - np.outer(back, back) / (de_p @ back)) / mc.APEX_ALPHA, de_p
+
+
+class TestTheApex:
+    def _cases(self, n=60, axisymmetric=False):
+        rng = random.Random(8)
+        for m in MATERIALS + [replace(m, cohesion=0.0) for m in MATERIALS]:
+            for _ in range(n):
+                start = tuple(rng.uniform(-3.0, 2.0) for _ in range(3)) + (rng.uniform(-2.0, 2.0),)
+                inc = tuple(rng.uniform(0.0, 6e-3) for _ in range(3 if axisymmetric else 2)) \
+                    + (rng.uniform(-2e-3, 2e-3),)
+                u = mc.update(m, start, inc, tangent=True)
+                if u.region == "apex":
+                    yield m, start, inc, u
+
+    def test_its_stiffness_is_that_of_clausen(self):
+        for axisymmetric in (False, True):
+            psis = set()
+            for m, start, inc, u in self._cases(axisymmetric=axisymmetric):
+                want, de_p = _koiter(m, start, inc, u.stress)
+                keep = [0, 1, 2, 3] if axisymmetric else [0, 1, 3]
+                got = np.array(u.tangent)
+                assert np.abs(got - want[np.ix_(keep, keep)]).max() <= 1e-10 * E / mc.APEX_ALPHA
+                assert np.abs(got - got.T).max() <= 1e-10 * E / mc.APEX_ALPHA
+                values = np.linalg.eigvalsh(want)
+                assert abs(values[0]) < 1e-10 * E and values[1] > 0.1 * E / mc.APEX_ALPHA
+                assert np.abs(want @ de_p).max() <= 1e-12 * E * np.abs(de_p).max()
+                psis.add(round(math.degrees(m.psi)))
+            assert psis == {0, 15, 30}, psis
+
+    def test_with_nothing_returned_it_is_zero(self):
+        # the trial at the apex itself: no plastic strain, no direction
+        m = MATERIALS[0]
+        p = m.cohesion / math.tan(m.phi)
+        assert mc.apex_stiffness(m, (p, p, p), (p, p, p)) is None
 
 
 def _ctmc_plane(m):
