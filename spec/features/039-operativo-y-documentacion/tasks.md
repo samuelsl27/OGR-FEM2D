@@ -1,6 +1,7 @@
 # Tareas — Spec 039, operativo y documentación
 
 > **Borrador del 2026-12-17**, con D1–D17 de `spec.md` y el plan de `plan.md`, para revisarlas al abrirla.
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: las versiones de las partes y T7.
 
 Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
 - este archivo y el changelog de su versión, al día;
@@ -22,7 +23,7 @@ Cada test lleva su cabecera y tiene dientes.
     se escribe en la spec antes de programar. Si no hay frontera clara, se para (plan, «Riesgos»);
   - que `poc/freeze/casos.py` no importa nada de lo que D10 va a excluir.
 
-## Parte A — (versión al abrirla): los tests que comparan con el reloj
+## Parte A — v0.0.N: los tests que comparan con el reloj
 
 - [ ] T2. El umbral del primer dibujo del caso 005, a 1.5 s, con su porqué (D2, RF-2).
 - [ ] T3. `SERIAL_LANE` en `test_api_analysis_v0013.py` y en `test_gui_ssr_progress_v0028.py`, con su comentario
@@ -35,14 +36,15 @@ Cada test lleva su cabecera y tiene dientes.
 
 - [ ] T6. El benchmark (D8, RF-4): los hilos al cargar NumPy en el registro, el motivo en el veredicto y en el
   `.txt`, y su test.
-- [ ] T7. Los 277 archivos con CRLF, a LF (D9). Hecho cuando `git ls-files --eol` no da ningún `w/crlf` y
-  `git status` sigue limpio.
+- [ ] T7. Los archivos con CRLF, a LF (D9): 277 el 2026-12-17 y 146 el 2026-12-29, ninguno `.py` (*Completado con la
+  reproducción terminada (2026-12-29, sin aprobar)*). Se cuentan otra vez antes de empezar. Hecho cuando
+  `git ls-files --eol` no da ningún `w/crlf` y `git status` sigue limpio.
 - [ ] T8. El congelado de los casos (D10, RF-5): el paso que lista las carpetas, las exclusiones y, en la rama de
   D17, la CI en verde con el tamaño antes y después.
 - [ ] T9. El changelog: INF-02 cerrado sin hacer nada (D7); 032-05 según lo que diga T1 (D6); la mitad del
   `dist-info` de INF-04, que ya no existe. La suite; el commit.
 
-## Parte C — (versión al abrirla): la documentación
+## Parte C — v0.0.N+1: la documentación
 
 - [ ] T10. Los criterios de la 010, la 017, la 031 y la 032, con su evidencia o su nota (D11).
 - [ ] T11. 020-15: la línea de E0 en la ayuda, con su traducción, y la sección de los estudios con guiones en
@@ -51,7 +53,7 @@ Cada test lleva su cabecera y tiene dientes.
   STR-14 y STR-15 (D13). **Para el OK de la propietaria.**
 - [ ] T13. Con su OK, el estado en `00_INDICE.md` y en cada ficha (fuera del repositorio).
 
-## Parte D — la misma versión (o una tercera si espera a la 038): el aviso de E0 ≈ 0
+## Parte D — la misma versión (o v0.0.N+2 si espera a la 038): el aviso de E0 ≈ 0
 
 - [ ] T14. El E mínimo por material y su punto en `variations.py`, y su línea en lo que decide el resultado (D14,
   RF-6), con su traducción.

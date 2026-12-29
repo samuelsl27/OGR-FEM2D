@@ -8,7 +8,7 @@
 > transitorio (018) y la consolidación (019) en vez de las funciones de equilibrio límite del núcleo», con
 > VER-SLP-120 como caso.
 >
-> Añade lo que la reproducción de los ejemplos del programa de referencia (`Referencias/Ejemplos/Reproduccion_RS2`,
+> Añade lo que la reproducción de los ejemplos del programa de referencia (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`,
 > fuera del repositorio; su `00_NECESIDADES.md`, §5, e I-89 de `_interfaz/hallazgos_fem2d.md`) dice de
 > [018-09](../../pendientes.md#p-018-09): **la lluvia como función del tiempo**. EJ-UNS-01 da una lluvia horaria
 > de 273 puntos hasta las 271 h; hoy se monta con una fase por tramo y la media del tramo.
@@ -18,6 +18,10 @@
 > cuando el núcleo lo dé en una etiqueta y FEM2D la fije, en un commit propio (AGENTS.md, «Un núcleo y varios
 > programas»). Mientras, nada de lo que depende de eso se adelanta: una opción que no mueve el número no se añade
 > (regla 7).
+>
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: D8 lleva ya la comparación de EJ-UNS-01 que
+> pedía (el SRF de la referencia según las horas de lluvia), la ruta de los datos es la nueva y las versiones se
+> numeran al abrir la spec (D10). Lo nuevo es propuesta, como el resto del borrador.
 
 ## Revisión del 2026-12-17
 
@@ -112,14 +116,18 @@
   - **SLP-120, caso 2** (φb = 0), con la velocidad del desembalse elegida aquí y dicha (la ficha no la da);
   - el caso 3, fuera (φb, 018-05 cerrada);
   - **EJ-UNS-01** con la lluvia horaria. Su SSR espera además a la spec 038 (016-01, REP-05).
+    - *Completado el 2026-12-29 (sin aprobar)*: la comparación ya existe. Es el SRF de la referencia en los 13
+      instantes de lluvia, en la sección «Completado con la reproducción terminada», abajo.
   - Si SLP-120 casi repite el 047, se decide al abrirla si va como caso propio o como una variante del 047 (regla 9:
     otro caso, no otra malla del mismo).
 - **D9. Las unidades de tiempo** (horas en SLP-120 y EJ-UNS-01) son de la spec 040 (018-15). Mientras, segundos.
 
 **La forma**
 
-- **D10. Versiones**: dos, **(versión al abrirla)**: A, el modelo, la traducción al núcleo, el archivo y la ventana;
-  B, los casos y el cierre.
+- **D10. Versiones**: dos, **v0.0.N** (A, el modelo, la traducción al núcleo, el archivo y la ventana) y
+  **v0.0.N+1** (B, los casos y el cierre).
+  - Las versiones se numeran al abrir la spec: N es la siguiente a la que tenga `main` ese día (regla del
+    2026-12-29).
   - El archivo sube una versión: la función de cada condición del flujo.
 - **D11. Si OGR-Core no lo acepta**, hay una vía en FEM2D: partir cada fase en una etapa del núcleo por paso de
   tiempo, con las condiciones del final del paso.
@@ -130,6 +138,62 @@
   - **No se hace sin el OK de la propietaria.** Si no lo da, 010-08 se cierra como limitación dicha, con el
     desembalse instantáneo del 047.
 - **D12. Lo que no se toca**: OGR-Core (se le pide), OGR-GUI y OGR Slip2D. φb sigue cerrada.
+
+## Completado con la reproducción terminada (2026-12-29, sin aprobar)
+
+> El lote del programa de referencia terminó el 2026-12-29. El análisis está en
+> `spec/analisis-reproduccion-2026-12-29.md` (N1 de su §1 toca esta spec). Los datos, fuera del repositorio, en
+> `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`. Lo que calcula el programa de referencia es **comparación,
+> nunca valor esperado** (AGENTS.md).
+>
+> Los apartados «Lo que hay hoy en el código» son de la v0.0.178. Quien abra la spec los vuelve a mirar. Entre medias
+> solo han entrado la v0.0.180 y la v0.0.181, que fija `ogr-core` v0.2.36. El punto 4 del pedido a OGR-Core
+> (`TransientStage` con un solo `bcs` por etapa) **sigue haciendo falta en la v0.2.36** (análisis, §4).
+
+### EJ-UNS-01: el SRF de la referencia según las horas de lluvia (D8)
+
+Fuente: `EJ-UNS-01-concentrated-rainfall-slope-stability/comparacion.md`, `_inventario/srf_rs2.csv` y
+`_inventario/pruebas_srf.csv`. Lo publicado (Pradhan 2022, por el manual) es F ≈ 1,0 a las 271 h.
+
+| Horas | SRF de la referencia | Horas | SRF de la referencia |
+|---:|---|---:|---|
+| 0 | 1,70–1,80 | 175 | 1,50–1,70 |
+| 34 | ≥ 1,30 | 185 | ≥ 1,30 |
+| 42 | 1,50–1,60 | 200 | 1,30–1,40 |
+| 96 | ≥ 1,50 | 216 | 1,44 |
+| 103 | 1,50–1,60 | 224 | 1,24 |
+| 167 | 1,70–1,90 | 260 | 1,40 |
+| | | 271 | 1,15 |
+
+- **Los intervalos y las tolerancias**:
+  - Nueve modelos (de 0 a 200 h) se cerraron al llegar al tope de 4 h de cálculo y solo dan un intervalo.
+  - Un «≥» es el mayor SRF probado, sin cota superior.
+  - Doce de los trece se calcularon con la tolerancia del SSR a 0,005 en vez de 0,001, y salen algo altos. El de
+    216 h es el único completo con la tolerancia del modelo.
+- **La lluvia**: los 13 instantes son los finales de tramo con los que hoy se monta EJ-UNS-01, una fase por tramo con
+  la media de la lluvia horaria. Con D3, la lluvia pasa a ser la función de 273 puntos. Las fases se quedan en esos
+  13 instantes, porque el SSR va al final de una fase (D4), pero dentro de cada una la lluvia sigue a la función.
+- **FEM2D** (montaje v4, con la media por tramo) da 2,41 / 2,63 / 2,44 a las 34 / 103 / 271 h. Su SSR se para en el
+  vértice con ψ = 0 de la capa somera, sin mecanismo de talud. Eso es de la 038 (su D25 y su T33), que tiene que bajar
+  esta misma tabla.
+- **Lo que mide esta spec**: la 048 no puede atribuir a la lluvia horaria ninguna diferencia con la tabla mientras la
+  038 no esté cerrada. Lo que sí mide sin ella es cuánto cambia el campo de presiones (la franja somera mojada a las
+  271 h) entre la media por tramo y la función del tiempo.
+- **El inicio desde el nivel freático** (018-08) es otra aproximación del montaje. Es una decisión de la propietaria
+  (análisis, §7, D-C).
+
+### SLP-120, caso 2: el SRF de la referencia por instante (D8)
+
+Fuente: `_inventario/srf_rs2.csv` y `VER-SLP-120…/DIFERENCIAS_CON_EL_MANUAL.md`. Es el modelo que se distribuye,
+calculado por el programa de referencia. Comparación, como D8 ya decía.
+
+| Instante | Inicial | 60 h | 70 h | 75 h | 80 h | 85 h | 90 h | 100 h | 300 h | 600 h | 1000 h | 1500 h |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| SRF | 1,71 | 1,77 | 1,78 | 1,79 | 1,79 | 1,80 | 1,81 | 1,82 | 2,04 | 2,17 | 2,25 | 2,29 |
+
+- A las 300 h y a las 600 h el manual da 2,06 y 2,19. El dictamen de la reproducción es «manda el cálculo».
+- Cómo da la referencia la velocidad del desembalse en ese modelo no se ha mirado. T8 lo mira antes de elegir la
+  velocidad propia, para que la comparación sea con el mismo desembalse.
 
 ## Contexto y objetivo
 

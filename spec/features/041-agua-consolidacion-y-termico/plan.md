@@ -2,6 +2,9 @@
 
 > **Borrador del 2026-12-17**, con las decisiones propuestas D1–D19 de `spec.md` (sin el OK de la propietaria). El
 > qué y el porqué, en la spec; aquí, el cómo: las fórmulas con su fuente, los módulos, el orden y los riesgos.
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: las versiones v0.0.N… en el orden (el
+> núcleo fijado es hoy la v0.2.36); lo nuevo de N5, N6 y N12 está en `spec.md` (D17, D19 y «Lo que bloquea al
+> traductor en el agua»).
 
 Z&T es Zienkiewicz y Taylor (2000), vol. 1; DA11, Dall'Amico, Endrizzi, Gruber y Rigon (2011). Convenio del motor:
 tracción positiva, p positiva en compresión, σ = σ′ − p m (regla 10; 010, D1).
@@ -94,11 +97,11 @@ la parcela.
 ## El orden
 
 1. T1, sin tocar nada: las medidas y las lecturas de abajo.
-2. A: primero REP-29 (no mueve números), después D3 y D2 (el que mueve casos, al final de la parte).
-3. B: D5 y CON-07; D7 (U); D8; D6 solo si T1 dio una definición.
-4. C: D9; D10.
-5. D: los casos, el cierre en `pendientes.md`.
-6. E, si entra: D17, D18 (los dos tocan `model/flow.py`) y D19.
+2. A (v0.0.N): primero REP-29 (no mueve números), después D3 y D2 (el que mueve casos, al final de la parte).
+3. B (v0.0.N+1): D5 y CON-07; D7 (U); D8; D6 solo si T1 dio una definición.
+4. C (v0.0.N+2): D9; D10.
+5. D (v0.0.N+3): los casos, el cierre en `pendientes.md`.
+6. E (v0.0.N+4), si entra: D17, D18 (los dos tocan `model/flow.py`) y D19.
 
 ## Riesgos
 

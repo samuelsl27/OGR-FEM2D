@@ -267,7 +267,7 @@ la spec de su área si sigue abierta, o en una nueva.
 ### La reproducción de los ejemplos (2026-12-17)
 
 La reproducción a mano de los ejemplos y casos de verificación del programa de referencia
-(`Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md`, fuera del repositorio) encontró 30 cosas sin
+(`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md`, fuera del repositorio) encontró 30 cosas sin
 entrada. Van a `pendientes.md` como REP-01 a REP-30 y a estas specs (propuesta de la reproducción, §8):
 
 | Spec | Lo que recoge |
@@ -315,6 +315,35 @@ dudas:
 - **Demasiado grandes para una sesión**: la 040 (propone 040a a 040d) y la 042 (tres sesiones, o partirla).
 - **La tabla de 16 columnas** no basta para la 024: la 045 propone 24 columnas más un vector aparte para las
   tablas de la 024 y la 025.
+
+### La reproducción, terminada (2026-12-29)
+
+El lote del programa de referencia terminó el 2026-12-29, con 681 de los 690 modelos completos. El análisis de sus
+datos está en [`analisis-reproduccion-2026-12-29.md`](analisis-reproduccion-2026-12-29.md), y con él se completaron
+los borradores 038 a 051, cada uno con párrafos marcados «Completado con la reproducción terminada (2026-12-29, sin
+aprobar)». Ninguna spec se ha resuelto.
+
+**Entradas nuevas en `pendientes.md`**:
+
+| Spec | Lo que recoge |
+|---|---|
+| 038 | [REP-31](pendientes.md#p-rep-31): el SSR puede tomar por rotura llegar al tope de iteraciones (SLP-12, SLP-18) |
+| 052 (nueva) | [REP-32](pendientes.md#p-rep-32) a [REP-39](pendientes.md#p-rep-39): investigar, sin tocar el motor, lo que la reproducción dejó sin explicar: los 11 SRF en duda, los avisos de convergencia, STR-31, THM-01, XFM-15, el manual frente al modelo distribuido, el traductor y la cota superior de EJ-UNS-01 |
+
+**Spec nueva**: la **052, contraste con la reproducción** (`spec/features/052-contraste-con-la-reproduccion/`), en
+borrador. Se abre antes de cerrar la 043, porque sus conclusiones deciden qué fichas del reparto pasan de «en duda» a
+«con caso».
+
+**Lo que cambia en todos los borradores**:
+- La carpeta de la reproducción se llama ahora `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`.
+- Las versiones se numeran al abrir cada spec, a partir de la que tenga `main` ese día. Las que la 038 tenía fijadas
+  (v0.0.179 a v0.0.182) ya estaban usadas.
+- El núcleo fijado es `ogr-core` v0.2.36, tanto en FEM2D, desde la v0.0.181, como en Slip2D.
+
+**Para la propietaria** (§7 del análisis):
+- **D-A**: cómo se cita en el repositorio público la carpeta, que lleva en el nombre el del programa comercial.
+- **D-B**: si la 052 va como spec propia o dentro de la 043.
+- **D-C**: 018-08, 029-04 e I-19, como ya estaban. Para 029-04 ya hay una diferencia medida en EJ-THM-01.
 
 ## 2. Las decisiones de la propietaria
 

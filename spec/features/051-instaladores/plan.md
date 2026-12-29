@@ -1,7 +1,8 @@
 # Plan — Spec 051, instaladores
 
-> **Borrador del 2026-12-17**, con las decisiones D1–D10 de `spec.md` como propuestas. Se rehace al abrirla. El qué
-> y el porqué, en la spec; aquí, el cómo.
+> **Borrador del 2026-12-17**, con las decisiones D1–D10 de `spec.md` como propuestas. Completado con la reproducción
+> terminada (2026-12-29, sin aprobar) en el hijo congelado. Se rehace al abrirla. El qué y el porqué, en la spec;
+> aquí, el cómo.
 
 ## Enfoque
 
@@ -21,7 +22,7 @@ Cubre RF-1 a RF-4.
 | `packaging/build.py`, `packaging/windows/` | el idioma del `.msi`, si D3 lo cambia | RF-3 |
 | `packaging/check_installers.py` | nada, salvo un fallo de la propia comprobación, reportado antes (regla 6) | RF-2, RF-4 |
 | `packaging/ogr-fem2d.spec` | las exclusiones, con la medida de la 039 | — |
-| `packaging/launcher.py` | quitar el rodeo del hijo congelado, solo si el núcleo lo trae (D7) | — |
+| `packaging/launcher.py` | quitar el rodeo del hijo congelado, solo si el núcleo lo trae (D7; la v0.2.36 no lo trae) | — |
 | `tests/test_packaging_v0148.py` | los tests de lo que cambie | todos |
 | `spec/pedidos/` | la nota a Slip2D sobre el idioma (D3), sin enviar | — |
 | `docs/notas/vX.Y.Z.md` | las notas, si la propietaria da el número (D8) | — |

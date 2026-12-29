@@ -20,11 +20,17 @@
 > - **D15**: la regla de 3 × 3 para el Q8, como opción.
 > - **D18**: dónde se hace lo de `rust/`, en `main` o en una rama corta.
 >
-> Versiones (D19): **v0.0.179** (parte A, el vértice y la esquina), **v0.0.180** (B, Rust sin pánicos),
-> **v0.0.181** (C, el ensamblaje elástico y el Q8) y **v0.0.182** (D, las medidas, los casos y el cierre).
+> Versiones (D19): **v0.0.N** (parte A, el vértice y la esquina), **v0.0.N+1** (B, Rust sin pánicos),
+> **v0.0.N+2** (C, el ensamblaje elástico y el Q8) y **v0.0.N+3** (D, las medidas, los casos y el cierre), con N
+> la versión siguiente a la que tenga `main` el día que se abra la sesión que la resuelve. (El borrador decía
+> v0.0.179–v0.0.182, que ya están usadas; corregido el 2026-12-29, abajo.)
 >
 > **Ampliada en borrador el 2026-12-17** con lo que encontró la reproducción de los ejemplos del programa de
 > referencia: D21–D30, sin aprobar (abajo). La spec se resuelve en una sesión aparte (decisión de la propietaria).
+>
+> **Completada con la reproducción terminada (2026-12-29, sin aprobar)**: datos nuevos en D25, D26 y D28, la
+> propuesta D31 (REP-31, el tope de iteraciones en el SSR) con su tarea T34, y la regla de las versiones. D1–D20
+> no cambian de sentido; lo nuevo es propuesta (sección «Completado con la reproducción terminada», abajo).
 
 ## Revisión del 2026-12-17
 
@@ -170,8 +176,8 @@
 - **D10. Test de rigidez elástica Rust–Python** (002-06): sale con D13. La rigidez elástica de Rust y la de la
   referencia, idénticas a 1e-12 en T3, T6, Q4 y Q8, en deformación plana y en axisimetría.
 - **D11. La versión del crate** (INF-03):
-  - `Cargo.toml` lleva **la versión del programa en la que cambió `rust/` por última vez** (0.0.179 en esta
-    spec);
+  - `Cargo.toml` lleva **la versión del programa en la que cambió `rust/` por última vez** (0.0.N, la de la
+    parte A, en esta spec; el borrador decía 0.0.179, ya usada);
   - el módulo la expone (`_engine.__version__`, desde `CARGO_PKG_VERSION`);
   - un test ata las dos y comprueba que no pasa de la del programa. Así se detecta un `.pyd` viejo sin tener que
     recompilar en cada versión que solo cambia documentos;
@@ -233,18 +239,21 @@
   - **Recomiendo `main`**, con la suite local en verde y el `.pyd` recompilado en cada parte que toque `rust/`.
   - *Alternativa*: rama `dev/038-motor` para A, B y C, fusionada con la CI de las tres plataformas en verde.
 - **D19. Versiones**:
-  - **v0.0.179**, parte A: D2, D3, D5 y D7, en la referencia y en Rust, con sus tests;
-  - **v0.0.180**, parte B: D9, D11 y D12;
-  - **v0.0.181**, parte C: D13 con D10, y D15;
-  - **v0.0.182**, parte D: D8, D14, D16, la documentación y el cierre en `pendientes.md`.
+  - **v0.0.N**, parte A: D2, D3, D5 y D7, en la referencia y en Rust, con sus tests;
+  - **v0.0.N+1**, parte B: D9, D11 y D12;
+  - **v0.0.N+2**, parte C: D13 con D10, y D15;
+  - **v0.0.N+3**, parte D: D8, D14, D16, la documentación y el cierre en `pendientes.md`.
   - Si D12 no se aprueba, la B va sin mutaciones.
+  - **Las versiones se numeran al abrir la spec**, a partir de la que tenga `main` ese día: N es la siguiente.
+    El borrador decía v0.0.179–v0.0.182, pero esas ya están usadas (la de `main` el 2026-12-29 es la v0.0.182).
+    Corregido el 2026-12-29; el reparto de las partes no cambia.
 - **D20. Lo que no se toca**: OGR-Core, OGR-GUI y Slip2D. Si D14 pide algo al núcleo, se redacta en
   `spec/pedidos/` y no se envía sin el OK de la propietaria.
 
 ## Ampliación propuesta con la reproducción (2026-12-17, sin aprobar)
 
 > La reproducción a mano de los ejemplos del programa de referencia
-> (`Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md`, fuera del repositorio) manda a esta spec
+> (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md`, fuera del repositorio) manda a esta spec
 > [REP-01](../../pendientes.md#p-rep-01) a [REP-09](../../pendientes.md#p-rep-09), y dos datos nuevos de 016-01.
 > **D21–D30 son propuestas**: la sesión que resuelva la 038 las lleva al OK de la propietaria antes de
 > programarlas. D1–D20 no cambian.
@@ -284,8 +293,12 @@
   (regla 12). Un criterio de rotura por mecanismo (el desplazamiento que crece sin límite en una región que
   corta el talud) necesita fuente: Griffiths y Lane (1999), ya usada en la 009, **por leer en T0**. Si la
   fuente no da un criterio, solo la marca y el sitio.
+  - *Completado el 2026-12-29 (sin aprobar)*: la tabla del SRF de la referencia en EJ-UNS-01 según las horas de
+    lluvia es la comparación que esta decisión y T33 tienen que bajar (abajo, «Completado…», N1).
 - **D26. REP-06: la junta XFEM que desliza en una onda armónica** (XFM-15: c = 5 kPa, o ks = 10⁷ con c =
   10 kPa) se diagnostica antes de proponer nada: si es la esquina de D5, ya queda; si no, se reporta (regla 6).
+  - *Completado el 2026-12-29 (sin aprobar)*: el caso de FEM2D se montó con la E del manual; el modelo que se
+    distribuye lleva E = 2,5·10⁷ kPa y ν = 0,25, y con él la referencia desliza ya con c = 100 kPa (abajo, N4).
 - **D27. REP-07: un modelo elástico con un material muy blando converge.** Con E = 1e-5 frente a 2e5 (STR-16), el
   residuo se queda en 1.2e-7 con la tolerancia de 1e-7. Propuesta: en una fase lineal (todo elástico y sin no
   linealidad geométrica) basta un paso directo, y la tolerancia no se aplica. *Alternativa*: la tolerancia
@@ -293,6 +306,8 @@
 - **D28. REP-08: el SSR de una fase que cambia materiales lo avisa.** Si la fase del SSR cambia materiales o
   resistencias respecto de la anterior, el resultado lo dice: el factor mide también ese cambio (EJ-UNS-01: 1.125
   frente a 2.49 con el mismo agua). *Alternativa*: hacer el SSR sobre el estado ya equilibrado de esa fase.
+  - *Completado el 2026-12-29 (sin aprobar)*: en esa misma fase **la referencia tampoco converge limpia** (abajo,
+    N2). El aviso de esta decisión no es una rareza de FEM2D: el cambio de material en la fase lo pide.
 - **D29. REP-09: «solo esta fase» se guarda como lo que es.** Con una sola fase, la asignación «solo esta fase»
   se guarda hoy como global y las fases nuevas la copian (EJ-UNS-01: F = 7.67 sin aviso). Se guarda la intención
   por fase, y añadir fases no copia una asignación de una sola. La reproducción la mandaba a la 042; va aquí
@@ -300,7 +315,151 @@
 - **D30. Hoek-Brown frágil con m_g = 0** (STR-03) se mira en T1: si es el vértice sin dilatancia, va con D4 (fuera,
   a su entrada); si es otra cosa, se reporta.
 - **Versión**: una parte E (después de la D), o repartir D21–D24 y D29 en una parte previa, porque son pequeñas y
-  urgentes. Lo decide la sesión que la abra, con la propietaria.
+  urgentes. Lo decide la sesión que la abra, con la propietaria. Con la regla de D19: la E, **v0.0.N+4**; si va
+  antes de la A, ella es la v0.0.N y las demás corren una.
+
+## Completado con la reproducción terminada (2026-12-29, sin aprobar)
+
+> El lote del programa de referencia terminó el 2026-12-29. El análisis está en
+> `spec/analisis-reproduccion-2026-12-29.md` (N1–N4 de su §1 tocan esta spec). Los datos, fuera del repositorio, en
+> `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`. Lo que calcula el programa de referencia es **comparación,
+> nunca valor esperado** (AGENTS.md). **D31 es propuesta**, como D21–D30; D1–D20 no cambian de sentido.
+>
+> Los apartados «Lo que hay hoy en el código» son de la v0.0.178. Quien abra la spec los vuelve a mirar: entre medias
+> solo han entrado la v0.0.180 (textos, instaladores y cabeceras) y la v0.0.181 (núcleo `ogr-core` v0.2.36).
+
+### N1. EJ-UNS-01: el SRF de la referencia según las horas de lluvia (D25, T33)
+
+Fuente: `EJ-UNS-01-concentrated-rainfall-slope-stability/comparacion.md`, `_inventario/srf_rs2.csv` y
+`_inventario/pruebas_srf.csv`. Lo publicado (Pradhan 2022, por el manual) es F ≈ 1,0 a las 271 h.
+
+| Horas | SRF de la referencia | Horas | SRF de la referencia |
+|---:|---|---:|---|
+| 0 | 1,70–1,80 | 175 | 1,50–1,70 |
+| 34 | ≥ 1,30 | 185 | ≥ 1,30 |
+| 42 | 1,50–1,60 | 200 | 1,30–1,40 |
+| 96 | ≥ 1,50 | 216 | 1,44 |
+| 103 | 1,50–1,60 | 224 | 1,24 |
+| 167 | 1,70–1,90 | 260 | 1,40 |
+| | | 271 | 1,15 |
+
+- Nueve modelos (de 0 a 200 h) se cerraron al llegar al tope de 4 h de cálculo y solo dan un intervalo. Un «≥» es el
+  mayor SRF probado, sin cota superior (34, 96 y 185 h; REP-39, spec 052).
+- Doce de los trece modelos se calcularon con la tolerancia del SSR a 0,005 en vez del 0,001 del modelo publicado, y
+  por eso salen algo altos. El de 216 h es el único completo con la tolerancia del modelo (`comparacion.md`).
+- **FEM2D** (montaje v4) da 2,41 / 2,63 / 2,44 a las 34 / 103 / 271 h: no responde a la lluvia. El SSR se para en el
+  vértice con ψ = 0 de la capa somera (los 0,5 m de arriba) y no forma un mecanismo de talud: el F es el del cálculo
+  que se rompe en esa capa, no el de un deslizamiento.
+- **Para D25 y T33**: esta tabla es lo que la 038 tiene que bajar. Tras la parte A (D2, D3) y D25, T33 repite
+  EJ-UNS-01 y dice:
+  - si el F de FEM2D baja con la lluvia y queda en el orden de la tabla;
+  - si la rotura es un mecanismo de talud o D25 la marca «rotura local».
+  - No lleva tolerancia, porque es una comparación. La lluvia sigue siendo la media de cada tramo hasta la 048 (su
+    D8), y el inicio desde el nivel freático espera a 018-08.
+
+### N2. La fase 2 de EJ-UNS-01: la referencia tampoco converge limpia (D28, REP-08)
+
+En esa fase la capa 4 pasa de c = 3000 a 3 kPa y drena el agua de 5 años, igual que en FEM2D.
+
+- `EJ-UNS-01…/comparacion.md`, modelo de 216 h: la fase 2 gasta las 500 iteraciones en los pasos 1, 2 y 8 a 10.
+  Termina con tolerancia 0,0017–0,0041 (pide 0,001) y un desplazamiento máximo de 10,9 m. Eso se arrastra a todos los
+  ensayos del SSR, con 13,5 m ya con SRF = 1.
+- `_inventario/avisos_convergencia.csv`: los cuatro modelos completos (216, 224, 260 y 271 h) llevan avisos en la
+  fase 2, en 5, 7, 6 y 6 de sus 20 escalones.
+- **Para D28**: que la referencia tampoco salga limpia confirma que el cambio de material dentro de la fase pesa en
+  los dos programas. No hace bueno el 1,125 de la fase 2 de FEM2D. El aviso de D28 se queda como se propuso, y T33 no
+  compara ese factor de la fase 2 con nada. Los SRF de la tabla de N1 llevan dentro ese arrastre, y se leen así.
+
+### N3. El SSR puede contar como rotura llegar al tope de iteraciones (D31, REP-31)
+
+Fuente: `_inventario/diferencias_manual.csv` y `VER-SLP-12…/DIFERENCIAS_CON_EL_MANUAL.md`. Es el SRF crítico de la
+referencia con el tope de 100 iteraciones por escalón del modelo que se distribuye y con 500 (`maxiter_SRF`, el único
+cambio):
+
+| Modelo | Manual | Con 100 | Con 500 |
+|---|---:|---:|---:|
+| SLP-05 | 1,26 | 0,73 | 1,29 |
+| SLP-12 | 1,09 | 0,99 | 1,10 |
+| SLP-17 (1) | 2,00 | 1,72 | 1,99 |
+| SLP-17 (2) | 1,68 | 1,38 | 1,67 |
+| SLP-17 (3) | 1,78 | 1,72 | 1,77 |
+| SLP-18 (1) | 1,34 | 0,61 | 1,47 |
+| SLP-18 (2) | 1,05 | 0,47 | 1,07 |
+| SLP-18 (3) | 1,13 | 0,46 | 1,25 |
+| SLP-27 | 1,31 | 0,68 | 1,31 |
+
+- En la referencia, una prueba que se queda sin iteraciones cuenta como que no converge, es decir, como rotura. Con un
+  tope bajo, el SRF puede bajar a menos de la mitad (SLP-18).
+- El 1,47 de SLP-18 (1) está además «en duda» (REP-32, spec 052).
+
+**Lo que hace hoy FEM2D** (leído en la v0.0.182, sin tocar nada):
+
+- **El tope de iteraciones no se distingue de la divergencia.**
+  - El Newton de cada incremento itera hasta `max_iterations` y en la última lanza `NotConvergedError`, sin mirar si
+    el residuo bajaba o crecía (`ogr_fem2d/engine/reference/solver.py:2060` y `:2074–2075`).
+  - En `ogr_fem2d/engine/` no hay ninguna prueba de divergencia: `grep -i diverg` no encuentra nada.
+- **Ese fallo se trata como los demás.**
+  - Un incremento que llega al tope se parte en dos, igual que con una tangente singular o un punto que no se puede
+    actualizar (`solver.py:53–65` y `:410–411`).
+  - Agotadas las `max_cuts`, la fase sale con `reached` y `smallest`, y la nota del módulo lo toma como la carga de
+    colapso de dSN §7.5.3 (`solver.py:66–74`).
+- **Los topes**: por defecto, `max_iterations = 50` y `max_cuts = 4` por fase (`ogr_fem2d/engine/model.py:446–447`).
+  Los ensayos del SSR usan los de su fase (`engine/analysis.py:1570`), y `strength_reduction.py` no los cambia.
+- **En el SSR todos los fallos dan la misma fila.**
+  - En `trial`, cualquier `solver.STAGE_FAILURES` da la misma fila con `converged=False`
+    (`ogr_fem2d/engine/strength_reduction.py:458–466`). La lista es `NotConvergedError`, `StateUpdateError`,
+    `SingularTangentError`, `LineSearchError` y `RegularizedPathError` (`solver.py:410–411` y `:528`).
+  - La clase solo queda en el texto de `Row.failure` (`f"{type(err).__name__}: {err}"`), que lleva el último residuo
+    y las iteraciones (`solver.py:357–362`).
+  - La búsqueda solo lee `converged`: `_advance` en `strength_reduction.py:201–202`, y los oráculos en `:555` y
+    `:628`.
+- **Conclusión: FEM2D también cuenta como rotura llegar al tope**, sin distinguirlo de la divergencia ni de un punto
+  que falla, y sin avisar.
+  - El residuo de cada iteración ya viaja con el error (`NotConvergedError.history`, y `stage_history` al salir de
+    `solve_stage`).
+  - La distinción se puede hacer sin volver a calcular.
+
+**Decisión propuesta**
+
+- **D31. REP-31: el SSR dice por qué falla cada ensayo, y avisa si el factor puede venir del tope de iteraciones.**
+  - Cada ensayo que no converge lleva su motivo como dato, no solo como texto:
+    - el tope de iteraciones;
+    - un punto que no se puede actualizar;
+    - la tangente singular;
+    - la búsqueda lineal;
+    - el camino regularizado.
+  - Va en la fila y en la tabla del resultado (regla 12).
+  - **El aviso**: si el ensayo que cierra el intervalo crítico (el menor que no converge) falló por el tope, el
+    resultado lo dice, con el tope usado: «el factor puede estar acotado por el tope de iteraciones y no por la
+    rotura». No cambia la búsqueda ni el F.
+  - **Separar el tope con el residuo que baja del tope con el residuo que no baja** necesita un criterio con fuente.
+    T34 mira primero Crisfield (1991, cap. 9) y dSN §5.4. Si no lo dan, el motivo dice solo «tope de iteraciones», sin
+    juzgar la tendencia, y no se inventa un umbral.
+  - *Alternativa*: antes de aceptar el factor, repetir el ensayo que cierra el intervalo con el doble de iteraciones,
+    como hizo la reproducción (de 100 a 500). Cuesta al menos un ensayo más y mueve el número, así que sería un ajuste
+    con su test de la regla 7.
+  - **Test**: un modelo en el que, con un `max_iterations` bajo, un ensayo falla por el tope y con uno alto converge.
+    El motivo y el aviso salen en el primero y no en el segundo.
+  - **Comparación** (no validación): SLP-12 y SLP-17 en FEM2D, con el tope de hoy y con uno mayor. O el F no se mueve,
+    o el aviso sale.
+
+### N4. XFM-15: el modelo distribuido lleva otra E (D26)
+
+Fuente: `VER-XFM-15-harmonic-shear-wave/comparacion.md`.
+
+- **Los datos de los dos montajes**:
+  - FEM2D se montó con los datos del manual: E = 100 000 kPa y ν = 0,4.
+  - El modelo que se distribuye lleva **E = 2,5·10⁷ kPa y ν = 0,25**.
+- **Lo que sale con c = 100 kPa**:
+  - Con el modelo distribuido, la referencia desliza. A la cabeza llega un 8 % de la velocidad de la base (|vx| máx.
+    0,292 m/s en la base y 0,0232 m/s en la cabeza), como su manual.
+  - FEM2D, con la E del manual, no desliza (0,0509 en la base y 0,0506 m/s en la cabeza).
+- FEM2D no se ha repetido con los datos del modelo.
+- **Para D26**: el diagnóstico de que no termine empieza por el modelo con E = 2,5·10⁷ kPa, ν = 0,25 y c = 100 kPa.
+  Es donde la referencia desliza, y por tanto el caso que hay que comparar. Hoy no terminan dos variantes de la E del
+  manual: c = 5 kPa con ks = 10⁷ («LineSearchError: step 356, iteration 17») y c = 10 kPa con ks = 10⁷.
+  - Aquí solo se mira si el motor termina cuando la junta desliza, y si la causa es la esquina de D5.
+  - La comparación de las velocidades es REP-36, en la spec 052.
 
 ## Contexto y objetivo
 

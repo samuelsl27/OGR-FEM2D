@@ -2,6 +2,7 @@
 
 > **Borrador del 2026-12-17**, con las decisiones de `spec.md` y el plan de `plan.md`, sin el OK de la
 > propietaria.
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: las versiones, v0.0.N… (D13).
 
 Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
 - este archivo y el changelog de su parte, al día;
@@ -24,7 +25,7 @@ Cada test lleva su cabecera y tiene dientes.
 - [ ] T2. **Escribir el caso nuevo antes de medir** (D8): `caso.md` y `esperado.json`, con la tolerancia de
   (D).
 
-## Parte A — (versión al abrirla): la ley
+## Parte A — v0.0.N: la ley
 
 - [ ] T3. La historia de deformaciones (6.1)–(6.7) en la referencia, con su test (la vuelta, la rotación).
 - [ ] T4. La rigidez (6.10), el corte (7.31) y la regla de Masing, con el test de D8 (A)–(C).
@@ -32,20 +33,20 @@ Cada test lleva su cabecera y tiene dientes.
 - [ ] T6. La ley `hs_small` (tipo 11) en el contrato de las leyes (`laws.py`), con su fila y su estado.
 - [ ] T7. La calibración con HS-Small (D5). Changelog; suite; commit.
 
-## Parte B — (versión al abrirla): el modelo, la ventana y los resultados
+## Parte B — v0.0.N+1: el modelo, la ventana y los resultados
 
 - [ ] T8. La ley en el modelo, sus reglas, el archivo (versión nueva, lee las de antes) y la traducción al
   motor.
 - [ ] T9. El diálogo de materiales y el informe, con lo que dice la regla 12 (D6), con su traducción.
 - [ ] T10. γ_Hist y G / G_0 como magnitudes (D7). Changelog; suite; commit.
 
-## Parte C — (versión al abrirla): el caso
+## Parte C — v0.0.N+2: el caso
 
 - [ ] T11. El caso nuevo (D8) dentro de tolerancia; si (D) no cumple, se reporta y queda como comparación.
 - [ ] T12. La F del 068 con HS-Small, anotada en su `caso.md`; los ensayos del cap. 8.1 como comparación (D9).
 - [ ] T13. Changelog; suite; commit.
 
-## Parte D — (versión al abrirla): Rust
+## Parte D — v0.0.N+3: Rust
 
 - [ ] T14. El tipo complejo de D11 (o la alternativa elegida), con su test.
 - [ ] T15. Hardening Soil (tipo 10) en Rust, con su identidad (ADR-0001), y el 068 con Rust.

@@ -2,6 +2,10 @@
 
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
 > decisiones van para el OK de la propietaria al abrirla.
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**, de
+> `spec/analisis-reproduccion-2026-12-29.md`:
+> N4 (XFM-15) en REP-14 y D6, lo que bloquea al traductor en juntas y modelo (N12) en su apartado; núcleo, ruta y
+> versiones al día.
 >
 > Recoge **31 entradas** de `spec/pendientes.md`:
 > - las 24 de su tabla en `spec/plan-de-cierre.md`, §1: [003-08](../../pendientes.md#p-003-08),
@@ -17,9 +21,10 @@
 >   [031-11](../../pendientes.md#p-031-11), [036-08](../../pendientes.md#p-036-08),
 >   [036-09](../../pendientes.md#p-036-09), [036-10](../../pendientes.md#p-036-10) y
 >   [037-08](../../pendientes.md#p-037-08);
-> - siete de la reproducción de los ejemplos del programa de referencia (`Referencias/Ejemplos/Reproduccion_RS2`,
->   fuera del repositorio; su `00_NECESIDADES.md`): [REP-11](../../pendientes.md#p-rep-11),
->   [REP-12](../../pendientes.md#p-rep-12), [REP-13](../../pendientes.md#p-rep-13),
+> - siete de la reproducción de los ejemplos del programa de referencia
+>   (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`, fuera del repositorio; su `00_NECESIDADES.md`):
+>   [REP-11](../../pendientes.md#p-rep-11), [REP-12](../../pendientes.md#p-rep-12),
+>   [REP-13](../../pendientes.md#p-rep-13),
 >   [REP-14](../../pendientes.md#p-rep-14), [REP-26](../../pendientes.md#p-rep-26),
 >   [REP-27](../../pendientes.md#p-rep-27) y [REP-28](../../pendientes.md#p-rep-28).
 >
@@ -34,6 +39,12 @@
 ## Revisión del 2026-12-17
 
 ### Lo que hay hoy en el código (v0.0.178)
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).* Este apartado es de la v0.0.178, con el
+núcleo v0.2.26. Desde la v0.0.181, FEM2D y OGR Slip2D fijan los dos `ogr-core` **v0.2.36**; entre medias solo han
+entrado la v0.0.180 (Acerca de, instaladores, READMEs y cabeceras) y la v0.0.181 (el núcleo). Lo que se apoya en el
+núcleo (`DiscreteFunction`, `UndrainedDistanceToSlope` y `UndrainedDepthFromDatum` de D32) queda **a revisar al
+abrir**, y el resto se vuelve a mirar entonces.
 
 **El modelo: restricciones, juntas y fases**
 
@@ -70,6 +81,19 @@
   - Lo que confunde es el mensaje: `results/calculate.py` añade «the piece is the region of the assignment at
     …» también cuando la pieza es el modelo entero (`whole`). Con una sola región parece que la junta separa una
     pieza.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* **El caso de FEM2D se montó con otros
+    datos (N4)**, de `VER-XFM-15…/comparacion.md`:
+    - Se montó con la E del manual, 100 000 kPa (ν = 0,4). El modelo que se distribuye lleva **E = 2,5·10⁷ kPa y
+      ν = 0,25**.
+    - Con esos datos, el programa de referencia desliza con c = 100 kPa y reproduce su manual: a la cabeza llega
+      un 8 % de la velocidad de la base (|vx| 0,292 en la base y 0,0232 m/s en la cabeza).
+    - En FEM2D, con E = 100 000 kPa, la junta de c = 100 kPa no desliza (la cabeza recibe todo).
+    - **FEM2D no se ha repetido con los datos del modelo**: eso es REP-36, de la 052 (y la 038, D26, para el
+      deslizamiento).
+    - Lo que esta spec mira (T1.a) es la fase estática y el mensaje; los datos no cambian la restricción, así que
+      N4 no mueve D6. Pero si T1.a calcula el modelo, que sea con la E y la ν del modelo distribuido.
+    - Aparte, y ya en la comparación: con E = 100 000 kPa la fase dinámica no termina con c = 5 kPa, ni con c =
+      10 kPa y ks = 10⁷ (spec 038, robustez del motor).
 - **Insertar o borrar una fase con una interfaz o un pilote se rechaza** (REP-27, I-44).
   `model/stages.py::_each_stage_table` amplía las tablas por fase de asignaciones, condiciones, cargas,
   materiales, revestimientos, bulones, juntas, redes, flujo, dinámico y térmico, **pero no las de `interfaces`
@@ -157,6 +181,41 @@
   - Lo que «pierde el traductor» es del script de la reproducción (`_scripts/fea_a_fem2d.py`, que solo traduce
     la variación de E), fuera de este repositorio. Las unidades de esa variación son REP-10, de la 040.
 
+### Lo que el traductor deja aproximado en juntas y modelo
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).* El traductor de modelos de la reproducción
+(`_scripts/fea_a_fem2d.py`, fuera del repositorio; el recuento, en `_scripts/fea_a_fem2d_avisos.md`) deja como
+aproximados estos cuatro grupos (N12 del análisis). Ninguno bloquea la traducción. Leído el código de `ogr_fem2d`
+(v0.0.182), sin calcular nada:
+
+- **Los extremos de las juntas**: 42 modelos. El traductor los abre donde tocan el contorno exterior y los cierra
+  dentro, sin traducir la «condición de extremo» del programa de referencia. **Hueco solo del traductor.**
+  - FEM2D tiene los dos extremos de cada junta (`Joint.open_start`, `open_end`, `model/model.py:1186-1187`).
+  - Abrir un extremo dentro de un material no cambia nada (un solo sector), y por eso es un error
+    (`mesh/joints.py:23-27` y `183-185`; 015, D3). Que el traductor no lo abra ahí no aproxima nada.
+  - Lo que sí pierde es un extremo sobre un contorno libre interior, una excavación o un hueco: FEM2D lo abriría
+    (`mesh/joints.py:14-15`) y el traductor lo deja cerrado. Con D5, una junta creada con `add_joint` nacería
+    abierta ahí.
+  - 13 modelos de geotextiles llevan el mismo aviso para las juntas de sus caras.
+- **La presión del agua en la junta** (la opción PWP de la junta del programa de referencia): 4 modelos. **Por
+  aclarar en T1**: lo que FEM2D hace está claro, y lo que esa opción significa, no.
+  - FEM2D lleva siempre a la junta la presión del terreno, o la media de sus dos caras donde no es continua
+    (`engine/analysis.py:621-628`, `joint_pressures`; 036, D2). No hay interruptor por junta.
+  - El traductor avisa cuando la opción está puesta. No se sabe si en el programa de referencia significa lo mismo
+    que FEM2D ya hace, u otra presión.
+- **Los desplazamientos o restricciones por fase**: 17 modelos, y 10 más en los que cambian las restricciones de
+  una fase a otra. El traductor usa los de una sola fase en todas. **Hueco solo del traductor.**
+  - FEM2D los tiene por fase: `Condition` lleva `active` (restricción) y `factors` (desplazamiento impuesto) por
+    fase (`model/model.py:888-905`).
+- **Los revestimientos**: 16 modelos. El traductor supone qué es cada cifra de las propiedades del revestimiento y
+  no traduce su peso. **Hueco solo del traductor.**
+  - FEM2D tiene el peso de cada componente (`LinerComponent.unit_weight`, `model/model.py:963`).
+  - El revestimiento va sobre un tramo (`Liner.span`, `model/model.py:992-1000`). Por eso un modelo con una viga
+    sobre una línea que no es tramo de ningún contorno queda sin traducir (1 modelo); habría que dibujar ese tramo.
+
+Ninguno pide nada nuevo a esta spec. D5 ya cubre los extremos sobre un contorno libre interior. Agrupar los modelos
+sin traducir por la función de FEM2D que los bloquea es REP-38, de la 052.
+
 ### Las fuentes
 
 En `Referencias/Bibliografia` (índice en `00_LEEME.md`):
@@ -231,6 +290,9 @@ En `Referencias/Bibliografia` (índice en `00_LEEME.md`):
   - Se corrige el mensaje de `results/calculate.py`: con `whole`, «the model is free to move: …», sin «the
     piece is the region …».
   - Si T1 enseña que una junta sí parte la comprobación, se para y se reporta (regla 6).
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* N4 no cambia D6: es de los datos del
+    material (E = 2,5·10⁷ kPa y ν = 0,25 en el modelo distribuido, no 100 000 kPa), no de las restricciones. T1.a
+    usa esos datos si calcula la fase; la comparación del deslizamiento es REP-36 (052).
 - **D7. REP-27**: `_each_stage_table` amplía también `interfaces.installed`, `piles.installed` y
   `piles.head_loads`.
   - El test recorre todas las tablas por fase del modelo con un elemento de cada tipo: insertar y borrar una
@@ -366,7 +428,11 @@ y una que desliza, lo mismo que la junta conforme sobre la misma línea.
   - φ variable en Duncan-Chang, G = g p0′ en Cam-Clay y las variaciones nuevas, en *Define Materials* (D29, D30,
     D32);
   - las historias de las vigas junto a los puntos de historia del menú *Dynamic* (D21).
-- **D34. Versiones**, una por parte: A, B, C, D y E, con «(versión al abrirla)».
+- **D34. Versiones**, una por parte: A, B, C, D y E.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* Regla nueva: **las versiones se numeran
+    al abrir la spec, a partir de la que tenga `main` ese día** (hoy, v0.0.182), en el orden en que se cierran. Con
+    el de D1 (REP-27 antes, y las sesiones A y B; C y E; D): REP-27 es la v0.0.N, A la v0.0.N+1, B la v0.0.N+2, C la
+    v0.0.N+3, E la v0.0.N+4 y D la v0.0.N+5. Sin la versión puntual de REP-27, todas una menos.
 - **D35. Lo que no se toca**: OGR-Core, OGR-GUI y Slip2D. `DiscreteFunction` y `UndrainedDistanceToSlope` se usan
   como están. `rust/` tampoco: nada de esta spec lo pide.
 
@@ -508,3 +574,7 @@ que crea modelos con `project_new`; quien valida el motor.
 - [NECESITA ACLARACIÓN] **D30, el módulo volumétrico de Duncan-Chang en rotura**: ¿se busca una fuente, ahora que
   STR-15 lo pide, o se deja cerrado?
 - [NECESITA ACLARACIÓN] **D1**: ¿tres sesiones con una carpeta, o partirla en dos specs?
+- [NECESITA ACLARACIÓN] *Completado con la reproducción terminada (2026-12-29, sin aprobar).* **La opción PWP de
+  la junta** (4 modelos del traductor, arriba): ¿qué presión pone el programa de referencia con ella? Si no es la
+  que FEM2D ya pone (036, D2), es un hueco de FEM2D sin entrada. *Recomiendo*: mirarlo en T1 con su documentación y
+  no abrir nada sin un caso que lo pida.

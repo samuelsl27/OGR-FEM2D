@@ -3,6 +3,8 @@
 > **Borrador del 2026-12-17**, con D1–D35 de `spec.md` como propuestas. El qué y el porqué, en la spec; aquí, el
 > cómo: las fórmulas con su fuente o «por deducir», los módulos, el orden y los riesgos. Se revisa al abrirla,
 > con el OK de la propietaria.
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: versiones v0.0.N… en el orden (D34), la
+> máquina libre en los riesgos; N4 y N12 están en `spec.md`.
 
 JCZ es Jaeger, Cook y Zimmerman (2007); P&Z, Potts y Zdravković (1999); dB17, de Borst (2017); Z&T, Zienkiewicz y
 Taylor (2000). Convenio del motor: tracción positiva (regla 10).
@@ -17,6 +19,10 @@ Tres sesiones (D1), cada parte con su versión:
    que alguna fuente no da lo esperado: así se cierra pronto lo que no se hace.
 3. **Sesión 3, XFEM**: la parte D (D22–D27), de la identidad más sencilla (031-11, el SSR) a la que levanta una
    regla del acoplamiento (036-08).
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).* Las versiones se numeran al abrir la spec, a
+partir de la que tenga `main` ese día, en el orden en que se cierran las partes (D34): con este orden, REP-27 la
+v0.0.N, A la v0.0.N+1, B la v0.0.N+2, y en la sesión 2 la que se cierre primero de C y E, la siguiente.
 
 ## Formulación
 
@@ -153,4 +159,5 @@ está en Rust: si D31 sale adelante, esa parte se pasa a la 045 o se pregunta.
 - **Parte D**: cada negativa se levantó por algo; si una identidad no sale, se para y se reporta (regla 6).
 - **Las fuentes de E y C (Bandis, φ variable, G = g p0′, Hoek y Martin) sin leer**: si alguna no da lo que se
   espera, su decisión pasa a «cerrar» con el OK de la propietaria.
-- **La máquina**: los casos y la suite entera, con el equipo libre (la reproducción lo tiene cargado).
+- **La máquina**: los casos y la suite entera, con el equipo libre. *Completado con la reproducción terminada
+  (2026-12-29, sin aprobar)*: el lote del programa de referencia terminó y ya no carga el equipo (N14).

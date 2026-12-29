@@ -2,6 +2,8 @@
 
 > **Borrador del 2026-12-17**, con las decisiones propuestas D1–D19 de `spec.md` y el plan de `plan.md`. Se
 > ajustan al OK de la propietaria.
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: versiones v0.0.N…, núcleo v0.2.36 y lo
+> de N5, N6 y N12 en T1, T22 y T24.
 
 Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
 - este archivo y el changelog de su parte, al día;
@@ -20,13 +22,17 @@ Cada test lleva su cabecera y tiene dientes.
   - qué estado inicial hace que el exceso impuesto sea Terzaghi con p₀ uniforme (D6). Si no hay uno limpio, se
     propone cerrar 019-07 entera;
   - DA11, §2: unidades de ψ y de T, signos y g (D10);
-  - que el almacenamiento por elemento del núcleo v0.2.26 lo admite la llamada de `model/flow` (D5);
+  - que el almacenamiento por elemento del núcleo (llegó en la v0.2.26; FEM2D fija hoy la v0.2.36) lo admite la
+    llamada de `model/flow` (D5), y que `water_level_at` sigue con sus dos modos en la v0.2.36 (D3);
+  - *completado con la reproducción terminada (2026-12-29, sin aprobar)*: «Lo que hay hoy en el código» es de la
+    v0.0.178; se vuelve a mirar en la versión de `main` del día, también lo que la spec cita con archivo y línea
+    en «Lo que bloquea al traductor en el agua»;
   - qué leyes tienen E y ν constantes (D5);
   - si entra D19: la temperatura de un nudo con convección frente al tamaño de la malla, en un tubo con solución
     radial.
   - Si algo no sale como dicen las decisiones, se para y se reporta (regla 6).
 
-## Parte A — (versión al abrirla): el agua en el modelo
+## Parte A — v0.0.N: el agua en el modelo
 
 - [ ] T2. «Anillo entero» en el balance, las secciones, el caudal en un vértice y el agua almacenada: ventana,
   informe y API (D4), y en las líneas del calor; con su traducción. Test: el texto cambia con el tipo de análisis.
@@ -40,7 +46,7 @@ Cada test lleva su cabecera y tiene dientes.
 - [ ] T7. Los casos 022, 023 y 047 medidos con T5–T6. Si alguno sale de su tolerancia, se para y se reporta.
 - [ ] T8. El changelog; la suite; el commit.
 
-## Parte B — (versión al abrirla): la consolidación
+## Parte B — v0.0.N+1: la consolidación
 
 - [ ] T9. El origen de mv («dado» o «de la elasticidad») en `Hydraulic`, `core_properties` con Ss = γw (1/Eoed +
   n/Kw) y la negativa sin E constante (D5). Tests: Ss frente a la fórmula; la negativa; la regla 7.
@@ -54,7 +60,7 @@ Cada test lleva su cabecera y tiene dientes.
 - [ ] T14. La ventana y el informe de B (D12); `docs/motor/consolidacion.md` y `flujo.md`; el changelog; la
   suite; el commit.
 
-## Parte C — (versión al abrirla): el térmico
+## Parte C — v0.0.N+2: el térmico
 
 - [ ] T15. La temperatura con dos valores en un tramo (D9), en el modelo, `stage_conditions` y el diálogo. Tests:
   el campo lineal exacto (la parcela) y la regla 7.
@@ -65,18 +71,24 @@ Cada test lleva su cabecera y tiene dientes.
 - [ ] T18. El diálogo del agua que se hiela y el informe; `docs/motor/termico.md`; el changelog; la suite; el
   commit.
 
-## Parte D — (versión al abrirla): los casos y el cierre
+## Parte D — v0.0.N+3: los casos y el cierre
 
 - [ ] T19. El archivo en la versión 35 (D13): leer la 34, la huella, las ediciones y las operaciones de la API y el
   MCP con los campos nuevos.
 - [ ] T20. `pendientes.md`: las 11 entradas marcadas; 019-07, con lo que no se hizo cerrado y su porqué.
 - [ ] T21. Los criterios de finalización; el changelog; la suite; el commit.
 
-## Parte E — (versión al abrirla), solo si entran las dudas
+## Parte E — v0.0.N+4, solo si entran las dudas
 
 - [ ] T22. I-60 (D17): un material sin retención en un transitorio con θr = θs, y el aviso si se desatura. Test:
   el 043 sin retención igual que con ella, bit a bit.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: GW-17 frente al programa de referencia
+    solo a igual factor de tiempo (su modelo lleva k = 4,9·10⁻⁵, no la del manual: D17, N5). Lo que destraba en el
+    traductor no es criterio de esta tarea (D17).
 - [ ] T23. 018-08 (D18): el campo inicial desde un nivel freático. Test: un transitorio sin cambios en las
   condiciones, hidrostático, se queda en h = constante.
 - [ ] T24. 029-04 (D19), si ella lo pide, con la dependencia de la malla de T1 dicha con el resultado.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: si entra, EJ-THM-01 se vuelve a medir
+    en la clave y en el lateral (y = 1 m) frente a lo de N6 (D19), como comparación; el lateral, sin investigar
+    hasta hoy, se mira antes de dar una causa.
 - [ ] T25. Las entradas nuevas en `pendientes.md`; el changelog; la suite; el commit.

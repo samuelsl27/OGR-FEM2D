@@ -1,7 +1,10 @@
 # Spec 051 — Instaladores, al final de todo
 
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
-> decisiones van para el OK de la propietaria al abrirla.
+> decisiones van para el OK de la propietaria al abrirla. **Completado con la reproducción terminada (2026-12-29, sin
+> aprobar)**, con el §4 de `spec/analisis-reproduccion-2026-12-29.md` (lo caducado): lo que cambió la v0.0.180 en
+> los instaladores, el hijo congelado con el núcleo v0.2.36 y la regla de versiones (D9). La reproducción terminada
+> no le añade nada más.
 >
 > Es la última de las specs nuevas del plan de cierre (`spec/plan-de-cierre.md`, §1). Recoge 3 entradas de
 > `spec/pendientes.md`, las tres de la spec 032:
@@ -29,7 +32,7 @@
     - después, `check-rpm`, en un contenedor Fedora, y `release`;
   - la orden del agente, `.claude/commands/release.md`, y `docs/publicar.md`: preparar, la etiqueta y el push son
     de la propietaria;
-  - `tests/test_packaging_v0148.py`, 12 tests.
+  - `tests/test_packaging_v0148.py`, 12 tests (13 desde la v0.0.180, abajo).
 - **Windows, en este PC (v0.0.148)**:
   - el `.exe` (Inno Setup 6, 93 MB) comprobado entero con `check_installers.py --scope user`;
   - el `.msi` (WiX 7.0.1, 105 MB), construido e instalado, pero **con dos comprobaciones que fallan desde la app de
@@ -46,6 +49,20 @@
   (`spec/pedidos/pedido-ogr-core-2026-12-17.md`, punto 9; 006-08 y 032-12).
 - **OGR Slip2D** tiene los mismos `MSI_CULTURES` y su spec 011 («Instaladores», en su `spec/features/`) dice que
   el asistente «sale en español si Windows está en español». No dice si mira la interfaz o el formato regional.
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar)*: este apartado es de la v0.0.178. Entre medias
+han entrado la v0.0.180 y la v0.0.181:
+- **La v0.0.180 quita la institución del editor** (`docs/changelog/CHANGELOG_v0.0.180.md`): `PUBLISHER` de
+  `packaging/build.py`, `AppPublisher` de `windows/ogr-fem2d.iss` y `Manufacturer` de `windows/ogr-fem2d.wxs` son
+  ahora «Samuel Sáez López», y `packaging/README.txt`, `notices.py` y `macos/welcome.html` no nombran ninguna
+  institución. `test_packaging_v0148.py` gana `test_the_publisher_is_the_author_and_no_institution` (13 tests).
+  El `.exe` y el `.msi` comprobados en la v0.0.148 llevaban el editor anterior: lo que se comprobó con ellos (bajar
+  de versión, la carpeta con espacios y «ñ») se repite con los de ahora en la corrida a mano.
+- **La v0.0.181 sube el núcleo a la v0.2.36.** El hijo de un trabajo sigue sin resolverse allí: en la v0.2.36,
+  `ogr_core/api/jobs` sigue lanzando `sys.executable -m ogr_core.api.jobs.worker` y no mira `sys.frozen` (mirado en
+  el núcleo instalado el 2026-12-29). El punto 9 del pedido sigue haciendo falta, y `launcher.py` se queda (D7).
+- Lo demás (las herramientas, los tamaños, `release.yml`), **a revisar al abrir**: la v0.0.180 solo cambió la
+  cabecera de los flujos de la CI.
 
 ### Las fuentes
 
@@ -91,8 +108,10 @@
   - La spec termina con los cinco instaladores comprobados en una corrida a mano.
   - La etiqueta, el push y la versión de GitHub los decide la propietaria, con `docs/publicar.md`. Esta spec deja
     escritas las notas (`docs/notas/vX.Y.Z.md`) si ella da el número.
-- **D9. Versiones**: una, (versión al abrirla), y otra si la corrida a mano obliga a cambiar `packaging/` o
+- **D9. Versiones**: una, v0.0.N, y otra, v0.0.N+1, si la corrida a mano obliga a cambiar `packaging/` o
   `release.yml`.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: las versiones se numeran al abrir la
+    spec, a partir de la que tenga `main` ese día (el 2026-12-29, la v0.0.182).
 - **D10. Lo que no se toca**: OGR-Core, OGR-GUI y Slip2D. A Slip2D, solo la nota de D3.
 
 ## Contexto y objetivo

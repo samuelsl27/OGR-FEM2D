@@ -1,6 +1,7 @@
 # Tareas — Spec 051, instaladores
 
 > **Borrador del 2026-12-17**, con D1–D10 de `spec.md` y el plan de `plan.md`, para revisarlas al abrirla.
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: las versiones de las partes y T1.
 
 Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
 - este archivo y el changelog de su versión, al día;
@@ -16,17 +17,21 @@ Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
     se pregunta (D2);
   - la documentación de Microsoft sobre cómo elige Windows Installer una transformación de idioma incrustada:
     ¿la interfaz o el formato regional? (D3);
-  - si el núcleo fijado ya resuelve el hijo congelado (pedido a OGR-Core, punto 9; D7);
+  - si el núcleo fijado ya resuelve el hijo congelado (pedido a OGR-Core, punto 9; D7).
+    *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: la v0.2.36 no lo resuelve; se mira de
+    nuevo solo si la fijación ha subido;
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: el `.exe` y el `.msi` se comprueban otra
+    vez con el editor de la v0.0.180 (sin institución);
   - lo que midió la 039 (D10) del congelado de los casos.
 
-## Parte A — (versión al abrirla): la corrida a mano
+## Parte A — v0.0.N: la corrida a mano
 
 - [ ] T2. Con `main` subido (lo pide la propietaria), `release.yml` a mano. Lo que diga cada sistema, al changelog.
 - [ ] T3. Lo que falle, en `dev/051-instaladores`, hasta una corrida a mano en verde en los tres sistemas (D5).
   macOS, como en la 027 si no llega.
 - [ ] T4. El `.msi`: las dos comprobaciones en la CI y, si D4 lo pide, en un terminal normal de este PC.
 
-## Parte B — la misma versión (o la siguiente): el idioma y el tamaño
+## Parte B — la misma versión (o v0.0.N+1): el idioma y el tamaño
 
 - [ ] T5. El idioma del `.msi` según D3 y T1, con su test en `test_packaging_v0148.py`.
 - [ ] T6. La nota a Slip2D sobre el idioma, en `spec/pedidos/`, sin enviar (D3).

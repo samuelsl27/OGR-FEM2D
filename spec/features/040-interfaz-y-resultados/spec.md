@@ -1,7 +1,11 @@
 # Spec 040 — Interfaz y resultados
 
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
-> decisiones van para el OK de la propietaria al abrirla.
+> decisiones van para el OK de la propietaria al abrirla. **Completado con la reproducción terminada (2026-12-29, sin
+> aprobar)**, con el §4 de `spec/analisis-reproduccion-2026-12-29.md` (lo caducado: la ruta, el núcleo, las
+> versiones de D42) y el repaso de los 92 hallazgos de interfaz: tres que no tenían sitio en las decisiones (D1) y la
+> dependencia de D7 del punto 11 bis del pedido a OGR-Core (REP-02). La reproducción terminada no trae hallazgos de
+> interfaz nuevos: `_interfaz/hallazgos_fem2d.md` sigue siendo el del 2026-12-17, de I-01 a I-92.
 >
 > Es la tercera de las specs nuevas del plan de cierre (`spec/plan-de-cierre.md`, §1). Recoge:
 > - **19 entradas de `spec/pendientes.md`**: [005-01](../../pendientes.md#p-005-01),
@@ -14,11 +18,11 @@
 >   [033-19](../../pendientes.md#p-033-19), [036-11](../../pendientes.md#p-036-11),
 >   [037-01](../../pendientes.md#p-037-01), [037-03](../../pendientes.md#p-037-03),
 >   [037-04](../../pendientes.md#p-037-04) y [037-05](../../pendientes.md#p-037-05).
-> - **12 de la reproducción** de los ejemplos del programa de referencia (`Referencias/Ejemplos/Reproduccion_RS2`,
->   fuera del repositorio; su `00_NECESIDADES.md`, §3 y §4): [REP-10](../../pendientes.md#p-rep-10) y
->   [REP-15](../../pendientes.md#p-rep-15), de prioridad alta, y los diez temas de interfaz
->   [REP-16](../../pendientes.md#p-rep-16) a [REP-25](../../pendientes.md#p-rep-25), con 74 hallazgos I-NN distintos
->   dentro (los de su `_interfaz/hallazgos_fem2d.md`).
+> - **12 de la reproducción** de los ejemplos del programa de referencia
+>   (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`, fuera del repositorio; su `00_NECESIDADES.md`, §3 y §4):
+>   [REP-10](../../pendientes.md#p-rep-10) y [REP-15](../../pendientes.md#p-rep-15), de prioridad alta, y los diez
+>   temas de interfaz [REP-16](../../pendientes.md#p-rep-16) a [REP-25](../../pendientes.md#p-rep-25), con 74
+>   hallazgos I-NN distintos dentro (los de su `_interfaz/hallazgos_fem2d.md`).
 >
 > **Es demasiado grande para una sesión.** D2 propone partirla en cuatro (040a a 040d) con esta carpeta como
 > propuesta común: la prioridad alta primero (REP-10, REP-15, REP-16, REP-17 y lo que la reproducción marcó en
@@ -30,6 +34,11 @@
 
 Comprobado leyendo el código; las rutas son de `ogr_fem2d/`. Lo que la reproducción vio y el código no explica
 va a T1 para reproducirlo antes de tocar nada (regla 6).
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar)*: entre la v0.0.178 y hoy solo han entrado la
+v0.0.180 (sin institución en «Acerca de», los instaladores, los READMEs y las cabeceras) y la v0.0.181 (núcleo
+`ogr-core` v0.2.36, antes v0.2.26). Ninguna toca lo que se dice abajo, salvo la versión del núcleo de la paleta
+(REP-25); aun así, este apartado se vuelve a mirar al abrir cada parte.
 
 **Unidades (REP-10, REP-21, 018-15)**
 
@@ -225,8 +234,9 @@ va a T1 para reproducirlo antes de tocar nada (regla 6).
 - **Las ventanas de guardar y abrir** pasan «» como carpeta en los trece sitios: abren donde diga Qt, no en la
   del modelo (I-10).
 - **Cada material nuevo nace `#d4a373`** (`model/model.py`, `Material.color`; I-33).
-  - **El núcleo fijado ya trae la paleta**: `ogr_core.materials.palette.next_material_color`, en la v0.2.26.
-    Slip2D la usa desde su D297.
+  - **El núcleo fijado ya trae la paleta**: `ogr_core.materials.palette.next_material_color`, desde la v0.2.26.
+    Slip2D la usa desde su D297. *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: sigue en la
+    v0.2.36, la fijada desde la v0.0.181 (mirado en el núcleo instalado el 2026-12-29).
 - **Lo térmico**:
   - borrar una condición térmica cierra el diálogo (`ThermalConditionsDialog._delete`; I-86);
   - una función de tiempo nueva trae puntos de verdad y no un texto de ayuda (I-87).
@@ -278,6 +288,16 @@ aplicación, en EJ-THM-01, THM-01, THM-05, THM-15 y XFM-15. Sus defectos son I-7
     - I-19 (016-07, 016-11): lo decide la propietaria (§6 de `00_NECESIDADES.md`).
   - **REP-11 (I-69) y REP-13 (I-62)** vienen marcados «040/042». No se dieron a esta spec: son valores por defecto
     del modelo y se proponen para la 042 (duda 2).
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: repasados los 92 hallazgos de
+    `_interfaz/hallazgos_fem2d.md` contra esta spec y el reparto de `00_NECESIDADES.md`, todos tienen sitio salvo
+    tres, que se asignan aquí:
+    - **I-01** (File > New crea el modelo sin preguntar; gravedad «ninguna», anotado por completitud, y la
+      referencia hace lo mismo): no pide nada y se cierra sin hacer, diciéndolo en el cierre de REP-25;
+    - **I-11** (la leyenda no dice si γ_max es la ingenieril, REP-22): ya resuelto, γ_max dice «engineering» en su
+      nombre (arriba, «Interpretar y resultados»); se marca en el cierre de REP-22 sin cambiar nada;
+    - **I-72** (en un modelo imperial, la permeabilidad, la propiedad hidráulica del flujo, las condiciones de flujo,
+      el rótulo «H=» del lienzo y la nota «per metre» de Project Settings siguen en SI, caso SLP-36; REP-21): estaba
+      descrito arriba («Unidades») pero ninguna decisión lo nombraba; va en la auditoría de D4.
 - **D2. Partirla en cuatro sesiones**, con esta carpeta como propuesta común y una subcarpeta de tareas por
   sesión al abrir cada una:
   - **040a** (A y B): lo que engaña y los mensajes. **Va primero**;
@@ -339,6 +359,13 @@ aplicación, en EJ-THM-01, THM-01, THM-05, THM-15 y XFM-15. Sus defectos son I-7
   - **Usa la misma función de reglas que el arranque**: la de la 038, D24 (REP-04). **Depende de ella.** Si la 038
     no la ha hecho al abrir la 040a, la ventana usa `project_validate`, y lo que solo ve el arranque sale al
     calcular.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: **depende también de REP-02** (I-75).
+    Mientras los `details` de un rechazo lleven objetos `Problem`, el proceso del trabajo cae al escribir su resultado
+    y la ventana solo dice «ended without saying why», sin nada que enseñar. FEM2D deja de pasar `Problem` en la 038
+    (D22); en el núcleo, `_write_json` (`ogr_core/api/jobs/worker.py`) sigue en la v0.2.36 llamando a `json.dumps` sin
+    tratar lo que no sabe serializar (mirado en el núcleo instalado el 2026-12-29), así que **el punto 11 bis del
+    pedido a OGR-Core** (`spec/pedidos/pedido-ogr-core-2026-12-17.md`) sigue haciendo falta. El test de D7 con un
+    rechazo del arranque se escribe con la 038 hecha, o lo dice.
   - *Alternativa*: un cuadro de mensaje con el primer problema y un botón «Ver todos».
 - **D8. Refrescar la ventana nunca lanza (I-12, I-41)**:
   - `MainWindow.refresh` recoge el `ModelError` del estado de la malla;
@@ -569,6 +596,9 @@ aplicación, en EJ-THM-01, THM-01, THM-05, THM-15 y XFM-15. Sus defectos son I-7
   - Mientras no llegue, lo de aquí funciona sin ello (D4, D15, D28) o con su alternativa (D23).
 - **D42. Versiones**: una por parte y en el orden de D1, «(versión al abrirla)». Cada parte con su suite entera y
   su commit. Si se parte (D2), cada sesión numera las suyas.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: las versiones se numeran al abrir la spec
+    (o cada sesión, si se parte), a partir de la que tenga `main` ese día: v0.0.N, v0.0.N+1… El 2026-12-29, `main`
+    está en la v0.0.182.
 - **D43. Lo que no se toca**: el motor (salvo los códigos de los avisos térmicos, D11, y lo que D10 encuentre, que
   va a la 038), OGR-Core, OGR-GUI y Slip2D. Las reglas de validar son de la 038 (D24 de la 038).
 

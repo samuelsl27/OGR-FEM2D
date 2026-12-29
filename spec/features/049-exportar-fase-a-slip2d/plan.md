@@ -1,7 +1,8 @@
 # Plan — Spec 049, exportar una fase al `.ogr` de OGR Slip2D
 
-> **Borrador del 2026-12-17**, con las decisiones de `spec.md` aún sin el OK de la propietaria. El qué y el
-> porqué, en la spec; aquí, el cómo: los módulos, el orden y los riesgos.
+> **Borrador del 2026-12-17**, completado con la reproducción terminada (2026-12-29, sin aprobar) en el riesgo del
+> núcleo. Con las decisiones de `spec.md` aún sin el OK de la propietaria. El qué y el porqué, en la spec; aquí,
+> el cómo: los módulos, el orden y los riesgos.
 
 ## Enfoque
 
@@ -52,8 +53,10 @@ apertura, invertidos.
 
 ## Riesgos
 
-- **Que el `Project` del núcleo v0.2.26 no pueda guardar algo** que Slip2D (v0.2.30) espera, o al revés. El
-  pedido de D12 lo pregunta; T1 abre en Slip2D un `.ogr` escrito aquí.
+- **Que el `Project` del núcleo que fija FEM2D no pueda guardar algo** que Slip2D, con el suyo, espera, o al revés.
+  El pedido de D12 lo pregunta; T1 abre en Slip2D un `.ogr` escrito aquí. *Completado con la reproducción terminada
+  (2026-12-29, sin aprobar)*: hoy los dos fijan `ogr-core` v0.2.36 (antes decía v0.2.26 aquí y v0.2.30 en Slip2D),
+  así que el riesgo queda en que, al abrir la spec, fijen versiones distintas; T1 lo mira en los dos `pyproject.toml`.
 - **El TPS con miles de puntos** (D7) puede ser lento o mal condicionado en Slip2D. T1 mide el tamaño razonable.
 - **La geometría de la unión** (D4) puede dejar vértices muy próximos o tramos degenerados que el núcleo
   rechace al resolver las regiones. Se limpian con la tolerancia de la apertura (`_key`, `snap`).

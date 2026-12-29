@@ -3,6 +3,10 @@
 > **Borrador del 2026-12-17**, con las decisiones propuestas D1–D12 de `spec.md` (sin el OK de la propietaria). El
 > qué y el porqué, en la spec; aquí, el cómo. **Espera al punto 4 del pedido a OGR-Core** (018-09): lo que sigue
 > supone una interfaz del núcleo que aún no existe, y se ajusta a la que llegue.
+>
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: las versiones, numeradas al abrir la spec
+> (A, v0.0.N; B, v0.0.N+1; spec D10), y las comparaciones de D8 con sus datos (EJ-UNS-01 y SLP-120, en la spec).
+> El núcleo fijado hoy es `ogr-core` v0.2.36, y en él `TransientStage` sigue con un solo `bcs` por etapa.
 
 ## Formulación
 
@@ -39,8 +43,8 @@ núcleo (`results/flow.Balance`).
 
 | Parte | Archivos |
 |---|---|
-| A | `pyproject.toml` y el `.venv` (la fijación del núcleo, en su propio commit, antes); `model/model.py` (`FlowCondition.function`), `model/flow.py` (`stage_conditions`, `_transient_flows`: la condición con su función al núcleo), `model/ogr_file.py` (versión del archivo), `model/fingerprint.py`, `model/edit.py`, `api/ops/flow.py`, `mcp/`, `gui/dialogs/flow.py`, `gui/i18n/`, `model/report_messages.py`, `docs/motor/flujo.md` |
-| B | `validacion/casos/` (SLP-120 caso 2, la columna de Duhamel), `spec/features/048-…/comprobaciones/`, `spec/pendientes.md` |
+| A (v0.0.N) | `pyproject.toml` y el `.venv` (la fijación del núcleo, en su propio commit, antes); `model/model.py` (`FlowCondition.function`), `model/flow.py` (`stage_conditions`, `_transient_flows`: la condición con su función al núcleo), `model/ogr_file.py` (versión del archivo), `model/fingerprint.py`, `model/edit.py`, `api/ops/flow.py`, `mcp/`, `gui/dialogs/flow.py`, `gui/i18n/`, `model/report_messages.py`, `docs/motor/flujo.md` |
+| B (v0.0.N+1) | `validacion/casos/` (SLP-120 caso 2, la columna de Duhamel), `spec/features/048-…/comprobaciones/`, `spec/pendientes.md` |
 
 ## El orden
 

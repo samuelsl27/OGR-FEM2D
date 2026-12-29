@@ -2,6 +2,7 @@
 
 > **Borrador del 2026-12-17**, con las decisiones de `spec.md` y el plan de `plan.md`, sin el OK de la
 > propietaria.
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: las versiones, v0.0.N… (D10).
 
 Pequeñas y verificables, ordenadas por dependencia. Al terminar cada parte:
 - este archivo y el changelog de su parte, al día;
@@ -20,7 +21,7 @@ Cada test lleva su cabecera y tiene dientes.
     tolerancias, **antes de medir**;
   - si algo no sale como dicen la spec o el plan, se para y se reporta (regla 6).
 
-## Parte A — (versión al abrirla): el modelo y las muestras
+## Parte A — v0.0.N: el modelo y las muestras
 
 - [ ] T2. El `id` de las cargas y de las condiciones de flujo; el archivo (versión nueva, ids al leer las de
   antes), con sus tests (RF-5).
@@ -31,12 +32,12 @@ Cada test lleva su cabecera y tiene dientes.
   tests y el de la regla 7.
 - [ ] T6. Changelog; suite; commit.
 
-## Parte B — (versión al abrirla): la ventana, la API y el informe
+## Parte B — v0.0.N+1: la ventana, la API y el informe
 
 - [ ] T7. El diálogo de variables con los objetos nuevos (D9), con su traducción.
 - [ ] T8. La API y el MCP; el informe. Changelog; suite; commit.
 
-## Parte C — (versión al abrirla): el caso y el cierre
+## Parte C — v0.0.N+2: el caso y el cierre
 
 - [ ] T9. El caso de D8 dentro de tolerancia, en el banco.
 - [ ] T10. Un ejemplo de talud con Δh y el SSR (sin referencia, D8), con su cifra en el changelog.

@@ -2,6 +2,9 @@
 
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
 > decisiones van para el OK de la propietaria al abrirla.
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**, de
+> `spec/analisis-reproduccion-2026-12-29.md`:
+> N5 en D17, N6 en D19, lo que bloquea al traductor en el agua (N12) en su apartado; núcleo, ruta y versiones al día.
 >
 > Recoge **11 entradas** de `spec/pendientes.md`:
 > - las 10 de su tabla en `spec/plan-de-cierre.md`, §1: [010-11](../../pendientes.md#p-010-11),
@@ -10,9 +13,9 @@
 >   [019-12](../../pendientes.md#p-019-12), [020-03](../../pendientes.md#p-020-03),
 >   [029-03](../../pendientes.md#p-029-03), [034-04](../../pendientes.md#p-034-04) y
 >   [034-05](../../pendientes.md#p-034-05);
-> - una de la reproducción de los ejemplos del programa de referencia (`Referencias/Ejemplos/Reproduccion_RS2`,
->   fuera del repositorio; su `00_NECESIDADES.md`): [REP-29](../../pendientes.md#p-rep-29), el caudal de un pozo
->   axisimétrico (GW-15).
+> - una de la reproducción de los ejemplos del programa de referencia
+>   (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`, fuera del repositorio; su `00_NECESIDADES.md`):
+>   [REP-29](../../pendientes.md#p-rep-29), el caudal de un pozo axisimétrico (GW-15).
 >
 > La reproducción pone además bajo 034-04 y 034-05 su hallazgo **I-60** (la retención que se exige en un
 > transitorio saturado, GW-17). **No es lo mismo** (abajo, «Lo que hay hoy»): va a «Dudas abiertas» como entrada
@@ -24,6 +27,12 @@
 ## Revisión del 2026-12-17
 
 ### Lo que hay hoy en el código (v0.0.178)
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).* Este apartado es de la v0.0.178, con el
+núcleo v0.2.26. Desde la v0.0.181, FEM2D y OGR Slip2D fijan los dos `ogr-core` **v0.2.36**; entre medias solo han
+entrado la v0.0.180 (Acerca de, instaladores, READMEs y cabeceras) y la v0.0.181 (el núcleo). Lo que dependa del
+núcleo (`water_level_at`, el almacenamiento por elemento) queda **a revisar al abrir**, y el resto se vuelve a
+mirar entonces.
 
 **El agua en el modelo**
 
@@ -39,9 +48,10 @@
     `test_water_identities_v0031.py`, `test_water_pressure_v0032.py`, `test_water_field_v0032.py`.
 - **El agua de la grieta** (020, D3): `model/cracks.py`, `properties()`, con los cinco modos de `CRACK_WATERS`
   (`model/model.py`: seca, llena, en porcentaje, bajo una cota, a una profundidad).
-  - El `TensionCrackProperties.water_level_at` del núcleo (v0.2.26) **ya tiene** `USE_WATER_TABLE` y
-    `USE_PIEZOMETRIC`, con un `water_table` y un diccionario `piezos` de objetos con `.polyline`. `properties()`
-    no se los pasa.
+  - El `TensionCrackProperties.water_level_at` del núcleo (leído en la v0.2.26; hoy se fija la v0.2.36: a
+    revisar al abrir) **ya tiene** `USE_WATER_TABLE` y `USE_PIEZOMETRIC`, con un `water_table` y un diccionario
+    `piezos` de objetos con `.polyline`. `properties()` no se los pasa. (Los dos modos siguen en
+    `ogr_core/geometry/tension_crack.py` de la v0.2.36 instalada, leído el 2026-12-29; la llamada, a revisar.)
   - Si la superficie no cubre la x de la grieta, el núcleo devuelve el fondo de la grieta: **seca, sin decirlo**.
     Eso choca con la 010, D11 (una superficie que no cubre impide el cálculo).
   - Al abrir un `.ogr` de Slip2D esos dos modos «no vienen, y se dice» (020, D20).
@@ -98,6 +108,45 @@
 - **029-04**: EJ-THM-01 se puede montar hoy con los tubos como huecos pequeños, con la convección en su contorno.
   La reproducción usó una cortina continua. I-85 (una condición no cubre un contorno cerrado entero) lo hace
   pesado: dos condiciones por tubo.
+
+### Lo que bloquea al traductor en el agua
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).* El traductor de modelos de la reproducción
+(`_scripts/fea_a_fem2d.py`, fuera del repositorio; el recuento, en `_scripts/fea_a_fem2d_avisos.md`) deja sin
+traducir cuatro grupos que tocan al agua (N12 del análisis). Leído el código de `ogr_fem2d` (v0.0.182), sin
+calcular nada, esto es lo que es hueco de FEM2D y lo que es solo del traductor:
+
+- **Retención obligatoria en el transitorio**: 26 modelos, y el traductor los bloquea. **Hueco de FEM2D**: es I-60.
+  `model/flow.py:441-445` (`_refuse_materials`, 018, D3) pide la retención de todo material de un transitorio. Lo
+  trata D17.
+- **Condiciones de filtración que cambian en fases posteriores**: 26 modelos, bloqueados. **Hueco solo del
+  traductor.**
+  - FEM2D las tiene: `FlowCondition` lleva `active` y `values` por fase (`model/model.py:813-826`).
+  - Cada fase del transitorio monta las suyas con `stage_conditions(ctx, fm, k)` (`model/flow.py:492-495`), y el
+    permanente igual (línea 559).
+  - Lo que FEM2D no tiene es la condición que cambia **dentro** de una fase: la «altura total en el tiempo» del
+    programa de referencia, 22 modelos, también bloqueados. Es 018-09: el núcleo sigue con un solo `bcs` por
+    `TransientStage` (punto 4 del pedido a OGR-Core; spec 048). Fuera de esta spec.
+- **Agua embalsada** (los bloques `pondedwaterload` y `pondedinitialstress` del motor de referencia): 25 modelos.
+  El traductor no los bloquea: los traduce sin esa agua. **Hueco solo del traductor.**
+  - FEM2D la tiene desde la 010 (D4): `model/water.py:40-47` y `_ponded` (línea 361), llamada en la línea 281.
+  - La embalsa el nivel freático de la fase: solo un nivel freático embalsa (`WaterSurface`,
+    `model/model.py:726-731`).
+  - Con filtración por elementos finitos, una altura total sobre el terreno no carga si ningún nivel freático la
+    embalsa, y el resultado lo dice (017, D12; `_unponded_heads`, `model/translate.py:674`). El traductor tendría
+    que dar ese nivel.
+  - D2 cambia cómo se integra esa carga, no si existe.
+- **Resistencia no saturada φ_b**: 20 modelos. El traductor no los bloquea: los traduce sin φ_b y lo avisa como
+  aproximado. **Hueco de FEM2D**, y cerrado sin hacer por la propietaria el 2026-12-17 (018-05).
+  - La resistencia no saturada de FEM2D es la χ de Bishop y sus variantes (`CHI_METHODS`,
+    `model/model.py:305-309`; el campo `chi`, línea 502).
+  - Solo vale con la presión del flujo (`model/model.py:2744`).
+  - Al abrir un `.ogr` de Slip2D, φ_b «no viene, y se dice» (`model/import_slip2d.py:424-425`).
+  - No entra en esta spec salvo que ella lo pida: el dato nuevo es solo el recuento.
+
+Los ejemplos que da el recuento para los tres primeros grupos son modelos de VER-SLP-120 (desembalse rápido, la
+spec 048), y de VER-SLP-111 en el agua embalsada. Agrupar los 50 modelos sin traducir por la función de FEM2D que
+los bloquea es REP-38, de la 052.
 
 ### Las fuentes
 
@@ -172,7 +221,8 @@ Ya en `Bibliografia`, y leídas por las specs que se citan:
   - **E y ν, los de la ley**: elástica, Mohr-Coulomb, Drucker-Prager y Hoek-Brown. Una ley sin E constante
     (Duncan-Chang, Cam-Clay, Hardening Soil y las demás de la 022 a la 026) **se niega con su motivo**.
   - Con E variable con la profundidad (020, D13), un mv por elemento: el núcleo tiene el almacenamiento por
-    elemento desde la v0.2.26. T1 comprueba que la llamada lo admite; si no, se niega.
+    elemento desde la v0.2.26 (hoy se fija la v0.2.36: a revisar al abrir). T1 comprueba que la llamada lo
+    admite; si no, se niega.
   - **Regla 12**: con el resultado, «mv de la elasticidad: 1/Eoed con E y ν del material de la fase».
   - En dos dimensiones el desacoplado no es el acoplado (no tiene el efecto de Mandel y Cryer). Se dice en la
     ayuda; CON-08 sería una comparación con el 049, no una validación.
@@ -250,10 +300,12 @@ Ya en `Bibliografia`, y leídas por las specs que se citan:
     y la curva desde la retención, y el exceso inicial si D6 sigue.
   - La huella, las ediciones y las operaciones de la API y el MCP, con ellos.
 - **D14. Nada que pedir a OGR-Core; `rust/` no cambia.** `water_level_at` ya tiene los dos modos. El almacenamiento
-  por elemento llegó en la v0.2.26. θ por triángulo ya se guarda. Las cargas, el acoplamiento y el calor están en
-  Python para las dos variantes.
-- **D15. Versiones**: una por parte, **A**, **B**, **C** y **D** («(versión al abrirla)»), y **E** si entra algo
-  de las dudas.
+  por elemento llegó en la v0.2.26 (FEM2D fija hoy la v0.2.36: a revisar al abrir). θ por triángulo ya se
+  guarda. Las cargas, el acoplamiento y el calor están en Python para las dos variantes.
+- **D15. Versiones**: una por parte, **A**, **B**, **C** y **D**, y **E** si entra algo de las dudas.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* Regla nueva: **las versiones se numeran
+    al abrir la spec, a partir de la que tenga `main` ese día** (hoy, v0.0.182). A es la v0.0.N, B la v0.0.N+1, C
+    la v0.0.N+2, D la v0.0.N+3 y E, si entra, la v0.0.N+4.
 - **D16. Lo que no se toca**: OGR-Core, OGR-GUI y OGR Slip2D. La cavitación y el caudal del exceso (019-07) se
   cierran; 019-11 sigue cerrada.
 
@@ -265,6 +317,23 @@ Ya en `Bibliografia`, y leídas por las specs que se citan:
   - Si al final de una fase algún punto de ese material tiene succión, el cálculo lo dice y pide la retención.
   - La ley «simple» y la retención en tabla siguen fuera (018, D6).
   - *Alternativa*: mantener la 018, D3, y cerrar I-60.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* **GW-17, caso 1 (N5)**, de
+    `VER-GW-17…/comparacion.md`:
+    - El modelo distribuido del programa de referencia lleva **k = 4,9·10⁻⁵ m/s**, no el 10⁻⁵ del manual.
+    - Sus resultados cuadran con Cv ≈ 4,995·10⁻⁴ m²/s y no con el 1,019·10⁻⁴ del manual. Ese Cv es una
+      deducción de la reproducción: sale de esa k y de la pendiente 0,01 1/kPa de su curva de contenido de agua.
+    - FEM2D (caso 043) se montó con los datos del manual y cumple Terzaghi con un error de 0,34 % de P o menos.
+      La referencia, frente a Terzaghi con su propio Cv, da hasta un 2,27 % de P.
+    - **Con el programa de referencia solo se compara a igual factor de tiempo**, nunca a igual t.
+    - El caso 2 (drena solo por arriba) sí usa la k del manual, y FEM2D no lo tiene montado.
+    - Para D17 no cambia nada: el test de T22 compara el 043 consigo mismo, con retención y sin ella. Revisar qué
+      datos del manual no casan con los del modelo distribuido es REP-37, de la 052.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* **El traductor (N12)**: los 26 modelos
+    transitorios que no traduce por I-60 son los que da arriba «Lo que bloquea al traductor en el agua».
+    - D17 sola los destraba solo si sus materiales siguen saturados. Si alguno se desatura, el aviso de D17 pide
+      la retención, y la ley «simple» y la tabla que usa el programa de referencia siguen fuera (018, D6).
+    - Los ejemplos del recuento son desembalses (VER-SLP-120), donde el nivel baja. Cuántos de los 26 quedan
+      saturados no se sabe, y no se supone: lo dirá REP-38 (052).
 - **D18. 018-08: el transitorio desde un nivel freático.**
   - `FLOW_INITIALS` gana `"water_table"`: h = y_nf(x) en cada nudo, la carga hidrostática bajo el nivel y la
     succión hidrostática encima. Va al núcleo como `initial_head`, como la altura uniforme.
@@ -276,6 +345,27 @@ Ya en `Bibliografia`, y leídas por las specs que se citan:
   - Los tubos de EJ-THM-01 se pueden dibujar hoy como huecos con la convección en su contorno: eso es lo fiel.
     Lo que lo hace pesado es I-85, de la spec 040.
   - *Alternativa*: hacerla, con la dependencia de la malla dicha con el resultado y EJ-THM-01 como comparación.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* 029-04 la cerró la propietaria. **Lo
+    nuevo es el dato medido (N6)**, para que ella decida (D-C del análisis). Espesor helado (T ≤ −2 °C) en la clave
+    del túnel a los 30, 80 y 130 días, de `EJ-THM-01…/comparacion.md`:
+
+    | | 30 días | 80 días | 130 días |
+    |---|---:|---:|---:|
+    | El programa de referencia (calculado, tubos separados) | 0,83 m | 2,03 m | 3,06 m |
+    | FEM2D, cortina continua | 0,95 m | 2,36 m | 3,37 m |
+    | Publicado (Yan et al. 2019, simulación; el manual da lo mismo) | 0,7 m | 2,0 m | 3,0 m |
+    | En obra (Yan et al. 2019) | — | — | 2,6–4,1 m |
+
+    - El montaje de FEM2D es una aproximación: los 47 tubos son un anillo con convección y h repartida (19,46
+      W/m²/°C), y una sola capacidad calorífica (la no congelada, 2,09·10⁶; la referencia usa 2,8·10⁶ congelado).
+    - En la clave, FEM2D da un 10–16 % más que la referencia calculada. Es lo que se espera de una cortina
+      continua: no hay suelo caliente entre los tubos que retrase la unión de los cilindros helados.
+    - **En el lateral (y = 1 m) la diferencia es mayor**: la referencia da 0,59 / 1,52 / 2,59 m y FEM2D 1,39 /
+      2,35 / 3,41 m. **No se ha investigado**; en la referencia los tubos están separados.
+    - El dato no dice si la convección en un nudo cerraría esa diferencia. Para saberlo habría que hacerla o dibujar
+      los tubos como huecos (arriba). Todo es comparación, nunca valor esperado (AGENTS.md).
+    - Yan et al. (2019) no está en `Bibliografia` (abajo, «Las fuentes»): sus cifras vienen de la comparación de la
+      reproducción.
 
 ## Contexto y objetivo
 
@@ -397,3 +487,10 @@ helado; el agente vía MCP, que lee las unidades de la API.
   pide al núcleo, como decía su cierre, y es una opción más del campo inicial.
 - [NECESITA ACLARACIÓN] **029-04** (EJ-THM-01), cerrada sin fuente. ¿Entra con D19? *Recomiendo*: no; dibujar los
   tubos como huecos, y aligerar I-85 en la 040.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* Con el dato de N6 (D19): la cortina
+    continua da en la clave un 10–16 % más que la referencia, y en el lateral bastante más, sin investigar. La
+    recomendación no cambia; lo que cambia es que la diferencia ya está medida.
+- [NECESITA ACLARACIÓN] *Completado con la reproducción terminada (2026-12-29, sin aprobar).* **φ_b (018-05)**,
+  cerrada sin hacer por la propietaria el 2026-12-17. El traductor la deja fuera en 20 modelos (arriba, «Lo que
+  bloquea al traductor en el agua»). ¿Sigue cerrada? *Recomiendo*: sí. El recuento es el único dato nuevo, y la
+  048 ya deja fuera el caso 3 de SLP-120 por lo mismo.

@@ -2,6 +2,7 @@
 
 > **Borrador del 2026-12-17**, con las decisiones propuestas D1–D7 de `spec.md` y el plan de `plan.md`. Se ajustan
 > al OK de la propietaria.
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: la versión, v0.0.N (D6).
 
 Pequeñas y verificables. Al terminar:
 - este archivo y el changelog, al día;
@@ -22,7 +23,7 @@ Cada test lleva su cabecera y tiene dientes.
   - Leer P&Z cap. 10 por si trae algo de Cam-Clay acoplado.
   - Si algo no sale como dice D3, se para y se reporta (regla 6).
 
-## Parte única — (versión al abrirla)
+## Parte única — v0.0.N
 
 - [ ] T2. Quitar la negativa `cam_clay` del acoplamiento (D2). Los tests que la exigían pasan a exigir el cálculo; la
   negativa del SSR, los infinitos, las variaciones y los valores por punto sigue con su test (RF-4).

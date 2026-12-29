@@ -8,12 +8,20 @@
 > 019 sí (uso típico, con caso); SSR y el resto, cerrar». Esta spec hace el acoplamiento. El SSR, los elementos
 > infinitos, las variaciones con la profundidad y los valores por punto se cierran sin hacer al cerrarla.
 >
-> La reproducción de los ejemplos del programa de referencia (`Referencias/Ejemplos/Reproduccion_RS2`, fuera del
-> repositorio) no trae nada para esta spec: ningún caso suyo combina Cam-Clay con consolidación.
+> La reproducción de los ejemplos del programa de referencia (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`,
+> fuera del repositorio) no trae nada para esta spec: ningún caso suyo combina Cam-Clay con consolidación.
+>
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: solo lo caducado (la ruta, la versión y
+> «Lo que hay hoy», a revisar al abrir). La reproducción terminada no cambia lo de arriba: en sus comparaciones, el
+> único caso con Cam-Clay sigue siendo STR-13, el triaxial drenado.
 
 ## Revisión del 2026-12-17
 
 ### Lo que hay hoy en el código (v0.0.178)
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).* Este apartado es de la v0.0.178. Entre medias
+solo han entrado la v0.0.180 (Acerca de, instaladores, READMEs y cabeceras) y la v0.0.181 (el núcleo pasa a
+`ogr-core` v0.2.36, el mismo que fija OGR Slip2D); nada de aquí depende del núcleo. Se vuelve a mirar al abrir.
 
 - **Cam-Clay modificado** (spec 023): `engine/reference/cam_clay.py`, `ModifiedCamClay`, tipo 7.
   - **Solo en Python** (`PYTHON_ONLY`, 023, D1): la variante compilada delega en la referencia. Llevarla a Rust
@@ -81,8 +89,10 @@
   en el lado seco. En una carga no drenada de una arcilla muy sobreconsolidada puede pasar; se dice como hoy.
 - **D5. El solver sin búsqueda lineal** (019, D12) con una elástica no lineal. Si T1 enseña que la fase acoplada
   con Cam-Clay necesita escalones mucho más pequeños que el drenado, se dice en la ayuda. No se cambia el solver.
-- **D6. Versiones**: una sola, **(versión al abrirla)**: la negativa, los tests, el caso y el cierre. No toca
-  `rust/` ni el archivo (no hay campos nuevos).
+- **D6. Versiones**: una sola, **v0.0.N**: la negativa, los tests, el caso y el cierre. No toca `rust/` ni el
+  archivo (no hay campos nuevos).
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* Regla nueva: **las versiones se numeran
+    al abrir la spec, a partir de la que tenga `main` ese día** (hoy, v0.0.182).
 - **D7. Lo que no se toca**: OGR-Core, OGR-GUI y OGR Slip2D. Llevar Cam-Clay a Rust es de la spec 045.
 
 ## Contexto y objetivo

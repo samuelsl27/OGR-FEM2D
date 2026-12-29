@@ -4,6 +4,10 @@
 > ficha a ficha. **Nada de esto está aprobado**: la sesión que resuelva la spec la comprueba en T1 y la propietaria
 > la aprueba. Las fichas están fuera del repositorio (`Referencias/Ejemplos/Casos_por_problema`); aquí solo va la
 > propuesta, y al cerrar la spec el resultado pasa a `spec/pendientes.md`, §«Fichas».
+>
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: las fichas con un SRF de la referencia en
+> duda o sin valor calculado (REP-32) van marcadas, y esperan a la 052 (D3 y D31 de `spec.md`). Los códigos y el
+> recuento no cambian.
 
 ## El criterio (plan de cierre, §2.c, aprobado el 2026-12-17: «Sí, así»)
 
@@ -67,6 +71,13 @@ externa: una solución cerrada o un valor publicado que no sea el resultado de o
   tenerla; DYN-09 no tiene referencia.
 - **VER-DYN-04 pide la misma fuente que DYN-05** (Chopra 1995), que 028-12 no nombraba para ella.
 - **VER-SLP-109 y -80** son parejas de fichas con caso (022 y 023): no les hace falta otro.
+- *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: **ocho fichas tienen un SRF de la referencia
+  en duda o sin valor calculado** (`_inventario/diferencias_manual.csv` de la carpeta
+  `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`, dictámenes «En duda» y «El cálculo no vale»;
+  `spec/analisis-reproduccion-2026-12-29.md`, §3). Son SLP-18, 28, 29, 51 y 64, y JNT-14, en duda (11 modelos), y
+  JNT-03 y JNT-05, sin valor calculado. El valor publicado manda, y mientras la 052 no dé la causa no se usa ninguno
+  de los dos ([REP-32](../../pendientes.md#p-rep-32)). Las parejas SLP-84 y SLP-89 esperan con ellas. Las cifras de
+  la tabla son «publicado frente a referencia», del CSV.
 
 ## La tabla
 
@@ -123,9 +134,9 @@ externa: una solución cerrada o un valor publicado que no sea el resultado de o
 | VER-GW-22 | numérica publicada | S-fuente | Lam y Fredlund, Fredlund y Rahardjo, Clement, Gureghian fuera de las listas (018-14) |
 | VER-JNT-01 | aproximada + otro programa | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
 | VER-JNT-02 | aproximada + numérica publicada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
-| VER-JNT-03 | numérica publicada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
+| VER-JNT-03 | numérica publicada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09); **sin valor calculado (REP-32)**: no converge en ninguna prueba; espera a la 052 (D3) |
 | VER-JNT-04 | numérica publicada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
-| VER-JNT-05 | numérica publicada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
+| VER-JNT-05 | numérica publicada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09); **sin valor calculado (REP-32)**: no converge en ninguna prueba; espera a la 052 (D3) |
 | VER-JNT-06 | numérica publicada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
 | VER-JNT-07 | numérica publicada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
 | VER-JNT-08 | otro programa | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
@@ -134,7 +145,7 @@ externa: una solución cerrada o un valor publicado que no sea el resultado de o
 | VER-JNT-11 | numérica publicada + aproximada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
 | VER-JNT-12 | numérica publicada + aproximada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
 | VER-JNT-13 | numérica publicada + aproximada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
-| VER-JNT-14 | numérica publicada + aproximada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
+| VER-JNT-14 | numérica publicada + aproximada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09); **SRF de la referencia en duda (REP-32)**: 0,89 frente a 1,02; espera a la 052 (D3) |
 | VER-JNT-15 | numérica publicada + aproximada + otro programa | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
 | VER-JNT-16 | experimental + numérica publicada | S-func | redes estadísticas cerradas (015-04) y fuentes fuera de las listas (015-09) |
 | VER-JNT-17 | otro programa | S-prog | solo otro programa |
@@ -174,7 +185,7 @@ externa: una solución cerrada o un valor publicado que no sea el resultado de o
 | VER-SLP-15 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-82 |
 | VER-SLP-16 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3 |
 | VER-SLP-17 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-83 |
-| VER-SLP-18 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-84 |
+| VER-SLP-18 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-84; **SRF de la referencia en duda (REP-32)**: publicado 1,34, referencia 1,47 con 500 iteraciones y 0,61 con 100; espera a la 052 (D3) |
 | VER-SLP-19 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-85 |
 | VER-SLP-20 | analítica + otro programa + numérica publicada | F-B | Chen (1975), lista B (009-07) |
 | VER-SLP-22 | otro programa | R | SSR frente a un factor publicado: D3 |
@@ -182,8 +193,8 @@ externa: una solución cerrada o un valor publicado que no sea el resultado de o
 | VER-SLP-25 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3 |
 | VER-SLP-26 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3 |
 | VER-SLP-27 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3 |
-| VER-SLP-28 | numérica publicada + otro programa | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-89 |
-| VER-SLP-29 | numérica publicada + otro programa | R | títulos intercambiados en el manual (índice); 020-02 cerró otras formas de grieta |
+| VER-SLP-28 | numérica publicada + otro programa | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-89; **SRF de la referencia en duda (REP-32)**: H = 61 m, 1,64 frente a 1,40; H = 62 m, 1,55 frente a 1,41; espera a la 052 (D3) |
+| VER-SLP-29 | numérica publicada + otro programa | R | títulos intercambiados en el manual (índice); 020-02 cerró otras formas de grieta; **SRF de la referencia en duda (REP-32)**: arcilla, 0,99 frente a 0,525; espera a la 052 (D3) |
 | VER-SLP-30 | numérica publicada + otro programa | S-ref | ley sin documentar, Perry 1993 (020-09; 027-01) |
 | VER-SLP-32 | numérica publicada + otro programa | F-B | Baker (2003), lista B (020-09) |
 | VER-SLP-33 | otro programa + numérica publicada | R | títulos intercambiados en el manual (índice); 020-02 cerró otras formas de grieta |
@@ -200,7 +211,7 @@ externa: una solución cerrada o un valor publicado que no sea el resultado de o
 | VER-SLP-48 | otro programa + numérica publicada | F-B | Leshchinsky y Han (2004), lista B (016-03) |
 | VER-SLP-49 | otro programa + numérica publicada | F-B | Leshchinsky y Han (2004), lista B (016-03) |
 | VER-SLP-50 | otro programa + numérica publicada | F-B | Leshchinsky y Han (2004), lista B (016-03) |
-| VER-SLP-51 | otro programa + numérica publicada | F-B | Leshchinsky y Han (2004), lista B (016-03) |
+| VER-SLP-51 | otro programa + numérica publicada | F-B | Leshchinsky y Han (2004), lista B (016-03); **SRF de la referencia en duda (REP-32)**: 1,00 frente a 0,83; espera a la 052 (D3) |
 | VER-SLP-52 | otro programa + numérica publicada | F-B | Leshchinsky y Han (2004), lista B (016-03) |
 | VER-SLP-53 | otro programa + numérica publicada | F-B | Leshchinsky y Han (2004), lista B (016-03) |
 | VER-SLP-54 | otro programa + numérica publicada | F-B | Leshchinsky y Han (2004), lista B (016-03) |
@@ -213,7 +224,7 @@ externa: una solución cerrada o un valor publicado que no sea el resultado de o
 | VER-SLP-61 | numérica publicada + otro programa | S-prog | no validables (009-07): comparación, sin coordenadas o círculo prefijado |
 | VER-SLP-62 | otro programa | S-prog | no validables (009-07): comparación, sin coordenadas o círculo prefijado |
 | VER-SLP-63 | numérica publicada + otro programa | R | SSR frente a un factor publicado: D3 |
-| VER-SLP-64 | numérica publicada + otro programa | S-ref | datos incompletos o de otro programa |
+| VER-SLP-64 | numérica publicada + otro programa | S-ref | datos incompletos o de otro programa; **SRF de la referencia en duda (REP-32)**: casos 7 a 11, 7–9 % por debajo del publicado; espera a la 052 (D3) |
 | VER-SLP-65 | numérica publicada + otro programa | S-prog | no validables (009-07): comparación, sin coordenadas o círculo prefijado |
 | VER-SLP-66 | numérica publicada + otro programa | R | SSR frente a un factor publicado: D3 |
 | VER-SLP-71 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-02 |
@@ -228,11 +239,11 @@ externa: una solución cerrada o un valor publicado que no sea el resultado de o
 | VER-SLP-81 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-13 |
 | VER-SLP-82 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-15 |
 | VER-SLP-83 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-17 |
-| VER-SLP-84 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-18 |
+| VER-SLP-84 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-18, que espera a la 052 (REP-32; D3, D4) |
 | VER-SLP-85 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-19 |
 | VER-SLP-86 | analítica + numérica publicada + otro programa | F-B | Chen (1975), lista B (009-07) |
 | VER-SLP-88 | otro programa + numérica publicada | D | pareja de SLP-24 (caso 037, comparación); 016-03 |
-| VER-SLP-89 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-28 |
+| VER-SLP-89 | otro programa + numérica publicada | R | SSR frente a un factor publicado: D3; pareja de VER-SLP-28, que espera a la 052 (REP-32; D3, D4) |
 | VER-SLP-90 | otro programa + numérica publicada | S-func | grieta con geosintético cerrada (020-11) |
 | VER-SLP-91 | otro programa + numérica publicada | S-ref | ley sin documentar, Perry 1993 (020-09; 027-01) |
 | VER-SLP-92 | otro programa + numérica publicada | S-ref | ley sin documentar, Perry 1993 (020-09; 027-01) |

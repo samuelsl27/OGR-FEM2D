@@ -9,6 +9,9 @@
 >
 > Ningún REP de la reproducción de los ejemplos del programa de referencia es de esta spec.
 >
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: solo lo caducado (las versiones, el núcleo
+> y «Lo que hay hoy», a revisar al abrir). La reproducción terminada no trae dato nuevo para esta spec.
+>
 > **Las decisiones de fondo**, para revisar primero: **D2** (el nivel de agua como un desplazamiento vertical
 > de media 0, como el núcleo), **D3** (también la altura de una condición de flujo), **D4** (las cargas y los
 > flujos necesitan un id) y **D8** (el caso, con tres identidades lineales).
@@ -16,6 +19,13 @@
 ## Revisión del 2026-12-17
 
 ### Lo que hay hoy en el código (v0.0.178)
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).* Este apartado es de la v0.0.178, con el
+núcleo v0.2.26. Desde la v0.0.181, FEM2D y OGR Slip2D fijan los dos `ogr-core` **v0.2.36**; entre medias solo han
+entrado la v0.0.180 (Acerca de, instaladores, READMEs y cabeceras) y la v0.0.181 (el núcleo). Lo que se dice del
+núcleo queda **a revisar al abrir**; los cuatro `VariableKind` de abajo siguen en
+`ogr_core/statistics/random_variables.py` de la v0.2.36 instalada (leído el 2026-12-29). El resto se vuelve a
+mirar entonces.
 
 - **La spec 027** (`spec/completed/027-probabilistico/`), cerrada con su ampliación (D1–D38):
   - `model/statistics.py` (518 líneas): las variables (`offered`, `variable_problems`, `with_values`), el plan
@@ -121,6 +131,9 @@
   dice la variable con el nombre o el id de su objeto. Reglas 2, 3 y 12.
 - **D10. Versiones**: una para el modelo y el motor de las muestras (D2–D4, con el archivo), otra para la
   ventana y la API (D9) y otra para el caso y el cierre (D8, D7).
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* Regla nueva: **las versiones se numeran
+    al abrir la spec, a partir de la que tenga `main` ese día** (hoy, v0.0.182): el modelo y las muestras la
+    v0.0.N, la ventana y la API la v0.0.N+1, el caso y el cierre la v0.0.N+2.
 - **D11. Lo que no se toca**: OGR-Core (el muestreo y las distribuciones siguen siendo suyos, sin cambios),
   OGR-GUI y OGR Slip2D.
 

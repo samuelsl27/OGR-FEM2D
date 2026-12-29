@@ -12,8 +12,11 @@
 >
 > Hardening Soil (tipo 10, [026-05](../../pendientes.md#p-026-05)) no es de esta spec: va en la 046, después de
 > HS-Small. Ningún REP de la reproducción de los ejemplos del programa de referencia es de esta spec; la
-> reproducción (`Referencias/Ejemplos/Reproduccion_RS2`, fuera del repositorio) cita 020-01 por la lentitud de
-> la curva potencial en `VER-SLP-31`.
+> reproducción (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`, fuera del repositorio) cita 020-01 por la
+> lentitud de la curva potencial en `VER-SLP-31`.
+>
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: solo lo caducado (la ruta, las versiones
+> y «Lo que hay hoy», a revisar al abrir). La reproducción terminada no trae dato nuevo para esta spec.
 >
 > **Las decisiones de fondo**, para revisar primero: **D2** (la tabla: 16 columnas por punto más un vector
 > aparte para las tablas y las familias, en lugar de ensancharla para todo), **D4** (el orden de las leyes),
@@ -22,6 +25,10 @@
 ## Revisión del 2026-12-17
 
 ### Lo que hay hoy en el código (v0.0.178)
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).* Este apartado es de la v0.0.178. Entre medias
+solo han entrado la v0.0.180 (Acerca de, instaladores, READMEs y cabeceras) y la v0.0.181 (el núcleo pasa a
+`ogr-core` v0.2.36, el mismo que fija OGR Slip2D); nada de aquí depende del núcleo. Se vuelve a mirar al abrir.
 
 - **Siete leyes solo en Python**: `engine/interface.py`, `PYTHON_ONLY` = tipos 4 a 10 (`POWER_CURVE`,
   `ANISOTROPIC`, `DUNCAN_CHANG`, `CAM_CLAY`, `STRAIN_HARDENING`, `JOINTED_ROCK`, `HARDENING_SOIL`).
@@ -144,6 +151,9 @@
   vértice, la esquina de las juntas, los pánicos, la versión del crate).
 - **D11. Versiones**: una por parte (A a E) y una de cierre con los casos y el tiempo medido. Cada parte sube
   la versión del crate (038, D11) y recompila.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* Regla nueva: **las versiones se numeran
+    al abrir la spec, a partir de la que tenga `main` ese día** (hoy, v0.0.182). A es la v0.0.N, B la v0.0.N+1, y
+    así hasta el cierre, F, la v0.0.N+5.
 - **D12. Lo que no se toca**: OGR-Core, OGR-GUI y OGR Slip2D.
 
 ## Contexto y objetivo

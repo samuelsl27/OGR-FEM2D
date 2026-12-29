@@ -16,7 +16,7 @@
 
 - **Cada entrada tiene un identificador fijo**, `NNN-xx` (la spec que la anotó y su número), `INF-xx`
   (infraestructura de las versiones intermedias) `TRA-xx` (transversal) o `REP-xx` (de la reproducción de los ejemplos del programa de referencia,
-  2026-12-17). Los índices de abajo enlazan
+  2026-12-17; REP-31 a REP-39, del 2026-12-29). Los índices de abajo enlazan
   a su detalle. **Un identificador no se reutiliza**: lo resuelto se queda, marcado.
 - **Cada entrada dice**: qué falta, por qué quedó fuera (con la cita), de qué depende, lo que ya hay,
   los casos o fichas que lo piden y **dónde está anotado** (archivo y decisión). **Antes de abrir una
@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**492 entradas**, **206 abiertas**, 52 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
+**501 entradas**, **215 abiertas**, 52 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -185,7 +185,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 
-### Decisión de la propietaria (62)
+### Decisión de la propietaria (63)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -251,6 +251,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 | [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
 | [REP-30](#p-rep-30) | Gravedad con superficie real en axisimetría | decisión de la propietaria. |
+| [REP-39](#p-rep-39) | EJ-UNS-01: la cota superior del SRF en los modelos 1-2, 1-4 y 1-8 | decisión de la propietaria (la licencia y el tiempo de máquina). |
 
 ### Una fuente que falta (59)
 
@@ -375,7 +376,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
 | [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
-### Nada: solo tiempo (56)
+### Nada: solo tiempo (64)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -435,6 +436,14 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [REP-27](#p-rep-27) | Fases con un pilote | nada (solo tiempo). |
 | [REP-28](#p-rep-28) | Masa sin peso como carga en el dinámico | nada (solo tiempo). |
 | [REP-29](#p-rep-29) | El caudal de un pozo axisimétrico como el del anillo entero | nada (solo tiempo). |
+| [REP-31](#p-rep-31) | El SSR puede contar como rotura llegar al tope de iteraciones | nada (solo tiempo). |
+| [REP-32](#p-rep-32) | Los 11 SRF del programa de referencia en duda | nada (solo tiempo). |
+| [REP-33](#p-rep-33) | Las causas de los avisos de convergencia del programa de referencia | nada (solo tiempo). |
+| [REP-34](#p-rep-34) | STR-31: asientos del programa de referencia 1,4–1,7 veces los de FEM2D | nada (solo tiempo). |
+| [REP-35](#p-rep-35) | THM-01: el 200,109 del montaje a mano y su tramo sin condición | nada (solo tiempo). |
+| [REP-36](#p-rep-36) | XFM-15 con la E y la ν del modelo distribuido | nada (solo tiempo). |
+| [REP-37](#p-rep-37) | Los datos del manual que no coinciden con los del modelo distribuido | nada (solo tiempo). |
+| [REP-38](#p-rep-38) | El traductor de modelos: lo que falta traducir y calcular | nada (solo tiempo). |
 
 ## Operativo (2026-12-16)
 
@@ -5906,10 +5915,10 @@ Además de D19:
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: CHANGELOG_v0.0.151 a v0.0.154 (cada uno con su parte del diagnóstico); también CHANGELOG_v0.0.159 a v0.0.161.
 
-### La reproducción de los ejemplos del programa de referencia (2026-12-17)
+### La reproducción de los ejemplos del programa de referencia (2026-12-17 y 2026-12-29)
 
 > Lo que la reproducción a mano de los ejemplos y casos de verificación del programa de referencia
-> (`Referencias/Ejemplos/Reproduccion_RS2/`, fuera del repositorio) encontró que falla o falta y no tenía
+> (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/`, fuera del repositorio) encontró que falla o falta y no tenía
 > entrada. Identificadores `REP-xx`; cada uno con su spec en «La reproducción» de
 > [`plan-de-cierre.md`](plan-de-cierre.md). El detalle de cada caso, en su `comparacion.md`; los hallazgos de
 > interfaz (I-xx), en `_interfaz/hallazgos_fem2d.md`.
@@ -5926,7 +5935,7 @@ Además de D19:
 - **Depende de**: nada (solo tiempo).
 - **Dónde, en el código**: `ogr_fem2d/engine/strength_reduction.py:460`.
 - **Casos/fichas que lo piden**: SLP-08 y SLP-40 traducidos (`_registros`).
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
 
 <a id="p-rep-02"></a>
 
@@ -5940,7 +5949,7 @@ Además de D19:
 - **Depende de**: núcleo (OGR-Core: `_write_json`, pedido).
 - **Dónde, en el código**: `ogr_core/api/jobs/worker.py` (`_write_json`) y los `details` que pasa FEM2D.
 - **Casos/fichas que lo piden**: THM-01: dos condiciones de temperatura que se tocan en una esquina.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-03"></a>
 
@@ -5954,7 +5963,7 @@ Además de D19:
 - **Depende de**: nada (solo tiempo).
 - **Dónde, en el código**: `model/cuts.py` (corte) y `mesh/pslg.py` (semilla).
 - **Casos/fichas que lo piden**: EJ-EXC-01 (`fem2d/…_antes_de_corregir_vertice`).
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-04"></a>
 
@@ -5968,7 +5977,7 @@ Además de D19:
 - **Depende de**: nada (solo tiempo).
 - **Dónde, en el código**: validación del modelo y de la API.
 - **Casos/fichas que lo piden**: THM-01, EJ-UNS-01, SLP-36.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-05"></a>
 
@@ -5980,7 +5989,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: 038. Que el SSR diga si los ensayos fallan siempre en el mismo elemento o región (I-71) y lo marque como «rotura local, no mecanismo», con el sitio; criterio de rotura por mecanismo (desplazamiento que crece sin límite en una región conexa que corta el talud), con fuente (Griffiths y Lane 1999 ya usado en la 009).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: SLP-68, EJ-UNS-01.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
 
 <a id="p-rep-06"></a>
 
@@ -5992,7 +6001,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: 038 (el dinámico con juntas, [028-01], ya cubierto por el caso 093 sin deslizar).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: XFM-15.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
 
 <a id="p-rep-07"></a>
 
@@ -6004,7 +6013,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: 038: tolerancia relativa a la mayor rigidez, o un solo paso directo en elástico lineal.
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: STR-16.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-08"></a>
 
@@ -6016,7 +6025,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: 038: avisar si el SSR va en una fase que cambia materiales o resistencias, o hacerlo sobre el estado equilibrado de esa fase.
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: EJ-UNS-01.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y el `comparacion.md` de su caso.
 
 <a id="p-rep-09"></a>
 
@@ -6027,7 +6036,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: EJ-UNS-01.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-10"></a>
 
@@ -6038,7 +6047,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: SLP-46.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-11"></a>
 
@@ -6049,7 +6058,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: SLP-36.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-12"></a>
 
@@ -6060,7 +6069,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: JNT-23.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-13"></a>
 
@@ -6071,7 +6080,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: JNT-23.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-14"></a>
 
@@ -6082,7 +6091,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: XFM-15.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-15"></a>
 
@@ -6093,7 +6102,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: STR-03.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-16"></a>
 
@@ -6105,7 +6114,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: La interfaz enseña el `Problem` completo de la API (regla, sitio, cómo arreglarlo) en un diálogo, no solo en la barra; la casilla culpable resaltada (I-84).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: los de sus hallazgos.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-17"></a>
 
@@ -6117,7 +6126,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: Define Materials, Thermal Properties y Hydraulic Property (Flow) con desplazamiento interno y botones fijos; formularios de disposición fija (mostrar/ocultar sin insertar filas); no aplicar al cambiar de material dentro del diálogo (I-88); avisar de cambios sin Apply (I-52).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: los de sus hallazgos.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-18"></a>
 
@@ -6129,7 +6138,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: Enter vacío termina el contorno; lo tecleado va a la línea de coordenadas; «a» para arco; un contorno de material a medias no invalida el modelo; elegir tramos cortos (clic que prefiere el tramo, o teclear el punto medio); un tramo puede ser un anillo entero; zoom de rueda más rápido.
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: los de sus hallazgos.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-19"></a>
 
@@ -6141,7 +6150,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: Revestir un hueco circular entero (cuatro arcos); retirar una interfaz en una fase (I-81); interfaz sobre un contorno de región (I-82).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: los de sus hallazgos.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-20"></a>
 
@@ -6153,7 +6162,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: Una pestaña «Agua» en Define Materials (método, propiedad hidráulica, χ); Stages guarda lo escrito en filas nuevas (I-78) y sus casillas no desaparecen (I-49); el tiempo de las fases en un solo diálogo.
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: los de sus hallazgos.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-21"></a>
 
@@ -6165,7 +6174,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: Todas las magnitudes en las unidades del proyecto (permeabilidad, α, mv, alturas, variación con la profundidad); sin decimales fijos que dejen «0.000» (I-35); caudal axisimétrico rotulado (I-59).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: los de sus hallazgos.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-22"></a>
 
@@ -6177,7 +6186,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: Leyenda con formato según el rango (no «0.00»); encuadrar al maximizar; teclear los puntos de una línea de consulta; decir si γ es ingenieril; ejes con unidades; orden estable de Quantity.
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: los de sus hallazgos.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-23"></a>
 
@@ -6189,7 +6198,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: Añadir fases con un pilote; nombre por defecto de las fases nuevas; no bloquear la ventana al preparar el cálculo.
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: los de sus hallazgos.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-24"></a>
 
@@ -6201,7 +6210,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: Progreso correcto con escalones automáticos y en consolidación; F9 abre el diálogo; el diálogo de cálculo se abre siempre; la cola conserva el nombre del modelo.
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: los de sus hallazgos.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-25"></a>
 
@@ -6213,7 +6222,7 @@ Además de D19:
 - **Qué hacer (propuesta de la reproducción)**: Botón Mesh del diálogo; guardar en la carpeta del modelo (I-10); conservar los ajustes de malla; símbolo del contorno infinito; Factors by Stage con columnas legibles; Laboratory Test > Export (I-29); colores distintos por material (I-33); borrar varias condiciones; «Points (t, value)» sin texto real.
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: los de sus hallazgos.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-26"></a>
 
@@ -6224,7 +6233,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: EJ-EXC-01.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-27"></a>
 
@@ -6235,7 +6244,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: STR-31.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-28"></a>
 
@@ -6246,7 +6255,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: DYN-10.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-29"></a>
 
@@ -6257,7 +6266,7 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: nada (solo tiempo).
 - **Casos/fichas que lo piden**: GW-15.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
 
 <a id="p-rep-30"></a>
 
@@ -6268,7 +6277,106 @@ Además de D19:
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
 - **Depende de**: decisión de la propietaria (la spec 010, D6, la excluye).
 - **Casos/fichas que lo piden**: STR-15.
-- **Dónde está anotado**: `Referencias/Ejemplos/Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_NECESIDADES.md` (fuera del repositorio), y `_interfaz/hallazgos_fem2d.md`.
+
+<a id="p-rep-31"></a>
+
+#### REP-31. El SSR puede contar como rotura llegar al tope de iteraciones
+
+- **Plan (2026-12-29)**: spec 038, robustez del motor (`spec/analisis-reproduccion-2026-12-29.md`, §5).
+- **Qué falta**: El SSR puede tomar por rotura una prueba que solo ha llegado al tope de iteraciones. Hay que decir si cada prueba falla por el tope o por divergencia, y no tomar el tope como rotura sin avisar.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: SLP-12 (el programa de referencia da 0,99 con 100 iteraciones y 1,10 con 500; el manual, 1,09); SLP-18 (0,61 con 100 y 1,47 con 500).
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/_inventario/diferencias_manual.csv` (fuera del repositorio).
+
+<a id="p-rep-32"></a>
+
+#### REP-32. Los 11 SRF del programa de referencia en duda
+
+- **Plan (2026-12-29)**: spec 052, contraste con la reproducción (`spec/analisis-reproduccion-2026-12-29.md`, §5).
+- **Qué falta**: Averiguar por qué 11 SRF calculados por el programa de referencia se apartan del publicado antes de usar ninguno de los dos. JNT-03 y JNT-05 no tienen valor calculado.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: SLP-18 (1), SLP-28 (H = 61 y 62 m), SLP-29 (arcilla), SLP-51, SLP-64 (casos 7 a 11), JNT-14.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/_inventario/diferencias_manual.csv` y el `DIFERENCIAS_CON_EL_MANUAL.md` de cada caso (fuera del repositorio).
+
+<a id="p-rep-33"></a>
+
+#### REP-33. Las causas de los avisos de convergencia del programa de referencia
+
+- **Plan (2026-12-29)**: spec 052, contraste con la reproducción (`spec/analisis-reproduccion-2026-12-29.md`, §5).
+- **Qué falta**: Revisar los avisos de convergencia del programa de referencia: 75 modelos y 106 fases, empezando por CON-02, que es elástico y avisa en 10 de sus 11 fases. Las 170 fases que el programa copió de la anterior al dejar de calcular no son resultados y no se usan como contraste.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: CON-02; STR-18, 19, 22, 23, 24, 27 y 32 (49 fases, ensayos hasta la rotura); los 20 ejemplos de `AVISOS_DE_CONVERGENCIA.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/_inventario/avisos_convergencia.csv` (las 170 fases copiadas, en su columna `fases_sin_calcular`) y `fases_sin_converger.csv` (fuera del repositorio).
+
+<a id="p-rep-34"></a>
+
+#### REP-34. STR-31: asientos del programa de referencia 1,4–1,7 veces los de FEM2D
+
+- **Plan (2026-12-29)**: spec 052, contraste con la reproducción (`spec/analisis-reproduccion-2026-12-29.md`, §5).
+- **Qué falta**: Los asientos de los pilotes de STR-31 en el programa de referencia son 1,4–1,7 veces los de FEM2D, con las cargas últimas iguales. Sin investigar.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: STR-31.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/VER-STR-31-axially-loaded-piles-cohesionless-soil/comparacion.md` (fuera del repositorio).
+
+<a id="p-rep-35"></a>
+
+#### REP-35. THM-01: el 200,109 del montaje a mano y su tramo sin condición
+
+- **Plan (2026-12-29)**: spec 052, contraste con la reproducción (`spec/analisis-reproduccion-2026-12-29.md`, §5).
+- **Qué falta**: El modelo montado a mano por la interfaz da 200,109 °C en el centro. El exacto por simetría es 200 °C, y el manual da 200,11. Ese modelo dejó sin condición el tramo de 0,99 a 1 de los laterales (I-75). El caso 075 ya da 200 °C con las esquinas a 500 °C. Comprobar que la diferencia del montaje a mano viene de ese tramo.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: THM-01 (el caso 075 no cambia).
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/VER-THM-01-steady-state-heat-conduction/comparacion.md` (fuera del repositorio).
+
+<a id="p-rep-36"></a>
+
+#### REP-36. XFM-15 con la E y la ν del modelo distribuido
+
+- **Plan (2026-12-29)**: spec 052, contraste con la reproducción (el deslizamiento que no termina es REP-06, de la 038) (`spec/analisis-reproduccion-2026-12-29.md`, §5).
+- **Qué falta**: El caso de FEM2D se montó con la E del manual (100 000 kPa). El modelo distribuido lleva E = 2,5·10⁷ kPa y ν = 0,25, y con él el programa de referencia desliza con c = 100 kPa. Repetir FEM2D con esos datos.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: XFM-15.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/VER-XFM-15-harmonic-shear-wave/comparacion.md` (fuera del repositorio).
+
+<a id="p-rep-37"></a>
+
+#### REP-37. Los datos del manual que no coinciden con los del modelo distribuido
+
+- **Plan (2026-12-29)**: spec 052, contraste con la reproducción (`spec/analisis-reproduccion-2026-12-29.md`, §5).
+- **Qué falta**: En GW-17 (k = 4,9·10⁻⁵ en el modelo frente a 10⁻⁵ en el manual) y en XFM-15 (E y ν), los datos del manual no coinciden con los del modelo distribuido. Revisar el resto antes de usar un modelo como contraste.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: GW-17, XFM-15; el resto, sin revisar.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/00_INFORME.md` §5 (fuera del repositorio).
+
+<a id="p-rep-38"></a>
+
+#### REP-38. El traductor de modelos: lo que falta traducir y calcular
+
+- **Plan (2026-12-29)**: spec 052, contraste con la reproducción (`spec/analisis-reproduccion-2026-12-29.md`, §5).
+- **Qué falta**: De 396 modelos, el traductor ha traducido 346 y calculado 96. Falta agruparlos por la función de FEM2D que los bloquea y separar los huecos de FEM2D de los del traductor. Huecos de FEM2D: la retención obligatoria en el transitorio (26, I-60) y φ_b (20, cerrada en 018-05). Solo del traductor: la filtración que cambia por fases (26) y el agua embalsada (25), que FEM2D ya tiene. Lo mirado en el código está en las specs 041 y 042.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: Los modelos de `_scripts/fea_a_fem2d_avisos.md`.
+- **Dónde está anotado**: `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/_scripts/fea_a_fem2d_avisos.md` y `fea_a_fem2d_resultados.json` (fuera del repositorio).
+
+<a id="p-rep-39"></a>
+
+#### REP-39. EJ-UNS-01: la cota superior del SRF en los modelos 1-2, 1-4 y 1-8
+
+- **Plan (2026-12-29)**: spec 052, contraste con la reproducción (`spec/analisis-reproduccion-2026-12-29.md`, §5).
+- **Qué falta**: Tres de los nueve modelos de EJ-UNS-01 cerrados al llegar al tope de 4 h solo tienen un SRF mínimo. Repetirlos con más tiempo, lo que necesita la licencia del programa de referencia: se avisa antes a la propietaria.
+- **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia, terminada el 2026-12-29.
+- **Depende de**: decisión de la propietaria (la licencia y el tiempo de máquina).
+- **Casos/fichas que lo piden**: EJ-UNS-01.
+- **Dónde está anotado**: el estado del lote y `_inventario/anulados_sin_converger.csv`, en `Referencias/Ejemplos/2026_12_17_Reproduccion_RS2/` (fuera del repositorio).
 
 ## Notas transversales de cada bloque
 

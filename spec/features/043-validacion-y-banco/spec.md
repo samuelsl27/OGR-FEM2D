@@ -1,7 +1,9 @@
 # Spec 043 — Validación y banco, y el reparto de las fichas
 
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
-> decisiones van para el OK de la propietaria al abrirla. Es la sexta de las specs nuevas del plan de cierre
+> decisiones van para el OK de la propietaria al abrirla. **Completado con la reproducción terminada (2026-12-29, sin
+> aprobar)**, con N7, N8, N10 y N14 de `spec/analisis-reproduccion-2026-12-29.md`: el apartado «Lo que añade la
+> reproducción terminada», D3, D7, D28 y las nuevas D30 y D31. Es la sexta de las specs nuevas del plan de cierre
 > (`spec/plan-de-cierre.md`, §1). Recoge 21 entradas de `spec/pendientes.md`:
 > [001-06](../../pendientes.md#p-001-06), [002-05](../../pendientes.md#p-002-05),
 > [007-05](../../pendientes.md#p-007-05), [010-05](../../pendientes.md#p-010-05),
@@ -19,10 +21,14 @@
 > - **el reparto de las 201 fichas sin caso** (`pendientes.md`, §«Fichas»), con el criterio de la §2.c del plan,
 >   aprobado («Sí, así»). La propuesta ficha a ficha está en [`reparto-fichas.md`](reparto-fichas.md);
 > - **lo que dice de la validación la reproducción de los ejemplos del programa de referencia**
->   (`Referencias/Ejemplos/Reproduccion_RS2`, fuera del repositorio), en su `00_NECESIDADES.md`, §7.
+>   (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`, fuera del repositorio), en su `00_NECESIDADES.md`, §7.
 >
-> No le toca ningún REP: los de la reproducción van a la 038, la 040, la 041 y la 042. **Necesita la máquina libre**
-> (RNF).
+> No le toca ningún REP: los de la reproducción van a la 038, la 040, la 041, la 042 y, los REP-32 a REP-39, a la
+> 052. **Necesita la máquina libre** (RNF).
+>
+> *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: **la 052 (contraste con la reproducción) se
+> abre antes de cerrar la 043**, porque sus conclusiones deciden qué fichas del reparto pasan de «en duda» a «con
+> caso» (`spec/analisis-reproduccion-2026-12-29.md`, §6; aquí, D31).
 
 ## Revisión del 2026-12-17
 
@@ -88,6 +94,39 @@
     c′ de 1 a 2 kPa, la curva potencial con r = 0, kh = 0.3.
   - La 038 (D8) devuelve el 054 a c = 0.
 
+### Lo que añade la reproducción terminada (2026-12-29)
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).* El lote del programa de referencia terminó el
+2026-12-29 (`00_INFORME.md` de la carpeta de datos, §1; `spec/analisis-reproduccion-2026-12-29.md`, §1). A la 043
+le tocan cuatro datos nuevos:
+
+- **N7, THM-01: el centro exacto es 200 °C**, por simetría: al sumar los cuatro giros del problema,
+  (500 + 3·100)/4 = 200 (`00_INFORME.md`, §2 y §6; `VER-THM-01…/comparacion.md`). El 200,11 del manual no es el valor
+  exacto: la serie, sumada con suficientes términos, da 200,0000.
+  - **El caso 075 ya lo dice** (hallazgo de esta revisión): su `caso.md` da «el centro, 200 °C exactos» y llama al
+    200.11 de la ficha «un hallazgo del manual». Monta las esquinas superiores a 500 °C, con dos condiciones en sus
+    vértices que mandan sobre las de los lados, y mide el centro a 200 con 3·10⁻¹⁴ (A, 8 T3) y 3·10⁻¹² (B, 800 T6)
+    (spec 029, T10, v0.0.133; `tests/test_cases_075_077_v0133.py`).
+  - **El 200,109 es del modelo montado a mano por la interfaz** en la reproducción
+    (`fem2d/VER-THM-01_placa_esquinas.ogrfem2d`, T6 con 1265 nudos; con 461 nudos dio 200,009). Como la interfaz
+    rechazaba las dos condiciones en la esquina (I-75), se cortaron los laterales en y = 0,99 y el tramo de 0,99 a 1
+    quedó sin condición. Que la diferencia venga de ahí es **probable, sin comprobar**.
+  - Para la 043: **el 075 no cambia** (regla 9) y THM-01 entra en D7 como comprobado por la interfaz. Repetir el
+    modelo de la interfaz con las esquinas a 500 °C es [REP-35](../../pendientes.md#p-rep-35), de la 052.
+- **N8, 11 SRF de la referencia en duda y 2 sin valor calculado** (`_inventario/diferencias_manual.csv`, dictamen
+  «En duda» y «El cálculo no vale»; análisis, §3):
+  - en duda: SLP-18 (1), SLP-28 (H = 61 y 62 m), SLP-29 (arcilla), SLP-51, SLP-64 (casos 7 a 11) y JNT-14;
+  - sin valor calculado: JNT-03 y JNT-05 («no converge en ninguna prueba, ni con SRF 0,01», con tolerancia de 1e-8);
+  - el valor publicado manda; mientras no se sepa la causa, **no se usa ninguno de los dos**. Averiguarla es
+    [REP-32](../../pendientes.md#p-rep-32), de la 052. En `reparto-fichas.md` van marcadas, y D3 dice qué hacer con
+    ellas.
+- **N10, 170 fases copiadas** (`00_INFORME.md`, §5): en 34 de los 75 modelos con avisos de convergencia, el programa
+  de referencia dejó de calcular y copió la última fase a las siguientes. Esas 170 fases tienen archivos y capturas,
+  pero **no son resultados**. Es una regla de uso para la 043 (D30); sus causas, [REP-33](../../pendientes.md#p-rep-33),
+  van a la 052.
+- **N14, el lote ya no corre**: el programa de referencia no tiene nada en marcha (`00_INFORME.md`, §7). El requisito
+  de la máquina libre ya no depende de él (RNF).
+
 ### EJ-SEE-01: la fuente de su teoría
 
 - **Su `datos.md` no da ninguna fuente.** El caso I no se compara con una solución. El manual rotula el ángulo entre
@@ -140,6 +179,8 @@
   - **C, cuadriláteros**: 021-01, 025-07, 021-10 y 023-02.
   - **D, con la máquina libre**: 032-07, 001-06 con 007-05, 022-01, 018-13, 017-05 y 035-07.
   - **E, después de la 038**: 016-02 y los «no validables todavía».
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: D30 (las fases copiadas) vale para todas
+    las partes; las fichas en duda de D3 se cierran en la E, después de la conclusión de la 052 (D31).
   - **Dos que podrían ser de otra spec**:
     - 035-07 es térmico (041) u operativo (039). Se queda aquí porque lo que falta es una medida con la máquina
       libre;
@@ -162,6 +203,15 @@
   - **Recomiendo**: una R pasa a C solo si su fuente publicada (el artículo o el libro, no el manual) está en la
     bibliografía o llega por la lista B. Si no, «sin caso: sin fuente».
   - *Alternativa*: todo SSR frente a equilibrio límite es una comparación. Las 51 pasarían a S-prog.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: **las fichas con un SRF de la referencia en
+    duda o sin valor calculado esperan a la 052** ([REP-32](../../pendientes.md#p-rep-32)). Son SLP-18, SLP-28,
+    SLP-29, SLP-51, SLP-64, JNT-03, JNT-05 y JNT-14, marcadas en `reparto-fichas.md` con «SRF de la referencia en
+    duda (REP-32)» o «sin valor calculado (REP-32)».
+    - Ninguna pasa a C, ni se usa su SRF de la referencia como comparación, hasta que la 052 dé su conclusión.
+    - Las R y la F-B (SLP-18, 28, 29 y 51) siguen con D3 cuando la 052 termine; las parejas SLP-84 y SLP-89 esperan
+      con la suya (D4).
+    - En las que ya van «sin caso» (SLP-64, S-ref; JNT-03, 05 y 14, S-func), la espera solo afecta a si el número
+      de la referencia se puede citar como comparación.
 - **D4. Las parejas de fichas** (el índice: «basta un modelo comparado con las dos»): un solo caso por pareja. Si una
   de las dos ya tiene caso, la otra es D.
 - **D5. Las fuentes que faltan y no están en las listas A y B**: Chopra (1995), Davis et al. (1980), Merifield et al.
@@ -182,6 +232,10 @@
   - Sus hallazgos de interfaz ya son REP de la 038 y la 040.
   - A cada ficha va una línea de «Seguimiento» propuesta («comprobado por la interfaz el 2026-12-17; hallazgos
     I-NN»), junto con 011-14 (spec 039).
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: **THM-01 (el 075) tampoco cambia** (N7).
+    Su caso ya da 200 °C exactos y monta las esquinas a 500 °C; el 200,109 es del modelo de la interfaz con el tramo
+    de 0,99 a 1 sin condición. Su línea de «Seguimiento» propuesta añade I-75 y que la diferencia está sin
+    comprobar ([REP-35](../../pendientes.md#p-rep-35), 052).
 - **D8. Los «no validables todavía» esperan a la 038** y van en la parte E.
   - Se repiten los modelos de las carpetas `fem2d/` de la reproducción, **como comparaciones**. Lo que calcule el
     programa de referencia nunca es un valor esperado (AGENTS.md).
@@ -306,10 +360,35 @@
 **La forma**
 
 - **D28. Versiones**: una por parte, de la A a la E (versión al abrirla). La E solo con la 038 cerrada.
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: regla nueva para todos los borradores,
+    **las versiones se numeran al abrir la spec, a partir de la que tenga `main` ese día** (análisis, §4). Las partes
+    van como v0.0.N (A), v0.0.N+1 (B), v0.0.N+2 (C), v0.0.N+3 (D) y v0.0.N+4 (E); el 2026-12-29, `main` está en la
+    v0.0.182.
 - **D29. Lo que no se toca**:
   - OGR-Core, OGR-GUI y OGR Slip2D. A Slip2D solo se le pide un número por su servidor MCP (D25, D27);
   - las fichas, que están fuera del repositorio: aquí solo van propuestas;
   - un caso no se toca para que pase un cambio, y una malla nueva es un caso nuevo.
+
+**Lo que añade la reproducción terminada**
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).*
+
+- **D30. Las fases que el programa de referencia copió no son resultados** (N10) y no se usan como contraste, ni en
+  esta spec ni en las comparaciones de D8.
+  - Son 170 fases de 34 modelos: el programa dejó de calcular en una fase que no convergió y copió sus valores a las
+    siguientes (`00_INFORME.md`, §5). Sus archivos y capturas existen, pero no dicen nada.
+  - La lista, en `_inventario/` de la carpeta de datos: `avisos_convergencia.csv` (columna `fases_sin_calcular`, las
+    fases copiadas de cada modelo) y `fases_sin_converger.csv` (la fase donde se paró cada uno). Los 9 modelos de
+    EJ-UNS-01 cortados por el tope de 4 h, en `anulados_sin_converger.csv`, tampoco tienen resultados: solo un
+    intervalo del SRF.
+  - Una fase con avisos que no se copió tampoco se usa sin mirar antes su causa, que es de la 052
+    ([REP-33](../../pendientes.md#p-rep-33)).
+- **D31. La 052 se abre antes de cerrar la 043** (análisis, §6).
+  - Las fichas en duda de D3 no se cierran en esta spec sin la conclusión de la 052. Las que la 052 deje listas
+    pasan de «en duda» a C, y se tratan aquí si la 043 sigue abierta.
+  - Si la 052 encuentra un fallo del motor, va a la 038 como entrada nueva, y la ficha queda con E-038.
+  - Si la propietaria decide meter los REP de la 052 en esta spec (D-B del análisis, §7), entran como una parte F, y
+    este apartado y el plan se rehacen.
 
 ## Contexto y objetivo
 
@@ -375,6 +454,8 @@ qué leyes y elementos están validados.
 
 - **La máquina libre**, para toda la parte D y la E: nada en paralelo con otra suite, con el banco o con el lote de la
   reproducción (que el 2026-12-17 sigue en marcha).
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: el lote terminó el 2026-12-29 y ya no
+    corre (N14). La máquina libre ya no depende de él: basta con que no haya otra suite ni el banco en marcha.
   - El banco son horas.
   - Cada zapata de la 022 tarda más de 30 min.
   - El 002 con 320 escalones, el estudio del 047, el 041 con 8 ft y el transitorio de 4 años, también largos.
@@ -401,6 +482,9 @@ qué leyes y elementos están validados.
   líneas, y la 039 las junta.
 - Buscar fuentes fuera de las listas A y B (D5).
 - Cambiar la malla o los escalones de un caso que existe (regla 9).
+- *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: investigar las diferencias con la
+  reproducción, REP-32 a REP-39 (los SRF en duda, los avisos de convergencia, STR-31, THM-01 con las esquinas a
+  500 °C, XFM-15, el manual frente al modelo, el traductor y EJ-UNS-01): spec 052 (D31).
 
 ## Criterios de finalización
 
@@ -409,6 +493,8 @@ qué leyes y elementos están validados.
 - [ ] Los casos nuevos (D14, D15, D16, D18, y DYN-03 si sale) dentro de su tolerancia, o su hallazgo reportado
 - [ ] El reparto de las 201 fichas, aprobado y en `pendientes.md`
 - [ ] Todo texto nuevo con traducción española
+- [ ] La 052 abierta, y sus conclusiones sobre las fichas en duda de D3, aplicadas al reparto (D31; completado con la
+  reproducción terminada, 2026-12-29, sin aprobar)
 - [ ] Lo que queda fuera, anotado en `spec/pendientes.md`; las 21 entradas, marcadas
 - [ ] Toda acción nueva en un menú (no se prevé ninguna)
 - [ ] Al cerrarla la propietaria, la carpeta pasa a `spec/completed/` con las rutas que la citan
@@ -422,3 +508,5 @@ qué leyes y elementos están validados.
 - [NECESITA ACLARACIÓN] D6: ¿EJ-SEE-01 sin caso, o un caso de identidad con la deducción propia dicha como tal?
 - [NECESITA ACLARACIÓN] La reproducción pide reabrir tres entradas cerradas «porque ningún caso lo pide»: 018-08,
   029-04 y 016-07 con 016-11 (su §6). Lo decide la propietaria. Si se reabren, EJ-THM-01 cambiaría de S-fuente.
+- [NECESITA ACLARACIÓN] D31 (completado con la reproducción terminada, 2026-12-29, sin aprobar): ¿la 052 va como spec
+  propia, abierta antes de cerrar esta, o sus REP entran en la 043 como una parte más? Es la D-B del análisis (§7).

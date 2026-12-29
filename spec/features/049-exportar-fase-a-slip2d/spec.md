@@ -1,8 +1,10 @@
 # Spec 049 — Exportar una fase al `.ogr` de OGR Slip2D
 
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
-> decisiones van para el OK de la propietaria al abrirla. Es la spec 049 del plan de cierre
-> (`spec/plan-de-cierre.md`, §1). Recoge 2 entradas de `spec/pendientes.md`:
+> decisiones van para el OK de la propietaria al abrirla. **Completado con la reproducción terminada (2026-12-29, sin
+> aprobar)**, con el §4 de `spec/analisis-reproduccion-2026-12-29.md` (lo caducado): el núcleo que fijan los dos
+> programas, la v0.0.181, D12, D13 y el riesgo del plan. La reproducción terminada no le añade nada más. Es la
+> spec 049 del plan de cierre (`spec/plan-de-cierre.md`, §1). Recoge 2 entradas de `spec/pendientes.md`:
 > - [004-01](../../pendientes.md#p-004-01), exportar una fase del modelo al `.ogr` de equilibrio límite;
 > - [004-05](../../pendientes.md#p-004-05), lo que la apertura de un `.ogr` de OGR Slip2D no trae.
 >
@@ -20,13 +22,14 @@
 ### Lo que hay hoy en el código (v0.0.178)
 
 - **Abrir un `.ogr`**: `model/import_slip2d.py` (701 líneas), `open_slip2d(path)`. Lee con `Project.load` del
-  núcleo fijado (`ogr-core` v0.2.26) y devuelve el modelo y un `Report` con lo que vino (`brought`), lo que no
-  (`not_brought`) y lo que se puso por defecto. Menú «File > Import OGR Slip2D Model…» (`gui/menus.py`) y la
-  operación `project_open` (`api/ops/project.py`).
+  núcleo fijado (`ogr-core` v0.2.36 desde la v0.0.181; en la v0.0.178, la v0.2.26) y devuelve el modelo y un
+  `Report` con lo que vino (`brought`), lo que no (`not_brought`) y lo que se puso por defecto. Menú «File >
+  Import OGR Slip2D Model…» (`gui/menus.py`) y la operación `project_open` (`api/ops/project.py`).
 - **Exportar no existe**: ni función, ni menú, ni operación. El menú «File» tiene «Export Image» y nada más.
 - **El núcleo sabe escribir un `.ogr`**: `ogr_core.project.Project` tiene `to_dict()` y `save(path)`, con
-  `FILE_FORMAT_VERSION = "0.1"`. OGR Slip2D fija el núcleo en `v0.2.30`; FEM2D, en `v0.2.26`. Las dos versiones
-  escriben `"0.1"`.
+  `FILE_FORMAT_VERSION = "0.1"`. OGR Slip2D y FEM2D fijan los dos el núcleo en `v0.2.36` (FEM2D desde su
+  v0.0.181; mirado el 2026-12-29 en los dos `pyproject.toml`), y esa versión escribe `"0.1"` (mirado en el núcleo
+  instalado en el `.venv`).
 - **Lo que el `Project` del núcleo no tiene** (ADR-0004): E y ν, contornos de excavación o de fase, arcos en los
   segmentos, fases. Tiene contornos `EXTERNAL`, `MATERIAL`, `WATER_TABLE`, `PIEZOMETRIC`, `DRAWDOWN` y
   `TENSION_CRACK`; materiales con su modelo de resistencia (`materials/builtin_models.py`: Mohr-Coulomb,
@@ -41,6 +44,16 @@
 - **Lo que tiene un equivalente aquí para los soportes** (spec 014 y 016): los bulones de `BOLT_KINDS`
   (`END_ANCHORED`, `FULLY_BONDED`, `INTERFACE`, `TIEBACK`) y el geosintético como interfaz estructural
   (`GEOSYNTHETIC`, 016, D5).
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar)*: este apartado es de la v0.0.178. Entre
+medias solo han entrado la v0.0.180 (sin institución en «Acerca de», los instaladores, los READMEs y las cabeceras)
+y la v0.0.181 (núcleo v0.2.36). La v0.0.181 toca la apertura: un `.ogr` con el contorno exterior cruzado o que se
+toca, del que no sale un terreno único, se rechaza con el mensaje de este programa, y con la v0.2.26 daba un error
+interno (`docs/changelog/CHANGELOG_v0.0.181.md`; test `TestAnExternalThatFoldsBack`). **A revisar al abrir**: lo
+que se dice arriba del `Project` del núcleo (lo que tiene y lo que no) y de lo que la apertura no trae se leyó con
+la v0.2.26. Según el changelog de la v0.0.181, lo que traen las versiones 0.2.27 a 0.2.36 es casi todo de los
+métodos de equilibrio límite de OGR Slip2D, y ninguna pide nada a este programa; no se ha mirado si el `Project`
+ganó algo que la exportación o la apertura deban tratar.
 
 ### Las fuentes
 
@@ -124,10 +137,15 @@
   - **con OGR Slip2D** (a mano o con su MCP, fuera de la suite): el caso 019 exportado, con Bishop, frente al
     1.380 de Griffiths y Lane (1999, pág. 392). Es una comparación externa de que lo exportado es el modelo.
 - **D12. El pedido a OGR Slip2D**, para añadir a la nota (sin enviar nada sin el OK de la propietaria):
-  - que confirme que abre un `.ogr` escrito con el núcleo v0.2.26 (el que fija FEM2D) y qué hace con lo que no
-    conoce;
+  - que confirme que abre un `.ogr` escrito con el núcleo que fija FEM2D y qué hace con lo que no conoce.
+    *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: hoy los dos programas fijan la v0.2.36
+    (antes decía v0.2.26 aquí y v0.2.30 en Slip2D); si al abrir la spec fijan versiones distintas, el pedido dice
+    cuáles;
   - si quiere una marca de origen («exportado de OGR FEM2D, fase …») en un campo que ya tenga el `Project`.
 - **D13. Versiones**: una para exportar (D2–D7, D10, D11) y otra para los soportes al abrir (D8, D9).
+  *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: las versiones se numeran al abrir la spec,
+  a partir de la que tenga `main` ese día: v0.0.N para exportar y v0.0.N+1 para los soportes (`main` está en la
+  v0.0.182 el 2026-12-29).
 - **D14. Lo que no se toca**: OGR-Core, OGR-GUI y OGR Slip2D.
 
 ## Contexto y objetivo

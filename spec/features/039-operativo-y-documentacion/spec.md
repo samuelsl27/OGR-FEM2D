@@ -1,7 +1,10 @@
 # Spec 039 — Operativo y documentación
 
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
-> decisiones van para el OK de la propietaria al abrirla.
+> decisiones van para el OK de la propietaria al abrirla. **Completado con la reproducción terminada (2026-12-29, sin
+> aprobar)**, solo en lo caducado (§4 de `spec/analisis-reproduccion-2026-12-29.md`): la ruta de la reproducción, lo
+> que cambió entre la v0.0.178 y hoy (D9) y la regla de versiones (D15). Lo nuevo de la reproducción terminada (las
+> fases copiadas por el programa de referencia, el uso de la comparación) es de la 043 y la 052, no de esta.
 >
 > Es la segunda de las specs nuevas del plan de cierre (`spec/plan-de-cierre.md`, §1) y va justo después de la
 > 038. Pequeña: tests que comparan con el reloj, la CI, el entorno y la documentación, y un aviso. Recoge 14
@@ -14,9 +17,10 @@
 > [037-09](../../pendientes.md#p-037-09), [INF-01](../../pendientes.md#p-inf-01),
 > [INF-02](../../pendientes.md#p-inf-02) e [INF-04](../../pendientes.md#p-inf-04).
 >
-> Además, de la reproducción de los ejemplos del programa de referencia (`Referencias/Ejemplos/Reproduccion_RS2`,
-> fuera del repositorio; `00_NECESIDADES.md`, §3, última fila): **el aviso de E0 ≈ 0 con E variable** (hallazgo
-> I-40 de `_interfaz/hallazgos_fem2d.md`, caso STR-25). No tiene identificador REP; va con 020-15.
+> Además, de la reproducción de los ejemplos del programa de referencia
+> (`Referencias/Ejemplos/2026_12_17_Reproduccion_RS2`, fuera del repositorio; `00_NECESIDADES.md`, §3, última fila):
+> **el aviso de E0 ≈ 0 con E variable** (hallazgo I-40 de `_interfaz/hallazgos_fem2d.md`, caso STR-25). No tiene
+> identificador REP; va con 020-15.
 >
 > Ocho de las catorce (017-18, 033-01, 037-09, 032-05, INF-01, INF-02, 011-14 y 022-02) ya tienen el «sí» de la
 > propietaria a su recomendación (plan de cierre, §2.b). Las decisiones de abajo dicen el cómo y lo que el código
@@ -25,6 +29,16 @@
 ## Revisión del 2026-12-17
 
 ### Lo que hay hoy en el código (v0.0.178)
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar)*: entre la v0.0.178 y hoy solo han entrado la
+v0.0.180 (sin institución en «Acerca de», los instaladores, los READMEs y las cabeceras de todos los archivos, también
+las de los flujos de la CI) y la v0.0.181 (núcleo v0.2.36). Mirado el 2026-12-29:
+- el tramo en serie lo llevan los mismos seis archivos de abajo;
+- `origin/main` va por la v0.0.181 (no por la v0.0.175): las dos versiones se subieron;
+- los archivos rastreados con CRLF en la copia de trabajo son **146, ninguno `.py`** (eran 277, 125 `.py`). Que los
+  `.py` se fueran con la reescritura de las cabeceras de la v0.0.180 es probable, sin comprobar (D9).
+
+Lo demás de este apartado, **a revisar al abrir**.
 
 **Los tests que comparan con el reloj**
 
@@ -174,7 +188,8 @@
   - *Alternativa*: `threadpoolctl` (BSD-3-Clause) para leer los hilos reales de cada biblioteca. Pide instalarlo.
 - **D9. Los restos del entorno** (INF-04):
   - la mitad del `dist-info` se cierra: no existe en este PC;
-  - los 277 archivos con CRLF se reescriben en LF una vez, con un guion que los toma de `git ls-files --eol`.
+  - los 277 archivos con CRLF (146 el 2026-12-29, arriba; se cuentan otra vez al abrir) se reescriben en LF una
+    vez, con un guion que los toma de `git ls-files --eol`.
     Después, `git status` sigue limpio y `git ls-files --eol` no da ningún `w/crlf`. No es un comando de git que
     cambie nada: el índice ya está en LF.
   - No se añade ningún test: volverán a salir, y no llegan al repositorio.
@@ -239,7 +254,8 @@
 
 **La forma**
 
-- **D15. Dos versiones** (versión al abrirla):
+- **D15. Dos versiones**, v0.0.N y v0.0.N+1 (*Completado con la reproducción terminada (2026-12-29, sin
+  aprobar)*: se numeran al abrir la spec, a partir de la que tenga `main` ese día; el 2026-12-29, la v0.0.182):
   - la primera, A y B;
   - la segunda, C y D.
   - Si D14 espera a la 038, D va en una tercera.

@@ -2,6 +2,9 @@
 
 > **Escrito el 2026-12-17**, con D1–D20 de `spec.md`, aprobadas por la propietaria. El qué y el porqué, en la
 > spec; aquí, el cómo: las fórmulas con su fuente, los módulos y el orden.
+>
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: las versiones, numeradas al abrir la spec
+> (v0.0.N…, spec D19), y el cómo de la propuesta D31 (al final).
 
 dSN es de Souza Neto, Perić y Owen (2008); C07, Clausen (2007, tesis; página = PDF − 14); L96, Lourenço (1996);
 Z&T, Zienkiewicz y Taylor (2000). Convenio del motor: tracción positiva (regla 10).
@@ -49,7 +52,8 @@ cuando Δd^p ≠ 0. Las juntas solo están en la referencia (015, D13): no se to
   `lib.rs` ya lleva el elemento y el punto a `StateUpdateError` (`compiled.py`).
 - `lib.rs`: cada `#[pyfunction]` envuelve su cuerpo en `std::panic::catch_unwind(AssertUnwindSafe(..))`, y el
   `Err` pasa a `PyRuntimeError`.
-- `Cargo.toml` a 0.0.179, y `m.add("__version__", env!("CARGO_PKG_VERSION"))`.
+- `Cargo.toml` a 0.0.N (la versión de la parte A; el borrador decía 0.0.179, ya usada), y
+  `m.add("__version__", env!("CARGO_PKG_VERSION"))`.
 
 ### La rigidez elástica en Rust (D13)
 
@@ -69,10 +73,10 @@ repasa con `grep` antes de tocar nada.
 
 | Parte | Archivos |
 |---|---|
-| A | `engine/reference/mohr_coulomb.py`, `rust/src/mohr_coulomb.rs`, `rust/src/lib.rs`, `engine/reference/joint.py`, `engine/analysis.py` (recuento), `results/`, `report/`, `docs/motor/convergencia.md`, `docs/motor/juntas.md` |
-| B | `rust/src/*.rs`, `rust/Cargo.toml`, `engine/compiled.py`, `AGENTS.md` |
-| C | `rust/src/lib.rs` (+ un módulo nuevo), `engine/compiled.py`, `engine/reference/element_q8.py`, `quadrature.py`, `mesh/`, `gui/` (ajustes de la malla), `gui/i18n/` |
-| D | `validacion/casos/054-…`, `spec/features/038-…/comprobaciones/`, `docs/motor/`, `spec/pendientes.md` |
+| A (v0.0.N) | `engine/reference/mohr_coulomb.py`, `rust/src/mohr_coulomb.rs`, `rust/src/lib.rs`, `engine/reference/joint.py`, `engine/analysis.py` (recuento), `results/`, `report/`, `docs/motor/convergencia.md`, `docs/motor/juntas.md` |
+| B (v0.0.N+1) | `rust/src/*.rs`, `rust/Cargo.toml`, `engine/compiled.py`, `AGENTS.md` |
+| C (v0.0.N+2) | `rust/src/lib.rs` (+ un módulo nuevo), `engine/compiled.py`, `engine/reference/element_q8.py`, `quadrature.py`, `mesh/`, `gui/` (ajustes de la malla), `gui/i18n/` |
+| D (v0.0.N+3) | `validacion/casos/054-…`, `spec/features/038-…/comprobaciones/`, `docs/motor/`, `spec/pendientes.md` |
 
 ## Riesgos
 
@@ -84,3 +88,28 @@ repasa con `grep` antes de tocar nada.
 - **Los casos con ψ = 0 que hoy convergen** no deberían moverse: si ningún punto llega al vértice, nada cambia. La
   suite lo dice. Un caso que cambie se reporta antes de tocar nada (regla 6).
 - **Recompilar** (`maturin develop --release`) con LTO fat tarda varios minutos, y se hace una vez por parte.
+
+## Completado con la reproducción terminada (2026-12-29, sin aprobar)
+
+N es la versión siguiente a la que tenga `main` el día que se abra la sesión que resuelve la spec (D19). La parte E
+es la v0.0.N+4; si va antes de la A, es la v0.0.N y las demás corren una.
+
+### El motivo de cada ensayo que falla (D31, REP-31)
+
+- **Lo que hay** (v0.0.182, leído):
+  - `NotConvergedError` sale en la última iteración permitida (`engine/reference/solver.py:2074–2075`) con `history`,
+    el residuo relativo de cada iteración.
+  - `trial` (`engine/strength_reduction.py:458–466`) solo guarda `type(err).__name__` en el texto de `Row.failure`.
+- **El cómo propuesto**:
+  - `Row` gana un campo con el motivo, sacado de la clase del error: el tope de iteraciones (`NotConvergedError`), un
+    punto (`StateUpdateError`), la tangente (`SingularTangentError`), la búsqueda lineal (`LineSearchError`) o el
+    camino regularizado (`RegularizedPathError`). El texto de hoy se queda.
+  - El resultado del SSR mira el motivo del ensayo que cierra el intervalo crítico (el menor factor que no converge).
+    Si es el tope, el aviso lleva el `max_iterations` de la fase.
+  - El campo nuevo va en el `.h5` y en la tabla de ensayos. Si cambia el formato, sube su versión, y los archivos
+    viejos se leen con el motivo vacío.
+  - La tendencia del residuo (si bajaba al llegar al tope) **no se programa sin fuente** (T34).
+- **Archivos**: `engine/strength_reduction.py`, `results/` (la tabla del SSR y el `.h5`), `report/`, `gui/i18n/` (el
+  aviso, con su traducción) y `docs/motor/convergencia.md`.
+- **Riesgo**: el criterio de la tendencia es lo único que podría pedir un umbral. Si T34 no encuentra fuente, el
+  motivo se queda en la clase del error.

@@ -9,7 +9,9 @@
 > `spec/pendientes.md`, que tiene el detalle y dónde está anotado. Lo que el núcleo no acepte se cierra en FEM2D
 > como limitación dicha.
 >
-> FEM2D fija hoy `ogr-core v0.2.26` (desde su v0.0.73).
+> FEM2D fija hoy `ogr-core v0.2.36` (desde su v0.0.181; antes, la v0.2.26 desde su v0.0.73). Mirado el 2026-12-29
+> con la v0.2.36: siguen haciendo falta el punto 4 (`TransientStage` sigue con un solo `bcs` por etapa) y el 11 bis
+> (`_write_json` sigue sin tratar lo que no se puede serializar). Los demás puntos se vuelven a mirar al enviarlo.
 
 ## Lo que más desbloquea: el flujo
 
@@ -65,7 +67,7 @@
 ## Administrativo
 
 12. **La fila de FEM2D en `docs/consumidores.md` y en `suite.toml`** (TRA-04): que se corrija en cada subida de la
-    fijación, como paso fijo de la sesión del núcleo. Hoy está bien (`v0.2.26`).
+    fijación, como paso fijo de la sesión del núcleo. Hoy está bien (`v0.2.36`, mirado el 2026-12-29).
 13. **El censo de licencias y las carpetas ocultas** (INF-05): ¿trae ya el núcleo la lista de carpetas ocultas? Si la
     trae, FEM2D retira la suya de sus tests.
 14. **La cita de `correlate_pair`** (027-08): cita a «Iman y Conover» sin referencia completa (Iman y Conover, 1982).

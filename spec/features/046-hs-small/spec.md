@@ -10,6 +10,9 @@
 >
 > Ningún REP de la reproducción de los ejemplos del programa de referencia es de esta spec.
 >
+> **Completado con la reproducción terminada (2026-12-29, sin aprobar)**: solo lo caducado (las versiones y «Lo que
+> hay hoy», a revisar al abrir). La reproducción terminada no trae dato nuevo para esta spec.
+>
 > **Las decisiones de fondo**, para revisar primero: **D2** (qué HS-Small: el de Mohr-Coulomb, sin
 > Matsuoka-Nakai), **D3** (la dilatancia de Benz o la de la 026), **D4** (una ley nueva, tipo 11), **D8** (la
 > comparación F como validación, escrita antes de medir) y **D11** (el paso complejo en Rust).
@@ -17,6 +20,10 @@
 ## Revisión del 2026-12-17
 
 ### Lo que hay hoy en el código (v0.0.178)
+
+*Completado con la reproducción terminada (2026-12-29, sin aprobar).* Este apartado es de la v0.0.178. Entre medias
+solo han entrado la v0.0.180 (Acerca de, instaladores, READMEs y cabeceras) y la v0.0.181 (el núcleo pasa a
+`ogr-core` v0.2.36, el mismo que fija OGR Slip2D); nada de aquí depende del núcleo. Se vuelve a mirar al abrir.
 
 - **Hardening Soil** (spec 026): `engine/reference/hardening_soil.py` (752 líneas), tipo 10, clase
   `HardeningSoil`, solo en la referencia (`interface.PYTHON_ONLY`).
@@ -124,6 +131,9 @@
 - **D12. El túnel de c = 10 kPa** (026-05) se repite con la 038 hecha y con Rust. Si sigue sin converger en 4
   escalones, se dice por qué se para (el escalón, la región, el punto) y queda anotado; no se cambia la ley.
 - **D13. Dónde se hace**: la parte de Python, en `main`; la de Rust, como decida la 045 (D9).
+  - *Completado con la reproducción terminada (2026-12-29, sin aprobar).* Las versiones, una por parte de
+    `tasks.md` (A a D), siguen la regla nueva: **se numeran al abrir la spec, a partir de la que tenga `main` ese
+    día** (hoy, v0.0.182): A la v0.0.N, B la v0.0.N+1, C la v0.0.N+2 y D la v0.0.N+3.
 - **D14. Lo que no se toca**: OGR-Core, OGR-GUI y OGR Slip2D.
 
 ## Contexto y objetivo
