@@ -400,7 +400,8 @@ def variant_identity_checks(case: dict, intervals: dict) -> list[Check]:
 def noted(case: dict, result, variant: str | None = None) -> list[str]:
     """What a case compares without a criterion, said and not judged: the
     factor of OGR Slip2D on the same model («F_slip2d»: 020 to 023; in
-    022 one set of values per variant), the difference of the critical
+    022 one set of values per variant; in 056 one per model, of which the
+    case solves «modelo_del_caso»), the difference of the critical
     factor from each; and in 023 its quotient with the factor of its dry
     twin, 021 («cociente_con_el_021»), beside that of the publication and
     that of OGR Slip2D."""
@@ -419,6 +420,8 @@ def noted(case: dict, result, variant: str | None = None) -> list[str]:
             continue
         if variant is not None and isinstance(values.get(variant), dict):
             values = values[variant]
+        elif "modelo_del_caso" in c:             # 056: the others are not the model solved
+            values = values[c["modelo_del_caso"]]
         for method, value in values.items():
             out.append(f"    sin criterio: F frente a {c['magnitud']} {method} = {value:g} "
                        f"({c.get('version', '')}): {100 * (result.factor / value - 1.0):+.2f} %")

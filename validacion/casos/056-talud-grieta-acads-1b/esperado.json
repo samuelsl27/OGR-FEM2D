@@ -114,6 +114,7 @@
     {
       "magnitud": "F_slip2d",
       "como": "el equilibrio límite del mismo modelo en OGR Slip2D, sin criterio",
+      "modelo_del_caso": "llena",
       "criterio": "ninguno: se anota la diferencia",
       "valores": {
         "llena": {

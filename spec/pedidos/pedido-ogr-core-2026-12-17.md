@@ -64,6 +64,12 @@
     los detalles (spec 038, D22, v0.0.186); al núcleo se le pide que escriba lo que no sepa serializar como texto (o que
     devuelva el error del rechazo sin el detalle) en lugar de caerse.
 
+11 ter. **Cancelar un trabajo tarda lo que tarde `taskkill /T`** (añadido el 2026-12-29, v0.0.187 de FEM2D).
+    `kill_tree` (`ogr_core/api/jobs/__init__.py`) mata el árbol con esa orden, que tardó 2,8 s en un equipo con 1471
+    procesos abiertos. Un trabajo más corto acaba antes de que lo mate, y queda «done» tras pedir su cancelación. Tres
+    tests de FEM2D fallan así; con una parada directa del proceso pasan las nueve repeticiones. Se le pide que pare
+    primero el proceso del trabajo y después lo que haya abierto.
+
 ## Administrativo
 
 12. **La fila de FEM2D en `docs/consumidores.md` y en `suite.toml`** (TRA-04): que se corrija en cada subida de la
