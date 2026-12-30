@@ -42,6 +42,10 @@ prepáralo», 2026-12-30). Afecta a los modelos con juntas XFEM desde la v0.0.14
   aplicada. Con la regla nueva no hay astilla.
 - **La nota del 082 sobre STR-27 a 45° con h = 0.25 m** (0.23–0.34 % de error, «7 astillas unidas») era esto. Con la
   regla nueva, 1.000000 σ1 en las dos presiones. La ficha no se toca.
+- **Un test pasaba gracias a este defecto.** `test_rule_7_the_choice_moves_the_number` (`test_xfem_model_v0140.py`) pide
+  que la junta XFEM y la conforme den números distintos, y lo pedía bajo una presión uniforme, donde las dos dan la
+  solución exacta. Con la regla anterior, las astillas desviaban la XFEM 1.8·10⁻⁸; con la nueva solo queda el redondeo
+  (4·10⁻¹⁴), y en la CI de Linux con Python 3.13 los dos números salieron idénticos. Salió en la primera CI del PR.
 - **Una anomalía nueva, sin corregir (031-18; regla 6)**: el SSR se niega si lo único marcado para reducir es una junta
   XFEM («no element has a strength to reduce»), aunque sus ensayos sí la reducen.
 
@@ -66,6 +70,10 @@ prepáralo», 2026-12-30). Afecta a los modelos con juntas XFEM desde la v0.0.14
   con su 10⁻⁹ de más y el tramo entero en el lado hacen fallar algún test. Dejar el vértice dibujado junto a la esquina,
   no: queda un ramal que no corta nada, y el resultado es el mismo.
 - `test_xfem_v0139.py`: el test de τ pide ahora sus dos valores (10⁻⁴ y 0), que antes eran el de por defecto y 0.
+- `test_xfem_model_v0140.py`: la regla 7 se mide ahora bajo una presión en triángulo, que ninguna de las dos mallas
+  contiene: la elección mueve el asiento 7.9·10⁻⁵ con h = 1 m y 5·10⁻⁷ con h = 0.25 m, y el test pide más de 10⁻⁶. La
+  presión uniforme pasa a un test nuevo, que compara las dos juntas con la solución exacta a 10⁻⁹; con el
+  `mesh/xfem.py` anterior falla.
 - Los casos 081 a 083 y 092 a 094, sin tocar sus fichas ni sus tolerancias, cumplen.
-- La suite entera, con la cabecera `shared: ogr_core 0.2.38`, Python 3.14 y NumPy 2.5.5 en Windows: 3067 de 3067, con
-  `--jobs 8` y sin fugas. Con NumPy 2.6.0 pasaron todos los de XFEM.
+- La suite entera, con la cabecera `shared: ogr_core 0.2.38`, Python 3.14 y NumPy 2.6.0 en Windows: 3068 de 3068, con
+  `--jobs 8` y sin fugas.
