@@ -14,7 +14,7 @@ Invariants protected:
   of a cut element add up to 1 and its points are in it; a piece below tau
   of its support is joined (Daux et al. 2000, Eqs. 18-19), and tau moves
   the number (rule 7); what the program does with a joint near a corner, in
-  test_xfem_slivers_v0190.py;
+  test_xfem_slivers_v0191.py;
 * **the patch** (identity, plan): a block under a uniform pressure with an
   elastic joint that cuts the elements obliquely (and two in X, and one
   that ends on the loaded top) gives the uniform stress and the exact

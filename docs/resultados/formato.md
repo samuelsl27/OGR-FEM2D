@@ -256,7 +256,7 @@ Spec 009, D14. Sin cambiar `format_version`: un archivo sin él se lee como ante
 | `factor`, `lower`, `upper` | el factor crítico y el intervalo final (NaN donde no hay) |
 | `reason` | por qué paró: `found`, `upper_bound`, `none_converged` o `trials_exhausted` (RF-4) |
 | `computed`, `batches`, `workers` | las pruebas calculadas (con las descartadas, D18), en cuántas tandas y en cuántos procesos |
-| `reduced_elements`, `elastic_elements` | los elementos con la resistencia reducida (con los elementos junta y, desde la v0.0.191, los tramos de las juntas XFEM) y los que dejaron elásticos las áreas |
+| `reduced_elements`, `elastic_elements` | los elementos con la resistencia reducida (con los elementos junta y, desde la v0.0.192, los tramos de las juntas XFEM) y los que dejaron elásticos las áreas |
 | `n_trials` | las pruebas de la tabla: las del camino de la búsqueda, en su orden |
 | `max_iterations`, `material_changes` | desde la v0.0.186: las iteraciones permitidas por incremento en la fase del SSR y cuántos elementos cambian de ley en ella (spec 038, D28, D31) |
 

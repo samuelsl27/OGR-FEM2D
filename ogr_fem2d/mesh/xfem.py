@@ -57,7 +57,7 @@ the connected sets of the faces of its elements, through its inner sides.
 The node's own piece is the one that holds it (the largest one, when it is
 on a joint).
 
-The slivers (D4, corrected in v0.0.190). A joint that passes at a hair's
+The slivers (D4, corrected in v0.0.191). A joint that passes at a hair's
 breadth from a corner of the mesh cuts a sliver off its support, and the
 sources join it to the rest: the node gets no copy (area <= 1e-4 of the
 support's). The sliver's area is negligible, but its stiffness is not: tied

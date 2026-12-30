@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-v0.0.190 (D4 of spec 031, corrected) — an XFEM joint near a corner of the
+v0.0.191 (D4 of spec 031, corrected) — an XFEM joint near a corner of the
 mesh is the same joint.
 
 A joint that passes at a hair's breadth from a corner cuts a sliver off its

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-v0.0.191 (anomaly 031-18) — the strength reduction of a model whose only
+v0.0.192 (anomaly 031-18) — the strength reduction of a model whose only
 strength to reduce is the one of its joints.
 
 It was refused twice. The engine's ``strength_reduction.reducible`` counted
@@ -58,7 +58,7 @@ from ogr_fem2d.results import calculate as calc
 from ogr_fem2d.results import store
 from test_interfaces_model_v0060 import _geo, _pile
 from test_xfem_model_v0140 import _column as _drawn
-from test_xfem_slivers_v0190 import BETA, C, PHI, _column, _strength
+from test_xfem_slivers_v0191 import BETA, C, PHI, _column, _strength
 
 SETTINGS = sr.Settings(initial=1.0, step=0.1, tolerance=0.005)
 
