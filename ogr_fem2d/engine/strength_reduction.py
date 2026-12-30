@@ -409,21 +409,25 @@ def material_changes(m: EngineModel, stage: int) -> int:
 
 def reducible(m: EngineModel, reduce: Optional[Sequence[bool]] = None,
               elastic: Optional[Sequence[bool]] = None) -> int:
-    """How many elements of the trials have a strength to reduce; raises
-    ``NothingToReduce`` when none has, and ``reduction.NotReducible`` when
-    a marked material in use cannot be reduced (D9)."""
+    """How many elements of the trials have a strength to reduce, those of
+    the joints included (the joint elements and the stretches of the XFEM
+    joints); raises ``NothingToReduce`` when none has, and
+    ``reduction.NotReducible`` when a marked material in use cannot be
+    reduced (D9)."""
     probe = trial_model(m, 2.0, reduce, elastic)
     tables = [(m.element_material, probe.element_material)] + [
         (s.element_material, t.element_material) for s, t in zip(m.stages, probe.stages)
         if s.element_material is not None]
     count = len({e for _, table in tables for e, k in enumerate(table)
                  if k < len(m.materials) and probe.materials[k].law is not m.materials[k].law})
-    # and the joint elements whose law is reduced (spec 015, D11)
-    count += sum(1 for jo in m.joints if probe.joint_laws[jo.law] is not m.joint_laws[jo.law])
+    # and the joint elements and the XFEM stretches whose law is reduced (spec
+    # 015, D11; spec 031, D15)
+    count += sum(1 for part in (m.joints, m.xfem_segments) for x in part
+                 if probe.joint_laws[x.law] is not m.joint_laws[x.law])
     if not count:
-        raise NothingToReduce("no element has a strength to reduce: every one is elastic, "
-                              "not marked or out of the areas, and the model is stable "
-                              "for any factor")
+        raise NothingToReduce("no element and no joint has a strength to reduce: every one is "
+                              "elastic, not marked or an element out of the areas, and the "
+                              "model is stable for any factor")
     return count
 
 

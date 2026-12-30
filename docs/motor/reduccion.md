@@ -114,9 +114,10 @@ Con las leyes de la fase no cambia nada, bit a bit.
   - con más, en un pool de `ogr_core.processes` (el del `pool_scope` abierto en el hilo, o uno
     propio), y el resultado es el mismo bit a bit (D18).
 
-  Antes de la primera prueba, `run` rechaza lo que no se puede reducir. Si ningún elemento tiene
-  resistencia que reducir (`NothingToReduce`), el modelo es estable con cualquier factor y no hay
-  SSR que hacer.
+  Antes de la primera prueba, `run` rechaza lo que no se puede reducir. Si ningún elemento ni
+  ninguna junta tiene resistencia que reducir (`NothingToReduce`), el modelo es estable con cualquier
+  factor y no hay SSR que hacer. `reducible` cuenta los elementos, los elementos junta y, desde la
+  v0.0.191, los tramos de las juntas XFEM: basta con que se reduzca una junta.
 - **El progreso y la parada.** `progress` oye cada prueba calculada al acabar, también las
   descartadas. `should_stop` se pregunta entre las pruebas y, en este proceso, antes de cada
   corrección. En el pool, la parada levanta el evento del pool, que las pruebas en curso leen antes

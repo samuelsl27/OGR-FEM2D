@@ -370,9 +370,11 @@ ES = {
         "Un área de la reducción de resistencia está mal dada: un polígono cerrado que no se "
         "cruce, y áreas de una sola clase.",
     "The strength reduction has nothing it can reduce: mark a plastic material that is not "
-    "Hoek-Brown, and leave Hoek-Brown unmarked: Properties > Define Materials.":
+    "Hoek-Brown (Properties > Define Materials) or a joint property that is not elastic "
+    "(Properties > Joint Properties), and leave Hoek-Brown unmarked.":
         "La reducción de resistencia no tiene nada que pueda reducir: marca un material plástico "
-        "que no sea Hoek-Brown, y deja Hoek-Brown sin marcar: Propiedades > Definir materiales.",
+        "que no sea Hoek-Brown (Propiedades > Definir materiales) o una propiedad de junta que no "
+        "sea elástica (Propiedades > Propiedades de junta), y deja Hoek-Brown sin marcar.",
     "A water table or piezometric line is not well given: two vertices or more, with x growing "
     "(or falling) from one to the next: Groundwater.":
         "Un nivel freático o una línea piezométrica está mal dado: dos vértices o más, con la x "

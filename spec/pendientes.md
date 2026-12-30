@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**514 entradas**, **201 abiertas**, 79 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
+**514 entradas**, **200 abiertas**, 80 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -367,7 +367,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
 | [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
-### Nada: solo tiempo (59)
+### Nada: solo tiempo (58)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -388,7 +388,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [028-09](#p-028-09) | Historias en los revestimientos | nada (solo tiempo) y decisión de la propietaria. |
 | [029-01](#p-029-01) | Avisos del motor térmico en inglés | nada (solo tiempo). |
 | [031-10](#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | nada (solo tiempo) o decisión de la propietaria. |
-| [031-18](#p-031-18) | El SSR que solo reduce una junta XFEM se niega | nada (solo tiempo). |
 | [032-07](#p-032-07) | El banco sin correr: 19 casos «no medidos en esta versión» | nada (solo tiempo de máquina). |
 | [033-18](#p-033-18) | Kersten (1949) sin leer a fondo | nada (la fuente ya está; solo tiempo). |
 | [033-19](#p-033-19) | Diálogos térmicos sin validación en línea | nada (solo tiempo). |
@@ -4980,14 +4979,14 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.190.md`; `docs/motor/xfem.md`, «Las astillas».
 
 <a id="p-031-18"></a>
-#### 031-18. El SSR que solo reduce una junta XFEM se niega
+#### 031-18. El SSR que solo reduce una junta XFEM se niega (resuelto en v0.0.191)
 
-- **Qué falta**: que `strength_reduction.reducible` cuente los tramos XFEM. Cuenta los elementos y las juntas conformes; con la roca sin marcar y una junta XFEM marcada dice «no element has a strength to reduce», y `trial_model` sí reduce su ley (visto con la columna de `test_xfem_slivers_v0190.py`).
-- **Por qué quedó fuera**: encontrado al escribir el test de la 031-11; se reporta antes de corregirlo (regla 6).
-- **Depende de**: nada (solo tiempo).
-- **Lo que ya hay**: `trial_model`.
+- **Hecho (v0.0.191, 2026-12-30)**: `strength_reduction.reducible` cuenta los tramos XFEM cuya ley se reduce. Al corregirlo se vio que el programa lo negaba también antes de llegar al motor, y con cualquier junta: `model.ssr_material_problems` (spec 009) pedía un material plástico marcado sin mirar las juntas; ahora basta con la propiedad de una junta, de una interfaz o de un pilote con resistencia y marcada (015, D11). Test: `test_ssr_joint_only_v0191`, contra el F del plano de debilidad (Jaeger), por el motor y por el programa.
+- **Qué faltaba**: que `strength_reduction.reducible` contara los tramos XFEM. Contaba los elementos y las juntas conformes; con la roca sin marcar y una junta XFEM marcada decía «no element has a strength to reduce», y `trial_model` sí reduce su ley (visto con la columna de `test_xfem_slivers_v0190.py`).
+- **Por qué quedó fuera**: encontrado al escribir el test de la 031-11; se reportó antes de corregirlo (regla 6).
+- **Depende de**: nada.
 - **Casos/fichas que lo piden**: ninguno.
-- **Dónde está anotado**: `CHANGELOG_v0.0.190.md`.
+- **Dónde está anotado**: `CHANGELOG_v0.0.190.md` y `CHANGELOG_v0.0.191.md`.
 
 ### Spec 032 — Distribución y ayuda (`spec/completed/032-distribucion-y-ayuda/`)
 

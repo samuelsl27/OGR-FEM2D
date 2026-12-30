@@ -447,8 +447,10 @@ ES = {
     "{trials} in the table; {computed} computed in {batches} batches, in {workers} processes":
         "{trials} en la tabla; {computed} calculadas en {batches} tandas, en {workers} procesos",
     "Elements": "Elementos",
-    "with their strength reduced: {reduced}; elastic in the trials (areas): {elastic}":
-        "con la resistencia reducida: {reduced}; elásticos en las pruebas (áreas): {elastic}",
+    "with their strength reduced, those of the joints included: {reduced}; elastic in the "
+    "trials (areas): {elastic}":
+        "con la resistencia reducida, contando los de las juntas: {reduced}; elásticos en las pruebas "
+        "(áreas): {elastic}",
     "Trial {trial}: F = {factor}": "Prueba {trial}: F = {factor}",
     "converged; greatest displacement during the trial {u}; iterations {iterations}":
         "convergió; mayor desplazamiento durante la prueba {u}; iteraciones {iterations}",
