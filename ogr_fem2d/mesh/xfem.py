@@ -54,13 +54,27 @@ a stretch that ends inside the element (the tip) divides nothing (D3). Two
 faces of neighbouring elements touch if they share a stretch of their
 common side that no joint covers. The pieces of the support of a node are
 the connected sets of the faces of its elements, through its inner sides.
-A piece of area <= TAU times that of the support is joined to the largest
-(D4): with two pieces the node gets no copy, as the sources do. The node's
-own piece is the one that holds it (the largest one, when it is on a
-joint).
+The node's own piece is the one that holds it (the largest one, when it is
+on a joint).
 
-One tolerance (D4): a point within EPS of a line, in the coordinates of an
-element (whose sides are 1 or sqrt 2 long), is on it.
+The slivers (D4, corrected in v0.0.190). A joint that passes at a hair's
+breadth from a corner of the mesh cuts a sliver off its support, and the
+sources join it to the rest: the node gets no copy (area <= 1e-4 of the
+support's). The sliver's area is negligible, but its stiffness is not: tied
+to both sides of the joint, it is a strut across it, and the more the joint
+slips the more it carries (stress E u / h, on the sliver's height). With a
+rock that yields under friction it does not even break in compression, and a
+joint at its limit went on holding. So a joint that passes within NEAR of a
+corner goes THROUGH it: there is no sliver, and the node's pieces are the
+ones on each side. Only the cut of the elements bends to the corner; the
+stretches keep their ends, their length and their normal on the line as it
+is drawn, because a kink there, however small, would lock the slip. TAU
+stays for what the sources wanted it for, a system that is not singular, at
+the precision of this solver: what NEAR leaves is larger, and only several
+joints that almost meet at a point can make a piece below it.
+
+One tolerance of coincidence (D4): a point within EPS of a line, in the
+coordinates of an element (whose sides are 1 or sqrt 2 long), is on it.
 
 Author: Samuel Sáez López
 """
@@ -69,6 +83,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+import numpy as np
 import shapely
 from shapely.geometry import LineString, Point, Polygon
 
@@ -76,10 +91,20 @@ from shapely.geometry import LineString, Point, Polygon
 #: of a side shorter than SHORT (derived from it) is a point
 EPS = 1e-9
 SHORT = 1e3 * EPS
+#: a joint that passes nearer than NEAR of a corner of the mesh goes through
+#: it (D4), in the size of the largest element of the corner (the side of the
+#: square of twice its area). Between two errors: the joint moves at most
+#: this, and a thinner sliver costs its own stress more in the rounding of the
+#: LU; here both stay below 1e-3 of the stress applied (measured:
+#: docs/motor/xfem.md, "Las astillas")
+NEAR = 3e-4
 #: the sliver criterion of Daux et al. (2000), Eqs. (18)-(19), and Wells
 #: (2001), Eq. (5.25): a piece of the support of a node whose area is at
-#: most TAU times the support's is joined to the largest (D4)
-TAU = 1e-4
+#: most TAU times the support's is joined to the largest (D4). It is there
+#: so that the system is not singular and "is dependent on the precision of
+#: the solver" (Wells, Sec. 5.4.1): theirs, 1e-4, ties the two sides of the
+#: joint; the piece of a corner that NEAR leaves is of the order of NEAR^2
+TAU = 1e-10
 
 #: the corners of the reference triangle, (xi, eta)
 _CORNERS = ((0.0, 0.0), (1.0, 0.0), (0.0, 1.0))
@@ -146,7 +171,9 @@ class Enrichment:
     b, joint), two copies of one node whose pieces the joint separates
     (before the joint is installed they are one, D9). ``drawn`` and
     ``represented``: the length of every joint and the length its stretches
-    cover (D3). ``merged``: how many slivers were joined (D4)."""
+    cover (D3). ``merged``: how many slivers were joined (D4); ``through``:
+    how many corners of the mesh a joint is taken through, being nearer than
+    ``near`` to it and not on it (D4)."""
     nodes: tuple[tuple[float, float], ...]
     origin: tuple[int, ...]
     elements: tuple[tuple[int, ...], ...]
@@ -161,6 +188,8 @@ class Enrichment:
     #: through the node, (a, b) with a < b its corners, that its piece
     #: borders; a condition on a side holds the copies that border it (D9)
     borders: tuple[tuple[int, frozenset], ...] = ()
+    through: int = 0
+    near: float = NEAR
 
     def bordering(self, node: int, side: tuple[int, int]) -> tuple[int, ...]:
         """The node and its copies whose piece borders the mesh ``side``
@@ -240,8 +269,13 @@ def _clip(a, b):
     triangle, with EPS, its ends snapped onto the sides they touch; or None."""
     t0, t1 = 0.0, 1.0
     for k in range(3):
-        ga, gb = _side_value(k, a) + EPS, _side_value(k, b) + EPS
-        if ga < 0.0 and gb < 0.0:
+        va, vb = _side_value(k, a), _side_value(k, b)
+        # where it crosses the side; EPS beyond it only if it hardly comes in:
+        # with a small angle to the side, EPS beyond is far along it, and the
+        # element across it would see the crossing at another place
+        slack = 0.0 if max(va, vb) > EPS else EPS
+        ga, gb = va + slack, vb + slack
+        if va + EPS < 0.0 and vb + EPS < 0.0:
             return None
         if ga < 0.0:
             t0 = max(t0, ga / (ga - gb))
@@ -378,9 +412,11 @@ def _intervals_minus(lo: float, hi: float, covered) -> float:
 
 
 # ------------------------------------------------------------ the mesh
-def enrich(nodes, elements, joints, tau: float = TAU) -> Enrichment:
+def enrich(nodes, elements, joints, tau: float = TAU, near: float = NEAR) -> Enrichment:
     """Lay the XFEM ``joints`` (polylines, one per joint, in order) on the
-    mesh of three- or six-node triangles (``nodes``, ``elements``)."""
+    mesh of three- or six-node triangles (``nodes``, ``elements``), with the
+    two numbers of the slivers (D4): ``near``, how near of a corner a joint
+    goes through it, and ``tau``, the piece that is joined to the rest."""
     nodes = [tuple(map(float, p)) for p in nodes]
     elements = [tuple(e) for e in elements]
     kinds = {len(e) for e in elements}
@@ -391,6 +427,17 @@ def enrich(nodes, elements, joints, tau: float = TAU) -> Enrichment:
     lines = [[tuple(map(float, p)) for p in line] for line in joints]
     drawn = tuple(sum(math.dist(a, b) for a, b in zip(line, line[1:])) for line in lines)
     lines = [_reaching(line, nodes, elements) for line in lines]
+    straight = lines                     # as they are drawn: the frame of the stretches
+    corners_of = _corner_sizes(nodes, elements)
+    laid = [_through(line, corners_of, near) for line in lines]
+    lines = [line for line, _ in laid]
+    bent = [bool(moved) or any(p not in line for p in drawn_line)
+            for (line, moved), drawn_line in zip(laid, straight)]
+    through = len(set().union(*(moved for _, moved in laid)))
+
+    def frame(j, a, b):
+        """The ends of a stretch on the joint as it is drawn (D4)."""
+        return (_onto(straight[j], a), _onto(straight[j], b)) if bent[j] else (a, b)
     boxes = [(min(p[0] for p in ln), min(p[1] for p in ln), max(p[0] for p in ln),
               max(p[1] for p in ln)) for ln in lines]
 
@@ -403,11 +450,11 @@ def enrich(nodes, elements, joints, tau: float = TAU) -> Enrichment:
             raise GeometryError(f"element {e} is not counter-clockwise")
         xs, ys = [p[0] for p in corners], [p[1] for p in corners]
         size = math.sqrt(det)
-        near = [(j, lines[j]) for j, (bx0, by0, bx1, by1) in enumerate(boxes)
-                if bx0 <= max(xs) + EPS * size and bx1 >= min(xs) - EPS * size
-                and by0 <= max(ys) + EPS * size and by1 >= min(ys) - EPS * size]
-        if near:
-            got = _element(e, corners, near)
+        nearby = [(j, lines[j]) for j, (bx0, by0, bx1, by1) in enumerate(boxes)
+                  if bx0 <= max(xs) + EPS * size and bx1 >= min(xs) - EPS * size
+                  and by0 <= max(ys) + EPS * size and by1 >= min(ys) - EPS * size]
+        if nearby:
+            got = _element(e, corners, nearby)
             if got is not None:
                 touched[e] = got
 
@@ -618,46 +665,56 @@ def enrich(nodes, elements, joints, tau: float = TAU) -> Enrichment:
             if minus == plus:
                 continue
             local = points(p, q)
+            a, b = frame(j, a, b)
             segments.append(Segment(j, e, minus, e, plus, a, b, local, local))
             represented[j] += math.dist(a, b)
-    done = set()
+    done: dict[tuple, list[tuple[float, float]]] = {}
     for e in sorted(touched):
         el = touched[e]
         for k in range(3):
+            i, jj, _m = _SIDES[k]
+            key = (min(elements[e][i], elements[e][jj]), max(elements[e][i], elements[e][jj]))
             for t0, t1, j in el.along[k]:
-                i, jj, _m = _SIDES[k]
-                key = (min(elements[e][i], elements[e][jj]), max(elements[e][i], elements[e][jj]))
-                nt = normalised(e, k, t0, t1)
-                if (key, round(nt[0], 9), round(nt[1], 9), j) in done:
-                    continue
-                done.add((key, round(nt[0], 9), round(nt[1], 9), j))
-                other = [o for o in sides[key] if o[0] != e][0]
-                e2, k2 = other
-                p = _on_t(k, t0)
-                q = _on_t(k, t1)
-                a, b = to_global(el.corners, p), to_global(el.corners, q)
-                if _direction(lines[j], a, b) < 0:
-                    p, q, a, b = q, p, b, a
-                # which of the two elements is on the left of a -> b
-                centre = to_global(el.corners, (1 / 3, 1 / 3))
-                cross = (b[0] - a[0]) * (centre[1] - a[1]) - (b[1] - a[1]) * (centre[0] - a[0])
+                e2, k2 = [o for o in sides[key] if o[0] != e][0]
                 el2 = info(e2)
-                f1 = _locate(el.faces, _inward(k, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2), 1e3 * EPS)
-                pl, ql = to_local(el2.corners, a), to_local(el2.corners, b)
-                k2_mid = ((pl[0] + ql[0]) / 2, (pl[1] + ql[1]) / 2)
-                f2 = _locate(el2.faces, _inward(k2, *k2_mid), 1e3 * EPS)
-                n1 = face_nodes.get((e, f1[0]), out_elements[e]) if f1 else out_elements[e]
-                n2 = face_nodes.get((e2, f2[0]), out_elements[e2]) if f2 else out_elements[e2]
-                (pe, pn, pp_), (me, mn, mp_) = (((e, n1, points(p, q)), (e2, n2, points(pl, ql)))
-                                                if cross > 0 else
-                                                ((e2, n2, points(pl, ql)), (e, n1, points(p, q))))
-                if pn == mn:
-                    continue
-                segments.append(Segment(j, me, mn, pe, pn, a, b, mp_, pp_))
-                represented[j] += math.dist(a, b)
+                # where another joint reaches the side the parts change, on
+                # either element: one stretch per pair of parts
+                ends = {normalised(e, k, *normalised(e2, k2, r0, r1)) for f in el2.faces
+                        for r0, r1 in f.sides[k2]} | {r for f in el.faces for r in f.sides[k]}
+                cuts = [t0]
+                for t in sorted({t for r in ends for t in r}):
+                    if t - cuts[-1] > SHORT and t1 - t > SHORT:
+                        cuts.append(t)
+                for u0, u1 in zip(cuts, cuts[1:] + [t1]):
+                    lo, hi = normalised(e, k, u0, u1)
+                    # already laid, from the element on the other side
+                    if any(d0 < (lo + hi) / 2 < d1 for d0, d1 in done.get((key, j), ())):
+                        continue
+                    done.setdefault((key, j), []).append((lo, hi))
+                    p, q = _on_t(k, u0), _on_t(k, u1)
+                    a, b = to_global(el.corners, p), to_global(el.corners, q)
+                    if _direction(lines[j], a, b) < 0:
+                        p, q, a, b = q, p, b, a
+                    # which of the two elements is on the left of a -> b
+                    centre = to_global(el.corners, (1 / 3, 1 / 3))
+                    cross = (b[0] - a[0]) * (centre[1] - a[1]) - (b[1] - a[1]) * (centre[0] - a[0])
+                    f1 = _locate(el.faces, _inward(k, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2), 1e3 * EPS)
+                    pl, ql = to_local(el2.corners, a), to_local(el2.corners, b)
+                    k2_mid = ((pl[0] + ql[0]) / 2, (pl[1] + ql[1]) / 2)
+                    f2 = _locate(el2.faces, _inward(k2, *k2_mid), 1e3 * EPS)
+                    n1 = face_nodes.get((e, f1[0]), out_elements[e]) if f1 else out_elements[e]
+                    n2 = face_nodes.get((e2, f2[0]), out_elements[e2]) if f2 else out_elements[e2]
+                    (pe, pn, pp_), (me, mn, mp_) = (((e, n1, points(p, q)), (e2, n2, points(pl, ql)))
+                                                    if cross > 0 else
+                                                    ((e2, n2, points(pl, ql)), (e, n1, points(p, q))))
+                    if pn == mn:
+                        continue
+                    a, b = frame(j, a, b)
+                    segments.append(Segment(j, me, mn, pe, pn, a, b, mp_, pp_))
+                    represented[j] += math.dist(a, b)
     return Enrichment(tuple(new_nodes), tuple(origin), tuple(out_elements), tuple(cut),
                       tuple(segments), tuple(separated), drawn, tuple(represented), merged, tau,
-                      tuple(borders))
+                      tuple(borders), through, near)
 
 
 #: how much each end of a joint is lengthened, in the size of the element it
@@ -692,6 +749,69 @@ def _reaching(line, nodes, elements):
         t = REACH * h / L
         out[end] = (p[0] + t * (p[0] - q[0]), p[1] + t * (p[1] - q[1]))
     return out
+
+
+def _corner_sizes(nodes, elements) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The corners of the mesh, in order, their places and the size of the
+    largest element of each (the side of the square of twice its area)."""
+    ids = np.array([element[:3] for element in elements], dtype=int).reshape(-1, 3)
+    xy = np.asarray(nodes, dtype=float).reshape(-1, 2)
+    a, b, c = xy[ids[:, 0]], xy[ids[:, 1]], xy[ids[:, 2]]
+    det = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (b[:, 1] - a[:, 1])
+    size = np.zeros(len(xy))
+    np.maximum.at(size, ids.ravel(), np.repeat(np.sqrt(np.abs(det)), 3))
+    corners = np.unique(ids)
+    return corners, xy[corners], size[corners]
+
+
+def _through(line, corners, near: float):
+    """The polyline taken through the corners of the mesh it passes nearer
+    than ``near`` of (D4), and those it was not on: each comes in where it is
+    along the line, and a vertex of the line that near of one gives way to
+    it."""
+    ids, xy, size = corners
+    if len(line) < 2 or not len(ids) or near <= 0.0:
+        return line, set()
+    reach = near * size
+    out: list[tuple[float, float]] = []
+    moved = set()
+    taken: list[tuple[tuple[float, float], float]] = []      # (corner, its reach)
+    for k, (p, q) in enumerate(zip(line, line[1:])):
+        out.append(p)
+        d = np.array([q[0] - p[0], q[1] - p[1]])
+        L2 = float(d @ d)
+        if L2 == 0.0:
+            continue
+        r = xy - np.array(p)
+        t = np.clip((r @ d) / L2, 0.0, 1.0)
+        far = np.hypot(r[:, 0] - t * d[0], r[:, 1] - t * d[1])
+        for i in sorted(np.flatnonzero(far <= reach), key=lambda i: (t[i], i)):
+            corner = (float(xy[i, 0]), float(xy[i, 1]))
+            out.append(corner)
+            taken.append((corner, float(reach[i])))
+            if far[i] > EPS * size[i]:
+                moved.add(int(ids[i]))
+    out.append(line[-1])
+    if not taken:
+        return line, moved
+    on = {c for c, _ in taken}
+    kept = [p for p in out if p in on or all(math.dist(p, c) > d for c, d in taken)]
+    return [p for i, p in enumerate(kept) if i == 0 or p != kept[i - 1]], moved
+
+
+def _onto(line, p) -> tuple[float, float]:
+    """The point of the polyline nearest to p."""
+    best, at = math.inf, p
+    for u, v in zip(line, line[1:]):
+        L2 = (v[0] - u[0]) ** 2 + (v[1] - u[1]) ** 2
+        if L2 == 0.0:
+            continue
+        t = max(0.0, min(1.0, ((p[0] - u[0]) * (v[0] - u[0]) + (p[1] - u[1]) * (v[1] - u[1])) / L2))
+        q = (u[0] + t * (v[0] - u[0]), u[1] + t * (v[1] - u[1]))
+        d = math.dist(p, q)
+        if d < best:
+            best, at = d, q
+    return at
 
 
 def _on_t(k: int, t: float) -> tuple[float, float]:

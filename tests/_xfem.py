@@ -36,11 +36,12 @@ class Square:
 
 
 def square(lines, npe: int = 3, nx: int = 5, ny: int = 5, width: float = 1.0,
-           height: float = 1.0, tau: float = xf.TAU, laws=None, slips=None) -> Square:
+           height: float = 1.0, tau: float = xf.TAU, laws=None, slips=None,
+           near: float = xf.NEAR) -> Square:
     xs = [width * i / nx for i in range(nx + 1)]
     ys = [height * j / ny for j in range(ny + 1)]
     raw = rectangle(xs, ys, npe, "alternate")
-    en = xf.enrich(raw.nodes, raw.elements, lines, tau)
+    en = xf.enrich(raw.nodes, raw.elements, lines, tau, near)
     n = len(lines)
     ex = mx.to_engine(en, npe, laws or [0] * n, slips or [0] * n)
     return Square(tuple(raw.nodes), tuple(raw.elements), en, ex, npe)

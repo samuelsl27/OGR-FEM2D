@@ -905,6 +905,7 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.joint_xfem", "{joint}, XFEM"),
     _spec("fem.report.joint_xfem.value",
           "represented {represented} of {drawn} m; {cut} elements cut, {copies} nodes with copies; "
+          "taken through {through} corners of the mesh nearer than {near} of an element; "
           "slivers joined {merged} (tau {tau}); Newton-Cotes at the ends of each stretch"),
     _spec("fem.report.joint_values", "{stage}: {joint}"),
     _spec("fem.report.joint_values.value",
