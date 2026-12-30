@@ -30,10 +30,12 @@ Invariants protected:
 """
 from __future__ import annotations
 
+import json
 import tempfile
 from dataclasses import replace
 from pathlib import Path
 
+from ogr_core.annotations.annotation import Annotation, AnnotationKind
 from ogr_core.geometry.boundary import Boundary
 from ogr_core.geometry.boundary_type import BoundaryType
 from ogr_core.geometry.primitives import Polyline, Vertex
@@ -114,6 +116,34 @@ class TestAnExternalThatFoldsBack:
                 assert "the Slip2D model has no external boundary or no regions" in str(err), (ring, err)
             else:
                 raise AssertionError(f"imported: {ring}")
+
+
+class TestAFileWithAWaterLevelMark:
+    """v0.0.189 (ogr-core v0.2.38): a file with the mark of the water level
+    (an annotation, which the calculation does not read) opens, and gives the
+    model it would give without it. The core v0.2.36 refused the whole file."""
+
+    def test_it_opens_with_the_same_model(self):
+        project = _project()
+        project.annotations.add(Annotation(kind=AnnotationKind.TEXT, points=[(5, 15)], text="water"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "talud.ogr"
+            project.save(path)
+            data = json.loads(path.read_text(encoding="utf-8"))
+            (mark,) = _dicts_with(data, "kind", "text")
+            mark["kind"] = "water_level"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            model, _report = import_slip2d.open_slip2d(path)
+        drawn = lambda m: ([(b.kind, b.vertices) for b in m.boundaries], [x.name for x in m.materials],
+                           [a.point for a in m.assignments])
+        assert drawn(model) == drawn(MODEL)
+
+
+def _dicts_with(data, key, value) -> list:
+    """Every dictionary inside ``data`` whose ``key`` is ``value``."""
+    found = [data] if isinstance(data, dict) and data.get(key) == value else []
+    inside = data.values() if isinstance(data, dict) else data if isinstance(data, list) else ()
+    return found + [d for x in inside for d in _dicts_with(x, key, value)]
 
 
 class TestTheMaterials:
