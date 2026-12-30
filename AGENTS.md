@@ -42,8 +42,8 @@ Autor y titular del copyright: Samuel Sáez López. Licencia AGPL-3.0-or-later.
 - **Motor numérico**: Rust + PyO3 + maturin, **aceptado con condición** de que la prueba de concepto
   cumpla sus criterios (`docs/decisiones/ADR-0001-lenguaje-motor.md`). **Cada elemento y cada ley
   constitutiva tiene su implementación de referencia en Python**, que es el oráculo de los tests.
-- **Núcleo**: `ogr_core`, del paquete `ogr-core` (repositorio OGR-Core, etiqueta `v0.2.36` desde la
-  v0.0.181: trae `ogr_core.processes`, el pool de procesos de la spec 009, D18, con la memoria libre
+- **Núcleo**: `ogr_core`, del paquete `ogr-core` (repositorio OGR-Core, etiqueta `v0.2.38` desde la
+  v0.0.189: trae `ogr_core.processes`, el pool de procesos de la spec 009, D18, con la memoria libre
   y el pico de cada proceso, desde la v0.2.23 las reglas del agua sin proyecto,
   `ogr_core.hydraulic.water_rules`, de la spec 010, D2, desde la v0.2.24 la filtración
   axisimétrica, de la spec 017, D2, desde la v0.2.26 el almacenamiento del transitorio por
@@ -80,7 +80,7 @@ QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py -k patch # tests
 **Siempre con el `.venv` del proyecto.** Otro Python puede no tener el núcleo (el del sistema no lo
 tiene, 2026-11-20) o tener otra versión, y el runner se niega («WRONG SHARED TREE»). La línea
 `shared:` de la cabecera dice qué núcleo se mide, de dónde sale y qué versión es: en una corrida
-normal, `shared: ogr_core 0.2.36 …\.venv\Lib\site-packages\ogr_core (installed, no git tree)`. Para
+normal, `shared: ogr_core 0.2.38 …\.venv\Lib\site-packages\ogr_core (installed, no git tree)`. Para
 instalar algo más en el `.venv`, `--no-deps`: con sus dependencias, pip volvería a resolver el
 núcleo por su cuenta. Una ejecución filtrada no es evidencia para cerrar una tarea: antes, la suite
 entera.
