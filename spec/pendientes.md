@@ -465,7 +465,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | `spec/completed/017-flujo-estacionario/pedido_ogr_core_flujo.md` | El flujo en axisimetría | **Resuelto** en v0.2.24 (FEM2D v0.0.68) |
 | `spec/completed/018-flujo-no-saturado-y-transitorio/pedido_ogr_core_018.md` | `_node_props` del transitorio, el almacenamiento por elemento | **Resuelto** en v0.2.26 (FEM2D v0.0.73) |
 | (sin redactar) | Las líneas de corriente sin normalizar | **Resuelto** en v0.2.25 (FEM2D v0.0.73) |
-| `spec/pedidos/pedido-ogr-core-2026-12-17.md` | El flujo con Q4 y Q8, kr por elemento, condiciones nuevas y dentro de una fase, la velocidad intermedia; el `.ogr` por contorno y el DXF; el hijo en un programa congelado, el pool; cancelar sin esperar a `taskkill /T` (11 ter); lo administrativo (plan de cierre, §3) | **Enviado** el 2026-12-30 con el OK de la propietaria, sin respuesta todavía; lo que el plan cerró (flotabilidad, campo inicial, ruedas…) ya no va |
+| `spec/pedidos/pedido-ogr-core-2026-12-17.md` | El flujo con Q4 y Q8, kr por elemento, condiciones nuevas y dentro de una fase, la velocidad intermedia; el `.ogr` por contorno y el DXF; el hijo en un programa congelado, el pool; cancelar sin esperar a `taskkill /T` (11 ter); lo administrativo (plan de cierre, §3) | **Enviado** el 2026-12-30 con el OK de la propietaria; los puntos 11 bis, 11 ter y 14, **resueltos** en v0.2.40 (FEM2D v0.0.190), y los demás, sin decidir; lo que el plan cerró (flotabilidad, campo inicial, ruedas…) ya no va |
 | `spec/pedidos/pedido-ogr-gui-2026-12-17.md` | La propuesta de la 037 y el ángulo del enganche ortogonal | **Redactado, sin enviar** (2026-12-17) |
 | `spec/pedidos/nota-ogr-slip2d-2026-12-17.md` | Para la sesión de Slip2D: leer el `.ogrfem2d`, la paleta y los puntos, y la pregunta de las estimas puntuales | **Redactada, sin enviar** (2026-12-17) |
 
@@ -6075,7 +6075,7 @@ Además de D19:
 
 #### REP-02. El proceso de cálculo se cae al escribir en JSON los `Problem` de un rechazo (resuelto en spec 038, v0.0.186)
 
-- **Hecho (v0.0.186, 2026-12-29)**: el proceso del cálculo pasa los problemas como texto y datos simples (D22). El pedido al núcleo está en `spec/pedidos/` (punto 11 bis), enviado el 2026-12-30.
+- **Hecho (v0.0.186, 2026-12-29)**: el proceso del cálculo pasa los problemas como texto y datos simples (D22). El pedido al núcleo está en `spec/pedidos/` (punto 11 bis), enviado el 2026-12-30 y resuelto en el núcleo v0.2.40 (FEM2D v0.0.190).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: El proceso de cálculo cae al escribir en JSON los `Problem` de un rechazo («Object of type Problem is not JSON serializable», I-75).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
