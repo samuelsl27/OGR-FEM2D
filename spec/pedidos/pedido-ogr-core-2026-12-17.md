@@ -3,15 +3,19 @@
 
 # Pedido de OGR FEM2D a OGR-Core (2026-12-17)
 
-> **Borrador para la propietaria; no se ha enviado.** Lo lleva ella a la sesión de OGR-Core, o se le pide a
-> esa sesión con su OK (`AGENTS.md`: el código de `ogr_core` solo se cambia en OGR-Core, y aquí no se rodea). Sale
+> **Enviado a la sesión de OGR-Core el 2026-12-30, con el OK de la propietaria**; sin respuesta todavía. Qué se
+> hace, y cuándo, lo decide ella con esa sesión (`AGENTS.md`: el código de `ogr_core` solo se cambia en OGR-Core, y aquí no se rodea). Sale
 > del plan de cierre de lo pendiente (`spec/plan-de-cierre.md`, §3). Cada punto cita su entrada de
 > `spec/pendientes.md`, que tiene el detalle y dónde está anotado. Lo que el núcleo no acepte se cierra en FEM2D
 > como limitación dicha.
 >
 > FEM2D fija hoy `ogr-core v0.2.36` (desde su v0.0.181; antes, la v0.2.26 desde su v0.0.73). Mirado el 2026-12-29
 > con la v0.2.36: siguen haciendo falta el punto 4 (`TransientStage` sigue con un solo `bcs` por etapa) y el 11 bis
-> (`_write_json` sigue sin tratar lo que no se puede serializar). Los demás puntos se vuelven a mirar al enviarlo.
+> (`_write_json` sigue sin tratar lo que no se puede serializar).
+>
+> Mirado otra vez al enviarlo, el 2026-12-30, leyendo el código de la v0.2.38 y del `main` del núcleo (0.2.39.dev0,
+> `4a23d0e`): siguen igual los puntos 1, 4, 7 (las `SPLINE`, las `ELLIPSE` y `skipped`), 9, 11 bis, 11 ter, 13 y 14.
+> Los puntos 2, 3, 5, 6, 8 y 10 no se han vuelto a mirar.
 
 ## Lo que más desbloquea: el flujo
 
@@ -68,12 +72,23 @@
     `kill_tree` (`ogr_core/api/jobs/__init__.py`) mata el árbol con esa orden, que tardó 2,8 s en un equipo con 1471
     procesos abiertos. Un trabajo más corto acaba antes de que lo mate, y queda «done» tras pedir su cancelación. Tres
     tests de FEM2D fallan así; con una parada directa del proceso pasan las nueve repeticiones. Se le pide que pare
-    primero el proceso del trabajo y después lo que haya abierto.
+    primero el proceso del trabajo y después lo que haya abierto (con la lista de sus hijos tomada antes: parado el
+    padre, `taskkill /T` ya no los encuentra por él).
+
+    **Medidas del 2026-12-30, de la sesión de OGR-Core** (FEM2D v0.0.188, `fea2c01`; no repetidas en FEM2D): la suite
+    entera contra el núcleo 0.2.39 da 3055 casos, 3050 pasan y 5 fallan, sin fugas. Los cinco cancelan un trabajo recién
+    lanzado y lo encuentran ya terminado: `test_without_grace_the_tree_is_killed`, `test_edited_while_meshing_and_cancelled`,
+    `test_meshes_through_the_job_and_cancels`, `test_a_shared_session_has_it_stopped_too` y
+    `test_asks_once_and_stops_it`. Fallan igual con la v0.2.36 (3 de 3 veces con cada núcleo), así que no es un cambio de
+    la 0.2.39. En ese equipo `taskkill /T` tardaba unos 2 s. **Para qué, además**: mientras pase, la suite de FEM2D no
+    sale entera en verde en ese equipo. El fallo depende de su estado: en la corrida de la v0.0.188 en FEM2D, los tres
+    tests que fallaron con la v0.0.187 pasaron.
 
 ## Administrativo
 
 12. **La fila de FEM2D en `docs/consumidores.md` y en `suite.toml`** (TRA-04): que se corrija en cada subida de la
     fijación, como paso fijo de la sesión del núcleo. Hoy está bien (`v0.2.36`, mirado el 2026-12-29).
 13. **El censo de licencias y las carpetas ocultas** (INF-05): ¿trae ya el núcleo la lista de carpetas ocultas? Si la
-    trae, FEM2D retira la suya de sus tests.
+    trae, FEM2D retira la suya de sus tests. (Mirado el 2026-12-30: `docs/consumidores.md` dice que se arregló en los
+    tests del núcleo, en la v0.2.3, y en `ogr_core.testing` no se ve nada que un programa pueda usar.)
 14. **La cita de `correlate_pair`** (027-08): cita a «Iman y Conover» sin referencia completa (Iman y Conover, 1982).

@@ -36,6 +36,11 @@ Invariants protected:
 """
 from __future__ import annotations
 
+#: It measures the share of a core a process gets: in a run with --jobs it runs
+#: alone, at the end (ogr_core.testing.runner, SERIAL_LANE), so no other chunk
+#: takes that core.
+SERIAL_LANE = True
+
 import json
 import math
 import os
