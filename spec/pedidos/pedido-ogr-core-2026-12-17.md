@@ -3,7 +3,8 @@
 
 # Pedido de OGR FEM2D a OGR-Core (2026-12-17)
 
-> **Enviado a la sesión de OGR-Core el 2026-12-30, con el OK de la propietaria**; sin respuesta todavía. Qué se
+> **Enviado a la sesión de OGR-Core el 2026-12-30, con el OK de la propietaria**. **Resueltos los puntos 11 bis,
+> 11 ter y 14** en el núcleo v0.2.40 (FEM2D, desde su v0.0.190); los demás, sin decidir. Qué se
 > hace, y cuándo, lo decide ella con esa sesión (`AGENTS.md`: el código de `ogr_core` solo se cambia en OGR-Core, y aquí no se rodea). Sale
 > del plan de cierre de lo pendiente (`spec/plan-de-cierre.md`, §3). Cada punto cita su entrada de
 > `spec/pendientes.md`, que tiene el detalle y dónde está anotado. Lo que el núcleo no acepte se cierra en FEM2D

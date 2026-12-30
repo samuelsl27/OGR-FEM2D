@@ -22,6 +22,11 @@ Invariants protected:
 """
 from __future__ import annotations
 
+#: Its cancels wait for a calculation to stop by itself within its grace (5 s by
+#: default): in a run with --jobs it runs alone, at the end
+#: (ogr_core.testing.runner, SERIAL_LANE), so no other chunk shares its cores.
+SERIAL_LANE = True
+
 import json
 import tempfile
 from dataclasses import replace

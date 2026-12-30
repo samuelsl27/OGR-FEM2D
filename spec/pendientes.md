@@ -465,7 +465,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | `spec/completed/017-flujo-estacionario/pedido_ogr_core_flujo.md` | El flujo en axisimetría | **Resuelto** en v0.2.24 (FEM2D v0.0.68) |
 | `spec/completed/018-flujo-no-saturado-y-transitorio/pedido_ogr_core_018.md` | `_node_props` del transitorio, el almacenamiento por elemento | **Resuelto** en v0.2.26 (FEM2D v0.0.73) |
 | (sin redactar) | Las líneas de corriente sin normalizar | **Resuelto** en v0.2.25 (FEM2D v0.0.73) |
-| `spec/pedidos/pedido-ogr-core-2026-12-17.md` | El flujo con Q4 y Q8, kr por elemento, condiciones nuevas y dentro de una fase, la velocidad intermedia; el `.ogr` por contorno y el DXF; el hijo en un programa congelado, el pool; cancelar sin esperar a `taskkill /T` (11 ter); lo administrativo (plan de cierre, §3) | **Enviado** el 2026-12-30 con el OK de la propietaria, sin respuesta todavía; lo que el plan cerró (flotabilidad, campo inicial, ruedas…) ya no va |
+| `spec/pedidos/pedido-ogr-core-2026-12-17.md` | El flujo con Q4 y Q8, kr por elemento, condiciones nuevas y dentro de una fase, la velocidad intermedia; el `.ogr` por contorno y el DXF; el hijo en un programa congelado, el pool; cancelar sin esperar a `taskkill /T` (11 ter); lo administrativo (plan de cierre, §3) | **Enviado** el 2026-12-30 con el OK de la propietaria; los puntos 11 bis, 11 ter y 14, **resueltos** en v0.2.40 (FEM2D v0.0.190), y los demás, sin decidir; lo que el plan cerró (flotabilidad, campo inicial, ruedas…) ya no va |
 | `spec/pedidos/pedido-ogr-gui-2026-12-17.md` | La propuesta de la 037 y el ángulo del enganche ortogonal | **Redactado, sin enviar** (2026-12-17) |
 | `spec/pedidos/nota-ogr-slip2d-2026-12-17.md` | Para la sesión de Slip2D: leer el `.ogrfem2d`, la paleta y los puntos, y la pregunta de las estimas puntuales | **Redactada, sin enviar** (2026-12-17) |
 
@@ -4905,9 +4905,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, RF-12 («Los RF, uno a uno»); CHANGELOG_v0.0.139 y CHANGELOG_v0.0.140.
 
 <a id="p-031-11"></a>
-#### 031-11. RF-10: el SSR con XFEM no tiene test propio (resuelto en v0.0.190)
+#### 031-11. RF-10: el SSR con XFEM no tiene test propio (resuelto en v0.0.191)
 
-- **Hecho (v0.0.190, 2026-12-30)**: `test_xfem_slivers_v0190::test_its_critical_factor_is_the_one_of_the_solution`, contra el F de la solución de Jaeger con c/F y tan φ/F.
+- **Hecho (v0.0.191, 2026-12-30)**: `test_xfem_slivers_v0191::test_its_critical_factor_is_the_one_of_the_solution`, contra el F de la solución de Jaeger con c/F y tan φ/F.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un test del SSR con juntas XFEM.
 - **Por qué quedó fuera**: «el factor de un SSR con juntas XFEM no tiene caso con solución».
@@ -4971,23 +4971,23 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.142 y CHANGELOG_v0.0.143.
 
 <a id="p-031-17"></a>
-#### 031-17. La astilla unida hace de puntal y la junta resiste de más (resuelto en v0.0.190)
+#### 031-17. La astilla unida hace de puntal y la junta resiste de más (resuelto en v0.0.191)
 
-- **Hecho (v0.0.190, 2026-12-30)**: la junta que pasa a menos de 3·10⁻⁴ de una esquina de la malla pasa por ella; τ baja a 10⁻¹⁰, solo contra la singularidad (D4 de la 031, corregida). Con ella, dos defectos del corte: una junta por los lados de la malla que otra cruza a mitad de un lado, y una que cruza un lado casi en paralelo.
+- **Hecho (v0.0.191, 2026-12-30)**: la junta que pasa a menos de 3·10⁻⁴ de una esquina de la malla pasa por ella; τ baja a 10⁻¹⁰, solo contra la singularidad (D4 de la 031, corregida). Con ella, dos defectos del corte: una junta por los lados de la malla que otra cruza a mitad de un lado, y una que cruza un lado casi en paralelo.
 - **Qué faltaba**: que una junta XFEM a punto de deslizar no aguantara por encima de su resistencia. Lo vio la CI de macOS en el caso 082 (`str06_40`), donde el mallador dejaba cuatro astillas.
 - **Depende de**: nada.
 - **Casos/fichas que lo piden**: caso 082 (VER-STR-06 y VER-STR-27).
-- **Dónde está anotado**: `CHANGELOG_v0.0.190.md`; `docs/motor/xfem.md`, «Las astillas».
+- **Dónde está anotado**: `CHANGELOG_v0.0.191.md`; `docs/motor/xfem.md`, «Las astillas».
 
 <a id="p-031-18"></a>
 #### 031-18. El SSR que solo reduce una junta XFEM se niega
 
-- **Qué falta**: que `strength_reduction.reducible` cuente los tramos XFEM. Cuenta los elementos y las juntas conformes; con la roca sin marcar y una junta XFEM marcada dice «no element has a strength to reduce», y `trial_model` sí reduce su ley (visto con la columna de `test_xfem_slivers_v0190.py`).
+- **Qué falta**: que `strength_reduction.reducible` cuente los tramos XFEM. Cuenta los elementos y las juntas conformes; con la roca sin marcar y una junta XFEM marcada dice «no element has a strength to reduce», y `trial_model` sí reduce su ley (visto con la columna de `test_xfem_slivers_v0191.py`).
 - **Por qué quedó fuera**: encontrado al escribir el test de la 031-11; se reporta antes de corregirlo (regla 6).
 - **Depende de**: nada (solo tiempo).
 - **Lo que ya hay**: `trial_model`.
 - **Casos/fichas que lo piden**: ninguno.
-- **Dónde está anotado**: `CHANGELOG_v0.0.190.md`.
+- **Dónde está anotado**: `CHANGELOG_v0.0.191.md`.
 
 ### Spec 032 — Distribución y ayuda (`spec/completed/032-distribucion-y-ayuda/`)
 
@@ -6095,7 +6095,7 @@ Además de D19:
 
 #### REP-02. El proceso de cálculo se cae al escribir en JSON los `Problem` de un rechazo (resuelto en spec 038, v0.0.186)
 
-- **Hecho (v0.0.186, 2026-12-29)**: el proceso del cálculo pasa los problemas como texto y datos simples (D22). El pedido al núcleo está en `spec/pedidos/` (punto 11 bis), enviado el 2026-12-30.
+- **Hecho (v0.0.186, 2026-12-29)**: el proceso del cálculo pasa los problemas como texto y datos simples (D22). El pedido al núcleo está en `spec/pedidos/` (punto 11 bis), enviado el 2026-12-30 y resuelto en el núcleo v0.2.40 (FEM2D v0.0.190).
 - **Plan (2026-12-17)**: spec 038, robustez del motor (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: El proceso de cálculo cae al escribir en JSON los `Problem` de un rechazo («Object of type Problem is not JSON serializable», I-75).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).

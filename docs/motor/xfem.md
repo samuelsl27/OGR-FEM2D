@@ -28,7 +28,7 @@ su trozo en el sitio del nudo (la función desplazada se anula en los nudos, Bel
 | Cruce en X | Hasta tres copias (Belytschko et al. 2001, ec. 12) |
 | Junta en T, extremo en otra junta | Las copias de los trozos que salen (ec. 13; la función de unión de Daux et al.) |
 | Punta dentro de un elemento | La junta acaba en el último lado que cruza; los nudos de ese lado no se copian y el salto es nulo en él (D3; Moës et al. 1999, Fig. 5; Wells 2001, §5.4.1). El resultado da la longitud representada |
-| Junta casi por un nudo | A menos de 3·10⁻⁴ del elemento de una esquina de la malla, la junta pasa por ella (D4, corregida en la v0.0.190: «Las astillas», abajo) |
+| Junta casi por un nudo | A menos de 3·10⁻⁴ del elemento de una esquina de la malla, la junta pasa por ella (D4, corregida en la v0.0.191: «Las astillas», abajo) |
 | Astilla | Un trozo de área ≤ τ = 10⁻¹⁰ de la del soporte se une al mayor: solo para que el sistema no sea singular (D4; el criterio es el de Daux et al. 2000, ecs. 18–19, y Wells 2001, ec. 5.25) |
 | Junta por un nudo | El nudo está en el trozo mayor (D4) |
 | Junta por un lado | No corta elementos: es la junta de la 015 (identidad) |
@@ -37,7 +37,7 @@ su trozo en el sitio del nudo (la función desplazada se anula en los nudos, Bel
 **Una tolerancia**: ε = 10⁻⁹ en las coordenadas de un elemento (cuyos lados miden 1 o √2): un punto a
 menos de ε de una recta está en ella; un tramo más corto que 1000 ε es un punto.
 
-## Las astillas (D4, corregida en la v0.0.190)
+## Las astillas (D4, corregida en la v0.0.191)
 
 Una junta que pasa muy cerca de una esquina de la malla corta de su soporte un trozo casi sin área. Las fuentes lo
 unen al resto (área ≤ 10⁻⁴ de la del soporte) y el nudo no lleva copia, para que el sistema no sea singular; Wells
@@ -61,7 +61,7 @@ El 3·10⁻⁴ sale de medir dos errores en el parche (tensión uniforme p; el p
 | En la roca y la junta, si pasa por la esquina | | 3·10⁻⁴ p | 8·10⁻⁵ p | 3·10⁻⁵ p | 3·10⁻⁶ p | 3·10⁻⁷ p |
 | En la astilla, unida (hasta la v0.0.189) | 0.3 p | 40 p | 40 p | 40 p | 40 p | 3·10⁵ p |
 
-Lo que se comprueba, con la malla regular, donde la distancia se elige (`tests/test_xfem_slivers_v0190.py`): la columna
+Lo que se comprueba, con la malla regular, donde la distancia se elige (`tests/test_xfem_slivers_v0191.py`): la columna
 del caso 082 rompe en el σ1 de Jaeger, y su factor crítico es el de esa solución, a cualquier distancia. Con la regla
 anterior, a 45° y con la junta a 10⁻³ de una fila de esquinas, aguantaba 1.005 σ1 y daba F = 1.147 en vez de 1.106.
 
