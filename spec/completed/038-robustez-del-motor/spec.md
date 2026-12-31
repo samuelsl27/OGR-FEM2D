@@ -1,9 +1,13 @@
 # Spec 038 — Robustez del motor
 
+> **Las decisiones que quedaban para su revisión, aprobadas por la propietaria el 2026-12-31** («Sí, apruébalas»):
+> D3 con α = 1500, D5 sin programar (su alternativa) y D21–D31 tal como se hicieron. Con D1–D20, aprobadas el
+> 2026-12-17, no queda ninguna decisión de esta spec sin su OK.
+>
 > **Hecha y cerrada el 2026-12-29** (v0.0.184 a v0.0.186), por el encargo de la propietaria de ese día («…hasta
 > completar la spec. […] al completarla mueve la spec, el plan y las task a "Completadas"»). Resuelve sus 14 entradas
-> y nueve de la reproducción (REP-01 a REP-05, REP-07 a REP-09 y REP-31). **Quedan para su revisión**: D3 con
-> α = 1500, D5 por su alternativa y D21–D31, hechas sin una aprobación una a una; D27 va por su alternativa, el suelo
+> y nueve de la reproducción (REP-01 a REP-05, REP-07 a REP-09 y REP-31). Se cerró con D3 con
+> α = 1500, D5 por su alternativa y D21–D31 pendientes de su revisión; D27 va por su alternativa, el suelo
 > del redondeo. **No se resuelve** REP-06 (VER-XFM-15), que sigue abierta con otro diagnóstico. Lo que queda fuera, en
 > `spec/pendientes.md` (038-01 a 038-10).
 >
@@ -41,7 +45,8 @@
 >
 > **Adaptada al código y resuelta desde el 2026-12-29**, por encargo de la propietaria («evalúa el código existente y
 > adapta la spec […]; redacta el plan, las tareas y empieza con las tareas hasta completar la spec»). Lo que cambia
-> está en «Adaptación al empezar», justo abajo, y manda sobre lo que sigue. **Tres cosas esperan su revisión**:
+> está en «Adaptación al empezar», justo abajo, y manda sobre lo que sigue. **Tres cosas quedaron para su
+> revisión** (aprobadas el 2026-12-31):
 > - **D3 va con α = 1500** y no con el 15 000 aprobado.
 > - **D5 no se programa**: se toma su alternativa aprobada, no tocar las juntas.
 > - **D21–D31 se hacen** sin una aprobación una a una, porque el encargo es completar la spec.
