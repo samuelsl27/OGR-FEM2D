@@ -946,7 +946,9 @@ def jointed_values(m: md.Model) -> list[tuple[str, object, str]]:
 def interface_values(m: md.Model) -> list[tuple[str, object, str]]:
     """What decides the interfaces, the piles, the geosynthetics and the
     infinite boundary (rule 12; spec 016, D1-D9): the pole and how many
-    segments go on to infinity; the entry of the joints of an interface;
+    segments go on to infinity; the entry of the joints of an interface, and
+    what one of them, or of a shaft, does open (spec 053, D9; said once, with
+    the joints when there are any);
     every pile's S, perimeter and shaft factor; every geosynthetic's J and
     strength."""
     from .report_messages import say
@@ -961,6 +963,9 @@ def interface_values(m: md.Model) -> list[tuple[str, object, str]]:
     if m.interfaces and any(x.joint_plus or x.joint_minus for x in m.interfaces):
         out.append((say("fem.deciding.interface_entry"), "ground / none",
                     say("fem.deciding.interface_entry.why")))
+    if not m.joints and (m.piles or any(x.joint_plus or x.joint_minus for x in m.interfaces)):
+        out.append((say("fem.deciding.joint_tension"), say("fem.deciding.joint_tension.value"),
+                    say("fem.deciding.joint_tension.why")))
     from .liners import owner_name
     for k, x in enumerate(m.piles):
         out.append((say("fem.deciding.pile", pile=owner_name(m, len(m.liners) + len(m.interfaces)

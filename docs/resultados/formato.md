@@ -103,8 +103,9 @@ los dan **por bulón**, multiplicados por su separación (`results/bolts.py`,
 
 Cada fase con juntas tiene `/stages/NNNN/joints`: `active` (u1, n: instalado), `values` (n × p × 7:
 σn, τ, δn, δs, el deslizamiento plástico, el modo —0 elástico, 1 desliza, 2 abierta— y si está en
-su residual) y `states` (n × p × 7); **tracción positiva**, como el motor; NaN donde el elemento no
-está en la fase. Las consultas dan σn con **compresión positiva** (`results/joints.py`,
+su residual) y `states` (n × p × 8: el estado del motor, con el hueco al final; `docs/motor/juntas.md`); **tracción
+positiva**, como el motor; NaN donde el elemento no está en la fase. Hasta la v0.0.192 `states` tenía 7 columnas, sin el
+hueco: esos archivos se leen con hueco 0. Las consultas dan σn con **compresión positiva** (`results/joints.py`,
 `conventions.user_joint_normal`), por junta y a lo largo de ella.
 
 ### `/deciding`

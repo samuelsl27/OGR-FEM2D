@@ -2,8 +2,8 @@
 
 > **Aprobada por la propietaria el 2026-12-30**, con D1 a D16 como se recomendaban. Ese día decidió primero que una
 > junta abierta no resista y recuerde su hueco, que la cohesión vuelva al cerrarse y hacerlo en una spec propia;
-> después aprobó el resto. **Sin programar**: espera a los PR 8 y 9 (D15). T1, leer y medir, está hecha (abajo, «Lo
-> medido en T1»).
+> después aprobó el resto. **Programada el 2026-12-31 (v0.0.196)**, con los PR 8 y 9 ya fusionados (D15); lo que se
+> midió, en `tasks.md` y en `CHANGELOG_v0.0.196.md`. Falta que la propietaria la cierre.
 >
 > Recoge [015-12](../../pendientes.md#p-015-12), «El huelgo (gap) de una junta abierta», cerrada sin hacer el
 > 2026-12-17 porque ninguna fuente leída daba una ley de huelgo. Ya las hay (abajo, «Las fuentes»).
@@ -222,12 +222,12 @@ abierta no se conoce mejor que la separación entre nudos (0.1 m), y F, además,
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde
-- [ ] Los cuatro casos nuevos dentro de sus tolerancias
-- [ ] El banco entero, sin cambios
-- [ ] Todo texto nuevo o cambiado con traducción española
-- [ ] La documentación del motor dice qué hace la junta abierta, con su fuente
-- [ ] 015-12 marcada en `spec/pendientes.md`, y lo que queda fuera, anotado allí
+- [x] Todos los RF con su test en verde
+- [x] Los cuatro casos nuevos dentro de sus tolerancias
+- [x] El banco entero, sin cambios
+- [x] Todo texto nuevo o cambiado con traducción española
+- [x] La documentación del motor dice qué hace la junta abierta, con su fuente
+- [x] 015-12 marcada en `spec/pendientes.md`, y lo que queda fuera, anotado allí
 - [ ] Al cerrarla la propietaria, la carpeta pasa a `spec/completed/` con las rutas que la citan
 
 ## Dudas abiertas

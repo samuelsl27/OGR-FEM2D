@@ -1,0 +1,63 @@
+{
+  "id": "098-bloque-que-se-levanta-con-traccion",
+  "ficha": "ninguna (spec 053, D14: ningún caso abría una junta)",
+  "fuente": "Equilibrio de un bloque rígido con presión lineal sobre una junta que se rompe a sigma_t y deja de tirar: L - sigma_t L^2/(2N) = 3 (B/2 - e); deducción propia, comprobada con muelles que se rompen (spec/features/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.039,
+  "tolerancia_general": "la mayor de las variantes, sobre su valor esperado: 0.1 de 2.5644 m; el test usa las de cada variante",
+  "por_que_la_tolerancia": "La longitud no se conoce mejor que la separación entre pares (0.1 m), y la compresión máxima, lo que cambia 2N/L con ella. Escritas antes de medir (spec 053, T2)",
+  "modelo": {
+    "base": 4.0,
+    "alto": 2.0,
+    "E": 500000000.0,
+    "nu": 0.2,
+    "N": 400.0,
+    "junta": {
+      "kn": 1000000.0,
+      "ks": 1000000.0,
+      "phi": 30.0,
+      "psi": 0.0,
+      "c": 50.0
+    },
+    "contorno": "el bloque de abajo, de 1 m, con todos sus nudos fijos; en la cara de arriba, presión N/B y corte H/B uniformes",
+    "malla": {
+      "generador": "tests/_jointed.blocks",
+      "elemento": "T6",
+      "nx": 20,
+      "ny_abajo": 2,
+      "ny_arriba": 6,
+      "pares_en_la_junta": 41
+    },
+    "fases": [
+      {
+        "H": 0.0
+      },
+      {
+        "H": 240.0
+      }
+    ]
+  },
+  "variantes": [
+    {
+      "nombre": "st20",
+      "tension": 20.0,
+      "longitud": 2.5644,
+      "compresion_maxima": 331.96,
+      "tolerancias": {
+        "longitud": 0.1,
+        "compresion_maxima": 12.17
+      }
+    },
+    {
+      "nombre": "st50",
+      "tension": 50.0,
+      "longitud": 2.9404,
+      "compresion_maxima": 322.08,
+      "tolerancias": {
+        "longitud": 0.1,
+        "compresion_maxima": 9.25
+      }
+    }
+  ],
+  "unidad": "kPa, m y kN/m"
+}

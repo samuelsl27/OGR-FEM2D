@@ -6,7 +6,7 @@ Fecha: 2026-12-31.
 núcleo y varios programas»): `pyproject.toml`, el entorno y lo que pide a este programa el changelog del núcleo, que
 es nada.
 
-La v0.0.193 es la de la spec 053, que se está haciendo a la vez: por eso el número se la salta.
+No hay v0.0.193: el número estaba reservado para la spec 053, que se hacía a la vez y salió después, como v0.0.196.
 
 ## Qué cambia para este programa
 

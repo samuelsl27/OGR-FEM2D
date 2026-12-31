@@ -48,9 +48,12 @@ ES = {
         "cada par de nudos es un punto de la ley, sin oscilaciones de la tracción a lo largo de "
         "una junta rígida (Schellekens y de Borst 1993; spec 015, D2)",
     "joints: open in tension": "juntas: abiertas a tracción",
-    "no traction and no normal stiffness": "sin tracción y sin rigidez normal",
-    "the tension cut-off of Lourenço (1996), with no factor of stiffness (spec 015, D4)":
-        "el corte a tracción de Lourenço (1996), sin factor de rigidez (spec 015, D4)",
+    "no traction, no shear and no stiffness; it remembers its gap, and when its faces touch again it has its whole strength, cohesion included":
+        "sin tracción, sin corte y sin rigidez; recuerda su hueco y, cuando sus caras se vuelven a "
+        "tocar, tiene toda su resistencia, incluida la cohesión",
+    "it opens at the tension cut-off of Lourenço (1996); open, the contact with a gap of Cerfontaine et al. (2015), Eqs. 2, 5 and 6; with no factor of stiffness (spec 053)":
+        "se abre en el corte a tracción de Lourenço (1996); abierta, el contacto con hueco de "
+        "Cerfontaine y otros (2015), ecs. 2, 5 y 6; sin factor de rigidez (spec 053)",
     "infinite boundary: its sides and its pole":
         "contorno infinito: sus lados y su polo",
     "mapped elements with a 1/r decay (Zienkiewicz and Taylor 2000, §9.13), elastic; they hold what a fixed boundary would (spec 016, D1-D3)":

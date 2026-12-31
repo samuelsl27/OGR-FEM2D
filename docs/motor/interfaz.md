@@ -22,6 +22,11 @@ hueco). **Entra** (`analysis.joint_initial_states`):
   descargado, y la fuerza de lo que se excava es la carga, como el revestimiento adherido de la 013).
   Con la tracción del terreno, el revestimiento se llevaría de golpe toda la tensión de campo.
 
+**Donde se abre** (spec 053). La ley es la de `juntas.md`: el contacto de un revestimiento, el fuste de un pilote y las
+caras de un geosintético no llevan tracción ni corte donde se separan, recuerdan su hueco y vuelven a cargar cuando se
+tocan. Un geosintético suelto por las dos caras no tiene rigidez a través, y el cálculo se para (rigidez tangente
+singular), como antes.
+
 **Lado curvo.** La pared de un túnel es un arco: el nudo intermedio de un lado de seis nudos está
 sobre él, fuera del centro de la cuerda. El lado es entonces la cuadrática x(η) de sus tres nudos y,
 en el par k, los ejes son los de su tangente x′(η_k) y su peso el de Simpson por |x′(η_k)|: la

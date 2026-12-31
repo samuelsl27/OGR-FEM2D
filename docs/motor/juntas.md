@@ -1,9 +1,9 @@
 # Las juntas en el motor
 
-> Spec 015 (D2–D7, D11, D13, D14). Código: `ogr_fem2d/engine/reference/joint.py` (el elemento y su
+> Spec 015 (D2–D7, D11, D13, D14) y, la junta que se abre, spec 053. Código: `ogr_fem2d/engine/reference/joint.py` (el elemento y su
 > ley), `ogr_fem2d/engine/analysis.py` (las fases), `ogr_fem2d/mesh/joints.py` (los nudos
-> partidos); tests: `tests/test_joints_engine_v0053.py`, `tests/test_joints_stages_v0053.py`. La
-> entrada, en `entrada.md`.
+> partidos); tests: `tests/test_joints_engine_v0053.py`, `tests/test_joints_stages_v0053.py`,
+> `tests/test_joint_gap_v0196.py`. La entrada, en `entrada.md`.
 
 ## El elemento
 
@@ -30,7 +30,8 @@ un par cuyos dos nudos son el mismo (una punta cerrada) no aporta nada.
 ## Las leyes
 
 Cada par se integra desde el estado del inicio del escalón con el incremento de salto de todo el
-escalón, como los puntos de los triángulos; la tracción de prueba es t₀ + diag(kn, ks) Δ[[u]].
+escalón, como los puntos de los triángulos; la tracción de prueba es t₀ + diag(kn, ks) Δ[[u]], con el hueco sumado
+al salto normal si el par estaba abierto (abajo).
 
 | Criterio | Qué hace | Fuente |
 |---|---|---|
@@ -38,10 +39,23 @@ escalón, como los puntos de los triángulos; la tracción de prueba es t₀ + d
 | Mohr-Coulomb | Corte a tracción σn ≤ σt (asociado) y Coulomb \|τ\| + σn tan φ ≤ c con el potencial \|τ\| + σn tan ψ: el retorno de Coulomb (4.15) si acaba con σn ≤ σt, si no el de tracción (4.6) si acaba dentro de Coulomb, si no la esquina (4.33), σn = σt y \|τ\| = c − σt tan φ. Tangentes consistentes (4.18), (4.9) y cero en la esquina. Límites: c ≥ 0, 0 ≤ ψ ≤ φ < 90°, 0 ≤ σt ≤ c/tan φ | Lourenço (1996), §4.2, sin ablandamiento |
 | Barton-Bandis | \|τ\| ≤ σ′ tan[mín(φr + JRC log₁₀(JCS/σ′), φmáx)] con σ′ = −σn; φr por encima de σ′ = JCS; sin tracción; φmáx = 70° por defecto; el mismo potencial con ψ. El multiplicador, por Newton escalar (la dirección del retorno es fija); la tangente, la continua en el punto final | Barton y Choubey (1977), ec. (2), pág. 4; Hoek (2023), cap. 4 |
 
-**La junta abierta** (D4) no tiene tracción: el corte a tracción es perfectamente plástico y su
-tangente pierde la rigidez normal; **no hay factor de rigidez**. Es plasticidad: abierta δnᵖ, una
-junta que se vuelve a cerrar toma compresión enseguida, desde la posición abierta (la apertura
-plástica es un desplazamiento permanente, como en la fuente).
+**La junta abierta** (spec 053). Un par se abre cuando su retorno acaba en el corte a tracción o en la esquina.
+Abierto **no lleva nada** (σn = τ = 0, sin rigidez, sin factor) y **recuerda su hueco** g, la distancia entre las caras:
+
+- al abrirse, g = σn,prueba / kn: lo que queda de la abertura cuando el muelle kn devuelve lo que llevaba;
+- mientras está abierto, el movimiento cruza primero el hueco: σn,prueba = kn (g + Δδn). Si sale positiva, sigue abierto,
+  con cualquier σt, porque ya no hay nada que tire;
+- si sale 0 o negativa, **las caras se tocan**: g = 0 y se hace el retorno de la tabla con toda la resistencia. Vuelven
+  c, φ y σt, o los residuales si el par está marcado. El corte empieza en cero, y el movimiento de ese escalón cuenta
+  entero como hecho en contacto.
+
+El contacto con hueco y su penalización son los de Cerfontaine y otros (2015), §3.1, ecs. 2, 5 y 6: no hay presión
+mientras hay hueco, y sin contacto tampoco corte. **Que la cohesión y σt vuelvan al cerrarse no lo da ninguna fuente
+leída**: es una decisión de la propietaria (2026-12-30). En la fuente de la tabla (Lourenço 1996) la abertura es un
+desplazamiento plástico permanente y la esquina conserva c − σt tan φ de corte. Hasta la v0.0.192 el programa hacía eso:
+una junta abierta seguía resistiendo y tomaba compresión en cuanto empezaba a volver.
+
+No tienen hueco, y dan lo de siempre, la junta elástica, la que todavía no desliza (abajo) y la de kn = 0.
 
 **La residual** (D7) es una **marca** del par: marcado, la ley usa (c_r, φ_r, σt_r), o JRC = 0 en
 Barton-Bandis (τ = σ′ tan φr). Un par sin marcar que acaba el escalón en su superficie (por corte,
@@ -53,8 +67,9 @@ perfectamente plástico.
 vuelve a su superficie antes del primer incremento (como el material que cambia, 012, D3): lo que
 eso desequilibra es carga de la fase.
 
-El estado de un par: (σn, τ, marca, δn, δs, deslizamiento plástico, modo), con modo 0 elástico,
-1 desliza, 2 abierta.
+El estado de un par: (σn, τ, marca, δn, δs, deslizamiento plástico, modo, hueco), con modo 0 elástico, 1 desliza,
+2 abierta. El hueco pasa de una fase a la siguiente y a los ensayos del SSR; una junta que sale de la fase y vuelve entra
+con hueco 0.
 
 ## Las fases
 
@@ -115,6 +130,16 @@ En `validacion/casos/`, con sus tests en `tests/test_cases_030_033_v0057.py`:
 - **032** (VER-JNT-23): el corte directo de tensiones uniformes con las cuatro fases de la ficha,
   ψ = 0 a 30°, una residual y Barton-Bandis: la ley exacta (3·10⁻¹⁵) en todos los pares (RF-7).
 - **033** (VER-STR-26): la roca y las juntas en serie (JCZ 12.15), dibujadas en un modelo.
+
+Los de la junta que se abre (spec 053), en `tests/test_cases_095_098_v0196.py`:
+
+- **095**: el ciclo de doce fases que abre la junta, la mueve abierta y la cierra, con cuatro leyes, en forma cerrada
+  (6.8·10⁻¹⁰).
+- **096**: un bloque que se empuja, se suelta y se empuja al revés: la longitud comprimida 3 (B/2 − e) y, al soltarlo, la
+  base otra vez a N/B.
+- **097**: su factor de seguridad por SSR, con la cohesión solo donde hay contacto (USACE, EM 1110-2-2100, 2005, §5-2.c):
+  3.586, 2.211, 1.469 y 1.148, frente a 3.591, 2.200, 1.462 y 1.146 a mano.
+- **098**: el mismo bloque con una junta que tira hasta σt y se rompe.
 
 ## Lo que la spec dejó fuera (D1)
 

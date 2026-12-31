@@ -131,6 +131,7 @@ TOPICS = (
            'Schellekens y de Borst (1993)',
            'Lourenço (1996)',
            'Barton y Choubey (1977)',
+           'Cerfontaine, Dieudonné, Radu, Collin y Charlier (2015)',
            'Belytschko, Moës, Usui y Parimi (2001)',
            'Daux, Moës, Dolbow, Sukumar y Belytschko (2000)',
            'Moës, Dolbow y Belytschko (1999)',
@@ -138,9 +139,11 @@ TOPICS = (
            'de Borst (2017)',),
           (
            'A new joint property: kn = 10⁸ kPa/m, ks = 10⁷ kPa/m, φ = 35°, ψ = 0, no cohesion and no tension; Barton-Bandis with JRC 9, JCS 90 MPa and φr 28°.',
+           'An open joint holds nothing, neither compression nor tension nor shear, and remembers its gap; when its faces touch again it has its whole strength back, cohesion included.',
            'A joint is conforming unless it says XFEM; an XFEM joint ends at the last side it crosses, goes through a corner of the mesh nearer than 3·10⁻⁴ of an element, and says its represented length.',
            'The pressure inside a joint is that of the ground, always: there is no dry joint; its σn is effective.',),
-          ('030', '031', '032', '033', '081', '082', '083', '092', '093', '094')),
+          ('030', '031', '032', '033', '081', '082', '083', '092', '093', '094', '095', '096',
+           '097', '098')),
     Topic('advanced', 'Advanced laws and the laboratory bench',
           (
            'Duncan-Chang (hyperbolic), modified Cam-Clay, the hardening-softening Mohr-Coulomb, the jointed rock (a matrix with up to three families of smeared planes), Hardening Soil and the anisotropic elasticity. Analysis > Laboratory Test runs a test of homogeneous state on a point or a specimen, to see a law before using it.',),

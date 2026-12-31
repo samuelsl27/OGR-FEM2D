@@ -165,6 +165,7 @@ import h5py
 import numpy as np
 
 from ..engine.analysis import StageOutcome
+from ..engine.reference.joint import STATE as JOINT_STATE
 from ..engine.reference.solver import Increment, RegularizedRun
 
 FORMAT = "ogr-fem2d-results"
@@ -403,12 +404,13 @@ def _read_bolts(g):
 def _write_joints(g, outcome) -> None:
     """The joints of a stage (spec 015, D8): which joint elements are
     installed, and per element and pair (sigma_n, tau, d_n, d_s, plastic
-    slip, mode, marked) and its state; NaN where one is not in the stage."""
+    slip, mode, marked) and its state, the gap last (spec 053, D3); NaN where
+    one is not in the stage."""
     values = outcome.joint_values
     nj = len(values)
     n_pairs = max((len(v) for v in values if v is not None), default=0)
     vals = np.full((nj, n_pairs, 7), np.nan)
-    states = np.full((nj, n_pairs, 7), np.nan)
+    states = np.full((nj, n_pairs, JOINT_STATE), np.nan)
     for j, v in enumerate(values):
         if v is None:
             continue
@@ -422,9 +424,11 @@ def _write_joints(g, outcome) -> None:
 
 
 def _read_joints(g):
-    """The joints of a stage as the engine gave them (``_write_joints``)."""
+    """The joints of a stage as the engine gave them (``_write_joints``); a
+    file written before v0.0.196 has no gap in its states: nought."""
     active = tuple(bool(v) for v in g["active"][()])
     vals, states = g["values"][()], g["states"][()]
+    no_gap = (0.0,) * (JOINT_STATE - states.shape[2])
     values, st = [], []
     for j in range(vals.shape[0]):
         rows = [r for r in vals[j] if not np.isnan(r[0])]
@@ -434,7 +438,7 @@ def _read_joints(g):
             continue
         values.append(tuple((float(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]),
                              int(r[5]), bool(r[6])) for r in rows))
-        st.append([tuple(float(v) for v in states[j, i]) for i in range(len(rows))])
+        st.append([tuple(float(v) for v in states[j, i]) + no_gap for i in range(len(rows))])
     return dict(joints_active=active, joint_values=tuple(values), joint_states=tuple(st))
 
 

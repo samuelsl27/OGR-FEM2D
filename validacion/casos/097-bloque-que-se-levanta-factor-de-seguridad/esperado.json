@@ -1,0 +1,71 @@
+{
+  "id": "097-bloque-que-se-levanta-factor-de-seguridad",
+  "ficha": "ninguna (spec 053, D14: ningún caso abría una junta)",
+  "fuente": "USACE, EM 1110-2-2100 (2005), Stability Analysis of Concrete Structures, §5-2.c y ec. 5-3, pág. 5-2: la cohesión, solo en la longitud comprimida; spec/features/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.0243,
+  "tolerancia_general": "la mayor de las variantes, sobre su F: 0.0279 de 1.1462; el test usa la de cada variante",
+  "por_que_la_tolerancia": "c s/H + 0.01: lo que cambia F cuando la longitud comprimida cambia la separación entre pares (0.1 m), más la tolerancia de la búsqueda; 0.01 si la base no se levanta. Escritas antes de medir (spec 053, T2)",
+  "modelo": {
+    "base": 4.0,
+    "alto": 2.0,
+    "E": 500000000.0,
+    "nu": 0.2,
+    "N": 400.0,
+    "junta": {
+      "kn": 1000000.0,
+      "ks": 1000000.0,
+      "phi": 30.0,
+      "psi": 0.0,
+      "c": 50.0,
+      "tension": 0.0
+    },
+    "contorno": "el bloque de abajo, de 1 m, con todos sus nudos fijos; en la cara de arriba, presión N/B y corte H/B uniformes",
+    "malla": {
+      "generador": "tests/_jointed.blocks",
+      "elemento": "T6",
+      "nx": 20,
+      "ny_abajo": 2,
+      "ny_arriba": 6,
+      "pares_en_la_junta": 41
+    },
+    "ssr": {
+      "tolerancia": 0.01
+    }
+  },
+  "variantes": [
+    {
+      "nombre": "h120",
+      "H": 120.0,
+      "longitud": 4.0,
+      "F": 3.5912,
+      "tolerancia_absoluta": 0.01,
+      "F_con_c_en_toda_la_base": 3.5912
+    },
+    {
+      "nombre": "h180",
+      "H": 180.0,
+      "longitud": 3.3,
+      "F": 2.1997,
+      "tolerancia_absoluta": 0.0378,
+      "F_con_c_en_toda_la_base": 2.3941
+    },
+    {
+      "nombre": "h240",
+      "H": 240.0,
+      "longitud": 2.4,
+      "F": 1.4623,
+      "tolerancia_absoluta": 0.0308,
+      "F_con_c_en_toda_la_base": 1.7956
+    },
+    {
+      "nombre": "h280",
+      "H": 280.0,
+      "longitud": 1.8,
+      "F": 1.1462,
+      "tolerancia_absoluta": 0.0279,
+      "F_con_c_en_toda_la_base": 1.5391
+    }
+  ],
+  "unidad": "kPa, m y kN/m"
+}

@@ -830,9 +830,12 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "every pair of nodes is a point of the law, with no oscillation of the traction along "
           "a stiff joint (Schellekens and de Borst 1993; spec 015, D2)"),
     _spec("fem.deciding.joint_tension", "joints: open in tension"),
-    _spec("fem.deciding.joint_tension.value", "no traction and no normal stiffness"),
+    _spec("fem.deciding.joint_tension.value",
+          "no traction, no shear and no stiffness; it remembers its gap, and when its faces touch "
+          "again it has its whole strength, cohesion included"),
     _spec("fem.deciding.joint_tension.why",
-          "the tension cut-off of Lourenço (1996), with no factor of stiffness (spec 015, D4)"),
+          "it opens at the tension cut-off of Lourenço (1996); open, the contact with a gap of "
+          "Cerfontaine et al. (2015), Eqs. 2, 5 and 6; with no factor of stiffness (spec 053)"),
     _spec("fem.deciding.joint_entry", "joints: the state they enter with"),
     _spec("fem.deciding.joint_entry.value", "in equilibrium with the ground (no initial jump)"),
     _spec("fem.deciding.joint_entry.why",

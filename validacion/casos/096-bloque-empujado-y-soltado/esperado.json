@@ -1,0 +1,74 @@
+{
+  "id": "096-bloque-empujado-y-soltado",
+  "ficha": "ninguna (spec 053, D14: ningún caso abría una junta)",
+  "fuente": "Contacto sin tracción de un bloque rígido, por equilibrio (longitud comprimida 3 (B/2 - e), como en USACE, EM 1110-2-2100, 2005, §5-2.c): spec/features/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.0417,
+  "tolerancia_general": "la mayor de las de abajo, sobre su valor esperado: 0.1 de 2.40 m y 13.89 de 333.33 kPa; el test usa las de abajo",
+  "tolerancias": {
+    "longitud": 0.1,
+    "compresion_maxima": 13.89,
+    "compresion_al_soltar": 1.0,
+    "giro_al_soltar_sobre_el_del_empuje": 0.01
+  },
+  "por_que_la_tolerancia": "La abertura no se conoce mejor que la separación entre pares (0.1 m), y la compresión máxima, lo que cambia 2N/L con ella; al soltar, 1 % de N/B, por la deformación del bloque con el corte que queda preso (kn B/E por H/L = 0.8 kPa). Escritas antes de medir (spec 053, T2)",
+  "modelo": {
+    "base": 4.0,
+    "alto": 2.0,
+    "E": 500000000.0,
+    "nu": 0.2,
+    "N": 400.0,
+    "junta": {
+      "kn": 1000000.0,
+      "ks": 1000000.0,
+      "phi": 30.0,
+      "psi": 0.0,
+      "c": 200.0,
+      "tension": 0.0
+    },
+    "contorno": "el bloque de abajo, de 1 m, con todos sus nudos fijos; en la cara de arriba, presión N/B y corte H/B uniformes",
+    "malla": {
+      "generador": "tests/_jointed.blocks",
+      "elemento": "T6",
+      "nx": 20,
+      "ny_abajo": 2,
+      "ny_arriba": 6,
+      "pares_en_la_junta": 41
+    },
+    "fases": [
+      {
+        "H": 0.0
+      },
+      {
+        "H": 240.0
+      },
+      {
+        "H": 0.0
+      },
+      {
+        "H": -240.0
+      },
+      {
+        "H": 0.0
+      }
+    ]
+  },
+  "esperado": {
+    "longitud": [
+      4.0,
+      2.4,
+      4.0,
+      2.4,
+      4.0
+    ],
+    "compresion_maxima": [
+      100.0,
+      333.33,
+      100.0,
+      333.33,
+      100.0
+    ],
+    "giro_del_empuje": 0.0001388889
+  },
+  "unidad": "kPa, m y kN/m"
+}

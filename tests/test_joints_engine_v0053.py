@@ -10,7 +10,9 @@ Invariants protected:
   (Lourenço 1996, §4.2 with no softening): the Coulomb return ends on the
   surface and has moved along D (tan psi, sgn tau) (Eq. 4.15); the tension
   return keeps tau (4.6); the corner is sigma_t, c - sigma_t tan phi
-  (4.33); every return is admissible, with its multipliers from 0.
+  (4.33); every return is admissible, with its multipliers from 0. Since
+  v0.0.196 (spec 053, D1) the last two are where the joint opens: the point
+  is left with no traction, no stiffness and its gap, sigma_tr / kn.
   Barton-Bandis ends on the envelope of Barton and Choubey (1977), Eq. (2)
   with phi_r, written again here, capped at 70 degrees and phi_r above JCS;
 * **the consistent tangent is the derivative of the return**: against
@@ -92,9 +94,15 @@ class TestTheLawAtAPoint:
                     < 1e-12
                 assert abs(dl - r.slip) < 1e-12
             elif r.mode == jt.OPEN:
-                assert abs(r.sigma - law.tension) < 1e-15
-                if r.tau != t_tr:              # the corner (4.33)
-                    assert abs(abs(r.tau) - (law.cohesion - law.tension * tphi)) < 1e-14
+                # it opens where the source returns to its cut-off or its corner,
+                # and open it holds nothing (spec 053, D1)
+                assert (r.sigma, r.tau, r.tangent) == (0.0, 0.0, ((0.0, 0.0), (0.0, 0.0)))
+                assert s_tr > law.tension and new[7] == s_tr / law.kn
+                q = jt.mohr_coulomb(law.kn, law.ks, law.cohesion, law.phi, law.psi, law.tension,
+                                    s_tr, t_tr)
+                assert q.mode == jt.OPEN and abs(q.sigma - law.tension) < 1e-15
+                if q.tau != t_tr:              # the corner (4.33)
+                    assert abs(abs(q.tau) - (law.cohesion - law.tension * tphi)) < 1e-14
             else:
                 assert (r.sigma, r.tau) == (s_tr, t_tr)
             assert new[3] == st[3] + dn and new[4] == st[4] + ds
@@ -311,6 +319,9 @@ class TestRule7:
 
     def _path(self, law, elastic=False):
         out = []
+        # the last point, already marked and pulled under the residual cut-off:
+        # over it the joint opens and holds nothing, whatever it is (spec 053)
+        mark = 1.0 if law.has_residual else 0.0
         for st, dn, ds in ((((-1.0, 0.0, 0, 0, 0, 0, 0)), 0.0, 4e-4),
                            (((-0.02, 0.0, 0, 0, 0, 0, 0)), 3e-5, 0.0),
                            (((-0.02, 0.0, 0, 0, 0, 0, 0)), 3e-5, 1e-4),
@@ -318,7 +329,8 @@ class TestRule7:
                            (((-0.3, 0.0, 0, 0, 0, 0, 0)), 0.0, 4e-4),
                            (((-1.0, 0.0, 0, 0, 0, 0, 0)), 0.0, 1.2e-4),
                            (((0.0, 0.0, 0, 0, 0, 0, 0)), 8e-7, 0.0),
-                           (((-0.02, 0.0, 0, 0, 0, 0, 0)), 0.0, 1e-4)):
+                           (((-0.02, 0.0, 0, 0, 0, 0, 0)), 0.0, 1e-4),
+                           (((0.0, 0.0, mark, 0, 0, 0, 0)), 1e-7, 0.0)):
             r, new, reached = jt.update_point(law, st, dn, ds, elastic)
             if reached:
                 r, new, _ = jt.update_point(law, st[:2] + (1.0,) + st[3:], dn, ds, elastic)

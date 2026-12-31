@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-The joints (spec 015, D2, D4, D6, D7): an element of zero thickness between
+The joints (spec 015, D2, D4, D6, D7; spec 053): an element of zero thickness between
 two rows of coincident nodes, and the law of its points. The formulation,
 with its sources and the convention, is in docs/motor/juntas.md; this module
 is the reference, plain Python written to be read, and every variant of the
@@ -34,6 +34,11 @@ Sources:
   weathered joint, and "arctan tau/sigma_n = 70 degrees is the suggested
   maximum allowable shear strength"; above sigma_n = JCS, phi_r (Hoek 2023,
   Practical Rock Engineering, ch. 4, p. 12).
+* Cerfontaine, B., Dieudonné, A. C., Radu, J. P., Collin, F. and Charlier,
+  R. (2015). "3D zero-thickness coupled interface finite element:
+  Formulation and application". Computers and Geotechnics 69, 124-140, §3.1:
+  the contact with a gap function (Eq. 2: no pressure while there is a gap)
+  and its penalty (Eqs. 5-6); with no contact, no shear either.
 
 The element (D2). A minus face with the nodes (a, b) or (a, b, m) and a plus
 face with (a', b') or (a', b', m'), coincident, in the same order. s = (x_b
@@ -84,11 +89,24 @@ increment of the jump of the whole step (de Souza Neto et al. 2008, Box
   drop of spec 008, D5 bis; that of the bolts, spec 014, D4); when it has
   none it is perfectly plastic.
 
-The tension cut-off is plasticity: once open by d_n^p, a joint that closes
-again takes compression at once, from the opened position (the plastic
-opening is a permanent displacement, as in the source). The state of a
-point: (sigma_n, tau, mark, d_n, d_s, d_s plastic, mode), with mode 0
-elastic, 1 slipping, 2 open (the tension cut-off or the corner).
+The open joint (spec 053). A point whose return ends on the tension cut-off
+or on the corner OPENS: it holds nothing (sigma = tau = 0, no stiffness) and
+keeps its GAP g = sigma_tr / kn >= 0, the distance between its faces once the
+spring kn has given back what it held. While g > 0 the trial crosses the gap
+first, sigma_tr = sigma_0 + kn (g + dd_n): positive, the faces do not touch
+and it goes on open (whatever sigma_t, for nothing is joined any more); from
+0 down they touch, g = 0, and the return is the one above with its whole
+strength, c, phi and sigma_t, or the residual ones of a marked point (D5: the
+owner's decision of 2026-12-30; no source read settles whether the cohesion
+comes back). Lourenço takes the opening as plastic, a permanent
+displacement, and with h = 0 the corner keeps c - sigma_t tan(phi) of shear:
+until v0.0.192 an open joint held it, and took compression as soon as it
+moved back. In the step that closes the joint, all its slip counts as made in
+contact (the backward Euler of the rest). An elastic joint, one before its
+stage of "slips from" and one with kn = 0 have no contact to lose (D8).
+
+The state of a point: (sigma_n, tau, mark, d_n, d_s, d_s plastic, mode, g),
+with mode 0 elastic, 1 slipping, 2 open.
 
 Author: Samuel Sáez López
 """
@@ -100,7 +118,7 @@ from dataclasses import dataclass, replace
 from .reduction import angle
 
 #: the size of the state of a point
-STATE = 7
+STATE = 8
 #: the modes of a point
 ELASTIC_MODE, SLIPPING, OPEN = 0, 1, 2
 #: the criteria (spec 015, D1, D6)
@@ -321,14 +339,26 @@ def barton_bandis(law: JointLaw, marked: bool, sigma_tr, tau_tr) -> LawResult:
     return LawResult(0.0, 0.0, _ZERO, OPEN, slip)
 
 
+def _open(ks: float, tau_tr: float) -> LawResult:
+    """A point whose faces do not touch: nothing on it, and all its shear
+    movement is slip (spec 053, D1)."""
+    return LawResult(0.0, 0.0, _ZERO, OPEN, abs(tau_tr) / ks if ks > 0.0 else 0.0)
+
+
 def update_point(law: JointLaw, state, dn: float, ds: float, elastic: bool) -> tuple:
     """(LawResult, new state, reached) of a point from ``state`` with the
     increment (dn, ds) of its jump; ``elastic``: the strength does not act
-    (before its stage of "slips from", D7)."""
+    (before its stage of "slips from", D7). A state with no gap (seven
+    values, those of a file before v0.0.196) is that of touching faces."""
     sigma0, tau0, mark = state[0], state[1], state[2] != 0.0
-    sigma_tr, tau_tr = sigma0 + law.kn * dn, tau0 + law.ks * ds
-    if elastic or law.criterion == ELASTIC:
+    elastic = elastic or law.criterion == ELASTIC
+    gap = 0.0 if elastic or len(state) < STATE else state[7]
+    # an open point crosses its gap before it takes any compression
+    sigma_tr, tau_tr = sigma0 + law.kn * (gap + dn), tau0 + law.ks * ds
+    if elastic:
         r = _elastic(law.kn, law.ks, sigma_tr, tau_tr)
+    elif gap > 0.0 and sigma_tr > 0.0:
+        r = _open(law.ks, tau_tr)
     elif law.criterion == MOHR_COULOMB:
         if mark:
             r = mohr_coulomb(law.kn, law.ks, law.residual_cohesion, law.residual_phi, law.psi,
@@ -338,11 +368,14 @@ def update_point(law: JointLaw, state, dn: float, ds: float, elastic: bool) -> t
                              sigma_tr, tau_tr)
     else:
         r = barton_bandis(law, mark, sigma_tr, tau_tr)
+    gap = 0.0
+    if r.mode == OPEN and law.kn > 0.0:
+        r, gap = _open(law.ks, tau_tr), max(sigma_tr, 0.0) / law.kn
     reached = r.mode != ELASTIC_MODE and not mark and law.has_residual
     # the plastic slip, along s with the sign of the trial shear (dg/dtau = sgn tau)
     plastic = state[5] + _sign(tau_tr) * r.slip
     new = (r.sigma, r.tau, 1.0 if mark else 0.0, state[3] + dn, state[4] + ds, plastic,
-           float(r.mode))
+           float(r.mode), gap)
     return r, new, reached
 
 

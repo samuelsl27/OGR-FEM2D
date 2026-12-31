@@ -64,3 +64,10 @@ Ni la suite ni el banco se han pasado enteros con la ley nueva: eso es T10 y T13
                              5 kPa             no converge en 0.70                 lo mismo, misma iteración
    En el completo, 7 evaluaciones de la ley de las 587 172 (c = 0) y de las 695 388 (c = 5) dan un par abierto; en el
    reducido con c = 1, ninguna. La ley nueva ni arregla ni empeora 038-02. Su SSR sigue sin poder medirse (016-02).
+
+6. LOS TESTS QUE TRAJERON LOS PR 8 Y 9 (2026-12-31, sobre 194ad4f, v0.0.192)
+   test_xfem_slivers_v0191 (11 tests), test_ssr_joint_only_v0192 (9), test_xfem_model_v0140 (12) y test_xfem_v0139
+   (19): los 51 pasan con la ley de hoy y con el prototipo. Para que pasaran los dos que escriben resultados hubo que dar
+   la octava columna al archivo de la copia (D11).
+   Con la ley de hoy, un test deja pares abiertos en un ensayo del SSR (4 de 45, con hasta 0.87 de corte cada uno, en las
+   unidades del test); con el prototipo, ninguno. El factor sale dentro de su tolerancia con las dos.

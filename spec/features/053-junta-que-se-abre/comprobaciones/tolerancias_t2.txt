@@ -1,0 +1,75 @@
+SPEC 053, T2: LAS CUENTAS DE LOS CASOS 095 A 098, SIN USAR EL PROGRAMA (2026-12-31)
+
+== ciclo_a_mano.py (tracción positiva; tensiones en kPa, desplazamientos en mm)
+k de la junta con los dos bloques: 7.14327e+06 kPa/m
+
+mc: {'c': 10.0, 'phi': 30.0, 'st': 0.0}
+     ux       uz     sigma         tau      hueco (mm)
+   0.00  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+   0.10  -0.3000  -2142.9808   1000.0000    0.0000  elastica  corte
+   0.25  -0.3000  -2142.9808   1247.2506    0.0000  desliza   más corte
+   0.25   0.1000      0.0000      0.0000    0.1000  abierta   se abre
+   0.50   0.1000      0.0000      0.0000    0.1000  abierta   se mueve abierta
+   0.50  -0.1000   -714.3269      0.0000    0.0000  elastica  se cierra
+   0.50  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+   0.55  -0.3000  -2142.9808    500.0000    0.0000  elastica  corte
+   0.70  -0.3000  -2142.9808   1247.2506    0.0000  desliza   más corte
+   0.70  -0.6000  -4285.9617   1247.2506    0.0000  elastica  se comprime
+   0.70   0.0005      0.0000      0.0000    0.0005  abierta   tira hacia arriba
+   0.70  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+
+mc_traccion: {'c': 10.0, 'phi': 30.0, 'st': 5.0}
+     ux       uz     sigma         tau      hueco (mm)
+   0.00  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+   0.10  -0.3000  -2142.9808   1000.0000    0.0000  elastica  corte
+   0.25  -0.3000  -2142.9808   1247.2506    0.0000  desliza   más corte
+   0.25   0.1000      0.0000      0.0000    0.1000  abierta   se abre
+   0.50   0.1000      0.0000      0.0000    0.1000  abierta   se mueve abierta
+   0.50  -0.1000   -714.3269      0.0000    0.0000  elastica  se cierra
+   0.50  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+   0.55  -0.3000  -2142.9808    500.0000    0.0000  elastica  corte
+   0.70  -0.3000  -2142.9808   1247.2506    0.0000  desliza   más corte
+   0.70  -0.6000  -4285.9617   1247.2506    0.0000  elastica  se comprime
+   0.70   0.0005      3.5716      7.9379    0.0000  desliza   tira hacia arriba
+   0.70  -0.3000  -2142.9808      7.9379    0.0000  elastica  se comprime
+
+mc_residual: {'c': 10.0, 'phi': 30.0, 'st': 0.0, 'c_r': 5.0, 'phi_r': 20.0, 'st_r': 0.0}
+     ux       uz     sigma         tau      hueco (mm)
+   0.00  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+   0.10  -0.3000  -2142.9808   1000.0000    0.0000  elastica  corte
+   0.25  -0.3000  -2142.9808    784.9812    0.0000  desliza   más corte
+   0.25   0.1000      0.0000      0.0000    0.1000  abierta   se abre
+   0.50   0.1000      0.0000      0.0000    0.1000  abierta   se mueve abierta
+   0.50  -0.1000   -714.3269      0.0000    0.0000  elastica  se cierra
+   0.50  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+   0.55  -0.3000  -2142.9808    500.0000    0.0000  elastica  corte
+   0.70  -0.3000  -2142.9808    784.9812    0.0000  desliza   más corte
+   0.70  -0.6000  -4285.9617    784.9812    0.0000  elastica  se comprime
+   0.70   0.0005      0.0000      0.0000    0.0005  abierta   tira hacia arriba
+   0.70  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+
+barton_bandis: {'jrc': 10.0, 'jcs': 100000.0, 'phi_r': 30.0}
+     ux       uz     sigma         tau      hueco (mm)
+   0.00  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+   0.10  -0.3000  -2142.9808   1000.0000    0.0000  elastica  corte
+   0.25  -0.3000  -2142.9808   2273.2664    0.0000  desliza   más corte
+   0.25   0.1000      0.0000      0.0000    0.1000  abierta   se abre
+   0.50   0.1000      0.0000      0.0000    0.1000  abierta   se mueve abierta
+   0.50  -0.1000   -714.3269      0.0000    0.0000  elastica  se cierra
+   0.50  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+   0.55  -0.3000  -2142.9808    500.0000    0.0000  elastica  corte
+   0.70  -0.3000  -2142.9808   2000.0000    0.0000  elastica  más corte
+   0.70  -0.6000  -4285.9617   2000.0000    0.0000  elastica  se comprime
+   0.70   0.0005      0.0000      0.0000    0.0005  abierta   tira hacia arriba
+   0.70  -0.3000  -2142.9808      0.0000    0.0000  elastica  se comprime
+
+== bloque_en_pares.py
+H, sigma_t    L a mano / pares (tolerancia)        borde a mano / pares (tolerancia)
+240,    0     2.4000 / 2.4500 m (0.100)        333.33 / 333.33 kPa (13.89)
+240,   20     2.5644 / 2.5500 m (0.100)        331.96 / 332.00 kPa (12.17)
+240,   50     2.9404 / 2.9500 m (0.100)        322.08 / 321.24 kPa (9.25)
+H     F a mano / pares (tolerancia); con c en toda la base; c = 50 kPa, sigma_t = 0
+120   3.5912 / 3.5912 (0.0100);  3.5912
+180   2.1997 / 2.2182 (0.0378);  2.3941
+240   1.4623 / 1.4692 (0.0308);  1.7956
+280   1.1462 / 1.1522 (0.0279);  1.5391

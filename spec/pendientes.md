@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**514 entradas**, **199 abiertas**, 81 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
+**517 entradas**, **202 abiertas**, 82 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -178,7 +178,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
 | [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 
-### Decisión de la propietaria (62)
+### Decisión de la propietaria (63)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -244,8 +244,9 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [REP-39](#p-rep-39) | EJ-UNS-01: la cota superior del SRF en los modelos 1-2, 1-4 y 1-8 | decisión de la propietaria (la licencia y el tiempo de máquina). |
 | [038-02](#p-038-02) | La membrana entre dos juntas que deslizan se queda sin rigidez | fuente; decisión de la propietaria. |
 | [038-05](#p-038-05) | Una resistencia residual a tracción nula con cohesión residual nula se rechaza | decisión de la propietaria. |
+| [053-01](#p-053-01) | La roca diaclasada: un plano abierto conserva la cohesión y no recuerda su hueco | decisión de la propietaria. |
 
-### Una fuente que falta (59)
+### Una fuente que falta (60)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -308,6 +309,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [038-02](#p-038-02) | La membrana entre dos juntas que deslizan se queda sin rigidez | fuente; decisión de la propietaria. |
 | [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
 | [038-04](#p-038-04) | STR-06 con desplazamiento impuesto y buzamientos de 30° y 0° | fuente. |
+| [053-03](#p-053-03) | Lo demás que la junta abierta dejó fuera | fuente; decisión de la propietaria. |
 
 ### Un caso de validación (52)
 
@@ -366,7 +368,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
 | [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
-### Nada: solo tiempo (58)
+### Nada: solo tiempo (59)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -428,6 +430,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [038-06](#p-038-06) | Borrar un material solo mira el de la primera fase | nada (solo tiempo). |
 | [038-07](#p-038-07) | Hoek-Brown frágil con m_g = 0 no termina en VER-STR-03 | nada (solo tiempo). |
 | [038-08](#p-038-08) | Dibujar una red de miles de juntas crece con el cuadrado | nada (solo tiempo). |
+| [053-02](#p-053-02) | Con ks = 0, una junta comprimida que entra con más corte del que resiste pierde la compresión | nada (solo tiempo). |
 
 ## Operativo (2026-12-16)
 
@@ -2386,8 +2389,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.57.md`, «Limitaciones que quedan dichas».
 
 <a id="p-015-12"></a>
-#### 015-12. El huelgo (gap) de una junta abierta (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
+#### 015-12. El huelgo (gap) de una junta abierta (resuelto en spec 053, v0.0.196)
 
+- **Hecho (v0.0.196, 2026-12-31)**: abierta no lleva nada y recuerda su hueco, con el contacto de Cerfontaine y otros (2015), ecs. 2, 5 y 6; la resistencia vuelve al cerrarse (decisión de la propietaria del 2026-12-30). Estuvo cerrada sin hacer desde el 2026-12-17.
 - **Cierre (2026-12-17)**: Sin fuente: ninguna de las que pide está entre las que se buscan (plan de cierre, §4). Buscar una ley de huelgo publicada (p. ej. Goodman, Taylor y Brekke 1968 o un texto de mecánica de contacto); si no aparece, cerrar como limitación documentada en docs/motor/juntas.md.
 - **Qué falta**: una ley de huelgo. Hoy, abierta, es plasticidad: al cerrarse toma compresión desde la posición abierta.
 - **Por qué quedó fuera**: «Un modelo de huelgo necesitaría otra ley, que ninguna fuente leída da».
@@ -6068,6 +6072,38 @@ Además de D19:
 - **Lo que ya hay**: la causa se guarda en `failure` de cada ensayo desde la v0.0.186, con el texto «OutOfMemory».
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: `CHANGELOG_v0.0.187.md`.
+
+### Spec 053 — La junta que se abre y se cierra (`spec/features/053-junta-que-se-abre/`)
+
+<a id="p-053-01"></a>
+#### 053-01. La roca diaclasada: un plano abierto conserva la cohesión y no recuerda su hueco
+
+- **Qué falta**: decidir si los planos difuminados de la 025 hacen lo mismo que la junta discreta. Su corte a tracción es plasticidad: abierto, el plano sigue resistiendo hasta c − σt tan φ, y toma compresión en cuanto empieza a volver.
+- **Por qué quedó fuera**: es otra ley, repartida en el volumen (`jointed_rock.py`): el hueco sería una deformación y no una distancia. La 053 cambia solo la de las juntas (su «Fuera de alcance»).
+- **Depende de**: decisión de la propietaria.
+- **Lo que ya hay**: la ley de la junta discreta con su hueco (`joint.py`, `docs/motor/juntas.md`).
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: `053-junta-que-se-abre/spec.md`, «Fuera de alcance»; `CHANGELOG_v0.0.196.md`.
+
+<a id="p-053-02"></a>
+#### 053-02. Con ks = 0, una junta comprimida que entra con más corte del que resiste pierde la compresión
+
+- **Qué falta**: el retorno de Coulomb con ks = 0 y ψ = 0, y el de Barton-Bandis con ks = 0 y cualquier ψ. Sin rigidez tangencial no hay con qué devolver el corte, y el retorno acaba en la esquina aunque el par esté comprimido. Medido en un punto: con σn = −100 kPa, τ = 60, c = 5, φ = 20° y σt = 2, la v0.0.192 da σn = +2 y τ = 4.3, y la v0.0.196, 0 y 0. Lo correcto sería σn = −100 y τ = 41.4, como con cualquier ks > 0.
+- **Por qué quedó fuera**: ya pasaba antes de la 053, que no toca los puntos comprimidos; se reporta antes de corregirlo (regla 6).
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: hace falta una junta plástica con ks = 0 exacto que entre en la fase, o empiece a deslizar, con un corte mayor que el que resiste. Con ks = 0.001 ya sale bien.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: `CHANGELOG_v0.0.196.md`.
+
+<a id="p-053-03"></a>
+#### 053-03. Lo demás que la junta abierta dejó fuera
+
+- **Qué falta**: la cohesión que se degrada poco a poco (el ablandamiento de Lourenço 1996); el agua que corre por la junta abierta y su conductividad según la abertura (con la 036-07, cerrada); el choque con amortiguamiento al cerrarse en dinámica. Hoy la cohesión vuelve entera al cerrarse y el choque no pierde energía.
+- **Por qué quedó fuera**: «Fuera de alcance» de la spec 053.
+- **Depende de**: fuente; decisión de la propietaria.
+- **Lo que ya hay**: el hueco de cada par, en el estado y en el `.h5`.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: `053-junta-que-se-abre/spec.md`, «Fuera de alcance».
 
 ### La reproducción de los ejemplos del programa de referencia (2026-12-17 y 2026-12-29)
 
