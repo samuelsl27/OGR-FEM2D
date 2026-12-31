@@ -253,13 +253,17 @@ cinemática.
 
 ## Criterios de finalización
 
-- [ ] Decisiones aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en la opción nueva
-- [ ] 081 a 083 dentro de las tolerancias de sus casos de la 015, con la malla fijada por su estudio
-      (regla 9)
-- [ ] Las identidades, en verde y con dientes; referencia y Rust idénticas
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
+> Marcados el 2026-12-31 (spec 039, 031-01 y 031-02) con la evidencia que ya había: la spec no se reabre.
+
+- [x] Decisiones aprobadas por la propietaria: D1–D25, el 2026-12-17 (la cabecera)
+- [x] Todos los RF con su test en verde, y la regla 7 en la opción nueva: uno a uno en la tabla de abajo; el RF-10
+      (la reducción de las juntas XFEM en el SSR), que se cerró sin test propio, lo tiene desde la v0.0.191 (031-11)
+- [x] 081 a 083 dentro de las tolerancias de sus casos de la 015, con la malla fijada por su estudio
+      (regla 9): `test_cases_081_083_v0142.py`; el 081, desde la v0.0.143 con 100 × 352
+- [x] Las identidades, en verde y con dientes; referencia y Rust idénticas: `test_xfem_v0139.py` (`TestIdentities`,
+      `test_rust_is_the_reference`)
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú: `test_gui_xfem_v0141.py`
+- [x] Changelog con lo encontrado; fichas con su «Seguimiento»: v0.0.139 a v0.0.143; STR-06, -27, -28 y XFM-01 a -16
 
 Las referencias T00 y T13 son de la carpeta C del análisis de interfaz
 (`../Referencias/Doc_Guia/Analisis_interfaz_funcionamiento/C_teoria/`); M04a, M20 y M26, de la carpeta

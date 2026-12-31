@@ -16,6 +16,8 @@ ES = {
         'El contorno exterior está fijo en x e y donde ninguna condición dice otra cosa (Por defecto del exterior); se dibuja.',
     'Plane strain, unless Project Settings says axisymmetry.':
         'Deformación plana, salvo que Ajustes del proyecto diga axisimetría.',
+    'With E growing from almost nothing at the surface, the settlement depends on the mesh and the stresses may oscillate: where E changes more than ten times within one element, the program warns, and does not stop. The smallest E that is used goes with the result. Give the surface an E of its own, or refine the mesh there.':
+        'Con una E que crece desde casi nada en la superficie, el asiento depende de la malla y las tensiones pueden oscilar: donde E cambia más de diez veces dentro de un elemento, el programa avisa, y no se detiene. La menor E que se usa va con el resultado. Dé a la superficie una E propia, o afine ahí la malla.',
     'Plastic laws: Mohr-Coulomb, Drucker-Prager and Hoek-Brown':
         'Leyes plásticas: Mohr-Coulomb, Drucker-Prager y Hoek-Brown',
     'Mohr-Coulomb with a tension cut-off and a brittle drop to residual values, Drucker-Prager matched to Mohr-Coulomb, and the generalized Hoek-Brown (by mb, s and a, or by GSI, mi and D). Each point returns to its surface implicitly, with its consistent tangent; the corners of the surfaces are treated as such.':

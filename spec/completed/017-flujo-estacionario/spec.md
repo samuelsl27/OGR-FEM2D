@@ -339,12 +339,17 @@ GW-05, GW-09 y GW-11 solo tienen otro programa como referencia: serían comparac
 
 ## Criterios de finalización
 
-- [ ] Dudas convertidas en decisiones y aprobadas por la propietaria
-- [ ] Todos los RF con su test en verde, y la regla 7 en cada opción nueva
-- [ ] Los casos que la cierran dentro de tolerancia, con su malla y su elemento fijados
-- [ ] El solver usado desde el núcleo; lo pedido a OGR-Core, en una versión etiquetada y fijada aquí
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog con lo encontrado; fichas con su «Seguimiento»
+> Marcados el 2026-12-31 (spec 039, 017-01) con la evidencia que ya había: la spec no se reabre.
+
+- [x] Dudas convertidas en decisiones y aprobadas por la propietaria: D1–D19, el 2026-12-09 (la cabecera)
+- [x] Todos los RF con su test en verde, y la regla 7 en cada opción nueva: uno a uno en `CHANGELOG_v0.0.66.md`, «El
+      cierre»
+- [x] Los casos que la cierran dentro de tolerancia, con su malla y su elemento fijados: 038, 039 (v0.0.68) y 040; el
+      041, una comparación
+- [x] El solver usado desde el núcleo; lo pedido a OGR-Core, en una versión etiquetada y fijada aquí: `v0.2.24`, desde
+      la v0.0.68
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú: `test_gui_flow_v0065.py`
+- [x] Changelog con lo encontrado; fichas con su «Seguimiento»: v0.0.63 a v0.0.68; GW-03, GW-04, GW-15 y SLP-36
 
 ## Dudas abiertas
 

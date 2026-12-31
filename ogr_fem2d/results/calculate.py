@@ -332,6 +332,20 @@ def start_problems(m: md.Model) -> list[Problem]:
     return []
 
 
+def start_warnings(m: md.Model) -> list[Problem]:
+    """What a calculation of ``m`` should say and does not stop it (spec 039,
+    D14): the rules of ``md.WARNINGS``. Empty for a model that cannot be
+    calculated for its mesh or its rules: ``start_problems`` says that."""
+    from ..model import variations
+    return [Problem("young_steep", f"material {p.material!r}, point ({p.corner[0]:.6g}, "
+                                   f"{p.corner[1]:.6g})",
+                    f"its E goes from {p.low:.4g} to {p.high:.4g} within one element (the least "
+                    "there): the mesh may not resolve it, the "
+                    "settlement may depend on the mesh and the stresses may oscillate (spec 039, "
+                    "D14: a warning, the calculation goes on)")
+            for p in variations.modulus_profiles(m) if p.steep]
+
+
 def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFERENCE,
               should_stop: Callable[[], bool] | None = None,
               level: int = store.GZIP_LEVEL,

@@ -807,10 +807,13 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
         (say("fem.deciding.default_restraint"), m.default_restraint,
          say("fem.deciding.default_restraint.why")),
     ]
+    young = {p.material: p for p in variations.modulus_profiles(m)}
     for mat in m.materials:
         out.append((say("fem.deciding.initial_loading", material=repr(mat.id)),
                     mat.initial_loading, say("fem.deciding.initial_loading.why")))
         out += law_values(mat)
+        if mat.id in young:
+            out.append(young_value(young[mat.id]))
     spec003, graded, uniform = (say("fem.deciding.spec003"), say("fem.deciding.graded"),
                                 say("fem.deciding.uniform"))
     out += [
@@ -1668,6 +1671,18 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
         out.append((say("fem.deciding.variation", material=name, parameter=v.parameter),
                     [v.reference, v.datum, v.rate, v.cutoff], say("fem.deciding.variation.why")))
     return out
+
+
+def young_value(p: variations.ModulusProfile) -> tuple[str, object, str]:
+    """The least E a calculation uses of a material whose E varies with
+    depth, with its x and y; and, where the mesh may not resolve it, that it
+    may not (rule 12; spec 039, D14)."""
+    from .report_messages import say
+    why = (say("fem.deciding.least_young.steep", low=f"{p.low:.4g}", high=f"{p.high:.4g}",
+               x=f"{p.corner[0]:.4g}", y=f"{p.corner[1]:.4g}") if p.steep
+           else say("fem.deciding.least_young.why"))
+    return (say("fem.deciding.least_young", material=repr(p.material)),
+            [float(f"{v:.6g}") for v in (p.least, *p.at)], why)
 
 
 def complement_values(m: md.Model) -> list[tuple[str, object, str]]:

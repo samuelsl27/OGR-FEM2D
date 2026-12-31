@@ -17,7 +17,8 @@
   2026-11-28 y el de la v0.0.190 tardan lo mismo; es el equipo.
 - [x] T3. `SERIAL_LANE` en `test_api_analysis_v0013.py` (hecho, `35147a1`) y en `test_gui_ssr_progress_v0028.py`.
 - [x] T4. `TestBusy::test_an_edit_while_calculating` sin depender del reloj: 20 de 20 con el equipo cargado.
-- [ ] T5. La suite entera dos veces seguidas con `--jobs 8`.
+- [x] T5. La suite entera dos veces seguidas con `--jobs 8`: la de la v0.0.197 y, a continuación, la de la v0.0.198, que
+  lleva los mismos tests y los nuevos.
 
 ## Parte B — v0.0.197: la CI, el benchmark y el entorno
 
@@ -28,18 +29,18 @@
 
 ## Parte C — v0.0.198: la documentación
 
-- [ ] T10. Los criterios de la 010, la 017, la 031 y la 032, con su evidencia (D11).
-- [ ] T11. 020-15: la ayuda y `docs/motor/reduccion.md` (D12).
-- [ ] T12. `comprobaciones/estado_fichas.md` y las líneas de STR-14 y STR-15 (D13), para su OK.
+- [x] T10. Los criterios de la 010, la 017, la 031 y la 032, con su evidencia (D11).
+- [x] T11. 020-15: la ayuda y `docs/motor/reduccion.md` (D12).
+- [x] T12. `comprobaciones/estado_fichas.md` y las líneas de STR-14 y STR-15 (D13), para su OK. Sin escribir en las fichas.
 
 ## Parte D — v0.0.198: el aviso de E casi nulo
 
-- [ ] T13. `modulus_profiles` y la fila de lo que decide el resultado (RF-6).
-- [ ] T14. `start_warnings`; la clave `warnings` en la validación y el arranque; el catálogo (RF-7).
-- [ ] T15. El aviso en la ventana del cálculo, con su traducción (RF-7).
-- [ ] T16. Los tests y las mutaciones.
+- [x] T13. `modulus_profiles` y la fila de lo que decide el resultado (RF-6).
+- [x] T14. `start_warnings`; la clave `warnings` en la validación y el arranque; el catálogo (RF-7).
+- [x] T15. El aviso en la ventana del cálculo, con su traducción (RF-7).
+- [x] T16. Los tests y las mutaciones.
 
 ## El cierre
 
-- [ ] T17. `pendientes.md`: las 14 entradas y lo que queda.
-- [ ] T18. Los criterios, el changelog, la suite, el commit y la carpeta a `spec/completed/`.
+- [x] T17. `pendientes.md`: 12 de las 14 entradas, resueltas; 011-14 y 022-02, preparadas a falta de su OK; nueva, 039-01.
+- [x] T18. Los criterios, el changelog, la suite, el commit y la carpeta a `spec/completed/`.

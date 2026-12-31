@@ -1588,11 +1588,11 @@ class MainWindow(QMainWindow):
                 return None                             # Save As was cancelled
         m = self.session.model
         try:
-            job = self.session.call("analysis_run")["job_id"]
+            started = self.session.call("analysis_run")
         except OgrApiError as err:
             return self._said_compute_refusal(err)
         win = self.compute_window
-        win.follow(job, m)
+        win.follow(started["job_id"], m, started["warnings"])
         win.show()
         win.raise_()
         self.statusBar().showMessage(tr("Calculating: Window > Calculation shows how it goes."),

@@ -40,7 +40,8 @@ TOPICS = (
           (
            'The element: triangles of six nodes, on a graded mesh with a quality bound of √2.',
            'The external boundary is fixed in x and y where no condition says otherwise (External Default); it is drawn.',
-           'Plane strain, unless Project Settings says axisymmetry.',),
+           'Plane strain, unless Project Settings says axisymmetry.',
+           'With E growing from almost nothing at the surface, the settlement depends on the mesh and the stresses may oscillate: where E changes more than ten times within one element, the program warns, and does not stop. The smallest E that is used goes with the result. Give the surface an E of its own, or refine the mesh there.',),
           ('001', '003', '004', '005', '006', '007', '052', '057', '061')),
     Topic('plastic', 'Plastic laws: Mohr-Coulomb, Drucker-Prager and Hoek-Brown',
           (

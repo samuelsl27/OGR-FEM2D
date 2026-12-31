@@ -1,5 +1,7 @@
 # Spec 039 — Operativo y documentación
 
+> **Hecha el 2026-12-31** (v0.0.197 y v0.0.198); D1–D17 quedan para la revisión de la propietaria.
+>
 > **Revisada y abierta el 2026-12-31** (v0.0.196) por encargo de la propietaria: «vamos a continuar con el desarrollo
 > de la spec 039, evalúa el código existente y adapta la spec en función del estado actual del código, así como de la
 > bibliografía y la documentación existente. Redacta el plan, las tareas y empieza con las tareas hasta completar la
@@ -53,7 +55,7 @@
 
 - Criterios `[ ]` en specs cerradas: 010 (5), 017 (6), 031 (6), 032 (1) y 037 (1; es 037-01, de la spec 040).
 - E0 ≈ 0 está en el texto del diálogo «Variation with Depth», no en la ayuda.
-- 62 fichas de `Referencias/Ejemplos/Casos_por_problema` tienen «Resultados comparados»; las 274 filas de su
+- 63 fichas de `Referencias/Ejemplos/Casos_por_problema` tienen «Resultados comparados»; las 274 filas de su
   `00_INDICE.md` están en PENDIENTE. A STR-14 y STR-15 les falta el cierre de la 022 (v0.0.97).
 
 **E variable casi nulo** (I-40)
@@ -184,9 +186,22 @@ usa el modelo del caso 052 con E0 = 10⁻⁴ (avisa) y 29.9 kPa (no avisa).
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde
-- [ ] La suite entera dos veces seguidas con `--jobs 8` sin fallos de reloj
-- [ ] Todo texto nuevo con traducción española
-- [ ] La tabla de las fichas, preparada para su OK (copiarla, después de él)
-- [ ] Lo que queda fuera, anotado en `spec/pendientes.md`; las 14 entradas, marcadas
-- [ ] La carpeta, en `spec/completed/`, con las rutas que la citan
+- [x] Todos los RF con su test en verde (la tabla de abajo)
+- [x] La suite entera dos veces seguidas con `--jobs 8` sin fallos de reloj: la de la v0.0.197 y la de la v0.0.198
+- [x] Todo texto nuevo con traducción española
+- [x] La tabla de las fichas, preparada para su OK (copiarla, después de él)
+- [x] Lo que queda fuera, anotado en `spec/pendientes.md`; las 14 entradas, marcadas: 12 resueltas y 2 preparadas
+- [x] La carpeta, en `spec/completed/`, con las rutas que la citan
+
+## Los RF, uno a uno
+
+| RF | Qué lo comprueba |
+|---|---|
+| RF-1 | la cabecera `SERIAL_LANE` de los dos archivos; la suite dice cuáles corren en el tramo en serie |
+| RF-2 | `test_gui_interpret_v0015.py` (hecho antes de abrirla, `5f456f5`) |
+| RF-3 | `test_gui_bridge_v0015.py`, `TestBusy`: 20 de 20 con la suite corriendo a la vez |
+| RF-4 | `test_benchmark_v001.py`, `TestWhatNumpyLoadedWith` |
+| RF-5 | `test_freeze_v0197.py`, y el congelado hecho y corrido en local; la cifra de Linux, por leer (039-01) |
+| RF-6 | `test_young_warning_v0198.py`, `TestTheProfile` y `TestItIsSaid` |
+| RF-7 | `test_young_warning_v0198.py`, `TestItIsSaid` y `TestTheWindow` |
+| RF-8 | `test_help_v0145.py` (cada texto de la ayuda, con su traducción) |

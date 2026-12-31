@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**518 entradas**, **195 abiertas**, 90 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
+**518 entradas**, **192 abiertas**, 93 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -163,16 +163,15 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
 | [038-09](#p-038-09) | Quedarse sin memoria en Rust cierra el proceso | Rust (`faer`). |
 
-### Plataforma o CI (4)
+### Plataforma o CI (3)
 
 | Id | Qué | Depende de |
 |---|---|---|
-| [020-15](#p-020-15) | Hallazgos aceptados y observaciones técnicas | nada (las de memoria y procesos: plataforma). |
 | [039-01](#p-039-01) | Leer en la CI lo que pesan los congelados sin lo que sobraba | plataforma/CI; decisión de la propietaria. |
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
 
-### Decisión de la propietaria (59)
+### Decisión de la propietaria (57)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -190,12 +189,10 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [TRA-04](#p-tra-04) | Las filas de este programa en otros repositorios | núcleo (OGR-Core); decisión de la propietaria. |
 | [010-04](#p-010-04) | VER-SLP-14 (Ru = 0.5), medido sin criterio | fuente (Spencer 1969; Baker 1980); decisión de la propietaria. |
 | [010-05](#p-010-05) | VER-SLP-104 no sirve como validación | decisión de la propietaria (la ficha está fuera del repositorio); caso de validación. |
-| [010-14](#p-010-14) | Criterios de finalización sin marcar | decisión de la propietaria (documental). |
 | [011-14](#p-011-14) | El estado de las filas de `00_INDICE.md` | decisión de la propietaria (fuera del repositorio). |
 | [013-04](#p-013-04) | El momento del caso 025 es solo informativo | fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada). |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
 | [016-06](#p-016-06) | La presión de agua en la interfaz | fuente; decisión de la propietaria. |
-| [017-01](#p-017-01) | Criterios de finalización sin marcar | decisión de la propietaria (documental). |
 | [018-15](#p-018-15) | Requisitos no funcionales sin cumplir | decisión de la propietaria; nada (solo tiempo). |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
 | [019-10](#p-019-10) | U (grado de consolidación) como resultado | decisión de la propietaria. |
@@ -358,7 +355,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
 | [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
-### Nada: solo tiempo (58)
+### Nada: solo tiempo (57)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -371,7 +368,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [017-14](#p-017-14) | La sección de descarga con superficie libre no conserva la masa | nada; núcleo (kr por elemento). |
 | [018-12](#p-018-12) | La historia de un punto no admite las magnitudes del flujo | nada (solo tiempo). |
 | [018-15](#p-018-15) | Requisitos no funcionales sin cumplir | decisión de la propietaria; nada (solo tiempo). |
-| [020-15](#p-020-15) | Hallazgos aceptados y observaciones técnicas | nada (las de memoria y procesos: plataforma). |
 | [021-06](#p-021-06) | Malla mapeada: limitaciones | nada (solo tiempo). |
 | [024-07](#p-024-07) | Probeta con las dos direcciones en deformación | nada. **Posiblemente resuelto en v0.0.138** (spec 030: «La referencia resuelve una fase sin ningún grado de libertad li… |
 | [028-01](#p-028-01) | RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas | decisión de la propietaria; después, nada (solo tiempo). |
@@ -436,12 +432,13 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 - **El `.msi`**, dos comprobaciones fuera de la app ([032-03](#p-032-03)).
 - **`spec/constitution/plan_de_desarrollo.md` está desfasado**: sus filas de la 033 y la 034 siguen como
   borradores sin fuentes, y las dos specs están cerradas (v0.0.156–0.0.160 y v0.0.162–0.0.165).
-- **Las specs 010 y 017 están cerradas con sus «Criterios de finalización» sin marcar** ([010-14](#p-010-14) y
-  [017-01](#p-017-01)), y muchas «Dudas abiertas» siguen escritas como [NECESITA ACLARACIÓN] en specs
-  cerradas: el texto no lo refleja.
+- **Muchas «Dudas abiertas» siguen escritas como [NECESITA ACLARACIÓN] en specs cerradas**: el texto no lo refleja.
+  Los «Criterios de finalización» de la 010 y la 017 se marcaron en la spec 039 ([010-14](#p-010-14) y
+  [017-01](#p-017-01)).
 - **La columna «Estado» de `Referencias/Ejemplos/Casos_por_problema/00_INDICE.md` dice «PENDIENTE» en las 274
   fichas**, también en las 73 que ya tienen caso: el estado real está en el «Seguimiento» de cada ficha y
-  en §«Fichas» de este archivo.
+  en §«Fichas» de este archivo. La propuesta para el índice está preparada, a falta de su OK
+  ([011-14](#p-011-14)).
 - **La memoria de trabajo** anota además: el repaso de la guía de interfaz componente a componente
   ([037-01](#p-037-01)), los avisos del motor térmico en inglés sin traducir ([029-01](#p-029-01)), la
   ventana térmica sin revisar a mano ([029-02](#p-029-02)) y la leyenda de estados sin `SOURCE_TEXT` (028).
@@ -1733,8 +1730,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «No conseguidas» y «Fuentes por conseguir».
 
 <a id="p-010-14"></a>
-#### 010-14. Criterios de finalización sin marcar
+#### 010-14. Criterios de finalización sin marcar (resuelto en spec 039, v0.0.198)
 
+- **Hecho (v0.0.198, 2026-12-31)**: los cinco, marcados con su evidencia al lado: la tabla de los RF de `CHANGELOG_v0.0.34.md`, los casos 022 y 023 y sus tests. La spec no se reabre.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: marcar los cinco `[ ]`, aunque la spec está cerrada.
 - **Por qué quedó fuera**: no se dice.
@@ -1914,6 +1912,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-011-14"></a>
 #### 011-14. El estado de las filas de `00_INDICE.md`
 
+- **Preparado (v0.0.198, 2026-12-31)**: la propuesta de las 63 fichas con «Resultados comparados», y de VER-STR-14 y -15, en `spec/completed/039-operativo-y-documentacion/comprobaciones/estado_fichas.md` (50 VALIDADO, 12 CON DIFERENCIAS, 3 EN CURSO). Falta el OK de la propietaria para escribirla en el índice y en las fichas.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: pasar las filas de PENDIENTE a VALIDADO o CON DIFERENCIAS (14 fichas con «Resultados comparados»).
 - **Por qué quedó fuera**: «es un juicio de cada ficha, y queda para la propietaria».
@@ -2586,8 +2585,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 017 — flujo estacionario (v0.0.63 a v0.0.68)
 
 <a id="p-017-01"></a>
-#### 017-01. Criterios de finalización sin marcar
+#### 017-01. Criterios de finalización sin marcar (resuelto en spec 039, v0.0.198)
 
+- **Hecho (v0.0.198, 2026-12-31)**: los seis, marcados con su evidencia al lado: `CHANGELOG_v0.0.66.md`, «El cierre», los casos 038 a 041 y la etiqueta v0.2.24 del núcleo.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: marcar los seis `[ ]`, aunque la spec está cerrada.
 - **Por qué quedó fuera**: no se dice.
@@ -3381,8 +3381,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-…/spec.md` («Las fuentes», «Fuentes por conseguir»).
 
 <a id="p-020-15"></a>
-#### 020-15. Hallazgos aceptados y observaciones técnicas
+#### 020-15. Hallazgos aceptados y observaciones técnicas (resuelto en spec 039, v0.0.198)
 
+- **Hecho (v0.0.198, 2026-12-31)**: E0 casi nulo está en el tema «Elastic materials, elements and mesh» de la ayuda, con su traducción, y además el programa avisa (spec 039, D14); la memoria de la LU con varios estudios a la vez y el conjunto de procesos desde la entrada estándar, en `docs/motor/reduccion.md`, «Los estudios con guiones».
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Nada que programar. Quedan anotados:
   - el borde del 054 a, aceptado hasta un 5.5 % (resuelto en v0.0.82);
@@ -3548,6 +3549,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-022-02"></a>
 #### 022-02. «Seguimiento» de las fichas
 
+- **Preparado (v0.0.198, 2026-12-31)**: el de VER-STR-29 ya está escrito en su ficha; las líneas de cierre de VER-STR-14 y -15, al final de `spec/completed/039-operativo-y-documentacion/comprobaciones/estado_fichas.md`. Falta el OK de la propietaria para copiarlas.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Escribir el «Seguimiento» de VER-STR-14, -15 y -29. Están fuera del repositorio, «para la propietaria».
 - **Por qué quedó fuera**: Las fichas no están en el repositorio.
@@ -6069,7 +6071,7 @@ Además de D19:
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: `CHANGELOG_v0.0.187.md`.
 
-### Spec 039 — Operativo y documentación (`spec/features/039-operativo-y-documentacion/`)
+### Spec 039 — Operativo y documentación (`spec/completed/039-operativo-y-documentacion/`)
 
 <a id="p-039-01"></a>
 #### 039-01. Leer en la CI lo que pesan los congelados sin lo que sobraba

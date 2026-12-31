@@ -103,6 +103,17 @@ def start_problems(held: Held) -> list:
     return list(memo[1])
 
 
+def start_warnings(held: Held) -> list[dict]:
+    """What the calculation of the model should say and does not stop it
+    (``results.calculate.start_warnings``), as plain data; once per model."""
+    from ..results import calculate as calc
+    m = held.model
+    memo = getattr(held, "_warned", None)
+    if memo is None or memo[0] is not m:
+        memo = held._warned = (m, calc.start_warnings(m))
+    return [{"rule": p.rule, "where": p.where, "message": p.message} for p in memo[1]]
+
+
 NAMES = WorkspaceNames(new_op="project_new", open_op="project_open")
 
 

@@ -59,4 +59,4 @@ D, el aviso). Solo D toca el programa.
 - **Excluir algo que `casos.py` importe** rompe su congelado: su autoprueba lo caza, en local y en la CI.
 - **El tramo en serie más largo**: unos 15 s; se mide y se dice.
 - **La cifra de Linux** llega con el push, que es de la propietaria.
-- **El estado de 62 fichas es un juicio**: por eso es una propuesta.
+- **El estado de 65 fichas es un juicio**: por eso es una propuesta.

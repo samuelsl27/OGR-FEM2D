@@ -98,6 +98,10 @@ la spec de su área si sigue abierta, o en una nueva.
 
 ### Spec 039 — Operativo y documentación (14)
 
+> **Hecha el 2026-12-31** (v0.0.197 y v0.0.198), en `spec/completed/039-operativo-y-documentacion/`. Resuelve 12 de estas
+> 14 y el aviso de E casi nulo. 011-14 y 022-02 están preparadas, a falta del OK de la propietaria para escribir en las
+> fichas, que están fuera del repositorio. Queda abierta 039-01.
+
 | Id | Qué | Qué hacer |
 |---|---|---|
 | [006-09](pendientes.md#p-006-09) | El tamaño del congelado | Mirar qué arrastra el congelado sin interfaz en Linux (519 MB frente a 120 MB) y excluirlo en packaging; la 032 ya está cerrada. |

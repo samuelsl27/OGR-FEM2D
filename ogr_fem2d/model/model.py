@@ -1922,6 +1922,9 @@ RULES = (
     "jointed_rock", "ubiquitous", "hardening_soil", "statistics", "dynamic", "thermal",
     "annotation",
 )
+#: What is said and does not stop a calculation (spec 039, D14):
+#: ``results.calculate.start_warnings``.
+WARNINGS = ("young_steep",)
 
 
 class ModelError(ValueError):

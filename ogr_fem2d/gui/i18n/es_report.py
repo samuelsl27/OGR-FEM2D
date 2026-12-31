@@ -611,6 +611,17 @@ ES = {
     "evaluated at every integration point (spec 020, D12, D13)":
         "referencia, cota, gradiente por metro, corte: el valor del material en la referencia, "
         "evaluado en cada punto de integración (spec 020, D12, D13)",
+    "material {material}: the least E at an integration point, and its x, y":
+        "material {material}: la menor E en un punto de integración, y sus x, y",
+    "E varies with depth; no element is softer than this in the calculation (spec 039, D14)":
+        "E varía con la profundidad; ningún elemento es más blando que esto en el cálculo "
+        "(spec 039, D14)",
+    "WARNING: within one element E goes from {low} to {high} (the least at ({x}, {y})), more "
+    "than ten times: the mesh may not resolve it, the settlement may depend on the mesh and "
+    "the stresses may oscillate (spec 039, D14)":
+        "AVISO: dentro de un elemento E va de {low} a {high} (la menor en ({x}, {y})), más de "
+        "diez veces: la malla puede no resolverlo, el asiento puede depender de la malla y las "
+        "tensiones pueden oscilar (spec 039, D14)",
     "material {material}: the power curve a, b, d": "material {material}: la curva potencial a, b, d",
     "tau = a (sigma_n + d)^b as Mohr's envelope; integrated by the reference in Python, "
     "also when the engine is Rust (spec 020, D8, D10)":

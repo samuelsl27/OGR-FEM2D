@@ -217,6 +217,20 @@ número, solo el tiempo:
 - `Reduction` dice con cuántos procesos terminó, cuántos se pidieron, cuántas veces se recortó o se
   rompió y el mayor pico.
 
+### Los estudios con guiones (v0.0.81)
+
+Lo de arriba vale para **un** cálculo. Un guion que lanza varios a la vez tiene dos límites, medidos
+en la spec 020:
+
+- **La memoria, entre estudios, no la reparte nadie.** Cada cálculo mira la memoria libre de antes de
+  abrir su conjunto y no sabe de los demás. Con varios estudios a la vez, la factorización LU de
+  `faer` de una malla de 25 787 T6 (el 053 b con H/20) se quedó sin memoria. Las mallas de ese tamaño,
+  de una en una.
+- **El conjunto de procesos necesita un archivo.** En Windows cada proceso nuevo vuelve a importar el
+  módulo principal, y un guion que llega por la entrada estándar (`python - <<…`) no se puede volver
+  a importar: el cálculo se queda parado. El estudio va en un archivo `.py`, con lo que lanza detrás
+  de `if __name__ == "__main__":`.
+
 ## Los casos (spec 009, parte D)
 
 Los seis casos del SSR se miden en el banco (`validacion/banco.py`, `run_ssr_case`) con el modelo de

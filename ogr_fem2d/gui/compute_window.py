@@ -53,6 +53,7 @@ from ogr_ui.i18n import tr
 from .. import api
 from ..results import calculate as calc
 from ..results import store
+from .problems import problem_text
 
 #: how often a running job is asked where it is (ms)
 POLL_MS = 100
@@ -162,8 +163,9 @@ class ComputeWindow(QDialog):
         self._show_followed()
 
     # ------------------------------------------------------------ following
-    def follow(self, job_id: str, model=None) -> None:
-        """Follow a job just started (of ``model``: its stages' names)."""
+    def follow(self, job_id: str, model=None, warnings=()) -> None:
+        """Follow a job just started (of ``model``: its stages' names), and
+        say its ``warnings``, those of ``analysis_run`` (spec 039, D14)."""
         m = model if model is not None else self.session.model
         if m is not None:
             self._stages[job_id] = [(s.id, s.name) for s in m.stages]
@@ -171,6 +173,8 @@ class ComputeWindow(QDialog):
         n = len(self._stages.get(job_id, ()))
         self._say(job_id, tr("Calculation started (1 stage).") if n == 1 else
                   tr("Calculation started (%d stages).") % n)
+        for w in warnings:
+            self._say(job_id, tr("Warning: %s") % problem_text(w))
         self.poll()
         if job_id not in self._ended:
             self.timer.start(POLL_MS)

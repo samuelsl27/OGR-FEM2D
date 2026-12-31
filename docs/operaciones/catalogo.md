@@ -59,7 +59,8 @@ Calculate the model in a child process that can be cancelled; it
 writes <model>.h5 beside the model's file. ``variant``: the engine,
 "rust" (the compiled one) or "reference" (the one in Python, to check
 it); the results say which. Returns the job_id (and, with ``wait``
-seconds, the job's state when it ends or the wait does).
+seconds, the job's state when it ends or the wait does), and
+``warnings``, those of project_validate: they do not stop it.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -225,6 +226,8 @@ its problems, what its strength reduction cannot reduce, the state of
 its mesh, the materials without E or nu; and, when nothing of that
 fails, what the start of the calculation itself would refuse (it makes
 the engine's model, the flow included, so it takes what that takes).
+``warnings``: what does not stop it and should be known before (an E
+that the mesh may not resolve); they do not change ``ready``.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|

@@ -327,11 +327,14 @@ añade unos 29 casos a los de la 009 sin geosintéticos, y unos 10 más con ello
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde
-- [ ] Las identidades exactas y los casos que la cierran dentro de tolerancia, con su malla
-- [ ] Los métodos que vienen del núcleo, usados desde el núcleo y no copiados
-- [ ] Todo texto nuevo con traducción española y toda acción nueva en un menú
-- [ ] Changelog registrando qué se encontró
+> Marcados el 2026-12-31 (spec 039, 010-14) con la evidencia que ya había: la spec no se reabre.
+
+- [x] Todos los RF con su test en verde: uno a uno en `CHANGELOG_v0.0.34.md`, T17 (el RF-7 salió a la 016, D14)
+- [x] Las identidades exactas y los casos que la cierran dentro de tolerancia, con su malla:
+      `test_water_identities_v0031.py`; 022 (−0.39 % y −0.27 %, frente a 3 %) y 023 (−1.66 % y −1.49 %, frente a 5.5 %)
+- [x] Los métodos que vienen del núcleo, usados desde el núcleo y no copiados: `ogr_core.hydraulic.water_rules` (D2)
+- [x] Todo texto nuevo con traducción española y toda acción nueva en un menú: `test_gui_water_v0033.py`
+- [x] Changelog registrando qué se encontró: v0.0.31 a v0.0.34
 
 ## Dudas abiertas
 

@@ -416,6 +416,16 @@ ES = {
     "Depth.":
         "Una variación con la profundidad no está bien dada: Propiedades > Definir materiales > "
         "Variación con la profundidad.",
+    "Warning: %s": "Aviso: %s",
+    "material %s, at %s": "el material %s, en %s",
+    "Its E changes more than ten times within one element, and the mesh may not resolve it: the "
+    "settlement may depend on the mesh and the stresses may oscillate. Give the surface an E of "
+    "its own (Properties > Define Materials > Variation with Depth) or refine the mesh there "
+    "(Mesh > Mesh Setup).":
+        "Su E cambia más de diez veces dentro de un elemento, y la malla puede no resolverlo: el "
+        "asiento puede depender de la malla y las tensiones pueden oscilar. Dé a la superficie "
+        "una E propia (Propiedades > Definir materiales > Variación con la profundidad) o afine "
+        "ahí la malla (Malla > Ajustes de la malla).",
     "A seismic coefficient is not a number: Loading > Seismic Loading.":
         "Un coeficiente sísmico no es un número: Cargas > Carga sísmica.",
     "With quadrilaterals the model cannot have joints, interfaces, piles, an infinite boundary, "

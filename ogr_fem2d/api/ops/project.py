@@ -37,7 +37,7 @@ from ...model import import_dxf, import_slip2d, ogr_file, translate
 from ...model import model as md
 from ..messages import say
 from ..registry import OPERATIONS
-from ..workspace import Held, edit, model_errors, start_problems
+from ..workspace import Held, edit, model_errors, start_problems, start_warnings
 
 SUFFIX = ".ogrfem2d"
 OPENS = (SUFFIX, ".ogr", ".dxf")
@@ -194,7 +194,9 @@ def project_validate(ws, project_id: Optional[str] = None) -> dict:
     its problems, what its strength reduction cannot reduce, the state of
     its mesh, the materials without E or nu; and, when nothing of that
     fails, what the start of the calculation itself would refuse (it makes
-    the engine's model, the flow included, so it takes what that takes)."""
+    the engine's model, the flow included, so it takes what that takes).
+    ``warnings``: what does not stop it and should be known before (an E
+    that the mesh may not resolve); they do not change ``ready``."""
     handle = ws.get(project_id)
     with ws.reading(handle.id, "validate") as held:
         m = held.model
@@ -207,7 +209,8 @@ def project_validate(ws, project_id: Optional[str] = None) -> dict:
             found = [{"rule": p.rule, "where": p.where, "message": p.message}
                      for p in start_problems(held)]
         return {"project_id": handle.id, "ready": not found and mesh == "current" and not missing,
-                "problems": found, "mesh": mesh, "materials_incomplete": missing}
+                "problems": found, "warnings": start_warnings(held), "mesh": mesh,
+                "materials_incomplete": missing}
 
 
 @OPERATIONS.operation("project_settings", toolset="core", mutates=True)

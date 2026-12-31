@@ -78,6 +78,11 @@ RULE_TEXT = {
              "or Tension Crack Water.",
     "variation": "A variation with depth is not well given: Properties > Define Materials > "
                  "Variation with Depth.",
+    # a warning (md.WARNINGS): said, and the calculation goes on (spec 039, D14)
+    "young_steep": "Its E changes more than ten times within one element, and the mesh may not "
+                   "resolve it: the settlement may depend on the mesh and the stresses may "
+                   "oscillate. Give the surface an E of its own (Properties > Define Materials > "
+                   "Variation with Depth) or refine the mesh there (Mesh > Mesh Setup).",
     "seismic": "A seismic coefficient is not a number: Loading > Seismic Loading.",
     "quadrilaterals": "With quadrilaterals the model cannot have joints, interfaces, piles, an "
                       "infinite boundary, bolts, liners, flow or consolidation: Mesh > Mesh "
@@ -138,6 +143,7 @@ _WHERE = (
     (re.compile(r"^the region with outline through (.*)$"), "the region with outline through %s"),
     (re.compile(r"^segment (\S+) of boundary (.*)$"), "segment %s of boundary %s"),
     (re.compile(r"^boundary (.*)$"), "boundary %s"),
+    (re.compile(r"^material (.*), point (\(.*\))$"), "material %s, at %s"),
     (re.compile(r"^material (.*)$"), "material %s"),
     (re.compile(r"^stage (.*)$"), "stage %s"),
     (re.compile(r"^assignment at (.*)$"), "assignment at %s"),

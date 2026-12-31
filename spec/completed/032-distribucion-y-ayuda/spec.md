@@ -261,7 +261,8 @@ comprobaciones sustituyen a los casos:
 
 ## Criterios de finalización
 
-- [ ] Decisiones aprobadas por la propietaria (y su OK a las herramientas de D2 y al archivo de D13)
+- [x] Decisiones aprobadas por la propietaria (y su OK a las herramientas de D2 y al archivo de D13): el 2026-12-17 (la
+      cabecera; marcado el 2026-12-31, spec 039)
 - [x] Los instaladores de Windows construidos; el `.exe` instalado, comprobado, actualizado y
       desinstalado en este PC; el flujo de publicación escrito para los cinco. **El `.msi`, con dos
       comprobaciones pendientes** (fuera de la app) y **macOS y Linux, sin correr** en la CI

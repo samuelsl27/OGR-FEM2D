@@ -39,7 +39,7 @@ from ...results import calculate as calc
 from ..messages import say
 from ..registry import OPERATIONS
 from ...model import model as md
-from ..workspace import edit, model_errors, start_problems
+from ..workspace import edit, model_errors, start_problems, start_warnings
 
 VARIANTS = ("reference", "rust")
 #: the engine a calculation runs on unless asked otherwise (the owner's decision of 2026-11-28,
@@ -182,7 +182,8 @@ def analysis_run(ws, project_id: Optional[str] = None, variant: str = DEFAULT_VA
     writes <model>.h5 beside the model's file. ``variant``: the engine,
     "rust" (the compiled one) or "reference" (the one in Python, to check
     it); the results say which. Returns the job_id (and, with ``wait``
-    seconds, the job's state when it ends or the wait does)."""
+    seconds, the job's state when it ends or the wait does), and
+    ``warnings``, those of project_validate: they do not stop it."""
     if variant not in VARIANTS:
         raise unknown("engine variant", variant, list(VARIANTS))
     wait = coerce_value(wait, float, "wait")
@@ -199,10 +200,12 @@ def analysis_run(ws, project_id: Optional[str] = None, variant: str = DEFAULT_VA
             found = start_problems(held)            # what would fail at once
             if found:
                 raise md.ModelError(found)
+        warned = start_warnings(held)
         results = str(calc.results_path(handle.path))
         job = ws.jobs.start("analysis", {"model": m, "model_path": str(handle.path)}, handle.id,
                             handle.document_hash(), {"variant": variant, "results": results})
-    out = {"job_id": job.id, "project_id": handle.id, "results": results}
+    out = {"job_id": job.id, "project_id": handle.id, "results": results,
+           "warnings": warned}
     if wait > 0:
         job.wait(wait)
         out.update(_status(job))

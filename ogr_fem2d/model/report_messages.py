@@ -517,6 +517,14 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.variation.why",
           "reference, datum, rate per metre, cut-off: the material's value at the reference, "
           "evaluated at every integration point (spec 020, D12, D13)"),
+    _spec("fem.deciding.least_young",
+          "material {material}: the least E at an integration point, and its x, y"),
+    _spec("fem.deciding.least_young.why",
+          "E varies with depth; no element is softer than this in the calculation (spec 039, D14)"),
+    _spec("fem.deciding.least_young.steep",
+          "WARNING: within one element E goes from {low} to {high} (the least at ({x}, {y})), more "
+          "than ten times: the mesh may not resolve it, the settlement may depend on the mesh and "
+          "the stresses may oscillate (spec 039, D14)"),
     _spec("fem.deciding.power_curve", "material {material}: the power curve a, b, d"),
     _spec("fem.deciding.power_curve.why",
           "tau = a (sigma_n + d)^b as Mohr's envelope; integrated by the reference in Python, "
