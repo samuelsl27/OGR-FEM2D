@@ -80,8 +80,8 @@ ES = {
         'Con agua en la fase una junta lleva la presión del terreno a sus dos lados (su media donde difiere) y trabaja en tensiones efectivas; en una consolidación es impermeable. Las juntas XFEM funcionan con el agua, el flujo, la consolidación y el análisis dinámico: los elementos cortados conservan la presión, el peso y la masa de sus partes.',
     'The pressure inside a joint is that of the ground, always: there is no dry joint; its σn is effective.':
         'La presión dentro de una junta es siempre la del terreno: no hay junta seca; su σn es efectiva.',
-    'A joint is conforming unless it says XFEM; an XFEM joint ends at the last side it crosses, joins slivers smaller than 10⁻⁴ of the support, and says its represented length.':
-        'Una junta es conforme salvo que diga XFEM; una junta XFEM acaba en el último lado que cruza, une las astillas menores que 10⁻⁴ del soporte y dice su longitud representada.',
+    'A joint is conforming unless it says XFEM; an XFEM joint ends at the last side it crosses, goes through a corner of the mesh nearer than 3·10⁻⁴ of an element, and says its represented length.':
+        'Una junta es conforme salvo que diga XFEM; una junta XFEM acaba en el último lado que cruza, pasa por una esquina de la malla que tenga a menos de 3·10⁻⁴ del elemento y dice su longitud representada.',
     'Advanced laws and the laboratory bench':
         'Leyes avanzadas y el banco de laboratorio',
     'Duncan-Chang (hyperbolic), modified Cam-Clay, the hardening-softening Mohr-Coulomb, the jointed rock (a matrix with up to three families of smeared planes), Hardening Soil and the anisotropic elasticity. Analysis > Laboratory Test runs a test of homogeneous state on a point or a specimen, to see a law before using it.':

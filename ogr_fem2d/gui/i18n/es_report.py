@@ -35,9 +35,10 @@ ES = {
         "{slips}",
     "{stage}: {joint}": "{stage}: {joint}",
     "{joint}, XFEM": "{joint}, XFEM",
-    "represented {represented} of {drawn} m; {cut} elements cut, {copies} nodes with copies; slivers joined {merged} (tau {tau}); Newton-Cotes at the ends of each stretch":
+    "represented {represented} of {drawn} m; {cut} elements cut, {copies} nodes with copies; taken through {through} corners of the mesh nearer than {near} of an element; slivers joined {merged} (tau {tau}); Newton-Cotes at the ends of each stretch":
         "representada {represented} de {drawn} m; {cut} elementos cortados, {copies} nudos con "
-        "copias; astillas unidas {merged} (tau {tau}); Newton-Cotes en los extremos de cada tramo",
+        "copias; pasa por {through} esquinas de la malla a menos de {near} del elemento; astillas "
+        "unidas {merged} (tau {tau}); Newton-Cotes en los extremos de cada tramo",
     "max sigma_n {sigma_n} (compression positive), max |tau| {tau}; {slipping} pairs slipping and {open} open of {points}":
         "σn máx. {sigma_n} (compresión positiva), |τ| máx. {tau}; {slipping} pares deslizando y "
         "{open} abiertos de {points}",

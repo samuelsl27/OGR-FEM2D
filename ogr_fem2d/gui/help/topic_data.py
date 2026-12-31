@@ -138,7 +138,7 @@ TOPICS = (
            'de Borst (2017)',),
           (
            'A new joint property: kn = 10⁸ kPa/m, ks = 10⁷ kPa/m, φ = 35°, ψ = 0, no cohesion and no tension; Barton-Bandis with JRC 9, JCS 90 MPa and φr 28°.',
-           'A joint is conforming unless it says XFEM; an XFEM joint ends at the last side it crosses, joins slivers smaller than 10⁻⁴ of the support, and says its represented length.',
+           'A joint is conforming unless it says XFEM; an XFEM joint ends at the last side it crosses, goes through a corner of the mesh nearer than 3·10⁻⁴ of an element, and says its represented length.',
            'The pressure inside a joint is that of the ground, always: there is no dry joint; its σn is effective.',),
           ('030', '031', '032', '033', '081', '082', '083', '092', '093', '094')),
     Topic('advanced', 'Advanced laws and the laboratory bench',

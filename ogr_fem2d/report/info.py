@@ -912,7 +912,8 @@ def _joints(m: md.Model, u, opened) -> Section | None:
                 rows.append((say("fem.report.joint_xfem", joint=mj.joint_name(m, k)),
                              say("fem.report.joint_xfem.value",
                                  represented=_n(en.represented[i]), drawn=_n(en.drawn[i]),
-                                 cut=cut, copies=len(en.copies), merged=en.merged,
+                                 cut=cut, copies=len(en.copies), through=en.through,
+                                 near=_n(en.near), merged=en.merged,
                                  tau=_n(en.tau))))
     if opened is not None:
         try:

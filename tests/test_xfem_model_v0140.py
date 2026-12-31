@@ -12,8 +12,10 @@ Invariants protected:
 * **the translation** (D9, D11, D25): the copies, the cut elements, the
   stretches and their stages reach the engine; the conditions of a side
   hold the copies whose piece borders it;
-* **rule 7**: the choice moves the discretization and the number (the same
-  column with the joint conforming and XFEM);
+* **rule 7**: the choice moves the discretization and, when the solution is
+  not in the space of the elements, the number (the same column with the
+  joint conforming and XFEM, under an uneven pressure); under a uniform one
+  both give the exact solution;
 * **the file** (D18): version 28 keeps ``xfem``; a file of 27 reads false;
 * **the results** (D13): the stretches are joints of the ``.h5``, along
   their joint, with their represented length; the recovery takes the points
@@ -33,9 +35,11 @@ from ogr_fem2d.model import ogr_file, translate
 W, H = 5.0, 10.0
 
 
-def _column(xfem: bool = True, npe: int = 6, dip: float = 40.0, h: float = 1.0):
+def _column(xfem: bool = True, npe: int = 6, dip: float = 40.0, h: float = 1.0,
+            end: float = 100.0):
     """A column 5 x 10 m, rollers at the base and its corner held, a
-    pressure on top, a joint through its centre at ``dip`` degrees."""
+    pressure on top (100 on the right, ``end`` on the left), a joint through
+    its centre at ``dip`` degrees."""
     ext = "ext"
     top = md.Span(ext, (W, H), (0.0, H))
     conds = (md.Condition(md.FREE, md.Span(ext, (W, 0.0), (W, H)), active=(True,)),
@@ -48,13 +52,18 @@ def _column(xfem: bool = True, npe: int = 6, dip: float = 40.0, h: float = 1.0):
                                 True),),
         materials=(md.Material("r", "Roca", 1e6, 0.25, 0.0, md.NO_LOADING),),
         assignments=(md.Assignment((0.5 * W, 0.25 * H), "r", (False,)),),
-        conditions=conds, loads=(md.DistributedLoad(top, 100.0, 100.0, factors=(1.0,)),),
+        conditions=conds, loads=(md.DistributedLoad(top, 100.0, end, factors=(1.0,)),),
         mesh_settings=g.MeshSettings(kind="uniform", size=h, nodes_per_element=npe))
     m = ed.add_joint_property(m, None, criterion="elastic", kn=1e6, ks=1e5)
     t = math.tan(math.radians(dip))
     m = ed.add_joint(m, "j1", [(0.0, 0.5 * H - 0.5 * W * t), (W, 0.5 * H + 0.5 * W * t)],
                      True, True, xfem=xfem)
     return m
+
+
+def _settlement(m) -> float:
+    """The largest settlement of the model (negative, down)."""
+    return min(analysis.run(translate.to_engine(translate.mesh(m)))[-1].displacement[1::2])
 
 
 class TestTheModel:
@@ -114,14 +123,23 @@ class TestTheTranslation:
         e = translate.to_engine(translate.mesh(m))
         assert e.stages[0].xfem_active == (False,) and e.stages[1].xfem_active == (True,)
 
+    def test_under_a_uniform_pressure_both_give_the_exact_settlement(self):
+        # sigma_1 = p everywhere: the rock shortens p H (1 - nu^2) / E, and the
+        # upper block goes down sigma_n cos(a) / kn + tau sin(a) / ks on the
+        # joint. Both spaces hold it, so here the choice moves nothing
+        p, a = 100.0, math.radians(40.0)
+        exact = -(p * H * (1.0 - 0.25 ** 2) / 1e6 + p * math.cos(a) ** 2 * math.cos(a) / 1e6
+                  + p * math.sin(a) * math.cos(a) * math.sin(a) / 1e5)
+        for xfem in (True, False):
+            top = _settlement(_column(xfem))
+            assert abs(top - exact) < 1e-9 * abs(exact), (xfem, top, exact)
+
     def test_rule_7_the_choice_moves_the_number(self):
-        a = analysis.run(translate.to_engine(translate.mesh(_column(True))))[-1]
-        b = analysis.run(translate.to_engine(translate.mesh(_column(False))))[-1]
-        top_a = min(u for u in a.displacement[1::2])
-        top_b = min(u for u in b.displacement[1::2])
-        assert top_a != top_b
-        # the same joint and the same column: close, not equal
-        assert abs(top_a - top_b) < 0.05 * abs(top_b), (top_a, top_b)
+        # an uneven pressure bends the column and neither space holds the
+        # solution: each has its own error of the mesh (measured: 7.9e-5 of
+        # the settlement between them with h = 1, 5e-7 with h = 0.25)
+        top_a, top_b = (_settlement(_column(xfem, end=0.0)) for xfem in (True, False))
+        assert 1e-6 < abs(top_a - top_b) / abs(top_b) < 1e-3, (top_a, top_b)
 
 
 class TestTheFile:

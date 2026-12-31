@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**512 entradas**, **200 abiertas**, 78 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
+**514 entradas**, **200 abiertas**, 80 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -309,7 +309,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
 | [038-04](#p-038-04) | STR-06 con desplazamiento impuesto y buzamientos de 30° y 0° | fuente. |
 
-### Un caso de validación (53)
+### Un caso de validación (52)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -355,7 +355,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [029-03](#p-029-03) | Temperatura que varía a lo largo de un contorno | caso de validación. |
 | [029-08](#p-029-08) | Dispersividad | fuente; caso de validación. |
 | [031-05](#p-031-05) | XFEM con cuadriláteros | caso de validación. |
-| [031-11](#p-031-11) | RF-10: el SSR con XFEM no tiene test propio | caso de validación. |
 | [032-08](#p-032-08) | Casos 037, 063 y 064 pendientes | caso de validación (fijar una malla); decisión de la propietaria. |
 | [033-04](#p-033-04) | de Vries y Johansen para turbas | fuente (Farouki, 1981, por conseguir); caso de validación. |
 | [033-12](#p-033-12) | VER-THM-06 | fuente (Coutts y Konrad, 1994, de pago); caso de validación. |
@@ -367,7 +366,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
 | [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
-### Nada: solo tiempo (58)
+### Nada: solo tiempo (59)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -388,6 +387,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [028-09](#p-028-09) | Historias en los revestimientos | nada (solo tiempo) y decisión de la propietaria. |
 | [029-01](#p-029-01) | Avisos del motor térmico en inglés | nada (solo tiempo). |
 | [031-10](#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | nada (solo tiempo) o decisión de la propietaria. |
+| [031-18](#p-031-18) | El SSR que solo reduce una junta XFEM se niega | nada (solo tiempo). |
 | [032-07](#p-032-07) | El banco sin correr: 19 casos «no medidos en esta versión» | nada (solo tiempo de máquina). |
 | [033-18](#p-033-18) | Kersten (1949) sin leer a fondo | nada (la fuente ya está; solo tiempo). |
 | [033-19](#p-033-19) | Diálogos térmicos sin validación en línea | nada (solo tiempo). |
@@ -4905,8 +4905,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, RF-12 («Los RF, uno a uno»); CHANGELOG_v0.0.139 y CHANGELOG_v0.0.140.
 
 <a id="p-031-11"></a>
-#### 031-11. RF-10: el SSR con XFEM no tiene test propio
+#### 031-11. RF-10: el SSR con XFEM no tiene test propio (resuelto en v0.0.191)
 
+- **Hecho (v0.0.191, 2026-12-30)**: `test_xfem_slivers_v0191::test_its_critical_factor_is_the_one_of_the_solution`, contra el F de la solución de Jaeger con c/F y tan φ/F.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un test del SSR con juntas XFEM.
 - **Por qué quedó fuera**: «el factor de un SSR con juntas XFEM no tiene caso con solución».
@@ -4968,6 +4969,25 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Lo que ya hay**: la malla 100 × 352 cumple sin tocar las tolerancias.
 - **Casos/fichas que lo piden**: caso 081 (VER-STR-28).
 - **Dónde está anotado**: CHANGELOG_v0.0.142 y CHANGELOG_v0.0.143.
+
+<a id="p-031-17"></a>
+#### 031-17. La astilla unida hace de puntal y la junta resiste de más (resuelto en v0.0.191)
+
+- **Hecho (v0.0.191, 2026-12-30)**: la junta que pasa a menos de 3·10⁻⁴ de una esquina de la malla pasa por ella; τ baja a 10⁻¹⁰, solo contra la singularidad (D4 de la 031, corregida). Con ella, dos defectos del corte: una junta por los lados de la malla que otra cruza a mitad de un lado, y una que cruza un lado casi en paralelo.
+- **Qué faltaba**: que una junta XFEM a punto de deslizar no aguantara por encima de su resistencia. Lo vio la CI de macOS en el caso 082 (`str06_40`), donde el mallador dejaba cuatro astillas.
+- **Depende de**: nada.
+- **Casos/fichas que lo piden**: caso 082 (VER-STR-06 y VER-STR-27).
+- **Dónde está anotado**: `CHANGELOG_v0.0.191.md`; `docs/motor/xfem.md`, «Las astillas».
+
+<a id="p-031-18"></a>
+#### 031-18. El SSR que solo reduce una junta XFEM se niega
+
+- **Qué falta**: que `strength_reduction.reducible` cuente los tramos XFEM. Cuenta los elementos y las juntas conformes; con la roca sin marcar y una junta XFEM marcada dice «no element has a strength to reduce», y `trial_model` sí reduce su ley (visto con la columna de `test_xfem_slivers_v0191.py`).
+- **Por qué quedó fuera**: encontrado al escribir el test de la 031-11; se reporta antes de corregirlo (regla 6).
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: `trial_model`.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: `CHANGELOG_v0.0.191.md`.
 
 ### Spec 032 — Distribución y ayuda (`spec/completed/032-distribucion-y-ayuda/`)
 

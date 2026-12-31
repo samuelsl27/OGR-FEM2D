@@ -13,7 +13,8 @@ Invariants protected:
   Eq. 12); a joint along the sides of the mesh cuts no element; the weights
   of a cut element add up to 1 and its points are in it; a piece below tau
   of its support is joined (Daux et al. 2000, Eqs. 18-19), and tau moves
-  the number (rule 7);
+  the number (rule 7); what the program does with a joint near a corner, in
+  test_xfem_slivers_v0191.py;
 * **the patch** (identity, plan): a block under a uniform pressure with an
   elastic joint that cuts the elements obliquely (and two in X, and one
   that ends on the loaded top) gives the uniform stress and the exact
@@ -41,8 +42,7 @@ from ogr_fem2d.mesh import xfem as xf
 from ogr_fem2d.mesh.joints import JointChain, split
 
 P = 100.0
-#: lines that leave no sliver on the 5 x 5 square (the patch checks it: a
-#: piece joined by tau is not represented, spec 031, D4)
+#: lines that leave no sliver on the 5 x 5 square (the patch checks it)
 OBLIQUE = [(-0.1, 0.13), (1.1, 0.87)]
 FALLING = [(-0.1, 0.93), (1.1, 0.23)]
 TO_THE_TOP = [(-0.1, 0.33), (0.73, 1.1)]
@@ -107,8 +107,8 @@ class TestTheGeometry:
 
     def test_tau_joins_a_sliver_and_moves_the_number(self):
         line = [(-0.1, 0.4 - 1e-6), (1.1, 0.4 - 1e-6)]
-        joined = _xfem.square([line], 3)
-        kept = _xfem.square([line], 3, tau=0.0)
+        joined = _xfem.square([line], 3, tau=1e-4, near=0.0)
+        kept = _xfem.square([line], 3, tau=0.0, near=0.0)
         assert joined.en.merged > 0 and kept.en.merged == 0
         assert len(kept.en.nodes) > len(joined.en.nodes)
         a = analysis.run(_xfem.patch(joined))[0]
