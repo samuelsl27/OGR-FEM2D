@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**514 entradas**, **201 abiertas**, 79 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
+**514 entradas**, **200 abiertas**, 80 resueltas y 234 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -164,14 +164,13 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
 | [038-09](#p-038-09) | Quedarse sin memoria en Rust cierra el proceso | Rust (`faer`). |
 
-### Plataforma o CI (10)
+### Plataforma o CI (9)
 
 | Id | Qué | Depende de |
 |---|---|---|
 | [INF-02](#p-inf-02) | En la CI, un sistema caído deja a los otros dos sin probar | plataforma/CI; decisión de la propietaria. |
 | [006-09](#p-006-09) | El tamaño del congelado | plataforma/CI. |
 | [008-09](#p-008-09) | Avisos del cierre de la 008 | plataforma/CI (los tests); Rust (el coste). |
-| [017-18](#p-017-18) | El test de reloj del caso 005 falla | plataforma/CI. |
 | [020-15](#p-020-15) | Hallazgos aceptados y observaciones técnicas | nada (las de memoria y procesos: plataforma). |
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
@@ -441,7 +440,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 - **Los tests que comparan con el reloj**: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr`
   falla de vez en cuando en la suite en paralelo y pasa solo ([037-09](#p-037-09); otra vez en las dos
   suites de la v0.0.165); el de cancelación de la 033 fuera del tramo en serie ([033-01](#p-033-01)); el
-  de tiempos del caso 005 ([017-18](#p-017-18)).
+  de tiempos del caso 005, resuelto ([017-18](#p-017-18)).
 - **El banco de casos** sin correr en la versión actual ([032-07](#p-032-07)): las páginas de los casos
   dicen «no medido en esta versión».
 - **El `.msi`**, dos comprobaciones fuera de la app ([032-03](#p-032-03)).
@@ -1364,7 +1363,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - el caso 013 cumple con poco margen (+1.884 % frente al 2 %);
-  - dos tests de la interfaz fallan a veces por tiempo en la CI (`test_an_edit_while_calculating` y el primer dibujo del caso 005);
+  - dos tests de la interfaz fallan a veces por tiempo en la CI (`test_an_edit_while_calculating` y el primer dibujo del caso 005; el segundo, resuelto con [017-18](#p-017-18));
   - la llamada por iteración de Rust cuesta un 5 a 8 % más que antes de la spec. La propietaria lo aceptó, pero el requisito no funcional no se cumple entero.
 - **Por qué quedó fuera**: «dichos y sin tocar»; el coste, «aceptado».
 - **Depende de**: plataforma/CI (los tests); Rust (el coste).
@@ -2780,8 +2779,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `tasks.md` (cierre); `CHANGELOG_v0.0.68.md` («Pendiente»); `CHANGELOG_v0.0.73.md`.
 
 <a id="p-017-18"></a>
-#### 017-18. El test de reloj del caso 005 falla
+#### 017-18. El test de reloj del caso 005 falla (resuelto en spec 039, T2, 2026-12-30)
 
+- **Hecho (2026-12-30)**: el umbral del primer dibujo, a 1.5 s, con el OK de la propietaria. El programa no es más lento: el código del 2026-11-28 tarda ese día lo mismo que el de la v0.0.190.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que pase `test_gui_interpret_v0015::test_case_005` (primera apertura ≤ 1 s); mide 1.03–1.39 s. Sigue fallando en la 020 (tasks) y en v0.0.153.
 - **Por qué quedó fuera**: «la máquina… No se toca su umbral; se dice».
