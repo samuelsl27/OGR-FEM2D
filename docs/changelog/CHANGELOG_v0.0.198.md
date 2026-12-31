@@ -15,7 +15,8 @@ Fecha: 2026-12-31. Spec 039, partes C y D. Ningún número del programa cambia.
   conjunto de procesos necesita un archivo en Windows (020-15).
 - **Los criterios de finalización de la 010, la 017, la 031 y la 032**, marcados con su evidencia.
 - **Una propuesta de estado para 65 fichas** (`comprobaciones/estado_fichas.md` de la spec): 50 VALIDADO, 12 CON
-  DIFERENCIAS y 3 EN CURSO, y las líneas de cierre de VER-STR-14 y -15. En las fichas y en su índice no se ha escrito nada.
+  DIFERENCIAS y 3 EN CURSO, y las líneas de cierre de VER-STR-14 y -15. La propietaria la aprobó ese
+  mismo día, después del commit de esta versión, y está escrita en las fichas y en su índice, fuera del repositorio.
 
 ## Qué se encontró
 

@@ -1,7 +1,7 @@
 # El estado de las fichas: propuesta
 
-> Spec 039, D13 (011-14 y 022-02). **Es una propuesta: en las fichas y en `00_INDICE.md`, que están fuera del
-> repositorio, no se ha escrito nada.** Hoy las 274 filas del índice dicen PENDIENTE.
+> Spec 039, D13 (011-14 y 022-02). **Aprobada por la propietaria el 2026-12-31 y escrita ese día** en las fichas y en
+> `00_INDICE.md`, que están fuera del repositorio. Lo que sigue es la propuesta tal como la aprobó.
 
 Están las 63 fichas con «Resultados comparados» marcado y las dos paradas de Duncan y Chang (VER-STR-14 y -15).
 Propuesta: **50 VALIDADO, 12 CON DIFERENCIAS y 3 EN CURSO**. Las otras 209 siguen en PENDIENTE.

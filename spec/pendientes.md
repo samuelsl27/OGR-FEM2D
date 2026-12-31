@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**518 entradas**, **192 abiertas**, 93 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
+**518 entradas**, **190 abiertas**, 95 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -171,7 +171,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
 
-### Decisión de la propietaria (57)
+### Decisión de la propietaria (55)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -189,7 +189,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [TRA-04](#p-tra-04) | Las filas de este programa en otros repositorios | núcleo (OGR-Core); decisión de la propietaria. |
 | [010-04](#p-010-04) | VER-SLP-14 (Ru = 0.5), medido sin criterio | fuente (Spencer 1969; Baker 1980); decisión de la propietaria. |
 | [010-05](#p-010-05) | VER-SLP-104 no sirve como validación | decisión de la propietaria (la ficha está fuera del repositorio); caso de validación. |
-| [011-14](#p-011-14) | El estado de las filas de `00_INDICE.md` | decisión de la propietaria (fuera del repositorio). |
 | [013-04](#p-013-04) | El momento del caso 025 es solo informativo | fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada). |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
 | [016-06](#p-016-06) | La presión de agua en la interfaz | fuente; decisión de la propietaria. |
@@ -201,7 +200,6 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [020-03](#p-020-03) | Agua de la grieta por nivel freático o piezométrica | caso de validación; decisión de la propietaria. |
 | [020-10](#p-020-10) | Clavos (SLP-99) | caso de validación; decisión de la propietaria. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
-| [022-02](#p-022-02) | «Seguimiento» de las fichas | decisión de la propietaria. |
 | [022-07](#p-022-07) | La anisótropa y Duncan-Chang en Rust | Rust; decisión de la propietaria. |
 | [022-08](#p-022-08) | Banco de ensayos: lo que falta | caso de validación; decisión de la propietaria. |
 | [023-02](#p-023-02) | T3 y Q4, y ningún caso de contorno | caso de validación; decisión de la propietaria. |
@@ -435,10 +433,8 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 - **Muchas «Dudas abiertas» siguen escritas como [NECESITA ACLARACIÓN] en specs cerradas**: el texto no lo refleja.
   Los «Criterios de finalización» de la 010 y la 017 se marcaron en la spec 039 ([010-14](#p-010-14) y
   [017-01](#p-017-01)).
-- **La columna «Estado» de `Referencias/Ejemplos/Casos_por_problema/00_INDICE.md` dice «PENDIENTE» en las 274
-  fichas**, también en las 73 que ya tienen caso: el estado real está en el «Seguimiento» de cada ficha y
-  en §«Fichas» de este archivo. La propuesta para el índice está preparada, a falta de su OK
-  ([011-14](#p-011-14)).
+- **La columna «Estado» de `Referencias/Ejemplos/Casos_por_problema/00_INDICE.md`** está al día desde el 2026-12-31
+  ([011-14](#p-011-14)): 65 fichas con su estado y 209 en PENDIENTE.
 - **La memoria de trabajo** anota además: el repaso de la guía de interfaz componente a componente
   ([037-01](#p-037-01)), los avisos del motor térmico en inglés sin traducir ([029-01](#p-029-01)), la
   ventana térmica sin revisar a mano ([029-02](#p-029-02)) y la leyenda de estados sin `SOURCE_TEXT` (028).
@@ -1910,9 +1906,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.29.md`.
 
 <a id="p-011-14"></a>
-#### 011-14. El estado de las filas de `00_INDICE.md`
+#### 011-14. El estado de las filas de `00_INDICE.md` (resuelto en spec 039, v0.0.198)
 
-- **Preparado (v0.0.198, 2026-12-31)**: la propuesta de las 63 fichas con «Resultados comparados», y de VER-STR-14 y -15, en `spec/completed/039-operativo-y-documentacion/comprobaciones/estado_fichas.md` (50 VALIDADO, 12 CON DIFERENCIAS, 3 EN CURSO). Falta el OK de la propietaria para escribirla en el índice y en las fichas.
+- **Hecho (v0.0.198, 2026-12-31)**: con el OK de la propietaria, el estado está escrito en el índice y en las 65 fichas: 50 VALIDADO, 12 CON DIFERENCIAS y 3 EN CURSO; las otras 209 siguen en PENDIENTE.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: pasar las filas de PENDIENTE a VALIDADO o CON DIFERENCIAS (14 fichas con «Resultados comparados»).
 - **Por qué quedó fuera**: «es un juicio de cada ficha, y queda para la propietaria».
@@ -3547,9 +3543,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `022-elasticidad-anisotropa-y-no-lineal/spec.md` (cabecera, «Los RF, uno a uno», criterios de finalización); `tasks.md` (T18, T19); `CHANGELOG_v0.0.95.md` a `CHANGELOG_v0.0.97.md`.
 
 <a id="p-022-02"></a>
-#### 022-02. «Seguimiento» de las fichas
+#### 022-02. «Seguimiento» de las fichas (resuelto en spec 039, v0.0.198)
 
-- **Preparado (v0.0.198, 2026-12-31)**: el de VER-STR-29 ya está escrito en su ficha; las líneas de cierre de VER-STR-14 y -15, al final de `spec/completed/039-operativo-y-documentacion/comprobaciones/estado_fichas.md`. Falta el OK de la propietaria para copiarlas.
+- **Hecho (v0.0.198, 2026-12-31)**: con el OK de la propietaria, el cierre de la 022 está escrito en el «Seguimiento» de VER-STR-14 y -15; el de VER-STR-29 ya estaba.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Escribir el «Seguimiento» de VER-STR-14, -15 y -29. Están fuera del repositorio, «para la propietaria».
 - **Por qué quedó fuera**: Las fichas no están en el repositorio.

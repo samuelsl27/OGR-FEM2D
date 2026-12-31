@@ -189,8 +189,8 @@ usa el modelo del caso 052 con E0 = 10⁻⁴ (avisa) y 29.9 kPa (no avisa).
 - [x] Todos los RF con su test en verde (la tabla de abajo)
 - [x] La suite entera dos veces seguidas con `--jobs 8` sin fallos de reloj: la de la v0.0.197 y la de la v0.0.198
 - [x] Todo texto nuevo con traducción española
-- [x] La tabla de las fichas, preparada para su OK (copiarla, después de él)
-- [x] Lo que queda fuera, anotado en `spec/pendientes.md`; las 14 entradas, marcadas: 12 resueltas y 2 preparadas
+- [x] La tabla de las fichas, preparada para su OK; aprobada y copiada el 2026-12-31
+- [x] Lo que queda fuera, anotado en `spec/pendientes.md`; las 14 entradas, resueltas
 - [x] La carpeta, en `spec/completed/`, con las rutas que la citan
 
 ## Los RF, uno a uno

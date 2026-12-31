@@ -31,7 +31,8 @@
 
 - [x] T10. Los criterios de la 010, la 017, la 031 y la 032, con su evidencia (D11).
 - [x] T11. 020-15: la ayuda y `docs/motor/reduccion.md` (D12).
-- [x] T12. `comprobaciones/estado_fichas.md` y las líneas de STR-14 y STR-15 (D13), para su OK. Sin escribir en las fichas.
+- [x] T12. `comprobaciones/estado_fichas.md` y las líneas de STR-14 y STR-15 (D13), para su OK. Aprobadas y
+  escritas en las fichas y en su índice el 2026-12-31.
 
 ## Parte D — v0.0.198: el aviso de E casi nulo
 
@@ -42,5 +43,5 @@
 
 ## El cierre
 
-- [x] T17. `pendientes.md`: 12 de las 14 entradas, resueltas; 011-14 y 022-02, preparadas a falta de su OK; nueva, 039-01.
+- [x] T17. `pendientes.md`: las 14 entradas, resueltas; nueva, 039-01.
 - [x] T18. Los criterios, el changelog, la suite, el commit y la carpeta a `spec/completed/`.
