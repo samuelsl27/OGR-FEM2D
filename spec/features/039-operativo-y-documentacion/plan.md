@@ -1,85 +1,62 @@
 # Plan — Spec 039, operativo y documentación
 
-> **Borrador del 2026-12-17**, con las decisiones D1–D17 de `spec.md` como propuestas. Se rehace al abrirla si la
-> propietaria cambia alguna. El qué y el porqué, en la spec; aquí, el cómo.
+> Rehecho el 2026-12-31 (v0.0.196) con las decisiones D1–D17 de `spec.md`. El qué y el porqué, en la spec; aquí, el cómo.
 
 ## Enfoque
 
-Cuatro partes pequeñas, cada una con su commit:
-- **A**, los tests que comparan con el reloj (RF-1 a RF-3);
-- **B**, la CI, el benchmark y el entorno (RF-4, RF-5);
-- **C**, la documentación y las fichas (RF-8);
-- **D**, el aviso de E0 ≈ 0 (RF-6, RF-7).
-
-Solo D toca el programa. A y B tocan tests, `poc/` y la CI; C, documentos y la ayuda.
+Cuatro partes en dos versiones: **v0.0.197** (A, el reloj; B, la CI y el entorno) y **v0.0.198** (C, la documentación;
+D, el aviso). Solo D toca el programa.
 
 ## Archivos que se tocan
 
 | Parte | Archivo | Qué cambia | RF |
 |---|---|---|---|
-| A | `tests/test_gui_interpret_v0015.py` | el umbral del primer dibujo, 1.5 s, con su porqué | RF-2 |
-| A | `tests/test_api_analysis_v0013.py` | `SERIAL_LANE = True`, con su comentario | RF-1 |
-| A | `tests/test_gui_ssr_progress_v0028.py` | `SERIAL_LANE = True`, con su comentario | RF-1 |
-| A | `tests/test_gui_bridge_v0015.py` | `TestBusy`: un modelo que no acaba solo, esperar a `running`, cancelar al final | RF-3 |
-| B | `poc/benchmark.py` | los hilos al cargar NumPy, en el registro y el veredicto | RF-4 |
-| B | `tests/test_benchmark_v001.py` | el test del motivo nuevo, con dientes | RF-4 |
-| B | `poc/freeze/build.py` | la lista de exclusiones de `build()` | RF-5 |
-| B | `.github/workflows/platform.yml` | el paso que lista las carpetas más grandes de los congelados | RF-5 |
+| A | `tests/test_gui_ssr_progress_v0028.py` | `SERIAL_LANE = True`, con su porqué | RF-1 |
+| A | `tests/test_gui_bridge_v0015.py` | `TestBusy`: un cálculo que no acaba solo, esperar a `running`, cancelar al final | RF-3 |
+| B | `poc/benchmark.py`, `tests/test_benchmark_v001.py` | los hilos al cargar NumPy: registro, veredicto, `.txt` | RF-4 |
+| B | `poc/freeze/build.py`, `tests/` | las exclusiones de `build()` y las carpetas más grandes | RF-5 |
+| B | la copia de trabajo | 146 archivos de CRLF a LF (no hay diferencia que confirmar) | — |
 | C | `spec/completed/010-…`, `017-…`, `031-…`, `032-…/spec.md` | los criterios, con su evidencia | — |
-| C | `ogr_fem2d/gui/help/topic_data.py`, `gui/i18n/es_help_topics.py` | la línea de E0 en el tema elástico | RF-8 |
-| C | `docs/motor/reduccion.md` | los estudios con guiones: la memoria de la LU y el pool desde la entrada estándar | — |
-| C | `spec/features/039-…/comprobaciones/estado_fichas.md` | la tabla de las fichas, para su OK | — |
-| C | fuera del repositorio: `Casos_por_problema/00_INDICE.md` y las fichas | el estado, con su OK | — |
-| D | `ogr_fem2d/model/variations.py` | el E mínimo por material y su punto | RF-6, RF-7 |
-| D | `ogr_fem2d/model/translate.py` (`deciding_values`), `model/report_messages.py` | la línea del E mínimo | RF-6 |
-| D | la función de reglas de la 038 (REP-04), `api/ops/project.py` | el aviso, que no bloquea | RF-7 |
-| D | `gui/` (la ventana del cálculo) y `gui/i18n/` | el aviso antes de calcular, con su traducción | RF-7 |
+| C | `gui/help/topic_data.py`, `gui/i18n/es_help_topics.py` | la línea de E0 en el tema elástico | RF-8 |
+| C | `docs/motor/reduccion.md` | los estudios con guiones | — |
+| C | `comprobaciones/estado_fichas.md` | la tabla, para su OK | — |
+| D | `model/variations.py` | `modulus_profiles(m)`: el menor E, su punto y el peor cociente `c` | RF-6, RF-7 |
+| D | `model/translate.py`, `model/report_messages.py`, `gui/i18n/es_report.py` | la fila del menor E, con su porqué | RF-6 |
+| D | `results/calculate.py`, `api/workspace.py` | `start_warnings`, con el mismo recuerdo que `start_problems` | RF-7 |
+| D | `api/ops/project.py`, `api/ops/analysis.py`, `docs/operaciones/catalogo.md` | la clave `warnings` | RF-7 |
+| D | `gui/problems.py`, `gui/main_window.py`, `gui/compute_window.py`, `gui/i18n/` | el aviso en la ventana del cálculo | RF-7 |
 
-## Formulación
+## Formulación (D14)
 
-Solo hay una cuenta, la del aviso de D14, y **no tiene fuente**: se mide.
+    c = min sobre los elementos de [ min E(esquinas) / max E(esquinas) ]
 
-    r = E_min / (α · h)
-
-- E_min es el menor E de los puntos de integración del material, el mismo valor que hoy usa `point_values`.
-- α es la tasa por metro de esa variación (`Variation.rate`).
-- h es el tamaño del elemento de ese punto: la raíz de su área.
-- Si r < r₀, se avisa. **r₀ lo fija T1**.
-
-Con α ≤ 0 (E que no crece hacia abajo) no se calcula r. Basta con el mínimo de RF-6, y E ≤ 0 ya es un error.
-
-Los datos que motivan la medida son los del caso 052 (020, D18): con E0 → 0 la capa da un término en ln(1/E0)
-(`gibson.py`), y una malla solo ve hasta su primer punto de integración.
+- E(esquina): la ley lineal del núcleo con su corte (`UndrainedDepthFromDatum.cohesion_at`), la misma de `point_values`,
+  a la profundidad de esa esquina.
+- Las esquinas se miran un poco hacia dentro (10⁻⁶ del camino al centroide): con `layer_top`, una esquina en el borde de
+  la región no dice en cuál de las dos está.
+- Se avisa con c < 0.1, medido (`umbral_e0.txt`), sin fuente publicada.
+- El menor E junto al resultado es el de los puntos de integración, que es lo que usa el motor.
 
 ## Decisiones de diseño
 
-- **`SERIAL_LANE` por archivo** (D3, D4): el runner del núcleo no lo admite por test, y no se le pide. Partir un
-  archivo es la alternativa si el tramo en serie pesa demasiado.
-- **D5 sin ganchos de prueba en el programa**: el test se arregla con un modelo más lento y una cancelación, sin
-  añadir al trabajador una espera solo para tests.
-- **D8 sin dependencias**: los hilos se leen del entorno en el momento en que importa (antes de NumPy). Un BLAS que
-  no lea esas variables no lo veríamos, pero la cuota de CPU ya lo caza.
-- **D14, el aviso en la función de reglas de la 038**: así la validación y el cálculo dicen lo mismo, que es lo que
-  pide REP-04. Si esa función no tiene todavía nivel de aviso, se le añade aquí, sin cambiar sus rechazos.
+- **La función mira el modelo, no el del motor**: `deciding_values` y la validación no pagan el flujo (que
+  `to_engine_with_flow` resuelve). Solo cuesta algo si hay una variación de E.
+- **Un aviso es un `Problem`** con regla propia (`young_steep`), en una lista aparte (`md.WARNINGS`): la ventana lo dice con
+  la misma tabla de frases, y un test exige la frase y su traducción.
+- **`c` no se guarda como número en el `.h5`** más que en el porqué de la fila: el formato no cambia.
 
-## Estrategia de pruebas
+## Pruebas
 
-- A: la suite entera con `--jobs 8` **dos veces seguidas** sin fallos de reloj, y una en serie.
-- B: el test del benchmark (motivo nuevo con NumPy cargado; ninguno como guion). El congelado, en la CI.
-- C: los tests de la ayuda que ya hay (cada tema traducido, cada caso nombrado existe).
-- D:
-  - la línea del E mínimo con el caso 052, con el valor que da la ley en el punto;
-  - el aviso con 0.0001 kPa y sin él con 29.9 kPa (regla 7);
-  - que la validación y el arranque den el mismo aviso;
-  - que el aviso no impida calcular.
+- A: `TestBusy` 20 de 20 con el equipo cargado; la suite entera dos veces seguidas con `--jobs 8`.
+- B: el motivo nuevo del benchmark con dientes; importar el módulo no cambia el entorno. El congelado, construido y
+  corrido en local.
+- D: contra la ley a mano (E0 + α·z en la esquina y en el punto); 10⁻⁴ avisa y 29.9 no; T3, Q4 y Q8 también; `layer_top`,
+  corte y tasa negativa; excavado desde el principio, no cuenta; la validación y el arranque dicen lo mismo; el aviso
+  no impide calcular; el informe y el `.h5` llevan la fila. Con mutaciones.
 
 ## Riesgos
 
-- **El umbral de D14 puede no separar bien** los modelos que oscilan de los que no. Si T1 no da una frontera clara,
-  se para y se propone solo la línea del mínimo (la alternativa de D14).
-- **El tramo en serie más largo** puede llevar `--jobs 8` por encima de lo medido (14 min). Se mide y se dice.
-- **D10 en la CI**: excluir algo que `casos.py` importe rompe el congelado de la prueba de concepto. La autoprueba
-  del congelado lo caza en la propia CI.
-- **D6**: si la CI sigue en rojo por otra cosa, la entrada no se cierra aquí; se reporta.
-- **D13**: el estado de 62 fichas es un juicio. Si el registro de la versión no tiene un caso (el banco sin correr,
-  032-07), la ficha queda EN CURSO y se dice.
+- **Excluir algo que `casos.py` importe** rompe su congelado: su autoprueba lo caza, en local y en la CI.
+- **El tramo en serie más largo**: unos 15 s; se mide y se dice.
+- **La cifra de Linux** llega con el push, que es de la propietaria.
+- **El estado de 62 fichas es un juicio**: por eso es una propuesta.

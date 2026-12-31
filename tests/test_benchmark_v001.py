@@ -32,7 +32,11 @@ Invariants protected:
   environment by the time NumPy is imported, keeping a value the user set;
   imported, it leaves the environment of the process as it was. Until v0.0.3
   the import set them, and they stayed for every later test and every
-  process those tests started (the leak check of OGR Core 0.2.0 named it).
+  process those tests started (the leak check of OGR Core 0.2.0 named it);
+* **what NumPy loaded with is told and decides** (spec 039, D8): the record
+  keeps the three variables as they were when NumPy was imported and whether
+  it was there already; anything but one thread, or a NumPy loaded before, is
+  a measure not valid, with its reason.
 """
 from __future__ import annotations
 
@@ -41,11 +45,14 @@ from __future__ import annotations
 #: takes that core.
 SERIAL_LANE = True
 
+import contextlib
+import io
 import json
 import math
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from ogr_fem2d.engine.reference import mohr_coulomb as mc
@@ -100,6 +107,99 @@ class TestOneThread:
                        "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}, env
         assert set(benchmark.ONE_THREAD) == {"OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS",
                                              "MKL_NUM_THREADS"}
+
+
+def _numpy_load(code: str, env: dict) -> dict:
+    """``NUMPY_LOAD`` of a fresh process that runs ``code``."""
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                          check=True, cwd=_ROOT, env=env)
+    return json.loads([x for x in done.stdout.splitlines() if x.startswith("LOAD ")][-1][5:])
+
+
+class TestWhatNumpyLoadedWith:
+    """Spec 039, D8."""
+
+    AS_SCRIPT = ("import json, runpy, sys\n{first}"
+                 "sys.argv = ['benchmark.py', '--help']\n"
+                 "kept = {{}}\n"
+                 "import argparse\n"
+                 "def stop(self, *a, **k):\n"
+                 "    kept.update(sys._getframe(1).f_globals['NUMPY_LOAD'])\n"
+                 "    raise SystemExit(0)\n"
+                 "argparse.ArgumentParser.parse_args = stop\n"
+                 "try:\n"
+                 "    runpy.run_path('poc/benchmark.py', run_name='__main__')\n"
+                 "except SystemExit:\n"
+                 "    pass\n"
+                 "print('LOAD', json.dumps(kept))\n")
+
+    def test_as_a_script(self):
+        load = _numpy_load(self.AS_SCRIPT.format(first=""), _without_the_threads())
+        assert load == {"threads": benchmark.ONE_THREAD, "loaded_before": False}, load
+        assert self._reasons(load) == []
+
+    def test_a_value_of_the_user_is_told(self):
+        env = dict(_without_the_threads(), OPENBLAS_NUM_THREADS="8")
+        load = _numpy_load(self.AS_SCRIPT.format(first=""), env)
+        assert load["threads"]["OPENBLAS_NUM_THREADS"] == "8", load
+        said = self._reasons(load)
+        assert len(said) == 1 and "OPENBLAS_NUM_THREADS=8" in said[0], said
+        assert "OMP_NUM_THREADS" not in said[0]
+
+    def test_numpy_already_there(self):
+        # the variables say one thread, as they are by then, and it is not known
+        load = _numpy_load(self.AS_SCRIPT.format(first="import numpy\n"), _without_the_threads())
+        assert load == {"threads": benchmark.ONE_THREAD, "loaded_before": True}, load
+        said = self._reasons(load)
+        assert len(said) == 1 and "already loaded" in said[0], said
+
+    def test_imported_it_says_nobody_limited_them(self):
+        load = _numpy_load("import json; from poc import benchmark; "
+                           "print('LOAD', json.dumps(benchmark.NUMPY_LOAD))",
+                           _without_the_threads())
+        assert load == {"threads": {k: None for k in benchmark.ONE_THREAD},
+                        "loaded_before": False}, load
+        assert "(not set)" in self._reasons(load)[0]
+
+    def test_the_record_and_the_text(self):
+        # main() with the measures taken out: the load goes to the verdict, the
+        # .json and the .txt
+        kept = {k: getattr(benchmark, k) for k in ("machine_state", "measure_integration",
+                                                   "measure_mesh", "NUMPY_LOAD")}
+        idle = {"other_load_percent": 2.0, "logical_cores": 8, "free_memory_gb": 8.0}
+        entry = {"first": 1.0, "control": 1.0, "cpu_share": [1.0, 1.0], "block": [1.0, 1.0]}
+        three = {k: entry for k in ("reference", "numpy", "rust")}
+        integration = {"points": 10, "regions": {}, "seconds": three, "machine_after": idle}
+        mesh = {"elements": 1, "points": 3, "plastic_points": 0, "dofs": 2,
+                "update_seconds": three, "linear_seconds": {"solve": entry},
+                "machine_after": idle}
+        try:
+            benchmark.machine_state = lambda *_a: idle
+            benchmark.measure_integration = lambda *_a: integration
+            benchmark.measure_mesh = lambda *_a: mesh
+            for threads, valid in (("1", True), ("8", False)):
+                load = {"threads": dict(benchmark.ONE_THREAD, MKL_NUM_THREADS=threads),
+                        "loaded_before": False}
+                benchmark.NUMPY_LOAD = load
+                with tempfile.TemporaryDirectory() as d:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        assert benchmark.main(["--out", d]) == 0
+                    record = json.loads(next(Path(d).glob("*.json")).read_text(encoding="utf-8"))
+                    text = next(Path(d).glob("*.txt")).read_text(encoding="utf-8")
+                assert record["machine"]["threads_at_numpy_load"] == load["threads"]
+                assert record["machine"]["numpy_loaded_before"] is False
+                assert record["valid"] is valid, record["not_valid_because"]
+                assert f"MKL_NUM_THREADS={threads}" in text.splitlines()[0], text
+        finally:
+            for k, v in kept.items():
+                setattr(benchmark, k, v)
+
+    @staticmethod
+    def _reasons(load) -> list:
+        idle = {"other_load_percent": 2.0}
+        nothing = {"seconds": {}, "machine_after": idle}
+        return benchmark.verdict(idle, nothing, {"update_seconds": {}, "linear_seconds": {},
+                                                 "machine_after": idle}, 10.0, load)
 
 
 class TestSeededSet:

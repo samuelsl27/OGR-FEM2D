@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**517 entradas**, **202 abiertas**, 82 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
+**518 entradas**, **195 abiertas**, 90 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -107,13 +107,13 @@ evidencia, AGENTS.md). Ninguno está redactado como pedido todavía:
 - [031-01](#p-031-01) y [031-02](#p-031-02) — el OK a D1–D25 de la 031 (XFEM) y a D25.
 - [032-01](#p-032-01) y [032-02](#p-032-02) — el OK a D1–D22 de la 032 y los instaladores, en pausa.
 - [028-01](#p-028-01) — si se añade un test dinámico con bulones (las juntas ya lo tienen: caso 093).
-- [033-01](#p-033-01) y [037-09](#p-037-09) — los dos tests que comparan con el reloj (el de
-  cancelación de la 033 y el intermitente del SSR, que vuelve a salir en cada suite).
+- [033-01](#p-033-01) y [037-09](#p-037-09) — los dos tests que comparan con el reloj: resueltos en la
+  spec 039, los dos en el tramo en serie.
 - [022-01](#p-022-01) y [032-08](#p-032-08) — las zapatas 063 y 064 y los casos 037, 063 y 064 sin
   malla fijada; VER-STR-14 y -15, «la estrategia de cálculo con la ley de la fuente».
 
-**5. Lo operativo** (ver §«Operativo»): commits sin subir, la CI de Linux y macOS por mirar
-([032-05](#p-032-05)), el `.msi` ([032-03](#p-032-03)), el banco sin correr ([032-07](#p-032-07)),
+**5. Lo operativo** (ver §«Operativo»): commits sin subir, la CI de Linux y macOS (resuelto: en
+verde, [032-05](#p-032-05)), el `.msi` ([032-03](#p-032-03)), el banco sin correr ([032-07](#p-032-07)),
 el plan de desarrollo desfasado y la columna «Estado» del índice de fichas, que nunca se actualiza.
 
 ## Índices de lo abierto, por lo que depende
@@ -148,11 +148,10 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [034-09](#p-034-09) | Advección con cuadriláteros | núcleo (OGR-Core: el flujo solo admite triángulos lineales). |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
 
-### Rust (`rust/`) (11)
+### Rust (`rust/`) (10)
 
 | Id | Qué | Depende de |
 |---|---|---|
-| [008-09](#p-008-09) | Avisos del cierre de la 008 | plataforma/CI (los tests); Rust (el coste). |
 | [011-01](#p-011-01) | Retorno al vértice con viscosidad, y retornos con más superficies activas que sin ella | fuente (Rosati y Valoroso 2004; Simo, Kennedy y Govindjee 1988); Rust (`mohr_coulomb.rs`) además de la referencia. |
 | [020-01](#p-020-01) | La curva potencial en Rust | Rust; decisión de la propietaria. |
 | [022-07](#p-022-07) | La anisótropa y Duncan-Chang en Rust | Rust; decisión de la propietaria. |
@@ -164,26 +163,19 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
 | [038-09](#p-038-09) | Quedarse sin memoria en Rust cierra el proceso | Rust (`faer`). |
 
-### Plataforma o CI (9)
+### Plataforma o CI (4)
 
 | Id | Qué | Depende de |
 |---|---|---|
-| [INF-02](#p-inf-02) | En la CI, un sistema caído deja a los otros dos sin probar | plataforma/CI; decisión de la propietaria. |
-| [006-09](#p-006-09) | El tamaño del congelado | plataforma/CI. |
-| [008-09](#p-008-09) | Avisos del cierre de la 008 | plataforma/CI (los tests); Rust (el coste). |
 | [020-15](#p-020-15) | Hallazgos aceptados y observaciones técnicas | nada (las de memoria y procesos: plataforma). |
+| [039-01](#p-039-01) | Leer en la CI lo que pesan los congelados sin lo que sobraba | plataforma/CI; decisión de la propietaria. |
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
-| [032-05](#p-032-05) | La CI de Linux y macOS, en rojo por el tutorial 01 | plataforma/CI. |
-| [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
-| [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 
-### Decisión de la propietaria (63)
+### Decisión de la propietaria (59)
 
 | Id | Qué | Depende de |
 |---|---|---|
-| [INF-01](#p-inf-01) | El registro del benchmark no dice con cuántos hilos cargó NumPy | decisión de la propietaria. |
-| [INF-02](#p-inf-02) | En la CI, un sistema caído deja a los otros dos sin probar | plataforma/CI; decisión de la propietaria. |
 | [004-01](#p-004-01) | Exportar una fase a OGR Slip2D | decisión de la propietaria (abrir la spec). |
 | [004-05](#p-004-05) | Lo que la apertura de un `.ogr` de Slip2D no trae | decisión de la propietaria; núcleo (OGR-Core). |
 | [005-01](#p-005-01) | Datos de usuario por expresión, líneas de flujo de tensiones e isolíneas | decisión de la propietaria. |
@@ -234,11 +226,9 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
 | [032-06](#p-032-06) | Página del caso 037 retenida | decisión de la propietaria. |
 | [032-08](#p-032-08) | Casos 037, 063 y 064 pendientes | caso de validación (fijar una malla); decisión de la propietaria. |
-| [033-01](#p-033-01) | El test de cancelación compara con el reloj fuera del tramo en serie | decisión de la propietaria; plataforma/CI (la carga de la máquina). |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
 | [037-03](#p-037-03) | La deformada no abre las juntas XFEM | decisión de la propietaria; nada (solo tiempo). |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
-| [037-09](#p-037-09) | El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` | decisión de la propietaria; plataforma/CI (la carga del equipo). |
 | [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
 | [REP-30](#p-rep-30) | Gravedad con superficie real en axisimetría | decisión de la propietaria. |
 | [REP-39](#p-rep-39) | EJ-UNS-01: la cota superior del SRF en los modelos 1-2, 1-4 y 1-8 | decisión de la propietaria (la licencia y el tiempo de máquina). |
@@ -368,11 +358,10 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
 | [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
-### Nada: solo tiempo (59)
+### Nada: solo tiempo (58)
 
 | Id | Qué | Depende de |
 |---|---|---|
-| [INF-04](#p-inf-04) | Restos en el entorno local | nada (solo tiempo). |
 | [004-06](#p-004-06) | Un punto sobre la cuerda de un arco cuenta como fuera de la región | nada (solo tiempo). |
 | [007-07](#p-007-07) | Cancelar en mitad de una fase larga, sin probar en la ventana | nada (solo tiempo). |
 | [008-07](#p-008-07) | Cuántos incrementos repitió la caída frágil no llega al `.h5` | nada (solo tiempo). |
@@ -438,11 +427,10 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
   subieron el 2026-12-16; la propietaria pidió no vigilar aquí su CI.
 - **La CI de Linux y macOS**: el rojo del tutorial 01 venía de origen (la última CI en verde era la de la
   v0.0.143); la v0.0.161 (`13ecde3`) comparó las notas de la malla a 10⁻¹², causa sin comprobar en Linux:
-  mirar su CI ([032-05](#p-032-05)). macOS se queda a veces sin máquina ([027-06](#p-027-06)).
+  resuelto, en verde en los tres sistemas el 2026-12-31 ([032-05](#p-032-05)). macOS se queda a veces sin máquina ([027-06](#p-027-06)).
 - **Los tests que comparan con el reloj**: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr`
-  falla de vez en cuando en la suite en paralelo y pasa solo ([037-09](#p-037-09); otra vez en las dos
-  suites de la v0.0.165); el de cancelación de la 033 fuera del tramo en serie ([033-01](#p-033-01)); el
-  de tiempos del caso 005, resuelto ([017-18](#p-017-18)).
+  ([037-09](#p-037-09)) y el de cancelación de la 033 ([033-01](#p-033-01)), al tramo en serie en la spec
+  039; el de tiempos del caso 005, resuelto ([017-18](#p-017-18)).
 - **El banco de casos** sin correr en la versión actual ([032-07](#p-032-07)): las páginas de los casos
   dicen «no medido en esta versión».
 - **El `.msi`**, dos comprobaciones fuera de la app ([032-03](#p-032-03)).
@@ -759,8 +747,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Infraestructura (versiones intermedias v0.0.3 a v0.0.7)
 
 <a id="p-inf-01"></a>
-#### INF-01. El registro del benchmark no dice con cuántos hilos cargó NumPy
+#### INF-01. El registro del benchmark no dice con cuántos hilos cargó NumPy (resuelto en spec 039, v0.0.197)
 
+- **Hecho (v0.0.197, 2026-12-31)**: el benchmark apunta los hilos justo antes de importar NumPy y si ya estaba cargado, los guarda en el registro y en el `.txt`, y sin un solo hilo la medida no es válida.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que el benchmark registre los hilos con que cargó NumPy y que el veredicto lo diga (regla 12).
 - **Por qué quedó fuera**: es un cambio de la herramienta de la spec 001; «va aparte, con el OK».
@@ -770,8 +759,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.3, «Queda abierto».
 
 <a id="p-inf-02"></a>
-#### INF-02. En la CI, un sistema caído deja a los otros dos sin probar
+#### INF-02. En la CI, un sistema caído deja a los otros dos sin probar (resuelto en spec 039, v0.0.197)
 
+- **Hecho (v0.0.197, 2026-12-31)**: ya estaba hecho desde el 2026-12-14: `wheels.yml` llama a `platform.yml` una vez por sistema.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que un fallo de `build` en un sistema no impida probar los otros dos.
 - **Por qué quedó fuera**: «cambiarlo es otra decisión».
@@ -793,8 +783,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.3.
 
 <a id="p-inf-04"></a>
-#### INF-04. Restos en el entorno local
+#### INF-04. Restos en el entorno local (resuelto en spec 039, v0.0.197)
 
+- **Hecho (v0.0.197, 2026-12-31)**: los 160 archivos que tenían CRLF en la copia de trabajo (14 de ellos, a medias) se reescribieron en LF, con el mismo contenido que el índice. El `dist-info` era del equipo anterior: en este PC no existe.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - borrar `~gr_slip2d-0.1.204.dist-info` del Python del sistema;
@@ -1105,8 +1096,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: CHANGELOG_v0.0.15, T36, «Para OGR-Core»; `spec/completed/032-…/spec.md`.
 
 <a id="p-006-09"></a>
-#### 006-09. El tamaño del congelado
+#### 006-09. El tamaño del congelado (resuelto en spec 039, v0.0.197)
 
+- **Hecho (v0.0.197, 2026-12-31)**: lo que pesaba lo metía el *hook* de Matplotlib: PIL y, por su compatibilidad con Qt, PySide6, que en la CI están instalados. `poc/freeze/build.py` los excluye (y todo lo que `casos.py` no importa; un test lo comprueba) y cada comprobación dice las carpetas más grandes. La cifra de Linux, con el próximo push ([039-01](#p-039-01)). El tamaño del programa entero es de la 051.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el congelado sin interfaz pesa en la CI mucho más que en local (519 MB en Linux frente a 120 MB). Falta un congelado más pequeño.
 - **Por qué quedó fuera**: «no se ha mirado qué arrastra allí»; «Un congelado más pequeño es de la distribución (spec 032)». La 032 está abierta, sin cerrar.
@@ -1360,8 +1352,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 008 D10; 005 D4.
 
 <a id="p-008-09"></a>
-#### 008-09. Avisos del cierre de la 008
+#### 008-09. Avisos del cierre de la 008 (resuelto en spec 039, v0.0.197)
 
+- **Hecho (v0.0.197, 2026-12-31)**: `test_an_edit_while_calculating` pide la edición durante un cálculo largo que él mismo cancela, así que ya no depende de lo que tarde. El primer dibujo del caso 005, con [017-18](#p-017-18). El margen del 013 y el coste de Rust ya estaban aceptados.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**:
   - el caso 013 cumple con poco margen (+1.884 % frente al 2 %);
@@ -5044,8 +5037,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, RF-1, RF-2 y criterios; CHANGELOG_v0.0.148 y CHANGELOG_v0.0.149.
 
 <a id="p-032-05"></a>
-#### 032-05. La CI de Linux y macOS, en rojo por el tutorial 01
+#### 032-05. La CI de Linux y macOS, en rojo por el tutorial 01 (resuelto en spec 039, v0.0.197)
 
+- **Hecho (v0.0.197, 2026-12-31)**: la CI está en verde en los tres sistemas, con los tutoriales: corrida `wheels` 52934388739 (`fe75c3b`, v0.0.195). La causa eran las notas de la malla, como se suponía (v0.0.161).
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: comprobar en Linux la causa probable: las notas de la malla (`math.acos`) difieren en la última cifra. Ahora se comparan a 10⁻¹².
 - **Por qué quedó fuera**: «Causa probable, sin comprobar aquí (no hay Linux en este equipo)»; «si la CI sigue en rojo, el registro dirá qué cambia en Linux».
@@ -5178,8 +5172,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 033 — Cambio de fase (`spec/completed/033-termico-cambio-de-fase/`)
 
 <a id="p-033-01"></a>
-#### 033-01. El test de cancelación compara con el reloj fuera del tramo en serie
+#### 033-01. El test de cancelación compara con el reloj fuera del tramo en serie (resuelto en spec 039, v0.0.197)
 
+- **Hecho (v0.0.197, 2026-12-31)**: `test_api_analysis_v0013.py` va en el tramo en serie (`35147a1`, 2026-12-30).
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: decidir si `test_api_analysis_v0013::test_the_default_grace_stops_between_stages` pasa al tramo en serie (`SERIAL_LANE`). Falla en paralelo con el equipo cargado y pasa solo.
 - **Por qué quedó fuera**: «Quedan dichos, sin hacer»; «Queda para que la propietaria decida si pasa al tramo en serie».
@@ -5937,8 +5932,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md, D19 y «Fuera de alcance»; 028, «Revisión».
 
 <a id="p-037-09"></a>
-#### 037-09. El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr`
+#### 037-09. El test intermitente del SSR: `test_gui_ssr_progress_v0028::TestTheStop::test_during_the_ssr` (resuelto en spec 039, v0.0.197)
 
+- **Hecho (v0.0.197, 2026-12-31)**: `test_gui_ssr_progress_v0028.py` va en el tramo en serie, como aprobó la propietaria. La causa no se investigó más: si vuelve a fallar en serie, es otra entrada.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: encontrar la causa. Falla de forma intermitente en la suite en paralelo; el último mensaje fue `('done', None)`: el trabajo terminó sin que la ventana oyera ningún progreso. La hipótesis de la cola (`queued`) quedó descartada.
 - **Por qué quedó fuera**: «Sin corregir: falta saber cuál de las dos, y es de la propietaria decidir si se sigue». No se reproduce fuera de la suite (25 de 25). Sigue apareciendo en v0.0.159, v0.0.160 y v0.0.161.
@@ -6072,6 +6068,19 @@ Además de D19:
 - **Lo que ya hay**: la causa se guarda en `failure` de cada ensayo desde la v0.0.186, con el texto «OutOfMemory».
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: `CHANGELOG_v0.0.187.md`.
+
+### Spec 039 — Operativo y documentación (`spec/features/039-operativo-y-documentacion/`)
+
+<a id="p-039-01"></a>
+#### 039-01. Leer en la CI lo que pesan los congelados sin lo que sobraba
+
+- **Plan**: sin spec asignada (anotada el 2026-12-31).
+- **Qué falta**: leer en la primera corrida de `wheels` con la v0.0.197 el tamaño de `ogr-fem2d-casos` en Linux (antes, 527 MB; en Windows, 257; en macOS, 118) y sus carpetas más grandes, que ahora se imprimen. Y con las del programa (642, 329 y 373 MB), decidir en la 051 qué se le quita.
+- **Por qué quedó fuera**: la cifra solo existe después de subir, y el push es de la propietaria.
+- **Depende de**: plataforma/CI; decisión de la propietaria (el push, y mirar la CI).
+- **Lo que ya hay**: en local, 127 MB, con la autoprueba en verde.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: `spec.md`, D10; `CHANGELOG_v0.0.197.md`.
 
 ### Spec 053 — La junta que se abre y se cierra (`spec/features/053-junta-que-se-abre/`)
 

@@ -32,7 +32,8 @@ The check runs the executable from a temporary folder OUTSIDE the source
 tree, with PYTHONPATH and PYTHONHOME removed, so it cannot fall back on the
 sources or on an installed Python: it must say it is frozen, solve all
 the cases within their tolerances with the compiled engine that travels inside
-it (not one found elsewhere), and exit with 0.
+it (not one found elsewhere), and exit with 0. Each check says the size of
+the folder and its largest parts (spec 039, D10).
 
 Author: Samuel Sáez López
 """
@@ -52,6 +53,15 @@ WORK = ROOT / "build" / "freeze"
 #: The cases of poc/freeze/casos.py, whose esperado.json go inside.
 CASES = ("001-kirsch-hueco-elastico", "002-salencon-hueco-mohr-coulomb",
          "003-cavidad-esferica-elastica", "004-carga-en-faja-elastica")
+#: What the frozen cases never import, and PyInstaller's hooks bring in where the
+#: whole program is installed, as on the CI (spec 039, D10): Matplotlib's hook
+#: brings PIL and, by its Qt compatibility, PySide6. The cases need only
+#: NumPy, SciPy and the engine; tests/test_freeze_v0197.py checks it.
+EXCLUDES = ("PySide6", "shiboken6", "matplotlib", "PIL", "ogr_core", "ogr_ui", "qtawesome",
+            "qtpy", "h5py", "shapely", "reportlab", "ezdxf", "fontTools", "mcp", "pytest",
+            "IPython", "tkinter")
+#: How many of the largest folders of a frozen program its check says.
+LARGEST = 8
 CLOSED_FORMS = ROOT / "spec" / "completed" / "002-motor-elastico" / "comprobaciones"
 
 
@@ -61,6 +71,25 @@ GUI_NAME = "ogr-fem2d"
 def executable(name: str = NAME) -> Path:
     suffix = ".exe" if sys.platform == "win32" else ""
     return WORK / "dist" / name / f"{name}{suffix}"
+
+
+def largest(folder: Path, n: int = LARGEST) -> list[tuple[str, int]]:
+    """The ``n`` largest folders of a frozen program, one level inside its
+    ``_internal`` (loose files, together, as "(files)"), with their bytes."""
+    inside = folder / "_internal"
+    root = inside if inside.is_dir() else folder
+    sizes: dict[str, int] = {}
+    for f in root.rglob("*"):
+        if f.is_file() and not f.is_symlink():
+            parts = f.relative_to(root).parts
+            name = parts[0] if len(parts) > 1 else "(files)"
+            sizes[name] = sizes.get(name, 0) + f.stat().st_size
+    return sorted(sizes.items(), key=lambda x: (-x[1], x[0]))[:n]
+
+
+def said_largest(folder: Path) -> str:
+    return "largest folders: " + ", ".join(f"{name} {size / 2 ** 20:.0f} MB"
+                                           for name, size in largest(folder))
 
 
 def build_gui() -> int:
@@ -111,6 +140,7 @@ def check_gui() -> int:
     size = sum(f.stat().st_size for f in program.parent.rglob("*") if f.is_file())
     print(f"executable {program.name}: exit {done.returncode} in {elapsed:.1f} s, "
           f"folder {size / 2 ** 20:.0f} MB -> {'FROZEN PROGRAM OK' if ok else 'FAILS'}")
+    print(said_largest(program.parent))
     return 0 if ok else 1
 
 
@@ -126,6 +156,7 @@ def build() -> int:
                "--paths", str(ROOT), "--paths", str(ROOT / "tests"),
                "--distpath", str(WORK / "dist"), "--workpath", str(WORK / "work"),
                "--specpath", str(WORK),
+               *(x for name in EXCLUDES for x in ("--exclude-module", name)),
                *data, str(ROOT / "poc" / "freeze" / "casos.py")]
     print(" ".join(command))
     t = time.perf_counter()
@@ -158,6 +189,7 @@ def check() -> int:
     size = sum(f.stat().st_size for f in program.parent.rglob("*") if f.is_file())
     print(f"executable {program.name}: exit {done.returncode} in {elapsed:.1f} s, "
           f"folder {size / 2 ** 20:.0f} MB -> {'FROZEN PROGRAM OK' if ok else 'FAILS'}")
+    print(said_largest(program.parent))
     return 0 if ok else 1
 
 

@@ -43,7 +43,10 @@ cent of the machine at every sample, and every CPU share is within
 One thread for everyone: the Rust variant runs in one thread (spec 001,
 "Fuera de alcance"), so the thread pools of NumPy's libraries are limited to
 one before NumPy is imported (ONE_THREAD). Only when the benchmark runs as a
-script: importing this module leaves the environment as it was.
+script: importing this module leaves the environment as it was. What NumPy
+really loaded with is written down just before importing it (NUMPY_LOAD; spec
+039, D8), goes with the record, and decides too: with a variable that was not
+"1", or with NumPy already in the process, the measure is not valid.
 
 What is measured:
 
@@ -97,6 +100,12 @@ import sys  # noqa: E402
 import time  # noqa: E402
 from dataclasses import dataclass  # noqa: E402
 from pathlib import Path  # noqa: E402
+
+#: What NumPy's libraries found when they loaded (spec 039, D8): the variables
+#: at this moment, just before importing it, and whether it was already in the
+#: process (then they loaded with what there was before, which nobody wrote down).
+NUMPY_LOAD = {"threads": {name: os.environ.get(name) for name in ONE_THREAD},
+              "loaded_before": "numpy" in sys.modules}
 
 import numpy as np  # noqa: E402
 import scipy  # noqa: E402
@@ -381,9 +390,19 @@ def _spread(entry) -> float:
 CPU_SHARE = (0.95, 1.05)
 
 
-def verdict(before: dict, integration: dict, mesh: dict, max_load: float) -> list[str]:
-    """Why the measure is not valid; empty when it is."""
+def verdict(before: dict, integration: dict, mesh: dict, max_load: float,
+            numpy_load: dict | None = None) -> list[str]:
+    """Why the measure is not valid; empty when it is. ``numpy_load``: what
+    NumPy loaded with (:data:`NUMPY_LOAD`), judged when it is given."""
     reasons = []
+    if numpy_load is not None:
+        if numpy_load["loaded_before"]:
+            reasons.append("NumPy was already loaded before the benchmark: with how many "
+                           "threads is not known")
+        others = {k: v for k, v in numpy_load["threads"].items() if v != "1"}
+        if others:
+            reasons.append("NumPy did not load with one thread: " + ", ".join(
+                f"{k}={'(not set)' if v is None else v}" for k, v in others.items()))
     for where, state in (("before", before), ("after the integration", integration["machine_after"]),
                          ("after the mesh", mesh["machine_after"])):
         load = state["other_load_percent"]
@@ -409,9 +428,18 @@ def _state_line(label: str, state: dict) -> str:
             f"{'?' if memory is None else f'{memory:.1f}'} GB free")
 
 
+def _threads_line(numpy_load: dict) -> str:
+    said = ", ".join(f"{k}={'(not set)' if v is None else v}"
+                     for k, v in numpy_load["threads"].items())
+    return f"NumPy loaded with {said}" + (" (it was in the process already)"
+                                          if numpy_load["loaded_before"] else "")
+
+
 def report(integration: dict, mesh: dict, before: dict | None = None,
-           reasons: list[str] | None = None) -> str:
+           reasons: list[str] | None = None, numpy_load: dict | None = None) -> str:
     lines = []
+    if numpy_load is not None:
+        lines.append(_threads_line(numpy_load))
     if before is not None:
         lines.append(_state_line("before", before))
     sec = integration["seconds"]
@@ -459,14 +487,16 @@ def main(argv=None) -> int:
         return 3
     integration = measure_integration(args.points, args.repeats)
     mesh = measure_mesh(args.repeats)
-    reasons = verdict(before, integration, mesh, args.max_load)
-    text = report(integration, mesh, before, reasons)
+    reasons = verdict(before, integration, mesh, args.max_load, NUMPY_LOAD)
+    text = report(integration, mesh, before, reasons, NUMPY_LOAD)
     print(text)
     record = {"date": datetime.datetime.now().isoformat(timespec="seconds"),
               "machine": {"platform": platform.platform(), "processor": platform.processor(),
                           "python": sys.version.split()[0], "numpy": np.__version__,
                           "scipy": scipy.__version__,
-                          "threads": {k: os.environ.get(k) for k in ONE_THREAD}},
+                          "threads": {k: os.environ.get(k) for k in ONE_THREAD},
+                          "threads_at_numpy_load": NUMPY_LOAD["threads"],
+                          "numpy_loaded_before": NUMPY_LOAD["loaded_before"]},
               "seed": SEED, "proportions": PROPORTIONS,
               "machine_before": before, "max_load_percent": args.max_load,
               "valid": not reasons, "not_valid_because": reasons,

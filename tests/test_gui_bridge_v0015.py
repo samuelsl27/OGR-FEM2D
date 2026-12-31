@@ -13,7 +13,10 @@ Invariants protected:
   core's ``WindowRouter``, as ``build_server`` makes it), and to its own
   models otherwise; ``--attach`` without a window says what to open;
 * **with a calculation running, an edit answers Busy**; a question
-  (``job_list``, ``project_summary``) is answered;
+  (``job_list``, ``project_summary``) is answered. The calculation is a long
+  strength reduction that the test cancels once it has asked, so it cannot
+  end before the edit arrives (spec 039, D5: with a short one, on a busy
+  machine, the edit now and then came late and was accepted);
 * a wrong token is refused; turning the bridge off, or closing the window,
   withdraws its announcement.
 
@@ -25,6 +28,8 @@ from __future__ import annotations
 import os
 import tempfile
 import threading
+import time
+from dataclasses import replace
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -36,6 +41,8 @@ from ogr_core.api import Busy, NotConfigured, OgrApiError  # noqa: E402
 from ogr_core.api.bridge import BridgeClient, WindowRouter, live_bridges  # noqa: E402
 
 import _results  # noqa: E402
+import test_ssr_calculate_v0027 as ssr_case  # noqa: E402
+from _models import meshed  # noqa: E402
 from _settings import recent_kept  # noqa: E402
 from ogr_fem2d import api  # noqa: E402
 from ogr_fem2d.api.bridge import CONFIG  # noqa: E402
@@ -157,11 +164,21 @@ class TestTheWindowsModel:
 
 class TestBusy:
     def test_an_edit_while_calculating(self):
+        m = ssr_case._strip(tolerance=1e-8)
+        m = meshed(replace(m, mesh=None, mesh_settings=replace(m.mesh_settings,
+                                                                boundary_nodes=150)))
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "modelo.ogrfem2d"
-            ogr_file.write(_results.excavated_tunnel(3), path)
+            ogr_file.write(m, path)
             with _Bridged(path) as b:
                 assert b.w.compute() is None
+                win = b.w.compute_window
+                job = b.w.session.ws.jobs.get(win.followed)
+                deadline = time.monotonic() + 120.0
+                while job.status()["state"] == "queued" and time.monotonic() < deadline:
+                    APP.processEvents()
+                    time.sleep(0.02)
+                assert job.status()["state"] == "running", job.status()
 
                 def agent():
                     c = b.client()
@@ -180,9 +197,11 @@ class TestBusy:
                 assert asked["project_id"] == b.w.session.project_id     # a question: answered
                 assert refused is not None and "calculation is running" in str(refused)
                 assert "job_get" in str(refused.hint)
-                assert jobs and jobs[0]["state"] in ("running", "queued", "done")
+                assert [j["state"] for j in jobs] == ["running"]
                 assert b.w.session.model.summary.title != "durante"
-                b.w.compute_window.wait()
+                win.cancel()
+                win.wait()
+                assert job.status()["state"] == "cancelled"
 
 
 class TestTheDoor:

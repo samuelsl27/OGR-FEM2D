@@ -26,6 +26,11 @@ Invariants protected:
 """
 from __future__ import annotations
 
+#: Its stop has to arrive while the trials of the search are going on: in a run
+#: with --jobs it runs alone, at the end (ogr_core.testing.runner, SERIAL_LANE), so
+#: no other chunk shares its cores (spec 039, D4: it failed now and then in one).
+SERIAL_LANE = True
+
 import os
 import tempfile
 import time
