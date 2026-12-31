@@ -1,0 +1,66 @@
+SPEC 053, T1: LO MEDIDO ANTES DE PROGRAMAR (2026-12-30)
+
+Con un prototipo de la ley nueva en una copia de la v0.0.189 fuera del repositorio (motor de Rust, ley de la junta en
+Python). El motor de la v0.0.190 es el mismo. "A mano": comprobaciones/bloque_a_mano.py, que no usa el programa.
+Ni la suite ni el banco se han pasado enteros con la ley nueva: eso es T10 y T13.
+
+1. LA CAÍDA AL ABRIRSE (D6)
+   Bloque de B = 4 m y h = 2 m, N = 400 kN/m, phi = 30; kn = ks = 1e6 kPa/m. El vuelco, en H = 400 kN/m.
+   Mallas de 10, 20 y 40 elementos en la base (21, 41 y 81 nudos); 5, 10 y 40 pasos; sigma_t = 0 y 50 kPa; c = 50 y
+   1000 kPa; H = 180, 300 y 390 kN/m: 108 cálculos. Aparte, 48 en la malla gruesa: c = 50 con sigma_t = 0, 20 y 50, y
+   c = 200 con sigma_t = 50, con H = 180, 300, 360 y 390.
+   Entre 5, 10 y 40 pasos, la mayor diferencia de tensión en un par es 4e-6 kPa. No depende del camino.
+
+   H = 300, c = 50            longitud comprimida (m)              compresión máxima (kPa)
+   malla                      sigma_t = 0       sigma_t = 50       sigma_t = 0   sigma_t = 50
+   10                         1.400 a 1.600     1.600 a 1.800      534.8         529.5
+   20                         1.500 a 1.600     1.700 a 1.800      533.1         522.0
+   40                         1.500 a 1.550     1.650 a 1.700      533.8         527.6
+   a mano                     1.500             1.675              533.3         527.5
+   (La longitud se da entre el último par abierto y el primero cerrado. Con 20 elementos y sigma_t = 50 la cuenta a mano
+   queda un cuarto de la separación entre nudos por debajo de ese tramo.)
+
+   Con c = 50 y H = 390 ningún cálculo acaba, porque el bloque desliza antes. La carga a la que se para:
+   malla 10 / 20 / 40: 307.61 / 302.61 / 303.45 con sigma_t = 0, a mano 303.39;
+                       307.61 / 309.27 / 307.68 con sigma_t = 50, a mano 307.59. Igual con 5, 10 y 40 pasos.
+   La malla gruesa se pasa hasta un 2 %: con c = 200 y sigma_t = 50 se para en 366.4, y a mano es 359.0.
+   Con c = 1000 y H = 390 (a 10 del vuelco, 0.15 m comprimidos) acaba siempre. La compresión máxima, 4500 / 6000 / 5250
+   frente a 5333: con 0.2, 0.1 y 0.05 m entre nudos la malla no da para esa longitud. No es la ley.
+
+2. UNA FASE DINÁMICA
+   Un bloque de peso 100 kPa sobre la junta sale hacia arriba a 0.5 m/s y vuelve a caer. Masa sobre un muelle y tiro
+   vertical. 130 ms en 650 y en 1300 pasos; c = 50, sigma_t = 0. En milímetros sobre el contacto.
+                                      ley nueva, 650   ley nueva, 1300   a mano
+   altura máxima (mm)                 12.6921          12.6920           12.6921
+   vuelve a tocar (ms)                102.0            102.0             101.94
+   se hunde al caer (mm)              1.6946           1.6950            1.6964
+   velocidad a los 130 ms (m/s)       0.326            0.326             0.3260
+   CON LA LEY DE HOY EL BLOQUE SE QUEDA COLGADO EN EL AIRE: sube 12.69 mm y, en cuanto empieza a bajar, la junta toma
+   compresión. A los 130 ms sigue a más de 12.4 mm sobre el contacto y no vuelve a tocar.
+
+3. AGUA EN LA JUNTA
+   El bloque de 1 con presión de poro uniforme de 30 kPa (N' = 280 kN/m), c = 200, 41 nudos. Empujar y soltar.
+   H                     compresión efectiva máxima (kPa)     longitud comprimida (m)
+                         hoy      nueva    a mano             nueva            a mano
+   0                     70.0     70.0     70.0               4.0              4.000
+   120                   163.5    163.5    163.3              3.4 a 3.5        3.429
+   200                   326.6    326.7    326.7              1.7 a 1.8        1.714
+   0 (al soltar)         174.5    70.3     70.0               4.0              4.000
+   Corte en la parte abierta: hoy, hasta 50 kPa; con la ley nueva, 0. Al soltar, hoy el centro queda sin compresión.
+   La presión no cambia al abrirse la junta: es la que da la fase. Solo se ha medido uniforme y conforme (no XFEM).
+
+4. CASO 093 (onda de corte a través de una junta), con la ley nueva
+   Error de la velocidad de la cabeza, sobre v0; tolerancia 0.01.
+   b_desliza: 0.0026 conforme, 0.0026 XFEM. c_pegada: 0.0014 y 0.0014. Ningún par se abre en ninguna iteración.
+   La variante a_elastica no usa esta ley (D8).
+
+5. CASO 037 (terraplén con geosintético)
+   Su test en el banco no calcula con elementos finitos: comprueba la geometría y los círculos. No le afecta.
+   En las reproducciones, fuera del repositorio, solo la fase del peso, sin reducción de resistencia:
+   modelo                    c de las juntas   ley de hoy                          ley nueva
+   reducido, con un talud    1 kPa             tangente singular en 0.94375        lo mismo, mismo paso e iteración
+                             3 y 10 kPa        llega al final, ningún par abierto  lo mismo
+   completo, H = 7 m         0                 no converge en 0.70                 lo mismo, mismo residuo
+                             5 kPa             no converge en 0.70                 lo mismo, misma iteración
+   En el completo, 7 evaluaciones de la ley de las 587 172 (c = 0) y de las 695 388 (c = 5) dan un par abierto; en el
+   reducido con c = 1, ninguna. La ley nueva ni arregla ni empeora 038-02. Su SSR sigue sin poder medirse (016-02).

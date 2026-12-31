@@ -495,8 +495,10 @@ class TestD15:
             assert max(moves) <= 0.1 * SLOWER, moves
             # the first drawing of a stage: 1.3 s while it recovered the stresses (T32's
             # finding); with them written when calculating and the model's fingerprint
-            # quicker (T36), 0.6 s measured on a quiet machine
-            assert first <= 1.0 * SLOWER, first
+            # quicker (T36), 0.6 s measured on a quiet machine. 1.5 s and not 1 (spec 039, D2;
+            # the owner's OK of 2026-12-30): with other programs running it takes up to 1.39 s
+            # (v0.0.65, v0.0.66, v0.0.153), and the code of 2026-11-28 takes what today's does
+            assert first <= 1.5 * SLOWER, first
 
     def test_the_start_imports_the_contouring(self):
         import sys

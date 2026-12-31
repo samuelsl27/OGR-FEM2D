@@ -25,9 +25,11 @@ Cada test lleva su cabecera y tiene dientes.
 
 ## Parte A — v0.0.N: los tests que comparan con el reloj
 
-- [ ] T2. El umbral del primer dibujo del caso 005, a 1.5 s, con su porqué (D2, RF-2).
+- [x] T2. El umbral del primer dibujo del caso 005, a 1.5 s, con su porqué (D2, RF-2). Hecha antes de abrir la spec, el
+  2026-12-30, con el OK de la propietaria. Medido ese día, por parejas: el código del 2026-11-28 (`000ee03`, con su
+  núcleo) y el de la v0.0.190 tardan lo mismo (medianas de 0,92 a 0,99 s y de 0,93 a 0,98 s): es el equipo.
 - [ ] T3. `SERIAL_LANE` en `test_api_analysis_v0013.py` y en `test_gui_ssr_progress_v0028.py`, con su comentario
-  (D3, D4, RF-1).
+  (D3, D4, RF-1). El primero, hecho el 2026-12-30 (`35147a1`); falta el segundo.
 - [ ] T4. `TestBusy::test_an_edit_while_calculating` sin depender del reloj (D5, RF-3). Hecho cuando pasa 20 de 20
   con el equipo cargado (la suite en paralelo de fondo).
 - [ ] T5. La suite entera dos veces seguidas con `--jobs 8`, y el tiempo del tramo en serie, al changelog.
