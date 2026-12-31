@@ -61,6 +61,8 @@ han entrado la v0.0.180 y la v0.0.181:
 - **La v0.0.181 sube el núcleo a la v0.2.36.** El hijo de un trabajo sigue sin resolverse allí: en la v0.2.36,
   `ogr_core/api/jobs` sigue lanzando `sys.executable -m ogr_core.api.jobs.worker` y no mira `sys.frozen` (mirado en
   el núcleo instalado el 2026-12-29). El punto 9 del pedido sigue haciendo falta, y `launcher.py` se queda (D7).
+  **Desde la v0.0.199 (2026-12-31) el núcleo fijado, v0.2.42, ya lo resuelve** con `ogr_core.api.jobs.freeze_support()`:
+  D7 se revisa al abrir esta spec, probándolo con el instalador.
 - Lo demás (las herramientas, los tamaños, `release.yml`), **a revisar al abrir**: la v0.0.180 solo cambió la
   cabecera de los flujos de la CI.
 

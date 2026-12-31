@@ -42,15 +42,16 @@ Autor y titular del copyright: Samuel Sáez López. Licencia AGPL-3.0-or-later.
 - **Motor numérico**: Rust + PyO3 + maturin, **aceptado con condición** de que la prueba de concepto
   cumpla sus criterios (`docs/decisiones/ADR-0001-lenguaje-motor.md`). **Cada elemento y cada ley
   constitutiva tiene su implementación de referencia en Python**, que es el oráculo de los tests.
-- **Núcleo**: `ogr_core`, del paquete `ogr-core` (repositorio OGR-Core, etiqueta `v0.2.41` desde la
-  v0.0.194: trae `ogr_core.processes`, el pool de procesos de la spec 009, D18, con la memoria libre
+- **Núcleo**: `ogr_core`, del paquete `ogr-core` (repositorio OGR-Core, etiqueta `v0.2.42` desde la
+  v0.0.199: trae `ogr_core.processes`, el pool de procesos de la spec 009, D18, con la memoria libre
   y el pico de cada proceso, desde la v0.2.23 las reglas del agua sin proyecto,
   `ogr_core.hydraulic.water_rules`, de la spec 010, D2, desde la v0.2.24 la filtración
   axisimétrica, de la spec 017, D2, desde la v0.2.26 el almacenamiento del transitorio por
   elemento, de la spec 018, desde la v0.2.34 la memoria de cada trabajador bien medida en
-  Linux, desde la v0.2.40 la cancelación de los trabajos sin `taskkill` y desde la v0.2.41 las
-  condiciones del flujo que cambian dentro de una etapa, que este programa aún no usa: spec 048),
-  con la malla y la filtración (`ADR-0002`). El paquete de este programa es `ogr_fem2d`.
+  Linux, desde la v0.2.40 la cancelación de los trabajos sin `taskkill`, desde la v0.2.41 las
+  condiciones del flujo que cambian dentro de una etapa (spec 048) y desde la v0.2.42 el resto del
+  pedido del 2026-12-17; estas dos cosas, este programa aún no las usa), con la malla y la
+  filtración (`ADR-0002`). El paquete de este programa es `ogr_fem2d`.
   **El núcleo se cambia solo en OGR-Core** (abajo, «Un núcleo y varios programas»). El `.venv`
   tiene el núcleo **instalado desde la etiqueta fijada**, como la CI, y no en editable desde el
   árbol de OGR-Core (`../../Core/OGR-Core` desde este repositorio): ese árbol sigue al `main` del
@@ -81,7 +82,7 @@ QT_QPA_PLATFORM=offscreen .venv/Scripts/python tests/_runner.py -k patch # tests
 **Siempre con el `.venv` del proyecto.** Otro Python puede no tener el núcleo (el del sistema no lo
 tiene, 2026-11-20) o tener otra versión, y el runner se niega («WRONG SHARED TREE»). La línea
 `shared:` de la cabecera dice qué núcleo se mide, de dónde sale y qué versión es: en una corrida
-normal, `shared: ogr_core 0.2.41 …\.venv\Lib\site-packages\ogr_core (installed, no git tree)`. Para
+normal, `shared: ogr_core 0.2.42 …\.venv\Lib\site-packages\ogr_core (installed, no git tree)`. Para
 instalar algo más en el `.venv`, `--no-deps`: con sus dependencias, pip volvería a resolver el
 núcleo por su cuenta. Una ejecución filtrada no es evidencia para cerrar una tarea: antes, la suite
 entera.

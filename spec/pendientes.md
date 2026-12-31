@@ -122,6 +122,9 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 
 ### Núcleo (OGR-Core) u OGR-GUI (23)
 
+Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08, 006-11, 009-09, 017-07, 017-11, 017-14,
+017-15, 032-12, 034-08 y 034-09, y desde la v0.2.41 lo de 018-09: falta usarlo aquí. Lo de 011-15 está medido.
+
 | Id | Qué | Depende de |
 |---|---|---|
 | [003-07](#p-003-07) | `generate_mesh` del núcleo cae por debajo de su propio suelo | núcleo (OGR-Core). |
@@ -447,7 +450,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | `spec/completed/017-flujo-estacionario/pedido_ogr_core_flujo.md` | El flujo en axisimetría | **Resuelto** en v0.2.24 (FEM2D v0.0.68) |
 | `spec/completed/018-flujo-no-saturado-y-transitorio/pedido_ogr_core_018.md` | `_node_props` del transitorio, el almacenamiento por elemento | **Resuelto** en v0.2.26 (FEM2D v0.0.73) |
 | (sin redactar) | Las líneas de corriente sin normalizar | **Resuelto** en v0.2.25 (FEM2D v0.0.73) |
-| `spec/pedidos/pedido-ogr-core-2026-12-17.md` | El flujo con Q4 y Q8, kr por elemento, condiciones nuevas y dentro de una fase, la velocidad intermedia; el `.ogr` por contorno y el DXF; el hijo en un programa congelado, el pool; cancelar sin esperar a `taskkill /T` (11 ter); lo administrativo (plan de cierre, §3) | **Enviado** el 2026-12-30 con el OK de la propietaria; los puntos 11 bis, 11 ter y 14, **resueltos** en v0.2.40 (FEM2D v0.0.190), y el 4, en v0.2.41 (v0.0.194; falta usarlo, spec 048); los demás, sin decidir; lo que el plan cerró (flotabilidad, campo inicial, ruedas…) ya no va |
+| `spec/pedidos/pedido-ogr-core-2026-12-17.md` | El flujo con Q4 y Q8, kr por elemento, condiciones nuevas y dentro de una fase, la velocidad intermedia; el `.ogr` por contorno y el DXF; el hijo en un programa congelado, el pool; cancelar sin esperar a `taskkill /T` (11 ter); lo administrativo (plan de cierre, §3) | **Enviado** el 2026-12-30 con el OK de la propietaria; los puntos 11 bis, 11 ter y 14, **resueltos** en v0.2.40 (FEM2D v0.0.190), el 4, en v0.2.41 (v0.0.194; falta usarlo, spec 048), y el 1, 2, 3, 5, 6, 7, 9, 10, 11 y 13, en v0.2.42 (v0.0.199; falta usarlos); el 8 era una nota y el 12 es de cada subida; lo que el plan cerró (flotabilidad, campo inicial, ruedas…) ya no va |
 | `spec/pedidos/pedido-ogr-gui-2026-12-17.md` | La propuesta de la 037 y el ángulo del enganche ortogonal | **Redactado, sin enviar** (2026-12-17) |
 | `spec/pedidos/nota-ogr-slip2d-2026-12-17.md` | Para la sesión de Slip2D: leer el `.ogrfem2d`, la paleta y los puntos, y la pregunta de las estimas puntuales | **Redactada, sin enviar** (2026-12-17) |
 
@@ -792,6 +795,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-inf-05"></a>
 #### INF-05. La lista de carpetas ocultas del censo de licencias
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `ogr_core.testing.sources`. Falta retirar la lista propia de los tests de este programa.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: retirar la lista propia cuando el núcleo traiga la suya.
 - **Por qué quedó fuera**: está en «Cambios en curso» de OGR-Core.
@@ -898,6 +902,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-004-08"></a>
 #### 004-08. Límites del lector DXF y de las regiones del núcleo
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `read_dxf` con `ellipses=True` o `curves_as_arcs=True`, y `build_regions(..., drawn_vertices=True)`. Sin pedirlo, todo sigue como antes. Falta usarlo aquí.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**:
   - las `SPLINE` llegan aplanadas y las `ELLIPSE` no se leen;
@@ -1080,6 +1085,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-006-08"></a>
 #### 006-08. El programa congelado no puede ser el hijo de un trabajo del núcleo
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `ogr_core.api.jobs.freeze_support()`, que el programa llama al empezar. Falta usarlo aquí y probarlo con el instalador: spec 051, D7.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: el núcleo lanza el hijo como `sys.executable -m ogr_core.api.jobs.worker`, y un programa congelado no entiende `-m`.
 - **Por qué quedó fuera**: se resolvió en el punto de entrada de este programa y se propuso a OGR-Core. La 032 lo da como «pendiente en OGR-Core».
@@ -1114,6 +1120,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-006-11"></a>
 #### 006-11. El informe del DXF no dice de qué capa era lo que no se leyó
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `DxfCatalogue.skipped_by_layer`. Falta usarlo aquí.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: decir de qué capa era cada entidad saltada.
 - **Por qué quedó fuera**: el núcleo cuenta lo saltado (`skipped`) en todo el dibujo, no por capa.
@@ -1514,6 +1521,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-009-09"></a>
 #### 009-09. Límites del pool de procesos del núcleo
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `submit_task` y `stop_task` paran una tarea sola; `workers_for_memory` con `alive` deja que el pool vuelva a crecer, y `unknown` es el tope cuando no se sabe la memoria libre. Falta usarlo aquí.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**:
   - el evento de parada es uno para todo el pool: una prueba en marcha no se para sola;
@@ -1920,6 +1928,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-011-15"></a>
 #### 011-15. El rendimiento del flujo del núcleo y del mallador
 
+- **Medido por OGR-Core (v0.2.42)**: resolver el sistema es del 11 % al 19 % del tiempo del flujo, así que `faer` ahorraría como mucho esa parte; el mallador crece en proporción a la malla y no tiene un punto que arreglar. No cambió nada. Cerrarla es decisión de la propietaria.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: medir si el solver de filtración del núcleo ganaría con `faer`, y el rendimiento del mallador.
 - **Por qué quedó fuera**: «eso se pide a OGR-Core, no se toca»; los dos, en «Fuera de alcance».
@@ -2653,6 +2662,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-07"></a>
 #### 017-07. Condiciones de flujo que el núcleo no tiene
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `vertical=True` en la infiltración, `assign_total_head_along` y `assign_pore_pressure`. Falta usarlo aquí.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: la infiltración vertical, la altura total que varía linealmente a lo largo de un contorno y la presión intersticial impuesta.
 - **Por qué quedó fuera**: D17, «ningún caso».
@@ -2697,6 +2707,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-11"></a>
 #### 017-11. Flujo con cuadriláteros
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `ogr_core.fem.quads.flow_triangles` parte un elemento de 4 u 8 nodos en triángulos sobre sus propios nudos (no son elementos bilineales ni cuadráticos). Falta usarlo aquí.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: el flujo sobre una malla de cuadriláteros. En la 021 (D12) se niega, porque el flujo del núcleo sigue en triángulos.
 - **Por qué quedó fuera**: «flujo con cuadriláteros (spec 021)».
@@ -2730,6 +2741,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-14"></a>
 #### 017-14. La sección de descarga con superficie libre no conserva la masa
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `discharge_across`, el caudal por una sección con el flujo consistente de Galerkin, coincide con las reacciones de contorno a contorno; el factor por elemento es `SeepageSolver(conductivity_factor=…)`. Falta usarlo aquí.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: una integral de sección conservativa donde la superficie libre corta un triángulo (hasta un 10 % de diferencia entre verticales).
 - **Por qué quedó fuera**: el caso 040 se mide por las reacciones, que es la medida conservativa.
@@ -2741,6 +2753,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-017-15"></a>
 #### 017-15. Las condiciones de filtración de Slip2D no se traen
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `ogr_core.fem.bc_geometry`, `conditions_by_boundary` y `apply_conditions`; el `.ogr` no cambia. Falta usarlo aquí.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: traer las condiciones de filtración de un `.ogr`.
 - **Por qué quedó fuera**: D14, «van por nudo de su malla».
@@ -5115,6 +5128,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-032-12"></a>
 #### 032-12. El hijo de un trabajo en el programa congelado
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `ogr_core.api.jobs.freeze_support()`. Falta usarlo aquí, probarlo con el instalador y retirar el apaño de `packaging/launcher.py`: spec 051, D7.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: resolverlo en el núcleo; hoy cada programa lo resuelve por su cuenta.
 - **Por qué quedó fuera**: «sigue resuelto en cada programa (pendiente en OGR-Core)», en `docs/consumidores.md` del núcleo.
@@ -5488,6 +5502,7 @@ Además de D19:
 <a id="p-034-08"></a>
 #### 034-08. Con flujo transitorio, la velocidad es la del final de la fase
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: `solve_transient(..., on_step=f)` da el resultado de cada paso, con su velocidad. Falta usarlo aquí.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: seguir la velocidad dentro de la fase; hoy se toma constante en toda la fase.
 - **Por qué quedó fuera**: D5, «El núcleo da la velocidad al final de cada fase; partir la fase acerca el calor al flujo».
@@ -5499,6 +5514,7 @@ Además de D19:
 <a id="p-034-09"></a>
 #### 034-09. Advección con cuadriláteros
 
+- **El núcleo ya lo da (v0.2.42; FEM2D lo fija desde la v0.0.199)**: los cuadriláteros se parten con `ogr_core.fem.quads.flow_triangles` (017-11). Falta usarlo aquí.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: advección con Q4 y Q8.
 - **Por qué quedó fuera**: D22, «el flujo ya se niega con ellos (021, D12)».

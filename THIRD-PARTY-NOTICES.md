@@ -25,7 +25,7 @@ PySide6, shiboken6, GEOS) can be replaced by other builds of the same version.
 | kiwisolver | 1.5.1 | BSD License | https://github.com/nucleic/kiwi |
 | matplotlib | 3.11.2 | Python Software Foundation License | https://matplotlib.org |
 | numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | https://numpy.org |
-| ogr-core | 0.2.41 | GNU Affero General Public License v3 or later (AGPLv3+) | https://opengeorock.org |
+| ogr-core | 0.2.42 | GNU Affero General Public License v3 or later (AGPLv3+) | https://opengeorock.org |
 | ogr-gui | 0.2.0 | GNU Affero General Public License v3 or later (AGPLv3+) | https://opengeorock.org |
 | packaging | 26.3 | Apache-2.0 OR BSD-2-Clause | https://packaging.pypa.io/ |
 | pillow | 13.0.0 | MIT-CMU | https://pillow.readthedocs.io/en/stable/releasenotes/index.html |
