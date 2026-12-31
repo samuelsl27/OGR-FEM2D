@@ -210,8 +210,9 @@ class StatisticsSettingsDialog(QDialog):
         return next(k for k, b in self.method_buttons.items() if b.isChecked())
 
     def show_settings(self, s: md.Statistics) -> None:
-        self.active.setChecked(s.active)
+        # the method first: each change calls _show_method, which needs one checked
         self.method_buttons.get(s.method, self.method_buttons[md.LATIN_HYPERCUBE]).setChecked(True)
+        self.active.setChecked(s.active)
         self.samples.setValue(s.samples)
         self.seed.setValue(s.seed)
         self.points.setValue(s.points)

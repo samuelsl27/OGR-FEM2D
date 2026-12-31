@@ -151,6 +151,23 @@ class TestTheSettings:
             dlg._accept()
             assert o.model.statistics.method == md.POINT_ESTIMATE and len(o.steps()) == 1
 
+    def test_it_opens_active_without_an_error(self):
+        """An exception in a slot does not reach the caller: Qt gives it to ``sys.excepthook``
+        and goes on. Opening the dialog with the analysis active raised one (v0.0.116 to
+        v0.0.194): «active» was checked before any method."""
+        import sys
+        for method, *_ in dstats.METHODS:
+            with _Open(_tunnel(active=True, method=method, variables=(S1,))) as o:
+                seen, was = [], sys.excepthook
+                sys.excepthook = lambda kind, e, tb: seen.append(repr(e))
+                try:
+                    dlg = o.w.statistics_settings_dialog()
+                    dlg.defaults_button.click()
+                finally:
+                    sys.excepthook = was
+                assert seen == [], (method, seen)
+                assert dlg.active.isChecked() and dlg.method() == md.Statistics().method
+
     def test_the_count_the_warning_and_the_defaults(self):
         with _Open(_tunnel(variables=(S1,))) as o:
             dlg = o.w.statistics_settings_dialog()

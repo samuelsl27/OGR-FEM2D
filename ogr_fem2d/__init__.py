@@ -8,5 +8,5 @@ In preparation: phase 0 of the roadmap, the proof of concept of the engine
 
 Author: Samuel Sáez López
 """
-__version__ = "0.0.194"
+__version__ = "0.0.195"
 __author__ = "Samuel Sáez López"
