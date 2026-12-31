@@ -46,8 +46,9 @@ RULE_TEXT = {
     "ssr_area": "An area of the strength reduction is not well given: a closed polygon that "
                 "does not cross itself, and areas of one kind only.",
     "ssr_material": "The strength reduction has nothing it can reduce: mark a plastic material "
-                    "that is not Hoek-Brown, and leave Hoek-Brown unmarked: Properties > Define "
-                    "Materials.",
+                    "that is not Hoek-Brown (Properties > Define Materials) or a joint property "
+                    "that is not elastic (Properties > Joint Properties), and leave Hoek-Brown "
+                    "unmarked.",
     "water_surface": "A water table or piezometric line is not well given: two vertices or more, "
                      "with x growing (or falling) from one to the next: Groundwater.",
     "water": "The water of a material or of the model is not well given: Groundwater.",

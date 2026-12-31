@@ -3037,10 +3037,23 @@ def _flow_problems(m: Model, add) -> None:
             add("discharge_section", where, "two consecutive vertices are the same point")
 
 
+def reduced_joint_properties(m: Model) -> list[JointProperty]:
+    """The joint properties whose strength the strength reduction reduces
+    (spec 015, D11): marked, not elastic, and of a joint (conforming or
+    XFEM), of an interface or of a pile. One that only the planes of a
+    jointed rock have goes with the mark of its material (spec 025)."""
+    used = {j.property for j in m.joints} | {x.shaft for x in m.piles}
+    for x in m.interfaces:
+        used |= {x.joint_plus, x.joint_minus}
+    return [p for p in m.joint_properties
+            if p.id in used and p.ssr and p.criterion != JOINT_ELASTIC]
+
+
 def ssr_material_problems(m: Model) -> list[Problem]:
     """What the strength reduction cannot reduce, when it is done (spec
     009, RF-7; rule ``ssr_material``): a Hoek-Brown material marked (D9),
-    or no plastic material that a region uses marked. Like a material
+    or neither a plastic material that a region uses nor the property of a
+    joint with a strength marked (``reduced_joint_properties``). Like a material
     without E (``translate``, ``material_incomplete``), it is not a problem
     of the model as a document (it is drawn, meshed and saved with it), but
     the calculation refuses it."""
@@ -3054,9 +3067,10 @@ def ssr_material_problems(m: Model) -> list[Problem]:
             out.append(Problem("ssr_material",
                                f"material {x.id!r}" + (f" ({x.name})" if x.name else ""),
                                "Hoek-Brown is not reduced (spec 009, D9): leave it unmarked"))
-    if not marked:
-        out.append(Problem("ssr_material", "ssr", "no plastic material in the model is "
-                                                  "marked: there is nothing to reduce"))
+    if not marked and not reduced_joint_properties(m):
+        out.append(Problem("ssr_material", "ssr", "no plastic material and no joint with a "
+                                                  "strength in the model is marked: there is "
+                                                  "nothing to reduce"))
     return out
 
 

@@ -297,7 +297,8 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "processes"),
     _spec("fem.report.ssr.elements", "Elements"),
     _spec("fem.report.ssr.elements.value",
-          "with their strength reduced: {reduced}; elastic in the trials (areas): {elastic}"),
+          "with their strength reduced, those of the joints included: {reduced}; elastic in "
+          "the trials (areas): {elastic}"),
     _spec("fem.report.ssr.trial", "Trial {trial}: F = {factor}"),
     _spec("fem.report.ssr.trial.converged",
           "converged; greatest displacement during the trial {u}; iterations {iterations}"),

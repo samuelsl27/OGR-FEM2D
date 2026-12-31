@@ -470,7 +470,9 @@ Con el SSR activo (spec 009, T9; `translate.ssr_values`) añade:
 - una marca por elemento, elástico o no en las pruebas;
 - los procesos, por la regla del núcleo (`workers_for_share(cpu_percent)`).
 
-Rechaza lo que el SSR no puede reducir (`model.ssr_material_problems`).
+Rechaza lo que el SSR no puede reducir (`model.ssr_material_problems`): un material de Hoek-Brown
+marcado, o que no haya marcado ni un material plástico ni la propiedad de una junta con resistencia
+(de una junta, conforme o XFEM, de una interfaz o de un pilote; desde la v0.0.192).
 
 `area_mask` toma un elemento como el polígono que pasa por sus esquinas y, en T6, por sus nudos
 intermedios, así que el lado curvo cuenta:
