@@ -15,10 +15,10 @@ Cada test lleva su cabecera y tiene dientes.
 
 ## Lo que la bloquea
 
-- [ ] B1. La propietaria decide si se amplía el punto 4 del pedido a OGR-Core con la cara de rezume de una altura
-  que baja (D2), y lo envía.
-- [ ] B2. OGR-Core publica una etiqueta con las condiciones de flujo que cambian dentro de una etapa.
-- [ ] B3. FEM2D fija esa etiqueta en un commit propio, con la suite entera en verde.
+- [x] B1. La propietaria decide si se amplía el punto 4 del pedido a OGR-Core con la cara de rezume de una altura
+  que baja (D2), y lo envía. *Enviado el 2026-12-30 sin ampliar; el núcleo la trae igual (`reservoir=True`).*
+- [x] B2. OGR-Core publica una etiqueta con las condiciones de flujo que cambian dentro de una etapa: la v0.2.41.
+- [x] B3. FEM2D fija esa etiqueta en un commit propio, con la suite entera en verde: la v0.0.194.
 - Si OGR-Core no lo acepta: la propietaria elige entre la vía de D11 y cerrar 010-08 como limitación.
 
 ## Antes de programar

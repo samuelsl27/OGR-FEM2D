@@ -463,7 +463,7 @@ Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el deta
 | `spec/completed/017-flujo-estacionario/pedido_ogr_core_flujo.md` | El flujo en axisimetría | **Resuelto** en v0.2.24 (FEM2D v0.0.68) |
 | `spec/completed/018-flujo-no-saturado-y-transitorio/pedido_ogr_core_018.md` | `_node_props` del transitorio, el almacenamiento por elemento | **Resuelto** en v0.2.26 (FEM2D v0.0.73) |
 | (sin redactar) | Las líneas de corriente sin normalizar | **Resuelto** en v0.2.25 (FEM2D v0.0.73) |
-| `spec/pedidos/pedido-ogr-core-2026-12-17.md` | El flujo con Q4 y Q8, kr por elemento, condiciones nuevas y dentro de una fase, la velocidad intermedia; el `.ogr` por contorno y el DXF; el hijo en un programa congelado, el pool; cancelar sin esperar a `taskkill /T` (11 ter); lo administrativo (plan de cierre, §3) | **Enviado** el 2026-12-30 con el OK de la propietaria; los puntos 11 bis, 11 ter y 14, **resueltos** en v0.2.40 (FEM2D v0.0.190), y los demás, sin decidir; lo que el plan cerró (flotabilidad, campo inicial, ruedas…) ya no va |
+| `spec/pedidos/pedido-ogr-core-2026-12-17.md` | El flujo con Q4 y Q8, kr por elemento, condiciones nuevas y dentro de una fase, la velocidad intermedia; el `.ogr` por contorno y el DXF; el hijo en un programa congelado, el pool; cancelar sin esperar a `taskkill /T` (11 ter); lo administrativo (plan de cierre, §3) | **Enviado** el 2026-12-30 con el OK de la propietaria; los puntos 11 bis, 11 ter y 14, **resueltos** en v0.2.40 (FEM2D v0.0.190), y el 4, en v0.2.41 (v0.0.194; falta usarlo, spec 048); los demás, sin decidir; lo que el plan cerró (flotabilidad, campo inicial, ruedas…) ya no va |
 | `spec/pedidos/pedido-ogr-gui-2026-12-17.md` | La propuesta de la 037 y el ángulo del enganche ortogonal | **Redactado, sin enviar** (2026-12-17) |
 | `spec/pedidos/nota-ogr-slip2d-2026-12-17.md` | Para la sesión de Slip2D: leer el `.ogrfem2d`, la paleta y los puntos, y la pregunta de las estimas puntuales | **Redactada, sin enviar** (2026-12-17) |
 
@@ -2895,6 +2895,8 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-018-09"></a>
 #### 018-09. Condiciones que cambian dentro de una fase
 
+- **El núcleo ya lo da (v0.2.41, 2026-12-31; FEM2D lo fija desde la v0.0.194)**: `TimeTable`, `start_time` y `reservoir=True`.
+  Falta usarlo aquí: spec 048.
 - **Plan (2026-12-17)**: Pedido a OGR-Core en `spec/pedidos/pedido-ogr-core-2026-12-17.md`.
 - **Qué falta**: condiciones de flujo que son funciones del tiempo dentro de una fase.
 - **Por qué quedó fuera**: D2, «las condiciones cambian solo por fase».
