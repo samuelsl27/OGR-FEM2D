@@ -67,6 +67,9 @@ Contrastado con el código de la v0.0.201, leyéndolo y con guiones sobre los mo
 - **D2: no se parte.** Una sola spec con siete partes, una versión por parte, cada una con su changelog, su suite y
   su commit. El encargo es completarla.
 - **D7**: usa `start_problems` y `start_warnings`. Las dos notas de dependencia quedan sin efecto.
+- **D10**: la v0.0.184 ya no ensaya si no se resuelve una fase **anterior** a la de la reducción. Si la que no
+  converge con F = 1 es la propia fase de la reducción, sí se ensaya, porque un factor menor que 1 es un resultado
+  legítimo; el registro dice ahora qué son esos ensayos (I-68).
 - **D12**: el desplazamiento se pone en todos los diálogos que no caben, con un solo ayudante, y el test mide **todos**
   los de la ventana, no cinco.
 - **D23**: se hace la alternativa (FEM2D escucha Enter sobre su línea), porque el pedido a OGR-GUI no está enviado.

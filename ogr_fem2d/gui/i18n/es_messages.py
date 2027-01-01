@@ -332,4 +332,70 @@ ES = {
     "The results have no dynamic stage.": "Los resultados no tienen ninguna fase dinámica.",
     "Make a stage dynamic (stage_dynamic), add history points and calculate.":
         "Haz dinámica una fase (stage_dynamic), añade puntos de control y calcula.",
+    'A liner property is not well given: its components need E, ν and a thickness (or an area and an inertia), and the J of a geosynthetic counts only with Geosynthetic chosen in Beam: Support > Liner Properties.':
+        'Una propiedad de revestimiento no está bien dada: sus componentes necesitan E, ν y un espesor (o un área y una inercia), y la J de un geosintético solo cuenta con Geosintético elegido en Viga: Soporte > Propiedades de revestimiento.',
+    'The kind of mesh is not one the program knows: Mesh > Mesh Setup.':
+        'El tipo de malla no es uno que el programa conozca: Malla > Ajustes de la malla.',
+    'The element does not go with this mesh: quadrilaterals are only of a mapped mesh: Mesh > Mesh Setup.':
+        'El elemento no va con esta malla: los cuadriláteros son solo de una malla mapeada: Malla > Ajustes de la malla.',
+    'The quality bound B is not one the mesher takes (√2 or more, and only in a graded or uniform mesh): Mesh > Mesh Setup.':
+        'La cota de calidad B no es una que el mallador acepte (√2 o más, y solo en una malla graduada o uniforme): Malla > Ajustes de la malla.',
+    'The size of the elements is missing or is not well given: «Element size» or «Number of elements» in Mesh > Mesh Setup.':
+        'El tamaño de los elementos falta o no está bien dado: «Tamaño del elemento» o «Número de elementos» en Malla > Ajustes de la malla.',
+    'The largest size is not a length above 0, or is not of this kind of mesh: Mesh > Mesh Setup.':
+        'El tamaño máximo no es una longitud mayor que 0, o no es de este tipo de malla: Malla > Ajustes de la malla.',
+    'The number of nodes of the boundaries is missing or is not enough: «Nodes on the external» (or «Nodes on the excavations») in Mesh > Mesh Setup.':
+        'El número de nudos de los contornos falta o no llega: «Nudos en el externo» (o «Nudos en las excavaciones») en Malla > Ajustes de la malla.',
+    'A refinement window is not well given: Mesh > Mesh Setup.':
+        'Una ventana de refinamiento no está bien dada: Malla > Ajustes de la malla.',
+    'A mapped mesh needs regions of four sides and no hole: divide this one into blocks with material boundaries, or choose a graded mesh in Mesh > Mesh Setup.':
+        'Una malla mapeada necesita regiones de cuatro lados y sin huecos: divide esta en bloques con contornos de material, o elige una malla graduada en Malla > Ajustes de la malla.',
+    'The opposite sides of a block of a mapped mesh take the same divisions, and two sides here have others: Mesh > Segment Divisions.':
+        'Los lados opuestos de un bloque de una malla mapeada llevan las mismas divisiones, y aquí dos lados llevan otras: Malla > Divisiones del segmento.',
+    'A point of the model, at y = %s m, is above the surface of the field stress, %s m: give the surface of the ground in Loading > Field Stress.':
+        'Un punto del modelo, en y = %s m, está por encima de la superficie de la tensión inicial, %s m: da la superficie del terreno en Cargas > Tensión de campo.',
+    'The field stress with the real ground surface needs the K and the Kz of the material: Properties > Define Materials.':
+        'La tensión inicial con la superficie real del terreno necesita la K y la Kz del material: Propiedades > Definir materiales.',
+    'With the real ground surface, a material whose water comes from the finite-element flow cannot weigh saturated: Properties > Define Materials.':
+        'Con la superficie real del terreno, un material cuya agua sale del flujo por elementos finitos no puede pesar saturado: Propiedades > Definir materiales.',
+    'A geosynthetic needs its stiffness J: Support > Liner Properties.':
+        'Un geosintético necesita su rigidez J: Soporte > Propiedades de revestimiento.',
+    'Its component %s has no E or no ν. Give them or, when it is a geosynthetic, choose Geosynthetic in Beam: Support > Liner Properties.':
+        'A su componente %s le falta E o ν. Dalos o, si es un geosintético, elige Geosintético en Viga: Soporte > Propiedades de revestimiento.',
+    'This region has no material yet: assign one to it first, in Properties > Assign Properties.':
+        'Esta región no tiene material todavía: asígnale uno antes, en Propiedades > Asignar propiedades.',
+    'The model has no mesh yet: Mesh > Discretize and Mesh.':
+        'El modelo no tiene malla todavía: Malla > Discretizar y mallar.',
+    '(and %d more: Analysis > Check Model)': '(y %d más: Análisis > Comprobar el modelo)',
+    'The drawing is not finished: %s': 'El dibujo está a medias: %s',
+    'Not meshed: %s': 'Sin mallar: %s',
+    'Checking the model': 'Comprobando el modelo',
+    'Check Model...': 'Comprobar el modelo...',
+    'Problems of the Model': 'Problemas del modelo',
+    'Where': 'Dónde',
+    'What, and where it is put right': 'Qué pasa y dónde se arregla',
+    'Detail': 'Detalle (en inglés)',
+    'Check Again': 'Comprobar otra vez',
+    'Show on the Model': 'Enseñar en el modelo',
+    'What has to be put right:': 'Lo que hay que arreglar:',
+    'The model cannot be calculated yet. What has to be put right:':
+        'El modelo todavía no se puede calcular. Lo que hay que arreglar:',
+    'The model can be calculated. What to know before:':
+        'El modelo se puede calcular. Lo que conviene saber antes:',
+    'The model can be calculated: no problems.':
+        'El modelo se puede calcular: no hay problemas.',
+    'The model has changed since: Check Again.':
+        'El modelo ha cambiado desde entonces: pulsa Comprobar otra vez.',
+    'This problem is not of one place of the model.':
+        'Este problema no es de un sitio concreto del modelo.',
+    'This boundary does not divide a region yet: its ends have to meet another boundary.':
+        'Este contorno todavía no divide ninguna región: sus extremos tienen que llegar a otro contorno.',
+    '    The stage did not converge with its whole strength (F = 1): these trials say whether it does with a factor below 1.':
+        '    La fase no ha convergido con toda su resistencia (F = 1): estos ensayos dicen si converge con un factor menor que 1.',
+    'the iterations ran out': 'se acabaron las iteraciones',
+    'a point could not be updated': 'un punto no se pudo actualizar',
+    'the tangent is singular': 'la tangente es singular',
+    'the line search failed': 'falló la búsqueda lineal',
+    'the regularized path failed': 'falló el camino regularizado',
+    'at (%.5g, %.5g) %s': 'en (%.5g, %.5g) %s',
 }

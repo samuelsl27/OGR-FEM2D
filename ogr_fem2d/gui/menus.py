@@ -67,7 +67,7 @@ MENUS = {
                  "ssr_area_exclusion", "ssr_area_move", "ssr_area_delete", "-", "stages_table",
                  "stage_insert",
                  "stage_rename", "stage_delete", "stage_summary", "-",
-                 "compute", "interpret", "report", "-", "laboratory_test"),
+                 "check_model", "compute", "interpret", "report", "-", "laboratory_test"),
     "View": ("zoom_all", "zoom_in", "zoom_out", "zoom_window", "pan", "limits", "-",
              "previous_stage", "next_stage", "-", "show_grid", "show_mesh", "show_ruler", "-",
              "display_options", "show_toolbar"),

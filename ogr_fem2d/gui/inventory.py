@@ -143,6 +143,7 @@ MAPPED = {
     "scale_boundary": "boundary_edit",
     "convert_boundary": "boundary_edit",
     "edit_coordinates": "boundary_edit",
+    "check_model": "project_validate",
     "compute": "analysis_run",
     "interpret": "results_open",
     "report": "results_report",

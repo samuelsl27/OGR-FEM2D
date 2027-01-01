@@ -27,8 +27,8 @@ from typing import Optional
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import (QDialog, QFileDialog, QInputDialog, QLabel, QMainWindow, QMenu,
-                               QMessageBox, QStackedWidget, QTabBar, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QInputDialog, QLabel, QMainWindow,
+                               QMenu, QMessageBox, QStackedWidget, QTabBar, QVBoxLayout, QWidget)
 
 from ogr_core.api import OgrApiError
 from ogr_core.units import Quantity as Q
@@ -42,7 +42,7 @@ from ogr_ui.widgets.status_bar import OgrStatusBar
 from ..api.ops.project import mesh_state
 from ..model import model as md
 from . import i18n as fem_i18n
-from . import menus, navigation, units
+from . import menus, navigation, problems, units
 from .canvas import controller as tc
 from .assign_panel import AssignPanel
 from .canvas.view import ModelView
@@ -198,6 +198,7 @@ class MainWindow(QMainWindow):
         self._mk("redo", "Redo", self.act_redo, "redo", "Ctrl+Y")
         self._mk("window_main", "Model", self.act_front, None)
         self._mk("window_compute", "Calculation", self.act_compute_window, None)
+        self._mk("check_model", "Check Model...", lambda: self.check_model(), None)
         self._mk("compute", "Compute", self.act_compute, "compute", "F9")
         self._mk("interpret", "Interpret", self.act_interpret, "interpret", "F10")
         self._mk("report", "Report...", self.act_report, "info_viewer", "F11")
@@ -482,7 +483,7 @@ class MainWindow(QMainWindow):
             disabled_reasons.gate(self._actions[key], has, tr("There is no model: File > New."))
         m = self.session.model
         self.analysis_label.setText(self.analysis_text())
-        for key in ("project_settings", "solver_settings", "ssr_settings", "report",
+        for key in ("project_settings", "solver_settings", "ssr_settings", "report", "check_model",
                     "statistics_settings", "random_variables",
                     "dynamic_settings", "dynamic_stages", "time_functions", "dynamic_loads",
                     "dynamic_boundaries", "history_points", "natural_frequencies",
@@ -558,6 +559,15 @@ class MainWindow(QMainWindow):
                               if has else tr("There is no model: File > New."))
         self.view.length_factor = units.length_factor(m)
         state = None if m is None else mesh_state(m)
+        #: what a drawing still has to finish (spec 040, D8): said on the status
+        #: bar, and its boundaries marked on the canvas; asked when the mesh is
+        #: not of this geometry (with one that is, there is nothing of it)
+        self.unfinished = [] if m is None or state == "current" or not m.boundaries else [
+            {"rule": p.rule, "where": p.where, "message": p.message} for p in md.problems(m)
+            if p.rule in md.DRAWING_RULES]
+        self.view.loose = tuple(dict.fromkeys(
+            found[1] for p in self.unfinished if p["rule"] == "dangling"
+            for found in [problems.target(m, p["where"])] if found and found[0] == "boundary"))
         disabled_reasons.gate(self._actions["mesh_reset"], state not in (None, "none"),
                               tr("There is no mesh."))
         self.view.mesh_stale = state == "stale"
@@ -577,6 +587,9 @@ class MainWindow(QMainWindow):
             win.note_state()
         if "draw_arc" in self._actions:
             self.refresh_tools()
+        dlg = getattr(self, "_problems_dialog", None)
+        if dlg is not None:
+            dlg.note_model(m)
         self._fill_stage_tabs(m)
         self.view.set_model(m, self.stage_tabs.currentIndex() if m is not None else 0)
         ids = {b.id for b in m.boundaries} if m is not None else set()
@@ -603,6 +616,8 @@ class MainWindow(QMainWindow):
         m = self.session.model
         if m is None:
             return ""
+        if self.unfinished:                                # spec 040, D8
+            return tr("The drawing is not finished: %s") % problems.first_text(self.unfinished)
         state = mesh_state(m)
         if state == "none":
             return tr("No mesh: Mesh > Discretize and Mesh")
@@ -1464,7 +1479,7 @@ class MainWindow(QMainWindow):
         try:
             got = self.session.call("mesh_discretize")
         except OgrApiError as err:
-            return fem_i18n.say(getattr(err, "message", str(err)))
+            return self._said_refusal(err, tr("Not meshed: %s"))
         points = {tuple(p) for s in got["segments"] for p in s["nodes"]}
         self.view.show_discretization(sorted(points))
         self.statusBar().showMessage(
@@ -1482,7 +1497,7 @@ class MainWindow(QMainWindow):
         try:
             job = self.session.call("mesh_generate", background=True)["job_id"]
         except OgrApiError as err:
-            return self._said_refusal(err)
+            return self._said_refusal(err, tr("Not meshed: %s"))
         dlg = TaskProgressDialog(self, tr("Meshing"), on_cancel=lambda: self.session.call(
             "job_cancel", job_id=job, grace_s=0.0))
         dlg.lbl_status.setText(tr("Meshing..."))
@@ -1534,22 +1549,81 @@ class MainWindow(QMainWindow):
         st = self.session.call("job_get", job_id=job)
         return str(st.get("error") or st.get("log_tail") or st.get("state"))
 
-    def _said_refusal(self, err) -> str:
-        text = fem_i18n.say(getattr(err, "message", str(err)))
-        self.statusBar().showMessage(text, 10000)
+    def _said_refusal(self, err, template: str = "%s") -> str:
+        """A refusal, on the status bar, naming the object of the model that
+        causes it (RF-11, RF-12); with its problems, their list too (spec
+        040, D7), unless a dialog is open in front: it says the text."""
+        found = (getattr(err, "details", None) or {}).get("problems") or []
+        if found and not isinstance(found[0], dict):
+            found = []
+        if found:
+            text = template % problems.first_text(found)
+        else:
+            text = template % fem_i18n.say(getattr(err, "message", str(err)))
+            hint = getattr(err, "hint", None)
+            text += f" {fem_i18n.say(hint)}" if hint and template != "%s" else ""
+        self.statusBar().showMessage(text, 15000)
+        if found and QApplication.activeModalWidget() is None:
+            self.show_problems(found, [], template % "")
         return text
 
+    # ------------------------------------------------------------ the problems (spec 040, D7)
+    @property
+    def problems_dialog(self):
+        """The window of the problems, made the first time it is asked for."""
+        if getattr(self, "_problems_dialog", None) is None:
+            from .dialogs.problems import ProblemsDialog
+            self._problems_dialog = ProblemsDialog(self)
+        return self._problems_dialog
+
+    def show_problems(self, found: list, warnings: list, refused: str = "") -> None:
+        dlg = self.problems_dialog
+        dlg.put(found, warnings, self.session.model, refused.strip().rstrip(":") + "."
+                if refused.strip() else "")
+        dlg.show()
+        dlg.raise_()
+
+    def off_thread(self, fn, title: str):
+        """``fn()`` off the window's thread, with the window alive and a
+        Cancel (``ogr_ui.background.run_task``; spec 040, D7 and D20); None
+        when it was cancelled. Without a display, here."""
+        from ogr_ui import background
+        try:
+            return background.run_task(self, lambda _progress: fn(), title)
+        except background.TaskCancelled:
+            self.statusBar().showMessage(tr("Cancelled."), 5000)
+            return None
+
+    def _checked(self):
+        """What the start of a calculation would refuse of the model shown,
+        and its warnings, off the window's thread (the field of a big model
+        takes its time): worked out once per model, as ``start_problems`` and
+        ``start_warnings`` of the workspace. None when it was cancelled."""
+        from ..api.workspace import start_problems, start_warnings
+        held = self.session.handle.project
+        return self.off_thread(
+            lambda: ([{"rule": p.rule, "where": p.where, "message": p.message}
+                      for p in start_problems(held)], start_warnings(held)),
+            tr("Checking the model"))
+
+    def check_model(self) -> Optional[tuple]:
+        """Analysis > Check Model: the problems a calculation would be
+        refused for, and the warnings, in their window; ``(problems,
+        warnings)``, or None."""
+        if self.session.model is None:
+            return None
+        got = self._checked()
+        if got is not None:
+            self.show_problems(*got)
+        return got
+
     def act_discretize(self) -> None:
-        refused = self.discretize()
-        if refused:
-            self.statusBar().showMessage(refused, 10000)
+        self.discretize()
 
     def act_mesh(self) -> None:
         """Both steps at once."""
         if self.session.model is not None and self.discretize() is None:
             self.mesh()
-        elif self.session.model is not None:
-            self.act_discretize()
 
     def act_mesh_reset(self) -> None:
         self._do("mesh_reset")
@@ -1602,18 +1676,7 @@ class MainWindow(QMainWindow):
     def _said_compute_refusal(self, err) -> str:
         """A refusal to calculate, naming the object of the model that
         causes it (RF-11, RF-12)."""
-        from .problems import problem_text
-        found = (getattr(err, "details", None) or {}).get("problems") or []
-        if found:
-            text = tr("Not calculated: %s") % problem_text(found[0])
-            if len(found) > 1:
-                text += " " + tr("(and %d more problems)") % (len(found) - 1)
-        else:
-            text = tr("Not calculated: %s") % fem_i18n.say(getattr(err, "message", str(err)))
-            hint = getattr(err, "hint", None)
-            text += f" {fem_i18n.say(hint)}" if hint else ""
-        self.statusBar().showMessage(text, 15000)
-        return text
+        return self._said_refusal(err, tr("Not calculated: %s"))
 
     def act_compute(self) -> None:
         self.compute()

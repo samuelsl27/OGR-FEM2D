@@ -290,6 +290,9 @@ class ModelView(QGraphicsView):
 
     # ------------------------------------------------------------ selection (spec 037)
     SELECTION_COLOUR = "#f08c00"
+    #: a boundary that divides nothing yet: the ids are put by the window (spec 040, D8)
+    LOOSE_COLOUR = "#c92a2a"
+    loose: tuple = ()
 
     def set_selection(self, ids) -> None:
         """Draw the boundaries ``ids`` as selected (over the model)."""
@@ -399,6 +402,11 @@ class ModelView(QGraphicsView):
             item = QGraphicsPathItem(_path(paths.boundary_line(b), False))
             pen = kind_pen(b.kind)
             pen.setColor(self.tone(pen.color()))
+            if b.id in self.loose:                 # it divides nothing yet (spec 040, D8)
+                pen.setStyle(Qt.PenStyle.DashLine)
+                pen.setColor(self.tone(QColor(self.LOOSE_COLOUR)))
+                item.setToolTip(tr("This boundary does not divide a region yet: its ends have to "
+                                   "meet another boundary."))
             item.setPen(pen)
             item.setData(0, ("boundary", b.id))
             item.setZValue(2)

@@ -20,6 +20,8 @@ from __future__ import annotations
 
 from ogr_core.messages import MessageSpec, as_nested, coded
 
+from ..engine.reference.thermal_warnings import WARNINGS
+
 
 def _spec(code: str, english: str, **kw) -> MessageSpec:
     return MessageSpec(code, english, **kw)
@@ -1067,7 +1069,19 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "elastic (spec 009, D12)"),
 ]
 
-REPORT_MESSAGES = {s.code: s for s in _ENTRIES}
+# the warnings of the heat, whose sentences are the engine's (spec 040, D11)
+REPORT_MESSAGES = {**{s.code: s for s in _ENTRIES}, **WARNINGS}
+
+
+def thermal_warnings(notes: dict) -> list:
+    """The warnings of the heat of a stage, from the notes of its results:
+    each with its code, or the sentence alone when the file is from before
+    v0.0.203 (or the code is not known)."""
+    said = list(notes.get("warnings") or [])
+    codes = list(notes.get("warning_codes") or [])
+    return [say(codes[k][0], **codes[k][1])
+            if k < len(codes) and codes[k][0] in REPORT_MESSAGES else w
+            for k, w in enumerate(said)]
 
 
 def say(code: str, **args):

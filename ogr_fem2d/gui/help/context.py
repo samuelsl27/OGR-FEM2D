@@ -45,6 +45,7 @@ DIALOG_TOPICS = {
     # spec 037 (D15, D16): the display options and the limits
     "DisplayOptionsDialog": "model", "LimitsDialog": "model", "ValuesDialog": "model",
     "MeshSetupDialog": "mesh", "SolverSettingsDialog": "compute", "ComputeWindow": "compute",
+    "ProblemsDialog": "compute",
     # materials and laws
     "MaterialsDialog": "calc-plastic", "VariationsDialog": "calc-elastic",
     "LaboratoryDialog": "calc-advanced", "UbiquitousDialog": "calc-advanced",

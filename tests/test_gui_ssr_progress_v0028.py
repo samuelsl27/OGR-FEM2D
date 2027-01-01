@@ -90,7 +90,9 @@ class TestTheTrialsSeen:
             want = [f"trial {k}: F = {t.factor:.6g} " + ("converges" if t.converged
                                                          else "does not converge")
                     for k, t in enumerate(s.trials, 1)]
-            assert said == want, (said, want)
+            # each with why it stopped, when it did not converge (spec 040, D10)
+            assert [line.split(": the ")[0] for line in said] == want, (said, want)
+            assert all((": the " in line) != t.converged for line, t in zip(said, s.trials)), said
             assert f"Strength reduction: F = {s.factor:.4g} (found)." in win.summary_text()
 
     def test_the_last_trial_and_the_interval(self):

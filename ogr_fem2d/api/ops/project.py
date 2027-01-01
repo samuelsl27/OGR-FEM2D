@@ -56,10 +56,16 @@ def _one_of(value, options, kind: str) -> str:
 
 
 def mesh_state(m: md.Model) -> str:
-    """``none``, ``stale`` (of another geometry or settings) or ``current``."""
+    """``none``, ``stale`` (of another geometry or settings) or ``current``.
+    With a drawing that is not finished (a boundary that divides nothing
+    yet, a region without material) there is no geometry to compare: the
+    mesh is of another one, ``stale`` (spec 040, D8)."""
     if m.mesh is None:
         return "none"
-    return "current" if m.mesh.source == translate.source_of(m) else "stale"
+    try:
+        return "current" if m.mesh.source == translate.source_of(m) else "stale"
+    except md.ModelError:
+        return "stale"
 
 
 def summary_of(handle) -> dict:

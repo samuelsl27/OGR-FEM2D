@@ -57,7 +57,7 @@ from ogr_core.messages import as_nested
 from ..engine.reference.anisotropic import ELASTIC_LAWS
 from ..model import model as md
 from ..model import translate
-from ..model.report_messages import part, say, word
+from ..model.report_messages import part, say, thermal_warnings, word
 
 
 #: the quantities whose extremes the report gives, stage by stage
@@ -1097,7 +1097,7 @@ def _thermal(m: md.Model, opened) -> Section | None:
             if "latent" in b:                                  # spec 033 (D16)
                 rows.append((say("fem.report.thermal_latent", stage=label),
                              say("fem.report.thermal_latent.value", latent=_n(b["latent"]))))
-            for w in n.get("warnings", []):
+            for w in thermal_warnings(n):
                 rows.append((say("fem.report.thermal_warning", stage=label), w))
             strain = d.get("strain")
             if strain is not None and np.isfinite(strain).any():

@@ -109,6 +109,7 @@ from . import loads
 from .dynamics import SHAPES, TimeFunction, element_masses
 from .lu import factorised
 from .quadrature import mass_rule
+from .thermal_warnings import warning
 
 #: Picard's defaults (D15), shown with the result
 TOLERANCE = 1.0e-4
@@ -761,10 +762,8 @@ def steady(system: ThermalSystem, t: float = 0.0, tolerance: float = TOLERANCE,
                 result.converged = True
                 break
         if not result.converged and asm.surface:
-            result.warnings.append(
-                f"the surface energy balance: Picard did not converge in {max_iterations} passes "
-                f"(last change {changes[-1]:.3g} C, tolerance {tolerance:g} C): its "
-                "temperatures are not valid (spec 035, D20)")
+            result.warnings.append(warning(
+                "surface_steady", passes=max_iterations, change=changes[-1], tolerance=tolerance))
     result.iterations, result.changes = [iterations], changes
     residual = big_k @ temperature - f - (f_s if f_s is not None else 0.0)
     reactions = {int(i): float(residual[i]) for i in fixed_idx}
@@ -887,11 +886,8 @@ def _say_peclet(system: ThermalSystem, result: ThermalResult) -> None:
     over = int(np.sum(p > 1.0))
     result.peclet = (float(p[e]), centres[e], over)
     if over:
-        result.warnings.append(
-            f"the advection: the cell Peclet number rho_w c_w |q| h / (2 k) passes 1 in {over} "
-            f"element(s), the largest {p[e]:.4g} at ({centres[e][0]:.6g}, {centres[e][1]:.6g}): "
-            "there Galerkin's temperatures may oscillate (spec 034, D9: deduced in one dimension "
-            "with linear elements); smaller elements along the flow do not")
+        result.warnings.append(warning(
+            "peclet", elements=int(over), largest=p[e], x=centres[e][0], y=centres[e][1]))
 
 
 def _devices_start(asm: "Assembly", result: ThermalResult) -> None:
@@ -950,12 +946,8 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
     if not lumped:
         b, (bx, by) = bound_at(system, theta)
         if sizes.min() < b:
-            result.warnings.append(
-                f"the shortest step, {sizes.min():.6g} s, is below the bound of the consistent "
-                f"capacity, {b:.6g} s, of the element at ({bx:.6g}, {by:.6g}) (rho c e^2 / 6 k "
-                "theta, e its shortest side: an estimate of one dimension): where the "
-                "temperature changes fast in such an element it may go beyond those of the "
-                "data; the lumped capacity, smaller elements there, or longer steps, do not")
+            result.warnings.append(warning(
+                "short_step", step=sizes.min(), bound=b, x=bx, y=by))
     balance = {"fixed": 0.0, "convection": 0.0, "flux": 0.0, "source": 0.0}
     if asm.advection_matrix is not None:
         balance["advection"] = 0.0                       # spec 034, D10
@@ -1085,11 +1077,9 @@ def transient(system: ThermalSystem, initial: np.ndarray, start: float, end: flo
         t, parts0 = t1, parts1
         if not converged:
             result.converged = False
-            what = "the surface energy balance" if asm.surface else "k(T)"
-            result.warnings.append(
-                f"{what}: Picard did not converge at t = {t1:.6g} s in {max_iterations} passes "
-                f"(last change {changes[-1]:.3g} C, tolerance {tolerance:g} C): the stage stops "
-                "there and its temperatures are not valid")
+            result.warnings.append(warning(
+                "picard_surface" if asm.surface else "picard_k", time=t1, passes=max_iterations,
+                change=changes[-1], tolerance=tolerance))
             break
     stored1 = float(ones @ (big_c @ np.where(asm.domain, temperature, 0.0)))
     balance["stored"] = stored1 - stored0
@@ -1341,29 +1331,19 @@ def _enthalpy_transient(system: ThermalSystem, asm: "Assembly", initial, start, 
         t = t1
         if not converged:
             result.converged = False
-            result.warnings.append(
-                f"the phase change: NCZ did not converge at t = {t1:.6g} s in {max_iterations} "
-                f"passes (tolerance {tolerance:g} C; Tubini et al. 2021 prove its convergence "
-                "for finite volumes, not for every element: spec 033, D4): the stage stops "
-                "there and its temperatures are not valid")
+            result.warnings.append(warning(
+                "ncz", time=t1, passes=max_iterations, tolerance=tolerance))
             break
     end_t = np.where(asm.domain, temperature, 0.0)
     balance["stored"] = float(np.sum(ent.value(end_t))) - stored0
     balance["latent"] = float(np.sum(ent.latent(end_t))) - latent0
     if lagging:
         worst = max(c for _t, c in lagging)
-        result.warnings.append(
-            f"{'the conductivity or the surface balance' if asm.surface else 'the conductivity'}: "
-            f"in {len(lagging)} step(s), the first at t = {lagging[0][0]:.6g} "
-            f"s, Picard did not settle in {max_iterations} passes (largest last change "
-            f"{worst:.3g} C, tolerance {tolerance:g} C); those steps keep the conductivity of "
-            "their last pass, and the energy is conserved all the same (Tubini et al. 2021, "
-            "ap. C; spec 033, D4)")
+        result.warnings.append(warning(
+            "lagging_surface" if asm.surface else "lagging_k", steps=len(lagging),
+            time=lagging[0][0], passes=max_iterations, change=worst, tolerance=tolerance))
     if coldest < ent.lowest:
-        result.warnings.append(
-            f"the temperature fell to {coldest:.6g} C, below {ent.lowest:.6g} C, where the "
-            "apparent capacity by components may be negative (spec 033, plan): the enthalpy "
-            "is not monotonic there")
+        result.warnings.append(warning("too_cold", coldest=coldest, lowest=ent.lowest))
     result.balance = balance
     result.reactions = reactions
     result.temperature = temperature

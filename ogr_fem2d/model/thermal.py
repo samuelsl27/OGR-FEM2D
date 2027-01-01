@@ -1251,7 +1251,11 @@ def _said(s: md.ThermalSettings, r: th.ThermalResult) -> dict:
     out = {"converged": bool(r.converged), "iterations": max(r.iterations, default=0),
            "tolerance": float(s.tolerance), "max_iterations": int(s.max_iterations),
            "balance": {k: float(v) for k, v in r.balance.items()},
-           "warnings": list(r.warnings)}
+           "warnings": [str(w) for w in r.warnings],
+           # each with its code and values, to say it in the reader's language
+           # (spec 040, D11); a file before has only the sentences
+           "warning_codes": [[getattr(w, "code", ""), dict(getattr(w, "args", {}))]
+                             for w in r.warnings]}
     if not r.converged:
         out["changes"] = [float(c) for c in r.changes[-10:]]
     if r.enthalpy:

@@ -53,7 +53,9 @@ RULE_TEXT = {
                      "with x growing (or falling) from one to the next: Groundwater.",
     "water": "The water of a material or of the model is not well given: Groundwater.",
     "grid": "The grid of pressures is not well given: Groundwater.",
-    "liner_property": "A liner property is not well given: Support > Liner Properties.",
+    "liner_property": "A liner property is not well given: its components need E, ν and a thickness "
+                      "(or an area and an inertia), and the J of a geosynthetic counts only with "
+                      "Geosynthetic chosen in Beam: Support > Liner Properties.",
     "liner": "A liner is not well given: Support > Liners.",
     "bolt_property": "A bolt property is not well given: Support > Bolt Properties.",
     "bolt": "A bolt is not well given: Support > Edit Bolt.",
@@ -138,6 +140,56 @@ RULE_TEXT = {
     "assignment_outside": "An assignment point is in no region.",
 }
 
+# the rules of the mesher that a user meets: the settings of Mesh Setup and the
+# regions of a mapped mesh (spec 040, D9; until v0.0.203 they were said in English)
+RULE_TEXT.update({
+    "mesh_kind": "The kind of mesh is not one the program knows: Mesh > Mesh Setup.",
+    "element_kind": "The element does not go with this mesh: quadrilaterals are only of a mapped "
+                    "mesh: Mesh > Mesh Setup.",
+    "quality_bound": "The quality bound B is not one the mesher takes (√2 or more, and only in a "
+                     "graded or uniform mesh): Mesh > Mesh Setup.",
+    "uniform_size": "The size of the elements is missing or is not well given: «Element size» or "
+                    "«Number of elements» in Mesh > Mesh Setup.",
+    "max_size": "The largest size is not a length above 0, or is not of this kind of mesh: Mesh > "
+                "Mesh Setup.",
+    "graded_nodes": "The number of nodes of the boundaries is missing or is not enough: «Nodes on "
+                    "the external» (or «Nodes on the excavations») in Mesh > Mesh Setup.",
+    "window": "A refinement window is not well given: Mesh > Mesh Setup.",
+    "mapped_region": "A mapped mesh needs regions of four sides and no hole: divide this one into "
+                     "blocks with material boundaries, or choose a graded mesh in Mesh > Mesh "
+                     "Setup.",
+    "mapped_divisions": "The opposite sides of a block of a mapped mesh take the same divisions, "
+                        "and two sides here have others: Mesh > Segment Divisions.",
+})
+
+#: where a message says more than its rule: its datum and the dialog where it is given,
+#: with its numbers (spec 040, D9): rule -> (what the message says, the sentence)
+SAID = {
+    "field": (
+        (re.compile(r"y = (\S+) is above the surface (\S+)$"),
+         "A point of the model, at y = %s m, is above the surface of the field stress, %s m: give "
+         "the surface of the ground in Loading > Field Stress."),
+        (re.compile(r"needs its K and Kz"),
+         "The field stress with the real ground surface needs the K and the Kz of the material: "
+         "Properties > Define Materials."),
+        (re.compile(r"weighs saturated is not taken"),
+         "With the real ground surface, a material whose water comes from the finite-element flow "
+         "cannot weigh saturated: Properties > Define Materials.")),
+    "liner_property": (
+        (re.compile(r"no axial stiffness J yet"),
+         "A geosynthetic needs its stiffness J: Support > Liner Properties."),
+        (re.compile(r"component (\d+) has no E or nu yet"),
+         "Its component %s has no E or no ν. Give them or, when it is a geosynthetic, choose "
+         "Geosynthetic in Beam: Support > Liner Properties.")),
+    "assignment_outside": (
+        (re.compile(r"lies in no region with an assignment$"),
+         "This region has no material yet: assign one to it first, in Properties > Assign "
+         "Properties."),),
+    "mesh": (
+        (re.compile(r"^the model has no mesh$"),
+         "The model has no mesh yet: Mesh > Discretize and Mesh."),),
+}
+
 #: the words a problem names the model's objects with, as the reader says them
 _WHERE = (
     (re.compile(r"^the region with outline through (.*)$"), "the region with outline through %s"),
@@ -169,6 +221,7 @@ _PLAIN = {"model": "the model", "settings": "the mesh settings",
 
 
 def where_text(where: str) -> str:
+    where = where.split(" [mesher: ")[0]
     for pattern, template in _WHERE:
         found = pattern.match(where)
         if found:
@@ -176,8 +229,55 @@ def where_text(where: str) -> str:
     return tr(_PLAIN[where]) if where in _PLAIN else where
 
 
+def what_text(problem: dict) -> str:
+    """What is wrong and where it is put right, in the reader's language:
+    the sentence of its message when there is one (``SAID``), or its rule's."""
+    rule, message = problem.get("rule", ""), str(problem.get("message", ""))
+    for pattern, template in SAID.get(rule, ()):
+        found = pattern.search(message)
+        if found:
+            return tr(template) % found.groups() if found.groups() else tr(template)
+    return tr(RULE_TEXT[rule]) if rule in RULE_TEXT else message
+
+
 def problem_text(problem: dict) -> str:
     """``where: what``, in the reader's language."""
-    rule = problem.get("rule", "")
-    what = tr(RULE_TEXT[rule]) if rule in RULE_TEXT else problem.get("message", "")
-    return f"{where_text(problem.get('where', ''))}: {what}"
+    return f"{where_text(problem.get('where', ''))}: {what_text(problem)}"
+
+
+def first_text(problems: list) -> str:
+    """The first of ``problems`` and how many more there are, for the
+    status bar; the rest is in Analysis > Check Model (spec 040, D7)."""
+    text = problem_text(problems[0])
+    if len(problems) > 1:
+        text += " " + tr("(and %d more: Analysis > Check Model)") % (len(problems) - 1)
+    return text
+
+
+_BOUNDARY = re.compile(r"boundary '([^']*)'")
+_POINT = re.compile(r"\((-?[\d.e+-]+), (-?[\d.e+-]+)\)")
+_ITEM = re.compile(r"^(condition|load|liner|flow condition|thermal condition|discharge section) "
+                   r"(\d+)")
+
+
+def target(m, where: str):
+    """What of the model ``where`` names, to show it: ``("boundary", id)``
+    or ``("point", (x, y))``; None for what is not at one place."""
+    found = _BOUNDARY.search(where)
+    if found and m.boundary(found.group(1)) is not None:
+        return "boundary", found.group(1)
+    found = _ITEM.match(where)
+    if found:
+        lists = {"condition": m.conditions, "load": m.loads, "liner": m.liners,
+                 "flow condition": m.flow_conditions, "thermal condition": m.thermal_conditions,
+                 "discharge section": ()}[found.group(1)]
+        k = int(found.group(2))
+        x = lists[k] if k < len(lists) else None
+        span = getattr(x, "span", None) or getattr(x, "target", None)
+        bid = getattr(span, "boundary", None)
+        if bid is not None and m.boundary(bid) is not None:
+            return "boundary", bid
+        at = getattr(x, "vertex", None) or getattr(x, "point", None)
+        return None if at is None else ("point", (float(at[0]), float(at[1])))
+    found = _POINT.search(where)
+    return None if found is None else ("point", (float(found.group(1)), float(found.group(2))))

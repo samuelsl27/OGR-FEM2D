@@ -53,6 +53,7 @@ from ogr_ui.i18n import tr
 from .. import api
 from ..results import calculate as calc
 from ..results import store
+from . import units
 from .problems import problem_text
 
 #: how often a running job is asked where it is (ms)
@@ -333,11 +334,36 @@ class ComputeWindow(QDialog):
                 self._done_up_to(job, total)
                 self._say(job, tr("Strength reduction on stage %s: searching the factor...")
                           % (prog.get("stage_name") or prog.get("stage", "")))
-        logged = self._ssr_logged.get(job, 0)
+                if prog.get("ssr_stage_solved") is False:
+                    # spec 040, D10: what its trials are when the stage did not converge
+                    self._say(job, tr("    The stage did not converge with its whole strength (F = "
+                                      "1): these trials say whether it does with a factor below "
+                                      "1."))
+        logged, stops = self._ssr_logged.get(job, 0), prog.get("ssr_stops") or []
         for k, (factor, converged) in enumerate(heard[logged:], logged + 1):
             self._say(job, tr("    trial %d: F = %.6g converges") % (k, factor) if converged
-                      else tr("    trial %d: F = %.6g does not converge") % (k, factor))
+                      else tr("    trial %d: F = %.6g does not converge") % (k, factor)
+                      + self.stop_text(stops[k - 1] if k <= len(stops) else None))
         self._ssr_logged[job] = max(logged, len(heard))
+
+    #: why a trial stopped, as the engine says it (``strength_reduction.CAUSES``)
+    STOPS = {"iterations": "the iterations ran out",
+             "point": "a point could not be updated",
+             "tangent": "the tangent is singular",
+             "line_search": "the line search failed",
+             "regularized": "the regularized path failed"}
+
+    def stop_text(self, stop: Optional[dict]) -> str:
+        """Why and where a trial that did not converge stopped (spec 040,
+        D10), in the units shown; nothing when it is not known."""
+        if not stop or not stop.get("cause"):
+            return ""
+        text = f": {tr(self.STOPS.get(stop['cause'], stop['cause']))}"
+        if stop.get("place"):
+            m = self.session.model
+            x, y = units.to_user(m, stop["place"])
+            text += " " + tr("at (%.5g, %.5g) %s") % (x, y, units.length_label(m))
+        return text + (f", {stop['material']}" if stop.get("material") else "")
 
     def _samples(self, job: str, prog: dict) -> None:
         """Log the samples of the probabilistic analysis heard since the

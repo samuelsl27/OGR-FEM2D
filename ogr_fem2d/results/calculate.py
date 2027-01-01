@@ -179,6 +179,11 @@ class Progress:
     trials: int = 0
     lower: float | None = None
     upper: float | None = None
+    #: of one that did not converge (spec 040, D10): why, as ``Row.cause``, the
+    #: fraction of the load it reached, where it stopped (x, y) and the material there
+    cause: str = ""
+    place: tuple | None = None
+    material: str = ""
     #: of the probabilistic analysis (spec 027): the sample (its number,
     #: from 1), how many are done of how many, how many failed so far, its
     #: state, and the seconds the base took (at the start)
@@ -468,7 +473,7 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                                   "from the end of the stage before theirs")
             else:
                 done = _strength_reduction(w, m, engine, ssr, before_ssr, variant, g, mesh,
-                                           recovered, tell, should_stop)
+                                           recovered, tell, should_stop, k > ssr.stage)
         stats = ("", "")
         if m.statistics.active:
             if status == store.CANCELLED or done[0] == store.CANCELLED:
@@ -543,18 +548,27 @@ def _ssr_input(m: md.Model, engine):
 
 
 def _strength_reduction(w, m, engine, ssr, before, variant, g, mesh, recovered, tell,
-                        should_stop) -> tuple:
-    """The SSR of the model written in ``/ssr``: (status, factor, why)."""
+                        should_stop, solved: bool = True) -> tuple:
+    """The SSR of the model written in ``/ssr``: (status, factor, why).
+    ``solved``: whether its stage converged with its whole strength, said
+    with its start (when it did not, the trials say whether a factor below 1
+    does: spec 040, D10)."""
     stage = m.stages[ssr.stage]
     heard: list[tuple[float, bool]] = []
-    tell(SSR_STARTED, ssr.stage)
+    of_stage = engine.stages[ssr.stage].element_material
+    table = engine.element_material if of_stage is None else of_stage
+    tell(SSR_STARTED, ssr.stage, solved=solved)
 
     def on_trial(run) -> None:
         heard.append((run.row.factor, run.row.converged))
         ok = [f for f, c in heard if c]
         bad = [f for f, c in heard if not c]
+        e = run.row.element
         tell(SSR_TRIAL, ssr.stage, factor=run.row.factor, converged=run.row.converged,
-             trials=len(heard), lower=max(ok) if ok else None, upper=min(bad) if bad else None)
+             trials=len(heard), lower=max(ok) if ok else None, upper=min(bad) if bad else None,
+             cause=run.row.cause, place=run.row.place, reached=run.row.reached,
+             material=m.materials[table[e]].name or m.materials[table[e]].id
+             if e is not None and table[e] < len(m.materials) else "")
 
     elastic = sum(ssr.elastic)
     said = (engine.stages[ssr.stage].max_iterations, sr.material_changes(engine, ssr.stage))

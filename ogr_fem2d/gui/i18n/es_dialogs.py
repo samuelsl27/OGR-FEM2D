@@ -606,7 +606,6 @@ ES = {
         "Cerrar para el cálculo en marcha: sus resultados no estarán completos.",
     "Stop it and Close": "Pararlo y cerrar",
     "Not calculated: %s": "No calculado: %s",
-    "(and %d more problems)": "(y %d problemas más)",
     "There is no mesh: Mesh > Discretize and Mesh.": "No hay malla: Malla > Discretizar y mallar.",
     "The mesh is of another geometry: Mesh > Discretize and Mesh.":
         "La malla es de otra geometría: Malla > Discretizar y mallar.",

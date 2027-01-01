@@ -51,15 +51,15 @@ Cada test lleva su cabecera, tiene dientes (falla antes y pasa después) y no us
 
 ## Parte B — v0.0.203: los mensajes
 
-- [ ] T12. `refresh` no lanza con un dibujo a medias; la barra y el trazo del contorno suelto (D8); el test de la
+- [x] T12. `refresh` no lanza con un dibujo a medias; la barra y el trazo del contorno suelto (D8); el test de la
   corona de STR-02.
-- [ ] T13. La ventana de problemas, Analysis > Check Model (D7), con `start_problems` y
+- [x] T13. La ventana de problemas, Analysis > Check Model (D7), con `start_problems` y
   `start_warnings` (038, D24), fuera del hilo de la ventana.
-- [ ] T14. El cálculo y el mallado rechazados la abren (D7); sus tests con I-14 (24 esquinas), I-32 e I-41.
-- [ ] T15. Las frases con el dato y su diálogo (D9): I-42, I-63, I-66, I-70.
-- [ ] T16. El registro del SSR (D10): no ensayar sin la fase base, y el sitio de cada ensayo que falla.
-- [ ] T17. Los avisos térmicos con código (D11), su catálogo y su traducción; un `.h5` viejo se sigue leyendo.
-- [ ] T18. El changelog; la suite; el commit.
+- [x] T14. El cálculo y el mallado rechazados la abren (D7); sus tests con I-14 (24 esquinas), I-32 e I-41.
+- [x] T15. Las frases con el dato y su diálogo (D9): I-42, I-63, I-66, I-70.
+- [x] T16. El registro del SSR (D10): no ensayar sin la fase base, y el sitio de cada ensayo que falla.
+- [x] T17. Los avisos térmicos con código (D11), su catálogo y su traducción; un `.h5` viejo se sigue leyendo.
+- [x] T18. El changelog; la suite; el commit.
 
 ## Parte C — v0.0.204: los diálogos
 

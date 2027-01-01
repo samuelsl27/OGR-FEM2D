@@ -438,4 +438,6 @@ ES = {
         'Resta a los valores de la fase mostrada los de otra fase, antes de calcular la magnitud: el desplazamiento entre las dos, el cambio de tensión; la leyenda y las consultas lo dicen.',
     'Every stage in a table: its name, its time in the unit of the project, consolidation and dynamic; insert before or after, and delete.':
         'Todas las fases en una tabla: su nombre, su tiempo en la unidad del proyecto, consolidación y dinámica; insertar antes o después, y borrar.',
+    'Lists everything the model still needs before it can be calculated, with the menu where each thing is put right, and the warnings that do not stop it.':
+        'Enumera todo lo que le falta al modelo para poder calcularse, con el menú donde se arregla cada cosa, y los avisos que no lo impiden.',
 }

@@ -79,7 +79,7 @@ class TestTheDialog:
             assert not dlg.mesh_button.isEnabled()          # discretize first
             assert dlg.nodes.value() == 0 and dlg.nodes.text() == "(to be given)"
             dlg.do_discretize()
-            assert "boundary_nodes" in dlg.error.text() and not dlg.mesh_button.isEnabled()
+            assert "«Nodes on the external»" in dlg.error.text() and not dlg.mesh_button.isEnabled()
             assert w.session.model.mesh is None
         finally:
             _close(w)

@@ -105,8 +105,10 @@ def run_calculation(ctx):
 
     recent: list = []                 # [stage, increment, iteration, residual], the last RECENT
     trials: list = []                 # [factor, converged] of every trial of the SSR heard
+    stops: list = []                  # where and why each one stopped (spec 040, D10), or None
     samples: list = []                # [sample, status] of every sample heard (spec 027)
-    state = {"seen": 0, "written": float("-inf"), "asked": float("-inf"), "stop": False}
+    state = {"seen": 0, "written": float("-inf"), "asked": float("-inf"), "stop": False,
+             "solved": True}
 
     def progress(p: calc.Progress) -> None:
         done = p.stage + 1 if p.event == calc.DONE else p.stage
@@ -128,7 +130,13 @@ def run_calculation(ctx):
         if p.event in (calc.SSR_STARTED, calc.SSR_TRIAL, calc.SSR_DONE):
             if p.event == calc.SSR_TRIAL:
                 trials.append([p.factor, p.converged])
+                stops.append(None if p.converged else {
+                    "cause": p.cause, "place": None if p.place is None else
+                    [float(v) for v in p.place], "material": p.material, "reached": p.reached})
+            elif p.event == calc.SSR_STARTED:
+                state["solved"] = p.solved
             ctx.progress(p.stages, p.stages, event=p.event, stage=p.stage_id, ssr=list(trials),
+                         ssr_stops=list(stops), ssr_stage_solved=state["solved"],
                          stage_name=p.stage_name, factor=p.factor, converged=p.converged,
                          trials=p.trials, lower=p.lower, upper=p.upper, status=p.status,
                          reason=p.reason, seen=state["seen"], recent=list(recent))
@@ -170,6 +178,7 @@ def run_calculation(ctx):
                "statistics_status": done.statistics_status,
                "statistics_reason": done.statistics_reason}
     return dict(summary, seen=state["seen"], recent=list(recent), ssr=list(trials),
+                ssr_stops=list(stops), ssr_stage_solved=state["solved"],
                 samples=list(samples)), summary
 
 

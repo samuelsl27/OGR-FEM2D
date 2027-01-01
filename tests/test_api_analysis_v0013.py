@@ -163,7 +163,8 @@ class TestTheTargetInProcess:
             # of the strength reduction heard (spec 009, T17; none here: the model has no SSR)
             assert {k: payload[k] for k in summary} == summary
             # and the samples of the probabilistic analysis heard (spec 027; none here)
-            assert set(payload) - set(summary) == {"seen", "recent", "ssr", "samples"}
+            assert set(payload) - set(summary) == {"seen", "recent", "ssr", "samples",
+                                                  "ssr_stops", "ssr_stage_solved"}
             assert payload["seen"] == 2 and payload["ssr"] == [] and payload["samples"] == []
             assert (summary["statistics_status"], summary["statistics_reason"]) == ("", "")
             assert (summary["ssr_status"], summary["ssr_factor"], summary["ssr_reason"]) == (

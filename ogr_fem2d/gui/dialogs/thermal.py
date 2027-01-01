@@ -51,6 +51,7 @@ from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
+from ...model.report_messages import thermal_warnings
 from .flow import _buttons, _checked, _float, _note, _text
 
 #: the kinds of a thermal condition, as the dialog says them
@@ -705,7 +706,7 @@ def heat_text(got: dict) -> str:
         for sec in s["sections"]:
             lines.append("  " + tr("section %s: %.6g W per metre") % (sec["name"] or "-",
                                                                      sec["heat"]))
-        for w in n.get("warnings", []):
+        for w in thermal_warnings(n):
             lines.append("  " + tr("warning: %s") % w)
         for name in n.get("ignored", []):
             lines.append("  " + tr("%s does not touch the domain of the stage") % name)
