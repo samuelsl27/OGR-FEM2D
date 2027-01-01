@@ -41,7 +41,7 @@ from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
-from .fields import Number
+from .fields import KeptCells, KeptEdit, Number
 
 #: the functions k(psi), as the dialog says them
 FUNCTIONS = (("constant", "Constant (the soil conducts with Ks above the free surface)"),
@@ -49,23 +49,28 @@ FUNCTIONS = (("constant", "Constant (the soil conducts with Ks above the free su
              ("fredlund_xing", "Fredlund and Xing (1994)"),
              ("gardner", "Gardner (1958)"), ("van_genuchten", "van Genuchten (1980)"),
              ("user", "Table of the user"))
-#: the parameters of each function, as the dialog says them
-PARAMETERS = {"bc_lambda": "λ (pore size index)", "bc_psi_b": "ψb (kPa)",
-              "fx_a": "a (kPa)", "fx_b": "b", "fx_c": "c",
-              "gardner_a": "a (1/mⁿ)", "gardner_n": "n",
-              "vg_alpha": "α (1/m)", "vg_n": "n", "vg_m": "m (empty: 1 − 1/n)"}
-#: the kinds of a condition of the flow, as the dialog says them, and the unit of the value
-KINDS = ((md.TOTAL_HEAD, "Total head (m)"), (md.PRESSURE_HEAD, "Pressure head (m)"),
-         (md.ZERO_PRESSURE, "Zero pressure (P = 0)"),
-         (md.NODAL_FLOW, "Flow at a vertex (m³/s per metre)"),
-         (md.INFILTRATION, "Infiltration on a segment (m/s, positive into the ground)"),
-         (md.UNKNOWN, "Unknown: seepage face (P = 0 or Q = 0)"))
+#: the parameters of each function, as the dialog says them: (key, its name, its magnitude:
+#: ``units.measure``); the a of Gardner goes with its n (1/lengthⁿ, ``_gardner``)
+PARAMETERS = (("bc_lambda", "λ (pore size index)", ""), ("bc_psi_b", "ψb", "pressure"),
+              ("fx_a", "a", "pressure"), ("fx_b", "b", ""), ("fx_c", "c", ""),
+              ("gardner_a", "a", "gardner"), ("gardner_n", "n", ""),
+              ("vg_alpha", "α", "per_length"), ("vg_n", "n", ""),
+              ("vg_m", "m (empty: 1 − 1/n)", ""))
+#: the kinds of a condition of the flow, as the dialog says them, and the magnitude of the value
+KINDS = ((md.TOTAL_HEAD, "Total head", "length"), (md.PRESSURE_HEAD, "Pressure head", "length"),
+         (md.ZERO_PRESSURE, "Zero pressure (P = 0)", ""),
+         (md.NODAL_FLOW, "Flow at a vertex, positive into the ground", "flow"),
+         (md.INFILTRATION, "Infiltration on a segment, positive into the ground",
+          "permeability"),
+         (md.UNKNOWN, "Unknown: seepage face (P = 0 or Q = 0)", ""))
+KIND_MEASURES = {key: measure for key, _text, measure in KINDS}
 
 
 #: the retention and the storage (spec 018, D3, D4), as the dialog names them
-RETENTION = (("wc_sat", "θs (saturated water content)"), ("wc_res", "θr (residual water content)"),
-             ("wc_alpha", "α of the retention (1/m)"), ("wc_n", "n of the retention"),
-             ("mv", "mv (1/kPa)"))
+RETENTION = (("wc_sat", "θs (saturated water content)", ""),
+             ("wc_res", "θr (residual water content)", ""),
+             ("wc_alpha", "α of the retention", "per_length"), ("wc_n", "n of the retention", ""),
+             ("mv", "mv", "per_pressure"))
 
 
 def _note(text: str) -> QLabel:
@@ -121,26 +126,28 @@ class HydraulicPropertyDialog(QDialog):
             self.function.addItem(tr(text), key)
         form.addRow(tr("Permeability function k(ψ)"), self.function)
         self.params = {}
-        for key, text in PARAMETERS.items():
-            edit = QLineEdit()
+        for key, text, measure in PARAMETERS:
+            edit = KeptEdit()
             self.params[key] = edit
-            form.addRow(tr(text), edit)
+            form.addRow(f"{tr(text)} (1/{units.length_label(m)}ⁿ)" if measure == "gardner"
+                        else units.titled(m, text, measure), edit)
         self.kr_min = QLineEdit()
         form.addRow(tr("Floor of kr"), self.kr_min)
         self.curve = QPlainTextEdit()
-        self.curve.setPlaceholderText(tr("suction (kPa), k (%s): one point per line")
-                                      % units.permeability_label(m))
+        self.curve.setPlaceholderText(tr("suction (%s), k (%s): one point per line")
+                                      % (units.measure(m, "pressure")[1],
+                                         units.permeability_label(m)))
         form.addRow(tr("Table of the user"), self.curve)
         # the retention of van Genuchten (1980) and mv (spec 018, D3, D4): no defaults
         self.retention = {}
-        for key, text in RETENTION:
-            edit = QLineEdit()
+        for key, text, measure in RETENTION:
+            edit = KeptEdit()
             self.retention[key] = edit
-            form.addRow(tr(text), edit)
+            form.addRow(units.titled(m, text, measure), edit)
         lay.addLayout(form)
         self.form = form
         lay.addWidget(_note(tr("The functions are the core's; Gardner and van Genuchten read the "
-                               "suction in metres of water, the others in kPa.")))
+                               "suction as a height of water, the others as a pressure.")))
         lay.addWidget(_note(tr("The retention (van Genuchten 1980; with its function, its α and "
                                "n are those above) and mv have no default: a transient flow and "
                                "a χ need them. Ss = γw mv.")))
@@ -165,15 +172,22 @@ class HydraulicPropertyDialog(QDialog):
         self.k2_k1.set(h.k2_k1)
         self.angle.set(h.angle)
         self.function.setCurrentIndex(self.function.findData(h.model))
-        for key, edit in self.params.items():
-            edit.setText(_text(getattr(h, key)))
+        for key, _name, measure in PARAMETERS:
+            self.params[key].put(getattr(h, key), self._gardner(h.gardner_n)
+                                 if measure == "gardner" else units.measure(self.model, measure)[0])
         self.kr_min.setText(_text(h.kr_min))
-        for key, edit in self.retention.items():
-            edit.setText(_text(getattr(h, key)))
-        self.curve_shown = "\n".join(f"{a!r}, {units.shown(b * f)}" for a, b in h.user_curve)
+        for key, _name, measure in RETENTION:
+            self.retention[key].put(getattr(h, key), units.measure(self.model, measure)[0])
+        p = units.measure(self.model, "pressure")[0]
+        self.curve_shown = "\n".join(f"{units.shown(a * p)}, {units.shown(b * f)}"
+                                     for a, b in h.user_curve)
         self.curve.setPlainText(self.curve_shown)
         self.curve_kept = [list(p) for p in h.user_curve]
         self._visible()
+
+    def _gardner(self, n: Optional[float]) -> float:
+        """The a of Gardner shown in one of those kept: 1/lengthⁿ."""
+        return units.measure(self.model, "per_length")[0] ** (1.0 if n is None else n)
 
     def _visible(self) -> None:
         model = self.function.currentData()
@@ -197,7 +211,11 @@ class HydraulicPropertyDialog(QDialog):
             out["ks"] = (self.ks_kept if self.ks.text().strip() == self.ks_shown
                          else None if _float(self.ks) is None else _float(self.ks) / f)
         for key in md.K_PSI_PARAMETERS.get(model, ()):
-            value = _float(self.params[key])
+            value = self.params[key].read()
+            n = self.params["gardner_n"]
+            if key == "gardner_a" and value is not None and n.text().strip() != n.kept.text:
+                # what the box says is 1/lengthⁿ with the n of the box, not the one kept
+                value = float(self.params[key].text()) / self._gardner(n.read())
             if value is not None:
                 out[key] = value
         if model == "user":
@@ -205,13 +223,14 @@ class HydraulicPropertyDialog(QDialog):
             for line in self.curve.toPlainText().splitlines():
                 if line.strip():
                     a, b = line.replace(";", ",").split(",")[:2]
-                    pts.append([float(a), float(b) / f])
+                    pts.append([float(a) / units.measure(self.model, "pressure")[0],
+                                float(b) / f])
             out["user_curve"] = (self.curve_kept
                                  if self.curve.toPlainText() == self.curve_shown else pts)
-        for key, _text_ in RETENTION:
+        for key, _name, _measure in RETENTION:
             if key in md.RETENTION_OWN and model == "van_genuchten":
                 continue
-            value = _float(self.retention[key])
+            value = self.retention[key].read()
             if value is not None:
                 out[key] = value
         return {k: v for k, v in out.items() if v is not None}
@@ -235,11 +254,12 @@ class FlowConditionDialog(QDialog):
     def __init__(self, m: md.Model, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Add Flow Condition"))
+        self.model = m
         lay = QVBoxLayout(self)
         form = QFormLayout()
         self.kind = QComboBox()
-        for key, text in KINDS:
-            self.kind.addItem(tr(text), key)
+        for key, text, measure in KINDS:
+            self.kind.addItem(units.titled(m, text, measure), key)
         form.addRow(tr("Kind"), self.kind)
         self.value = QLineEdit("0.0")
         form.addRow(tr("Value"), self.value)
@@ -267,7 +287,8 @@ class FlowConditionDialog(QDialog):
         kind = self.kind.currentData()
         out = {"kind": kind, "seepage_face": self.face.isChecked()}
         if kind in md.FLOW_VALUED:
-            out["value"] = float(self.value.text())
+            out["value"] = float(self.value.text()) / units.measure(
+                self.model, KIND_MEASURES[kind])[0]
         return out
 
     def _accept(self) -> None:
@@ -294,14 +315,18 @@ class FlowConditionsDialog(QDialog):
         self.table = QTableWidget(len(m.flow_conditions), 5)
         self.table.setHorizontalHeaderLabels([tr("Kind"), tr("Where"), tr("Value"),
                                               tr("Acts"), tr("Seepage face")])
-        names = dict(KINDS)
+        names = {key: units.titled(m, text, measure) for key, text, measure in KINDS}
+        self.cells = KeptCells(self.table)
         for k, c in enumerate(m.flow_conditions):
             where = (f"{c.span.boundary} {c.span.start}-{c.span.end}" if c.span is not None
                      else str(c.vertex))
-            self.table.setItem(k, 0, QTableWidgetItem(tr(names[c.kind])))
+            self.table.setItem(k, 0, QTableWidgetItem(names[c.kind]))
             self.table.setItem(k, 1, QTableWidgetItem(where))
-            self.table.setItem(k, 2, QTableWidgetItem(_text(c.values[stage]) if c.values
-                                                      else "-"))
+            if c.values:
+                self.cells.put(k, 2, c.values[stage],
+                               units.measure(m, KIND_MEASURES[c.kind])[0])
+            else:
+                self.table.setItem(k, 2, QTableWidgetItem("-"))
             box = QTableWidgetItem()
             box.setCheckState(_checked(c.active[stage]))
             self.table.setItem(k, 3, box)
@@ -330,7 +355,7 @@ class FlowConditionsDialog(QDialog):
             if on != c.active[self.stage]:
                 args["active"] = on
             if c.values:
-                value = float(self.table.item(k, 2).text())
+                value = self.cells.read(k, 2, empty=False)
                 if value != c.values[self.stage]:
                     args["value"] = value
             if args:
@@ -379,8 +404,10 @@ class FlowSettingsDialog(QDialog):
         f = m.flow
         lay = QVBoxLayout(self)
         form = QFormLayout()
-        self.tolerance = QLineEdit(_text(f.tolerance))
-        form.addRow(tr("Tolerance on the change of the heads (m)"), self.tolerance)
+        length, unit = units.measure(m, "length")
+        self.tolerance = KeptEdit(f.tolerance, length)
+        form.addRow(units.titled(m, "Tolerance on the change of the heads", "length"),
+                    self.tolerance)
         self.iterations = Number(m, float(f.max_iterations), Q.DIMENSIONLESS, decimals=0, lo=1,
                                  hi=100000)
         form.addRow(tr("Passes of the Picard loop"), self.iterations.box)
@@ -404,8 +431,8 @@ class FlowSettingsDialog(QDialog):
         self.initial.addItem(tr("A uniform pressure head"), "pressure_head")
         self.initial.setCurrentIndex(max(self.initial.findData(f.initial), 0))
         tf.addRow(tr("Initial field"), self.initial)
-        self.p0 = QLineEdit(_text(f.initial_pressure_head))
-        tf.addRow(tr("Initial pressure head (m)"), self.p0)
+        self.p0 = KeptEdit(f.initial_pressure_head, length)
+        tf.addRow(units.titled(m, "Initial pressure head", "length"), self.p0)
         self.time_steps = Number(m, float(f.time_steps), Q.DIMENSIONLESS, decimals=0, lo=0,
                                  hi=100000)
         tf.addRow(tr("Time steps of a stage (0: automatic)"), self.time_steps.box)
@@ -419,9 +446,10 @@ class FlowSettingsDialog(QDialog):
         self.initial.currentIndexChanged.connect(self._visible)
         self._visible()
         d = md.FlowSettings()
-        lay.addWidget(_note(tr("The core's defaults: tolerance %g m, %d passes, relaxation %g, "
-                               "max(25, ⌈10/w⌉) switches. They go with the result.")
-                            % (d.tolerance, d.max_iterations, d.relaxation)))
+        lay.addWidget(_note(tr("The core's defaults: tolerance %s %s, %d passes, relaxation "
+                               "%g, max(25, ⌈10/w⌉) switches. They go with the result.")
+                            % (units.number(d.tolerance * length), unit, d.max_iterations,
+                               d.relaxation)))
         self.error = QLabel("")
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
@@ -436,7 +464,7 @@ class FlowSettingsDialog(QDialog):
 
     def changes(self) -> dict:
         f = self.model.flow
-        out = {"tolerance": float(self.tolerance.text()),
+        out = {"tolerance": self.tolerance.read(empty=False),
                "max_iterations": int(round(self.iterations.value())),
                "relaxation": self.relaxation.value(),
                "transient": self.transient.isChecked(),
@@ -445,7 +473,7 @@ class FlowSettingsDialog(QDialog):
         initial = self.initial.currentData()
         out["initial"] = initial
         if initial == "pressure_head":
-            out["initial_pressure_head"] = float(self.p0.text())
+            out["initial_pressure_head"] = self.p0.read(empty=False)
         out = {k: v for k, v in out.items() if v != getattr(f, k)}
         if self.core_switches.isChecked():
             if f.max_switches is not None:
@@ -597,23 +625,25 @@ class DischargeSectionsDialog(QDialog):
         self.accept()
 
 
-def flow_run_text(got: dict) -> str:
-    """What ``flow_run`` said, as the dialog shows it."""
+def flow_run_text(got: dict, m: Optional[md.Model] = None) -> str:
+    """What ``flow_run`` said, as the dialog shows it, in the units of ``m``."""
     lines = []
+    (length, lu), (flow, fu) = units.measure(m, "length"), units.measure(m, "flow")
     for s in got["stages"]:
         b = s["balance"]
         lines.append(tr("Stage %s") % s["stage"])
         lines.append("  " + (tr("converged in %d passes") if s["converged"]
                              else tr("NOT converged after %d passes")) % s["iterations"])
         if s["head"] is not None:
-            lines.append("  " + tr("total head from %.6g to %.6g m") % tuple(s["head"]))
-        lines.append("  " + tr("in %.6g, out %.6g, imbalance %.3g m³/s per metre")
-                     % (b["inflow"], b["outflow"], b["imbalance"]))
+            lines.append("  " + tr("total head from %.6g to %.6g %s")
+                         % (*(h * length for h in s["head"]), lu))
+        lines.append("  " + tr("in %.6g, out %.6g, imbalance %.3g %s")
+                     % (b["inflow"] * flow, b["outflow"] * flow, b["imbalance"] * flow, fu))
         lines.append("  " + tr("nodes of the seepage face held at P = 0: %d")
                      % len(s["seepage_face"]))
         for sec in s["sections"]:
-            lines.append("  " + tr("section %s: %.6g m³/s per metre") % (sec["name"] or "-",
-                                                                        sec["flux"]))
+            lines.append("  " + tr("section %s: %.6g %s") % (sec["name"] or "-",
+                                                            sec["flux"] * flow, fu))
     return "\n".join(lines) if lines else tr("No stage has flow: no material takes its pore "
                                              "pressure from it.")
 
@@ -621,13 +651,13 @@ def flow_run_text(got: dict) -> str:
 class FlowRunDialog(QDialog):
     """What ``flow_run`` said, to read."""
 
-    def __init__(self, got: dict, parent=None):
+    def __init__(self, got: dict, parent=None, model: Optional[md.Model] = None):
         super().__init__(parent)
         self.setWindowTitle(tr("Compute Flow Only"))
         lay = QVBoxLayout(self)
         lay.addWidget(_note(tr("The flow of every stage, without the stresses and without "
                                "writing the results: draw its fields from the calculation.")))
-        self.text = QPlainTextEdit(flow_run_text(got))
+        self.text = QPlainTextEdit(flow_run_text(got, model))
         self.text.setReadOnly(True)
         lay.addWidget(self.text)
         close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)

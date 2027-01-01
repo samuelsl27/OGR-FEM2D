@@ -56,7 +56,8 @@ from .flow import _buttons, _checked, _float, _note, _text
 #: the kinds of a thermal condition, as the dialog says them
 KINDS = ((md.THERMAL_TEMPERATURE, "Temperature (°C)"),
          (md.THERMAL_FLUX, "Heat flux on a segment (W/m², positive into the ground)"),
-         (md.THERMAL_NODAL_FLUX, "Heat flux at a vertex (W per metre, positive into the ground)"),
+         (md.THERMAL_NODAL_FLUX, "Heat flux at a vertex (W per metre, of the whole ring in "
+                                 "axisymmetry; positive into the ground)"),
          (md.THERMAL_CONVECTION, "Convection on a segment (temperature of the medium, °C)"),
          (md.THERMAL_THERMOSYPHON, "Thermosyphon on a segment (temperature of the air, °C)"),
          (md.THERMAL_SURFACE, "Surface energy balance on a segment (its climate)"))

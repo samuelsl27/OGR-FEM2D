@@ -1,11 +1,11 @@
 # Spec 040 — Interfaz y resultados
 
-> **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
-> decisiones van para el OK de la propietaria al abrirla. **Completado con la reproducción terminada (2026-12-29, sin
-> aprobar)**, con el §4 de `spec/analisis-reproduccion-2026-12-29.md` (lo caducado: la ruta, el núcleo, las
-> versiones de D42) y el repaso de los 92 hallazgos de interfaz: tres que no tenían sitio en las decisiones (D1) y la
-> dependencia de D7 del punto 11 bis del pedido a OGR-Core (REP-02). La reproducción terminada no trae hallazgos de
-> interfaz nuevos: `_interfaz/hallazgos_fem2d.md` sigue siendo el del 2026-12-17, de I-01 a I-92.
+> **Abierta y adaptada el 2027-01-01** sobre la v0.0.201, por encargo de la propietaria («evalúa el código existente
+> y adapta la spec… redacta el plan, las tareas y empieza con las tareas hasta completar la spec»). Las decisiones
+> D1–D43 y las ocho dudas se han tomado en la sesión, sin su OK una a una, **y quedan para su revisión**: lo que
+> cambió respecto al borrador está en «Revisión del 2027-01-01», que manda sobre lo de abajo donde no coincidan.
+>
+> Borrador del 2026-12-17, completado el 2026-12-29 con la reproducción terminada.
 >
 > Es la tercera de las specs nuevas del plan de cierre (`spec/plan-de-cierre.md`, §1). Recoge:
 > - **19 entradas de `spec/pendientes.md`**: [005-01](../../pendientes.md#p-005-01),
@@ -23,12 +23,68 @@
 >   [REP-10](../../pendientes.md#p-rep-10) y [REP-15](../../pendientes.md#p-rep-15), de prioridad alta, y los diez
 >   temas de interfaz [REP-16](../../pendientes.md#p-rep-16) a [REP-25](../../pendientes.md#p-rep-25), con 74
 >   hallazgos I-NN distintos dentro (los de su `_interfaz/hallazgos_fem2d.md`).
->
-> **Es demasiado grande para una sesión.** D2 propone partirla en cuatro (040a a 040d) con esta carpeta como
-> propuesta común: la prioridad alta primero (REP-10, REP-15, REP-16, REP-17 y lo que la reproducción marcó en
-> negrita).
 
-## Revisión del 2026-12-17
+## Revisión del 2027-01-01
+
+Contrastado con el código de la v0.0.201, leyéndolo y con guiones sobre los modelos de la reproducción (T1 y T2).
+
+### Lo que ya no es como decía el borrador
+
+- **La 038 está hecha** (v0.0.184–0.0.188), y con ella todo lo que D7 y D10 esperaban:
+  - `results/calculate.py`, `start_problems` y `start_warnings`, son la única función de reglas; la usan el arranque,
+    `project_validate` y `analysis_run`, que rechaza con la lista entera y devuelve los avisos;
+  - ningún `Problem` cruza ya el proceso del trabajo (REP-02), y el núcleo v0.2.40 resolvió el punto 11 bis del
+    pedido. **D7 no depende de nada**;
+  - el registro del SSR ya dice si el factor lo decidió el tope, si la rotura es local y si cambió un material
+    (D25, D28 y D31 de la 038). De D10 queda la fase base que no se resuelve y el sitio de cada ensayo que falla.
+- **La 038 (D29) rehizo `_each_stage_table`** (`model/stages.py`), pero sigue sin alargar `installed` y `head_loads`
+  de pilotes e interfaces: I-44 y REP-27 siguen abiertos (D17).
+- Mesh Setup ya deshabilita «Integration» sin Q8 (038, D15): es el patrón de D13.
+- El núcleo es la v0.2.42 y OGR-GUI la 0.2. Las versiones de esta spec van de la v0.0.202 en adelante.
+
+### Lo que salió de reproducir (T1) y de medir (T2)
+
+| Hallazgo | Qué es |
+|---|---|
+| I-29 | **Un fallo, y son dos.** `clicked` de Qt manda un «False» que `export(path=None)` toma por la ruta, y vuelve sin hacer nada. Lo tienen el Exportar del ensayo de laboratorio y **el de las tablas de soportes** de Interpretar (`gui/interpret/supports.py`), que nadie había visto. Define Materials recibe el mismo «False» como material. Un test recorre la ventana entera buscando la clase (D39) |
+| I-12 | `mesh_state` llama a `regions.build`, que lanza: como decía el borrador (D8) |
+| I-28 | Un evento de rueda sin giro vertical, o con menos de un paso (ruedas finas, panel táctil), cuenta como un paso entero, y el que trae 0 **aleja**. El paso pasa a ser proporcional al giro (D24) |
+| I-22, I-23 | Las 17 columnas miden 67 px y cortan la cabecera. La casilla **sí se ve** con los cuatro estilos probados; con el de Windows 11 la marca depende de una fuente de símbolos del sistema. La celda dirá además «yes» o «no» (D6) |
+| I-49 | La casilla se marca solo sobre el propio cuadro, no en la celda (D18) |
+| I-78 | Lo escrito en la fila nueva se guarda; **se pierde si el editor de la celda sigue abierto** al aceptar (D18) |
+| I-39 | **No son las marcas del campo** (`ResultsView` no las dibuja desde la 006). No se reproduce, y ningún objeto de la escena sale del modelo en los dos modelos probados. Se cierra sin cambio, dicho |
+| I-45 | Los 2 minutos de STR-31 **no son la traducción ni el pilote**: 113 de 114 s son el campo gravitatorio con la superficie real, que corta con Shapely una vertical por cada punto de integración y tramo (`model/water.py`, `surface_field`). Y se hace dos veces, en la ventana y en el proceso. Esta spec quita la congelación (D20); la lentitud se anota en `pendientes.md` |
+| I-47 | No es un fallo: `solved: false` es «no cambia nada, no había nada que resolver» (002). Se dice: la historia añade el porqué (D39) |
+| I-05 | De los trece diálogos medidos, no caben en 1080 px Define Materials (1237 px de mínimo), Thermal Properties (1158) y Solver Settings (930, más el marco); Joint Properties y Thermal Settings, justos. Ya no son 2804 px |
+| I-07, I-08, I-09, I-38, I-53, I-57 | Como los describe el código |
+| I-13, I-26, I-43, I-65 | El código no los explica y no se reproducen sin pantalla: se dejan dichos en cada parte |
+
+- **La transformación del tensor** (D32), leída en JCZ, cap. 2, p. 19: ecs. (2.26) y (2.27), con θ el ángulo de la
+  línea.
+
+### Las decisiones que cambian
+
+- **D2: no se parte.** Una sola spec con siete partes, una versión por parte, cada una con su changelog, su suite y
+  su commit. El encargo es completarla.
+- **D7**: usa `start_problems` y `start_warnings`. Las dos notas de dependencia quedan sin efecto.
+- **D12**: el desplazamiento se pone en todos los diálogos que no caben, con un solo ayudante, y el test mide **todos**
+  los de la ventana, no cinco.
+- **D23**: se hace la alternativa (FEM2D escucha Enter sobre su línea), porque el pedido a OGR-GUI no está enviado.
+- **D29**: sin las marcas del campo (I-39, arriba).
+
+### Las dudas, resueltas en la sesión
+
+1. No se parte (D2).
+2. REP-11 y REP-13, a la 042.
+3. El fallo de las fases con pilotes (I-44) se arregla aquí, y REP-27 se cierra con él.
+4. REP-29 se cierra con D4: es solo el rótulo, el valor ya era el del anillo.
+5. Lo dinámico sigue en segundos.
+6. 006-02 se hace con la identidad. Peck (1969) y Mair et al. (1993) siguen por conseguir, y no se cita ningún valor
+   típico.
+7. Basta la revisión de la reproducción para 029-02, 030-01 y 031-14.
+8. Los tres puntos se añaden al pedido a OGR-GUI, sin enviarlo.
+
+## El borrador del 2026-12-17
 
 ### Lo que hay hoy en el código (v0.0.178)
 
@@ -253,7 +309,7 @@ aplicación, en EJ-THM-01, THM-01, THM-05, THM-15 y XFM-15. Sus defectos son I-7
 ### Las fuentes
 
 - **Jaeger, Cook y Zimmerman (2007)**, `Bibliografia/04_Elasticidad_y_mecanica_de_rocas/`:
-  - cap. 2, la transformación del tensor en dos dimensiones (ya usada en la 005). **La ecuación, por leer en T1**;
+  - cap. 2, la transformación del tensor en dos dimensiones (ya usada en la 005). ecs. (2.26) y (2.27), p. 19, leídas;
   - §8.4, ecs. (8.90)–(8.92), Kirsch, la referencia del caso 005. Es la validación de 005-03.
 - **La pérdida de volumen** (006-02): Peck (1969) o Mair, Taylor y Bracegirdle (1993), **no están en la
   carpeta: por conseguir**. D33 se apoya en una identidad que no los necesita (el teorema de la divergencia, por
@@ -720,16 +776,4 @@ problemas completos y no cambia; quien mantiene la interfaz.
 
 ## Dudas abiertas
 
-- [NECESITA ACLARACIÓN] 1. ¿Se parte en 040a–040d (D2)?
-- [NECESITA ACLARACIÓN] 2. REP-11 (las restricciones por defecto fijan la superficie) y REP-13 (un
-  desplazamiento impuesto solo en ux deja uy fijo) vienen como «040/042». Propongo la 042: son valores por defecto
-  del modelo. Si cambian el diálogo, lo hace la 040 después.
-- [NECESITA ACLARACIÓN] 3. El fallo de las fases con pilotes (I-44) va aquí (D17), y REP-27 (042) se cierra con
-  él. ¿O una versión puntual antes de la 040?
-- [NECESITA ACLARACIÓN] 4. REP-29 (spec 041, «caudal de un pozo axisimétrico como el del anillo entero») parece el
-  mismo I-59, que es solo un rótulo (D4). ¿Se cierra REP-29 con D4?
-- [NECESITA ACLARACIÓN] 5. Lo dinámico, ¿sigue en segundos (D5)?
-- [NECESITA ACLARACIÓN] 6. 006-02: ¿se hace con la identidad (D33) o se cierra? Y Peck (1969) y Mair et al.
-  (1993), ¿se buscan?
-- [NECESITA ACLARACIÓN] 7. 029-02, 030-01 y 031-14: ¿basta la revisión de la reproducción (D40)?
-- [NECESITA ACLARACIÓN] 8. ¿Se añaden al pedido a OGR-GUI los tres puntos de D41?
+Ninguna: las ocho, resueltas en «Revisión del 2027-01-01».

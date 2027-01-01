@@ -32,39 +32,24 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDialog, QDia
                                QListWidget, QListWidgetItem, QPushButton, QSpinBox, QTableWidget,
                                QTableWidgetItem, QVBoxLayout)
 
-from ogr_core.units import Quantity as Q
 from PySide6.QtCore import QSize
 from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
-from .coordinates import TableError, read_number
+from .coordinates import TableError
+from .fields import KeptEdit, KeptItem, read_item
 from .materials import swatch
 
 FORMULATION_NAMES = ((md.EULER_BERNOULLI, "Euler-Bernoulli"), (md.TIMOSHENKO, "Timoshenko"),
                      (md.GEOSYNTHETIC, "Geosynthetic"))
-#: the columns of the table of components: (key, title, quantity)
-COLUMNS = (("E", "E", Q.PRESSURE), ("nu", "ν", Q.DIMENSIONLESS),
-           ("thickness", "Thickness", Q.LENGTH), ("area", "Area (per metre)", None),
-           ("inertia", "Inertia (per metre)", None),
-           ("tension", "Tensile strength", Q.PRESSURE),
-           ("compression", "Compressive strength", Q.PRESSURE),
-           ("unit_weight", "Unit weight", Q.UNIT_WEIGHT))
-
-
-def _shown(m, value, q) -> str:
-    if value is None:
-        return ""
-    return units.number(value if q is None else units.to_user_value(m, value, q), ".6g")
-
-
-def _kept(m, text, q) -> Optional[float]:
-    text = (text or "").strip()
-    if not text:
-        return None
-    v = read_number(text)
-    return v if q is None else units.from_user_value(m, v, q)
+#: the columns of the table of components: (key, title, magnitude: ``units.measure``)
+COLUMNS = (("E", "E", "pressure"), ("nu", "ν", ""), ("thickness", "Thickness", "length"),
+           ("area", "Area", "area_rate"), ("inertia", "Inertia", "inertia_rate"),
+           ("tension", "Tensile strength", "pressure"),
+           ("compression", "Compressive strength", "pressure"),
+           ("unit_weight", "Unit weight", "unit_weight"))
 
 
 class LinerPropertiesDialog(QDialog):
@@ -107,19 +92,21 @@ class LinerPropertiesDialog(QDialog):
             "section."))
         form.addRow(tr("Layers"), self.layers)
         # a geosynthetic (spec 016, D5): no bending, tension only
-        self.tensile_stiffness = QLineEdit()
+        m = model()
+        self.tensile_stiffness = KeptEdit()
         self.tensile_stiffness.setToolTip(tr(
             "The axial stiffness J of a geosynthetic, per metre of width. It has no default: it "
             "moves the result."))
-        form.addRow(tr("J of a geosynthetic"), self.tensile_stiffness)
-        self.tensile_strength = QLineEdit()
+        form.addRow(units.titled(m, "J of a geosynthetic", "force_rate"), self.tensile_stiffness)
+        self.tensile_strength = KeptEdit()
         self.tensile_strength.setToolTip(tr("Empty: elastic."))
-        form.addRow(tr("Tensile strength"), self.tensile_strength)
-        self.tensile_residual = QLineEdit()
+        form.addRow(units.titled(m, "Tensile strength", "force_rate"), self.tensile_strength)
+        self.tensile_residual = KeptEdit()
         self.tensile_residual.setToolTip(tr("Empty: the strength itself (perfectly plastic)."))
-        form.addRow(tr("Residual tensile strength"), self.tensile_residual)
+        form.addRow(units.titled(m, "Residual tensile strength", "force_rate"),
+                    self.tensile_residual)
         # spec 030 (D9): the thermal expansion of its beams
-        self.expansion = QLineEdit()
+        self.expansion = KeptEdit()
         self.expansion.setToolTip(tr(
             "The linear thermal expansion α of its beams: with the thermal analysis, every "
             "component stretches (1 + ν) α ΔT from the temperature at the end of the first "
@@ -133,7 +120,7 @@ class LinerPropertiesDialog(QDialog):
         note.setWordWrap(True)
         right.addWidget(note)
         self.table = QTableWidget(0, len(COLUMNS))
-        self.table.setHorizontalHeaderLabels([self._title(t, q) for _k, t, q in COLUMNS])
+        self.table.setHorizontalHeaderLabels([units.titled(m, t, q) for _k, t, q in COLUMNS])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         right.addWidget(self.table, 1)
         rows = QHBoxLayout()
@@ -161,12 +148,6 @@ class LinerPropertiesDialog(QDialog):
         self.current: Optional[str] = None
         self.refill()
         open_at_content_size(self, QSize(640, 380))
-
-    def _title(self, text, q) -> str:
-        if q is None:
-            return tr(text)
-        label = units.label(self._model(), q)
-        return f"{tr(text)} ({label})" if label else tr(text)
 
     def refill(self, chosen: Optional[str] = None) -> None:
         m = self._model()
@@ -201,14 +182,17 @@ class LinerPropertiesDialog(QDialog):
         self.colour.setIcon(swatch(p.color))
         self.formulation.setCurrentIndex(max(self.formulation.findData(p.formulation), 0))
         self.layers.setValue(p.layers)
-        for w, v in ((self.tensile_stiffness, p.tensile_stiffness),
-                     (self.tensile_strength, p.tensile_strength),
-                     (self.tensile_residual, p.tensile_residual), (self.expansion, p.expansion)):
-            w.setText("" if v is None else units.number(v, ".6g"))
+        per = units.measure(m, "force_rate")[0]
+        for w, v, f in ((self.tensile_stiffness, p.tensile_stiffness, per),
+                        (self.tensile_strength, p.tensile_strength, per),
+                        (self.tensile_residual, p.tensile_residual, per),
+                        (self.expansion, p.expansion, 1.0)):
+            w.put(v, f)
+        self.table.setRowCount(0)                       # no cell of the property before stays
         self.table.setRowCount(len(p.components))
         for r, c in enumerate(p.components):
             for col, (key, _t, q) in enumerate(COLUMNS):
-                self.table.setItem(r, col, QTableWidgetItem(_shown(m, getattr(c, key), q)))
+                self.table.setItem(r, col, KeptItem(getattr(c, key), units.measure(m, q)[0]))
 
     def _pick_colour(self) -> None:
         from PySide6.QtGui import QColor
@@ -230,8 +214,7 @@ class LinerPropertiesDialog(QDialog):
         for r in range(self.table.rowCount()):
             row = {}
             for col, (key, _t, q) in enumerate(COLUMNS):
-                item = self.table.item(r, col)
-                v = _kept(m, item.text() if item is not None else "", q)
+                v = read_item(self.table.item(r, col), units.measure(m, q)[0])
                 if v is not None:
                     row[key] = v
             if row:
@@ -268,13 +251,13 @@ class LinerPropertiesDialog(QDialog):
                        ("tensile_strength", self.tensile_strength),
                        ("tensile_residual", self.tensile_residual),
                        ("expansion", self.expansion)):
-            text = w.text().strip()
-            if text:
-                try:
-                    geo[key] = float(text.replace(",", "."))
-                except ValueError:
-                    self.say(tr("Not a number: %s") % text)
-                    return False
+            try:
+                value = w.read()
+            except ValueError:
+                self.say(tr("Not a number: %s") % w.text().strip())
+                return False
+            if value is not None:
+                geo[key] = value
         _got, why = self._do("liner_property_set", property=self.current,
                              name=self.name.text(), color=self._colour,
                              formulation=self.formulation.currentData(),

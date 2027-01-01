@@ -36,7 +36,7 @@ from typing import Callable, Optional
 
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
-                               QHeaderView, QLabel, QLineEdit, QTableWidget, QTableWidgetItem,
+                               QHeaderView, QLabel, QTableWidget, QTableWidgetItem,
                                QVBoxLayout)
 
 from ogr_ui.dialog_size import open_at_content_size
@@ -44,19 +44,9 @@ from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
+from .fields import KeptCells, KeptEdit
 
 NONE = ""
-
-
-def _number(text: str) -> Optional[float]:
-    """A number of a field, or None when it is empty (ValueError if it is not
-    a number)."""
-    text = text.strip()
-    return None if not text else float(text.replace(",", "."))
-
-
-def _shown(v) -> str:
-    return "" if v is None else units.number(v, ".6g")
 
 
 def _joint_combo(m: md.Model, chosen: str, empty: bool = True) -> QComboBox:
@@ -203,13 +193,15 @@ class InterfacesDialog(QDialog):
         return True
 
 
-#: the numbers of a pile: (key, its name, empty allowed)
-PILE_NUMBERS = (("spacing", "Spacing out of the plane S (m)", False),
-                ("diameter", "Diameter D (m)", False),
-                ("perimeter", "Perimeter (m; empty: pi D)", True),
-                ("tip_stiffness", "Tip stiffness kb (kPa/m)", False),
-                ("tip_area", "Tip area (m2; empty: pi D^2 / 4)", True),
-                ("tip_resistance", "Tip resistance per pile (kN; empty: no tip)", True))
+#: the numbers of a pile: (key, its name, its magnitude (``units.measure``), what it has by
+#: default, in the units kept, and empty allowed)
+PILE_NUMBERS = (("spacing", "Spacing out of the plane S", "length", 1.0, False),
+                ("diameter", "Diameter D", "length", 1.0, False),
+                ("perimeter", "Perimeter; empty: pi D", "length", None, True),
+                ("tip_stiffness", "Tip stiffness kb", "pressure_rate", 0.0, False),
+                ("tip_area", "Tip area; empty: pi D^2 / 4", "area", None, True),
+                ("tip_resistance", "Tip resistance per pile; empty: no tip", "force", None,
+                 True))
 
 
 class PileDialog(QDialog):
@@ -234,10 +226,9 @@ class PileDialog(QDialog):
         self.shaft = _joint_combo(m, "", empty=False)
         form.addRow(tr("Joint of the shaft"), self.shaft)
         self.fields = {}
-        defaults = {"spacing": "1", "diameter": "1", "tip_stiffness": "0"}
-        for key, text, _empty in PILE_NUMBERS:
-            w = QLineEdit(defaults.get(key, ""))
-            form.addRow(tr(text), w)
+        for key, text, measure, default, _empty in PILE_NUMBERS:
+            w = KeptEdit(default, units.measure(m, measure)[0])
+            form.addRow(units.titled(m, text, measure), w)
             self.fields[key] = w
         self.open_head = QCheckBox()
         self.open_head.setChecked(True)
@@ -256,10 +247,11 @@ class PileDialog(QDialog):
         out = {"section": self.section.currentData(), "shaft": self.shaft.currentData(),
                "open_head": self.open_head.isChecked(),
                "install": self.model.stages[self.install.currentIndex()].id}
-        for key, _text, empty in PILE_NUMBERS:
-            v = _number(self.fields[key].text())
-            if v is None and not empty:
-                raise ValueError(key)
+        for key, _text, _measure, _default, empty in PILE_NUMBERS:
+            try:
+                v = self.fields[key].read(empty=empty)
+            except ValueError:
+                raise ValueError(key) from None
             if v is not None:
                 out[key] = v
         return out
@@ -269,8 +261,8 @@ class PilesDialog(QDialog):
     """The piles of the model, with the force at the head in the stage
     ``stage``; ``do(op, **kwargs)`` writes a change."""
 
-    COLUMNS = ("Pile", "Section", "Shaft", "S (m)", "D (m)", "Tip resistance (kN)",
-               "Head force x (kN)", "Head force y (kN)")
+    COLUMNS = (("Pile", ""), ("Section", ""), ("Shaft", ""), ("S", "length"), ("D", "length"),
+               ("Tip resistance", "force"), ("Head force x", "force"), ("Head force y", "force"))
 
     def __init__(self, m: md.Model, stage: int, do: Callable, parent=None):
         super().__init__(parent)
@@ -283,7 +275,9 @@ class PilesDialog(QDialog):
         note.setWordWrap(True)
         lay.addWidget(note)
         self.table = QTableWidget(len(m.piles), len(self.COLUMNS))
-        self.table.setHorizontalHeaderLabels([tr(c) for c in self.COLUMNS])
+        self.table.setHorizontalHeaderLabels([units.titled(m, c, measure)
+                                              for c, measure in self.COLUMNS])
+        self.cells = KeptCells(self.table)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.rows = []
         for k, x in enumerate(m.piles):
@@ -295,7 +289,7 @@ class PilesDialog(QDialog):
             fx, fy = x.head_loads[stage] if stage < len(x.head_loads) else (0.0, 0.0)
             for c, v in ((3, x.spacing), (4, x.diameter), (5, x.tip_resistance), (6, fx),
                          (7, fy)):
-                self.table.setItem(k, c, QTableWidgetItem(_shown(v)))
+                self.cells.put(k, c, v, units.measure(m, self.COLUMNS[c][1])[0])
             self.rows.append((section, shaft))
         lay.addWidget(self.table, 1)
         self.message = QLabel("")
@@ -307,10 +301,6 @@ class PilesDialog(QDialog):
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
         open_at_content_size(self, QSize(820, 300))
-
-    def _cell(self, k: int, c: int) -> Optional[float]:
-        item = self.table.item(k, c)
-        return _number(item.text() if item is not None else "")
 
     def changes(self) -> list[tuple[int, dict]]:
         """(pile, the arguments of ``pile_edit``) of the rows changed
@@ -325,10 +315,10 @@ class PilesDialog(QDialog):
             if shaft.currentData() != x.shaft:
                 args["shaft"] = shaft.currentData()
             for c, key in ((3, "spacing"), (4, "diameter"), (5, "tip_resistance")):
-                v = self._cell(k, c)
+                v = self.cells.read(k, c)
                 if v != getattr(x, key) and (v is not None or key == "tip_resistance"):
                     args[key] = v
-            head = (self._cell(k, 6) or 0.0, self._cell(k, 7) or 0.0)
+            head = (self.cells.read(k, 6) or 0.0, self.cells.read(k, 7) or 0.0)
             if head != tuple(x.head_loads[self.stage]):
                 args["head_loads"] = {m.stages[self.stage].id: list(head)}
             if args:
@@ -369,14 +359,13 @@ class InfiniteDialog(QDialog):
         self.infinite = QCheckBox()
         self.infinite.setChecked(m.default_restraint == md.INFINITE)
         form.addRow(tr("The rest of the external boundary is infinite"), self.infinite)
-        self.x, self.y = QLineEdit(), QLineEdit()
-        if m.infinite_pole is not None:
-            self.x.setText(_shown(m.infinite_pole[0]))
-            self.y.setText(_shown(m.infinite_pole[1]))
+        length = units.measure(m, "length")[0]
+        x, y = m.infinite_pole if m.infinite_pole is not None else (None, None)
+        self.x, self.y = KeptEdit(x, length), KeptEdit(y, length)
         self.x.setPlaceholderText(tr("empty: the centroid"))
         self.y.setPlaceholderText(tr("empty: the centroid"))
-        form.addRow(tr("Pole x"), self.x)
-        form.addRow(tr("Pole y"), self.y)
+        form.addRow(units.titled(m, "Pole x", "length"), self.x)
+        form.addRow(units.titled(m, "Pole y", "length"), self.y)
         lay.addLayout(form)
         self.message = QLabel("")
         self.message.setWordWrap(True)
@@ -390,7 +379,7 @@ class InfiniteDialog(QDialog):
 
     def apply(self) -> bool:
         try:
-            x, y = _number(self.x.text()), _number(self.y.text())
+            x, y = self.x.read(), self.y.read()
         except ValueError:
             self.message.setText(tr("Not a number"))
             return False

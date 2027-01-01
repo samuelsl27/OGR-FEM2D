@@ -155,7 +155,9 @@ DEFAULT_UNITS = "metric_kpa"
 #: the units of time and of permeability shown (spec 037, D19), each its
 #: number of seconds and of metres per second: what is kept is in s and m/s
 TIME_UNITS = {"s": 1.0, "min": 60.0, "h": 3600.0, "d": 86400.0}
-PERMEABILITY_UNITS = {"m/s": 1.0, "cm/s": 0.01, "m/d": 1.0 / 86400.0}
+PERMEABILITY_UNITS = {"m/s": 1.0, "cm/s": 0.01, "m/d": 1.0 / 86400.0,
+                      # a foot is 0.3048 m (spec 040, D4)
+                      "ft/s": 0.3048, "ft/d": 0.3048 / 86400.0}
 
 #: The laws of a material (spec 008, D15) and the parameters of each, in
 #: kPa and degrees (the engine's in radians, converted in translate).

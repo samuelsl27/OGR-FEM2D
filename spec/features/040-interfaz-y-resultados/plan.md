@@ -1,8 +1,7 @@
 # Plan — Spec 040, interfaz y resultados
 
-> **Borrador del 2026-12-17**, con D1–D43 de `spec.md` como propuestas, sin el OK de la propietaria. El qué y el
-> porqué, en la spec; aquí, el cómo: las fórmulas con su fuente o «por deducir», los módulos, el orden y los
-> riesgos. Si se parte (D2), cada sesión toma sus partes de aquí.
+> **Adaptado el 2027-01-01** a la v0.0.201 y a la revisión de `spec.md`. Una versión por parte, de la v0.0.202 (A) a la
+> v0.0.208 (G).
 
 JCZ es Jaeger, Cook y Zimmerman (2007), en `Bibliografia/04_Elasticidad_y_mecanica_de_rocas/`. Convenio del motor:
 tracción positiva; la ventana convierte a compresión positiva en `conventions` (regla 10). Las rutas son de
@@ -40,8 +39,8 @@ n = (−sin α, cos α), la tracción sobre el plano de normal n es T = σ n (Ca
     σn = n · σ n = σxx sin²α + σyy cos²α − 2 τxy sin α cos α
     τ  = t · σ n = (σyy − σxx) sin α cos α + τxy (cos²α − sin²α)
 
-Es la transformación del tensor en el plano; **la ecuación de JCZ, cap. 2, por leer en T1** para citarla con su
-número (no se cita sin haberla visto). σ es el tensor recuperado que ya da la consulta (`results/recovery.py`), y
+Es la transformación del tensor en el plano, JCZ ecs. (2.26) y (2.27), p. 19, con θ = α: la normal es la componente
+y'y' de los ejes de la línea, y la tangencial, la x'y'. σ es el tensor recuperado que ya da la consulta (`results/recovery.py`), y
 σn se enseña con compresión positiva. En un vértice de la polilínea, cada lado usa su tramo.
 
 **Identidad de control** (antes del caso): σn(α) + σn(α + 90°) = σxx + σyy, y τ(α + 90°) = −τ(α).
@@ -127,9 +126,8 @@ borrar, se quita la entrada k. Test: insertar y borrar con un pilote y una inter
 
 ## Orden
 
-A → B → C → D → E → F → G, por prioridad (D1). B depende de la 038 (D24, una sola función de reglas): si no
-está, D7 usa `project_validate` y se dice. D17 va al principio de D. Si se parte (D2): 040a = A + B, 040b = C + D,
-040c = E + G, 040d = F.
+A → B → C → D → E → F → G, por prioridad (D1). B usa la función de reglas de la 038 (`start_problems`). D17 va al
+principio de D.
 
 ## Riesgos
 
@@ -138,8 +136,8 @@ está, D7 usa `project_validate` y se dice. D17 va al principio de D. Si se part
 - **La auditoría de unidades (D4) es ancha**: un campo convertido dos veces o ninguna. Un test por diálogo:
   escribir en pies, leer el modelo en SI, volver a abrir y ver lo escrito.
 - **La conversión no debe tocar la API ni el MCP**, que siguen en SI: la ventana es el único sitio (004, D5).
-- **D7 sin la 038** enseñaría «listo» en algo que el arranque rechaza (REP-04): se dice en la ventana mientras
-  tanto.
+- **Comprobar el modelo cuesta lo que cuesta su campo** (114 s en STR-31): la ventana de problemas también lo hace
+  fuera del hilo de la ventana.
 - **D20 en un hilo**: `session.call` y el modelo no son seguros entre hilos. El hilo trabaja sobre una copia del
   modelo y solo devuelve el trabajo lanzado; T1 lo comprueba antes de decidir (si no se puede, un proceso, como el
   mallado).

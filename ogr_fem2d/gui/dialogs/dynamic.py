@@ -44,14 +44,17 @@ from ogr_ui.i18n import tr
 from ...model import dynamic as mdy
 from ...model import model as md
 from .. import units
-from .fields import DecimalBox
+from .fields import DecimalBox, KeptBox
 
-LOAD_NAMES = {md.DYN_FORCE: "Force at a vertex (kN/m)", md.DYN_TRACTION: "Traction (kPa)",
-              md.DYN_DISPLACEMENT: "Displacement imposed (m)",
-              md.DYN_VELOCITY: "Velocity imposed (m/s)",
-              md.DYN_ACCELERATION: "Acceleration imposed (m/s2)",
-              md.DYN_WAVE_VELOCITY: "Wave coming in, by its velocity (m/s)",
-              md.DYN_WAVE_ACCELERATION: "Wave coming in, by its acceleration (m/s2)"}
+#: the kinds of a dynamic load: its name and its magnitude (``units.measure``)
+LOAD_NAMES = {md.DYN_FORCE: ("Force at a vertex", "force_rate"),
+              md.DYN_TRACTION: ("Traction", "pressure"),
+              md.DYN_DISPLACEMENT: ("Displacement imposed", "length"),
+              md.DYN_VELOCITY: ("Velocity imposed", "speed"),
+              md.DYN_ACCELERATION: ("Acceleration imposed", "acceleration"),
+              md.DYN_WAVE_VELOCITY: ("Wave coming in, by its velocity", "speed"),
+              md.DYN_WAVE_ACCELERATION: ("Wave coming in, by its acceleration",
+                                         "acceleration")}
 BOUNDARY_NAMES = {md.DYN_ABSORBING: "Absorbing", md.DYN_FREE_FIELD: "Free field",
                   md.DYN_TIED: "Tied laterals", md.DYN_NODE: "Spring, damper and mass at a vertex"}
 
@@ -132,9 +135,9 @@ class DynamicSettingsDialog(QDialog):
         box = QGroupBox(tr("Mass and start"))
         form = QFormLayout(box)
         self.lumped = QCheckBox(tr("Lumped mass (the consistent one when unmarked)"))
-        self.gravity = _box(m.dynamics.gravity, 0.0, 100.0, 5, "m/s2")
-        self.vx0 = _box(m.dynamics.vx0, -1e6, 1e6, 6, "m/s")
-        self.vy0 = _box(m.dynamics.vy0, -1e6, 1e6, 6, "m/s")
+        self.gravity = KeptBox(m, m.dynamics.gravity, 0.0, 1000.0, 5, "acceleration")
+        self.vx0 = KeptBox(m, m.dynamics.vx0, -1e6, 1e6, 6, "speed")
+        self.vy0 = KeptBox(m, m.dynamics.vy0, -1e6, 1e6, 6, "speed")
         form.addRow(self.lumped)
         form.addRow(tr("Gravity that turns weight into mass"), self.gravity)
         form.addRow(tr("Initial velocity x"), self.vx0)
@@ -144,7 +147,9 @@ class DynamicSettingsDialog(QDialog):
         lay.addWidget(self.stages_note)
         d = md.Dynamics()
         lay.addWidget(_note(tr("Defaults of the program: γ = %g, β = %g, no damping, consistent "
-                               "mass, g = %g m/s2, at rest.") % (d.gamma, d.beta, d.gravity)))
+                               "mass, g = %s, at rest.") % (d.gamma, d.beta, " ".join(
+                                   (units.number(d.gravity * units.measure(m, "acceleration")[0],
+                                                 ".6g"), units.measure(m, "acceleration")[1])))))
         self.error = _note()
         self.error.setStyleSheet("QLabel { color: #8a4b00; }")
         lay.addWidget(self.error)
@@ -173,9 +178,10 @@ class DynamicSettingsDialog(QDialog):
         d = md.Dynamics()
         for box, value in ((self.gamma, d.gamma), (self.beta, d.beta), (self.alpha, d.alpha),
                            (self.beta_k, d.beta_k), (self.f1, d.f1), (self.f2, d.f2),
-                           (self.ratio, d.ratio * 100.0), (self.gravity, d.gravity),
-                           (self.vx0, d.vx0), (self.vy0, d.vy0)):
+                           (self.ratio, d.ratio * 100.0)):
             box.setValue(value)
+        for box, value in ((self.gravity, d.gravity), (self.vx0, d.vx0), (self.vy0, d.vy0)):
+            box.put(value)
         self.lumped.setChecked(d.lumped)
         self.by_coefficients.setChecked(True)
 
@@ -186,16 +192,15 @@ class DynamicSettingsDialog(QDialog):
                             else md.DAMPING_COEFFICIENTS),
                 "alpha": self.alpha.value(), "beta_k": self.beta_k.value(),
                 "f1": self.f1.value(), "f2": self.f2.value(), "ratio": self.ratio.value() / 100.0,
-                "lumped": self.lumped.isChecked(), "gravity": self.gravity.value(),
-                "vx0": self.vx0.value(), "vy0": self.vy0.value()}
+                "lumped": self.lumped.isChecked(), "gravity": self.gravity.si(),
+                "vx0": self.vx0.si(), "vy0": self.vy0.si()}
 
     def changes(self) -> dict:
         """What changed: a number only when it moved more than the box
         shows (a value of the model with more decimals is not a change)."""
         d = self.model.dynamics
         boxes = {"time_step": self.step, "gamma": self.gamma, "beta": self.beta,
-                 "alpha": self.alpha, "beta_k": self.beta_k, "f1": self.f1, "f2": self.f2,
-                 "gravity": self.gravity, "vx0": self.vx0, "vy0": self.vy0}
+                 "alpha": self.alpha, "beta_k": self.beta_k, "f1": self.f1, "f2": self.f2}
         out = {}
         for k, v in self.settings().items():
             old = getattr(d, k)
@@ -347,8 +352,9 @@ class TimeFunctionsDialog(QDialog):
         form.addRow(tr("Name"), self.name)
         form.addRow(tr("Kind"), self.kind)
         self.points = QPlainTextEdit()
-        self.points.setToolTip(tr("One point per line: the time (s) and the value, from t = 0."))
-        form.addRow(tr("Points (t, value)"), self.points)
+        self.points.setToolTip(tr("One point per line: the time and the value, from t = 0."))
+        self.points_label = QLabel()
+        form.addRow(self.points_label, self.points)
         self.amplitude = _box(1.0, -1e9, 1e9, 6)
         self.frequency = _box(1.0, 0.0, 1e6, 6, "Hz")
         self.phase = _box(0.0, -360.0, 360.0, 3, "°")
@@ -394,14 +400,34 @@ class TimeFunctionsDialog(QDialog):
 
     def _show(self, _row=None) -> None:
         f = self.current() or md.TimeFunction("")
+        self.time, unit = self.time_unit()
+        self.points_label.setText(tr("Points (t in %s, value)") % unit)
+        self.frequency.setSuffix(" Hz" if unit == "s" else f" 1/{unit}")
+        self.delay.setSuffix(f" {unit}")
         self.name.setText(f.name)
         self.kind.setCurrentIndex(max(self.kind.findData(f.kind), 0))
-        self.points.setPlainText("\n".join(f"{t:g} {v:g}" for t, v in f.points))
-        for box, value in ((self.amplitude, f.amplitude), (self.frequency, f.frequency),
-                           (self.phase, f.phase), (self.delay, f.delay),
-                           (self.cycles, f.cycles)):
-            box.setValue(value)
+        self.points.setPlainText("\n".join(
+            f"{units.shown(t * self.time)} {units.shown(v)}" for t, v in f.points))
+        self.kept = (self.points.toPlainText(), [list(p) for p in f.points])
+        self.marks = {}
+        for key, box, value, factor in (
+                ("amplitude", self.amplitude, f.amplitude, 1.0),
+                ("frequency", self.frequency, f.frequency, 1.0 / self.time),
+                ("phase", self.phase, f.phase, 1.0), ("delay", self.delay, f.delay, self.time),
+                ("cycles", self.cycles, f.cycles, 1.0)):
+            box.setValue(value * factor)
+            self.marks[key] = (box, box.value(), value, factor)
         self._show_kind()
+
+    def time_unit(self) -> tuple[float, str]:
+        """(the unit of time in one second, its label) of the function shown:
+        seconds for one a dynamic load takes, and for one nothing takes yet in a
+        model with a dynamic stage; that of the project for the others, those of
+        the heat (spec 040, D5)."""
+        m, f = self._model(), self.current()
+        dynamic = (any(f is not None and x.function == f.id for x in m.dynamics.loads)
+                   or any(s.dynamic for s in m.stages))
+        return (1.0, "s") if dynamic else (units.time_to_user(m, 1.0), units.time_label(m))
 
     def _show_kind(self) -> None:
         table = self.kind.currentData() == md.FUNCTION_TABLE
@@ -416,12 +442,11 @@ class TimeFunctionsDialog(QDialog):
             for line in self.points.toPlainText().replace(",", " ").splitlines():
                 parts = line.split()
                 if len(parts) >= 2:
-                    pts.append([float(parts[0]), float(parts[1])])
-            out["points"] = pts
+                    pts.append([float(parts[0]) / self.time, float(parts[1])])
+            out["points"] = self.kept[1] if self.points.toPlainText() == self.kept[0] else pts
         else:
-            out.update(amplitude=self.amplitude.value(), frequency=self.frequency.value(),
-                       phase=self.phase.value(), delay=self.delay.value(),
-                       cycles=self.cycles.value())
+            out.update({key: value if box.value() == mark else box.value() / factor
+                        for key, (box, mark, value, factor) in self.marks.items()})
         return out
 
     def apply(self) -> Optional[str]:
@@ -482,9 +507,10 @@ class TimeFunctionsDialog(QDialog):
         end = g.end if g.end < float("inf") else g.delay + 4.0 / g.frequency
         ts = np.linspace(0.0, end * 1.1 if end else 1.0, 600)
         from ..charts import show_chart as show_xy_chart
-        return show_xy_chart(self, tr("Time Function"), [(f.name or f.id, ts.tolist(),
+        factor, unit = self.time_unit()
+        return show_xy_chart(self, tr("Time Function"), [(f.name or f.id, (ts * factor).tolist(),
                                                           [g.value(t) for t in ts])],
-                             tr("Time (s)"), tr("Value"), marker="")
+                             tr("Time (%s)") % unit, tr("Value"), marker="")
 
 
 # ---------------------------------------------------------- the loads and the boundaries
@@ -550,7 +576,7 @@ class _Placed(QDialog):
         for box in (self.start, self.end):
             box.clear()
             for v in (b.vertices if b is not None else ()):
-                box.addItem(f"({units.number(v[0])}, {units.number(v[1])})", list(v))
+                box.addItem("(%s, %s)" % self._at(v), list(v))
         if self.end.count() > 1:
             self.end.setCurrentIndex(1)
 
@@ -560,13 +586,16 @@ class _Placed(QDialog):
         return {"boundary": self.boundary.currentData(), "start": self.start.currentData(),
                 "end": self.end.currentData()}
 
-    @staticmethod
-    def where(x) -> str:
+    def _at(self, v) -> tuple[str, str]:
+        """A vertex as it is read, in the unit of length of the model."""
+        return tuple(units.number(c, ".8g") for c in units.to_user(self._model(), v))
+
+    def where(self, x) -> str:
         if x.vertex is not None:
-            return tr("vertex (%s, %s)") % (units.number(x.vertex[0]), units.number(x.vertex[1]))
+            return tr("vertex (%s, %s)") % self._at(x.vertex)
         return tr("boundary %s from (%s, %s) to (%s, %s)") % (
-            x.span.boundary, *(units.number(v) for v in (x.span.start or (0, 0))),
-            *(units.number(v) for v in (x.span.end or (0, 0))))
+            x.span.boundary, *self._at(x.span.start or (0, 0)),
+            *self._at(x.span.end or (0, 0)))
 
     def _done(self, err) -> Optional[str]:
         self.error.setText(err or "")
@@ -581,8 +610,8 @@ class DynamicLoadsDialog(_Placed):
 
     def _own_fields(self) -> None:
         self._kind_shown = None
-        for key, name in LOAD_NAMES.items():
-            self.kind.addItem(tr(name), key)
+        for key, (name, measure) in LOAD_NAMES.items():
+            self.kind.addItem(units.titled(self._model(), name, measure), key)
         self.function = QComboBox()
         self.form.addRow(tr("Function of time"), self.function)
         self.x, self.y = _box(0.0, -1e9, 1e9), _box(0.0, -1e9, 1e9)
@@ -621,9 +650,11 @@ class DynamicLoadsDialog(_Placed):
         loads = m.dynamics.loads
         self.table.setRowCount(len(loads))
         for r, x in enumerate(loads):
-            cells = (tr(LOAD_NAMES.get(x.kind, x.kind)), x.function, self.where(x),
-                     "-" if x.x is None else units.number(x.x),
-                     "-" if x.y is None else units.number(x.y), units.number(x.normal),
+            name, measure = LOAD_NAMES.get(x.kind, (x.kind, ""))
+            f = units.measure(m, measure)[0]
+            cells = (units.titled(m, name, measure), x.function, self.where(x),
+                     "-" if x.x is None else units.number(x.x * f),
+                     "-" if x.y is None else units.number(x.y * f), units.number(x.normal * f),
                      (tr("its outcrop") if x.outcrop else tr("the wave that goes up"))
                      if x.kind in md.DYNAMIC_WAVES else "", x.name)
             for c, text in enumerate(cells):
@@ -634,12 +665,13 @@ class DynamicLoadsDialog(_Placed):
     def add(self) -> Optional[str]:
         kw = dict(kind=self.kind.currentData(), function=self.function.currentData() or "",
                   name=self.name.text(), **self.place())
+        f = units.measure(self._model(), LOAD_NAMES[kw["kind"]][1])[0]
         if self.use_x.isChecked():
-            kw["x"] = self.x.value()
+            kw["x"] = self.x.value() / f
         if self.use_y.isChecked():
-            kw["y"] = self.y.value()
+            kw["y"] = self.y.value() / f
         if kw["kind"] == md.DYN_TRACTION:
-            kw["normal"] = self.normal.value()
+            kw["normal"] = self.normal.value() / f
         if kw["kind"] in md.DYNAMIC_WAVES:
             kw["outcrop"] = self.outcrop.isChecked()
         _got, err = self._said("dynamic_load_set", **kw)
@@ -662,19 +694,22 @@ class DynamicBoundariesDialog(_Placed):
             self.kind.addItem(tr(name), key)
         self.own_medium = QCheckBox(tr("A medium of its own behind it (unmarked: ground like the "
                                        "one beside it)"))
-        self.cl = _box(1000.0, 0.0, 1e6, 3, "m/s")
-        self.ct = _box(500.0, 0.0, 1e6, 3, "m/s")
-        self.weight = _box(20.0, 0.0, 1e3, 3, "kN/m3")
+        m = self._model()
+        self.cl = KeptBox(m, 1000.0, 0.0, 1e7, 3, "speed")
+        self.ct = KeptBox(m, 500.0, 0.0, 1e7, 3, "speed")
+        self.weight = KeptBox(m, 20.0, 0.0, 1e4, 3, "unit_weight")
         self.form.addRow(self.own_medium)
         self.form.addRow(tr("Velocity of the P waves"), self.cl)
         self.form.addRow(tr("Velocity of the S waves"), self.ct)
         self.form.addRow(tr("Unit weight"), self.weight)
-        self.kx, self.ky = _box(0.0, 0.0, 1e12), _box(0.0, 0.0, 1e12)
-        self.cx, self.cy = _box(0.0, 0.0, 1e12), _box(0.0, 0.0, 1e12)
-        self.mass = _box(0.0, 0.0, 1e12)
-        self.form.addRow(tr("Springs kx, ky (kN/m per metre)"), self._pair(self.kx, self.ky))
-        self.form.addRow(tr("Dampers cx, cy (kN s/m per metre)"), self._pair(self.cx, self.cy))
-        self.form.addRow(tr("Mass (t per metre)"), self.mass)
+        self.kx, self.ky, self.cx, self.cy, self.mass = (
+            KeptBox(m, 0.0, 0.0, 1e12, 6, measure, suffix=False)
+            for measure in ("spring", "spring", "damper", "damper", "mass"))
+        self.form.addRow(units.titled(m, "Springs kx, ky", "spring"),
+                         self._pair(self.kx, self.ky))
+        self.form.addRow(units.titled(m, "Dampers cx, cy", "damper"),
+                         self._pair(self.cx, self.cy))
+        self.form.addRow(units.titled(m, "Mass", "mass"), self.mass)
         self.kind.currentIndexChanged.connect(self._show_kind)
         self.own_medium.toggled.connect(self._show_kind)
 
@@ -697,15 +732,19 @@ class DynamicBoundariesDialog(_Placed):
             w.setEnabled(node)
 
     def fill(self) -> None:
-        bounds = self._model().dynamics.boundaries
+        m = self._model()
+        bounds = m.dynamics.boundaries
         self.table.setRowCount(len(bounds))
+        (speed, su), (weight, wu) = units.measure(m, "speed"), units.measure(m, "unit_weight")
+        k, mass = units.measure(m, "spring")[0], units.measure(m, "mass")[0]
         for r, b in enumerate(bounds):
-            medium = ("" if b.medium_cl is None else "%s, %s m/s, %s kN/m3" % (
-                units.number(b.medium_cl), units.number(b.medium_ct),
-                units.number(b.medium_weight)))
+            medium = ("" if b.medium_cl is None else "%s, %s %s, %s %s" % (
+                units.number(b.medium_cl * speed), units.number(b.medium_ct * speed), su,
+                units.number(b.medium_weight * weight), wu))
             cells = (tr(BOUNDARY_NAMES.get(b.kind, b.kind)), self.where(b), medium,
-                     f"{units.number(b.kx)}, {units.number(b.ky)}",
-                     f"{units.number(b.cx)}, {units.number(b.cy)}", units.number(b.mass), b.name)
+                     f"{units.number(b.kx * k)}, {units.number(b.ky * k)}",
+                     f"{units.number(b.cx * k)}, {units.number(b.cy * k)}",
+                     units.number(b.mass * mass), b.name)
             for c, text in enumerate(cells):
                 self.table.setItem(r, c, QTableWidgetItem(text))
         self.delete_button.setEnabled(bool(bounds))
@@ -715,11 +754,11 @@ class DynamicBoundariesDialog(_Placed):
         kind = self.kind.currentData()
         kw = dict(kind=kind, name=self.name.text(), **self.place())
         if kind == md.DYN_ABSORBING and self.own_medium.isChecked():
-            kw.update(medium_cl=self.cl.value(), medium_ct=self.ct.value(),
-                      medium_weight=self.weight.value())
+            kw.update(medium_cl=self.cl.si(), medium_ct=self.ct.si(),
+                      medium_weight=self.weight.si())
         if kind == md.DYN_NODE:
-            kw.update(kx=self.kx.value(), ky=self.ky.value(), cx=self.cx.value(),
-                      cy=self.cy.value(), mass=self.mass.value())
+            kw.update(kx=self.kx.si(), ky=self.ky.si(), cx=self.cx.si(),
+                      cy=self.cy.si(), mass=self.mass.si())
         _got, err = self._said("dynamic_boundary_set", **kw)
         return self._done(err)
 
@@ -744,12 +783,14 @@ class HistoryPointsDialog(QDialog):
                                "displacement, the velocity, the acceleration, the stresses and "
                                "the strains. They are given before computing.")))
         self.table = QTableWidget(0, 3)
-        self.table.setHorizontalHeaderLabels([tr("x"), tr("y"), tr("Name")])
+        m = model()
+        self.table.setHorizontalHeaderLabels([units.titled(m, "x", "length"),
+                                              units.titled(m, "y", "length"), tr("Name")])
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         lay.addWidget(self.table, 1)
         form = QFormLayout()
-        self.x0, self.y0 = _box(0.0, -1e9, 1e9), _box(0.0, -1e9, 1e9)
-        self.x1, self.y1 = _box(0.0, -1e9, 1e9), _box(0.0, -1e9, 1e9)
+        self.x0, self.y0, self.x1, self.y1 = (
+            KeptBox(m, 0.0, -1e9, 1e9, 6, "length") for _k in range(4))
         self.n = QSpinBox()
         self.n.setRange(1, 10)
         self.name = QLineEdit()
@@ -780,16 +821,16 @@ class HistoryPointsDialog(QDialog):
         pts = self._model().dynamics.points
         self.table.setRowCount(len(pts))
         for r, p in enumerate(pts):
-            for c, text in enumerate((units.number(p.point[0]), units.number(p.point[1]),
-                                      p.name)):
+            x, y = units.to_user(self._model(), p.point)
+            for c, text in enumerate((units.number(x, ".8g"), units.number(y, ".8g"), p.name)):
                 self.table.setItem(r, c, QTableWidgetItem(text))
 
     def add(self) -> Optional[str]:
-        a = [self.x0.value(), self.y0.value()]
+        a = [self.x0.si(), self.y0.si()]
         if self.n.value() == 1:
             kw = {"at": a}
         else:
-            kw = {"start": a, "end": [self.x1.value(), self.y1.value()], "n": self.n.value()}
+            kw = {"start": a, "end": [self.x1.si(), self.y1.si()], "n": self.n.value()}
         _got, err = self._said("history_point_add", name=self.name.text(), **kw)
         self.error.setText(err or "")
         if not err:

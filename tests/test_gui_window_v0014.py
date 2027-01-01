@@ -55,6 +55,11 @@ GUI = Path(__file__).resolve().parents[1] / "ogr_fem2d" / "gui"
 
 #: the texts on screen outside tr(), each a decision
 EXCEPTIONS = {
+    # spec 040, part A (v0.0.202): the units of a magnitude, symbols in every language
+    ("dialogs/flow.py", "{} (1/{}ⁿ)"): "the a of Gardner, through tr(), and its unit",
+    ("units.py", "{}/s"): "the unit of a velocity", ("units.py", "{}/s²"): "of an acceleration",
+    ("units.py", "{} s²/{}"): "the unit of a mass, a force per acceleration",
+    ("units.py", "{} s/{} {}"): "the unit of a damper; its last word, through tr()",
     ("help/__init__.py", "caso-{}.ogrfem2d"): "the name of the copy of a case's model: a file",
     ("main_window.py", "{}{} — {} — OGR FEM2D"):
         "the window's title: the model's name, its star and the kind of analysis (each through "
@@ -105,7 +110,7 @@ SAME = {"Material", "XFEM", "X (%s)", "Y (%s)", "dx (%s)", "dy (%s)",
         "Barton-Bandis", "JRC", "JCS", "{joint}", "{stage}: {joint}",
         # the probabilistic analysis (spec 027, T8): the names of a method and of five
         # distributions, a symbol and a material by its name, the same in Spanish
-        "Monte Carlo", "Normal", "Triangular", "Beta", "Lognormal", "Gamma", "GSI", "Material %s", "F < %s", "N (kN/m)", "μ + kσ",
+        "Monte Carlo", "Normal", "Triangular", "Beta", "Lognormal", "Gamma", "GSI", "Material %s", "F < %s", "N", "μ + kσ",
         # Hardening Soil (spec 026, T8): the name of the law with its authors and
         # three formulas of symbols, the same in Spanish
         "Hardening Soil (Schanz; Benz)", "(1 − sin φ)", "(p_ref/100)",
@@ -114,10 +119,11 @@ SAME = {"Material", "XFEM", "X (%s)", "Y (%s)", "dx (%s)", "dy (%s)",
         "b", "d", "kh", "kv",
         # spec 016 (T13, T16): a support, an interface or a pile by its name; a file
         # filter and two symbols with their unit
-        "{stage}: {owner}", "{joint}, XFEM", "{interface}", "{pile}", "CSV (*.csv)", "D (m)", "S (m)",
+        "{stage}: {owner}", "{joint}, XFEM", "{interface}", "{pile}", "CSV (*.csv)", "D", "S",
         # spec 017 (T4, T10): a word and a ratio the same in Spanish
-        "impermeable", "K2/K1", "Ks (m/s)", "Gardner (1958)", "van Genuchten (1980)",
-        "ψb (kPa)", "a (kPa)", "a (1/mⁿ)", "α (1/m)",
+        "impermeable", "K2/K1", "Gardner (1958)", "van Genuchten (1980)",
+        # spec 040 (v0.0.202): the symbols, their unit apart; the time of a stage
+        "ψb", "α", "mv", "(t = %s %s)",
         # spec 018 (T10, T11): a symbol with its unit, a time, the four chi by
         # their authors and formulas, the same in Spanish
         "mv (1/kPa)", "material {material}: mv (1/kPa)", "(t = %s s)",

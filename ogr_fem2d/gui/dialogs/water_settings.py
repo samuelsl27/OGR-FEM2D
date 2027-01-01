@@ -38,8 +38,8 @@ from ...model import model as md
 from .. import units
 from .fields import Number
 
-KINDS = (("total_head", "Total head (m)"), ("pressure_head", "Pressure head (m)"),
-         ("pore_pressure", "Pore pressure (kPa)"))
+KINDS = (("total_head", "Total head", "length"), ("pressure_head", "Pressure head", "length"),
+         ("pore_pressure", "Pore pressure", "pressure"))
 INTERPOLATIONS = (("tps", "Thin plate spline (reproduces a plane)"),
                   ("idw", "Inverse distance"))
 
@@ -79,8 +79,10 @@ class WaterSettingsDialog(QDialog):
         form.addRow(self.auto_hu)
         lay.addLayout(form)
         d = md.WaterSettings()
-        lay.addWidget(_note(tr("Defaults: γw %g kN/m³, Hu %g. Suction is cut to 0: the pore "
-                               "pressure is never negative here.") % (d.gamma_w, d.default_hu)))
+        lay.addWidget(_note(tr("Defaults: γw %s %s, Hu %g. Suction is cut to 0: the pore "
+                               "pressure is never negative here.")
+                            % (units.number(units.to_user_value(m, d.gamma_w, Q.UNIT_WEIGHT)),
+                               units.label(m, Q.UNIT_WEIGHT), d.default_hu)))
         self.error = QLabel("")
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
@@ -117,8 +119,8 @@ class WaterGridDialog(QDialog):
                                "water table cuts it to 0 above itself; suction is cut to 0.")))
         form = QFormLayout()
         self.kind = QComboBox()
-        for key, text in KINDS:
-            self.kind.addItem(tr(text), key)
+        for key, text, measure in KINDS:
+            self.kind.addItem(units.titled(m, text, measure), key)
         form.addRow(tr("The values are"), self.kind)
         self.interpolation = QComboBox()
         for key, text in INTERPOLATIONS:
@@ -154,6 +156,7 @@ class WaterGridDialog(QDialog):
         self.remove_row.clicked.connect(
             lambda: self.table.removeRow(max(self.table.currentRow(), self.table.rowCount() - 1)))
         self.read_paste.clicked.connect(self._read_paste)
+        self.shown_points, self.kept_points, self.shown_kind = [], [], None
         self.delete_button.clicked.connect(self._delete)
         if g is not None:
             self.kind.setCurrentIndex(max(self.kind.findData(g.kind), 0))
@@ -161,27 +164,49 @@ class WaterGridDialog(QDialog):
             self.set_points(g.points)
         open_at_content_size(self, QSize(460, 520))
 
-    def set_points(self, points) -> None:
+    def _factors(self, kind: Optional[str] = None) -> tuple[float, float, float]:
+        """Units shown in one kept, of x, y and the value of ``kind`` (the one
+        chosen)."""
+        length = units.measure(self.model, "length")[0]
+        kind = kind or self.kind.currentData()
+        return length, length, next(units.measure(self.model, measure)[0]
+                                    for key, _text, measure in KINDS if key == kind)
+
+    def set_points(self, points, user: bool = False) -> None:
+        """The points in the table: kept ones, or ``user``, already in the units
+        of the model (those pasted)."""
         self.table.setRowCount(0)
+        factors = self._factors()
+        #: what the grid of the model shows, and its values: a table whose texts are the same
+        #: gives them back as they were
+        self.shown_points, self.kept_points = [], [list(p) for p in points]
         for p in points:
             k = self.table.rowCount()
             self.table.insertRow(k)
-            for j, v in enumerate(p):
-                self.table.setItem(k, j, QTableWidgetItem(repr(float(v))))
+            texts = [units.shown(float(v) if user else float(v) * f)
+                     for v, f in zip(p, factors)]
+            self.shown_points.append(texts)
+            for j, text in enumerate(texts):
+                self.table.setItem(k, j, QTableWidgetItem(text))
+        self.shown_kind = None if user else self.kind.currentData()
 
     def points(self) -> list:
-        """The rows of the table as numbers; ValueError naming a row that
-        is not three numbers."""
-        out = []
+        """The rows of the table in the units the model keeps; ValueError
+        naming a row that is not three numbers."""
+        out, shown = [], []
+        factors = self._factors()
         for k in range(self.table.rowCount()):
             cells = [self.table.item(k, j) for j in range(3)]
             texts = [c.text().strip() if c is not None else "" for c in cells]
             if not any(texts):
                 continue
             try:
-                out.append([float(t) for t in texts])
+                out.append([float(t) / f for t, f in zip(texts, factors)])
+                shown.append(texts)
             except ValueError:
                 raise ValueError(tr("Row %d is not three numbers.") % (k + 1)) from None
+        if shown == self.shown_points and self.kind.currentData() == self.shown_kind:
+            return self.kept_points
         return out
 
     def _read_paste(self) -> None:
@@ -190,7 +215,7 @@ class WaterGridDialog(QDialog):
         except ValueError as err:
             self.error.setText(str(err))
             return
-        self.set_points(rows)
+        self.set_points(rows, user=True)
         self.error.setText(tr("%d points read.") % len(rows))
 
     def changes(self) -> dict:

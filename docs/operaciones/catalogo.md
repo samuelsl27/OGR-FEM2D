@@ -196,7 +196,7 @@ file is never replaced unless ``overwrite``.
 
 Change the kind of analysis, the unit system shown (the values do
 not change) or the summary, as one undo step. ``time_unit`` (s, min, h,
-d) and ``permeability_unit`` (m/s, cm/s, m/d): the units of time and of
+d) and ``permeability_unit`` (m/s, cm/s, m/d, ft/s, ft/d): the units of time and of
 permeability shown (spec 037, D19); the values are kept in s and m/s.
 
 | Argumento | Tipo | Por defecto |

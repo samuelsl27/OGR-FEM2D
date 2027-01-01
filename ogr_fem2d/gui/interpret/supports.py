@@ -46,6 +46,19 @@ QUANTITIES = {
                ("d_s", "Shear jump d_s")),
     "links": (("N", "Axial force N (tension positive)"), ("strain", "Strain")),
 }
+#: the magnitude (``units.measure``) of the columns of the tables (spec 040, D4)
+MEASURES = {**{key: "length" for key in ("x0", "y0", "x1", "y1", "x", "y", "s", "s_start",
+                                         "s_end", "d_n", "d_s", "plastic_slip")},
+            **{key: "force_rate" for key in ("N_start", "V_start", "N_end", "V_end", "N")},
+            "M_start": "moment_rate", "M_end": "moment_rate",
+            "sigma_n": "pressure", "tau": "pressure"}
+
+
+def column_measure(kind: str, key: str) -> str:
+    """The magnitude of a column: the N of a bolt is per bolt."""
+    return "force" if (kind, key) == ("bolts", "N") else MEASURES.get(key, "")
+
+
 TITLES = {"liners": "Liner Table and Charts", "bolts": "Bolt Table and Charts",
           "joints": "Joint Table and Charts", "links": "Geosynthetics and Pile Tips"}
 #: the reasons a row has no value, as the table says them
@@ -96,9 +109,10 @@ class SupportsDialog(QDialog):
         self.setWindowTitle(tr(TITLES[self.kind]))
         self.name = owner_names(self.kind, model)
         lay = QVBoxLayout(self)
-        note = QLabel(tr("Stage %s. %s; %s. A row with no value says why: not installed, "
-                         "excavated.") % (got.get("stage", ""), got.get("units", ""),
-                                          got.get("convention", "")))
+        note = QLabel(tr("Stage %s. %s. A row with no value says why: not installed, "
+                         "excavated. The file exported keeps %s.")
+                      % (got.get("stage", ""), tr(got.get("convention", "")),
+                         tr(got.get("units", ""))))
         note.setWordWrap(True)
         lay.addWidget(note)
         row = QHBoxLayout()
@@ -109,7 +123,7 @@ class SupportsDialog(QDialog):
         row.addWidget(self.owner, 1)
         self.quantity = QComboBox()
         for key, text in QUANTITIES[self.kind]:
-            self.quantity.addItem(tr(text), key)
+            self.quantity.addItem(self._titled(text, key), key)
         row.addWidget(self.quantity, 1)
         self.axis = QComboBox()
         self.axis.addItem(tr("against the distance"), "s")
@@ -117,7 +131,7 @@ class SupportsDialog(QDialog):
             self.axis.addItem(tr("against x"), "x")
             self.axis.addItem(tr("against y"), "y")
         for key, text in QUANTITIES[self.kind]:
-            self.axis.addItem(tr("against %s") % tr(text), key)
+            self.axis.addItem(tr("against %s") % self._titled(text, key), key)
         row.addWidget(self.axis, 1)
         lay.addLayout(row)
         buttons_row = QHBoxLayout()
@@ -126,6 +140,7 @@ class SupportsDialog(QDialog):
         self.at = QDoubleSpinBox()
         self.at.setRange(0.0, 1e9)
         self.at.setDecimals(3)
+        self.at.setSuffix(" " + units.length_label(model))
         self.at.setToolTip(tr("The distance along the support of the point to follow"))
         self.evolution_button = QPushButton(tr("Through the Stages..."))
         self.evolution_button.clicked.connect(self.evolution)
@@ -137,7 +152,7 @@ class SupportsDialog(QDialog):
         buttons_row.addStretch(1)
         lay.addLayout(buttons_row)
         self.table = QTableWidget(0, len(got["columns"]))
-        self.table.setHorizontalHeaderLabels(list(got["columns"]))
+        self.table.setHorizontalHeaderLabels([self._titled(key, key) for key in got["columns"]])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         lay.addWidget(self.table, 1)
         self.message = QLabel("")
@@ -149,6 +164,12 @@ class SupportsDialog(QDialog):
         lay.addWidget(close)
         self.fill()
         open_at_content_size(self, QSize(860, 420))
+
+    def _titled(self, text: str, key: str) -> str:
+        return units.titled(self.model, text, column_measure(self.kind, key))
+
+    def _factor(self, key: str) -> float:
+        return units.measure(self.model, column_measure(self.kind, key))[0]
 
     def rows(self) -> list[dict]:
         k = self.owner.currentData()
@@ -168,7 +189,7 @@ class SupportsDialog(QDialog):
                 elif isinstance(v, bool):
                     text = tr("yes") if v else tr("no")
                 elif isinstance(v, float):
-                    text = units.number(v, ".6g")
+                    text = units.number(v * self._factor(key), ".6g")
                 else:
                     text = "" if v is None else str(v)
                 self.table.setItem(i, c, QTableWidgetItem(text))
@@ -177,6 +198,7 @@ class SupportsDialog(QDialog):
         """[(name, xs, ys)] of what the chart shows: one per support, the
         rows with no value left out (no number in their place)."""
         key, axis = self.quantity.currentData(), self.axis.currentData()
+        fx, fy = self._factor("s" if axis in ("s", "x", "y") else axis), self._factor(key)
         out = []
         owners = ([self.owner.currentData()] if self.owner.currentData() is not None
                   else sorted({r["owner"] for r in self.got["rows"]}))
@@ -189,8 +211,8 @@ class SupportsDialog(QDialog):
                      _place(r, axis) if axis in ("x", "y") else r.get(axis))
                 if x is None:
                     continue
-                xs.append(x)
-                ys.append(r[key])
+                xs.append(x * fx)
+                ys.append(r[key] * fy)
             if xs:
                 out.append((self.name(k), xs, ys))
         return out
@@ -212,13 +234,14 @@ class SupportsDialog(QDialog):
         if k is None:
             self.message.setText(tr("Choose one support to follow a point of it."))
             return None
-        got, why = self._call("support_evolution", kind=self.kind, owner=k, s=self.at.value(),
+        got, why = self._call("support_evolution", kind=self.kind, owner=k, s=self.at.value() / units.length_factor(self.model),
                               quantity=self.quantity.currentData())
         if why:
             self.message.setText(why)
             return None
         xs = [i for i, r in enumerate(got["stages"]) if r["value"] is not None]
-        ys = [r["value"] for r in got["stages"] if r["value"] is not None]
+        f = self._factor(self.quantity.currentData())
+        ys = [r["value"] * f for r in got["stages"] if r["value"] is not None]
         if not xs:
             self.message.setText(tr("The point has no value in any stage."))
             return None

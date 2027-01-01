@@ -82,24 +82,31 @@ def supports_html(win, kind: str) -> Optional[str]:
     got = supports(win)
     if got is None:
         return None
-    n = units.number
+    m = win.session.model
+    (force, fu), (moment, mu), (bolt, bu) = (units.measure(m, key) for key in (
+        "force_rate", "moment_rate", "force"))
+
+    def n(value, factor: float = 1.0) -> str:
+        return units.number(value * factor)
+
     if kind == "liners":
         head = (tr("Liner"), tr("Beam"), tr("N start (mean ± σ)"), tr("M start (mean ± σ)"),
                 tr("N end (mean ± σ)"), tr("M end (mean ± σ)"), tr("Probability of yielding"))
         rows = [(str(r["liner"]), str(r["beam"] + 1),
-                 f"{n(r['n_start_mean'])} ± {n(r['n_start_std'])}",
-                 f"{n(r['m_start_mean'])} ± {n(r['m_start_std'])}",
-                 f"{n(r['n_end_mean'])} ± {n(r['n_end_std'])}",
-                 f"{n(r['m_end_mean'])} ± {n(r['m_end_std'])}", n(r["yield"]))
+                 f"{n(r['n_start_mean'], force)} ± {n(r['n_start_std'], force)}",
+                 f"{n(r['m_start_mean'], moment)} ± {n(r['m_start_std'], moment)}",
+                 f"{n(r['n_end_mean'], force)} ± {n(r['n_end_std'], force)}",
+                 f"{n(r['m_end_mean'], moment)} ± {n(r['m_end_std'], moment)}", n(r["yield"]))
                 for r in got["liners"]]
     else:
         head = (tr("Bolt"), tr("Largest N (mean ± σ)"), tr("Length at the limit, % (mean ± σ)"))
-        rows = [(str(r["bolt"] + 1), f"{n(r['max_mean'])} ± {n(r['max_std'])}",
+        rows = [(str(r["bolt"] + 1), f"{n(r['max_mean'], bolt)} ± {n(r['max_std'], bolt)}",
                  f"{n(r['limit_mean'])} ± {n(r['limit_std'])}") for r in got["bolts"]]
     if not rows:
         return f"<p>{escape(tr('Nothing of it is installed in this stage.'))}</p>"
-    note = tr("Forces per metre (liners, kN/m and kN·m/m, N compression positive) and per bolt "
-              "(kN, tension positive), as the model keeps them.")
+    note = (tr("N in %s and M in %s, per length out of the plane, N compression positive.")
+            % (fu, mu) if kind == "liners"
+            else tr("N in %s, per bolt, tension positive.") % bu)
     body = "".join("<tr>" + "".join(f"<td>{escape(c)}</td>" for c in r) + "</tr>" for r in rows)
     return (f"<p>{escape(note)}</p><table><tr>"
             + "".join(f"<th>{escape(h)}</th>" for h in head) + f"</tr>{body}</table>")
@@ -112,22 +119,23 @@ def supports_series(win, kind: str) -> list:
     got = supports(win)
     if got is None:
         return []
+    f = units.measure(win.session.model, "force" if kind == "bolts" else "force_rate")[0]
     if kind == "bolts":
         rows = got["bolts"]
         x = [r["bolt"] + 1 for r in rows]
-        return [(tr("Mean"), x, [r["max_mean"] for r in rows]),
-                (tr("Mean + σ"), x, [r["max_mean"] + r["max_std"] for r in rows]),
-                (tr("Mean − σ"), x, [r["max_mean"] - r["max_std"] for r in rows])]
+        return [(tr("Mean"), x, [f * r["max_mean"] for r in rows]),
+                (tr("Mean + σ"), x, [f * (r["max_mean"] + r["max_std"]) for r in rows]),
+                (tr("Mean − σ"), x, [f * (r["max_mean"] - r["max_std"]) for r in rows])]
     out = []
     for liner in sorted({r["liner"] for r in got["liners"]}):
         rows = [r for r in got["liners"] if r["liner"] == liner]
         x = [r["beam"] + 1 for r in rows]
         name = tr("Liner %d") % liner
-        out += [(f"{name}: " + tr("mean"), x, [r["n_start_mean"] for r in rows]),
+        out += [(f"{name}: " + tr("mean"), x, [f * r["n_start_mean"] for r in rows]),
                 (f"{name}: " + tr("mean + σ"), x,
-                 [r["n_start_mean"] + r["n_start_std"] for r in rows]),
+                 [f * (r["n_start_mean"] + r["n_start_std"]) for r in rows]),
                 (f"{name}: " + tr("mean − σ"), x,
-                 [r["n_start_mean"] - r["n_start_std"] for r in rows])]
+                 [f * (r["n_start_mean"] - r["n_start_std"]) for r in rows])]
     return out
 
 
@@ -149,7 +157,8 @@ def show_supports(win, kind: str):
         from ..charts import show_chart as show_xy_chart
         show_xy_chart(win, box.windowTitle(), series,
                       tr("Beam") if kind == "liners" else tr("Bolt"),
-                      tr("N (kN/m)") if kind == "liners" else tr("Largest N (kN)"))
+                      units.titled(win.session.model, "N" if kind == "liners" else "Largest N",
+                                   "force_rate" if kind == "liners" else "force"))
     return box
 
 

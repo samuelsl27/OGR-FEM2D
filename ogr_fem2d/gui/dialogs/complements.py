@@ -15,9 +15,12 @@ The dialogs of the complements of the slope analysis (spec 020, D17).
   calls ``tension_crack_set``.
 * ``VariationsDialog`` (the button of Define Materials): the variations
   with depth of a material, one row per parameter (E, c), with its
-  reference (a datum or the top of the layer), the datum, the rate per
-  metre and the cut-off (D13); Apply calls ``material_set`` with the whole
-  list.
+  reference (a datum or the top of the layer), the datum, the rate with
+  the depth and the cut-off (D13); Apply calls ``material_set`` with the
+  whole list.
+
+The lengths, the cut-off and the rate are shown and read in the units of the
+model (spec 040, D4); a cell not touched gives its value back as it was.
 
 Author: Samuel Sáez López
 """
@@ -34,16 +37,13 @@ from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
+from .fields import KeptCells
 
 
 def _note(text: str) -> QLabel:
     label = QLabel(text)
     label.setWordWrap(True)
     return label
-
-
-def _text(value) -> str:
-    return "" if value is None else units.number(value, "g")
 
 
 def _read(text: str, allow_empty: bool = True) -> Optional[float]:
@@ -152,8 +152,11 @@ class CrackWaterDialog(QDialog):
         self.lines = [b for b in m.boundaries if b.kind == md.TENSION_CRACK]
         given = {c.boundary: c for c in m.tension_cracks}
         self.table = QTableWidget(len(self.lines), 5)
+        length, unit = units.measure(m, "length")
         self.table.setHorizontalHeaderLabels([tr("Crack"), tr("Water"), tr("Percentage"),
-                                              tr("Elevation"), tr("Depth")])
+                                              f"{tr('Elevation')} ({unit})",
+                                              f"{tr('Depth')} ({unit})"])
+        self.cells = KeptCells(self.table)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.modes = []
         for k, b in enumerate(self.lines):
@@ -166,8 +169,8 @@ class CrackWaterDialog(QDialog):
             self.table.setCellWidget(k, 1, box)
             self.modes.append(box)
             self.table.setItem(k, 2, QTableWidgetItem(units.number(c.percent, "g")))
-            self.table.setItem(k, 3, QTableWidgetItem(_text(c.elevation)))
-            self.table.setItem(k, 4, QTableWidgetItem(_text(c.depth)))
+            self.cells.put(k, 3, c.elevation, length)
+            self.cells.put(k, 4, c.depth, length)
         lay.addWidget(self.table)
         if not self.lines:
             lay.addWidget(_note(tr("There are no tension cracks: Boundaries > Add Tension "
@@ -189,9 +192,9 @@ class CrackWaterDialog(QDialog):
             if mode == md.CRACK_PERCENT:
                 call["percent"] = _read(self.table.item(k, 2).text(), allow_empty=False)
             elif mode == md.CRACK_ELEVATION:
-                call["elevation"] = _read(self.table.item(k, 3).text(), allow_empty=False)
+                call["elevation"] = self.cells.read(k, 3, empty=False)
             elif mode == md.CRACK_DEPTH:
-                call["depth"] = _read(self.table.item(k, 4).text(), allow_empty=False)
+                call["depth"] = self.cells.read(k, 4, empty=False)
             now = md.TensionCrack(b.id, mode, call.get("percent", 100.0), call.get("elevation"),
                                   call.get("depth"))
             if now != given.get(b.id, md.TensionCrack(b.id)):
@@ -232,15 +235,20 @@ class VariationsDialog(QDialog):
         lay = QVBoxLayout(self)
         lay.addWidget(_note(tr(
             "The value of the material holds at the reference; below it, it grows by the rate "
-            "per metre of depth, up to the cut-off (a minimum if the rate is negative), at every "
+            "times the depth, up to the cut-off (a minimum if the rate is negative), at every "
             "integration point. Measured from a datum, the depth is signed: above it the value "
             "falls. Leave the rate empty for a parameter that does not vary. A value of E <= 0 "
             "or of c < 0 at a point is refused, not cut. With E near 0 at the ground surface the "
             "points on it are nearly without stiffness and the mesh does not converge: give E a "
             "small value at the surface.")))
         self.table = QTableWidget(len(VARIATION_NAMES), 5)
-        self.table.setHorizontalHeaderLabels([tr("Parameter"), tr("Reference"), tr("Datum"),
-                                              tr("Rate per metre"), tr("Cut-off")])
+        (length, lu), (pressure, pu), (rate, ru) = (units.measure(m, key) for key in (
+            "length", "pressure", "pressure_rate"))
+        self.table.setHorizontalHeaderLabels([tr("Parameter"), tr("Reference"),
+                                              f"{tr('Datum')} ({lu})",
+                                              f"{tr('Rate with the depth')} ({ru})",
+                                              f"{tr('Cut-off')} ({pu})"])
+        self.cells = KeptCells(self.table)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.references = []
         for k, (name, text) in enumerate(VARIATION_NAMES):
@@ -252,9 +260,9 @@ class VariationsDialog(QDialog):
             box.setCurrentIndex(max(box.findData(v.reference if v else md.DATUM), 0))
             self.table.setCellWidget(k, 1, box)
             self.references.append(box)
-            self.table.setItem(k, 2, QTableWidgetItem(_text(v.datum if v else None)))
-            self.table.setItem(k, 3, QTableWidgetItem(_text(v.rate if v else None)))
-            self.table.setItem(k, 4, QTableWidgetItem(_text(v.cutoff if v else None)))
+            self.cells.put(k, 2, v.datum if v else None, length)
+            self.cells.put(k, 3, v.rate if v else None, rate)
+            self.cells.put(k, 4, v.cutoff if v else None, pressure)
             if name == "cohesion" and mat.law not in md.COHESION_LAWS:
                 for col in (2, 3, 4):
                     item = self.table.item(k, col)
@@ -274,13 +282,13 @@ class VariationsDialog(QDialog):
         when a cell does not hold a number)."""
         out = []
         for k, (name, _text_) in enumerate(VARIATION_NAMES):
-            rate = _read(self.table.item(k, 3).text())
+            rate = self.cells.read(k, 3)
             if rate is None:
                 continue
             reference = self.references[k].currentData()
-            datum = _read(self.table.item(k, 2).text()) if reference == md.DATUM else None
+            datum = self.cells.read(k, 2) if reference == md.DATUM else None
             out.append({"parameter": name, "reference": reference, "datum": datum,
-                        "rate": rate, "cutoff": _read(self.table.item(k, 4).text())})
+                        "rate": rate, "cutoff": self.cells.read(k, 4)})
         return out
 
     def _accept(self) -> None:

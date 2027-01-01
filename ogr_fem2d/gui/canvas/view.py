@@ -42,6 +42,7 @@ from ogr_ui.themes import current_theme, theme_color
 from ...engine import topology as tp
 from ...model import model as md
 from .. import display as dsp
+from .. import units
 from . import marks, paths
 
 #: kind -> (colour in the light theme, in the dark one, dashed)
@@ -514,6 +515,8 @@ class ModelView(QGraphicsView):
         conditions = m.flow_conditions if getattr(self, "flow_conditions_shown", True) else ()
         names = {md.TOTAL_HEAD: "H", md.PRESSURE_HEAD: "hp", md.ZERO_PRESSURE: "P=0",
                  md.NODAL_FLOW: "Q", md.INFILTRATION: "q", md.UNKNOWN: "P=0|Q=0"}
+        measures = {md.TOTAL_HEAD: "length", md.PRESSURE_HEAD: "length",
+                    md.NODAL_FLOW: "flow", md.INFILTRATION: "permeability"}
         pen = self._pen(FLOW_PEN, 5.0)
         colour = QColor(pen.color())
         colour.setAlphaF(0.55)
@@ -523,7 +526,8 @@ class ModelView(QGraphicsView):
                 continue
             text = names.get(c.kind, c.kind)
             if c.values:
-                text += f"={c.values[k]:g}"
+                factor, unit = units.measure(m, measures[c.kind])       # spec 040, D4
+                text += f"={units.number(c.values[k] * factor)} {unit}"
             if c.span is not None:
                 b = m.boundary(c.span.boundary)
                 segs = (md.span_indices(b, c.span) or []) if b is not None else []

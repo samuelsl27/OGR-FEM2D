@@ -221,7 +221,7 @@ def project_settings(ws, project_id: Optional[str] = None, analysis: Optional[st
                      permeability_unit: Optional[str] = None) -> dict:
     """Change the kind of analysis, the unit system shown (the values do
     not change) or the summary, as one undo step. ``time_unit`` (s, min, h,
-    d) and ``permeability_unit`` (m/s, cm/s, m/d): the units of time and of
+    d) and ``permeability_unit`` (m/s, cm/s, m/d, ft/s, ft/d): the units of time and of
     permeability shown (spec 037, D19); the values are kept in s and m/s."""
     summary = {k: _text(v, k) for k, v in (("title", title), ("author", author), ("date", date),
                                            ("notes", notes)) if v is not None}

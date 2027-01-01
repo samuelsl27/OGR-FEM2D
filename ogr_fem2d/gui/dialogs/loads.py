@@ -12,8 +12,10 @@ factors of every load and condition in every stage.
   metre out of the plane (in axisymmetry, of the whole ring); a
   displacement is along +x and +y;
 * **the factors by stage** (D10): the total in a stage is factor x value; a
-  restraint is active or not; an imposed displacement whose factor is
-  empty does not act there. Each change is one operation
+  restraint is active or not (its tick and its word); an imposed
+  displacement whose factor is empty does not act there. A column per stage
+  by its number, the name in the tooltip, and the table scrolls (spec 040,
+  D6). Each change is one operation
   (``load_stage``, ``condition_stage``) in that stage only.
 
 Author: Samuel Sáez López
@@ -22,9 +24,11 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
-from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHeaderView,
-                               QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout)
+from PySide6.QtCore import QEvent, QSize, Qt
+from PySide6.QtGui import QKeySequence
+from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox,
+                               QFormLayout, QHeaderView, QLabel, QTableWidget,
+                               QTableWidgetItem, QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
 from ogr_ui.dialog_size import open_at_content_size
@@ -129,6 +133,13 @@ class LoadDialog(QDialog):
         return out
 
 
+#: the restraints, said (the names of the conditions of the Displacements menu)
+RESTRAINT_NAMES = {md.X: "x fixed", md.Y: "y fixed", md.XY: "x and y fixed", md.FREE: "free",
+                   md.INFINITE: "infinite"}
+#: the room a tick takes in a cell, pixels
+CHECK_PX = 28
+
+
 class StageFactorsDialog(QDialog):
     """Every load and condition by stage: a factor, or active or not."""
 
@@ -144,9 +155,20 @@ class StageFactorsDialog(QDialog):
         self.rows += [("condition", k) for k in range(len(m.conditions))]
         n = len(m.stages)
         self.table = QTableWidget(len(self.rows), n)
-        self.table.setHorizontalHeaderLabels([s.name or tr("Stage %s") % s.id for s in m.stages])
+        # the number of the stage, its name in the tooltip: many stages are many narrow
+        # columns, and the table scrolls (spec 040, D6)
+        for s, stage in enumerate(m.stages):
+            head = QTableWidgetItem(str(s + 1))
+            head.setToolTip(stage.name or tr("Stage %s") % stage.id)
+            self.table.setHorizontalHeaderItem(s, head)
         self.table.setVerticalHeaderLabels([self._name(kind, k) for kind, k in self.rows])
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header = self.table.horizontalHeader()
+        width = header.fontMetrics().horizontalAdvance("-0000.000") + CHECK_PX
+        header.setMinimumSectionSize(width)
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        header.setDefaultSectionSize(width)
+        self.table.installEventFilter(self)
+        self.table.itemChanged.connect(self._ticked)
         for r, (kind, k) in enumerate(self.rows):
             for s in range(n):
                 self.table.setItem(r, s, self._cell(kind, k, s))
@@ -167,7 +189,7 @@ class StageFactorsDialog(QDialog):
         else:
             c = self.model.conditions[k]
             what = tr("imposed displacement") if c.kind == md.DISPLACEMENT else \
-                tr("restraint %s") % c.kind
+                tr("restraint: %s") % tr(RESTRAINT_NAMES.get(c.kind, c.kind))
         return f"{k + 1}. {what}"
 
     def _cell(self, kind: str, k: int, s: int) -> QTableWidgetItem:
@@ -178,11 +200,49 @@ class StageFactorsDialog(QDialog):
         if c.kind == md.DISPLACEMENT:
             f = c.factors[s] if s < len(c.factors) else 1.0
             return QTableWidgetItem("" if f is None else units.number(f, "g"))
-        item = QTableWidgetItem("")
-        item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
         active = c.active[s] if s < len(c.active) else True
+        item = QTableWidgetItem(tr("yes") if active else tr("no"))
+        item.setFlags((item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                      & ~Qt.ItemFlag.ItemIsEditable)
         item.setCheckState(Qt.CheckState.Checked if active else Qt.CheckState.Unchecked)
         return item
+
+    def _checks(self, r: int) -> bool:
+        kind, k = self.rows[r]
+        return kind == "condition" and self.model.conditions[k].kind != md.DISPLACEMENT
+
+    def _ticked(self, item: QTableWidgetItem) -> None:
+        """The word of a restraint goes with its tick."""
+        if self._checks(item.row()):
+            text = tr("yes") if item.checkState() == Qt.CheckState.Checked else tr("no")
+            if item.text() != text:
+                item.setText(text)
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802 (Qt API)
+        if obj is self.table and event.type() == QEvent.Type.KeyPress \
+                and event.matches(QKeySequence.StandardKey.Paste):
+            self.paste(QApplication.clipboard().text())
+            return True
+        return super().eventFilter(obj, event)
+
+    def paste(self, text: str) -> None:
+        """Values by rows, a column per tab, from the cell chosen: what a sheet
+        copies. In a restraint, 0 or no is not active and anything else is; the
+        cells past the table are left out, and it is said."""
+        row0, col0 = max(self.table.currentRow(), 0), max(self.table.currentColumn(), 0)
+        left = 0
+        for i, line in enumerate(text.rstrip("\r\n").splitlines()):
+            for j, cell in enumerate(line.split("\t")):
+                item = self.table.item(row0 + i, col0 + j)
+                if item is None:
+                    left += 1
+                elif self._checks(row0 + i):
+                    off = cell.strip().lower() in ("", "0", "no", tr("no").lower())
+                    item.setCheckState(Qt.CheckState.Unchecked if off else Qt.CheckState.Checked)
+                else:
+                    item.setText(cell.strip())
+        self.error.setText(tr("%d values fall outside the table and were left out.") % left
+                           if left else "")
 
     def changes(self) -> list[tuple[str, dict]]:
         """The operations that make the table the model's, in order."""
@@ -207,7 +267,7 @@ class StageFactorsDialog(QDialog):
                         value = read_number(text)
                     except TableError:
                         raise TableError(tr("Row %d, %s: write a number.") % (
-                            r + 1, self.table.horizontalHeaderItem(s).text())) from None
+                            r + 1, stage.name or tr("Stage %s") % stage.id)) from None
                 if kind == "load":
                     out.append(("load_stage", {"load": k, "stage": stage.id, "factor": value,
                                                "this_stage_only": True}))

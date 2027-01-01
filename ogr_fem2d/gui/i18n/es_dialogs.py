@@ -301,7 +301,6 @@ ES = {
     "point load": "carga puntual",
     "distributed load": "carga repartida",
     "imposed displacement": "desplazamiento impuesto",
-    "restraint %s": "restricción %s",
     "Row %d, %s: write a number.": "Fila %d, %s: escribe un número.",
     # files: importing, recent, the report
     "Import OGR Slip2D Model...": "Importar un modelo de OGR Slip2D...",
@@ -792,7 +791,6 @@ ES = {
     'Click the vertex of the water surface to move.': 'Pulsa el vértice de la superficie de agua que quieres mover.',
     'Click the water surface to delete.': 'Pulsa la superficie de agua que quieres borrar.',
     'Constant pore pressure': 'Presión intersticial constante',
-    'Defaults: γw %g kN/m³, Hu %g. Suction is cut to 0: the pore pressure is never negative here.': 'Por defecto: γw %g kN/m³, Hu %g. La succión se corta a 0: aquí la presión intersticial nunca es negativa.',
     'Delete Grid': 'Borrar la rejilla',
     'Gravitational field with the real ground surface': 'Campo gravitatorio con la superficie real del terreno',
     'Gravity, real ground surface': 'Gravitatorio, superficie real',
@@ -836,9 +834,6 @@ ES = {
     'None (dry)': 'Ninguna (seco)',
     'Water table': 'Nivel freático',
     'Piezometric line': 'Línea piezométrica',
-    'Total head (m)': 'Altura total (m)',
-    'Pressure head (m)': 'Altura de presión (m)',
-    'Pore pressure (kPa)': 'Presión intersticial (kPa)',
     'Thin plate spline (reproduces a plane)': 'Spline de placa delgada (reproduce un plano)',
     'Inverse distance': 'Inverso de la distancia',
     'Add Water Table': 'Añadir nivel freático',
@@ -1182,8 +1177,6 @@ ES = {
         "un nudo entre dos vigas, N y V sobre la bisectriz de las dos. Por metro fuera del plano.",
     "Yielded": "Plastificado",
     "Thickness": "Espesor",
-    "Area (per metre)": "Área (por metro)",
-    "Inertia (per metre)": "Inercia (por metro)",
     "Tensile strength": "Resistencia a tracción",
     "Compressive strength": "Resistencia a compresión",
     "Axial force N (compression positive)": "Axil N (compresión positiva)",
@@ -1356,10 +1349,6 @@ ES = {
         'Elija un soporte para seguir un punto suyo.',
     'Closed (a ring)':
         'Cerrada (un anillo)',
-    'D (m)':
-        'D (m)',
-    'Diameter D (m)':
-        'Diámetro D (m)',
     'Empty: elastic.':
         'Vacío: elástico.',
     'Empty: the strength itself (perfectly plastic).':
@@ -1378,10 +1367,6 @@ ES = {
         'Geosintéticos y puntas de pilote...',
     'Give the two coordinates of the pole, or none.':
         'Dé las dos coordenadas del polo, o ninguna.',
-    'Head force x (kN)':
-        'Carga en cabeza x (kN)',
-    'Head force y (kN)':
-        'Carga en cabeza y (kN)',
     'Head open (on a free boundary)':
         'Cabeza abierta (en un contorno libre)',
     'Infinite Boundary':
@@ -1416,8 +1401,6 @@ ES = {
         'No es un número',
     'Nothing to chart in this stage.':
         'Nada que dibujar en esta fase.',
-    'Perimeter (m; empty: pi D)':
-        'Perímetro (m; vacío: π D)',
     'Pile %d':
         'Pilote %d',
     'Pile added.':
@@ -1430,18 +1413,12 @@ ES = {
         'Polo x',
     'Pole y':
         'Polo y',
-    'S (m)':
-        'S (m)',
     'Section':
         'Sección',
     'Section (liner property)':
         'Sección (propiedad de revestimiento)',
     'Shaft':
         'Fuste',
-    'Spacing out of the plane S (m)':
-        'Separación fuera del plano S (m)',
-    'Stage %s. %s; %s. A row with no value says why: not installed, excavated.':
-        'Fase %s. %s; %s. Una fila sin valor dice por qué: sin instalar, excavado.',
     'Stage (from 0)':
         'Fase (desde 0)',
     'Strain':
@@ -1470,14 +1447,6 @@ ES = {
         'A lo largo de las fases',
     'Through the Stages...':
         'A lo largo de las fases...',
-    'Tip area (m2; empty: pi D^2 / 4)':
-        'Área de punta (m²; vacío: π D² / 4)',
-    'Tip resistance (kN)':
-        'Resistencia de punta (kN)',
-    'Tip resistance per pile (kN; empty: no tip)':
-        'Resistencia de punta por pilote (kN; vacío: sin punta)',
-    'Tip stiffness kb (kPa/m)':
-        'Rigidez de punta kb (kPa/m)',
     'against %s':
         'frente a %s',
     'against the distance':
@@ -1539,8 +1508,6 @@ ES = {
         'En la fase %s: un cambio actúa desde ella, o solo en ella.',
     'In this stage only':
         'Solo en esta fase',
-    'Ks (m/s)':
-        'Ks (m/s)',
     'NOT converged after %d passes':
         'NO converge tras %d pasadas',
     'No stage has flow: no material takes its pore pressure from it.':
@@ -1563,38 +1530,24 @@ ES = {
         'Conmutaciones de un nudo de una cara de rezume: las del núcleo',
     'Table of the user':
         'Tabla del usuario',
-    "The core's defaults: tolerance %g m, %d passes, relaxation %g, max(25, ⌈10/w⌉) switches. They go with the result.":
-        'Los valores por defecto del núcleo: tolerancia %g m, %d pasadas, relajación %g, máx(25, ⌈10/w⌉) conmutaciones. Van con el resultado.',
     'The flow is solved on the mesh: Mesh > Discretize and Mesh.':
         'El flujo se resuelve sobre la malla: Malla > Discretizar y mallar.',
     'The flow needs the hydraulic property of the material: Groundwater > Hydraulic Property (Flow).':
         'El flujo necesita la propiedad hidráulica del material: Agua > Propiedad hidráulica (flujo).',
     'The flow of every stage, without the stresses and without writing the results: draw its fields from the calculation.':
         'El flujo de cada fase, sin las tensiones y sin escribir los resultados: sus campos se dibujan desde el cálculo.',
-    "The functions are the core's; Gardner and van Genuchten read the suction in metres of water, the others in kPa.":
-        'Las funciones son las del núcleo; Gardner y van Genuchten leen la succión en metros de agua, las demás en kPa.',
     'The permeability of a material for the flow. Every material in the flow of a stage needs its Ks, which has no default.':
         'La permeabilidad de un material para el flujo. Todo material en el flujo de una fase necesita su Ks, que no tiene valor por defecto.',
     'The value is not a number.':
         'El valor no es un número.',
     'There are no flow conditions: Groundwater > Add Flow Condition.':
         'No hay condiciones del flujo: Agua > Añadir condición del flujo.',
-    'Tolerance on the change of the heads (m)':
-        'Tolerancia en el cambio de las alturas (m)',
     'Where':
         'Dónde',
     'converged in %d passes':
         'converge en %d pasadas',
-    'in %.6g, out %.6g, imbalance %.3g m³/s per metre':
-        'entra %.6g, sale %.6g, desequilibrio %.3g m³/s por metro',
     'nodes of the seepage face held at P = 0: %d':
         'nudos de la cara de rezume sujetos a P = 0: %d',
-    'section %s: %.6g m³/s per metre':
-        'sección %s: %.6g m³/s por metro',
-    'suction (kPa), k (m/s): one point per line':
-        'succión (kPa), k (m/s): un punto por línea',
-    'total head from %.6g to %.6g m':
-        'altura total de %.6g a %.6g m',
     'Constant (the soil conducts with Ks above the free surface)':
         'Constante (el suelo conduce con Ks sobre la superficie libre)',
     'Brooks and Corey (1964)':
@@ -1607,14 +1560,6 @@ ES = {
         'van Genuchten (1980)',
     'λ (pore size index)':
         'λ (índice de tamaño de poro)',
-    'ψb (kPa)':
-        'ψb (kPa)',
-    'a (kPa)':
-        'a (kPa)',
-    'a (1/mⁿ)':
-        'a (1/mⁿ)',
-    'α (1/m)':
-        'α (1/m)',
     'm (empty: 1 − 1/n)':
         'm (vacío: 1 − 1/n)',
     'Place':
@@ -1625,10 +1570,6 @@ ES = {
         'K2/K1',
     'Zero pressure (P = 0)':
         'Presión nula (P = 0)',
-    'Flow at a vertex (m³/s per metre)':
-        'Caudal en un vértice (m³/s por metro)',
-    'Infiltration on a segment (m/s, positive into the ground)':
-        'Infiltración en un segmento (m/s, positiva hacia el terreno)',
     'Unknown: seepage face (P = 0 or Q = 0)':
         'Desconocida: cara de rezume (P = 0 o Q = 0)',
     'Finite-element flow':
@@ -1696,12 +1637,8 @@ ES = {
         'θs (contenido de agua saturado)',
     'θr (residual water content)':
         'θr (contenido de agua residual)',
-    'α of the retention (1/m)':
-        'α de la retención (1/m)',
     'n of the retention':
         'n de la retención',
-    'mv (1/kPa)':
-        'mv (1/kPa)',
     'The retention (van Genuchten 1980; with its function, its α and n are those above) and mv '
     'have no default: a transient flow and a χ need them. Ss = γw mv.':
         'La retención (van Genuchten 1980; con su función, su α y su n son los de arriba) y mv no '
@@ -1716,8 +1653,6 @@ ES = {
         'Una altura de presión uniforme',
     'Initial field':
         'Campo inicial',
-    'Initial pressure head (m)':
-        'Altura de presión inicial (m)',
     'Time steps of a stage (0: automatic)':
         'Pasos de tiempo de una fase (0: automático)',
     'Picard passes of a time step':
@@ -1728,8 +1663,6 @@ ES = {
         'necesita su retención y mv.',
     'Stage Times':
         'Tiempos de las fases',
-    '(t = %s s)':
-        '(t = %s s)',
     'The end of each stage, in seconds from the start of the transient flow. The times grow '
     'strictly; only the first stage may have 0, and then it is the steady flow of its '
     'conditions.':
@@ -1803,16 +1736,12 @@ ES = {
         'Variación con la profundidad',
     'Variation with Depth...':
         'Variación con la profundidad...',
-    'The value of the material holds at the reference; below it, it grows by the rate per metre of depth, up to the cut-off (a minimum if the rate is negative), at every integration point. Measured from a datum, the depth is signed: above it the value falls. Leave the rate empty for a parameter that does not vary. A value of E <= 0 or of c < 0 at a point is refused, not cut. With E near 0 at the ground surface the points on it are nearly without stiffness and the mesh does not converge: give E a small value at the surface.':
-        'El valor del material vale en la referencia; por debajo crece con el gradiente por metro de profundidad, hasta el corte (un mínimo si el gradiente es negativo), en cada punto de integración. Medida desde una cota, la profundidad tiene signo: por encima el valor baja. Deje vacío el gradiente de un parámetro que no varía. Un valor de E <= 0 o de c < 0 en un punto se rechaza, no se recorta. Con E cerca de 0 en la superficie del terreno, sus puntos casi no tienen rigidez y la malla no converge: dé a E un valor pequeño en la superficie.',
     'Parameter':
         'Parámetro',
     'Reference':
         'Referencia',
     'Datum':
         'Cota',
-    'Rate per metre':
-        'Gradiente por metro',
     'Cut-off':
         'Corte',
     'Below a datum':
@@ -2318,12 +2247,8 @@ ES = {
         'Distancia a lo largo de la línea (%s)',
     'Each sample takes about what the results of a calculation take on disk; compute once to know how much.':
         'Cada muestra ocupa en disco más o menos lo que los resultados de un cálculo; calcula una vez para saber cuánto.',
-    'Forces per metre (liners, kN/m and kN·m/m, N compression positive) and per bolt (kN, tension positive), as the model keeps them.':
-        'Fuerzas por metro (revestimientos, kN/m y kN·m/m, N compresión positiva) y por bulón (kN, tracción positiva), como las guarda el modelo.',
     'Keep every sample (its results, to open it in Interpret)':
         'Guardar cada muestra (sus resultados, para abrirla en Interpretar)',
-    'Largest N (kN)':
-        'Mayor N (kN)',
     'Largest N (mean ± σ)':
         'Mayor N (media ± σ)',
     'Legend fixed to μ ± 3σ':
@@ -2348,8 +2273,6 @@ ES = {
         'media + σ',
     'mean − σ':
         'media − σ',
-    'N (kN/m)':
-        'N (kN/m)',
     'No sample kept: Statistics > Probabilistic Settings, «Keep every sample», then Compute.':
         'Ninguna muestra guardada: Estadística > Ajustes del análisis probabilístico, «Guardar cada muestra», y luego Calcular.',
     'Nothing of it is installed in this stage.':
@@ -2411,7 +2334,6 @@ ES = {
     'A medium of its own behind it (unmarked: ground like the one beside it)':
         'Un medio propio detrás (sin marcar: terreno como el de al lado)',
     'A point of the table is not two numbers.': 'Un punto de la tabla no son dos números.',
-    'Acceleration (m/s2)': 'Aceleración (m/s2)',
     'Amplitude': 'Amplitud',
     'At a vertex (the start)': 'En un vértice (el inicial)',
     'By its coefficients': 'Por sus coeficientes',
@@ -2419,13 +2341,10 @@ ES = {
     'Channel': 'Canal',
     'Components': 'Componentes',
     'Cycles (0: without end)': 'Ciclos (0: sin fin)',
-    'Dampers cx, cy (kN s/m per metre)': 'Amortiguadores cx, cy (kN s/m por metro)',
     'Damping of Rayleigh, C = αM + βK': 'Amortiguamiento de Rayleigh, C = αM + βK',
     'Damping ratio': 'Razón de amortiguamiento',
     'Damping ratio (%)': 'Razón de amortiguamiento (%)',
     'Damping ratio of the spectrum': 'Razón de amortiguamiento del espectro',
-    'Defaults of the program: γ = %g, β = %g, no damping, consistent mass, g = %g m/s2, at rest.':
-        'Valores por defecto del programa: γ = %g, β = %g, sin amortiguamiento, masa consistente, g = %g m/s2, en reposo.',
     'Delay': 'Retardo',
     'Delete the Row Chosen': 'Borrar la fila elegida',
     'Dynamic Settings': 'Ajustes dinámicos',
@@ -2460,19 +2379,15 @@ ES = {
     'Longest period of the spectrum': 'Periodo más largo del espectro',
     'Lumped mass (the consistent one when unmarked)':
         'Masa concentrada (la consistente sin marcar)',
-    'Mass (t per metre)': 'Masa (t por metro)',
     'Mass and start': 'Masa y arranque',
     'Mass in x (%)': 'Masa en x (%)',
     'Mass in y (%)': 'Masa en y (%)',
-    'Mass: %s t per metre': 'Masa: %s t por metro',
     'Natural Frequencies': 'Frecuencias naturales',
     "Newmark's β": 'β de Newmark',
     "Newmark's γ": 'γ de Newmark',
     'No stage is dynamic yet: Dynamic > Dynamic Stages.':
         'Aún no hay ninguna fase dinámica: Dinámico > Fases dinámicas.',
     'Normal (a traction, into the ground)': 'Normal (una tracción, hacia el terreno)',
-    'One point per line: the time (s) and the value, from t = 0.':
-        'Un punto por línea: el tiempo (s) y el valor, desde t = 0.',
     'Period (s)': 'Periodo (s)',
     'Phase': 'Fase',
     'Plot': 'Gráfico',
@@ -2482,10 +2397,8 @@ ES = {
     'Point (or the start of a line)': 'Punto (o el inicio de una línea)',
     'Points (1: only the first; 2 to 10: a line)':
         'Puntos (1: solo el primero; de 2 a 10: una línea)',
-    'Points (t, value)': 'Puntos (t, valor)',
     'Pseudo-acceleration': 'Pseudoaceleración',
     'Response Spectrum (damping %s %%)': 'Espectro de respuesta (amortiguamiento %s %%)',
-    'Springs kx, ky (kN/m per metre)': 'Muelles kx, ky (kN/m por metro)',
     'Step of time': 'Paso de tiempo',
     'Table of times and values': 'Tabla de tiempos y valores',
     'Text (*.txt *.csv *.dat *.acc *.at2);;Any file (*)':
@@ -2531,12 +2444,9 @@ ES = {
     'γ = 1/2 and β = 1/4 (the mean acceleration) take nothing from any frequency; γ over 1/2 damps the high ones. Stable with 2β ≥ γ ≥ 1/2.':
         'γ = 1/2 y β = 1/4 (la aceleración media) no quitan nada a ninguna frecuencia; γ por encima de 1/2 amortigua las altas. Estable con 2β ≥ γ ≥ 1/2.',
     'Absorbing': 'Absorbente',
-    'Acceleration imposed (m/s2)': 'Aceleración impuesta (m/s2)',
     'Dampers': 'Amortiguadores',
-    'Displacement imposed (m)': 'Desplazamiento impuesto (m)',
     'Dynamic Boundaries': 'Contornos dinámicos',
     'Dynamic Loads': 'Cargas dinámicas',
-    'Force at a vertex (kN/m)': 'Fuerza en un vértice (kN/m)',
     'Free field': 'Campo libre',
     'Function': 'Función',
     'Mass': 'Masa',
@@ -2544,10 +2454,6 @@ ES = {
     'Spring, damper and mass at a vertex': 'Muelle, amortiguador y masa en un vértice',
     'Springs': 'Muelles',
     'Tied laterals': 'Laterales atados',
-    'Traction (kPa)': 'Tracción (kPa)',
-    'Velocity imposed (m/s)': 'Velocidad impuesta (m/s)',
-    'Wave coming in, by its acceleration (m/s2)': 'Onda que entra, por su aceleración (m/s2)',
-    'Wave coming in, by its velocity (m/s)': 'Onda que entra, por su velocidad (m/s)',
     'Wave given by': 'Onda dada por',
     "A force goes at a vertex; a traction and a wave, on a stretch of a boundary.":
         "Una fuerza va en un vértice; una tracción y una onda, en un tramo de un contorno.",
@@ -2718,8 +2624,6 @@ ES = {
     'Temperature (°C)': 'Temperatura (°C)',
     'Heat flux on a segment (W/m², positive into the ground)':
         'Flujo de calor en un tramo (W/m², positivo hacia dentro)',
-    'Heat flux at a vertex (W per metre, positive into the ground)':
-        'Flujo de calor en un vértice (W por metro, positivo hacia dentro)',
     'Convection on a segment (temperature of the medium, °C)':
         'Convección en un tramo (temperatura del medio, °C)',
     'Coefficient h (W/m²/°C)': 'Coeficiente h (W/m²/°C)',
@@ -2937,7 +2841,6 @@ ES = {
     'The values are kept in m, kN, kPa, s and m/s: the units change what is shown and how what is typed is read, never the values.': 'Los valores se guardan en m, kN, kPa, s y m/s: las unidades cambian lo que se muestra y cómo se lee lo que se escribe, nunca los valores.',
     'The end of each stage, in the unit of time of the project (Analysis > Project Settings), from the start of the transient flow. The times grow strictly; only the first stage may have 0, and then it is the steady flow of its conditions.': 'El final de cada fase, en la unidad de tiempo del proyecto (Análisis > Ajustes del proyecto), desde el inicio del flujo transitorio. Los tiempos crecen estrictamente; solo la primera fase puede tener 0, y entonces es el flujo estacionario de sus condiciones.',
     'Ks (%s)': 'Ks (%s)',
-    'suction (kPa), k (%s): one point per line': 'succión (kPa), k (%s): un punto por línea',
     # spec 035 (D25): the special thermal boundaries
     'Without heat transfer':
         'Sin transferencia de calor',
@@ -3049,4 +2952,88 @@ ES = {
         'Perfecto: no cruza calor',
     'Through a conductance':
         'Por una conductancia',
+    'per %s': 'por %s',
+    '(whole ring)': '(anillo entero)',
+    'The value of the material holds at the reference; below it, it grows by the rate times the depth, up to the cut-off (a minimum if the rate is negative), at every integration point. Measured from a datum, the depth is signed: above it the value falls. Leave the rate empty for a parameter that does not vary. A value of E <= 0 or of c < 0 at a point is refused, not cut. With E near 0 at the ground surface the points on it are nearly without stiffness and the mesh does not converge: give E a small value at the surface.':
+        'El valor del material vale en la referencia; por debajo crece con el gradiente por la profundidad, hasta el corte (un mínimo si el gradiente es negativo), en cada punto de integración. Medida desde una cota, la profundidad tiene signo: por encima el valor baja. Deje vacío el gradiente de un parámetro que no varía. Un valor de E <= 0 o de c < 0 en un punto se rechaza, no se recorta. Con E cerca de 0 en la superficie del terreno, sus puntos casi no tienen rigidez y la malla no converge: dé a E un valor pequeño en la superficie.',
+    'Rate with the depth': 'Gradiente con la profundidad',
+    'One point per line: the time and the value, from t = 0.':
+        'Un punto por línea: el tiempo y el valor, desde t = 0.',
+    'Points (t in %s, value)': 'Puntos (t en %s, valor)',
+    'Defaults of the program: γ = %g, β = %g, no damping, consistent mass, g = %s, at rest.':
+        'Valores por defecto del programa: γ = %g, β = %g, sin amortiguamiento, masa consistente, g = %s, en reposo.',
+    'suction (%s), k (%s): one point per line': 'succión (%s), k (%s): un punto por línea',
+    "The functions are the core's; Gardner and van Genuchten read the suction as a height of water, the others as a pressure.":
+        'Las funciones son las del núcleo; Gardner y van Genuchten leen la succión como altura de agua, las demás como presión.',
+    "The core's defaults: tolerance %s %s, %d passes, relaxation %g, max(25, ⌈10/w⌉) switches. They go with the result.":
+        'Por defecto, los del núcleo: tolerancia %s %s, %d pasadas, relajación %g, max(25, ⌈10/w⌉) cambios. Van con el resultado.',
+    'in %.6g, out %.6g, imbalance %.3g %s': 'entra %.6g, sale %.6g, desequilibrio %.3g %s',
+    'total head from %.6g to %.6g %s': 'altura total de %.6g a %.6g %s',
+    'section %s: %.6g %s': 'sección %s: %.6g %s',
+    'restraint: %s': 'restricción: %s',
+    'x fixed': 'x fija',
+    'y fixed': 'y fija',
+    'x and y fixed': 'x e y fijas',
+    'free': 'libre',
+    'infinite': 'infinita',
+    '%d values fall outside the table and were left out.':
+        '%d valores caen fuera de la tabla y se han dejado fuera.',
+    'Defaults: γw %s %s, Hu %g. Suction is cut to 0: the pore pressure is never negative here.':
+        'Por defecto: γw %s %s, Hu %g. La succión se corta a 0: aquí la presión intersticial nunca es negativa.',
+    'Mass: %s %s': 'Masa: %s %s',
+    'N in %s and M in %s, per length out of the plane, N compression positive.':
+        'N en %s y M en %s, por longitud fuera del plano, N compresión positiva.',
+    'N in %s, per bolt, tension positive.': 'N en %s, por bulón, tracción positiva.',
+    'Stage %s. %s. A row with no value says why: not installed, excavated. The file exported keeps %s.':
+        'Fase %s. %s. Una fila sin valor dice por qué: no instalado, excavado. El archivo exportado guarda %s.',
+    '(t = %s %s)': '(t = %s %s)',
+    'Flow at a vertex, positive into the ground':
+        'Caudal en un vértice, positivo hacia el terreno',
+    'Infiltration on a segment, positive into the ground':
+        'Infiltración en un segmento, positiva hacia el terreno',
+    'ψb': 'ψb',
+    'mv': 'mv',
+    'α of the retention': 'α de la retención',
+    'Tolerance on the change of the heads': 'Tolerancia en el cambio de las alturas',
+    'Initial pressure head': 'Altura de presión inicial',
+    'Spacing out of the plane S': 'Separación fuera del plano S',
+    'Diameter D': 'Diámetro D',
+    'Perimeter; empty: pi D': 'Perímetro; vacío: pi D',
+    'Tip stiffness kb': 'Rigidez de la punta kb',
+    'Tip area; empty: pi D^2 / 4': 'Área de la punta; vacío: pi D^2 / 4',
+    'Tip resistance per pile; empty: no tip':
+        'Resistencia de la punta por pilote; vacío: sin punta',
+    'S': 'S',
+    'D': 'D',
+    'Tip resistance': 'Resistencia de la punta',
+    'Head force x': 'Fuerza en cabeza x',
+    'Head force y': 'Fuerza en cabeza y',
+    'Force at a vertex': 'Fuerza en un vértice',
+    'Traction': 'Tracción',
+    'Displacement imposed': 'Desplazamiento impuesto',
+    'Velocity imposed': 'Velocidad impuesta',
+    'Acceleration imposed': 'Aceleración impuesta',
+    'Wave coming in, by its velocity': 'Onda que entra, por su velocidad',
+    'Wave coming in, by its acceleration': 'Onda que entra, por su aceleración',
+    'Springs kx, ky': 'Muelles kx, ky',
+    'Dampers cx, cy': 'Amortiguadores cx, cy',
+    'Acceleration': 'Aceleración',
+    'Area': 'Área',
+    'Inertia': 'Inercia',
+    'N': 'N',
+    'Largest N': 'N mayor',
+    'Heat flux at a vertex (W per metre, of the whole ring in axisymmetry; positive into the ground)':
+        'Flujo de calor en un vértice (W por metro, del anillo entero en axisimetría; positivo hacia el terreno)',
+    'N and V kN/m, M kN m/m, distances m': 'N y V en kN/m, M en kN m/m, distancias en m',
+    'N kN per bolt, distances m': 'N en kN por bulón, distancias en m',
+    'sigma_n and tau kPa, d_n, d_s and distances m':
+        'sigma_n y tau en kPa, d_n, d_s y distancias en m',
+    'N kN/m (per metre out of the plane), strain -, distances m':
+        'N en kN/m (por metro fuera del plano), deformación -, distancias en m',
+    "N compression positive; M positive pulls the face on the right of the liner's direction; V = dM/ds; at a node between two beams N and V on the bisector":
+        'N compresión positiva; M positivo tracciona la cara a la derecha del sentido del revestimiento; V = dM/ds; en un nudo entre dos vigas, N y V en la bisectriz',
+    'per bolt, tension positive': 'por bulón, tracción positiva',
+    'sigma_n compression positive; tau positive when the plus face (on the left) slides towards its end; d_n positive opening':
+        'sigma_n compresión positiva; tau positiva cuando la cara plus (a la izquierda) desliza hacia su final; d_n positivo al abrirse',
+    'N tension positive': 'N tracción positiva',
 }

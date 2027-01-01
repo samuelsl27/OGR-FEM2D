@@ -108,20 +108,20 @@ FIRST = "sigma_1"
 DEFAULT_PALETTE = "Viridis"
 #: the core's quantity of each unit of the catalogue (None: shown as it is)
 UNIT_Q = {qt.PRESSURE: Q.PRESSURE, qt.LENGTH: Q.LENGTH, qt.DIMENSIONLESS: None,
-          qt.ANGLE: None, "flux": None,
+          qt.ANGLE: None, "flux": Q.FLUX,
           # the heat, in SI in every system (spec 029, D12)
           "temperature": None, "heat_flux": None, "temperature_gradient": None,
           # the thermal strain (spec 030, D14), dimensionless
           "thermal_strain": None,
           # the water that freezes (spec 033, D15), dimensionless
           "water_state": None,
-          # the velocity and the acceleration, in m/s and m/s2 in every system (spec 028)
-          qt.SPEED: None, qt.RATE: None}
+          # the velocity and the acceleration: a length per s and per s² (spec 040, D4)
+          qt.SPEED: Q.FLUX, qt.RATE: None}
 #: the quantities shown in the unit of permeability of the project (spec 037, D19); the
-#: discharge, also in m/s, is a velocity of the water and stays in m/s
+#: discharge is a velocity of the water: the unit of length of the system per second
 PERMEABILITIES = ("permeability_x", "permeability_y")
 #: the units of those kept as they are
-OWN_UNIT = {"flux": "m/s", qt.SPEED: "m/s", qt.RATE: "m/s2", qt.ANGLE: "°",
+OWN_UNIT = {qt.ANGLE: "°",
             "temperature": "°C", "heat_flux": "W/m²", "temperature_gradient": "°C/m",
             "thermal_strain": "—", "water_state": "—"}
 #: the ranges, as the window offers them
@@ -795,14 +795,8 @@ class InterpretWindow(QMainWindow):
         self.stage_tabs.blockSignals(True)
         while self.stage_tabs.count():
             self.stage_tabs.removeTab(0)
-        # the time of a stage of a transient flow, with its name (spec 018, D14)
-        times = ({x.id: x.time for x in m.stages} if m is not None and m.flow.transient
-                 else {})
         for s in self.stages:
-            label = s["name"] or tr("Stage %s") % s["id"]
-            if times.get(s["id"]) is not None:
-                label = f"{label} " + tr("(t = %s s)") % f"{times[s['id']]:g}"
-            self.stage_tabs.addTab(label)
+            self.stage_tabs.addTab(self.stage_label(s))
         self.stage_tabs.setCurrentIndex(keep if 0 <= keep < len(self.stages)
                                         else len(self.stages) - 1)
         self.stage_tabs.blockSignals(False)
@@ -826,6 +820,16 @@ class InterpretWindow(QMainWindow):
         from PySide6.QtCore import QTimer
         QTimer.singleShot(0, self._warm_cursor)
         return None
+
+    def stage_label(self, s: dict) -> str:
+        """The name of a stage of the results, with its time in a transient
+        flow (spec 018, D14), in the unit of time of the project (spec 040,
+        D5)."""
+        label, m = s["name"] or tr("Stage %s") % s["id"], self.session.model
+        time = (next((x.time for x in m.stages if x.id == s["id"]), None)
+                if m is not None and m.flow.transient else None)
+        return label if time is None else f"{label} " + tr("(t = %s %s)") % (
+            units.shown(units.time_to_user(m, time)), units.time_label(m))
 
     def _warm_cursor(self) -> None:
         """Ask one value once the field is drawn, so that the mesh's
@@ -1167,7 +1171,7 @@ class InterpretWindow(QMainWindow):
             got = self.session.call("flow_results", allow_invalid=True, stage=self.stage_id)
         except OgrApiError as err:
             return self._said(err)
-        FlowRunDialog({"stages": [got]}, self).exec()
+        FlowRunDialog({"stages": [got]}, self, self.session.model).exec()
         return None
 
     def act_heat_results(self) -> Optional[str]:
@@ -1403,7 +1407,10 @@ class InterpretWindow(QMainWindow):
             return 1.0                       # a ratio (spec 027)
         if (quantity or self.quantity) in PERMEABILITIES:      # spec 037, D19
             return units.permeability_factor(self.session.model)
-        uq = UNIT_Q[qt.get(quantity or self.quantity).unit]
+        unit = qt.get(quantity or self.quantity).unit
+        if unit == qt.RATE:
+            return units.measure(self.session.model, "acceleration")[0]
+        uq = UNIT_Q[unit]
         return 1.0 if uq is None else units.to_user_value(self.session.model, 1.0, uq)
 
     def unit_text(self, quantity: Optional[str] = None) -> str:
@@ -1412,6 +1419,8 @@ class InterpretWindow(QMainWindow):
         q = qt.get(quantity or self.quantity)
         if q.id in PERMEABILITIES:                              # spec 037, D19
             return units.permeability_label(self.session.model)
+        if q.unit == qt.RATE:
+            return units.measure(self.session.model, "acceleration")[1]
         uq = UNIT_Q[q.unit]
         if uq is not None:
             return units.label(self.session.model, uq)
@@ -1852,7 +1861,7 @@ class InterpretWindow(QMainWindow):
         from .dynamic import solved_html
         box = QTextBrowser()
         box.setWindowTitle(tr("How the Dynamic Stages Were Solved"))
-        box.setHtml(solved_html(self.opened_info))
+        box.setHtml(solved_html(self.opened_info, self.session.model))
         box.resize(820, 320)
         box.show()
         self.query_windows.append(box)

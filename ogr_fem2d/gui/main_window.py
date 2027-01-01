@@ -1330,7 +1330,7 @@ class MainWindow(QMainWindow):
             return
         got = self.do("flow_run")
         if got is not None:
-            FlowRunDialog(got, self).exec()
+            FlowRunDialog(got, self, self.session.model).exec()
 
     # ------------------------------------------------------------ the heat
     def thermal_settings_dialog(self):

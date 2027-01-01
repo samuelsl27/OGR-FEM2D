@@ -39,6 +39,24 @@ from .. import units
 from ..dialogs.fields import DecimalBox
 
 
+#: the magnitude (``units.measure``) of the unit of a channel
+MEASURES = {"m": "length", "m/s": "speed", "m/s2": "acceleration", "kPa": "pressure", "-": ""}
+
+
+def channel_title(m, channel: str) -> str:
+    """The name of a channel with its unit in the system of the model."""
+    label, unit, _s = rd.CHANNELS[channel]
+    return units.titled(m, label, MEASURES[unit])
+
+
+def channel_factor(m, channel: str) -> float:
+    return units.measure(m, MEASURES[rd.CHANNELS[channel][1]])[0]
+
+
+def _at(m, x: float, y: float) -> str:
+    return "(%s, %s)" % tuple(units.number(c) for c in units.to_user(m, (x, y)))
+
+
 def history_series(win, index: int, channel: str):
     """[(label, times, values)] of the history of ``channel`` at the history
     point ``index``, in its own unit; or the refusal's text."""
@@ -47,8 +65,10 @@ def history_series(win, index: int, channel: str):
     except OgrApiError as err:
         return win._said(err)
     label = got["name"] or tr("Point %d") % (index + 1)
-    return [(f"{label} ({units.number(got['x'])}, {units.number(got['y'])})",
-             got["times"], got["values"])]
+    m = win.session.model
+    f = channel_factor(m, channel)
+    return [(f"{label} {_at(m, got['x'], got['y'])}", got["times"],
+             [v * f for v in got["values"]])]
 
 
 def spectrum_series(win, index: int, channel: str, ratio: float, longest: float = 4.0):
@@ -61,8 +81,11 @@ def spectrum_series(win, index: int, channel: str, ratio: float, longest: float 
                                longest=longest, allow_invalid=True)
     except OgrApiError as err:
         return win._said(err)
-    return [(tr("Largest total acceleration"), got["periods"], got["acceleration"]),
-            (tr("Pseudo-acceleration"), got["periods"], got["pseudo_acceleration"])]
+    f = units.measure(win.session.model, "acceleration")[0]
+    return [(tr("Largest total acceleration"), got["periods"],
+             [v * f for v in got["acceleration"]]),
+            (tr("Pseudo-acceleration"), got["periods"],
+             [v * f for v in got["pseudo_acceleration"]])]
 
 
 def export_histories(win, path: str) -> Optional[str]:
@@ -75,7 +98,7 @@ def export_histories(win, path: str) -> Optional[str]:
     return None
 
 
-def solved_html(info: dict) -> str:
+def solved_html(info: dict, m=None) -> str:
     """How each dynamic stage of ``results_open``'s answer was solved."""
     rows = []
     for s in info.get("stages", ()):
@@ -83,7 +106,8 @@ def solved_html(info: dict) -> str:
         if not d:
             continue
         notes = d.get("notes") or {}
-        said = [tr("Mass: %s t per metre") % units.number(notes.get("mass", 0.0))]
+        mass, unit = units.measure(m, "mass")
+        said = [tr("Mass: %s %s") % (units.number(notes.get("mass", 0.0) * mass), unit)]
         if notes.get("columns"):
             said.append(tr("%d columns of free field") % notes["columns"]
                         + (" " + tr("(elastic, while the ground yields)")
@@ -119,11 +143,10 @@ class HistoryDialog(QDialog):
         self.point = QComboBox()
         for k, p in enumerate(win.session.model.dynamics.points):
             name = f" {p.name}" if p.name else ""
-            self.point.addItem(f"{k + 1}{name} ({units.number(p.point[0])}, "
-                               f"{units.number(p.point[1])})", k)
+            self.point.addItem(f"{k + 1}{name} {_at(win.session.model, *p.point)}", k)
         self.channel = QComboBox()
-        for key, (label, unit, _s) in rd.CHANNELS.items():
-            self.channel.addItem(f"{tr(label)} ({unit})", key)
+        for key in rd.CHANNELS:
+            self.channel.addItem(channel_title(win.session.model, key), key)
         self.channel.setCurrentIndex(self.channel.findData("ax"))
         self.ratio = DecimalBox()
         self.ratio.setDecimals(2)
@@ -169,9 +192,9 @@ class HistoryDialog(QDialog):
             return series
         self.error.setText("")
         from ..charts import show_chart as show_xy_chart
-        label, unit, _s = rd.CHANNELS[self.channel.currentData()]
         chart = show_xy_chart(self.win, tr("History"), series, tr("Time (s)"),
-                              f"{tr(label)} ({unit})", marker="")
+                              channel_title(self.win.session.model, self.channel.currentData()),
+                              marker="")
         self.win.query_windows.append(chart)
         return chart
 
@@ -190,6 +213,7 @@ class HistoryDialog(QDialog):
         from ..charts import show_chart as show_xy_chart
         chart = show_xy_chart(self.win, tr("Response Spectrum (damping %s %%)")
                               % units.number(self.ratio.value()), series, tr("Period (s)"),
-                              tr("Acceleration (m/s2)"), marker="")
+                              units.titled(self.win.session.model, "Acceleration",
+                                           "acceleration"), marker="")
         self.win.query_windows.append(chart)
         return chart
