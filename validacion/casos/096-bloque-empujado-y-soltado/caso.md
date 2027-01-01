@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | ninguna (spec 053, D14: ningún caso abría una junta) |
-| Fuente científica | Contacto sin tracción de un bloque rígido, por equilibrio, con presión lineal: la longitud comprimida es 3 (B/2 − e), como en USACE, EM 1110-2-2100 (2005), §5-2.c. `spec/features/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py` |
+| Fuente científica | Contacto sin tracción de un bloque rígido, por equilibrio, con presión lineal: la longitud comprimida es 3 (B/2 − e), como en USACE, EM 1110-2-2100 (2005), §5-2.c. `spec/completed/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; bloque elástico casi rígido; junta Mohr-Coulomb; cinco fases |
 

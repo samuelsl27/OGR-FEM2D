@@ -1,9 +1,12 @@
 # Spec 053 — La junta que se abre y se cierra
 
+> **Cerrada por la propietaria el 2027-01-01** («Sí, ciérrala»), con la CI en verde en Linux, Windows y macOS
+> (corrida 53135477939, commit `3ee3177`).
+>
 > **Aprobada por la propietaria el 2026-12-30**, con D1 a D16 como se recomendaban. Ese día decidió primero que una
 > junta abierta no resista y recuerde su hueco, que la cohesión vuelva al cerrarse y hacerlo en una spec propia;
 > después aprobó el resto. **Programada el 2026-12-31 (v0.0.196)**, con los PR 8 y 9 ya fusionados (D15); lo que se
-> midió, en `tasks.md` y en `CHANGELOG_v0.0.196.md`. Falta que la propietaria la cierre.
+> midió, en `tasks.md` y en `CHANGELOG_v0.0.196.md`.
 >
 > Recoge [015-12](../../pendientes.md#p-015-12), «El huelgo (gap) de una junta abierta», cerrada sin hacer el
 > 2026-12-17 porque ninguna fuente leída daba una ley de huelgo. Ya las hay (abajo, «Las fuentes»).
@@ -135,7 +138,7 @@ cuentas a mano, en `comprobaciones/bloque_a_mano.py`. **No cambia ninguna decisi
     marcado y una tracción menor que σt_r, donde ese ajuste sí mueve el número.
 - **D14. Cuatro casos nuevos** (abajo, «Validación numérica»), porque ninguno de los de hoy abre una junta.
 - **D15. El orden**: después de los PR 8 y 9, que tocan las juntas XFEM y el SSR con juntas. No depende de la 042. La
-  [045](../045-leyes-de-python-a-rust/spec.md) lleva a Rust la ley del plano de la roca diaclasada, no la de estas
+  [045](../../features/045-leyes-de-python-a-rust/spec.md) lleva a Rust la ley del plano de la roca diaclasada, no la de estas
   juntas (su D7): no se cruzan.
 - **D16. Lo que no se toca**: OGR-Core, OGR-GUI, OGR Slip2D y el crate de Rust.
 
@@ -228,7 +231,7 @@ abierta no se conoce mejor que la separación entre nudos (0.1 m), y F, además,
 - [x] Todo texto nuevo o cambiado con traducción española
 - [x] La documentación del motor dice qué hace la junta abierta, con su fuente
 - [x] 015-12 marcada en `spec/pendientes.md`, y lo que queda fuera, anotado allí
-- [ ] Al cerrarla la propietaria, la carpeta pasa a `spec/completed/` con las rutas que la citan
+- [x] Al cerrarla la propietaria, la carpeta pasa a `spec/completed/` con las rutas que la citan
 
 ## Dudas abiertas
 

@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | ninguna (spec 053, D14: ningún caso abría una junta) |
-| Fuente científica | El hueco: Cerfontaine y otros (2015), §3.1, ecs. 2, 5 y 6 (no hay presión ni corte mientras las caras no se tocan). La resistencia con las caras juntas: Coulomb, y Barton y Choubey (1977), ec. (2). En forma cerrada a lo largo del ciclo: `spec/features/053-junta-que-se-abre/comprobaciones/ciclo_a_mano.py` |
+| Fuente científica | El hueco: Cerfontaine y otros (2015), §3.1, ecs. 2, 5 y 6 (no hay presión ni corte mientras las caras no se tocan). La resistencia con las caras juntas: Coulomb, y Barton y Choubey (1977), ec. (2). En forma cerrada a lo largo del ciclo: `spec/completed/053-junta-que-se-abre/comprobaciones/ciclo_a_mano.py` |
 | Tipo de referencia | identidad (la ley contra su fuente en un ensayo uniforme, como el 032) |
 | Tipo de análisis | deformación plana; bloques elásticos; junta Mohr-Coulomb o Barton-Bandis; doce fases |
 

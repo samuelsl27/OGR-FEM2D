@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | ninguna (spec 053, D14: ningún caso abría una junta) |
-| Fuente científica | USACE, EM 1110-2-2100 (2005), §5-2.c y ec. 5-3, pág. 5-2: en una base que se levanta, la cohesión solo cuenta en la longitud comprimida. `spec/features/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py` |
+| Fuente científica | USACE, EM 1110-2-2100 (2005), §5-2.c y ec. 5-3, pág. 5-2: en una base que se levanta, la cohesión solo cuenta en la longitud comprimida. `spec/completed/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; bloque elástico casi rígido; junta Mohr-Coulomb; reducción de resistencia de la junta |
 

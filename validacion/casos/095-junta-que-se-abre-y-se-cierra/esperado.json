@@ -1,7 +1,7 @@
 {
   "id": "095-junta-que-se-abre-y-se-cierra",
   "ficha": "ninguna (spec 053, D14: ningún caso abría una junta)",
-  "fuente": "El hueco: Cerfontaine, Dieudonné, Radu, Collin y Charlier (2015), Computers and Geotechnics, ecs. 2, 5 y 6; la resistencia con las caras juntas, Coulomb, y Barton y Choubey (1977), Rock Mechanics 10, ec. (2); en forma cerrada a lo largo del ciclo (spec/features/053-junta-que-se-abre/comprobaciones/ciclo_a_mano.py)",
+  "fuente": "El hueco: Cerfontaine, Dieudonné, Radu, Collin y Charlier (2015), Computers and Geotechnics, ecs. 2, 5 y 6; la resistencia con las caras juntas, Coulomb, y Barton y Choubey (1977), Rock Mechanics 10, ec. (2); en forma cerrada a lo largo del ciclo (spec/completed/053-junta-que-se-abre/comprobaciones/ciclo_a_mano.py)",
   "tipo_referencia": "identidad",
   "tolerancia_relativa": 1e-05,
   "por_que_la_tolerancia": "El retorno de la ley es exacto y el campo es uniforme: queda la tolerancia del solver y el redondeo. De la mayor compresión del ciclo en las tensiones y del mayor desplazamiento en los saltos. Escrita antes de medir (spec 053, T2)",

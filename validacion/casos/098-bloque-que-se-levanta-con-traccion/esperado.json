@@ -1,7 +1,7 @@
 {
   "id": "098-bloque-que-se-levanta-con-traccion",
   "ficha": "ninguna (spec 053, D14: ningún caso abría una junta)",
-  "fuente": "Equilibrio de un bloque rígido con presión lineal sobre una junta que se rompe a sigma_t y deja de tirar: L - sigma_t L^2/(2N) = 3 (B/2 - e); deducción propia, comprobada con muelles que se rompen (spec/features/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py)",
+  "fuente": "Equilibrio de un bloque rígido con presión lineal sobre una junta que se rompe a sigma_t y deja de tirar: L - sigma_t L^2/(2N) = 3 (B/2 - e); deducción propia, comprobada con muelles que se rompen (spec/completed/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py)",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.039,
   "tolerancia_general": "la mayor de las variantes, sobre su valor esperado: 0.1 de 2.5644 m; el test usa las de cada variante",

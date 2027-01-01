@@ -6098,7 +6098,7 @@ Además de D19:
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: `spec.md`, D10; `CHANGELOG_v0.0.197.md`.
 
-### Spec 053 — La junta que se abre y se cierra (`spec/features/053-junta-que-se-abre/`)
+### Spec 053 — La junta que se abre y se cierra (`spec/completed/053-junta-que-se-abre/`)
 
 <a id="p-053-01"></a>
 #### 053-01. La roca diaclasada: un plano abierto conserva la cohesión y no recuerda su hueco

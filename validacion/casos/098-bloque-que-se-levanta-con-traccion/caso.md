@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ficha de trabajo | ninguna (spec 053, D14: ningún caso abría una junta) |
-| Fuente científica | Equilibrio de un bloque rígido con presión lineal y una junta que se rompe a σ_t y deja de tirar; deducción propia, comprobada por otro camino (muelles que se rompen): `spec/features/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py` |
+| Fuente científica | Equilibrio de un bloque rígido con presión lineal y una junta que se rompe a σ_t y deja de tirar; deducción propia, comprobada por otro camino (muelles que se rompen): `spec/completed/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py` |
 | Tipo de referencia | analítica |
 | Tipo de análisis | deformación plana; bloque elástico casi rígido; junta Mohr-Coulomb con σ_t > 0; dos fases |
 

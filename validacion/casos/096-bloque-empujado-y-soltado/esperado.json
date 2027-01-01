@@ -1,7 +1,7 @@
 {
   "id": "096-bloque-empujado-y-soltado",
   "ficha": "ninguna (spec 053, D14: ningún caso abría una junta)",
-  "fuente": "Contacto sin tracción de un bloque rígido, por equilibrio (longitud comprimida 3 (B/2 - e), como en USACE, EM 1110-2-2100, 2005, §5-2.c): spec/features/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py",
+  "fuente": "Contacto sin tracción de un bloque rígido, por equilibrio (longitud comprimida 3 (B/2 - e), como en USACE, EM 1110-2-2100, 2005, §5-2.c): spec/completed/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.0417,
   "tolerancia_general": "la mayor de las de abajo, sobre su valor esperado: 0.1 de 2.40 m y 13.89 de 333.33 kPa; el test usa las de abajo",

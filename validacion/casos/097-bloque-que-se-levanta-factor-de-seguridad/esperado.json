@@ -1,7 +1,7 @@
 {
   "id": "097-bloque-que-se-levanta-factor-de-seguridad",
   "ficha": "ninguna (spec 053, D14: ningún caso abría una junta)",
-  "fuente": "USACE, EM 1110-2-2100 (2005), Stability Analysis of Concrete Structures, §5-2.c y ec. 5-3, pág. 5-2: la cohesión, solo en la longitud comprimida; spec/features/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py",
+  "fuente": "USACE, EM 1110-2-2100 (2005), Stability Analysis of Concrete Structures, §5-2.c y ec. 5-3, pág. 5-2: la cohesión, solo en la longitud comprimida; spec/completed/053-junta-que-se-abre/comprobaciones/bloque_a_mano.py",
   "tipo_referencia": "analitica",
   "tolerancia_relativa": 0.0243,
   "tolerancia_general": "la mayor de las variantes, sobre su F: 0.0279 de 1.1462; el test usa la de cada variante",
