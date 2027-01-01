@@ -38,6 +38,9 @@ class JointPoint:
     plastic_slip: float
     state: str
     marked: bool
+    #: the pressure of the water inside the joint there (spec 040, D37), or
+    #: None: no water, or a file of before v0.0.207
+    pressure: float | None = None
 
 
 @dataclass(frozen=True)
@@ -56,6 +59,7 @@ def tables(r, k: int) -> list[JointTable]:
     data = r.joint_stage(k)
     if not data:
         return []
+    water = r.joint_pressure(k)
     by_joint: dict[int, list] = {}
     for e, row in enumerate(geo):
         by_joint.setdefault(int(row[0]), []).append((int(row[1]), e, row))
@@ -70,14 +74,16 @@ def tables(r, k: int) -> list[JointTable]:
                 where = [(0.0, x0, y0), (length, x1, y1)]
                 if int(n) == 3:
                     where.append((0.5 * length, 0.5 * (x0 + x1), 0.5 * (y0 + y1)))
-                for (ds, x, y), v in zip(where, values):
+                for k_pair, ((ds, x, y), v) in enumerate(zip(where, values)):
+                    p = None if water is None else float(water[e][k_pair])
                     key = round(s0 + ds, 12)
                     if key in seen:
                         continue
                     seen.add(key)
                     points.append(JointPoint(s0 + ds, x, y, float(cv.user_joint_normal(v[0])),
                                              v[1], v[2], v[3], v[4], STATES.get(v[5], "elastic"),
-                                             bool(v[6])))
+                                             bool(v[6]),
+                                             None if p is None or math.isnan(p) else p))
             s0 += length
         if points:
             out.append(JointTable(joint, tuple(sorted(points, key=lambda p: p.s))))
@@ -98,4 +104,5 @@ def as_dict(t: JointTable) -> dict:
     return {"joint": t.joint,
             "points": [{"s": p.s, "x": p.x, "y": p.y, "sigma_n": p.sigma_n, "tau": p.tau,
                         "d_n": p.d_n, "d_s": p.d_s, "plastic_slip": p.plastic_slip,
-                        "state": p.state, "residual": p.marked} for p in t.points]}
+                        "state": p.state, "residual": p.marked, "pressure": p.pressure}
+                       for p in t.points]}

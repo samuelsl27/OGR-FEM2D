@@ -58,6 +58,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from ogr_core.materials.palette import next_material_color
+
 from ..engine.model import Problem
 from ..mesh import geometry as g
 from ..mesh import _trig
@@ -693,6 +695,8 @@ def add_material(m: md.Model, material_id: str | None = None, **values) -> md.Mo
     (spec 004, D16): the model is a valid document without them, and the
     translation to the engine says which material lacks them."""
     mid = next_material_id(m) if material_id is None else material_id
+    # a colour of the palette no material has yet, as the other programs (I-33)
+    values.setdefault("color", next_material_color(x.color for x in m.materials))
     mat = _changed(md.Material(mid), values, f"material {mid!r}", _fields(md.Material, ("id",)))
     return md.refuse_new_problems(m, replace(m, materials=m.materials + (mat,)))
 

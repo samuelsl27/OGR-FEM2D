@@ -238,14 +238,25 @@ def along(results, stage: int, quantity: str, xy, distances) -> list[dict]:
 
 def supports(results, stage: int) -> dict:
     """The statistics of the supports of a stage (D29): {"liners": [...],
-    "bars": [...], "bolts": [...]}, a row each, empty where none."""
+    "bars": [...], "bolts": [...], "joints": [...]}, a row each, empty where
+    none. Of a joint (spec 040, D36), a row per point: the mean and the
+    deviation of sigma_n, tau, d_n and d_s, and the share of the samples in
+    which it slips and in which it is open."""
     _given(results, stage)
     got = {name: _try(results, stage, name) for name in (
         "liners/keys", "liners/mean", "liners/std", "liners/yield", "bolts/bars/keys",
         "bolts/bars/mean", "bolts/bars/std", "bolts/bars/at_limit", "bolts/bolts/keys",
         "bolts/bolts/max_mean", "bolts/bolts/max_std", "bolts/bolts/limit_mean",
-        "bolts/bolts/limit_std")}
-    out = {"liners": [], "bars": [], "bolts": []}
+        "bolts/bolts/limit_std", "joints/keys", "joints/mean", "joints/std", "joints/states")}
+    out = {"liners": [], "bars": [], "bolts": [], "joints": []}
+    if got["joints/keys"] is not None:
+        for key, mu, sd, st in zip(got["joints/keys"], got["joints/mean"], got["joints/std"],
+                                   got["joints/states"]):
+            row = {"joint": int(key[0]), "s": float(key[1]), "x": float(key[2]),
+                   "y": float(key[3]), "slipping": float(st[0]), "open": float(st[1])}
+            for n, a, b in zip(("sigma_n", "tau", "d_n", "d_s"), mu, sd):
+                row[f"{n}_mean"], row[f"{n}_std"] = float(a), float(b)
+            out["joints"].append(row)
     names = ("n_start", "v_start", "m_start", "n_end", "v_end", "m_end")
     if got["liners/keys"] is not None:
         for key, mu, sd, y in zip(got["liners/keys"], got["liners/mean"], got["liners/std"],

@@ -80,10 +80,10 @@ from typing import Optional
 
 import numpy as np
 
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QPointF, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup, QColor, QPainterPath, QPen
 from PySide6.QtWidgets import (QComboBox, QDockWidget, QGraphicsPathItem, QInputDialog, QLabel,
-                               QMainWindow, QTabBar, QTextBrowser, QVBoxLayout, QWidget)
+                               QLineEdit, QMainWindow, QTabBar, QTextBrowser, QVBoxLayout, QWidget)
 
 from ogr_core.api import OgrApiError
 from ogr_core.units import Quantity as Q
@@ -97,6 +97,7 @@ from ...results import quantities as qt
 from .. import i18n as fem_i18n
 from .. import navigation, units
 from ..canvas.view import ModelView
+from . import legend
 from .drawn import Drawn, draw, merging
 from .field_item import FieldItem
 
@@ -212,23 +213,46 @@ INTERPRET_MENUS = (("Results", ("contour_options", "absolute", "-", "range_" + d
                                  "copy_image", "-",
                                  "ssr_curve", "-", "close")),
                    ("Query", ("query_line", "query_polyline", "query_boundary", "query_nodes",
-                              "-", "query_history", "-", "query_delete", "query_clear")),
+                              "-", "query_normal", "query_shear", "-", "query_history", "-",
+                              "volume_loss", "-", "query_delete", "query_clear")),
                    ("Liners", ("liner_forces", "liner_table", "-", "link_table")),
                    ("Bolts", ("bolt_forces", "bolt_table")),
                    ("Joints", ("joint_values", "joint_table", "show_joint_states", "-",
                                "ubiquitous")),
-                   ("Flow", ("flow_results", "show_flow")),
+                   ("Flow", ("flow_field", "show_flow", "flow_results")),
                    ("Heat", ("heat_results",)),
                    ("Statistics", tuple("statistic_" + k for k, _t in STATISTIC_NAMES)
                     + ("three_sigma", "-", "statistics_summary", "sensitivity_plot", "-",
-                       "error_curve", "liner_statistics", "bolt_statistics", "-",
-                       "export_samples", "export_curve")),
+                       "error_curve", "liner_statistics", "bolt_statistics",
+                       "joint_statistics", "-", "export_samples", "export_curve")),
                    ("Dynamic", ("dynamic_histories", "dynamic_solved", "-", "export_histories")),
                    ("View", ("zoom_all", "zoom_window", "pan", "limits", "-", "previous_stage",
                              "next_stage", "-", "show_mesh", "deformed_mesh", "deformed_contours",
                              "deformation_scale", "-", "show_yielded", "show_vectors",
                              "support_diagram", "-", "measure", "-", "display_options")),
                    ("Window", ("window_model",)))
+#: the groups of the list of quantities, always in this order, and their kinds
+#: (spec 040, D29)
+QUANTITY_GROUPS = (("Stresses", (qt.STRESS,)),
+                   ("Effective stresses and water", (qt.EFFECTIVE, qt.PORE, qt.EXCESS)),
+                   ("Displacements", (qt.DISPLACEMENT,)),
+                   ("Dynamic stages", qt.DYNAMIC),
+                   ("Strains", (qt.STRAIN,)),
+                   ("Flow", ("flow",)),
+                   ("Heat", ("thermal", "thermal_strain", "water_state")),
+                   ("State of the material", (qt.CAM_CLAY, qt.STRAIN_HARDENING,
+                                              qt.JOINTED_ROCK, qt.HARDENING_SOIL)))
+#: what may be drawn over the field, which the legend says (spec 040, D29)
+LAYERS = ("show_mesh", "deformed_mesh", "show_yielded", "show_vectors", "show_flow",
+          "show_joint_states", "support_diagram")
+
+
+def group_kind(q) -> str:
+    """The kind a quantity is listed with: the factors of the strength, with
+    the stresses."""
+    return qt.STRESS if q.kind == qt.EFFECTIVE and q.id in qt.NEEDS_LAW else q.kind
+
+
 #: the methods, as the legend says them
 METHOD_TEXT = {"point_estimate": "point estimates", "monte_carlo": "Monte Carlo",
                "latin_hypercube": "Latin hypercube", "sensitivity": "sensitivity"}
@@ -301,10 +325,30 @@ class ResultsView(ModelView):
         self.free_surface: list = []
         self.face_nodes: list = []
         self.flow_conditions_shown = False
+        #: fitted again when the view changes size, until the user moves it
+        #: (spec 040, D29)
+        self.following = True
         #: the deformed mesh shown (spec 037, D12): its nodes, at x + f u, and the
         #: corners of its elements; and its item
         self.deformed_mesh = None
         self.deformed_item = None
+
+    def zoom_all(self, margin: float = 0.08) -> None:
+        super().zoom_all(margin)
+        self.following = True
+
+    def translate_pixels(self, dx: float, dy: float) -> None:
+        super().translate_pixels(dx, dy)            # a pan, and the end of a zoom
+        self.following = False
+
+    def show_extent(self, x0: float, y0: float, x1: float, y1: float) -> None:
+        super().show_extent(x0, y0, x1, y1)
+        self.following = False
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        if self.following:
+            self.zoom_all()
 
     def _draw_deformed(self) -> None:
         self.deformed_item = None
@@ -312,8 +356,9 @@ class ResultsView(ModelView):
             return
         from types import SimpleNamespace
         from ..canvas.view import MeshItem
-        nodes, elements = self.deformed_mesh
-        item = MeshItem(SimpleNamespace(nodes=nodes, elements=elements))
+        nodes, elements, *parts = self.deformed_mesh
+        item = MeshItem(SimpleNamespace(nodes=nodes, elements=elements),
+                        sides=[s for p in (parts[0] if parts else ()) for s in p])
         pen = QPen(self.tone(QColor(DEFORMED_PEN)), 0.0)
         pen.setCosmetic(True)
         item._pen = pen
@@ -509,6 +554,54 @@ class ResultsView(ModelView):
         pass
 
 
+class PointEntry(QLineEdit):
+    """The point of a query, typed (spec 040, D29): x, y in the units shown,
+    @dx, dy or @distance<angle from the last one. On only while the canvas
+    picks. ``typed`` says a point, ``ended`` an Enter with nothing written."""
+
+    typed = Signal(float, float)
+    ended = Signal()
+    left = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setPlaceholderText("x, y · @dx, dy · @d<a")
+        self.setMaximumWidth(190)
+        self.reference = None
+        self.returnPressed.connect(self._read)
+        self.start(False)
+
+    def start(self, on: bool) -> None:
+        self.reference = None
+        self.clear()
+        self.setEnabled(on)
+        self.setToolTip(tr(
+            "Type a point and press Enter: x, y with a decimal point, "
+            "@dx, dy from the last point, or @distance<angle in degrees.") if on else tr(
+            "For the points of a query: start one in Query."))
+
+    def _read(self) -> None:
+        from ogr_ui.point_entry import PointEntryError, read_point
+        text = self.text()
+        if not text.strip():
+            self.ended.emit()
+            return
+        try:
+            x, y = read_point(text, self.reference)
+        except PointEntryError as err:
+            self.window().statusBar().showMessage(tr(str(err)), 8000)
+            return
+        self.clear()
+        self.reference = (x, y)
+        self.typed.emit(x, y)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        if event.key() == Qt.Key.Key_Escape:
+            self.left.emit()
+            return
+        super().keyPressEvent(event)
+
+
 class InterpretWindow(QMainWindow):
     """The results of the session's model (see the module's notes)."""
 
@@ -520,6 +613,9 @@ class InterpretWindow(QMainWindow):
         self._actions: dict[str, QAction] = {}
         #: quantity -> its settings, kept while the window lives
         self.settings: dict[str, ContourSettings] = {}
+        #: the quantities whose figures the user chose in Contour Options: the rest
+        #: take those their range asks for (spec 040, D28)
+        self.own_figures: set[str] = set()
         self.quantity = FIRST
         self.range_mode = drawing.AUTO_STAGE
         self.absolute = False
@@ -559,6 +655,7 @@ class InterpretWindow(QMainWindow):
         self.view.cursor_moved.connect(self.show_value)
         self.view.clicked.connect(self._clicked)
         self.view.key_pressed.connect(self._key)
+        self.view.text_typed.connect(self._text_typed)
         self.banner = QLabel()
         self.banner.setWordWrap(True)
         self.banner.setStyleSheet("QLabel { background: #fff3cd; color: #5c4400; "
@@ -617,6 +714,11 @@ class InterpretWindow(QMainWindow):
         self.sample_box.currentIndexChanged.connect(self._sample_chosen)
         self.value_label = QLabel()
         self.statusBar().addPermanentWidget(self.value_label, 1)
+        self.point_entry = PointEntry()
+        self.point_entry.typed.connect(self._point_typed)
+        self.point_entry.ended.connect(lambda: self._key(Qt.Key.Key_Return))
+        self.point_entry.left.connect(lambda: self._key(Qt.Key.Key_Escape))
+        self.statusBar().addPermanentWidget(self.point_entry)
         self._build_actions()
         bar = self.addToolBar(tr("Results"))
         bar.setObjectName("results")
@@ -674,6 +776,8 @@ class InterpretWindow(QMainWindow):
         # spec 017 (T12): the flow
         self._mk("show_flow", "Flow Lines and Free Surface", self.act_show_flow).setCheckable(True)
         self._mk("flow_results", "Flow of the Stage...", self.act_flow_results)
+        self._mk("flow_field", "Total Head",
+                 lambda _c=False: self.set_quantity("total_head"))      # spec 040, D29
         # spec 029 (T9): the heat
         self._mk("heat_results", "Heat of the Stage...", self.act_heat_results)
         self._mk("refresh", "Read the Results Again", self.open, "F5")
@@ -697,6 +801,12 @@ class InterpretWindow(QMainWindow):
         self._mk("query_line", "Line...", lambda: self.pick("line"))
         self._mk("query_polyline", "Polyline...", lambda: self.pick("polyline"))
         self._mk("query_boundary", "On a Boundary...", self.act_query_boundary)
+        # spec 040 (D32): the stress on a line, which needs its direction
+        self._mk("query_normal", "Normal Stress to a Line...",
+                 lambda: self.pick("polyline", "line_sigma_n"))
+        self._mk("query_shear", "Shear Stress along a Line...",
+                 lambda: self.pick("polyline", "line_tau"))
+        self._mk("volume_loss", "Volume Loss...", self.act_volume_loss)      # D33
         self._mk("query_nodes", "All Nodes", self.act_query_nodes)
         self._mk("query_history", "Through the Stages at a Point...",
                  lambda: self.pick("history"))
@@ -718,6 +828,8 @@ class InterpretWindow(QMainWindow):
                  lambda: self.act_support_statistics("liners"))
         self._mk("bolt_statistics", "Bolt Statistics...",
                  lambda: self.act_support_statistics("bolts"))
+        self._mk("joint_statistics", "Joint Statistics...",
+                 lambda: self.act_support_statistics("joints"))
         self._mk("export_samples", "Export the Samples...", lambda: self.act_export("samples"))
         self._mk("export_curve", "Export the Curve of Error of the Last Line...",
                  lambda: self.act_export("line"))
@@ -744,6 +856,8 @@ class InterpretWindow(QMainWindow):
                     m.addAction(self._actions[k])
         self._fill_dynamic()
         self._fill_heat()
+        for key in LAYERS:                      # the legend says which are on (spec 040, D29)
+            self._actions[key].triggered.connect(lambda _c=False: self._relegend())
 
     # ------------------------------------------------------------ figures
     def act_export_image(self) -> Optional[str]:
@@ -775,6 +889,7 @@ class InterpretWindow(QMainWindow):
             got = self.session.call("results_open")
         except OgrApiError as err:
             return self._said(err)
+        shown = self.stage_id
         self.state = got["state"]
         self.stages = got["stages"]
         self.opened_info = got
@@ -791,7 +906,8 @@ class InterpretWindow(QMainWindow):
             return text
         m = self.session.model
         self._fill_quantities(m)
-        keep = self.stage_tabs.currentIndex()
+        # the stage shown stays by its id, not by its place (spec 040, D29)
+        keep = next((k for k, s in enumerate(self.stages) if s["id"] == shown), -1)
         self.stage_tabs.blockSignals(True)
         while self.stage_tabs.count():
             self.stage_tabs.removeTab(0)
@@ -848,10 +964,22 @@ class InterpretWindow(QMainWindow):
         if state != self.state:
             self.open()
 
+    def _quantity_title(self, text: str) -> None:
+        """The title of a group of the list of quantities: read, not chosen."""
+        self.quantity_box.addItem(tr(text))
+        item = self.quantity_box.model().item(self.quantity_box.count() - 1)
+        item.setEnabled(False)
+        font = item.font()
+        font.setBold(True)
+        item.setFont(font)
+
     def _fill_quantities(self, m) -> None:
+        """The list, in groups with a title always in the same order
+        (``QUANTITY_GROUPS``; spec 040, D29); those of what the model has
+        not are left out."""
         self.quantity_box.blockSignals(True)
         self.quantity_box.clear()
-        kind = None
+        offered = []
         from ...model import model as md
         from ...model import translate, water
         # the excess (spec 019) only in a model coupled to its pore water, and
@@ -894,24 +1022,27 @@ class InterpretWindow(QMainWindow):
                 continue
             if not ubiquitous and q.id == qt.UBIQUITOUS:
                 continue
-            group = qt.STRESS if q.kind == qt.EFFECTIVE and q.id in qt.NEEDS_LAW else q.kind
-            if kind is not None and group != kind:
-                self.quantity_box.insertSeparator(self.quantity_box.count())
-            kind = group
-            self.quantity_box.addItem(tr(q.name(m.analysis)), q.id)
+            offered.append(q)
         # the flow (spec 017, T12): its quantities, drawn on its triangles
         from ...model import flow as fl
         from ...results import flow as rflow
         if fl.uses_flow(m):
-            self.quantity_box.insertSeparator(self.quantity_box.count())
-            for q in rflow.CATALOGUE:
-                self.quantity_box.addItem(tr(q.name(m.analysis)), q.id)
+            offered += rflow.CATALOGUE
+        from ogr_ui import disabled_reasons
+        disabled_reasons.gate(self._actions["flow_field"], fl.uses_flow(m), tr(
+            "This model has no flow: Water > Flow Settings, then Compute."))
         # the heat (spec 029, T9): its quantities, on the elements of its domain
         from ...results import thermal as rthermal
         if m.thermal.enabled:
-            self.quantity_box.insertSeparator(self.quantity_box.count())
-            for q in rthermal.CATALOGUE:
+            offered += rthermal.CATALOGUE
+        for title, kinds in QUANTITY_GROUPS:
+            own = [q for q in offered if group_kind(q) in kinds]
+            if own:
+                self._quantity_title(title)
+            for q in own:
                 self.quantity_box.addItem(tr(q.name(m.analysis)), q.id)
+        if self.quantity_box.findData(self.quantity) < 0:       # this model has it no more
+            self.quantity = FIRST
         self.quantity_box.setCurrentIndex(self.quantity_box.findData(self.quantity))
         self.quantity_box.blockSignals(False)
 
@@ -1171,7 +1302,7 @@ class InterpretWindow(QMainWindow):
             got = self.session.call("flow_results", allow_invalid=True, stage=self.stage_id)
         except OgrApiError as err:
             return self._said(err)
-        FlowRunDialog({"stages": [got]}, self, self.session.model).exec()
+        FlowRunDialog({"stages": [got]}, self, self.session.model, of_results=True).exec()
         return None
 
     def act_heat_results(self) -> Optional[str]:
@@ -1220,7 +1351,8 @@ class InterpretWindow(QMainWindow):
             else:
                 mesh = self.session.model.mesh
                 self.view.deformed_mesh = (got["nodes"],
-                                           [mesh.elements[e] for e in got["elements"]])
+                                           [mesh.elements[e] for e in got["elements"]],
+                                           got["parts"])
                 self.deform_used, self.deform_largest = got["scale"], got["largest_displacement"]
         self.view.show_field(self.view.drawn, self.view.opacity)
         self._legend(self.settings_of(self.quantity))
@@ -1388,6 +1520,9 @@ class InterpretWindow(QMainWindow):
     def apply_contour_settings(self, s: ContourSettings) -> None:
         """What the Contour Options dialog gave: the settings of the
         quantity; a range of its own (automatic off) is the custom range."""
+        before = self.settings_of(self.quantity)
+        if (s.decimals, s.scientific) != (before.decimals, before.scientific):
+            self.own_figures.add(self.quantity)
         self.settings[self.quantity] = s
         if not s.auto_range:
             self.set_range(drawing.CUSTOM)
@@ -1462,6 +1597,8 @@ class InterpretWindow(QMainWindow):
         if hi <= lo:                                     # a field of one value
             hi = lo + max(abs(lo) * 0.01, 1e-9)
         s.vmin, s.vmax = (min(lo, hi), max(lo, hi))
+        if self.quantity not in self.own_figures:
+            s.decimals, s.scientific = legend.figures(s.vmin, s.vmax, s.intervals)
         from ...results import flow as rflow
         # the triangles of the flow are not those of the elements (spec 017)
         from ...results import thermal as rthermal
@@ -1508,6 +1645,9 @@ class InterpretWindow(QMainWindow):
             if self.stages[k].get("regularized"):
                 results.append((tr("Regularized path"),
                                 said(info.regularized(self.stages[k]["regularized"]))))
+            if self.stages[k].get("brittle_repeats"):           # spec 040, D34
+                results.append((tr("Increments repeated by the brittle drop"),
+                                str(self.stages[k]["brittle_repeats"])))
             if self.stages[k].get("apex_without_dilatancy"):
                 results.append((tr("Apex without dilatancy"), said(
                     info.apex_no_dilatancy(self.stages[k]["apex_without_dilatancy"]))))
@@ -1627,13 +1767,21 @@ class InterpretWindow(QMainWindow):
                 units.number(units.to_user_value(m, self.deform_largest or 0.0,
                                                  UNIT_Q[qt.LENGTH])),
                 units.length_label(m)))
-            if any(j.xfem for j in m.joints) or any(n.xfem for n in m.joint_networks):
-                lines.append(tr("XFEM joints: the deformed shape does not open them (each cut "
-                                "element is drawn whole, with its own nodes)"))
+            if self.state == "stale" and (any(j.xfem for j in m.joints)
+                                          or any(n.xfem for n in m.joint_networks)):
+                lines.append(tr("XFEM joints: with the results of another model the deformed "
+                                "shape does not open them (each cut element is drawn whole)"))
+        on = [self._actions[key].text() for key in LAYERS if self._actions[key].isChecked()]
+        if on:                                                  # spec 040, D29
+            lines.append(tr("Also drawn: %s") % ", ".join(on))
         said = STATE_TEXT.get(self.state)
         if said:
             lines.insert(0, tr("NOT VALID: %s") % tr(self.state.capitalize()))
         return lines
+
+    def _relegend(self) -> None:
+        if self.stages and self.field is not None:
+            self._legend(self.settings_of(self.quantity))
 
     def _legend(self, s: ContourSettings) -> None:
         self.legend_text.setText("\n".join(self.legend_lines()))
@@ -1641,14 +1789,28 @@ class InterpretWindow(QMainWindow):
         self.legend.configure(s.vmin, s.vmax, s.colour_for, title="",
                               steps=s.intervals, decimals=s.decimals, scientific=s.scientific,
                               bands=s.band_colours() if banded else None,
-                              labels=[s.format_value(v) for v in s.levels()] if banded else None)
+                              labels=[legend.without_minus_zero(s.format_value(v))
+                                      for v in s.levels()] if banded else None)
 
     # ------------------------------------------------------------ the queries
-    def pick(self, kind: str) -> None:
+    def pick(self, kind: str, quantity: Optional[str] = None) -> None:
         """Pick on the canvas the points of a query (a line, a polyline, or
-        the point of a history)."""
-        self.picking = {"kind": kind, "points": []}
+        the point of a history); ``quantity``, of a query of its own (the
+        stress on the line; spec 040, D32), None for the one shown."""
+        self.picking = {"kind": kind, "points": [], "quantity": quantity}
+        self.point_entry.start(True)
         self.statusBar().showMessage(tr(PICK_TEXT[kind]))
+
+    def _text_typed(self, text: str) -> None:
+        """What is typed on the canvas while it picks goes to the field."""
+        if self.picking is not None and not text.isspace():
+            self.point_entry.setFocus()
+            self.point_entry.setText(self.point_entry.text() + text)
+
+    def _point_typed(self, x: float, y: float) -> None:
+        if self.picking is not None:
+            self._clicked(*units.from_user(self.session.model, (x, y)),
+                          Qt.MouseButton.LeftButton)
 
     def _clicked(self, x: float, y: float, button) -> None:
         p = self.picking
@@ -1664,7 +1826,7 @@ class InterpretWindow(QMainWindow):
             if k is None:
                 self.statusBar().showMessage(tr("No query within 8 pixels of the click."), 5000)
             else:
-                self.picking = None
+                self._pick_ended()
                 self.delete_query(k)
             return
         if button == Qt.MouseButton.RightButton:
@@ -1672,6 +1834,7 @@ class InterpretWindow(QMainWindow):
                 self._picked()
             return
         p["points"].append((x, y))
+        self.point_entry.reference = units.to_user(self.session.model, (x, y))
         if (p["kind"] == "line" and len(p["points"]) == 2) or p["kind"] == "history":
             self._picked()
 
@@ -1680,20 +1843,27 @@ class InterpretWindow(QMainWindow):
         if p is None:
             return
         if key == Qt.Key.Key_Escape:
-            self.picking = None
+            self._pick_ended()
             self.statusBar().showMessage(tr("Query cancelled."), 5000)
         elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and len(p["points"]) >= 2:
             self._picked()
 
-    def _picked(self) -> None:
+    def _pick_ended(self) -> Optional[dict]:
+        """Stop picking; what was picked."""
         p, self.picking = self.picking, None
+        self.point_entry.start(False)
+        self.view.setFocus()
+        return p
+
+    def _picked(self) -> None:
+        p = self._pick_ended()
         self.statusBar().clearMessage()
         if p["kind"] == "history":
             self.query_history(*p["points"][0])
             return
         n = self.ask_points()
         if n is not None:
-            self.query_line(p["points"], n or None)
+            self.query_line(p["points"], n or None, p.get("quantity"))
 
     def ask_points(self) -> Optional[int]:
         """How many points along the line (0: at its vertices); None: cancelled."""
@@ -1704,7 +1874,8 @@ class InterpretWindow(QMainWindow):
     def _query(self, kind: str, **args):
         """``results_query`` of the quantity in the stage shown, and its
         window; or the refusal's text."""
-        args = {"quantity": self.quantity, "kind": kind, **args}
+        args = {"quantity": self.quantity, "kind": kind,
+                **{k: v for k, v in args.items() if k != "quantity" or v is not None}}
         if kind != "history":
             args.update(self.where())
             args.update(self.by_reference())                    # spec 037, D14
@@ -1718,10 +1889,12 @@ class InterpretWindow(QMainWindow):
         qw.show()
         return qw
 
-    def query_line(self, points, n: Optional[int] = None):
-        """Along a line or a polyline: n points, or at its vertices."""
+    def query_line(self, points, n: Optional[int] = None, quantity: Optional[str] = None):
+        """Along a line or a polyline: n points, or at its vertices; of
+        ``quantity``, or of the one shown."""
         self.last_line = [tuple(map(float, p)) for p in points]
-        out = self._query("line", points_xy=[list(map(float, p)) for p in points], n=n)
+        out = self._query("line", points_xy=[list(map(float, p)) for p in points], n=n,
+                          quantity=quantity)
         if not isinstance(out, str):
             drawn = [tuple(p) for p in points]
             self.view.queries.append(drawn)
@@ -1742,6 +1915,26 @@ class InterpretWindow(QMainWindow):
 
     def query_history(self, x: float, y: float):
         return self._query("history", x=float(x), y=float(y))
+
+    def volume_loss_dialog(self):
+        """The volume loss in the stage shown (spec 040, D33), or None, said,
+        with no excavation."""
+        from .volume import VolumeLossDialog, excavations
+        m = self.session.model
+        if not excavations(m):
+            self.statusBar().showMessage(tr("The model has no excavation boundary."), 8000)
+            return None
+        names = {s["id"]: s["name"] or s["id"] for s in self.stages}
+        return VolumeLossDialog(
+            m, lambda b: self._call_said("volume_loss", boundary=b, stage=self.stage_id,
+                                         reference=self.reference, allow_invalid=True),
+            names.get(self.stage_id, self.stage_id),
+            None if self.reference is None else names.get(self.reference, self.reference), self)
+
+    def act_volume_loss(self) -> None:
+        dlg = self.volume_loss_dialog()
+        if dlg is not None:
+            dlg.exec()
 
     def boundary_dialog(self):
         from .queries import BoundaryQueryDialog
@@ -1906,7 +2099,8 @@ class InterpretWindow(QMainWindow):
         self.k_box.setToolTip("" if self.k_box.isEnabled() else tr(
             "k is of the statistic «μ + kσ»."))
         disabled_reasons.gate(self._actions["three_sigma"], on, why)
-        for key in ("error_curve", "export_curve", "liner_statistics", "bolt_statistics"):
+        for key in ("error_curve", "export_curve", "liner_statistics", "bolt_statistics",
+                    "joint_statistics"):
             disabled_reasons.gate(self._actions[key], on, why)
         disabled_reasons.gate(self._actions["export_samples"], info is not None, tr(
             "These results have no probabilistic analysis: Statistics > Probabilistic "
@@ -1968,9 +2162,8 @@ class InterpretWindow(QMainWindow):
         return show_supports(self, kind)
 
     def ask_csv_path(self) -> Optional[str]:
-        from PySide6.QtWidgets import QFileDialog
-        path, _f = QFileDialog.getSaveFileName(self, tr("Export Table"), "", "CSV (*.csv)")
-        return path or None
+        from .. import files
+        return files.ask_save(self, tr("Export Table"), "CSV (*.csv)")
 
     def act_export(self, what: str) -> Optional[str]:
         """A CSV table of the probabilistic analysis (D32): the samples, or

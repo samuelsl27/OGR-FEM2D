@@ -234,7 +234,9 @@ class TestTheWindow:
             assert win.field["scale"] == win.deform_used
             win.deform_scale = 10.0
             win.redraw()
-            assert win.field["scale"] == 10.0 and "typed" in win.legend_lines()[-1]
+            # the last line may say what else is drawn (v0.0.207; spec 040, D29)
+            assert win.field["scale"] == 10.0
+            assert any("typed" in line for line in win.legend_lines())
             assert win.set_reference("1") is None
             assert win.field["reference"] == "1"
             assert any("Difference with the stage" in line for line in win.legend_lines())

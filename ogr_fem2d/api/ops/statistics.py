@@ -275,7 +275,9 @@ def statistics_supports(ws, project_id: Optional[str] = None, stage: Optional[st
     yields; of every bar of a bolt, those of N (tension positive, per bolt)
     and the probability that it is at its limit; of every bolt, those of
     its N of the largest magnitude and of the share of its length at the
-    limit (%)."""
+    limit (%); of every point of a joint (spec 040, D36), those of sigma_n
+    (compression positive), tau, d_n and d_s, and the share of the samples
+    in which it slips and in which it is open."""
     from .results import _results_of, _view
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
     view = _view(r, views, stage, None, handle.project.model)
@@ -301,12 +303,15 @@ def statistics_table(ws, path: str, what: str = "samples", project_id: Optional[
     variables, its state, its factor and why, and per stage the largest
     displacement and the fraction yielded) or "line" / "boundary" (the curve
     of error of ``quantity``: the mean, the standard deviation and the
-    coefficient of variation at every point, as statistics_query). Another
+    coefficient of variation at every point, as statistics_query), or
+    "liners", "bolts" or "joints" (the statistics of the supports of a stage,
+    as statistics_supports; spec 040, D36). Another
     existing file is not replaced unless ``overwrite``."""
     from ...results import table
     what = coerce_value(what, str, "what")
-    if what not in ("samples", "line", "boundary"):
-        raise unknown("table", what, ["samples", "line", "boundary"])
+    if what not in ("samples", "line", "boundary", "liners", "bolts", "joints"):
+        raise unknown("table", what, ["samples", "line", "boundary", "liners", "bolts",
+                                      "joints"])
     target = ws.resolve_path(path, for_write=True,
                              overwrite=coerce_value(overwrite, bool, "overwrite"), suffix=".csv")
     from .results import _results_of
@@ -318,6 +323,9 @@ def statistics_table(ws, path: str, what: str = "samples", project_id: Optional[
         except rs.NoStatistics as err:
             raise NotConfigured(say("fem.statistics.none", what=str(err)),
                                 hint=say("fem.statistics.none.hint")) from None
+    elif what in ("liners", "bolts", "joints"):
+        got = statistics_supports(ws, project_id, stage, allow_invalid)
+        text = table.supports_csv(got, r, what)
     else:
         got = statistics_query(ws, quantity, kind=what, project_id=project_id, stage=stage,
                                points_xy=points_xy, n=n, boundary=boundary, distance=distance,

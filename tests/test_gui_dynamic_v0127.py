@@ -291,7 +291,9 @@ class TestTheFunctions:
         with _Open(_static()) as o:
             dlg = o.w.dynamic_dialog("time_functions")
             assert dlg.list.count() == 0
-            assert dlg.new() is None and dlg.list.count() == 1
+            # v0.0.208 (spec 040, I-87): a new one is empty, and is the model's on Apply
+            assert dlg.new() is None and dlg.list.count() == 0
+            assert dlg.points.toPlainText() == ""
             dlg.name.setText("seno")
             dlg.kind.setCurrentIndex(dlg.kind.findData(md.FUNCTION_HARMONIC))
             assert dlg.points.isEnabled() is False and dlg.frequency.isEnabled()

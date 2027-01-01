@@ -183,6 +183,62 @@ def pick_segment(m: md.Model, p: Point, tol: float):
     return None if best is None else best[1:]
 
 
+#: how far from a boundary a typed point is still on it, of the model's size
+#: (spec 040, D24: a point typed with two or three decimals on a sloping side)
+TYPED_TOL = 1e-4
+
+
+def typed_tol(m: md.Model) -> float:
+    """``TYPED_TOL`` of the diagonal of the model's box, in model units."""
+    pts = [v for b in m.boundaries for v in b.vertices]
+    if not pts:
+        return 0.0
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return TYPED_TOL * math.hypot(max(xs) - min(xs), max(ys) - min(ys))
+
+
+# ------------------------------------------------------ transforming by clicks
+#: what two points do to the boundaries selected (spec 040, D26)
+TRANSLATE, COPY, ROTATE, SCALE = "translate", "copy", "rotate", "scale"
+
+
+@dataclass
+class Transforming:
+    """A transformation by clicks: what it does and its first point (the base
+    point of a move or a copy, the pivot of a turn or a scale)."""
+    what: str
+    base: Point | None = None
+
+    def angle(self, p: Point) -> float:
+        """The angle of the line from the pivot to ``p``, degrees from +x,
+        counter-clockwise: how much the second point of a turn turns."""
+        return math.degrees(math.atan2(p[1] - self.base[1], p[0] - self.base[0]))
+
+    def arguments(self, p: Point | None = None, number: float | None = None) -> dict | None:
+        """What ``boundary_edit`` takes with the second point ``p`` or with a
+        number typed (the angle of a turn, the factor of a scale); None when
+        what was given does not say it."""
+        if self.what in (TRANSLATE, COPY):
+            return None if p is None else {"dx": p[0] - self.base[0], "dy": p[1] - self.base[1]}
+        if self.what == ROTATE:
+            if number is None and (p is None or p == self.base):
+                return None
+            return {"centre": list(self.base), "angle": self.angle(p) if number is None else number}
+        return (None if number is None or not number > 0.0 else
+                {"centre": list(self.base), "sx": number})
+
+    def moved(self, v: Point, p: Point) -> Point:
+        """Where the point ``v`` goes with the cursor at ``p``, to draw it."""
+        bx, by = self.base
+        if self.what in (TRANSLATE, COPY):
+            return v[0] + p[0] - bx, v[1] + p[1] - by
+        if self.what == ROTATE:
+            a = math.radians(self.angle(p))
+            c, s = math.cos(a), math.sin(a)
+            return (bx + c * (v[0] - bx) - s * (v[1] - by), by + s * (v[0] - bx) + c * (v[1] - by))
+        return v
+
+
 # ------------------------------------------------- the areas of the strength reduction
 #: the kinds a drawing may have for an area of the SSR (spec 009, T16), and the area's kind
 AREA_KINDS = {"ssr_search": md.SSR_SEARCH, "ssr_exclusion": md.SSR_EXCLUSION}

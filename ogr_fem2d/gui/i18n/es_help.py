@@ -184,10 +184,6 @@ ES = {
         "Consulta: a lo largo de una línea o de una polilínea, sobre un contorno (o a una "
         "distancia a un lado de él), en todos los nudos, o en un punto a lo largo de las fases. "
         "Cada consulta tiene su tabla, su gráfico y su exportación, y dice lo que la decidió.",
-    "Analysis > Report (F11) writes the model, the mesh, what decided the result and the "
-    "results, and saves them as HTML or text.":
-        "Análisis > Informe (F11) escribe el modelo, la malla, lo que decidió el resultado y "
-        "los resultados, y los guarda en HTML o en texto.",
     # conventions
     "Units: kept in m, kN and kPa; shown in the units of Project Settings.":
         "Unidades: se guardan en m, kN y kPa; se muestran en las de Ajustes del proyecto.",
@@ -325,4 +321,10 @@ ES = {
     # spec 037 (D8)
     "The windows of the program open now; choosing one brings it to the front.":
         "Las ventanas del programa abiertas ahora; elegir una la trae al frente.",
+    'The normal and the shear stress on a line (Query): those of the plane of the line, the normal one compression positive, the shear one positive from its first point to its last. At a corner of a polyline there is a value for each stretch.':
+        'La tensión normal y la tangencial a una línea (Consulta): las del plano de la línea; la normal, con compresión positiva, y la tangencial, positiva desde su primer punto hasta el último. En una esquina de una polilínea hay un valor por cada tramo.',
+    'Query > Volume Loss: V_s, the net settlement of the ground surface along x; the area the excavation loses, the displacement of its walls into the hole; and V_s over the area of the excavation. The first two are equal in a ground that does not change its volume, with base and sides that do not move along their normal.':
+        'Consulta > Pérdida de volumen: V_s, el asiento neto de la superficie del terreno a lo largo de x; el área que pierde la excavación, el desplazamiento de sus paredes hacia el hueco; y V_s entre el área de la excavación. Los dos primeros son iguales en un terreno que no cambia de volumen, con una base y unos lados que no se mueven según su normal.',
+    'Analysis > Report (F11) writes the model, the mesh, what decided the result and the results, and saves them as HTML, PDF or text.':
+        'Análisis > Informe (F11) escribe el modelo, la malla, lo que decidió el resultado y los resultados, y los guarda en HTML, PDF o texto.',
 }

@@ -173,6 +173,12 @@ class KeptEdit(QLineEdit):
         """What is wrong in what it holds, or nothing."""
         return cell_problem(self.text(), self.needed, self.whole)
 
+    def changeEvent(self, event) -> None:  # noqa: N802 - Qt's name
+        """One that is disabled asks for nothing: no red border (spec 040, D40)."""
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.EnabledChange:
+            self.mark_wrong()
+
     def mark_wrong(self) -> None:
         """A border of its own while it does not hold a number."""
         wrong = bool(self.problem()) and self.isEnabled()

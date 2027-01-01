@@ -1299,4 +1299,6 @@ ES = {
         'la conductividad: en {steps} paso(s), el primero en t = {time:.6g} s, Picard no se ha asentado en {passes} pasadas (mayor último cambio {change:.3g} C, tolerancia {tolerance:g} C); esos pasos se quedan con la conductividad de su última pasada, y la energía se conserva igualmente (Tubini et al. 2021, ap. C; spec 033, D4)',
     'the temperature fell to {coldest:.6g} C, below {lowest:.6g} C, where the apparent capacity by components may be negative (spec 033, plan): the enthalpy is not monotonic there':
         'la temperatura ha bajado a {coldest:.6g} C, por debajo de {lowest:.6g} C, donde la capacidad aparente por componentes puede ser negativa (spec 033, plan): ahí la entalpía no es monótona',
+    '{stage}: increments repeated by the brittle drop':
+        '{stage}: incrementos repetidos por la caída frágil',
 }

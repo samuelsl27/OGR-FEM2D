@@ -88,41 +88,41 @@ Cada test lleva su cabecera, tiene dientes (falla antes y pasa después) y no us
 
 ## Parte E — v0.0.206: dibujar y elegir
 
-- [ ] T32. El teclado al dibujar (D23): la tecla al campo, «a» para el arco; Enter con la línea vacía termina
+- [x] T32. El teclado al dibujar (D23): la tecla al campo, «a» para el arco; Enter con la línea vacía termina
   (la alternativa de D23).
-- [ ] T33. Resaltar lo que se va a tomar y elegir un tramo por un punto tecleado (D24); lo que T1 encuentre de la
+- [x] T33. Resaltar lo que se va a tomar y elegir un tramo por un punto tecleado (D24); lo que T1 encuentre de la
   rueda y los atajos.
-- [ ] T34. La vuelta entera de un contorno cerrado en revestimientos y condiciones, «Whole boundary», Esc y
+- [x] T34. La vuelta entera de un contorno cerrado en revestimientos y condiciones, «Whole boundary», Esc y
   deshacer (D25).
-- [ ] T35. Mover, copiar, girar y escalar con clics (D26), con su test por operación.
-- [ ] T36. Importar y exportar las coordenadas en CSV (D27).
-- [ ] T37. El changelog; la suite; el commit.
+- [x] T35. Mover, copiar, girar y escalar con clics (D26), con su test por operación.
+- [x] T36. Importar y exportar las coordenadas en CSV (D27).
+- [x] T37. El changelog; la suite; el commit.
 
 ## Parte F — v0.0.207: interpretar y resultados
 
-- [ ] T38. La leyenda con sus cifras (D28), con la regla de T2.
-- [ ] T39. La vista de Interpretar (D29): encuadre, puntos tecleados, ejes con unidad, marcas del campo, orden de
+- [x] T38. La leyenda con sus cifras (D28), con la regla de T2.
+- [x] T39. La vista de Interpretar (D29): encuadre, puntos tecleados, ejes con unidad, marcas del campo, orden de
   magnitudes, capas encendidas.
-- [ ] T40. σn y τ a lo largo de una línea (D32): la identidad y el caso 005.
-- [ ] T41. La pérdida de volumen (D33): la integral contra el campo impuesto, la identidad con ν = 0.495, la
+- [x] T40. σn y τ a lo largo de una línea (D32): la identidad y el caso 005.
+- [x] T41. La pérdida de volumen (D33): la integral contra el campo impuesto, la identidad con ν = 0.495, la
   ventana y la ayuda.
-- [ ] T42. Las repeticiones de la caída frágil en el `.h5` y el informe (D34).
-- [ ] T43. La historia de un punto con el flujo, la temperatura y el tiempo (D35): el caso 045.
-- [ ] T44. La estadística de las juntas y la exportación de las tablas a CSV (D36).
-- [ ] T45. La presión del agua en las juntas, en el `.h5` y dibujada (D37): la hidrostática.
-- [ ] T46. La deformada XFEM abierta y los docstrings corregidos (D38): la identidad con d_n.
-- [ ] T47. El PDF del informe (D31).
-- [ ] T48. El changelog; la suite; el commit.
+- [x] T42. Las repeticiones de la caída frágil en el `.h5` y el informe (D34).
+- [x] T43. La historia de un punto con el flujo, la temperatura y el tiempo (D35): el caso 045.
+- [x] T44. La estadística de las juntas y la exportación de las tablas a CSV (D36).
+- [x] T45. La presión del agua en las juntas, en el `.h5` y dibujada (D37): la hidrostática.
+- [x] T46. La deformada XFEM abierta y los docstrings corregidos (D38): la identidad con d_n.
+- [x] T47. El PDF del informe (D31).
+- [x] T48. El changelog; la suite; el commit.
 
 ## Parte G — v0.0.208: lo menor y el repaso
 
-- [ ] T49. Lo de D39, uno a uno, cada uno con su test: carpeta de las ventanas de archivo, paleta del núcleo,
+- [x] T49. Lo de D39, uno a uno, cada uno con su test: carpeta de las ventanas de archivo, paleta del núcleo,
   símbolo del contorno infinito, Add Pile, borrar condiciones térmicas, funciones de tiempo vacías, el ensayo
   recordado, y lo que T1 encontrara de I-29 e I-47.
-- [ ] T50. El pedido a OGR-GUI (D41), añadido en `spec/pedidos/` sin enviarlo.
-- [ ] T51. La lista de la guía por cada componente de la 037 y de esta spec (D40, 037-01).
-- [ ] T52. `pendientes.md`: las 31 entradas marcadas (029-02, 030-01, 031-14 y la parte de isolíneas de 005-01,
+- [x] T50. El pedido a OGR-GUI (D41), añadido en `spec/pedidos/` sin enviarlo.
+- [x] T51. La lista de la guía por cada componente de la 037 y de esta spec (D40, 037-01).
+- [x] T52. `pendientes.md`: las 31 entradas marcadas (029-02, 030-01, 031-14 y la parte de isolíneas de 005-01,
   resueltas por lo ya hecho; 005-01 y 005-02 en lo que se cierra sin hacer), y lo que quede fuera.
   *Completado con la reproducción terminada (2026-12-29, sin aprobar)*: en el cierre de REP-22 y REP-25, I-11
   (ya resuelto) e I-01 (sin hacer), como dice D1.
-- [ ] T53. Los criterios de finalización; el changelog; la suite; el commit.
+- [x] T53. Los criterios de finalización; el changelog; la suite; el commit.

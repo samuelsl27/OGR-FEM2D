@@ -33,7 +33,7 @@ from typing import Callable, Optional
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
                                QGroupBox, QLabel, QPlainTextEdit, QPushButton, QTableWidget,
-                               QTableWidgetItem, QVBoxLayout, QHBoxLayout)
+                               QTableWidgetItem, QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
 from ogr_ui.i18n import tr
@@ -41,7 +41,7 @@ from ogr_ui.i18n import tr
 from ...model import model as md
 from .. import units
 from .fields import KeptCells, KeptEdit, Number, PointsEdit, fixed_item
-from .frame import Unapplied, fit, not_a_number, row_on
+from .frame import RowsDeleted, Unapplied, fit, not_a_number, row_on
 
 #: the functions k(psi), as the dialog says them
 FUNCTIONS = (("constant", "Constant (the soil conducts with Ks above the free surface)"),
@@ -318,7 +318,7 @@ class FlowConditionDialog(QDialog):
         self.accept()
 
 
-class FlowConditionsDialog(QDialog):
+class FlowConditionsDialog(RowsDeleted, QDialog):
     """``apply(op, kwargs)`` does ``flow_condition_stage`` or
     ``flow_condition_delete``; the refusal's text, or None."""
 
@@ -352,11 +352,7 @@ class FlowConditionsDialog(QDialog):
         lay.addWidget(self.table)
         self.only = QCheckBox(tr("In this stage only"))
         lay.addWidget(self.only)
-        row = QHBoxLayout()
-        delete = QPushButton(tr("Delete the condition selected"))
-        delete.clicked.connect(self._delete)
-        row.addWidget(delete)
-        lay.addLayout(row)
+        lay.addWidget(self.delete_button())
         self.error = QLabel("")
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
@@ -367,6 +363,8 @@ class FlowConditionsDialog(QDialog):
         """One ``flow_condition_stage`` per row that changed."""
         out = []
         for k, c in enumerate(self.model.flow_conditions):
+            if self.table.isRowHidden(k):
+                continue
             args = {}
             on = self.table.item(k, 3).checkState() == _checked(True)
             if on != c.active[self.stage]:
@@ -380,17 +378,6 @@ class FlowConditionsDialog(QDialog):
                                 this_stage_only=self.only.isChecked(), **args))
         return out
 
-    def _delete(self) -> None:
-        k = self.table.currentRow()
-        if k < 0:
-            self.error.setText(tr("Select a row first."))
-            return
-        refused = self._apply("flow_condition_delete", {"condition": k})
-        if refused:
-            self.error.setText(refused)
-            return
-        self.accept()
-
     def _accept(self) -> None:
         try:
             changes = self.changes()
@@ -399,6 +386,11 @@ class FlowConditionsDialog(QDialog):
             return
         for args in changes:
             refused = self._apply("flow_condition_stage", args)
+            if refused:
+                self.error.setText(refused)
+                return
+        for k in self.deleted():
+            refused = self._apply("flow_condition_delete", {"condition": k})
             if refused:
                 self.error.setText(refused)
                 return
@@ -582,12 +574,16 @@ def flow_run_text(got: dict, m: Optional[md.Model] = None) -> str:
 class FlowRunDialog(QDialog):
     """What ``flow_run`` said, to read."""
 
-    def __init__(self, got: dict, parent=None, model: Optional[md.Model] = None):
+    def __init__(self, got: dict, parent=None, model: Optional[md.Model] = None,
+                 of_results: bool = False):
         super().__init__(parent)
-        self.setWindowTitle(tr("Compute Flow Only"))
+        self.setWindowTitle(tr("Flow of the Stage") if of_results else tr("Compute Flow Only"))
         lay = QVBoxLayout(self)
-        lay.addWidget(_note(tr("The flow of every stage, without the stresses and without "
-                               "writing the results: draw its fields from the calculation.")))
+        lay.addWidget(_note(
+            tr("The flow of the stage shown. Its fields: Flow > Total Head, and the group Flow "
+               "of the list of quantities.") if of_results else
+            tr("The flow of every stage, without the stresses. Nothing is written: to see its "
+               "fields, Analysis > Compute, and then Flow > Total Head in Interpret.")))
         self.text = QPlainTextEdit(flow_run_text(got, model))
         self.text.setReadOnly(True)
         lay.addWidget(self.text)

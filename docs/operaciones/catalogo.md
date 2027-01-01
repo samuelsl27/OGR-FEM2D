@@ -840,11 +840,14 @@ it), insert_vertex (point_xy on segment), delete_vertex (index),
 set_arc (segment, centre or null), set_divisions (segment, divisions
 or null); and (spec 037, D10) rotate (angle in degrees about centre),
 scale (sx, and sy or sx, about centre), copy (moved by dx, dy: its id
-in ``copy``), set_vertices (vertices_xy).
+in ``copy``), set_vertices (vertices_xy). ``boundary``: an id, or for
+delete, translate, rotate, scale and copy a list of them (spec 040,
+D26): all of them or none, one step to undo (the copies' ids in
+``copies``).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
-| `boundary` | `str` | obligatorio |
+| `boundary` | `any` | obligatorio |
 | `op` | `str` | obligatorio |
 | `project_id` | `str o None` | `None` |
 | `name` | `str o None` | `None` |
@@ -1830,7 +1833,9 @@ The deformed mesh of a stage (spec 037, D12): every node at
 x + scale u (``scale`` None: the automatic one, the largest displacement
 drawn as 5 % of the mesh) and the elements active; with ``reference``
 (D14), u is the displacement since that stage. Each copy of a node at a
-joint or in an XFEM element moves with its own displacement.
+joint moves with its own displacement. An element an XFEM joint cuts is
+not in ``elements``: ``parts`` has the sides of each of its parts, on its
+side of the joint, [[x0, y0], [x1, y1]] (spec 040, D38).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1918,9 +1923,13 @@ every integration point, at (x, y) in the stage (at), or at (x, y)
 through the stages (history). ``trial``: of a trial of the strength
 reduction instead of a stage (its index in results_open's ssr). A
 quantity of the flow (spec 017) is asked at (x, y) only (``at``): its
-value in the triangle of the flow that holds the point. ``reference``
+value in the triangle of the flow that holds the point, or through the
+stages (``history``; the heat too, spec 040, D35). line_sigma_n and
+line_tau (D32), the normal and the shear stress on the line, are asked
+along a line only. ``reference``
 (spec 037, D14): the id of a stage whose values are taken from those of
-this one (not with the flow, the heat, a history or a trial).
+this one. In a history, ``solved`` false is no failure: nothing changed
+in that stage, as ``why`` says (not with the flow, the heat, a history or a trial).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -2078,6 +2087,27 @@ drawn.
 | `stage` | `str o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 
+### `volume_loss`
+
+The volume loss of an excavation (spec 040, D33), in plane strain: of
+the closed ``boundary`` in a stage (or since the stage ``reference``),
+``settlement``, V_s (m2), the net settlement of the ground surface along
+x; ``trough``, its part where the surface goes down; ``lost``, the area
+the excavation loses (the displacement along the normal out of the
+ground, integrated along it); ``area``, A_0, that it encloses
+undeformed; and ``ratio``, V_L = V_s / A_0. In a ground that does not
+change its volume, with base and sides that do not move along their
+normal, V_s and the area lost are the same. ``surface``: [x, settlement]
+of every node of the surface.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `boundary` | `str` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `stage` | `str o None` | `None` |
+| `reference` | `str o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
 ## statistics
 
 ### `random_variable_delete` (edita)
@@ -2211,7 +2241,9 @@ its two ends (N compression positive) and the probability that it
 yields; of every bar of a bolt, those of N (tension positive, per bolt)
 and the probability that it is at its limit; of every bolt, those of
 its N of the largest magnitude and of the share of its length at the
-limit (%).
+limit (%); of every point of a joint (spec 040, D36), those of sigma_n
+(compression positive), tau, d_n and d_s, and the share of the samples
+in which it slips and in which it is open.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -2228,7 +2260,9 @@ fingerprint): what "samples" (a row per sample: the values of the
 variables, its state, its factor and why, and per stage the largest
 displacement and the fraction yielded) or "line" / "boundary" (the curve
 of error of ``quantity``: the mean, the standard deviation and the
-coefficient of variation at every point, as statistics_query). Another
+coefficient of variation at every point, as statistics_query), or
+"liners", "bolts" or "joints" (the statistics of the supports of a stage,
+as statistics_supports; spec 040, D36). Another
 existing file is not replaced unless ``overwrite``.
 
 | Argumento | Tipo | Por defecto |

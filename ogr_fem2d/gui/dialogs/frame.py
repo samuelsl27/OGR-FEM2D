@@ -28,7 +28,7 @@ from PySide6.QtCore import QModelIndex, QObject, QSize, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractButton, QAbstractSpinBox, QComboBox, QDialog,
                                QDialogButtonBox, QFormLayout, QFrame, QGroupBox,
-                               QLabel, QLineEdit, QMessageBox, QPlainTextEdit,
+                               QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton,
                                QScrollArea, QTableWidget, QVBoxLayout, QWidget)
 
 from ogr_ui.dialog_size import VerticalScrollArea, hold_wrapped_height, open_at_content_size
@@ -143,6 +143,10 @@ def _scroll(column: QVBoxLayout, tail: int) -> None:
     area.setMinimumHeight(200)
     area.setWidget(body)
     column.insertWidget(0, area, 1)
+    # the form takes all the height: a stretch left below it would take half of it
+    for k in reversed(range(1, column.count())):
+        if column.itemAt(k).spacerItem() is not None:
+            column.takeAt(k)
 
 
 def fit(dialog: QDialog, at_least: QSize, column: Optional[QVBoxLayout] = None) -> None:
@@ -154,6 +158,8 @@ def fit(dialog: QDialog, at_least: QSize, column: Optional[QVBoxLayout] = None) 
     if _height(column) > TALLEST:
         _scroll(column, _tail(column, area))
     watch(dialog)
+    enter_applies(dialog)
+    name_boxes(dialog)
     open_at_content_size(dialog, at_least)
     hold_wrapped_height(dialog)
     screen = dialog.screen()
@@ -191,12 +197,60 @@ def item_on(combo: QComboBox, data, on: bool, why: str = "") -> None:
 
 # ------------------------------------------------------- what is not a number (D15)
 def name_of(dialog: QWidget, field: QWidget) -> str:
-    """The label of ``field`` in the forms of the dialog, without its colon."""
-    for form in dialog.findChildren(QFormLayout):
-        w = form.labelForField(field)
-        if isinstance(w, QLabel) and w.text():
-            return w.text().strip().rstrip(":")
+    """The label of ``field`` in the forms of the dialog, without its colon: its
+    own, or that of the row it shares with others."""
+    rows = [(form, r) for form in dialog.findChildren(QFormLayout) for r in range(form.rowCount())]
+    for shared in (False, True):
+        for form, r in rows:
+            item = form.itemAt(r, QFormLayout.ItemRole.FieldRole)
+            label = form.itemAt(r, QFormLayout.ItemRole.LabelRole)
+            w = None if label is None else label.widget()
+            if item is None or not isinstance(w, (QLabel, QAbstractButton)) or not w.text():
+                continue
+            if item.widget() is field or (shared and _holds(item, field)):
+                return w.text().strip().rstrip(":")
     return field.accessibleName() or field.objectName()
+
+
+def _holds(item, field: QWidget) -> bool:
+    """Whether the row's ``item`` holds ``field``, in its layout or its widget."""
+    if item.widget() is not None:
+        return item.widget() is field or item.widget().isAncestorOf(field)
+    inner = item.layout()
+    return inner is not None and any(_holds(inner.itemAt(k), field) for k in range(inner.count()))
+
+
+def name_boxes(dialog: QWidget) -> None:
+    """A name, for who hears the dialog instead of seeing it, for each box whose
+    label is not its own: that of the row it shares (spec 040, D40). Qt gives
+    the others theirs."""
+    for box in dialog.findChildren(QWidget):
+        if isinstance(box, (QLineEdit, QAbstractSpinBox, QComboBox)) and not box.accessibleName() \
+                and not isinstance(box.parent(), (QAbstractSpinBox, QComboBox)):
+            name = name_of(dialog, box)
+            if name and name != box.objectName():
+                box.setAccessibleName(name)
+
+
+def enter_applies(dialog: QDialog) -> None:
+    """Enter does what the dialog is for (the guide's list, «Dialog»; spec 040, D40):
+    the button of its foot that applies. Until v0.0.207 Qt gave Enter to the first
+    button there was, and with a number typed it deleted a row, added a thing or
+    closed the dialog. A dialog that only closes does nothing with Enter, unless one
+    of its buttons asked for it (``setDefault``)."""
+    buttons = dialog.findChildren(QPushButton)
+    asked = any(b.isDefault() for b in buttons)
+    R = QDialogButtonBox.ButtonRole
+    first = {R.AcceptRole: 0, R.YesRole: 0, R.ApplyRole: 1}
+    foot = []
+    for b in buttons:
+        box = b.parent()
+        role = box.buttonRole(b) if isinstance(box, QDialogButtonBox) else None
+        if role in first:
+            foot.append((first[role], len(foot), b))
+        b.setAutoDefault(False)
+    if foot and not asked:
+        min(foot, key=lambda x: x[:2])[2].setDefault(True)
 
 
 def _say(dialog, text: str) -> None:
@@ -411,6 +465,33 @@ def ask_unapplied(dialog: QWidget, name: str) -> str:
     box.setEscapeButton(cancel)
     box.exec()
     return {apply: APPLY, drop: DISCARD}.get(box.clickedButton(), CANCEL)
+
+
+class RowsDeleted:
+    """A dialog with a ``table`` of things of the model, a row each, several of
+    which may be deleted at once without closing it (spec 040, D39; I-86): a
+    row deleted is hidden, and its thing goes when the dialog is accepted, so
+    Cancel keeps it. It has an ``error`` label."""
+
+    def delete_button(self) -> QPushButton:
+        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        b = QPushButton(tr("Delete the conditions selected"))
+        b.clicked.connect(lambda _c=False: self._delete())
+        return b
+
+    def _delete(self) -> None:
+        rows = {i.row() for i in self.table.selectedIndexes()} - set(self.deleted())
+        if not rows:
+            self.error.setText(tr("Select a row first."))
+            return
+        for row in rows:
+            self.table.setRowHidden(row, True)
+        self.table.clearSelection()
+        self.error.setText(tr("%d to delete on OK; Cancel keeps them.") % len(self.deleted()))
+
+    def deleted(self) -> list[int]:
+        """The rows deleted, from the last: so each index still holds."""
+        return [k for k in reversed(range(self.table.rowCount())) if self.table.isRowHidden(k)]
 
 
 class Unapplied:

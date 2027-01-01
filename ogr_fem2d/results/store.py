@@ -752,9 +752,20 @@ class Writer:
             self._drop()
             raise
 
-    def add_stage(self, stage_id: str, name: str, outcome: StageOutcome, strain) -> None:
+    def add_stage(self, stage_id: str, name: str, outcome: StageOutcome, strain,
+                  joint_water=None) -> None:
+        """A stage; ``joint_water``, the pore pressure at every point of every
+        joint element and XFEM stretch (``analysis.joint_pressures``), None
+        for one that is not in the stage (spec 040, D37)."""
         g = self.f["stages"].create_group(f"{self.n:04d}")
         self._write_stage(g, stage_id, name, outcome, strain)
+        if joint_water is not None and "joints" in g:
+            n = g["joints/values"].shape[1]
+            p = np.full((len(joint_water), n), np.nan)
+            for j, row in enumerate(joint_water):
+                if row is not None:
+                    p[j, :len(row)] = row
+            g["joints"].create_dataset("pressure", data=p)
         self._last = g
         self.n += 1
         self.f.attrs["n_stages"] = self.n
@@ -787,6 +798,7 @@ class Writer:
             g.attrs["regularized"] = json.dumps(run_dict(outcome.regularized))
         if getattr(outcome, "apex_without_dilatancy", 0):
             g.attrs["apex_without_dilatancy"] = int(outcome.apex_without_dilatancy)
+        g.attrs["brittle_repeats"] = int(getattr(outcome, "repeats", 0))
         # the construction of the stage (spec 012, D10), when there is any
         if outcome.entered_nodes or outcome.entered_elements:
             g.create_dataset("entered_nodes", data=np.asarray(outcome.entered_nodes,
@@ -1266,6 +1278,14 @@ class Results:
         with self._open() as f:
             return int(f[self._key(k)].attrs.get("apex_without_dilatancy", 0))
 
+    def brittle_repeats(self, k: int) -> int | None:
+        """The increments of stage ``k`` solved again by the brittle drop
+        (spec 040, D34); None in a file of before v0.0.207."""
+        self._check_stage(k)
+        with self._open() as f:
+            n = f[self._key(k)].attrs.get("brittle_repeats")
+            return None if n is None else int(n)
+
     def solution(self, k: int) -> dict:
         """How stage ``k`` was solved: its ``stage_info`` and, when the file
         keeps its increments, how many converged (``increments``), how many
@@ -1275,6 +1295,7 @@ class Results:
         (``searches``); ``increments`` is None in a file of before."""
         out = dict(self.stage_info(k), increments=None, at_floor=0, most_iterations=0, searches=0)
         out["apex_without_dilatancy"] = self.apex_without_dilatancy(k)
+        out["brittle_repeats"] = self.brittle_repeats(k)
         run = self.regularized(k)
         out["regularized"] = None if run is None else {
             key: value for key, value in run_dict(run).items() if key != "normal_increments"}
@@ -1470,6 +1491,15 @@ class Results:
             g = f[self._key(k)]
             return _read_joints(g["joints"]) if "joints" in g else {}
 
+    def joint_pressure(self, k: int):
+        """The pressure of the water at every point of the joints of stage
+        ``k`` (spec 040, D37), NaN for one not in the stage; None without
+        water, and in a file of before v0.0.207."""
+        self._check_stage(k)
+        with self._open() as f:
+            g = f[self._key(k)]
+            return g["joints/pressure"][()] if "joints/pressure" in g else None
+
     def links(self):
         """(owner, ax, ay, bx, by) of every link of a model with links
         (spec 016, D6), or None."""
@@ -1552,7 +1582,8 @@ class Results:
             tuple(int(n) for n in self.field(k, "removed_nodes")), self.increments(k) or (),
             *self._modes_and_states(k, element, active), pore_pressures=self._pressures(k, active),
             regularized=self.regularized(k),
-            apex_without_dilatancy=self.apex_without_dilatancy(k), **dict(zip(
+            apex_without_dilatancy=self.apex_without_dilatancy(k),
+            repeats=self.brittle_repeats(k) or 0, **dict(zip(
                 ("entered_nodes", "entered_elements", "held"), self.construction(k))),
             **self.beam_stage(k), **self.bolt_stage(k), **self.joint_stage(k),
             **self.link_stage(k), **self.infinite_stage(k))

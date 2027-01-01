@@ -38,14 +38,14 @@ COLUMNS = {
                "V_start", "M_start", "N_end", "V_end", "M_end", "yielded", "reason"),
     "bolts": ("owner", "bar", "s_start", "s_end", "N", "at_limit", "marked", "constant", "reason"),
     "joints": ("owner", "s", "x", "y", "sigma_n", "tau", "d_n", "d_s", "plastic_slip", "state",
-               "residual", "reason"),
+               "residual", "pressure", "reason"),
     "links": ("owner", "link", "x0", "y0", "x1", "y1", "s_start", "s_end", "N", "strain",
               "state", "residual", "reason"),
 }
 UNITS = {
     "liners": "N and V kN/m, M kN m/m, distances m",
     "bolts": "N kN per bolt, distances m",
-    "joints": "sigma_n and tau kPa, d_n, d_s and distances m",
+    "joints": "sigma_n, tau and the pressure of the water kPa, d_n, d_s and distances m",
     "links": "N kN/m (per metre out of the plane), strain -, distances m",
 }
 CONVENTIONS = {
@@ -114,7 +114,8 @@ def _joints(r, k: int) -> list[dict]:
         for p in t.points:
             out.append({"owner": t.joint, "s": p.s, "x": p.x, "y": p.y, "sigma_n": p.sigma_n,
                         "tau": p.tau, "d_n": p.d_n, "d_s": p.d_s, "plastic_slip": p.plastic_slip,
-                        "state": p.state, "residual": p.marked, "reason": ""})
+                        "state": p.state, "residual": p.marked, "pressure": p.pressure,
+                        "reason": ""})
     if data:
         # the joint elements with no value in the stage, by their corners
         for e, row in enumerate(geo):

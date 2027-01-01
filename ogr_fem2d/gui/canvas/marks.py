@@ -103,7 +103,7 @@ def _span_segments(m: md.Model, span: md.Span) -> tuple[md.Boundary | None, list
 # ------------------------------------------------------------ conditions
 @dataclass(frozen=True)
 class ConditionMark:
-    kind: str                       # x, y, xy, free or displacement
+    kind: str                       # x, y, xy, free, displacement or infinite
     at: Point
     default: bool = False           # the external's default restraint
     direction: Point | None = None  # an imposed displacement's, as given

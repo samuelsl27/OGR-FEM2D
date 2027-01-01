@@ -305,6 +305,7 @@ class RandomVariablesDialog(QDialog):
         self.delete_button = QPushButton(tr("Delete"))
         self.delete_button.clicked.connect(self._delete)
         row.addWidget(QLabel(tr("Parameter:")))
+        self.offered.setAccessibleName(tr("Parameter:"))
         row.addWidget(self.offered, 1)
         row.addWidget(self.add_button)
         row.addWidget(self.delete_button)

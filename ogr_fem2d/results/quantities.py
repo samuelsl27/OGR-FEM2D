@@ -351,6 +351,33 @@ CATALOGUE: tuple[Quantity, ...] = (
 
 BY_ID = {q.id: q for q in CATALOGUE}
 
+#: the stress on a line (spec 040, D32): of a query along a line only, for they
+#: need its direction. With the line at the angle a from +x and its normal n =
+#: (-sin a, cos a), the components y'y' and x'y' of the stress in the axes of the
+#: line; T = sigma n (Cauchy), sigma_n = n . T, tau = t . T
+LINE = (
+    Quantity("line_sigma_n", STRESS, PRESSURE, "Normal stress on the line",
+             "Normal stress on the line",
+             "the total normal stress on the plane of the line: sxx sin^2 a + syy cos^2 a - "
+             "2 txy sin a cos a, a the angle of the line", f"{_JCZ}, Eq. (2.26)"),
+    Quantity("line_tau", STRESS, PRESSURE, "Shear stress on the line", "Shear stress on the line",
+             "the shear stress on the plane of the line, along it from its first point to its "
+             "last: (syy - sxx) sin a cos a + txy (cos^2 a - sin^2 a)", f"{_JCZ}, Eq. (2.27)"),
+)
+LINE_BY_ID = {q.id: q for q in LINE}
+
+
+def on_line(quantity_id: str, s, angle: float) -> np.ndarray:
+    """The normal (``line_sigma_n``) or the shear stress (``line_tau``) of the
+    user's stresses ``s`` (compression positive) on a line at ``angle``
+    (radians from +x)."""
+    s = np.asarray(s, dtype=float)
+    xx, yy, xy = s[..., 0], s[..., 1], s[..., 3]
+    sn, cs = np.sin(angle), np.cos(angle)
+    if quantity_id == "line_sigma_n":
+        return xx * sn * sn + yy * cs * cs - 2.0 * xy * sn * cs
+    return (yy - xx) * sn * cs + xy * (cs * cs - sn * sn)
+
 
 def get(quantity_id: str) -> Quantity:
     """A quantity of the catalogue, or of the flow (spec 017,
@@ -359,6 +386,8 @@ def get(quantity_id: str) -> Quantity:
         return BY_ID[quantity_id]
     except KeyError:
         from . import flow, thermal
+        if quantity_id in LINE_BY_ID:
+            return LINE_BY_ID[quantity_id]
         if quantity_id in flow.BY_ID:
             return flow.BY_ID[quantity_id]
         if quantity_id in thermal.BY_ID:            # spec 029

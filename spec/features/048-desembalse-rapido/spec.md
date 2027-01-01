@@ -1,5 +1,8 @@
 # Spec 048 — Desembalse rápido
 
+> **Nota (2027-01-01)**: la 040 ya puso la unidad de tiempo del proyecto (018-15, v0.0.202). D9 de aquí queda resuelta: ya no hay que escribir
+> segundos en la ventana.
+
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
 > decisiones van para el OK de la propietaria al abrirla.
 >

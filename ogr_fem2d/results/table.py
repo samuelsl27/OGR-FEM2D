@@ -43,13 +43,15 @@ def _number(v) -> str:
 
 def to_csv(query: Query | History, units: str = "metric_kpa", analysis: str = "plane_strain",
            fingerprint: str = "", query_id: int = 1) -> str:
+    from . import thermal
     system = get_system(units)
     if system.id != units:
         raise ValueError(f"unknown unit system {units!r}")
     q = qt.get(query.quantity)
     unit = _UNITS.get(q.unit)
     label = (system.label_for(unit) if unit else "degrees" if q.unit == qt.ANGLE
-             else {qt.SPEED: "m/s", qt.RATE: "m/s2"}.get(q.unit, "-"))
+             else {qt.SPEED: "m/s", qt.RATE: "m/s2", "flux": "m/s",
+                   **thermal.UNITS}.get(q.unit, "-"))
     length = system.label_for(Q.LENGTH)
 
     def value(v):
@@ -181,4 +183,22 @@ def curve_csv(got: dict, r, units: str = "metric_kpa", analysis: str = "plane_st
                     _number(coord(row["distance"])), _number(value(mu)), _number(value(sd)),
                     _number(cv), "" if row["material"] is None else row["material"],
                     row["reason"]])
+    return out.getvalue()
+
+
+def supports_csv(got: dict, r, kind: str) -> str:
+    """The statistics of the supports of a stage (``statistics.supports``;
+    spec 040, D36): a row per beam, bolt or point of a joint, as they are
+    kept (kN, kPa, m)."""
+    rows = got[kind]
+    out = io.StringIO()
+    for line in _statistics_head(r) + [f"stage: {got['stage']}",
+                                       "units: forces kN (a liner's, per metre), moments kN m, "
+                                       "stresses kPa, distances m"]:
+        out.write(f"# {line}\n")
+    w = csv.writer(out, lineterminator="\n")
+    if rows:
+        w.writerow(list(rows[0]))
+        for row in rows:
+            w.writerow([repr(v) if isinstance(v, float) else v for v in row.values()])
     return out.getvalue()

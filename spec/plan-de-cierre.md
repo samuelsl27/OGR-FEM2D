@@ -121,6 +121,11 @@ la spec de su área si sigue abierta, o en una nueva.
 
 ### Spec 040 — Interfaz y resultados (19)
 
+> **Hecha el 2027-01-01** (v0.0.202 a v0.0.208), en `spec/completed/040-interfaz-y-resultados/`, sin partirla.
+> Resuelve estas 19, las 12 de la reproducción (REP-10 y REP-15 a REP-25) y, con ellas, REP-27 y REP-29. De la 005-01
+> y la 005-02 se cierran sin hacer las magnitudes por fórmula, las trayectorias de tensiones, imprimir y animar. Deja
+> cuatro entradas nuevas: 040-01 a 040-04.
+
 | Id | Qué | Qué hacer |
 |---|---|---|
 | [005-01](pendientes.md#p-005-01) | Datos de usuario por expresión, líneas de flujo de tensiones e isolíneas | ¿Datos por expresión, líneas de flujo de tensiones e isolíneas? Recomiendo: comprobar si la 033 ya hizo isolíneas; las otras dos, solo si se piden (spec de interpretación). |

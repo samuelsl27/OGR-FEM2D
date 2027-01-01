@@ -31,7 +31,8 @@ from ..dialogs.frame import fit
 QUANTITIES = (("sigma_n", "Normal stress sigma_n (compression positive)", Q.PRESSURE),
               ("tau", "Shear stress tau", Q.PRESSURE),
               ("d_n", "Normal jump d_n (opening positive)", Q.SMALL_LENGTH),
-              ("d_s", "Shear jump d_s", Q.SMALL_LENGTH))
+              ("d_s", "Shear jump d_s", Q.SMALL_LENGTH),
+              ("pressure", "Pressure of the water inside", Q.PRESSURE))      # spec 040, D37
 #: the states of a pair, as the table says them
 STATE_TEXT = {"elastic": "elastic", "slipping": "slipping", "open": "open"}
 
@@ -73,7 +74,7 @@ class JointValuesDialog(QDialog):
         self.chart_button.clicked.connect(self.chart)
         row.addWidget(self.chart_button)
         lay.addLayout(row)
-        self.table = QTableWidget(0, 8)
+        self.table = QTableWidget(0, 9)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         lay.addWidget(self.table, 1)
         self.joint.currentIndexChanged.connect(self.fill)
@@ -94,7 +95,7 @@ class JointValuesDialog(QDialog):
         self.table.setHorizontalHeaderLabels([
             tr("Distance (%s)") % length, tr("sigma_n (%s)") % stress, tr("tau (%s)") % stress,
             tr("d_n (%s)") % small, tr("d_s (%s)") % small, tr("Plastic slip (%s)") % small,
-            tr("State"), tr("Residual")])
+            tr("State"), tr("Residual"), tr("Water pressure (%s)") % stress])
         points = self.current()["points"]
         self.table.setRowCount(len(points))
         for i, p in enumerate(points):
@@ -108,13 +109,17 @@ class JointValuesDialog(QDialog):
                 self.table.setItem(i, c, QTableWidgetItem(units.number(v, ".6g")))
             self.table.setItem(i, 6, QTableWidgetItem(tr(STATE_TEXT.get(p["state"], p["state"]))))
             self.table.setItem(i, 7, QTableWidgetItem(tr("yes") if p["residual"] else tr("no")))
+            u = p.get("pressure")
+            self.table.setItem(i, 8, QTableWidgetItem("" if u is None else units.number(
+                units.to_user_value(m, u, Q.PRESSURE), ".6g")))
 
     def series(self, key: str) -> list:
         """The chart of ``key`` along the joint, in the units shown."""
         m, j = self.model, self.current()
         q = next(qq for k, _t, qq in QUANTITIES if k == key)
-        xs = [units.to_user_value(m, p["s"], Q.LENGTH) for p in j["points"]]
-        ys = [units.to_user_value(m, p[key], q) for p in j["points"]]
+        points = [p for p in j["points"] if p.get(key) is not None]
+        xs = [units.to_user_value(m, p["s"], Q.LENGTH) for p in points]
+        ys = [units.to_user_value(m, p[key], q) for p in points]
         return [(self.joint.currentText(), xs, ys)]
 
     def chart(self):

@@ -52,12 +52,18 @@ y'y' de los ejes de la línea, y la tangencial, la x'y'. σ es el tensor recuper
 Sobre la superficie Γ_s (la línea elegida, recorrida en x) y el contorno de la excavación Γ_e:
 
     V_s = −∫_Γs u_y dx          (el asiento neto; también se da la parte donde u_y < 0, la cubeta)
-    ΔA  = −∮_Γe u · ν ds        (ν, la normal hacia fuera del terreno en Γ_e)
+    ΔA  = +∮_Γe u · ν ds        (ν, la normal hacia fuera del terreno en Γ_e, es decir, hacia el hueco)
     V_L = V_s / A_0             (A_0, el área de la excavación sin deformar)
 
-Integrales por trapecios entre los nudos de cada contorno, con el desplazamiento nodal.
+Con ν hacia el hueco, el producto es positivo cuando el hueco se cierra: el signo menos del borrador estaba mal
+(corregido el 2027-01-01, al deducirlo).
 
-**Identidad (por deducir en T1; el teorema de la divergencia)**: ∫_Ω div u dA = ∮_∂Ω u · ν ds. Con un material
+Las integrales van lado a lado de elemento, con sus funciones de forma y dos puntos de Gauss. Así son exactas, también
+con seis nudos; los trapecios del borrador no lo eran.
+
+**Identidad (el teorema de la divergencia)**: ∫_Ω div u dA = ∮_∂Ω u · ν ds. Sobre una superficie horizontal,
+u · ν ds = u_y dx, así que ΔA − V_s = ∫_Ω div u dA. El test la comprueba al redondeo con cualquier ν. Si la superficie
+no es horizontal, falta el término ∫ u_x dy: se dice en el módulo. Con un material
 incompresible, div u = 0; con la base y los laterales sin movimiento normal, solo quedan Γ_s y Γ_e, así que el
 área que gana o pierde la superficie es la que pierde la excavación: V_s = ΔA. En elementos finitos con ν < 0.5,
 div u ≠ 0 y la igualdad es aproximada: la tolerancia, con ν = 0.495 y la malla del test, se escribe antes de
@@ -74,8 +80,8 @@ empieza por `%PDF` y su número de páginas (`QPdfWriter`) es ≥ 1; el texto se
 
 Con el paso Δ entre marcas, los decimales son el menor d ≥ 0 tal que ninguna marca k·Δ cambie más de Δ/100 al
 redondearla a d decimales; fuera de 1e-3 ≤ |v| < 1e5, notación científica con 3 cifras. **Por deducir y probar en
-T1** con las leyendas de I-07 (milímetros en metros) y con las de los casos de siempre. Los decimales se pasan a
-`ContourSettings.automatic(decimals=d)`, que ya los admite.
+T1** con las leyendas de I-07 (milímetros en metros) y con las de los casos de siempre. `ContourSettings.automatic` no
+admite `decimals`: se ponen en el resultado (corregido el 2027-01-01).
 
 ### La historia de un punto (D35)
 
@@ -93,10 +99,10 @@ guarda en `/joints` junto a σn efectiva (`results/store.py`, `_write_joints`), 
 
 ### La deformada con las juntas XFEM abiertas (D38)
 
-Los resultados ya guardan la malla del motor con las copias (`results/calculate.py`, `mesh_data`). Para cada
-elemento cortado y cada copia: el polígono del elemento sin deformar se recorta por la recta del tramo de junta
-(Shapely, `split`), se queda la pieza del lado en que esa copia está activa, y sus vértices se llevan a la
-deformada con las funciones de forma de la copia, x = X + Σ Nᵢ(ξ) uᵢ. Solo para dibujar: el `.h5` no cambia.
+Los resultados ya guardan la malla del motor con las copias (`results/calculate.py`, `mesh_data`). El motor tiene ya
+cada elemento cortado en sus partes, con los triángulos y los nudos de cada una (`CutElement.parts`): no hace falta
+recortar nada con Shapely (corregido el 2027-01-01). Los vértices de cada parte se llevan a la deformada con sus
+nudos, x = X + Σ Nᵢ(ξ) uᵢ. Solo para dibujar: el `.h5` no cambia.
 **Identidad**: la separación de las dos piezas en un punto de la junta es d_n × escala (y d_s × escala a lo
 largo).
 
@@ -143,6 +149,6 @@ principio de D.
   mallado).
 - **D25 cambia lo que crea un clic** (toda la frontera en lugar de tramos): los tests de revestimientos y
   condiciones que encadenan tramos se revisan.
-- **D38**: el recorte puede fallar en elementos muy distorsionados; entonces se dibuja la copia entera, como hoy,
-  y la leyenda lo dice.
+- **D38**: con los resultados de otro modelo (caducados), las partes del motor no son las suyas: el elemento se
+  dibuja entero, como antes, y la leyenda lo dice.
 - **D41** depende de OGR-GUI: lo que no llegue se queda en su alternativa local o en `pendientes.md`.

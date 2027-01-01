@@ -141,8 +141,12 @@ def boundary_circle(ws, type: str, centre: list, project_id: Optional[str] = Non
                         boundary, cut)
 
 
+#: what ``boundary_edit`` does to several boundaries at once
+_TOGETHER = ("delete", "translate", "rotate", "scale", "copy")
+
+
 @OPERATIONS.operation("boundary_edit", toolset="model", mutates=True)
-def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
+def boundary_edit(ws, boundary: Any, op: str, project_id: Optional[str] = None,
                   name: Optional[str] = None, new_type: Optional[str] = None,
                   closed: Optional[bool] = None, dx: float = 0.0, dy: float = 0.0,
                   point_xy: Optional[list] = None, to_xy: Optional[list] = None,
@@ -157,14 +161,26 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
     set_arc (segment, centre or null), set_divisions (segment, divisions
     or null); and (spec 037, D10) rotate (angle in degrees about centre),
     scale (sx, and sy or sx, about centre), copy (moved by dx, dy: its id
-    in ``copy``), set_vertices (vertices_xy)."""
+    in ``copy``), set_vertices (vertices_xy). ``boundary``: an id, or for
+    delete, translate, rotate, scale and copy a list of them (spec 040,
+    D26): all of them or none, one step to undo (the copies' ids in
+    ``copies``)."""
     if op not in BOUNDARY_OPS:
         raise unknown("boundary_edit op", op, list(BOUNDARY_OPS))
+    many = isinstance(boundary, (list, tuple))
+    ids = [coerce_value(b, str, "boundary") for b in (boundary if many else [boundary])]
+    if not ids or (many and op not in _TOGETHER):
+        raise InvalidArgument(say("fem.boundary.together", ops=", ".join(_TOGETHER)))
     do_cut = coerce_value(cut, bool, "cut")
     added: list = []
     copied: list = []
 
     def change(m):
+        for bid in ids:
+            m = change_one(m, bid)
+        return m
+
+    def change_one(m, boundary):
         if op == "delete":
             return ed.delete_boundary(m, boundary, coerce_value(with_dependents, bool,
                                                                 "with_dependents"))
@@ -216,7 +232,7 @@ def boundary_edit(ws, boundary: str, op: str, project_id: Optional[str] = None,
     handle, _m = edit(ws, project_id, say("fem.step.boundary_edit", op=op), change)
     out = {"project_id": handle.id, "boundary": boundary, "op": op, "cuts": added}
     if copied:
-        out["copy"] = copied[0]
+        out["copy"], out["copies"] = copied[0], copied
     return out
 
 

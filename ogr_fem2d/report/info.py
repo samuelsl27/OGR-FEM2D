@@ -431,6 +431,9 @@ def _results(m, u, opened) -> Section:
             if s_k.get("regularized"):
                 rows.append((say("fem.report.regularized", stage=label),
                              regularized(s_k["regularized"])))
+            if s_k["brittle_repeats"]:                  # spec 040, D34 (rule 12)
+                rows.append((say("fem.report.brittle_repeats", stage=label),
+                             str(s_k["brittle_repeats"])))
             if s_k["apex_without_dilatancy"]:
                 rows.append((say("fem.report.apex_no_dilatancy", stage=label),
                              apex_no_dilatancy(s_k["apex_without_dilatancy"])))
@@ -773,7 +776,8 @@ def _liners(m: md.Model, u, opened) -> Section | None:
     for k, x in enumerate(m.piles):
         first = x.installed.index(True) if True in x.installed else 0
         tip = ("-" if x.tip_resistance is None else
-               f"Qb {u(x.tip_resistance, Q.FORCE)}, kb {_n(x.tip_stiffness)}, Ab {_n(x.base_area)}")
+               f"Qb {u(x.tip_resistance, Q.FORCE)}, "
+               f"kb {u(x.tip_stiffness, Q.JOINT_STIFFNESS)}, Ab {u(x.base_area, Q.AREA)}")
         rows.append((say("fem.report.pile",
                          pile=_ml.owner_name(m, len(m.liners) + len(m.interfaces) + k)),
                      say("fem.report.pile.value", section=x.section, shaft=x.shaft,
@@ -829,12 +833,12 @@ def _bolts(m: md.Model, u, opened) -> Section | None:
     rows = []
     for p in m.bolt_properties:
         interface = ("-" if p.bond_stiffness is None else
-                     f"k {_n(p.bond_stiffness)} kN/m/m, q_max "
-                     f"{'-' if p.bond_strength is None else _n(p.bond_strength)} kN/m")
+                     f"k {u(p.bond_stiffness, Q.PRESSURE)}, q_max "
+                     f"{u(p.bond_strength, Q.BOND_STRENGTH)}")
         rows.append((say("fem.report.bolt_property",
                          property=f"{p.id}" + (f" ({p.name})" if p.name else "")),
                      say("fem.report.bolt_property.value", kind=p.kind, E=u(p.E, Q.PRESSURE),
-                         area=_n(p.section_area), capacity=u(p.capacity, Q.FORCE),
+                         area=u(p.section_area, Q.AREA), capacity=u(p.capacity, Q.FORCE),
                          residual=u(p.residual, Q.FORCE), spacing=u(p.spacing, Q.LENGTH),
                          interface=interface, pretension=u(p.pretension, Q.FORCE))))
     for k, b in enumerate(m.bolts):

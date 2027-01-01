@@ -41,8 +41,6 @@ ES = {
     "No vertex within %d pixels of the click.": "Ningún vértice a menos de %d píxeles del clic.",
     "No boundary within %d pixels of the click.":
         "Ningún contorno a menos de %d píxeles del clic.",
-    "Typed points are for drawing: Boundaries > Add.":
-        "Los puntos escritos son para dibujar: Contornos > Añadir.",
     "Draw a boundary first: Boundaries > Add.": "Dibuja antes un contorno: Contornos > Añadir.",
     # the table of coordinates
     "The vertices in order; an empty row is skipped.":
@@ -90,4 +88,55 @@ ES = {
         "área).",
     "There are no areas: Analysis > Add Search Area.":
         "No hay áreas: Análisis > Añadir área de búsqueda.",
+    'Move by Points': 'Mover por puntos',
+    'Copy by Points': 'Copiar por puntos',
+    'Rotate by Points': 'Girar por puntos',
+    'Scale by Points': 'Escalar por puntos',
+    'Whole Boundary': 'Contorno entero',
+    'Finished: %d added.': 'Terminado: añadidos, %d.',
+    'Finished: %d deleted.': 'Terminado: borrados, %d.',
+    'Finished: %d changed.': 'Terminado: cambiados, %d.',
+    'Vertex %s': 'Vértice %s',
+    'The whole boundary %s': 'Todo el contorno %s',
+    'Segment from %s to %s of %s': 'Tramo de %s a %s de %s',
+    'The point typed is on no boundary.': 'El punto escrito no está en ningún contorno.',
+    'Click the boundary: it goes on the whole of it.':
+        'Pinche el contorno: se coloca en todo él.',
+    'Click or type the base point [Esc: cancel].':
+        'Pinche o escriba el punto base [Esc: cancelar].',
+    'Click or type the pivot [Esc: cancel].': 'Pinche o escriba el pivote [Esc: cancelar].',
+    'A point first: x, y.': 'Primero un punto: x, y.',
+    'Click or type where it goes (or @dx, dy).': 'Pinche o escriba adónde va (o @dx, dy).',
+    'Click or type where the copy goes (or @dx, dy).':
+        'Pinche o escriba adónde va la copia (o @dx, dy).',
+    'Type the angle in degrees, counter-clockwise, or click a point: the angle is that of the line to it.':
+        'Escriba el ángulo en grados, antihorario, o pinche un punto: el ángulo es el de la línea hasta él.',
+    'Type the factor and press Enter.': 'Escriba el factor y pulse Intro.',
+    'Type the factor, a number above 0, and press Enter.':
+        'Escriba el factor, un número mayor que 0, y pulse Intro.',
+    'Click or type another point.': 'Pinche o escriba otro punto.',
+    'Type the angle, or click a point away from the pivot.':
+        'Escriba el ángulo, o pinche un punto que no sea el pivote.',
+    'Typed points are for drawing and placing: Boundaries > Add.':
+        'Los puntos escritos son para dibujar y colocar: Contornos > Añadir.',
+    'Boundaries transformed: %d': 'Contornos transformados: %d',
+    'First choose what to put on it: a restraint, a load, a condition or a liner.':
+        'Elija antes qué poner en él: una restricción, una carga, una condición o un revestimiento.',
+    'The stretch is the whole boundary now.': 'El tramo es ya todo el contorno.',
+    'The stretch grows to the segment clicked.': 'El tramo crece hasta el segmento pinchado.',
+    'Finish': 'Terminar',
+    'Comma-separated values (*.csv)': 'Valores separados por comas (*.csv)',
+    'Export CSV': 'Exportar CSV',
+    'Import CSV': 'Importar CSV',
+    'Import CSV...': 'Importar CSV...',
+    'Export CSV...': 'Exportar CSV...',
+    'Undo Import': 'Deshacer la importación',
+    'The file is in %s and the model is shown in %s.':
+        'El archivo está en %s y el modelo se muestra en %s.',
+    'Line %d of the file: it must be two numbers, x and y, with a decimal point.':
+        'Línea %d del archivo: deben ser dos números, x e y, con punto decimal.',
+    'The file has no points.': 'El archivo no tiene puntos.',
+    'The table has no points.': 'La tabla no tiene puntos.',
+    '%d points read.': 'Puntos leídos: %d.',
+    'Written: %s': 'Escrito: %s',
 }

@@ -1,5 +1,8 @@
 # Spec 041 — Agua, consolidación y térmico
 
+> **Nota (2027-01-01)**: la 040 ya hizo REP-29 (v0.0.202: el rótulo «anillo entero» de cada caudal; D4 de aquí queda hecha) y las unidades de
+> tiempo del proyecto (018-15).
+
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
 > decisiones van para el OK de la propietaria al abrirla.
 > **Completado con la reproducción terminada (2026-12-29, sin aprobar)**, de

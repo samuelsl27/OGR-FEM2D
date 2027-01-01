@@ -31,10 +31,12 @@ import io
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QHBoxLayout,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QHBoxLayout,
                                QPushButton, QVBoxLayout)
 from ogr_ui.i18n import tr
 from ogr_ui.xy_chart import _numbers_with_a_point, keep_chart
+
+from . import files
 
 #: what Save Image writes, by the suffix of the file
 IMAGE_SUFFIXES = (".png", ".svg")
@@ -106,8 +108,7 @@ class ChartWindow(QDialog):
         return path
 
     def act_save_image(self) -> Optional[str]:
-        path, _f = QFileDialog.getSaveFileName(self, tr("Save Image"), "",
-                                               "PNG (*.png);;SVG (*.svg)")
+        path = files.ask_save(self, tr("Save Image"), "PNG (*.png);;SVG (*.svg)")
         return self.save(path) if path else None
 
     # ------------------------------------------------------------ the data
@@ -131,7 +132,7 @@ class ChartWindow(QDialog):
         return path
 
     def act_export_data(self) -> Optional[str]:
-        path, _f = QFileDialog.getSaveFileName(self, tr("Export Data"), "", "CSV (*.csv)")
+        path = files.ask_save(self, tr("Export Data"), "CSV (*.csv)")
         return self.export_data(path) if path else None
 
 

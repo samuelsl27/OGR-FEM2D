@@ -65,6 +65,11 @@ MOVE_AREA_VERTEX, DELETE_AREA = "move_area_vertex", "delete_area"
 MOVE_WATER_VERTEX, DELETE_WATER = "move_water_vertex", "delete_water"
 #: the bolts (spec 014, T12): placing one by two points, picking one
 BOLT, BOLT_PICK = "bolt", "bolt_pick"
+#: moving, copying, turning and scaling the boundaries selected by points (spec 040, D26)
+TRANSFORM = "transform"
+#: the modes that take a typed point, and those that pick what is under the cursor
+TYPED = (DRAW, CIRCLE, MOVE, MOVE_AREA_VERTEX, MOVE_WATER_VERTEX, BOLT, PLACE, TRANSFORM)
+HOVERED = (PLACE, MOVE, INSERT, DELETE_VERTEX, DELETE_BOUNDARY)
 
 
 class ToolController:
@@ -87,11 +92,20 @@ class ToolController:
         self._preview = None
         self.action: dict = {}
         self.bolt_head = None                   # the head of the bolt being placed
+        self.transforming: tools.Transforming | None = None
+        #: the next segment placed is its whole boundary (spec 040, D25)
+        self.whole = False
+        #: what was put, taken away and changed since the mode began (I-37)
+        self.done = [0, 0, 0]
+        #: what the cursor would pick, and what the bar said before it was there
+        self.hovered = None
+        self._prompt = ""
 
     # ------------------------------------------------------------ modes
     def start(self, mode: str, kind: str | None = None) -> None:
         self.cancel(quiet=True)
         self.mode = mode
+        self.view.setFocus()                    # what is typed next is for the tool (D23)
         if mode == DRAW:
             self.drawing = tools.BoundaryDrawing(kind)
             self.say(tr("Click or type the first vertex [Enter: finish, Esc: cancel, "
@@ -128,11 +142,33 @@ class ToolController:
 
     def cancel(self, quiet: bool = False) -> None:
         self.mode, self.drawing, self.circle_centre, self.picked = NONE, None, None, None
-        self.bolt_head = None
+        self.bolt_head = self.transforming = None
+        self.whole = False
+        done, self.done = self.done, [0, 0, 0]
+        self._hover(None)
         self._show_preview()
         if not quiet:
-            self.say(tr("Cancelled."))
+            added, deleted, changed = done
+            self.say(tr("Finished: %d added.") % added if added else
+                     tr("Finished: %d deleted.") % deleted if deleted else
+                     tr("Finished: %d changed.") % changed if changed else tr("Cancelled."))
             self.w.refresh_tools()
+
+    @staticmethod
+    def _things(m) -> int:
+        """How many things the clicks put: conditions, loads and supports."""
+        return 0 if m is None else sum(len(x) for x in (
+            m.conditions, m.loads, m.liners, m.bolts, m.flow_conditions, m.thermal_conditions))
+
+    def _counted(self, do) -> None:
+        """``do()``, and what it did to the model counted for the end (I-37)."""
+        before = self.w.session.model
+        do()
+        after = self.w.session.model
+        if after is not before:
+            self.hovered = None                         # the canvas was drawn again
+            more = self._things(after) - self._things(before)
+            self.done[0 if more > 0 else 1 if more < 0 else 2] += 1
 
     def say(self, text: str) -> None:
         self.w.statusBar().showMessage(text, 15000)
@@ -159,17 +195,65 @@ class ToolController:
 
     def snapped(self, x: float, y: float) -> tuple[float, float]:
         self.snap.settings.grid_h = self.snap.settings.grid_v = self.view.grid_step() or 1.0
-        last = self.drawing.last if self.drawing is not None else self.circle_centre
+        last = self.reference()
         self.snap.set_reference(None if last is None else SnapPoint(*last))
         r = self.snap.resolve(SnapPoint(x, y), self.shapes(), self.view.pixels_per_unit())
         return r.point.x, r.point.y
 
     # ------------------------------------------------------------ input
     def moved(self, x: float, y: float) -> None:
-        self.cursor = self.snapped(x, y) if self.mode in (DRAW, CIRCLE, BOLT) else (x, y)
+        self.cursor = (self.snapped(x, y) if self.mode in (DRAW, CIRCLE, BOLT, TRANSFORM)
+                       else (x, y))
         self._show_preview()
+        if self.mode in HOVERED and self.picked is None:
+            self._hover((x, y))
         if self.mode == NONE and self.press is not None:
             self.dragging_to(x, y)
+
+    # ------------------------------------------------------------ what a click would pick
+    def _hover(self, p) -> None:
+        """Show what a click at ``p`` would pick, and say it on the bar
+        (spec 040, D24); nothing there, or None: what the bar said before."""
+        m = self.w.session.model
+        found = None
+        if p is not None and m is not None:
+            v = s = None
+            if self.mode in (PLACE, MOVE, DELETE_VERTEX):
+                v = tools.pick_vertex(m, p, self.tol)
+            if v is None and self.mode in (PLACE, INSERT, DELETE_BOUNDARY):
+                s = tools.pick_segment(m, p, self.tol)
+            if v is not None:
+                found = ("vertex", v[2])
+            elif s is not None:
+                whole = self.mode == DELETE_BOUNDARY or self.whole
+                found = ("boundary", s[0]) if whole else ("segment", s[0], s[1])
+        if found == self.hovered:
+            return
+        had, self.hovered = self.hovered, found
+        if found is None:
+            self.view.show_hover()
+            if had is not None and self.mode != NONE:
+                self.say(self._prompt)
+            return
+        if had is None:
+            self._prompt = self.w.statusBar().currentMessage()
+        at = lambda q: "(%s)" % ", ".join("%.6g" % c for c in units.to_user(m, q))  # noqa: E731
+        if found[0] == "vertex":
+            self.view.show_hover(vertex=found[1])
+            self.say(tr("Vertex %s") % at(found[1]))
+            return
+        b = m.boundary(found[1])
+        line = paths.boundary_line(b)
+        if found[0] == "boundary":
+            self.view.show_hover(line=line)
+            self.say(tr("The whole boundary %s") % md.boundary_name(b))
+            return
+        a, c = b.segment(found[2])
+        attr = b.attr(found[2])
+        one = md.Boundary("", b.kind, (a, c), False, () if attr is None or attr.arc is None
+                          else (md.SegmentAttr(0, attr.arc),))
+        self.view.show_hover(line=paths.boundary_line(one))
+        self.say(tr("Segment from %s to %s of %s") % (at(a), at(c), md.boundary_name(b)))
 
     # ------------------------------------------------------------ selection (spec 037)
     #: how far (pixels) the button must travel to be a drag and not a click
@@ -241,21 +325,108 @@ class ToolController:
         self.start(PLACE)
         self.action = action
 
-    def place_at(self, p) -> None:
+    def place_at(self, p, typed: bool = False) -> None:
         """A vertex within ``PICK_PX`` pixels, else a segment: said if
-        neither (P13)."""
+        neither (P13). A typed point picks what it is on (spec 040, D24)."""
         m = self.w.session.model
-        v = tools.pick_vertex(m, p, self.tol)
+        tol = tools.typed_tol(m) if typed else self.tol
+        v = None if self.whole else tools.pick_vertex(m, p, tol)
         if v is not None:
-            self.w.place(self.action, vertex=v[2])
+            self._counted(lambda: self.w.place(self.action, vertex=v[2]))
             return
-        s = tools.pick_segment(m, p, self.tol)
+        s = tools.pick_segment(m, p, tol)
         if s is None:
-            self.say(tr("No boundary within %d pixels of the click.") % tools.PICK_PX)
+            self.say(tr("The point typed is on no boundary.") if typed else
+                     tr("No boundary within %d pixels of the click.") % tools.PICK_PX)
+            return
+        if self.whole:
+            self.place_whole(s[0])
             return
         b = m.boundary(s[0])
         start, end = b.segment(s[1])
-        self.w.place(self.action, boundary=b.id, start=start, end=end)
+        self._counted(lambda: self.w.place(self.action, boundary=b.id, start=start, end=end))
+
+    def place_whole(self, boundary: str) -> None:
+        """Put what is being placed on the whole of ``boundary`` (spec 040,
+        D25)."""
+        self.whole = False
+        self._hover(None)
+        self._counted(lambda: self.w.place(self.action, boundary=boundary))
+
+    def want_whole(self) -> None:
+        """The next boundary clicked, whole."""
+        if self.mode == PLACE:
+            self.whole = True
+            self._hover(None)
+            self.say(tr("Click the boundary: it goes on the whole of it."))
+
+    # ------------------------------------------------- moving, turning and scaling by points
+    def start_transform(self, what: str) -> None:
+        """Move, copy, turn or scale the boundaries selected by points
+        clicked or typed (spec 040, D26)."""
+        self.start(TRANSFORM)
+        self.transforming = tools.Transforming(what)
+        self.say(tr("Click or type the base point [Esc: cancel].")
+                 if what in (tools.TRANSLATE, tools.COPY) else
+                 tr("Click or type the pivot [Esc: cancel]."))
+
+    def transform_point(self, p=None, number: float | None = None) -> None:
+        """The first point, then the second or a number: the operation."""
+        t = self.transforming
+        if t.base is None:
+            if p is None:
+                self.say(tr("A point first: x, y."))
+                return
+            t.base = tuple(p)
+            self.say({tools.TRANSLATE: tr("Click or type where it goes (or @dx, dy)."),
+                      tools.COPY: tr("Click or type where the copy goes (or @dx, dy)."),
+                      tools.ROTATE: tr("Type the angle in degrees, counter-clockwise, or click a "
+                                       "point: the angle is that of the line to it."),
+                      tools.SCALE: tr("Type the factor and press Enter.")}[t.what])
+            self._show_preview()
+            return
+        args = t.arguments(None if p is None else tuple(p), number)
+        if args is None:
+            self.say(tr("Type the factor, a number above 0, and press Enter.")
+                     if t.what == tools.SCALE else
+                     tr("Click or type another point.") if t.what != tools.ROTATE else
+                     tr("Type the angle, or click a point away from the pivot."))
+            return
+        self.cancel(quiet=True)
+        self.w.transform_selected(t.what, args)
+        self.w.refresh_tools()
+
+    # ------------------------------------------------------------ the keyboard (spec 040, D23)
+    def typed_text(self, text: str) -> None:
+        """A character typed on the canvas while a tool waits for a point:
+        it goes to the X, Y field, with the cursor there to go on."""
+        if self.mode not in TYPED or text.isspace():
+            return
+        field = self.w.statusBar().coord_input
+        field.setFocus()
+        field.setText(field.text() + text)
+
+    def entered(self, text: str) -> bool:
+        """Enter in the X, Y field: True when it was for the tool and not a
+        point. Empty, it finishes what is drawn; «a» asks for an arc; a
+        number is the angle or the factor of a transformation."""
+        text = text.strip()
+        if self.mode == NONE:
+            return False
+        if not text:
+            return self.key(Qt.Key.Key_Return)
+        if text.lower() == "a" and self.mode == DRAW:
+            self.start_arc()
+            return True
+        if self.mode == TRANSFORM:
+            from ..dialogs.coordinates import TableError, read_number
+            try:
+                number = read_number(text)
+            except TableError:
+                return False
+            self.transform_point(number=number)
+            return True
+        return False
 
     def start_assign(self) -> None:
         self.start(ASSIGN)
@@ -284,6 +455,7 @@ class ToolController:
             return
         kwargs = {k: v for k, v in self.action.items() if k != "op"}
         if self.w.do("bolt_add", head=list(head), tail=list(p), **kwargs) is not None:
+            self.done[0] += 1
             self.say(tr("Bolt added. Click or type the head of the next one [Esc: stop]."))
         self._show_preview()
 
@@ -308,15 +480,19 @@ class ToolController:
             if k is None:
                 self.say(tr("No bolt within %d pixels of the click.") % tools.PICK_PX)
             else:
-                self.w.bolt_picked(self.action, k)
+                self._counted(lambda: self.w.bolt_picked(self.action, k))
             return
         if button == Qt.MouseButton.RightButton:
-            if self.mode == DRAW:
-                self.w.canvas_context(x, y)          # Finish, Undo, Arc, Cancel (spec 037, D3)
+            if self.mode == DRAW or (self.mode == PLACE and tools.pick_segment(
+                    self.w.session.model, (x, y), self.tol) is not None):
+                # Finish, Undo, Arc, Cancel (spec 037, D3); Whole Boundary (spec 040, D25)
+                self.w.canvas_context(x, y)
             else:
                 self.cancel()
             return
-        if self.mode in (DRAW, CIRCLE):
+        if self.mode == TRANSFORM:
+            self.transform_point(self.snapped(x, y))
+        elif self.mode in (DRAW, CIRCLE):
             self.point(self.snapped(x, y))
         elif self.mode in (MOVE_AREA_VERTEX, DELETE_AREA):
             self._area_at((x, y))
@@ -327,7 +503,10 @@ class ToolController:
 
     def reference(self):
         """The point a typed ``@...`` is measured from: the last vertex of
-        the boundary being drawn, or the centre of the circle; None."""
+        the boundary being drawn, the centre of the circle, or the base
+        point of a transformation; None."""
+        if self.transforming is not None:
+            return self.transforming.base
         return self.drawing.last if self.drawing is not None else self.circle_centre
 
     def _give_reference(self) -> None:
@@ -345,11 +524,15 @@ class ToolController:
         if self.mode == BOLT:
             self.bolt_point(units.from_user(self.w.session.model, (x, y)))
             return
-        if self.mode not in (DRAW, CIRCLE, MOVE, MOVE_AREA_VERTEX, MOVE_WATER_VERTEX):
-            self.say(tr("Typed points are for drawing: Boundaries > Add."))
+        if self.mode not in TYPED:
+            self.say(tr("Typed points are for drawing and placing: Boundaries > Add."))
             return
         p = units.from_user(self.w.session.model, (x, y))     # kept in metres (gui.units)
-        if self.mode == MOVE:
+        if self.mode == PLACE:
+            self.place_at(p, typed=True)
+        elif self.mode == TRANSFORM:
+            self.transform_point(p)
+        elif self.mode == MOVE:
             self._edit_at(p, typed=True)
         elif self.mode == MOVE_AREA_VERTEX:
             if self.picked is None:
@@ -385,6 +568,9 @@ class ToolController:
             self.cancel()
         elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.mode == DRAW:
             self.finish()
+        elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.mode in (PLACE, ASSIGN, BOLT,
+                                                                            BOLT_PICK):
+            self.cancel()                       # what was put stays: it says how many
         elif key == Qt.Key.Key_Backspace and self.drawing is not None:
             self.drawing.undo()
             self._show_preview()
@@ -641,6 +827,16 @@ class ToolController:
             pts = [self.circle_centre]
         elif self.mode == BOLT and self.bolt_head is not None:
             pts = [self.bolt_head]
+        elif self.transforming is not None and self.transforming.base is not None:
+            pts = [self.transforming.base]
+            if self.cursor is not None and self.cursor != self.transforming.base:
+                for b in self.w.session.model.boundaries:       # where they would go
+                    if b.id in self.w.selection and self.transforming.what != tools.SCALE:
+                        line = [self.transforming.moved(q, self.cursor)
+                                for q in paths.boundary_line(b)]
+                        path.moveTo(QPointF(*line[0]))
+                        for q in line[1:]:
+                            path.lineTo(QPointF(*q))
         if pts:
             path.moveTo(QPointF(*pts[0]))
             for q in pts[1:]:

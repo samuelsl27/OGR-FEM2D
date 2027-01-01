@@ -85,10 +85,13 @@ DIALOG_TOPICS = {
     "InterpretWindow": "interpret", "QueryWindow": "interpret", "BoundaryQueryDialog": "interpret",
     "LinerForcesDialog": "calc-supports", "BoltForcesDialog": "calc-supports",
     "SupportsDialog": "calc-supports", "JointValuesDialog": "calc-joints",
+    # spec 040 (D33, D36)
+    "VolumeLossDialog": "interpret", "SupportStatistics": "calc-statistics",
     "HistoryDialog": "calc-dynamic",
     # spec 037 (D12 to D14): the deformed shape, the reference stage and the charts
     "DeformationScaleDialog": "interpret", "ReferenceStageDialog": "interpret",
     "ChartWindow": "interpret",
+    "ContourOptionsDialog": "interpret",                              # of OGR-GUI
     "StagesTableDialog": "model",                                     # spec 037, D19
 }
 

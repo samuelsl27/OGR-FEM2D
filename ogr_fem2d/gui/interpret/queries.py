@@ -19,7 +19,7 @@ from __future__ import annotations
 from typing import Optional
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
+from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout,
                                QHBoxLayout, QHeaderView, QLabel, QPushButton, QSpinBox,
                                QTableWidget, QTableWidgetItem, QVBoxLayout)
 
@@ -28,6 +28,7 @@ from ogr_core.units import Quantity as Q
 from ogr_ui.i18n import tr
 
 from ...results import quantities as qt
+from .. import files
 from .. import i18n as fem_i18n
 from .. import units
 from ..dialogs.fields import Number
@@ -42,9 +43,11 @@ VALUE_TEXT = {"at the vertices": "at the vertices", "on it": "on it", "inside": 
               "outside": "outside", "left": "left", "right": "right"}
 SOURCE_TEXT = {"spr": "recovered (SPR)", "element": "its element's field",
                "spr+element": "recovered (SPR) and its element's field",
-               "fe": "finite-element field", "": ""}
+               "fe": "finite-element field", "flow": "the flow of the stage",
+               "thermal": "the heat of the stage", "": ""}
 REASON_TEXT = {"outside": "outside the mesh", "excavated": "in an excavated region",
-               "removed": "no active element"}
+               "removed": "no active element", "no_flow": "no flow in this stage",
+               "no_heat": "no heat in this stage"}
 METHOD_TEXT = {
     "finite-element field (shape functions)": "The finite-element field (shape functions).",
     "superconvergent patch recovery per material (Zienkiewicz and Taylor 2000, §14.4), "
@@ -190,14 +193,29 @@ class QueryWindow(QDialog):
             return tr(VALUE_TEXT.get(value, value))
         return str(value)
 
+    def times(self) -> Optional[list[float]]:
+        """The time of every stage of a history, in the unit shown, if all
+        have one (that the results keep, or the model's: spec 040, D35);
+        None: the chart is against the number of the stage."""
+        if self.kind != "history":
+            return None
+        own = {s.id: s.time for s in self.m.stages}
+        times = [s.get("time") if s.get("time") is not None else own.get(s["stage"])
+                 for s in self.got["stages"]]
+        if any(t is None for t in times) or len(set(times)) < 2:
+            return None
+        return [units.time_to_user(self.m, t) for t in times]
+
     def rows(self) -> list[dict]:
         """The rows as shown: (distance or stage, x, y, value) in the units
         shown, the material's name and where the value comes from."""
         out = []
         if self.kind == "history":
+            times = self.times()
             for k, s in enumerate(self.got["stages"]):
                 for r in s["rows"]:
-                    out.append(self._row(r, stage=s["name"] or s["stage"], index=k + 1))
+                    out.append({**self._row(r, stage=s["name"] or s["stage"], index=k + 1),
+                                "time": None if times is None else times[k]})
         else:
             for r in self.got["rows"]:
                 out.append(self._row(r))
@@ -219,6 +237,8 @@ class QueryWindow(QDialog):
         first = [("stage", tr("Stage"))] if self.kind == "history" else \
             [("point", tr("Point"))] + ([("distance", tr("Distance (%s)") % self.length)]
                                         if self.kind != "nodes" else [])
+        if self.times() is not None:
+            first.append(("time", tr("Time (%s)") % units.time_label(self.m)))
         return first + [("x", f"x ({self.length})"), ("y", f"y ({self.length})"),
                         ("value", f"{tr(self.q.name(self.m.analysis))} ({self.unit})"),
                         ("material", tr("Material")), ("from", tr("From"))]
@@ -262,7 +282,8 @@ class QueryWindow(QDialog):
         for r in self.rows():
             if r["value"] is None:
                 continue
-            x = r["index"] if self.kind == "history" else r["distance"]
+            x = (r["distance"] if self.kind != "history" else
+                 r["index"] if r["time"] is None else r["time"])
             by.setdefault(r["material"], ([], []))
             by[r["material"]][0].append(x)
             by[r["material"]][1].append(r["value"])
@@ -272,7 +293,9 @@ class QueryWindow(QDialog):
 
     def chart(self):
         from ..charts import show_chart as show_xy_chart
-        xlabel = tr("Stage") if self.kind == "history" else tr("Distance (%s)") % self.length
+        xlabel = (tr("Distance (%s)") % self.length if self.kind != "history" else
+                  tr("Stage") if self.times() is None else
+                  tr("Time (%s)") % units.time_label(self.m))
         ylabel = f"{tr(self.q.name(self.m.analysis))} ({self.unit})"
         return show_xy_chart(self, self.windowTitle(), self.series(), xlabel, ylabel)
 
@@ -313,8 +336,7 @@ class QueryWindow(QDialog):
 
     # ------------------------------------------------------------ the table
     def ask_export_path(self) -> Optional[str]:
-        path, _f = QFileDialog.getSaveFileName(self, tr("Export Table"), "", "CSV (*.csv)")
-        return path or None
+        return files.ask_save(self, tr("Export Table"), "CSV (*.csv)")
 
     def export(self, path: str) -> Optional[str]:
         """The query as ``results_table`` writes it; the refusal's text, or None."""

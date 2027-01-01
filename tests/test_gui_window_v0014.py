@@ -55,6 +55,12 @@ GUI = Path(__file__).resolve().parents[1] / "ogr_fem2d" / "gui"
 
 #: the texts on screen outside tr(), each a decision
 EXCEPTIONS = {
+    # spec 040, part F (v0.0.207): an axis and its unit, and what may be typed
+    ("interpret/volume.py", "x ({})"): "x, in every language",
+    ("interpret/window.py", "x, y · @dx, dy · @d<a"): "the forms of a point, symbols",
+    # spec 040, part E (v0.0.206): the header of a CSV, the axes and their unit
+    ("dialogs/coordinates.py", "x ({})"): "x, in every language",
+    ("dialogs/coordinates.py", "y ({})"): "y, in every language",
     # spec 040, part A (v0.0.202): the units of a magnitude, symbols in every language
     ("dialogs/flow.py", "{} (1/{}ⁿ)"): "the a of Gardner, through tr(), and its unit",
     ("units.py", "{}/s"): "the unit of a velocity", ("units.py", "{}/s²"): "of an acceleration",

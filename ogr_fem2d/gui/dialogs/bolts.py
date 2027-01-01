@@ -454,6 +454,8 @@ class BoltsDialog(QDialog):
         lay.addWidget(self.table, 1)
         self.message = QLabel("")
         self.message.setWordWrap(True)
+        if not m.bolts:
+            self.message.setText(tr("No bolts: Support > Add Bolt."))
         lay.addWidget(self.message)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Apply
                                    | QDialogButtonBox.StandardButton.Close)

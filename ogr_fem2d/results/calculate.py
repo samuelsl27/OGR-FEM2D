@@ -84,6 +84,7 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+import dataclasses
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -351,6 +352,29 @@ def start_warnings(m: md.Model) -> list[Problem]:
             for p in variations.modulus_profiles(m) if p.steep]
 
 
+def joint_water(engine, k: int, outcome):
+    """The pore pressure at every point of the joints of stage ``k`` (spec
+    040, D37): ``analysis.joint_pressures`` with the pressure the stage ended
+    with, that of its water and the excess; None without joints or water."""
+    if outcome.pore_pressures is None or not (engine.joints or engine.xfem_segments):
+        return None
+    from types import SimpleNamespace
+    stage = dataclasses.replace(engine.stages[k], pore_pressures=outcome.pore_pressures)
+    seen = _Seen(engine, [stage if i == k else s for i, s in enumerate(engine.stages)])
+    return analysis.joint_pressures(seen, k)
+
+
+class _Seen:
+    """The engine's model with other stages, to read: nothing of it is made
+    or checked again."""
+
+    def __init__(self, engine, stages):
+        self._engine, self.stages = engine, stages
+
+    def __getattr__(self, name):
+        return getattr(self._engine, name)
+
+
 def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFERENCE,
               should_stop: Callable[[], bool] | None = None,
               level: int = store.GZIP_LEVEL,
@@ -414,7 +438,8 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
                 outcome = next(solving)
                 stage = m.stages[k]
                 strain = st.strains(g, outcome.displacement, outcome.active)
-                w.add_stage(stage.id, stage.name, outcome, strain)
+                w.add_stage(stage.id, stage.name, outcome, strain,
+                            joint_water(engine, k, outcome))
                 if k in flows:
                     # the flow of the stage (spec 017, D10)
                     w.add_flow(rflow.as_stored(flows[k], len(engine.nodes), m))

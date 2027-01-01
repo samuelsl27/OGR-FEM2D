@@ -141,6 +141,10 @@ MAPPED = {
     "copy_boundary": "boundary_edit",
     "rotate_boundary": "boundary_edit",
     "scale_boundary": "boundary_edit",
+    "move_by_points": "boundary_edit",
+    "copy_by_points": "boundary_edit",
+    "rotate_by_points": "boundary_edit",
+    "scale_by_points": "boundary_edit",
     "convert_boundary": "boundary_edit",
     "edit_coordinates": "boundary_edit",
     "check_model": "project_validate",
@@ -185,6 +189,8 @@ UI_ONLY = {
     "zoom_out": "zooms the canvas out",
     "show_grid": "shows or hides the canvas's grid",
     "show_mesh": "shows or hides the mesh in the canvas",
+    "whole_boundary": "a step of placing: a restraint, a load, a condition or a liner goes in by "
+                      "its operation",
     "draw_arc": "a step of drawing: the boundary goes in by boundary_add when it is finished",
     "coords_table": "a step of drawing: the boundary goes in by boundary_add when it is finished",
 }

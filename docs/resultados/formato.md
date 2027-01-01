@@ -108,6 +108,10 @@ positiva**, como el motor; NaN donde el elemento no está en la fase. Hasta la v
 hueco: esos archivos se leen con hueco 0. Las consultas dan σn con **compresión positiva** (`results/joints.py`,
 `conventions.user_joint_normal`), por junta y a lo largo de ella.
 
+Con agua en la fase, `joints/pressure` (f8, n × p; v0.0.207): la presión del agua dentro de la junta en cada punto,
+en kPa, con la que acabó la fase —la suya y el exceso— (`analysis.joint_pressures`); NaN donde el elemento no está. Un
+archivo anterior no la tiene.
+
 ### `/deciding`
 
 Tabla de texto (k × 3): lo que decidió el resultado y no se dibujó (`translate.deciding_values`,
@@ -142,6 +146,7 @@ se resolvió), `steps`, `tolerance` y `cuts` (los ajustes del motor y los cortes
 | `axis_held` | i8 | nudos del eje sujetos en u_r por el motor (axisimetría; spec 002, D1 bis) |
 | `reaction_nodes` | R, i8 | nudos con alguna componente restringida o impuesta |
 | `reactions` | R × 2, f8 | R = f_int − f_ext en cada uno (kN por metro de espesor; en axisimetría, del anillo entero) |
+| atributo `brittle_repeats` | i8 | los incrementos de la fase repetidos por la caída frágil (v0.0.207; spec 008, D5 bis); un archivo anterior no lo tiene |
 | `history` | H × 3, f8 | incremento (contando los partidos), iteración y residuo relativo de cada iteración |
 | `increments` | I × 4, f8 | opcional (v0.0.17). De cada incremento probado, en orden: factor de carga inicial y final (de 0 a 1 de la carga de la fase), iteraciones, y residuos de más evaluados por la búsqueda lineal |
 | `increment_status` | I × 2, texto | opcional (v0.0.17). El estado de cada incremento y el motivo: `converged`; `floor`, convergió por el suelo de redondeo y no por la tolerancia (spec 007, D12); `cut`, no convergió y se partió en dos, con el motivo que dio el motor |

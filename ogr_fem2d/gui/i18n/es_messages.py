@@ -404,4 +404,6 @@ ES = {
         '{where} tiene que ser un objeto con alguno de name, time, consolidation, dynamic.',
     'stages_values has {given} entries, and the table has {count} stages: give one for each.':
         'stages_values tiene {given} entradas, y la tabla tiene {count} fases: da una por cada una.',
+    'Give the id of a boundary; a list of them only for {ops}.':
+        'Dé el identificador de un contorno; una lista de ellos solo para {ops}.',
 }

@@ -46,6 +46,9 @@ from ...results import ubiquitous as rubi
 from ..messages import say
 from ..registry import OPERATIONS
 
+#: why a stage of a history is not «solved» (spec 040, I-47): it is no failure
+NOT_SOLVED = ("nothing changes in this stage: there was nothing to solve, and its state is that of "
+              "the stage before, or the initial one")
 QUERY_KINDS = ("line", "boundary", "nodes", "points", "at", "history")
 
 
@@ -190,12 +193,13 @@ def _ssr_dict(r) -> dict | None:
             "material_changes": s.material_changes}
 
 
-def _quantity(quantity: str, flow: bool = False) -> str:
+def _quantity(quantity: str, flow: bool = False, line: bool = False) -> str:
     """A quantity of the catalogue; with ``flow``, of the flow too (spec
-    017, results/flow.py)."""
+    017, results/flow.py); with ``line``, the stresses on a line (spec 040,
+    D32)."""
     from ...results import thermal as rthermal
     ids = [q.id for q in qt.CATALOGUE] + ([q.id for q in rflow.CATALOGUE + rthermal.CATALOGUE]
-                                          if flow else [])
+                                          if flow else []) + (list(qt.LINE_BY_ID) if line else [])
     if quantity not in ids:
         raise unknown("quantity", quantity, ids)
     return quantity
@@ -243,7 +247,8 @@ def results_open(ws, project_id: Optional[str] = None) -> dict:
         return out
     out["stages"] = [{k: r.solution(i)[k] for k in (
         "id", "name", "solved", "steps", "tolerance", "cuts", "increments", "at_floor",
-        "most_iterations", "regularized", "apex_without_dilatancy")} for i in range(r.n_stages)]
+        "most_iterations", "regularized", "apex_without_dilatancy",
+        "brittle_repeats")} for i in range(r.n_stages)]
     for i, s in enumerate(out["stages"]):
         # the construction (spec 012, D2, D1): how many nodes entered (their
         # displacement is after their placement) and how many elements hold
@@ -329,10 +334,14 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
     through the stages (history). ``trial``: of a trial of the strength
     reduction instead of a stage (its index in results_open's ssr). A
     quantity of the flow (spec 017) is asked at (x, y) only (``at``): its
-    value in the triangle of the flow that holds the point. ``reference``
+    value in the triangle of the flow that holds the point, or through the
+    stages (``history``; the heat too, spec 040, D35). line_sigma_n and
+    line_tau (D32), the normal and the shear stress on the line, are asked
+    along a line only. ``reference``
     (spec 037, D14): the id of a stage whose values are taken from those of
-    this one (not with the flow, the heat, a history or a trial)."""
-    quantity = _quantity(quantity, flow=True)
+    this one. In a history, ``solved`` false is no failure: nothing changed
+    in that stage, as ``why`` says (not with the flow, the heat, a history or a trial)."""
+    quantity = _quantity(quantity, flow=True, line=kind == "line")
     if reference is not None and (quantity in rflow.BY_ID or kind == "history"
                                   or trial is not None or sample is not None):
         raise InvalidArgument(say("fem.field.refused", what="a difference with a stage is of a "
@@ -340,7 +349,7 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
     if kind not in QUERY_KINDS:
         raise unknown("query kind", kind, list(QUERY_KINDS))
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
-    if quantity in rflow.BY_ID:
+    if quantity in rflow.BY_ID and kind != "history":
         if kind != "at" or x is None or y is None:
             raise InvalidArgument(say("fem.flow.at_only"))
         view = _view(r, views, stage, trial, handle.project.model, sample)
@@ -357,7 +366,7 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
                                           "value": value, "element": None, "material": None,
                                           "source": "flow", "reason": reason}]}
     from ...results import thermal as rthermal
-    if quantity in rthermal.BY_ID:
+    if quantity in rthermal.BY_ID and kind != "history":
         # the heat (spec 029): at (x, y), or along a polyline (n points, or its vertices)
         if reference is not None:
             raise InvalidArgument(say("fem.field.refused", what="a difference with a stage is "
@@ -393,9 +402,11 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
         h = _query(handle, None, r, quantity, kind, points_xy, n, boundary, distance, side, x, y,
                    views)
         q = qt.get(quantity)
-        return {"state": opened.status, "quantity": quantity, "what": "history", "unit": q.unit,
+        return {"state": opened.status, "quantity": quantity, "what": "history",
+                "unit": rthermal.UNITS[q.unit] if quantity in rthermal.BY_ID else q.unit,
                 "convention": q.convention, "x": h.x, "y": h.y,
                 "stages": [{"stage": s.stage_id, "name": s.name, "solved": s.solved,
+                            "why": "" if s.solved else NOT_SOLVED,
                             "time": s.time,
                             "rows": [_row(row) for row in s.rows]} for s in h.stages]}
     view = _view(r, views, stage, trial, handle.project.model, sample)
@@ -411,6 +422,39 @@ def results_query(ws, quantity: str, kind: str, project_id: Optional[str] = None
     out = _query_dict(q, opened)
     out["reference"] = reference
     return out
+
+
+@OPERATIONS.operation("volume_loss", toolset="results")
+def volume_loss(ws, boundary: str, project_id: Optional[str] = None,
+                stage: Optional[str] = None, reference: Optional[str] = None,
+                allow_invalid: bool = False) -> dict:
+    """The volume loss of an excavation (spec 040, D33), in plane strain: of
+    the closed ``boundary`` in a stage (or since the stage ``reference``),
+    ``settlement``, V_s (m2), the net settlement of the ground surface along
+    x; ``trough``, its part where the surface goes down; ``lost``, the area
+    the excavation loses (the displacement along the normal out of the
+    ground, integrated along it); ``area``, A_0, that it encloses
+    undeformed; and ``ratio``, V_L = V_s / A_0. In a ground that does not
+    change its volume, with base and sides that do not move along their
+    normal, V_s and the area lost are the same. ``surface``: [x, settlement]
+    of every node of the surface."""
+    from ...results import volume
+    handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
+    m = handle.project.model
+    if m.boundary(boundary) is None:
+        raise unknown("boundary", boundary, [b.id for b in m.boundaries])
+    view = _view(r, views, stage, None, m)
+    if reference is not None:
+        view = queries.Difference(view, _stage_view(r, views,
+                                                    coerce_value(reference, str, "reference")))
+    try:
+        v = volume.volume_loss(view, m, boundary)
+    except ValueError as err:
+        raise InvalidArgument(say("fem.query.refused", what=str(err))) from None
+    return {"state": opened.status, "stage": v.stage_id, "boundary": boundary,
+            "reference": reference, "settlement": v.settlement, "trough": v.trough,
+            "lost": v.lost, "area": v.area, "ratio": v.ratio, "largest": v.largest,
+            "surface": [list(p) for p in v.surface]}
 
 
 @OPERATIONS.operation("results_summary", toolset="results")
@@ -445,7 +489,7 @@ def results_table(ws, path: str, quantity: str, kind: str, project_id: Optional[
     """Write a query as a CSV table (spec 005, D15), in the units the model
     shows; another existing file is not replaced unless ``overwrite``.
     ``trial``: of a trial of the strength reduction instead of a stage."""
-    quantity = _quantity(quantity)
+    quantity = _quantity(quantity, flow=kind == "history", line=kind == "line")
     if kind not in QUERY_KINDS:
         raise unknown("query kind", kind, list(QUERY_KINDS))
     target = ws.resolve_path(path, for_write=True, overwrite=coerce_value(overwrite, bool,
@@ -559,7 +603,8 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
             if coerce_value(deformed, bool, "deformed"):
                 auto, largest = drawing.deformation_scale(view)
                 f_used = auto if scale is None else coerce_value(scale, float, "scale")
-            f = drawing.field(view, quantity, lvl, ab, f_used)
+            f = drawing.field(view, quantity, lvl, ab, f_used,
+                              _cuts(handle, opened) if f_used else None)
             rng = drawing.value_range(view, quantity, range_mode, lvl, ab, lo, hi,
                                       views=views, drawn=f)
     except ValueError as err:
@@ -585,6 +630,19 @@ def results_field(ws, quantity: str, project_id: Optional[str] = None,
     return out
 
 
+def _cuts(handle, opened) -> tuple:
+    """The elements the XFEM joints of the model cut, with their parts (spec
+    040, D38); none without them, or with the results of another model (its
+    joints may be elsewhere)."""
+    m = handle.project.model
+    if opened.status == calc.STALE or not (any(j.xfem for j in m.joints)
+                                           or any(n.xfem for n in m.joint_networks)):
+        return ()
+    from ...model import translate
+    laid = translate.context(m).xfem
+    return () if laid is None else laid.engine.cut_elements
+
+
 @OPERATIONS.operation("results_deformed", toolset="results")
 def results_deformed(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
                      scale: Optional[float] = None, reference: Optional[str] = None,
@@ -594,7 +652,9 @@ def results_deformed(ws, project_id: Optional[str] = None, stage: Optional[str] 
     x + scale u (``scale`` None: the automatic one, the largest displacement
     drawn as 5 % of the mesh) and the elements active; with ``reference``
     (D14), u is the displacement since that stage. Each copy of a node at a
-    joint or in an XFEM element moves with its own displacement."""
+    joint moves with its own displacement. An element an XFEM joint cuts is
+    not in ``elements``: ``parts`` has the sides of each of its parts, on its
+    side of the joint, [[x0, y0], [x1, y1]] (spec 040, D38)."""
     handle, opened, r, views = _results_of(ws, project_id, allow_invalid)
     view = _view(r, views, stage, trial, handle.project.model)
     ref = None
@@ -607,8 +667,13 @@ def results_deformed(ws, project_id: Optional[str] = None, stage: Optional[str] 
     auto, largest = drawing.deformation_scale(view)
     f = auto if scale is None else coerce_value(scale, float, "scale")
     nodes = drawing.deformed_nodes(view, f)
-    elements = np.flatnonzero(view.active)
+    cuts = _cuts(handle, opened)
+    parts = drawing.deformed_parts(view, f, cuts)
+    whole = np.array(view.active, dtype=bool)
+    whole[[c.element for c in cuts]] = False
+    elements = np.flatnonzero(whole)
     out = {"state": opened.status, "stage": view.info["id"], "scale": f, "automatic": auto,
+           "parts": [[[list(a), list(b)] for a, b in p] for p in parts],
            "largest_displacement": largest, "reference": None if ref is None else ref.info["id"]}
     if coerce_value(as_arrays, bool, "as_arrays"):
         out.update(nodes=nodes, elements=elements)

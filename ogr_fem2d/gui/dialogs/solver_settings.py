@@ -137,6 +137,10 @@ class SolverSettingsDialog(QDialog):
         self.max_cuts.setRange(0, 1000)
         grid.addWidget(QLabel(tr("Cuts allowed in a stage")), 4, 0)
         grid.addWidget(self.max_cuts, 4, 1)
+        for field, named in ((self.steps, self.by_steps.text()),
+                             (self.factors, self.by_factors.text()),
+                             (self.max_cuts, tr("Cuts allowed in a stage"))):
+            field.setAccessibleName(named)
         grid.addWidget(_note(tr("An increment that does not converge is cut in two, this many "
                                 "times at most in the whole stage.")), 5, 1)
         lay.addWidget(box)

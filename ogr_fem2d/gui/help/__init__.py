@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import QUrl
-from PySide6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QTextBrowser, QTreeWidget,
+from PySide6.QtWidgets import (QDialog, QHBoxLayout, QTextBrowser, QTreeWidget,
                                QTreeWidgetItem)
 from ogr_ui.i18n import tr
 
@@ -239,8 +239,17 @@ def _interpret() -> str:
                  tr("Query: along a line or a polyline, on a boundary (or at a distance to one "
                     "side of it), at every node, or at a point through the stages. Each query "
                     "has its table, its chart and its export, and says what decided it."),
+                 tr("The normal and the shear stress on a line (Query): those of the plane of the "
+                    "line, the normal one compression positive, the shear one positive from its "
+                    "first point to its last. At a corner of a polyline there is a value for each "
+                    "stretch."),
+                 tr("Query > Volume Loss: V_s, the net settlement of the ground surface along x; "
+                    "the area the excavation loses, the displacement of its walls into the hole; "
+                    "and V_s over the area of the excavation. The first two are equal in a ground "
+                    "that does not change its volume, with base and sides that do not move along "
+                    "their normal."),
                  tr("Analysis > Report (F11) writes the model, the mesh, what decided the result "
-                    "and the results, and saves them as HTML or text.")))
+                    "and the results, and saves them as HTML, PDF or text.")))
 
 
 def _ssr() -> str:
@@ -546,8 +555,8 @@ class HelpWindow(QDialog):
         return None
 
     def ask_folder(self) -> Optional[str]:
-        return QFileDialog.getExistingDirectory(self, tr("Where the copy of the case goes")) \
-            or None
+        from .. import files
+        return files.ask_folder(self, tr("Where the copy of the case goes"))
 
     def open_case(self, case_id: str) -> Optional[str]:
         """A copy of the case's model, in a folder asked for, opened in the

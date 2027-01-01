@@ -16,12 +16,13 @@ from __future__ import annotations
 
 from typing import Optional
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                                QFormLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
                                QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 from ogr_ui.i18n import tr
 
-from .coordinates import TableError, read_number, read_rows
+from .coordinates import CsvTable, TableError, number_text, read_number, read_rows
 
 #: the kinds a boundary can be turned into, and their names (a joint is not
 #: drawn as a boundary of the model: it has its own properties)
@@ -163,22 +164,25 @@ class ConvertDialog(QDialog):
         return self.kind.currentData()
 
 
-class EditCoordinatesDialog(QDialog):
+class EditCoordinatesDialog(CsvTable, QDialog):
     """The vertices of one boundary, as a table to edit: add, delete, move
     rows, paste a table copied from a spreadsheet (X and Y separated by a
     tab, a semicolon or spaces)."""
 
-    def __init__(self, vertices, length: str = "m", parent=None):
+    def __init__(self, vertices, length: str = "m", parent=None, ask_path=None):
         super().__init__(parent)
+        self.length, self.ask_path = length, ask_path
         self.setWindowTitle(tr("Edit Coordinates"))
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(tr("The vertices in order; an empty row is skipped.")))
         self.table = QTableWidget(len(vertices), 2)
         self.table.setHorizontalHeaderLabels([tr("X (%s)") % length, tr("Y (%s)") % length])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        for k, (x, y) in enumerate(vertices):
-            self.table.setItem(k, 0, QTableWidgetItem(_fmt(x)))
-            self.table.setItem(k, 1, QTableWidgetItem(_fmt(y)))
+        for k, vertex in enumerate(vertices):
+            for j, v in enumerate(vertex):
+                item = QTableWidgetItem(number_text(v))
+                item.setData(Qt.ItemDataRole.UserRole, (number_text(v), v))
+                self.table.setItem(k, j, item)
         lay.addWidget(self.table)
         row = QHBoxLayout()
         for text, slot in ((tr("Add Row"), self.add_row), (tr("Delete Row"), self.delete_row),
@@ -187,6 +191,7 @@ class EditCoordinatesDialog(QDialog):
             b.clicked.connect(slot)
             row.addWidget(b)
         lay.addLayout(row)
+        lay.addLayout(self.csv_buttons())
         self.error = QLabel("")
         lay.addWidget(self.error)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
@@ -231,8 +236,24 @@ class EditCoordinatesDialog(QDialog):
         if len(points) < 2:
             self.error.setText(tr("A boundary needs two vertices or more."))
             return
-        self.result_points = points
+        self.result_points = self._kept(points)
         self.accept()
+
+
+    def _kept(self, points) -> list:
+        """``points``, with the very number of each cell nobody changed: its
+        text is rounded, and the vertex must not move for it."""
+        rows = [r for r in range(self.table.rowCount())
+                if any(t.strip() for t in self.rows()[r])]
+        out = []
+        for r, point in zip(rows, points):
+            new = list(point)
+            for j in range(2):
+                kept = self.table.item(r, j).data(Qt.ItemDataRole.UserRole)
+                if kept is not None and self.table.item(r, j).text() == kept[0]:
+                    new[j] = kept[1]
+            out.append(tuple(new))
+        return out
 
 
 class SelectionFilterDialog(QDialog):

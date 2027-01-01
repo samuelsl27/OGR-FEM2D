@@ -25,6 +25,9 @@ from __future__ import annotations
 from html import escape
 from typing import Optional
 
+from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QPushButton, QTextBrowser,
+                               QVBoxLayout)
+
 from ogr_core.api import OgrApiError
 from ogr_ui.i18n import tr
 
@@ -77,8 +80,9 @@ def supports(win) -> Optional[dict]:
 
 
 def supports_html(win, kind: str) -> Optional[str]:
-    """The statistics of the liners (``kind`` "liners") or of the bolts
-    ("bolts") of the stage shown, as an HTML table; None without them."""
+    """The statistics of the liners (``kind`` "liners"), of the bolts
+    ("bolts") or of the joints ("joints"; spec 040, D36) of the stage shown,
+    as an HTML table; None without them."""
     got = supports(win)
     if got is None:
         return None
@@ -98,6 +102,17 @@ def supports_html(win, kind: str) -> Optional[str]:
                  f"{n(r['n_end_mean'], force)} ± {n(r['n_end_std'], force)}",
                  f"{n(r['m_end_mean'], moment)} ± {n(r['m_end_std'], moment)}", n(r["yield"]))
                 for r in got["liners"]]
+    elif kind == "joints":
+        (stress, su), (length, lu) = (units.measure(m, key) for key in ("pressure", "length"))
+
+        def pair(r, key, f):
+            return f"{n(r[key + '_mean'], f)} ± {n(r[key + '_std'], f)}"
+        head = (tr("Joint"), tr("Distance (%s)") % lu, tr("sigma_n (mean ± σ)"),
+                tr("tau (mean ± σ)"), tr("d_n (mean ± σ)"), tr("d_s (mean ± σ)"),
+                tr("Probability of slipping"), tr("Probability of being open"))
+        rows = [(str(r["joint"] + 1), n(r["s"], length), pair(r, "sigma_n", stress),
+                 pair(r, "tau", stress), pair(r, "d_n", length), pair(r, "d_s", length),
+                 n(r["slipping"]), n(r["open"])) for r in got["joints"]]
     else:
         head = (tr("Bolt"), tr("Largest N (mean ± σ)"), tr("Length at the limit, % (mean ± σ)"))
         rows = [(str(r["bolt"] + 1), f"{n(r['max_mean'], bolt)} ± {n(r['max_std'], bolt)}",
@@ -106,6 +121,8 @@ def supports_html(win, kind: str) -> Optional[str]:
         return f"<p>{escape(tr('Nothing of it is installed in this stage.'))}</p>"
     note = (tr("N in %s and M in %s, per length out of the plane, N compression positive.")
             % (fu, mu) if kind == "liners"
+            else tr("Stresses in %s (sigma_n compression positive), jumps in %s (d_n opening "
+                    "positive).") % (su, lu) if kind == "joints"
             else tr("N in %s, per bolt, tension positive.") % bu)
     body = "".join("<tr>" + "".join(f"<td>{escape(c)}</td>" for c in r) + "</tr>" for r in rows)
     return (f"<p>{escape(note)}</p><table><tr>"
@@ -115,7 +132,7 @@ def supports_html(win, kind: str) -> Optional[str]:
 def supports_series(win, kind: str) -> list:
     """The curves of error of the supports: of each liner, N at the start of
     its beams (mean, mean + σ, mean − σ) against the beam; of the bolts, the
-    largest N against the bolt."""
+    largest N against the bolt; of each joint, sigma_n along it."""
     got = supports(win)
     if got is None:
         return []
@@ -127,6 +144,17 @@ def supports_series(win, kind: str) -> list:
                 (tr("Mean + σ"), x, [f * (r["max_mean"] + r["max_std"]) for r in rows]),
                 (tr("Mean − σ"), x, [f * (r["max_mean"] - r["max_std"]) for r in rows])]
     out = []
+    if kind == "joints":
+        m = win.session.model
+        f, fl = units.measure(m, "pressure")[0], units.length_factor(m)
+        for joint in sorted({r["joint"] for r in got["joints"]}):
+            rows = [r for r in got["joints"] if r["joint"] == joint]
+            x = [r["s"] * fl for r in rows]
+            name = tr("Joint %d") % (joint + 1)
+            for text, k in (("mean", 0.0), ("mean + σ", 1.0), ("mean − σ", -1.0)):
+                out.append((f"{name}: " + tr(text), x,
+                            [f * (r["sigma_n_mean"] + k * r["sigma_n_std"]) for r in rows]))
+        return out
     for liner in sorted({r["liner"] for r in got["liners"]}):
         rows = [r for r in got["liners"] if r["liner"] == liner]
         x = [r["beam"] + 1 for r in rows]
@@ -145,21 +173,50 @@ def show_supports(win, kind: str):
     html = supports_html(win, kind)
     if html is None:
         return None
-    from PySide6.QtWidgets import QTextBrowser
-    box = QTextBrowser()
-    box.setWindowTitle(tr("Liner Statistics") if kind == "liners" else tr("Bolt Statistics"))
-    box.setHtml(html)
-    box.resize(720, 420)
+    box = SupportStatistics(win, kind, html)
     box.show()
     win.query_windows.append(box)
     series = supports_series(win, kind)
     if series:
         from ..charts import show_chart as show_xy_chart
         show_xy_chart(win, box.windowTitle(), series,
-                      tr("Beam") if kind == "liners" else tr("Bolt"),
-                      units.titled(win.session.model, "N" if kind == "liners" else "Largest N",
-                                   "force_rate" if kind == "liners" else "force"))
+                      tr("Beam") if kind == "liners" else tr("Bolt") if kind == "bolts" else
+                      tr("Distance along the joint (%s)") % units.length_label(
+                          win.session.model),
+                      units.titled(win.session.model, *{
+                          "liners": ("N", "force_rate"), "bolts": ("Largest N", "force"),
+                          "joints": ("sigma_n", "pressure")}[kind]))
     return box
+
+
+class SupportStatistics(QDialog):
+    """The table of ``supports_html`` and its export (spec 040, D36)."""
+
+    def __init__(self, win, kind: str, html: str):
+        super().__init__(win)
+        self.win, self.kind, self.stage = win, kind, win.stage_id
+        self.setWindowTitle(tr({"liners": "Liner Statistics", "bolts": "Bolt Statistics",
+                                "joints": "Joint Statistics"}[kind]))
+        lay = QVBoxLayout(self)
+        self.browser = QTextBrowser()
+        self.browser.setHtml(html)
+        lay.addWidget(self.browser, 1)
+        self.message = QLabel("")
+        self.message.setWordWrap(True)
+        lay.addWidget(self.message)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        self.export_button = QPushButton(tr("Export Table..."))
+        buttons.addButton(self.export_button, QDialogButtonBox.ButtonRole.ActionRole)
+        self.export_button.clicked.connect(lambda _c=False: self.act_export())
+        buttons.rejected.connect(self.reject)
+        lay.addWidget(buttons)
+        self.resize(720, 420)
+
+    def act_export(self) -> None:
+        path = self.win.ask_csv_path()
+        if path:
+            said = export(self.win, self.kind, path, stage=self.stage)
+            self.message.setText(said or tr("Written: %s") % path)
 
 
 def export(win, what: str, path: str, **args) -> Optional[str]:

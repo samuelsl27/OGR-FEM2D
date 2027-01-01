@@ -112,9 +112,11 @@ def _path(points, closed: bool) -> QPainterPath:
 
 
 class MeshItem(QGraphicsItem):
-    """Every edge of the mesh in one path, drawn at once."""
+    """Every edge of the mesh in one path, drawn at once; ``sides``, others
+    that are not of two nodes of it (the parts an XFEM joint cuts an element
+    into, on the deformed shape: spec 040, D38)."""
 
-    def __init__(self, mesh: md.StoredMesh, stale: bool = False):
+    def __init__(self, mesh: md.StoredMesh, stale: bool = False, sides=()):
         super().__init__()
         self.stale = stale
         nodes = mesh.nodes
@@ -131,7 +133,10 @@ class MeshItem(QGraphicsItem):
                 seen.add(key)
                 self._path.moveTo(QPointF(*nodes[a]))
                 self._path.lineTo(QPointF(*nodes[b]))
-        self.edges = len(seen)
+        for a, b in sides:
+            self._path.moveTo(QPointF(*a))
+            self._path.lineTo(QPointF(*b))
+        self.edges = len(seen) + len(sides)
         self._rect = self._path.boundingRect()
         light, dark = MESH_STALE_PEN if stale else MESH_PEN
         self._pen = QPen(QColor(dark if current_theme() == "dark" else light), 0.0)
@@ -195,6 +200,8 @@ class ModelView(QGraphicsView):
     clicked = Signal(float, float, object)
     #: a key pressed on the canvas (the tools take Esc, Enter, Backspace)
     key_pressed = Signal(object)
+    #: a character typed on the canvas that is no key of the tools (spec 040, D23)
+    text_typed = Signal(str)
     #: the left button let go, at its model coordinates (spec 037, D9, D11:
     #: the end of a drag, a window of selection or a vertex dragged)
     released = Signal(float, float)
@@ -236,6 +243,7 @@ class ModelView(QGraphicsView):
         #: the window of selection being dragged, and the vertex being dragged
         self.band_item = None
         self.drag_item = None
+        self.hover_item = None
         self.copy_items: list = []
         self.stage = 0
         self.model: md.Model | None = None
@@ -289,10 +297,15 @@ class ModelView(QGraphicsView):
                 self.show_extent(*EMPTY_EXTENT)
 
     # ------------------------------------------------------------ selection (spec 037)
-    SELECTION_COLOUR = "#f08c00"
+    #: on the light canvas and on the dark one: 3.3 and 6.6 to 1 (spec 040, D40; the
+    #: guide, «enough contrast»: 3 to 1 for what is not text, WCAG 2.1, 1.4.11)
+    SELECTION_COLOURS = ("#d46f00", "#f08c00")
     #: a boundary that divides nothing yet: the ids are put by the window (spec 040, D8)
     LOOSE_COLOUR = "#c92a2a"
     loose: tuple = ()
+
+    def selection_colour(self) -> QColor:
+        return QColor(self.SELECTION_COLOURS[1 if current_theme() == "dark" else 0])
 
     def set_selection(self, ids) -> None:
         """Draw the boundaries ``ids`` as selected (over the model)."""
@@ -304,7 +317,7 @@ class ModelView(QGraphicsView):
         self.selection_items = []
         if self.model is None:
             return
-        pen = QPen(QColor(self.SELECTION_COLOUR), 4.0)
+        pen = QPen(self.selection_colour(), 4.0)
         pen.setCosmetic(True)
         for b in self.model.boundaries:
             if b.id in self.selected:
@@ -325,12 +338,38 @@ class ModelView(QGraphicsView):
         from PySide6.QtWidgets import QGraphicsRectItem
         r = QRectF(QPointF(*corner), QPointF(*other)).normalized()
         item = QGraphicsRectItem(r)
-        pen = QPen(QColor(self.SELECTION_COLOUR), 1.0, Qt.PenStyle.DashLine)
+        pen = QPen(self.selection_colour(), 1.0, Qt.PenStyle.DashLine)
         pen.setCosmetic(True)
         item.setPen(pen)
         item.setZValue(21)
         scene.addItem(item)
         self.band_item = item
+
+    HOVER_COLOUR = "#1c7ed6"
+
+    def show_hover(self, line=None, vertex=None) -> None:
+        """What a click would pick (spec 040, D24): the points of a segment
+        (or of a whole boundary) drawn thick, or a ring at a vertex; off
+        without either."""
+        scene = self.scene()
+        if self.hover_item is not None and self.hover_item.scene() is scene:
+            scene.removeItem(self.hover_item)
+        self.hover_item = None
+        if line is None and vertex is None:
+            return
+        pen = QPen(QColor(self.HOVER_COLOUR), 4.0 if vertex is None else 2.0)
+        pen.setCosmetic(True)
+        if vertex is None:
+            item = QGraphicsPathItem(_path(line, False))
+        else:
+            r = 6.0 / (self.pixels_per_unit() or 1.0)
+            path = QPainterPath()
+            path.addEllipse(QPointF(*vertex), r, r)
+            item = QGraphicsPathItem(path)
+        item.setPen(pen)
+        item.setZValue(22)
+        scene.addItem(item)
+        self.hover_item = item
 
     def show_drag(self, start, end) -> None:
         """A dashed line from a dragged vertex to where it goes (None: off)."""
@@ -341,7 +380,7 @@ class ModelView(QGraphicsView):
         if end is None:
             return
         item = QGraphicsLineItem(start[0], start[1], end[0], end[1])
-        pen = QPen(QColor(self.SELECTION_COLOUR), 2.0, Qt.PenStyle.DashLine)
+        pen = QPen(self.selection_colour(), 2.0, Qt.PenStyle.DashLine)
         pen.setCosmetic(True)
         item.setPen(pen)
         item.setZValue(21)
@@ -372,6 +411,7 @@ class ModelView(QGraphicsView):
         self.seismic_item = None
         self.water_items, self.water_labels, self.ponded_items = {}, {}, []
         self.selection_items, self.band_item, self.drag_item = [], None, None
+        self.hover_item = None
         self.annotation_items = []
         m = self.model
         if m is None:
@@ -785,7 +825,7 @@ class ModelView(QGraphicsView):
     def _draw_conditions(self) -> None:
         """A mark per place (``marks.condition_marks``), drawn in pixels
         whatever the zoom: x a horizontal bar between ticks, y a vertical
-        one, xy both, free a ring, an imposed displacement an arrow; the
+        one, xy both, free a ring, infinite its sign, an imposed displacement an arrow; the
         external's default restraint in grey."""
         s = MARK_PX
         for mk in marks.condition_marks(self.model, self.stage):
@@ -802,6 +842,9 @@ class ModelView(QGraphicsView):
                 for y in (-s, s):
                     path.moveTo(-s / 2, y)
                     path.lineTo(s / 2, y)
+            if mk.kind == md.INFINITE:                  # the sign of the infinite (I-21)
+                for x in (-s / 2, s / 2):
+                    path.addEllipse(QPointF(x, 0.0), s / 2, s / 3)
             if mk.kind == md.FREE:
                 path.addEllipse(QPointF(0.0, 0.0), s / 2, s / 2)
             if mk.kind == md.DISPLACEMENT:
@@ -1147,8 +1190,11 @@ class ModelView(QGraphicsView):
 
     # ------------------------------------------------------------ events
     def wheelEvent(self, event) -> None:  # noqa: N802
-        factor = ZOOM_STEP if event.angleDelta().y() > 0 else 1.0 / ZOOM_STEP
-        self.zoom_by(factor, self.mapToScene(event.position().toPoint()))
+        # one step each notch (120), less for the fine turns of a touchpad; a turn to the
+        # side, or none, zooms nothing (spec 040, D24: I-28)
+        notches = event.angleDelta().y() / 120.0
+        if notches:
+            self.zoom_by(ZOOM_STEP ** notches, self.mapToScene(event.position().toPoint()))
         event.accept()
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
@@ -1177,6 +1223,11 @@ class ModelView(QGraphicsView):
             event.accept()
             return
         self.key_pressed.emit(event.key())
+        text, held = event.text(), event.modifiers()
+        if text and text.isprintable() and not held & (
+                Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier
+                | Qt.KeyboardModifier.MetaModifier):
+            self.text_typed.emit(text)
         super().keyPressEvent(event)
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802

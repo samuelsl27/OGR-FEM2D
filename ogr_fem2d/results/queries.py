@@ -407,10 +407,10 @@ class View:
         return qt.of(quantity, tensor)
 
     # ------------------------------------------------ values at a point
-    def at(self, quantity: str, x: float, y: float):
+    def at(self, quantity: str, x: float, y: float, angle: float | None = None):
         """[(value, element, material, source)] at (x, y), one per material
         for a stress or a strain, one for a displacement; or the reason
-        there is none."""
+        there is none. ``angle``: of the line, for a stress on it."""
         kind = qt.get(quantity).kind
         status, hits = self.locator.find(x, y, self.active)
         if status != locate.IN:
@@ -432,8 +432,9 @@ class View:
                 present = {int(s) for s in rec.source[e]}
                 source = "+".join(recovery.SOURCES[s] for s in (recovery.SPR, recovery.ELEMENT)
                                   if s in present)
-            out.append((float(self.value(quantity, tensor[None, :], [e])[0]), int(e), mat,
-                        source))
+            value = (qt.on_line(quantity, tensor, angle) if quantity in qt.LINE_BY_ID
+                     else self.value(quantity, tensor[None, :], [e])[0])
+            out.append((float(value), int(e), mat, source))
             if kind in qt.NODAL:
                 break
         return out
@@ -535,11 +536,32 @@ def spread(vertices, n: int | None):
     return points, distances
 
 
+def _rows_on_line(view: View, quantity: str, vertices, points, distances) -> list[Row]:
+    v = [tuple(map(float, p)) for p in vertices]
+    lengths = [math.dist(a, b) for a, b in zip(v, v[1:])]
+    ends = np.concatenate([[0.0], np.cumsum(lengths)])
+    tol = 1e-9 * ends[-1]
+    rows = []
+    for i, ((x, y), d) in enumerate(zip(points, distances)):
+        for k, (a, b) in enumerate(zip(v, v[1:])):
+            if not ends[k] - tol <= d <= ends[k + 1] + tol:
+                continue
+            got = view.at(quantity, x, y, math.atan2(b[1] - a[1], b[0] - a[0]))
+            if isinstance(got, str):
+                rows.append(Row(i, x, y, d, None, reason=got))
+                break                                # of the point, not of the stretch
+            rows += [Row(i, x, y, d, value, e, mat, source) for value, e, mat, source in got]
+    return rows
+
+
 def line(view: View, quantity: str, vertices, n: int | None = None) -> Query:
-    """The quantity along a line or a polyline (RF-11)."""
+    """The quantity along a line or a polyline (RF-11). A stress on the
+    line (``quantities.LINE``; spec 040, D32) is of the direction of the
+    stretch its point is on: at a vertex of the polyline, a row of each."""
     points, distances = spread(vertices, n)
-    return Query(quantity, view.stage, view.info["id"],
-                 tuple(_rows_at(view, quantity, points, distances)), "line", method_of(quantity),
+    rows = (_rows_on_line(view, quantity, vertices, points, distances)
+            if quantity in qt.LINE_BY_ID else _rows_at(view, quantity, points, distances))
+    return Query(quantity, view.stage, view.info["id"], tuple(rows), "line", method_of(quantity),
                  (("vertices", tuple(tuple(map(float, p)) for p in vertices)),
                   ("points", "at the vertices" if n is None else n)))
 
@@ -761,13 +783,31 @@ def history(results: store.Results, quantity: str, x: float, y: float,
     every stage again)."""
     out = []
     views = {} if views is None else views
+    from . import flow as rflow
+    from . import thermal as rthermal
+    # the flow and the heat (spec 040, D35): as «at» gives them in each stage
+    other = (rflow.FlowView if quantity in rflow.BY_ID else
+             rthermal.ThermalView if quantity in rthermal.BY_ID else None)
+    source = "flow" if other is rflow.FlowView else "thermal"
     for k in range(results.n_stages):
         if k not in views:
             views[k] = View(results, k)
         view = views[k]
-        rows = tuple(_rows_at(view, quantity, [(x, y)], [None]))
+        if other is None:
+            rows = tuple(_rows_at(view, quantity, [(x, y)], [None]))
+        else:
+            value, reason = None, "outside"
+            try:
+                value = other(results, k).at(quantity, x, y)
+            except ValueError:
+                reason = "no_" + ("flow" if source == "flow" else "heat")
+            rows = (Row(0, float(x), float(y), None, value, source=source,
+                        reason="" if value is not None else reason),)
         notes = results.flow_notes(k) if hasattr(results, "flow_notes") else None
         time = notes.get("time") if notes else None
+        if time is None:                                # the heat, or the model's own (D35)
+            heat = results.thermal(k) if other is rthermal.ThermalView else None
+            time = None if heat is None or not len(heat["times"]) else heat["times"][-1]
         out.append(StageValue(k, view.info["id"], view.info["name"], view.info["solved"], rows,
                               None if time is None else float(time)))
     return History(quantity, float(x), float(y), tuple(out))

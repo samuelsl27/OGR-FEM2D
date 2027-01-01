@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**518 entradas**, **189 abiertas**, 96 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
+**522 entradas**, **160 abiertas**, 129 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -179,11 +179,7 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 |---|---|---|
 | [004-01](#p-004-01) | Exportar una fase a OGR Slip2D | decisión de la propietaria (abrir la spec). |
 | [004-05](#p-004-05) | Lo que la apertura de un `.ogr` de Slip2D no trae | decisión de la propietaria; núcleo (OGR-Core). |
-| [005-01](#p-005-01) | Datos de usuario por expresión, líneas de flujo de tensiones e isolíneas | decisión de la propietaria. |
-| [005-02](#p-005-02) | Animación e informes en PDF o impresos | decisión de la propietaria. |
-| [005-03](#p-005-03) | Tensiones normal y tangencial sobre la línea de una consulta | decisión de la propietaria. |
 | [006-01](#p-006-01) | Contorno externo automático | fuente; decisión de la propietaria. |
-| [006-02](#p-006-02) | Pérdida de volumen de la excavación | decisión de la propietaria. |
 | [006-05](#p-006-05) | Un tramo en común entre dos contornos | decisión de la propietaria. |
 | [007-01](#p-007-01) | Longitud de arco | decisión de la propietaria. |
 | [007-04](#p-007-04) | No converge sobre la meseta de colapso con flujo asociado y mallas finas | decisión de la propietaria; fuente. |
@@ -194,7 +190,6 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [013-04](#p-013-04) | El momento del caso 025 es solo informativo | fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada). |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
 | [016-06](#p-016-06) | La presión de agua en la interfaz | fuente; decisión de la propietaria. |
-| [018-15](#p-018-15) | Requisitos no funcionales sin cumplir | decisión de la propietaria; nada (solo tiempo). |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
 | [019-10](#p-019-10) | U (grado de consolidación) como resultado | decisión de la propietaria. |
 | [019-12](#p-019-12) | Término S ∂pₛ/∂t omitido | fuente; decisión de la propietaria. |
@@ -211,12 +206,9 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [026-01](#p-026-01) | HS-Small (pequeñas deformaciones) | decisión de la propietaria. La fuente ya es local. |
 | [026-05](#p-026-05) | La ley en Rust y el rendimiento | Rust; decisión de la propietaria. |
 | [026-06](#p-026-06) | Comparación con los internos de Benz (068 F) | fuente (el código de Benz, o HS-Small); decisión de la propietaria. |
-| [027-04](#p-027-04) | Estadística de las juntas y exportación a Excel | decisión de la propietaria. |
 | [027-05](#p-027-05) | Las estimas puntuales al núcleo | núcleo (OGR-Core); decisión de la propietaria. |
 | [028-01](#p-028-01) | RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas | decisión de la propietaria; después, nada (solo tiempo). |
 | [028-09](#p-028-09) | Historias en los revestimientos | nada (solo tiempo) y decisión de la propietaria. |
-| [029-02](#p-029-02) | La ventana térmica no se ha revisado a mano | decisión de la propietaria o revisión manual. |
-| [030-01](#p-030-01) | Diálogos de la dilatación no revisados a mano | decisión de la propietaria o revisión manual. |
 | [031-10](#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | nada (solo tiempo) o decisión de la propietaria. |
 | [032-02](#p-032-02) | Instaladores en pausa | decisión de la propietaria. |
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
@@ -224,13 +216,13 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [032-06](#p-032-06) | Página del caso 037 retenida | decisión de la propietaria. |
 | [032-08](#p-032-08) | Casos 037, 063 y 064 pendientes | caso de validación (fijar una malla); decisión de la propietaria. |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
-| [037-03](#p-037-03) | La deformada no abre las juntas XFEM | decisión de la propietaria; nada (solo tiempo). |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
 | [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
 | [REP-30](#p-rep-30) | Gravedad con superficie real en axisimetría | decisión de la propietaria. |
 | [REP-39](#p-rep-39) | EJ-UNS-01: la cota superior del SRF en los modelos 1-2, 1-4 y 1-8 | decisión de la propietaria (la licencia y el tiempo de máquina). |
 | [038-02](#p-038-02) | La membrana entre dos juntas que deslizan se queda sin rigidez | fuente; decisión de la propietaria. |
 | [038-05](#p-038-05) | Una resistencia residual a tracción nula con cohesión residual nula se rechaza | decisión de la propietaria. |
+| [040-03](#p-040-03) | Lo que se pide a OGR-GUI: Enter vacío, el error de una casilla y las cifras | decisión de la propietaria (enviar el pedido). |
 | [053-01](#p-053-01) | La roca diaclasada: un plano abierto conserva la cohesión y no recuerda su hueco | decisión de la propietaria. |
 
 ### Una fuente que falta (60)
@@ -296,6 +288,7 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [038-02](#p-038-02) | La membrana entre dos juntas que deslizan se queda sin rigidez | fuente; decisión de la propietaria. |
 | [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
 | [038-04](#p-038-04) | STR-06 con desplazamiento impuesto y buzamientos de 30° y 0° | fuente. |
+| [040-04](#p-040-04) | Valores típicos de la pérdida de volumen | fuente (Peck 1969; Mair et al. 1993). |
 | [053-03](#p-053-03) | Lo demás que la junta abierta dejó fuera | fuente; decisión de la propietaria. |
 
 ### Un caso de validación (52)
@@ -360,50 +353,25 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | Id | Qué | Depende de |
 |---|---|---|
 | [004-06](#p-004-06) | Un punto sobre la cuerda de un arco cuenta como fuera de la región | nada (solo tiempo). |
-| [007-07](#p-007-07) | Cancelar en mitad de una fase larga, sin probar en la ventana | nada (solo tiempo). |
-| [008-07](#p-008-07) | Cuántos incrementos repitió la caída frágil no llega al `.h5` | nada (solo tiempo). |
 | [010-11](#p-010-11) | El embalse en un lado que el nivel corta | nada (solo tiempo). |
 | [012-07](#p-012-07) | Una mutación sin escribir | nada (solo tiempo). |
 | [017-05](#p-017-05) | El caso 041 (SLP-36), comparación incompleta | caso de validación (k, k(ψ) y las condiciones no están documentados); nada (solo tiempo). |
 | [017-14](#p-017-14) | La sección de descarga con superficie libre no conserva la masa | nada; núcleo (kr por elemento). |
-| [018-12](#p-018-12) | La historia de un punto no admite las magnitudes del flujo | nada (solo tiempo). |
-| [018-15](#p-018-15) | Requisitos no funcionales sin cumplir | decisión de la propietaria; nada (solo tiempo). |
 | [021-06](#p-021-06) | Malla mapeada: limitaciones | nada (solo tiempo). |
 | [024-07](#p-024-07) | Probeta con las dos direcciones en deformación | nada. **Posiblemente resuelto en v0.0.138** (spec 030: «La referencia resuelve una fase sin ningún grado de libertad li… |
 | [028-01](#p-028-01) | RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas | decisión de la propietaria; después, nada (solo tiempo). |
 | [028-09](#p-028-09) | Historias en los revestimientos | nada (solo tiempo) y decisión de la propietaria. |
-| [029-01](#p-029-01) | Avisos del motor térmico en inglés | nada (solo tiempo). |
 | [031-10](#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | nada (solo tiempo) o decisión de la propietaria. |
 | [032-07](#p-032-07) | El banco sin correr: 19 casos «no medidos en esta versión» | nada (solo tiempo de máquina). |
 | [033-18](#p-033-18) | Kersten (1949) sin leer a fondo | nada (la fuente ya está; solo tiempo). |
-| [033-19](#p-033-19) | Diálogos térmicos sin validación en línea | nada (solo tiempo). |
 | [035-07](#p-035-07) | Requisitos no funcionales del borrador | nada (solo tiempo, cuando se abra). |
-| [037-01](#p-037-01) | El repaso de la guía de interfaz, componente a componente | nada (solo tiempo) y revisión manual. |
-| [037-03](#p-037-03) | La deformada no abre las juntas XFEM | decisión de la propietaria; nada (solo tiempo). |
-| [037-04](#p-037-04) | Transformaciones de contornos por clics | nada (solo tiempo). |
-| [037-05](#p-037-05) | Importar y exportar coordenadas en la tabla de un contorno | nada (solo tiempo). |
-| [036-11](#p-036-11) | La presión de cada punto de junta en el `.h5` | nada (solo tiempo). |
 | [REP-06](#p-rep-06) | Una junta XFEM que desliza en una onda armónica no termina | nada (solo tiempo). |
-| [REP-10](#p-rep-10) | La variación con la profundidad no convierte las unidades imperiales | nada (solo tiempo). |
 | [REP-11](#p-rep-11) | Las restricciones por defecto fijan también la superficie del terreno | nada (solo tiempo). |
 | [REP-12](#p-rep-12) | Los extremos de una junta que llega al contorno quedan cerrados por defecto | nada (solo tiempo). |
 | [REP-13](#p-rep-13) | Un desplazamiento impuesto solo en ux deja uy fijo | nada (solo tiempo). |
 | [REP-14](#p-rep-14) | La comprobación de movimientos libres trata como corte una junta con rigidez | nada (solo tiempo). |
-| [REP-15](#p-rep-15) | «Factors by Stage» enseña en blanco restricciones que actúan | nada (solo tiempo). |
-| [REP-16](#p-rep-16) | Los mensajes de la interfaz no dicen qué falta | nada (solo tiempo). |
-| [REP-17](#p-rep-17) | Diálogos más altos que la pantalla y formularios que se desplazan | nada (solo tiempo). |
-| [REP-18](#p-rep-18) | Dibujar y elegir | nada (solo tiempo). |
-| [REP-19](#p-rep-19) | Revestimientos e interfaces en la interfaz | nada (solo tiempo). |
-| [REP-20](#p-rep-20) | El agua y el tiempo, en un solo sitio | nada (solo tiempo). |
-| [REP-21](#p-rep-21) | Las unidades del proyecto en todas las magnitudes | nada (solo tiempo). |
-| [REP-22](#p-rep-22) | La ventana de resultados | nada (solo tiempo). |
-| [REP-23](#p-rep-23) | Fases y pilotes en la interfaz | nada (solo tiempo). |
-| [REP-24](#p-rep-24) | El cálculo y la cola | nada (solo tiempo). |
-| [REP-25](#p-rep-25) | Varios de la interfaz | nada (solo tiempo). |
 | [REP-26](#p-rep-26) | Interfaz estructural sobre un contorno de región, y retirarla en una fase | nada (solo tiempo). |
-| [REP-27](#p-rep-27) | Fases con un pilote | nada (solo tiempo). |
 | [REP-28](#p-rep-28) | Masa sin peso como carga en el dinámico | nada (solo tiempo). |
-| [REP-29](#p-rep-29) | El caudal de un pozo axisimétrico como el del anillo entero | nada (solo tiempo). |
 | [REP-32](#p-rep-32) | Los 11 SRF del programa de referencia en duda | nada (solo tiempo). |
 | [REP-33](#p-rep-33) | Las causas de los avisos de convergencia del programa de referencia | nada (solo tiempo). |
 | [REP-34](#p-rep-34) | STR-31: asientos del programa de referencia 1,4–1,7 veces los de FEM2D | nada (solo tiempo). |
@@ -415,6 +383,8 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [038-06](#p-038-06) | Borrar un material solo mira el de la primera fase | nada (solo tiempo). |
 | [038-07](#p-038-07) | Hoek-Brown frágil con m_g = 0 no termina en VER-STR-03 | nada (solo tiempo). |
 | [038-08](#p-038-08) | Dibujar una red de miles de juntas crece con el cuadrado | nada (solo tiempo). |
+| [040-01](#p-040-01) | El campo gravitatorio con la superficie real es lento | nada (solo tiempo). |
+| [040-02](#p-040-02) | La reducción de resistencia de EJ-UNS-01, sin medir | nada (repetirlo con el equipo libre). |
 | [053-02](#p-053-02) | Con ks = 0, una junta comprimida que entra con más corte del que resiste pierde la compresión | nada (solo tiempo). |
 
 ## Operativo (2026-12-16)
@@ -929,8 +899,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 005 — Resultados (v0.0.11)
 
 <a id="p-005-01"></a>
-#### 005-01. Datos de usuario por expresión, líneas de flujo de tensiones e isolíneas
+#### 005-01. Datos de usuario por expresión, líneas de flujo de tensiones e isolíneas (resuelto en spec 040, v0.0.207)
 
+- **Hecho (v0.0.207, 2027-01-01)**: las isolíneas ya estaban (`gui/interpret/drawn.py`). Las magnitudes por fórmula y las trayectorias de tensiones **se cierran sin hacer** (D30): ningún caso las pide, como recomendaba el plan de cierre. Para la revisión de la propietaria.
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: esas tres salidas en la interpretación.
 - **Por qué quedó fuera**: «Fuera de alcance». La 006 vuelve a dejarlas fuera.
@@ -940,8 +911,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 005 y 006 `spec.md`, «Fuera de alcance».
 
 <a id="p-005-02"></a>
-#### 005-02. Animación e informes en PDF o impresos
+#### 005-02. Animación e informes en PDF o impresos (resuelto en spec 040, v0.0.207)
 
+- **Hecho (v0.0.207, 2027-01-01)**: el informe se guarda en PDF (D31). Imprimir y animar **se cierran sin hacer**, como recomendaba el plan de cierre. Para la revisión de la propietaria.
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: animar los resultados, imprimir e informes en PDF.
 - **Por qué quedó fuera**: «Fuera de alcance». La 037 vuelve a dejar fuera «Imprimir y Page Setup (006 D7); animación y vídeo (otra spec si se pide)».
@@ -951,8 +923,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 005 `spec.md`, «Fuera de alcance»; 006 D7; `spec/completed/037-…/spec.md`, «Fuera de alcance».
 
 <a id="p-005-03"></a>
-#### 005-03. Tensiones normal y tangencial sobre la línea de una consulta
+#### 005-03. Tensiones normal y tangencial sobre la línea de una consulta (resuelto en spec 040, v0.0.207)
 
+- **Hecho (v0.0.207, 2027-01-01)**: Consulta > Tensión normal a una línea y Tensión tangencial a lo largo de una línea (`line_sigma_n`, `line_tau`), con JCZ (2.26) y (2.27) (D32).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: esas tensiones a lo largo de una consulta (I03 §7).
 - **Por qué quedó fuera**: «006, si las pide». La 006 las dejó fuera.
@@ -1011,8 +984,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 006 `spec.md`, D18, «Fuera de alcance» y «Fuentes por conseguir».
 
 <a id="p-006-02"></a>
-#### 006-02. Pérdida de volumen de la excavación
+#### 006-02. Pérdida de volumen de la excavación (resuelto en spec 040, v0.0.207)
 
+- **Hecho (v0.0.207, 2027-01-01)**: Consulta > Pérdida de volumen y la operación `volume_loss` (D33). No se cita ningún valor típico: las fuentes no se han conseguido ([040-04](#p-040-04)).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: calcular la pérdida de volumen de una excavación.
 - **Por qué quedó fuera**: «pide definir el área deformada: no es de la fase 1» (D17).
@@ -1213,8 +1187,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 007 `spec.md`, «Fuentes por conseguir».
 
 <a id="p-007-07"></a>
-#### 007-07. Cancelar en mitad de una fase larga, sin probar en la ventana
+#### 007-07. Cancelar en mitad de una fase larga, sin probar en la ventana (resuelto en spec 040, v0.0.205)
 
+- **Hecho (v0.0.205, 2027-01-01)**: un test cancela desde la ventana a mitad de una fase plástica larga (D22).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un test de la ventana que cancele en mitad de una fase plástica larga.
 - **Por qué quedó fuera**: en la 007 el modelo de usuario era elástico. La parada solo se prueba una capa más abajo (T13).
@@ -1329,8 +1304,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 008 D5 y D5 bis; CHANGELOG_v0.0.21; CHANGELOG_v0.0.22, «con mallas muy finas…».
 
 <a id="p-008-07"></a>
-#### 008-07. Cuántos incrementos repitió la caída frágil no llega al `.h5`
+#### 008-07. Cuántos incrementos repitió la caída frágil no llega al `.h5` (resuelto en spec 040, v0.0.207)
 
+- **Hecho (v0.0.207, 2027-01-01)**: cada fase guarda las repeticiones (`brittle_repeats`) y el informe las dice (D34).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: guardar `StageResult.repeats` con el resultado.
 - **Por qué quedó fuera**: «Anotado, sin hacer». No cambia el número.
@@ -2939,8 +2915,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D18 y «Fuera de alcance».
 
 <a id="p-018-12"></a>
-#### 018-12. La historia de un punto no admite las magnitudes del flujo
+#### 018-12. La historia de un punto no admite las magnitudes del flujo (resuelto en spec 040, v0.0.207)
 
+- **Hecho (v0.0.207, 2027-01-01)**: la historia de un punto admite el flujo y el calor, y su eje es el tiempo si todas las fases lo tienen (D35).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que la historia de un punto dé las magnitudes del flujo.
 - **Por qué quedó fuera**: «Sin cambio: no lo pide ningún caso».
@@ -2979,8 +2956,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Validación numérica» y D17.
 
 <a id="p-018-15"></a>
-#### 018-15. Requisitos no funcionales sin cumplir
+#### 018-15. Requisitos no funcionales sin cumplir (resuelto en spec 040, v0.0.202)
 
+- **Hecho (v0.0.202, 2027-01-01)**: la unidad de tiempo es la del proyecto (D5); lo dinámico sigue en segundos. EJ-UNS-01 se ha medido en parte (v0.0.205): 479 s de preparación y 14 fases resueltas a los 1247 s. La reducción de resistencia se paró por falta de memoria y queda sin medir ([040-02](#p-040-02)).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: las unidades de tiempo del proyecto (s, h, días) convertidas en un sitio; hoy el tiempo va fijo en segundos. Y que un transitorio largo como EJ-UNS-01 (cinco años) termine en un tiempo razonable; no consta medido.
 - **Por qué quedó fuera**: D2, «Stage.time, en segundos… las unidades del modelo son fijas».
@@ -4220,8 +4198,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `027-…/spec.md` (D27, D38); `CHANGELOG_v0.0.119.md`.
 
 <a id="p-027-04"></a>
-#### 027-04. Estadística de las juntas y exportación a Excel
+#### 027-04. Estadística de las juntas y exportación a Excel (resuelto en spec 040, v0.0.207)
 
+- **Hecho (v0.0.207, 2027-01-01)**: Estadística > Estadística de las juntas, y las tablas de los soportes en CSV (D36). Excel se cierra sin hacer: pedía una dependencia nueva.
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: La estadística de las juntas y la exportación a Excel.
 - **Por qué quedó fuera**: «I05 no las trata». Excel «sería una dependencia nueva».
@@ -4531,8 +4510,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 029 — Conducción de calor (`spec/completed/029-termico-conduccion/`)
 
 <a id="p-029-01"></a>
-#### 029-01. Avisos del motor térmico en inglés
+#### 029-01. Avisos del motor térmico en inglés (resuelto en spec 040, v0.0.203)
 
+- **Hecho (v0.0.203, 2027-01-01)**: los avisos del motor térmico se traducen (D11).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: traducir los avisos del motor térmico que salen en las notas.
 - **Por qué quedó fuera**: «Quedan anotados, sin hacer: los avisos del motor térmico salen en inglés en las notas (sin traducir)».
@@ -4542,8 +4522,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, cabecera del cierre.
 
 <a id="p-029-02"></a>
-#### 029-02. La ventana térmica no se ha revisado a mano
+#### 029-02. La ventana térmica no se ha revisado a mano (resuelto en spec 040, v0.0.208)
 
+- **Hecho (v0.0.208, 2027-01-01)**: vale la revisión en pantalla de la reproducción (D40). Sus defectos, corregidos en las partes C, D y G.
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: revisar en pantalla el menú Térmico, sus diálogos y la interpretación.
 - **Por qué quedó fuera**: «la ventana térmica no se ha revisado a mano, solo con los tests sin pantalla».
@@ -4693,8 +4674,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 030 — Deformación térmica (`spec/completed/030-termico-acoplado/`)
 
 <a id="p-030-01"></a>
-#### 030-01. Diálogos de la dilatación no revisados a mano
+#### 030-01. Diálogos de la dilatación no revisados a mano (resuelto en spec 040, v0.0.208)
 
+- **Hecho (v0.0.208, 2027-01-01)**: vale la revisión en pantalla de la reproducción (D40). Sus defectos, corregidos en la parte C.
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: revisar en pantalla los campos α.
 - **Por qué quedó fuera**: «Queda anotado, sin hacer: los diálogos de la dilatación, no revisados a mano, solo con los tests sin pantalla».
@@ -4947,8 +4929,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, cabecera; CHANGELOG_v0.0.142.
 
 <a id="p-031-14"></a>
-#### 031-14. La ventana XFEM no se ha revisado en pantalla
+#### 031-14. La ventana XFEM no se ha revisado en pantalla (resuelto en spec 040, v0.0.208)
 
+- **Hecho (v0.0.208, 2027-01-01)**: vale la revisión en pantalla de la reproducción (D40).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: revisar a mano la ventana XFEM.
 - **Por qué quedó fuera**: «sin revisión a mano en pantalla: solo los tests sin pantalla».
@@ -5381,8 +5364,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `00_LEEME.md`, §13 (fila de Kersten, 1949).
 
 <a id="p-033-19"></a>
-#### 033-19. Diálogos térmicos sin validación en línea
+#### 033-19. Diálogos térmicos sin validación en línea (resuelto en spec 040, v0.0.204)
 
+- **Hecho (v0.0.204, 2027-01-01)**: las casillas térmicas se validan mientras se escribe (D15).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: validar los campos mientras se escriben; hoy solo se valida al aceptar.
 - **Por qué quedó fuera**: «sin validación en línea: queda como estaba».
@@ -5833,8 +5817,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036, D7.
 
 <a id="p-036-11"></a>
-#### 036-11. La presión de cada punto de junta en el `.h5`
+#### 036-11. La presión de cada punto de junta en el `.h5` (resuelto en spec 040, v0.0.207)
 
+- **Hecho (v0.0.207, 2027-01-01)**: `joints/pressure` en el `.h5`, en Valores de las juntas, en su tabla y en su gráfica (D37).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: guardar y dibujar la presión del agua de cada punto de junta (hoy solo su σn efectiva).
 - **Por qué quedó fuera**: D13, «lo mínimo; la presión del terreno ya se ve».
@@ -5857,8 +5842,9 @@ Además de D19:
 ### Spec 037 — Interfaz al nivel de Slip2D (`spec/completed/037-interfaz-al-nivel-de-slip2d/`)
 
 <a id="p-037-01"></a>
-#### 037-01. El repaso de la guía de interfaz, componente a componente
+#### 037-01. El repaso de la guía de interfaz, componente a componente (resuelto en spec 040, v0.0.208)
 
+- **Hecho (v0.0.208, 2027-01-01)**: la lista de la guía, pasada por cada diálogo de la ventana y de Interpretar, con capturas. Lo que salió, corregido; el resultado, en `spec/completed/040-interfaz-y-resultados/lista-de-la-guia.md` (D40).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: pasar la lista de `guia-de-interfaz.md` por cada componente nuevo. Es el único criterio sin marcar.
 - **Por qué quedó fuera**: «sin repasar componente a componente (queda dicho al cerrarla)».
@@ -5879,8 +5865,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md, D18 y criterios; `propuesta-ogr-gui.md`; CHANGELOG_v0.0.155.
 
 <a id="p-037-03"></a>
-#### 037-03. La deformada no abre las juntas XFEM
+#### 037-03. La deformada no abre las juntas XFEM (resuelto en spec 040, v0.0.207)
 
+- **Hecho (v0.0.207, 2027-01-01)**: la deformada abre las juntas XFEM: cada parte de un elemento cortado, con sus nudos (D38).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: que la deformada abra las juntas XFEM. La malla guardada usa solo los nudos originales; abrirlas «exige subdividir los elementos cortados por sus caras».
 - **Por qué quedó fuera**: «La leyenda lo dice; queda para la propietaria».
@@ -5890,8 +5877,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md, D12 y cabecera; CHANGELOG_v0.0.154; tasks.md, T15–T17.
 
 <a id="p-037-04"></a>
-#### 037-04. Transformaciones de contornos por clics
+#### 037-04. Transformaciones de contornos por clics (resuelto en spec 040, v0.0.206)
 
+- **Hecho (v0.0.206, 2027-01-01)**: mover, copiar, girar y escalar con clics o escribiendo los valores (D26).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: mover, copiar, girar y escalar con el ratón. D10 dice «por clics o por valores» y solo se hizo por valores.
 - **Por qué quedó fuera**: «las transformaciones por valores; por clics, no».
@@ -5901,8 +5889,9 @@ Además de D19:
 - **Dónde está anotado**: tasks.md, nota de T9–T11; spec.md, D10.
 
 <a id="p-037-05"></a>
-#### 037-05. Importar y exportar coordenadas en la tabla de un contorno
+#### 037-05. Importar y exportar coordenadas en la tabla de un contorno (resuelto en spec 040, v0.0.206)
 
+- **Hecho (v0.0.206, 2027-01-01)**: las coordenadas se importan y exportan en CSV (D27).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: importar y exportar coordenadas. D10 pide la tabla «con importar, pegar y exportar»; `gui/dialogs/boundary_edit.py` solo tiene «Pegar».
 - **Por qué quedó fuera**: no está dicho. Es una diferencia que he visto comparando D10 con el código y con CHANGELOG_v0.0.152.
@@ -6098,6 +6087,52 @@ Además de D19:
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: `spec.md`, D10; `CHANGELOG_v0.0.197.md`.
 
+### Spec 040 — Interfaz y resultados (`spec/completed/040-interfaz-y-resultados/`)
+
+<a id="p-040-01"></a>
+#### 040-01. El campo gravitatorio con la superficie real es lento
+
+- **Plan**: sin spec asignada (anotada el 2027-01-01).
+- **Qué falta**: que `surface_field` (`model/water.py`) no corte con Shapely una vertical por cada punto de integración y tramo. En STR-31 son 113 de los 114 s de la preparación (I-45), y se hace dos veces: en la ventana y en el proceso del cálculo.
+- **Por qué quedó fuera**: cambia cómo se calcula el campo inicial, no la interfaz. La 040 solo quitó la congelación (D20).
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: la ventana prepara en otro hilo y se puede cancelar.
+- **Casos/fichas que lo piden**: STR-31, EJ-UNS-01 (479 s de preparación).
+- **Dónde está anotado**: 040 `spec.md`, «Revisión del 2027-01-01», y D20.
+
+<a id="p-040-02"></a>
+#### 040-02. La reducción de resistencia de EJ-UNS-01, sin medir
+
+- **Plan**: sin spec asignada (anotada el 2027-01-01).
+- **Qué falta**: cuánto tarda la reducción de resistencia de EJ-UNS-01. El proceso se quedó sin memoria con un solo trabajador, y lo dijo, que es lo previsto. Había otros programas abiertos.
+- **Por qué quedó fuera**: el equipo no tenía memoria libre al medirlo.
+- **Depende de**: nada (repetirlo con el equipo libre).
+- **Lo que ya hay**: las 14 fases, medidas: 479 s de preparación y 1247 s hasta la última.
+- **Casos/fichas que lo piden**: EJ-UNS-01.
+- **Dónde está anotado**: 018-15; `CHANGELOG_v0.0.205.md`.
+
+<a id="p-040-03"></a>
+#### 040-03. Lo que se pide a OGR-GUI: Enter con la línea vacía, el error de una casilla y las cifras significativas
+
+- **Plan**: el pedido a OGR-GUI (`spec/pedidos/pedido-ogr-gui-2026-12-17.md`, puntos 3 a 5), sin enviar.
+- **Qué falta**: que las tres cosas estén en OGR-GUI y FEM2D quite su solución local.
+- **Por qué quedó fuera**: lo genérico con Qt se cambia solo en OGR-GUI, y el pedido lo envía la propietaria.
+- **Depende de**: decisión de la propietaria (enviarlo).
+- **Lo que ya hay**: las tres funcionan aquí con su alternativa (D4, D15, D23 y D28).
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: 040, D41.
+
+<a id="p-040-04"></a>
+#### 040-04. Valores típicos de la pérdida de volumen
+
+- **Plan**: espera sus fuentes, por la biblioteca.
+- **Qué falta**: decir junto a la pérdida de volumen con qué se compara. Peck (1969) y Mair et al. (1993) están por conseguir.
+- **Por qué quedó fuera**: no se cita lo que no se ha leído (`AGENTS.md`).
+- **Depende de**: fuente.
+- **Lo que ya hay**: la pérdida, con su definición escrita en la ventana.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: 040, D33 y duda 6.
+
 ### Spec 053 — La junta que se abre y se cierra (`spec/completed/053-junta-que-se-abre/`)
 
 <a id="p-053-01"></a>
@@ -6264,8 +6299,9 @@ Además de D19:
 
 <a id="p-rep-10"></a>
 
-#### REP-10. La variación con la profundidad no convierte las unidades imperiales
+#### REP-10. La variación con la profundidad no convierte las unidades imperiales (resuelto en spec 040, v0.0.202)
 
+- **Hecho (v0.0.202, 2027-01-01)**: se convierten (D3). Un modelo imperial con datum guardado antes de la v0.0.202 lleva el número mal leído: hay que volver a escribirlo.
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Variation with Depth guarda el datum y la tasa sin convertir en un modelo imperial (I-73).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6319,8 +6355,9 @@ Además de D19:
 
 <a id="p-rep-15"></a>
 
-#### REP-15. «Factors by Stage» enseña en blanco restricciones que actúan
+#### REP-15. «Factors by Stage» enseña en blanco restricciones que actúan (resuelto en spec 040, v0.0.202)
 
+- **Hecho (v0.0.202, 2027-01-01)**: la tabla enseña lo que actúa, con «sí» o «no» en la celda (D6).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Factors by Stage enseña en blanco restricciones que actúan (I-23).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6330,8 +6367,9 @@ Además de D19:
 
 <a id="p-rep-16"></a>
 
-#### REP-16. Los mensajes de la interfaz no dicen qué falta
+#### REP-16. Los mensajes de la interfaz no dicen qué falta (resuelto en spec 040, v0.0.203)
 
+- **Hecho (v0.0.203, 2027-01-01)**: los mensajes dicen todos los problemas, dónde y cómo se arreglan (D7–D10).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Los mensajes no dicen qué falta (la API sí lo dice): hallazgos I-14, I-32, I-41, I-42, I-63, I-64, I-66, I-68, I-70, I-71, I-75, I-84.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6342,8 +6380,9 @@ Además de D19:
 
 <a id="p-rep-17"></a>
 
-#### REP-17. Diálogos más altos que la pantalla y formularios que se desplazan
+#### REP-17. Diálogos más altos que la pantalla y formularios que se desplazan (resuelto en spec 040, v0.0.204)
 
+- **Hecho (v0.0.204, 2027-01-01)**: todos los diálogos caben en 640 px, y un test los mide (D12).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Diálogos más altos que la pantalla y formularios que se desplazan: hallazgos I-05, I-52, I-74, I-80, I-88, I-34.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6354,8 +6393,9 @@ Además de D19:
 
 <a id="p-rep-18"></a>
 
-#### REP-18. Dibujar y elegir
+#### REP-18. Dibujar y elegir (resuelto en spec 040, v0.0.206)
 
+- **Hecho (v0.0.206, 2027-01-01)**: el teclado al dibujar, lo que se va a tomar resaltado y la vuelta entera (D23–D25). I-13 e I-26 no se reproducen; la I-26 tiene ahora un test.
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Dibujar y elegir: hallazgos I-04, I-02, I-03, I-18, I-12, I-27, I-76, I-85, I-28, I-13.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6366,8 +6406,9 @@ Además de D19:
 
 <a id="p-rep-19"></a>
 
-#### REP-19. Revestimientos e interfaces en la interfaz
+#### REP-19. Revestimientos e interfaces en la interfaz (resuelto en spec 040, v0.0.206)
 
+- **Hecho (v0.0.206, 2027-01-01)**: la vuelta entera de un contorno cerrado, los componentes desde su primera columna y los pilotes en las unidades del proyecto (D16, D25).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Revestimientos e interfaces: hallazgos I-25, I-26, I-37, I-66, I-67, I-80, I-81, I-82.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6378,8 +6419,9 @@ Además de D19:
 
 <a id="p-rep-20"></a>
 
-#### REP-20. El agua y el tiempo, en un solo sitio
+#### REP-20. El agua y el tiempo, en un solo sitio (resuelto en spec 040, v0.0.205)
 
+- **Hecho (v0.0.205, 2027-01-01)**: una sola tabla de fases y el agua en Definir materiales (D18, D19).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: El agua y el tiempo en un solo sitio: hallazgos I-49, I-50, I-54, I-56, I-58, I-77, I-78.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6390,8 +6432,9 @@ Además de D19:
 
 <a id="p-rep-21"></a>
 
-#### REP-21. Las unidades del proyecto en todas las magnitudes
+#### REP-21. Las unidades del proyecto en todas las magnitudes (resuelto en spec 040, v0.0.202)
 
+- **Hecho (v0.0.202, 2027-01-01)**: todas las magnitudes, en las unidades del proyecto (D4).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Unidades: hallazgos I-72, I-73, I-35, I-59.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6402,8 +6445,9 @@ Además de D19:
 
 <a id="p-rep-22"></a>
 
-#### REP-22. La ventana de resultados
+#### REP-22. La ventana de resultados (resuelto en spec 040, v0.0.207)
 
+- **Hecho (v0.0.207, 2027-01-01)**: la leyenda, el encuadre, los puntos escritos, los grupos de magnitudes y los ejes con unidad (D28, D29). I-11 ya estaba resuelto. I-39 no se reproduce: Interpretar no dibuja las marcas del campo.
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Interpret: hallazgos I-07, I-08, I-09, I-11, I-38, I-39, I-53, I-57.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6414,8 +6458,9 @@ Además de D19:
 
 <a id="p-rep-23"></a>
 
-#### REP-23. Fases y pilotes en la interfaz
+#### REP-23. Fases y pilotes en la interfaz (resuelto en spec 040, v0.0.205)
 
+- **Hecho (v0.0.205, 2027-01-01)**: las fases se insertan y se borran con pilotes e interfaces, y preparar el cálculo no congela la ventana (D17, D20). La lentitud que había debajo, en [040-01](#p-040-01).
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Fases y pilotes: hallazgos I-44, I-24, I-45, I-48.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6426,8 +6471,9 @@ Además de D19:
 
 <a id="p-rep-24"></a>
 
-#### REP-24. El cálculo y la cola
+#### REP-24. El cálculo y la cola (resuelto en spec 040, v0.0.205)
 
+- **Hecho (v0.0.205, 2027-01-01)**: el progreso, la cola con su nombre y la ventana que vuelve al frente (D21). I-43 e I-65 no se reproducen.
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Cálculo y cola: hallazgos I-17, I-20, I-43, I-51, I-65.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6438,8 +6484,9 @@ Además de D19:
 
 <a id="p-rep-25"></a>
 
-#### REP-25. Varios de la interfaz
+#### REP-25. Varios de la interfaz (resuelto en spec 040, v0.0.208)
 
+- **Hecho (v0.0.208, 2027-01-01)**: uno a uno (D39). I-01 (Archivo > Nuevo no pregunta) se queda como está: el modelo nace con los valores de Slip2D, a la vista en Ajustes del proyecto.
 - **Plan (2026-12-17)**: spec 040, interfaz y resultados (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Varios: hallazgos I-06, I-10, I-16, I-21, I-22, I-29, I-30, I-33, I-46, I-47, I-86, I-87.
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6461,8 +6508,9 @@ Además de D19:
 
 <a id="p-rep-27"></a>
 
-#### REP-27. Fases con un pilote
+#### REP-27. Fases con un pilote (resuelto en spec 040, v0.0.205)
 
+- **Hecho (v0.0.205, 2027-01-01)**: era el mismo fallo que I-44: pilotes e interfaces siguen a las fases (D17).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Fases con un pilote (I-44).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6483,8 +6531,9 @@ Además de D19:
 
 <a id="p-rep-29"></a>
 
-#### REP-29. El caudal de un pozo axisimétrico como el del anillo entero
+#### REP-29. El caudal de un pozo axisimétrico como el del anillo entero (resuelto en spec 040, v0.0.202)
 
+- **Hecho (v0.0.202, 2027-01-01)**: el valor ya era el del anillo; ahora lo dice su rótulo (D4).
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Caudal de un pozo axisimétrico como el del anillo entero (I-59).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).

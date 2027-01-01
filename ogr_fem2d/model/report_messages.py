@@ -266,6 +266,8 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.solution.old",
           "steps: {steps}; cuts: {cuts}; tolerance: {tolerance} (the version that wrote these "
           "results did not keep the increments)"),
+    _spec("fem.report.brittle_repeats",
+          "{stage}: increments repeated by the brittle drop"),
     _spec("fem.report.apex_no_dilatancy", "{stage}: apex without dilatancy"),
     _spec("fem.report.apex_no_dilatancy.value",
           "{points} points in tension at the Mohr-Coulomb apex with psi = 0: they expand although "

@@ -346,6 +346,9 @@ class StageOutcome:
     #: the points that ended the stage at the Mohr-Coulomb apex with psi = 0
     #: (spec 038, RF-4; mohr_coulomb.apex_without_dilatancy)
     apex_without_dilatancy: int = 0
+    #: the increments solved again because points of a brittle law had reached
+    #: their peak (spec 008, D5 bis; ``solver.Result.repeats``; spec 040, D34)
+    repeats: int = 0
 
 
 def axis_nodes(m: EngineModel) -> tuple[int, ...]:
@@ -1691,6 +1694,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             apex_without_dilatancy=mc.apex_without_dilatancy(
                 [law_at(m.materials[new_material[m.point_element(g)]], g) for g in points],
                 result.stresses, result.states, result.modes),
+            repeats=result.repeats,
             **construction, **extra, **water_outcome())
         supports = _support_forces(outcome, base)
         yield outcome

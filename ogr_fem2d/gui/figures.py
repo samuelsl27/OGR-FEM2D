@@ -76,10 +76,10 @@ def copy(widget) -> str:
 
 def ask(parent) -> tuple[Optional[str], Optional[int]]:
     """The path and the width of the image, asked (None, None if cancelled)."""
-    from PySide6.QtWidgets import QFileDialog, QInputDialog
+    from PySide6.QtWidgets import QInputDialog
     from ogr_ui.i18n import tr
-    path, _f = QFileDialog.getSaveFileName(parent, tr("Export Image"), "",
-                                           tr("PNG image (*.png)"))
+    from . import files
+    path = files.ask_save(parent, tr("Export Image"), tr("PNG image (*.png)"))
     if not path:
         return None, None
     width, ok = QInputDialog.getInt(parent, tr("Export Image"), tr("Width in pixels:"),

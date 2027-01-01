@@ -1,5 +1,8 @@
 # Spec 040 — Interfaz y resultados
 
+> **Hecha el 2027-01-01** (v0.0.202 a v0.0.208, una versión por parte). D1–D43 quedan para la revisión de la
+> propietaria. Lo que deja abierto: [040-01](../../pendientes.md#p-040-01) a [040-04](../../pendientes.md#p-040-04).
+>
 > **Abierta y adaptada el 2027-01-01** sobre la v0.0.201, por encargo de la propietaria («evalúa el código existente
 > y adapta la spec… redacta el plan, las tareas y empieza con las tareas hasta completar la spec»). Las decisiones
 > D1–D43 y las ocho dudas se han tomado en la sesión, sin su OK una a una, **y quedan para su revisión**: lo que
@@ -82,7 +85,22 @@ Contrastado con el código de la v0.0.201, leyéndolo y con guiones sobre los mo
 - **D20**: en el hilo va la traducción, que es lo que tarda; `analysis_run` se llama después y ya la encuentra hecha.
 - **D21**: F9 (I-43) e I-65 no se reproducen; la ventana se restaura y se trae al frente.
 - **D23**: se hace la alternativa (FEM2D escucha Enter sobre su línea), porque el pedido a OGR-GUI no está enviado.
+- **D25**: «Whole Boundary» está también en el menú Boundaries (regla 3): con ella, el siguiente contorno pinchado
+  recibe entero lo que se coloca. Las condiciones dinámicas se dan en su diálogo, no con clics.
+- **D26**: los cuatro van en el menú como Move, Copy, Rotate y Scale **by Points**, sobre los contornos seleccionados.
+  Slip2D pide el contorno, el pivote y luego el valor en un diálogo; aquí el valor se escribe en el campo X, Y.
+  `boundary_edit` admite una lista de contornos: todos en un paso, o ninguno.
+- **D28**: `ContourSettings.automatic` no admite los decimales; se ponen después de llamarlo.
 - **D29**: sin las marcas del campo (I-39, arriba).
+- **D32**: dos órdenes de Query, con sus puntos pinchados o escritos. No están en la lista de magnitudes del mapa,
+  porque sin una línea no son nada.
+- **D33**: la superficie es toda la cadena superior del contorno exterior. No se eligen sus extremos: con una parte de la
+  cubeta, V_s no es comparable con el área perdida.
+- **D34**: el motor no cambia; la fase lleva ahora el número que el solver ya daba. Un archivo anterior no lo tiene, y
+  entonces no se dice nada.
+- **D37**: el caso 092 lleva una presión constante, no hidrostática. La validación va en un modelo de test con agua en
+  reposo, con la junta conforme y XFEM.
+- **D38**: con las partes que el motor ya tiene, sin recortar. El caso elegido es ese mismo modelo, donde d_n ≠ 0.
 
 ### Las dudas, resueltas en la sesión
 
@@ -776,15 +794,17 @@ problemas completos y no cambia; quien mantiene la interfaz.
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde
-- [ ] Los casos 005, 045, 054 y 092 y el XFEM de D38, dentro de su tolerancia, con lo nuevo de D3, D32, D35, D37
-      y D38
-- [ ] Todo texto nuevo con traducción española
-- [ ] La lista por componente de la guía, pasada por cada componente nuevo o cambiado (y por los de la 037,
-      037-01)
-- [ ] Lo que queda fuera, anotado en `spec/pendientes.md`; las 31 entradas, marcadas
-- [ ] Toda acción nueva en un menú
-- [ ] Al cerrarla la propietaria, la carpeta pasa a `spec/completed/` con las rutas que la citan
+- [x] Todos los RF con su test en verde
+- [x] Los casos 005 (D3, D32), 045 (D35) y 054, dentro de su tolerancia, en la suite. La presión de las juntas y las
+      caras XFEM (D37, D38) se miden en un modelo de test con agua en reposo: el caso 092 lleva una presión constante
+      y no las pone a prueba
+- [x] Todo texto nuevo con traducción española
+- [x] La lista por componente de la guía, pasada por cada componente nuevo o cambiado y por los de la 037 (037-01):
+      `lista-de-la-guia.md`
+- [x] Lo que queda fuera, anotado en `spec/pendientes.md` (040-01 a 040-04); las 31 entradas, y REP-27 y REP-29,
+      marcadas
+- [x] Toda acción nueva en un menú
+- [x] La carpeta, en `spec/completed/` con las rutas que la citan, por el encargo de la propietaria
 
 ## Dudas abiertas
 

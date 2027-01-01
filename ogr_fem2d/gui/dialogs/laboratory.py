@@ -29,7 +29,7 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from PySide6.QtCore import QSize
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
                                QGroupBox, QHBoxLayout, QHeaderView, QLabel, QPushButton,
                                QSpinBox, QTableWidget, QVBoxLayout)
 
@@ -38,7 +38,7 @@ from ogr_ui.i18n import tr
 
 from ...model import laboratory as lab
 from ...model import model as md
-from .. import units
+from .. import files, units
 from .fields import DecimalBox, Number
 from .frame import fit
 
@@ -118,6 +118,8 @@ class LaboratoryDialog(QDialog):
         self.preset_target.setDecimals(5)
         self.preset_target.setRange(-1e9, 1e9)
         self.preset_target.setValue(0.02)
+        self.preset.setAccessibleName(tr("Named test"))
+        self.preset_target.setAccessibleName(tr("Axial target"))
         self.add_preset = QPushButton(tr("Add Named Leg"))
         self.add_preset.clicked.connect(self.add_named)
         row.addWidget(self.preset, 2)
@@ -139,6 +141,7 @@ class LaboratoryDialog(QDialog):
         row = QHBoxLayout()
         self.calculate_button = QPushButton(tr("Calculate"))
         self.calculate_button.clicked.connect(self.calculate)
+        self.calculate_button.setDefault(True)                  # what Enter does
         row.addWidget(self.calculate_button)
         self.curve_buttons = {}
         for key, title, _x, _y in CURVES:
@@ -147,7 +150,7 @@ class LaboratoryDialog(QDialog):
             self.curve_buttons[key] = b
             row.addWidget(b)
         self.export_button = QPushButton(tr("Export..."))
-        self.export_button.clicked.connect(self.export)
+        self.export_button.clicked.connect(lambda _c=False: self.export())
         row.addWidget(self.export_button)
         lay.addLayout(row)
         self.status = QLabel(tr("Define the legs and press Calculate."))
@@ -234,6 +237,23 @@ class LaboratoryDialog(QDialog):
                     element=self.element.currentData(),
                     shear="free" if self.free_shear.isChecked() else "held")
 
+    def restore(self, kept: dict) -> None:
+        """The test of ``arguments``, back in the boxes (spec 040, D39): the
+        last one of this model, while its window is open. A material that is
+        no longer there leaves the first."""
+        for box, key in ((self.material, "material"), (self.analysis, "analysis"),
+                         (self.level, "level"), (self.element, "element")):
+            k = box.findData(kept[key])
+            if k >= 0:
+                box.setCurrentIndex(k)
+        self.sigma0.set(kept["sigma0"])
+        self.free_shear.setChecked(self.free_shear.isEnabled() and kept["shear"] == "free")
+        self.table.setRowCount(0)
+        for g in kept["legs"]:
+            self.append(lab.LabLeg(g["lateral"], g["lateral_value"], g["axial"],
+                                   g["axial_value"], g["steps"]))
+        self._show_done(False)
+
     # ------------------------------------------------------------ the run
     def calculate(self) -> bool:
         got, refused = self._do("laboratory_run", **self.arguments())
@@ -298,8 +318,7 @@ class LaboratoryDialog(QDialog):
 
     def export(self, path: Optional[str] = None) -> bool:
         if path is None:
-            path, _f = QFileDialog.getSaveFileName(self, tr("Export the Test"), "",
-                                                   tr("CSV table (*.csv)"))
+            path = files.ask_save(self, tr("Export the Test"), tr("CSV table (*.csv)"))
         if not path:
             return False
         _got, refused = self._do("laboratory_run", path=path, overwrite=True, **self.arguments())

@@ -146,6 +146,9 @@ class TestTheInterpretation:
     def test_in_spanish_with_a_point(self):
         with _Open() as o:
             win = o.w.interpret_window
+            # the settlements: the legend has the decimals its range asks for, and
+            # stresses of tens of MPa have none (v0.0.207, spec 040, D28)
+            win.set_quantity("u_y")
             english = win.value_at(7.25, -3.0)
             labels_en = list(win.legend._labels)
             qw_en = win.query_line(LINE, 5)

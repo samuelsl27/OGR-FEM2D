@@ -31,7 +31,7 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from PySide6.QtCore import QSize
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                                QFormLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
                                QLineEdit, QListWidget, QPushButton, QRadioButton,
                                QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout)
@@ -40,7 +40,7 @@ from ogr_ui.i18n import tr
 
 from ...model import dynamic as mdy
 from ...model import model as md
-from .. import units
+from .. import files, units
 from .fields import DecimalBox, KeptBox
 from .fields import PointsEdit
 from .frame import Unapplied, fit, not_a_number
@@ -272,7 +272,7 @@ class TimeFunctionsDialog(Unapplied, QDialog):
         left = QVBoxLayout()
         self.list = QListWidget()
         left.addWidget(self.list, 1)
-        for text, slot in ((tr("New"), self.new), (tr("Import Record..."), self.import_record),
+        for text, slot in ((tr("New"), self.new), (tr("Import Record..."), lambda _c=False: self.import_record()),
                            (tr("Delete"), self.delete)):
             b = QPushButton(text)
             b.clicked.connect(slot)
@@ -287,6 +287,7 @@ class TimeFunctionsDialog(Unapplied, QDialog):
         form.addRow(tr("Name"), self.name)
         form.addRow(tr("Kind"), self.kind)
         self.points = PointsEdit("t", tr("value"))
+        self.points.setPlaceholderText("0 1\n1 1")
         self.points.setToolTip(tr("One point per line: the time and the value, from t = 0."))
         self.points_label = QLabel()
         form.addRow(self.points_label, self.points)
@@ -353,7 +354,7 @@ class TimeFunctionsDialog(Unapplied, QDialog):
         return functions[k] if 0 <= k < len(functions) else None
 
     def _show(self, _row=None) -> None:
-        f = self.current() or md.TimeFunction("")
+        f = self.current() or md.TimeFunction("", points=())
         self._shown = f.id or None
         self.time, unit = self.time_unit()
         self.points_label.setText(tr("Points (t in %s, value)") % unit)
@@ -416,23 +417,23 @@ class TimeFunctionsDialog(Unapplied, QDialog):
         return err
 
     def new(self) -> Optional[str]:
+        """An empty function (I-87): Apply adds it to the model. Until
+        v0.0.207 it was born with the points of one that changes nothing."""
         if not self.settle():
             return None
-        got, err = self._said("time_function_set", kind=md.FUNCTION_TABLE,
-                              points=[[0.0, 1.0], [1.0, 1.0]])
-        self.notes.setText(err or "")
-        if not err:
-            self.fill(got["function"])
-        return err
+        self._row(-1)
+        self._show()
+        self.notes.setText(tr("A new function: write it and press Apply."))
+        self.points.setFocus()
+        return None
 
     def import_record(self, path: Optional[str] = None, quantity: str = "acceleration",
                       unit: str = "g", dt: Optional[float] = None) -> Optional[str]:
         if not self.settle():
             return None
         if path is None:
-            path, _f = QFileDialog.getOpenFileName(self, tr("Import Record"), "",
-                                                   tr("Text (*.txt *.csv *.dat *.acc *.at2);;"
-                                                      "Any file (*)"))
+            path = files.ask_open(self, tr("Import Record"),
+                                  tr("Text (*.txt *.csv *.dat *.acc *.at2);;Any file (*)"))
             if not path:
                 return None
         got, err = self._said("time_function_import", path=path, quantity=quantity, unit=unit,
@@ -828,6 +829,7 @@ class NaturalFrequenciesDialog(QDialog):
         form.addRow(tr("Frequencies"), self.n)
         lay.addLayout(form)
         go = QPushButton(tr("Calculate"))
+        go.setDefault(True)                                     # what Enter does
         go.clicked.connect(self.calculate)
         lay.addWidget(go)
         self.table = QTableWidget(0, 5)

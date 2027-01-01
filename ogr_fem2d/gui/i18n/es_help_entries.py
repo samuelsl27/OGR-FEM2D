@@ -440,4 +440,24 @@ ES = {
         'Todas las fases en una tabla: su nombre, su tiempo en la unidad del proyecto, consolidación y dinámica; insertar antes o después, y borrar.',
     'Lists everything the model still needs before it can be calculated, with the menu where each thing is put right, and the warnings that do not stop it.':
         'Enumera todo lo que le falta al modelo para poder calcularse, con el menú donde se arregla cada cosa, y los avisos que no lo impiden.',
+    'Moves the boundaries selected from a base point to another, clicked or typed.':
+        'Mueve los contornos seleccionados de un punto base a otro, pinchados o escritos.',
+    'Copies the boundaries selected from a base point to another, clicked or typed.':
+        'Copia los contornos seleccionados de un punto base a otro, pinchados o escritos.',
+    'Turns the boundaries selected about a pivot: type the angle, or click a point and the angle is that of the line to it.':
+        'Gira los contornos seleccionados alrededor de un pivote: escriba el ángulo, o pinche un punto y el ángulo es el de la línea hasta él.',
+    'Scales the boundaries selected about a pivot by the factor typed in the X, Y field.':
+        'Escala los contornos seleccionados respecto a un pivote, con el factor escrito en el campo X, Y.',
+    'While a restraint, a load, a condition or a liner is being placed: the next boundary clicked takes it on its whole length.':
+        'Mientras se coloca una restricción, una carga, una condición o un revestimiento: el siguiente contorno pinchado lo recibe en toda su longitud.',
+    'Draws the total head of the flow of the stage.':
+        'Dibuja la altura total del flujo de la fase.',
+    'The normal stress on the plane of a line picked, along it.':
+        'La tensión normal al plano de una línea elegida, a lo largo de ella.',
+    'The shear stress on the plane of a line picked, along it.':
+        'La tensión tangencial en el plano de una línea elegida, a lo largo de ella.',
+    'The settlement volume of the surface over the area of an excavation.':
+        'El volumen de asiento de la superficie entre el área de una excavación.',
+    'The statistics of the stresses and the jumps of the joints.':
+        'La estadística de las tensiones y los saltos de las juntas.',
 }

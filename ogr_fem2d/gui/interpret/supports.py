@@ -28,12 +28,12 @@ from typing import Callable
 
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
-                               QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton,
+                               QHBoxLayout, QHeaderView, QLabel, QPushButton,
                                QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from ogr_ui.i18n import tr
 
-from .. import units
+from .. import files, units
 from ..dialogs.frame import fit
 
 #: the numbers each kind charts: (column, its name)
@@ -43,7 +43,7 @@ QUANTITIES = {
     "bolts": (("N", "Axial force N per bolt (tension positive)"),),
     "joints": (("sigma_n", "Normal stress sigma_n (compression positive)"),
                ("tau", "Shear stress tau"), ("d_n", "Normal jump d_n (opening positive)"),
-               ("d_s", "Shear jump d_s")),
+               ("d_s", "Shear jump d_s"), ("pressure", "Pressure of the water inside")),
     "links": (("N", "Axial force N (tension positive)"), ("strain", "Strain")),
 }
 #: the magnitude (``units.measure``) of the columns of the tables (spec 040, D4)
@@ -51,7 +51,7 @@ MEASURES = {**{key: "length" for key in ("x0", "y0", "x1", "y1", "x", "y", "s", 
                                          "s_end", "d_n", "d_s", "plastic_slip")},
             **{key: "force_rate" for key in ("N_start", "V_start", "N_end", "V_end", "N")},
             "M_start": "moment_rate", "M_end": "moment_rate",
-            "sigma_n": "pressure", "tau": "pressure"}
+            "sigma_n": "pressure", "tau": "pressure", "pressure": "pressure"}
 
 
 def column_measure(kind: str, key: str) -> str:
@@ -126,10 +126,10 @@ class SupportsDialog(QDialog):
             self.quantity.addItem(self._titled(text, key), key)
         row.addWidget(self.quantity, 1)
         self.axis = QComboBox()
-        self.axis.addItem(tr("against the distance"), "s")
+        self.axis.addItem(self._titled("against the distance", "s"), "s")
         if self.kind != "bolts":
-            self.axis.addItem(tr("against x"), "x")
-            self.axis.addItem(tr("against y"), "y")
+            self.axis.addItem(self._titled("against x", "x"), "x")
+            self.axis.addItem(self._titled("against y", "y"), "y")
         for key, text in QUANTITIES[self.kind]:
             self.axis.addItem(tr("against %s") % self._titled(text, key), key)
         row.addWidget(self.axis, 1)
@@ -145,7 +145,7 @@ class SupportsDialog(QDialog):
         self.evolution_button = QPushButton(tr("Through the Stages..."))
         self.evolution_button.clicked.connect(self.evolution)
         self.export_button = QPushButton(tr("Export..."))
-        self.export_button.clicked.connect(self.export)
+        self.export_button.clicked.connect(lambda _c=False: self.export())
         for w in (self.chart_button, QLabel(tr("At s =")), self.at, self.evolution_button,
                   self.export_button):
             buttons_row.addWidget(w)
@@ -250,7 +250,7 @@ class SupportsDialog(QDialog):
 
     def export(self, path: str | None = None) -> bool:
         if path is None:
-            path, _f = QFileDialog.getSaveFileName(self, tr("Export"), "", tr("CSV (*.csv)"))
+            path = files.ask_save(self, tr("Export"), tr("CSV (*.csv)"))
             if not path:
                 return False
         _got, why = self._call("support_table", kind=self.kind, stage=self.got["stage"],

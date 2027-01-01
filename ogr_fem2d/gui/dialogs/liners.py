@@ -366,6 +366,8 @@ class LinersDialog(QDialog):
         lay.addWidget(self.table, 1)
         self.message = QLabel("")
         self.message.setWordWrap(True)
+        if not m.liners:
+            self.message.setText(tr("No liners: Support > Add Liner."))
         lay.addWidget(self.message)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Apply
                                    | QDialogButtonBox.StandardButton.Close)

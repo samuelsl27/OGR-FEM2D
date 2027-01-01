@@ -209,6 +209,7 @@ class TestTheConditions:
             dlg = o.w.thermal_conditions_dialog()
             dlg.table.setCurrentCell(n, 0)
             dlg._delete()
+            dlg._accept()                       # v0.0.208: deleted on OK (spec 040, I-86)
             assert len(o.model.thermal_conditions) == n
             del m
 

@@ -1468,8 +1468,6 @@ ES = {
         'Ángulo de K1 desde x (antihorario)',
     'Compute Flow Only':
         'Calcular solo el flujo',
-    'Delete the condition selected':
-        'Borrar la condición seleccionada',
     'Delete the section selected':
         'Borrar la sección seleccionada',
     'Discharge Sections':
@@ -1514,8 +1512,6 @@ ES = {
         'Tabla del usuario',
     'The flow is solved on the mesh: Mesh > Discretize and Mesh.':
         'El flujo se resuelve sobre la malla: Malla > Discretizar y mallar.',
-    'The flow of every stage, without the stresses and without writing the results: draw its fields from the calculation.':
-        'El flujo de cada fase, sin las tensiones y sin escribir los resultados: sus campos se dibujan desde el cálculo.',
     'The permeability of a material for the flow. Every material in the flow of a stage needs its Ks, which has no default.':
         'La permeabilidad de un material para el flujo. Todo material en el flujo de una fase necesita su Ks, que no tiene valor por defecto.',
     'There are no flow conditions: Groundwater > Add Flow Condition.':
@@ -2779,8 +2775,6 @@ ES = {
     'Export Data': 'Exportar los datos',
     'Chart in Every Stage...': 'Gráfico en todas las fases...',
     'Query in Every Stage': 'Consulta en todas las fases',
-    'XFEM joints: the deformed shape does not open them (each cut element is drawn whole, with its own nodes)':
-        'Juntas XFEM: la deformada no las abre (cada elemento cortado se dibuja entero, con sus propios nudos)',
     # spec 037 (D19): the stages, the units of time and permeability, duplicate
     'Stages...': 'Fases...',
     'Insert Before': 'Insertar antes',
@@ -2974,8 +2968,6 @@ ES = {
         'Flujo de calor en un vértice (W por metro, del anillo entero en axisimetría; positivo hacia el terreno)',
     'N and V kN/m, M kN m/m, distances m': 'N y V en kN/m, M en kN m/m, distancias en m',
     'N kN per bolt, distances m': 'N en kN por bulón, distancias en m',
-    'sigma_n and tau kPa, d_n, d_s and distances m':
-        'sigma_n y tau en kPa, d_n, d_s y distancias en m',
     'N kN/m (per metre out of the plane), strain -, distances m':
         'N en kN/m (por metro fuera del plano), deformación -, distancias en m',
     "N compression positive; M positive pulls the face on the right of the liner's direction; V = dM/ds; at a node between two beams N and V on the bisector":
@@ -3057,4 +3049,70 @@ ES = {
     'Hydraulic property: not given; the flow needs it':
         'Propiedad hidráulica: sin dar; el flujo la necesita',
     'Suction in the effective stress: %s': 'Succión en la tensión efectiva: %s',
+    'Flow of the Stage': 'Flujo de la fase',
+    'The flow of the stage shown. Its fields: Flow > Total Head, and the group Flow of the list of quantities.':
+        'El flujo de la fase que se muestra. Sus campos: Flujo > Altura total, y el grupo Flujo de la lista de magnitudes.',
+    'The flow of every stage, without the stresses. Nothing is written: to see its fields, Analysis > Compute, and then Flow > Total Head in Interpret.':
+        'El flujo de cada fase, sin las tensiones. No se escribe nada: para ver sus campos, Análisis > Calcular y después Flujo > Altura total en Interpretar.',
+    'Total Head': 'Altura total',
+    'For the points of a query: start one in Query.':
+        'Para los puntos de una consulta: empiece una en Consulta.',
+    'This model has no flow: Water > Flow Settings, then Compute.':
+        'Este modelo no tiene flujo: Agua > Ajustes del flujo y después Calcular.',
+    'Also drawn: %s': 'También se dibuja: %s',
+    'Stresses': 'Tensiones',
+    'Effective stresses and water': 'Tensiones efectivas y agua',
+    'Displacements': 'Desplazamientos',
+    'Dynamic stages': 'Fases dinámicas',
+    'Strains': 'Deformaciones',
+    'State of the material': 'Estado del material',
+    '%s, since %s': '%s, desde %s',
+    'Chart of the Surface...': 'Gráfica de la superficie...',
+    'Excavation:': 'Excavación:',
+    'Stage:': 'Fase:',
+    'Increments repeated by the brittle drop': 'Incrementos repetidos por la caída frágil',
+    'Per metre out of the plane. V_s is the net settlement of the whole ground surface along x; the area lost, the displacement of the walls into the hole. They are the same in a ground that does not change its volume, with base and sides that do not move along their normal; their difference is the volume the ground gains.':
+        'Por metro fuera del plano. V_s es el asiento neto de toda la superficie del terreno a lo largo de x; el área perdida, el desplazamiento de las paredes hacia el hueco. Son iguales en un terreno que no cambia de volumen, con una base y unos lados que no se mueven según su normal; su diferencia es el volumen que gana el terreno.',
+    'Probability of being open': 'Probabilidad de estar abierta',
+    'Probability of slipping': 'Probabilidad de deslizar',
+    'Settlement of the Surface': 'Asiento de la superficie',
+    'Stresses in %s (sigma_n compression positive), jumps in %s (d_n opening positive).':
+        'Tensiones en %s (σn, compresión positiva), saltos en %s (δn, apertura positiva).',
+    'The model has no excavation boundary.': 'El modelo no tiene ningún contorno de excavación.',
+    'Vertical displacement of the surface (%s)': 'Desplazamiento vertical de la superficie (%s)',
+    'Volume Loss': 'Pérdida de volumen',
+    'Water pressure (%s)': 'Presión del agua (%s)',
+    'XFEM joints: with the results of another model the deformed shape does not open them (each cut element is drawn whole)':
+        'Juntas XFEM: con los resultados de otro modelo, la deformada no las abre (cada elemento cortado se dibuja entero)',
+    'd_n (mean ± σ)': 'δn (media ± σ)',
+    'd_s (mean ± σ)': 'δs (media ± σ)',
+    'sigma_n (mean ± σ)': 'σn (media ± σ)',
+    'tau (mean ± σ)': 'τ (media ± σ)',
+    'Settlement volume V_s:': 'Volumen de asiento V_s:',
+    'Area the excavation loses:': 'Área que pierde la excavación:',
+    'Area of the excavation A_0:': 'Área de la excavación A_0:',
+    'Volume loss V_s / A_0:': 'Pérdida de volumen V_s / A_0:',
+    'Largest settlement of the surface:': 'Mayor asiento de la superficie:',
+    'Joint Statistics': 'Estadística de las juntas',
+    'Joint Statistics...': 'Estadística de las juntas...',
+    'Normal Stress to a Line...': 'Tensión normal a una línea...',
+    'Shear Stress along a Line...': 'Tensión tangencial a lo largo de una línea...',
+    'Volume Loss...': 'Pérdida de volumen...',
+    'Save as PDF...': 'Guardar como PDF...',
+    'Normal stress on the line': 'Tensión normal a la línea',
+    'Shear stress on the line': 'Tensión tangencial en la línea',
+    'Pressure of the water inside': 'Presión del agua dentro',
+    'pressure': 'presión',
+    'no heat in this stage': 'sin calor en esta fase',
+    'the flow of the stage': 'el flujo de la fase',
+    'the heat of the stage': 'el calor de la fase',
+    'sigma_n, tau and the pressure of the water kPa, d_n, d_s and distances m':
+        'σn, τ y la presión del agua en kPa; δn, δs y las distancias en m',
+    'A new function: write it and press Apply.': 'Una función nueva: escríbela y pulsa Aplicar.',
+    'Delete the conditions selected': 'Borrar las condiciones seleccionadas',
+    '%d to delete on OK; Cancel keeps them.': '%d por borrar al aceptar; Cancelar las conserva.',
+    'Measured': 'Medida',
+    'Named test': 'Ensayo con nombre',
+    'No bolts: Support > Add Bolt.': 'No hay bulones: Soporte > Añadir bulón.',
+    'No liners: Support > Add Liner.': 'No hay revestimientos: Soporte > Añadir revestimiento.',
 }

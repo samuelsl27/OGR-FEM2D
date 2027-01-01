@@ -25,9 +25,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QInputDialog, QLabel, QMainWindow,
+from PySide6.QtWidgets import (QApplication, QDialog, QInputDialog, QLabel, QMainWindow,
                                QMenu, QMessageBox, QStackedWidget, QTabBar, QVBoxLayout, QWidget)
 
 from ogr_core.api import OgrApiError
@@ -42,8 +42,9 @@ from ogr_ui.widgets.status_bar import OgrStatusBar
 from ..api.ops.project import mesh_state
 from ..model import model as md
 from . import i18n as fem_i18n
-from . import menus, navigation, problems, units
+from . import files, menus, navigation, problems, units
 from .canvas import controller as tc
+from .canvas import tools as ct
 from .assign_panel import AssignPanel
 from .canvas.view import ModelView
 from .dialogs.mesh_setup import guaranteed_angle
@@ -71,6 +72,10 @@ class MainWindow(QMainWindow):
         super().__init__(parent)
         fem_i18n.install()
         self.session = session if session is not None else Session()
+        #: the folders last used to open and save (``files``), and the last laboratory
+        #: test of each model (I-30): of this window, not written anywhere
+        self.folders_used: dict[str, str] = {}
+        self._laboratory: dict = {}
         self._own_session = session is None
         self._actions: dict[str, QAction] = {}
         self._menus: dict[str, object] = {}
@@ -117,6 +122,10 @@ class MainWindow(QMainWindow):
         self.selection_kinds: set = set(md.BOUNDARY_KINDS)
         self.view.cursor_moved.connect(self.tools.moved)
         self.view.key_pressed.connect(self.tools.key)
+        # what is typed while drawing goes to the X, Y field, and Enter there finishes
+        # when it is empty (spec 040, D23)
+        self.view.text_typed.connect(self.tools.typed_text)
+        self.statusBar().coord_input.installEventFilter(self)
         # the X, Y field reads absolute, relative and polar points itself (ogr_ui 0.1.3),
         # from the reference the tools give it; the point comes absolute, in the units shown
         self.statusBar().manual_coords_submitted.connect(self.tools.typed_point)
@@ -131,6 +140,27 @@ class MainWindow(QMainWindow):
         disabled_reasons.install(self)
         self.session.on_changed(lambda _op: self.refresh())
         self.refresh()
+
+    # ------------------------------------------------------------ the X, Y field
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        """The keys of the X, Y field that are for the tool and not for the
+        text (spec 040, D23): Enter without a point, Esc, and Backspace with
+        nothing written."""
+        field = self.statusBar().coord_input if hasattr(self, "tools") else None
+        if obj is field and event.type() == QEvent.Type.KeyPress:
+            key = event.key()
+            if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                if self.tools.entered(field.text()):
+                    field.clear()
+                    return True
+            elif key == Qt.Key.Key_Escape:
+                field.clear()
+                self.view.setFocus()
+                self.tools.key(key)
+                return True
+            elif key == Qt.Key.Key_Backspace and not field.text() and self.tools.key(key):
+                return True
+        return super().eventFilter(obj, event)
 
     # ------------------------------------------------------------ actions
     @property
@@ -187,6 +217,12 @@ class MainWindow(QMainWindow):
                  "copy")
         self._mk("rotate_boundary", "Rotate Boundary...", self.act_rotate_boundary, None)
         self._mk("scale_boundary", "Scale Boundary...", self.act_scale_boundary, None)
+        # spec 040 (D26): the same by points clicked or typed
+        for key, text, what in (("move_by_points", "Move by Points", ct.TRANSLATE),
+                                ("copy_by_points", "Copy by Points", ct.COPY),
+                                ("rotate_by_points", "Rotate by Points", ct.ROTATE),
+                                ("scale_by_points", "Scale by Points", ct.SCALE)):
+            self._mk(key, text, lambda _c=False, k=what: self.tools.start_transform(k), None)
         self._mk("convert_boundary", "Convert Boundary...", self.act_convert_boundary, None)
         self._mk("edit_coordinates", "Edit Coordinates...", self.act_edit_coordinates, None)
         # spec 037 (D2): the view as a figure
@@ -373,6 +409,7 @@ class MainWindow(QMainWindow):
         self._mk("draw_arc", "Arc", t.start_arc, None, "A")
         self._mk("coords_table", "Enter Coordinates...", self.act_coords_table, None, "T")
         self._mk("finish_boundary", "Finish Boundary", t.finish, None)
+        self._mk("whole_boundary", "Whole Boundary", t.want_whole, None)     # spec 040, D25
         self._mk("move_vertex", "Move Vertex", lambda: t.start(tc.MOVE), "move_vertex")
         self._mk("insert_vertex", "Insert Vertex", lambda: t.start(tc.INSERT), "insert_vertex")
         self._mk("delete_vertex", "Delete Vertex", lambda: t.start(tc.DELETE_VERTEX),
@@ -752,6 +789,7 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------ selection (spec 037)
     SELECTION_KEYS = ("move_boundary", "copy_boundary", "rotate_boundary", "scale_boundary",
+                      "move_by_points", "copy_by_points", "rotate_by_points", "scale_by_points",
                       "convert_boundary", "edit_coordinates", "delete_selected")
 
     def select(self, ids, add: bool = False) -> None:
@@ -810,14 +848,25 @@ class MainWindow(QMainWindow):
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
         return units.to_user(m, (0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))))
 
-    def _each_selected(self, op: str, **kwargs) -> int:
-        """``boundary_edit`` with ``op`` on each boundary selected: how many
-        were done (a refusal is said, and the others go on)."""
-        done = 0
-        for bid in list(self.selection):
-            if self._do("boundary_edit", boundary=bid, op=op, **kwargs) is not None:
-                done += 1
-        return done
+    def _each_selected(self, op: str, **kwargs) -> Optional[dict]:
+        """``boundary_edit`` with ``op`` on the boundaries selected, one
+        step of undo for all of them (spec 040, D26): what it gave, or None
+        when it was refused, and then none is changed."""
+        ids = list(self.selection)
+        if len(ids) < 2:
+            return self._do("boundary_edit", boundary=ids[0], op=op, **kwargs) if ids else None
+        return self._do("boundary_edit", boundary=ids, op=op, **kwargs)
+
+    def transform_selected(self, what: str, args: dict) -> None:
+        """A transformation by points of the boundaries selected (spec 040,
+        D26); the copies, selected after."""
+        n = len(self.selection)
+        got = self._each_selected(what, **args)
+        if got is None:
+            return
+        if what == ct.COPY:
+            self.select(got["copies"])
+        self.statusBar().showMessage(tr("Boundaries transformed: %d") % n, 8000)
 
     def offset_dialog(self, copy: bool):
         from .dialogs.boundary_edit import OffsetDialog
@@ -833,12 +882,9 @@ class MainWindow(QMainWindow):
         if not copy:
             self._each_selected("translate", dx=dx, dy=dy)
             return
-        new = []
-        for bid in list(self.selection):
-            got = self._do("boundary_edit", boundary=bid, op="copy", dx=dx, dy=dy)
-            if got is not None:
-                new.append(got["copy"])
-        self.select(new)
+        got = self._each_selected("copy", dx=dx, dy=dy)
+        if got is not None:
+            self.select(got["copies"])
 
     def rotate_dialog(self):
         from .dialogs.boundary_edit import RotateDialog
@@ -877,13 +923,15 @@ class MainWindow(QMainWindow):
         m = self.session.model
         b = m.boundary(self.selection[0])
         return EditCoordinatesDialog([units.to_user(m, v) for v in b.vertices],
-                                     units.length_label(m), self)
+                                     units.length_label(m), self, self.ask_csv_path)
 
     def act_edit_coordinates(self) -> None:
         dlg = self.coordinates_edit_dialog()
         if dlg.exec():
             m = self.session.model
-            pts = [list(units.from_user(m, p)) for p in dlg.result_points]
+            # a vertex whose row was not touched keeps its number, not a rounding of it
+            same = {units.to_user(m, v): v for v in m.boundary(self.selection[0]).vertices}
+            pts = [list(same.get(p) or units.from_user(m, p)) for p in dlg.result_points]
             self._do("boundary_edit", boundary=self.selection[0], op="set_vertices",
                      vertices_xy=pts)
 
@@ -941,9 +989,9 @@ class MainWindow(QMainWindow):
             self._do("annotation_set", annotation=k, text=got)
 
     def delete_selected(self) -> None:
-        """Delete the boundaries selected (Del): one step of undo each."""
-        self._each_selected("delete")
-        self.select([])
+        """Delete the boundaries selected (Del), one step of undo for all."""
+        if self._each_selected("delete") is not None:
+            self.select([])
 
     def show_error(self, err: Exception) -> None:
         """An operation's refusal, on the status bar (it does not insist,
@@ -953,13 +1001,18 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(text + (f" {fem_i18n.say(hint)}" if hint else ""), 10000)
 
     # ------------------------------------------------------------ asking
+    def ask_csv_path(self, save: bool) -> Optional[str]:
+        """The file of a table of coordinates, to read or to write (spec 040,
+        D27)."""
+        pattern = tr("Comma-separated values (*.csv)")
+        return (files.ask_save(self, tr("Export CSV"), pattern) if save else
+                files.ask_open(self, tr("Import CSV"), pattern))
+
     def ask_open_path(self) -> Optional[str]:
-        path, _f = QFileDialog.getOpenFileName(self, tr("Open"), "", FILE_FILTER)
-        return path or None
+        return files.ask_open(self, tr("Open"), FILE_FILTER)
 
     def ask_save_path(self) -> Optional[str]:
-        path, _f = QFileDialog.getSaveFileName(self, tr("Save As"), "", "OGR FEM2D (*.ogrfem2d)")
-        return path or None
+        return files.ask_save(self, tr("Save As"), "OGR FEM2D (*.ogrfem2d)")
 
     def confirm_discard(self) -> bool:
         box = QMessageBox(QMessageBox.Icon.Warning, tr("Unsaved changes"),
@@ -983,7 +1036,8 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------ tools
     def act_coords_table(self) -> None:
         from .dialogs.coordinates import CoordinatesDialog
-        dlg = CoordinatesDialog(self, length=units.length_label(self.session.model))
+        dlg = CoordinatesDialog(self, length=units.length_label(self.session.model),
+                                ask_path=self.ask_csv_path)
         if dlg.exec():
             self.tools.points(dlg.result_points)
 
@@ -999,6 +1053,10 @@ class MainWindow(QMainWindow):
         for key in ("draw_arc", "coords_table", "finish_boundary"):
             disabled_reasons.gate(self._actions[key], drawing,
                                   tr("Draw a boundary first: Boundaries > Add."))
+        disabled_reasons.gate(
+            self._actions["whole_boundary"],
+            self.tools.mode == tc.PLACE and self.tools.action.get("op") in self.WHOLE_OPS,
+            tr("First choose what to put on it: a restraint, a load, a condition or a liner."))
 
     def _leave_current(self) -> bool:
         """The current model is closed, its changes discarded if the user
@@ -1120,8 +1178,7 @@ class MainWindow(QMainWindow):
             self.open_path(path)
 
     def ask_import_path(self, filters: str) -> Optional[str]:
-        path, _f = QFileDialog.getOpenFileName(self, tr("Import"), "", filters)
-        return path or None
+        return files.ask_open(self, tr("Import"), filters)
 
     def act_open(self) -> None:
         path = self.ask_open_path()
@@ -1228,7 +1285,13 @@ class MainWindow(QMainWindow):
         """The laboratory test on a material of the model (spec 022, D17):
         what it calculates is ``laboratory_run``."""
         from .dialogs.laboratory import LaboratoryDialog
-        return LaboratoryDialog(self.session.model, self.said, self)
+        dlg = LaboratoryDialog(self.session.model, self.said, self)
+        kept = self._laboratory.get(self.session.project_id)     # I-30: not in the model
+        if kept is not None:
+            dlg.restore(kept)
+        dlg.finished.connect(lambda _r, p=self.session.project_id:
+                             self._laboratory.__setitem__(p, dlg.arguments()))
+        return dlg
 
     def act_laboratory(self) -> None:
         if self.session.model is not None:
@@ -1922,7 +1985,6 @@ class MainWindow(QMainWindow):
         """The context menu at (x, y) (spec 037, D3; spec 006, D7): while a
         boundary is drawn, its steps; else that of the nearest object, a
         vertex before a segment before a region; on nothing, the view's."""
-        from .canvas import tools as ct
         menu = QMenu(self)
         m = self.session.model
         t = self.tools
@@ -1935,6 +1997,13 @@ class MainWindow(QMainWindow):
             menu.addAction(tr("Cancel")).triggered.connect(lambda: t.cancel())
             return menu
         p = (x, y)
+        if t.mode == tc.PLACE:                              # spec 040, D25
+            s = ct.pick_segment(m, p, t.tol)
+            if s is not None and t.action.get("op") in self.WHOLE_OPS:
+                self._entry(menu, "whole_boundary", lambda: t.place_whole(s[0]))
+                menu.addSeparator()
+            menu.addAction(tr("Finish")).triggered.connect(lambda: t.cancel())
+            return menu
         from .canvas.annotations import pick as pick_annotation
         k = pick_annotation(m, p, t.tol) if m is not None else None
         if k is not None:                                   # spec 037, D17
@@ -2217,11 +2286,20 @@ class MainWindow(QMainWindow):
         m = self.session.model
         if m is None:
             return
-        if not any(p.formulation in md.BEAM_FORMULATIONS for p in m.liner_properties)                 or not m.joint_properties:
-            self.statusBar().showMessage(tr("A pile needs a liner property of beams (Support > "
-                                            "Liner Properties) and a joint property "
-                                            "(Properties > Joint Properties)."), 8000)
-            return
+
+        def beams(x):
+            return any(p.formulation in md.BEAM_FORMULATIONS for p in x.liner_properties)
+        # what it lacks is asked for at once, as Add Joint does (I-46)
+        for lacks, ask in ((lambda x: not beams(x), self.act_liner_properties),
+                           (lambda x: not x.joint_properties, self.act_joint_properties)):
+            if lacks(m):
+                self.statusBar().showMessage(tr("A pile needs a liner property of beams (Support > "
+                                                "Liner Properties) and a joint property "
+                                                "(Properties > Joint Properties)."), 8000)
+                ask()
+                m = self.session.model
+                if lacks(m):
+                    return
         self._line_to_draw = "pile"
         self.tools.start(tc.DRAW, md.JOINT)
 
@@ -2380,8 +2458,31 @@ class MainWindow(QMainWindow):
         if n is not None:
             self.tools.start_place({"op": "set_divisions", "divisions": n or None})
 
+    #: what may go on a whole boundary at once (spec 040, D25)
+    WHOLE_OPS = ("condition_set", "load_set", "flow_condition_set", "thermal_condition_set",
+                 "liner_add")
+
+    @staticmethod
+    def _grown(b, last, start, end):
+        """The stretch ``last`` (its start and its end) with the segment from
+        ``start`` to ``end`` that continues it; (None, None), the whole
+        boundary, when the segment closes the turn (spec 040, D25: a stretch
+        that ends where it starts is none); None when it does not continue it."""
+        s0, e0 = tuple(last[0]), tuple(last[1])
+        start, end = tuple(start), tuple(end)
+        after, before = start == e0, end == s0
+        if after and before and b.closed:
+            return None, None
+        return (s0, end) if after else (start, e0) if before else None
+
+    def _said_grown(self, span) -> None:
+        self.statusBar().showMessage(
+            tr("The stretch is the whole boundary now.") if span[0] is None else
+            tr("The stretch grows to the segment clicked."), 5000)
+
     def place(self, action: dict, vertex=None, boundary=None, start=None, end=None) -> None:
-        """Do ``action`` on a vertex or on a segment (start to end). A
+        """Do ``action`` on a vertex, on a segment (start to end) or, without
+        either, on the whole boundary (spec 040, D25). A
         segment that continues the stretch just placed by the same action
         widens it, one condition or load (said), as the stretch of the
         model is from vertex to vertex (004, D7)."""
@@ -2405,23 +2506,21 @@ class MainWindow(QMainWindow):
             self.place_bolt_pattern(action, vertex)
             return
         last = self._last_stretch
-        if (vertex is None and last is not None and last[0] is action
-                and last[3] == boundary
+        if (start is not None and last is not None and last[0] is action
+                and last[3] == boundary and last[4] is not None
                 and op in ("condition_set", "load_set", "flow_condition_set",
                            "thermal_condition_set")):
             _a, key, k, _b, s0, e0 = last
-            span = ((s0, end) if tuple(start) == tuple(e0) else
-                    (start, e0) if tuple(end) == tuple(s0) else None)
+            span = self._grown(m.boundary(boundary), (s0, e0), start, end)
             if span is not None:
                 kwargs = {x: v for x, v in action.items() if x != "op"}
-                if self._do(op, **kwargs, **{key: k}, boundary=boundary, start=list(span[0]),
-                            end=list(span[1])) is not None:
-                    self._last_stretch = (action, key, k, boundary, span[0], span[1])
-                    self.statusBar().showMessage(tr("The stretch grows to the segment "
-                                                    "clicked."), 5000)
+                if self._do(op, **kwargs, **{key: k}, boundary=boundary,
+                            **self._stretch(span)) is not None:
+                    self._last_stretch = (action, key, k, boundary, *span)
+                    self._said_grown(span)
                 return
         where = ({"vertex": list(vertex)} if vertex is not None else
-                 {"boundary": boundary, "start": list(start), "end": list(end)})
+                 {"boundary": boundary, **self._stretch((start, end))})
         if op in ("condition_delete", "load_delete", "flow_condition_delete",
                   "thermal_condition_delete"):
             k = self._found(m, op, vertex, boundary, start, end)
@@ -2456,7 +2555,13 @@ class MainWindow(QMainWindow):
         got = self._do(op, **kwargs, **where)
         key = "load" if op == "load_set" else "condition"
         self._last_stretch = (None if got is None or vertex is not None else
-                              (action, key, got[key], boundary, tuple(start), tuple(end)))
+                              (action, key, got[key], boundary, start, end))
+
+    @staticmethod
+    def _stretch(span) -> dict:
+        """The start and the end of a stretch as the operations take them;
+        nothing for the whole boundary."""
+        return {} if span[0] is None else {"start": list(span[0]), "end": list(span[1])}
 
     def place_hinge(self, vertex) -> None:
         """A hinge at the vertex clicked on the liner whose stretch has it
@@ -2487,7 +2592,8 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(tr("A liner goes on a segment, not on a vertex."), 5000)
             return
         b = m.boundary(boundary)
-        seg = b.vertices.index(tuple(start)) if tuple(start) in b.vertices else None
+        seg = (b.vertices.index(tuple(start)) if start is not None
+               and tuple(start) in b.vertices else None)
         if action["op"] == "liner_delete":
             k = next((k for k in range(len(m.liners) - 1, -1, -1)
                       if m.liners[k].span.boundary == boundary
@@ -2498,24 +2604,20 @@ class MainWindow(QMainWindow):
                 self._do("liner_delete", liner=k)
             return
         last = self._last_stretch
-        if last is not None and last[0] is action and last[3] == boundary:
+        if (start is not None and last is not None and last[0] is action
+                and last[3] == boundary and last[4] is not None):
             _a, _key, k, _b, s0, e0 = last
-            span = ((s0, end) if tuple(start) == tuple(e0) else
-                    (start, e0) if tuple(end) == tuple(s0) else None)
+            span = self._grown(b, (s0, e0), start, end)
             if span is not None:
-                if self._do("liner_edit", liner=k, boundary=boundary, start=list(span[0]),
-                            end=list(span[1])) is not None:
-                    self._last_stretch = (action, "liner", k, boundary, tuple(span[0]),
-                                          tuple(span[1]))
-                    self.statusBar().showMessage(tr("The stretch grows to the segment "
-                                                    "clicked."), 5000)
+                if self._do("liner_edit", liner=k, boundary=boundary,
+                            **self._stretch(span)) is not None:
+                    self._last_stretch = (action, "liner", k, boundary, *span)
+                    self._said_grown(span)
                 return
         kwargs = {x: v for x, v in action.items() if x != "op"}
-        got = self._do("liner_add", **kwargs, boundary=boundary, start=list(start),
-                       end=list(end))
+        got = self._do("liner_add", **kwargs, boundary=boundary, **self._stretch((start, end)))
         self._last_stretch = (None if got is None else
-                              (action, "liner", got["liner"], boundary, tuple(start),
-                               tuple(end)))
+                              (action, "liner", got["liner"], boundary, start, end))
 
     @staticmethod
     def _found(m, op, vertex, boundary, start, end):

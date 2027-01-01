@@ -129,7 +129,9 @@ class StageValues:
     #: (B, 2) liner and beam, forces (B, 6) N V M at the start and at the end,
     #: yielded (B,)), "bars": (keys (K, 2) bolt and bar, N (K,), at the limit
     #: (K,)), "bolts": (keys (J,), the N of the largest magnitude (J,), the
-    #: percentage of the length at the limit (J,))}
+    #: percentage of the length at the limit (J,)), "joints": (keys (Q, 4)
+    #: joint, distance, x and y of each point, sigma_n tau d_n d_s (Q, 4),
+    #: whether it slips and whether it is open (Q, 2)) (spec 040, D36)}
     supports: dict | None = None
 
 
@@ -179,9 +181,11 @@ def stage_values(view: View) -> StageValues:
 
 
 def support_values(r, k: int) -> dict | None:
-    """The forces of the liners and of the bolts of stage ``k`` (D29), or
+    """The forces of the liners and of the bolts of stage ``k`` (D29), and
+    the values of the joints at their points (spec 040, D36), or
     None when the stage has none installed."""
     from . import bolts as rb
+    from . import joints as rj
     from . import liners as rl
     out = {}
     rows = rl.rows(r, k)
@@ -205,6 +209,14 @@ def support_values(r, k: int) -> dict | None:
                          if total > 0 else math.nan)
         out["bolts"] = (np.array([t.bolt for t in found], dtype=float), np.array(big),
                         np.array(share))
+    joints = rj.tables(r, k)
+    if joints:                                          # spec 040, D36
+        points = [(t.joint, i, p) for t in joints for i, p in enumerate(t.points)]
+        out["joints"] = (np.array([(j, p.s, p.x, p.y) for j, _i, p in points], dtype=float),
+                         np.array([(p.sigma_n, p.tau, p.d_n, p.d_s) for _j, _i, p in points],
+                                  dtype=float),
+                         np.array([(float(p.state == "slipping"), float(p.state == "open"))
+                                   for _j, _i, p in points]))
     return out or None
 
 
@@ -564,4 +576,9 @@ def _support_arrays(sm: StageMoments, deviation: str) -> dict:
                     "bolts/bolts/max_std": big.std(deviation),
                     "bolts/bolts/limit_mean": share.mean,
                     "bolts/bolts/limit_std": share.std(deviation)})
+    if "joints" in keys:                                # spec 040, D36
+        mo = got["joints/a"]
+        out.update({"joints/keys": keys["joints"], "joints/mean": mo.mean,
+                    "joints/std": mo.std(deviation),
+                    "joints/states": got["joints/count"] / sm.w})
     return out

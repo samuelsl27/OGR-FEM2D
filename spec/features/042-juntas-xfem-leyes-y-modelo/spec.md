@@ -1,5 +1,8 @@
 # Spec 042 — Juntas, XFEM, leyes y modelo
 
+> **Nota (2027-01-01)**: la 040 ya hizo REP-27 (v0.0.205: insertar y borrar fases con pilotes e interfaces; D7 y T2 de aquí quedan hechas) y
+> las unidades de la variación con la profundidad (REP-10).
+
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
 > decisiones van para el OK de la propietaria al abrirla.
 > **Completado con la reproducción terminada (2026-12-29, sin aprobar)**, de

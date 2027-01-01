@@ -25,8 +25,12 @@ the queries of spec 005):
 * ``deform`` (spec 037, D12) draws the field on the deformed shape: the
   positions go through the same map from the displaced nodes, x + f u, so
   each node of an element is drawn at its own x + f u (identity) and the
-  copies of a node at a joint or in an XFEM element, each with its own
-  displacement, open as the joint does;
+  copies of a node at a joint, each with its own displacement, open as the
+  joint does. An element an XFEM joint cuts is not one shape: given its
+  parts (``cuts``, the engine's; spec 040, D38), each is drawn on its side
+  of the joint with its own nodes, x + f sum N_i u_i, and the two faces of
+  the joint are apart f times its jump; without them it is drawn whole,
+  with its own nodes, and the joint does not open;
 * the field of the difference with a reference stage (spec 037, D14) is
   this same drawing of a ``queries.Difference``.
 
@@ -133,8 +137,44 @@ def deformed_nodes(view: View, scale: float) -> np.ndarray:
     return np.asarray(view.mesh.nodes, dtype=float) + scale * u
 
 
+def cut_parts(view: View, cuts) -> list[tuple[int, tuple, np.ndarray]]:
+    """(element, the nodes of the part, its triangles in area coordinates
+    (T, 3, 3)) of every part of the active elements cut by an XFEM joint
+    (``engine.model.CutElement.parts``)."""
+    out = []
+    for c in cuts or ():
+        if not view.active[c.element]:
+            continue
+        for nodes, triangles in c.parts:
+            t = np.asarray(triangles, dtype=float).reshape(-1, 3, 2)      # (xi, eta)
+            out.append((c.element, tuple(nodes),
+                        np.stack([1.0 - t[..., 0] - t[..., 1], t[..., 0], t[..., 1]], axis=-1)))
+    return out
+
+
+def deformed_parts(view: View, scale: float, cuts) -> list[list[tuple]]:
+    """The outline of every part of the cut elements on the deformed shape
+    (spec 040, D38): its sides, ((x0, y0), (x1, y1)) each, without those its
+    triangles share."""
+    nodes = deformed_nodes(view, scale)
+    shape = solver.SHAPES[view.mesh.elements.shape[1]]
+    out = []
+    for _e, own, triangles in cut_parts(view, cuts):
+        sides: dict = {}
+        for tri in triangles:
+            for a, b in ((0, 1), (1, 2), (2, 0)):
+                key = frozenset((tuple(np.round(tri[a], 9)), tuple(np.round(tri[b], 9))))
+                sides.setdefault(key, []).append((tri[a], tri[b]))
+        at = nodes[list(own)]
+
+        def place(bary, at=at):
+            return tuple(float(v) for v in np.asarray(shape.shape_functions(*bary)) @ at)
+        out.append([(place(s[0][0]), place(s[0][1])) for s in sides.values() if len(s) == 1])
+    return out
+
+
 def field(view: View, quantity: str, level: int = DEFAULT_LEVEL,
-          absolute: bool = False, deform: float = 0.0) -> Field:
+          absolute: bool = False, deform: float = 0.0, cuts=None) -> Field:
     """The triangles of ``quantity`` in the stage of ``view`` (see the
     module's notes); no triangle for an inactive element. A quantity of the
     flow (spec 017, ``results/flow.py``) is drawn on the triangles of the
@@ -155,7 +195,10 @@ def field(view: View, quantity: str, level: int = DEFAULT_LEVEL,
             raise ValueError(f"{quantity!r}: {err}") from None
     q = qt.get(quantity)
     mesh = view.mesh
-    elements = np.flatnonzero(view.active)
+    parts = cut_parts(view, cuts) if deform else []
+    whole = np.array(view.active, dtype=bool)
+    whole[[e for e, _n, _t in parts]] = False
+    elements = np.flatnonzero(whole)
     conn = mesh.elements[elements]
     shape = solver.SHAPES[conn.shape[1]]
     bary, tris = (square_subdivision(level) if conn.shape[1] in (4, 8)
@@ -176,9 +219,21 @@ def field(view: View, quantity: str, level: int = DEFAULT_LEVEL,
     s = len(bary)
     triangles = (tris[None, :, :] + s * np.arange(len(elements))[:, None, None]).reshape(-1, 3)
     per = len(tris)
-    return Field(quantity, view.stage, level, absolute, xy.reshape(-1, 2), triangles,
-                 np.asarray(values, dtype=float), np.repeat(elements, per),
-                 np.repeat(mesh.element_material[elements], per))
+    xy, values = xy.reshape(-1, 2), np.asarray(values, dtype=float)
+    owners = np.repeat(elements, per)
+    for e, own, big in parts:                           # the cut elements (spec 040, D38)
+        at = np.einsum("sk,tkb->tsb", bary, big).reshape(-1, 3)
+        n = np.array([shape.shape_functions(*b) for b in at])
+        source = (view.nodal(q.kind)[list(own)] if q.kind in qt.NODAL
+                  else view.recovered(q.kind).values[e])
+        new = np.asarray(view.value(quantity, n @ source, np.full(len(at), e)), dtype=float)
+        triangles = np.vstack([triangles, len(xy) + (
+            tris[None, :, :] + s * np.arange(len(big))[:, None, None]).reshape(-1, 3)])
+        xy = np.vstack([xy, n @ nodes[list(own)]])
+        values = np.concatenate([values, np.abs(new) if absolute else new])
+        owners = np.concatenate([owners, np.full(per * len(big), e)])
+    return Field(quantity, view.stage, level, absolute, xy, triangles, values, owners,
+                 mesh.element_material[owners])
 
 
 def _min_max(values) -> tuple[float, float] | None:

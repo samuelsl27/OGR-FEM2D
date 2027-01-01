@@ -54,7 +54,7 @@ from ...model.report_messages import thermal_warnings
 from .. import i18n as fem_i18n
 from .flow import _buttons, _checked, _note, _text
 from .fields import KeptEdit, PointsEdit, fixed_item
-from .frame import Unapplied, fit, not_a_number, numbers_in
+from .frame import RowsDeleted, Unapplied, fit, not_a_number, numbers_in
 
 #: the kinds of a thermal condition, as the dialog says them
 KINDS = ((md.THERMAL_TEMPERATURE, "Temperature (°C)"),
@@ -597,7 +597,7 @@ class ThermalConditionDialog(QDialog):
         self.accept()
 
 
-class ThermalConditionsDialog(QDialog):
+class ThermalConditionsDialog(RowsDeleted, QDialog):
     """``apply(op, kwargs)`` does ``thermal_condition_set`` or
     ``thermal_condition_delete``; the refusal's text, or None."""
 
@@ -625,9 +625,7 @@ class ThermalConditionsDialog(QDialog):
         lay.addWidget(self.table)
         self.only = QCheckBox(tr("In this stage only"))
         lay.addWidget(self.only)
-        delete = QPushButton(tr("Delete the condition selected"))
-        delete.clicked.connect(self._delete)
-        lay.addWidget(delete)
+        lay.addWidget(self.delete_button())
         self.error = QLabel("")
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
@@ -635,12 +633,16 @@ class ThermalConditionsDialog(QDialog):
         fit(self, QSize(620, 360))
 
     def changes(self) -> list[dict]:
-        """One ``thermal_condition_set`` per row that changed."""
+        """One ``thermal_condition_set`` per row that changed. What the table
+        does not show (h, a climate, the n-factors, the rule of a
+        thermosyphon) is not given: the operation keeps it."""
         m, k0 = self.model, self.stage
         ids = [s.id for s in m.stages]
         last = k0 + 1 if self.only.isChecked() else len(ids)
         out = []
         for k, c in enumerate(m.thermal_conditions):
+            if self.table.isRowHidden(k):
+                continue
             on = self.table.item(k, 3).checkState() == _checked(True)
             value = float(self.table.item(k, 2).text())
             if on == c.active[k0] and value == c.values[k0]:
@@ -653,21 +655,8 @@ class ThermalConditionsDialog(QDialog):
             args = dict(condition=k, kind=c.kind, values=values, function=c.function,
                         name=c.name, active_stages=[i for i, a in zip(ids, active) if a],
                         **where)
-            if c.kind == md.THERMAL_CONVECTION:
-                args["h"] = c.h
             out.append(args)
         return out
-
-    def _delete(self) -> None:
-        k = self.table.currentRow()
-        if k < 0:
-            self.error.setText(tr("Select a row first."))
-            return
-        refused = self._apply("thermal_condition_delete", {"condition": k})
-        if refused:
-            self.error.setText(refused)
-            return
-        self.accept()
 
     def _accept(self) -> None:
         try:
@@ -677,6 +666,11 @@ class ThermalConditionsDialog(QDialog):
             return
         for args in changes:
             refused = self._apply("thermal_condition_set", args)
+            if refused:
+                self.error.setText(refused)
+                return
+        for k in self.deleted():
+            refused = self._apply("thermal_condition_delete", {"condition": k})
             if refused:
                 self.error.setText(refused)
                 return
