@@ -45,6 +45,8 @@
 - **macOS y Linux**: `release.yml` no se ha corrido nunca (032-04). Ni el `.pkg`, ni el `.deb`, ni el `.rpm`.
 - **El tamaño**: el congelado del programa pesa en la CI 291 MB en Windows, 340 MB en macOS y **602 MB en Linux**
   (CHANGELOG_v0.0.15). La 039 (D10) mide qué arrastra el de los casos. Lo que encuentre vale también aquí.
+  Leído el 2027-01-01 (039-01): el del programa, 329, 373 y 642 MB; lo que más pesa es PySide6 (104, 92 y 132 MB).
+  Las cifras de macOS y Linux cuentan dos veces las bibliotecas enlazadas; desde la v0.0.200 ya no.
 - **El hijo de un trabajo en el programa congelado** lo resuelve `packaging/launcher.py`. Está pedido a OGR-Core
   (`spec/pedidos/pedido-ogr-core-2026-12-17.md`, punto 9; 006-08 y 032-12).
 - **OGR Slip2D** tiene los mismos `MSI_CULTURES` y su spec 011 («Instaladores», en su `spec/features/`) dice que

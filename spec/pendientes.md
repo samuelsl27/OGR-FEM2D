@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**518 entradas**, **190 abiertas**, 95 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
+**518 entradas**, **189 abiertas**, 96 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -166,11 +166,10 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
 | [038-09](#p-038-09) | Quedarse sin memoria en Rust cierra el proceso | Rust (`faer`). |
 
-### Plataforma o CI (3)
+### Plataforma o CI (2)
 
 | Id | Qué | Depende de |
 |---|---|---|
-| [039-01](#p-039-01) | Leer en la CI lo que pesan los congelados sin lo que sobraba | plataforma/CI; decisión de la propietaria. |
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
 
@@ -1097,7 +1096,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 <a id="p-006-09"></a>
 #### 006-09. El tamaño del congelado (resuelto en spec 039, v0.0.197)
 
-- **Hecho (v0.0.197, 2026-12-31)**: lo que pesaba lo metía el *hook* de Matplotlib: PIL y, por su compatibilidad con Qt, PySide6, que en la CI están instalados. `poc/freeze/build.py` los excluye (y todo lo que `casos.py` no importa; un test lo comprueba) y cada comprobación dice las carpetas más grandes. La cifra de Linux, con el próximo push ([039-01](#p-039-01)). El tamaño del programa entero es de la 051.
+- **Hecho (v0.0.197, 2026-12-31)**: lo que pesaba lo metía el *hook* de Matplotlib: PIL y, por su compatibilidad con Qt, PySide6, que en la CI están instalados. `poc/freeze/build.py` los excluye (y todo lo que `casos.py` no importa; un test lo comprueba) y cada comprobación dice las carpetas más grandes. La cifra de Linux, leída el 2027-01-01: de 527 a 232 MB ([039-01](#p-039-01)). El tamaño del programa entero es de la 051.
 - **Plan (2026-12-17)**: spec 039, operativo y documentación (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el congelado sin interfaz pesa en la CI mucho más que en local (519 MB en Linux frente a 120 MB). Falta un congelado más pequeño.
 - **Por qué quedó fuera**: «no se ha mirado qué arrastra allí»; «Un congelado más pequeño es de la distribución (spec 032)». La 032 está abierta, sin cerrar.
@@ -6086,10 +6085,13 @@ Además de D19:
 ### Spec 039 — Operativo y documentación (`spec/completed/039-operativo-y-documentacion/`)
 
 <a id="p-039-01"></a>
-#### 039-01. Leer en la CI lo que pesan los congelados sin lo que sobraba
+#### 039-01. Leer en la CI lo que pesan los congelados sin lo que sobraba (resuelto en la v0.0.200)
 
 - **Plan**: sin spec asignada (anotada el 2026-12-31).
-- **Qué falta**: leer en la primera corrida de `wheels` con la v0.0.197 el tamaño de `ogr-fem2d-casos` en Linux (antes, 527 MB; en Windows, 257; en macOS, 118) y sus carpetas más grandes, que ahora se imprimen. Y con las del programa (642, 329 y 373 MB), decidir en la 051 qué se le quita.
+- **Leído (2027-01-01, corrida 53135477939 de `wheels`, commit `3ee3177`)**: `ogr-fem2d-casos` pesa 232 MB en Linux (antes, 527), 125 en Windows (257) y 85 en macOS (118), con la autoprueba en verde en las tres; ya no lleva PySide6 ni PIL. El programa, igual que antes: 642, 329 y 373 MB; lo que más pesa es PySide6 (132, 104 y 92 MB).
+- **Encontrado al leerlo**: el total de `poc/freeze/build.py` sigue los enlaces simbólicos y cuenta dos veces las bibliotecas que PyInstaller enlaza en Linux y macOS; la lista de carpetas no los cuenta. En Linux las carpetas de los casos suman 169 MB, no 232 (la diferencia incluye también el propio ejecutable). En Windows no hay enlaces. Las cifras de antes y de ahora están medidas igual, así que la bajada es real.
+- **Hecho (v0.0.200, 2027-01-01)**: con el OK de la propietaria, el total de `build.py` cuenta cada archivo una vez, como la lista de carpetas. Las cifras de Linux y macOS de la próxima corrida saldrán más bajas solo por eso. Qué se le quita al programa se decide en la 051, que ya tiene estas cifras.
+- **Qué faltaba**: leer en la primera corrida de `wheels` con la v0.0.197 el tamaño de `ogr-fem2d-casos` en Linux (antes, 527 MB; en Windows, 257; en macOS, 118) y sus carpetas más grandes, que ahora se imprimen. Y con las del programa (642, 329 y 373 MB), decidir en la 051 qué se le quita.
 - **Por qué quedó fuera**: la cifra solo existe después de subir, y el push es de la propietaria.
 - **Depende de**: plataforma/CI; decisión de la propietaria (el push, y mirar la CI).
 - **Lo que ya hay**: en local, 127 MB, con la autoprueba en verde.

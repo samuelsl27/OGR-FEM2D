@@ -73,17 +73,27 @@ def executable(name: str = NAME) -> Path:
     return WORK / "dist" / name / f"{name}{suffix}"
 
 
+def files(folder: Path):
+    """The files of a frozen program, each once: on Linux and macOS PyInstaller
+    puts symbolic links at the top to the libraries of the folders (v0.0.200)."""
+    return (f for f in folder.rglob("*") if f.is_file() and not f.is_symlink())
+
+
+def total(folder: Path) -> int:
+    """The bytes of a frozen program, as it takes on the disk."""
+    return sum(f.stat().st_size for f in files(folder))
+
+
 def largest(folder: Path, n: int = LARGEST) -> list[tuple[str, int]]:
     """The ``n`` largest folders of a frozen program, one level inside its
     ``_internal`` (loose files, together, as "(files)"), with their bytes."""
     inside = folder / "_internal"
     root = inside if inside.is_dir() else folder
     sizes: dict[str, int] = {}
-    for f in root.rglob("*"):
-        if f.is_file() and not f.is_symlink():
-            parts = f.relative_to(root).parts
-            name = parts[0] if len(parts) > 1 else "(files)"
-            sizes[name] = sizes.get(name, 0) + f.stat().st_size
+    for f in files(root):
+        parts = f.relative_to(root).parts
+        name = parts[0] if len(parts) > 1 else "(files)"
+        sizes[name] = sizes.get(name, 0) + f.stat().st_size
     return sorted(sizes.items(), key=lambda x: (-x[1], x[0]))[:n]
 
 
@@ -137,7 +147,7 @@ def check_gui() -> int:
     lines = said.splitlines()
     ok = (done.returncode == 0 and bool(lines) and lines[-1] == "SELF-TEST PASSES"
           and ", frozen" in lines[0])
-    size = sum(f.stat().st_size for f in program.parent.rglob("*") if f.is_file())
+    size = total(program.parent)
     print(f"executable {program.name}: exit {done.returncode} in {elapsed:.1f} s, "
           f"folder {size / 2 ** 20:.0f} MB -> {'FROZEN PROGRAM OK' if ok else 'FAILS'}")
     print(said_largest(program.parent))
@@ -186,7 +196,7 @@ def check() -> int:
         print(f"the engine it loaded, {engine or '(none)'}, is not the one inside the program")
     ok = (done.returncode == 0 and ", frozen;" in done.stdout and inside
           and f"ALL {len(CASES)} CASES PASS" in done.stdout)
-    size = sum(f.stat().st_size for f in program.parent.rglob("*") if f.is_file())
+    size = total(program.parent)
     print(f"executable {program.name}: exit {done.returncode} in {elapsed:.1f} s, "
           f"folder {size / 2 ** 20:.0f} MB -> {'FROZEN PROGRAM OK' if ok else 'FAILS'}")
     print(said_largest(program.parent))
