@@ -18,6 +18,10 @@ Invariants protected:
 * a job that is not done, or not of meshing, is not collected;
 * **the window meshes through the job**: its dialog is shown while the
   child works, its Cancel stops it, and the model gets the same mesh.
+
+What is asked of a job that has not finished is asked of a long mesh
+(``LONG``), which the test always stops: with that of ``MODEL``, made in
+less than a second, the job was sometimes done before the question came.
 """
 from __future__ import annotations
 
@@ -37,6 +41,9 @@ from ogr_fem2d.model import translate  # noqa: E402
 
 APP = QApplication.instance() or QApplication([])
 MODEL = replace(_models.layers(), mesh=None)
+#: boundary nodes of a mesh of about half a minute (2027-01-01: 32 s): no
+#: machine has it done before a cancel arrives
+LONG = 3000
 
 
 def _refused(fn, kind, *words):
@@ -87,12 +94,13 @@ class TestTheJob:
     def test_edited_while_meshing_and_cancelled(self):
         with _Ws() as w:
             job = w.call("mesh_generate", project_id=w.pid, background=True)["job_id"]
-            _refused(lambda: w.call("mesh_collect", job_id=job), Conflict, "has not made")
             w.call("project_settings", project_id=w.pid, title="otro")
             api.call(w.ws, "job_get", job_id=job, wait=120)
             _refused(lambda: w.call("mesh_collect", job_id=job), Conflict, "changed while")
             assert w.ws.get(w.pid).project.model.mesh is None
+            w.call("mesh_settings", project_id=w.pid, boundary_nodes=LONG)
             job = w.call("mesh_generate", project_id=w.pid, background=True)["job_id"]
+            _refused(lambda: w.call("mesh_collect", job_id=job), Conflict, "has not made")
             st = w.call("job_cancel", job_id=job, grace_s=0.0)
             assert st["state"] == "cancelled", st
             _refused(lambda: w.call("mesh_collect", job_id=job), Conflict, "cancelled")
@@ -111,6 +119,7 @@ class TestTheWindow:
             assert w.session.model.mesh.nodes == translate.mesh(MODEL).mesh.nodes
             assert "Meshed:" in w.statusBar().currentMessage()
             w.act_mesh_reset()
+            w.session.call("mesh_settings", boundary_nodes=LONG)
             # Cancel: the dialog asks the job to stop; the model is as it was
             w.wait_job = lambda job, every_ms=100: (w.mesh_dialog.reject(),
                                                      type(w).wait_job(w, job))[1]
