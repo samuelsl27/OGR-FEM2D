@@ -99,8 +99,8 @@ la spec de su área si sigue abierta, o en una nueva.
 ### Spec 039 — Operativo y documentación (14)
 
 > **Hecha el 2026-12-31** (v0.0.197 y v0.0.198), en `spec/completed/039-operativo-y-documentacion/`. Resuelve estas
-> 14 y el aviso de E casi nulo; el estado de las fichas (011-14 y 022-02), escrito con el OK de la propietaria. Queda
-> abierta 039-01.
+> 14 y el aviso de E casi nulo; el estado de las fichas (011-14 y 022-02), escrito con el OK de la propietaria. La
+> 039-01, que quedó abierta, resuelta en la v0.0.200.
 
 | Id | Qué | Qué hacer |
 |---|---|---|

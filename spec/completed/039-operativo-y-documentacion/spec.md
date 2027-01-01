@@ -201,7 +201,7 @@ usa el modelo del caso 052 con E0 = 10⁻⁴ (avisa) y 29.9 kPa (no avisa).
 | RF-2 | `test_gui_interpret_v0015.py` (hecho antes de abrirla, `5f456f5`) |
 | RF-3 | `test_gui_bridge_v0015.py`, `TestBusy`: 20 de 20 con la suite corriendo a la vez |
 | RF-4 | `test_benchmark_v001.py`, `TestWhatNumpyLoadedWith` |
-| RF-5 | `test_freeze_v0197.py`, y el congelado hecho y corrido en local; la cifra de Linux, por leer (039-01) |
+| RF-5 | `test_freeze_v0197.py`, y el congelado hecho y corrido en local; la cifra de Linux, leída el 2027-01-01: de 527 a 232 MB (039-01) |
 | RF-6 | `test_young_warning_v0198.py`, `TestTheProfile` y `TestItIsSaid` |
 | RF-7 | `test_young_warning_v0198.py`, `TestItIsSaid` y `TestTheWindow` |
 | RF-8 | `test_help_v0145.py` (cada texto de la ayuda, con su traducción) |
