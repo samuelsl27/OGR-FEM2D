@@ -66,7 +66,7 @@ class TestTheDialogs:
             assert (w.porosity, w.content, w.solidus) == (0.4, 0.3, -1.0)
             # the exponential curve: the solidus goes empty (rule 7)
             dlg = o.w.thermal_property_dialog("m")
-            assert dlg.water.isChecked() and dlg.boxes["solidus"].text() == "-1.0"
+            assert dlg.water.isChecked() and dlg.boxes["solidus"].text() == "-1"
             dlg.combos["curve"].setCurrentIndex(dlg.combos["curve"].findData("exponential"))
             dlg.boxes["width"].setText("0.5")
             assert not dlg.boxes["solidus"].isEnabled()
@@ -104,7 +104,7 @@ class TestTheDialogs:
     def test_the_constants(self):
         with gt._Open(fm.column()) as o:
             dlg = o.w.thermal_settings_dialog()
-            assert dlg.constants["latent_heat"].text() == "333700.0"
+            assert dlg.constants["latent_heat"].text() == "333700"
             dlg.constants["latent_heat"].setText("334000")
             assert dlg.changes() == {"latent_heat": 334000.0}
             dlg._accept()

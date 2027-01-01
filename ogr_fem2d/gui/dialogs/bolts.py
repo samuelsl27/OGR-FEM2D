@@ -41,13 +41,14 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDialog, QDia
                                QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
 from .coordinates import TableError, read_number
 from .materials import swatch
+from .fields import KeptEdit
+from .frame import Unapplied, fit, following, not_a_number
 
 KIND_NAMES = ((md.END_ANCHORED, "End anchored (also a strut)"),
               (md.FULLY_BONDED, "Fully bonded"),
@@ -89,7 +90,7 @@ def _label(m, text, q) -> str:
     return f"{tr(text)} ({unit})" if unit else tr(text)
 
 
-class BoltPropertiesDialog(QDialog):
+class BoltPropertiesDialog(Unapplied, QDialog):
     """``do(op, **kwargs)`` gives (the result, the refusal or None);
     ``model()`` gives the model as it is now."""
 
@@ -121,14 +122,14 @@ class BoltPropertiesDialog(QDialog):
             self.kind.addItem(tr(text), key)
         form.addRow(tr("Kind"), self.kind)
         right.addLayout(form)
-        self.fields: dict[str, QLineEdit] = {}
+        self.fields: dict[str, KeptEdit] = {}
         for title, keys in (("Bar", BAR), ("Interface", BOND), ("Tieback", TIE),
                             ("Pretension", ("pretension",))):
             box = QGroupBox(tr(title))
             box_form = QFormLayout(box)
             for key in keys:
                 text, q = next((t, qq) for k, t, qq in NUMBERS if k == key)
-                edit = QLineEdit()
+                edit = KeptEdit()
                 self.fields[key] = edit
                 box_form.addRow(_label(m, text, q), edit)
             if title == "Interface":
@@ -161,12 +162,12 @@ class BoltPropertiesDialog(QDialog):
         lay.addLayout(right, 1)
         self.add_button.clicked.connect(self.add)
         self.delete_button.clicked.connect(self.delete)
-        self.list.currentRowChanged.connect(self._show)
+        self.list.currentRowChanged.connect(self.turn_to)
         self.kind.currentIndexChanged.connect(self._enable)
         self._colour = md.BoltProperty("").color
         self.current: Optional[str] = None
         self.refill()
-        open_at_content_size(self, QSize(640, 520))
+        fit(self, QSize(640, 520), right)
 
     def refill(self, chosen: Optional[str] = None) -> None:
         m = self._model()
@@ -176,11 +177,31 @@ class BoltPropertiesDialog(QDialog):
             item = QListWidgetItem(swatch(p.color), p.name or p.id)
             item.setData(256, p.id)
             self.list.addItem(item)
-        self.list.blockSignals(False)
         ids = [p.id for p in m.bolt_properties]
         k = ids.index(chosen) if chosen in ids else (0 if ids else -1)
         self.list.setCurrentRow(k)
+        self.list.blockSignals(False)
         self._show(k)
+
+    # --------------------------------------------- what is not applied (spec 040, D14)
+    def chooser(self) -> tuple:
+        return (self.list,)
+
+    def typed_name(self) -> str:
+        return self.name.text()
+
+    def typed_more(self) -> tuple:
+        return (self._colour,)
+
+    def apply_typed(self) -> bool:
+        return self.apply()
+
+    def shown_row(self) -> int:
+        ids = [p.id for p in self._model().bolt_properties]
+        return ids.index(self.current) if self.current in ids else -1
+
+    def discard(self) -> None:
+        self._show(self.shown_row())
 
     def _show(self, k: int) -> None:
         m = self._model()
@@ -190,6 +211,7 @@ class BoltPropertiesDialog(QDialog):
             w.setEnabled(on)
         if not on:
             self.current = None
+            self.forget()
             return
         p = m.bolt_properties[k]
         self.current = p.id
@@ -202,6 +224,7 @@ class BoltPropertiesDialog(QDialog):
         self.plate.setChecked(p.plate)
         self.constant_force.setChecked(p.constant_force)
         self._enable()
+        self.mark()
 
     def _enable(self, *_a) -> None:
         """The fields the kind takes, the others disabled saying why."""
@@ -255,6 +278,8 @@ class BoltPropertiesDialog(QDialog):
         self.message.setText(text)
 
     def add(self) -> None:
+        if not self.settle():
+            return
         got, why = self._do("bolt_property_set", name=tr("Bolt"))
         if why:
             self.say(why)
@@ -266,15 +291,16 @@ class BoltPropertiesDialog(QDialog):
             return
         _got, why = self._do("bolt_property_delete", property=self.current)
         self.say(why or "")
-        self.refill()
+        if not why:
+            self.refill()
 
     def apply(self) -> bool:
         if self.current is None:
             return False
         try:
             values = self.values()
-        except TableError as err:
-            self.say(tr("Not a number: %s") % err.args[0])
+        except TableError:
+            not_a_number(self)
             return False
         _got, why = self._do("bolt_property_set", property=self.current, name=self.name.text(),
                              color=self._colour, kind=self.kind.currentData(), values=values)
@@ -342,7 +368,7 @@ class BoltPatternDialog(QDialog):
         lay.addWidget(buttons)
         self.orientation.currentIndexChanged.connect(self._enable)
         self._enable()
-        open_at_content_size(self, QSize(420, 380))
+        fit(self, QSize(420, 380))
 
     def _enable(self, *_a) -> None:
         key = self.orientation.currentData()
@@ -387,7 +413,7 @@ class BoltsDialog(QDialog):
     def __init__(self, m: md.Model, do: Callable, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Bolts"))
-        self.model, self._do = m, do
+        self.model, self._do = m, following(self, do)
         lay = QVBoxLayout(self)
         note = QLabel(tr(
             "A bolt goes from its head (where it is put in, its plate) to its tail. Its stages "
@@ -434,7 +460,7 @@ class BoltsDialog(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(640, 380))
+        fit(self, QSize(640, 380))
 
     def apply(self) -> bool:
         from ...model import stages as st

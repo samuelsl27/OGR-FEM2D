@@ -21,11 +21,11 @@ import html
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTextBrowser, QVBoxLayout
 
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ..i18n import say
 from ..problems import problem_text
+from .frame import fit
 
 #: the parts of the report, in the order shown
 PARTS = (("brought", "What came"), ("not_brought", "What did not come"),
@@ -58,4 +58,4 @@ class ImportReportDialog(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.close)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(560, 420))
+        fit(self, QSize(560, 420))

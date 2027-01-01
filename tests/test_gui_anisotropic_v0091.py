@@ -65,10 +65,10 @@ class TestTheMaterialsDialog:
             assert not d.variations_button.isEnabled() and not d.ssr.isEnabled()
             an = d.f[md.ANISOTROPIC]
             d.aniso_kind.setCurrentIndex(d.aniso_kind.findData(md.TRANSVERSE))
-            assert not d.aniso_form.isRowVisible(an["e3"].box)
-            assert not d.aniso_form.isRowVisible(an["nu23"].box)
+            assert not an["e3"].box.isEnabled()
+            assert not an["nu23"].box.isEnabled()
             d.aniso_kind.setCurrentIndex(d.aniso_kind.findData(md.ORTHOTROPIC))
-            assert d.aniso_form.isRowVisible(an["e3"].box)
+            assert an["e3"].box.isEnabled()
             d.aniso_kind.setCurrentIndex(d.aniso_kind.findData(md.TRANSVERSE))
             for name, value in (("e1", 40000.0), ("e2", 20000.0), ("nu12", 0.2), ("nu13", 0.25),
                                 ("g12", 4000.0), ("aniso_angle", 30.0)):

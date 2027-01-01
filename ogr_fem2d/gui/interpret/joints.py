@@ -22,10 +22,10 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHBoxLayout
                                QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from .. import units
+from ..dialogs.frame import fit
 
 #: what a chart shows: (key, its name, its quantity)
 QUANTITIES = (("sigma_n", "Normal stress sigma_n (compression positive)", Q.PRESSURE),
@@ -81,7 +81,7 @@ class JointValuesDialog(QDialog):
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
         self.fill()
-        open_at_content_size(self, QSize(720, 380))
+        fit(self, QSize(720, 380))
 
     def current(self) -> dict:
         k = self.joint.currentData()

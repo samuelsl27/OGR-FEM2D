@@ -51,6 +51,7 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 import test_dynamic_model_v0126 as tm  # noqa: E402
@@ -226,59 +227,63 @@ class TestTheSettings:
 
 
 class TestTheStages:
+    """The table of the stages (spec 040, D18), from Dynamic > Dynamic Stages."""
+
+    def _tick(self, d, row, on):
+        d.table.item(row, d.DYNAMIC).setCheckState(
+            Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
+
     def test_dynamic_and_back(self):
         with _Open(_static()) as o:
-            dlg = o.w.dynamic_dialog("dynamic_stages")
-            _s, on, time = dlg.rows[1]
-            assert not time.isEnabled()
-            on.setChecked(True)
-            assert time.isEnabled()
-            time.setValue(0.2)
+            d = o.w.dynamic_dialog("dynamic_stages")
+            self._tick(d, 1, True)
+            d.table.item(1, d.TIME).setText("0.2")
             before = len(o.steps())
-            assert dlg.apply() is None
+            d._accept()
             s = o.model.stages[1]
-            assert s.dynamic and s.time == 0.2 and len(o.steps()) == before + 1
-            assert dlg.changes() == []
-            assert dlg.apply() is None and len(o.steps()) == before + 1      # nothing more
-            on.setChecked(False)
-            assert dlg.apply() is None and not o.model.stages[1].dynamic
+            assert d.result() == 1 and s.dynamic and s.time == 0.2, d.error.text()
+            assert len(o.steps()) == before + 1
+            d = o.w.dynamic_dialog("dynamic_stages")
+            assert d.changes() == {}
+            d._accept()
+            assert len(o.steps()) == before + 1              # nothing more
+            d = o.w.dynamic_dialog("dynamic_stages")
+            self._tick(d, 1, False)
+            assert d.table.item(1, d.TIME).text() == ""      # a static stage has no time
+            self._tick(d, 1, True)
+            assert d.table.item(1, d.TIME).text() == "0.2"
+            self._tick(d, 1, False)
+            d._accept()
+            assert not o.model.stages[1].dynamic and o.model.stages[1].time is None
 
-    def test_in_an_order_never_refused(self):
-        """Both static and then both dynamic (the last first), and back (the
-        first first); the times longer (the last first) and shorter (the
-        first first): one by one, a static stage after a dynamic one, or two
-        times that do not increase, would be refused."""
+    def test_together_never_refused_by_their_order(self):
+        """Both static and then both dynamic, and back; the times longer and shorter:
+        one by one, a static stage after a dynamic one, or two times that do not
+        increase, would be refused; the table is given whole."""
         with _Open(_static()) as o:
-            dlg = o.w.dynamic_dialog("dynamic_stages")
-            for (_s, on, time), t in zip(dlg.rows, (0.1, 0.2)):
-                on.setChecked(True)
-                time.setValue(t)
-            assert [c[0] for c in dlg.changes()] == ["a", "peso"]
-            assert dlg.apply() is None
-            assert [(s.dynamic, s.time) for s in o.model.stages] == [(True, 0.1), (True, 0.2)]
-            for (_s, _on, time), t in zip(dlg.rows, (0.3, 0.4)):
-                time.setValue(t)
-            assert [c[0] for c in dlg.changes()] == ["a", "peso"]
-            assert dlg.apply() is None
-            for (_s, _on, time), t in zip(dlg.rows, (0.01, 0.02)):
-                time.setValue(t)
-            assert [c[0] for c in dlg.changes()] == ["peso", "a"]
-            assert dlg.apply() is None
-            assert [s.time for s in o.model.stages] == [0.01, 0.02]
-            for _s, on, _t in dlg.rows:
-                on.setChecked(False)
-            assert [c[0] for c in dlg.changes()] == ["peso", "a"]
-            assert dlg.apply() is None
+            for times in ((0.1, 0.2), (0.3, 0.4), (0.01, 0.02)):
+                d = o.w.dynamic_dialog("dynamic_stages")
+                for k, t in enumerate(times):
+                    self._tick(d, k, True)
+                    d.table.item(k, d.TIME).setText(str(t))
+                d._accept()
+                assert d.result() == 1, d.error.text()
+                assert [(s.dynamic, s.time) for s in o.model.stages] == [(True, t) for t in times]
+            d = o.w.dynamic_dialog("dynamic_stages")
+            for k in range(2):
+                self._tick(d, k, False)
+            d._accept()
             assert not any(s.dynamic for s in o.model.stages)
 
     def test_a_refusal_said(self):
         m = stages.set_stage_dynamic(_static(), "a", True, 0.2)
         with _Open(m) as o:
-            dlg = o.w.dynamic_dialog("dynamic_stages")
-            _s, _on, time = dlg.rows[1]
-            time.setValue(0.0)                       # a stage of no time
-            assert dlg.apply() and dlg.error.text()
-            assert o.model.stages[1].time == 0.2
+            d = o.w.dynamic_dialog("dynamic_stages")
+            was = o.model.stages
+            d.table.item(1, d.TIME).setText("0")             # a stage of no time
+            d._accept()
+            assert d.result() == 0 and d.error.text()
+            assert o.model.stages == was and d.table.item(1, d.TIME).text() == "0"
 
 
 class TestTheFunctions:

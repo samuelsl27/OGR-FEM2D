@@ -4,7 +4,8 @@
 The mesh's settings, in two steps (spec 006, T25; RF-14, RF-20; spec 003):
 **Discretize** shows the nodes the boundaries will have without changing
 the model, and **Mesh** makes the mesh, as the reference program's dialog
-had them (Mesh is enabled once discretized).
+had them (Mesh is enabled once the number its type of mesh needs is given,
+spec 040, D16).
 
 * **graded** (spec 003, D5): the nodes spread over the excavations (or over
   the external when there is none), which has **no default**: an empty
@@ -34,6 +35,7 @@ Author: Samuel Sáez López
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from typing import Callable, Optional
 
 from PySide6.QtCore import QSize, Qt
@@ -43,7 +45,6 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpin
                                QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...mesh import geometry as g
@@ -51,6 +52,7 @@ from ...model import model as md
 from .. import units
 from .coordinates import TableError, read_number
 from .fields import DecimalBox
+from .frame import fit, item_on, numbers_in, row_on
 
 
 def guaranteed_angle(b: float) -> float:
@@ -78,11 +80,14 @@ class MeshSetupDialog(QDialog):
 
     def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]],
                  discretize: Callable[[], Optional[str]], mesh: Callable[[], Optional[str]],
-                 parent=None):
+                 parent=None, kept: Optional[dict] = None):
         super().__init__(parent)
         self.setWindowTitle(tr("Mesh Setup"))
         self.model, self._apply, self._discretize, self._mesh = m, apply, discretize, mesh
-        st = m.mesh_settings
+        #: what the other types of mesh had, which the model does not keep (spec
+        #: 040, D16: a setting that would do nothing is refused, rule 7)
+        self._others = {} if kept is None else kept
+        st = self._with_the_others(m.mesh_settings)
         lay = QVBoxLayout(self)
         form = QFormLayout()
         self.kind = QComboBox()
@@ -114,7 +119,7 @@ class MeshSetupDialog(QDialog):
         self.bound.setRange(g.DEFAULT_QUALITY_BOUND, 100.0)
         self.bound.setSingleStep(0.1)
         self.bound.setValue(st.quality_bound)
-        self._bound_shown = self.bound.value()
+        self._bound_shown, self._bound_kept = self.bound.value(), st.quality_bound
         self.bound_note = QLabel("")
         self.bound.valueChanged.connect(self._show_bound)
         self._show_bound()
@@ -132,8 +137,9 @@ class MeshSetupDialog(QDialog):
         self.nodes.setRange(0, 1_000_000)
         self.nodes.setSpecialValueText(tr("(to be given)"))
         self.nodes.setValue(st.boundary_nodes or 0)
-        gf.addRow(tr("Nodes on the excavations") if excavations
-                  else tr("Nodes on the external"), self.nodes)
+        self.nodes_label = (tr("Nodes on the excavations") if excavations
+                            else tr("Nodes on the external"))
+        gf.addRow(self.nodes_label, self.nodes)
         self.max_size = self._length(st.max_size, tr("(none)"))
         gf.addRow(tr("Longest edge (optional)"), self.max_size)
         lay.addWidget(self.graded)
@@ -162,6 +168,7 @@ class MeshSetupDialog(QDialog):
             [tr("x min (%s)") % length, tr("y min (%s)") % length, tr("x max (%s)") % length,
              tr("y max (%s)") % length, tr("Size (%s)") % length])
         self.windows.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        numbers_in(self.windows, *range(5), needed=tuple(range(5)))
         self._windows_kept: list[Optional[g.Window]] = []
         for w in st.windows:
             self._add_window(w)
@@ -184,7 +191,6 @@ class MeshSetupDialog(QDialog):
         self.discretize_button = buttons.addButton(tr("Discretize"),
                                                    QDialogButtonBox.ButtonRole.ActionRole)
         self.mesh_button = buttons.addButton(tr("Mesh"), QDialogButtonBox.ButtonRole.AcceptRole)
-        self.mesh_button.setToolTip(tr("Discretize first."))
         self.apply_button = buttons.addButton(tr("Apply"), QDialogButtonBox.ButtonRole.ApplyRole)
         self.discretize_button.clicked.connect(self.do_discretize)
         self.mesh_button.clicked.connect(self.do_mesh)
@@ -192,9 +198,56 @@ class MeshSetupDialog(QDialog):
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
         self.kind.currentIndexChanged.connect(self._show_kind)
+        self.nodes.valueChanged.connect(self._show_ready)
+        self.size.valueChanged.connect(self._show_ready)
+        self.count.valueChanged.connect(self._show_ready)
+        self.by_size.toggled.connect(self._show_ready)
+        self._form = form
         self._show_kind()
         self._show_element()
-        open_at_content_size(self, QSize(560, 560))
+        fit(self, QSize(560, 560))
+
+    # ------------------------------------------- the settings of the other types (D16)
+    #: what each type of mesh does not take, and the model therefore does not keep
+    _NOT_OF = {g.GRADED: ("size", "elements"), g.UNIFORM: ("boundary_nodes", "max_size"),
+               g.MAPPED: ("boundary_nodes", "max_size", "elements", "windows", "quality_bound")}
+
+    def _with_the_others(self, st: g.MeshSettings) -> g.MeshSettings:
+        """The settings of the model, with what the other types of mesh had."""
+        return replace(st, **{k: self._others[k] for k in self._NOT_OF.get(st.kind, ())
+                              if k in self._others})
+
+    def _keep_the_others(self) -> None:
+        """What the type of mesh applied does not take, kept for the next time."""
+        kind = self.kind.currentData()
+        held = {"boundary_nodes": self.nodes.value() or None,
+                "max_size": self._length_value(self.max_size),
+                "size": self._length_value(self.size), "elements": self.count.value() or None,
+                "quality_bound": self._bound_value()}
+        if kind == g.MAPPED:
+            try:
+                held["windows"] = self._windows()
+            except TableError:
+                pass                                     # one half written is not kept
+        self._others.clear()
+        self._others.update({k: held[k] for k in self._NOT_OF[kind] if k in held})
+
+    def _bound_value(self) -> float:
+        return (self._bound_kept if self.bound.value() == self._bound_shown
+                else self.bound.value())
+
+    def _show_ready(self, *_a) -> None:
+        """Mesh, as soon as the number its type of mesh needs is there (D16)."""
+        kind = self.kind.currentData()
+        if kind == g.GRADED:
+            forced = any(s.divisions for b in self.model.boundaries for s in b.segments)
+            missing = "" if self.nodes.value() or forced else self.nodes_label
+        elif kind == g.MAPPED or self.by_size.isChecked():
+            missing = "" if self.size.value() else tr("Element size")
+        else:
+            missing = "" if self.count.value() else tr("Number of elements (about)")
+        self.mesh_button.setEnabled(not missing)
+        self.mesh_button.setToolTip(tr("Give «%s» first.") % missing if missing else "")
 
     # ------------------------------------------------------------ pieces
     def _length(self, value: Optional[float], none_text: str) -> QDoubleSpinBox:
@@ -234,10 +287,21 @@ class MeshSetupDialog(QDialog):
             self.bound_note.setText(tr("not used by the mapped mesh"))
         else:
             self._show_bound()
-        self.mesh_button.setEnabled(False)               # to discretize again first
+        why = tr("Quadrilaterals only with the mapped mesh.")
+        for nodes in (4, 8):
+            item_on(self.element, nodes, mapped, why)
+        turned = {4: 3, 8: 6}.get(self.element.currentData())
+        if not mapped and turned:
+            self.element.setCurrentIndex(self.element.findData(turned))
+            self.error.setText(tr("Quadrilaterals only with the mapped mesh: the element is now "
+                                  "%s.") % self.element.currentText())
+        else:
+            self.error.setText("")
+        self._show_ready()
 
     def _show_element(self) -> None:
-        self.integration.setEnabled(self.element.currentData() == 8)
+        row_on(self._form, self.integration, self.element.currentData() == 8,
+               tr("Only for 8-noded quadrilaterals."))
 
     def _shown(self, v: float) -> str:
         return units.number(units.to_user_value(self.model, v, Q.LENGTH), ".6g")
@@ -294,7 +358,7 @@ class MeshSetupDialog(QDialog):
         st = self.model.mesh_settings
         kind = self.kind.currentData()
         graded, mapped = kind == g.GRADED, kind == g.MAPPED
-        bound = st.quality_bound if self.bound.value() == self._bound_shown else self.bound.value()
+        bound = self._bound_value()
         if mapped:
             bound = g.DEFAULT_QUALITY_BOUND        # not refined: B is not used (rule 7)
         now = {"kind": kind, "nodes_per_element": self.element.currentData(),
@@ -334,6 +398,7 @@ class MeshSetupDialog(QDialog):
         if refused:
             self.error.setText(refused)
             return False
+        self._keep_the_others()
         self.error.setText("")
         return True
 
@@ -343,9 +408,6 @@ class MeshSetupDialog(QDialog):
         refused = self._discretize()
         if refused:
             self.error.setText(refused)
-            return
-        self.mesh_button.setEnabled(True)
-        self.mesh_button.setToolTip("")
 
     def do_mesh(self) -> None:
         if not self._apply_changes():

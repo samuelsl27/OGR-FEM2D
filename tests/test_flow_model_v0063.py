@@ -40,6 +40,7 @@ from ogr_fem2d.api.workspace import Held
 from ogr_fem2d.model import edit as ed
 from ogr_fem2d.model import fingerprint, ogr_file, stages
 from ogr_fem2d.model import model as md
+from ogr_fem2d.results import calculate as calc
 
 HYD = md.Hydraulic(ks=2e-6, k2_k1=0.5, angle=30.0, model="gardner", gardner_a=2.0,
                    gardner_n=3.0, kr_min=1e-7)
@@ -127,9 +128,11 @@ class TestTheRules:
             found, rules = self._hyd(h)
             assert any(word in x for x in found), (h, found)
             assert any(r == "hydraulic" for r, _ in rules)
-        m = _flow.rectangle()
-        assert "hydraulic" in {p.rule for p in md.problems(replace(m, materials=(
-            replace(m.materials[0], hydraulic=None),)))}
+        # without it, a model not finished: the flow refuses it, not the edit (spec 040, D19)
+        m = replace(_flow.rectangle(), materials=(
+            replace(_flow.rectangle().materials[0], hydraulic=None),))
+        assert not [p for p in md.problems(m) if p.rule == "hydraulic"]
+        assert [p.rule for p in calc.start_problems(_flow.meshed(m))] == ["hydraulic"]
 
     def test_the_conditions(self):
         m = _flow.rectangle()
@@ -171,12 +174,8 @@ class TestTheEdits:
         m = ed.set_material_hydraulic(m, "soil", model="user",
                                       user_curve=[(0.0, 1e-5), (10.0, 1e-7)])
         assert m.materials[0].hydraulic.ks is None and m.materials[0].hydraulic.vg_n is None
-        try:
-            ed.set_material_hydraulic(m, "soil", clear=True)
-        except md.ModelError as err:
-            assert "hydraulic" in str(err)
-        else:
-            raise AssertionError("a material of the flow without its property")
+        m = ed.set_material_hydraulic(m, "soil", clear=True)
+        assert m.materials[0].hydraulic is None
 
     def test_the_stages_carry_the_conditions(self):
         m = _full()

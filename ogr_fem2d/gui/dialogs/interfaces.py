@@ -32,19 +32,20 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
-from typing import Callable, Optional
+from typing import Callable
 
 from PySide6.QtCore import QSize
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
-                               QHeaderView, QLabel, QTableWidget, QTableWidgetItem,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
+                               QFormLayout, QHeaderView, QLabel, QTableWidget, QTableWidgetItem,
                                QVBoxLayout)
 
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
 from .fields import KeptCells, KeptEdit
+from .frame import fit, following, not_a_number
+from .loads import is_paste, paste_block, stage_columns
 
 NONE = ""
 
@@ -113,7 +114,7 @@ class InterfaceDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(460, 300))
+        fit(self, QSize(460, 300))
 
     def values(self) -> dict:
         return {"liner": self.liner.currentData(), "joint_plus": self.plus.currentData(),
@@ -131,7 +132,7 @@ class InterfacesDialog(QDialog):
     def __init__(self, m: md.Model, do: Callable, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Structural Interfaces"))
-        self.model, self._do = m, do
+        self.model, self._do = m, following(self, do)
         lay = QVBoxLayout(self)
         note = QLabel(tr("An interface is drawn with Boundaries > Add Structural Interface and "
                          "deleted with Boundaries > Delete Boundary, its line."))
@@ -161,7 +162,7 @@ class InterfacesDialog(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(760, 300))
+        fit(self, QSize(760, 300))
 
     def changes(self) -> list[tuple[int, dict]]:
         m = self.model
@@ -241,7 +242,7 @@ class PileDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(460, 380))
+        fit(self, QSize(460, 380))
 
     def values(self) -> dict:
         out = {"section": self.section.currentData(), "shaft": self.shaft.currentData(),
@@ -258,20 +259,18 @@ class PileDialog(QDialog):
 
 
 class PilesDialog(QDialog):
-    """The piles of the model, with the force at the head in the stage
-    ``stage``; ``do(op, **kwargs)`` writes a change."""
+    """The piles of the model, and the force at their heads in every stage (spec
+    040, D17: a column per stage); ``do(op, **kwargs)`` writes a change."""
 
     COLUMNS = (("Pile", ""), ("Section", ""), ("Shaft", ""), ("S", "length"), ("D", "length"),
-               ("Tip resistance", "force"), ("Head force x", "force"), ("Head force y", "force"))
+               ("Tip resistance", "force"))
 
-    def __init__(self, m: md.Model, stage: int, do: Callable, parent=None):
+    def __init__(self, m: md.Model, do: Callable, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Piles"))
-        self.model, self._do, self.stage = m, do, stage
+        self.model, self._do = m, following(self, do)
         lay = QVBoxLayout(self)
-        note = QLabel(tr("The force at the head, per pile, in the stage shown (%s), a total. A "
-                         "pile is drawn with Boundaries > Add Pile.")
-                      % (m.stages[stage].name or m.stages[stage].id))
+        note = QLabel(tr("A pile is drawn with Boundaries > Add Pile."))
         note.setWordWrap(True)
         lay.addWidget(note)
         self.table = QTableWidget(len(m.piles), len(self.COLUMNS))
@@ -286,12 +285,26 @@ class PilesDialog(QDialog):
             shaft = _joint_combo(m, x.shaft, empty=False)
             self.table.setCellWidget(k, 1, section)
             self.table.setCellWidget(k, 2, shaft)
-            fx, fy = x.head_loads[stage] if stage < len(x.head_loads) else (0.0, 0.0)
-            for c, v in ((3, x.spacing), (4, x.diameter), (5, x.tip_resistance), (6, fx),
-                         (7, fy)):
+            for c, v in ((3, x.spacing), (4, x.diameter), (5, x.tip_resistance)):
                 self.cells.put(k, c, v, units.measure(m, self.COLUMNS[c][1])[0])
             self.rows.append((section, shaft))
         lay.addWidget(self.table, 1)
+        factor, unit = units.measure(m, "force")
+        what = QLabel(tr("The force at the head of each pile in each stage (%s, a total):") % unit)
+        what.setWordWrap(True)
+        lay.addWidget(what)
+        self.heads = QTableWidget(2 * len(m.piles), 0)
+        stage_columns(self.heads, m)
+        self.head_cells = KeptCells(self.heads)
+        names = []
+        for k, x in enumerate(m.piles):
+            for axis in (0, 1):
+                names.append(f"{x.name or tr('Pile %d') % k}, {'xy'[axis]}")
+                for s in range(len(m.stages)):
+                    self.head_cells.put(2 * k + axis, s, self._head(x, s)[axis], factor)
+        self.heads.setVerticalHeaderLabels(names)
+        self.heads.installEventFilter(self)
+        lay.addWidget(self.heads, 1)
         self.message = QLabel("")
         self.message.setWordWrap(True)
         lay.addWidget(self.message)
@@ -300,7 +313,17 @@ class PilesDialog(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(820, 300))
+        fit(self, QSize(820, 440))
+
+    @staticmethod
+    def _head(x: md.Pile, s: int) -> tuple[float, float]:
+        return tuple(x.head_loads[s]) if s < len(x.head_loads) else (0.0, 0.0)
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802 (Qt API)
+        if obj is self.heads and is_paste(event):
+            self.message.setText(paste_block(self.heads, QApplication.clipboard().text()))
+            return True
+        return super().eventFilter(obj, event)
 
     def changes(self) -> list[tuple[int, dict]]:
         """(pile, the arguments of ``pile_edit``) of the rows changed
@@ -318,9 +341,13 @@ class PilesDialog(QDialog):
                 v = self.cells.read(k, c)
                 if v != getattr(x, key) and (v is not None or key == "tip_resistance"):
                     args[key] = v
-            head = (self.cells.read(k, 6) or 0.0, self.cells.read(k, 7) or 0.0)
-            if head != tuple(x.head_loads[self.stage]):
-                args["head_loads"] = {m.stages[self.stage].id: list(head)}
+            heads = {}
+            for s, stage in enumerate(m.stages):
+                head = tuple(self.head_cells.read(2 * k + axis, s) or 0.0 for axis in (0, 1))
+                if head != self._head(x, s):
+                    heads[stage.id] = list(head)
+            if heads:
+                args["head_loads"] = heads
             if args:
                 out.append((k, args))
         return out
@@ -328,8 +355,8 @@ class PilesDialog(QDialog):
     def apply(self) -> bool:
         try:
             changes = self.changes()
-        except ValueError as err:
-            self.message.setText(tr("Not a number: %s") % err.args[0])
+        except ValueError:
+            not_a_number(self)
             return False
         for k, args in changes:
             _got, why = self._do("pile_edit", pile=k, **args)
@@ -346,7 +373,7 @@ class InfiniteDialog(QDialog):
     def __init__(self, m: md.Model, do: Callable, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Infinite Boundary"))
-        self.model, self._do = m, do
+        self.model, self._do = m, following(self, do)
         lay = QVBoxLayout(self)
         note = QLabel(tr(
             "Infinite elements on the external boundary (Zienkiewicz and Taylor 2000, §9.13): "
@@ -358,6 +385,7 @@ class InfiniteDialog(QDialog):
         form = QFormLayout()
         self.infinite = QCheckBox()
         self.infinite.setChecked(m.default_restraint == md.INFINITE)
+        self._rest = m.default_restraint                 # what it goes back to
         form.addRow(tr("The rest of the external boundary is infinite"), self.infinite)
         length = units.measure(m, "length")[0]
         x, y = m.infinite_pole if m.infinite_pole is not None else (None, None)
@@ -375,20 +403,20 @@ class InfiniteDialog(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(460, 260))
+        fit(self, QSize(460, 260))
 
     def apply(self) -> bool:
         try:
             x, y = self.x.read(), self.y.read()
         except ValueError:
-            self.message.setText(tr("Not a number"))
+            not_a_number(self)
             return False
         if (x is None) != (y is None):
             self.message.setText(tr("Give the two coordinates of the pole, or none."))
             return False
         m = self.model
         kind = md.INFINITE if self.infinite.isChecked() else (
-            m.default_restraint if m.default_restraint != md.INFINITE else md.XY)
+            self._rest if self._rest != md.INFINITE else md.XY)
         if kind != m.default_restraint:
             _got, why = self._do("condition_default", kind=kind)
             if why:

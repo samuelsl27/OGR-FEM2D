@@ -1634,6 +1634,23 @@ conditions that start and stop acting, and the factors that change.
 |---|---|---|
 | `project_id` | `str o None` | `None` |
 
+### `stage_table` (edita)
+
+Edit the table of the stages as one step to undo. ``edits``, done in
+order: {"insert": index} puts in a stage as stage_add does, {"delete":
+index} takes one out (indices from 0, in the table as the edits before
+leave it). ``stages_values``: then, one entry per stage of the result,
+with what changes of it: {"name", "time" (s, or null), "consolidation",
+"dynamic"}. ``time_step``: the step of the dynamic stages (s). The model
+is checked once, at the end.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `edits` | `list o None` | `None` |
+| `stages_values` | `list o None` | `None` |
+| `time_step` | `float o None` | `None` |
+| `project_id` | `str o None` | `None` |
+
 ### `stage_time` (edita)
 
 The time of a stage for a transient flow (spec 018, D2): seconds from

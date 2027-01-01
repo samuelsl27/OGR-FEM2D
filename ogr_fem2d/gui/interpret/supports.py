@@ -31,10 +31,10 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpin
                                QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton,
                                QTableWidget, QTableWidgetItem, QVBoxLayout)
 
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from .. import units
+from ..dialogs.frame import fit
 
 #: the numbers each kind charts: (column, its name)
 QUANTITIES = {
@@ -163,7 +163,7 @@ class SupportsDialog(QDialog):
         close.rejected.connect(self.reject)
         lay.addWidget(close)
         self.fill()
-        open_at_content_size(self, QSize(860, 420))
+        fit(self, QSize(860, 420))
 
     def _titled(self, text: str, key: str) -> str:
         return units.titled(self.model, text, column_measure(self.kind, key))

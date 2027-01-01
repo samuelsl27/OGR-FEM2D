@@ -639,6 +639,48 @@ def stage_delete(ws, stage: str, project_id: Optional[str] = None) -> dict:
     return {"project_id": handle.id, "deleted": stage}
 
 
+@OPERATIONS.operation("stage_table", toolset="model", mutates=True)
+def stage_table(ws, edits: Optional[list] = None, stages_values: Optional[list] = None,
+                time_step: Optional[float] = None, project_id: Optional[str] = None) -> dict:
+    """Edit the table of the stages as one step to undo. ``edits``, done in
+    order: {"insert": index} puts in a stage as stage_add does, {"delete":
+    index} takes one out (indices from 0, in the table as the edits before
+    leave it). ``stages_values``: then, one entry per stage of the result,
+    with what changes of it: {"name", "time" (s, or null), "consolidation",
+    "dynamic"}. ``time_step``: the step of the dynamic stages (s). The model
+    is checked once, at the end."""
+    steps = []
+    for k, e in enumerate(edits or []):
+        if not isinstance(e, dict) or len(e) != 1 or next(iter(e)) not in ("insert", "delete"):
+            raise InvalidArgument(say("fem.stage.edit", where=f"edits[{k}]"))
+        ((what, index),) = e.items()
+        steps.append((what, coerce_value(index, int, f"edits[{k}]")))
+    kinds = {"name": str, "time": float, "consolidation": bool, "dynamic": bool}
+    rows = []
+    for k, row in enumerate(stages_values or []):
+        if not isinstance(row, dict) or set(row) - set(kinds):
+            raise InvalidArgument(say("fem.stage.values", where=f"stages_values[{k}]"))
+        rows.append({key: None if v is None and key == "time" else
+                     coerce_value(v, kinds[key], f"stages_values[{k}].{key}")
+                     for key, v in row.items()})
+    step = _opt(time_step, float, "time_step")
+
+    def change(m):
+        try:
+            return stages.edit_table(m, steps, rows, step, ed.next_stage_id)
+        except IndexError as err:
+            raise InvalidArgument(say("fem.stage.index", index=err.args[0],
+                                      count=len(m.stages))) from None
+        except ValueError as err:
+            if isinstance(err, md.ModelError):
+                raise
+            raise InvalidArgument(say("fem.stage.rows", count=err.args[0],
+                                      given=len(rows))) from None
+
+    handle, m = edit(ws, project_id, say("fem.step.stage_table"), change)
+    return {"project_id": handle.id, "stages": [s.id for s in m.stages]}
+
+
 @OPERATIONS.operation("stage_rename", toolset="model", mutates=True)
 def stage_rename(ws, stage: str, name: str, project_id: Optional[str] = None) -> dict:
     """Give a stage another name (its id stays)."""

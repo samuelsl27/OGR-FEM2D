@@ -121,7 +121,7 @@ EDITS = {
 }
 STAGE_EDITS = {"insert_stage": "stage_add", "delete_stage": "stage_delete",
                "rename_stage": "stage_rename", "set_excavated": "region_excavate",
-               "set_stage_time": "stage_time",
+               "set_stage_time": "stage_time", "edit_table": "stage_table",
                "set_stage_consolidation": "stage_consolidation",
                "set_stage_seismic": "stage_seismic", "set_stage_dynamic": "stage_dynamic",
                "assign_material": "material_assign", "set_condition_active": "condition_stage",

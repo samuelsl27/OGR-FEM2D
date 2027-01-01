@@ -31,6 +31,10 @@ def application():
     apply_theme(app, PREFERENCES.saved_theme() or "light")
     app.setWindowIcon(app_icon())                    # spec 032, D20: the program's icon
     wheel_guard.install(app)
+    # a long preparation is cancelled at the checkpoints of its loops (spec 040, D20)
+    from ogr_core import progress
+    from ogr_ui import background
+    background.install_progress(progress.watching, progress.phase)
     button_floor.install(app)
     return app
 

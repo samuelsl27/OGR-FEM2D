@@ -65,6 +65,11 @@ _ENTRIES = [
     _spec("fem.vertices.few", "Give the vertices of the boundary: a list of two points or more."),
     _spec("fem.stage.index", "There is no place {index} for a stage: there are {count} stages, "
                              "from 0 to {count}."),
+    _spec("fem.stage.edit", "{where} must be {{\"insert\": index}} or {{\"delete\": index}}."),
+    _spec("fem.stage.values", "{where} must be an object with some of name, time, consolidation, "
+                              "dynamic."),
+    _spec("fem.stage.rows", "stages_values has {given} entries, and the table has {count} stages: "
+                            "give one for each."),
     _spec("fem.strata.shape", "strata[{index}] must be {{\"bottom\", \"unit_weight\", \"k\", \"kz\"}}."),
     _spec("fem.load.point_vertex", "A point load is at a vertex: give vertex, not boundary."),
     _spec("fem.load.distributed_span", "A distributed load is on a stretch of a boundary: give "
@@ -161,6 +166,7 @@ _ENTRIES = [
     _spec("fem.step.stage_add", "Add stage"),
     _spec("fem.step.stage_delete", "Delete stage"),
     _spec("fem.step.stage_rename", "Rename stage"),
+    _spec("fem.step.stage_table", "Table of stages"),
     _spec("fem.step.stage_time", "Time of a stage"),
     _spec("fem.step.stage_consolidation", "Consolidation of a stage"),
     _spec("fem.step.stage_seismic", "Seismic coefficients of a stage"),

@@ -60,8 +60,8 @@ class TestTheMaterialsDialog:
             assert not d.variations_button.isEnabled() and not d.ssr.isEnabled()
             assert "not reduced" in d.ssr_note.text()
             sh = d.f[md.STRAIN_HARDENING]
-            assert d.sh_form.isRowVisible(sh["sh_phi"].box)
-            assert not d.sh_form.isRowVisible(d.sh_table)
+            assert sh["sh_phi"].box.isEnabled()
+            assert not d.sh_table.isEnabled()
             for name, value in (("sh_phi", 30.0), ("sh_psi", 5.0), ("sh_c", 20.0),
                                 ("sh_ef", 0.005), ("sh_ec", 0.02)):
                 sh[name].box.setValue(value)
@@ -75,8 +75,8 @@ class TestTheMaterialsDialog:
             assert x.E == 3e4 and x.complete and md.problems(w.session.model) == []
             # the table: phi, c, eps_f and eps_c go; a bad cell is said
             d.sh_hardening.setCurrentIndex(d.sh_hardening.findData(md.SH_TABLE))
-            assert not d.sh_form.isRowVisible(sh["sh_phi"].box)
-            assert d.sh_form.isRowVisible(d.sh_table) and d.sh_form.isRowVisible(d.sh_buttons)
+            assert not sh["sh_phi"].box.isEnabled()
+            assert d.sh_table.isEnabled() and d.sh_buttons.isEnabled()
             d.sh_add_row.click()
             d.sh_add_row.click()
             d.sh_add_row.click()

@@ -47,7 +47,7 @@ def _model(**flow):
 class TestTheMenu:
     def test_stage_times(self):
         assert "stage_times" in menus.MENUS["Groundwater"]
-        assert inventory.MAPPED["stage_times"] == "stage_time"
+        assert inventory.MAPPED["stage_times"] == "stage_table"
         try:
             ui_i18n.set_language("es")
             w = MainWindow()
@@ -68,7 +68,7 @@ class TestTheDialogs:
             d.table.item(1, 1).setText("250")
             d.table.item(2, 1).setText("abc")
             d._accept()
-            assert "number" in d.error.text()
+            assert d.result() == 0 and "number" in d.error.text()
             d.table.item(2, 1).setText("")
             d._accept()
             assert [s.time for s in o.model.stages] == [0.0, 250.0, None]
@@ -97,13 +97,13 @@ class TestTheDialogs:
         with _Open(_model()) as o:
             d = o.w.hydraulic_property_dialog("soil")
             assert d.retention["mv"].text() == repr(tr.MV)
-            assert d.form.isRowVisible(d.retention["wc_alpha"])
+            assert d.retention["wc_alpha"].isEnabled()
             d.retention["wc_sat"].setText("0.45")
             d._accept()
             assert o.model.material("soil").hydraulic.wc_sat == 0.45
             d = o.w.hydraulic_property_dialog("soil")
             d.function.setCurrentIndex(d.function.findData("van_genuchten"))
-            assert not d.form.isRowVisible(d.retention["wc_alpha"])
+            assert not d.retention["wc_alpha"].isEnabled()
             d.params["vg_alpha"].setText("1.0")
             d.params["vg_n"].setText("2.0")
             d._accept()

@@ -57,13 +57,13 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFormLayout
                                QGroupBox, QLabel, QLineEdit, QPushButton, QRadioButton, QSpinBox,
                                QVBoxLayout)
 
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from ...model.ogr_file import AUTOMATIC
 from .coordinates import TableError, read_number
 from .fields import DecimalBox
+from .frame import fit
 
 
 def _note(text: str) -> QLabel:
@@ -219,7 +219,7 @@ class SolverSettingsDialog(QDialog):
         for radio in (self.by_steps, self.by_factors, self.by_automatic):
             radio.toggled.connect(self._show_mode)
         self.show_settings(m.solver)
-        open_at_content_size(self, QSize(560, 600))
+        fit(self, QSize(560, 600))
 
     # ------------------------------------------------------------ pieces
     @staticmethod

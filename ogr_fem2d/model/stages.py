@@ -118,6 +118,9 @@ def _each_stage_table(m: md.Model, change, copied=None) -> md.Model:
                    for j in m.joints)
     networks = tuple(replace(x, installed=change(x.installed), slips=change(x.slips))
                      for x in m.joint_networks)
+    interfaces = tuple(replace(x, installed=change(x.installed)) for x in m.interfaces)
+    piles = tuple(replace(x, installed=change(x.installed), head_loads=change(x.head_loads))
+                  for x in m.piles)                                  # spec 040, D17
     flow = tuple(replace(c, active=change(c.active), values=change(c.values) if c.values else ())
                  for c in m.flow_conditions)
     d = m.dynamics
@@ -129,7 +132,8 @@ def _each_stage_table(m: md.Model, change, copied=None) -> md.Model:
     return replace(m, dynamics=dynamics, assignments=assignments, conditions=conditions,
                    loads=loads,
                    materials=materials, liners=liners, bolts=bolts, joints=joints,
-                   joint_networks=networks, flow_conditions=flow, thermal_conditions=heat)
+                   joint_networks=networks, interfaces=interfaces, piles=piles,
+                   flow_conditions=flow, thermal_conditions=heat)
 
 
 def insert_stage(m: md.Model, index: int, stage_id: str, name: str = "") -> md.Model:
@@ -137,6 +141,10 @@ def insert_stage(m: md.Model, index: int, stage_id: str, name: str = "") -> md.M
     copying the stage before it, or the first one when it goes in front;
     but not what that one had alone of its materials and its excavation
     (spec 038, D29: it takes what the region would have without it)."""
+    return md.refuse_new_problems(m, _inserted(m, index, stage_id, name))
+
+
+def _inserted(m: md.Model, index: int, stage_id: str, name: str) -> md.Model:
     if not 0 <= index <= len(m.stages):
         raise IndexError(index)
     source = index - 1 if index > 0 else 0
@@ -145,16 +153,50 @@ def insert_stage(m: md.Model, index: int, stage_id: str, name: str = "") -> md.M
         lambda v, under: (v[:index] + (None,) + v[index:] if under is None
                           else _copied(v, under, index, source)))
     stages = m.stages[:index] + (md.Stage(stage_id, name),) + m.stages[index:]
-    return md.refuse_new_problems(m, replace(out, stages=stages))
+    return replace(out, stages=stages)
 
 
 def delete_stage(m: md.Model, stage_id: str) -> md.Model:
+    return md.refuse_new_problems(m, _deleted(m, stage_id))
+
+
+def _deleted(m: md.Model, stage_id: str) -> md.Model:
     if len(m.stages) == 1:
         raise md.ModelError([Problem("stage", f"stage {stage_id!r}",
                                      "the only stage cannot be deleted")])
     k = m.stage_index(stage_id)
     out = _each_stage_table(m, lambda v: _drop(v, k))
-    return md.refuse_new_problems(m, replace(out, stages=_drop(m.stages, k)))
+    return replace(out, stages=_drop(m.stages, k))
+
+
+#: what a row of ``edit_table`` may say of its stage
+TABLE_VALUES = ("name", "time", "consolidation", "dynamic")
+
+
+def edit_table(m: md.Model, edits: list[tuple[str, int]], rows: list[dict],
+               time_step: float | None, next_id) -> md.Model:
+    """The table of the stages, edited as one change (spec 040, D18): the
+    ``edits`` in their order, ("insert", index) as ``insert_stage`` and
+    ("delete", index), and then, when there are ``rows`` (one per stage of
+    the result), what each says of ``TABLE_VALUES``; ``time_step`` (s; None:
+    as it is) is that of the dynamic stages. The model is looked at once, at
+    the end: times that only make sense together are given together.
+    ``next_id(m)`` gives the id of a new stage."""
+    out = m
+    for what, index in edits:
+        if what == "insert":
+            out = _inserted(out, index, next_id(out), "")
+        else:
+            if not 0 <= index < len(out.stages):
+                raise IndexError(index)
+            out = _deleted(out, out.stages[index].id)
+    if rows:
+        if len(rows) != len(out.stages):
+            raise ValueError(len(out.stages))
+        out = replace(out, stages=tuple(replace(s, **row) for s, row in zip(out.stages, rows)))
+    if time_step is not None:
+        out = replace(out, dynamics=replace(out.dynamics, time_step=float(time_step)))
+    return md.refuse_new_problems(m, out)
 
 
 def rename_stage(m: md.Model, stage_id: str, name: str) -> md.Model:

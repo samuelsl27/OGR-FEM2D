@@ -20,11 +20,11 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHBoxLayout
                                QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
+from .frame import fit
 
 
 class UbiquitousDialog(QDialog):
@@ -74,7 +74,7 @@ class UbiquitousDialog(QDialog):
         for f in m.ubiquitous.families:
             self.add(f)
         self._show()
-        open_at_content_size(self, QSize(460, 320))
+        fit(self, QSize(460, 320))
 
     def _show(self) -> None:
         self.add_button.setEnabled(self.table.rowCount() < md.MAX_FAMILIES)

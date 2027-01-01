@@ -84,7 +84,8 @@ class TestTheDialogs:
             assert d.table.item(1, 2).checkState() == Qt.CheckState.Checked
             d.table.item(1, 2).setCheckState(Qt.CheckState.Unchecked)
             d.table.item(1, 1).setText("")
-            assert d.consolidation_changes() == [{"stage": "2", "consolidation": False}]
+            (_one, two) = d.changes()["stages_values"]
+            assert (two["consolidation"], two["time"]) == (False, None)
             d._accept()
             assert not o.model.stages[1].consolidation and o.model.stages[1].time is None
             d = o.w.stage_times_dialog()

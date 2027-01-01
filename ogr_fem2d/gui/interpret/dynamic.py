@@ -31,12 +31,12 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout
                                QPushButton, QVBoxLayout)
 
 from ogr_core.api import OgrApiError
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...results import dynamic as rd
 from .. import units
 from ..dialogs.fields import DecimalBox
+from ..dialogs.frame import fit
 
 
 #: the magnitude (``units.measure``) of the unit of a channel
@@ -176,7 +176,7 @@ class HistoryDialog(QDialog):
         lay.addWidget(close)
         self.channel.currentIndexChanged.connect(self._show)
         self._show()
-        open_at_content_size(self, QSize(460, 300))
+        fit(self, QSize(460, 300))
 
     def _show(self) -> None:
         on = self.channel.currentData() in ("ax", "ay")

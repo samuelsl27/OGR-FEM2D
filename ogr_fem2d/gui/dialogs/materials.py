@@ -8,8 +8,8 @@ chosen on the right, as the reference program's dialog had them.
 * **each action is an operation, done at once** (one step to undo each):
   Add (``material_set`` without an id), Delete (``material_delete``, which
   refuses a material a region has, and the dialog says so), Apply
-  (``material_set`` with only what changed). Choosing another material
-  applies what was changed in the one shown first;
+  (``material_set`` with only what changed). Choosing another material, or
+  closing, with something not applied asks once (spec 040, D14);
 * **E and nu have no default** (D16): a new material shows them «to be
   given», and the list marks a material without them, which calculating
   refuses naming it;
@@ -56,12 +56,12 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDialog, QDia
 from ogr_core.materials import calculate_hoek_brown
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
 from .fields import Number
+from .frame import Unapplied, fit, numbers_in, row_on
 
 #: the initial loadings, as the reference program names them
 LOADINGS = ((md.FIELD_STRESS, "Field stress only"),
@@ -120,14 +120,35 @@ def entry(mat: md.Material) -> str:
     return name + "  " + tr("(E and ν to be given)")
 
 
-class MaterialsDialog(QDialog):
+def water_text(mat: md.Material) -> str:
+    """The water of a material: where its pore pressure comes from and, when it is the
+    flow, its permeability function and its chi, or what it lacks."""
+    from .flow import FUNCTIONS
+    from .hydraulic import CHIS, METHODS
+    lines = [tr("Pore pressure: %s") % tr(dict(METHODS)[mat.pore_pressure])]
+    h = mat.hydraulic
+    if h is not None:
+        lines.append(tr("Hydraulic property: %s") % tr(dict(FUNCTIONS)[h.model]))
+    elif mat.pore_pressure == md.PORE_FEM:
+        lines.append(tr("Hydraulic property: not given; the flow needs it"))
+    if mat.pore_pressure == md.PORE_FEM:
+        lines.append(tr("Suction in the effective stress: %s") % tr(dict(CHIS)[mat.chi]))
+    return "\n".join(lines)
+
+
+class MaterialsDialog(Unapplied, QDialog):
     """``do(op, **kwargs)`` calls an operation and gives (its result, the
     refusal's text or None); ``model()`` gives the model as it is now."""
 
     def __init__(self, model: Callable[[], md.Model], do: Callable, parent=None,
-                 material: Optional[str] = None):
+                 material: Optional[str] = None,
+                 open_water: Optional[Callable[[str, str], None]] = None):
+        """``open_water(which, material)`` opens the dialog of the pore
+        pressure (``"hydraulic"``) or of the property of the flow
+        (``"hydraulic_property"``) of a material (spec 040, D19)."""
         super().__init__(parent)
         self.setWindowTitle(tr("Define Materials"))
+        self._open_water = open_water
         self._model, self._do = model, do
         m = model()
         lay = QHBoxLayout(self)
@@ -180,6 +201,7 @@ class MaterialsDialog(QDialog):
         wf.addRow(tr("K (field with the real surface)"), self.k.box)
         wf.addRow(tr("Kz (field with the real surface)"), self.kz.box)
         right.addWidget(water)
+        right.addWidget(self._water_group())
         right.addWidget(self._strength_group(m))
         right.addWidget(self._families_group(m))
         self.error = QLabel("")
@@ -202,8 +224,43 @@ class MaterialsDialog(QDialog):
         self._shown_id: Optional[str] = None
         self._colour = "#d4a373"
         self.fill(material)
-        self.list.currentRowChanged.connect(self._chosen)
-        open_at_content_size(self, QSize(560, 360))
+        self.list.currentRowChanged.connect(self.turn_to)
+        fit(self, QSize(560, 360), right)
+
+    # --------------------------------------------------------- the water (spec 040, D19)
+    def _water_group(self) -> QGroupBox:
+        """What the pore pressure of the material is, and the way to each of
+        its two dialogs, opened on it."""
+        box = QGroupBox(tr("Water"))
+        lay = QVBoxLayout(box)
+        self.water_said = QLabel("")
+        self.water_said.setWordWrap(True)
+        lay.addWidget(self.water_said)
+        row = QHBoxLayout()
+        self.pore_button = QPushButton(tr("Hydraulic Properties..."))
+        self.flow_button = QPushButton(tr("Hydraulic Property (Flow)..."))
+        self.pore_button.clicked.connect(lambda: self.open_water("hydraulic"))
+        self.flow_button.clicked.connect(lambda: self.open_water("hydraulic_property"))
+        row.addWidget(self.pore_button)
+        row.addWidget(self.flow_button)
+        row.addStretch(1)
+        lay.addLayout(row)
+        return box
+
+    def open_water(self, which: str) -> None:
+        """The dialog of ``which`` on the material shown, what was typed here settled
+        first; then what it changed, said."""
+        if self._shown_id is None or self._open_water is None or not self.settle():
+            return
+        self._open_water(which, self._shown_id)
+        self._show_water()
+
+    def _show_water(self) -> None:
+        mat = self.shown()
+        on = mat is not None
+        self.pore_button.setEnabled(on)
+        self.flow_button.setEnabled(on)
+        self.water_said.setText(water_text(mat) if on else "")
 
     # ------------------------------------------------------- the families
     def _families_group(self, m) -> QGroupBox:
@@ -217,6 +274,7 @@ class MaterialsDialog(QDialog):
              tr("Joint property")])
         self.families.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.families.setMinimumHeight(90)
+        numbers_in(self.families, 0, needed=(0,))
         lay.addWidget(self.families)
         row = QHBoxLayout()
         self.family_add = QPushButton(tr("Add Family"))
@@ -571,6 +629,7 @@ class MaterialsDialog(QDialog):
              tr("Cohesion c") + " (" + units.label(m, Q.PRESSURE) + ")"])
         self.sh_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.sh_table.setMinimumHeight(140)
+        numbers_in(self.sh_table, 0, 1, 2, needed=(0, 1, 2))
         form.addRow(self.sh_table)
         buttons = QHBoxLayout()
         self.sh_add_row = QPushButton(tr("Add Row"))
@@ -680,17 +739,19 @@ class MaterialsDialog(QDialog):
     def _show_hs_form(self) -> None:
         """E50, Eoed and K0nc to calibrate; Ei, α and Ks/Kc given."""
         hidden = self._hs_hidden()
-        for name in ("hs_e50", "hs_eoed", "hs_k0", "hs_ei", "hs_alpha", "hs_kskc"):
-            self.hs_form.setRowVisible(self.f[md.HARDENING_SOIL][name].box, name not in hidden)
         calibrated = self.hs_internal.currentData() == md.HS_CALIBRATED
-        self.hs_form.setRowVisible(self.hs_calibrate, calibrated)
+        why = (tr("Only with the internal parameters given.") if calibrated else
+               tr("Only with the internal parameters calibrated from E50, Eoed and K0nc."))
+        for name in ("hs_e50", "hs_eoed", "hs_k0", "hs_ei", "hs_alpha", "hs_kskc"):
+            row_on(self.hs_form, self.f[md.HARDENING_SOIL][name].box, name not in hidden, why)
+        row_on(self.hs_form, self.hs_calibrate, calibrated, why)
         self.hs_calibrated.setText("")
 
     def _calibrate_hs(self) -> Optional[str]:
-        """Apply what was changed and calibrate the material shown: its
+        """Settle what was changed (D14) and calibrate the material shown: its
         internal parameters said (spec 026, D7, RF-4), not written; the
         refusal's text, or None."""
-        if self._shown_id is None or not self.apply_shown():
+        if self._shown_id is None or not self.settle():
             return self.error.text() or None
         mat = self.shown()
         if mat is None or not mat.complete or [p for p in md.problems(self._model())
@@ -762,9 +823,10 @@ class MaterialsDialog(QDialog):
         """φ, c, εᶠ and εᶜ with the source's law; the table with a table."""
         table = self.sh_hardening.currentData() == md.SH_TABLE
         for name in ("sh_phi", "sh_c", "sh_ef", "sh_ec"):
-            self.sh_form.setRowVisible(self.f[md.STRAIN_HARDENING][name].box, not table)
-        self.sh_form.setRowVisible(self.sh_table, table)
-        self.sh_form.setRowVisible(self.sh_buttons, table)
+            row_on(self.sh_form, self.f[md.STRAIN_HARDENING][name].box, not table,
+                   tr("Only with the source's law: the table gives it."))
+        for w in (self.sh_table, self.sh_buttons):
+            row_on(self.sh_form, w, table, tr("Only with a table of κ, φ, c."))
 
     def _cc_hidden(self) -> tuple:
         """The fields of Cam-Clay its forms leave out (rule 7)."""
@@ -775,8 +837,10 @@ class MaterialsDialog(QDialog):
         """G only with G constant (ν, above, with ν constant); the OCR or pc
         of the initial surface chosen."""
         hidden = self._cc_hidden()
-        for name in ("cc_g", "cc_ocr", "cc_pc"):
-            self.cc_form.setRowVisible(self.f[md.CAM_CLAY][name].box, name not in hidden)
+        for name, why in (("cc_g", tr("Only with the shear modulus G constant.")),
+                          ("cc_ocr", tr("Only with the overconsolidation ratio OCR.")),
+                          ("cc_pc", tr("Only with the preconsolidation pressure pc."))):
+            row_on(self.cc_form, self.f[md.CAM_CLAY][name].box, name not in hidden, why)
         self._show_stiffness()
 
     def _show_dc_form(self) -> None:
@@ -784,7 +848,8 @@ class MaterialsDialog(QDialog):
         constant (rule 7)."""
         bulk = self.dc_poisson.currentData() == md.DC_BULK
         for name in ("dc_kb", "dc_m"):
-            self.dc_form.setRowVisible(self.f[md.DUNCAN_CHANG][name].box, bulk)
+            row_on(self.dc_form, self.f[md.DUNCAN_CHANG][name].box, bulk,
+                   tr("Only with the bulk modulus B."))
         self._show_stiffness()
 
     def _show_kind(self) -> None:
@@ -792,7 +857,8 @@ class MaterialsDialog(QDialog):
         transversely isotropic one they follow from the others)."""
         ortho = self.aniso_kind.currentData() == md.ORTHOTROPIC
         for name in ("e3", "nu23"):
-            self.aniso_form.setRowVisible(self.f[md.ANISOTROPIC][name].box, ortho)
+            row_on(self.aniso_form, self.f[md.ANISOTROPIC][name].box, ortho,
+                   tr("In a transversely isotropic material it follows from the others."))
 
     def _show_stiffness(self) -> None:
         """E and ν, not with the anisotropic law, whose stiffness is its
@@ -823,8 +889,8 @@ class MaterialsDialog(QDialog):
 
     def _variations(self) -> None:
         """The variations with depth of the material shown, applied by
-        ``material_set`` (what was changed here goes in first)."""
-        if self._shown_id is None or not self.apply_shown():
+        ``material_set`` (what was changed here is settled first, D14)."""
+        if self._shown_id is None or not self.settle():
             return
         from .complements import VariationsDialog
 
@@ -895,19 +961,35 @@ class MaterialsDialog(QDialog):
         ids = [mat.id for mat in m.materials]
         target = choose if choose in ids else (self._shown_id if self._shown_id in ids else None)
         k = ids.index(target) if target else (0 if ids else -1)
+        self.list.blockSignals(True)
         self.list.setCurrentRow(k)
-        self._show(m.materials[k] if k >= 0 else None)
+        self.list.blockSignals(False)
+        self._show(k)
 
-    def _chosen(self, k: int) -> None:
-        if self._shown_id is not None and self.changes():
-            self.apply_shown()                     # what was changed goes in first
-            self.list.blockSignals(True)           # (filling the list again moved the row)
-            self.list.setCurrentRow(k)
-            self.list.blockSignals(False)
+    # --------------------------------------------- what is not applied (spec 040, D14)
+    def chooser(self) -> tuple:
+        return (self.list,)
+
+    def typed_name(self) -> str:
+        return self.name.text()
+
+    def typed_more(self) -> tuple:
+        return (self._colour,)
+
+    def apply_typed(self) -> bool:
+        return self.apply_shown()
+
+    def shown_row(self) -> int:
+        ids = [mat.id for mat in self._model().materials]
+        return ids.index(self._shown_id) if self._shown_id in ids else -1
+
+    def discard(self) -> None:
+        self._show(self.shown_row())
+
+    def _show(self, k: int) -> None:
+        """The material of the row ``k`` of the list (none: -1)."""
         m = self._model()
-        self._show(m.materials[k] if 0 <= k < len(m.materials) else None)
-
-    def _show(self, mat: Optional[md.Material]) -> None:
+        mat = m.materials[k] if 0 <= k < len(m.materials) else None
         self._shown_id = None if mat is None else mat.id
         on = mat is not None
         for w in (self.name, self.colour, self.loading, self.E.box, self.nu.box,
@@ -919,7 +1001,10 @@ class MaterialsDialog(QDialog):
             self.unit_weight.box.setEnabled(False)
             self._set_families(())
             self._show_families()
+            self._show_water()
+            self.forget()
             return
+        self._show_water()
         self.ssr.setChecked(mat.ssr)
         self.name.setText(mat.name)
         self._set_colour(mat.color)
@@ -957,6 +1042,7 @@ class MaterialsDialog(QDialog):
         self._show_families()
         self._show_ssr()
         self.error.setText("")
+        self.mark()
 
     def _show_weight(self) -> None:
         on = self._shown_id is not None and self.loading.currentData() in WITH_WEIGHT
@@ -1093,7 +1179,7 @@ class MaterialsDialog(QDialog):
         return True
 
     def add(self) -> None:
-        if self._shown_id is not None and not self.apply_shown():
+        if not self.settle():
             return
         got, refused = self._do("material_set", name=tr("Material %d")
                                 % (len(self._model().materials) + 1))
@@ -1103,8 +1189,8 @@ class MaterialsDialog(QDialog):
         self.fill(got["material"])
 
     def duplicate(self) -> None:
-        """A copy of the material shown, with what is typed applied first."""
-        if self._shown_id is None or not self.apply_shown():
+        """A copy of the material shown, with what is typed settled first (D14)."""
+        if self._shown_id is None or not self.settle():
             return
         got, refused = self._do("material_duplicate", material=self._shown_id)
         if refused:
@@ -1123,5 +1209,5 @@ class MaterialsDialog(QDialog):
         self.fill()
 
     def _close(self) -> None:
-        if self.apply_shown():
+        if self.settle():
             self.accept()

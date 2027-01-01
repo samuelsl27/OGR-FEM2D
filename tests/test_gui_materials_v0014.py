@@ -90,12 +90,26 @@ class TestTheDialog:
             assert w.session.model.materials[0].unit_weight == 21.0
             dlg.loading.setCurrentIndex(dlg.loading.findData(md.FIELD_STRESS))
             assert not dlg.unit_weight.box.isEnabled() and dlg.unit_weight.box.toolTip()
-            # a second one; choosing it applies what was changed in the first
+            # a second one: what was changed in the first is asked about, once (spec 040, D14)
+            asked = []
+            dlg.ask = lambda d, name: asked.append(name) or "apply"
             dlg.add()
+            assert asked == ["Rock"]
             assert w.session.model.materials[0].initial_loading == md.FIELD_STRESS
             assert dlg.list.currentRow() == 1 and dlg.name.text() == "Material 2"
-            # choosing another applies what was changed in the one shown
+            # choosing another asks before it leaves what was changed in the one shown
             dlg.name.setText("Second")
+            dlg.ask = lambda d, name: "cancel"
+            dlg.list.setCurrentRow(0)
+            assert dlg.list.currentRow() == 1 and dlg.name.text() == "Second"
+            assert w.session.model.materials[1].name == "Material 2"
+            dlg.ask = lambda d, name: "discard"
+            dlg.list.setCurrentRow(0)
+            assert w.session.model.materials[1].name == "Material 2"
+            assert dlg.list.currentRow() == 0 and dlg.name.text() == "Rock"
+            dlg.list.setCurrentRow(1)
+            dlg.name.setText("Second")
+            dlg.ask = lambda d, name: "apply"
             dlg.list.setCurrentRow(0)
             assert w.session.model.materials[1].name == "Second"
             assert dlg.name.text() == "Rock"

@@ -84,15 +84,24 @@ class TestTheDialog:
         finally:
             _close(w)
 
-    def test_quadrilaterals_with_the_graded_mesh_are_refused(self):
+    def test_quadrilaterals_only_with_the_mapped_mesh(self):
+        """Disabled with the other types, saying why (spec 040, D13): the dialog
+        no longer lets them be chosen and refuses them afterwards."""
         w = _window()
         try:
             dlg = w.mesh_setup_dialog()
-            _choose(dlg, g.GRADED, 4)
-            dlg.nodes.setValue(20)
-            dlg.do_discretize()
-            assert not dlg.mesh_button.isEnabled()
-            assert dlg.error.text() != ""
+            item = lambda n: dlg.element.model().item(dlg.element.findData(n))  # noqa: E731
+            assert not item(4).isEnabled() and not item(8).isEnabled() and item(8).toolTip()
+            dlg.kind.setCurrentIndex(dlg.kind.findData(g.MAPPED))
+            assert item(4).isEnabled() and item(8).isEnabled()
+            # back to the graded one: the triangle of its order, and it is said
+            dlg.element.setCurrentIndex(dlg.element.findData(8))
+            dlg.kind.setCurrentIndex(dlg.kind.findData(g.GRADED))
+            assert dlg.element.currentData() == 6 and "6-noded triangles" in dlg.error.text()
+            # the operation still refuses them for whoever calls it
+            dlg.kind.setCurrentIndex(dlg.kind.findData(g.GRADED))
+            w.do("mesh_settings", kind="graded", nodes_per_element=4, boundary_nodes=20)
+            w.act_mesh()
             assert w.session.model.mesh is None
         finally:
             _close(w)

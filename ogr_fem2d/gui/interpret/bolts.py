@@ -24,10 +24,10 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from .. import units
+from ..dialogs.frame import fit
 
 #: what a chart shows: (key, its name)
 QUANTITIES = (("N", "Axial force N (tension positive)"),
@@ -80,7 +80,7 @@ class BoltForcesDialog(QDialog):
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
         self.fill()
-        open_at_content_size(self, QSize(640, 380))
+        fit(self, QSize(640, 380))
 
     def current(self) -> dict:
         k = self.bolt.currentData()

@@ -13,8 +13,6 @@ stays open.
   steps and the elements in the shortest wave (D24), written as they would
   be; the program's defaults by a button. It gives ONE
   ``dynamic_settings`` of what changed.
-* ``DynamicStagesDialog``: a row per stage, dynamic or not, and the time of
-  its end; ``stage_dynamic`` for each row changed.
 * ``TimeFunctionsDialog``: the functions, a table of (t, value) or a
   harmonic one, a record read from a file (``time_function_import``, with
   what is irregular in it said), and its plot.
@@ -35,16 +33,17 @@ from typing import Callable, Optional
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
                                QFormLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
-                               QLineEdit, QListWidget, QPlainTextEdit, QPushButton, QRadioButton,
+                               QLineEdit, QListWidget, QPushButton, QRadioButton,
                                QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import dynamic as mdy
 from ...model import model as md
 from .. import units
 from .fields import DecimalBox, KeptBox
+from .fields import PointsEdit
+from .frame import Unapplied, fit, not_a_number
 
 #: the kinds of a dynamic load: its name and its magnitude (``units.measure``)
 LOAD_NAMES = {md.DYN_FORCE: ("Force at a vertex", "force_rate"),
@@ -96,7 +95,7 @@ class DynamicSettingsDialog(QDialog):
         self.model, self._apply = m, apply
         lay = QVBoxLayout(self)
         lay.addWidget(_note(tr("A dynamic stage solves the motion with its inertia and its "
-                               "damping, step by step in time (Dynamic > Dynamic Stages). What "
+                               "damping, step by step in time (Analysis > Stages). What "
                                "is set here changes the result and goes with it.")))
         box = QGroupBox(tr("Time"))
         form = QFormLayout(box)
@@ -172,7 +171,7 @@ class DynamicSettingsDialog(QDialog):
         for w in (self.alpha, self.beta_k, self.f1, self.f2, self.ratio, self.step):
             w.valueChanged.connect(self._show)
         self._show()
-        open_at_content_size(self, QSize(560, 760))
+        fit(self, QSize(560, 760))
 
     def restore(self) -> None:
         d = md.Dynamics()
@@ -241,7 +240,7 @@ class DynamicSettingsDialog(QDialog):
                 rows.append(tr("%s: from %s to %s s, %d steps of %s s")
                             % (s.name or s.id, units.number(t[0]), units.number(t[0] + t[1]), n,
                                units.number(t[1] / n)))
-        text = "\n".join(rows) if rows else tr("No stage is dynamic yet: Dynamic > Dynamic "
+        text = "\n".join(rows) if rows else tr("No stage is dynamic yet: Analysis > "
                                                "Stages.")
         check = mdy.wave_check(trial)
         if check is not None and check["fewest"] is not None:
@@ -261,72 +260,8 @@ class DynamicSettingsDialog(QDialog):
 
 
 # ---------------------------------------------------------------------- the stages
-class DynamicStagesDialog(QDialog):
-    """A row per stage: dynamic or not, and the time of its end (s from the
-    start of the dynamic stages). ``said(op, **kw)`` does an operation."""
-
-    def __init__(self, model: Callable[[], md.Model], said, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle(tr("Dynamic Stages"))
-        self._model, self._said = model, said
-        lay = QVBoxLayout(self)
-        lay.addWidget(_note(tr("A dynamic stage lasts from the end of the dynamic stage before (0 "
-                               "for the first) to its own; the static ones go before them. What "
-                               "a dynamic stage changes acts at once, and a support it lets go "
-                               "leaves its reaction.")))
-        m = model()
-        self.table = QTableWidget(len(m.stages), 3)
-        self.table.setHorizontalHeaderLabels([tr("Stage"), tr("Dynamic"), tr("Time of its end (s)")])
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        self.rows = []
-        for r, s in enumerate(m.stages):
-            self.table.setItem(r, 0, QTableWidgetItem(s.name or s.id))
-            on = QCheckBox()
-            on.setChecked(s.dynamic)
-            time = _box(s.time if s.dynamic and s.time is not None else 0.0, 0.0, 1e9, 6, "s")
-            self.table.setCellWidget(r, 1, on)
-            self.table.setCellWidget(r, 2, time)
-            on.toggled.connect(lambda checked, b=time: b.setEnabled(checked))
-            time.setEnabled(s.dynamic)
-            self.rows.append((s, on, time))
-        lay.addWidget(self.table, 1)
-        self.error = _note()
-        lay.addWidget(self.error)
-        lay.addWidget(_buttons(self, self.apply))
-        open_at_content_size(self, QSize(520, 380))
-
-    def changes(self) -> list[tuple[str, bool, Optional[float]]]:
-        """(stage, dynamic, time) of every row changed, in an order that
-        passes through no model refused when the end is not (the dynamic
-        stages go last, their times increasing): the stages made static
-        first to last, the times made shorter first to last, then the
-        stages made dynamic and the times made longer last to first."""
-        rows = []
-        for s, on, time in self.rows:
-            now = (on.isChecked(), time.value() if on.isChecked() else None)
-            if now != (s.dynamic, s.time if s.dynamic else None):
-                rows.append((s, now))
-        off = [(s.id, *now) for s, now in rows if not now[0]]
-        shorter = [(s.id, *now) for s, now in rows
-                   if now[0] and s.dynamic and s.time is not None and now[1] < s.time]
-        rest = [(s.id, *now) for s, now in rows
-                if (s.id, *now) not in off and (s.id, *now) not in shorter]
-        return off + shorter + rest[::-1]
-
-    def apply(self) -> Optional[str]:
-        for sid, dynamic, time in self.changes():
-            _got, err = self._said("stage_dynamic", stage=sid, dynamic=dynamic, time=time)
-            if err:
-                self.error.setText(err)
-                return err
-        self.error.setText("")
-        m = self._model()
-        self.rows = [(s, on, time) for s, (_o, on, time) in zip(m.stages, self.rows)]
-        return None
-
-
 # -------------------------------------------------------------- the functions of time
-class TimeFunctionsDialog(QDialog):
+class TimeFunctionsDialog(Unapplied, QDialog):
     """The functions of time: one chosen at the left, edited at the right."""
 
     def __init__(self, model: Callable[[], md.Model], said, parent=None):
@@ -351,7 +286,7 @@ class TimeFunctionsDialog(QDialog):
         self.kind.addItem(tr("Harmonic"), md.FUNCTION_HARMONIC)
         form.addRow(tr("Name"), self.name)
         form.addRow(tr("Kind"), self.kind)
-        self.points = QPlainTextEdit()
+        self.points = PointsEdit("t", tr("value"))
         self.points.setToolTip(tr("One point per line: the time and the value, from t = 0."))
         self.points_label = QLabel()
         form.addRow(self.points_label, self.points)
@@ -371,16 +306,18 @@ class TimeFunctionsDialog(QDialog):
                                  "are nought.")))
         self.notes = _note()
         self.notes.setStyleSheet("QLabel { color: #8a4b00; }")
-        right.addWidget(self.notes)
+        self.error = self.notes                          # where its messages go (``frame``)
         plot = QPushButton(tr("Plot"))
         plot.clicked.connect(self.plot)
         right.addWidget(plot)
+        right.addWidget(self.notes)
         right.addWidget(_buttons(self, self.apply))
         lay.addLayout(right, 1)
         self.kind.currentIndexChanged.connect(self._show_kind)
-        self.list.currentRowChanged.connect(self._show)
+        self.list.currentRowChanged.connect(self.turn_to)
+        self._shown: Optional[str] = None
         self.fill()
-        open_at_content_size(self, QSize(760, 560))
+        fit(self, QSize(760, 560), right)
 
     def fill(self, chosen: Optional[str] = None) -> None:
         m = self._model()
@@ -388,10 +325,27 @@ class TimeFunctionsDialog(QDialog):
         self.list.clear()
         for f in m.dynamics.functions:
             self.list.addItem(f"{f.id}: {f.name}" if f.name else f.id)
-        self.list.blockSignals(False)
         ids = [f.id for f in m.dynamics.functions]
         self.list.setCurrentRow(ids.index(chosen) if chosen in ids else (0 if ids else -1))
+        self.list.blockSignals(False)
         self._show(self.list.currentRow())
+
+    # --------------------------------------------- what is not applied (spec 040, D14)
+    def chooser(self) -> tuple:
+        return (self.list,)
+
+    def typed_name(self) -> str:
+        return self.name.text() or (self._shown or "")
+
+    def apply_typed(self) -> bool:
+        return self.apply() is None
+
+    def shown_row(self) -> int:
+        ids = [f.id for f in self._model().dynamics.functions]
+        return ids.index(self._shown) if self._shown in ids else -1
+
+    def discard(self) -> None:
+        self._show(self.shown_row())
 
     def current(self) -> Optional[md.TimeFunction]:
         k = self.list.currentRow()
@@ -400,6 +354,7 @@ class TimeFunctionsDialog(QDialog):
 
     def _show(self, _row=None) -> None:
         f = self.current() or md.TimeFunction("")
+        self._shown = f.id or None
         self.time, unit = self.time_unit()
         self.points_label.setText(tr("Points (t in %s, value)") % unit)
         self.frequency.setSuffix(" Hz" if unit == "s" else f" 1/{unit}")
@@ -418,6 +373,7 @@ class TimeFunctionsDialog(QDialog):
             box.setValue(value * factor)
             self.marks[key] = (box, box.value(), value, factor)
         self._show_kind()
+        self.mark()
 
     def time_unit(self) -> tuple[float, str]:
         """(the unit of time in one second, its label) of the function shown:
@@ -438,12 +394,8 @@ class TimeFunctionsDialog(QDialog):
     def values(self) -> dict:
         out = {"name": self.name.text(), "kind": self.kind.currentData()}
         if out["kind"] == md.FUNCTION_TABLE:
-            pts = []
-            for line in self.points.toPlainText().replace(",", " ").splitlines():
-                parts = line.split()
-                if len(parts) >= 2:
-                    pts.append([float(parts[0]) / self.time, float(parts[1])])
-            out["points"] = self.kept[1] if self.points.toPlainText() == self.kept[0] else pts
+            out["points"] = (self.kept[1] if self.points.toPlainText() == self.kept[0] else
+                             [[t / self.time, v] for t, v in self.points.points()])
         else:
             out.update({key: value if box.value() == mark else box.value() / factor
                         for key, (box, mark, value, factor) in self.marks.items()})
@@ -454,7 +406,7 @@ class TimeFunctionsDialog(QDialog):
         try:
             values = self.values()
         except ValueError:
-            self.notes.setText(tr("A point of the table is not two numbers."))
+            not_a_number(self)
             return self.notes.text()
         got, err = self._said("time_function_set", **({} if f is None else {"function": f.id}),
                               **values)
@@ -464,6 +416,8 @@ class TimeFunctionsDialog(QDialog):
         return err
 
     def new(self) -> Optional[str]:
+        if not self.settle():
+            return None
         got, err = self._said("time_function_set", kind=md.FUNCTION_TABLE,
                               points=[[0.0, 1.0], [1.0, 1.0]])
         self.notes.setText(err or "")
@@ -473,6 +427,8 @@ class TimeFunctionsDialog(QDialog):
 
     def import_record(self, path: Optional[str] = None, quantity: str = "acceleration",
                       unit: str = "g", dt: Optional[float] = None) -> Optional[str]:
+        if not self.settle():
+            return None
         if path is None:
             path, _f = QFileDialog.getOpenFileName(self, tr("Import Record"), "",
                                                    tr("Text (*.txt *.csv *.dat *.acc *.at2);;"
@@ -566,7 +522,7 @@ class _Placed(QDialog):
         self.at_vertex.toggled.connect(lambda on: self.end.setEnabled(not on))
         self._vertices()
         self.fill()
-        open_at_content_size(self, QSize(820, 600))
+        fit(self, QSize(820, 600))
 
     def _own_fields(self) -> None:
         raise NotImplementedError
@@ -815,7 +771,7 @@ class HistoryPointsDialog(QDialog):
         close.rejected.connect(self.reject)
         lay.addWidget(close)
         self.fill()
-        open_at_content_size(self, QSize(520, 520))
+        fit(self, QSize(520, 520))
 
     def fill(self) -> None:
         pts = self._model().dynamics.points
@@ -885,7 +841,7 @@ class NaturalFrequenciesDialog(QDialog):
         close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         close.rejected.connect(self.reject)
         lay.addWidget(close)
-        open_at_content_size(self, QSize(600, 480))
+        fit(self, QSize(600, 480))
 
     def calculate(self) -> Optional[str]:
         got, err = self._said("natural_frequencies", stage=self.stage.currentData(),

@@ -75,6 +75,7 @@ from ogr_core.geometry import BoundaryType, Polyline, Vertex
 from ogr_core.hydraulic import GridValueType, WaterPressureGrid
 from ogr_core.hydraulic import water_rules as wr
 from ogr_core.materials import PorePressureType
+from ogr_core.progress import checkpoint
 
 from ..engine import model as em
 from ..engine import topology as tp
@@ -92,6 +93,9 @@ SURFACE_KIND = {md.WATER_TABLE: BoundaryType.WATER_TABLE, md.PIEZOMETRIC: Bounda
 #: how far to each side of a point its vertical is taken (``_Mesh``), of the
 #: size of the model
 HAIR = 1e-9
+#: the verticals cut with the mesh at once: between two lots a window may cancel
+#: (spec 040, D20)
+RAYS = 500
 GRID_KIND = {"total_head": GridValueType.TOTAL_HEAD, "pressure_head": GridValueType.PRESSURE_HEAD,
              "pore_pressure": GridValueType.PORE_PRESSURE}
 
@@ -158,7 +162,15 @@ class _Mesh:
         """For each vertical from (x, y0) to (x, y1): the (ray, element,
         y_low, y_high) of every stretch of it inside an active element."""
         rays = shapely.linestrings([[[x, a], [x, b]] for x, a, b in zip(xs, y0s, y1s)])
-        ray, poly = self.tree.query(rays, predicate="intersects")
+        found = []
+        for k in range(0, len(rays), RAYS):              # where it may be cancelled
+            checkpoint()
+            ray, poly = self.tree.query(rays[k:k + RAYS], predicate="intersects")
+            found.append(self._cut(rays, ray + k, poly))
+        return tuple(np.concatenate(part) for part in zip(*found)) if found else (
+            np.zeros(0, int), np.zeros(0, int), np.zeros(0), np.zeros(0))
+
+    def _cut(self, rays, ray, poly):
         if len(ray) == 0:
             return ray, ray, np.zeros(0), np.zeros(0)
         cut = shapely.intersection(rays[ray], self.polys[poly])

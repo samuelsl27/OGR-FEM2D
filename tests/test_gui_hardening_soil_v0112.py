@@ -79,8 +79,8 @@ class TestTheMaterialsDialog:
             assert not d.variations_button.isEnabled() and d.ssr.isEnabled()
             assert "not reduced" in d.ssr_note.text()
             hs = d.f[md.HARDENING_SOIL]
-            assert d.hs_form.isRowVisible(hs["hs_e50"].box)
-            assert not d.hs_form.isRowVisible(hs["hs_ei"].box)
+            assert hs["hs_e50"].box.isEnabled()
+            assert not hs["hs_ei"].box.isEnabled()
             for name, value in (("hs_eur", 60000.0), ("hs_m", 0.5), ("cohesion", 50.0),
                                 ("phi", 35.0), ("psi", 5.0), ("hs_e50", 20000.0),
                                 ("hs_eoed", 20000.0)):
@@ -97,9 +97,9 @@ class TestTheMaterialsDialog:
             assert md.problems(w.session.model) == [], md.problems(w.session.model)
             # given: E50, Eoed and K0nc go, Ei, alpha and Ks/Kc come
             d.hs_internal.setCurrentIndex(d.hs_internal.findData(md.HS_GIVEN))
-            assert not d.hs_form.isRowVisible(hs["hs_e50"].box)
-            assert d.hs_form.isRowVisible(hs["hs_ei"].box)
-            assert not d.hs_form.isRowVisible(d.hs_calibrate)
+            assert not hs["hs_e50"].box.isEnabled()
+            assert hs["hs_ei"].box.isEnabled()
+            assert not d.hs_calibrate.isEnabled()
             for name, value in (("hs_ei", 40000.0), ("hs_alpha", 1.5), ("hs_kskc", 2.0)):
                 hs[name].box.setValue(value)
             assert d.apply_shown(), d.error.text()
@@ -120,7 +120,7 @@ class TestTheMaterialsDialog:
                  psi=16.0, hs_e50=30000.0, hs_eoed=30000.0, hs_eur=90000.0, hs_m=0.55,
                  hs_k0=0.40, ssr=False)
             d = w.materials_dialog(mat)
-            assert d.hs_form.isRowVisible(d.hs_calibrate)
+            assert d.hs_calibrate.isEnabled()
             assert d._calibrate_hs() is None, d.hs_calibrated.text()
             text = d.hs_calibrated.text()
             assert text.startswith("Ei = 652") and "α = 1.47" in text, text  # Benz, Table D.1

@@ -64,8 +64,8 @@ ES = {
         'Comportamiento no drenado y consolidación',
     'A stage that is an instant builds up an excess pore pressure in the undrained materials with their volumetric strain; a consolidation stage couples the deformation of every material with a hydraulic property to the flow of its water through time.':
         'Una fase que es un instante genera un exceso de presión intersticial en los materiales no drenados con su deformación volumétrica; una fase de consolidación acopla la deformación de todo material con propiedad hidráulica con el flujo de su agua en el tiempo.',
-    'The water is incompressible (1/M = 0) unless its bulk modulus is given; the times are those of Stage Times.':
-        'El agua es incompresible (1/M = 0) salvo que se dé su módulo; los tiempos son los de Tiempos de las fases.',
+    'The water is incompressible (1/M = 0) unless its bulk modulus is given; the times are those of Analysis > Stages.':
+        'El agua es incompresible (1/M = 0) salvo que se dé su módulo; los tiempos son los de Análisis > Fases.',
     'Supports: liners, bolts, interfaces, piles and infinite boundaries':
         'Sostenimientos: revestimientos, bulones, interfaces, pilotes y contornos infinitos',
     'Liners are beams on the boundaries, elastic or plastic, with hinges; geosynthetics carry only tension. Bolts are end-anchored, fully bonded, with a shear interface, or tiebacks, and their bars cross the elements. A structural interface is a liner with its contact with the ground; a pile has its shaft and its tip. Infinite boundaries take the far field without a far model.':

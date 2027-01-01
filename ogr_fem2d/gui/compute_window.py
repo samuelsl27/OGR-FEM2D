@@ -73,6 +73,26 @@ SAMPLE_TEXT = {"complete": "complete", "incomplete": "a stage did not converge",
 COLUMNS = ("Model", "Kind", "State", "Time (s)")
 
 
+#: the parts of a stage the bar tells apart
+PARTS = 1000
+
+
+def stage_clock(m) -> tuple:
+    """(start, end), in seconds, of each stage of ``m`` that runs in time, a
+    consolidation or a dynamic one; None of the others."""
+    from ..model import dynamic
+    moving = dynamic.stage_times(m)
+    out, before = [], 0.0
+    for k, s in enumerate(m.stages):
+        if s.dynamic:
+            start, length = moving[k]
+            out.append((start, start + length))
+        else:
+            out.append((before, s.time) if s.consolidation and s.time is not None else None)
+        before = before if s.time is None else s.time
+    return tuple(out)
+
+
 class ComputeWindow(QDialog):
     """The queue, the progress, Cancel, the log and the summary."""
 
@@ -112,6 +132,11 @@ class ComputeWindow(QDialog):
         self._killed: dict[str, bool] = {}
         self._cancelling: set = set()
         self._rows: list[str] = []
+        #: job -> the name its model had when it was started (spec 040, D21)
+        self._names: dict[str, str] = {}
+        #: job -> of each stage that runs in time, its (start, end), and the unit shown:
+        #: (units in one second, its label)
+        self._clock: dict[str, tuple] = {}
 
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel(tr("Queue")))
@@ -170,6 +195,8 @@ class ComputeWindow(QDialog):
         m = model if model is not None else self.session.model
         if m is not None:
             self._stages[job_id] = [(s.id, s.name) for s in m.stages]
+            self._clock[job_id] = (stage_clock(m), units.time_to_user(m, 1.0),
+                                   units.time_label(m))
         self.followed = job_id
         n = len(self._stages.get(job_id, ()))
         self._say(job_id, tr("Calculation started (1 stage).") if n == 1 else
@@ -506,11 +533,7 @@ class ComputeWindow(QDialog):
         for r, j in enumerate(jobs):
             jid = j["job_id"]
             st = self._ended.get(jid) or {}
-            try:
-                h = self.session.ws.get(j["project_id"])
-                name = h.project.model.summary.title or (h.path.stem if h.path else jid)
-            except Exception:                   # noqa: BLE001 - a model closed since
-                name = j["project_id"]
+            name = self._name(jid, j["project_id"])
             kind = self.session.ws.jobs.get(jid).kind
             cells = (name, tr(KIND_TEXT.get(kind, kind)), tr(STATE_TEXT.get(j["state"], j["state"])),
                      "%.1f" % st["elapsed_s"] if "elapsed_s" in st else "")
@@ -519,6 +542,18 @@ class ComputeWindow(QDialog):
             if jid == self.followed:
                 self.queue.selectRow(r)
         self.queue.blockSignals(False)
+
+    def _name(self, job: str, project: str) -> str:
+        """The name the model of ``job`` had when it was started: one renamed, saved as
+        another file or closed since does not rename what was calculated before."""
+        if job not in self._names:
+            try:
+                h = self.session.ws.get(project)
+                self._names[job] = h.project.model.summary.title or (
+                    h.path.stem if h.path else project)
+            except Exception:                   # noqa: BLE001 - a model closed already
+                return project
+        return self._names[job]
 
     def _chosen(self) -> None:
         rows = self.queue.selectionModel().selectedRows()
@@ -548,8 +583,11 @@ class ComputeWindow(QDialog):
         done = int(prog.get("done", 0))
         if ended and (self._ended[job].get("summary") or {}).get("stages") is not None:
             done = int(self._ended[job]["summary"]["stages"])
-        self.bar.setRange(0, total)
-        self.bar.setValue(min(done, total))
+        # the stages done and, of the one being solved, the part of its load or of its time
+        self.bar.setRange(0, PARTS * total)
+        part = prog.get("load_to", 0.0) if going and prog.get("event") == calc.ITERATION else 0.0
+        self.bar.setValue(min(PARTS * done + int(PARTS * min(max(part, 0.0), 1.0)),
+                              PARTS * total))
         if going and job in self._cancelling:
             self.stage_label.setText(tr("Cancelling..."))
         elif going and prog.get("event") in (calc.STATISTICS_STARTED, calc.SAMPLE):
@@ -562,7 +600,7 @@ class ComputeWindow(QDialog):
             self.stage_label.setText(tr("Stage %s of %d: solving...") % (
                 self.stage_name(job, done), total))
         elif going:
-            self.stage_label.setText(tr("Starting the calculation..."))
+            self.stage_label.setText(tr("Preparing the calculation: translating the model..."))
         else:
             self.stage_label.setText(tr(STATE_TEXT.get(self._ended[job]["state"], "")))
         if going and prog.get("event") == calc.SAMPLE:
@@ -574,7 +612,7 @@ class ComputeWindow(QDialog):
             self.step_label.setText(tr("Stage %s: %d steps, last iteration %d.") % (
                 self.stage_name(job, done - 1), prog.get("step", 0), prog.get("iteration", 0)))
         elif going and prog.get("event") == calc.ITERATION:
-            self.step_label.setText(self.iteration_text(prog))
+            self.step_label.setText(self.iteration_text(job, prog))
         else:
             self.step_label.setText("")
         self._show_log(job)
@@ -590,18 +628,29 @@ class ComputeWindow(QDialog):
         return said + " " + tr("Interval: [%s, %s].") % (
             "-" if lo is None else "%.6g" % lo, "-" if hi is None else "%.6g" % hi)
 
-    @staticmethod
-    def iteration_text(prog: dict) -> str:
+    def iteration_text(self, job: str, prog: dict) -> str:
         """Where a stage being solved is (spec 007, D10): the step (of how
-        many it will try at least, when it plans them), the load factors of
-        the step, the iteration of how many allowed, the residual and the
-        cuts made."""
-        step = (tr("Step %d of %d") % (prog.get("increment", 0), prog["increments"])
-                if prog.get("increments") else tr("Step %d") % prog.get("increment", 0))
-        return tr("%s (load %.4g to %.4g of the stage's); iteration %d of %d; residual %.3e; "
-                  "cuts: %d") % (step, prog.get("load_from", 0.0), prog.get("load_to", 0.0),
-                                 prog.get("iteration", 0), prog.get("max_iterations", 0),
-                                 prog.get("residual", 0.0), prog.get("cuts", 0))
+        many it will try at least, when it plans them; with the automatic
+        size there is no such number), the load factors of the step, or its
+        times in a stage that runs in time (spec 040, D21), the iteration of
+        how many allowed, the residual and the cuts made."""
+        number, planned = prog.get("increment", 0), prog.get("increments") or 0
+        step = (tr("Step %d (automatic steps)") % number if not planned else
+                tr("Step %d of %d") % (number, planned) if number <= planned else
+                tr("Step %d") % number)
+        start, end = prog.get("load_from", 0.0), prog.get("load_to", 0.0)
+        clock, unit, label = self._clock.get(job, ((), 1.0, "s"))
+        k = int(prog.get("done", 0))
+        span = clock[k] if k < len(clock) else None
+        if span is None:
+            where = tr("load %.4g to %.4g of the stage's") % (start, end)
+        else:
+            a, b = span
+            where = tr("time %.5g to %.5g of %.5g %s") % (
+                unit * (a + start * (b - a)), unit * (a + end * (b - a)), unit * b, label)
+        return tr("%s, %s; iteration %d of %d; residual %.3e; cuts: %d") % (
+            step, where, prog.get("iteration", 0), prog.get("max_iterations", 0),
+            prog.get("residual", 0.0), prog.get("cuts", 0))
 
     def _show_log(self, job: Optional[str]) -> None:
         """The log of ``job`` in its box: only its new lines when it is the

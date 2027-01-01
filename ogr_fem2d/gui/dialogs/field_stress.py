@@ -41,7 +41,6 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout,
                                QVBoxLayout, QWidget)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
@@ -49,6 +48,7 @@ from .. import units
 from ..canvas import paths
 from .coordinates import TableError, read_number
 from .fields import Number as _Number
+from .frame import fit
 
 #: the columns of the strata: (the model's name, its quantity)
 STRATA = (("bottom", Q.LENGTH), ("unit_weight", Q.UNIT_WEIGHT), ("k", Q.DIMENSIONLESS),
@@ -109,7 +109,7 @@ class FieldStressDialog(QDialog):
         buttons.accepted.connect(self._accept)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(520, 420))
+        fit(self, QSize(520, 420))
 
     # ------------------------------------------------------------ pages
     def _show_page(self) -> None:

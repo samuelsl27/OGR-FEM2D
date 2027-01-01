@@ -35,13 +35,14 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDialog, QDia
                                QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
 from .coordinates import TableError, read_number
 from .materials import swatch
+from .fields import KeptEdit
+from .frame import Unapplied, fit, following, not_a_number
 
 CRITERION_NAMES = ((md.JOINT_ELASTIC, "None (elastic)"),
                    (md.JOINT_MOHR_COULOMB, "Mohr-Coulomb"),
@@ -88,7 +89,7 @@ def _label(m, text, q) -> str:
     return f"{tr(text)} ({unit})" if unit else tr(text)
 
 
-class JointPropertiesDialog(QDialog):
+class JointPropertiesDialog(Unapplied, QDialog):
     """``do(op, **kwargs)`` gives (the result, the refusal or None);
     ``model()`` gives the model as it is now."""
 
@@ -120,7 +121,7 @@ class JointPropertiesDialog(QDialog):
             self.criterion.addItem(tr(text), key)
         form.addRow(tr("Criterion"), self.criterion)
         right.addLayout(form)
-        self.fields: dict[str, QLineEdit] = {}
+        self.fields: dict[str, KeptEdit] = {}
         for title, keys in (("Stiffness", ("kn", "ks")), ("Mohr-Coulomb", MC),
                             ("Barton-Bandis", BB), ("Dilatancy", ("psi",)),
                             ("Residual", MC_RESIDUAL)):
@@ -132,7 +133,7 @@ class JointPropertiesDialog(QDialog):
                 box_form.addRow(self.residual)
             for key in keys:
                 text, q = next((t, qq) for k, t, qq in NUMBERS if k == key)
-                edit = QLineEdit()
+                edit = KeptEdit()
                 self.fields[key] = edit
                 box_form.addRow(_label(m, text, q), edit)
             right.addWidget(box)
@@ -145,7 +146,7 @@ class JointPropertiesDialog(QDialog):
         for key, text in INSULATIONS:
             self.insulation.addItem(tr(text), key)
         heat_form.addRow(tr("Insulation"), self.insulation)
-        self.conductance = QLineEdit()
+        self.conductance = KeptEdit()
         heat_form.addRow(tr("Conductance h_j (W/m²/°C; no default)"), self.conductance)
         right.addWidget(heat)
         note = QLabel(tr(
@@ -164,14 +165,14 @@ class JointPropertiesDialog(QDialog):
         lay.addLayout(right, 1)
         self.add_button.clicked.connect(self.add)
         self.delete_button.clicked.connect(self.delete)
-        self.list.currentRowChanged.connect(self._show)
+        self.list.currentRowChanged.connect(self.turn_to)
         self.criterion.currentIndexChanged.connect(self._enable)
         self.insulation.currentIndexChanged.connect(self._enable)
         self.residual.toggled.connect(self._enable)
         self._colour = md.JointProperty("").color
         self.current: Optional[str] = None
         self.refill()
-        open_at_content_size(self, QSize(620, 640))
+        fit(self, QSize(620, 640), right)
 
     def refill(self, chosen: Optional[str] = None) -> None:
         m = self._model()
@@ -181,11 +182,31 @@ class JointPropertiesDialog(QDialog):
             item = QListWidgetItem(swatch(p.color), p.name or p.id)
             item.setData(256, p.id)
             self.list.addItem(item)
-        self.list.blockSignals(False)
         ids = [p.id for p in m.joint_properties]
         k = ids.index(chosen) if chosen in ids else (0 if ids else -1)
         self.list.setCurrentRow(k)
+        self.list.blockSignals(False)
         self._show(k)
+
+    # --------------------------------------------- what is not applied (spec 040, D14)
+    def chooser(self) -> tuple:
+        return (self.list,)
+
+    def typed_name(self) -> str:
+        return self.name.text()
+
+    def typed_more(self) -> tuple:
+        return (self._colour,)
+
+    def apply_typed(self) -> bool:
+        return self.apply()
+
+    def shown_row(self) -> int:
+        ids = [p.id for p in self._model().joint_properties]
+        return ids.index(self.current) if self.current in ids else -1
+
+    def discard(self) -> None:
+        self._show(self.shown_row())
 
     def _show(self, k: int) -> None:
         m = self._model()
@@ -195,6 +216,7 @@ class JointPropertiesDialog(QDialog):
             w.setEnabled(on)
         if not on:
             self.current = None
+            self.forget()
             return
         p = m.joint_properties[k]
         self.current = p.id
@@ -209,6 +231,7 @@ class JointPropertiesDialog(QDialog):
         self.insulation.setCurrentIndex(max(self.insulation.findData(p.insulation), 0))
         self.conductance.setText("" if p.conductance is None else repr(p.conductance))
         self._enable()
+        self.mark()
 
     def _enable(self, *_a) -> None:
         """The fields the criterion takes, the others disabled saying why."""
@@ -223,6 +246,10 @@ class JointPropertiesDialog(QDialog):
             self.fields[key].setEnabled(bb)
             self.fields[key].setToolTip("" if bb else tr("Only Barton-Bandis takes it."))
         self.fields["psi"].setEnabled(mc or bb)
+        for w in (self.fields["psi"], self.residual, self.ssr):
+            w.setToolTip("" if mc or bb else tr("An elastic joint has no strength."))
+        self.conductance.setToolTip("" if self.insulation.currentData() == "conductance" else tr(
+            "Only the insulation by a conductance takes it."))
         self.residual.setEnabled(mc or bb)
         self.ssr.setEnabled(mc or bb)
         self.conductance.setEnabled(self.insulation.currentData() == "conductance")
@@ -268,6 +295,8 @@ class JointPropertiesDialog(QDialog):
         self.message.setText(text)
 
     def add(self) -> None:
+        if not self.settle():
+            return
         got, why = self._do("joint_property_set", name=tr("Joint"))
         if why:
             self.say(why)
@@ -279,15 +308,16 @@ class JointPropertiesDialog(QDialog):
             return
         _got, why = self._do("joint_property_delete", property=self.current)
         self.say(why or "")
-        self.refill()
+        if not why:
+            self.refill()
 
     def apply(self) -> bool:
         if self.current is None:
             return False
         try:
             values = self.values()
-        except TableError as err:
-            self.say(tr("Not a number: %s") % err.args[0])
+        except TableError:
+            not_a_number(self)
             return False
         _got, why = self._do("joint_property_set", property=self.current, name=self.name.text(),
                              color=self._colour, criterion=self.criterion.currentData(),
@@ -307,7 +337,7 @@ class JointsDialog(QDialog):
     def __init__(self, m: md.Model, do: Callable, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Joints"))
-        self.model, self._do = m, do
+        self.model, self._do = m, following(self, do)
         lay = QVBoxLayout(self)
         note = QLabel(tr("A joint is drawn with Boundaries > Add Joint and deleted with Boundaries > "
                          "Delete Joint. Closed ends: its two faces are one node there; open, "
@@ -359,7 +389,7 @@ class JointsDialog(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(720, 320))
+        fit(self, QSize(720, 320))
 
     def changes(self) -> list[tuple[int, dict]]:
         """(joint, the arguments of ``joint_edit``) of the rows changed."""
@@ -467,7 +497,7 @@ class JointNetworksDialog(QDialog):
         lay.addWidget(buttons)
         self.network.currentIndexChanged.connect(self._show)
         self._show()
-        open_at_content_size(self, QSize(460, 480))
+        fit(self, QSize(460, 480))
 
     def _current(self) -> Optional[md.JointNetwork]:
         nid = self.network.currentData()

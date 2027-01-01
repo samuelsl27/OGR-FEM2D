@@ -71,7 +71,16 @@ Contrastado con el código de la v0.0.201, leyéndolo y con guiones sobre los mo
   converge con F = 1 es la propia fase de la reducción, sí se ensaya, porque un factor menor que 1 es un resultado
   legítimo; el registro dice ahora qué son esos ensayos (I-68).
 - **D12**: el desplazamiento se pone en todos los diálogos que no caben, con un solo ayudante, y el test mide **todos**
-  los de la ventana, no cinco.
+  los de la ventana, no cinco. El tope es de 640 px, lo que deja una pantalla de 1080 al 150 %.
+- **D14**: se amplía a las juntas, los bulones y las funciones de tiempo, que perdían lo escrito igual.
+- **D15**: las casillas térmicas son las validadas al escribir de los demás diálogos de propiedades, no
+  `fields.Number`: pueden quedar vacías y van de 1e-8 a 1e8, lo que una casilla de decimales fijos no enseña.
+- **D16**: lo de la malla graduada se recuerda **en la ventana**, mientras el modelo está abierto. El modelo no lo
+  guarda: la regla 7 no deja un ajuste que no hace nada. El número de nudos no recibe un valor por defecto: el botón y
+  el mensaje dicen qué campo falta (I-70), y quien modela lo elige.
+- **D18**: la tabla es la de Análisis > Fases y se escribe con una operación nueva, `stage_table`, en un paso.
+- **D20**: en el hilo va la traducción, que es lo que tarda; `analysis_run` se llama después y ya la encuentra hecha.
+- **D21**: F9 (I-43) e I-65 no se reproducen; la ventana se restaura y se trae al frente.
 - **D23**: se hace la alternativa (FEM2D escucha Enter sobre su línea), porque el pedido a OGR-GUI no está enviado.
 - **D29**: sin las marcas del campo (I-39, arriba).
 

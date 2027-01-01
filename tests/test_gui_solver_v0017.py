@@ -338,14 +338,14 @@ class TestTheCalculationWindow:
             win._heard("j", _iteration(0, 1, [[0, 3, 2, 1.234e-5]]))
             win._show_followed()
             assert win.stage_label.text() == "Stage 1 (Stage 1) of 3: solving..."
-            assert win.step_label.text() == ("Step 3 of 20 (load 0.1 to 0.15 of the stage's); "
+            assert win.step_label.text() == ("Step 3 of 20, load 0.1 to 0.15 of the stage's; "
                                              "iteration 2 of 50; residual 1.234e-05; cuts: 0")
             win._heard("j", _iteration(0, 2, [[0, 5, 1, 0.5]], increment=5, increments=0, cuts=2,
                                        iteration=1, residual=0.5))
             win._show_followed()
-            assert win.step_label.text() == ("Step 5 (load 0.1 to 0.15 of the stage's); "
-                                             "iteration 1 of 50; residual 5.000e-01; cuts: 2")
-            assert win.bar.value() == 0 and win.bar.maximum() == 3
+            assert win.step_label.text() == ("Step 5 (automatic steps), load 0.1 to 0.15 of "
+                                             "the stage's; iteration 1 of 50; residual 5.000e-01; cuts: 2")
+            assert win.bar.value() == 150 and win.bar.maximum() == 3000   # 0.15 of one of 3
 
     def test_every_iteration_in_the_log_once_and_in_order(self):
         with _Open(_results.excavated_tunnel(3)) as o:

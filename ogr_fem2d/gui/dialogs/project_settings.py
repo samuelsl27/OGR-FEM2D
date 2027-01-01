@@ -27,10 +27,11 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout
                                QRadioButton, QStackedWidget, QVBoxLayout, QWidget)
 
 from ogr_core.units.unit_system import SYSTEMS
-from ogr_ui.dialog_size import list_width, open_at_content_size
+from ogr_ui.dialog_size import list_width
 from ogr_ui.i18n import tr
 
 from ...model import model as md
+from .frame import fit
 
 
 def _note(text: str) -> QLabel:
@@ -74,7 +75,7 @@ class ProjectSettingsDialog(QDialog):
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
         self.stack.setMinimumWidth(420)
-        open_at_content_size(self, QSize(600, 420))
+        fit(self, QSize(600, 420))
 
     def _page(self, name: str, widget: QWidget) -> None:
         self.pages.addItem(name)

@@ -22,10 +22,10 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHBoxLayout
 
 from ogr_core.units import Quantity as Q
 from PySide6.QtCore import QSize
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from .. import units
+from ..dialogs.frame import fit
 
 #: the quantities of a diagram: (key, its name, its unit)
 QUANTITIES = (("N", "Axial force N (compression positive)", Q.FORCE),
@@ -76,7 +76,7 @@ class LinerForcesDialog(QDialog):
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
         self.fill()
-        open_at_content_size(self, QSize(640, 380))
+        fit(self, QSize(640, 380))
 
     def rows(self) -> list[dict]:
         k = self.liner.currentData()

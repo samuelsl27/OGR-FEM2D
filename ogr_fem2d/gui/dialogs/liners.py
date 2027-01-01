@@ -33,7 +33,6 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDialog, QDia
                                QTableWidgetItem, QVBoxLayout)
 
 from PySide6.QtCore import QSize
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
@@ -41,6 +40,7 @@ from .. import units
 from .coordinates import TableError
 from .fields import KeptEdit, KeptItem, read_item
 from .materials import swatch
+from .frame import Unapplied, fit, following, not_a_number, numbers_in, row_on
 
 FORMULATION_NAMES = ((md.EULER_BERNOULLI, "Euler-Bernoulli"), (md.TIMOSHENKO, "Timoshenko"),
                      (md.GEOSYNTHETIC, "Geosynthetic"))
@@ -52,7 +52,7 @@ COLUMNS = (("E", "E", "pressure"), ("nu", "ν", ""), ("thickness", "Thickness", 
            ("unit_weight", "Unit weight", "unit_weight"))
 
 
-class LinerPropertiesDialog(QDialog):
+class LinerPropertiesDialog(Unapplied, QDialog):
     """``do(op, **kwargs)`` gives (the result, the refusal or None);
     ``model()`` gives the model as it is now."""
 
@@ -113,6 +113,8 @@ class LinerPropertiesDialog(QDialog):
             "stage. 0: none; a geosynthetic has none."))
         form.addRow(tr("Thermal expansion α (1/°C)"), self.expansion)
         right.addLayout(form)
+        self.form = form
+        self.formulation.currentIndexChanged.connect(self._enable)
         note = QLabel(tr(
             "Per metre of tunnel, in plane strain (modulus E/(1 - ν²)). A component is given by "
             "its thickness, or by its area and inertia; with a tensile and a compressive "
@@ -122,6 +124,7 @@ class LinerPropertiesDialog(QDialog):
         self.table = QTableWidget(0, len(COLUMNS))
         self.table.setHorizontalHeaderLabels([units.titled(m, t, q) for _k, t, q in COLUMNS])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        numbers_in(self.table, *range(len(COLUMNS)))
         right.addWidget(self.table, 1)
         rows = QHBoxLayout()
         self.add_component = QPushButton(tr("Add Component"))
@@ -143,11 +146,11 @@ class LinerPropertiesDialog(QDialog):
         self.delete_button.clicked.connect(self.delete)
         self.add_component.clicked.connect(lambda: self.table.insertRow(self.table.rowCount()))
         self.remove_component.clicked.connect(self._remove_component)
-        self.list.currentRowChanged.connect(self._show)
+        self.list.currentRowChanged.connect(self.turn_to)
         self._colour = "#1f4e79"
         self.current: Optional[str] = None
         self.refill()
-        open_at_content_size(self, QSize(640, 380))
+        fit(self, QSize(640, 380), right)
 
     def refill(self, chosen: Optional[str] = None) -> None:
         m = self._model()
@@ -157,11 +160,31 @@ class LinerPropertiesDialog(QDialog):
             item = QListWidgetItem(swatch(p.color), p.name or p.id)
             item.setData(256, p.id)
             self.list.addItem(item)
-        self.list.blockSignals(False)
         ids = [p.id for p in m.liner_properties]
         k = ids.index(chosen) if chosen in ids else (0 if ids else -1)
         self.list.setCurrentRow(k)
+        self.list.blockSignals(False)
         self._show(k)
+
+    # --------------------------------------------- what is not applied (spec 040, D14)
+    def chooser(self) -> tuple:
+        return (self.list,)
+
+    def typed_name(self) -> str:
+        return self.name.text()
+
+    def typed_more(self) -> tuple:
+        return (self._colour,)
+
+    def apply_typed(self) -> bool:
+        return self.apply()
+
+    def shown_row(self) -> int:
+        ids = [p.id for p in self._model().liner_properties]
+        return ids.index(self.current) if self.current in ids else -1
+
+    def discard(self) -> None:
+        self._show(self.shown_row())
 
     def _show(self, k: int) -> None:
         m = self._model()
@@ -173,6 +196,7 @@ class LinerPropertiesDialog(QDialog):
             w.setEnabled(on)
         if not on:
             self.current = None
+            self.forget()
             self.table.setRowCount(0)
             return
         p = m.liner_properties[k]
@@ -193,6 +217,25 @@ class LinerPropertiesDialog(QDialog):
         for r, c in enumerate(p.components):
             for col, (key, _t, q) in enumerate(COLUMNS):
                 self.table.setItem(r, col, KeptItem(getattr(c, key), units.measure(m, q)[0]))
+        self.table.horizontalScrollBar().setValue(0)     # from its first column (D16)
+        self._enable()
+        self.mark()
+
+    def _enable(self, *_a) -> None:
+        """What the formulation takes; the rest disabled, saying why (spec 040,
+        D13)."""
+        if self.current is None:
+            return
+        geo = self.formulation.currentData() == md.GEOSYNTHETIC
+        why = tr("Only a geosynthetic takes it: choose it in Beam.")
+        for w in (self.tensile_stiffness, self.tensile_strength, self.tensile_residual):
+            row_on(self.form, w, geo, why)
+        no = tr("A geosynthetic has no bending and no components: its stiffness is J.")
+        for w in (self.layers, self.expansion):
+            row_on(self.form, w, not geo, no)
+        for w in (self.table, self.add_component, self.remove_component):
+            w.setEnabled(not geo)
+            w.setToolTip(no if geo else "")
 
     def _pick_colour(self) -> None:
         from PySide6.QtGui import QColor
@@ -225,6 +268,8 @@ class LinerPropertiesDialog(QDialog):
         self.message.setText(text)
 
     def add(self) -> None:
+        if not self.settle():
+            return
         got, why = self._do("liner_property_set", name=tr("Liner"))
         if why:
             self.say(why)
@@ -236,25 +281,30 @@ class LinerPropertiesDialog(QDialog):
             return
         _got, why = self._do("liner_property_delete", property=self.current)
         self.say(why or "")
-        self.refill()
+        if not why:
+            self.refill()
 
     def apply(self) -> bool:
         if self.current is None:
             return False
         try:
             comps = self.components()
-        except TableError as err:
-            self.say(tr("Not a number: %s") % err.args[0])
+        except TableError:
+            not_a_number(self)
             return False
         geo = {}
         for key, w in (("tensile_stiffness", self.tensile_stiffness),
                        ("tensile_strength", self.tensile_strength),
                        ("tensile_residual", self.tensile_residual),
                        ("expansion", self.expansion)):
+            if not w.isEnabled():
+                if w is self.expansion:
+                    geo[key] = 0.0                       # a geosynthetic has none
+                continue
             try:
                 value = w.read()
             except ValueError:
-                self.say(tr("Not a number: %s") % w.text().strip())
+                not_a_number(self)
                 return False
             if value is not None:
                 geo[key] = value
@@ -275,7 +325,7 @@ class LinersDialog(QDialog):
     def __init__(self, m: md.Model, do: Callable, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Liners"))
-        self.model, self._do = m, do
+        self.model, self._do = m, following(self, do)
         lay = QVBoxLayout(self)
         note = QLabel(tr(
             "A liner runs along its stretch from its start to its end: a positive moment pulls "
@@ -322,7 +372,7 @@ class LinersDialog(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(640, 380))
+        fit(self, QSize(640, 380))
 
     def apply(self) -> bool:
         from ...model import stages as st

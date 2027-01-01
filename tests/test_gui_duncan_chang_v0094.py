@@ -57,7 +57,7 @@ class TestTheMaterialsDialog:
             assert "not reduced" in d.ssr_note.text()
             dc = d.f[md.DUNCAN_CHANG]
             assert dc["dc_pa"].value() == md.DC_PA
-            assert not d.dc_form.isRowVisible(dc["dc_kb"].box)
+            assert not dc["dc_kb"].box.isEnabled()
             for name, value in (("cohesion", 0.0), ("phi", 35.5), ("dc_k", 300.0),
                                 ("dc_kur", 600.0), ("dc_n", 0.55), ("dc_rf", 0.83),
                                 ("dc_ef", 0.5)):
@@ -72,7 +72,7 @@ class TestTheMaterialsDialog:
             assert x.E is None and x.complete and x.dc_pa == md.DC_PA
             # the bulk modulus: Kb and m show, nu goes; without them, the list says so
             d.dc_poisson.setCurrentIndex(d.dc_poisson.findData(md.DC_BULK))
-            assert d.dc_form.isRowVisible(dc["dc_kb"].box) and not d.nu.box.isEnabled()
+            assert dc["dc_kb"].box.isEnabled() and not d.nu.box.isEnabled()
             assert d.apply_shown(), d.error.text()
             x = w.session.model.material(mat)
             assert x.dc_poisson == md.DC_BULK and x.nu is None and not x.complete

@@ -39,7 +39,7 @@ MAPPED = {
     "ssr_settings": "ssr_configure",
     # the dynamic analysis (spec 028, T13)
     "dynamic_settings": "dynamic_settings",
-    "dynamic_stages": "stage_dynamic",
+    "dynamic_stages": "stage_table",
     "time_functions": "time_function_set",
     "dynamic_loads": "dynamic_load_set",
     "dynamic_boundaries": "dynamic_boundary_set",
@@ -85,7 +85,7 @@ MAPPED = {
     "flow_conditions": "flow_condition_stage",
     "delete_flow_condition": "flow_condition_delete",
     "flow_settings": "flow_settings",
-    "stage_times": "stage_time",
+    "stage_times": "stage_table",
     "drainage": "drainage_set",
     "discharge_add": "discharge_section_set",
     "discharge_sections": "discharge_section_delete",
@@ -105,7 +105,7 @@ MAPPED = {
     "thermal_run": "thermal_run",
     "stage_insert": "stage_add",
     "stage_rename": "stage_rename",
-    "stages_table": "stage_rename",                   # spec 037, D19: and the other stage ops
+    "stages_table": "stage_table",                    # spec 040, D18: the one table
     "stage_delete": "stage_delete",
     "field_stress": "field_set",
     "mesh_setup": "mesh_settings",

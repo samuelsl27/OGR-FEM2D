@@ -176,7 +176,6 @@ ES = {
     "Size (%s)": "Tamaño (%s)",
     "Add Window": "Añadir ventana",
     "Remove Window": "Quitar ventana",
-    "Discretize first.": "Discretiza antes.",
     "a polygon of %d vertices": "un polígono de %d vértices",
     "Window %d: its corners and its size must be numbers.":
         "Ventana %d: sus esquinas y su tamaño tienen que ser números.",
@@ -403,10 +402,6 @@ ES = {
         "Una red de juntas no está bien dada: Contornos > Redes de juntas.",
     "The grid of pressures is not well given: Groundwater.":
         "La rejilla de presiones está mal dada: Agua.",
-    "The hydraulic property of a material is not well given: Groundwater > "
-    "Hydraulic Properties.":
-        "La propiedad hidráulica de un material no está bien dada: Agua > Propiedades "
-        "hidráulicas.",
     "A tension crack or its water is not well given: Boundaries > Add Tension Crack or Tension "
     "Crack Water.":
         "Una grieta de tracción o su agua no está bien dada: Contornos > Añadir grieta de "
@@ -467,9 +462,9 @@ ES = {
         "no drenado, consolidar ni entrar en una reducción de resistencia: Propiedades > "
         "Definir materiales, otra ley, o Análisis > Reducción de resistencia.",
     "The coupling to the pore water is not well given: Groundwater > Drainage and Pore Water, "
-    "Stage Times, or Analysis > Settings.":
+    "Analysis > Stages, or Analysis > Settings.":
         "El acoplamiento con el agua de los poros no está bien dado: Agua > Drenaje y agua de los "
-        "poros, Tiempos de las fases, o Análisis > Ajustes.",
+        "poros, Análisis > Fases, o Análisis > Ajustes.",
     "A flow condition is not well given: Groundwater > Flow Conditions.":
         "Una condición del flujo no está bien dada: Agua > Condiciones del flujo.",
     "The settings of the flow are not well given: Groundwater > Flow Settings.":
@@ -573,9 +568,6 @@ ES = {
     # the progress by iteration and the stage that did not converge (spec 007, T14)
     "Step %d of %d": "Escalón %d de %d",
     "Step %d": "Escalón %d",
-    "%s (load %.4g to %.4g of the stage's); iteration %d of %d; residual %.3e; cuts: %d":
-        "%s (carga de %.4g a %.4g de la de la fase); iteración %d de %d; residuo %.3e; "
-        "particiones: %d",
     "    step %d, iteration %d: residual %.3e": "    escalón %d, iteración %d: residuo %.3e",
     "(%d iterations between two readings are not in this log: the results keep them all.)":
         "(%d iteraciones entre dos lecturas no están en este registro: los resultados las "
@@ -590,7 +582,6 @@ ES = {
     "Stage %s: nothing changes in it, nothing to solve.":
         "Fase %s: en ella no cambia nada, no hay nada que resolver.",
     "Stage %s of %d: solving...": "Fase %s de %d: resolviendo...",
-    "Starting the calculation...": "Empezando el cálculo...",
     "The calculation failed: %s": "El cálculo falló: %s",
     "The calculation's process ended without saying why: %s":
         "El proceso del cálculo terminó sin decir por qué: %s",
@@ -1396,8 +1387,6 @@ ES = {
         'Tabla y gráficos de revestimientos',
     'Liner Table and Charts...':
         'Tabla y gráficos de revestimientos...',
-    'Not a number':
-        'No es un número',
     'Nothing to chart in this stage.':
         'Nada que dibujar en esta fase.',
     'Pile %d':
@@ -1432,8 +1421,6 @@ ES = {
         'La rigidez axial J de un geosintético, por metro de ancho. No tiene valor por defecto: mueve el resultado.',
     'The distance along the support of the point to follow':
         'La distancia a lo largo del soporte del punto que se sigue',
-    'The force at the head, per pile, in the stage shown (%s), a total. A pile is drawn with Boundaries > Add Pile.':
-        'La carga en cabeza, por pilote, en la fase mostrada (%s), en totales. Un pilote se dibuja con Contornos > Añadir pilote.',
     'The line closes from its last vertex to its first: a ring.':
         'La línea se cierra de su último vértice al primero: un anillo.',
     'The point has no value in any stage.':
@@ -1471,8 +1458,6 @@ ES = {
         'Una sección de descarga es una polilínea fuera de la malla: el caudal a través de ella es positivo a la izquierda del sentido en que se dibujó. Se dibuja con Agua > Añadir sección de descarga.',
     'A flow at a node goes on a vertex.':
         'Un caudal en un nudo va en un vértice.',
-    'A value is not a number.':
-        'Un valor no es un número.',
     'Acts':
         'Actúa',
     'Add Flow Condition':
@@ -1509,8 +1494,6 @@ ES = {
         'Solo en esta fase',
     'NOT converged after %d passes':
         'NO converge tras %d pasadas',
-    'No stage has flow: no material takes its pore pressure from it.':
-        'Ninguna fase tiene flujo: ningún material toma de él su presión intersticial.',
     'Passes of the Picard loop':
         'Pasadas del bucle de Picard',
     'Permeability function k(ψ)':
@@ -1531,14 +1514,10 @@ ES = {
         'Tabla del usuario',
     'The flow is solved on the mesh: Mesh > Discretize and Mesh.':
         'El flujo se resuelve sobre la malla: Malla > Discretizar y mallar.',
-    'The flow needs the hydraulic property of the material: Groundwater > Hydraulic Property (Flow).':
-        'El flujo necesita la propiedad hidráulica del material: Agua > Propiedad hidráulica (flujo).',
     'The flow of every stage, without the stresses and without writing the results: draw its fields from the calculation.':
         'El flujo de cada fase, sin las tensiones y sin escribir los resultados: sus campos se dibujan desde el cálculo.',
     'The permeability of a material for the flow. Every material in the flow of a stage needs its Ks, which has no default.':
         'La permeabilidad de un material para el flujo. Todo material en el flujo de una fase necesita su Ks, que no tiene valor por defecto.',
-    'The value is not a number.':
-        'El valor no es un número.',
     'There are no flow conditions: Groundwater > Add Flow Condition.':
         'No hay condiciones del flujo: Agua > Añadir condición del flujo.',
     'Where':
@@ -1656,32 +1635,16 @@ ES = {
         'Pasos de tiempo de una fase (0: automático)',
     'Picard passes of a time step':
         'Pasadas de Picard de un paso de tiempo',
-    'The time of each stage is in Groundwater > Stage Times; every material of the flow needs '
+    'The time of each stage is in Analysis > Stages; every material of the flow needs '
     'its retention and mv.':
-        'El tiempo de cada fase está en Agua > Tiempos de las fases; todo material del flujo '
+        'El tiempo de cada fase está en Análisis > Fases; todo material del flujo '
         'necesita su retención y mv.',
-    'Stage Times':
-        'Tiempos de las fases',
-    'The end of each stage, in seconds from the start of the transient flow. The times grow '
-    'strictly; only the first stage may have 0, and then it is the steady flow of its '
-    'conditions.':
-        'El final de cada fase, en segundos desde el comienzo del flujo transitorio. Los tiempos '
-        'crecen estrictamente; solo la primera fase puede tener 0, y entonces es el flujo '
-        'estacionario de sus condiciones.',
-    'The flow is steady: the times do nothing until it is transient (Groundwater > Flow '
-    'Settings).':
-        'El flujo es estacionario: los tiempos no hacen nada hasta que sea transitorio (Agua > '
-        'Ajustes del flujo).',
     'Consolidation':
         'Consolidación',
     'Theta of the scheme in time (1/2 to 1)':
         'θ del esquema en el tiempo (de 1/2 a 1)',
     '1 is backward Euler, the default: it does not oscillate in a short first step. The steps of a consolidation are its steps of time, even when every material is elastic.':
         '1 es Euler implícito, el valor por defecto: no oscila en un primer paso corto. Los escalones de una consolidación son sus pasos de tiempo, aunque todos los materiales sean elásticos.',
-    'A consolidation couples the pore water and lasts from the time of the stage before (0 for the first) to its own, its loads linear in time along it; any other stage is an instant.':
-        'Una consolidación acopla el agua de los poros y dura desde el tiempo de la fase anterior (0 en la primera) hasta el suyo, con las cargas lineales en el tiempo dentro de ella; cualquier otra fase es un instante.',
-    'The flow is steady and no stage is a consolidation: the times do nothing until one of them (Groundwater > Flow Settings, or the column Consolidation).':
-        'El flujo es estacionario y ninguna fase es una consolidación: los tiempos no hacen nada hasta que haya una de las dos (Agua > Ajustes del flujo, o la columna Consolidación).',
     'Drainage and Pore Water':
         'Drenaje y agua de los poros',
     'The coupling of a material to its pore water: in a stage that is an instant an undrained material builds up an excess with its volumetric strain; in a consolidation every material with a hydraulic property is coupled, with its permeability.':
@@ -1698,8 +1661,8 @@ ES = {
         'Incompresible',
     'Bulk modulus of the water Kw':
         'Módulo volumétrico del agua Kw',
-    '1/M = n/Kw, the grains incompressible. With no Kw the water is incompressible, the default; the results say it. The permeability is that of the hydraulic property; which stages are consolidations, in Groundwater > Stage Times.':
-        '1/M = n/Kw, los granos incompresibles. Sin Kw el agua es incompresible, el valor por defecto; los resultados lo dicen. La permeabilidad es la de la propiedad hidráulica; qué fases son consolidaciones, en Agua > Tiempos de las fases.',
+    '1/M = n/Kw, the grains incompressible. With no Kw the water is incompressible, the default; the results say it. The permeability is that of the hydraulic property; which stages are consolidations, in Analysis > Stages.':
+        '1/M = n/Kw, los granos incompresibles. Sin Kw el agua es incompresible, el valor por defecto; los resultados lo dicen. La permeabilidad es la de la propiedad hidráulica; qué fases son consolidaciones, en Análisis > Fases.',
     # spec 020 (D17)
     'Seismic Loading':
         'Carga sísmica',
@@ -2326,13 +2289,10 @@ ES = {
         '%d apoyos liberados: sus reacciones quedan como fuerzas',
     '%s: from %s to %s s, %d steps of %s s': '%s: de %s a %s s, %d pasos de %s s',
     '(elastic, while the ground yields)': '(elásticas, aunque el terreno plastifique)',
-    'A dynamic stage lasts from the end of the dynamic stage before (0 for the first) to its own; the static ones go before them. What a dynamic stage changes acts at once, and a support it lets go leaves its reaction.':
-        'Una fase dinámica dura desde el final de la fase dinámica anterior (0 para la primera) hasta el suyo; las estáticas van antes. Lo que cambia una fase dinámica actúa de golpe, y un apoyo que libera deja su reacción.',
-    'A dynamic stage solves the motion with its inertia and its damping, step by step in time (Dynamic > Dynamic Stages). What is set here changes the result and goes with it.':
-        'Una fase dinámica resuelve el movimiento con su inercia y su amortiguamiento, paso a paso en el tiempo (Dinámico > Fases dinámicas). Lo que se fija aquí cambia el resultado y va con él.',
+    'A dynamic stage solves the motion with its inertia and its damping, step by step in time (Analysis > Stages). What is set here changes the result and goes with it.':
+        'Una fase dinámica resuelve el movimiento con su inercia y su amortiguamiento, paso a paso en el tiempo (Análisis > Fases). Lo que se fija aquí cambia el resultado y va con él.',
     'A medium of its own behind it (unmarked: ground like the one beside it)':
         'Un medio propio detrás (sin marcar: terreno como el de al lado)',
-    'A point of the table is not two numbers.': 'Un punto de la tabla no son dos números.',
     'Amplitude': 'Amplitud',
     'At a vertex (the start)': 'En un vértice (el inicial)',
     'By its coefficients': 'Por sus coeficientes',
@@ -2347,7 +2307,6 @@ ES = {
     'Delay': 'Retardo',
     'Delete the Row Chosen': 'Borrar la fila elegida',
     'Dynamic Settings': 'Ajustes dinámicos',
-    'Dynamic Stages': 'Fases dinámicas',
     'Dynamic boundary %s': 'Contorno dinámico %s',
     'Dynamic load %s': 'Carga dinámica %s',
     'End of the line': 'Final de la línea',
@@ -2384,8 +2343,8 @@ ES = {
     'Natural Frequencies': 'Frecuencias naturales',
     "Newmark's β": 'β de Newmark',
     "Newmark's γ": 'γ de Newmark',
-    'No stage is dynamic yet: Dynamic > Dynamic Stages.':
-        'Aún no hay ninguna fase dinámica: Dinámico > Fases dinámicas.',
+    'No stage is dynamic yet: Analysis > Stages.':
+        'Aún no hay ninguna fase dinámica: Análisis > Fases.',
     'Normal (a traction, into the ground)': 'Normal (una tracción, hacia el terreno)',
     'Period (s)': 'Periodo (s)',
     'Phase': 'Fase',
@@ -2415,14 +2374,13 @@ ES = {
     'There is no default: it decides how well the waves and the vibrations are followed. A step that does not converge is halved.':
         'No tiene valor por defecto: decide lo bien que se siguen las ondas y las vibraciones. Un paso que no converge se divide por dos.',
     'These results have no dynamic stage.': 'Estos resultados no tienen ninguna fase dinámica.',
-    'These results have no dynamic stage: Dynamic > Dynamic Stages in the model, then Compute.':
-        'Estos resultados no tienen ninguna fase dinámica: Dinámico > Fases dinámicas en el modelo, y calcular.',
+    'These results have no dynamic stage: Analysis > Stages in the model, then Compute.':
+        'Estos resultados no tienen ninguna fase dinámica: Análisis > Fases en el modelo, y calcular.',
     'These results have no history points: Dynamic > History Points in the model, then Compute.':
         'Estos resultados no tienen puntos de control: Dinámico > Puntos de control en el modelo, y calcular.',
     'Time': 'Tiempo',
     'Time Function': 'Función del tiempo',
     'Time Functions': 'Funciones del tiempo',
-    'Time of its end (s)': 'Tiempo de su final (s)',
     'To vertex': 'Hasta el vértice',
     'Velocity of the P waves': 'Velocidad de las ondas P',
     'Velocity of the S waves': 'Velocidad de las ondas S',
@@ -2470,8 +2428,8 @@ ES = {
     'Lumped capacity (at the nodes)': 'Capacidad concentrada (en los nudos)',
     'Steps of a stage': 'Pasos de una fase',
     'Growth of each step over the one before': 'Crecimiento de cada paso sobre el anterior',
-    'The time of each stage is in Groundwater > Stage Times; every material of a transient needs its heat capacity.':
-        'El tiempo de cada fase está en Agua > Tiempos de las fases; cada material de un '
+    'The time of each stage is in Analysis > Stages; every material of a transient needs its heat capacity.':
+        'El tiempo de cada fase está en Análisis > Fases; cada material de un '
         'transitorio necesita su capacidad calorífica.',
     'A conductivity given by a table': 'Una conductividad dada por una tabla',
     'Tolerance (°C)': 'Tolerancia (°C)',
@@ -2827,9 +2785,7 @@ ES = {
     'Stages...': 'Fases...',
     'Insert Before': 'Insertar antes',
     'Insert After': 'Insertar después',
-    'The time is the end of the stage, in the unit of the project (Analysis > Project Settings): for a transient flow, a consolidation or a dynamic stage. Insert and Delete are done at once; the rest when OK is pressed.': 'El tiempo es el final de la fase, en la unidad del proyecto (Análisis > Ajustes del proyecto): para un flujo transitorio, una consolidación o una fase dinámica. Insertar y Borrar se hacen al momento; lo demás, al pulsar Aceptar.',
     'Time (%s)': 'Tiempo (%s)',
-    'A time is not a number.': 'Un tiempo no es un número.',
     'Duplicate': 'Duplicar',
     'Duplicate material': 'Duplicar material',
     'seconds (s)': 'segundos (s)',
@@ -2838,7 +2794,6 @@ ES = {
     'days (d)': 'días (d)',
     'Permeability': 'Permeabilidad',
     'The values are kept in m, kN, kPa, s and m/s: the units change what is shown and how what is typed is read, never the values.': 'Los valores se guardan en m, kN, kPa, s y m/s: las unidades cambian lo que se muestra y cómo se lee lo que se escribe, nunca los valores.',
-    'The end of each stage, in the unit of time of the project (Analysis > Project Settings), from the start of the transient flow. The times grow strictly; only the first stage may have 0, and then it is the steady flow of its conditions.': 'El final de cada fase, en la unidad de tiempo del proyecto (Análisis > Ajustes del proyecto), desde el inicio del flujo transitorio. Los tiempos crecen estrictamente; solo la primera fase puede tener 0, y entonces es el flujo estacionario de sus condiciones.',
     'Ks (%s)': 'Ks (%s)',
     # spec 035 (D25): the special thermal boundaries
     'Without heat transfer':
@@ -2889,10 +2844,6 @@ ES = {
         'El balance energético superficial de Saito y Šimůnek (2009): G = (1 − α)S + ε_s ε_a σT_a⁴ − ε_s σT_s⁴ − C_a(T_s − T_a)/r_a − ρ_w L_w E, el calor que entra en el terreno. Los valores sin defecto se dan; los de suelo desnudo (d = 0, z_H = z_m = 0.001 m), el número de Richardson, a_s = 0.25 y b_s = 0.50 del FAO-56 y la evaporación nula van con el resultado.',
     'The climate needs a name.':
         'El clima necesita un nombre.',
-    'A box does not hold a number, or no climate is chosen.':
-        'Una casilla no tiene un número, o no se ha elegido el clima.',
-    'A line is not three numbers.':
-        'Una línea no son tres números.',
     '   its function of time':
         '   su función del tiempo',
     'Thermosyphon on a segment (temperature of the air, °C)':
@@ -3005,8 +2956,6 @@ ES = {
     'S': 'S',
     'D': 'D',
     'Tip resistance': 'Resistencia de la punta',
-    'Head force x': 'Fuerza en cabeza x',
-    'Head force y': 'Fuerza en cabeza y',
     'Force at a vertex': 'Fuerza en un vértice',
     'Traction': 'Tracción',
     'Displacement imposed': 'Desplazamiento impuesto',
@@ -3035,4 +2984,77 @@ ES = {
     'sigma_n compression positive; tau positive when the plus face (on the left) slides towards its end; d_n positive opening':
         'sigma_n compresión positiva; tau positiva cuando la cara plus (a la izquierda) desliza hacia su final; d_n positivo al abrirse',
     'N tension positive': 'N tracción positiva',
+    'A geosynthetic has no bending and no components: its stiffness is J.':
+        'Un geosintético no tiene flexión ni componentes: su rigidez es J.',
+    'An elastic joint has no strength.': 'Una junta elástica no tiene resistencia.',
+    'Give «%s» first.': 'Da antes «%s».',
+    'In a transversely isotropic material it follows from the others.':
+        'En un material transversalmente isótropo se deduce de los demás.',
+    'Line %d, %s: %s': 'Línea %d, %s: %s',
+    'Line %d: it has %d values, and a point has %d (%s).':
+        'Línea %d: tiene %d valores, y un punto tiene %d (%s).',
+    'No climate is chosen: give one in Thermal > Climates.':
+        'No hay ningún clima elegido: créalo en Térmico > Climas.',
+    'Only a geosynthetic takes it: choose it in Beam.':
+        'Solo lo usa un geosintético: elígelo en Viga.',
+    'Only for 8-noded quadrilaterals.': 'Solo para cuadriláteros de 8 nudos.',
+    'Only the insulation by a conductance takes it.':
+        'Solo lo usa el aislamiento por una conductancia.',
+    'Only with a table of κ, φ, c.': 'Solo con una tabla de κ, φ, c.',
+    'Only with the bulk modulus B.': 'Solo con el módulo volumétrico B.',
+    'Only with the function: %s.': 'Solo con la función: %s.',
+    'Only with the internal parameters calibrated from E50, Eoed and K0nc.':
+        'Solo con los parámetros internos calibrados con E50, Eoed y K0nc.',
+    'Only with the internal parameters given.': 'Solo con los parámetros internos dados.',
+    'Only with the overconsolidation ratio OCR.': 'Solo con la razón de sobreconsolidación OCR.',
+    'Only with the preconsolidation pressure pc.': 'Solo con la presión de preconsolidación pc.',
+    'Only with the shear modulus G constant.': 'Solo con el módulo de corte G constante.',
+    "Only with the source's law: the table gives it.":
+        'Solo con la ley de la fuente: la tabla lo da.',
+    'Only with the table of the user.': 'Solo con la tabla del usuario.',
+    'Only with the water: %s.': 'Solo con el agua: %s.',
+    'Quadrilaterals only with the mapped mesh: the element is now %s.':
+        'Los cuadriláteros, solo con la malla mapeada: el elemento es ahora %s.',
+    'Row %s, column «%s»: %s': 'Fila %s, columna «%s»: %s',
+    'The changes are not applied.': 'Los cambios no están aplicados.',
+    'The changes of %s are not applied.': 'Los cambios de %s no están aplicados.',
+    'The material has no thermal property: unmark it to give one.':
+        'El material no tiene propiedad térmica: desmárcalo para darle una.',
+    'The table of the user gives the permeability, Ks included.':
+        'La tabla del usuario da la permeabilidad, Ks incluida.',
+    'With the function of van Genuchten, its α and n above are also those of the retention.':
+        'Con la función de van Genuchten, su α y su n de arriba son también los de la retención.',
+    'a number is needed': 'hace falta un número',
+    'value': 'valor',
+    '«%s» is not a number': '«%s» no es un número',
+    '«%s» is not a whole number': '«%s» no es un número entero',
+    '«%s»: the decimal mark is a point': '«%s»: el separador decimal es el punto',
+    'The time is the end of the stage, in the unit of the project (Analysis > Project Settings), from the start: for a transient flow, the heat, a consolidation or a dynamic stage. The times grow strictly; only the first may be 0. A consolidation or a dynamic stage lasts from the end of the one before to its own; the static stages go before the dynamic ones.':
+        'El tiempo es el final de la fase, en la unidad del proyecto (Análisis > Ajustes del proyecto), desde el comienzo: para un flujo transitorio, el calor, una consolidación o una fase dinámica. Los tiempos crecen siempre; solo el primero puede ser 0. Una consolidación o una fase dinámica dura desde el final de la anterior hasta el suyo; las fases estáticas van antes de las dinámicas.',
+    'Time step Δt of the dynamic stages (s)': 'Paso de tiempo Δt de las fases dinámicas (s)',
+    'No stage is dynamic.': 'Ninguna fase es dinámica.',
+    'The only stage cannot be deleted.': 'La única fase no se puede borrar.',
+    'Stage %d': 'Fase %d',
+    'A pile is drawn with Boundaries > Add Pile.':
+        'Un pilote se dibuja con Contornos > Añadir pilote.',
+    'The force at the head of each pile in each stage (%s, a total):':
+        'La fuerza en la cabeza de cada pilote en cada fase (%s, un total):',
+    'Preparing the calculation: translating the model...':
+        'Preparando el cálculo: traduciendo el modelo...',
+    'Step %d (automatic steps)': 'Escalón %d (escalones automáticos)',
+    "load %.4g to %.4g of the stage's": 'carga de %.4g a %.4g de la de la fase',
+    'time %.5g to %.5g of %.5g %s': 'tiempo de %.5g a %.5g de %.5g %s',
+    '%s, %s; iteration %d of %d; residual %.3e; cuts: %d':
+        '%s, %s; iteración %d de %d; residuo %.3e; cortes: %d',
+    'The hydraulic property of a material is not well given: Groundwater > Hydraulic Property (Flow).':
+        'La propiedad hidráulica de un material no está bien dada: Agua > Propiedad hidráulica (flujo).',
+    'No stage has flow: no material takes its pore pressure from it. Choose Finite-element flow as the pore pressure of a material (Groundwater > Hydraulic Properties, or Water in Properties > Define Materials).':
+        'Ninguna fase tiene flujo: ningún material toma de él su presión intersticial. Elija Flujo por elementos finitos como presión intersticial de un material (Agua > Propiedades hidráulicas, o Agua en Propiedades > Definir materiales).',
+    'The flow needs the hydraulic property of the material, given before it is calculated: Groundwater > Hydraulic Property (Flow).':
+        'El flujo necesita la propiedad hidráulica del material, dada antes de calcularlo: Agua > Propiedad hidráulica (flujo).',
+    'Pore pressure: %s': 'Presión intersticial: %s',
+    'Hydraulic property: %s': 'Propiedad hidráulica: %s',
+    'Hydraulic property: not given; the flow needs it':
+        'Propiedad hidráulica: sin dar; el flujo la necesita',
+    'Suction in the effective stress: %s': 'Succión en la tensión efectiva: %s',
 }

@@ -31,11 +31,11 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QGroupBox, QLabel, QRadioButton, QTableWidget, QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .fields import Number
+from .frame import Unapplied, fit
 
 #: the methods, as the dialog says them
 METHODS = ((md.PORE_NONE, "None (dry)"), (md.WATER_TABLE, "Water table"),
@@ -57,15 +57,16 @@ def _note(text: str) -> QLabel:
     return label
 
 
-class HydraulicDialog(QDialog):
+class HydraulicDialog(Unapplied, QDialog):
     """``apply(kwargs)`` does ``hydraulic_set`` and gives the refusal's
     text, or None; the dialog closes only when there is none."""
 
     def __init__(self, m: md.Model, apply: Callable[[dict], Optional[str]], parent=None,
-                 material: Optional[str] = None):
+                 material: Optional[str] = None,
+                 again: Optional[Callable[[], md.Model]] = None):
         super().__init__(parent)
         self.setWindowTitle(tr("Hydraulic Properties"))
-        self.model, self._apply = m, apply
+        self.model, self._apply, self._again = m, apply, again
         lay = QVBoxLayout(self)
         lay.addWidget(_note(tr("The pore pressure of every point of a material, with the "
                                "methods and the meaning of OGR Slip2D. The laws work in "
@@ -135,17 +136,37 @@ class HydraulicDialog(QDialog):
                                    | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Apply"))
         buttons.accepted.connect(self._accept)
-        buttons.rejected.connect(self.reject)
+        # Cancel leaves what was typed; Esc and the cross ask (spec 040, D14)
+        buttons.rejected.connect(self.dismiss)
         lay.addWidget(buttons)
-        self.material.currentIndexChanged.connect(lambda _k: self.show_material())
         self.method.currentIndexChanged.connect(lambda _k: self._show_method())
         self.chi.currentIndexChanged.connect(lambda _k: self._show_method())
         for b in (self.hu_default, self.hu_own, self.hu_auto):
             b.toggled.connect(self._show_hu)
         if material is not None:
             self.material.setCurrentIndex(max(self.material.findData(material), 0))
+        self.material.currentIndexChanged.connect(lambda _k: self.turn_combo(self.material))
+        self.turn_combo(self.material)
+        fit(self, QSize(520, 560))
+
+    # --------------------------------------------- what is not applied (spec 040, D14)
+    def chooser(self) -> tuple:
+        return (self.material,)
+
+    def typed_name(self) -> str:
+        return self.material.currentText()
+
+    def show_chosen(self) -> None:
         self.show_material()
-        open_at_content_size(self, QSize(520, 560))
+
+    def apply_typed(self) -> bool:
+        """Apply, and go on with the model as it is then."""
+        if not self._applied():
+            return False
+        if self._again is not None:
+            self.model = self._again()
+        self.mark()
+        return True
 
     # ------------------------------------------------------------ showing
     def shown(self) -> Optional[md.Material]:
@@ -168,6 +189,7 @@ class HydraulicDialog(QDialog):
         self.chi_se.set(5.0 if mat.chi_se is None else mat.chi_se)
         self.error.setText("")
         self._show_method()
+        self.mark()
 
     def _fill_surfaces(self, chosen=()) -> None:
         kind = self.method.currentData()
@@ -198,8 +220,9 @@ class HydraulicDialog(QDialog):
             self.error.setText(tr("The model has no water surface of this kind: draw one first "
                                   "(Groundwater > Add Water Table or Add Piezometric Line)."))
         elif method == md.PORE_FEM and (mat is None or mat.hydraulic is None):
-            self.error.setText(tr("The flow needs the hydraulic property of the material: "
-                                  "Groundwater > Hydraulic Property (Flow)."))
+            self.error.setText(tr("The flow needs the hydraulic property of the material, "
+                                  "given before it is calculated: Groundwater > Hydraulic "
+                                  "Property (Flow)."))
         else:
             self.error.setText("")
         self._show_hu()
@@ -245,13 +268,16 @@ class HydraulicDialog(QDialog):
                 out["chi_se"] = self.chi_se.value()
         return dict(out, material=mat.id) if out else {}
 
-    def _accept(self) -> None:
+    def _applied(self) -> bool:
         changes = self.changes()
         refused = self._apply(changes) if changes else None
         if refused:
             self.error.setText(refused)
-            return
-        self.accept()
+        return not refused
+
+    def _accept(self) -> None:
+        if self._applied():
+            self.accept()
 
 
 class WaterMaterialsDialog(QDialog):
@@ -285,7 +311,7 @@ class WaterMaterialsDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(360, 260))
+        fit(self, QSize(360, 260))
 
     def chosen(self) -> list[str]:
         return [mid for mid, box in self.boxes if box.isChecked()]

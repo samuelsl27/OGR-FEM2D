@@ -31,12 +31,12 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 
 from ogr_core.hydraulic.water_pressure_grid import parse_grid_csv_text
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
 from .fields import Number
+from .frame import fit
 
 KINDS = (("total_head", "Total head", "length"), ("pressure_head", "Pressure head", "length"),
          ("pore_pressure", "Pore pressure", "pressure"))
@@ -87,7 +87,7 @@ class WaterSettingsDialog(QDialog):
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
         lay.addWidget(_buttons(self, self._accept))
-        open_at_content_size(self, QSize(420, 220))
+        fit(self, QSize(420, 220))
 
     def changes(self) -> dict:
         w = self.model.water
@@ -162,7 +162,7 @@ class WaterGridDialog(QDialog):
             self.kind.setCurrentIndex(max(self.kind.findData(g.kind), 0))
             self.interpolation.setCurrentIndex(max(self.interpolation.findData(g.interpolation), 0))
             self.set_points(g.points)
-        open_at_content_size(self, QSize(460, 520))
+        fit(self, QSize(460, 520))
 
     def _factors(self, kind: Optional[str] = None) -> tuple[float, float, float]:
         """Units shown in one kept, of x, y and the value of ``kind`` (the one

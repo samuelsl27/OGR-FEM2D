@@ -42,7 +42,7 @@ class TestTheDialogs:
         with gt._Open(tm.column(alpha=0.0)) as o:
             before = len(o.steps())
             dlg = o.w.thermal_property_dialog("m")
-            assert dlg.expansion.text() == "0.0"
+            assert dlg.expansion.text() == "0"
             dlg.expansion.setText("1.2e-5")
             assert dlg.changes()["expansion"] == 1.2e-5
             dlg._accept()

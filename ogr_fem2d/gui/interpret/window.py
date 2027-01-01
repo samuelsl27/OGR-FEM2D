@@ -1832,7 +1832,7 @@ class InterpretWindow(QMainWindow):
         stage, the histories only with history points, saying why."""
         from ogr_ui import disabled_reasons
         on = self.has_dynamic_results()
-        why = tr("These results have no dynamic stage: Dynamic > Dynamic Stages in the model, "
+        why = tr("These results have no dynamic stage: Analysis > Stages in the model, "
                  "then Compute.")
         points = on and any(s["dynamic"].get("points") for s in self.opened_info["stages"]
                             if s.get("dynamic"))

@@ -61,7 +61,7 @@ DIALOG_TOPICS = {
     "HydraulicPropertyDialog": "calc-water", "FlowConditionDialog": "calc-water",
     "FlowConditionsDialog": "calc-water", "FlowSettingsDialog": "calc-water",
     "DischargeSectionsDialog": "calc-water", "FlowRunDialog": "calc-water",
-    "StageTimesDialog": "calc-consolidation", "DrainageDialog": "calc-consolidation",
+    "DrainageDialog": "calc-consolidation",
     # the supports
     "LinerPropertiesDialog": "calc-supports", "LinersDialog": "calc-supports",
     "BoltPropertiesDialog": "calc-supports", "BoltPatternDialog": "calc-supports",
@@ -72,7 +72,7 @@ DIALOG_TOPICS = {
     "JointPropertiesDialog": "calc-joints", "JointsDialog": "calc-joints",
     "JointNetworksDialog": "calc-joints",
     # the dynamic analysis, the heat, the probabilistic analysis
-    "DynamicSettingsDialog": "calc-dynamic", "DynamicStagesDialog": "calc-dynamic",
+    "DynamicSettingsDialog": "calc-dynamic",
     "TimeFunctionsDialog": "calc-dynamic", "HistoryPointsDialog": "calc-dynamic",
     "DynamicLoadsDialog": "calc-dynamic", "DynamicBoundariesDialog": "calc-dynamic",
     "NaturalFrequenciesDialog": "calc-dynamic",

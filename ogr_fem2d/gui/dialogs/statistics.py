@@ -39,13 +39,13 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from ...model import statistics as stx
 from .. import units
 from .fields import DecimalBox
+from .frame import fit
 
 #: the methods, their name and what each one reads (D1, D8, D9)
 METHODS = (
@@ -204,7 +204,7 @@ class StatisticsSettingsDialog(QDialog):
             self.active.setEnabled(m.statistics.active)
             self.active.setToolTip(tr("The model has no random variable yet: Statistics > "
                                       "Random Variables."))
-        open_at_content_size(self, QSize(560, 640))
+        fit(self, QSize(560, 640))
 
     def method(self) -> str:
         return next(k for k, b in self.method_buttons.items() if b.isChecked())
@@ -325,7 +325,7 @@ class RandomVariablesDialog(QDialog):
         lay.addWidget(buttons)
         self.rows: list[dict] = []
         self.fill()
-        open_at_content_size(self, QSize(980, 520))
+        fit(self, QSize(980, 520))
 
     # ------------------------------------------------------------ the table
     def fill(self) -> None:

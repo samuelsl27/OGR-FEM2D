@@ -1201,8 +1201,10 @@ class MainWindow(QMainWindow):
         if key == "dynamic_settings":
             return dd.DynamicSettingsDialog(self.session.model,
                                             self._applying("dynamic_settings"), self)
-        dialog = {"dynamic_stages": dd.DynamicStagesDialog,
-                  "time_functions": dd.TimeFunctionsDialog,
+        if key == "dynamic_stages":                  # the table of the stages (spec 040, D18)
+            from .dialogs.stages import StagesTableDialog
+            return self.stages_table_dialog(StagesTableDialog.DYNAMIC)
+        dialog = {"time_functions": dd.TimeFunctionsDialog,
                   "dynamic_loads": dd.DynamicLoadsDialog,
                   "dynamic_boundaries": dd.DynamicBoundariesDialog,
                   "history_points": dd.HistoryPointsDialog,
@@ -1238,7 +1240,7 @@ class MainWindow(QMainWindow):
         (spec 010, T12)."""
         from .dialogs.hydraulic import HydraulicDialog
         return HydraulicDialog(self.session.model, self._applying("hydraulic_set"), self,
-                               material)
+                               material, lambda: self.session.model)
 
     def ask_water_materials(self, kind: str) -> Optional[list]:
         """The materials that take a water surface just drawn (as P07);
@@ -1261,7 +1263,8 @@ class MainWindow(QMainWindow):
         017, T10)."""
         from .dialogs.flow import HydraulicPropertyDialog
         return HydraulicPropertyDialog(self.session.model,
-                                       self._applying("hydraulic_property_set"), self, material)
+                                       self._applying("hydraulic_property_set"), self, material,
+                                       lambda: self.session.model)
 
     def act_hydraulic_property(self) -> None:
         if self.session.model is not None:
@@ -1296,9 +1299,9 @@ class MainWindow(QMainWindow):
             self.flow_settings_dialog().exec()
 
     def stage_times_dialog(self):
-        from .dialogs.flow import StageTimesDialog
-        return StageTimesDialog(self.session.model, self._applying("stage_time"), self,
-                                self._applying("stage_consolidation"))
+        """The table of the stages, on its times (spec 040, D18)."""
+        from .dialogs.stages import StagesTableDialog
+        return self.stages_table_dialog(StagesTableDialog.TIME)
 
     def act_stage_times(self) -> None:
         if self.session.model is not None:
@@ -1360,7 +1363,7 @@ class MainWindow(QMainWindow):
     def thermal_property_dialog(self, material: Optional[str] = None):
         from .dialogs.thermal import ThermalPropertyDialog
         return ThermalPropertyDialog(self.session.model, self._applying("thermal_property_set"),
-                                     self, material)
+                                     self, material, lambda: self.session.model)
 
     def act_thermal_property(self) -> None:
         if self.session.model is not None:
@@ -1466,8 +1469,12 @@ class MainWindow(QMainWindow):
         """The dialog, connected: settings by ``mesh_settings``, then the
         two steps."""
         from .dialogs.mesh_setup import MeshSetupDialog
+        # what the other types of mesh had, while this model is open (040, D16)
+        pid, others = getattr(self, "_mesh_others", (None, {}))
+        if pid != self.session.project_id:
+            pid, others = self._mesh_others = (self.session.project_id, {})
         return MeshSetupDialog(self.session.model, self._applying("mesh_settings"),
-                               self.discretize, self.mesh, self)
+                               self.discretize, self.mesh, self, others)
 
     def act_mesh_setup(self) -> None:
         if self.session.model is not None:
@@ -1594,7 +1601,7 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(tr("Cancelled."), 5000)
             return None
 
-    def _checked(self):
+    def _checked(self, title: str | None = None):
         """What the start of a calculation would refuse of the model shown,
         and its warnings, off the window's thread (the field of a big model
         takes its time): worked out once per model, as ``start_problems`` and
@@ -1604,7 +1611,7 @@ class MainWindow(QMainWindow):
         return self.off_thread(
             lambda: ([{"rule": p.rule, "where": p.where, "message": p.message}
                       for p in start_problems(held)], start_warnings(held)),
-            tr("Checking the model"))
+            title or tr("Checking the model"))
 
     def check_model(self) -> Optional[tuple]:
         """Analysis > Check Model: the problems a calculation would be
@@ -1660,6 +1667,10 @@ class MainWindow(QMainWindow):
             self.act_save()
             if self.session.path is None or self.session.unsaved:
                 return None                             # Save As was cancelled
+        # what takes its time before the calculation's own process starts, off this
+        # thread and with a Cancel (spec 040, D20); analysis_run finds it done
+        if self._checked(tr("Preparing the calculation: translating the model...")) is None:
+            return None
         m = self.session.model
         try:
             started = self.session.call("analysis_run")
@@ -1667,8 +1678,7 @@ class MainWindow(QMainWindow):
             return self._said_compute_refusal(err)
         win = self.compute_window
         win.follow(started["job_id"], m, started["warnings"])
-        win.show()
-        win.raise_()
+        self._to_front(win)
         self.statusBar().showMessage(tr("Calculating: Window > Calculation shows how it goes."),
                                      10000)
         return None
@@ -1745,9 +1755,16 @@ class MainWindow(QMainWindow):
         return said
 
     def act_compute_window(self) -> None:
-        win = self.compute_window
+        self._to_front(self.compute_window)
+
+    @staticmethod
+    def _to_front(win) -> None:
+        """Shown, restored if it was minimized, and in front (spec 040, D21)."""
+        if win.isMinimized():
+            win.showNormal()
         win.show()
         win.raise_()
+        win.activateWindow()
 
     def calculated(self, job: str, state: str) -> None:
         """A calculation ended: its summary on the status bar (guide §5)."""
@@ -1810,7 +1827,13 @@ class MainWindow(QMainWindow):
 
     def materials_dialog(self, material: Optional[str] = None):
         from .dialogs.materials import MaterialsDialog
-        return MaterialsDialog(lambda: self.session.model, self.said, self, material)
+        return MaterialsDialog(lambda: self.session.model, self.said, self, material,
+                               self._open_water)
+
+    def _open_water(self, which: str, material: str) -> None:
+        """One of the two dialogs of the water of a material, on it."""
+        (self.hydraulic_dialog if which == "hydraulic" else
+         self.hydraulic_property_dialog)(material).exec()
 
     def act_materials(self, material: Optional[str] = None) -> None:
         if self.session.model is not None:
@@ -2022,7 +2045,7 @@ class MainWindow(QMainWindow):
     def liners_dialog(self):
         """The liners of the model, their property, stages and ends (D9)."""
         from .dialogs.liners import LinersDialog
-        return LinersDialog(self.session.model, self.said, self)
+        return self._following(LinersDialog)
 
     def act_liners(self) -> None:
         if self.session.model is not None:
@@ -2064,7 +2087,7 @@ class MainWindow(QMainWindow):
     def bolts_dialog(self):
         """The bolts of the model, their property, stages and pull (D8, D9)."""
         from .dialogs.bolts import BoltsDialog
-        return BoltsDialog(self.session.model, self.said, self)
+        return self._following(BoltsDialog)
 
     def act_bolts(self) -> None:
         if self.session.model is not None:
@@ -2104,7 +2127,7 @@ class MainWindow(QMainWindow):
     def joints_dialog(self):
         """The joints of the model: property, ends and stages (D3, D7)."""
         from .dialogs.joints import JointsDialog
-        return JointsDialog(self.session.model, self.said, self)
+        return self._following(JointsDialog)
 
     def act_joints(self) -> None:
         if self.session.model is not None:
@@ -2155,7 +2178,7 @@ class MainWindow(QMainWindow):
     def interfaces_dialog(self):
         """The structural interfaces of the model (spec 016, D4)."""
         from .dialogs.interfaces import InterfacesDialog
-        return InterfacesDialog(self.session.model, self.said, self)
+        return self._following(InterfacesDialog)
 
     def act_interfaces(self) -> None:
         if self.session.model is not None:
@@ -2174,10 +2197,16 @@ class MainWindow(QMainWindow):
         self._line_to_draw = "interface"
         self.tools.start(tc.DRAW, md.JOINT)
 
+    def _following(self, dialog):
+        """A dialog with Apply and Close, that follows the model (``frame.following``)."""
+        dlg = dialog(self.session.model, self.said, self)
+        dlg.again = lambda: self.session.model
+        return dlg
+
     def piles_dialog(self):
         """The piles of the model (spec 016, D7)."""
         from .dialogs.interfaces import PilesDialog
-        return PilesDialog(self.session.model, self.stage, self.said, self)
+        return self._following(PilesDialog)
 
     def act_piles(self) -> None:
         if self.session.model is not None:
@@ -2199,7 +2228,7 @@ class MainWindow(QMainWindow):
     def infinite_dialog(self):
         """The infinite boundary (spec 016, D1, D2)."""
         from .dialogs.interfaces import InfiniteDialog
-        return InfiniteDialog(self.session.model, self.said, self)
+        return self._following(InfiniteDialog)
 
     def act_infinite(self) -> None:
         if self.session.model is not None:
@@ -2520,13 +2549,16 @@ class MainWindow(QMainWindow):
 
     def act_stage_insert(self) -> None:
         """A stage after the one shown, which then shows (RF-15)."""
+        from .dialogs.stages import new_stage_name
         k = self.stage + 1
-        if self._do("stage_add", index=k) is not None:
+        m = self.session.model
+        name = new_stage_name(s.name for s in m.stages) if m is not None else ""
+        if self._do("stage_add", index=k, name=name) is not None:
             self.stage_tabs.setCurrentIndex(k)
 
-    def stages_table_dialog(self):
+    def stages_table_dialog(self, column: int = 0):
         from .dialogs.stages import StagesTableDialog
-        return StagesTableDialog(lambda: self.session.model, self.said, self)
+        return StagesTableDialog(lambda: self.session.model, self.said, self, column)
 
     def act_stages_table(self) -> None:
         if self.session.model is not None:

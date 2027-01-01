@@ -61,9 +61,9 @@ class TestTheMaterialsDialog:
             assert "not reduced" in d.ssr_note.text()
             cc = d.f[md.CAM_CLAY]
             assert cc["cc_pref"].value() == md.CC_PREF
-            assert d.cc_form.isRowVisible(cc["cc_g"].box)
-            assert d.cc_form.isRowVisible(cc["cc_ocr"].box)
-            assert not d.cc_form.isRowVisible(cc["cc_pc"].box)
+            assert cc["cc_g"].box.isEnabled()
+            assert cc["cc_ocr"].box.isEnabled()
+            assert not cc["cc_pc"].box.isEnabled()
             for name, value in (("cc_m", 1.2), ("cc_lambda", 0.066), ("cc_kappa", 0.0077),
                                 ("cc_n", 1.788), ("cc_g", 20000.0), ("cc_ocr", 1.5)):
                 cc[name].box.setValue(value)
@@ -78,8 +78,8 @@ class TestTheMaterialsDialog:
             # nu constant and the preconsolidation pressure: G and the OCR go
             d.cc_shear.setCurrentIndex(d.cc_shear.findData(md.CC_NU))
             d.cc_initial.setCurrentIndex(d.cc_initial.findData(md.CC_PC))
-            assert d.nu.box.isEnabled() and not d.cc_form.isRowVisible(cc["cc_g"].box)
-            assert d.cc_form.isRowVisible(cc["cc_pc"].box)
+            assert d.nu.box.isEnabled() and not cc["cc_g"].box.isEnabled()
+            assert cc["cc_pc"].box.isEnabled()
             assert d.apply_shown(), d.error.text()
             x = w.session.model.material(mat)
             assert x.cc_shear == md.CC_NU and x.cc_g is None and x.cc_ocr is None

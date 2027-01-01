@@ -15,7 +15,7 @@ One material at a time, chosen at the top:
 
 The permeability of a consolidation is the material's hydraulic property
 (Groundwater > Hydraulic Property (Flow)); which stages are consolidations,
-in Groundwater > Stage Times. What it gives is ONE ``drainage_set`` for the
+in Analysis > Stages. What it gives is ONE ``drainage_set`` for the
 material shown, only what changed (one step to undo). A refusal is said in
 the dialog, which stays open.
 
@@ -30,11 +30,11 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout
                                QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .fields import Number
+from .frame import fit
 
 #: the drainages, as the dialog says them
 DRAINAGES = ((md.DRAINED, "Drained"), (md.UNDRAINED, "Undrained"))
@@ -80,7 +80,7 @@ class DrainageDialog(QDialog):
         lay.addWidget(_note(tr("1/M = n/Kw, the grains incompressible. With no Kw the water is "
                                "incompressible, the default; the results say it. The "
                                "permeability is that of the hydraulic property; which stages "
-                               "are consolidations, in Groundwater > Stage Times.")))
+                               "are consolidations, in Analysis > Stages.")))
         self.error = QLabel("")
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
@@ -94,7 +94,7 @@ class DrainageDialog(QDialog):
         if material is not None and self.material.findData(material) >= 0:
             self.material.setCurrentIndex(self.material.findData(material))
         self._show()
-        open_at_content_size(self, QSize(460, 320))
+        fit(self, QSize(460, 320))
 
     def _shown(self) -> md.Material | None:
         return self.model.material(self.material.currentData())

@@ -12,11 +12,15 @@ Author: Samuel Sáez López
 from __future__ import annotations
 
 import math
+import re
 from typing import Optional
 
 from ogr_core.units import Quantity as Q
-from PySide6.QtWidgets import QLineEdit, QTableWidget, QTableWidgetItem
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtWidgets import (QLineEdit, QPlainTextEdit, QStyledItemDelegate, QTableWidget,
+                               QTableWidgetItem)
 
+from ogr_ui.i18n import tr
 from ogr_ui.numbers import format_number
 from ogr_ui.widgets import NumberBox
 
@@ -126,17 +130,55 @@ class KeptBox(DecimalBox):
         return self.kept if self.value() == self.mark else self.value() / self.factor
 
 
+#: a whole number, and a number with a point as its decimal mark (D12)
+_WHOLE = re.compile(r"[+-]?[0-9]+")
+_NUMBER = re.compile(r"[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?")
+
+
+def cell_problem(text: str, needed: bool = False, whole: bool = False) -> str:
+    """What is wrong in a number as it is typed (spec 040, D15), or nothing."""
+    text = text.strip()
+    if not text:
+        return tr("a number is needed") if needed else ""
+    if (_WHOLE if whole else _NUMBER).fullmatch(text):
+        return ""
+    if whole and _NUMBER.fullmatch(text):
+        return tr("«%s» is not a whole number") % text
+    if "," in text and _NUMBER.fullmatch(text.replace(",", ".")):
+        return tr("«%s»: the decimal mark is a point") % text
+    return tr("«%s» is not a number") % text
+
+
 class KeptEdit(QLineEdit):
     """A text box of a value kept in SI and shown times ``factor`` (spec 040,
-    D4); not touched, it gives the value back as it was (``units.Kept``)."""
+    D4); not touched, it gives the value back as it was (``units.Kept``). It is
+    checked as it is typed (D15; ``frame.watch``): ``needed`` if it cannot be left
+    empty, ``whole`` if it is a count."""
 
-    def __init__(self, value: Optional[float] = None, factor: float = 1.0, parent=None):
+    def __init__(self, value: Optional[float] = None, factor: float = 1.0, parent=None,
+                 needed: bool = False, whole: bool = False):
         super().__init__(parent)
+        self.needed, self.whole = needed, whole
         self.put(value, factor)
 
     def put(self, value: Optional[float], factor: float = 1.0) -> None:
         self.kept = units.Kept(value, factor)
         self.setText(self.kept.text)
+
+    def setText(self, text: str) -> None:  # noqa: N802 (Qt API)
+        super().setText(text)
+        self.mark_wrong()
+
+    def problem(self) -> str:
+        """What is wrong in what it holds, or nothing."""
+        return cell_problem(self.text(), self.needed, self.whole)
+
+    def mark_wrong(self) -> None:
+        """A border of its own while it does not hold a number."""
+        wrong = bool(self.problem()) and self.isEnabled()
+        if wrong != bool(self.property("wrong")):
+            self.setProperty("wrong", wrong)
+            self.setStyleSheet("QLineEdit { border: 2px solid #c62828; }" if wrong else "")
 
     def read(self, empty: bool = True) -> Optional[float]:
         """The value in SI (ValueError when it is not a number)."""
@@ -152,11 +194,81 @@ class KeptCells:
     def put(self, row: int, col: int, value: Optional[float], factor: float = 1.0) -> None:
         kept = self.kept[row, col] = units.Kept(value, factor)
         self.table.setItem(row, col, QTableWidgetItem(kept.text))
+        # its column holds numbers: checked as it is typed (``frame.watch``)
+        held = list(self.table.property("number_columns") or ())
+        if col not in held:
+            self.table.setProperty("number_columns", held + [col])
 
     def read(self, row: int, col: int, empty: bool = True) -> Optional[float]:
         """The value in SI (ValueError when it is not a number)."""
         item = self.table.item(row, col)
         return self.kept[row, col].read("" if item is None else item.text(), empty)
+
+
+class PointsEdit(QPlainTextEdit):
+    """A box of points, one per line: as many numbers in each as ``names`` has,
+    separated by commas, semicolons, tabs or spaces, as Paste takes them (spec
+    040, D15). The decimal mark is a point (D12), so «0,5, 1» is three numbers,
+    and is refused naming its line."""
+
+    def __init__(self, *names: str, parent=None):
+        super().__init__(parent)
+        self.names = names
+
+    def points(self) -> list[list[float]]:
+        """The points (``coordinates.TableError``, saying the line, if one is not
+        well given)."""
+        from .coordinates import TableError
+        out = []
+        for k, line in enumerate(self.toPlainText().splitlines()):
+            if not line.strip():
+                continue
+            values = re.split(r"\s*[,;]\s*|\s+", line.strip())
+            if len(values) != len(self.names):
+                raise TableError(tr("Line %d: it has %d values, and a point has %d (%s).") % (
+                    k + 1, len(values), len(self.names), ", ".join(self.names)))
+            for name, v in zip(self.names, values):
+                what = cell_problem(v, needed=True)
+                if what:
+                    raise TableError(tr("Line %d, %s: %s") % (k + 1, name, what))
+            out.append([float(v) for v in values])
+        return out
+
+    def check(self) -> str:
+        """What is wrong in the first line that is, or nothing."""
+        from .coordinates import TableError
+        try:
+            self.points()
+        except TableError as err:
+            return str(err)
+        return ""
+
+
+def fixed_item(text: str) -> QTableWidgetItem:
+    """A cell that is read, not written."""
+    item = QTableWidgetItem(text)
+    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+    return item
+
+
+class WholeCellCheck(QStyledItemDelegate):
+    """A cell with a tick alone: a click anywhere in it, or the space bar, changes
+    it, not only one on the small square (spec 040, D18; I-49)."""
+
+    def editorEvent(self, event, model, option, index) -> bool:  # noqa: N802 (Qt API)
+        if not index.flags() & Qt.ItemFlag.ItemIsUserCheckable \
+                or not index.flags() & Qt.ItemFlag.ItemIsEnabled:
+            return False
+        kind = event.type()
+        if kind == QEvent.Type.MouseButtonRelease:
+            if event.button() != Qt.MouseButton.LeftButton \
+                    or not option.rect.contains(event.position().toPoint()):
+                return False
+        elif kind != QEvent.Type.KeyPress or event.key() != Qt.Key.Key_Space:
+            return kind == QEvent.Type.MouseButtonDblClick
+        role = Qt.ItemDataRole.CheckStateRole
+        on = Qt.CheckState(index.data(role)) == Qt.CheckState.Checked
+        return model.setData(index, Qt.CheckState.Unchecked if on else Qt.CheckState.Checked, role)
 
 
 class KeptItem(QTableWidgetItem):

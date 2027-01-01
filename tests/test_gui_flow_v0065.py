@@ -99,8 +99,8 @@ class TestTheMenu:
         assert got[-len(KEYS):] == list(KEYS)
         assert {inventory.MAPPED[k] for k in KEYS} == {
             "hydraulic_property_set", "flow_condition_set", "flow_condition_stage",
-            "flow_condition_delete", "flow_settings", "stage_time", "discharge_section_set",
-            "discharge_section_delete", "flow_run"}                    # stage_time: spec 018
+            "flow_condition_delete", "flow_settings", "stage_table", "discharge_section_set",
+            "discharge_section_delete", "flow_run"}        # stage_table: spec 018, 040
         bare = replace(_flow.rectangle(npe=6), flow_conditions=())
         with _Open(bare) as o:
             acts = o.w.actions_by_key
@@ -128,8 +128,8 @@ class TestTheDialogs:
             d = o.w.hydraulic_property_dialog("soil")
             assert d.ks.text() == "1e-05" and d.function.currentData() == "constant"
             d.function.setCurrentIndex(d.function.findData("gardner"))
-            assert not d.form.isRowVisible(d.params["vg_alpha"])
-            assert d.form.isRowVisible(d.params["gardner_a"])
+            assert not d.params["vg_alpha"].isEnabled()
+            assert d.params["gardner_a"].isEnabled()
             d.params["gardner_a"].setText("2.0")
             d.params["gardner_n"].setText("3")
             d.ks.setText("abc")

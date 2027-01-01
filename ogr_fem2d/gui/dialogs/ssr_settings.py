@@ -33,12 +33,12 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QGroupBox, QLabel, QPushButton, QRadioButton, QSpinBox,
                                QVBoxLayout)
 
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...engine import strength_reduction as sr
 from ...model import model as md
 from .fields import DecimalBox
+from .frame import fit
 
 #: the numbers of the search, their label, decimals and range
 NUMBERS = (("initial", "First factor", 4, 0.0001, 1000.0),
@@ -130,7 +130,7 @@ class SsrSettingsDialog(QDialog):
         for w in (self.by_search, self.by_sweep, self.active):
             w.toggled.connect(self._show_mode)
         self.show_settings(m.ssr)
-        open_at_content_size(self, QSize(520, 560))
+        fit(self, QSize(520, 560))
 
     def show_settings(self, s: md.SsrSettings) -> None:
         """Write ``s`` in the dialog (the model's, or the defaults)."""

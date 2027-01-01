@@ -66,7 +66,7 @@ RULE_TEXT = {
     "pile": "A pile is not well given: Properties > Piles.",
     "infinite": "The infinite boundary is not well given: Boundaries > Infinite Boundary.",
     "hydraulic": "The hydraulic property of a material is not well given: Groundwater > "
-                 "Hydraulic Properties.",
+                 "Hydraulic Property (Flow).",
     "flow_condition": "A flow condition is not well given: Groundwater > Flow Conditions.",
     "flow": "The settings of the flow are not well given: Groundwater > Flow Settings.",
     "discharge_section": "A discharge section is not well given: Groundwater > Discharge "
@@ -75,7 +75,7 @@ RULE_TEXT = {
     "annotation": "An annotation is not well given: Tools > Delete Annotation, and draw it "
                   "again.",
     "consolidation": "The coupling to the pore water is not well given: Groundwater > Drainage "
-                     "and Pore Water, Stage Times, or Analysis > Settings.",
+                     "and Pore Water, Analysis > Stages, or Analysis > Settings.",
     "crack": "A tension crack or its water is not well given: Boundaries > Add Tension Crack "
              "or Tension Crack Water.",
     "variation": "A variation with depth is not well given: Properties > Define Materials > "

@@ -165,7 +165,7 @@ class TestTheProperties:
     def test_the_table_and_clear(self):
         with _Open(tm.plate()) as o:
             dlg = o.w.thermal_property_dialog("m")
-            assert dlg.conductivity.text() == "10.0"
+            assert dlg.conductivity.text() == "10"
             dlg.table.setPlainText("0, 9\n100; 11")
             dlg.capacity.setText("2e6")
             dlg._accept()

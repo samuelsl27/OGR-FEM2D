@@ -109,7 +109,7 @@ TOPICS = (
            'Terzaghi (1923)',
            'Mandel (1953)',),
           (
-           'The water is incompressible (1/M = 0) unless its bulk modulus is given; the times are those of Stage Times.',),
+           'The water is incompressible (1/M = 0) unless its bulk modulus is given; the times are those of Analysis > Stages.',),
           ('048', '049', '050', '051')),
     Topic('supports', 'Supports: liners, bolts, interfaces, piles and infinite boundaries',
           (

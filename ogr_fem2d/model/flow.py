@@ -432,7 +432,8 @@ def _refuse_materials(m: md.Model, stage, active, mats, transient: bool) -> None
         mat = m.material(mid)
         h = mat.hydraulic
         if h is None:
-            problems.append(Problem("hydraulic", f"material {mid!r}",
+            where = f"material {mid!r}" + (f" ({mat.name})" if mat.name else "")
+            problems.append(Problem("hydraulic", where,
                                     f"is in the flow of stage {stage.id!r} and gives no "
                                     "hydraulic property (spec 017, D8)"))
             continue

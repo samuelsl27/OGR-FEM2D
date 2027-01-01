@@ -32,12 +32,12 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHeaderView, QLabel,
                                QTableWidget, QTableWidgetItem, QVBoxLayout)
 
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
-from .fields import KeptCells
+from .fields import KeptCells, fixed_item
+from .frame import fit, not_a_number, numbers_in
 
 
 def _note(text: str) -> QLabel:
@@ -64,12 +64,6 @@ def _buttons(dialog, accept) -> QDialogButtonBox:
     return buttons
 
 
-def _fixed(text: str) -> QTableWidgetItem:
-    item = QTableWidgetItem(text)
-    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-    return item
-
-
 # ------------------------------------------------------------------ the seismic
 class SeismicDialog(QDialog):
     """kh and kv of every stage (spec 020, D5, D6). ``apply(kwargs)`` does
@@ -90,15 +84,16 @@ class SeismicDialog(QDialog):
         self.table.setHorizontalHeaderLabels([tr("Stage"), tr("kh"), tr("kv")])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         for k, s in enumerate(m.stages):
-            self.table.setItem(k, 0, _fixed(s.name or s.id))
+            self.table.setItem(k, 0, fixed_item(s.name or s.id))
             self.table.setItem(k, 1, QTableWidgetItem(units.number(s.kh, "g")))
             self.table.setItem(k, 2, QTableWidgetItem(units.number(s.kv, "g")))
+        numbers_in(self.table, 1, 2, needed=(1, 2))
         lay.addWidget(self.table)
         self.error = QLabel("")
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
         lay.addWidget(_buttons(self, self._accept))
-        open_at_content_size(self, QSize(420, 300))
+        fit(self, QSize(420, 300))
 
     def changes(self) -> list[dict]:
         """The ``stage_seismic`` calls, one per stage that changed
@@ -115,7 +110,7 @@ class SeismicDialog(QDialog):
         try:
             changes = self.changes()
         except ValueError:
-            self.error.setText(tr("A box does not hold a number."))
+            not_a_number(self)
             return
         for c in changes:
             refused = self._apply(c)
@@ -161,7 +156,7 @@ class CrackWaterDialog(QDialog):
         self.modes = []
         for k, b in enumerate(self.lines):
             c = given.get(b.id, md.TensionCrack(b.id))
-            self.table.setItem(k, 0, _fixed(b.name or b.id))
+            self.table.setItem(k, 0, fixed_item(b.name or b.id))
             box = QComboBox()
             for key, text in CRACK_WATER_NAMES:
                 box.addItem(tr(text), key)
@@ -171,6 +166,9 @@ class CrackWaterDialog(QDialog):
             self.table.setItem(k, 2, QTableWidgetItem(units.number(c.percent, "g")))
             self.cells.put(k, 3, c.elevation, length)
             self.cells.put(k, 4, c.depth, length)
+            box.currentIndexChanged.connect(self._show_modes)
+        numbers_in(self.table, 2, 3, 4, needed=(2, 3, 4))
+        self._show_modes()
         lay.addWidget(self.table)
         if not self.lines:
             lay.addWidget(_note(tr("There are no tension cracks: Boundaries > Add Tension "
@@ -179,7 +177,20 @@ class CrackWaterDialog(QDialog):
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
         lay.addWidget(_buttons(self, self._accept))
-        open_at_content_size(self, QSize(560, 280))
+        fit(self, QSize(560, 280))
+
+    def _show_modes(self, *_a) -> None:
+        """Only the cell the water of each crack reads can be written (D13)."""
+        for k, box in enumerate(self.modes):
+            mode = box.currentData()
+            for col, key in ((2, md.CRACK_PERCENT), (3, md.CRACK_ELEVATION),
+                             (4, md.CRACK_DEPTH)):
+                item, on = self.table.item(k, col), mode == key
+                flags = item.flags() | Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsEnabled
+                item.setFlags(flags if on else flags & ~Qt.ItemFlag.ItemIsEditable
+                              & ~Qt.ItemFlag.ItemIsEnabled)
+                item.setToolTip("" if on else tr("Only with the water: %s.")
+                                % tr(dict(CRACK_WATER_NAMES)[key]))
 
     def changes(self) -> list[dict]:
         """The ``tension_crack_set`` calls, one per crack that changed; only
@@ -205,7 +216,7 @@ class CrackWaterDialog(QDialog):
         try:
             changes = self.changes()
         except ValueError:
-            self.error.setText(tr("A box does not hold a number."))
+            not_a_number(self)
             return
         for c in changes:
             refused = self._apply(c)
@@ -253,7 +264,7 @@ class VariationsDialog(QDialog):
         self.references = []
         for k, (name, text) in enumerate(VARIATION_NAMES):
             v = mat.variation(name)
-            self.table.setItem(k, 0, _fixed(tr(text)))
+            self.table.setItem(k, 0, fixed_item(tr(text)))
             box = QComboBox()
             for key, label in REFERENCE_NAMES:
                 box.addItem(tr(label), key)
@@ -275,7 +286,7 @@ class VariationsDialog(QDialog):
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
         lay.addWidget(_buttons(self, self._accept))
-        open_at_content_size(self, QSize(620, 220))
+        fit(self, QSize(620, 220))
 
     def variations(self) -> list[dict]:
         """The rows with a rate, as ``material_set`` takes them (ValueError
@@ -295,7 +306,7 @@ class VariationsDialog(QDialog):
         try:
             rows = self.variations()
         except ValueError:
-            self.error.setText(tr("A box does not hold a number."))
+            not_a_number(self)
             return
         now = tuple(md.Variation(**r) for r in rows)
         if now != self.material.variations:

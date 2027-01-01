@@ -31,13 +31,13 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBo
                                QTableWidgetItem, QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import model as md
 from .. import units
 from .coordinates import TableError, read_number
 from .fields import Number
+from .frame import fit
 
 ORIENTATION_NAMES = {
     md.NORMAL: "Normal to the boundary (+ into the ground)",
@@ -140,6 +140,41 @@ RESTRAINT_NAMES = {md.X: "x fixed", md.Y: "y fixed", md.XY: "x and y fixed", md.
 CHECK_PX = 28
 
 
+def stage_columns(table: QTableWidget, m: md.Model) -> None:
+    """A column per stage: its number, and its name in the tooltip. Many stages are
+    many narrow columns, and the table scrolls (spec 040, D6)."""
+    table.setColumnCount(len(m.stages))
+    for s, stage in enumerate(m.stages):
+        head = QTableWidgetItem(str(s + 1))
+        head.setToolTip(stage.name or tr("Stage %s") % stage.id)
+        table.setHorizontalHeaderItem(s, head)
+    header = table.horizontalHeader()
+    width = header.fontMetrics().horizontalAdvance("-0000.000") + CHECK_PX
+    header.setMinimumSectionSize(width)
+    header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+    header.setDefaultSectionSize(width)
+
+
+def is_paste(event) -> bool:
+    return event.type() == QEvent.Type.KeyPress and event.matches(QKeySequence.StandardKey.Paste)
+
+
+def paste_block(table: QTableWidget, text: str, write: Callable | None = None) -> str:
+    """Values by rows, a column per tab, from the cell chosen: what a sheet copies.
+    The cells past the table are left out, and what is given back says so."""
+    write = write or (lambda item, cell: item.setText(cell.strip()))
+    row0, col0 = max(table.currentRow(), 0), max(table.currentColumn(), 0)
+    left = 0
+    for i, line in enumerate(text.rstrip("\r\n").splitlines()):
+        for j, cell in enumerate(line.split("\t")):
+            item = table.item(row0 + i, col0 + j)
+            if item is None:
+                left += 1
+            else:
+                write(item, cell)
+    return tr("%d values fall outside the table and were left out.") % left if left else ""
+
+
 class StageFactorsDialog(QDialog):
     """Every load and condition by stage: a factor, or active or not."""
 
@@ -155,18 +190,8 @@ class StageFactorsDialog(QDialog):
         self.rows += [("condition", k) for k in range(len(m.conditions))]
         n = len(m.stages)
         self.table = QTableWidget(len(self.rows), n)
-        # the number of the stage, its name in the tooltip: many stages are many narrow
-        # columns, and the table scrolls (spec 040, D6)
-        for s, stage in enumerate(m.stages):
-            head = QTableWidgetItem(str(s + 1))
-            head.setToolTip(stage.name or tr("Stage %s") % stage.id)
-            self.table.setHorizontalHeaderItem(s, head)
+        stage_columns(self.table, m)
         self.table.setVerticalHeaderLabels([self._name(kind, k) for kind, k in self.rows])
-        header = self.table.horizontalHeader()
-        width = header.fontMetrics().horizontalAdvance("-0000.000") + CHECK_PX
-        header.setMinimumSectionSize(width)
-        header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
-        header.setDefaultSectionSize(width)
         self.table.installEventFilter(self)
         self.table.itemChanged.connect(self._ticked)
         for r, (kind, k) in enumerate(self.rows):
@@ -180,7 +205,7 @@ class StageFactorsDialog(QDialog):
         buttons.accepted.disconnect()
         buttons.accepted.connect(self._accept)
         lay.addWidget(buttons)
-        open_at_content_size(self, QSize(560, 320))
+        fit(self, QSize(560, 320))
 
     def _name(self, kind: str, k: int) -> str:
         if kind == "load":
@@ -219,30 +244,21 @@ class StageFactorsDialog(QDialog):
                 item.setText(text)
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802 (Qt API)
-        if obj is self.table and event.type() == QEvent.Type.KeyPress \
-                and event.matches(QKeySequence.StandardKey.Paste):
+        if obj is self.table and is_paste(event):
             self.paste(QApplication.clipboard().text())
             return True
         return super().eventFilter(obj, event)
 
     def paste(self, text: str) -> None:
-        """Values by rows, a column per tab, from the cell chosen: what a sheet
-        copies. In a restraint, 0 or no is not active and anything else is; the
-        cells past the table are left out, and it is said."""
-        row0, col0 = max(self.table.currentRow(), 0), max(self.table.currentColumn(), 0)
-        left = 0
-        for i, line in enumerate(text.rstrip("\r\n").splitlines()):
-            for j, cell in enumerate(line.split("\t")):
-                item = self.table.item(row0 + i, col0 + j)
-                if item is None:
-                    left += 1
-                elif self._checks(row0 + i):
-                    off = cell.strip().lower() in ("", "0", "no", tr("no").lower())
-                    item.setCheckState(Qt.CheckState.Unchecked if off else Qt.CheckState.Checked)
-                else:
-                    item.setText(cell.strip())
-        self.error.setText(tr("%d values fall outside the table and were left out.") % left
-                           if left else "")
+        """``paste_block``; in a restraint, 0 or no is not active and anything else
+        is."""
+        def write(item, cell):
+            if self._checks(item.row()):
+                off = cell.strip().lower() in ("", "0", "no", tr("no").lower())
+                item.setCheckState(Qt.CheckState.Unchecked if off else Qt.CheckState.Checked)
+            else:
+                item.setText(cell.strip())
+        self.error.setText(paste_block(self.table, text, write))
 
     def changes(self) -> list[tuple[str, dict]]:
         """The operations that make the table the model's, in order."""

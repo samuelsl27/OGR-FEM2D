@@ -63,28 +63,28 @@ Cada test lleva su cabecera, tiene dientes (falla antes y pasa después) y no us
 
 ## Parte C — v0.0.204: los diálogos
 
-- [ ] T19. El desplazamiento y los botones fijos en los diálogos que no caben (D12); el test en 1080 px los mide
+- [x] T19. El desplazamiento y los botones fijos en los diálogos que no caben (D12); el test en 1080 px los mide
   todos.
-- [ ] T20. Deshabilitar en lugar de ocultar (D13) en Hydraulic Property (Flow), Liner Properties y Mesh Setup;
+- [x] T20. Deshabilitar en lugar de ocultar (D13) en Hydraulic Property (Flow), Liner Properties y Mesh Setup;
   el mensaje de error con alto fijo.
-- [ ] T21. Los cambios sin aplicar (D14) en Define Materials, Thermal Properties, Hydraulic Property (Flow),
+- [x] T21. Los cambios sin aplicar (D14) en Define Materials, Thermal Properties, Hydraulic Property (Flow),
   Hydraulic Properties y Liner Properties; el rechazo que se queda en su material.
-- [ ] T22. La validación en línea de los diálogos térmicos y de las tablas, y los nueve mensajes con su casilla
+- [x] T22. La validación en línea de los diálogos térmicos y de las tablas, y los nueve mensajes con su casilla
   (D15, 033-19, I-84).
-- [ ] T23. Los detalles de D16: «No thermal property», la tabla de componentes, Mesh Setup sin borrar lo
+- [x] T23. Los detalles de D16: «No thermal property», la tabla de componentes, Mesh Setup sin borrar lo
   graduado, el botón Mesh y los nudos por defecto.
-- [ ] T24. El changelog; la suite; el commit.
+- [x] T24. El changelog; la suite; el commit.
 
 ## Parte D — v0.0.205: fases, cálculo y cola
 
-- [ ] T25. Insertar y borrar fases con pilotes e interfaces (D17); su test. La fuerza en cabeza por fase (I-48).
-- [ ] T26. Una sola tabla de fases (D18), con un paso de deshacer, nombres por defecto y Δt; Stage Times y
+- [x] T25. Insertar y borrar fases con pilotes e interfaces (D17); su test. La fuerza en cabeza por fase (I-48).
+- [x] T26. Una sola tabla de fases (D18), con un paso de deshacer, nombres por defecto y Δt; Stage Times y
   Dynamic Stages abren la misma.
-- [ ] T27. La sección Water de Define Materials (D19) y los avisos del agua que dicen dónde.
-- [ ] T28. Preparar el cálculo sin congelar la ventana (D20), según lo que diga T2.
-- [ ] T29. El progreso y la cola (D21); lo que T1 encuentre de F9.
-- [ ] T30. El test de cancelar a media fase plástica desde la ventana (D22, 007-07).
-- [ ] T31. El changelog; la suite; el commit.
+- [x] T27. La sección Water de Define Materials (D19) y los avisos del agua que dicen dónde.
+- [x] T28. Preparar el cálculo sin congelar la ventana (D20), según lo que diga T2.
+- [x] T29. El progreso y la cola (D21); lo que T1 encuentre de F9.
+- [x] T30. El test de cancelar a media fase plástica desde la ventana (D22, 007-07).
+- [x] T31. El changelog; la suite; el commit.
 
 ## Parte E — v0.0.206: dibujar y elegir
 

@@ -165,7 +165,7 @@ class TestDrawing:
             assert ifs.apply()
             assert w.session.model.interfaces[0].joint_minus == "j1"
             piles = w.piles_dialog()
-            piles.table.item(0, 7).setText("-40")
+            piles.heads.item(1, w.stage).setText("-40")
             assert piles.apply()
             assert w.session.model.piles[0].head_loads[w.stage] == (0.0, -40.0)
             inf = w.infinite_dialog()

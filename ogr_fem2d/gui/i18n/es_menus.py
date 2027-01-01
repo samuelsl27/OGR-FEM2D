@@ -307,4 +307,5 @@ ES = {
     'Compute Heat Only': 'Calcular solo el calor',
     'Heat': 'Calor',
     'Heat of the Stage...': 'Calor de la fase...',
+    'Table of stages': 'Tabla de fases',
 }

@@ -34,13 +34,13 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QSpinBox, QTableWidget, QVBoxLayout)
 
 from ogr_core.units import Quantity as Q
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ...model import laboratory as lab
 from ...model import model as md
 from .. import units
 from .fields import DecimalBox, Number
+from .frame import fit
 
 ANALYSES = ((md.AXISYMMETRIC, "Axisymmetric (triaxial specimen)"),
             (md.PLANE_STRAIN, "Plane strain (biaxial specimen)"))
@@ -159,7 +159,7 @@ class LaboratoryDialog(QDialog):
         self.append(lab.preset("triaxial_compression", md.AXISYMMETRIC, 100.0, 0.02))
         self._show_done()
         self._show_shear()
-        open_at_content_size(self, QSize(760, 520))
+        fit(self, QSize(760, 520))
 
     # ------------------------------------------------------------ the legs
     def _s0(self) -> float:

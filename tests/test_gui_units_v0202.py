@@ -223,10 +223,10 @@ class TestTheStructures:
                           ("tip_stiffness", 1000 * PSF / FT), ("tip_area", 3 * FT ** 2),
                           ("tip_resistance", 5000 * LBF)):
             assert near(got[key], want), key
-        d = interfaces.PilesDialog(m, 0, lambda op, **kw: (None, None))
+        d = interfaces.PilesDialog(m, lambda op, **kw: (None, None))
         assert d.changes() == []
         assert d.table.horizontalHeaderItem(3).text() == "S (ft)"
-        d.table.item(0, 7).setText("-1000")
+        d.heads.item(1, 0).setText("-1000")
         ((_k, args),) = d.changes()
         assert near(args["head_loads"]["1"][1], -1000 * LBF)
 
@@ -240,6 +240,7 @@ class TestTheStructures:
         col = {d.table.horizontalHeaderItem(c).text(): c for c in range(d.table.columnCount())}
         assert near(float(d.table.item(0, col["Area (ft²/ft)"]).text()), 0.31 / FT)
         assert near(float(d.table.item(0, col["Inertia (ft⁴/ft)"]).text()), 0.0021 / FT ** 3)
+        d.formulation.setCurrentIndex(d.formulation.findData(md.GEOSYNTHETIC))  # J is its
         d.tensile_stiffness.setText("20000")
         d.apply()
         assert near(calls[-1]["tensile_stiffness"], 20000 * LBF / FT)

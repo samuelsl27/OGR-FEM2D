@@ -2969,9 +2969,8 @@ def _flow_problems(m: Model, add) -> None:
         if mat.hydraulic is not None:
             for message in hydraulic_problems(mat.hydraulic):
                 add("hydraulic", where, message)
-        elif mat.pore_pressure == PORE_FEM:
-            add("hydraulic", where, "takes its pore pressure from the flow and gives no "
-                                    "hydraulic property (spec 017, D8)")
+        # the flow without its hydraulic property is a model not finished, as one
+        # without E: the flow refuses it, not the edit (spec 040, D19)
     vertices = _vertices(m)
     for k, c in enumerate(m.flow_conditions):
         where = f"flow condition {k}" + (f" ({c.name})" if c.name else "")

@@ -44,6 +44,7 @@ import _results  # noqa: E402
 from _settings import recent_kept  # noqa: E402
 from ogr_fem2d.engine import analysis  # noqa: E402
 from ogr_fem2d.engine.compiled import RUST  # noqa: E402
+from ogr_fem2d.gui.compute_window import PARTS  # noqa: E402
 from ogr_fem2d.gui.main_window import MainWindow  # noqa: E402
 from ogr_fem2d.model import model as md  # noqa: E402
 from ogr_fem2d.model import ogr_file, translate  # noqa: E402
@@ -117,7 +118,7 @@ class TestCalculating:
                 win.summary_text()
             assert o.w.statusBar().currentMessage() == win.summary_text()
             assert [win.queue.item(0, c).text() for c in (1, 2)] == ["Calculation", "Done"]
-            assert win.bar.value() == win.bar.maximum() == 3
+            assert win.bar.value() == win.bar.maximum() == 3 * PARTS
             assert win.btn_results.isEnabled()               # guide §5: go to the results
             win.btn_results.click()
             assert not o.w.interpret_window.isHidden()

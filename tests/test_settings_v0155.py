@@ -100,18 +100,18 @@ class TestTheUnits:
             raise AssertionError("a unit of time unknown was accepted")
 
     def test_the_dialogs_read_in_the_unit_shown(self):
-        from ogr_fem2d.gui.dialogs.flow import HydraulicPropertyDialog, StageTimesDialog
+        from ogr_fem2d.gui.dialogs.flow import HydraulicPropertyDialog
+        from ogr_fem2d.gui.dialogs.stages import StagesTableDialog
         m = with_stages(strip(), 2)
         m = replace(m, stages=(replace(m.stages[0], time=3600.0), replace(m.stages[1],
                                                                           time=7200.0)))
         m = ed.set_material_hydraulic(m, "soil", ks=1e-6)
         m = ed.set_units_shown(m, "h", "cm/s")
-        calls = []
-        d = StageTimesDialog(m, lambda c: calls.append(c))
+        d = StagesTableDialog(lambda: m, lambda op, **kw: (None, None))
         assert [d.table.item(k, 1).text() for k in range(2)] == ["1", "2"]
-        assert d.changes() == []                                # nothing touched
+        assert d.changes() == {}                                # nothing touched
         d.table.item(1, 1).setText("3")
-        assert d.changes() == [{"stage": "2", "time": 10800.0}]
+        assert [r["time"] for r in d.changes()["stages_values"]] == [3600.0, 10800.0]
         h = HydraulicPropertyDialog(m, lambda c: None, material="soil")
         assert h.ks.text() == "0.0001"                          # cm/s, not 9.999…e-05
         assert h.changes()["ks"] == 1e-6                        # kept as it was
@@ -168,22 +168,22 @@ class TestTheTableOfTheStages:
             dlg = w.stages_table_dialog()
             assert dlg.table.rowCount() == 1
             dlg.table.setCurrentCell(0, 0)
-            assert dlg.insert(1) is None and dlg.insert(0) is None
-            assert dlg.table.rowCount() == 3 == len(w.session.model.stages)
-            ids = [s.id for s in w.session.model.stages]
+            dlg.insert(1)
+            dlg.insert(0)
+            # in the table, and in the model with OK (spec 040, D18)
+            assert dlg.table.rowCount() == 3 and len(w.session.model.stages) == 1
             dlg.table.item(2, dlg.NAME).setText("Excavación")
             dlg.table.item(1, dlg.TIME).setText("10")
             dlg.table.item(2, dlg.TIME).setText("30")
             dlg.table.item(2, dlg.CONSOLIDATION).setCheckState(Qt.CheckState.Checked)
-            calls = dlg.changes()
-            assert ("stage_rename", {"stage": ids[2], "name": "Excavación"}) in calls
-            assert ("stage_time", {"stage": ids[1], "time": 600.0}) in calls
             dlg._accept()
             m = w.session.model
             assert m.stages[2].name == "Excavación" and m.stages[2].consolidation
             assert (m.stages[1].time, m.stages[2].time) == (600.0, 1800.0)
             dlg = w.stages_table_dialog()
             dlg.table.setCurrentCell(0, 0)
-            assert dlg.delete() is None and len(w.session.model.stages) == 2
+            dlg.delete()
+            dlg._accept()
+            assert len(w.session.model.stages) == 2
             from ogr_fem2d.gui import menus
             assert "stages_table" in menus.MENUS["Analysis"]
