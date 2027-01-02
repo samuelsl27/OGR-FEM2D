@@ -516,7 +516,9 @@ class ComputeWindow(QDialog):
                     "local": tr("Warning: every trial that does not converge stops at the same "
                                 "element; the failure may be local and not a mechanism."),
                     "material_changes": tr("Warning: this stage changes materials; the factor "
-                                           "measures that change too.")}
+                                           "measures that change too."),
+                    "fixed_surface": tr("Warning: the surface of the ground is fixed in this "
+                                        "stage; the factor is not that of a free surface.")}
             return " ".join([" " + tr("Strength reduction: F = %.4g (%s).") % (
                 s["ssr_factor"], why.get(reason, reason))]
                 + [said[k] for k in s.get("ssr_warnings", ()) if k in said])

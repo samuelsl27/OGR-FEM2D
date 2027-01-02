@@ -127,13 +127,14 @@ from scipy.optimize import brentq
 from . import joint as jt
 from .elastic import Elastic, plane_strain_matrix
 from .hoek_brown import HoekBrown
+from .hoek_brown_tension import HoekBrownTension
 from .laws import JOINT, RESIDUAL, LawParameters, LawUpdate
 from .mohr_coulomb import TOLERANCE, MohrCoulomb, ReturnMappingError
 
 #: the most families of a law (D3)
 MAX_FAMILIES = 3
 #: the laws a matrix may have (D11)
-MATRICES = (Elastic, MohrCoulomb, HoekBrown)
+MATRICES = (Elastic, MohrCoulomb, HoekBrown, HoekBrownTension)
 #: the size of the state of a family, and where the families start
 FAMILY_STATE, FIRST = 4, 2
 #: Newton on the multipliers of a set of two or more mechanisms
@@ -212,7 +213,8 @@ class JointedRock(LawParameters):
         inner = (float(kind),) + tuple(float(x) for x in row[1:3]) + tuple(
             float(x) for x in row[5:15]) + (0.0,)
         matrix = {Elastic.KIND: Elastic, MohrCoulomb.KIND: MohrCoulomb,
-                  HoekBrown.KIND: HoekBrown}[kind].from_row(inner)
+                  HoekBrown.KIND: HoekBrown,
+                  HoekBrownTension.KIND: HoekBrownTension}[kind].from_row(inner)
         return cls(matrix, (), int(row[4]))
 
     def replace(self, **changes):

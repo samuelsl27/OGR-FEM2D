@@ -16,7 +16,16 @@ same in both programs). The depth z:
 * ``datum``: z = y_datum - y, signed (above the datum the value falls);
 * ``layer_top``: z = y_top - y, y_top the top of the region of the point in
   its vertical (the stretch of the vertical through the point inside the
-  region's polygon that holds the point, its upper end).
+  region's polygon that holds the point, its upper end);
+* ``slope_distance`` (spec 042, D32): the shortest distance from the point to
+  the ground surface, the core's (``ground_surface``,
+  ``distance_to_profile``): under a slope, the perpendicular. The ground is
+  the one drawn, the top of the external boundary: an excavation does not
+  move it, as it does not move the top of a layer.
+
+With ``table`` (spec 042, D32) there is no line: the value is linear between
+the rows (elevation, value) and that of the end row outside them, the rule of
+the core's ``linear_by_elevation``; the material's own value is not used.
 
 A value of E <= 0 or of c < 0 at a point is an error with the point, not a
 cut (the draft of the spec: "error, no un recorte").
@@ -63,6 +72,36 @@ def law_of(v: md.Variation, value: float) -> UndrainedDepthFromDatum:
         cutoff_enabled=v.cutoff is not None)
 
 
+def ground_of(m: md.Model):
+    """The ground surface of the model as it is drawn, for the distance to it:
+    the core's top of the external boundary, its arcs in 32 chords."""
+    from ogr_core.geometry.ground import ground_surface
+    from ogr_core.geometry.primitives import Vertex
+    from ..results.queries import boundary_points
+    b = next(x for x in m.boundaries if x.kind == md.EXTERNAL)
+    points = (boundary_points(b, 32)[0] if any(s.arc is not None for s in b.segments)
+              else b.vertices)
+    return ground_surface([Vertex(float(x), float(y)) for x, y in points])
+
+
+def read_at(v: md.Variation, own, xy, tops, ground) -> np.ndarray:
+    """The value of the parameter of ``v`` at every point of ``xy``: ``own``
+    the material's, ``tops`` the y_top of each point (layer_top only),
+    ``ground`` what ``ground_of`` gives (slope_distance only)."""
+    ys = np.array([p[1] for p in xy], dtype=float)
+    if v.reference == md.TABLE:
+        return np.interp(ys, [r[0] for r in v.table], [r[1] for r in v.table])
+    law = law_of(v, own)
+    if v.reference == md.DATUM:
+        z = v.datum - ys
+    elif v.reference == md.SLOPE_DISTANCE:
+        from ogr_core.geometry.ground import distance_to_profile
+        z = [distance_to_profile(ground, float(x), float(y)) for x, y in xy]
+    else:
+        z = np.asarray(tops, dtype=float) - ys
+    return np.array([law.cohesion_at(float(d)) for d in z], dtype=float)
+
+
 def layer_tops(geo, element_region, per, xy, points) -> dict[int, float]:
     """y_top of every point in ``points`` (indices of the model's points):
     the upper end of the stretch of its vertical inside its region. ``per``,
@@ -105,6 +144,7 @@ def point_values(m: md.Model, ctx, base, xy, used) -> dict[int, list]:
     out: dict[int, list] = {}
     problems = []
     tops = None
+    ground = None
     for k, mat in enumerate(m.materials):
         if not mat.variations or k not in used:
             continue
@@ -113,15 +153,17 @@ def point_values(m: md.Model, ctx, base, xy, used) -> dict[int, list]:
             every = sorted(g for es in used.values() for e in es
                            for g in base.points_of(e))
             tops = layer_tops(ctx.geometry, ctx.mesh.element_region, elem, xy, every)
+        if any(v.reference == md.SLOPE_DISTANCE for v in mat.variations) and ground is None:
+            ground = ground_of(m)
         rows = []
         for v in mat.variations:
             own = mat.E if v.parameter == "E" else mat.cohesion
-            law = law_of(v, own)
             values = [None] * base.n_points
-            for g in points:
-                y = xy[g][1]
-                z = (v.datum - y) if v.reference == md.DATUM else (tops[g] - y)
-                value = float(law.cohesion_at(z))
+            read = read_at(v, own, [xy[g] for g in points],
+                           [tops[g] for g in points] if v.reference == md.LAYER_TOP else None,
+                           ground)
+            for g, value in zip(points, read):
+                y, value = xy[g][1], float(value)
                 if (v.parameter == "E" and not value > 0.0) or (v.parameter == "cohesion"
                                                                 and value < 0.0):
                     problems.append(Problem(
@@ -205,12 +247,12 @@ def modulus_profiles(m: md.Model) -> tuple[ModulusProfile, ...]:
 
     def values(v, own, xy, elements):
         """E at every point of ``xy``, each in its element."""
-        law = law_of(v, own)
-        if v.reference == md.DATUM:
-            return np.array([law.cohesion_at(v.datum - y) for _x, y in xy], dtype=float)
-        tops = layer_tops(ctx.geometry, ctx.mesh.element_region, elements, xy, range(len(xy)))
-        return np.array([law.cohesion_at(tops[i] - xy[i][1]) for i in range(len(xy))],
-                        dtype=float)
+        tops = None
+        if v.reference == md.LAYER_TOP:
+            by = layer_tops(ctx.geometry, ctx.mesh.element_region, elements, xy, range(len(xy)))
+            tops = [by[i] for i in range(len(xy))]
+        return read_at(v, own, xy, tops,
+                       ground_of(m) if v.reference == md.SLOPE_DISTANCE else None)
 
     out = []
     for k, v in varying.items():

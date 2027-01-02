@@ -15,9 +15,12 @@ and says which:
 Straight with straight, straight with an arc and arc with arc: the arc is
 the minor arc of its segment, about its centre (spec 003, D3 and D4), and a
 vertex put on it splits it in two arcs about the same centre
-(``edit.insert_vertex``). Two segments that run along each other for a
-stretch without being the same side are an error that names both: that is
-not a cut, and which of them should give way is the engineer's to say.
+(``edit.insert_vertex``). Where two segments run along each other for a
+stretch (spec 042, D9; an error until the v0.0.213), the ends of each that
+fall inside the other become vertices of it, and the stretch is then a side
+of both; two arcs of one circle whose centres differ by a rounding keep the
+centre of the boundary that was there. A side with forced divisions is not
+split: an error that names it.
 
 A meeting point within the geometric tolerance of the mesher (``ARC_TOL`` of
 the size of the model) of a vertex of any boundary is that vertex: a cut
@@ -35,16 +38,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from ..engine.model import Problem
 from ..mesh import geometry as g
 from ..mesh import _trig
 from . import edit
 from . import model as md
 
 Point = tuple[float, float]
-
-RULES = ("overlap",)
-
 
 @dataclass(frozen=True)
 class Cut:
@@ -186,6 +185,30 @@ def _overlap(u: _Seg, v: _Seg, tol: float) -> bool:
             or _trig.length(u.arc.mid, v.arc.mid) <= tol)
 
 
+def _overlap_end(u: _Seg, v: _Seg, tol: float):
+    """Of two segments that run along each other, an end of one inside the
+    other: (the segment to split, the point), or None if they already are
+    the same stretch."""
+    for s, t in ((u, v), (v, u)):
+        for p in t.ends:
+            if p not in s.ends and min(_trig.length(p, e) for e in s.ends) > tol \
+                    and _on_closed(s, p, tol):
+                return s, p
+    return None
+
+
+def _one_centre(m: md.Model, boundary_id: str, tol: float) -> md.Model:
+    """The arcs of the boundary that are also sides of another, with centres a
+    rounding apart, about the other's: one side has one arc."""
+    for u in _segs(edit._boundary(m, boundary_id)):
+        for x in m.boundaries:
+            for v in _segs(x) if x.id != boundary_id and u.arc is not None else ():
+                if (v.arc is not None and _same_side(u, v) and u.arc.c != v.arc.c
+                        and _trig.length(u.arc.c, v.arc.c) <= tol):
+                    m = edit.set_arc(m, u.boundary, u.index, v.arc.c)
+    return m
+
+
 def _pairs(m: md.Model, boundary_id: str):
     target = edit._boundary(m, boundary_id)
     for u in _segs(target):
@@ -201,6 +224,12 @@ def _first(m: md.Model, boundary_id: str, tol: float):
     """The first vertex to put: (boundary, segment, point), or None."""
     vertices = [p for b in m.boundaries for p in b.vertices]
     for u, v in _pairs(m, boundary_id):
+        if _overlap(u, v, tol):
+            end = _overlap_end(u, v, tol)
+            if end is not None:
+                s, p = end
+                return s.boundary, s.index, p
+            continue
         for p in _meetings(u, v, tol):
             p = _snap(p, u, v, tol, vertices)
             if p not in u.ends:
@@ -213,21 +242,14 @@ def _first(m: md.Model, boundary_id: str, tol: float):
 def cut(m: md.Model, boundary_id: str) -> Cut:
     """``m`` with a vertex wherever boundary ``boundary_id`` meets another
     away from a vertex they share, in both (see the module's notes).
-    Refused, naming both, where two segments run along each other; and as
-    ``edit.insert_vertex`` refuses (a side with forced divisions)."""
+    Refused as ``edit.insert_vertex`` refuses (a side with forced
+    divisions)."""
     tol = g.ARC_TOL * edit._scale(m)
-    for u, v in _pairs(m, boundary_id):
-        if _overlap(u, v, tol):
-            raise md.ModelError([Problem(
-                "overlap", f"segment {u.index} of boundary {u.boundary!r} and segment {v.index} "
-                           f"of boundary {v.boundary!r}",
-                "run along each other without being the same side: give them the same vertices, "
-                "or move one (a stretch in common is not a cut)")])
     added: list[tuple[str, Point]] = []
     for _ in range(10_000):
         hit = _first(m, boundary_id, tol)
         if hit is None:
-            return Cut(m, tuple(added))
+            return Cut(_one_centre(m, boundary_id, tol), tuple(added))
         bid, k, p = hit
         before = {b.id for b in m.boundaries if p in b.vertices}
         m = edit.insert_vertex(m, bid, k, p)

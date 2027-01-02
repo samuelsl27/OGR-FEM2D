@@ -1,5 +1,15 @@
 # Spec 042 — Juntas, XFEM, leyes y modelo
 
+> **Hecha el 2027-01-02** (v0.0.213 a v0.0.217, una versión por parte). D1–D35 quedan para la revisión de la
+> propietaria. Lo que deja abierto: [042-01](../../pendientes.md#p-042-01) (la junta elástica entre elementos acoplados,
+> que decide la propietaria) a [042-05](../../pendientes.md#p-042-05).
+>
+> **Abierta y adaptada el 2027-01-02** sobre la v0.0.212, por encargo de la propietaria («evalúa el código existente y
+> adapta la spec en función del estado actual del código, así como de la bibliografía y la documentación existente.
+> Redacta el plan, las tareas y empieza con las tareas hasta completar la spec»). Las decisiones D1–D35 y las dudas se
+> han tomado en la sesión, sin su OK una a una, **y quedan para su revisión**: lo que cambia respecto al borrador está
+> en «Revisión del 2027-01-02», que manda sobre lo de abajo donde no coincidan.
+>
 > **Nota (2027-01-01)**: la 040 ya hizo REP-27 (v0.0.205: insertar y borrar fases con pilotes e interfaces; D7 y T2 de aquí quedan hechas) y
 > las unidades de la variación con la profundidad (REP-10).
 
@@ -38,6 +48,61 @@
 >
 > **Es demasiado grande para una sesión.** Una sola carpeta, cinco partes por tema y tres sesiones (D1). Lo
 > primero es lo que da un resultado equivocado sin avisar: las restricciones por defecto (REP-11).
+
+## Revisión del 2027-01-02
+
+Contrastado con el código de la v0.0.212 y el núcleo v0.2.42, leyéndolo, midiendo y con las fuentes delante (T1).
+
+### Lo que ya no es como decía el borrador
+
+- **REP-27 (D7, RF-6) está hecha** en la 040 (v0.0.205, su D17). Aquí solo se marca.
+- **031-11 (D22) está hecha**: el SSR con una junta XFEM tiene su test desde la v0.0.191
+  (`test_xfem_slivers_v0191`), contra la solución del bloque que desliza, que es más que la identidad pedida.
+- **La junta abierta (spec 053, v0.0.196)** ya lleva su abertura en el estado: Bandis (D16) se escribe sobre ella.
+- **El archivo está en la versión 36** (la 041): esta spec lo pasa a la **37**.
+- **Las versiones van de la v0.0.213 en adelante**, una por parte.
+- **El núcleo es la v0.2.42**: `DiscreteFunction` y `UndrainedDistanceToSlope` siguen ahí.
+
+### Lo que salió de medir y de leer (T1)
+
+| Qué | Lo que se encontró |
+|---|---|
+| D2, el contorno | Griffiths y Lane (1999), pág. 391: rodillos verticales en el lateral y base fija del todo. Es la regla de D2 |
+| D2, el menú | *External Default…* **falla** en un modelo con el defecto infinito: busca `infinite` en una lista que no lo tiene. Se corrige aquí |
+| D16 | Bandis, por Jaeger, Cook y Zimmerman (2007), pág. 370, ecs. 12.18–12.20: σ = κ₀δ/(1 − δ/δm), κn = κ₀/(1 − δ/δm)². κ₀ es la rigidez con tensión baja, y δm, el cierre máximo. Es para juntas encajadas |
+| D17 | Con la junta sin tracción y el terreno en equilibrio con su agua, la pared no se mueve, la junta se abre y el anillo lleva justo p: **N = p·r, sin depender del terreno**. Si la junta aguanta tracción, N es menor |
+| D19 | SLP-99 no falló por FEM2D: el script de la reproducción no traduce bulones. El modelo publicado trae los datos que el manual no da (E = 10⁶ psf, ν = 0.4, clavos de 0.0625 ft cada 5 ft). Su propio programa da hoy 1.03 con ese modelo, no el 0.98 del manual |
+| D29 | Potts y Zdravković (1999), tabla 9.3, pág. 263: la solución de su §9.7.2 lleva **G/p0′ = 100**, con p0′ el tamaño de la superficie, que crece al endurecer. La solución cerrada está en su apéndice VII.2 |
+| D30 | Duncan et al. (1980), ec. 12: φ = φ₀ − Δφ log₁₀(σ3/pa), para suelos sin cohesión y dentro de las presiones ensayadas. De un módulo volumétrico en rotura no dice nada |
+| D31 | Hoek y Martin (2014) **sí dan una regla**: σc/abs(σt) = 8.62 + 0.7 mi (fig. 10, pág. 292, roca intacta, r² = 0.96), y rotura a tracción cuando σ3 = σt (pág. 291). Con mi > 25 la corrección no se nota |
+| La opción PWP | El programa de referencia la describe como la presión de agua calculada por cualquier método, normal a la junta. **Es lo que FEM2D ya pone siempre** (036, D2). Lo que allí se puede apagar, aquí no: no es un hueco |
+
+### Las decisiones que cambian
+
+- **D1**: las cinco partes en una sesión y una carpeta: A (v0.0.213), B (v0.0.214), C (v0.0.215), D (v0.0.216) y E con
+  el cierre (v0.0.217).
+- **D2**: el valor nuevo es `sides_base`. Nacen con él los modelos que crea el programa (`project_new`, la ventana y
+  la apertura de un DXF). La clase `Model` sigue con `xy`. **Con un campo constante que no es nulo fija todo el contorno
+  en x e y**: es una caja cortada a profundidad, sin superficie del terreno, y una cara libre la descarga. Lo cazó el
+  primer tutorial (Kirsch) al rehacerlo.
+- **D5**: abrir un extremo exige una cara libre a los dos lados de la junta; sobre el resto de contornos, cerrado.
+- **D7 y D22**: hechas antes; fuera de las tareas.
+- **D16**: la hipérbola se corta en el 99.9 % de δm y sigue recta con su tangente: más allá la tensión no está
+  definida, y una iteración puede pasarse. A tracción, recta con κ₀.
+- **D30**: con cohesión, la regla del modelo rechaza φ variable: la fuente la da sin ella. El módulo volumétrico en
+  rotura sigue cerrado: no hay fuente.
+- **D31**: se hace, como un corte a tracción dado por el usuario en la propiedad de Hoek-Brown. La ayuda da la regla de
+  Hoek y Martin; el programa no la aplica sola. Va en Python, sin tocar `rust/`: sin corte, la ley es la de hoy.
+- **D32**: la tabla y la distancia al talud, para E y c, como las variaciones de hoy.
+- **D26**: solo una junta **con resistencia** lleva el exceso de agua y trabaja en efectivas. Una elástica sigue en
+  tensiones totales: llevarlo cambia el cierre instantáneo del caso 094, ya validado, y eso lo decide la propietaria
+  ([042-01](../../pendientes.md#p-042-01)).
+- **REP-30 entra en la parte A**: el campo es el peso de la columna, y no usa la deformación plana.
+
+### Las dudas, resueltas en la sesión
+
+- *REP-30*: se hace. *El módulo volumétrico de Duncan-Chang*: cerrado. *Cómo se parte la spec*: una carpeta. *La opción
+  PWP*: no es un hueco.
 
 ## Revisión del 2026-12-17
 
@@ -548,13 +613,15 @@ que crea modelos con `project_new`; quien valida el motor.
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde
-- [ ] SLP-68 sin la superficie fija, el corte directo con la junta cargada y los casos nuevos, dentro de tolerancia
-- [ ] Ningún caso de validación cambiado
-- [ ] Todo texto nuevo con traducción española
-- [ ] Toda acción nueva en un menú
-- [ ] Lo que queda fuera, anotado en `spec/pendientes.md`; las 31 entradas, marcadas
-- [ ] Al cerrarla la propietaria, la carpeta pasa a `spec/completed/` con las rutas que la citan
+- [x] Todos los RF con su test en verde
+- [x] El corte directo con la junta cargada y los casos nuevos (100, 102 y 103), dentro de tolerancia. El 101 es una
+  comparación, sin tolerancia, y su factor no converge con la malla. **SLP-68 no se ha vuelto a montar**: el talud sin la
+  superficie fija se comprueba con el del caso 018, que es una validación; el 2.66 de SLP-68 es de la reproducción
+- [x] Ningún caso de validación cambiado
+- [x] Todo texto nuevo con traducción española
+- [x] Toda acción nueva en un menú
+- [x] Lo que queda fuera, anotado en `spec/pendientes.md`; las 31 entradas y REP-30, marcadas
+- [x] La carpeta pasa a `spec/completed/` al completarla, como encargó la propietaria
 
 ## Dudas abiertas
 

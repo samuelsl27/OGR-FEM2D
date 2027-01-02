@@ -15,8 +15,9 @@ Invariants protected:
 * **the regions after the cuts are the drawing's**: a line across the model
   splits it into the two regions it should, and the model is valid once each
   has its material;
-* **a stretch in common is refused**, naming both; the same side in two
-  boundaries is not a stretch in common;
+* **a stretch in common becomes a side of both** (spec 042, D9; refused
+  until the v0.0.213); a side with forced divisions is not split, and it is
+  named; the same side in two boundaries is not a stretch in common;
 * **the response says what went in**, and a boundary that meets nothing
   gives the model back as it was.
 """
@@ -132,14 +133,47 @@ class TestArcs:
                 assert all(s.arc == centre for s in out.model.boundary(bid).segments)
 
 
-class TestRefused:
-    def test_a_stretch_in_common(self):
+class TestAStretchInCommon:
+    """Refused until the v0.0.213; since the v0.0.214 the ends of each go into
+    the other and the stretch is a side of both (spec 042, D9)."""
+    def test_inside_the_other(self):
         m = edit.add_boundary(_square(), md.MATERIAL, ((2.0, 0.0), (6.0, 0.0)))
-        _refused(lambda: cuts.cut(m, "mat1"), "overlap", "'mat1'", "'ext1'")
-        arc = edit.add_boundary(_models.tunnel(), md.MATERIAL, ((1.0, 0.0), (0.6, 0.8)),
-                                segments=(md.SegmentAttr(0, (0.0, 0.0)),))
-        _refused(lambda: cuts.cut(arc, "mat1"), "overlap", "'hole'")
+        out = cuts.cut(m, "mat1")
+        assert {p for b, p in out.added if b == "ext1"} == {(2.0, 0.0), (6.0, 0.0)}
+        assert len(out.added) == 2
+        _shared(out.model, "mat1", "ext1", 1)
+        assert cuts.cut(out.model, "mat1").added == ()          # nothing left
 
+    def test_each_ends_inside_the_other(self):
+        m = edit.add_boundary(_square(), md.MATERIAL, ((2.0, 3.0), (6.0, 3.0)))
+        m = edit.add_boundary(m, md.STAGE, ((8.0, 3.0), (4.0, 3.0), (4.0, 7.0)))
+        out = cuts.cut(m, "stg1")
+        assert set(out.added) == {("mat1", (4.0, 3.0)), ("stg1", (6.0, 3.0))}
+        _shared(out.model, "stg1", "mat1", 1)
+
+    def test_an_arc(self):
+        arc = edit.add_boundary(_models.tunnel(), md.MATERIAL, ((1.0, 0.0), (0.6, 0.8)),
+                                segments=(md.SegmentAttr(0, (1e-12, 0.0)),))
+        out = cuts.cut(arc, "mat1")
+        assert out.added == (("hole", (0.6, 0.8)),)
+        _shared(out.model, "mat1", "hole", 1)
+        assert out.model.boundary("mat1").segments[0].arc == (0.0, 0.0)      # one centre
+        md.validate(edit.delete_boundary(out.model, "mat1"))
+
+    def test_a_divided_side_still_names_itself(self):
+        m = edit.set_divisions(_square(), "ext1", 0, 12)
+        m = edit.add_boundary(m, md.MATERIAL, ((2.0, 0.0), (6.0, 0.0)))
+        _refused(lambda: cuts.cut(m, "mat1"), "divisions_vertex", "'ext1'", "12 forced")
+
+
+def _shared(m, a, b, n):
+    """Boundaries ``a`` and ``b`` have ``n`` sides in common."""
+    sides = [{frozenset(x.segment(k)) for k in range(x.n_segments)}
+             for x in (m.boundary(a), m.boundary(b))]
+    assert len(sides[0] & sides[1]) == n, sides[0] & sides[1]
+
+
+class TestRefused:
     def test_the_same_side_is_not_a_stretch_in_common(self):
         m = edit.add_boundary(_square(), md.MATERIAL, ((0.0, 0.0), (10.0, 0.0)))
         assert cuts.cut(m, "mat1") == cuts.Cut(m, ())

@@ -511,7 +511,7 @@ def _write_dynamic(g, d, names, level) -> None:
         _big(g, name, np.asarray(getattr(d, name), dtype=float).reshape(-1, 2), level)
     _big(g, "times", np.asarray(d.times, dtype=float), level)
     _big(g, "records", np.asarray(d.records, dtype=float), level)
-    g.attrs["channels"] = json.dumps(list(CHANNELS))
+    g.attrs["channels"] = json.dumps(list(CHANNELS)[:np.shape(d.records)[2]])
     points = [] if names is None else list(names)
     g.attrs["points"] = json.dumps([[float(x), float(y), name] for x, y, name in points])
 
@@ -622,12 +622,18 @@ class Ssr:
     #: file of before the v0.0.186
     max_iterations: int | None = None
     material_changes: int | None = None
+    #: the stretches of the surface of the ground held in that stage (spec
+    #: 042, D3): (start, end, components) each; () with none, and in a file of
+    #: before the v0.0.213
+    fixed_surface: tuple = ()
 
     @property
     def warnings(self) -> tuple[str, ...]:
         """What the factor may owe to something else than the failure of
-        the ground (rule 12): ``by_the_cap``, ``local``, ``material_changes``."""
-        return tuple(k for k in ("by_the_cap", "local", "material_changes") if getattr(self, k))
+        the ground (rule 12): ``by_the_cap``, ``local``, ``material_changes``,
+        ``fixed_surface``."""
+        return tuple(k for k in ("by_the_cap", "local", "material_changes", "fixed_surface")
+                     if getattr(self, k))
 
     @property
     def closing(self) -> SsrTrial | None:
@@ -870,11 +876,13 @@ class Writer:
 
     def add_ssr(self, stage: int, stage_id: str, settings: dict, workers: int,
                 reduced_elements: int, elastic_elements: int,
-                max_iterations: int | None = None, material_changes: int | None = None) -> None:
+                max_iterations: int | None = None, material_changes: int | None = None,
+                fixed_surface=()) -> None:
         """Open ``/ssr`` (spec 009, D14): the stage it was done on and its
         settings; ``incomplete`` until ``finish_ssr``. Optional (spec 038,
         D31, D28): the iterations allowed per increment in that stage and how
-        many elements change their law in it."""
+        many elements change their law in it; and the stretches of the
+        surface of the ground held in it (spec 042, D3)."""
         g = self.f.create_group("ssr")
         a = g.attrs
         a["stage"], a["stage_id"], a["settings"] = int(stage), stage_id, json.dumps(settings)
@@ -886,6 +894,8 @@ class Writer:
         for k, v in (("max_iterations", max_iterations), ("material_changes", material_changes)):
             if v is not None:
                 a[k] = int(v)
+        if fixed_surface:
+            a["fixed_surface"] = json.dumps(fixed_surface)
         g.create_group("trials")
 
     def add_ssr_trial(self, stage_id: str, row, seconds: float, outcome=None, strain=None,
@@ -1662,7 +1672,10 @@ class Results:
                        int(a["workers"]), int(a["reduced_elements"]),
                        int(a["elastic_elements"]), tuple(trials),
                        *(int(a[k]) if k in a else None
-                         for k in ("max_iterations", "material_changes")))
+                         for k in ("max_iterations", "material_changes")),
+                       tuple((tuple(p), tuple(q), held) for p, q, held in
+                             json.loads(_text(a["fixed_surface"])))
+                       if "fixed_surface" in a else ())
 
     def statistics(self) -> StatisticsData | None:
         """The probabilistic analysis of the file (spec 027), or None."""

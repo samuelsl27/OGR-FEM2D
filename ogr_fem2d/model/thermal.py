@@ -1506,6 +1506,13 @@ def with_strains(m: md.Model, engine, heat, ctx=None):
     big_n = _point_functions(engine) if engine.elements else np.zeros((0, 0))
     elements = np.asarray(engine.elements, dtype=np.int64) if engine.elements else None
     ppe = big_n.shape[0]
+    # with XFEM joints, the points of each cut element are its own (spec 042, D24)
+    at_point = np.array(engine.point_elements(), dtype=np.int64) if engine.cut_elements else None
+    if at_point is not None:
+        shape = SHAPES[engine.nodes_per_element]
+        big_n = np.vstack([big_n if engine.cut(e) is None else
+                           [shape.shape_functions(*q.local) for q in engine.cut(e).points]
+                           for e in range(len(engine.elements))])
     temps = [_node_temperatures(engine, heat[k].temperature) for k in range(n_st)]
     # the beams: their liner property, their functions, their nodes' temperatures
     lined = _liners.engine_liners(ctx)
@@ -1513,7 +1520,7 @@ def with_strains(m: md.Model, engine, heat, ctx=None):
     beam_alpha = [float(props[o].expansion) if o in props else 0.0 for o in lined.beam_liner]
     beam_h = [np.array(bm.point_functions(len(b.nodes), engine.sections[b.section].formulation))
               for b in engine.beams]
-    eps = np.zeros((len(engine.elements), ppe))
+    eps = np.zeros((len(engine.elements), ppe) if at_point is None else engine.n_points)
     beam_eps = [np.zeros(len(h)) for h in beam_h]
     stages = []
     for k in range(n_st):
@@ -1528,16 +1535,23 @@ def with_strains(m: md.Model, engine, heat, ctx=None):
             mats = np.asarray(ctx.element_materials(k, index))
             alpha = np.array([alpha_of(int(i)) for i in mats])
             both = active & before
-            dt = (temps[k][elements] - temps[k - 1][elements]) @ big_n.T      # (e, g)
-            grow = alpha[:, None] * dt
-            missing = both & (alpha != 0.0) & ~np.all(np.isfinite(grow), axis=1)
+            dt = temps[k][elements] - temps[k - 1][elements]                  # (e, n)
+            if at_point is None:
+                grow = alpha[:, None] * (dt @ big_n.T)                        # (e, g)
+                known = np.all(np.isfinite(grow), axis=1)
+            else:
+                grow = alpha[at_point] * np.sum(dt[at_point] * big_n, axis=1)
+                known = np.ones(len(elements), dtype=bool)
+                known[at_point[~np.isfinite(grow)]] = False
+            missing = both & (alpha != 0.0) & ~known
             if missing.any():
                 e = int(np.flatnonzero(missing)[0])
                 raise md.ModelError([Problem(
                     "thermal", f"stage {m.stages[k].id!r}",
                     f"an element of the region of the assignment at {ctx.regions_of([e])[0]} "
                     "has no temperature at its points (spec 030)")])
-            eps = np.where(both[:, None], eps + np.nan_to_num(grow), 0.0)
+            eps = np.where(both[:, None] if at_point is None else both[at_point],
+                           eps + np.nan_to_num(grow), 0.0)
         for j, b in enumerate(engine.beams):
             if k == 0:
                 beam_eps[j][:] = 0.0
@@ -1566,7 +1580,9 @@ def with_strains(m: md.Model, engine, heat, ctx=None):
             out.stages[k - 1].thermal_strains)
         before = np.asarray(engine.stages[k - 1].active, dtype=bool)
         straining = np.zeros(len(engine.elements), dtype=bool)
-        if ppe:
+        if at_point is not None:
+            straining[at_point[now != np.where(before[at_point], then, 0.0)]] = True
+        elif ppe:
             d = (now - np.where(np.repeat(before, ppe), then, 0.0)).reshape(-1, ppe)
             straining = np.any(d != 0.0, axis=1)
         beam_moves = any(any(a != b for a, b in zip(x, y)) for x, y in zip(

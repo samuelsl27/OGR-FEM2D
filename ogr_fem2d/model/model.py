@@ -137,9 +137,14 @@ RESTRAINTS = (X, Y, XY, FREE)
 #: spec 016 (D1, D2): a span of the external boundary that goes on to
 #: infinity (infinite elements), in every stage
 INFINITE = "infinite"
-CONDITION_KINDS = RESTRAINTS + (DISPLACEMENT, INFINITE)
+#: spec 042 (D14): a spring to the ground at a vertex, installed and taken out by stages
+SPRING = "spring"
+CONDITION_KINDS = RESTRAINTS + (DISPLACEMENT, INFINITE, SPRING)
 #: what the external boundary is where nothing else is said
-DEFAULT_RESTRAINTS = RESTRAINTS + (INFINITE,)
+#: spec 042 (D2): its laterals fixed in x, its base in x and y and the rest,
+#: the surface of the ground, free (``terrain.sides``)
+SIDES_BASE = "sides_base"
+DEFAULT_RESTRAINTS = RESTRAINTS + (SIDES_BASE, INFINITE)
 
 #: The orientations of a load, the core's (ogr_core.loads.LoadOrientation).
 NORMAL = LoadOrientation.NORMAL_TO_BOUNDARY.value
@@ -203,8 +208,11 @@ DC_PA = 101.325
 DC_REQUIRED = ("dc_k", "dc_kur", "dc_n", "dc_rf", "dc_ef", "cohesion", "phi")
 #: the two forms of the shear of Cam-Clay (D2), its two initial surfaces (D7)
 #: and p_ref by default (D3)
-CC_G, CC_NU = "g", "nu"
-CC_SHEAR_FORMS = (CC_G, CC_NU)
+#: and, since spec 042 (D29), proportional to the size of the yield surface
+CC_G, CC_NU, CC_RATIO = "g", "nu", "ratio"
+CC_SHEAR_FORMS = (CC_G, CC_NU, CC_RATIO)
+#: the value of a material each form reads
+CC_SHEAR_VALUE = {CC_G: "cc_g", CC_NU: "nu", CC_RATIO: "cc_g_ratio"}
 CC_OCR, CC_PC = "ocr", "pc"
 CC_INITIALS = (CC_OCR, CC_PC)
 CC_PREF = 1.0
@@ -242,12 +250,12 @@ LAW_PARAMETERS = {
                    "residual_tension"),
     DRUCKER_PRAGER: ("cohesion", "phi", "psi", "fit"),
     HOEK_BROWN: ("sigma_ci", "mb", "s", "a", "gsi", "mi", "disturbance", "mg", "residual_mb",
-                 "residual_s", "residual_a", "residual_gsi"),
+                 "residual_s", "residual_a", "residual_gsi", "tension"),
     POWER_CURVE: ("pc_a", "pc_b", "pc_d", "pc_dilation"),
     ANISOTROPIC: ("aniso_kind", "e1", "e2", "e3", "nu12", "nu13", "nu23", "g12", "aniso_angle"),
     DUNCAN_CHANG: ("cohesion", "phi", "dc_k", "dc_kur", "dc_n", "dc_rf", "dc_ef", "dc_pa",
-                   "dc_poisson", "dc_kb", "dc_m"),
-    CAM_CLAY: ("cc_m", "cc_lambda", "cc_kappa", "cc_n", "cc_pref", "cc_shear", "cc_g",
+                   "dc_poisson", "dc_kb", "dc_m", "dc_dphi"),
+    CAM_CLAY: ("cc_m", "cc_lambda", "cc_kappa", "cc_n", "cc_pref", "cc_shear", "cc_g", "cc_g_ratio",
                "cc_initial", "cc_ocr", "cc_pc"),
     STRAIN_HARDENING: ("sh_hardening", "sh_phi", "sh_psi", "sh_c", "sh_ef", "sh_ec", "sh_table",
                        "sh_dilatancy"),
@@ -258,15 +266,17 @@ LAW_PARAMETERS = {
 #: the parameters of a law that have a value until given (said with the
 #: result, rule 12)
 DEFAULTED_PARAMETERS = ("psi", "mg", "fit", "pc_dilation", "aniso_kind", "aniso_angle", "dc_pa",
-                        "dc_poisson", "cc_pref", "cc_shear", "cc_initial", "sh_hardening",
+                        "dc_poisson", "dc_dphi", "cc_pref", "cc_shear", "cc_initial", "sh_hardening",
                         "sh_dilatancy", "hs_pref", "hs_rf", "hs_tension", "hs_ocr", "hs_internal")
 
 #: The variations with depth (spec 020, D13): which parameters, and from
 #: which reference the depth is measured: a datum (signed) or the top of the
-#: region of the point in its vertical
+#: region of the point in its vertical; since spec 042 (D32), the distance to
+#: the ground surface, or no line at all: a table of values by elevation
 VARIATION_PARAMETERS = ("E", "cohesion")
 DATUM, LAYER_TOP = "datum", "layer_top"
-VARIATION_REFERENCES = (DATUM, LAYER_TOP)
+SLOPE_DISTANCE, TABLE = "slope_distance", "table"
+VARIATION_REFERENCES = (DATUM, LAYER_TOP, SLOPE_DISTANCE, TABLE)
 #: the laws whose cohesion may vary
 COHESION_LAWS = (MOHR_COULOMB, DRUCKER_PRAGER)
 
@@ -349,10 +359,13 @@ Point = tuple[float, float]
 class SegmentAttr:
     """What the mesher needs of segment ``index`` of a boundary (the side
     from vertex ``index`` to the next): an arc, by its centre, and a forced
-    number of divisions (RF-2)."""
+    number of divisions (RF-2); with them, their growth (spec 042, D11): how
+    many times each is longer than the one before, from vertex ``index`` to
+    the next (1: equal)."""
     index: int
     arc: Point | None = None
     divisions: int | None = None
+    growth: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -415,12 +428,18 @@ class Variation:
     material's own value holds at the reference; below it, ``rate`` per metre
     of depth, with the core's cut-off (a maximum if the rate is positive, a
     minimum if negative; None: none). ``datum`` is the elevation of the
-    reference with ``reference`` = DATUM (None with LAYER_TOP)."""
+    reference with ``reference`` = DATUM (None with the others). With
+    SLOPE_DISTANCE (spec 042, D32) the depth is the shortest distance from
+    the point to the ground surface of the model as it is drawn. With TABLE
+    there is no line: ``table`` holds rows (elevation, value), growing,
+    linear between them and constant outside; the material's own value is
+    then not used."""
     parameter: str
     reference: str = DATUM
     datum: float | None = None
     rate: float = 0.0
     cutoff: float | None = None
+    table: tuple[tuple[float, float], ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -556,10 +575,14 @@ class Material:
     dc_poisson: str = DC_CONSTANT
     dc_kb: float | None = None
     dc_m: float | None = None
+    #: the reduction of phi, degrees, for a 10-fold increase in sigma_3
+    #: (Duncan et al. 1980, Eq. 12; spec 042, D30): ``phi`` is then the one
+    #: at sigma_3 = pa; 0, phi constant
+    dc_dphi: float = 0.0
     #: modified Cam-Clay (spec 023): M, lambda, kappa, N, None where not given;
     #: p_ref (kPa), 1 until given (said with the result, D3); the form of the
-    #: shear (CC_SHEAR_FORMS: G constant, ``cc_g`` in kPa, or nu constant, the
-    #: material's nu); the initial surface (CC_INITIALS: OCR, ``cc_ocr``, or the
+    #: shear (CC_SHEAR_FORMS: G constant, ``cc_g`` in kPa, nu constant, the
+    #: material's nu, or G = ``cc_g_ratio`` p_c, spec 042, D29); the initial surface (CC_INITIALS: OCR, ``cc_ocr``, or the
     #: preconsolidation pressure, ``cc_pc`` in kPa)
     cc_m: float | None = None
     cc_lambda: float | None = None
@@ -568,6 +591,7 @@ class Material:
     cc_pref: float = CC_PREF
     cc_shear: str = CC_G
     cc_g: float | None = None
+    cc_g_ratio: float | None = None
     cc_initial: str = CC_OCR
     cc_ocr: float | None = None
     cc_pc: float | None = None
@@ -636,7 +660,7 @@ class Material:
             form = ("dc_kb", "dc_m") if self.dc_poisson == DC_BULK else ("nu",)
             return all(getattr(self, name) is not None for name in DC_REQUIRED + form)
         if self.law == CAM_CLAY:
-            form = ("nu",) if self.cc_shear == CC_NU else ("cc_g",)
+            form = (CC_SHEAR_VALUE.get(self.cc_shear, "cc_g"),)
             start = ("cc_pc",) if self.cc_initial == CC_PC else ("cc_ocr",)
             return all(getattr(self, name) is not None for name in CC_REQUIRED + form + start)
         if self.law == STRAIN_HARDENING:
@@ -933,7 +957,11 @@ class Condition:
       it acts in each stage;
     * an imposed displacement, ``ux`` and/or ``uy`` (None: that component is
       not imposed), with ``factors``: the total in each stage is factor x
-      value (D10), and a factor None means it does not act in that stage.
+      value (D10), and a factor None means it does not act in that stage;
+    * a spring to the ground at a vertex (spec 042, D14), ``kx`` and ``ky``
+      (kN/m per metre out of the plane; in axisymmetry, of the whole ring),
+      with ``active``: installed or not. Its force is -k times the
+      displacement since the stage it is installed in.
     """
     kind: str
     span: Span | None = None
@@ -943,6 +971,8 @@ class Condition:
     uy: float | None = None
     factors: tuple[float | None, ...] = ()
     name: str = ""
+    kx: float = 0.0
+    ky: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -1205,6 +1235,9 @@ class JointProperty:
     phi_r: float = 28.0
     max_angle: float = 70.0
     ssr: bool = True
+    #: the largest closure of Bandis, m (spec 042, D16): kn is then the
+    #: stiffness with no stress, and it grows as the joint closes; None: constant
+    max_closure: float | None = None
     #: the heat (spec 035, D3): JOINT_INSULATIONS, and the conductance of the joint
     #: (W/m2/C; no default) when it is "conductance"
     insulation: str = "none"
@@ -1249,7 +1282,8 @@ class JointNetwork:
     length: float | None = None
     bridge: float = 0.0
     shift: float = 0.0
-    open_ends: bool = False
+    #: None: open where they reach the external boundary (spec 042, D5)
+    open_ends: bool | None = False
     installed: tuple[bool, ...] = ()
     slips: tuple[bool, ...] = ()
     #: spec 031 (D16): its joints are XFEM ones
@@ -1841,6 +1875,7 @@ class Model:
     field: ConstantField | GravityField | SurfaceGravityField = ConstantField()
     #: the condition of the external boundary where nothing else is said
     #: (D16): fixed in x and y, written explicitly (rule 12)
+    #: XY here; a model the program makes is born with SIDES_BASE (spec 042, D2)
     default_restraint: str = XY
     conditions: tuple[Condition, ...] = ()
     loads: tuple[DistributedLoad | PointLoad, ...] = ()
@@ -2058,6 +2093,11 @@ def _boundary_problems(m: Model, add) -> None:
                 add("segment_attr", w, f"the arc's centre {s.arc!r} is not two finite numbers")
             if s.divisions is not None and not (_int(s.divisions) and s.divisions >= 1):
                 add("segment_attr", w, f"divisions {s.divisions!r} is not an integer >= 1")
+            if not (_finite(s.growth) and s.growth > 0.0):
+                add("segment_attr", w, f"the growth {s.growth!r} is not a number > 0")
+            elif s.growth != 1.0 and (s.divisions is None or s.divisions == 1):
+                add("segment_attr", w, "has a growth without two forced divisions or more: it "
+                                       "would do nothing (rule 7)")
             if s.arc is None and s.divisions is None:
                 add("segment_attr", w, "has no attribute: an entry that does nothing (rule 7)")
         if m.analysis == AXISYMMETRIC:
@@ -2197,9 +2237,10 @@ def _material_problems(m: Model, add) -> None:
                                    "is not anisotropic (rule 7)")
         if mat.law == DUNCAN_CHANG:
             _duncan_chang_problems(mat, where, add)
-        elif mat.dc_pa != DC_PA or mat.dc_poisson != DC_CONSTANT:
-            add("material", where, "a reference pressure or a form of Poisson's ratio that does "
-                                   "nothing: the law is not Duncan-Chang (rule 7)")
+        elif mat.dc_pa != DC_PA or mat.dc_poisson != DC_CONSTANT or mat.dc_dphi != 0.0:
+            add("material", where, "a reference pressure, a form of Poisson's ratio or a drop of "
+                                   "the friction angle that does nothing: the law is not "
+                                   "Duncan-Chang (rule 7)")
         if mat.law == CAM_CLAY:
             _cam_clay_problems(mat, where, add)
         elif mat.cc_pref != CC_PREF or mat.cc_shear != CC_G or mat.cc_initial != CC_OCR:
@@ -2273,6 +2314,8 @@ def _duncan_chang_problems(mat: Material, where: str, add) -> None:
     if not _finite(mat.dc_pa):
         add("material", where, f"pa = {mat.dc_pa!r} is not a finite number")
         return
+    if not _finite(mat.dc_dphi):
+        return                                     # said with the law's numbers
     if mat.dc_poisson not in DC_FORMS or not mat.complete:
         return
     values = [getattr(mat, name) for name in DC_REQUIRED]
@@ -2293,8 +2336,17 @@ def _cam_clay_problems(mat: Material, where: str, add) -> None:
     if mat.cc_shear == CC_G and mat.nu is not None:
         add("material", where, "nu does nothing with the shear modulus of Cam-Clay constant "
                                "(rule 7)")
+    if mat.cc_shear == CC_RATIO and mat.nu is not None:
+        add("material", where, "nu does nothing with the shear modulus of Cam-Clay proportional "
+                               "to p_c (rule 7)")
     if mat.cc_shear == CC_NU and mat.cc_g is not None:
         add("material", where, "G does nothing with Poisson's ratio of Cam-Clay constant (rule 7)")
+    if mat.cc_shear == CC_RATIO and mat.cc_g is not None:
+        add("material", where, "G does nothing with the shear modulus of Cam-Clay proportional to "
+                               "p_c (rule 7)")
+    if mat.cc_shear in (CC_G, CC_NU) and mat.cc_g_ratio is not None:
+        add("material", where, "the ratio G / p_c of Cam-Clay does nothing with G or nu constant "
+                               "(rule 7)")
     if mat.cc_initial == CC_OCR and mat.cc_pc is not None:
         add("material", where, "a preconsolidation pressure does nothing with the initial "
                                "surface by OCR (rule 7)")
@@ -2431,11 +2483,11 @@ def cam_clay_law(mat: Material):
     """The engine's law of a complete Cam-Clay material (spec 023): kPa, as
     the model (D3)."""
     from ..engine.reference.cam_clay import ModifiedCamClay
-    nu = mat.cc_shear == CC_NU
     by_ocr = mat.cc_initial == CC_OCR
     return ModifiedCamClay(mat.cc_m, mat.cc_lambda, mat.cc_kappa, mat.cc_n, mat.cc_pref,
-                           mat.nu if nu else mat.cc_g, nu, mat.cc_ocr if by_ocr else 0.0,
-                           0.0 if by_ocr else mat.cc_pc)
+                           getattr(mat, CC_SHEAR_VALUE[mat.cc_shear]), mat.cc_shear == CC_NU,
+                           mat.cc_ocr if by_ocr else 0.0, 0.0 if by_ocr else mat.cc_pc,
+                           mat.cc_shear == CC_RATIO)
 
 
 def duncan_chang_law(mat: Material):
@@ -2446,7 +2498,7 @@ def duncan_chang_law(mat: Material):
     return DuncanChang(mat.dc_k, mat.dc_kur, mat.dc_n, mat.dc_rf, mat.cohesion,
                        math.radians(mat.phi), mat.dc_pa, mat.dc_ef,
                        0.3 if bulk else mat.nu, mat.dc_kb if bulk else 0.0,
-                       mat.dc_m if bulk else 0.0, bulk)
+                       mat.dc_m if bulk else 0.0, bulk, math.radians(mat.dc_dphi))
 
 
 def anisotropic_law(mat: Material):
@@ -2479,12 +2531,38 @@ def _variation_problems(mat: Material, where: str, add) -> None:
             add("variation", w, "a variation from a datum needs its elevation")
         elif v.reference == LAYER_TOP and v.datum is not None:
             add("variation", w, "a variation from the top of the layer has no datum (rule 7)")
+        elif v.reference == SLOPE_DISTANCE and v.datum is not None:
+            add("variation", w, "a variation with the distance to the ground surface has no datum "
+                                "(rule 7)")
+        if v.reference == TABLE:
+            _variation_table_problems(v, w, add)
+            continue
+        if v.table is not None:
+            add("variation", w, "a table does nothing with a reference that is not the table "
+                                "(rule 7)")
         if not _finite(v.rate):
             add("variation", w, f"the rate {v.rate!r} is not a finite number")
         elif v.rate == 0.0:
             add("variation", w, "a rate of nought varies nothing (rule 7)")
         if v.cutoff is not None and not _finite(v.cutoff):
             add("variation", w, f"the cut-off {v.cutoff!r} is not a finite number")
+
+
+def _variation_table_problems(v: Variation, where: str, add) -> None:
+    """The table of values by elevation of a variation (spec 042, D32): two
+    rows or more, the elevations growing; and nothing of the line (rule 7)."""
+    if v.datum is not None or v.rate != 0.0 or v.cutoff is not None:
+        add("variation", where, "a datum, a rate or a cut-off does nothing with a table (rule 7)")
+    rows = v.table
+    if not (isinstance(rows, tuple) and len(rows) >= 2
+            and all(isinstance(r, tuple) and len(r) == 2 and _finite(*r) for r in rows)):
+        add("variation", where, "a table needs two rows or more of two finite numbers, the "
+                                "elevation and the value")
+        return
+    if any(b[0] <= a[0] for a, b in zip(rows, rows[1:])):
+        add("variation", where, "the elevations of a table grow from row to row")
+    if all(r[1] == rows[0][1] for r in rows):
+        add("variation", where, "a table with one value varies nothing (rule 7)")
 
 
 def _stage_problems(m: Model, add) -> None:
@@ -2596,11 +2674,8 @@ def _field_problems(m: Model, add) -> None:
             if min(s.unit_weight, s.k, s.kz) < 0.0:
                 add("field", f"stratum {i}", "unit weight, K and Kz must be >= 0")
             top = s.bottom
-    elif isinstance(f, SurfaceGravityField):
-        if m.analysis == AXISYMMETRIC:
-            add("field", "field stress", "the gravitational field with the real surface is "
-                                         "of plane strain (spec 010, D6)")
-    else:
+    elif not isinstance(f, SurfaceGravityField):    # in axisymmetry too, with
+        # K = Kz (spec 042, REP-30; water.surface_field)
         add("field", "field stress", f"{type(f).__name__} is not a field stress")
 
 
@@ -2638,6 +2713,14 @@ def _condition_problems(m: Model, add) -> None:
             _where_span(m, c.span, add, "condition", where)
         elif c.vertex not in vertices:
             add("condition", where, f"{c.vertex} is not a vertex of any boundary")
+        if c.kind == SPRING:
+            if c.vertex is None:
+                add("condition", where, "a spring goes at a vertex")
+            if not (_finite(c.kx, c.ky) and min(c.kx, c.ky) >= 0.0 and max(c.kx, c.ky) > 0.0):
+                add("condition", where, "a spring needs kx and ky from 0, one of them above 0 "
+                                        "(kN/m per metre): with none it would do nothing")
+        elif c.kx or c.ky:
+            add("condition", where, "only a spring has kx and ky (rule 7)")
         if c.kind == INFINITE:
             b = m.boundary(c.span.boundary) if isinstance(c.span, Span) else None
             if c.span is None or b is None or b.kind != EXTERNAL:
@@ -3346,17 +3429,17 @@ def joint_law(p: JointProperty):
     """The engine's law of a joint property (spec 015): radians, the same
     kPa and kPa/m."""
     from ..engine.reference import joint as _jt
-    r = math.radians
+    r, closure = math.radians, p.max_closure
     if p.criterion == JOINT_MOHR_COULOMB:
         rest = ((p.residual_cohesion, r(p.residual_phi), p.residual_tension) if p.residual
                 else (None, None, None))
         return _jt.JointLaw(p.kn, p.ks, _jt.MOHR_COULOMB, p.cohesion, r(p.phi), r(p.psi),
-                            p.tension, *rest, ssr=p.ssr)
+                            p.tension, *rest, ssr=p.ssr, max_closure=closure)
     if p.criterion == JOINT_BARTON_BANDIS:
         return _jt.JointLaw(p.kn, p.ks, _jt.BARTON_BANDIS, psi=r(p.psi), jrc=p.jrc, jcs=p.jcs,
                             phi_r=r(p.phi_r), max_angle=r(p.max_angle), residual=p.residual,
-                            ssr=p.ssr)
-    return _jt.JointLaw(p.kn, p.ks, ssr=p.ssr)
+                            ssr=p.ssr, max_closure=closure)
+    return _jt.JointLaw(p.kn, p.ks, ssr=p.ssr, max_closure=closure)
 
 
 def joint_property_problems(p: JointProperty) -> list[str]:
@@ -3367,9 +3450,11 @@ def joint_property_problems(p: JointProperty) -> list[str]:
         return [f"the criterion {p.criterion!r} is not one of {JOINT_CRITERIA}"]
     numbers = (p.kn, p.ks, p.cohesion, p.phi, p.psi, p.tension, p.residual_cohesion,
                p.residual_phi, p.residual_tension, p.jrc, p.jcs, p.phi_r, p.max_angle)
-    if not _finite(*numbers):
+    if not _finite(*numbers) or not (p.max_closure is None or _finite(p.max_closure)):
         return ["its values are numbers"]
     out = []
+    if p.max_closure is not None and p.kn == 0.0:
+        out.append("a largest closure with no normal stiffness would do nothing (rule 7)")
     for flag in (p.residual, p.ssr):
         if not isinstance(flag, bool):
             out.append("its marks are true or false")

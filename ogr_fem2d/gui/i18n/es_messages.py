@@ -28,8 +28,10 @@ ES = {
         "Un tramo de un contorno necesita su inicio y su fin, o ninguno (todo el contorno).",
     "Give a stretch of a boundary (boundary, start, end) or a vertex, one of the two.":
         "Da un tramo de un contorno (boundary, start, end) o un vértice, uno de los dos.",
-    'variations is a list of {{"parameter", "reference", "datum", "rate", "cutoff"}}.':
-        'variations es una lista de {{"parameter", "reference", "datum", "rate", "cutoff"}}.',
+    'variations is a list of {{"parameter", "reference", "datum", "rate", "cutoff", "table"}}, '
+    'the table a list of rows [elevation, value].':
+        'variations es una lista de {{"parameter", "reference", "datum", "rate", "cutoff", '
+        '"table"}}, y la tabla, una lista de filas [cota, valor].',
     "{what} is a list of {{\"inclination\", \"property\"}}: degrees from x to the trace of the "
     "planes, anticlockwise, and the id of a joint property.":
         "{what} es una lista de {{\"inclination\", \"property\"}}: los grados desde x hasta la "
@@ -329,6 +331,12 @@ ES = {
     "Give one point (at), or a line of them (start, end and n).":
         "Da un punto (at) o una línea de ellos (start, end y n).",
     "Ask for at least one frequency.": "Pide al menos una frecuencia.",
+    "N, V and M are kept at the history points on a liner, and this one is on none that is "
+    "installed in a dynamic stage.":
+        "N, V y M se guardan en los puntos de historia que están sobre un revestimiento, y este no "
+        "está sobre ninguno instalado en una fase dinámica.",
+    "Add a history point on the liner and calculate again.":
+        "Añada un punto de historia sobre el revestimiento y calcule otra vez.",
     "The results have no dynamic stage.": "Los resultados no tienen ninguna fase dinámica.",
     "Make a stage dynamic (stage_dynamic), add history points and calculate.":
         "Haz dinámica una fase (stage_dynamic), añade puntos de control y calcula.",
@@ -406,4 +414,6 @@ ES = {
         'stages_values tiene {given} entradas, y la tabla tiene {count} fases: da una por cada una.',
     'Give the id of a boundary; a list of them only for {ops}.':
         'Dé el identificador de un contorno; una lista de ellos solo para {ops}.',
+    'material {material}: the points of its discrete function, as a table of c by elevation: those at the same elevation, by their mean, as its own interpolation does (spec 042, D32)':
+        'material {material}: los puntos de su función discreta, como una tabla de c por cota: los de la misma cota, por su media, como hace su propia interpolación (spec 042, D32)',
 }

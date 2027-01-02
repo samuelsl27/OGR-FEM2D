@@ -136,6 +136,11 @@ class HoekBrown(LawParameters):
         return HoekBrown(self.young, self.poisson, self.sigma_ci, self.residual_mb,
                          self.residual_s, self.residual_a, self.mg)
 
+    def principal_update(self, trial):
+        """(sigma, region, d sigma / d trial) for principal trial stresses
+        ordered s1 >= s2 >= s3 (the law with a tension cut-off has its own)."""
+        return _principal_update(self, trial)
+
     def integrate(self, stress, state, strain_increment) -> LawUpdate:
         """The update with its consistent tangent and mode; with residual
         values, the peak law unmarked and the residual one marked (the
@@ -150,8 +155,12 @@ class HoekBrown(LawParameters):
         return LawUpdate(s, (1.0,), MODES[region] | RESIDUAL, d, region)
 
 
-#: The mode of each region: the apex is the biaxial tensile strength.
-MODES = {"elastic": 0, "surface": SHEAR, "l1": SHEAR, "l2": SHEAR, "apex": TENSION}
+#: The mode of each region: the apex is the biaxial tensile strength; the others, of
+#: the law with a tension cut-off (hoek_brown_tension.py): the planes that hold the
+#: stress and whether the criterion does too.
+MODES = {"elastic": 0, "surface": SHEAR, "l1": SHEAR, "l2": SHEAR, "apex": TENSION,
+         "t1": TENSION, "t12": TENSION, "t123": TENSION, "t1_surface": TENSION | SHEAR,
+         "t1_l2": TENSION | SHEAR, "t12_l1": TENSION | SHEAR}
 
 
 # ------------------------------------------------------------ the functions
@@ -378,6 +387,18 @@ def principal_derivatives(m: HoekBrown, region: str, trial, y=None):
     return [[sum(dsig[i][q] * cols[j][q] for q in range(n)) for j in range(3)] for i in range(3)]
 
 
+def _principal_update(m: HoekBrown, trial):
+    """(sigma, region, d sigma / d trial) of the return in principal stresses."""
+    returned, region, mult = return_principal(m, trial)
+    if region in ("surface",):
+        y = list(returned) + [mult[0]]
+    elif region in ("l1", "l2"):
+        y = [returned[0], returned[2], mult[0], mult[1]]
+    else:
+        y = None
+    return returned, region, principal_derivatives(m, region, trial, y)
+
+
 def update(m: HoekBrown, stress, strain_increment):
     """Elastic predictor, spectral decomposition, return, assembly and the
     consistent tangent on (eps_xx, eps_yy, gamma_xy), as mohr_coulomb.update
@@ -391,14 +412,7 @@ def update(m: HoekBrown, stress, strain_increment):
     p_hi, p_lo, theta = principal_in_plane(t[0], t[1], t[3])
     values = sorted([("hi", p_hi), ("lo", p_lo), ("zz", t[2])], key=lambda kv: kv[1], reverse=True)
     trial = tuple(v for _, v in values)
-    returned, region, mult = return_principal(m, trial)
-    if region in ("surface",):
-        y = list(returned) + [mult[0]]
-    elif region in ("l1", "l2"):
-        y = [returned[0], returned[2], mult[0], mult[1]]
-    else:
-        y = None
-    p = principal_derivatives(m, region, trial, y)
+    returned, region, p = m.principal_update(trial)
     names = [n for n, _ in values]
     tangent = _tangent(m, names, trial, returned, p, theta, axisymmetric)
     if region == "elastic":

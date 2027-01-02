@@ -29,7 +29,10 @@ Sources, read on the page:
   B = Et/3 where (10) gives less and B = 17 Et where it gives more, with
   nu_t = 1/2 - Et / (6 B) (p. 18); the plane-strain stiffness of E and B,
   Eq. (1), p. 4, the isotropic one with the bulk modulus B and the shear
-  modulus G = 3 B E / (9 B - E).
+  modulus G = 3 B E / (9 B - E); and the friction angle of a cohesionless
+  soil that falls with the confining pressure, phi = phi_0 - Delta_phi
+  log10(sigma_3 / pa), Eq. (12), p. 32, "within the range of pressures
+  encompassed by the test results" (spec 042, D30).
 
 **sigma_1 and sigma_3** are the major and the minor of the THREE principal
 stresses, COMPRESSION POSITIVE (the source's; in plane strain the
@@ -128,8 +131,12 @@ class DuncanChang(LawParameters):
     kb: float = 0.0
     m: float = 0.0
     bulk: bool = False
+    #: the reduction of phi (radians) for a 10-fold increase in sigma_3, Eq.
+    #: (12) of Duncan et al. (1980): ``phi`` is then the one at sigma_3 = pa
+    phi_drop: float = 0.0
 
-    #: kind and row (interface.py): K, Kur, n, Rf, c, phi, pa, E_f, nu, Kb, m, bulk
+    #: kind and row (interface.py): K, Kur, n, Rf, c, phi, pa, E_f, nu, Kb, m, bulk,
+    #: the drop of phi
     KIND = 6
     n_state = 5
     brittle = False
@@ -139,13 +146,14 @@ class DuncanChang(LawParameters):
 
     def table_row(self) -> tuple[float, ...]:
         return (self.k, self.kur, self.n, self.rf, self.cohesion, self.phi, self.pa,
-                self.failure_modulus, self.poisson, self.kb, self.m, 1.0 if self.bulk else 0.0)
+                self.failure_modulus, self.poisson, self.kb, self.m, 1.0 if self.bulk else 0.0,
+                self.phi_drop)
 
     @classmethod
     def from_row(cls, row) -> "DuncanChang":
-        v = [float(x) for x in row[1:13]]
+        v = [float(x) for x in row[1:14]]
         return cls(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10],
-                   v[11] != 0.0)
+                   v[11] != 0.0, v[12])
 
     # E and nu of the contract: nominal, nothing reads them for this law (the
     # places that would are refused by its rule, D29): the unloading modulus
@@ -213,10 +221,38 @@ def deviator(s) -> float:
     return s1 - s3
 
 
+#: the largest phi of Eq. (12), which grows without limit as sigma_3 falls: it
+#: is reached far below the pressures of any test (with the values of the
+#: source's Fig. 14, at sigma_3 = pa / 1500), where E is nearly nought
+PHI_MOST = math.radians(89.0)
+
+
+def friction(m: DuncanChang, s3: float) -> tuple[float, float]:
+    """(phi, d phi / d sigma_3) at sigma_3 (compression positive), Eq. (12) of
+    Duncan et al. (1980); constant without a drop or with no confinement."""
+    if m.phi_drop == 0.0 or s3 <= 0.0:
+        return m.phi, 0.0
+    phi = m.phi - m.phi_drop * math.log10(s3 / m.pa)
+    if not 0.0 < phi < PHI_MOST:
+        return min(max(phi, 0.0), PHI_MOST), 0.0
+    return phi, -m.phi_drop / (s3 * math.log(10.0))
+
+
+def strength_slope(m: DuncanChang, s3: float) -> tuple[float, float]:
+    """((sigma_1 - sigma_3)_f, its derivative with respect to sigma_3)."""
+    phi, d_phi = friction(m, s3)
+    sin, cos = math.sin(phi), math.cos(phi)
+    qf = (2.0 * m.cohesion * cos + 2.0 * s3 * sin) / (1.0 - sin)
+    slope = 2.0 * sin / (1.0 - sin)
+    if d_phi:
+        # c = 0 with a drop (duncan_chang_problems)
+        slope += 2.0 * s3 * cos / (1.0 - sin) ** 2 * d_phi
+    return qf, slope
+
+
 def strength(m: DuncanChang, s3: float) -> float:
     """(sigma_1 - sigma_3)_f at sigma_3 (compression positive), Eq. (6)."""
-    sin = math.sin(m.phi)
-    return (2.0 * m.cohesion * math.cos(m.phi) + 2.0 * s3 * sin) / (1.0 - sin)
+    return strength_slope(m, s3)[0]
 
 
 #: the branches of the modulus: unloading-reloading, primary loading, and
@@ -241,15 +277,13 @@ def modulus(m: DuncanChang, s1: float, s3: float, branch: str
     if branch == UNLOAD:
         e, d1, d3, mode = m.kur * base, 0.0, m.kur * d_base, 0
     else:
-        sin = math.sin(m.phi)
-        qf = strength(m, s3)
+        qf, d_qf = strength_slope(m, s3)
         q = s1 - s3
         if qf <= 0.0 or (q >= qf and branch == PRIMARY):
             return m.failure_modulus, 0.0, 0.0, SHEAR
         level = q / qf
         f = 1.0 - m.rf * level
         ei = m.k * base
-        d_qf = 2.0 * sin / (1.0 - sin)
         d_level_1 = 1.0 / qf
         d_level_3 = (-qf - q * d_qf) / (qf * qf)
         e = f * f * ei
@@ -474,9 +508,7 @@ def _deviator_gradient(s) -> list[float]:
 def _level_gradient(m: DuncanChang, s) -> list[float]:
     """d S / d s, with S = q / qf(sigma_3)."""
     s1, s3, d1, d3 = principal(s)
-    qf = strength(m, s3)
-    sin = math.sin(m.phi)
-    d_qf = 2.0 * sin / (1.0 - sin)
+    qf, d_qf = strength_slope(m, s3)
     q = s1 - s3
     return [(a - b) / qf - q / (qf * qf) * d_qf * b for a, b in zip(d1, d3)]
 
@@ -654,7 +686,7 @@ def source_step(m: DuncanChang, stress, state, strain_increment) -> LawUpdate:
 def duncan_chang_problems(m: DuncanChang) -> list[str]:
     """Why the parameters are not a material (D29)."""
     values = (m.k, m.kur, m.n, m.rf, m.cohesion, m.phi, m.pa, m.failure_modulus,
-              m.poisson, m.kb, m.m)
+              m.poisson, m.kb, m.m, m.phi_drop)
     if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values):
         return ["the Duncan-Chang parameters must be finite numbers"]
     out = []
@@ -667,6 +699,11 @@ def duncan_chang_problems(m: DuncanChang) -> list[str]:
     if not (m.cohesion >= 0.0 and 0.0 <= m.phi < 0.5 * math.pi
             and (m.cohesion > 0.0 or m.phi > 0.0)):
         out.append("Duncan-Chang needs c >= 0, 0 <= phi < 90 degrees and c > 0 or phi > 0")
+    if m.phi_drop < 0.0:
+        out.append("Duncan-Chang needs Delta_phi >= 0")
+    if m.phi_drop > 0.0 and m.cohesion > 0.0:
+        out.append("phi falls with sigma_3 only in a cohesionless soil, c = 0 (Duncan et al. "
+                   "1980, p. 30)")
     if m.bulk:
         if not m.kb > 0.0:
             out.append("Duncan-Chang needs Kb > 0")

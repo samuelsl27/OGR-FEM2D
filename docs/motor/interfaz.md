@@ -67,6 +67,11 @@ El estado: (N, ε, εp, marca, modo), el modo 0 elástico, 1 holgura, 2 en el to
 - **la punta del pilote** (D7): un enlace de longitud nula entre el último nudo del pilote y el del
   terreno, por la dirección del pilote, k = kb·Ab/S, holgura a tracción, tope a compresión Qb/S.
 
+- **el muelle a tierra** de un vértice (spec 042, D14): un enlace del nudo consigo mismo (`Link.ground`), que tira de él
+  hacia donde estaba con kx o ky por metro (en axisimetría, de todo el anillo). En cada componente es un enlace elástico
+  sin límite. Instalado en una fase, empieza en cero; quitado, deja de sujetar. Cuenta como apoyo: un modelo que solo se
+  sujeta con muelles tiene solución. En una fase dinámica es el muelle de la spec 028.
+
 Los enlaces se instalan por fase (`Stage.links_active`); uno que entra lo hace en cero; su estado
 pasa de una fase a la siguiente. Unen sus nudos en las piezas. En el SSR, sin reducir (D10).
 
@@ -78,5 +83,8 @@ pasa de una fase a la siguiente. Unen sus nudos en las piezas. En el SSR, sin re
   la malla del 025 (0.2 %).
 - Una junta curva en un campo hidrostático entra en equilibrio y nada se mueve; un revestimiento
   entre dos juntas, también.
+- **El anillo con agua fuera** (caso 100): con una interfaz que no aguanta tracción, N = p·r sin que cuente el terreno; con
+  una que la aguanta, el reparto entre el anillo delgado, la interfaz y el terreno de Lamé.
+- **Los muelles** por estática, fase a fase: la fuerza de cada uno, k·u desde que entró.
 - El enlace en un ensayo uniforme: elástico, holgura y vuelta, tope y residual; su tangente, la
   derivada; en un modelo, su fuerza es la diferencia de las reacciones.

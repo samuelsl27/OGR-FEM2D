@@ -95,7 +95,7 @@ def mesh_discretize(ws, project_id: Optional[str] = None) -> dict:
                                  for p in err.problems]) from None
     return {"project_id": handle.id, "size": d.size,
             "segments": [{"from": list(mi.points[s.segment.a]), "to": list(mi.points[s.segment.b]),
-                          "divisions": s.divisions,
+                          "divisions": s.divisions, "growth": s.segment.growth,
                           "nodes": [list(d.points[i]) for i in s.nodes]} for s in d.segments]}
 
 

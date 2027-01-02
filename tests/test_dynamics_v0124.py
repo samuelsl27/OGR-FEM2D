@@ -488,9 +488,9 @@ class TestTheFrequencies:
             for b in st.beam_loads)),))
         heard, keep = [], dn.Recorder.__call__
 
-        def inner(self, t, displacement, dynamics, stresses):
+        def inner(self, t, displacement, dynamics, stresses, beams=None):
             heard.append((t, displacement[2 * (n // 2) + 1]))
-            return keep(self, t, displacement, dynamics, stresses)
+            return keep(self, t, displacement, dynamics, stresses, beams)
         dn.Recorder.__call__ = inner
         try:
             last(m, solver.REFERENCE)

@@ -37,6 +37,9 @@ _WORDS = {
     "external": "external", "excavation": "excavation", "material": "material",
     "stage": "stage", "graded": "graded", "uniform": "uniform", "joint": "joint",
     "mapped": "mapped",
+    "sides_base": "sides fixed in x, base fixed in x and y, the rest free",
+    "sides_base_uniform": "fixed in x and y all round: the field stress is constant, with no "
+                          "surface of the ground",
     # the matches of Drucker-Prager (plane_strain is above)
     "outer": "outer", "inner": "inner",
     # the states of the results
@@ -117,6 +120,7 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "modified Cam-Clay: M {m}, lambda {lam}, kappa {kappa}, N {n} at p' = {pref}, {shear}, "
           "{initial}"),
     _spec("fem.report.law.cam_clay.g", "G {g} constant"),
+    _spec("fem.report.law.cam_clay.ratio", "G = {ratio} p_c"),
     _spec("fem.report.law.cam_clay.nu", "nu {nu} constant"),
     _spec("fem.report.law.cam_clay.ocr", "initial OCR = p_c/p' {ocr}"),
     _spec("fem.report.law.cam_clay.pc", "initial preconsolidation pressure {pc}"),
@@ -147,9 +151,11 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.law.drucker_prager",
           "Drucker-Prager: c {c}, phi {phi} deg, psi {psi} deg, match {fit}"),
     _spec("fem.report.law.hoek_brown",
-          "Hoek-Brown: sigma_ci {sigma_ci}, m_b {mb}, s {s}, a {a} and m_g {mg}"),
+          "Hoek-Brown: sigma_ci {sigma_ci}, m_b {mb}, s {s}, a {a} and m_g {mg}, "
+          "tension cut-off {tension}"),
     _spec("fem.report.law.hoek_brown.gsi",
-          "Hoek-Brown: sigma_ci {sigma_ci}, GSI {gsi}, m_i {mi}, D {d} and m_g {mg}"),
+          "Hoek-Brown: sigma_ci {sigma_ci}, GSI {gsi}, m_i {mi}, D {d} and m_g {mg}, "
+          "tension cut-off {tension}"),
     _spec("fem.report.law.hoek_brown.residual", "m_b {mb}, s {s} and a {a}"),
     _spec("fem.report.law.hoek_brown.residual_gsi", "a GSI of {gsi}"),
     _spec("fem.report.region_at", "Region at {point}"),
@@ -169,6 +175,7 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.from_to", "{boundary} from {start} to {end}"),
     _spec("fem.report.imposed", "{where}: imposed ux {ux}, uy {uy}; factors: {factors}"),
     _spec("fem.report.restraint", "{where}: {kind}; active: {active}"),
+    _spec("fem.report.spring", "{where}: spring, kx {kx}, ky {ky} (per metre); installed: {active}"),
     _spec("fem.report.distributed",
           "{where}: distributed {orientation}, from {start} to {end}; factors: {factors}"),
     _spec("fem.report.distributed_angle",
@@ -330,6 +337,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.report.ssr.material_changes.value",
           "{elements} elements have another material than in the stage before, where the "
           "trials start: the factor measures that change too"),
+    _spec("fem.report.ssr.fixed_surface", "The surface of the ground is fixed"),
+    _spec("fem.report.ssr.fixed_surface.value",
+          "from {start} to {end}, held in {held}: the ground cannot move there, and the factor "
+          "is that of a ground so held, not of a free surface"),
     _spec("fem.report.ssr.trial.by_the_path", "{said}; by the regularized path"),
     _spec("fem.report.ssr.trial.nor_the_path",
           "{said}; nor by the regularized path"),
@@ -350,6 +361,16 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.default_restraint", "default_restraint"),
     _spec("fem.deciding.default_restraint.why",
           "the external boundary where no condition says otherwise (D16)"),
+    _spec("fem.deciding.spring", "the springs"),
+    _spec("fem.deciding.spring.value", "with no force when they are installed"),
+    _spec("fem.deciding.spring.why",
+          "their force is that of the displacement since then, and it is let go when they are "
+          "taken out (spec 042, D14)"),
+    _spec("fem.deciding.not_imposed", "{condition}: the component not imposed"),
+    _spec("fem.deciding.not_imposed.value", "u{component} stays fixed"),
+    _spec("fem.deciding.not_imposed.why",
+          "the default of the external boundary holds it: what is not imposed is not freed "
+          "(spec 042, D4)"),
     _spec("fem.deciding.initial_loading", "material {material}: initial_loading"),
     _spec("fem.deciding.initial_loading.why", "what its elements start with (D11)"),
     _spec("fem.deciding.law", "material {material}: law"),
@@ -358,6 +379,14 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.tension.none",
           "none: the Mohr-Coulomb of de Souza Neto et al. (2008) and of OGR Slip2D (spec 008, D4)"),
     _spec("fem.deciding.tension.why", "Clausen (2007), Eq. (5.25), sigma_1 <= sigma_t (spec 008, D3)"),
+    _spec("fem.deciding.tension.none_hb",
+          "none: the criterion's own, more than a rock has (Hoek and Martin 2014, p. 291)"),
+    _spec("fem.deciding.tension.why_hb",
+          "sigma_1 <= sigma_t over Hoek-Brown, with associated flow (Hoek and Martin 2014, p. 291; "
+          "spec 042, D31)"),
+    _spec("fem.deciding.tension.apex_hb",
+          "sigma_1 <= sigma_t over Hoek-Brown, whose own limit is s sigma_ci / m_b = {apex} (Hoek "
+          "and Martin 2014, p. 291; spec 042, D31)"),
     _spec("fem.deciding.residual", "material {material}: residual values"),
     _spec("fem.deciding.residual.why",
           "the brittle drop when a point reaches its peak surface, by shear or by tension: "
@@ -530,6 +559,13 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.variation.why",
           "reference, datum, rate per metre, cut-off: the material's value at the reference, "
           "evaluated at every integration point (spec 020, D12, D13)"),
+    _spec("fem.deciding.variation.slope",
+          "reference, datum, rate per metre, cut-off: the material's value at the ground surface as "
+          "it is drawn, and the depth, the shortest distance to it; an excavation does not move it "
+          "(spec 042, D32)"),
+    _spec("fem.deciding.variation.table",
+          "rows of elevation and value, linear between them and constant outside; the material's own "
+          "value is not used (spec 042, D32)"),
     _spec("fem.deciding.least_young",
           "material {material}: the least E at an integration point, and its x, y"),
     _spec("fem.deciding.least_young.why",
@@ -558,6 +594,11 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "below the largest deviator so far (the initial stress counts); E_f past the strength "
           "and with sigma_3 <= 0 (Duncan and Chang 1970; spec 022, D23, D26, D27); integrated by "
           "the reference in Python, also when the engine is Rust"),
+    _spec("fem.deciding.dc_dphi",
+          "material {material}: phi_0 and its drop for ten times the confining pressure"),
+    _spec("fem.deciding.dc_dphi.why",
+          "phi = phi_0 - drop log10(sigma_3/pa), for the range of pressures of the tests, and up to "
+          "89 degrees at the lowest ones (Duncan et al. 1980, Eq. 12; spec 042, D30)"),
     _spec("fem.deciding.dc_pa", "material {material}: reference pressure pa"),
     _spec("fem.deciding.dc_pa.why",
           "the atmospheric pressure in the units of the stresses; 1 atm = 101.325 kPa by default "
@@ -580,6 +621,9 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "unit pressure of the source (spec 023, D3)"),
     _spec("fem.deciding.cc_shear", "material {material}: the shear of Cam-Clay"),
     _spec("fem.deciding.cc_shear.g", "G constant"),
+    _spec("fem.deciding.cc_shear.ratio",
+          "G / p_c, G proportional to the size of the yield surface at every moment (Potts and "
+          "Zdravkovic 1999, Eq. VII.18 and Table 9.3; spec 042, D29)"),
     _spec("fem.deciding.cc_shear.nu",
           "Poisson's ratio constant, G = 3(1 - 2nu)/(2(1 + nu)) K (Potts and Zdravkovic 1999, "
           "Eq. 7.51)"),
@@ -870,15 +914,18 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.joint_water.why",
           "one pressure, continuous across the joint, int B^T (t - p n) (de Borst 2017, Sec. 3.1, "
           "Eq. 48; spec 036, D2)"),
-    _spec("fem.deciding.joint_xfem_coupled", "XFEM joints in a consolidation"),
-    _spec("fem.deciding.joint_xfem_coupled.value",
-          "impermeable: the excess on each side, none inside the joint"),
-    _spec("fem.deciding.joint_xfem_coupled.why",
-          "as the conforming joints of spec 019, D13 (de Borst 2017, Sec. 3.2, Eq. 70; spec 036, "
-          "D4)"),
+    _spec("fem.deciding.joint_coupled", "joints beside ground coupled to its water"),
+    _spec("fem.deciding.joint_coupled.value",
+          "impermeable; one with a strength holds the mean excess of its two sides and its "
+          "strength is effective; an elastic one holds none"),
+    _spec("fem.deciding.joint_coupled.why",
+          "t = t_d - p n (de Borst 2017, Eq. 31 and p. 13; spec 042, D26)"),
     _spec("fem.deciding.joint_stiffness", "joint property {property}: kn and ks (kPa/m)"),
     _spec("fem.deciding.joint_stiffness.why",
           "the defaults are those of the program of reference (spec 015, D9)"),
+    _spec("fem.deciding.joint_closure", "joint property {property}: largest closure (m)"),
+    _spec("fem.deciding.joint_closure.why",
+          "kn is the stiffness with no stress and grows as the joint closes (Bandis et al. 1983)"),
     _spec("fem.deciding.joint_max_angle", "joint property {property}: phi_max (deg)"),
     _spec("fem.deciding.joint_max_angle.why",
           "arctan(tau / sigma_n) at most, as suggested by Barton and Choubey (1977) "
@@ -889,7 +936,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "joints by default (spec 015, D11)"),
     _spec("fem.deciding.joint_ends", "{joint}: ends (first, last)"),
     _spec("fem.deciding.joint_ends.why",
-          "closed by default: its two faces are one node there (spec 015, D3)"),
+          "closed: its two faces are one node there; open: they part (spec 015, D3)"),
+    _spec("fem.deciding.joint_ends.held",
+          "a closed end on the external boundary holds the two faces together there, and carries "
+          "load past the joint (spec 042, D5)"),
     # the jointed rock (spec 025)
     _spec("fem.deciding.jointed", "material {material}: families of planes of weakness "
                                   "(inclination in deg, joint property, criterion)"),

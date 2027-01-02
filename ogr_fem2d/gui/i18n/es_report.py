@@ -24,6 +24,10 @@ ES = {
     "graded": "graduada",
     "uniform": "uniforme",
     "mapped": "mapeada",
+    "sides fixed in x, base fixed in x and y, the rest free":
+        "laterales fijos en x, base fija en x e y, el resto libre",
+    "fixed in x and y all round: the field stress is constant, with no surface of the ground":
+        "fijo en x e y todo alrededor: la tensión de campo es constante, sin superficie del terreno",
     "joint": "junta",
     "Joints": "Juntas",
     "Joint property {property}": "Propiedad de junta {property}",
@@ -80,13 +84,24 @@ ES = {
         "la presión del terreno a sus dos lados (su media donde difiere); sus tracciones son efectivas",
     "one pressure, continuous across the joint, int B^T (t - p n) (de Borst 2017, Sec. 3.1, Eq. 48; spec 036, D2)":
         "una sola presión, continua a través de la junta, ∫Bᵀ(t − p n) (de Borst 2017, §3.1, ec. 48; spec 036, D2)",
-    "XFEM joints in a consolidation": "juntas XFEM en una consolidación",
-    "impermeable: the excess on each side, none inside the joint":
-        "impermeables: el exceso a cada lado, ninguno dentro de la junta",
-    "as the conforming joints of spec 019, D13 (de Borst 2017, Sec. 3.2, Eq. 70; spec 036, D4)":
-        "como las juntas conformes de la spec 019, D13 (de Borst 2017, §3.2, ec. 70; spec 036, D4)",
+    "joints beside ground coupled to its water": "juntas junto a terreno acoplado a su agua",
+    "impermeable; one with a strength holds the mean excess of its two sides and its strength is effective; an elastic one holds none":
+        "impermeables; una con resistencia lleva la media del exceso de sus dos lados y su resistencia es efectiva; una elástica no lleva exceso",
+    "t = t_d - p n (de Borst 2017, Eq. 31 and p. 13; spec 042, D26)":
+        "t = t_d − p n (de Borst 2017, ec. 31 y pág. 13; spec 042, D26)",
     "joint property {property}: kn and ks (kPa/m)":
         "propiedad de junta {property}: kn y ks (kPa/m)",
+    "{where}: spring, kx {kx}, ky {ky} (per metre); installed: {active}":
+        "{where}: muelle, kx {kx}, ky {ky} (por metro); instalado: {active}",
+    "the springs": "los muelles",
+    "with no force when they are installed": "sin fuerza cuando se instalan",
+    "their force is that of the displacement since then, and it is let go when they are taken out "
+    "(spec 042, D14)":
+        "su fuerza es la del desplazamiento desde entonces, y se libera al quitarlos (spec 042, D14)",
+    "joint property {property}: largest closure (m)":
+        "propiedad de junta {property}: cierre máximo (m)",
+    "kn is the stiffness with no stress and grows as the joint closes (Bandis et al. 1983)":
+        "kn es la rigidez sin tensión y crece al cerrarse la junta (Bandis et al. 1983)",
     "the defaults are those of the program of reference (spec 015, D9)":
         "los valores por defecto son los del programa de referencia (spec 015, D9)",
     "joint property {property}: phi_max (deg)": "propiedad de junta {property}: φmáx (°)",
@@ -98,8 +113,12 @@ ES = {
         "marcada por defecto, como los materiales; el programa de referencia no reduce las "
         "juntas por defecto (spec 015, D11)",
     "{joint}: ends (first, last)": "{joint}: extremos (primero, último)",
-    "closed by default: its two faces are one node there (spec 015, D3)":
-        "cerrados por defecto: sus dos caras son un nudo allí (spec 015, D3)",
+    "closed: its two faces are one node there; open: they part (spec 015, D3)":
+        "cerrado: sus dos caras son un nudo allí; abierto: se separan (spec 015, D3)",
+    "a closed end on the external boundary holds the two faces together there, and carries load "
+    "past the joint (spec 042, D5)":
+        "un extremo cerrado en el contorno externo une allí las dos caras, y por él pasa carga sin "
+        "cargar la junta (spec 042, D5)",
     "valid": "válidos",
     "stale": "obsoletos",
     "incomplete": "incompletos",
@@ -171,10 +190,14 @@ ES = {
         "curva potencial: τ = a (σn + d)^b con a {a}, b {b}, d {d}, razón de dilatancia {r}",
     "Drucker-Prager: c {c}, phi {phi} deg, psi {psi} deg, match {fit}":
         "Drucker-Prager: c {c}, phi {phi}°, psi {psi}°, ajuste {fit}",
-    "Hoek-Brown: sigma_ci {sigma_ci}, m_b {mb}, s {s}, a {a} and m_g {mg}":
-        "Hoek-Brown: sigma_ci {sigma_ci}, m_b {mb}, s {s}, a {a} y m_g {mg}",
-    "Hoek-Brown: sigma_ci {sigma_ci}, GSI {gsi}, m_i {mi}, D {d} and m_g {mg}":
-        "Hoek-Brown: sigma_ci {sigma_ci}, GSI {gsi}, m_i {mi}, D {d} y m_g {mg}",
+    "Hoek-Brown: sigma_ci {sigma_ci}, m_b {mb}, s {s}, a {a} and m_g {mg}, "
+    "tension cut-off {tension}":
+        "Hoek-Brown: sigma_ci {sigma_ci}, m_b {mb}, s {s}, a {a} y m_g {mg}, "
+        "límite de tracción {tension}",
+    "Hoek-Brown: sigma_ci {sigma_ci}, GSI {gsi}, m_i {mi}, D {d} and m_g {mg}, "
+    "tension cut-off {tension}":
+        "Hoek-Brown: sigma_ci {sigma_ci}, GSI {gsi}, m_i {mi}, D {d} y m_g {mg}, "
+        "límite de tracción {tension}",
     "m_b {mb}, s {s} and a {a}": "m_b {mb}, s {s} y a {a}",
     "a GSI of {gsi}": "un GSI de {gsi}",
     "Region at {point}": "Región en {point}",
@@ -274,6 +297,12 @@ ES = {
     "default_restraint": "restricción por defecto",
     "the external boundary where no condition says otherwise (D16)":
         "el contorno externo donde ninguna condición dice otra cosa (D16)",
+    "{condition}: the component not imposed": "{condition}: la componente no impuesta",
+    "u{component} stays fixed": "u{component} sigue fija",
+    "the default of the external boundary holds it: what is not imposed is not freed (spec 042, "
+    "D4)":
+        "la fija la restricción por defecto del externo: lo que no se impone no se libera (spec "
+        "042, D4)",
     "material {material}: initial_loading": "material {material}: carga inicial",
     "material {material}: law": "material {material}: ley",
     "after {source}": "según {source}",
@@ -381,6 +410,11 @@ ES = {
     "start: the factor measures that change too":
         "{elements} elementos tienen otro material que en la fase anterior, de la que parten "
         "las pruebas: el factor mide también ese cambio",
+    "The surface of the ground is fixed": "La superficie del terreno está fija",
+    "from {start} to {end}, held in {held}: the ground cannot move there, and the factor is that "
+    "of a ground so held, not of a free surface":
+        "de {start} a {end}, fija en {held}: el terreno no puede moverse ahí, y el factor es el de "
+        "un terreno sujeto, no el de una superficie libre",
     "{said}; by the regularized path": "{said}; por el camino regularizado",
     "{said}; nor by the regularized path": "{said}; tampoco por el camino regularizado",
     "Trials by the regularized path": "Pruebas por el camino regularizado",
@@ -1322,4 +1356,22 @@ ES = {
         'la temperatura ha bajado a {coldest:.6g} C, por debajo de {lowest:.6g} C, donde la capacidad aparente por componentes puede ser negativa (spec 033, plan): ahí la entalpía no es monótona',
     '{stage}: increments repeated by the brittle drop':
         '{stage}: incrementos repetidos por la caída frágil',
+    "none: the criterion's own, more than a rock has (Hoek and Martin 2014, p. 291)":
+        'ninguno: el del propio criterio, mayor que el de una roca (Hoek y Martin 2014, p. 291)',
+    'sigma_1 <= sigma_t over Hoek-Brown, with associated flow (Hoek and Martin 2014, p. 291; spec 042, D31)':
+        'sigma_1 <= sigma_t sobre Hoek-Brown, con flujo asociado (Hoek y Martin 2014, p. 291; spec 042, D31)',
+    'sigma_1 <= sigma_t over Hoek-Brown, whose own limit is s sigma_ci / m_b = {apex} (Hoek and Martin 2014, p. 291; spec 042, D31)':
+        'sigma_1 <= sigma_t sobre Hoek-Brown, cuyo propio límite es s sigma_ci / m_b = {apex} (Hoek y Martin 2014, p. 291; spec 042, D31)',
+    "reference, datum, rate per metre, cut-off: the material's value at the ground surface as it is drawn, and the depth, the shortest distance to it; an excavation does not move it (spec 042, D32)":
+        'referencia, cota, gradiente por metro, corte: el valor del material en la superficie del terreno tal como está dibujada, y la profundidad, la distancia más corta a ella; una excavación no la mueve (spec 042, D32)',
+    "rows of elevation and value, linear between them and constant outside; the material's own value is not used (spec 042, D32)":
+        'filas de cota y valor, lineal entre ellas y constante fuera; el valor propio del material no se usa (spec 042, D32)',
+    'material {material}: phi_0 and its drop for ten times the confining pressure':
+        'material {material}: φ0 y su bajada al multiplicar por diez la presión de confinamiento',
+    'phi = phi_0 - drop log10(sigma_3/pa), for the range of pressures of the tests, and up to 89 degrees at the lowest ones (Duncan et al. 1980, Eq. 12; spec 042, D30)':
+        'φ = φ0 − bajada · log10(σ3/pa), para las presiones de los ensayos, y hasta 89 grados en las más bajas (Duncan et al. 1980, ec. 12; spec 042, D30)',
+    'G / p_c, G proportional to the size of the yield surface at every moment (Potts and Zdravkovic 1999, Eq. VII.18 and Table 9.3; spec 042, D29)':
+        'G/pc, con G proporcional al tamaño de la superficie de fluencia en cada momento (Potts y Zdravković 1999, ec. VII.18 y tabla 9.3; spec 042, D29)',
+    'G = {ratio} p_c':
+        'G = {ratio} pc',
 }

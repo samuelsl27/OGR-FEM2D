@@ -31,7 +31,7 @@ class Topic:
 TOPICS = (
     Topic('elastic', 'Elastic materials, elements and mesh',
           (
-           'Linear elastic materials, isotropic or anisotropic (transversely isotropic or orthotropic, at an angle of their own), with E growing with depth if wanted. The elements are triangles of three or six nodes and quadrilaterals of four or eight, in plane strain or axisymmetry.',
+           'Linear elastic materials, isotropic or anisotropic (transversely isotropic or orthotropic, at an angle of their own), with E growing with depth if wanted: below a datum, below the top of its layer, with the distance to the ground surface or by a table of elevations. The elements are triangles of three or six nodes and quadrilaterals of four or eight, in plane strain or axisymmetry.',
            'Stresses and strains are recovered at the nodes material by material (superconvergent patch recovery); displacements are the finite-element field.',),
           (
            'Zienkiewicz y Taylor (2000)',
@@ -39,24 +39,25 @@ TOPICS = (
            'Gibson (1967)',),
           (
            'The element: triangles of six nodes, on a graded mesh with a quality bound of √2.',
-           'The external boundary is fixed in x and y where no condition says otherwise (External Default); it is drawn.',
+           'Where no condition says otherwise, the external boundary of a new model has its sides fixed in x, its base in x and y, and its surface free; with a constant field, which has no surface of the ground, it is fixed all round (External Default). It is drawn. A model saved before v0.0.213 keeps its own.',
            'Plane strain, unless Project Settings says axisymmetry.',
            'With E growing from almost nothing at the surface, the settlement depends on the mesh and the stresses may oscillate: where E changes more than ten times within one element, the program warns, and does not stop. The smallest E that is used goes with the result. Give the surface an E of its own, or refine the mesh there.',),
           ('001', '003', '004', '005', '006', '007', '052', '057', '061')),
     Topic('plastic', 'Plastic laws: Mohr-Coulomb, Drucker-Prager and Hoek-Brown',
           (
-           'Mohr-Coulomb with a tension cut-off and a brittle drop to residual values, Drucker-Prager matched to Mohr-Coulomb, and the generalized Hoek-Brown (by mb, s and a, or by GSI, mi and D). Each point returns to its surface implicitly, with its consistent tangent; the corners of the surfaces are treated as such.',
+           'Mohr-Coulomb with a tension cut-off and a brittle drop to residual values, Drucker-Prager matched to Mohr-Coulomb, and the generalized Hoek-Brown (by mb, s and a, or by GSI, mi and D), with a tension cut-off of its own if one is given. For an intact rock, Hoek and Martin (2014) fit it as σci/(8.62 + 0.7 mi); above mi = 25 it hardly matters. Each point returns to its surface implicitly, with its consistent tangent; the corners of the surfaces are treated as such.',
            'Below the associated flow a stage that does not converge is solved again by a regularized path, with a viscous term relaxed with the load held; the result says which stages took it.',),
           (
            'de Souza Neto, Perić y Owen (2008)',
            'Hoek, Carranza-Torres y Corkum (2002)',
            'Clausen (2007)',
+           'Hoek y Martin (2014)',
            'Park y Kim (2006)',
            'Hoek y Brown (1980)',
            'Zienkiewicz y Cormeau (1974)',),
           (
            'The dilatancy ψ = 0; below the associated flow the result can depend on the steps and the mesh, and says so.',
-           'No tension cut-off unless one is given; Drucker-Prager matched to Mohr-Coulomb in plane strain.',
+           'No tension cut-off unless one is given: Hoek-Brown then allows s σci/mb, more than a rock has; Drucker-Prager matched to Mohr-Coulomb in plane strain.',
            'The solution of a stage: tolerance 10⁻⁷, 50 iterations, 20 equal steps, 4 cuts, the line search and the regularized path on (Calculation Settings).',),
           ('002', '008', '009', '010', '011', '012', '013', '014', '015', '058', '059', '060')),
     Topic('stages', 'Stages, excavation and loads',
@@ -122,11 +123,11 @@ TOPICS = (
            'Zienkiewicz, Emson y Bettess (1983)',),
           (
            'A support is installed in the stage shown when it is drawn; a geosynthetic has no stiffness in compression.',),
-          ('025', '026', '027', '028', '029', '034', '035', '036', '037')),
+          ('025', '026', '027', '028', '029', '034', '035', '036', '037', '100', '101')),
     Topic('joints', 'Joints, conforming or XFEM',
           (
            'A joint is an element of zero thickness between two faces: elastic, Mohr-Coulomb with tension and residual values, or Barton-Bandis. It follows the mesh (conforming) or cuts the elements (XFEM: a copy of each node whose support it splits, and the cut elements integrated by parts). Networks of parallel joints are generated over a region.',
-           'With water in the stage a joint carries the pressure of the ground on its two sides (their mean where it differs) and works in effective stresses; in a consolidation it is impermeable. XFEM joints work with the water, the flow, the consolidation and the dynamic analysis: the cut elements keep the pressure, the weight and the mass of their parts.',),
+           'With water in the stage a joint carries the pressure of the ground on its two sides (their mean where it differs) and works in effective stresses; beside ground coupled to its water it is impermeable, and one with a strength holds the mean excess of its two sides. XFEM joints work with the water, the flow, the consolidation, the dynamic analysis, the thermal strains and the infinite elements they do not reach: the cut elements keep the pressure, the weight and the mass of their parts.',),
           (
            'Goodman, Taylor y Brekke (1968)',
            'Schellekens y de Borst (1993)',
@@ -144,10 +145,10 @@ TOPICS = (
            'A joint is conforming unless it says XFEM; an XFEM joint ends at the last side it crosses, goes through a corner of the mesh nearer than 3·10⁻⁴ of an element, and says its represented length.',
            'The pressure inside a joint is that of the ground, always: there is no dry joint; its σn is effective.',),
           ('030', '031', '032', '033', '081', '082', '083', '092', '093', '094', '095', '096',
-           '097', '098')),
+           '097', '098', '102')),
     Topic('advanced', 'Advanced laws and the laboratory bench',
           (
-           'Duncan-Chang (hyperbolic), modified Cam-Clay, the hardening-softening Mohr-Coulomb, the jointed rock (a matrix with up to three families of smeared planes), Hardening Soil and the anisotropic elasticity. Analysis > Laboratory Test runs a test of homogeneous state on a point or a specimen, to see a law before using it.',),
+           'Duncan-Chang (hyperbolic), modified Cam-Clay, the hardening-softening Mohr-Coulomb, the jointed rock (a matrix with up to three families of smeared planes), Hardening Soil and the anisotropic elasticity. In Duncan-Chang, φ may fall with the confining pressure; in Cam-Clay, G is constant, follows from ν, or grows with the yield surface. Analysis > Laboratory Test runs a test of homogeneous state on a point or a specimen, to see a law before using it.',),
           (
            'Duncan y Chang (1970)',
            'Duncan et al. (1980)',
@@ -160,7 +161,7 @@ TOPICS = (
           (
            'Duncan-Chang: the atmospheric pressure pa = 101.325 kPa. Cam-Clay: N at p′ = p_ref = 1 kPa. Hardening Soil: p_ref = 100 kPa. Each is written with its material.',
            'Where a law softens, the result depends on the mesh; Yielded Points marks those points.',),
-          ('061', '062', '063', '064', '065', '066', '067', '068')),
+          ('061', '062', '063', '064', '065', '066', '067', '068', '103')),
     Topic('statistics', 'The probabilistic analysis',
           (
            'Random variables of materials, joints and the field stress, with their distributions and correlations, solved by point estimates, Monte Carlo, the Latin hypercube or a sensitivity sweep. Each sample is a copy of the model; the results are the mean, the standard deviation and the probability of yielding at every point, and, with the SSR, the factor of each sample and the probability of failure.',),

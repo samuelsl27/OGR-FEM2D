@@ -52,7 +52,7 @@ class ValuesDialog(QDialog):
         form = QFormLayout()
         self.edits: dict[str, QLineEdit] = {}
         for key, text, value in fields:
-            edit = QLineEdit(_fmt(value))
+            edit = QLineEdit("" if value is None else _fmt(value))
             self.edits[key] = edit
             form.addRow(text, edit)
         lay.addLayout(form)
@@ -136,6 +136,47 @@ class ScaleDialog(ValuesDialog):
             values["sy"] = values["sx"]
         if values["sx"] <= 0 or values["sy"] <= 0:
             return tr("The factors must be positive.")
+        return ""
+
+
+class ExternalAroundDialog(ValuesDialog):
+    """The external boundary around what is drawn: its four margins, empty
+    (spec 042, D12)."""
+
+    def __init__(self, length: str = "m", parent=None):
+        super().__init__(tr("Add External Around"),
+                         tr("A rectangle around every boundary drawn, at these margins. They "
+                            "have no default: how far the external boundary is changes the "
+                            "result, and the program has no source for a rule."),
+                         (("left", tr("Left margin (%s)") % length, None),
+                          ("right", tr("Right margin (%s)") % length, None),
+                          ("bottom", tr("Bottom margin (%s)") % length, None),
+                          ("top", tr("Top margin (%s)") % length, None)), parent)
+
+    def check(self, values: dict) -> str:
+        return tr("A margin cannot be negative.") if min(values.values()) < 0.0 else ""
+
+
+class DivisionsDialog(ValuesDialog):
+    """The divisions of a segment and their growth (spec 003, D10; spec
+    042, D11)."""
+
+    def __init__(self, parent=None):
+        super().__init__(tr("Segment Divisions"),
+                         tr("They go on each segment clicked next. The growth is how many times "
+                            "each division is longer than the one before, in the direction the "
+                            "boundary was drawn: 1, all equal; less than 1, shorter and shorter."),
+                         (("divisions", tr("Divisions (0: the mesher decides)"), 8),
+                          ("growth", tr("Growth"), 1.0)), parent)
+
+    def check(self, values: dict) -> str:
+        n = values["divisions"]
+        if n != int(n) or n < 0:
+            return tr("The divisions are a whole number, 0 or more.")
+        if values["growth"] <= 0:
+            return tr("The growth must be positive.")
+        if values["growth"] != 1.0 and n < 2:
+            return tr("A growth needs two divisions or more.")
         return ""
 
 

@@ -163,7 +163,11 @@ Every open model.
 
 ### `project_new`
 
-Create an empty model and return its project_id.
+Create an empty model and return its project_id. Where no condition
+says otherwise, the vertical sides of its external boundary at its least
+and greatest x are fixed in x, its horizontal base in x and y, and the
+rest, the surface of the ground, is free; with a constant field, all of it
+is fixed in x and y (``condition_default``).
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -363,8 +367,10 @@ harmonic functions.
 The history of a point along the dynamic stages (one after another, or
 ``stages_of``): the channel "ux", "uy" (m), "vx", "vy" (m/s), "ax", "ay"
 (m/s2), "sxx", "syy", "szz", "sxy" (kPa, effective, compression positive)
-or "exx", "eyy", "ezz", "gxy" (shortening positive); its times, its
-values (one of ``every``) and the largest with its time.
+or "exx", "eyy", "ezz", "gxy" (shortening positive); of a point on a
+liner, its "n" (compression positive), "v" (kN/m) and "m" (kN m/m) too;
+its times, its values (one of ``every``; None while the liner is not
+installed) and the largest with its time.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -378,7 +384,8 @@ values (one of ``every``) and the largest with its time.
 ### `history_point_add` (edita)
 
 Points whose history the dynamic stages keep at every step
-(displacement, velocity, acceleration, stresses and strains): one at
+(displacement, velocity, acceleration, stresses and strains; on a liner,
+its N, V and M too, spec 042, D21): one at
 ``at`` [x, y], or ``n`` of them, 2 to 10, from ``start`` to ``end``. They
 are given before computing.
 
@@ -838,7 +845,8 @@ Edit or delete a boundary: delete, rename, change_type, set_closed,
 translate, move_vertex (point_xy to to_xy, in every boundary that has
 it), insert_vertex (point_xy on segment), delete_vertex (index),
 set_arc (segment, centre or null), set_divisions (segment, divisions
-or null); and (spec 037, D10) rotate (angle in degrees about centre),
+or null, and growth: how many times each division is longer than the one
+before, from the segment's first vertex; 1, equal); and (spec 037, D10) rotate (angle in degrees about centre),
 scale (sx, and sy or sx, about centre), copy (moved by dx, dy: its id
 in ``copy``), set_vertices (vertices_xy). ``boundary``: an id, or for
 delete, translate, rotate, scale and copy a list of them (spec 040,
@@ -867,11 +875,14 @@ D26): all of them or none, one step to undo (the copies' ids in
 | `sx` | `float o None` | `None` |
 | `sy` | `float o None` | `None` |
 | `vertices_xy` | `list o None` | `None` |
+| `growth` | `float` | `1.0` |
 
 ### `condition_default` (edita)
 
-The condition of the external boundary where nothing else is said
-(x, y, xy or free).
+The condition of the external boundary where nothing else is said: x,
+y, xy, free or infinite on every side; or sides_base, its vertical sides
+at the least and greatest x fixed in x, its horizontal base in x and y and
+the rest free (spec 042, D2), what a new model has.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -891,8 +902,11 @@ Delete a condition, by its index (project_summary counts them).
 
 A restraint (x, y, xy), a release (free) or an imposed displacement
 (displacement: ux and/or uy in m) on a stretch of a boundary or at a
-vertex, in every stage; with ``condition`` (its index), that one is
-changed instead.
+vertex, in every stage; or a spring to the ground (spring: kx and/or ky
+in kN/m per metre out of the plane, of the whole ring in axisymmetry) at
+a vertex, with no force when it is installed (condition_stage says in
+which stages it is; link_forces gives its force: spec 042, D14). With
+``condition`` (its index), that one is changed instead.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -906,10 +920,12 @@ changed instead.
 | `uy` | `float o None` | `None` |
 | `name` | `str` | `''` |
 | `condition` | `int o None` | `None` |
+| `kx` | `float` | `0.0` |
+| `ky` | `float` | `0.0` |
 
 ### `condition_stage` (edita)
 
-A restraint active or not from ``stage`` on (or in it only); the
+A restraint active or not (a spring, installed or not) from ``stage`` on (or in it only); the
 factor of an imposed displacement there (null: it does not act).
 
 | Argumento | Tipo | Por defecto |
@@ -920,6 +936,22 @@ factor of an imposed displacement there (null: it does not act).
 | `active` | `bool o None` | `None` |
 | `factor` | `any` | `'unchanged'` |
 | `this_stage_only` | `bool` | `False` |
+
+### `external_around` (edita)
+
+Draw the external boundary as a rectangle around what is drawn, at
+the four margins given (m). None has a default: how far the external
+boundary is changes the result, and it is the engineer's to say (spec
+042, D12).
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `left` | `float` | obligatorio |
+| `right` | `float` | obligatorio |
+| `bottom` | `float` | obligatorio |
+| `top` | `float` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `cut` | `bool` | `True` |
 
 ### `field_set` (edita)
 
@@ -1008,7 +1040,9 @@ Put a joint of ``property`` along the polyline ``vertices`` ([[x, y],
 ...]; spec 015): cut with the boundaries it crosses, as any boundary,
 and trimmed at the external one; its plus face on its left; its ends
 closed (its two faces one node there) or open (they part, where it
-reaches a free boundary or another joint); installed from stage
+reaches a free boundary or another joint); not given, an end is open
+where it reaches the external boundary and closed elsewhere (spec 042,
+D5); installed from stage
 ``install`` (the first by default) and slipping from ``slip`` (from its
 installation by default; elastic before). With ``xfem`` the mesh does not
 follow it: it cuts the elements (spec 031); its ends are then what the
@@ -1019,8 +1053,8 @@ geometry gives.
 | `property` | `str` | obligatorio |
 | `vertices` | `list` | obligatorio |
 | `project_id` | `str o None` | `None` |
-| `open_start` | `bool` | `False` |
-| `open_end` | `bool` | `False` |
+| `open_start` | `bool o None` | `None` |
+| `open_end` | `bool o None` | `None` |
 | `install` | `str o None` | `None` |
 | `slip` | `str o None` | `None` |
 | `name` | `str` | `''` |
@@ -1061,7 +1095,9 @@ horizontal, ``spacing`` (m) apart, one through ``origin`` ([x, y]); of
 infinite length (cut by the boundary) or ``length`` (m) with ``bridge``
 (m) between two of one line and the lines shifted by ``shift`` (a
 fraction of length + bridge). With no randomness: the same data, the
-same network. Its joints share its id (``joint_ungroup`` undoes it).
+same network. Its joints share its id (``joint_ungroup`` undoes it);
+their ends, without ``open_ends``, are open where they reach the external
+boundary and closed elsewhere (spec 042, D5).
 With ``xfem`` its joints cut the elements (spec 031).
 
 | Argumento | Tipo | Por defecto |
@@ -1075,7 +1111,7 @@ With ``xfem`` its joints cut the elements (spec 031).
 | `length` | `float o None` | `None` |
 | `bridge` | `float` | `0.0` |
 | `shift` | `float` | `0.0` |
-| `open_ends` | `bool` | `False` |
+| `open_ends` | `bool o None` | `None` |
 | `install` | `str o None` | `None` |
 | `slip` | `str o None` | `None` |
 | `xfem` | `bool` | `False` |
@@ -1120,7 +1156,9 @@ residual_cohesion, residual_phi, residual_tension, jrc, jcs (kPa), phi_r
 and max_angle (degrees, 70 by default: Barton and Choubey 1977), ssr
 (true: the strength reduction reduces it, the default). The defaults are
 those of the program of reference: kn 1e8 and ks 1e7 kPa/m, phi 35, JRC
-9, JCS 90000 kPa, phi_r 28. The heat (spec 035, D3): insulation ("none",
+9, JCS 90000 kPa, phi_r 28. max_closure (m; null, the default: kn
+constant): the largest closure of Bandis, and kn is then the stiffness
+with no stress (spec 042, D16). The heat (spec 035, D3): insulation ("none",
 the default: the joint does not insulate; "perfect": no heat crosses it;
 "conductance": it crosses through conductance, W/m2/C, no default), in
 the stages the joint is installed.
@@ -1133,6 +1171,31 @@ the stages the joint is installed.
 | `color` | `str o None` | `None` |
 | `criterion` | `str o None` | `None` |
 | `values` | `dict o None` | `None` |
+
+### `joint_shear_run`
+
+The direct shear of a joint property (spec 042, D18): it is first
+loaded to the normal stress ``sigma0`` (kPa, compression positive) with
+no shear; then ``legs``, a list of {"normal": "stress" or "opening",
+"normal_value", "shear", "steps"}: the total of the normal stress (kPa)
+or of the opening d_n (m, positive when it opens: constant volume), and
+of the slide d_s (m). ``level`` point (the law alone), element (two
+blocks with the joint between them) or both; ``element`` T3 or T6. The
+answer: sigma_n, tau, d_n, d_s, the plastic slip, the state (elastic,
+slipping, open) and whether it is on its residual, step by step, and with
+both levels their largest relative difference and whether the bench is
+good (<= 1e-8). ``path``: also as a CSV table in the model's units.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `property` | `str` | obligatorio |
+| `sigma0` | `float` | obligatorio |
+| `legs` | `list` | obligatorio |
+| `project_id` | `str o None` | `None` |
+| `level` | `str` | `'both'` |
+| `element` | `str` | `'T6'` |
+| `path` | `str o None` | `None` |
+| `overwrite` | `bool` | `False` |
 
 ### `joint_ungroup` (edita)
 
@@ -1319,7 +1382,8 @@ psi degrees; tension kPa, none = no limit; residual_cohesion,
 residual_phi, residual_tension), drucker_prager (cohesion, phi, psi;
 fit plane_strain, outer or inner) or hoek_brown (sigma_ci kPa; mb, s, a
 or gsi, mi, disturbance; mg; residual_mb, residual_s, residual_a or
-residual_gsi). ``clear``: parameters to set back to none. ``ssr``:
+residual_gsi; tension kPa, a cut-off sigma_1 <= tension, none = the
+criterion's own, s sigma_ci / mb, spec 042, D31). ``clear``: parameters to set back to none. ``ssr``:
 whether the strength reduction reduces it (true by default; an elastic
 material is never reduced; Hoek-Brown cannot be, spec 009, D9).
 sat_unit_weight (kN/m3) and use_sat_unit_weight: the unit weight below a
@@ -1328,10 +1392,14 @@ gravitational field with the real surface (spec 010, D6). Its water is
 hydraulic_set's. power_curve (spec 020, D8, D9): tau = pc_a (sigma_n +
 pc_d)^pc_b (kPa; 1/2 < pc_b <= 1), and pc_dilation, the dilatancy ratio r
 (psi = r phi of the tangent, 0 to 1, 0 by default). ``variations`` (spec
-020, D13): [{"parameter": "E" or "cohesion", "reference": "datum" or
-"layer_top", "datum": elevation (datum only), "rate": per metre of depth,
-"cutoff": a maximum (a minimum if the rate is negative) or none}], the
-material's value at the reference; [] takes them away. anisotropic
+020, D13): [{"parameter": "E" or "cohesion", "reference": "datum",
+"layer_top" or "slope_distance" (the depth is the shortest distance to the
+ground surface, spec 042, D32), "datum": elevation (datum only), "rate":
+per metre of depth, "cutoff": a maximum (a minimum if the rate is
+negative) or none}], the material's value at the reference; or
+{"parameter", "reference": "table", "table": [[elevation, value], ...]},
+growing elevations, linear between them and constant outside, which does
+not use the material's own value; [] takes them away. anisotropic
 (spec 022, D2-D8): elastic with no E and nu (they are cleared when the
 law is set); aniso_kind transverse (e1, e2, nu12, nu13, g12; plane of
 isotropy 1-3) or orthotropic (also e3, nu23), kPa, nu_ij = -eps_j/eps_i
@@ -1344,14 +1412,17 @@ of unloading-reloading), dc_n (exponent), dc_rf (failure ratio, 0 to 1),
 dc_ef (kPa, the modulus past failure and with sigma_3 <= 0), dc_pa (kPa,
 101.325 by default); dc_poisson constant (nu, the material's) or bulk
 (dc_kb, dc_m: B = Kb pa (sigma_3/pa)^m, Duncan et al. 1980; nu is
-cleared). cam_clay (spec 023): modified Cam-Clay with no E (it is cleared
+cleared); dc_dphi (degrees, 0 by default), what phi falls for ten times
+the confining pressure, phi then the one at pa, only with cohesion 0
+(Duncan et al. 1980, Eq. 12). cam_clay (spec 023): modified Cam-Clay with no E (it is cleared
 when the law is set): cc_m (M, the slope of the critical state line),
 cc_lambda and cc_kappa (the slopes of the virgin and swelling lines in
 v - ln p'), cc_n (N, the specific volume of the virgin line at p' =
-cc_pref, kPa, 1 by default); cc_shear g (cc_g, kPa, constant) or nu (the
-material's nu, constant); cc_initial ocr (cc_ocr = p_c/p' at each point)
+cc_pref, kPa, 1 by default); cc_shear g (cc_g, kPa, constant), nu (the
+material's nu, constant) or ratio (cc_g_ratio, G / p_c, G following the
+size of the yield surface); cc_initial ocr (cc_ocr = p_c/p' at each point)
 or pc (cc_pc, the preconsolidation pressure, kPa). Setting the law or the
-form g clears nu; the form nu clears cc_g; each initial surface clears
+form g or ratio clears nu; each form clears the value of the others; each initial surface clears
 the other's value. strain_hardening (spec 024): the hardening-softening
 Mohr-Coulomb of Vermeer and de Borst (1984), with E and nu; sh_psi, the
 limit dilatancy (degrees); sh_hardening source (sh_phi, the limit
@@ -1436,6 +1507,7 @@ property do not act: strength only).
 | `dc_poisson` | `str o None` | `None` |
 | `dc_kb` | `float o None` | `None` |
 | `dc_m` | `float o None` | `None` |
+| `dc_dphi` | `float o None` | `None` |
 | `cc_m` | `float o None` | `None` |
 | `cc_lambda` | `float o None` | `None` |
 | `cc_kappa` | `float o None` | `None` |
@@ -1443,6 +1515,7 @@ property do not act: strength only).
 | `cc_pref` | `float o None` | `None` |
 | `cc_shear` | `str o None` | `None` |
 | `cc_g` | `float o None` | `None` |
+| `cc_g_ratio` | `float o None` | `None` |
 | `cc_initial` | `str o None` | `None` |
 | `cc_ocr` | `float o None` | `None` |
 | `cc_pc` | `float o None` | `None` |
@@ -1835,8 +1908,11 @@ yielded.
 ### `link_forces`
 
 The axial links in a stage (spec 016, D6, D8): the geosynthetics (a
-liner or the liner of an interface) and the tips of the piles, by their
-OWNER (the liners, then the interfaces, then the piles), each link
+liner or the liner of an interface), the tips of the piles and the static
+springs (N = k times the displacement along +x or +y since it was
+installed, in their strain; the ground gets -N: spec 042, D14), by their
+OWNER (the liners, the interfaces, the piles, then each kx and ky of the
+springs in the order of the conditions), each link
 along it: its ends, their distance along it (m), N (kN/m, TENSION
 POSITIVE, per metre out of the plane; a pile's tip in compression is
 negative, times the spacing per pile), the strain, its state (elastic,

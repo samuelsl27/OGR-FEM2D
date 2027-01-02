@@ -738,7 +738,8 @@ class HistoryPointsDialog(QDialog):
         lay = QVBoxLayout(self)
         lay.addWidget(_note(tr("Every step of a dynamic stage keeps, at these points, the "
                                "displacement, the velocity, the acceleration, the stresses and "
-                               "the strains. They are given before computing.")))
+                               "the strains; at a point on a liner, its N, V and M too. They are "
+                               "given before computing.")))
         self.table = QTableWidget(0, 3)
         m = model()
         self.table.setHorizontalHeaderLabels([units.titled(m, "x", "length"),

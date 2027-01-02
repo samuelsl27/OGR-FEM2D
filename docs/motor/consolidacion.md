@@ -59,7 +59,7 @@ solver lo dice.
 | El exceso entre fases | Por nudo y por punto. Un elemento acoplado toma el de sus nudos; uno activo que no se acopla conserva el de sus puntos (congelado), y su fuerza ∫Bᵀ m pₑ es carga de la fase; uno que entra (un relleno), sin exceso, y un nudo que entra, con exceso nulo |
 | El solver | Sin búsqueda lineal ni camino regularizado en una fase acoplada (D12); la escala del residuo, la carga de la fase o, si solo disipa, ‖Q p₀‖; una fase que dura nunca se salta por tener los datos de la anterior |
 | La factorización | SuperLU (pivota). En una fase acoplada se guarda la última: una matriz igual, valor a valor (una fase elástica con pasos iguales), no se factoriza otra vez; la elástica de la fase se monta con la tangente de la variante y se factoriza solo si un escalón sin tiempo la pide (v0.0.77: los mismos bits, el caso 048 de 97 s a 32 s) |
-| Juntas | Una junta entre elementos acoplados es impermeable (cada cara su presión); con ley plástica junto a un elemento acoplado, se niega (`joint_coupled`, D13) |
+| Juntas | Una junta entre elementos acoplados es impermeable (cada cara su presión); con resistencia, lleva dentro la media del exceso de sus dos caras y su ley actúa sobre la tracción efectiva (spec 042, D26; `juntas.md`). Una elástica sigue en totales (spec 036, D4; el cierre del caso 094) |
 
 ## Con juntas XFEM (spec 036, D4)
 

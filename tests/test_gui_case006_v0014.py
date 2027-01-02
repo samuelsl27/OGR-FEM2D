@@ -62,7 +62,7 @@ def _draw_case_006(w):
     w.view.resize(800, 600)
     w.view.show_extent(-3.0, -3.0, 4.0, 3.0)     # the strip, 1 m, many pixels long
     # the strip, in 8 divisions
-    w.ask_int = lambda *_a: 8
+    w.ask_divisions = lambda: (8, 1.0)
     w.actions_by_key["segment_divisions"].trigger()
     w.tools.clicked(0.5, 0.0, LEFT)
     w.tools.key(Qt.Key.Key_Escape)
@@ -89,6 +89,10 @@ def _draw_case_006(w):
     w.actions_by_key["restrain_x"].trigger()
     w.tools.clicked(0.0, -100.0, LEFT)
     w.tools.key(Qt.Key.Key_Escape)
+    # the base and the surface as the case has them: fixed in x and y by default
+    # (a new model is born with the sides and the base since the v0.0.213)
+    w.ask_choice = lambda *_a: [md.SIDES_BASE, *md.RESTRAINTS].index(md.XY)
+    w.actions_by_key["default_restraint"].trigger()
     # the strip load, 1 MPa normal
     loads = w.load_dialog("distributed")
     loads.magnitude.box.setValue(1.0)

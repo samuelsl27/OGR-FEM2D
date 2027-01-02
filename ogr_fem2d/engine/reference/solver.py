@@ -306,6 +306,7 @@ from . import element_t3 as t3
 from . import element_t6 as t6
 from . import drucker_prager as dp
 from . import hoek_brown as hb
+from . import hoek_brown_tension as hbt
 from . import mohr_coulomb as mc
 from . import power_curve as pcv
 from . import anisotropic as an
@@ -1030,7 +1031,7 @@ def _elastic_of(model: Model, free, factorise, variant=None, g=None):
            tuple(model.elements), model.full_integration, model.cut, model.beams, model.n_extra, model.bolts,
            tuple((j.minus, j.plus, j.start, j.end, j.law.kn, j.law.ks, j.scale,
                   getattr(j, "shapes", ())) for j in model.joints),
-           model.infinites, tuple((k.a, k.b, k.direction, k.length, k.law.stiffness)
+           model.infinites, tuple((k.a, k.b, k.direction, k.length, k.law.stiffness, k.ground)
                                   for k in model.links),
            model.coupling,
            None if model.point_laws is None else tuple(an.elastic_key(law)
@@ -1239,7 +1240,7 @@ def _laws_with_tables(model: Model, points) -> tuple | None:
 LAWS = {law.KIND: law for law in (Elastic, mc.MohrCoulomb, dp.DruckerPrager, hb.HoekBrown,
                                    pcv.PowerCurve, an.Anisotropic, dc.DuncanChang,
                                    ccl.ModifiedCamClay, shl.StrainHardening, jrk.JointedRock,
-                                   hsl.HardeningSoil)}
+                                   hsl.HardeningSoil, hbt.HoekBrownTension)}
 
 
 def _material_of(row):
@@ -1366,6 +1367,12 @@ class _StructuresUpdate:
         self.forces, self.values = forces, values
         self.states = tuple(None if part is None else part.states
                             for part in (beams, bolts, joints, infinites, links, coupling))
+
+    @property
+    def beam_results(self):
+        """The results of the points of every beam (None with no beams):
+        what the histories of a liner are taken from (spec 042, D21)."""
+        return None if self.beams is None else self.beams.results
 
     @property
     def plastic(self) -> bool:
@@ -1829,7 +1836,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
     # 022, D30: Duncan-Chang): the first correction of every step, and every
     # later one, factorise the variant's tangent, as in a coupled stage
     stress_dependent = any(getattr(law, "stress_dependent", False)
-                           for law in (tuple(model.materials) + tuple(model.point_laws or ())))
+                           for law in (tuple(model.materials) + tuple(model.point_laws or ())
+                                       + tuple(j.law for j in model.joints)))   # spec 042, D16
     # the dynamics (spec 028), made below once the forces of the start are known
     moving_mass: list = [None]
 
@@ -2223,7 +2231,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         pending = schedule()
         factor, number, repeats = 0.0, 0, 0
         if dynamics is not None and observe is not None:
-            observe(moving_mass[0].t, displacement, moving_mass[0], converged)
+            observe(moving_mass[0].t, displacement, moving_mass[0], converged, None)
         while pending:
             number += 1
             searched_before = searched[0]
@@ -2301,7 +2309,8 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
             if dynamics is not None:
                 moving_mass[0].accept(du)
                 if observe is not None:
-                    observe(moving_mass[0].t, displacement, moving_mass[0], converged)
+                    observe(moving_mass[0].t, displacement, moving_mass[0], converged,
+                            None if beams is None else beam_last[0].beam_results)
         return displacement, converged, plastic, converged_states, modes, repeats, number
 
     def finished(displacement, converged, plastic, converged_states, modes, repeats,

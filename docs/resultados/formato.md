@@ -266,6 +266,7 @@ Spec 009, D14. Sin cambiar `format_version`: un archivo sin él se lee como ante
 | `reduced_elements`, `elastic_elements` | los elementos con la resistencia reducida (con los elementos junta y, desde la v0.0.192, los tramos de las juntas XFEM) y los que dejaron elásticos las áreas |
 | `n_trials` | las pruebas de la tabla: las del camino de la búsqueda, en su orden |
 | `max_iterations`, `material_changes` | desde la v0.0.186: las iteraciones permitidas por incremento en la fase del SSR y cuántos elementos cambian de ley en ella (spec 038, D28, D31) |
+| `fixed_surface` | desde la v0.0.213: los tramos de la superficie del terreno que una restricción sujeta en la fase del SSR, `[[[x, y], [x, y], "x"/"y"/"xy"], …]` en JSON (spec 042, D3) |
 
 `/ssr/trials/NNNN` (desde `0000`), una por prueba. Sus atributos:
 - `factor`, `converged`, `solved` (si se resolvió; una prueba que no cambia nada no se resuelve);

@@ -48,6 +48,7 @@ from .reference.bolt import BoltSection
 from .reference.drucker_prager import FITS, DruckerPrager
 from .reference.elastic import Elastic
 from .reference.hoek_brown import HoekBrown
+from .reference.hoek_brown_tension import HoekBrownTension, hoek_brown_tension_problems
 from .reference.joint import JointLaw
 from .reference.link import LinkLaw
 from .reference.mohr_coulomb import MohrCoulomb
@@ -172,6 +173,7 @@ POINT_PARAMETERS = {
     MohrCoulomb: ("young", "cohesion", "tension", "residual_tension"),
     DruckerPrager: ("young", "cohesion"),
     HoekBrown: ("young",),
+    HoekBrownTension: ("young",),
     PowerCurve: ("young", "d"),
 }
 
@@ -361,12 +363,14 @@ class Link:
     """An axial link (spec 016, D6): between nodes ``a`` and ``b`` along the
     unit ``direction`` (from a to b), of ``length`` (that of a to b; 1 when
     they are at one place, its strain then an opening); its law, an index
-    into ``EngineModel.link_laws``."""
+    into ``EngineModel.link_laws``; ``ground`` (spec 042, D14): a spring to
+    the ground at one node, a = b."""
     a: int
     b: int
     direction: tuple[float, float]
     length: float
     law: int
+    ground: bool = False
 
 
 @dataclass(frozen=True)
@@ -687,7 +691,7 @@ RULES = (
     "joint_law", "joint", "joint_axisymmetric", "joints_active",
     "joint_face", "infinite", "infinite_axisymmetric", "infinite_inactive",
     "link_law", "link", "links_active", "link_node",
-    "coupling", "coupling_element", "joint_coupled",
+    "coupling", "coupling_element",
     "seismic", "point_values", "anisotropic", "duncan_chang", "cam_clay",
     "strain_hardening", "jointed_rock", "hardening_soil", "dynamic",
     "thermal_strain", "xfem",
@@ -989,6 +993,9 @@ def _law_problems(m: EngineModel, law, unit_weight: float, where: str, add) -> N
         for why in (drucker_prager_problems(law) if isinstance(law, DruckerPrager)
                     else hoek_brown_problems(law)):
             add("material", where, why)
+    if isinstance(law, HoekBrownTension) and not hoek_brown_problems(law):
+        for why in hoek_brown_tension_problems(law):
+            add("material", where, why)
     if isinstance(law, DruckerPrager):
         _validated(m, "DruckerPrager", where, add)
     if isinstance(law, PowerCurve):
@@ -1076,9 +1083,7 @@ def coupled_elements(m: EngineModel, i: int) -> tuple[bool, ...]:
 def _coupling_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
     """The pore water of a stage (spec 019): a duration finite and >= 0,
     theta in [1/2, 1], drained nodes that exist; the coupled elements, six-
-    node triangles; a consolidation with some porous element; no joint of a
-    plastic law next to a coupled element (D13: its strength would act on the
-    total stress); the unit weight of the water > 0."""
+    node triangles; a consolidation with some porous element; the unit weight of the water > 0."""
     if not (_finite(s.duration) and s.duration >= 0.0):
         add("coupling", "duration", f"duration {s.duration!r} is not a number >= 0")
         return
@@ -1147,30 +1152,6 @@ def _coupling_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
                                             "spec 019, D3)")
     if not (_finite(m.water_unit_weight) and m.water_unit_weight > 0.0):
         add("coupling", "model", "the unit weight of the water needs to be > 0")
-    inst = joints_active(s, len(m.joints))
-    for j, jt in enumerate(m.joints):
-        if not inst[j] or not (0 <= jt.law < len(m.joint_laws)):
-            continue
-        if m.joint_laws[jt.law].criterion == _joint.ELASTIC:
-            continue
-        if any(e is not None and isinstance(e, int) and 0 <= e < len(coupled) and coupled[e]
-               for e in jt.elements):
-            add("joint_coupled", f"joint {j}",
-                "a joint of a plastic law next to an element coupled to its pore water: its "
-                "strength would act on the total stress (spec 019, D13)")
-    # the stretches of the XFEM joints too (spec 036, D4)
-    inst = xfem_active(s, m.n_xfem_joints)
-    for k, sg in enumerate(m.xfem_segments):
-        if not (isinstance(sg.joint, int) and 0 <= sg.joint < len(inst) and inst[sg.joint]
-                and 0 <= sg.law < len(m.joint_laws)):
-            continue
-        if m.joint_laws[sg.law].criterion == _joint.ELASTIC:
-            continue
-        if any(isinstance(e, int) and 0 <= e < len(coupled) and coupled[e]
-               for e in (sg.minus_element, sg.plus_element)):
-            add("joint_coupled", f"XFEM stretch {k}",
-                "an XFEM joint of a plastic law next to an element coupled to its pore water: "
-                "its strength would act on the total stress (spec 019, D13; spec 036, D4)")
 
 
 def _beam_problems(m: EngineModel) -> list[Problem]:
@@ -1506,6 +1487,9 @@ def _link_problems(m: EngineModel) -> list[Problem]:
         if not (_finite(lk.length) and lk.length > 0.0):
             add("link", where, "its length is a number above 0")
             continue
+        if lk.ground != (lk.a == lk.b):
+            add("link", where, "a spring to the ground has one node, and only it")
+            continue
         (xa, ya), (xb, yb) = m.nodes[lk.a], m.nodes[lk.b]
         d = math.hypot(xb - xa, yb - ya)
         if d > 1e-12 * max(1.0, abs(xa), abs(ya)):
@@ -1570,8 +1554,6 @@ def _xfem_problems(m: EngineModel) -> list[Problem]:
             add("xfem", where, "a node that does not exist")
         if math.dist(sg.start, sg.end) <= 0.0:
             add("xfem", where, "no length")
-    if m.infinites:
-        add("xfem", "model", "XFEM joints with infinite elements: out of spec 031 (D1)")
     if m.bolts:
         add("xfem", "model", "XFEM joints with bolts: out of spec 031 (D1)")
     copied = {n for a, b, _j in m.xfem_separated for n in (a, b)}
@@ -1579,6 +1561,9 @@ def _xfem_problems(m: EngineModel) -> list[Problem]:
                                                           for n in (lk.a, lk.b)}):
         add("xfem", "model", "a liner or a link on a node an XFEM joint separates: out of "
                              "spec 031 (D1)")
+    if copied & {n for f in m.infinites for n in f.nodes}:
+        add("xfem", "model", "an XFEM joint reaches the infinite boundary: end it inside the model "
+                             "(spec 042, D23; beyond the boundary the ground is whole)")
     for a, b, j in m.xfem_separated:
         if not (all(isinstance(n, int) and 0 <= n < n_nodes for n in (a, b))
                 and isinstance(j, int) and 0 <= j < m.n_xfem_joints):
@@ -1601,25 +1586,19 @@ def segments_on(m: EngineModel, s: Stage) -> tuple[bool, ...]:
 
 
 def _xfem_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
-    """The XFEM joints of a stage (spec 031, D1, D9): one flag per joint; no
-    thermal strain with them (spec 036, D7: the water, the coupling and the
-    dynamics are fine since spec 036)."""
+    """The XFEM joints of a stage (spec 031, D1, D9): one flag per joint; no free
+    field on a side they cut (spec 042, D25)."""
     if not (m.cut_elements or m.xfem_segments or m.n_xfem_joints):
         return
     if s.xfem_active is not None and len(s.xfem_active) != m.n_xfem_joints:
         add("xfem", "XFEM joints", f"{len(s.xfem_active)} flags for {m.n_xfem_joints} XFEM joints")
-    if s.thermal_strains is not None and any(s.thermal_strains):
-        add("xfem", "XFEM joints", "XFEM joints with a thermal strain: out of spec 036 (D7)")
     d = getattr(s, "dynamic", None)
     if d is not None and m.cut_elements:
-        sides = [(a.element, "a boundary that absorbs") for a in d.absorbing]
-        sides += [(e, "a free field") for f in d.free_fields for e, _side in f.sides]
-        sides += [(w.element, "a dynamic input") for w in d.inputs]
-        sides += [(f.element, "a dynamic force on a side") for f in d.side_forces]
-        for e, what in sides:
-            if isinstance(e, int) and m.cut(e) is not None:
-                add("xfem", f"element {e}", f"{what} on a side of an element an XFEM joint cuts: "
-                                            "out of spec 036 (D6)")
+        for e in {e for f in d.free_fields for e, _side in f.sides}:
+            if isinstance(e, int) and 0 <= e < len(m.elements) and m.cut(e) is not None:
+                add("xfem", f"element {e}", "a free field on a side of an element an XFEM joint "
+                                            "cuts: its column is ground without joints; end the "
+                                            "joint inside the model (spec 042, D25)")
 
 
 def links_active(s: Stage, n: int) -> tuple[bool, ...]:

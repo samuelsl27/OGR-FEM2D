@@ -312,13 +312,13 @@ class TestTheRules:
         m = _xfem.patch(_xfem.square([OBLIQUE], 3))
         assert "xfem" in self._rules(replace(m, analysis=em.AXISYMMETRIC))
 
-    def test_a_thermal_strain_is_refused_and_water_is_not(self):
-        # spec 036, D5 and D7: the water is fine since spec 036; a thermal strain is not
+    def test_neither_the_water_nor_a_thermal_strain_is_refused(self):
+        # the water, since spec 036 (D5); a thermal strain, since spec 042 (D24)
         m = _xfem.patch(_xfem.square([OBLIQUE], 3))
         wet = replace(m, stages=(replace(m.stages[0], pore_pressures=(0.0,) * m.n_points),))
         assert "xfem" not in self._rules(wet)
         hot = replace(m, stages=(replace(m.stages[0], thermal_strains=(1e-4,) * m.n_points),))
-        assert "xfem" in self._rules(hot)
+        assert "xfem" not in self._rules(hot)
 
     def test_a_valid_model_passes(self):
         assert not self._rules(_xfem.patch(_xfem.square([OBLIQUE, FALLING], 6)))

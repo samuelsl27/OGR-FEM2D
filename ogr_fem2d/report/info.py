@@ -56,7 +56,7 @@ from ogr_core.messages import as_nested
 
 from ..engine.reference.anisotropic import ELASTIC_LAWS
 from ..model import model as md
-from ..model import translate
+from ..model import terrain, translate
 from ..model.report_messages import part, say, thermal_warnings, word
 
 
@@ -168,7 +168,8 @@ def _boundaries(m, u) -> Section:
     rows = []
     for b in m.boundaries:
         arcs = sum(1 for s in b.segments if s.arc is not None)
-        divided = [f"{s.index}: {s.divisions}" for s in b.segments if s.divisions is not None]
+        divided = [f"{s.index}: {s.divisions}" + (f" × {_n(s.growth)}" if s.growth != 1.0 else "")
+                   for s in b.segments if s.divisions is not None]
         args = {"kind": word(b.kind), "closed": word("closed" if b.closed else "open"),
                 "vertices": len(b.vertices), "arcs": arcs}
         text = (say("fem.report.boundary.divided", divisions="; ".join(divided), **args)
@@ -225,10 +226,11 @@ def _law(mat, u) -> list:
     elif mat.law == md.HOEK_BROWN:
         if mat.gsi is not None:
             law = say("fem.report.law.hoek_brown.gsi", sigma_ci=stress(mat.sigma_ci),
-                      gsi=_n(mat.gsi), mi=_n(mat.mi), d=_n(mat.disturbance), mg=_n(mat.mg))
+                      gsi=_n(mat.gsi), mi=_n(mat.mi), d=_n(mat.disturbance), mg=_n(mat.mg),
+                      tension=stress(mat.tension))
         else:
             law = say("fem.report.law.hoek_brown", sigma_ci=stress(mat.sigma_ci), mb=_n(mat.mb),
-                      s=_n(mat.s), a=_n(mat.a), mg=_n(mat.mg))
+                      s=_n(mat.s), a=_n(mat.a), mg=_n(mat.mg), tension=stress(mat.tension))
         if mat.residual_gsi is not None:
             residual = say("fem.report.law.hoek_brown.residual_gsi", gsi=_n(mat.residual_gsi))
         elif mat.residual_mb is not None:
@@ -247,10 +249,14 @@ def _law(mat, u) -> list:
                    if mat.dc_poisson == md.DC_BULK
                    else say("fem.report.law.duncan_chang.constant", nu=_n(mat.nu)))
         law = say("fem.report.law.duncan_chang", k=_n(mat.dc_k), kur=_n(mat.dc_kur),
-                  n=_n(mat.dc_n), rf=_n(mat.dc_rf), c=stress(mat.cohesion), phi=_n(mat.phi),
+                  n=_n(mat.dc_n), rf=_n(mat.dc_rf), c=stress(mat.cohesion),
+                  phi=_n(mat.phi) + (f" - {_n(mat.dc_dphi)} log10(sigma_3/pa)" if mat.dc_dphi
+                                     else ""),
                   pa=stress(mat.dc_pa), ef=stress(mat.dc_ef), poisson=poisson)
     elif mat.law == md.CAM_CLAY:
         shear = (say("fem.report.law.cam_clay.nu", nu=_n(mat.nu)) if mat.cc_shear == md.CC_NU
+                 else say("fem.report.law.cam_clay.ratio", ratio=_n(mat.cc_g_ratio))
+                 if mat.cc_shear == md.CC_RATIO
                  else say("fem.report.law.cam_clay.g", g=stress(mat.cc_g)))
         initial = (say("fem.report.law.cam_clay.pc", pc=stress(mat.cc_pc))
                    if mat.cc_initial == md.CC_PC
@@ -297,13 +303,17 @@ def _where(c, u):
 
 
 def _conditions_loads(m, u) -> Section:
-    rows = [(say("fem.report.default_external"), m.default_restraint)]
+    rows = [(say("fem.report.default_external"), word(terrain.default_word(m)))]
     for k, c in enumerate(m.conditions):
         label = (say("fem.report.condition_named", n=k, name=c.name) if c.name
                  else say("fem.report.condition", n=k))
         if c.kind == md.DISPLACEMENT:
             what = say("fem.report.imposed", where=_where(c, u), ux=u(c.ux, Q.LENGTH),
                        uy=u(c.uy, Q.LENGTH), factors=_stages_row(m, [_n(f) for f in c.factors]))
+        elif c.kind == md.SPRING:
+            what = say("fem.report.spring", where=_where(c, u), kx=u(c.kx, Q.STIFFNESS),
+                       ky=u(c.ky, Q.STIFFNESS),
+                       active=_stages_row(m, [_yes(a) for a in c.active]))
         else:
             what = say("fem.report.restraint", where=_where(c, u), kind=c.kind,
                        active=_stages_row(m, [_yes(a) for a in c.active]))
@@ -750,7 +760,8 @@ def _liners(m: md.Model, u, opened) -> Section | None:
     """The liners (spec 013): their properties, where each is and in which
     stages, and, with results, the largest forces of each in every stage
     (N compression positive) and how many of its beams yielded."""
-    if not m.liners and not m.liner_properties:
+    if not m.liners and not m.liner_properties and not any(
+            c.kind == md.SPRING for c in m.conditions):
         return None
     rows = []
     for p in m.liner_properties:
@@ -885,6 +896,8 @@ def _joints(m: md.Model, u, opened) -> Section | None:
                         f"phi_max {_n(p.max_angle)}, psi {_n(p.psi)}")
         else:
             strength = "-"
+        if p.max_closure is not None:
+            strength += f"; max closure {_n(p.max_closure)} m (Bandis)"
         rows.append((say("fem.report.joint_property",
                          property=f"{p.id}" + (f" ({p.name})" if p.name else "")),
                      say("fem.report.joint_property.value", criterion=p.criterion,
@@ -1123,7 +1136,7 @@ def ssr_warnings(s, u) -> list:
     """What the factor may owe to something else than the failure of the
     ground (spec 038, D25, D28, D31; rule 12), as rows of the report: the
     cap of iterations, a single element, a change of materials in the
-    stage. Empty for the results of before the v0.0.186."""
+    stage, a surface of the ground that is held (spec 042, D3). Empty for the results of before the v0.0.186."""
     rows = []
     if s.by_the_cap:
         rows.append((say("fem.report.ssr.by_the_cap"),
@@ -1136,6 +1149,10 @@ def ssr_warnings(s, u) -> list:
     if s.material_changes:
         rows.append((say("fem.report.ssr.material_changes"),
                      say("fem.report.ssr.material_changes.value", elements=s.material_changes)))
+    for p, q, held in s.fixed_surface:
+        rows.append((say("fem.report.ssr.fixed_surface"),
+                     say("fem.report.ssr.fixed_surface.value", start=u.point(p), end=u.point(q),
+                         held=" ".join(held))))
     return rows
 
 

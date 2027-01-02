@@ -33,7 +33,9 @@ STANDARD_G = 9.81
 #: the channels of a history, in the order they are kept (D20): the displacement, the
 #: velocity and the acceleration, the stresses (tension positive) and the strains
 CHANNELS = ("ux", "uy", "vx", "vy", "ax", "ay", "sxx", "syy", "szz", "sxy",
-            "exx", "eyy", "ezz", "gxy")
+            "exx", "eyy", "ezz", "gxy", "n", "v", "m")
+#: the channels from this one on are those of a liner (spec 042, D21)
+LINER_FIRST = 14
 
 
 # ------------------------------------------------------------------- the input
@@ -111,10 +113,13 @@ class FreeField:
 
 @dataclass(frozen=True)
 class Record:
-    """A point whose history is kept (D20, D22), in its element."""
+    """A point whose history is kept (D20, D22), in its element; and, for a
+    point on a liner, the beams it is on (spec 042, D21): (beam, its place
+    from the first node, 0, to the last, 1), two at a node between two."""
     element: int
     x: float
     y: float
+    beams: tuple[tuple[int, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -278,6 +283,10 @@ def dynamic_problems(m, i: int, s, add) -> None:
                                         [m.nodes[n] for n in m.elements[r.element]], r.x, r.y)
             except ValueError as err:
                 add("dynamic", f"history in element {r.element}", str(err))
+        for j, at in r.beams:
+            if not (0 <= j < len(m.beams) and _finite(at) and 0.0 <= at <= 1.0):
+                add("dynamic", f"history in element {r.element}",
+                    f"beam {j} at {at}: a beam of the model and a place from 0 to 1")
     slaves = set()
     for a, b in s.tied:
         if not (node_ok(a, "tie") and node_ok(b, "tie")):
@@ -450,7 +459,18 @@ def build(m, i: int, stage, active, local_dof: dict, n_dofs: int, beams, stresse
 
     def absorb(e: int, side: int, medium=None) -> None:
         nodes = _side_nodes(m, e, side)
-        z = dy.side_matrix([m.nodes[n] for n in nodes], *impedance(e, medium), axi)
+        xy = [m.nodes[n] for n in nodes]
+        if m.cut(e) is None:
+            z = dy.side_matrix(xy, *impedance(e, medium), axi)
+        else:
+            # a side a joint crosses (spec 042, D25): part by part, on its copies
+            from .analysis import cut_side
+            stretches = cut_side(m, e, side)
+            nodes = list(dict.fromkeys(n for ns, _s0, _s1 in stretches for n in ns))
+            z = np.zeros((2 * len(nodes), 2 * len(nodes)))
+            for ns, s0, s1 in stretches:
+                k = [2 * nodes.index(n) + c for n in ns for c in (0, 1)]
+                z[np.ix_(k, k)] += dy.side_matrix(xy, *impedance(e, medium), axi, s0, s1)
         at = [local_dof[2 * n + c] for n in nodes for c in (0, 1)]
         blocks.append((at, z))
         side_blocks[(e, side)] = (nodes, at, z)
@@ -473,9 +493,16 @@ def build(m, i: int, stage, active, local_dof: dict, n_dofs: int, beams, stresse
         push(f.function, FORCE, [local_dof[2 * f.node], local_dof[2 * f.node + 1]], (f.fx, f.fy))
     for f in d.side_forces:
         nodes = _side_nodes(m, f.element, f.side)
-        forces = loads.edge_forces([m.nodes[n] for n in nodes], f.start, f.end, f.normal, axi)
-        push(f.function, FORCE, [local_dof[2 * n + c] for n in nodes for c in (0, 1)],
-             [x for pair in forces for x in pair])
+        xy = [m.nodes[n] for n in nodes]
+        if m.cut(f.element) is None:
+            parts = [(nodes, loads.edge_forces(xy, f.start, f.end, f.normal, axi))]
+        else:
+            from .analysis import cut_side
+            parts = [(ns, loads.stretch_forces(xy, s0, s1, f.start, f.end, f.normal, axi))
+                     for ns, s0, s1 in cut_side(m, f.element, f.side)]
+        for ns, forces in parts:
+            push(f.function, FORCE, [local_dof[2 * n + c] for n in ns for c in (0, 1)],
+                 [x for pair in forces for x in pair])
     for w in d.inputs:
         nodes, at, z = side_blocks[(w.element, w.side)]
         times = 1.0 if w.outcrop else 2.0
@@ -586,7 +613,8 @@ class Recorder:
     """Hears every step converged (solver.solve_stage, ``observe``): the
     histories of the records and the largest values of every dof."""
 
-    def __init__(self, m, stage, active, local_dof, start_displacement, per: int):
+    def __init__(self, m, stage, active, local_dof, start_displacement, per: int,
+                 beam_ends=None):
         self.axi = m.analysis == AXISYMMETRIC
         self.start = np.asarray(start_displacement, dtype=float)
         n = len(self.start)
@@ -594,6 +622,10 @@ class Recorder:
         self.times: list[float] = []
         self.rows: list[np.ndarray] = []
         self.points = []
+        # (beams, results) -> {beam: its (N, V, M, N, V, M)}, of those asked
+        # and in the stage (spec 042, D21)
+        self.beam_ends = beam_ends
+        self.on_beams = [r.beams for r in stage.dynamic.records]
         # where the points of each active element start among those of the
         # system (a cut element has those of its parts: spec 036, D6)
         where, at = {}, 0
@@ -629,20 +661,31 @@ class Recorder:
                                 stress_weights(len(element), m.analysis, local,
                                                m.full_integration)))
 
-    def __call__(self, t: float, displacement, dynamics, stresses) -> None:
+    def __call__(self, t: float, displacement, dynamics, stresses, beams=None) -> None:
         u = self.start + displacement
         for k, x in enumerate((u, dynamics.v, dynamics.a)):
             np.maximum(self.largest[k], np.abs(x), out=self.largest[k])
         self.times.append(t)
         if not self.points:
             return
-        rows = np.empty((len(self.points), len(CHANNELS)))
+        # without a liner, no channels of one
+        asked = {j for on in self.on_beams for j, _at in on}
+        rows = np.empty((len(self.points), len(CHANNELS) if asked else LINER_FIRST))
         for k, (big_n, b, dofs, at, weights) in enumerate(self.points):
             rows[k, 0:2] = big_n @ u[dofs]
             rows[k, 2:4] = big_n @ dynamics.v[dofs]
             rows[k, 4:6] = big_n @ dynamics.a[dofs]
             rows[k, 6:10] = weights @ stresses[at]
             rows[k, 10:14] = b @ u[dofs].ravel()
+        rows[:, LINER_FIRST:] = np.nan
+        if asked and self.beam_ends is not None:
+            ends = self.beam_ends(asked, beams)
+            for k, on in enumerate(self.on_beams):
+                # between the ends of its beam, and the mean of two at a node
+                got = [(1.0 - at) * np.asarray(ends[j][:3]) + at * np.asarray(ends[j][3:])
+                       for j, at in on if j in ends]
+                if got:
+                    rows[k, LINER_FIRST:] = sum(got) / len(got)
         self.rows.append(rows)
 
     def records(self) -> np.ndarray:

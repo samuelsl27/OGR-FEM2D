@@ -136,6 +136,14 @@ class JointPropertiesDialog(Unapplied, QDialog):
                 edit = KeptEdit()
                 self.fields[key] = edit
                 box_form.addRow(_label(m, text, q), edit)
+            if title == "Stiffness":                                     # spec 042, D16
+                self.max_closure = KeptEdit()
+                self.max_closure.setPlaceholderText(tr("none: kn constant"))
+                self.max_closure.setToolTip(tr(
+                    "The closure the joint cannot go past. With it, kn is the stiffness with no "
+                    "stress and grows as the joint closes (Bandis, Lumsden and Barton, 1983): "
+                    "σ = kn δ / (1 − δ/δm)."))
+                box_form.addRow(_label(m, "Largest closure δm", Q.LENGTH), self.max_closure)
             right.addWidget(box)
         self.ssr = QCheckBox(tr("The strength reduction (SSR) reduces it"))
         right.addWidget(self.ssr)
@@ -212,7 +220,8 @@ class JointPropertiesDialog(Unapplied, QDialog):
         m = self._model()
         on = 0 <= k < len(m.joint_properties)
         for w in (self.name, self.colour, self.criterion, self.residual, self.ssr,
-                  self.delete_button, self.insulation, self.conductance, *self.fields.values()):
+                  self.delete_button, self.insulation, self.conductance, self.max_closure,
+                  *self.fields.values()):
             w.setEnabled(on)
         if not on:
             self.current = None
@@ -230,6 +239,7 @@ class JointPropertiesDialog(Unapplied, QDialog):
         self.ssr.setChecked(p.ssr)
         self.insulation.setCurrentIndex(max(self.insulation.findData(p.insulation), 0))
         self.conductance.setText("" if p.conductance is None else repr(p.conductance))
+        self.max_closure.setText(_shown(m, p.max_closure, Q.LENGTH))
         self._enable()
         self.mark()
 
@@ -280,6 +290,7 @@ class JointPropertiesDialog(Unapplied, QDialog):
                 out[key] = v
         out["residual"] = self.residual.isChecked() if self.residual.isEnabled() else False
         out["ssr"] = self.ssr.isChecked()
+        out["max_closure"] = _kept(m, self.max_closure.text(), Q.LENGTH)
         out["insulation"] = self.insulation.currentData()
         text = self.conductance.text().strip()
         if out["insulation"] == "conductance" and text:
@@ -341,7 +352,8 @@ class JointsDialog(QDialog):
         lay = QVBoxLayout(self)
         note = QLabel(tr("A joint is drawn with Boundaries > Add Joint and deleted with Boundaries > "
                          "Delete Joint. Closed ends: its two faces are one node there; open, "
-                         "where it reaches a free boundary or another joint. Before the stage it "
+                         "where it reaches a free boundary or another joint. A joint is drawn "
+                         "open where it reaches the external boundary. Before the stage it "
                          "slips from, it is elastic. XFEM: the mesh does not follow the joint, which "
                          "cuts the elements; its ends are then what the geometry gives (one inside "
                          "the material stops at the last side of an element it crosses)."))
@@ -462,8 +474,11 @@ class JointNetworksDialog(QDialog):
         form.addRow(tr("Length (%s; empty: infinite)") % length, self.length)
         form.addRow(tr("Bridge between two of a line (%s)") % length, self.bridge)
         form.addRow(tr("Shift from a line to the next (fraction)"), self.shift)
-        self.open_ends = QCheckBox(tr("Open ends"))
-        form.addRow(self.open_ends)
+        self.open_ends = QComboBox()                     # spec 042, D5
+        for text, value in ((tr("Open where they reach the external boundary"), None),
+                            (tr("All closed"), False), (tr("All open"), True)):
+            self.open_ends.addItem(text, value)
+        form.addRow(tr("Ends"), self.open_ends)
         self.xfem = QCheckBox(tr("XFEM: the mesh does not follow its joints (they cut the elements)"))
         form.addRow(self.xfem)
         stage_names = [s.name or s.id for s in m.stages]
@@ -519,7 +534,7 @@ class JointNetworksDialog(QDialog):
         self.length.setText("" if x.length is None else
                             units.number(units.to_user_value(m, x.length, Q.LENGTH), ".6g"))
         self.shift.setText(units.number(x.shift, ".6g"))
-        self.open_ends.setChecked(x.open_ends)
+        self.open_ends.setCurrentIndex((None, False, True).index(x.open_ends))
         self.xfem.setChecked(x.xfem)
 
     def arguments(self) -> dict:
@@ -534,7 +549,7 @@ class JointNetworksDialog(QDialog):
                 "origin": [length(self.x) or 0.0, length(self.y) or 0.0],
                 "length": length(self.length), "bridge": length(self.bridge) or 0.0,
                 "shift": read_number(self.shift.text() or "0"),
-                "open_ends": self.open_ends.isChecked(), "xfem": self.xfem.isChecked(),
+                "open_ends": self.open_ends.currentData(), "xfem": self.xfem.isChecked(),
                 "install": m.stages[self.install.currentIndex()].id,
                 "slip": m.stages[self.slip.currentIndex()].id}
 

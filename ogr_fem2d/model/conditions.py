@@ -10,7 +10,9 @@ For every stage:
    span conditions that act on it in that stage; a release (``free``)
    contributes nothing but says the segment has a condition. A segment of the
    external boundary that no acting condition covers takes the default
-   (``Model.default_restraint``, written in the model, rule 12).
+   (``Model.default_restraint``, written in the model, rule 12): the same on
+   every side, or the one of its laterals, its base and its surface
+   (``sides_base``, spec 042, D2; ``terrain``).
 2. **Each node** takes the union of the segments it lies on: corners and
    mid-side nodes of their chains in the mesh. So freeing a segment does not
    free the corner it shares with a restrained one (P14:82 of the interface
@@ -38,6 +40,7 @@ from __future__ import annotations
 
 from ..engine import model as em
 from . import model as md
+from . import terrain
 
 _FLAGS = {md.X: (True, False), md.Y: (False, True), md.XY: (True, True), md.FREE: (False, False),
           md.INFINITE: (False, False)}         # spec 016: the infinite elements hold it
@@ -96,7 +99,7 @@ def _active_nodes(ctx, active) -> set[int]:
 def stage_conditions(ctx, k: int, active) -> tuple[tuple, tuple]:
     m = ctx.model
     stage = m.stages[k]
-    external = next(b.id for b in m.boundaries if b.kind == md.EXTERNAL)
+    external = next(b for b in m.boundaries if b.kind == md.EXTERNAL)
     # 1. the segments
     said: dict[int, list[bool]] = {}
     for c in m.conditions:
@@ -106,7 +109,7 @@ def stage_conditions(ctx, k: int, active) -> tuple[tuple, tuple]:
         for s in ctx.segments_of_span(c.span):
             flags = said.setdefault(s, [False, False])
             flags[0], flags[1] = flags[0] or fx, flags[1] or fy
-    default = _FLAGS[m.default_restraint]
+    default = [_FLAGS[kind] for kind in terrain.default_kinds(m, external)]
     from . import dynamic as _dynamic
     replaced = _dynamic.replaced_segments(ctx, k)
     flags_of: dict[int, list[bool]] = {}
@@ -115,10 +118,11 @@ def stage_conditions(ctx, k: int, active) -> tuple[tuple, tuple]:
             continue
         if s in said:
             fx, fy = said[s]
-        elif any(b == external for b, _k in seg.origin):
-            fx, fy = default
         else:
-            continue
+            of = next((k for b, k in seg.origin if b == external.id), None)
+            if of is None:
+                continue
+            fx, fy = default[of]
         # 2. the nodes: the union of their segments
         for n in segment_nodes(ctx, s):
             flags = flags_of.setdefault(n, [False, False])
@@ -126,8 +130,8 @@ def stage_conditions(ctx, k: int, active) -> tuple[tuple, tuple]:
     # 3. the vertices
     at_vertex: dict[int, list[bool]] = {}
     for c in m.conditions:
-        if c.kind == md.DISPLACEMENT or c.vertex is None or not c.active[k]:
-            continue
+        if c.kind in (md.DISPLACEMENT, md.SPRING) or c.vertex is None or not c.active[k]:
+            continue                            # a spring holds nothing by itself (spec 042, D14)
         fx, fy = _FLAGS[c.kind]
         for n in ctx.nodes_of(c.vertex):
             flags = at_vertex.setdefault(n, [False, False])
@@ -177,6 +181,23 @@ def stage_conditions(ctx, k: int, active) -> tuple[tuple, tuple]:
                 "condition_conflict", f"stage {stage.id!r}, {_name(m, imposed[(n, comp)][1])}",
                 f"imposes u{'xy'[comp]} at node {n} {ctx.mesh.nodes[n]}, which a dynamic load "
                 "moves"))
+    for i, c in enumerate(m.conditions):
+        if c.kind != md.SPRING or not c.active[k]:
+            continue
+        n = ctx.node_of(c.vertex)
+        where = f"stage {stage.id!r}, {_name(m, i)}"
+        if n not in alive:
+            problems.append(em.Problem(
+                "condition_inactive", where,
+                f"a spring at {ctx.mesh.nodes[n]}, which has no active element in this stage: take "
+                "it out with its ground"))
+        held = flags_of.get(n, (False, False))
+        for comp, stiffness in enumerate((c.kx, c.ky)):
+            if stiffness > 0.0 and (held[comp] or (n, comp) in imposed):
+                problems.append(em.Problem(
+                    "condition_conflict", where,
+                    f"its k{'xy'[comp]} would do nothing: u{'xy'[comp]} of {ctx.mesh.nodes[n]} is "
+                    "held or imposed in this stage. Free the vertex, or give it 0"))
     if problems:
         raise md.ModelError(problems)
     restraints = tuple(em.Restraint(n, fx, fy) for n, (fx, fy) in sorted(flags_of.items())

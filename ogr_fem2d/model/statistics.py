@@ -123,6 +123,10 @@ def _material_parameters(m: md.Model, mat: md.Material) -> list[str]:
     if surface:
         names += ["k", "kz"]
     names += [p for p in md.LAW_PARAMETERS.get(mat.law, ()) if p not in names]
+    # with a table of values by elevation, the material's own is not used
+    # (spec 042, D32; rule 7)
+    tables = {v.parameter for v in mat.variations if v.reference == md.TABLE}
+    names = [p for p in names if p not in tables]
     return [p for p in names if _number(getattr(mat, p, None))]
 
 

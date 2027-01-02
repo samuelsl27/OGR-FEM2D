@@ -100,4 +100,4 @@ class TestWhatIsSaid:
         assert say("fem.deciding.joint_water") in self._names(wet)
         dry = ed.set_hydraulic(_flow.rectangle(npe=6), "soil", None, pore_pressure=md.PORE_NONE)
         assert say("fem.deciding.joint_water") not in self._names(_with_xfem(dry))
-        assert say("fem.deciding.joint_xfem_coupled") not in self._names(wet)
+        assert say("fem.deciding.joint_coupled") not in self._names(wet)

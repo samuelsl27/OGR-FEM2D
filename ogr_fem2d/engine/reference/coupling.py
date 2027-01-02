@@ -57,6 +57,17 @@ of p of a step take - share int N_p S (p_s,now - p_s,before) dV, ``share``
 the part of the stage that the step is. It acts in an instant too (share of
 its loads, dt = 0): the same balance with no flow.
 
+**The joints** (spec 042, D26). A joint between coupled elements holds the
+excess of its two sides, their mean (de Borst 2017, p. 13): its traction is
+t = t_d - p n, t_d the one of its law (Eq. 31), and its forces int B_d^T
+(t_d - p n) dGamma (Eqs. 47-48). The term of p is one of Q, with the row of
+the normal jump in the place of m^T B: it pushes the faces apart in the rows
+of u, and in those of p the water that goes into a joint that opens counts as
+that of a ground that dilates. Along the joint there is no flow and across it
+neither (spec 019, D13: impermeable). **Only a joint with a strength holds
+it**: that of an elastic one acts on the total traction, as it did (spec 036,
+D4; the closure of case 094).
+
 **How it joins the solver** (D1): as the joints and the links do, one
 group of the structures of a stage (solver._Structures): its pattern, its
 values in that order, its forces and its state (the pressure of every
@@ -109,6 +120,9 @@ class SystemCoupling:
     #: of the stage, taken step by step with its loads; none when S is nought
     #: or the pressure of the stage does not change
     stored: tuple[tuple[int, float], ...] = ()
+    #: the excess inside the joints (spec 042, D26): (dof of u, dof of the
+    #: excess, int of the row of the normal jump times N_p), added to Q
+    joints: tuple[tuple[int, int, float], ...] = ()
 
 
 def element_matrices(xy, mobility, storage: float, axisymmetric: bool):
@@ -234,6 +248,10 @@ class Coupling:
             cols_p.append(np.tile(p, 3))
             vals_h.append(h.ravel())
             vals_s.append(s.ravel())
+        if system.joints:
+            rows_q.append(np.array([t[0] for t in system.joints], dtype=np.int64))
+            cols_q.append(np.array([t[1] for t in system.joints], dtype=np.int64))
+            vals_q.append(np.array([t[2] for t in system.joints], dtype=np.float64))
         cat = (lambda xs, dtype=np.float64: np.concatenate(xs).astype(dtype) if xs
                else np.zeros(0, dtype=dtype))
         self._rows_q, self._cols_q = cat(rows_q, np.int64), cat(cols_q, np.int64)

@@ -99,7 +99,7 @@ from ..engine import interface
 from ..engine import strength_reduction as sr
 from ..engine.model import Problem
 from ..engine.reference import solver
-from ..model import fingerprint, ogr_file, translate
+from ..model import fingerprint, ogr_file, terrain, translate
 from ..model import model as md
 from . import flow as rflow
 from . import queries, recovery, store
@@ -469,8 +469,9 @@ def calculate(m: md.Model, model_path, variant: interface.Variant = solver.REFER
         except STAGE_FAILURES as err:
             status, stopped = store.INCOMPLETE, k
             reason = f"stage {m.stages[k].id!r}: {type(err).__name__}: {err}"
-            if getattr(err, "elements", ()):
-                # a loose piece, by its regions (spec 012, D7)
+            if 0 < len(getattr(err, "elements", ())) < len(m.mesh.elements):
+                # a loose piece, by its regions (spec 012, D7); the whole
+                # model is not a piece of it (spec 042, D6)
                 points = translate.context(m).regions_of(err.elements)
                 reason += "; the piece is the region" + ("s" if len(points) > 1 else "") +                     " of the assignment" + ("s" if len(points) > 1 else "") + " at " +                     ", ".join(str(tuple(p)) for p in points)
             if getattr(err, "beams", ()):
@@ -596,7 +597,8 @@ def _strength_reduction(w, m, engine, ssr, before, variant, g, mesh, recovered, 
              if e is not None and table[e] < len(m.materials) else "")
 
     elastic = sum(ssr.elastic)
-    said = (engine.stages[ssr.stage].max_iterations, sr.material_changes(engine, ssr.stage))
+    said = (engine.stages[ssr.stage].max_iterations, sr.material_changes(engine, ssr.stage),
+            terrain.fixed_surface(translate.context(m), engine.stages[ssr.stage].restraints))
     try:
         red = sr.run(engine, ssr.stage, ssr.settings, ssr.reduce, ssr.elastic, variant, before,
                      ssr.workers, on_trial, should_stop)

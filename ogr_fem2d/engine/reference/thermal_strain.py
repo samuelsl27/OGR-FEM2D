@@ -55,7 +55,8 @@ M = np.array([1.0, 1.0, 1.0, 0.0])
 #: the laws whose update depends on the trial stress and the state alone (D4)
 ADMITTED = (interface.ELASTIC, interface.MOHR_COULOMB, interface.DRUCKER_PRAGER,
             interface.HOEK_BROWN, interface.POWER_CURVE, interface.ANISOTROPIC,
-            interface.STRAIN_HARDENING, interface.JOINTED_ROCK)
+            interface.STRAIN_HARDENING, interface.JOINTED_ROCK,
+            interface.HOEK_BROWN_TENSION)
 #: the laws refused, and why (D4)
 REFUSED = {
     interface.DUNCAN_CHANG: "Duncan-Chang",

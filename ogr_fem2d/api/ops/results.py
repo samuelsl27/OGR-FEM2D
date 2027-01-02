@@ -190,7 +190,10 @@ def _ssr_dict(r) -> dict | None:
             "max_iterations": s.max_iterations, "by_the_cap": s.by_the_cap,
             "local": None if s.local is None else {"element": s.local.element,
                                                    "place": list(s.local.place)},
-            "material_changes": s.material_changes}
+            "material_changes": s.material_changes,
+            # the surface of the ground held in the stage (spec 042, D3)
+            "fixed_surface": [{"start": list(p), "end": list(q), "held": held}
+                              for p, q, held in s.fixed_surface]}
 
 
 def _quantity(quantity: str, flow: bool = False, line: bool = False) -> str:
@@ -788,8 +791,11 @@ def joint_values(ws, project_id: Optional[str] = None, stage: Optional[str] = No
 def link_forces(ws, project_id: Optional[str] = None, stage: Optional[str] = None,
                 owner: Optional[int] = None, allow_invalid: bool = False) -> dict:
     """The axial links in a stage (spec 016, D6, D8): the geosynthetics (a
-    liner or the liner of an interface) and the tips of the piles, by their
-    OWNER (the liners, then the interfaces, then the piles), each link
+    liner or the liner of an interface), the tips of the piles and the static
+    springs (N = k times the displacement along +x or +y since it was
+    installed, in their strain; the ground gets -N: spec 042, D14), by their
+    OWNER (the liners, the interfaces, the piles, then each kx and ky of the
+    springs in the order of the conditions), each link
     along it: its ends, their distance along it (m), N (kN/m, TENSION
     POSITIVE, per metre out of the plane; a pile's tip in compression is
     negative, times the spacing per pile), the strain, its state (elastic,

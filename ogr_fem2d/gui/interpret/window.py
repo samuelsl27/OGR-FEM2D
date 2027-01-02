@@ -797,7 +797,7 @@ class InterpretWindow(QMainWindow):
                  lambda: self.act_supports("liners"))
         self._mk("bolt_table", "Bolt Table and Charts...", lambda: self.act_supports("bolts"))
         self._mk("joint_table", "Joint Table and Charts...", lambda: self.act_supports("joints"))
-        self._mk("link_table", "Geosynthetics and Pile Tips...",
+        self._mk("link_table", "Geosynthetics, Pile Tips and Springs...",
                  lambda: self.act_supports("links"))
         self._mk("support_diagram", "Support Diagram",
                  self.act_support_diagram).setCheckable(True)

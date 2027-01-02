@@ -108,6 +108,8 @@ SAME = {"Material", "XFEM", "X (%s)", "Y (%s)", "dx (%s)", "dy (%s)",
         # the report's lines that are the same in Spanish (T33)
         "m, kN, kPa, kN/m3", "material", "no", "spec 003", "spec 028, D9", "{stage}: {value}", "{state}",
         "{state}: {message}", "{value} ({why})", "{stages}",
+        # the plot of the direct shear of a joint (spec 042, D18): symbols
+        "τ – σn",
         # the names of the laws and the symbols of Hoek-Brown (spec 008, T20)
         "Mohr-Coulomb", "Drucker-Prager", "mb", "s", "a", "mi",
         # the bolts (spec 014, T13): a symbol and a word the same in Spanish

@@ -99,12 +99,15 @@ class Arc:
 class SegmentSpec:
     """The attributes of the segment between points ``a`` and ``b`` (in
     either order): an arc, a forced number of divisions, and whether it
-    bounds an excavation (it then takes the nodes of a graded mesh)."""
+    bounds an excavation (it then takes the nodes of a graded mesh). With
+    forced divisions, ``growth`` (spec 042, D11) is how many times each one
+    is longer than the one before it, going from ``a`` to ``b``; 1, equal."""
     a: int
     b: int
     arc: Arc | None = None
     divisions: int | None = None
     excavation: bool = False
+    growth: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -210,6 +213,8 @@ class Segment:
     divisions: int | None
     excavation: bool
     rings: tuple[tuple[int, int], ...]
+    #: from ``a`` to ``b`` (spec 042, D11): 1/growth of a spec given the other way
+    growth: float = 1.0
 
     @property
     def outer(self) -> bool:
@@ -314,10 +319,17 @@ class _ArcGeo:
         """The area between the arc and its chord, R^2/2 (theta - sin theta)."""
         return 0.5 * self.r * self.r * (self.theta - _trig.sin(self.theta))
 
+    def on_chord(self, p: Point) -> bool:
+        """p lies on the chord, exactly, away from its ends."""
+        return p != self.a and p != self.b and _on_closed_segment(p, self.a, self.b)
+
     def inside_segment(self, p: Point) -> bool:
-        """p lies between the arc and its chord."""
+        """p lies between the arc and its chord, or on the chord (spec 042,
+        D10: the chord is no boundary, so its points are of the arc's
+        side)."""
         return (_trig.length(p, self.c) < self.r
-                and self.side * _cross(self.a, self.b, p) > 0.0)
+                and self.side * _orient(self.a, self.b, p) >= 0
+                and (_orient(self.a, self.b, p) != 0 or self.on_chord(p)))
 
     def min_x(self) -> float:
         """The smallest x of the arc: the leftmost point of the circle if the
@@ -404,14 +416,28 @@ def _winding(p: Point, ring, pts, arcs: dict) -> int:
     crossing rule, exact for any polygon) is corrected by every arc whose
     segment holds p: the loop arc a->b, chord b->a goes round that segment
     anticlockwise when the arc bulges to the right of a->b, so it adds +1,
-    and -1 when it bulges to the left."""
-    w = 0
+    and -1 when it bulges to the left.
+
+    A point on the chord of an arc of the ring (spec 042, D10) is taken a
+    hair to the arc's side: on that edge, its side is the arc's; and if the
+    chord is horizontal and the arc below it, the vertices at the height of
+    p count as above it."""
+    w, hair, below = 0, {}, False
+    for i, j in _ring_edges(ring):
+        geo = arcs.get(_key(i, j))
+        if geo is not None and geo.on_chord(p):
+            hair[(i, j)] = geo.side if geo.a == pts[i] else -geo.side
+            below = below or (geo.a[1] == geo.b[1] and geo.mid[1] < p[1])
     for i, j in _ring_edges(ring):
         a, b = pts[i], pts[j]
-        if a[1] <= p[1]:
-            if b[1] > p[1] and _orient(a, b, p) > 0:
-                w += 1
-        elif b[1] <= p[1] and _orient(a, b, p) < 0:
+        a_up = a[1] >= p[1] if below else a[1] > p[1]
+        b_up = b[1] >= p[1] if below else b[1] > p[1]
+        if a_up == b_up:
+            continue
+        side = hair.get((i, j)) or _orient(a, b, p)
+        if b_up and side > 0:
+            w += 1
+        elif a_up and side < 0:
             w -= 1
     for i, j in _ring_edges(ring):
         geo = arcs.get(_key(i, j))
@@ -462,9 +488,12 @@ def segments(m: MeshInput) -> tuple[Segment, ...]:
     out = []
     for key, (i, j, rings) in order.items():
         spec = specs.get(key)
+        growth = 1.0 if spec is None else spec.growth
+        if growth != 1.0 and spec.a != i:
+            growth = 1.0 / growth
         out.append(Segment(i, j, spec.arc if spec else None,
                            spec.divisions if spec else None,
-                           spec.excavation if spec else False, tuple(rings)))
+                           spec.excavation if spec else False, tuple(rings), growth))
     return tuple(out)
 
 
@@ -484,6 +513,23 @@ def minimum_divisions(m: MeshInput, s) -> int:
     if theta == 0.0:
         return 1
     return max(1, math.ceil(theta / MAX_ARC_TURN - 1e-12))
+
+
+def growth_fractions(n: int, growth: float) -> list[float]:
+    """The places 0, ..., 1 of the ends of ``n`` divisions, each ``growth``
+    times the one before: the first is (r - 1)/(r^n - 1) of the whole. By
+    products, as ``radial.graded_radii`` (D11: pow need not round alike
+    everywhere)."""
+    sizes, size = [], 1.0
+    for _ in range(n):
+        sizes.append(size)
+        size *= growth
+    total, run, out = sum(sizes), 0.0, [0.0]
+    for size in sizes:
+        run += size
+        out.append(run / total)
+    out[-1] = 1.0
+    return out
 
 
 def graded_targets(segs) -> tuple[Segment, ...]:
@@ -709,6 +755,11 @@ def _segment_problems(m: MeshInput, add, uses: dict) -> bool:
                 isinstance(s.divisions, int) and not isinstance(s.divisions, bool)
                 and s.divisions >= 1):
             add("divisions", where, f"divisions {s.divisions!r} is not an integer >= 1")
+        if not (_finite(s.growth) and s.growth > 0.0):
+            add("divisions", where, f"growth {s.growth!r} is not a number > 0")
+        elif s.growth != 1.0 and (s.divisions is None or s.divisions == 1):
+            add("divisions", where, "has a growth without two forced divisions or more: it "
+                                    "would do nothing")
         if s.arc is not None:
             c = s.arc.centre
             a, b = m.points[s.a], m.points[s.b]
@@ -733,6 +784,16 @@ def _segment_problems(m: MeshInput, add, uses: dict) -> bool:
                     f"degrees: it needs at least {need}, so that no piece turns more than 10 "
                     "degrees (spec 003, D14 and D15; Pav and Walkington, def. 4 and "
                     "corollary 3)")
+            elif (s.growth != 1.0 and _finite(s.growth) and s.growth > 0.0
+                  and isinstance(s.divisions, int) and s.divisions > 1):
+                f = growth_fractions(s.divisions, s.growth)
+                turn = arc_angle(m, s) * max(q - p for p, q in zip(f, f[1:]))
+                if turn > MAX_ARC_TURN * (1.0 + 1e-12):
+                    add("divisions", where,
+                        f"with a growth of {s.growth:g} the longest of its {s.divisions} "
+                        f"divisions turns {math.degrees(turn):.4g} degrees: no piece of an arc "
+                        "may turn more than 10 (spec 003, D14): more divisions, or a growth "
+                        "nearer 1")
     return ok
 
 

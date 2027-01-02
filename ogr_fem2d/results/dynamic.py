@@ -9,6 +9,10 @@ convention; their table; and the response spectrum of an acceleration.
   acceleration along +x and +y (m, m/s, m/s2); the stresses, effective where
   there is water, COMPRESSION positive, and the strains, SHORTENING
   positive (the conversion of ``model/conventions.py``, as every result);
+* ``LINER_CHANNELS``: N, V and M of the liner a history point is on, per metre
+  out of the plane, between the ends of its beam and the mean of the two at a
+  node (spec 042, D21); a point on none has none of them, and a stage in which
+  the liner is not installed, no value (NaN);
 * ``history(results, point, channel)``: the dynamic stages one after another
   are one history, the time of the functions their axis; the instant two
   stages share is there once;
@@ -52,7 +56,11 @@ CHANNELS = {
     "exx": ("Strain xx", "-", -1.0), "eyy": ("Strain yy", "-", -1.0),
     "ezz": ("Strain z (out of plane)", "-", -1.0),
     "gxy": ("Shear strain xy (engineering)", "-", -1.0),
+    "n": ("Axial force N (compression positive)", "kN/m", -1.0),
+    "v": ("Shear force V", "kN/m", 1.0), "m": ("Bending moment M", "kN m/m", 1.0),
 }
+#: those of a liner: of the history points on one (spec 042, D21)
+LINER_CHANNELS = ("n", "v", "m")
 if tuple(CHANNELS) != dn.CHANNELS:                      # one order, the engine's
     raise AssertionError("the channels of the results are not those of the engine")
 
@@ -81,7 +89,7 @@ class History:
     @property
     def largest(self) -> tuple[float, float]:
         """(the value of the largest magnitude, its time)."""
-        k = int(np.argmax(np.abs(self.values)))
+        k = int(np.nanargmax(np.abs(self.values)))
         return float(self.values[k]), float(self.times[k])
 
 
@@ -93,6 +101,17 @@ def points(results) -> list[tuple[float, float, str]]:
     """(x, y, name) of the history points of the file."""
     stages = dynamic_stages(results)
     return list(results.dynamic_info(stages[0])["points"]) if stages else []
+
+
+def on_liner(results, point: int, stages=None) -> bool:
+    """Whether the history point keeps the forces of a liner in any of
+    ``stages`` (None: in any dynamic one)."""
+    first = list(CHANNELS).index(LINER_CHANNELS[0])
+    for k in dynamic_stages(results) if stages is None else stages:
+        _t, records = results.histories(k)
+        if records.shape[2] > first and bool(np.isfinite(records[point, :, first]).any()):
+            return True
+    return False
 
 
 def history(results, point: int, channel: str, stages=None) -> History:
@@ -110,6 +129,9 @@ def history(results, point: int, channel: str, stages=None) -> History:
     if not 0 <= point < len(pts):
         raise ValueError(f"there is no history point {point} (there are {len(pts)}, from 0)")
     c, sign = list(CHANNELS).index(channel), CHANNELS[channel][2]
+    if channel in LINER_CHANNELS and not on_liner(results, point, chosen):
+        raise ValueError(f"the history point {point} is not on a liner installed in these stages, "
+                         "or the results are of a version before 0.0.215")
     times, values = [], []
     before = None
     for k in chosen:
@@ -117,7 +139,8 @@ def history(results, point: int, channel: str, stages=None) -> History:
         # the end of a stage is the start of the next: its acceleration, the one after it
         first = 1 if before is not None and k == before + 1 else 0
         times.append(t[first:])
-        values.append(sign * records[point, first:, c])
+        values.append(sign * records[point, first:, c] if c < records.shape[2]
+                      else np.full(len(t) - first, np.nan))
         before = k
     x, y, name = pts[point]
     return History(point, float(x), float(y), name, channel, np.concatenate(times),
@@ -177,11 +200,17 @@ def to_csv(results, channels=None, chosen=None) -> str:
     which = list(range(len(pts))) if chosen is None else list(chosen)
     if not which:
         raise ValueError("the results have no history point")
-    got = [history(results, p, c) for p in which for c in names]
+    if channels is None:
+        lined = {p: on_liner(results, p) for p in which if 0 <= p < len(pts)}
+        got = [history(results, p, c) for p in which for c in names
+               if c not in LINER_CHANNELS or lined.get(p)]
+    else:
+        got = [history(results, p, c) for p in which for c in names]
     out = io.StringIO()
     lines = [f"OGR FEM2D {ogr_fem2d.__version__}", "histories of the dynamic stages",
              "time in s; displacements in m, velocities in m/s, accelerations in m/s2, along +x and "
-             "+y; stresses in kPa, effective, compression positive; strains, shortening positive"]
+             "+y; stresses in kPa, effective, compression positive; strains, shortening positive; of a liner, N "
+             "(compression positive) and V in kN/m, M in kN m/m"]
     lines += [f"p{p}: ({pts[p][0]!r}, {pts[p][1]!r})" + (f" {pts[p][2]}" if pts[p][2] else "")
               for p in which]
     lines.append(f"model_fingerprint: {results.header.model_fingerprint}")

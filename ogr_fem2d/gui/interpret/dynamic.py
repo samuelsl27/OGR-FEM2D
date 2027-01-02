@@ -40,7 +40,8 @@ from ..dialogs.frame import fit
 
 
 #: the magnitude (``units.measure``) of the unit of a channel
-MEASURES = {"m": "length", "m/s": "speed", "m/s2": "acceleration", "kPa": "pressure", "-": ""}
+MEASURES = {"m": "length", "m/s": "speed", "m/s2": "acceleration", "kPa": "pressure", "-": "",
+            "kN/m": "force_rate", "kN m/m": "moment_rate"}
 
 
 def channel_title(m, channel: str) -> str:
@@ -67,8 +68,9 @@ def history_series(win, index: int, channel: str):
     label = got["name"] or tr("Point %d") % (index + 1)
     m = win.session.model
     f = channel_factor(m, channel)
-    return [(f"{label} {_at(m, got['x'], got['y'])}", got["times"],
-             [v * f for v in got["values"]])]
+    shown = [(t, v * f) for t, v in zip(got["times"], got["values"]) if v is not None]
+    return [(f"{label} {_at(m, got['x'], got['y'])}", [t for t, _v in shown],
+             [v for _t, v in shown])]
 
 
 def spectrum_series(win, index: int, channel: str, ratio: float, longest: float = 4.0):

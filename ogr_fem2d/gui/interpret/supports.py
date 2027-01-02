@@ -60,7 +60,7 @@ def column_measure(kind: str, key: str) -> str:
 
 
 TITLES = {"liners": "Liner Table and Charts", "bolts": "Bolt Table and Charts",
-          "joints": "Joint Table and Charts", "links": "Geosynthetics and Pile Tips"}
+          "joints": "Joint Table and Charts", "links": "Geosynthetics, Pile Tips and Springs"}
 #: the reasons a row has no value, as the table says them
 REASONS = {"not installed": "not installed", "excavated": "excavated"}
 

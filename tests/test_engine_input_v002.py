@@ -272,9 +272,6 @@ UNDRAINED = m.Material(Elastic(20000.0, 0.2), permeability=(1e-6, 1e-6, 0.0), un
 CASES.update({
     "coupling": (with_stage(replace(square(6), materials=(UNDRAINED,)), theta=0.3), "stage 0"),
     "coupling_element": (replace(square(3), materials=(UNDRAINED,)), "stage 0"),
-    "joint_coupled": (replace(jointed(law=_jt.JointLaw(1e4, 1e4, _jt.MOHR_COULOMB, 1.0,
-                                                       math.radians(30.0))),
-                              materials=(UNDRAINED,)), "joint 0"),
 })
 
 # the anisotropic elasticity (spec 022, D8): no infinite element on it, no

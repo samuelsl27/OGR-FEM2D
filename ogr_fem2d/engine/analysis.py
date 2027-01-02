@@ -701,6 +701,66 @@ def joint_water_force(m: EngineModel, i: int) -> np.ndarray:
     return f
 
 
+def _face_corners(m: EngineModel, e: int, node: int) -> tuple:
+    """((corner, its weight), ...) of the linear pressure of element ``e`` at
+    its node ``node``, the corners those of the part that has it when a joint
+    cuts the element; () when it is not one of its nodes."""
+    L = _node_local(m, e, node)
+    if L is None:
+        return ()
+    nodes = next((ns for ns in _coupled_parts(m, e) if node in ns), m.elements[e])
+    return tuple((n, w) for n, w in zip(nodes[:3], L) if w)
+
+
+def _joint_excess(m: EngineModel, i: int, on, coupled, excess_points) -> tuple[list, list]:
+    """The excess inside the joints of stage ``i`` (spec 042, D26), at every
+    pair the mean of its sides that have one (de Borst 2017, p. 13): (those
+    of the coupled sides, (dof of u, corner node, value of Q); those of the
+    sides that keep the excess of a stage before, (dof of u, force)), on the
+    model's dofs. ``on``, the joints and XFEM stretches in the stage. Only
+    the joints with a strength: an elastic one between coupled elements keeps
+    its law on the total traction (spec 036, D4; case 094)."""
+    unknown, kept = [], []
+    same = _SameDof()
+    n_joints = len(m.joints)
+
+    def holds(e) -> bool:
+        return e is not None and m.stages[i].active[e] and (
+            coupled[e] or any(excess_points[g] for g in m.points_of(e)))
+    for j, here in enumerate(on):
+        if not here:
+            continue
+        if j < n_joints:
+            x = m.joints[j]
+            system = _system_joint(m, j, i, same)
+            faces = [(e, face, None) for face, e in zip((x.minus, x.plus), x.elements)]
+        else:
+            x = m.xfem_segments[j - n_joints]
+            system = _system_segment(m, j - n_joints, i, same)
+            faces = [(x.minus_element, x.minus, x.minus_local),
+                     (x.plus_element, x.plus, x.plus_local)]
+        faces = [f for f in faces if holds(f[0])]
+        if not faces or m.joint_laws[x.law].criterion == jt.ELASTIC:
+            continue
+        element = jt._Element(system)
+        for k, (rn, _rs, w, coincide) in enumerate(element.rows):
+            if coincide:
+                continue
+            for e, nodes, at in faces:
+                share = w / len(faces)
+                if not coupled[e]:
+                    p = _pressure_field(m, e, excess_points, at[k] if at is not None
+                                        else _node_local(m, e, nodes[k]),
+                                        nodes if at is not None else nodes[k])
+                    kept += [(d, share * r * p) for d, r in zip(element.dofs, rn) if r and p]
+                    continue
+                corners = (_face_corners(m, e, nodes[k]) if at is None
+                           else tuple((n, v) for n, v in zip(nodes[:3], at[k]) if v))
+                unknown += [(d, n, share * r * v) for n, v in corners
+                            for d, r in zip(element.dofs, rn) if r]
+    return unknown, kept
+
+
 def excavation_force(m: EngineModel, i: int, e: int, stresses) -> np.ndarray:
     """E of element ``e`` taken out in stage ``i`` (spec 012, D1): its
     internal force with ``stresses`` (those of its points at the start of
@@ -820,34 +880,29 @@ def _part_at(m: EngineModel, e: int, local) -> tuple[int, ...]:
     raise ValueError(f"element {e}: the point is in none of its parts")
 
 
-def _cut_edge_forces(m: EngineModel, q, axi: bool) -> list:
-    """(nodes, forces) of the traction ``q`` on a side of a cut element (spec
-    031): the side split where its parts change, each stretch integrated as
-    loads.edge_forces does and put on the nodes of the part beside it."""
-    e = q.element
-    element = m.elements[e]
-    k_nodes = len(element)
-    side = loads.side_nodes(k_nodes, q.side)
-    xy = [m.nodes[element[a]] for a in side]
+def cut_side(m: EngineModel, e: int, side: int, more=()) -> list:
+    """(nodes, s0, s1) of the stretches of the side ``side`` of the cut
+    element ``e``, from 0 at its first corner to 1 at its last: split where
+    its parts change, and at ``more``; the nodes, those of the side in the
+    part beside the stretch."""
+    at = loads.side_nodes(len(m.elements[e]), side)
 
     def on_side(s):
-        return ((s, 0.0), (1.0 - s, s), (0.0, 1.0 - s))[q.side]
+        return ((s, 0.0), (1.0 - s, s), (0.0, 1.0 - s))[side]
 
     def param(xi, eta):
-        return (xi, eta, 1.0 - eta)[q.side]
+        return (xi, eta, 1.0 - eta)[side]
 
     def gap(xi, eta):
-        return abs((eta, 1.0 - xi - eta, xi)[q.side])
-    breaks = {0.0, 1.0}
+        return abs((eta, 1.0 - xi - eta, xi)[side])
+    breaks = {0.0, 1.0, *more}
     for _nodes, triangles in m.cut(e).parts:
         for tri in triangles:
             for xi, eta in tri:
                 if gap(xi, eta) <= 1e-9:
                     breaks.add(min(1.0, max(0.0, param(xi, eta))))
-    if q.water is not None:
-        breaks.update(loads.water_breaks(xy, q.water[1]))       # spec 041, D2
     breaks = sorted(breaks)
-    inward = ((0.0, 1e-7), (-1e-7, -1e-7), (1e-7, 0.0))[q.side]
+    inward = ((0.0, 1e-7), (-1e-7, -1e-7), (1e-7, 0.0))[side]
     out = []
     for s0, s1 in zip(breaks, breaks[1:]):
         if s1 - s0 <= 1e-12:
@@ -856,9 +911,19 @@ def _cut_edge_forces(m: EngineModel, q, axi: bool) -> list:
         local = (1.0 - mid[0] - mid[1] - inward[0] - inward[1], mid[0] + inward[0],
                  mid[1] + inward[1])
         part = _part_at(m, e, local)
-        out.append(([part[a] for a in side],
-                    loads.stretch_forces(xy, s0, s1, q.start, q.end, q.normal, axi, q.water)))
+        out.append(([part[a] for a in at], s0, s1))
     return out
+
+
+def _cut_edge_forces(m: EngineModel, q, axi: bool) -> list:
+    """(nodes, forces) of the traction ``q`` on a side of a cut element (spec
+    031): the side split where its parts change, each stretch integrated as
+    loads.edge_forces does and put on the nodes of the part beside it."""
+    element = m.elements[q.element]
+    xy = [m.nodes[element[a]] for a in loads.side_nodes(len(element), q.side)]
+    more = () if q.water is None else loads.water_breaks(xy, q.water[1])        # spec 041, D2
+    return [(nodes, loads.stretch_forces(xy, s0, s1, q.start, q.end, q.normal, axi, q.water))
+            for nodes, s0, s1 in cut_side(m, q.element, q.side, more)]
 
 
 def _held_somewhere(m: EngineModel, e: int, i: int) -> bool:
@@ -961,7 +1026,7 @@ def _thermal_increments(m: EngineModel, i: int, points, per_element: int, was_ac
     now, then = stage.thermal_strains, before.thermal_strains if before is not None else None
     if now is not None or then is not None:
         heat = [(now[g] if now is not None else 0.0)
-                - (then[g] if then is not None and was_active[g // per_element] else 0.0)
+                - (then[g] if then is not None and was_active[m.point_element(g)] else 0.0)
                 for g in points]
     now = stage.beam_thermal_strains
     then = before.beam_thermal_strains if before is not None else None
@@ -1266,6 +1331,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         p_imposed = {local_p[n]: -float(excess_nodes[n]) for n in drained
                      if excess_nodes[n] != 0.0}
         system_coupling = None
+        joint_excess, kept_excess = (_joint_excess(m, i, joint_on, coupled, excess_points)
+                                     if porous and n_all else ([], []))
         if on_coupled:
             where = {e: k for k, e in enumerate(active)}
             mats = material_of(m, i)
@@ -1277,7 +1344,9 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 tuple(float(m.materials[mats[e]].storage) for e in on_coupled),
                 float(stage.theta),
                 _coupled_cut(m, on_coupled, local, local_p, root) if m.cut_elements else None,
-                stored)
+                stored,
+                tuple((local_dof[2 * root.get(d // 2, d // 2) + d % 2], local_p[root.get(n, n)], v)
+                      for d, n, v in joint_excess))
         coupling_start = [float(excess_nodes[n]) for n in p_nodes]
 
         imposed_total = {2 * d.node + d.component: d.value for d in stage.imposed}
@@ -1294,6 +1363,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             links = list(links) + [[m.links[k].a, m.links[k].b] for k in on_links]
         # a piece with an infinite element is held by it (spec 016, D1)
         held_far = {root.get(n, n) for f in m.infinites for n in f.nodes}
+        # and the components a spring to the ground holds (spec 042, D14)
+        sprung = {local_dof[2 * root.get(m.links[k].a, m.links[k].a) + c] for k in on_links
+                  if m.links[k].ground for c in (0, 1)
+                  if abs(m.links[k].direction[c]) > 1.0 - 1e-9}
         whole = _pieces(m, stage.active, beam_on, links)
         for piece, piece_beams in whole:
             nodes = sorted({root.get(n, n) for e in piece for n in m.element_nodes(e)}
@@ -1301,7 +1374,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             spins = sorted({r for j in piece_beams for r in m.beams[j].rotations})
             index = {local_dof[2 * n + c]: 2 * k + c for k, n in enumerate(nodes) for c in (0, 1)}
             index.update({local_dof[base + r]: 2 * len(nodes) + k for k, r in enumerate(spins)})
-            own = set(index) & constrained
+            own = set(index) & (constrained | sprung)
             free = free_motions([m.nodes[n] for n in nodes], m.analysis,
                                 {index[d] for d in own}, len(spins))
             if free and not (held_far & set(nodes)) and stage.dynamic is None and probe is None:
@@ -1328,6 +1401,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                     [all_points[g] for g in frozen],
                     [(excess_points[g], excess_points[g], excess_points[g], 0.0)
                      for g in frozen], base)
+            for d, v in kept_excess:                # and inside the joints (spec 042, D26)
+                load[d] += v
         for n, r in root.items():
             # what acts on a copy acts on its root (spec 015, D7)
             load[2 * r] += load[2 * n]
@@ -1372,7 +1447,7 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
             lk.SystemLink((local_dof[2 * m.links[k].a], local_dof[2 * m.links[k].a + 1]),
                           (local_dof[2 * m.links[k].b], local_dof[2 * m.links[k].b + 1]),
                           tuple(m.links[k].direction), m.links[k].length,
-                          m.link_laws[m.links[k].law]) for k in on_links)
+                          m.link_laws[m.links[k].law], m.links[k].ground) for k in on_links)
         # the law of every point where some parameter varies (spec 020, D12)
         point_laws = (tuple(law_at(m.materials[new_material[e]], g) for e in active
                             for g in m.points_of(e))
@@ -1595,7 +1670,9 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 constrained - {x.dof for x in moving.motions}))
             notes["released"] = len(released)
             recorder = dn.Recorder(m, stage, active, local_dof, np.concatenate(
-                [displacement, rotations, bolt_displacement])[dofs], per_element)
+                [displacement, rotations, bolt_displacement])[dofs], per_element,
+                (lambda asked, results, i=i, on=tuple(on_beams), start=beam_start, was=beams_before:
+                 _ends_of_beams(m, i, on, start, was, asked, results)) if on_beams else None)
             increments = {}
         heat, beam_heat = _thermal_increments(m, i, points, per_element, active_before,
                                               on_beams, beams_before)
@@ -2247,6 +2324,26 @@ def _rotation_reactions(reactions, turning, n_translations) -> dict:
     system (spec 013)."""
     return {turning[d - n_translations]: float(v) for d, v in reactions.items()
             if n_translations <= d < n_translations + len(turning)}
+
+
+def _ends_of_beams(m: EngineModel, i: int, on, start, was, asked, results) -> dict:
+    """{beam: its (N, V, M, N, V, M)} of the beams ``asked`` that are in
+    stage ``i`` (spec 042, D21), from the results of a step; with None, at
+    the start of the stage: from the states they bring, with the loads they
+    had then."""
+    out = {}
+    for k, j in enumerate(on):
+        if j not in asked:
+            continue
+        if results is not None:
+            out[j] = _beam_forces(m, i, j, results[k]).ends
+        elif was is not None and len(was) and was[j]:
+            section = m.sections[m.beams[j].section]
+            out[j] = _beam_forces(m, i - 1, j, [bm.update(section, s, 0.0, 0.0, 0.0)
+                                                for s in start[k]]).ends
+        else:
+            out[j] = (0.0,) * 6
+    return out
 
 
 def _beam_forces(m: EngineModel, i: int, j: int, results) -> BeamForces:

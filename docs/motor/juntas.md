@@ -39,6 +39,16 @@ al salto normal si el par estaba abierto (abajo).
 | Mohr-Coulomb | Corte a tracción σn ≤ σt (asociado) y Coulomb \|τ\| + σn tan φ ≤ c con el potencial \|τ\| + σn tan ψ: el retorno de Coulomb (4.15) si acaba con σn ≤ σt, si no el de tracción (4.6) si acaba dentro de Coulomb, si no la esquina (4.33), σn = σt y \|τ\| = c − σt tan φ. Tangentes consistentes (4.18), (4.9) y cero en la esquina. Límites: c ≥ 0, 0 ≤ ψ ≤ φ < 90°, 0 ≤ σt ≤ c/tan φ | Lourenço (1996), §4.2, sin ablandamiento |
 | Barton-Bandis | \|τ\| ≤ σ′ tan[mín(φr + JRC log₁₀(JCS/σ′), φmáx)] con σ′ = −σn; φr por encima de σ′ = JCS; sin tracción; φmáx = 70° por defecto; el mismo potencial con ψ. El multiplicador, por Newton escalar (la dirección del retorno es fija); la tangente, la continua en el punto final | Barton y Choubey (1977), ec. (2), pág. 4; Hoek (2023), cap. 4 |
 
+**El cierre de Bandis** (spec 042, D16). Con un cierre máximo δm, la rigidez normal crece al cerrarse la junta
+(Jaeger, Cook y Zimmerman 2007, ecs. 12.18–12.20, pág. 370, de Bandis, Lumsden y Barton 1983):
+
+    σ′ = kn·δ / (1 − δ/δm),   δ = σ′·δm / (σ′ + kn·δm),   dσ′/dδ = kn / (1 − δ/δm)²
+
+con δ el cierre y kn la rigidez de la junta **sin tensión**. Vale con cualquiera de los tres criterios. A partir de 0.999
+δm la curva sigue recta con su tangente: más allá de δm no hay tensión definida, y una iteración puede pasarse. A tracción
+es recta con kn. La junta que entra en una fase con tensión entra ya cerrada por ella. Si desliza con dilatancia, el
+multiplicador sale de |τ| − ks·Δλ − S(σ′(Δλ)) = 0 por Newton. Sin cierre máximo, la ley es la de siempre, con sus números.
+
 **La junta abierta** (spec 053). Un par se abre cuando su retorno acaba en el corte a tracción o en la esquina.
 Abierto **no lleva nada** (σn = τ = 0, sin rigidez, sin factor) y **recuerda su hueco** g, la distancia entre las caras:
 
@@ -98,9 +108,17 @@ con hueco 0.
   donde cambia de un material a otro, la media de los dos lados (de Borst 2017, pág. 13). **La
   identidad**: con p uniforme y el agua también por fuera, la fuerza de la junta anula la que los
   elementos dejan en sus caras y nada se mueve; sin ella, la junta se cierra (`test_joint_water_v0170`).
-  **En una fase acoplada** (019, D13) la junta sigue sin el exceso (de Borst 2017, ec. 70) y la
-  plástica junto a un elemento acoplado se niega (`joint_coupled`); la presión de la fase (la de la
-  010 bajo el exceso), como arriba.
+  **En una fase acoplada**, una junta con resistencia lleva el exceso de sus caras, abajo; la presión de la
+  fase (la de la 010 bajo el exceso), como arriba.
+- **El exceso dentro de la junta** (spec 042, D26; `analysis._joint_excess`, `SystemCoupling.joints`): en cada
+  par, la media de las caras que lo tienen (de Borst 2017, pág. 13), con t = t_d − p n (ec. 31) y la fuerza
+  ∫B_dᵀ(t_d − p n) dΓ (ecs. 47–48). p es una incógnita, así que entra en Q con la fila del salto normal en el
+  lugar de mᵀB. En las filas de p, el mismo término es el agua que toma la junta que se abre: sale del terreno
+  de al lado, como en un terreno que se dilata. Sin flujo a lo largo ni a través. Un elemento que ya no se
+  acopla conserva su exceso, y su parte en la junta pasa a la carga. El caso 102.
+  **Una junta elástica no lo lleva**: su ley actúa sobre la tracción total, como desde la 036 (D4), y el caso
+  094 fija ese cierre. Por eso una elástica y una Mohr-Coulomb que no llega a su resistencia no dan lo mismo
+  en una fase acoplada: con la carga recién puesta, la primera se cierra y la segunda no.
 
 ## El SSR
 

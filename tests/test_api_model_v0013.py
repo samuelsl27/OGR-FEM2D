@@ -86,6 +86,7 @@ EDITS = {
     "set_water": "water_settings", "set_water_grid": "water_grid_set",
     "set_analysis": "project_settings", "set_units": "project_settings",
     "set_summary": "project_settings",
+    "add_external_around": "external_around",                          # spec 042, D12
     "next_id": "boundary_add", "next_material_id": "material_set", "next_stage_id": "stage_add",
     # the liners (spec 013)
     "next_liner_property_id": "liner_property_set", "add_liner_property": "liner_property_set",
@@ -153,6 +154,8 @@ class TestCase006FromNothing:
         def c(name, /, **kw):
             return api.call(ws, name, project_id=pid, **kw)
         pid = api.call(ws, "project_new", name="Caso 006", units="metric_mpa")["project_id"]
+        # the case's default; a new model has sides_base (spec 042, D2)
+        c("condition_default", kind="xy")
         c("stage_rename", stage="1", name="Carga")
         c("boundary_add", type="external", boundary="ext", name="Exterior",
           points_xy=[[0, -200], [200, -200], [200, 0], [1, 0], [0, 0]])

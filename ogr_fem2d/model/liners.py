@@ -125,8 +125,8 @@ def runs(ctx) -> list[tuple]:
 
 
 def owner_name(m: md.Model, k: int) -> str:
-    """The owner of beams (or of links) ``k``: a liner, an interface or a
-    pile (spec 016)."""
+    """The owner of beams (or of links) ``k``: a liner, an interface, a
+    pile (spec 016) or a component of a spring (spec 042, D14)."""
     if k < len(m.liners):
         return liner_name(m, k)
     k -= len(m.liners)
@@ -134,6 +134,10 @@ def owner_name(m: md.Model, k: int) -> str:
         x = m.interfaces[k]
         return f"interface {k}" + (f" ({x.name})" if x.name else "")
     k -= len(m.interfaces)
+    if k >= len(m.piles):
+        from .interfaces import springs
+        i, comp, c = springs(m)[k - len(m.piles)]
+        return f"spring k{'xy'[comp]} of condition {i}" + (f" ({c.name})" if c.name else "")
     x = m.piles[k]
     return f"pile {k}" + (f" ({x.name})" if x.name else "")
 

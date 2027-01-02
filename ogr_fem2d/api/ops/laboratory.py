@@ -16,6 +16,7 @@ from ogr_core.api import InvalidArgument
 from ogr_core.api.coerce import coerce_value
 
 from ...engine import laboratory as elab
+from ...model import joint_shear as sh
 from ...model import laboratory as lab
 from ..registry import OPERATIONS
 
@@ -91,5 +92,54 @@ def laboratory_run(ws, material: str, legs: list, project_id: Optional[str] = No
                                  suffix=".csv")
         with open(target, "w", encoding="utf-8", newline="") as f:
             f.write(lab.to_csv(result, model.units))
+        out["path"] = str(target)
+    return out
+
+
+@OPERATIONS.operation("joint_shear_run", toolset="model")
+def joint_shear_run(ws, property: str, sigma0: float, legs: list,
+                    project_id: Optional[str] = None, level: str = "both", element: str = "T6",
+                    path: Optional[str] = None, overwrite: bool = False) -> dict:
+    """The direct shear of a joint property (spec 042, D18): it is first
+    loaded to the normal stress ``sigma0`` (kPa, compression positive) with
+    no shear; then ``legs``, a list of {"normal": "stress" or "opening",
+    "normal_value", "shear", "steps"}: the total of the normal stress (kPa)
+    or of the opening d_n (m, positive when it opens: constant volume), and
+    of the slide d_s (m). ``level`` point (the law alone), element (two
+    blocks with the joint between them) or both; ``element`` T3 or T6. The
+    answer: sigma_n, tau, d_n, d_s, the plastic slip, the state (elastic,
+    slipping, open) and whether it is on its residual, step by step, and with
+    both levels their largest relative difference and whether the bench is
+    good (<= 1e-8). ``path``: also as a CSV table in the model's units."""
+    if not isinstance(legs, list) or not legs:
+        raise InvalidArgument("legs: a list of at least one leg")
+    got = []
+    for k, g in enumerate(legs):
+        if not isinstance(g, dict):
+            raise InvalidArgument(f"legs[{k}]: an object")
+        got.append(sh.ShearLeg(
+            coerce_value(g.get("normal", "stress"), str, f"legs[{k}].normal"),
+            coerce_value(g.get("normal_value"), float, f"legs[{k}].normal_value"),
+            coerce_value(g.get("shear"), float, f"legs[{k}].shear"),
+            coerce_value(g.get("steps", 20), int, f"legs[{k}].steps")))
+    test = sh.ShearTest(coerce_value(property, str, "property"),
+                        coerce_value(sigma0, float, "sigma0"), tuple(got),
+                        coerce_value(level, str, "level"), coerce_value(element, str, "element"))
+    with ws.reading(ws.get(project_id).id, "laboratory") as held:
+        model = held.model
+    try:
+        result = sh.run(model, test)
+    except elab.LabError as err:
+        raise InvalidArgument(str(err)) from None
+    out = {"identity": result.identity, "good": result.good, "columns": list(sh.COLUMNS),
+           "point": None if result.point is None else list(result.point),
+           "element": None if result.element is None else list(result.element),
+           "units": "kPa and m; sigma_n compression positive, d_n positive opening"}
+    if path is not None:
+        target = ws.resolve_path(path, for_write=True,
+                                 overwrite=coerce_value(overwrite, bool, "overwrite"),
+                                 suffix=".csv")
+        with open(target, "w", encoding="utf-8", newline="") as f:
+            f.write(sh.to_csv(result, model.units))
         out["path"] = str(target)
     return out

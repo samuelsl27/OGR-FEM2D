@@ -16,7 +16,9 @@ element analysis in geotechnical engineering: Theory*. Thomas Telford.
   volumetric strain d eps_v^e = kappa dp' / (v p'), Eq. (7.39), with the
   bulk modulus K = v p' / kappa, Eq. (7.40) and (VII.13); associated flow
   (p. 163); the shear modulus constant, or of a constant Poisson's ratio
-  G = 3 (1 - 2 nu) v p' / (2 (1 + nu) kappa), Eq. (7.51) and (VII.20);
+  G = 3 (1 - 2 nu) v p' / (2 (1 + nu) kappa), Eq. (7.51) and (VII.20), or
+  proportional to the size of the yield surface, G = g p0' (Eq. VII.18; spec
+  042, D29), the one of the source's example (Table 9.3, p. 263);
   the circle in the deviatoric plane, M_J constant, the generalisation of
   Roscoe and Burland (1968), §7.9.2, p. 167;
 * the return algorithm (Borja and Lee 1990, App. IX.2.4, pp. 290-295): the
@@ -53,7 +55,7 @@ is g d f / d s = 3 g s / M^2. Gb is G, or with a constant Poisson's ratio
 the secant one, Gb = alpha Kb, alpha = 3 (1 - 2 nu) / (2 (1 + nu)), Kb =
 (p' - p'_n) / (d eps_v - x): what the hypoelastic law gives when the
 elastic strain of the step is proportional (and Kb = v p'_n / kappa with no
-elastic volumetric strain). A Newton on (x, g) with the analytic Jacobian,
+elastic volumetric strain), or g p_c at the end of the step. A Newton on (x, g) with the analytic Jacobian,
 from the elastic trial (x = g = 0); the consistent tangent by the implicit
 function theorem.
 
@@ -98,7 +100,7 @@ ON_SURFACE = 1e-9
 class ModifiedCamClay(LawParameters):
     """Material: M, lambda, kappa, N at p' = p_ref, and the shear modulus G
     (``constant_nu`` False) or Poisson's ratio nu (``constant_nu`` True) in
-    ``shear``; the initial surface by OCR (``ocr`` > 0) or by the
+    ``shear``, or there g = G / p_c with ``of_size`` True; the initial surface by OCR (``ocr`` > 0) or by the
     preconsolidation pressure (``preconsolidation`` > 0)."""
     m: float
     lam: float
@@ -109,9 +111,10 @@ class ModifiedCamClay(LawParameters):
     constant_nu: bool = False
     ocr: float = 0.0
     preconsolidation: float = 0.0
+    of_size: bool = False
 
-    #: kind and row (interface.py): M, lambda, kappa, N, p_ref, G or nu,
-    #: the flag of nu, OCR, p_c
+    #: kind and row (interface.py): M, lambda, kappa, N, p_ref, G, nu or
+    #: G / p_c, which of the three (0, 1, 2), OCR, p_c
     KIND = 7
     n_state = 4
     brittle = False
@@ -122,12 +125,14 @@ class ModifiedCamClay(LawParameters):
 
     def table_row(self) -> tuple[float, ...]:
         return (self.m, self.lam, self.kappa, self.n, self.p_ref, self.shear,
-                1.0 if self.constant_nu else 0.0, self.ocr, self.preconsolidation)
+                2.0 if self.of_size else 1.0 if self.constant_nu else 0.0, self.ocr,
+                self.preconsolidation)
 
     @classmethod
     def from_row(cls, row) -> "ModifiedCamClay":
         v = [float(x) for x in row[1:10]]
-        return cls(v[0], v[1], v[2], v[3], v[4], v[5], v[6] != 0.0, v[7], v[8])
+        return cls(v[0], v[1], v[2], v[3], v[4], v[5], v[6] == 1.0, v[7], v[8],
+                   v[6] == 2.0)
 
     # E and nu of the contract: there are none (K changes with p'); nothing
     # reads them for this law (the places that would are refused by its
@@ -231,9 +236,12 @@ class _Point:
         if m.constant_nu:
             ph, dph = _phi(c * (dv - x))
             gb = m.alpha * pn * c * ph
-            dgb = m.alpha * pn * c * c * dph            # d Gb / d (d eps_v - x)
+            dgb = m.alpha * pn * c * c * dph            # d Gb / d (d eps_v)
+            dgb_dx = -dgb
+        elif m.of_size:
+            gb, dgb, dgb_dx = m.shear * self.pc, 0.0, m.shear * dpc_dx
         else:
-            gb, dgb = m.shear, 0.0
+            gb, dgb, dgb_dx = m.shear, 0.0, 0.0
         tr = [a + 2.0 * gb * b for a, b in zip(sn, de)]
         w = (1.0, 1.0, 1.0, 2.0)
         big_q = _q2(tr)
@@ -251,7 +259,7 @@ class _Point:
         self.r1 = x - g * slope
         self.r2 = (self.q2 / mm + self.p * (self.p - self.pc)) / scale
         # their derivatives with respect to x and g
-        dq2_dx = dq2_dgb * (-dgb)
+        dq2_dx = dq2_dgb * dgb_dx
         self.j = [[1.0 - g * (2.0 * dp_dx - dpc_dx), -slope],
                   [(dq2_dx / mm + slope * dp_dx - self.p * dpc_dx) / scale, dq2_dg / mm / scale]]
         # ... and with respect to the inputs z = (d eps_v, de_0..de_3)
@@ -270,7 +278,7 @@ class _Point:
             row = [ds_dgb[i] * dgb - (dp_dv if i < 3 else 0.0)]
             row += [2.0 * gb / d if k == i else 0.0 for k in range(4)]
             self.sig_z.append(row)
-            self.sig_x.append(-ds_dgb[i] * dgb - (dp_dx if i < 3 else 0.0))
+            self.sig_x.append(ds_dgb[i] * dgb_dx - (dp_dx if i < 3 else 0.0))
             self.sig_g.append(ds_dg[i])
 
     def stress(self) -> tuple[float, float, float, float]:
@@ -383,6 +391,9 @@ def cam_clay_problems(m: ModifiedCamClay) -> list[str]:
     if m.constant_nu:
         if not -1.0 < m.shear < 0.5:
             out.append("Cam-Clay needs -1 < nu < 0.5")
+    elif m.of_size:
+        if not m.shear > 0.0:
+            out.append("Cam-Clay needs G / p_c > 0")
     elif not m.shear > 0.0:
         out.append("Cam-Clay needs G > 0")
     if (m.ocr > 0.0) == (m.preconsolidation > 0.0):

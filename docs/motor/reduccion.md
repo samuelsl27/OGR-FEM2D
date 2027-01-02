@@ -168,7 +168,7 @@ es la primera de la búsqueda por defecto.
 | `line_search` | falló la búsqueda lineal | — |
 | `regularized` | falló también el camino regularizado | — |
 
-Junto al factor se avisa de tres cosas (regla 12), en la ventana del cálculo, en el informe y en la API:
+Junto al factor se avisa de cuatro cosas (regla 12), en la ventana del cálculo, en el informe y en la API:
 
 - **`by_the_cap`**: la prueba que cierra el intervalo agotó las iteraciones. Griffiths y Lane (1999, pág. 390)
   definen la rotura así, con un tope que pone el usuario (el suyo, 1000), y la acompañan de un aumento brusco de
@@ -179,6 +179,9 @@ Junto al factor se avisa de tres cosas (regla 12), en la ventana del cálculo, e
   programa dice el sitio y no juzga.
 - **`material_changes`**: la fase del SSR cambia la ley de algún elemento. Las pruebas parten del final de la fase
   anterior, y el factor mide también ese cambio.
+- **`fixed_surface`** (spec 042, D3): una restricción sujeta algún tramo de la superficie del terreno en la fase del
+  SSR. El factor es el de un terreno que ahí no se puede mover. Se dice qué tramos y en qué componente. En el talud de
+  Griffiths y Lane (1999) con el contorno entero fijo, el factor sale mayor que con los laterales y la base.
 
 Tampoco se juzga si el residuo bajaba o no cuando se agotaron las iteraciones: de Souza Neto et al. (2008, §5.4)
 hablan de iteraciones «diverging» sin dar un umbral, y en Crisfield (1991, cap. 9) no se ha encontrado ninguno.

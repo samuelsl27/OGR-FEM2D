@@ -114,6 +114,9 @@ _ENTRIES = [
           "weight; gamma_w and Hu of the model"),
     _spec("fem.import.strength_brought",
           "material {material}: its {criterion} strength, as the {law} law (spec 008, RF-15)"),
+    _spec("fem.import.discrete_by_elevation",
+          "material {material}: the points of its discrete function, as a table of c by elevation: "
+          "those at the same elevation, by their mean, as its own interpolation does (spec 042, D32)"),
     _spec("fem.import.strength_not_brought",
           "material {material}: its strength ({criterion}) has no law here: it comes elastic"),
     _spec("fem.import.strength_defaults",

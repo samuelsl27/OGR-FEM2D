@@ -416,7 +416,7 @@ class InfiniteDialog(QDialog):
             return False
         m = self.model
         kind = md.INFINITE if self.infinite.isChecked() else (
-            self._rest if self._rest != md.INFINITE else md.XY)
+            self._rest if self._rest != md.INFINITE else md.SIDES_BASE)
         if kind != m.default_restraint:
             _got, why = self._do("condition_default", kind=kind)
             if why:

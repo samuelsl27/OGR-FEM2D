@@ -80,6 +80,9 @@ class TestTheMesh:
         plain = {k: v for k, v in fingerprint._plain(mi).items() if k != "joints"}
         # and without the rule of the Q8 but the reduced one (spec 038, D15)
         plain["settings"] = {k: v for k, v in plain["settings"].items() if k != "integration"}
+        # and without the growth of the divisions where they are alike (spec 042, D11)
+        plain["segments"] = [{k: v for k, v in s.items() if k != "growth"}
+                             for s in plain["segments"]]
         assert m.mesh.source == fingerprint.digest(plain)
 
     def test_another_geometry_or_mesh_setting_is_another_model(self):

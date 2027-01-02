@@ -6,6 +6,7 @@ ES = {
     # the Boundaries menu
     "Add Excavation": "Añadir excavación",
     "Add External": "Añadir externo",
+    "Add External Around...": "Añadir externo alrededor...",
     "Add Material Boundary": "Añadir contorno de material",
     "Add Stage Boundary": "Añadir contorno de fase",
     "Add Circular Excavation": "Añadir excavación circular",

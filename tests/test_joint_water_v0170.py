@@ -347,15 +347,17 @@ class TestTheRules:
                            undrained=True)
         s = _xfem.square([OBLIQUE], 6)
         law = jt.JointLaw(500.0, 300.0, jt.MOHR_COULOMB, 1.0, 0.5)
-        assert "joint_coupled" in self._rules(replace(_xfem.patch(s, law=law), materials=(soil,)))
-        assert "joint_coupled" not in self._rules(replace(_xfem.patch(s), materials=(soil,)))
+        # refused until the v0.0.215; since spec 042 (D26) the joint holds the excess
+        assert not self._rules(replace(_xfem.patch(s, law=law), materials=(soil,)))
+        assert not self._rules(replace(_xfem.patch(s), materials=(soil,)))
 
     def test_a_dynamic_boundary_on_a_cut_element(self):
         s = _xfem.square([OBLIQUE], 6)
         m = _xfem.patch(s)
         cut = s.ex.cut_elements[0].element
         side = replace(m.stages[0], dynamic=dn.Dynamic(0.05, absorbing=(dn.AbsorbingSide(cut, 0),)))
-        assert "xfem" in self._rules(replace(m, stages=(side,)))
+        # refused until the v0.0.215; fine since spec 042 (D25)
+        assert "xfem" not in self._rules(replace(m, stages=(side,)))
         fine = replace(m.stages[0], dynamic=dn.Dynamic(0.05))
         assert "xfem" not in self._rules(replace(m, stages=(fine,)))
 

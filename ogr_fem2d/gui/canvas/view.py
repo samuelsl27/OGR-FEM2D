@@ -848,6 +848,19 @@ class ModelView(QGraphicsView):
                     path.addEllipse(QPointF(x, 0.0), s / 2, s / 3)
             if mk.kind == md.FREE:
                 path.addEllipse(QPointF(0.0, 0.0), s / 2, s / 2)
+            if mk.kind == md.SPRING:                    # a zigzag to the ground (spec 042, D14)
+                for along, k in zip(((-1.0, 0.0), (0.0, 1.0)), mk.direction or (0.0, 0.0)):
+                    if not k:
+                        continue
+                    across = (along[1], along[0])
+                    path.moveTo(0.0, 0.0)
+                    for step in range(1, 7):
+                        side = 0.0 if step in (1, 6) else (0.5 if step % 2 else -0.5) * s
+                        path.lineTo(0.4 * step * s * along[0] + side * across[0],
+                                    0.4 * step * s * along[1] + side * across[1])
+                    end = (2.4 * s * along[0], 2.4 * s * along[1])
+                    path.moveTo(end[0] - 0.7 * s * across[0], end[1] - 0.7 * s * across[1])
+                    path.lineTo(end[0] + 0.7 * s * across[0], end[1] + 0.7 * s * across[1])
             if mk.kind == md.DISPLACEMENT:
                 dx, dy = mk.direction or (0.0, 0.0)
                 n = (dx * dx + dy * dy) ** 0.5 or 1.0

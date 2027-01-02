@@ -55,7 +55,7 @@ _ENTRIES = [
     _spec("fem.arcs.shape", "arcs[{index}] must be {{\"segment\": k, \"centre\": [x, y]}}."),
     _spec("fem.variations.shape",
           "variations is a list of {{\"parameter\", \"reference\", \"datum\", \"rate\", "
-          "\"cutoff\"}}."),
+          "\"cutoff\", \"table\"}}, the table a list of rows [elevation, value]."),
     _spec("fem.families.shape",
           "{what} is a list of {{\"inclination\", \"property\"}}: degrees from x to the trace "
           "of the planes, anticlockwise, and the id of a joint property."),
@@ -94,6 +94,11 @@ _ENTRIES = [
           "The results have no dynamic stage."),
     _spec("fem.dynamic.no_results.hint",
           "Make a stage dynamic (stage_dynamic), add history points and calculate."),
+    _spec("fem.dynamic.not_on_liner",
+          "N, V and M are kept at the history points on a liner, and this one is on none that is "
+          "installed in a dynamic stage."),
+    _spec("fem.dynamic.not_on_liner.hint",
+          "Add a history point on the liner and calculate again."),
     _spec("fem.statistics.correlated_twice", "Give correlated_with or uncorrelated, not both."),
     _spec("fem.statistics.none", "The results have no statistics to give: {what}."),
     _spec("fem.statistics.at_needs_xy", "A statistic at a point needs its x and y."),

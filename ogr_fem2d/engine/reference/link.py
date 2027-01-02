@@ -26,6 +26,12 @@ when it is back down). So N = k (eps - eps_p), cut to nought on the slack
 side and to the limit on the other (eps_p grows only there: the return of
 Box 7.1).
 
+A link to the GROUND (spec 042, D14: a static spring) has one node, a = b:
+what does not move is its other end, eps = e . u / L, its force N e on the
+node and its stiffness (k_t / L) e e^T. It starts with no force where the
+node is when it is installed, as every link, for the state is that of the
+increments.
+
 Convention. eps = e . (u_b - u_a) / L, positive when b moves away from a
 along e (tension positive, rule 10); L = 1 for a link of length nought, whose
 eps is then the opening, a length. k is the force per unit eps (EA of a
@@ -130,6 +136,8 @@ class SystemLink:
     direction: tuple[float, float]
     length: float
     law: LinkLaw
+    #: to the ground (spec 042, D14): a = b, and a does not move
+    ground: bool = False
 
 
 @dataclass(frozen=True)
@@ -188,7 +196,7 @@ class Links:
     @staticmethod
     def _g(k: SystemLink) -> tuple[float, float, float, float]:
         ex, ey = k.direction
-        return (-ex, -ey, ex, ey)
+        return (0.0, 0.0, ex, ey) if k.ground else (-ex, -ey, ex, ey)
 
     def update(self, states, du) -> LinksUpdate:
         f = [0.0] * self.n_dofs

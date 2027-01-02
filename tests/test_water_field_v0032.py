@@ -145,9 +145,11 @@ class TestWhatItNeeds:
         body = edit.set_field(_models.layers(loading=md.BODY_FORCE), md.SurfaceGravityField())
         assert translate.to_engine(translate.mesh(body)).initial_stresses is None
 
-    def test_plane_strain(self):
+    def test_axisymmetry_too(self):
+        # refused until the v0.0.213 (spec 042, REP-30; its identity, in
+        # test_new_model_v0213)
         m = replace(_models.layers(), field=md.SurfaceGravityField(), analysis=md.AXISYMMETRIC)
-        assert any(p.rule == "field" for p in md.problems(m))
+        assert not any(p.rule == "field" for p in md.problems(m))
 
 
 class TestKept:

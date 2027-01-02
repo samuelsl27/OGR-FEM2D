@@ -70,6 +70,8 @@ class Seg:
     divisions: int | None
     excavation: bool
     origin: tuple[tuple[str, int], ...]
+    #: the growth of the forced divisions, from a to b (spec 042, D11)
+    growth: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -134,10 +136,11 @@ def _points_and_segments(m: md.Model):
             attr = b.attr(k)
             arc = attr.arc if attr is not None else None
             div = attr.divisions if attr is not None else None
+            grow = attr.growth if attr is not None else 1.0
             if arc is not None:
                 arc = (float(arc[0]), float(arc[1]))
             if key not in found:
-                found[key] = {"a": i, "b": j, "arc": arc, "div": div,
+                found[key] = {"a": i, "b": j, "arc": arc, "div": div, "grow": grow,
                               "exc": b.kind == md.EXCAVATION, "origin": [(b.id, k)]}
                 order.append(key)
                 continue
@@ -151,12 +154,19 @@ def _points_and_segments(m: md.Model):
                 problems.append(Problem(
                     "segment_conflict", f"segment {k} of boundary {b.id!r} and {first}",
                     f"the same side, with {s['div']} and {div} divisions"))
+            if grow != 1.0 and s["a"] != i:
+                grow = 1.0 / grow                       # said from the other end
+            if div is not None and div == s["div"] and abs(grow - s["grow"]) > 1e-12 * grow:
+                problems.append(Problem(
+                    "segment_conflict", f"segment {k} of boundary {b.id!r} and {first}",
+                    f"the same side, with a growth of {s['grow']:g} and of {grow:g}"))
             if s["div"] is None:
-                s["div"] = div
+                s["div"], s["grow"] = div, grow
             s["exc"] = s["exc"] or b.kind == md.EXCAVATION
             s["origin"].append((b.id, k))
     segs = tuple(Seg(found[k]["a"], found[k]["b"], found[k]["arc"], found[k]["div"],
-                     found[k]["exc"], tuple(found[k]["origin"])) for k in order)
+                     found[k]["exc"], tuple(found[k]["origin"]), found[k]["grow"])
+                 for k in order)
     return tuple(points), segs, problems
 
 

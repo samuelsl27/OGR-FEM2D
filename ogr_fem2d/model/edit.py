@@ -190,6 +190,40 @@ def add_boundary(m: md.Model, kind: str, vertices, closed: bool | None = None,
     return out
 
 
+def add_external_around(m: md.Model, left: float, right: float, bottom: float, top: float,
+                        boundary_id: str | None = None) -> md.Model:
+    """The external boundary as a rectangle around every boundary drawn, its
+    arcs included, at the margins given (spec 042, D12). None of them has a
+    default: how far the boundary is changes the result, and there is no
+    source for a rule (006, D18)."""
+    if any(b.kind == md.EXTERNAL for b in m.boundaries):
+        _fail("external", "the model", "has an external boundary already")
+    if not m.boundaries:
+        _fail("external", "the model", "has no boundary to put the external one around")
+    for name, v in (("left", left), ("right", right), ("bottom", bottom), ("top", top)):
+        if not (md._finite(v) and v >= 0.0):
+            _fail("external", f"the margin {name!r}", f"{v!r} is not a number >= 0")
+    xs, ys = [], []
+    for b in m.boundaries:
+        for k in range(b.n_segments):
+            p, q = (_pt(v) for v in b.segment(k))
+            xs += [p[0], q[0]]
+            ys += [p[1], q[1]]
+            attr = b.attr(k)
+            if attr is None or attr.arc is None:
+                continue
+            arc = g._ArcGeo(p, q, _pt(attr.arc))
+            for dx, dy in ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)):
+                e = (arc.c[0] + arc.r * dx, arc.c[1] + arc.r * dy)
+                if arc.on_open_arc(e, 0.0):
+                    xs.append(e[0])
+                    ys.append(e[1])
+    x0, x1 = min(xs) - left, max(xs) + right
+    y0, y1 = min(ys) - bottom, max(ys) + top
+    return add_boundary(m, md.EXTERNAL, ((x0, y0), (x1, y0), (x1, y1), (x0, y1)),
+                        boundary_id=boundary_id)
+
+
 def _dependents(m: md.Model, b: md.Boundary) -> tuple[list[int], list[int]]:
     """The conditions and the loads that would be left without ``b``: those
     on a span of it, and those at a vertex that only it has."""
@@ -626,23 +660,26 @@ def set_arc(m: md.Model, boundary_id: str, segment: int, centre) -> md.Model:
             _fail("arc", where, "the centre is on the chord: half a circle or more must be "
                                 "split by a vertex (spec 003, D4)")
     div = None if old is None else old.divisions
+    growth = 1.0 if old is None else old.growth
     rest = tuple(s for s in b.segments if s.index != k)
-    new = () if arc is None and div is None else (md.SegmentAttr(k, arc, div),)
+    new = () if arc is None and div is None else (md.SegmentAttr(k, arc, div, growth),)
     nb = replace(b, segments=tuple(sorted(rest + new, key=lambda s: s.index)))
     out = _put(m, nb)
     _check(out, nb)
     return out
 
 
-def set_divisions(m: md.Model, boundary_id: str, segment: int, divisions: int | None) -> md.Model:
+def set_divisions(m: md.Model, boundary_id: str, segment: int, divisions: int | None,
+                  growth: float = 1.0) -> md.Model:
     """Segment ``segment`` divided in ``divisions`` by the mesher, or as the
-    mesher decides with None."""
+    mesher decides with None; each division ``growth`` times the one before,
+    in the direction of the boundary (spec 042, D11)."""
     b = _boundary(m, boundary_id)
     k = _segment(b, segment)
     old = b.attr(k)
     arc = None if old is None else old.arc
     rest = tuple(s for s in b.segments if s.index != k)
-    new = () if arc is None and divisions is None else (md.SegmentAttr(k, arc, divisions),)
+    new = () if arc is None and divisions is None and growth == 1.0 else (md.SegmentAttr(k, arc, divisions, float(growth)),)
     nb = replace(b, segments=tuple(sorted(rest + new, key=lambda s: s.index)))
     out = _put(m, nb)
     _check(out, nb)
@@ -1024,7 +1061,9 @@ def _with_joints(m: md.Model, lines, property_id: str, open_start: bool, open_en
                  installed, slips, network: str = "", name: str = "",
                  xfem: bool = False) -> md.Model:
     """``m`` with a joint on every polyline of ``lines``, each cut with the
-    other boundaries (cuts.cut)."""
+    other boundaries (cuts.cut). An end given as None opens where it reaches
+    the external boundary (spec 042, D5), once it is trimmed there; the ends
+    of an XFEM joint are the geometry's."""
     from . import cuts
     _joint_property(m, property_id)
     out = m
@@ -1042,7 +1081,18 @@ def _with_joints(m: md.Model, lines, property_id: str, open_start: bool, open_en
     for bid in ids:
         out = cuts.cut(out, bid).model
         out = _trimmed(out, bid)
+    if (open_start is None or open_end is None) and not xfem:
+        out = replace(out, joints=tuple(_opened(out, j, open_start, open_end)
+                                        if j.boundary in ids else j for j in out.joints))
     return out
+
+
+def _opened(m: md.Model, j: md.Joint, open_start, open_end) -> md.Joint:
+    from . import terrain
+    v = m.boundary(j.boundary).vertices
+    first, last = (terrain.reaches_free_boundary(m, p) if given is None else given
+                   for given, p in ((open_start, v[0]), (open_end, v[-1])))
+    return replace(j, open_start=bool(first), open_end=bool(last))
 
 
 def _trimmed(m: md.Model, bid: str) -> md.Model:
@@ -1069,13 +1119,14 @@ def _trimmed(m: md.Model, bid: str) -> md.Model:
     return _put(m, replace(b, vertices=b.vertices[first:last + 2]))
 
 
-def add_joint(m: md.Model, property_id: str, vertices, open_start: bool = False,
-              open_end: bool = False, install: str | None = None, slip: str | None = None,
+def add_joint(m: md.Model, property_id: str, vertices, open_start: bool | None = None,
+              open_end: bool | None = None, install: str | None = None, slip: str | None = None,
               name: str = "", xfem: bool = False) -> md.Model:
     """A joint of ``property_id`` along the polyline ``vertices`` (spec 015,
     D3, D9): a boundary of kind joint, cut with those it crosses as any
-    boundary, installed from ``install`` and slipping from ``slip``; with
-    ``xfem``, one the mesh does not follow (spec 031, D16)."""
+    boundary, installed from ``install`` and slipping from ``slip``; an end
+    not given is open where it reaches the external boundary and closed
+    elsewhere (spec 042, D5); with ``xfem``, one the mesh does not follow (spec 031, D16)."""
     installed, slips = joint_stages(m, install, slip)
     return _with_joints(m, [vertices], property_id, open_start, open_end, installed, slips,
                         name=name, xfem=xfem)
@@ -1124,7 +1175,8 @@ def _generate(m: md.Model, x: md.JointNetwork) -> md.Model:
 
 def add_joint_network(m: md.Model, region: str, angle: float, spacing: float, property_id: str,
                       origin=(0.0, 0.0), length: float | None = None, bridge: float = 0.0,
-                      shift: float = 0.0, open_ends: bool = False, install: str | None = None,
+                      shift: float = 0.0, open_ends: bool | None = None,
+                      install: str | None = None,
                       slip: str | None = None, network_id: str | None = None,
                       xfem: bool = False) -> md.Model:
     """A family of parallel joints inside the closed boundary ``region``
@@ -1134,7 +1186,8 @@ def add_joint_network(m: md.Model, region: str, angle: float, spacing: float, pr
     x = md.JointNetwork(next_network_id(m) if network_id is None else network_id, region,
                         float(angle), float(spacing), property_id, _pt(origin),
                         None if length is None else float(length), float(bridge), float(shift),
-                        bool(open_ends), installed, slips, bool(xfem))
+                        None if open_ends is None else bool(open_ends), installed, slips,
+                        bool(xfem))
     checked = md.refuse_new_problems(m, replace(m, joint_networks=m.joint_networks + (x,)))
     return _generate(checked, x)
 
@@ -1180,17 +1233,19 @@ def set_field(m: md.Model, field: md.ConstantField | md.GravityField | md.Surfac
 
 # ----------------------------------------------------------- conditions
 def add_condition(m: md.Model, kind: str, span: md.Span | None = None, vertex=None,
-                  ux: float | None = None, uy: float | None = None, name: str = "") -> md.Model:
+                  ux: float | None = None, uy: float | None = None, name: str = "",
+                  kx: float = 0.0, ky: float = 0.0) -> md.Model:
     """A restraint (x, y, xy) or a release (free) acting in every stage, or
     an imposed displacement (ux and/or uy) with factor 1 in every stage, on
-    a span or at a vertex (spec 004, D7, D10). Its state stage by stage is
+    a span or at a vertex (spec 004, D7, D10), or a spring (kx and/or ky) at
+    a vertex, installed in every stage (spec 042, D14). Its state stage by stage is
     changed afterwards with ``stages.set_condition_active`` and
     ``set_condition_factor``."""
     v = None if vertex is None else _pt(vertex)
     if kind == md.DISPLACEMENT:
         c = md.Condition(kind, span, v, (), ux, uy, md.every_stage(m, 1.0), name)
     else:
-        c = md.Condition(kind, span, v, md.every_stage(m, True), ux, uy, (), name)
+        c = md.Condition(kind, span, v, md.every_stage(m, True), ux, uy, (), name, kx, ky)
     return md.refuse_new_problems(m, replace(m, conditions=m.conditions + (c,)))
 
 

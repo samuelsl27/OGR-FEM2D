@@ -1,7 +1,7 @@
 {
   "format": "ogr-fem2d",
-  "format_version": 36,
-  "written_by": "OGR FEM2D 0.0.212",
+  "format_version": 37,
+  "written_by": "OGR FEM2D 0.0.217",
   "summary": {
     "title": "Tutorial 1",
     "author": "",
@@ -41,22 +41,26 @@
         {
           "index": 0,
           "arc": [0.0, 0.0],
-          "divisions": null
+          "divisions": null,
+          "growth": 1.0
         },
         {
           "index": 1,
           "arc": [0.0, 0.0],
-          "divisions": null
+          "divisions": null,
+          "growth": 1.0
         },
         {
           "index": 2,
           "arc": [0.0, 0.0],
-          "divisions": null
+          "divisions": null,
+          "growth": 1.0
         },
         {
           "index": 3,
           "arc": [0.0, 0.0],
-          "divisions": null
+          "divisions": null,
+          "growth": 1.0
         }
       ]
     }
@@ -140,7 +144,7 @@
     "sigma_z": 3750.0,
     "angle": 90.0
   },
-  "default_restraint": "xy",
+  "default_restraint": "sides_base",
   "conditions": [],
   "loads": [],
   "solver": {

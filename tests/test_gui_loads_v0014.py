@@ -113,8 +113,10 @@ class TestConditions:
             c = w.session.model.conditions[-1]
             assert (c.kind, c.ux, c.uy) == (md.DISPLACEMENT, 0.002, -0.01)
             # the default of the external
-            assert w.session.model.default_restraint == md.XY
-            w.ask_choice = lambda *_a: list(md.RESTRAINTS).index(md.Y)
+            # since the v0.0.213 a new model is born with the sides in x and
+            # the base in x and y (spec 042, D2)
+            assert w.session.model.default_restraint == md.SIDES_BASE
+            w.ask_choice = lambda *_a: [md.SIDES_BASE, *md.RESTRAINTS].index(md.Y)
             w.act_default_restraint()
             assert w.session.model.default_restraint == md.Y
         finally:
@@ -123,6 +125,10 @@ class TestConditions:
     def test_the_default_is_seen_and_leaves_what_a_condition_covers(self):
         w = _window()
         try:
+            default = [i for i in w.view.condition_items if i.data(0)[2]]
+            assert sorted(i.data(0)[1] for i in default) == sorted(
+                [md.X, md.X, md.XY, md.FREE])                        # the surface, free
+            w.do("condition_default", kind=md.XY)
             default = [i for i in w.view.condition_items if i.data(0)[2]]
             assert len(default) == 4 and all(i.data(0)[1] == md.XY for i in default)
             w.do("condition_set", kind=md.X, boundary="ext1", start=[0.0, 0.0], end=[10.0, 0.0])
@@ -262,7 +268,7 @@ class TestStretchesAndDivisions:
             assert len(w.session.model.conditions) == 2
             w.tools.key(Qt.Key.Key_Escape)
             # divisions: a segment takes them, a vertex is said
-            w.ask_int = lambda *_a: 6
+            w.ask_divisions = lambda: (6, 1.0)
             w.actions_by_key["segment_divisions"].trigger()
             w.tools.clicked(0.0, 0.0, LEFT)
             assert "not a vertex" in w.statusBar().currentMessage()

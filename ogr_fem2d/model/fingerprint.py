@@ -123,6 +123,9 @@ def mesh_source(mesh_input) -> str:
     plain = _plain(mesh_input)
     if plain["settings"].get("integration") == "reduced":
         plain["settings"].pop("integration")         # as before spec 038 (D15)
+    for s in plain["segments"]:
+        if s.get("growth") == 1.0:
+            s.pop("growth")                          # as before spec 042 (D11)
     if not plain.get("joints"):
         plain.pop("joints", None)
     else:
@@ -184,6 +187,9 @@ def _by_place(d: dict) -> dict:
         if "released" in a:
             a["released"] = per_stage(a["released"])
     for c in d["conditions"]:
+        if c["kind"] != "spring":                              # spec 042, D14
+            c.pop("kx", None)
+            c.pop("ky", None)
         c["span"] = span(c["span"])
         c["active"], c["factors"] = per_stage(c["active"]), per_stage(c["factors"])
     for ld in d["loads"]:
@@ -296,6 +302,10 @@ def model_fingerprint(m) -> str:
         d["mesh"].pop("source")
     if d["mesh_settings"].get("integration") == "reduced":
         d["mesh_settings"].pop("integration")        # as before spec 038 (D15)
+    for b in d["boundaries"]:
+        for s in b["segments"]:
+            if s.get("growth") == 1.0:
+                s.pop("growth")                      # as before spec 042 (D11)
     from ..mesh.geometry import canonical_polygon
     for w in d["mesh_settings"]["windows"]:
         w["polygon"] = [list(p) for p in canonical_polygon(w["polygon"])]
@@ -495,8 +505,16 @@ def model_fingerprint(m) -> str:
     if any(k != (0.0, 0.0) for k in kh_kv):
         d["stage_seismic"] = [list(k) for k in kh_kv]
     for x in d["materials"]:
+        for v in x.get("variations") or ():
+            if v.get("table") is None:
+                v.pop("table", None)                                 # spec 042, D32
         if not x.get("variations"):
             x.pop("variations", None)
+        # spec 042 (D29-D31): what its laws gained, in only when it acts
+        for key in ogr_file.LAW_KEYS_37.get(x["law"], ()):
+            value = x["parameters"].get(key)
+            if value is None or (key == "dc_dphi" and value == 0.0):
+                x["parameters"].pop(key, None)
     for c in d.get("tension_cracks", ()):
         if c.get("surface") is None:
             c.pop("surface", None)                                   # spec 041, D3
@@ -536,6 +554,8 @@ def _special_fingerprint(m: md.Model, d: dict, enabled: bool) -> None:
                                        **{k: getattr(f, k) for k in ogr_file.FUNCTION_NUMBERS}}
 
     for x in d.get("joint_properties", ()):
+        if x.get("max_closure") is None:
+            x.pop("max_closure", None)                     # spec 042, D16
         if not enabled or x.get("insulation", "none") == "none":
             x.pop("insulation", None)
             x.pop("conductance", None)

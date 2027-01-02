@@ -104,14 +104,19 @@ lo encontró el parche de la T4.)
   **la junta es impermeable**, como la conforme de la 019 (D13); en el XFEM es la presión partida por
   la Heaviside (de Borst 2017, pág. 2). Q, H y S de un cortado, parte a parte con los puntos de la
   parte (`coupling.part_matrices`; tres por subtriángulo, exactos: Q y S de grado 2, H constante). Una
-  junta sin instalar une las copias: la presión es una. La plástica junto a un acoplado se niega.
+  junta sin instalar une las copias: la presión es una. Una con resistencia lleva dentro la media del
+  exceso de sus dos lados (spec 042, D26; `juntas.md`).
 - **El dinámico** (D6): la masa de un cortado es la de sus partes con sus copias (Wells 2001, ec. 5.23,
   en la base de las copias): `dynamics.part_mass`, la regla de la masa de la 028 llevada a cada
   subtriángulo; la concentrada, la diagonal escalada por parte. Las partes suman la masa del elemento y,
   con la junta sin instalar, su matriz. La 028 solo admite Newmark incondicionalmente estable: una
-  astilla no limita el paso. Un contorno que absorbe, de campo libre o con entrada sobre el lado de un
-  cortado se niega (su reparto por partes no tiene caso).
-- **Sigue negada** la deformación térmica (D7).
+  astilla no limita el paso. Un contorno que absorbe, una entrada o una fuerza sobre el lado de un
+  cortado se reparten por tramos, cada uno en los nudos de su parte (spec 042, D25; `cut_side`); un campo
+  libre sigue negado ahí: su columna es terreno sin juntas.
+- **La deformación térmica** (spec 042, D24): cada punto de un cortado toma la temperatura de su sitio, y su
+  deformación va en el incremento de su ley, como en cualquier punto.
+- **Los elementos infinitos** (spec 042, D23): con la junta entera dentro del modelo. Una que llega al contorno
+  infinito se niega: el elemento infinito no tiene copias de sus nudos.
 
 ## Lo que no es una identidad
 

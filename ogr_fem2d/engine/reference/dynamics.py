@@ -327,14 +327,14 @@ def velocities(young: float, poisson: float, density: float) -> tuple[float, flo
 
 
 def side_matrix(xy, normal_impedance: float, tangent_impedance: float,
-                axisymmetric: bool = False) -> np.ndarray:
-    """int N^T Z N dS over a side (its nodes ``xy`` in the order of
-    loads.side_nodes, the body on its left), Z = Z_t I + (Z_n - Z_t) n n^T
+                axisymmetric: bool = False, s0: float = 0.0, s1: float = 1.0) -> np.ndarray:
+    """int N^T Z N dS over a side, or over its stretch (s0, s1) (its nodes
+    ``xy`` in the order of loads.side_nodes, the body on its left), Z = Z_t I + (Z_n - Z_t) n n^T
     (D12): the damping matrix of the boundary, on (u1, v1, u2, v2, ...)."""
     n = len(xy)
     out = np.zeros((2 * n, 2 * n))
     for xi, w in loads.GAUSS_LEGENDRE_10:
-        s, ws = 0.5 * (1.0 + xi), 0.5 * w
+        s, ws = s0 + 0.5 * (1.0 + xi) * (s1 - s0), 0.5 * w * (s1 - s0)
         big_n, dn = loads.side_functions(n, s)
         x = sum(big_n[a] * xy[a][0] for a in range(n))
         dx = sum(dn[a] * xy[a][0] for a in range(n))

@@ -99,3 +99,27 @@ En compresión positiva y acortamiento positivo (la conversión, en `model/conve
 
 La tabla CSV lleva las tensiones en las unidades del modelo, con líneas de comentario que dicen el
 material, el análisis, σ0, el convenio y, con los dos niveles, la identidad.
+
+## El corte directo de una junta (spec 042, D18)
+
+Código: `ogr_fem2d/engine/joint_shear.py`, `ogr_fem2d/model/joint_shear.py` y la operación `joint_shear_run`; en la
+ventana, *Análisis > Corte directo de una junta*.
+
+**El ensayo**: la junta se carga primero a σ0, sin corte, y sigue una serie de tramos. En cada tramo el deslizamiento va a
+un total y la dirección normal se controla por su tensión (la carga normal constante de la caja de corte) o por su
+abertura (volumen constante). Todos los objetivos son totales.
+
+**El punto**: la ley de la junta (`joint.update_point`) sola. En un escalón controlado por tensión, la abertura sale de un
+Newton escalar dentro de un intervalo. Un punto que llega a su pico y tiene residual se marca y repite el escalón, como en
+el solver.
+
+**La probeta**: dos bloques 1 × 1, T3 o T6, con la junta entre ellos, calculados por `analysis.run`. El de abajo está
+quieto y todos los nudos del de arriba llevan el u del ensayo; encima, la presión, o, si manda la abertura, el v de su cara
+en la junta. Con ν = 0 en los bloques el campo es uniforme, y su E no cambia nada de la junta.
+
+**Lo que comprueba la suite** (`test_joints_bench_v0215`): es el caso 032, en sus seis variantes y en los dos niveles, a
+1e-9; a volumen constante, la solución cerrada de la dilatancia, τ = ks·(d_s − Δλ) y σ′ = p + kn·tan ψ·Δλ; y la identidad de
+los dos niveles, también con Bandis y con residual.
+
+**Lo que niega**: un objetivo de tensión que no sea de compresión, y controlar por tensión una junta que está abierta, que
+no lleva ninguna: primero hay que cerrarla con un tramo controlado por la abertura.

@@ -51,7 +51,7 @@ argumento que no existe (un campo de un material, de una carga, de los ajustes d
 | `move_vertex(m, punto, a)` | Mueve el vértice **en todos los contornos que lo tienen**, y con él los extremos de tramos, condiciones en vértice y cargas puntuales; se rechaza si ya hay un vértice allí o si es el extremo de un arco |
 | `insert_vertex(m, id, segmento, punto)` | Un vértice sobre el segmento (o su arco), **en todos los contornos que tienen ese lado**; un arco queda en dos con el mismo centro; se rechaza en un lado con divisiones forzadas |
 | `delete_vertex(m, id, índice)` | Los dos segmentos pasan a uno; se rechaza junto a un arco, un lado con divisiones o un lado compartido, y si un tramo, una condición o una carga lo nombran |
-| `set_arc(m, id, segmento, centro)`, `set_divisions(…)` | El arco menor de un segmento (con sus dos extremos en la circunferencia y el centro fuera de la cuerda) y sus divisiones forzadas; `None` los quita |
+| `set_arc(m, id, segmento, centro)`, `set_divisions(m, id, segmento, n, growth=1)` | El arco menor de un segmento (con sus dos extremos en la circunferencia y el centro fuera de la cuerda) y sus divisiones forzadas; `None` los quita |
 
 Los contornos solo se tocan en vértices que comparten (spec 004, D15), y un vértice se comparte por
 tener las mismas coordenadas. Por eso ninguna edición separa en silencio lo que está unido: o lo mueve
@@ -70,9 +70,9 @@ punto). Recto con recto, con arco, arco con arco.
   pone nada. Un punto de encuentro a menos de la tolerancia del mallador de un vértice es ese vértice, sea del
   contorno que sea; y sobre un lado horizontal o vertical toma la cota o la abscisa exactas del lado (spec 038,
   D23): un corte en y = −5.6000000000000005 sobre la cota −5.6 dejaba una región sin altura, que no se podía mallar.
-- **Un tramo en común se rechaza** nombrando los dos segmentos: no es un corte. El mismo lado en dos
-  contornos sí está permitido.
-- Un lado con divisiones forzadas no se corta.
+- **Un tramo en común es un lado de los dos** (spec 042, D9; se rechazaba hasta la v0.0.213): los extremos de cada
+  segmento que caen dentro del otro entran en él. Dos arcos de la misma circunferencia con los centros a un redondeo
+  se quedan con el del contorno que ya estaba. Un lado con divisiones forzadas no se parte: el error lo nombra.
 
 Se llama después de añadir o mover un contorno: `cuts.cut(edit.add_boundary(m, …), id).model`.
 

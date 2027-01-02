@@ -127,7 +127,7 @@ class TestTheFile:
         for mode, kind in KINDS:
             m = _model(mode, kind)
             text = ogr_file.dumps(m)
-            assert '"format_version": 36' in text
+            assert '"format_version": 37' in text
             assert ogr_file.loads(text) == m
 
     def test_one_of_version_35(self):

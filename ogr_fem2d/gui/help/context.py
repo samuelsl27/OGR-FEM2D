@@ -41,6 +41,7 @@ DIALOG_TOPICS = {
     "ProjectSettingsDialog": "model", "CoordinatesDialog": "model", "ImportReportDialog": "model",
     # spec 037 (D9, D10): the editing of the boundaries selected
     "OffsetDialog": "model", "RotateDialog": "model", "ScaleDialog": "model",
+    "ExternalAroundDialog": "model", "DivisionsDialog": "mesh",
     "ConvertDialog": "model", "EditCoordinatesDialog": "model", "SelectionFilterDialog": "model",
     # spec 037 (D15, D16): the display options and the limits
     "DisplayOptionsDialog": "model", "LimitsDialog": "model", "ValuesDialog": "model",
@@ -48,9 +49,10 @@ DIALOG_TOPICS = {
     "ProblemsDialog": "compute",
     # materials and laws
     "MaterialsDialog": "calc-plastic", "VariationsDialog": "calc-elastic",
-    "LaboratoryDialog": "calc-advanced", "UbiquitousDialog": "calc-advanced",
+    "LaboratoryDialog": "calc-advanced", "JointShearDialog": "calc-advanced", "UbiquitousDialog": "calc-advanced",
     # stages, loads, conditions
     "FieldStressDialog": "calc-stages", "LoadDialog": "calc-stages", "ImposeDialog": "calc-stages",
+    "SpringDialog": "calc-stages",
     "StageFactorsDialog": "calc-stages", "RelaxationDialog": "calc-stages",
     "StageSummaryDialog": "calc-stages",
     # the strength reduction

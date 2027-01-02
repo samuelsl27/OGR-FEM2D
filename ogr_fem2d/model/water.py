@@ -325,6 +325,16 @@ def surface_field(m: md.Model, base: em.EngineModel, pressures=None) -> tuple:
         raise md.ModelError([Problem("field", f"material {mid!r}",
                                      "the gravitational field with the real surface needs its K "
                                      "and Kz (spec 010, D6)") for mid in missing])
+    if m.analysis == md.AXISYMMETRIC:
+        # as the field of strata asks (spec 002, D3; spec 042, REP-30)
+        uneven = sorted({x.id for x in mats if x.initial_loading in _field.WITH_FIELD
+                         and x.k != x.kz})
+        if uneven:
+            raise md.ModelError([Problem("field", f"material {mid!r}",
+                                         "in axisymmetry K = Kz is needed: with sigma_r != "
+                                         "sigma_theta the field is not in radial equilibrium "
+                                         "(Timoshenko and Goodier 1951, Eq. 177)")
+                                 for mid in uneven])
     mesh = _Mesh(base, (True,) * len(base.elements))
     surfaces = stage_surfaces(m, 0)
     xs, ys = [p[0] for p in xy], [p[1] for p in xy]

@@ -243,6 +243,19 @@ ES = {
     "Restrain Y": "Restringir Y",
     "Restrain X, Y": "Restringir X, Y",
     "Free": "Liberar",
+    "Add Spring...": "Añadir muelle...",
+    "Add Spring": "Añadir muelle",
+    "Horizontal stiffness kx": "Rigidez horizontal kx",
+    "Vertical stiffness ky": "Rigidez vertical ky",
+    "It has no force when it is installed: its force is that of the displacement since then. "
+    "Factors by Stage, in the Loading menu, says in which stages it is. In axisymmetry it is that "
+    "of the whole ring. Then click the vertices where it goes.":
+        "Se instala sin fuerza: la suya es la del desplazamiento desde entonces. En qué fases está "
+        "se dice en Factores por fase, en el menú Cargas. En axisimetría es la de todo el anillo. "
+        "Después, pulse los vértices donde va.",
+    "Give kx or ky a stiffness above 0.": "Dé a kx o a ky una rigidez mayor que 0.",
+    "A spring goes on a vertex.": "Un muelle va en un vértice.",
+    "spring": "muelle",
     "Impose Displacement...": "Imponer desplazamiento...",
     "Impose Displacement": "Imponer desplazamiento",
     "External Default...": "Por defecto del externo...",
@@ -253,6 +266,18 @@ ES = {
     "Restrained in Y": "Restringido en Y",
     "Restrained in X and Y": "Restringido en X e Y",
     "Free (no restraint)": "Libre (sin restricción)",
+    "Sides fixed in X, base in X and Y, surface free (all fixed with a constant field)":
+        "Laterales fijos en X, base en X e Y, superficie libre (todo fijo con un campo constante)",
+    "Infinite (Displacements > Infinite Boundary...)":
+        "Infinito (Desplazamientos > Contorno infinito...)",
+    "With this initial loading the unit weight does not act: it gives the mass of the dynamic "
+    "stages only.":
+        "Con esta carga inicial el peso específico no actúa: solo da la masa de las fases "
+        "dinámicas.",
+    "Open where they reach the external boundary": "Abiertos donde llegan al contorno externo",
+    "Ends": "Extremos",
+    "All closed": "Todos cerrados",
+    "All open": "Todos abiertos",
     "Delete Condition": "Borrar condición",
     "Add Distributed Load...": "Añadir carga repartida...",
     "Add Distributed Load": "Añadir carga repartida",
@@ -266,7 +291,8 @@ ES = {
     "Nothing of that kind there.": "Ahí no hay nada de ese tipo.",
     "A point load goes on a vertex.": "Una carga puntual va en un vértice.",
     "A distributed load goes on a segment.": "Una carga repartida va en un segmento.",
-    "(not imposed)": "(no impuesto)",
+    "(not imposed: the restraint of the segment holds)":
+        "(no impuesto: sigue la restricción del segmento)",
     "ux (+ towards +x)": "ux (+ hacia +x)",
     "uy (+ upward)": "uy (+ hacia arriba)",
     "Then click the segments or vertices where it goes.":
@@ -322,8 +348,52 @@ ES = {
     # T29
     "Segment Divisions...": "Divisiones del segmento...",
     "Segment Divisions": "Divisiones del segmento",
-    "Divisions of each segment clicked (0: the mesher decides):":
-        "Divisiones de cada segmento en que hagas clic (0: decide el mallador):",
+    "Divisions (0: the mesher decides)": "Divisiones (0: decide el mallador)",
+    "Growth": "Crecimiento",
+    "Largest closure δm": "Cierre máximo δm",
+    # the direct shear of a joint (D18)
+    "Joint Shear Test...": "Corte directo de una junta...",
+    "Joint Shear Test": "Corte directo de una junta",
+    "Normal stress it is first loaded to (+ compression)":
+        "Tensión normal a la que se carga primero (+ compresión)",
+    "Legs (totals at the end of each leg)": "Tramos (totales al final de cada tramo)",
+    "Normal direction": "Dirección normal",
+    "Its target (%s or %s)": "Su objetivo (%s o %s)",
+    "Slip d_s": "Deslizamiento d_s",
+    "Opening d_n": "Abertura d_n",
+    "Stress (+ compression)": "Tensión (+ compresión)",
+    "Opening (+ opens)": "Abertura (+ se abre)",
+    "τ – slide": "τ – deslizamiento",
+    "Opening – slide": "Abertura – deslizamiento",
+    "τ – σn": "τ – σn",
+    "none: kn constant": "ninguno: kn constante",
+    "The closure the joint cannot go past. With it, kn is the stiffness with no stress and grows "
+    "as the joint closes (Bandis, Lumsden and Barton, 1983): σ = kn δ / (1 − δ/δm).":
+        "El cierre que la junta no puede pasar. Con él, kn es la rigidez sin tensión y crece al "
+        "cerrarse la junta (Bandis, Lumsden y Barton, 1983): σ = kn δ / (1 − δ/δm).",
+    "They go on each segment clicked next. The growth is how many times each division is longer "
+    "than the one before, in the direction the boundary was drawn: 1, all equal; less than 1, "
+    "shorter and shorter.":
+        "Van en cada segmento que se pulse después. El crecimiento es cuántas veces es más larga "
+        "cada división que la anterior, en el sentido en que se dibujó el contorno: 1, todas "
+        "iguales; menos de 1, cada vez más cortas.",
+    "The divisions are a whole number, 0 or more.": "Las divisiones son un número entero, 0 o más.",
+    "The growth must be positive.": "El crecimiento tiene que ser positivo.",
+    "A growth needs two divisions or more.": "Un crecimiento necesita dos divisiones o más.",
+    "Add External Around": "Añadir externo alrededor",
+    "A rectangle around every boundary drawn, at these margins. They have no default: how far the "
+    "external boundary is changes the result, and the program has no source for a rule.":
+        "Un rectángulo alrededor de todos los contornos dibujados, con estos márgenes. No tienen "
+        "valor por defecto: la distancia del contorno externo cambia el resultado, y el programa "
+        "no tiene una fuente para una regla.",
+    "Left margin (%s)": "Margen izquierdo (%s)",
+    "Right margin (%s)": "Margen derecho (%s)",
+    "Bottom margin (%s)": "Margen inferior (%s)",
+    "Top margin (%s)": "Margen superior (%s)",
+    "A margin cannot be negative.": "Un margen no puede ser negativo.",
+    "Draw first what goes inside: Boundaries > Add.":
+        "Dibuja antes lo que va dentro: Contornos > Añadir.",
+    "The model has its external boundary already.": "El modelo ya tiene su contorno externo.",
     "Click a segment, not a vertex.": "Haz clic en un segmento, no en un vértice.",
     "The stretch grows to the segment clicked.": "El tramo crece hasta el segmento del clic.",
     # a problem of the model, by its rule (gui/problems.py)
@@ -1004,6 +1074,10 @@ ES = {
         "puede ser local y no un mecanismo.",
     "Warning: this stage changes materials; the factor measures that change too.":
         "Aviso: esta fase cambia materiales; el factor mide también ese cambio.",
+    "Warning: the surface of the ground is fixed in this stage; the factor is not that of a free "
+    "surface.":
+        "Aviso: en esta fase la superficie del terreno está fija; el factor no es el de una "
+        "superficie libre.",
     "found": "encontrado",
     "a lower bound: every trial converged up to the largest factor":
         "una cota inferior: todas las pruebas convergieron hasta el factor máximo",
@@ -1251,7 +1325,7 @@ ES = {
     'Criterion': 'Criterio',
     'The strength reduction (SSR) reduces it': 'La reducción de resistencia (SSR) la reduce',
     'Tension positive in the engine; an open joint carries no traction. The stiffnesses by default are those of the program of reference, and go with the result.': 'Tracción positiva en el motor; una junta abierta no transmite tracción. Las rigideces por defecto son las del programa de referencia, y van con el resultado.',
-    'A joint is drawn with Boundaries > Add Joint and deleted with Boundaries > Delete Joint. Closed ends: its two faces are one node there; open, where it reaches a free boundary or another joint. Before the stage it slips from, it is elastic. XFEM: the mesh does not follow the joint, which cuts the elements; its ends are then what the geometry gives (one inside the material stops at the last side of an element it crosses).': 'Una junta se dibuja con Contornos > Añadir junta y se borra con Contornos > Borrar junta. Extremos cerrados: sus dos caras son un nudo allí; abiertos, donde llega a un contorno libre o a otra junta. Antes de la fase desde la que desliza, es elástica. XFEM: la malla no sigue la junta, que corta los elementos; sus extremos son entonces los que da la geometría (uno dentro del material acaba en el último lado de elemento que cruza).',
+    'A joint is drawn with Boundaries > Add Joint and deleted with Boundaries > Delete Joint. Closed ends: its two faces are one node there; open, where it reaches a free boundary or another joint. A joint is drawn open where it reaches the external boundary. Before the stage it slips from, it is elastic. XFEM: the mesh does not follow the joint, which cuts the elements; its ends are then what the geometry gives (one inside the material stops at the last side of an element it crosses).': 'Una junta se dibuja con Contornos > Añadir junta y se borra con Contornos > Borrar junta. Extremos cerrados: sus dos caras son un nudo allí; abiertos, donde llega a un contorno libre o a otra junta. Una junta nace abierta donde llega al contorno externo. Antes de la fase desde la que desliza, es elástica. XFEM: la malla no sigue la junta, que corta los elementos; sus extremos son entonces los que da la geometría (uno dentro del material acaba en el último lado de elemento que cruza).',
     'XFEM': 'XFEM',
     'XFEM: the mesh does not follow its joints (they cut the elements)': 'XFEM: la malla no sigue sus juntas (cortan los elementos)',
     'Joint Networks': 'Redes de juntas',
@@ -1351,10 +1425,10 @@ ES = {
         'Exportado.',
     'Geosynthetic':
         'Geosintético',
-    'Geosynthetics and Pile Tips':
-        'Geosintéticos y puntas de pilote',
-    'Geosynthetics and Pile Tips...':
-        'Geosintéticos y puntas de pilote...',
+    'Geosynthetics, Pile Tips and Springs':
+        'Geosintéticos, puntas de pilote y muelles',
+    'Geosynthetics, Pile Tips and Springs...':
+        'Geosintéticos, puntas de pilote y muelles...',
     'Give the two coordinates of the pole, or none.':
         'Dé las dos coordenadas del polo, o ninguna.',
     'Head open (on a free boundary)':
@@ -2361,8 +2435,8 @@ ES = {
     'Dynamic boundary %s': 'Contorno dinámico %s',
     'Dynamic load %s': 'Carga dinámica %s',
     'End of the line': 'Final de la línea',
-    'Every step of a dynamic stage keeps, at these points, the displacement, the velocity, the acceleration, the stresses and the strains. They are given before computing.':
-        'Cada paso de una fase dinámica guarda, en estos puntos, el desplazamiento, la velocidad, la aceleración, las tensiones y las deformaciones. Se dan antes de calcular.',
+    'Every step of a dynamic stage keeps, at these points, the displacement, the velocity, the acceleration, the stresses and the strains; at a point on a liner, its N, V and M too. They are given before computing.':
+        'Cada paso de una fase dinámica guarda, en estos puntos, el desplazamiento, la velocidad, la aceleración, las tensiones y las deformaciones; en un punto sobre un revestimiento, también su N, V y M. Se dan antes de calcular.',
     'Frequencies': 'Frecuencias',
     'Frequency': 'Frecuencia',
     'Frequency (Hz)': 'Frecuencia (Hz)',
@@ -3193,4 +3267,30 @@ ES = {
     'Named test': 'Ensayo con nombre',
     'No bolts: Support > Add Bolt.': 'No hay bulones: Soporte > Añadir bulón.',
     'No liners: Support > Add Liner.': 'No hay revestimientos: Soporte > Añadir revestimiento.',
+    "(the criterion's own)":
+        '(la del propio criterio)',
+    'With no tensile strength given, the criterion allows σt = s σci/mb = %s.':
+        'Sin dar la resistencia a tracción, el criterio permite σt = s σci/mb = %s.',
+    'The intact rock, by Hoek and Martin (2014): σci/(8.62 + 0.7 mi) = %s.':
+        'La roca intacta, según Hoek y Martin (2014): σci/(8.62 + 0.7 mi) = %s.',
+    'Shear modulus G proportional to pc':
+        'Módulo de corte G proporcional a pc',
+    'Ratio G/pc':
+        'Cociente G/pc',
+    'Only with G proportional to pc.':
+        'Solo con G proporcional a pc.',
+    'Drop of φ for ten times the confinement Δφ':
+        'Bajada de φ al multiplicar por diez el confinamiento, Δφ',
+    'With a drop Δφ, φ is the one at σ3 = pa and falls with the confining pressure, φ = φ0 − Δφ log10(σ3/pa) (Duncan et al. 1980): only with c = 0, and for the pressures of the tests it was measured at.':
+        'Con una bajada Δφ, φ es el de σ3 = pa y baja con la presión de confinamiento, φ = φ0 − Δφ log10(σ3/pa) (Duncan et al. 1980): solo con c = 0, y para las presiones de los ensayos en que se midió.',
+    'Distance to the ground surface':
+        'Distancia a la superficie del terreno',
+    'Table of values by elevation':
+        'Tabla de valores por cota',
+    '%s by elevation':
+        '%s por cota',
+    'Linear between the rows and, outside them, the value of the end row. The value of the material in the other window is then not used.':
+        'Lineal entre las filas y, fuera de ellas, el valor de la fila extrema. El valor del material de la otra ventana no se usa entonces.',
+    'This reference does not read it.':
+        'Esta referencia no lo lee.',
 }

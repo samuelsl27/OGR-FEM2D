@@ -68,11 +68,11 @@ DISTRIBUTION_NAMES = {"normal": "Normal", "uniform": "Uniform", "triangular": "T
                       "gamma": "Gamma"}
 #: the unit of each parameter (shown in the model's units; the rest are stresses)
 _ANGLES = {"phi", "psi", "residual_phi", "phi_r", "max_angle", "angle", "aniso_angle", "sh_phi",
-           "sh_psi"}
+           "sh_psi", "dc_dphi"}
 _PLAIN = {"nu", "k", "kz", "mb", "s", "a", "gsi", "mi", "disturbance", "mg", "residual_mb",
           "residual_s", "residual_a", "residual_gsi", "pc_a", "pc_b", "pc_dilation", "dc_k",
           "dc_kur", "dc_n", "dc_rf", "dc_m", "dc_kb", "cc_m", "cc_lambda", "cc_kappa", "cc_n",
-          "cc_ocr", "hs_m", "hs_rf", "hs_k0", "hs_ocr", "hs_alpha", "hs_kskc", "nu12", "nu13",
+          "cc_ocr", "cc_g_ratio", "hs_m", "hs_rf", "hs_k0", "hs_ocr", "hs_alpha", "hs_kskc", "nu12", "nu13",
           "nu23", "jrc", "sh_ef", "sh_ec"}
 COLUMNS = ("Random variable", "Mean (the model's)", "Distribution", "Standard deviation",
            "Relative minimum", "Relative maximum", "Correlated with", "Correlation")

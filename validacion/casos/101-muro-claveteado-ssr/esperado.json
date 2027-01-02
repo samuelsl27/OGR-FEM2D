@@ -1,0 +1,36 @@
+{
+  "id": "101-muro-claveteado-ssr",
+  "ficha": "VER-SLP-99",
+  "fuente": "Pockoski y Duncan (2000), Comparison of computer programs for analysis of reinforced slopes, Virginia Tech; OGR Slip2D con el mismo modelo (slip2d_vp60.ogr)",
+  "tipo_referencia": "comparacion",
+  "tolerancia_relativa": null,
+  "por_que_la_tolerancia": "Una comparación (spec 042, D19): el SSR busca su mecanismo y su tensión, y el equilibrio límite supone un círculo y unas fuerzas entre rebanadas. El test pide que el factor caiga entre los de los ocho programas de la fuente",
+  "modelo": {
+    "archivo": "slip2d_vp60.ogr",
+    "terreno": {"E": 47880.26, "nu": 0.4, "unidad": "kPa", "de": "el modelo de elementos finitos publicado"},
+    "clavos": {"E": 2.0e8, "diametro": 0.01905, "rigidez_de_adherencia": 1.0e5, "unidad": "kPa, m, kN/m/m", "adherencia_del_texto": 22.007},
+    "malla": {
+      "generador": "tests/_cases_042.py (nailed_101)",
+      "tipo": "uniforme",
+      "elemento": "T6",
+      "h": 1.0,
+      "estudio": "2027-01-02, con clavos y sin ellos: h = 1.0, 1.016 y 0.734; h = 0.7, 1.000 y 0.727; h = 0.5, 0.977 y 0.719; h = 0.35, 0.953 con clavos. No converge: la placa es una fuerza en un nudo (caso.md)"
+    }
+  },
+  "comparaciones": [
+    {
+      "magnitud": "factor de seguridad del muro con clavos",
+      "programas_de_la_fuente": [0.91, 1.10],
+      "ssr_publicado": 0.98,
+      "OGR_Slip2D": {
+        "circulo_publicado": {"spencer": 1.01276, "bishop_simplificado": 0.9957, "janbu_corregido": 1.0472, "lowe_karafiath": 1.02416},
+        "busqueda": {"spencer": 1.1035, "bishop_simplificado": 1.0965}
+      },
+      "medido": {"h_1.0": 1.015625, "h_0.7": 1.0, "h_0.5": 0.9765625, "h_0.35": 0.953125, "sin_placa_h_1.0": 0.8359375, "sin_placa_h_0.5": 0.8203125, "adherencia_del_texto_h_1.0": 1.09375}
+    },
+    {
+      "magnitud": "factor de seguridad del muro sin clavos",
+      "medido": {"h_1.0": 0.734375, "h_0.7": 0.7265625, "h_0.5": 0.71875}
+    }
+  ]
+}

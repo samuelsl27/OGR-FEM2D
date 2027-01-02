@@ -85,8 +85,11 @@ En axisimetría el campo tiene que estar en equilibrio radial: K = Kz, y en el c
 | `active` | restricciones: si actúa en cada fase |
 | `ux`, `uy`, `factors` | desplazamiento impuesto: los valores (`None`, la componente no se impone) y el factor de cada fase |
 
-`Model.default_restraint` (por defecto `xy`, escrito siempre) es la condición del contorno externo
-donde no se dice otra cosa. Cómo se llevan a los nudos, en «La traducción».
+`Model.default_restraint` (escrito siempre) es la condición del contorno externo donde no se dice otra
+cosa. Un modelo nuevo nace con `sides_base` desde la v0.0.213 (spec 042, D2): los laterales fijos en x,
+la base en x e y y la superficie libre, el contorno de Griffiths y Lane (1999, pág. 391). Antes nacía
+con `xy`, que fija también la superficie del terreno. Con una tensión de campo constante no hay superficie del
+terreno (es una caja cortada a profundidad), y `sides_base` fija todo el contorno en x e y. Un archivo guardado conserva el suyo. Cómo se llevan a los nudos, en «La traducción».
 
 ### Cargas
 
@@ -320,7 +323,7 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `36`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `37`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
@@ -336,7 +339,7 @@ siempre (`null` cuando no hay nada).
 | `liner_properties`, `liners` | desde la versión 8 (spec 013, D14): las propiedades (`id`, `name`, `color`, `formulation`, `layers`, `components` con `E`, `nu`, `thickness`, `area`, `inertia`, `tension`, `compression`, `unit_weight`) y los revestimientos (`property`, `name`, `span`, `installed` como `{id de fase: true/false}`, `hinges`, `fixed_start`, `fixed_end`). Un archivo de la 7 se lee sin revestimientos |
 | `assignments` | `point`, `material`, `excavated` (`{id de fase: true/false}`); desde la versión 7 (spec 012, D10), `materials` (`{id de fase: id de material}` o `null`) y `released` (`{id de fase: fracción}` o `null`). Un archivo de la 6 se lee con `null` en las dos. Desde la versión 35 (spec 038, D29), `materials_under` y `excavated_under` (`{id de fase: valor o null}` o `null`); un archivo anterior se lee con `null` |
 | `field_stress` | `{"kind": "constant", sigma_1, sigma_3, sigma_z, angle}` o `{"kind": "gravitational", surface, strata: [{bottom, unit_weight, k, kz}]}` |
-| `default_restraint` | `x`, `y`, `xy` o `free` |
+| `default_restraint` | `sides_base` (desde la v0.0.213), `x`, `y`, `xy`, `free` o `infinite` |
 | `conditions` | `kind`, `name`, `span` (`{boundary, start, end}` o `null`), `vertex`, `active` (`{id: bool}`, o `null` en un impuesto), `ux`, `uy`, `factors` (`{id: número o null}`, o `null` en una restricción) |
 | `loads` | `{"type": "distributed", name, span, start_value, end_value, orientation, angle, factors}` o `{"type": "point", name, vertex, magnitude, orientation, angle, factors}` |
 | `solver` | `cpu_percent` (desde la versión 4), `tolerance`, `max_iterations`, `max_cuts`, `steps`, `factors` (lista o `null`), `automatic` (`{desired_iterations, first, largest, smallest}` o `null`), `line_search`, `regularized`, `regularized_kappa` y `regularized_relaxations` (desde la versión 6) |
@@ -437,7 +440,9 @@ depende de los materiales (D3).
 
 1. cada segmento toma la unión de las restricciones de los tramos que actúan sobre él en la fase; un
    `free` no aporta nada pero dice que el segmento tiene condición; un segmento del externo sin ninguna
-   toma `default_restraint`;
+   toma `default_restraint`; con `sides_base`, según lo que sea el segmento (`model/terrain.py`): un lateral es
+   un tramo recto con sus dos extremos en la x menor o en la mayor, la base uno con los dos en la y menor, y
+   el resto, superficie; con un campo constante que no es nulo, todos en x e y;
 2. cada nudo (esquinas e intermedios de los segmentos en la malla) toma la unión de sus segmentos:
    liberar un segmento no suelta la esquina del vecino (P14:82);
 3. una condición de vértice sustituye, en su nudo, lo que dieron los segmentos;
@@ -737,3 +742,18 @@ suya.
 Un archivo de la 35 se lee sin nada de esto, con el mv y el contenido de agua dados, y se escribe como 36. La huella
 lleva cada cosa solo donde se usa. La del agua que se hiela lleva además la retención y γw cuando los lee.
 
+### Versión 37 (spec 042)
+
+- `growth` en cada segmento de un contorno (D11): cuántas veces es más larga cada división forzada que la anterior, en
+  el sentido del contorno; 1, iguales.
+- `open_ends` de una red de juntas puede ser `null` (D5): cada extremo abierto donde llega al contorno externo.
+- `max_closure` de una propiedad de junta (D16), m: el cierre máximo de Bandis; `null`, kn constante.
+- La clase `spring` de una condición (D14), en un vértice, con `kx` y `ky` (kN/m por metro; en axisimetría, de todo el
+  anillo).
+- `cc_g_ratio` en los parámetros de Cam-Clay (D29), G/pc, y la forma `ratio` de `cc_shear`.
+- `dc_dphi` en los de Duncan-Chang (D30), grados: lo que baja φ al multiplicar por diez la presión de confinamiento; 0.
+- `tension` en los de Hoek-Brown (D31), kPa: el corte a tracción; `null`, el del propio criterio.
+- En cada variación de un material (D32), las referencias `slope_distance` y `table`, y `table`: las filas
+  `[cota, valor]`, o `null`.
+
+Un archivo de la 36 se lee sin nada de esto y se escribe como 37. La huella lleva cada cosa solo donde se usa.

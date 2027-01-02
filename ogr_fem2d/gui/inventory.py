@@ -23,6 +23,7 @@ MAPPED = {
     "redo": "project_history",
     "add_excavation": "boundary_add",
     "add_external": "boundary_add",
+    "external_around": "external_around",
     "add_material": "boundary_add",
     "add_stage": "boundary_add",
     "add_tension_crack": "boundary_add",
@@ -119,6 +120,7 @@ MAPPED = {
     "restrain_xy": "condition_set",
     "release": "condition_set",
     "impose": "condition_set",
+    "add_spring": "condition_set",
     "default_restraint": "condition_default",
     "delete_condition": "condition_delete",
     "add_distributed": "load_set",
@@ -153,6 +155,7 @@ MAPPED = {
     "report": "results_report",
     # the laboratory test (spec 022, D17)
     "laboratory_test": "laboratory_run",
+    "joint_shear_test": "joint_shear_run",
 }
 
 #: action key -> why it calls no operation

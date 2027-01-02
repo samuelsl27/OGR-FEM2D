@@ -60,6 +60,7 @@ from ..engine.reference.drucker_prager import DruckerPrager
 from ..engine.reference.anisotropic import ELASTIC_LAWS
 from ..engine.reference.elastic import Elastic
 from ..engine.reference.hoek_brown import HoekBrown
+from ..engine.reference.hoek_brown_tension import HoekBrownTension
 from ..engine.reference.mohr_coulomb import MohrCoulomb
 from ..engine.reference.power_curve import PowerCurve
 from ..engine.reference import jointed_rock as _jointed
@@ -72,6 +73,7 @@ from . import flow as fl
 from . import water
 from . import model as md
 from . import regions
+from . import terrain
 
 
 @dataclass(frozen=True)
@@ -148,7 +150,8 @@ def to_mesh_input(m: md.Model) -> g.MeshInput:
     geo = regions.build(m)
     rs = tuple(g.Region(r.outline, r.holes, material=k) for k, r in enumerate(geo.regions))
     specs = tuple(g.SegmentSpec(s.a, s.b, arc=g.Arc(s.arc) if s.arc is not None else None,
-                                divisions=s.divisions, excavation=s.excavation)
+                                divisions=s.divisions, excavation=s.excavation,
+                                growth=s.growth)
                   for s in geo.segments
                   if s.arc is not None or s.divisions is not None or s.excavation)
     return g.MeshInput(m.analysis, geo.points, rs, specs, m.mesh_settings,
@@ -352,7 +355,7 @@ def engine_law(mat: md.Material, model: md.Model | None = None):
         return md.duncan_chang_law(mat)
     if mat.law == md.CAM_CLAY:
         # its own parameters, not E (spec 023): the model's kPa (D3)
-        form = ("nu",) if mat.cc_shear == md.CC_NU else ("cc_g",)
+        form = (md.CC_SHEAR_VALUE.get(mat.cc_shear, "cc_g"),)
         start = ("cc_pc",) if mat.cc_initial == md.CC_PC else ("cc_ocr",)
         missing = [name for name in md.CC_REQUIRED + form + start if getattr(mat, name) is None]
         if missing:
@@ -384,6 +387,9 @@ def engine_law(mat: md.Material, model: md.Model | None = None):
     if mat.residual_gsi is not None or mat.residual_mb is not None:
         residual = _hoek_brown_values(mat, mat.residual_gsi, mat.residual_mb, mat.residual_s,
                                       mat.residual_a, where)
+    if mat.tension is not None:                                # spec 042, D31
+        return HoekBrownTension(mat.E, mat.nu, mat.sigma_ci, mb, s, a, mat.mg, *residual,
+                                mat.tension)
     return HoekBrown(mat.E, mat.nu, mat.sigma_ci, mb, s, a, mat.mg, *residual)
 
 
@@ -596,7 +602,7 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
             stages[-1] = replace(stages[-1], duration=durations[k],
                                  drained=drained_nodes(ctx, k) if durations[k] > 0.0 else (),
                                  initial_excess=float(m.stages[k].initial_excess))
-        moving = dynamics.stage_dynamic(ctx, k, active)
+        moving = dynamics.stage_dynamic(ctx, k, active, lined)
         if moving is not None:
             # a dynamic stage (spec 028): its steps are those of time
             stages[-1] = replace(stages[-1], **{**timed, "steps": moving[2], "factors": None,
@@ -799,15 +805,24 @@ def deciding_values(m: md.Model) -> list[tuple[str, object, str]]:
     D9), as (what, value, why). The results of spec 005 carry it. ``what`` and
     ``why`` are coded (``report_messages``, spec 006 T33): they are the same
     English text, and the window says them in the reader's language."""
-    from .report_messages import say
+    from .report_messages import say, word
     st = m.mesh_settings
     out = [
         (say("fem.deciding.units"), say("fem.deciding.units.value"),
          say("fem.deciding.units.why", units=repr(m.units))),
         (say("fem.deciding.analysis"), m.analysis, say("fem.deciding.analysis.why")),
-        (say("fem.deciding.default_restraint"), m.default_restraint,
+        (say("fem.deciding.default_restraint"), word(terrain.default_word(m)),
          say("fem.deciding.default_restraint.why")),
     ]
+    for k, c in enumerate(m.conditions):
+        held = terrain.held_by_default(m, c)
+        if held:
+            out.append((say("fem.deciding.not_imposed", condition=conditions._name(m, k)),
+                        say("fem.deciding.not_imposed.value", component=held),
+                        say("fem.deciding.not_imposed.why")))
+    if any(c.kind == md.SPRING for c in m.conditions):
+        out.append((say("fem.deciding.spring"), say("fem.deciding.spring.value"),
+                    say("fem.deciding.spring.why")))
     young = {p.material: p for p in variations.modulus_profiles(m)}
     for mat in m.materials:
         out.append((say("fem.deciding.initial_loading", material=repr(mat.id)),
@@ -1004,14 +1019,16 @@ def joint_values(m: md.Model) -> list[tuple[str, object, str]]:
     if water.has_water(m) or fl.uses_flow(m):
         out.append((say("fem.deciding.joint_water"), say("fem.deciding.joint_water.value"),
                     say("fem.deciding.joint_water.why")))
-    if any(j.xfem for j in m.joints) and consolidates(m):
-        out.append((say("fem.deciding.joint_xfem_coupled"),
-                    say("fem.deciding.joint_xfem_coupled.value"),
-                    say("fem.deciding.joint_xfem_coupled.why")))
+    if consolidates(m):
+        out.append((say("fem.deciding.joint_coupled"), say("fem.deciding.joint_coupled.value"),
+                    say("fem.deciding.joint_coupled.why")))
     used = [p for p in m.joint_properties if any(j.property == p.id for j in m.joints)]
     for p in used:
         out.append((say("fem.deciding.joint_stiffness", property=repr(p.id)), (p.kn, p.ks),
                     say("fem.deciding.joint_stiffness.why")))
+        if p.max_closure is not None:
+            out.append((say("fem.deciding.joint_closure", property=repr(p.id)), p.max_closure,
+                        say("fem.deciding.joint_closure.why")))
         if p.criterion == md.JOINT_BARTON_BANDIS:
             out.append((say("fem.deciding.joint_max_angle", property=repr(p.id)), p.max_angle,
                         say("fem.deciding.joint_max_angle.why")))
@@ -1020,8 +1037,13 @@ def joint_values(m: md.Model) -> list[tuple[str, object, str]]:
                         say("fem.deciding.joint_ssr.why")))
     for k, j in enumerate(m.joints):
         ends = ", ".join("open" if o else "closed" for o in (j.open_start, j.open_end))
+        b = m.boundary(j.boundary)
+        held = not j.xfem and b is not None and any(
+            not o and terrain.reaches_free_boundary(m, p)
+            for o, p in ((j.open_start, b.vertices[0]), (j.open_end, b.vertices[-1])))
         out.append((say("fem.deciding.joint_ends", joint=joints.joint_name(m, k)), ends,
-                    say("fem.deciding.joint_ends.why")))
+                    say("fem.deciding.joint_ends.held" if held else
+                        "fem.deciding.joint_ends.why")))
     return out
 
 
@@ -1631,6 +1653,11 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
         out.append((say("fem.deciding.hoek_brown", material=name), values,
                     say("fem.deciding.hoek_brown.gsi") if mat.gsi is not None
                     else say("fem.deciding.hoek_brown.given")))
+        out.append((say("fem.deciding.tension", material=name),
+                    say("fem.deciding.tension.none_hb") if mat.tension is None else mat.tension,
+                    say("fem.deciding.tension.why_hb") if values is None or mat.sigma_ci is None
+                    else say("fem.deciding.tension.apex_hb",
+                             apex=f"{values[1] * mat.sigma_ci / values[0]:.4g}")))
         if values is not None:
             out.append((say("fem.deciding.dilatancy", material=name), mat.mg,
                         say("fem.deciding.dilatancy.why_hb") if mat.mg < values[0]
@@ -1658,6 +1685,9 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
         out.append((say("fem.deciding.duncan_chang", material=name),
                     [mat.dc_k, mat.dc_kur, mat.dc_n, mat.dc_rf, mat.dc_ef],
                     say("fem.deciding.duncan_chang.why")))
+        if mat.dc_dphi:
+            out.append((say("fem.deciding.dc_dphi", material=name), [mat.phi, mat.dc_dphi],
+                        say("fem.deciding.dc_dphi.why")))
         out.append((say("fem.deciding.dc_pa", material=name), mat.dc_pa,
                     say("fem.deciding.dc_pa.why")))
         out.append((say("fem.deciding.dc_poisson", material=name),
@@ -1673,16 +1703,23 @@ def law_values(mat: md.Material) -> list[tuple[str, object, str]]:
         out.append((say("fem.deciding.cc_pref", material=name), mat.cc_pref,
                     say("fem.deciding.cc_pref.why")))
         out.append((say("fem.deciding.cc_shear", material=name),
-                    mat.nu if mat.cc_shear == md.CC_NU else mat.cc_g,
+                    getattr(mat, md.CC_SHEAR_VALUE.get(mat.cc_shear, "cc_g")),
                     say("fem.deciding.cc_shear.nu") if mat.cc_shear == md.CC_NU
+                    else say("fem.deciding.cc_shear.ratio") if mat.cc_shear == md.CC_RATIO
                     else say("fem.deciding.cc_shear.g")))
         out.append((say("fem.deciding.cc_initial", material=name),
                     mat.cc_pc if mat.cc_initial == md.CC_PC else mat.cc_ocr,
                     say("fem.deciding.cc_initial.pc") if mat.cc_initial == md.CC_PC
                     else say("fem.deciding.cc_initial.ocr")))
     for v in mat.variations:
+        if v.reference == md.TABLE:
+            out.append((say("fem.deciding.variation", material=name, parameter=v.parameter),
+                        [list(r) for r in v.table or ()], say("fem.deciding.variation.table")))
+            continue
         out.append((say("fem.deciding.variation", material=name, parameter=v.parameter),
-                    [v.reference, v.datum, v.rate, v.cutoff], say("fem.deciding.variation.why")))
+                    [v.reference, v.datum, v.rate, v.cutoff],
+                    say("fem.deciding.variation.slope") if v.reference == md.SLOPE_DISTANCE
+                    else say("fem.deciding.variation.why")))
     return out
 
 

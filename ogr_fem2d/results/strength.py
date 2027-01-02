@@ -63,7 +63,7 @@ from ..engine.reference import drucker_prager as dp
 from ..engine.reference import hoek_brown as hb
 from ..engine.reference import mohr_coulomb as mc
 from ..engine.reference.anisotropic import ELASTIC_LAWS
-from ..engine.reference.duncan_chang import DuncanChang
+from ..engine.reference.duncan_chang import DuncanChang, friction
 from ..engine.reference.cam_clay import ModifiedCamClay
 from ..engine.reference.strain_hardening import StrainHardening
 from ..engine.reference.hardening_soil import HardeningSoil
@@ -125,7 +125,9 @@ def factor(law, stress, state=()) -> tuple[float, str | None]:
     if isinstance(law, (mc.MohrCoulomb, DuncanChang)):
         if getattr(law, "tension", None) is not None and s[0] > law.tension:
             return math.nan, TENSION
-        sf, cf = math.sin(law.phi), math.cos(law.phi)
+        # of Duncan-Chang, the phi of its confining pressure (spec 042, D30)
+        phi = friction(law, -s[0])[0] if isinstance(law, DuncanChang) else law.phi
+        sf, cf = math.sin(phi), math.cos(phi)
         top = law.cohesion * cf - p * sf
         bottom = math.cos(theta) - math.sin(theta) * sf / math.sqrt(3.0)
         return (top / bottom / root, None) if top > 0.0 else (math.nan, TENSION)
@@ -133,7 +135,7 @@ def factor(law, stress, state=()) -> tuple[float, str | None]:
         top = law.xi * law.cohesion - law.eta * p
         return (top / root, None) if top > 0.0 else (math.nan, TENSION)
     if isinstance(law, hb.HoekBrown):
-        if s[0] >= law.apex:
+        if s[0] >= law.apex or s[0] > getattr(law, "tension", math.inf):
             return math.nan, TENSION
         dev = [x - p for x in s]
 

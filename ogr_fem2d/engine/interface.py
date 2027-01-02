@@ -90,10 +90,12 @@ CAM_CLAY = 7
 STRAIN_HARDENING = 8
 JOINTED_ROCK = 9
 HARDENING_SOIL = 10
+#: Hoek-Brown with a tension cut-off (spec 042, D31)
+HOEK_BROWN_TENSION = 11
 #: the kinds with no Rust implementation: a stage with any is integrated by the
 #: reference (compiled.py)
 PYTHON_ONLY = (POWER_CURVE, ANISOTROPIC, DUNCAN_CHANG, CAM_CLAY, STRAIN_HARDENING, JOINTED_ROCK,
-               HARDENING_SOIL)
+               HARDENING_SOIL, HOEK_BROWN_TENSION)
 
 
 @dataclass(frozen=True)

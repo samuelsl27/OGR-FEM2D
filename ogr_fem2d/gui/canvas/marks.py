@@ -30,6 +30,7 @@ import math
 from dataclasses import dataclass
 
 from ...model import model as md
+from ...model import terrain
 from . import paths
 
 Point = tuple[float, float]
@@ -103,10 +104,10 @@ def _span_segments(m: md.Model, span: md.Span) -> tuple[md.Boundary | None, list
 # ------------------------------------------------------------ conditions
 @dataclass(frozen=True)
 class ConditionMark:
-    kind: str                       # x, y, xy, free, displacement or infinite
+    kind: str                       # x, y, xy, free, displacement, infinite or spring
     at: Point
     default: bool = False           # the external's default restraint
-    direction: Point | None = None  # an imposed displacement's, as given
+    direction: Point | None = None  # an imposed displacement's, as given; a spring's k
 
 
 def condition_marks(m: md.Model, stage: int = 0) -> list[ConditionMark]:
@@ -119,7 +120,7 @@ def condition_marks(m: md.Model, stage: int = 0) -> list[ConditionMark]:
             direction = d if d != (0.0, 0.0) else None
         else:
             acts = not c.active or (stage < len(c.active) and c.active[stage])
-            direction = None
+            direction = (c.kx, c.ky) if c.kind == md.SPRING else None
         if c.span is not None:
             b, segs = _span_segments(m, c.span)
             covered.update((c.span.boundary, k) for k in segs)
@@ -136,10 +137,11 @@ def condition_marks(m: md.Model, stage: int = 0) -> list[ConditionMark]:
     for b in m.boundaries:
         if b.kind != md.EXTERNAL:
             continue
+        kinds = terrain.default_kinds(m, b)
         for k in range(b.n_segments):
             if (b.id, k) not in covered:
                 line = segment_line(b, k)
-                out.append(ConditionMark(m.default_restraint, _along(line, 0.5)[0], True))
+                out.append(ConditionMark(kinds[k], _along(line, 0.5)[0], True))
     # one mark per place and kind (the ends of two segments meet)
     seen, unique = set(), []
     for mk in out:

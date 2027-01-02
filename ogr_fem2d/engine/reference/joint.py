@@ -105,6 +105,26 @@ moved back. In the step that closes the joint, all its slip counts as made in
 contact (the backward Euler of the rest). An elastic joint, one before its
 stage of "slips from" and one with kn = 0 have no contact to lose (D8).
 
+The closure of Bandis (spec 042, D16). With a largest closure delta_m
+(``max_closure``) the normal stiffness grows as the joint closes: Jaeger,
+Cook and Zimmerman (2007), Eqs. (12.18)-(12.20), p. 370, after Bandis,
+Lumsden and Barton (1983): with delta the closure and sigma' the compression
+
+    sigma' = kn delta / (1 - delta / delta_m),
+    delta = sigma' delta_m / (sigma' + kn delta_m),
+    d sigma' / d delta = kn / (1 - delta / delta_m)^2,
+
+kn being the stiffness of the joint with no stress. Past ``CLOSED`` of
+delta_m the curve goes on straight with its tangent there: the stress is not
+defined from delta_m on, and an iteration may step over it. In tension it is
+straight with kn. The elastic part of the jump is e = -delta, got back from
+the stress of the state, so a joint that enters with a stress is closed by it
+already. Slipping with dilatancy the joint closes as it slips: sigma =
+N(e_tr - dl tan psi), and the multiplier comes from the scalar equation
+|tau_tr| - ks dl - S(-sigma) = 0, S the strength of either criterion, by the
+Newton of Barton-Bandis; its tangent is that one with the stiffness at the
+end. Without ``max_closure`` the law is the linear one, with its numbers.
+
 The state of a point: (sigma_n, tau, mark, d_n, d_s, d_s plastic, mode, g),
 with mode 0 elastic, 1 slipping, 2 open.
 
@@ -130,6 +150,8 @@ MAX_ANGLE = math.radians(70.0)
 #: nodes of a face (corners, then the middle one): trapezoid and Simpson
 WEIGHTS = {2: (1.0, 1.0), 3: (1.0 / 3.0, 1.0 / 3.0, 4.0 / 3.0)}
 _LN10 = math.log(10.0)
+#: the fraction of the largest closure the hyperbola of Bandis is followed to
+CLOSED = 0.999
 
 
 @dataclass(frozen=True)
@@ -160,6 +182,13 @@ class JointLaw:
     reduction: float = 1.0
     #: whether a trial of the strength reduction reduces it (D11)
     ssr: bool = True
+    #: the largest closure of Bandis (spec 042, D16); None: kn constant
+    max_closure: float | None = None
+
+    @property
+    def stress_dependent(self) -> bool:
+        """Its elastic stiffness changes with the stress."""
+        return self.max_closure is not None
 
     @property
     def has_residual(self) -> bool:
@@ -178,6 +207,8 @@ def law_problems(law: JointLaw) -> list[str]:
     out = []
     if not (_finite(law.kn, law.ks) and law.kn >= 0.0 and law.ks >= 0.0):
         out.append("the stiffnesses kn and ks are numbers from 0")
+    if law.max_closure is not None and not (_finite(law.max_closure) and law.max_closure > 0.0):
+        out.append("the largest closure is a number above 0")
     if law.criterion not in CRITERIA:
         out.append(f"the criterion {law.criterion!r} is not one of {CRITERIA}")
         return out
@@ -299,6 +330,86 @@ def barton_strength(sigma_n: float, law: JointLaw, marked: bool) -> tuple[float,
     return sigma_n * t / law.reduction, slope / law.reduction
 
 
+def closing_stress(law: JointLaw, e: float) -> tuple[float, float]:
+    """(sigma, d sigma / d e) of the elastic part ``e`` of the normal jump,
+    tension positive (spec 042, D16)."""
+    if law.max_closure is None or e >= 0.0:
+        return law.kn * e, law.kn
+    x = -e / law.max_closure
+    if x < CLOSED:
+        return law.kn * e / (1.0 - x), law.kn / (1.0 - x) ** 2
+    k = law.kn / (1.0 - CLOSED) ** 2
+    at = CLOSED * law.max_closure
+    return -law.kn * at / (1.0 - CLOSED) + k * (e + at), k
+
+
+def closing_jump(law: JointLaw, sigma: float) -> float:
+    """The elastic part of the normal jump that holds ``sigma``: the inverse
+    of ``closing_stress``."""
+    if law.kn == 0.0:
+        return 0.0
+    if law.max_closure is None or sigma >= 0.0:
+        return sigma / law.kn
+    at = CLOSED * law.max_closure
+    last = law.kn * at / (1.0 - CLOSED)
+    if -sigma <= last:
+        return sigma * law.max_closure / (law.kn * law.max_closure - sigma)
+    return -at + (sigma + last) * (1.0 - CLOSED) ** 2 / law.kn
+
+
+def _closing_slip(law: JointLaw, e_tr: float, tau_tr: float, strength) -> LawResult | None:
+    """The return by slip of a joint that closes as Bandis's: dl from |tau_tr|
+    - ks dl - S(-sigma(e_tr - dl tan psi)) = 0; ``strength`` gives (S, dS /
+    d sigma'). None when there is none with |tau| >= 0."""
+    ks, tpsi, sgn = law.ks, math.tan(law.psi), _sign(tau_tr)
+    if ks <= 0.0:
+        return None
+    lo, hi, dl = 0.0, abs(tau_tr) / ks, 0.0
+    if strength(-closing_stress(law, e_tr - hi * tpsi)[0])[0] < 0.0:
+        return None
+    for _ in range(200):
+        sigma, k = closing_stress(law, e_tr - dl * tpsi)
+        s, slope = strength(-sigma)
+        g = abs(tau_tr) - dl * ks - s
+        if abs(g) <= 1e-13 * max(abs(tau_tr), 1e-300):
+            break
+        if g > 0.0:
+            lo = dl
+        else:
+            hi = dl
+        dg = -ks - slope * k * tpsi
+        step = dl - g / dg if dg < 0.0 else 0.5 * (lo + hi)
+        dl = step if lo < step < hi else 0.5 * (lo + hi)
+    sigma, k = closing_stress(law, e_tr - dl * tpsi)
+    _s, slope = strength(-sigma)
+    den = slope * k * tpsi + ks
+    t = ((k - k * tpsi * slope * k / den, -k * tpsi * sgn * ks / den),
+         (-ks * sgn * slope * k / den, ks - ks * ks / den))
+    return LawResult(sigma, tau_tr - dl * ks * sgn, t, SLIPPING, dl)
+
+
+def _closing(law: JointLaw, marked: bool, e_tr: float, tau_tr: float) -> LawResult:
+    """The return of a joint with the closure of Bandis (spec 042, D16)."""
+    sigma_tr, k = closing_stress(law, e_tr)
+    if law.criterion == MOHR_COULOMB:
+        c, phi, sigma_t = ((law.residual_cohesion, law.residual_phi, law.residual_tension)
+                           if marked else (law.cohesion, law.phi, law.tension))
+        tphi = math.tan(phi)
+        strength = lambda sn: (c + sn * tphi, tphi)                         # noqa: E731
+    else:
+        sigma_t = 0.0
+        strength = lambda sn: barton_strength(sn, law, marked)              # noqa: E731
+    if sigma_tr <= sigma_t and abs(tau_tr) <= strength(-sigma_tr)[0]:
+        return _elastic(k, law.ks, sigma_tr, tau_tr)
+    if abs(tau_tr) > strength(-sigma_tr)[0]:
+        r = _closing_slip(law, e_tr, tau_tr, strength)
+        if r is not None and r.sigma <= sigma_t and (law.criterion == MOHR_COULOMB
+                                                     or sigma_tr < 0.0):
+            return r
+    # the tension cut-off or the corner: the point opens (``update_point``)
+    return LawResult(sigma_t, 0.0, _ZERO, OPEN)
+
+
 def barton_bandis(law: JointLaw, marked: bool, sigma_tr, tau_tr) -> LawResult:
     """The return of Barton-Bandis with the potential of Lourenço."""
     kn, ks, tpsi = law.kn, law.ks, math.tan(law.psi)
@@ -355,10 +466,16 @@ def update_point(law: JointLaw, state, dn: float, ds: float, elastic: bool) -> t
     gap = 0.0 if elastic or len(state) < STATE else state[7]
     # an open point crosses its gap before it takes any compression
     sigma_tr, tau_tr = sigma0 + law.kn * (gap + dn), tau0 + law.ks * ds
+    kn = law.kn
+    if law.max_closure is not None:                      # the closure of Bandis (spec 042)
+        e_tr = closing_jump(law, sigma0) + gap + dn
+        sigma_tr, kn = closing_stress(law, e_tr)
     if elastic:
-        r = _elastic(law.kn, law.ks, sigma_tr, tau_tr)
+        r = _elastic(kn, law.ks, sigma_tr, tau_tr)
     elif gap > 0.0 and sigma_tr > 0.0:
         r = _open(law.ks, tau_tr)
+    elif law.max_closure is not None and law.kn > 0.0:
+        r = _closing(law, mark, e_tr, tau_tr)
     elif law.criterion == MOHR_COULOMB:
         if mark:
             r = mohr_coulomb(law.kn, law.ks, law.residual_cohesion, law.residual_phi, law.psi,
@@ -582,7 +699,7 @@ class _Element:
 
 def elastic_law(law: JointLaw) -> JointLaw:
     """The law with no strength: its elastic stiffness."""
-    return JointLaw(law.kn, law.ks)
+    return JointLaw(law.kn, law.ks, max_closure=law.max_closure)
 
 
 def reduced(law: JointLaw, factor: float) -> JointLaw:

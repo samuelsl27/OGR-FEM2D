@@ -68,8 +68,10 @@ recurrencia de Newmark un escalón oscilaría sin fin).
 
 Las juntas conformes entran como cualquier grupo del Newton, sin masa (D4, D6). Las XFEM, con la masa de
 las partes de cada elemento cortado (`part_mass`, Wells 2001, ec. 5.23; `xfem.md`), la densidad media
-por los pesos de sus puntos y el registrador en la parte del punto; ningún contorno dinámico sobre el
-lado de un elemento cortado. El caso 093 lleva una junta de cada clase.
+por los pesos de sus puntos y el registrador en la parte del punto. El caso 093 lleva una junta de cada
+clase. **Un contorno que absorbe, una entrada o una fuerza sobre el lado de un elemento cortado** se reparten
+por tramos (`analysis.cut_side`), cada uno con los nudos de su parte (spec 042, D25): con la junta sin
+instalar, lo mismo que sin ella. El campo libre sigue negado ahí: su columna es terreno sin juntas.
 
 ## Lo que no va en una fase dinámica (D19)
 
@@ -80,7 +82,8 @@ niega con su motivo (regla `dynamic`), menos el camino regularizado, que no se u
 
 `StageOutcome.dynamic` (`DynamicOutcome`): el tiempo, la velocidad y la aceleración de los nudos, los
 mayores |u|, |v| y |a| de cada componente en la fase, las historias (`records`, 14 canales por punto
-y paso: `CHANNELS`), el error, los pasos menor y mayor y las notas (masa, columnas, reacciones
+y paso: `CHANNELS`; si algún punto está sobre un revestimiento, 3 más, su N, V y M, entre los extremos de su viga y la media
+de las dos en un nudo: spec 042, D21), el error, los pasos menor y mayor y las notas (masa, columnas, reacciones
 soltadas). Las reacciones de la fase llevan la inercia y el amortiguamiento.
 
 `analysis.natural_frequencies(m, i, n)`: las n primeras frecuencias, con su forma y la parte de la masa
@@ -94,6 +97,7 @@ apoyos de la fase; un contorno absorbente cuenta como libre.
 | La masa total; las matrices de Z&T (17.18) y la Fig. 17.1 | `TestTheMass` |
 | El oscilador, con orden 2; la energía constante; los tres movimientos (DYN-09); el paso partido | `TestTheStep` |
 | La carga lenta = la estática, también con Mohr-Coulomb; la reacción del apoyo soltado; dos fases = una; la excavación; la razón de Rayleigh medida | `TestTheStage` |
+| La carga lenta = la estática con tres clases de bulones, dos en su límite (spec 042, D20); N, V y M de un revestimiento, paso a paso | `test_dynamic_supports_v0215` |
 | Las frecuencias de la columna y de la viga; la viga con carga súbita (DYN-03) | `TestTheFrequencies` |
 | La onda que sale; (Z₁ − Z₂)/(Z₁ + Z₂) | `TestTheWaveThatLeaves` |
 | El estrato sobre la roca con una onda armónica | `TestTheWaveThatComesIn` |

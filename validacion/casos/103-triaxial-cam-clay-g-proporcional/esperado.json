@@ -1,0 +1,20 @@
+{
+  "id": "103-triaxial-cam-clay-g-proporcional",
+  "ficha": "ninguna (spec 042, D29: el pendiente 023-01)",
+  "fuente": "Potts y Zdravkovic (1999), Finite element analysis in geotechnical engineering: Theory, Thomas Telford: tabla 9.3 (pág. 263), tabla IX.1, ap. VII.2, ec. (VII.18)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 0.01,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 042, D29): la solución cerrada con G = g pc hecha en la spec 023 sin el programa queda a -0.6 % de los dos valores publicados, porque la fuente toma constante el volumen específico y la ley lo actualiza",
+  "material": {"ley": "cam_clay", "M_J": 0.693, "lambda": 0.066, "kappa": 0.0077, "N": 1.788, "p_ref": 1.0, "G_entre_pc": 100.0, "OCR": 1.0},
+  "modelo": {
+    "analisis": "axisimetria",
+    "p0": 200.0,
+    "eps_a": 0.2,
+    "escalones": 200,
+    "malla": {"elemento": "el punto del banco, y sus probetas de T6 y Q8 (la identidad)"}
+  },
+  "comparaciones": [
+    {"magnitud": "q a eps_a = 20 %", "unidad": "kPa", "valor": 390.1},
+    {"magnitud": "eps_v a eps_a = 20 %", "unidad": "-", "valor": 0.0518}
+  ]
+}

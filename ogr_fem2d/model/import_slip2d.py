@@ -83,6 +83,7 @@ from ogr_core.loads.loads import LoadDistribution, LoadOrientation
 from ogr_core.project.project import Project
 
 from . import model as md
+from . import terrain
 from .import_messages import part, say
 
 EXTERNAL_ID = "external"
@@ -280,6 +281,24 @@ def _material(mat, report) -> md.Material:
         out = replace(base, law=md.MOHR_COULOMB, phi=0.0,
                       cohesion=float(params["cohesion_datum" if datum else "cohesion_top"]),
                       variations=(variation,) if variation.rate != 0.0 else ())
+    elif kind == "undrained_slope_distance":                   # spec 042, D32
+        cutoff = (float(params["cutoff"]) if getattr(strength, "cutoff_enabled", False)
+                  else None)
+        variation = md.Variation("cohesion", md.SLOPE_DISTANCE, None,
+                                 float(params["cohesion_change"]), cutoff)
+        out = replace(base, law=md.MOHR_COULOMB, phi=0.0, cohesion=float(params["cohesion_top"]),
+                      variations=(variation,) if variation.rate != 0.0 else ())
+    elif kind == "discrete_function" and strength.function_type == "undrained" \
+            and strength.method == "linear_by_elevation":      # spec 042, D32
+        by: dict[float, list[float]] = {}
+        for _x, y, c in (row[:3] for row in strength.points):
+            by.setdefault(float(y), []).append(float(c))
+        table = tuple((y, sum(by[y]) / len(by[y])) for y in sorted(by))
+        varies = any(c != table[0][1] for _y, c in table)
+        out = replace(base, law=md.MOHR_COULOMB, phi=0.0, cohesion=table[-1][1],
+                      variations=(md.Variation("cohesion", md.TABLE, table=table),)
+                      if varies else ())
+        report.changed.append(say("fem.import.discrete_by_elevation", material=name))
     elif kind == "hoek_brown":                                 # generalized
         out = replace(base, law=md.HOEK_BROWN, sigma_ci=float(params["sigci"]),
                       mb=float(params["mb"]), s=float(params["s"]), a=float(params["a"]))
@@ -556,13 +575,8 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
                                       orientation=_orientation(ld), angle=f"{angle:.6g}"))
 
     # the conditions, as the reference program: sides and bottom fixed
-    xs, ys = [p[0] for p in loop], [p[1] for p in loop]
-    xmin, xmax, ymin = min(xs), max(xs), min(ys)
-    surface = []
-    for k in range(n):
-        a, b = loop[k], loop[(k + 1) % n]
-        side = (a[0] == b[0] and a[0] in (xmin, xmax)) or (a[1] == b[1] == ymin)
-        surface.append(not side)
+    # (the laterals in x and y here: spec 004, D16)
+    surface = [s == terrain.SURFACE for s in terrain.sides(loop)]
     conditions = []
     if not all(surface):
         start = surface.index(False)

@@ -98,11 +98,16 @@ def _report(rep: import_slip2d.Report) -> dict:
 @OPERATIONS.operation("project_new", toolset="core")
 def project_new(ws, name: str = "", analysis: str = md.ANALYSES[0],
                 units: str = md.DEFAULT_UNITS) -> dict:
-    """Create an empty model and return its project_id."""
+    """Create an empty model and return its project_id. Where no condition
+    says otherwise, the vertical sides of its external boundary at its least
+    and greatest x are fixed in x, its horizontal base in x and y, and the
+    rest, the surface of the ground, is free; with a constant field, all of it
+    is fixed in x and y (``condition_default``)."""
     name = _text(name, "name")
     _one_of(analysis, md.ANALYSES, "analysis")
     _one_of(units, tuple(SYSTEMS), "unit system")
-    m = md.Model(analysis=analysis, units=units, summary=md.Summary(title=name))
+    m = md.Model(analysis=analysis, units=units, summary=md.Summary(title=name),
+                 default_restraint=md.SIDES_BASE)
     handle = ws.add(Held(m))
     return {"project_id": handle.id, "name": name, "analysis": analysis, "units": units}
 
@@ -125,7 +130,8 @@ def project_open(ws, path: str) -> dict:
             report = _report(rep)
         else:
             boundaries, rep = import_dxf.boundaries_from_dxf(p)
-            m = md.Model(boundaries=boundaries, summary=md.Summary(title=p.stem))
+            m = md.Model(boundaries=boundaries, summary=md.Summary(title=p.stem),
+                         default_restraint=md.SIDES_BASE)
             report = _report(rep)
     handle = ws.add(Held(m), path=p if suffix == SUFFIX else None)
     out = {"project_id": handle.id, "name": m.summary.title,

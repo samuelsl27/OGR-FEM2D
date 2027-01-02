@@ -1,0 +1,22 @@
+{
+  "id": "102-bloque-que-desliza-sobre-una-junta-con-agua",
+  "ficha": "ninguna (spec 042, D26: el pendiente 036-08)",
+  "fuente": "Deducido (spec 042, D26): tau = c + sigma'_n tan(phi), con la tensión efectiva de Terzaghi; la tracción de la junta, t = t_d - p n (de Borst 2017, ec. 31), con p la media de sus dos caras (pág. 13)",
+  "tipo_referencia": "analitica",
+  "tolerancia_relativa": 1e-06,
+  "por_que_la_tolerancia": "Escrita antes de medir (spec 042, T26): el campo de tensiones es uniforme y los elementos lo representan; solo queda la convergencia del cálculo",
+  "modelo": {
+    "lado": 1.0,
+    "terreno": {"ley": "elastica", "E": 10000.0, "nu": 0.25, "unidad": "kPa", "agua": "incompresible", "tension_efectiva_inicial": -100.0},
+    "junta": {"y": 0.4, "ley": "mohr_coulomb", "kn": 1000000.0, "ks": 100000.0, "c": 5.0, "phi_grados": 30.0, "psi_grados": 0.0, "unidad": "kPa/m, kPa"},
+    "carga_anadida": 200.0,
+    "deslizamiento_por_fase": 0.01,
+    "fases": "1, la carga de golpe; 2, el empuje sin tiempo; 3, el agua sale por arriba y por abajo; 4, otro empuje",
+    "malla": {"generador": "tests/_cases_042.py (block_102)", "elemento": "T6", "cuadros": [5, 5]}
+  },
+  "variantes": ["conforme", "xfem"],
+  "comparaciones": [
+    {"magnitud": "tau en la junta, sin drenar (fase 2)", "unidad": "kPa", "valor": 62.73502691896257, "sigma_n_efectiva": 100.0},
+    {"magnitud": "tau en la junta, drenada (fase 4)", "unidad": "kPa", "valor": 178.20508075688772, "sigma_n_efectiva": 300.0}
+  ]
+}

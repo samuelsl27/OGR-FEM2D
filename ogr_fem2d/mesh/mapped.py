@@ -247,10 +247,7 @@ def mesh(m: g.MeshInput):
     chains: dict[int, tuple[int, ...]] = {}
     arc_edges: dict[tuple[int, int], g.Point] = {}
     for k, s in enumerate(segs):
-        n = given[k]
-        a, b = m.points[s.a], m.points[s.b]
-        inner = (discretize._line_points(a, b, n) if s.arc is None
-                 else discretize._arc_points(a, b, s.arc.centre, n))
+        inner = discretize.inner_points(m, s, given[k])
         ids = list(range(len(points), len(points) + len(inner)))
         points.extend(inner)
         chains[k] = (s.a, *ids, s.b)

@@ -50,7 +50,8 @@ and ``conductance`` in every joint property (``without_34``), and 35 (spec 038, 
 ``integration`` in the mesh settings (``without_35``), and 36 (spec 041, D13) ``surface`` in
 the water of a crack, ``mv_source`` in every hydraulic property, ``initial_excess`` in every
 stage, ``end_values`` in a thermal condition, ``content_source`` in ``freezing`` and
-``initial_surface`` in the flow (``without_36``).
+``initial_surface`` in the flow (``without_36``), and 37 (spec 042) ``growth`` in the segments
+of a boundary (``without_37``).
 
 Author: Samuel Sáez López
 """
@@ -71,8 +72,28 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def without_37(d: dict) -> dict:
+    """``d`` without what version 37 adds (spec 042)."""
+    for b in d["boundaries"]:
+        for s in b["segments"]:
+            s.pop("growth", None)
+    for x in d.get("joint_properties", ()):
+        x.pop("max_closure", None)
+    for c in d.get("conditions", ()):
+        c.pop("kx", None)
+        c.pop("ky", None)
+    for x in d.get("materials", ()):
+        for v in x.get("variations", ()):
+            v.pop("table", None)
+        for name in ("cc_g_ratio", "dc_dphi") + (
+                ("tension",) if x.get("law") == "hoek_brown" else ()):
+            x.get("parameters", {}).pop(name, None)
+    return d
+
+
 def without_36(d: dict) -> dict:
-    """``d`` without what version 36 adds (spec 041, D13)."""
+    """``d`` without what version 36 adds (spec 041, D13); and what came after."""
+    without_37(d)
     for c in d.get("tension_cracks", ()):
         c.pop("surface", None)
     for s in d.get("stages", ()):
@@ -260,7 +281,7 @@ def as_version_14(d: dict) -> dict:
 def as_version_13(d: dict) -> dict:
     """The content ``d`` of a file of version 15 or 14 (parsed), as version
     13 wrote it: the same dict, changed (spec 019, D15)."""
-    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36):
+    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37):
         as_version_14(d)
     for s in d["stages"]:
         s.pop("consolidation")
@@ -432,7 +453,7 @@ def lines_as_version_3(lines: list[str]) -> list[str]:
     add, and with its number: the lines version 3 wrote for the same model."""
     if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                                                                     19, 20, 21, 22, 23, 24, 25,
-                                                                    26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36)):
+                                                                    26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

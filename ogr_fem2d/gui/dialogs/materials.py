@@ -58,6 +58,7 @@ from ogr_core.materials import calculate_hoek_brown
 from ogr_core.units import Quantity as Q
 from ogr_ui.i18n import tr
 
+from ...model import dynamic
 from ...model import model as md
 from .. import units
 from .fields import Number
@@ -87,7 +88,8 @@ SH_HARDENING_NAMES = ((md.SH_SOURCE, "The source's law (φ, c, εᶠ, εᶜ)"),
                       (md.SH_TABLE, "A table of κ, φ, c"))
 SH_DILATANCY_NAMES = ((md.SH_ROWE, "Rowe's"), (md.SH_NO_CONTRACTION, "Rowe's, with no contraction"))
 #: the two forms of the shear and the two initial surfaces of Cam-Clay (spec 023)
-CC_SHEAR_NAMES = ((md.CC_G, "Shear modulus G constant"), (md.CC_NU, "Poisson's ratio ν constant"))
+CC_SHEAR_NAMES = ((md.CC_G, "Shear modulus G constant"), (md.CC_NU, "Poisson's ratio ν constant"),
+                  (md.CC_RATIO, "Shear modulus G proportional to pc"))
 CC_INITIAL_NAMES = ((md.CC_OCR, "Overconsolidation ratio OCR"),
                     (md.CC_PC, "Preconsolidation pressure pc"))
 #: the two forms of Poisson's ratio of Duncan-Chang (spec 022, D24)
@@ -419,18 +421,20 @@ class MaterialsDialog(Unapplied, QDialog):
               "residual_mb": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0, none_text=none),
               "residual_s": p(Q.DIMENSIONLESS, decimals=6, lo=-1.0, hi=1.0, none_text=none),
               "residual_a": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0, hi=0.9999, none_text=none),
-              "residual_gsi": p(Q.DIMENSIONLESS, decimals=1, lo=-1.0, hi=100.0, none_text=none)}
+              "residual_gsi": p(Q.DIMENSIONLESS, decimals=1, lo=-1.0, hi=100.0, none_text=none),
+              "tension": p(Q.PRESSURE, lo=-1.0, none_text=tr("(the criterion's own)"))}
         hb_page = self._page(hb, (("sigma_ci", "Intact uniaxial compressive strength σci"),
                                   ("mb", "mb"), ("s", "s"), ("a", "a"),
                                   ("gsi", "GSI (instead of mb, s, a)"), ("mi", "mi"),
                                   ("disturbance", "Disturbance factor D"),
                                   ("mg", "Dilation parameter mg"),
                                   ("residual_mb", "Residual mb"), ("residual_s", "Residual s"),
-                                  ("residual_a", "Residual a"), ("residual_gsi", "Residual GSI")))
+                                  ("residual_a", "Residual a"), ("residual_gsi", "Residual GSI"),
+                                  ("tension", "Tensile strength σt")))
         self.from_gsi = QLabel("")
         self.from_gsi.setWordWrap(True)
         hb_page.layout().addRow(self.from_gsi)
-        for name in ("gsi", "mi", "disturbance", "residual_gsi"):
+        for name in ("sigma_ci", "mb", "s", "gsi", "mi", "disturbance", "residual_gsi"):
             hb[name].box.valueChanged.connect(self._show_gsi)
         self.pages.addWidget(hb_page)
         self.f[md.HOEK_BROWN] = hb
@@ -522,10 +526,12 @@ class MaterialsDialog(Unapplied, QDialog):
               "dc_ef": p(Q.PRESSURE, lo=-1.0),
               "dc_pa": Number(m, md.DC_PA, Q.PRESSURE, lo=0.0),
               "dc_kb": p(Q.DIMENSIONLESS, decimals=2, lo=-1.0),
-              "dc_m": p(Q.DIMENSIONLESS, decimals=3, lo=-5.0, hi=5.0)}
+              "dc_m": p(Q.DIMENSIONLESS, decimals=3, lo=-5.0, hi=5.0),
+              "dc_dphi": Number(m, 0.0, Q.ANGLE, decimals=2, lo=0.0, hi=45.0)}
         page = QWidget()
         form = QFormLayout(page)
         for name, text in (("cohesion", "Cohesion c"), ("phi", "Friction angle φ"),
+                           ("dc_dphi", "Drop of φ for ten times the confinement Δφ"),
                            ("dc_k", "Modulus number K"),
                            ("dc_kur", "Unloading-reloading modulus number Kur"),
                            ("dc_n", "Modulus exponent n"), ("dc_rf", "Failure ratio Rf"),
@@ -548,6 +554,11 @@ class MaterialsDialog(Unapplied, QDialog):
                          "reference in Python, also with the Rust engine: slower."))
         note.setWordWrap(True)
         form.addRow(note)
+        angle = QLabel(tr("With a drop Δφ, φ is the one at σ3 = pa and falls with the confining "
+                          "pressure, φ = φ0 − Δφ log10(σ3/pa) (Duncan et al. 1980): only with c = "
+                          "0, and for the pressures of the tests it was measured at."))
+        angle.setWordWrap(True)
+        form.addRow(angle)
         self.dc_form = form
         self.dc_poisson.currentIndexChanged.connect(self._show_dc_form)
         self.f[md.DUNCAN_CHANG] = dc
@@ -564,6 +575,7 @@ class MaterialsDialog(Unapplied, QDialog):
               "cc_n": p(Q.DIMENSIONLESS, decimals=4, lo=-1.0),
               "cc_pref": Number(m, md.CC_PREF, Q.PRESSURE, lo=0.0),
               "cc_g": p(Q.PRESSURE, lo=-1.0),
+              "cc_g_ratio": p(Q.DIMENSIONLESS, decimals=3, lo=-1.0),
               "cc_ocr": p(Q.DIMENSIONLESS, decimals=3, lo=-1.0),
               "cc_pc": p(Q.PRESSURE, lo=-1.0)}
         page = QWidget()
@@ -579,6 +591,7 @@ class MaterialsDialog(Unapplied, QDialog):
             self.cc_shear.addItem(tr(text), key)
         form.addRow(tr("Shear"), self.cc_shear)
         form.addRow(tr("Shear modulus G"), cc["cc_g"].box)
+        form.addRow(tr("Ratio G/pc"), cc["cc_g_ratio"].box)
         self.cc_initial = QComboBox()
         for key, text in CC_INITIAL_NAMES:
             self.cc_initial.addItem(tr(text), key)
@@ -830,7 +843,9 @@ class MaterialsDialog(Unapplied, QDialog):
 
     def _cc_hidden(self) -> tuple:
         """The fields of Cam-Clay its forms leave out (rule 7)."""
-        out = ("cc_g",) if self.cc_shear.currentData() == md.CC_NU else ()
+        form = self.cc_shear.currentData()
+        out = tuple(value for key, value in md.CC_SHEAR_VALUE.items()
+                    if key != form and value != "nu")
         return out + (("cc_ocr",) if self.cc_initial.currentData() == md.CC_PC else ("cc_pc",))
 
     def _show_cc_form(self) -> None:
@@ -838,6 +853,7 @@ class MaterialsDialog(Unapplied, QDialog):
         of the initial surface chosen."""
         hidden = self._cc_hidden()
         for name, why in (("cc_g", tr("Only with the shear modulus G constant.")),
+                          ("cc_g_ratio", tr("Only with G proportional to pc.")),
                           ("cc_ocr", tr("Only with the overconsolidation ratio OCR.")),
                           ("cc_pc", tr("Only with the preconsolidation pressure pc."))):
             row_on(self.cc_form, self.f[md.CAM_CLAY][name].box, name not in hidden, why)
@@ -871,7 +887,7 @@ class MaterialsDialog(Unapplied, QDialog):
         cam = law == md.CAM_CLAY
         hsoil = law == md.HARDENING_SOIL
         bulk = dc and self.dc_poisson.currentData() == md.DC_BULK
-        no_nu = cam and self.cc_shear.currentData() == md.CC_G
+        no_nu = cam and self.cc_shear.currentData() != md.CC_NU
         shown = self._shown_id is not None
         why = (tr("The anisotropic law has its own constants: below.") if aniso else
                tr("Duncan-Chang has its own modulus: below.") if dc else
@@ -937,7 +953,9 @@ class MaterialsDialog(Unapplied, QDialog):
 
     def _show_gsi(self) -> None:
         """The m_b, s and a the core gives for the GSI shown (Hoek,
-        Carranza-Torres and Corkum 2002, Eqs. 3-5): said, not written."""
+        Carranza-Torres and Corkum 2002, Eqs. 3-5); and, for the tensile
+        strength, what the criterion allows by itself and what an intact rock
+        has (Hoek and Martin 2014, Fig. 10; spec 042, D31): said, not written."""
         hb = self.f[md.HOEK_BROWN]
         gsi, mi, d = hb["gsi"].value(), hb["mi"].value(), hb["disturbance"].value()
         lines = []
@@ -946,6 +964,22 @@ class MaterialsDialog(Unapplied, QDialog):
                 r = calculate_hoek_brown(g, mi, d)
                 lines.append(tr("%s from GSI: mb = %.4g, s = %.4g, a = %.4g")
                              % (label, r.mb, r.s, r.a))
+        m, sci = self._model(), hb["sigma_ci"].value()
+        mb, s = hb["mb"].value(), hb["s"].value()
+        if gsi is not None and mi is not None and d is not None:
+            r = calculate_hoek_brown(gsi, mi, d)
+            mb, s = r.mb, r.s
+
+        def stress(v):
+            return (f"{units.number(units.to_user_value(m, v, Q.PRESSURE), '.4g')} "
+                    f"{units.label(m, Q.PRESSURE)}")
+        if sci is not None and sci > 0.0 and mb and s is not None:
+            lines.append(tr("With no tensile strength given, the criterion allows σt = s σci/mb "
+                            "= %s.") % stress(s * sci / mb))
+        if sci is not None and sci > 0.0 and mi is not None and mi > 0.0:
+            from ...engine.reference.hoek_brown_tension import intact_tension
+            lines.append(tr("The intact rock, by Hoek and Martin (2014): σci/(8.62 + 0.7 mi) = %s.")
+                         % stress(intact_tension(sci, mi)))
         self.from_gsi.setText("\n".join(lines))
 
     # ------------------------------------------------------------ the list
@@ -1045,10 +1079,16 @@ class MaterialsDialog(Unapplied, QDialog):
         self.mark()
 
     def _show_weight(self) -> None:
-        on = self._shown_id is not None and self.loading.currentData() in WITH_WEIGHT
-        self.unit_weight.box.setEnabled(on)
-        self.unit_weight.box.setToolTip("" if on else tr(
-            "The unit weight acts only with an initial loading that has the body force."))
+        shown = self._shown_id is not None
+        acts = self.loading.currentData() in WITH_WEIGHT
+        # its mass in a dynamic stage, without its weight (spec 042, D8)
+        mass = not acts and dynamic.has_dynamics(self._model())
+        self.unit_weight.box.setEnabled(shown and (acts or mass))
+        self.unit_weight.box.setToolTip(
+            "" if acts else
+            tr("With this initial loading the unit weight does not act: it gives the mass of the "
+               "dynamic stages only.") if mass else
+            tr("The unit weight acts only with an initial loading that has the body force."))
 
     def _set_colour(self, colour: str) -> None:
         self._colour = colour
@@ -1088,7 +1128,7 @@ class MaterialsDialog(Unapplied, QDialog):
         if now["law"] == md.CAM_CLAY:
             # E is not its stiffness (the operation takes it away); nu, only constant
             now.pop("E")
-            if self.cc_shear.currentData() == md.CC_G:
+            if self.cc_shear.currentData() != md.CC_NU:
                 now.pop("nu")
         out = {k: v for k, v in now.items() if v is not None and v != getattr(mat, k)}
         law = self.law.currentData()

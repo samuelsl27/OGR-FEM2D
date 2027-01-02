@@ -36,7 +36,7 @@ from ogr_ui.i18n import tr
 from ...model import model as md
 from .. import units
 from .coordinates import TableError, read_number
-from .fields import Number
+from .fields import KeptBox, Number
 from .frame import fit
 
 ORIENTATION_NAMES = {
@@ -65,8 +65,10 @@ class ImposeDialog(QDialog):
         self.setWindowTitle(tr("Impose Displacement"))
         lay = QVBoxLayout(self)
         form = self.form = QFormLayout()
-        self.ux = Number(m, None, Q.LENGTH, decimals=6, lo=-1e9, none_text=tr("(not imposed)"))
-        self.uy = Number(m, None, Q.LENGTH, decimals=6, lo=-1e9, none_text=tr("(not imposed)"))
+        # what is not imposed is not freed (spec 042, D4)
+        said = tr("(not imposed: the restraint of the segment holds)")
+        self.ux = Number(m, None, Q.LENGTH, decimals=6, lo=-1e9, none_text=said)
+        self.uy = Number(m, None, Q.LENGTH, decimals=6, lo=-1e9, none_text=said)
         form.addRow(tr("ux (+ towards +x)"), self.ux.box)
         form.addRow(tr("uy (+ upward)"), self.uy.box)
         lay.addLayout(form)
@@ -80,6 +82,41 @@ class ImposeDialog(QDialog):
             if v is not None:
                 out[name] = v
         return out
+
+
+class SpringDialog(QDialog):
+    """A static spring to the ground (spec 042, D14): kx and ky."""
+
+    def __init__(self, m: md.Model, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Add Spring"))
+        lay = QVBoxLayout(self)
+        form = self.form = QFormLayout()
+        self.kx, self.ky = (KeptBox(m, 0.0, 0.0, 1e15, decimals=3, measure="spring")
+                            for _c in "xy")
+        form.addRow(tr("Horizontal stiffness kx"), self.kx)
+        form.addRow(tr("Vertical stiffness ky"), self.ky)
+        lay.addLayout(form)
+        note = QLabel(tr("It has no force when it is installed: its force is that of the "
+                         "displacement since then. Factors by Stage, in the Loading menu, says in "
+                         "which stages it is. In axisymmetry it is that of the whole ring. Then "
+                         "click the vertices where it goes."))
+        note.setWordWrap(True)
+        lay.addWidget(note)
+        buttons = _buttons(self, tr("Choose where"))
+        self.ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
+        lay.addWidget(buttons)
+        for box in (self.kx, self.ky):
+            box.valueChanged.connect(self._enable)
+        self._enable()
+
+    def _enable(self, *_a) -> None:
+        on = bool(self.kx.si() or self.ky.si())
+        self.ok.setEnabled(on)
+        self.ok.setToolTip("" if on else tr("Give kx or ky a stiffness above 0."))
+
+    def params(self) -> dict:
+        return {"kind": md.SPRING, "kx": self.kx.si(), "ky": self.ky.si()}
 
 
 class LoadDialog(QDialog):
@@ -135,7 +172,7 @@ class LoadDialog(QDialog):
 
 #: the restraints, said (the names of the conditions of the Displacements menu)
 RESTRAINT_NAMES = {md.X: "x fixed", md.Y: "y fixed", md.XY: "x and y fixed", md.FREE: "free",
-                   md.INFINITE: "infinite"}
+                   md.INFINITE: "infinite", md.SPRING: "spring"}
 #: the room a tick takes in a cell, pixels
 CHECK_PX = 28
 
@@ -214,7 +251,7 @@ class StageFactorsDialog(QDialog):
         else:
             c = self.model.conditions[k]
             what = tr("imposed displacement") if c.kind == md.DISPLACEMENT else \
-                tr("restraint: %s") % tr(RESTRAINT_NAMES.get(c.kind, c.kind))
+                tr("spring") if c.kind == md.SPRING else tr("restraint: %s") % tr(RESTRAINT_NAMES.get(c.kind, c.kind))
         return f"{k + 1}. {what}"
 
     def _cell(self, kind: str, k: int, s: int) -> QTableWidgetItem:

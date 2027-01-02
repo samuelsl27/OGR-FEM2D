@@ -108,8 +108,10 @@ ES = {
         'El nivel del agua de las grietas de tracción: una presión intersticial en su zona.',
     'The mesh type, the element (triangles or quadrilaterals of linear or quadratic order), the quality, the element size and the refinement windows.':
         'El tipo de malla, el elemento (triángulos o cuadriláteros, lineales o cuadráticos), la calidad, el tamaño del elemento y las ventanas de refinamiento.',
-    'Fixes the number of nodes of the segments clicked next (0: the mesher decides).':
-        'Fija el número de nudos de los segmentos en los que se pulse (0: decide el mallador).',
+    'Fixes the divisions of the segments clicked next (0: the mesher decides) and how they grow along each one. For a graded mesh around a tunnel: a square core and four mapped blocks around it, with the divisions growing outwards.':
+        'Fija las divisiones de los segmentos que se pulsen después (0: decide el mallador) y cómo crecen a lo largo de cada uno. Para una malla graduada alrededor de un túnel: un núcleo cuadrado y cuatro bloques mapeados a su alrededor, con las divisiones que crecen hacia fuera.',
+    'The external boundary as a rectangle around what is drawn, at the margins you give: they have no default, because how far it is changes the result.':
+        'El contorno externo como un rectángulo alrededor de lo dibujado, con los márgenes que des: no tienen valor por defecto, porque la distancia cambia el resultado.',
     'Puts the nodes on the boundaries, without making the elements.':
         'Pone los nudos en los contornos, sin hacer los elementos.',
     'Puts the nodes on the boundaries and makes the elements. The mesh is saved with the model.':
@@ -138,6 +140,10 @@ ES = {
         'Restringe x e y en los segmentos o vértices en los que se pulse.',
     'Frees the segments or vertices clicked next.':
         'Libera los segmentos o vértices en los que se pulse.',
+    'Runs the direct shear of a joint property, at a point and between two blocks, to see its law before using it.':
+        'Hace el corte directo de una propiedad de junta, en un punto y entre dos bloques, para ver su ley antes de usarla.',
+    'A spring to the ground at the vertices clicked next, with no force when it is installed.':
+        'Un muelle al terreno en los vértices que se pulsen, sin fuerza cuando se instala.',
     'Imposes a displacement on segments or vertices, in totals for each stage.':
         'Impone un desplazamiento en segmentos o vértices, en totales por fase.',
     'What the external boundary has where no condition says otherwise; it is drawn.':

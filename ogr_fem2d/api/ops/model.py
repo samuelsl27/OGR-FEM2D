@@ -122,6 +122,29 @@ def boundary_add(ws, type: str, points_xy: list, project_id: Optional[str] = Non
     return {"project_id": handle.id, "boundary": out["boundary"], "cuts": added}
 
 
+@OPERATIONS.operation("external_around", toolset="model", mutates=True)
+def external_around(ws, left: float, right: float, bottom: float, top: float,
+                    project_id: Optional[str] = None, cut: bool = True) -> dict:
+    """Draw the external boundary as a rectangle around what is drawn, at
+    the four margins given (m). None has a default: how far the external
+    boundary is changes the result, and it is the engineer's to say (spec
+    042, D12)."""
+    margins = [coerce_value(v, float, k) for k, v in
+               (("left", left), ("right", right), ("bottom", bottom), ("top", top))]
+    do_cut = coerce_value(cut, bool, "cut")
+    added: list = []
+    out: dict = {}
+
+    def change(m):
+        out["boundary"] = ed.next_id(m, md.EXTERNAL)
+        m = ed.add_external_around(m, *margins, out["boundary"])
+        out["points"] = [list(v) for v in m.boundary(out["boundary"]).vertices]
+        return _cut(m, out["boundary"], do_cut, added)
+
+    handle, _m = edit(ws, project_id, say("fem.step.boundary_add"), change)
+    return {"project_id": handle.id, **out, "cuts": added}
+
+
 @OPERATIONS.operation("boundary_circle", toolset="model", mutates=True)
 def boundary_circle(ws, type: str, centre: list, project_id: Optional[str] = None,
                     radius: Optional[float] = None, through: Optional[list] = None,
@@ -154,12 +177,14 @@ def boundary_edit(ws, boundary: Any, op: str, project_id: Optional[str] = None,
                   centre: Any = None, divisions: Optional[int] = None,
                   with_dependents: bool = False, cut: bool = True,
                   angle: Optional[float] = None, sx: Optional[float] = None,
-                  sy: Optional[float] = None, vertices_xy: Optional[list] = None) -> dict:
+                  sy: Optional[float] = None, vertices_xy: Optional[list] = None,
+                  growth: float = 1.0) -> dict:
     """Edit or delete a boundary: delete, rename, change_type, set_closed,
     translate, move_vertex (point_xy to to_xy, in every boundary that has
     it), insert_vertex (point_xy on segment), delete_vertex (index),
     set_arc (segment, centre or null), set_divisions (segment, divisions
-    or null); and (spec 037, D10) rotate (angle in degrees about centre),
+    or null, and growth: how many times each division is longer than the one
+    before, from the segment's first vertex; 1, equal); and (spec 037, D10) rotate (angle in degrees about centre),
     scale (sx, and sy or sx, about centre), copy (moved by dx, dy: its id
     in ``copy``), set_vertices (vertices_xy). ``boundary``: an id, or for
     delete, translate, rotate, scale and copy a list of them (spec 040,
@@ -227,7 +252,8 @@ def boundary_edit(ws, boundary: Any, op: str, project_id: Optional[str] = None,
             return ed.set_arc(m, boundary, coerce_value(segment, int, "segment"),
                               None if centre is None else point(centre, "centre"))
         return ed.set_divisions(m, boundary, coerce_value(segment, int, "segment"),
-                                _opt(divisions, int, "divisions"))
+                                _opt(divisions, int, "divisions"),
+                                coerce_value(growth, float, "growth"))
 
     handle, _m = edit(ws, project_id, say("fem.step.boundary_edit", op=op), change)
     out = {"project_id": handle.id, "boundary": boundary, "op": op, "cuts": added}
@@ -279,10 +305,12 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                  dc_n: Optional[float] = None, dc_rf: Optional[float] = None,
                  dc_ef: Optional[float] = None, dc_pa: Optional[float] = None,
                  dc_poisson: Optional[str] = None, dc_kb: Optional[float] = None,
-                 dc_m: Optional[float] = None, cc_m: Optional[float] = None,
+                 dc_m: Optional[float] = None, dc_dphi: Optional[float] = None,
+                 cc_m: Optional[float] = None,
                  cc_lambda: Optional[float] = None, cc_kappa: Optional[float] = None,
                  cc_n: Optional[float] = None, cc_pref: Optional[float] = None,
                  cc_shear: Optional[str] = None, cc_g: Optional[float] = None,
+                 cc_g_ratio: Optional[float] = None,
                  cc_initial: Optional[str] = None, cc_ocr: Optional[float] = None,
                  cc_pc: Optional[float] = None, sh_hardening: Optional[str] = None,
                  sh_phi: Optional[float] = None, sh_psi: Optional[float] = None,
@@ -304,7 +332,8 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     residual_phi, residual_tension), drucker_prager (cohesion, phi, psi;
     fit plane_strain, outer or inner) or hoek_brown (sigma_ci kPa; mb, s, a
     or gsi, mi, disturbance; mg; residual_mb, residual_s, residual_a or
-    residual_gsi). ``clear``: parameters to set back to none. ``ssr``:
+    residual_gsi; tension kPa, a cut-off sigma_1 <= tension, none = the
+    criterion's own, s sigma_ci / mb, spec 042, D31). ``clear``: parameters to set back to none. ``ssr``:
     whether the strength reduction reduces it (true by default; an elastic
     material is never reduced; Hoek-Brown cannot be, spec 009, D9).
     sat_unit_weight (kN/m3) and use_sat_unit_weight: the unit weight below a
@@ -313,10 +342,14 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     hydraulic_set's. power_curve (spec 020, D8, D9): tau = pc_a (sigma_n +
     pc_d)^pc_b (kPa; 1/2 < pc_b <= 1), and pc_dilation, the dilatancy ratio r
     (psi = r phi of the tangent, 0 to 1, 0 by default). ``variations`` (spec
-    020, D13): [{"parameter": "E" or "cohesion", "reference": "datum" or
-    "layer_top", "datum": elevation (datum only), "rate": per metre of depth,
-    "cutoff": a maximum (a minimum if the rate is negative) or none}], the
-    material's value at the reference; [] takes them away. anisotropic
+    020, D13): [{"parameter": "E" or "cohesion", "reference": "datum",
+    "layer_top" or "slope_distance" (the depth is the shortest distance to the
+    ground surface, spec 042, D32), "datum": elevation (datum only), "rate":
+    per metre of depth, "cutoff": a maximum (a minimum if the rate is
+    negative) or none}], the material's value at the reference; or
+    {"parameter", "reference": "table", "table": [[elevation, value], ...]},
+    growing elevations, linear between them and constant outside, which does
+    not use the material's own value; [] takes them away. anisotropic
     (spec 022, D2-D8): elastic with no E and nu (they are cleared when the
     law is set); aniso_kind transverse (e1, e2, nu12, nu13, g12; plane of
     isotropy 1-3) or orthotropic (also e3, nu23), kPa, nu_ij = -eps_j/eps_i
@@ -329,14 +362,17 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     dc_ef (kPa, the modulus past failure and with sigma_3 <= 0), dc_pa (kPa,
     101.325 by default); dc_poisson constant (nu, the material's) or bulk
     (dc_kb, dc_m: B = Kb pa (sigma_3/pa)^m, Duncan et al. 1980; nu is
-    cleared). cam_clay (spec 023): modified Cam-Clay with no E (it is cleared
+    cleared); dc_dphi (degrees, 0 by default), what phi falls for ten times
+    the confining pressure, phi then the one at pa, only with cohesion 0
+    (Duncan et al. 1980, Eq. 12). cam_clay (spec 023): modified Cam-Clay with no E (it is cleared
     when the law is set): cc_m (M, the slope of the critical state line),
     cc_lambda and cc_kappa (the slopes of the virgin and swelling lines in
     v - ln p'), cc_n (N, the specific volume of the virgin line at p' =
-    cc_pref, kPa, 1 by default); cc_shear g (cc_g, kPa, constant) or nu (the
-    material's nu, constant); cc_initial ocr (cc_ocr = p_c/p' at each point)
+    cc_pref, kPa, 1 by default); cc_shear g (cc_g, kPa, constant), nu (the
+    material's nu, constant) or ratio (cc_g_ratio, G / p_c, G following the
+    size of the yield surface); cc_initial ocr (cc_ocr = p_c/p' at each point)
     or pc (cc_pc, the preconsolidation pressure, kPa). Setting the law or the
-    form g clears nu; the form nu clears cc_g; each initial surface clears
+    form g or ratio clears nu; each form clears the value of the others; each initial surface clears
     the other's value. strain_hardening (spec 024): the hardening-softening
     Mohr-Coulomb of Vermeer and de Borst (1984), with E and nu; sh_psi, the
     limit dilatancy (degrees); sh_hardening source (sh_phi, the limit
@@ -371,8 +407,9 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
                 aniso_kind=aniso_kind, e1=e1, e2=e2, e3=e3, nu12=nu12, nu13=nu13, nu23=nu23,
                 g12=g12, aniso_angle=aniso_angle, dc_k=dc_k, dc_kur=dc_kur, dc_n=dc_n,
                 dc_rf=dc_rf, dc_ef=dc_ef, dc_pa=dc_pa, dc_poisson=dc_poisson, dc_kb=dc_kb,
-                dc_m=dc_m, cc_m=cc_m, cc_lambda=cc_lambda, cc_kappa=cc_kappa, cc_n=cc_n,
-                cc_pref=cc_pref, cc_shear=cc_shear, cc_g=cc_g, cc_initial=cc_initial,
+                dc_m=dc_m, dc_dphi=dc_dphi, cc_m=cc_m, cc_lambda=cc_lambda, cc_kappa=cc_kappa, cc_n=cc_n,
+                cc_pref=cc_pref, cc_shear=cc_shear, cc_g=cc_g, cc_g_ratio=cc_g_ratio,
+                cc_initial=cc_initial,
                 cc_ocr=cc_ocr, cc_pc=cc_pc, sh_hardening=sh_hardening, sh_phi=sh_phi,
                 sh_psi=sh_psi, sh_c=sh_c, sh_ef=sh_ef, sh_ec=sh_ec, sh_dilatancy=sh_dilatancy,
                 hs_e50=hs_e50, hs_eoed=hs_eoed, hs_eur=hs_eur, hs_m=hs_m, hs_pref=hs_pref,
@@ -418,7 +455,11 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
     def change(m):
         values = dict(given)
         if "law" in values:
-            # another law: the parameters of the others go (spec 008, D15)
+            # another law: the parameters of the others go (spec 008, D15); the
+            # cut-off of Mohr-Coulomb is not the one of Hoek-Brown (spec 042, D31)
+            now = None if material is None else m.material(material)
+            if now is not None and now.law != values["law"]:
+                values.setdefault("tension", None)
             keep = set(md.LAW_PARAMETERS[values["law"]]) | set(md.DEFAULTED_PARAMETERS)
             for name in _LAW_NUMBERS + ("sh_table",):
                 if name not in keep:
@@ -436,6 +477,7 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
             else:
                 values.setdefault("dc_pa", md.DC_PA)
                 values.setdefault("dc_poisson", md.DC_CONSTANT)
+                values.setdefault("dc_dphi", 0.0)
             if values["law"] == md.CAM_CLAY:
                 # its bulk modulus is v p'/kappa: E goes (spec 023, rule 7)
                 values.setdefault("E", None)
@@ -473,11 +515,13 @@ def material_set(ws, project_id: Optional[str] = None, material: Optional[str] =
             values.setdefault("nu", None)
         # what the call asks (not the defaults set back above for another law)
         shear, start = given.get("cc_shear"), given.get("cc_initial")
-        if shear == md.CC_G or (values.get("law") == md.CAM_CLAY and shear is None):
-            # G constant: nu goes (spec 023, rule 7)
+        if shear in (md.CC_G, md.CC_RATIO) or (values.get("law") == md.CAM_CLAY
+                                               and shear is None):
+            # G constant or proportional to p_c: nu goes (spec 023, rule 7)
             values.setdefault("nu", None)
-        if shear == md.CC_NU:
-            values.setdefault("cc_g", None)
+        for form, value in md.CC_SHEAR_VALUE.items():
+            if shear is not None and form != shear and value != "nu":
+                values.setdefault(value, None)
         if start == md.CC_PC:
             values.setdefault("cc_ocr", None)
         if start == md.CC_OCR:
@@ -539,8 +583,16 @@ def _variations(value) -> tuple:
     out = []
     for k, v in enumerate(value):
         if not isinstance(v, dict) or not set(v) <= {"parameter", "reference", "datum", "rate",
-                                                     "cutoff"} or "parameter" not in v:
+                                                     "cutoff", "table"} or "parameter" not in v:
             raise InvalidArgument(say("fem.variations.shape"))
+        table = v.get("table")
+        if table is not None:
+            if not (isinstance(table, (list, tuple)) and all(
+                    isinstance(r, (list, tuple)) and len(r) == 2
+                    and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in r)
+                    for r in table)):
+                raise InvalidArgument(say("fem.variations.shape"))
+            table = tuple(tuple(float(x) for x in r) for r in table)
         out.append(md.Variation(
             coerce_value(v["parameter"], str, f"variations[{k}].parameter"),
             coerce_value(v.get("reference", md.DATUM), str, f"variations[{k}].reference"),
@@ -548,7 +600,8 @@ def _variations(value) -> tuple:
                                                              f"variations[{k}].datum"),
             coerce_value(v.get("rate", 0.0), float, f"variations[{k}].rate"),
             None if v.get("cutoff") is None else coerce_value(v["cutoff"], float,
-                                                              f"variations[{k}].cutoff")))
+                                                              f"variations[{k}].cutoff"),
+            table))
     return tuple(out)
 
 
@@ -834,21 +887,25 @@ def condition_set(ws, kind: str, project_id: Optional[str] = None,
                   boundary: Optional[str] = None, start: Optional[list] = None,
                   end: Optional[list] = None, vertex: Optional[list] = None,
                   ux: Optional[float] = None, uy: Optional[float] = None, name: str = "",
-                  condition: Optional[int] = None) -> dict:
+                  condition: Optional[int] = None, kx: float = 0.0, ky: float = 0.0) -> dict:
     """A restraint (x, y, xy), a release (free) or an imposed displacement
     (displacement: ux and/or uy in m) on a stretch of a boundary or at a
-    vertex, in every stage; with ``condition`` (its index), that one is
-    changed instead."""
+    vertex, in every stage; or a spring to the ground (spring: kx and/or ky
+    in kN/m per metre out of the plane, of the whole ring in axisymmetry) at
+    a vertex, with no force when it is installed (condition_stage says in
+    which stages it is; link_forces gives its force: spec 042, D14). With
+    ``condition`` (its index), that one is changed instead."""
     if kind not in md.CONDITION_KINDS:
         raise unknown("condition kind", kind, list(md.CONDITION_KINDS))
     span, v = _where(boundary, start, end, vertex)
     dux, duy = _opt(ux, float, "ux"), _opt(uy, float, "uy")
+    sx, sy = coerce_value(kx, float, "kx"), coerce_value(ky, float, "ky")
     out: dict = {}
 
     def change(m):
         if condition is None:
             out["condition"] = len(m.conditions)
-            return ed.add_condition(m, kind, span, v, dux, duy, name)
+            return ed.add_condition(m, kind, span, v, dux, duy, name, sx, sy)
         k = coerce_value(condition, int, "condition")
         out["condition"] = k
         old = m.conditions[k] if 0 <= k < len(m.conditions) else None
@@ -856,6 +913,7 @@ def condition_set(ws, kind: str, project_id: Optional[str] = None,
         active = old.active if old is not None and old.active else (True,) * n
         factors = old.factors if old is not None and old.factors else (1.0,) * n
         return ed.set_condition(m, k, kind=kind, span=span, vertex=v, ux=dux, uy=duy, name=name,
+                                kx=sx, ky=sy,
                                 active=() if kind == md.DISPLACEMENT else active,
                                 factors=factors if kind == md.DISPLACEMENT else ())
 
@@ -876,7 +934,7 @@ def condition_delete(ws, condition: int, project_id: Optional[str] = None) -> di
 def condition_stage(ws, condition: int, stage: str, project_id: Optional[str] = None,
                     active: Optional[bool] = None, factor: Any = "unchanged",
                     this_stage_only: bool = False) -> dict:
-    """A restraint active or not from ``stage`` on (or in it only); the
+    """A restraint active or not (a spring, installed or not) from ``stage`` on (or in it only); the
     factor of an imposed displacement there (null: it does not act)."""
     k = coerce_value(condition, int, "condition")
     only = coerce_value(this_stage_only, bool, "this_stage_only")
@@ -895,8 +953,10 @@ def condition_stage(ws, condition: int, stage: str, project_id: Optional[str] = 
 
 @OPERATIONS.operation("condition_default", toolset="model", mutates=True)
 def condition_default(ws, kind: str, project_id: Optional[str] = None) -> dict:
-    """The condition of the external boundary where nothing else is said
-    (x, y, xy or free)."""
+    """The condition of the external boundary where nothing else is said: x,
+    y, xy, free or infinite on every side; or sides_base, its vertical sides
+    at the least and greatest x fixed in x, its horizontal base in x and y and
+    the rest free (spec 042, D2), what a new model has."""
     if kind not in md.DEFAULT_RESTRAINTS:
         raise unknown("restraint", kind, list(md.DEFAULT_RESTRAINTS))
     handle, _m = edit(ws, project_id, say("fem.step.condition_default"),
@@ -1352,7 +1412,9 @@ def joint_property_set(ws, project_id: Optional[str] = None, property: Optional[
     and max_angle (degrees, 70 by default: Barton and Choubey 1977), ssr
     (true: the strength reduction reduces it, the default). The defaults are
     those of the program of reference: kn 1e8 and ks 1e7 kPa/m, phi 35, JRC
-    9, JCS 90000 kPa, phi_r 28. The heat (spec 035, D3): insulation ("none",
+    9, JCS 90000 kPa, phi_r 28. max_closure (m; null, the default: kn
+    constant): the largest closure of Bandis, and kn is then the stiffness
+    with no stress (spec 042, D16). The heat (spec 035, D3): insulation ("none",
     the default: the joint does not insulate; "perfect": no heat crosses it;
     "conductance": it crosses through conductance, W/m2/C, no default), in
     the stages the joint is installed."""
@@ -1372,13 +1434,13 @@ def joint_property_set(ws, project_id: Optional[str] = None, property: Optional[
             if value not in md.JOINT_INSULATIONS:
                 raise unknown("insulation", value, list(md.JOINT_INSULATIONS))
             given[key] = value
-        elif key == "conductance":
+        elif key in ("conductance", "max_closure"):
             given[key] = None if value is None else coerce_value(value, float, key)
         elif key in _JOINT_NUMBERS:
             given[key] = coerce_value(value, float, key)
         else:
             raise unknown("joint value", key, list(_JOINT_NUMBERS)
-                          + ["residual", "ssr", "insulation", "conductance"])
+                          + ["residual", "ssr", "insulation", "conductance", "max_closure"])
     out: dict = {}
 
     def change(m):
@@ -1402,13 +1464,15 @@ def joint_property_delete(ws, property: str, project_id: Optional[str] = None) -
 
 @OPERATIONS.operation("joint_add", toolset="model", mutates=True)
 def joint_add(ws, property: str, vertices: list, project_id: Optional[str] = None,
-              open_start: bool = False, open_end: bool = False, install: Optional[str] = None,
+              open_start: Optional[bool] = None, open_end: Optional[bool] = None, install: Optional[str] = None,
               slip: Optional[str] = None, name: str = "", xfem: bool = False) -> dict:
     """Put a joint of ``property`` along the polyline ``vertices`` ([[x, y],
     ...]; spec 015): cut with the boundaries it crosses, as any boundary,
     and trimmed at the external one; its plus face on its left; its ends
     closed (its two faces one node there) or open (they part, where it
-    reaches a free boundary or another joint); installed from stage
+    reaches a free boundary or another joint); not given, an end is open
+    where it reaches the external boundary and closed elsewhere (spec 042,
+    D5); installed from stage
     ``install`` (the first by default) and slipping from ``slip`` (from its
     installation by default; elastic before). With ``xfem`` the mesh does not
     follow it: it cuts the elements (spec 031); its ends are then what the
@@ -1418,8 +1482,8 @@ def joint_add(ws, property: str, vertices: list, project_id: Optional[str] = Non
 
     def change(m):
         out["joint"] = len(m.joints)
-        return ed.add_joint(m, property, pts, coerce_value(open_start, bool, "open_start"),
-                            coerce_value(open_end, bool, "open_end"), _stage_id(m, install),
+        return ed.add_joint(m, property, pts, _opt(open_start, bool, "open_start"),
+                            _opt(open_end, bool, "open_end"), _stage_id(m, install),
                             _stage_id(m, slip), coerce_value(name, str, "name"),
                             coerce_value(xfem, bool, "xfem"))
 
@@ -1472,7 +1536,7 @@ def joint_delete(ws, joint: int, project_id: Optional[str] = None) -> dict:
 def joint_network_add(ws, property: str, region: str, angle: float, spacing: float,
                       project_id: Optional[str] = None, origin: Optional[list] = None,
                       length: Optional[float] = None, bridge: float = 0.0, shift: float = 0.0,
-                      open_ends: bool = False, install: Optional[str] = None,
+                      open_ends: Optional[bool] = None, install: Optional[str] = None,
                       slip: Optional[str] = None, xfem: bool = False) -> dict:
     """Put a family of parallel joints of ``property`` inside the closed
     boundary ``region`` (spec 015, D10): at ``angle`` degrees from the
@@ -1480,7 +1544,9 @@ def joint_network_add(ws, property: str, region: str, angle: float, spacing: flo
     infinite length (cut by the boundary) or ``length`` (m) with ``bridge``
     (m) between two of one line and the lines shifted by ``shift`` (a
     fraction of length + bridge). With no randomness: the same data, the
-    same network. Its joints share its id (``joint_ungroup`` undoes it).
+    same network. Its joints share its id (``joint_ungroup`` undoes it);
+    their ends, without ``open_ends``, are open where they reach the external
+    boundary and closed elsewhere (spec 042, D5).
     With ``xfem`` its joints cut the elements (spec 031)."""
     o = (0.0, 0.0) if origin is None else point(origin, "origin")
     out: dict = {}
@@ -1492,7 +1558,7 @@ def joint_network_add(ws, property: str, region: str, angle: float, spacing: flo
                                  coerce_value(spacing, float, "spacing"), property, o,
                                  _opt(length, float, "length"), coerce_value(bridge, float, "bridge"),
                                  coerce_value(shift, float, "shift"),
-                                 coerce_value(open_ends, bool, "open_ends"),
+                                 _opt(open_ends, bool, "open_ends"),
                                  _stage_id(m, install), _stage_id(m, slip),
                                  xfem=coerce_value(xfem, bool, "xfem"))
         out["joints"] = list(range(before, len(m.joints)))
@@ -1516,7 +1582,9 @@ def joint_network_edit(ws, network: str, project_id: Optional[str] = None,
             changes[key] = _opt(value, float, key)
         elif key == "origin":
             changes[key] = point(value, key)
-        elif key in ("open_ends", "xfem"):
+        elif key == "open_ends":
+            changes[key] = _opt(value, bool, key)
+        elif key == "xfem":
             changes[key] = coerce_value(value, bool, key)
         elif key == "property":
             changes[key] = coerce_value(value, str, key)

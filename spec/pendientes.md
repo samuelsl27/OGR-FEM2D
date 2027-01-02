@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**525 entradas**, **152 abiertas**, 140 resueltas y 233 cerradas sin hacer (todas se conservan). **200 de las
+**530 entradas**, **127 abiertas**, 169 resueltas y 234 cerradas sin hacer (todas se conservan). **199 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -172,29 +172,23 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
 
-### Decisión de la propietaria (52)
+### Decisión de la propietaria (34)
 
 | Id | Qué | Depende de |
 |---|---|---|
 | [004-01](#p-004-01) | Exportar una fase a OGR Slip2D | decisión de la propietaria (abrir la spec). |
 | [004-05](#p-004-05) | Lo que la apertura de un `.ogr` de Slip2D no trae | decisión de la propietaria; núcleo (OGR-Core). |
-| [006-01](#p-006-01) | Contorno externo automático | fuente; decisión de la propietaria. |
-| [006-05](#p-006-05) | Un tramo en común entre dos contornos | decisión de la propietaria. |
 | [007-01](#p-007-01) | Longitud de arco | decisión de la propietaria. |
 | [007-04](#p-007-04) | No converge sobre la meseta de colapso con flujo asociado y mallas finas | decisión de la propietaria; fuente. |
-| [008-04](#p-008-04) | Opciones de corte a tracción en Hoek-Brown | decisión de la propietaria; caso de validación. |
 | [TRA-04](#p-tra-04) | Las filas de este programa en otros repositorios | núcleo (OGR-Core); decisión de la propietaria. |
 | [010-04](#p-010-04) | VER-SLP-14 (Ru = 0.5), medido sin criterio | fuente (Spencer 1969; Baker 1980); decisión de la propietaria. |
 | [010-05](#p-010-05) | VER-SLP-104 no sirve como validación | decisión de la propietaria (la ficha está fuera del repositorio); caso de validación. |
 | [013-04](#p-013-04) | El momento del caso 025 es solo informativo | fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada). |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
-| [016-06](#p-016-06) | La presión de agua en la interfaz | fuente; decisión de la propietaria. |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
 | [020-01](#p-020-01) | La curva potencial en Rust | Rust; decisión de la propietaria. |
-| [020-10](#p-020-10) | Clavos (SLP-99) | caso de validación; decisión de la propietaria. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
 | [022-07](#p-022-07) | La anisótropa y Duncan-Chang en Rust | Rust; decisión de la propietaria. |
-| [022-08](#p-022-08) | Banco de ensayos: lo que falta | caso de validación; decisión de la propietaria. |
 | [023-02](#p-023-02) | T3 y Q4, y ningún caso de contorno | caso de validación; decisión de la propietaria. |
 | [023-05](#p-023-05) | Cam-Clay en Rust | Rust; decisión de la propietaria. |
 | [024-05](#p-024-05) | La ley en Rust y la tabla | Rust; decisión de la propietaria. |
@@ -203,32 +197,27 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [026-05](#p-026-05) | La ley en Rust y el rendimiento | Rust; decisión de la propietaria. |
 | [026-06](#p-026-06) | Comparación con los internos de Benz (068 F) | fuente (el código de Benz, o HS-Small); decisión de la propietaria. |
 | [027-05](#p-027-05) | Las estimas puntuales al núcleo | núcleo (OGR-Core); decisión de la propietaria. |
-| [028-01](#p-028-01) | RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas | decisión de la propietaria; después, nada (solo tiempo). |
-| [028-09](#p-028-09) | Historias en los revestimientos | nada (solo tiempo) y decisión de la propietaria. |
-| [031-10](#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | nada (solo tiempo) o decisión de la propietaria. |
 | [032-02](#p-032-02) | Instaladores en pausa | decisión de la propietaria. |
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
 | [032-06](#p-032-06) | Página del caso 037 retenida | decisión de la propietaria. |
 | [032-08](#p-032-08) | Casos 037, 063 y 064 pendientes | caso de validación (fijar una malla); decisión de la propietaria. |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
-| [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
-| [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
-| [REP-30](#p-rep-30) | Gravedad con superficie real en axisimetría | decisión de la propietaria. |
 | [REP-39](#p-rep-39) | EJ-UNS-01: la cota superior del SRF en los modelos 1-2, 1-4 y 1-8 | decisión de la propietaria (la licencia y el tiempo de máquina). |
 | [038-02](#p-038-02) | La membrana entre dos juntas que deslizan se queda sin rigidez | fuente; decisión de la propietaria. |
 | [038-05](#p-038-05) | Una resistencia residual a tracción nula con cohesión residual nula se rechaza | decisión de la propietaria. |
 | [040-03](#p-040-03) | Lo que se pide a OGR-GUI: Enter vacío, el error de una casilla y las cifras | decisión de la propietaria (enviar el pedido). |
+| [042-01](#p-042-01) | Una junta elástica entre elementos acoplados trabaja en tensiones totales | decisión de la propietaria. |
+| [042-02](#p-042-02) | La placa de un clavo es una fuerza en un solo nudo | decisión de la propietaria; fuente (el ancho de la placa de Pockoski y Duncan 2000). |
 | [053-01](#p-053-01) | La roca diaclasada: un plano abierto conserva la cohesión y no recuerda su hueco | decisión de la propietaria. |
 
-### Una fuente que falta (59)
+### Una fuente que falta (57)
 
 | Id | Qué | Depende de |
 |---|---|---|
 | [001-04](#p-001-04) | El posible bloqueo del T6 con flujo plástico, sin fuente | fuente (Sloan y Randolph 1982, *IJNAMG* 6, 47–76, «por conseguir» en la 007 y en la 009). |
 | [001-06](#p-001-06) | El resultado de Mohr-Coulomb depende del número de escalones | fuente. |
 | [002-04](#p-002-04) | Leyes plásticas con T3, y Drucker-Prager en axisimetría | caso de validación; fuente sobre el bloqueo del T3 (Sloan y Randolph 1982). |
-| [006-01](#p-006-01) | Contorno externo automático | fuente; decisión de la propietaria. |
 | [007-04](#p-007-04) | No converge sobre la meseta de colapso con flujo asociado y mallas finas | decisión de la propietaria; fuente. |
 | [007-05](#p-007-05) | El criterio de escalones no se cumple en el caso 002 con ψ = 0 | fuente. |
 | [008-12](#p-008-12) | Fuentes de la 008 sin conseguir | fuente. |
@@ -245,10 +234,8 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [013-01](#p-013-01) | Vigas en axisimetría | fuente (Zingoni 1997); caso de validación. |
 | [013-04](#p-013-04) | El momento del caso 025 es solo informativo | fuente (Einstein y Schwartz 1979; Flügge 1966); decisión de la propietaria (ya tomada). |
 | [014-03](#p-014-03) | Clavos en el SSR | fuente (Pockoski y Duncan 2000); caso de validación. |
-| [015-03](#p-015-03) | La rigidez normal no lineal de Bandis | fuente (Bandis, Lumsden y Barton 1983; sus ecuaciones están en JCZ, ecs. 12.18 a 12.20). |
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
 | [016-03](#p-016-03) | Los demás casos GEOSINT | fuente (Leshchinsky y Han 2004); caso de validación. |
-| [016-06](#p-016-06) | La presión de agua en la interfaz | fuente; decisión de la propietaria. |
 | [017-02](#p-017-02) | VER-GW-04 (presa con dren de pie) deja de ser caso de cierre | fuente (Harr 1990; Raudkivi y Callander 1976); caso de validación. |
 | [017-03](#p-017-03) | VER-GW-12, -13 y -16, sin hacer | fuente (Vedernikov 1934, en Harr 1990; Davis y DeWiest 1966, Dupuit); caso de validación. |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
@@ -256,8 +243,6 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [020-09](#p-020-09) | Fichas de la familia no cerradas | fuente; caso de validación. |
 | [020-14](#p-020-14) | Fuentes no conseguidas | fuente. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
-| [022-03](#p-022-03) | Duncan-Chang: lo que no se trae | fuente. |
-| [023-01](#p-023-01) | Variantes de Cam-Clay no hechas | caso de validación; fuente (Peric 2006). |
 | [023-03](#p-023-03) | Cam-Clay con otras funciones | fuente; caso de validación. |
 | [024-01](#p-024-01) | El modelo de Pietruszczak y VER-CNS-01 | fuente (Pietruszczak 2010; Schanz y Vermeer 1996); caso de validación. |
 | [024-08](#p-024-08) | Fuentes no conseguidas | fuente. |
@@ -277,23 +262,23 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [033-20](#p-033-20) | Fuentes por conseguir | fuente. |
 | [034-03](#p-034-03) | Dispersividad térmica (duda 4) | caso de validación; fuente: el manual de SUTRA (Voss y Provost, 2002, USGS WRI 02-4231), por conseguir. |
 | [034-07](#p-034-07) | Sin estabilización de la advección dominante | fuente (Zienkiewicz, Taylor y Nithiarasu, 2005, vol. 3, cap. 2; o Brooks y Hughes, 1982). |
-| [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
 | [035-09](#p-035-09) | El termosifón de Haynes y Zarling | fuente; caso de validación. |
 | [035-10](#p-035-10) | La vegetación por su altura | fuente. |
 | [038-02](#p-038-02) | La membrana entre dos juntas que deslizan se queda sin rigidez | fuente; decisión de la propietaria. |
 | [038-03](#p-038-03) | Un terreno con c = 0 y ψ = 0 no llega al final de su peso | fuente (la de 011-01); Rust. |
 | [038-04](#p-038-04) | STR-06 con desplazamiento impuesto y buzamientos de 30° y 0° | fuente. |
 | [040-04](#p-040-04) | Valores típicos de la pérdida de volumen | fuente (Peck 1969; Mair et al. 1993). |
+| [042-02](#p-042-02) | La placa de un clavo es una fuerza en un solo nudo | decisión de la propietaria; fuente (el ancho de la placa de Pockoski y Duncan 2000). |
+| [042-04](#p-042-04) | Una junta XFEM que llega a un contorno infinito o a un lateral de campo libre | fuente; caso de validación. |
+| [042-05](#p-042-05) | La adherencia de los clavos del caso 101: 11.00 o 22.01 kN/m | fuente (Pockoski y Duncan 2000). |
 | [053-03](#p-053-03) | Lo demás que la junta abierta dejó fuera | fuente; decisión de la propietaria. |
 
-### Un caso de validación (45)
+### Un caso de validación (35)
 
 | Id | Qué | Depende de |
 |---|---|---|
 | [002-04](#p-002-04) | Leyes plásticas con T3, y Drucker-Prager en axisimetría | caso de validación; fuente sobre el bloqueo del T3 (Sloan y Randolph 1982). |
 | [002-05](#p-002-05) | Caso 003 a lo largo del radio, contra el medio infinito | caso de validación. |
-| [003-08](#p-003-08) | Una mutación sobrevive en `pslg` | caso de validación (una geometría de prueba). |
-| [008-04](#p-008-04) | Opciones de corte a tracción en Hoek-Brown | decisión de la propietaria; caso de validación. |
 | [009-07](#p-009-07) | Las fichas de SSR que no se convirtieron en casos | fuente; caso de validación. |
 | [010-01](#p-010-01) | Geosintéticos (RF-7) | fuente (Leshchinsky y Han 2004; Borges y Cardoso 2002); caso de validación. |
 | [010-03](#p-010-03) | VER-SLP-07 (ACADS 5, rejilla de alturas totales) | fuente (Giam y Donald 1989); caso de validación. |
@@ -309,14 +294,10 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [018-13](#p-018-13) | El caso 047 (SLP-67), en `PENDING` | caso de validación (Huang y Jia 2009 no publican ks, θ(ψ) ni Ss). |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
 | [020-05](#p-020-05) | El dominio del pseudoestático | caso de validación; fuente (Kontoe, Pelecanos y Potts 2013, leído solo por su resumen). |
-| [020-07](#p-020-07) | Propiedades variables | caso de validación. |
 | [020-09](#p-020-09) | Fichas de la familia no cerradas | fuente; caso de validación. |
-| [020-10](#p-020-10) | Clavos (SLP-99) | caso de validación; decisión de la propietaria. |
 | [021-01](#p-021-01) | Plasticidad con cuadriláteros | caso de validación. |
 | [021-10](#p-021-10) | Casos del índice que nombran cuadriláteros | caso de validación. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
-| [022-08](#p-022-08) | Banco de ensayos: lo que falta | caso de validación; decisión de la propietaria. |
-| [023-01](#p-023-01) | Variantes de Cam-Clay no hechas | caso de validación; fuente (Peric 2006). |
 | [023-02](#p-023-02) | T3 y Q4, y ningún caso de contorno | caso de validación; decisión de la propietaria. |
 | [023-03](#p-023-03) | Cam-Clay con otras funciones | fuente; caso de validación. |
 | [024-01](#p-024-01) | El modelo de Pietruszczak y VER-CNS-01 | fuente (Pietruszczak 2010; Schanz y Vermeer 1996); caso de validación. |
@@ -326,39 +307,22 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [027-02](#p-027-02) | Variables no admitidas | caso de validación; fuente. |
 | [028-12](#p-028-12) | DYN-05, DYN-06 y DYN-07 | caso de validación. |
 | [029-08](#p-029-08) | Dispersividad | fuente; caso de validación. |
-| [031-05](#p-031-05) | XFEM con cuadriláteros | caso de validación. |
 | [032-08](#p-032-08) | Casos 037, 063 y 064 pendientes | caso de validación (fijar una malla); decisión de la propietaria. |
 | [033-04](#p-033-04) | de Vries y Johansen para turbas | fuente (Farouki, 1981, por conseguir); caso de validación. |
 | [033-12](#p-033-12) | VER-THM-06 | fuente (Coutts y Konrad, 1994, de pago); caso de validación. |
 | [034-03](#p-034-03) | Dispersividad térmica (duda 4) | caso de validación; fuente: el manual de SUTRA (Voss y Provost, 2002, USGS WRI 02-4231), por conseguir. |
-| [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
-| [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
-| [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
-| [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
+| [042-04](#p-042-04) | Una junta XFEM que llega a un contorno infinito o a un lateral de campo libre | fuente; caso de validación. |
 
-### Nada: solo tiempo (58)
+### Nada: solo tiempo (23)
 
 | Id | Qué | Depende de |
 |---|---|---|
-| [004-06](#p-004-06) | Un punto sobre la cuerda de un arco cuenta como fuera de la región | nada (solo tiempo). |
-| [012-07](#p-012-07) | Una mutación sin escribir | nada (solo tiempo). |
 | [017-05](#p-017-05) | El caso 041 (SLP-36), comparación incompleta | caso de validación (k, k(ψ) y las condiciones no están documentados); nada (solo tiempo). |
 | [017-14](#p-017-14) | La sección de descarga con superficie libre no conserva la masa | nada; núcleo (kr por elemento). |
-| [021-06](#p-021-06) | Malla mapeada: limitaciones | nada (solo tiempo). |
-| [024-07](#p-024-07) | Probeta con las dos direcciones en deformación | nada. **Posiblemente resuelto en v0.0.138** (spec 030: «La referencia resuelve una fase sin ningún grado de libertad li… |
-| [028-01](#p-028-01) | RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas | decisión de la propietaria; después, nada (solo tiempo). |
-| [028-09](#p-028-09) | Historias en los revestimientos | nada (solo tiempo) y decisión de la propietaria. |
-| [031-10](#p-031-10) | XFEM con el probabilístico y con los elementos infinitos | nada (solo tiempo) o decisión de la propietaria. |
 | [032-07](#p-032-07) | El banco sin correr: 19 casos «no medidos en esta versión» | nada (solo tiempo de máquina). |
 | [033-18](#p-033-18) | Kersten (1949) sin leer a fondo | nada (la fuente ya está; solo tiempo). |
 | [035-07](#p-035-07) | Requisitos no funcionales del borrador | nada (solo tiempo, cuando se abra). |
 | [REP-06](#p-rep-06) | Una junta XFEM que desliza en una onda armónica no termina | nada (solo tiempo). |
-| [REP-11](#p-rep-11) | Las restricciones por defecto fijan también la superficie del terreno | nada (solo tiempo). |
-| [REP-12](#p-rep-12) | Los extremos de una junta que llega al contorno quedan cerrados por defecto | nada (solo tiempo). |
-| [REP-13](#p-rep-13) | Un desplazamiento impuesto solo en ux deja uy fijo | nada (solo tiempo). |
-| [REP-14](#p-rep-14) | La comprobación de movimientos libres trata como corte una junta con rigidez | nada (solo tiempo). |
-| [REP-26](#p-rep-26) | Interfaz estructural sobre un contorno de región, y retirarla en una fase | nada (solo tiempo). |
-| [REP-28](#p-rep-28) | Masa sin peso como carga en el dinámico | nada (solo tiempo). |
 | [REP-32](#p-rep-32) | Los 11 SRF del programa de referencia en duda | nada (solo tiempo). |
 | [REP-33](#p-rep-33) | Las causas de los avisos de convergencia del programa de referencia | nada (solo tiempo). |
 | [REP-34](#p-rep-34) | STR-31: asientos del programa de referencia 1,4–1,7 veces los de FEM2D | nada (solo tiempo). |
@@ -374,6 +338,7 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [040-02](#p-040-02) | La reducción de resistencia de EJ-UNS-01, sin medir | nada (repetirlo con el equipo libre). |
 | [041-02](#p-041-02) | El mv de la elasticidad con E variable con la profundidad | nada (solo tiempo). |
 | [041-03](#p-041-03) | El θ del flujo cambia de golpe entre fases del calor | nada (solo tiempo). |
+| [042-03](#p-042-03) | El extremo de una junta que llega a la pared de una excavación queda cerrado | nada (solo tiempo). |
 | [053-02](#p-053-02) | Con ks = 0, una junta comprimida que entra con más corte del que resiste pierde la compresión | nada (solo tiempo). |
 
 ## Operativo (2026-12-16)
@@ -678,8 +643,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 003 `spec.md`, contexto y «Otras cosas…»; CHANGELOG_v0.0.8.
 
 <a id="p-003-08"></a>
-#### 003-08. Una mutación sobrevive en `pslg`
+#### 003-08. Una mutación sobrevive en `pslg` (resuelto en spec 042, v0.0.214)
 
+- **Hecho (v0.0.214, 2027-01-02)**: la geometría existe: un hueco entre dos arcos concéntricos más delgado que la flecha de un tramo de 10° (D13).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: ningún test caza que se quiten los casquetes al buscar el punto de un vacío.
 - **Por qué quedó fuera**: «no se ha encontrado un hueco de los razonables donde cambie».
@@ -836,8 +802,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 004 D16; `spec/completed/020-complementos-ssr/spec.md`.
 
 <a id="p-004-06"></a>
-#### 004-06. Un punto sobre la cuerda de un arco cuenta como fuera de la región
+#### 004-06. Un punto sobre la cuerda de un arco cuenta como fuera de la región (resuelto en spec 042, v0.0.214)
 
+- **Hecho (v0.0.214, 2027-01-02)**: el punto es de la región del lado del arco (D10). Contar el casquete no bastaba: hubo que tratar los vértices a la misma altura.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: tratar bien un punto que cae justo sobre la cuerda de un arco.
 - **Por qué quedó fuera**: «anotado, sin cambio». El arreglo propuesto es contar el casquete del lado del arco.
@@ -962,8 +929,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 006 — Interfaz, operaciones y cálculo (v0.0.12 a v0.0.15)
 
 <a id="p-006-01"></a>
-#### 006-01. Contorno externo automático
+#### 006-01. Contorno externo automático (resuelto en spec 042, v0.0.214)
 
+- **Hecho (v0.0.214, 2027-01-02)**: *Contornos > Añadir externo alrededor*, un rectángulo con los márgenes que se den (D12). Sin valor por defecto: cambian el resultado y no hay fuente para una regla.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: crear el contorno externo de forma automática (caja, círculo o envolvente).
 - **Por qué quedó fuera**: «La regla de su tamaño no tiene fuente; sería propia» (D18).
@@ -1007,8 +975,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 006 D1; ADR-0005.
 
 <a id="p-006-05"></a>
-#### 006-05. Un tramo en común entre dos contornos
+#### 006-05. Un tramo en común entre dos contornos (resuelto en spec 042, v0.0.214)
 
+- **Hecho (v0.0.214, 2027-01-02)**: el tramo queda como un lado de los dos contornos (D9).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: resolver un tramo en común como lado compartido. Hoy se rechaza, y un lado con divisiones forzadas no se corta.
 - **Por qué quedó fuera**: «Propuesta para más adelante… No se ha hecho sin preguntarlo».
@@ -1256,8 +1225,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: 008 RF-2 y D7.
 
 <a id="p-008-04"></a>
-#### 008-04. Opciones de corte a tracción en Hoek-Brown
+#### 008-04. Opciones de corte a tracción en Hoek-Brown (resuelto en spec 042, v0.0.217)
 
+- **Hecho (v0.0.217, 2027-01-02)**: un corte a tracción dado, σ1 ≤ σt (D31). La ayuda da el ajuste de Hoek y Martin (2014) para la roca intacta; el programa no lo aplica solo.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: opciones para cortar la tracción en Hoek-Brown. Hoy la tracción es la del propio criterio.
 - **Por qué quedó fuera**: «Hoek y Martin 2014 no está; y el recorte silencioso a T_max de T07a va contra el RF-7» (D8). La misma spec dice después que la propietaria consiguió Hoek y Martin (2014) el 2026-12-03.
@@ -1439,6 +1409,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 #### 009-06. Reglas propias sin fuente en el SSR (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
 - **Cierre (2026-12-17)**: Sí y cerrar; antes mirar si Zhang et al. (2022), ya leído en la 020, sostiene D5. Antes, mirar en la spec 042 si Zhang et al. (2022) sostiene D5.
+- **Mirado (2027-01-02, spec 042)**: no lo sostiene. Su ec. (36) reduce solo c y tan φ, y de σt no dice nada. La regla sigue siendo propia, y se dice con el resultado.
 - **Qué falta**: fuente para tres reglas propias:
   - reducir la tracción, σt / max(F, 1) (D5);
   - reducir el residual por el mismo F (D10);
@@ -1979,8 +1950,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Validación numérica».
 
 <a id="p-012-07"></a>
-#### 012-07. Una mutación sin escribir
+#### 012-07. Una mutación sin escribir (resuelto en spec 042, v0.0.214)
 
+- **Hecho (v0.0.214, 2027-01-02)**: escrita: renombrar un material de la tabla de una asignación no cambia la huella (D13).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: la mutación «el cambio de los ids por su lugar en la huella de `materials`».
 - **Por qué quedó fuera**: «ningún test renombra un material de una tabla».
@@ -2250,8 +2222,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D1 y duda 1; `tasks.md`, T20.
 
 <a id="p-015-03"></a>
-#### 015-03. La rigidez normal no lineal de Bandis
+#### 015-03. La rigidez normal no lineal de Bandis (resuelto en spec 042, v0.0.215)
 
+- **Hecho (v0.0.215, 2027-01-02)**: el cierre máximo de Bandis en la propiedad de junta (D16), contra JCZ (2007), ecs. 12.18 a 12.20.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: la rigidez normal que depende de la tensión.
 - **Por qué quedó fuera**: D1 y duda 10, «solo resistencia».
@@ -2468,8 +2441,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, «Fuera de alcance» y «Consecuencias».
 
 <a id="p-016-06"></a>
-#### 016-06. La presión de agua en la interfaz
+#### 016-06. La presión de agua en la interfaz (resuelto en spec 042, v0.0.215)
 
+- **Hecho (v0.0.215, 2027-01-02)**: el caso 100, deducido (D17): un anillo con agua fuera. Si la interfaz no aguanta tracción, lleva p·r.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: la presión de agua en la interfaz. Sigue sin resolver (ver 015-06).
 - **Por qué quedó fuera**: «fase 4».
@@ -3247,6 +3221,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 #### 020-06. c y W de la curva potencial (cerrado sin hacer: decisión de la propietaria, 2026-12-17)
 
 - **Cierre (2026-12-17)**: Comprobar que al abrir el .ogr se avisa de que llega elástico y cerrar. Antes, comprobar en la spec 042 que al abrir el .ogr se avisa de que la curva potencial llega elástica.
+- **Comprobado (2027-01-02, spec 042)**: con c o W distintos de cero, el informe de la apertura dice que su resistencia no tiene ley aquí y que el material llega elástico (`strength_not_brought`).
 - **Qué falta**: La curva potencial con c ≠ 0 o W ≠ 0.
 - **Por qué quedó fuera**: Esos valores «dejan la envolvente sin vértice en el eje y ningún caso los usa». Al abrir un `.ogr` con ellos, el material llega elástico.
 - **Depende de**: fuente; caso de validación.
@@ -3255,8 +3230,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-…/spec.md` (D11, D20, D21).
 
 <a id="p-020-07"></a>
-#### 020-07. Propiedades variables
+#### 020-07. Propiedades variables (resuelto en spec 042, v0.0.217)
 
+- **Hecho (v0.0.217, 2027-01-02)**: E y c con la distancia al terreno y por una tabla de cotas, también desde un `.ogr` (D32). φ, la residual y Hoek-Brown variables, y E variable con la consolidación, se cierran sin hacer: ningún caso los pide.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Cuatro cosas:
   - la variación de φ, de la resistencia residual y de Hoek-Brown;
@@ -3296,8 +3272,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-…/spec.md` (D21; «Las fichas releídas»; «Validación numérica»).
 
 <a id="p-020-10"></a>
-#### 020-10. Clavos (SLP-99)
+#### 020-10. Clavos (SLP-99) (resuelto en spec 042, v0.0.215)
 
+- **Hecho (v0.0.215, 2027-01-02)**: el caso 101, comparación con OGR Slip2D y con los ocho programas de la fuente (D19): 1.016 con lados de 1 m, dentro de su abanico. **El factor no converge con la malla**: [042-02](#p-042-02). El dato sin resolver, en [042-05](#p-042-05).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Validar los clavos de suelo en el SSR.
 - **Por qué quedó fuera**: La 014 (D10) dice que «VER-SLP-99 (SSR, comparación) es de la 020». La 020 dice que los clavos son «soporte de la fase 3». Ninguna de las dos lo cerró.
@@ -3448,8 +3425,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `021-…/spec.md` (D2, D3, D6, «Consecuencias», «Fuera de alcance»).
 
 <a id="p-021-06"></a>
-#### 021-06. Malla mapeada: limitaciones
+#### 021-06. Malla mapeada: limitaciones (resuelto en spec 042, v0.0.214)
 
+- **Hecho (v0.0.214, 2027-01-02)**: la razón de crecimiento, también en un arco y en la malla mapeada (D11). Las ventanas con la malla mapeada y el círculo de cuatro arcos se cierran sin hacer: el círculo se malla con un núcleo cuadrado.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Tres cosas:
   - la razón de crecimiento por segmento («graduar con bloques, de momento»);
@@ -3542,8 +3520,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `CHANGELOG_v0.0.97.md`; `022-…/tasks.md` (T19).
 
 <a id="p-022-03"></a>
-#### 022-03. Duncan-Chang: lo que no se trae
+#### 022-03. Duncan-Chang: lo que no se trae (resuelto en spec 042, v0.0.217)
 
+- **Hecho (v0.0.217, 2027-01-02)**: φ = φ0 − Δφ log10(σ3/pa), contra la presa de Oroville de Duncan et al. (1980) (D30). El módulo volumétrico en rotura se cierra sin hacer: la fuente no dice nada de él.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Dos cosas:
   - mantener el módulo volumétrico en rotura (quitaría la dependencia de los escalones cerca del hundimiento);
@@ -3603,8 +3582,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `022-…/spec.md` (D9, D30).
 
 <a id="p-022-08"></a>
-#### 022-08. Banco de ensayos: lo que falta
+#### 022-08. Banco de ensayos: lo que falta (resuelto en spec 042, v0.0.215)
 
+- **Hecho (v0.0.215, 2027-01-02)**: el corte directo de una junta en el banco, igual al caso 032 a 1e-9 (D18). El no drenado con la presión del agua y guardar ensayos se cierran sin hacer: ningún caso los pide.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Tres cosas:
   - el ensayo no drenado con presión intersticial (el banco es drenado);
@@ -3670,8 +3650,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 023 — Cam-Clay modificado (v0.0.98–v0.0.101)
 
 <a id="p-023-01"></a>
-#### 023-01. Variantes de Cam-Clay no hechas
+#### 023-01. Variantes de Cam-Clay no hechas (resuelto en spec 042, v0.0.217)
 
+- **Hecho (v0.0.217, 2027-01-02)**: G = g pc, contra la §9.7.2 de Potts y Zdravković (1999): el caso 103, al 0.7 % (D29). Cam-Clay original y M(θ) se cierran sin hacer: ningún caso los pide y Peric (2006) no está.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Tres cosas:
   - Cam-Clay original (RF-2);
@@ -3848,8 +3829,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `024-…/spec.md` (D23); `026-…/spec.md` (D1).
 
 <a id="p-024-07"></a>
-#### 024-07. Probeta con las dos direcciones en deformación
+#### 024-07. Probeta con las dos direcciones en deformación (resuelto en spec 042, v0.0.217)
 
+- **Hecho (v0.0.217, 2027-01-02)**: ya lo había resuelto la v0.0.138; ahora tiene su test (D28).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Calcular en la probeta del banco un ensayo con las dos direcciones en deformación (el de volumen constante). Sin ningún grado de libertad libre, salía «zero-size array». Es anterior a esta spec, «dicho y sin cambiar».
 - **Por qué quedó fuera**: Regla 6: se dice y no se cambia aquí.
@@ -4286,8 +4268,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 ### Spec 028 — Dinámico (`spec/completed/028-dinamico/`)
 
 <a id="p-028-01"></a>
-#### 028-01. RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas (las juntas, resuelto en spec 036, v0.0.172: caso 093; los bulones, abierto)
+#### 028-01. RF-5 hecho solo en parte: ningún test dinámico lleva bulones ni juntas (las juntas, resuelto en spec 036, v0.0.172: caso 093; los bulones, en spec 042, v0.0.215)
 
+- **Hecho (v0.0.215, 2027-01-02)**: una carga lenta con bulones de tres clases es la estática (D20).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un test de una fase dinámica con bulones y con juntas. Con leyes plásticas y vigas sí está probado.
 - **Por qué quedó fuera**: «Los bulones y las juntas pasan por el mismo camino (sus fuerzas internas entran como las de cualquier grupo), **pero ningún test dinámico los lleva**: queda para la propietaria si se añade».
@@ -4374,8 +4357,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D28.
 
 <a id="p-028-09"></a>
-#### 028-09. Historias en los revestimientos
+#### 028-09. Historias en los revestimientos (resuelto en spec 042, v0.0.215)
 
+- **Hecho (v0.0.215, 2027-01-02)**: N, V y M en un punto de historia que está sobre un revestimiento, en cada paso (D21).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: historias en el tiempo de los esfuerzos de las vigas; hoy solo hay historias en puntos (x, y).
 - **Por qué quedó fuera**: D28. D20 y D22 recogen solo puntos y líneas.
@@ -4831,8 +4815,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D1 y D5.
 
 <a id="p-031-05"></a>
-#### 031-05. XFEM con cuadriláteros
+#### 031-05. XFEM con cuadriláteros (cerrado sin hacer en spec 042)
 
+- **Cierre (2027-01-02)**: los cuadriláteros no admiten ninguna junta (021, D12) y ningún caso lo pide (042, D27). Lo ha decidido la sesión: queda para la revisión de la propietaria.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: juntas XFEM con Q4 y Q8.
 - **Por qué quedó fuera**: D1, «la 015 tampoco los junta, D12 de la 021».
@@ -4886,8 +4871,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, D16; CHANGELOG_v0.0.140.
 
 <a id="p-031-10"></a>
-#### 031-10. XFEM con el probabilístico y con los elementos infinitos
+#### 031-10. XFEM con el probabilístico y con los elementos infinitos (resuelto en spec 042, v0.0.216)
 
+- **Hecho (v0.0.216, 2027-01-02)**: con elementos infinitos, si la junta no llega al contorno infinito (D23; lo demás, [042-04](#p-042-04)). El probabilístico con XFEM se cierra sin hacer: sus puntos varían de un elemento a otro.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el probabilístico con XFEM («sus puntos varían de elemento a elemento») y los elementos infinitos.
 - **Por qué quedó fuera**: RF-12 y la regla `xfem` del motor.
@@ -5788,8 +5774,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036, D1 y «Fuera de alcance».
 
 <a id="p-036-08"></a>
-#### 036-08. La junta plástica junto a un elemento acoplado
+#### 036-08. La junta plástica junto a un elemento acoplado (resuelto en spec 042, v0.0.216)
 
+- **Hecho (v0.0.216, 2027-01-02)**: una junta con resistencia lleva la media del exceso de sus dos caras (de Borst 2017, pág. 13) y trabaja en efectivas (D26, caso 102). Una elástica sigue en totales: [042-01](#p-042-01).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: una junta (conforme o XFEM) con ley plástica junto a un elemento acoplado; hoy se niega (`joint_coupled`). La hipótesis más simple, la presión de dentro como la media de las de sus caras (de Borst 2017, pág. 13), queda por decidir y validar.
 - **Por qué quedó fuera**: 019, D13 y 036, D4: su resistencia actuaría sobre la total.
@@ -5799,8 +5786,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036, D4 y «Fuera de alcance».
 
 <a id="p-036-09"></a>
-#### 036-09. Contornos dinámicos sobre el lado de un elemento cortado
+#### 036-09. Contornos dinámicos sobre el lado de un elemento cortado (resuelto en spec 042, v0.0.216)
 
+- **Hecho (v0.0.216, 2027-01-02)**: un contorno que absorbe, una entrada y una fuerza dinámica, repartidos por partes (D25). El campo libre sigue negado: [042-04](#p-042-04).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: un contorno que absorbe, de campo libre, una entrada o una fuerza dinámica sobre el lado de un elemento que corta una junta XFEM (su reparto por partes, como `_cut_edge_forces`).
 - **Por qué quedó fuera**: D6, «su reparto por partes no tiene caso».
@@ -5810,8 +5798,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md de la 036, D6.
 
 <a id="p-036-10"></a>
-#### 036-10. XFEM con deformación térmica
+#### 036-10. XFEM con deformación térmica (resuelto en spec 042, v0.0.216)
 
+- **Hecho (v0.0.216, 2027-01-02)**: se levanta la negativa (D24). La expansión con la junta sin instalar es la de la malla sin ella.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: las juntas XFEM en una fase con deformación térmica (030).
 - **Por qué quedó fuera**: D7, «sin fuente ni caso en esta spec».
@@ -5927,8 +5916,9 @@ Además de D19:
 - **Dónde está anotado**: spec.md, «Por qué» y «Fuera de alcance».
 
 <a id="p-037-08"></a>
-#### 037-08. Lo físico que falta en los diálogos
+#### 037-08. Lo físico que falta en los diálogos (resuelto en spec 042, v0.0.215)
 
+- **Hecho (v0.0.215, 2027-01-02)**: muelles a tierra, con kx y ky y por fases (D14). Las juntas con agua, desde la 036 y, con resistencia junto a terreno acoplado, en la v0.0.216. Apagar la presión del agua dentro de una junta no es un hueco: el programa la pone siempre.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: muelles estáticos (la 016 dejó «los muelles, fuera»; la 028 solo los hizo en dinámico, D13), tipos de carga y de restricción nuevos, y juntas con agua.
 - **Por qué quedó fuera**: D19, «**no es de esta spec**: va a las de cálculo».
@@ -6170,6 +6160,63 @@ Además de D19:
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: 041 `spec.md`, D10; `docs/motor/termico.md`.
 
+### Spec 042 — Juntas, XFEM, leyes y modelo (`spec/completed/042-juntas-xfem-leyes-y-modelo/`)
+
+<a id="p-042-01"></a>
+#### 042-01. Una junta elástica entre elementos acoplados trabaja en tensiones totales
+
+- **Plan**: sin spec asignada (anotada el 2027-01-02).
+- **Qué falta**: decidir si una junta elástica lleva también el exceso de agua, como ya hace una con resistencia. Hoy no lo lleva, y se dice con el resultado.
+- **Por qué quedó fuera**: se hizo así primero, y cambia el cierre instantáneo del caso 094, ya validado (q/kn). Un caso de validación no se toca para hacer pasar un cambio.
+- **Depende de**: decisión de la propietaria.
+- **Lo que ya hay**: la junta con resistencia (D26, caso 102); el código es el mismo.
+- **Casos/fichas que lo piden**: el caso 094 tendría que volver a deducirse.
+- **Dónde está anotado**: 042 `spec.md`, D26; `CHANGELOG_v0.0.216.md`.
+
+<a id="p-042-02"></a>
+#### 042-02. La placa de un clavo es una fuerza en un solo nudo
+
+- **Plan**: sin spec asignada (anotada el 2027-01-02).
+- **Qué falta**: el ancho de la placa, para que reparta su fuerza sobre la cara. En una arcilla sin rozamiento el terreno cede alrededor del nudo, tanto más cuanto más fina es la malla, y el factor del muro claveteado baja sin parar: 1.016, 1.000, 0.977 y 0.953 con lados de 1, 0.7, 0.5 y 0.35 m.
+- **Por qué quedó fuera**: es un dato nuevo del bulón, y la fuente del caso no da el tamaño de la placa.
+- **Depende de**: decisión de la propietaria; fuente (el ancho de la placa de Pockoski y Duncan 2000).
+- **Lo que ya hay**: el caso 101, con la medida con y sin placa.
+- **Casos/fichas que lo piden**: VER-SLP-99 (caso 101).
+- **Dónde está anotado**: `validacion/casos/101-muro-claveteado-ssr/caso.md`; `CHANGELOG_v0.0.215.md`.
+
+<a id="p-042-03"></a>
+#### 042-03. El extremo de una junta que llega a la pared de una excavación queda cerrado
+
+- **Plan**: sin spec asignada (anotada el 2027-01-02).
+- **Qué falta**: abrir el extremo de una junta cuando se excava lo que tiene delante. La malla tiene elementos a los dos lados y los nudos de ese extremo son uno solo.
+- **Por qué quedó fuera**: D5 abre solo los extremos sobre el contorno externo; aquí haría falta que el extremo cambiara con las fases.
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: los extremos abiertos del contorno externo (D5).
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: 042 `spec.md`, D5; `CHANGELOG_v0.0.213.md`.
+
+<a id="p-042-04"></a>
+#### 042-04. Una junta XFEM que llega a un contorno infinito o a un lateral de campo libre
+
+- **Plan**: sin spec asignada (anotada el 2027-01-02).
+- **Qué falta**: el elemento infinito y la columna de campo libre, cortados por la junta. Los dos casos se niegan y se dicen.
+- **Por qué quedó fuera**: el elemento infinito se apoya en los nudos del lado, que la junta duplica; la columna del campo libre es terreno sin juntas.
+- **Depende de**: fuente; caso de validación.
+- **Lo que ya hay**: XFEM con elementos infinitos lejos de la junta (D23) y con los demás contornos dinámicos (D25).
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: 042 `spec.md`, D23 y D25; `docs/motor/xfem.md`.
+
+<a id="p-042-05"></a>
+#### 042-05. La adherencia de los clavos del caso 101: 11.00 o 22.01 kN/m
+
+- **Plan**: sin spec asignada (anotada el 2027-01-02).
+- **Qué falta**: saber cuál de los dos valores es el de la fuente: el archivo del modelo da 11.00 kN/m y el texto publicado, el doble. Con el segundo el factor es 1.094 en vez de 1.016.
+- **Por qué quedó fuera**: el informe original no está.
+- **Depende de**: fuente (Pockoski y Duncan 2000).
+- **Lo que ya hay**: las dos medidas, en el caso.
+- **Casos/fichas que lo piden**: VER-SLP-99 (caso 101).
+- **Dónde está anotado**: `validacion/casos/101-muro-claveteado-ssr/caso.md`.
+
 ### Spec 053 — La junta que se abre y se cierra (`spec/completed/053-junta-que-se-abre/`)
 
 <a id="p-053-01"></a>
@@ -6348,8 +6395,9 @@ Además de D19:
 
 <a id="p-rep-11"></a>
 
-#### REP-11. Las restricciones por defecto fijan también la superficie del terreno
+#### REP-11. Las restricciones por defecto fijan también la superficie del terreno (resuelto en spec 042, v0.0.213)
 
+- **Hecho (v0.0.213, 2027-01-02)**: un modelo nuevo nace con los laterales fijos en x, la base en x e y y la superficie libre (D2); con un campo constante, todo el contorno fijo, porque no tiene superficie. Si una restricción sujeta la superficie, el factor del SSR lo dice (D3). Un modelo ya guardado no cambia.
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Las restricciones por defecto fijan en XY todo el contorno exterior, también la superficie del terreno; el SSR da un factor sin avisar (I-69).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6359,8 +6407,9 @@ Además de D19:
 
 <a id="p-rep-12"></a>
 
-#### REP-12. Los extremos de una junta que llega al contorno quedan cerrados por defecto
+#### REP-12. Los extremos de una junta que llega al contorno quedan cerrados por defecto (resuelto en spec 042, v0.0.213)
 
+- **Hecho (v0.0.213, 2027-01-02)**: los extremos sobre el contorno externo nacen abiertos (D5), y el informe dice cuáles quedan cerrados. Sobre la línea de una excavación siguen cerrados: [042-03](#p-042-03).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Los extremos de una junta que llega al contorno quedan cerrados por defecto; la carga pasa por las esquinas (σn 0,6 kPa en vez de la esperada) (I-61).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6370,8 +6419,9 @@ Además de D19:
 
 <a id="p-rep-13"></a>
 
-#### REP-13. Un desplazamiento impuesto solo en ux deja uy fijo
+#### REP-13. Un desplazamiento impuesto solo en ux deja uy fijo (resuelto en spec 042, v0.0.213)
 
+- **Hecho (v0.0.213, 2027-01-02)**: la semántica no cambia; el diálogo y el informe dicen que en la otra componente sigue la restricción del tramo (D4).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Un desplazamiento impuesto solo en ux sobre un tramo con la restricción por defecto deja uy fijo aunque el diálogo diga «uy: not imposed» (I-62).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6381,8 +6431,9 @@ Además de D19:
 
 <a id="p-rep-14"></a>
 
-#### REP-14. La comprobación de movimientos libres trata como corte una junta con rigidez
+#### REP-14. La comprobación de movimientos libres trata como corte una junta con rigidez (resuelto en spec 042, v0.0.213)
 
+- **Hecho (v0.0.213, 2027-01-02)**: no era un fallo: el modelo entero estaba libre en x. El mensaje confundía, porque nombraba como pieza suelta lo que era el modelo entero; ya no (D6).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: La comprobación de movimientos libres trata como corte una junta con rigidez y rechaza el modelo (I-79).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6534,8 +6585,9 @@ Además de D19:
 
 <a id="p-rep-26"></a>
 
-#### REP-26. Interfaz estructural sobre un contorno de región, y retirarla en una fase
+#### REP-26. Interfaz estructural sobre un contorno de región, y retirarla en una fase (resuelto en spec 042, v0.0.214)
 
+- **Hecho (v0.0.214, 2027-01-02)**: la interfaz puede ir sobre un tramo del contorno de una región (D9). Retirarla en una fase, no (D15): el puntal que se quita es un muelle que deja de estar en la fase (v0.0.215).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Interfaz estructural sobre un contorno de región, y retirarla en una fase (I-81, I-82).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6557,8 +6609,9 @@ Además de D19:
 
 <a id="p-rep-28"></a>
 
-#### REP-28. Masa sin peso como carga en el dinámico
+#### REP-28. Masa sin peso como carga en el dinámico (resuelto en spec 042, v0.0.213)
 
+- **Hecho (v0.0.213, 2027-01-02)**: la masa de un material sin peso se escribe en el diálogo cuando hay una fase dinámica (D8).
 - **Plan (2026-12-17)**: spec 042, juntas, XFEM, leyes y modelo (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Masa sin peso como carga: un material con densidad para la dinámica sin que su peso actúe (I-55).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6580,8 +6633,9 @@ Además de D19:
 
 <a id="p-rep-30"></a>
 
-#### REP-30. Gravedad con superficie real en axisimetría
+#### REP-30. Gravedad con superficie real en axisimetría (resuelto en spec 042, v0.0.213)
 
+- **Hecho (v0.0.213, 2027-01-02)**: el campo por la superficie real vale en axisimetría, con K = Kz. Con la superficie horizontal es el de estratos.
 - **Plan (2026-12-17)**: decide la propietaria; mientras, en las dudas de la spec 042 (`spec/plan-de-cierre.md`, «La reproducción»).
 - **Qué falta**: Gravedad con superficie real en axisimetría (I-31; la spec 010 D6 la excluye).
 - **Por qué quedó fuera**: no estaba anotado; lo encontró la reproducción de los ejemplos del programa de referencia (2026-12-17).
@@ -6739,7 +6793,7 @@ Lo que cada lectura encontró común a varias specs (los identificadores enlazan
 ## Fichas
 
 Las fichas de `Referencias/Ejemplos/Casos_por_problema` (transcritas del manual de un programa de
-referencia; no son fuente) son los candidatos a caso de validación. **Estado real al 2026-12-16** (y con el caso 099, del 2027-01-02), cruzando
+referencia; no son fuente) son los candidatos a caso de validación. **Estado real al 2026-12-16** (y con los casos 099 y 101, del 2027-01-02), cruzando
 cada ficha con el campo `ficha` de los `esperado.json` y la «Ficha de trabajo» de los `caso.md` de
 `validacion/casos`:
 
@@ -6754,11 +6808,11 @@ cada ficha con el campo `ficha` de los `esperado.json` y la «Ficha de trabajo»
 | VER-DYN | 18 | 5 | 13 |
 | VER-GW | 23 | 7 | 16 |
 | VER-JNT | 23 | 1 | 22 |
-| VER-SLP | 120 | 21 | 99 |
+| VER-SLP | 120 | 22 | 98 |
 | VER-STR | 32 | 23 | 9 |
 | VER-THM | 16 | 10 | 6 |
 | VER-XFM | 16 | 0 | 16 |
-| **Total** | **274** | **74** | **200** |
+| **Total** | **274** | **75** | **199** |
 
 ### Lo que las fichas con caso dicen que falta
 
@@ -6908,7 +6962,7 @@ Para elegir el siguiente caso: la función que piden está en la tabla maestra d
 | VER-JNT-21 | Shallow Excavation - Tunnel |
 | VER-JNT-22 | Joint Constitutive Model: Hyperbolic Softening |
 
-#### VER-SLP (99)
+#### VER-SLP (98)
 
 | Ficha | Título |
 |---|---|
@@ -7010,7 +7064,6 @@ Para elegir el siguiente caso: la función que piden está en la tabla maestra d
 | VER-SLP-96 | Verification Problem #51: Slope, (4) materials, water table, tension crack, seismic |
 | VER-SLP-97 | Verification Problem #56: Slope, homogeneous, water table, tension crack |
 | VER-SLP-98 | Verification Problem #57: Slope, homogeneous |
-| VER-SLP-99 | Verification Problem #60: Retaining wall, (2) materials, tension crack, distributed load, soil nails |
 
 #### VER-STR (9)
 

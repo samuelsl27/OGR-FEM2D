@@ -60,7 +60,9 @@ RECENT_KEY, RECENT_MAX = "recent_files", 8
 
 #: the restraints, as the menus name them
 RESTRAINT_NAMES = {md.X: "Restrained in X", md.Y: "Restrained in Y",
-                   md.XY: "Restrained in X and Y", md.FREE: "Free (no restraint)"}
+                   md.XY: "Restrained in X and Y", md.FREE: "Free (no restraint)",
+                   md.SIDES_BASE: "Sides fixed in X, base in X and Y, surface free (all fixed with a constant field)",
+                   md.INFINITE: "Infinite (Displacements > Infinite Boundary...)"}
 
 
 #: the windows opened with File > New Window, kept alive until they close
@@ -273,6 +275,7 @@ class MainWindow(QMainWindow):
         self._mk("random_variables", "Random Variables...", self.act_random_variables, None)
         # the laboratory bench (spec 022, D17)
         self._mk("laboratory_test", "Laboratory Test...", self.act_laboratory, None)
+        self._mk("joint_shear_test", "Joint Shear Test...", self.act_joint_shear, None)
         self._mk("ssr_area_search", "Add Search Area",
                  lambda: self.tools.start(tc.DRAW, "ssr_search"), None)
         self._mk("ssr_area_exclusion", "Add Exclusion Area",
@@ -345,6 +348,7 @@ class MainWindow(QMainWindow):
             self._mk(key, text, lambda _c=False, k=kind: self.tools.start_place(
                 {"op": "condition_set", "kind": k}), None)
         self._mk("impose", "Impose Displacement...", self.act_impose, None)
+        self._mk("add_spring", "Add Spring...", self.act_spring, None)
         self._mk("default_restraint", "External Default...", self.act_default_restraint,
                  None)
         self._mk("delete_condition", "Delete Condition", lambda: self.tools.start_place(
@@ -398,6 +402,7 @@ class MainWindow(QMainWindow):
                  "add_polygon")
         self._mk("add_external", "Add External", lambda: t.start(tc.DRAW, md.EXTERNAL),
                  "ext_boundary")
+        self._mk("external_around", "Add External Around...", self.act_external_around, None)
         self._mk("add_material", "Add Material Boundary", lambda: t.start(tc.DRAW, md.MATERIAL),
                  "mat_boundary")
         self._mk("add_stage", "Add Stage Boundary", lambda: t.start(tc.DRAW, md.STAGE),
@@ -524,11 +529,11 @@ class MainWindow(QMainWindow):
                     "statistics_settings", "random_variables",
                     "dynamic_settings", "dynamic_stages", "time_functions", "dynamic_loads",
                     "dynamic_boundaries", "history_points", "natural_frequencies",
-                    "laboratory_test", "stage_insert",
+                    "laboratory_test", "joint_shear_test", "stage_insert",
                     "stage_rename", "stages_table", "field_stress",
                     "mesh_setup", "mesh_discretize", "mesh_generate", "define_materials",
                     "assign", "restrain_x", "restrain_y", "restrain_xy", "release",
-                    "impose", "default_restraint", "delete_condition", "add_distributed",
+                    "impose", "add_spring", "default_restraint", "delete_condition", "add_distributed",
                     "add_point", "delete_load", "stage_factors", "relaxation", "stage_summary",
                     "segment_divisions", "seismic", "add_tension_crack"):
             disabled_reasons.gate(self._actions[key], has, tr("There is no model: File > New."))
@@ -886,6 +891,18 @@ class MainWindow(QMainWindow):
         if got is not None:
             self.select(got["copies"])
 
+    def external_around_dialog(self):
+        from .dialogs.boundary_edit import ExternalAroundDialog
+        return ExternalAroundDialog(units.length_label(self.session.model), self)
+
+    def act_external_around(self) -> None:
+        """The external boundary around what is drawn (spec 042, D12)."""
+        dlg = self.external_around_dialog()
+        if dlg.exec():
+            m = self.session.model
+            self._do("external_around", **{k: units.from_user_value(m, v, units.Q.LENGTH)
+                                           for k, v in dlg.values.items()})
+
     def rotate_dialog(self):
         from .dialogs.boundary_edit import RotateDialog
         return RotateDialog(self.selection_pivot(), units.length_label(self.session.model), self)
@@ -1050,6 +1067,13 @@ class MainWindow(QMainWindow):
                     "move_vertex", "insert_vertex", "delete_vertex", "delete_boundary",
                     "add_joint", "delete_joint", "add_interface", "add_pile"):
             disabled_reasons.gate(self._actions[key], has, tr("There is no model: File > New."))
+        m = self.session.model
+        disabled_reasons.gate(
+            self._actions["external_around"],
+            has and bool(m.boundaries) and not any(b.kind == md.EXTERNAL for b in m.boundaries),
+            tr("There is no model: File > New.") if not has else
+            tr("Draw first what goes inside: Boundaries > Add.") if not m.boundaries else
+            tr("The model has its external boundary already."))
         for key in ("draw_arc", "coords_table", "finish_boundary"):
             disabled_reasons.gate(self._actions[key], drawing,
                                   tr("Draw a boundary first: Boundaries > Add."))
@@ -1296,6 +1320,16 @@ class MainWindow(QMainWindow):
     def act_laboratory(self) -> None:
         if self.session.model is not None:
             self.laboratory_dialog().exec()
+
+    def joint_shear_dialog(self):
+        """The direct shear of a joint property (spec 042, D18): what it
+        calculates is ``joint_shear_run``."""
+        from .dialogs.joint_shear import JointShearDialog
+        return JointShearDialog(self.session.model, self.said, self)
+
+    def act_joint_shear(self) -> None:
+        if self.session.model is not None:
+            self.joint_shear_dialog().exec()
 
     # ------------------------------------------------------------ the water
     def hydraulic_dialog(self, material: Optional[str] = None):
@@ -2032,6 +2066,7 @@ class MainWindow(QMainWindow):
                 self._entry(menu, key, lambda k=kind: self.place(
                     {"op": "condition_set", "kind": k}, vertex=xy))
             self._entry(menu, "impose", lambda: self._on_object(self.act_impose, vertex=xy))
+            self._entry(menu, "add_spring", lambda: self._on_object(self.act_spring, vertex=xy))
             menu.addSeparator()
             self._entry(menu, "delete_condition", lambda: self.place(
                 {"op": "condition_delete"}, vertex=xy))
@@ -2073,6 +2108,16 @@ class MainWindow(QMainWindow):
 
     def act_impose(self) -> None:
         dlg = self.impose_dialog()
+        if self.session.model is not None and dlg.exec():
+            self.tools.start_place({"op": "condition_set", **dlg.params()})
+
+    def spring_dialog(self):
+        from .dialogs.loads import SpringDialog
+        return SpringDialog(self.session.model, self)
+
+    def act_spring(self) -> None:
+        """A static spring to the ground at the vertices clicked (spec 042, D14)."""
+        dlg = self.spring_dialog()
         if self.session.model is not None and dlg.exec():
             self.tools.start_place({"op": "condition_set", **dlg.params()})
 
@@ -2436,27 +2481,30 @@ class MainWindow(QMainWindow):
         m = self.session.model
         if m is None:
             return
-        kinds = list(md.RESTRAINTS)
+        kinds = [md.SIDES_BASE, *md.RESTRAINTS]
+        if m.default_restraint == md.INFINITE:
+            kinds.append(md.INFINITE)
         names = [tr(RESTRAINT_NAMES[k]) for k in kinds]
         k = self.ask_choice(tr("External Default"), tr("Where no condition says otherwise, "
                             "the external is:"), names, kinds.index(m.default_restraint))
         if k is not None:
             self._do("condition_default", kind=kinds[k])
 
-    def ask_int(self, title: str, label: str, value: int, lo: int) -> Optional[int]:
-        from PySide6.QtWidgets import QInputDialog
-        n, ok = QInputDialog.getInt(self, title, label, value, lo, 100000)
-        return n if ok else None
-
     def act_divisions(self) -> None:
         """The divisions of the segments clicked next (0: the mesher
         decides, spec 003)."""
         if self.session.model is None:
             return
-        n = self.ask_int(tr("Segment Divisions"),
-                         tr("Divisions of each segment clicked (0: the mesher decides):"), 8, 0)
-        if n is not None:
-            self.tools.start_place({"op": "set_divisions", "divisions": n or None})
+        got = self.ask_divisions()
+        if got is not None:
+            n, growth = got
+            self.tools.start_place({"op": "set_divisions", "divisions": n or None,
+                                    "growth": growth})
+
+    def ask_divisions(self) -> Optional[tuple[int, float]]:
+        from .dialogs.boundary_edit import DivisionsDialog
+        dlg = DivisionsDialog(self)
+        return (int(dlg.values["divisions"]), dlg.values["growth"]) if dlg.exec() else None
 
     #: what may go on a whole boundary at once (spec 040, D25)
     WHOLE_OPS = ("condition_set", "load_set", "flow_condition_set", "thermal_condition_set",
@@ -2494,7 +2542,8 @@ class MainWindow(QMainWindow):
                 return
             b = m.boundary(boundary)
             self._do("boundary_edit", boundary=boundary, op="set_divisions",
-                     segment=b.vertices.index(tuple(start)), divisions=action["divisions"])
+                     segment=b.vertices.index(tuple(start)), divisions=action["divisions"],
+                     growth=action.get("growth", 1.0))
             return
         if op == "liner_hinge":
             self.place_hinge(vertex)
@@ -2551,6 +2600,9 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(
                 tr("A point load goes on a vertex.") if kwargs["kind"] == "point" else
                 tr("A distributed load goes on a segment."), 8000)
+            return
+        if op == "condition_set" and kwargs["kind"] == md.SPRING and vertex is None:
+            self.statusBar().showMessage(tr("A spring goes on a vertex."), 8000)
             return
         got = self._do(op, **kwargs, **where)
         key = "load" if op == "load_set" else "condition"

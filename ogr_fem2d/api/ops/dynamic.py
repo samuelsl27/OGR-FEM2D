@@ -304,7 +304,8 @@ def history_point_add(ws, at: Optional[list] = None, start: Optional[list] = Non
                       end: Optional[list] = None, n: Optional[int] = None, name: str = "",
                       project_id: Optional[str] = None) -> dict:
     """Points whose history the dynamic stages keep at every step
-    (displacement, velocity, acceleration, stresses and strains): one at
+    (displacement, velocity, acceleration, stresses and strains; on a liner,
+    its N, V and M too, spec 042, D21): one at
     ``at`` [x, y], or ``n`` of them, 2 to 10, from ``start`` to ``end``. They
     are given before computing."""
     line = (start, end, n)
@@ -389,13 +390,19 @@ def history_get(ws, index: int, channel: str, project_id: Optional[str] = None,
     """The history of a point along the dynamic stages (one after another, or
     ``stages_of``): the channel "ux", "uy" (m), "vx", "vy" (m/s), "ax", "ay"
     (m/s2), "sxx", "syy", "szz", "sxy" (kPa, effective, compression positive)
-    or "exx", "eyy", "ezz", "gxy" (shortening positive); its times, its
-    values (one of ``every``) and the largest with its time."""
+    or "exx", "eyy", "ezz", "gxy" (shortening positive); of a point on a
+    liner, its "n" (compression positive), "v" (kN/m) and "m" (kN m/m) too;
+    its times, its values (one of ``every``; None while the liner is not
+    installed) and the largest with its time."""
     from ...results import dynamic as rd
     handle, opened, r = _results(ws, project_id, allow_invalid)
     c = coerce_value(channel, str, "channel")
     if c not in rd.CHANNELS:
         raise unknown("channel", c, list(rd.CHANNELS))
+    k = coerce_value(index, int, "index")
+    if c in rd.LINER_CHANNELS and 0 <= k < len(rd.points(r)) and not rd.on_liner(r, k):
+        raise InvalidArgument(say("fem.dynamic.not_on_liner"),
+                              hint=say("fem.dynamic.not_on_liner.hint"))
     chosen = None
     if stages_of is not None:
         ids = [r.stage_info(k)["id"] for k in range(r.n_stages)]
@@ -404,7 +411,7 @@ def history_get(ws, index: int, channel: str, project_id: Optional[str] = None,
                 raise unknown("stage", x, ids)
         chosen = [ids.index(x) for x in stages_of]
     try:
-        h = rd.history(r, coerce_value(index, int, "index"), c, chosen)
+        h = rd.history(r, k, c, chosen)
     except ValueError as err:
         raise InvalidArgument(say("fem.field.refused", what=str(err))) from None
     step = max(1, coerce_value(every, int, "every"))
@@ -412,7 +419,7 @@ def history_get(ws, index: int, channel: str, project_id: Optional[str] = None,
     return {"project_id": handle.id, "state": opened.status, "index": h.point, "x": h.x, "y": h.y,
             "name": h.name, "channel": c, "unit": h.unit, "largest": value, "largest_at": at,
             "steps": len(h.times) - 1, "times": h.times[::step].tolist(),
-            "values": h.values[::step].tolist()}
+            "values": [None if v != v else v for v in h.values[::step].tolist()]}
 
 
 @OPERATIONS.operation("response_spectrum", toolset="dynamic")

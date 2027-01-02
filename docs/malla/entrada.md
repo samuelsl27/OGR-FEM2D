@@ -26,7 +26,7 @@ unidades coherentes que elija quien llama, las mismas del motor (`docs/motor/ent
 | `analysis` | `"plane_strain"` o `"axisymmetric"` |
 | `points` | coordenadas (x, y) de cada punto; el índice es el número del punto. Un punto que no está en ningún anillo es un **punto suelto**: tiene que caer dentro de una región y será un nudo de la malla |
 | `regions` | `Region(outline, holes, material)`: el contorno y los huecos como tuplas de índices de puntos, y el índice del material, que pasa a todos sus elementos |
-| `segments` | `SegmentSpec(a, b, arc, divisions, excavation)`, solo para los segmentos que tienen algún atributo: `Arc(centre)`, un número de divisiones forzado (D10) y si limita una excavación |
+| `segments` | `SegmentSpec(a, b, arc, divisions, excavation, growth)`, solo para los segmentos que tienen algún atributo: `Arc(centre)`, un número de divisiones forzado (D10) y su crecimiento de `a` a `b` (spec 042, D11), y si limita una excavación |
 | `settings` | `MeshSettings`, abajo |
 | `joints` | las juntas (spec 015, D3): `JointInput(points, open_start, open_end)`, una cadena de puntos de la entrada con un segmento recto entre cada dos y si su primer y su último extremo están abiertos (por defecto, cerrados). Un segmento de una junta es un lado compartido por dos regiones o está dentro de una, y solo toca a los demás en sus puntos (el modelo los corta antes) |
 
@@ -65,7 +65,7 @@ más en un segmento cuando lo necesita (RF-3, D10).
 | Caso | Divisiones de un segmento |
 |---|---|
 | Arco, en todos los casos | al menos ⌈θ/10°⌉, para que ningún tramo gire más de 10° (D14 y D15; Pav y Walkington, def. 4, pág. 4, y corolario 3, pág. 13: con tramos de 10° la terminación del refinado está probada para B > 1.76); un arco de 10° justos es un tramo aunque sus coordenadas vengan redondeadas |
-| Divisiones forzadas (`SegmentSpec.divisions`) | esas (D10), si no bajan del mínimo del arco |
+| Divisiones forzadas (`SegmentSpec.divisions`) | esas (D10), si no bajan del mínimo del arco; con `growth` = r (spec 042, D11), cada una r veces la anterior, en longitud o en ángulo: la primera mide L (r − 1)/(rⁿ − 1). La potencia se hace con productos. Si el mallador dobla las de un arco, usa √r, y los nudos que había se quedan |
 | Malla graduada, segmentos de excavación (o del contorno exterior si no hay excavación) | `boundary_nodes` repartidas en proporción a la longitud (la del arco en los arcos): cada uno recibe la parte entera de lo suyo, al menos su mínimo, y las que quedan van a los mayores restos, con los empates al primero; la suma es exacta (D5) |
 | Malla graduada, los demás segmentos | su mínimo (una en un segmento recto): entran con sus extremos y el refinado gradúa |
 | Malla uniforme | ⌈L/h⌉ (o el mínimo del arco, si es mayor), la menor con la que ningún trozo pasa de h; con `elements` = N, h² = 4A/(√3 N), el área A del dominio cubierta por N triángulos equiláteros (D5) |

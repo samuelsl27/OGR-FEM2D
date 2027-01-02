@@ -16,6 +16,9 @@ The axial links of the model and the forces at the heads of its piles
 * **The head force of a pile**: (fx, fy) / S on the first node of its liner,
   in every stage (totals, rule 10).
 
+* **A static spring** (spec 042, D14: a condition of kind ``spring``): a link
+  to the ground per component with stiffness, installed where it acts.
+
 The OWNERS of the links are those of the beams (model/liners.py): the
 liners, then the interfaces, then the piles.
 
@@ -54,6 +57,13 @@ def geosynthetic_law(p: md.LinerProperty) -> lk.LinkLaw:
             "default: it moves the result, spec 016, D5)")])
     residual = None if p.tensile_strength is None else p.tensile_residual
     return lk.LinkLaw(p.tensile_stiffness, lk.COMPRESSION, p.tensile_strength, residual)
+
+
+def springs(m: md.Model) -> list[tuple[int, int, md.Condition]]:
+    """(condition, component, it) of every component of a spring with
+    stiffness: their links' owners go after the piles, in this order."""
+    return [(k, comp, c) for k, c in enumerate(m.conditions) if c.kind == md.SPRING
+            for comp in (0, 1) if (c.kx, c.ky)[comp] > 0.0]
 
 
 def _chain_links(nodes, xy, law: int) -> list[em.Link]:
@@ -120,6 +130,15 @@ def engine_links(ctx) -> EngineLinks:
             x.tip_resistance / x.spacing))
         links.append(em.Link(tip, ground_tip, ((xb - xa) / length, (yb - ya) / length), 1.0, law))
         of.append(owner)
+    base += len(m.piles)
+    for k, comp, c in springs(m):
+        law = law_index(("spring", k, comp), lambda c=c, comp=comp: lk.LinkLaw(
+            float((c.kx, c.ky)[comp])))
+        node = ctx.node_of(c.vertex)
+        links.append(em.Link(node, node, ((1.0, 0.0), (0.0, 1.0))[comp], 1.0, law, ground=True))
+        of.append(base)
+        installed[base] = c.active
+        base += 1
     if not links:
         return EngineLinks(links_active=(None,) * n, head_loads=tuple(tuple(h) for h in heads))
     active = tuple(tuple(installed[o][s] for o in of) for s in range(n))

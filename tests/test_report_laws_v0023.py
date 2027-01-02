@@ -160,11 +160,11 @@ class TestTheLawOfAMaterial:
         assert rows["rock: law"] == "Drucker-Prager: c 5000 kPa, phi 30 deg, psi 10 deg, match outer"
         rows = _rows(info.report(_tunnel(**GIVEN)), "materials")
         assert rows["rock: law"] == ("Hoek-Brown: sigma_ci 60000 kPa, m_b 2, s 0.004, a 0.5 "
-                                     "and m_g 1")
+                                     "and m_g 1, tension cut-off none")
         assert rows["rock: residual values"] == "m_b 1, s 0.001 and a 0.5"
         rows = _rows(info.report(_tunnel(**BY_GSI)), "materials")
         assert rows["rock: law"] == ("Hoek-Brown: sigma_ci 60000 kPa, GSI 60, m_i 12, D 0 "
-                                     "and m_g 0.5")
+                                     "and m_g 0.5, tension cut-off none")
         assert rows["rock: residual values"] == "a GSI of 30"
 
     def test_an_elastic_material_has_no_such_row(self):

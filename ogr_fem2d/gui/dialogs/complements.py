@@ -31,8 +31,9 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHeaderView, QLabel,
-                               QTableWidget, QTableWidgetItem, QVBoxLayout)
+from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QGroupBox, QHBoxLayout,
+                               QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem,
+                               QVBoxLayout, QWidget)
 
 from ogr_ui.i18n import tr
 
@@ -259,7 +260,9 @@ class CrackWaterDialog(QDialog):
 # ------------------------------------------------------------ the variations
 #: the parameters and the references of a variation (D13), as shown
 VARIATION_NAMES = (("E", "Young's modulus E"), ("cohesion", "Cohesion c"))
-REFERENCE_NAMES = ((md.DATUM, "Below a datum"), (md.LAYER_TOP, "Below the top of the layer"))
+REFERENCE_NAMES = ((md.DATUM, "Below a datum"), (md.LAYER_TOP, "Below the top of the layer"),
+                   (md.SLOPE_DISTANCE, "Distance to the ground surface"),
+                   (md.TABLE, "Table of values by elevation"))
 
 
 class VariationsDialog(QDialog):
@@ -272,7 +275,7 @@ class VariationsDialog(QDialog):
         super().__init__(parent)
         mat = m.material(material)
         self.setWindowTitle(tr("Variation with Depth"))
-        self.material, self._apply = mat, apply
+        self.material, self._apply, self._model = mat, apply, m
         lay = QVBoxLayout(self)
         lay.addWidget(_note(tr(
             "The value of the material holds at the reference; below it, it grows by the rate "
@@ -290,7 +293,11 @@ class VariationsDialog(QDialog):
                                               f"{tr('Rate with the depth')} ({ru})",
                                               f"{tr('Cut-off')} ({pu})"])
         self.cells = KeptCells(self.table)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        for col in (1, 3):                       # the names of the references and the rate, whole
+            header.setSectionResizeMode(col, QHeaderView.ResizeMode.ResizeToContents)
+        self.table.setMaximumHeight(130)         # two rows and the header
         self.references = []
         for k, (name, text) in enumerate(VARIATION_NAMES):
             v = mat.variation(name)
@@ -301,6 +308,7 @@ class VariationsDialog(QDialog):
             box.setCurrentIndex(max(box.findData(v.reference if v else md.DATUM), 0))
             self.table.setCellWidget(k, 1, box)
             self.references.append(box)
+            box.currentIndexChanged.connect(self._show_tables)
             self.cells.put(k, 2, v.datum if v else None, length)
             self.cells.put(k, 3, v.rate if v else None, rate)
             self.cells.put(k, 4, v.cutoff if v else None, pressure)
@@ -312,21 +320,105 @@ class VariationsDialog(QDialog):
                                        "varies."))
                 box.setEnabled(False)
         lay.addWidget(self.table)
+        # the values by elevation of each parameter (spec 042, D32), shown with
+        # the reference that reads them
+        self._length = length
+        self.by_elevation = {}
+        for k, (name, text) in enumerate(VARIATION_NAMES):
+            lay.addWidget(self._elevations(name, tr(text), lu, pu, mat.variation(name)))
         self.error = QLabel("")
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
         lay.addWidget(_buttons(self, self._accept))
-        fit(self, QSize(620, 220))
+        self._show_tables()
+        fit(self, QSize(720, 320))
+
+    def _elevations(self, name: str, text: str, lu: str, pu: str, v) -> QWidget:
+        """The box with the table of elevation and value of a parameter."""
+        box = QGroupBox(tr("%s by elevation") % text)
+        col = QVBoxLayout(box)
+        col.addWidget(_note(tr(
+            "Linear between the rows and, outside them, the value of the end row. The value of the "
+            "material in the other window is then not used.")))
+        table = QTableWidget(0, 2)
+        table.setHorizontalHeaderLabels([f"{tr('Elevation')} ({lu})", f"{tr('Value')} ({pu})"])
+        table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        table.setMinimumHeight(120)
+        numbers_in(table, 0, 1, needed=(0, 1))
+        col.addWidget(table)
+        row = QHBoxLayout()
+        add, remove = QPushButton(tr("Add Row")), QPushButton(tr("Remove Row"))
+        row.addWidget(add)
+        row.addWidget(remove)
+        row.addStretch(1)
+        col.addLayout(row)
+        held = {"box": box, "table": table, "cells": KeptCells(table)}
+        self.by_elevation[name] = held
+        length, pressure = self._length, units.measure(self._model, "pressure")[0]
+        for k, (y, value) in enumerate((v.table or ()) if v else ()):
+            table.insertRow(k)
+            held["cells"].put(k, 0, y, length)
+            held["cells"].put(k, 1, value, pressure)
+
+        def add_row():
+            k = table.rowCount()
+            table.insertRow(k)
+            held["cells"].put(k, 0, None, length)
+            held["cells"].put(k, 1, None, pressure)
+
+        def remove_row():
+            if table.rowCount():
+                self._remove_last(held)
+        add.clicked.connect(add_row)
+        remove.clicked.connect(remove_row)
+        held["add"], held["remove"] = add, remove
+        return box
+
+    def _remove_last(self, held) -> None:
+        """The row selected, or the last, out; the values kept of the rows
+        below go up with them."""
+        table, cells = held["table"], held["cells"]
+        k = table.currentRow() if table.selectedIndexes() else table.rowCount() - 1
+        for r in range(k, table.rowCount() - 1):
+            for c in (0, 1):
+                cells.kept[r, c] = cells.kept[r + 1, c]
+        for c in (0, 1):
+            cells.kept.pop((table.rowCount() - 1, c), None)
+        table.removeRow(k)
+
+    def _show_tables(self) -> None:
+        """Each table with its reference; the cells of the line that the
+        reference does not read, off (rule 7)."""
+        if not hasattr(self, "by_elevation") or len(self.references) < len(VARIATION_NAMES):
+            return
+        for k, (name, _text) in enumerate(VARIATION_NAMES):
+            reference = self.references[k].currentData()
+            self.by_elevation[name]["box"].setVisible(reference == md.TABLE)
+            if not self.references[k].isEnabled():
+                continue
+            for col, reads in ((2, reference == md.DATUM), (3, reference != md.TABLE),
+                               (4, reference != md.TABLE)):
+                item = self.table.item(k, col)
+                flags = item.flags()
+                item.setFlags(flags | Qt.ItemFlag.ItemIsEditable if reads
+                              else flags & ~Qt.ItemFlag.ItemIsEditable)
+                item.setToolTip("" if reads else tr("This reference does not read it."))
 
     def variations(self) -> list[dict]:
         """The rows with a rate, as ``material_set`` takes them (ValueError
         when a cell does not hold a number)."""
         out = []
         for k, (name, _text_) in enumerate(VARIATION_NAMES):
+            reference = self.references[k].currentData()
+            if reference == md.TABLE:
+                held = self.by_elevation[name]
+                rows = [[held["cells"].read(i, c, empty=False) for c in (0, 1)]
+                        for i in range(held["table"].rowCount())]
+                out.append({"parameter": name, "reference": reference, "table": rows})
+                continue
             rate = self.cells.read(k, 3)
             if rate is None:
                 continue
-            reference = self.references[k].currentData()
             datum = self.cells.read(k, 2) if reference == md.DATUM else None
             out.append({"parameter": name, "reference": reference, "datum": datum,
                         "rate": rate, "cutoff": self.cells.read(k, 4)})
@@ -338,7 +430,8 @@ class VariationsDialog(QDialog):
         except ValueError:
             not_a_number(self)
             return
-        now = tuple(md.Variation(**r) for r in rows)
+        now = tuple(md.Variation(**dict(r, **({"table": tuple(map(tuple, r["table"]))}
+                                              if "table" in r else {}))) for r in rows)
         if now != self.material.variations:
             refused = self._apply({"material": self.material.id, "variations": rows})
             if refused:

@@ -8,7 +8,9 @@ add more on a segment when it must (Shewchuk 2002a, §3.1).
 
 How many divisions a segment gets:
 
-* a forced number (``SegmentSpec.divisions``) is kept (D10);
+* a forced number (``SegmentSpec.divisions``) is kept (D10), with its
+  growth (spec 042, D11): each division, along a line or along an arc,
+  ``growth`` times the one before (``geometry.growth_fractions``);
 * an arc gets at least ceil(theta / 10 degrees) divisions in every case, so
   that no piece of it turns more than 10 degrees (D14 and D15; Pav and
   Walkington, def. 4 and corollary 3); a forced number below that is refused
@@ -161,24 +163,41 @@ def divisions(m: g.MeshInput) -> tuple[tuple[g.Segment, int], ...]:
     return tuple((s, count[k]) for k, s in enumerate(segs))
 
 
-def _arc_points(a: g.Point, b: g.Point, c: g.Point, n: int) -> list[g.Point]:
+def _arc_points(a: g.Point, b: g.Point, c: g.Point, n: int,
+                growth: float = 1.0) -> list[g.Point]:
     """The n - 1 inner nodes of the minor arc from a to b about c, at equal
-    angles."""
+    angles, or at angles that grow (D11 of spec 042)."""
     r = 0.5 * (_trig.length(a, c) + _trig.length(b, c))
     ua = (a[0] - c[0], a[1] - c[1])
     ub = (b[0] - c[0], b[1] - c[1])
     start = _trig.atan2(ua[1], ua[0])
     sweep = _trig.atan2(ua[0] * ub[1] - ua[1] * ub[0], ua[0] * ub[0] + ua[1] * ub[1])
     out = []
+    f = None if growth == 1.0 else g.growth_fractions(n, growth)
     for k in range(1, n):
-        s, co = _trig.sin_cos(start + k * sweep / n)
+        s, co = _trig.sin_cos(start + (k * sweep / n if f is None else f[k] * sweep))
         out.append((c[0] + r * co, c[1] + r * s))
     return out
 
 
-def _line_points(a: g.Point, b: g.Point, n: int) -> list[g.Point]:
-    return [(a[0] + k / n * (b[0] - a[0]), a[1] + k / n * (b[1] - a[1]))
+def _line_points(a: g.Point, b: g.Point, n: int, growth: float = 1.0) -> list[g.Point]:
+    f = ([k / n for k in range(n + 1)] if growth == 1.0
+         else g.growth_fractions(n, growth))
+    return [(a[0] + f[k] * (b[0] - a[0]), a[1] + f[k] * (b[1] - a[1]))
             for k in range(1, n)]
+
+
+def inner_points(m: g.MeshInput, s: g.Segment, n: int) -> list[g.Point]:
+    """The n - 1 inner nodes of a segment divided in n. With a growth and
+    twice, four times… its forced divisions (the mesher's tries with an
+    arc), the growth is its square root, its fourth root…: each division is
+    split in parts of the same growth, and the ones there were stay."""
+    growth, k = s.growth, s.divisions
+    while growth != 1.0 and k is not None and k < n:
+        growth, k = math.sqrt(growth), 2 * k
+    a, b = m.points[s.a], m.points[s.b]
+    return (_line_points(a, b, n, growth) if s.arc is None
+            else _arc_points(a, b, s.arc.centre, n, growth))
 
 
 def discretize(m: g.MeshInput, more: Mapping[int, int] | None = None) -> Discretization:
@@ -196,9 +215,7 @@ def discretize(m: g.MeshInput, more: Mapping[int, int] | None = None) -> Discret
             if more[k] < n:
                 raise ValueError(f"segment {s.a}-{s.b}: {more[k]} divisions, fewer than {n}")
             n = more[k]
-        a, b = m.points[s.a], m.points[s.b]
-        inner = (_line_points(a, b, n) if s.arc is None
-                 else _arc_points(a, b, s.arc.centre, n))
+        inner = inner_points(m, s, n)
         ids = list(range(len(points), len(points) + len(inner)))
         points.extend(inner)
         out.append(DiscreteSegment(s, (s.a, *ids, s.b)))

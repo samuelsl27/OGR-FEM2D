@@ -169,6 +169,10 @@ la spec de su área si sigue abierta, o en una nueva.
 
 ### Spec 042 — Juntas, XFEM, leyes y modelo (24)
 
+> **Hecha el 2027-01-02** (v0.0.213 a v0.0.217), en `spec/completed/042-juntas-xfem-leyes-y-modelo/`. Resuelve estas 24, las
+> siete de la reproducción y REP-30, salvo la 031-05, que se cierra sin hacer. Deja cinco entradas abiertas: 042-01 a
+> 042-05. VER-SLP-99 ya tiene su caso, el 101 (comparación).
+
 | Id | Qué | Qué hacer |
 |---|---|---|
 | [003-08](pendientes.md#p-003-08) | Una mutación sobrevive en `pslg` | Buscar una geometría (vacío cuyo punto candidato caiga en un casquete de arco) que mate la mutación de pslg; si no existe, documentarla como equivalente. |

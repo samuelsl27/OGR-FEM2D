@@ -210,7 +210,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 36
+FORMAT_VERSION = 37
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -268,7 +268,8 @@ def to_dict(m: md.Model) -> dict:
         "boundaries": [{"id": b.id, "kind": b.kind, "name": b.name, "closed": b.closed,
                         "vertices": [_pt(v) for v in b.vertices],
                         "segments": [{"index": s.index, "arc": _pt(s.arc),
-                                      "divisions": s.divisions} for s in b.segments]}
+                                      "divisions": s.divisions,
+                                      "growth": s.growth} for s in b.segments]}
                        for b in m.boundaries],
         "materials": [{"id": x.id, "name": x.name, "color": x.color, "E": x.E, "nu": x.nu,
                        "unit_weight": x.unit_weight, "initial_loading": x.initial_loading,
@@ -277,8 +278,7 @@ def to_dict(m: md.Model) -> dict:
                        "water": material_water_dict(m, x),
                        "hydraulic": hydraulic_dict(x.hydraulic),
                        "thermal": thermal_property_dict(x.thermal),
-                       "variations": [{k: getattr(v, k) for k in VARIATION_KEYS}
-                                      for v in x.variations],
+                       "variations": [variation_dict(v) for v in x.variations],
                        "families": _families_list(x.families)}
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name, "time": s.time,
@@ -298,7 +298,7 @@ def to_dict(m: md.Model) -> dict:
         "conditions": [{"kind": c.kind, "name": c.name, "span": _span(c.span),
                         "vertex": _pt(c.vertex),
                         "active": _stage_map(m, c.active) if c.kind != md.DISPLACEMENT else None,
-                        "ux": c.ux, "uy": c.uy,
+                        "ux": c.ux, "uy": c.uy, "kx": c.kx, "ky": c.ky,
                         "factors": _stage_map(m, c.factors) if c.kind == md.DISPLACEMENT else None}
                        for c in m.conditions],
         "loads": [_load(m, ld) for ld in m.loads],
@@ -332,7 +332,8 @@ def to_dict(m: md.Model) -> dict:
         "joint_properties": [{"id": x.id, "name": x.name, "color": x.color,
                               "criterion": x.criterion,
                               **{k: getattr(x, k) for k in JOINT_PROPERTY_KEYS},
-                              "insulation": x.insulation, "conductance": x.conductance}
+                              "insulation": x.insulation, "conductance": x.conductance,
+                              "max_closure": x.max_closure}
                              for x in m.joint_properties],
         "joints": [{"boundary": j.boundary, "property": j.property, "open_start": j.open_start,
                     "open_end": j.open_end, "installed": _stage_map(m, j.installed),
@@ -397,7 +398,11 @@ def to_dict(m: md.Model) -> dict:
 
 #: a variation with depth (spec 020, D13) and the water of a tension crack
 #: (D3), as the file names them
-VARIATION_KEYS = ("parameter", "reference", "datum", "rate", "cutoff")
+#: ``table`` since version 37 (spec 042, D32)
+VARIATION_KEYS = ("parameter", "reference", "datum", "rate", "cutoff", "table")
+#: the parameters of a law that came with version 37 (spec 042, D29-D31)
+LAW_KEYS_37 = {md.CAM_CLAY: ("cc_g_ratio",), md.DUNCAN_CHANG: ("dc_dphi",),
+               md.HOEK_BROWN: ("tension",)}
 #: a family of planes (spec 025, D24)
 FAMILY_KEYS = ("inclination", "property")
 
@@ -1228,11 +1233,18 @@ def _tension_cracks(r, value):
     return out
 
 
+def variation_dict(v: md.Variation) -> dict:
+    d = {k: getattr(v, k) for k in VARIATION_KEYS}
+    d["table"] = None if v.table is None else [list(row) for row in v.table]
+    return d
+
+
 def _variations(r, value, w):
     out = []
+    with_table = getattr(r, "version", FORMAT_VERSION) >= 37
     for k, x in enumerate(r.lst(value, f"{w}, variations")):
         ww = f"{w}, variations, {k}"
-        o = r.obj(x, ww, VARIATION_KEYS)
+        o = r.obj(x, ww, VARIATION_KEYS if with_table else VARIATION_KEYS[:-1])
         if o is None:
             return None
         if not (r.typed(o["parameter"], f"{ww}, parameter", str)
@@ -1241,6 +1253,11 @@ def _variations(r, value, w):
                 & r.typed(o["rate"], f"{ww}, rate", _NUM)
                 & r.typed(o["cutoff"], f"{ww}, cutoff", _NUM, nullable=True)):
             return None
+        if with_table:
+            table = _table(r, o["table"], f"{ww}, table", 2, "[elevation, value]")
+            if table is False:
+                return None
+            o["table"] = table
         out.append(md.Variation(**o))
     return tuple(out)
 
@@ -1411,11 +1428,13 @@ def _piles(r, value, stages):
 
 def _joint_properties(r, value):
     heat = getattr(r, "version", FORMAT_VERSION) >= 34          # spec 035, D24
+    closes = getattr(r, "version", FORMAT_VERSION) >= 37        # spec 042, D16
     out = []
     for k, x in enumerate(r.lst(value, "joint_properties")):
         w = f"joint_properties, {k}"
         o = r.obj(x, w, ("id", "name", "color", "criterion") + JOINT_PROPERTY_KEYS
-                  + (("insulation", "conductance") if heat else ()))
+                  + (("insulation", "conductance") if heat else ())
+                  + (("max_closure",) if closes else ()))
         if o is None:
             continue
         ok = all([r.typed(o[key], f"{w}, {key}", str)
@@ -1427,6 +1446,8 @@ def _joint_properties(r, value):
             ok &= r.typed(o["conductance"], f"{w}, conductance", _NUM, nullable=True)
             if ok and o["conductance"] is not None:
                 o["conductance"] = float(o["conductance"])
+        if closes:
+            ok &= r.typed(o["max_closure"], f"{w}, max_closure", _NUM, nullable=True)
         if ok:
             out.append(md.JointProperty(**o))
     return out
@@ -1472,7 +1493,7 @@ def _joint_networks(r, value, stages):
                  + [r.typed(o[key], f"{w}, {key}", _NUM) for key in ("angle", "spacing", "bridge",
                                                                      "shift")]
                  + [r.typed(o["length"], f"{w}, length", _NUM, nullable=True),
-                    r.typed(o["open_ends"], f"{w}, open_ends", bool)])
+                    r.typed(o["open_ends"], f"{w}, open_ends", bool, nullable=True)])
         origin = r.point(o["origin"], f"{w}, origin")
         installed = r.stage_map(o["installed"], f"{w}, installed", stages, bool)
         slips = r.stage_map(o["slips"], f"{w}, slips", stages, bool)
@@ -1715,13 +1736,17 @@ def _boundaries(r, value):
         vertices = tuple(r.point(v, f"{w}, vertex {i}") for i, v in enumerate(r.lst(o["vertices"], w)))
         segs = []
         for i, s in enumerate(r.lst(o["segments"], f"{w}, segments")):
-            so = r.obj(s, f"{w}, segments, {i}", ("index", "arc", "divisions"))
-            if so is None:
+            grows = getattr(r, "version", FORMAT_VERSION) >= 37              # spec 042, D11
+            so = r.obj(s, f"{w}, segments, {i}", ("index", "arc", "divisions")
+                       + (("growth",) if grows else ()))
+            if so is None or (grows and not r.typed(so["growth"], f"{w}, segments, {i}, growth",
+                                                    (int, float))):
                 continue
             if r.typed(so["index"], f"{w}, segments, {i}, index", int) and \
                     r.typed(so["divisions"], f"{w}, segments, {i}, divisions", int, nullable=True):
                 segs.append(md.SegmentAttr(so["index"], r.point(so["arc"], f"{w}, segments, {i}, arc",
-                                                                nullable=True), so["divisions"]))
+                                                                nullable=True), so["divisions"],
+                                           float(so["growth"]) if grows else 1.0))
         if ok:
             out.append(md.Boundary(o["id"], o["kind"], vertices, o["closed"], tuple(segs), o["name"]))
     return out
@@ -1829,7 +1854,9 @@ def _materials(r, value, stages=()):
                         law == md.HARDENING_SOIL and version < 22):
                     r.add("type", f"{w}, law", f"{law!r} is not one of {md.LAWS}")
                     continue
-                params = r.obj(o["parameters"], f"{w}, parameters", md.LAW_PARAMETERS[law])
+                params = r.obj(o["parameters"], f"{w}, parameters", tuple(
+                    n for n in md.LAW_PARAMETERS[law]
+                    if version >= 37 or n not in LAW_KEYS_37.get(law, ())))
                 if params is None:
                     continue
                 ok = True
@@ -1854,17 +1881,17 @@ def _materials(r, value, stages=()):
     return out
 
 
-def _table(r, value, where):
-    """A table of the hardening-softening law: a list of rows [kappa, phi,
-    c] of numbers, or null; False when it is neither."""
+def _table(r, value, where, width: int = 3, names: str = "[kappa, phi, c]"):
+    """A table: a list of rows of ``width`` numbers, or null; False when it is
+    neither. By default that of the hardening-softening law."""
     if value is None:
         return None
     if isinstance(value, list) and all(
-            isinstance(row, list) and len(row) == 3
+            isinstance(row, list) and len(row) == width
             and all(isinstance(x, _NUM) and not isinstance(x, bool) for x in row)
             for row in value):
         return tuple(tuple(float(x) for x in row) for row in value)
-    r.add("type", where, f"{value!r} is not a list of rows [kappa, phi, c]")
+    r.add("type", where, f"{value!r} is not a list of rows {names}")
     return False
 
 
@@ -1949,6 +1976,9 @@ def _span_of(r, value, where):
 def _conditions(r, value, stages):
     out = []
     keys = ("kind", "name", "span", "vertex", "active", "ux", "uy", "factors")
+    springs = getattr(r, "version", FORMAT_VERSION) >= 37        # spec 042, D14
+    if springs:
+        keys += ("kx", "ky")
     for k, c in enumerate(r.lst(value, "conditions")):
         w = f"conditions, {k}"
         o = r.obj(c, w, keys)
@@ -1967,11 +1997,14 @@ def _conditions(r, value, stages):
         if not (r.typed(o["ux"], f"{w}, ux", _NUM, nullable=True)
                 & r.typed(o["uy"], f"{w}, uy", _NUM, nullable=True)):
             continue
+        if springs and not (r.typed(o["kx"], f"{w}, kx", _NUM) & r.typed(o["ky"], f"{w}, ky", _NUM)):
+            continue
         if active is None or factors is None:
             continue
         out.append(md.Condition(o["kind"], _span_of(r, o["span"], f"{w}, span"),
                                 r.point(o["vertex"], f"{w}, vertex", nullable=True),
-                                active, o["ux"], o["uy"], factors, o["name"]))
+                                active, o["ux"], o["uy"], factors, o["name"],
+                                *((o["kx"], o["ky"]) if springs else ())))
     return out
 
 

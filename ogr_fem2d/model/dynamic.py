@@ -364,9 +364,32 @@ def _element_at(ctx, active, x: float, y: float) -> int | None:
     return None
 
 
-def stage_dynamic(ctx, k: int, active) -> tuple[dn.Dynamic, tuple, int] | None:
+def _beams_at(ctx, lined, k: int, x: float, y: float) -> tuple[tuple[int, float], ...]:
+    """The beams of stage ``k`` the point is on, and where (spec 042, D21):
+    of the first liner there, one, or two at the node between them."""
+    if lined is None or not lined.beams:
+        return ()
+    xy = ctx.mesh.nodes
+    tol = 1e-6 * max(1.0, max(max(abs(a), abs(b)) for a, b in xy))
+    out, owner = [], None
+    for j, b in enumerate(lined.beams):
+        if not lined.beams_active[k][j] or owner not in (None, lined.beam_liner[j]):
+            continue
+        (x0, y0), (x1, y1) = xy[b.nodes[0]], xy[b.nodes[-1]]
+        dx, dy_ = x1 - x0, y1 - y0
+        size = math.hypot(dx, dy_)
+        s = ((x - x0) * dx + (y - y0) * dy_) / size
+        if abs((x - x0) * dy_ - (y - y0) * dx) / size <= tol and -tol <= s <= size + tol:
+            out.append((j, min(max(s / size, 0.0), 1.0)))
+            owner = lined.beam_liner[j]
+    return tuple(out)
+
+
+def stage_dynamic(ctx, k: int, active, lined=None) -> tuple[dn.Dynamic, tuple, int] | None:
     """(the dynamics of stage ``k``, the nodes tied, its steps), or None when
-    it is static; ModelError with every problem."""
+    it is static; ModelError with every problem. ``lined``, the liners of the
+    engine (``liners.EngineLiners``): a history point on one keeps its N, V
+    and M too."""
     m = ctx.model
     times = stage_times(m)[k]
     if times is None:
@@ -452,7 +475,8 @@ def stage_dynamic(ctx, k: int, active) -> tuple[dn.Dynamic, tuple, int] | None:
                                  + (f" ({p.name})" if p.name else ""),
                                  f"{p.point} is not in the active ground"))
             continue
-        records.append(dn.Record(e, float(p.point[0]), float(p.point[1])))
+        at = float(p.point[0]), float(p.point[1])
+        records.append(dn.Record(e, *at, _beams_at(ctx, lined, k, *at)))
     if found:
         raise md.ModelError(found)
     alpha, beta = rayleigh(d)
