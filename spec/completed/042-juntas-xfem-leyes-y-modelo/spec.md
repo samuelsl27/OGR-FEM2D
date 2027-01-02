@@ -3,7 +3,7 @@
 > **Hecha el 2027-01-02** (v0.0.213 a v0.0.217, una versión por parte). **D1–D35, revisadas el mismo día contra sus
 > fuentes por encargo de la propietaria**: el resultado, una a una, en `docs/changelog/CHANGELOG_v0.0.218.md`, que corrige
 > D26 (con la 042-01) y D30. Lo que deja abierto: de [042-02](../../pendientes.md#p-042-02) a
-> [042-06](../../pendientes.md#p-042-06).
+> [042-05](../../pendientes.md#p-042-05) (la 042-06, sobre la apertura de un `.ogr` de D2, resuelta en la v0.0.219).
 >
 > **Abierta y adaptada el 2027-01-02** sobre la v0.0.212, por encargo de la propietaria («evalúa el código existente y
 > adapta la spec en función del estado actual del código, así como de la bibliografía y la documentación existente.

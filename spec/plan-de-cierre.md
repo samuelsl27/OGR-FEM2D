@@ -171,7 +171,7 @@ la spec de su área si sigue abierta, o en una nueva.
 
 > **Hecha el 2027-01-02** (v0.0.213 a v0.0.217), en `spec/completed/042-juntas-xfem-leyes-y-modelo/`. Resuelve estas 24, las
 > siete de la reproducción y REP-30, salvo la 031-05, que se cierra sin hacer. Deja abiertas de la 042-02 a la
-> 042-06 (la 042-01, resuelta en la v0.0.218). VER-SLP-99 ya tiene su caso, el 101 (comparación).
+> 042-05 (la 042-01 y la 042-06, resueltas en la v0.0.218 y la v0.0.219). VER-SLP-99 ya tiene su caso, el 101 (comparación).
 
 | Id | Qué | Qué hacer |
 |---|---|---|

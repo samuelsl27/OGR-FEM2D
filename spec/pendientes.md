@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**531 entradas**, **127 abiertas**, 170 resueltas y 234 cerradas sin hacer (todas se conservan). **199 de las
+**531 entradas**, **126 abiertas**, 171 resueltas y 234 cerradas sin hacer (todas se conservan). **199 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -172,7 +172,7 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
 
-### Decisión de la propietaria (34)
+### Decisión de la propietaria (33)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -208,7 +208,6 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [038-05](#p-038-05) | Una resistencia residual a tracción nula con cohesión residual nula se rechaza | decisión de la propietaria. |
 | [040-03](#p-040-03) | Lo que se pide a OGR-GUI: Enter vacío, el error de una casilla y las cifras | decisión de la propietaria (enviar el pedido). |
 | [042-02](#p-042-02) | La placa de un clavo es una fuerza en un solo nudo | decisión de la propietaria; fuente (el ancho de la placa de Pockoski y Duncan 2000). |
-| [042-06](#p-042-06) | Un `.ogr` de OGR Slip2D se abre con los laterales fijos también en y | decisión de la propietaria. |
 | [053-01](#p-053-01) | La roca diaclasada: un plano abierto conserva la cohesión y no recuerda su hueco | decisión de la propietaria. |
 
 ### Una fuente que falta (57)
@@ -6218,9 +6217,9 @@ Además de D19:
 - **Dónde está anotado**: `validacion/casos/101-muro-claveteado-ssr/caso.md`.
 
 <a id="p-042-06"></a>
-#### 042-06. Un `.ogr` de OGR Slip2D se abre con los laterales fijos también en y
+#### 042-06. Un `.ogr` de OGR Slip2D se abre con los laterales fijos también en y (resuelto en la v0.0.219)
 
-- **Plan**: sin spec asignada (anotada el 2027-01-02, en la revisión de D2).
+- **Resuelto (v0.0.219, 2027-01-02)**: decisión de la propietaria («Sí, solo en x»). Se abre con `sides_base`, como un modelo nuevo.
 - **Qué falta**: decidir si la apertura pasa a `sides_base`, como un modelo nuevo: laterales solo en x. Hoy la misma geometría tiene otro contorno según de dónde venga. Griffiths y Lane (1999, págs. 391 y 400) ponen rodillos en los laterales, y el rozamiento de un lateral fijo en y ayuda a sujetar el terreno: está del lado inseguro si el mecanismo llega hasta él.
 - **Por qué quedó fuera**: lo decidió la spec 004 (D16) y D2 lo dejó así a propósito; cambiarlo mueve modelos ya abiertos.
 - **Depende de**: decisión de la propietaria.

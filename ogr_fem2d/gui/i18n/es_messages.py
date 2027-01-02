@@ -186,10 +186,10 @@ ES = {
     "line load {name}: {orientation} turned into an angle of {angle} degrees from the horizontal":
         "carga lineal {name}: {orientation} convertida en un ángulo de {angle} grados desde la "
         "horizontal",
-    "conditions: the sides and the bottom of the external boundary fixed in x and y, the surface "
-    "free (as the reference program)":
-        "condiciones: los lados y la base del contorno externo fijos en x e y, la superficie "
-        "libre (como el programa de referencia)",
+    "conditions: the sides of the external boundary fixed in x, its base in x and y, the surface "
+    "free (as a new model)":
+        "condiciones: los lados del contorno externo fijos en x, su base en x e y, la superficie "
+        "libre (como un modelo nuevo)",
     "materials: E and nu not given; the model is not translated to the engine until they are "
     "(D16)":
         "materiales: E y nu sin dar; el modelo no pasa al motor hasta que se den (D16)",

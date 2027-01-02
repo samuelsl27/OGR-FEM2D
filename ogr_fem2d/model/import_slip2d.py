@@ -34,9 +34,13 @@ that core cannot open gives the core's error. Then:
   out of the ground, and the report says so. A line load NORMAL or at an
   angle to the boundary is turned into an angle from the horizontal, from
   the segment it lies on; at a corner it cannot be, and does not come;
-* **the conditions**, as the reference program: the sides and the bottom of
-  the external boundary fixed (segments on its smallest and largest x, and
-  on its smallest y), the rest, the surface, free;
+* **the conditions**, those of a model born here (``sides_base``, spec 042,
+  D2): the sides of the external boundary (segments on its smallest and
+  largest x) fixed in x, its base (on its smallest y) in x and y, and the
+  rest, the surface, free, with a condition that says so. Until the v0.0.218
+  the sides were fixed in y too, as the reference program does: a side that
+  holds the ground up gives it a strength it has not (pending 042-06;
+  Griffiths and Lane 1999, pp. 391 and 400, rollers);
 * one stage, the field stress constant and zero (the gravitational one of a
   slope is the real-surface one of spec 009), the mesh settings by default.
 
@@ -574,8 +578,8 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
             report.changed.append(say("fem.import.point_turned", name=name,
                                       orientation=_orientation(ld), angle=f"{angle:.6g}"))
 
-    # the conditions, as the reference program: sides and bottom fixed
-    # (the laterals in x and y here: spec 004, D16)
+    # the surface free, said; the sides in x and the base in x and y are the
+    # default of the model below (pending 042-06, v0.0.219)
     surface = [s == terrain.SURFACE for s in terrain.sides(loop)]
     conditions = []
     if not all(surface):
@@ -633,7 +637,7 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
         boundaries=tuple(boundaries), materials=materials, water_surfaces=surfaces,
         water=water,
         stages=(stage,), assignments=tuple(assignments),
-        conditions=tuple(conditions), loads=tuple(loads))
+        conditions=tuple(conditions), loads=tuple(loads), default_restraint=md.SIDES_BASE)
     model = _cracks(project, model, regions, report, tol, surface_ids)
     return md.validate(model), report
 

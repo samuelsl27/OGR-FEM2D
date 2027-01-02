@@ -23,8 +23,9 @@ Invariants protected:
   sign changed where Slip2D's pointed out, and the report says so; a line
   load at a corner with no one direction does not come, and the report says
   why;
-* **the conditions are the reference's**: the sides and the bottom fixed,
-  the surface free;
+* **the conditions are those of a new model** (v0.0.219, pending 042-06): the
+  sides fixed in x only, so the ground settles along them, the base in x and
+  y, the surface free;
 * **the report is complete**: what came, what did not (the analysis
   settings), what was put by default, what changed.
 """
@@ -44,6 +45,7 @@ from ogr_core.materials import Material
 from ogr_core.materials.builtin_models import MohrCoulomb
 from ogr_core.project.project import Project
 
+from ogr_fem2d.engine import analysis
 from ogr_fem2d.model import import_slip2d, regions, translate
 from ogr_fem2d.model import model as md
 
@@ -199,7 +201,22 @@ class TestTheConditions:
     def test_sides_and_bottom_fixed_the_surface_free(self):
         (surface,) = MODEL.conditions
         assert surface.kind == md.FREE and surface.span == md.Span("external", (40, 10), (0, 20))
-        assert MODEL.default_restraint == md.XY
+        assert MODEL.default_restraint == md.SIDES_BASE
+
+    def test_the_ground_settles_along_its_sides(self):
+        # fixed in y too, as it was until the v0.0.218, a side would hold it up
+        m = replace(MODEL, loads=(), materials=tuple(
+            replace(x, E=1e4, nu=0.3, law=md.ELASTIC_LAW, cohesion=None, phi=None,
+                    initial_loading=md.BODY_FORCE)
+            for x in MODEL.materials), mesh_settings=replace(MODEL.mesh_settings, boundary_nodes=60))
+        e = translate.to_engine(translate.mesh(m))
+        u = analysis.run(e)[0].displacement
+        xs, ys = [p[0] for p in e.nodes], [p[1] for p in e.nodes]
+        for n, (x, y) in enumerate(e.nodes):
+            if y == min(ys):
+                assert u[2 * n] == u[2 * n + 1] == 0.0
+            elif x in (min(xs), max(xs)):
+                assert u[2 * n] == 0.0 and u[2 * n + 1] < 0.0, (x, y)
 
 
 class TestTheReport:
@@ -214,6 +231,6 @@ class TestTheReport:
         assert sum("dilatancy 0" in x for x in REPORT.defaults) == 2
         assert any("analysis settings" in x for x in REPORT.not_brought)
         assert any("E and nu not given" in x for x in REPORT.defaults)
-        assert any("sides and the bottom" in x for x in REPORT.defaults)
+        assert any("fixed in x, its base in x and y" in x for x in REPORT.defaults)
         assert sum("vertex inserted" in x for x in REPORT.changed) == 5
         assert any("2 regions" in x for x in REPORT.brought)

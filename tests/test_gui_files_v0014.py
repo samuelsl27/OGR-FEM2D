@@ -205,7 +205,7 @@ class TestTheReportInSpanish:
                 w.open_path(str(ogr))
                 text = w.report_window.text.toPlainText()
                 for spanish in ("Lo que vino", "1 material (nombre, color, peso específico)",
-                                "condiciones: los lados y la base del contorno externo",
+                                "condiciones: los lados del contorno externo fijos en x, su base",
                                 "su resistencia mohr_coulomb",          # spec 008, RF-15
                                 # the water comes since spec 010 (T9): the analysis does not
                                 "los ajustes del análisis"):

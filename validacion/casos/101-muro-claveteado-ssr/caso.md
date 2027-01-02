@@ -68,4 +68,5 @@ Con el lado de 1 m:
   área, el terreno cede alrededor tanto más cuanto más pequeños son los elementos. El programa no tiene el ancho de la placa.
 - Los clavos sin placa solo suben el factor de 0.73 a 0.84: sin ella, la cuña que desliza se sale de los clavos por la cara.
 - El factor depende de la adherencia, y no de su rigidez.
+- Los laterales, fijos en x e y cuando se midió y solo en x desde la v0.0.219: los doce factores de las tablas son los mismos.
 - La búsqueda de OGR Slip2D da un círculo un 9 % más alto que el publicado; el SSR está del lado del publicado.

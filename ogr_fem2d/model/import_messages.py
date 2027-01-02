@@ -50,8 +50,8 @@ _ENTRIES = [
           "line load {name}: {orientation} turned into an angle of {angle} degrees from the "
           "horizontal"),
     _spec("fem.import.default_conditions",
-          "conditions: the sides and the bottom of the external boundary fixed in x and y, the "
-          "surface free (as the reference program)"),
+          "conditions: the sides of the external boundary fixed in x, its base in x and y, the "
+          "surface free (as a new model)"),
     _spec("fem.import.default_materials",
           "materials: E and nu not given; the model is not translated to the engine until they "
           "are (D16)"),
