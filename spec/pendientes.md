@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**530 entradas**, **127 abiertas**, 169 resueltas y 234 cerradas sin hacer (todas se conservan). **199 de las
+**531 entradas**, **127 abiertas**, 170 resueltas y 234 cerradas sin hacer (todas se conservan). **199 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -207,8 +207,8 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [038-02](#p-038-02) | La membrana entre dos juntas que deslizan se queda sin rigidez | fuente; decisión de la propietaria. |
 | [038-05](#p-038-05) | Una resistencia residual a tracción nula con cohesión residual nula se rechaza | decisión de la propietaria. |
 | [040-03](#p-040-03) | Lo que se pide a OGR-GUI: Enter vacío, el error de una casilla y las cifras | decisión de la propietaria (enviar el pedido). |
-| [042-01](#p-042-01) | Una junta elástica entre elementos acoplados trabaja en tensiones totales | decisión de la propietaria. |
 | [042-02](#p-042-02) | La placa de un clavo es una fuerza en un solo nudo | decisión de la propietaria; fuente (el ancho de la placa de Pockoski y Duncan 2000). |
+| [042-06](#p-042-06) | Un `.ogr` de OGR Slip2D se abre con los laterales fijos también en y | decisión de la propietaria. |
 | [053-01](#p-053-01) | La roca diaclasada: un plano abierto conserva la cohesión y no recuerda su hueco | decisión de la propietaria. |
 
 ### Una fuente que falta (57)
@@ -6163,9 +6163,9 @@ Además de D19:
 ### Spec 042 — Juntas, XFEM, leyes y modelo (`spec/completed/042-juntas-xfem-leyes-y-modelo/`)
 
 <a id="p-042-01"></a>
-#### 042-01. Una junta elástica entre elementos acoplados trabaja en tensiones totales
+#### 042-01. Una junta elástica entre elementos acoplados trabaja en tensiones totales (resuelto en la v0.0.218)
 
-- **Plan**: sin spec asignada (anotada el 2027-01-02).
+- **Resuelto (v0.0.218, 2027-01-02)**: la lleva. La propietaria encargó decidirlo («revisa tu a partir de la bibliografía y razonando con criterios geotécnicos las D1-D35 y la decisión 42-01»). El caso 094 se ha vuelto a deducir antes de medir, y cumple.
 - **Qué falta**: decidir si una junta elástica lleva también el exceso de agua, como ya hace una con resistencia. Hoy no lo lleva, y se dice con el resultado.
 - **Por qué quedó fuera**: se hizo así primero, y cambia el cierre instantáneo del caso 094, ya validado (q/kn). Un caso de validación no se toca para hacer pasar un cambio.
 - **Depende de**: decisión de la propietaria.
@@ -6216,6 +6216,17 @@ Además de D19:
 - **Lo que ya hay**: las dos medidas, en el caso.
 - **Casos/fichas que lo piden**: VER-SLP-99 (caso 101).
 - **Dónde está anotado**: `validacion/casos/101-muro-claveteado-ssr/caso.md`.
+
+<a id="p-042-06"></a>
+#### 042-06. Un `.ogr` de OGR Slip2D se abre con los laterales fijos también en y
+
+- **Plan**: sin spec asignada (anotada el 2027-01-02, en la revisión de D2).
+- **Qué falta**: decidir si la apertura pasa a `sides_base`, como un modelo nuevo: laterales solo en x. Hoy la misma geometría tiene otro contorno según de dónde venga. Griffiths y Lane (1999, págs. 391 y 400) ponen rodillos en los laterales, y el rozamiento de un lateral fijo en y ayuda a sujetar el terreno: está del lado inseguro si el mecanismo llega hasta él.
+- **Por qué quedó fuera**: lo decidió la spec 004 (D16) y D2 lo dejó así a propósito; cambiarlo mueve modelos ya abiertos.
+- **Depende de**: decisión de la propietaria.
+- **Lo que ya hay**: el defecto `sides_base`. En el muro del caso 101, con lados de 1 m, el factor es el mismo con los dos contornos (entre 1.021 y 1.025).
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: `CHANGELOG_v0.0.218.md`; 042 `spec.md`, D2.
 
 ### Spec 053 — La junta que se abre y se cierra (`spec/completed/053-junta-que-se-abre/`)
 

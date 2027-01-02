@@ -57,7 +57,7 @@ TOPICS = (
            'Zienkiewicz y Cormeau (1974)',),
           (
            'The dilatancy ψ = 0; below the associated flow the result can depend on the steps and the mesh, and says so.',
-           'No tension cut-off unless one is given: Hoek-Brown then allows s σci/mb, more than a rock has; Drucker-Prager matched to Mohr-Coulomb in plane strain.',
+           'No tension cut-off unless one is given: Hoek-Brown then allows s σci/mb, more than an intact rock has if mi is below 25; Drucker-Prager matched to Mohr-Coulomb in plane strain.',
            'The solution of a stage: tolerance 10⁻⁷, 50 iterations, 20 equal steps, 4 cuts, the line search and the regularized path on (Calculation Settings).',),
           ('002', '008', '009', '010', '011', '012', '013', '014', '015', '058', '059', '060')),
     Topic('stages', 'Stages, excavation and loads',
@@ -127,7 +127,7 @@ TOPICS = (
     Topic('joints', 'Joints, conforming or XFEM',
           (
            'A joint is an element of zero thickness between two faces: elastic, Mohr-Coulomb with tension and residual values, or Barton-Bandis. It follows the mesh (conforming) or cuts the elements (XFEM: a copy of each node whose support it splits, and the cut elements integrated by parts). Networks of parallel joints are generated over a region.',
-           'With water in the stage a joint carries the pressure of the ground on its two sides (their mean where it differs) and works in effective stresses; beside ground coupled to its water it is impermeable, and one with a strength holds the mean excess of its two sides. XFEM joints work with the water, the flow, the consolidation, the dynamic analysis, the thermal strains and the infinite elements they do not reach: the cut elements keep the pressure, the weight and the mass of their parts.',),
+           'With water in the stage a joint carries the pressure of the ground on its two sides (their mean where it differs) and works in effective stresses; beside ground coupled to its water it is impermeable and holds the mean excess of its two sides. XFEM joints work with the water, the flow, the consolidation, the dynamic analysis, the thermal strains and the infinite elements they do not reach: the cut elements keep the pressure, the weight and the mass of their parts.',),
           (
            'Goodman, Taylor y Brekke (1968)',
            'Schellekens y de Borst (1993)',

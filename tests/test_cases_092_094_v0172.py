@@ -18,15 +18,20 @@ Invariants protected:
   behind an elastic joint follows the closed form, behind one that slips it
   is held at c / Z, behind one that does not it is v0: within 1 % of v0,
   conforming and XFEM;
-* **case 094, Terzaghi with an impermeable XFEM joint** (a validation, the
-  series of case 048 in each layer): p/q within 1 % of q on the axis and U
-  within 0.01 at each stage; the instant, p = q and the closure q / kn.
+* **case 094, Terzaghi with an impermeable joint** (a validation, two layers
+  and the joint that holds the mean excess of its sides, deduced in
+  ``_two_layers_094``): p/q within 1 % of q on the axis and U within 0.01 at
+  each stage; the instant, p = q and no settlement. Conforming and XFEM.
+  Until the v0.0.217 the joint was in total stress and closed q / kn in the
+  instant (pending 042-01).
 """
 from __future__ import annotations
 
 from validacion import registro  # spec 032, D9: what each case measures
 
 import _cases_036 as c
+import terzaghi_dos_capas as two  # the folder, put by _cases_036
+from _two_layers_094 import Column
 
 
 class TestCase092:
@@ -60,9 +65,30 @@ class TestCase094:
     def test_two_layers_of_terzaghi(self):
         case = c.case("094")
         tol = case["tolerancias"]
-        r = c.measure_094(c.column_094())
-        registro.mide(r)
-        assert r["instante_p"] <= tol["p_sobre_q"]
-        assert r["instante_asiento"] <= tol["cierre_instantaneo_m"]
-        assert max(r["p"]) <= tol["p_sobre_q"], r
-        assert max(r["U"]) <= tol["U"], r
+        want = c.solution_094()
+        e = case["esperado"]
+        for k, t in enumerate(case["modelo"]["fases"]["t"]):
+            assert abs(want.settlement(t) - e["asiento"][k]) < 1e-6
+            assert abs(want.closure(t) - e["cierre"][k]) < 1e-6
+            assert abs(want.excess(0, 0.0, t) - e["p_sobre_q_junta"]["abajo"][k]) < 1e-5
+            assert abs(want.excess(1, 0.0, t) - e["p_sobre_q_junta"]["arriba"][k]) < 1e-5
+        for xfem in (True, False):
+            r = c.measure_094(c.column_094(xfem=xfem))
+            registro.mide(r, xfem=xfem)
+            assert r["instante_p"] <= tol["p_sobre_q"]
+            assert r["instante_asiento"] <= tol["cierre_instantaneo_m"]
+            assert max(r["p"]) <= tol["p_sobre_q"], r
+            assert max(r["U"]) <= tol["U"], r
+
+    def test_the_solution_with_no_transform_and_its_limit(self):
+        want, q = c.solution_094(), 1.0
+        for t in c.case("094")["modelo"]["fases"]["t"]:
+            joint, s = want.finite_volumes(t)
+            for i in (0, 1):
+                assert abs(joint[i] - want.excess(i, 0.0, t)) < 1e-5 * q
+            assert abs(s - want.settlement(t)) < 1e-6
+            # a joint that does not close: the two layers of Terzaghi, each its series
+            stiff = Column(*want.lengths, 1e12, want.q, want.k, want.gamma_w, want.eoed)
+            for y in (1.0, 6.0):
+                assert abs(stiff.at(y, t) - q * two.excess(y, t)) < 1e-6
+            assert abs(stiff.settlement(t) - (two.settlement(t) - q / two.KN)) < 1e-7

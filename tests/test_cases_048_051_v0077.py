@@ -25,9 +25,13 @@ from validacion import registro  # spec 032, D9: what each case measures
 
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import _cases_019 as cs
+from ogr_fem2d.engine import analysis
+from ogr_fem2d.engine.compiled import RUST
+from ogr_fem2d.model import translate
 import cilindro
 import mandel
 import terzaghi as tz
@@ -64,7 +68,16 @@ class TestCase049:
         m = cs.layer_049(mesh["h"], mesh["pasos_por_fase"], mesh["placa_espesor"],
                          mesh["placa_E"], mesh["junta_kn"])
         r = cs.measure_049(m)
-        assert abs(r["instant"] - 0.5 * mandel.Q) < 1e-8
+        # the joint of the plate takes the effective q/2 and closes by it over its
+        # kn, and that water is in the layer (v0.0.218): 3.7e-5 with the kn of the
+        # case, a tenth with ten times it
+        assert abs(r["instant"] - 0.5 * mandel.Q) < 1e-4
+        stiff = cs.layer_049(mesh["h"], mesh["pasos_por_fase"], mesh["placa_espesor"],
+                             mesh["placa_E"], 10.0 * mesh["junta_kn"])
+        e = translate.to_engine(stiff)
+        first = analysis.run(replace(e, stages=e.stages[:1]), RUST)[0]
+        off = cs.excess_at(stiff, first, 0.0, 0.5) - 0.5 * mandel.Q
+        assert 0.09 < off / (r["instant"] - 0.5 * mandel.Q) < 0.11
         tol = case["tolerancia_relativa"]
         assert max(r["centre"].values()) <= tol, r["centre"]
         assert max(r["line"].values()) <= tol, r["line"]

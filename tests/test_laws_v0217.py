@@ -243,9 +243,24 @@ class TestDuncanChangAngle:
         assert math.isclose(dc.friction(OROVILLE, 10 * PA)[0], math.radians(45.1), rel_tol=1e-12)
 
     def test_the_bounds_of_the_friction_angle(self):
-        assert dc.friction(OROVILLE, 1e-9)[0] == dc.PHI_MOST
-        assert dc.friction(OROVILLE, 1e12)[0] == 0.0
+        least, most = dc.friction_range(OROVILLE.phi_drop)
+        assert dc.friction(OROVILLE, 1e-9)[0] == most
+        assert dc.friction(OROVILLE, 1e12)[0] == least
         assert dc.friction(OROVILLE, 0.0)[0] == OROVILLE.phi
+
+    def test_the_strength_never_falls_as_the_confinement_grows(self):
+        # v0.0.218: with the equation as it is, 665 kPa at pa / 2000 and 62 at pa / 250
+        for law in (OROVILLE, replace(OROVILLE, phi=math.radians(42.0), phi_drop=math.radians(20.0))):
+            least, most = dc.friction_range(law.phi_drop)
+            for phi in (least, most):       # the tangent of the envelope is level at both ends
+                assert math.isclose(math.tan(phi) * (1.0 - math.sin(phi)),
+                                    law.phi_drop / math.log(10.0), rel_tol=1e-9)
+            qs = [dc.strength(law, PA * 10.0 ** (k / 10.0)) for k in range(-80, 81)]
+            assert all(b >= a for a, b in zip(qs, qs[1:]))
+            assert qs[0] < 1e-3                          # a soil with no cohesion
+        # within the pressures of the tests nothing moves it
+        assert math.isclose(math.degrees(dc.friction(OROVILLE, 125.0 * PSI)[0]),
+                            55.6 - 10.5 * math.log10(125.0 * PSI / PA), rel_tol=1e-12)
 
     def test_the_triaxial_test_reaches_the_strength_of_its_confinement(self):
         for s3 in (200.0, 2000.0):
@@ -280,6 +295,10 @@ class TestDuncanChangAngle:
         assert not dc.duncan_chang_problems(OROVILLE)
         assert dc.duncan_chang_problems(replace(OROVILLE, cohesion=5.0))
         assert dc.duncan_chang_problems(replace(OROVILLE, phi_drop=-0.1))
+        # a drop with which phi_0 itself is out of the range, or with no range at all
+        for drop, phi in ((25.0, 70.0), (40.0, 38.0)):
+            assert dc.duncan_chang_problems(replace(OROVILLE, phi=math.radians(phi),
+                                                    phi_drop=math.radians(drop)))
 
 
 class TestCamClayShear:
@@ -294,9 +313,27 @@ class TestCamClayShear:
         ev = -(2.0 * last.strain[0] + last.strain[1])
         for got, c in zip((q, ev), CASE["comparaciones"]):
             assert abs(got / c["valor"] - 1.0) < CASE["tolerancia_relativa"], (c["magnitud"], got)
-        # with G constant, that of the start, the source's numbers do not come out
-        g = lab.point_test(replace(CLAY, of_size=False, shear=2e4), t)[-1]
-        assert abs(-(2.0 * g.strain[0] + g.strain[1]) / ev - 1.0) > 0.001
+
+    def test_the_soil_unloads_with_the_shear_modulus_of_its_surface(self):
+        # v0.0.218: case 103 comes out within its tolerance with a constant G too
+        # (q and eps_v at 20 % are those of the surface and the flow rule); what G
+        # is shows in an unloading, that is elastic: 3 G = d q / d eps_s, with p_c
+        # the surface through the point that unloads, p (1 + (q / (M p))^2)
+        x = CASE["modelo"]
+        load = lab.Leg((lab.STRESS, -x["p0"]), (lab.STRAIN, -x["eps_a"]), x["escalones"])
+        back = lab.Leg((lab.STRESS, -x["p0"]), (lab.STRAIN, -x["eps_a"] + 5e-4), 5)
+        ratios = {}
+        for name, law in (("size", CLAY), ("constant", replace(CLAY, of_size=False, shear=2e4))):
+            path = lab.point_test(law, lab.Test(em.AXISYMMETRIC, -x["p0"], (load, back)))
+            a, b = path[x["escalones"]], path[-1]
+            q = [s.stress[0] - s.stress[1] for s in (a, b)]
+            shear = [2.0 / 3.0 * (s.strain[0] - s.strain[1]) for s in (a, b)]
+            p = -(2.0 * a.stress[0] + a.stress[1]) / 3.0
+            size = p * (1.0 + (q[0] / (p * law.m)) ** 2)
+            assert size > 3.0 * x["p0"]                         # it has hardened
+            ratios[name] = (q[1] - q[0]) / (3.0 * (shear[1] - shear[0])) / size
+        assert math.isclose(ratios["size"], CLAY.shear, rel_tol=1e-9)
+        assert ratios["constant"] < 0.35 * CLAY.shear
 
     def test_the_specimen_of_case_103(self):
         t = lab.Test(em.AXISYMMETRIC, -200.0,

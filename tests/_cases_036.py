@@ -26,6 +26,7 @@ from pathlib import Path
 import numpy as np
 
 import test_cases_030_033_v0057 as c015
+from _two_layers_094 import Column
 from ogr_fem2d.engine import analysis
 from ogr_fem2d.engine import dynamic as dn
 from ogr_fem2d.engine import model as em
@@ -50,7 +51,6 @@ for folder in (CHECKS, ROOT / "spec" / "completed" / "019-no-drenado-y-consolida
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 import onda_por_junta as wave  # noqa: E402
-import terzaghi_dos_capas as two  # noqa: E402
 
 KPA = 1000.0
 IDS = {"092": "092-columna-con-junta-y-presion-de-poro",
@@ -218,28 +218,34 @@ def column_094(h: float = 0.25, steps: int = 100, xfem: bool = True) -> md.Model
     return translate.mesh(m)
 
 
+def solution_094() -> Column:
+    """The column of case 094 in closed form."""
+    c = case("094")["modelo"]
+    j = c["junta"]
+    eoed = c["E"] * (1.0 - c["nu"]) / (1.0 + c["nu"]) / (1.0 - 2.0 * c["nu"])
+    return Column(j["y"], c["alto"] - j["y"], j["kn"], c["q"], c["k"], c["gamma_w"], eoed)
+
+
 def measure_094(m: md.Model) -> dict:
-    """The largest |p/q - series| on the axis, out of the band of the cut
-    elements, and |U - series| at each stage, U = (s - q/kn) / s_inf; the
-    instant's p/q and settlement."""
+    """The largest |p/q - solution| on the axis, out of the band of the cut
+    elements, and |U - solution| at each stage, U = s / s_inf; the instant's
+    p/q and settlement, which is nought: the water takes it all (_two_layers_094)."""
     c = case("094")["modelo"]
     engine = translate.to_engine(m)
     out = analysis.run(engine, RUST)
     nodes = engine.nodes
     origin = translate.context(m).xfem.enrichment.origin if m.joints[0].xfem else None
     band = 0.25 + 1e-9
-    axis = [n for n, (x, y) in enumerate(nodes) if x == 0.0 and abs(y - two.Y_J) > band
+    axis = [n for n, (x, y) in enumerate(nodes) if x == 0.0 and abs(y - c["junta"]["y"]) > band
             and (origin is None or origin[n] == n)]
     tops = [n for n, (_x, y) in enumerate(nodes) if y == c["alto"]]
     q = c["q"]
-    closure = q / c["junta"]["kn"]
+    want = solution_094()
     settle = lambda o: -float(np.mean([o.displacement[2 * n + 1] for n in tops]))
     res = {"instante_p": max(abs(out[0].excess_nodes[n] / q - 1.0) for n in axis),
-           "instante_asiento": abs(settle(out[0]) - closure), "p": [], "U": []}
+           "instante_asiento": abs(settle(out[0])), "p": [], "U": []}
     for o, t in zip(out[1:], c["fases"]["t"]):
-        res["p"].append(max(abs(o.excess_nodes[n] / q - two.excess(nodes[n][1], t))
+        res["p"].append(max(abs(o.excess_nodes[n] / q - want.at(nodes[n][1], t) / q)
                             for n in axis))
-        u = (settle(o) - closure) / two.final()
-        expected = (two.settlement(t) - closure) / two.final()
-        res["U"].append(abs(u - expected))
+        res["U"].append(abs(settle(o) - want.settlement(t)) / want.final())
     return res

@@ -108,7 +108,7 @@ con hueco 0.
   donde cambia de un material a otro, la media de los dos lados (de Borst 2017, pág. 13). **La
   identidad**: con p uniforme y el agua también por fuera, la fuerza de la junta anula la que los
   elementos dejan en sus caras y nada se mueve; sin ella, la junta se cierra (`test_joint_water_v0170`).
-  **En una fase acoplada**, una junta con resistencia lleva el exceso de sus caras, abajo; la presión de la
+  **En una fase acoplada**, una junta lleva el exceso de sus caras, abajo; la presión de la
   fase (la de la 010 bajo el exceso), como arriba.
 - **El exceso dentro de la junta** (spec 042, D26; `analysis._joint_excess`, `SystemCoupling.joints`): en cada
   par, la media de las caras que lo tienen (de Borst 2017, pág. 13), con t = t_d − p n (ec. 31) y la fuerza
@@ -116,9 +116,12 @@ con hueco 0.
   lugar de mᵀB. En las filas de p, el mismo término es el agua que toma la junta que se abre: sale del terreno
   de al lado, como en un terreno que se dilata. Sin flujo a lo largo ni a través. Un elemento que ya no se
   acopla conserva su exceso, y su parte en la junta pasa a la carga. El caso 102.
-  **Una junta elástica no lo lleva**: su ley actúa sobre la tracción total, como desde la 036 (D4), y el caso
-  094 fija ese cierre. Por eso una elástica y una Mohr-Coulomb que no llega a su resistencia no dan lo mismo
-  en una fase acoplada: con la carga recién puesta, la primera se cierra y la segunda no.
+  **Una junta elástica también lo lleva** (v0.0.218, pendiente 042-01): es la misma junta que una Mohr-Coulomb
+  que no llega a su resistencia. Con la carga recién puesta sobre un terreno sin drenar el agua la toma toda, y
+  la junta no se cierra hasta que el exceso se disipa: el caso 094. Hasta la v0.0.217 trabajaba en totales.
+  **Lo que tiene de aproximado**: la presión de la junta no es una incógnita suya, sino la media de sus caras, así que en
+  una carga instantánea una junta que recibe tensión efectiva se cierra, y esa agua entra en los elementos de al lado. Va con
+  1/kn: en el caso 049 (kn = 10⁶ kPa/m), 4·10⁻⁵ de q.
 
 ## El SSR
 

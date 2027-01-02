@@ -104,8 +104,8 @@ lo encontró el parche de la T4.)
   **la junta es impermeable**, como la conforme de la 019 (D13); en el XFEM es la presión partida por
   la Heaviside (de Borst 2017, pág. 2). Q, H y S de un cortado, parte a parte con los puntos de la
   parte (`coupling.part_matrices`; tres por subtriángulo, exactos: Q y S de grado 2, H constante). Una
-  junta sin instalar une las copias: la presión es una. Una con resistencia lleva dentro la media del
-  exceso de sus dos lados (spec 042, D26; `juntas.md`).
+  junta sin instalar une las copias: la presión es una. Lleva dentro la media del exceso de sus dos
+  lados (spec 042, D26, y v0.0.218; `juntas.md`).
 - **El dinámico** (D6): la masa de un cortado es la de sus partes con sus copias (Wells 2001, ec. 5.23,
   en la base de las copias): `dynamics.part_mass`, la regla de la masa de la 028 llevada a cada
   subtriángulo; la concentrada, la diagonal escalada por parte. Las partes suman la masa del elemento y,

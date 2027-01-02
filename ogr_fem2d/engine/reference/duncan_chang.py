@@ -221,20 +221,44 @@ def deviator(s) -> float:
     return s1 - s3
 
 
-#: the largest phi of Eq. (12), which grows without limit as sigma_3 falls: it
-#: is reached far below the pressures of any test (with the values of the
-#: source's Fig. 14, at sigma_3 = pa / 1500), where E is nearly nought
-PHI_MOST = math.radians(89.0)
+def friction_range(drop: float) -> tuple[float, float] | None:
+    """(the least, the greatest) phi of Eq. (12) with a strength that does not
+    fall as sigma_3 grows; None when no phi has it (v0.0.218, on spec 042, D30).
+
+    The equation is for the pressures of the tests (Duncan et al. 1980, p. 32)
+    and has no limit out of them. With c = 0, (sigma_1 - sigma_3)_f = 2 sigma_3
+    sin phi / (1 - sin phi), and its derivative is nought where
+
+        tan phi (1 - sin phi) = drop / ln 10:
+
+    there the tangent of the Mohr envelope is level. Below the sigma_3 of the
+    greatest phi a cohesionless soil would gain strength as it loses its
+    confinement (with Oroville's values, 62 kPa at pa / 250 and 665 kPa at pa /
+    2000); past the one of the least, it would lose it as it is confined. Out
+    of them phi stays at its limit, and the strength goes to nought with
+    sigma_3."""
+    # with s = sin phi, s^2 (1 - s) / (1 + s) = d^2: s^3 - s^2 + d^2 s + d^2 = 0,
+    # its two positive roots by the trigonometric formula with s = 1/3 + t
+    d2 = (drop / math.log(10.0)) ** 2
+    a, b = d2 - 1.0 / 3.0, 4.0 * d2 / 3.0 - 2.0 / 27.0      # t^3 + a t + b = 0
+    if 4.0 * a ** 3 + 27.0 * b ** 2 >= 0.0:
+        return None
+    r = 2.0 * math.sqrt(-a / 3.0)
+    angle = math.acos(max(-1.0, min(1.0, 3.0 * b / (a * r)))) / 3.0
+    least, most = (1.0 / 3.0 + r * math.cos(angle - turn) for turn in (2.0 * math.pi / 3.0, 0.0))
+    return math.asin(max(least, 0.0)), math.asin(min(most, 1.0))
 
 
 def friction(m: DuncanChang, s3: float) -> tuple[float, float]:
     """(phi, d phi / d sigma_3) at sigma_3 (compression positive), Eq. (12) of
-    Duncan et al. (1980); constant without a drop or with no confinement."""
+    Duncan et al. (1980); constant without a drop, with no confinement and out
+    of its ``friction_range``."""
     if m.phi_drop == 0.0 or s3 <= 0.0:
         return m.phi, 0.0
     phi = m.phi - m.phi_drop * math.log10(s3 / m.pa)
-    if not 0.0 < phi < PHI_MOST:
-        return min(max(phi, 0.0), PHI_MOST), 0.0
+    least, most = friction_range(m.phi_drop)
+    if not least < phi < most:
+        return min(max(phi, least), most), 0.0
     return phi, -m.phi_drop / (s3 * math.log(10.0))
 
 
@@ -704,6 +728,11 @@ def duncan_chang_problems(m: DuncanChang) -> list[str]:
     if m.phi_drop > 0.0 and m.cohesion > 0.0:
         out.append("phi falls with sigma_3 only in a cohesionless soil, c = 0 (Duncan et al. "
                    "1980, p. 30)")
+    elif m.phi_drop > 0.0:
+        within = friction_range(m.phi_drop)
+        if within is None or not within[0] < m.phi < within[1]:
+            out.append("with phi_0 and Delta_phi the strength falls as sigma_3 grows at "
+                       "sigma_3 = pa already: Delta_phi is too large for phi_0")
     if m.bulk:
         if not m.kb > 0.0:
             out.append("Duncan-Chang needs Kb > 0")

@@ -107,13 +107,19 @@ class TestTheExcessInsideAJoint:
                 registro.mide(conforme=conforming, magnitud=row["magnitud"], error=max(err, press))
                 assert max(err, press) <= case["tolerancia_relativa"]
 
-    def test_an_elastic_joint_keeps_its_law_on_the_total_traction(self):
-        # spec 036, D4 (the closure of case 094): only a joint with a strength
-        # holds the excess (spec 042, D26)
+    def test_an_elastic_joint_holds_it_too(self):
+        # v0.0.218 (pending 042-01): an elastic joint and one that does not
+        # reach its strength are the same joint; until then the first took the
+        # total traction
         for conforming in (True, False):
-            o = list(analysis.run(c42.block_102(conforming, criterion=jt.ELASTIC), RUST))[0]
-            total = c42.WET["stress"] + c42.WET["added"]
-            assert np.allclose(_values(o, 0), -total, rtol=1e-6), conforming
+            m = c42.block_102(conforming, criterion=jt.ELASTIC)
+            o = list(analysis.run(m, RUST))[0]
+            assert np.allclose(_values(o, 0), -c42.WET["stress"], rtol=1e-6), conforming
+            strong = replace(m, joint_laws=tuple(replace(
+                x, criterion=jt.MOHR_COULOMB, cohesion=1e6, phi=0.5) for x in m.joint_laws))
+            for a, b in zip(analysis.run(m, RUST), analysis.run(strong, RUST)):
+                for k in (0, 1, 2):
+                    assert np.allclose(_values(a, k), _values(b, k), rtol=1e-9, atol=1e-9)
 
     def test_with_the_water_of_the_stage_too(self):
         self._plateaus(water=50.0)

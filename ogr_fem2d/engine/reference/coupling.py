@@ -64,9 +64,9 @@ t = t_d - p n, t_d the one of its law (Eq. 31), and its forces int B_d^T
 the normal jump in the place of m^T B: it pushes the faces apart in the rows
 of u, and in those of p the water that goes into a joint that opens counts as
 that of a ground that dilates. Along the joint there is no flow and across it
-neither (spec 019, D13: impermeable). **Only a joint with a strength holds
-it**: that of an elastic one acts on the total traction, as it did (spec 036,
-D4; the closure of case 094).
+neither (spec 019, D13: impermeable). An elastic joint holds it as one with a
+strength does (v0.0.218, pending 042-01): a load on undrained ground, which
+its water takes whole, does not close it in the instant (case 094).
 
 **How it joins the solver** (D1): as the joints and the links do, one
 group of the structures of a stage (solver._Structures): its pattern, its

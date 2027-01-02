@@ -10,7 +10,12 @@
 ## Qué comprueba
 
 Cam-Clay modificado con la tercera forma del corte, G = g·pc: la rigidez a cortante crece con la superficie mientras el
-suelo endurece. Con G o ν constantes la εv y la q de este ensayo no salen: la fuente lo calcula con esta.
+suelo endurece. La fuente lo calcula con esta forma.
+
+**Lo que no comprueba** (revisado el 2027-01-02, v0.0.218): a εa = 20 % el suelo está casi en estado crítico, y q y εv
+dependen de la superficie y del flujo, no de G. Con G constante (20 MPa) salen 386.7 kPa y 5.14 %, también dentro de la
+tolerancia. Que G vale g·pc lo comprueba la descarga de este ensayo: dq/dεs = 3·100·pc, con pc el de la superficie ya
+endurecida (`test_the_soil_unloads_with_the_shear_modulus_of_its_surface`, en `tests/test_laws_v0217.py`).
 
 ## Material, ensayo y escalones
 

@@ -247,7 +247,12 @@ class TestAlongTheSides:
             scale = max(abs(x) for x in ob.displacement)
             _same_groups(oa.displacement, s.en.origin, ob.displacement, origin, 2, 1e-9 * scale)
             _same_groups(oa.excess_nodes, s.en.origin, ob.excess_nodes, origin, 1, 1e-6)
-        # the joint is impermeable: below it the excess has not fallen
+        # the joint is impermeable: below it the excess has not fallen. With a
+        # joint that hardly closes: this one, as soft as half a metre of the
+        # ground, gives and takes the water of its closure (v0.0.218)
+        m = coupled(c_model, top_c)
+        a = analysis.run(replace(m, joint_laws=tuple(
+            replace(x, kn=1e7) for x in m.joint_laws)), RUST)
         assert max(a[-1].excess_nodes) > 0.99 * max(a[0].excess_nodes)
 
     def test_in_a_dynamic_stage_it_is_the_conforming_joint(self):

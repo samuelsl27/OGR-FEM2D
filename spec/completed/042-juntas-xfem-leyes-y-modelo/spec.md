@@ -1,8 +1,9 @@
 # Spec 042 — Juntas, XFEM, leyes y modelo
 
-> **Hecha el 2027-01-02** (v0.0.213 a v0.0.217, una versión por parte). D1–D35 quedan para la revisión de la
-> propietaria. Lo que deja abierto: [042-01](../../pendientes.md#p-042-01) (la junta elástica entre elementos acoplados,
-> que decide la propietaria) a [042-05](../../pendientes.md#p-042-05).
+> **Hecha el 2027-01-02** (v0.0.213 a v0.0.217, una versión por parte). **D1–D35, revisadas el mismo día contra sus
+> fuentes por encargo de la propietaria**: el resultado, una a una, en `docs/changelog/CHANGELOG_v0.0.218.md`, que corrige
+> D26 (con la 042-01) y D30. Lo que deja abierto: de [042-02](../../pendientes.md#p-042-02) a
+> [042-06](../../pendientes.md#p-042-06).
 >
 > **Abierta y adaptada el 2027-01-02** sobre la v0.0.212, por encargo de la propietaria («evalúa el código existente y
 > adapta la spec en función del estado actual del código, así como de la bibliografía y la documentación existente.

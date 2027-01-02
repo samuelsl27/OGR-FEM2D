@@ -85,10 +85,10 @@ ES = {
     "one pressure, continuous across the joint, int B^T (t - p n) (de Borst 2017, Sec. 3.1, Eq. 48; spec 036, D2)":
         "una sola presión, continua a través de la junta, ∫Bᵀ(t − p n) (de Borst 2017, §3.1, ec. 48; spec 036, D2)",
     "joints beside ground coupled to its water": "juntas junto a terreno acoplado a su agua",
-    "impermeable; one with a strength holds the mean excess of its two sides and its strength is effective; an elastic one holds none":
-        "impermeables; una con resistencia lleva la media del exceso de sus dos lados y su resistencia es efectiva; una elástica no lleva exceso",
-    "t = t_d - p n (de Borst 2017, Eq. 31 and p. 13; spec 042, D26)":
-        "t = t_d − p n (de Borst 2017, ec. 31 y pág. 13; spec 042, D26)",
+    "impermeable; they hold the mean excess of their two sides and their tractions are effective":
+        "impermeables; llevan la media del exceso de sus dos lados y sus tracciones son efectivas",
+    "t = t_d - p n (de Borst 2017, Eq. 31 and p. 13; spec 042, D26, and v0.0.218)":
+        "t = t_d − p n (de Borst 2017, ec. 31 y pág. 13; spec 042, D26, y v0.0.218)",
     "joint property {property}: kn and ks (kPa/m)":
         "propiedad de junta {property}: kn y ks (kPa/m)",
     "{where}: spring, kx {kx}, ky {ky} (per metre); installed: {active}":
@@ -1356,8 +1356,8 @@ ES = {
         'la temperatura ha bajado a {coldest:.6g} C, por debajo de {lowest:.6g} C, donde la capacidad aparente por componentes puede ser negativa (spec 033, plan): ahí la entalpía no es monótona',
     '{stage}: increments repeated by the brittle drop':
         '{stage}: incrementos repetidos por la caída frágil',
-    "none: the criterion's own, more than a rock has (Hoek and Martin 2014, p. 291)":
-        'ninguno: el del propio criterio, mayor que el de una roca (Hoek y Martin 2014, p. 291)',
+    "none: the criterion's own, more than an intact rock has if mi is below 25 (Hoek and Martin 2014, p. 291)":
+        'ninguno: el del propio criterio, mayor que el de una roca intacta si mi es menor de 25 (Hoek y Martin 2014, p. 291)',
     'sigma_1 <= sigma_t over Hoek-Brown, with associated flow (Hoek and Martin 2014, p. 291; spec 042, D31)':
         'sigma_1 <= sigma_t sobre Hoek-Brown, con flujo asociado (Hoek y Martin 2014, p. 291; spec 042, D31)',
     'sigma_1 <= sigma_t over Hoek-Brown, whose own limit is s sigma_ci / m_b = {apex} (Hoek and Martin 2014, p. 291; spec 042, D31)':
@@ -1368,8 +1368,8 @@ ES = {
         'filas de cota y valor, lineal entre ellas y constante fuera; el valor propio del material no se usa (spec 042, D32)',
     'material {material}: phi_0 and its drop for ten times the confining pressure':
         'material {material}: φ0 y su bajada al multiplicar por diez la presión de confinamiento',
-    'phi = phi_0 - drop log10(sigma_3/pa), for the range of pressures of the tests, and up to 89 degrees at the lowest ones (Duncan et al. 1980, Eq. 12; spec 042, D30)':
-        'φ = φ0 − bajada · log10(σ3/pa), para las presiones de los ensayos, y hasta 89 grados en las más bajas (Duncan et al. 1980, ec. 12; spec 042, D30)',
+    'phi = phi_0 - drop log10(sigma_3/pa), for the range of pressures of the tests; out of it, only as far as the strength does not fall as sigma_3 grows (Duncan et al. 1980, Eq. 12; spec 042, D30)':
+        'φ = φ0 − bajada · log10(σ3/pa), para las presiones de los ensayos; fuera de ellas, solo hasta donde la resistencia no baja al crecer σ3 (Duncan et al. 1980, ec. 12; spec 042, D30)',
     'G / p_c, G proportional to the size of the yield surface at every moment (Potts and Zdravkovic 1999, Eq. VII.18 and Table 9.3; spec 042, D29)':
         'G/pc, con G proporcional al tamaño de la superficie de fluencia en cada momento (Potts y Zdravković 1999, ec. VII.18 y tabla 9.3; spec 042, D29)',
     'G = {ratio} p_c':

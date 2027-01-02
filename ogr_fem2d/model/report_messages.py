@@ -380,7 +380,8 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "none: the Mohr-Coulomb of de Souza Neto et al. (2008) and of OGR Slip2D (spec 008, D4)"),
     _spec("fem.deciding.tension.why", "Clausen (2007), Eq. (5.25), sigma_1 <= sigma_t (spec 008, D3)"),
     _spec("fem.deciding.tension.none_hb",
-          "none: the criterion's own, more than a rock has (Hoek and Martin 2014, p. 291)"),
+          "none: the criterion's own, more than an intact rock has if mi is below 25 (Hoek and "
+          "Martin 2014, p. 291)"),
     _spec("fem.deciding.tension.why_hb",
           "sigma_1 <= sigma_t over Hoek-Brown, with associated flow (Hoek and Martin 2014, p. 291; "
           "spec 042, D31)"),
@@ -597,8 +598,9 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.dc_dphi",
           "material {material}: phi_0 and its drop for ten times the confining pressure"),
     _spec("fem.deciding.dc_dphi.why",
-          "phi = phi_0 - drop log10(sigma_3/pa), for the range of pressures of the tests, and up to "
-          "89 degrees at the lowest ones (Duncan et al. 1980, Eq. 12; spec 042, D30)"),
+          "phi = phi_0 - drop log10(sigma_3/pa), for the range of pressures of the tests; out of "
+          "it, only as far as the strength does not fall as sigma_3 grows (Duncan et al. 1980, "
+          "Eq. 12; spec 042, D30)"),
     _spec("fem.deciding.dc_pa", "material {material}: reference pressure pa"),
     _spec("fem.deciding.dc_pa.why",
           "the atmospheric pressure in the units of the stresses; 1 atm = 101.325 kPa by default "
@@ -916,10 +918,10 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "Eq. 48; spec 036, D2)"),
     _spec("fem.deciding.joint_coupled", "joints beside ground coupled to its water"),
     _spec("fem.deciding.joint_coupled.value",
-          "impermeable; one with a strength holds the mean excess of its two sides and its "
-          "strength is effective; an elastic one holds none"),
+          "impermeable; they hold the mean excess of their two sides and their tractions are "
+          "effective"),
     _spec("fem.deciding.joint_coupled.why",
-          "t = t_d - p n (de Borst 2017, Eq. 31 and p. 13; spec 042, D26)"),
+          "t = t_d - p n (de Borst 2017, Eq. 31 and p. 13; spec 042, D26, and v0.0.218)"),
     _spec("fem.deciding.joint_stiffness", "joint property {property}: kn and ks (kPa/m)"),
     _spec("fem.deciding.joint_stiffness.why",
           "the defaults are those of the program of reference (spec 015, D9)"),

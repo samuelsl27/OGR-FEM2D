@@ -717,9 +717,8 @@ def _joint_excess(m: EngineModel, i: int, on, coupled, excess_points) -> tuple[l
     pair the mean of its sides that have one (de Borst 2017, p. 13): (those
     of the coupled sides, (dof of u, corner node, value of Q); those of the
     sides that keep the excess of a stage before, (dof of u, force)), on the
-    model's dofs. ``on``, the joints and XFEM stretches in the stage. Only
-    the joints with a strength: an elastic one between coupled elements keeps
-    its law on the total traction (spec 036, D4; case 094)."""
+    model's dofs. ``on``, the joints and XFEM stretches in the stage. An
+    elastic joint too, since the v0.0.218 (pending 042-01; case 094)."""
     unknown, kept = [], []
     same = _SameDof()
     n_joints = len(m.joints)
@@ -740,7 +739,7 @@ def _joint_excess(m: EngineModel, i: int, on, coupled, excess_points) -> tuple[l
             faces = [(x.minus_element, x.minus, x.minus_local),
                      (x.plus_element, x.plus, x.plus_local)]
         faces = [f for f in faces if holds(f[0])]
-        if not faces or m.joint_laws[x.law].criterion == jt.ELASTIC:
+        if not faces:
             continue
         element = jt._Element(system)
         for k, (rn, _rs, w, coincide) in enumerate(element.rows):
